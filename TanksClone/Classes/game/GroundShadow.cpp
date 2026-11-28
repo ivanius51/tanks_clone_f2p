@@ -5,6 +5,7 @@
 #include "core/GameConstants.h"
 #include "core/GameContext.h"
 #include "game/ShadowLayer.h"
+#include "game/TankTilt.h"
 #include "services/DepthLook.h"
 
 namespace game
@@ -19,6 +20,15 @@ namespace
 	constexpr float AirTilesPerScale = 1.0f;
 	constexpr GLubyte FullOpacity = 255;
 	const char* const RefreshKey = "ground_shadow_refresh";
+	const char* const SideName = "ground_side";
+	constexpr int SideZ = -5;
+
+	/** The screen offset turned into the caster's own space: back by its rotation (cocos turns clockwise), unscaled, unsquashed. */
+	cocos2d::Vec2 ToCasterSpace(const cocos2d::Sprite& InCaster, const cocos2d::Vec2& InScreen, const float InSquash, const float InCasterScale)
+	{
+		const cocos2d::Vec2 Unsquashed(InScreen.x, InScreen.y / InSquash);
+		return Unsquashed.rotateByAngle(cocos2d::Vec2::ZERO, InCaster.getRotation() * DegreesToRadians) / InCasterScale;
+	}
 }
 
 void GroundShadow::Attach(cocos2d::Sprite& InCaster, const model::DepthCaster InKind)
@@ -47,6 +57,7 @@ void GroundShadow::Refresh(cocos2d::Sprite& InShadow, const model::DepthCaster I
 	DepthLook& Depth = GameContext::Get<DepthLook>();
 	const model::DepthLookSettings& Settings = Depth.GetSettings();
 	const model::SceneLight& Light = Settings.GetLight();
+	const float Squash = Caster ? UpdateTilt(*Caster, InKind) : 1.0f;
 	if ( !Caster || !Caster->getSpriteFrame() || !Depth.IsShadowEnabled() || Light.GetShadowOpacity() <= 0.0f )
 	{
 		InShadow.setVisible(false);
@@ -69,10 +80,45 @@ void GroundShadow::Refresh(cocos2d::Sprite& InShadow, const model::DepthCaster I
 	const float CasterScale = std::max(Caster->getScaleX(), MinNodeScale);
 	const float AirTiles = std::max(0.0f, CasterScale / InGroundScale - 1.0f) * AirTilesPerScale;
 	const model::Vec2f Fall = Settings.GetScreenShadow(Settings.GetHeights().GetCaster(InKind) + AirTiles) * TileSize;
-	// The screen offset in the caster's own space: turned back by its rotation (cocos turns clockwise), unscaled.
-	const cocos2d::Vec2 Local = cocos2d::Vec2(Fall.X, Fall.Y).rotateByAngle(cocos2d::Vec2::ZERO, Caster->getRotation() * DegreesToRadians) / CasterScale;
+	const cocos2d::Vec2 Local = ToCasterSpace(*Caster, cocos2d::Vec2(Fall.X, Fall.Y), Squash, CasterScale);
 	InShadow.setPosition(cocos2d::Vec2(Caster->getContentSize().width * 0.5f, Caster->getContentSize().height * 0.5f) + Local);
 	InShadow.setScale(Settings.GetHeights().GetShadowScale(InKind) * InGroundScale / CasterScale);
+}
+
+float GroundShadow::UpdateTilt(cocos2d::Sprite& InCaster, const model::DepthCaster InKind)
+{
+	DepthLook& Depth = GameContext::Get<DepthLook>();
+	const model::DepthLookSettings& Settings = Depth.GetSettings();
+	cocos2d::Sprite* Side = static_cast<cocos2d::Sprite*>(InCaster.getChildByName(SideName));
+	if ( !Depth.IsTiltEnabled() || !Settings.GetHeights().IsTilted(InKind) || !InCaster.getSpriteFrame() )
+	{
+		InCaster.setAdditionalTransform(nullptr);
+		if ( Side )
+		{
+			Side->setVisible(false);
+		}
+		return 1.0f;
+	}
+	const float Squash = Settings.GetCamera().GetSquash();
+	InCaster.setAdditionalTransform(TankTilt::MakeSquash(InCaster.getContentSize(), InCaster.getRotation(), Squash));
+	if ( !Side )
+	{
+		Side = cocos2d::Sprite::create();
+		Side->setName(SideName);
+		InCaster.addChild(Side, SideZ);
+	}
+	static const TankTiltSettings GTilt = TankTiltSettings::Load();
+	if ( Side->getSpriteFrame() != InCaster.getSpriteFrame() )
+	{
+		Side->setSpriteFrame(InCaster.getSpriteFrame());
+	}
+	Side->setVisible(true);
+	Side->setColor(GTilt.WallColor);
+	const float CasterScale = std::max(InCaster.getScaleX(), MinNodeScale);
+	const float SideHeight = Settings.GetCamera().GetSideHeight(Settings.GetHeights().GetCaster(InKind)) * TileSize;
+	const cocos2d::Vec2 Center(InCaster.getContentSize().width * 0.5f, InCaster.getContentSize().height * 0.5f);
+	Side->setPosition(Center + ToCasterSpace(InCaster, cocos2d::Vec2(0.0f, -SideHeight), Squash, CasterScale));
+	return Squash;
 }
 
 } // namespace game

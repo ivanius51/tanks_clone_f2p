@@ -20,7 +20,10 @@
 		"bullet": 0.2,
 		"bonus": 0.05,
 		"base": 0.8,
-		"shadow_scale": { "wreck": 1.1 }
+		"mine": 0.06,
+		"crate": 0.35,
+		"shadow_scale": { "wreck": 1.1 },
+		"tilt": { "turret": true, "wreck": true, "bullet": true, "bonus": true, "mine": true, "crate": true }
 	},
 	"quality": {
 		"low": { "shadow_layer_scale": 0.5, "light_shader": false, "normal_maps": false },

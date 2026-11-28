@@ -298,6 +298,7 @@ void Tank::UpdateBodyShadow()
 	const model::Vec2f Fall = Settings.GetScreenShadow(Heights.GetCaster(model::DepthCaster::Hull) + Heights.GetCaster(model::DepthCaster::Turret)) * TileSize;
 	Shadow.setPosition(Visual->getPosition() + cocos2d::Vec2(Fall.X, Fall.Y));
 	Shadow.setRotation(Visual->getRotation());
+	Shadow.setScale(Visual->getScaleX(), Visual->getScaleY());
 	if ( Depth.IsTiltEnabled() )
 	{
 		Shadow.setAdditionalTransform(TankTilt::MakeSquash(Shadow.getContentSize(), Shadow.getRotation(), Settings.GetCamera().GetSquash()));
