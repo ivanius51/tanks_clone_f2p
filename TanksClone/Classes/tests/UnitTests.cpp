@@ -56,6 +56,7 @@
 #include "game/ObjectsFactory.h"
 #include "game/ResourceManifest.h"
 #include "game/PlayerControls.h"
+#include "game/TankTilt.h"
 #include "model/InputBindings.h"
 #include "model/CloakCycle.h"
 #include "model/CampaignList.h"
@@ -728,6 +729,33 @@ namespace
 			InContext.Expect(FindWreck() != nullptr, "one hit is not enough");
 			Wreck->Chip(Box, model::HitSide::Bottom, 1, 2, false);
 			InContext.Expect(FindWreck() == nullptr, "the second hit breaks it");
+		});
+
+		InSuite.Add("Tank tilt: the turret rises straight up on screen by the same height in every facing", [](TestContext& InContext)
+		{
+			const TankTiltSettings Settings;
+			const TankTilt Tilt(Settings);
+			const cocos2d::Size HullSize(32.0f, 29.0f);
+			for ( const float Rotation : { 0.0f, 90.0f, 180.0f, 270.0f } )
+			{
+				cocos2d::Sprite* const Hull = cocos2d::Sprite::create();
+				Hull->setContentSize(HullSize);
+				Hull->setPosition(200.0f, 200.0f);
+				Hull->setRotation(Rotation);
+				InContext.GetSandbox()->addChild(Hull);
+				cocos2d::Sprite* const Turret = cocos2d::Sprite::create();
+				Turret->setContentSize(cocos2d::Size(16.0f, 16.0f));
+				Turret->setName("turret");
+				Turret->setPosition(HullSize.width / 2, HullSize.height / 2);
+				Hull->addChild(Turret, 10);
+				Tilt.Update(*Hull);
+				const cocos2d::Vec2 Center = Hull->convertToWorldSpace(cocos2d::Vec2(HullSize.width / 2, HullSize.height / 2));
+				const cocos2d::Vec2 TurretAt = Turret->convertToWorldSpace(cocos2d::Vec2(8.0f, 8.0f));
+				const cocos2d::Vec2 Lift = TurretAt - Center;
+				InContext.ExpectNear(Lift.x, 0.0f, 0.05f, "no sideways drift");
+				InContext.ExpectNear(Lift.y, HullSize.height * Settings.TurretRaiseShare, 0.05f, "the lift is the same share of the hull height");
+				Hull->removeFromParent();
+			}
 		});
 
 		InSuite.Add("Tank: a big overkill leaves a wreck with 1 health", [](TestContext& InContext)
