@@ -11,6 +11,7 @@
 #include "game/objects/Wall.h"
 #include "core/ResourceIds.h"
 #include "game/Effects.h"
+#include "game/GroundShadow.h"
 #include "game/ai/TankAi.h"
 #include "game/objects/Tank.h"
 #include "model/AiTactic.h"
@@ -434,7 +435,9 @@ void TankLook::ThrowTurret(cocos2d::Sprite& InTankSprite) const
 	const float Scale = InTankSprite.getScaleX();
 	Flying->setScale(Scale);
 	Flying->setColor(Wreck.FlashColor);
+	Flying->setCascadeOpacityEnabled(true);
 	Layer->addChild(Flying, view::cocos::GetZOrder(model::RenderLayer::Debris));
+	GroundShadow::Attach(*Flying, model::DepthCaster::Turret);
 	cocos2d::Vec2 Away(0.0f, 1.0f);
 	Away.rotate(cocos2d::Vec2::ZERO, cocos2d::RandomHelper::random_real(0.0f, 6.2832f));
 	const float Half = Wreck.TurretFlySeconds / 2;

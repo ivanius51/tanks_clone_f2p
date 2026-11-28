@@ -38,6 +38,8 @@ namespace game
 		FGameObjectHandle FindObjectIf(TFunctionRef<bool(const FGameObjectHandle&)> InPredicate) const;
 
 		void SetObjectParams(const model::JsonValue::Object& InData, cocos2d::Node* InNode, ENodeType InNodeType);
+		/** "shadow_caster" (a DepthHeights caster key) gives a sprite object its ground shadow. */
+		static void AttachGroundShadow(const model::JsonValue::Object& InData, ENodeType InNodeType, cocos2d::Node& InNode);
 
 		template <typename TObject>
 		THandle<TObject> CreateFromConfig(const std::string_view InConfigId, cocos2d::Node* const InParent, const model::JsonValue::Object& InOverrides = model::JsonValue::Object())

@@ -34,6 +34,7 @@ public:
 	void SetCaster(DepthCaster InCaster, float InHeight);
 
 	static std::string_view GetCasterKey(DepthCaster InCaster);
+	static bool FindCaster(std::string_view InKey, DepthCaster& OutCaster);
 
 	static constexpr float MaxHeight = 4.0f;
 

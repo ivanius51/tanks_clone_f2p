@@ -2,6 +2,7 @@
 	"pickup_effect": "pickup_sparkle",
 	"object_type": "Bonus",
 	"node_type": "Sprite",
+	"shadow_caster": "bonus",
 	"texture_path": "bonus_coin",
 	"layer": "pickups",
 	"collision_width_tiles": 0.5, "collision_height_tiles": 0.5,

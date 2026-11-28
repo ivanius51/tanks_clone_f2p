@@ -12,6 +12,7 @@
 #include "core/DataConverter.h"
 #include "core/GameContext.h"
 #include "core/ResourceIds.h"
+#include "game/GroundShadow.h"
 #include "game/objects/Bonus.h"
 #include "game/objects/Bullet.h"
 #include "game/objects/Tank.h"
@@ -439,6 +440,22 @@ namespace game
 		return Result;
 	}
 
+	void ObjectsFactory::AttachGroundShadow(const model::JsonValue::Object& InData, const ENodeType InNodeType, cocos2d::Node& InNode)
+	{
+		model::DepthCaster Caster = model::DepthCaster::Bullet;
+		const std::string Key = DataConverter::GetString(InData, "shadow_caster", "");
+		if ( Key.empty() || InNodeType != ENodeType::Sprite )
+		{
+			return;
+		}
+		if ( !model::DepthHeights::FindCaster(Key, Caster) )
+		{
+			model::Log::Error("ObjectsFactory: unknown shadow_caster %s", Key.c_str());
+			return;
+		}
+		GroundShadow::Attach(static_cast<cocos2d::Sprite&>(InNode), Caster);
+	}
+
 	FGameObjectHandle ObjectsFactory::Create(const EObjectType InType, const model::JsonValue::Object& InData, cocos2d::Node* const InParent)
 	{
 		if (!InParent)
@@ -492,6 +509,7 @@ namespace game
 		}
 
 		Object->Configure(InData);
+		AttachGroundShadow(InData, ParseNodeType(*NodeType), *CurrentVisualNode);
 
 		if (const model::JsonValue* const Name = InData.Find("name"))
 		{

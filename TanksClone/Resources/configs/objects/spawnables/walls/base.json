@@ -1,6 +1,7 @@
 {
 	"object_type": "Wall",
 	"node_type": "Sprite",
+	"shadow_caster": "base",
 	"texture_path": "wall_base",
 	"layer": "walls",
 	"scale": 2.0,

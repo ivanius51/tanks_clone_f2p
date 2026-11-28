@@ -2,6 +2,7 @@
 	"object_type": "Bullet",
 	"edge_effect": "hit_edge", "fade_effect": "bullet_fizzle",
 	"node_type": "Sprite",
+	"shadow_caster": "bullet",
 	"texture_path": "bullet",
 	"layer": "bullets",
 	"collision_width_tiles": 0.28125, "collision_height_tiles": 0.375,

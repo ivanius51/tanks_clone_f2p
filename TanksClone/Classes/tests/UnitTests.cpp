@@ -37,6 +37,7 @@
 #include "core/ObjectCast.h"
 #include "core/ResourceIds.h"
 #include "templates/TTypeList.h"
+#include "game/GroundShadow.h"
 #include "game/ai/AiQueries.h"
 #include "game/ai/AiSettings.h"
 #include "game/ai/AiSettingsLoader.h"
@@ -3233,6 +3234,50 @@ namespace
 			InContext.Expect(std::abs(Fall.x - Expected.X) < 0.05f && std::abs(Fall.y - Expected.Y) < 0.05f, "it falls away from the light by the hull and turret height");
 			InContext.Expect(Expected.X > 0.0f && Expected.Y < 0.0f, "with the default light it falls down and to the right, like the walls");
 			InContext.Expect(Shadow->getChildByName("track_left") != nullptr, "the tracks are part of the silhouette");
+		});
+
+		InSuite.Add("Depth look: a small caster's ground shadow falls by its height, in any rotation, and further when it rises", [](TestContext& InContext)
+		{
+			int& ArtStyle = GameContext::Get<ProfileManager>().Get().ArtStyle;
+			const int SavedStyle = ArtStyle;
+			ArtStyle = static_cast<int>(EArtStyle::Look3D);
+			Tank* const CurrentTank = CreateTankAt(InContext, PlayerTankPath(), cocos2d::Vec2(TileSize * 4.5f, TileSize * 4.5f));
+			if ( !CurrentTank )
+			{
+				ArtStyle = SavedStyle;
+				return;
+			}
+			cocos2d::Sprite* const Hull = static_cast<cocos2d::Sprite*>(CurrentTank->GetVisualNode());
+			cocos2d::Sprite* const Caster = cocos2d::Sprite::createWithSpriteFrame(Hull->getSpriteFrame());
+			constexpr float GroundScale = 2.0f;
+			Caster->setScale(GroundScale);
+			Caster->setRotation(90.0f);
+			Caster->setPosition(TileSize * 6.5f, TileSize * 6.5f);
+			Hull->getParent()->addChild(Caster);
+			GroundShadow::Attach(*Caster, model::DepthCaster::Bonus);
+			const cocos2d::Sprite* const Shadow = GroundShadow::Find(*Caster);
+			const auto FallOf = [Caster, Shadow]()
+			{
+				const cocos2d::Vec2 Center(Shadow->getContentSize().width * 0.5f, Shadow->getContentSize().height * 0.5f);
+				return Caster->getParent()->convertToNodeSpace(Shadow->convertToWorldSpace(Center)) - Caster->getPosition();
+			};
+			const model::DepthLookSettings& Settings = GameContext::Get<DepthLook>().GetSettings();
+			const float Height = Settings.GetHeights().GetCaster(model::DepthCaster::Bonus);
+			InContext.Expect(Shadow != nullptr && Shadow->isVisible(), "the caster gets a visible ground shadow");
+			if ( Shadow )
+			{
+				const model::Vec2f Expected = Settings.GetScreenShadow(Height) * TileSize;
+				const cocos2d::Vec2 Fall = FallOf();
+				InContext.Expect(std::abs(Fall.x - Expected.X) < 0.05f && std::abs(Fall.y - Expected.Y) < 0.05f, "a turned caster's shadow still falls away from the light");
+				Caster->setScale(GroundScale * 1.5f);
+				Advance(0.05f);
+				const model::Vec2f Higher = Settings.GetScreenShadow(Height + 0.5f) * TileSize;
+				const cocos2d::Vec2 Raised = FallOf();
+				InContext.Expect(std::abs(Raised.x - Higher.X) < 0.05f && std::abs(Raised.y - Higher.Y) < 0.05f, "drawn half again as large, it is half a tile up and its shadow falls further");
+				InContext.ExpectNear(Shadow->getScale() * Caster->getScale(), GroundScale, 0.001f, "the shadow keeps its ground size");
+			}
+			Caster->removeFromParent();
+			ArtStyle = SavedStyle;
 		});
 
 		InSuite.Add("Depth look: the game config loads and every change bumps the manager's revision", [](TestContext& InContext)

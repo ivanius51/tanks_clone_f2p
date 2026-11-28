@@ -60,4 +60,17 @@ std::string_view DepthHeights::GetCasterKey(const DepthCaster InCaster)
 {
 	return CasterKeys[static_cast<size_t>(InCaster)];
 }
+
+bool DepthHeights::FindCaster(const std::string_view InKey, DepthCaster& OutCaster)
+{
+	for ( int Index = 0; Index < DepthCasterCount; ++Index )
+	{
+		if ( CasterKeys[static_cast<size_t>(Index)] == InKey )
+		{
+			OutCaster = static_cast<DepthCaster>(Index);
+			return true;
+		}
+	}
+	return false;
+}
 } // namespace game::model
