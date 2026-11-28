@@ -21,10 +21,8 @@ namespace
 
 void GroundShadow::Attach(cocos2d::Sprite& InCaster, const model::DepthCaster InKind)
 {
-	if ( Find(InCaster) )
-	{
-		return;
-	}
+	// Attaching again takes the caster's current scale as its ground scale (e.g. after it was sized to its tank).
+	InCaster.removeChildByName(NodeName);
 	cocos2d::Sprite* const Shadow = cocos2d::Sprite::create();
 	Shadow->setName(NodeName);
 	InCaster.addChild(Shadow, ShadowZ);
@@ -67,7 +65,7 @@ void GroundShadow::Refresh(cocos2d::Sprite& InShadow, const model::DepthCaster I
 	// The screen offset in the caster's own space: turned back by its rotation (cocos turns clockwise), unscaled.
 	const cocos2d::Vec2 Local = cocos2d::Vec2(Fall.X, Fall.Y).rotateByAngle(cocos2d::Vec2::ZERO, Caster->getRotation() * DegreesToRadians) / CasterScale;
 	InShadow.setPosition(cocos2d::Vec2(Caster->getContentSize().width * 0.5f, Caster->getContentSize().height * 0.5f) + Local);
-	InShadow.setScale(InGroundScale / CasterScale);
+	InShadow.setScale(Settings.GetHeights().GetShadowScale(InKind) * InGroundScale / CasterScale);
 }
 
 } // namespace game

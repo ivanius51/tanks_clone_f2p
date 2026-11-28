@@ -3274,7 +3274,11 @@ namespace
 				const model::Vec2f Higher = Settings.GetScreenShadow(Height + 0.5f) * TileSize;
 				const cocos2d::Vec2 Raised = FallOf();
 				InContext.Expect(std::abs(Raised.x - Higher.X) < 0.05f && std::abs(Raised.y - Higher.Y) < 0.05f, "drawn half again as large, it is half a tile up and its shadow falls further");
-				InContext.ExpectNear(Shadow->getScale() * Caster->getScale(), GroundScale, 0.001f, "the shadow keeps its ground size");
+				InContext.ExpectNear(Shadow->getScale() * Caster->getScale(), GroundScale * Settings.GetHeights().GetShadowScale(model::DepthCaster::Bonus), 0.001f, "the shadow keeps its ground size");
+				GroundShadow::Attach(*Caster, model::DepthCaster::Wreck);
+				Advance(0.05f);
+				const cocos2d::Sprite* const Rebased = GroundShadow::Find(*Caster);
+				InContext.Expect(Rebased != nullptr && std::abs(Rebased->getScale() - Settings.GetHeights().GetShadowScale(model::DepthCaster::Wreck)) < 0.001f, "attached again after a resize, the new size is the ground size (no false lift), at the caster's shadow scale");
 			}
 			Caster->removeFromParent();
 			ArtStyle = SavedStyle;

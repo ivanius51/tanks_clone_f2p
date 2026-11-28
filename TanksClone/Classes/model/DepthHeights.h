@@ -32,14 +32,20 @@ public:
 	float GetWall(MergeMaterial InMaterial) const;
 	float GetCaster(DepthCaster InCaster) const;
 	void SetCaster(DepthCaster InCaster, float InHeight);
+	/** How much larger than the caster its ground shadow is drawn ("shadow_scale"). */
+	float GetShadowScale(DepthCaster InCaster) const;
+	void SetShadowScale(DepthCaster InCaster, float InScale);
 
 	static std::string_view GetCasterKey(DepthCaster InCaster);
 	static bool FindCaster(std::string_view InKey, DepthCaster& OutCaster);
 
 	static constexpr float MaxHeight = 4.0f;
+	static constexpr float MinShadowScale = 0.25f;
+	static constexpr float MaxShadowScale = 4.0f;
 
 private:
 	std::array<float, MergeMaterialCount> Walls{};
 	std::array<float, DepthCasterCount> Casters{};
+	std::array<float, DepthCasterCount> ShadowScales{ 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f };
 };
 } // namespace game::model

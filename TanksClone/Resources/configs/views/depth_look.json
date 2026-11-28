@@ -19,7 +19,8 @@
 		"wreck": 0.1,
 		"bullet": 0.2,
 		"bonus": 0.05,
-		"base": 0.8
+		"base": 0.8,
+		"shadow_scale": { "wreck": 1.1 }
 	},
 	"quality": {
 		"low": { "shadow_layer_scale": 0.5, "light_shader": false, "normal_maps": false },

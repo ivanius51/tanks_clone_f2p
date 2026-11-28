@@ -39,6 +39,24 @@ void DepthHeights::Load(const IConfigNode& InNode)
 		const DepthCaster Caster = static_cast<DepthCaster>(Index);
 		SetCaster(Caster, InNode.GetValueOr(GetCasterKey(Caster), GetCaster(Caster)));
 	}
+	if ( const IConfigNode* const ScaleNode = InNode.FindChild("shadow_scale") )
+	{
+		for ( int Index = 0; Index < DepthCasterCount; ++Index )
+		{
+			const DepthCaster Caster = static_cast<DepthCaster>(Index);
+			SetShadowScale(Caster, ScaleNode->GetValueOr(GetCasterKey(Caster), GetShadowScale(Caster)));
+		}
+	}
+}
+
+float DepthHeights::GetShadowScale(const DepthCaster InCaster) const
+{
+	return ShadowScales[static_cast<size_t>(InCaster)];
+}
+
+void DepthHeights::SetShadowScale(const DepthCaster InCaster, const float InScale)
+{
+	ShadowScales[static_cast<size_t>(InCaster)] = std::clamp(InScale, MinShadowScale, MaxShadowScale);
 }
 
 float DepthHeights::GetWall(const MergeMaterial InMaterial) const
