@@ -1,0 +1,43 @@
+#pragma once
+
+#include "model/ConfigNode.h"
+#include "model/DepthHeights.h"
+#include "model/GraphicsQuality.h"
+#include "model/SceneLight.h"
+#include "model/ViewCamera.h"
+
+namespace game::model
+{
+/**
+ * Everything the fake 3D look is drawn from (configs/views/depth_look.json): the camera, the light, the heights and
+ * the per-quality options. A level may override the light.
+ */
+class DepthLookSettings
+{
+public:
+	void Load(const IConfigNode& InNode);
+	void ApplyQuality(const IConfigNode& InNode, GraphicsQuality InQuality);
+	void ApplyLevelLight(const IConfigNode& InLight);
+
+	const ViewCamera& GetCamera() const { return Camera; }
+	ViewCamera& GetCamera() { return Camera; }
+	const SceneLight& GetLight() const { return Light; }
+	SceneLight& GetLight() { return Light; }
+	const DepthHeights& GetHeights() const { return Heights; }
+	DepthHeights& GetHeights() { return Heights; }
+
+	Vec2f GetScreenShadow(float InHeight) const;
+
+	float GetShadowLayerScale() const { return ShadowLayerScale; }
+	bool IsLightShaderEnabled() const { return bLightShader; }
+	bool IsNormalMapEnabled() const { return bNormalMaps; }
+
+private:
+	ViewCamera Camera;
+	SceneLight Light;
+	DepthHeights Heights;
+	float ShadowLayerScale = 1.0f;
+	bool bLightShader = false;
+	bool bNormalMaps = false;
+};
+} // namespace game::model

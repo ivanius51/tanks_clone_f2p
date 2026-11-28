@@ -62,6 +62,8 @@
 #include "model/CampaignList.h"
 #include "model/CustomLibrary.h"
 #include "model/DamageState.h"
+#include "model/DepthLookSettings.h"
+#include "services/DepthLook.h"
 #include "model/GraphicsQuality.h"
 #include "model/GridPath.h"
 #include "model/Animation.h"
@@ -3090,6 +3092,90 @@ namespace
 		CurrentTank->SelectWeapon(CurrentTank->GetWeaponCount() - 1);
 		InContext.Expect(CurrentTank->GetActiveWeapon().Id == InWeaponId, std::string(InWeaponId) + " is active");
 		return CurrentTank;
+	}
+
+	void AddDepthLookTests(TestSuite& InSuite)
+	{
+		InSuite.Add("Depth look: the camera squash, side height and lift come from one pitch", [](TestContext& InContext)
+		{
+			const model::ViewCamera TopDown(90.0f);
+			InContext.ExpectNear(TopDown.GetSquash(), 1.0f, 0.001f, "straight down: no squash");
+			InContext.ExpectNear(TopDown.GetSideHeight(1.0f), 0.0f, 0.001f, "straight down: no visible sides");
+			const model::ViewCamera Tilted(60.0f);
+			InContext.ExpectNear(Tilted.GetSquash(), 0.866f, 0.001f, "squash is sin(pitch)");
+			InContext.ExpectNear(Tilted.GetSideHeight(2.0f), 1.0f, 0.001f, "side is height * cos(pitch)");
+			InContext.ExpectNear(Tilted.GetLift(2.0f), Tilted.GetSideHeight(2.0f), 0.001f, "a raised part lifts by its side height");
+			const model::Vec2f Screen = Tilted.ProjectGround(model::Vec2f(1.0f, 1.0f));
+			InContext.Expect(std::abs(Screen.X - 1.0f) < 0.001f && std::abs(Screen.Y - 0.866f) < 0.001f, "a ground offset is squashed only vertically");
+			InContext.ExpectNear(model::ViewCamera(5.0f).GetPitchDeg(), model::ViewCamera::MinPitchDeg, 0.001f, "the pitch is clamped");
+		});
+
+		InSuite.Add("Depth look: shadows fall away from the light, longer for taller casters and a lower light", [](TestContext& InContext)
+		{
+			model::SceneLight Light;
+			Light.SetAzimuthDeg(90.0f);
+			Light.SetElevationDeg(45.0f);
+			const model::Vec2f Shadow = Light.GetShadowOffset(1.0f);
+			InContext.Expect(std::abs(Shadow.X) < 0.001f && std::abs(Shadow.Y + 1.0f) < 0.001f, "light from above on screen: the shadow falls down, as long as the height at 45 degrees");
+			InContext.ExpectNear(Light.GetShadowOffset(2.0f).Y, -2.0f, 0.001f, "twice as tall, twice as long");
+			InContext.ExpectNear(Light.GetShadowOffset(0.0f).Y, 0.0f, 0.001f, "no height, no shadow");
+			Light.SetAzimuthDeg(180.0f);
+			InContext.ExpectNear(Light.GetShadowOffset(1.0f).X, 1.0f, 0.001f, "light from the left: the shadow falls right");
+			Light.SetElevationDeg(90.0f);
+			InContext.ExpectNear(Light.GetShadowOffset(1.0f).X, 0.0f, 0.001f, "light straight above: the shadow stays under");
+			Light.SetAzimuthDeg(-90.0f);
+			InContext.ExpectNear(Light.GetAzimuthDeg(), 270.0f, 0.001f, "the azimuth wraps into 0..360");
+		});
+
+		InSuite.Add("Depth look: an edge facing the light is lit, the opposite edge darkened", [](TestContext& InContext)
+		{
+			model::SceneLight Light;
+			Light.SetAzimuthDeg(0.0f);
+			InContext.ExpectNear(Light.GetEdgeShade(model::Vec2f(1.0f, 0.0f), 0.3f), 1.3f, 0.001f, "facing the light");
+			InContext.ExpectNear(Light.GetEdgeShade(model::Vec2f(-1.0f, 0.0f), 0.3f), 0.7f, 0.001f, "facing away");
+			InContext.ExpectNear(Light.GetEdgeShade(model::Vec2f(0.0f, 1.0f), 0.3f), 1.0f, 0.001f, "side-on: unchanged");
+		});
+
+		InSuite.Add("Depth look: settings read the camera, light, heights, quality and a level light", [](TestContext& InContext)
+		{
+			const auto Root = JsonConfigNode::Parse(R"({
+				"camera": { "pitch_deg": 60 },
+				"light": { "azimuth_deg": 90, "elevation_deg": 45, "shadow_opacity": 0.4, "ambient": [200, 210, 255] },
+				"heights": { "walls": { "brick": 1.0, "water": 0.0 }, "hull": 0.3, "turret": 0.2 },
+				"quality": { "low": { "shadow_layer_scale": 0.5, "light_shader": false }, "ultra": { "light_shader": true, "normal_maps": true } }
+			})", "test");
+			model::DepthLookSettings Settings;
+			Settings.Load(*Root);
+			Settings.ApplyQuality(*Root, model::GraphicsQuality::Ultra);
+			InContext.ExpectNear(Settings.GetCamera().GetPitchDeg(), 60.0f, 0.001f, "pitch");
+			InContext.ExpectNear(Settings.GetLight().GetShadowOpacity(), 0.4f, 0.001f, "shadow opacity");
+			InContext.Expect(Settings.GetLight().GetAmbient() == model::Color(200, 210, 255), "ambient color");
+			InContext.ExpectNear(Settings.GetHeights().GetWall(model::MergeMaterial::Brick), 1.0f, 0.001f, "brick height");
+			InContext.ExpectNear(Settings.GetHeights().GetWall(model::MergeMaterial::Stone), 0.8f, 0.001f, "an unlisted wall keeps its default");
+			InContext.ExpectNear(Settings.GetHeights().GetCaster(model::DepthCaster::Hull), 0.3f, 0.001f, "hull height");
+			InContext.Expect(Settings.IsLightShaderEnabled() && Settings.IsNormalMapEnabled(), "ultra turns the light shader and normal maps on");
+			InContext.ExpectNear(Settings.GetScreenShadow(1.0f).Y, -0.866f, 0.001f, "the screen shadow is the ground shadow seen through the camera");
+			const auto Night = JsonConfigNode::Parse(R"({ "azimuth_deg": 270, "elevation_deg": 20 })", "test");
+			Settings.ApplyLevelLight(*Night);
+			InContext.Expect(Settings.GetScreenShadow(1.0f).Y > 1.0f, "a low level light from below throws long shadows up");
+			InContext.ExpectNear(Settings.GetLight().GetShadowOpacity(), 0.4f, 0.001f, "the level light keeps what it does not set");
+		});
+
+		InSuite.Add("Depth look: the game config loads and every change bumps the manager's revision", [](TestContext& InContext)
+		{
+			DepthLook& Look = GameContext::Get<DepthLook>();
+			Look.Reload(model::GraphicsQuality::Middle);
+			const std::uint32_t Before = Look.GetRevision();
+			const model::DepthLookSettings& Settings = Look.GetSettings();
+			InContext.ExpectNear(Settings.GetCamera().GetSquash(), 0.78f, 0.005f, "the default camera keeps today's tank squash");
+			const model::Vec2f WallShadow = Settings.GetScreenShadow(Settings.GetHeights().GetWall(model::MergeMaterial::Brick)) * 64.0f;
+			InContext.Expect(std::abs(WallShadow.X - 14.0f) < 1.0f && std::abs(WallShadow.Y + 28.0f) < 1.0f, "the default light keeps today's wall shadow (14 px right, 28 px down per 64 px tile)");
+			InContext.ExpectNear(Settings.GetCamera().GetSideHeight(Settings.GetHeights().GetWall(model::MergeMaterial::Brick)) * 64.0f, 32.0f, 1.0f, "the default wall side stays 32 px");
+			Look.EditSettings().GetLight().SetAzimuthDeg(0.0f);
+			InContext.Expect(Look.GetRevision() != Before, "an edit bumps the revision");
+			Look.Reload(model::GraphicsQuality::Middle);
+			InContext.ExpectNear(Look.GetSettings().GetLight().GetAzimuthDeg(), 111.3f, 0.01f, "reload restores the config light");
+		});
 	}
 
 	void AddNewWeaponTests(TestSuite& InSuite)
@@ -6255,6 +6341,7 @@ TestSuite CreateUnitTests()
 	AddTurnTests(Suite);
 	AddUpgradeTreeTests(Suite);
 	AddNewWeaponTests(Suite);
+	AddDepthLookTests(Suite);
 	AddAiTests(Suite);
 	AddObjectCastTests(Suite);
 	AddEditorTests(Suite);

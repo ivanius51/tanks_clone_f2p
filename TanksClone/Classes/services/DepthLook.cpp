@@ -1,0 +1,78 @@
+#include "services/DepthLook.h"
+
+#include <algorithm>
+
+#include "core/GameContext.h"
+#include "core/ResourceIds.h"
+#include "services/ConfigRefs.h"
+#include "services/DisplaySettings.h"
+#include "services/ProfileManager.h"
+
+namespace game
+{
+const model::DepthLookSettings& DepthLook::GetSettings()
+{
+	EnsureLoaded();
+	return Settings;
+}
+
+model::DepthLookSettings& DepthLook::EditSettings()
+{
+	EnsureLoaded();
+	++Revision;
+	return Settings;
+}
+
+void DepthLook::Reload(const model::GraphicsQuality InQuality)
+{
+	Settings = model::DepthLookSettings();
+	const model::IConfigNode& Root = config_refs::GetConfig(ids::configs::DepthLook);
+	Settings.Load(Root);
+	Settings.ApplyQuality(Root, InQuality);
+	bLoaded = true;
+	++Revision;
+}
+
+void DepthLook::SetLevelLight(const model::IConfigNode* const InLight)
+{
+	Reload(GetProfileQuality());
+	if ( InLight )
+	{
+		Settings.ApplyLevelLight(*InLight);
+	}
+}
+
+const ArtStyleDef& DepthLook::GetArtStyle() const
+{
+	return GetArtStyleDef(GameContext::Get<ProfileManager>().Get().ArtStyle);
+}
+
+bool DepthLook::IsTiltEnabled() const
+{
+	return GetArtStyle().bTilt;
+}
+
+bool DepthLook::IsShadowEnabled() const
+{
+	return GetArtStyle().bShadows;
+}
+
+bool DepthLook::IsWallSidesEnabled() const
+{
+	return GetArtStyle().bWallSides;
+}
+
+void DepthLook::EnsureLoaded()
+{
+	if ( !bLoaded )
+	{
+		Reload(GetProfileQuality());
+	}
+}
+
+model::GraphicsQuality DepthLook::GetProfileQuality() const
+{
+	const int Level = GameContext::Get<ProfileManager>().Get().GraphicsQualityLevel;
+	return static_cast<model::GraphicsQuality>(std::clamp(Level < 0 ? static_cast<int>(model::GraphicsQuality::Middle) : Level, 0, model::GraphicsQualityCount - 1));
+}
+} // namespace game

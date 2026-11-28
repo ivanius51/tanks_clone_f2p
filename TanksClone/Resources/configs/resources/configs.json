@@ -16,6 +16,7 @@
 		"cfg.wall_stone": "configs/objects/spawnables/walls/stone.json",
 		"cfg.wall_base": "configs/objects/spawnables/walls/base.json",
 		"cfg.tank_look": "configs/views/tank_look.json",
+		"cfg.depth_look": "configs/views/depth_look.json",
 		"cfg.effects": "configs/views/effects.json",
 		"cfg.side_hits": "configs/balance/side_hits.json",
 		"cfg.crate": "configs/objects/spawnables/props/crate.json",

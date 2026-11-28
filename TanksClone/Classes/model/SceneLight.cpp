@@ -1,0 +1,68 @@
+#include "model/SceneLight.h"
+
+#include <algorithm>
+#include <cmath>
+
+namespace game::model
+{
+namespace
+{
+	constexpr float DegreesToRadians = 3.14159265358979f / 180.0f;
+
+	Color ReadColor(const IConfigNode& InNode, const std::string_view InKey, const Color InDefault)
+	{
+		TArray<int> Channels;
+		InNode.TryRead(InKey, Channels);
+		if ( Channels.Size() < 3 )
+		{
+			return InDefault;
+		}
+		const auto Channel = [&Channels](const size_t InIndex)
+		{
+			return static_cast<std::uint8_t>(std::clamp(Channels[InIndex], 0, 255));
+		};
+		return { Channel(0), Channel(1), Channel(2) };
+	}
+}
+
+void SceneLight::Load(const IConfigNode& InNode)
+{
+	SetAzimuthDeg(InNode.GetValueOr("azimuth_deg", AzimuthDeg));
+	SetElevationDeg(InNode.GetValueOr("elevation_deg", ElevationDeg));
+	ShadowColor = ReadColor(InNode, "shadow_color", ShadowColor);
+	ShadowOpacity = std::clamp(InNode.GetValueOr("shadow_opacity", ShadowOpacity), 0.0f, 1.0f);
+	ShadowSoft = std::clamp(InNode.GetValueOr("shadow_soft", ShadowSoft), 0.02f, 0.5f);
+	Ambient = ReadColor(InNode, "ambient", Ambient);
+	Highlight = ReadColor(InNode, "highlight", Highlight);
+	HighlightStrength = std::clamp(InNode.GetValueOr("highlight_strength", HighlightStrength), 0.0f, 1.0f);
+}
+
+void SceneLight::SetAzimuthDeg(const float InDegrees)
+{
+	AzimuthDeg = std::fmod(std::fmod(InDegrees, 360.0f) + 360.0f, 360.0f);
+}
+
+void SceneLight::SetElevationDeg(const float InDegrees)
+{
+	ElevationDeg = std::clamp(InDegrees, MinElevationDeg, MaxElevationDeg);
+}
+
+Vec2f SceneLight::GetDirection() const
+{
+	const float Radians = AzimuthDeg * DegreesToRadians;
+	return { std::cos(Radians), std::sin(Radians) };
+}
+
+Vec2f SceneLight::GetShadowOffset(const float InHeight) const
+{
+	const float Length = InHeight / std::tan(ElevationDeg * DegreesToRadians);
+	return -GetDirection() * Length;
+}
+
+float SceneLight::GetEdgeShade(const Vec2f& InNormal, const float InStrength) const
+{
+	const Vec2f Direction = GetDirection();
+	const float Facing = std::clamp(InNormal.X * Direction.X + InNormal.Y * Direction.Y, -1.0f, 1.0f);
+	return 1.0f + Facing * InStrength;
+}
+} // namespace game::model

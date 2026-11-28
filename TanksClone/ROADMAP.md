@@ -226,6 +226,8 @@ Problems: the turret shadow falls straight down while the hull and walls fall do
 20. Generators: `gen_turrets.py` / tank and wall generators write height or normal maps for step 14 (SD and HD).
 21. Remove the old keys (`tilt.squash/wall/turret_raise/turret_shadow*`, `global_shadow`, `tank_shadow`, `side_face_px`, `edge_light`) and their fields once every consumer is switched; history entry with screenshots and a clip.
 
+Progress (2026-11-28): 1-6 done: `model/ViewCamera`, `SceneLight`, `DepthHeights`, `DepthLookSettings`, `configs/views/depth_look.json` (defaults reproduce today's tank squash 0.78, wall shadow 14/28 px and wall side 32 px per 64 px tile), manager `services/DepthLook` in `GameManagers` (revision counter instead of a delegate), unit tests. Not yet wired: no consumer reads it, and `SetLevelLight` is not called by the level loader (step 7 onwards).
+
 Order: 1-6 (model and manager, no visible change), 7-12 (visible, step by step), 13-17 (GPU), 18-21. Each step: build, unit tests, `--test=menu` for settings screens, screenshots in the same gallery.
 
 ## ⬜ Next in queue

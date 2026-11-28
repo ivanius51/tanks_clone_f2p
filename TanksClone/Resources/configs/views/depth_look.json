@@ -1,0 +1,30 @@
+{
+	"camera": {
+		"pitch_deg": 51.26
+	},
+	"light": {
+		"azimuth_deg": 111.3,
+		"elevation_deg": 53.0,
+		"shadow_color": [0, 0, 0],
+		"shadow_opacity": 0.5,
+		"shadow_soft": 0.25,
+		"ambient": [255, 255, 255],
+		"highlight": [255, 250, 235],
+		"highlight_strength": 0.3
+	},
+	"heights": {
+		"walls": { "brick": 0.8, "stone": 0.8, "wood": 0.8, "water": 0.0, "forest": 0.0, "dirt": 0.0, "road": 0.0 },
+		"hull": 0.12,
+		"turret": 0.16,
+		"wreck": 0.1,
+		"bullet": 0.2,
+		"bonus": 0.05,
+		"base": 0.8
+	},
+	"quality": {
+		"low": { "shadow_layer_scale": 0.5, "light_shader": false, "normal_maps": false },
+		"middle": { "shadow_layer_scale": 0.5, "light_shader": false, "normal_maps": false },
+		"high": { "shadow_layer_scale": 1.0, "light_shader": true, "normal_maps": false },
+		"ultra": { "shadow_layer_scale": 1.0, "light_shader": true, "normal_maps": true }
+	}
+}

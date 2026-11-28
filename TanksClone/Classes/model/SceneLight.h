@@ -1,0 +1,47 @@
+#pragma once
+
+#include "model/ConfigNode.h"
+#include "model/MathTypes.h"
+
+namespace game::model
+{
+/**
+ * The one light of a scene: where it comes from (azimuth, counterclockwise from +X, the direction toward the light)
+ * and how high it stands (elevation). Gives the ground shadow offset of anything by its height and the shade of an edge
+ * by the way it faces; also carries the shadow look, the ambient color and the highlight.
+ */
+class SceneLight
+{
+public:
+	void Load(const IConfigNode& InNode);
+
+	float GetAzimuthDeg() const { return AzimuthDeg; }
+	void SetAzimuthDeg(float InDegrees);
+	float GetElevationDeg() const { return ElevationDeg; }
+	void SetElevationDeg(float InDegrees);
+
+	Vec2f GetDirection() const;
+	Vec2f GetShadowOffset(float InHeight) const;
+	float GetEdgeShade(const Vec2f& InNormal, float InStrength) const;
+
+	Color GetShadowColor() const { return ShadowColor; }
+	float GetShadowOpacity() const { return ShadowOpacity; }
+	float GetShadowSoft() const { return ShadowSoft; }
+	Color GetAmbient() const { return Ambient; }
+	Color GetHighlight() const { return Highlight; }
+	float GetHighlightStrength() const { return HighlightStrength; }
+
+	static constexpr float MinElevationDeg = 10.0f;
+	static constexpr float MaxElevationDeg = 90.0f;
+
+private:
+	float AzimuthDeg = 111.3f;
+	float ElevationDeg = 53.0f;
+	Color ShadowColor{ 0, 0, 0 };
+	float ShadowOpacity = 0.5f;
+	float ShadowSoft = 0.25f;
+	Color Ambient{ 255, 255, 255 };
+	Color Highlight{ 255, 250, 235 };
+	float HighlightStrength = 0.3f;
+};
+} // namespace game::model

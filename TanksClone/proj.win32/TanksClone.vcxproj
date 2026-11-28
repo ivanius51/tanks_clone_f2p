@@ -443,6 +443,19 @@
     </ClCompile>
     <ClCompile Include="..\Classes\model\TileMergeBaker.cpp">
     </ClCompile>
+    <ClCompile Include="..\Classes\model\ViewCamera.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\SceneLight.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\DepthHeights.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\DepthLookSettings.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\Classes\services\DepthLook.cpp" />
     <ClCompile Include="..\Classes\model\TileMergeSettings.cpp">
     </ClCompile>
     <ClCompile Include="..\Classes\model\PhysicsWorld.cpp">
@@ -819,6 +832,11 @@
     <ClInclude Include="..\Classes\ui\GraphicsBenchmark.h" />
     <ClInclude Include="..\Classes\model\Profiler.h" />
     <ClInclude Include="..\Classes\model\TileMergeBaker.h" />
+    <ClInclude Include="..\Classes\model\ViewCamera.h" />
+    <ClInclude Include="..\Classes\model\SceneLight.h" />
+    <ClInclude Include="..\Classes\model\DepthHeights.h" />
+    <ClInclude Include="..\Classes\model\DepthLookSettings.h" />
+    <ClInclude Include="..\Classes\services\DepthLook.h" />
     <ClInclude Include="..\Classes\model\TileMergeSettings.h" />
     <ClInclude Include="..\Classes\model\PhysicsEvents.h" />
     <ClInclude Include="..\Classes\model\PhysicsWorld.h" />
