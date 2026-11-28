@@ -122,7 +122,7 @@ namespace configs
 		PlayerTank, Bullet, BonusAmmo, BonusRepair, Upgrades, Achievements, DeathPenalty, TileMerge, RenderLayers, Difficulty, Drops, WallBrick, WallStone, WallWood, WallBase, TankLook, Effects, Input, SideHits, Crate, FuelBarrel, TankWreck, LevelMine, LevelWreck, Music, LevelLegend, Campaign,
 		Buffs, Display, Background, Credits, TankAi, PlayerBot, EditorPalette, Languages,
 		LayoutWidgets, UiMenu, UiHud, UiEditor, UiSplash, Galleries, TankStates,
-		SideHitSparks, TankCorpse, MusicRules, UpgradeTree, BuffIcons
+		SideHitSparks, TankCorpse, MusicRules, UpgradeTree, BuffIcons, DepthLook
 	};
 }
 

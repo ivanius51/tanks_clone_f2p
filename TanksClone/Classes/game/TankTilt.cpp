@@ -1,5 +1,7 @@
 #include "game/TankTilt.h"
 
+#include <algorithm>
+
 #include "core/ResourceIds.h"
 #include "model/ConfigNode.h"
 #include "services/ConfigRefs.h"
@@ -17,6 +19,7 @@ namespace
 	constexpr int WallZ = -2;
 	constexpr int TurretShadowZ = 9;
 	constexpr float DegreesToRadians = 3.14159265358979f / 180.0f;
+	constexpr float MinNodeScale = 0.01f;
 
 	cocos2d::Color3B ReadColor(const model::IConfigNode& InNode)
 	{
@@ -40,9 +43,6 @@ TankTiltSettings TankTiltSettings::Load()
 		return Result;
 	}
 	Result.bEnabled = Node->GetValueOr("enabled", Result.bEnabled);
-	Result.Squash = Node->GetValueOr("squash", Result.Squash);
-	Result.WallShare = Node->GetValueOr("wall", Result.WallShare);
-	Result.TurretRaiseShare = Node->GetValueOr("turret_raise", Result.TurretRaiseShare);
 	Result.TurretShadowShare = Node->GetValueOr("turret_shadow", Result.TurretShadowShare);
 	Result.TurretShadowOpacity = static_cast<unsigned char>(Node->GetValueOr("turret_shadow_opacity", static_cast<float>(Result.TurretShadowOpacity)));
 	if ( const model::IConfigNode* const Color = Node->FindChild("wall_color") )
@@ -57,7 +57,7 @@ TankTilt::TankTilt(const TankTiltSettings& InSettings)
 {
 }
 
-void TankTilt::Update(cocos2d::Sprite& InHull) const
+void TankTilt::Update(cocos2d::Sprite& InHull, const model::DepthLookSettings& InDepth, const float InTileSize) const
 {
 	if ( !Settings.bEnabled )
 	{
@@ -66,11 +66,13 @@ void TankTilt::Update(cocos2d::Sprite& InHull) const
 	const cocos2d::Size Size = InHull.getContentSize();
 	const float Rotation = InHull.getRotation();
 	const float Angle = -Rotation * DegreesToRadians;
+	const model::ViewCamera& Camera = InDepth.GetCamera();
+	const float Squash = Camera.GetSquash();
 	// A squash along the screen's vertical axis is done in the node's own space: turn back, squash, turn forward.
 	cocos2d::Mat4 Back;
 	cocos2d::Mat4::createRotationZ(-Angle, &Back);
 	cocos2d::Mat4 Scale;
-	cocos2d::Mat4::createScale(1.0f, Settings.Squash, 1.0f, &Scale);
+	cocos2d::Mat4::createScale(1.0f, Squash, 1.0f, &Scale);
 	cocos2d::Mat4 Forward;
 	cocos2d::Mat4::createRotationZ(Angle, &Forward);
 	cocos2d::Mat4 ToCenter;
@@ -79,12 +81,15 @@ void TankTilt::Update(cocos2d::Sprite& InHull) const
 	cocos2d::Mat4::createTranslation(-Size.width * 0.5f, -Size.height * 0.5f, 0.0f, &FromCenter);
 	InHull.setAdditionalTransform(ToCenter * Back * Scale * Forward * FromCenter);
 
-	// The squash shortens the offsets too, so they are lengthened to land as many screen pixels as the share says.
-	const float Lengthen = 1.0f / Settings.Squash;
-	UpdateWall(InHull, ToLocal(cocos2d::Vec2(0.0f, -Size.height * Settings.WallShare * Lengthen), Rotation));
+	// The squash shortens the offsets too, so they are lengthened to land as many screen pixels as the camera says.
+	const float LocalPerTile = InTileSize / std::max(InHull.getScaleY(), MinNodeScale) / Squash;
+	const model::DepthHeights& Heights = InDepth.GetHeights();
+	const float Side = Camera.GetSideHeight(Heights.GetCaster(model::DepthCaster::Hull)) * LocalPerTile;
+	UpdateWall(InHull, ToLocal(cocos2d::Vec2(0.0f, -Side), Rotation));
 	// The turret's height above the hull is vertical in the world, so it shows as the same screen lift in every facing.
-	const float RaiseHeight = Size.height;
-	UpdateTurret(InHull, ToLocal(cocos2d::Vec2(0.0f, RaiseHeight * Settings.TurretRaiseShare * Lengthen), Rotation), RaiseHeight);
+	const float Lift = Camera.GetLift(Heights.GetCaster(model::DepthCaster::Turret)) * LocalPerTile;
+	const float ShadowDrop = Lift - Size.height * Settings.TurretShadowShare / Squash;
+	UpdateTurret(InHull, ToLocal(cocos2d::Vec2(0.0f, Lift), Rotation), ToLocal(cocos2d::Vec2(0.0f, ShadowDrop), Rotation));
 }
 
 void TankTilt::Clear(cocos2d::Sprite& InHull) const
@@ -135,7 +140,7 @@ void TankTilt::UpdateWall(cocos2d::Sprite& InHull, const cocos2d::Vec2& InWallOf
 	}
 }
 
-void TankTilt::UpdateTurret(cocos2d::Sprite& InHull, const cocos2d::Vec2& InRaise, const float InHeight) const
+void TankTilt::UpdateTurret(cocos2d::Sprite& InHull, const cocos2d::Vec2& InRaise, const cocos2d::Vec2& InShadowDrop) const
 {
 	cocos2d::Sprite* const Turret = static_cast<cocos2d::Sprite*>(InHull.getChildByName(TurretName));
 	if ( !Turret )
@@ -158,8 +163,7 @@ void TankTilt::UpdateTurret(cocos2d::Sprite& InHull, const cocos2d::Vec2& InRais
 	}
 	Shadow->setSpriteFrame(Turret->getSpriteFrame());
 	Shadow->setRotation(Turret->getRotation());
-	const float DropShare = (Settings.TurretRaiseShare - Settings.TurretShadowShare) / Settings.Squash;
-	Shadow->setPosition(Turret->getPosition() + ToLocal(cocos2d::Vec2(0.0f, InHeight * DropShare), InHull.getRotation()));
+	Shadow->setPosition(Turret->getPosition() + InShadowDrop);
 }
 
 } // namespace game

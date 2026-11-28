@@ -18,6 +18,7 @@
 #include "model/SimulationClock.h"
 #include "services/AudioManager.h"
 #include "services/ConfigRefs.h"
+#include "services/DepthLook.h"
 #include "services/DisplaySettings.h"
 #include "services/GroundManager.h"
 #include "services/ProfileManager.h"
@@ -879,9 +880,10 @@ void Tank::Update(const float InDelta)
 	if ( cocos2d::Node* const Visual = GetVisualNode(); Visual && Visual->getChildByName(TurretLayerName) )
 	{
 		cocos2d::Sprite& Hull = *static_cast<cocos2d::Sprite*>(Visual);
-		if ( GetArtStyleDef(GameContext::Get<ProfileManager>().Get().ArtStyle).bTilt )
+		DepthLook& Depth = GameContext::Get<DepthLook>();
+		if ( Depth.IsTiltEnabled() )
 		{
-			GetTilt().Update(Hull);
+			GetTilt().Update(Hull, Depth.GetSettings(), TileSize);
 		}
 		else if ( Hull.getChildByName("tilt_wall_hull") )
 		{

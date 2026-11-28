@@ -735,8 +735,12 @@ namespace
 
 		InSuite.Add("Tank tilt: the turret rises straight up on screen by the same height in every facing", [](TestContext& InContext)
 		{
-			const TankTiltSettings Settings;
-			const TankTilt Tilt(Settings);
+			const TankTilt Tilt{ TankTiltSettings() };
+			model::DepthLookSettings Depth;
+			Depth.GetCamera().SetPitchDeg(60.0f);
+			Depth.GetHeights().SetCaster(model::DepthCaster::Turret, 0.2f);
+			constexpr float TestTileSize = 32.0f;
+			const float ExpectedLift = Depth.GetCamera().GetLift(0.2f) * TestTileSize;
 			const cocos2d::Size HullSize(32.0f, 29.0f);
 			for ( const float Rotation : { 0.0f, 90.0f, 180.0f, 270.0f } )
 			{
@@ -750,12 +754,12 @@ namespace
 				Turret->setName("turret");
 				Turret->setPosition(HullSize.width / 2, HullSize.height / 2);
 				Hull->addChild(Turret, 10);
-				Tilt.Update(*Hull);
+				Tilt.Update(*Hull, Depth, TestTileSize);
 				const cocos2d::Vec2 Center = Hull->convertToWorldSpace(cocos2d::Vec2(HullSize.width / 2, HullSize.height / 2));
 				const cocos2d::Vec2 TurretAt = Turret->convertToWorldSpace(cocos2d::Vec2(8.0f, 8.0f));
 				const cocos2d::Vec2 Lift = TurretAt - Center;
 				InContext.ExpectNear(Lift.x, 0.0f, 0.05f, "no sideways drift");
-				InContext.ExpectNear(Lift.y, HullSize.height * Settings.TurretRaiseShare, 0.05f, "the lift is the same share of the hull height");
+				InContext.ExpectNear(Lift.y, ExpectedLift, 0.05f, "the lift is the camera's lift of the turret height");
 				Hull->removeFromParent();
 			}
 		});
