@@ -1328,6 +1328,53 @@ namespace
 		return cocos2d::Rect(Box.getMinX() + InLeft * Cell, Box.getMinY() + InBottom * Cell, (InRight - InLeft) * Cell, (InTop - InBottom) * Cell);
 	}
 
+	void CheckChippedWallCells(TestContext& InContext)
+	{
+		const ResourceHolder CurrentTileset({ ResourceManifest().GetTilesetAtlas("field") });
+		Wall* CurrentWall = CreateWall(InContext, "configs/objects/spawnables/walls/brick.json", cocos2d::Vec2(TileSize / 2, TileSize / 2));
+		if ( !CurrentWall )
+		{
+			return;
+		}
+		const cocos2d::Rect Box = CurrentWall->GetCollisionRect();
+		CurrentWall->Chip(cocos2d::Rect(Box.getMinX(), Box.getMinY() - 2.0f, TileSize, 3.0f), model::HitSide::Bottom, 2, 2, false);
+		auto* const Visual = static_cast<cocos2d::Sprite*>(CurrentWall->GetVisualNode());
+		const cocos2d::Size Content = Visual->getContentSize();
+		int Standing = 0;
+		int Inside = 0;
+		int Shown = 0;
+		for ( cocos2d::Node* const Child : Visual->getChildren() )
+		{
+			if ( Child->getLocalZOrder() != 0 || !Child->isVisible() )
+			{
+				continue;
+			}
+			++Standing;
+			const cocos2d::Rect Bounds = Child->getBoundingBox();
+			if ( Bounds.getMinX() >= -1.0f && Bounds.getMinY() >= -1.0f && Bounds.getMaxX() <= Content.width + 1.0f && Bounds.getMaxY() <= Content.height + 1.0f )
+			{
+				++Inside;
+			}
+			if ( Child->getOpacity() > 0 && Child->getDisplayedOpacity() > 0 )
+			{
+				++Shown;
+			}
+		}
+		int Solid = 0;
+		const int Side = CurrentWall->GetMask().GetCellsPerSide();
+		for ( int Row = 0; Row < Side; ++Row )
+		{
+			for ( int Column = 0; Column < Side; ++Column )
+			{
+				Solid += CurrentWall->GetMask().IsSolid(Column, Row) ? 1 : 0;
+			}
+		}
+		InContext.Expect(Solid > 0 && Solid < Side * Side, "the wall is partly destroyed");
+		InContext.ExpectEqual(Standing, Solid, "one sprite per standing cell");
+		InContext.ExpectEqual(Inside, Standing, "every cell sprite lies inside the tile");
+		InContext.ExpectEqual(Shown, Standing, "every cell sprite is visible");
+	}
+
 	void AddWallTests(TestSuite& InSuite)
 	{
 		InSuite.Add("Walls: a hit from below chips the bottom rows, the next one goes deeper", [](TestContext& InContext)
@@ -1388,6 +1435,17 @@ namespace
 			const cocos2d::Rect Deeper(Box.getMinX(), Box.getMinY() + TileSize / 2 - 2.0f, TileSize, 3.0f);
 			CurrentWall->Chip(Deeper, model::HitSide::Bottom, 2, 2, false);
 			InContext.Expect(CurrentWall->GetMask().IsEmpty() && CurrentWall->IsDestroying(), "the second shell destroys it");
+		});
+
+		InSuite.Add("Walls: without the merger a chipped wall draws each standing cell inside the tile (SD and HD)", [](TestContext& InContext)
+		{
+			const ETextureQuality Before = GetTextureQuality();
+			for ( const ETextureQuality Textures : { ETextureQuality::Sd, ETextureQuality::Hd } )
+			{
+				ApplyTextureQualitySetting(static_cast<int>(Textures));
+				CheckChippedWallCells(InContext);
+			}
+			ApplyTextureQualitySetting(static_cast<int>(Before));
 		});
 
 		InSuite.Add("Walls: a shot between two walls chips both; stone needs a stone-breaking shot", [](TestContext& InContext)
@@ -3326,6 +3384,8 @@ namespace
 			InContext.ExpectNear(MapCamera::ComputeScale(0, Map, { 500.0f, 1600.0f }), 2.0f, 0.0001f, "a tall view raises it by its height");
 			InContext.ExpectNear(MapCamera::ComputeScale(0, { 0.0f, 0.0f }, View), 1.0f, 0.0001f, "an empty map keeps a neutral scale");
 			InContext.ExpectNear(MapCamera::ComputeScale(150, Map, View), 1.5f, 0.0001f, "a percent is the map's own size times it");
+			InContext.ExpectNear(MapCamera::ComputeFitScale(Map, { 2000.0f, 800.0f }), 1.0f, 0.0001f, "a fitted wide view shows the whole map height");
+			InContext.ExpectNear(MapCamera::ComputeFitScale(Map, { 500.0f, 1600.0f }), 0.5f, 0.0001f, "a fitted tall view shows the whole map width");
 			const Vec2f Centred = MapCamera::ComputeOffset({ 10.0f, 10.0f }, 0.5f, Map, View);
 			InContext.Expect(Centred.X == 0.0f && Centred.Y == 0.0f, "a map that fits needs no offset");
 			const Vec2f Small = MapCamera::ComputeOffset({ 0.0f, 0.0f }, 0.25f, Map, View);

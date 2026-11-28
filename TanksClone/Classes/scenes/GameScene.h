@@ -51,6 +51,8 @@ public:
 
 	float GetMapScale() const { return PlayArea ? PlayArea->getScale() : 1.0f; }
 	cocos2d::Vec2 GetMapOffset() const { return PlayArea ? PlayArea->getPosition() : cocos2d::Vec2::ZERO; }
+	/** Shows the whole map instead of covering the view; the profile map scale is ignored. */
+	void SetFitMap(const bool bInFit) { bFitMap = bInFit; }
 	/** Bakes the dirty map chunks: all now on this thread, or a step of the workers that run in the background; returns how many are left. */
 	int BakeStep(bool bInAllNow);
 	/** One small unit of the time-sliced load (build the map, then bake it); false when the level is ready to play. */
@@ -165,6 +167,7 @@ private:
 	float Elapsed = 0.0f;
 	TUniquePtr<PlayerBot> Bot;
 	bool bTestRun = false;
+	bool bFitMap = false;
 	Tank* Player = nullptr;
 	bool bPlayerHurt = false;
 	int PlayerHealth = 0;

@@ -16,6 +16,15 @@ float MapCamera::ComputeScale(const int InScalePercent, const Vec2f& InMapSize, 
 	return std::max(Wanted, std::max(InViewSize.X / InMapSize.X, InViewSize.Y / InMapSize.Y));
 }
 
+float MapCamera::ComputeFitScale(const Vec2f& InMapSize, const Vec2f& InViewSize)
+{
+	if ( InMapSize.X <= 0.0f || InMapSize.Y <= 0.0f )
+	{
+		return 1.0f;
+	}
+	return std::min(InViewSize.X / InMapSize.X, InViewSize.Y / InMapSize.Y);
+}
+
 Vec2f MapCamera::ComputeOffset(const Vec2f& InFocus, const float InScale, const Vec2f& InMapSize, const Vec2f& InViewSize)
 {
 	return { ComputeAxisOffset(InFocus.X, InScale, InMapSize.X, InViewSize.X), ComputeAxisOffset(InFocus.Y, InScale, InMapSize.Y, InViewSize.Y) };

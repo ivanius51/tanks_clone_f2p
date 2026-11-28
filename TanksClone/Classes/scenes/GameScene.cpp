@@ -879,7 +879,8 @@ void GameScene::UpdateCamera()
 	const model::Vec2f MapSize = { Playfield.size.width, Playfield.size.height };
 	const model::Vec2f ViewSize = { std::max(Visible.Size.X, MapSize.X), MapSize.Y };
 	const float ViewLeft = std::min(Visible.Origin.X, 0.0f);
-	const float Scale = model::MapCamera::ComputeScale(GameContext::Get<ProfileManager>().Get().MapScale, MapSize, ViewSize);
+	const float Scale = bFitMap ? model::MapCamera::ComputeFitScale(MapSize, ViewSize)
+		: model::MapCamera::ComputeScale(GameContext::Get<ProfileManager>().Get().MapScale, MapSize, ViewSize);
 	const model::Vec2f Offset = model::MapCamera::ComputeOffset(CameraFocus, Scale, MapSize, ViewSize);
 	PlayClip->setClippingRegion(cocos2d::Rect(ViewLeft, 0.0f, ViewSize.X, ViewSize.Y));
 	PlayArea->setScale(Scale);

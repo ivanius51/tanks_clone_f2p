@@ -374,6 +374,7 @@ void Galleries::Play(const std::string_view InId)
 	cocos2d::Scene* const Scene = view::cocos::GameScene::CreateForTest(CurrentLevel, false);
 	if ( auto* const Game = view::cocos::SceneCast<view::cocos::GameScene>(Scene) )
 	{
+		Game->SetFitMap(true);
 		Game->AddPauseButton(GameContext::Get<StringsManager>().GetString("DEBUG_GALLERIES"), [Game]()
 		{
 			ShowPicker(*Game, PickerZ);
