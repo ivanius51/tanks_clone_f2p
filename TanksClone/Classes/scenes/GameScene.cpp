@@ -35,6 +35,7 @@
 #include "services/AchievementManager.h"
 #include "services/AudioManager.h"
 #include "services/ConfigRefs.h"
+#include "services/DepthLook.h"
 #include "services/GroundManager.h"
 #include "services/LevelLegendManager.h"
 #include "services/HoverManager.h"
@@ -650,8 +651,8 @@ void GameScene::BuildTileDebugPanel()
 		{ "floor hard border", 0.0f, 1.0f, [](const model::TileMergeSettings& S) { return S.GetFloorHardBorder(); }, [](model::TileMergeSettings& S, const float V) { S.SetFloorHardBorder(V); } },
 		{ "side face px", 0.0f, 64.0f, [](const model::TileMergeSettings& S) { return S.GetSideFacePx(); }, [](model::TileMergeSettings& S, const float V) { S.SetSideFacePx(V); } },
 		{ "shadow opacity", 0.0f, 1.0f, [](const model::TileMergeSettings& S) { return S.GetShadowOpacity(); }, [](model::TileMergeSettings& S, const float V) { S.SetShadowOpacity(V); } },
-		{ "shadow right px", 0.0f, 40.0f, [](const model::TileMergeSettings& S) { return S.GetShadowOffsetPx(); }, [](model::TileMergeSettings& S, const float V) { S.SetShadowOffsetPx(V); } },
-		{ "shadow down px", 0.0f, 64.0f, [](const model::TileMergeSettings& S) { return S.GetShadowLengthPx(); }, [](model::TileMergeSettings& S, const float V) { S.SetShadowLengthPx(V); } },
+		{ "shadow right px", -model::TileMergeSettings::MaxShadowOffsetPx, model::TileMergeSettings::MaxShadowOffsetPx, [](const model::TileMergeSettings& S) { return S.GetShadowOffsetPx(); }, [](model::TileMergeSettings& S, const float V) { S.SetShadowOffsetPx(V); } },
+		{ "shadow down px", -model::TileMergeSettings::MaxShadowLengthPx, model::TileMergeSettings::MaxShadowLengthPx, [](const model::TileMergeSettings& S) { return S.GetShadowLengthPx(); }, [](model::TileMergeSettings& S, const float V) { S.SetShadowLengthPx(V); } },
 		{ "edge light", 0.0f, 1.0f, [](const model::TileMergeSettings& S) { return S.GetEdgeLight(); }, [](model::TileMergeSettings& S, const float V) { S.SetEdgeLight(V); } },
 		{ "overlay", 0.0f, 0.6f, [](const model::TileMergeSettings& S) { return S.GetOverlayAmount(); }, [](model::TileMergeSettings& S, const float V) { S.SetOverlayAmount(V); } },
 	};
@@ -704,6 +705,7 @@ model::TileMergeSettings GameScene::LoadTileMergeSettings() const
 		}
 		Settings.ApplyQuality(*Node, static_cast<model::GraphicsQuality>(std::clamp(Profile.GraphicsQualityLevel, 0, model::GraphicsQualityCount - 1)));
 	}
+	GameContext::Get<DepthLook>().GetSettings().ApplyToWalls(Settings);
 	const ArtStyleDef& Style = GetArtStyleDef(GameContext::Get<ProfileManager>().Get().ArtStyle);
 	if ( !Style.bWallMerge )
 	{

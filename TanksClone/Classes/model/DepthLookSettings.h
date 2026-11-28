@@ -27,6 +27,8 @@ public:
 	DepthHeights& GetHeights() { return Heights; }
 
 	Vec2f GetScreenShadow(float InHeight) const;
+	/** Points the merged walls' shadow and side faces at this camera and light (the walls share one height: brick's). */
+	void ApplyToWalls(TileMergeSettings& OutWalls) const;
 
 	float GetShadowLayerScale() const { return ShadowLayerScale; }
 	bool IsLightShaderEnabled() const { return bLightShader; }

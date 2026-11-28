@@ -335,7 +335,7 @@ void TileMergeBaker::BakeShadow(const TileMergeField& InField, const MergeChunk&
 
 int TileMergeBaker::ComputeReachCells() const
 {
-	const float ReachPixels = std::max({ Settings.GetSideFacePx(), EdgeLightPixels, Settings.GetShadowOffsetPx(), Settings.GetShadowLengthPx() });
+	const float ReachPixels = std::max({ Settings.GetSideFacePx(), EdgeLightPixels, std::fabs(Settings.GetShadowOffsetPx()), std::fabs(Settings.GetShadowLengthPx()) });
 	return static_cast<int>(std::ceil(ReachPixels / TextureUnits * static_cast<float>(Subdivision))) + 3;
 }
 

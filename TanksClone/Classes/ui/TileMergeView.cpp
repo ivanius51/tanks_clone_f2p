@@ -166,7 +166,7 @@ int TileMergeView::ComputeReach() const
 	float Pixels = std::max(Settings.GetSideFacePx(), EdgeLightPixels);
 	if ( ShadowParent && Settings.IsShadowEnabled() )
 	{
-		Pixels = std::max({ Pixels, Settings.GetShadowOffsetPx(), Settings.GetShadowLengthPx() });
+		Pixels = std::max({ Pixels, std::fabs(Settings.GetShadowOffsetPx()), std::fabs(Settings.GetShadowLengthPx()) });
 	}
 	return static_cast<int>(std::ceil(Pixels / TextureUnitsPerTile * static_cast<float>(Subdivision))) + ReachMarginCells;
 }

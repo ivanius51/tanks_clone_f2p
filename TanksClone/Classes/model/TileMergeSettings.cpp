@@ -181,12 +181,12 @@ void TileMergeSettings::SetShadowOpacity(const float InOpacity)
 
 void TileMergeSettings::SetShadowOffsetPx(const float InPixels)
 {
-	ShadowOffsetPx = std::clamp(InPixels, 0.0f, 40.0f);
+	ShadowOffsetPx = std::clamp(InPixels, -MaxShadowOffsetPx, MaxShadowOffsetPx);
 }
 
 void TileMergeSettings::SetShadowLengthPx(const float InPixels)
 {
-	ShadowLengthPx = std::clamp(InPixels, 0.0f, 64.0f);
+	ShadowLengthPx = std::clamp(InPixels, -MaxShadowLengthPx, MaxShadowLengthPx);
 }
 
 void TileMergeSettings::SetEdgeLight(const float InLight)

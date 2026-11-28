@@ -48,4 +48,16 @@ Vec2f DepthLookSettings::GetScreenShadow(const float InHeight) const
 {
 	return Camera.ProjectGround(Light.GetShadowOffset(InHeight));
 }
+
+void DepthLookSettings::ApplyToWalls(TileMergeSettings& OutWalls) const
+{
+	const float WallHeight = Heights.GetWall(MergeMaterial::Brick);
+	const Vec2f Shadow = GetScreenShadow(WallHeight);
+	OutWalls.SetShadowOffsetPx(Shadow.X * TileMergeSettings::TexturePixelsPerTile);
+	OutWalls.SetShadowLengthPx(-Shadow.Y * TileMergeSettings::TexturePixelsPerTile);
+	if ( OutWalls.IsSideView() )
+	{
+		OutWalls.SetSideFacePx(Camera.GetSideHeight(WallHeight) * TileMergeSettings::TexturePixelsPerTile);
+	}
+}
 } // namespace game::model

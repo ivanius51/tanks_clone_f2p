@@ -3176,6 +3176,29 @@ namespace
 			InContext.ExpectNear(Settings.GetLight().GetShadowOpacity(), 0.4f, 0.001f, "the level light keeps what it does not set");
 		});
 
+		InSuite.Add("Depth look: wall shadows and side faces follow the light and the camera, in any direction", [](TestContext& InContext)
+		{
+			model::DepthLookSettings Depth;
+			Depth.GetCamera().SetPitchDeg(60.0f);
+			Depth.GetLight().SetElevationDeg(45.0f);
+			Depth.GetLight().SetAzimuthDeg(0.0f);
+			model::TileMergeSettings Walls;
+			Walls.SetSideFacePx(1.0f);
+			Depth.ApplyToWalls(Walls);
+			const float Height = Depth.GetHeights().GetWall(model::MergeMaterial::Brick);
+			const float Pixels = model::TileMergeSettings::TexturePixelsPerTile;
+			InContext.ExpectNear(Walls.GetShadowOffsetPx(), -Height * Pixels, 0.01f, "light from the right: the wall shadow falls left");
+			InContext.ExpectNear(Walls.GetShadowLengthPx(), 0.0f, 0.01f, "light from the right: no vertical reach");
+			InContext.ExpectNear(Walls.GetSideFacePx(), Depth.GetCamera().GetSideHeight(Height) * Pixels, 0.01f, "the side face is the wall height seen by the camera");
+			Depth.GetLight().SetAzimuthDeg(270.0f);
+			Depth.ApplyToWalls(Walls);
+			InContext.ExpectNear(Walls.GetShadowLengthPx(), -Height * Depth.GetCamera().GetSquash() * Pixels, 0.01f, "light from below: the shadow falls up, squashed by the camera");
+			model::TileMergeSettings Flat;
+			Flat.SetSideFacePx(0.0f);
+			Depth.ApplyToWalls(Flat);
+			InContext.Expect(!Flat.IsSideView(), "a quality without side faces keeps them off");
+		});
+
 		InSuite.Add("Depth look: the tank's ground shadow is its silhouette, moved away from the light by the tank height", [](TestContext& InContext)
 		{
 			int& ArtStyle = GameContext::Get<ProfileManager>().Get().ArtStyle;
