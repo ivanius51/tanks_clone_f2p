@@ -143,6 +143,7 @@
 #include "viewmodel/WidgetEditSession.h"
 #include "services/GlyphCoverage.h"
 #include "services/ProfileManager.h"
+#include "ui/RenderOrder.h"
 #include "services/StringsManager.h"
 #include "services/UiStyle.h"
 #include "services/UpgradeManager.h"
@@ -766,8 +767,8 @@ namespace
 				if ( Shadow )
 				{
 					const cocos2d::Vec2 Fall = Shadow->convertToWorldSpace(cocos2d::Vec2(8.0f, 8.0f)) - Hull->convertToWorldSpace(Turret->getPosition() + cocos2d::Vec2(8.0f, 8.0f));
-					const model::Vec2f Expected = Depth.GetScreenShadow(0.2f) * TestTileSize;
-					InContext.Expect(std::abs(Fall.x - Expected.X) < 0.05f && std::abs(Fall.y - Expected.Y) < 0.05f, "the turret shadow falls from the turret height away from the light, the same in every facing");
+					const model::Vec2f Expected = Depth.GetScreenShadow(0.2f) * TestTileSize + model::Vec2f(0.0f, ExpectedLift);
+					InContext.Expect(std::abs(Fall.x - Expected.X) < 0.05f && std::abs(Fall.y - Expected.Y) < 0.05f, "the turret shadow is the drawn turret moved away from the light, the same in every facing");
 				}
 				InContext.Expect(Shadow != nullptr, "the turret has a shadow");
 				Hull->removeFromParent();
@@ -3173,6 +3174,40 @@ namespace
 			Settings.ApplyLevelLight(*Night);
 			InContext.Expect(Settings.GetScreenShadow(1.0f).Y > 1.0f, "a low level light from below throws long shadows up");
 			InContext.ExpectNear(Settings.GetLight().GetShadowOpacity(), 0.4f, 0.001f, "the level light keeps what it does not set");
+		});
+
+		InSuite.Add("Depth look: the tank's ground shadow is its silhouette, moved away from the light by the tank height", [](TestContext& InContext)
+		{
+			int& ArtStyle = GameContext::Get<ProfileManager>().Get().ArtStyle;
+			const int SavedStyle = ArtStyle;
+			ArtStyle = static_cast<int>(EArtStyle::Look3D);
+			Tank* const CurrentTank = CreateTankAt(InContext, PlayerTankPath(), cocos2d::Vec2(TileSize * 4.5f, TileSize * 4.5f));
+			Advance(0.05f);
+			ArtStyle = SavedStyle;
+			if ( !CurrentTank )
+			{
+				return;
+			}
+			const cocos2d::Sprite* const Hull = static_cast<const cocos2d::Sprite*>(CurrentTank->GetVisualNode());
+			const cocos2d::Sprite* Shadow = nullptr;
+			for ( const cocos2d::Node* const Sibling : Hull->getParent()->getChildren() )
+			{
+				if ( Sibling != Hull && Sibling->getLocalZOrder() == view::cocos::GetZOrder(model::RenderLayer::GroundShadow) && static_cast<const cocos2d::Sprite*>(Sibling)->getSpriteFrame() == Hull->getSpriteFrame() )
+				{
+					Shadow = static_cast<const cocos2d::Sprite*>(Sibling);
+				}
+			}
+			InContext.Expect(Shadow != nullptr, "a shadow sprite with the hull's frame lies on the ground layer");
+			if ( !Shadow )
+			{
+				return;
+			}
+			const model::DepthLookSettings& Settings = GameContext::Get<DepthLook>().GetSettings();
+			const model::Vec2f Expected = Settings.GetScreenShadow(Settings.GetHeights().GetCaster(model::DepthCaster::Hull) + Settings.GetHeights().GetCaster(model::DepthCaster::Turret)) * TileSize;
+			const cocos2d::Vec2 Fall = Shadow->getPosition() - Hull->getPosition();
+			InContext.Expect(std::abs(Fall.x - Expected.X) < 0.05f && std::abs(Fall.y - Expected.Y) < 0.05f, "it falls away from the light by the hull and turret height");
+			InContext.Expect(Expected.X > 0.0f && Expected.Y < 0.0f, "with the default light it falls down and to the right, like the walls");
+			InContext.Expect(Shadow->getChildByName("track_left") != nullptr, "the tracks are part of the silhouette");
 		});
 
 		InSuite.Add("Depth look: the game config loads and every change bumps the manager's revision", [](TestContext& InContext)

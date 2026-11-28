@@ -30,6 +30,8 @@ public:
 	void Update(cocos2d::Sprite& InHull, const model::DepthLookSettings& InDepth, float InTileSize) const;
 	/** Takes the tilt off a hull: no squash, no wall, no turret shadow. */
 	void Clear(cocos2d::Sprite& InHull) const;
+	/** The screen-vertical squash of a node of this size turned by InRotation, in the node's own space. */
+	static cocos2d::Mat4 MakeSquash(const cocos2d::Size& InSize, float InRotation, float InSquash);
 
 private:
 	void UpdateWall(cocos2d::Sprite& InHull, const cocos2d::Vec2& InWallOffset) const;

@@ -32,7 +32,6 @@ void TileMergeSettings::Load(const IConfigNode& InNode, const std::string_view I
 	SetSideFacePx(InNode.GetValueOr("side_face_px", SideFacePx));
 	LoadGlobalShadow(InNode);
 	SetEdgeLight(InNode.GetValueOr("edge_light", EdgeLight));
-	LoadTankShadow(InNode);
 	Plaster = std::clamp(InNode.GetValueOr("plaster", Plaster), 0.0f, 1.0f);
 	Cracks = std::clamp(InNode.GetValueOr("cracks", Cracks), 0.0f, 1.0f);
 	for ( int Index = 0; Index < MergeMaterialCount; ++Index )
@@ -118,18 +117,6 @@ void TileMergeSettings::LoadGlobalShadow(const IConfigNode& InNode)
 	SetShadowOffsetPx(Shadow->GetValueOr("offset_px", ShadowOffsetPx));
 	SetShadowLengthPx(Shadow->GetValueOr("length_px", ShadowLengthPx));
 	ShadowSoft = std::clamp(Shadow->GetValueOr("soft", ShadowSoft), 0.02f, 0.5f);
-}
-
-void TileMergeSettings::LoadTankShadow(const IConfigNode& InNode)
-{
-	const IConfigNode* const Shadow = InNode.FindChild("tank_shadow");
-	if ( !Shadow )
-	{
-		return;
-	}
-	TankShadowOpacity = std::clamp(Shadow->GetValueOr("opacity", TankShadowOpacity), 0.0f, 1.0f);
-	TankShadowRightPx = std::clamp(Shadow->GetValueOr("right_px", TankShadowRightPx), 0.0f, 40.0f);
-	TankShadowDownPx = std::clamp(Shadow->GetValueOr("down_px", TankShadowDownPx), 0.0f, 40.0f);
 }
 
 void TileMergeSettings::LoadSize(const IConfigNode& InNode, const std::string_view InTileset)

@@ -55,29 +55,34 @@ TankTilt::TankTilt(const TankTiltSettings& InSettings)
 {
 }
 
+cocos2d::Mat4 TankTilt::MakeSquash(const cocos2d::Size& InSize, const float InRotation, const float InSquash)
+{
+	const float Angle = -InRotation * DegreesToRadians;
+	// A squash along the screen's vertical axis is done in the node's own space: turn back, squash, turn forward.
+	cocos2d::Mat4 Back;
+	cocos2d::Mat4::createRotationZ(-Angle, &Back);
+	cocos2d::Mat4 Scale;
+	cocos2d::Mat4::createScale(1.0f, InSquash, 1.0f, &Scale);
+	cocos2d::Mat4 Forward;
+	cocos2d::Mat4::createRotationZ(Angle, &Forward);
+	cocos2d::Mat4 ToCenter;
+	cocos2d::Mat4::createTranslation(InSize.width * 0.5f, InSize.height * 0.5f, 0.0f, &ToCenter);
+	cocos2d::Mat4 FromCenter;
+	cocos2d::Mat4::createTranslation(-InSize.width * 0.5f, -InSize.height * 0.5f, 0.0f, &FromCenter);
+	return ToCenter * Back * Scale * Forward * FromCenter;
+}
+
 void TankTilt::Update(cocos2d::Sprite& InHull, const model::DepthLookSettings& InDepth, const float InTileSize) const
 {
 	if ( !Settings.bEnabled )
 	{
 		return;
 	}
-	const cocos2d::Size Size = InHull.getContentSize();
 	const float Rotation = InHull.getRotation();
-	const float Angle = -Rotation * DegreesToRadians;
 	const model::ViewCamera& Camera = InDepth.GetCamera();
 	const float Squash = Camera.GetSquash();
-	// A squash along the screen's vertical axis is done in the node's own space: turn back, squash, turn forward.
-	cocos2d::Mat4 Back;
-	cocos2d::Mat4::createRotationZ(-Angle, &Back);
-	cocos2d::Mat4 Scale;
-	cocos2d::Mat4::createScale(1.0f, Squash, 1.0f, &Scale);
-	cocos2d::Mat4 Forward;
-	cocos2d::Mat4::createRotationZ(Angle, &Forward);
-	cocos2d::Mat4 ToCenter;
-	cocos2d::Mat4::createTranslation(Size.width * 0.5f, Size.height * 0.5f, 0.0f, &ToCenter);
-	cocos2d::Mat4 FromCenter;
-	cocos2d::Mat4::createTranslation(-Size.width * 0.5f, -Size.height * 0.5f, 0.0f, &FromCenter);
-	InHull.setAdditionalTransform(ToCenter * Back * Scale * Forward * FromCenter);
+	const cocos2d::Mat4 SquashTransform = MakeSquash(InHull.getContentSize(), Rotation, Squash);
+	InHull.setAdditionalTransform(&SquashTransform);
 
 	// The squash shortens the offsets too, so they are lengthened to land as many screen pixels as the camera says.
 	const float LocalPerTile = InTileSize / std::max(InHull.getScaleY(), MinNodeScale);
@@ -88,9 +93,10 @@ void TankTilt::Update(cocos2d::Sprite& InHull, const model::DepthLookSettings& I
 	const model::DepthHeights& Heights = InDepth.GetHeights();
 	UpdateWall(InHull, ToHullSpace(model::Vec2f(0.0f, -Camera.GetSideHeight(Heights.GetCaster(model::DepthCaster::Hull)))));
 	// The turret's height above the hull is vertical in the world, so it shows as the same screen lift in every facing;
-	// its shadow falls from that height onto the hull top, away from the light.
+	// its shadow is the drawn turret moved away from the light, so it stays attached instead of under the unlifted base.
 	const float TurretHeight = Heights.GetCaster(model::DepthCaster::Turret);
-	UpdateTurret(InHull, ToHullSpace(model::Vec2f(0.0f, Camera.GetLift(TurretHeight))), ToHullSpace(InDepth.GetScreenShadow(TurretHeight)), InDepth.GetLight());
+	const model::Vec2f Raise(0.0f, Camera.GetLift(TurretHeight));
+	UpdateTurret(InHull, ToHullSpace(Raise), ToHullSpace(Raise + InDepth.GetScreenShadow(TurretHeight)), InDepth.GetLight());
 }
 
 void TankTilt::Clear(cocos2d::Sprite& InHull) const

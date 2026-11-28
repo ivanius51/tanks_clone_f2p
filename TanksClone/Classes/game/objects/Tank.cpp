@@ -35,15 +35,14 @@ namespace
 	constexpr float MuzzleDistance = TileSize * 0.6f;
 	constexpr float RadiansToDegrees = 180.0f / 3.14159265358979323846f;
 	constexpr int ShieldTag = 9001;
-	constexpr float BodyShadowCorner = 0.2f;
 	const char* const TurretLayerName = "turret";
+	const char* const TrackLayerNames[] = { "track_left", "track_right" };
 
 	const TankTilt& GetTilt()
 	{
 		static const TankTilt Tilt(TankTiltSettings::Load());
 		return Tilt;
 	}
-	constexpr float BodyShadowTilePixels = 64.0f;
 		constexpr float ShieldRadius = 25.0f; // in sprite pixels (the sprite is 32x32)
 	constexpr float ShieldHitTime = 0.25f;
 	constexpr float ShieldHitScale = 1.3f;
@@ -259,7 +258,9 @@ void Tank::UpdateBodyShadow()
 	{
 		return;
 	}
-	if ( !GetArtStyleDef(GameContext::Get<ProfileManager>().Get().ArtStyle).bShadows )
+	DepthLook& Depth = GameContext::Get<DepthLook>();
+	const model::DepthLookSettings& Settings = Depth.GetSettings();
+	if ( !Depth.IsShadowEnabled() || Settings.GetLight().GetShadowOpacity() <= 0.0f )
 	{
 		if ( BodyShadowNode )
 		{
@@ -268,33 +269,68 @@ void Tank::UpdateBodyShadow()
 		}
 		return;
 	}
+	cocos2d::Sprite& Hull = *static_cast<cocos2d::Sprite*>(Visual);
 	if ( !BodyShadowNode )
 	{
-		model::TileMergeSettings ShadowLook;
-		if ( const model::IConfigNode* const Node = config_refs::FindChild(ids::configs::TileMerge, "tile_merge") )
+		cocos2d::Sprite* const Shadow = cocos2d::Sprite::create();
+		Shadow->setCascadeOpacityEnabled(true);
+		Shadow->setCascadeColorEnabled(true);
+		for ( const char* const TrackName : TrackLayerNames )
 		{
-			ShadowLook.Load(*Node);
+			cocos2d::Sprite* const Piece = cocos2d::Sprite::create();
+			Piece->setName(TrackName);
+			Piece->setAnchorPoint(cocos2d::Vec2::ZERO);
+			Shadow->addChild(Piece);
 		}
-		if ( ShadowLook.GetTankShadowOpacity() <= 0.0f )
-		{
-			return;
-		}
-		const cocos2d::Size Size = Visual->getContentSize();
-		const float Inset = std::min(Size.width, Size.height) * BodyShadowCorner;
-		const cocos2d::Vec2 Corners[] = { { Inset, 0.0f }, { Size.width - Inset, 0.0f }, { Size.width, Inset }, { Size.width, Size.height - Inset },
-			{ Size.width - Inset, Size.height }, { Inset, Size.height }, { 0.0f, Size.height - Inset }, { 0.0f, Inset } };
-		cocos2d::DrawNode* const Shadow = cocos2d::DrawNode::create();
-		Shadow->drawSolidPoly(Corners, 8, cocos2d::Color4F(0.0f, 0.0f, 0.0f, ShadowLook.GetTankShadowOpacity()));
-		Shadow->setContentSize(Size);
-		Shadow->setIgnoreAnchorPointForPosition(false);
-		Shadow->setAnchorPoint(Visual->getAnchorPoint());
-		BodyShadowOffset = cocos2d::Vec2(ShadowLook.GetTankShadowRightPx(), -ShadowLook.GetTankShadowDownPx()) * (TileSize / BodyShadowTilePixels);
 		Visual->getParent()->addChild(Shadow, view::cocos::GetZOrder(model::RenderLayer::GroundShadow));
 		BodyShadowNode = Shadow;
 	}
-	BodyShadowNode->setPosition(Visual->getPosition() + BodyShadowOffset);
-	BodyShadowNode->setRotation(Visual->getRotation());
-	BodyShadowNode->setVisible(Visual->isVisible());
+	cocos2d::Sprite& Shadow = *static_cast<cocos2d::Sprite*>(BodyShadowNode);
+	CopyShadowSilhouette(Hull, Shadow);
+	const model::Color ShadowColor = Settings.GetLight().GetShadowColor();
+	Shadow.setColor(cocos2d::Color3B(ShadowColor.R, ShadowColor.G, ShadowColor.B));
+	Shadow.setOpacity(static_cast<GLubyte>(Settings.GetLight().GetShadowOpacity() * 255.0f));
+	const model::DepthHeights& Heights = Settings.GetHeights();
+	const model::Vec2f Fall = Settings.GetScreenShadow(Heights.GetCaster(model::DepthCaster::Hull) + Heights.GetCaster(model::DepthCaster::Turret)) * TileSize;
+	Shadow.setPosition(Visual->getPosition() + cocos2d::Vec2(Fall.X, Fall.Y));
+	Shadow.setRotation(Visual->getRotation());
+	if ( Depth.IsTiltEnabled() )
+	{
+		Shadow.setAdditionalTransform(TankTilt::MakeSquash(Shadow.getContentSize(), Shadow.getRotation(), Settings.GetCamera().GetSquash()));
+	}
+	else
+	{
+		Shadow.setAdditionalTransform(nullptr);
+	}
+	Shadow.setVisible(Visual->isVisible());
+}
+
+void Tank::CopyShadowSilhouette(const cocos2d::Sprite& InHull, cocos2d::Sprite& OutShadow)
+{
+	if ( OutShadow.getSpriteFrame() != InHull.getSpriteFrame() )
+	{
+		OutShadow.setSpriteFrame(InHull.getSpriteFrame());
+	}
+	OutShadow.setAnchorPoint(InHull.getAnchorPoint());
+	for ( const char* const TrackName : TrackLayerNames )
+	{
+		const cocos2d::Sprite* const Track = static_cast<const cocos2d::Sprite*>(InHull.getChildByName(TrackName));
+		cocos2d::Sprite* const Piece = static_cast<cocos2d::Sprite*>(OutShadow.getChildByName(TrackName));
+		if ( !Piece )
+		{
+			continue;
+		}
+		Piece->setVisible(Track != nullptr);
+		if ( !Track )
+		{
+			continue;
+		}
+		if ( Piece->getSpriteFrame() != Track->getSpriteFrame() )
+		{
+			Piece->setSpriteFrame(Track->getSpriteFrame());
+		}
+		Piece->setPosition(Track->getPosition());
+	}
 }
 
 void Tank::UpdateShieldVisual()
