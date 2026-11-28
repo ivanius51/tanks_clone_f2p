@@ -2,8 +2,8 @@
 	"layout": "anchor",
 	"children": [
 		{ "id": "shape", "type": "spacer" },
-		{ "id": "icon", "type": "icon", "size": [48, 48] },
-		{ "id": "caption", "type": "widget", "widget": "upgrade_name", "anchor": [0.5, 1.0], "pivot": [0.5, 1.0], "offset": [0, -4] },
-		{ "id": "badge", "type": "widget", "widget": "upgrade_badge", "anchor": [0.5, 0.0], "pivot": [0.5, 0.0], "offset": [0, 4] }
+		{ "id": "icon", "type": "icon", "size": [52, 52] },
+		{ "id": "caption", "type": "widget", "widget": "upgrade_name", "anchor": [0.5, 1.0], "pivot": [0.5, 1.0], "offset": [0, -2] },
+		{ "id": "badge", "type": "widget", "widget": "upgrade_badge", "anchor": [0.5, 0.0], "pivot": [0.5, 0.0], "offset": [0, 2] }
 	]
 }
