@@ -394,16 +394,21 @@ template <typename TSampler>
 float TileMergeBaker::EdgeLightShade(const TSampler& InField, const float InX, const float InY) const
 {
 	const float Light = Settings.GetEdgeLight();
-	if ( Light <= 0.0f )
+	const float Dark = Settings.GetEdgeDark();
+	if ( Light <= 0.0f && Dark <= 0.0f )
 	{
 		return 1.0f;
 	}
 	const float Threshold = CoverageThreshold;
 	const float Round = Settings.GetRoundness();
 	const float Step = EdgeLightPixels / TextureUnits * static_cast<float>(Subdivision);
-	const bool bTopOpen = InField.GetCoverage(InX, InY - Step, Round) < Threshold;
-	const bool bLeftOpen = InField.GetCoverage(InX - Step, InY, Round) < Threshold;
-	return bTopOpen || bLeftOpen ? 1.0f + Light : 1.0f;
+	const float TowardX = Settings.GetEdgeLightDirX() * Step;
+	const float TowardY = Settings.GetEdgeLightDirY() * Step;
+	if ( InField.GetCoverage(InX + TowardX, InY + TowardY, Round) < Threshold )
+	{
+		return 1.0f + Light;
+	}
+	return InField.GetCoverage(InX - TowardX, InY - TowardY, Round) < Threshold ? 1.0f - Dark : 1.0f;
 }
 
 template <typename TSampler>

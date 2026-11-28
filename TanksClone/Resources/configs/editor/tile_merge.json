@@ -27,6 +27,7 @@
 			"soft": 0.25
 		},
 		"edge_light": 0.3,
+		"edge_dark": 0.15,
 		"overlays": {
 			"snow": { "amount": 0.1, "color": [236, 236, 240] },
 			"desert": { "amount": 0.35, "color": [214, 190, 130] },

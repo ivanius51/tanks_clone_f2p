@@ -1,6 +1,7 @@
 #include "model/TileMergeSettings.h"
 
 #include <algorithm>
+#include <cmath>
 
 namespace game::model
 {
@@ -32,6 +33,7 @@ void TileMergeSettings::Load(const IConfigNode& InNode, const std::string_view I
 	SetSideFacePx(InNode.GetValueOr("side_face_px", SideFacePx));
 	LoadGlobalShadow(InNode);
 	SetEdgeLight(InNode.GetValueOr("edge_light", EdgeLight));
+	SetEdgeDark(InNode.GetValueOr("edge_dark", EdgeDark));
 	Plaster = std::clamp(InNode.GetValueOr("plaster", Plaster), 0.0f, 1.0f);
 	Cracks = std::clamp(InNode.GetValueOr("cracks", Cracks), 0.0f, 1.0f);
 	for ( int Index = 0; Index < MergeMaterialCount; ++Index )
@@ -192,6 +194,22 @@ void TileMergeSettings::SetShadowLengthPx(const float InPixels)
 void TileMergeSettings::SetEdgeLight(const float InLight)
 {
 	EdgeLight = std::clamp(InLight, 0.0f, 1.0f);
+}
+
+void TileMergeSettings::SetEdgeDark(const float InDark)
+{
+	EdgeDark = std::clamp(InDark, 0.0f, 1.0f);
+}
+
+void TileMergeSettings::SetEdgeLightDir(const float InX, const float InY)
+{
+	const float Length = std::sqrt(InX * InX + InY * InY);
+	if ( Length <= 0.0f )
+	{
+		return;
+	}
+	EdgeLightDirX = InX / Length;
+	EdgeLightDirY = InY / Length;
 }
 
 void TileMergeSettings::SetRoundness(const float InRoundness)

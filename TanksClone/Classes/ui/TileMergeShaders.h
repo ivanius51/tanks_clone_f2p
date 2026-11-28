@@ -26,6 +26,7 @@ uniform vec4 u_hardB;
 uniform vec4 u_sharpA;
 uniform vec4 u_sharpB;
 uniform vec4 u_shadow;
+uniform vec4 u_edge;
 uniform float u_patternScale;
 
 const float TU = 64.0;
@@ -336,14 +337,16 @@ inline constexpr const char* TileMergeGlslColorMain = R"GLSL(
 float edgeLightShade(vec2 p)
 {
 	float light = u_params1.w;
-	if ( light <= 0.0 )
+	if ( light <= 0.0 && u_edge.z <= 0.0 )
 	{
 		return 1.0;
 	}
-	float stepSize = 2.0 / TU * u_params0.y;
-	bool topOpen = coverage(vec2(p.x, p.y - stepSize), u_params1.x) < u_params0.z;
-	bool leftOpen = coverage(vec2(p.x - stepSize, p.y), u_params1.x) < u_params0.z;
-	return topOpen || leftOpen ? 1.0 + light : 1.0;
+	vec2 toLight = u_edge.xy * (2.0 / TU * u_params0.y);
+	if ( coverage(p + toLight, u_params1.x) < u_params0.z )
+	{
+		return 1.0 + light;
+	}
+	return coverage(p - toLight, u_params1.x) < u_params0.z ? 1.0 - u_edge.z : 1.0;
 }
 
 float faceShade(vec2 p)

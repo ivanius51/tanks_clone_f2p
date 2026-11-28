@@ -80,6 +80,13 @@ public:
 	void SetShadowLengthPx(float InPixels);
 	float GetEdgeLight() const { return EdgeLight; }
 	void SetEdgeLight(float InLight);
+	/** The darkening of the wall edges that face away from the light. */
+	float GetEdgeDark() const { return EdgeDark; }
+	void SetEdgeDark(float InDark);
+	/** Unit vector toward the light in map space (x right, y down): the edges open that way are lit. */
+	float GetEdgeLightDirX() const { return EdgeLightDirX; }
+	float GetEdgeLightDirY() const { return EdgeLightDirY; }
+	void SetEdgeLightDir(float InX, float InY);
 	float GetShadowSoft() const { return ShadowSoft; }
 	float GetRoundness() const { return Roundness; }
 	void SetRoundness(float InRoundness);
@@ -139,6 +146,9 @@ private:
 	float ShadowLengthPx = 24.0f;
 	float ShadowSoft = 0.15f;
 	float EdgeLight = 0.3f;
+	float EdgeDark = 0.0f;
+	float EdgeLightDirX = -0.7071f;
+	float EdgeLightDirY = -0.7071f;
 	float Roundness = 0.6f;
 	float Plaster = 0.45f;
 	float Cracks = 0.5f;

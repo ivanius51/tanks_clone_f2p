@@ -271,6 +271,14 @@ void GameObject::SetType(const EObjectType InType)
 
 void GameObject::SetVisualNode(cocos2d::Node* const InVisualNode)
 {
+	if ( InVisualNode )
+	{
+		InVisualNode->retain();
+	}
+	if ( VisualNode )
+	{
+		VisualNode->release();
+	}
 	VisualNode = InVisualNode;
 	if ( VisualNode )
 	{
@@ -279,12 +287,27 @@ void GameObject::SetVisualNode(cocos2d::Node* const InVisualNode)
 	}
 }
 
+GameObject::~GameObject()
+{
+	// An object deleted without its node leaving the scene (OnDestroy never ran) must not stay scheduled.
+	if ( cocos2d::Director* const Director = cocos2d::Director::getInstance() )
+	{
+		Director->getScheduler()->unschedule(UpdateScheduleKey, this);
+	}
+	if ( VisualNode )
+	{
+		VisualNode->setOnExitCallback(nullptr);
+		VisualNode->release();
+	}
+}
+
 void GameObject::StartUpdating()
 {
 	cocos2d::Director::getInstance()->getScheduler()->schedule(
 		[this](const float InDelta)
 		{
-			if ( !bDestroying )
+			// A node that never entered the running scene (added to one already replaced) gets no exit to stop this.
+			if ( !bDestroying && VisualNode && VisualNode->isRunning() )
 			{
 				Update(InDelta);
 			}

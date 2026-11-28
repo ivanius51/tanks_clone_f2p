@@ -24,7 +24,7 @@ class GameObject : public TRefCounted
 {
 public:
 	GameObject() = default;
-	virtual ~GameObject() = default;
+	virtual ~GameObject();
 	GameObject(const GameObject&) = delete;
 	GameObject& operator=(const GameObject&) = delete;
 

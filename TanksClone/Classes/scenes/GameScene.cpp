@@ -654,6 +654,7 @@ void GameScene::BuildTileDebugPanel()
 		{ "shadow right px", -model::TileMergeSettings::MaxShadowOffsetPx, model::TileMergeSettings::MaxShadowOffsetPx, [](const model::TileMergeSettings& S) { return S.GetShadowOffsetPx(); }, [](model::TileMergeSettings& S, const float V) { S.SetShadowOffsetPx(V); } },
 		{ "shadow down px", -model::TileMergeSettings::MaxShadowLengthPx, model::TileMergeSettings::MaxShadowLengthPx, [](const model::TileMergeSettings& S) { return S.GetShadowLengthPx(); }, [](model::TileMergeSettings& S, const float V) { S.SetShadowLengthPx(V); } },
 		{ "edge light", 0.0f, 1.0f, [](const model::TileMergeSettings& S) { return S.GetEdgeLight(); }, [](model::TileMergeSettings& S, const float V) { S.SetEdgeLight(V); } },
+		{ "edge dark", 0.0f, 1.0f, [](const model::TileMergeSettings& S) { return S.GetEdgeDark(); }, [](model::TileMergeSettings& S, const float V) { S.SetEdgeDark(V); } },
 		{ "overlay", 0.0f, 0.6f, [](const model::TileMergeSettings& S) { return S.GetOverlayAmount(); }, [](model::TileMergeSettings& S, const float V) { S.SetOverlayAmount(V); } },
 	};
 	if ( !bTuneReady )

@@ -55,6 +55,8 @@ void DepthLookSettings::ApplyToWalls(TileMergeSettings& OutWalls) const
 	const Vec2f Shadow = GetScreenShadow(WallHeight);
 	OutWalls.SetShadowOffsetPx(Shadow.X * TileMergeSettings::TexturePixelsPerTile);
 	OutWalls.SetShadowLengthPx(-Shadow.Y * TileMergeSettings::TexturePixelsPerTile);
+	const Vec2f TowardLight = Light.GetDirection();
+	OutWalls.SetEdgeLightDir(TowardLight.X, -TowardLight.Y);
 	if ( OutWalls.IsSideView() )
 	{
 		OutWalls.SetSideFacePx(Camera.GetSideHeight(WallHeight) * TileMergeSettings::TexturePixelsPerTile);
