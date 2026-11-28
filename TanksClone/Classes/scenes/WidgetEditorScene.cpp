@@ -242,6 +242,20 @@ void WidgetEditorScene::ShowList()
 
 void WidgetEditorScene::Rebuild()
 {
+	if ( bRebuildQueued )
+	{
+		return;
+	}
+	bRebuildQueued = true;
+	scheduleOnce([this](const float)
+	{
+		bRebuildQueued = false;
+		RebuildNow();
+	}, 0.0f, "widget_editor_rebuild");
+}
+
+void WidgetEditorScene::RebuildNow()
+{
 	UiStyle& Style = GameContext::Get<UiStyle>();
 	for ( const auto& Entry : Sessions )
 	{

@@ -136,6 +136,7 @@
 		"cfg.widget.hud_enemies_bar": "configs/ui/widgets/hud_enemies_bar.json",
 		"cfg.widget.upgrade_node": "configs/ui/widgets/upgrade_node.json",
 		"cfg.widget.upgrade_badge": "configs/ui/widgets/upgrade_badge.json",
+		"cfg.widget.upgrade_name": "configs/ui/widgets/upgrade_name.json",
 		"cfg.widget.upgrade_box_title": "configs/ui/widgets/upgrade_box_title.json",
 		"cfg.widget.upgrade_texts": "configs/ui/widgets/upgrade_texts.json",
 		"cfg.widget.upgrade_buttons": "configs/ui/widgets/upgrade_buttons.json",

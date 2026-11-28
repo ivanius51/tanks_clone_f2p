@@ -5364,10 +5364,10 @@ namespace
 			if ( Node )
 			{
 				Node->SetFixedSize(cocos2d::Size(76.0f, 76.0f));
-				Node->SetText("caption", "Armor");
+				Node->FindWidget("caption")->SetText("text", "Armor");
 				Node->FindWidget("badge")->SetText("price", "120");
-				InContext.ExpectNear(Node->getContentSize().width, 76.0f, 0.001f, "the node keeps its fixed size, caption and badge hang outside it");
-				InContext.Expect(Node->FindPart("caption")->getPositionY() < -38.0f && Node->FindWidget("badge")->getPositionY() > 38.0f, "the caption sits below the ring and the badge above");
+				InContext.ExpectNear(Node->getContentSize().width, 76.0f, 0.001f, "the node keeps its fixed size with the name and cost inside");
+				InContext.Expect(Node->FindWidget("caption")->getPositionY() > 0.0f && Node->FindWidget("badge")->getPositionY() < 0.0f, "the name sits in the top of the disc and the cost in the bottom");
 			}
 		});
 
@@ -5505,16 +5505,16 @@ namespace
 				{
 					return;
 				}
-				Node->SetText("caption", "Hi");
-				const float ShortWidth = Node->FindLabel("caption")->getContentSize().width * Node->FindLabel("caption")->getScale();
-				InContext.Expect(ShortWidth > 0.0f && Node->FindLabel("caption")->getScale() == 1.0f, "a short caption keeps its size");
-				Node->SetText("caption", "An extremely long upgrade name that cannot possibly fit in the node");
-				const cocos2d::Label* const Long = Node->FindLabel("caption");
+				Node->FindWidget("caption")->SetText("text", "Hi");
+				const float ShortWidth = Node->FindWidget("caption")->FindLabel("text")->getContentSize().width * Node->FindWidget("caption")->FindLabel("text")->getScale();
+				InContext.Expect(ShortWidth > 0.0f && Node->FindWidget("caption")->FindLabel("text")->getScale() == 1.0f, "a short caption keeps its size");
+				Node->FindWidget("caption")->SetText("text", "An extremely long upgrade name that cannot possibly fit in the node");
+				const cocos2d::Label* const Long = Node->FindWidget("caption")->FindLabel("text");
 				const float Shown = Long->getContentSize().width * Long->getScale();
 				InContext.Expect(Shown < 140.0f, "a long caption stays near max_width, not its natural length");
 				InContext.Expect(Long->getScale() >= 0.6f - 0.001f, "it never shrinks below min_scale");
 				InContext.Expect(Long->getString().size() > 3 && Long->getString().substr(Long->getString().size() - 3) == "...", "and is cut with an ellipsis");
-				InContext.Expect(Node->GetText("caption") == Long->getString(), "GetText returns what is shown");
+				InContext.Expect(Node->FindWidget("caption")->GetText("text") == Long->getString(), "GetText returns what is shown");
 			});
 
 		InSuite.Add("UiWidget: every widget file survives a save: ToConfig, text, parse and read again gives the same widget", [](TestContext& InContext)

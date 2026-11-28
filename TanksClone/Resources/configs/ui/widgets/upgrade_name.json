@@ -1,0 +1,9 @@
+{
+	"layout": "stack",
+	"padding": [6, 1],
+	"min_size": [30, 12],
+	"children": [
+		{ "type": "rect", "fill_parent": true, "fill": [11, 29, 51], "border": [107, 90, 34], "border_width": 1, "radius": 100 },
+		{ "id": "text", "type": "label", "font_size": 10, "max_width": 60, "min_scale": 0.6 }
+	]
+}

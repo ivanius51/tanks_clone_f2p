@@ -55,6 +55,7 @@ private:
 	void ApplySamples();
 	void ApplyMenu(const viewmodel::MenuDef& InMenu);
 	void Rebuild();
+	void RebuildNow();
 	void BuildPicture();
 	cocos2d::Rect GetViewportArea() const;
 	void BuildTree();
@@ -106,5 +107,6 @@ private:
 	cocos2d::Node* ListNode = nullptr;
 	cocos2d::DrawNode* Selection = nullptr;
 	cocos2d::Label* Message = nullptr;
+	bool bRebuildQueued = false;
 };
 } // namespace game::view::cocos

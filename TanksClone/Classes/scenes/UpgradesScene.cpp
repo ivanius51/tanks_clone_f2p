@@ -47,8 +47,6 @@ namespace
 		return GameContext::Get<UiStyle>().GetMenu().Upgrades;
 	}
 
-	const char* const ShortSuffix = "_SHORT";
-
 	std::string Text(const std::string& InId)
 	{
 		return GameContext::Get<StringsManager>().GetString(InId);
@@ -171,7 +169,7 @@ void UpgradesScene::BuildBlueprint()
 	Paper->drawSolidRect(cocos2d::Vec2(Layout().PanelX, Low), cocos2d::Vec2(DesignWidth * 2, Top), ToFill(Layout().PanelColor));
 	Paper->drawLine(cocos2d::Vec2(Layout().PanelX, Low), cocos2d::Vec2(Layout().PanelX, Top), ToFill(Layout().EdgeColor));
 	addChild(Paper);
-	addChild(widgets::CreateControlHints(), 50);
+	addChild(widgets::CreateControlHints(true), 50);
 
 	for ( const viewmodel::UpgradeViewLayout& View : Layout().Views )
 	{
@@ -207,7 +205,7 @@ UpgradesScene::NodeView UpgradesScene::CreateNodeView(const std::string& InIcon,
 	View.Frame = cocos2d::DrawNode::create();
 	View.Root->FindPart("shape")->addChild(View.Frame);
 	View.Root->SetIconFrame("icon", InIcon);
-	View.Root->SetText("caption", Text(InNameKey));
+	View.Root->FindWidget("caption")->SetText("text", Text(InNameKey));
 	return View;
 }
 
@@ -242,7 +240,7 @@ void UpgradesScene::BuildTree()
 			}
 		}
 		Upgrades.PushBack(Upgrade);
-		Views.PushBack(CreateNodeView(std::string(Upgrade->Icon.View()), std::string(Upgrade->NameKey.View()) + ShortSuffix, ToCocos(Tree.GetPosition(Index))));
+		Views.PushBack(CreateNodeView(std::string(Upgrade->Icon.View()), std::string(Upgrade->NameKey.View()), ToCocos(Tree.GetPosition(Index))));
 	}
 }
 
