@@ -179,6 +179,55 @@ Goal: levels extend beyond the screen; all tanks and objects exist virtually, wh
 
 > Order: infrastructure → engine-independent core (MVVM) → base defense → scrolling → editor.
 
+## ⬜ Fake 3D rework: one camera, one light, heights (plan, 2026-11-28)
+
+Goal: every fake-3D effect (tank tilt, wall sides, shadows, edge light, later lighting and color) is calculated from the same three inputs, so a single change moves all of them together and a level can have its own light.
+
+### Current state (why it disagrees)
+| Effect | Where | What decides it |
+|---|---|---|
+| Tank tilt squash, hull side wall, turret lift | `views/tank_look.json` `tilt`, `game/TankTilt` | `squash` 0.78, `wall` 0.07, `turret_raise` 0.1 of hull height |
+| Turret shadow | same | `turret_shadow` 0.04: straight down, opacity 110 |
+| Hull shadow | `editor/tile_merge.json` `tank_shadow`, `Tank::UpdateBodyShadow` | fixed 8 px right, 12 px down, fixed octagon |
+| Wall shadows | `tile_merge.json` `global_shadow`, CPU / cached bakers, GPU `TileMergeGlslShadowMain` | `offset_px` 14 right, `length_px` 28 down, `soft` |
+| Wall side faces | `tile_merge.json` `side_face_px` (per quality) | pixels, unrelated to the tank tilt |
+| Edge light on walls | `tile_merge.json` `edge_light` | strength only, no direction |
+
+Problems: the turret shadow falls straight down while the hull and walls fall down-right; nothing knows an object's height; wall sides and tank sides use different "camera angles"; separate shadow nodes darken twice where they overlap; settings are loaded separately (`GetTilt()` static, `Tank` loads `TileMergeSettings` for its shadow).
+
+### Model (engine-free, `model/`, unit-tested)
+1. `ViewCamera`: one `pitch_deg`. Gives `Squash()` (ground squash, replaces `tilt.squash`), `SideHeight(height)` (visible side of anything tall: tank hull wall and wall side faces), `Lift(height)` (screen lift of a raised part: turret).
+2. `SceneLight`: `azimuth_deg`, `elevation_deg`, shadow color / opacity / softness, ambient color, highlight color and strength. Gives `ShadowOffset(height)` (2D vector, length = height / tan(elevation)), `EdgeShade(normal)` (lit or dark edge), `Ambient()`.
+3. `DepthHeights`: heights in tiles per kind, from data: wall types (brick, stone, wood, forest...), hull, turret top above hull, wreck, bullet, bonus, base.
+4. `DepthLookSettings::Load` reads one new config `configs/views/depth_look.json` (`camera`, `light`, `heights`, per-quality options); a level may override `light` (night, noon, sunset). Old keys are read once as fallbacks so today's look is the default: the light is chosen so walls and hull keep their current direction.
+5. Unit tests: offsets per azimuth and elevation, zero height gives no shadow, squash and side heights against the current values, level override.
+
+### Manager (View side, one place)
+6. `DepthLook` manager in `GameContext` (`GameManagers`): holds the loaded camera, light and heights plus the art-style flags (`tilt`, `shadows`, `wall_sides`) and quality; notifies on change (`TObserved`) so the debug sliders, editor and Display settings update everything live. Replaces `GetTilt()` and the shadow loading in `Tank`.
+
+### Consumers switched over (one commit each, screenshots before / after)
+7. Tank tilt: squash, hull side wall and turret lift from `ViewCamera` and heights (`TankTilt` keeps the transforms, loses its own numbers).
+8. Turret shadow: `ShadowOffset(turret height above hull)`, so it falls onto the hull in the light direction; per-weapon turret frames keep working (it copies the frame).
+9. Hull shadow: `ShadowOffset(hull height)`; the shape follows the hull frame silhouette instead of a fixed octagon.
+10. Wall shadows on all three backends (CPU, cached, GPU): the `u_shadow` vector comes from `ShadowOffset(wall height)`, so any direction works (the shader already steps along a 2D vector; the CPU bakers get the same). Wall side faces from `SideHeight(wall height)`.
+11. Edge light: direction from the light, so the lit wall edges face the light and the opposite edges darken.
+12. Other casters: wreck and flying turret, bonuses and bullets (small blob shadows), base.
+
+### GPU (faster and better looking)
+13. One shadow layer: all dynamic casters (hulls, turrets, wrecks, bullets) draw their silhouettes into one screen-size (or half-size on Low / Middle) render texture, black and offset by the light; it is composited once with the shared opacity and softness. Overlaps no longer double-darken, and the cost is one extra pass instead of a node per object.
+14. Sprite light shader for tanks and walls: light direction, ambient and highlight as uniforms; uses a normal or height map that the art generators write (we draw the shapes in code, so heights are known), for moving highlights ("blinks") and rim light. Without a map it falls back to an edge-light from the alpha. One shared `GLProgramState` per atlas so sprites still batch.
+15. Ambient color grading of the world layer (ground tint, night, snow-blue), with lamp and muzzle glows added on top unaffected.
+16. Tilt stays a CPU transform (cheap); sprite stacking is out of scope.
+17. Measure each step with `--test=benchmark` (crowd level) and `--test=simbench`; the shader paths must not break batching.
+
+### Quality, tools, cleanup
+18. Art styles: `pixel_art` and `classic` keep everything off; `look_3d` on. Quality: shadow layer resolution and softness, light shader from High, normal maps from Ultra.
+19. Debug panel sliders (`GameScene` slider list) for pitch, azimuth, elevation, ambient; a "Lighting" gallery showing every object under four light angles; Display-settings previews update.
+20. Generators: `gen_turrets.py` / tank and wall generators write height or normal maps for step 14 (SD and HD).
+21. Remove the old keys (`tilt.squash/wall/turret_raise/turret_shadow*`, `global_shadow`, `tank_shadow`, `side_face_px`, `edge_light`) and their fields once every consumer is switched; history entry with screenshots and a clip.
+
+Order: 1-6 (model and manager, no visible change), 7-12 (visible, step by step), 13-17 (GPU), 18-21. Each step: build, unit tests, `--test=menu` for settings screens, screenshots in the same gallery.
+
 ## ⬜ Next in queue
 
 - Balance upgrade prices and level difficulty
