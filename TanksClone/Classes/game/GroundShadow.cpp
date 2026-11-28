@@ -4,6 +4,7 @@
 
 #include "core/GameConstants.h"
 #include "core/GameContext.h"
+#include "game/ShadowLayer.h"
 #include "services/DepthLook.h"
 
 namespace game
@@ -16,6 +17,7 @@ namespace
 	constexpr float MinNodeScale = 0.01f;
 	// How many tiles up a caster drawn this much larger than its ground scale is (scale 1.5x = half a tile up).
 	constexpr float AirTilesPerScale = 1.0f;
+	constexpr GLubyte FullOpacity = 255;
 	const char* const RefreshKey = "ground_shadow_refresh";
 }
 
@@ -50,14 +52,19 @@ void GroundShadow::Refresh(cocos2d::Sprite& InShadow, const model::DepthCaster I
 		InShadow.setVisible(false);
 		return;
 	}
-	InShadow.setVisible(true);
+	ShadowLayer* const Layer = ShadowLayer::GetCurrent();
+	InShadow.setVisible(!Layer);
+	if ( Layer )
+	{
+		Layer->Register(InShadow, *Caster);
+	}
 	if ( InShadow.getSpriteFrame() != Caster->getSpriteFrame() )
 	{
 		InShadow.setSpriteFrame(Caster->getSpriteFrame());
 	}
 	const model::Color ShadowColor = Light.GetShadowColor();
 	InShadow.setColor(cocos2d::Color3B(ShadowColor.R, ShadowColor.G, ShadowColor.B));
-	InShadow.setOpacity(static_cast<GLubyte>(Light.GetShadowOpacity() * 255.0f));
+	InShadow.setOpacity(Layer ? FullOpacity : static_cast<GLubyte>(Light.GetShadowOpacity() * 255.0f));
 
 	const float CasterScale = std::max(Caster->getScaleX(), MinNodeScale);
 	const float AirTiles = std::max(0.0f, CasterScale / InGroundScale - 1.0f) * AirTilesPerScale;

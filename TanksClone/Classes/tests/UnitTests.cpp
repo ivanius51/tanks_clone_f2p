@@ -38,6 +38,7 @@
 #include "core/ResourceIds.h"
 #include "templates/TTypeList.h"
 #include "game/GroundShadow.h"
+#include "game/ShadowLayer.h"
 #include "game/ai/AiQueries.h"
 #include "game/ai/AiSettings.h"
 #include "game/ai/AiSettingsLoader.h"
@@ -3218,7 +3219,7 @@ namespace
 			const cocos2d::Sprite* Shadow = nullptr;
 			for ( const cocos2d::Node* const Sibling : Hull->getParent()->getChildren() )
 			{
-				if ( Sibling != Hull && Sibling->getLocalZOrder() == view::cocos::GetZOrder(model::RenderLayer::GroundShadow) && static_cast<const cocos2d::Sprite*>(Sibling)->getSpriteFrame() == Hull->getSpriteFrame() )
+				if ( Sibling != Hull && Sibling->getName() != ShadowLayer::NodeName && Sibling->getLocalZOrder() == view::cocos::GetZOrder(model::RenderLayer::GroundShadow) && static_cast<const cocos2d::Sprite*>(Sibling)->getSpriteFrame() == Hull->getSpriteFrame() )
 				{
 					Shadow = static_cast<const cocos2d::Sprite*>(Sibling);
 				}
@@ -3263,7 +3264,8 @@ namespace
 			};
 			const model::DepthLookSettings& Settings = GameContext::Get<DepthLook>().GetSettings();
 			const float Height = Settings.GetHeights().GetCaster(model::DepthCaster::Bonus);
-			InContext.Expect(Shadow != nullptr && Shadow->isVisible(), "the caster gets a visible ground shadow");
+			const ShadowLayer* const Layer = ShadowLayer::GetCurrent();
+			InContext.Expect(Shadow != nullptr && (Shadow->isVisible() || (Layer && Layer->IsRegistered(*Shadow))), "the caster gets a ground shadow, drawn by itself or by the shadow layer");
 			if ( Shadow )
 			{
 				const model::Vec2f Expected = Settings.GetScreenShadow(Height) * TileSize;
@@ -3282,6 +3284,45 @@ namespace
 			}
 			Caster->removeFromParent();
 			ArtStyle = SavedStyle;
+		});
+
+		InSuite.Add("Depth look: moving casters draw their shadows through one shadow layer at full strength, hidden in the main pass", [](TestContext& InContext)
+		{
+			int& ArtStyle = GameContext::Get<ProfileManager>().Get().ArtStyle;
+			const int SavedStyle = ArtStyle;
+			ArtStyle = static_cast<int>(EArtStyle::Look3D);
+			Tank* const CurrentTank = CreateTankAt(InContext, PlayerTankPath(), cocos2d::Vec2(TileSize * 4.5f, TileSize * 4.5f));
+			Advance(0.05f);
+			ArtStyle = SavedStyle;
+			if ( !CurrentTank )
+			{
+				return;
+			}
+			cocos2d::Sprite* const Hull = static_cast<cocos2d::Sprite*>(CurrentTank->GetVisualNode());
+			ShadowLayer* const Layer = ShadowLayer::Find(*Hull->getParent());
+			InContext.Expect(Layer != nullptr, "the tank's layer gets one shadow layer");
+			if ( !Layer )
+			{
+				return;
+			}
+			cocos2d::Sprite* const Caster = cocos2d::Sprite::createWithSpriteFrame(Hull->getSpriteFrame());
+			Hull->getParent()->addChild(Caster);
+			GroundShadow::Attach(*Caster, model::DepthCaster::Bonus);
+			cocos2d::Sprite* const Shadow = GroundShadow::Find(*Caster);
+			if ( ShadowLayer::GetCurrent() == Layer )
+			{
+				InContext.Expect(Shadow && Layer->IsRegistered(*Shadow), "a small caster's shadow joins the current layer");
+				InContext.Expect(Shadow && Shadow->getOpacity() == 255, "it draws at full strength; the layer applies the light's opacity once");
+			}
+			Layer->Register(*Shadow, *Caster);
+			InContext.Expect(!Shadow->isVisible(), "a layered shadow is hidden from the main pass");
+			cocos2d::Renderer* const Renderer = cocos2d::Director::getInstance()->getRenderer();
+			Layer->visit(Renderer, cocos2d::Mat4::IDENTITY, 0);
+			InContext.Expect(!Shadow->isVisible(), "and stays hidden after the layer drew it");
+			const ssize_t Before = Layer->GetShadowCount();
+			Caster->removeFromParent();
+			Layer->visit(Renderer, cocos2d::Mat4::IDENTITY, 0);
+			InContext.Expect(Layer->GetShadowCount() == Before - 1, "a removed caster's shadow leaves the layer");
 		});
 
 		InSuite.Add("Depth look: the game config loads and every change bumps the manager's revision", [](TestContext& InContext)
