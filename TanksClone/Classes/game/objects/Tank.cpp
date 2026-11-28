@@ -94,6 +94,7 @@ void Tank::ApplyDef(const TankDef& InDef)
 	Heat.Assign(Weapons.Size(), 0.0f);
 	SinceShot.Assign(Weapons.Size(), 0.0f);
 	ActiveWeapon = 0;
+	ShowWeaponTurret();
 
 	Abilities.Clear();
 	AbilityDefs.Clear();
@@ -609,7 +610,29 @@ bool Tank::SelectWeapon(const size_t InIndex)
 		return false;
 	}
 	ActiveWeapon = InIndex;
+	ShowWeaponTurret();
 	return true;
+}
+
+void Tank::ShowWeaponTurret()
+{
+	cocos2d::Node* const Visual = GetVisualNode();
+	cocos2d::Sprite* const Turret = Visual ? static_cast<cocos2d::Sprite*>(Visual->getChildByName(TurretLayerName)) : nullptr;
+	if ( !Turret )
+	{
+		return;
+	}
+	const std::string DefaultFrame = std::string(GetTexturePath().View()) + "_" + TurretLayerName;
+	cocos2d::SpriteFrameCache* const FrameCache = cocos2d::SpriteFrameCache::getInstance();
+	cocos2d::SpriteFrame* Frame = FrameCache->getSpriteFrameByName(DefaultFrame + "_" + std::string(GetActiveWeapon().Id.View()));
+	if ( !Frame )
+	{
+		Frame = FrameCache->getSpriteFrameByName(DefaultFrame);
+	}
+	if ( Frame && Frame != Turret->getSpriteFrame() )
+	{
+		Turret->setSpriteFrame(Frame);
+	}
 }
 
 bool Tank::CanFireActiveWeapon() const

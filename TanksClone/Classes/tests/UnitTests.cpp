@@ -3107,6 +3107,29 @@ namespace
 			InContext.Expect(!CurrentTank->UnlockWeapon("shotgun"), "a gun unlocks once");
 		});
 
+		InSuite.Add("Weapons: the player's turret changes its look with the active weapon", [](TestContext& InContext)
+		{
+			Tank* CurrentTank = CreateArmedPlayer(InContext, "shotgun");
+			if ( !CurrentTank )
+			{
+				return;
+			}
+			InContext.Expect(CurrentTank->GetVisualNode()->getChildByName("turret") != nullptr, "the player tank has a turret layer");
+			if ( !CurrentTank->GetVisualNode()->getChildByName("turret") )
+			{
+				return;
+			}
+			const auto TurretFrame = [CurrentTank]()
+			{
+				return static_cast<cocos2d::Sprite*>(CurrentTank->GetVisualNode()->getChildByName("turret"))->getSpriteFrame();
+			};
+			cocos2d::SpriteFrameCache* const FrameCache = cocos2d::SpriteFrameCache::getInstance();
+			const std::string Base = std::string(CurrentTank->GetTexturePath().View()) + "_turret_";
+			InContext.Expect(TurretFrame() == FrameCache->getSpriteFrameByName(Base + "shotgun"), "the shotgun turret is shown");
+			CurrentTank->SelectWeapon(0);
+			InContext.Expect(TurretFrame() == FrameCache->getSpriteFrameByName(Base + std::string(CurrentTank->GetActiveWeapon().Id.View())), "switching back shows the first weapon's turret");
+		});
+
 		InSuite.Add("Weapons: the shotgun fires a fan of pellets that fly a short way", [](TestContext& InContext)
 		{
 			Tank* CurrentTank = CreateArmedPlayer(InContext, "shotgun");

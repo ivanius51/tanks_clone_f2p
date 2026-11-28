@@ -96,9 +96,22 @@ def convert_folder(folder):
     whole.save(os.path.join(folder, name + ".png"))
 
 
+def convert_weapon_turrets():
+    """The player's per-weapon turrets, at the size of the default SD turret."""
+    folder = os.path.join(ROOT, "art", "player")
+    name = placeholder.TANKS["player"][0]
+    size = Image.open(os.path.join(folder, name + "_turret.png")).size
+    for hd_path in sorted(glob.glob(os.path.join(hd_path_of(folder), name + "_turret_*.png"))):
+        reference = shrink(hd_path, size, TURRET_CEL)
+        palette = reference.convert("RGB").quantize(colors=TURRET_COLORS, method=Image.MEDIANCUT, dither=Image.NONE)
+        with_palette(reference, palette).save(os.path.join(folder, os.path.basename(hd_path)))
+
+
 def main():
-    for folder in tank_folders():
-        convert_folder(folder)
+    if "--weapons" not in sys.argv:
+        for folder in tank_folders():
+            convert_folder(folder)
+    convert_weapon_turrets()
     print("ok")
 
 

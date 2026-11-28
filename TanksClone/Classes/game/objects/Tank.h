@@ -125,6 +125,7 @@ private:
 	bool Build() override;
 	void UpdateShieldVisual();
 	void UpdateBodyShadow();
+	void ShowWeaponTurret();
 	cocos2d::Vec2 BodyShadowOffset;
 	cocos2d::Node* BodyShadowNode = nullptr;
 	void UpdatePhases();

@@ -38,7 +38,7 @@
 		</dict>
 		<key>player_tank_hull</key>
 		<dict>
-			<key>frame</key><string>{{2,35},{24,29}}</string>
+			<key>frame</key><string>{{114,2},{24,29}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{24,29}}</string>
@@ -46,7 +46,7 @@
 		</dict>
 		<key>player_tank_track_left_1</key>
 		<dict>
-			<key>frame</key><string>{{30,35},{24,29}}</string>
+			<key>frame</key><string>{{142,2},{24,29}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{24,29}}</string>
@@ -54,7 +54,7 @@
 		</dict>
 		<key>player_tank_track_left_2</key>
 		<dict>
-			<key>frame</key><string>{{58,35},{24,29}}</string>
+			<key>frame</key><string>{{170,2},{24,29}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{24,29}}</string>
@@ -62,7 +62,7 @@
 		</dict>
 		<key>player_tank_track_left_3</key>
 		<dict>
-			<key>frame</key><string>{{86,35},{24,29}}</string>
+			<key>frame</key><string>{{198,2},{24,29}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{24,29}}</string>
@@ -70,7 +70,7 @@
 		</dict>
 		<key>player_tank_track_left_4</key>
 		<dict>
-			<key>frame</key><string>{{2,68},{24,29}}</string>
+			<key>frame</key><string>{{226,2},{24,29}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{24,29}}</string>
@@ -78,7 +78,7 @@
 		</dict>
 		<key>player_tank_track_right_1</key>
 		<dict>
-			<key>frame</key><string>{{30,68},{24,29}}</string>
+			<key>frame</key><string>{{2,35},{24,29}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{24,29}}</string>
@@ -86,7 +86,7 @@
 		</dict>
 		<key>player_tank_track_right_2</key>
 		<dict>
-			<key>frame</key><string>{{58,68},{24,29}}</string>
+			<key>frame</key><string>{{30,35},{24,29}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{24,29}}</string>
@@ -94,7 +94,7 @@
 		</dict>
 		<key>player_tank_track_right_3</key>
 		<dict>
-			<key>frame</key><string>{{86,68},{24,29}}</string>
+			<key>frame</key><string>{{58,35},{24,29}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{24,29}}</string>
@@ -102,7 +102,7 @@
 		</dict>
 		<key>player_tank_track_right_4</key>
 		<dict>
-			<key>frame</key><string>{{2,101},{24,29}}</string>
+			<key>frame</key><string>{{86,35},{24,29}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{24,29}}</string>
@@ -110,7 +110,63 @@
 		</dict>
 		<key>player_tank_turret</key>
 		<dict>
-			<key>frame</key><string>{{30,101},{24,29}}</string>
+			<key>frame</key><string>{{114,35},{24,29}}</string>
+			<key>offset</key><string>{0,0}</string>
+			<key>rotated</key><false/>
+			<key>sourceColorRect</key><string>{{0,0},{24,29}}</string>
+			<key>sourceSize</key><string>{24,29}</string>
+		</dict>
+		<key>player_tank_turret_cannon</key>
+		<dict>
+			<key>frame</key><string>{{142,35},{24,29}}</string>
+			<key>offset</key><string>{0,0}</string>
+			<key>rotated</key><false/>
+			<key>sourceColorRect</key><string>{{0,0},{24,29}}</string>
+			<key>sourceSize</key><string>{24,29}</string>
+		</dict>
+		<key>player_tank_turret_flak</key>
+		<dict>
+			<key>frame</key><string>{{170,35},{24,29}}</string>
+			<key>offset</key><string>{0,0}</string>
+			<key>rotated</key><false/>
+			<key>sourceColorRect</key><string>{{0,0},{24,29}}</string>
+			<key>sourceSize</key><string>{24,29}</string>
+		</dict>
+		<key>player_tank_turret_heavy_cannon</key>
+		<dict>
+			<key>frame</key><string>{{198,35},{24,29}}</string>
+			<key>offset</key><string>{0,0}</string>
+			<key>rotated</key><false/>
+			<key>sourceColorRect</key><string>{{0,0},{24,29}}</string>
+			<key>sourceSize</key><string>{24,29}</string>
+		</dict>
+		<key>player_tank_turret_machine_gun</key>
+		<dict>
+			<key>frame</key><string>{{226,35},{24,29}}</string>
+			<key>offset</key><string>{0,0}</string>
+			<key>rotated</key><false/>
+			<key>sourceColorRect</key><string>{{0,0},{24,29}}</string>
+			<key>sourceSize</key><string>{24,29}</string>
+		</dict>
+		<key>player_tank_turret_mine</key>
+		<dict>
+			<key>frame</key><string>{{2,68},{24,29}}</string>
+			<key>offset</key><string>{0,0}</string>
+			<key>rotated</key><false/>
+			<key>sourceColorRect</key><string>{{0,0},{24,29}}</string>
+			<key>sourceSize</key><string>{24,29}</string>
+		</dict>
+		<key>player_tank_turret_ricochet</key>
+		<dict>
+			<key>frame</key><string>{{30,68},{24,29}}</string>
+			<key>offset</key><string>{0,0}</string>
+			<key>rotated</key><false/>
+			<key>sourceColorRect</key><string>{{0,0},{24,29}}</string>
+			<key>sourceSize</key><string>{24,29}</string>
+		</dict>
+		<key>player_tank_turret_shotgun</key>
+		<dict>
+			<key>frame</key><string>{{58,68},{24,29}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{24,29}}</string>
@@ -118,7 +174,7 @@
 		</dict>
 		<key>player_tank_wreck</key>
 		<dict>
-			<key>frame</key><string>{{58,101},{24,29}}</string>
+			<key>frame</key><string>{{86,68},{24,29}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{24,29}}</string>
@@ -129,7 +185,7 @@
 	<dict>
 		<key>format</key><integer>2</integer>
 		<key>realTextureFileName</key><string>player.png</string>
-		<key>size</key><string>{128,256}</string>
+		<key>size</key><string>{256,128}</string>
 		<key>textureFileName</key><string>player.png</string>
 	</dict>
 </dict>

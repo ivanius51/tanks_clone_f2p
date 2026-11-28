@@ -9,6 +9,7 @@ Run it after tools/hd_art.py (which draws the old turrets), then tools/gen_sd_ta
 Usage: python tools/gen_turrets.py [--preview out.png]
 """
 
+import copy
 import math
 import os
 import sys
@@ -25,6 +26,16 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SUPER = 8
 SCALE = hd_art.SCALE
 STEEL = (118, 122, 130)
+# The player's turret per weapon (ids of configs/objects/weapons); a length of None reaches the sprite's top edge.
+WEAPON_TURRETS = {
+    "cannon": {},
+    "machine_gun": {"barrels": (1, 1), "barrel_length": 15, "muzzle": 0, "turret": 5.0},
+    "shotgun": {"barrels": (4,), "barrel_length": 11, "muzzle": 1},
+    "heavy_cannon": {"barrels": (3,), "barrel_length": None, "muzzle": 1, "turret": 7.0, "kind": "angular"},
+    "ricochet": {"barrels": (2,), "barrel_length": None, "muzzle": 0, "kind": "angular"},
+    "flak": {"barrels": (1, 1, 1, 1), "barrel_length": 14, "muzzle": 0},
+    "mine": {"barrels": (2,), "barrel_length": 5, "muzzle": 0, "kind": "box"},
+}
 KIND = {"enemies/Fast": "angular", "enemies/Heavy": "angular", "enemies/Boss": "angular", "enemies/Cloaker": "angular",
         "enemies/Splitter": "angular", "enemies/Engineer": "box", "enemies/Minelayer": "box", "enemies/Mortar": "box"}
 
@@ -169,13 +180,13 @@ def draw_details(layer, body, cx, cy, r, kind):
         layer.fill(layer.mask(rect(cupola[0] - cr * 0.7, cupola[1] - 0.3, cupola[0] + cr * 0.7, cupola[1] + 0.3)), (12, 12, 14), 1.0, rim=0)
 
 
-def draw_turret_layer(style, atlas, width, height):
+def draw_turret_layer(style, atlas, width, height, kind=None):
     layer = Layer(width, height)
     cx, cy = width / 2, 6 * SCALE + (height - 6 * SCALE) * 0.55
     r = style.turret * SCALE
     body = style.turret_body
     steel = mix(body, STEEL, 0.55)
-    kind = KIND.get(atlas, "dome")
+    kind = kind or KIND.get(atlas, "dome")
     top, span = draw_barrels(layer, style, cx, cy, steel)
     layer.fill(layer.mask(rect(cx - span / 2 - 1.2, cy - r * 1.22, cx + span / 2 + 1.2, cy - r * 0.5, 0.6)), tint(steel, 0.85), "vert", rim=0.35)
     if kind != "box":
@@ -183,6 +194,20 @@ def draw_turret_layer(style, atlas, width, height):
     {"dome": draw_dome, "angular": draw_angular, "box": draw_box}[kind](layer, body, cx, cy, r, r < 8)
     draw_details(layer, body, cx, cy, r, kind)
     return layer.result()
+
+
+def weapon_turrets():
+    """The player's turret for each weapon id: the player style with the barrel and turret shape of that weapon."""
+    atlas = "player"
+    name, style = base.TANKS[atlas]
+    for weapon, change in WEAPON_TURRETS.items():
+        variant = copy.copy(style)
+        kind = change.get("kind")
+        for key, value in change.items():
+            if key != "kind":
+                setattr(variant, key, value)
+        width, height = style.size[0] * SCALE, style.size[1] * SCALE
+        yield atlas, name + "_turret_" + weapon, draw_turret_layer(variant, atlas, width, height, kind)
 
 
 def body_image(style, atlas):
@@ -208,6 +233,23 @@ def main():
         folder = os.path.join(ROOT, "art_hd", *atlas.split("/"))
         turret.save(os.path.join(folder, name + "_turret.png"))
         whole.save(os.path.join(folder, name + ".png"))
+    weapon_sheet = None
+    variants = list(weapon_turrets())
+    if "--weapons" in sys.argv:
+        width, height = variants[0][2].size
+        weapon_sheet = Image.new("RGBA", (len(variants) * (width * 3 + 12), height * 3 + 12), (40, 48, 40, 255))
+    hull = body_image(base.TANKS["player"][1], "player")
+    for index, (atlas, file_name, turret) in enumerate(variants):
+        if weapon_sheet is not None:
+            whole = hull.copy()
+            whole.alpha_composite(turret)
+            weapon_sheet.alpha_composite(whole.resize((whole.width * 3, whole.height * 3), Image.NEAREST), (index * (whole.width * 3 + 12) + 6, 6))
+            continue
+        if not preview:
+            turret.save(os.path.join(ROOT, "art_hd", atlas, file_name + ".png"))
+    if weapon_sheet is not None:
+        weapon_sheet.convert("RGB").save(sys.argv[sys.argv.index("--weapons") + 1])
+        return
     if preview:
         sheet.convert("RGB").save(preview)
     print("ok")
