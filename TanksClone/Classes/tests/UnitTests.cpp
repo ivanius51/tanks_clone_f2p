@@ -739,6 +739,8 @@ namespace
 			model::DepthLookSettings Depth;
 			Depth.GetCamera().SetPitchDeg(60.0f);
 			Depth.GetHeights().SetCaster(model::DepthCaster::Turret, 0.2f);
+			Depth.GetLight().SetAzimuthDeg(135.0f);
+			Depth.GetLight().SetElevationDeg(45.0f);
 			constexpr float TestTileSize = 32.0f;
 			const float ExpectedLift = Depth.GetCamera().GetLift(0.2f) * TestTileSize;
 			const cocos2d::Size HullSize(32.0f, 29.0f);
@@ -760,6 +762,14 @@ namespace
 				const cocos2d::Vec2 Lift = TurretAt - Center;
 				InContext.ExpectNear(Lift.x, 0.0f, 0.05f, "no sideways drift");
 				InContext.ExpectNear(Lift.y, ExpectedLift, 0.05f, "the lift is the camera's lift of the turret height");
+				const cocos2d::Node* const Shadow = Hull->getChildByName("tilt_turret_shadow");
+				if ( Shadow )
+				{
+					const cocos2d::Vec2 Fall = Shadow->convertToWorldSpace(cocos2d::Vec2(8.0f, 8.0f)) - Hull->convertToWorldSpace(Turret->getPosition() + cocos2d::Vec2(8.0f, 8.0f));
+					const model::Vec2f Expected = Depth.GetScreenShadow(0.2f) * TestTileSize;
+					InContext.Expect(std::abs(Fall.x - Expected.X) < 0.05f && std::abs(Fall.y - Expected.Y) < 0.05f, "the turret shadow falls from the turret height away from the light, the same in every facing");
+				}
+				InContext.Expect(Shadow != nullptr, "the turret has a shadow");
 				Hull->removeFromParent();
 			}
 		});

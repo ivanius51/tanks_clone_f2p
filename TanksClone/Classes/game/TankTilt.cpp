@@ -43,8 +43,6 @@ TankTiltSettings TankTiltSettings::Load()
 		return Result;
 	}
 	Result.bEnabled = Node->GetValueOr("enabled", Result.bEnabled);
-	Result.TurretShadowShare = Node->GetValueOr("turret_shadow", Result.TurretShadowShare);
-	Result.TurretShadowOpacity = static_cast<unsigned char>(Node->GetValueOr("turret_shadow_opacity", static_cast<float>(Result.TurretShadowOpacity)));
 	if ( const model::IConfigNode* const Color = Node->FindChild("wall_color") )
 	{
 		Result.WallColor = ReadColor(*Color);
@@ -82,14 +80,17 @@ void TankTilt::Update(cocos2d::Sprite& InHull, const model::DepthLookSettings& I
 	InHull.setAdditionalTransform(ToCenter * Back * Scale * Forward * FromCenter);
 
 	// The squash shortens the offsets too, so they are lengthened to land as many screen pixels as the camera says.
-	const float LocalPerTile = InTileSize / std::max(InHull.getScaleY(), MinNodeScale) / Squash;
+	const float LocalPerTile = InTileSize / std::max(InHull.getScaleY(), MinNodeScale);
+	const auto ToHullSpace = [LocalPerTile, Squash, Rotation](const model::Vec2f& InScreenTiles)
+	{
+		return ToLocal(cocos2d::Vec2(InScreenTiles.X * LocalPerTile, InScreenTiles.Y * LocalPerTile / Squash), Rotation);
+	};
 	const model::DepthHeights& Heights = InDepth.GetHeights();
-	const float Side = Camera.GetSideHeight(Heights.GetCaster(model::DepthCaster::Hull)) * LocalPerTile;
-	UpdateWall(InHull, ToLocal(cocos2d::Vec2(0.0f, -Side), Rotation));
-	// The turret's height above the hull is vertical in the world, so it shows as the same screen lift in every facing.
-	const float Lift = Camera.GetLift(Heights.GetCaster(model::DepthCaster::Turret)) * LocalPerTile;
-	const float ShadowDrop = Lift - Size.height * Settings.TurretShadowShare / Squash;
-	UpdateTurret(InHull, ToLocal(cocos2d::Vec2(0.0f, Lift), Rotation), ToLocal(cocos2d::Vec2(0.0f, ShadowDrop), Rotation));
+	UpdateWall(InHull, ToHullSpace(model::Vec2f(0.0f, -Camera.GetSideHeight(Heights.GetCaster(model::DepthCaster::Hull)))));
+	// The turret's height above the hull is vertical in the world, so it shows as the same screen lift in every facing;
+	// its shadow falls from that height onto the hull top, away from the light.
+	const float TurretHeight = Heights.GetCaster(model::DepthCaster::Turret);
+	UpdateTurret(InHull, ToHullSpace(model::Vec2f(0.0f, Camera.GetLift(TurretHeight))), ToHullSpace(InDepth.GetScreenShadow(TurretHeight)), InDepth.GetLight());
 }
 
 void TankTilt::Clear(cocos2d::Sprite& InHull) const
@@ -140,7 +141,7 @@ void TankTilt::UpdateWall(cocos2d::Sprite& InHull, const cocos2d::Vec2& InWallOf
 	}
 }
 
-void TankTilt::UpdateTurret(cocos2d::Sprite& InHull, const cocos2d::Vec2& InRaise, const cocos2d::Vec2& InShadowDrop) const
+void TankTilt::UpdateTurret(cocos2d::Sprite& InHull, const cocos2d::Vec2& InRaise, const cocos2d::Vec2& InShadowDrop, const model::SceneLight& InLight) const
 {
 	cocos2d::Sprite* const Turret = static_cast<cocos2d::Sprite*>(InHull.getChildByName(TurretName));
 	if ( !Turret )
@@ -157,10 +158,11 @@ void TankTilt::UpdateTurret(cocos2d::Sprite& InHull, const cocos2d::Vec2& InRais
 		Shadow = cocos2d::Sprite::create();
 		Shadow->setName(TurretShadowName);
 		Shadow->setAnchorPoint(cocos2d::Vec2::ZERO);
-		Shadow->setColor(cocos2d::Color3B::BLACK);
-		Shadow->setOpacity(Settings.TurretShadowOpacity);
 		InHull.addChild(Shadow, TurretShadowZ);
 	}
+	const model::Color ShadowColor = InLight.GetShadowColor();
+	Shadow->setColor(cocos2d::Color3B(ShadowColor.R, ShadowColor.G, ShadowColor.B));
+	Shadow->setOpacity(static_cast<GLubyte>(InLight.GetShadowOpacity() * 255.0f));
 	Shadow->setSpriteFrame(Turret->getSpriteFrame());
 	Shadow->setRotation(Turret->getRotation());
 	Shadow->setPosition(Turret->getPosition() + InShadowDrop);

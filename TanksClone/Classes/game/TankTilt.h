@@ -9,12 +9,10 @@
 namespace game
 {
 
-/** What the tilted tank adds to the shared camera ("tilt" in configs/views/tank_look.json): the side color and the turret shadow; the shadow share is of the sprite height. */
+/** What the tilted tank adds to the shared camera and light ("tilt" in configs/views/tank_look.json): the color of the hull side. */
 struct TankTiltSettings
 {
 	bool bEnabled = true;
-	float TurretShadowShare = 0.04f;
-	unsigned char TurretShadowOpacity = 110;
 	cocos2d::Color3B WallColor{ 30, 32, 30 };
 
 	static TankTiltSettings Load();
@@ -35,7 +33,7 @@ public:
 
 private:
 	void UpdateWall(cocos2d::Sprite& InHull, const cocos2d::Vec2& InWallOffset) const;
-	void UpdateTurret(cocos2d::Sprite& InHull, const cocos2d::Vec2& InRaise, const cocos2d::Vec2& InShadowDrop) const;
+	void UpdateTurret(cocos2d::Sprite& InHull, const cocos2d::Vec2& InRaise, const cocos2d::Vec2& InShadowDrop, const model::SceneLight& InLight) const;
 	cocos2d::Sprite& EnsureWallPiece(cocos2d::Sprite& InHull, const std::string& InName) const;
 
 	TankTiltSettings Settings;
