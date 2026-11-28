@@ -125,6 +125,7 @@ private:
 	bool Build() override;
 	void UpdateShieldVisual();
 	void UpdateBodyShadow();
+	void UpdateLight(cocos2d::Sprite& InHull) const;
 	static void CopyShadowSilhouette(const cocos2d::Sprite& InHull, cocos2d::Sprite& OutShadow);
 	void ShowWeaponTurret();
 	cocos2d::Node* BodyShadowNode = nullptr;

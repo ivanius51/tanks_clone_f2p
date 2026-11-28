@@ -10,7 +10,9 @@
 		"shadow_soft": 0.25,
 		"ambient": [255, 255, 255],
 		"highlight": [255, 250, 235],
-		"highlight_strength": 0.3
+		"highlight_strength": 0.3,
+		"rim_px": 1.5,
+		"edge_dark": 0.3
 	},
 	"heights": {
 		"walls": { "brick": 0.8, "stone": 0.8, "wood": 0.8, "water": 0.0, "forest": 0.0, "dirt": 0.0, "road": 0.0 },

@@ -29,6 +29,7 @@
 #include "services/AchievementManager.h"
 #include "services/DifficultyManager.h"
 #include "services/DepthLook.h"
+#include "services/SpriteLight.h"
 #include "services/GroundManager.h"
 #include "services/LevelLegendManager.h"
 #include "services/UpgradeManager.h"

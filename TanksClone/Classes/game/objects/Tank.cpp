@@ -20,6 +20,7 @@
 #include "services/AudioManager.h"
 #include "services/ConfigRefs.h"
 #include "services/DepthLook.h"
+#include "services/SpriteLight.h"
 #include "services/DisplaySettings.h"
 #include "services/GroundManager.h"
 #include "services/ProfileManager.h"
@@ -914,6 +915,16 @@ void Tank::UpdateConcealment(const float InDelta)
 	CurrentVisualNode->setOpacity(bConceal ? static_cast<GLubyte>(ConcealOpacity * 255.0f) : 255);
 }
 
+void Tank::UpdateLight(cocos2d::Sprite& InHull) const
+{
+	SpriteLight& Light = GameContext::Get<SpriteLight>();
+	Light.Apply(InHull, InHull.getRotation());
+	if ( auto* const Turret = static_cast<cocos2d::Sprite*>(InHull.getChildByName(TurretLayerName)) )
+	{
+		Light.Apply(*Turret, InHull.getRotation() + Turret->getRotation());
+	}
+}
+
 void Tank::Update(const float InDelta)
 {
 	MovableObject::Update(InDelta);
@@ -930,6 +941,7 @@ void Tank::Update(const float InDelta)
 		{
 			GetTilt().Clear(Hull);
 		}
+		UpdateLight(Hull);
 	}
 	UpdateGround();
 	UpdateConcealment(InDelta);

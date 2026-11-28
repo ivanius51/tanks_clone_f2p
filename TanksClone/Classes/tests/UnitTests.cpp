@@ -66,6 +66,7 @@
 #include "model/DamageState.h"
 #include "model/DepthLookSettings.h"
 #include "services/DepthLook.h"
+#include "services/SpriteLight.h"
 #include "model/GraphicsQuality.h"
 #include "model/GridPath.h"
 #include "model/Animation.h"
@@ -3151,6 +3152,20 @@ namespace
 			InContext.ExpectNear(Light.GetEdgeShade(model::Vec2f(1.0f, 0.0f), 0.3f), 1.3f, 0.001f, "facing the light");
 			InContext.ExpectNear(Light.GetEdgeShade(model::Vec2f(-1.0f, 0.0f), 0.3f), 0.7f, 0.001f, "facing away");
 			InContext.ExpectNear(Light.GetEdgeShade(model::Vec2f(0.0f, 1.0f), 0.3f), 1.0f, 0.001f, "side-on: unchanged");
+		});
+
+		InSuite.Add("Depth look: the sprite light follows the sprite's turn into its texture, in shared direction steps", [](TestContext& InContext)
+		{
+			model::SceneLight Light;
+			Light.SetAzimuthDeg(90.0f);
+			const model::Vec2f Upright = Light.GetTextureDirection(0.0f);
+			InContext.Expect(std::abs(Upright.X) < 0.001f && std::abs(Upright.Y + 1.0f) < 0.001f, "light from the top of the screen: toward the texture's top row");
+			const model::Vec2f Turned = Light.GetTextureDirection(90.0f);
+			InContext.Expect(std::abs(Turned.X + 1.0f) < 0.001f && std::abs(Turned.Y) < 0.001f, "turned a quarter clockwise: the sprite's left side faces the light");
+			InContext.ExpectEqual(SpriteLight::GetDirectionBucket(0.0f), 0, "upright");
+			InContext.ExpectEqual(SpriteLight::GetDirectionBucket(360.0f / SpriteLight::DirectionBuckets), 1, "one step");
+			InContext.ExpectEqual(SpriteLight::GetDirectionBucket(360.0f), 0, "a full turn wraps");
+			InContext.ExpectEqual(SpriteLight::GetDirectionBucket(-360.0f / SpriteLight::DirectionBuckets), SpriteLight::DirectionBuckets - 1, "negative turns wrap");
 		});
 
 		InSuite.Add("Depth look: settings read the camera, light, heights, quality and a level light", [](TestContext& InContext)

@@ -52,13 +52,14 @@ class DifficultyManager;
 class LevelLegendManager;
 class GroundManager;
 class DepthLook;
+class SpriteLight;
 
 class Tank;
 
 using PortAdapters = TTypeList<view::cocos::CocosStorage, view::cocos::CocosAudioOutput, view::cocos::CocosKeyboardInput>;
 
 using GameManagers = TTypeList<model::SimulationClock, model::Scheduler, model::TimerManager, model::GameEvents, view::cocos::CocosClockDriver, ConfigReader, StringsManager, ProfileManager, ResourceManager, UiStyle, AudioManager, MusicManager, BuffCatalog, EnemyCatalog,
-	AchievementManager, DifficultyManager, LevelLegendManager, GroundManager, DepthLook, UpgradeManager, PhysicsManager, ObjectsFactory, CommandsManager, InputManager, HoverManager, PlayerInputController>;
+	AchievementManager, DifficultyManager, LevelLegendManager, GroundManager, DepthLook, SpriteLight, UpgradeManager, PhysicsManager, ObjectsFactory, CommandsManager, InputManager, HoverManager, PlayerInputController>;
 
 /** Managers with a Tick(float InDeltaMs, std::chrono::microseconds InBudget) that GameContext::Tick calls once per frame, in this order. */
 using TickableManagers = TTypeList<model::SimulationClock, model::Scheduler, model::TimerManager>;

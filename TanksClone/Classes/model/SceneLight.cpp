@@ -8,6 +8,7 @@ namespace game::model
 namespace
 {
 	constexpr float DegreesToRadians = 3.14159265358979f / 180.0f;
+	constexpr float MaxRimPx = 8.0f;
 
 	Color ReadColor(const IConfigNode& InNode, const std::string_view InKey, const Color InDefault)
 	{
@@ -35,6 +36,14 @@ void SceneLight::Load(const IConfigNode& InNode)
 	Ambient = ReadColor(InNode, "ambient", Ambient);
 	Highlight = ReadColor(InNode, "highlight", Highlight);
 	HighlightStrength = std::clamp(InNode.GetValueOr("highlight_strength", HighlightStrength), 0.0f, 1.0f);
+	RimPx = std::clamp(InNode.GetValueOr("rim_px", RimPx), 0.0f, MaxRimPx);
+	EdgeDark = std::clamp(InNode.GetValueOr("edge_dark", EdgeDark), 0.0f, 1.0f);
+}
+
+Vec2f SceneLight::GetTextureDirection(const float InRotationDeg) const
+{
+	const float Radians = (AzimuthDeg + InRotationDeg) * DegreesToRadians;
+	return { std::cos(Radians), -std::sin(Radians) };
 }
 
 void SceneLight::SetAzimuthDeg(const float InDegrees)
