@@ -24,6 +24,7 @@ std::string ProfileSerializer::ToJson(const PlayerProfile& InProfile)
 	Root.InsertOrAssign("map_scale", model::JsonValue(InProfile.MapScale));
 	Root.InsertOrAssign("art_style", model::JsonValue(InProfile.ArtStyle));
 	Root.InsertOrAssign("quality", model::JsonValue(InProfile.GraphicsQualityLevel));
+	Root.InsertOrAssign("bump_mapping", model::JsonValue(InProfile.bBumpMapping));
 	if (InProfile.WindowPosition)
 	{
 		Root.InsertOrAssign("window_x", model::JsonValue(InProfile.WindowPosition.Get().X));
@@ -89,6 +90,7 @@ PlayerProfile ProfileSerializer::FromJson(const model::IConfigNode& InNode)
 		const int OldLevel = InNode.GetValueOr("graphics_quality", Profile.GraphicsQualityLevel);
 		Profile.GraphicsQualityLevel = OldLevel < 0 ? OldLevel : std::max(OldLevel - 1, 0);
 	}
+	Profile.bBumpMapping = InNode.GetValueOr("bump_mapping", Profile.bBumpMapping);
 	Profile.GraphicsQualityLevel = std::min(InNode.GetValueOr("quality", Profile.GraphicsQualityLevel), model::GraphicsQualityCount - 1);
 	if (!InNode.Has("art_style") && InNode.GetValueOr("texture_quality", 1) == 0)
 	{

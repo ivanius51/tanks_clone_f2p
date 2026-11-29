@@ -41,11 +41,20 @@ public:
 	/** Points the merged walls' shadow and side faces at this camera and light (the walls share one height: brick's). */
 	void ApplyToWalls(TileMergeSettings& OutWalls) const;
 
+	static constexpr int MaxGroundSubdivision = 4;
 	float GetShadowLayerScale() const { return ShadowLayerScale; }
+	/** Ground texture tiles per side of a map tile: 2 draws four smaller tiles in each cell. */
+	int GetGroundSubdivision() const { return GroundSubdivision; }
 	bool IsLightShaderEnabled() const { return bLightShader; }
 	/** The terms an object class takes now: what its profile allows and the graphics quality allows. */
 	LightFeatures GetFeatures(LitClass InClass) const { return ClassFeatures[static_cast<size_t>(InClass)] & QualityFeatures; }
+	/** Takes the camera, the light and the class profiles of another settings object (the lighting editor keeps its edits across levels). */
+	void CopyTuning(const DepthLookSettings& InOther);
+	/** False takes the bump out of every class: the player turned it off in the graphics menu. */
+	void SetBumpMapping(bool bInEnabled);
 	LightFeatures& EditClassFeatures(LitClass InClass) { return ClassFeatures[static_cast<size_t>(InClass)]; }
+	/** The class profile alone, before the graphics quality limits it. */
+	const LightFeatures& GetClassFeatures(LitClass InClass) const { return ClassFeatures[static_cast<size_t>(InClass)]; }
 
 private:
 	ViewCamera Camera;
@@ -54,6 +63,7 @@ private:
 	WorldGrade Grade;
 	Color TilesetGrade{ 255, 255, 255 };
 	float ShadowLayerScale = 1.0f;
+	int GroundSubdivision = 1;
 	bool bLightShader = false;
 	LightFeatures QualityFeatures;
 	std::array<LightFeatures, LitClassCount> ClassFeatures;

@@ -1235,6 +1235,18 @@
     <ClInclude Include="..\Classes\model\LightFeatures.h">
       <Filter>src\model</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\model\LightFeatureTable.h">
+      <Filter>src\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\LightControlRules.h">
+      <Filter>src\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\LitClassesWriter.h">
+      <Filter>src\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\LightEditorSpawns.h">
+      <Filter>src\model</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\model\SceneLight.h">
       <Filter>src\model</Filter>
     </ClInclude>

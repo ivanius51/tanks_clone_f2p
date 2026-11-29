@@ -320,8 +320,8 @@ void SpriteLight::SetUniforms(const FLitState& InLit) const
 	InLit.State->setUniformVec3("u_ambient", ToVec3(Settings.GetWorldGrade()));
 	const model::LightFeatures Features = Settings.GetFeatures(InLit.Class);
 	const cocos2d::Vec3 Highlight = ToVec3(Light.GetHighlight());
-	InLit.State->setUniformVec4("u_highlight", cocos2d::Vec4(Highlight.x, Highlight.y, Highlight.z, Features.bHighlight ? Light.GetHighlightStrength() : 0.0f));
-	InLit.State->setUniformVec2("u_edge", cocos2d::Vec2(Features.bDarkEdge ? Light.GetEdgeDark() : 0.0f, Features.bBump ? Light.GetBumpStrength() : 0.0f));
+	InLit.State->setUniformVec4("u_highlight", cocos2d::Vec4(Highlight.x, Highlight.y, Highlight.z, Features.Highlight(Light.GetHighlightStrength())));
+	InLit.State->setUniformVec2("u_edge", cocos2d::Vec2(Features.DarkEdge(Light.GetEdgeDark()), Features.Bump(Light.GetBumpStrength())));
 	InLit.State->setUniformFloat("u_flashOn", Features.bFlashes ? 1.0f : 0.0f);
 	const float Elevation = Light.GetElevationDeg() * DegToRad;
 	InLit.State->setUniformVec3("u_light", cocos2d::Vec3(Direction.X * std::cos(Elevation), Direction.Y * std::cos(Elevation), std::sin(Elevation)));

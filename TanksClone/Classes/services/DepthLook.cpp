@@ -29,10 +29,31 @@ void DepthLook::Reload(const model::GraphicsQuality InQuality)
 	const model::IConfigNode& Root = config_refs::GetConfig(ids::configs::DepthLook);
 	Settings.Load(Root);
 	Settings.ApplyQuality(Root, InQuality);
+	Settings.SetBumpMapping(GameContext::Get<ProfileManager>().Get().bBumpMapping);
 	Settings.SetTileset(LevelTileset);
 	Settings.SetGradeOverride(LevelGrade);
 	bLoaded = true;
+	ApplyPinnedTuning();
 	++Revision;
+}
+
+void DepthLook::PinTuning()
+{
+	EnsureLoaded();
+	Pinned = Settings;
+}
+
+void DepthLook::ClearPinnedTuning()
+{
+	Pinned.reset();
+}
+
+void DepthLook::ApplyPinnedTuning()
+{
+	if (Pinned)
+	{
+		Settings.CopyTuning(*Pinned);
+	}
 }
 
 void DepthLook::SetLevelLight(const model::IConfigNode* const InLight)
@@ -42,6 +63,7 @@ void DepthLook::SetLevelLight(const model::IConfigNode* const InLight)
 	{
 		Settings.ApplyLevelLight(*InLight);
 	}
+	ApplyPinnedTuning();
 }
 
 void DepthLook::SetLevelTileset(const std::string_view InTileset, const std::optional<model::Color>& InGrade)

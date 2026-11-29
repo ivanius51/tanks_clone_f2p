@@ -19,6 +19,8 @@
 #include "model/SimulationClock.h"
 #include "services/ConfigRefs.h"
 #include "services/DepthLook.h"
+#include "services/DisplaySettings.h"
+#include "services/ProfileManager.h"
 #include "services/GroundManager.h"
 #include "services/SpriteLight.h"
 #include "services/ResourceManager.h"
@@ -66,6 +68,7 @@ namespace
 		OutMark.Opacity = static_cast<unsigned char>(std::clamp(Mark->GetValueOr("opacity", 160), 0, 255));
 		OutMark.WidthShare = Mark->GetValueOr("width_share", OutMark.WidthShare);
 		OutMark.FrontShare = Mark->GetValueOr("front_share", OutMark.FrontShare);
+		OutMark.TurnRadiusShare = std::max(0.0f, Mark->GetValueOr("turn_radius_share", OutMark.TurnRadiusShare));
 	}
 
 	bool IsSlowed(const Tank& InTank)
@@ -527,11 +530,23 @@ void TankLook::UpdateGroundMarks(Tank& InTank, cocos2d::Node& InTankNode)
 {
 	const GroundMarkSettings& Mark = InTank.IsWheeled() ? Settings.WheelMark : Settings.TrackMark;
 	const cocos2d::Vec2 Position = InTankNode.getPosition();
+	const float Heading = InTankNode.getRotation();
 	if (!bHasMarkPosition)
 	{
 		LastMarkPosition = Position;
+		LastMarkRotation = Heading;
 		bHasMarkPosition = true;
 		return;
+	}
+	float Turned = std::fmod(Heading - LastMarkRotation, 360.0f);
+	Turned += Turned > 180.0f ? -360.0f : (Turned < -180.0f ? 360.0f : 0.0f);
+	if (std::fabs(Turned) > 1.0f)
+	{
+		if (Mark.TurnRadiusShare > 0.0f && !Mark.Frame.empty() && InTankNode.getParent() && !InTank.IsOnMarklessGround())
+		{
+			AddTurnRut(InTankNode, LastMarkRotation, LastMarkRotation + Turned, Mark);
+		}
+		LastMarkRotation = Heading;
 	}
 	const cocos2d::Vec2 Step = Position - LastMarkPosition;
 	const float Length = Step.length();
@@ -579,6 +594,46 @@ void TankLook::UpdateGroundMarks(Tank& InTank, cocos2d::Node& InTankNode)
 	InTankNode.getParent()->addChild(Segment, view::cocos::GetZOrder(model::RenderLayer::GroundShadow));
 	Segment->runAction(cocos2d::Sequence::create(cocos2d::DelayTime::create(Mark.Seconds * 0.6f),
 		cocos2d::FadeOut::create(Mark.Seconds * 0.4f), cocos2d::RemoveSelf::create(), nullptr));
+}
+
+void TankLook::AddTurnRut(cocos2d::Node& InTankNode, const float InFromDeg, const float InToDeg, const GroundMarkSettings& InMark)
+{
+	// Turn ruts are off in the 3D look for now: they do not read well there.
+	if (GameContext::Get<ProfileManager>().Get().ArtStyle == static_cast<int>(EArtStyle::Look3D))
+	{
+		return;
+	}
+	const model::DepthLookSettings& Depth = GameContext::Get<DepthLook>().GetSettings();
+	const float Radius = InTankNode.getContentSize().width * InTankNode.getScaleX() * InMark.TurnRadiusShare;
+	const float Sweep = InToDeg - InFromDeg;
+	const int Pieces = std::clamp(static_cast<int>(std::ceil(std::fabs(Sweep) / 15.0f)), 1, 12);
+	const float PieceAngle = Sweep / static_cast<float>(Pieces);
+	const float PieceLength = std::fabs(CC_DEGREES_TO_RADIANS(PieceAngle)) * Radius * 1.15f;
+	const float Lift = Depth.GetCamera().GetSideHeight(Depth.GetHeights().GetCaster(model::DepthCaster::Hull)) * TileSize;
+	for (int Index = 0; Index < Pieces; ++Index)
+	{
+		const float Angle = InFromDeg + PieceAngle * (static_cast<float>(Index) + 0.5f);
+		// Each track sits at a side of the hull and sweeps a circle around the tank centre; at any moment it moves along the heading.
+		for (const float Side : { -90.0f, 90.0f })
+		{
+			cocos2d::Sprite* const Segment = GameContext::Get<SpriteLight>().CreateRut(Angle);
+			if (!Segment)
+			{
+				return;
+			}
+			const float Radians = CC_DEGREES_TO_RADIANS(Angle + Side);
+			const cocos2d::Size FrameSize = Segment->getContentSize();
+			const float Width = InTankNode.getContentSize().width * InTankNode.getScaleX() * 0.3f;
+			cocos2d::Vec2 Placed = InTankNode.getPosition() + cocos2d::Vec2(std::sin(Radians), std::cos(Radians)) * Radius;
+			Placed.y -= Lift;
+			Segment->setPosition(Placed);
+			Segment->setScale(Width / FrameSize.width, PieceLength / FrameSize.height);
+			Segment->setRotation(Angle);
+			InTankNode.getParent()->addChild(Segment, view::cocos::GetZOrder(model::RenderLayer::GroundShadow));
+			Segment->runAction(cocos2d::Sequence::create(cocos2d::DelayTime::create(InMark.Seconds * 0.6f),
+				cocos2d::FadeOut::create(InMark.Seconds * 0.4f), cocos2d::RemoveSelf::create(), nullptr));
+		}
+	}
 }
 
 void TankLook::UpdateDust(Tank& InTank, cocos2d::Node& InTankNode)

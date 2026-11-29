@@ -47,6 +47,24 @@ void DepthLookSettings::SetTileset(const std::string_view InTileset)
 	TilesetGrade = Grade.GetColor(InTileset);
 }
 
+void DepthLookSettings::CopyTuning(const DepthLookSettings& InOther)
+{
+	Camera = InOther.Camera;
+	Light = InOther.Light;
+	ClassFeatures = InOther.ClassFeatures;
+}
+
+void DepthLookSettings::SetBumpMapping(const bool bInEnabled)
+{
+	if (bInEnabled)
+	{
+		return;
+	}
+	QualityFeatures.bBump = false;
+	QualityFeatures.bNormalMap = false;
+	QualityFeatures.bTileNormals = false;
+}
+
 void DepthLookSettings::ApplyQuality(const IConfigNode& InNode, const GraphicsQuality InQuality)
 {
 	const IConfigNode* const Levels = InNode.FindChild("quality");
@@ -57,6 +75,7 @@ void DepthLookSettings::ApplyQuality(const IConfigNode& InNode, const GraphicsQu
 	}
 	ShadowLayerScale = std::clamp(Level->GetValueOr("shadow_layer_scale", ShadowLayerScale), MinShadowLayerScale, 1.0f);
 	bLightShader = Level->GetValueOr("light_shader", bLightShader);
+	GroundSubdivision = std::clamp(Level->GetValueOr("ground_subdivision", GroundSubdivision), 1, MaxGroundSubdivision);
 	if (const IConfigNode* const Features = Level->FindChild("features"))
 	{
 		QualityFeatures.Load(*Features);
@@ -91,11 +110,11 @@ void DepthLookSettings::ApplyToWalls(TileMergeSettings& OutWalls) const
 	OutWalls.SetEdgeLightDir(TowardLight.X, -TowardLight.Y);
 	OutWalls.SetEdgeLightPx(Light.GetRimPx());
 	const LightFeatures Wall = GetFeatures(LitClass::Wall);
-	OutWalls.SetEdgeLight(Wall.bHighlight ? Light.GetHighlightStrength() : 0.0f);
-	OutWalls.SetEdgeDark(Wall.bDarkEdge ? Light.GetEdgeDark() : 0.0f);
-	OutWalls.SetWallBump(Wall.bBump ? Light.GetBumpStrength() : 0.0f);
+	OutWalls.SetEdgeLight(Wall.Highlight(Light.GetHighlightStrength()));
+	OutWalls.SetEdgeDark(Wall.DarkEdge(Light.GetEdgeDark()));
+	OutWalls.SetWallBump(Wall.Bump(Light.GetBumpStrength()));
 	const LightFeatures Floor = GetFeatures(LitClass::Floor);
-	OutWalls.SetFloorLight(Floor.bHighlight ? Light.GetHighlightStrength() : 0.0f, Floor.bDarkEdge ? Light.GetEdgeDark() : 0.0f, Floor.bBump ? Light.GetBumpStrength() : 0.0f);
+	OutWalls.SetFloorLight(Floor.Highlight(Light.GetHighlightStrength()), Floor.DarkEdge(Light.GetEdgeDark()), Floor.Bump(Light.GetBumpStrength()));
 	if (OutWalls.AreSidesAllowed())
 	{
 		OutWalls.SetSideFacePx(Camera.GetSideHeight(WallHeight) * TileMergeSettings::TexturePixelsPerTile);

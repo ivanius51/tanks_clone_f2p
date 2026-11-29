@@ -66,6 +66,9 @@
 #include "model/CustomLibrary.h"
 #include "model/DamageState.h"
 #include "model/DepthLookSettings.h"
+#include "model/LightControlRules.h"
+#include "model/LightEditorSpawns.h"
+#include "model/LitClassesWriter.h"
 #include "services/DepthLook.h"
 #include "services/SpriteLight.h"
 #include "model/PointLights.h"
@@ -3324,6 +3327,83 @@ namespace
 			InContext.ExpectNear(Light.GetHighlightStrength(), 0.0f, 0.001f, "highlight bottoms at 0");
 			InContext.Expect(Light.GetRimPx() <= 8.0f && Light.GetBumpStrength() <= 8.0f, "rim and bump stay capped");
 			InContext.ExpectNear(Light.GetEdgeDark(), 1.0f, 0.001f, "edge dark tops at 1");
+		});
+
+		InSuite.Add("Light features: per-class scales multiply, and a switched-off term gives zero", [](TestContext& InContext)
+		{
+			const auto Root = JsonConfigNode::Parse(R"({ "bump": true, "highlight": false, "bump_scale": 0.5, "highlight_scale": 2.0 })", "test");
+			model::LightFeatures Class;
+			Class.Load(*Root);
+			InContext.ExpectNear(Class.Bump(2.0f), 1.0f, 0.001f, "bump scaled by half");
+			InContext.ExpectNear(Class.Highlight(1.0f), 0.0f, 0.001f, "highlight off gives zero whatever its scale");
+			model::LightFeatures Quality;
+			Quality.BumpScale = 0.5f;
+			InContext.ExpectNear((Class & Quality).BumpScale, 0.25f, 0.001f, "scales multiply when profiles combine");
+		});
+
+		InSuite.Add("Lit classes writer: the block is rewritten in place and loads back", [](TestContext& InContext)
+		{
+			std::array<model::LightFeatures, model::LitClassCount> Classes;
+			Classes[2].bHighlight = false;
+			Classes[2].BumpScale = 0.5f;
+			std::string File = R"({ "a": 1, "lit_classes": { "tank": { "bump": false } }, "b": 2 })";
+			InContext.Expect(model::LitClassesWriter::Replace(File, model::LitClassesWriter::Format(Classes)), "the block is found");
+			const auto Root = JsonConfigNode::Parse(File, "test");
+			InContext.Expect(Root && Root->FindChild("a") && Root->FindChild("b"), "the rest of the file stays");
+			model::LightFeatures Floor;
+			Floor.Load(*Root->FindChild("lit_classes")->FindChild("floor"));
+			InContext.Expect(!Floor.bHighlight, "floor highlight written off");
+			InContext.ExpectNear(Floor.BumpScale, 0.5f, 0.001f, "scale kept");
+			std::string Missing = "{}";
+			InContext.Expect(!model::LitClassesWriter::Replace(Missing, "x"), "no block, no change");
+		});
+
+		InSuite.Add("Light editor: the map has the object in the middle and a player and a spawner", [](TestContext& InContext)
+		{
+			const auto Root = JsonConfigNode::Parse(R"({ "spawns": [ { "caption": "Tank", "object": "P" }, { "caption": "Wall", "object": "#" }, { "caption": "Road", "ground": "=" } ] })", "test");
+			model::LightEditorSpawns Spawns;
+			Spawns.Load(*Root);
+			InContext.Expect(Spawns.GetCount() == 3, "three spawns");
+			const model::LightEditorMap Wall = Spawns.BuildMap(1);
+			InContext.Expect(Wall.Rows.Size() == 3 && Wall.Rows[1] == ".#." && Wall.Rows[2] == "P.." && Wall.Rows[0] == "..E", "wall in the middle, player and spawner in corners");
+			InContext.Expect(Wall.Ground.IsEmpty(), "a wall has no ground rows");
+			const model::LightEditorMap Tank = Spawns.BuildMap(0);
+			InContext.Expect(Tank.Rows[1] == ".P." && Tank.Rows[2] == "...", "the tank is the player in the middle");
+			const model::LightEditorMap Road = Spawns.BuildMap(2);
+			InContext.Expect(Road.Ground.Size() == 3 && Road.Ground[1] == "===", "a floor fills the ground rows");
+		});
+
+		InSuite.Add("Depth look: turning bump mapping off in the menu removes bump and normals from every class", [](TestContext& InContext)
+		{
+			model::DepthLookSettings Settings;
+			Settings.SetBumpMapping(true);
+			InContext.Expect(Settings.GetFeatures(model::LitClass::Wall).bBump, "on by default");
+			Settings.SetBumpMapping(false);
+			const model::LightFeatures Wall = Settings.GetFeatures(model::LitClass::Wall);
+			InContext.Expect(!Wall.bBump && !Wall.bNormalMap && !Settings.GetFeatures(model::LitClass::Floor).bTileNormals, "no bump, normal map or tile normals");
+		});
+
+		InSuite.Add("Depth look: copied tuning keeps the editor's light and class scales", [](TestContext& InContext)
+		{
+			model::DepthLookSettings Edited;
+			Edited.GetLight().SetBumpStrength(3.0f);
+			Edited.EditClassFeatures(model::LitClass::Wall).BumpScale = 0.25f;
+			model::DepthLookSettings Fresh;
+			Fresh.CopyTuning(Edited);
+			InContext.ExpectNear(Fresh.GetLight().GetBumpStrength(), 3.0f, 0.001f, "light copied");
+			InContext.ExpectNear(Fresh.GetClassFeatures(model::LitClass::Wall).BumpScale, 0.25f, 0.001f, "class scale copied");
+		});
+
+		InSuite.Add("Light controls: rows grey out when the class or quality switches their term off", [](TestContext& InContext)
+		{
+			model::LightFeatures Features;
+			Features.bHighlight = false;
+			InContext.Expect(!model::IsLightControlActive(Features, model::LitClass::Floor, model::LightControl::Highlight), "highlight row off");
+			InContext.Expect(!model::IsLightControlActive(Features, model::LitClass::Floor, model::LightControl::RimPx), "rim follows highlight");
+			InContext.Expect(model::IsLightControlActive(Features, model::LitClass::Floor, model::LightControl::TileNormals), "tile normals on the floor with bump");
+			InContext.Expect(!model::IsLightControlActive(Features, model::LitClass::Tank, model::LightControl::TileNormals), "tile normals only for the floor");
+			Features.bBump = false;
+			InContext.Expect(!model::IsLightControlActive(Features, model::LitClass::Floor, model::LightControl::TileNormals), "tile normals need bump");
 		});
 
 		InSuite.Add("Depth look: the world grade is the scene ambient times the tileset's color", [](TestContext& InContext)

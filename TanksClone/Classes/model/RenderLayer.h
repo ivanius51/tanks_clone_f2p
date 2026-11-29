@@ -20,6 +20,7 @@ enum class RenderLayer
 	Tanks,
 	Bullets,
 	HighBullets,
+	Canopy,
 	WallShadows,
 	Effects,
 	EffectsTop,

@@ -46,7 +46,7 @@
 	"quality": {
 		"low": { "shadow_layer_scale": 0.5, "light_shader": true, "features": { "highlight": true, "dark_edge": true, "bump": true, "normal_map": false, "flashes": true } },
 		"middle": { "shadow_layer_scale": 0.5, "light_shader": true, "features": { "highlight": true, "dark_edge": true, "bump": true, "normal_map": false, "flashes": true } },
-		"high": { "shadow_layer_scale": 1.0, "light_shader": true, "features": { "highlight": true, "dark_edge": true, "bump": true, "normal_map": false, "flashes": true } },
-		"ultra": { "shadow_layer_scale": 1.0, "light_shader": true, "features": { "highlight": true, "dark_edge": true, "bump": true, "normal_map": true, "flashes": true } }
+		"high": { "shadow_layer_scale": 1.0, "ground_subdivision": 2, "light_shader": true, "features": { "highlight": true, "dark_edge": true, "bump": true, "normal_map": false, "flashes": true } },
+		"ultra": { "shadow_layer_scale": 1.0, "ground_subdivision": 2, "light_shader": true, "features": { "highlight": true, "dark_edge": true, "bump": true, "normal_map": true, "flashes": true } }
 	}
 }

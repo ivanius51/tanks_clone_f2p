@@ -471,6 +471,14 @@ namespace
 				}, ScreenSettleSeconds, "widget_editor.png" });
 			return;
 		}
+		if (InPart == "light-editor")
+		{
+			for (int Index = 0; Index < 3; ++Index)
+			{
+				GShow.Shots.PushBack({ [Index]() { cocos2d::Director::getInstance()->replaceScene(view::cocos::GameScene::CreateLightEditorScene(Index == 2 ? 4 : Index)); }, ScreenSettleSeconds, "light_editor_" + std::to_string(Index) + ".png" });
+			}
+			return;
+		}
 		if (InPart == LookGalleryId)
 		{
 			GShow.Shots.PushBack({ []() { Galleries::Play(LookGalleryId); }, StayOpenSeconds, "tank_look.png" });
