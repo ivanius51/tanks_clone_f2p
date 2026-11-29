@@ -3296,6 +3296,17 @@ namespace
 			InContext.Expect(!Wall.bBump && !Wall.bNormalMap && !Settings.GetFeatures(model::LitClass::Floor).bTileNormals, "no bump, normal map or tile normals");
 		});
 
+		InSuite.Add("Depth look: copied tuning keeps the editor's light and class scales", [](TestContext& InContext)
+		{
+			model::DepthLookSettings Edited;
+			Edited.GetLight().SetBumpStrength(3.0f);
+			Edited.EditClassFeatures(model::LitClass::Wall).BumpScale = 0.25f;
+			model::DepthLookSettings Fresh;
+			Fresh.CopyTuning(Edited);
+			InContext.ExpectNear(Fresh.GetLight().GetBumpStrength(), 3.0f, 0.001f, "light copied");
+			InContext.ExpectNear(Fresh.GetClassFeatures(model::LitClass::Wall).BumpScale, 0.25f, 0.001f, "class scale copied");
+		});
+
 		InSuite.Add("Light controls: rows grey out when the class or quality switches their term off", [](TestContext& InContext)
 		{
 			model::LightFeatures Features;

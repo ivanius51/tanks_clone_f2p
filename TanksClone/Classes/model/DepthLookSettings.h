@@ -48,6 +48,8 @@ public:
 	bool IsLightShaderEnabled() const { return bLightShader; }
 	/** The terms an object class takes now: what its profile allows and the graphics quality allows. */
 	LightFeatures GetFeatures(LitClass InClass) const { return ClassFeatures[static_cast<size_t>(InClass)] & QualityFeatures; }
+	/** Takes the camera, the light and the class profiles of another settings object (the lighting editor keeps its edits across levels). */
+	void CopyTuning(const DepthLookSettings& InOther);
 	/** False takes the bump out of every class: the player turned it off in the graphics menu. */
 	void SetBumpMapping(bool bInEnabled);
 	LightFeatures& EditClassFeatures(LitClass InClass) { return ClassFeatures[static_cast<size_t>(InClass)]; }

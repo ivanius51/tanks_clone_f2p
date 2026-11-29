@@ -913,6 +913,7 @@ void GameScene::BuildLightSpawnerPanel()
 		Buttons[static_cast<std::size_t>(Index)]->SetText("text", std::string(bSelected ? "> " : "  ") + LightSpawns.Get(Index).Caption);
 		Buttons[static_cast<std::size_t>(Index)]->SetClickHandler([Index]()
 		{
+			GameContext::Get<DepthLook>().PinTuning();
 			SwitchScene(GameScene::CreateLightEditorScene(Index));
 		});
 	}
@@ -920,7 +921,11 @@ void GameScene::BuildLightSpawnerPanel()
 	Actions[0]->SetText("text", "Save to config");
 	Actions[0]->SetClickHandler([this, Button = Actions[0]]() { SaveLightClasses(Button); });
 	Actions[1]->SetText("text", "Back");
-	Actions[1]->SetClickHandler([]() { SwitchScene(MenuScene::CreateScene()); });
+	Actions[1]->SetClickHandler([]()
+	{
+		GameContext::Get<DepthLook>().ClearPinnedTuning();
+		SwitchScene(MenuScene::CreateScene());
+	});
 }
 
 void GameScene::SaveLightClasses(LayoutWidget* const InButton)

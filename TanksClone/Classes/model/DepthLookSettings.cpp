@@ -47,6 +47,13 @@ void DepthLookSettings::SetTileset(const std::string_view InTileset)
 	TilesetGrade = Grade.GetColor(InTileset);
 }
 
+void DepthLookSettings::CopyTuning(const DepthLookSettings& InOther)
+{
+	Camera = InOther.Camera;
+	Light = InOther.Light;
+	ClassFeatures = InOther.ClassFeatures;
+}
+
 void DepthLookSettings::SetBumpMapping(const bool bInEnabled)
 {
 	if ( bInEnabled )

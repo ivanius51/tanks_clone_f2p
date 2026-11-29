@@ -33,7 +33,27 @@ void DepthLook::Reload(const model::GraphicsQuality InQuality)
 	Settings.SetTileset(LevelTileset);
 	Settings.SetGradeOverride(LevelGrade);
 	bLoaded = true;
+	ApplyPinnedTuning();
 	++Revision;
+}
+
+void DepthLook::PinTuning()
+{
+	EnsureLoaded();
+	Pinned = Settings;
+}
+
+void DepthLook::ClearPinnedTuning()
+{
+	Pinned.reset();
+}
+
+void DepthLook::ApplyPinnedTuning()
+{
+	if ( Pinned )
+	{
+		Settings.CopyTuning(*Pinned);
+	}
 }
 
 void DepthLook::SetLevelLight(const model::IConfigNode* const InLight)
@@ -43,6 +63,7 @@ void DepthLook::SetLevelLight(const model::IConfigNode* const InLight)
 	{
 		Settings.ApplyLevelLight(*InLight);
 	}
+	ApplyPinnedTuning();
 }
 
 void DepthLook::SetLevelTileset(const std::string_view InTileset, const std::optional<model::Color>& InGrade)
