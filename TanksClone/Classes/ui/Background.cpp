@@ -70,9 +70,6 @@ namespace
 		return 1;
 	}
 
-	/** Neighbouring ground tiles overlap by this much, so a fractional camera zoom never shows a gap or a line at a joint. */
-	constexpr float GroundOverlap = 1.0f;
-
 	cocos2d::Node* CreateGroundTile(const std::string& InTileset, const int InRow, const int InColumn, const int InSubdivision, const int InSubRow, const int InSubColumn, std::mt19937& InRandom, const TArray<int>& InWeights, const model::GroundEntry* const InGround, const bool bInMergedFloor)
 	{
 		const bool bIsMerged = bInMergedFloor && InGround && !InGround->Merge.empty();
@@ -87,7 +84,7 @@ namespace
 			Plain->setPosition(InColumn * TileSize, InRow * TileSize);
 			return Plain;
 		}
-		CurrentSprite->setScale((TileSize / InSubdivision + GroundOverlap) / CurrentSprite->getContentSize().width);
+		CurrentSprite->setScale((TileSize / InSubdivision) / CurrentSprite->getContentSize().width);
 		if ( InGround && !bHasFloorFrame && !bIsMerged )
 		{
 			CurrentSprite->setColor(cocos2d::Color3B(InGround->Tint.R, InGround->Tint.G, InGround->Tint.B));
