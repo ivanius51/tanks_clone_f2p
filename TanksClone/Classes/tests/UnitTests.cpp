@@ -3286,6 +3286,16 @@ namespace
 			InContext.Expect(Road.Ground.Size() == 3 && Road.Ground[1] == "===", "a floor fills the ground rows");
 		});
 
+		InSuite.Add("Depth look: turning bump mapping off in the menu removes bump and normals from every class", [](TestContext& InContext)
+		{
+			model::DepthLookSettings Settings;
+			Settings.SetBumpMapping(true);
+			InContext.Expect(Settings.GetFeatures(model::LitClass::Wall).bBump, "on by default");
+			Settings.SetBumpMapping(false);
+			const model::LightFeatures Wall = Settings.GetFeatures(model::LitClass::Wall);
+			InContext.Expect(!Wall.bBump && !Wall.bNormalMap && !Settings.GetFeatures(model::LitClass::Floor).bTileNormals, "no bump, normal map or tile normals");
+		});
+
 		InSuite.Add("Light controls: rows grey out when the class or quality switches their term off", [](TestContext& InContext)
 		{
 			model::LightFeatures Features;

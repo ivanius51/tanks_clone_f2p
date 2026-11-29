@@ -319,6 +319,8 @@
 	"SETTINGS_AUDIO_DEVICE": "Périphérique de sortie",
 	"AUDIO_DEVICE_DEFAULT": "Par défaut du système",
 	"SETTINGS_EFFECTS_VOLUME": "Volume des effets",
+	"SETTINGS_BUMP": "Bump mapping",
+	"SETTINGS_DESC_BUMP": "Relief des murs, chars et du sol. Désactivez-le pour aller plus vite sur une carte graphique faible.",
 	"SETTINGS_VSYNC": "Synchronisation verticale",
 	"SETTINGS_QUALITY": "Qualité",
 	"SETTINGS_DESC_QUALITY": "Détail des murs et de l'image ; au prochain niveau. Bas et moins : fusion des murs désactivée.",

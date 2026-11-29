@@ -67,6 +67,7 @@ void ProfileManager::ResetProgress()
 	Fresh.MapScale = Profile.MapScale;
 	Fresh.ArtStyle = Profile.ArtStyle;
 	Fresh.GraphicsQualityLevel = Profile.GraphicsQualityLevel;
+	Fresh.bBumpMapping = Profile.bBumpMapping;
 	Fresh.WindowPosition = Profile.WindowPosition;
 	Fresh.EffectsVolume = Profile.EffectsVolume;
 	Fresh.MusicVolume = Profile.MusicVolume;
@@ -147,6 +148,7 @@ void PlayerProfile::ResetToDefaults()
 	WindowPosition.Reset();
 	ArtStyle = static_cast<int32>(EArtStyle::Look3D);
 	GraphicsQualityLevel = -1;
+	bBumpMapping = true;
 	EffectsVolume = 100;
 	MusicVolume = 60;
 	AudioDevice.clear();

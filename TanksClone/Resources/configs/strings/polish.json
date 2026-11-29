@@ -319,6 +319,8 @@
 	"SETTINGS_AUDIO_DEVICE": "Urządzenie wyjściowe",
 	"AUDIO_DEVICE_DEFAULT": "Domyślne systemowe",
 	"SETTINGS_EFFECTS_VOLUME": "Głośność efektów",
+	"SETTINGS_BUMP": "Bump mapping",
+	"SETTINGS_DESC_BUMP": "Relief ścian, czołgów i podłoża. Wyłącz, aby działało szybciej na słabej karcie graficznej.",
 	"SETTINGS_VSYNC": "Synchronizacja pionowa",
 	"SETTINGS_QUALITY": "Jakość",
 	"SETTINGS_DESC_QUALITY": "Szczegółowość ścian i obrazu; od następnego poziomu. Niska i niżej wyłączają łączenie ścian.",

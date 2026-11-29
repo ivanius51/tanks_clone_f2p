@@ -29,6 +29,7 @@ void DepthLook::Reload(const model::GraphicsQuality InQuality)
 	const model::IConfigNode& Root = config_refs::GetConfig(ids::configs::DepthLook);
 	Settings.Load(Root);
 	Settings.ApplyQuality(Root, InQuality);
+	Settings.SetBumpMapping(GameContext::Get<ProfileManager>().Get().bBumpMapping);
 	Settings.SetTileset(LevelTileset);
 	Settings.SetGradeOverride(LevelGrade);
 	bLoaded = true;

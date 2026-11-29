@@ -47,6 +47,17 @@ void DepthLookSettings::SetTileset(const std::string_view InTileset)
 	TilesetGrade = Grade.GetColor(InTileset);
 }
 
+void DepthLookSettings::SetBumpMapping(const bool bInEnabled)
+{
+	if ( bInEnabled )
+	{
+		return;
+	}
+	QualityFeatures.bBump = false;
+	QualityFeatures.bNormalMap = false;
+	QualityFeatures.bTileNormals = false;
+}
+
 void DepthLookSettings::ApplyQuality(const IConfigNode& InNode, const GraphicsQuality InQuality)
 {
 	const IConfigNode* const Levels = InNode.FindChild("quality");

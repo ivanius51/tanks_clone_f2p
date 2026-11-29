@@ -319,6 +319,8 @@
 	"SETTINGS_AUDIO_DEVICE": "Output device",
 	"AUDIO_DEVICE_DEFAULT": "System default",
 	"SETTINGS_EFFECTS_VOLUME": "Effects volume",
+	"SETTINGS_BUMP": "Bump mapping",
+	"SETTINGS_DESC_BUMP": "Relief shading of walls, tanks and ground. Turn it off to run faster on a weak graphics card.",
 	"SETTINGS_VSYNC": "Vertical sync",
 	"SETTINGS_QUALITY": "Quality",
 	"SETTINGS_DESC_QUALITY": "Wall and picture detail; applies from the next level. Low and below turn the wall merge off.",

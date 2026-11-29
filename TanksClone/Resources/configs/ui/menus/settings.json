@@ -196,6 +196,17 @@
 			"value": "quality"
 		},
 		{
+			"action": "bump_mapping",
+			"id": "bump_mapping",
+			"description": "SETTINGS_DESC_BUMP",
+			"section": "SETTINGS_SECTION_DISPLAY",
+			"kind": "toggle",
+			"checked_when": "bump_on",
+			"sample": "On",
+			"text": "SETTINGS_BUMP",
+			"value": "bump_mapping"
+		},
+		{
 			"action": "back",
 			"container": "footer",
 			"id": "back",

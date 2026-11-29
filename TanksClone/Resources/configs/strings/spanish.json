@@ -319,6 +319,8 @@
 	"SETTINGS_AUDIO_DEVICE": "Dispositivo de salida",
 	"AUDIO_DEVICE_DEFAULT": "Predeterminado del sistema",
 	"SETTINGS_EFFECTS_VOLUME": "Volumen de efectos",
+	"SETTINGS_BUMP": "Bump mapping",
+	"SETTINGS_DESC_BUMP": "Relieve de paredes, tanques y suelo. Desactívalo para ir más rápido con una tarjeta gráfica débil.",
 	"SETTINGS_VSYNC": "Sincronización vertical",
 	"SETTINGS_QUALITY": "Calidad",
 	"SETTINGS_DESC_QUALITY": "Detalle de muros e imagen; desde el próximo nivel. Baja y menos desactivan la fusión de muros.",
