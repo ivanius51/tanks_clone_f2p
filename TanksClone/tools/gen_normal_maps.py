@@ -27,6 +27,9 @@ SOURCE = os.path.join(ROOT, "art_hd" if HD else "art")
 TARGET = os.path.join(ROOT, "art_hd_n" if HD else "art_n")
 ATLASES = ("player", "enemies", "tilesets")
 WALL_PREFIX = "wall_"
+TILE_PREFIXES = ("ground_", "floor_")
+TILE_BLUR_SHARE = 0.02
+TILE_SLOPE_STRENGTH = 6.0
 BEVEL_SHARE = 0.12      # of the sprite's longer side: how far the edge slope reaches inward
 BEVEL_WEIGHT = 1.0
 DETAIL_BLUR_SHARE = 0.01
@@ -45,6 +48,30 @@ def wanted(relative_folder, name):
 
 def is_relief(relative_folder, name):
     return relative_folder.split("/")[0] != "tilesets" or name.startswith(WALL_PREFIX)
+
+
+def is_tile(relative_folder, name):
+    return relative_folder.split("/")[0] == "tilesets" and name.startswith(TILE_PREFIXES)
+
+
+def tile_normal_map(image):
+    """Ground and floor tiles repeat, so the slope wraps around the edges: no seam where two tiles meet."""
+    rgba = image.convert("RGBA")
+    blur = max(0.8, max(rgba.size) * TILE_BLUR_SHARE)
+    padded = Image.new("L", (rgba.width * 3, rgba.height * 3))
+    gray = rgba.convert("L")
+    for column in range(3):
+        for row in range(3):
+            padded.paste(gray, (column * rgba.width, row * rgba.height))
+    soft = np.asarray(padded.filter(ImageFilter.GaussianBlur(blur)), dtype=np.float32) / 255.0
+    height = soft[rgba.height:2 * rgba.height, rgba.width:2 * rgba.width]
+    scale = TILE_SLOPE_STRENGTH * rgba.width / 64.0
+    gradient_x = (np.roll(height, -1, axis=1) - np.roll(height, 1, axis=1)) * 0.5 * scale
+    gradient_y = (np.roll(height, -1, axis=0) - np.roll(height, 1, axis=0)) * 0.5 * scale
+    length = np.sqrt(gradient_x ** 2 + gradient_y ** 2 + 1.0)
+    normal = np.stack([-gradient_x / length, -gradient_y / length, 1.0 / length], axis=-1)
+    colors = np.clip((normal * 0.5 + 0.5) * 255.0 + 0.5, 0, 255).astype(np.uint8)
+    return Image.fromarray(np.dstack([colors, np.asarray(rgba.getchannel("A"))]), "RGBA")
 
 
 def flat_map(image):
@@ -106,7 +133,7 @@ def main():
                 continue
             output = os.path.join(TARGET, *relative.split("/"), name)
             image = Image.open(os.path.join(folder, name))
-            data = encoded(normal_map(image) if is_relief(relative, name) else flat_map(image))
+            data = encoded(tile_normal_map(image) if is_tile(relative, name) else normal_map(image) if is_relief(relative, name) else flat_map(image))
             if os.path.exists(output):
                 with open(output, "rb") as file:
                     if file.read() == data:

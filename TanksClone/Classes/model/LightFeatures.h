@@ -27,6 +27,8 @@ struct LightFeatures
 	bool bBump = true;
 	bool bNormalMap = true;
 	bool bFlashes = true;
+	/** Repeating tiles: the seamless normal map is used for the bump even where normal_map is off. */
+	bool bTileNormals = true;
 
 	void Load(const IConfigNode& InNode)
 	{
@@ -35,11 +37,12 @@ struct LightFeatures
 		bBump = InNode.GetValueOr("bump", bBump);
 		bNormalMap = InNode.GetValueOr("normal_map", bNormalMap);
 		bFlashes = InNode.GetValueOr("flashes", bFlashes);
+		bTileNormals = InNode.GetValueOr("tile_normals", bTileNormals);
 	}
 
 	LightFeatures operator&(const LightFeatures& InOther) const
 	{
-		return { bHighlight && InOther.bHighlight, bDarkEdge && InOther.bDarkEdge, bBump && InOther.bBump, bNormalMap && InOther.bNormalMap, bFlashes && InOther.bFlashes };
+		return { bHighlight && InOther.bHighlight, bDarkEdge && InOther.bDarkEdge, bBump && InOther.bBump, bNormalMap && InOther.bNormalMap, bFlashes && InOther.bFlashes, bTileNormals && InOther.bTileNormals };
 	}
 };
 } // namespace game::model

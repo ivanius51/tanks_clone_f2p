@@ -325,7 +325,7 @@ void SpriteLight::SetUniforms(const FLitState& InLit) const
 	InLit.State->setUniformFloat("u_flashOn", Features.bFlashes ? 1.0f : 0.0f);
 	const float Elevation = Light.GetElevationDeg() * DegToRad;
 	InLit.State->setUniformVec3("u_light", cocos2d::Vec3(Direction.X * std::cos(Elevation), Direction.Y * std::cos(Elevation), std::sin(Elevation)));
-	const bool bUseNormals = InLit.NormalTexture && Features.bNormalMap;
+	const bool bUseNormals = InLit.NormalTexture && (Features.bNormalMap || (InLit.Class == model::LitClass::Floor && Features.bBump && Features.bTileNormals));
 	InLit.State->setUniformVec3("u_normalMode", cocos2d::Vec3(0.0f, 0.0f, bUseNormals ? 1.0f : 0.0f));
 }
 

@@ -41,7 +41,7 @@
 	"lit_classes": {
 		"tank": { "highlight": true, "dark_edge": true, "bump": true, "normal_map": true, "flashes": true },
 		"wall": { "highlight": true, "dark_edge": true, "bump": true, "normal_map": true, "flashes": true },
-		"floor": { "highlight": false, "dark_edge": false, "bump": true, "normal_map": false, "flashes": true }
+		"floor": { "highlight": false, "dark_edge": false, "bump": true, "normal_map": false, "flashes": true, "tile_normals": true }
 	},
 	"quality": {
 		"low": { "shadow_layer_scale": 0.5, "light_shader": true, "features": { "highlight": true, "dark_edge": true, "bump": true, "normal_map": false, "flashes": true } },
