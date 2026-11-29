@@ -22,6 +22,8 @@ struct GroundMarkSettings
 	float Seconds = 8.0f;
 	unsigned char Opacity = 160;
 	float WidthShare = 0.9f;
+	/** How far toward the tank front the ruts reach, as a share of half the tank length (0 = the tank centre). */
+	float FrontShare = 0.0f;
 };
 
 struct SmokeStage

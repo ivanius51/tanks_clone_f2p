@@ -65,6 +65,7 @@ namespace
 		OutMark.Seconds = std::max(0.1f, Mark->GetValueOr("seconds", OutMark.Seconds));
 		OutMark.Opacity = static_cast<unsigned char>(std::clamp(Mark->GetValueOr("opacity", 160), 0, 255));
 		OutMark.WidthShare = Mark->GetValueOr("width_share", OutMark.WidthShare);
+		OutMark.FrontShare = Mark->GetValueOr("front_share", OutMark.FrontShare);
 	}
 
 	bool IsSlowed(const Tank& InTank)
@@ -565,7 +566,7 @@ void TankLook::UpdateGroundMarks(Tank& InTank, cocos2d::Node& InTankNode)
 	{
 		const model::DepthLookSettings& Depth = GameContext::Get<DepthLook>().GetSettings();
 		const float HalfLength = InTankNode.getContentSize().height * InTankNode.getScaleY() * 0.5f;
-		Placed += Step / Length * HalfLength;
+		Placed += Step / Length * HalfLength * Mark.FrontShare;
 		Placed.y -= Depth.GetCamera().GetSideHeight(Depth.GetHeights().GetCaster(model::DepthCaster::Hull)) * TileSize;
 	}
 	Segment->setPosition(Placed);
