@@ -65,6 +65,7 @@
 #include "model/CustomLibrary.h"
 #include "model/DamageState.h"
 #include "model/DepthLookSettings.h"
+#include "model/LightControlRules.h"
 #include "services/DepthLook.h"
 #include "services/SpriteLight.h"
 #include "model/PointLights.h"
@@ -3237,6 +3238,30 @@ namespace
 			InContext.ExpectNear(Light.GetHighlightStrength(), 0.0f, 0.001f, "highlight bottoms at 0");
 			InContext.Expect(Light.GetRimPx() <= 8.0f && Light.GetBumpStrength() <= 8.0f, "rim and bump stay capped");
 			InContext.ExpectNear(Light.GetEdgeDark(), 1.0f, 0.001f, "edge dark tops at 1");
+		});
+
+		InSuite.Add("Light features: per-class scales multiply, and a switched-off term gives zero", [](TestContext& InContext)
+		{
+			const auto Root = JsonConfigNode::Parse(R"({ "bump": true, "highlight": false, "bump_scale": 0.5, "highlight_scale": 2.0 })", "test");
+			model::LightFeatures Class;
+			Class.Load(*Root);
+			InContext.ExpectNear(Class.Bump(2.0f), 1.0f, 0.001f, "bump scaled by half");
+			InContext.ExpectNear(Class.Highlight(1.0f), 0.0f, 0.001f, "highlight off gives zero whatever its scale");
+			model::LightFeatures Quality;
+			Quality.BumpScale = 0.5f;
+			InContext.ExpectNear((Class & Quality).BumpScale, 0.25f, 0.001f, "scales multiply when profiles combine");
+		});
+
+		InSuite.Add("Light controls: rows grey out when the class or quality switches their term off", [](TestContext& InContext)
+		{
+			model::LightFeatures Features;
+			Features.bHighlight = false;
+			InContext.Expect(!model::IsLightControlActive(Features, model::LitClass::Floor, model::LightControl::Highlight), "highlight row off");
+			InContext.Expect(!model::IsLightControlActive(Features, model::LitClass::Floor, model::LightControl::RimPx), "rim follows highlight");
+			InContext.Expect(model::IsLightControlActive(Features, model::LitClass::Floor, model::LightControl::TileNormals), "tile normals on the floor with bump");
+			InContext.Expect(!model::IsLightControlActive(Features, model::LitClass::Tank, model::LightControl::TileNormals), "tile normals only for the floor");
+			Features.bBump = false;
+			InContext.Expect(!model::IsLightControlActive(Features, model::LitClass::Floor, model::LightControl::TileNormals), "tile normals need bump");
 		});
 
 		InSuite.Add("Depth look: the world grade is the scene ambient times the tileset's color", [](TestContext& InContext)
