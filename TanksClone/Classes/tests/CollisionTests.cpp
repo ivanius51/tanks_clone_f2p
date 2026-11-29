@@ -46,7 +46,7 @@ void AddCollisionTests(TestSuite& InSuite)
 	InSuite.Add("RenderLayers: the default order runs back to front and keys find their layer", [](TestContext& InContext)
 	{
 		const model::RenderLayers Layers;
-		for ( int Index = 1; Index < model::RenderLayerCount; ++Index )
+		for (int Index = 1; Index < model::RenderLayerCount; ++Index)
 		{
 			InContext.Expect(Layers.GetOrder(static_cast<model::RenderLayer>(Index)) > Layers.GetOrder(static_cast<model::RenderLayer>(Index - 1)), "each layer is in front of the one before");
 		}
@@ -168,7 +168,7 @@ void AddCollisionTests(TestSuite& InSuite)
 		const model::BodyId Plain = World.CreateBody(Mover);
 		Mover.bSlides = true;
 		const model::BodyId Slider = World.CreateBody(Mover);
-		for ( const model::BodyId Id : { Plain, Slider } )
+		for (const model::BodyId Id : { Plain, Slider })
 		{
 			World.SetVelocity(Id, model::Vec2f(100.0f, 100.0f));
 			World.StepBody(Id, 0.5f);

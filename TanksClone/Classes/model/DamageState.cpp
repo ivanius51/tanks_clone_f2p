@@ -32,7 +32,7 @@ void DamageState::OnSideHit(const int InHealthLost, const int InMaxHealth)
 	++Stacks;
 	SlowTimer.Start(Now(), Settings.SlowTime);
 	SideLoss += std::max(0, InHealthLost);
-	if ( InMaxHealth > 0 && SideLoss > Settings.StopShare * InMaxHealth )
+	if (InMaxHealth > 0 && SideLoss > Settings.StopShare * InMaxHealth)
 	{
 		StopTimer.Start(Now(), Settings.StopTime);
 		SideLoss = 0;
@@ -42,7 +42,7 @@ void DamageState::OnSideHit(const int InHealthLost, const int InMaxHealth)
 
 bool DamageState::Update()
 {
-	if ( SlowTimer.IsReady(Now()) )
+	if (SlowTimer.IsReady(Now()))
 	{
 		Stacks = 0;
 	}
@@ -54,7 +54,7 @@ bool DamageState::Update()
 
 float DamageState::GetSpeedScale() const
 {
-	if ( IsImmobilized() )
+	if (IsImmobilized())
 	{
 		return 0.0f;
 	}

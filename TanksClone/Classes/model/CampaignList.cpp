@@ -9,15 +9,15 @@ CampaignList CampaignList::FromConfig(const IConfigNode& InNode)
 {
 	CampaignList Result;
 	const IConfigNode* const Levels = InNode.FindChild("levels");
-	if ( !Levels )
+	if (!Levels)
 	{
 		return Result;
 	}
-	for ( std::size_t Index = 0; Index < Levels->GetItemCount(); ++Index )
+	for (std::size_t Index = 0; Index < Levels->GetItemCount(); ++Index)
 	{
 		const IConfigNode* const Item = Levels->GetItem(Index);
 		const std::optional<std::string> Id = Item ? Item->ReadString() : std::nullopt;
-		if ( Id && !Id->empty() && std::find(Result.LevelIds.begin(), Result.LevelIds.end(), *Id) == Result.LevelIds.end() )
+		if (Id && !Id->empty() && std::find(Result.LevelIds.begin(), Result.LevelIds.end(), *Id) == Result.LevelIds.end())
 		{
 			Result.LevelIds.PushBack(*Id);
 		}

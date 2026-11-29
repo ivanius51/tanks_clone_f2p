@@ -22,7 +22,7 @@ public:
 
 	void Add(const TValue& InValue, const int InWeight)
 	{
-		if ( InWeight <= 0 )
+		if (InWeight <= 0)
 		{
 			return;
 		}
@@ -42,15 +42,15 @@ public:
 
 	const TValue* Pick(Random& InRandom) const
 	{
-		if ( Entries.IsEmpty() )
+		if (Entries.IsEmpty())
 		{
 			return nullptr;
 		}
 		int Rest = InRandom.Int(1, TotalWeight);
-		for ( const Entry& Candidate : Entries )
+		for (const Entry& Candidate : Entries)
 		{
 			Rest -= Candidate.Weight;
-			if ( Rest <= 0 )
+			if (Rest <= 0)
 			{
 				return &Candidate.Value;
 			}

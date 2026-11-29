@@ -38,7 +38,7 @@ void DepthLook::Reload(const model::GraphicsQuality InQuality)
 void DepthLook::SetLevelLight(const model::IConfigNode* const InLight)
 {
 	Reload(GetProfileQuality());
-	if ( InLight )
+	if (InLight)
 	{
 		Settings.ApplyLevelLight(*InLight);
 	}
@@ -78,7 +78,7 @@ bool DepthLook::IsWallSidesEnabled() const
 
 void DepthLook::EnsureLoaded()
 {
-	if ( !bLoaded )
+	if (!bLoaded)
 	{
 		Reload(GetProfileQuality());
 	}

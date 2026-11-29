@@ -19,7 +19,7 @@ bool AiFeatureSet::Has(const AiFeature InFeature) const
 
 void AiFeatureSet::Set(const AiFeature InFeature, const bool bInEnabled)
 {
-	if ( InFeature < AiFeature::Count )
+	if (InFeature < AiFeature::Count)
 	{
 		Enabled[static_cast<size_t>(InFeature)] = bInEnabled;
 	}
@@ -27,9 +27,9 @@ void AiFeatureSet::Set(const AiFeature InFeature, const bool bInEnabled)
 
 void AiFeatureSet::Apply(const AiSwitches& InSwitches)
 {
-	for ( const auto& Switch : InSwitches )
+	for (const auto& Switch : InSwitches)
 	{
-		if ( const std::optional<AiFeature> Feature = FromName(Switch.Key.View()) )
+		if (const std::optional<AiFeature> Feature = FromName(Switch.Key.View()))
 		{
 			Set(*Feature, Switch.Value);
 		}
@@ -38,9 +38,9 @@ void AiFeatureSet::Apply(const AiSwitches& InSwitches)
 
 std::optional<AiFeature> AiFeatureSet::FromName(const std::string_view InName)
 {
-	for ( size_t Index = 0; Index < GNames.size(); ++Index )
+	for (size_t Index = 0; Index < GNames.size(); ++Index)
 	{
-		if ( GNames[Index] == InName )
+		if (GNames[Index] == InName)
 		{
 			return static_cast<AiFeature>(Index);
 		}
@@ -51,9 +51,9 @@ std::optional<AiFeature> AiFeatureSet::FromName(const std::string_view InName)
 AiSwitches AiFeatureSet::ReadSwitches(const IConfigNode& InNode)
 {
 	AiSwitches Switches;
-	if ( const IConfigNode* const Node = InNode.FindChild("ai_features") )
+	if (const IConfigNode* const Node = InNode.FindChild("ai_features"))
 	{
-		for ( const std::string& Key : Node->GetKeys() )
+		for (const std::string& Key : Node->GetKeys())
 		{
 			Switches[Key] = Node->GetValueOr(Key, false);
 		}

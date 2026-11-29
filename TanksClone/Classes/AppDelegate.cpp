@@ -54,7 +54,7 @@ namespace
 	{
 		const HWND GameWindow = InView->getWin32Window();
 		SetWindowPos(GameWindow, HWND_BOTTOM, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
-		if ( GPreviousForegroundWindow && GPreviousForegroundWindow != GameWindow )
+		if (GPreviousForegroundWindow && GPreviousForegroundWindow != GameWindow)
 		{
 			// Allowed only while this process owns the foreground, i.e. right after the window was created.
 			SetForegroundWindow(GPreviousForegroundWindow);
@@ -66,7 +66,7 @@ namespace
 	{
 		game::GameContext::Get<game::InputManager>().AddListener([](const game::model::InputEvent& InEvent)
 		{
-			if ( InEvent.bPressed && InEvent.Action == game::model::InputAction::ToggleStats )
+			if (InEvent.bPressed && InEvent.Action == game::model::InputAction::ToggleStats)
 			{
 				auto DirectorInstance = cocos2d::Director::getInstance();
 				DirectorInstance->setDisplayStats(!DirectorInstance->isDisplayStats());
@@ -115,7 +115,7 @@ bool AppDelegate::applicationDidFinishLaunching()
 	// A normal start opens a small splash; the automatic runs need the full window from the first frame.
 	const bool bSplash = !bShowcase && !game::tests::IsTestMode() && !game::tests::IsCrashProbe();
 	auto Glview = DirectorInstance->getOpenGLView();
-	if ( !Glview )
+	if (!Glview)
 	{
 		// A background test run keeps its window cloaked for good: it runs and draws, but never shows.
 		game::SetNextGameWindowStartsHidden(bSplash || game::tests::IsBackgroundMode());
@@ -126,7 +126,7 @@ bool AppDelegate::applicationDidFinishLaunching()
 #endif
 		DirectorInstance->setOpenGLView(Glview);
 	}
-	if ( bSplash )
+	if (bSplash)
 	{
 		const game::viewmodel::SplashStyle& SplashLook = game::GameContext::Get<game::UiStyle>().GetSplash();
 		game::HideGameWindowUntilPlaced(true, SplashLook.MinShowTime);
@@ -134,7 +134,7 @@ bool AppDelegate::applicationDidFinishLaunching()
 		DirectorInstance->getEventDispatcher()->addCustomEventListener(game::GameWindowShownEvent, [this](cocos2d::EventCustom*) { Splash.Close(); });
 	}
 #if (CC_TARGET_PLATFORM == CC_PLATFORM_WIN32)
-	if ( game::tests::IsBackgroundMode() )
+	if (game::tests::IsBackgroundMode())
 	{
 		game::KeepGameWindowCloaked();
 		SendWindowToBackground(Glview);
@@ -143,7 +143,7 @@ bool AppDelegate::applicationDidFinishLaunching()
 
 	// The engine's stats (FPS, draw calls) cover the player's panel: hidden, F3 shows them in Debug and Test builds.
 	DirectorInstance->setDisplayStats(false);
-	if ( game::bHasDebugTools )
+	if (game::bHasDebugTools)
 	{
 		AddDebugStatsToggle();
 	}
@@ -153,17 +153,17 @@ bool AppDelegate::applicationDidFinishLaunching()
 	game::view::cocos::WatchWindowResizes();
 	// The content scale follows the texture set (HD or SD), set with the profile when the game data loads.
 
-	if ( game::tests::StartCrashProbe() )
+	if (game::tests::StartCrashProbe())
 	{
 		DirectorInstance->runWithScene(cocos2d::Scene::create());
 		return true;
 	}
-	if ( bShowcase )
+	if (bShowcase)
 	{
 		game::tests::RunShowcase(ShowcaseFolder);
 		return true;
 	}
-	if ( game::tests::IsTestMode() )
+	if (game::tests::IsTestMode())
 	{
 		game::tests::RunAutomaticTests();
 		return true;

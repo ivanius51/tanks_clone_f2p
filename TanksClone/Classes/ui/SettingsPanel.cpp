@@ -70,14 +70,14 @@ namespace
 
 	std::string AudioDeviceLabel(const std::string& InDevice)
 	{
-		if ( InDevice.empty() )
+		if (InDevice.empty())
 		{
 			return Text("AUDIO_DEVICE_DEFAULT");
 		}
 		constexpr std::string_view OpenAlPrefix = "OpenAL Soft on ";
 		std::string Label = InDevice.rfind(OpenAlPrefix, 0) == 0 ? InDevice.substr(OpenAlPrefix.size()) : InDevice;
 		const size_t MaxChars = static_cast<size_t>(std::max(Style().DeviceNameChars, 4));
-		if ( Label.size() > MaxChars )
+		if (Label.size() > MaxChars)
 		{
 			Label = Label.substr(0, MaxChars - 3) + "...";
 		}
@@ -98,7 +98,7 @@ namespace
 SettingsPanel* SettingsPanel::create(const Place InPlace, const TFunction<void(), UiCallbackInlineSize>& InOnBack, const TFunction<void(), UiCallbackInlineSize>& InOnReopen)
 {
 	SettingsPanel* NewPanel = new (std::nothrow) SettingsPanel();
-	if ( NewPanel && NewPanel->init(InPlace, InOnBack, InOnReopen) )
+	if (NewPanel && NewPanel->init(InPlace, InOnBack, InOnReopen))
 	{
 		NewPanel->autorelease();
 		return NewPanel;
@@ -115,7 +115,7 @@ void SettingsPanel::OpenOnTab(const std::string& InSection)
 void SettingsPanel::onEnter()
 {
 	Node::onEnter();
-	if ( TabIds.Size() > 1 )
+	if (TabIds.Size() > 1)
 	{
 		widgets::SetTabsHint(true);
 	}
@@ -123,7 +123,7 @@ void SettingsPanel::onEnter()
 
 void SettingsPanel::onExit()
 {
-	if ( TabIds.Size() > 1 )
+	if (TabIds.Size() > 1)
 	{
 		widgets::SetTabsHint(false);
 	}
@@ -132,20 +132,20 @@ void SettingsPanel::onExit()
 
 bool SettingsPanel::init(const Place InPlace, const TFunction<void(), UiCallbackInlineSize>& InOnBack, const TFunction<void(), UiCallbackInlineSize>& InOnReopen)
 {
-	if ( !Node::init() )
+	if (!Node::init())
 	{
 		return false;
 	}
 	Where = InPlace;
 
 	Panel = WidgetFactory::Create(ids::widgets::SettingsPanel);
-	if ( !Panel )
+	if (!Panel)
 	{
 		return false;
 	}
 	addChild(Panel);
 	const viewmodel::MenuDef* const Menu = GameContext::Get<UiStyle>().FindMenu(ids::menus::Settings);
-	if ( !Menu )
+	if (!Menu)
 	{
 		return false;
 	}
@@ -156,38 +156,38 @@ bool SettingsPanel::init(const Place InPlace, const TFunction<void(), UiCallback
 
 	Bindings = MakeBindings(InOnBack, InOnReopen);
 	TArray<std::string> Tabs;
-	for ( const viewmodel::MenuItemDef& Item : Menu->Items )
+	for (const viewmodel::MenuItemDef& Item : Menu->Items)
 	{
-		if ( !Item.Section.empty() && std::find(Tabs.begin(), Tabs.end(), Item.Section) == Tabs.end() )
+		if (!Item.Section.empty() && std::find(Tabs.begin(), Tabs.end(), Item.Section) == Tabs.end())
 		{
 			Tabs.PushBack(Item.Section);
 		}
 	}
-	if ( std::find(Tabs.begin(), Tabs.end(), GCurrentTab) == Tabs.end() )
+	if (std::find(Tabs.begin(), Tabs.end(), GCurrentTab) == Tabs.end())
 	{
 		GCurrentTab = Tabs.IsEmpty() ? std::string() : Tabs.Front();
 	}
 	TabIds = Tabs;
 	OnReopen = InOnReopen;
 	MenuDefinition = Menu;
-	if ( TabIds.Size() > 1 )
+	if (TabIds.Size() > 1)
 	{
 		AddActionHandler(this, [this](const model::InputAction InAction)
 		{
 			const auto Found = std::find(TabIds.begin(), TabIds.end(), GCurrentTab);
 			const int Index = static_cast<int>(Found - TabIds.begin());
-			if ( InAction == model::InputAction::NextTab )
+			if (InAction == model::InputAction::NextTab)
 			{
 				ShowTab(Index + 1);
 			}
-			else if ( InAction == model::InputAction::PrevTab )
+			else if (InAction == model::InputAction::PrevTab)
 			{
 				ShowTab(Index - 1);
 			}
 		});
 	}
 	Description = WidgetFactory::Create(ids::widgets::SettingsDescription);
-	if ( Description )
+	if (Description)
 	{
 		addChild(Description);
 		schedule([this](float) { UpdateDescription(); }, DescriptionPollSeconds, "settings_description");
@@ -229,7 +229,7 @@ MenuBindings SettingsPanel::MakeBindings(const TFunction<void(), UiCallbackInlin
 			[this, Handlers, bInWindowChange](const int InIndex)
 			{
 				Apply([Handlers, InIndex](PlayerProfile& InProfile) { std::get<1>(Handlers->Get())(InProfile, InIndex); }, bInWindowChange);
-				if ( const TFunction<void(), UiCallbackInlineSize>& After = std::get<2>(Handlers->Get()) )
+				if (const TFunction<void(), UiCallbackInlineSize>& After = std::get<2>(Handlers->Get()))
 				{
 					After();
 				}
@@ -255,9 +255,9 @@ MenuBindings SettingsPanel::MakeBindings(const TFunction<void(), UiCallbackInlin
 	AddChoice("difficulty", []() { return GameContext::Get<DifficultyManager>().GetCurrent().NameKey; },
 		[](PlayerProfile& InProfile, const std::string& InOption)
 		{
-			for ( const model::DifficultyDef& Mode : GameContext::Get<DifficultyManager>().GetBook().GetModes() )
+			for (const model::DifficultyDef& Mode : GameContext::Get<DifficultyManager>().GetBook().GetModes())
 			{
-				if ( Mode.NameKey == InOption )
+				if (Mode.NameKey == InOption)
 				{
 					InProfile.Difficulty = Mode.Id;
 				}
@@ -296,7 +296,7 @@ void SettingsPanel::Layout()
 	const float FullListHeight = Count * (FullHeight + FullSpacing) - FullSpacing;
 	const auto ApplyHeights = [this, Column](const float InHeight, const float InSpacing)
 	{
-		for ( const Entry& Current : Entries )
+		for (const Entry& Current : Entries)
 		{
 			Current.Target->SetSize(cocos2d::Size(Buttons().Width * widgets::GetUiScale(), InHeight));
 		}
@@ -318,7 +318,7 @@ void SettingsPanel::Layout()
 	Panel->setScale(Fit);
 	const float Shift = Description ? (DescriptionWidth + DescriptionGap) * Fit / 2 : 0.0f;
 	Panel->setPosition(DesignWidth / 2 - Shift, CenterY);
-	if ( Description )
+	if (Description)
 	{
 		Description->setScale(Fit);
 		Description->setPosition(Panel->getPositionX() + (PanelWidth / 2 + DescriptionGap + DescriptionWidth / 2) * Fit, CenterY + (Height / 2 - Description->getContentSize().height / 2) * Fit);
@@ -328,7 +328,7 @@ void SettingsPanel::Layout()
 void SettingsPanel::ShowFill(widgets::Button& InOutButton, const viewmodel::MenuItemDef& InItem) const
 {
 	auto* const Number = Bindings.Numbers.Find(InItem.Id);
-	if ( InItem.Kind != "slider" || !Number || InItem.Max <= InItem.Min )
+	if (InItem.Kind != "slider" || !Number || InItem.Max <= InItem.Min)
 	{
 		return;
 	}
@@ -338,7 +338,7 @@ void SettingsPanel::ShowFill(widgets::Button& InOutButton, const viewmodel::Menu
 void SettingsPanel::BuildContent()
 {
 	LayoutWidget* const Row = Panel->FindWidget("tabs");
-	for ( size_t Index = 0; Index < TabIds.Size(); ++Index )
+	for (size_t Index = 0; Index < TabIds.Size(); ++Index)
 	{
 		auto* const NewTab = widgets::Button::create(Text(TabIds[Index].c_str()), widgets::ScaleUi(cocos2d::Size(TabWidth, TabHeight)), [this, Index]()
 		{
@@ -349,9 +349,9 @@ void SettingsPanel::BuildContent()
 		NewTab->SetActive(TabIds[Index] == GCurrentTab);
 		Row->AppendNode(NewTab);
 	}
-	for ( const MenuEntry& Current : ResolveMenuEntries(*MenuDefinition, Bindings, false) )
+	for (const MenuEntry& Current : ResolveMenuEntries(*MenuDefinition, Bindings, false))
 	{
-		if ( Current.Item->Section.empty() || Current.Item->Section == GCurrentTab )
+		if (Current.Item->Section.empty() || Current.Item->Section == GCurrentTab)
 		{
 			AddEntry(Current);
 		}
@@ -363,7 +363,7 @@ void SettingsPanel::UpdateDescription()
 	const int Selected = List->GetSelected();
 	std::string Name;
 	std::string Info;
-	if ( Selected >= 0 && static_cast<size_t>(Selected) < Entries.Size() && !Entries[static_cast<size_t>(Selected)].Item.Description.empty() )
+	if (Selected >= 0 && static_cast<size_t>(Selected) < Entries.Size() && !Entries[static_cast<size_t>(Selected)].Item.Description.empty())
 	{
 		const Entry& Current = Entries[static_cast<size_t>(Selected)];
 		Name = Text(Current.Item.TextKey.c_str());
@@ -382,24 +382,24 @@ void SettingsPanel::UpdatePreview()
 	const std::string Name = !bLookTab ? std::string()
 		: GetArtStyleDef(Current.ArtStyle).bWallMerge ? cocos2d::StringUtils::format("image.preview_s%d_q%d", Current.ArtStyle, Quality)
 		: cocos2d::StringUtils::format("image.preview_s%d", Current.ArtStyle);
-	if ( Name == PreviewName )
+	if (Name == PreviewName)
 	{
 		return;
 	}
 	PreviewName = Name;
-	if ( Preview )
+	if (Preview)
 	{
 		Preview->removeFromParent();
 		Preview = nullptr;
 	}
-	if ( Name.empty() )
+	if (Name.empty())
 	{
 		return;
 	}
 	auto& Resources = GameContext::Get<ResourceManager>();
 	const FPersistentString Path = Resources.ResolvePath(Resources.FindId(Name, model::ResourceKind::Image), model::ResourceKind::Image);
 	Preview = Path.IsValid() ? cocos2d::Sprite::create(std::string(Path.View())) : nullptr;
-	if ( !Preview )
+	if (!Preview)
 	{
 		return;
 	}
@@ -428,11 +428,11 @@ void SettingsPanel::AddEntry(const MenuEntry& InEntry)
 	NewButton->SetEnabled(InEntry.bEnabled);
 	NewButton->SetRowMode(true);
 	NewButton->SetControl(widgets::Button::ControlFromKind(InEntry.Item->Kind), InEntry.bChecked);
-	if ( InEntry.Adjust )
+	if (InEntry.Adjust)
 	{
 		NewButton->SetAdjust(InEntry.Adjust);
 	}
-	if ( InEntry.Slide )
+	if (InEntry.Slide)
 	{
 		NewButton->SetSlide(InEntry.Slide);
 	}
@@ -440,7 +440,7 @@ void SettingsPanel::AddEntry(const MenuEntry& InEntry)
 	Panel->FindWidget(InEntry.Item->Container.empty() ? "buttons" : InEntry.Item->Container)->AppendNode(NewButton);
 	List->AddButton(NewButton);
 	Entries.PushBack({ NewButton, *InEntry.Item });
-	if ( InEntry.Item->Id == "textures" )
+	if (InEntry.Item->Id == "textures")
 	{
 		TextureButton = NewButton;
 	}
@@ -450,7 +450,7 @@ void SettingsPanel::Apply(const ProfileChange& InChange, const bool bInWindowCha
 {
 	auto& Profiles = GameContext::Get<ProfileManager>();
 	InChange(Profiles.Get());
-	if ( bInWindowChange )
+	if (bInWindowChange)
 	{
 		Profiles.ApplyWindowSettings();
 	}
@@ -458,7 +458,7 @@ void SettingsPanel::Apply(const ProfileChange& InChange, const bool bInWindowCha
 	{
 		Profiles.ApplySettings();
 	}
-	if ( Where == Place::Level )
+	if (Where == Place::Level)
 	{
 		ApplyFpsLimit(Profiles.Get().FpsLimit);
 	}
@@ -469,7 +469,7 @@ void SettingsPanel::Apply(const ProfileChange& InChange, const bool bInWindowCha
 void SettingsPanel::Refresh()
 {
 	Panel->SetText("title", Text("SETTINGS_TITLE"));
-	for ( const Entry& Current : Entries )
+	for (const Entry& Current : Entries)
 	{
 		Current.Target->SetText(MenuCaption(Current.Item, Bindings, false));
 		Current.Target->SetControl(widgets::Button::ControlFromKind(Current.Item.Kind), MenuChecked(Current.Item, Bindings, false));

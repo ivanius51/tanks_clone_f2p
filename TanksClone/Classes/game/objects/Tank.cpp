@@ -57,7 +57,7 @@ Tank::~Tank() = default;
 FTankHandle Tank::Create(cocos2d::Node* const InNode)
 {
 	FTankHandle CurrentTank(new Tank());
-	if ( !CurrentTank->Build() )
+	if (!CurrentTank->Build())
 	{
 		return nullptr;
 	}
@@ -85,7 +85,7 @@ void Tank::ApplyDef(const TankDef& InDef)
 
 	Weapons.Clear();
 	LockedWeapons.Clear();
-	for ( const WeaponDef& Weapon : InDef.Weapons )
+	for (const WeaponDef& Weapon : InDef.Weapons)
 	{
 		(Weapon.bLocked ? LockedWeapons : Weapons).PushBack(Weapon);
 	}
@@ -101,17 +101,17 @@ void Tank::ApplyDef(const TankDef& InDef)
 
 	Abilities.Clear();
 	AbilityDefs.Clear();
-	for ( const AbilityDef& CurrentDef : InDef.Abilities )
+	for (const AbilityDef& CurrentDef : InDef.Abilities)
 	{
 		AddAbility(CurrentDef);
 	}
-	for ( const FPersistentString CurrentId : InDef.PermanentBuffs )
+	for (const FPersistentString CurrentId : InDef.PermanentBuffs)
 	{
 		AddPermanentBuff(CurrentId.View());
 	}
 	Phases = InDef.Phases;
 	TArray<float> Thresholds;
-	for ( const TankPhaseDef& Phase : Phases )
+	for (const TankPhaseDef& Phase : Phases)
 	{
 		Thresholds.PushBack(Phase.HealthBelow);
 	}
@@ -128,7 +128,7 @@ void Tank::ApplyDef(const TankDef& InDef)
 	RearDamageScale = InDef.RearDamageScale;
 	SideHits = model::DamageState(model::SideHitSettings::FromConfig(config_refs::GetConfig(ids::configs::SideHits)), GameContext::Get<model::SimulationClock>());
 	Ai.Reset(InDef.Ai != EAiType::None ? new TankAi(*this, InDef.Ai) : nullptr);
-	if ( Ai )
+	if (Ai)
 	{
 		Ai->ApplyFeatures(InDef.AiFeatures);
 	}
@@ -139,7 +139,7 @@ void Tank::ApplyDef(const TankDef& InDef)
 
 void Tank::AddAbility(const AbilityDef& InDef)
 {
-	if ( auto CurrentAbility = CreateAbility(InDef.Type.View()) )
+	if (auto CurrentAbility = CreateAbility(InDef.Type.View()))
 	{
 		AbilityDef Scaled = InDef;
 		Scaled.Cooldown *= CooldownScale;
@@ -151,7 +151,7 @@ void Tank::AddAbility(const AbilityDef& InDef)
 
 void Tank::AddPermanentBuff(const std::string_view InId)
 {
-	if ( const BuffDef* Buff = GameContext::Get<BuffCatalog>().Find(InId) )
+	if (const BuffDef* Buff = GameContext::Get<BuffCatalog>().Find(InId))
 	{
 		BuffDef Permanent = *Buff;
 		Permanent.Duration = -1.0f;
@@ -176,11 +176,11 @@ void Tank::SetOnPhaseCallback(const TFunction<void(Tank&, const TankPhaseDef&)>&
 
 void Tank::UpdatePhases()
 {
-	if ( Phases.IsEmpty() || IsDestroying() || GetMaxHealth() <= 0 )
+	if (Phases.IsEmpty() || IsDestroying() || GetMaxHealth() <= 0)
 	{
 		return;
 	}
-	for ( const int Index : PhaseState.Update(static_cast<float>(GetHealth()) / GetMaxHealth()) )
+	for (const int Index : PhaseState.Update(static_cast<float>(GetHealth()) / GetMaxHealth()))
 	{
 		StartPhase(Phases[Index]);
 	}
@@ -188,17 +188,17 @@ void Tank::UpdatePhases()
 
 void Tank::StartPhase(const TankPhaseDef& InPhase)
 {
-	for ( const AbilityDef& CurrentDef : InPhase.Abilities )
+	for (const AbilityDef& CurrentDef : InPhase.Abilities)
 	{
 		AddAbility(CurrentDef);
 	}
-	for ( const FPersistentString CurrentId : InPhase.Buffs )
+	for (const FPersistentString CurrentId : InPhase.Buffs)
 	{
 		AddPermanentBuff(CurrentId.View());
 	}
 	RefreshStats();
 	GameContext::Get<AudioManager>().Play(InPhase.Sound);
-	if ( OnPhaseCallback )
+	if (OnPhaseCallback)
 	{
 		OnPhaseCallback(*this, InPhase);
 	}
@@ -226,7 +226,7 @@ void Tank::RefreshStats()
 	SetSpeed(Stats.Get(StatType::Speed) * SideHits.GetSpeedScale() * GroundSpeedScale);
 	SetTurnSpeed(Stats.Get(StatType::TurnSpeed));
 	RescaleMaxHealth(Stats.GetInt(StatType::MaxHealth));
-	if ( !bUnlimitedAmmo )
+	if (!bUnlimitedAmmo)
 	{
 		Ammo = std::min(Ammo, GetMaxAmmo());
 	}
@@ -237,7 +237,7 @@ void Tank::RefreshStats()
 void Tank::PlayShieldHit()
 {
 	auto CurrentVisualNode = GetVisualNode();
-	if ( !CurrentVisualNode || !CurrentVisualNode->getChildByTag(ShieldTag) )
+	if (!CurrentVisualNode || !CurrentVisualNode->getChildByTag(ShieldTag))
 	{
 		return;
 	}
@@ -257,15 +257,15 @@ void Tank::PlayShieldHit()
 void Tank::UpdateBodyShadow()
 {
 	cocos2d::Node* const Visual = GetVisualNode();
-	if ( !Visual || !Visual->getParent() )
+	if (!Visual || !Visual->getParent())
 	{
 		return;
 	}
 	DepthLook& Depth = GameContext::Get<DepthLook>();
 	const model::DepthLookSettings& Settings = Depth.GetSettings();
-	if ( !Depth.IsShadowEnabled() || Settings.GetLight().GetShadowOpacity() <= 0.0f )
+	if (!Depth.IsShadowEnabled() || Settings.GetLight().GetShadowOpacity() <= 0.0f)
 	{
-		if ( BodyShadowNode )
+		if (BodyShadowNode)
 		{
 			BodyShadowNode->removeFromParent();
 			BodyShadowNode = nullptr;
@@ -273,12 +273,12 @@ void Tank::UpdateBodyShadow()
 		return;
 	}
 	cocos2d::Sprite& Hull = *static_cast<cocos2d::Sprite*>(Visual);
-	if ( !BodyShadowNode )
+	if (!BodyShadowNode)
 	{
 		cocos2d::Sprite* const Shadow = cocos2d::Sprite::create();
 		Shadow->setCascadeOpacityEnabled(true);
 		Shadow->setCascadeColorEnabled(true);
-		for ( const char* const TrackName : TrackLayerNames )
+		for (const char* const TrackName : TrackLayerNames)
 		{
 			cocos2d::Sprite* const Piece = cocos2d::Sprite::create();
 			Piece->setName(TrackName);
@@ -300,7 +300,7 @@ void Tank::UpdateBodyShadow()
 	Shadow.setPosition(Visual->getPosition() + cocos2d::Vec2(Fall.X, Fall.Y));
 	Shadow.setRotation(Visual->getRotation());
 	Shadow.setScale(Visual->getScaleX(), Visual->getScaleY());
-	if ( Depth.IsTiltEnabled() )
+	if (Depth.IsTiltEnabled())
 	{
 		Shadow.setAdditionalTransform(TankTilt::MakeSquash(Shadow.getContentSize(), Shadow.getRotation(), Settings.GetCamera().GetSquash()));
 	}
@@ -313,25 +313,25 @@ void Tank::UpdateBodyShadow()
 
 void Tank::CopyShadowSilhouette(const cocos2d::Sprite& InHull, cocos2d::Sprite& OutShadow)
 {
-	if ( OutShadow.getSpriteFrame() != InHull.getSpriteFrame() )
+	if (OutShadow.getSpriteFrame() != InHull.getSpriteFrame())
 	{
 		OutShadow.setSpriteFrame(InHull.getSpriteFrame());
 	}
 	OutShadow.setAnchorPoint(InHull.getAnchorPoint());
-	for ( const char* const TrackName : TrackLayerNames )
+	for (const char* const TrackName : TrackLayerNames)
 	{
 		const cocos2d::Sprite* const Track = static_cast<const cocos2d::Sprite*>(InHull.getChildByName(TrackName));
 		cocos2d::Sprite* const Piece = static_cast<cocos2d::Sprite*>(OutShadow.getChildByName(TrackName));
-		if ( !Piece )
+		if (!Piece)
 		{
 			continue;
 		}
 		Piece->setVisible(Track != nullptr);
-		if ( !Track )
+		if (!Track)
 		{
 			continue;
 		}
-		if ( Piece->getSpriteFrame() != Track->getSpriteFrame() )
+		if (Piece->getSpriteFrame() != Track->getSpriteFrame())
 		{
 			Piece->setSpriteFrame(Track->getSpriteFrame());
 		}
@@ -342,13 +342,13 @@ void Tank::CopyShadowSilhouette(const cocos2d::Sprite& InHull, cocos2d::Sprite& 
 void Tank::UpdateShieldVisual()
 {
 	auto CurrentVisualNode = GetVisualNode();
-	if ( !CurrentVisualNode )
+	if (!CurrentVisualNode)
 	{
 		return;
 	}
 
 	cocos2d::Node* Bubble = CurrentVisualNode->getChildByTag(ShieldTag);
-	if ( Buffs.IsInvulnerable() && !Bubble )
+	if (Buffs.IsInvulnerable() && !Bubble)
 	{
 		const cocos2d::Vec2 Center(CurrentVisualNode->getContentSize().width / 2, CurrentVisualNode->getContentSize().height / 2);
 		auto Draw = cocos2d::DrawNode::create();
@@ -362,7 +362,7 @@ void Tank::UpdateShieldVisual()
 		Draw->setAnchorPoint(cocos2d::Vec2(0.5f, 0.5f));
 		CurrentVisualNode->addChild(Draw, 10);
 	}
-	else if ( !Buffs.IsInvulnerable() && Bubble )
+	else if (!Buffs.IsInvulnerable() && Bubble)
 	{
 		Bubble->removeFromParent();
 	}
@@ -391,9 +391,9 @@ bool Tank::UseAbility(const size_t InIndex)
 
 bool Tank::UseSecondaryAbility()
 {
-	for ( size_t Index = 1; Index < Abilities.Size(); ++Index )
+	for (size_t Index = 1; Index < Abilities.Size(); ++Index)
 	{
-		if ( Abilities[Index]->GetReadiness() >= 1.0f && UseAbility(Index) )
+		if (Abilities[Index]->GetReadiness() >= 1.0f && UseAbility(Index))
 		{
 			return true;
 		}
@@ -419,9 +419,9 @@ bool Tank::IsTriggerHeld() const
 bool Tank::EnableAutoFire(const std::string_view InWeaponId)
 {
 	bool bFound = false;
-	for ( WeaponDef& Weapon : Weapons )
+	for (WeaponDef& Weapon : Weapons)
 	{
-		if ( Weapon.Id == InWeaponId )
+		if (Weapon.Id == InWeaponId)
 		{
 			Weapon.bAutoFire = true;
 			bFound = true;
@@ -438,19 +438,19 @@ bool Tank::CanAutoFire() const
 bool Tank::Fire()
 {
 	auto CurrentVisualNode = GetVisualNode();
-	if ( !CurrentVisualNode || !CurrentVisualNode->getParent() || IsDestroying() || Weapons.IsEmpty() || ReloadTimers[ActiveWeapon] > 0.0f
-		|| !CanFireActiveWeapon() )
+	if (!CurrentVisualNode || !CurrentVisualNode->getParent() || IsDestroying() || Weapons.IsEmpty() || ReloadTimers[ActiveWeapon] > 0.0f
+		|| !CanFireActiveWeapon())
 	{
 		return false;
 	}
-	if ( IsTurning() )
+	if (IsTurning())
 	{
 		bShotQueued = true;
 		return false;
 	}
 
 	const WeaponDef& Weapon = GetActiveWeapon();
-	if ( !SpawnVolley(Weapon) )
+	if (!SpawnVolley(Weapon))
 	{
 		return false;
 	}
@@ -458,13 +458,13 @@ bool Tank::Fire()
 	BurstTimer = Weapon.BurstInterval;
 	BurstWeapon = ActiveWeapon;
 
-	if ( Weapon.bUsesAmmo && !bUnlimitedAmmo )
+	if (Weapon.bUsesAmmo && !bUnlimitedAmmo)
 	{
 		--Ammo;
 	}
 	ReloadTimers[ActiveWeapon] = GetActiveReloadTime();
 	SinceShot[ActiveWeapon] = 0.0f;
-	if ( Weapon.HeatShots > 0 && ++Heat[ActiveWeapon] >= Weapon.HeatShots )
+	if (Weapon.HeatShots > 0 && ++Heat[ActiveWeapon] >= Weapon.HeatShots)
 	{
 		Heat[ActiveWeapon] = 0.0f;
 		ReloadTimers[ActiveWeapon] = std::max(ReloadTimers[ActiveWeapon], Weapon.CoolTime);
@@ -491,25 +491,25 @@ bool Tank::SpawnVolley(const WeaponDef& InWeapon)
 	Overrides.InsertOrAssign("friendly_fire_share", model::JsonValue(static_cast<double>(FriendlyFireShare)));
 	Overrides.InsertOrAssign("bullet_clash", model::JsonValue(bBulletClash));
 	Overrides.InsertOrAssign("team", model::JsonValue(GetTeam() == ETeam::Player ? "Player" : (GetTeam() == ETeam::Enemy ? "Enemy" : "Neutral")));
-	if ( InWeapon.bLobbed )
+	if (InWeapon.bLobbed)
 	{
 		Overrides.InsertOrAssign("lob_distance", model::JsonValue(static_cast<double>(model::LobFlight::ChooseDistance(FindFoeAhead() - MuzzleDistance,
 			InWeapon.LobMinTiles * TileSize, InWeapon.LobMaxTiles * TileSize))));
 	}
 
 	bool bSpawned = false;
-	for ( int Index = 0; Index < Pellets; ++Index )
+	for (int Index = 0; Index < Pellets; ++Index)
 	{
 		const float Offset = Pellets > 1 ? InWeapon.Spread * (static_cast<float>(Index) / (Pellets - 1) - 0.5f) : 0.0f;
 		Overrides.InsertOrAssign("rotation", model::JsonValue(static_cast<double>(Facing + Offset)));
 		auto CurrentBullet = GameContext::Get<ObjectsFactory>().CreateFromConfig<PhysicsObject>(InWeapon.BulletConfig.View(), CurrentVisualNode->getParent(), Overrides);
-		if ( CurrentBullet && HasBounds() )
+		if (CurrentBullet && HasBounds())
 		{
 			CurrentBullet->SetBounds(GetBounds());
 		}
 		bSpawned = bSpawned || CurrentBullet != nullptr;
 	}
-	if ( bSpawned )
+	if (bSpawned)
 	{
 		effects::EffectStyle Flash;
 		Flash.Width = InWeapon.FlashWidth;
@@ -536,7 +536,7 @@ bool Tank::SpawnVolley(const WeaponDef& InWeapon)
 
 bool Tank::FireExtra(const WeaponDef& InWeapon)
 {
-	if ( IsDestroying() || !GetVisualNode() || !GetVisualNode()->getParent() )
+	if (IsDestroying() || !GetVisualNode() || !GetVisualNode()->getParent())
 	{
 		return false;
 	}
@@ -550,14 +550,14 @@ float Tank::FindFoeAhead() const
 	float Nearest = 0.0f;
 	GameContext::Get<ObjectsFactory>().ForEachObject<Tank>([&](Tank& InOther)
 	{
-		if ( &InOther == this || InOther.IsDestroying() || !InOther.GetVisualNode()
-			|| InOther.GetTeam() == GetTeam() || InOther.GetTeam() == ETeam::Neutral )
+		if (&InOther == this || InOther.IsDestroying() || !InOther.GetVisualNode()
+			|| InOther.GetTeam() == GetTeam() || InOther.GetTeam() == ETeam::Neutral)
 		{
 			return;
 		}
 		const cocos2d::Vec2 Offset = InOther.GetVisualNode()->getPosition() - Origin;
 		const float Along = Offset.dot(Ahead);
-		if ( Along > 0.0f && std::fabs(Offset.cross(Ahead)) <= TileSize && (Nearest <= 0.0f || Along < Nearest) )
+		if (Along > 0.0f && std::fabs(Offset.cross(Ahead)) <= TileSize && (Nearest <= 0.0f || Along < Nearest))
 		{
 			Nearest = Along;
 		}
@@ -567,16 +567,16 @@ float Tank::FindFoeAhead() const
 
 void Tank::UpdateBurst(const float InDelta)
 {
-	if ( BurstLeft <= 0 )
+	if (BurstLeft <= 0)
 	{
 		return;
 	}
 	BurstTimer -= InDelta;
-	if ( BurstTimer > 0.0f || IsTurning() )
+	if (BurstTimer > 0.0f || IsTurning())
 	{
 		return;
 	}
-	if ( BurstWeapon != ActiveWeapon || IsDestroying() || !GetVisualNode() || !GetVisualNode()->getParent() )
+	if (BurstWeapon != ActiveWeapon || IsDestroying() || !GetVisualNode() || !GetVisualNode()->getParent())
 	{
 		BurstLeft = 0;
 		return;
@@ -589,7 +589,7 @@ void Tank::UpdateBurst(const float InDelta)
 bool Tank::UnlockWeapon(const std::string_view InWeaponId)
 {
 	const auto Found = std::find_if(LockedWeapons.begin(), LockedWeapons.end(), [InWeaponId](const WeaponDef& InWeapon) { return InWeapon.Id == InWeaponId; });
-	if ( Found == LockedWeapons.end() )
+	if (Found == LockedWeapons.end())
 	{
 		return false;
 	}
@@ -603,7 +603,7 @@ bool Tank::UnlockWeapon(const std::string_view InWeaponId)
 
 void Tank::AddAmmo(const int InAmount)
 {
-	if ( !bUnlimitedAmmo )
+	if (!bUnlimitedAmmo)
 	{
 		Ammo = std::min(GetMaxAmmo(), Ammo + InAmount);
 	}
@@ -611,7 +611,7 @@ void Tank::AddAmmo(const int InAmount)
 
 void Tank::SetAmmo(const int InAmount)
 {
-	if ( !bUnlimitedAmmo )
+	if (!bUnlimitedAmmo)
 	{
 		Ammo = std::max(0, std::min(GetMaxAmmo(), InAmount));
 	}
@@ -660,7 +660,7 @@ bool Tank::SwitchWeapon()
 
 bool Tank::SelectWeapon(const size_t InIndex)
 {
-	if ( InIndex >= Weapons.Size() )
+	if (InIndex >= Weapons.Size())
 	{
 		return false;
 	}
@@ -673,18 +673,18 @@ void Tank::ShowWeaponTurret()
 {
 	cocos2d::Node* const Visual = GetVisualNode();
 	cocos2d::Sprite* const Turret = Visual ? static_cast<cocos2d::Sprite*>(Visual->getChildByName(TurretLayerName)) : nullptr;
-	if ( !Turret )
+	if (!Turret)
 	{
 		return;
 	}
 	const std::string DefaultFrame = std::string(GetTexturePath().View()) + "_" + TurretLayerName;
 	cocos2d::SpriteFrameCache* const FrameCache = cocos2d::SpriteFrameCache::getInstance();
 	cocos2d::SpriteFrame* Frame = FrameCache->getSpriteFrameByName(DefaultFrame + "_" + std::string(GetActiveWeapon().Id.View()));
-	if ( !Frame )
+	if (!Frame)
 	{
 		Frame = FrameCache->getSpriteFrameByName(DefaultFrame);
 	}
-	if ( Frame && Frame != Turret->getSpriteFrame() )
+	if (Frame && Frame != Turret->getSpriteFrame())
 	{
 		Turret->setSpriteFrame(Frame);
 	}
@@ -747,13 +747,13 @@ void Tank::ApplyDifficulty(const model::DifficultyDef& InMode)
 	FriendlyFireShare = InMode.FriendlyFireShare;
 	bBulletClash = InMode.bBulletClash;
 	CooldownScale = std::max(0.05f, InMode.AbilityCooldown);
-	for ( size_t Index = 0; Index < Abilities.Size(); ++Index )
+	for (size_t Index = 0; Index < Abilities.Size(); ++Index)
 	{
 		AbilityDef Scaled = AbilityDefs[Index];
 		Scaled.Cooldown *= CooldownScale;
 		Abilities[Index]->Configure(Scaled);
 	}
-	if ( Ai )
+	if (Ai)
 	{
 		Ai->ScaleBehaviour(InMode.AiThinkTime, InMode.AiFireRate, InMode.AiAimTolerance);
 		Ai->ApplyFeatures(InMode.AiFeatures);
@@ -763,11 +763,11 @@ void Tank::ApplyDifficulty(const model::DifficultyDef& InMode)
 bool Tank::ImproveWeapon(const std::string_view InWeaponId, const int InDamageBonus, const float InReloadScale)
 {
 	bool bFound = false;
-	for ( TArray<WeaponDef>* const List : { &Weapons, &LockedWeapons } )
+	for (TArray<WeaponDef>* const List : { &Weapons, &LockedWeapons })
 	{
-		for ( WeaponDef& Weapon : *List )
+		for (WeaponDef& Weapon : *List)
 		{
-			if ( Weapon.Id == InWeaponId )
+			if (Weapon.Id == InWeaponId)
 			{
 				Weapon.DamageBonus += InDamageBonus;
 				Weapon.ReloadScale *= InReloadScale;
@@ -811,14 +811,14 @@ int Tank::GetCoinReward() const
 
 void Tank::ApplyDamage(const int InDamage, const ETeam InSource)
 {
-	if ( InDamage <= 0 )
+	if (InDamage <= 0)
 	{
 		return;
 	}
 
 	const bool bAbsorbed = Buffs.IsInvulnerable() || (GetArmor() > 0 && InDamage <= GetArmor());
 	GameContext::Get<AudioManager>().Play(bAbsorbed ? ArmorSound : HitSound);
-	if ( Buffs.IsInvulnerable() )
+	if (Buffs.IsInvulnerable())
 	{
 		PlayShieldHit();
 		return;
@@ -829,7 +829,7 @@ void Tank::ApplyDamage(const int InDamage, const ETeam InSource)
 void Tank::ApplyDamageFrom(const int InDamage, const ETeam InSource, const cocos2d::Vec2& InShotDirection)
 {
 	const model::ShotSide Side = model::ShotSideClassifier::Classify({ GetDirection().x, GetDirection().y }, { InShotDirection.x, InShotDirection.y });
-	if ( Side == model::ShotSide::Front && bFrontalShield && InDamage > 0 )
+	if (Side == model::ShotSide::Front && bFrontalShield && InDamage > 0)
 	{
 		GameContext::Get<AudioManager>().Play(ArmorSound);
 		PlayShieldHit();
@@ -837,17 +837,17 @@ void Tank::ApplyDamageFrom(const int InDamage, const ETeam InSource, const cocos
 	}
 	events::Report("tank.hit");
 	events::Report(Side == model::ShotSide::Front ? "tank.hit.front" : Side == model::ShotSide::Back ? "tank.hit.back" : "tank.hit.side");
-	if ( GetTeam() == ETeam::Player )
+	if (GetTeam() == ETeam::Player)
 	{
 		events::Report("player.hit");
 	}
 	const float Scale = Side == model::ShotSide::Back ? RearDamageScale : 1.0f;
 	const int HealthBefore = GetHealth();
 	ApplyDamage(static_cast<int>(std::round(InDamage * Scale)), InSource);
-	if ( GetHealth() < HealthBefore )
+	if (GetHealth() < HealthBefore)
 	{
 		GetLook().AddHit(*this, InShotDirection);
-		if ( Side == model::ShotSide::Side )
+		if (Side == model::ShotSide::Side)
 		{
 			SideHits.OnSideHit(HealthBefore - GetHealth(), GetMaxHealth());
 			RefreshStats();
@@ -862,7 +862,7 @@ bool Tank::HasFrontalShield() const
 
 void Tank::OnCommandReceived(const GameCommand& InCommand)
 {
-	switch ( InCommand.GetType() )
+	switch (InCommand.GetType())
 	{
 		case ECommandType::Shoot:
 			Shoot();
@@ -903,7 +903,7 @@ void Tank::UpdateGround()
 	const cocos2d::Vec2 Position = GetVisualNode() ? GetVisualNode()->getPosition() : cocos2d::Vec2::ZERO;
 	const model::GroundEffect Effect = GameContext::Get<GroundManager>().GetEffectAt(Position.x, Position.y);
 	bOnMarklessGround = !Effect.bLeavesMarks;
-	if ( Effect.SpeedScale != GroundSpeedScale )
+	if (Effect.SpeedScale != GroundSpeedScale)
 	{
 		GroundSpeedScale = Effect.SpeedScale;
 		RefreshStats();
@@ -918,7 +918,7 @@ void Tank::UpdateConcealment(const float InDelta)
 	RevealTimer = std::max(0.0f, RevealTimer - InDelta);
 	const bool bConceal = IsConcealed();
 	auto CurrentVisualNode = GetVisualNode();
-	if ( bConceal == bConcealApplied || !CurrentVisualNode )
+	if (bConceal == bConcealApplied || !CurrentVisualNode)
 	{
 		return;
 	}
@@ -931,7 +931,7 @@ void Tank::UpdateLight(cocos2d::Sprite& InHull) const
 {
 	SpriteLight& Light = GameContext::Get<SpriteLight>();
 	Light.Apply(InHull, InHull.getRotation());
-	if ( auto* const Turret = static_cast<cocos2d::Sprite*>(InHull.getChildByName(TurretLayerName)) )
+	if (auto* const Turret = static_cast<cocos2d::Sprite*>(InHull.getChildByName(TurretLayerName)))
 	{
 		Light.Apply(*Turret, InHull.getRotation() + Turret->getRotation());
 	}
@@ -941,15 +941,15 @@ void Tank::Update(const float InDelta)
 {
 	MovableObject::Update(InDelta);
 	UpdateBodyShadow();
-	if ( cocos2d::Node* const Visual = GetVisualNode(); Visual && Visual->getChildByName(TurretLayerName) )
+	if (cocos2d::Node* const Visual = GetVisualNode(); Visual && Visual->getChildByName(TurretLayerName))
 	{
 		cocos2d::Sprite& Hull = *static_cast<cocos2d::Sprite*>(Visual);
 		DepthLook& Depth = GameContext::Get<DepthLook>();
-		if ( Depth.IsTiltEnabled() )
+		if (Depth.IsTiltEnabled())
 		{
 			GetTilt().Update(Hull, Depth.GetSettings(), TileSize);
 		}
-		else if ( Hull.getChildByName("tilt_wall_hull") )
+		else if (Hull.getChildByName("tilt_wall_hull"))
 		{
 			GetTilt().Clear(Hull);
 		}
@@ -958,40 +958,40 @@ void Tank::Update(const float InDelta)
 	UpdateGround();
 	UpdateConcealment(InDelta);
 
-	for ( size_t Index = 0; Index < Heat.Size(); ++Index )
+	for (size_t Index = 0; Index < Heat.Size(); ++Index)
 	{
 		const WeaponDef& Weapon = Weapons[Index];
 		SinceShot[Index] += InDelta;
-		if ( Weapon.HeatShots > 0 && SinceShot[Index] > Weapon.CoolDelay )
+		if (Weapon.HeatShots > 0 && SinceShot[Index] > Weapon.CoolDelay)
 		{
 			Heat[Index] = std::max(0.0f, Heat[Index] - InDelta * Weapon.HeatShots / std::max(Weapon.CoolTime, 0.01f));
 		}
 	}
-	for ( float& CurrentTimer : ReloadTimers )
+	for (float& CurrentTimer : ReloadTimers)
 	{
 		CurrentTimer = std::max(0.0f, CurrentTimer - InDelta);
 	}
 	UpdateBurst(InDelta);
 	UpdatePhases();
-	if ( bFrozen )
+	if (bFrozen)
 	{
 		GetLook().Update(*this);
 		return;
 	}
-	for ( auto& CurrentAbility : Abilities )
+	for (auto& CurrentAbility : Abilities)
 	{
 		CurrentAbility->Update(*this, InDelta);
 	}
-	if ( bTriggerHeld && CanAutoFire() )
+	if (bTriggerHeld && CanAutoFire())
 	{
 		Shoot();
 	}
 	const bool bSideHitsChanged = SideHits.Update();
-	if ( Buffs.Update(InDelta) || bSideHitsChanged )
+	if (Buffs.Update(InDelta) || bSideHitsChanged)
 	{
 		RefreshStats();
 	}
-	if ( Ai && !bAiSuspended )
+	if (Ai && !bAiSuspended)
 	{
 		Ai->Update(InDelta);
 	}
@@ -1000,7 +1000,7 @@ void Tank::Update(const float InDelta)
 
 TankLook& Tank::GetLook()
 {
-	if ( !Look )
+	if (!Look)
 	{
 		Look = MakeUnique<TankLook>(TankLookSettings::Load());
 	}
@@ -1040,7 +1040,7 @@ bool Tank::IsAiSuspended() const
 void Tank::OnTurnFinished()
 {
 	MovableObject::OnTurnFinished();
-	if ( bShotQueued )
+	if (bShotQueued)
 	{
 		bShotQueued = false;
 		Shoot();
@@ -1055,7 +1055,7 @@ bool Tank::IsShotQueued() const
 void Tank::OnBlocked()
 {
 	MovableObject::OnBlocked();
-	if ( Ai && !bAiSuspended )
+	if (Ai && !bAiSuspended)
 	{
 		Ai->OnBlocked();
 	}
@@ -1063,12 +1063,12 @@ void Tank::OnBlocked()
 
 void Tank::OnKilled()
 {
-	if ( BodyShadowNode )
+	if (BodyShadowNode)
 	{
 		BodyShadowNode->removeFromParent();
 		BodyShadowNode = nullptr;
 	}
-	if ( auto CurrentVisualNode = GetVisualNode() )
+	if (auto CurrentVisualNode = GetVisualNode())
 	{
 		effects::Explosion(CurrentVisualNode->getParent(), CurrentVisualNode->getPosition(), true);
 		GetLook().PlayDestroyed(*this);

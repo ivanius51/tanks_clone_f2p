@@ -23,7 +23,7 @@ bool FfmpegFrameSink::IsAvailable()
 bool FfmpegFrameSink::Open(const std::string& InPath, const int InWidth, const int InHeight, const int InFramesPerSecond)
 {
 	Close(true);
-	if ( InWidth <= 0 || InHeight <= 0 || !IsAvailable() )
+	if (InWidth <= 0 || InHeight <= 0 || !IsAvailable())
 	{
 		return false;
 	}
@@ -47,7 +47,7 @@ bool FfmpegFrameSink::PushFrame(const std::uint8_t* const InRgba)
 
 void FfmpegFrameSink::Close(const bool bInKeep)
 {
-	if ( !Pipe )
+	if (!Pipe)
 	{
 		return;
 	}
@@ -57,7 +57,7 @@ void FfmpegFrameSink::Close(const bool bInKeep)
 	pclose(Pipe);
 #endif
 	Pipe = nullptr;
-	if ( !bInKeep )
+	if (!bInKeep)
 	{
 		std::remove(Path.c_str());
 	}

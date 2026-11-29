@@ -18,14 +18,14 @@ void WorldGrade::Load(const IConfigNode& InNode)
 {
 	InNode.TryRead("default", DefaultColor);
 	const IConfigNode* const TilesetList = InNode.FindChild("tilesets");
-	if ( !TilesetList )
+	if (!TilesetList)
 	{
 		return;
 	}
-	for ( const std::string& Key : TilesetList->GetKeys() )
+	for (const std::string& Key : TilesetList->GetKeys())
 	{
 		Color Value = DefaultColor;
-		if ( TilesetList->TryRead(Key, Value) )
+		if (TilesetList->TryRead(Key, Value))
 		{
 			Tilesets[Key] = Value;
 		}

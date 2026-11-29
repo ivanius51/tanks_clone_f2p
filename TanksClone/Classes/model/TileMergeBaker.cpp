@@ -102,7 +102,7 @@ TileMergeBaker::Rgb TileMergeBaker::Brick(const float InU, const float InV, cons
 	const int PixelU = FloorToInt(InU);
 	const int PixelV = FloorToInt(InV);
 	Rgb Color;
-	if ( InRow < 2.0f || InColumn < 2.0f )
+	if (InRow < 2.0f || InColumn < 2.0f)
 	{
 		const float Grain = (Hash(PixelU, PixelV) - 0.5f) * 14.0f;
 		Color = { 178.0f + Grain, 170.0f + Grain, 154.0f + Grain };
@@ -117,7 +117,7 @@ TileMergeBaker::Rgb TileMergeBaker::Brick(const float InU, const float InV, cons
 	const float Plaster = Settings.GetPlaster();
 	const float Patch = Noise(InX * 1.5f + 5.0f, InY * 1.5f + 2.0f) * PlasterNoiseWeight + InEdge * PlasterEdgeWeight + (Noise(InX * 8.0f, InY * 8.0f) - 0.5f) * 0.12f;
 	const float Limit = 1.0f - Plaster * PlasterReach;
-	if ( Patch <= Limit )
+	if (Patch <= Limit)
 	{
 		return Color;
 	}
@@ -133,7 +133,7 @@ TileMergeBaker::Rgb TileMergeBaker::Stone(const float InU, const float InV, cons
 	const int Column = FloorToInt((InU + Offset) / SlabWidth);
 	const float InColumn = InU + Offset - static_cast<float>(Column) * SlabWidth;
 	const float InRow = InV - static_cast<float>(Row) * SlabHeight;
-	if ( InRow < 1.6f || InColumn < 1.6f )
+	if (InRow < 1.6f || InColumn < 1.6f)
 	{
 		return { 78.0f, 82.0f, 92.0f };
 	}
@@ -144,15 +144,15 @@ TileMergeBaker::Rgb TileMergeBaker::Stone(const float InU, const float InV, cons
 	const float Cracks = Settings.GetCracks();
 	const float Line = std::fabs(Noise(InU * 0.05f + Hash(Column, Row) * 40.0f, InV * 0.05f + Hash(Row, Column) * 40.0f) - 0.5f);
 	const float Width = CrackWidth * Cracks * 2.0f;
-	if ( Line < Width )
+	if (Line < Width)
 	{
 		Color = { 58.0f, 62.0f, 72.0f };
 	}
-	else if ( Line < Width * 1.7f )
+	else if (Line < Width * 1.7f)
 	{
 		Color = { Color.R * 0.8f, Color.G * 0.8f, Color.B * 0.82f };
 	}
-	if ( Line < Width * 3.0f && Noise(InX * TextureUnits * 0.28f, InY * TextureUnits * 0.28f) > 1.0f - RustReach * Cracks )
+	if (Line < Width * 3.0f && Noise(InX * TextureUnits * 0.28f, InY * TextureUnits * 0.28f) > 1.0f - RustReach * Cracks)
 	{
 		Color = { 164.0f, 88.0f, 44.0f };
 	}
@@ -170,28 +170,28 @@ TileMergeBaker::Rgb TileMergeBaker::Wood(const float InU, const float InV) const
 	const float GapEnd = 1.0f + Hash(Row, Index + 9) * 3.0f;
 	const float CenterX = std::clamp(InPlank, GapStart + PlankRadius, PlankLength - GapEnd - PlankRadius);
 	const float CenterY = std::clamp(InRow, 1.0f + PlankRadius, PlankHeight - 1.0f - PlankRadius);
-	if ( std::hypot(InPlank - CenterX, InRow - CenterY) > PlankRadius )
+	if (std::hypot(InPlank - CenterX, InRow - CenterY) > PlankRadius)
 	{
 		return { 82.0f, 48.0f, 24.0f };
 	}
 	const float Tone = 0.8f + Hash(Index, Row + 50) * 0.4f;
 	const float Grain = std::sin(InRow * 0.95f + Noise(InU * 0.03f + static_cast<float>(Row) * 7.0f, InV * 0.2f) * 7.0f) * 0.5f + 0.5f;
 	float Shade = Tone * (0.9f + 0.12f * Grain);
-	if ( InRow < 3.5f )
+	if (InRow < 3.5f)
 	{
 		Shade *= 1.14f;
 	}
-	if ( InRow > 12.5f )
+	if (InRow > 12.5f)
 	{
 		Shade *= 0.86f;
 	}
 	const float KnotChance = Hash(Index, Row + 90);
 	const float KnotDistance = std::hypot((InPlank - (20.0f + Hash(Index, Row + 7) * 20.0f)) * 0.5f, InRow - 8.0f);
-	if ( KnotChance > 0.7f && KnotDistance < 3.0f )
+	if (KnotChance > 0.7f && KnotDistance < 3.0f)
 	{
 		Shade *= 0.62f;
 	}
-	else if ( KnotChance > 0.7f && KnotDistance < 4.6f )
+	else if (KnotChance > 0.7f && KnotDistance < 4.6f)
 	{
 		Shade *= 0.8f;
 	}
@@ -220,22 +220,22 @@ TileMergeBaker::Rgb TileMergeBaker::Forest(const float InX, const float InY) con
 	float Nearest = 9.0f;
 	float Second = 9.0f;
 	float Tone = 0.0f;
-	for ( int OffsetY = -1; OffsetY <= 1; ++OffsetY )
+	for (int OffsetY = -1; OffsetY <= 1; ++OffsetY)
 	{
-		for ( int OffsetX = -1; OffsetX <= 1; ++OffsetX )
+		for (int OffsetX = -1; OffsetX <= 1; ++OffsetX)
 		{
 			const int NeighbourX = CellX + OffsetX;
 			const int NeighbourY = CellY + OffsetY;
 			const float CenterX = static_cast<float>(NeighbourX) + 0.2f + Hash(NeighbourX, NeighbourY + 31) * 0.6f;
 			const float CenterY = static_cast<float>(NeighbourY) + 0.2f + Hash(NeighbourX + 57, NeighbourY) * 0.6f;
 			const float Distance = std::hypot(PointX - CenterX, PointY - CenterY);
-			if ( Distance < Nearest )
+			if (Distance < Nearest)
 			{
 				Second = Nearest;
 				Nearest = Distance;
 				Tone = Hash(NeighbourX + 11, NeighbourY + 5);
 			}
-			else if ( Distance < Second )
+			else if (Distance < Second)
 			{
 				Second = Distance;
 			}
@@ -256,18 +256,18 @@ TileMergeBaker::Rgb TileMergeBaker::Dirt(const float InX, const float InY) const
 	const float Streak = Noise(InX * 5.0f + Noise(InX * 11.0f, InY * 11.0f) * 2.0f, InY * 22.0f);
 	float Shade = 0.72f + Large * 0.4f + (Small - 0.5f) * 0.28f + (Grit - 0.5f) * 0.12f;
 	Rgb Color{ 150.0f * Shade, 86.0f * Shade, 62.0f * Shade };
-	if ( Streak > 0.7f )
+	if (Streak > 0.7f)
 	{
 		Color = { Color.R * 1.18f, Color.G * 1.14f, Color.B * 1.1f };
 	}
 	const float Puddle = Noise(InX * 4.0f + 40.0f, InY * 4.0f + 40.0f);
-	if ( Puddle > 0.68f )
+	if (Puddle > 0.68f)
 	{
 		const float Wet = Clamp01((Puddle - 0.68f) * 6.0f) * 0.35f;
 		Color = { Color.R + (176.0f - Color.R) * Wet, Color.G + (118.0f - Color.G) * Wet, Color.B + (104.0f - Color.B) * Wet };
 	}
 	const float Blade = Noise(InX * 30.0f + 90.0f, InY * 30.0f);
-	if ( Blade > 0.84f && Large < 0.42f )
+	if (Blade > 0.84f && Large < 0.42f)
 	{
 		Color = { 110.0f, 160.0f, 50.0f };
 	}
@@ -279,7 +279,7 @@ TileMergeBaker::Rgb TileMergeBaker::Road(const float InX, const float InY, const
 	const float Grain = (Hash(FloorToInt(InX * TextureUnits), FloorToInt(InY * TextureUnits)) - 0.5f) * 26.0f;
 	const float Patch = (Noise(InX * 4.0f, InY * 4.0f) - 0.5f) * 16.0f;
 	const float Base = 62.0f + Grain + Patch;
-	if ( InEdge > 0.8f && InEdge < 0.9f && Noise(InX * 25.0f, InY * 25.0f) > 0.12f )
+	if (InEdge > 0.8f && InEdge < 0.9f && Noise(InX * 25.0f, InY * 25.0f) > 0.12f)
 	{
 		return { 214.0f + Grain, 214.0f + Grain, 208.0f + Grain };
 	}
@@ -290,7 +290,7 @@ TileMergeBaker::Rgb TileMergeBaker::Fill(const MergeMaterial InMaterial, const f
 {
 	const float U = InX * TextureUnits;
 	const float V = InY * TextureUnits;
-	switch ( InMaterial )
+	switch (InMaterial)
 	{
 	case MergeMaterial::Brick: return Brick(U, V, InX, InY, InEdge);
 	case MergeMaterial::Stone: return Stone(U, V, InX, InY);
@@ -306,13 +306,13 @@ TileMergeBaker::Rgb TileMergeBaker::Fill(const MergeMaterial InMaterial, const f
 void TileMergeBaker::AddOverlay(Rgb& InOut, const float InX, const float InY, const int InPixelX, const int InPixelY, const float InEdge) const
 {
 	const float Amount = Settings.GetOverlayAmount();
-	if ( Amount <= 0.0f )
+	if (Amount <= 0.0f)
 	{
 		return;
 	}
 	const float Cluster = Noise(InX * 1.3f + 3.0f, InY * 1.3f + 9.0f);
 	const float Chance = Amount * (0.35f + 1.3f * Cluster) + InEdge * 0.05f;
-	if ( Hash(InPixelX / 2, InPixelY / 2) >= Chance )
+	if (Hash(InPixelX / 2, InPixelY / 2) >= Chance)
 	{
 		return;
 	}
@@ -346,16 +346,16 @@ void TileMergeBaker::BakeWith(const TSampler& InField, const MergeChunk& InChunk
 	const float CellPixels = static_cast<float>(InChunk.CellPixels);
 	const int Width = InChunk.GetWidth();
 	const int Height = InChunk.GetHeight();
-	for ( int Y = 0; Y < Height; ++Y )
+	for (int Y = 0; Y < Height; ++Y)
 	{
-		for ( int X = 0; X < Width; ++X )
+		for (int X = 0; X < Width; ++X)
 		{
 			std::uint8_t* const Pixel = OutRgba + (static_cast<size_t>(Y) * static_cast<size_t>(Width) + static_cast<size_t>(X)) * 4;
 			const float MapX = static_cast<float>(InChunk.FirstColumn) + (static_cast<float>(X - InChunk.PadPixels) + 0.5f) / CellPixels;
 			const float MapY = static_cast<float>(InChunk.FirstRow) + (static_cast<float>(Y - InChunk.PadPixels) + 0.5f) / CellPixels;
-			if constexpr ( std::is_same_v<TSampler, MergeFieldCache> )
+			if constexpr (std::is_same_v<TSampler, MergeFieldCache>)
 			{
-				if ( InField.IsClearlyEmpty(MapX, MapY, Settings) )
+				if (InField.IsClearlyEmpty(MapX, MapY, Settings))
 				{
 					Pixel[0] = Pixel[1] = Pixel[2] = Pixel[3] = 0;
 					continue;
@@ -364,7 +364,7 @@ void TileMergeBaker::BakeWith(const TSampler& InField, const MergeChunk& InChunk
 			const float JitterX = (Noise(MapX * JitterFrequency, MapY * JitterFrequency) - 0.5f) * JitterRange;
 			const float JitterY = (Noise(MapX * JitterFrequency + 17.0f, MapY * JitterFrequency + 5.0f) - 0.5f) * JitterRange;
 			const MergeSample Sample = InField.Sample(MapX, MapY, JitterX, JitterY, Settings);
-			if ( !Sample.bInside )
+			if (!Sample.bInside)
 			{
 				Pixel[0] = Pixel[1] = Pixel[2] = Pixel[3] = 0;
 				continue;
@@ -374,7 +374,7 @@ void TileMergeBaker::BakeWith(const TSampler& InField, const MergeChunk& InChunk
 			const float TileX = MapX / static_cast<float>(Subdivision);
 			const float TileY = MapY / static_cast<float>(Subdivision);
 			Rgb Color = Fill(Sample.Material, TileX, TileY, Edge);
-			if ( !IsFloorMaterial(Sample.Material) )
+			if (!IsFloorMaterial(Sample.Material))
 			{
 				const float Face = FaceShade(InField, MapX, MapY) * EdgeLightShade(InField, MapX, MapY);
 				Color = { Color.R * Face, Color.G * Face, Color.B * Face };
@@ -395,7 +395,7 @@ float TileMergeBaker::EdgeLightShade(const TSampler& InField, const float InX, c
 {
 	const float Light = Settings.GetEdgeLight();
 	const float Dark = Settings.GetEdgeDark();
-	if ( Light <= 0.0f && Dark <= 0.0f )
+	if (Light <= 0.0f && Dark <= 0.0f)
 	{
 		return 1.0f;
 	}
@@ -404,7 +404,7 @@ float TileMergeBaker::EdgeLightShade(const TSampler& InField, const float InX, c
 	const float Step = Settings.GetEdgeLightPx() / TextureUnits * static_cast<float>(Subdivision);
 	const float TowardX = Settings.GetEdgeLightDirX() * Step;
 	const float TowardY = Settings.GetEdgeLightDirY() * Step;
-	if ( InField.GetCoverage(InX + TowardX, InY + TowardY, Round) < Threshold )
+	if (InField.GetCoverage(InX + TowardX, InY + TowardY, Round) < Threshold)
 	{
 		return 1.0f + Light;
 	}
@@ -414,23 +414,23 @@ float TileMergeBaker::EdgeLightShade(const TSampler& InField, const float InX, c
 template <typename TSampler>
 float TileMergeBaker::FaceShade(const TSampler& InField, const float InX, const float InY) const
 {
-	if ( !Settings.IsSideView() )
+	if (!Settings.IsSideView())
 	{
 		return 1.0f;
 	}
 	const float Threshold = CoverageThreshold;
 	const float Round = Settings.GetRoundness();
 	const float Face = Settings.GetSideFacePx() / TextureUnits * static_cast<float>(Subdivision);
-	if ( InField.GetCoverage(InX, InY + Face, Round) >= Threshold )
+	if (InField.GetCoverage(InX, InY + Face, Round) >= Threshold)
 	{
 		return 1.0f;
 	}
 	float Near = 0.0f;
 	float Far = Face;
-	for ( int Step = 0; Step < FaceSearchSteps; ++Step )
+	for (int Step = 0; Step < FaceSearchSteps; ++Step)
 	{
 		const float Middle = (Near + Far) * 0.5f;
-		if ( InField.GetCoverage(InX, InY + Middle, Round) >= Threshold )
+		if (InField.GetCoverage(InX, InY + Middle, Round) >= Threshold)
 		{
 			Near = Middle;
 		}
@@ -440,15 +440,15 @@ float TileMergeBaker::FaceShade(const TSampler& InField, const float InX, const 
 		}
 	}
 	const float Position = Clamp01(1.0f - (Near + Far) * 0.5f / Face);
-	if ( Position < LightLineEnd )
+	if (Position < LightLineEnd)
 	{
 		return LightLineShade;
 	}
-	if ( Position < CreaseEnd )
+	if (Position < CreaseEnd)
 	{
 		return CreaseShade;
 	}
-	if ( Position < FaceMidEnd )
+	if (Position < FaceMidEnd)
 	{
 		return FaceTopShade + (FaceMidShade - FaceTopShade) * (Position - CreaseEnd) / (FaceMidEnd - CreaseEnd);
 	}
@@ -468,16 +468,16 @@ void TileMergeBaker::BakeShadowWith(const TSampler& InField, const MergeChunk& I
 	const float Peak = 255.0f * Settings.GetShadowOpacity();
 	const int Width = InChunk.GetWidth();
 	const int Height = InChunk.GetHeight();
-	for ( int Y = 0; Y < Height; ++Y )
+	for (int Y = 0; Y < Height; ++Y)
 	{
-		for ( int X = 0; X < Width; ++X )
+		for (int X = 0; X < Width; ++X)
 		{
 			std::uint8_t* const Pixel = OutRgba + (static_cast<size_t>(Y) * static_cast<size_t>(Width) + static_cast<size_t>(X)) * 4;
 			const float MapX = static_cast<float>(InChunk.FirstColumn) + (static_cast<float>(X - InChunk.PadPixels) + 0.5f) / CellPixels;
 			const float MapY = static_cast<float>(InChunk.FirstRow) + (static_cast<float>(Y - InChunk.PadPixels) + 0.5f) / CellPixels;
 			const float Footprint = Clamp01((InField.GetCoverage(MapX, MapY, Round) - (Threshold - Soft)) / (2.0f * Soft));
 			float Strongest = 0.0f;
-			for ( int Tap = 0; Tap <= ShadowTaps && Strongest < 1.0f; ++Tap )
+			for (int Tap = 0; Tap <= ShadowTaps && Strongest < 1.0f; ++Tap)
 			{
 				const float Along = static_cast<float>(Tap) / static_cast<float>(ShadowTaps);
 				const float Coverage = InField.GetCoverage(MapX - ReachX * Along, MapY - ReachY * Along, Round);

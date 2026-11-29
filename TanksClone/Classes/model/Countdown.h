@@ -20,7 +20,7 @@ public:
 	bool Tick(const float InDelta)
 	{
 		Remaining -= InDelta;
-		if ( Remaining > 0.0f )
+		if (Remaining > 0.0f)
 		{
 			return false;
 		}

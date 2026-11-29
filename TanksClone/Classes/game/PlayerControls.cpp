@@ -9,7 +9,7 @@ namespace
 {
 	bool ToMoveCommand(const model::InputAction InAction, ECommandType& OutCommand)
 	{
-		switch ( InAction )
+		switch (InAction)
 		{
 			case model::InputAction::MoveLeft:
 				OutCommand = ECommandType::MoveLeft;
@@ -35,7 +35,7 @@ PlayerControls::PlayerControls(const CommandSink& InSink) : Sink(InSink)
 
 void PlayerControls::OnAction(const model::InputEvent& InEvent)
 {
-	if ( InEvent.bPressed )
+	if (InEvent.bPressed)
 	{
 		OnPressed(InEvent.Action);
 	}
@@ -48,22 +48,22 @@ void PlayerControls::OnAction(const model::InputEvent& InEvent)
 void PlayerControls::OnPressed(const model::InputAction InAction)
 {
 	ECommandType Command = ECommandType::Undefined;
-	if ( ToMoveCommand(InAction, Command) )
+	if (ToMoveCommand(InAction, Command))
 	{
 		HeldMoves.Erase(std::remove(HeldMoves.begin(), HeldMoves.end(), InAction), HeldMoves.end());
 		HeldMoves.PushBack(InAction);
 		Sink(Command);
 	}
-	else if ( InAction == model::InputAction::Fire && !bFireHeld )
+	else if (InAction == model::InputAction::Fire && !bFireHeld)
 	{
 		bFireHeld = true;
 		Sink(ECommandType::StartFiring);
 	}
-	else if ( InAction == model::InputAction::Ability1 )
+	else if (InAction == model::InputAction::Ability1)
 	{
 		Sink(ECommandType::UseAbility);
 	}
-	else if ( InAction == model::InputAction::SwitchWeapon )
+	else if (InAction == model::InputAction::SwitchWeapon)
 	{
 		Sink(ECommandType::SwitchWeapon);
 	}
@@ -71,9 +71,9 @@ void PlayerControls::OnPressed(const model::InputAction InAction)
 
 void PlayerControls::OnReleased(const model::InputAction InAction)
 {
-	if ( InAction == model::InputAction::Fire )
+	if (InAction == model::InputAction::Fire)
 	{
-		if ( bFireHeld )
+		if (bFireHeld)
 		{
 			bFireHeld = false;
 			Sink(ECommandType::StopFiring);
@@ -82,19 +82,19 @@ void PlayerControls::OnReleased(const model::InputAction InAction)
 	}
 
 	const auto HeldIt = std::find(HeldMoves.begin(), HeldMoves.end(), InAction);
-	if ( HeldIt == HeldMoves.end() )
+	if (HeldIt == HeldMoves.end())
 	{
 		return;
 	}
 	const bool bWasCurrent = HeldIt == HeldMoves.end() - 1;
 	HeldMoves.Erase(HeldIt);
-	if ( !bWasCurrent )
+	if (!bWasCurrent)
 	{
 		return;
 	}
 
 	ECommandType Command = ECommandType::Stop;
-	if ( !HeldMoves.IsEmpty() )
+	if (!HeldMoves.IsEmpty())
 	{
 		ToMoveCommand(HeldMoves.Back(), Command);
 	}
@@ -103,12 +103,12 @@ void PlayerControls::OnReleased(const model::InputAction InAction)
 
 void PlayerControls::ReleaseAll()
 {
-	if ( bFireHeld )
+	if (bFireHeld)
 	{
 		bFireHeld = false;
 		Sink(ECommandType::StopFiring);
 	}
-	if ( !HeldMoves.IsEmpty() )
+	if (!HeldMoves.IsEmpty())
 	{
 		HeldMoves.Clear();
 		Sink(ECommandType::Stop);

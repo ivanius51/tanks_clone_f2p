@@ -28,11 +28,11 @@ constexpr std::chrono::microseconds UploadBudget{ 4000 };
 
 void TileMergeView::CellRect::Add(const CellRect& InOther)
 {
-	if ( InOther.IsEmpty() )
+	if (InOther.IsEmpty())
 	{
 		return;
 	}
-	if ( IsEmpty() )
+	if (IsEmpty())
 	{
 		*this = InOther;
 		return;
@@ -46,7 +46,7 @@ void TileMergeView::CellRect::Add(const CellRect& InOther)
 TileMergeView* TileMergeView::Create(const model::TileMergeSettings& InSettings, const int InColumns, const int InRows, const unsigned InSeed, const int InSubdivision)
 {
 	TileMergeView* const View = new TileMergeView(InSettings, InColumns, InRows, InSeed, InSubdivision);
-	if ( !View->init() )
+	if (!View->init())
 	{
 		delete View;
 		return nullptr;
@@ -73,16 +73,16 @@ void TileMergeView::BuildBackend()
 	const int FieldColumns = Field.GetColumns();
 	const int FieldRows = Field.GetRows();
 	const model::MergeBakeBackend Backend = Settings.GetBakeBackend();
-	if ( Backend == model::MergeBakeBackend::Gpu )
+	if (Backend == model::MergeBakeBackend::Gpu)
 	{
 		Gpu.Reset(TileMergeGpu::Create(Settings, Seed, Subdivision, FieldColumns, FieldRows, this));
 	}
-	if ( Gpu )
+	if (Gpu)
 	{
 		bGpuDirty = true;
 		return;
 	}
-	if ( Backend == model::MergeBakeBackend::Reference )
+	if (Backend == model::MergeBakeBackend::Reference)
 	{
 		Baker = MakeUnique<model::TileMergeBaker>(Settings, Seed, Subdivision);
 	}
@@ -95,9 +95,9 @@ void TileMergeView::BuildBackend()
 	ChunkColumns = (FieldColumns + ChunkCells - 1) / ChunkCells;
 	ChunkRows = (FieldRows + ChunkCells - 1) / ChunkCells;
 	Chunks.Reserve(static_cast<size_t>(ChunkColumns) * static_cast<size_t>(ChunkRows));
-	for ( int ChunkRow = 0; ChunkRow < ChunkRows; ++ChunkRow )
+	for (int ChunkRow = 0; ChunkRow < ChunkRows; ++ChunkRow)
 	{
-		for ( int ChunkColumn = 0; ChunkColumn < ChunkColumns; ++ChunkColumn )
+		for (int ChunkColumn = 0; ChunkColumn < ChunkColumns; ++ChunkColumn)
 		{
 			Chunk NewChunk;
 			NewChunk.Area.FirstColumn = ChunkColumn * ChunkCells;
@@ -110,7 +110,7 @@ void TileMergeView::BuildBackend()
 		}
 	}
 	const int WorkerCount = std::clamp(static_cast<int>(std::thread::hardware_concurrency()) - 1, 1, MaxWorkers);
-	for ( int Index = 0; Index < WorkerCount; ++Index )
+	for (int Index = 0; Index < WorkerCount; ++Index)
 	{
 		Workers.PushBack(MakeUnique<model::WorkQueue>());
 	}
@@ -125,11 +125,11 @@ void TileMergeView::ClearBackend()
 {
 	DrainWorkers();
 	Workers.Clear();
-	for ( Chunk& Current : Chunks )
+	for (Chunk& Current : Chunks)
 	{
-		for ( cocos2d::Sprite* const Image : { Current.Image, Current.ShadowImage } )
+		for (cocos2d::Sprite* const Image : { Current.Image, Current.ShadowImage })
 		{
-			if ( Image )
+			if (Image)
 			{
 				Image->removeFromParent();
 			}
@@ -148,7 +148,7 @@ void TileMergeView::Reconfigure(const model::TileMergeSettings& InSettings)
 	ClearBackend();
 	Settings = InSettings;
 	BuildBackend();
-	if ( Gpu )
+	if (Gpu)
 	{
 		Gpu->SetShadowParent(ShadowParent);
 	}
@@ -164,7 +164,7 @@ const char* TileMergeView::GetBackendName() const
 int TileMergeView::ComputeReach() const
 {
 	float Pixels = std::max(Settings.GetSideFacePx(), EdgeLightPixels);
-	if ( ShadowParent && Settings.IsShadowEnabled() )
+	if (ShadowParent && Settings.IsShadowEnabled())
 	{
 		Pixels = std::max({ Pixels, std::fabs(Settings.GetShadowOffsetPx()), std::fabs(Settings.GetShadowLengthPx()) });
 	}
@@ -173,7 +173,7 @@ int TileMergeView::ComputeReach() const
 
 TileMergeView::Chunk* TileMergeView::FindChunk(const int InColumn, const int InRow)
 {
-	if ( InColumn < 0 || InRow < 0 || InColumn >= Field.GetColumns() || InRow >= Field.GetRows() )
+	if (InColumn < 0 || InRow < 0 || InColumn >= Field.GetColumns() || InRow >= Field.GetRows())
 	{
 		return nullptr;
 	}
@@ -183,7 +183,7 @@ TileMergeView::Chunk* TileMergeView::FindChunk(const int InColumn, const int InR
 
 void TileMergeView::MarkDirty(const int InColumn, const int InRow)
 {
-	if ( Gpu )
+	if (Gpu)
 	{
 		bGpuDirty = true;
 		return;
@@ -193,9 +193,9 @@ void TileMergeView::MarkDirty(const int InColumn, const int InRow)
 	const int FirstRow = std::max(InRow - ReachCells, 0);
 	const int LastColumn = std::min(InColumn + ReachCells, Field.GetColumns() - 1);
 	const int LastRow = std::min(InRow + ReachCells, Field.GetRows() - 1);
-	for ( int ChunkRow = FirstRow / ChunkCells; ChunkRow <= LastRow / ChunkCells; ++ChunkRow )
+	for (int ChunkRow = FirstRow / ChunkCells; ChunkRow <= LastRow / ChunkCells; ++ChunkRow)
 	{
-		for ( int ChunkColumn = FirstColumn / ChunkCells; ChunkColumn <= LastColumn / ChunkCells; ++ChunkColumn )
+		for (int ChunkColumn = FirstColumn / ChunkCells; ChunkColumn <= LastColumn / ChunkCells; ++ChunkColumn)
 		{
 			Chunk& Near = Chunks[static_cast<size_t>(ChunkRow) * static_cast<size_t>(ChunkColumns) + static_cast<size_t>(ChunkColumn)];
 			CellRect Touched;
@@ -215,7 +215,7 @@ void TileMergeView::MarkWholeDirty(Chunk& InChunk)
 
 void TileMergeView::SetCell(const int InColumn, const int InRow, const model::MergeMaterial InMaterial, const float InAmount)
 {
-	if ( Settings.GetFadeTime() > 0.0f )
+	if (Settings.GetFadeTime() > 0.0f)
 	{
 		Field.SetCell(InColumn, InRow, InMaterial, InAmount);
 	}
@@ -236,7 +236,7 @@ bool TileMergeView::ToCell(const cocos2d::Vec2& InPosition, int& OutColumn, int&
 void TileMergeView::BakeAll()
 {
 	bGpuDirty = Gpu ? true : bGpuDirty;
-	for ( Chunk& Current : Chunks )
+	for (Chunk& Current : Chunks)
 	{
 		MarkWholeDirty(Current);
 	}
@@ -245,7 +245,7 @@ void TileMergeView::BakeAll()
 void TileMergeView::SetShadowParent(cocos2d::Node* const InParent)
 {
 	ShadowParent = InParent;
-	if ( Gpu )
+	if (Gpu)
 	{
 		Gpu->SetShadowParent(InParent);
 	}
@@ -257,7 +257,7 @@ void TileMergeView::ApplySettings(const model::TileMergeSettings& InSettings)
 	DrainWorkers();
 	Settings = InSettings;
 	ReachCells = ComputeReach();
-	if ( Gpu )
+	if (Gpu)
 	{
 		Gpu->ApplySettings(Settings);
 	}
@@ -267,9 +267,9 @@ void TileMergeView::ApplySettings(const model::TileMergeSettings& InSettings)
 void TileMergeView::update(const float InDelta)
 {
 	cocos2d::Node::update(InDelta);
-	if ( Settings.GetFadeTime() > 0.0f && Field.Step(InDelta, Settings.GetFadeTime()) )
+	if (Settings.GetFadeTime() > 0.0f && Field.Step(InDelta, Settings.GetFadeTime()))
 	{
-		for ( const int Cell : Field.GetChangedCells() )
+		for (const int Cell : Field.GetChangedCells())
 		{
 			MarkDirty(Cell % Field.GetColumns(), Cell / Field.GetColumns());
 		}
@@ -281,13 +281,13 @@ void TileMergeView::update(const float InDelta)
 
 void TileMergeView::ApplyFilter(cocos2d::Texture2D* const InTexture) const
 {
-	if ( bSmooth && Settings.HasMipmaps() )
+	if (bSmooth && Settings.HasMipmaps())
 	{
 		InTexture->generateMipmap();
 		InTexture->setTexParameters({ GL_LINEAR_MIPMAP_LINEAR, GL_LINEAR, GL_CLAMP_TO_EDGE, GL_CLAMP_TO_EDGE });
 		return;
 	}
-	if ( bSmooth )
+	if (bSmooth)
 	{
 		InTexture->setAntiAliasTexParameters();
 		return;
@@ -298,16 +298,16 @@ void TileMergeView::ApplyFilter(cocos2d::Texture2D* const InTexture) const
 void TileMergeView::RefreshFilter()
 {
 	const bool bWanted = GetArtStyleDef(GameContext::Get<ProfileManager>().Get().ArtStyle).bSmooth;
-	if ( bWanted == bSmooth )
+	if (bWanted == bSmooth)
 	{
 		return;
 	}
 	bSmooth = bWanted;
-	for ( const Chunk& Current : Chunks )
+	for (const Chunk& Current : Chunks)
 	{
-		for ( cocos2d::Texture2D* const Texture : { Current.Texture, Current.ShadowTexture } )
+		for (cocos2d::Texture2D* const Texture : { Current.Texture, Current.ShadowTexture })
 		{
-			if ( Texture )
+			if (Texture)
 			{
 				ApplyFilter(Texture);
 			}
@@ -317,7 +317,7 @@ void TileMergeView::RefreshFilter()
 
 void TileMergeView::UploadGpu()
 {
-	if ( !Gpu || !bGpuDirty )
+	if (!Gpu || !bGpuDirty)
 	{
 		return;
 	}
@@ -329,7 +329,7 @@ void TileMergeView::UploadGpu()
 int TileMergeView::CountPending() const
 {
 	int Count = 0;
-	for ( const Chunk& Current : Chunks )
+	for (const Chunk& Current : Chunks)
 	{
 		Count += !Current.Dirty.IsEmpty() || Current.bInFlight ? 1 : 0;
 	}
@@ -338,7 +338,7 @@ int TileMergeView::CountPending() const
 
 TileMergeView::CellRect TileMergeView::TakeDirty(Chunk& InChunk) const
 {
-	if ( !InChunk.Texture )
+	if (!InChunk.Texture)
 	{
 		// The first bake creates the textures, so it covers the whole chunk.
 		const CellRect Whole{ InChunk.Area.FirstColumn, InChunk.Area.FirstRow, InChunk.Area.FirstColumn + InChunk.Area.Columns, InChunk.Area.FirstRow + InChunk.Area.Rows };
@@ -365,7 +365,7 @@ TileMergeView::BakeResult TileMergeView::BakeRegion(const model::TileMergeField&
 		const model::ProfileScope Scope("TileMerge.BakeColor");
 		Baker->Bake(InField, Area, Result.Color.GetData());
 	}
-	if ( bInShadow )
+	if (bInShadow)
 	{
 		Area.PadPixels = 0;
 		Result.Shadow.Resize(Area.GetByteCount());
@@ -380,7 +380,7 @@ namespace
 int NextPowerOfTwo(const int InValue)
 {
 	int Result = 1;
-	while ( Result < InValue )
+	while (Result < InValue)
 	{
 		Result *= 2;
 	}
@@ -393,10 +393,10 @@ void TileMergeView::UploadLayer(const Chunk& InChunk, const CellRect& InRegion, 
 	const int CellPixels = InChunk.Area.CellPixels;
 	const int Width = (InRegion.EndColumn - InRegion.FirstColumn) * CellPixels + 2 * InPad;
 	const int Height = (InRegion.EndRow - InRegion.FirstRow) * CellPixels + 2 * InPad;
-	if ( InOutTexture )
+	if (InOutTexture)
 	{
 		InOutTexture->updateWithData(InPixels.GetData(), (InRegion.FirstColumn - InChunk.Area.FirstColumn) * CellPixels, (InRegion.FirstRow - InChunk.Area.FirstRow) * CellPixels, Width, Height);
-		if ( Settings.HasMipmaps() && bSmooth )
+		if (Settings.HasMipmaps() && bSmooth)
 		{
 			InOutTexture->generateMipmap();
 		}
@@ -407,7 +407,7 @@ void TileMergeView::UploadLayer(const Chunk& InChunk, const CellRect& InRegion, 
 	const int PotHeight = NextPowerOfTwo(Height);
 	TArray<std::uint8_t> Padded(static_cast<size_t>(PotWidth) * static_cast<size_t>(PotHeight) * 4);
 	std::fill(Padded.GetData(), Padded.GetData() + Padded.Size(), static_cast<std::uint8_t>(0));
-	for ( int Row = 0; Row < Height; ++Row )
+	for (int Row = 0; Row < Height; ++Row)
 	{
 		std::copy_n(InPixels.GetData() + static_cast<size_t>(Row) * static_cast<size_t>(Width) * 4, static_cast<size_t>(Width) * 4, Padded.GetData() + static_cast<size_t>(Row) * static_cast<size_t>(PotWidth) * 4);
 	}
@@ -432,7 +432,7 @@ void TileMergeView::Upload(Chunk& InChunk, const BakeResult& InResult)
 {
 	const model::ProfileScope Scope("TileMerge.Upload");
 	UploadLayer(InChunk, InResult.Region, InResult.Color, ChunkPadPixels, this, InChunk.Texture, InChunk.Image);
-	if ( InResult.Shadow.IsEmpty() || !ShadowParent )
+	if (InResult.Shadow.IsEmpty() || !ShadowParent)
 	{
 		return;
 	}
@@ -449,9 +449,9 @@ void TileMergeView::Flush()
 {
 	UploadGpu();
 	DrainWorkers();
-	for ( Chunk& Current : Chunks )
+	for (Chunk& Current : Chunks)
 	{
-		if ( !Current.Dirty.IsEmpty() )
+		if (!Current.Dirty.IsEmpty())
 		{
 			BakeChunk(Current);
 		}
@@ -480,20 +480,20 @@ void TileMergeView::Submit(const std::size_t InIndex, const TSharedHandle<model:
 
 int TileMergeView::Advance()
 {
-	if ( Gpu )
+	if (Gpu)
 	{
 		UploadGpu();
 		return 0;
 	}
 	TSharedHandle<model::TileMergeField> Snapshot;
-	for ( std::size_t Index = 0; Index < Chunks.Size(); ++Index )
+	for (std::size_t Index = 0; Index < Chunks.Size(); ++Index)
 	{
 		const Chunk& Current = Chunks[Index];
-		if ( Current.bInFlight || Current.Dirty.IsEmpty() )
+		if (Current.bInFlight || Current.Dirty.IsEmpty())
 		{
 			continue;
 		}
-		if ( !Snapshot )
+		if (!Snapshot)
 		{
 			const model::ProfileScope Scope("TileMerge.SnapshotCopy");
 			Snapshot = MakeSharedValue<model::TileMergeField>(Field);
@@ -501,7 +501,7 @@ int TileMergeView::Advance()
 		Submit(Index, Snapshot);
 	}
 	const model::ProfileScope PumpScope("TileMerge.PumpOnMain");
-	for ( TUniquePtr<model::WorkQueue>& Worker : Workers )
+	for (TUniquePtr<model::WorkQueue>& Worker : Workers)
 	{
 		Worker->Pump(UploadBudget);
 	}
@@ -510,7 +510,7 @@ int TileMergeView::Advance()
 
 void TileMergeView::DrainWorkers()
 {
-	for ( TUniquePtr<model::WorkQueue>& Worker : Workers )
+	for (TUniquePtr<model::WorkQueue>& Worker : Workers)
 	{
 		Worker->WaitIdle();
 		Worker->Pump();

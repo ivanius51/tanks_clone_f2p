@@ -444,11 +444,11 @@ namespace game
 	{
 		model::DepthCaster Caster = model::DepthCaster::Bullet;
 		const std::string Key = DataConverter::GetString(InData, "shadow_caster", "");
-		if ( Key.empty() || InNodeType != ENodeType::Sprite )
+		if (Key.empty() || InNodeType != ENodeType::Sprite)
 		{
 			return;
 		}
-		if ( !model::DepthHeights::FindCaster(Key, Caster) )
+		if (!model::DepthHeights::FindCaster(Key, Caster))
 		{
 			model::Log::Error("ObjectsFactory: unknown shadow_caster %s", Key.c_str());
 			return;

@@ -10,18 +10,18 @@ namespace game
 JsonConfigNode::JsonConfigNode(const model::JsonValue& InValue, std::string_view InSource)
 	: Source(InSource)
 {
-	if ( InValue.IsObject() )
+	if (InValue.IsObject())
 	{
-		for ( const auto& [Key, Child] : InValue.GetMembers() )
+		for (const auto& [Key, Child] : InValue.GetMembers())
 		{
 			const std::string KeyText(Key.View());
 			Members.EmplaceBack(KeyText, MakeUnique<JsonConfigNode>(Child, Source + " / " + KeyText));
 		}
 	}
-	else if ( InValue.IsArray() )
+	else if (InValue.IsArray())
 	{
 		const model::JsonValue::Array& Elements = InValue.GetArray();
-		for ( std::size_t Index = 0; Index < Elements.Size(); ++Index )
+		for (std::size_t Index = 0; Index < Elements.Size(); ++Index)
 		{
 			Items.PushBack(MakeUnique<JsonConfigNode>(Elements[Index], Source + " [" + std::to_string(Index) + "]"));
 		}
@@ -36,11 +36,11 @@ TJsonConfigNodeHandle JsonConfigNode::Parse(std::string_view InText, std::string
 {
 	bool bOk = false;
 	const model::JsonValue Root = model::JsonValue::Parse(InText, &bOk);
-	if ( !bOk )
+	if (!bOk)
 	{
 		model::Log::Error("Config: failed to parse %s", std::string(InSource).c_str());
 	}
-	if ( bOutOk )
+	if (bOutOk)
 	{
 		*bOutOk = bOk;
 	}
@@ -49,9 +49,9 @@ TJsonConfigNodeHandle JsonConfigNode::Parse(std::string_view InText, std::string
 
 const model::IConfigNode* JsonConfigNode::FindChild(std::string_view InKey) const
 {
-	for ( const auto& [Key, Child] : Members )
+	for (const auto& [Key, Child] : Members)
 	{
-		if ( Key == InKey )
+		if (Key == InKey)
 		{
 			return Child.Get();
 		}
@@ -63,7 +63,7 @@ TArray<std::string> JsonConfigNode::GetKeys() const
 {
 	TArray<std::string> Keys;
 	Keys.Reserve(Members.Size());
-	for ( const auto& Member : Members )
+	for (const auto& Member : Members)
 	{
 		Keys.PushBack(Member.first);
 	}

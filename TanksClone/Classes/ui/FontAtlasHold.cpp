@@ -11,7 +11,7 @@ void FontAtlasHold::Add(cocos2d::FontAtlas* const InAtlas)
 	{
 		return InHeld.get() == InAtlas;
 	});
-	if ( InAtlas && !bHeld )
+	if (InAtlas && !bHeld)
 	{
 		Atlases.EmplaceBack(InAtlas);
 	}

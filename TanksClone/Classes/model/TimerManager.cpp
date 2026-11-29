@@ -22,12 +22,12 @@ TimerManager::Handle TimerManager::RunSliced(const std::chrono::microseconds InB
 
 bool TimerManager::Cancel(const Handle InHandle)
 {
-	if ( (InHandle.Value & SlicedBit) == 0U )
+	if ((InHandle.Value & SlicedBit) == 0U)
 	{
 		return Timed.Cancel(InHandle);
 	}
 	const auto Found = std::find_if(Jobs.begin(), Jobs.end(), [InHandle](const SlicedJob& InJob) { return InJob.Id == InHandle; });
-	if ( Found == Jobs.end() )
+	if (Found == Jobs.end())
 	{
 		return false;
 	}
@@ -43,14 +43,14 @@ void TimerManager::Clear()
 
 void TimerManager::Tick(const float InDeltaMs, const std::chrono::microseconds InBudget)
 {
-	if ( InDeltaMs > 0.0f )
+	if (InDeltaMs > 0.0f)
 	{
 		Now += static_cast<double>(InDeltaMs / 1000.0f);
 	}
 	const auto Start = std::chrono::steady_clock::now();
 	const auto Remaining = [&]()
 	{
-		if ( InBudget == UnlimitedBudget )
+		if (InBudget == UnlimitedBudget)
 		{
 			return UnlimitedBudget;
 		}
@@ -59,10 +59,10 @@ void TimerManager::Tick(const float InDeltaMs, const std::chrono::microseconds I
 	Timed.RunDue(Now, InBudget);
 	bool bFirst = true;
 	// Index-based: a callback may add or cancel jobs.
-	for ( std::size_t Index = 0; Index < Jobs.Size(); )
+	for (std::size_t Index = 0; Index < Jobs.Size();)
 	{
 		const std::chrono::microseconds Left = Remaining();
-		if ( !bFirst && Left == std::chrono::microseconds(0) )
+		if (!bFirst && Left == std::chrono::microseconds(0))
 		{
 			break;
 		}
@@ -75,18 +75,18 @@ void TimerManager::Tick(const float InDeltaMs, const std::chrono::microseconds I
 			return Found != Jobs.end() && Found->Work();
 		});
 		const auto Found = std::find_if(Jobs.begin(), Jobs.end(), [Id](const SlicedJob& InJob) { return InJob.Id == Id; });
-		if ( Found == Jobs.end() )
+		if (Found == Jobs.end())
 		{
 			continue;
 		}
-		if ( !bFinished )
+		if (!bFinished)
 		{
 			++Index;
 			continue;
 		}
 		Callback Done = std::move(Found->OnDone);
 		Jobs.Erase(Found);
-		if ( Done )
+		if (Done)
 		{
 			Done();
 		}

@@ -19,7 +19,7 @@ namespace
 {
 	void AddUnique(TArray<std::string>& InList, const std::string& InItem)
 	{
-		if ( !InItem.empty() && std::find(InList.begin(), InList.end(), InItem) == InList.end() )
+		if (!InItem.empty() && std::find(InList.begin(), InList.end(), InItem) == InList.end())
 		{
 			InList.PushBack(InItem);
 		}
@@ -27,7 +27,7 @@ namespace
 
 	void AddSound(TArray<std::string>& InList, const model::ResourceId& InSound)
 	{
-		if ( InSound.IsValid() )
+		if (InSound.IsValid())
 		{
 			AddUnique(InList, std::string(InSound.GetName()));
 		}
@@ -38,11 +38,11 @@ namespace
 		AddSound(InList, InDef.HitSound);
 		AddSound(InList, InDef.ArmorSound);
 		AddSound(InList, InDef.ExplodeSound);
-		for ( const WeaponDef& CurrentWeapon : InDef.Weapons )
+		for (const WeaponDef& CurrentWeapon : InDef.Weapons)
 		{
 			AddSound(InList, CurrentWeapon.FireSound);
 		}
-		for ( const AbilityDef& CurrentAbility : InDef.Abilities )
+		for (const AbilityDef& CurrentAbility : InDef.Abilities)
 		{
 			AddSound(InList, CurrentAbility.ActivateSound);
 		}
@@ -52,12 +52,12 @@ namespace
 	const model::IConfigNode* FindField(const model::IConfigNode& InConfig, const std::string& InKey)
 	{
 		const model::IConfigNode* const Field = InConfig.FindChild(InKey);
-		if ( !Field )
+		if (!Field)
 		{
 			return nullptr;
 		}
 		std::string ReferencedConfig;
-		if ( !Field->ReadSelf(ReferencedConfig) )
+		if (!Field->ReadSelf(ReferencedConfig))
 		{
 			return Field;
 		}
@@ -70,12 +70,12 @@ ResourceManifest::ResourceManifest()
 	const model::IConfigNode& ConfigData = GameContext::Get<ConfigReader>().GetConfig(ResourcesConfig);
 
 	const model::IConfigNode* const Global = FindField(ConfigData, "global_atlases");
-	if ( Global )
+	if (Global)
 	{
-		for ( std::size_t Index = 0; Index < Global->GetItemCount(); ++Index )
+		for (std::size_t Index = 0; Index < Global->GetItemCount(); ++Index)
 		{
 			std::string CurrentAtlas;
-			if ( Global->GetItem(Index)->ReadSelf(CurrentAtlas) )
+			if (Global->GetItem(Index)->ReadSelf(CurrentAtlas))
 			{
 				AddUnique(GlobalAtlases, CurrentAtlas);
 			}
@@ -83,12 +83,12 @@ ResourceManifest::ResourceManifest()
 	}
 
 	const model::IConfigNode* const TilesetList = FindField(ConfigData, "tilesets");
-	if ( TilesetList )
+	if (TilesetList)
 	{
-		for ( const std::string& Key : TilesetList->GetKeys() )
+		for (const std::string& Key : TilesetList->GetKeys())
 		{
 			std::string Value;
-			if ( TilesetList->TryRead(Key, Value) )
+			if (TilesetList->TryRead(Key, Value))
 			{
 				Tilesets[Key] = std::move(Value);
 			}
@@ -121,7 +121,7 @@ std::string ResourceManifest::GetTilesetFrame(const std::string& InTileset, cons
 TArray<std::string> ResourceManifest::GetTilesetNames() const
 {
 	TArray<std::string> Result;
-	for ( const auto& CurrentTileset : Tilesets )
+	for (const auto& CurrentTileset : Tilesets)
 	{
 		Result.PushBack(std::string(CurrentTileset.Key.View()));
 	}
@@ -131,7 +131,7 @@ TArray<std::string> ResourceManifest::GetTilesetNames() const
 TArray<std::string> ResourceManifest::GetTilesetAtlases() const
 {
 	TArray<std::string> Result;
-	for ( const auto& CurrentTileset : Tilesets )
+	for (const auto& CurrentTileset : Tilesets)
 	{
 		AddUnique(Result, CurrentTileset.Value);
 	}
@@ -143,13 +143,13 @@ TArray<std::string> ResourceManifest::GetLevelAtlases(const LevelData& InLevel) 
 	TArray<std::string> Result;
 	AddUnique(Result, GetTilesetAtlas(InLevel.Tileset));
 
-	for ( const auto& CurrentWave : InLevel.Waves )
+	for (const auto& CurrentWave : InLevel.Waves)
 	{
-		for ( const auto& CurrentEntry : CurrentWave.Entries )
+		for (const auto& CurrentEntry : CurrentWave.Entries)
 		{
-			for ( const auto& CurrentId : LevelLoader::ResolvePool(LevelLoader::GetRule(InLevel, CurrentEntry.Spawner)) )
+			for (const auto& CurrentId : LevelLoader::ResolvePool(LevelLoader::GetRule(InLevel, CurrentEntry.Spawner)))
 			{
-				if ( const EnemyDef* Enemy = GameContext::Get<EnemyCatalog>().Find(CurrentId) )
+				if (const EnemyDef* Enemy = GameContext::Get<EnemyCatalog>().Find(CurrentId))
 				{
 					AddUnique(Result, std::string(Enemy->Atlas.View()));
 				}
@@ -166,13 +166,13 @@ TArray<std::string> ResourceManifest::GetLevelSounds(const LevelData& InLevel) c
 	const FPersistentString PlayerConfig = GameContext::Get<ResourceManager>().ResolvePath(ids::configs::PlayerTank, model::ResourceKind::Config);
 	AddTankSounds(Result, TankLoader::ReadTank(Reader.GetConfig(PlayerConfig)));
 
-	for ( const auto& CurrentWave : InLevel.Waves )
+	for (const auto& CurrentWave : InLevel.Waves)
 	{
-		for ( const auto& CurrentEntry : CurrentWave.Entries )
+		for (const auto& CurrentEntry : CurrentWave.Entries)
 		{
-			for ( const auto& CurrentId : LevelLoader::ResolvePool(LevelLoader::GetRule(InLevel, CurrentEntry.Spawner)) )
+			for (const auto& CurrentId : LevelLoader::ResolvePool(LevelLoader::GetRule(InLevel, CurrentEntry.Spawner)))
 			{
-				if ( const EnemyDef* Enemy = GameContext::Get<EnemyCatalog>().Find(CurrentId) )
+				if (const EnemyDef* Enemy = GameContext::Get<EnemyCatalog>().Find(CurrentId))
 				{
 					AddTankSounds(Result, TankLoader::ReadTank(Reader.GetConfig(Enemy->ConfigId)));
 				}
@@ -186,7 +186,7 @@ ResourceSet ResourceManifest::GetLevelResources(const LevelData& InLevel, const 
 {
 	ResourceSet Result;
 	Result.Atlases = GetLevelAtlases(InLevel);
-	if ( bInWithSounds )
+	if (bInWithSounds)
 	{
 		Result.Sounds = GetLevelSounds(InLevel);
 	}
@@ -196,7 +196,7 @@ ResourceSet ResourceManifest::GetLevelResources(const LevelData& InLevel, const 
 TArray<std::string> ResourceManifest::GetEnemyAtlases() const
 {
 	TArray<std::string> Result;
-	for ( const auto& Enemy : GameContext::Get<EnemyCatalog>().GetAll() )
+	for (const auto& Enemy : GameContext::Get<EnemyCatalog>().GetAll())
 	{
 		AddUnique(Result, std::string(Enemy.Atlas.View()));
 	}

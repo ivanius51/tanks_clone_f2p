@@ -17,7 +17,7 @@ void ApplyScreenFit()
 {
 	auto Director = cocos2d::Director::getInstance();
 	cocos2d::GLView* const View = Director->getOpenGLView();
-	if ( !View )
+	if (!View)
 	{
 		return;
 	}

@@ -13,7 +13,7 @@ void PhysicsManager::Listen(const model::BodyId InBody, IBodyListener* const InL
 
 void PhysicsManager::Bind(const model::BodyId InBody, PhysicsObject* const InObject)
 {
-	while ( Objects.Size() <= InBody.Value )
+	while (Objects.Size() <= InBody.Value)
 	{
 		Objects.PushBack(nullptr);
 	}
@@ -27,13 +27,13 @@ PhysicsObject* PhysicsManager::FindObject(const model::BodyId InBody) const
 
 void PhysicsManager::Forget(const model::BodyId InBody)
 {
-	if ( InBody.Value < Objects.Size() )
+	if (InBody.Value < Objects.Size())
 	{
 		Objects[InBody.Value] = nullptr;
 	}
-	for ( size_t Index = 0; Index < Listeners.Size(); ++Index )
+	for (size_t Index = 0; Index < Listeners.Size(); ++Index)
 	{
-		if ( Listeners[Index].first == InBody )
+		if (Listeners[Index].first == InBody)
 		{
 			Listeners.RemoveAtSwap(Index);
 			return;
@@ -43,14 +43,14 @@ void PhysicsManager::Forget(const model::BodyId InBody)
 
 void PhysicsManager::SyncBodies()
 {
-	if ( SyncedFrame == Frame )
+	if (SyncedFrame == Frame)
 	{
 		return;
 	}
 	SyncedFrame = Frame;
 	GameContext::Get<ObjectsFactory>().ForEachObject<PhysicsObject>([](PhysicsObject& InObject)
 	{
-		if ( !InObject.IsDestroying() && InObject.GetVisualNode() )
+		if (!InObject.IsDestroying() && InObject.GetVisualNode())
 		{
 			InObject.SyncBody();
 		}
@@ -59,7 +59,7 @@ void PhysicsManager::SyncBodies()
 
 void PhysicsManager::Pump()
 {
-	if ( bPumping )
+	if (bPumping)
 	{
 		bPumpAgain = true;
 		return;
@@ -70,15 +70,15 @@ void PhysicsManager::Pump()
 		bPumpAgain = false;
 		World.DrainEvents(*this);
 	}
-	while ( bPumpAgain );
+	while (bPumpAgain);
 	bPumping = false;
 }
 
 void PhysicsManager::OnContact(const model::ContactEvent& InEvent)
 {
-	for ( const std::pair<model::BodyId, IBodyListener*>& Entry : Listeners )
+	for (const std::pair<model::BodyId, IBodyListener*>& Entry : Listeners)
 	{
-		if ( Entry.first == InEvent.Self )
+		if (Entry.first == InEvent.Self)
 		{
 			Entry.second->OnContact(InEvent);
 			return;
@@ -88,9 +88,9 @@ void PhysicsManager::OnContact(const model::ContactEvent& InEvent)
 
 void PhysicsManager::OnCarved(const model::CarveEvent& InEvent)
 {
-	for ( const std::pair<model::BodyId, IBodyListener*>& Entry : Listeners )
+	for (const std::pair<model::BodyId, IBodyListener*>& Entry : Listeners)
 	{
-		if ( Entry.first == InEvent.Body )
+		if (Entry.first == InEvent.Body)
 		{
 			Entry.second->OnCarved(InEvent);
 			return;

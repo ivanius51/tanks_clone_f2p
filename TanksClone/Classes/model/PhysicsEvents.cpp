@@ -25,9 +25,9 @@ void PhysicsEventQueue::Drain(IPhysicsEventSink& InSink)
 	Carves.Clear();
 	size_t NextContact = 0;
 	size_t NextCarve = 0;
-	for ( const EKind Kind : PlayOrder )
+	for (const EKind Kind : PlayOrder)
 	{
-		if ( Kind == EKind::Contact )
+		if (Kind == EKind::Contact)
 		{
 			InSink.OnContact(PlayContacts[NextContact++]);
 			continue;

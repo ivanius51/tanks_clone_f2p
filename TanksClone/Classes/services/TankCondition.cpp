@@ -19,7 +19,7 @@ TankCondition::TankCondition(const int InLevel, const int InDeaths, const model:
 model::DeathPenalty TankCondition::LoadPenalty()
 {
 	model::DeathPenalty Result;
-	if ( const model::IConfigNode* const Node = config_refs::FindChild(ids::configs::DeathPenalty, "death_penalty") )
+	if (const model::IConfigNode* const Node = config_refs::FindChild(ids::configs::DeathPenalty, "death_penalty"))
 	{
 		Result.Load(*Node);
 	}
@@ -29,7 +29,7 @@ model::DeathPenalty TankCondition::LoadPenalty()
 TankCondition TankCondition::ForLevel(const int InLevel)
 {
 	int Deaths = 0;
-	if ( GameContext::Get<DifficultyManager>().GetCurrent().bDeathPenalty )
+	if (GameContext::Get<DifficultyManager>().GetCurrent().bDeathPenalty)
 	{
 		const auto& AllDeaths = GameContext::Get<ProfileManager>().Get().LevelDeaths;
 		const auto* const Found = AllDeaths.Find(InLevel);
@@ -70,7 +70,7 @@ bool TankCondition::CanAffordRepair() const
 
 bool TankCondition::Repair()
 {
-	if ( !CanAffordRepair() )
+	if (!CanAffordRepair())
 	{
 		return false;
 	}

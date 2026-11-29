@@ -13,7 +13,7 @@ namespace game
 
 void AchievementManager::Init()
 {
-	if ( const model::IConfigNode* const List = config_refs::FindChild(ids::configs::Achievements, "achievements") )
+	if (const model::IConfigNode* const List = config_refs::FindChild(ids::configs::Achievements, "achievements"))
 	{
 		Book.Load(*List);
 	}

@@ -36,13 +36,13 @@ void ProfileManager::Load()
 	Profile = PlayerProfile();
 
 	const std::optional<std::string> Text = GameContext::Get().GetStorage().ReadText(ProfileFile);
-	if ( !Text )
+	if (!Text)
 	{
 		return;
 	}
 	bool bOk = false;
 	const auto Root{ JsonConfigNode::Parse(*Text, ProfileFile, &bOk) };
-	if ( bOk )
+	if (bOk)
 	{
 		Profile = ProfileSerializer::FromJson(*Root);
 	}
@@ -50,7 +50,7 @@ void ProfileManager::Load()
 
 void ProfileManager::Save() const
 {
-	if ( !GameContext::Get().GetStorage().WriteText(ProfileFile, ProfileSerializer::ToJson(Profile)) )
+	if (!GameContext::Get().GetStorage().WriteText(ProfileFile, ProfileSerializer::ToJson(Profile)))
 	{
 		model::Log::Error("ProfileManager: could not save %s", ProfileFile);
 	}
@@ -96,8 +96,8 @@ void ProfileManager::ApplyTextureSettings() const
 	// Sprites made before a swap keep the old frame offsets, so the set never changes while a level or the editor is open.
 	const cocos2d::Scene* const Running = cocos2d::Director::getInstance()->getRunningScene();
 	using view::cocos::SceneKind;
-	if ( Running && (Running->getTag() == view::cocos::TypedScene<SceneKind::Game>::SceneTag(SceneKind::Game)
-		|| Running->getTag() == view::cocos::TypedScene<SceneKind::Editor>::SceneTag(SceneKind::Editor)) )
+	if (Running && (Running->getTag() == view::cocos::TypedScene<SceneKind::Game>::SceneTag(SceneKind::Game)
+		|| Running->getTag() == view::cocos::TypedScene<SceneKind::Editor>::SceneTag(SceneKind::Editor)))
 	{
 		return;
 	}
@@ -113,7 +113,7 @@ void ProfileManager::RememberWindowMoves()
 {
 	WatchWindowMoves([this](const PixelPoint InPosition)
 	{
-		if ( Profile.CurrentWindowMode != EWindowMode::Windowed )
+		if (Profile.CurrentWindowMode != EWindowMode::Windowed)
 		{
 			return;
 		}

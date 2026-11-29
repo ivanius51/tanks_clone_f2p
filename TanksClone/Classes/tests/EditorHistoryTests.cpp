@@ -21,7 +21,7 @@ namespace
 	std::string Join(const model::EditorDocument& InDocument)
 	{
 		std::string Result;
-		for ( const std::string& Row : InDocument.GetRows() )
+		for (const std::string& Row : InDocument.GetRows())
 		{
 			Result += Row + "/";
 		}
@@ -53,7 +53,7 @@ void AddEditorHistoryTests(TestSuite& InSuite)
 	{
 		model::EditorDocument Document = MakeDocument();
 		model::EditorHistory History;
-		for ( int Column = 0; Column < 4; ++Column )
+		for (int Column = 0; Column < 4; ++Column)
 		{
 			History.Execute(Document, MakeUnique<model::AddTileCommand>(model::EditorCell{ 1, Column }, '#'));
 		}

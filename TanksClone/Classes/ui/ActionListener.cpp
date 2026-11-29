@@ -8,7 +8,7 @@ namespace game::view::cocos
 ActionListener* ActionListener::create(const Handler& InHandler, const std::optional<model::InputContext> InContext)
 {
 	auto Result = new (std::nothrow) ActionListener();
-	if ( Result && Result->init() )
+	if (Result && Result->init())
 	{
 		Result->OnAction = InHandler;
 		Result->Context = InContext;
@@ -23,7 +23,7 @@ void ActionListener::onEnter()
 {
 	Node::onEnter();
 	InputManager& Input = GameContext::Get<InputManager>();
-	if ( Context )
+	if (Context)
 	{
 		PushedContext = Input.PushContext(*Context);
 	}
@@ -34,7 +34,7 @@ void ActionListener::onExit()
 {
 	InputManager& Input = GameContext::Get<InputManager>();
 	Input.RemoveListener(ListenerId);
-	if ( PushedContext )
+	if (PushedContext)
 	{
 		Input.RemoveContext(*PushedContext);
 		PushedContext.reset();
@@ -47,7 +47,7 @@ ActionListener* AddActionHandler(cocos2d::Node* const InOwner, const InputAction
 {
 	auto Listener = ActionListener::create([InOnPressed](const model::InputEvent& InEvent)
 	{
-		if ( InEvent.bPressed )
+		if (InEvent.bPressed)
 		{
 			InOnPressed(InEvent.Action);
 		}

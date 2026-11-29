@@ -30,7 +30,7 @@ namespace
 FWallHandle Wall::Create(cocos2d::Node* const InNode)
 {
 	FWallHandle CurrentWall(new Wall());
-	if ( !CurrentWall->Build() )
+	if (!CurrentWall->Build())
 	{
 		return nullptr;
 	}
@@ -64,7 +64,7 @@ void Wall::Configure(const model::JsonValue::Object& InData)
 	BigPieceChance = DataConverter::GetFloat(InData, "big_piece_chance", 0.2f);
 	BigPieceStaySeconds = DataConverter::GetFloat(InData, "big_piece_stay_seconds", 4.0f);
 	const float Lifetime = DataConverter::GetFloat(InData, "lifetime_seconds", 0.0f);
-	if ( Lifetime > 0.0f && GetVisualNode() )
+	if (Lifetime > 0.0f && GetVisualNode())
 	{
 		GetVisualNode()->runAction(cocos2d::Sequence::create(cocos2d::DelayTime::create(Lifetime),
 			cocos2d::CallFunc::create([this]() { Destroy(); }), nullptr));
@@ -95,8 +95,8 @@ bool Wall::IsBase() const
 void Wall::SetMergeView(view::cocos::TileMergeView* const InView)
 {
 	MergeView = InView;
-	if ( !MergeView || !GetVisualNode() || MergeView->GetSubdivision() % GetMask().GetCellsPerSide() != 0
-		|| !MergeView->ToCell(GetVisualNode()->getPosition(), MergeColumn, MergeRow) )
+	if (!MergeView || !GetVisualNode() || MergeView->GetSubdivision() % GetMask().GetCellsPerSide() != 0
+		|| !MergeView->ToCell(GetVisualNode()->getPosition(), MergeColumn, MergeRow))
 	{
 		MergeView = nullptr;
 		return;
@@ -108,9 +108,9 @@ void Wall::SetMergeView(view::cocos::TileMergeView* const InView)
 void Wall::UpdateMergeView()
 {
 	const int Side = MergeView->GetSubdivision();
-	for ( int Row = 0; Row < Side; ++Row )
+	for (int Row = 0; Row < Side; ++Row)
 	{
-		for ( int Column = 0; Column < Side; ++Column )
+		for (int Column = 0; Column < Side; ++Column)
 		{
 			const int MaskColumn = Column * GetMask().GetCellsPerSide() / Side;
 			const int MaskRow = (Side - 1 - Row) * GetMask().GetCellsPerSide() / Side;
@@ -122,7 +122,7 @@ void Wall::UpdateMergeView()
 
 Wall::~Wall()
 {
-	if ( PhysicsBody.IsValid() )
+	if (PhysicsBody.IsValid())
 	{
 		GameContext::Get<PhysicsManager>().Forget(PhysicsBody);
 		GameContext::Get<PhysicsManager>().GetWorld().DestroyBody(PhysicsBody);
@@ -131,7 +131,7 @@ Wall::~Wall()
 
 void Wall::OnDestroying()
 {
-	if ( PhysicsBody.IsValid() )
+	if (PhysicsBody.IsValid())
 	{
 		GameContext::Get<PhysicsManager>().GetWorld().SetEnabled(PhysicsBody, false);
 	}
@@ -144,11 +144,11 @@ void Wall::SyncBody() const
 
 bool Wall::EnsureBody() const
 {
-	if ( PhysicsBody.IsValid() )
+	if (PhysicsBody.IsValid())
 	{
 		return true;
 	}
-	if ( !GetVisualNode() )
+	if (!GetVisualNode())
 	{
 		return false;
 	}
@@ -172,7 +172,7 @@ bool Wall::EnsureBody() const
 
 const model::CellGrid& Wall::GetMask() const
 {
-	if ( EnsureBody() )
+	if (EnsureBody())
 	{
 		return *GameContext::Get<PhysicsManager>().GetWorld().GetGrid(PhysicsBody);
 	}
@@ -191,7 +191,7 @@ bool Wall::Blocks(const cocos2d::Rect& InRect) const
 
 bool Wall::SweepHit(const cocos2d::Vec2& InFrom, const cocos2d::Vec2& InTo, const cocos2d::Vec2& InHalf, float& OutFraction) const
 {
-	if ( !EnsureBody() )
+	if (!EnsureBody())
 	{
 		return false;
 	}
@@ -200,16 +200,16 @@ bool Wall::SweepHit(const cocos2d::Vec2& InFrom, const cocos2d::Vec2& InTo, cons
 
 int Wall::Chip(const cocos2d::Rect& InArea, const model::HitSide InSide, const int InDepth, const int InDamage, const bool bInBreaksStone)
 {
-	if ( IsDestroying() || (!IsDestroyable() && !bInBreaksStone) )
+	if (IsDestroying() || (!IsDestroyable() && !bInBreaksStone))
 	{
 		return 0;
 	}
 	const model::RectF Box = view::cocos::FromCocos(GetCollisionRect());
-	if ( !view::cocos::FromCocos(InArea).Intersects(Box) )
+	if (!view::cocos::FromCocos(InArea).Intersects(Box))
 	{
 		return 0;
 	}
-	if ( !EnsureBody() )
+	if (!EnsureBody())
 	{
 		return 0;
 	}
@@ -217,7 +217,7 @@ int Wall::Chip(const cocos2d::Rect& InArea, const model::HitSide InSide, const i
 	const model::GridCarveResult Result = Physics.GetWorld().Carve(PhysicsBody, view::cocos::FromCocos(InArea), InSide, InDepth, InDamage);
 	Physics.Pump();
 	const int Removed = Result.Removed;
-	if ( Removed > 0 )
+	if (Removed > 0)
 	{
 		events::Report("wall.chipped");
 	}
@@ -226,7 +226,7 @@ int Wall::Chip(const cocos2d::Rect& InArea, const model::HitSide InSide, const i
 
 void Wall::OnCarved(const model::CarveEvent& InEvent)
 {
-	if ( IsDestroying() )
+	if (IsDestroying())
 	{
 		return;
 	}
@@ -234,7 +234,7 @@ void Wall::OnCarved(const model::CarveEvent& InEvent)
 	BrokenCells = InEvent.Result.BrokenCells;
 	Redraw();
 	BrokenCells.Clear();
-	if ( InEvent.bEmptied )
+	if (InEvent.bEmptied)
 	{
 		events::Report("wall.destroyed");
 		Kill();
@@ -243,9 +243,9 @@ void Wall::OnCarved(const model::CarveEvent& InEvent)
 
 bool Wall::JustBroke(const int InColumn, const int InRow) const
 {
-	for ( const model::CellCoord& Cell : BrokenCells )
+	for (const model::CellCoord& Cell : BrokenCells)
 	{
-		if ( Cell.Column == InColumn && Cell.Row == InRow )
+		if (Cell.Column == InColumn && Cell.Row == InRow)
 		{
 			return true;
 		}
@@ -256,7 +256,7 @@ bool Wall::JustBroke(const int InColumn, const int InRow) const
 void Wall::Redraw()
 {
 	auto CurrentSprite = CheckedCast<cocos2d::Sprite>(GetVisualNode());
-	if ( !CurrentSprite || !CurrentSprite->getTexture() )
+	if (!CurrentSprite || !CurrentSprite->getTexture())
 	{
 		return;
 	}
@@ -268,26 +268,26 @@ void Wall::Redraw()
 
 	CurrentSprite->setCascadeOpacityEnabled(false);
 	CurrentSprite->setOpacity(0);
-	while ( cocos2d::Node* Old = CurrentSprite->getChildByTag(CellSpriteTag) )
+	while (cocos2d::Node* Old = CurrentSprite->getChildByTag(CellSpriteTag))
 	{
 		Old->removeFromParent();
 	}
-	if ( MergeView )
+	if (MergeView)
 	{
 		UpdateMergeView();
 	}
 
-	for ( int Row = 0; Row < CurrentSize; ++Row )
+	for (int Row = 0; Row < CurrentSize; ++Row)
 	{
-		for ( int Column = 0; Column < CurrentSize; ++Column )
+		for (int Column = 0; Column < CurrentSize; ++Column)
 		{
 			const int CurrentHealth = GetMask().GetCellHealth(Column, Row);
 			const bool bJustBroke = JustBroke(Column, Row);
-			if ( CurrentHealth <= 0 && !bJustBroke )
+			if (CurrentHealth <= 0 && !bJustBroke)
 			{
 				continue;
 			}
-			if ( MergeView && !bJustBroke )
+			if (MergeView && !bJustBroke)
 			{
 				continue;
 			}
@@ -296,26 +296,26 @@ void Wall::Redraw()
 			CellSprite->setPosition((Column + 0.5f) * CellWidth, (Row + 0.5f) * CellHeight);
 			// A pixel of overlap hides the seams the camera's fractional positions open between cell sprites.
 			CellSprite->setScale((CellWidth + 1.0f) / CellWidth, (CellHeight + 1.0f) / CellHeight);
-			if ( EdgeBleedOpacity > 0.0f && !bJustBroke )
+			if (EdgeBleedOpacity > 0.0f && !bJustBroke)
 			{
 				// A see-through copy one texel larger each way pokes past the block, so neighbouring blocks overlap softly.
 				auto Bleed = cocos2d::Sprite::createWithTexture(CurrentSprite->getTexture(), Part);
 				Bleed->setPosition(CellSprite->getPosition());
 				Bleed->setScale((CellWidth + 2.0f) / CellWidth, (CellHeight + 2.0f) / CellHeight);
 				Bleed->setOpacity(static_cast<uint8_t>(EdgeBleedOpacity * 255.0f));
-				if ( CurrentHealth < GetMask().GetFullCellHealth() )
+				if (CurrentHealth < GetMask().GetFullCellHealth())
 				{
 					Bleed->setColor(DamagedCellColor);
 				}
 				CurrentSprite->addChild(Bleed, -1, CellSpriteTag);
 			}
-			if ( bJustBroke )
+			if (bJustBroke)
 			{
 				CurrentSprite->addChild(CellSprite);
 				ThrowDebris(*CellSprite);
 				continue;
 			}
-			if ( CurrentHealth < GetMask().GetFullCellHealth() )
+			if (CurrentHealth < GetMask().GetFullCellHealth())
 			{
 				CellSprite->setColor(DamagedCellColor);
 			}
@@ -328,7 +328,7 @@ void Wall::ThrowDebris(cocos2d::Sprite& InCell)
 {
 	cocos2d::Node* const Owner = InCell.getParent();
 	cocos2d::Node* const Layer = Owner ? Owner->getParent() : nullptr;
-	if ( !Layer )
+	if (!Layer)
 	{
 		InCell.removeFromParent();
 		return;
@@ -348,7 +348,7 @@ void Wall::ThrowDebris(cocos2d::Sprite& InCell)
 	Outward = Outward.isZero() ? Around : Outward.getNormalized();
 	Outward.rotate(cocos2d::Vec2::ZERO, cocos2d::random(-0.6f, 0.6f));
 	const float Distance = DebrisDistance * cocos2d::random(0.6f, 1.0f);
-	if ( cocos2d::random(0.0f, 1.0f) < BigPieceChance )
+	if (cocos2d::random(0.0f, 1.0f) < BigPieceChance)
 	{
 		ThrowBigPiece(InCell, Position, Outward);
 	}
@@ -378,7 +378,7 @@ void Wall::ThrowBigPiece(cocos2d::Sprite& InCell, const cocos2d::Vec2& InPositio
 	const cocos2d::Rect Part(Cell.origin.x, Cell.origin.y, Cell.size.width * Shape.Columns, Cell.size.height * Shape.Rows);
 	cocos2d::Sprite* const Piece = cocos2d::Sprite::createWithTexture(InCell.getTexture(), Part);
 	cocos2d::Node* const Layer = InCell.getParent();
-	if ( !Piece || !Layer )
+	if (!Piece || !Layer)
 	{
 		return;
 	}
@@ -399,35 +399,35 @@ void Wall::ThrowBigPiece(cocos2d::Sprite& InCell, const cocos2d::Vec2& InPositio
 
 void Wall::OnKilled()
 {
-	if ( MergeView )
+	if (MergeView)
 	{
 		UpdateMergeView();
 	}
 	auto CurrentVisualNode = GetVisualNode();
-	if ( CurrentVisualNode )
+	if (CurrentVisualNode)
 	{
-		while ( auto* const Cell = static_cast<cocos2d::Sprite*>(CurrentVisualNode->getChildByTag(CellSpriteTag)) )
+		while (auto* const Cell = static_cast<cocos2d::Sprite*>(CurrentVisualNode->getChildByTag(CellSpriteTag)))
 		{
 			Cell->setTag(cocos2d::Node::INVALID_TAG);
 			ThrowDebris(*Cell);
 		}
-		if ( bBreakBlast || IsExplosive() )
+		if (bBreakBlast || IsExplosive())
 		{
 			effects::Explosion(CurrentVisualNode->getParent(), CurrentVisualNode->getPosition(), IsExplosive());
 		}
 	}
-	if ( CurrentVisualNode && IsExplosive() )
+	if (CurrentVisualNode && IsExplosive())
 	{
 		const cocos2d::Vec2 Center = CurrentVisualNode->getPosition();
 		TArray<Tank*> Victims;
 		GameContext::Get<ObjectsFactory>().ForEachObject<Tank>([&](Tank& InTank)
 		{
-			if ( !InTank.IsDestroying() && InTank.GetVisualNode() && InTank.GetVisualNode()->getPosition().distance(Center) <= BlastRadius )
+			if (!InTank.IsDestroying() && InTank.GetVisualNode() && InTank.GetVisualNode()->getPosition().distance(Center) <= BlastRadius)
 			{
 				Victims.PushBack(&InTank);
 			}
 		});
-		for ( Tank* const Victim : Victims )
+		for (Tank* const Victim : Victims)
 		{
 			Victim->ApplyDamage(BlastDamage, ETeam::Neutral);
 		}

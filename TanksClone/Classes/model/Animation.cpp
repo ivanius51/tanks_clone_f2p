@@ -17,16 +17,16 @@ namespace
 	{
 		constexpr float N = 7.5625f;
 		constexpr float D = 2.75f;
-		if ( InTime < 1.0f / D )
+		if (InTime < 1.0f / D)
 		{
 			return N * InTime * InTime;
 		}
-		if ( InTime < 2.0f / D )
+		if (InTime < 2.0f / D)
 		{
 			InTime -= 1.5f / D;
 			return N * InTime * InTime + 0.75f;
 		}
-		if ( InTime < 2.5f / D )
+		if (InTime < 2.5f / D)
 		{
 			InTime -= 2.25f / D;
 			return N * InTime * InTime + 0.9375f;
@@ -54,9 +54,9 @@ bool EnumFromName(const std::string_view InName, Easing& OutEasing)
 		{ "sine_in", Easing::SineIn }, { "sine_out", Easing::SineOut }, { "sine_in_out", Easing::SineInOut },
 		{ "bounce_in", Easing::BounceIn }, { "bounce_out", Easing::BounceOut }, { "bounce_in_out", Easing::BounceInOut },
 		{ "elastic_out", Easing::ElasticOut } } };
-	for ( const Named& Current : Names )
+	for (const Named& Current : Names)
 	{
-		if ( Current.Name == InName )
+		if (Current.Name == InName)
 		{
 			OutEasing = Current.Value;
 			return true;
@@ -67,13 +67,13 @@ bool EnumFromName(const std::string_view InName, Easing& OutEasing)
 
 bool EnumFromName(const std::string_view InName, AnimProperty& OutProperty)
 {
-	if ( InName == "alpha" ) { OutProperty = AnimProperty::Alpha; return true; }
-	if ( InName == "scale" ) { OutProperty = AnimProperty::Scale; return true; }
-	if ( InName == "scale_x" ) { OutProperty = AnimProperty::ScaleX; return true; }
-	if ( InName == "scale_y" ) { OutProperty = AnimProperty::ScaleY; return true; }
-	if ( InName == "rotation" ) { OutProperty = AnimProperty::Rotation; return true; }
-	if ( InName == "move_x" ) { OutProperty = AnimProperty::MoveX; return true; }
-	if ( InName == "move_y" ) { OutProperty = AnimProperty::MoveY; return true; }
+	if (InName == "alpha") { OutProperty = AnimProperty::Alpha; return true; }
+	if (InName == "scale") { OutProperty = AnimProperty::Scale; return true; }
+	if (InName == "scale_x") { OutProperty = AnimProperty::ScaleX; return true; }
+	if (InName == "scale_y") { OutProperty = AnimProperty::ScaleY; return true; }
+	if (InName == "rotation") { OutProperty = AnimProperty::Rotation; return true; }
+	if (InName == "move_x") { OutProperty = AnimProperty::MoveX; return true; }
+	if (InName == "move_y") { OutProperty = AnimProperty::MoveY; return true; }
 	return false;
 }
 
@@ -89,7 +89,7 @@ float ApplyEasing(const Easing InEasing, const float InTime)
 {
 	const float T = std::clamp(InTime, 0.0f, 1.0f);
 	constexpr float InOutOvershoot = BackOvershoot * 1.525f;
-	switch ( InEasing )
+	switch (InEasing)
 	{
 		case Easing::In: return T * T;
 		case Easing::Out: return 1.0f - (1.0f - T) * (1.0f - T);
@@ -102,7 +102,7 @@ float ApplyEasing(const Easing InEasing, const float InTime)
 		}
 		case Easing::BackInOut:
 		{
-			if ( T < 0.5f )
+			if (T < 0.5f)
 			{
 				const float U = 2.0f * T;
 				return (U * U * ((InOutOvershoot + 1.0f) * U - InOutOvershoot)) / 2.0f;
@@ -117,7 +117,7 @@ float ApplyEasing(const Easing InEasing, const float InTime)
 		case Easing::BounceOut: return BounceOut(T);
 		case Easing::BounceInOut: return T < 0.5f ? (1.0f - BounceOut(1.0f - 2.0f * T)) / 2.0f : (1.0f + BounceOut(2.0f * T - 1.0f)) / 2.0f;
 		case Easing::ElasticOut:
-			if ( T <= 0.0f || T >= 1.0f )
+			if (T <= 0.0f || T >= 1.0f)
 			{
 				return T;
 			}
@@ -128,7 +128,7 @@ float ApplyEasing(const Easing InEasing, const float InTime)
 
 bool AnimStep::FromConfig(const IConfigNode& InNode)
 {
-	if ( !InNode.TryRead("property", Property) )
+	if (!InNode.TryRead("property", Property))
 	{
 		return false;
 	}
@@ -150,10 +150,10 @@ AnimationDef AnimationDef::FromConfig(const IConfigNode& InNode, const std::stri
 	InNode.TryRead("loop", Result.bLoop);
 	InNode.TryRead("ping_pong", Result.bPingPong);
 	const IConfigNode* const Steps = InNode.FindChild("steps");
-	for ( std::size_t Index = 0; Steps && Index < Steps->GetItemCount(); ++Index )
+	for (std::size_t Index = 0; Steps && Index < Steps->GetItemCount(); ++Index)
 	{
 		AnimStep Step;
-		if ( Step.FromConfig(*Steps->GetItem(Index)) )
+		if (Step.FromConfig(*Steps->GetItem(Index)))
 		{
 			Result.Steps.PushBack(Step);
 		}
@@ -172,13 +172,13 @@ AnimationPlayer::AnimationPlayer(const AnimationDef& InDef)
 	std::array<float, 7> Last{};
 	std::array<bool, 7> bTouched{};
 	float Cursor = 0.0f;
-	for ( const AnimStep& Current : InDef.Steps )
+	for (const AnimStep& Current : InDef.Steps)
 	{
 		Resolved Item;
 		Item.Step = Current;
 		Item.Start = InDef.bSequence ? Cursor + Current.Delay : Current.Delay;
 		const std::size_t Slot = static_cast<std::size_t>(Current.Property);
-		if ( !Current.bHasFrom )
+		if (!Current.bHasFrom)
 		{
 			Item.Step.From = bTouched[Slot] ? Last[Slot] : Identity(Current.Property);
 			Item.Step.bHasFrom = true;
@@ -195,7 +195,7 @@ AnimationPlayer::AnimationPlayer(const AnimationDef& InDef)
 void AnimationPlayer::Advance(const float InDelta)
 {
 	Time += std::max(InDelta, 0.0f);
-	if ( !bLoop && Time > Total )
+	if (!bLoop && Time > Total)
 	{
 		Time = Total;
 	}
@@ -223,11 +223,11 @@ float AnimationPlayer::GetTotalTime() const
 
 float AnimationPlayer::LocalTime() const
 {
-	if ( !bLoop || Total <= 0.0f )
+	if (!bLoop || Total <= 0.0f)
 	{
 		return Time;
 	}
-	if ( bPingPong )
+	if (bPingPong)
 	{
 		const float Phase = std::fmod(Time, 2.0f * Total);
 		return Phase <= Total ? Phase : 2.0f * Total - Phase;
@@ -237,7 +237,7 @@ float AnimationPlayer::LocalTime() const
 
 void AnimationPlayer::Apply(AnimationValues& OutValues, const AnimProperty InProperty, const float InValue)
 {
-	switch ( InProperty )
+	switch (InProperty)
 	{
 		case AnimProperty::Alpha: OutValues.Alpha = InValue; break;
 		case AnimProperty::Scale: OutValues.ScaleX = OutValues.ScaleY = InValue; break;
@@ -253,9 +253,9 @@ AnimationValues AnimationPlayer::Sample() const
 {
 	AnimationValues Values;
 	const float Now = LocalTime();
-	for ( const Resolved& Current : Steps )
+	for (const Resolved& Current : Steps)
 	{
-		if ( Now < Current.Start )
+		if (Now < Current.Start)
 		{
 			continue;
 		}

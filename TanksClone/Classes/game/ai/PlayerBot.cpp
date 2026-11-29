@@ -36,7 +36,7 @@ PlayerBot::PlayerBot()
 void PlayerBot::Update(const float InDelta)
 {
 	Tank* Player = FindDrivablePlayer();
-	if ( !Player )
+	if (!Player)
 	{
 		return;
 	}
@@ -45,7 +45,7 @@ void PlayerBot::Update(const float InDelta)
 
 	BlockedTimer = Player->IsBlocked() ? BlockedTimer + InDelta : 0.0f;
 	ThinkTimer -= InDelta;
-	if ( ThinkTimer <= 0.0f || BlockedTimer > Settings.GetStuckTime() )
+	if (ThinkTimer <= 0.0f || BlockedTimer > Settings.GetStuckTime())
 	{
 		Think();
 		ThinkTimer = Settings.GetThinkInterval();
@@ -53,7 +53,7 @@ void PlayerBot::Update(const float InDelta)
 	}
 
 	// Something in the way (usually a brick wall): shoot it.
-	if ( Player->IsBlocked() )
+	if (Player->IsBlocked())
 	{
 		Player->Shoot();
 	}
@@ -64,17 +64,17 @@ void PlayerBot::Update(const float InDelta)
 void PlayerBot::ShootWhenLinedUp(Tank& InPlayer)
 {
 	const Tank* Enemy = AiQueries::FindNearestEnemy(PositionOf(InPlayer));
-	if ( !Enemy )
+	if (!Enemy)
 	{
 		return;
 	}
 	const cocos2d::Vec2 Delta = PositionOf(*Enemy) - PositionOf(InPlayer);
 	const cocos2d::Vec2& Direction = InPlayer.GetDirection();
-	if ( Delta.dot(Direction) > 0.0f && std::fabs(Delta.cross(Direction)) < Settings.GetAimTolerance() )
+	if (Delta.dot(Direction) > 0.0f && std::fabs(Delta.cross(Direction)) < Settings.GetAimTolerance())
 	{
 		InPlayer.Shoot();
 	}
-	if ( Delta.length() < Settings.GetAbilityRange() )
+	if (Delta.length() < Settings.GetAbilityRange())
 	{
 		InPlayer.UseSecondaryAbility();
 	}
@@ -85,11 +85,11 @@ void PlayerBot::ChooseWeapon(Tank& InPlayer)
 	const bool bUsesAmmo = InPlayer.GetActiveWeapon().bUsesAmmo;
 	const bool bOutOfShells = bUsesAmmo && !InPlayer.CanFireActiveWeapon();
 	const bool bShellsBack = !bUsesAmmo && InPlayer.GetAmmo() > 0;
-	if ( bOutOfShells || bShellsBack )
+	if (bOutOfShells || bShellsBack)
 	{
 		InPlayer.SwitchWeapon();
 	}
-	if ( !InPlayer.GetActiveWeapon().bUsesAmmo )
+	if (!InPlayer.GetActiveWeapon().bUsesAmmo)
 	{
 		bUsedFreeWeapon = true;
 	}
@@ -118,7 +118,7 @@ void PlayerBot::SetSettings(const PlayerBotSettings& InSettings)
 void PlayerBot::Think()
 {
 	Tank* Player = FindDrivablePlayer();
-	if ( !Player )
+	if (!Player)
 	{
 		return;
 	}
@@ -139,7 +139,7 @@ ECommandType PlayerBot::ChooseMoveWithoutEnemies(const Tank& InPlayer) const
 
 ECommandType PlayerBot::ChooseMoveTowards(const Tank& InPlayer, const cocos2d::Vec2& InDelta) const
 {
-	if ( InPlayer.IsBlocked() )
+	if (InPlayer.IsBlocked())
 	{
 		return AiQueries::RandomMove();
 	}
@@ -147,14 +147,14 @@ ECommandType PlayerBot::ChooseMoveTowards(const Tank& InPlayer, const cocos2d::V
 	const float AimTolerance = Settings.GetAimTolerance();
 	const bool bLinedUpVertically = std::fabs(InDelta.x) < AimTolerance;
 	const bool bLinedUpHorizontally = std::fabs(InDelta.y) < AimTolerance;
-	if ( !bLinedUpVertically && !bLinedUpHorizontally )
+	if (!bLinedUpVertically && !bLinedUpHorizontally)
 	{
 		return AiQueries::MoveAlongMinorAxis(InDelta);
 	}
 
 	const cocos2d::Vec2 Wanted = AxisTowards(InDelta, bLinedUpVertically);
 	const bool bFacesEnemy = InPlayer.GetDirection().dot(Wanted) > Settings.GetFacingAlignment();
-	if ( bFacesEnemy && InDelta.length() < Settings.GetHoldDistance() )
+	if (bFacesEnemy && InDelta.length() < Settings.GetHoldDistance())
 	{
 		return ECommandType::Stop;
 	}

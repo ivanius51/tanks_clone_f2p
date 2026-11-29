@@ -65,7 +65,7 @@ namespace
 		Module.SizeOfStruct = sizeof(Module);
 		const char* ModuleName = SymGetModuleInfo64(InProcess, InAddress, &Module) ? Module.ModuleName : "?";
 		DWORD64 Offset = 0;
-		if ( !SymFromAddr(InProcess, InAddress, &Offset, Symbol) )
+		if (!SymFromAddr(InProcess, InAddress, &Offset, Symbol))
 		{
 			std::snprintf(Line.data(), Line.size(), "  %s!0x%llx\n", ModuleName, InAddress);
 			return Line.data();
@@ -73,7 +73,7 @@ namespace
 		IMAGEHLP_LINE64 SourceLine = {};
 		SourceLine.SizeOfStruct = sizeof(SourceLine);
 		DWORD LineOffset = 0;
-		if ( SymGetLineFromAddr64(InProcess, InAddress, &LineOffset, &SourceLine) )
+		if (SymGetLineFromAddr64(InProcess, InAddress, &LineOffset, &SourceLine))
 		{
 			std::snprintf(Line.data(), Line.size(), "  %s!%s+0x%llx (%s:%lu)\n", ModuleName, Symbol->Name, Offset, SourceLine.FileName, SourceLine.LineNumber);
 		}
@@ -99,10 +99,10 @@ namespace
 		Frame.AddrPC.Mode = Frame.AddrFrame.Mode = Frame.AddrStack.Mode = AddrModeFlat;
 
 		std::string Result;
-		for ( int Index = 0; Index < MaxFrames; ++Index )
+		for (int Index = 0; Index < MaxFrames; ++Index)
 		{
-			if ( !StackWalk64(IMAGE_FILE_MACHINE_I386, Process, GetCurrentThread(), &Frame, &Context, nullptr,
-				SymFunctionTableAccess64, SymGetModuleBase64, nullptr) || Frame.AddrPC.Offset == 0 )
+			if (!StackWalk64(IMAGE_FILE_MACHINE_I386, Process, GetCurrentThread(), &Frame, &Context, nullptr,
+				SymFunctionTableAccess64, SymGetModuleBase64, nullptr) || Frame.AddrPC.Offset == 0)
 			{
 				break;
 			}
@@ -114,7 +114,7 @@ namespace
 	void WriteMinidump(const std::string& InPath, EXCEPTION_POINTERS* const InException)
 	{
 		const HANDLE File = CreateFileW(ToWide(InPath).c_str(), GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
-		if ( File == INVALID_HANDLE_VALUE )
+		if (File == INVALID_HANDLE_VALUE)
 		{
 			return;
 		}
@@ -139,7 +139,7 @@ namespace
 
 	[[noreturn]] void ReportAndExit(const std::string& InReason, EXCEPTION_POINTERS* const InException)
 	{
-		if ( GState.bReporting )
+		if (GState.bReporting)
 		{
 			TerminateProcess(GetCurrentProcess(), CrashReporter::CrashExitCode);
 		}
@@ -153,18 +153,18 @@ namespace
 		const std::string BasePath = GState.Folder + MakeBaseName();
 		std::ofstream(ToWide(BasePath + ".txt")) << Report;
 		WriteMinidump(BasePath + ".dmp", InException);
-		if ( !GState.ExtraReportFile.empty() )
+		if (!GState.ExtraReportFile.empty())
 		{
 			std::ofstream(GState.ExtraReportFile) << (GState.PrefixText ? *GState.PrefixText : std::string()) << Report << "\nTOTAL: FAILED (crash)\n";
 		}
-		if ( GState.bShowMessage )
+		if (GState.bShowMessage)
 		{
 			const std::wstring Message = L"The game crashed. A report was saved to:\n" + ToWide(BasePath) + L".txt";
 			MessageBoxW(nullptr, Message.c_str(), L"TanksClone", MB_OK | MB_ICONERROR | MB_TOPMOST);
 		}
 		// TerminateProcess skips DLL detach: the engine is in an unknown state after the crash.
 		TerminateProcess(GetCurrentProcess(), CrashReporter::CrashExitCode);
-		for ( ;; )
+		for (;;)
 		{
 		}
 	}
@@ -210,7 +210,7 @@ void CrashReporter::Install(const std::string& InFolder, const bool bInShowMessa
 {
 #if (CC_TARGET_PLATFORM == CC_PLATFORM_WIN32)
 	GState.Folder = InFolder.empty() ? GetDefaultFolder() : InFolder;
-	if ( GState.Folder.back() != '\\' && GState.Folder.back() != '/' )
+	if (GState.Folder.back() != '\\' && GState.Folder.back() != '/')
 	{
 		GState.Folder += '\\';
 	}

@@ -29,17 +29,17 @@ void MusicDirector::PlayTrack(const std::string& InTrack)
 void MusicDirector::Request(const MusicMood InMood, const bool bInNewTrack)
 {
 	const bool bInGame = InMood == MusicMood::Calm || InMood == MusicMood::Intense;
-	if ( bPinned && bInGame && !bInNewTrack )
+	if (bPinned && bInGame && !bInNewTrack)
 	{
 		return;
 	}
 	bPinned = false;
 	Pending = InMood;
-	if ( InMood == Mood && !bInNewTrack )
+	if (InMood == Mood && !bInNewTrack)
 	{
 		return;
 	}
-	if ( Mood == MusicMood::Intense && InMood == MusicMood::Calm && IntenseTime < Settings.MinIntenseSeconds && !bInNewTrack )
+	if (Mood == MusicMood::Intense && InMood == MusicMood::Calm && IntenseTime < Settings.MinIntenseSeconds && !bInNewTrack)
 	{
 		return;
 	}
@@ -50,10 +50,10 @@ void MusicDirector::Request(const MusicMood InMood, const bool bInNewTrack)
 
 void MusicDirector::Update(const float InDelta)
 {
-	if ( Mood == MusicMood::Intense )
+	if (Mood == MusicMood::Intense)
 	{
 		IntenseTime += InDelta;
-		if ( Pending != MusicMood::Intense && IntenseTime >= Settings.MinIntenseSeconds )
+		if (Pending != MusicMood::Intense && IntenseTime >= Settings.MinIntenseSeconds)
 		{
 			Request(Pending);
 		}
@@ -61,7 +61,7 @@ void MusicDirector::Update(const float InDelta)
 	const float Step = Settings.FadeSeconds > 0.0f ? InDelta / Settings.FadeSeconds : 1.0f;
 	Current.Volume = StepTowards(Current.Volume, Current.Target, Step);
 	Previous.Volume = StepTowards(Previous.Volume, Previous.Target, Step);
-	if ( Previous.Volume <= 0.0f )
+	if (Previous.Volume <= 0.0f)
 	{
 		Previous = MusicVoice();
 	}
@@ -89,12 +89,12 @@ const MusicSettings& MusicDirector::GetSettings() const
 
 void MusicDirector::Switch(const std::string& InTrack)
 {
-	if ( InTrack == Current.Track && !InTrack.empty() )
+	if (InTrack == Current.Track && !InTrack.empty())
 	{
 		Current.Target = 1.0f;
 		return;
 	}
-	if ( !Current.Track.empty() )
+	if (!Current.Track.empty())
 	{
 		Previous = Current;
 		Previous.Target = 0.0f;
@@ -108,7 +108,7 @@ std::string MusicDirector::NextTrack(const MusicMood InMood)
 {
 	const TArray<std::string>& Tracks = InMood == MusicMood::Intense ? Settings.IntenseTracks
 		: InMood == MusicMood::Menu ? Settings.MenuTracks : Settings.CalmTracks;
-	if ( Tracks.IsEmpty() )
+	if (Tracks.IsEmpty())
 	{
 		return std::string();
 	}

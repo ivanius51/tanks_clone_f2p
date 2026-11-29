@@ -27,7 +27,7 @@ namespace
 	template <typename T>
 	void Shuffle(TArray<T>& InItems)
 	{
-		for ( int Index = static_cast<int>(InItems.Size()) - 1; Index > 0; --Index )
+		for (int Index = static_cast<int>(InItems.Size()) - 1; Index > 0; --Index)
 		{
 			std::swap(InItems[Index], InItems[model::GameRandom().Int(0, Index)]);
 		}
@@ -41,7 +41,7 @@ EnemySpawner::EnemySpawner(cocos2d::Node* const InWorld, const cocos2d::Rect& In
 	, Level(InLevel)
 	, Points(InPoints)
 {
-	if ( Level.Waves.IsEmpty() )
+	if (Level.Waves.IsEmpty())
 	{
 		CurrentState = State::Done;
 	}
@@ -69,13 +69,13 @@ bool EnemySpawner::IsDone() const
 
 void EnemySpawner::SendReplacement()
 {
-	if ( Points.IsEmpty() || Level.Waves.IsEmpty() )
+	if (Points.IsEmpty() || Level.Waves.IsEmpty())
 	{
 		return;
 	}
 	const auto PointIt = Points.begin() + model::GameRandom().Int(0, static_cast<int>(Points.Size()) - 1);
 	Queue.PushBack(PointIt->Key);
-	if ( CurrentState != State::Spawning )
+	if (CurrentState != State::Spawning)
 	{
 		WaveIndex = std::min(WaveIndex, Level.Waves.Size() - 1);
 		CurrentState = State::Spawning;
@@ -90,7 +90,7 @@ int EnemySpawner::GetWaveCount() const
 
 void EnemySpawner::Update(const float InDelta)
 {
-	if ( CurrentState == State::Done )
+	if (CurrentState == State::Done)
 	{
 		return;
 	}
@@ -98,28 +98,28 @@ void EnemySpawner::Update(const float InDelta)
 	const Wave& CurrentWave = Level.Waves[WaveIndex];
 	Timer += InDelta;
 
-	switch ( CurrentState )
+	switch (CurrentState)
 	{
 		case State::Delay:
-			if ( Timer >= CurrentWave.Delay )
+			if (Timer >= CurrentWave.Delay)
 			{
 				StartWave();
 			}
 			break;
 
 		case State::Spawning:
-			if ( Queue.IsEmpty() && Pending == 0 )
+			if (Queue.IsEmpty() && Pending == 0)
 			{
 				CurrentState = State::WaitClear;
 			}
-			else if ( Timer >= CurrentWave.Interval && !Queue.IsEmpty() && CountAliveEnemies() + Pending < CurrentWave.MaxAlive )
+			else if (Timer >= CurrentWave.Interval && !Queue.IsEmpty() && CountAliveEnemies() + Pending < CurrentWave.MaxAlive)
 			{
 				TrySpawnNext();
 			}
 			break;
 
 		case State::WaitClear:
-			if ( CountAliveEnemies() == 0 && Pending == 0 )
+			if (CountAliveEnemies() == 0 && Pending == 0)
 			{
 				++WaveIndex;
 				Timer = 0.0f;
@@ -137,7 +137,7 @@ void EnemySpawner::StartWave()
 	const Wave& CurrentWave = Level.Waves[WaveIndex];
 
 	Queue.Clear();
-	for ( const auto& CurrentEntry : CurrentWave.Entries )
+	for (const auto& CurrentEntry : CurrentWave.Entries)
 	{
 		Queue.Insert(Queue.end(), std::max(0, CurrentEntry.Count), CurrentEntry.Spawner);
 	}
@@ -146,7 +146,7 @@ void EnemySpawner::StartWave()
 	CurrentState = State::Spawning;
 	Timer = CurrentWave.Interval; // the first enemy comes at once
 
-	if ( OnWaveStarted )
+	if (OnWaveStarted)
 	{
 		OnWaveStarted(static_cast<int>(WaveIndex) + 1, GetWaveCount());
 	}
@@ -158,7 +158,7 @@ void EnemySpawner::TrySpawnNext()
 
 	const auto& Pool = GetPool(CurrentSpawner);
 	const TArray<cocos2d::Vec2>* const SpawnerPoints = Points.Find(CurrentSpawner);
-	if ( Pool.IsEmpty() || !SpawnerPoints )
+	if (Pool.IsEmpty() || !SpawnerPoints)
 	{
 		model::Log::Error("EnemySpawner: spawner %c has nothing to send, skipped", CurrentSpawner);
 		Queue.PopBack();
@@ -168,9 +168,9 @@ void EnemySpawner::TrySpawnNext()
 	// Try the spawner's points in random order and take the first one that is free.
 	TArray<cocos2d::Vec2> CurrentPoints = *SpawnerPoints;
 	Shuffle(CurrentPoints);
-	for ( const auto& Point : CurrentPoints )
+	for (const auto& Point : CurrentPoints)
 	{
-		if ( IsReserved(Point) || !IsFree(Point) )
+		if (IsReserved(Point) || !IsFree(Point))
 		{
 			continue;
 		}
@@ -200,7 +200,7 @@ void EnemySpawner::FinishSpawn(const cocos2d::Vec2& InPoint, std::string_view In
 	Reserved.Erase(std::remove(Reserved.begin(), Reserved.end(), InPoint), Reserved.end());
 
 	// Something drove onto the point during the flash: this enemy comes later instead.
-	if ( !IsFree(InPoint) )
+	if (!IsFree(InPoint))
 	{
 		Queue.PushBack(InSpawner);
 		return;
@@ -211,7 +211,7 @@ void EnemySpawner::FinishSpawn(const cocos2d::Vec2& InPoint, std::string_view In
 const TArray<std::string>& EnemySpawner::GetPool(const char InSpawner)
 {
 	TArray<std::string>* const Found = Pools.Find(InSpawner);
-	if ( Found )
+	if (Found)
 	{
 		return *Found;
 	}
@@ -223,7 +223,7 @@ int EnemySpawner::CountAliveEnemies() const
 	int CurrentCount = 0;
 	GameContext::Get<ObjectsFactory>().ForEachObject<Tank>([&CurrentCount](Tank& InObject)
 	{
-		if ( InObject.GetTeam() == ETeam::Enemy && !InObject.IsDestroying() )
+		if (InObject.GetTeam() == ETeam::Enemy && !InObject.IsDestroying())
 		{
 			++CurrentCount;
 		}
@@ -245,7 +245,7 @@ bool EnemySpawner::IsFree(const cocos2d::Vec2& InPoint) const
 void EnemySpawner::SpawnAt(const cocos2d::Vec2& InPoint, std::string_view InEnemyId)
 {
 	const EnemyDef* Enemy = GameContext::Get<EnemyCatalog>().Find(InEnemyId);
-	if ( !Enemy )
+	if (!Enemy)
 	{
 		return;
 	}
@@ -254,7 +254,7 @@ void EnemySpawner::SpawnAt(const cocos2d::Vec2& InPoint, std::string_view InEnem
 	Overrides.InsertOrAssign("position", model::JsonValue(model::Vec2f{ InPoint.x, InPoint.y }));
 
 	auto CurrentTank = GameContext::Get<ObjectsFactory>().CreateFromConfig<Tank>(Enemy->ConfigId.View(), World, Overrides);
-	if ( !CurrentTank )
+	if (!CurrentTank)
 	{
 		return;
 	}
@@ -262,7 +262,7 @@ void EnemySpawner::SpawnAt(const cocos2d::Vec2& InPoint, std::string_view InEnem
 	++Spawned;
 	CurrentTank->SetBounds(Bounds);
 	CurrentTank->TurnTo(DownDegrees); // enemies come from the top
-	if ( OnSpawned )
+	if (OnSpawned)
 	{
 		OnSpawned(*CurrentTank);
 	}

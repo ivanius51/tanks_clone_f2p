@@ -25,7 +25,7 @@ CocosClockDriver::~CocosClockDriver()
 
 void CocosClockDriver::update(const float InDelta)
 {
-	if ( !bBudgetRead && GameContext::Get<ConfigReader>().HasConfig(ResourcesConfig) )
+	if (!bBudgetRead && GameContext::Get<ConfigReader>().HasConfig(ResourcesConfig))
 	{
 		const float BudgetMilliseconds = GameContext::Get<ConfigReader>().GetConfig(ResourcesConfig).GetValueOr("tick_budget_ms", 12.0f);
 		TickBudget = std::chrono::microseconds(static_cast<long long>(std::max(0.5f, BudgetMilliseconds) * 1000.0f));

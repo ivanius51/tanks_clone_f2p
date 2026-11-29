@@ -14,7 +14,7 @@ void EnemyCatalog::Init()
 {
 	Enemies.Clear();
 
-	for ( const auto& CurrentConfigId : config_refs::ListGroup(ids::config_groups::Enemies) )
+	for (const auto& CurrentConfigId : config_refs::ListGroup(ids::config_groups::Enemies))
 	{
 		Enemies.Add(EnemyCatalogLoader::ReadEnemy(GameContext::Get<ConfigReader>().GetConfig(CurrentConfigId), CurrentConfigId));
 	}
@@ -33,9 +33,9 @@ const EnemyDef* EnemyCatalog::Find(std::string_view InId) const
 TArray<const EnemyDef*> EnemyCatalog::GetByType(const EEnemyType InType) const
 {
 	TArray<const EnemyDef*> Result;
-	for ( const auto& Enemy : Enemies.GetAll() )
+	for (const auto& Enemy : Enemies.GetAll())
 	{
-		if ( Enemy.Kind == InType )
+		if (Enemy.Kind == InType)
 		{
 			Result.PushBack(&Enemy);
 		}

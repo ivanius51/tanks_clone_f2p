@@ -65,7 +65,7 @@ namespace
 	void DrawArc(cocos2d::DrawNode* const InNode, const float InRadius, const float InFrom, const float InTo, const float InWidth, const model::Color& InColor)
 	{
 		const int Pieces = std::max(1, static_cast<int>((InTo - InFrom) / ArcPieceAngle));
-		for ( int Piece = 0; Piece < Pieces; ++Piece )
+		for (int Piece = 0; Piece < Pieces; ++Piece)
 		{
 			const float A = InFrom + (InTo - InFrom) * Piece / Pieces;
 			const float B = InFrom + (InTo - InFrom) * (Piece + 1) / Pieces;
@@ -78,7 +78,7 @@ namespace
 		const float Radius = Layout().NodeSize / 2 + Layout().RingGap + Layout().RingWidth / 2;
 		const float Segment = FullTurn / std::max(InMaxLevel, 1);
 		const float Gap = InMaxLevel > 1 ? Layout().RingSegmentGap : 0.0f;
-		for ( int Index = 0; Index < InMaxLevel; ++Index )
+		for (int Index = 0; Index < InMaxLevel; ++Index)
 		{
 			DrawArc(InNode, Radius, Index * Segment + Gap / 2, (Index + 1) * Segment - Gap / 2, Layout().RingWidth,
 				Index < InLevel ? Layout().RingFull : Layout().RingEmpty);
@@ -96,7 +96,7 @@ namespace
 	{
 		const cocos2d::Vec2 Direction = (InTo - InFrom).getNormalized();
 		const float Length = InFrom.distance(InTo);
-		for ( float Start = 0.0f; Start < Length; Start += DashLength + DashGap )
+		for (float Start = 0.0f; Start < Length; Start += DashLength + DashGap)
 		{
 			InNode->drawSegment(InFrom + Direction * Start, InFrom + Direction * std::min(Start + DashLength, Length), Layout().LinkWidth / 2, ToFill(InColor));
 		}
@@ -133,7 +133,7 @@ cocos2d::Scene* UpgradesScene::CreateScene()
 
 bool UpgradesScene::init()
 {
-	if ( !Scene::init() )
+	if (!Scene::init())
 	{
 		return false;
 	}
@@ -158,11 +158,11 @@ void UpgradesScene::BuildBlueprint()
 	const float Step = std::max(Layout().GridStep, 1.0f);
 	const int Major = std::max(Layout().GridMajorEvery, 1);
 	const int FirstLine = static_cast<int>(std::floor(Low / Step));
-	for ( int Line = FirstLine; Line * Step <= Layout().PanelX; ++Line )
+	for (int Line = FirstLine; Line * Step <= Layout().PanelX; ++Line)
 	{
 		Paper->drawLine(cocos2d::Vec2(Line * Step, Low), cocos2d::Vec2(Line * Step, Top), ToFill(Line % Major ? Layout().GridColor : Layout().GridMajorColor));
 	}
-	for ( int Line = FirstLine; Line * Step <= Top; ++Line )
+	for (int Line = FirstLine; Line * Step <= Top; ++Line)
 	{
 		Paper->drawLine(cocos2d::Vec2(Low, Line * Step), cocos2d::Vec2(Layout().PanelX, Line * Step), ToFill(Line % Major ? Layout().GridColor : Layout().GridMajorColor));
 	}
@@ -171,9 +171,9 @@ void UpgradesScene::BuildBlueprint()
 	addChild(Paper);
 	addChild(widgets::CreateControlHints(true), 50);
 
-	for ( const viewmodel::UpgradeViewLayout& View : Layout().Views )
+	for (const viewmodel::UpgradeViewLayout& View : Layout().Views)
 	{
-		if ( auto Drawing = widgets::CreateFrameSprite(View.Frame) )
+		if (auto Drawing = widgets::CreateFrameSprite(View.Frame))
 		{
 			Drawing->setPosition(ToCocos(View.Center));
 			Drawing->setScale(View.Width / std::max(Drawing->getContentSize().width, 1.0f));
@@ -212,12 +212,12 @@ UpgradesScene::NodeView UpgradesScene::CreateNodeView(const std::string& InIcon,
 void UpgradesScene::BuildTree()
 {
 	TArray<model::UpgradeTreeNode> Placed;
-	for ( const UpgradeDef& Upgrade : Shop().GetUpgrades() )
+	for (const UpgradeDef& Upgrade : Shop().GetUpgrades())
 	{
 		Placed.PushBack({ Upgrade.Id, Upgrade.Branch, Upgrade.Step, Upgrade.Requires });
 	}
 	Tree.SetBranches(Layout().Branches);
-	for ( const FPersistentString Id : Tree.Build(Placed) )
+	for (const FPersistentString Id : Tree.Build(Placed))
 	{
 		model::Log::Info("Upgrades: %s has no branch on the tree screen", std::string(Id.View()).c_str());
 	}
@@ -229,12 +229,12 @@ void UpgradesScene::BuildTree()
 	FocusRing = cocos2d::DrawNode::create();
 	addChild(FocusRing, 4);
 
-	for ( int Index = 0; Index < Tree.GetNodeCount(); ++Index )
+	for (int Index = 0; Index < Tree.GetNodeCount(); ++Index)
 	{
 		const UpgradeDef* Upgrade = nullptr;
-		for ( const UpgradeDef& Candidate : Shop().GetUpgrades() )
+		for (const UpgradeDef& Candidate : Shop().GetUpgrades())
 		{
-			if ( Candidate.Id == Tree.GetId(Index) )
+			if (Candidate.Id == Tree.GetId(Index))
 			{
 				Upgrade = &Candidate;
 			}
@@ -248,11 +248,11 @@ void UpgradesScene::BuildWeaponTabs()
 {
 	const ConfigReader& Reader = GameContext::Get<ConfigReader>();
 	const TankDef Player = TankLoader::ReadTank(Reader.GetConfig(config_refs::ResolveId(ids::configs::PlayerTank)));
-	for ( const WeaponDef& Weapon : Player.Weapons )
+	for (const WeaponDef& Weapon : Player.Weapons)
 	{
 		const auto& Branches = Layout().Branches;
 		const bool bHasBranch = std::any_of(Branches.begin(), Branches.end(), [&Weapon](const model::UpgradeBranch& InBranch) { return InBranch.Id == Weapon.Id.View(); });
-		if ( bHasBranch )
+		if (bHasBranch)
 		{
 			WeaponTabs.PushBack({ std::string(Weapon.Id.View()), std::string(Weapon.NameKey.View()), std::string(Weapon.Icon.View()) });
 		}
@@ -261,12 +261,12 @@ void UpgradesScene::BuildWeaponTabs()
 
 void UpgradesScene::BuildTabs()
 {
-	for ( const viewmodel::UpgradeWeaponTab& Tab : WeaponTabs )
+	for (const viewmodel::UpgradeWeaponTab& Tab : WeaponTabs)
 	{
 		model::Vec2f Position;
-		for ( const model::UpgradeBranch& Branch : Layout().Branches )
+		for (const model::UpgradeBranch& Branch : Layout().Branches)
 		{
-			if ( Branch.Id == Tab.Branch )
+			if (Branch.Id == Tab.Branch)
 			{
 				Position = Branch.Origin;
 			}
@@ -276,7 +276,7 @@ void UpgradesScene::BuildTabs()
 		TabHomes.PushBack(ToCocos(Position));
 		Tabs.PushBack(View);
 	}
-	for ( int Tab = 0; Tab < static_cast<int>(Tabs.Size()); ++Tab )
+	for (int Tab = 0; Tab < static_cast<int>(Tabs.Size()); ++Tab)
 	{
 		Tabs[Tab].Root->setPosition(GetTabTarget(Tab));
 		Tabs[Tab].Root->setScale(WeaponTabs[Tab].Branch == SelectedWeapon ? 1.0f : 0.0f);
@@ -294,7 +294,7 @@ void UpgradesScene::SetWeaponsOpen(const bool bInOpen)
 	const float Seconds = Layout().WeaponsOpenSeconds;
 	WeaponsMoveLeft = Seconds + Layout().WeaponsStaggerSeconds * static_cast<float>(Tabs.Size());
 	scheduleUpdate();
-	for ( int Tab = 0; Tab < static_cast<int>(Tabs.Size()); ++Tab )
+	for (int Tab = 0; Tab < static_cast<int>(Tabs.Size()); ++Tab)
 	{
 		cocos2d::Node* const Root = Tabs[Tab].Root;
 		const bool bSelected = WeaponTabs[Tab].Branch == SelectedWeapon;
@@ -331,7 +331,7 @@ void UpgradesScene::AddInput()
 {
 	AddActionHandler(this, [this](const model::InputAction InAction)
 	{
-		switch ( InAction )
+		switch (InAction)
 		{
 			case model::InputAction::UiUp:
 				Move(model::Vec2f(0.0f, 1.0f));
@@ -358,18 +358,18 @@ void UpgradesScene::AddInput()
 	Touch->onTouchBegan = [this](cocos2d::Touch* const InTouch, cocos2d::Event*)
 	{
 		const int Index = FindNodeAt(convertToNodeSpace(InTouch->getLocation()));
-		if ( Index < 0 )
+		if (Index < 0)
 		{
 			return false;
 		}
-		if ( Index == Focused )
+		if (Index == Focused)
 		{
 			Confirm();
 		}
 		else
 		{
 			SetFocus(Index);
-			if ( IsTab(Index) )
+			if (IsTab(Index))
 			{
 				SetWeaponsOpen(false);
 			}
@@ -383,17 +383,17 @@ void UpgradesScene::Refresh()
 {
 	Links->clear();
 	DrawTabLinks();
-	for ( int Tab = 0; Tab < static_cast<int>(Tabs.Size()); ++Tab )
+	for (int Tab = 0; Tab < static_cast<int>(Tabs.Size()); ++Tab)
 	{
 		RefreshTab(Tab);
 	}
-	for ( int Index = 0; Index < Tree.GetNodeCount(); ++Index )
+	for (int Index = 0; Index < Tree.GetNodeCount(); ++Index)
 	{
 		RefreshNode(Index);
 	}
-	for ( const viewmodel::UpgradeWeaponTab& Tab : WeaponTabs )
+	for (const viewmodel::UpgradeWeaponTab& Tab : WeaponTabs)
 	{
-		if ( Tab.Branch == SelectedWeapon )
+		if (Tab.Branch == SelectedWeapon)
 		{
 			BoxTitle->SetText("text", Text(Tab.NameKey));
 		}
@@ -408,7 +408,7 @@ void UpgradesScene::RefreshNode(const int InIndex)
 	NodeView& View = Views[InIndex];
 	const bool bShown = IsShown(InIndex);
 	View.Root->setVisible(bShown);
-	if ( !bShown )
+	if (!bShown)
 	{
 		return;
 	}
@@ -420,7 +420,7 @@ void UpgradesScene::RefreshNode(const int InIndex)
 	View.Frame->clear();
 	DrawDisc(View.Frame, Edge);
 	DrawRing(View.Frame, CurrentLevel, Upgrade.MaxLevel);
-	if ( !bIsOpen && CurrentLevel == 0 )
+	if (!bIsOpen && CurrentLevel == 0)
 	{
 		DrawLock(View.Frame);
 	}
@@ -429,7 +429,7 @@ void UpgradesScene::RefreshNode(const int InIndex)
 	View.Root->SetPartVisible("badge", Cost >= 0 && bIsOpen);
 	View.Root->FindWidget("badge")->SetText("price", "{icon:bonus_coin} " + std::to_string(Cost));
 
-	if ( IsWeaponBranch(std::string(Upgrade.Branch.View())) && Upgrade.Step == 0 )
+	if (IsWeaponBranch(std::string(Upgrade.Branch.View())) && Upgrade.Step == 0)
 	{
 		return;
 	}
@@ -451,11 +451,11 @@ void UpgradesScene::RefreshTab(const int InTab)
 void UpgradesScene::DrawTabLinks()
 {
 	TabLinks->clear();
-	for ( int Tab = 0; Tab < static_cast<int>(Tabs.Size()); ++Tab )
+	for (int Tab = 0; Tab < static_cast<int>(Tabs.Size()); ++Tab)
 	{
 		const cocos2d::Node* const Root = Tabs[Tab].Root;
 		const bool bSelected = WeaponTabs[Tab].Branch == SelectedWeapon;
-		if ( Root->getScale() > 0.0f && (bWeaponsOpen || WeaponsMoveLeft > 0.0f) )
+		if (Root->getScale() > 0.0f && (bWeaponsOpen || WeaponsMoveLeft > 0.0f))
 		{
 			TabLinks->drawSegment(Root->getPosition(), ToCocos(Layout().TurretPoint), Layout().LinkWidth / 2, ToFill(bSelected ? Layout().LinkOn : Layout().LinkOff));
 		}
@@ -467,7 +467,7 @@ void UpgradesScene::update(const float InDelta)
 	Scene::update(InDelta);
 	WeaponsMoveLeft = std::max(WeaponsMoveLeft - InDelta, 0.0f);
 	DrawTabLinks();
-	if ( WeaponsMoveLeft <= 0.0f )
+	if (WeaponsMoveLeft <= 0.0f)
 	{
 		unscheduleUpdate();
 	}
@@ -478,27 +478,27 @@ std::string UpgradesScene::DescribeEffect(const UpgradeDef& InUpgrade) const
 	const int Level = Shop().GetLevel(InUpgrade.Id.View());
 	const auto Format = [&InUpgrade](const int InLevels)
 	{
-		if ( !InUpgrade.Modifiers.IsEmpty() )
+		if (!InUpgrade.Modifiers.IsEmpty())
 		{
 			const StatModifier& Modifier = InUpgrade.Modifiers[0];
-			if ( Modifier.Add != 0.0f )
+			if (Modifier.Add != 0.0f)
 			{
 				return cocos2d::StringUtils::format("+%g", Modifier.Add * static_cast<float>(InLevels));
 			}
 			return cocos2d::StringUtils::format("+%d%%", static_cast<int>(std::lround((std::pow(Modifier.Mul, InLevels) - 1.0f) * 100.0f)));
 		}
-		if ( InUpgrade.WeaponDamage != 0 )
+		if (InUpgrade.WeaponDamage != 0)
 		{
 			return cocos2d::StringUtils::format("+%d", InUpgrade.WeaponDamage * InLevels);
 		}
-		if ( InUpgrade.WeaponReload != 1.0f )
+		if (InUpgrade.WeaponReload != 1.0f)
 		{
 			return cocos2d::StringUtils::format("-%d%%", static_cast<int>(std::lround((1.0f - std::pow(InUpgrade.WeaponReload, InLevels)) * 100.0f)));
 		}
 		return std::string();
 	};
 	const std::string AtMax = Format(InUpgrade.MaxLevel);
-	if ( AtMax.empty() )
+	if (AtMax.empty())
 	{
 		return std::string();
 	}
@@ -507,7 +507,7 @@ std::string UpgradesScene::DescribeEffect(const UpgradeDef& InUpgrade) const
 
 void UpgradesScene::RefreshPanel()
 {
-	if ( IsTab(Focused) )
+	if (IsTab(Focused))
 	{
 		const viewmodel::UpgradeWeaponTab& Tab = WeaponTabs[Focused - Tree.GetNodeCount()];
 		Texts->SetIconFrame("icon", Tab.Icon);
@@ -535,16 +535,16 @@ void UpgradesScene::RefreshPanel()
 
 void UpgradesScene::SetFocus(const int InIndex)
 {
-	if ( InIndex < 0 || InIndex >= GetFocusCount() )
+	if (InIndex < 0 || InIndex >= GetFocusCount())
 	{
 		return;
 	}
 	Focused = InIndex;
-	if ( bWeaponsOpen && !IsTab(Focused) )
+	if (bWeaponsOpen && !IsTab(Focused))
 	{
 		SetWeaponsOpen(false);
 	}
-	if ( IsTab(Focused) && WeaponTabs[Focused - Tree.GetNodeCount()].Branch != SelectedWeapon )
+	if (IsTab(Focused) && WeaponTabs[Focused - Tree.GetNodeCount()].Branch != SelectedWeapon)
 	{
 		SelectedWeapon = WeaponTabs[Focused - Tree.GetNodeCount()].Branch;
 		Refresh();
@@ -560,7 +560,7 @@ void UpgradesScene::Move(const model::Vec2f& InDirection)
 {
 	TArray<model::Vec2f> Positions;
 	TArray<uint8_t> Selectable;
-	for ( int Index = 0; Index < GetFocusCount(); ++Index )
+	for (int Index = 0; Index < GetFocusCount(); ++Index)
 	{
 		const cocos2d::Vec2 Position = GetFocusPosition(Index);
 		Positions.EmplaceBack(Position.x, Position.y);
@@ -571,24 +571,24 @@ void UpgradesScene::Move(const model::Vec2f& InDirection)
 
 void UpgradesScene::Confirm()
 {
-	if ( IsTab(Focused) && !bWeaponsOpen )
+	if (IsTab(Focused) && !bWeaponsOpen)
 	{
 		SetWeaponsOpen(true);
 		return;
 	}
-	if ( IsTab(Focused) )
+	if (IsTab(Focused))
 	{
 		SetWeaponsOpen(false);
-		for ( int Index = 0; Index < Tree.GetNodeCount(); ++Index )
+		for (int Index = 0; Index < Tree.GetNodeCount(); ++Index)
 		{
-			if ( IsShown(Index) && IsWeaponBranch(std::string(Upgrades[Index]->Branch.View())) && Upgrades[Index]->Step == 0 )
+			if (IsShown(Index) && IsWeaponBranch(std::string(Upgrades[Index]->Branch.View())) && Upgrades[Index]->Step == 0)
 			{
 				SetFocus(Index);
 			}
 		}
 		return;
 	}
-	if ( Focused < 0 || Focused >= Tree.GetNodeCount() || !Shop().Buy(Upgrades[Focused]->Id.View()) )
+	if (Focused < 0 || Focused >= Tree.GetNodeCount() || !Shop().Buy(Upgrades[Focused]->Id.View()))
 	{
 		return;
 	}
@@ -598,7 +598,7 @@ void UpgradesScene::Confirm()
 
 bool UpgradesScene::IsShown(const int InIndex) const
 {
-	if ( IsTab(InIndex) )
+	if (IsTab(InIndex))
 	{
 		return bWeaponsOpen || WeaponTabs[InIndex - Tree.GetNodeCount()].Branch == SelectedWeapon;
 	}
@@ -619,9 +619,9 @@ bool UpgradesScene::IsWeaponBranch(const std::string& InBranch) const
 
 bool UpgradesScene::IsWeaponUnlocked(const std::string& InBranch) const
 {
-	for ( const UpgradeDef& Upgrade : Shop().GetUpgrades() )
+	for (const UpgradeDef& Upgrade : Shop().GetUpgrades())
 	{
-		if ( Upgrade.Branch == InBranch && !Upgrade.UnlockWeapon.IsEmpty() && Shop().GetLevel(Upgrade.Id.View()) == 0 )
+		if (Upgrade.Branch == InBranch && !Upgrade.UnlockWeapon.IsEmpty() && Shop().GetLevel(Upgrade.Id.View()) == 0)
 		{
 			return false;
 		}
@@ -642,9 +642,9 @@ cocos2d::Vec2 UpgradesScene::GetFocusPosition(const int InIndex) const
 int UpgradesScene::FindNodeAt(const cocos2d::Vec2& InPoint) const
 {
 	const float Radius = Layout().NodeSize / 2;
-	for ( int Index = 0; Index < GetFocusCount(); ++Index )
+	for (int Index = 0; Index < GetFocusCount(); ++Index)
 	{
-		if ( IsShown(Index) && InPoint.distance(GetFocusPosition(Index)) <= Radius )
+		if (IsShown(Index) && InPoint.distance(GetFocusPosition(Index)) <= Radius)
 		{
 			return Index;
 		}
@@ -655,7 +655,7 @@ int UpgradesScene::FindNodeAt(const cocos2d::Vec2& InPoint) const
 std::string UpgradesScene::GetRequirementText(const UpgradeDef& InUpgrade) const
 {
 	const UpgradeDef* const Requirement = Shop().GetRequirement(InUpgrade.Id.View());
-	if ( !Requirement )
+	if (!Requirement)
 	{
 		return std::string();
 	}

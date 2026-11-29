@@ -12,7 +12,7 @@ TextScales TextScales::FromConfig(const IConfigNode& InNode)
 {
 	TextScales Result;
 	const TArray<float> Read = InNode.GetValueOr("text_scales", TArray<float>());
-	for ( std::size_t Index = 0; Index < std::min(Read.Size(), SizeCount); ++Index )
+	for (std::size_t Index = 0; Index < std::min(Read.Size(), SizeCount); ++Index)
 	{
 		Result.Scales[Index] = std::max(MinScale, Read[Index]);
 	}

@@ -21,7 +21,7 @@ size_t TestSuite::Size() const
 TArray<TestResult> TestSuite::Run(cocos2d::Node* const InSandbox) const
 {
 	TArray<TestResult> CurrentResults;
-	for ( const auto& CurrentEntry : Tests )
+	for (const auto& CurrentEntry : Tests)
 	{
 		TestContext CurrentContext(InSandbox);
 		CurrentEntry.Test(CurrentContext);
@@ -44,18 +44,18 @@ int Report(std::string_view InTitle, const TArray<TestResult>& InResults, std::s
 	int CurrentFailed = 0;
 	std::ostringstream CurrentText;
 	CurrentText << "==== " << InTitle << " ====\n";
-	for ( const auto& Result : InResults )
+	for (const auto& Result : InResults)
 	{
 		CurrentText << (Result.bPassed ? "[PASS] " : "[FAIL] ") << Result.Name << "\n";
-		for ( const auto& Failure : Result.Failures )
+		for (const auto& Failure : Result.Failures)
 		{
 			CurrentText << "         - " << Failure << "\n";
 		}
-		for ( const auto& CurrentNote : Result.Notes )
+		for (const auto& CurrentNote : Result.Notes)
 		{
 			CurrentText << "         . " << CurrentNote << "\n";
 		}
-		if ( !Result.bPassed )
+		if (!Result.bPassed)
 		{
 			++CurrentFailed;
 		}

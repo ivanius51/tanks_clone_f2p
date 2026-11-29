@@ -52,9 +52,9 @@ namespace
 
 	bool IsInOrder()
 	{
-		for ( size_t Index = 0; Index < Infos.size(); ++Index )
+		for (size_t Index = 0; Index < Infos.size(); ++Index)
 		{
-			if ( static_cast<size_t>(Infos[Index].Property) != Index )
+			if (static_cast<size_t>(Infos[Index].Property) != Index)
 			{
 				return false;
 			}
@@ -75,7 +75,7 @@ const TArray<EditProperty>& WidgetEditSession::GetProperties()
 	static const TArray<EditProperty> All = []()
 	{
 		TArray<EditProperty> Result;
-		for ( const PropertyInfo& Current : Infos )
+		for (const PropertyInfo& Current : Infos)
 		{
 			Result.PushBack(Current.Property);
 		}
@@ -113,7 +113,7 @@ void WidgetEditSession::SelectNext(const int InDirection)
 
 std::string WidgetEditSession::GetSelectedName() const
 {
-	if ( Selected == WidgetSelected )
+	if (Selected == WidgetSelected)
 	{
 		return Def.Id.empty() ? "widget" : Def.Id;
 	}
@@ -123,16 +123,16 @@ std::string WidgetEditSession::GetSelectedName() const
 
 bool WidgetEditSession::IsApplicable(const EditProperty InProperty) const
 {
-	if ( InfoOf(InProperty).bOfChild != (Selected != WidgetSelected) )
+	if (InfoOf(InProperty).bOfChild != (Selected != WidgetSelected))
 	{
 		return false;
 	}
-	if ( Selected == WidgetSelected )
+	if (Selected == WidgetSelected)
 	{
 		return true;
 	}
 	const WidgetPart Part = Def.Children[static_cast<size_t>(Selected)].Part;
-	switch ( InProperty )
+	switch (InProperty)
 	{
 		case EditProperty::FontSize: return Part == WidgetPart::Label;
 		case EditProperty::Radius: return Part == WidgetPart::Rect;
@@ -144,7 +144,7 @@ bool WidgetEditSession::IsApplicable(const EditProperty InProperty) const
 float* WidgetEditSession::FindNumber(const EditProperty InProperty)
 {
 	WidgetChildDef* const Child = Selected == WidgetSelected ? nullptr : &Def.Children[static_cast<size_t>(Selected)];
-	switch ( InProperty )
+	switch (InProperty)
 	{
 		case EditProperty::Gap: return &Def.Rules.Gap;
 		case EditProperty::PaddingX: return &Def.Rules.Padding.X;
@@ -155,11 +155,11 @@ float* WidgetEditSession::FindNumber(const EditProperty InProperty)
 		case EditProperty::MinHeight: return &Def.Rules.MinSize.Y;
 		default: break;
 	}
-	if ( !Child )
+	if (!Child)
 	{
 		return nullptr;
 	}
-	switch ( InProperty )
+	switch (InProperty)
 	{
 		case EditProperty::SizeX: return &Child->Size.X;
 		case EditProperty::SizeY: return &Child->Size.Y;
@@ -192,13 +192,13 @@ float WidgetEditSession::GetValue(const EditProperty InProperty) const
 void WidgetEditSession::Nudge(const EditProperty InProperty, const int InDirection)
 {
 	float* const Value = IsApplicable(InProperty) ? FindNumber(InProperty) : nullptr;
-	if ( !Value || InDirection == 0 )
+	if (!Value || InDirection == 0)
 	{
 		return;
 	}
 	const PropertyInfo& Info = InfoOf(InProperty);
 	const float Next = std::clamp(*Value + (InDirection > 0 ? Info.Step : -Info.Step), Info.Min, Info.Max);
-	if ( Next == *Value )
+	if (Next == *Value)
 	{
 		return;
 	}
@@ -240,7 +240,7 @@ const TArray<EditChoice>& WidgetEditSession::GetChoices()
 	static const TArray<EditChoice> All = []()
 	{
 		TArray<EditChoice> Result;
-		for ( const auto& Current : ChoiceNames )
+		for (const auto& Current : ChoiceNames)
 		{
 			Result.PushBack(Current.first);
 		}
@@ -256,11 +256,11 @@ std::string WidgetEditSession::GetChoiceName(const EditChoice InChoice)
 
 bool WidgetEditSession::IsChoiceApplicable(const EditChoice InChoice) const
 {
-	if ( IsWidgetChoice(InChoice) )
+	if (IsWidgetChoice(InChoice))
 	{
 		return Selected == WidgetSelected;
 	}
-	if ( Selected == WidgetSelected )
+	if (Selected == WidgetSelected)
 	{
 		return false;
 	}
@@ -270,13 +270,13 @@ bool WidgetEditSession::IsChoiceApplicable(const EditChoice InChoice) const
 
 std::string WidgetEditSession::GetChoiceValue(const EditChoice InChoice) const
 {
-	if ( !IsChoiceApplicable(InChoice) )
+	if (!IsChoiceApplicable(InChoice))
 	{
 		return std::string();
 	}
 	const auto OnOff = [](const bool bInValue) { return std::string(bInValue ? "on" : "off"); };
 	const WidgetChildDef* const Child = Selected == WidgetSelected ? nullptr : &Def.Children[static_cast<size_t>(Selected)];
-	switch ( InChoice )
+	switch (InChoice)
 	{
 		case EditChoice::Layout: return LayoutNames[static_cast<size_t>(Def.Rules.Kind)];
 		case EditChoice::MainAlign: return AlignNames[static_cast<size_t>(Def.Rules.MainAlign)];
@@ -292,7 +292,7 @@ std::string WidgetEditSession::GetChoiceValue(const EditChoice InChoice) const
 
 void WidgetEditSession::CycleChoice(const EditChoice InChoice, const int InDirection)
 {
-	if ( !IsChoiceApplicable(InChoice) || InDirection == 0 )
+	if (!IsChoiceApplicable(InChoice) || InDirection == 0)
 	{
 		return;
 	}
@@ -300,7 +300,7 @@ void WidgetEditSession::CycleChoice(const EditChoice InChoice, const int InDirec
 	const int Step = InDirection > 0 ? 1 : -1;
 	const auto Next = [Step](const int InCurrent, const int InCount) { return (InCurrent + Step + InCount) % InCount; };
 	WidgetChildDef* const Child = Selected == WidgetSelected ? nullptr : &Def.Children[static_cast<size_t>(Selected)];
-	switch ( InChoice )
+	switch (InChoice)
 	{
 		case EditChoice::Layout: Def.Rules.Kind = static_cast<model::LayoutKind>(Next(static_cast<int>(Def.Rules.Kind), static_cast<int>(LayoutNames.size()))); break;
 		case EditChoice::MainAlign: Def.Rules.MainAlign = static_cast<model::LayoutAlign>(Next(static_cast<int>(Def.Rules.MainAlign), static_cast<int>(AlignNames.size()))); break;
@@ -325,7 +325,7 @@ bool WidgetEditSession::CanRedo() const
 
 void WidgetEditSession::Undo()
 {
-	if ( UndoStack.IsEmpty() )
+	if (UndoStack.IsEmpty())
 	{
 		return;
 	}
@@ -337,7 +337,7 @@ void WidgetEditSession::Undo()
 
 void WidgetEditSession::Redo()
 {
-	if ( RedoStack.IsEmpty() )
+	if (RedoStack.IsEmpty())
 	{
 		return;
 	}
@@ -360,7 +360,7 @@ const std::string& WidgetEditSession::GetTextKey() const
 
 void WidgetEditSession::SetTextKey(const std::string& InKey)
 {
-	if ( !HasTextKey() || Def.Children[static_cast<size_t>(Selected)].TextKey == InKey )
+	if (!HasTextKey() || Def.Children[static_cast<size_t>(Selected)].TextKey == InKey)
 	{
 		return;
 	}

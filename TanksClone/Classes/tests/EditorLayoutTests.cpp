@@ -20,11 +20,11 @@ namespace
 
 	bool HasOverlap(const TArray<model::RectF>& InRects)
 	{
-		for ( std::size_t First = 0; First < InRects.Size(); ++First )
+		for (std::size_t First = 0; First < InRects.Size(); ++First)
 		{
-			for ( std::size_t Second = First + 1; Second < InRects.Size(); ++Second )
+			for (std::size_t Second = First + 1; Second < InRects.Size(); ++Second)
 			{
-				if ( InRects[First].Intersects(InRects[Second]) )
+				if (InRects[First].Intersects(InRects[Second]))
 				{
 					return true;
 				}
@@ -45,9 +45,9 @@ void AddEditorLayoutTests(TestSuite& InSuite)
 	InSuite.Add("EditorLayout: docks, map and bars never overlap at any screen size or collapse state", [](TestContext& InContext)
 	{
 		const TArray<RectF> Screens = { RectF(0, 0, 1024, 576), RectF(0, 0, 1920, 1080), RectF(-80, 0, 1184, 864), RectF(0, 0, 640, 360), RectF(0, 0, 1280, 800) };
-		for ( const RectF& Bounds : Screens )
+		for (const RectF& Bounds : Screens)
 		{
-			for ( int Mask = 0; Mask < 8; ++Mask )
+			for (int Mask = 0; Mask < 8; ++Mask)
 			{
 				EditorDockState State;
 				State.bLeftCollapsed = (Mask & 1) != 0;
@@ -57,7 +57,7 @@ void AddEditorLayoutTests(TestSuite& InSuite)
 				const std::string Where = "width " + std::to_string(static_cast<int>(Bounds.Size.X)) + ", mask " + std::to_string(Mask);
 				const TArray<RectF> All = { Layout.LeftDock, Layout.RightDock, Layout.BottomDock, Layout.MapView, Layout.VerticalBar, Layout.HorizontalBar };
 				InContext.Expect(!HasOverlap(All), "no overlaps, " + Where);
-				for ( const RectF& Rect : All )
+				for (const RectF& Rect : All)
 				{
 					InContext.Expect(IsInside(Bounds, Rect), "inside the screen, " + Where);
 				}

@@ -10,7 +10,7 @@ namespace game
 
 ResourceHolder::ResourceHolder(const TArray<std::string>& InAtlases)
 {
-	for ( const std::string& CurrentAtlas : InAtlases )
+	for (const std::string& CurrentAtlas : InAtlases)
 	{
 		AddAtlas(CurrentAtlas);
 	}
@@ -18,12 +18,12 @@ ResourceHolder::ResourceHolder(const TArray<std::string>& InAtlases)
 
 bool ResourceHolder::AddAtlas(const std::string& InAtlas)
 {
-	if ( std::find(AtlasNames.begin(), AtlasNames.end(), InAtlas) != AtlasNames.end() )
+	if (std::find(AtlasNames.begin(), AtlasNames.end(), InAtlas) != AtlasNames.end())
 	{
 		return true;
 	}
 	AtlasHandle Handle = GameContext::Get<ResourceManager>().AcquireAtlas(InAtlas);
-	if ( !Handle )
+	if (!Handle)
 	{
 		return false;
 	}
@@ -34,7 +34,7 @@ bool ResourceHolder::AddAtlas(const std::string& InAtlas)
 
 void ResourceHolder::AddAtlas(const std::string& InAtlas, AtlasHandle InHandle)
 {
-	if ( InHandle && std::find(AtlasNames.begin(), AtlasNames.end(), InAtlas) == AtlasNames.end() )
+	if (InHandle && std::find(AtlasNames.begin(), AtlasNames.end(), InAtlas) == AtlasNames.end())
 	{
 		AtlasHandles.PushBack(std::move(InHandle));
 		AtlasNames.PushBack(InAtlas);
@@ -43,7 +43,7 @@ void ResourceHolder::AddAtlas(const std::string& InAtlas, AtlasHandle InHandle)
 
 void ResourceHolder::AddSound(const std::string& InSound, SoundHandle InHandle)
 {
-	if ( InHandle && std::find(SoundNames.begin(), SoundNames.end(), InSound) == SoundNames.end() )
+	if (InHandle && std::find(SoundNames.begin(), SoundNames.end(), InSound) == SoundNames.end())
 	{
 		SoundHandles.PushBack(std::move(InHandle));
 		SoundNames.PushBack(InSound);
@@ -52,12 +52,12 @@ void ResourceHolder::AddSound(const std::string& InSound, SoundHandle InHandle)
 
 bool ResourceHolder::AddSound(const std::string& InSound)
 {
-	if ( std::find(SoundNames.begin(), SoundNames.end(), InSound) != SoundNames.end() )
+	if (std::find(SoundNames.begin(), SoundNames.end(), InSound) != SoundNames.end())
 	{
 		return true;
 	}
 	SoundHandle Handle = GameContext::Get<ResourceManager>().AcquireSound(InSound);
-	if ( !Handle )
+	if (!Handle)
 	{
 		return false;
 	}

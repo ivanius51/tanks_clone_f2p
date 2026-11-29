@@ -41,10 +41,10 @@ namespace
 	{
 		size_t Offset = 0;
 		size_t Count = 0;
-		while ( Offset < InText.size() && Count < InCharacters )
+		while (Offset < InText.size() && Count < InCharacters)
 		{
 			++Offset;
-			while ( Offset < InText.size() && (static_cast<unsigned char>(InText[Offset]) & 0xC0) == 0x80 )
+			while (Offset < InText.size() && (static_cast<unsigned char>(InText[Offset]) & 0xC0) == 0x80)
 			{
 				++Offset;
 			}
@@ -60,7 +60,7 @@ namespace
 
 	std::string CutWithEllipsis(const std::string& InText, const size_t InCharacters)
 	{
-		if ( CountCharacters(InText) <= InCharacters )
+		if (CountCharacters(InText) <= InCharacters)
 		{
 			return InText;
 		}
@@ -86,7 +86,7 @@ namespace
 
 	std::optional<model::Color> Resolve(const viewmodel::ColorRef& InColor)
 	{
-		if ( InColor.bLiteral )
+		if (InColor.bLiteral)
 		{
 			return InColor.Literal;
 		}
@@ -98,7 +98,7 @@ namespace
 	{
 		model::Gradient Result;
 		Result.Direction = InGradient.Direction;
-		for ( int Index = 0; Index < InGradient.Count; ++Index )
+		for (int Index = 0; Index < InGradient.Count; ++Index)
 		{
 			Result.AddStop(Resolve(InGradient.Stops[static_cast<std::size_t>(Index)]).value_or(model::Color()));
 		}
@@ -121,10 +121,10 @@ namespace
 		// Corners counter-clockwise from the top right, each sweeping a quarter turn.
 		const std::array<cocos2d::Vec2, 4> Signs = { cocos2d::Vec2(1, 1), cocos2d::Vec2(-1, 1), cocos2d::Vec2(-1, -1), cocos2d::Vec2(1, -1) };
 		TArray<cocos2d::Vec2> Points;
-		for ( int Corner = 0; Corner < 4; ++Corner )
+		for (int Corner = 0; Corner < 4; ++Corner)
 		{
 			const cocos2d::Vec2 Center(Signs[static_cast<size_t>(Corner)].x * (InHalf.width - Radius), Signs[static_cast<size_t>(Corner)].y * (InHalf.height - Radius));
-			for ( int Step = 0; Step <= Steps; ++Step )
+			for (int Step = 0; Step <= Steps; ++Step)
 			{
 				const float Angle = HalfPi * (static_cast<float>(Corner) + static_cast<float>(Step) / static_cast<float>(Steps));
 				Points.PushBack(Center + cocos2d::Vec2(std::cos(Angle), std::sin(Angle)) * Radius);
@@ -144,7 +144,7 @@ namespace
 	{
 		const TArray<cocos2d::Vec2> Outer = RoundedOutline(InHalf, InRadius);
 		const TArray<cocos2d::Vec2> Inner = RoundedOutline(InHalf - cocos2d::Size(InThickness, InThickness), std::max(InRadius - InThickness, 0.0f));
-		for ( size_t Index = 0; Index < Outer.Size(); ++Index )
+		for (size_t Index = 0; Index < Outer.Size(); ++Index)
 		{
 			const size_t Next = (Index + 1) % Outer.Size();
 			const cocos2d::Vec2 Quad[4] = { Outer[Index], Outer[Next], Inner[Next], Inner[Index] };
@@ -177,14 +177,14 @@ void LayoutWidget::ReloadAll()
 {
 	const UiStyle& Style = GameContext::Get<UiStyle>();
 	const TArray<LayoutWidget*> Roots = GLiveRoots;
-	for ( LayoutWidget* const Current : Roots )
+	for (LayoutWidget* const Current : Roots)
 	{
-		if ( std::find(GLiveRoots.begin(), GLiveRoots.end(), Current) == GLiveRoots.end() )
+		if (std::find(GLiveRoots.begin(), GLiveRoots.end(), Current) == GLiveRoots.end())
 		{
 			continue;
 		}
 		const viewmodel::WidgetDef* const Fresh = Current->Outer || Current->Def.Id.empty() ? nullptr : Style.FindWidget(Current->Def.Id);
-		if ( Fresh )
+		if (Fresh)
 		{
 			Current->Def = *Fresh;
 			Current->Rebuild();
@@ -201,7 +201,7 @@ LayoutWidget* LayoutWidget::Create(const std::string_view InId)
 LayoutWidget* LayoutWidget::Create(const viewmodel::WidgetDef& InDef)
 {
 	LayoutWidget* NewWidget = new (std::nothrow) LayoutWidget();
-	if ( NewWidget && NewWidget->init(InDef) )
+	if (NewWidget && NewWidget->init(InDef))
 	{
 		NewWidget->autorelease();
 		return NewWidget;
@@ -212,7 +212,7 @@ LayoutWidget* LayoutWidget::Create(const viewmodel::WidgetDef& InDef)
 
 bool LayoutWidget::init(const viewmodel::WidgetDef& InDef)
 {
-	if ( !Node::init() )
+	if (!Node::init())
 	{
 		return false;
 	}
@@ -220,7 +220,7 @@ bool LayoutWidget::init(const viewmodel::WidgetDef& InDef)
 	GLiveRoots.PushBack(this);
 	Build();
 	Arrange();
-	if ( Def.bScreen )
+	if (Def.bScreen)
 	{
 		OnScreenLayoutChanged(this, [this](const model::ScreenLayout& InLayout)
 		{
@@ -253,7 +253,7 @@ float LayoutWidget::GetScale() const
 void LayoutWidget::Build()
 {
 	Parts.Reserve(Def.Children.Size());
-	for ( const viewmodel::WidgetChildDef& Current : Def.Children )
+	for (const viewmodel::WidgetChildDef& Current : Def.Children)
 	{
 		BuildPart(Current);
 	}
@@ -263,14 +263,14 @@ void LayoutWidget::BuildPart(const viewmodel::WidgetChildDef& InDef)
 {
 	Part NewPart;
 	NewPart.Def = InDef;
-	switch ( InDef.Part )
+	switch (InDef.Part)
 	{
 		case viewmodel::WidgetPart::Label:
 		{
 			const std::string Text = !InDef.TextKey.empty() ? GameContext::Get<StringsManager>().GetString(InDef.TextKey) : InDef.Text;
 			NewPart.FullText = Text;
 			NewPart.Sub = HasIconMarkup(Text) ? CreateRichRow(InDef, Text) : nullptr;
-			if ( NewPart.Sub )
+			if (NewPart.Sub)
 			{
 				NewPart.Node = NewPart.Sub;
 				break;
@@ -281,14 +281,14 @@ void LayoutWidget::BuildPart(const viewmodel::WidgetChildDef& InDef)
 		}
 		case viewmodel::WidgetPart::Icon:
 			NewPart.Picture = InDef.Frame.empty() ? cocos2d::Sprite::create() : widgets::CreateFrameSprite(InDef.Frame);
-			if ( InDef.bTiled && NewPart.Picture && NewPart.Picture->getSpriteFrame() )
+			if (InDef.bTiled && NewPart.Picture && NewPart.Picture->getSpriteFrame())
 			{
 				NewPart.TileFrame = NewPart.Picture->getSpriteFrame();
 				NewPart.Picture = nullptr;
 				NewPart.Node = cocos2d::Node::create();
 				break;
 			}
-			if ( NewPart.Picture && InDef.IconCrop > 0.0f )
+			if (NewPart.Picture && InDef.IconCrop > 0.0f)
 			{
 				const cocos2d::Rect Source = NewPart.Picture->getTextureRect();
 				const float Crop = InDef.IconCrop;
@@ -320,7 +320,7 @@ void LayoutWidget::BuildPart(const viewmodel::WidgetChildDef& InDef)
 			NewPart.Node = cocos2d::Node::create();
 			break;
 	}
-	if ( NewPart.Sub )
+	if (NewPart.Sub)
 	{
 		NewPart.Sub->Outer = this;
 		ApplySubTexts(NewPart);
@@ -328,12 +328,12 @@ void LayoutWidget::BuildPart(const viewmodel::WidgetChildDef& InDef)
 	NewPart.Node->setCascadeOpacityEnabled(true);
 	NewPart.Node->setOpacity(static_cast<GLubyte>(std::clamp(InDef.Opacity, 0.0f, 1.0f) * 255.0f));
 	NewPart.Node->setVisible(InDef.bVisible && IsShownByFlags(InDef));
-	if ( !InDef.Animation.empty() )
+	if (!InDef.Animation.empty())
 	{
 		StartAnimation(NewPart, InDef.Animation);
 	}
 	NewPart.Node->setRotation(InDef.Rotation);
-	if ( !NewPart.TextLabel && !NewPart.Picture )
+	if (!NewPart.TextLabel && !NewPart.Picture)
 	{
 		NewPart.Node->setScale(ScaleXOf(InDef), ScaleYOf(InDef));
 	}
@@ -343,7 +343,7 @@ void LayoutWidget::BuildPart(const viewmodel::WidgetChildDef& InDef)
 
 bool LayoutWidget::IsShownByFlags(const viewmodel::WidgetChildDef& InDef) const
 {
-	if ( InDef.ShowIf.empty() )
+	if (InDef.ShowIf.empty())
 	{
 		return true;
 	}
@@ -353,11 +353,11 @@ bool LayoutWidget::IsShownByFlags(const viewmodel::WidgetChildDef& InDef) const
 
 void LayoutWidget::ApplySubTexts(Part& InOutPart)
 {
-	for ( const auto& [Path, Literal] : InOutPart.Def.SubTexts )
+	for (const auto& [Path, Literal] : InOutPart.Def.SubTexts)
 	{
 		InOutPart.Sub->SetTextAtPath(Path, Literal);
 	}
-	for ( const auto& [Path, Key] : InOutPart.Def.SubTextKeys )
+	for (const auto& [Path, Key] : InOutPart.Def.SubTextKeys)
 	{
 		InOutPart.Sub->SetTextAtPath(Path, GameContext::Get<StringsManager>().GetString(Key));
 	}
@@ -367,7 +367,7 @@ LayoutWidget* LayoutWidget::FindWidgetPath(const std::string_view InPath) const
 {
 	const LayoutWidget* Current = this;
 	std::string_view Rest = InPath;
-	while ( Current && !Rest.empty() )
+	while (Current && !Rest.empty())
 	{
 		const std::size_t Slash = Rest.find('/');
 		Current = Current->FindWidget(Rest.substr(0, Slash));
@@ -380,7 +380,7 @@ void LayoutWidget::SetTextAtPath(const std::string_view InPath, const std::strin
 {
 	const std::size_t Slash = InPath.rfind('/');
 	LayoutWidget* const Owner = Slash == std::string_view::npos ? this : FindWidgetPath(InPath.substr(0, Slash));
-	if ( Owner )
+	if (Owner)
 	{
 		Owner->SetText(Slash == std::string_view::npos ? InPath : InPath.substr(Slash + 1), InText);
 	}
@@ -389,7 +389,7 @@ void LayoutWidget::SetTextAtPath(const std::string_view InPath, const std::strin
 void LayoutWidget::SetFlag(const std::string_view InFlag, const bool bInValue)
 {
 	const bool* const Known = Flags.Find(InFlag);
-	if ( Known && *Known == bInValue )
+	if (Known && *Known == bInValue)
 	{
 		return;
 	}
@@ -399,9 +399,9 @@ void LayoutWidget::SetFlag(const std::string_view InFlag, const bool bInValue)
 
 void LayoutWidget::ApplyFlags()
 {
-	for ( Part& Current : Parts )
+	for (Part& Current : Parts)
 	{
-		if ( !Current.Def.ShowIf.empty() )
+		if (!Current.Def.ShowIf.empty())
 		{
 			Current.Node->setVisible(Current.Def.bVisible && IsShownByFlags(Current.Def));
 		}
@@ -413,17 +413,17 @@ TArray<LayoutWidget*> LayoutWidget::SetListCount(const std::string_view InChild,
 {
 	TArray<LayoutWidget*> Items;
 	const Part* const Entry = FindEntry(InChild);
-	if ( !Entry || !Entry->Sub || Entry->Def.Item.empty() )
+	if (!Entry || !Entry->Sub || Entry->Def.Item.empty())
 	{
 		return Items;
 	}
 	LayoutWidget* const List = Entry->Sub;
 	const bool bStretch = List->GetDef().Rules.Kind == model::LayoutKind::Column;
 	List->RemoveAppendedNodes();
-	for ( std::size_t Index = 0; Index < InCount; ++Index )
+	for (std::size_t Index = 0; Index < InCount; ++Index)
 	{
 		LayoutWidget* const Item = Create(Entry->Def.Item);
-		if ( !Item )
+		if (!Item)
 		{
 			break;
 		}
@@ -435,9 +435,9 @@ TArray<LayoutWidget*> LayoutWidget::SetListCount(const std::string_view InChild,
 
 bool LayoutWidget::IsShownInScene() const
 {
-	for ( const cocos2d::Node* Current = this; Current; Current = Current->getParent() )
+	for (const cocos2d::Node* Current = this; Current; Current = Current->getParent())
 	{
-		if ( !Current->isVisible() )
+		if (!Current->isVisible())
 		{
 			return false;
 		}
@@ -454,13 +454,13 @@ bool LayoutWidget::IsInsideTouch(const cocos2d::Touch* const InTouch) const
 
 void LayoutWidget::SetClickHandler(const ClickAction& InAction)
 {
-	if ( !Def.bTouchable )
+	if (!Def.bTouchable)
 	{
 		return;
 	}
 	const bool bFirst = !OnClickAction;
 	OnClickAction = InAction;
-	if ( !bFirst )
+	if (!bFirst)
 	{
 		return;
 	}
@@ -476,13 +476,13 @@ void LayoutWidget::SetClickHandler(const ClickAction& InAction)
 	Listener->onTouchEnded = [this](cocos2d::Touch* const InTouch, cocos2d::Event*)
 	{
 		SetPressed(false);
-		if ( bEnabled && OnClickAction && IsInsideTouch(InTouch) )
+		if (bEnabled && OnClickAction && IsInsideTouch(InTouch))
 		{
 			OnClickAction();
 		}
 	};
 	getEventDispatcher()->addEventListenerWithSceneGraphPriority(Listener, this);
-	if ( Outer && isRunning() && IsHoverable() )
+	if (Outer && isRunning() && IsHoverable())
 	{
 		GameContext::Get<HoverManager>().Register(this);
 	}
@@ -490,7 +490,7 @@ void LayoutWidget::SetClickHandler(const ClickAction& InAction)
 
 bool LayoutWidget::Click() const
 {
-	if ( !bEnabled || !OnClickAction )
+	if (!bEnabled || !OnClickAction)
 	{
 		return false;
 	}
@@ -500,7 +500,7 @@ bool LayoutWidget::Click() const
 
 void LayoutWidget::BindClick(const std::string_view InPath, const ClickAction& InAction)
 {
-	if ( LayoutWidget* const Target = FindWidgetPath(InPath) )
+	if (LayoutWidget* const Target = FindWidgetPath(InPath))
 	{
 		Target->SetClickHandler(InAction);
 	}
@@ -515,7 +515,7 @@ void LayoutWidget::SetEnabled(const bool bInEnabled)
 
 const viewmodel::ColorRef& LayoutWidget::FillOf(const Part& InPart) const
 {
-	if ( InPart.bPressed && InPart.Def.PressFill.IsSet() )
+	if (InPart.bPressed && InPart.Def.PressFill.IsSet())
 	{
 		return InPart.Def.PressFill;
 	}
@@ -540,7 +540,7 @@ void LayoutWidget::StartAnimation(Part& InOutPart, const std::string_view InAnim
 {
 	InOutPart.Player.reset();
 	const model::AnimationDef* const Found = InAnimation.empty() ? nullptr : GameContext::Get<UiStyle>().FindAnimation(InAnimation);
-	if ( Found )
+	if (Found)
 	{
 		InOutPart.Player.emplace(*Found);
 		InOutPart.BaseScaleX = InOutPart.Node->getScaleX();
@@ -551,7 +551,7 @@ void LayoutWidget::StartAnimation(Part& InOutPart, const std::string_view InAnim
 
 void LayoutWidget::PlayPartAnimation(const std::string_view InChild, const std::string_view InAnimation)
 {
-	if ( Part* const Entry = FindEntry(InChild) )
+	if (Part* const Entry = FindEntry(InChild))
 	{
 		StartAnimation(*Entry, InAnimation);
 		Relayout();
@@ -570,11 +570,11 @@ int LayoutWidget::GetHoverLayer() const
 
 bool LayoutWidget::IsHoverable() const
 {
-	if ( !Def.bTouchable )
+	if (!Def.bTouchable)
 	{
 		return false;
 	}
-	if ( !Def.OnClick.empty() )
+	if (!Def.OnClick.empty())
 	{
 		return true;
 	}
@@ -583,23 +583,23 @@ bool LayoutWidget::IsHoverable() const
 
 void LayoutWidget::SetHovered(const bool bInHovered)
 {
-	if ( bHovered == bInHovered )
+	if (bHovered == bInHovered)
 	{
 		return;
 	}
 	bHovered = bInHovered;
-	for ( Part& Current : Parts )
+	for (Part& Current : Parts)
 	{
 		Current.bHovered = bInHovered;
-		if ( Current.Def.HoverFill.IsSet() || Current.Def.HoverBorder.IsSet() )
+		if (Current.Def.HoverFill.IsSet() || Current.Def.HoverBorder.IsSet())
 		{
 			Resize(Current, Current.Size);
 		}
-		if ( Current.Def.HoverOpacity >= 0.0f && !Current.Player )
+		if (Current.Def.HoverOpacity >= 0.0f && !Current.Player)
 		{
 			Current.Node->setOpacity(static_cast<GLubyte>(std::clamp(bInHovered ? Current.Def.HoverOpacity : Current.Def.Opacity, 0.0f, 1.0f) * 255.0f));
 		}
-		if ( Current.Sub )
+		if (Current.Sub)
 		{
 			Current.Sub->SetHovered(bInHovered);
 		}
@@ -608,15 +608,15 @@ void LayoutWidget::SetHovered(const bool bInHovered)
 
 void LayoutWidget::SetPressed(const bool bInPressed)
 {
-	if ( bPressed == bInPressed )
+	if (bPressed == bInPressed)
 	{
 		return;
 	}
 	bPressed = bInPressed;
-	for ( Part& Current : Parts )
+	for (Part& Current : Parts)
 	{
 		Current.bPressed = bInPressed;
-		if ( Current.Def.PressFill.IsSet() )
+		if (Current.Def.PressFill.IsSet())
 		{
 			Resize(Current, Current.Size);
 		}
@@ -634,7 +634,7 @@ model::RectF LayoutWidget::GetWorldBounds() const
 void LayoutWidget::onEnter()
 {
 	Node::onEnter();
-	if ( (!Outer || OnClickAction) && IsHoverable() )
+	if ((!Outer || OnClickAction) && IsHoverable())
 	{
 		GameContext::Get<HoverManager>().Register(this);
 	}
@@ -642,7 +642,7 @@ void LayoutWidget::onEnter()
 
 void LayoutWidget::onExit()
 {
-	if ( !Outer || OnClickAction )
+	if (!Outer || OnClickAction)
 	{
 		GameContext::Get<HoverManager>().Unregister(this);
 	}
@@ -664,17 +664,17 @@ const LayoutWidget::Part* LayoutWidget::FindEntry(const std::string_view InChild
 void LayoutWidget::SetText(const std::string_view InChild, const std::string& InText)
 {
 	Part* const Entry = FindEntry(InChild);
-	if ( !Entry || Entry->Def.Part != viewmodel::WidgetPart::Label )
+	if (!Entry || Entry->Def.Part != viewmodel::WidgetPart::Label)
 	{
 		return;
 	}
 	Texts[std::string(InChild)] = InText;
-	if ( Entry->FullText == InText )
+	if (Entry->FullText == InText)
 	{
 		return;
 	}
 	Entry->FullText = InText;
-	if ( Entry->Sub || HasIconMarkup(InText) )
+	if (Entry->Sub || HasIconMarkup(InText))
 	{
 		ShowLabelText(*Entry, InText);
 	}
@@ -690,11 +690,11 @@ LayoutWidget* LayoutWidget::CreateRichRow(const viewmodel::WidgetChildDef& InDef
 	viewmodel::WidgetDef Row;
 	Row.Rules.Kind = model::LayoutKind::Row;
 	Row.bScaleWithText = true;
-	for ( const model::TextRun& Run : model::SplitIconMarkup(InText) )
+	for (const model::TextRun& Run : model::SplitIconMarkup(InText))
 	{
 		viewmodel::WidgetChildDef Piece = InDef;
 		Piece.Id.clear();
-		if ( Run.bIcon )
+		if (Run.bIcon)
 		{
 			Piece.Part = viewmodel::WidgetPart::Icon;
 			Piece.Frame = Run.Value;
@@ -713,7 +713,7 @@ LayoutWidget* LayoutWidget::CreateRichRow(const viewmodel::WidgetChildDef& InDef
 		Row.Children.PushBack(Piece);
 	}
 	LayoutWidget* const Result = Create(Row);
-	if ( Result )
+	if (Result)
 	{
 		Result->Outer = const_cast<LayoutWidget*>(this);
 	}
@@ -739,7 +739,7 @@ void LayoutWidget::ShowLabelText(Part& InOutPart, const std::string& InText)
 std::string LayoutWidget::GetText(const std::string_view InChild) const
 {
 	const Part* const Entry = FindEntry(InChild);
-	if ( Entry && Entry->Sub && Entry->Def.Part == viewmodel::WidgetPart::Label )
+	if (Entry && Entry->Sub && Entry->Def.Part == viewmodel::WidgetPart::Label)
 	{
 		return Entry->FullText;
 	}
@@ -748,7 +748,7 @@ std::string LayoutWidget::GetText(const std::string_view InChild) const
 
 void LayoutWidget::SetTextColor(const std::string_view InChild, const cocos2d::Color3B& InColor)
 {
-	if ( Part* const Entry = FindEntry(InChild); Entry && Entry->TextLabel )
+	if (Part* const Entry = FindEntry(InChild); Entry && Entry->TextLabel)
 	{
 		Entry->TextLabel->setColor(InColor);
 	}
@@ -757,12 +757,12 @@ void LayoutWidget::SetTextColor(const std::string_view InChild, const cocos2d::C
 void LayoutWidget::SetIconFrame(const std::string_view InChild, const std::string& InFrame)
 {
 	Part* const Entry = FindEntry(InChild);
-	if ( !Entry || Entry->Def.Part != viewmodel::WidgetPart::Icon || !Entry->Picture )
+	if (!Entry || Entry->Def.Part != viewmodel::WidgetPart::Icon || !Entry->Picture)
 	{
 		return;
 	}
 	cocos2d::SpriteFrame* const Frame = GameContext::Get<ResourceManager>().FindFrame(InFrame);
-	if ( Frame )
+	if (Frame)
 	{
 		Entry->Picture->setSpriteFrame(Frame);
 		Relayout();
@@ -801,7 +801,7 @@ void LayoutWidget::SetGap(const float InGap)
 
 void LayoutWidget::SetPartOpacity(const std::string_view InChild, const float InOpacity)
 {
-	if ( Part* const Entry = FindEntry(InChild) )
+	if (Part* const Entry = FindEntry(InChild))
 	{
 		Entry->Def.Opacity = std::clamp(InOpacity, 0.0f, 1.0f);
 		Entry->Node->setOpacity(static_cast<GLubyte>(Entry->Def.Opacity * 255.0f));
@@ -811,15 +811,15 @@ void LayoutWidget::SetPartOpacity(const std::string_view InChild, const float In
 void LayoutWidget::SetPartColors(const std::string_view InChild, const std::string_view InFill, const std::string_view InBorder)
 {
 	Part* const Entry = FindEntry(InChild);
-	if ( !Entry || !Entry->Drawing )
+	if (!Entry || !Entry->Drawing)
 	{
 		return;
 	}
-	if ( !InFill.empty() )
+	if (!InFill.empty())
 	{
 		Entry->Def.FillColor = viewmodel::ColorRef(std::string(InFill));
 	}
-	if ( !InBorder.empty() )
+	if (!InBorder.empty())
 	{
 		Entry->Def.BorderColor = viewmodel::ColorRef(std::string(InBorder));
 	}
@@ -829,13 +829,13 @@ void LayoutWidget::SetPartColors(const std::string_view InChild, const std::stri
 void LayoutWidget::SetPartFraction(const std::string_view InChild, const float InFraction)
 {
 	Part* const Entry = FindEntry(InChild);
-	if ( !Entry || Entry->Def.Part != viewmodel::WidgetPart::Bar )
+	if (!Entry || Entry->Def.Part != viewmodel::WidgetPart::Bar)
 	{
 		return;
 	}
 	Entry->Meter.SetTarget(InFraction);
 	Resize(*Entry, Entry->Size);
-	if ( !Entry->Meter.IsSettled() )
+	if (!Entry->Meter.IsSettled())
 	{
 		scheduleUpdate();
 	}
@@ -851,15 +851,15 @@ void LayoutWidget::update(const float InDelta)
 {
 	Node::update(InDelta);
 	bool bAnyMoving = false;
-	for ( Part& Current : Parts )
+	for (Part& Current : Parts)
 	{
-		if ( Current.Player && !Current.Player->IsFinished() )
+		if (Current.Player && !Current.Player->IsFinished())
 		{
 			Current.Player->Advance(InDelta);
 			ApplyAnimation(Current);
 			bAnyMoving = bAnyMoving || !Current.Player->IsFinished();
 		}
-		if ( Current.Def.Part != viewmodel::WidgetPart::Bar || Current.Meter.IsSettled() )
+		if (Current.Def.Part != viewmodel::WidgetPart::Bar || Current.Meter.IsSettled())
 		{
 			continue;
 		}
@@ -867,7 +867,7 @@ void LayoutWidget::update(const float InDelta)
 		Resize(Current, Current.Size);
 		bAnyMoving = bAnyMoving || !Current.Meter.IsSettled();
 	}
-	if ( !bAnyMoving )
+	if (!bAnyMoving)
 	{
 		unscheduleUpdate();
 	}
@@ -876,7 +876,7 @@ void LayoutWidget::update(const float InDelta)
 void LayoutWidget::SetPartFillColor(const std::string_view InChild, const model::Color& InColor)
 {
 	Part* const Entry = FindEntry(InChild);
-	if ( !Entry || !Entry->Drawing )
+	if (!Entry || !Entry->Drawing)
 	{
 		return;
 	}
@@ -888,7 +888,7 @@ void LayoutWidget::SetPartFillColor(const std::string_view InChild, const model:
 void LayoutWidget::SetPartVisible(const std::string_view InChild, const bool bInVisible)
 {
 	Part* const Entry = FindEntry(InChild);
-	if ( Entry && Entry->Node->isVisible() != bInVisible )
+	if (Entry && Entry->Node->isVisible() != bInVisible)
 	{
 		Entry->Node->setVisible(bInVisible);
 		Relayout();
@@ -921,7 +921,7 @@ void LayoutWidget::AppendWidget(LayoutWidget* const InWidget, const bool bInStre
 
 void LayoutWidget::RemoveAppendedNodes()
 {
-	for ( cocos2d::Node* const Current : Appended )
+	for (cocos2d::Node* const Current : Appended)
 	{
 		Current->removeFromParent();
 	}
@@ -933,9 +933,9 @@ void LayoutWidget::RemoveAppendedNodes()
 void LayoutWidget::Rebuild()
 {
 	TArray<Part> Kept;
-	for ( Part& Current : Parts )
+	for (Part& Current : Parts)
 	{
-		if ( Current.bAppended )
+		if (Current.bAppended)
 		{
 			Kept.PushBack(std::move(Current));
 		}
@@ -943,12 +943,12 @@ void LayoutWidget::Rebuild()
 	removeAllChildren();
 	Parts.Clear();
 	Build();
-	for ( Part& Current : Kept )
+	for (Part& Current : Kept)
 	{
 		addChild(Current.Node, static_cast<int>(Parts.Size()));
 		Parts.PushBack(std::move(Current));
 	}
-	for ( const auto& [Child, Text] : Texts )
+	for (const auto& [Child, Text] : Texts)
 	{
 		if (Part* const Entry = FindEntry(Child.View()); Entry && Entry->TextLabel)
 		{
@@ -962,7 +962,7 @@ void LayoutWidget::Rebuild()
 LayoutWidget* LayoutWidget::GetRoot()
 {
 	LayoutWidget* Root = this;
-	while ( Root->Outer )
+	while (Root->Outer)
 	{
 		Root = Root->Outer;
 	}
@@ -978,14 +978,14 @@ cocos2d::Size LayoutWidget::Measure(Part& InOutPart, const float InAvailableWidt
 {
 	const float Scale = GetScale();
 	const viewmodel::WidgetChildDef& Child = InOutPart.Def;
-	if ( InOutPart.bAppended && !(InOutPart.Sub && Child.bStretch) )
+	if (InOutPart.bAppended && !(InOutPart.Sub && Child.bStretch))
 	{
 		return InOutPart.Node->getContentSize();
 	}
-	if ( InOutPart.TextLabel )
+	if (InOutPart.TextLabel)
 	{
 		const float Limit = Child.MaxWidth > 0.0f ? (InAvailableWidth > 0.0f ? std::min(InAvailableWidth, Child.MaxWidth * Scale) : Child.MaxWidth * Scale) : InAvailableWidth;
-		if ( Child.bWrap && Limit > 0.0f )
+		if (Child.bWrap && Limit > 0.0f)
 		{
 			InOutPart.TextLabel->setScale(1.0f);
 			InOutPart.TextLabel->setAlignment(cocos2d::TextHAlignment::CENTER);
@@ -994,11 +994,11 @@ cocos2d::Size LayoutWidget::Measure(Part& InOutPart, const float InAvailableWidt
 		FitText(InOutPart, Limit);
 		return InOutPart.TextLabel->getContentSize() * InOutPart.TextLabel->getScale();
 	}
-	if ( Child.Part == viewmodel::WidgetPart::Image )
+	if (Child.Part == viewmodel::WidgetPart::Image)
 	{
 		return ToSize(Child.Size) * Scale;
 	}
-	if ( InOutPart.Picture )
+	if (InOutPart.Picture)
 	{
 		const cocos2d::Size Natural = InOutPart.Picture->getContentSize();
 		const cocos2d::Size Box = ToSize(Child.Size) * Scale;
@@ -1007,12 +1007,12 @@ cocos2d::Size LayoutWidget::Measure(Part& InOutPart, const float InAvailableWidt
 		InOutPart.Picture->setScale(Fit);
 		return Natural * Fit;
 	}
-	if ( InOutPart.Sub )
+	if (InOutPart.Sub)
 	{
-		if ( Child.Size.X > 0.0f || Child.Size.Y > 0.0f || Child.bStretch || Child.Grow > 0.0f )
+		if (Child.Size.X > 0.0f || Child.Size.Y > 0.0f || Child.bStretch || Child.Grow > 0.0f)
 		{
 			cocos2d::Size Fixed = ToSize(Child.Size) * Scale;
-			if ( Child.bStretch && Fixed.width <= 0.0f )
+			if (Child.bStretch && Fixed.width <= 0.0f)
 			{
 				Fixed.width = InAvailableWidth;
 			}
@@ -1033,25 +1033,25 @@ void LayoutWidget::FitText(Part& InOutPart, const float InLimit) const
 	cocos2d::Label* const Label = InOutPart.TextLabel;
 	const viewmodel::WidgetChildDef& Child = InOutPart.Def;
 	const std::string Wanted = Child.MaxChars > 0 ? CutWithEllipsis(InOutPart.FullText, static_cast<size_t>(Child.MaxChars)) : InOutPart.FullText;
-	if ( Label->getString() != Wanted )
+	if (Label->getString() != Wanted)
 	{
 		Label->setString(Wanted);
 	}
 	Label->setScale(1.0f);
 	const float Width = Label->getContentSize().width;
-	if ( !ShrinksText(InOutPart) || InLimit <= 0.0f || Width <= InLimit )
+	if (!ShrinksText(InOutPart) || InLimit <= 0.0f || Width <= InLimit)
 	{
 		return;
 	}
 	const float Factor = InLimit / Width;
-	if ( Child.MinScale <= 0.0f || Factor >= Child.MinScale )
+	if (Child.MinScale <= 0.0f || Factor >= Child.MinScale)
 	{
 		Label->setScale(Factor);
 		return;
 	}
 	Label->setScale(Child.MinScale);
 	size_t Keep = CountCharacters(Wanted);
-	while ( Keep > 1 && Label->getContentSize().width * Child.MinScale > InLimit )
+	while (Keep > 1 && Label->getContentSize().width * Child.MinScale > InLimit)
 	{
 		Keep = std::min(Keep - 1, static_cast<size_t>(static_cast<float>(Keep) * InLimit / (Label->getContentSize().width * Child.MinScale)));
 		Keep = std::max<size_t>(Keep, 1);
@@ -1063,24 +1063,24 @@ void LayoutWidget::DrawRect(Part& InOutPart)
 {
 	const cocos2d::Size Half = InOutPart.Size / 2;
 	InOutPart.Drawing->clear();
-	if ( InOutPart.Size.width <= 0.0f || InOutPart.Size.height <= 0.0f )
+	if (InOutPart.Size.width <= 0.0f || InOutPart.Size.height <= 0.0f)
 	{
 		return;
 	}
 	const std::optional<model::Color> Edge = Resolve(BorderOf(InOutPart));
 	const float Border = Edge ? InOutPart.Def.BorderWidth : 0.0f;
-	if ( Edge && Border > 0.0f )
+	if (Edge && Border > 0.0f)
 	{
 		FillRoundedRing(InOutPart.Drawing, Half, InOutPart.Def.Radius, Border, cocos2d::Color4F(ToCocos(*Edge)));
 	}
 	const cocos2d::Size InnerHalf = Half - cocos2d::Size(Border, Border);
 	const float InnerRadius = std::max(InOutPart.Def.Radius - Border, 0.0f);
 	const bool bFlatOverride = (InOutPart.bPressed && InOutPart.Def.PressFill.IsSet()) || (InOutPart.bHovered && InOutPart.Def.HoverFill.IsSet());
-	if ( InOutPart.Def.FillGradient.IsSet() && !bFlatOverride )
+	if (InOutPart.Def.FillGradient.IsSet() && !bFlatOverride)
 	{
 		FillGradientRect(InOutPart.Drawing, InnerHalf, InnerRadius, ResolveGradient(InOutPart.Def.FillGradient));
 	}
-	else if ( const std::optional<model::Color> Fill = Resolve(FillOf(InOutPart)) )
+	else if (const std::optional<model::Color> Fill = Resolve(FillOf(InOutPart)))
 	{
 		FillRounded(InOutPart.Drawing, InnerHalf, InnerRadius, cocos2d::Color4F(ToCocos(*Fill)));
 	}
@@ -1091,7 +1091,7 @@ void LayoutWidget::DrawRing(Part& InOutPart)
 	InOutPart.Drawing->clear();
 	const std::optional<model::Color> Fill = Resolve(FillOf(InOutPart));
 	const float Radius = std::min(InOutPart.Size.width, InOutPart.Size.height) / 2;
-	if ( !Fill || Radius <= 0.0f )
+	if (!Fill || Radius <= 0.0f)
 	{
 		return;
 	}
@@ -1104,7 +1104,7 @@ void LayoutWidget::DrawRing(Part& InOutPart)
 	{
 		return cocos2d::Vec2(std::cos(InAngle), std::sin(InAngle)) * InRadius;
 	};
-	for ( int Step = 0; Step < Segments; ++Step )
+	for (int Step = 0; Step < Segments; ++Step)
 	{
 		const float From = StartAngle + (EndAngle - StartAngle) * Step / Segments;
 		const float To = StartAngle + (EndAngle - StartAngle) * (Step + 1) / Segments;
@@ -1122,7 +1122,7 @@ void LayoutWidget::DrawGlyph(Part& InOutPart)
 	InOutPart.Drawing->clear();
 	const std::optional<model::Color> Ink = Resolve(FillOf(InOutPart));
 	const float Half = std::min(InOutPart.Size.width, InOutPart.Size.height) * GlyphHalfShare;
-	if ( !Ink || Half <= 0.0f )
+	if (!Ink || Half <= 0.0f)
 	{
 		return;
 	}
@@ -1132,7 +1132,7 @@ void LayoutWidget::DrawGlyph(Part& InOutPart)
 	{
 		InOutPart.Drawing->drawSegment(InFrom, InTo, Thickness, Color);
 	};
-	switch ( InOutPart.Def.Glyph )
+	switch (InOutPart.Def.Glyph)
 	{
 		case viewmodel::WidgetGlyph::ChevronLeft:
 		case viewmodel::WidgetGlyph::ChevronRight:
@@ -1156,15 +1156,15 @@ void LayoutWidget::DrawTiles(Part& InOutPart)
 {
 	InOutPart.Node->removeAllChildren();
 	const cocos2d::Rect Source = InOutPart.TileFrame->getRect();
-	if ( Source.size.width <= 0.0f || Source.size.height <= 0.0f || InOutPart.Size.width <= 0.0f || InOutPart.Size.height <= 0.0f )
+	if (Source.size.width <= 0.0f || Source.size.height <= 0.0f || InOutPart.Size.width <= 0.0f || InOutPart.Size.height <= 0.0f)
 	{
 		return;
 	}
 	const std::size_t Columns = std::min(MaxTilesPerAxis, static_cast<std::size_t>(std::ceil(InOutPart.Size.width / Source.size.width)));
 	const std::size_t Rows = std::min(MaxTilesPerAxis, static_cast<std::size_t>(std::ceil(InOutPart.Size.height / Source.size.height)));
-	for ( std::size_t Row = 0; Row < Rows; ++Row )
+	for (std::size_t Row = 0; Row < Rows; ++Row)
 	{
-		for ( std::size_t Column = 0; Column < Columns; ++Column )
+		for (std::size_t Column = 0; Column < Columns; ++Column)
 		{
 			const float Left = static_cast<float>(Column) * Source.size.width;
 			const float Bottom = static_cast<float>(Row) * Source.size.height;
@@ -1181,13 +1181,13 @@ void LayoutWidget::DrawTiles(Part& InOutPart)
 
 void LayoutWidget::ApplySlider()
 {
-	if ( !Def.bSlider )
+	if (!Def.bSlider)
 	{
 		return;
 	}
 	SetPartFraction("fill", SliderValue);
 	Part* const Knob = FindEntry("knob");
-	if ( !Knob )
+	if (!Knob)
 	{
 		return;
 	}
@@ -1206,7 +1206,7 @@ void LayoutWidget::DragSlider(const cocos2d::Touch* const InTouch)
 	const Part* const Knob = FindEntry("knob");
 	const float Track = std::max(1.0f, getContentSize().width - (Knob ? Knob->Size.width : 0.0f));
 	SetSliderValue((convertToNodeSpace(InTouch->getLocation()).x + Track / 2) / Track);
-	if ( OnSliderChanged )
+	if (OnSliderChanged)
 	{
 		OnSliderChanged(SliderValue);
 	}
@@ -1216,7 +1216,7 @@ void LayoutWidget::SetSliderHandler(const ValueAction& InAction)
 {
 	const bool bFirst = !OnSliderChanged;
 	OnSliderChanged = InAction;
-	if ( !bFirst )
+	if (!bFirst)
 	{
 		return;
 	}
@@ -1225,7 +1225,7 @@ void LayoutWidget::SetSliderHandler(const ValueAction& InAction)
 	Listener->onTouchBegan = [this](cocos2d::Touch* const InTouch, cocos2d::Event*)
 	{
 		bDraggingSlider = bEnabled && IsShownInScene() && IsInsideTouch(InTouch);
-		if ( bDraggingSlider )
+		if (bDraggingSlider)
 		{
 			DragSlider(InTouch);
 		}
@@ -1242,7 +1242,7 @@ void LayoutWidget::SetSliderHandler(const ValueAction& InAction)
 
 void LayoutWidget::visit(cocos2d::Renderer* const InRenderer, const cocos2d::Mat4& InParentTransform, const uint32_t InParentFlags)
 {
-	if ( !Def.bClip )
+	if (!Def.bClip)
 	{
 		Node::visit(InRenderer, InParentTransform, InParentFlags);
 		return;
@@ -1268,22 +1268,22 @@ void LayoutWidget::DrawBar(Part& InOutPart)
 {
 	const cocos2d::Size Half = InOutPart.Size / 2;
 	InOutPart.Drawing->clear();
-	if ( InOutPart.Size.width <= 0.0f || InOutPart.Size.height <= 0.0f )
+	if (InOutPart.Size.width <= 0.0f || InOutPart.Size.height <= 0.0f)
 	{
 		return;
 	}
-	if ( const std::optional<model::Color> Track = Resolve(InOutPart.Def.BackColor) )
+	if (const std::optional<model::Color> Track = Resolve(InOutPart.Def.BackColor))
 	{
 		InOutPart.Drawing->drawSolidRect(cocos2d::Vec2(-Half.width, -Half.height), cocos2d::Vec2(Half.width, Half.height), cocos2d::Color4F(ToCocos(*Track)));
 	}
 	const auto DrawShare = [&](const float InShare, const std::optional<model::Color>& InColor)
 	{
-		if ( InColor && InShare > 0.0f )
+		if (InColor && InShare > 0.0f)
 		{
 			InOutPart.Drawing->drawSolidRect(cocos2d::Vec2(-Half.width, -Half.height), cocos2d::Vec2(-Half.width + InOutPart.Size.width * InShare, Half.height), cocos2d::Color4F(ToCocos(*InColor)));
 		}
 	};
-	if ( InOutPart.Meter.GetTrail() > InOutPart.Meter.GetShown() )
+	if (InOutPart.Meter.GetTrail() > InOutPart.Meter.GetShown())
 	{
 		DrawShare(InOutPart.Meter.GetTrail(), Resolve(InOutPart.Def.TrailColor));
 	}
@@ -1292,18 +1292,18 @@ void LayoutWidget::DrawBar(Part& InOutPart)
 
 void LayoutWidget::FitImage(Part& InOutPart, const cocos2d::Size& InSize)
 {
-	if ( !InOutPart.Picture )
+	if (!InOutPart.Picture)
 	{
 		return;
 	}
 	const cocos2d::Size Natural = InOutPart.Picture->getContentSize();
-	if ( Natural.width <= 0.0f || Natural.height <= 0.0f || InSize.width <= 0.0f || InSize.height <= 0.0f )
+	if (Natural.width <= 0.0f || Natural.height <= 0.0f || InSize.width <= 0.0f || InSize.height <= 0.0f)
 	{
 		return;
 	}
 	const float ScaleX = InSize.width / Natural.width;
 	const float ScaleY = InSize.height / Natural.height;
-	if ( InOutPart.Def.Fit == "stretch" )
+	if (InOutPart.Def.Fit == "stretch")
 	{
 		InOutPart.Picture->setScale(ScaleX, ScaleY);
 		return;
@@ -1314,9 +1314,9 @@ void LayoutWidget::FitImage(Part& InOutPart, const cocos2d::Size& InSize)
 void LayoutWidget::Resize(Part& InOutPart, const cocos2d::Size& InSize)
 {
 	InOutPart.Size = InSize;
-	if ( InOutPart.Drawing )
+	if (InOutPart.Drawing)
 	{
-		switch ( InOutPart.Def.Part )
+		switch (InOutPart.Def.Part)
 		{
 			case viewmodel::WidgetPart::Ring:
 				DrawRing(InOutPart);
@@ -1332,15 +1332,15 @@ void LayoutWidget::Resize(Part& InOutPart, const cocos2d::Size& InSize)
 				break;
 		}
 	}
-	else if ( InOutPart.Def.Part == viewmodel::WidgetPart::Image )
+	else if (InOutPart.Def.Part == viewmodel::WidgetPart::Image)
 	{
 		FitImage(InOutPart, InSize);
 	}
-	else if ( InOutPart.TileFrame )
+	else if (InOutPart.TileFrame)
 	{
 		DrawTiles(InOutPart);
 	}
-	else if ( InOutPart.Sub && (InOutPart.Def.bFill || InOutPart.Def.bStretch || InOutPart.Def.bFillX || InOutPart.Def.bFillY || InOutPart.Def.Grow > 0.0f) )
+	else if (InOutPart.Sub && (InOutPart.Def.bFill || InOutPart.Def.bStretch || InOutPart.Def.bFillX || InOutPart.Def.bFillY || InOutPart.Def.Grow > 0.0f))
 	{
 		InOutPart.Sub->FixedOverride = InSize;
 		InOutPart.Sub->Arrange();
@@ -1359,7 +1359,7 @@ cocos2d::Size LayoutWidget::Arrange()
 	const bool bRow = Rules.Kind == model::LayoutKind::Row;
 	const float InnerWidth = Rules.FixedSize.X > 0.0f ? Rules.FixedSize.X - Rules.Padding.X * 2.0f : 0.0f;
 	TArray<model::LayoutChild> Items(Parts.Size());
-	for ( size_t Index = 0; Index < Parts.Size(); ++Index )
+	for (size_t Index = 0; Index < Parts.Size(); ++Index)
 	{
 		Part& Current = Parts[Index];
 		model::LayoutChild& Item = Items[Index];
@@ -1375,23 +1375,23 @@ cocos2d::Size LayoutWidget::Arrange()
 		Item.bHasAlign = Current.Def.bHasAlign;
 		Item.Align = Current.Def.Align;
 		Item.bHidden = !Current.Node->isVisible();
-		if ( !Item.bFill )
+		if (!Item.bFill)
 		{
 			Item.Size = ToModel(Measure(Current, bRow ? 0.0f : InnerWidth));
 		}
 	}
-	if ( bRow && InnerWidth > 0.0f )
+	if (bRow && InnerWidth > 0.0f)
 	{
 		// A text that shrinks takes what its siblings in the row leave.
 		float Others = Rules.Gap * static_cast<float>(Parts.Size() > 1 ? Parts.Size() - 1 : 0);
-		for ( size_t Index = 0; Index < Parts.Size(); ++Index )
+		for (size_t Index = 0; Index < Parts.Size(); ++Index)
 		{
 			const bool bShrinks = ShrinksText(Parts[Index]);
 			Others += bShrinks || Parts[Index].Def.bFill ? 0.0f : Items[Index].Size.X;
 		}
-		for ( size_t Index = 0; Index < Parts.Size(); ++Index )
+		for (size_t Index = 0; Index < Parts.Size(); ++Index)
 		{
-			if ( ShrinksText(Parts[Index]) )
+			if (ShrinksText(Parts[Index]))
 			{
 				Items[Index].Size = ToModel(Measure(Parts[Index], std::max(InnerWidth - Others, 1.0f)));
 			}
@@ -1399,15 +1399,15 @@ cocos2d::Size LayoutWidget::Arrange()
 	}
 
 	const model::Vec2f Size = model::widget_layout::Arrange(Rules, Items);
-	for ( size_t Index = 0; Index < Parts.Size(); ++Index )
+	for (size_t Index = 0; Index < Parts.Size(); ++Index)
 	{
 		Part& Current = Parts[Index];
 		Current.LayoutPosition = cocos2d::Vec2(Items[Index].Position.X, Items[Index].Position.Y);
 		Current.Node->setPosition(Current.LayoutPosition);
 		Resize(Current, ToSize(Items[Index].Size));
-		if ( Current.Player )
+		if (Current.Player)
 		{
-			if ( !Current.TextLabel && !Current.Picture )
+			if (!Current.TextLabel && !Current.Picture)
 			{
 				Current.Node->setScale(ScaleXOf(Current.Def), ScaleYOf(Current.Def));
 			}
@@ -1429,7 +1429,7 @@ const viewmodel::WidgetDef& LayoutWidget::GetDef() const
 
 bool LayoutWidget::Activate() const
 {
-	if ( Def.OnClick.empty() || !Handler )
+	if (Def.OnClick.empty() || !Handler)
 	{
 		return false;
 	}

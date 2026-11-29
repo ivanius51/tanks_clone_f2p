@@ -45,7 +45,7 @@ void ResourceStatusBook::Forget(const std::string_view InKind, const std::string
 
 void ResourceStatusBook::ForgetMissing()
 {
-	for ( auto It = States.begin(); It != States.end(); )
+	for (auto It = States.begin(); It != States.end();)
 	{
 		It = It->Value == ResourceState::Missing ? States.Erase(It) : std::next(It);
 	}
@@ -53,12 +53,12 @@ void ResourceStatusBook::ForgetMissing()
 
 std::size_t ResourceStatusBook::Count(const ResourceState InState) const
 {
-	if ( InState == ResourceState::Unchecked )
+	if (InState == ResourceState::Unchecked)
 	{
 		return 0;
 	}
 	std::size_t Result = 0;
-	for ( const auto& Entry : States )
+	for (const auto& Entry : States)
 	{
 		Result += Entry.Value == InState ? 1 : 0;
 	}
@@ -68,9 +68,9 @@ std::size_t ResourceStatusBook::Count(const ResourceState InState) const
 TArray<std::string> ResourceStatusBook::GetMissing() const
 {
 	TArray<std::string> Result;
-	for ( const auto& Entry : States )
+	for (const auto& Entry : States)
 	{
-		if ( Entry.Value == ResourceState::Missing )
+		if (Entry.Value == ResourceState::Missing)
 		{
 			Result.EmplaceBack(Entry.Key.View());
 		}

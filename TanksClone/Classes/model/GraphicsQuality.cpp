@@ -17,15 +17,15 @@ std::string_view GetGraphicsQualityKey(const GraphicsQuality InQuality)
 GraphicsQuality PickGraphicsQuality(const GraphicsMeasure& InMeasure, const float InBudgetMs)
 {
 	const bool bGpuFits = InMeasure.bGpuWorks && InMeasure.GpuFrameMs < InBudgetMs;
-	if ( bGpuFits || InMeasure.CpuRegionMs32 * UltraCostScale < InBudgetMs )
+	if (bGpuFits || InMeasure.CpuRegionMs32 * UltraCostScale < InBudgetMs)
 	{
 		return GraphicsQuality::Ultra;
 	}
-	if ( InMeasure.bGpuWorks || InMeasure.CpuRegionMs32 < InBudgetMs )
+	if (InMeasure.bGpuWorks || InMeasure.CpuRegionMs32 < InBudgetMs)
 	{
 		return GraphicsQuality::High;
 	}
-	if ( InMeasure.CpuRegionMs32 * MiddleCostScale < InBudgetMs )
+	if (InMeasure.CpuRegionMs32 * MiddleCostScale < InBudgetMs)
 	{
 		return GraphicsQuality::Middle;
 	}

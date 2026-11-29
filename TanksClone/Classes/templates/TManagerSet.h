@@ -33,7 +33,7 @@ public:
 
 	void Create()
 	{
-		if ( bCreated )
+		if (bCreated)
 		{
 			return;
 		}
@@ -43,7 +43,7 @@ public:
 
 	void Destroy()
 	{
-		if ( !bCreated )
+		if (!bCreated)
 		{
 			return;
 		}
@@ -75,7 +75,7 @@ private:
 	template <std::size_t TCount>
 	void DestroyFirst()
 	{
-		if constexpr ( TCount > 0 )
+		if constexpr (TCount > 0)
 		{
 			std::get<TCount - 1>(Managers).reset();
 			DestroyFirst<TCount - 1>();

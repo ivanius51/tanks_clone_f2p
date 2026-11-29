@@ -14,7 +14,7 @@ namespace
 
 	model::JsonValue ToJson(const cocos2d::Value& InValue)
 	{
-		switch ( InValue.getType() )
+		switch (InValue.getType())
 		{
 			case cocos2d::Value::Type::BOOLEAN: return model::JsonValue(InValue.asBool());
 			case cocos2d::Value::Type::INTEGER: return model::JsonValue(InValue.asInt());
@@ -26,7 +26,7 @@ namespace
 				model::JsonValue::Array Items;
 				const auto& LegacyItems = InValue.asValueVector();
 				Items.Reserve(LegacyItems.size());
-				for ( const cocos2d::Value& Item : LegacyItems )
+				for (const cocos2d::Value& Item : LegacyItems)
 				{
 					Items.PushBack(ToJson(Item));
 				}
@@ -36,7 +36,7 @@ namespace
 			{
 				model::JsonValue::Object Members;
 				const auto& LegacyMembers = InValue.asValueMap();
-				for ( const auto& Member : LegacyMembers )
+				for (const auto& Member : LegacyMembers)
 				{
 					Members.InsertOrAssign(Member.first, ToJson(Member.second));
 				}
@@ -49,22 +49,22 @@ namespace
 
 bool MigrateLegacyProfile(ports::IStorage& InStorage)
 {
-	if ( InStorage.Exists(CurrentFile) )
+	if (InStorage.Exists(CurrentFile))
 	{
 		return false;
 	}
 	const std::optional<std::string> Text = InStorage.ReadText(LegacyFile);
-	if ( !Text )
+	if (!Text)
 	{
 		return false;
 	}
 	const auto Values = cocos2d::FileUtils::getInstance()->getValueMapFromData(Text->c_str(), static_cast<int>(Text->size()));
-	if ( Values.empty() )
+	if (Values.empty())
 	{
 		return false;
 	}
 	model::JsonValue::Object Root;
-	for ( const auto& Member : Values )
+	for (const auto& Member : Values)
 	{
 		Root.InsertOrAssign(Member.first, ToJson(cocos2d::Value(Member.second)));
 	}

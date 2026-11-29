@@ -20,7 +20,7 @@ void StringsManager::Init()
 
 	const model::IConfigNode& Root = Configs.GetConfig(config_refs::ResolveId(ids::configs::Languages));
 	const model::IConfigNode* const Items = Root.FindChild("languages");
-	for ( std::size_t Index = 0; Items && Index < Items->GetItemCount(); ++Index )
+	for (std::size_t Index = 0; Items && Index < Items->GetItemCount(); ++Index)
 	{
 		const model::IConfigNode& Item = *Items->GetItem(Index);
 		const std::string IdText = Item.GetString("id");
@@ -28,13 +28,13 @@ void StringsManager::Init()
 		Language.Id = FPersistentString(IdText);
 		Language.Name = Item.GetValueOr("name", IdText.c_str());
 		Language.StringsId = FPersistentString(Item.GetString("strings"));
-		if ( const model::IConfigNode* const Fonts = Item.FindChild("fonts") )
+		if (const model::IConfigNode* const Fonts = Item.FindChild("fonts"))
 		{
 			Language.DecorativeFontId = FPersistentString(Fonts->GetValueOr("decorative", ""));
 			Language.PlainFontId = FPersistentString(Fonts->GetValueOr("plain", ""));
 		}
 		const FPersistentString StringsPath = config_refs::ResolveName(Language.StringsId.View());
-		if ( Language.Id.IsEmpty() || StringsPath.IsEmpty() || FindLanguage(Language.Id.View()) )
+		if (Language.Id.IsEmpty() || StringsPath.IsEmpty() || FindLanguage(Language.Id.View()))
 		{
 			model::Log::Info("StringsManager: language entry %d skipped (empty or repeated id, or unknown strings file)", static_cast<int>(Index));
 			continue;
@@ -44,15 +44,15 @@ void StringsManager::Init()
 	}
 
 	DefaultLanguageId = FPersistentString(Root.GetValueOr("default", ""));
-	if ( !FindLanguage(DefaultLanguageId.View()) )
+	if (!FindLanguage(DefaultLanguageId.View()))
 	{
 		model::Log::Info("StringsManager: default language '%s' is not in the list", std::string(DefaultLanguageId.View()).c_str());
 		DefaultLanguageId = Languages.IsEmpty() ? FPersistentString() : Languages.Front().Id;
 	}
 
-	for ( const LanguageDef& Language : Languages )
+	for (const LanguageDef& Language : Languages)
 	{
-		for ( const std::string& Key : FindMissingKeys(Language.Id.View()) )
+		for (const std::string& Key : FindMissingKeys(Language.Id.View()))
 		{
 			model::Log::Info("StringsManager: language %s lacks the string %s", std::string(Language.Id.View()).c_str(), Key.c_str());
 		}
@@ -62,9 +62,9 @@ void StringsManager::Init()
 
 const LanguageDef* StringsManager::FindLanguage(const std::string_view InLanguageId) const
 {
-	for ( const LanguageDef& Language : Languages )
+	for (const LanguageDef& Language : Languages)
 	{
-		if ( Language.Id == InLanguageId )
+		if (Language.Id == InLanguageId)
 		{
 			return &Language;
 		}
@@ -80,15 +80,15 @@ const model::IConfigNode* StringsManager::FindStrings(const FPersistentString In
 
 std::string StringsManager::GetString(const std::string& InStringId) const
 {
-	for ( const FPersistentString Language : { CurrentLanguageId, DefaultLanguageId } )
+	for (const FPersistentString Language : { CurrentLanguageId, DefaultLanguageId })
 	{
 		const model::IConfigNode* const Texts = FindStrings(Language);
-		if ( !Texts )
+		if (!Texts)
 		{
 			continue;
 		}
 		std::string Text;
-		if ( Texts->TryRead(InStringId, Text) )
+		if (Texts->TryRead(InStringId, Text))
 		{
 			return Text;
 		}
@@ -99,12 +99,12 @@ std::string StringsManager::GetString(const std::string& InStringId) const
 
 void StringsManager::SetLanguage(const std::string_view InLanguageId)
 {
-	if ( const LanguageDef* const Found = FindLanguage(InLanguageId) )
+	if (const LanguageDef* const Found = FindLanguage(InLanguageId))
 	{
 		CurrentLanguageId = Found->Id;
 		return;
 	}
-	if ( !InLanguageId.empty() )
+	if (!InLanguageId.empty())
 	{
 		model::Log::Info("StringsManager: unknown language '%s', using '%s'", std::string(InLanguageId).c_str(), std::string(DefaultLanguageId.View()).c_str());
 	}
@@ -113,9 +113,9 @@ void StringsManager::SetLanguage(const std::string_view InLanguageId)
 
 std::string StringsManager::GetNextLanguageId(const std::string_view InLanguageId) const
 {
-	for ( std::size_t Index = 0; Index < Languages.Size(); ++Index )
+	for (std::size_t Index = 0; Index < Languages.Size(); ++Index)
 	{
-		if ( Languages[Index].Id == InLanguageId )
+		if (Languages[Index].Id == InLanguageId)
 		{
 			return std::string(Languages[(Index + 1) % Languages.Size()].Id.View());
 		}
@@ -126,7 +126,7 @@ std::string StringsManager::GetNextLanguageId(const std::string_view InLanguageI
 FPersistentString StringsManager::GetFontId(const bool bInDecorative) const
 {
 	const LanguageDef* const Current = FindLanguage(CurrentLanguageId.View());
-	if ( !Current )
+	if (!Current)
 	{
 		return FPersistentString();
 	}
@@ -138,13 +138,13 @@ TArray<std::string> StringsManager::FindMissingKeys(const std::string_view InLan
 	TArray<std::string> Missing;
 	const model::IConfigNode* const Reference = FindStrings(DefaultLanguageId);
 	const model::IConfigNode* const Texts = FindStrings(FPersistentString::Find(InLanguageId));
-	if ( !Reference || !Texts )
+	if (!Reference || !Texts)
 	{
 		return Missing;
 	}
-	for ( const std::string& Key : Reference->GetKeys() )
+	for (const std::string& Key : Reference->GetKeys())
 	{
-		if ( !Texts->Has(Key) )
+		if (!Texts->Has(Key))
 		{
 			Missing.PushBack(Key);
 		}
@@ -155,9 +155,9 @@ TArray<std::string> StringsManager::FindMissingKeys(const std::string_view InLan
 TArray<std::string> StringsManager::GetAllKeys() const
 {
 	TArray<std::string> Keys;
-	if ( const model::IConfigNode* const Values = FindStrings(DefaultLanguageId) )
+	if (const model::IConfigNode* const Values = FindStrings(DefaultLanguageId))
 	{
-		for ( const std::string& Key : Values->GetKeys() )
+		for (const std::string& Key : Values->GetKeys())
 		{
 			Keys.PushBack(Key);
 		}
@@ -169,12 +169,12 @@ TArray<std::string> StringsManager::GetAllKeys() const
 TArray<std::string> StringsManager::GetAllTexts(const std::string_view InLanguageId) const
 {
 	TArray<std::string> Texts;
-	if ( const model::IConfigNode* const Values = FindStrings(FPersistentString::Find(InLanguageId)) )
+	if (const model::IConfigNode* const Values = FindStrings(FPersistentString::Find(InLanguageId)))
 	{
-		for ( const std::string& Key : Values->GetKeys() )
+		for (const std::string& Key : Values->GetKeys())
 		{
 			std::string Text;
-			if ( Values->TryRead(Key, Text) )
+			if (Values->TryRead(Key, Text))
 			{
 				Texts.PushBack(std::move(Text));
 			}

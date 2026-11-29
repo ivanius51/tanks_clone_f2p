@@ -12,13 +12,13 @@ void DifficultyBook::Load(const IConfigNode& InNode)
 	Modes.Clear();
 	DefaultId = InNode.GetValueOr("default", "");
 	const IConfigNode* const List = InNode.FindChild("modes");
-	if ( !List )
+	if (!List)
 	{
 		return;
 	}
 	Modes.ReadList(*List, [](const IConfigNode& Item, DifficultyDef& Mode)
 	{
-		if ( !Item.TryRead("id", Mode.Id) )
+		if (!Item.TryRead("id", Mode.Id))
 		{
 			return false;
 		}
@@ -57,11 +57,11 @@ const TArray<DifficultyDef>& DifficultyBook::GetModes() const
 
 const DifficultyDef& DifficultyBook::Find(const std::string& InId) const
 {
-	if ( const DifficultyDef* const Found = Modes.Find(InId) )
+	if (const DifficultyDef* const Found = Modes.Find(InId))
 	{
 		return *Found;
 	}
-	if ( const DifficultyDef* const Default = Modes.Find(DefaultId) )
+	if (const DifficultyDef* const Default = Modes.Find(DefaultId))
 	{
 		return *Default;
 	}
@@ -71,13 +71,13 @@ const DifficultyDef& DifficultyBook::Find(const std::string& InId) const
 std::string DifficultyBook::GetNextId(const std::string& InId) const
 {
 	const TArray<DifficultyDef>& All = Modes.GetAll();
-	if ( All.IsEmpty() )
+	if (All.IsEmpty())
 	{
 		return InId;
 	}
-	for ( std::size_t Index = 0; Index < All.Size(); ++Index )
+	for (std::size_t Index = 0; Index < All.Size(); ++Index)
 	{
-		if ( All[Index].Id == InId )
+		if (All[Index].Id == InId)
 		{
 			return All[(Index + 1) % All.Size()].Id;
 		}

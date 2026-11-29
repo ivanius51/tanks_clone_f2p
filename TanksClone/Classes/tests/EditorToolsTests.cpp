@@ -16,7 +16,7 @@ namespace
 
 	void Apply(model::EditorToolController& InTools, model::EditorDocument& InDocument, model::EditorHistory& InHistory, const EditorCell& InCell, const char InTile)
 	{
-		if ( auto Command = InTools.Click(InDocument, InCell, InTile) )
+		if (auto Command = InTools.Click(InDocument, InCell, InTile))
 		{
 			InHistory.Execute(InDocument, std::move(Command));
 		}
@@ -92,10 +92,10 @@ void AddEditorToolsTests(TestSuite& InSuite)
 			&& Items[2].Action == model::EditorMenuAction::MoveObject, "on an object: go to category, remove, move first");
 		InContext.Expect(Items[3].bSeparatorBefore && Items[3].Action == model::EditorMenuAction::ToolSelect, "a separator before the tools");
 		int Checked = 0;
-		for ( const model::EditorMenuItem& Item : Items )
+		for (const model::EditorMenuItem& Item : Items)
 		{
 			Checked += Item.bChecked ? 1 : 0;
-			if ( Item.bChecked )
+			if (Item.bChecked)
 			{
 				InContext.Expect(Item.Action == model::EditorMenuAction::ToolEraser, "the current tool is checked");
 			}

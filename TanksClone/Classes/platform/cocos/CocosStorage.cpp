@@ -17,7 +17,7 @@ bool CocosStorage::Exists(const std::string& InName) const
 
 std::optional<std::string> CocosStorage::ReadText(const std::string& InName) const
 {
-	if ( !Exists(InName) )
+	if (!Exists(InName))
 	{
 		return std::nullopt;
 	}

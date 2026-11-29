@@ -68,7 +68,7 @@ namespace
 		const model::IConfigNode* const Root = InFields.GetNode();
 		const model::IConfigNode* const Views = Root ? Root->FindChild("views") : nullptr;
 		const model::IConfigNode* const Branches = Root ? Root->FindChild("branches") : nullptr;
-		if ( !Views || !Branches )
+		if (!Views || !Branches)
 		{
 			TArray<std::string> ReportMissing;
 			InFields.Read("views", ReportMissing);
@@ -76,20 +76,20 @@ namespace
 			return;
 		}
 		OutLayout.Views.Clear();
-		for ( std::size_t Index = 0; Index < Views->GetItemCount(); ++Index )
+		for (std::size_t Index = 0; Index < Views->GetItemCount(); ++Index)
 		{
 			const model::IConfigNode& Item = *Views->GetItem(Index);
 			UpgradeViewLayout View;
-			if ( Item.TryRead("frame", View.Frame) && Item.TryRead("center", View.Center) && Item.TryRead("width", View.Width) )
+			if (Item.TryRead("frame", View.Frame) && Item.TryRead("center", View.Center) && Item.TryRead("width", View.Width))
 			{
 				OutLayout.Views.PushBack(View);
 			}
 		}
 		OutLayout.Branches.Clear();
-		for ( std::size_t Index = 0; Index < Branches->GetItemCount(); ++Index )
+		for (std::size_t Index = 0; Index < Branches->GetItemCount(); ++Index)
 		{
 			model::UpgradeBranch Branch;
-			if ( model::UpgradeTree::ReadBranch(*Branches->GetItem(Index), Branch) )
+			if (model::UpgradeTree::ReadBranch(*Branches->GetItem(Index), Branch))
 			{
 				OutLayout.Branches.PushBack(Branch);
 			}

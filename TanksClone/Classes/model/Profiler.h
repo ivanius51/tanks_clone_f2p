@@ -26,7 +26,7 @@ class ProfileScope
 public:
 	explicit ProfileScope(const char* InName)
 	{
-		if constexpr ( bHasDebugTools )
+		if constexpr (bHasDebugTools)
 		{
 			Name = InName;
 			Start = std::chrono::steady_clock::now();
@@ -35,7 +35,7 @@ public:
 
 	~ProfileScope()
 	{
-		if constexpr ( bHasDebugTools )
+		if constexpr (bHasDebugTools)
 		{
 			Profiler::Record(Name, std::chrono::steady_clock::now() - Start);
 		}

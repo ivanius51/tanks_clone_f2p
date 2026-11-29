@@ -73,7 +73,7 @@ void GameContext::Tick(const float InDeltaMs, const std::chrono::microseconds In
 	TickableManagers::ForEach([this, InDeltaMs, InBudget, Start](auto InTag)
 	{
 		std::chrono::microseconds Left = InBudget;
-		if ( InBudget != std::chrono::microseconds::max() )
+		if (InBudget != std::chrono::microseconds::max())
 		{
 			Left = std::max(std::chrono::microseconds(0), InBudget - std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - Start));
 		}

@@ -21,7 +21,7 @@ namespace
 	{
 		const FPersistentString Path = GameContext::Get<ResourceManager>().ResolvePath(ids::configs::Input, model::ResourceKind::Config);
 		model::InputBindings Result = model::InputBindings::FromConfig(GameContext::Get<ConfigReader>().GetConfig(Path), bHasDebugTools);
-		for ( const std::string& Error : Result.GetErrors() )
+		for (const std::string& Error : Result.GetErrors())
 		{
 			model::Log::Info("Input config %s: %s", std::string(Path.View()).c_str(), Error.c_str());
 		}
@@ -35,7 +35,7 @@ InputManager::InputManager()
 	Contexts.SetSink([this](const model::InputEvent& InEvent) { Dispatch(InEvent); });
 	GameContext::Get().GetInputSource().SetButtonHandler([this](const model::ButtonEvent& InEvent)
 	{
-		if ( InEvent.bPressed )
+		if (InEvent.bPressed)
 		{
 			LastDevice = InEvent.Button.Device;
 		}
@@ -111,14 +111,14 @@ void InputManager::Dispatch(const model::InputEvent& InEvent)
 	// A handler may add or remove listeners (a scene switch, a new overlay): only those present now get this event.
 	TArray<ListenerId> Current;
 	Current.Reserve(Listeners.Size());
-	for ( const auto& Entry : Listeners )
+	for (const auto& Entry : Listeners)
 	{
 		Current.PushBack(Entry.Key);
 	}
-	for ( const ListenerId Id : Current )
+	for (const ListenerId Id : Current)
 	{
 		auto* const Found = Listeners.Find(Id);
-		if ( Found )
+		if (Found)
 		{
 			const ActionHandler Handler = *Found;
 			Handler(InEvent);

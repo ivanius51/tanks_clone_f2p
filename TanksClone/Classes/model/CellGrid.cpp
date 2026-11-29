@@ -23,11 +23,11 @@ namespace
 
 		float Enter = 0.0f;
 		float Exit = 1.0f;
-		for ( int Axis = 0; Axis < 2; ++Axis )
+		for (int Axis = 0; Axis < 2; ++Axis)
 		{
-			if ( std::fabs(Delta[Axis]) < ParallelEpsilon )
+			if (std::fabs(Delta[Axis]) < ParallelEpsilon)
 			{
-				if ( From[Axis] <= Low[Axis] || From[Axis] >= High[Axis] )
+				if (From[Axis] <= Low[Axis] || From[Axis] >= High[Axis])
 				{
 					return false;
 				}
@@ -35,13 +35,13 @@ namespace
 			}
 			float T1 = (Low[Axis] - From[Axis]) / Delta[Axis];
 			float T2 = (High[Axis] - From[Axis]) / Delta[Axis];
-			if ( T1 > T2 )
+			if (T1 > T2)
 			{
 				std::swap(T1, T2);
 			}
 			Enter = std::max(Enter, T1);
 			Exit = std::min(Exit, T2);
-			if ( Enter >= Exit )
+			if (Enter >= Exit)
 			{
 				return false;
 			}
@@ -75,7 +75,7 @@ bool CellGrid::IsSolid(const int InColumn, const int InRow) const
 
 int CellGrid::GetCellHealth(const int InColumn, const int InRow) const
 {
-	if ( InColumn < 0 || InRow < 0 || InColumn >= GridSize || InRow >= GridSize )
+	if (InColumn < 0 || InRow < 0 || InColumn >= GridSize || InRow >= GridSize)
 	{
 		return 0;
 	}
@@ -99,7 +99,7 @@ bool CellGrid::IsEmpty() const
 
 void CellGrid::CellAt(const HitSide InSide, const int InLine, const int InStep, int& InColumn, int& InRow) const
 {
-	switch ( InSide )
+	switch (InSide)
 	{
 		case HitSide::Bottom: InColumn = InLine; InRow = InStep; break;
 		case HitSide::Top: InColumn = InLine; InRow = GridSize - 1 - InStep; break;
@@ -111,33 +111,33 @@ void CellGrid::CellAt(const HitSide InSide, const int InLine, const int InStep, 
 int CellGrid::Chip(const HitSide InSide, const float InFrom, const float InTo, const int InDepth, const int InDamage, TArray<CellCoord>* const OutBroken)
 {
 	int Removed = 0;
-	for ( int Line = 0; Line < GridSize; ++Line )
+	for (int Line = 0; Line < GridSize; ++Line)
 	{
-		if ( InFrom >= Line + 1 - LineEpsilon || InTo <= Line + LineEpsilon )
+		if (InFrom >= Line + 1 - LineEpsilon || InTo <= Line + LineEpsilon)
 		{
 			continue;
 		}
 
 		int HitCells = 0;
-		for ( int CurrentStep = 0; CurrentStep < GridSize && HitCells < InDepth; ++CurrentStep )
+		for (int CurrentStep = 0; CurrentStep < GridSize && HitCells < InDepth; ++CurrentStep)
 		{
 			int Column = 0;
 			int Row = 0;
 			CellAt(InSide, Line, CurrentStep, Column, Row);
 			int& CurrentHealth = Health[Index(Column, Row)];
-			if ( CurrentHealth <= 0 )
+			if (CurrentHealth <= 0)
 			{
-				if ( HitCells > 0 )
+				if (HitCells > 0)
 				{
 					break;
 				}
 				continue;
 			}
 			CurrentHealth = std::max(0, CurrentHealth - InDamage);
-			if ( CurrentHealth == 0 )
+			if (CurrentHealth == 0)
 			{
 				++Removed;
-				if ( OutBroken )
+				if (OutBroken)
 				{
 					OutBroken->PushBack(CellCoord{ Column, Row });
 				}
@@ -154,11 +154,11 @@ bool CellGrid::Overlaps(const float InLeft, const float InBottom, const float In
 	const int LastColumn = std::min(GridSize - 1, static_cast<int>(std::ceil(InRight)) - 1);
 	const int FirstRow = std::max(0, static_cast<int>(std::floor(InBottom)));
 	const int LastRow = std::min(GridSize - 1, static_cast<int>(std::ceil(InTop)) - 1);
-	for ( int Row = FirstRow; Row <= LastRow; ++Row )
+	for (int Row = FirstRow; Row <= LastRow; ++Row)
 	{
-		for ( int Column = FirstColumn; Column <= LastColumn; ++Column )
+		for (int Column = FirstColumn; Column <= LastColumn; ++Column)
 		{
-			if ( IsSolid(Column, Row) && InLeft < Column + 1 && InRight > Column && InBottom < Row + 1 && InTop > Row )
+			if (IsSolid(Column, Row) && InLeft < Column + 1 && InRight > Column && InBottom < Row + 1 && InTop > Row)
 			{
 				return true;
 			}
@@ -171,15 +171,15 @@ bool CellGrid::Sweep(const float InFromX, const float InFromY, const float InToX
 {
 	bool bFound = false;
 	float Best = 1.0f;
-	for ( int Row = 0; Row < GridSize; ++Row )
+	for (int Row = 0; Row < GridSize; ++Row)
 	{
-		for ( int Column = 0; Column < GridSize; ++Column )
+		for (int Column = 0; Column < GridSize; ++Column)
 		{
 			float T = 0.0f;
-			if ( IsSolid(Column, Row)
+			if (IsSolid(Column, Row)
 				&& SweepPointAgainstBox(InFromX, InFromY, InToX - InFromX, InToY - InFromY,
 					Column - InHalf, Row - InHalf, Column + 1 + InHalf, Row + 1 + InHalf, T)
-				&& T <= Best )
+				&& T <= Best)
 			{
 				Best = T;
 				bFound = true;

@@ -14,7 +14,7 @@ ClashResult Clash(const int InHealthA, const int InHealthB)
 
 int FriendlyDamage(const int InDamage, const float InShare)
 {
-	if ( InDamage <= 0 || InShare <= 0.0f )
+	if (InDamage <= 0 || InShare <= 0.0f)
 	{
 		return 0;
 	}
@@ -25,9 +25,9 @@ ProjectileHitOutcome ResolveProjectileHit(const ProjectileHitInput& InHit)
 {
 	ProjectileHitOutcome Outcome;
 	Outcome.BouncesLeft = InHit.BouncesLeft;
-	if ( InHit.Target == ProjectileTarget::Wall )
+	if (InHit.Target == ProjectileTarget::Wall)
 	{
-		if ( InHit.BouncesLeft > 0 )
+		if (InHit.BouncesLeft > 0)
 		{
 			Outcome.Action = ProjectileAction::Bounce;
 			Outcome.BouncesLeft = InHit.BouncesLeft - 1;

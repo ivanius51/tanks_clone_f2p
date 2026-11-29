@@ -55,7 +55,7 @@ namespace
 Hud* Hud::create(const model::GameSession* const InSession)
 {
 	Hud* NewHud = new (std::nothrow) Hud();
-	if ( NewHud && NewHud->init(InSession) )
+	if (NewHud && NewHud->init(InSession))
 	{
 		NewHud->autorelease();
 		return NewHud;
@@ -66,7 +66,7 @@ Hud* Hud::create(const model::GameSession* const InSession)
 
 bool Hud::init(const model::GameSession* const InSession)
 {
-	if ( !Node::init() )
+	if (!Node::init())
 	{
 		return false;
 	}
@@ -93,7 +93,7 @@ cocos2d::Label* Hud::AddLabel(Node* const InParent, const cocos2d::Vec2& InPosit
 cocos2d::Sprite* Hud::CreateIcon(const std::string& InFrame, const cocos2d::Color3B& InColor, const float InSize)
 {
 	auto CurrentSprite = widgets::CreateFrameSprite(InFrame);
-	if ( !CurrentSprite )
+	if (!CurrentSprite)
 	{
 		return cocos2d::Sprite::create();
 	}
@@ -128,7 +128,7 @@ void Hud::BuildTopBar()
 	ScoreLabel = AddLabel(Top, cocos2d::Vec2(DesignWidth - Layout().TopPadding, Y), Layout().TopFontSize, cocos2d::Vec2(1.0f, 0.5f));
 	ScoreLabel->setColor(widgets::colors::Accent());
 
-	if ( Session )
+	if (Session)
 	{
 		LevelLabel->setString(Session->LevelName);
 	}
@@ -136,27 +136,27 @@ void Hud::BuildTopBar()
 
 void Hud::UpdateTopBar()
 {
-	if ( !Session )
+	if (!Session)
 	{
 		return;
 	}
 
 	const std::string CurrentWave = Session->WaveCount > 1
 		? Text("WAVE_WORD") + " " + std::to_string(Session->WaveNumber) + "/" + std::to_string(Session->WaveCount) : "";
-	if ( CurrentWave != ShownWave )
+	if (CurrentWave != ShownWave)
 	{
 		ShownWave = CurrentWave;
 		WaveLabel->setString(CurrentWave);
 	}
 
 	const std::string CurrentEnemies = Text("HUD_ENEMIES") + " " + std::to_string(Session->Defeated) + "/" + std::to_string(Session->TotalEnemies);
-	if ( CurrentEnemies != ShownEnemies )
+	if (CurrentEnemies != ShownEnemies)
 	{
 		ShownEnemies = CurrentEnemies;
 		EnemiesLabel->setString(CurrentEnemies);
 	}
 	const int Percent = Session->TotalEnemies > 0 ? 100 * Session->Defeated / Session->TotalEnemies : 0;
-	if ( Percent != ShownEnemiesPercent )
+	if (Percent != ShownEnemiesPercent)
 	{
 		ShownEnemiesPercent = Percent;
 		EnemiesBar->SetPartFraction("bar", Percent / 100.0f);
@@ -164,7 +164,7 @@ void Hud::UpdateTopBar()
 
 	const std::string CurrentScore = Text("HUD_SCORE") + " " + std::to_string(Session->Score)
 		+ "     " + Text("HUD_COINS") + " " + std::to_string(Session->Coins);
-	if ( CurrentScore != ShownScore )
+	if (CurrentScore != ShownScore)
 	{
 		ShownScore = CurrentScore;
 		ScoreLabel->setString(CurrentScore);
@@ -236,7 +236,7 @@ void Hud::BuildSlots(Tank& InPlayer)
 	const std::string FireKey = Input.GetButtonLabel(model::InputContext::Gameplay, model::InputAction::Fire);
 	const std::string AbilityKey = Input.GetButtonLabel(model::InputContext::Gameplay, model::InputAction::Ability1);
 	const std::string SwitchKeyText = Input.GetButtonLabel(model::InputContext::Gameplay, model::InputAction::SwitchWeapon);
-	for ( size_t Index = 0; Index < std::min(InPlayer.GetAbilityCount(), static_cast<size_t>(std::max(0, Layout().MaxSlots))); ++Index )
+	for (size_t Index = 0; Index < std::min(InPlayer.GetAbilityCount(), static_cast<size_t>(std::max(0, Layout().MaxSlots))); ++Index)
 	{
 		const Ability* CurrentAbility = InPlayer.GetAbility(Index);
 
@@ -255,9 +255,9 @@ void Hud::BuildSlots(Tank& InPlayer)
 		CurrentSlot.Icon->setPosition(0, Layout().SlotIconOffsetY);
 		CurrentRoot->addChild(CurrentSlot.Icon, 1);
 
-		if ( Index == 0 && InPlayer.GetWeaponCount() > 1 )
+		if (Index == 0 && InPlayer.GetWeaponCount() > 1)
 		{
-			if ( auto SwitchButton = CreateSwitchButton(SwitchKeyText) )
+			if (auto SwitchButton = CreateSwitchButton(SwitchKeyText))
 			{
 				SwitchButton->setPosition(0, Layout().SlotSize / 2 + SwitchButton->getContentSize().height / 2);
 				CurrentRoot->addChild(SwitchButton, 5);
@@ -269,7 +269,7 @@ void Hud::BuildSlots(Tank& InPlayer)
 
 		// Slot 0 is the primary ability (fire), the rest are used with the ability action.
 		const std::string& HotkeyText = Index == 0 ? FireKey : AbilityKey;
-		if ( auto Hotkey = WidgetFactory::CreateKeycap(HotkeyText) )
+		if (auto Hotkey = WidgetFactory::CreateKeycap(HotkeyText))
 		{
 			Hotkey->setPosition(0, -Layout().SlotSize / 2 + Layout().KeyInsetY + Hotkey->getContentSize().height / 2);
 			CurrentRoot->addChild(Hotkey, 4);
@@ -286,7 +286,7 @@ void Hud::BuildSlots(Tank& InPlayer)
 widgets::Button* Hud::CreateSwitchButton(const std::string& InKeyText)
 {
 	LayoutWidget* const Bar = WidgetFactory::Create(ids::widgets::SwitchBar);
-	if ( !Bar )
+	if (!Bar)
 	{
 		return nullptr;
 	}
@@ -294,7 +294,7 @@ widgets::Button* Hud::CreateSwitchButton(const std::string& InKeyText)
 	auto Result = widgets::Button::create("", Bar->getContentSize(), []()
 	{
 		auto Player = GameContext::Get<ObjectsFactory>().FindObject<Tank>(PlayerName);
-		if ( Player )
+		if (Player)
 		{
 			Player->OnCommandReceived(GameCommand(ECommandType::SwitchWeapon));
 		}
@@ -310,12 +310,12 @@ void Hud::UpdatePanel(Tank* const InPlayer)
 	const int CurrentMaxHealth = InPlayer ? InPlayer->GetMaxHealth() : 1;
 	const std::string HealthText = Text("HUD_HEALTH") + "  " + std::to_string(CurrentHealth) + " / " + std::to_string(CurrentMaxHealth);
 	const int HealthPercent = 100 * CurrentHealth / std::max(1, CurrentMaxHealth);
-	if ( HealthText != ShownHealth )
+	if (HealthText != ShownHealth)
 	{
 		ShownHealth = HealthText;
 		HealthBar->SetText("text", HealthText);
 	}
-	if ( HealthPercent != ShownHealthPercent )
+	if (HealthPercent != ShownHealthPercent)
 	{
 		ShownHealthPercent = HealthPercent;
 		HealthBar->SetPartFraction("bar", HealthPercent / 100.0f);
@@ -329,13 +329,13 @@ void Hud::UpdatePanel(Tank* const InPlayer)
 	const int MaxAmmo = InPlayer ? InPlayer->GetMaxAmmo() : 0;
 	const std::string AmmoTitle = bFreeWeapon ? Text(std::string(InPlayer->GetActiveWeapon().NameKey.View())) : Text("HUD_AMMO");
 	const std::string AmmoText = AmmoTitle + "  " + (bUnlimited ? std::string("INF") : std::to_string(CurrentAmmo) + " / " + std::to_string(MaxAmmo));
-	if ( AmmoText != ShownAmmo )
+	if (AmmoText != ShownAmmo)
 	{
 		ShownAmmo = AmmoText;
 		AmmoBar->SetText("text", AmmoText);
 	}
 	const int AmmoPercent = bUnlimited ? 100 : (MaxAmmo > 0 ? 100 * CurrentAmmo / MaxAmmo : 0);
-	if ( AmmoPercent != ShownAmmoPercent )
+	if (AmmoPercent != ShownAmmoPercent)
 	{
 		ShownAmmoPercent = AmmoPercent;
 		AmmoBar->SetPartFraction("bar", AmmoPercent / 100.0f);
@@ -344,7 +344,7 @@ void Hud::UpdatePanel(Tank* const InPlayer)
 
 	// Reload
 	const int Reload = InPlayer ? static_cast<int>(InPlayer->GetReloadProgress() * 100) : 0;
-	if ( Reload != ShownReloadPercent )
+	if (Reload != ShownReloadPercent)
 	{
 		ShownReloadPercent = Reload;
 		ReloadBar->SetPartFraction("bar", Reload / 100.0f);
@@ -352,13 +352,13 @@ void Hud::UpdatePanel(Tank* const InPlayer)
 
 	// Stats
 	std::string CurrentStats;
-	if ( InPlayer )
+	if (InPlayer)
 	{
 		CurrentStats = Text("HUD_ARMOR") + " " + std::to_string(InPlayer->GetArmor())
 			+ "     " + Text("HUD_DAMAGE") + " " + std::to_string(InPlayer->GetDamage())
 			+ "     " + Text("HUD_SPEED") + " " + std::to_string(InPlayer->GetStats().GetInt(StatType::Speed));
 	}
-	if ( CurrentStats != ShownStats )
+	if (CurrentStats != ShownStats)
 	{
 		ShownStats = CurrentStats;
 		StatsLabel->setString(CurrentStats);
@@ -368,28 +368,28 @@ void Hud::UpdatePanel(Tank* const InPlayer)
 void Hud::UpdateSlots(Tank* const InPlayer)
 {
 	const model::InputDevice Device = GameContext::Get<InputManager>().GetLastDevice();
-	if ( bSlotsBuilt && Device != SlotsDevice )
+	if (bSlotsBuilt && Device != SlotsDevice)
 	{
 		SlotsRoot->removeAllChildren();
 		Slots.Clear();
 		bSlotsBuilt = false;
 	}
-	if ( InPlayer && !bSlotsBuilt )
+	if (InPlayer && !bSlotsBuilt)
 	{
 		SlotsDevice = Device;
 		BuildSlots(*InPlayer);
 	}
 
-	for ( size_t Index = 0; Index < Slots.Size(); ++Index )
+	for (size_t Index = 0; Index < Slots.Size(); ++Index)
 	{
 		Slot& CurrentSlot = Slots[Index];
 		const Ability* CurrentAbility = InPlayer ? InPlayer->GetAbility(Index) : nullptr;
-		if ( !CurrentAbility )
+		if (!CurrentAbility)
 		{
 			continue;
 		}
 
-		if ( CurrentAbility->GetIconFrame() != CurrentSlot.ShownIcon )
+		if (CurrentAbility->GetIconFrame() != CurrentSlot.ShownIcon)
 		{
 			CurrentSlot.ShownIcon = CurrentAbility->GetIconFrame();
 			CurrentSlot.Icon->removeFromParent();
@@ -400,12 +400,12 @@ void Hud::UpdateSlots(Tank* const InPlayer)
 
 		const float CurrentRemaining = CurrentAbility->GetCooldownRemaining();
 		const int Ready = static_cast<int>(CurrentAbility->GetReadiness() * 100);
-		if ( Ready != CurrentSlot.ShownCooldown )
+		if (Ready != CurrentSlot.ShownCooldown)
 		{
 			CurrentSlot.ShownCooldown = Ready;
 			// The dark shade covers the part of the icon that is still recharging.
 			CurrentSlot.Cooldown->clear();
-			if ( Ready < 100 )
+			if (Ready < 100)
 			{
 				const float CurrentHeight = Layout().SlotSize * (1.0f - Ready / 100.0f);
 				CurrentSlot.Cooldown->drawSolidRect(cocos2d::Vec2(-Layout().SlotSize / 2 + Layout().FrameBorder, Layout().SlotSize / 2 - Layout().FrameBorder - CurrentHeight),
@@ -414,7 +414,7 @@ void Hud::UpdateSlots(Tank* const InPlayer)
 		}
 
 		const int Seconds = CurrentRemaining > Layout().TimerMinSeconds ? static_cast<int>(std::ceil(CurrentRemaining)) : 0;
-		if ( Seconds != CurrentSlot.ShownSeconds )
+		if (Seconds != CurrentSlot.ShownSeconds)
 		{
 			CurrentSlot.ShownSeconds = Seconds;
 			// Only long cooldowns get a number; the fire button just shows the shade.

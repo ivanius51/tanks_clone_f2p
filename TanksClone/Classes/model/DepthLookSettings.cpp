@@ -12,30 +12,30 @@ namespace
 
 void DepthLookSettings::Load(const IConfigNode& InNode)
 {
-	if ( const IConfigNode* const CameraNode = InNode.FindChild("camera") )
+	if (const IConfigNode* const CameraNode = InNode.FindChild("camera"))
 	{
 		Camera.SetPitchDeg(CameraNode->GetValueOr("pitch_deg", Camera.GetPitchDeg()));
 	}
-	if ( const IConfigNode* const LightNode = InNode.FindChild("light") )
+	if (const IConfigNode* const LightNode = InNode.FindChild("light"))
 	{
 		Light.Load(*LightNode);
 	}
-	if ( const IConfigNode* const HeightsNode = InNode.FindChild("heights") )
+	if (const IConfigNode* const HeightsNode = InNode.FindChild("heights"))
 	{
 		Heights.Load(*HeightsNode);
 	}
-	if ( const IConfigNode* const Classes = InNode.FindChild("lit_classes") )
+	if (const IConfigNode* const Classes = InNode.FindChild("lit_classes"))
 	{
 		constexpr std::array<std::string_view, LitClassCount> Keys{ "tank", "wall", "floor" };
-		for ( size_t Index = 0; Index < Keys.size(); ++Index )
+		for (size_t Index = 0; Index < Keys.size(); ++Index)
 		{
-			if ( const IConfigNode* const ClassNode = Classes->FindChild(std::string(Keys[Index])) )
+			if (const IConfigNode* const ClassNode = Classes->FindChild(std::string(Keys[Index])))
 			{
 				ClassFeatures[Index].Load(*ClassNode);
 			}
 		}
 	}
-	if ( const IConfigNode* const GradeNode = InNode.FindChild("grade") )
+	if (const IConfigNode* const GradeNode = InNode.FindChild("grade"))
 	{
 		Grade.Load(*GradeNode);
 		TilesetGrade = Grade.GetDefaultColor();
@@ -51,13 +51,13 @@ void DepthLookSettings::ApplyQuality(const IConfigNode& InNode, const GraphicsQu
 {
 	const IConfigNode* const Levels = InNode.FindChild("quality");
 	const IConfigNode* const Level = Levels ? Levels->FindChild(std::string(GetGraphicsQualityKey(InQuality))) : nullptr;
-	if ( !Level )
+	if (!Level)
 	{
 		return;
 	}
 	ShadowLayerScale = std::clamp(Level->GetValueOr("shadow_layer_scale", ShadowLayerScale), MinShadowLayerScale, 1.0f);
 	bLightShader = Level->GetValueOr("light_shader", bLightShader);
-	if ( const IConfigNode* const Features = Level->FindChild("features") )
+	if (const IConfigNode* const Features = Level->FindChild("features"))
 	{
 		QualityFeatures.Load(*Features);
 	}
@@ -70,7 +70,7 @@ void DepthLookSettings::ApplyLevelLight(const IConfigNode& InLight)
 
 void DepthLookSettings::SetGradeOverride(const std::optional<Color>& InGrade)
 {
-	if ( InGrade )
+	if (InGrade)
 	{
 		TilesetGrade = *InGrade;
 	}
@@ -96,7 +96,7 @@ void DepthLookSettings::ApplyToWalls(TileMergeSettings& OutWalls) const
 	OutWalls.SetWallBump(Wall.bBump ? Light.GetBumpStrength() : 0.0f);
 	const LightFeatures Floor = GetFeatures(LitClass::Floor);
 	OutWalls.SetFloorLight(Floor.bHighlight ? Light.GetHighlightStrength() : 0.0f, Floor.bDarkEdge ? Light.GetEdgeDark() : 0.0f, Floor.bBump ? Light.GetBumpStrength() : 0.0f);
-	if ( OutWalls.AreSidesAllowed() )
+	if (OutWalls.AreSidesAllowed())
 	{
 		OutWalls.SetSideFacePx(Camera.GetSideHeight(WallHeight) * TileMergeSettings::TexturePixelsPerTile);
 	}

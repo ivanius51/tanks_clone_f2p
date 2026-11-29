@@ -38,7 +38,7 @@ namespace
 		InNode.TryRead(InKey, Texts);
 		TArray<FPersistentString> Ids;
 		Ids.Reserve(Texts.Size());
-		for ( const std::string& Text : Texts )
+		for (const std::string& Text : Texts)
 		{
 			Ids.PushBack(FPersistentString{ Text });
 		}
@@ -82,7 +82,7 @@ TankDef TankLoader::ReadTank(const model::IConfigNode& InNode)
 void TankLoader::ReadFlash(const model::IConfigNode& InNode, WeaponDef& OutWeapon)
 {
 	const model::IConfigNode* const Flash = InNode.FindChild("muzzle_flash");
-	if ( !Flash )
+	if (!Flash)
 	{
 		return;
 	}
@@ -91,11 +91,11 @@ void TankLoader::ReadFlash(const model::IConfigNode& InNode, WeaponDef& OutWeapo
 	OutWeapon.FlashSpeed *= Flash->GetValueOr("speed", 1.0f);
 	Flash->TryRead("tint", OutWeapon.FlashTint);
 	std::string EffectId;
-	if ( Flash->TryRead("effect", EffectId) )
+	if (Flash->TryRead("effect", EffectId))
 	{
 		OutWeapon.FlashEffect = FPersistentString{ EffectId };
 	}
-	if ( const model::IConfigNode* const Light = Flash->FindChild("light") )
+	if (const model::IConfigNode* const Light = Flash->FindChild("light"))
 	{
 		OutWeapon.FlashLightRadius *= Light->GetValueOr("radius", 1.0f);
 		OutWeapon.FlashLightIntensity *= Light->GetValueOr("intensity", 1.0f);
@@ -103,7 +103,7 @@ void TankLoader::ReadFlash(const model::IConfigNode& InNode, WeaponDef& OutWeapo
 	}
 	OutWeapon.bFlashFlare = Flash->GetValueOr("flare", OutWeapon.bFlashFlare);
 	std::string SmokeId;
-	if ( Flash->TryRead("smoke", SmokeId) )
+	if (Flash->TryRead("smoke", SmokeId))
 	{
 		OutWeapon.FlashSmoke = FPersistentString{ SmokeId };
 	}
@@ -113,9 +113,9 @@ void TankLoader::ReadFlash(const model::IConfigNode& InNode, WeaponDef& OutWeapo
 TArray<WeaponDef> TankLoader::ReadWeapons(const model::IConfigNode& InNode, const std::string& InDefaultBullet)
 {
 	TArray<WeaponDef> Weapons;
-	if ( const model::IConfigNode* const List = InNode.FindChild("weapons") )
+	if (const model::IConfigNode* const List = InNode.FindChild("weapons"))
 	{
-		for ( std::size_t Index = 0; Index < List->GetItemCount(); ++Index )
+		for (std::size_t Index = 0; Index < List->GetItemCount(); ++Index)
 		{
 			const model::IConfigNode& Item = *List->GetItem(Index);
 			WeaponDef Weapon;
@@ -152,7 +152,7 @@ TArray<WeaponDef> TankLoader::ReadWeapons(const model::IConfigNode& InNode, cons
 		}
 	}
 
-	if ( Weapons.IsEmpty() )
+	if (Weapons.IsEmpty())
 	{
 		WeaponDef Cannon;
 		Cannon.Id = FPersistentString{ "cannon" };
@@ -168,14 +168,14 @@ TArray<WeaponDef> TankLoader::ReadWeapons(const model::IConfigNode& InNode, cons
 TArray<TankPhaseDef> TankLoader::ReadPhases(const model::IConfigNode& InNode)
 {
 	TArray<TankPhaseDef> Phases;
-	if ( const model::IConfigNode* const List = InNode.FindChild("phases") )
+	if (const model::IConfigNode* const List = InNode.FindChild("phases"))
 	{
-		for ( std::size_t Index = 0; Index < List->GetItemCount(); ++Index )
+		for (std::size_t Index = 0; Index < List->GetItemCount(); ++Index)
 		{
 			const model::IConfigNode& Item = *List->GetItem(Index);
 			TankPhaseDef Phase;
 			Phase.HealthBelow = Item.GetValueOr("health_below", Phase.HealthBelow);
-			if ( Item.FindChild("abilities") )
+			if (Item.FindChild("abilities"))
 			{
 				Phase.Abilities = ReadAbilities(Item);
 			}
@@ -193,9 +193,9 @@ TArray<TankPhaseDef> TankLoader::ReadPhases(const model::IConfigNode& InNode)
 TArray<AbilityDef> TankLoader::ReadAbilities(const model::IConfigNode& InNode)
 {
 	TArray<AbilityDef> Abilities;
-	if ( const model::IConfigNode* const List = InNode.FindChild("abilities") )
+	if (const model::IConfigNode* const List = InNode.FindChild("abilities"))
 	{
-		for ( std::size_t Index = 0; Index < List->GetItemCount(); ++Index )
+		for (std::size_t Index = 0; Index < List->GetItemCount(); ++Index)
 		{
 			const model::IConfigNode& Item = *List->GetItem(Index);
 			AbilityDef Ability;
@@ -217,7 +217,7 @@ TArray<AbilityDef> TankLoader::ReadAbilities(const model::IConfigNode& InNode)
 			Abilities.PushBack(Ability);
 		}
 	}
-	if ( Abilities.IsEmpty() )
+	if (Abilities.IsEmpty())
 	{
 		AbilityDef Shoot;
 		Shoot.Type = FPersistentString{ PrimaryAbility };

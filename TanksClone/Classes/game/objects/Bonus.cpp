@@ -17,7 +17,7 @@ namespace game
 FBonusHandle Bonus::Create(cocos2d::Node* const InNode)
 {
 	FBonusHandle CurrentBonus(new Bonus());
-	if ( !CurrentBonus->Build() )
+	if (!CurrentBonus->Build())
 	{
 		return nullptr;
 	}
@@ -45,7 +45,7 @@ void Bonus::Configure(const model::JsonValue::Object& InData)
 {
 	PhysicsObject::Configure(InData);
 
-	if ( const model::JsonValue* const Type = InData.Find("bonus_type") )
+	if (const model::JsonValue* const Type = InData.Find("bonus_type"))
 	{
 		BonusKind = ParseBonusType(*Type);
 	}
@@ -69,14 +69,14 @@ void Bonus::SetOnPicked(const TFunction<void()>& InOnPicked)
 
 void Bonus::Update(const float InDelta)
 {
-	if ( !GetVisualNode() || IsDestroying() )
+	if (!GetVisualNode() || IsDestroying())
 	{
 		return;
 	}
-	if ( Lifetime > 0.0f )
+	if (Lifetime > 0.0f)
 	{
 		Age += InDelta;
-		if ( Age >= Lifetime )
+		if (Age >= Lifetime)
 		{
 			Destroy();
 			return;
@@ -86,12 +86,12 @@ void Bonus::Update(const float InDelta)
 	}
 
 	auto Player = GameContext::Get<ObjectsFactory>().FindObject<Tank>(PlayerName);
-	if ( !Player || !IsCollidedTo(Player) )
+	if (!Player || !IsCollidedTo(Player))
 	{
 		return;
 	}
 
-	switch ( BonusKind )
+	switch (BonusKind)
 	{
 		case EBonusType::Ammo:
 			Player->AddAmmo(Amount);
@@ -100,14 +100,14 @@ void Bonus::Update(const float InDelta)
 			Player->Heal(Amount);
 			break;
 		case EBonusType::Buff:
-			if ( const BuffDef* Buff = GameContext::Get<BuffCatalog>().Find(BuffId) )
+			if (const BuffDef* Buff = GameContext::Get<BuffCatalog>().Find(BuffId))
 			{
 				Player->GetBuffs().Add(*Buff);
 				Player->RefreshStats();
 			}
 			break;
 		case EBonusType::Coins:
-			if ( OnCoins )
+			if (OnCoins)
 			{
 				OnCoins(Amount);
 			}
@@ -115,12 +115,12 @@ void Bonus::Update(const float InDelta)
 		default:
 			break;
 	}
-	if ( OnPicked )
+	if (OnPicked)
 	{
 		OnPicked();
 	}
 	GameContext::Get<AudioManager>().Play(ids::sounds::BonusPickup);
-	if ( cocos2d::Node* const CurrentVisualNode = GetVisualNode() )
+	if (cocos2d::Node* const CurrentVisualNode = GetVisualNode())
 	{
 		effects::Play(PickupEffect, CurrentVisualNode->getParent(), CurrentVisualNode->getPosition());
 	}

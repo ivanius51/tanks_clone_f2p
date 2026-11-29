@@ -23,7 +23,7 @@ float GridBody::GetCellSize(const RectF& InBox) const
 bool GridBody::Blocks(const RectF& InBox, const RectF& InRect) const
 {
 	const float Cell = GetCellSize(InBox);
-	if ( Cell <= 0.0f )
+	if (Cell <= 0.0f)
 	{
 		return false;
 	}
@@ -34,7 +34,7 @@ bool GridBody::Blocks(const RectF& InBox, const RectF& InRect) const
 bool GridBody::SweepHit(const RectF& InBox, const Vec2f& InFrom, const Vec2f& InTo, const Vec2f& InHalf, float& OutFraction) const
 {
 	const float Cell = GetCellSize(InBox);
-	if ( Cell <= 0.0f )
+	if (Cell <= 0.0f)
 	{
 		return false;
 	}
@@ -47,7 +47,7 @@ namespace
 {
 Vec2f GetHeading(const HitSide InSide)
 {
-	switch ( InSide )
+	switch (InSide)
 	{
 	case HitSide::Bottom:
 		return Vec2f(0.0f, 1.0f);
@@ -71,7 +71,7 @@ int GridBody::Chip(const RectF& InBox, const RectF& InArea, const HitSide InSide
 void GridBody::Chip(const RectF& InBox, const RectF& InArea, const HitSide InSide, const int InDepthQuarters, const int InDamage, GridCarveResult& OutResult)
 {
 	OutResult.Heading = GetHeading(InSide);
-	if ( !InArea.Intersects(InBox) )
+	if (!InArea.Intersects(InBox))
 	{
 		return;
 	}

@@ -48,7 +48,7 @@ void CommandsManager::ForceSend()
 	std::deque<GameCommand> CurrentPending;
 	CurrentPending.swap(Commands);
 
-	for ( const auto& CurrentCommand : CurrentPending )
+	for (const auto& CurrentCommand : CurrentPending)
 	{
 		Deliver(CurrentCommand);
 	}
@@ -58,15 +58,15 @@ void CommandsManager::Deliver(const GameCommand& InCommand) const
 {
 	auto& Factory = GameContext::Get<ObjectsFactory>();
 
-	if ( !InCommand.GetTarget().empty() )
+	if (!InCommand.GetTarget().empty())
 	{
 		FGameObjectHandle Receiver = Factory.FindObject(InCommand.GetTarget(), InCommand.GetTargetType());
-		if ( Receiver )
+		if (Receiver)
 		{
 			Receiver->OnCommandReceived(InCommand);
 		}
 	}
-	else if ( InCommand.GetTargetType() != EObjectType::Undefined )
+	else if (InCommand.GetTargetType() != EObjectType::Undefined)
 	{
 		// No name: broadcast to every object of the type.
 		Factory.ForEachObject(InCommand.GetTargetType(),

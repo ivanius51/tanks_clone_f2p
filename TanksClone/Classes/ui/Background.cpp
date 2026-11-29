@@ -39,7 +39,7 @@ namespace
 			TArray<int> Read;
 			const model::IConfigNode& Config = GameContext::Get<ConfigReader>().GetConfig(BackgroundConfig());
 			Config.TryRead("ground_variant_weights", Read);
-			if ( Read.IsEmpty() )
+			if (Read.IsEmpty())
 			{
 				model::Log::Error("Background: \"ground_variant_weights\" is missing in %s", std::string(BackgroundConfig().View()).c_str());
 				Read.PushBack(1);
@@ -54,9 +54,9 @@ namespace
 		const TArray<int>& Weights = GroundVariantWeights();
 		int Roll = static_cast<int>(InRandom() % static_cast<unsigned>(std::max(1, std::accumulate(Weights.begin(), Weights.end(), 0))));
 		int Variant = 1;
-		for ( int Weight : Weights )
+		for (int Weight : Weights)
 		{
-			if ( Roll < Weight )
+			if (Roll < Weight)
 			{
 				return Variant;
 			}
@@ -73,7 +73,7 @@ namespace
 		const std::string CurrentFrame = bHasFloorFrame ? InGround->Frame + "_" + std::to_string(1 + static_cast<int>(InRandom() % FloorVariants))
 			: "ground_" + std::to_string(PickGroundVariant(InRandom));
 		auto CurrentSprite = widgets::CreateFrameSprite(ResourceManifest::GetTilesetFrame(InTileset, CurrentFrame));
-		if ( !CurrentSprite )
+		if (!CurrentSprite)
 		{
 			auto Plain = cocos2d::DrawNode::create();
 			Plain->drawSolidRect(cocos2d::Vec2::ZERO, cocos2d::Vec2(TileSize, TileSize), (InRow + InColumn) % 2 ? FloorA : FloorB);
@@ -81,7 +81,7 @@ namespace
 			return Plain;
 		}
 		CurrentSprite->setScale(TileSize / CurrentSprite->getContentSize().width);
-		if ( InGround && !bHasFloorFrame && !bIsMerged )
+		if (InGround && !bHasFloorFrame && !bIsMerged)
 		{
 			CurrentSprite->setColor(cocos2d::Color3B(InGround->Tint.R, InGround->Tint.G, InGround->Tint.B));
 		}
@@ -96,13 +96,13 @@ cocos2d::Node* CreateBackground(const unsigned InSeed, const std::string& InTile
 	auto CurrentRoot = cocos2d::Node::create();
 	std::mt19937 Random(InSeed);
 
-	for ( int Row = 0; Row < InRows; ++Row )
+	for (int Row = 0; Row < InRows; ++Row)
 	{
-		for ( int Column = 0; Column < InColumns; ++Column )
+		for (int Column = 0; Column < InColumns; ++Column)
 		{
 			const int TopRow = InRows - 1 - Row;
 			const model::GroundEntry* Ground = nullptr;
-			if ( TopRow < static_cast<int>(InGround.Size()) && Column < static_cast<int>(InGround[TopRow].size()) )
+			if (TopRow < static_cast<int>(InGround.Size()) && Column < static_cast<int>(InGround[TopRow].size()))
 			{
 				Ground = InLegend.FindGround(InGround[TopRow][Column]);
 			}

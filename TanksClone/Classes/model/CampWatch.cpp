@@ -14,7 +14,7 @@ void CampWatch::Configure(const float InRadius, const float InTime)
 void CampWatch::Update(const Vec2f& InPosition, const float InDelta)
 {
 	const Vec2f Offset = InPosition - Anchor;
-	if ( !bHasAnchor || Offset.X * Offset.X + Offset.Y * Offset.Y > Radius * Radius )
+	if (!bHasAnchor || Offset.X * Offset.X + Offset.Y * Offset.Y > Radius * Radius)
 	{
 		Anchor = InPosition;
 		bHasAnchor = true;

@@ -22,12 +22,12 @@ void EditorDocument::Resize(const int InRows, const int InColumns, const ResizeA
 	const int ShiftRows = InAnchor == ResizeAnchor::Center ? (NewRows - OldRows) / 2 : 0;
 	const int ShiftColumns = InAnchor == ResizeAnchor::Center ? (NewColumns - OldColumns) / 2 : 0;
 	TArray<std::string> Result(static_cast<std::size_t>(NewRows), std::string(static_cast<std::size_t>(NewColumns), EmptyTile));
-	for ( int Row = 0; Row < NewRows; ++Row )
+	for (int Row = 0; Row < NewRows; ++Row)
 	{
-		for ( int Column = 0; Column < NewColumns; ++Column )
+		for (int Column = 0; Column < NewColumns; ++Column)
 		{
 			const EditorCell Old = { Row - ShiftRows, Column - ShiftColumns };
-			if ( IsInside(Old) )
+			if (IsInside(Old))
 			{
 				Result[Row][Column] = GetTile(Old);
 			}
@@ -35,14 +35,14 @@ void EditorDocument::Resize(const int InRows, const int InColumns, const ResizeA
 	}
 	Rows = std::move(Result);
 
-	if ( !Floor.IsEmpty() )
+	if (!Floor.IsEmpty())
 	{
 		TArray<std::string> ResizedFloor;
-		for ( int Row = 0; Row < NewRows; ++Row )
+		for (int Row = 0; Row < NewRows; ++Row)
 		{
 			std::string Line(static_cast<std::size_t>(NewColumns), EmptyTile);
 			const int OldRow = Row - ShiftRows;
-			for ( int Column = 0; Column < NewColumns; ++Column )
+			for (int Column = 0; Column < NewColumns; ++Column)
 			{
 				const int OldColumn = Column - ShiftColumns;
 				const bool bInside = OldRow >= 0 && OldRow < static_cast<int>(Floor.Size()) && OldColumn >= 0 && OldColumn < static_cast<int>(Floor[OldRow].size());
@@ -63,17 +63,17 @@ char EditorDocument::GetFloorTile(const EditorCell& InCell) const
 
 bool EditorDocument::SetFloorTile(const EditorCell& InCell, const char InFloor)
 {
-	if ( !IsInside(InCell) )
+	if (!IsInside(InCell))
 	{
 		return false;
 	}
-	if ( Floor.IsEmpty() )
+	if (Floor.IsEmpty())
 	{
 		Floor = TArray<std::string>(static_cast<std::size_t>(GetRowCount()), std::string(static_cast<std::size_t>(GetColumnCount()), EmptyTile));
 	}
 	Floor[InCell.Row][InCell.Column] = InFloor;
 	const bool bAnyFloor = std::any_of(Floor.begin(), Floor.end(), [](const std::string& InLine) { return InLine.find_first_not_of(EmptyTile) != std::string::npos; });
-	if ( !bAnyFloor )
+	if (!bAnyFloor)
 	{
 		Floor.Clear();
 	}
@@ -92,7 +92,7 @@ char EditorDocument::GetTile(const EditorCell& InCell) const
 
 bool EditorDocument::SetTile(const EditorCell& InCell, const char InTile)
 {
-	if ( !IsInside(InCell) )
+	if (!IsInside(InCell))
 	{
 		return false;
 	}
@@ -107,10 +107,10 @@ bool EditorDocument::IsUnique(const char InTile) const
 
 bool EditorDocument::FindTile(const char InTile, EditorCell& OutCell) const
 {
-	for ( int Row = 0; Row < GetRowCount(); ++Row )
+	for (int Row = 0; Row < GetRowCount(); ++Row)
 	{
 		const std::size_t Column = Rows[Row].find(InTile);
-		if ( Column != std::string::npos )
+		if (Column != std::string::npos)
 		{
 			OutCell = EditorCell{ Row, static_cast<int>(Column) };
 			return true;

@@ -55,22 +55,22 @@ cocos2d::Rect PhysicsObject::GetCollisionRect() const
 cocos2d::Rect PhysicsObject::GetCollisionRectAt(const cocos2d::Vec2& InPosition) const
 {
 	auto CurrentVisualNode = GetVisualNode();
-	if ( !CurrentVisualNode )
+	if (!CurrentVisualNode)
 	{
 		return cocos2d::Rect();
 	}
 
 	const model::Vec2f Center(InPosition.x, InPosition.y);
-	if ( ConfiguredSize.X > 0.0f && ConfiguredSize.Y > 0.0f )
+	if (ConfiguredSize.X > 0.0f && ConfiguredSize.Y > 0.0f)
 	{
 		return view::cocos::ToCocos(model::collision::MakeBodyRect(Center, ConfiguredSize, model::Vec2f(1.0f, 1.0f), CurrentVisualNode->getRotation(), GetType() == EObjectType::Vehicle));
 	}
 
 	// Size of the visible sprite pixels.
 	cocos2d::Size CurrentSize = CurrentVisualNode->getContentSize();
-	if ( auto CurrentSprite = CheckedCast<cocos2d::Sprite>(CurrentVisualNode) )
+	if (auto CurrentSprite = CheckedCast<cocos2d::Sprite>(CurrentVisualNode))
 	{
-		if ( auto CurrentFrame = CurrentSprite->getSpriteFrame() )
+		if (auto CurrentFrame = CurrentSprite->getSpriteFrame())
 		{
 			CurrentSize = CurrentFrame->getRect().size;
 		}
@@ -82,7 +82,7 @@ cocos2d::Rect PhysicsObject::GetCollisionRectAt(const cocos2d::Vec2& InPosition)
 bool PhysicsObject::IsCollidedTo(const GameObject* const InOther) const
 {
 	auto Other = ObjectCast<PhysicsObject>(InOther);
-	if ( !Other || !GetVisualNode() || !Other->GetVisualNode() )
+	if (!Other || !GetVisualNode() || !Other->GetVisualNode())
 	{
 		return false;
 	}
@@ -101,7 +101,7 @@ bool PhysicsObject::Blocks(const cocos2d::Rect& InRect) const
 
 PhysicsObject::~PhysicsObject()
 {
-	if ( PhysicsBody.IsValid() )
+	if (PhysicsBody.IsValid())
 	{
 		GameContext::Get<PhysicsManager>().Forget(PhysicsBody);
 		GameContext::Get<PhysicsManager>().GetWorld().DestroyBody(PhysicsBody);
@@ -110,7 +110,7 @@ PhysicsObject::~PhysicsObject()
 
 void PhysicsObject::OnDestroying()
 {
-	if ( PhysicsBody.IsValid() )
+	if (PhysicsBody.IsValid())
 	{
 		GameContext::Get<PhysicsManager>().GetWorld().SetEnabled(PhysicsBody, false);
 	}
@@ -129,7 +129,7 @@ void PhysicsObject::SyncBody() const
 
 model::CollisionChannel PhysicsObject::GetCollisionChannel() const
 {
-	if ( GetType() == EObjectType::Bullet )
+	if (GetType() == EObjectType::Bullet)
 	{
 		return model::CollisionChannel::Projectile;
 	}
@@ -138,19 +138,19 @@ model::CollisionChannel PhysicsObject::GetCollisionChannel() const
 
 bool PhysicsObject::EnsureBody() const
 {
-	if ( !GetVisualNode() )
+	if (!GetVisualNode())
 	{
 		return false;
 	}
 	const model::RectF Box = view::cocos::FromCocos(GetCollisionRect());
 	model::IPhysicsWorld& World = GameContext::Get<PhysicsManager>().GetWorld();
-	if ( PhysicsBody.IsValid() && (BodySize.X != Box.Size.X || BodySize.Y != Box.Size.Y) )
+	if (PhysicsBody.IsValid() && (BodySize.X != Box.Size.X || BodySize.Y != Box.Size.Y))
 	{
 		GameContext::Get<PhysicsManager>().Forget(PhysicsBody);
 		World.DestroyBody(PhysicsBody);
 		PhysicsBody = model::BodyId{};
 	}
-	if ( !PhysicsBody.IsValid() )
+	if (!PhysicsBody.IsValid())
 	{
 		BodySize = Box.Size;
 		model::BodyDef Definition;
@@ -170,7 +170,7 @@ bool PhysicsObject::EnsureBody() const
 
 bool PhysicsObject::SweepHit(const cocos2d::Vec2& InFrom, const cocos2d::Vec2& InTo, const cocos2d::Vec2& InHalf, float& OutFraction) const
 {
-	if ( !EnsureBody() )
+	if (!EnsureBody())
 	{
 		return false;
 	}
@@ -196,16 +196,16 @@ PhysicsObject* PhysicsObject::FindBlocker(const cocos2d::Rect& InRect, const coc
 {
 	FPhysicsHandle Found = GameContext::Get<ObjectsFactory>().FindObjectIf<PhysicsObject>([this, &InRect, &InCurrent](PhysicsObject& InObject)
 	{
-		if ( &InObject == this || InObject.IsDestroying() || InObject.IsPassable() )
+		if (&InObject == this || InObject.IsDestroying() || InObject.IsPassable())
 		{
 			return false;
 		}
 		auto Other = ObjectCast<PhysicsObject>(&InObject);
-		if ( !Other || !Other->GetVisualNode() || !Other->Blocks(InRect) )
+		if (!Other || !Other->GetVisualNode() || !Other->Blocks(InRect))
 		{
 			return false;
 		}
-		if ( !Other->Blocks(InCurrent) )
+		if (!Other->Blocks(InCurrent))
 		{
 			return true;
 		}
@@ -217,7 +217,7 @@ PhysicsObject* PhysicsObject::FindBlocker(const cocos2d::Rect& InRect, const coc
 
 bool PhysicsObject::IsInsideBounds(const cocos2d::Rect& InRect) const
 {
-	if ( !bHasBounds )
+	if (!bHasBounds)
 	{
 		return true;
 	}

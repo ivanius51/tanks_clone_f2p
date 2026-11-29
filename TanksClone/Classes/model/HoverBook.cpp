@@ -18,7 +18,7 @@ int HoverBook::Add(const RectF& InBounds, const int InLayer, const bool bInActiv
 
 void HoverBook::Update(const int InId, const RectF& InBounds, const int InLayer, const bool bInActive)
 {
-	if ( Entry* const Found = Find(InId) )
+	if (Entry* const Found = Find(InId))
 	{
 		Found->Bounds = InBounds;
 		Found->Layer = InLayer;
@@ -29,7 +29,7 @@ void HoverBook::Update(const int InId, const RectF& InBounds, const int InLayer,
 void HoverBook::Remove(const int InId)
 {
 	Entries.Erase(std::remove_if(Entries.begin(), Entries.end(), [InId](const Entry& InEntry) { return InEntry.Id == InId; }), Entries.end());
-	if ( Hovered == InId )
+	if (Hovered == InId)
 	{
 		Hovered = NoWidget;
 	}
@@ -55,13 +55,13 @@ int HoverBook::Pick(const Vec2f& InPoint) const
 {
 	int Best = NoWidget;
 	int BestLayer = 0;
-	for ( const Entry& Current : Entries )
+	for (const Entry& Current : Entries)
 	{
-		if ( !Current.bActive || Current.Layer < ModalLayer || !Current.Bounds.Contains(InPoint) )
+		if (!Current.bActive || Current.Layer < ModalLayer || !Current.Bounds.Contains(InPoint))
 		{
 			continue;
 		}
-		if ( Best == NoWidget || Current.Layer >= BestLayer )
+		if (Best == NoWidget || Current.Layer >= BestLayer)
 		{
 			Best = Current.Id;
 			BestLayer = Current.Layer;

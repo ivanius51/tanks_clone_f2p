@@ -67,7 +67,7 @@ namespace
 	std::string ReadString(const model::IConfigNode& InConfig, const std::string& InKey, const std::string& InDefault)
 	{
 		std::string Value;
-		if ( !InConfig.TryRead(InKey, Value) )
+		if (!InConfig.TryRead(InKey, Value))
 		{
 			model::Log::Error("DisplaySettings: \"%s\" is missing in %s", InKey.c_str(), std::string(DisplayConfig().View()).c_str());
 			return InDefault;
@@ -80,7 +80,7 @@ namespace
 		const model::IConfigNode& Config = GameContext::Get<ConfigReader>().GetConfig(DisplayConfig());
 		TArray<int> Options;
 		Config.TryRead(InKey, Options);
-		if ( Options.IsEmpty() )
+		if (Options.IsEmpty())
 		{
 			model::Log::Error("DisplaySettings: \"%s\" is missing in %s", InKey.c_str(), std::string(DisplayConfig().View()).c_str());
 			Options.PushBack(0);
@@ -103,7 +103,7 @@ namespace
 	int NextOption(const TArray<int>& InOptions, const int InValue)
 	{
 		const auto Found = std::find(InOptions.begin(), InOptions.end(), InValue);
-		if ( Found == InOptions.end() )
+		if (Found == InOptions.end())
 		{
 			return InOptions.Front();
 		}
@@ -118,12 +118,12 @@ namespace
 		// uninitialised copy. The WGL extension works on the OpenGL context current on this thread.
 		typedef BOOL (WINAPI *SwapIntervalFunction)(int);
 		auto SwapInterval = reinterpret_cast<SwapIntervalFunction>(wglGetProcAddress("wglSwapIntervalEXT"));
-		if ( SwapInterval )
+		if (SwapInterval)
 		{
 			SwapInterval(bInEnabled ? 1 : 0);
 		}
 #elif (CC_TARGET_PLATFORM == CC_PLATFORM_MAC) || (CC_TARGET_PLATFORM == CC_PLATFORM_LINUX)
-		if ( glfwGetCurrentContext() )
+		if (glfwGetCurrentContext())
 		{
 			glfwSwapInterval(bInEnabled ? 1 : 0);
 		}
@@ -156,10 +156,10 @@ namespace
 	// the frame it assumes), which grows the frameless window step by step. Pinning the size here stops that loop.
 	LRESULT CALLBACK KeepFramelessSize(HWND InWindow, UINT InMessage, WPARAM InWParam, LPARAM InLParam, UINT_PTR, DWORD_PTR)
 	{
-		if ( InMessage == WM_WINDOWPOSCHANGING && GFramelessWindow )
+		if (InMessage == WM_WINDOWPOSCHANGING && GFramelessWindow)
 		{
 			WINDOWPOS* const Position = reinterpret_cast<WINDOWPOS*>(InLParam);
-			if ( !(Position->flags & SWP_NOSIZE) )
+			if (!(Position->flags & SWP_NOSIZE))
 			{
 				Position->cx = GFramelessSize.Width;
 				Position->cy = GFramelessSize.Height;
@@ -171,7 +171,7 @@ namespace
 	// The engine's GLFW owns the window procedure; a subclass sees the messages first and passes them on.
 	LRESULT CALLBACK WatchMoves(HWND InWindow, UINT InMessage, WPARAM InWParam, LPARAM InLParam, UINT_PTR, DWORD_PTR)
 	{
-		if ( InMessage == WM_EXITSIZEMOVE && MoveCallback() )
+		if (InMessage == WM_EXITSIZEMOVE && MoveCallback())
 		{
 			MoveCallback()(GetWindowPosition());
 		}
@@ -279,7 +279,7 @@ void MoveWindowToPrimaryScreen()
 {
 #if (CC_TARGET_PLATFORM == CC_PLATFORM_WIN32)
 	HWND Window = GameWindow();
-	if ( !Window )
+	if (!Window)
 	{
 		return;
 	}
@@ -303,7 +303,7 @@ namespace
 	void RestoreWindowFrame()
 	{
 		HWND Window = GameWindow();
-		if ( !GFramelessWindow || !Window )
+		if (!GFramelessWindow || !Window)
 		{
 			return;
 		}
@@ -319,24 +319,24 @@ namespace
 		// Through the engine's view: it drives the GLFW copy inside libcocos2d.dll, which keeps its idea of the
 		// Window (frame, size) right. Changing the Window behind its back makes the two fight over the size.
 		auto View = CheckedCast<cocos2d::GLViewImpl>(cocos2d::Director::getInstance()->getOpenGLView());
-		if ( !View )
+		if (!View)
 		{
 			return;
 		}
 #if (CC_TARGET_PLATFORM == CC_PLATFORM_WIN32)
-		if ( InMode != EWindowMode::BorderlessWindow )
+		if (InMode != EWindowMode::BorderlessWindow)
 		{
 			RestoreWindowFrame();
 		}
 #endif
-		if ( InMode == EWindowMode::BorderlessWindow )
+		if (InMode == EWindowMode::BorderlessWindow)
 		{
 			ResizeBorderlessWindow(GetExpectedWindowedSize());
 			return;
 		}
-		if ( InMode == EWindowMode::Borderless )
+		if (InMode == EWindowMode::Borderless)
 		{
-			if ( !View->isFullscreen() )
+			if (!View->isFullscreen())
 			{
 				View->setFullscreen();
 			}
@@ -353,7 +353,7 @@ namespace
 		View->setWindowed(Client.Width, Client.Height);
 
 #if (CC_TARGET_PLATFORM == CC_PLATFORM_WIN32)
-		if ( InPosition )
+		if (InPosition)
 		{
 			MoveWindowTo(*InPosition);
 			return;
@@ -375,11 +375,11 @@ void ResizeBorderlessWindow(const PixelSize InSize)
 #if (CC_TARGET_PLATFORM == CC_PLATFORM_WIN32)
 	auto View = CheckedCast<cocos2d::GLViewImpl>(cocos2d::Director::getInstance()->getOpenGLView());
 	HWND Window = GameWindow();
-	if ( !View || !Window )
+	if (!View || !Window)
 	{
 		return;
 	}
-	if ( View->isFullscreen() )
+	if (View->isFullscreen())
 	{
 		View->setWindowed(InSize.Width, InSize.Height);
 	}
@@ -429,8 +429,8 @@ namespace
 	LRESULT CALLBACK CloakNewWindows(const int InCode, const WPARAM InWParam, const LPARAM InLParam)
 	{
 		const CWPSTRUCT* const Message = reinterpret_cast<const CWPSTRUCT*>(InLParam);
-		if ( InCode == HC_ACTION && Message->message == WM_SHOWWINDOW && Message->wParam
-			&& !(GetWindowLongPtrW(Message->hwnd, GWL_STYLE) & WS_CHILD) )
+		if (InCode == HC_ACTION && Message->message == WM_SHOWWINDOW && Message->wParam
+			&& !(GetWindowLongPtrW(Message->hwnd, GWL_STYLE) & WS_CHILD))
 		{
 			SetCloaked(Message->hwnd, TRUE);
 		}
@@ -442,7 +442,7 @@ namespace
 void SetNextGameWindowStartsHidden(const bool bInStartsHidden)
 {
 #if (CC_TARGET_PLATFORM == CC_PLATFORM_WIN32)
-	if ( bInStartsHidden && !GCloakHook )
+	if (bInStartsHidden && !GCloakHook)
 	{
 		GCloakHook = SetWindowsHookExW(WH_CALLWNDPROC,CloakNewWindows, nullptr, GetCurrentThreadId());
 	}
@@ -454,7 +454,7 @@ void SetNextGameWindowStartsHidden(const bool bInStartsHidden)
 void StopCloakingNewWindows()
 {
 #if (CC_TARGET_PLATFORM == CC_PLATFORM_WIN32)
-	if ( GCloakHook )
+	if (GCloakHook)
 	{
 		UnhookWindowsHookEx(GCloakHook);
 		GCloakHook = nullptr;
@@ -472,7 +472,7 @@ void HideGameWindowUntilPlaced(const bool bInActivateWhenShown, const float InMi
 {
 #if (CC_TARGET_PLATFORM == CC_PLATFORM_WIN32)
 	StopCloakingNewWindows();
-	if ( HWND Window = GameWindow() )
+	if (HWND Window = GameWindow())
 	{
 		// Stays cloaked until it is placed and drawn: Windows or GLFW may show it on the way (first ShowWindow of the process).
 		SetCloaked(Window, TRUE);
@@ -498,13 +498,13 @@ void ShowPlacedGameWindow()
 #if (CC_TARGET_PLATFORM == CC_PLATFORM_WIN32)
 	HWND Window = GameWindow();
 	GShowScheduled = false;
-	if ( !GHiddenUntilPlaced || !Window )
+	if (!GHiddenUntilPlaced || !Window)
 	{
 		return;
 	}
 	GHiddenUntilPlaced = false;
 	ShowWindow(Window, GActivateWhenShown ? SW_SHOW : SW_SHOWNA);
-	if ( GActivateWhenShown )
+	if (GActivateWhenShown)
 	{
 		SetForegroundWindow(Window);
 	}
@@ -512,7 +512,7 @@ void ShowPlacedGameWindow()
 	cocos2d::Director::getInstance()->getScheduler()->schedule([](float)
 	{
 		HWND Shown = GameWindow();
-		if ( Shown && !GStayCloaked )
+		if (Shown && !GStayCloaked)
 		{
 			SetCloaked(Shown, FALSE);
 		}
@@ -525,12 +525,12 @@ void ApplyWindowMode(const EWindowMode InMode, const std::optional<PixelPoint>& 
 {
 	ApplyWindowModeNow(InMode, InPosition);
 #if (CC_TARGET_PLATFORM == CC_PLATFORM_WIN32)
-	if ( !GHiddenUntilPlaced || GShowScheduled || !GameWindow() )
+	if (!GHiddenUntilPlaced || GShowScheduled || !GameWindow())
 	{
 		return;
 	}
 	const float Wait = std::chrono::duration<float>(GShowNotBefore - std::chrono::steady_clock::now()).count();
-	if ( Wait <= 0.0f )
+	if (Wait <= 0.0f)
 	{
 		ShowPlacedGameWindow();
 		return;
@@ -563,7 +563,7 @@ void MoveWindowTo(const PixelPoint InPosition)
 {
 #if (CC_TARGET_PLATFORM == CC_PLATFORM_WIN32)
 	HWND Window = GameWindow();
-	if ( !Window )
+	if (!Window)
 	{
 		return;
 	}
@@ -586,7 +586,7 @@ void WatchWindowMoves(const TFunction<void(PixelPoint), UiCallbackInlineSize>& I
 {
 	MoveCallback() = InOnMoved;
 #if (CC_TARGET_PLATFORM == CC_PLATFORM_WIN32)
-	if ( HWND Window = GameWindow() )
+	if (HWND Window = GameWindow())
 	{
 		SetWindowSubclass(Window, WatchMoves, MoveWatcherId, 0);
 	}
@@ -614,9 +614,9 @@ const ArtStyleDef& GetArtStyleDef(const int InStyle)
 	{
 		TArray<ArtStyleDef> Result;
 		const model::IConfigNode& Values = GameContext::Get<ConfigReader>().GetConfig(DisplayConfig());
-		if ( const model::IConfigNode* const List = Values.FindChild("art_styles") )
+		if (const model::IConfigNode* const List = Values.FindChild("art_styles"))
 		{
-			for ( size_t Index = 0; Index < List->GetItemCount(); ++Index )
+			for (size_t Index = 0; Index < List->GetItemCount(); ++Index)
 			{
 				const model::IConfigNode& Entry = *List->GetItem(Index);
 				ArtStyleDef Style;
@@ -629,7 +629,7 @@ const ArtStyleDef& GetArtStyleDef(const int InStyle)
 				Result.PushBack(Style);
 			}
 		}
-		if ( Result.Size() != static_cast<size_t>(ArtStyleCount) )
+		if (Result.Size() != static_cast<size_t>(ArtStyleCount))
 		{
 			model::Log::Error("DisplaySettings: art_styles must list %d styles", ArtStyleCount);
 			Result.Resize(static_cast<size_t>(ArtStyleCount));
@@ -641,7 +641,7 @@ const ArtStyleDef& GetArtStyleDef(const int InStyle)
 
 const std::string& TextureQualityConfig::GetFolder(const ETextureQuality InQuality) const
 {
-	switch ( InQuality )
+	switch (InQuality)
 	{
 	case ETextureQuality::Hd:
 		return HdFolder;
@@ -652,7 +652,7 @@ const std::string& TextureQualityConfig::GetFolder(const ETextureQuality InQuali
 
 float TextureQualityConfig::GetScale(const ETextureQuality InQuality) const
 {
-	switch ( InQuality )
+	switch (InQuality)
 	{
 	case ETextureQuality::Hd:
 		return HdScale;
@@ -669,7 +669,7 @@ int TextureQualityConfig::GetUpscale(const ETextureQuality InQuality) const
 std::string MapAtlasPath(const std::string_view InAtlas, const ETextureQuality InQuality, const TextureQualityConfig& InConfig)
 {
 	const std::string_view Sd = InConfig.SdFolder;
-	if ( InQuality == ETextureQuality::Sd || InAtlas.substr(0, Sd.size()) != Sd )
+	if (InQuality == ETextureQuality::Sd || InAtlas.substr(0, Sd.size()) != Sd)
 	{
 		return std::string(InAtlas);
 	}
@@ -687,11 +687,11 @@ void ApplyTextureQuality(const ETextureQuality InQuality)
 	const bool bScaleChanged = cocos2d::Director::getInstance()->getContentScaleFactor() != Scale;
 	const bool bChanged = GTextureQuality != InQuality || bScaleChanged;
 	GTextureQuality = InQuality;
-	if ( !bChanged )
+	if (!bChanged)
 	{
 		return;
 	}
-	if ( !bScaleChanged )
+	if (!bScaleChanged)
 	{
 		GameContext::Get<ResourceManager>().ReloadAtlases();
 		return;

@@ -46,7 +46,7 @@ namespace
 	cocos2d::Color3B ReadColor(const model::IConfigNode& InNode)
 	{
 		std::array<int, 3> Channels{ 255, 255, 255 };
-		for ( size_t Index = 0; Index < Channels.size() && Index < InNode.GetItemCount(); ++Index )
+		for (size_t Index = 0; Index < Channels.size() && Index < InNode.GetItemCount(); ++Index)
 		{
 			Channels[Index] = static_cast<int>(InNode.GetItem(Index)->ReadNumber().value_or(255.0));
 		}
@@ -56,7 +56,7 @@ namespace
 	void ReadGroundMark(const model::IConfigNode& InRoot, const std::string_view InKey, GroundMarkSettings& OutMark)
 	{
 		const model::IConfigNode* const Mark = InRoot.FindChild(InKey);
-		if ( !Mark )
+		if (!Mark)
 		{
 			return;
 		}
@@ -70,11 +70,11 @@ namespace
 
 	bool IsSlowed(const Tank& InTank)
 	{
-		for ( const BuffSet::Active& CurrentBuff : InTank.GetBuffs().GetActive() )
+		for (const BuffSet::Active& CurrentBuff : InTank.GetBuffs().GetActive())
 		{
-			for ( const StatModifier& Modifier : CurrentBuff.Def.Modifiers )
+			for (const StatModifier& Modifier : CurrentBuff.Def.Modifiers)
 			{
-				if ( Modifier.Stat == StatType::Speed && Modifier.Mul < 1.0f )
+				if (Modifier.Stat == StatType::Speed && Modifier.Mul < 1.0f)
 				{
 					return true;
 				}
@@ -93,29 +93,29 @@ TankLookSettings TankLookSettings::Load()
 {
 	TankLookSettings Result;
 	const model::IConfigNode& Root = config_refs::GetConfig(ids::configs::TankLook);
-	if ( const model::IConfigNode* const Lamp = Root.FindChild("lamp") )
+	if (const model::IConfigNode* const Lamp = Root.FindChild("lamp"))
 	{
 		Result.LampOffset = cocos2d::Vec2(Lamp->GetValueOr("offset_x", Result.LampOffset.x), Lamp->GetValueOr("offset_y", Result.LampOffset.y));
 		Result.LampScale = Lamp->GetValueOr("scale", Result.LampScale);
 		Result.LampTintTime = Lamp->GetValueOr("tint_time", Result.LampTintTime);
 		Result.bLampRandomSide = Lamp->GetValueOr("random_side", Result.bLampRandomSide);
-		if ( const model::IConfigNode* const Colors = Lamp->FindChild("colors") )
+		if (const model::IConfigNode* const Colors = Lamp->FindChild("colors"))
 		{
-			for ( const std::string& Key : Colors->GetKeys() )
+			for (const std::string& Key : Colors->GetKeys())
 			{
 				Result.LampColors[Key] = ReadColor(*Colors->FindChild(Key));
 			}
 		}
 	}
-	if ( const model::IConfigNode* const Stages = Root.FindChild("crack_stages") )
+	if (const model::IConfigNode* const Stages = Root.FindChild("crack_stages"))
 	{
 		Result.CrackStages.Clear();
-		for ( size_t Index = 0; Index < Stages->GetItemCount(); ++Index )
+		for (size_t Index = 0; Index < Stages->GetItemCount(); ++Index)
 		{
 			Result.CrackStages.PushBack(static_cast<float>(Stages->GetItem(Index)->ReadNumber().value_or(0.0)));
 		}
 	}
-	if ( const model::IConfigNode* const Holes = Root.FindChild("holes") )
+	if (const model::IConfigNode* const Holes = Root.FindChild("holes"))
 	{
 		Result.MaxHoles = static_cast<int>(Holes->GetValueOr("max", static_cast<float>(Result.MaxHoles)));
 		Result.HoleMergeDistance = Holes->GetValueOr("merge_distance", Result.HoleMergeDistance);
@@ -124,16 +124,16 @@ TankLookSettings TankLookSettings::Load()
 		Result.HoleSpread = Holes->GetValueOr("spread", Result.HoleSpread);
 		Result.HoleEdge = Holes->GetValueOr("edge", Result.HoleEdge);
 	}
-	if ( const model::IConfigNode* const Jitter = Root.FindChild("jitter") )
+	if (const model::IConfigNode* const Jitter = Root.FindChild("jitter"))
 	{
 		Result.JitterRotation = Jitter->GetValueOr("rotation", Result.JitterRotation);
 		Result.JitterScale = Jitter->GetValueOr("scale", Result.JitterScale);
 		Result.bJitterMirror = Jitter->GetValueOr("mirror", Result.bJitterMirror);
 	}
 	Result.SmokeOffset = cocos2d::Vec2(Root.GetValueOr("smoke_offset_x", Result.SmokeOffset.x), Root.GetValueOr("smoke_offset_y", Result.SmokeOffset.y));
-	if ( const model::IConfigNode* const Stages = Root.FindChild("smoke_stages") )
+	if (const model::IConfigNode* const Stages = Root.FindChild("smoke_stages"))
 	{
-		for ( size_t Index = 0; Index < Stages->GetItemCount(); ++Index )
+		for (size_t Index = 0; Index < Stages->GetItemCount(); ++Index)
 		{
 			const model::IConfigNode& Node = *Stages->GetItem(Index);
 			SmokeStage Stage;
@@ -141,7 +141,7 @@ TankLookSettings TankLookSettings::Load()
 			Stage.Interval = Node.GetValueOr("interval", Stage.Interval);
 			Stage.Frame = Node.GetValueOr("frame", Stage.Frame);
 			Stage.Scale = Node.GetValueOr("scale", Stage.Scale);
-			if ( const model::IConfigNode* const Color = Node.FindChild("color") )
+			if (const model::IConfigNode* const Color = Node.FindChild("color"))
 			{
 				Stage.Color = ReadColor(*Color);
 			}
@@ -152,18 +152,18 @@ TankLookSettings TankLookSettings::Load()
 	Result.SmokeTime = Root.GetValueOr("smoke_time", Result.SmokeTime);
 	Result.MuzzleEffect = Root.GetValueOr("muzzle_effect", Result.MuzzleEffect);
 	Result.MuzzleBack = Root.GetValueOr("muzzle_back_tiles", 0.0f) * TileSize;
-	if ( const model::IConfigNode* const Glow = Root.FindChild("shot_glow") )
+	if (const model::IConfigNode* const Glow = Root.FindChild("shot_glow"))
 	{
 		Result.ShotGlowSeconds = std::max(0.01f, Glow->GetValueOr("seconds", Result.ShotGlowSeconds));
 		Result.ShotGlowOpacity = static_cast<unsigned char>(std::clamp(Glow->GetValueOr("opacity", 0), 0, 255));
 	}
-	if ( const model::IConfigNode* const Flare = Root.FindChild("muzzle_flare") )
+	if (const model::IConfigNode* const Flare = Root.FindChild("muzzle_flare"))
 	{
 		Result.FlareFrame = Flare->GetValueOr("frame", Result.FlareFrame);
 		Result.FlareScale = Flare->GetValueOr("scale", Result.FlareScale);
 		Result.FlareSeconds = std::max(0.01f, Flare->GetValueOr("seconds", Result.FlareSeconds));
 		Result.FlareOpacity = static_cast<unsigned char>(std::clamp(Flare->GetValueOr("opacity", 170), 0, 255));
-		if ( const model::IConfigNode* const Color = Flare->FindChild("color") )
+		if (const model::IConfigNode* const Color = Flare->FindChild("color"))
 		{
 			Result.FlareColor = ReadColor(*Color);
 		}
@@ -180,18 +180,18 @@ TankLookSettings TankLookSettings::Load()
 	Result.Wreck.CorpseHealth = std::max(1, Corpse.GetValueOr("corpse_health", Result.Wreck.CorpseHealth));
 	Result.Wreck.OverkillShare = std::max(0.01f, Corpse.GetValueOr("overkill_share", Result.Wreck.OverkillShare));
 	Result.MaskAlphaThreshold = std::clamp(Root.GetValueOr("mask_alpha_threshold", Result.MaskAlphaThreshold), 0.0f, 1.0f);
-	if ( const model::IConfigNode* const Wreck = Root.FindChild("wreck") )
+	if (const model::IConfigNode* const Wreck = Root.FindChild("wreck"))
 	{
 		WreckSettings& Out = Result.Wreck;
-		if ( const model::IConfigNode* const Color = Wreck->FindChild("flash_color") )
+		if (const model::IConfigNode* const Color = Wreck->FindChild("flash_color"))
 		{
 			Out.FlashColor = ReadColor(*Color);
 		}
-		if ( const model::IConfigNode* const Color = Wreck->FindChild("burnt_color") )
+		if (const model::IConfigNode* const Color = Wreck->FindChild("burnt_color"))
 		{
 			Out.BurntColor = ReadColor(*Color);
 		}
-		if ( const model::IConfigNode* const Color = Wreck->FindChild("smoke_color") )
+		if (const model::IConfigNode* const Color = Wreck->FindChild("smoke_color"))
 		{
 			Out.SmokeColor = ReadColor(*Color);
 		}
@@ -235,7 +235,7 @@ void TankLook::Jitter(cocos2d::Sprite& InOverlay, const float InBaseScale, const
 
 cocos2d::Node& TankLook::GetDamageLayer(cocos2d::Node& InTankNode) const
 {
-	if ( cocos2d::Node* const Existing = InTankNode.getChildByTag(DamageLayerTag) )
+	if (cocos2d::Node* const Existing = InTankNode.getChildByTag(DamageLayerTag))
 	{
 		return *Existing;
 	}
@@ -253,12 +253,12 @@ cocos2d::Node& TankLook::GetDamageLayer(cocos2d::Node& InTankNode) const
 cocos2d::Sprite* TankLook::EnsureOverlay(cocos2d::Node& InTankNode, const std::string& InFrame, const int InTag, const int InZOrder) const
 {
 	cocos2d::Node& Layer = GetDamageLayer(InTankNode);
-	if ( auto* const Existing = static_cast<cocos2d::Sprite*>(Layer.getChildByTag(InTag)) )
+	if (auto* const Existing = static_cast<cocos2d::Sprite*>(Layer.getChildByTag(InTag)))
 	{
 		return Existing;
 	}
 	cocos2d::Sprite* const Overlay = cocos2d::Sprite::createWithSpriteFrameName(InFrame);
-	if ( !Overlay )
+	if (!Overlay)
 	{
 		return nullptr;
 	}
@@ -273,26 +273,26 @@ cocos2d::Sprite* TankLook::EnsureOverlay(cocos2d::Node& InTankNode, const std::s
 void TankLook::Update(Tank& InTank)
 {
 	cocos2d::Node* const TankNode = InTank.GetVisualNode();
-	if ( !TankNode || InTank.IsDestroying() )
+	if (!TankNode || InTank.IsDestroying())
 	{
 		return;
 	}
 	const float HealthShare = GetHealthShare(InTank);
-	if ( HealthShare >= 1.0f )
+	if (HealthShare >= 1.0f)
 	{
 		ClearHoles();
 	}
 	UpdateCracks(*TankNode, HealthShare);
 	const bool bSlowed = IsSlowed(InTank);
-	if ( bSlowed || GetDamageLayer(*TankNode).getChildByTag(DirtTag) )
+	if (bSlowed || GetDamageLayer(*TankNode).getChildByTag(DirtTag))
 	{
-		if ( cocos2d::Sprite* const Dirt = EnsureOverlay(*TankNode, "damage_dirt", DirtTag, DirtZ) )
+		if (cocos2d::Sprite* const Dirt = EnsureOverlay(*TankNode, "damage_dirt", DirtTag, DirtZ))
 		{
 			Dirt->setVisible(bSlowed);
 		}
 	}
 	UpdateLamp(InTank, *TankNode);
-	if ( TankNode->getOpacity() < HiddenOpacity )
+	if (TankNode->getOpacity() < HiddenOpacity)
 	{
 		bHasMarkPosition = false;
 		return;
@@ -306,7 +306,7 @@ void TankLook::Update(Tank& InTank)
 void TankLook::UpdateImmobile(Tank& InTank, cocos2d::Node& InTankNode)
 {
 	const double Now = GameContext::Get<model::SimulationClock>().GetNow();
-	if ( Settings.ImmobileEffect.empty() || !InTank.IsImmobilized() || !ImmobileTimer.IsReady(Now) )
+	if (Settings.ImmobileEffect.empty() || !InTank.IsImmobilized() || !ImmobileTimer.IsReady(Now))
 	{
 		return;
 	}
@@ -320,7 +320,7 @@ void TankLook::UpdateImmobile(Tank& InTank, cocos2d::Node& InTankNode)
 
 void TankLook::OnShot(Tank& InTank, const cocos2d::Vec2& InMuzzle, const cocos2d::Vec2& InDirection, const effects::EffectStyle& InFlash) const
 {
-	if ( cocos2d::Node* const TankNode = InTank.GetVisualNode() )
+	if (cocos2d::Node* const TankNode = InTank.GetVisualNode())
 	{
 		// face_shot effects turn against the given direction, so the flame gets the reverse to point forward.
 		const cocos2d::Vec2 Flash = InMuzzle - InDirection.getNormalized() * Settings.MuzzleBack;
@@ -328,14 +328,14 @@ void TankLook::OnShot(Tank& InTank, const cocos2d::Vec2& InMuzzle, const cocos2d
 		effects::EffectStyle Muzzle = InFlash;
 		Muzzle.Delay = 0.0f;
 		effects::Play(Effect, TankNode->getParent(), Flash, -InDirection, Muzzle);
-		if ( !InFlash.Smoke.IsEmpty() )
+		if (!InFlash.Smoke.IsEmpty())
 		{
 			effects::EffectStyle Smoke = InFlash;
 			Smoke.Effect = InFlash.Smoke;
 			effects::Play(InFlash.Smoke.View(), TankNode->getParent(), Flash, -InDirection, Smoke);
 		}
 		cocos2d::Sprite* const Flare = InFlash.bFlare ? cocos2d::Sprite::createWithSpriteFrameName(Settings.FlareFrame) : nullptr;
-		if ( Flare )
+		if (Flare)
 		{
 			Flare->setPosition(Flash);
 			Flare->setScale(Settings.FlareScale * std::max(InFlash.Width, InFlash.Length));
@@ -352,7 +352,7 @@ void TankLook::OnShot(Tank& InTank, const cocos2d::Vec2& InMuzzle, const cocos2d
 void TankLook::PlayShotGlow(cocos2d::Node& InTankNode) const
 {
 	auto* const Hull = CheckedCast<cocos2d::Sprite>(&InTankNode);
-	if ( Settings.ShotGlowOpacity == 0 || !Hull->getSpriteFrame() )
+	if (Settings.ShotGlowOpacity == 0 || !Hull->getSpriteFrame())
 	{
 		return;
 	}
@@ -368,7 +368,7 @@ void TankLook::PlayDestroyed(Tank& InTank) const
 {
 	auto* const TankSprite = CheckedCast<cocos2d::Sprite>(InTank.GetVisualNode());
 	cocos2d::Node* const Layer = TankSprite ? TankSprite->getParent() : nullptr;
-	if ( !Layer || !TankSprite->getSpriteFrame() )
+	if (!Layer || !TankSprite->getSpriteFrame())
 	{
 		return;
 	}
@@ -380,7 +380,7 @@ void TankLook::PlayDestroyed(Tank& InTank) const
 	const FPersistentString Config = config_refs::ResolveId(ids::configs::TankWreck);
 	auto Corpse = GameContext::Get<ObjectsFactory>().CreateFromConfig<Wall>(Config.View(), Layer, Overrides);
 	auto* const Hull = Corpse ? CheckedCast<cocos2d::Sprite>(Corpse->GetVisualNode()) : nullptr;
-	if ( !Hull )
+	if (!Hull)
 	{
 		ThrowPieces(*TankSprite);
 		return;
@@ -404,7 +404,7 @@ void TankLook::PlayDestroyed(Tank& InTank) const
 	auto Smoke = cocos2d::CallFunc::create([Hull, SmokeRise, SmokeTime, SmokeColor, SmokeFrame, SmokeScale]()
 	{
 		cocos2d::Sprite* const Puff = cocos2d::Sprite::createWithSpriteFrameName(SmokeFrame);
-		if ( !Puff || !Hull->getParent() )
+		if (!Puff || !Hull->getParent())
 		{
 			return;
 		}
@@ -437,7 +437,7 @@ void TankLook::ThrowTurret(cocos2d::Sprite& InTankSprite) const
 {
 	auto* const Turret = static_cast<cocos2d::Sprite*>(InTankSprite.getChildByName("turret"));
 	cocos2d::Node* const Layer = InTankSprite.getParent();
-	if ( !Turret || !Turret->getSpriteFrame() )
+	if (!Turret || !Turret->getSpriteFrame())
 	{
 		return;
 	}
@@ -476,7 +476,7 @@ void TankLook::ThrowPieces(cocos2d::Sprite& InTankSprite) const
 	cocos2d::SpriteFrame* const Frame = InTankSprite.getSpriteFrame();
 	cocos2d::Node* const Layer = InTankSprite.getParent();
 	// A frame stored rotated in the atlas can't be cut by plain sub-rects.
-	if ( Frame->isRotated() || Wreck.PieceCount <= 0 )
+	if (Frame->isRotated() || Wreck.PieceCount <= 0)
 	{
 		return;
 	}
@@ -484,16 +484,16 @@ void TankLook::ThrowPieces(cocos2d::Sprite& InTankSprite) const
 	const cocos2d::Size Content = InTankSprite.getContentSize();
 	const int Grid = Wreck.PieceGrid;
 	TArray<int> Cells(Grid * Grid);
-	for ( int Index = 0; Index < Grid * Grid; ++Index )
+	for (int Index = 0; Index < Grid * Grid; ++Index)
 	{
 		Cells[Index] = Index;
 	}
-	for ( int Index = Grid * Grid - 1; Index > 0; --Index )
+	for (int Index = Grid * Grid - 1; Index > 0; --Index)
 	{
 		std::swap(Cells[Index], Cells[cocos2d::RandomHelper::random_int(0, Index)]);
 	}
 	const cocos2d::Vec2 Center = InTankSprite.getPosition();
-	for ( int Index = 0; Index < std::min(Wreck.PieceCount, Grid * Grid); ++Index )
+	for (int Index = 0; Index < std::min(Wreck.PieceCount, Grid * Grid); ++Index)
 	{
 		const int Column = Cells[Index] % Grid;
 		const int Row = Cells[Index] / Grid;
@@ -527,7 +527,7 @@ void TankLook::UpdateGroundMarks(Tank& InTank, cocos2d::Node& InTankNode)
 {
 	const GroundMarkSettings& Mark = InTank.IsWheeled() ? Settings.WheelMark : Settings.TrackMark;
 	const cocos2d::Vec2 Position = InTankNode.getPosition();
-	if ( !bHasMarkPosition )
+	if (!bHasMarkPosition)
 	{
 		LastMarkPosition = Position;
 		bHasMarkPosition = true;
@@ -535,34 +535,34 @@ void TankLook::UpdateGroundMarks(Tank& InTank, cocos2d::Node& InTankNode)
 	}
 	const cocos2d::Vec2 Step = Position - LastMarkPosition;
 	const float Length = Step.length();
-	if ( Mark.Frame.empty() || Length < Mark.Spacing || !InTankNode.getParent() )
+	if (Mark.Frame.empty() || Length < Mark.Spacing || !InTankNode.getParent())
 	{
 		return;
 	}
 	LastMarkPosition = Position;
-	if ( InTank.IsOnMarklessGround() )
+	if (InTank.IsOnMarklessGround())
 	{
 		return;
 	}
-	if ( Length > Mark.Spacing * 4.0f )
+	if (Length > Mark.Spacing * 4.0f)
 	{
 		return;
 	}
 	const float Rotation = CC_RADIANS_TO_DEGREES(std::atan2(Step.x, Step.y));
 	cocos2d::Sprite* Segment = GameContext::Get<SpriteLight>().CreateRut(Rotation);
 	const bool bRut = Segment != nullptr;
-	if ( !Segment )
+	if (!Segment)
 	{
 		Segment = cocos2d::Sprite::createWithSpriteFrameName(Mark.Frame);
 	}
-	if ( !Segment )
+	if (!Segment)
 	{
 		return;
 	}
 	const cocos2d::Size FrameSize = Segment->getContentSize();
 	const float Width = InTankNode.getContentSize().width * InTankNode.getScaleX() * Mark.WidthShare;
 	cocos2d::Vec2 Placed = Position - Step * 0.5f;
-	if ( bRut )
+	if (bRut)
 	{
 		const model::DepthLookSettings& Depth = GameContext::Get<DepthLook>().GetSettings();
 		const float HalfLength = InTankNode.getContentSize().height * InTankNode.getScaleY() * 0.5f;
@@ -572,7 +572,7 @@ void TankLook::UpdateGroundMarks(Tank& InTank, cocos2d::Node& InTankNode)
 	Segment->setPosition(Placed);
 	Segment->setScale(Width / FrameSize.width, (bRut ? Length : Length + 1.0f) / FrameSize.height);
 	Segment->setRotation(Rotation);
-	if ( !bRut )
+	if (!bRut)
 	{
 		Segment->setOpacity(Mark.Opacity);
 	}
@@ -584,7 +584,7 @@ void TankLook::UpdateGroundMarks(Tank& InTank, cocos2d::Node& InTankNode)
 void TankLook::UpdateDust(Tank& InTank, cocos2d::Node& InTankNode)
 {
 	const double Now = GameContext::Get<model::SimulationClock>().GetNow();
-	if ( Settings.DustEffect.empty() || !InTank.IsRunning() || InTank.IsBlocked() || !DustTimer.IsReady(Now) )
+	if (Settings.DustEffect.empty() || !InTank.IsRunning() || InTank.IsBlocked() || !DustTimer.IsReady(Now))
 	{
 		return;
 	}
@@ -596,22 +596,22 @@ void TankLook::UpdateDust(Tank& InTank, cocos2d::Node& InTankNode)
 void TankLook::UpdateCracks(cocos2d::Node& InTankNode, const float InHealthShare)
 {
 	int Stage = 0;
-	while ( Stage < static_cast<int>(Settings.CrackStages.Size()) && InHealthShare < Settings.CrackStages[Stage] )
+	while (Stage < static_cast<int>(Settings.CrackStages.Size()) && InHealthShare < Settings.CrackStages[Stage])
 	{
 		++Stage;
 	}
-	if ( Stage == CrackStage )
+	if (Stage == CrackStage)
 	{
 		return;
 	}
 	CrackStage = Stage;
 	const std::string Frame = "damage_cracks_" + std::to_string(std::max(1, Stage));
 	cocos2d::Sprite* const Cracks = EnsureOverlay(InTankNode, Frame, CracksTag, OverlayZ);
-	if ( !Cracks )
+	if (!Cracks)
 	{
 		return;
 	}
-	if ( Stage > 0 )
+	if (Stage > 0)
 	{
 		Cracks->setSpriteFrame(Frame);
 	}
@@ -621,7 +621,7 @@ void TankLook::UpdateCracks(cocos2d::Node& InTankNode, const float InHealthShare
 void TankLook::AddHit(Tank& InTank, const cocos2d::Vec2& InShotDirection)
 {
 	cocos2d::Node* const TankNode = InTank.GetVisualNode();
-	if ( !TankNode || !TankNode->getParent() || InShotDirection.isZero() )
+	if (!TankNode || !TankNode->getParent() || InShotDirection.isZero())
 	{
 		return;
 	}
@@ -629,7 +629,7 @@ void TankLook::AddHit(Tank& InTank, const cocos2d::Vec2& InShotDirection)
 	const model::HitFace Face = model::ShotSideClassifier::ClassifyFace({ InTank.GetDirection().x, InTank.GetDirection().y }, { InShotDirection.x, InShotDirection.y });
 	// The sprite is drawn facing up: the front is +Y in its own space, whatever the tank's rotation.
 	cocos2d::Vec2 Normal(0.0f, 1.0f);
-	switch ( Face )
+	switch (Face)
 	{
 		case model::HitFace::Front: Normal = cocos2d::Vec2(0.0f, 1.0f); break;
 		case model::HitFace::Back: Normal = cocos2d::Vec2(0.0f, -1.0f); break;
@@ -642,20 +642,20 @@ void TankLook::AddHit(Tank& InTank, const cocos2d::Vec2& InShotDirection)
 
 	const float BaseScale = GetOverlayScale(*TankNode);
 	const float MergeDistance = Settings.HoleMergeDistance * TankSize.width;
-	for ( cocos2d::Sprite* const Hole : Holes )
+	for (cocos2d::Sprite* const Hole : Holes)
 	{
-		if ( Hole->getPosition().distance(Local) < MergeDistance )
+		if (Hole->getPosition().distance(Local) < MergeDistance)
 		{
 			Hole->setScale(std::min(Hole->getScale() * Settings.HoleGrowth, BaseScale * Settings.HoleMaxScale));
 			return;
 		}
 	}
-	if ( static_cast<int>(Holes.Size()) >= Settings.MaxHoles )
+	if (static_cast<int>(Holes.Size()) >= Settings.MaxHoles)
 	{
 		return;
 	}
 	cocos2d::Sprite* const Hole = cocos2d::Sprite::createWithSpriteFrameName("damage_hole");
-	if ( !Hole )
+	if (!Hole)
 	{
 		return;
 	}
@@ -667,7 +667,7 @@ void TankLook::AddHit(Tank& InTank, const cocos2d::Vec2& InShotDirection)
 
 void TankLook::ClearHoles()
 {
-	for ( cocos2d::Sprite* const Hole : Holes )
+	for (cocos2d::Sprite* const Hole : Holes)
 	{
 		Hole->removeFromParent();
 	}
@@ -676,21 +676,21 @@ void TankLook::ClearHoles()
 
 void TankLook::UpdateLamp(Tank& InTank, cocos2d::Node& InTankNode)
 {
-	if ( !InTank.GetAi() )
+	if (!InTank.GetAi())
 	{
 		return;
 	}
 	auto* Lamp = static_cast<cocos2d::Sprite*>(InTankNode.getChildByTag(LampTag));
-	if ( !Lamp )
+	if (!Lamp)
 	{
 		Lamp = cocos2d::Sprite::createWithSpriteFrameName("lamp");
-		if ( !Lamp )
+		if (!Lamp)
 		{
 			return;
 		}
 		Lamp->setTag(LampTag);
 		Lamp->setCascadeColorEnabled(true);
-		if ( cocos2d::Sprite* const Glow = cocos2d::Sprite::createWithSpriteFrameName("lamp_glow") )
+		if (cocos2d::Sprite* const Glow = cocos2d::Sprite::createWithSpriteFrameName("lamp_glow"))
 		{
 			Glow->setPosition(Lamp->getContentSize().width / 2, Lamp->getContentSize().height / 2);
 			Glow->setBlendFunc(cocos2d::BlendFunc::ADDITIVE);
@@ -706,7 +706,7 @@ void TankLook::UpdateLamp(Tank& InTank, cocos2d::Node& InTankNode)
 	}
 	auto* const Found = Settings.LampColors.Find(std::string(model::GetTacticName(InTank.GetAi()->GetTactic())));
 	const cocos2d::Color3B Target = Found ? *Found : cocos2d::Color3B::WHITE;
-	if ( Target == LampColor )
+	if (Target == LampColor)
 	{
 		return;
 	}
@@ -721,20 +721,20 @@ void TankLook::UpdateSmoke(cocos2d::Node& InTankNode, const float InHealthShare)
 {
 	const double Now = GameContext::Get<model::SimulationClock>().GetNow();
 	const SmokeStage* Stage = nullptr;
-	for ( const SmokeStage& Candidate : Settings.SmokeStages )
+	for (const SmokeStage& Candidate : Settings.SmokeStages)
 	{
-		if ( InHealthShare < Candidate.Below )
+		if (InHealthShare < Candidate.Below)
 		{
 			Stage = &Candidate;
 		}
 	}
-	if ( !Stage || !SmokeTimer.IsReady(Now) || !InTankNode.getParent() )
+	if (!Stage || !SmokeTimer.IsReady(Now) || !InTankNode.getParent())
 	{
 		return;
 	}
 	SmokeTimer.Start(Now, Stage->Interval);
 	cocos2d::Sprite* const Puff = cocos2d::Sprite::createWithSpriteFrameName(Stage->Frame);
-	if ( !Puff )
+	if (!Puff)
 	{
 		return;
 	}

@@ -82,7 +82,7 @@ namespace
 		const std::shared_ptr<Waiting> State = GRun.State;
 		State->AudioId = AudioEngine::play2d(InPath, false, TestVolume);
 		InContext.Expect(State->AudioId != AudioEngine::INVALID_AUDIO_ID, "play2d returns an id");
-		if ( State->AudioId == AudioEngine::INVALID_AUDIO_ID )
+		if (State->AudioId == AudioEngine::INVALID_AUDIO_ID)
 		{
 			State->bFinished = true;
 			return;
@@ -118,7 +118,7 @@ namespace
 			}, [InPath](TestContext& InContext)
 			{
 				const Waiting& State = *GRun.State;
-				if ( State.bLoadAnswered && State.AudioId == AudioEngine::INVALID_AUDIO_ID && !State.bFinished )
+				if (State.bLoadAnswered && State.AudioId == AudioEngine::INVALID_AUDIO_ID && !State.bFinished)
 				{
 					InContext.Expect(State.bLoaded, "the preload succeeds");
 					PlayAndWatch(InContext, InPath);
@@ -136,7 +136,7 @@ namespace
 				const std::string Opened = Audio.GetOpenedDevice();
 				InContext.Note("opened: " + Opened);
 				InContext.Expect(!Opened.empty(), "a device is open");
-				if ( !InDevice.empty() )
+				if (!InDevice.empty())
 				{
 					InContext.ExpectEqual(Opened, InDevice, "the chosen device is open");
 				}
@@ -150,13 +150,13 @@ namespace
 		GRun.Steps.PushBack({ "output devices are listed", [Devices](TestContext& InContext)
 			{
 				InContext.Expect(!Devices.IsEmpty(), "at least one output device");
-				for ( const std::string& Device : Devices )
+				for (const std::string& Device : Devices)
 				{
 					InContext.Note(Device);
 				}
 			}, [](TestContext&) { return true; } });
 		GRun.Steps.PushBack(DeviceStep(""));
-		for ( const std::string& Device : Devices )
+		for (const std::string& Device : Devices)
 		{
 			GRun.Steps.PushBack(DeviceStep(Device));
 		}
@@ -166,14 +166,14 @@ namespace
 
 	void AddFileSteps()
 	{
-		for ( const std::string& Path : GFormats )
+		for (const std::string& Path : GFormats)
 		{
 			GRun.Steps.PushBack(PlayAtOnce(Path));
 			GRun.Steps.PushBack(PreloadThenPlay(Path));
 		}
 		GRun.Steps.PushBack({ "a broken file fails to load", [](TestContext&) { PreloadAndWatch(GCorrupt); }, [](TestContext& InContext)
 			{
-				if ( GRun.State->bLoadAnswered )
+				if (GRun.State->bLoadAnswered)
 				{
 					InContext.Expect(!GRun.State->bLoaded, "the preload reports failure");
 				}
@@ -231,7 +231,7 @@ namespace
 		Result.Name = GRun.Steps[GRun.Index].Name;
 		Result.Failures = GRun.Context->GetFailures();
 		Result.Notes = GRun.Context->GetNotes();
-		if ( bInTimedOut )
+		if (bInTimedOut)
 		{
 			Result.Failures.PushBack("the sound did not finish in time");
 		}
@@ -241,13 +241,13 @@ namespace
 
 	void Tick()
 	{
-		if ( GRun.Index >= GRun.Steps.Size() )
+		if (GRun.Index >= GRun.Steps.Size())
 		{
 			Finish();
 			return;
 		}
 		const Step& CurrentStep = GRun.Steps[GRun.Index];
-		if ( GRun.bActing )
+		if (GRun.bActing)
 		{
 			GRun.Context.Reset(new TestContext(nullptr));
 			GRun.State = std::make_shared<Waiting>();
@@ -257,7 +257,7 @@ namespace
 			return;
 		}
 		const bool bDone = CurrentStep.IsDone(*GRun.Context);
-		if ( bDone || SecondsSince(GRun.StepStart) > TimeoutSeconds )
+		if (bDone || SecondsSince(GRun.StepStart) > TimeoutSeconds)
 		{
 			Record(!bDone);
 			++GRun.Index;

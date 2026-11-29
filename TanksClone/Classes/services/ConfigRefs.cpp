@@ -27,7 +27,7 @@ const model::IConfigNode* FindChild(const model::ResourceId& InId, const std::st
 
 FPersistentString ResolveName(const std::string_view InName)
 {
-	if ( InName.empty() )
+	if (InName.empty())
 	{
 		return FPersistentString();
 	}
@@ -40,9 +40,9 @@ TArray<GroupEntry> ListGroupEntries(const std::string_view InGroupPrefix)
 {
 	ResourceManager& Resources = GameContext::Get<ResourceManager>();
 	TArray<std::string> Ids;
-	for ( const FPersistentString CurrentId : Resources.GetTable().GetIds(model::ResourceKind::Config) )
+	for (const FPersistentString CurrentId : Resources.GetTable().GetIds(model::ResourceKind::Config))
 	{
-		if ( CurrentId.View().compare(0, InGroupPrefix.size(), InGroupPrefix) != 0 )
+		if (CurrentId.View().compare(0, InGroupPrefix.size(), InGroupPrefix) != 0)
 		{
 			continue;
 		}
@@ -53,7 +53,7 @@ TArray<GroupEntry> ListGroupEntries(const std::string_view InGroupPrefix)
 		return InLeft.size() != InRight.size() ? InLeft.size() < InRight.size() : InLeft < InRight;
 	});
 	TArray<GroupEntry> Entries;
-	for ( std::string& CurrentId : Ids )
+	for (std::string& CurrentId : Ids)
 	{
 		std::string Path{ Resources.ResolvePath(model::ResourceId(CurrentId), model::ResourceKind::Config).View() };
 		Entries.PushBack({ std::move(CurrentId), std::move(Path) });
@@ -64,7 +64,7 @@ TArray<GroupEntry> ListGroupEntries(const std::string_view InGroupPrefix)
 TArray<std::string> ListGroup(const std::string_view InGroupPrefix)
 {
 	TArray<std::string> Paths;
-	for ( GroupEntry& Current : ListGroupEntries(InGroupPrefix) )
+	for (GroupEntry& Current : ListGroupEntries(InGroupPrefix))
 	{
 		Paths.PushBack(std::move(Current.Path));
 	}

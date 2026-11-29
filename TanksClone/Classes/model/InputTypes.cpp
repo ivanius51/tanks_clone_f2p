@@ -59,19 +59,19 @@ bool InputButton::operator<(const InputButton& InOther) const
 
 std::string GetKeyName(const Key InKey)
 {
-	if ( IsInRange(InKey, Key::A, Key::Z) )
+	if (IsInRange(InKey, Key::A, Key::Z))
 	{
 		return std::string(1, static_cast<char>('a' + OffsetOf(InKey, Key::A)));
 	}
-	if ( IsInRange(InKey, Key::Digit0, Key::Digit9) )
+	if (IsInRange(InKey, Key::Digit0, Key::Digit9))
 	{
 		return std::string(1, static_cast<char>('0' + OffsetOf(InKey, Key::Digit0)));
 	}
-	if ( IsInRange(InKey, Key::F1, Key::F12) )
+	if (IsInRange(InKey, Key::F1, Key::F12))
 	{
 		return "f" + std::to_string(OffsetOf(InKey, Key::F1) + 1);
 	}
-	switch ( InKey )
+	switch (InKey)
 	{
 		case Key::Up: return "up";
 		case Key::Down: return "down";
@@ -92,9 +92,9 @@ std::string GetKeyName(const Key InKey)
 Key FindKey(std::string_view InName)
 {
 	const std::string Name = ToLower(InName);
-	for ( int Index = static_cast<int>(Key::Other) + 1; Index < static_cast<int>(Key::Count); ++Index )
+	for (int Index = static_cast<int>(Key::Other) + 1; Index < static_cast<int>(Key::Count); ++Index)
 	{
-		if ( GetKeyName(static_cast<Key>(Index)) == Name )
+		if (GetKeyName(static_cast<Key>(Index)) == Name)
 		{
 			return static_cast<Key>(Index);
 		}
@@ -104,7 +104,7 @@ Key FindKey(std::string_view InName)
 
 std::string GetPadButtonName(const PadButton InButton)
 {
-	switch ( InButton )
+	switch (InButton)
 	{
 		case PadButton::A: return "a";
 		case PadButton::B: return "b";
@@ -127,9 +127,9 @@ std::string GetPadButtonName(const PadButton InButton)
 PadButton FindPadButton(std::string_view InName)
 {
 	const std::string Name = ToLower(InName);
-	for ( int Index = static_cast<int>(PadButton::Other) + 1; Index < static_cast<int>(PadButton::Count); ++Index )
+	for (int Index = static_cast<int>(PadButton::Other) + 1; Index < static_cast<int>(PadButton::Count); ++Index)
 	{
-		if ( GetPadButtonName(static_cast<PadButton>(Index)) == Name )
+		if (GetPadButtonName(static_cast<PadButton>(Index)) == Name)
 		{
 			return static_cast<PadButton>(Index);
 		}
@@ -139,7 +139,7 @@ PadButton FindPadButton(std::string_view InName)
 
 std::string GetButtonLabel(const InputButton& InButton)
 {
-	if ( InButton.Device == InputDevice::Gamepad )
+	if (InButton.Device == InputDevice::Gamepad)
 	{
 		return "PAD " + ToUpper(GetPadButtonName(static_cast<PadButton>(InButton.Code)));
 	}

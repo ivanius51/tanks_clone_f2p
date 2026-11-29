@@ -19,7 +19,7 @@ void CloakCycle::Update(const float InDelta)
 {
 	Elapsed += std::max(0.0f, InDelta);
 	const float PartTime = bHidden ? HiddenTime : VisibleTime;
-	if ( Elapsed >= PartTime )
+	if (Elapsed >= PartTime)
 	{
 		Elapsed -= PartTime;
 		bHidden = !bHidden;

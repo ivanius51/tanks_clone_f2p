@@ -52,12 +52,12 @@ Vec2f ArcTurn::PeekPosition(const float InDistance) const
 
 bool ArcTurn::Advance(const float InDistance)
 {
-	if ( !bIsTurning )
+	if (!bIsTurning)
 	{
 		return false;
 	}
 	Driven = std::min(Driven + InDistance, GetLength());
-	if ( Driven >= GetLength() )
+	if (Driven >= GetLength())
 	{
 		bIsTurning = false;
 		return true;

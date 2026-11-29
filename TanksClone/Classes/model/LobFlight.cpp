@@ -20,12 +20,12 @@ void LobFlight::Start(const float InDistance)
 
 bool LobFlight::Advance(const float InStep)
 {
-	if ( !bFlying )
+	if (!bFlying)
 	{
 		return false;
 	}
 	Travelled = std::min(Distance, Travelled + std::max(0.0f, InStep));
-	if ( Travelled >= Distance )
+	if (Travelled >= Distance)
 	{
 		bFlying = false;
 		return true;
@@ -55,7 +55,7 @@ float LobFlight::GetHeight() const
 
 float LobFlight::ChooseDistance(const float InTargetDistance, const float InMin, const float InMax)
 {
-	if ( InTargetDistance <= 0.0f )
+	if (InTargetDistance <= 0.0f)
 	{
 		return InMax;
 	}

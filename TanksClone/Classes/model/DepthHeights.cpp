@@ -15,9 +15,9 @@ DepthHeights::DepthHeights()
 	: Casters(DefaultCasters)
 {
 	Walls.fill(DefaultWall);
-	for ( int Index = 0; Index < MergeMaterialCount; ++Index )
+	for (int Index = 0; Index < MergeMaterialCount; ++Index)
 	{
-		if ( IsFloorMaterial(static_cast<MergeMaterial>(Index)) )
+		if (IsFloorMaterial(static_cast<MergeMaterial>(Index)))
 		{
 			Walls[static_cast<size_t>(Index)] = 0.0f;
 		}
@@ -26,30 +26,30 @@ DepthHeights::DepthHeights()
 
 void DepthHeights::Load(const IConfigNode& InNode)
 {
-	if ( const IConfigNode* const WallNode = InNode.FindChild("walls") )
+	if (const IConfigNode* const WallNode = InNode.FindChild("walls"))
 	{
-		for ( int Index = 0; Index < MergeMaterialCount; ++Index )
+		for (int Index = 0; Index < MergeMaterialCount; ++Index)
 		{
 			float& Height = Walls[static_cast<size_t>(Index)];
 			Height = std::clamp(WallNode->GetValueOr(TileMergeSettings::GetMaterialKey(static_cast<MergeMaterial>(Index)), Height), 0.0f, MaxHeight);
 		}
 	}
-	for ( int Index = 0; Index < DepthCasterCount; ++Index )
+	for (int Index = 0; Index < DepthCasterCount; ++Index)
 	{
 		const DepthCaster Caster = static_cast<DepthCaster>(Index);
 		SetCaster(Caster, InNode.GetValueOr(GetCasterKey(Caster), GetCaster(Caster)));
 	}
-	if ( const IConfigNode* const ScaleNode = InNode.FindChild("shadow_scale") )
+	if (const IConfigNode* const ScaleNode = InNode.FindChild("shadow_scale"))
 	{
-		for ( int Index = 0; Index < DepthCasterCount; ++Index )
+		for (int Index = 0; Index < DepthCasterCount; ++Index)
 		{
 			const DepthCaster Caster = static_cast<DepthCaster>(Index);
 			SetShadowScale(Caster, ScaleNode->GetValueOr(GetCasterKey(Caster), GetShadowScale(Caster)));
 		}
 	}
-	if ( const IConfigNode* const TiltNode = InNode.FindChild("tilt") )
+	if (const IConfigNode* const TiltNode = InNode.FindChild("tilt"))
 	{
-		for ( int Index = 0; Index < DepthCasterCount; ++Index )
+		for (int Index = 0; Index < DepthCasterCount; ++Index)
 		{
 			const DepthCaster Caster = static_cast<DepthCaster>(Index);
 			SetTilted(Caster, TiltNode->GetValueOr(GetCasterKey(Caster), IsTilted(Caster)));
@@ -99,9 +99,9 @@ std::string_view DepthHeights::GetCasterKey(const DepthCaster InCaster)
 
 bool DepthHeights::FindCaster(const std::string_view InKey, DepthCaster& OutCaster)
 {
-	for ( int Index = 0; Index < DepthCasterCount; ++Index )
+	for (int Index = 0; Index < DepthCasterCount; ++Index)
 	{
-		if ( CasterKeys[static_cast<size_t>(Index)] == InKey )
+		if (CasterKeys[static_cast<size_t>(Index)] == InKey)
 		{
 			OutCaster = static_cast<DepthCaster>(Index);
 			return true;

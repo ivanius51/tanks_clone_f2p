@@ -7,7 +7,7 @@ namespace game::model
 bool UpgradeTree::ReadBranch(const IConfigNode& InNode, UpgradeBranch& OutBranch)
 {
 	std::string IdText;
-	if ( !InNode.TryRead("id", IdText) )
+	if (!InNode.TryRead("id", IdText))
 	{
 		return false;
 	}
@@ -29,10 +29,10 @@ TArray<FPersistentString> UpgradeTree::Build(const TArray<UpgradeTreeNode>& InNo
 	Parents.Clear();
 	TArray<FPersistentString> Skipped;
 	TArray<FPersistentString> ParentIds;
-	for ( const UpgradeTreeNode& Node : InNodes )
+	for (const UpgradeTreeNode& Node : InNodes)
 	{
 		const UpgradeBranch* const Branch = FindBranch(Node.Branch.View());
-		if ( !Branch )
+		if (!Branch)
 		{
 			Skipped.PushBack(Node.Id);
 			continue;
@@ -42,7 +42,7 @@ TArray<FPersistentString> UpgradeTree::Build(const TArray<UpgradeTreeNode>& InNo
 		Origins.PushBack(Branch->Origin);
 		ParentIds.PushBack(Node.Parent);
 	}
-	for ( std::size_t Index = 0; Index < Ids.Size(); ++Index )
+	for (std::size_t Index = 0; Index < Ids.Size(); ++Index)
 	{
 		const int Parent = ParentIds[Index].IsEmpty() ? -1 : FindNode(ParentIds[Index].View());
 		const bool bSameBranch = Parent >= 0 && Origins[Parent] == Origins[Index];
@@ -58,9 +58,9 @@ int UpgradeTree::GetNodeCount() const
 
 int UpgradeTree::FindNode(const std::string_view InId) const
 {
-	for ( std::size_t Index = 0; Index < Ids.Size(); ++Index )
+	for (std::size_t Index = 0; Index < Ids.Size(); ++Index)
 	{
-		if ( Ids[Index] == InId )
+		if (Ids[Index] == InId)
 		{
 			return static_cast<int>(Index);
 		}
@@ -95,9 +95,9 @@ const TArray<Vec2f>& UpgradeTree::GetPositions() const
 
 const UpgradeBranch* UpgradeTree::FindBranch(const std::string_view InId) const
 {
-	for ( const UpgradeBranch& Branch : Branches )
+	for (const UpgradeBranch& Branch : Branches)
 	{
-		if ( Branch.Id == InId )
+		if (Branch.Id == InId)
 		{
 			return &Branch;
 		}

@@ -32,9 +32,9 @@ namespace
 
 bool EnumFromName(const std::string_view InName, StatType& OutStat)
 {
-	for ( const auto& CurrentEntry : StatNames )
+	for (const auto& CurrentEntry : StatNames)
 	{
-		if ( InName == CurrentEntry.Name )
+		if (InName == CurrentEntry.Name)
 		{
 			OutStat = CurrentEntry.Stat;
 			return true;
@@ -77,12 +77,12 @@ void StatSet::ApplyModifiers(const TArray<StatModifier>& InModifiers)
 	CurrentAdd.fill(0.0f);
 	CurrentMul.fill(1.0f);
 
-	for ( const auto& Modifier : InModifiers )
+	for (const auto& Modifier : InModifiers)
 	{
 		CurrentAdd[IndexOf(Modifier.Stat)] += Modifier.Add;
 		CurrentMul[IndexOf(Modifier.Stat)] *= Modifier.Mul;
 	}
-	for ( size_t Index = 0; Index < Count; ++Index )
+	for (size_t Index = 0; Index < Count; ++Index)
 	{
 		Final[Index] = (Base[Index] + CurrentAdd[Index]) * CurrentMul[Index];
 	}

@@ -15,9 +15,9 @@ namespace
 void WriteString(std::string& OutText, const std::string_view InText)
 {
 	OutText += '"';
-	for ( const char Character : InText )
+	for (const char Character : InText)
 	{
-		switch ( Character )
+		switch (Character)
 		{
 			case '"': OutText += "\\\""; break;
 			case '\\': OutText += "\\\\"; break;
@@ -25,7 +25,7 @@ void WriteString(std::string& OutText, const std::string_view InText)
 			case '\r': OutText += "\\r"; break;
 			case '\t': OutText += "\\t"; break;
 			default:
-				if ( static_cast<unsigned char>(Character) < 0x20 )
+				if (static_cast<unsigned char>(Character) < 0x20)
 				{
 					std::array<char, 8> Escape{};
 					std::snprintf(Escape.data(), Escape.size(), "\\u%04x", static_cast<unsigned>(Character));
@@ -51,13 +51,13 @@ void WriteValue(std::string& OutText, const JsonValue& InValue, const int InDept
 void WriteArray(std::string& OutText, const JsonValue::Array& InItems, const int InDepth)
 {
 	OutText += '[';
-	for ( std::size_t Index = 0; Index < InItems.Size(); ++Index )
+	for (std::size_t Index = 0; Index < InItems.Size(); ++Index)
 	{
 		WriteIndent(OutText, InDepth + 1);
 		WriteValue(OutText, InItems[Index], InDepth + 1);
 		OutText += Index + 1 < InItems.Size() ? "," : "";
 	}
-	if ( !InItems.IsEmpty() )
+	if (!InItems.IsEmpty())
 	{
 		WriteIndent(OutText, InDepth);
 	}
@@ -68,7 +68,7 @@ void WriteObject(std::string& OutText, const JsonValue::Object& InMembers, const
 {
 	OutText += '{';
 	std::size_t Index = 0;
-	for ( const auto& Member : InMembers )
+	for (const auto& Member : InMembers)
 	{
 		WriteIndent(OutText, InDepth + 1);
 		WriteString(OutText, Member.Key.View());
@@ -76,7 +76,7 @@ void WriteObject(std::string& OutText, const JsonValue::Object& InMembers, const
 		WriteValue(OutText, Member.Value, InDepth + 1);
 		OutText += ++Index < InMembers.Size() ? "," : "";
 	}
-	if ( !InMembers.IsEmpty() )
+	if (!InMembers.IsEmpty())
 	{
 		WriteIndent(OutText, InDepth);
 	}
@@ -85,7 +85,7 @@ void WriteObject(std::string& OutText, const JsonValue::Object& InMembers, const
 
 void WriteValue(std::string& OutText, const JsonValue& InValue, const int InDepth)
 {
-	switch ( InValue.GetType() )
+	switch (InValue.GetType())
 	{
 		case JsonValue::Type::Null: OutText += "null"; break;
 		case JsonValue::Type::Bool: OutText += InValue.AsBool() ? "true" : "false"; break;
@@ -105,42 +105,42 @@ void WriteValue(std::string& OutText, const JsonValue& InValue, const int InDept
 
 JsonValue FromRapidJson(const rapidjson::Value& InValue)
 {
-	if ( InValue.IsObject() )
+	if (InValue.IsObject())
 	{
 		JsonValue::Object Members;
-		for ( auto It = InValue.MemberBegin(); It != InValue.MemberEnd(); ++It )
+		for (auto It = InValue.MemberBegin(); It != InValue.MemberEnd(); ++It)
 		{
 			const std::string_view Key(It->name.GetString(), It->name.GetStringLength());
-			if ( !Members.Find(Key) )
+			if (!Members.Find(Key))
 			{
 				Members.InsertOrAssign(Key, FromRapidJson(It->value));
 			}
 		}
 		return JsonValue(std::move(Members));
 	}
-	if ( InValue.IsArray() )
+	if (InValue.IsArray())
 	{
 		JsonValue::Array Items;
 		Items.Reserve(InValue.Size());
-		for ( rapidjson::SizeType Index = 0; Index < InValue.Size(); ++Index )
+		for (rapidjson::SizeType Index = 0; Index < InValue.Size(); ++Index)
 		{
 			Items.PushBack(FromRapidJson(InValue[Index]));
 		}
 		return JsonValue(std::move(Items));
 	}
-	if ( InValue.IsBool() )
+	if (InValue.IsBool())
 	{
 		return JsonValue(InValue.GetBool());
 	}
-	if ( InValue.IsString() )
+	if (InValue.IsString())
 	{
 		return JsonValue(std::string(InValue.GetString(), InValue.GetStringLength()));
 	}
-	if ( InValue.IsInt() )
+	if (InValue.IsInt())
 	{
 		return JsonValue(InValue.GetInt());
 	}
-	if ( InValue.IsNumber() )
+	if (InValue.IsNumber())
 	{
 		return JsonValue(InValue.GetDouble());
 	}
@@ -172,7 +172,7 @@ JsonValue JsonValue::Parse(const std::string_view InText, bool* const bOutOk)
 	rapidjson::Document Document;
 	Document.Parse<0>(InText.data(), InText.size());
 	const bool bOk = !Document.HasParseError();
-	if ( bOutOk )
+	if (bOutOk)
 	{
 		*bOutOk = bOk;
 	}
@@ -199,11 +199,11 @@ bool JsonValue::AsBool(const bool bInFallback) const
 
 int JsonValue::AsInt(const int InFallback) const
 {
-	if ( const int* const Value = std::get_if<int>(&Data) )
+	if (const int* const Value = std::get_if<int>(&Data))
 	{
 		return *Value;
 	}
-	if ( const double* const Value = std::get_if<double>(&Data) )
+	if (const double* const Value = std::get_if<double>(&Data))
 	{
 		return static_cast<int>(*Value);
 	}
@@ -217,11 +217,11 @@ float JsonValue::AsFloat(const float InFallback) const
 
 double JsonValue::AsDouble(const double InFallback) const
 {
-	if ( const double* const Value = std::get_if<double>(&Data) )
+	if (const double* const Value = std::get_if<double>(&Data))
 	{
 		return *Value;
 	}
-	if ( const int* const Value = std::get_if<int>(&Data) )
+	if (const int* const Value = std::get_if<int>(&Data))
 	{
 		return *Value;
 	}

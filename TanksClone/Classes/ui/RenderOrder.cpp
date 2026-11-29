@@ -12,7 +12,7 @@ const model::RenderLayers& GetLayers()
 	static const model::RenderLayers GLayers = []()
 	{
 		model::RenderLayers Result;
-		if ( const model::IConfigNode* const Node = config_refs::FindChild(ids::configs::RenderLayers, "render_layers") )
+		if (const model::IConfigNode* const Node = config_refs::FindChild(ids::configs::RenderLayers, "render_layers"))
 		{
 			Result.Load(*Node);
 		}

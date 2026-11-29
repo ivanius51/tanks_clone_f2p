@@ -23,7 +23,7 @@ namespace
 	const TFunction* Find(const TMap<FPersistentString, TFunction>& InMap, const std::string& InId, const char* const InKind)
 	{
 		const auto* const Found = InMap.Find(InId);
-		if ( !Found )
+		if (!Found)
 		{
 			model::Log::Info("MenuBuilder: no %s \"%s\"", InKind, InId.c_str());
 			return nullptr;
@@ -33,7 +33,7 @@ namespace
 
 	bool Holds(const std::string& InCondition, const MenuBindings& InBindings)
 	{
-		if ( InCondition.empty() )
+		if (InCondition.empty())
 		{
 			return true;
 		}
@@ -65,7 +65,7 @@ namespace
 	{
 		const StringsManager& Strings = GameContext::Get<StringsManager>();
 		int Number = 0;
-		if ( ParseNumber(InOption, Number) )
+		if (ParseNumber(InOption, Number))
 		{
 			return Number <= 0 && !InItem.OffText.empty() ? Strings.GetString(InItem.OffText) : InOption + InItem.Suffix;
 		}
@@ -94,18 +94,18 @@ std::string MenuCaption(const viewmodel::MenuItemDef& InItem, const MenuBindings
 	std::string Caption = GameContext::Get<StringsManager>().GetString(InItem.TextKey);
 	auto* const Index = InBindings.Indexes.Find(InItem.Id);
 	auto* const Choice = InBindings.Choices.Find(InItem.Id);
-	if ( !bInEditor && Index && !InItem.Options.IsEmpty() )
+	if (!bInEditor && Index && !InItem.Options.IsEmpty())
 	{
 		const int Current = std::clamp(Index->Get(), 0, static_cast<int>(InItem.Options.Size()) - 1);
 		Caption += ": " + OptionCaption(InItem, InItem.Options[static_cast<size_t>(Current)]);
 	}
-	else if ( !bInEditor && Choice && !InItem.Options.IsEmpty() )
+	else if (!bInEditor && Choice && !InItem.Options.IsEmpty())
 	{
 		Caption += ": " + OptionCaption(InItem, Choice->Get());
 	}
-	else if ( !InItem.ValueId.empty() )
+	else if (!InItem.ValueId.empty())
 	{
-		if ( bInEditor )
+		if (bInEditor)
 		{
 			Caption += ": " + InItem.Sample;
 		}
@@ -125,11 +125,11 @@ namespace
 		auto* const Index = InBindings.Indexes.Find(InItem.Id);
 		auto* const Number = InBindings.Numbers.Find(InItem.Id);
 		auto* const Choice = InBindings.Choices.Find(InItem.Id);
-		if ( InItem.Kind == "choice" && !InItem.Options.IsEmpty() && Choice )
+		if (InItem.Kind == "choice" && !InItem.Options.IsEmpty() && Choice)
 		{
 			BindChoice(InItem, *Choice, OutEntry);
 		}
-		else if ( InItem.Kind == "choice" && !InItem.Options.IsEmpty() && Index )
+		else if (InItem.Kind == "choice" && !InItem.Options.IsEmpty() && Index)
 		{
 			const auto Shared = MakeSharedValue<const MenuNumberBinding>(*Index);
 			const int Count = static_cast<int>(InItem.Options.Size());
@@ -137,7 +137,7 @@ namespace
 			const auto Adjust = MakeSharedValue<const TFunction<void(int), UiCallbackInlineSize>>(OutEntry.Adjust);
 			OutEntry.Action = [Adjust]() { Adjust->Get()(1); };
 		}
-		else if ( (InItem.Kind == "stepper" || InItem.Kind == "slider") && Number )
+		else if ((InItem.Kind == "stepper" || InItem.Kind == "slider") && Number)
 		{
 			const auto Shared = MakeSharedValue<const MenuNumberBinding>(*Number);
 			const int Min = static_cast<int>(InItem.Min);
@@ -149,7 +149,7 @@ namespace
 			{
 				const int Steps = static_cast<int>(std::lround(InFraction * static_cast<float>(Max - Min) / static_cast<float>(Step)));
 				const int Value = std::clamp(Min + Steps * Step, Min, Max);
-				if ( Value != Shared->Get().Get() )
+				if (Value != Shared->Get().Get())
 				{
 					Shared->Get().Set(Value);
 				}
@@ -161,22 +161,22 @@ namespace
 TArray<MenuEntry> ResolveMenuEntries(const viewmodel::MenuDef& InMenu, const MenuBindings& InBindings, const bool bInEditor)
 {
 	TArray<MenuEntry> Result;
-	for ( const viewmodel::MenuItemDef& Item : InMenu.Items )
+	for (const viewmodel::MenuItemDef& Item : InMenu.Items)
 	{
-		if ( !bInEditor && ((Item.bDebug && !bHasDebugTools) || !Holds(Item.When, InBindings)) )
+		if (!bInEditor && ((Item.bDebug && !bHasDebugTools) || !Holds(Item.When, InBindings)))
 		{
 			continue;
 		}
-		if ( !Item.Slot.empty() )
+		if (!Item.Slot.empty())
 		{
 			auto* const Slot = InBindings.Slots.Find(Item.Slot);
-			if ( bInEditor && !Slot )
+			if (bInEditor && !Slot)
 			{
 				Result.PushBack({ &Item, "[" + Item.Slot + "]", {}, {}, false });
 			}
-			if ( Slot )
+			if (Slot)
 			{
-				for ( const auto& Extra : *Slot )
+				for (const auto& Extra : *Slot)
 				{
 					Result.PushBack({ &Item, Extra.first, bInEditor ? TFunction<void(), UiCallbackInlineSize>() : Extra.second, {}, true });
 				}
@@ -187,12 +187,12 @@ TArray<MenuEntry> ResolveMenuEntries(const viewmodel::MenuDef& InMenu, const Men
 		Entry.Item = &Item;
 		Entry.Caption = MenuCaption(Item, InBindings, bInEditor);
 		Entry.bChecked = MenuChecked(Item, InBindings, bInEditor);
-		if ( !Item.SubtitleId.empty() )
+		if (!Item.SubtitleId.empty())
 		{
 			auto* const Value = InBindings.Values.Find(Item.SubtitleId);
 			Entry.Subtitle = Value ? (*Value)() : "[" + Item.SubtitleId + "]";
 		}
-		if ( !bInEditor )
+		if (!bInEditor)
 		{
 			const TFunction<void(), UiCallbackInlineSize>* const Action = Item.Action.empty() ? nullptr : Find(InBindings.Actions, Item.Action, "action");
 			Entry.Action = Action ? *Action : TFunction<void(), UiCallbackInlineSize>();

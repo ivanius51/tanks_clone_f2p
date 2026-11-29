@@ -39,7 +39,7 @@ void LoadGameData(const bool bInTestMode)
 	GameContext::Get<InputManager>().Init();
 	GameContext::Get<MusicManager>().Init();
 
-	if ( bInTestMode )
+	if (bInTestMode)
 	{
 		// A fresh profile that is never saved.
 		GameContext::Get<ProfileManager>().Get() = PlayerProfile();

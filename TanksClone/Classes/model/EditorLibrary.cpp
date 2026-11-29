@@ -9,7 +9,7 @@ std::string GetLevelFileTitle(const std::string_view InPath)
 	const std::size_t Slash = InPath.find_last_of("/\\");
 	std::string_view Name = Slash == std::string_view::npos ? InPath : InPath.substr(Slash + 1);
 	const std::size_t Dot = Name.find_last_of('.');
-	if ( Dot != std::string_view::npos )
+	if (Dot != std::string_view::npos)
 	{
 		Name = Name.substr(0, Dot);
 	}
@@ -20,15 +20,15 @@ TArray<LibraryEntry> BuildLibraryEntries(const TArray<LibraryOriginal>& InCampai
 	const CustomLibrary& InCustom)
 {
 	TArray<LibraryEntry> Entries;
-	for ( const LibraryOriginal& Original : InCampaign )
+	for (const LibraryOriginal& Original : InCampaign)
 	{
 		Entries.PushBack(LibraryEntry{ LibrarySource::Campaign, Original.Id, GetLevelFileTitle(Original.Path), Original.Path });
 	}
-	for ( const std::string& Id : InCustom.GetLevelIds() )
+	for (const std::string& Id : InCustom.GetLevelIds())
 	{
 		Entries.PushBack(LibraryEntry{ LibrarySource::Custom, Id, Id, std::string() });
 	}
-	for ( const LibraryOriginal& Original : InTest )
+	for (const LibraryOriginal& Original : InTest)
 	{
 		Entries.PushBack(LibraryEntry{ LibrarySource::Test, Original.Id, GetLevelFileTitle(Original.Path), Original.Path });
 	}
@@ -38,7 +38,7 @@ TArray<LibraryEntry> BuildLibraryEntries(const TArray<LibraryOriginal>& InCampai
 TArray<LibraryEntry> BuildCampaignEntries(const CampaignDef& InCampaign)
 {
 	TArray<LibraryEntry> Entries;
-	for ( const std::string& Id : InCampaign.LevelIds )
+	for (const std::string& Id : InCampaign.LevelIds)
 	{
 		Entries.PushBack(LibraryEntry{ LibrarySource::Custom, Id, Id, std::string() });
 	}
@@ -48,9 +48,9 @@ TArray<LibraryEntry> BuildCampaignEntries(const CampaignDef& InCampaign)
 TArray<LibraryEntry> FilterLibraryEntries(const TArray<LibraryEntry>& InEntries, const LibrarySource InSource)
 {
 	TArray<LibraryEntry> Result;
-	for ( const LibraryEntry& Entry : InEntries )
+	for (const LibraryEntry& Entry : InEntries)
 	{
-		if ( Entry.Source == InSource )
+		if (Entry.Source == InSource)
 		{
 			Result.PushBack(Entry);
 		}
@@ -66,12 +66,12 @@ SaveTarget ChooseSaveTarget(const bool bInDev, const bool bInOpenedOriginal)
 std::string JoinSourcePath(const std::string_view InRoot, const std::string_view InPath)
 {
 	std::string Root(InRoot);
-	while ( !Root.empty() && (Root.back() == '/' || Root.back() == '\\') )
+	while (!Root.empty() && (Root.back() == '/' || Root.back() == '\\'))
 	{
 		Root.pop_back();
 	}
 	std::string_view Path = InPath;
-	while ( !Path.empty() && (Path.front() == '/' || Path.front() == '\\') )
+	while (!Path.empty() && (Path.front() == '/' || Path.front() == '\\'))
 	{
 		Path.remove_prefix(1);
 	}

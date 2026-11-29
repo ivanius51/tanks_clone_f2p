@@ -7,21 +7,21 @@ namespace game::model
 void GroundMap::Build(const TArray<std::string>& InGround, const LevelLegend& InLegend, const int InColumns, const int InRows)
 {
 	Clear();
-	if ( InGround.IsEmpty() || InColumns <= 0 || InRows <= 0 )
+	if (InGround.IsEmpty() || InColumns <= 0 || InRows <= 0)
 	{
 		return;
 	}
 	Columns = InColumns;
 	Rows = InRows;
 	bool bAnyEffect = false;
-	for ( int Row = 0; Row < InRows; ++Row )
+	for (int Row = 0; Row < InRows; ++Row)
 	{
-		for ( int Column = 0; Column < InColumns; ++Column )
+		for (int Column = 0; Column < InColumns; ++Column)
 		{
 			GroundEffect Effect;
-			if ( Row < static_cast<int>(InGround.Size()) && Column < static_cast<int>(InGround[Row].size()) )
+			if (Row < static_cast<int>(InGround.Size()) && Column < static_cast<int>(InGround[Row].size()))
 			{
-				if ( const GroundEntry* const Entry = InLegend.FindGround(InGround[Row][Column]) )
+				if (const GroundEntry* const Entry = InLegend.FindGround(InGround[Row][Column]))
 				{
 					Effect.SpeedScale = Entry->SpeedScale;
 					Effect.bLeavesMarks = Entry->bLeavesMarks;
@@ -36,7 +36,7 @@ void GroundMap::Build(const TArray<std::string>& InGround, const LevelLegend& In
 			Cells.PushBack(Effect);
 		}
 	}
-	if ( !bAnyEffect )
+	if (!bAnyEffect)
 	{
 		Clear();
 	}
@@ -51,7 +51,7 @@ void GroundMap::Clear()
 
 GroundEffect GroundMap::GetEffect(const int InColumn, const int InRow) const
 {
-	if ( InColumn < 0 || InRow < 0 || InColumn >= Columns || InRow >= Rows )
+	if (InColumn < 0 || InRow < 0 || InColumn >= Columns || InRow >= Rows)
 	{
 		return GroundEffect{};
 	}
@@ -60,7 +60,7 @@ GroundEffect GroundMap::GetEffect(const int InColumn, const int InRow) const
 
 GroundEffect GroundMap::GetEffectAtWorld(const float InX, const float InY, const float InTileSize) const
 {
-	if ( Cells.IsEmpty() || InTileSize <= 0.0f )
+	if (Cells.IsEmpty() || InTileSize <= 0.0f)
 	{
 		return GroundEffect{};
 	}

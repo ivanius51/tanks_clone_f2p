@@ -50,7 +50,7 @@ template <typename TScene>
 TScene* SceneCast(cocos2d::Scene* const InScene)
 {
 	static_assert(std::is_base_of<TypedScene<TScene::Kind>, TScene>::value, "TScene must derive from TypedScene");
-	if ( InScene && InScene->getTag() == TypedScene<TScene::Kind>::SceneTag(TScene::Kind) )
+	if (InScene && InScene->getTag() == TypedScene<TScene::Kind>::SceneTag(TScene::Kind))
 	{
 		return static_cast<TScene*>(InScene);
 	}

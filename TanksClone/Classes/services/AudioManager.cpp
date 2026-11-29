@@ -30,9 +30,9 @@ void AudioManager::SetOutput(ports::IAudioOutput* const InOutput)
 
 void AudioManager::Preload()
 {
-	for ( const model::ResourceId& CurrentSound : ids::sounds::All )
+	for (const model::ResourceId& CurrentSound : ids::sounds::All)
 	{
-		if ( SoundHandle Handle = GameContext::Get<ResourceManager>().AcquireSound(CurrentSound.GetName()) )
+		if (SoundHandle Handle = GameContext::Get<ResourceManager>().AcquireSound(CurrentSound.GetName()))
 		{
 			Preloaded.PushBack(std::move(Handle));
 		}
@@ -41,12 +41,12 @@ void AudioManager::Preload()
 
 void AudioManager::Play(const model::ResourceId& InSound)
 {
-	if ( !bEnabled || !InSound.IsValid() )
+	if (!bEnabled || !InSound.IsValid())
 	{
 		return;
 	}
 	const std::string Path = SoundPath(InSound);
-	if ( !Path.empty() )
+	if (!Path.empty())
 	{
 		Output->Play(Path, Volume);
 	}
@@ -55,7 +55,7 @@ void AudioManager::Play(const model::ResourceId& InSound)
 void AudioManager::SetEnabled(const bool bInEnabled)
 {
 	bEnabled = bInEnabled;
-	if ( !bEnabled )
+	if (!bEnabled)
 	{
 		Output->StopAll();
 	}

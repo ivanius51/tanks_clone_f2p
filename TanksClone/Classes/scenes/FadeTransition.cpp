@@ -11,7 +11,7 @@ namespace game::view::cocos
 FadeTransition* FadeTransition::create(const float InDuration, cocos2d::Scene* const InScene)
 {
 	auto Result = new (std::nothrow) FadeTransition();
-	if ( Result && Result->initWithDuration(InDuration, InScene) )
+	if (Result && Result->initWithDuration(InDuration, InScene))
 	{
 		Result->autorelease();
 		return Result;
@@ -40,7 +40,7 @@ void FadeTransition::onExit()
 	TransitionScene::onExit();
 	// The engine turns events off for the fade, so key releases during it never arrive.
 	GameContext::Get<InputManager>().ReleaseAll();
-	if ( Fade )
+	if (Fade)
 	{
 		Fade->removeFromParent();
 		Fade = nullptr;

@@ -35,7 +35,7 @@ bool GridPath::Contains(const GridCell& InCell) const
 
 void GridPath::Set(const GridCell& InCell, const CellPass InPass)
 {
-	if ( Contains(InCell) )
+	if (Contains(InCell))
 	{
 		Cells[Index(InCell)] = InPass;
 	}
@@ -53,7 +53,7 @@ int GridPath::Index(const GridCell& InCell) const
 
 TArray<GridCell> GridPath::Find(const GridCell& InFrom, const GridCell& InTo, const int InBreakCost) const
 {
-	if ( !Contains(InFrom) || !Contains(InTo) || InFrom == InTo || Get(InTo) == CellPass::Blocked )
+	if (!Contains(InFrom) || !Contains(InTo) || InFrom == InTo || Get(InTo) == CellPass::Blocked)
 	{
 		return {};
 	}
@@ -66,29 +66,29 @@ TArray<GridCell> GridPath::Find(const GridCell& InFrom, const GridCell& InTo, co
 	Open.push({ 0, Index(InFrom) });
 	constexpr std::array<GridCell, 4> Steps = { GridCell{ 1, 0 }, GridCell{ -1, 0 }, GridCell{ 0, 1 }, GridCell{ 0, -1 } };
 	const int Goal = Index(InTo);
-	while ( !Open.empty() )
+	while (!Open.empty())
 	{
 		const auto [CurrentCost, Current] = Open.top();
 		Open.pop();
-		if ( Current == Goal )
+		if (Current == Goal)
 		{
 			break;
 		}
-		if ( CurrentCost > Cost[Current] )
+		if (CurrentCost > Cost[Current])
 		{
 			continue;
 		}
 		const GridCell Here{ Current % Width, Current / Width };
-		for ( const GridCell& Step : Steps )
+		for (const GridCell& Step : Steps)
 		{
 			const GridCell Next{ Here.X + Step.X, Here.Y + Step.Y };
 			const CellPass Pass = Get(Next);
-			if ( Pass == CellPass::Blocked )
+			if (Pass == CellPass::Blocked)
 			{
 				continue;
 			}
 			const int NextCost = CurrentCost + (Pass == CellPass::Breakable ? std::max(1, InBreakCost) : 1);
-			if ( NextCost < Cost[Index(Next)] )
+			if (NextCost < Cost[Index(Next)])
 			{
 				Cost[Index(Next)] = NextCost;
 				CameFrom[Index(Next)] = Current;
@@ -96,12 +96,12 @@ TArray<GridCell> GridPath::Find(const GridCell& InFrom, const GridCell& InTo, co
 			}
 		}
 	}
-	if ( Cost[Goal] == Unvisited )
+	if (Cost[Goal] == Unvisited)
 	{
 		return {};
 	}
 	TArray<GridCell> Path;
-	for ( int Current = Goal; Current != Index(InFrom); Current = CameFrom[Current] )
+	for (int Current = Goal; Current != Index(InFrom); Current = CameFrom[Current])
 	{
 		Path.PushBack({ Current % Width, Current / Width });
 	}

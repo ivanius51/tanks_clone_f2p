@@ -40,7 +40,7 @@ namespace
 		unsigned int Result = InPad.wButtons;
 		const int DeadZone = XINPUT_GAMEPAD_LEFT_THUMB_DEADZONE;
 		// The stick picks its stronger axis only, so a diagonal never presses two directions.
-		if ( std::abs(InPad.sThumbLX) >= std::abs(InPad.sThumbLY) )
+		if (std::abs(InPad.sThumbLX) >= std::abs(InPad.sThumbLY))
 		{
 			Result |= InPad.sThumbLX > DeadZone ? StickRight : (InPad.sThumbLX < -DeadZone ? StickLeft : 0u);
 		}
@@ -56,20 +56,20 @@ namespace
 
 void XInputGamepad::Poll(const ports::IInputSource::ButtonHandler& InHandler)
 {
-	for ( DWORD Index = 0; Index < Previous.size(); ++Index )
+	for (DWORD Index = 0; Index < Previous.size(); ++Index)
 	{
 		XINPUT_STATE State{};
 		const unsigned int Now = XInputGetState(Index, &State) == ERROR_SUCCESS ? Pack(State.Gamepad) : 0u;
 		const unsigned int Was = Previous[Index];
 		Previous[Index] = Now;
-		if ( Now == Was || !InHandler )
+		if (Now == Was || !InHandler)
 		{
 			continue;
 		}
-		for ( const auto& [Mask, Button] : Buttons )
+		for (const auto& [Mask, Button] : Buttons)
 		{
 			const bool bNow = (Now & Mask) != 0;
-			if ( bNow != ((Was & Mask) != 0) )
+			if (bNow != ((Was & Mask) != 0))
 			{
 				InHandler(model::ButtonEvent{ model::InputButton::FromPad(Button, static_cast<int>(Index) + 1), bNow });
 			}

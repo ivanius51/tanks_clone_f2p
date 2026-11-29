@@ -254,7 +254,7 @@ namespace
 				R"([{"stat":"Speed","mul":1.5},{"stat":"NoSuchStat"},{"stat":"MaxAmmo","add":5},{"add":2}])", "test");
 			const auto CurrentModifiers = StatsLoader::ReadModifiers(*Root);
 			InContext.ExpectEqual(CurrentModifiers.Size(), static_cast<size_t>(2), "unknown and missing stats are skipped");
-			if ( CurrentModifiers.Size() == 2 )
+			if (CurrentModifiers.Size() == 2)
 			{
 				InContext.Expect(CurrentModifiers[0].Stat == StatType::Speed, "first is Speed");
 				InContext.ExpectNear(CurrentModifiers[0].Mul, 1.5f, 0.001f, "mul read");
@@ -448,7 +448,7 @@ namespace
 		{
 			const auto& All = GameContext::Get<EnemyCatalog>().GetAll();
 			InContext.Expect(!All.IsEmpty(), "the catalog is not empty");
-			for ( const EnemyDef& Def : All )
+			for (const EnemyDef& Def : All)
 			{
 				InContext.Expect(!Def.Id.IsEmpty() && Def.ConfigId.View().find(Def.Id.View()) != std::string_view::npos, "id comes from the file name: " + std::string(Def.ConfigId.View()));
 			}
@@ -475,12 +475,12 @@ namespace
 			InContext.ExpectEqual(LevelLoader::Validate(BadSize), std::string("LEVEL_ERROR_SIZE"), "wrong row width");
 
 			LevelData Wide = ValidLevel();
-			for ( std::string& Row : Wide.Rows )
+			for (std::string& Row : Wide.Rows)
 			{
 				Row += Row;
 			}
 			Wide.Rows.PushBack(Wide.Rows.Front());
-			for ( std::string& Row : Wide.Rows )
+			for (std::string& Row : Wide.Rows)
 			{
 				std::replace(Row.begin() + static_cast<std::ptrdiff_t>(Row.size() / 2), Row.end(), tiles::PlayerSpawn, tiles::Empty);
 			}
@@ -539,7 +539,7 @@ namespace
 		InSuite.Add("Path: goes around stone, through a wall only when that is much shorter", [](TestContext& InContext)
 		{
 			model::GridPath Grid(5, 3);
-			for ( int Y = 0; Y < 2; ++Y )
+			for (int Y = 0; Y < 2; ++Y)
 			{
 				Grid.Set({ 2, Y }, model::CellPass::Breakable);
 			}
@@ -550,7 +550,7 @@ namespace
 			const TArray<model::GridCell> Through = Grid.Find({ 0, 0 }, { 4, 0 }, 1);
 			InContext.ExpectEqual(static_cast<int>(Through.Size()), 4, "a cheap wall is driven through");
 			Grid.Set({ 2, 2 }, model::CellPass::Blocked);
-			for ( int Y = 0; Y < 2; ++Y )
+			for (int Y = 0; Y < 2; ++Y)
 			{
 				Grid.Set({ 2, Y }, model::CellPass::Blocked);
 			}
@@ -582,7 +582,7 @@ namespace
 			LightOnly.Types = { EEnemyType::Light };
 			const auto Light = LevelLoader::ResolvePool(LightOnly);
 			InContext.ExpectEqual(Light.Size(), Catalog.GetByType(EEnemyType::Light).Size(), "only the Light class");
-			for ( const auto& CurrentId : Light )
+			for (const auto& CurrentId : Light)
 			{
 				InContext.Expect(Catalog.Find(CurrentId) && Catalog.Find(CurrentId)->Kind == EEnemyType::Light, CurrentId + " is Light");
 			}
@@ -601,7 +601,7 @@ namespace
 
 			SpawnRule NoHeavy;
 			NoHeavy.ExcludeTypes = { EEnemyType::Heavy, EEnemyType::Boss };
-			for ( const auto& CurrentId : LevelLoader::ResolvePool(NoHeavy) )
+			for (const auto& CurrentId : LevelLoader::ResolvePool(NoHeavy))
 			{
 				const EEnemyType CurrentType = Catalog.Find(CurrentId)->Kind;
 				InContext.Expect(CurrentType != EEnemyType::Heavy && CurrentType != EEnemyType::Boss, CurrentId + " is not an excluded class");
@@ -629,7 +629,7 @@ namespace
 
 			const model::CampaignList Shipped = model::CampaignList::FromConfig(config_refs::GetConfig(ids::configs::Campaign));
 			TArray<std::string> Listed;
-			for ( const std::string& Id : Shipped.GetLevelIds() )
+			for (const std::string& Id : Shipped.GetLevelIds())
 			{
 				Listed.EmplaceBack(config_refs::ResolveName(Id).View());
 			}
@@ -641,14 +641,14 @@ namespace
 		{
 			const int CurrentCount = LevelLoader::GetBuiltinCount();
 			InContext.Expect(CurrentCount >= 1, "there are built-in levels");
-			for ( int Index = 0; Index < CurrentCount; ++Index )
+			for (int Index = 0; Index < CurrentCount; ++Index)
 			{
 				LevelData CurrentLevel;
 				const std::string CurrentId = LevelLoader::BuiltinId(Index);
 				InContext.Expect(LevelLoader::Load(CurrentId, CurrentLevel), CurrentId + " loads");
-				for ( const auto& CurrentWave : CurrentLevel.Waves )
+				for (const auto& CurrentWave : CurrentLevel.Waves)
 				{
-					for ( const auto& CurrentEntry : CurrentWave.Entries )
+					for (const auto& CurrentEntry : CurrentWave.Entries)
 					{
 						const auto Pool = LevelLoader::ResolvePool(LevelLoader::GetRule(CurrentLevel, CurrentEntry.Spawner));
 						InContext.Expect(!Pool.IsEmpty(), CurrentId + ": spawner " + std::string(1, CurrentEntry.Spawner) + " has a non-empty pool");
@@ -659,7 +659,7 @@ namespace
 
 		InSuite.Add("Data: every enemy config is complete and consistent", [](TestContext& InContext)
 		{
-			for ( const auto& Enemy : GameContext::Get<EnemyCatalog>().GetAll() )
+			for (const auto& Enemy : GameContext::Get<EnemyCatalog>().GetAll())
 			{
 				const model::IConfigNode& ConfigData = GameContext::Get<ConfigReader>().GetConfig(Enemy.ConfigId);
 				InContext.Expect(ConfigData.GetValueOr("health", 0) > 0, std::string(Enemy.Id.View()) + ": health > 0");
@@ -670,11 +670,11 @@ namespace
 
 				const model::IConfigNode* const Abilities = ConfigData.FindChild("abilities");
 				InContext.Expect(Abilities != nullptr, std::string(Enemy.Id.View()) + ": has abilities");
-				if ( !Abilities )
+				if (!Abilities)
 				{
 					continue;
 				}
-				for ( std::size_t Index = 0; Index < Abilities->GetItemCount(); ++Index )
+				for (std::size_t Index = 0; Index < Abilities->GetItemCount(); ++Index)
 				{
 					const model::IConfigNode& CurrentEntry = *Abilities->GetItem(Index);
 					InContext.Expect(CreateAbility(CurrentEntry.GetValueOr("type", "")) != nullptr, std::string(Enemy.Id.View()) + ": ability type is known");
@@ -687,7 +687,7 @@ namespace
 		InSuite.Add("Data: upgrades are complete and affordable in order", [](TestContext& InContext)
 		{
 			InContext.Expect(!GameContext::Get<UpgradeManager>().GetUpgrades().IsEmpty(), "there are upgrades");
-			for ( const auto& Upgrade : GameContext::Get<UpgradeManager>().GetUpgrades() )
+			for (const auto& Upgrade : GameContext::Get<UpgradeManager>().GetUpgrades())
 			{
 				InContext.Expect(!Upgrade.Modifiers.IsEmpty() || !Upgrade.AutoFireWeapon.IsEmpty() || !Upgrade.UnlockWeapon.IsEmpty() || !Upgrade.Weapon.IsEmpty(),
 					std::string(Upgrade.Id.View()) + ": has an effect");
@@ -705,7 +705,7 @@ namespace
 		InSuite.Add("Tank: armor reduces damage but a hit always hurts", [](TestContext& InContext)
 		{
 			Tank* Heavy = CreateTank(InContext, "configs/objects/movables/tanks/enemies/Heavy.json"); // armor 1
-			if ( !Heavy )
+			if (!Heavy)
 			{
 				return;
 			}
@@ -719,7 +719,7 @@ namespace
 		InSuite.Add("Tank: a destroyed tank leaves a wreck that blocks and breaks after two player hits", [](TestContext& InContext)
 		{
 			Tank* const Victim = CreateTank(InContext, "configs/objects/movables/tanks/enemies/Basic.json"); // health 6, armor 0
-			if ( !Victim )
+			if (!Victim)
 			{
 				return;
 			}
@@ -730,7 +730,7 @@ namespace
 				Wall* Found = nullptr;
 				Factory.ForEachObject<Wall>([&Found, Spot](Wall& InWall)
 				{
-					if ( !InWall.IsDestroying() && InWall.GetVisualNode() && InWall.GetVisualNode()->getPosition().distance(Spot) < 1.0f )
+					if (!InWall.IsDestroying() && InWall.GetVisualNode() && InWall.GetVisualNode()->getPosition().distance(Spot) < 1.0f)
 					{
 						Found = &InWall;
 					}
@@ -740,7 +740,7 @@ namespace
 			Victim->ApplyDamage(Victim->GetHealth(), ETeam::Player);
 			Wall* const Wreck = FindWreck();
 			InContext.Expect(Wreck != nullptr, "a wreck is left where the tank was");
-			if ( !Wreck )
+			if (!Wreck)
 			{
 				return;
 			}
@@ -763,7 +763,7 @@ namespace
 			constexpr float TestTileSize = 32.0f;
 			const float ExpectedLift = Depth.GetCamera().GetLift(0.2f) * TestTileSize;
 			const cocos2d::Size HullSize(32.0f, 29.0f);
-			for ( const float Rotation : { 0.0f, 90.0f, 180.0f, 270.0f } )
+			for (const float Rotation : { 0.0f, 90.0f, 180.0f, 270.0f })
 			{
 				cocos2d::Sprite* const Hull = cocos2d::Sprite::create();
 				Hull->setContentSize(HullSize);
@@ -782,7 +782,7 @@ namespace
 				InContext.ExpectNear(Lift.x, 0.0f, 0.05f, "no sideways drift");
 				InContext.ExpectNear(Lift.y, ExpectedLift, 0.05f, "the lift is the camera's lift of the turret height");
 				const cocos2d::Node* const Shadow = Hull->getChildByName("tilt_turret_shadow");
-				if ( Shadow )
+				if (Shadow)
 				{
 					const cocos2d::Vec2 Fall = Shadow->convertToWorldSpace(cocos2d::Vec2(8.0f, 8.0f)) - Hull->convertToWorldSpace(Turret->getPosition() + cocos2d::Vec2(8.0f, 8.0f));
 					const model::Vec2f Expected = Depth.GetScreenShadow(0.2f) * TestTileSize + model::Vec2f(0.0f, ExpectedLift);
@@ -796,7 +796,7 @@ namespace
 		InSuite.Add("Tank: a big overkill leaves a wreck with 1 health", [](TestContext& InContext)
 		{
 			Tank* const Victim = CreateTank(InContext, "configs/objects/movables/tanks/enemies/Basic.json");
-			if ( !Victim )
+			if (!Victim)
 			{
 				return;
 			}
@@ -806,13 +806,13 @@ namespace
 			Wall* Wreck = nullptr;
 			GameContext::Get<ObjectsFactory>().ForEachObject<Wall>([&Wreck, Spot](Wall& InWall)
 			{
-				if ( !InWall.IsDestroying() && InWall.GetVisualNode() && InWall.GetVisualNode()->getPosition().distance(Spot) < 1.0f )
+				if (!InWall.IsDestroying() && InWall.GetVisualNode() && InWall.GetVisualNode()->getPosition().distance(Spot) < 1.0f)
 				{
 					Wreck = &InWall;
 				}
 			});
 			InContext.Expect(Wreck != nullptr, "a wreck is left");
-			if ( Wreck )
+			if (Wreck)
 			{
 				InContext.ExpectEqual(Wreck->GetMask().GetCellHealth(0, 0), 1, "only 1 health left");
 			}
@@ -821,7 +821,7 @@ namespace
 		InSuite.Add("Tank: a shield absorbs everything", [](TestContext& InContext)
 		{
 			Tank* CurrentTank = CreateTank(InContext, PlayerTankPath());
-			if ( !CurrentTank )
+			if (!CurrentTank)
 			{
 				return;
 			}
@@ -836,7 +836,7 @@ namespace
 		InSuite.Add("Tank: damage past the health destroys it and reports the kill", [](TestContext& InContext)
 		{
 			Tank* CurrentTank = CreateTank(InContext, "configs/objects/movables/tanks/enemies/Basic.json");
-			if ( !CurrentTank )
+			if (!CurrentTank)
 			{
 				return;
 			}
@@ -851,7 +851,7 @@ namespace
 		InSuite.Add("Tank: firing uses ammo and needs a reload", [](TestContext& InContext)
 		{
 			Tank* CurrentTank = CreateTank(InContext, PlayerTankPath());
-			if ( !CurrentTank )
+			if (!CurrentTank)
 			{
 				return;
 			}
@@ -870,7 +870,7 @@ namespace
 		InSuite.Add("Tank: an enemy has unlimited ammo", [](TestContext& InContext)
 		{
 			Tank* CurrentTank = CreateTank(InContext, "configs/objects/movables/tanks/enemies/Basic.json");
-			if ( CurrentTank )
+			if (CurrentTank)
 			{
 				InContext.Expect(CurrentTank->HasUnlimitedAmmo(), "unlimited ammo");
 			}
@@ -879,7 +879,7 @@ namespace
 		InSuite.Add("Tank: the shield skill works once, then recharges", [](TestContext& InContext)
 		{
 			Tank* CurrentTank = CreateTank(InContext, PlayerTankPath());
-			if ( !CurrentTank )
+			if (!CurrentTank)
 			{
 				return;
 			}
@@ -906,7 +906,7 @@ namespace
 			CurrentProfile.Upgrades["cannon_damage"] = 1;
 			CurrentProfile.Upgrades["armor"] = 3;
 			Tank* Upgraded = CreateTank(InContext, PlayerTankPath());
-			if ( Upgraded )
+			if (Upgraded)
 			{
 				GameContext::Get<UpgradeManager>().ApplyTo(*Upgraded);
 				InContext.ExpectEqual(Upgraded->GetMaxAmmo(), CurrentAmmo + 10, "ammo capacity +5 x 2");
@@ -929,7 +929,7 @@ namespace
 			CurrentProfile.Upgrades["move_speed"] = 2;
 			CurrentProfile.Upgrades["max_hp"] = 3;
 			Tank* Upgraded = CreateTank(InContext, PlayerTankPath());
-			if ( Upgraded )
+			if (Upgraded)
 			{
 				GameContext::Get<UpgradeManager>().ApplyTo(*Upgraded);
 				InContext.Expect(std::fabs(Upgraded->GetStats().Get(StatType::Speed) - Speed * 1.21f) < 0.01f, "move speed x1.1 x 2");
@@ -948,7 +948,7 @@ namespace
 			InContext.Expect(!Roller.Roll("t", Rng).has_value(), "0% never drops");
 			InContext.ExpectNear(Roller.GetCurrentChance("t"), 0.25f, 0.001f, "one miss: +25%");
 			int Rolls = 1;
-			while ( !Roller.Roll("t", Rng).has_value() && Rolls < 10 )
+			while (!Roller.Roll("t", Rng).has_value() && Rolls < 10)
 			{
 				++Rolls;
 			}
@@ -965,11 +965,11 @@ namespace
 			model::Random Rng(12345);
 			int Rare = 0;
 			TArray<std::string> First;
-			for ( int Index = 0; Index < 4000; ++Index )
+			for (int Index = 0; Index < 4000; ++Index)
 			{
 				const std::string Pickup = Roller.Roll("t", Rng).value_or("");
 				Rare += Pickup == "rare" ? 1 : 0;
-				if ( Index < 20 )
+				if (Index < 20)
 				{
 					First.PushBack(Pickup);
 				}
@@ -977,7 +977,7 @@ namespace
 			InContext.Expect(Rare > 850 && Rare < 1150, "about a quarter are rare: " + std::to_string(Rare));
 			model::Random Again(12345);
 			bool bSame = true;
-			for ( const std::string& Pickup : First )
+			for (const std::string& Pickup : First)
 			{
 				bSame = bSame && Roller.Roll("t", Again).value_or("") == Pickup;
 			}
@@ -991,7 +991,7 @@ namespace
 			Roller.Load(*Root);
 			InContext.ExpectNear(Roller.GetCurrentChance("t"), 0.5f, 0.001f, "the chance");
 			model::Random Rng(1);
-			for ( int Index = 0; Index < 5; ++Index )
+			for (int Index = 0; Index < 5; ++Index)
 			{
 				const auto Pickup = Roller.Roll("t", Rng);
 				InContext.Expect(!Pickup || *Pickup == "p", "an entry without a pickup is skipped");
@@ -1114,7 +1114,7 @@ namespace
 			CurrentProfile.Upgrades["shotgun_reload"] = 1;
 			CurrentProfile.Upgrades["shotgun_damage"] = 2;
 			Tank* Upgraded = CreateTank(InContext, PlayerTankPath());
-			if ( Plain && Upgraded )
+			if (Plain && Upgraded)
 			{
 				Shop.ApplyTo(*Upgraded);
 				InContext.ExpectEqual(Upgraded->GetShotDamage(Upgraded->GetActiveWeapon()), Plain->GetShotDamage(Plain->GetActiveWeapon()),
@@ -1147,19 +1147,19 @@ namespace
 		CurrentFrames.PushBack(DataConverter::GetString(ConfigData, "texture_path", ""));
 
 		const model::JsonValue* const DamageFrames = ConfigData.Find("damage_frames");
-		if ( DamageFrames && DamageFrames->IsArray() )
+		if (DamageFrames && DamageFrames->IsArray())
 		{
-			for ( const model::JsonValue& CurrentFrame : DamageFrames->GetArray() )
+			for (const model::JsonValue& CurrentFrame : DamageFrames->GetArray())
 			{
 				CurrentFrames.PushBack(CurrentFrame.AsString());
 			}
 		}
 
 		const model::JsonValue* const Animation = ConfigData.Find("move_animation");
-		if ( Animation && Animation->IsObject() )
+		if (Animation && Animation->IsObject())
 		{
 			const std::string Pattern = DataConverter::GetString(Animation->GetMembers(), "name", "");
-			for ( int Index = 1; Index <= DataConverter::GetInt(Animation->GetMembers(), "frames_count", 0); ++Index )
+			for (int Index = 1; Index <= DataConverter::GetInt(Animation->GetMembers(), "frames_count", 0); ++Index)
 			{
 				CurrentFrames.PushBack(cocos2d::StringUtils::format(Pattern.c_str(), Index));
 			}
@@ -1169,7 +1169,7 @@ namespace
 
 	void ExpectFrames(TestContext& InContext, const TArray<std::string>& InFrames, const std::string& InWhere)
 	{
-		for ( const auto& CurrentFrame : InFrames )
+		for (const auto& CurrentFrame : InFrames)
 		{
 			InContext.Expect(HasFrame(CurrentFrame), InWhere + ": frame '" + CurrentFrame + "' is in a loaded atlas");
 		}
@@ -1181,7 +1181,7 @@ namespace
 		{
 			const ResourceManifest Manifest;
 			InContext.Expect(!Manifest.GetGlobalAtlases().IsEmpty(), "there are shared atlases");
-			for ( const auto& CurrentAtlas : Manifest.GetGlobalAtlases() )
+			for (const auto& CurrentAtlas : Manifest.GetGlobalAtlases())
 			{
 				InContext.Expect(GameContext::Get<ResourceManager>().IsAtlasLoaded(CurrentAtlas), CurrentAtlas + " is loaded at start");
 			}
@@ -1190,12 +1190,12 @@ namespace
 			ExpectFrames(InContext, FramesOf(PathOf(ids::configs::Bullet, model::ResourceKind::Config)), "bullet config");
 			ExpectFrames(InContext, FramesOf("configs/objects/movables/projectiles/bullet_mg.json"), "configs/objects/movables/projectiles/bullet_mg.json");
 			const auto CurrentWeapons = TankLoader::ReadWeapons(GameContext::Get<ConfigReader>().GetConfig(PlayerTankPath()), PathOf(ids::configs::Bullet, model::ResourceKind::Config));
-			for ( const auto& Weapon : CurrentWeapons )
+			for (const auto& Weapon : CurrentWeapons)
 			{
 				ExpectFrames(InContext, { std::string(Weapon.Icon.View()) }, "weapon " + std::string(Weapon.Id.View()));
 				InContext.Expect(GameContext::Get<ConfigReader>().HasConfig(Weapon.BulletConfig.View()), "weapon " + std::string(Weapon.Id.View()) + ": its bullet config exists");
 			}
-			for ( const auto& CurrentBonus : { "configs/objects/pickups/bonus_ammo.json", "configs/objects/pickups/bonus_repair.json", "configs/objects/pickups/bonus_rapid_fire.json", "configs/objects/pickups/bonus_shield.json" } )
+			for (const auto& CurrentBonus : { "configs/objects/pickups/bonus_ammo.json", "configs/objects/pickups/bonus_repair.json", "configs/objects/pickups/bonus_rapid_fire.json", "configs/objects/pickups/bonus_shield.json" })
 			{
 				ExpectFrames(InContext, FramesOf(CurrentBonus), CurrentBonus);
 			}
@@ -1204,19 +1204,19 @@ namespace
 			const std::string EffectsPath = PathOf(ids::configs::Effects, model::ResourceKind::Config);
 			const model::IConfigNode& Effects = GameContext::Get<ConfigReader>().GetConfig(EffectsPath);
 			InContext.Expect(!Effects.GetKeys().IsEmpty(), "effects.json has effects");
-			for ( const std::string& EffectId : Effects.GetKeys() )
+			for (const std::string& EffectId : Effects.GetKeys())
 			{
 				const model::IConfigNode& Definition = *Effects.FindChild(EffectId);
 				const std::string Pattern = Definition.GetValueOr("frames", "");
-				for ( int Index = 1; Index <= Definition.GetValueOr("count", 0); ++Index )
+				for (int Index = 1; Index <= Definition.GetValueOr("count", 0); ++Index)
 				{
 					ExpectFrames(InContext, { cocos2d::StringUtils::format(Pattern.c_str(), Index) }, "effect " + EffectId);
 				}
 			}
-			for ( const auto& [CurrentConfig, Key] : TArray<std::pair<std::string, std::string>>{ { PlayerTankPath(), "hit_effect" },
+			for (const auto& [CurrentConfig, Key] : TArray<std::pair<std::string, std::string>>{ { PlayerTankPath(), "hit_effect" },
 				{ "configs/objects/spawnables/walls/brick.json", "hit_effect" }, { "configs/objects/spawnables/walls/stone.json", "hit_effect" }, { "configs/objects/spawnables/walls/wood.json", "hit_effect" },
 				{ "configs/objects/movables/projectiles/bullet.json", "edge_effect" }, { "configs/objects/movables/projectiles/bullet.json", "fade_effect" },
-				{ "configs/objects/pickups/bonus_ammo.json", "pickup_effect" } } )
+				{ "configs/objects/pickups/bonus_ammo.json", "pickup_effect" } })
 			{
 				const std::string EffectId = DataConverter::GetString(GameContext::Get<ObjectsFactory>().ReadValues(CurrentConfig), Key, "");
 				InContext.Expect(Effects.Has(EffectId), CurrentConfig + ": its " + Key + " '" + EffectId + "' is in effects.json");
@@ -1224,7 +1224,7 @@ namespace
 
 			const model::IConfigNode& CurrentBuffs = GameContext::Get<ConfigReader>().GetConfig("configs/balance/buffs.json");
 			const model::IConfigNode* const BuffEntries = CurrentBuffs.FindChild("buffs");
-			for ( std::size_t Index = 0; BuffEntries && Index < BuffEntries->GetItemCount(); ++Index )
+			for (std::size_t Index = 0; BuffEntries && Index < BuffEntries->GetItemCount(); ++Index)
 			{
 				const std::string CurrentId = BuffEntries->GetItem(Index)->GetString("id");
 				ExpectFrames(InContext, { std::string(GameContext::Get<BuffCatalog>().Find(CurrentId)->Icon.View()) }, "buff " + CurrentId);
@@ -1234,7 +1234,7 @@ namespace
 		InSuite.Add("Resources: every enemy and tileset atlas has the frames its configs name", [](TestContext& InContext)
 		{
 			const ResourceManifest Manifest;
-			for ( const auto& Enemy : GameContext::Get<EnemyCatalog>().GetAll() )
+			for (const auto& Enemy : GameContext::Get<EnemyCatalog>().GetAll())
 			{
 				InContext.Expect(!Enemy.Atlas.IsEmpty(), std::string(Enemy.Id.View()) + ": names its atlas");
 				ResourceHolder CurrentAtlas({ std::string(Enemy.Atlas.View()) });
@@ -1243,24 +1243,24 @@ namespace
 
 			const TArray<std::string> CurrentTilesets = Manifest.GetTilesetAtlases();
 			InContext.Expect(CurrentTilesets.Size() >= 2, "there are several tilesets");
-			for ( const auto& CurrentName : { "field", "desert" } )
+			for (const auto& CurrentName : { "field", "desert" })
 			{
 				const std::string CurrentTileset = Manifest.GetTilesetAtlas(CurrentName);
 				ResourceHolder CurrentAtlas({ CurrentTileset });
 				InContext.Expect(GameContext::Get<ResourceManager>().IsAtlasLoaded(CurrentTileset), CurrentTileset + " loads");
 
 				TArray<std::string> CurrentFrames = { "ground_1", "ground_2", "ground_3", "ground_4" };
-				for ( const model::GroundEntry& Floor : GameContext::Get<LevelLegendManager>().Get().GetGroundEntries() )
+				for (const model::GroundEntry& Floor : GameContext::Get<LevelLegendManager>().Get().GetGroundEntries())
 				{
 					CurrentFrames.PushBack(Floor.Frame + "_1");
 					CurrentFrames.PushBack(Floor.Frame + "_2");
 				}
-				for ( const auto& CurrentWall : { "configs/objects/spawnables/walls/brick.json", "configs/objects/spawnables/walls/stone.json", "configs/objects/spawnables/walls/wood.json" } )
+				for (const auto& CurrentWall : { "configs/objects/spawnables/walls/brick.json", "configs/objects/spawnables/walls/stone.json", "configs/objects/spawnables/walls/wood.json" })
 				{
 					const auto WallFrames = FramesOf(CurrentWall);
 					CurrentFrames.Insert(CurrentFrames.end(), WallFrames.begin(), WallFrames.end());
 				}
-				for ( auto& CurrentFrame : CurrentFrames )
+				for (auto& CurrentFrame : CurrentFrames)
 				{
 					CurrentFrame = ResourceManifest::GetTilesetFrame(CurrentName, CurrentFrame);
 				}
@@ -1304,7 +1304,7 @@ namespace
 		InSuite.Add("Resources: the UI fonts ship with their licences", [](TestContext& InContext)
 		{
 			auto Files = cocos2d::FileUtils::getInstance();
-			for ( const auto& File : { PathOf(ids::fonts::Decorative, model::ResourceKind::Font), PathOf(ids::fonts::Plain, model::ResourceKind::Font), std::string("fonts/OFL-PressStart2P.txt"), std::string("fonts/OFL-PTSans.txt") } )
+			for (const auto& File : { PathOf(ids::fonts::Decorative, model::ResourceKind::Font), PathOf(ids::fonts::Plain, model::ResourceKind::Font), std::string("fonts/OFL-PressStart2P.txt"), std::string("fonts/OFL-PTSans.txt") })
 			{
 				InContext.Expect(Files->isFileExist(File), std::string(File) + " exists");
 			}
@@ -1314,7 +1314,7 @@ namespace
 		{
 			const StringsManager& Strings = GameContext::Get<StringsManager>();
 			InContext.Expect(Strings.GetLanguages().Size() >= 2 && Strings.FindLanguage(Strings.GetDefaultLanguageId().View()), "the language list is loaded");
-			for ( const LanguageDef& Language : Strings.GetLanguages() )
+			for (const LanguageDef& Language : Strings.GetLanguages())
 			{
 				const std::string Code(Language.Id.View());
 				InContext.Expect(Strings.FindMissingKeys(Language.Id.View()).IsEmpty(), Code + ": has every key of the default language");
@@ -1327,7 +1327,7 @@ namespace
 			StringsManager& Strings = GameContext::Get<StringsManager>();
 			const std::string Saved(Strings.GetLanguageId().View());
 			std::string Id(Strings.GetDefaultLanguageId().View());
-			for ( size_t Count = 0; Count < Strings.GetLanguages().Size(); ++Count )
+			for (size_t Count = 0; Count < Strings.GetLanguages().Size(); ++Count)
 			{
 				const std::string Next = Strings.GetNextLanguageId(Id);
 				InContext.Expect(Next != Id && Strings.FindLanguage(Next), "the next language is another listed one");
@@ -1342,9 +1342,9 @@ namespace
 		InSuite.Add("Data: the fonts of every language draw its texts", [](TestContext& InContext)
 		{
 			const StringsManager& Strings = GameContext::Get<StringsManager>();
-			for ( const LanguageDef& Language : Strings.GetLanguages() )
+			for (const LanguageDef& Language : Strings.GetLanguages())
 			{
-				for ( const model::ResourceId Font : { ids::fonts::Decorative, ids::fonts::Plain } )
+				for (const model::ResourceId Font : { ids::fonts::Decorative, ids::fonts::Plain })
 				{
 					InContext.Expect(GlyphCoverage::FindMissing(Language.Id.View(), Font.GetName()).IsEmpty(), std::string(Language.Id.View()) + ": no missing glyphs in " + std::string(Font.GetName()));
 				}
@@ -1395,7 +1395,7 @@ namespace
 	{
 		const ResourceHolder CurrentTileset({ ResourceManifest().GetTilesetAtlas("field") });
 		Wall* CurrentWall = CreateWall(InContext, "configs/objects/spawnables/walls/brick.json", cocos2d::Vec2(TileSize / 2, TileSize / 2));
-		if ( !CurrentWall )
+		if (!CurrentWall)
 		{
 			return;
 		}
@@ -1406,28 +1406,28 @@ namespace
 		int Standing = 0;
 		int Inside = 0;
 		int Shown = 0;
-		for ( cocos2d::Node* const Child : Visual->getChildren() )
+		for (cocos2d::Node* const Child : Visual->getChildren())
 		{
-			if ( Child->getLocalZOrder() != 0 || !Child->isVisible() )
+			if (Child->getLocalZOrder() != 0 || !Child->isVisible())
 			{
 				continue;
 			}
 			++Standing;
 			const cocos2d::Rect Bounds = Child->getBoundingBox();
-			if ( Bounds.getMinX() >= -1.0f && Bounds.getMinY() >= -1.0f && Bounds.getMaxX() <= Content.width + 1.0f && Bounds.getMaxY() <= Content.height + 1.0f )
+			if (Bounds.getMinX() >= -1.0f && Bounds.getMinY() >= -1.0f && Bounds.getMaxX() <= Content.width + 1.0f && Bounds.getMaxY() <= Content.height + 1.0f)
 			{
 				++Inside;
 			}
-			if ( Child->getOpacity() > 0 && Child->getDisplayedOpacity() > 0 )
+			if (Child->getOpacity() > 0 && Child->getDisplayedOpacity() > 0)
 			{
 				++Shown;
 			}
 		}
 		int Solid = 0;
 		const int Side = CurrentWall->GetMask().GetCellsPerSide();
-		for ( int Row = 0; Row < Side; ++Row )
+		for (int Row = 0; Row < Side; ++Row)
 		{
-			for ( int Column = 0; Column < Side; ++Column )
+			for (int Column = 0; Column < Side; ++Column)
 			{
 				Solid += CurrentWall->GetMask().IsSolid(Column, Row) ? 1 : 0;
 			}
@@ -1482,7 +1482,7 @@ namespace
 		{
 			const ResourceHolder CurrentTileset({ ResourceManifest().GetTilesetAtlas("field") });
 			Wall* CurrentWall = CreateWall(InContext, "configs/objects/spawnables/walls/brick.json", cocos2d::Vec2(TileSize / 2, TileSize / 2));
-			if ( !CurrentWall )
+			if (!CurrentWall)
 			{
 				return;
 			}
@@ -1503,7 +1503,7 @@ namespace
 		InSuite.Add("Walls: without the merger a chipped wall draws each standing cell inside the tile (SD and HD)", [](TestContext& InContext)
 		{
 			const ETextureQuality Before = GetTextureQuality();
-			for ( const ETextureQuality Textures : { ETextureQuality::Sd, ETextureQuality::Hd } )
+			for (const ETextureQuality Textures : { ETextureQuality::Sd, ETextureQuality::Hd })
 			{
 				ApplyTextureQualitySetting(static_cast<int>(Textures));
 				CheckChippedWallCells(InContext);
@@ -1517,7 +1517,7 @@ namespace
 			Wall* Left = CreateWall(InContext, "configs/objects/spawnables/walls/brick.json", cocos2d::Vec2(TileSize / 2, TileSize / 2));
 			Wall* Right = CreateWall(InContext, "configs/objects/spawnables/walls/brick.json", cocos2d::Vec2(TileSize * 1.5f, TileSize / 2));
 			Wall* CurrentStone = CreateWall(InContext, "configs/objects/spawnables/walls/stone.json", cocos2d::Vec2(TileSize * 3.5f, TileSize / 2));
-			if ( !Left || !Right || !CurrentStone )
+			if (!Left || !Right || !CurrentStone)
 			{
 				return;
 			}
@@ -1539,7 +1539,7 @@ namespace
 		InSuite.Add("Weapons: the player switches between the cannon and the machine gun", [](TestContext& InContext)
 		{
 			Tank* CurrentTank = CreateTank(InContext, PlayerTankPath());
-			if ( !CurrentTank )
+			if (!CurrentTank)
 			{
 				return;
 			}
@@ -1554,7 +1554,7 @@ namespace
 		InSuite.Add("Weapons: the machine gun fires without shells, weaker and faster", [](TestContext& InContext)
 		{
 			Tank* CurrentTank = CreateTank(InContext, PlayerTankPath());
-			if ( !CurrentTank )
+			if (!CurrentTank)
 			{
 				return;
 			}
@@ -1570,7 +1570,7 @@ namespace
 
 			auto CurrentBullet = GameContext::Get<ObjectsFactory>().FindObjectIf([](const FGameObjectHandle& InObject) { return InObject->GetType() == EObjectType::Bullet; });
 			InContext.Expect(CurrentBullet != nullptr, "a bullet exists");
-			if ( CurrentBullet )
+			if (CurrentBullet)
 			{
 				InContext.Expect(CurrentBullet->GetDamage() < CurrentTank->GetDamage(), "it hits weaker than a shell");
 			}
@@ -1579,7 +1579,7 @@ namespace
 		InSuite.Add("Weapons: an enemy without a weapons list has one cannon", [](TestContext& InContext)
 		{
 			Tank* CurrentTank = CreateTank(InContext, "configs/objects/movables/tanks/enemies/Basic.json");
-			if ( CurrentTank )
+			if (CurrentTank)
 			{
 				InContext.ExpectEqual(CurrentTank->GetWeaponCount(), size_t(1), "one weapon");
 				InContext.Expect(!CurrentTank->SwitchWeapon(), "nothing to switch to");
@@ -1596,7 +1596,7 @@ namespace
 	void Advance(const float InSeconds)
 	{
 		auto Scheduler = cocos2d::Director::getInstance()->getScheduler();
-		for ( float Time = 0.0f; Time < InSeconds; Time += FrameTime )
+		for (float Time = 0.0f; Time < InSeconds; Time += FrameTime)
 		{
 			GameContext::Get<PhysicsManager>().BeginFrame();
 			Scheduler->update(FrameTime);
@@ -1606,7 +1606,7 @@ namespace
 	Tank* CreateTankAt(TestContext& InContext, const std::string& InConfig, const cocos2d::Vec2& InPosition)
 	{
 		Tank* CurrentTank = CreateTank(InContext, InConfig);
-		if ( CurrentTank )
+		if (CurrentTank)
 		{
 			CurrentTank->GetVisualNode()->setPosition(InPosition);
 			CurrentTank->SetBounds(cocos2d::Rect(0, 0, GridColumns * TileSize, GridRows * TileSize));
@@ -1709,7 +1709,7 @@ namespace
 		InSuite.Add("Turning: the tank cannot fire mid-turn; the shot is queued and fires after the turn", [](TestContext& InContext)
 		{
 			Tank* CurrentTank = CreateTankAt(InContext, PlayerTankPath(), cocos2d::Vec2(TileSize * 4.5f, TileSize * 4.5f));
-			if ( !CurrentTank )
+			if (!CurrentTank)
 			{
 				return;
 			}
@@ -1727,7 +1727,7 @@ namespace
 		InSuite.Add("Turning: the opposite input mid-turn snaps back to the previous facing", [](TestContext& InContext)
 		{
 			Tank* CurrentTank = CreateTankAt(InContext, PlayerTankPath(), cocos2d::Vec2(TileSize * 4.5f, TileSize * 4.5f));
-			if ( !CurrentTank )
+			if (!CurrentTank)
 			{
 				return;
 			}
@@ -1773,7 +1773,7 @@ namespace
 		{
 			const cocos2d::Vec2 Start(TileSize * 4.5f, TileSize * 4.5f);
 			Tank* CurrentTank = CreateTankAt(InContext, "configs/test/wheeled_vehicle.json", Start);
-			if ( !CurrentTank )
+			if (!CurrentTank)
 			{
 				return;
 			}
@@ -1807,7 +1807,7 @@ namespace
 			model::CampWatch Watch;
 			Watch.Configure(10.0f, 2.0f);
 			Watch.Update({ 0.0f, 0.0f }, 0.5f);
-			for ( int Step = 0; Step < 3; ++Step )
+			for (int Step = 0; Step < 3; ++Step)
 			{
 				Watch.Update({ 3.0f, 4.0f }, 0.5f);
 			}
@@ -1822,7 +1822,7 @@ namespace
 		{
 			const ResourceHolder CurrentTileset({ ResourceManifest().GetTilesetAtlas("field") });
 			Wall* Base = CreateWall(InContext, "configs/objects/spawnables/walls/base.json", cocos2d::Vec2(TileSize / 2, TileSize / 2));
-			if ( !Base )
+			if (!Base)
 			{
 				InContext.Expect(false, "the base is created");
 				return;
@@ -1831,7 +1831,7 @@ namespace
 			Base->SetOnKilledCallback([&bLost](GameObject&) { bLost = true; });
 			InContext.Expect(Base->IsBase() && AiQueries::FindBase() == Base, "the AI finds the base");
 			const cocos2d::Rect Box = Base->GetCollisionRect();
-			for ( int Hit = 0; Hit < 100 && !Base->IsDestroying(); ++Hit )
+			for (int Hit = 0; Hit < 100 && !Base->IsDestroying(); ++Hit)
 			{
 				Base->Chip(Box, model::HitSide::Bottom, 4, 1, false);
 			}
@@ -1856,7 +1856,7 @@ namespace
 
 		InSuite.Add("AI debug: every tactic has a name to show over the tank", [](TestContext& InContext)
 		{
-			for ( size_t Index = 0; Index < static_cast<size_t>(model::AiTactic::Count); ++Index )
+			for (size_t Index = 0; Index < static_cast<size_t>(model::AiTactic::Count); ++Index)
 			{
 				InContext.Expect(!model::GetTacticName(static_cast<model::AiTactic>(Index)).empty(), "tactic " + std::to_string(Index) + " has a name");
 			}
@@ -2077,7 +2077,7 @@ namespace
 		InSuite.Add("AI features: a Hunter gets its profile behaviours and a config can switch them off", [](TestContext& InContext)
 		{
 			Tank* Hunter = CreateTankAt(InContext, "configs/objects/movables/tanks/enemies/Basic.json", cocos2d::Vec2(TileSize * 4.5f, TileSize * 4.5f));
-			if ( !Hunter || !Hunter->GetAi() )
+			if (!Hunter || !Hunter->GetAi())
 			{
 				InContext.Expect(false, "an enemy with AI");
 				return;
@@ -2112,7 +2112,7 @@ namespace
 		InSuite.Add("Difficulty: the mode scales enemy ability cooldowns and AI reaction", [](TestContext& InContext)
 		{
 			Tank* Boss = CreateTankAt(InContext, "configs/objects/movables/tanks/enemies/Boss.json", cocos2d::Vec2(TileSize * 6.5f, TileSize * 6.5f));
-			if ( !Boss || !Boss->GetAi() )
+			if (!Boss || !Boss->GetAi())
 			{
 				InContext.Expect(false, "boss with an AI");
 				return;
@@ -2135,7 +2135,7 @@ namespace
 		{
 			Tank* Shooter = CreateTankAt(InContext, "configs/objects/movables/tanks/enemies/Basic.json", cocos2d::Vec2(TileSize * 4.5f, TileSize * 2.5f));
 			Tank* Ally = CreateTankAt(InContext, "configs/objects/movables/tanks/enemies/Basic.json", cocos2d::Vec2(TileSize * 4.5f, TileSize * 6.5f));
-			if ( !Shooter || !Ally )
+			if (!Shooter || !Ally)
 			{
 				return;
 			}
@@ -2164,12 +2164,12 @@ namespace
 		InSuite.Add("Difficulty: enemy reload and bullet speed follow the mode", [](TestContext& InContext)
 		{
 			Tank* Enemy = CreateTankAt(InContext, "configs/objects/movables/tanks/enemies/Basic.json", cocos2d::Vec2(TileSize * 4.5f, TileSize * 4.5f));
-			if ( !Enemy )
+			if (!Enemy)
 			{
 				return;
 			}
 			Tank* Quick = CreateTankAt(InContext, "configs/objects/movables/tanks/enemies/Basic.json", cocos2d::Vec2(TileSize * 8.5f, TileSize * 4.5f));
-			if ( !Quick )
+			if (!Quick)
 			{
 				return;
 			}
@@ -2206,7 +2206,7 @@ namespace
 		InSuite.Add("Boss phases: the boss gains abilities and calls escorts below half health", [](TestContext& InContext)
 		{
 			Tank* Boss = CreateTankAt(InContext, "configs/objects/movables/tanks/enemies/Boss.json", cocos2d::Vec2(TileSize * 6.5f, TileSize * 6.5f));
-			if ( !Boss )
+			if (!Boss)
 			{
 				return;
 			}
@@ -2246,7 +2246,7 @@ namespace
 		InSuite.Add("Cloaker: the tank turns nearly invisible, and a hit shows it", [](TestContext& InContext)
 		{
 			Tank* Cloaker = CreateTankAt(InContext, "configs/test/cloaker_vehicle.json", cocos2d::Vec2(TileSize * 4.5f, TileSize * 3.5f));
-			if ( !Cloaker )
+			if (!Cloaker)
 			{
 				return;
 			}
@@ -2280,7 +2280,7 @@ namespace
 			InContext.Expect(Table.GetTotalWeight() == 4, "zero weight is skipped");
 			model::Random Rng(99);
 			int Rare = 0;
-			for ( int Index = 0; Index < 4000; ++Index )
+			for (int Index = 0; Index < 4000; ++Index)
 			{
 				const std::string* const Picked = Table.Pick(Rng);
 				InContext.Expect(Picked != nullptr && *Picked != "never", "only real entries");
@@ -2405,7 +2405,7 @@ namespace
 			const FPersistentString Probe("stored.stats.probe");
 			const size_t Before = FPersistentString::GetStringCount();
 			TArray<FPersistentString> Ids;
-			for ( int Round = 0; Round < 3; ++Round )
+			for (int Round = 0; Round < 3; ++Round)
 			{
 				Ids.PushBack(FPersistentString{ "Basic" });
 				Ids.PushBack(FPersistentString{ "stored.stats.probe" });
@@ -2484,7 +2484,7 @@ namespace
 
 		InSuite.Add("AllocationCounter: counts heap allocations and frees (Debug and Test builds)", [](TestContext& InContext)
 		{
-			if ( !AllocationCounter::IsEnabled() )
+			if (!AllocationCounter::IsEnabled())
 			{
 				InContext.Expect(AllocationCounter::Capture().Allocations == 0, "a disabled counter reports zeros");
 				return;
@@ -2601,7 +2601,7 @@ namespace
 			InContext.Expect(!Numbers.Insert(5), "a duplicate is rejected");
 			InContext.Expect(Numbers.Size() == 3 && Numbers.Contains(2) && !Numbers.Contains(3), "size and lookup");
 			std::string Order;
-			for ( const int Number : Numbers )
+			for (const int Number : Numbers)
 			{
 				Order += std::to_string(Number);
 			}
@@ -2749,7 +2749,7 @@ namespace
 		{
 			model::Scheduler Plan;
 			int Ran = 0;
-			for ( int Index = 0; Index < 3; ++Index )
+			for (int Index = 0; Index < 3; ++Index)
 			{
 				Plan.At(0.0, [&Ran]() { ++Ran; });
 			}
@@ -2793,16 +2793,16 @@ namespace
 				int Step = 0;
 				Plan.After(0.5f, [&]() { PlanFiredAt.PushBack(Step); });
 				Timers.After(0.25f, [&]() { TimerFiredAt.PushBack(Step); });
-				while ( Step < 60 )
+				while (Step < 60)
 				{
-					for ( int Index = 0; Index < InStepsPerFrame && Step < 60; ++Index )
+					for (int Index = 0; Index < InStepsPerFrame && Step < 60; ++Index)
 					{
 						++Step;
 						Plan.Tick(StepMs, UnlimitedBudget);
 						Timers.Tick(StepMs, UnlimitedBudget);
 						Clock.Tick(StepMs, UnlimitedBudget);
 					}
-					if ( bInZeroTicks )
+					if (bInZeroTicks)
 					{
 						Plan.Tick(0.0f, UnlimitedBudget);
 						Timers.Tick(0.0f, UnlimitedBudget);
@@ -2845,7 +2845,7 @@ namespace
 		InSuite.Add("Minelayer: a driving minelayer leaves still mines of its team behind it", [](TestContext& InContext)
 		{
 			Tank* Layer = CreateTankAt(InContext, "configs/test/minelayer_vehicle.json", cocos2d::Vec2(TileSize * 4.5f, TileSize * 2.5f));
-			if ( !Layer )
+			if (!Layer)
 			{
 				return;
 			}
@@ -2856,7 +2856,7 @@ namespace
 			Advance(0.5f);
 			auto Mine = FindMine();
 			InContext.Expect(Mine && Mine->GetTeam() == ETeam::Enemy, "a mine of its team after driving a while");
-			if ( Mine )
+			if (Mine)
 			{
 				const cocos2d::Vec2 Laid = Mine->GetVisualNode()->getPosition();
 				InContext.Expect(Laid.y < Layer->GetVisualNode()->getPositionY(), "behind it");
@@ -2884,7 +2884,7 @@ namespace
 		{
 			Tank* Engineer = CreateTankAt(InContext, "configs/test/engineer_vehicle.json", cocos2d::Vec2(TileSize * 4.5f, TileSize * 3.5f));
 			Tank* Ally = CreateTankAt(InContext, "configs/test/engineer_vehicle.json", cocos2d::Vec2(TileSize * 6.5f, TileSize * 3.5f));
-			if ( !Engineer || !Ally )
+			if (!Engineer || !Ally)
 			{
 				return;
 			}
@@ -2912,7 +2912,7 @@ namespace
 		{
 			Tank* Target = CreateTankAt(InContext, PlayerTankPath(), cocos2d::Vec2(TileSize * 4.5f, TileSize * 8.5f));
 			Tank* Mortar = CreateTankAt(InContext, "configs/test/mortar_vehicle.json", cocos2d::Vec2(TileSize * 4.5f, TileSize * 3.5f));
-			if ( !Target || !Mortar )
+			if (!Target || !Mortar)
 			{
 				return;
 			}
@@ -2929,7 +2929,7 @@ namespace
 		{
 			Tank* Plain = CreateTankAt(InContext, "configs/test/engineer_vehicle.json", cocos2d::Vec2(TileSize * 2.5f, TileSize * 3.5f));
 			Tank* Small = CreateTankAt(InContext, "configs/test/small_collision_vehicle.json", cocos2d::Vec2(TileSize * 6.5f, TileSize * 3.5f));
-			if ( !Plain || !Small )
+			if (!Plain || !Small)
 			{
 				return;
 			}
@@ -2942,11 +2942,11 @@ namespace
 
 		InSuite.Add("Collision size: the box in the config equals what the sprite frame gives", [](TestContext& InContext)
 		{
-			for ( const char* const Path : { "configs/objects/movables/tanks/player.json", "configs/objects/movables/tanks/enemies/Basic.json", "configs/objects/movables/tanks/enemies/Boss.json" } )
+			for (const char* const Path : { "configs/objects/movables/tanks/player.json", "configs/objects/movables/tanks/enemies/Basic.json", "configs/objects/movables/tanks/enemies/Boss.json" })
 			{
 				Tank* CurrentTank = CreateTankAt(InContext, Path, cocos2d::Vec2(TileSize * 4.5f, TileSize * 3.5f));
 				auto* Sprite = CurrentTank ? CheckedCast<cocos2d::Sprite>(CurrentTank->GetVisualNode()) : nullptr;
-				if ( !Sprite || !Sprite->getSpriteFrame() )
+				if (!Sprite || !Sprite->getSpriteFrame())
 				{
 					continue;
 				}
@@ -2960,12 +2960,12 @@ namespace
 		InSuite.Add("Machine gun: the bullets leave the muzzle and keep flying", [](TestContext& InContext)
 		{
 			Tank* Gunner = CreateTankAt(InContext, PlayerTankPath(), cocos2d::Vec2(TileSize * 4.5f, TileSize * 3.5f));
-			if ( !Gunner )
+			if (!Gunner)
 			{
 				return;
 			}
 			Gunner->SetAmmo(0);
-			for ( size_t Tries = 0; Tries < Gunner->GetWeaponCount() && Gunner->GetActiveWeapon().bUsesAmmo; ++Tries )
+			for (size_t Tries = 0; Tries < Gunner->GetWeaponCount() && Gunner->GetActiveWeapon().bUsesAmmo; ++Tries)
 			{
 				Gunner->SwitchWeapon();
 			}
@@ -2992,19 +2992,19 @@ namespace
 		InSuite.Add("Machine gun: a held trigger never leaves a bullet standing still", [](TestContext& InContext)
 		{
 			Tank* Gunner = CreateTankAt(InContext, PlayerTankPath(), cocos2d::Vec2(TileSize * 4.5f, TileSize * 1.5f));
-			if ( !Gunner )
+			if (!Gunner)
 			{
 				return;
 			}
 			Gunner->SetAmmo(0);
-			for ( size_t Tries = 0; Tries < Gunner->GetWeaponCount() && Gunner->GetActiveWeapon().bUsesAmmo; ++Tries )
+			for (size_t Tries = 0; Tries < Gunner->GetWeaponCount() && Gunner->GetActiveWeapon().bUsesAmmo; ++Tries)
 			{
 				Gunner->SwitchWeapon();
 			}
 			std::map<const Bullet*, cocos2d::Vec2> LastSeen;
 			int Standing = 0;
 			int Shots = 0;
-			for ( int Frame = 0; Frame < 120; ++Frame )
+			for (int Frame = 0; Frame < 120; ++Frame)
 			{
 				Shots += Gunner->Fire() ? 1 : 0;
 				Advance(FrameTime);
@@ -3034,7 +3034,7 @@ namespace
 		InSuite.Add("Shield: the shield bearer ignores shots at its front and takes double at its back", [](TestContext& InContext)
 		{
 			Tank* Bearer = CreateTankAt(InContext, "configs/objects/movables/tanks/enemies/ShieldBearer.json", cocos2d::Vec2(TileSize * 4.5f, TileSize * 4.5f));
-			if ( !Bearer )
+			if (!Bearer)
 			{
 				return;
 			}
@@ -3073,7 +3073,7 @@ namespace
 		{
 			Tank* Target = CreateTankAt(InContext, PlayerTankPath(), cocos2d::Vec2(TileSize * 4.5f, TileSize * 7.5f));
 			Tank* Ram = CreateTankAt(InContext, "configs/test/ram_vehicle.json", cocos2d::Vec2(TileSize * 4.5f, TileSize * 3.5f));
-			if ( !Target || !Ram )
+			if (!Target || !Ram)
 			{
 				return;
 			}
@@ -3081,7 +3081,7 @@ namespace
 			Advance(3.0f / 60.0f);
 			InContext.Expect(Ram->IsAiSuspended(), "starts charging by itself");
 			bool bHit = false;
-			for ( int Step = 0; Step < 120 && !bHit; ++Step )
+			for (int Step = 0; Step < 120 && !bHit; ++Step)
 			{
 				Advance(1.0f / 60.0f);
 				bHit = Target->GetHealth() < StartHealth;
@@ -3117,7 +3117,7 @@ namespace
 	Tank* CreateArmedPlayer(TestContext& InContext, const std::string_view InWeaponId)
 	{
 		Tank* CurrentTank = CreateTankAt(InContext, PlayerTankPath(), cocos2d::Vec2(TileSize * 4.5f, TileSize * 4.5f));
-		if ( !CurrentTank )
+		if (!CurrentTank)
 		{
 			return nullptr;
 		}
@@ -3180,13 +3180,13 @@ namespace
 			InContext.ExpectEqual(Flashes.GetCount(), 1, "a flash is spawned");
 			Flashes.Tick(0.5f);
 			InContext.ExpectNear(Flashes.GetStrength(0), 0.5f, 0.001f, "half its life: half as strong");
-			for ( int Index = 0; Index < model::PointLights::MaxLights; ++Index )
+			for (int Index = 0; Index < model::PointLights::MaxLights; ++Index)
 			{
 				Flashes.Spawn(Def, { static_cast<float>(Index), 0.0f }, 128.0f);
 			}
 			InContext.ExpectEqual(Flashes.GetCount(), model::PointLights::MaxLights, "never more than the slots");
 			bool bOldGone = true;
-			for ( int Index = 0; Index < Flashes.GetCount(); ++Index )
+			for (int Index = 0; Index < Flashes.GetCount(); ++Index)
 			{
 				bOldGone = bOldGone && Flashes.Get(Index).Position.Y == 0.0f;
 			}
@@ -3303,21 +3303,21 @@ namespace
 			Tank* const CurrentTank = CreateTankAt(InContext, PlayerTankPath(), cocos2d::Vec2(TileSize * 4.5f, TileSize * 4.5f));
 			Advance(0.05f);
 			ArtStyle = SavedStyle;
-			if ( !CurrentTank )
+			if (!CurrentTank)
 			{
 				return;
 			}
 			const cocos2d::Sprite* const Hull = static_cast<const cocos2d::Sprite*>(CurrentTank->GetVisualNode());
 			const cocos2d::Sprite* Shadow = nullptr;
-			for ( const cocos2d::Node* const Sibling : Hull->getParent()->getChildren() )
+			for (const cocos2d::Node* const Sibling : Hull->getParent()->getChildren())
 			{
-				if ( Sibling != Hull && Sibling->getName() != ShadowLayer::NodeName && Sibling->getLocalZOrder() == view::cocos::GetZOrder(model::RenderLayer::GroundShadow) && static_cast<const cocos2d::Sprite*>(Sibling)->getSpriteFrame() == Hull->getSpriteFrame() )
+				if (Sibling != Hull && Sibling->getName() != ShadowLayer::NodeName && Sibling->getLocalZOrder() == view::cocos::GetZOrder(model::RenderLayer::GroundShadow) && static_cast<const cocos2d::Sprite*>(Sibling)->getSpriteFrame() == Hull->getSpriteFrame())
 				{
 					Shadow = static_cast<const cocos2d::Sprite*>(Sibling);
 				}
 			}
 			InContext.Expect(Shadow != nullptr, "a shadow sprite with the hull's frame lies on the ground layer");
-			if ( !Shadow )
+			if (!Shadow)
 			{
 				return;
 			}
@@ -3335,7 +3335,7 @@ namespace
 			const int SavedStyle = ArtStyle;
 			ArtStyle = static_cast<int>(EArtStyle::Look3D);
 			Tank* const CurrentTank = CreateTankAt(InContext, PlayerTankPath(), cocos2d::Vec2(TileSize * 4.5f, TileSize * 4.5f));
-			if ( !CurrentTank )
+			if (!CurrentTank)
 			{
 				ArtStyle = SavedStyle;
 				return;
@@ -3358,7 +3358,7 @@ namespace
 			const float Height = Settings.GetHeights().GetCaster(model::DepthCaster::Bonus);
 			const ShadowLayer* const Layer = ShadowLayer::GetCurrent();
 			InContext.Expect(Shadow != nullptr && (Shadow->isVisible() || (Layer && Layer->IsRegistered(*Shadow))), "the caster gets a ground shadow, drawn by itself or by the shadow layer");
-			if ( Shadow )
+			if (Shadow)
 			{
 				const model::Vec2f Expected = Settings.GetScreenShadow(Height) * TileSize;
 				const cocos2d::Vec2 Fall = FallOf();
@@ -3386,14 +3386,14 @@ namespace
 			Tank* const CurrentTank = CreateTankAt(InContext, PlayerTankPath(), cocos2d::Vec2(TileSize * 4.5f, TileSize * 4.5f));
 			Advance(0.05f);
 			ArtStyle = SavedStyle;
-			if ( !CurrentTank )
+			if (!CurrentTank)
 			{
 				return;
 			}
 			cocos2d::Sprite* const Hull = static_cast<cocos2d::Sprite*>(CurrentTank->GetVisualNode());
 			ShadowLayer* const Layer = ShadowLayer::Find(*Hull->getParent());
 			InContext.Expect(Layer != nullptr, "the tank's layer gets one shadow layer");
-			if ( !Layer )
+			if (!Layer)
 			{
 				return;
 			}
@@ -3401,7 +3401,7 @@ namespace
 			Hull->getParent()->addChild(Caster);
 			GroundShadow::Attach(*Caster, model::DepthCaster::Bonus);
 			cocos2d::Sprite* const Shadow = GroundShadow::Find(*Caster);
-			if ( ShadowLayer::GetCurrent() == Layer )
+			if (ShadowLayer::GetCurrent() == Layer)
 			{
 				InContext.Expect(Shadow && Layer->IsRegistered(*Shadow), "a small caster's shadow joins the current layer");
 				InContext.Expect(Shadow && Shadow->getOpacity() == 255, "it draws at full strength; the layer applies the light's opacity once");
@@ -3439,7 +3439,7 @@ namespace
 		InSuite.Add("Weapons: new guns are locked until unlocked", [](TestContext& InContext)
 		{
 			Tank* CurrentTank = CreateTank(InContext, PlayerTankPath());
-			if ( !CurrentTank )
+			if (!CurrentTank)
 			{
 				return;
 			}
@@ -3452,12 +3452,12 @@ namespace
 		InSuite.Add("Weapons: the player's turret changes its look with the active weapon", [](TestContext& InContext)
 		{
 			Tank* CurrentTank = CreateArmedPlayer(InContext, "shotgun");
-			if ( !CurrentTank )
+			if (!CurrentTank)
 			{
 				return;
 			}
 			InContext.Expect(CurrentTank->GetVisualNode()->getChildByName("turret") != nullptr, "the player tank has a turret layer");
-			if ( !CurrentTank->GetVisualNode()->getChildByName("turret") )
+			if (!CurrentTank->GetVisualNode()->getChildByName("turret"))
 			{
 				return;
 			}
@@ -3475,7 +3475,7 @@ namespace
 		InSuite.Add("Weapons: the shotgun fires a fan of pellets that fly a short way", [](TestContext& InContext)
 		{
 			Tank* CurrentTank = CreateArmedPlayer(InContext, "shotgun");
-			if ( !CurrentTank )
+			if (!CurrentTank)
 			{
 				return;
 			}
@@ -3489,17 +3489,17 @@ namespace
 		InSuite.Add("Weapons: the machine gun overheats after ten shots in a row and waits", [](TestContext& InContext)
 		{
 			Tank* CurrentTank = CreateTankAt(InContext, PlayerTankPath(), cocos2d::Vec2(TileSize * 4.5f, TileSize * 4.5f));
-			if ( !CurrentTank )
+			if (!CurrentTank)
 			{
 				return;
 			}
-			for ( size_t Index = 0; Index < CurrentTank->GetWeaponCount() && CurrentTank->GetActiveWeapon().Id != "machine_gun"; ++Index )
+			for (size_t Index = 0; Index < CurrentTank->GetWeaponCount() && CurrentTank->GetActiveWeapon().Id != "machine_gun"; ++Index)
 			{
 				CurrentTank->SelectWeapon(Index);
 			}
 			InContext.Expect(CurrentTank->GetActiveWeapon().Id == "machine_gun", "machine gun is active");
 			int Shots = 0;
-			for ( int Step = 0; Step < 100 && CurrentTank->GetReloadRemaining() < 1.0f; ++Step )
+			for (int Step = 0; Step < 100 && CurrentTank->GetReloadRemaining() < 1.0f; ++Step)
 			{
 				Shots += CurrentTank->Fire() ? 1 : 0;
 				Advance(0.05f);
@@ -3512,7 +3512,7 @@ namespace
 		InSuite.Add("Weapons: flak fires a burst of three for one shell", [](TestContext& InContext)
 		{
 			Tank* CurrentTank = CreateArmedPlayer(InContext, "flak");
-			if ( !CurrentTank )
+			if (!CurrentTank)
 			{
 				return;
 			}
@@ -3527,7 +3527,7 @@ namespace
 		InSuite.Add("Weapons: a mine is dropped behind the tank and lies still", [](TestContext& InContext)
 		{
 			Tank* CurrentTank = CreateArmedPlayer(InContext, "mine");
-			if ( !CurrentTank || !CurrentTank->Fire() )
+			if (!CurrentTank || !CurrentTank->Fire())
 			{
 				return;
 			}
@@ -3543,13 +3543,13 @@ namespace
 		{
 			const ResourceHolder CurrentTileset({ ResourceManifest().GetTilesetAtlas("field") });
 			Tank* CurrentTank = CreateArmedPlayer(InContext, "ricochet");
-			if ( !CurrentTank )
+			if (!CurrentTank)
 			{
 				return;
 			}
 			const cocos2d::Vec2 TankAt = CurrentTank->GetVisualNode()->getPosition();
 			Wall* CurrentWall = CreateWall(InContext, "configs/objects/spawnables/walls/stone.json", TankAt + cocos2d::Vec2(0.0f, TileSize * 2.0f));
-			if ( !CurrentWall || !CurrentTank->Fire() )
+			if (!CurrentWall || !CurrentTank->Fire())
 			{
 				return;
 			}
@@ -3564,7 +3564,7 @@ namespace
 		InSuite.Add("Weapons: a held trigger fires the cannon once, until auto-fire is bought for it", [](TestContext& InContext)
 		{
 			Tank* CurrentTank = CreateTankAt(InContext, PlayerTankPath(), cocos2d::Vec2(TileSize * 4.5f, TileSize * 4.5f));
-			if ( !CurrentTank || !CurrentTank->SelectWeapon(0) )
+			if (!CurrentTank || !CurrentTank->SelectWeapon(0))
 			{
 				return;
 			}
@@ -3592,7 +3592,7 @@ namespace
 		InSuite.Add("Weapons: a held trigger keeps an auto-fire gun firing each time it is ready, until released", [](TestContext& InContext)
 		{
 			Tank* CurrentTank = CreateTankAt(InContext, PlayerTankPath(), cocos2d::Vec2(TileSize * 4.5f, TileSize * 4.5f));
-			if ( !CurrentTank )
+			if (!CurrentTank)
 			{
 				return;
 			}
@@ -3616,7 +3616,7 @@ namespace
 			const cocos2d::Vec2 Center(TileSize * 4.5f, TileSize * 4.5f);
 			Tank* First = CreateTankAt(InContext, PlayerTankPath(), Center);
 			Tank* Second = CreateTankAt(InContext, "configs/objects/movables/tanks/enemies/Basic.json", Center + cocos2d::Vec2(10.0f, 0.0f));
-			if ( !First || !Second )
+			if (!First || !Second)
 			{
 				return;
 			}
@@ -3635,7 +3635,7 @@ namespace
 			Tank* First = CreateTankAt(InContext, PlayerTankPath(), Center);
 			Tank* Second = CreateTankAt(InContext, PlayerTankPath(), Center);
 			Wall* CurrentWall = CreateWall(InContext, "configs/objects/spawnables/walls/stone.json", Center + cocos2d::Vec2(TileSize, 0.0f));
-			if ( !First || !Second || !CurrentWall )
+			if (!First || !Second || !CurrentWall)
 			{
 				return;
 			}
@@ -3648,7 +3648,7 @@ namespace
 		InSuite.Add("Movement: turning never moves the tank sideways, not even towards the grid", [](TestContext& InContext)
 		{
 			Tank* CurrentTank = CreateTankAt(InContext, PlayerTankPath(), cocos2d::Vec2(TileSize * 4.5f + 20.0f, TileSize * 4.5f));
-			if ( !CurrentTank )
+			if (!CurrentTank)
 			{
 				return;
 			}
@@ -3670,7 +3670,7 @@ namespace
 			CreateWall(InContext, "configs/objects/spawnables/walls/stone.json", cocos2d::Vec2(TileSize * 3.5f, TileSize * 6.5f));
 			CreateWall(InContext, "configs/objects/spawnables/walls/stone.json", cocos2d::Vec2(TileSize * 5.5f, TileSize * 6.5f));
 			Tank* CurrentTank = CreateTankAt(InContext, PlayerTankPath(), cocos2d::Vec2(TileSize * 4.5f + InOffset, TileSize * 4.5f));
-			if ( !CurrentTank )
+			if (!CurrentTank)
 			{
 				return 0.0f;
 			}
@@ -3709,15 +3709,15 @@ namespace
 			EnemySpawner CurrentSpawner(InContext.GetSandbox(), cocos2d::Rect(0, 0, GridColumns * TileSize, GridRows * TileSize), CurrentLevel, { { tiles::EnemySpawn, { Point } } });
 			TArray<Tank*> CurrentEnemies;
 			CurrentSpawner.OnSpawned = [&CurrentEnemies](Tank& InTank) { CurrentEnemies.PushBack(&InTank); };
-			for ( int CurrentFrame = 0; CurrentFrame < 60; ++CurrentFrame )
+			for (int CurrentFrame = 0; CurrentFrame < 60; ++CurrentFrame)
 			{
 				CurrentSpawner.Update(FrameTime);
 				Advance(FrameTime);
 			}
 
-			for ( size_t Index = 0; Index < CurrentEnemies.Size(); ++Index )
+			for (size_t Index = 0; Index < CurrentEnemies.Size(); ++Index)
 			{
-				for ( size_t InnerIndex = Index + 1; InnerIndex < CurrentEnemies.Size(); ++InnerIndex )
+				for (size_t InnerIndex = Index + 1; InnerIndex < CurrentEnemies.Size(); ++InnerIndex)
 				{
 					InContext.Expect(OverlapArea(*CurrentEnemies[Index], *CurrentEnemies[InnerIndex]) <= 0.0f, "enemies " + std::to_string(Index) + " and " + std::to_string(InnerIndex) + " do not overlap");
 				}
@@ -3811,7 +3811,7 @@ namespace
 			InContext.ExpectEqual(Manager.Get().ArtStyle, static_cast<int32>(EArtStyle::Classic), "art style");
 			InContext.ExpectEqual(Manager.Get().EffectsVolume, 40, "effects volume");
 			InContext.Expect(Manager.Get().WindowPosition.Has(), "the window position is kept");
-			if ( Manager.Get().WindowPosition )
+			if (Manager.Get().WindowPosition)
 			{
 				InContext.ExpectEqual(Manager.Get().WindowPosition.Get().X, -1200, "window x (a screen on the left)");
 				InContext.ExpectEqual(Manager.Get().WindowPosition.Get().Y, 35, "window y");
@@ -3847,7 +3847,7 @@ namespace
 			InContext.ExpectEqual(MapAtlasPath("textures/player.plist", false, Config), std::string("textures/player.plist"), "SD keeps the path");
 			InContext.ExpectEqual(MapAtlasPath("textures/enemies/Basic.plist", true, Config), Config.HdFolder + "enemies/Basic.plist", "HD maps the path");
 			InContext.ExpectEqual(MapAtlasPath("other/x.plist", true, Config), std::string("other/x.plist"), "a path outside the SD folder is kept");
-			for ( const std::string& Atlas : ResourceManifest().GetGlobalAtlases() )
+			for (const std::string& Atlas : ResourceManifest().GetGlobalAtlases())
 			{
 				InContext.Expect(cocos2d::FileUtils::getInstance()->isFileExist(MapAtlasPath(PathOf(model::ResourceId(Atlas), model::ResourceKind::Atlas), true, Config)), "an HD atlas for " + Atlas);
 			}
@@ -3873,7 +3873,7 @@ namespace
 			InContext.ExpectEqual(GameContext::Get<ResourceManager>().GetAtlasLoadedPath(Atlas), MapAtlasPath(AtlasFile, true, Config), "HD atlas loaded");
 			cocos2d::SpriteFrame* HdFrame = cocos2d::SpriteFrameCache::getInstance()->getSpriteFrameByName(Frame);
 			InContext.Expect(HdFrame != nullptr, "HD frame");
-			if ( HdFrame )
+			if (HdFrame)
 			{
 				InContext.ExpectNear(HdFrame->getOriginalSize().width, SdSize.width, 0.5f, "same width in points");
 				InContext.ExpectNear(HdFrame->getOriginalSize().height, SdSize.height, 0.5f, "same height in points");
@@ -3905,7 +3905,7 @@ namespace
 			InContext.ExpectNear(cocos2d::Director::getInstance()->getContentScaleFactor(), Config.ContentScale, 0.001f, "content scale stays fixed");
 			cocos2d::SpriteFrame* SdFrame = cocos2d::SpriteFrameCache::getInstance()->getSpriteFrameByName(Frame);
 			InContext.Expect(SdFrame != nullptr, "SD frame");
-			if ( SdFrame )
+			if (SdFrame)
 			{
 				InContext.ExpectNear(SdFrame->getOriginalSize().width, HdSize.width, 0.5f, "same width in points");
 				InContext.ExpectNear(SdFrame->getOriginalSizeInPixels().width, HdSize.width * Config.ContentScale, 0.5f, "pixels match the content scale");
@@ -3931,10 +3931,10 @@ namespace
 				cocos2d::FontAtlas* Atlas = cocos2d::FontAtlasCache::getFontAtlasTTF(&FontConfig);
 				InContext.Expect(Atlas != nullptr, std::string(InStep) + ": atlas exists");
 				InContext.Expect(MenuLabel->getFontAtlas() == Atlas, std::string(InStep) + ": the label uses the cached atlas");
-				if ( Atlas )
+				if (Atlas)
 				{
 					const float LineHeightInPoints = Atlas->getLineHeight() / Scale;
-					if ( SdLineHeight == 0.0f )
+					if (SdLineHeight == 0.0f)
 					{
 						SdLineHeight = LineHeightInPoints;
 					}
@@ -4036,7 +4036,7 @@ namespace
 		InSuite.Add("AI: random moves are move commands only", [](TestContext& InContext)
 		{
 			bool bOnlyMoves = true;
-			for ( int Index = 0; Index < 200; ++Index )
+			for (int Index = 0; Index < 200; ++Index)
 			{
 				const ECommandType Move = AiQueries::RandomMove();
 				bOnlyMoves = bOnlyMoves && (Move == ECommandType::MoveForward || Move == ECommandType::MoveBack
@@ -4061,7 +4061,7 @@ namespace
 			const ResourceHolder CurrentTileset({ ResourceManifest().GetTilesetAtlas("field") });
 			Tank* Player = CreateTank(InContext, PlayerTankPath());
 			Wall* Brick = CreateWall(InContext, "configs/objects/spawnables/walls/brick.json", cocos2d::Vec2(TileSize / 2, TileSize / 2));
-			if ( !Player || !Brick )
+			if (!Player || !Brick)
 			{
 				return;
 			}
@@ -4105,7 +4105,7 @@ namespace
 		InSuite.Add("ObjectsFactory: typed search looks only at the type asked for", [](TestContext& InContext)
 		{
 			Tank* Player = CreateTank(InContext, PlayerTankPath());
-			if ( !Player )
+			if (!Player)
 			{
 				return;
 			}
@@ -4252,7 +4252,7 @@ namespace
 			bool bInRange = true;
 			bool bHitMin = false;
 			bool bHitMax = false;
-			for ( int Index = 0; Index < 1000; ++Index )
+			for (int Index = 0; Index < 1000; ++Index)
 			{
 				const int Value = First.Int(-2, 3);
 				bSame = bSame && Value == Second.Int(-2, 3);
@@ -4344,7 +4344,7 @@ namespace
 			InContext.Expect(Palette.GetTabs().Size() == 6, "walls, units, bonuses, modifiers, points, tools");
 			std::size_t FloorEntries = 0;
 			std::size_t PointEntries = 0;
-			for ( const model::EditorPaletteEntry& Entry : Palette.GetEntries() )
+			for (const model::EditorPaletteEntry& Entry : Palette.GetEntries())
 			{
 				const model::PaletteLayer Layer = Palette.GetTabs()[Entry.Tab].Layer;
 				FloorEntries += Layer == model::PaletteLayer::Floor && Entry.Icon == model::PaletteIcon::Swatch ? 1 : 0;
@@ -4352,7 +4352,7 @@ namespace
 			}
 			InContext.Expect(FloorEntries == GameContext::Get<LevelLegendManager>().Get().GetGroundEntries().Size(), "the modifiers tab holds every legend ground");
 			InContext.Expect(PointEntries == Palette.GetPointNames().Size(), "the points tab holds every point name");
-			for ( const char Tile : { tiles::Brick, tiles::Stone, tiles::Wood, tiles::PlayerSpawn, tiles::EnemySpawn, tiles::Ammo, tiles::Repair, tiles::Empty } )
+			for (const char Tile : { tiles::Brick, tiles::Stone, tiles::Wood, tiles::PlayerSpawn, tiles::EnemySpawn, tiles::Ammo, tiles::Repair, tiles::Empty })
 			{
 				InContext.Expect(Palette.FindByTile(Tile) != nullptr, std::string("the palette paints '") + Tile + "'");
 			}
@@ -4364,13 +4364,13 @@ namespace
 			InContext.Expect(Legend.GetErrors().IsEmpty(), "no bad legend entries");
 			InContext.Expect(Legend.GetDefaultSpawner() == tiles::EnemySpawn, "the default spawner");
 			InContext.Expect(Legend.IsSpawner('E') && Legend.IsSpawner('1') && Legend.IsSpawner('9') && !Legend.IsSpawner('#'), "spawners include the digits");
-			for ( int Index = 0; Index < LevelLoader::GetBuiltinCount(); ++Index )
+			for (int Index = 0; Index < LevelLoader::GetBuiltinCount(); ++Index)
 			{
 				LevelData Level;
 				InContext.Expect(LevelLoader::Load(LevelLoader::BuiltinId(Index), Level), "level loads: " + LevelLoader::BuiltinId(Index));
 				InContext.Expect(!Legend.Scan(Level.Rows).bUnknownTile, "every character is in the legend: " + LevelLoader::BuiltinId(Index));
 			}
-			for ( const model::LegendEntry& Entry : Legend.GetEntries() )
+			for (const model::LegendEntry& Entry : Legend.GetEntries())
 			{
 				InContext.Expect(Entry.Role == model::TileRole::Empty || Entry.Role == model::TileRole::Player || Entry.Role == model::TileRole::Spawner
 					|| !Entry.Config.empty(), std::string("object tile has a config: ") + Entry.Tile);
@@ -4435,7 +4435,7 @@ namespace
 			const TArray<std::string> TestIds = config_refs::ListGroup("cfg.test_level.");
 			Ids.Insert(Ids.end(), TestIds.begin(), TestIds.end());
 			InContext.Expect(Ids.Size() >= 6, "campaign and test levels are listed");
-			for ( const std::string& Id : Ids )
+			for (const std::string& Id : Ids)
 			{
 				LevelData First;
 				InContext.Expect(LevelLoader::Load(Id, First), Id + " loads");
@@ -4448,19 +4448,19 @@ namespace
 				InContext.Expect(First.TotalEnemies == Second.TotalEnemies && First.MaxAlive == Second.MaxAlive
 					&& First.SpawnInterval == Second.SpawnInterval && First.EnemyIds == Second.EnemyIds, Id + " simple enemies");
 				InContext.Expect(First.Spawners.Size() == Second.Spawners.Size(), Id + " spawner count");
-				for ( const auto& Spawner : First.Spawners )
+				for (const auto& Spawner : First.Spawners)
 				{
 					auto* const Other = Second.Spawners.Find(Spawner.Key);
 					InContext.Expect(Other && Other->Types == Spawner.Value.Types && Other->Enemies == Spawner.Value.Enemies
 						&& Other->ExcludeTypes == Spawner.Value.ExcludeTypes && Other->ExcludeEnemies == Spawner.Value.ExcludeEnemies, Id + " spawner rule");
 				}
 				InContext.Expect(First.Waves.Size() == Second.Waves.Size(), Id + " wave count");
-				for ( size_t Index = 0; Index < std::min(First.Waves.Size(), Second.Waves.Size()); ++Index )
+				for (size_t Index = 0; Index < std::min(First.Waves.Size(), Second.Waves.Size()); ++Index)
 				{
 					const Wave& A = First.Waves[Index];
 					const Wave& B = Second.Waves[Index];
 					bool bSameEntries = A.Entries.Size() == B.Entries.Size();
-					for ( size_t Entry = 0; bSameEntries && Entry < A.Entries.Size(); ++Entry )
+					for (size_t Entry = 0; bSameEntries && Entry < A.Entries.Size(); ++Entry)
 					{
 						bSameEntries = A.Entries[Entry].Spawner == B.Entries[Entry].Spawner && A.Entries[Entry].Count == B.Entries[Entry].Count;
 					}
@@ -4478,7 +4478,7 @@ namespace
 			TArray<std::string> Ids = config_refs::ListGroup(ids::config_groups::Levels);
 			const TArray<std::string> TestIds = config_refs::ListGroup("cfg.test_level.");
 			Ids.Insert(Ids.end(), TestIds.begin(), TestIds.end());
-			for ( const std::string& Id : Ids )
+			for (const std::string& Id : Ids)
 			{
 				LevelData Level;
 				InContext.Expect(LevelDataLoader::ReadLevel(GameContext::Get<ConfigReader>().GetConfig(Id), Level), Id + " reads");
@@ -4486,10 +4486,10 @@ namespace
 				Text.erase(std::remove(Text.begin(), Text.end(), '\r'), Text.end());
 				const std::string Written = LevelDataLoader::WriteLevel(Level);
 				std::string FirstDifference;
-				if ( Text != Written )
+				if (Text != Written)
 				{
 					std::size_t Position = 0;
-					while ( Position < Text.size() && Position < Written.size() && Text[Position] == Written[Position] )
+					while (Position < Text.size() && Position < Written.size() && Text[Position] == Written[Position])
 					{
 						++Position;
 					}
@@ -4617,7 +4617,7 @@ namespace
 		{
 			bool bSawWaves = false;
 			bool bSawScript = false;
-			for ( const std::string& Id : config_refs::ListGroup(ids::config_groups::Levels) )
+			for (const std::string& Id : config_refs::ListGroup(ids::config_groups::Levels))
 			{
 				LevelData Level;
 				InContext.Expect(LevelLoader::Load(Id, Level), Id + " loads");
@@ -4646,7 +4646,7 @@ namespace
 		void Preload(const std::string& InPath, const TFunction<void(bool)>& InDone) override
 		{
 			Preloaded.PushBack(InPath);
-			if ( InDone )
+			if (InDone)
 			{
 				InDone(true);
 			}
@@ -4776,7 +4776,7 @@ namespace
 			const auto OldQuality = JsonConfigNode::Parse("{\"graphics_quality\": 3}", "old");
 			InContext.ExpectEqual(ProfileSerializer::FromJson(*OldQuality).GraphicsQualityLevel, static_cast<int32>(model::GraphicsQuality::High), "an old quality index loses Very Low");
 
-			for ( const EWindowMode Mode : { EWindowMode::Windowed, EWindowMode::Borderless, EWindowMode::BorderlessWindow } )
+			for (const EWindowMode Mode : { EWindowMode::Windowed, EWindowMode::Borderless, EWindowMode::BorderlessWindow })
 			{
 				PlayerProfile WithMode;
 				WithMode.CurrentWindowMode = Mode;
@@ -4798,7 +4798,7 @@ namespace
 				{ "4:3", { 1024.0f, 768.0f } }, { "16:9", { 1920.0f, 1080.0f } }, { "16:10", { 1680.0f, 1050.0f } },
 				{ "21:9", { 2560.0f, 1080.0f } }, { "5:4", { 1280.0f, 1024.0f } }, { "phone 9:19.5", { 1080.0f, 2340.0f } },
 				{ "tablet 3:4", { 1536.0f, 2048.0f } }, { "the design size", Design } };
-			for ( const auto& [Name, Frame] : Frames )
+			for (const auto& [Name, Frame] : Frames)
 			{
 				const model::ScreenLayout Layout(Design, Frame);
 				const model::Vec2f Visible = Layout.GetVisibleSize();
@@ -5075,7 +5075,7 @@ namespace
 			model::InputContextStack Stack(Bindings, InputContext::Menu);
 			TArray<model::InputEvent> Events;
 			Stack.SetSink([&Events](const model::InputEvent& InEvent) { Events.PushBack(InEvent); });
-			for ( const auto Code : { cocos2d::EventKeyboard::KeyCode::KEY_ENTER, cocos2d::EventKeyboard::KeyCode::KEY_KP_ENTER, cocos2d::EventKeyboard::KeyCode::KEY_SPACE } )
+			for (const auto Code : { cocos2d::EventKeyboard::KeyCode::KEY_ENTER, cocos2d::EventKeyboard::KeyCode::KEY_KP_ENTER, cocos2d::EventKeyboard::KeyCode::KEY_SPACE })
 			{
 				Events.Clear();
 				Stack.OnButton(KeyButton(view::cocos::CocosKeyboardInput::ToKey(Code)), true);
@@ -5283,7 +5283,7 @@ namespace
 			Column.Kind = model::LayoutKind::Column;
 			Column.FixedSize = model::Vec2f(100.0f, 0.0f);
 			TArray<model::LayoutChild> Items(3);
-			for ( model::LayoutChild& Item : Items )
+			for (model::LayoutChild& Item : Items)
 			{
 				Item.Size = model::Vec2f(20.0f, 10.0f);
 			}
@@ -5323,7 +5323,7 @@ namespace
 			InContext.Expect(Gradient.Sample(1.0f) == model::Color(200, 0, 250, 0), "last stop at 1, alpha blended");
 			InContext.Expect(Gradient.Sample(-3.0f) == Gradient.Sample(0.0f) && Gradient.Sample(9.0f) == Gradient.Sample(1.0f), "clamped");
 			InContext.Expect(Gradient.Scaled(0.5f).Sample(0.5f) == model::Color(50, 100, 25), "scaling darkens every stop");
-			for ( int Extra = 0; Extra < 4; ++Extra )
+			for (int Extra = 0; Extra < 4; ++Extra)
 			{
 				Gradient.AddStop(model::Color());
 			}
@@ -5346,7 +5346,7 @@ namespace
 			Grid.Columns = 3;
 			Grid.Gap = 4.0f;
 			TArray<model::LayoutChild> Cells(5);
-			for ( model::LayoutChild& Cell : Cells )
+			for (model::LayoutChild& Cell : Cells)
 			{
 				Cell.Size = model::Vec2f(10.0f, 20.0f);
 			}
@@ -5379,7 +5379,7 @@ namespace
 			Grid.Gap = 4.0f;
 			Grid.FixedSize = model::Vec2f(100.0f, 0.0f);
 			TArray<model::LayoutChild> Cells(7);
-			for ( model::LayoutChild& Cell : Cells )
+			for (model::LayoutChild& Cell : Cells)
 			{
 				Cell.Size = model::Vec2f(20.0f, 20.0f);
 			}
@@ -5388,7 +5388,7 @@ namespace
 			InContext.Expect(Cells[3].Position.Y == Cells[0].Position.Y && Cells[4].Position.Y < Cells[0].Position.Y, "the fifth cell starts the second row");
 			Grid.FixedSize = model::Vec2f(0.0f, 0.0f);
 			TArray<model::LayoutChild> Loose(3);
-			for ( model::LayoutChild& Cell : Loose )
+			for (model::LayoutChild& Cell : Loose)
 			{
 				Cell.Size = model::Vec2f(20.0f, 20.0f);
 			}
@@ -5425,7 +5425,7 @@ namespace
 
 			auto* const Panel = view::cocos::LayoutWidget::Create(Def);
 			InContext.Expect(Panel != nullptr, "the widget is built");
-			if ( !Panel )
+			if (!Panel)
 			{
 				return;
 			}
@@ -5467,7 +5467,7 @@ namespace
 
 			auto* const Untouchable = view::cocos::LayoutWidget::Create(Def);
 			InContext.Expect(Untouchable != nullptr, "the widget is built");
-			if ( Untouchable )
+			if (Untouchable)
 			{
 				Untouchable->SetClickHandler([]() {});
 				InContext.Expect(!Untouchable->HasClickHandler() && !Untouchable->IsHoverable(), "a widget with touchable false takes no click");
@@ -5475,7 +5475,7 @@ namespace
 
 			auto* const Slider = view::cocos::LayoutWidget::Create("slider");
 			InContext.Expect(Slider != nullptr, "the slider widget is built");
-			if ( !Slider )
+			if (!Slider)
 			{
 				return;
 			}
@@ -5507,7 +5507,7 @@ namespace
 			auto* const Node = view::cocos::WidgetFactory::Create(ids::widgets::UpgradeNode);
 			auto* const Panel = view::cocos::WidgetFactory::Create(ids::widgets::UpgradePanel);
 			InContext.Expect(Node != nullptr && Panel != nullptr, "the upgrade widget files are registered");
-			if ( Node )
+			if (Node)
 			{
 				Node->SetFixedSize(cocos2d::Size(76.0f, 76.0f));
 				Node->FindWidget("caption")->SetText("text", "Armor");
@@ -5543,7 +5543,7 @@ namespace
 			auto* const Short = view::cocos::WidgetFactory::CreateKeycap("W");
 			auto* const Long = view::cocos::WidgetFactory::CreateKeycap("Left Shift Key");
 			InContext.Expect(Short && Long, "keycaps are created");
-			if ( Short && Long )
+			if (Short && Long)
 			{
 				InContext.ExpectNear(Short->getContentSize().width, Long->getContentSize().width, 0.001f, "a keycap keeps its width for any key name");
 				InContext.Expect(Long->FindLabel("text")->getScale() < 1.0f && Short->FindLabel("text")->getScale() == 1.0f, "only the long name shrinks");
@@ -5555,7 +5555,7 @@ namespace
 			const viewmodel::WidgetDef Def = viewmodel::WidgetDef::FromConfig(*Root, "demo", Missing);
 			auto* const Wide = view::cocos::LayoutWidget::Create(Def);
 			InContext.Expect(Wide != nullptr && Missing.IsEmpty(), "an inline widget is built");
-			if ( Wide )
+			if (Wide)
 			{
 				const float Before = Wide->getContentSize().width;
 				const float GapBefore = Wide->FindPart("gap")->getPositionX();
@@ -5576,7 +5576,7 @@ namespace
 			const viewmodel::WidgetDef Def = viewmodel::WidgetDef::FromConfig(*Root, "demo", Missing);
 			auto* const Panel = view::cocos::LayoutWidget::Create(Def);
 			InContext.Expect(Panel != nullptr && Missing.IsEmpty(), "the widget is built");
-			if ( !Panel )
+			if (!Panel)
 			{
 				return;
 			}
@@ -5598,7 +5598,7 @@ namespace
 		{
 			auto* const Dock = view::cocos::WidgetFactory::Create(ids::widgets::Dock);
 			InContext.Expect(Dock != nullptr, "the dock widget file is registered");
-			if ( !Dock )
+			if (!Dock)
 			{
 				return;
 			}
@@ -5606,7 +5606,7 @@ namespace
 			auto* const Header = Dock->FindWidget("header");
 			auto* const Handle = Header ? Header->FindWidget("handle") : nullptr;
 			InContext.Expect(Handle != nullptr, "the header holds the collapse handle");
-			if ( Handle )
+			if (Handle)
 			{
 				Handle->SetText("text", "<");
 				const float HeaderHalf = Header->getContentSize().width / 2.0f;
@@ -5615,7 +5615,7 @@ namespace
 			}
 			auto* const Tab = view::cocos::WidgetFactory::Create(ids::widgets::Tab);
 			InContext.Expect(Tab != nullptr, "the tab widget file is registered");
-			if ( Tab )
+			if (Tab)
 			{
 				Tab->SetText("text", "Library");
 				const float Width = Tab->getContentSize().width;
@@ -5627,9 +5627,9 @@ namespace
 			}
 			auto* const Grid = view::cocos::WidgetFactory::Create(ids::widgets::TileGrid);
 			InContext.Expect(Grid != nullptr, "the tile grid widget file is registered");
-			if ( Grid )
+			if (Grid)
 			{
-				for ( int Index = 0; Index < 8; ++Index )
+				for (int Index = 0; Index < 8; ++Index)
 				{
 					Grid->AppendNode(view::cocos::WidgetFactory::Create(ids::widgets::Tile));
 				}
@@ -5637,7 +5637,7 @@ namespace
 				InContext.ExpectNear(Grid->getContentSize().width, Tile * 6.0f + 6.0f * 5.0f, 0.5f, "tiles wrap after six columns");
 				InContext.ExpectNear(Grid->getContentSize().height, Tile * 2.0f + 6.0f, 0.5f, "into two rows");
 			}
-			for ( const std::string_view Id : { ids::widgets::ListItem, ids::widgets::MenuItem, ids::widgets::MenuSeparator, ids::widgets::ContextMenu } )
+			for (const std::string_view Id : { ids::widgets::ListItem, ids::widgets::MenuItem, ids::widgets::MenuSeparator, ids::widgets::ContextMenu })
 			{
 				InContext.Expect(view::cocos::WidgetFactory::Create(Id) != nullptr, std::string(Id) + " is registered");
 			}
@@ -5647,7 +5647,7 @@ namespace
 			{
 				auto* const Node = view::cocos::WidgetFactory::Create(ids::widgets::UpgradeNode);
 				InContext.Expect(Node != nullptr, "the upgrade node widget is registered");
-				if ( !Node )
+				if (!Node)
 				{
 					return;
 				}
@@ -5667,7 +5667,7 @@ namespace
 			{
 				const ConfigReader& Reader = GameContext::Get<ConfigReader>();
 				size_t Checked = 0;
-				for ( const FPersistentString WidgetId : Reader.GetConfigIds("configs/ui/widgets/") )
+				for (const FPersistentString WidgetId : Reader.GetConfigIds("configs/ui/widgets/"))
 				{
 					const std::string Path{ WidgetId.View() };
 					TArray<std::string> Missing;
@@ -5676,7 +5676,7 @@ namespace
 					bool bParsed = false;
 					const auto Again = JsonConfigNode::Parse(Saved.ToString(), Path, &bParsed);
 					InContext.Expect(bParsed, Path + ": the saved text parses");
-					if ( !bParsed )
+					if (!bParsed)
 					{
 						continue;
 					}
@@ -5712,7 +5712,7 @@ namespace
 				const viewmodel::WidgetDef Def = viewmodel::WidgetDef::FromConfig(*Node, "t", Missing);
 				auto* const Widget = view::cocos::LayoutWidget::Create(Def);
 				InContext.Expect(Widget != nullptr, "created");
-				if ( !Widget )
+				if (!Widget)
 				{
 					return;
 				}
@@ -5811,7 +5811,7 @@ namespace
 				InContext.Expect(Def.Children[0].Animation == "pop_in" && Def.Children[0].HoverFill.IsSet(), "keys read");
 				auto* const Widget = view::cocos::LayoutWidget::Create(Def);
 				InContext.Expect(Widget != nullptr && Widget->IsHoverable(), "hover keys make it hoverable");
-				if ( !Widget )
+				if (!Widget)
 				{
 					return;
 				}
@@ -5831,7 +5831,7 @@ namespace
 				const viewmodel::WidgetDef Def = viewmodel::WidgetDef::FromConfig(*Node, "t", Missing);
 				auto* const Widget = view::cocos::LayoutWidget::Create(Def);
 				InContext.Expect(Widget != nullptr, "created");
-				if ( !Widget )
+				if (!Widget)
 				{
 					return;
 				}
@@ -5884,13 +5884,13 @@ namespace
 				const auto Entries = config_refs::ListGroupEntries(ids::config_groups::Views);
 				InContext.Expect(!Entries.IsEmpty(), "views are registered");
 				UiStyle& Style = GameContext::Get<UiStyle>();
-				for ( const config_refs::GroupEntry& Entry : Entries )
+				for (const config_refs::GroupEntry& Entry : Entries)
 				{
 					const viewmodel::ViewDef View = viewmodel::ViewDef::FromConfig(config_refs::GetConfig(model::ResourceId(Entry.Id)), Entry.Id);
 					const viewmodel::MenuDef* const Menu = View.Menu.empty() ? nullptr : Style.FindMenu(View.Menu);
 					InContext.Expect(View.Menu.empty() || Menu != nullptr, Entry.Id + ": the menu file exists");
 					InContext.Expect(Style.FindWidget(Menu ? Menu->Root : View.Root) != nullptr, Entry.Id + ": the root widget exists");
-					for ( const viewmodel::ViewItemDef& Item : View.Items )
+					for (const viewmodel::ViewItemDef& Item : View.Items)
 					{
 						InContext.Expect(Style.FindWidget(Item.Widget) != nullptr, Entry.Id + ": the item widget exists");
 					}
@@ -5901,7 +5901,7 @@ namespace
 			{
 				const viewmodel::MenuDef* const Source = GameContext::Get<UiStyle>().FindMenu(ids::menus::Pause);
 				InContext.Expect(Source != nullptr, "the pause menu exists");
-				if ( !Source )
+				if (!Source)
 				{
 					return;
 				}
@@ -5921,7 +5921,7 @@ namespace
 				InContext.Expect(Session.GetDef().Items.Size() == Count, "an item goes");
 				Session.ToggleDebug();
 				InContext.Expect(Session.IsDebug(), "the debug mark toggles");
-				while ( Session.CanUndo() )
+				while (Session.CanUndo())
 				{
 					Session.Undo();
 				}
@@ -5941,17 +5941,17 @@ namespace
 			{
 				const viewmodel::MenuDef* const Settings = GameContext::Get<UiStyle>().FindMenu(ids::menus::Settings);
 				InContext.Expect(Settings != nullptr, "the options menu exists");
-				if ( !Settings )
+				if (!Settings)
 				{
 					return;
 				}
-				for ( const viewmodel::MenuItemDef& Item : Settings->Items )
+				for (const viewmodel::MenuItemDef& Item : Settings->Items)
 				{
-					if ( Item.Kind == "choice" )
+					if (Item.Kind == "choice")
 					{
 						InContext.Expect(!Item.Options.IsEmpty() || !Item.OptionsSource.empty(), Item.Id + ": a choice has options or a source");
 					}
-					if ( Item.Kind == "stepper" || Item.Kind == "slider" )
+					if (Item.Kind == "stepper" || Item.Kind == "slider")
 					{
 						InContext.Expect(Item.Max > Item.Min && Item.Step > 0.0f, Item.Id + ": a stepper has limits and a step");
 					}
@@ -5971,7 +5971,7 @@ namespace
 		InSuite.Add("WidgetEditorScene: every view opens, also one after another in the same scene", [](TestContext& InContext)
 			{
 				auto* const Scene = static_cast<view::cocos::WidgetEditorScene*>(view::cocos::WidgetEditorScene::CreateScene());
-				for ( const config_refs::GroupEntry& Entry : config_refs::ListGroupEntries(ids::config_groups::Views) )
+				for (const config_refs::GroupEntry& Entry : config_refs::ListGroupEntries(ids::config_groups::Views))
 				{
 					InContext.Expect(Scene->ShowView(Entry.Id.substr(ids::config_groups::Views.size())), Entry.Id + ": opens");
 				}
@@ -5986,7 +5986,7 @@ namespace
 			{
 				auto* const Widget = view::cocos::WidgetFactory::Create(ids::widgets::Keycap);
 				InContext.Expect(Widget != nullptr, "created");
-				if ( !Widget )
+				if (!Widget)
 				{
 					return;
 				}
@@ -6000,7 +6000,7 @@ namespace
 		{
 			auto* const Bar = view::cocos::WidgetFactory::Create(ids::widgets::HudHealthBar);
 			InContext.Expect(Bar != nullptr, "the health bar widget file is registered");
-			if ( !Bar )
+			if (!Bar)
 			{
 				return;
 			}
@@ -6022,14 +6022,14 @@ namespace
 		{
 			auto* const Bar = view::cocos::WidgetFactory::Create(ids::widgets::SwitchBar);
 			InContext.Expect(Bar != nullptr, "the switch bar widget file is registered");
-			if ( !Bar )
+			if (!Bar)
 			{
 				return;
 			}
 			auto* const Key = Bar->FindWidget("key");
 			InContext.Expect(Key != nullptr, "the keycap is a child widget");
 			InContext.ExpectNear(Bar->getContentSize().width, 72.0f, 0.001f, "the bar keeps its fixed width");
-			if ( Key )
+			if (Key)
 			{
 				Key->SetText("text", "Left Shift Key");
 				InContext.ExpectNear(Bar->getContentSize().width, 72.0f, 0.001f, "a long key name does not change the bar");
@@ -6122,7 +6122,7 @@ namespace
 
 			float Previous = 0.0f;
 			int Steps = 0;
-			while ( !Job.IsFinished() )
+			while (!Job.IsFinished())
 			{
 				Job.Step();
 				InContext.Expect(Job.GetProgress() > Previous, "progress grows with every step");
@@ -6164,7 +6164,7 @@ namespace
 			const std::thread::id MainThread = std::this_thread::get_id();
 			TArray<int> Results;
 			bool bWorkedElsewhere = true;
-			for ( int Index = 0; Index < 5; ++Index )
+			for (int Index = 0; Index < 5; ++Index)
 			{
 				Queue.Submit<int>(
 					[Index, MainThread, &bWorkedElsewhere]()
@@ -6180,7 +6180,7 @@ namespace
 			}
 			InContext.Expect(Results.IsEmpty(), "nothing is delivered before Pump");
 			const auto Until = std::chrono::steady_clock::now() + std::chrono::seconds(5);
-			while ( Results.Size() < 5 && std::chrono::steady_clock::now() < Until )
+			while (Results.Size() < 5 && std::chrono::steady_clock::now() < Until)
 			{
 				Queue.Pump();
 				std::this_thread::sleep_for(std::chrono::milliseconds(1));
@@ -6196,8 +6196,8 @@ namespace
 			std::atomic<bool> bOpen{ false };
 			TArray<std::string> Order;
 			std::atomic<bool> bStarted{ false };
-			Queue.Submit<int>([&]() { bStarted = true; while ( !bOpen ) { std::this_thread::sleep_for(std::chrono::milliseconds(1)); } return 0; }, [&Order](int) { Order.PushBack("gate"); });
-			while ( !bStarted ) { std::this_thread::sleep_for(std::chrono::milliseconds(1)); }
+			Queue.Submit<int>([&]() { bStarted = true; while (!bOpen) { std::this_thread::sleep_for(std::chrono::milliseconds(1)); } return 0; }, [&Order](int) { Order.PushBack("gate"); });
+			while (!bStarted) { std::this_thread::sleep_for(std::chrono::milliseconds(1)); }
 			Queue.Submit<int>([]() { return 0; }, [&Order](int) { Order.PushBack("low"); }, model::WorkPriority::Low);
 			Queue.Submit<int>([]() { return 0; }, [&Order](int) { Order.PushBack("normal"); });
 			Queue.Submit<int>([]() { return 0; }, [&Order](int) { Order.PushBack("high"); }, model::WorkPriority::High);
@@ -6217,9 +6217,9 @@ namespace
 			std::atomic<bool> bOpen{ false };
 			std::atomic<bool> bStarted{ false };
 			int Delivered = 0;
-			Queue.Submit<int>([&]() { bStarted = true; while ( !bOpen ) { std::this_thread::sleep_for(std::chrono::milliseconds(1)); } return 0; }, [&Delivered](int) { ++Delivered; });
+			Queue.Submit<int>([&]() { bStarted = true; while (!bOpen) { std::this_thread::sleep_for(std::chrono::milliseconds(1)); } return 0; }, [&Delivered](int) { ++Delivered; });
 			Queue.Submit<int>([]() { return 0; }, [&Delivered](int) { ++Delivered; });
-			while ( !bStarted ) { std::this_thread::sleep_for(std::chrono::milliseconds(1)); }
+			while (!bStarted) { std::this_thread::sleep_for(std::chrono::milliseconds(1)); }
 			Queue.CancelAll();
 			bOpen = true;
 			Queue.WaitIdle();
@@ -6246,7 +6246,7 @@ namespace
 			bool bDone = false;
 			Manager.ReadFileAsync(PathOf(ids::configs::PlayerTank, model::ResourceKind::Config), [&](TArray<unsigned char> InBytes) { Bytes = std::move(InBytes); bDone = true; });
 			const auto Until = std::chrono::steady_clock::now() + std::chrono::seconds(5);
-			while ( !bDone && std::chrono::steady_clock::now() < Until )
+			while (!bDone && std::chrono::steady_clock::now() < Until)
 			{
 				Manager.GetQueue().Pump();
 				std::this_thread::sleep_for(std::chrono::milliseconds(1));
@@ -6268,7 +6268,7 @@ namespace
 			Manager.AcquireAtlasAsync(Atlas, [&](AtlasHandle InHandle) { Second = std::move(InHandle); ++Calls; });
 			InContext.Expect(!Manager.IsAtlasLoaded(Atlas), "still loading right after the request");
 			const auto Until = std::chrono::steady_clock::now() + std::chrono::seconds(10);
-			while ( Calls < 2 && std::chrono::steady_clock::now() < Until )
+			while (Calls < 2 && std::chrono::steady_clock::now() < Until)
 			{
 				Manager.GetQueue().Pump();
 				std::this_thread::sleep_for(std::chrono::milliseconds(1));
@@ -6293,15 +6293,15 @@ namespace
 			cocos2d::FileUtils* const Files = cocos2d::FileUtils::getInstance();
 			const TArray<FPersistentString> Paths{ Manager.GetTable().GetPaths(model::ResourceKind::Atlas) };
 			InContext.Expect(!Paths.IsEmpty(), "atlas ids are listed");
-			for ( const FPersistentString Path : Paths )
+			for (const FPersistentString Path : Paths)
 			{
 				const std::string PathText{ Path.View() };
 				InContext.Expect(Files->isFileExist(PathText), "atlas file exists: " + PathText);
 			}
 			const std::filesystem::path Root = std::filesystem::path(Files->fullPathForFilename("textures/common.plist")).parent_path();
-			for ( const auto& File : std::filesystem::recursive_directory_iterator(Root) )
+			for (const auto& File : std::filesystem::recursive_directory_iterator(Root))
 			{
-				if ( File.path().extension() == ".plist" )
+				if (File.path().extension() == ".plist")
 				{
 					const std::string Relative = "textures/" + std::filesystem::relative(File.path(), Root).generic_string();
 					InContext.Expect(std::find(Paths.begin(), Paths.end(), Relative) != Paths.end(), "atlas file is in the table: " + Relative);
@@ -6371,12 +6371,12 @@ namespace
 			ResourceManager& Manager = GameContext::Get<ResourceManager>();
 			const ConfigReader& Reader = GameContext::Get<ConfigReader>();
 			const TArray<FPersistentString> RegisteredPaths{ Manager.GetTable().GetPaths(model::ResourceKind::Config) };
-			for ( const FPersistentString Path : RegisteredPaths )
+			for (const FPersistentString Path : RegisteredPaths)
 			{
 				const std::string PathText{ Path.View() };
 				InContext.Expect(Reader.HasConfig(PathText), "registered config is loaded: " + PathText);
 			}
-			for ( const FPersistentString ConfigId : Reader.GetConfigIds("configs/") )
+			for (const FPersistentString ConfigId : Reader.GetConfigIds("configs/"))
 			{
 				const std::string Path{ ConfigId.View() };
 				const bool bRegistry = Path.compare(0, 18, "configs/resources/") == 0 || Path == ResourcesConfig;
@@ -6387,23 +6387,23 @@ namespace
 			const TFunction<void(const model::IConfigNode&, const std::string&), UiCallbackInlineSize> CheckValue = [&](const model::IConfigNode& InValue, const std::string& InWhere)
 			{
 				std::string Text;
-				if ( InValue.ReadSelf(Text) )
+				if (InValue.ReadSelf(Text))
 				{
-					if ( Text.compare(0, 4, "cfg.") == 0 )
+					if (Text.compare(0, 4, "cfg.") == 0)
 					{
 						InContext.Expect(Manager.GetTable().Find(Text) != nullptr, "id in " + InWhere + " resolves: " + Text);
 					}
 				}
-				for ( const std::string& Key : InValue.GetKeys() )
+				for (const std::string& Key : InValue.GetKeys())
 				{
 					CheckValue(*InValue.FindChild(Key), InWhere);
 				}
-				for ( std::size_t Index = 0; Index < InValue.GetItemCount(); ++Index )
+				for (std::size_t Index = 0; Index < InValue.GetItemCount(); ++Index)
 				{
 					CheckValue(*InValue.GetItem(Index), InWhere);
 				}
 			};
-			for ( const FPersistentString RegisteredPath : RegisteredPaths )
+			for (const FPersistentString RegisteredPath : RegisteredPaths)
 			{
 				const std::string Path{ RegisteredPath.View() };
 				CheckValue(Reader.GetConfig(Path), Path);
@@ -6414,7 +6414,7 @@ namespace
 		{
 			const TArray<std::string> Enemies = config_refs::ListGroup(ids::config_groups::Enemies);
 			InContext.Expect(std::find(Enemies.begin(), Enemies.end(), "configs/objects/movables/tanks/enemies/Sniper.json") != Enemies.end(), "Sniper is listed");
-			for ( const std::string& Path : Enemies )
+			for (const std::string& Path : Enemies)
 			{
 				InContext.Expect(Path.find("spawned") == std::string::npos, "not a spawnable enemy: " + Path);
 			}
@@ -6429,7 +6429,7 @@ namespace
 			cocos2d::FileUtils* const Files = cocos2d::FileUtils::getInstance();
 			const auto CheckGroup = [&](const auto& InIds, const model::ResourceKind InKind)
 			{
-				for ( const model::ResourceId& Id : InIds )
+				for (const model::ResourceId& Id : InIds)
 				{
 					const std::string Path{ Manager.ResolvePath(Id, InKind).View() };
 					InContext.Expect(!Path.empty() && Files->isFileExist(Path), "id resolves to an existing file: " + std::string(Id.GetName()));
@@ -6446,9 +6446,9 @@ namespace
 				const std::string First{ Paths.Front().View() };
 				const std::string Sample = Files->fullPathForFilename(First);
 				const std::string Folder = First.substr(0, First.find('/') + 1);
-				for ( const auto& File : std::filesystem::directory_iterator(std::filesystem::path(Sample).parent_path()) )
+				for (const auto& File : std::filesystem::directory_iterator(std::filesystem::path(Sample).parent_path()))
 				{
-					if ( File.path().extension() == InExtension )
+					if (File.path().extension() == InExtension)
 					{
 						const std::string Relative = Folder + File.path().filename().string();
 						InContext.Expect(std::find(Paths.begin(), Paths.end(), Relative) != Paths.end(), "file is in the table: " + Relative);
@@ -6482,7 +6482,7 @@ namespace
 			const TankDef Player = TankLoader::ReadTank(Reader.GetConfig(PlayerTankPath()));
 			InContext.Expect(Player.ExplodeSound.IsValid() && Player.HitSound.IsValid() && Player.ArmorSound.IsValid(), "the player hit and explode sounds");
 			InContext.Expect(!Player.Weapons.IsEmpty() && Player.Weapons[0].FireSound.IsValid(), "the player cannon shot");
-			for ( const std::string& Id : config_refs::ListGroup(ids::config_groups::Enemies) )
+			for (const std::string& Id : config_refs::ListGroup(ids::config_groups::Enemies))
 			{
 				InContext.Expect(TankLoader::ReadTank(Reader.GetConfig(Id)).ExplodeSound.IsValid(), "explode sound: " + Id);
 			}

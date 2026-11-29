@@ -31,7 +31,7 @@ const TArray<MenuField>& MenuEditSession::GetFields()
 	static const TArray<MenuField> All = []()
 	{
 		TArray<MenuField> Result;
-		for ( const auto& Current : FieldNames )
+		for (const auto& Current : FieldNames)
 		{
 			Result.PushBack(Current.first);
 		}
@@ -42,9 +42,9 @@ const TArray<MenuField>& MenuEditSession::GetFields()
 
 std::string MenuEditSession::GetFieldName(const MenuField InField)
 {
-	for ( const auto& Current : FieldNames )
+	for (const auto& Current : FieldNames)
 	{
-		if ( Current.first == InField )
+		if (Current.first == InField)
 		{
 			return Current.second;
 		}
@@ -92,7 +92,7 @@ float MenuEditSession::GetMetric(const MenuMetric InMetric) const
 
 void MenuEditSession::NudgeMetric(const MenuMetric InMetric, const int InDirection)
 {
-	if ( InDirection == 0 )
+	if (InDirection == 0)
 	{
 		return;
 	}
@@ -109,12 +109,12 @@ std::string* MenuEditSession::FindField(const MenuField InField)
 
 const std::string* MenuEditSession::FindField(const MenuField InField) const
 {
-	if ( !HasSelection() )
+	if (!HasSelection())
 	{
 		return nullptr;
 	}
 	const MenuItemDef& Item = Def.Items[static_cast<size_t>(Selected)];
-	switch ( InField )
+	switch (InField)
 	{
 	case MenuField::Kind: return &Item.Kind;
 	case MenuField::TextKey: return &Item.TextKey;
@@ -141,7 +141,7 @@ void MenuEditSession::PushUndo()
 void MenuEditSession::Cycle(const MenuField InField, const int InDirection, const TArray<std::string>& InChoices)
 {
 	std::string* const Field = FindField(InField);
-	if ( !Field )
+	if (!Field)
 	{
 		return;
 	}
@@ -151,7 +151,7 @@ void MenuEditSession::Cycle(const MenuField InField, const int InDirection, cons
 	const int Count = static_cast<int>(Options.Size());
 	const int From = Current == Options.end() ? 0 : static_cast<int>(Current - Options.begin());
 	const int To = (((From + InDirection) % Count) + Count) % Count;
-	if ( Options[static_cast<size_t>(To)] == *Field )
+	if (Options[static_cast<size_t>(To)] == *Field)
 	{
 		return;
 	}
@@ -162,7 +162,7 @@ void MenuEditSession::Cycle(const MenuField InField, const int InDirection, cons
 void MenuEditSession::SetValue(const MenuField InField, const std::string& InValue)
 {
 	std::string* const Field = FindField(InField);
-	if ( !Field || *Field == InValue )
+	if (!Field || *Field == InValue)
 	{
 		return;
 	}
@@ -172,7 +172,7 @@ void MenuEditSession::SetValue(const MenuField InField, const std::string& InVal
 
 float MenuEditSession::GetNumber(const MenuNumber InNumber) const
 {
-	if ( !HasSelection() )
+	if (!HasSelection())
 	{
 		return 0.0f;
 	}
@@ -182,7 +182,7 @@ float MenuEditSession::GetNumber(const MenuNumber InNumber) const
 
 void MenuEditSession::NudgeNumber(const MenuNumber InNumber, const int InDirection)
 {
-	if ( !HasSelection() )
+	if (!HasSelection())
 	{
 		return;
 	}
@@ -195,7 +195,7 @@ void MenuEditSession::NudgeNumber(const MenuNumber InNumber, const int InDirecti
 
 void MenuEditSession::AddOption(const std::string& InOption)
 {
-	if ( !HasSelection() || InOption.empty() )
+	if (!HasSelection() || InOption.empty())
 	{
 		return;
 	}
@@ -205,7 +205,7 @@ void MenuEditSession::AddOption(const std::string& InOption)
 
 void MenuEditSession::RemoveLastOption()
 {
-	if ( !HasSelection() || Def.Items[static_cast<size_t>(Selected)].Options.IsEmpty() )
+	if (!HasSelection() || Def.Items[static_cast<size_t>(Selected)].Options.IsEmpty())
 	{
 		return;
 	}
@@ -220,7 +220,7 @@ bool MenuEditSession::IsDebug() const
 
 void MenuEditSession::ToggleDebug()
 {
-	if ( !HasSelection() )
+	if (!HasSelection())
 	{
 		return;
 	}
@@ -237,7 +237,7 @@ bool MenuEditSession::CanMove(const int InDirection) const
 
 void MenuEditSession::MoveSelected(const int InDirection)
 {
-	if ( !CanMove(InDirection) )
+	if (!CanMove(InDirection))
 	{
 		return;
 	}
@@ -248,11 +248,11 @@ void MenuEditSession::MoveSelected(const int InDirection)
 
 std::string MenuEditSession::MakeUniqueId(const std::string& InBase) const
 {
-	for ( int Number = 2;; ++Number )
+	for (int Number = 2;; ++Number)
 	{
 		const std::string Candidate = InBase + "_" + std::to_string(Number);
 		const bool bTaken = std::any_of(Def.Items.begin(), Def.Items.end(), [&Candidate](const MenuItemDef& InItem) { return InItem.Id == Candidate; });
-		if ( !bTaken )
+		if (!bTaken)
 		{
 			return Candidate;
 		}
@@ -261,7 +261,7 @@ std::string MenuEditSession::MakeUniqueId(const std::string& InBase) const
 
 void MenuEditSession::DuplicateSelected()
 {
-	if ( !HasSelection() )
+	if (!HasSelection())
 	{
 		return;
 	}
@@ -274,14 +274,14 @@ void MenuEditSession::DuplicateSelected()
 
 void MenuEditSession::RemoveSelected()
 {
-	if ( !HasSelection() )
+	if (!HasSelection())
 	{
 		return;
 	}
 	PushUndo();
 	Def.Items.Erase(Def.Items.begin() + Selected);
 	Selected = Selected < static_cast<int>(Def.Items.Size()) ? Selected : static_cast<int>(Def.Items.Size()) - 1;
-	if ( Def.Items.IsEmpty() )
+	if (Def.Items.IsEmpty())
 	{
 		Selected = NoneSelected;
 	}
@@ -299,7 +299,7 @@ bool MenuEditSession::CanRedo() const
 
 void MenuEditSession::Undo()
 {
-	if ( !CanUndo() )
+	if (!CanUndo())
 	{
 		return;
 	}
@@ -311,7 +311,7 @@ void MenuEditSession::Undo()
 
 void MenuEditSession::Redo()
 {
-	if ( !CanRedo() )
+	if (!CanRedo())
 	{
 		return;
 	}

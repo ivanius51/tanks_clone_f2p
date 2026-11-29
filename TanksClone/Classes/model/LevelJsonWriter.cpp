@@ -41,16 +41,16 @@ namespace
 		TArray<FOrderedMember> Ordered;
 		const auto AddInOrder = [&](const auto& InPriority)
 		{
-			for ( const std::string_view Key : InPriority )
+			for (const std::string_view Key : InPriority)
 			{
 				const JsonValue* const Found = InMembers.Find(Key);
-				if ( Found )
+				if (Found)
 				{
 					Ordered.PushBack({ Key, Found });
 				}
 			}
 		};
-		if ( bInLevel )
+		if (bInLevel)
 		{
 			AddInOrder(KnownKeys);
 		}
@@ -58,9 +58,9 @@ namespace
 		{
 			AddInOrder(NestedKeys);
 		}
-		for ( const auto& Member : InMembers )
+		for (const auto& Member : InMembers)
 		{
-			if ( !Contains(Member.Key.View()) )
+			if (!Contains(Member.Key.View()))
 			{
 				Ordered.PushBack({ Member.Key.View(), &Member.Value });
 			}
@@ -71,9 +71,9 @@ namespace
 	void WriteString(std::string& OutText, const std::string_view InText)
 	{
 		OutText += '"';
-		for ( const char Character : InText )
+		for (const char Character : InText)
 		{
-			switch ( Character )
+			switch (Character)
 			{
 				case '"': OutText += "\\\""; break;
 				case '\\': OutText += "\\\\"; break;
@@ -81,7 +81,7 @@ namespace
 				case '\r': OutText += "\\r"; break;
 				case '\t': OutText += "\\t"; break;
 				default:
-					if ( static_cast<unsigned char>(Character) < FirstPrintable )
+					if (static_cast<unsigned char>(Character) < FirstPrintable)
 					{
 						std::array<char, 8> Escape{};
 						std::snprintf(Escape.data(), Escape.size(), "\\u%04x", static_cast<unsigned>(Character));
@@ -103,7 +103,7 @@ namespace
 		const auto Result = std::to_chars(Buffer.data(), Buffer.data() + Buffer.size(), InValue, std::chars_format::fixed);
 		const std::string_view Text(Buffer.data(), static_cast<size_t>(Result.ptr - Buffer.data()));
 		OutText += Text;
-		if ( Text.find('.') == std::string_view::npos )
+		if (Text.find('.') == std::string_view::npos)
 		{
 			OutText += ".0";
 		}
@@ -118,21 +118,21 @@ namespace
 
 	void WriteInline(std::string& OutText, const JsonValue& InValue)
 	{
-		if ( InValue.IsArray() )
+		if (InValue.IsArray())
 		{
 			OutText += '[';
-			for ( size_t Index = 0; Index < InValue.GetArray().Size(); ++Index )
+			for (size_t Index = 0; Index < InValue.GetArray().Size(); ++Index)
 			{
 				OutText += Index > 0 ? ", " : "";
 				WriteInline(OutText, InValue.GetArray()[Index]);
 			}
 			OutText += ']';
 		}
-		else if ( InValue.IsObject() && !InValue.GetMembers().IsEmpty() )
+		else if (InValue.IsObject() && !InValue.GetMembers().IsEmpty())
 		{
 			OutText += "{ ";
 			const auto Ordered = OrderMembers(InValue.GetMembers(), false);
-			for ( size_t Index = 0; Index < Ordered.Size(); ++Index )
+			for (size_t Index = 0; Index < Ordered.Size(); ++Index)
 			{
 				OutText += Index > 0 ? ", " : "";
 				WriteString(OutText, Ordered[Index].Key);
@@ -141,7 +141,7 @@ namespace
 			}
 			OutText += " }";
 		}
-		else if ( InValue.IsObject() )
+		else if (InValue.IsObject())
 		{
 			OutText += "{}";
 		}
@@ -160,22 +160,22 @@ namespace
 
 	void WriteArray(std::string& OutText, const JsonValue::Array& InItems, const int InDepth, const bool bInInline)
 	{
-		if ( InItems.IsEmpty() )
+		if (InItems.IsEmpty())
 		{
 			OutText += "[]";
 			return;
 		}
 		OutText += bInInline ? "[" : "[\n";
-		for ( size_t Index = 0; Index < InItems.Size(); ++Index )
+		for (size_t Index = 0; Index < InItems.Size(); ++Index)
 		{
-			if ( !bInInline )
+			if (!bInInline)
 			{
 				WriteIndent(OutText, InDepth + 1);
 			}
 			WriteValue(OutText, InItems[Index], InDepth + 1, false);
 			OutText += Index + 1 < InItems.Size() ? (bInInline ? ", " : ",\n") : "";
 		}
-		if ( !bInInline )
+		if (!bInInline)
 		{
 			OutText += '\n';
 			WriteIndent(OutText, InDepth);
@@ -185,7 +185,7 @@ namespace
 
 	void WriteObject(std::string& OutText, const JsonValue::Object& InMembers, const int InDepth, const bool bInInline, const bool bInLevel)
 	{
-		if ( InMembers.IsEmpty() )
+		if (InMembers.IsEmpty())
 		{
 			OutText += "{}";
 			return;
@@ -193,9 +193,9 @@ namespace
 		const auto Ordered = OrderMembers(InMembers, bInLevel);
 
 		OutText += bInInline ? "{ " : "{\n";
-		for ( size_t Index = 0; Index < Ordered.Size(); ++Index )
+		for (size_t Index = 0; Index < Ordered.Size(); ++Index)
 		{
-			if ( !bInInline )
+			if (!bInInline)
 			{
 				WriteIndent(OutText, InDepth + 1);
 			}
@@ -204,7 +204,7 @@ namespace
 			WriteValue(OutText, *Ordered[Index].Value, InDepth + 1, bInLevel && (Ordered[Index].Key == RowsKey || Ordered[Index].Key == GroundKey));
 			OutText += Index + 1 < Ordered.Size() ? (bInInline ? ", " : ",\n") : "";
 		}
-		if ( bInInline )
+		if (bInInline)
 		{
 			OutText += " }";
 			return;
@@ -216,7 +216,7 @@ namespace
 
 	void WriteValue(std::string& OutText, const JsonValue& InValue, const int InDepth, const bool bInForceLines)
 	{
-		switch ( InValue.GetType() )
+		switch (InValue.GetType())
 		{
 			case JsonValue::Type::Null: OutText += "null"; break;
 			case JsonValue::Type::Bool: OutText += InValue.AsBool() ? "true" : "false"; break;
@@ -242,7 +242,7 @@ bool LevelJsonWriter::IsKnownKey(const std::string_view InKey)
 std::string LevelJsonWriter::Write(const JsonValue& InRoot)
 {
 	std::string Text;
-	if ( InRoot.IsObject() )
+	if (InRoot.IsObject())
 	{
 		WriteObject(Text, InRoot.GetMembers(), 0, false, true);
 	}
@@ -265,30 +265,30 @@ JsonValue LevelJsonWriter::FromFloat(const float InValue)
 
 JsonValue LevelJsonWriter::FromNode(const IConfigNode& InNode)
 {
-	if ( const std::optional<bool> Flag = InNode.ReadBool() )
+	if (const std::optional<bool> Flag = InNode.ReadBool())
 	{
 		return JsonValue(*Flag);
 	}
-	if ( const std::optional<double> Number = InNode.ReadNumber() )
+	if (const std::optional<double> Number = InNode.ReadNumber())
 	{
 		const bool bIntegral = std::floor(*Number) == *Number && std::fabs(*Number) < MaxIntegral;
 		return bIntegral ? JsonValue(static_cast<int>(*Number)) : JsonValue(*Number);
 	}
-	if ( const std::optional<std::string> Text = InNode.ReadString() )
+	if (const std::optional<std::string> Text = InNode.ReadString())
 	{
 		return JsonValue(*Text);
 	}
-	if ( InNode.GetItemCount() > 0 )
+	if (InNode.GetItemCount() > 0)
 	{
 		JsonValue::Array Items;
-		for ( size_t Index = 0; Index < InNode.GetItemCount(); ++Index )
+		for (size_t Index = 0; Index < InNode.GetItemCount(); ++Index)
 		{
 			Items.PushBack(FromNode(*InNode.GetItem(Index)));
 		}
 		return JsonValue(std::move(Items));
 	}
 	JsonValue::Object Members;
-	for ( const std::string& Key : InNode.GetKeys() )
+	for (const std::string& Key : InNode.GetKeys())
 	{
 		Members.InsertOrAssign(Key, FromNode(*InNode.FindChild(Key)));
 	}

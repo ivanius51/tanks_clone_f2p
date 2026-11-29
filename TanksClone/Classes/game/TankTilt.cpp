@@ -38,12 +38,12 @@ TankTiltSettings TankTiltSettings::Load()
 {
 	TankTiltSettings Result;
 	const model::IConfigNode* const Node = config_refs::GetConfig(ids::configs::TankLook).FindChild("tilt");
-	if ( !Node )
+	if (!Node)
 	{
 		return Result;
 	}
 	Result.bEnabled = Node->GetValueOr("enabled", Result.bEnabled);
-	if ( const model::IConfigNode* const Color = Node->FindChild("wall_color") )
+	if (const model::IConfigNode* const Color = Node->FindChild("wall_color"))
 	{
 		Result.WallColor = ReadColor(*Color);
 	}
@@ -74,7 +74,7 @@ cocos2d::Mat4 TankTilt::MakeSquash(const cocos2d::Size& InSize, const float InRo
 
 void TankTilt::Update(cocos2d::Sprite& InHull, const model::DepthLookSettings& InDepth, const float InTileSize) const
 {
-	if ( !Settings.bEnabled )
+	if (!Settings.bEnabled)
 	{
 		return;
 	}
@@ -101,7 +101,7 @@ void TankTilt::Update(cocos2d::Sprite& InHull, const model::DepthLookSettings& I
 
 cocos2d::Vec2 TankTilt::ScreenMuzzle(const cocos2d::Sprite& InHull, const cocos2d::Vec2& InMuzzle, const model::DepthLookSettings& InDepth, const float InTileSize) const
 {
-	if ( !Settings.bEnabled )
+	if (!Settings.bEnabled)
 	{
 		return InMuzzle;
 	}
@@ -116,13 +116,13 @@ cocos2d::Vec2 TankTilt::ScreenMuzzle(const cocos2d::Sprite& InHull, const cocos2
 void TankTilt::Clear(cocos2d::Sprite& InHull) const
 {
 	InHull.setAdditionalTransform(nullptr);
-	if ( cocos2d::Node* const Turret = InHull.getChildByName(TurretName) )
+	if (cocos2d::Node* const Turret = InHull.getChildByName(TurretName))
 	{
 		Turret->setAdditionalTransform(nullptr);
 	}
 	InHull.removeChildByName(TurretShadowName);
 	InHull.removeChildByName(std::string(WallPrefix) + HullPieceName);
-	for ( const char* const TrackName : TrackNames )
+	for (const char* const TrackName : TrackNames)
 	{
 		InHull.removeChildByName(std::string(WallPrefix) + TrackName);
 	}
@@ -131,7 +131,7 @@ void TankTilt::Clear(cocos2d::Sprite& InHull) const
 cocos2d::Sprite& TankTilt::EnsureWallPiece(cocos2d::Sprite& InHull, const std::string& InName) const
 {
 	const std::string Name = WallPrefix + InName;
-	if ( cocos2d::Sprite* const Existing = static_cast<cocos2d::Sprite*>(InHull.getChildByName(Name)) )
+	if (cocos2d::Sprite* const Existing = static_cast<cocos2d::Sprite*>(InHull.getChildByName(Name)))
 	{
 		return *Existing;
 	}
@@ -148,10 +148,10 @@ void TankTilt::UpdateWall(cocos2d::Sprite& InHull, const cocos2d::Vec2& InWallOf
 	cocos2d::Sprite& Hull = EnsureWallPiece(InHull, HullPieceName);
 	Hull.setSpriteFrame(InHull.getSpriteFrame());
 	Hull.setPosition(InWallOffset);
-	for ( const char* const TrackName : TrackNames )
+	for (const char* const TrackName : TrackNames)
 	{
 		cocos2d::Sprite* const Track = static_cast<cocos2d::Sprite*>(InHull.getChildByName(TrackName));
-		if ( !Track )
+		if (!Track)
 		{
 			continue;
 		}
@@ -164,7 +164,7 @@ void TankTilt::UpdateWall(cocos2d::Sprite& InHull, const cocos2d::Vec2& InWallOf
 void TankTilt::UpdateTurret(cocos2d::Sprite& InHull, const cocos2d::Vec2& InRaise, const cocos2d::Vec2& InShadowDrop, const model::SceneLight& InLight) const
 {
 	cocos2d::Sprite* const Turret = static_cast<cocos2d::Sprite*>(InHull.getChildByName(TurretName));
-	if ( !Turret )
+	if (!Turret)
 	{
 		return;
 	}
@@ -173,7 +173,7 @@ void TankTilt::UpdateTurret(cocos2d::Sprite& InHull, const cocos2d::Vec2& InRais
 	Turret->setAdditionalTransform(&Lift);
 
 	cocos2d::Sprite* Shadow = static_cast<cocos2d::Sprite*>(InHull.getChildByName(TurretShadowName));
-	if ( !Shadow )
+	if (!Shadow)
 	{
 		Shadow = cocos2d::Sprite::create();
 		Shadow->setName(TurretShadowName);

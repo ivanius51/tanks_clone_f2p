@@ -55,11 +55,11 @@ void TankAi::Update(const float InDelta)
 {
 	ThinkTimer -= InDelta;
 	const Tank* const Player = AiQueries::FindVisiblePlayer(Owner);
-	if ( HasFeature(model::AiFeature::AntiCamp) && Player && Player->GetVisualNode() )
+	if (HasFeature(model::AiFeature::AntiCamp) && Player && Player->GetVisualNode())
 	{
 		Camp.Update(view::cocos::FromCocos(Player->GetVisualNode()->getPosition()), InDelta);
 	}
-	if ( ThinkTimer <= 0.0f )
+	if (ThinkTimer <= 0.0f)
 	{
 		ChooseDirection();
 		ThinkTimer = model::GameRandom().Float(Settings.GetThinkIntervalMin(), Settings.GetThinkIntervalMax());
@@ -70,7 +70,7 @@ void TankAi::Update(const float InDelta)
 	ApplyPendingCommand(InDelta);
 	TryToShoot(InDelta);
 
-	if ( RollChance(Settings.GetSecondaryAbilityRate() * InDelta) )
+	if (RollChance(Settings.GetSecondaryAbilityRate() * InDelta))
 	{
 		Owner.UseSecondaryAbility();
 	}
@@ -122,47 +122,47 @@ void TankAi::ChooseDirection()
 	const Tank* Player = AiQueries::FindVisiblePlayer(Owner);
 	const bool bCanFocus = Settings.GetFocusOnPlayerChance() > 0.0f && Player && Player->GetVisualNode() && Owner.GetVisualNode();
 	const ECommandType GuardMove = HasFeature(model::AiFeature::GuardDrops) ? GuardDropMove() : ECommandType::Undefined;
-	if ( bCanFocus && HasFeature(model::AiFeature::Retreat) && model::AiTactics::ShouldRetreat(GetHealthShare(), Settings.GetRetreatHealth()) )
+	if (bCanFocus && HasFeature(model::AiFeature::Retreat) && model::AiTactics::ShouldRetreat(GetHealthShare(), Settings.GetRetreatHealth()))
 	{
 		Command = AiQueries::MoveAlongMajorAxis(Owner.GetVisualNode()->getPosition() - Player->GetVisualNode()->getPosition());
 		Tactic = model::AiTactic::Retreat;
 	}
-	else if ( GuardMove != ECommandType::Undefined )
+	else if (GuardMove != ECommandType::Undefined)
 	{
 		Command = GuardMove;
 		Tactic = model::AiTactic::GuardDrop;
 	}
-	else if ( const Wall* const Base = HasFeature(model::AiFeature::AttackBase) && !IsPlayerCamping() && Owner.GetVisualNode()
-		&& RollChance(Settings.GetBaseFocusChance()) ? AiQueries::FindBase() : nullptr )
+	else if (const Wall* const Base = HasFeature(model::AiFeature::AttackBase) && !IsPlayerCamping() && Owner.GetVisualNode()
+		&& RollChance(Settings.GetBaseFocusChance()) ? AiQueries::FindBase() : nullptr)
 	{
 		Command = HeadFor(Base->GetVisualNode()->getPosition());
 		Tactic = model::AiTactic::AttackBase;
 	}
-	else if ( bCanFocus && (IsPlayerCamping() || RollChance(Settings.GetFocusOnPlayerChance())) )
+	else if (bCanFocus && (IsPlayerCamping() || RollChance(Settings.GetFocusOnPlayerChance())))
 	{
 		const cocos2d::Vec2 PlayerPosition = Player->GetVisualNode()->getPosition();
 		const cocos2d::Vec2 ToPlayer = PlayerPosition - Owner.GetVisualNode()->getPosition();
 		bool bFlank = HasFeature(model::AiFeature::Flank) && RollChance(Settings.GetFlankChance());
 		Tactic = bFlank ? model::AiTactic::Flank : model::AiTactic::Chase;
-		if ( HasFeature(model::AiFeature::Group) )
+		if (HasFeature(model::AiFeature::Group))
 		{
 			bFlank = !IsGroupPinner(PlayerPosition);
 			Tactic = bFlank ? model::AiTactic::Flank : model::AiTactic::Pin;
 		}
-		if ( IsPlayerCamping() && !bFlank )
+		if (IsPlayerCamping() && !bFlank)
 		{
 			Tactic = model::AiTactic::HuntCamper;
 		}
 		Command = bFlank ? AiQueries::MoveAlongMinorAxis(ToPlayer) : HeadFor(PlayerPosition);
 	}
 
-	if ( bCanFocus && HasFeature(model::AiFeature::FakeTurn) && RollChance(Settings.GetFakeTurnChance()) )
+	if (bCanFocus && HasFeature(model::AiFeature::FakeTurn) && RollChance(Settings.GetFakeTurnChance()))
 	{
 		Command = FakeTurn(Command);
 	}
 
 	// After being blocked do not push into the same wall again.
-	if ( Command == LastCommand && Owner.IsBlocked() )
+	if (Command == LastCommand && Owner.IsBlocked())
 	{
 		Command = AiQueries::RandomMove();
 	}
@@ -210,17 +210,17 @@ ECommandType TankAi::GuardDropMove() const
 	float NearestDistance = Settings.GetGuardRange();
 	GameContext::Get<ObjectsFactory>().ForEachObject<Bonus>([&](Bonus& InPickup)
 	{
-		if ( !InPickup.IsDestroying() && InPickup.GetVisualNode() )
+		if (!InPickup.IsDestroying() && InPickup.GetVisualNode())
 		{
 			const float Distance = InPickup.GetVisualNode()->getPosition().distance(Position);
-			if ( Distance < NearestDistance )
+			if (Distance < NearestDistance)
 			{
 				Nearest = &InPickup;
 				NearestDistance = Distance;
 			}
 		}
 	});
-	if ( !Nearest || NearestDistance <= Settings.GetGuardRadius() )
+	if (!Nearest || NearestDistance <= Settings.GetGuardRadius())
 	{
 		return Nearest ? AiQueries::RandomMove() : ECommandType::Undefined;
 	}
@@ -233,8 +233,8 @@ bool TankAi::IsGroupPinner(const cocos2d::Vec2& InPlayerPosition) const
 	TArray<float> Others;
 	GameContext::Get<ObjectsFactory>().ForEachObject<Tank>([&](Tank& InTank)
 	{
-		if ( &InTank != &Owner && !InTank.IsDestroying() && InTank.GetTeam() == Owner.GetTeam() && InTank.GetVisualNode()
-			&& InTank.GetAi() && InTank.GetAi()->HasFeature(model::AiFeature::Group) )
+		if (&InTank != &Owner && !InTank.IsDestroying() && InTank.GetTeam() == Owner.GetTeam() && InTank.GetVisualNode()
+			&& InTank.GetAi() && InTank.GetAi()->HasFeature(model::AiFeature::Group))
 		{
 			Others.EmplaceBack(InTank.GetVisualNode()->getPosition().distance(InPlayerPosition));
 		}
@@ -250,7 +250,7 @@ float TankAi::GetHealthShare() const
 cocos2d::Vec2 TankAi::AimPoint(const Tank& InPlayer) const
 {
 	const cocos2d::Vec2 Target = InPlayer.GetVisualNode()->getPosition();
-	if ( !HasFeature(model::AiFeature::LeadShots) || !InPlayer.IsRunning() || Owner.GetActiveWeapon().BulletConfig.IsEmpty() )
+	if (!HasFeature(model::AiFeature::LeadShots) || !InPlayer.IsRunning() || Owner.GetActiveWeapon().BulletConfig.IsEmpty())
 	{
 		return Target;
 	}
@@ -264,14 +264,14 @@ cocos2d::Vec2 TankAi::AimPoint(const Tank& InPlayer) const
 void TankAi::TryToTakeCover()
 {
 	const Tank* const Player = AiQueries::FindVisiblePlayer(Owner);
-	if ( !HasFeature(model::AiFeature::Cover) || DodgeTimer > 0.0f || Owner.GetReloadRemaining() <= 0.0f
-		|| !Player || !Player->GetVisualNode() || !Owner.GetVisualNode() )
+	if (!HasFeature(model::AiFeature::Cover) || DodgeTimer > 0.0f || Owner.GetReloadRemaining() <= 0.0f
+		|| !Player || !Player->GetVisualNode() || !Owner.GetVisualNode())
 	{
 		return;
 	}
 	const model::Vec2f Position = view::cocos::FromCocos(Owner.GetVisualNode()->getPosition());
 	const model::Vec2f Shooter = view::cocos::FromCocos(Player->GetVisualNode()->getPosition());
-	if ( !model::AiTactics::IsExposed(Position, Shooter, Settings.GetAimTolerance()) )
+	if (!model::AiTactics::IsExposed(Position, Shooter, Settings.GetAimTolerance()))
 	{
 		return;
 	}
@@ -288,7 +288,7 @@ ECommandType TankAi::FakeTurn(const ECommandType InCommand)
 	FakeTurnTactic = Tactic;
 	Tactic = model::AiTactic::FakeTurn;
 	const bool bFirst = RollChance(0.5f);
-	if ( IsVerticalMove(InCommand) )
+	if (IsVerticalMove(InCommand))
 	{
 		return bFirst ? ECommandType::MoveLeft : ECommandType::MoveRight;
 	}
@@ -297,12 +297,12 @@ ECommandType TankAi::FakeTurn(const ECommandType InCommand)
 
 void TankAi::UpdateFakeTurn(const float InDelta)
 {
-	if ( FakeTurnReturn == ECommandType::Undefined )
+	if (FakeTurnReturn == ECommandType::Undefined)
 	{
 		return;
 	}
 	FakeTurnTimer -= InDelta;
-	if ( FakeTurnTimer <= 0.0f )
+	if (FakeTurnTimer <= 0.0f)
 	{
 		ForceCommand(FakeTurnReturn);
 		FakeTurnReturn = ECommandType::Undefined;
@@ -321,7 +321,7 @@ void TankAi::TryToDodge(const float InDelta)
 {
 	DodgeTimer -= InDelta;
 	const cocos2d::Node* OwnerNode = Owner.GetVisualNode();
-	if ( !HasFeature(model::AiFeature::Dodge) || Settings.GetDodgeChance() <= 0.0f || DodgeTimer > 0.0f || !OwnerNode )
+	if (!HasFeature(model::AiFeature::Dodge) || Settings.GetDodgeChance() <= 0.0f || DodgeTimer > 0.0f || !OwnerNode)
 	{
 		return;
 	}
@@ -330,19 +330,19 @@ void TankAi::TryToDodge(const float InDelta)
 	const Bullet* Threat = nullptr;
 	GameContext::Get<ObjectsFactory>().ForEachObject<Bullet>([&](Bullet& InBullet)
 	{
-		if ( !Threat && !InBullet.IsDestroying() && InBullet.GetTeam() != Owner.GetTeam() && InBullet.GetVisualNode()
+		if (!Threat && !InBullet.IsDestroying() && InBullet.GetTeam() != Owner.GetTeam() && InBullet.GetVisualNode()
 			&& model::AiTactics::IsThreat(Position, Radius, view::cocos::FromCocos(InBullet.GetVisualNode()->getPosition()),
-				view::cocos::FromCocos(InBullet.GetVelocity()), Settings.GetDodgeLookahead()) )
+				view::cocos::FromCocos(InBullet.GetVelocity()), Settings.GetDodgeLookahead()))
 		{
 			Threat = &InBullet;
 		}
 	});
-	if ( !Threat )
+	if (!Threat)
 	{
 		return;
 	}
 	DodgeTimer = Settings.GetDodgeLookahead();
-	if ( !RollChance(Settings.GetDodgeChance()) )
+	if (!RollChance(Settings.GetDodgeChance()))
 	{
 		return;
 	}
@@ -362,7 +362,7 @@ bool TankAi::IsMovingVertically() const
 bool TankAi::IsNearCellCenter(const float InDelta) const
 {
 	const cocos2d::Node* OwnerNode = Owner.GetVisualNode();
-	if ( !OwnerNode || !Owner.HasBounds() )
+	if (!OwnerNode || !Owner.HasBounds())
 	{
 		return true;
 	}
@@ -375,7 +375,7 @@ bool TankAi::IsNearCellCenter(const float InDelta) const
 
 void TankAi::ApplyPendingCommand(const float InDelta)
 {
-	if ( PendingCommand == ECommandType::Undefined )
+	if (PendingCommand == ECommandType::Undefined)
 	{
 		return;
 	}
@@ -384,7 +384,7 @@ void TankAi::ApplyPendingCommand(const float InDelta)
 	const bool bMovingVertically = IsMovingVertically();
 	const bool bTurnsAcross = Owner.IsRunning()
 		&& ((IsVerticalMove(PendingCommand) && !bMovingVertically) || (IsHorizontalMove(PendingCommand) && bMovingVertically));
-	if ( bTurnsAcross && !Owner.IsBlocked() && PendingTime < Settings.GetMaxTurnWait() && !IsNearCellCenter(InDelta) )
+	if (bTurnsAcross && !Owner.IsBlocked() && PendingTime < Settings.GetMaxTurnWait() && !IsNearCellCenter(InDelta))
 	{
 		return;
 	}
@@ -396,7 +396,7 @@ void TankAi::ApplyPendingCommand(const float InDelta)
 void TankAi::TryToShoot(const float InDelta)
 {
 	const cocos2d::Node* OwnerNode = Owner.GetVisualNode();
-	if ( !OwnerNode )
+	if (!OwnerNode)
 	{
 		return;
 	}
@@ -410,21 +410,21 @@ void TankAi::TryToShoot(const float InDelta)
 	};
 
 	const Tank* Player = AiQueries::FindVisiblePlayer(Owner);
-	if ( Player && Player->GetVisualNode() )
+	if (Player && Player->GetVisualNode())
 	{
 		bShoot = bShoot || IsInLineOfFire(AimPoint(*Player));
 	}
-	if ( HasFeature(model::AiFeature::AttackBase) )
+	if (HasFeature(model::AiFeature::AttackBase))
 	{
 		const Wall* const Base = AiQueries::FindBase();
 		bShoot = bShoot || (Base && IsInLineOfFire(Base->GetVisualNode()->getPosition()));
 	}
-	if ( !bShoot && (Owner.IsBlocked() || RollChance(Settings.GetClearWayRate() * InDelta)) )
+	if (!bShoot && (Owner.IsBlocked() || RollChance(Settings.GetClearWayRate() * InDelta)))
 	{
 		bShoot = AiQueries::FindBreakableAhead(Owner, TileSize * Settings.GetClearWayTiles()) != nullptr;
 	}
 
-	if ( bShoot )
+	if (bShoot)
 	{
 		Owner.Shoot();
 	}

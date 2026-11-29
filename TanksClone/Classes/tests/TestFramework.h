@@ -35,7 +35,7 @@ public:
 
 	void Expect(const bool bInCondition, const std::string& InWhat)
 	{
-		if ( !bInCondition )
+		if (!bInCondition)
 		{
 			Failures.PushBack(InWhat);
 		}
@@ -44,7 +44,7 @@ public:
 	template <typename A, typename B>
 	void ExpectEqual(const A& InActual, const B& InExpected, std::string_view InWhat)
 	{
-		if ( !(InActual == InExpected) )
+		if (!(InActual == InExpected))
 		{
 			std::ostringstream Message;
 			Message << InWhat << ": expected " << InExpected << ", got " << InActual;
@@ -54,7 +54,7 @@ public:
 
 	void ExpectNear(const float InActual, const float InExpected, const float InTolerance, std::string_view InWhat)
 	{
-		if ( InActual < InExpected - InTolerance || InActual > InExpected + InTolerance )
+		if (InActual < InExpected - InTolerance || InActual > InExpected + InTolerance)
 		{
 			std::ostringstream Message;
 			Message << InWhat << ": expected " << InExpected << " +-" << InTolerance << ", got " << InActual;

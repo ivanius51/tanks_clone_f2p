@@ -24,17 +24,17 @@ void EditorToolController::Select(const EditorCell& InCell)
 
 TUniquePtr<EditorCommand> EditorToolController::Click(const EditorDocument& InDocument, const EditorCell& InCell, const char InPaletteTile)
 {
-	if ( !InDocument.IsInside(InCell) )
+	if (!InDocument.IsInside(InCell))
 	{
 		return nullptr;
 	}
 	const char Current = InDocument.GetTile(InCell);
 	const bool bOccupied = Current != EditorDocument::EmptyTile;
 
-	switch ( Tool )
+	switch (Tool)
 	{
 	case EditorTool::Select:
-		if ( bOccupied )
+		if (bOccupied)
 		{
 			Select(InCell);
 		}
@@ -45,11 +45,11 @@ TUniquePtr<EditorCommand> EditorToolController::Click(const EditorDocument& InDo
 		return nullptr;
 
 	case EditorTool::Place:
-		if ( Current == InPaletteTile )
+		if (Current == InPaletteTile)
 		{
 			return nullptr;
 		}
-		if ( InPaletteTile == EditorDocument::EmptyTile )
+		if (InPaletteTile == EditorDocument::EmptyTile)
 		{
 			return MakeUnique<RemoveTileCommand>(InCell);
 		}
@@ -59,9 +59,9 @@ TUniquePtr<EditorCommand> EditorToolController::Click(const EditorDocument& InDo
 		return bOccupied ? MakeUnique<RemoveTileCommand>(InCell) : nullptr;
 
 	case EditorTool::Move:
-		if ( !bMovePending )
+		if (!bMovePending)
 		{
-			if ( bOccupied )
+			if (bOccupied)
 			{
 				Select(InCell);
 				bMovePending = true;
@@ -69,7 +69,7 @@ TUniquePtr<EditorCommand> EditorToolController::Click(const EditorDocument& InDo
 			return nullptr;
 		}
 		bMovePending = false;
-		if ( InCell == Selection )
+		if (InCell == Selection)
 		{
 			return nullptr;
 		}
@@ -84,7 +84,7 @@ TUniquePtr<EditorCommand> EditorToolController::Click(const EditorDocument& InDo
 
 bool EditorToolController::BeginMove(const EditorDocument& InDocument, const EditorCell& InCell)
 {
-	if ( !InDocument.IsInside(InCell) || InDocument.GetTile(InCell) == EditorDocument::EmptyTile )
+	if (!InDocument.IsInside(InCell) || InDocument.GetTile(InCell) == EditorDocument::EmptyTile)
 	{
 		return false;
 	}
@@ -101,11 +101,11 @@ TArray<EditorMenuItem> BuildEditorMenu(const EditorMenuContext& InContext)
 	{
 		Items.PushBack(EditorMenuItem{ InAction, bInEnabled, bInChecked, bInSeparatorBefore });
 	};
-	if ( InContext.bOnObject )
+	if (InContext.bOnObject)
 	{
 		Add(EditorMenuAction::GoToCategory, true, false, false);
 		Add(EditorMenuAction::Remove, true, false, false);
-		if ( InContext.bCanMove )
+		if (InContext.bCanMove)
 		{
 			Add(EditorMenuAction::MoveObject, true, false, false);
 		}
@@ -122,7 +122,7 @@ TArray<EditorMenuItem> BuildEditorMenu(const EditorMenuContext& InContext)
 
 std::string_view GetEditorMenuTextKey(const EditorMenuAction InAction)
 {
-	switch ( InAction )
+	switch (InAction)
 	{
 	case EditorMenuAction::GoToCategory:
 		return "EDITOR_GO_CATEGORY";
@@ -147,7 +147,7 @@ std::string_view GetEditorMenuTextKey(const EditorMenuAction InAction)
 
 bool GetToolOfAction(const EditorMenuAction InAction, EditorTool& OutTool)
 {
-	switch ( InAction )
+	switch (InAction)
 	{
 	case EditorMenuAction::ToolSelect:
 		OutTool = EditorTool::Select;
@@ -168,7 +168,7 @@ bool GetToolOfAction(const EditorMenuAction InAction, EditorTool& OutTool)
 
 std::string_view GetHistoryTextKey(const EditorCommandKind InKind)
 {
-	switch ( InKind )
+	switch (InKind)
 	{
 	case EditorCommandKind::Add:
 		return "EDITOR_HISTORY_ADD";

@@ -17,7 +17,7 @@ namespace
 
 ShadowLayer& ShadowLayer::Ensure(cocos2d::Node& InParent)
 {
-	if ( ShadowLayer* const Existing = Find(InParent) )
+	if (ShadowLayer* const Existing = Find(InParent))
 	{
 		return *Existing;
 	}
@@ -41,11 +41,11 @@ ShadowLayer* ShadowLayer::GetCurrent()
 
 ShadowLayer::~ShadowLayer()
 {
-	if ( GCurrent == this )
+	if (GCurrent == this)
 	{
 		GCurrent = nullptr;
 	}
-	if ( Target )
+	if (Target)
 	{
 		Target->release();
 		Display->release();
@@ -65,7 +65,7 @@ void ShadowLayer::onEnter()
 
 void ShadowLayer::onExit()
 {
-	if ( GCurrent == this )
+	if (GCurrent == this)
 	{
 		GCurrent = nullptr;
 	}
@@ -77,7 +77,7 @@ void ShadowLayer::onExit()
 void ShadowLayer::Register(cocos2d::Sprite& InShadow, cocos2d::Node& InOwner)
 {
 	InShadow.setVisible(false);
-	if ( !IsRegistered(InShadow) )
+	if (!IsRegistered(InShadow))
 	{
 		Shadows.pushBack(&InShadow);
 		Owners.pushBack(&InOwner);
@@ -87,7 +87,7 @@ void ShadowLayer::Register(cocos2d::Sprite& InShadow, cocos2d::Node& InOwner)
 void ShadowLayer::Unregister(cocos2d::Sprite& InShadow)
 {
 	const ssize_t Index = Shadows.getIndex(&InShadow);
-	if ( Index >= 0 )
+	if (Index >= 0)
 	{
 		Shadows.erase(Index);
 		Owners.erase(Index);
@@ -101,10 +101,10 @@ bool ShadowLayer::IsRegistered(const cocos2d::Sprite& InShadow) const
 
 void ShadowLayer::DropOrphans()
 {
-	for ( ssize_t Index = Shadows.size() - 1; Index >= 0; --Index )
+	for (ssize_t Index = Shadows.size() - 1; Index >= 0; --Index)
 	{
 		cocos2d::Sprite* const Shadow = Shadows.at(Index);
-		if ( !Shadow->getParent() || !Shadow->getParent()->isRunning() || !Owners.at(Index)->isRunning() )
+		if (!Shadow->getParent() || !Shadow->getParent()->isRunning() || !Owners.at(Index)->isRunning())
 		{
 			Shadows.erase(Index);
 			Owners.erase(Index);
@@ -116,11 +116,11 @@ void ShadowLayer::EnsureTarget(const float InScale)
 {
 	const cocos2d::Size Window = cocos2d::Director::getInstance()->getWinSize();
 	const cocos2d::Size Wanted(std::max(1.0f, std::floor(Window.width * InScale)), std::max(1.0f, std::floor(Window.height * InScale)));
-	if ( Target && TargetSize.equals(Wanted) )
+	if (Target && TargetSize.equals(Wanted))
 	{
 		return;
 	}
-	if ( Target )
+	if (Target)
 	{
 		Target->release();
 		Display->release();
@@ -144,7 +144,7 @@ void ShadowLayer::visit(cocos2d::Renderer* const InRenderer, const cocos2d::Mat4
 	DropOrphans();
 	DepthLook& Depth = GameContext::Get<DepthLook>();
 	const float Opacity = Depth.GetSettings().GetLight().GetShadowOpacity();
-	if ( Shadows.empty() || !isVisible() || !Depth.IsShadowEnabled() || Opacity <= 0.0f )
+	if (Shadows.empty() || !isVisible() || !Depth.IsShadowEnabled() || Opacity <= 0.0f)
 	{
 		return;
 	}
@@ -161,10 +161,10 @@ void ShadowLayer::visit(cocos2d::Renderer* const InRenderer, const cocos2d::Mat4
 	};
 	InRenderer->addCommand(&ClipOffCommand);
 	Target->beginWithClear(0.0f, 0.0f, 0.0f, 0.0f);
-	for ( ssize_t Index = 0; Index < Shadows.size(); ++Index )
+	for (ssize_t Index = 0; Index < Shadows.size(); ++Index)
 	{
 		cocos2d::Sprite* const Shadow = Shadows.at(Index);
-		if ( !Owners.at(Index)->isVisible() )
+		if (!Owners.at(Index)->isVisible())
 		{
 			continue;
 		}
@@ -176,11 +176,11 @@ void ShadowLayer::visit(cocos2d::Renderer* const InRenderer, const cocos2d::Mat4
 	ClipRestoreCommand.init(getGlobalZOrder());
 	ClipRestoreCommand.func = [this]()
 	{
-		if ( bScissorWasOn )
+		if (bScissorWasOn)
 		{
 			glEnable(GL_SCISSOR_TEST);
 		}
-		if ( bStencilWasOn )
+		if (bStencilWasOn)
 		{
 			glEnable(GL_STENCIL_TEST);
 		}

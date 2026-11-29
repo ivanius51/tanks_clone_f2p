@@ -163,10 +163,10 @@ namespace
 	// The file of the texture set chosen now; the SD file when the HD one is missing.
 	std::string ChoosePath(const std::string& InSdPath)
 	{
-		for ( int Level = static_cast<int>(GetTextureQuality()); Level > 0; --Level )
+		for (int Level = static_cast<int>(GetTextureQuality()); Level > 0; --Level)
 		{
 			const std::string Path = MapAtlasPath(InSdPath, static_cast<ETextureQuality>(Level), GetTextureQualityConfig());
-			if ( cocos2d::FileUtils::getInstance()->isFileExist(Path) )
+			if (cocos2d::FileUtils::getInstance()->isFileExist(Path))
 			{
 				return Path;
 			}

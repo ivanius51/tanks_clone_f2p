@@ -24,11 +24,11 @@ namespace
 	TArray<std::string> ReadList(const model::IConfigNode& InNode, const std::string_view InKey)
 	{
 		TArray<std::string> Result;
-		if ( const model::IConfigNode* const List = InNode.FindChild(InKey) )
+		if (const model::IConfigNode* const List = InNode.FindChild(InKey))
 		{
-			for ( size_t Index = 0; Index < List->GetItemCount(); ++Index )
+			for (size_t Index = 0; Index < List->GetItemCount(); ++Index)
 			{
-				if ( const std::optional<std::string> Id = List->GetItem(Index)->ReadString() )
+				if (const std::optional<std::string> Id = List->GetItem(Index)->ReadString())
 				{
 					Result.PushBack(*Id);
 				}
@@ -47,7 +47,7 @@ MusicManager::~MusicManager()
 void MusicManager::Init()
 {
 	model::MusicSettings Settings;
-	if ( const model::IConfigNode* const Node = config_refs::FindChild(ids::configs::Music, "music") )
+	if (const model::IConfigNode* const Node = config_refs::FindChild(ids::configs::Music, "music"))
 	{
 		Settings.MenuTracks = ReadList(*Node, "menu");
 		Settings.CalmTracks = ReadList(*Node, "calm");
@@ -66,7 +66,7 @@ void MusicManager::Init()
 
 void MusicManager::Request(const model::MusicMood InMood, const bool bInNewTrack)
 {
-	if ( Director )
+	if (Director)
 	{
 		Director->Request(InMood, bInNewTrack);
 	}
@@ -74,7 +74,7 @@ void MusicManager::Request(const model::MusicMood InMood, const bool bInNewTrack
 
 void MusicManager::PlayTrack(const std::string& InTrack)
 {
-	if ( Director )
+	if (Director)
 	{
 		Director->PlayTrack(InTrack);
 	}
@@ -109,13 +109,13 @@ float MusicManager::GetVolume() const
 
 void MusicManager::Update(const float InDelta)
 {
-	if ( !Director )
+	if (!Director)
 	{
 		return;
 	}
 	Director->Update(InDelta);
 	const float Master = GameContext::Get<AudioManager>().IsEnabled() ? Volume * (bPaused ? PausedVolume : 1.0f) : 0.0f;
-	if ( Master <= 0.0f )
+	if (Master <= 0.0f)
 	{
 		StopAll();
 		return;
@@ -125,7 +125,7 @@ void MusicManager::Update(const float InDelta)
 	Tracks.Erase(std::remove_if(Tracks.begin(), Tracks.end(), [&](const Playing& InPlaying)
 	{
 		const bool bWanted = InPlaying.Track == Current.Track || InPlaying.Track == Previous.Track;
-		if ( !bWanted )
+		if (!bWanted)
 		{
 			GameContext::Get().GetAudioOutput().StopLoop(InPlaying.Id);
 		}
@@ -143,7 +143,7 @@ const std::string& MusicManager::GetCurrentTrack() const
 
 void MusicManager::Sync(const model::MusicVoice& InVoice, const float InMaster)
 {
-	if ( InVoice.Track.empty() )
+	if (InVoice.Track.empty())
 	{
 		return;
 	}
@@ -151,14 +151,14 @@ void MusicManager::Sync(const model::MusicVoice& InVoice, const float InMaster)
 	const bool bMenuTrack = std::find(MenuTracks.begin(), MenuTracks.end(), InVoice.Track) != MenuTracks.end();
 	const float Loudness = InVoice.Volume * InMaster * (bMenuTrack ? MenuVolume : 1.0f);
 	const auto Found = std::find_if(Tracks.begin(), Tracks.end(), [&](const Playing& InPlaying) { return InPlaying.Track == InVoice.Track; });
-	if ( Found != Tracks.end() )
+	if (Found != Tracks.end())
 	{
 		Output.SetLoopVolume(Found->Id, Loudness);
 		return;
 	}
 	const std::string Path = TrackPath(InVoice.Track);
 	const int Id = Path.empty() ? -1 : Output.PlayLoop(Path, Loudness);
-	if ( Id >= 0 )
+	if (Id >= 0)
 	{
 		Tracks.PushBack({ InVoice.Track, Id });
 	}
@@ -166,7 +166,7 @@ void MusicManager::Sync(const model::MusicVoice& InVoice, const float InMaster)
 
 void MusicManager::StopAll()
 {
-	for ( const Playing& Track : Tracks )
+	for (const Playing& Track : Tracks)
 	{
 		GameContext::Get().GetAudioOutput().StopLoop(Track.Id);
 	}

@@ -22,13 +22,13 @@ bool EditorPalette::FromConfig(const IConfigNode& InNode, const LevelLegend& InL
 	PointNames.Clear();
 	Errors.Clear();
 
-	if ( const IConfigNode* const TabsNode = InNode.FindChild("tabs") )
+	if (const IConfigNode* const TabsNode = InNode.FindChild("tabs"))
 	{
-		for ( std::size_t Index = 0; Index < TabsNode->GetItemCount(); ++Index )
+		for (std::size_t Index = 0; Index < TabsNode->GetItemCount(); ++Index)
 		{
 			const IConfigNode* const TabNode = TabsNode->GetItem(Index);
 			EditorTab Tab;
-			if ( !TabNode->TryRead("id", Tab.Id) || Tab.Id.empty() )
+			if (!TabNode->TryRead("id", Tab.Id) || Tab.Id.empty())
 			{
 				Errors.PushBack("a tab without an id");
 				continue;
@@ -40,23 +40,23 @@ bool EditorPalette::FromConfig(const IConfigNode& InNode, const LevelLegend& InL
 		}
 	}
 
-	if ( const IConfigNode* const EntriesNode = InNode.FindChild("entries") )
+	if (const IConfigNode* const EntriesNode = InNode.FindChild("entries"))
 	{
-		for ( std::size_t Index = 0; Index < EntriesNode->GetItemCount(); ++Index )
+		for (std::size_t Index = 0; Index < EntriesNode->GetItemCount(); ++Index)
 		{
 			EditorPaletteEntry Entry;
-			if ( ReadEntry(*EntriesNode->GetItem(Index), InLegend, InFindConfig, Entry) )
+			if (ReadEntry(*EntriesNode->GetItem(Index), InLegend, InFindConfig, Entry))
 			{
 				Entries.PushBack(Entry);
 			}
 		}
 	}
 
-	if ( const IConfigNode* const NamesNode = InNode.FindChild("point_names") )
+	if (const IConfigNode* const NamesNode = InNode.FindChild("point_names"))
 	{
-		for ( std::size_t Index = 0; Index < NamesNode->GetItemCount(); ++Index )
+		for (std::size_t Index = 0; Index < NamesNode->GetItemCount(); ++Index)
 		{
-			if ( const std::optional<std::string> Name = NamesNode->GetItem(Index)->ReadString(); Name && !Name->empty() )
+			if (const std::optional<std::string> Name = NamesNode->GetItem(Index)->ReadString(); Name && !Name->empty())
 			{
 				PointNames.PushBack(*Name);
 			}
@@ -70,11 +70,11 @@ bool EditorPalette::FromConfig(const IConfigNode& InNode, const LevelLegend& InL
 void EditorPalette::AddPointEntries()
 {
 	std::size_t PointsTab = 0;
-	if ( !FindTab(PointsTabId, PointsTab) || Tabs[PointsTab].Layer != PaletteLayer::Points )
+	if (!FindTab(PointsTabId, PointsTab) || Tabs[PointsTab].Layer != PaletteLayer::Points)
 	{
 		return;
 	}
-	for ( const std::string& Name : PointNames )
+	for (const std::string& Name : PointNames)
 	{
 		EditorPaletteEntry Entry;
 		Entry.Tab = PointsTab;
@@ -94,22 +94,22 @@ bool EditorPalette::ReadEntry(const IConfigNode& InNode, const LevelLegend& InLe
 {
 	const std::string TabId = InNode.GetValueOr("tab", "");
 	const std::string Tile = InNode.GetValueOr("tile", "");
-	if ( Tile.size() != 1 )
+	if (Tile.size() != 1)
 	{
 		Errors.PushBack("entry with a bad tile '" + Tile + "'");
 		return false;
 	}
-	if ( !FindTab(TabId, OutEntry.Tab) )
+	if (!FindTab(TabId, OutEntry.Tab))
 	{
 		Errors.PushBack("entry '" + Tile + "' has an unknown tab '" + TabId + "'");
 		return false;
 	}
-	if ( Tabs[OutEntry.Tab].Layer == PaletteLayer::Floor )
+	if (Tabs[OutEntry.Tab].Layer == PaletteLayer::Floor)
 	{
 		return ReadFloorEntry(InNode, InLegend, Tile.front(), OutEntry);
 	}
 	const LegendEntry* const Legend = InLegend.Find(Tile.front());
-	if ( !Legend )
+	if (!Legend)
 	{
 		Errors.PushBack("entry '" + Tile + "' is not in the level legend");
 		return false;
@@ -117,16 +117,16 @@ bool EditorPalette::ReadEntry(const IConfigNode& InNode, const LevelLegend& InLe
 	OutEntry.Tile = Tile.front();
 	OutEntry.NameKey = InNode.GetValueOr("name", "");
 
-	if ( InNode.GetValueOr("icon", "") == EraseIcon )
+	if (InNode.GetValueOr("icon", "") == EraseIcon)
 	{
 		OutEntry.Icon = PaletteIcon::Erase;
 		return true;
 	}
 
-	if ( !Legend->Config.empty() )
+	if (!Legend->Config.empty())
 	{
 		const IConfigNode* const ObjectNode = InFindConfig ? InFindConfig(Legend->Config) : nullptr;
-		if ( !ObjectNode || !ObjectNode->TryRead("texture_path", OutEntry.Frame) )
+		if (!ObjectNode || !ObjectNode->TryRead("texture_path", OutEntry.Frame))
 		{
 			Errors.PushBack("entry '" + Tile + "': no texture in " + Legend->Config);
 			return false;
@@ -136,7 +136,7 @@ bool EditorPalette::ReadEntry(const IConfigNode& InNode, const LevelLegend& InLe
 		return true;
 	}
 
-	if ( Legend->Frame.empty() )
+	if (Legend->Frame.empty())
 	{
 		Errors.PushBack("entry '" + Tile + "' has no config or frame in the legend");
 		return false;
@@ -150,13 +150,13 @@ bool EditorPalette::ReadFloorEntry(const IConfigNode& InNode, const LevelLegend&
 {
 	OutEntry.Tile = InTile;
 	OutEntry.NameKey = InNode.GetValueOr("name", "");
-	if ( InTile == EraseTile )
+	if (InTile == EraseTile)
 	{
 		OutEntry.Icon = PaletteIcon::Erase;
 		return true;
 	}
 	const GroundEntry* const Ground = InLegend.FindGround(InTile);
-	if ( !Ground )
+	if (!Ground)
 	{
 		Errors.PushBack(std::string("floor entry '") + InTile + "' is not in the legend ground list");
 		return false;
@@ -168,9 +168,9 @@ bool EditorPalette::ReadFloorEntry(const IConfigNode& InNode, const LevelLegend&
 
 bool EditorPalette::FindTab(const std::string& InId, std::size_t& OutIndex) const
 {
-	for ( std::size_t Index = 0; Index < Tabs.Size(); ++Index )
+	for (std::size_t Index = 0; Index < Tabs.Size(); ++Index)
 	{
-		if ( Tabs[Index].Id == InId )
+		if (Tabs[Index].Id == InId)
 		{
 			OutIndex = Index;
 			return true;
@@ -182,9 +182,9 @@ bool EditorPalette::FindTab(const std::string& InId, std::size_t& OutIndex) cons
 TArray<std::size_t> EditorPalette::GetEntriesOfTab(const std::size_t InTab) const
 {
 	TArray<std::size_t> Result;
-	for ( std::size_t Index = 0; Index < Entries.Size(); ++Index )
+	for (std::size_t Index = 0; Index < Entries.Size(); ++Index)
 	{
-		if ( Entries[Index].Tab == InTab )
+		if (Entries[Index].Tab == InTab)
 		{
 			Result.PushBack(Index);
 		}
@@ -194,9 +194,9 @@ TArray<std::size_t> EditorPalette::GetEntriesOfTab(const std::size_t InTab) cons
 
 const EditorPaletteEntry* EditorPalette::FindByTile(const char InTile) const
 {
-	for ( const EditorPaletteEntry& Entry : Entries )
+	for (const EditorPaletteEntry& Entry : Entries)
 	{
-		if ( Entry.Tile == InTile )
+		if (Entry.Tile == InTile)
 		{
 			return &Entry;
 		}

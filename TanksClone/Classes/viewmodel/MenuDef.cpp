@@ -19,7 +19,7 @@ MenuItemDef MenuItemDef::FromConfig(const model::IConfigNode& InNode)
 	Result.Max = InNode.GetValueOr("max", 0.0f);
 	Result.Step = InNode.GetValueOr("step", 0.0f);
 	const model::IConfigNode* const OptionsNode = InNode.FindChild("options");
-	for ( std::size_t Index = 0; OptionsNode && Index < OptionsNode->GetItemCount(); ++Index )
+	for (std::size_t Index = 0; OptionsNode && Index < OptionsNode->GetItemCount(); ++Index)
 	{
 		Result.Options.PushBack(OptionsNode->GetItem(Index)->ReadString().value_or(""));
 	}
@@ -47,7 +47,7 @@ model::JsonValue MenuItemDef::ToConfig() const
 	model::JsonValue::Object Out;
 	const auto PutText = [&Out](const char* const InKey, const std::string& InValue)
 	{
-		if ( !InValue.empty() )
+		if (!InValue.empty())
 		{
 			Out[InKey] = model::JsonValue(InValue);
 		}
@@ -58,16 +58,16 @@ model::JsonValue MenuItemDef::ToConfig() const
 	PutText("options_source", OptionsSource);
 	PutText("off_text", OffText);
 	PutText("suffix", Suffix);
-	if ( !Options.IsEmpty() )
+	if (!Options.IsEmpty())
 	{
 		model::JsonValue::Array OptionsOut;
-		for ( const std::string& Current : Options )
+		for (const std::string& Current : Options)
 		{
 			OptionsOut.PushBack(model::JsonValue(Current));
 		}
 		Out["options"] = model::JsonValue(std::move(OptionsOut));
 	}
-	if ( Kind == "stepper" )
+	if (Kind == "stepper")
 	{
 		Out["min"] = model::JsonValue(static_cast<int>(Min));
 		Out["max"] = model::JsonValue(static_cast<int>(Max));
@@ -85,19 +85,19 @@ model::JsonValue MenuItemDef::ToConfig() const
 	PutText("section", Section);
 	PutText("description", Description);
 	PutText("container", Container);
-	if ( Width != 0.0f )
+	if (Width != 0.0f)
 	{
 		Out["width"] = model::JsonValue(static_cast<int>(Width));
 	}
-	if ( Height != 0.0f )
+	if (Height != 0.0f)
 	{
 		Out["height"] = model::JsonValue(static_cast<int>(Height));
 	}
-	if ( FontSize != 0.0f )
+	if (FontSize != 0.0f)
 	{
 		Out["font_size"] = model::JsonValue(static_cast<int>(FontSize));
 	}
-	if ( bDebug )
+	if (bDebug)
 	{
 		Out["debug"] = model::JsonValue(true);
 	}
@@ -110,12 +110,12 @@ model::JsonValue MenuDef::ToConfig() const
 	Out["root"] = model::JsonValue(Root);
 	Out["container"] = model::JsonValue(Container);
 	Out["button_style"] = model::JsonValue(ButtonStyle);
-	if ( Button.Width != 0.0f || Button.Height != 0.0f || Button.Spacing != 0.0f )
+	if (Button.Width != 0.0f || Button.Height != 0.0f || Button.Spacing != 0.0f)
 	{
 		model::JsonValue::Object ButtonOut;
 		const auto Put = [&ButtonOut](const char* const InKey, const float InValue)
 		{
-			if ( InValue != 0.0f )
+			if (InValue != 0.0f)
 			{
 				ButtonOut[InKey] = model::JsonValue(static_cast<int>(InValue));
 			}
@@ -126,14 +126,14 @@ model::JsonValue MenuDef::ToConfig() const
 		Out["button"] = model::JsonValue(std::move(ButtonOut));
 	}
 	model::JsonValue::Object TextsOut;
-	for ( const MenuTextDef& Current : Texts )
+	for (const MenuTextDef& Current : Texts)
 	{
 		model::JsonValue::Object Entry;
-		if ( !Current.Key.empty() )
+		if (!Current.Key.empty())
 		{
 			Entry["key"] = model::JsonValue(Current.Key);
 		}
-		if ( !Current.Sample.empty() )
+		if (!Current.Sample.empty())
 		{
 			Entry["sample"] = model::JsonValue(Current.Sample);
 		}
@@ -141,7 +141,7 @@ model::JsonValue MenuDef::ToConfig() const
 	}
 	Out["texts"] = model::JsonValue(std::move(TextsOut));
 	model::JsonValue::Array ItemsOut;
-	for ( const MenuItemDef& Current : Items )
+	for (const MenuItemDef& Current : Items)
 	{
 		ItemsOut.PushBack(Current.ToConfig());
 	}
@@ -156,20 +156,20 @@ MenuDef MenuDef::FromConfig(const model::IConfigNode& InNode, const std::string&
 	Result.Root = InNode.GetString("root");
 	Result.Container = InNode.GetValueOr("container", "buttons");
 	Result.ButtonStyle = InNode.GetValueOr("button_style", "overlay");
-	if ( const model::IConfigNode* const ButtonNode = InNode.FindChild("button") )
+	if (const model::IConfigNode* const ButtonNode = InNode.FindChild("button"))
 	{
 		Result.Button.Width = ButtonNode->GetValueOr("width", 0.0f);
 		Result.Button.Height = ButtonNode->GetValueOr("height", 0.0f);
 		Result.Button.Spacing = ButtonNode->GetValueOr("spacing", 0.0f);
 	}
 	const model::IConfigNode* const TextsNode = InNode.FindChild("texts");
-	for ( const std::string& Child : TextsNode ? TextsNode->GetKeys() : TArray<std::string>() )
+	for (const std::string& Child : TextsNode ? TextsNode->GetKeys() : TArray<std::string>())
 	{
 		const model::IConfigNode* const Entry = TextsNode->FindChild(Child);
 		Result.Texts.PushBack({ Child, Entry->GetValueOr("key", ""), Entry->GetValueOr("sample", "") });
 	}
 	const model::IConfigNode* const ItemsNode = InNode.FindChild("items");
-	for ( std::size_t Index = 0; ItemsNode && Index < ItemsNode->GetItemCount(); ++Index )
+	for (std::size_t Index = 0; ItemsNode && Index < ItemsNode->GetItemCount(); ++Index)
 	{
 		Result.Items.PushBack(MenuItemDef::FromConfig(*ItemsNode->GetItem(Index)));
 	}
@@ -178,9 +178,9 @@ MenuDef MenuDef::FromConfig(const model::IConfigNode& InNode, const std::string&
 
 const MenuTextDef* MenuDef::FindTextDef(const std::string& InChild) const
 {
-	for ( const MenuTextDef& Current : Texts )
+	for (const MenuTextDef& Current : Texts)
 	{
-		if ( Current.Child == InChild )
+		if (Current.Child == InChild)
 		{
 			return &Current;
 		}

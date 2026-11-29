@@ -47,11 +47,11 @@ namespace
 
 	void SetNodeAnimationSpeed(cocos2d::Node* const InNode, const float InSpeed)
 	{
-		if ( !InNode )
+		if (!InNode)
 		{
 			return;
 		}
-		if ( auto CurrentAnimation = CheckedCast<cocos2d::Speed>(InNode->getActionByTag(ToTag(EActionTag::Animation))) )
+		if (auto CurrentAnimation = CheckedCast<cocos2d::Speed>(InNode->getActionByTag(ToTag(EActionTag::Animation))))
 		{
 			CurrentAnimation->setSpeed(InSpeed);
 		}
@@ -178,7 +178,7 @@ bool MovableObject::IsBlockedByGround(const cocos2d::Vec2&) const
 bool MovableObject::SlideAroundCorner(const float InStep)
 {
 	auto CurrentVisualNode = GetVisualNode();
-	if ( CornerAssist <= 0.0f )
+	if (CornerAssist <= 0.0f)
 	{
 		return false;
 	}
@@ -186,17 +186,17 @@ bool MovableObject::SlideAroundCorner(const float InStep)
 	// The nearest sideways shift (up to the assist distance) after which the way ahead is free.
 	const cocos2d::Vec2 Position = CurrentVisualNode->getPosition();
 	const cocos2d::Vec2 Side(std::fabs(Direction.y), std::fabs(Direction.x));
-	for ( float Shift = CornerProbeStep; Shift <= CornerAssist; Shift += CornerProbeStep )
+	for (float Shift = CornerProbeStep; Shift <= CornerAssist; Shift += CornerProbeStep)
 	{
-		for ( float Sign : { 1.0f, -1.0f } )
+		for (float Sign : { 1.0f, -1.0f })
 		{
 			const cocos2d::Vec2 Shifted = Position + Side * (Sign * Shift);
-			if ( !CanMoveTo(Shifted) || !CanMoveTo(Shifted + Direction * InStep) )
+			if (!CanMoveTo(Shifted) || !CanMoveTo(Shifted + Direction * InStep))
 			{
 				continue;
 			}
 			const cocos2d::Vec2 Slide = Position + Side * (Sign * std::min(Shift, InStep));
-			if ( !CanMoveTo(Slide) )
+			if (!CanMoveTo(Slide))
 			{
 				return false;
 			}
@@ -210,7 +210,7 @@ bool MovableObject::SlideAroundCorner(const float InStep)
 void MovableObject::SeparateFromOthers(const float InDelta)
 {
 	auto CurrentVisualNode = GetVisualNode();
-	if ( !CurrentVisualNode )
+	if (!CurrentVisualNode)
 	{
 		return;
 	}
@@ -220,13 +220,13 @@ void MovableObject::SeparateFromOthers(const float InDelta)
 	GameContext::Get<ObjectsFactory>().ForEachObject(GetType(), [this, &Self, &Other](const FGameObjectHandle& InObject)
 	{
 		const MovableObject* Movable = ObjectCast<MovableObject>(InObject.Get());
-		if ( !Other && Movable && Movable != this && !Movable->IsDestroying() && !Movable->IsPassable()
-			&& Movable->GetVisualNode() && model::collision::OverlapArea(view::cocos::FromCocos(Self), view::cocos::FromCocos(Movable->GetCollisionRect())) > 0.0f )
+		if (!Other && Movable && Movable != this && !Movable->IsDestroying() && !Movable->IsPassable()
+			&& Movable->GetVisualNode() && model::collision::OverlapArea(view::cocos::FromCocos(Self), view::cocos::FromCocos(Movable->GetCollisionRect())) > 0.0f)
 		{
 			Other = Movable;
 		}
 	});
-	if ( !Other )
+	if (!Other)
 	{
 		return;
 	}
@@ -244,7 +244,7 @@ void MovableObject::SeparateFromOthers(const float InDelta)
 	Push *= std::min(std::min(OverlapX, OverlapY), MoveSpeed * InDelta);
 
 	const cocos2d::Vec2 CurrentTarget = CurrentVisualNode->getPosition() + Push;
-	if ( CanMoveTo(CurrentTarget) )
+	if (CanMoveTo(CurrentTarget))
 	{
 		CurrentVisualNode->setPosition(CurrentTarget);
 	}
@@ -255,21 +255,21 @@ void MovableObject::Update(const float InDelta)
 	SeparateFromOthers(InDelta);
 
 	auto CurrentVisualNode = GetVisualNode();
-	if ( !CurrentVisualNode )
+	if (!CurrentVisualNode)
 	{
 		return;
 	}
-	if ( Turn.IsTurning() )
+	if (Turn.IsTurning())
 	{
 		UpdateTurn(InDelta);
 		return;
 	}
-	if ( Arc.IsTurning() )
+	if (Arc.IsTurning())
 	{
 		UpdateArc(InDelta);
 		return;
 	}
-	if ( !bIsRunning )
+	if (!bIsRunning)
 	{
 		return;
 	}
@@ -277,24 +277,24 @@ void MovableObject::Update(const float InDelta)
 	// Move in small steps; a step that hits a corner may slide sideways instead; stop when neither works.
 	float CurrentRemaining = InDelta * MoveSpeed;
 	bool bBlocked = false;
-	while ( CurrentRemaining > 0.0f && !bBlocked )
+	while (CurrentRemaining > 0.0f && !bBlocked)
 	{
 		const float CurrentStep = std::min(CurrentRemaining, MaxStep);
 		const cocos2d::Vec2 CurrentNext = CurrentVisualNode->getPosition() + Direction * CurrentStep;
-		if ( CanMoveTo(CurrentNext) )
+		if (CanMoveTo(CurrentNext))
 		{
 			CurrentVisualNode->setPosition(CurrentNext);
 		}
-		else if ( !SlideAroundCorner(CurrentStep) )
+		else if (!SlideAroundCorner(CurrentStep))
 		{
 			bBlocked = true;
 		}
 		CurrentRemaining -= CurrentStep;
 	}
 
-	if ( !bBlocked )
+	if (!bBlocked)
 	{
-		if ( bIsBlocked )
+		if (bIsBlocked)
 		{
 			bIsBlocked = false;
 			SetAnimationSpeed(MoveAnimationSpeed);
@@ -309,12 +309,12 @@ void MovableObject::Update(const float InDelta)
 
 void MovableObject::Move()
 {
-	if ( !GetVisualNode() )
+	if (!GetVisualNode())
 	{
 		return;
 	}
 
-	if ( !bIsRunning )
+	if (!bIsRunning)
 	{
 		OnMoveStart();
 	}
@@ -329,7 +329,7 @@ void MovableObject::Run()
 
 void MovableObject::Stop()
 {
-	if ( bIsRunning )
+	if (bIsRunning)
 	{
 		OnMoveEnd();
 	}
@@ -338,9 +338,9 @@ void MovableObject::Stop()
 	bIsBlocked = false;
 
 	auto CurrentVisualNode = GetVisualNode();
-	if ( CurrentVisualNode )
+	if (CurrentVisualNode)
 	{
-		if ( !Turn.IsTurning() )
+		if (!Turn.IsTurning())
 		{
 			SetAnimationSpeed(0.0f);
 		}
@@ -356,30 +356,30 @@ bool MovableObject::TurnOn(const float InAngle)
 
 bool MovableObject::TurnTo(const float InAngle)
 {
-	if ( !GetVisualNode() )
+	if (!GetVisualNode())
 	{
 		return false;
 	}
-	if ( bWheeled && !Turn.IsTurning() )
+	if (bWheeled && !Turn.IsTurning())
 	{
-		if ( Arc.IsTurning() && IsSameFacing(InAngle, Arc.GetTarget()) )
+		if (Arc.IsTurning() && IsSameFacing(InAngle, Arc.GetTarget()))
 		{
 			return true;
 		}
-		if ( !Arc.IsTurning() && IsSameFacing(InAngle, GetFacing()) )
+		if (!Arc.IsTurning() && IsSameFacing(InAngle, GetFacing()))
 		{
 			return false;
 		}
 		StartArc(InAngle);
 		return true;
 	}
-	if ( Turn.IsTurning() )
+	if (Turn.IsTurning())
 	{
-		if ( IsSameFacing(InAngle, Turn.GetTarget()) )
+		if (IsSameFacing(InAngle, Turn.GetTarget()))
 		{
 			return true;
 		}
-		if ( IsSameFacing(InAngle, Turn.GetPrevious()) )
+		if (IsSameFacing(InAngle, Turn.GetPrevious()))
 		{
 			Turn.Reverse(GetCounterTurnTime());
 		}
@@ -390,7 +390,7 @@ bool MovableObject::TurnTo(const float InAngle)
 	}
 	else
 	{
-		if ( IsSameFacing(InAngle, GetFacing()) )
+		if (IsSameFacing(InAngle, GetFacing()))
 		{
 			return false;
 		}
@@ -413,7 +413,7 @@ void MovableObject::StartArc(const float InAngle)
 	UpdateDirection(Arc.GetTarget());
 	bMoveAfterTurn = true;
 	bIsBlocked = false;
-	if ( !bIsRunning )
+	if (!bIsRunning)
 	{
 		OnMoveStart();
 	}
@@ -424,11 +424,11 @@ void MovableObject::UpdateArc(const float InDelta)
 {
 	auto CurrentVisualNode = GetVisualNode();
 	float CurrentRemaining = InDelta * MoveSpeed;
-	while ( CurrentRemaining > 0.0f && Arc.IsTurning() )
+	while (CurrentRemaining > 0.0f && Arc.IsTurning())
 	{
 		const float CurrentStep = std::min(CurrentRemaining, MaxStep);
 		const model::Vec2f Next = Arc.PeekPosition(CurrentStep);
-		if ( !CanMoveTo(cocos2d::Vec2(Next.X, Next.Y)) )
+		if (!CanMoveTo(cocos2d::Vec2(Next.X, Next.Y)))
 		{
 			// No room for the arc: finish the turn on the spot, as slowly as the vehicle's turn time says.
 			const float Angle = Arc.GetAngle();
@@ -445,7 +445,7 @@ void MovableObject::UpdateArc(const float InDelta)
 		CurrentVisualNode->setPosition(Next.X, Next.Y);
 		CurrentVisualNode->setRotation(Arc.GetAngle());
 		CurrentRemaining -= CurrentStep;
-		if ( bFinished )
+		if (bFinished)
 		{
 			FinishArc();
 		}
@@ -458,7 +458,7 @@ void MovableObject::FinishArc()
 	UpdateDirection(Arc.GetTarget());
 	const bool bKeepMoving = bMoveAfterTurn;
 	bMoveAfterTurn = false;
-	if ( bKeepMoving )
+	if (bKeepMoving)
 	{
 		Move();
 	}
@@ -479,7 +479,7 @@ void MovableObject::BeginTurn()
 	// Turning in place drives only the outer track: the left one for a clockwise turn.
 	const bool bClockwise = model::TurnState::Difference(Turn.GetAngle(), Turn.GetTarget()) > 0.0f;
 	SetTrackSpeeds(bClockwise ? TurnAnimationSpeed : 0.0f, bClockwise ? 0.0f : TurnAnimationSpeed);
-	if ( !Turn.IsTurning() )
+	if (!Turn.IsTurning())
 	{
 		FinishTurn();
 	}
@@ -489,7 +489,7 @@ void MovableObject::UpdateTurn(const float InDelta)
 {
 	const bool bFinished = Turn.Update(InDelta);
 	GetVisualNode()->setRotation(Turn.GetAngle());
-	if ( bFinished )
+	if (bFinished)
 	{
 		FinishTurn();
 	}
@@ -499,7 +499,7 @@ void MovableObject::FinishTurn()
 {
 	GetVisualNode()->setRotation(Turn.GetAngle());
 	SetAnimationSpeed(0.0f);
-	if ( bMoveAfterTurn )
+	if (bMoveAfterTurn)
 	{
 		bMoveAfterTurn = false;
 		Move();
@@ -510,7 +510,7 @@ void MovableObject::FinishTurn()
 void MovableObject::SetAnimationSpeed(const float InSpeed)
 {
 	auto CurrentVisualNode = GetVisualNode();
-	if ( !CurrentVisualNode )
+	if (!CurrentVisualNode)
 	{
 		return;
 	}
@@ -522,7 +522,7 @@ void MovableObject::SetAnimationSpeed(const float InSpeed)
 void MovableObject::SetTrackSpeeds(const float InLeft, const float InRight)
 {
 	cocos2d::Node* const CurrentVisualNode = GetVisualNode();
-	if ( !CurrentVisualNode )
+	if (!CurrentVisualNode)
 	{
 		return;
 	}
@@ -534,11 +534,11 @@ void MovableObject::SetTrackSpeeds(const float InLeft, const float InRight)
 
 void MovableObject::MoveTowards(const float InAngle)
 {
-	if ( TurnTo(InAngle) && Turn.IsTurning() )
+	if (TurnTo(InAngle) && Turn.IsTurning())
 	{
 		bMoveAfterTurn = true;
 	}
-	else if ( !Turn.IsTurning() )
+	else if (!Turn.IsTurning())
 	{
 		Move();
 	}
@@ -546,7 +546,7 @@ void MovableObject::MoveTowards(const float InAngle)
 
 void MovableObject::OnCommandReceived(const GameCommand& InCommand)
 {
-	switch ( InCommand.GetType() )
+	switch (InCommand.GetType())
 	{
 		case ECommandType::MoveForward:
 			MoveTowards(UpDegrees);

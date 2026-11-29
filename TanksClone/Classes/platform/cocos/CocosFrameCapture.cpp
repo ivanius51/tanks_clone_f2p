@@ -15,7 +15,7 @@ namespace
 
 bool CocosFrameCapture::Capture(cocos2d::Node* const InRoot, TArray<std::uint8_t>& OutRgba, int& OutWidth, int& OutHeight)
 {
-	if ( !InRoot )
+	if (!InRoot)
 	{
 		return false;
 	}
@@ -24,7 +24,7 @@ bool CocosFrameCapture::Capture(cocos2d::Node* const InRoot, TArray<std::uint8_t
 
 bool CocosFrameCapture::CaptureScreen(cocos2d::Node* const InRoot, const int InWidth, const int InHeight, TArray<std::uint8_t>& OutRgba, int& OutWidth, int& OutHeight)
 {
-	if ( !InRoot || InWidth <= 0 || InHeight <= 0 )
+	if (!InRoot || InWidth <= 0 || InHeight <= 0)
 	{
 		return false;
 	}
@@ -32,7 +32,7 @@ bool CocosFrameCapture::CaptureScreen(cocos2d::Node* const InRoot, const int InW
 	const float ContentScale = cocos2d::Director::getInstance()->getContentScaleFactor();
 	cocos2d::RenderTexture* const Target = cocos2d::RenderTexture::create((InWidth + PixelRoundingMargin) / ContentScale, (InHeight + PixelRoundingMargin) / ContentScale,
 		cocos2d::Texture2D::PixelFormat::RGBA8888, GL_DEPTH24_STENCIL8);
-	if ( !Target )
+	if (!Target)
 	{
 		return false;
 	}
@@ -47,7 +47,7 @@ bool CocosFrameCapture::CaptureScreen(cocos2d::Node* const InRoot, const int InW
 
 bool CocosFrameCapture::CopyPixels(cocos2d::Image* const Picture, TArray<std::uint8_t>& OutRgba, int& OutWidth, int& OutHeight)
 {
-	if ( !Picture || !Picture->getData() )
+	if (!Picture || !Picture->getData())
 	{
 		return false;
 	}

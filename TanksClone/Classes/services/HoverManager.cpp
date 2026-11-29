@@ -24,7 +24,7 @@ HoverManager::HoverManager()
 HoverManager::~HoverManager()
 {
 	cocos2d::Director::getInstance()->getScheduler()->unschedule("hover_refresh", this);
-	if ( Listener )
+	if (Listener)
 	{
 		cocos2d::Director::getInstance()->getEventDispatcher()->removeEventListener(Listener);
 		Listener->release();
@@ -34,7 +34,7 @@ HoverManager::~HoverManager()
 void HoverManager::Register(view::cocos::LayoutWidget* const InWidget)
 {
 	const auto Found = std::find_if(Entries.begin(), Entries.end(), [InWidget](const Entry& InEntry) { return InEntry.Widget == InWidget; });
-	if ( Found != Entries.end() )
+	if (Found != Entries.end())
 	{
 		return;
 	}
@@ -45,11 +45,11 @@ void HoverManager::Register(view::cocos::LayoutWidget* const InWidget)
 void HoverManager::Unregister(view::cocos::LayoutWidget* const InWidget)
 {
 	const auto Found = std::find_if(Entries.begin(), Entries.end(), [InWidget](const Entry& InEntry) { return InEntry.Widget == InWidget; });
-	if ( Found == Entries.end() )
+	if (Found == Entries.end())
 	{
 		return;
 	}
-	if ( Found->Id == HoveredId )
+	if (Found->Id == HoveredId)
 	{
 		HoveredId = model::HoverBook::NoWidget;
 	}
@@ -77,13 +77,13 @@ void HoverManager::PopModal(const cocos2d::Node* const InRoot)
 
 bool HoverManager::IsReachable(const cocos2d::Node* const InWidget) const
 {
-	if ( ModalRoots.IsEmpty() )
+	if (ModalRoots.IsEmpty())
 	{
 		return true;
 	}
-	for ( const cocos2d::Node* Current = InWidget; Current; Current = Current->getParent() )
+	for (const cocos2d::Node* Current = InWidget; Current; Current = Current->getParent())
 	{
-		if ( Current == ModalRoots.Back() )
+		if (Current == ModalRoots.Back())
 		{
 			return true;
 		}
@@ -106,7 +106,7 @@ void HoverManager::OnMouseMove(const float InX, const float InY)
 
 void HoverManager::RefreshNextFrame()
 {
-	if ( bRefreshQueued )
+	if (bRefreshQueued)
 	{
 		return;
 	}
@@ -121,22 +121,22 @@ void HoverManager::RefreshNextFrame()
 
 void HoverManager::Refresh()
 {
-	for ( const Entry& Current : Entries )
+	for (const Entry& Current : Entries)
 	{
 		Book.Update(Current.Id, Current.Widget->GetWorldBounds(), Current.Widget->GetHoverLayer(), Current.Widget->isVisible() && IsReachable(Current.Widget));
 	}
 	Book.MovePointer(model::Vec2f(PointerX, PointerY));
 	const int Now = Book.GetHovered();
-	if ( Now == HoveredId )
+	if (Now == HoveredId)
 	{
 		return;
 	}
-	if ( view::cocos::LayoutWidget* const Old = WidgetOf(HoveredId) )
+	if (view::cocos::LayoutWidget* const Old = WidgetOf(HoveredId))
 	{
 		Old->SetHovered(false);
 	}
 	HoveredId = Now;
-	if ( view::cocos::LayoutWidget* const Next = WidgetOf(HoveredId) )
+	if (view::cocos::LayoutWidget* const Next = WidgetOf(HoveredId))
 	{
 		Next->SetHovered(true);
 	}

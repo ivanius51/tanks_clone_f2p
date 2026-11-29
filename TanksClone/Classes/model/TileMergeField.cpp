@@ -28,7 +28,7 @@ void TileMergeField::Resize(const int InColumns, const int InRows)
 	Columns = std::max(InColumns, 0);
 	Rows = std::max(InRows, 0);
 	const size_t Count = static_cast<size_t>(Columns) * static_cast<size_t>(Rows);
-	for ( size_t Material = 0; Material < MaterialCount; ++Material )
+	for (size_t Material = 0; Material < MaterialCount; ++Material)
 	{
 		Values[Material].Assign(Count, 0.0f);
 		Targets[Material].Assign(Count, 0.0f);
@@ -40,7 +40,7 @@ void TileMergeField::Resize(const int InColumns, const int InRows)
 
 void TileMergeField::Activate(const size_t InCell)
 {
-	if ( IsActive[InCell] )
+	if (IsActive[InCell])
 	{
 		return;
 	}
@@ -50,11 +50,11 @@ void TileMergeField::Activate(const size_t InCell)
 
 void TileMergeField::SetCell(const int InColumn, const int InRow, const MergeMaterial InMaterial, const float InAmount)
 {
-	if ( !IsInside(InColumn, InRow) )
+	if (!IsInside(InColumn, InRow))
 	{
 		return;
 	}
-	for ( size_t Material = 0; Material < MaterialCount; ++Material )
+	for (size_t Material = 0; Material < MaterialCount; ++Material)
 	{
 		Targets[Material][Index(InColumn, InRow)] = Material == static_cast<size_t>(InMaterial) ? std::clamp(InAmount, 0.0f, 1.0f) : 0.0f;
 	}
@@ -63,11 +63,11 @@ void TileMergeField::SetCell(const int InColumn, const int InRow, const MergeMat
 
 void TileMergeField::ClearCell(const int InColumn, const int InRow)
 {
-	if ( !IsInside(InColumn, InRow) )
+	if (!IsInside(InColumn, InRow))
 	{
 		return;
 	}
-	for ( size_t Material = 0; Material < MaterialCount; ++Material )
+	for (size_t Material = 0; Material < MaterialCount; ++Material)
 	{
 		Targets[Material][Index(InColumn, InRow)] = 0.0f;
 	}
@@ -77,11 +77,11 @@ void TileMergeField::ClearCell(const int InColumn, const int InRow)
 void TileMergeField::SetCellInstant(const int InColumn, const int InRow, const MergeMaterial InMaterial, const float InAmount)
 {
 	SetCell(InColumn, InRow, InMaterial, InAmount);
-	if ( !IsInside(InColumn, InRow) )
+	if (!IsInside(InColumn, InRow))
 	{
 		return;
 	}
-	for ( size_t Material = 0; Material < MaterialCount; ++Material )
+	for (size_t Material = 0; Material < MaterialCount; ++Material)
 	{
 		Values[Material][Index(InColumn, InRow)] = Targets[Material][Index(InColumn, InRow)];
 	}
@@ -89,13 +89,13 @@ void TileMergeField::SetCellInstant(const int InColumn, const int InRow, const M
 
 bool TileMergeField::IsOccupied(const int InColumn, const int InRow) const
 {
-	if ( !IsInside(InColumn, InRow) )
+	if (!IsInside(InColumn, InRow))
 	{
 		return false;
 	}
-	for ( size_t Material = 0; Material < MaterialCount; ++Material )
+	for (size_t Material = 0; Material < MaterialCount; ++Material)
 	{
-		if ( Targets[Material][Index(InColumn, InRow)] > 0.5f )
+		if (Targets[Material][Index(InColumn, InRow)] > 0.5f)
 		{
 			return true;
 		}
@@ -108,20 +108,20 @@ bool TileMergeField::Step(const float InDelta, const float InFadeTime)
 	Changed.Clear();
 	const float Rate = InFadeTime > 0.0f ? std::min(InDelta / InFadeTime, 1.0f) : 1.0f;
 	size_t Kept = 0;
-	for ( size_t Read = 0; Read < Active.Size(); ++Read )
+	for (size_t Read = 0; Read < Active.Size(); ++Read)
 	{
 		const size_t Cell = static_cast<size_t>(Active[Read]);
 		bool bMoved = false;
 		bool bSettled = true;
-		for ( size_t Material = 0; Material < MaterialCount; ++Material )
+		for (size_t Material = 0; Material < MaterialCount; ++Material)
 		{
 			const float Distance = Targets[Material][Cell] - Values[Material][Cell];
-			if ( Distance == 0.0f )
+			if (Distance == 0.0f)
 			{
 				continue;
 			}
 			bMoved = true;
-			if ( std::fabs(Distance) <= SettleDistance )
+			if (std::fabs(Distance) <= SettleDistance)
 			{
 				Values[Material][Cell] = Targets[Material][Cell];
 				continue;
@@ -129,11 +129,11 @@ bool TileMergeField::Step(const float InDelta, const float InFadeTime)
 			Values[Material][Cell] += Distance * Rate;
 			bSettled = false;
 		}
-		if ( bMoved )
+		if (bMoved)
 		{
 			Changed.PushBack(static_cast<int>(Cell));
 		}
-		if ( bSettled )
+		if (bSettled)
 		{
 			IsActive[Cell] = 0;
 			continue;
@@ -152,7 +152,7 @@ float TileMergeField::Value(const size_t InMaterial, const int InColumn, const i
 float TileMergeField::SumValue(const int InColumn, const int InRow) const
 {
 	float Sum = 0.0f;
-	for ( size_t Material = 0; Material < MaterialCount; ++Material )
+	for (size_t Material = 0; Material < MaterialCount; ++Material)
 	{
 		Sum += Value(Material, InColumn, InRow);
 	}
@@ -202,12 +202,12 @@ MergeSample TileMergeField::Sample(const float InX, const float InY, const float
 	const float Threshold = InSettings.GetThreshold();
 	const float Smooth = GetCoverage(InX, InY, InSettings.GetRoundness());
 	const float Square = SquareCoverage(InX, InY);
-	if ( std::max(Smooth, Square) < Threshold - SearchMargin )
+	if (std::max(Smooth, Square) < Threshold - SearchMargin)
 	{
 		return Result;
 	}
 	float BestValue = -1.0f;
-	for ( size_t Material = 0; Material < MaterialCount; ++Material )
+	for (size_t Material = 0; Material < MaterialCount; ++Material)
 	{
 		const MergeMaterial Kind = static_cast<MergeMaterial>(Material);
 		const float Hard = IsFloorMaterial(Kind) ? InSettings.GetFloorHardBorder() : (InSettings.GetMaterial(Kind).bHardBorder ? InSettings.GetHardBorder() : 0.0f);
@@ -215,7 +215,7 @@ MergeSample TileMergeField::Sample(const float InX, const float InY, const float
 		const int StepColumn = static_cast<int>(std::floor(InX + InJitterX * Reach));
 		const int StepRow = static_cast<int>(std::floor(InY + InJitterY * Reach));
 		const float Mixed = GetOccupancy(Kind, InX, InY) * (1.0f - Hard) + Value(Material, StepColumn, StepRow) * Hard;
-		if ( Mixed > BestValue )
+		if (Mixed > BestValue)
 		{
 			BestValue = Mixed;
 			Result.Material = Kind;

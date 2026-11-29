@@ -65,12 +65,12 @@ namespace
 #if (CC_TARGET_PLATFORM == CC_PLATFORM_WIN32)
 		const std::string_view CommandLine = GetCommandLineA();
 		const std::size_t Start = CommandLine.find(InArgument);
-		if ( Start == std::string_view::npos )
+		if (Start == std::string_view::npos)
 		{
 			return {};
 		}
 		std::string_view Value = CommandLine.substr(Start + InArgument.size());
-		if ( !Value.empty() && Value.front() == '"' )
+		if (!Value.empty() && Value.front() == '"')
 		{
 			Value.remove_prefix(1);
 			return Value.substr(0, Value.find('"'));
@@ -100,12 +100,12 @@ namespace
 		Startup.cb = sizeof(Startup);
 		PROCESS_INFORMATION Process = {};
 		// CreateProcessW may write into the command line buffer, so it gets a mutable copy.
-		if ( !CreateProcessW(nullptr, CommandLine.data(), nullptr, nullptr, FALSE, 0, nullptr, nullptr, &Startup, &Process) )
+		if (!CreateProcessW(nullptr, CommandLine.data(), nullptr, nullptr, FALSE, 0, nullptr, nullptr, &Startup, &Process))
 		{
 			return -1;
 		}
 		DWORD ExitCode = static_cast<DWORD>(-1);
-		if ( WaitForSingleObject(Process.hProcess, ProbeTimeoutMs) == WAIT_OBJECT_0 )
+		if (WaitForSingleObject(Process.hProcess, ProbeTimeoutMs) == WAIT_OBJECT_0)
 		{
 			GetExitCodeProcess(Process.hProcess, &ExitCode);
 		}
@@ -136,29 +136,29 @@ namespace
 		std::filesystem::create_directories(Folder, Error);
 
 		const int ExitCode = RunProbeProcess(InKind.Name, Folder);
-		if ( ExitCode != CrashReporter::CrashExitCode )
+		if (ExitCode != CrashReporter::CrashExitCode)
 		{
 			Fail("exit code " + std::to_string(ExitCode) + ", expected " + std::to_string(CrashReporter::CrashExitCode));
 		}
 
 		std::string Report;
 		std::uintmax_t DumpSize = 0;
-		for ( const auto& Entry : std::filesystem::directory_iterator(Folder, Error) )
+		for (const auto& Entry : std::filesystem::directory_iterator(Folder, Error))
 		{
-			if ( Entry.path().extension() == ".txt" )
+			if (Entry.path().extension() == ".txt")
 			{
 				Report = ReadFile(Entry.path());
 			}
-			else if ( Entry.path().extension() == ".dmp" )
+			else if (Entry.path().extension() == ".dmp")
 			{
 				DumpSize = Entry.file_size(Error);
 			}
 		}
-		if ( Report.find("CRASH:") == std::string::npos )
+		if (Report.find("CRASH:") == std::string::npos)
 		{
 			Fail("no crash report in " + Folder.string());
 		}
-		else if ( Report.find(InKind.Function) == std::string::npos )
+		else if (Report.find(InKind.Function) == std::string::npos)
 		{
 			Fail("the stack does not name " + std::string(InKind.Function));
 		}
@@ -166,7 +166,7 @@ namespace
 		{
 			Result.Notes.PushBack("report: " + std::to_string(Report.size()) + " bytes, stack names " + std::string(InKind.Function));
 		}
-		if ( DumpSize == 0 )
+		if (DumpSize == 0)
 		{
 			Fail("no minidump");
 		}
@@ -190,18 +190,18 @@ bool IsCrashProbe()
 
 bool StartCrashProbe()
 {
-	if ( !IsCrashProbe() )
+	if (!IsCrashProbe())
 	{
 		return false;
 	}
 	const std::string Kind(FindArgumentValue(ProbeArgument));
 	cocos2d::Director::getInstance()->getScheduler()->schedule([Kind](float)
 	{
-		if ( Kind == "exception" )
+		if (Kind == "exception")
 		{
 			CrashProbeUncaughtException();
 		}
-		else if ( Kind == "terminate" )
+		else if (Kind == "terminate")
 		{
 			CrashProbeTerminate();
 		}
@@ -216,7 +216,7 @@ bool StartCrashProbe()
 TArray<TestResult> RunCrashTests()
 {
 	TArray<TestResult> Results;
-	for ( const ProbeKind& Kind : ProbeKinds )
+	for (const ProbeKind& Kind : ProbeKinds)
 	{
 		Results.PushBack(RunProbe(Kind));
 	}

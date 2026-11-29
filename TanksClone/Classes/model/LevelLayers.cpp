@@ -10,7 +10,7 @@ namespace
 	bool ReadCell(const IConfigNode& InNode, int& OutColumn, int& OutRow)
 	{
 		Vec2f Cell;
-		if ( !InNode.TryRead("cell", Cell) )
+		if (!InNode.TryRead("cell", Cell))
 		{
 			return false;
 		}
@@ -28,24 +28,24 @@ namespace
 LevelLayers LevelLayers::FromConfig(const IConfigNode& InNode)
 {
 	LevelLayers Result;
-	if ( const IConfigNode* const PointList = InNode.FindChild("points") )
+	if (const IConfigNode* const PointList = InNode.FindChild("points"))
 	{
-		for ( const std::string& Key : PointList->GetKeys() )
+		for (const std::string& Key : PointList->GetKeys())
 		{
 			Vec2f Cell;
-			if ( PointList->TryRead(Key, Cell) )
+			if (PointList->TryRead(Key, Cell))
 			{
 				Result.SetPoint(Key, static_cast<int>(Cell.X), static_cast<int>(Cell.Y));
 			}
 		}
 	}
-	if ( const IConfigNode* const ObjectList = InNode.FindChild("objects") )
+	if (const IConfigNode* const ObjectList = InNode.FindChild("objects"))
 	{
-		for ( std::size_t Index = 0; Index < ObjectList->GetItemCount(); ++Index )
+		for (std::size_t Index = 0; Index < ObjectList->GetItemCount(); ++Index)
 		{
 			const IConfigNode& Item = *ObjectList->GetItem(Index);
 			LevelObject Object;
-			if ( Item.TryRead("config", Object.Config) && ReadCell(Item, Object.Column, Object.Row) )
+			if (Item.TryRead("config", Object.Config) && ReadCell(Item, Object.Column, Object.Row))
 			{
 				Item.TryRead("name", Object.Name);
 				Result.Objects.PushBack(Object);
@@ -58,12 +58,12 @@ LevelLayers LevelLayers::FromConfig(const IConfigNode& InNode)
 JsonValue LevelLayers::ObjectsToJson() const
 {
 	JsonValue::Array Items;
-	for ( const LevelObject& Object : Objects )
+	for (const LevelObject& Object : Objects)
 	{
 		JsonValue::Object Members;
 		Members.InsertOrAssign("config", JsonValue(Object.Config));
 		Members.InsertOrAssign("cell", CellToJson(Object.Column, Object.Row));
-		if ( !Object.Name.empty() )
+		if (!Object.Name.empty())
 		{
 			Members.InsertOrAssign("name", JsonValue(Object.Name));
 		}
@@ -75,7 +75,7 @@ JsonValue LevelLayers::ObjectsToJson() const
 JsonValue LevelLayers::PointsToJson() const
 {
 	JsonValue::Object Members;
-	for ( const LevelPoint& Point : Points )
+	for (const LevelPoint& Point : Points)
 	{
 		Members.InsertOrAssign(Point.Name, CellToJson(Point.Column, Point.Row));
 	}
@@ -84,9 +84,9 @@ JsonValue LevelLayers::PointsToJson() const
 
 const LevelPoint* LevelLayers::FindPoint(const std::string_view InName) const
 {
-	for ( const LevelPoint& Point : Points )
+	for (const LevelPoint& Point : Points)
 	{
-		if ( Point.Name == InName )
+		if (Point.Name == InName)
 		{
 			return &Point;
 		}
@@ -96,13 +96,13 @@ const LevelPoint* LevelLayers::FindPoint(const std::string_view InName) const
 
 bool LevelLayers::SetPoint(const std::string_view InName, const int InColumn, const int InRow)
 {
-	if ( InName.empty() )
+	if (InName.empty())
 	{
 		return false;
 	}
-	for ( LevelPoint& Point : Points )
+	for (LevelPoint& Point : Points)
 	{
-		if ( Point.Name == InName )
+		if (Point.Name == InName)
 		{
 			Point.Column = InColumn;
 			Point.Row = InRow;
@@ -115,9 +115,9 @@ bool LevelLayers::SetPoint(const std::string_view InName, const int InColumn, co
 
 bool LevelLayers::RemovePoint(const std::string_view InName)
 {
-	for ( std::size_t Index = 0; Index < Points.Size(); ++Index )
+	for (std::size_t Index = 0; Index < Points.Size(); ++Index)
 	{
-		if ( Points[Index].Name == InName )
+		if (Points[Index].Name == InName)
 		{
 			Points.RemoveAt(Index);
 			return true;
@@ -128,10 +128,10 @@ bool LevelLayers::RemovePoint(const std::string_view InName)
 
 std::string LevelLayers::MakePointName() const
 {
-	for ( int Number = 1;; ++Number )
+	for (int Number = 1;; ++Number)
 	{
 		const std::string Name = "p" + std::to_string(Number);
-		if ( !FindPoint(Name) )
+		if (!FindPoint(Name))
 		{
 			return Name;
 		}
@@ -140,13 +140,13 @@ std::string LevelLayers::MakePointName() const
 
 bool LevelLayers::RenamePoint(const std::string_view InOldName, const std::string_view InNewName)
 {
-	if ( InNewName.empty() || (InOldName != InNewName && FindPoint(InNewName)) )
+	if (InNewName.empty() || (InOldName != InNewName && FindPoint(InNewName)))
 	{
 		return false;
 	}
-	for ( LevelPoint& Point : Points )
+	for (LevelPoint& Point : Points)
 	{
-		if ( Point.Name == InOldName )
+		if (Point.Name == InOldName)
 		{
 			Point.Name = std::string(InNewName);
 			return true;
@@ -157,9 +157,9 @@ bool LevelLayers::RenamePoint(const std::string_view InOldName, const std::strin
 
 const LevelPoint* LevelLayers::FindPointAt(const int InColumn, const int InRow) const
 {
-	for ( const LevelPoint& Point : Points )
+	for (const LevelPoint& Point : Points)
 	{
-		if ( Point.Column == InColumn && Point.Row == InRow )
+		if (Point.Column == InColumn && Point.Row == InRow)
 		{
 			return &Point;
 		}
@@ -169,10 +169,10 @@ const LevelPoint* LevelLayers::FindPointAt(const int InColumn, const int InRow) 
 
 const LevelObject* LevelLayers::FindObjectAt(const int InColumn, const int InRow) const
 {
-	for ( std::size_t Index = Objects.Size(); Index > 0; --Index )
+	for (std::size_t Index = Objects.Size(); Index > 0; --Index)
 	{
 		const LevelObject& Object = Objects[Index - 1];
-		if ( Object.Column == InColumn && Object.Row == InRow )
+		if (Object.Column == InColumn && Object.Row == InRow)
 		{
 			return &Object;
 		}
@@ -187,10 +187,10 @@ void LevelLayers::AddObject(const LevelObject& InObject)
 
 bool LevelLayers::RemoveObjectAt(const int InColumn, const int InRow)
 {
-	for ( std::size_t Index = Objects.Size(); Index > 0; --Index )
+	for (std::size_t Index = Objects.Size(); Index > 0; --Index)
 	{
 		const LevelObject& Object = Objects[Index - 1];
-		if ( Object.Column == InColumn && Object.Row == InRow )
+		if (Object.Column == InColumn && Object.Row == InRow)
 		{
 			Objects.RemoveAt(Index - 1);
 			return true;
@@ -202,9 +202,9 @@ bool LevelLayers::RemoveObjectAt(const int InColumn, const int InRow)
 TArray<std::string> LevelLayers::FindMissingPoints(const TArray<std::string>& InLinks) const
 {
 	TArray<std::string> Missing;
-	for ( const std::string& Link : InLinks )
+	for (const std::string& Link : InLinks)
 	{
-		if ( !FindPoint(Link) && std::find(Missing.begin(), Missing.end(), Link) == Missing.end() )
+		if (!FindPoint(Link) && std::find(Missing.begin(), Missing.end(), Link) == Missing.end())
 		{
 			Missing.PushBack(Link);
 		}
@@ -219,22 +219,22 @@ void LevelLayers::Crop(const int InColumns, const int InRows, const int InShiftC
 		return InColumn < 0 || InRow < 0 || InColumn >= InColumns || InRow >= InRows;
 	};
 	TArray<LevelPoint> KeptPoints;
-	for ( LevelPoint Point : Points )
+	for (LevelPoint Point : Points)
 	{
 		Point.Column += InShiftColumns;
 		Point.Row += InShiftRows;
-		if ( !IsOutside(Point.Column, Point.Row) )
+		if (!IsOutside(Point.Column, Point.Row))
 		{
 			KeptPoints.PushBack(Point);
 		}
 	}
 	Points = std::move(KeptPoints);
 	TArray<LevelObject> KeptObjects;
-	for ( LevelObject Object : Objects )
+	for (LevelObject Object : Objects)
 	{
 		Object.Column += InShiftColumns;
 		Object.Row += InShiftRows;
-		if ( !IsOutside(Object.Column, Object.Row) )
+		if (!IsOutside(Object.Column, Object.Row))
 		{
 			KeptObjects.PushBack(Object);
 		}

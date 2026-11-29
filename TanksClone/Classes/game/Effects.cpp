@@ -31,14 +31,14 @@ namespace
 
 void Play(const std::string_view InEffectId, cocos2d::Node* const InParent, const cocos2d::Vec2& InPosition, const cocos2d::Vec2& InShotDirection, const EffectStyle& InStyle)
 {
-	if ( !InParent || InEffectId.empty() )
+	if (!InParent || InEffectId.empty())
 	{
 		return;
 	}
 	ResourceManager& Resources = GameContext::Get<ResourceManager>();
 	const FPersistentString Path = Resources.ResolvePath(ids::configs::Effects, model::ResourceKind::Config);
 	const model::IConfigNode* const Definition = GameContext::Get<ConfigReader>().GetConfig(Path).FindChild(InEffectId);
-	if ( !Definition )
+	if (!Definition)
 	{
 		model::Log::Error("effects: no effect %s in %s", std::string(InEffectId).c_str(), std::string(Path.View()).c_str());
 		return;
@@ -47,14 +47,14 @@ void Play(const std::string_view InEffectId, cocos2d::Node* const InParent, cons
 	const std::string FramePattern = Definition->GetValueOr("frames", std::string());
 	const int FrameCount = Definition->GetValueOr("count", DefaultFrameCount);
 	auto CurrentAnimation = cocos2d::Animation::create();
-	for ( int Index = 1; Index <= FrameCount; ++Index )
+	for (int Index = 1; Index <= FrameCount; ++Index)
 	{
-		if ( cocos2d::SpriteFrame* const CurrentFrame = Resources.FindFrame(cocos2d::StringUtils::format(FramePattern.c_str(), Index)) )
+		if (cocos2d::SpriteFrame* const CurrentFrame = Resources.FindFrame(cocos2d::StringUtils::format(FramePattern.c_str(), Index)))
 		{
 			CurrentAnimation->addSpriteFrame(CurrentFrame);
 		}
 	}
-	if ( CurrentAnimation->getFrames().empty() )
+	if (CurrentAnimation->getFrames().empty())
 	{
 		return;
 	}
@@ -65,7 +65,7 @@ void Play(const std::string_view InEffectId, cocos2d::Node* const InParent, cons
 	const float Scale = Definition->GetValueOr("scale", EffectScale);
 	CurrentSprite->setScale(Scale * InStyle.Width, Scale * InStyle.Length);
 	CurrentSprite->setColor(InStyle.Tint);
-	if ( Definition->GetValueOr("face_shot", false) && !InShotDirection.isZero() )
+	if (Definition->GetValueOr("face_shot", false) && !InShotDirection.isZero())
 	{
 		// The frame flies up; Cocos rotation is clockwise from up, so it turns to fly back against the shot.
 		const cocos2d::Vec2 Back = -InShotDirection;
@@ -73,7 +73,7 @@ void Play(const std::string_view InEffectId, cocos2d::Node* const InParent, cons
 		CurrentSprite->setAnchorPoint(cocos2d::Vec2(0.5f, 0.15f));
 	}
 	InParent->addChild(CurrentSprite, view::cocos::GetZOrder(model::RenderLayer::Effects));
-	if ( InStyle.Delay > 0.0f )
+	if (InStyle.Delay > 0.0f)
 	{
 		CurrentSprite->setVisible(false);
 		CurrentSprite->runAction(cocos2d::Sequence::create(cocos2d::DelayTime::create(InStyle.Delay), cocos2d::Show::create(), cocos2d::Animate::create(CurrentAnimation), cocos2d::RemoveSelf::create(), nullptr));
@@ -82,12 +82,12 @@ void Play(const std::string_view InEffectId, cocos2d::Node* const InParent, cons
 	{
 		CurrentSprite->runAction(cocos2d::Sequence::create(cocos2d::Animate::create(CurrentAnimation), cocos2d::RemoveSelf::create(), nullptr));
 	}
-	if ( const model::IConfigNode* const LightNode = Definition->FindChild("light") )
+	if (const model::IConfigNode* const LightNode = Definition->FindChild("light"))
 	{
 		model::PointLightDef Light = model::PointLightDef::FromNode(*LightNode);
 		Light.RadiusTiles *= InStyle.LightRadius;
 		Light.Intensity *= InStyle.LightIntensity;
-		if ( InStyle.bLightColor )
+		if (InStyle.bLightColor)
 		{
 			Light.Tint = model::Color{ InStyle.LightColor.r, InStyle.LightColor.g, InStyle.LightColor.b };
 		}
@@ -98,7 +98,7 @@ void Play(const std::string_view InEffectId, cocos2d::Node* const InParent, cons
 void AddFlash(const model::PointLightDef& InDef, cocos2d::Node& InParent, const cocos2d::Vec2& InPosition)
 {
 	SpriteLight& Light = GameContext::Get<SpriteLight>();
-	if ( !InDef.IsValid() || !Light.IsEnabled() )
+	if (!InDef.IsValid() || !Light.IsEnabled())
 	{
 		return;
 	}
@@ -112,7 +112,7 @@ void AddFlash(const model::PointLightDef& InDef, cocos2d::Node& InParent, const 
 void AddLightPool(const model::PointLightDef& InDef, cocos2d::Node& InParent, const cocos2d::Vec2& InPosition, const float InRadius)
 {
 	cocos2d::SpriteFrame* const Frame = GameContext::Get<ResourceManager>().FindFrame(LightPoolFrame);
-	if ( !Frame || Frame->getOriginalSize().width <= 0.0f )
+	if (!Frame || Frame->getOriginalSize().width <= 0.0f)
 	{
 		return;
 	}
@@ -137,7 +137,7 @@ void Explosion(cocos2d::Node* const InParent, const cocos2d::Vec2& InPosition, c
 
 void RepairPulse(cocos2d::Node* const InParent, const cocos2d::Vec2& InPosition)
 {
-	if ( !InParent )
+	if (!InParent)
 	{
 		return;
 	}
@@ -155,13 +155,13 @@ void RepairPulse(cocos2d::Node* const InParent, const cocos2d::Vec2& InPosition)
 
 void SpawnFlash(cocos2d::Node* const InParent, const cocos2d::Vec2& InPosition)
 {
-	if ( !InParent )
+	if (!InParent)
 	{
 		return;
 	}
 
 	cocos2d::SpriteFrame* const CurrentFrame = GameContext::Get<ResourceManager>().FindFrame("spawn_marker");
-	if ( !CurrentFrame )
+	if (!CurrentFrame)
 	{
 		return;
 	}

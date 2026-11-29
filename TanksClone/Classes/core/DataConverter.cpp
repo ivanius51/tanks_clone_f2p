@@ -6,10 +6,10 @@ namespace game
 cocos2d::Vec2 DataConverter::ValueToVec2(const model::JsonValue& InValue)
 {
 	cocos2d::Vec2 Result;
-	if ( InValue.IsArray() )
+	if (InValue.IsArray())
 	{
 		const model::JsonValue::Array& ValueVec = InValue.GetArray();
-		if ( ValueVec.Size() > 1 )
+		if (ValueVec.Size() > 1)
 		{
 			Result.x = ValueVec[0].AsFloat();
 			Result.y = ValueVec[1].AsFloat();
@@ -21,10 +21,10 @@ cocos2d::Vec2 DataConverter::ValueToVec2(const model::JsonValue& InValue)
 cocos2d::Color3B DataConverter::ValueToColor3B(const model::JsonValue& InValue)
 {
 	cocos2d::Color3B Result;
-	if ( InValue.IsArray() )
+	if (InValue.IsArray())
 	{
 		const model::JsonValue::Array& ValueVec = InValue.GetArray();
-		if ( ValueVec.Size() > 2 )
+		if (ValueVec.Size() > 2)
 		{
 			Result.r = static_cast<GLubyte>(ValueVec[0].AsInt());
 			Result.g = static_cast<GLubyte>(ValueVec[1].AsInt());

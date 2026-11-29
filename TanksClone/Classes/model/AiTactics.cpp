@@ -9,12 +9,12 @@ namespace game::model
 
 Vec2f AiTactics::LeadPoint(const Vec2f& InShooter, const Vec2f& InTarget, const Vec2f& InTargetVelocity, const float InBulletSpeed)
 {
-	if ( InBulletSpeed <= 0.0f )
+	if (InBulletSpeed <= 0.0f)
 	{
 		return InTarget;
 	}
 	Vec2f Aim = InTarget;
-	for ( int Step = 0; Step < 3; ++Step )
+	for (int Step = 0; Step < 3; ++Step)
 	{
 		Aim = InTarget + InTargetVelocity * (InShooter.DistanceTo(Aim) / InBulletSpeed);
 	}
@@ -24,13 +24,13 @@ Vec2f AiTactics::LeadPoint(const Vec2f& InShooter, const Vec2f& InTarget, const 
 bool AiTactics::IsThreat(const Vec2f& InPosition, const float InRadius, const Vec2f& InBulletPosition, const Vec2f& InBulletVelocity, const float InLookahead)
 {
 	const float SpeedSquared = InBulletVelocity.LengthSquared();
-	if ( SpeedSquared <= 0.0f )
+	if (SpeedSquared <= 0.0f)
 	{
 		return false;
 	}
 	const Vec2f ToTarget = InPosition - InBulletPosition;
 	const float Time = ToTarget.Dot(InBulletVelocity) / SpeedSquared;
-	if ( Time < 0.0f || Time > InLookahead )
+	if (Time < 0.0f || Time > InLookahead)
 	{
 		return false;
 	}
@@ -41,7 +41,7 @@ Vec2f AiTactics::DodgeDirection(const Vec2f& InPosition, const Vec2f& InBulletPo
 {
 	const bool bBulletVertical = std::fabs(InBulletVelocity.Y) >= std::fabs(InBulletVelocity.X);
 	const Vec2f Offset = InPosition - InBulletPosition;
-	if ( bBulletVertical )
+	if (bBulletVertical)
 	{
 		return { Offset.X >= 0.0f ? 1.0f : -1.0f, 0.0f };
 	}
@@ -66,7 +66,7 @@ bool AiTactics::IsExposed(const Vec2f& InPosition, const Vec2f& InShooter, const
 Vec2f AiTactics::SidestepDirection(const Vec2f& InPosition, const Vec2f& InShooter)
 {
 	const Vec2f Offset = InPosition - InShooter;
-	if ( std::fabs(Offset.X) < std::fabs(Offset.Y) )
+	if (std::fabs(Offset.X) < std::fabs(Offset.Y))
 	{
 		return { Offset.X < 0.0f ? -1.0f : 1.0f, 0.0f };
 	}

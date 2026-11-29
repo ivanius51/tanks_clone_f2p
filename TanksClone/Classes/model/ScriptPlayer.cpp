@@ -25,66 +25,66 @@ namespace
 	{
 		ScriptStep Step;
 		Step.Actor = InNode.GetValueOr("actor", std::string());
-		if ( InNode.Has("move_to") )
+		if (InNode.Has("move_to"))
 		{
 			Step.Kind = ScriptStepKind::MoveTo;
 			Step.Cell = InNode.GetValueOr("move_to", Vec2f());
 			Step.Seconds = InNode.GetValueOr("timeout", DefaultMoveTimeout);
 		}
-		else if ( InNode.Has("move_by") )
+		else if (InNode.Has("move_by"))
 		{
 			Step.Kind = ScriptStepKind::MoveTo;
 			Step.bRelative = true;
 			Step.Cell = InNode.GetValueOr("move_by", Vec2f());
 			Step.Seconds = InNode.GetValueOr("timeout", DefaultMoveTimeout);
 		}
-		else if ( InNode.Has("line_up") )
+		else if (InNode.Has("line_up"))
 		{
 			Step.Kind = ScriptStepKind::MoveTo;
 			Step.LineUpWith = InNode.GetValueOr("line_up", std::string());
 			Step.Gap = InNode.GetValueOr("gap", Step.Gap);
 			Step.Seconds = InNode.GetValueOr("timeout", DefaultMoveTimeout);
 		}
-		else if ( InNode.Has("face") )
+		else if (InNode.Has("face"))
 		{
 			Step.Kind = ScriptStepKind::Face;
 			Step.Target = InNode.GetValueOr("face", std::string());
 			Step.Seconds = InNode.GetValueOr("timeout", DefaultFaceTimeout);
 		}
-		else if ( InNode.Has("shoot") )
+		else if (InNode.Has("shoot"))
 		{
 			Step.Kind = ScriptStepKind::Shoot;
 			Step.Shots = std::max(1, InNode.GetValueOr("shoot", 1));
 			Step.ShotInterval = InNode.GetValueOr("interval", Step.ShotInterval);
 		}
-		else if ( InNode.Has("caption") )
+		else if (InNode.Has("caption"))
 		{
 			Step.Kind = ScriptStepKind::Caption;
 			Step.Text = InNode.GetValueOr("caption", std::string());
 			Step.Seconds = InNode.GetValueOr("seconds", 0.0f);
 		}
-		else if ( InNode.Has("until") )
+		else if (InNode.Has("until"))
 		{
 			Step.Kind = ScriptStepKind::Until;
 			Step.Event = InNode.GetValueOr("until", std::string());
 			Step.Seconds = InNode.GetValueOr("timeout", DefaultUntilTimeout);
 		}
-		else if ( InNode.Has("set_health") )
+		else if (InNode.Has("set_health"))
 		{
 			Step.Kind = ScriptStepKind::SetHealth;
 			Step.Amount = std::clamp(InNode.GetValueOr("set_health", 1.0f), 0.0f, 1.0f);
 		}
-		else if ( InNode.Has("buff") )
+		else if (InNode.Has("buff"))
 		{
 			Step.Kind = ScriptStepKind::Buff;
 			Step.Text = InNode.GetValueOr("buff", std::string());
 		}
-		else if ( InNode.Has("tactic") )
+		else if (InNode.Has("tactic"))
 		{
 			Step.Kind = ScriptStepKind::Tactic;
 			Step.Text = InNode.GetValueOr("tactic", std::string());
 		}
-		else if ( InNode.Has("end_level") )
+		else if (InNode.Has("end_level"))
 		{
 			Step.Kind = ScriptStepKind::EndLevel;
 			Step.bWin = InNode.GetValueOr("end_level", std::string("win")) != "lose";
@@ -103,14 +103,14 @@ namespace
 	// Events that are a comparison or an area, not a name the world knows.
 	bool IsEventDone(const std::string& InEvent, const IScriptWorld& InWorld)
 	{
-		if ( InEvent.compare(0, PlayerAreaPrefix.size(), PlayerAreaPrefix) == 0 )
+		if (InEvent.compare(0, PlayerAreaPrefix.size(), PlayerAreaPrefix) == 0)
 		{
 			std::array<float, 4> Numbers = {};
 			std::stringstream Text(InEvent.substr(PlayerAreaPrefix.size()));
 			std::string Item;
-			for ( float& Number : Numbers )
+			for (float& Number : Numbers)
 			{
-				if ( !std::getline(Text, Item, ',') )
+				if (!std::getline(Text, Item, ','))
 				{
 					return false;
 				}
@@ -119,7 +119,7 @@ namespace
 			return InWorld.IsPlayerInArea({ Numbers[0], Numbers[1] }, { Numbers[2], Numbers[3] });
 		}
 		const std::size_t Compare = InEvent.find(AtLeast);
-		if ( Compare != std::string::npos )
+		if (Compare != std::string::npos)
 		{
 			return InWorld.GetCounter(InEvent.substr(0, Compare)) >= std::atoi(InEvent.c_str() + Compare + AtLeast.size());
 		}
@@ -139,17 +139,17 @@ namespace
 	JsonValue StepToJson(const ScriptStep& InStep)
 	{
 		JsonValue::Object Members;
-		if ( !InStep.Actor.empty() )
+		if (!InStep.Actor.empty())
 		{
 			Members.InsertOrAssign("actor", JsonValue(InStep.Actor));
 		}
-		switch ( InStep.Kind )
+		switch (InStep.Kind)
 		{
 		case ScriptStepKind::Wait:
 			Members.InsertOrAssign("wait", Number(InStep.Seconds));
 			break;
 		case ScriptStepKind::MoveTo:
-			if ( !InStep.LineUpWith.empty() )
+			if (!InStep.LineUpWith.empty())
 			{
 				Members.InsertOrAssign("line_up", JsonValue(InStep.LineUpWith));
 				Members.InsertOrAssign("gap", Number(InStep.Gap));
@@ -202,11 +202,11 @@ Script Script::FromConfig(const IConfigNode& InNode)
 {
 	Script Result;
 	Result.Actors = InNode.GetValueOr("actors", Result.Actors);
-	if ( const IConfigNode* const Steps = InNode.FindChild("steps") )
+	if (const IConfigNode* const Steps = InNode.FindChild("steps"))
 	{
-		for ( std::size_t Index = 0; Index < Steps->GetItemCount(); ++Index )
+		for (std::size_t Index = 0; Index < Steps->GetItemCount(); ++Index)
 		{
-			if ( const IConfigNode* const Item = Steps->GetItem(Index) )
+			if (const IConfigNode* const Item = Steps->GetItem(Index))
 			{
 				Result.Steps.PushBack(ReadStep(*Item));
 			}
@@ -219,13 +219,13 @@ JsonValue Script::ToJson() const
 {
 	JsonValue::Object Members;
 	JsonValue::Object ActorMembers;
-	for ( const auto& Actor : Actors )
+	for (const auto& Actor : Actors)
 	{
 		ActorMembers.InsertOrAssign(Actor.Key.View(), JsonValue(Actor.Value));
 	}
 	Members.InsertOrAssign("actors", JsonValue(std::move(ActorMembers)));
 	JsonValue::Array StepItems;
-	for ( const ScriptStep& Step : Steps )
+	for (const ScriptStep& Step : Steps)
 	{
 		StepItems.PushBack(StepToJson(Step));
 	}
@@ -266,9 +266,9 @@ void ScriptPlayer::Update(const float InDelta, IScriptWorld& InWorld)
 {
 	// Instant steps (caption, a finished move) chain within one frame; a step that waits stops the loop.
 	float Delta = InDelta;
-	while ( IsRunning() )
+	while (IsRunning())
 	{
-		if ( !RunStep(Current.Steps[StepIndex], Delta, InWorld) )
+		if (!RunStep(Current.Steps[StepIndex], Delta, InWorld))
 		{
 			return;
 		}
@@ -282,22 +282,22 @@ bool ScriptPlayer::RunStep(const ScriptStep& InStep, const float InDelta, IScrip
 	StepTime += InDelta;
 	const bool bNeedsActor = InStep.Kind == ScriptStepKind::MoveTo || InStep.Kind == ScriptStepKind::Face || InStep.Kind == ScriptStepKind::Shoot
 		|| InStep.Kind == ScriptStepKind::SetHealth || InStep.Kind == ScriptStepKind::Buff || InStep.Kind == ScriptStepKind::Tactic;
-	if ( bNeedsActor && !InWorld.HasActor(InStep.Actor) )
+	if (bNeedsActor && !InWorld.HasActor(InStep.Actor))
 	{
 		const bool bGaveUp = InWorld.IsGone(InStep.Actor) || StepTime >= ActorWaitTime;
 		StepTime = bGaveUp ? StepTime : 0.0f;
 		return bGaveUp;
 	}
-	switch ( InStep.Kind )
+	switch (InStep.Kind)
 	{
 	case ScriptStepKind::Wait:
 		return StepTime >= InStep.Seconds;
 	case ScriptStepKind::MoveTo:
-		if ( !bMoveTargetSet )
+		if (!bMoveTargetSet)
 		{
 			const Vec2f From = InWorld.GetCell(InStep.Actor);
 			MoveTarget = InStep.bRelative ? Vec2f(From.X + InStep.Cell.X, From.Y + InStep.Cell.Y) : InStep.Cell;
-			if ( !InStep.LineUpWith.empty() )
+			if (!InStep.LineUpWith.empty())
 			{
 				const Vec2f Mate = InWorld.GetCell(InStep.LineUpWith);
 				const bool bSameColumn = std::abs(From.X - Mate.X) < SameLineCells;
@@ -306,7 +306,7 @@ bool ScriptPlayer::RunStep(const ScriptStep& InStep, const float InDelta, IScrip
 			}
 			bMoveTargetSet = true;
 		}
-		if ( InWorld.IsAt(InStep.Actor, MoveTarget) || StepTime >= InStep.Seconds )
+		if (InWorld.IsAt(InStep.Actor, MoveTarget) || StepTime >= InStep.Seconds)
 		{
 			InWorld.StopActor(InStep.Actor);
 			return true;
@@ -314,7 +314,7 @@ bool ScriptPlayer::RunStep(const ScriptStep& InStep, const float InDelta, IScrip
 		InWorld.MoveTo(InStep.Actor, MoveTarget);
 		return false;
 	case ScriptStepKind::Face:
-		if ( InWorld.IsFacing(InStep.Actor, InStep.Target) || StepTime >= InStep.Seconds || !InWorld.HasActor(InStep.Target) )
+		if (InWorld.IsFacing(InStep.Actor, InStep.Target) || StepTime >= InStep.Seconds || !InWorld.HasActor(InStep.Target))
 		{
 			InWorld.StopActor(InStep.Actor);
 			return true;
@@ -323,7 +323,7 @@ bool ScriptPlayer::RunStep(const ScriptStep& InStep, const float InDelta, IScrip
 		return false;
 	case ScriptStepKind::Shoot:
 		ShotTimer -= InDelta;
-		if ( ShotTimer > 0.0f )
+		if (ShotTimer > 0.0f)
 		{
 			return false;
 		}
@@ -331,7 +331,7 @@ bool ScriptPlayer::RunStep(const ScriptStep& InStep, const float InDelta, IScrip
 		ShotTimer = InStep.ShotInterval;
 		return ++ShotsFired >= InStep.Shots;
 	case ScriptStepKind::Caption:
-		if ( ShotsFired == 0 )
+		if (ShotsFired == 0)
 		{
 			InWorld.ShowCaption(InStep.Text);
 			ShotsFired = 1;

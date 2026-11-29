@@ -12,7 +12,7 @@ namespace game
 
 void DifficultyManager::Init()
 {
-	if ( const model::IConfigNode* const Node = config_refs::FindChild(ids::configs::Difficulty, "difficulty") )
+	if (const model::IConfigNode* const Node = config_refs::FindChild(ids::configs::Difficulty, "difficulty"))
 	{
 		Book.Load(*Node);
 	}

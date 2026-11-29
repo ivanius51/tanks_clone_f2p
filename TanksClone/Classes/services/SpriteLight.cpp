@@ -135,7 +135,7 @@ void main()
 	{
 		cocos2d::TextureCache* const Cache = cocos2d::Director::getInstance()->getTextureCache();
 		std::string Path = Cache->getTextureFilePath(&InTexture);
-		if ( Path.size() <= ColorSuffix.size() || Path.compare(Path.size() - ColorSuffix.size(), ColorSuffix.size(), ColorSuffix) != 0 )
+		if (Path.size() <= ColorSuffix.size() || Path.compare(Path.size() - ColorSuffix.size(), ColorSuffix.size(), ColorSuffix) != 0)
 		{
 			return nullptr;
 		}
@@ -155,7 +155,7 @@ SpriteLight::~SpriteLight()
 	CC_SAFE_RELEASE(RutState);
 	CC_SAFE_RELEASE(RutProgram);
 	CC_SAFE_RELEASE(RutTexture);
-	if ( Program )
+	if (Program)
 	{
 		Program->release();
 	}
@@ -177,14 +177,14 @@ int SpriteLight::GetDirectionBucket(const float InRotationDeg)
 void SpriteLight::Apply(cocos2d::Sprite& InSprite, const float InWorldRotationDeg, const model::LitClass InClass)
 {
 	cocos2d::Texture2D* const Texture = InSprite.getTexture();
-	if ( !Texture || !IsEnabled() )
+	if (!Texture || !IsEnabled())
 	{
 		Clear(InSprite);
 		return;
 	}
 	RefreshIfChanged();
 	UpdateFlashes();
-	if ( cocos2d::GLProgramState* const State = FindOrMake(*Texture, GetDirectionBucket(InWorldRotationDeg), InClass) )
+	if (cocos2d::GLProgramState* const State = FindOrMake(*Texture, GetDirectionBucket(InWorldRotationDeg), InClass))
 	{
 		InSprite.setGLProgramState(State);
 	}
@@ -192,32 +192,32 @@ void SpriteLight::Apply(cocos2d::Sprite& InSprite, const float InWorldRotationDe
 
 bool SpriteLight::PrepareRut()
 {
-	if ( RutState )
+	if (RutState)
 	{
 		return true;
 	}
 	RutProgram = cocos2d::GLProgram::createWithByteArrays(LitVertex, RutFragment);
-	if ( !RutProgram )
+	if (!RutProgram)
 	{
 		return false;
 	}
 	RutProgram->retain();
 	std::array<std::uint8_t, RutTextureWidth * RutTextureHeight * 4> Pixels{};
-	for ( int Column = 0; Column < RutTextureWidth; ++Column )
+	for (int Column = 0; Column < RutTextureWidth; ++Column)
 	{
 		const float Across = static_cast<float>(Column) / static_cast<float>(RutTextureWidth - 1);
 		float Slope = 0.0f;
 		float Depth = 0.0f;
-		for ( const float Center : { RutCenterLeft, RutCenterRight } )
+		for (const float Center : { RutCenterLeft, RutCenterRight })
 		{
 			const float Offset = (Across - Center) / RutHalfWidth;
-			if ( std::fabs(Offset) < 1.0f )
+			if (std::fabs(Offset) < 1.0f)
 			{
 				Slope = -std::sin(Pi * Offset);
 				Depth = 0.5f + 0.5f * std::cos(Pi * Offset);
 			}
 		}
-		for ( int Row = 0; Row < RutTextureHeight; ++Row )
+		for (int Row = 0; Row < RutTextureHeight; ++Row)
 		{
 			std::uint8_t* const Pixel = &Pixels[static_cast<size_t>(Row * RutTextureWidth + Column) * 4];
 			Pixel[0] = static_cast<std::uint8_t>(NeutralSlope + Slope * SlopeRange);
@@ -235,12 +235,12 @@ bool SpriteLight::PrepareRut()
 
 cocos2d::Sprite* SpriteLight::CreateRut(const float InRotationDeg)
 {
-	if ( !IsEnabled() || !PrepareRut() )
+	if (!IsEnabled() || !PrepareRut())
 	{
 		return nullptr;
 	}
 	const model::DepthLookSettings& Settings = GameContext::Get<DepthLook>().GetSettings();
-	if ( !Settings.GetFeatures(model::LitClass::Floor).bBump )
+	if (!Settings.GetFeatures(model::LitClass::Floor).bBump)
 	{
 		return nullptr;
 	}
@@ -257,7 +257,7 @@ cocos2d::Sprite* SpriteLight::CreateRut(const float InRotationDeg)
 
 void SpriteLight::Clear(cocos2d::Sprite& InSprite)
 {
-	if ( !Program || InSprite.getGLProgram() != Program )
+	if (!Program || InSprite.getGLProgram() != Program)
 	{
 		return;
 	}
@@ -267,20 +267,20 @@ void SpriteLight::Clear(cocos2d::Sprite& InSprite)
 cocos2d::GLProgramState* SpriteLight::FindOrMake(cocos2d::Texture2D& InTexture, const int InBucket, const model::LitClass InClass)
 {
 	const std::uint64_t Key = MakeKey(InTexture, InBucket, InClass);
-	if ( FLitState* const Found = States.Find(Key); Found && Found->Texture == &InTexture )
+	if (FLitState* const Found = States.Find(Key); Found && Found->Texture == &InTexture)
 	{
 		return Found->State;
 	}
-	if ( !Program )
+	if (!Program)
 	{
 		Program = cocos2d::GLProgram::createWithByteArrays(LitVertex, LitFragment);
-		if ( !Program )
+		if (!Program)
 		{
 			return nullptr;
 		}
 		Program->retain();
 	}
-	if ( States.Size() >= MaxCachedStates )
+	if (States.Size() >= MaxCachedStates)
 	{
 		Reset();
 	}
@@ -292,14 +292,14 @@ cocos2d::GLProgramState* SpriteLight::FindOrMake(cocos2d::Texture2D& InTexture, 
 	InTexture.retain();
 	Lit.State->retain();
 	Lit.NormalTexture = LoadNormalTexture(InTexture);
-	if ( Lit.NormalTexture )
+	if (Lit.NormalTexture)
 	{
 		Lit.NormalTexture->retain();
 		Lit.State->setUniformTexture("u_normals", Lit.NormalTexture);
 	}
 	SetUniforms(Lit);
 	SetFlashUniforms(*Lit.State);
-	if ( FLitState* const Stale = States.Find(Key) )
+	if (FLitState* const Stale = States.Find(Key))
 	{
 		Stale->Texture->release();
 		Stale->State->release();
@@ -332,12 +332,12 @@ void SpriteLight::SetUniforms(const FLitState& InLit) const
 void SpriteLight::RefreshIfChanged()
 {
 	const std::uint32_t Revision = GameContext::Get<DepthLook>().GetRevision();
-	if ( Revision == SeenRevision )
+	if (Revision == SeenRevision)
 	{
 		return;
 	}
 	SeenRevision = Revision;
-	for ( const auto& Entry : States )
+	for (const auto& Entry : States)
 	{
 		SetUniforms(Entry.Value);
 	}
@@ -351,15 +351,15 @@ void SpriteLight::AddFlash(const model::PointLightDef& InDef, const model::Vec2f
 void SpriteLight::UpdateFlashes()
 {
 	cocos2d::Director* const Director = cocos2d::Director::getInstance();
-	if ( Director->getTotalFrames() == SeenFrame )
+	if (Director->getTotalFrames() == SeenFrame)
 	{
 		return;
 	}
 	SeenFrame = Director->getTotalFrames();
 	Flashes.Tick(Director->getDeltaTime());
-	for ( int Index = 0; Index < model::PointLights::MaxLights; ++Index )
+	for (int Index = 0; Index < model::PointLights::MaxLights; ++Index)
 	{
-		if ( Index >= Flashes.GetCount() )
+		if (Index >= Flashes.GetCount())
 		{
 			FlashPoints[static_cast<size_t>(Index)] = cocos2d::Vec4::ZERO;
 			continue;
@@ -378,7 +378,7 @@ void SpriteLight::SetFlashUniforms(cocos2d::GLProgramState& InState) const
 
 void SpriteLight::Reset()
 {
-	for ( const auto& Entry : States )
+	for (const auto& Entry : States)
 	{
 		Entry.Value.Texture->release();
 		Entry.Value.State->release();

@@ -25,9 +25,9 @@ float MeasureCpuRegionMs(const model::TileMergeSettings& InSettings)
 {
 	model::TileMergeField Field;
 	Field.Resize(FieldSize, FieldSize);
-	for ( int Row = 0; Row < FieldSize; ++Row )
+	for (int Row = 0; Row < FieldSize; ++Row)
 	{
-		for ( int Column = 0; Column < FieldSize; ++Column )
+		for (int Column = 0; Column < FieldSize; ++Column)
 		{
 			Field.SetCellInstant(Column, Row, model::MergeMaterial::Brick);
 		}
@@ -38,7 +38,7 @@ float MeasureCpuRegionMs(const model::TileMergeSettings& InSettings)
 	const model::TileMergeBakerCached Baker(InSettings, 1, MeasureSubdivision);
 	TArray<std::uint8_t> Pixels(std::max(Color.GetByteCount(), Shadow.GetByteCount()));
 	const auto Start = std::chrono::steady_clock::now();
-	for ( int Index = 0; Index < Repeats; ++Index )
+	for (int Index = 0; Index < Repeats; ++Index)
 	{
 		Baker.Bake(Field, Color, Pixels.GetData());
 		Baker.BakeShadow(Field, Shadow, Pixels.GetData());

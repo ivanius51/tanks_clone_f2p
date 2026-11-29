@@ -57,7 +57,7 @@ namespace
 
 	std::string NameOfPart(const viewmodel::WidgetPart InPart)
 	{
-		switch ( InPart )
+		switch (InPart)
 		{
 			case viewmodel::WidgetPart::Widget: return "widget";
 			case viewmodel::WidgetPart::Label: return "label";
@@ -102,7 +102,7 @@ cocos2d::Scene* WidgetEditorScene::CreateScene()
 
 bool WidgetEditorScene::init()
 {
-	if ( !Scene::init() )
+	if (!Scene::init())
 	{
 		return false;
 	}
@@ -117,13 +117,13 @@ bool WidgetEditorScene::init()
 	Mouse->onMouseScroll = [this](cocos2d::Event* const InEvent)
 	{
 		const auto* const Scroll = static_cast<cocos2d::EventMouse*>(InEvent);
-		if ( PickerNode )
+		if (PickerNode)
 		{
 			const int Most = std::max(0, static_cast<int>(PickerEntries.Size()) - PickerRows);
 			PickerScroll = std::clamp(PickerScroll + (Scroll->getScrollY() > 0 ? -3 : 3), 0, Most);
 			BuildPicker();
 		}
-		else if ( Scroll->getCursorX() < TreeWidth )
+		else if (Scroll->getCursorX() < TreeWidth)
 		{
 			TreeScroll = std::max(0, TreeScroll + (Scroll->getScrollY() > 0 ? WheelRows : -WheelRows));
 			Rebuild();
@@ -131,7 +131,7 @@ bool WidgetEditorScene::init()
 	};
 	_eventDispatcher->addEventListenerWithSceneGraphPriority(Mouse, this);
 
-	for ( const config_refs::GroupEntry& Entry : config_refs::ListGroupEntries(ids::config_groups::Views) )
+	for (const config_refs::GroupEntry& Entry : config_refs::ListGroupEntries(ids::config_groups::Views))
 	{
 		Views.PushBack(viewmodel::ViewDef::FromConfig(config_refs::GetConfig(model::ResourceId(Entry.Id)), Entry.Id.substr(ids::config_groups::Views.size())));
 	}
@@ -141,7 +141,7 @@ bool WidgetEditorScene::init()
 
 void WidgetEditorScene::onExit()
 {
-	if ( IsAnyDirty() )
+	if (IsAnyDirty())
 	{
 		GameContext::Get<UiStyle>().ReloadWidgets();
 	}
@@ -151,7 +151,7 @@ void WidgetEditorScene::onExit()
 viewmodel::WidgetEditSession& WidgetEditorScene::GetSession(const std::string& InFile)
 {
 	TUniquePtr<viewmodel::WidgetEditSession>& Found = Sessions[InFile];
-	if ( !Found )
+	if (!Found)
 	{
 		const viewmodel::WidgetDef* const Def = GameContext::Get<UiStyle>().FindWidget(InFile);
 		Found = MakeUnique<viewmodel::WidgetEditSession>(Def ? *Def : viewmodel::WidgetDef());
@@ -173,7 +173,7 @@ bool WidgetEditorScene::IsAnyDirty() const
 bool WidgetEditorScene::ShowView(const std::string& InId)
 {
 	const auto Found = std::find_if(Views.begin(), Views.end(), [&InId](const viewmodel::ViewDef& InView) { return InView.Id == InId; });
-	if ( Found == Views.end() )
+	if (Found == Views.end())
 	{
 		return false;
 	}
@@ -189,7 +189,7 @@ void WidgetEditorScene::OpenView(const int InIndex)
 	const viewmodel::MenuDef* const Menu = View.Menu.empty() ? nullptr : GameContext::Get<UiStyle>().FindMenu(View.Menu);
 	const std::string Root = Menu ? Menu->Root : View.Root;
 	const auto Found = std::find_if(Files.begin(), Files.end(), [&Root](const config_refs::GroupEntry& InEntry) { return NameOfFile(InEntry) == Root; });
-	if ( Found == Files.end() )
+	if (Found == Files.end())
 	{
 		ViewIndex = -1;
 		Rebuild();
@@ -198,10 +198,10 @@ void WidgetEditorScene::OpenView(const int InIndex)
 	}
 	RootIndex = static_cast<int>(Found - Files.begin());
 	ActiveMenu = nullptr;
-	if ( Menu )
+	if (Menu)
 	{
 		TUniquePtr<viewmodel::MenuEditSession>& MenuSession = MenuSessions[Menu->Id];
-		if ( !MenuSession )
+		if (!MenuSession)
 		{
 			MenuSession = MakeUnique<viewmodel::MenuEditSession>(*Menu);
 		}
@@ -225,7 +225,7 @@ void WidgetEditorScene::ShowList()
 	auto* const Title = widgets::CreateLabel("Views: pick a window to edit", 20.0f);
 	Title->setPosition(DesignWidth / 2, Y + 24.0f);
 	ListNode->addChild(Title);
-	for ( size_t Index = 0; Index < Views.Size(); ++Index )
+	for (size_t Index = 0; Index < Views.Size(); ++Index)
 	{
 		auto* const Button = widgets::Button::create(Views[Index].Title + "  (" + Views[Index].Root + ")", cocos2d::Size(ItemWidth, ButtonHeight), [this, Index]() { OpenView(static_cast<int>(Index)); });
 		Button->setPosition(DesignWidth / 2, Y);
@@ -242,7 +242,7 @@ void WidgetEditorScene::ShowList()
 
 void WidgetEditorScene::Rebuild()
 {
-	if ( bRebuildQueued )
+	if (bRebuildQueued)
 	{
 		return;
 	}
@@ -257,13 +257,13 @@ void WidgetEditorScene::Rebuild()
 void WidgetEditorScene::RebuildNow()
 {
 	UiStyle& Style = GameContext::Get<UiStyle>();
-	for ( const auto& Entry : Sessions )
+	for (const auto& Entry : Sessions)
 	{
 		Style.ReplaceWidget(Entry.Value->GetDef());
 	}
-	for ( cocos2d::Node* const Old : { static_cast<cocos2d::Node*>(Picture), static_cast<cocos2d::Node*>(Viewport), SidePanel, TopBar, Tree, static_cast<cocos2d::Node*>(Selection), ListNode } )
+	for (cocos2d::Node* const Old : { static_cast<cocos2d::Node*>(Picture), static_cast<cocos2d::Node*>(Viewport), SidePanel, TopBar, Tree, static_cast<cocos2d::Node*>(Selection), ListNode })
 	{
-		if ( Old )
+		if (Old)
 		{
 			Old->removeFromParent();
 		}
@@ -278,7 +278,7 @@ void WidgetEditorScene::RebuildNow()
 	ListNode = nullptr;
 	Message = nullptr;
 	Rows.Clear();
-	if ( ViewIndex < 0 )
+	if (ViewIndex < 0)
 	{
 		ActiveMenu = nullptr;
 		ShowList();
@@ -286,11 +286,11 @@ void WidgetEditorScene::RebuildNow()
 	}
 	AppendRows(NameOfFile(Files[static_cast<size_t>(RootIndex)]), 0, {});
 	const viewmodel::MenuDef* const Menu = ActiveMenu ? &ActiveMenu->GetDef() : nullptr;
-	if ( Menu )
+	if (Menu)
 	{
 		Rows.PushBack({ "", viewmodel::WidgetEditSession::WidgetSelected, 1, "menu: button size", {}, StyleRow });
 	}
-	for ( size_t Index = 0; Menu && Index < Menu->Items.Size(); ++Index )
+	for (size_t Index = 0; Menu && Index < Menu->Items.Size(); ++Index)
 	{
 		const viewmodel::MenuItemDef& Item = Menu->Items[Index];
 		std::string Label = "menu: " + Item.Id + (Item.bDebug ? " [debug]" : "");
@@ -307,18 +307,18 @@ void WidgetEditorScene::RebuildNow()
 void WidgetEditorScene::AppendRows(const std::string& InFile, const int InDepth, const TArray<std::string>& InChain)
 {
 	const viewmodel::WidgetDef& Def = GetSession(InFile).GetDef();
-	if ( InChain.IsEmpty() )
+	if (InChain.IsEmpty())
 	{
 		Rows.PushBack({ InFile, viewmodel::WidgetEditSession::WidgetSelected, InDepth, InFile, InChain });
 	}
-	for ( size_t Index = 0; Index < Def.Children.Size(); ++Index )
+	for (size_t Index = 0; Index < Def.Children.Size(); ++Index)
 	{
 		const viewmodel::WidgetChildDef& Child = Def.Children[Index];
 		std::string Label = (Child.Id.empty() ? std::string("-") : Child.Id) + " [" + NameOfPart(Child.Part);
 		Label += Child.Part == viewmodel::WidgetPart::Widget ? ": " + Child.Widget + "]" : "]";
 		Rows.PushBack({ InFile, static_cast<int>(Index), InDepth + 1, Label, InChain });
-		if ( Child.Part == viewmodel::WidgetPart::Widget && static_cast<int>(InChain.Size()) < MaxNesting
-			&& GameContext::Get<UiStyle>().FindWidget(Child.Widget) )
+		if (Child.Part == viewmodel::WidgetPart::Widget && static_cast<int>(InChain.Size()) < MaxNesting
+			&& GameContext::Get<UiStyle>().FindWidget(Child.Widget))
 		{
 			TArray<std::string> Deeper = InChain;
 			Deeper.PushBack(Child.Id);
@@ -330,7 +330,7 @@ void WidgetEditorScene::AppendRows(const std::string& InFile, const int InDepth,
 void WidgetEditorScene::BuildPicture()
 {
 	Picture = LayoutWidget::Create(NameOfFile(Files[static_cast<size_t>(RootIndex)]));
-	if ( !Picture )
+	if (!Picture)
 	{
 		return;
 	}
@@ -354,29 +354,29 @@ void WidgetEditorScene::ApplyMenu(const viewmodel::MenuDef& InMenu)
 {
 	LayoutWidget* Container = Picture;
 	size_t Start = 0;
-	while ( !InMenu.Container.empty() && Container && Start <= InMenu.Container.size() )
+	while (!InMenu.Container.empty() && Container && Start <= InMenu.Container.size())
 	{
 		const size_t End = InMenu.Container.find('/', Start);
 		Container = Container->FindWidget(InMenu.Container.substr(Start, End == std::string::npos ? std::string::npos : End - Start));
 		Start = End == std::string::npos ? InMenu.Container.size() + 1 : End + 1;
 	}
-	for ( const viewmodel::MenuTextDef& Current : InMenu.Texts )
+	for (const viewmodel::MenuTextDef& Current : InMenu.Texts)
 	{
 		Picture->SetText(Current.Child, MenuText(Current));
 	}
-	if ( !Container )
+	if (!Container)
 	{
 		return;
 	}
 	const cocos2d::Size Size = widgets::GetMenuButtonSize(InMenu, *Picture);
-	for ( const MenuEntry& Entry : ResolveMenuEntries(InMenu, MenuBindings(), true) )
+	for (const MenuEntry& Entry : ResolveMenuEntries(InMenu, MenuBindings(), true))
 	{
 		std::string Caption = Entry.Caption;
-		if ( Entry.Item->bDebug )
+		if (Entry.Item->bDebug)
 		{
 			Caption += "  [debug]";
 		}
-		if ( !Entry.Item->When.empty() )
+		if (!Entry.Item->When.empty())
 		{
 			Caption += "  [if " + Entry.Item->When + "]";
 		}
@@ -395,14 +395,14 @@ void WidgetEditorScene::ApplySamples()
 	{
 		TArray<std::string> Segments;
 		size_t Start = 0;
-		while ( !InPath.empty() && Start <= InPath.size() )
+		while (!InPath.empty() && Start <= InPath.size())
 		{
 			const size_t End = InPath.find('/', Start);
 			Segments.PushBack(InPath.substr(Start, End == std::string::npos ? std::string::npos : End - Start));
 			Start = End == std::string::npos ? InPath.size() + 1 : End + 1;
 		}
 		std::string Last;
-		if ( bInLastIsPart && !Segments.IsEmpty() )
+		if (bInLastIsPart && !Segments.IsEmpty())
 		{
 			Last = Segments.Back();
 			Segments.PopBack();
@@ -410,25 +410,25 @@ void WidgetEditorScene::ApplySamples()
 		return std::make_pair(FindOwner(Segments), Last);
 	};
 	const viewmodel::ViewDef& View = Views[static_cast<size_t>(ViewIndex)];
-	if ( ActiveMenu )
+	if (ActiveMenu)
 	{
 		ApplyMenu(ActiveMenu->GetDef());
 	}
-	for ( const auto& [Path, Text] : View.Texts )
+	for (const auto& [Path, Text] : View.Texts)
 	{
 		const auto [Owner, Part] = Resolve(Path, true);
-		if ( Owner )
+		if (Owner)
 		{
 			Owner->SetText(Part, Text);
 		}
 	}
-	for ( const viewmodel::ViewItemDef& Item : View.Items )
+	for (const viewmodel::ViewItemDef& Item : View.Items)
 	{
 		LayoutWidget* const Container = Resolve(Item.Path, false).first;
-		for ( const std::string& Text : Item.Texts )
+		for (const std::string& Text : Item.Texts)
 		{
 			LayoutWidget* const Sample = Container ? LayoutWidget::Create(Item.Widget) : nullptr;
-			if ( Sample )
+			if (Sample)
 			{
 				Sample->SetText("text", Text);
 				Container->AppendWidget(Sample, true);
@@ -449,14 +449,14 @@ void WidgetEditorScene::BuildTree()
 	const viewmodel::WidgetEditSession& Active = GetActive();
 	const int Visible = static_cast<int>((Top - BottomBarHeight) / TreeRowHeight);
 	TreeScroll = std::clamp(TreeScroll, 0, std::max(0, static_cast<int>(Rows.Size()) - Visible));
-	for ( int Slot = 0; Slot < Visible && Slot + TreeScroll < static_cast<int>(Rows.Size()); ++Slot )
+	for (int Slot = 0; Slot < Visible && Slot + TreeScroll < static_cast<int>(Rows.Size()); ++Slot)
 	{
 		const TreeRow& Row = Rows[static_cast<size_t>(Slot + TreeScroll)];
 		const float Y = Top - (Slot + 0.5f) * TreeRowHeight;
 		const bool bMenuSelected = InMenuMode(ActiveMenu);
 		const bool bSelected = Row.File.empty() ? bMenuSelected && (Row.MenuItem == StyleRow ? ActiveMenu->IsStyleSelected() : ActiveMenu->HasSelection() && Row.MenuItem == ActiveMenu->GetSelected())
 			: !bMenuSelected && Row.File == ActiveFile && Row.Chain == ActiveChain && Row.Index == Active.GetSelected();
-		if ( bSelected )
+		if (bSelected)
 		{
 			Drawing->drawSolidRect(cocos2d::Vec2(Margin / 2, Y - TreeRowHeight / 2), cocos2d::Vec2(TreeWidth, Y + TreeRowHeight / 2), cocos2d::Color4F(0.35f, 0.3f, 0.1f, 1.0f));
 		}
@@ -512,25 +512,25 @@ void WidgetEditorScene::BuildTopBar()
 
 TArray<std::string> WidgetEditorScene::ChoicesFor(const viewmodel::MenuField InField) const
 {
-	if ( InField == viewmodel::MenuField::Kind )
+	if (InField == viewmodel::MenuField::Kind)
 	{
 		return { "choice", "toggle", "stepper", "slider" };
 	}
 	TSet<std::string> Found;
 	const UiStyle& Style = GameContext::Get<UiStyle>();
-	if ( InField == viewmodel::MenuField::TextKey )
+	if (InField == viewmodel::MenuField::TextKey)
 	{
 		const TArray<std::string> Keys = GameContext::Get<StringsManager>().GetAllKeys();
-		for ( const std::string& Key : Keys )
+		for (const std::string& Key : Keys)
 		{
 			Found.Insert(Key);
 		}
 	}
 	const auto Collect = [&](const viewmodel::MenuDef& InMenu)
 	{
-		for ( const viewmodel::MenuItemDef& Item : InMenu.Items )
+		for (const viewmodel::MenuItemDef& Item : InMenu.Items)
 		{
-			switch ( InField )
+			switch (InField)
 			{
 			case viewmodel::MenuField::Value: Found.Insert(Item.ValueId); break;
 			case viewmodel::MenuField::Action: Found.Insert(Item.Action); break;
@@ -541,11 +541,11 @@ TArray<std::string> WidgetEditorScene::ChoicesFor(const viewmodel::MenuField InF
 			}
 		}
 	};
-	for ( const auto& Entry : Style.GetMenus() )
+	for (const auto& Entry : Style.GetMenus())
 	{
 		Collect(Entry.Value);
 	}
-	if ( ActiveMenu )
+	if (ActiveMenu)
 	{
 		Collect(ActiveMenu->GetDef());
 	}
@@ -572,15 +572,15 @@ void WidgetEditorScene::BuildMenuItemPanel()
 		Label->setPosition(Left, InY);
 		SidePanel->addChild(Label);
 	};
-	if ( Menu.IsStyleSelected() )
+	if (Menu.IsStyleSelected())
 	{
 		AddLabel("menu: button size", Y, 14.0f);
 		Y -= RowHeight * 1.5f;
 		const std::string& Style = Menu.GetDef().ButtonStyle;
 		const bool bHasSpacing = Style == "main" || Style == "settings";
-		for ( const viewmodel::MenuMetric Metric : { viewmodel::MenuMetric::ButtonWidth, viewmodel::MenuMetric::ButtonHeight, viewmodel::MenuMetric::ButtonSpacing } )
+		for (const viewmodel::MenuMetric Metric : { viewmodel::MenuMetric::ButtonWidth, viewmodel::MenuMetric::ButtonHeight, viewmodel::MenuMetric::ButtonSpacing })
 		{
-			if ( Metric == viewmodel::MenuMetric::ButtonSpacing && !bHasSpacing )
+			if (Metric == viewmodel::MenuMetric::ButtonSpacing && !bHasSpacing)
 			{
 				continue;
 			}
@@ -596,13 +596,13 @@ void WidgetEditorScene::BuildMenuItemPanel()
 	AddLabel("menu item: " + Menu.GetDef().Items[static_cast<size_t>(Menu.GetSelected())].Id, Y, 14.0f);
 	Y -= RowHeight * 1.5f;
 	const float RightEdge = Left + SidePanelWidth - Margin;
-	for ( const viewmodel::MenuField Field : viewmodel::MenuEditSession::GetFields() )
+	for (const viewmodel::MenuField Field : viewmodel::MenuEditSession::GetFields())
 	{
 		const std::string Value = Menu.GetValue(Field);
 		AddLabel(viewmodel::MenuEditSession::GetFieldName(Field) + ": " + (Value.empty() ? "-" : Value), Y, 13.0f);
 		AddButton("<", RightEdge - 2 * StepButtonWidth - 6.0f, Y, StepButtonWidth, [this, Field]() { ActiveMenu->Cycle(Field, -1, ChoicesFor(Field)); Rebuild(); });
 		AddButton(">", RightEdge - StepButtonWidth, Y, StepButtonWidth, [this, Field]() { ActiveMenu->Cycle(Field, 1, ChoicesFor(Field)); Rebuild(); });
-		if ( Field != viewmodel::MenuField::Kind )
+		if (Field != viewmodel::MenuField::Kind)
 		{
 			AddButton("...", RightEdge - 2 * StepButtonWidth - 6.0f - StepButtonWidth - 6.0f, Y, StepButtonWidth, [this, Field]()
 			{
@@ -611,14 +611,14 @@ void WidgetEditorScene::BuildMenuItemPanel()
 			});
 		}
 		Y -= RowHeight;
-		if ( Field == viewmodel::MenuField::TextKey && !Value.empty() )
+		if (Field == viewmodel::MenuField::TextKey && !Value.empty())
 		{
 			AddLabel("= " + GameContext::Get<StringsManager>().GetString(Value), Y + RowHeight * 0.25f, 12.0f);
 			Y -= RowHeight * 0.5f;
 		}
 	}
 	const viewmodel::MenuItemDef& Item = Menu.GetDef().Items[static_cast<size_t>(Menu.GetSelected())];
-	if ( Item.Kind == "choice" )
+	if (Item.Kind == "choice")
 	{
 		AddLabel(Item.OptionsSource.empty() ? "options: " + std::to_string(Item.Options.Size()) : "options from: " + Item.OptionsSource, Y, 13.0f);
 		AddButton("Add", RightEdge - 2 * 52.0f - 6.0f, Y, 52.0f, [this]()
@@ -628,16 +628,16 @@ void WidgetEditorScene::BuildMenuItemPanel()
 		AddButton("Del", RightEdge - 52.0f, Y, 52.0f, [this]() { ActiveMenu->RemoveLastOption(); Rebuild(); })->SetEnabled(!Item.Options.IsEmpty());
 		Y -= RowHeight;
 		const StringsManager& Strings = GameContext::Get<StringsManager>();
-		for ( const std::string& Option : Item.Options )
+		for (const std::string& Option : Item.Options)
 		{
 			AddLabel("  " + Option + " = " + Strings.GetString(Option), Y + RowHeight * 0.25f, 12.0f);
 			Y -= RowHeight * 0.5f;
 		}
 		Y -= RowHeight * 0.5f;
 	}
-	if ( Item.Kind == "stepper" || Item.Kind == "slider" )
+	if (Item.Kind == "stepper" || Item.Kind == "slider")
 	{
-		for ( const viewmodel::MenuNumber Number : { viewmodel::MenuNumber::Min, viewmodel::MenuNumber::Max, viewmodel::MenuNumber::Step } )
+		for (const viewmodel::MenuNumber Number : { viewmodel::MenuNumber::Min, viewmodel::MenuNumber::Max, viewmodel::MenuNumber::Step })
 		{
 			const char* const Name = Number == viewmodel::MenuNumber::Min ? "min" : Number == viewmodel::MenuNumber::Max ? "max" : "step";
 			AddLabel(std::string(Name) + ": " + Short(Menu.GetNumber(Number)), Y, 13.0f);
@@ -669,7 +669,7 @@ void WidgetEditorScene::OpenPicker(const std::string& InTitle, const std::string
 	PickerEntries.Clear();
 	PickerEntries.PushBack({ std::string(), "(none)" });
 	const StringsManager& Strings = GameContext::Get<StringsManager>();
-	for ( const std::string& Choice : InChoices )
+	for (const std::string& Choice : InChoices)
 	{
 		PickerEntries.PushBack({ Choice, bInPreview ? Strings.GetString(Choice) : std::string() });
 	}
@@ -680,7 +680,7 @@ void WidgetEditorScene::OpenPicker(const std::string& InTitle, const std::string
 
 void WidgetEditorScene::ClosePicker()
 {
-	if ( PickerNode )
+	if (PickerNode)
 	{
 		PickerNode->removeFromParent();
 		PickerNode = nullptr;
@@ -709,16 +709,16 @@ void WidgetEditorScene::BuildPicker()
 	};
 	AddText("Pick " + PickerTitle + " (wheel scrolls, click outside cancels)", Left + 8.0f, Top - PickerTitleHeight / 2, 13.0f);
 	const std::string& Current = PickerCurrent;
-	for ( int Slot = 0; Slot < PickerRows && Slot + PickerScroll < static_cast<int>(PickerEntries.Size()); ++Slot )
+	for (int Slot = 0; Slot < PickerRows && Slot + PickerScroll < static_cast<int>(PickerEntries.Size()); ++Slot)
 	{
 		const auto& Entry = PickerEntries[static_cast<size_t>(Slot + PickerScroll)];
 		const float Y = Top - PickerTitleHeight - (Slot + 0.5f) * PickerRowHeight;
-		if ( Entry.first == Current )
+		if (Entry.first == Current)
 		{
 			Drawing->drawSolidRect(cocos2d::Vec2(Left + 2.0f, Y - PickerRowHeight / 2), cocos2d::Vec2(Left + PickerWidth - 2.0f, Y + PickerRowHeight / 2), cocos2d::Color4F(0.35f, 0.3f, 0.1f, 1.0f));
 		}
 		AddText(Entry.first.empty() ? Entry.second : Entry.first, Left + 8.0f, Y, 12.0f);
-		if ( !Entry.first.empty() && !Entry.second.empty() )
+		if (!Entry.first.empty() && !Entry.second.empty())
 		{
 			AddText(Entry.second.size() > 42 ? Entry.second.substr(0, 41) + "~" : Entry.second, Left + 250.0f, Y, 12.0f);
 		}
@@ -736,7 +736,7 @@ bool WidgetEditorScene::PickInPicker(const cocos2d::Vec2& InPoint)
 	const float RowsTop = Top - PickerTitleHeight;
 	const int Slot = static_cast<int>((RowsTop - InPoint.y) / PickerRowHeight) + PickerScroll;
 	const bool bInside = InPoint.x >= Left && InPoint.x <= Left + PickerWidth && InPoint.y < RowsTop && InPoint.y > RowsTop - PickerRows * PickerRowHeight;
-	if ( bInside && Slot >= 0 && Slot < static_cast<int>(PickerEntries.Size()) )
+	if (bInside && Slot >= 0 && Slot < static_cast<int>(PickerEntries.Size()))
 	{
 		const std::string Picked = PickerEntries[static_cast<size_t>(Slot)].first;
 		const TFunction<void(const std::string&), UiCallbackInlineSize> Apply = PickerApply;
@@ -745,7 +745,7 @@ bool WidgetEditorScene::PickInPicker(const cocos2d::Vec2& InPoint)
 		Rebuild();
 		return true;
 	}
-	else if ( bInside )
+	else if (bInside)
 	{
 		return true;
 	}
@@ -758,7 +758,7 @@ void WidgetEditorScene::BuildSidePanel()
 {
 	SidePanel = cocos2d::Node::create();
 	addChild(SidePanel, 2);
-	if ( InMenuMode(ActiveMenu) )
+	if (InMenuMode(ActiveMenu))
 	{
 		BuildMenuItemPanel();
 		return;
@@ -777,7 +777,7 @@ void WidgetEditorScene::BuildSidePanel()
 	Name->setPosition(Left, Y);
 	SidePanel->addChild(Name);
 	Y -= RowHeight * 1.5f;
-	if ( Active.HasTextKey() )
+	if (Active.HasTextKey())
 	{
 		const std::string Key = Active.GetTextKey();
 		auto* const KeyLabel = widgets::CreateLabel("text key: " + (Key.empty() ? std::string("-") : Key.size() > 20 ? Key.substr(0, 19) + "~" : Key), 13.0f);
@@ -790,7 +790,7 @@ void WidgetEditorScene::BuildSidePanel()
 			});
 		AddButton("x", Left + SidePanelWidth - Margin - StepButtonWidth, Y, StepButtonWidth, [this]() { GetActive().SetTextKey(std::string()); Rebuild(); });
 		Y -= RowHeight * 0.6f;
-		if ( !Key.empty() )
+		if (!Key.empty())
 		{
 			auto* const Preview = widgets::CreateLabel("= " + GameContext::Get<StringsManager>().GetString(Key), 12.0f);
 			Preview->setAnchorPoint(cocos2d::Vec2(0.0f, 0.5f));
@@ -799,9 +799,9 @@ void WidgetEditorScene::BuildSidePanel()
 		}
 		Y -= RowHeight;
 	}
-	for ( const viewmodel::EditProperty Property : viewmodel::WidgetEditSession::GetProperties() )
+	for (const viewmodel::EditProperty Property : viewmodel::WidgetEditSession::GetProperties())
 	{
-		if ( !Active.IsApplicable(Property) )
+		if (!Active.IsApplicable(Property))
 		{
 			continue;
 		}
@@ -813,9 +813,9 @@ void WidgetEditorScene::BuildSidePanel()
 		AddButton("+", Left + SidePanelWidth - Margin - StepButtonWidth, Y, StepButtonWidth, [this, Property]() { GetActive().Nudge(Property, 1); Rebuild(); });
 		Y -= PanelRowHeight;
 	}
-	for ( const viewmodel::EditChoice Choice : viewmodel::WidgetEditSession::GetChoices() )
+	for (const viewmodel::EditChoice Choice : viewmodel::WidgetEditSession::GetChoices())
 	{
-		if ( !Active.IsChoiceApplicable(Choice) )
+		if (!Active.IsChoiceApplicable(Choice))
 		{
 			continue;
 		}
@@ -832,7 +832,7 @@ void WidgetEditorScene::BuildSidePanel()
 LayoutWidget* WidgetEditorScene::FindOwner(const TArray<std::string>& InChain) const
 {
 	LayoutWidget* Owner = Picture;
-	for ( const std::string& Id : InChain )
+	for (const std::string& Id : InChain)
 	{
 		Owner = Owner ? Owner->FindWidget(Id) : nullptr;
 	}
@@ -841,15 +841,15 @@ LayoutWidget* WidgetEditorScene::FindOwner(const TArray<std::string>& InChain) c
 
 void WidgetEditorScene::DrawSelection()
 {
-	if ( !Selection )
+	if (!Selection)
 	{
 		return;
 	}
-	if ( ActiveMenu && ActiveMenu->IsStyleSelected() )
+	if (ActiveMenu && ActiveMenu->IsStyleSelected())
 	{
-		for ( const cocos2d::Node* const Current : MenuButtons )
+		for (const cocos2d::Node* const Current : MenuButtons)
 		{
-			if ( Current )
+			if (Current)
 			{
 				const cocos2d::Rect Box = OwnBox(Current);
 				Selection->drawRect(Box.origin, Box.origin + Box.size, cocos2d::Color4F(1.0f, 0.8f, 0.2f, 1.0f));
@@ -857,10 +857,10 @@ void WidgetEditorScene::DrawSelection()
 		}
 		return;
 	}
-	if ( ActiveMenu && ActiveMenu->HasSelection() )
+	if (ActiveMenu && ActiveMenu->HasSelection())
 	{
 		const size_t Index = static_cast<size_t>(ActiveMenu->GetSelected());
-		if ( Index < MenuButtons.Size() && MenuButtons[Index] )
+		if (Index < MenuButtons.Size() && MenuButtons[Index])
 		{
 			const cocos2d::Rect Box = OwnBox(MenuButtons[Index]);
 			Selection->drawRect(Box.origin, Box.origin + Box.size, cocos2d::Color4F(1.0f, 0.8f, 0.2f, 1.0f));
@@ -868,17 +868,17 @@ void WidgetEditorScene::DrawSelection()
 		return;
 	}
 	const LayoutWidget* const Owner = FindOwner(ActiveChain);
-	if ( !Owner )
+	if (!Owner)
 	{
 		return;
 	}
 	const viewmodel::WidgetEditSession& Active = GetActive();
 	cocos2d::Rect Box = OwnBox(Owner);
-	if ( Active.GetSelected() != viewmodel::WidgetEditSession::WidgetSelected )
+	if (Active.GetSelected() != viewmodel::WidgetEditSession::WidgetSelected)
 	{
 		const viewmodel::WidgetChildDef& Child = Active.GetDef().Children[static_cast<size_t>(Active.GetSelected())];
 		const cocos2d::Node* const Part = Child.Id.empty() ? nullptr : Owner->FindPart(Child.Id);
-		if ( Part )
+		if (Part)
 		{
 			Box = Child.Part == viewmodel::WidgetPart::Widget ? OwnBox(Part) : WorldBox(Part);
 		}
@@ -889,30 +889,30 @@ void WidgetEditorScene::DrawSelection()
 bool WidgetEditorScene::PickIn(LayoutWidget* const InOwner, const std::string& InFile, const TArray<std::string>& InChain, const cocos2d::Vec2& InPoint, TreeRow& OutRow) const
 {
 	auto* const Found = Sessions.Find(InFile);
-	if ( !Found )
+	if (!Found)
 	{
 		return false;
 	}
 	const TArray<viewmodel::WidgetChildDef>& Children = (*Found)->GetDef().Children;
-	for ( int Index = static_cast<int>(Children.Size()) - 1; Index >= 0; --Index )
+	for (int Index = static_cast<int>(Children.Size()) - 1; Index >= 0; --Index)
 	{
 		const viewmodel::WidgetChildDef& Child = Children[static_cast<size_t>(Index)];
-		if ( Child.Id.empty() )
+		if (Child.Id.empty())
 		{
 			continue;
 		}
-		if ( Child.Part == viewmodel::WidgetPart::Widget )
+		if (Child.Part == viewmodel::WidgetPart::Widget)
 		{
 			TArray<std::string> Deeper = InChain;
 			Deeper.PushBack(Child.Id);
 			LayoutWidget* const Sub = InOwner->FindWidget(Child.Id);
-			if ( Sub && PickIn(Sub, Child.Widget, Deeper, InPoint, OutRow) )
+			if (Sub && PickIn(Sub, Child.Widget, Deeper, InPoint, OutRow))
 			{
 				return true;
 			}
 		}
 		const cocos2d::Node* const Part = InOwner->FindPart(Child.Id);
-		if ( Part && Part->isVisible() && WorldBox(Part).containsPoint(InPoint) )
+		if (Part && Part->isVisible() && WorldBox(Part).containsPoint(InPoint))
 		{
 			OutRow = { InFile, Index, 0, "", InChain };
 			return true;
@@ -923,21 +923,21 @@ bool WidgetEditorScene::PickIn(LayoutWidget* const InOwner, const std::string& I
 
 void WidgetEditorScene::SelectRow(const TreeRow& InRow)
 {
-	if ( InRow.File.empty() )
+	if (InRow.File.empty())
 	{
-		if ( ActiveMenu && InRow.MenuItem == StyleRow )
+		if (ActiveMenu && InRow.MenuItem == StyleRow)
 		{
 			ActiveMenu->SelectStyle();
 			Rebuild();
 		}
-		else if ( ActiveMenu && InRow.MenuItem >= 0 )
+		else if (ActiveMenu && InRow.MenuItem >= 0)
 		{
 			ActiveMenu->Select(InRow.MenuItem);
 			Rebuild();
 		}
 		return;
 	}
-	if ( ActiveMenu )
+	if (ActiveMenu)
 	{
 		ActiveMenu->Select(viewmodel::MenuEditSession::NoneSelected);
 	}
@@ -949,29 +949,29 @@ void WidgetEditorScene::SelectRow(const TreeRow& InRow)
 
 bool WidgetEditorScene::PickAt(const cocos2d::Vec2& InPoint)
 {
-	if ( InPoint.x < TreeWidth )
+	if (InPoint.x < TreeWidth)
 	{
 		const float Top = DesignHeight - 2 * Margin - ButtonHeight;
 		const int Slot = static_cast<int>((Top - InPoint.y) / TreeRowHeight) + TreeScroll;
-		if ( InPoint.y < Top && Slot >= 0 && Slot < static_cast<int>(Rows.Size()) )
+		if (InPoint.y < Top && Slot >= 0 && Slot < static_cast<int>(Rows.Size()))
 		{
 			SelectRow(Rows[static_cast<size_t>(Slot)]);
 			return true;
 		}
 		return false;
 	}
-	if ( !Picture || !GetViewportArea().containsPoint(InPoint) )
+	if (!Picture || !GetViewportArea().containsPoint(InPoint))
 	{
 		return false;
 	}
 	TreeRow Hit;
 	const std::string RootFile = NameOfFile(Files[static_cast<size_t>(RootIndex)]);
-	if ( PickIn(Picture, RootFile, {}, InPoint, Hit) )
+	if (PickIn(Picture, RootFile, {}, InPoint, Hit))
 	{
 		SelectRow(Hit);
 		return true;
 	}
-	if ( OwnBox(Picture).containsPoint(InPoint) )
+	if (OwnBox(Picture).containsPoint(InPoint))
 	{
 		SelectRow({ RootFile, viewmodel::WidgetEditSession::WidgetSelected, 0, "", {} });
 		return true;
@@ -981,7 +981,7 @@ bool WidgetEditorScene::PickAt(const cocos2d::Vec2& InPoint)
 
 void WidgetEditorScene::SetMessage(const std::string& InText)
 {
-	if ( Message )
+	if (Message)
 	{
 		Message->setString(InText);
 	}
@@ -990,26 +990,26 @@ void WidgetEditorScene::SetMessage(const std::string& InText)
 void WidgetEditorScene::Save()
 {
 	const std::string Root = GameContext::Get<UiStyle>().GetEditor().DevResourcesRoot;
-	if ( !bHasDebugTools || Root.empty() || !std::filesystem::is_directory(Root) )
+	if (!bHasDebugTools || Root.empty() || !std::filesystem::is_directory(Root))
 	{
 		SetMessage("No source folder (dev_resources_root): not saved");
 		return;
 	}
 	std::string Saved;
-	for ( const auto& Entry : Sessions )
+	for (const auto& Entry : Sessions)
 	{
-		if ( !Entry.Value->IsDirty() )
+		if (!Entry.Value->IsDirty())
 		{
 			continue;
 		}
 		const auto File = std::find_if(Files.begin(), Files.end(), [&](const config_refs::GroupEntry& InFile) { return NameOfFile(InFile) == Entry.Key.View(); });
-		if ( File == Files.end() )
+		if (File == Files.end())
 		{
 			continue;
 		}
 		std::ofstream Out(model::JoinSourcePath(Root, File->Path), std::ios::binary | std::ios::trunc);
 		Out << Entry.Value->ToText();
-		if ( !Out.good() )
+		if (!Out.good())
 		{
 			SetMessage("Could not write " + File->Path);
 			return;
@@ -1017,17 +1017,17 @@ void WidgetEditorScene::Save()
 		Entry.Value->MarkSaved();
 		Saved += std::string(Saved.empty() ? "" : ", ") + std::string(Entry.Key.View());
 	}
-	for ( const config_refs::GroupEntry& Entry : config_refs::ListGroupEntries(ids::config_groups::Menus) )
+	for (const config_refs::GroupEntry& Entry : config_refs::ListGroupEntries(ids::config_groups::Menus))
 	{
 		const std::string Name = Entry.Id.substr(ids::config_groups::Menus.size());
 		auto* const Found = MenuSessions.Find(Name);
-		if ( !Found || !(*Found)->IsDirty() )
+		if (!Found || !(*Found)->IsDirty())
 		{
 			continue;
 		}
 		std::ofstream Out(model::JoinSourcePath(Root, Entry.Path), std::ios::binary | std::ios::trunc);
 		Out << (*Found)->ToText();
-		if ( !Out.good() )
+		if (!Out.good())
 		{
 			SetMessage("Could not write " + Entry.Path);
 			return;

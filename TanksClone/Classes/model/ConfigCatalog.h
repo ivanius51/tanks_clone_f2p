@@ -28,7 +28,7 @@ public:
 	void Add(const TDef& InDef)
 	{
 		const std::size_t* const Existing = IndexById.Find(IdView(InDef.Id));
-		if ( Existing )
+		if (Existing)
 		{
 			Items[*Existing] = InDef;
 			return;
@@ -40,7 +40,7 @@ public:
 	void SetAll(const TArray<TDef>& InDefs)
 	{
 		Clear();
-		for ( const TDef& Def : InDefs )
+		for (const TDef& Def : InDefs)
 		{
 			Add(Def);
 		}
@@ -50,10 +50,10 @@ public:
 	void ReadList(const IConfigNode& InList, TRead InRead)
 	{
 		Clear();
-		for ( std::size_t Index = 0; Index < InList.GetItemCount(); ++Index )
+		for (std::size_t Index = 0; Index < InList.GetItemCount(); ++Index)
 		{
 			TDef Def;
-			if ( InRead(*InList.GetItem(Index), Def) )
+			if (InRead(*InList.GetItem(Index), Def))
 			{
 				Add(Def);
 			}

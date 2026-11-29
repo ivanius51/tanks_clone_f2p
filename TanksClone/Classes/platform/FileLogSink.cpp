@@ -13,7 +13,7 @@ namespace
 {
 const char* LevelPrefix(const model::ELogLevel InLevel)
 {
-	switch ( InLevel )
+	switch (InLevel)
 	{
 		case model::ELogLevel::Warning:
 			return "[warning] ";
@@ -38,7 +38,7 @@ void FileLogSink::Write(const model::ELogLevel InLevel, const std::string_view I
 #ifdef _WIN32
 	OutputDebugStringA(Line.c_str());
 #endif
-	if ( File.is_open() )
+	if (File.is_open())
 	{
 		File << Line;
 		File.flush();

@@ -10,7 +10,7 @@ namespace
 {
 	float ClampAxis(const float InScroll, const float InContent, const float InView)
 	{
-		if ( InContent <= InView )
+		if (InContent <= InView)
 		{
 			return (InContent - InView) / 2.0f;
 		}
@@ -19,7 +19,7 @@ namespace
 
 	float ThumbLength(const float InBarLength, const float InContent, const float InView)
 	{
-		if ( InContent <= InView || InContent <= 0.0f )
+		if (InContent <= InView || InContent <= 0.0f)
 		{
 			return InBarLength;
 		}
@@ -69,7 +69,7 @@ void MapViewport::Clamp()
 
 bool MapViewport::CellAt(const Vec2f& InContentPoint, const float InTileSize, EditorCell& OutCell) const
 {
-	if ( InTileSize <= 0.0f || InContentPoint.X < 0.0f || InContentPoint.Y < 0.0f || InContentPoint.X >= ContentSize.X || InContentPoint.Y >= ContentSize.Y )
+	if (InTileSize <= 0.0f || InContentPoint.X < 0.0f || InContentPoint.Y < 0.0f || InContentPoint.X >= ContentSize.X || InContentPoint.Y >= ContentSize.Y)
 	{
 		return false;
 	}
@@ -122,7 +122,7 @@ void MapViewport::ScrollToVerticalThumb(const RectF& InBar, const float InBarY)
 
 RectF MapViewport::GetMinimapContentRect(const RectF& InMinimap) const
 {
-	if ( ContentSize.X <= 0.0f || ContentSize.Y <= 0.0f )
+	if (ContentSize.X <= 0.0f || ContentSize.Y <= 0.0f)
 	{
 		return RectF(InMinimap.Origin, Vec2f());
 	}
@@ -133,7 +133,7 @@ RectF MapViewport::GetMinimapContentRect(const RectF& InMinimap) const
 RectF MapViewport::GetMinimapViewRect(const RectF& InMinimap) const
 {
 	const RectF Content = GetMinimapContentRect(InMinimap);
-	if ( ContentSize.X <= 0.0f || ContentSize.Y <= 0.0f )
+	if (ContentSize.X <= 0.0f || ContentSize.Y <= 0.0f)
 	{
 		return Content;
 	}
@@ -148,7 +148,7 @@ RectF MapViewport::GetMinimapViewRect(const RectF& InMinimap) const
 Vec2f MapViewport::MinimapToContent(const RectF& InMinimap, const Vec2f& InPoint) const
 {
 	const RectF Content = GetMinimapContentRect(InMinimap);
-	if ( Content.Size.X <= 0.0f )
+	if (Content.Size.X <= 0.0f)
 	{
 		return Vec2f();
 	}

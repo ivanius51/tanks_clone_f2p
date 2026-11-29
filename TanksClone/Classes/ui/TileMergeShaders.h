@@ -53,7 +53,7 @@ float noise(vec2 p)
 
 void cellValues(float c, float r, out vec4 a, out vec4 b)
 {
-	if ( c < 0.0 || r < 0.0 || c >= u_cells.x || r >= u_cells.y )
+	if (c < 0.0 || r < 0.0 || c >= u_cells.x || r >= u_cells.y)
 	{
 		a = vec4(0.0);
 		b = vec4(0.0);
@@ -105,12 +105,12 @@ float squareCoverage(vec2 p)
 
 float comp(vec4 a, vec4 b, int m)
 {
-	if ( m == 0 ) { return a.x; }
-	if ( m == 1 ) { return a.y; }
-	if ( m == 2 ) { return a.z; }
-	if ( m == 3 ) { return a.w; }
-	if ( m == 4 ) { return b.x; }
-	if ( m == 5 ) { return b.y; }
+	if (m == 0) { return a.x; }
+	if (m == 1) { return a.y; }
+	if (m == 2) { return a.z; }
+	if (m == 3) { return a.w; }
+	if (m == 4) { return b.x; }
+	if (m == 5) { return b.y; }
 	return b.z;
 }
 
@@ -141,7 +141,7 @@ vec3 brick(float u, float v, float x, float y, float edge)
 	float pu = floor(u);
 	float pv = floor(v);
 	vec3 color;
-	if ( inRow < 2.0 || inColumn < 2.0 )
+	if (inRow < 2.0 || inColumn < 2.0)
 	{
 		float grain = (hash(vec2(pu, pv)) - 0.5) * 14.0;
 		color = vec3(178.0, 170.0, 154.0) + grain;
@@ -156,7 +156,7 @@ vec3 brick(float u, float v, float x, float y, float edge)
 	float plaster = u_params2.y;
 	float patchValue = noise(vec2(x * 1.5 + 5.0, y * 1.5 + 2.0)) * 0.62 + edge * 0.5 + (noise(vec2(x, y) * 8.0) - 0.5) * 0.12;
 	float limit = 1.0 - plaster * 0.55;
-	if ( patchValue <= limit )
+	if (patchValue <= limit)
 	{
 		return color;
 	}
@@ -172,7 +172,7 @@ vec3 stone(float u, float v, float x, float y)
 	float column = floor((u + offset) / 64.0);
 	float inColumn = u + offset - column * 64.0;
 	float inRow = v - row * 32.0;
-	if ( inRow < 1.6 || inColumn < 1.6 )
+	if (inRow < 1.6 || inColumn < 1.6)
 	{
 		return vec3(78.0, 82.0, 92.0);
 	}
@@ -183,15 +183,15 @@ vec3 stone(float u, float v, float x, float y)
 	float cracks = u_params2.z;
 	float line = abs(noise(vec2(u * 0.05 + hash(vec2(column, row)) * 40.0, v * 0.05 + hash(vec2(row, column)) * 40.0)) - 0.5);
 	float width = 0.012 * cracks * 2.0;
-	if ( line < width )
+	if (line < width)
 	{
 		color = vec3(58.0, 62.0, 72.0);
 	}
-	else if ( line < width * 1.7 )
+	else if (line < width * 1.7)
 	{
 		color = color * vec3(0.8, 0.8, 0.82);
 	}
-	if ( line < width * 3.0 && noise(vec2(x, y) * TU * 0.28) > 1.0 - 0.22 * cracks )
+	if (line < width * 3.0 && noise(vec2(x, y) * TU * 0.28) > 1.0 - 0.22 * cracks)
 	{
 		color = vec3(164.0, 88.0, 44.0);
 	}
@@ -209,28 +209,28 @@ vec3 wood(float u, float v)
 	float gapEnd = 1.0 + hash(vec2(row, index + 9.0)) * 3.0;
 	float centerX = clamp(inPlank, gapStart + 5.0, 56.0 - gapEnd - 5.0);
 	float centerY = clamp(inRow, 6.0, 10.0);
-	if ( length(vec2(inPlank - centerX, inRow - centerY)) > 5.0 )
+	if (length(vec2(inPlank - centerX, inRow - centerY)) > 5.0)
 	{
 		return vec3(82.0, 48.0, 24.0);
 	}
 	float tone = 0.8 + hash(vec2(index, row + 50.0)) * 0.4;
 	float grain = sin(inRow * 0.95 + noise(vec2(u * 0.03 + row * 7.0, v * 0.2)) * 7.0) * 0.5 + 0.5;
 	float shade = tone * (0.9 + 0.12 * grain);
-	if ( inRow < 3.5 )
+	if (inRow < 3.5)
 	{
 		shade *= 1.14;
 	}
-	if ( inRow > 12.5 )
+	if (inRow > 12.5)
 	{
 		shade *= 0.86;
 	}
 	float knotChance = hash(vec2(index, row + 90.0));
 	float knotDistance = length(vec2((inPlank - (20.0 + hash(vec2(index, row + 7.0)) * 20.0)) * 0.5, inRow - 8.0));
-	if ( knotChance > 0.7 && knotDistance < 3.0 )
+	if (knotChance > 0.7 && knotDistance < 3.0)
 	{
 		shade *= 0.62;
 	}
-	else if ( knotChance > 0.7 && knotDistance < 4.6 )
+	else if (knotChance > 0.7 && knotDistance < 4.6)
 	{
 		shade *= 0.8;
 	}
@@ -256,20 +256,20 @@ vec3 forest(float x, float y)
 	float nearest = 9.0;
 	float second = 9.0;
 	float tone = 0.0;
-	for ( int oy = -1; oy <= 1; ++oy )
+	for (int oy = -1; oy <= 1; ++oy)
 	{
-		for ( int ox = -1; ox <= 1; ++ox )
+		for (int ox = -1; ox <= 1; ++ox)
 		{
 			vec2 n = cell + vec2(float(ox), float(oy));
 			vec2 center = n + vec2(0.2 + hash(n + vec2(0.0, 31.0)) * 0.6, 0.2 + hash(n + vec2(57.0, 0.0)) * 0.6);
 			float dist = length(point - center);
-			if ( dist < nearest )
+			if (dist < nearest)
 			{
 				second = nearest;
 				nearest = dist;
 				tone = hash(n + vec2(11.0, 5.0));
 			}
-			else if ( dist < second )
+			else if (dist < second)
 			{
 				second = dist;
 			}
@@ -290,18 +290,18 @@ vec3 dirt(float x, float y)
 	float streak = noise(vec2(x * 5.0 + noise(vec2(x, y) * 11.0) * 2.0, y * 22.0));
 	float shade = 0.72 + large * 0.4 + (fine - 0.5) * 0.28 + (grit - 0.5) * 0.12;
 	vec3 color = vec3(150.0, 86.0, 62.0) * shade;
-	if ( streak > 0.7 )
+	if (streak > 0.7)
 	{
 		color *= vec3(1.18, 1.14, 1.1);
 	}
 	float puddle = noise(vec2(x * 4.0 + 40.0, y * 4.0 + 40.0));
-	if ( puddle > 0.68 )
+	if (puddle > 0.68)
 	{
 		float wet = clamp((puddle - 0.68) * 6.0, 0.0, 1.0) * 0.35;
 		color += (vec3(176.0, 118.0, 104.0) - color) * wet;
 	}
 	float blade = noise(vec2(x * 30.0 + 90.0, y * 30.0));
-	if ( blade > 0.84 && large < 0.42 )
+	if (blade > 0.84 && large < 0.42)
 	{
 		color = vec3(110.0, 160.0, 50.0);
 	}
@@ -313,7 +313,7 @@ vec3 road(float x, float y, float edge)
 	float grain = (hash(floor(vec2(x, y) * TU)) - 0.5) * 26.0;
 	float patchValue = (noise(vec2(x, y) * 4.0) - 0.5) * 16.0;
 	float base = 62.0 + grain + patchValue;
-	if ( edge > 0.8 && edge < 0.9 && noise(vec2(x, y) * 25.0) > 0.12 )
+	if (edge > 0.8 && edge < 0.9 && noise(vec2(x, y) * 25.0) > 0.12)
 	{
 		return vec3(214.0, 214.0, 208.0) + grain;
 	}
@@ -324,12 +324,12 @@ vec3 fillMaterial(int m, float x, float y, float edge)
 {
 	float u = x * TU;
 	float v = y * TU;
-	if ( m == 0 ) { return brick(u, v, x, y, edge); }
-	if ( m == 1 ) { return stone(u, v, x, y); }
-	if ( m == 2 ) { return wood(u, v); }
-	if ( m == 3 ) { return water(x, y); }
-	if ( m == 4 ) { return forest(x, y); }
-	if ( m == 5 ) { return dirt(x, y); }
+	if (m == 0) { return brick(u, v, x, y, edge); }
+	if (m == 1) { return stone(u, v, x, y); }
+	if (m == 2) { return wood(u, v); }
+	if (m == 3) { return water(x, y); }
+	if (m == 4) { return forest(x, y); }
+	if (m == 5) { return dirt(x, y); }
 	return road(x, y, edge);
 }
 )GLSL";
@@ -337,12 +337,12 @@ vec3 fillMaterial(int m, float x, float y, float edge)
 inline constexpr const char* TileMergeGlslColorMain = R"GLSL(
 float edgeLightShade(vec2 p, float light, float dark)
 {
-	if ( light <= 0.0 && dark <= 0.0 )
+	if (light <= 0.0 && dark <= 0.0)
 	{
 		return 1.0;
 	}
 	vec2 toLight = u_edge.xy * (u_floorLight.w / TU * u_params0.y);
-	if ( coverage(p + toLight, u_params1.x) < u_params0.z )
+	if (coverage(p + toLight, u_params1.x) < u_params0.z)
 	{
 		return 1.0 + light;
 	}
@@ -351,23 +351,23 @@ float edgeLightShade(vec2 p, float light, float dark)
 
 float faceShade(vec2 p)
 {
-	if ( u_params2.x <= 0.0 )
+	if (u_params2.x <= 0.0)
 	{
 		return 1.0;
 	}
 	float roundness = u_params1.x;
 	float threshold = u_params0.z;
 	float face = u_params2.x / TU * u_params0.y;
-	if ( coverage(vec2(p.x, p.y + face), roundness) >= threshold )
+	if (coverage(vec2(p.x, p.y + face), roundness) >= threshold)
 	{
 		return 1.0;
 	}
 	float nearEnd = 0.0;
 	float farEnd = face;
-	for ( int s = 0; s < 5; ++s )
+	for (int s = 0; s < 5; ++s)
 	{
 		float middle = (nearEnd + farEnd) * 0.5;
-		if ( coverage(vec2(p.x, p.y + middle), roundness) >= threshold )
+		if (coverage(vec2(p.x, p.y + middle), roundness) >= threshold)
 		{
 			nearEnd = middle;
 		}
@@ -377,15 +377,15 @@ float faceShade(vec2 p)
 		}
 	}
 	float position = clamp(1.0 - (nearEnd + farEnd) * 0.5 / face, 0.0, 1.0);
-	if ( position < 0.03 )
+	if (position < 0.03)
 	{
 		return 1.25;
 	}
-	if ( position < 0.07 )
+	if (position < 0.07)
 	{
 		return 0.4;
 	}
-	if ( position < 0.77 )
+	if (position < 0.77)
 	{
 		return 0.85 + (0.35 - 0.85) * (position - 0.07) / (0.77 - 0.07);
 	}
@@ -402,7 +402,7 @@ void main()
 	vec2 f = uv - c;
 	float smoothCover = coverage(p, roundness);
 	float squareCover = squareCoverage(p);
-	if ( max(smoothCover, squareCover) < thresholdSample - 0.12 )
+	if (max(smoothCover, squareCover) < thresholdSample - 0.12)
 	{
 		gl_FragColor = vec4(0.0);
 		return;
@@ -415,13 +415,13 @@ void main()
 	cellValues(c.x + 1.0, c.y + 1.0, a11, b11);
 	float best = -1.0;
 	int material = 0;
-	for ( int m = 0; m < 7; ++m )
+	for (int m = 0; m < 7; ++m)
 	{
 		float hard = hardOf(m);
 		float reach = min(hard * 3.0, 1.0);
 		float occupancy = (comp(a00, b00, m) * (1.0 - f.x) + comp(a10, b10, m) * f.x) * (1.0 - f.y) + (comp(a01, b01, m) * (1.0 - f.x) + comp(a11, b11, m) * f.x) * f.y;
 		float mixed = occupancy * (1.0 - hard);
-		if ( hard > 0.0 )
+		if (hard > 0.0)
 		{
 			vec4 sa;
 			vec4 sb;
@@ -429,7 +429,7 @@ void main()
 			cellValues(stepCell.x, stepCell.y, sa, sb);
 			mixed += comp(sa, sb, m) * hard;
 		}
-		if ( mixed > best )
+		if (mixed > best)
 		{
 			best = mixed;
 			material = m;
@@ -437,7 +437,7 @@ void main()
 	}
 	float sharp = sharpOf(material);
 	float cover = smoothCover * (1.0 - sharp) + squareCover * sharp;
-	if ( cover < thresholdSample - 0.03 )
+	if (cover < thresholdSample - 0.03)
 	{
 		gl_FragColor = vec4(0.0);
 		return;
@@ -445,19 +445,19 @@ void main()
 	float depth = cover - u_params0.z;
 	float edge = clamp(1.0 - depth / 0.35, 0.0, 1.0);
 	vec2 tile = p / u_params0.y * u_patternScale;
-	if ( !isFloor(material) && u_params2.x > 0.0 )
+	if (!isFloor(material) && u_params2.x > 0.0)
 	{
 		tile.y += u_params2.x * u_patternScale / TU;
 	}
 	vec3 color = fillMaterial(material, tile.x, tile.y, edge);
 	bool floorTile = isFloor(material);
 	vec3 surfaceLight = floorTile ? u_floorLight.xyz : vec3(u_params1.w, u_edge.z, u_edge.w);
-	if ( !floorTile )
+	if (!floorTile)
 	{
 		color *= faceShade(p);
 	}
 	color *= edgeLightShade(p, surfaceLight.x, surfaceLight.y);
-	if ( surfaceLight.z > 0.0 )
+	if (surfaceLight.z > 0.0)
 	{
 		vec2 slope = u_edge.xy * (1.5 / TU);
 		float away = dot(fillMaterial(material, tile.x - slope.x, tile.y - slope.y, edge), vec3(0.299, 0.587, 0.114));
@@ -466,12 +466,12 @@ void main()
 	}
 	color *= 1.0 - 0.18 + 0.18 * clamp(depth / 0.1, 0.0, 1.0);
 	float amount = u_params2.w;
-	if ( amount > 0.0 )
+	if (amount > 0.0)
 	{
 		vec2 pixel = floor(tile * TU);
 		float cluster = noise(tile * 1.3 + vec2(3.0, 9.0));
 		float chance = amount * (0.35 + 1.3 * cluster) + edge * 0.05;
-		if ( hash(floor(pixel * 0.5)) < chance )
+		if (hash(floor(pixel * 0.5)) < chance)
 		{
 			float strength = 0.3 + 0.25 * hash(pixel);
 			color += (u_overlayColor * 255.0 - color) * strength;
@@ -491,7 +491,7 @@ void main()
 	float soft = u_shadow.z;
 	float footprint = clamp((coverage(p, roundness) - (threshold - soft)) / (2.0 * soft), 0.0, 1.0);
 	float strongest = 0.0;
-	for ( int tap = 0; tap <= 6; ++tap )
+	for (int tap = 0; tap <= 6; ++tap)
 	{
 		float along = float(tap) / 6.0;
 		float cover = coverage(p - u_shadow.xy * along, roundness);

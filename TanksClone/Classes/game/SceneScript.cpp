@@ -31,7 +31,7 @@ SceneScript::SceneScript(const model::Script& InScript, const int InMapRows, TFu
 	, Player(InScript)
 	, ShowCaptionText(std::move(InShowCaption))
 {
-	for ( const auto& [Actor, Slot] : InScript.Actors )
+	for (const auto& [Actor, Slot] : InScript.Actors)
 	{
 		SlotToActor[Slot] = Actor.View();
 	}
@@ -41,12 +41,12 @@ void SceneScript::OnEnemySpawned(Tank& InEnemy)
 {
 	++EnemiesSpawned;
 	// A destroyed actor's memory can be reused by the new tank: drop any actor bound to that address.
-	for ( auto It = Actors.begin(); It != Actors.end(); )
+	for (auto It = Actors.begin(); It != Actors.end();)
 	{
 		It = It->Value == &InEnemy ? Actors.Erase(It) : std::next(It);
 	}
 	const std::string* const Found = SlotToActor.Find(EnemySlotPrefix + std::to_string(EnemiesSpawned));
-	if ( !Found || !IsRunning() )
+	if (!Found || !IsRunning())
 	{
 		return;
 	}
@@ -59,11 +59,11 @@ void SceneScript::OnEnemySpawned(Tank& InEnemy)
 
 void SceneScript::Update(const float InDelta)
 {
-	if ( Player.IsRunning() )
+	if (Player.IsRunning())
 	{
 		Player.Update(InDelta, *this);
 	}
-	if ( !Player.IsRunning() && !bReleased )
+	if (!Player.IsRunning() && !bReleased)
 	{
 		ReleaseActors();
 	}
@@ -77,7 +77,7 @@ bool SceneScript::IsRunning() const
 Tank* SceneScript::FindActor(const std::string_view InActor) const
 {
 	Tank* const* const Found = Actors.Find(InActor);
-	if ( !Found )
+	if (!Found)
 	{
 		return nullptr;
 	}
@@ -85,7 +85,7 @@ Tank* SceneScript::FindActor(const std::string_view InActor) const
 	Tank* Alive = nullptr;
 	GameContext::Get<ObjectsFactory>().ForEachObject<Tank>([&](Tank& InTank)
 	{
-		if ( &InTank == *Found && !InTank.IsDestroying() && InTank.GetVisualNode() )
+		if (&InTank == *Found && !InTank.IsDestroying() && InTank.GetVisualNode())
 		{
 			Alive = &InTank;
 		}
@@ -108,7 +108,7 @@ bool SceneScript::IsFacing(const std::string& InActor, const std::string& InTarg
 {
 	const Tank* const Actor = FindActor(InActor);
 	const Tank* const Target = FindActor(InTarget);
-	if ( !Actor || !Target )
+	if (!Actor || !Target)
 	{
 		return false;
 	}
@@ -134,7 +134,7 @@ float SceneScript::WorldYToRow(const float InWorldY) const
 model::Vec2f SceneScript::GetCell(const std::string& InActor) const
 {
 	const Tank* const Actor = FindActor(InActor);
-	if ( !Actor )
+	if (!Actor)
 	{
 		return model::Vec2f();
 	}
@@ -144,7 +144,7 @@ model::Vec2f SceneScript::GetCell(const std::string& InActor) const
 
 bool SceneScript::HasEvent(const std::string& InEvent) const
 {
-	if ( InEvent.size() > DestroyedEvent.size() && InEvent.compare(InEvent.size() - DestroyedEvent.size(), DestroyedEvent.size(), DestroyedEvent) == 0 )
+	if (InEvent.size() > DestroyedEvent.size() && InEvent.compare(InEvent.size() - DestroyedEvent.size(), DestroyedEvent.size(), DestroyedEvent) == 0)
 	{
 		const std::string Actor = InEvent.substr(0, InEvent.size() - DestroyedEvent.size());
 		return IsGone(Actor);
@@ -158,7 +158,7 @@ void SceneScript::SteerTowards(Tank& InActor, const cocos2d::Vec2& InPoint, cons
 	// A move goes down or up first, then sideways: level rows near the spawns are kept open for it.
 	const bool bAlongX = bInMove ? std::abs(Offset.y) <= TileSize * ArriveShare : std::abs(Offset.x) >= std::abs(Offset.y);
 	ECommandType Command = ECommandType::Undefined;
-	if ( bAlongX )
+	if (bAlongX)
 	{
 		Command = Offset.x > 0.0f ? ECommandType::MoveRight : ECommandType::MoveLeft;
 	}
@@ -167,11 +167,11 @@ void SceneScript::SteerTowards(Tank& InActor, const cocos2d::Vec2& InPoint, cons
 		Command = Offset.y > 0.0f ? ECommandType::MoveForward : ECommandType::MoveBack;
 	}
 	const cocos2d::Vec2 Wanted = bAlongX ? cocos2d::Vec2(Offset.x > 0.0f ? 1.0f : -1.0f, 0.0f) : cocos2d::Vec2(0.0f, Offset.y > 0.0f ? 1.0f : -1.0f);
-	if ( !bInMove && InActor.GetDirection().dot(Wanted) >= FacingDot )
+	if (!bInMove && InActor.GetDirection().dot(Wanted) >= FacingDot)
 	{
 		return;
 	}
-	if ( !InActor.IsRunning() || InActor.GetDirection().dot(Wanted) < FacingDot )
+	if (!InActor.IsRunning() || InActor.GetDirection().dot(Wanted) < FacingDot)
 	{
 		InActor.OnCommandReceived(GameCommand(Command));
 	}
@@ -179,7 +179,7 @@ void SceneScript::SteerTowards(Tank& InActor, const cocos2d::Vec2& InPoint, cons
 
 void SceneScript::MoveTo(const std::string& InActor, const model::Vec2f& InCell)
 {
-	if ( Tank* const Actor = FindActor(InActor) )
+	if (Tank* const Actor = FindActor(InActor))
 	{
 		SteerTowards(*Actor, cocos2d::Vec2((InCell.X + 0.5f) * TileSize, CellToWorldY(InCell.Y + 0.5f)), true);
 	}
@@ -189,7 +189,7 @@ void SceneScript::Face(const std::string& InActor, const std::string& InTarget)
 {
 	Tank* const Actor = FindActor(InActor);
 	const Tank* const Target = FindActor(InTarget);
-	if ( Actor && Target )
+	if (Actor && Target)
 	{
 		SteerTowards(*Actor, Target->GetVisualNode()->getPosition(), false);
 	}
@@ -197,7 +197,7 @@ void SceneScript::Face(const std::string& InActor, const std::string& InTarget)
 
 void SceneScript::Shoot(const std::string& InActor)
 {
-	if ( Tank* const Actor = FindActor(InActor) )
+	if (Tank* const Actor = FindActor(InActor))
 	{
 		Actor->OnCommandReceived(GameCommand(ECommandType::Shoot));
 	}
@@ -205,7 +205,7 @@ void SceneScript::Shoot(const std::string& InActor)
 
 void SceneScript::ShowCaption(const std::string& InText)
 {
-	if ( ShowCaptionText )
+	if (ShowCaptionText)
 	{
 		ShowCaptionText(InText);
 	}
@@ -213,7 +213,7 @@ void SceneScript::ShowCaption(const std::string& InText)
 
 void SceneScript::StopActor(const std::string& InActor)
 {
-	if ( Tank* const Actor = FindActor(InActor) )
+	if (Tank* const Actor = FindActor(InActor))
 	{
 		Actor->OnCommandReceived(GameCommand(ECommandType::Stop));
 	}
@@ -221,7 +221,7 @@ void SceneScript::StopActor(const std::string& InActor)
 
 void SceneScript::SetHealth(const std::string& InActor, const float InShare)
 {
-	if ( Tank* const Actor = FindActor(InActor) )
+	if (Tank* const Actor = FindActor(InActor))
 	{
 		Actor->SetHealth(std::max(1, static_cast<int>(std::round(Actor->GetMaxHealth() * InShare))));
 	}
@@ -231,7 +231,7 @@ void SceneScript::ApplyBuff(const std::string& InActor, const std::string& InBuf
 {
 	Tank* const Actor = FindActor(InActor);
 	const BuffDef* const Found = GameContext::Get<BuffCatalog>().Find(InBuff);
-	if ( Actor && Found )
+	if (Actor && Found)
 	{
 		BuffDef Permanent = *Found;
 		Permanent.Duration = -1.0f;
@@ -242,13 +242,13 @@ void SceneScript::ApplyBuff(const std::string& InActor, const std::string& InBuf
 void SceneScript::SetTactic(const std::string& InActor, const std::string& InTactic)
 {
 	Tank* const Actor = FindActor(InActor);
-	if ( !Actor || !Actor->GetAi() )
+	if (!Actor || !Actor->GetAi())
 	{
 		return;
 	}
-	for ( std::size_t Index = 0; Index < static_cast<std::size_t>(model::AiTactic::Count); ++Index )
+	for (std::size_t Index = 0; Index < static_cast<std::size_t>(model::AiTactic::Count); ++Index)
 	{
-		if ( model::GetTacticName(static_cast<model::AiTactic>(Index)) == InTactic )
+		if (model::GetTacticName(static_cast<model::AiTactic>(Index)) == InTactic)
 		{
 			Actor->GetAi()->ForceTactic(static_cast<model::AiTactic>(Index));
 			return;
@@ -258,7 +258,7 @@ void SceneScript::SetTactic(const std::string& InActor, const std::string& InTac
 
 void SceneScript::EndLevel(const bool bInWin)
 {
-	if ( EndLevelHandler )
+	if (EndLevelHandler)
 	{
 		EndLevelHandler(bInWin);
 	}
@@ -272,7 +272,7 @@ int SceneScript::GetCounter(const std::string& InName) const
 bool SceneScript::IsPlayerInArea(const model::Vec2f& InOrigin, const model::Vec2f& InSize) const
 {
 	const Tank* const PlayerTank = PlayerSource ? PlayerSource() : nullptr;
-	if ( !PlayerTank || !PlayerTank->GetVisualNode() )
+	if (!PlayerTank || !PlayerTank->GetVisualNode())
 	{
 		return false;
 	}
@@ -285,9 +285,9 @@ bool SceneScript::IsPlayerInArea(const model::Vec2f& InOrigin, const model::Vec2
 void SceneScript::ReleaseActors()
 {
 	bReleased = true;
-	for ( const auto& Entry : Actors )
+	for (const auto& Entry : Actors)
 	{
-		if ( Tank* const Actor = FindActor(Entry.Key.View()) )
+		if (Tank* const Actor = FindActor(Entry.Key.View()))
 		{
 			Actor->SetAiSuspended(false);
 		}

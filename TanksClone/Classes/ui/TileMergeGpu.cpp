@@ -21,13 +21,13 @@ constexpr float SeedSecondScale = 0.61f;
 cocos2d::GLProgramState* MakeState(const std::string& InFragment)
 {
 	cocos2d::GLProgram* const Program = cocos2d::GLProgram::createWithByteArrays(cocos2d::ccPositionTextureColor_noMVP_vert, InFragment.c_str());
-	if ( !Program )
+	if (!Program)
 	{
 		return nullptr;
 	}
 	GLint Linked = GL_FALSE;
 	glGetProgramiv(Program->getProgram(), GL_LINK_STATUS, &Linked);
-	if ( Linked != GL_TRUE )
+	if (Linked != GL_TRUE)
 	{
 		cocos2d::log("GPUMERGE shader failed: %s | %s", Program->getFragmentShaderLog().c_str(), Program->getProgramLog().c_str());
 		return nullptr;
@@ -50,7 +50,7 @@ cocos2d::Texture2D* MakeTexture(const std::vector<std::uint8_t>& InPixels, const
 TileMergeGpu* TileMergeGpu::Create(const model::TileMergeSettings& InSettings, const unsigned InSeed, const int InSubdivision, const int InFieldColumns, const int InFieldRows, cocos2d::Node* const InColorParent)
 {
 	TileMergeGpu* const Gpu = new TileMergeGpu(InSeed, InSubdivision, InFieldColumns, InFieldRows);
-	if ( !Gpu->Build(InSettings, InColorParent) )
+	if (!Gpu->Build(InSettings, InColorParent))
 	{
 		delete Gpu;
 		return nullptr;
@@ -72,14 +72,14 @@ float TileMergeGpu::MeasureFrameMs(const model::TileMergeSettings& InSettings)
 	{
 		const std::unique_ptr<TileMergeGpu> Gpu(Create(InSettings, 1, MeasureSubdivision, Columns, Rows, Holder));
 		cocos2d::RenderTexture* const Target = Gpu ? cocos2d::RenderTexture::create(TargetWidth, TargetHeight) : nullptr;
-		if ( Target )
+		if (Target)
 		{
 			Target->retain();
 			model::TileMergeField Field;
 			Field.Resize(Columns, Rows);
-			for ( int Row = 0; Row < Rows; ++Row )
+			for (int Row = 0; Row < Rows; ++Row)
 			{
-				for ( int Column = 0; Column < Columns / 2; ++Column )
+				for (int Column = 0; Column < Columns / 2; ++Column)
 				{
 					Field.SetCellInstant(Column, Row, model::MergeMaterial::Brick);
 				}
@@ -96,7 +96,7 @@ float TileMergeGpu::MeasureFrameMs(const model::TileMergeSettings& InSettings)
 			DrawFrame();
 			glFinish();
 			const auto Start = std::chrono::steady_clock::now();
-			for ( int Frame = 0; Frame < Frames; ++Frame )
+			for (int Frame = 0; Frame < Frames; ++Frame)
 			{
 				DrawFrame();
 			}
@@ -119,24 +119,24 @@ TileMergeGpu::TileMergeGpu(const unsigned InSeed, const int InSubdivision, const
 
 TileMergeGpu::~TileMergeGpu()
 {
-	if ( ColorQuad )
+	if (ColorQuad)
 	{
 		ColorQuad->removeFromParent();
 	}
-	if ( ShadowQuad )
+	if (ShadowQuad)
 	{
 		ShadowQuad->removeFromParent();
 	}
-	for ( cocos2d::GLProgramState* const State : { ColorState, ShadowState } )
+	for (cocos2d::GLProgramState* const State : { ColorState, ShadowState })
 	{
-		if ( State )
+		if (State)
 		{
 			State->release();
 		}
 	}
-	for ( cocos2d::Texture2D* const Texture : { FieldA, FieldB, White } )
+	for (cocos2d::Texture2D* const Texture : { FieldA, FieldB, White })
 	{
-		if ( Texture )
+		if (Texture)
 		{
 			Texture->release();
 		}
@@ -147,7 +147,7 @@ bool TileMergeGpu::Build(const model::TileMergeSettings& InSettings, cocos2d::No
 {
 	Settings = InSettings;
 	ColorState = MakeState(std::string(TileMergeGlslHeader) + TileMergeGlslMaterials + TileMergeGlslColorMain);
-	if ( !ColorState )
+	if (!ColorState)
 	{
 		return false;
 	}
@@ -191,7 +191,7 @@ void TileMergeGpu::SetCommonUniforms(cocos2d::GLProgramState* const InState, con
 	InState->setUniformVec3("u_overlayColor", cocos2d::Vec3(static_cast<float>(Overlay[0]) / 255.0f, static_cast<float>(Overlay[1]) / 255.0f, static_cast<float>(Overlay[2]) / 255.0f));
 	std::array<float, 8> Hard{};
 	std::array<float, 8> Sharp{};
-	for ( int Index = 0; Index < model::MergeMaterialCount; ++Index )
+	for (int Index = 0; Index < model::MergeMaterialCount; ++Index)
 	{
 		const model::MergeMaterial Kind = static_cast<model::MergeMaterial>(Index);
 		Hard[static_cast<size_t>(Index)] = model::IsFloorMaterial(Kind) ? InSettings.GetFloorHardBorder() : (InSettings.GetMaterial(Kind).bHardBorder ? InSettings.GetHardBorder() : 0.0f);
@@ -205,20 +205,20 @@ void TileMergeGpu::SetCommonUniforms(cocos2d::GLProgramState* const InState, con
 
 void TileMergeGpu::SetShadowParent(cocos2d::Node* const InParent)
 {
-	if ( ShadowQuad )
+	if (ShadowQuad)
 	{
 		ShadowQuad->removeFromParent();
 		ShadowQuad = nullptr;
 	}
-	if ( !InParent || !Settings.IsShadowEnabled() )
+	if (!InParent || !Settings.IsShadowEnabled())
 	{
 		return;
 	}
-	if ( !ShadowState )
+	if (!ShadowState)
 	{
 		ShadowState = MakeState(std::string(TileMergeGlslHeader) + TileMergeGlslShadowMain);
 	}
-	if ( !ShadowState )
+	if (!ShadowState)
 	{
 		return;
 	}
@@ -231,7 +231,7 @@ void TileMergeGpu::SetShadowParent(cocos2d::Node* const InParent)
 
 void TileMergeGpu::ApplyShadowSettings(const model::TileMergeSettings& InSettings)
 {
-	if ( !ShadowState )
+	if (!ShadowState)
 	{
 		return;
 	}
@@ -243,7 +243,7 @@ void TileMergeGpu::ApplySettings(const model::TileMergeSettings& InSettings)
 {
 	Settings = InSettings;
 	SetCommonUniforms(ColorState, Settings);
-	if ( ShadowState )
+	if (ShadowState)
 	{
 		SetCommonUniforms(ShadowState, Settings);
 		ApplyShadowSettings(Settings);
@@ -256,12 +256,12 @@ void TileMergeGpu::Upload(const model::TileMergeField& InField)
 	std::vector<std::uint8_t> First(Count * 4);
 	std::vector<std::uint8_t> Second(Count * 4);
 	const auto Pack = [](const float InValue) { return static_cast<std::uint8_t>(std::clamp(InValue, 0.0f, 1.0f) * 255.0f + 0.5f); };
-	for ( int Row = 0; Row < Rows; ++Row )
+	for (int Row = 0; Row < Rows; ++Row)
 	{
-		for ( int Column = 0; Column < Columns; ++Column )
+		for (int Column = 0; Column < Columns; ++Column)
 		{
 			const size_t Texel = (static_cast<size_t>(Row) * static_cast<size_t>(Columns) + static_cast<size_t>(Column)) * 4;
-			for ( int Material = 0; Material < model::MergeMaterialCount; ++Material )
+			for (int Material = 0; Material < model::MergeMaterialCount; ++Material)
 			{
 				const std::uint8_t Value = Pack(InField.GetValue(static_cast<model::MergeMaterial>(Material), Column, Row));
 				std::vector<std::uint8_t>& Target = Material < 4 ? First : Second;

@@ -19,12 +19,12 @@ RectF MakeBodyRect(const Vec2f& InCenter, const Vec2f& InSize, const Vec2f& InSc
 {
 	float Width = InSize.X * InScale.X;
 	float Height = InSize.Y * InScale.Y;
-	if ( bInVehicle )
+	if (bInVehicle)
 	{
 		Width = Height = std::max(Width, Height);
 	}
 	const float Angle = std::fabs(std::fmod(InRotationDegrees, HalfTurnDegrees));
-	if ( Angle > QuarterTurnLow && Angle < QuarterTurnHigh )
+	if (Angle > QuarterTurnLow && Angle < QuarterTurnHigh)
 	{
 		std::swap(Width, Height);
 	}
@@ -53,11 +53,11 @@ bool SweepBox(const RectF& InBox, const Vec2f& InFrom, const Vec2f& InTo, const 
 
 	float Enter = 0.0f;
 	float Exit = 1.0f;
-	for ( int Axis = 0; Axis < 2; ++Axis )
+	for (int Axis = 0; Axis < 2; ++Axis)
 	{
-		if ( std::fabs(Delta[Axis]) < ParallelEpsilon )
+		if (std::fabs(Delta[Axis]) < ParallelEpsilon)
 		{
-			if ( From[Axis] < Low[Axis] || From[Axis] > High[Axis] )
+			if (From[Axis] < Low[Axis] || From[Axis] > High[Axis])
 			{
 				return false;
 			}
@@ -65,13 +65,13 @@ bool SweepBox(const RectF& InBox, const Vec2f& InFrom, const Vec2f& InTo, const 
 		}
 		float T1 = (Low[Axis] - From[Axis]) / Delta[Axis];
 		float T2 = (High[Axis] - From[Axis]) / Delta[Axis];
-		if ( T1 > T2 )
+		if (T1 > T2)
 		{
 			std::swap(T1, T2);
 		}
 		Enter = std::max(Enter, T1);
 		Exit = std::min(Exit, T2);
-		if ( Enter > Exit )
+		if (Enter > Exit)
 		{
 			return false;
 		}

@@ -10,7 +10,7 @@ namespace game
 GradeLayer* GradeLayer::Create(const cocos2d::Node& InView, const cocos2d::Size& InViewSize)
 {
 	auto* const Layer = new GradeLayer();
-	if ( !Layer->initWithColor(cocos2d::Color4B::WHITE, InViewSize.width, InViewSize.height) )
+	if (!Layer->initWithColor(cocos2d::Color4B::WHITE, InViewSize.width, InViewSize.height))
 	{
 		delete Layer;
 		return nullptr;
@@ -26,7 +26,7 @@ GradeLayer* GradeLayer::Create(const cocos2d::Node& InView, const cocos2d::Size&
 void GradeLayer::visit(cocos2d::Renderer* const InRenderer, const cocos2d::Mat4& InParentTransform, const uint32_t InParentFlags)
 {
 	const model::Color Grade = GameContext::Get<DepthLook>().GetWorldGrade();
-	if ( model::WorldGrade::IsNeutral(Grade) )
+	if (model::WorldGrade::IsNeutral(Grade))
 	{
 		return;
 	}
@@ -38,18 +38,18 @@ void GradeLayer::visit(cocos2d::Renderer* const InRenderer, const cocos2d::Mat4&
 void GradeLayer::FollowView()
 {
 	cocos2d::Node* const Parent = getParent();
-	if ( !Parent || !View )
+	if (!Parent || !View)
 	{
 		return;
 	}
 	const cocos2d::Vec2 Low = Parent->convertToNodeSpace(View->convertToWorldSpace(cocos2d::Vec2::ZERO));
 	const cocos2d::Vec2 High = Parent->convertToNodeSpace(View->convertToWorldSpace(cocos2d::Vec2(ViewSize.width, ViewSize.height)));
 	const cocos2d::Size Wanted(High.x - Low.x, High.y - Low.y);
-	if ( !getPosition().equals(Low) )
+	if (!getPosition().equals(Low))
 	{
 		setPosition(Low);
 	}
-	if ( !getContentSize().equals(Wanted) )
+	if (!getContentSize().equals(Wanted))
 	{
 		setContentSize(Wanted);
 	}

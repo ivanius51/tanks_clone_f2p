@@ -104,18 +104,18 @@ namespace
 
 	view::cocos::widgets::Button* FindButton(cocos2d::Node* const InRoot, std::string_view InPrefix)
 	{
-		if ( !InRoot || !InRoot->isVisible() )
+		if (!InRoot || !InRoot->isVisible())
 		{
 			return nullptr;
 		}
 		auto CurrentButton = view::cocos::widgets::Button::FromNode(InRoot);
-		if ( CurrentButton && CurrentButton->GetText().compare(0, InPrefix.size(), InPrefix) == 0 )
+		if (CurrentButton && CurrentButton->GetText().compare(0, InPrefix.size(), InPrefix) == 0)
 		{
 			return CurrentButton;
 		}
-		for ( cocos2d::Node* Child : InRoot->getChildren() )
+		for (cocos2d::Node* Child : InRoot->getChildren())
 		{
-			if ( auto Found = FindButton(Child, InPrefix) )
+			if (auto Found = FindButton(Child, InPrefix))
 			{
 				return Found;
 			}
@@ -130,18 +130,18 @@ namespace
 
 	view::cocos::LayoutWidget* FindClickable(cocos2d::Node* const InRoot, std::string_view InPrefix)
 	{
-		if ( !InRoot || !InRoot->isVisible() )
+		if (!InRoot || !InRoot->isVisible())
 		{
 			return nullptr;
 		}
 		auto* const Widget = dynamic_cast<view::cocos::LayoutWidget*>(InRoot);
-		if ( Widget && Widget->HasClickHandler() && Widget->GetText("text") == InPrefix )
+		if (Widget && Widget->HasClickHandler() && Widget->GetText("text") == InPrefix)
 		{
 			return Widget;
 		}
-		for ( cocos2d::Node* Child : InRoot->getChildren() )
+		for (cocos2d::Node* Child : InRoot->getChildren())
 		{
-			if ( auto Found = FindClickable(Child, InPrefix) )
+			if (auto Found = FindClickable(Child, InPrefix))
 			{
 				return Found;
 			}
@@ -153,18 +153,18 @@ namespace
 	auto FindSettingOrButton(const std::string& InId)
 	{
 		auto Found = FindButton(Text(InId));
-		if ( Found || InId.rfind("SETTINGS_", 0) != 0 )
+		if (Found || InId.rfind("SETTINGS_", 0) != 0)
 		{
 			return Found;
 		}
-		for ( const char* const Tab : { "SETTINGS_SECTION_GENERAL", "SETTINGS_SECTION_AUDIO", "SETTINGS_SECTION_DISPLAY" } )
+		for (const char* const Tab : { "SETTINGS_SECTION_GENERAL", "SETTINGS_SECTION_AUDIO", "SETTINGS_SECTION_DISPLAY" })
 		{
-			if ( auto TabButton = FindButton(Text(Tab)) )
+			if (auto TabButton = FindButton(Text(Tab)))
 			{
 				TabButton->Activate();
 				Found = FindButton(Text(InId));
 			}
-			if ( Found )
+			if (Found)
 			{
 				break;
 			}
@@ -178,11 +178,11 @@ namespace
 		auto CurrentButton = FindSettingOrButton(InId);
 		auto* const Clickable = CurrentButton ? nullptr : FindClickable(cocos2d::Director::getInstance()->getRunningScene(), Text(InId));
 		InContext.Expect(CurrentButton != nullptr || Clickable != nullptr, "button '" + Text(InId) + "' is on the screen");
-		if ( CurrentButton )
+		if (CurrentButton)
 		{
 			CurrentButton->Activate();
 		}
-		else if ( Clickable )
+		else if (Clickable)
 		{
 			Clickable->Click();
 		}
@@ -203,24 +203,24 @@ namespace
 
 	void CollectButtonRects(cocos2d::Node* const InRoot, TArray<model::RectF>& OutRects)
 	{
-		if ( !InRoot || !InRoot->isVisible() )
+		if (!InRoot || !InRoot->isVisible())
 		{
 			return;
 		}
 		const auto* const Widget = dynamic_cast<const view::cocos::LayoutWidget*>(InRoot);
 		const cocos2d::Node* const CurrentButton = Widget && Widget->HasClickHandler() ? static_cast<const cocos2d::Node*>(Widget) : static_cast<const cocos2d::Node*>(view::cocos::widgets::Button::FromNode(InRoot));
-		if ( CurrentButton )
+		if (CurrentButton)
 		{
 			const cocos2d::Size Size = CurrentButton->getContentSize();
 			const cocos2d::Vec2 Corner = CurrentButton->convertToWorldSpace(cocos2d::Vec2(-Size.width / 2, -Size.height / 2));
 			const cocos2d::Vec2 Opposite = CurrentButton->convertToWorldSpace(cocos2d::Vec2(Size.width / 2, Size.height / 2));
 			OutRects.EmplaceBack(Corner.x, Corner.y, Opposite.x - Corner.x, Opposite.y - Corner.y);
-			if ( Widget )
+			if (Widget)
 			{
 				return;
 			}
 		}
-		for ( cocos2d::Node* Child : InRoot->getChildren() )
+		for (cocos2d::Node* Child : InRoot->getChildren())
 		{
 			CollectButtonRects(Child, OutRects);
 		}
@@ -236,14 +236,14 @@ namespace
 		const cocos2d::Size Visible = Director->getVisibleSize();
 		const model::RectF Screen(Origin.x - 0.5f, Origin.y - 0.5f, Visible.width + 1.0f, Visible.height + 1.0f);
 		InContext.Expect(!Rects.IsEmpty(), "the scene has buttons");
-		for ( std::size_t First = 0; First < Rects.Size(); ++First )
+		for (std::size_t First = 0; First < Rects.Size(); ++First)
 		{
 			const model::RectF& Rect = Rects[First];
 			InContext.Expect(Screen.Contains(Rect.Origin) && Screen.Contains(Rect.Origin + Rect.Size), "button " + std::to_string(First) + " is on the screen ("
 				+ std::to_string(static_cast<int>(Rect.GetMinX())) + "," + std::to_string(static_cast<int>(Rect.GetMinY())) + " - "
 				+ std::to_string(static_cast<int>(Rect.GetMaxX())) + "," + std::to_string(static_cast<int>(Rect.GetMaxY())) + " in "
 				+ std::to_string(static_cast<int>(Screen.GetMaxX())) + "x" + std::to_string(static_cast<int>(Screen.GetMaxY())) + ")");
-			for ( std::size_t Second = First + 1; Second < Rects.Size(); ++Second )
+			for (std::size_t Second = First + 1; Second < Rects.Size(); ++Second)
 			{
 				InContext.Expect(!Rect.Intersects(Rects[Second]), "buttons " + std::to_string(First) + " and " + std::to_string(Second) + " do not overlap (" + std::to_string(static_cast<int>(Rect.GetMinX())) + "," + std::to_string(static_cast<int>(Rect.GetMinY())) + " " + std::to_string(static_cast<int>(Rect.Size.X)) + "x" + std::to_string(static_cast<int>(Rect.Size.Y)) + " and " + std::to_string(static_cast<int>(Rects[Second].GetMinX())) + "," + std::to_string(static_cast<int>(Rects[Second].GetMinY())) + " " + std::to_string(static_cast<int>(Rects[Second].Size.X)) + "x" + std::to_string(static_cast<int>(Rects[Second].Size.Y)) + ")");
 			}
@@ -252,17 +252,17 @@ namespace
 
 	cocos2d::Label* FindLabelWithText(cocos2d::Node* const InRoot, const std::string& InText)
 	{
-		if ( !InRoot )
+		if (!InRoot)
 		{
 			return nullptr;
 		}
-		if ( auto* const CurrentLabel = dynamic_cast<cocos2d::Label*>(InRoot); CurrentLabel && CurrentLabel->getString() == InText )
+		if (auto* const CurrentLabel = dynamic_cast<cocos2d::Label*>(InRoot); CurrentLabel && CurrentLabel->getString() == InText)
 		{
 			return CurrentLabel;
 		}
-		for ( cocos2d::Node* Child : InRoot->getChildren() )
+		for (cocos2d::Node* Child : InRoot->getChildren())
 		{
-			if ( auto* const Found = FindLabelWithText(Child, InText) )
+			if (auto* const Found = FindLabelWithText(Child, InText))
 			{
 				return Found;
 			}
@@ -277,14 +277,14 @@ namespace
 		InContext.Expect(TitleLabel != nullptr, "the title '" + InTitle + "' is on the screen");
 		TArray<model::RectF> Rects;
 		CollectButtonRects(cocos2d::Director::getInstance()->getRunningScene(), Rects);
-		if ( !TitleLabel || Rects.IsEmpty() )
+		if (!TitleLabel || Rects.IsEmpty())
 		{
 			return;
 		}
 		const cocos2d::Size Size = TitleLabel->getContentSize() * TitleLabel->getScale();
 		const cocos2d::Vec2 Bottom = TitleLabel->getParent()->convertToWorldSpace(TitleLabel->getPosition() - cocos2d::Vec2(0, Size.height / 2));
 		float HighestTop = Rects.Front().GetMaxY();
-		for ( const model::RectF& Rect : Rects )
+		for (const model::RectF& Rect : Rects)
 		{
 			HighestTop = std::max(HighestTop, Rect.GetMaxY());
 		}
@@ -300,7 +300,7 @@ namespace
 	bool EditorShowsTab(const std::size_t InTab)
 	{
 		const auto CurrentEditor = Editor();
-		if ( !CurrentEditor || CurrentEditor->GetActiveTab() != InTab )
+		if (!CurrentEditor || CurrentEditor->GetActiveTab() != InTab)
 		{
 			return false;
 		}
@@ -325,7 +325,7 @@ namespace
 			[](TestContext& InContext) { Press(InContext, "SETTINGS_LANGUAGE"); },
 			[InExpected]()
 			{
-				if ( Profile().CurrentLanguage != InExpected || !RunningScene<view::cocos::SettingsScene>() || !HasButton("SETTINGS_LANGUAGE") )
+				if (Profile().CurrentLanguage != InExpected || !RunningScene<view::cocos::SettingsScene>() || !HasButton("SETTINGS_LANGUAGE"))
 				{
 					return false;
 				}
@@ -351,9 +351,9 @@ namespace
 	// InWanted, lowered to what the screen path can give.
 	bool MeasureRate(FrameMeter& InMeter, const float InWanted, const float InLimit, const std::string& InWhat)
 	{
-		if ( !InMeter.bCounting )
+		if (!InMeter.bCounting)
 		{
-			if ( SecondsSince(GRun.StepStart) >= WarmUpSeconds )
+			if (SecondsSince(GRun.StepStart) >= WarmUpSeconds)
 			{
 				InMeter.bCounting = true;
 				InMeter.Start = Clock::now();
@@ -364,17 +364,17 @@ namespace
 
 		++InMeter.Frames;
 		const float CurrentElapsed = SecondsSince(InMeter.Start);
-		if ( CurrentElapsed < MeasureSeconds )
+		if (CurrentElapsed < MeasureSeconds)
 		{
 			return false;
 		}
 		const float Rate = InMeter.Frames / CurrentElapsed;
 		GRun.Context->Note(InWhat + ": " + std::to_string(static_cast<int>(Rate + 0.5f)) + " FPS, vertical sync interval "
 			+ std::to_string(GetVerticalSyncInterval()));
-		if ( GCapacity <= 0.0f )
+		if (GCapacity <= 0.0f)
 		{
 			GCapacity = Rate;
-			if ( Rate < InWanted )
+			if (Rate < InWanted)
 			{
 				GRun.Context->Note("the screen path gives only " + std::to_string(static_cast<int>(Rate + 0.5f))
 					+ " FPS here (a remote session or a virtual screen?): the limits are checked against that");
@@ -409,12 +409,12 @@ namespace
 			cocos2d::Director::getInstance()->replaceScene(view::cocos::GameScene::CreateForTest(QuietLevel(), false));
 		}, [Meter, InLimit, InWanted]()
 		{
-			if ( !RunningScene<view::cocos::GameScene>() || !MeasureRate(*Meter, InWanted, static_cast<float>(InLimit), "a level") )
+			if (!RunningScene<view::cocos::GameScene>() || !MeasureRate(*Meter, InWanted, static_cast<float>(InLimit), "a level"))
 			{
 				return false;
 			}
 			const int Vsync = GetVerticalSyncInterval();
-			if ( Vsync >= 0 )
+			if (Vsync >= 0)
 			{
 				const bool bWanted = Profile().bVerticalSync;
 				GRun.Context->Expect((Vsync != 0) == bWanted, std::string("vertical sync is ") + (bWanted ? "on" : "off") + " as set");
@@ -432,7 +432,7 @@ namespace
 		}, [InExpectedScale]()
 		{
 			const auto Game = RunningScene<view::cocos::GameScene>();
-			if ( !Game )
+			if (!Game)
 			{
 				return false;
 			}
@@ -488,7 +488,7 @@ namespace
 			InContext.ExpectNear(GameContext::Get<AudioManager>().GetVolume(), (100 - Step) / 100.0f, 0.001f, "the volume is applied");
 			auto Volume = FindButton(Text("SETTINGS_EFFECTS_VOLUME") + ": " + std::to_string(Profile().EffectsVolume) + "%");
 			InContext.Expect(Volume != nullptr, "the volume button is found");
-			if ( Volume )
+			if (Volume)
 			{
 				Volume->Adjust(1);
 				Volume->Adjust(1);
@@ -496,7 +496,7 @@ namespace
 				Volume->Adjust(-1);
 				InContext.ExpectEqual(Profile().EffectsVolume, 100 - Step, "Left steps down");
 			}
-			for ( int Index = 0; Index < 100 / Step; ++Index )
+			for (int Index = 0; Index < 100 / Step; ++Index)
 			{
 				Press(InContext, "SETTINGS_EFFECTS_VOLUME");
 			}
@@ -574,7 +574,7 @@ namespace
 		Add("Settings: the art style cycles pixel art, classic and 3D look", [](TestContext& InContext)
 		{
 			const int32 Before = Profile().ArtStyle;
-			for ( int Step = 0; Step < ArtStyleCount; ++Step )
+			for (int Step = 0; Step < ArtStyleCount; ++Step)
 			{
 				Press(InContext, "SETTINGS_ART_STYLE");
 				const ArtStyleDef& Style = GetArtStyleDef(Profile().ArtStyle);
@@ -604,8 +604,8 @@ namespace
 			const UiStyle& Style = GameContext::Get<UiStyle>();
 			const float Full = Style.GetMenu().Settings.ButtonHeight * Style.GetWidgets().TextScales.Get(InExpected);
 			GRun.Detail = "button height " + std::to_string(Height) + ", full size " + std::to_string(Full);
-			if ( Profile().CurrentTextSize != InExpected || !RunningScene<view::cocos::SettingsScene>()
-				|| Height > Full + 0.5f || Height < Full * Style.GetMenu().Settings.MinFitFactor - 0.5f )
+			if (Profile().CurrentTextSize != InExpected || !RunningScene<view::cocos::SettingsScene>()
+				|| Height > Full + 0.5f || Height < Full * Style.GetMenu().Settings.MinFitFactor - 0.5f)
 			{
 				return false;
 			}
@@ -641,7 +641,7 @@ namespace
 
 	void TapNode(const cocos2d::Node* const InNode)
 	{
-		if ( Editor() && InNode )
+		if (Editor() && InNode)
 		{
 			TapWorld(Editor()->GetWorldCentre(InNode));
 		}
@@ -673,17 +673,17 @@ namespace
 	bool FindCellInView(const TFunction<bool(char)>& InTile, model::EditorCell& OutCell)
 	{
 		const auto* const CurrentEditor = Editor();
-		if ( !CurrentEditor )
+		if (!CurrentEditor)
 		{
 			return false;
 		}
 		const model::EditorDocument& Document = CurrentEditor->GetDocument();
-		for ( int Row = static_cast<int>(Document.GetRows().Size()) - 1; Row >= 0; --Row )
+		for (int Row = static_cast<int>(Document.GetRows().Size()) - 1; Row >= 0; --Row)
 		{
-			for ( int Column = 0; Column < Document.GetColumnCount(); ++Column )
+			for (int Column = 0; Column < Document.GetColumnCount(); ++Column)
 			{
 				const model::EditorCell Cell{ Row, Column };
-				if ( InTile(Document.GetTile(Cell)) && IsCellInView(Cell) )
+				if (InTile(Document.GetTile(Cell)) && IsCellInView(Cell))
 				{
 					OutCell = Cell;
 					return true;
@@ -717,7 +717,7 @@ namespace
 		Add("Editor click: a wide screen keeps every dock open", [](TestContext&) { Editor()->SetAutoCollapse(false); },
 			Cond([](const EditorType& E) { return !E.IsDockCollapsed(0) && !E.IsDockCollapsed(1) && !E.IsDockCollapsed(2); }));
 
-		for ( const int Dock : { EditorType::LeftDock, EditorType::RightDock, EditorType::BottomDock } )
+		for (const int Dock : { EditorType::LeftDock, EditorType::RightDock, EditorType::BottomDock })
 		{
 			Add("Editor click: a dock handle collapses its dock and stays reachable", [Dock](TestContext& InContext)
 			{
@@ -796,7 +796,7 @@ namespace
 			Cond([](const EditorType& E) { return E.GetTool() == model::EditorTool::Select; }));
 		Add("Editor click: Select jumps the palette to the item of the object", [Flow](TestContext& InContext)
 		{
-			for ( std::size_t Item = 0; Item < 64 && Editor()->GetSelectedTile() == tiles::Brick; ++Item )
+			for (std::size_t Item = 0; Item < 64 && Editor()->GetSelectedTile() == tiles::Brick; ++Item)
 			{
 				Editor()->SelectItem(Item);
 			}
@@ -828,9 +828,9 @@ namespace
 		Add("Editor click: the Modifiers tab paints water on the floor layer", [Flow](TestContext& InContext)
 		{
 			const auto& Tabs = Editor()->GetPalette().GetTabs();
-			for ( std::size_t Index = 0; Index < Tabs.Size(); ++Index )
+			for (std::size_t Index = 0; Index < Tabs.Size(); ++Index)
 			{
-				if ( Tabs[Index].Layer == model::PaletteLayer::Floor )
+				if (Tabs[Index].Layer == model::PaletteLayer::Floor)
 				{
 					Editor()->SelectTab(Index);
 				}
@@ -850,9 +850,9 @@ namespace
 		Add("Editor click: the Points tab places a named point", [Flow](TestContext& InContext)
 		{
 			const auto& Tabs = Editor()->GetPalette().GetTabs();
-			for ( std::size_t Index = 0; Index < Tabs.Size(); ++Index )
+			for (std::size_t Index = 0; Index < Tabs.Size(); ++Index)
 			{
-				if ( Tabs[Index].Layer == model::PaletteLayer::Points )
+				if (Tabs[Index].Layer == model::PaletteLayer::Points)
 				{
 					Editor()->SelectTab(Index);
 				}
@@ -943,7 +943,7 @@ namespace
 		{
 			const model::CampaignDef* const Home = Editor()->GetCustomLibrary().FindCampaign(model::CustomLibrary::DefaultCampaignId);
 			std::size_t Position = 0;
-			if ( Home )
+			if (Home)
 			{
 				Position = static_cast<std::size_t>(std::find(Home->LevelIds.begin(), Home->LevelIds.end(), Flow->SavedId) - Home->LevelIds.begin());
 			}
@@ -1011,7 +1011,7 @@ namespace
 		Add("Editor: collapsed docks keep a reachable handle and open again", [](TestContext& InContext)
 		{
 			InContext.Expect(Editor() != nullptr, "the editor runs");
-			if ( !Editor() )
+			if (!Editor())
 			{
 				return;
 			}
@@ -1040,7 +1040,7 @@ namespace
 			Library.Save(Storage);
 			cocos2d::Scene* const Scene = view::cocos::GameScene::CreateCampaignScene(*CampaignId, 0);
 			InContext.Expect(Scene != nullptr, "the campaign level loads from the storage");
-			if ( Scene )
+			if (Scene)
 			{
 				cocos2d::Director::getInstance()->replaceScene(Scene);
 			}
@@ -1059,7 +1059,7 @@ namespace
 
 	void BuildSteps(const bool bInEditorOnly)
 	{
-		if ( bInEditorOnly )
+		if (bInEditorOnly)
 		{
 			Add("Editor: opens", [](TestContext&) { cocos2d::Director::getInstance()->replaceScene(view::cocos::EditorScene::CreateScene()); },
 				[]() { return RunningScene<view::cocos::EditorScene>() != nullptr; });
@@ -1083,7 +1083,7 @@ namespace
 		{
 			const StringsManager& Strings = GameContext::Get<StringsManager>();
 			std::string Id(Strings.GetLanguageId().View());
-			for ( size_t Count = 0; Count < Strings.GetLanguages().Size(); ++Count )
+			for (size_t Count = 0; Count < Strings.GetLanguages().Size(); ++Count)
 			{
 				Id = Strings.GetNextLanguageId(Id);
 				AddLanguageStep(Id);
@@ -1104,11 +1104,11 @@ namespace
 		{
 			*FpsBefore = Profile().FpsLimit;
 			bool bChanged = false;
-			for ( int Index = 0; Index < MaxFpsPresses; ++Index )
+			for (int Index = 0; Index < MaxFpsPresses; ++Index)
 			{
 				Press(InContext, "SETTINGS_FPS");
 				bChanged = bChanged || Profile().FpsLimit != *FpsBefore;
-				if ( Profile().FpsLimit == *FpsBefore )
+				if (Profile().FpsLimit == *FpsBefore)
 				{
 					break;
 				}
@@ -1135,7 +1135,7 @@ namespace
 		{
 			auto CurrentBuy = FindButton(Text("UPGRADE_BUY"));
 			InContext.Expect(CurrentBuy != nullptr, "a buy button is shown");
-			if ( CurrentBuy )
+			if (CurrentBuy)
 			{
 				InContext.Expect(!CurrentBuy->IsEnabled(), "it is disabled");
 				CurrentBuy->Activate();
@@ -1206,14 +1206,14 @@ namespace
 			InContext.Expect(FindButton(Text("SETTINGS_EFFECTS_VOLUME") + ": " + std::to_string(Profile().EffectsVolume)) != nullptr, "its caption follows at once");
 			const int32 StyleBefore = Profile().ArtStyle;
 			const ETextureQuality TexturesBefore = GetTextureQuality();
-			for ( int Step = 0; Step < ArtStyleCount; ++Step )
+			for (int Step = 0; Step < ArtStyleCount; ++Step)
 			{
 				Press(InContext, "SETTINGS_ART_STYLE");
 				InContext.Expect(GameContext::Get<ResourceManager>().IsSmoothPixels() == GetArtStyleDef(Profile().ArtStyle).bSmooth, "smoothing switches while paused");
 				InContext.Expect(GetTextureQuality() == TexturesBefore, "the texture set waits for the level to end");
 			}
 			InContext.ExpectEqual(Profile().ArtStyle, StyleBefore, "the style comes back");
-			while ( Profile().EffectsVolume != VolumeBefore )
+			while (Profile().EffectsVolume != VolumeBefore)
 			{
 				Press(InContext, "SETTINGS_EFFECTS_VOLUME");
 			}
@@ -1233,7 +1233,7 @@ namespace
 		{
 			auto Player = GameContext::Get<ObjectsFactory>().FindObject<Tank>(PlayerName);
 			InContext.Expect(Player != nullptr, "the player's tank is there");
-			if ( Player )
+			if (Player)
 			{
 				Player->GetBuffs().Remove("shield");
 				Player->RefreshStats();
@@ -1286,10 +1286,10 @@ namespace
 		Result.Name = CurrentStep.Name;
 		Result.Failures = GRun.Context->GetFailures();
 		Result.Notes = GRun.Context->GetNotes();
-		if ( bInTimedOut )
+		if (bInTimedOut)
 		{
 			Result.Failures.PushBack("the expected screen did not appear in time");
-			if ( !GRun.Detail.empty() )
+			if (!GRun.Detail.empty())
 			{
 				Result.Notes.PushBack(GRun.Detail);
 			}
@@ -1301,14 +1301,14 @@ namespace
 
 	void Tick()
 	{
-		if ( GRun.Index >= GRun.Steps.Size() )
+		if (GRun.Index >= GRun.Steps.Size())
 		{
 			Finish();
 			return;
 		}
 
 		const Step& CurrentStep = GRun.Steps[GRun.Index];
-		if ( GRun.bActing )
+		if (GRun.bActing)
 		{
 			GRun.Context.Reset(new TestContext(nullptr));
 			CurrentStep.Run(*GRun.Context);
@@ -1318,12 +1318,12 @@ namespace
 		}
 
 		const bool bDone = CurrentStep.IsDone();
-		if ( bDone || SecondsSince(GRun.StepStart) > TimeoutSeconds )
+		if (bDone || SecondsSince(GRun.StepStart) > TimeoutSeconds)
 		{
 			Record(!bDone);
 			++GRun.Index;
 			GRun.bActing = true;
-			if ( !bDone )
+			if (!bDone)
 			{
 				// The screens after a failed step are unknown: stop here rather than report a chain of failures.
 				GRun.Index = GRun.Steps.Size();

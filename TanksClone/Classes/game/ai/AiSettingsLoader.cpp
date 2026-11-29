@@ -20,7 +20,7 @@ namespace
 
 	const char* ProfileName(const EAiType InType)
 	{
-		switch ( InType )
+		switch (InType)
 		{
 			case EAiType::Wander:
 				return "Wander";

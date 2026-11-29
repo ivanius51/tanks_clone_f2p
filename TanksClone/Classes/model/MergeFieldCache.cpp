@@ -32,13 +32,13 @@ MergeFieldCache::MergeFieldCache(const TileMergeField& InField, const int InFirs
 	const size_t Count = static_cast<size_t>(Columns) * static_cast<size_t>(Rows);
 	Values.Assign(Count * MaterialCount, 0.0f);
 	Sums.Assign(Count, 0.0f);
-	for ( int Row = 0; Row < Rows; ++Row )
+	for (int Row = 0; Row < Rows; ++Row)
 	{
-		for ( int Column = 0; Column < Columns; ++Column )
+		for (int Column = 0; Column < Columns; ++Column)
 		{
 			const size_t Cell = static_cast<size_t>(Row) * static_cast<size_t>(Columns) + static_cast<size_t>(Column);
 			float Sum = 0.0f;
-			for ( size_t Material = 0; Material < MaterialCount; ++Material )
+			for (size_t Material = 0; Material < MaterialCount; ++Material)
 			{
 				const float Amount = InField.GetValue(static_cast<MergeMaterial>(Material), FirstColumn + Column, FirstRow + Row);
 				Values[Cell * MaterialCount + Material] = Amount;
@@ -51,7 +51,7 @@ MergeFieldCache::MergeFieldCache(const TileMergeField& InField, const int InFirs
 
 float MergeFieldCache::Value(const size_t InMaterial, const int InColumn, const int InRow) const
 {
-	if ( !IsInWindow(InColumn, InRow) )
+	if (!IsInWindow(InColumn, InRow))
 	{
 		return Source.GetValue(static_cast<MergeMaterial>(InMaterial), InColumn, InRow);
 	}
@@ -60,12 +60,12 @@ float MergeFieldCache::Value(const size_t InMaterial, const int InColumn, const 
 
 float MergeFieldCache::SumValue(const int InColumn, const int InRow) const
 {
-	if ( IsInWindow(InColumn, InRow) )
+	if (IsInWindow(InColumn, InRow))
 	{
 		return Sums[Slot(InColumn, InRow)];
 	}
 	float Sum = 0.0f;
-	for ( size_t Material = 0; Material < MaterialCount; ++Material )
+	for (size_t Material = 0; Material < MaterialCount; ++Material)
 	{
 		Sum += Source.GetValue(static_cast<MergeMaterial>(Material), InColumn, InRow);
 	}
@@ -120,12 +120,12 @@ MergeSample MergeFieldCache::Sample(const float InX, const float InY, const floa
 	const float Threshold = InSettings.GetThreshold();
 	const float Smooth = GetCoverage(InX, InY, InSettings.GetRoundness());
 	const float Square = SquareCoverage(InX, InY);
-	if ( std::max(Smooth, Square) < Threshold - SearchMargin )
+	if (std::max(Smooth, Square) < Threshold - SearchMargin)
 	{
 		return Result;
 	}
 	float BestValue = -1.0f;
-	for ( size_t Material = 0; Material < MaterialCount; ++Material )
+	for (size_t Material = 0; Material < MaterialCount; ++Material)
 	{
 		const MergeMaterial Kind = static_cast<MergeMaterial>(Material);
 		const float Hard = IsFloorMaterial(Kind) ? InSettings.GetFloorHardBorder() : (InSettings.GetMaterial(Kind).bHardBorder ? InSettings.GetHardBorder() : 0.0f);
@@ -133,7 +133,7 @@ MergeSample MergeFieldCache::Sample(const float InX, const float InY, const floa
 		const int StepColumn = static_cast<int>(std::floor(InX + InJitterX * Reach));
 		const int StepRow = static_cast<int>(std::floor(InY + InJitterY * Reach));
 		const float Mixed = Occupancy(Material, InX, InY) * (1.0f - Hard) + Value(Material, StepColumn, StepRow) * Hard;
-		if ( Mixed > BestValue )
+		if (Mixed > BestValue)
 		{
 			BestValue = Mixed;
 			Result.Material = Kind;

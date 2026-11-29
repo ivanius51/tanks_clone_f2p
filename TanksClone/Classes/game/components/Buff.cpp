@@ -21,14 +21,14 @@ void BuffCatalog::Init()
 	Buffs.Clear();
 
 	const model::IConfigNode* const List = config_refs::FindChild(ids::configs::Buffs, "buffs");
-	if ( !List )
+	if (!List)
 	{
 		return;
 	}
 
 	const model::IConfigNode* const IconList = config_refs::FindChild(ids::configs::BuffIcons, "buffs");
 
-	for ( std::size_t Index = 0; Index < List->GetItemCount(); ++Index )
+	for (std::size_t Index = 0; Index < List->GetItemCount(); ++Index)
 	{
 		const model::IConfigNode& Item = *List->GetItem(Index);
 
@@ -38,21 +38,21 @@ void BuffCatalog::Init()
 		CurrentDef.Duration = Item.GetValueOr("duration", -1.0f);
 		CurrentDef.bInvulnerable = Item.GetValueOr("invulnerable", false);
 		const model::IConfigNode* const IconNode = IconList ? IconList->FindChild(CurrentDef.Id.View()) : nullptr;
-		if ( !IconNode )
+		if (!IconNode)
 		{
 			model::Log::Error("BuffCatalog: no icon for buff %s in the buff icons config", std::string(CurrentDef.Id.View()).c_str());
 		}
 		CurrentDef.Icon = FPersistentString{ IconNode ? IconNode->GetValueOr("icon", "boom3") : "boom3" };
 		model::Color IconColor;
-		if ( IconNode && IconNode->TryRead("icon_color", IconColor) )
+		if (IconNode && IconNode->TryRead("icon_color", IconColor))
 		{
 			CurrentDef.IconColor = view::cocos::ToCocos3B(IconColor);
 		}
-		if ( const model::IConfigNode* const Modifiers = Item.FindChild("modifiers") )
+		if (const model::IConfigNode* const Modifiers = Item.FindChild("modifiers"))
 		{
 			CurrentDef.Modifiers = StatsLoader::ReadModifiers(*Modifiers);
 		}
-		if ( !CurrentDef.Id.IsEmpty() )
+		if (!CurrentDef.Id.IsEmpty())
 		{
 			Buffs.Add(CurrentDef);
 		}
@@ -62,7 +62,7 @@ void BuffCatalog::Init()
 const BuffDef* BuffCatalog::Find(const std::string_view InId) const
 {
 	const BuffDef* const Found = Buffs.Find(InId);
-	if ( !Found )
+	if (!Found)
 	{
 		model::Log::Error("BuffCatalog: unknown buff %.*s", static_cast<int>(InId.size()), InId.data());
 	}
@@ -71,9 +71,9 @@ const BuffDef* BuffCatalog::Find(const std::string_view InId) const
 
 void BuffSet::Add(const BuffDef& InDef)
 {
-	for ( auto& CurrentActive : ActiveBuffs )
+	for (auto& CurrentActive : ActiveBuffs)
 	{
-		if ( CurrentActive.Def.Id == InDef.Id )
+		if (CurrentActive.Def.Id == InDef.Id)
 		{
 			CurrentActive.Def = InDef;
 			CurrentActive.Remaining = InDef.Duration;
@@ -92,15 +92,15 @@ void BuffSet::Remove(std::string_view InId)
 bool BuffSet::Update(const float InDelta)
 {
 	bool bExpired = false;
-	for ( auto& CurrentActive : ActiveBuffs )
+	for (auto& CurrentActive : ActiveBuffs)
 	{
-		if ( CurrentActive.Def.Duration >= 0.0f )
+		if (CurrentActive.Def.Duration >= 0.0f)
 		{
 			CurrentActive.Remaining -= InDelta;
 			bExpired = bExpired || CurrentActive.Remaining <= 0.0f;
 		}
 	}
-	if ( bExpired )
+	if (bExpired)
 	{
 		ActiveBuffs.Erase(std::remove_if(ActiveBuffs.begin(), ActiveBuffs.end(),
 			[](const Active& InActive) { return InActive.Def.Duration >= 0.0f && InActive.Remaining <= 0.0f; }), ActiveBuffs.end());
@@ -111,7 +111,7 @@ bool BuffSet::Update(const float InDelta)
 TArray<StatModifier> BuffSet::CollectModifiers() const
 {
 	TArray<StatModifier> Result;
-	for ( const auto& CurrentActive : ActiveBuffs )
+	for (const auto& CurrentActive : ActiveBuffs)
 	{
 		Result.Insert(Result.end(), CurrentActive.Def.Modifiers.begin(), CurrentActive.Def.Modifiers.end());
 	}

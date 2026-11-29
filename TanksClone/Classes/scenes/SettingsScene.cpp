@@ -17,7 +17,7 @@ cocos2d::Scene* SettingsScene::CreateScene()
 
 bool SettingsScene::init()
 {
-	if ( !Scene::init() )
+	if (!Scene::init())
 	{
 		return false;
 	}

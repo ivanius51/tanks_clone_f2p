@@ -16,7 +16,7 @@ VisibilityMap::VisibilityMap(const int InColumns, const int InRows, const bool b
 
 CellRect VisibilityMap::GetVisionRect() const
 {
-	if ( !bFogEnabled )
+	if (!bFogEnabled)
 	{
 		return { 0, 0, Columns - 1, Rows - 1 };
 	}
@@ -28,7 +28,7 @@ CellRect VisibilityMap::GetVisionRect() const
 
 bool VisibilityMap::IsCellVisible(const int InX, const int InY) const
 {
-	if ( !bFogEnabled )
+	if (!bFogEnabled)
 	{
 		return true;
 	}
@@ -38,11 +38,11 @@ bool VisibilityMap::IsCellVisible(const int InX, const int InY) const
 
 bool VisibilityMap::IsAreaVisible(const CellRect& InCells) const
 {
-	if ( InCells.IsEmpty() )
+	if (InCells.IsEmpty())
 	{
 		return false;
 	}
-	if ( !bFogEnabled )
+	if (!bFogEnabled)
 	{
 		return true;
 	}

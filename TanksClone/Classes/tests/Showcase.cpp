@@ -129,7 +129,7 @@ namespace
 	LevelData BossLevel()
 	{
 		LevelData CurrentLevel = BuiltinLevel(BossLevelIndex);
-		if ( CurrentLevel.Waves.Size() > 1 )
+		if (CurrentLevel.Waves.Size() > 1)
 		{
 			CurrentLevel.Waves.Erase(CurrentLevel.Waves.begin(), CurrentLevel.Waves.end() - 1);
 			CurrentLevel.Waves.Front().Delay = 0.0f;
@@ -151,12 +151,12 @@ namespace
 			TArray<Tank*> Enemies;
 			GameContext::Get<ObjectsFactory>().ForEachObject<Tank>([&Enemies](Tank& InTank)
 			{
-				if ( InTank.GetTeam() == ETeam::Enemy && !InTank.IsDestroying() )
+				if (InTank.GetTeam() == ETeam::Enemy && !InTank.IsDestroying())
 				{
 					Enemies.PushBack(&InTank);
 				}
 			});
-			for ( Tank* const Enemy : Enemies )
+			for (Tank* const Enemy : Enemies)
 			{
 				Enemy->ApplyDamage(DropKillDamage, ETeam::Player);
 			}
@@ -166,9 +166,9 @@ namespace
 	bool HasArgument(const wchar_t* const InName)
 	{
 #if (CC_TARGET_PLATFORM == CC_PLATFORM_WIN32)
-		for ( int Index = 1; __wargv && Index < __argc; ++Index )
+		for (int Index = 1; __wargv && Index < __argc; ++Index)
 		{
-			if ( std::wstring(__wargv[Index]) == InName )
+			if (std::wstring(__wargv[Index]) == InName)
 			{
 				return true;
 			}
@@ -182,7 +182,7 @@ namespace
 	{
 		constexpr std::string_view Key = "--part=";
 		const std::size_t Start = InCommandLine.find(Key);
-		if ( Start == std::string_view::npos )
+		if (Start == std::string_view::npos)
 		{
 			return {};
 		}
@@ -195,7 +195,7 @@ namespace
 	{
 		constexpr std::string_view Key = "--art-style=";
 		const std::size_t Start = InCommandLine.find(Key);
-		if ( Start == std::string_view::npos )
+		if (Start == std::string_view::npos)
 		{
 			return std::nullopt;
 		}
@@ -216,7 +216,7 @@ namespace
 	void SetVirtualFrame(const int InWidth, const int InHeight)
 	{
 		cocos2d::GLView* const View = cocos2d::Director::getInstance()->getOpenGLView();
-		if ( !GShow.bVirtualFrame )
+		if (!GShow.bVirtualFrame)
 		{
 			GShow.RealFrame = View->getFrameSize();
 			GShow.bVirtualFrame = true;
@@ -228,7 +228,7 @@ namespace
 
 	void RestoreRealFrame()
 	{
-		if ( !GShow.bVirtualFrame )
+		if (!GShow.bVirtualFrame)
 		{
 			return;
 		}
@@ -239,9 +239,9 @@ namespace
 
 	const view::cocos::widgets::Button* FindOwnerButton(const cocos2d::Node* InNode)
 	{
-		for ( InNode = InNode->getParent(); InNode; InNode = InNode->getParent() )
+		for (InNode = InNode->getParent(); InNode; InNode = InNode->getParent())
 		{
-			if ( const auto* const Owner = view::cocos::widgets::Button::FromNode(InNode) )
+			if (const auto* const Owner = view::cocos::widgets::Button::FromNode(InNode))
 			{
 				return Owner;
 			}
@@ -277,14 +277,14 @@ namespace
 	void CheckLabel(const std::string& InShot, const cocos2d::Label* const InLabel)
 	{
 		const view::cocos::widgets::Button* const Owner = FindOwnerButton(InLabel);
-		if ( !Owner || InLabel->getString().empty() )
+		if (!Owner || InLabel->getString().empty())
 		{
 			return;
 		}
 		++GShow.CheckedLabels;
 		const cocos2d::Rect Text = WorldBounds(InLabel);
 		const cocos2d::Rect Frame = ButtonBounds(Owner);
-		if ( !Encloses(Frame, Text) )
+		if (!Encloses(Frame, Text))
 		{
 			AddFailure(InShot, cocos2d::StringUtils::format("label '%s' (%.0fx%.0f) overflows button '%s' (%.0fx%.0f)", InLabel->getString().c_str(),
 				Text.size.width, Text.size.height, Owner->GetText().c_str(), Frame.size.width, Frame.size.height));
@@ -295,7 +295,7 @@ namespace
 	{
 		++GShow.CheckedSprites;
 		const cocos2d::Size& Size = InSprite->getContentSize();
-		if ( !InSprite->getTexture() || Size.width <= 0.0f || Size.height <= 0.0f )
+		if (!InSprite->getTexture() || Size.width <= 0.0f || Size.height <= 0.0f)
 		{
 			AddFailure(InShot, cocos2d::StringUtils::format("sprite tag %d has %s", InSprite->getTag(), InSprite->getTexture() ? "zero size" : "no texture"));
 		}
@@ -304,19 +304,19 @@ namespace
 	// typeid matches the exact engine class, so no type is guessed and subclasses with their own drawing are left alone.
 	void CheckTree(const std::string& InShot, const cocos2d::Node* const InNode)
 	{
-		if ( !InNode->isVisible() )
+		if (!InNode->isVisible())
 		{
 			return;
 		}
-		if ( typeid(*InNode) == typeid(cocos2d::Label) )
+		if (typeid(*InNode) == typeid(cocos2d::Label))
 		{
 			CheckLabel(InShot, static_cast<const cocos2d::Label*>(InNode));
 		}
-		else if ( typeid(*InNode) == typeid(cocos2d::Sprite) )
+		else if (typeid(*InNode) == typeid(cocos2d::Sprite))
 		{
 			CheckSprite(InShot, static_cast<const cocos2d::Sprite*>(InNode));
 		}
-		for ( const cocos2d::Node* const Child : InNode->getChildren() )
+		for (const cocos2d::Node* const Child : InNode->getChildren())
 		{
 			CheckTree(InShot, Child);
 		}
@@ -327,7 +327,7 @@ namespace
 		TArray<std::uint8_t> Pixels;
 		int Width = 0;
 		int Height = 0;
-		if ( !view::cocos::CocosFrameCapture::CaptureScreen(cocos2d::Director::getInstance()->getRunningScene(), InShot.CaptureWidth, InShot.CaptureHeight, Pixels, Width, Height) )
+		if (!view::cocos::CocosFrameCapture::CaptureScreen(cocos2d::Director::getInstance()->getRunningScene(), InShot.CaptureWidth, InShot.CaptureHeight, Pixels, Width, Height))
 		{
 			return false;
 		}
@@ -352,7 +352,7 @@ namespace
 	void WriteReportAndExit()
 	{
 		RestoreRealFrame();
-		if ( GShow.Report.empty() )
+		if (GShow.Report.empty())
 		{
 			std::_Exit(0);
 		}
@@ -372,15 +372,15 @@ namespace
 	// Every screen at three window heights and three aspects, named <height>p_<w>x<h>_<screen>.png.
 	void AddMatrixShots()
 	{
-		for ( const int Height : MatrixHeights )
+		for (const int Height : MatrixHeights)
 		{
-			for ( const auto& Aspect : MatrixAspects )
+			for (const auto& Aspect : MatrixAspects)
 			{
 				const int Width = Height * Aspect[0] / Aspect[1];
 				const std::string Prefix = cocos2d::StringUtils::format("%dp_%dx%d_", Height, Aspect[0], Aspect[1]);
 				GShow.Shots.PushBack({ [Width, Height]()
 				{
-					if ( cocos2d::Director::getInstance()->isPaused() )
+					if (cocos2d::Director::getInstance()->isPaused())
 					{
 						PressEscape();
 					}
@@ -397,25 +397,25 @@ namespace
 	// Builds the shots of one part. Unknown names add nothing (the run then ends at once).
 	void BuildPartShots(const std::string_view InPart)
 	{
-		if ( InPart == "menu" )
+		if (InPart == "menu")
 		{
 			GShow.Shots.PushBack({ []() { cocos2d::Director::getInstance()->replaceScene(view::cocos::MenuScene::CreateScene()); }, ScreenSettleSeconds, "menu.png" });
 			return;
 		}
-		if ( InPart == "credits" )
+		if (InPart == "credits")
 		{
 			GShow.Shots.PushBack({ []() { cocos2d::Director::getInstance()->replaceScene(view::cocos::MenuScene::CreateScene()); }, ScreenSettleSeconds, "menu.png" });
 			GShow.Shots.PushBack({ []()
 			{
 				auto* const Menu = view::cocos::SceneCast<view::cocos::MenuScene>(cocos2d::Director::getInstance()->getRunningScene());
-				if ( Menu )
+				if (Menu)
 				{
 					Menu->ShowCredits();
 				}
 			}, ScreenSettleSeconds, "credits.png" });
 			return;
 		}
-		if ( InPart == "menu_damaged" )
+		if (InPart == "menu_damaged")
 		{
 			GShow.Shots.PushBack({ []()
 			{
@@ -425,7 +425,7 @@ namespace
 			}, ScreenSettleSeconds, "menu_damaged.png" });
 			return;
 		}
-		if ( InPart == "settings" )
+		if (InPart == "settings")
 		{
 			GShow.Shots.PushBack({ []() { cocos2d::Director::getInstance()->replaceScene(view::cocos::SettingsScene::CreateScene()); }, ScreenSettleSeconds, "settings.png" });
 			GShow.Shots.PushBack({ []()
@@ -435,19 +435,19 @@ namespace
 			}, ScreenSettleSeconds, "settings_display.png" });
 			return;
 		}
-		if ( InPart == "upgrades" )
+		if (InPart == "upgrades")
 		{
 			GShow.Shots.PushBack({ []() { cocos2d::Director::getInstance()->replaceScene(view::cocos::UpgradesScene::CreateScene()); }, ScreenSettleSeconds, "upgrades.png" });
 			return;
 		}
-		if ( InPart == "editor" )
+		if (InPart == "editor")
 		{
 			GShow.Shots.PushBack({ []() { cocos2d::Director::getInstance()->replaceScene(view::cocos::EditorScene::CreateScene()); }, ScreenSettleSeconds, "editor.png" });
-			for ( const std::size_t Tab : { std::size_t{ 3 }, std::size_t{ 4 } } )
+			for (const std::size_t Tab : { std::size_t{ 3 }, std::size_t{ 4 } })
 			{
 				GShow.Shots.PushBack({ [Tab]()
 				{
-					if ( auto* const Editor = view::cocos::SceneCast<view::cocos::EditorScene>(cocos2d::Director::getInstance()->getRunningScene()) )
+					if (auto* const Editor = view::cocos::SceneCast<view::cocos::EditorScene>(cocos2d::Director::getInstance()->getRunningScene()))
 					{
 						Editor->SelectTab(Tab);
 					}
@@ -455,12 +455,12 @@ namespace
 			}
 			return;
 		}
-		if ( InPart == "loading" )
+		if (InPart == "loading")
 		{
 			GShow.Shots.PushBack({ []() { cocos2d::Director::getInstance()->replaceScene(view::cocos::LoadingScene::CreateForLevel(BossLevelIndex, LoadingHoldSeconds)); }, LoadingShotSeconds, "loading.png" });
 			return;
 		}
-		if ( InPart == "widget-editor" )
+		if (InPart == "widget-editor")
 		{
 			GShow.Shots.PushBack({ []() { cocos2d::Director::getInstance()->replaceScene(view::cocos::WidgetEditorScene::CreateScene()); }, ScreenSettleSeconds, "widget_editor_views.png" });
 			GShow.Shots.PushBack({ []()
@@ -471,56 +471,56 @@ namespace
 				}, ScreenSettleSeconds, "widget_editor.png" });
 			return;
 		}
-		if ( InPart == LookGalleryId )
+		if (InPart == LookGalleryId)
 		{
 			GShow.Shots.PushBack({ []() { Galleries::Play(LookGalleryId); }, StayOpenSeconds, "tank_look.png" });
 			return;
 		}
-		if ( InPart == "galleries" )
+		if (InPart == "galleries")
 		{
-			for ( const GalleryEntry& Entry : Galleries::GetAll() )
+			for (const GalleryEntry& Entry : Galleries::GetAll())
 			{
 				const std::string Id = Entry.Id;
 				GShow.Shots.PushBack({ [Id]() { Galleries::Play(Id); }, LookGallerySeconds, "gallery_" + Id + ".png" });
 			}
 			return;
 		}
-		if ( InPart == "script" )
+		if (InPart == "script")
 		{
 			// The scripted scene of level 1, caught at a few moments; each shot restarts the level and waits longer.
-			for ( const float Seconds : { 9.0f, 13.0f, 15.0f } )
+			for (const float Seconds : { 9.0f, 13.0f, 15.0f })
 			{
 				GShow.Shots.PushBack({ []() { PlayLevel(BuiltinLevel(0)); }, Seconds, cocos2d::StringUtils::format("script_%02d.png", static_cast<int>(Seconds * 10)) });
 			}
 			return;
 		}
-		if ( InPart == "wreck" )
+		if (InPart == "wreck")
 		{
 			// Enemies destroyed on the drop level, caught while the hull flies apart, then while the wreck smokes.
-			for ( const float After : { 0.15f, 0.4f, 2.5f } )
+			for (const float After : { 0.15f, 0.4f, 2.5f })
 			{
 				GShow.Shots.PushBack({ []() { PlayDropLevel(); }, DropKillSeconds + After, cocos2d::StringUtils::format("wreck_%03d.png", static_cast<int>(After * 100)) });
 			}
 			// The wreck gallery: setup after 1 s, kill after 1 s more.
-			for ( const float After : { 2.3f, 4.5f } )
+			for (const float After : { 2.3f, 4.5f })
 			{
 				GShow.Shots.PushBack({ []() { Galleries::Play("wrecks"); }, After, cocos2d::StringUtils::format("wreck_gallery_%02d.png", static_cast<int>(After * 10)) });
 			}
 			return;
 		}
-		if ( InPart == "previews" )
+		if (InPart == "previews")
 		{
 			// The settings preview pictures: level 1 at 200% for every art style and quality (pixel art has no merger, so one picture).
 			static constexpr int PreviewMapScale = 200;
-			for ( int Style = 0; Style < ArtStyleCount; ++Style )
+			for (int Style = 0; Style < ArtStyleCount; ++Style)
 			{
 				const int Qualities = GetArtStyleDef(Style).bWallMerge ? model::GraphicsQualityCount : 1;
-				for ( int Quality = 0; Quality < Qualities; ++Quality )
+				for (int Quality = 0; Quality < Qualities; ++Quality)
 				{
 					GShow.Shots.PushBack({ [Style, Quality]()
 					{
 						PlayerProfile& CurrentProfile = GameContext::Get<ProfileManager>().Get();
-						if ( cocos2d::Director::getInstance()->isPaused() )
+						if (cocos2d::Director::getInstance()->isPaused())
 						{
 							cocos2d::Director::getInstance()->resume();
 						}
@@ -538,29 +538,29 @@ namespace
 			}
 			return;
 		}
-		if ( InPart == "boss" )
+		if (InPart == "boss")
 		{
 			GShow.Shots.PushBack({ []() { PlayLevel(BossLevel()); }, LevelPlaySeconds, "boss.png" });
 			return;
 		}
-		if ( InPart == "drops" )
+		if (InPart == "drops")
 		{
 			GShow.Shots.PushBack({ []() { PlayDropLevel(); }, DropShotSeconds, "drops.png" });
 			return;
 		}
-		if ( InPart == "matrix" )
+		if (InPart == "matrix")
 		{
 			AddMatrixShots();
 			return;
 		}
-		if ( InPart == "clip" )
+		if (InPart == "clip")
 		{
 			GShow.Shots.PushBack({ []() { PlayLevel(BuiltinLevel(ClipLevelIndex)); }, ClipWarmUpSeconds, "" });
 			return;
 		}
-		for ( int Index = 0; Index < LevelLoader::GetBuiltinCount(); ++Index )
+		for (int Index = 0; Index < LevelLoader::GetBuiltinCount(); ++Index)
 		{
-			if ( InPart == LevelPartName(Index) )
+			if (InPart == LevelPartName(Index))
 			{
 				AddLevelPart(Index);
 				return;
@@ -572,15 +572,15 @@ namespace
 	void BuildAllShots()
 	{
 		BuildPartShots("galleries");
-		for ( const std::string_view Part : { "loading", "menu", "settings", "upgrades", "editor" } )
+		for (const std::string_view Part : { "loading", "menu", "settings", "upgrades", "editor" })
 		{
 			BuildPartShots(Part);
 		}
-		for ( int Index = 0; Index < LevelLoader::GetBuiltinCount(); ++Index )
+		for (int Index = 0; Index < LevelLoader::GetBuiltinCount(); ++Index)
 		{
 			AddLevelPart(Index);
 		}
-		for ( const std::string_view Part : { "boss", "drops", "clip" } )
+		for (const std::string_view Part : { "boss", "drops", "clip" })
 		{
 			BuildPartShots(Part);
 		}
@@ -599,15 +599,15 @@ namespace
 	void BuildShots()
 	{
 		const std::string Part = ParseShowcasePart(GetCommandLineA());
-		if ( !Part.empty() )
+		if (!Part.empty())
 		{
 			BuildPartShots(Part);
 			return;
 		}
-		for ( const auto& Legacy : LegacyFlagParts )
+		for (const auto& Legacy : LegacyFlagParts)
 		{
 			const std::wstring Flag(Legacy[0].begin(), Legacy[0].end());
-			if ( HasArgument(Flag.c_str()) )
+			if (HasArgument(Flag.c_str()))
 			{
 				BuildPartShots(Legacy[1]);
 				return;
@@ -629,9 +629,9 @@ namespace
 
 	void Tick()
 	{
-		if ( GShow.Index >= GShow.Shots.Size() )
+		if (GShow.Index >= GShow.Shots.Size())
 		{
-			if ( GShow.ClipCaptured >= GShow.ClipFrames )
+			if (GShow.ClipCaptured >= GShow.ClipFrames)
 			{
 				WriteReportAndExit();
 			}
@@ -639,31 +639,31 @@ namespace
 		}
 
 		cocos2d::Director* const Director = cocos2d::Director::getInstance();
-		if ( GShow.bCapturing && Director->isPaused() )
+		if (GShow.bCapturing && Director->isPaused())
 		{
 			// The saved-file callback comes through the scheduler, which a paused Director no longer updates.
 			Director->getScheduler()->update(0.0f);
 			return;
 		}
 		const Shot& CurrentShot = GShow.Shots[GShow.Index];
-		if ( !GShow.bShown )
+		if (!GShow.bShown)
 		{
 			CurrentShot.Show();
 			GShow.bShown = true;
 			GShow.ShownAt = Clock::now();
 			return;
 		}
-		if ( GShow.bCapturing || SecondsSince(GShow.ShownAt) < CurrentShot.WaitSeconds )
+		if (GShow.bCapturing || SecondsSince(GShow.ShownAt) < CurrentShot.WaitSeconds)
 		{
 			return;
 		}
 
-		if ( CurrentShot.CaptureWidth > 0 && CaptureMatrixShot(CurrentShot) )
+		if (CurrentShot.CaptureWidth > 0 && CaptureMatrixShot(CurrentShot))
 		{
 			Next();
 			return;
 		}
-		if ( !CurrentShot.FileName.empty() )
+		if (!CurrentShot.FileName.empty())
 		{
 			GShow.bCapturing = true;
 			cocos2d::utils::captureScreen([](bool, const std::string&) { GShow.bCapturing = false; Next(); }, GShow.Folder + CurrentShot.FileName);
@@ -674,18 +674,18 @@ namespace
 		// exactly 1/ClipFramesPerSecond (a capture takes longer than a frame of the video).
 		auto Scheduler = cocos2d::Director::getInstance()->getScheduler();
 		const int TotalFrames = static_cast<int>(ClipSeconds * ClipFramesPerSecond);
-		if ( GShow.ClipFrames >= TotalFrames )
+		if (GShow.ClipFrames >= TotalFrames)
 		{
 			Scheduler->setTimeScale(1.0f);
 			Next();
 			return;
 		}
 		// The engine keeps one capture at a time: the next one waits for the previous callback.
-		if ( GShow.ClipCaptured < GShow.ClipFrames )
+		if (GShow.ClipCaptured < GShow.ClipFrames)
 		{
 			return;
 		}
-		if ( GShow.ClipFrames > 0 )
+		if (GShow.ClipFrames > 0)
 		{
 			const float FrameSeconds = std::max(MinFrameSeconds, SecondsSince(GShow.ClipStart));
 			Scheduler->setTimeScale((1.0f / ClipFramesPerSecond) / FrameSeconds);
@@ -698,24 +698,24 @@ namespace
 
 bool IsShowcaseMode(std::string& InFolder)
 {
-	if ( !bHasDebugTools )
+	if (!bHasDebugTools)
 	{
 		return false;
 	}
 #if (CC_TARGET_PLATFORM == CC_PLATFORM_WIN32)
 	// A Unicode application: the CRT fills only the wide argument list (__argv stays null).
-	if ( !__wargv )
+	if (!__wargv)
 	{
 		return false;
 	}
-	if ( HasArgument(L"--look-gallery") )
+	if (HasArgument(L"--look-gallery"))
 	{
 		InFolder.clear();
 		return true;
 	}
-	for ( int Index = 1; Index + 1 < __argc; ++Index )
+	for (int Index = 1; Index + 1 < __argc; ++Index)
 	{
-		if ( std::wstring(__wargv[Index]) == L"--showcase" )
+		if (std::wstring(__wargv[Index]) == L"--showcase")
 		{
 			const int ByteCount = WideCharToMultiByte(CP_UTF8, 0, __wargv[Index + 1], -1, nullptr, 0, nullptr, nullptr);
 			std::string Utf8Folder(ByteCount > 0 ? ByteCount - 1 : 0, '\0');
@@ -732,7 +732,7 @@ std::string ParseShowcaseLanguage(std::string_view InCommandLine)
 {
 	constexpr std::string_view Key = "--language=";
 	const std::size_t Start = InCommandLine.find(Key);
-	if ( Start == std::string_view::npos )
+	if (Start == std::string_view::npos)
 	{
 		return "uk";
 	}
@@ -744,7 +744,7 @@ std::optional<PixelSize> ParseShowcaseWindow(std::string_view InCommandLine)
 {
 	constexpr std::string_view Key = "--window=";
 	const std::size_t Start = InCommandLine.find(Key);
-	if ( Start == std::string_view::npos )
+	if (Start == std::string_view::npos)
 	{
 		return std::nullopt;
 	}
@@ -753,7 +753,7 @@ std::optional<PixelSize> ParseShowcaseWindow(std::string_view InCommandLine)
 	int Height = 0;
 	char Separator = 0;
 	std::istringstream Stream(Value);
-	if ( !(Stream >> Width >> Separator >> Height) || (Separator != 'x' && Separator != 'X') || Width <= 0 || Height <= 0 )
+	if (!(Stream >> Width >> Separator >> Height) || (Separator != 'x' && Separator != 'X') || Width <= 0 || Height <= 0)
 	{
 		return std::nullopt;
 	}
@@ -765,11 +765,11 @@ void RunShowcase(std::string_view InFolder)
 	GShow = ShowcaseRun();
 	GShow.RunStart = Clock::now();
 	GShow.Folder = InFolder;
-	if ( !GShow.Folder.empty() && GShow.Folder.back() != '/' && GShow.Folder.back() != '\\' )
+	if (!GShow.Folder.empty() && GShow.Folder.back() != '/' && GShow.Folder.back() != '\\')
 	{
 		GShow.Folder += '/';
 	}
-	if ( !GShow.Folder.empty() )
+	if (!GShow.Folder.empty())
 	{
 		cocos2d::FileUtils::getInstance()->createDirectory(GShow.Folder + "clip/");
 	}
@@ -777,7 +777,7 @@ void RunShowcase(std::string_view InFolder)
 	UseTemporaryProfile();
 	MoveWindowToPrimaryScreen();
 #if (CC_TARGET_PLATFORM == CC_PLATFORM_WIN32)
-	if ( const std::optional<PixelSize> Window = ParseShowcaseWindow(GetCommandLineA()) )
+	if (const std::optional<PixelSize> Window = ParseShowcaseWindow(GetCommandLineA()))
 	{
 		ResizeBorderlessWindow(*Window);
 	}
@@ -788,7 +788,7 @@ void RunShowcase(std::string_view InFolder)
 	CurrentProfile.Coins = ShowcaseCoins;
 	CurrentProfile.LevelsCompleted = 2;
 	CurrentProfile.Upgrades[GameContext::Get<UpgradeManager>().GetUpgrades().Front().Id] = 1;
-	if ( const std::optional<int> Style = ParseShowcaseArtStyle(GetCommandLineA()) )
+	if (const std::optional<int> Style = ParseShowcaseArtStyle(GetCommandLineA()))
 	{
 		CurrentProfile.ArtStyle = *Style;
 	}

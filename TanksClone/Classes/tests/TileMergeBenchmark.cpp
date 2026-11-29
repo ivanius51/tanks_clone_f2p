@@ -30,7 +30,7 @@ namespace
 	double MeasureMs(TWork&& InWork)
 	{
 		const auto Start = std::chrono::steady_clock::now();
-		for ( int Index = 0; Index < Repeats; ++Index )
+		for (int Index = 0; Index < Repeats; ++Index)
 		{
 			InWork();
 		}
@@ -41,9 +41,9 @@ namespace
 	{
 		model::TileMergeField Field;
 		Field.Resize(FieldColumns, FieldRows);
-		for ( int Row = 0; Row < FieldRows; ++Row )
+		for (int Row = 0; Row < FieldRows; ++Row)
 		{
-			for ( int Column = 0; Column < FieldColumns; ++Column )
+			for (int Column = 0; Column < FieldColumns; ++Column)
 			{
 				Field.SetCellInstant(Column, Row, model::MergeMaterial::Brick);
 			}
@@ -58,7 +58,7 @@ std::string RunTileMergeBenchmark()
 	const model::TileMergeField Field = MakeWalls();
 	std::string Report = "Wall merge benchmark (ms per call, average of " + std::to_string(Repeats) + "; chunk " + std::to_string(ChunkCells) + "x" + std::to_string(ChunkCells) + " field cells, subdivision " + std::to_string(Subdivision) + ")\n";
 	Report += "  cell_pixels | baker      | chunk color | chunk shadow | region color | region shadow | speed-up | max pixel diff\n";
-	for ( const int CellPixels : PixelSizes )
+	for (const int CellPixels : PixelSizes)
 	{
 		const int FieldCellPixels = CellPixels / Subdivision;
 		const model::MergeChunk Chunk{ 8, 8, ChunkCells, ChunkCells, FieldCellPixels, 1 };
@@ -72,7 +72,7 @@ std::string RunTileMergeBenchmark()
 		TArray<std::uint8_t> ReferencePixels(Chunk.GetByteCount());
 		Reference.Bake(Field, Chunk, ReferencePixels.GetData());
 		double ReferenceTotal = 1.0;
-		for ( const model::IMergeBaker* const Baker : Bakers )
+		for (const model::IMergeBaker* const Baker : Bakers)
 		{
 			const double ChunkColor = MeasureMs([&]() { Baker->Bake(Field, Chunk, Pixels.GetData()); });
 			const double ChunkShadow = MeasureMs([&]() { Baker->BakeShadow(Field, ShadowChunk, Pixels.GetData()); });
@@ -82,7 +82,7 @@ std::string RunTileMergeBenchmark()
 			ReferenceTotal = Baker == &Reference ? Total : ReferenceTotal;
 			Baker->Bake(Field, Chunk, Pixels.GetData());
 			int MaxDiff = 0;
-			for ( size_t Index = 0; Index < Pixels.Size(); ++Index )
+			for (size_t Index = 0; Index < Pixels.Size(); ++Index)
 			{
 				MaxDiff = std::max(MaxDiff, std::abs(static_cast<int>(Pixels[Index]) - static_cast<int>(ReferencePixels[Index])));
 			}

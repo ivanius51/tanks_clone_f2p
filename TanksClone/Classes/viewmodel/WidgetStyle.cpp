@@ -22,9 +22,9 @@ const model::Color* WidgetColors::Find(const std::string_view InName) const
 		{ "button_border", &WidgetColors::ButtonBorder }, { "selection", &WidgetColors::Selection },
 		{ "screen_background", &WidgetColors::ScreenBackground }, { "grid_line", &WidgetColors::GridLine },
 		{ "dim", &WidgetColors::Dim }, { "outline", &WidgetColors::Outline } };
-	for ( const Named& Current : Table )
+	for (const Named& Current : Table)
 	{
-		if ( Current.Name == InName )
+		if (Current.Name == InName)
 		{
 			return &(this->*Current.Member);
 		}
@@ -36,13 +36,13 @@ namespace
 {
 	bool ReadColorValue(const model::IConfigNode& InNode, const WidgetColors& InPalette, model::Color& OutColor)
 	{
-		if ( InNode.GetItemCount() > 0 )
+		if (InNode.GetItemCount() > 0)
 		{
 			return InNode.ReadSelf(OutColor);
 		}
 		std::string Name;
 		const model::Color* const Found = InNode.ReadSelf(Name) ? InPalette.Find(Name) : nullptr;
-		if ( Found )
+		if (Found)
 		{
 			OutColor = *Found;
 		}
@@ -53,18 +53,18 @@ namespace
 	bool ReadFill(const model::IConfigNode& InParent, const std::string_view InKey, const WidgetColors& InPalette, model::Gradient& OutFill)
 	{
 		const model::IConfigNode* const Node = InParent.FindChild(InKey);
-		if ( !Node )
+		if (!Node)
 		{
 			return false;
 		}
-		if ( const model::IConfigNode* const Stops = Node->FindChild("stops") )
+		if (const model::IConfigNode* const Stops = Node->FindChild("stops"))
 		{
 			model::Gradient Result;
 			Node->TryRead("direction", Result.Direction);
-			for ( std::size_t Index = 0; Index < Stops->GetItemCount(); ++Index )
+			for (std::size_t Index = 0; Index < Stops->GetItemCount(); ++Index)
 			{
 				model::Color Stop;
-				if ( ReadColorValue(*Stops->GetItem(Index), InPalette, Stop) )
+				if (ReadColorValue(*Stops->GetItem(Index), InPalette, Stop))
 				{
 					Result.AddStop(Stop);
 				}
@@ -73,7 +73,7 @@ namespace
 			return Result.IsSet();
 		}
 		model::Color Flat;
-		if ( !ReadColorValue(*Node, InPalette, Flat) )
+		if (!ReadColorValue(*Node, InPalette, Flat))
 		{
 			return false;
 		}
@@ -87,16 +87,16 @@ namespace
 	{
 		ButtonStyle Result = InBase;
 		const bool bFill = ReadFill(InNode, "fill", InPalette, Result.Fill);
-		if ( !ReadFill(InNode, "pressed", InPalette, Result.Pressed) && bFill )
+		if (!ReadFill(InNode, "pressed", InPalette, Result.Pressed) && bFill)
 		{
 			Result.Pressed = Result.Fill.Scaled(PressedShade);
 		}
 		ReadFill(InNode, "disabled", InPalette, Result.Disabled);
-		if ( const model::IConfigNode* const Border = InNode.FindChild("border") )
+		if (const model::IConfigNode* const Border = InNode.FindChild("border"))
 		{
 			ReadColorValue(*Border, InPalette, Result.Border);
 		}
-		if ( const model::IConfigNode* const Ink = InNode.FindChild("text") )
+		if (const model::IConfigNode* const Ink = InNode.FindChild("text"))
 		{
 			ReadColorValue(*Ink, InPalette, Result.Text);
 		}
@@ -107,9 +107,9 @@ namespace
 
 const ButtonStyle& WidgetStyle::FindButtonStyle(const std::string_view InId) const
 {
-	for ( const auto& Entry : ButtonStyles )
+	for (const auto& Entry : ButtonStyles)
 	{
-		if ( Entry.first == InId )
+		if (Entry.first == InId)
 		{
 			return Entry.second;
 		}
@@ -121,7 +121,7 @@ TArray<std::string> WidgetStyle::GetButtonStyleIds() const
 {
 	TArray<std::string> Ids;
 	Ids.PushBack("default");
-	for ( const auto& Entry : ButtonStyles )
+	for (const auto& Entry : ButtonStyles)
 	{
 		Ids.PushBack(Entry.first);
 	}
@@ -132,7 +132,7 @@ WidgetStyle WidgetStyle::FromConfig(const model::IConfigNode* const InNode, TArr
 {
 	WidgetStyle Result;
 	const model::ConfigFields Root(InNode, OutMissing);
-	if ( InNode && InNode->Has("text_scales") )
+	if (InNode && InNode->Has("text_scales"))
 	{
 		Result.TextScales = model::TextScales::FromConfig(*InNode);
 	}
@@ -168,12 +168,12 @@ WidgetStyle WidgetStyle::FromConfig(const model::IConfigNode* const InNode, TArr
 	Result.DefaultButton.Disabled = model::FlatGradient(Palette.ButtonDisabled);
 	Result.DefaultButton.Border = Palette.ButtonBorder;
 	Result.DefaultButton.Text = Palette.TextNormal;
-	if ( const model::IConfigNode* const Styles = InNode ? InNode->FindChild("button_styles") : nullptr )
+	if (const model::IConfigNode* const Styles = InNode ? InNode->FindChild("button_styles") : nullptr)
 	{
-		for ( const std::string& Id : Styles->GetKeys() )
+		for (const std::string& Id : Styles->GetKeys())
 		{
 			const ButtonStyle Style = ReadButtonStyle(*Styles->FindChild(Id), Palette, Result.DefaultButton);
-			if ( Id == "default" )
+			if (Id == "default")
 			{
 				Result.DefaultButton = Style;
 				continue;

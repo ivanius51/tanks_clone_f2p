@@ -32,7 +32,7 @@ namespace
 		GAllocatedBytes.fetch_add(InSize, std::memory_order_relaxed);
 		const std::int64_t Live = GLiveBytes.fetch_add(static_cast<std::int64_t>(InSize), std::memory_order_relaxed) + static_cast<std::int64_t>(InSize);
 		std::int64_t Peak = GPeakLiveBytes.load(std::memory_order_relaxed);
-		while ( Live > Peak && !GPeakLiveBytes.compare_exchange_weak(Peak, Live, std::memory_order_relaxed) )
+		while (Live > Peak && !GPeakLiveBytes.compare_exchange_weak(Peak, Live, std::memory_order_relaxed))
 		{
 		}
 	}
@@ -75,14 +75,14 @@ std::size_t AllocationCounter::GetPeakStackBytes()
 	GetCurrentThreadStackLimits(&Low, &High);
 	// The stack is reserved from Low up; pages below the first committed one that is not the guard page were never touched.
 	ULONG_PTR Address = Low;
-	while ( Address < High )
+	while (Address < High)
 	{
 		MEMORY_BASIC_INFORMATION Info{};
-		if ( VirtualQuery(reinterpret_cast<void*>(Address), &Info, sizeof(Info)) == 0 )
+		if (VirtualQuery(reinterpret_cast<void*>(Address), &Info, sizeof(Info)) == 0)
 		{
 			return 0;
 		}
-		if ( Info.State == MEM_COMMIT && (Info.Protect & PAGE_GUARD) == 0 )
+		if (Info.State == MEM_COMMIT && (Info.Protect & PAGE_GUARD) == 0)
 		{
 			return static_cast<std::size_t>(High - Address);
 		}
@@ -102,7 +102,7 @@ namespace
 	void* AllocateCounted(const std::size_t InSize)
 	{
 		void* const Block = std::malloc(InSize != 0 ? InSize : 1);
-		if ( Block )
+		if (Block)
 		{
 			game::CountAllocation(_msize(Block));
 		}
@@ -113,7 +113,7 @@ namespace
 	{
 		const std::size_t Alignment = static_cast<std::size_t>(InAlignment);
 		void* const Block = _aligned_malloc(InSize != 0 ? InSize : 1, Alignment);
-		if ( Block )
+		if (Block)
 		{
 			game::CountAllocation(_aligned_msize(Block, Alignment, 0));
 		}
@@ -122,7 +122,7 @@ namespace
 
 	void FreeCounted(void* const InBlock)
 	{
-		if ( !InBlock )
+		if (!InBlock)
 		{
 			return;
 		}
@@ -132,7 +132,7 @@ namespace
 
 	void FreeCountedAligned(void* const InBlock, const std::align_val_t InAlignment)
 	{
-		if ( !InBlock )
+		if (!InBlock)
 		{
 			return;
 		}
@@ -143,7 +143,7 @@ namespace
 
 void* operator new(const std::size_t InSize)
 {
-	if ( void* const Block = AllocateCounted(InSize) )
+	if (void* const Block = AllocateCounted(InSize))
 	{
 		return Block;
 	}
@@ -152,7 +152,7 @@ void* operator new(const std::size_t InSize)
 
 void* operator new[](const std::size_t InSize)
 {
-	if ( void* const Block = AllocateCounted(InSize) )
+	if (void* const Block = AllocateCounted(InSize))
 	{
 		return Block;
 	}
@@ -171,7 +171,7 @@ void* operator new[](const std::size_t InSize, const std::nothrow_t&) noexcept
 
 void* operator new(const std::size_t InSize, const std::align_val_t InAlignment)
 {
-	if ( void* const Block = AllocateCountedAligned(InSize, InAlignment) )
+	if (void* const Block = AllocateCountedAligned(InSize, InAlignment))
 	{
 		return Block;
 	}
@@ -180,7 +180,7 @@ void* operator new(const std::size_t InSize, const std::align_val_t InAlignment)
 
 void* operator new[](const std::size_t InSize, const std::align_val_t InAlignment)
 {
-	if ( void* const Block = AllocateCountedAligned(InSize, InAlignment) )
+	if (void* const Block = AllocateCountedAligned(InSize, InAlignment))
 	{
 		return Block;
 	}

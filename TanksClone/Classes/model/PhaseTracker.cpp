@@ -13,7 +13,7 @@ void PhaseTracker::Configure(const TArray<float>& InThresholds)
 TArray<int> PhaseTracker::Update(const float InHealthShare)
 {
 	TArray<int> Started;
-	while ( NextPhase < static_cast<int>(Thresholds.Size()) && InHealthShare <= Thresholds[NextPhase] )
+	while (NextPhase < static_cast<int>(Thresholds.Size()) && InHealthShare <= Thresholds[NextPhase])
 	{
 		Started.PushBack(NextPhase++);
 	}

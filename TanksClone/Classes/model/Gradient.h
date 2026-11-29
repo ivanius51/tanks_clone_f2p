@@ -21,8 +21,8 @@ enum class GradientDirection
 
 inline bool EnumFromName(const std::string_view InName, GradientDirection& OutDirection)
 {
-	if ( InName == "vertical" ) { OutDirection = GradientDirection::Vertical; return true; }
-	if ( InName == "horizontal" ) { OutDirection = GradientDirection::Horizontal; return true; }
+	if (InName == "vertical") { OutDirection = GradientDirection::Vertical; return true; }
+	if (InName == "horizontal") { OutDirection = GradientDirection::Horizontal; return true; }
 	return false;
 }
 
@@ -40,7 +40,7 @@ struct Gradient
 
 	bool AddStop(const Color& InColor)
 	{
-		if ( Count >= MaxGradientStops )
+		if (Count >= MaxGradientStops)
 		{
 			return false;
 		}
@@ -51,11 +51,11 @@ struct Gradient
 	// InPosition 0 is the first stop, 1 the last; outside is clamped.
 	Color Sample(const float InPosition) const
 	{
-		if ( Count <= 0 )
+		if (Count <= 0)
 		{
 			return Color();
 		}
-		if ( Count == 1 )
+		if (Count == 1)
 		{
 			return Stops[0];
 		}
@@ -75,7 +75,7 @@ struct Gradient
 	Gradient Scaled(const float InFactor) const
 	{
 		Gradient Result = *this;
-		for ( Color& Stop : Result.Stops )
+		for (Color& Stop : Result.Stops)
 		{
 			const auto Mul = [InFactor](const std::uint8_t InChannel)
 			{

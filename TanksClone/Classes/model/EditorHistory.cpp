@@ -15,7 +15,7 @@ void EditorHistory::Execute(EditorDocument& InDocument, TUniquePtr<EditorCommand
 
 bool EditorHistory::Undo(EditorDocument& InDocument)
 {
-	if ( !CanUndo() )
+	if (!CanUndo())
 	{
 		return false;
 	}
@@ -26,7 +26,7 @@ bool EditorHistory::Undo(EditorDocument& InDocument)
 
 bool EditorHistory::Redo(EditorDocument& InDocument)
 {
-	if ( !CanRedo() )
+	if (!CanRedo())
 	{
 		return false;
 	}
@@ -37,15 +37,15 @@ bool EditorHistory::Redo(EditorDocument& InDocument)
 
 bool EditorHistory::JumpTo(EditorDocument& InDocument, const std::size_t InStep)
 {
-	if ( InStep > Commands.Size() )
+	if (InStep > Commands.Size())
 	{
 		return false;
 	}
-	while ( Cursor > InStep )
+	while (Cursor > InStep)
 	{
 		Undo(InDocument);
 	}
-	while ( Cursor < InStep )
+	while (Cursor < InStep)
 	{
 		Redo(InDocument);
 	}

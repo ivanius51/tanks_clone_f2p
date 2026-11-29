@@ -58,18 +58,18 @@ void GroundShadow::Refresh(cocos2d::Sprite& InShadow, const model::DepthCaster I
 	const model::DepthLookSettings& Settings = Depth.GetSettings();
 	const model::SceneLight& Light = Settings.GetLight();
 	const float Squash = Caster ? UpdateTilt(*Caster, InKind) : 1.0f;
-	if ( !Caster || !Caster->getSpriteFrame() || !Depth.IsShadowEnabled() || Light.GetShadowOpacity() <= 0.0f )
+	if (!Caster || !Caster->getSpriteFrame() || !Depth.IsShadowEnabled() || Light.GetShadowOpacity() <= 0.0f)
 	{
 		InShadow.setVisible(false);
 		return;
 	}
 	ShadowLayer* const Layer = ShadowLayer::GetCurrent();
 	InShadow.setVisible(!Layer);
-	if ( Layer )
+	if (Layer)
 	{
 		Layer->Register(InShadow, *Caster);
 	}
-	if ( InShadow.getSpriteFrame() != Caster->getSpriteFrame() )
+	if (InShadow.getSpriteFrame() != Caster->getSpriteFrame())
 	{
 		InShadow.setSpriteFrame(Caster->getSpriteFrame());
 	}
@@ -90,10 +90,10 @@ float GroundShadow::UpdateTilt(cocos2d::Sprite& InCaster, const model::DepthCast
 	DepthLook& Depth = GameContext::Get<DepthLook>();
 	const model::DepthLookSettings& Settings = Depth.GetSettings();
 	cocos2d::Sprite* Side = static_cast<cocos2d::Sprite*>(InCaster.getChildByName(SideName));
-	if ( !Depth.IsTiltEnabled() || !Settings.GetHeights().IsTilted(InKind) || !InCaster.getSpriteFrame() )
+	if (!Depth.IsTiltEnabled() || !Settings.GetHeights().IsTilted(InKind) || !InCaster.getSpriteFrame())
 	{
 		InCaster.setAdditionalTransform(nullptr);
-		if ( Side )
+		if (Side)
 		{
 			Side->setVisible(false);
 		}
@@ -101,14 +101,14 @@ float GroundShadow::UpdateTilt(cocos2d::Sprite& InCaster, const model::DepthCast
 	}
 	const float Squash = Settings.GetCamera().GetSquash();
 	InCaster.setAdditionalTransform(TankTilt::MakeSquash(InCaster.getContentSize(), InCaster.getRotation(), Squash));
-	if ( !Side )
+	if (!Side)
 	{
 		Side = cocos2d::Sprite::create();
 		Side->setName(SideName);
 		InCaster.addChild(Side, SideZ);
 	}
 	static const TankTiltSettings GTilt = TankTiltSettings::Load();
-	if ( Side->getSpriteFrame() != InCaster.getSpriteFrame() )
+	if (Side->getSpriteFrame() != InCaster.getSpriteFrame())
 	{
 		Side->setSpriteFrame(InCaster.getSpriteFrame());
 	}

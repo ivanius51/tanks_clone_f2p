@@ -19,9 +19,9 @@ namespace
 	{
 		int Inside = 0;
 		const int Steps = static_cast<int>(static_cast<float>(InField.GetColumns()) / Sample);
-		for ( int Step = 0; Step < Steps; ++Step )
+		for (int Step = 0; Step < Steps; ++Step)
 		{
-			if ( InField.Sample(static_cast<float>(Step) * Sample, InY, 0.0f, 0.0f, InSettings).bInside )
+			if (InField.Sample(static_cast<float>(Step) * Sample, InY, 0.0f, 0.0f, InSettings).bInside)
 			{
 				++Inside;
 			}
@@ -74,7 +74,7 @@ void AddTileMergeTests(TestSuite& InSuite)
 		model::TileMergeSettings Settings;
 		Settings.SetSize(0.8f);
 		model::TileMergeField Field = MakeField(6, 5);
-		for ( int Column = 1; Column <= 4; ++Column )
+		for (int Column = 1; Column <= 4; ++Column)
 		{
 			Field.SetCellInstant(Column, 2, model::MergeMaterial::Brick);
 		}
@@ -122,7 +122,7 @@ void AddTileMergeTests(TestSuite& InSuite)
 		InContext.Expect(Field.Step(0.05f, 0.25f), "still moving after a short step");
 		InContext.ExpectEqual(static_cast<int>(Field.GetChangedCells().Size()), 1, "only the removed cell changed");
 		int Guard = 0;
-		while ( Field.Step(0.05f, 0.25f) && Guard < 100 )
+		while (Field.Step(0.05f, 0.25f) && Guard < 100)
 		{
 			++Guard;
 		}
@@ -149,9 +149,9 @@ void AddTileMergeTests(TestSuite& InSuite)
 		TArray<std::uint8_t> Part(Right.GetByteCount());
 		Baker.Bake(Field, Right, Part.GetData());
 		bool bSame = true;
-		for ( int Y = 0; Y < Right.GetHeight() && bSame; ++Y )
+		for (int Y = 0; Y < Right.GetHeight() && bSame; ++Y)
 		{
-			for ( int X = 0; X < Right.GetWidth() && bSame; ++X )
+			for (int X = 0; X < Right.GetWidth() && bSame; ++X)
 			{
 				const size_t Whole_ = (static_cast<size_t>(Y) * static_cast<size_t>(Whole.GetWidth()) + static_cast<size_t>(X + 32)) * 4;
 				const size_t Part_ = (static_cast<size_t>(Y) * static_cast<size_t>(Right.GetWidth()) + static_cast<size_t>(X)) * 4;
@@ -171,9 +171,9 @@ void AddTileMergeTests(TestSuite& InSuite)
 		model::TileMergeSettings Plain;
 		Plain.SetOverlayAmount(0.0f);
 		model::TileMergeField Field = MakeField(6, 6);
-		for ( int Row = 1; Row <= 4; ++Row )
+		for (int Row = 1; Row <= 4; ++Row)
 		{
-			for ( int Column = 1; Column <= 4; ++Column )
+			for (int Column = 1; Column <= 4; ++Column)
 			{
 				Field.SetCellInstant(Column, Row, model::MergeMaterial::Stone);
 			}
@@ -185,9 +185,9 @@ void AddTileMergeTests(TestSuite& InSuite)
 		model::TileMergeBaker(Plain, 3).Bake(Field, Chunk, Without.GetData());
 		int Opaque = 0;
 		int Changed = 0;
-		for ( size_t Index = 0; Index < With.Size(); Index += 4 )
+		for (size_t Index = 0; Index < With.Size(); Index += 4)
 		{
-			if ( With[Index + 3] != 255 )
+			if (With[Index + 3] != 255)
 			{
 				continue;
 			}

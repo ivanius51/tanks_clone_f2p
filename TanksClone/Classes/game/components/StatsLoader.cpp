@@ -11,10 +11,10 @@ TArray<StatModifier> StatsLoader::ReadModifiers(const model::IConfigNode& InNode
 {
 	TArray<StatModifier> Result;
 	Result.Reserve(InNode.GetItemCount());
-	for ( std::size_t Index = 0; Index < InNode.GetItemCount(); ++Index )
+	for (std::size_t Index = 0; Index < InNode.GetItemCount(); ++Index)
 	{
 		StatModifier Modifier;
-		if ( ReadModifier(*InNode.GetItem(Index), Modifier) )
+		if (ReadModifier(*InNode.GetItem(Index), Modifier))
 		{
 			Result.PushBack(Modifier);
 		}
@@ -29,7 +29,7 @@ TArray<StatModifier> StatsLoader::ReadModifiers(const model::IConfigNode& InNode
 bool StatsLoader::ReadModifier(const model::IConfigNode& InNode, StatModifier& OutModifier)
 {
 	StatModifier Modifier;
-	if ( !InNode.TryRead("stat", Modifier.Stat) )
+	if (!InNode.TryRead("stat", Modifier.Stat))
 	{
 		return false;
 	}

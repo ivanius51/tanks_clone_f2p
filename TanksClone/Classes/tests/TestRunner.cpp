@@ -150,7 +150,7 @@ namespace
 	LevelData WallsLevel()
 	{
 		LevelData CurrentLevel = OpenFieldLevel();
-		for ( int Column = 3; Column < 13; ++Column )
+		for (int Column = 3; Column < 13; ++Column)
 		{
 			CurrentLevel.Rows[5][Column] = tiles::Brick;
 		}
@@ -163,7 +163,7 @@ namespace
 	LevelData FullWallLevel()
 	{
 		LevelData CurrentLevel = OpenFieldLevel();
-		for ( int Column = 0; Column < GridColumns; ++Column )
+		for (int Column = 0; Column < GridColumns; ++Column)
 		{
 			CurrentLevel.Rows[WallRow][Column] = tiles::Brick;
 		}
@@ -181,8 +181,8 @@ namespace
 		Tank* Found = nullptr;
 		GameContext::Get<ObjectsFactory>().ForEachObject<Tank>([&Found](Tank& InObject)
 		{
-			if ( InObject.GetName() == PlayerName && !InObject.IsDestroying() && InObject.GetVisualNode()
-				&& InObject.GetVisualNode()->getScene() == GState.CurrentScene )
+			if (InObject.GetName() == PlayerName && !InObject.IsDestroying() && InObject.GetVisualNode()
+				&& InObject.GetVisualNode()->getScene() == GState.CurrentScene)
 			{
 				Found = &InObject;
 			}
@@ -194,7 +194,7 @@ namespace
 	{
 		LevelData CurrentLevel = LevelLoader::CreateEmpty();
 		CurrentLevel.Rows[GridRows - 1][GridColumns / 2] = tiles::PlayerSpawn;
-		for ( int Column = 0; Column < GridColumns; Column += 3 )
+		for (int Column = 0; Column < GridColumns; Column += 3)
 		{
 			CurrentLevel.Rows[0][Column] = tiles::EnemySpawn;
 			CurrentLevel.Rows[4][Column] = tiles::EnemySpawn;
@@ -205,7 +205,7 @@ namespace
 		CurrentLevel.MaxAlive = 12;
 		CurrentLevel.SpawnInterval = 0.3f;
 		CurrentLevel.EnemyIds.Clear();
-		for ( const auto& Enemy : GameContext::Get<EnemyCatalog>().GetAll() )
+		for (const auto& Enemy : GameContext::Get<EnemyCatalog>().GetAll())
 		{
 			CurrentLevel.EnemyIds.PushBack(Enemy.Id);
 		}
@@ -220,7 +220,7 @@ namespace
 
 	void AddSimBenchCase(const int InBuiltinCount)
 	{
-		if ( !GState.Selection.bSimBench )
+		if (!GState.Selection.bSimBench)
 		{
 			return;
 		}
@@ -236,7 +236,7 @@ namespace
 		cocos2d::Scheduler* const Scheduler = cocos2d::Director::getInstance()->getScheduler();
 		const float PreviousTimeScale = Scheduler->getTimeScale();
 		Scheduler->setTimeScale(1.0f);
-		for ( int Warmup = 0; Warmup < SimBenchWarmupSteps; ++Warmup )
+		for (int Warmup = 0; Warmup < SimBenchWarmupSteps; ++Warmup)
 		{
 			Scheduler->update(SimBenchStepSeconds);
 		}
@@ -246,7 +246,7 @@ namespace
 		const std::chrono::steady_clock::time_point StartTime = std::chrono::steady_clock::now();
 		double WorstStepMs = 0.0;
 		std::chrono::steady_clock::time_point LastTick = StartTime;
-		for ( int StepIndex = 0; StepIndex < SimBenchSteps; ++StepIndex )
+		for (int StepIndex = 0; StepIndex < SimBenchSteps; ++StepIndex)
 		{
 			Scheduler->update(SimBenchStepSeconds);
 			const std::chrono::steady_clock::time_point Now = std::chrono::steady_clock::now();
@@ -259,7 +259,7 @@ namespace
 		const double GameSeconds = InScene.GetElapsed() - ElapsedBefore;
 		GState.SimBenchLine = cocos2d::StringUtils::format("sim: %d steps of %.4f s (%.1f s of game time) in %.1f ms; %.0f ms per 1000 steps, %.1fx real time, worst step %.2f ms",
 			SimBenchSteps, SimBenchStepSeconds, GameSeconds, TotalMs, TotalMs * 1000.0 / SimBenchSteps, GameSeconds * 1000.0 / std::max(TotalMs, 0.001), WorstStepMs);
-		if ( !AllocationCounter::IsEnabled() )
+		if (!AllocationCounter::IsEnabled())
 		{
 			return;
 		}
@@ -274,14 +274,14 @@ namespace
 	void ListenForSimBench()
 	{
 		static bool bListening = false;
-		if ( bListening )
+		if (bListening)
 		{
 			return;
 		}
 		bListening = true;
 		cocos2d::Director::getInstance()->getEventDispatcher()->addCustomEventListener(cocos2d::Director::EVENT_AFTER_DRAW, [](cocos2d::EventCustom*)
 		{
-			if ( !GState.bSimBenchPending || !GState.CurrentScene )
+			if (!GState.bSimBenchPending || !GState.CurrentScene)
 			{
 				return;
 			}
@@ -293,7 +293,7 @@ namespace
 
 	void AddBenchmarkCase(const int InBuiltinCount)
 	{
-		if ( !GState.Selection.bBenchmark )
+		if (!GState.Selection.bBenchmark)
 		{
 			return;
 		}
@@ -308,7 +308,7 @@ namespace
 	{
 		const TestSelection& Selection = GState.Selection;
 		const int BuiltinCount = LevelLoader::GetBuiltinCount();
-		for ( int Index = 0; Selection.bCampaign && Index < BuiltinCount; ++Index )
+		for (int Index = 0; Selection.bCampaign && Index < BuiltinCount; ++Index)
 		{
 			LevelCase CurrentLevelCase;
 			CurrentLevelCase.Name = "Level " + std::to_string(Index + 1) + " (" + LevelLoader::BuiltinId(Index) + ")";
@@ -316,7 +316,7 @@ namespace
 			AddCase(CurrentLevelCase, Index);
 		}
 
-		if ( !Selection.bFields )
+		if (!Selection.bFields)
 		{
 			AddBenchmarkCase(BuiltinCount);
 			AddSimBenchCase(BuiltinCount);
@@ -388,18 +388,18 @@ namespace
 		TArray<Tank*> Tanks;
 		GameContext::Get<ObjectsFactory>().ForEachObject<Tank>([&Tanks](Tank& InObject)
 		{
-			if ( !InObject.IsDestroying() && InObject.GetVisualNode() && InObject.GetVisualNode()->getScene() == GState.CurrentScene )
+			if (!InObject.IsDestroying() && InObject.GetVisualNode() && InObject.GetVisualNode()->getScene() == GState.CurrentScene)
 			{
 				Tanks.PushBack(&InObject);
 			}
 		});
 
 		TMap<std::pair<const GameObject*, const GameObject*>, float> Still;
-		for ( size_t Index = 0; Index < Tanks.Size(); ++Index )
+		for (size_t Index = 0; Index < Tanks.Size(); ++Index)
 		{
-			for ( size_t InnerIndex = Index + 1; InnerIndex < Tanks.Size(); ++InnerIndex )
+			for (size_t InnerIndex = Index + 1; InnerIndex < Tanks.Size(); ++InnerIndex)
 			{
-				if ( OverlapArea(Tanks[Index]->GetCollisionRect(), Tanks[InnerIndex]->GetCollisionRect()) > 1.0f )
+				if (OverlapArea(Tanks[Index]->GetCollisionRect(), Tanks[InnerIndex]->GetCollisionRect()) > 1.0f)
 				{
 					const auto Key = std::make_pair(static_cast<const GameObject*>(Tanks[Index]), static_cast<const GameObject*>(Tanks[InnerIndex]));
 					const float Time = GState.Overlaps[Key] + InDelta;
@@ -413,12 +413,12 @@ namespace
 
 	void DriveUp(Tank& InPlayer)
 	{
-		if ( GState.bCrossed )
+		if (GState.bCrossed)
 		{
 			GState.bFinished = true;
 			return;
 		}
-		if ( !InPlayer.IsRunning() )
+		if (!InPlayer.IsRunning())
 		{
 			InPlayer.OnCommandReceived(GameCommand(ECommandType::MoveForward));
 		}
@@ -433,9 +433,9 @@ namespace
 		TestResult Result;
 		Result.Name = "Resources: nothing the run asked for was missing (no placeholders shown)";
 		const model::ResourceStatusBook& Status = GameContext::Get<ResourceManager>().GetStatus();
-		for ( const std::string& Missing : Status.GetMissing() )
+		for (const std::string& Missing : Status.GetMissing())
 		{
-			if ( Missing.find(DeliberatelyMissing) == std::string::npos )
+			if (Missing.find(DeliberatelyMissing) == std::string::npos)
 			{
 				Result.bPassed = false;
 				Result.Failures.PushBack("missing: " + Missing);
@@ -448,7 +448,7 @@ namespace
 	void WriteReportAndExit()
 	{
 		GState.Failed += Report("Resource check", { CheckNothingMissing() }, GState.ReportText);
-		if ( GState.Selection.bBenchmark )
+		if (GState.Selection.bBenchmark)
 		{
 			GState.ReportText += std::string("\n") + RunTileMergeBenchmark();
 			const model::TileMergeSettings PickSettings;
@@ -472,10 +472,10 @@ namespace
 #if (CC_TARGET_PLATFORM == CC_PLATFORM_WIN32)
 		const std::string_view Line(GetCommandLineA());
 		const size_t At = Line.find(Key);
-		if ( At != std::string_view::npos )
+		if (At != std::string_view::npos)
 		{
 			const int Seconds = std::atoi(Line.data() + At + Key.size());
-			if ( Seconds > 0 )
+			if (Seconds > 0)
 			{
 				return Seconds;
 			}
@@ -490,7 +490,7 @@ namespace
 #if (CC_TARGET_PLATFORM == CC_PLATFORM_WIN32)
 		const std::string_view Line(GetCommandLineA());
 		const size_t At = Line.find(Key);
-		if ( At != std::string_view::npos )
+		if (At != std::string_view::npos)
 		{
 			const size_t Begin = At + Key.size();
 			const size_t End = Line.find(' ', Begin);
@@ -523,29 +523,29 @@ namespace
 	// Renders the scene offscreen and pipes the pixels to the video sink; false when there is no sink, so the caller saves a picture.
 	bool CaptureVideoFrame()
 	{
-		if ( GState.bSinkTried && !GState.Sink )
+		if (GState.bSinkTried && !GState.Sink)
 		{
 			return false;
 		}
 		TArray<std::uint8_t> Pixels;
 		int Width = 0;
 		int Height = 0;
-		if ( !view::cocos::CocosFrameCapture::Capture(GState.CurrentScene, Pixels, Width, Height) )
+		if (!view::cocos::CocosFrameCapture::Capture(GState.CurrentScene, Pixels, Width, Height))
 		{
 			return false;
 		}
-		if ( !GState.bSinkTried )
+		if (!GState.bSinkTried)
 		{
 			GState.bSinkTried = true;
 			auto Candidate = std::make_unique<FfmpegFrameSink>();
 			cocos2d::FileUtils::getInstance()->createDirectory(GState.RecordFolder);
 			GState.SinkPath = CaseVideoPath();
-			if ( Candidate->Open(GState.SinkPath, Width, Height, RecordFramesPerSecond) )
+			if (Candidate->Open(GState.SinkPath, Width, Height, RecordFramesPerSecond))
 			{
 				GState.Sink = std::move(Candidate);
 			}
 		}
-		if ( !GState.Sink )
+		if (!GState.Sink)
 		{
 			return false;
 		}
@@ -555,11 +555,11 @@ namespace
 
 	void CaptureRecordFrame()
 	{
-		if ( GState.RecordFrame >= MaxRecordFrames )
+		if (GState.RecordFrame >= MaxRecordFrames)
 		{
 			return;
 		}
-		if ( CaptureVideoFrame() )
+		if (CaptureVideoFrame())
 		{
 			return;
 		}
@@ -589,7 +589,7 @@ namespace
 	void StopFixedSteps()
 	{
 		auto Director = cocos2d::Director::getInstance();
-		if ( GState.Stepper )
+		if (GState.Stepper)
 		{
 			Director->getEventDispatcher()->removeEventListener(GState.Stepper);
 			GState.Stepper = nullptr;
@@ -602,14 +602,14 @@ namespace
 	{
 		auto Scheduler = cocos2d::Director::getInstance()->getScheduler();
 		const auto Start = std::chrono::steady_clock::now();
-		if ( !GState.RecordFolder.empty() && GState.CurrentScene )
+		if (!GState.RecordFolder.empty() && GState.CurrentScene)
 		{
-			if ( GState.bCapturePending )
+			if (GState.bCapturePending)
 			{
 				return;
 			}
 			Scheduler->setTimeScale(1.0f);
-			for ( int Index = 0; Index < RecordStepsPerFrame; ++Index )
+			for (int Index = 0; Index < RecordStepsPerFrame; ++Index)
 			{
 				Scheduler->update(FixedStep);
 			}
@@ -618,10 +618,10 @@ namespace
 			return;
 		}
 		Scheduler->setTimeScale(1.0f);
-		for ( int Index = 0; Index < MaxStepsPerFrame && GState.Stepper && !GState.bSimBenchPending; ++Index )
+		for (int Index = 0; Index < MaxStepsPerFrame && GState.Stepper && !GState.bSimBenchPending; ++Index)
 		{
 			Scheduler->update(FixedStep);
-			if ( std::chrono::steady_clock::now() - Start > StepBudget )
+			if (std::chrono::steady_clock::now() - Start > StepBudget)
 			{
 				break;
 			}
@@ -633,7 +633,7 @@ namespace
 
 	void RunAudioThenExit()
 	{
-		if ( !GState.Selection.bAudio )
+		if (!GState.Selection.bAudio)
 		{
 			WriteReportAndExit();
 			return;
@@ -649,11 +649,11 @@ namespace
 	{
 		cocos2d::Director::getInstance()->getScheduler()->unschedule("LEVEL_TESTS", &GState.Token);
 		StopFixedSteps();
-		if ( GState.Selection.HasLevelCases() )
+		if (GState.Selection.HasLevelCases())
 		{
 			GState.Failed += Report("Level tests (bot plays)", GState.Results, GState.ReportText);
 		}
-		if ( !GState.Selection.bMenu && !GState.Selection.bEditor )
+		if (!GState.Selection.bMenu && !GState.Selection.bEditor)
 		{
 			RunAudioThenExit();
 			return;
@@ -675,7 +675,7 @@ namespace
 #if (CC_TARGET_PLATFORM == CC_PLATFORM_WIN32)
 		char TempPath[MAX_PATH] = "";
 		// GetTempPathA returns the CurrentFolder with a trailing backslash, or 0 on failure.
-		if ( GetTempPathA(MAX_PATH, TempPath) > 0 )
+		if (GetTempPathA(MAX_PATH, TempPath) > 0)
 		{
 			CurrentFolder = std::string(TempPath) + "TanksCloneTests\\";
 		}
@@ -690,20 +690,20 @@ namespace
 		TestResult Result;
 		Result.Name = InCase.Name;
 
-		if ( !InCase.bLoaded )
+		if (!InCase.bLoaded)
 		{
 			Result.Failures.PushBack("the level does not load");
 		}
-		else if ( !InScene )
+		else if (!InScene)
 		{
 			Result.Failures.PushBack("the scene could not be created");
 		}
 		else
 		{
-			if ( InCase.bDriveThroughWall )
+			if (InCase.bDriveThroughWall)
 			{
 				Result.Notes.PushBack(GState.bCrossed ? "got through the wall" : "did not get through the wall");
-				if ( !GState.bCrossed )
+				if (!GState.bCrossed)
 				{
 					Result.Failures.PushBack("the tank never got past the wall");
 				}
@@ -712,14 +712,14 @@ namespace
 				return;
 			}
 
-			if ( InCase.SimSteps > 0 )
+			if (InCase.SimSteps > 0)
 			{
 				Result.Notes.PushBack(GState.SimBenchLine);
-				if ( !GState.SimMemoryLine.empty() )
+				if (!GState.SimMemoryLine.empty())
 				{
 					Result.Notes.PushBack(GState.SimMemoryLine);
 				}
-				if ( GState.SimLiveGrowthBytes > SimBenchMaxLiveGrowthBytes )
+				if (GState.SimLiveGrowthBytes > SimBenchMaxLiveGrowthBytes)
 				{
 					Result.Failures.PushBack("live heap kept growing during the simulation");
 				}
@@ -728,13 +728,13 @@ namespace
 				return;
 			}
 
-			if ( InCase.CrowdSeconds > 0.0f )
+			if (InCase.CrowdSeconds > 0.0f)
 			{
 				const std::string Line = cocos2d::StringUtils::format("%.0f s, %d enemies appeared, %d destroyed; longest overlap of two tanks: %.2f s",
 					InScene->GetElapsed(), InScene->GetSpawner() ? InScene->GetSpawner()->GetSpawned() : 0,
 					InScene->GetSession().Kills, GState.WorstOverlap);
 				Result.Notes.PushBack(Line);
-				if ( GState.CrowdFrames > 0 )
+				if (GState.CrowdFrames > 0)
 				{
 					const double TotalMs = std::chrono::duration<double, std::milli>(GState.CrowdLastTick - GState.CrowdStartTime).count();
 					const double AverageMs = TotalMs / GState.CrowdFrames;
@@ -743,7 +743,7 @@ namespace
 					Result.Notes.PushBack(cocos2d::StringUtils::format("split: %.3f ms per frame in fixed steps, %.3f ms drawing, engine and buffer swap (GPU finished)",
 						GState.CrowdStepMs / GState.CrowdFrames, (TotalMs - GState.CrowdStepMs) / GState.CrowdFrames));
 				}
-				if ( AllocationCounter::IsEnabled() )
+				if (AllocationCounter::IsEnabled())
 				{
 					const AllocationCounter::Snapshot End = AllocationCounter::Capture();
 					const float Seconds = std::max(InScene->GetElapsed(), 0.001f);
@@ -755,7 +755,7 @@ namespace
 						static_cast<double>(AllocationCounter::GetPeakStackBytes()) / 1024.0);
 					Result.Notes.PushBack(MemoryLine);
 				}
-				if ( GState.WorstOverlap > MaxOverlapSeconds )
+				if (GState.WorstOverlap > MaxOverlapSeconds)
 				{
 					Result.Failures.PushBack("two tanks stayed inside each other");
 				}
@@ -772,42 +772,42 @@ namespace
 				Outcome, InScene->GetElapsed(), CurrentSession.Kills, CurrentSession.TotalEnemies, CurrentSpawned, CurrentSession.WaveNumber, CurrentSession.WaveCount, CurrentSession.Drops, CurrentSession.DropsPicked);
 			Result.Notes.PushBack(Line);
 
-			if ( CurrentSpawned == 0 )
+			if (CurrentSpawned == 0)
 			{
 				Result.Failures.PushBack("no enemy ever appeared: the spawners do not work");
 			}
-			if ( !bInTimedOut && InScene->WasWon() && CurrentSession.Defeated != CurrentSession.TotalEnemies )
+			if (!bInTimedOut && InScene->WasWon() && CurrentSession.Defeated != CurrentSession.TotalEnemies)
 			{
 				Result.Failures.PushBack("won, but not all enemies were destroyed");
 			}
-			if ( InCase.bMustWin && !(InScene->IsFinished() && InScene->WasWon()) )
+			if (InCase.bMustWin && !(InScene->IsFinished() && InScene->WasWon()))
 			{
 				Result.Failures.PushBack(std::string("the bot was expected to win, but the result is ") + Outcome);
 			}
-			if ( bInTimedOut )
+			if (bInTimedOut)
 			{
 				Result.Notes.PushBack("not finished in time (the bot may simply be too weak for this level)");
 			}
-			if ( InCase.bStartWithoutShells && !(InScene->GetBot() && InScene->GetBot()->HasUsedFreeWeapon()) )
+			if (InCase.bStartWithoutShells && !(InScene->GetBot() && InScene->GetBot()->HasUsedFreeWeapon()))
 			{
 				Result.Failures.PushBack("the bot never switched to the machine gun");
 			}
 		}
 
 		Result.bPassed = Result.Failures.IsEmpty();
-		if ( !GState.RecordFolder.empty() && GState.RecordFrame > 0 )
+		if (!GState.RecordFolder.empty() && GState.RecordFrame > 0)
 		{
 			const bool bKeep = !Result.bPassed || GState.bRecordPassed;
-			if ( GState.Sink )
+			if (GState.Sink)
 			{
 				GState.Sink->Close(bKeep);
 				GState.Sink.reset();
-				if ( bKeep )
+				if (bKeep)
 				{
 					Result.Notes.PushBack("recorded video: " + GState.SinkPath);
 				}
 			}
-			else if ( bKeep )
+			else if (bKeep)
 			{
 				Result.Notes.PushBack("recorded frames: " + CaseRecordFolder());
 			}
@@ -823,16 +823,16 @@ namespace
 
 	void Step()
 	{
-		if ( !GState.CurrentScene )
+		if (!GState.CurrentScene)
 		{
-			if ( GState.Index >= GState.Cases.Size() )
+			if (GState.Index >= GState.Cases.Size())
 			{
 				FinishAll();
 				return;
 			}
 
 			const LevelCase& CurrentLevelCase = GState.Cases[GState.Index];
-			if ( !CurrentLevelCase.bLoaded )
+			if (!CurrentLevelCase.bLoaded)
 			{
 				RecordCase(CurrentLevelCase, nullptr, false);
 				++GState.Index;
@@ -841,7 +841,7 @@ namespace
 
 			model::GameRandom().SetSeed(GState.Cases[GState.Index].Seed);
 			auto RunScene = CheckedCast<view::cocos::GameScene>(view::cocos::GameScene::CreateForTest(CurrentLevelCase.Level, !CurrentLevelCase.bDriveThroughWall));
-			if ( !RunScene )
+			if (!RunScene)
 			{
 				RecordCase(CurrentLevelCase, nullptr, false);
 				++GState.Index;
@@ -860,17 +860,17 @@ namespace
 			return;
 		}
 
-		if ( Tank* Player = FindPlayerTank() )
+		if (Tank* Player = FindPlayerTank())
 		{
-			if ( !GState.bPrepared )
+			if (!GState.bPrepared)
 			{
 				GState.bPrepared = true;
 				Player->SetBulletClash(GState.Cases[GState.Index].bBulletClash);
-				if ( GState.Cases[GState.Index].bStartWithoutShells )
+				if (GState.Cases[GState.Index].bStartWithoutShells)
 				{
 					Player->SetAmmo(0);
 				}
-				if ( GState.Cases[GState.Index].CrowdSeconds > 0.0f )
+				if (GState.Cases[GState.Index].CrowdSeconds > 0.0f)
 				{
 					// Its own id: the bot's shield skill restarts a buff with the same id as a timed one.
 					BuffDef Shield;
@@ -888,28 +888,28 @@ namespace
 					GState.CrowdStepMs = 0.0;
 				}
 			}
-			if ( Player->GetVisualNode() && Player->GetVisualNode()->getPositionY() > WallLineY() + TileSize / 2 )
+			if (Player->GetVisualNode() && Player->GetVisualNode()->getPositionY() > WallLineY() + TileSize / 2)
 			{
 				GState.bCrossed = true;
 			}
-			if ( GState.Cases[GState.Index].bDriveThroughWall )
+			if (GState.Cases[GState.Index].bDriveThroughWall)
 			{
 				DriveUp(*Player);
 			}
 		}
 
-		if ( GState.Cases[GState.Index].SimSteps > 0 && GState.bPrepared && !GState.bFinished && !GState.bSimBenchPending )
+		if (GState.Cases[GState.Index].SimSteps > 0 && GState.bPrepared && !GState.bFinished && !GState.bSimBenchPending)
 		{
 			GState.bSimBenchPending = true;
 			ListenForSimBench();
 		}
 
 		const float CurrentCrowdSeconds = GState.Cases[GState.Index].CrowdSeconds;
-		if ( CurrentCrowdSeconds > 0.0f )
+		if (CurrentCrowdSeconds > 0.0f)
 		{
 			TrackOverlaps(GState.CurrentScene->GetElapsed() - GState.LastElapsed);
 			TrackFrameTime();
-			if ( GState.CurrentScene->GetElapsed() >= CurrentCrowdSeconds )
+			if (GState.CurrentScene->GetElapsed() >= CurrentCrowdSeconds)
 			{
 				GState.bFinished = true;
 			}
@@ -917,7 +917,7 @@ namespace
 		GState.LastElapsed = GState.CurrentScene->GetElapsed();
 
 		const bool bTimedOut = GState.CurrentScene->GetElapsed() > LevelTimeout;
-		if ( (GState.bFinished || bTimedOut) && !GState.bCapturePending )
+		if ((GState.bFinished || bTimedOut) && !GState.bCapturePending)
 		{
 			RecordCase(GState.Cases[GState.Index], GState.CurrentScene, bTimedOut && !GState.bFinished);
 			GState.CurrentScene = nullptr;
@@ -953,14 +953,14 @@ namespace
 			auto CurrentSandbox = cocos2d::Node::create();
 			addChild(CurrentSandbox);
 
-			if ( GState.Selection.bUnit )
+			if (GState.Selection.bUnit)
 			{
 				const ResourceHolder EnemyAtlases(ResourceManifest().GetEnemyAtlases());
 				model::GameRandom().SetSeed(UnitTestSeed);
 				const TestSuite Suite = CreateUnitTests();
 				GState.Failed += Report("Unit tests", Suite.Run(CurrentSandbox), GState.ReportText);
 			}
-			if ( GState.Selection.bCrash )
+			if (GState.Selection.bCrash)
 			{
 				GState.Failed += Report("Crash tests (expected crashes in child processes)", RunCrashTests(), GState.ReportText);
 			}
@@ -984,12 +984,12 @@ bool HasCommandLineArgument(std::string_view InArgument)
 
 bool IsTestMode()
 {
-	if ( !bHasDebugTools )
+	if (!bHasDebugTools)
 	{
 		return false;
 	}
 #if (CC_TARGET_PLATFORM == CC_PLATFORM_WIN32)
-	if ( std::strstr(GetCommandLineA(), "--test") )
+	if (std::strstr(GetCommandLineA(), "--test"))
 	{
 		return true;
 	}
@@ -1016,11 +1016,11 @@ void RunAutomaticTests()
 #if (CC_TARGET_PLATFORM == CC_PLATFORM_WIN32)
 	GState.Selection = TestSelection::Parse(GetCommandLineA());
 #endif
-	if ( GState.Selection.IsEmpty() )
+	if (GState.Selection.IsEmpty())
 	{
 		GState.Selection = TestSelection::Parse("--test");
 	}
-	if ( !GState.Selection.bValid )
+	if (!GState.Selection.bValid)
 	{
 		++GState.Failed;
 		GState.ReportText += "Unknown --test mode: use unit, menu, editor, audio, benchmark, simbench, campaign, crash or full; running the short set.\n";

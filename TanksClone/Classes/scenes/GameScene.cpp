@@ -73,7 +73,7 @@ namespace
 		DepthLook& Depth = GameContext::Get<DepthLook>();
 		Depth.SetLevelTileset(InTileset, InLevel.Grade);
 		const model::JsonValue& LightValue = InLevel.Extra.IsObject() ? InLevel.Extra.Get("light") : InLevel.Extra;
-		if ( !LightValue.IsObject() )
+		if (!LightValue.IsObject())
 		{
 			return;
 		}
@@ -104,7 +104,7 @@ namespace
 		model::CustomLibrary Library;
 		Library.Load(Storage);
 		const model::CampaignDef* const Found = Library.FindCampaign(InCampaignId);
-		if ( !Found || InPosition < 0 || InPosition >= static_cast<int>(Found->LevelIds.Size()) )
+		if (!Found || InPosition < 0 || InPosition >= static_cast<int>(Found->LevelIds.Size()))
 		{
 			return false;
 		}
@@ -206,7 +206,7 @@ GameScene* GameScene::create(const int InLevelIndex, const Origin InOrigin, cons
 	const CampaignRef* const InCampaign)
 {
 	GameScene* NewGameScene = new (std::nothrow) GameScene();
-	if ( NewGameScene && NewGameScene->init(InLevelIndex, InOrigin, InProvided, bInWithBot, InPreloaded, InCampaign) )
+	if (NewGameScene && NewGameScene->init(InLevelIndex, InOrigin, InProvided, bInWithBot, InPreloaded, InCampaign))
 	{
 		NewGameScene->autorelease();
 		return NewGameScene;
@@ -223,24 +223,24 @@ bool GameScene::IsCustom() const
 bool GameScene::init(const int InLevelIndex, const Origin InOrigin, const LevelData* const InProvided, const bool bInWithBot, ResourceHolder* const InPreloaded,
 	const CampaignRef* const InCampaign)
 {
-	if ( !Scene::init() )
+	if (!Scene::init())
 	{
 		return false;
 	}
 
 	LevelIndex = InLevelIndex;
 	OpenedFrom = InOrigin;
-	if ( InCampaign )
+	if (InCampaign)
 	{
 		Campaign = *InCampaign;
 	}
 
 	bool CurrentbLoaded = false;
-	if ( InProvided )
+	if (InProvided)
 	{
 		Level = *InProvided;
 		CurrentbLoaded = LevelLoader::Validate(Level).empty();
-		if ( Level.Waves.IsEmpty() )
+		if (Level.Waves.IsEmpty())
 		{
 			// Same as the loader does for the simple form of a level.
 			Wave CurrentWave;
@@ -250,12 +250,12 @@ bool GameScene::init(const int InLevelIndex, const Origin InOrigin, const LevelD
 			Level.Waves.PushBack(CurrentWave);
 		}
 		bTestRun = true;
-		if ( bInWithBot )
+		if (bInWithBot)
 		{
 			Bot.Reset(new PlayerBot());
 		}
 	}
-	else if ( IsCampaignLevel() )
+	else if (IsCampaignLevel())
 	{
 		CurrentbLoaded = LoadCampaignLevel(Campaign.Id, Campaign.Position, Level);
 	}
@@ -263,12 +263,12 @@ bool GameScene::init(const int InLevelIndex, const Origin InOrigin, const LevelD
 	{
 		CurrentbLoaded = IsCustom() ? LevelLoader::LoadCustom(Level) : LevelLoader::Load(LevelLoader::BuiltinId(InLevelIndex), Level);
 	}
-	if ( !CurrentbLoaded )
+	if (!CurrentbLoaded)
 	{
 		return false;
 	}
 	const ResourceManifest Manifest;
-	if ( InPreloaded )
+	if (InPreloaded)
 	{
 		Resources.Reset(new ResourceHolder(std::move(*InPreloaded)));
 	}
@@ -276,11 +276,11 @@ bool GameScene::init(const int InLevelIndex, const Origin InOrigin, const LevelD
 	{
 		Resources.Reset(new ResourceHolder());
 		const ResourceSet Needed = Manifest.GetLevelResources(Level, GameContext::Get<AudioManager>().IsEnabled());
-		for ( const std::string& CurrentAtlas : Needed.Atlases )
+		for (const std::string& CurrentAtlas : Needed.Atlases)
 		{
 			Resources->AddAtlas(CurrentAtlas);
 		}
-		for ( const std::string& CurrentSound : Needed.Sounds )
+		for (const std::string& CurrentSound : Needed.Sounds)
 		{
 			Resources->AddSound(CurrentSound);
 		}
@@ -289,11 +289,11 @@ bool GameScene::init(const int InLevelIndex, const Origin InOrigin, const LevelD
 	ApplyLevelLook(Level, Tileset);
 
 	Playfield = cocos2d::Rect(0, 0, Level.GetColumnCount() * TileSize, Level.GetRowCount() * TileSize);
-	if ( !bTestRun )
+	if (!bTestRun)
 	{
-		for ( Wave& CurrentWave : Level.Waves )
+		for (Wave& CurrentWave : Level.Waves)
 		{
-			for ( WaveEntry& Entry : CurrentWave.Entries )
+			for (WaveEntry& Entry : CurrentWave.Entries)
 			{
 				Entry.Count = model::DifficultyBook::ScaleCount(Entry.Count, CurrentDifficulty().SpawnCount);
 			}
@@ -316,7 +316,7 @@ bool GameScene::init(const int InLevelIndex, const Origin InOrigin, const LevelD
 	const unsigned MergeSeed = IsCustom() ? 7u : static_cast<unsigned>(InLevelIndex + 1);
 	PlayArea->addChild(CreateBackground(MergeSeed, Tileset, Level.GetColumnCount(), Level.GetRowCount(), Level.Ground, GameContext::Get<LevelLegendManager>().Get(), MergeSettings.IsEnabled()), view::cocos::GetZOrder(model::RenderLayer::Floor));
 
-	if ( MergeSettings.IsEnabled() )
+	if (MergeSettings.IsEnabled())
 	{
 		FloorMerge = CreateFloorMerge(MergeSettings, MergeSeed);
 		PlayArea->addChild(FloorMerge, view::cocos::GetZOrder(model::RenderLayer::Floor));
@@ -324,7 +324,7 @@ bool GameScene::init(const int InLevelIndex, const Origin InOrigin, const LevelD
 
 	World = Node::create();
 	PlayArea->addChild(World, 1);
-	if ( MergeSettings.IsEnabled() )
+	if (MergeSettings.IsEnabled())
 	{
 		WallMerge = TileMergeView::Create(MergeSettings, Level.GetColumnCount(), Level.GetRowCount(), MergeSeed, MergeSettings.GetSubdivision());
 		cocos2d::Node* const ShadowLayer = Node::create();
@@ -343,11 +343,11 @@ bool GameScene::init(const int InLevelIndex, const Origin InOrigin, const LevelD
 	Floor.Build(Level.Ground, GameContext::Get<LevelLegendManager>().Get(), Level.GetColumnCount(), Level.GetRowCount());
 	GameContext::Get<GroundManager>().Set(std::move(Floor), TileSize);
 	// With preloaded resources the loading screen builds the level a little per frame (LoadStep) to show progress.
-	if ( InPreloaded )
+	if (InPreloaded)
 	{
 		return true;
 	}
-	while ( BuildStep() )
+	while (BuildStep())
 	{
 	}
 	FinishInit();
@@ -361,20 +361,20 @@ void GameScene::FinishInit()
 	SpawnPlayer(PlayerSpawn);
 	CameraFocus = { PlayerSpawn.x, PlayerSpawn.y };
 	UpdateCamera();
-	if ( !bTestRun )
+	if (!bTestRun)
 	{
-		for ( Wave& CurrentWave : Level.Waves )
+		for (Wave& CurrentWave : Level.Waves)
 		{
 			CurrentWave.Interval *= CurrentDifficulty().SpawnInterval;
 		}
 	}
-	if ( const model::IConfigNode* const DropsNode = GameContext::Get<ConfigReader>().GetConfig(ConfigPath(ids::configs::Drops)).FindChild("drops") )
+	if (const model::IConfigNode* const DropsNode = GameContext::Get<ConfigReader>().GetConfig(ConfigPath(ids::configs::Drops)).FindChild("drops"))
 	{
 		Drops.Load(*DropsNode);
 	}
 	Spawner.Reset(new EnemySpawner(World, Playfield, Level, EnemySpawns));
 	Spawner->OnSpawned = [this](Tank& InEnemy) { SetUpEnemy(InEnemy, true); };
-	if ( !Level.Script.IsEmpty() )
+	if (!Level.Script.IsEmpty())
 	{
 		Script = MakeUnique<SceneScript>(Level.Script, Level.GetRowCount(), [this](const std::string& InText) { ShowBanner(Text(InText)); });
 		Script->SetCounterSource([this](const std::string& InName)
@@ -390,11 +390,11 @@ void GameScene::FinishInit()
 	{
 		Session.WaveNumber = InWave;
 		Session.WaveCount = InWaveCount;
-		if ( InWaveCount > 1 && InWave == InWaveCount )
+		if (InWaveCount > 1 && InWave == InWaveCount)
 		{
 			GameContext::Get<MusicManager>().Request(model::MusicMood::Intense);
 		}
-		if ( InWaveCount > 1 )
+		if (InWaveCount > 1)
 		{
 			ShowBanner(Text("WAVE_WORD") + " " + std::to_string(InWave) + "/" + std::to_string(InWaveCount));
 		}
@@ -402,24 +402,24 @@ void GameScene::FinishInit()
 
 	AddActionHandler(this, [this](const model::InputAction InAction)
 	{
-		if ( bFinished )
+		if (bFinished)
 		{
-			if ( InAction == model::InputAction::Pause || InAction == model::InputAction::UiBack )
+			if (InAction == model::InputAction::Pause || InAction == model::InputAction::UiBack)
 			{
 				SkipResultDelay();
 			}
 			return;
 		}
-		if ( InAction == model::InputAction::Pause )
+		if (InAction == model::InputAction::Pause)
 		{
 			SetPaused(true);
 		}
-		else if ( InAction == model::InputAction::UiBack && bPaused )
+		else if (InAction == model::InputAction::UiBack && bPaused)
 		{
 			OnBackKey();
 		}
 	}, model::InputContext::Gameplay);
-	if constexpr ( bHasDebugTools )
+	if constexpr (bHasDebugTools)
 	{
 		AiDebugLayer = Node::create();
 		World->addChild(AiDebugLayer, ZAiDebug);
@@ -432,15 +432,15 @@ void GameScene::FinishInit()
 		addChild(AiDebugPanel, ZHud + 1);
 		AddActionHandler(this, [this](const model::InputAction InAction)
 		{
-			if ( InAction == model::InputAction::ToggleAiDebug )
+			if (InAction == model::InputAction::ToggleAiDebug)
 			{
 				bShowAiDebug = !bShowAiDebug;
 			}
-			if ( InAction == model::InputAction::ToggleTileDebug )
+			if (InAction == model::InputAction::ToggleTileDebug)
 			{
 				BuildTileDebugPanel();
 			}
-			if ( InAction == model::InputAction::ToggleLightDebug )
+			if (InAction == model::InputAction::ToggleLightDebug)
 			{
 				BuildLightDebugPanel();
 			}
@@ -449,7 +449,7 @@ void GameScene::FinishInit()
 
 	ShowBanner(Text(Level.Name));
 	GameContext::Get<AudioManager>().Play(ids::sounds::LevelStart);
-	if ( Level.Music.empty() )
+	if (Level.Music.empty())
 	{
 		GameContext::Get<MusicManager>().Request(model::MusicMood::Calm, true);
 	}
@@ -467,13 +467,13 @@ int GameScene::CountPendingBake() const
 
 int GameScene::BakeStep(const bool bInAllNow)
 {
-	for ( TileMergeView* const View : { FloorMerge, WallMerge } )
+	for (TileMergeView* const View : { FloorMerge, WallMerge })
 	{
-		if ( !View )
+		if (!View)
 		{
 			continue;
 		}
-		if ( bInAllNow )
+		if (bInAllNow)
 		{
 			View->Flush();
 		}
@@ -494,7 +494,7 @@ void GameScene::onEnterTransitionDidFinish()
 
 void GameScene::onExit()
 {
-	if ( bPaused )
+	if (bPaused)
 	{
 		cocos2d::Director::getInstance()->resume();
 		bPaused = false;
@@ -511,10 +511,10 @@ bool GameScene::BuildStep()
 	const int Rows = Level.GetRowCount();
 	const int Columns = Level.GetColumnCount();
 	const TArray<model::LevelObject>& Objects = Level.Layers.GetObjects();
-	if ( BuildIndex >= Rows * Columns )
+	if (BuildIndex >= Rows * Columns)
 	{
 		const std::size_t ObjectIndex = static_cast<std::size_t>(BuildIndex - Rows * Columns);
-		if ( ObjectIndex >= Objects.Size() )
+		if (ObjectIndex >= Objects.Size())
 		{
 			return false;
 		}
@@ -531,17 +531,17 @@ bool GameScene::BuildStep()
 	const cocos2d::Vec2 Position((Column + 0.5f) * TileSize, Y);
 	const char Tile = Level.Rows[Row][Column];
 	const model::LegendEntry* const Entry = Legend.Find(Tile);
-	if ( !Entry )
+	if (!Entry)
 	{
 		return true;
 	}
 	const model::ResourceId Config(Entry->Config);
-	switch ( Entry->Role )
+	switch (Entry->Role)
 	{
 		case model::TileRole::Wall:
 		{
 			GameObject* const Wall = SpawnWall(Config, Position);
-			if ( Wall && Entry->bIsBase )
+			if (Wall && Entry->bIsBase)
 			{
 				Wall->SetOnKilledCallback([this](GameObject&)
 				{
@@ -574,9 +574,9 @@ bool GameScene::BuildStep()
 
 bool GameScene::LoadStep()
 {
-	if ( LoadPhase == LoadPhaseKind::Build )
+	if (LoadPhase == LoadPhaseKind::Build)
 	{
-		if ( BuildStep() )
+		if (BuildStep())
 		{
 			return true;
 		}
@@ -585,7 +585,7 @@ bool GameScene::LoadStep()
 		LoadPhase = LoadPhaseKind::Bake;
 		return true;
 	}
-	if ( LoadPhase == LoadPhaseKind::Bake && BakeStep(false) > 0 )
+	if (LoadPhase == LoadPhaseKind::Bake && BakeStep(false) > 0)
 	{
 		return true;
 	}
@@ -595,11 +595,11 @@ bool GameScene::LoadStep()
 
 float GameScene::GetLoadProgress() const
 {
-	if ( LoadPhase == LoadPhaseKind::Done )
+	if (LoadPhase == LoadPhaseKind::Done)
 	{
 		return 1.0f;
 	}
-	if ( LoadPhase == LoadPhaseKind::Bake )
+	if (LoadPhase == LoadPhaseKind::Bake)
 	{
 		return 0.5f + 0.5f * (1.0f - static_cast<float>(CountPendingBake()) / static_cast<float>(BakeTotal));
 	}
@@ -617,13 +617,13 @@ GameObject* GameScene::SpawnWall(const model::ResourceId& InConfig, const cocos2
 	const std::string_view Path = ConfigPath(InConfig);
 	const model::IConfigNode& ConfigData = GameContext::Get<ConfigReader>().GetConfig(Path);
 	model::JsonValue::Object Overrides = PositionOverride(InPosition);
-	if ( ConfigData.GetValueOr("tileset_frame", true) )
+	if (ConfigData.GetValueOr("tileset_frame", true))
 	{
 		Overrides.InsertOrAssign("texture_path", model::JsonValue(ResourceManifest::GetTilesetFrame(Tileset, ConfigData.GetValueOr("texture_path", ""))));
 	}
 	GameObject* const Created = GameContext::Get<ObjectsFactory>().CreateFromConfig(Path, World, Overrides).Get();
 	Wall* const CreatedWall = ObjectCast<Wall>(Created);
-	if ( CreatedWall && CreatedWall->HasMergeMaterial() && WallMerge )
+	if (CreatedWall && CreatedWall->HasMergeMaterial() && WallMerge)
 	{
 		CreatedWall->SetMergeView(WallMerge);
 	}
@@ -632,11 +632,11 @@ GameObject* GameScene::SpawnWall(const model::ResourceId& InConfig, const cocos2
 
 void GameScene::ApplyTuning()
 {
-	if ( FloorMerge )
+	if (FloorMerge)
 	{
 		FloorMerge->ApplySettings(TuneSettings);
 	}
-	if ( WallMerge )
+	if (WallMerge)
 	{
 		WallMerge->ApplySettings(TuneSettings);
 	}
@@ -644,13 +644,13 @@ void GameScene::ApplyTuning()
 
 void GameScene::BuildTileDebugPanel()
 {
-	if ( TileDebugPanel )
+	if (TileDebugPanel)
 	{
 		TileDebugPanel->removeFromParent();
 		TileDebugPanel = nullptr;
 		return;
 	}
-	if ( !WallMerge )
+	if (!WallMerge)
 	{
 		return;
 	}
@@ -673,7 +673,7 @@ void GameScene::BuildTileDebugPanel()
 		{ "shadow opacity", 0.0f, 1.0f, [](const model::TileMergeSettings& S) { return S.GetShadowOpacity(); }, [](model::TileMergeSettings& S, const float V) { S.SetShadowOpacity(V); } },
 		{ "overlay", 0.0f, 0.6f, [](const model::TileMergeSettings& S) { return S.GetOverlayAmount(); }, [](model::TileMergeSettings& S, const float V) { S.SetOverlayAmount(V); } },
 	};
-	if ( !bTuneReady )
+	if (!bTuneReady)
 	{
 		TuneSettings = LoadTileMergeSettings();
 		bTuneReady = true;
@@ -681,7 +681,7 @@ void GameScene::BuildTileDebugPanel()
 	TileDebugPanel = WidgetFactory::Create(ids::widgets::TileMergeDebug);
 	TileDebugPanel->SetText("title", "Tile merge (F5 closes)");
 	const TArray<LayoutWidget*> Items = TileDebugPanel->SetListCount("rows", std::size(Rows));
-	for ( std::size_t Index = 0; Index < Items.Size(); ++Index )
+	for (std::size_t Index = 0; Index < Items.Size(); ++Index)
 	{
 		const Row& Current = Rows[Index];
 		LayoutWidget* const Item = Items[Index];
@@ -710,7 +710,7 @@ void GameScene::BuildTileDebugPanel()
 
 void GameScene::BuildLightDebugPanel()
 {
-	if ( LightDebugPanel )
+	if (LightDebugPanel)
 	{
 		LightDebugPanel->removeFromParent();
 		LightDebugPanel = nullptr;
@@ -741,7 +741,7 @@ void GameScene::BuildLightDebugPanel()
 	LightDebugPanel = WidgetFactory::Create(ids::widgets::TileMergeDebug);
 	LightDebugPanel->SetText("title", "Lighting (F6 closes)");
 	const TArray<LayoutWidget*> Items = LightDebugPanel->SetListCount("rows", std::size(Rows));
-	for ( std::size_t Index = 0; Index < Items.Size(); ++Index )
+	for (std::size_t Index = 0; Index < Items.Size(); ++Index)
 	{
 		const Row& Current = Rows[Index];
 		LayoutWidget* const Item = Items[Index];
@@ -755,7 +755,7 @@ void GameScene::BuildLightDebugPanel()
 			model::DepthLookSettings& Settings = Look.EditSettings();
 			Current.Set(Settings, Current.Min + InFraction * (Current.Max - Current.Min));
 			Item->SetText("value", FormatTuneValue(Current.Get(Settings)));
-			if ( !bTuneReady )
+			if (!bTuneReady)
 			{
 				TuneSettings = LoadTileMergeSettings();
 				bTuneReady = true;
@@ -773,11 +773,11 @@ void GameScene::BuildLightDebugPanel()
 model::TileMergeSettings GameScene::LoadTileMergeSettings() const
 {
 	model::TileMergeSettings Settings;
-	if ( const model::IConfigNode* const Node = config_refs::FindChild(ids::configs::TileMerge, "tile_merge") )
+	if (const model::IConfigNode* const Node = config_refs::FindChild(ids::configs::TileMerge, "tile_merge"))
 	{
 		Settings.Load(*Node, Tileset);
 		PlayerProfile& Profile = GameContext::Get<ProfileManager>().Get();
-		if ( Profile.GraphicsQualityLevel < 0 )
+		if (Profile.GraphicsQualityLevel < 0)
 		{
 			Profile.GraphicsQualityLevel = static_cast<int>(model::PickGraphicsQuality(MeasureGraphics(Settings), Settings.GetPickBudgetMs()));
 			GameContext::Get<ProfileManager>().Save();
@@ -786,15 +786,15 @@ model::TileMergeSettings GameScene::LoadTileMergeSettings() const
 	}
 	GameContext::Get<DepthLook>().GetSettings().ApplyToWalls(Settings);
 	const ArtStyleDef& Style = GetArtStyleDef(GameContext::Get<ProfileManager>().Get().ArtStyle);
-	if ( !Style.bWallMerge )
+	if (!Style.bWallMerge)
 	{
 		Settings.SetEnabled(false);
 	}
-	if ( !Style.bShadows )
+	if (!Style.bShadows)
 	{
 		Settings.SetShadowOpacity(0.0f);
 	}
-	if ( !Style.bWallSides )
+	if (!Style.bWallSides)
 	{
 		Settings.SetSidesAllowed(false);
 		Settings.SetSideFacePx(0.0f);
@@ -805,20 +805,20 @@ model::TileMergeSettings GameScene::LoadTileMergeSettings() const
 void GameScene::RefreshGraphicsQuality()
 {
 	const int Wanted = GameContext::Get<ProfileManager>().Get().GraphicsQualityLevel;
-	if ( Wanted == AppliedQuality || !WallMerge )
+	if (Wanted == AppliedQuality || !WallMerge)
 	{
 		return;
 	}
 	AppliedQuality = Wanted;
 	const model::TileMergeSettings Settings = LoadTileMergeSettings();
-	if ( !Settings.IsEnabled() )
+	if (!Settings.IsEnabled())
 	{
 		return;
 	}
 	TuneSettings = Settings;
-	for ( TileMergeView* const View : { FloorMerge, WallMerge } )
+	for (TileMergeView* const View : { FloorMerge, WallMerge })
 	{
-		if ( View )
+		if (View)
 		{
 			View->Reconfigure(Settings);
 		}
@@ -829,13 +829,13 @@ TileMergeView* GameScene::CreateFloorMerge(const model::TileMergeSettings& InSet
 {
 	TileMergeView* const View = TileMergeView::Create(InSettings, Level.GetColumnCount(), Level.GetRowCount(), InSeed + FloorSeedShift, 1);
 	const model::LevelLegend& Legend = GameContext::Get<LevelLegendManager>().Get();
-	for ( int Row = 0; Row < Level.GetRowCount() && Row < static_cast<int>(Level.Ground.Size()); ++Row )
+	for (int Row = 0; Row < Level.GetRowCount() && Row < static_cast<int>(Level.Ground.Size()); ++Row)
 	{
-		for ( int Column = 0; Column < Level.GetColumnCount() && Column < static_cast<int>(Level.Ground[Row].size()); ++Column )
+		for (int Column = 0; Column < Level.GetColumnCount() && Column < static_cast<int>(Level.Ground[Row].size()); ++Column)
 		{
 			const model::GroundEntry* const Entry = Legend.FindGround(Level.Ground[Row][Column]);
 			model::MergeMaterial Material = model::MergeMaterial::Water;
-			if ( Entry && model::TileMergeSettings::FindMaterial(Entry->Merge, Material) )
+			if (Entry && model::TileMergeSettings::FindMaterial(Entry->Merge, Material))
 			{
 				View->SetCell(Column, Row, Material, 1.0f);
 			}
@@ -849,7 +849,7 @@ namespace
 	model::DeathPenalty LoadDeathPenalty()
 	{
 		model::DeathPenalty Penalty;
-		if ( const model::IConfigNode* const Node = config_refs::FindChild(ids::configs::DeathPenalty, "death_penalty") )
+		if (const model::IConfigNode* const Node = config_refs::FindChild(ids::configs::DeathPenalty, "death_penalty"))
 		{
 			Penalty.Load(*Node);
 		}
@@ -863,7 +863,7 @@ namespace
 
 	int GetLevelDeaths(const int InLevel)
 	{
-		if ( !CurrentDifficulty().bDeathPenalty )
+		if (!CurrentDifficulty().bDeathPenalty)
 		{
 			return 0;
 		}
@@ -876,7 +876,7 @@ namespace
 void GameScene::SpawnPlayer(const cocos2d::Vec2& InPosition)
 {
 	auto NewPlayer = GameContext::Get<ObjectsFactory>().CreateFromConfig<Tank>(ConfigPath(ids::configs::PlayerTank), World, PositionOverride(InPosition));
-	if ( !NewPlayer )
+	if (!NewPlayer)
 	{
 		model::Log::Error("GameScene: could not create the player tank");
 		return;
@@ -884,12 +884,12 @@ void GameScene::SpawnPlayer(const cocos2d::Vec2& InPosition)
 
 	NewPlayer->SetBounds(Playfield);
 	GameContext::Get<UpgradeManager>().ApplyTo(*NewPlayer);
-	if ( !IsCustom() )
+	if (!IsCustom())
 	{
 		const int Deaths = GetLevelDeaths(LevelIndex);
 		const model::DeathPenalty Penalty = LoadDeathPenalty();
 		NewPlayer->SetHealth(static_cast<int>(std::ceil(NewPlayer->GetMaxHealth() * Penalty.GetHealthShare(Deaths))));
-		if ( !NewPlayer->HasUnlimitedAmmo() )
+		if (!NewPlayer->HasUnlimitedAmmo())
 		{
 			NewPlayer->SetAmmo(static_cast<int>(std::ceil(NewPlayer->GetMaxAmmo() * Penalty.GetAmmoShare(Deaths))));
 		}
@@ -916,7 +916,7 @@ void GameScene::ShowBanner(const std::string& InText)
 
 void GameScene::update(const float InDelta)
 {
-	if ( bFinished )
+	if (bFinished)
 	{
 		return;
 	}
@@ -925,24 +925,24 @@ void GameScene::update(const float InDelta)
 	RefreshGraphicsQuality();
 	GameContext::Get<PhysicsManager>().BeginFrame();
 	UpdateCamera();
-	if ( Player )
+	if (Player)
 	{
 		bPlayerHurt = bPlayerHurt || Player->GetHealth() < PlayerHealth;
 		PlayerHealth = Player->GetHealth();
 	}
-	if ( Bot )
+	if (Bot)
 	{
 		Bot->Update(InDelta);
 	}
-	if ( Spawner )
+	if (Spawner)
 	{
 		Spawner->Update(InDelta);
-		if ( Spawner->IsDone() )
+		if (Spawner->IsDone())
 		{
 			Finish(true, ResultDelayWin);
 		}
 	}
-	if ( Script )
+	if (Script)
 	{
 		Script->Update(InDelta);
 	}
@@ -951,7 +951,7 @@ void GameScene::update(const float InDelta)
 
 void GameScene::UpdateCamera()
 {
-	if ( Player && Player->GetVisualNode() )
+	if (Player && Player->GetVisualNode())
 	{
 		const cocos2d::Vec2 Position = Player->GetVisualNode()->getPosition();
 		CameraFocus = { Position.x, Position.y };
@@ -972,21 +972,21 @@ void GameScene::UpdateCamera()
 
 void GameScene::UpdateAiDebug()
 {
-	if ( !AiDebugLayer )
+	if (!AiDebugLayer)
 	{
 		return;
 	}
 	size_t Used = 0;
 	std::string Panel;
-	if ( bShowAiDebug )
+	if (bShowAiDebug)
 	{
 		GameContext::Get<ObjectsFactory>().ForEachObject<Tank>([this, &Used, &Panel](Tank& InTank)
 		{
-			if ( InTank.IsDestroying() || !InTank.GetAi() || !InTank.GetVisualNode() )
+			if (InTank.IsDestroying() || !InTank.GetAi() || !InTank.GetVisualNode())
 			{
 				return;
 			}
-			if ( Used == AiDebugLabels.Size() )
+			if (Used == AiDebugLabels.Size())
 			{
 				cocos2d::Label* const NewLabel = widgets::CreateLabel("", AiDebugFontSize, widgets::colors::Accent(), false);
 				AiDebugLayer->addChild(NewLabel);
@@ -999,14 +999,14 @@ void GameScene::UpdateAiDebug()
 				+ "  arm " + std::to_string(InTank.GetArmor()) + "  dmg " + std::to_string(InTank.GetDamage())
 				+ "  spd " + std::to_string(static_cast<int>(InTank.GetSpeed())) + "  phase " + std::to_string(InTank.GetPhase())
 				+ (InTank.GetReloadRemaining() > 0.0f ? "  reload" : "");
-			for ( const BuffSet::Active& CurrentBuff : InTank.GetBuffs().GetActive() )
+			for (const BuffSet::Active& CurrentBuff : InTank.GetBuffs().GetActive())
 			{
 				Panel += "  +" + std::string(CurrentBuff.Def.Id.View());
 			}
-			for ( size_t Index = 0; Index < InTank.GetAbilityCount(); ++Index )
+			for (size_t Index = 0; Index < InTank.GetAbilityCount(); ++Index)
 			{
 				const Ability* const CurrentAbility = InTank.GetAbility(Index);
-				if ( CurrentAbility && CurrentAbility->GetCooldownRemaining() > 0.0f )
+				if (CurrentAbility && CurrentAbility->GetCooldownRemaining() > 0.0f)
 				{
 					Panel += "  cd" + std::to_string(Index) + " " + std::to_string(static_cast<int>(std::ceil(CurrentAbility->GetCooldownRemaining()))) + "s";
 				}
@@ -1016,7 +1016,7 @@ void GameScene::UpdateAiDebug()
 			CurrentLabel->setVisible(true);
 		});
 	}
-	for ( size_t Index = Used; Index < AiDebugLabels.Size(); ++Index )
+	for (size_t Index = Used; Index < AiDebugLabels.Size(); ++Index)
 	{
 		AiDebugLabels[Index]->setVisible(false);
 	}
@@ -1026,38 +1026,38 @@ void GameScene::UpdateAiDebug()
 
 void GameScene::OnEnemyKilled(GameObject& InEnemy, const bool bInCountsForWin)
 {
-	if ( bFinished )
+	if (bFinished)
 	{
 		return;
 	}
 
 	const bool bPlayerKill = InEnemy.GetLastDamageSource() != ETeam::Enemy;
-	if ( bInCountsForWin && bPlayerKill )
+	if (bInCountsForWin && bPlayerKill)
 	{
 		++Session.Defeated;
-		if ( Session.TotalEnemies > 0 && Session.Defeated >= GameContext::Get<MusicManager>().GetIntenseProgress() * Session.TotalEnemies )
+		if (Session.TotalEnemies > 0 && Session.Defeated >= GameContext::Get<MusicManager>().GetIntenseProgress() * Session.TotalEnemies)
 		{
 			GameContext::Get<MusicManager>().Request(model::MusicMood::Intense);
 		}
 	}
-	else if ( bInCountsForWin && Spawner )
+	else if (bInCountsForWin && Spawner)
 	{
 		Spawner->SendReplacement();
 	}
 	auto CurrentTank = ObjectCast<Tank>(&InEnemy);
 	events::Report("enemy.destroyed");
-	if ( bPlayerKill )
+	if (bPlayerKill)
 	{
 		events::Report("enemy.killed");
 		++Session.Kills;
 		Session.Score += CurrentTank ? CurrentTank->GetScoreReward() : KillScore;
-		if ( !IsCustom() )
+		if (!IsCustom())
 		{
 			Session.Coins += ScaleCoins(CurrentTank ? CurrentTank->GetCoinReward() : KillCoins);
 		}
 	}
 
-	if ( CurrentTank )
+	if (CurrentTank)
 	{
 		DropPickup(*CurrentTank);
 		SpawnSplitParts(*CurrentTank);
@@ -1067,28 +1067,28 @@ void GameScene::OnEnemyKilled(GameObject& InEnemy, const bool bInCountsForWin)
 
 void GameScene::SetUpEnemy(Tank& InEnemy, const bool bInCountsForWin)
 {
-	if ( !bTestRun )
+	if (!bTestRun)
 	{
 		InEnemy.ApplyDifficulty(CurrentDifficulty());
 	}
-	if ( InEnemy.GetAi() )
+	if (InEnemy.GetAi())
 	{
 		InEnemy.GetAi()->ApplyFeatures(Level.AiFeatures);
 	}
 	InEnemy.SetOnKilledCallback([this, bInCountsForWin](GameObject& InObject) { OnEnemyKilled(InObject, bInCountsForWin); });
 	InEnemy.SetOnPhaseCallback([this](Tank& InBoss, const TankPhaseDef& InPhase)
 	{
-		if ( !bFinished )
+		if (!bFinished)
 		{
 			SpawnBeside(InBoss, InPhase.SummonConfig.View(), InPhase.SummonCount, InPhase.SummonSpacingTiles);
 		}
 	});
-	if ( InEnemy.HasPhases() )
+	if (InEnemy.HasPhases())
 	{
 		GameContext::Get<MusicManager>().Request(model::MusicMood::Intense);
 	}
 	events::Report("enemy.spawned");
-	if ( Script )
+	if (Script)
 	{
 		Script->OnEnemySpawned(InEnemy);
 	}
@@ -1101,18 +1101,18 @@ void GameScene::SpawnSplitParts(const Tank& InEnemy)
 
 void GameScene::SpawnBeside(const Tank& InEnemy, const std::string_view InConfig, const int InCount, const float InSpacingTiles)
 {
-	if ( InCount <= 0 || InConfig.empty() || !InEnemy.GetVisualNode() )
+	if (InCount <= 0 || InConfig.empty() || !InEnemy.GetVisualNode())
 	{
 		return;
 	}
 	const cocos2d::Vec2 Center = InEnemy.GetVisualNode()->getPosition();
 	const cocos2d::Vec2 Side(InEnemy.GetDirection().y, -InEnemy.GetDirection().x);
 	const float Spacing = TileSize * InSpacingTiles;
-	for ( int Index = 0; Index < InCount; ++Index )
+	for (int Index = 0; Index < InCount; ++Index)
 	{
 		const float Offset = (Index - (InCount - 1) * 0.5f) * Spacing;
 		auto Part = GameContext::Get<ObjectsFactory>().CreateFromConfig<Tank>(InConfig, World, PositionOverride(Center + Side * Offset));
-		if ( !Part )
+		if (!Part)
 		{
 			continue;
 		}
@@ -1126,7 +1126,7 @@ void GameScene::DropPickup(const Tank& InEnemy)
 {
 	const float ChanceScale = bTestRun ? 1.0f : CurrentDifficulty().Drops;
 	const std::optional<std::string> Pickup = Drops.Roll(std::string(InEnemy.GetDropTable().View()), model::GameRandom(), ChanceScale);
-	if ( !Pickup || !InEnemy.GetVisualNode() )
+	if (!Pickup || !InEnemy.GetVisualNode())
 	{
 		return;
 	}
@@ -1137,36 +1137,36 @@ void GameScene::DropPickup(const Tank& InEnemy)
 void GameScene::SpawnCrate(const cocos2d::Vec2& InPosition, const std::string_view InContents)
 {
 	model::JsonValue::Object Overrides = PositionOverride(InPosition);
-	if ( !InContents.empty() )
+	if (!InContents.empty())
 	{
 		Overrides.InsertOrAssign("contents", model::JsonValue(std::string(InContents)));
 	}
 	auto Crate = GameContext::Get<ObjectsFactory>().CreateFromConfig<GameObject>(ConfigPath(ids::configs::Crate), World, Overrides);
-	if ( !Crate )
+	if (!Crate)
 	{
 		return;
 	}
 	Crate->SetOnKilledCallback([this, InPosition](GameObject& InCrate)
 	{
 		const Wall* const Box = ObjectCast<Wall>(&InCrate);
-		if ( !Box )
+		if (!Box)
 		{
 			return;
 		}
 		std::optional<std::string> Pickup;
-		if ( !Box->GetContents().empty() )
+		if (!Box->GetContents().empty())
 		{
 			Pickup = Box->GetContents();
 		}
 		else
 		{
 			Pickup = Drops.Roll(Box->GetDropTable(), model::GameRandom());
-			if ( Pickup )
+			if (Pickup)
 			{
 				Pickup = std::string(config_refs::ResolveName(*Pickup).View());
 			}
 		}
-		if ( Pickup )
+		if (Pickup)
 		{
 			SpawnPickup(*Pickup, InPosition);
 		}
@@ -1178,7 +1178,7 @@ void GameScene::SpawnPickup(const std::string_view InConfig, const cocos2d::Vec2
 	model::JsonValue::Object Overrides = PositionOverride(InPosition);
 	Overrides.InsertOrAssign("zorder", model::JsonValue(view::cocos::GetZOrder(model::RenderLayer::Pickups)));
 	auto Dropped = GameContext::Get<ObjectsFactory>().CreateFromConfig<Bonus>(InConfig, World, Overrides);
-	if ( Dropped )
+	if (Dropped)
 	{
 		Dropped->SetOnPicked([this]()
 		{
@@ -1187,7 +1187,7 @@ void GameScene::SpawnPickup(const std::string_view InConfig, const cocos2d::Vec2
 		});
 		Dropped->SetOnCoins([this](const int InAmount)
 		{
-			if ( !IsCustom() )
+			if (!IsCustom())
 			{
 				Session.Coins += ScaleCoins(InAmount);
 			}
@@ -1202,17 +1202,17 @@ void GameScene::OnPlayerKilled()
 
 void GameScene::Finish(const bool bInWon, const float InDelay)
 {
-	if ( bFinished )
+	if (bFinished)
 	{
 		return;
 	}
 	bFinished = true;
 	bWon = bInWon;
 
-	if ( bTestRun )
+	if (bTestRun)
 	{
 		// A test run: report at once, no result screen and nothing saved.
-		if ( OnFinished )
+		if (OnFinished)
 		{
 			OnFinished(bInWon);
 		}
@@ -1229,7 +1229,7 @@ void GameScene::Finish(const bool bInWon, const float InDelay)
 
 void GameScene::SkipResultDelay()
 {
-	if ( getActionByTag(ResultActionTag) )
+	if (getActionByTag(ResultActionTag))
 	{
 		stopActionByTag(ResultActionTag);
 		ShowResult(bWon);
@@ -1240,12 +1240,12 @@ void GameScene::ShowResult(const bool bInWon)
 {
 	TArray<std::string> NewAchievements;
 	bool bCampaignHasNext = false;
-	if ( IsCampaignLevel() )
+	if (IsCampaignLevel())
 	{
 		ports::IStorage& Storage = GameContext::Get().GetStorage();
 		model::CustomLibrary Library;
 		Library.Load(Storage);
-		if ( bInWon )
+		if (bInWon)
 		{
 			Session.Coins += ScaleCoins(WinCoinsPerLevel * (Campaign.Position + 1));
 			Library.RecordWin(Campaign.Id, Campaign.Position, Session.Coins);
@@ -1255,19 +1255,19 @@ void GameScene::ShowResult(const bool bInWon)
 		bCampaignHasNext = bInWon && Found && Campaign.Position + 1 < static_cast<int>(Found->LevelIds.Size());
 	}
 	// Coins and progress are earned only in the real levels.
-	if ( !IsCustom() )
+	if (!IsCustom())
 	{
 		auto& CurrentProfile = GameContext::Get<ProfileManager>().Get();
-		if ( bInWon )
+		if (bInWon)
 		{
 			Session.Coins += ScaleCoins(WinCoinsPerLevel * (LevelIndex + 1));
 			CurrentProfile.LevelsCompleted = std::max(CurrentProfile.LevelsCompleted, LevelIndex + 1);
 		}
-		if ( bInWon )
+		if (bInWon)
 		{
 			CurrentProfile.LevelDeaths.Remove(LevelIndex);
 		}
-		else if ( CurrentDifficulty().bDeathPenalty )
+		else if (CurrentDifficulty().bDeathPenalty)
 		{
 			++CurrentProfile.LevelDeaths[LevelIndex];
 		}
@@ -1276,10 +1276,10 @@ void GameScene::ShowResult(const bool bInWon)
 		int& ModeBest = CurrentProfile.BestScores[CurrentDifficulty().Id];
 		ModeBest = std::max(ModeBest, Session.Score);
 		AchievementManager& Achievements = GameContext::Get<AchievementManager>();
-		for ( const auto& Count : { std::make_pair(counters::Kills, Session.Kills), std::make_pair(counters::LevelsWon, bInWon ? 1 : 0),
-			std::make_pair(counters::PerfectLevels, bInWon && !bPlayerHurt ? 1 : 0), std::make_pair(counters::CoinsEarned, Session.Coins) } )
+		for (const auto& Count : { std::make_pair(counters::Kills, Session.Kills), std::make_pair(counters::LevelsWon, bInWon ? 1 : 0),
+			std::make_pair(counters::PerfectLevels, bInWon && !bPlayerHurt ? 1 : 0), std::make_pair(counters::CoinsEarned, Session.Coins) })
 		{
-			for ( const std::string& Id : Achievements.AddToCounter(Count.first, Count.second) )
+			for (const std::string& Id : Achievements.AddToCounter(Count.first, Count.second))
 			{
 				const model::AchievementDef* const Reached = Achievements.GetBook().Find(Id);
 				NewAchievements.PushBack(Text(Reached ? Reached->NameKey : Id));
@@ -1293,11 +1293,11 @@ void GameScene::ShowResult(const bool bInWon)
 	std::string Message = bInWon ? "" : Text(LoseReasonKey) + "\n";
 	Message += Text("RESULT_KILLS") + ": " + std::to_string(Session.Defeated) + "/" + std::to_string(Session.TotalEnemies)
 		+ "\n" + Text("RESULT_SCORE") + ": " + std::to_string(Session.Score);
-	if ( !IsCustom() || (IsCampaignLevel() && bInWon) )
+	if (!IsCustom() || (IsCampaignLevel() && bInWon))
 	{
 		Message += "\n" + Text("RESULT_COINS") + ": " + std::to_string(Session.Coins);
 	}
-	for ( const std::string& Achievement : NewAchievements )
+	for (const std::string& Achievement : NewAchievements)
 	{
 		Message += "\n" + Text("RESULT_ACHIEVEMENT") + ": " + Achievement;
 	}
@@ -1305,20 +1305,20 @@ void GameScene::ShowResult(const bool bInWon)
 	const model::DeathPenalty Penalty = LoadDeathPenalty();
 	const int RepairCost = Penalty.GetRepairCost(Deaths);
 	const bool bCanRepair = Deaths > 0 && GameContext::Get<ProfileManager>().Get().Coins >= RepairCost;
-	if ( Deaths > 0 )
+	if (Deaths > 0)
 	{
 		Message += "\n\n" + Text("RESULT_DAMAGED") + ": " + std::to_string(static_cast<int>(std::lround(Penalty.GetHealthShare(Deaths) * 100))) + "%"
 			+ "\n" + Text("RESULT_REPAIR_COST") + ": " + std::to_string(RepairCost);
 	}
 
 	const bool bHasNext = IsCampaignLevel() ? bCampaignHasNext : (!IsCustom() && bInWon && LevelIndex + 1 < LevelLoader::GetBuiltinCount());
-	if ( (!IsCustom() || IsCampaignLevel()) && bInWon && !bHasNext )
+	if ((!IsCustom() || IsCampaignLevel()) && bInWon && !bHasNext)
 	{
 		Message += "\n\n" + Text("RESULT_ALL_DONE");
 	}
 
 	TArray<widgets::Overlay::ButtonSpec> CurrentButtons;
-	if ( bCanRepair )
+	if (bCanRepair)
 	{
 		CurrentButtons.PushBack({ Text("RESULT_REPAIR") + "  " + std::to_string(RepairCost), [this, RepairCost]()
 		{
@@ -1329,7 +1329,7 @@ void GameScene::ShowResult(const bool bInWon)
 			Restart();
 		} });
 	}
-	if ( bHasNext )
+	if (bHasNext)
 	{
 		const int CurrentNext = LevelIndex + 1;
 		const std::string CampaignId = Campaign.Id;
@@ -1343,7 +1343,7 @@ void GameScene::ShowResult(const bool bInWon)
 	{
 		CurrentButtons.PushBack({ Text("RESULT_RETRY"), [this]() { Restart(); } });
 	}
-	if ( !IsCustom() )
+	if (!IsCustom())
 	{
 		CurrentButtons.PushBack({ Text("RESULT_UPGRADES"), []() { SwitchScene(UpgradesScene::CreateScene()); } });
 	}
@@ -1359,7 +1359,7 @@ void GameScene::TogglePause()
 
 void GameScene::SetPaused(const bool bInPaused)
 {
-	if ( bInPaused == bPaused )
+	if (bInPaused == bPaused)
 	{
 		return;
 	}
@@ -1367,7 +1367,7 @@ void GameScene::SetPaused(const bool bInPaused)
 	GameContext::Get<AudioManager>().Play(ids::sounds::Pause);
 	GameContext::Get<MusicManager>().SetPaused(bPaused);
 
-	if ( bPaused )
+	if (bPaused)
 	{
 		ShowPauseMenu();
 		cocos2d::Director::getInstance()->pause();
@@ -1381,9 +1381,9 @@ void GameScene::SetPaused(const bool bInPaused)
 
 void GameScene::HidePauseLayers()
 {
-	for ( cocos2d::Node** Layer : { &PauseOverlay, &OptionsOverlay } )
+	for (cocos2d::Node** Layer : { &PauseOverlay, &OptionsOverlay })
 	{
-		if ( *Layer )
+		if (*Layer)
 		{
 			GameContext::Get<HoverManager>().PopModal(*Layer);
 			(*Layer)->removeFromParent();
@@ -1424,7 +1424,7 @@ void GameScene::ShowOptions()
 
 void GameScene::OnBackKey()
 {
-	if ( OptionsOverlay )
+	if (OptionsOverlay)
 	{
 		ShowPauseMenu();
 		return;
@@ -1435,7 +1435,7 @@ void GameScene::OnBackKey()
 void GameScene::Restart()
 {
 	SetPaused(false);
-	if ( IsCampaignLevel() )
+	if (IsCampaignLevel())
 	{
 		SwitchScene(GameScene::CreateCampaignScene(Campaign.Id, Campaign.Position));
 		return;

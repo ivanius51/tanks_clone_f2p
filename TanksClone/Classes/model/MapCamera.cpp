@@ -8,7 +8,7 @@ namespace game::model
 float MapCamera::ComputeScale(const int InScalePercent, const Vec2f& InMapSize, const Vec2f& InViewSize)
 {
 	const float Wanted = InScalePercent > 0 ? static_cast<float>(InScalePercent) / 100.0f : 0.0f;
-	if ( InMapSize.X <= 0.0f || InMapSize.Y <= 0.0f )
+	if (InMapSize.X <= 0.0f || InMapSize.Y <= 0.0f)
 	{
 		return Wanted > 0.0f ? Wanted : 1.0f;
 	}
@@ -18,7 +18,7 @@ float MapCamera::ComputeScale(const int InScalePercent, const Vec2f& InMapSize, 
 
 float MapCamera::ComputeFitScale(const Vec2f& InMapSize, const Vec2f& InViewSize)
 {
-	if ( InMapSize.X <= 0.0f || InMapSize.Y <= 0.0f )
+	if (InMapSize.X <= 0.0f || InMapSize.Y <= 0.0f)
 	{
 		return 1.0f;
 	}
@@ -33,7 +33,7 @@ Vec2f MapCamera::ComputeOffset(const Vec2f& InFocus, const float InScale, const 
 float MapCamera::ComputeAxisOffset(const float InFocus, const float InScale, const float InMapSize, const float InViewSize)
 {
 	const float Scaled = InMapSize * InScale;
-	if ( Scaled <= InViewSize )
+	if (Scaled <= InViewSize)
 	{
 		return (InViewSize - Scaled) * 0.5f;
 	}

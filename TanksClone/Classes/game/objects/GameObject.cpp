@@ -14,17 +14,17 @@ namespace
 
 void GameObject::Configure(const model::JsonValue::Object& InData)
 {
-	if ( const model::JsonValue* const TexturePathValue = InData.Find("texture_path") )
+	if (const model::JsonValue* const TexturePathValue = InData.Find("texture_path"))
 	{
 		this->TexturePath = FPersistentString{ TexturePathValue->AsString() };
 	}
 
-	if ( const model::JsonValue* const HealthValue = InData.Find("health") )
+	if (const model::JsonValue* const HealthValue = InData.Find("health"))
 	{
 		SetMaxHealth(HealthValue->AsInt());
 	}
 
-	if ( const model::JsonValue* const DamageValue = InData.Find("damage") )
+	if (const model::JsonValue* const DamageValue = InData.Find("damage"))
 	{
 		SetDamage(DamageValue->AsInt());
 	}
@@ -32,7 +32,7 @@ void GameObject::Configure(const model::JsonValue::Object& InData)
 	SetDestroyable(DataConverter::GetBool(InData, "destroyable", IsDestroyable()));
 	HitEffect = FPersistentString{ DataConverter::GetString(InData, "hit_effect", HitEffect.View()) };
 
-	if ( const model::JsonValue* const Team = InData.Find("team") )
+	if (const model::JsonValue* const Team = InData.Find("team"))
 	{
 		SetTeam(ParseTeam(*Team));
 	}
@@ -130,7 +130,7 @@ void GameObject::SetOnKilledCallback(const TFunction<void(GameObject&)>& InOnKil
 
 void GameObject::ApplyDamage(const int InDamage, const ETeam InSource)
 {
-	if ( bDestroying || !bDestroyable || InDamage <= 0 )
+	if (bDestroying || !bDestroyable || InDamage <= 0)
 	{
 		return;
 	}
@@ -140,7 +140,7 @@ void GameObject::ApplyDamage(const int InDamage, const ETeam InSource)
 	Health = std::max(0, Health - InDamage);
 	OnDamaged(InDamage);
 
-	if ( Health == 0 )
+	if (Health == 0)
 	{
 		Kill();
 	}
@@ -164,7 +164,7 @@ FPersistentString GameObject::GetTexturePath() const
 void GameObject::Kill()
 {
 	OnKilled();
-	if ( OnKilledCallback )
+	if (OnKilledCallback)
 	{
 		OnKilledCallback(*this);
 	}
@@ -173,7 +173,7 @@ void GameObject::Kill()
 
 void GameObject::Heal(const int InAmount)
 {
-	if ( !bDestroying && InAmount > 0 )
+	if (!bDestroying && InAmount > 0)
 	{
 		Health = std::min(MaxHealth, Health + InAmount);
 	}
@@ -181,7 +181,7 @@ void GameObject::Heal(const int InAmount)
 
 void GameObject::SetHealth(const int InHealth)
 {
-	if ( !bDestroying )
+	if (!bDestroying)
 	{
 		Health = std::clamp(InHealth, 1, MaxHealth);
 	}
@@ -189,14 +189,14 @@ void GameObject::SetHealth(const int InHealth)
 
 void GameObject::Destroy()
 {
-	if ( bDestroying )
+	if (bDestroying)
 	{
 		return;
 	}
 	bDestroying = true;
 	OnDestroying();
 
-	if ( !VisualNode )
+	if (!VisualNode)
 	{
 		return;
 	}
@@ -225,7 +225,7 @@ void GameObject::OnCommandReceived(const GameCommand& /*InCommand*/)
 void GameObject::RescaleMaxHealth(const int InMaxHealth)
 {
 	const int NewMax = std::max(1, InMaxHealth);
-	if ( NewMax > MaxHealth )
+	if (NewMax > MaxHealth)
 	{
 		Health += NewMax - MaxHealth;
 	}
@@ -271,16 +271,16 @@ void GameObject::SetType(const EObjectType InType)
 
 void GameObject::SetVisualNode(cocos2d::Node* const InVisualNode)
 {
-	if ( InVisualNode )
+	if (InVisualNode)
 	{
 		InVisualNode->retain();
 	}
-	if ( VisualNode )
+	if (VisualNode)
 	{
 		VisualNode->release();
 	}
 	VisualNode = InVisualNode;
-	if ( VisualNode )
+	if (VisualNode)
 	{
 		// The object dies together with its node leaving the scene.
 		VisualNode->setOnExitCallback([this]() { OnDestroy(); });
@@ -290,11 +290,11 @@ void GameObject::SetVisualNode(cocos2d::Node* const InVisualNode)
 GameObject::~GameObject()
 {
 	// An object deleted without its node leaving the scene (OnDestroy never ran) must not stay scheduled.
-	if ( cocos2d::Director* const Director = cocos2d::Director::getInstance() )
+	if (cocos2d::Director* const Director = cocos2d::Director::getInstance())
 	{
 		Director->getScheduler()->unschedule(UpdateScheduleKey, this);
 	}
-	if ( VisualNode )
+	if (VisualNode)
 	{
 		VisualNode->setOnExitCallback(nullptr);
 		VisualNode->release();
@@ -307,7 +307,7 @@ void GameObject::StartUpdating()
 		[this](const float InDelta)
 		{
 			// A node that never entered the running scene (added to one already replaced) gets no exit to stop this.
-			if ( !bDestroying && VisualNode && VisualNode->isRunning() )
+			if (!bDestroying && VisualNode && VisualNode->isRunning())
 			{
 				Update(InDelta);
 			}
@@ -341,7 +341,7 @@ void GameObject::OnDestroy()
 	// be a member that is still executing when that happens.
 	auto CurrentCallback = std::move(OnDestroyCallback);
 	OnDestroyCallback = nullptr;
-	if ( CurrentCallback )
+	if (CurrentCallback)
 	{
 		CurrentCallback(this);
 	}

@@ -13,7 +13,7 @@ LayoutWidget* WidgetFactory::Create(const std::string_view InId)
 LayoutWidget* WidgetFactory::CreateKeycap(const std::string& InKeyName)
 {
 	LayoutWidget* const Keycap = LayoutWidget::Create(ids::widgets::Keycap);
-	if ( Keycap )
+	if (Keycap)
 	{
 		Keycap->SetText("text", InKeyName);
 	}
@@ -23,7 +23,7 @@ LayoutWidget* WidgetFactory::CreateKeycap(const std::string& InKeyName)
 LayoutWidget* WidgetFactory::CreateIcon(const std::string& InFrame)
 {
 	LayoutWidget* const Icon = LayoutWidget::Create(ids::widgets::Icon);
-	if ( Icon )
+	if (Icon)
 	{
 		Icon->SetIconFrame("image", InFrame);
 	}

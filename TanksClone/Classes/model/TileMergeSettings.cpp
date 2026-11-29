@@ -36,10 +36,10 @@ void TileMergeSettings::Load(const IConfigNode& InNode, const std::string_view I
 	SetEdgeDark(InNode.GetValueOr("edge_dark", EdgeDark));
 	Plaster = std::clamp(InNode.GetValueOr("plaster", Plaster), 0.0f, 1.0f);
 	Cracks = std::clamp(InNode.GetValueOr("cracks", Cracks), 0.0f, 1.0f);
-	for ( int Index = 0; Index < MergeMaterialCount; ++Index )
+	for (int Index = 0; Index < MergeMaterialCount; ++Index)
 	{
 		const IConfigNode* const Child = InNode.FindChild(GetMaterialKey(static_cast<MergeMaterial>(Index)));
-		if ( !Child )
+		if (!Child)
 		{
 			continue;
 		}
@@ -53,7 +53,7 @@ void TileMergeSettings::ApplyQuality(const IConfigNode& InNode, const GraphicsQu
 {
 	const IConfigNode* const Levels = InNode.FindChild("quality");
 	const IConfigNode* const Level = Levels ? Levels->FindChild(std::string(GetGraphicsQualityKey(InQuality))) : nullptr;
-	if ( !Level )
+	if (!Level)
 	{
 		return;
 	}
@@ -68,19 +68,19 @@ void TileMergeSettings::ApplyQuality(const IConfigNode& InNode, const GraphicsQu
 void TileMergeSettings::LoadBakeBackend(const IConfigNode& InNode)
 {
 	const std::string Name = InNode.GetValueOr("bake_backend", "auto");
-	if ( Name == "reference" )
+	if (Name == "reference")
 	{
 		BakeBackend = MergeBakeBackend::Reference;
 	}
-	else if ( Name == "cached" )
+	else if (Name == "cached")
 	{
 		BakeBackend = MergeBakeBackend::Cached;
 	}
-	else if ( Name == "gpu" )
+	else if (Name == "gpu")
 	{
 		BakeBackend = MergeBakeBackend::Gpu;
 	}
-	else if ( Name == "auto" )
+	else if (Name == "auto")
 	{
 		BakeBackend = MergeBakeBackend::Auto;
 	}
@@ -88,21 +88,21 @@ void TileMergeSettings::LoadBakeBackend(const IConfigNode& InNode)
 
 void TileMergeSettings::LoadOverlay(const IConfigNode& InNode, const std::string_view InTileset)
 {
-	if ( InTileset.empty() )
+	if (InTileset.empty())
 	{
 		return;
 	}
 	OverlayAmount = 0.0f;
 	const IConfigNode* const Overlays = InNode.FindChild("overlays");
 	const IConfigNode* const Overlay = Overlays ? Overlays->FindChild(InTileset) : nullptr;
-	if ( !Overlay )
+	if (!Overlay)
 	{
 		return;
 	}
 	SetOverlayAmount(Overlay->GetValueOr("amount", 0.0f));
 	TArray<int> Color;
 	Overlay->TryRead("color", Color);
-	for ( size_t Channel = 0; Channel < OverlayColor.size() && Channel < Color.Size(); ++Channel )
+	for (size_t Channel = 0; Channel < OverlayColor.size() && Channel < Color.Size(); ++Channel)
 	{
 		OverlayColor[Channel] = static_cast<std::uint8_t>(std::clamp(Color[Channel], 0, 255));
 	}
@@ -111,7 +111,7 @@ void TileMergeSettings::LoadOverlay(const IConfigNode& InNode, const std::string
 void TileMergeSettings::LoadGlobalShadow(const IConfigNode& InNode)
 {
 	const IConfigNode* const Shadow = InNode.FindChild("global_shadow");
-	if ( !Shadow )
+	if (!Shadow)
 	{
 		return;
 	}
@@ -124,13 +124,13 @@ void TileMergeSettings::LoadGlobalShadow(const IConfigNode& InNode)
 void TileMergeSettings::LoadSize(const IConfigNode& InNode, const std::string_view InTileset)
 {
 	bHasSizeRange = false;
-	if ( InTileset.empty() )
+	if (InTileset.empty())
 	{
 		return;
 	}
 	const IConfigNode* const Sizes = InNode.FindChild("sizes");
 	const IConfigNode* const Range = Sizes ? Sizes->FindChild(InTileset) : nullptr;
-	if ( !Range )
+	if (!Range)
 	{
 		return;
 	}
@@ -152,7 +152,7 @@ void TileMergeSettings::SetSizeRange(const float InMin, const float InMax)
 
 float TileMergeSettings::ResolveSize(const std::uint32_t InSeed) const
 {
-	if ( !bHasSizeRange )
+	if (!bHasSizeRange)
 	{
 		return Size;
 	}
@@ -221,7 +221,7 @@ void TileMergeSettings::SetEdgeDark(const float InDark)
 void TileMergeSettings::SetEdgeLightDir(const float InX, const float InY)
 {
 	const float Length = std::sqrt(InX * InX + InY * InY);
-	if ( Length <= 0.0f )
+	if (Length <= 0.0f)
 	{
 		return;
 	}
@@ -261,9 +261,9 @@ const MergeMaterialSettings& TileMergeSettings::GetMaterial(const MergeMaterial 
 
 bool TileMergeSettings::FindMaterial(const std::string_view InKey, MergeMaterial& OutMaterial)
 {
-	for ( int Index = 0; Index < MergeMaterialCount; ++Index )
+	for (int Index = 0; Index < MergeMaterialCount; ++Index)
 	{
-		if ( GetMaterialKey(static_cast<MergeMaterial>(Index)) == InKey )
+		if (GetMaterialKey(static_cast<MergeMaterial>(Index)) == InKey)
 		{
 			OutMaterial = static_cast<MergeMaterial>(Index);
 			return true;
@@ -274,7 +274,7 @@ bool TileMergeSettings::FindMaterial(const std::string_view InKey, MergeMaterial
 
 std::string_view TileMergeSettings::GetMaterialKey(const MergeMaterial InMaterial)
 {
-	switch ( InMaterial )
+	switch (InMaterial)
 	{
 	case MergeMaterial::Brick: return "brick";
 	case MergeMaterial::Stone: return "stone";

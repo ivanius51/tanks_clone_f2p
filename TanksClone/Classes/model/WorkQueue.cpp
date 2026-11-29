@@ -20,7 +20,7 @@ WorkQueue::~WorkQueue()
 		bStopping = true;
 	}
 	Wake.notify_all();
-	if ( Worker.joinable() )
+	if (Worker.joinable())
 	{
 		Worker.join();
 	}
@@ -32,7 +32,7 @@ void WorkQueue::Enqueue(Task InWork, Task InDone, const WorkPriority InPriority)
 		std::lock_guard<std::mutex> Lock(Mutex);
 		Waiting[LaneOf(InPriority)].push_back(Job{ std::move(InWork), std::move(InDone) });
 		++PendingCount;
-		if ( !Worker.joinable() )
+		if (!Worker.joinable())
 		{
 			Worker = std::thread(&WorkQueue::Run, this);
 		}
@@ -42,9 +42,9 @@ void WorkQueue::Enqueue(Task InWork, Task InDone, const WorkPriority InPriority)
 
 bool WorkQueue::PopWaiting(Job& OutJob, std::size_t& OutLane)
 {
-	for ( std::size_t Lane = 0; Lane < Waiting.size(); ++Lane )
+	for (std::size_t Lane = 0; Lane < Waiting.size(); ++Lane)
 	{
-		if ( !Waiting[Lane].empty() )
+		if (!Waiting[Lane].empty())
 		{
 			OutJob = std::move(Waiting[Lane].front());
 			Waiting[Lane].pop_front();
@@ -57,7 +57,7 @@ bool WorkQueue::PopWaiting(Job& OutJob, std::size_t& OutLane)
 
 void WorkQueue::Run()
 {
-	while ( true )
+	while (true)
 	{
 		Job Current;
 		std::size_t StartedIn = 0;
@@ -68,7 +68,7 @@ void WorkQueue::Run()
 			{
 				return bStopping || std::any_of(Waiting.begin(), Waiting.end(), [](const std::deque<Job>& InLane) { return !InLane.empty(); });
 			});
-			if ( !PopWaiting(Current, Lane) )
+			if (!PopWaiting(Current, Lane))
 			{
 				return;
 			}
@@ -80,7 +80,7 @@ void WorkQueue::Run()
 
 		std::lock_guard<std::mutex> Lock(Mutex);
 		bRunning = false;
-		if ( StartedIn == Generation )
+		if (StartedIn == Generation)
 		{
 			Finished[Lane].push_back(std::move(Current));
 		}
@@ -96,15 +96,15 @@ std::size_t WorkQueue::Pump(const std::chrono::microseconds InBudget)
 {
 	const auto Start = std::chrono::steady_clock::now();
 	std::size_t Delivered = 0;
-	while ( true )
+	while (true)
 	{
 		Job Ready;
 		{
 			std::lock_guard<std::mutex> Lock(Mutex);
 			bool bFound = false;
-			for ( std::deque<Job>& Lane : Finished )
+			for (std::deque<Job>& Lane : Finished)
 			{
-				if ( !Lane.empty() )
+				if (!Lane.empty())
 				{
 					Ready = std::move(Lane.front());
 					Lane.pop_front();
@@ -112,7 +112,7 @@ std::size_t WorkQueue::Pump(const std::chrono::microseconds InBudget)
 					break;
 				}
 			}
-			if ( !bFound )
+			if (!bFound)
 			{
 				break;
 			}
@@ -122,12 +122,12 @@ std::size_t WorkQueue::Pump(const std::chrono::microseconds InBudget)
 		++Delivered;
 		{
 			std::lock_guard<std::mutex> Lock(Mutex);
-			if ( PendingCount > 0 )
+			if (PendingCount > 0)
 			{
 				--PendingCount;
 			}
 		}
-		if ( InBudget != std::chrono::microseconds::max() && std::chrono::steady_clock::now() - Start >= InBudget )
+		if (InBudget != std::chrono::microseconds::max() && std::chrono::steady_clock::now() - Start >= InBudget)
 		{
 			break;
 		}
@@ -145,9 +145,9 @@ void WorkQueue::CancelAll()
 {
 	std::lock_guard<std::mutex> Lock(Mutex);
 	++Generation;
-	for ( Lanes* const Group : { &Waiting, &Finished } )
+	for (Lanes* const Group : { &Waiting, &Finished })
 	{
-		for ( std::deque<Job>& Lane : *Group )
+		for (std::deque<Job>& Lane : *Group)
 		{
 			PendingCount -= std::min(PendingCount, Lane.size());
 			Lane.clear();

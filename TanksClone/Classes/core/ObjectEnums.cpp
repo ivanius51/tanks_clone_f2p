@@ -15,12 +15,12 @@ namespace
 template <typename E>
 E ParseEnum(const model::JsonValue& InValue, std::initializer_list<std::pair<const char*, E>> InNames, E InFallback)
 {
-	if ( InValue.IsString() )
+	if (InValue.IsString())
 	{
 		const std::string CurrentName = InValue.AsString();
-		for ( const auto& CurrentEntry : InNames )
+		for (const auto& CurrentEntry : InNames)
 		{
-			if ( CurrentName == CurrentEntry.first )
+			if (CurrentName == CurrentEntry.first)
 			{
 				return CurrentEntry.second;
 			}
@@ -86,9 +86,9 @@ bool EnumFromName(const std::string_view InName, EAiType& OutType)
 		{ "Wander", EAiType::Wander },
 		{ "Hunter", EAiType::Hunter }
 	} };
-	for ( const auto& [Name, Type] : AiNames )
+	for (const auto& [Name, Type] : AiNames)
 	{
-		if ( InName == Name )
+		if (InName == Name)
 		{
 			OutType = Type;
 			return true;
@@ -116,9 +116,9 @@ namespace
 
 bool EnumFromName(const std::string_view InName, EEnemyType& OutType)
 {
-	for ( const auto& CurrentEntry : EnemyNames )
+	for (const auto& CurrentEntry : EnemyNames)
 	{
-		if ( InName == CurrentEntry.Name )
+		if (InName == CurrentEntry.Name)
 		{
 			OutType = CurrentEntry.Kind;
 			return true;
@@ -129,9 +129,9 @@ bool EnumFromName(const std::string_view InName, EEnemyType& OutType)
 
 const char* EnemyTypeName(const EEnemyType InType)
 {
-	for ( const auto& CurrentEntry : EnemyNames )
+	for (const auto& CurrentEntry : EnemyNames)
 	{
-		if ( CurrentEntry.Kind == InType )
+		if (CurrentEntry.Kind == InType)
 		{
 			return CurrentEntry.Name;
 		}
@@ -144,7 +144,7 @@ const TArray<EEnemyType>& AllEnemyTypes()
 	static const TArray<EEnemyType> TYPES = []()
 	{
 		TArray<EEnemyType> CurrentTypes;
-		for ( const auto& CurrentEntry : EnemyNames )
+		for (const auto& CurrentEntry : EnemyNames)
 		{
 			CurrentTypes.PushBack(CurrentEntry.Kind);
 		}

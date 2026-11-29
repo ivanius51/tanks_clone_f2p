@@ -23,7 +23,7 @@ void AddTileCommand::Apply(EditorDocument& InDocument)
 {
 	ReplacedTile = InDocument.GetTile(Cell);
 	bMovedUnique = false;
-	if ( InDocument.IsUnique(Tile) && InDocument.FindTile(Tile, UniqueFrom) )
+	if (InDocument.IsUnique(Tile) && InDocument.FindTile(Tile, UniqueFrom))
 	{
 		bMovedUnique = true;
 		InDocument.SetTile(UniqueFrom, EditorDocument::EmptyTile);
@@ -34,7 +34,7 @@ void AddTileCommand::Apply(EditorDocument& InDocument)
 void AddTileCommand::Revert(EditorDocument& InDocument)
 {
 	InDocument.SetTile(Cell, ReplacedTile);
-	if ( bMovedUnique )
+	if (bMovedUnique)
 	{
 		InDocument.SetTile(UniqueFrom, Tile);
 	}
@@ -76,7 +76,7 @@ void MoveTileCommand::Apply(EditorDocument& InDocument)
 {
 	MovedTile = InDocument.GetTile(From);
 	ReplacedTile = InDocument.GetTile(To);
-	if ( From == To )
+	if (From == To)
 	{
 		return;
 	}
@@ -86,7 +86,7 @@ void MoveTileCommand::Apply(EditorDocument& InDocument)
 
 void MoveTileCommand::Revert(EditorDocument& InDocument)
 {
-	if ( From == To )
+	if (From == To)
 	{
 		return;
 	}
@@ -176,11 +176,11 @@ void SetPointCommand::Apply(EditorDocument& InDocument)
 	OldLayers = InDocument.GetLayers();
 	LevelLayers Layers = OldLayers;
 	const LevelPoint* const Existing = Layers.FindPointAt(Cell.Column, Cell.Row);
-	if ( Existing && Existing->Name != Name )
+	if (Existing && Existing->Name != Name)
 	{
 		Layers.RemovePoint(std::string(Existing->Name));
 	}
-	if ( !Name.empty() )
+	if (!Name.empty())
 	{
 		Layers.SetPoint(Name, Cell.Column, Cell.Row);
 	}

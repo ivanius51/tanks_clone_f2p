@@ -35,7 +35,7 @@ std::uint32_t Random::NextUInt32()
 
 int Random::Int(int InMin, int InMax)
 {
-	if ( InMin > InMax )
+	if (InMin > InMax)
 	{
 		std::swap(InMin, InMax);
 	}
@@ -45,7 +45,7 @@ int Random::Int(int InMin, int InMax)
 
 float Random::Float(float InMin, float InMax)
 {
-	if ( InMin > InMax )
+	if (InMin > InMax)
 	{
 		std::swap(InMin, InMax);
 	}

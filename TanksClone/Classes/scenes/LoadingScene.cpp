@@ -43,7 +43,7 @@ cocos2d::Scene* LoadingScene::CreateScene()
 cocos2d::Scene* LoadingScene::CreateForLevel(const int InLevelIndex, const float InMinSeconds)
 {
 	LoadingScene* const Result = LoadingScene::create();
-	if ( Result )
+	if (Result)
 	{
 		Result->LevelIndex = InLevelIndex;
 		Result->MinSeconds = InMinSeconds;
@@ -53,7 +53,7 @@ cocos2d::Scene* LoadingScene::CreateForLevel(const int InLevelIndex, const float
 
 bool LoadingScene::init()
 {
-	if ( !Scene::init() )
+	if (!Scene::init())
 	{
 		return false;
 	}
@@ -73,7 +73,7 @@ bool LoadingScene::init()
 void LoadingScene::onEnter()
 {
 	Scene::onEnter();
-	if ( LevelIndex >= 0 )
+	if (LevelIndex >= 0)
 	{
 		return;
 	}
@@ -90,7 +90,7 @@ void LoadingScene::onEnter()
 void LoadingScene::onEnterTransitionDidFinish()
 {
 	TypedScene::onEnterTransitionDidFinish();
-	if ( LevelIndex >= 0 )
+	if (LevelIndex >= 0)
 	{
 		// A scene switch during the fade-in would leave the new level half entered.
 		StartLevelLoad();
@@ -100,12 +100,12 @@ void LoadingScene::onEnterTransitionDidFinish()
 void LoadingScene::onExit()
 {
 	// Left before the level was handed over (quit, scene switch): stop the job and drop the half-built level.
-	if ( LoadTask.IsValid() )
+	if (LoadTask.IsValid())
 	{
 		GameContext::Get<model::TimerManager>().Cancel(LoadTask);
 		LoadTask = {};
 	}
-	if ( Pending )
+	if (Pending)
 	{
 		Pending->release();
 		Pending = nullptr;
@@ -121,7 +121,7 @@ void LoadingScene::LoadResources()
 void LoadingScene::StartLevelLoad()
 {
 	LevelData Level;
-	if ( !LevelLoader::Load(LevelLoader::BuiltinId(LevelIndex), Level) )
+	if (!LevelLoader::Load(LevelLoader::BuiltinId(LevelIndex), Level))
 	{
 		SwitchScene(GameScene::CreateScene(LevelIndex));
 		return;
@@ -139,12 +139,12 @@ void LoadingScene::StartLevelLoad()
 void LoadingScene::update(const float InDelta)
 {
 	Scene::update(InDelta);
-	if ( !Job )
+	if (!Job)
 	{
 		return;
 	}
 	ElapsedSeconds += InDelta;
-	if ( !Job->IsFinished() )
+	if (!Job->IsFinished())
 	{
 		Job->Step();
 	}
@@ -152,17 +152,17 @@ void LoadingScene::update(const float InDelta)
 	// Resources are the first part of the bar, building and baking the map the rest.
 	constexpr float ResourcePart = 0.6f;
 	float Real = Job->GetProgress() * ResourcePart;
-	if ( Job->IsFinished() && !Pending )
+	if (Job->IsFinished() && !Pending)
 	{
 		// One frame at the resource part so it is drawn before the level scene is created.
-		if ( !bBuildQueued )
+		if (!bBuildQueued)
 		{
 			bBuildQueued = true;
 		}
 		else
 		{
 			Pending = static_cast<GameScene*>(GameScene::CreateScene(LevelIndex, Job->TakeResources()));
-			if ( !Pending )
+			if (!Pending)
 			{
 				unscheduleUpdate();
 				SwitchScene(MenuScene::CreateScene());
@@ -175,7 +175,7 @@ void LoadingScene::update(const float InDelta)
 			model::Log::Info("LoadingScene: level %d resources in %.2f s, %d failed", LevelIndex + 1, ElapsedSeconds, static_cast<int>(Job->GetFailedCount()));
 		}
 	}
-	if ( Pending )
+	if (Pending)
 	{
 		Real = ResourcePart + (1.0f - ResourcePart) * Pending->GetLoadProgress();
 	}
@@ -183,13 +183,13 @@ void LoadingScene::update(const float InDelta)
 	const float Shown = MinSeconds > 0.0f ? std::min(Real, ElapsedSeconds / MinSeconds) : Real;
 	DrawProgress(Shown);
 	const int Step = static_cast<int>(Shown * LogSteps);
-	if ( Step != LoggedStep )
+	if (Step != LoggedStep)
 	{
 		LoggedStep = Step;
 		model::Log::Info("LoadingScene: level %d, %d%% after %.2f s", LevelIndex + 1, Step * (100 / LogSteps), ElapsedSeconds);
 	}
 
-	if ( bLevelReady && ElapsedSeconds >= MinSeconds )
+	if (bLevelReady && ElapsedSeconds >= MinSeconds)
 	{
 		model::Log::Info("LoadingScene: level %d ready in %.2f s", LevelIndex + 1, ElapsedSeconds);
 		unscheduleUpdate();

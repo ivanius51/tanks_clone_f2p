@@ -16,7 +16,7 @@ PointLightDef PointLightDef::FromNode(const IConfigNode& InNode)
 	PointLightDef Result;
 	TArray<int> Channels;
 	InNode.TryRead("color", Channels);
-	if ( Channels.Size() >= ColorChannels )
+	if (Channels.Size() >= ColorChannels)
 	{
 		const auto Channel = [&Channels](const size_t InIndex)
 		{
@@ -32,7 +32,7 @@ PointLightDef PointLightDef::FromNode(const IConfigNode& InNode)
 
 void PointLights::Spawn(const PointLightDef& InDef, const Vec2f& InPosition, const float InRadiusPx)
 {
-	if ( !InDef.IsValid() || InRadiusPx <= 0.0f )
+	if (!InDef.IsValid() || InRadiusPx <= 0.0f)
 	{
 		return;
 	}
@@ -43,11 +43,11 @@ void PointLights::Spawn(const PointLightDef& InDef, const Vec2f& InPosition, con
 void PointLights::Tick(const float InDelta)
 {
 	int Kept = 0;
-	for ( int Index = 0; Index < Count; ++Index )
+	for (int Index = 0; Index < Count; ++Index)
 	{
 		FLight Current = Lights[static_cast<size_t>(Index)];
 		Current.Age += InDelta;
-		if ( Current.Age < Current.Def.Life )
+		if (Current.Age < Current.Def.Life)
 		{
 			Lights[static_cast<size_t>(Kept++)] = Current;
 		}
@@ -64,9 +64,9 @@ float PointLights::GetStrength(const int InIndex) const
 int PointLights::FindWeakest() const
 {
 	int Weakest = 0;
-	for ( int Index = 1; Index < Count; ++Index )
+	for (int Index = 1; Index < Count; ++Index)
 	{
-		if ( GetStrength(Index) < GetStrength(Weakest) )
+		if (GetStrength(Index) < GetStrength(Weakest))
 		{
 			Weakest = Index;
 		}

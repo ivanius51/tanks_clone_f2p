@@ -23,7 +23,7 @@ public:
 	template <typename TValue>
 	void Read(const std::string_view InKey, TValue& InOutValue) const
 	{
-		if ( !Node || !Node->TryRead(InKey, InOutValue) )
+		if (!Node || !Node->TryRead(InKey, InOutValue))
 		{
 			Missing.PushBack(Path + std::string(InKey));
 		}

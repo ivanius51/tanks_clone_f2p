@@ -23,7 +23,7 @@ namespace
 	{
 		const int Length = MultiByteToWideChar(CP_UTF8, 0, InUtf8.c_str(), static_cast<int>(InUtf8.size()), nullptr, 0);
 		std::wstring Result(static_cast<std::size_t>(std::max(0, Length)), L'\0');
-		if ( Length > 0 )
+		if (Length > 0)
 		{
 			MultiByteToWideChar(CP_UTF8, 0, InUtf8.c_str(), static_cast<int>(InUtf8.size()), Result.data(), Length);
 		}
@@ -77,7 +77,7 @@ namespace
 
 	LRESULT CALLBACK SplashProc(HWND InWindow, UINT InMessage, WPARAM InWParam, LPARAM InLParam)
 	{
-		switch ( InMessage )
+		switch (InMessage)
 		{
 			case WM_PAINT:
 				Paint(InWindow);
@@ -111,7 +111,7 @@ SplashWindow::~SplashWindow()
 bool SplashWindow::Open(const PixelSize InSize, const bool bInActivate, const viewmodel::SplashStyle& InStyle)
 {
 #if (CC_TARGET_PLATFORM == CC_PLATFORM_WIN32)
-	if ( Handle || !RegisterSplashClass() )
+	if (Handle || !RegisterSplashClass())
 	{
 		return Handle != nullptr;
 	}
@@ -128,7 +128,7 @@ bool SplashWindow::Open(const PixelSize InSize, const bool bInActivate, const vi
 	// WS_EX_TOOLWINDOW keeps the splash off the taskbar: the game window takes that place when it appears.
 	Handle = CreateWindowExW(WS_EX_TOOLWINDOW, ClassName, GTitle.c_str(), WS_POPUP, Rect.Left, Rect.Top, Rect.Right - Rect.Left, Rect.Bottom - Rect.Top,
 		nullptr, nullptr, GetModuleHandleW(nullptr), nullptr);
-	if ( !Handle )
+	if (!Handle)
 	{
 		return false;
 	}
@@ -146,7 +146,7 @@ bool SplashWindow::Open(const PixelSize InSize, const bool bInActivate, const vi
 void SplashWindow::Close()
 {
 #if (CC_TARGET_PLATFORM == CC_PLATFORM_WIN32)
-	if ( Handle )
+	if (Handle)
 	{
 		DestroyWindow(Handle);
 		Handle = nullptr;
@@ -163,7 +163,7 @@ PixelRect SplashWindow::GetRect() const
 {
 #if (CC_TARGET_PLATFORM == CC_PLATFORM_WIN32)
 	RECT Outer = {};
-	if ( Handle && GetWindowRect(Handle, &Outer) )
+	if (Handle && GetWindowRect(Handle, &Outer))
 	{
 		return { Outer.left, Outer.top, Outer.right, Outer.bottom };
 	}

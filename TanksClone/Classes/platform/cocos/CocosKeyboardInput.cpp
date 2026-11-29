@@ -17,7 +17,7 @@ namespace
 
 	bool TryRange(const Code InCode, const Code InFirst, const Code InLast, const model::Key InFirstKey, model::Key& OutKey)
 	{
-		if ( InCode < InFirst || InCode > InLast )
+		if (InCode < InFirst || InCode > InLast)
 		{
 			return false;
 		}
@@ -51,7 +51,7 @@ void CocosKeyboardInput::SetButtonHandler(const ButtonHandler& InHandler)
 void CocosKeyboardInput::Send(const Code InKeyCode, const bool bInPressed) const
 {
 	const model::Key CurrentKey = ToKey(InKeyCode);
-	if ( Handler && CurrentKey != model::Key::Other )
+	if (Handler && CurrentKey != model::Key::Other)
 	{
 		Handler(model::ButtonEvent{ model::InputButton::FromKey(CurrentKey), bInPressed });
 	}
@@ -60,14 +60,14 @@ void CocosKeyboardInput::Send(const Code InKeyCode, const bool bInPressed) const
 model::Key CocosKeyboardInput::ToKey(const Code InKeyCode)
 {
 	model::Key Result = model::Key::Other;
-	if ( TryRange(InKeyCode, Code::KEY_A, Code::KEY_Z, model::Key::A, Result)
+	if (TryRange(InKeyCode, Code::KEY_A, Code::KEY_Z, model::Key::A, Result)
 		|| TryRange(InKeyCode, Code::KEY_CAPITAL_A, Code::KEY_CAPITAL_Z, model::Key::A, Result)
 		|| TryRange(InKeyCode, Code::KEY_0, Code::KEY_9, model::Key::Digit0, Result)
-		|| TryRange(InKeyCode, Code::KEY_F1, Code::KEY_F12, model::Key::F1, Result) )
+		|| TryRange(InKeyCode, Code::KEY_F1, Code::KEY_F12, model::Key::F1, Result))
 	{
 		return Result;
 	}
-	switch ( InKeyCode )
+	switch (InKeyCode)
 	{
 		case Code::KEY_LEFT_ARROW: return model::Key::Left;
 		case Code::KEY_RIGHT_ARROW: return model::Key::Right;

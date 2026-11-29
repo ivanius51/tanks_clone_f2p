@@ -14,11 +14,11 @@ namespace game
 
 void LevelLegendManager::Init()
 {
-	if ( !Legend.FromConfig(config_refs::GetConfig(ids::configs::LevelLegend)) )
+	if (!Legend.FromConfig(config_refs::GetConfig(ids::configs::LevelLegend)))
 	{
 		model::Log::Info("LevelLegend: no valid tiles in the legend config");
 	}
-	for ( const std::string& Error : Legend.GetErrors() )
+	for (const std::string& Error : Legend.GetErrors())
 	{
 		model::Log::Info("LevelLegend: %s", Error.c_str());
 	}

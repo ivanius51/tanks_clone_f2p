@@ -104,7 +104,7 @@ TTarget* ObjectCast(TSource* const InObject)
 {
 	static_assert(std::is_base_of<GameObject, TSource>::value, "ObjectCast works on game objects only");
 	static_assert(std::is_base_of<TSource, TTarget>::value, "ObjectCast only casts down; casting up needs no cast");
-	if ( InObject == nullptr || !ObjectClass<TTarget>::Matches(InObject->GetType()) )
+	if (InObject == nullptr || !ObjectClass<TTarget>::Matches(InObject->GetType()))
 	{
 		return nullptr;
 	}

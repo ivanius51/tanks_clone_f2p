@@ -22,7 +22,7 @@ float TurnState::Normalize(const float InAngle)
 float TurnState::Difference(const float InFrom, const float InTo)
 {
 	float Result = Normalize(InTo - InFrom);
-	if ( Result > HalfCircle )
+	if (Result > HalfCircle)
 	{
 		Result -= FullCircle;
 	}
@@ -33,7 +33,7 @@ void TurnState::Start(const float InFrom, const float InTo, const float InDurati
 {
 	const float Way = Difference(InFrom, InTo);
 	Previous = Normalize(InFrom);
-	if ( std::fabs(Way) < AngleEpsilon )
+	if (std::fabs(Way) < AngleEpsilon)
 	{
 		Cancel();
 		From = Previous;
@@ -50,7 +50,7 @@ void TurnState::Start(const float InFrom, const float InTo, const float InDurati
 
 bool TurnState::Reverse(const float InFullDuration)
 {
-	if ( !bIsTurning )
+	if (!bIsTurning)
 	{
 		return false;
 	}
@@ -63,7 +63,7 @@ bool TurnState::Reverse(const float InFullDuration)
 	Duration = std::max(InFullDuration, 0.0f) * std::min(Done, 1.0f);
 	Elapsed = 0.0f;
 	bIsReversed = true;
-	if ( std::fabs(Delta) < AngleEpsilon )
+	if (std::fabs(Delta) < AngleEpsilon)
 	{
 		From = Target;
 		Delta = 0.0f;
@@ -74,12 +74,12 @@ bool TurnState::Reverse(const float InFullDuration)
 
 bool TurnState::Update(const float InDelta)
 {
-	if ( !bIsTurning )
+	if (!bIsTurning)
 	{
 		return false;
 	}
 	Elapsed += std::max(InDelta, 0.0f);
-	if ( Elapsed < Duration )
+	if (Elapsed < Duration)
 	{
 		return false;
 	}
@@ -129,7 +129,7 @@ void TurnState::SetEaseRate(const float InRate)
 
 float TurnState::GetProgress() const
 {
-	if ( !bIsTurning || Duration <= 0.0f )
+	if (!bIsTurning || Duration <= 0.0f)
 	{
 		return bIsTurning ? 1.0f : 0.0f;
 	}

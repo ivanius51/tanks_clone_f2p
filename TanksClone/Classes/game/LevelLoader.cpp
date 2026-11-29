@@ -38,15 +38,15 @@ namespace
 	TArray<std::string> CampaignLevelPaths()
 	{
 		TArray<std::string> Paths;
-		for ( const std::string& Id : model::CampaignList::FromConfig(config_refs::GetConfig(ids::configs::Campaign)).GetLevelIds() )
+		for (const std::string& Id : model::CampaignList::FromConfig(config_refs::GetConfig(ids::configs::Campaign)).GetLevelIds())
 		{
 			const FPersistentString Path = config_refs::ResolveName(Id);
-			if ( !Path.IsEmpty() )
+			if (!Path.IsEmpty())
 			{
 				Paths.EmplaceBack(Path.View());
 			}
 		}
-		if ( Paths.IsEmpty() )
+		if (Paths.IsEmpty())
 		{
 			model::Log::Error("LevelLoader: the campaign list is empty, using every level id in order");
 			return config_refs::ListGroup(ids::config_groups::Levels);
@@ -68,20 +68,20 @@ std::string LevelLoader::BuiltinId(const int InIndex)
 
 bool LevelLoader::Load(const std::string& InConfigId, LevelData& InLevel)
 {
-	if ( !GameContext::Get<ConfigReader>().HasConfig(InConfigId) )
+	if (!GameContext::Get<ConfigReader>().HasConfig(InConfigId))
 	{
 		return false;
 	}
 	LevelData CurrentLevel;
-	if ( !LevelDataLoader::ReadLevel(GameContext::Get<ConfigReader>().GetConfig(InConfigId), CurrentLevel) )
+	if (!LevelDataLoader::ReadLevel(GameContext::Get<ConfigReader>().GetConfig(InConfigId), CurrentLevel))
 	{
 		return false;
 	}
 
 	TArray<FPersistentString> KnownEnemies;
-	for ( const FPersistentString CurrentId : CurrentLevel.EnemyIds )
+	for (const FPersistentString CurrentId : CurrentLevel.EnemyIds)
 	{
-		if ( GameContext::Get<EnemyCatalog>().Find(CurrentId.View()) )
+		if (GameContext::Get<EnemyCatalog>().Find(CurrentId.View()))
 		{
 			KnownEnemies.PushBack(CurrentId);
 		}
@@ -90,14 +90,14 @@ bool LevelLoader::Load(const std::string& InConfigId, LevelData& InLevel)
 			model::Log::Error("LevelLoader: unknown enemy %s in %s", std::string(CurrentId.View()).c_str(), InConfigId.c_str());
 		}
 	}
-	if ( KnownEnemies.IsEmpty() )
+	if (KnownEnemies.IsEmpty())
 	{
 		KnownEnemies.PushBack(FPersistentString{ DefaultEnemy });
 	}
 	CurrentLevel.EnemyIds = KnownEnemies;
 
 	const std::string Problem = Validate(CurrentLevel);
-	if ( !Problem.empty() )
+	if (!Problem.empty())
 	{
 		model::Log::Error("LevelLoader: invalid level %s: %s", InConfigId.c_str(), Problem.c_str());
 		return false;
@@ -143,43 +143,43 @@ std::string LevelLoader::Validate(const LevelData& InLevel)
 
 std::string LevelLoader::Validate(const LevelData& InLevel, const model::LevelLegend& InLegend)
 {
-	if ( InLevel.Rows.IsEmpty() || static_cast<int>(InLevel.Rows.Size()) < MinMapSide || static_cast<int>(InLevel.Rows.Size()) > MaxMapSide )
+	if (InLevel.Rows.IsEmpty() || static_cast<int>(InLevel.Rows.Size()) < MinMapSide || static_cast<int>(InLevel.Rows.Size()) > MaxMapSide)
 	{
 		return "LEVEL_ERROR_SIZE";
 	}
 	const std::size_t Columns = InLevel.Rows.Front().size();
-	if ( static_cast<int>(Columns) < MinMapSide || static_cast<int>(Columns) > MaxMapSide )
+	if (static_cast<int>(Columns) < MinMapSide || static_cast<int>(Columns) > MaxMapSide)
 	{
 		return "LEVEL_ERROR_SIZE";
 	}
-	for ( const auto& Row : InLevel.Rows )
+	for (const auto& Row : InLevel.Rows)
 	{
-		if ( Row.size() != Columns )
+		if (Row.size() != Columns)
 		{
 			return "LEVEL_ERROR_SIZE";
 		}
 	}
 
 	const model::LegendScan Scan = InLegend.Scan(InLevel.Rows);
-	if ( Scan.bUnknownTile || Scan.bUniqueRepeated )
+	if (Scan.bUnknownTile || Scan.bUniqueRepeated)
 	{
 		return "LEVEL_ERROR_TILE";
 	}
-	if ( Scan.Players.Size() != 1 )
+	if (Scan.Players.Size() != 1)
 	{
 		return "LEVEL_ERROR_PLAYER";
 	}
-	if ( Scan.Spawners.IsEmpty() || InLevel.TotalEnemies < 1 || InLevel.MaxAlive < 1 )
+	if (Scan.Spawners.IsEmpty() || InLevel.TotalEnemies < 1 || InLevel.MaxAlive < 1)
 	{
 		return "LEVEL_ERROR_ENEMY";
 	}
 
 	// Waves may only use spawners that are on the map.
-	for ( const auto& CurrentWave : InLevel.Waves )
+	for (const auto& CurrentWave : InLevel.Waves)
 	{
-		for ( const auto& CurrentEntry : CurrentWave.Entries )
+		for (const auto& CurrentEntry : CurrentWave.Entries)
 		{
-			if ( Scan.SpawnerTiles.find(CurrentEntry.Spawner) == std::string::npos )
+			if (Scan.SpawnerTiles.find(CurrentEntry.Spawner) == std::string::npos)
 			{
 				return "LEVEL_ERROR_ENEMY";
 			}
@@ -187,9 +187,9 @@ std::string LevelLoader::Validate(const LevelData& InLevel, const model::LevelLe
 	}
 
 	const model::GridPath Grid = BuildPathGrid(InLevel, InLegend);
-	for ( const model::GridCell& Spawner : Scan.Spawners )
+	for (const model::GridCell& Spawner : Scan.Spawners)
 	{
-		if ( !Grid.IsReachable(Spawner, Scan.Players.Front()) )
+		if (!Grid.IsReachable(Spawner, Scan.Players.Front()))
 		{
 			return "LEVEL_ERROR_BLOCKED";
 		}
@@ -212,11 +212,11 @@ TArray<std::string> LevelLoader::ResolvePool(const SpawnRule& InRule)
 	const bool bRestricted = !InRule.Types.IsEmpty() || !InRule.Enemies.IsEmpty();
 
 	TArray<std::string> Result;
-	for ( const auto& Enemy : GameContext::Get<EnemyCatalog>().GetAll() )
+	for (const auto& Enemy : GameContext::Get<EnemyCatalog>().GetAll())
 	{
 		const bool bIncluded = !bRestricted || Contains(InRule.Enemies, Enemy.Id) || Contains(InRule.Types, Enemy.Kind);
 		const bool bExcluded = Contains(InRule.ExcludeEnemies, Enemy.Id) || Contains(InRule.ExcludeTypes, Enemy.Kind);
-		if ( bIncluded && !bExcluded )
+		if (bIncluded && !bExcluded)
 		{
 			Result.PushBack(std::string(Enemy.Id.View()));
 		}
@@ -227,7 +227,7 @@ TArray<std::string> LevelLoader::ResolvePool(const SpawnRule& InRule)
 SpawnRule LevelLoader::GetRule(const LevelData& InLevel, const char InSpawner)
 {
 	const SpawnRule* const Found = InLevel.Spawners.Find(InSpawner);
-	if ( Found )
+	if (Found)
 	{
 		return *Found;
 	}
@@ -241,9 +241,9 @@ SpawnRule LevelLoader::GetRule(const LevelData& InLevel, const char InSpawner)
 int LevelLoader::GetTotalEnemies(const LevelData& InLevel)
 {
 	int Total = 0;
-	for ( const auto& CurrentWave : InLevel.Waves )
+	for (const auto& CurrentWave : InLevel.Waves)
 	{
-		for ( const auto& CurrentEntry : CurrentWave.Entries )
+		for (const auto& CurrentEntry : CurrentWave.Entries)
 		{
 			Total += CurrentEntry.Count;
 		}

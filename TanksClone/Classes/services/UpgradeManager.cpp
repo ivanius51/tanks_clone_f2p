@@ -23,14 +23,14 @@ void UpgradeManager::Init()
 	Upgrades.Clear();
 
 	const model::IConfigNode* const List = config_refs::FindChild(ids::configs::Upgrades, "upgrades");
-	if ( !List )
+	if (!List)
 	{
 		return;
 	}
 
 	const model::IConfigNode* const TreeNodes = config_refs::FindChild(ids::configs::UpgradeTree, "nodes");
 
-	for ( std::size_t Index = 0; Index < List->GetItemCount(); ++Index )
+	for (std::size_t Index = 0; Index < List->GetItemCount(); ++Index)
 	{
 		const model::IConfigNode& Item = *List->GetItem(Index);
 
@@ -48,7 +48,7 @@ void UpgradeManager::Init()
 		CurrentDef.Requires = FPersistentString{ Item.GetValueOr("requires", std::string()) };
 		CurrentDef.RequiresLevel = Item.GetValueOr("requires_level", 1);
 		const model::IConfigNode* const TreeNode = TreeNodes ? TreeNodes->FindChild(CurrentDef.Id.View()) : nullptr;
-		if ( !TreeNode )
+		if (!TreeNode)
 		{
 			model::Log::Error("UpgradeManager: no tree node for upgrade %s in the upgrade tree config", std::string(CurrentDef.Id.View()).c_str());
 		}
@@ -59,11 +59,11 @@ void UpgradeManager::Init()
 			CurrentDef.Icon = FPersistentString{ TreeNode->GetValueOr("icon", std::string()) };
 		}
 		CurrentDef.HiddenUntil = FPersistentString{ Item.GetValueOr("hidden_until", std::string()) };
-		if ( const model::IConfigNode* const Modifiers = Item.FindChild("modifiers") )
+		if (const model::IConfigNode* const Modifiers = Item.FindChild("modifiers"))
 		{
 			CurrentDef.Modifiers = StatsLoader::ReadModifiers(*Modifiers);
 		}
-		if ( !CurrentDef.Id.IsEmpty() )
+		if (!CurrentDef.Id.IsEmpty())
 		{
 			Upgrades.Add(CurrentDef);
 		}
@@ -91,7 +91,7 @@ int UpgradeManager::GetNextCost(const std::string_view InId) const
 {
 	const UpgradeDef* CurrentDef = Find(InId);
 	const int CurrentLevel = GetLevel(InId);
-	if ( !CurrentDef || CurrentLevel >= CurrentDef->MaxLevel )
+	if (!CurrentDef || CurrentLevel >= CurrentDef->MaxLevel)
 	{
 		return -1;
 	}
@@ -124,7 +124,7 @@ const UpgradeDef* UpgradeManager::GetRequirement(const std::string_view InId) co
 
 bool UpgradeManager::Buy(const std::string_view InId)
 {
-	if ( !CanBuy(InId) )
+	if (!CanBuy(InId))
 	{
 		return false;
 	}
@@ -138,10 +138,10 @@ bool UpgradeManager::Buy(const std::string_view InId)
 
 void UpgradeManager::ApplyTo(Tank& InTank) const
 {
-	for ( const auto& Upgrade : Upgrades.GetAll() )
+	for (const auto& Upgrade : Upgrades.GetAll())
 	{
 		const int CurrentLevel = GetLevel(Upgrade.Id.View());
-		if ( CurrentLevel <= 0 )
+		if (CurrentLevel <= 0)
 		{
 			continue;
 		}
@@ -151,7 +151,7 @@ void UpgradeManager::ApplyTo(Tank& InTank) const
 		Buff.Id = FPersistentString{ "upgrade_" + std::string(Upgrade.Id.View()) };
 		Buff.NameKey = FPersistentString{ Upgrade.NameKey };
 		Buff.Duration = -1.0f;
-		for ( const auto& Modifier : Upgrade.Modifiers )
+		for (const auto& Modifier : Upgrade.Modifiers)
 		{
 			StatModifier Total = Modifier;
 			Total.Add = Modifier.Add * CurrentLevel;
@@ -159,15 +159,15 @@ void UpgradeManager::ApplyTo(Tank& InTank) const
 			Buff.Modifiers.PushBack(Total);
 		}
 		InTank.GetBuffs().Add(Buff);
-		if ( !Upgrade.UnlockWeapon.IsEmpty() )
+		if (!Upgrade.UnlockWeapon.IsEmpty())
 		{
 			InTank.UnlockWeapon(Upgrade.UnlockWeapon.View());
 		}
-		if ( !Upgrade.Weapon.IsEmpty() )
+		if (!Upgrade.Weapon.IsEmpty())
 		{
 			InTank.ImproveWeapon(Upgrade.Weapon.View(), Upgrade.WeaponDamage * CurrentLevel, std::pow(Upgrade.WeaponReload, static_cast<float>(CurrentLevel)));
 		}
-		if ( !Upgrade.AutoFireWeapon.IsEmpty() )
+		if (!Upgrade.AutoFireWeapon.IsEmpty())
 		{
 			InTank.EnableAutoFire(Upgrade.AutoFireWeapon.View());
 		}

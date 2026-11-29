@@ -23,7 +23,7 @@ namespace
 	model::JsonValue Strings(const TArray<std::string>& InItems)
 	{
 		model::JsonValue::Array Items;
-		for ( const std::string& Item : InItems )
+		for (const std::string& Item : InItems)
 		{
 			Items.EmplaceBack(Item);
 		}
@@ -33,7 +33,7 @@ namespace
 	model::JsonValue Strings(const TArray<FPersistentString>& InItems)
 	{
 		model::JsonValue::Array Items;
-		for ( const FPersistentString Item : InItems )
+		for (const FPersistentString Item : InItems)
 		{
 			Items.EmplaceBack(std::string(Item.View()));
 		}
@@ -46,7 +46,7 @@ namespace
 		InNode.TryRead(InKey, Texts);
 		TArray<FPersistentString> Ids;
 		Ids.Reserve(Texts.Size());
-		for ( const std::string& Text : Texts )
+		for (const std::string& Text : Texts)
 		{
 			Ids.PushBack(FPersistentString{ Text });
 		}
@@ -56,7 +56,7 @@ namespace
 	model::JsonValue TypeNames(const TArray<EEnemyType>& InTypes)
 	{
 		model::JsonValue::Array Items;
-		for ( const EEnemyType Type : InTypes )
+		for (const EEnemyType Type : InTypes)
 		{
 			Items.EmplaceBack(EnemyTypeName(Type));
 		}
@@ -66,19 +66,19 @@ namespace
 	model::JsonValue RuleToJson(const SpawnRule& InRule)
 	{
 		model::JsonValue::Object Members;
-		if ( !InRule.Types.IsEmpty() )
+		if (!InRule.Types.IsEmpty())
 		{
 			Members.InsertOrAssign("types", TypeNames(InRule.Types));
 		}
-		if ( !InRule.Enemies.IsEmpty() )
+		if (!InRule.Enemies.IsEmpty())
 		{
 			Members.InsertOrAssign("enemies", Strings(InRule.Enemies));
 		}
-		if ( !InRule.ExcludeTypes.IsEmpty() )
+		if (!InRule.ExcludeTypes.IsEmpty())
 		{
 			Members.InsertOrAssign("exclude_types", TypeNames(InRule.ExcludeTypes));
 		}
-		if ( !InRule.ExcludeEnemies.IsEmpty() )
+		if (!InRule.ExcludeEnemies.IsEmpty())
 		{
 			Members.InsertOrAssign("exclude", Strings(InRule.ExcludeEnemies));
 		}
@@ -88,7 +88,7 @@ namespace
 	model::JsonValue WaveToJson(const Wave& InWave)
 	{
 		model::JsonValue::Array Spawns;
-		for ( const WaveEntry& Entry : InWave.Entries )
+		for (const WaveEntry& Entry : InWave.Entries)
 		{
 			model::JsonValue::Object Item;
 			Item.InsertOrAssign("spawner", model::JsonValue(std::string(1, Entry.Spawner)));
@@ -105,14 +105,14 @@ namespace
 
 	bool SameWave(const Wave& InFirst, const Wave& InSecond)
 	{
-		if ( InFirst.Delay != InSecond.Delay || InFirst.MaxAlive != InSecond.MaxAlive || InFirst.Interval != InSecond.Interval
-			|| InFirst.Entries.Size() != InSecond.Entries.Size() )
+		if (InFirst.Delay != InSecond.Delay || InFirst.MaxAlive != InSecond.MaxAlive || InFirst.Interval != InSecond.Interval
+			|| InFirst.Entries.Size() != InSecond.Entries.Size())
 		{
 			return false;
 		}
-		for ( size_t Index = 0; Index < InFirst.Entries.Size(); ++Index )
+		for (size_t Index = 0; Index < InFirst.Entries.Size(); ++Index)
 		{
-			if ( InFirst.Entries[Index].Spawner != InSecond.Entries[Index].Spawner || InFirst.Entries[Index].Count != InSecond.Entries[Index].Count )
+			if (InFirst.Entries[Index].Spawner != InSecond.Entries[Index].Spawner || InFirst.Entries[Index].Count != InSecond.Entries[Index].Count)
 			{
 				return false;
 			}
@@ -133,7 +133,7 @@ Wave LevelDataLoader::MakeSimpleWave(const LevelData& InLevel)
 
 bool LevelDataLoader::HasAuthoredWaves(const LevelData& InLevel)
 {
-	if ( InLevel.Waves.IsEmpty() )
+	if (InLevel.Waves.IsEmpty())
 	{
 		return false;
 	}
@@ -143,7 +143,7 @@ bool LevelDataLoader::HasAuthoredWaves(const LevelData& InLevel)
 bool LevelDataLoader::ReadLevel(const model::IConfigNode& InNode, LevelData& OutLevel)
 {
 	LevelData CurrentLevel;
-	if ( !InNode.TryRead("rows", CurrentLevel.Rows) )
+	if (!InNode.TryRead("rows", CurrentLevel.Rows))
 	{
 		return false;
 	}
@@ -151,17 +151,17 @@ bool LevelDataLoader::ReadLevel(const model::IConfigNode& InNode, LevelData& Out
 	CurrentLevel.Tileset = InNode.GetValueOr("tileset", "");
 	CurrentLevel.Music = InNode.GetValueOr("music", "");
 	model::Color LevelGrade;
-	if ( InNode.TryRead("grade", LevelGrade) )
+	if (InNode.TryRead("grade", LevelGrade))
 	{
 		CurrentLevel.Grade = LevelGrade;
 	}
 	CurrentLevel.AiFeatures = model::AiFeatureSet::ReadSwitches(InNode);
-	if ( const model::IConfigNode* const ScriptNode = InNode.FindChild("script") )
+	if (const model::IConfigNode* const ScriptNode = InNode.FindChild("script"))
 	{
 		CurrentLevel.Script = model::Script::FromConfig(*ScriptNode);
 	}
 
-	if ( const model::IConfigNode* const Enemies = InNode.FindChild("enemies") )
+	if (const model::IConfigNode* const Enemies = InNode.FindChild("enemies"))
 	{
 		CurrentLevel.TotalEnemies = Enemies->GetValueOr("total", CurrentLevel.TotalEnemies);
 		CurrentLevel.MaxAlive = Enemies->GetValueOr("max_alive", CurrentLevel.MaxAlive);
@@ -169,30 +169,30 @@ bool LevelDataLoader::ReadLevel(const model::IConfigNode& InNode, LevelData& Out
 		CurrentLevel.EnemyIds = ReadIds(*Enemies, "types");
 	}
 
-	if ( const model::IConfigNode* const Spawners = InNode.FindChild("spawners") )
+	if (const model::IConfigNode* const Spawners = InNode.FindChild("spawners"))
 	{
-		for ( const std::string& Key : Spawners->GetKeys() )
+		for (const std::string& Key : Spawners->GetKeys())
 		{
-			if ( Key.size() == 1 )
+			if (Key.size() == 1)
 			{
 				CurrentLevel.Spawners[Key[0]] = ReadRule(*Spawners->FindChild(Key));
 			}
 		}
 	}
 
-	if ( const model::IConfigNode* const Waves = InNode.FindChild("waves") )
+	if (const model::IConfigNode* const Waves = InNode.FindChild("waves"))
 	{
-		for ( std::size_t Index = 0; Index < Waves->GetItemCount(); ++Index )
+		for (std::size_t Index = 0; Index < Waves->GetItemCount(); ++Index)
 		{
 			CurrentLevel.Waves.PushBack(ReadWave(*Waves->GetItem(Index)));
 		}
 	}
-	if ( CurrentLevel.Waves.IsEmpty() )
+	if (CurrentLevel.Waves.IsEmpty())
 	{
 		CurrentLevel.Waves.PushBack(MakeSimpleWave(CurrentLevel));
 	}
 
-	if ( const model::IConfigNode* const Fog = InNode.FindChild("fog_of_war") )
+	if (const model::IConfigNode* const Fog = InNode.FindChild("fog_of_war"))
 	{
 		CurrentLevel.Fog.bEnabled = Fog->GetValueOr("enabled", CurrentLevel.Fog.bEnabled);
 		CurrentLevel.Fog.VisionTiles = Fog->GetValueOr("vision_tiles", CurrentLevel.Fog.VisionTiles);
@@ -203,14 +203,14 @@ bool LevelDataLoader::ReadLevel(const model::IConfigNode& InNode, LevelData& Out
 	CurrentLevel.Layers = model::LevelLayers::FromConfig(InNode);
 
 	model::JsonValue::Object Unknown;
-	for ( const std::string& Key : InNode.GetKeys() )
+	for (const std::string& Key : InNode.GetKeys())
 	{
-		if ( !model::LevelJsonWriter::IsKnownKey(Key) )
+		if (!model::LevelJsonWriter::IsKnownKey(Key))
 		{
 			Unknown.InsertOrAssign(Key, model::LevelJsonWriter::FromNode(*InNode.FindChild(Key)));
 		}
 	}
-	if ( !Unknown.IsEmpty() )
+	if (!Unknown.IsEmpty())
 	{
 		CurrentLevel.Extra = model::JsonValue(std::move(Unknown));
 	}
@@ -235,9 +235,9 @@ Wave LevelDataLoader::ReadWave(const model::IConfigNode& InNode)
 	CurrentWave.Delay = InNode.GetValueOr("delay", CurrentWave.Delay);
 	CurrentWave.MaxAlive = InNode.GetValueOr("max_alive", CurrentWave.MaxAlive);
 	CurrentWave.Interval = InNode.GetValueOr("interval", CurrentWave.Interval);
-	if ( const model::IConfigNode* const Spawns = InNode.FindChild("spawns") )
+	if (const model::IConfigNode* const Spawns = InNode.FindChild("spawns"))
 	{
-		for ( std::size_t Index = 0; Index < Spawns->GetItemCount(); ++Index )
+		for (std::size_t Index = 0; Index < Spawns->GetItemCount(); ++Index)
 		{
 			const model::IConfigNode& Item = *Spawns->GetItem(Index);
 			const std::string SpawnerId = Item.GetValueOr("spawner", std::string(1, tiles::EnemySpawn));
@@ -256,10 +256,10 @@ TArray<EEnemyType> LevelDataLoader::ReadEnemyTypes(const model::IConfigNode& InN
 	InNode.TryRead(InKey, Names);
 
 	TArray<EEnemyType> Types;
-	for ( const std::string& Name : Names )
+	for (const std::string& Name : Names)
 	{
 		EEnemyType Type = EEnemyType::Medium;
-		if ( EnumFromName(std::string_view(Name), Type) )
+		if (EnumFromName(std::string_view(Name), Type))
 		{
 			Types.PushBack(Type);
 		}
@@ -274,20 +274,20 @@ TArray<EEnemyType> LevelDataLoader::ReadEnemyTypes(const model::IConfigNode& InN
 std::string LevelDataLoader::WriteLevel(const LevelData& InLevel)
 {
 	model::JsonValue::Object Root;
-	if ( InLevel.Extra.IsObject() )
+	if (InLevel.Extra.IsObject())
 	{
 		Root = InLevel.Extra.GetMembers();
 	}
 	Root.InsertOrAssign("name", model::JsonValue(InLevel.Name));
-	if ( !InLevel.Music.empty() )
+	if (!InLevel.Music.empty())
 	{
 		Root.InsertOrAssign("music", model::JsonValue(InLevel.Music));
 	}
-	if ( !InLevel.Tileset.empty() )
+	if (!InLevel.Tileset.empty())
 	{
 		Root.InsertOrAssign("tileset", model::JsonValue(InLevel.Tileset));
 	}
-	if ( !(InLevel.Fog == FogOfWar()) )
+	if (!(InLevel.Fog == FogOfWar()))
 	{
 		model::JsonValue::Object Fog;
 		Fog.InsertOrAssign("enabled", model::JsonValue(InLevel.Fog.bEnabled));
@@ -296,12 +296,12 @@ std::string LevelDataLoader::WriteLevel(const LevelData& InLevel)
 		Root.InsertOrAssign("fog_of_war", model::JsonValue(std::move(Fog)));
 	}
 	Root.InsertOrAssign("rows", Strings(InLevel.Rows));
-	if ( !InLevel.Ground.IsEmpty() )
+	if (!InLevel.Ground.IsEmpty())
 	{
 		Root.InsertOrAssign("ground", Strings(InLevel.Ground));
 	}
 
-	if ( !HasAuthoredWaves(InLevel) || !InLevel.EnemyIds.IsEmpty() )
+	if (!HasAuthoredWaves(InLevel) || !InLevel.EnemyIds.IsEmpty())
 	{
 		model::JsonValue::Object Enemies;
 		Enemies.InsertOrAssign("total", model::JsonValue(InLevel.TotalEnemies));
@@ -311,42 +311,42 @@ std::string LevelDataLoader::WriteLevel(const LevelData& InLevel)
 		Root.InsertOrAssign("enemies", model::JsonValue(std::move(Enemies)));
 	}
 
-	if ( !InLevel.Spawners.IsEmpty() )
+	if (!InLevel.Spawners.IsEmpty())
 	{
 		model::JsonValue::Object Spawners;
-		for ( const auto& Spawner : InLevel.Spawners )
+		for (const auto& Spawner : InLevel.Spawners)
 		{
 			Spawners.InsertOrAssign(std::string(1, Spawner.Key), RuleToJson(Spawner.Value));
 		}
 		Root.InsertOrAssign("spawners", model::JsonValue(std::move(Spawners)));
 	}
-	if ( HasAuthoredWaves(InLevel) )
+	if (HasAuthoredWaves(InLevel))
 	{
 		model::JsonValue::Array Waves;
-		for ( const Wave& CurrentWave : InLevel.Waves )
+		for (const Wave& CurrentWave : InLevel.Waves)
 		{
 			Waves.PushBack(WaveToJson(CurrentWave));
 		}
 		Root.InsertOrAssign("waves", model::JsonValue(std::move(Waves)));
 	}
-	if ( !InLevel.Layers.GetObjects().IsEmpty() )
+	if (!InLevel.Layers.GetObjects().IsEmpty())
 	{
 		Root.InsertOrAssign("objects", InLevel.Layers.ObjectsToJson());
 	}
-	if ( !InLevel.Layers.GetPoints().IsEmpty() )
+	if (!InLevel.Layers.GetPoints().IsEmpty())
 	{
 		Root.InsertOrAssign("points", InLevel.Layers.PointsToJson());
 	}
-	if ( !InLevel.AiFeatures.IsEmpty() )
+	if (!InLevel.AiFeatures.IsEmpty())
 	{
 		model::JsonValue::Object Switches;
-		for ( const auto& Switch : InLevel.AiFeatures )
+		for (const auto& Switch : InLevel.AiFeatures)
 		{
 			Switches.InsertOrAssign(Switch.Key.View(), model::JsonValue(Switch.Value));
 		}
 		Root.InsertOrAssign("ai_features", model::JsonValue(std::move(Switches)));
 	}
-	if ( !InLevel.Script.IsEmpty() || !InLevel.Script.Actors.IsEmpty() )
+	if (!InLevel.Script.IsEmpty() || !InLevel.Script.Actors.IsEmpty())
 	{
 		Root.InsertOrAssign("script", InLevel.Script.ToJson());
 	}

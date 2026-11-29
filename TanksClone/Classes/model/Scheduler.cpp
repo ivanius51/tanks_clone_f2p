@@ -25,7 +25,7 @@ Scheduler::Handle Scheduler::After(const float InDelay, Callback InCallback)
 bool Scheduler::Cancel(const Handle InHandle)
 {
 	const auto Found = std::find_if(Pending.begin(), Pending.end(), [InHandle](const Entry& InEntry) { return InEntry.Id == InHandle; });
-	if ( Found == Pending.end() )
+	if (Found == Pending.end())
 	{
 		return false;
 	}
@@ -40,7 +40,7 @@ void Scheduler::Clear()
 
 void Scheduler::Tick(const float InDeltaMs, const std::chrono::microseconds InBudget)
 {
-	if ( InDeltaMs > 0.0f )
+	if (InDeltaMs > 0.0f)
 	{
 		TickedSeconds += static_cast<double>(InDeltaMs / 1000.0f);
 	}
@@ -51,12 +51,12 @@ void Scheduler::RunDue(const double InNow, const std::chrono::microseconds InBud
 {
 	LastNow = InNow;
 	const auto Start = std::chrono::steady_clock::now();
-	while ( !Pending.IsEmpty() && Pending.AsVector().front().Time <= InNow )
+	while (!Pending.IsEmpty() && Pending.AsVector().front().Time <= InNow)
 	{
 		Callback Action = std::move(Pending.AsVector().front().Action);
 		Pending.Erase(Pending.begin());
 		Action();
-		if ( InBudget != std::chrono::microseconds::max() && std::chrono::steady_clock::now() - Start >= InBudget )
+		if (InBudget != std::chrono::microseconds::max() && std::chrono::steady_clock::now() - Start >= InBudget)
 		{
 			break;
 		}

@@ -15,9 +15,9 @@ std::string_view GetRenderLayerKey(const RenderLayer InLayer)
 
 bool FindRenderLayer(const std::string_view InKey, RenderLayer& OutLayer)
 {
-	for ( size_t Index = 0; Index < Keys.size(); ++Index )
+	for (size_t Index = 0; Index < Keys.size(); ++Index)
 	{
-		if ( Keys[Index] == InKey )
+		if (Keys[Index] == InKey)
 		{
 			OutLayer = static_cast<RenderLayer>(Index);
 			return true;
@@ -33,7 +33,7 @@ RenderLayers::RenderLayers()
 
 void RenderLayers::Load(const IConfigNode& InNode)
 {
-	for ( size_t Index = 0; Index < Orders.size(); ++Index )
+	for (size_t Index = 0; Index < Orders.size(); ++Index)
 	{
 		Orders[Index] = InNode.GetValueOr(Keys[Index], Orders[Index]);
 	}

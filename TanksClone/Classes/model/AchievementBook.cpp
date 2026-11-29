@@ -8,7 +8,7 @@ void AchievementBook::Load(const IConfigNode& InList)
 {
 	Achievements.ReadList(InList, [](const IConfigNode& InItem, AchievementDef& OutDef)
 	{
-		if ( !InItem.TryRead("id", OutDef.Id) || !InItem.TryRead("counter", OutDef.Counter) )
+		if (!InItem.TryRead("id", OutDef.Id) || !InItem.TryRead("counter", OutDef.Counter))
 		{
 			return false;
 		}
@@ -36,11 +36,11 @@ const AchievementDef* AchievementBook::Find(const std::string& InId) const
 TArray<std::string> AchievementBook::FindReached(const TMap<FPersistentString, int>& InCounters, const TSet<FPersistentString>& InUnlocked) const
 {
 	TArray<std::string> Reached;
-	for ( const AchievementDef& Achievement : Achievements.GetAll() )
+	for (const AchievementDef& Achievement : Achievements.GetAll())
 	{
 		auto* const Counter = InCounters.Find(Achievement.Counter);
 		const int Value = Counter ? *Counter : 0;
-		if ( Value >= Achievement.Target && !InUnlocked.Contains(Achievement.Id) )
+		if (Value >= Achievement.Target && !InUnlocked.Contains(Achievement.Id))
 		{
 			Reached.PushBack(Achievement.Id);
 		}

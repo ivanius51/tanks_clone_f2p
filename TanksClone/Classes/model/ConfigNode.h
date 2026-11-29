@@ -84,7 +84,7 @@ namespace config_detail
 	template <typename TMapType>
 	void AddEntry(TMapType& OutMap, const std::string& InKey, typename TMapType::mapped_type&& InItem)
 	{
-		if constexpr ( IsPersistentKeyMap<TMapType>::value )
+		if constexpr (IsPersistentKeyMap<TMapType>::value)
 		{
 			OutMap.InsertOrAssign(InKey, std::move(InItem));
 		}
@@ -135,50 +135,50 @@ public:
 	{
 		static_assert(config_detail::IsSupported<TValue>, "Unsupported type passed to IConfigNode");
 
-		if constexpr ( std::is_same_v<TValue, bool> )
+		if constexpr (std::is_same_v<TValue, bool>)
 		{
 			return Assign(ReadBool(), OutValue);
 		}
-		else if constexpr ( std::is_integral_v<TValue> || std::is_floating_point_v<TValue> )
+		else if constexpr (std::is_integral_v<TValue> || std::is_floating_point_v<TValue>)
 		{
 			const std::optional<double> Number = ReadNumber();
-			if ( Number )
+			if (Number)
 			{
 				OutValue = static_cast<TValue>(*Number);
 			}
 			return Number.has_value();
 		}
-		else if constexpr ( std::is_same_v<TValue, std::string> )
+		else if constexpr (std::is_same_v<TValue, std::string>)
 		{
 			return Assign(ReadString(), OutValue);
 		}
-		else if constexpr ( std::is_enum_v<TValue> )
+		else if constexpr (std::is_enum_v<TValue>)
 		{
 			const std::optional<std::string> Name = ReadString();
 			return Name && EnumFromName(std::string_view(*Name), OutValue);
 		}
-		else if constexpr ( std::is_same_v<TValue, Vec2f> )
+		else if constexpr (std::is_same_v<TValue, Vec2f>)
 		{
 			Vec2f Result;
-			if ( GetItemCount() != 2 || !GetItem(0)->ReadSelf(Result.X) || !GetItem(1)->ReadSelf(Result.Y) )
+			if (GetItemCount() != 2 || !GetItem(0)->ReadSelf(Result.X) || !GetItem(1)->ReadSelf(Result.Y))
 			{
 				return false;
 			}
 			OutValue = Result;
 			return true;
 		}
-		else if constexpr ( config_detail::HasFromConfig<TValue>::value )
+		else if constexpr (config_detail::HasFromConfig<TValue>::value)
 		{
 			return OutValue.FromConfig(*this);
 		}
-		else if constexpr ( config_detail::IsVector<TValue>::value )
+		else if constexpr (config_detail::IsVector<TValue>::value)
 		{
 			TValue Result;
 			Result.Reserve(GetItemCount());
-			for ( std::size_t Index = 0; Index < GetItemCount(); ++Index )
+			for (std::size_t Index = 0; Index < GetItemCount(); ++Index)
 			{
 				typename TValue::value_type Item{};
-				if ( !GetItem(Index)->ReadSelf(Item) )
+				if (!GetItem(Index)->ReadSelf(Item))
 				{
 					return false;
 				}
@@ -187,13 +187,13 @@ public:
 			OutValue = std::move(Result);
 			return true;
 		}
-		else if constexpr ( config_detail::IsStringMap<TValue>::value )
+		else if constexpr (config_detail::IsStringMap<TValue>::value)
 		{
 			TValue Result;
-			for ( const std::string& Key : GetKeys() )
+			for (const std::string& Key : GetKeys())
 			{
 				typename TValue::mapped_type Item{};
-				if ( !FindChild(Key)->ReadSelf(Item) )
+				if (!FindChild(Key)->ReadSelf(Item))
 				{
 					return false;
 				}
@@ -202,17 +202,17 @@ public:
 			OutValue = std::move(Result);
 			return true;
 		}
-		else if constexpr ( std::is_same_v<TValue, Color> )
+		else if constexpr (std::is_same_v<TValue, Color>)
 		{
 			const std::size_t ChannelCount = GetItemCount();
 			int Channels[4] = { 0, 0, 0, 255 };
-			if ( ChannelCount < 3 || ChannelCount > 4 )
+			if (ChannelCount < 3 || ChannelCount > 4)
 			{
 				return false;
 			}
-			for ( std::size_t Index = 0; Index < ChannelCount; ++Index )
+			for (std::size_t Index = 0; Index < ChannelCount; ++Index)
 			{
-				if ( !GetItem(Index)->ReadSelf(Channels[Index]) )
+				if (!GetItem(Index)->ReadSelf(Channels[Index]))
 				{
 					return false;
 				}
@@ -245,9 +245,9 @@ public:
 	TValue GetValue(std::string_view InKey) const
 	{
 		TValue Result{};
-		if ( !TryRead(InKey, Result) )
+		if (!TryRead(InKey, Result))
 		{
-			if constexpr ( bWarn )
+			if constexpr (bWarn)
 			{
 				ReportMissing(InKey);
 			}
@@ -268,7 +268,7 @@ private:
 	template <typename TValue>
 	static bool Assign(const std::optional<TValue>& InValue, TValue& OutValue)
 	{
-		if ( InValue )
+		if (InValue)
 		{
 			OutValue = *InValue;
 		}

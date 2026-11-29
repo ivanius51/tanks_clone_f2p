@@ -93,7 +93,7 @@ namespace
 	TArray<cocos2d::Vec2> ReadVecList(const model::IConfigNode* const InList)
 	{
 		TArray<cocos2d::Vec2> Result;
-		for ( size_t Index = 0; InList && Index < InList->GetItemCount(); ++Index )
+		for (size_t Index = 0; InList && Index < InList->GetItemCount(); ++Index)
 		{
 			Result.PushBack(ReadVec(*InList->GetItem(Index)));
 		}
@@ -121,39 +121,39 @@ namespace
 		Result.WreckDelay = Root.GetValueOr("wreck_delay", Result.WreckDelay);
 		Result.EffectInterval = Root.GetValueOr("effect_interval", Result.EffectInterval);
 		Result.LightSeconds = Root.GetValueOr("light_seconds", Result.LightSeconds);
-		if ( const model::IConfigNode* const Angles = Root.FindChild("light_angles") )
+		if (const model::IConfigNode* const Angles = Root.FindChild("light_angles"))
 		{
-			for ( size_t Index = 0; Index < Angles->GetItemCount(); ++Index )
+			for (size_t Index = 0; Index < Angles->GetItemCount(); ++Index)
 			{
 				Result.LightAngles.PushBack(static_cast<float>(Angles->GetItem(Index)->ReadNumber().value_or(0.0)));
 			}
 		}
-		if ( const model::IConfigNode* const States = Root.FindChild("states") )
+		if (const model::IConfigNode* const States = Root.FindChild("states"))
 		{
-			for ( size_t Index = 0; Index < States->GetItemCount(); ++Index )
+			for (size_t Index = 0; Index < States->GetItemCount(); ++Index)
 			{
 				const model::IConfigNode& Node = *States->GetItem(Index);
 				TankState State = TankStateScript::FromNode(Node);
 				Result.States.PushBack(State);
 			}
 		}
-		if ( const model::IConfigNode* const Effects = Root.FindChild("effects") )
+		if (const model::IConfigNode* const Effects = Root.FindChild("effects"))
 		{
-			for ( size_t Index = 0; Index < Effects->GetItemCount(); ++Index )
+			for (size_t Index = 0; Index < Effects->GetItemCount(); ++Index)
 			{
 				const model::IConfigNode& Node = *Effects->GetItem(Index);
 				GalleryEffect Effect;
 				Effect.Label = Node.GetValueOr("label", std::string());
 				Effect.Effect = Node.GetValueOr("effect", std::string());
 				Effect.Enemy = Node.GetValueOr("enemy", std::string());
-				if ( const model::IConfigNode* const Tile = Node.FindChild("tile") )
+				if (const model::IConfigNode* const Tile = Node.FindChild("tile"))
 				{
 					const cocos2d::Vec2 TileVec = ReadVec(*Tile);
 					Effect.Column = static_cast<int>(TileVec.x);
 					Effect.Row = static_cast<int>(TileVec.y);
 				}
 				Effect.Shots = ReadVecList(Node.FindChild("shots"));
-				if ( Effect.Shots.IsEmpty() )
+				if (Effect.Shots.IsEmpty())
 				{
 					Effect.Shots = { { 0.0f, -1.0f }, { -1.0f, 0.0f }, { 0.0f, 1.0f }, { 1.0f, 0.0f } };
 				}
@@ -170,10 +170,10 @@ namespace
 
 	cocos2d::Vec2 FindPlayerTile(const LevelData& InLevel)
 	{
-		for ( size_t Row = 0; Row < InLevel.Rows.Size(); ++Row )
+		for (size_t Row = 0; Row < InLevel.Rows.Size(); ++Row)
 		{
 			const size_t Column = InLevel.Rows[Row].find(tiles::PlayerSpawn);
-			if ( Column != std::string::npos )
+			if (Column != std::string::npos)
 			{
 				return TileCenter(static_cast<int>(Column), static_cast<int>(Row));
 			}
@@ -198,14 +198,14 @@ namespace
 		Tank* AddTank(const std::string& InEnemyId, const cocos2d::Vec2& InPosition) const
 		{
 			const EnemyDef* const Enemy = GameContext::Get<EnemyCatalog>().Find(InEnemyId);
-			if ( !Enemy )
+			if (!Enemy)
 			{
 				return nullptr;
 			}
 			model::JsonValue::Object Overrides;
 			Overrides.InsertOrAssign("position", model::JsonValue(model::Vec2f{ InPosition.x, InPosition.y }));
 			FTankHandle CurrentTank = GameContext::Get<ObjectsFactory>().CreateFromConfig<Tank>(Enemy->ConfigId.View(), &World, Overrides);
-			if ( CurrentTank )
+			if (CurrentTank)
 			{
 				CurrentTank->SetFrozen(true);
 			}
@@ -231,13 +231,13 @@ namespace
 
 	void AddStates(const Gallery& InGallery, const GalleryBuilder& InBuilder)
 	{
-		for ( size_t Index = 0; Index < InGallery.States.Size(); ++Index )
+		for (size_t Index = 0; Index < InGallery.States.Size(); ++Index)
 		{
 			int Column = 0;
 			int Row = 0;
 			InGallery.Layout.Cell(Index, Column, Row);
 			const cocos2d::Vec2 Position = InBuilder.At(Column, Row);
-			if ( Tank* const CurrentTank = InBuilder.AddTank(InGallery.Enemy, Position) )
+			if (Tank* const CurrentTank = InBuilder.AddTank(InGallery.Enemy, Position))
 			{
 				TankStateScript::Apply(*CurrentTank, InGallery.States[Index]);
 				InBuilder.AddLabel(InGallery.States[Index].Label, Position);
@@ -248,13 +248,13 @@ namespace
 	void AddAllEnemies(const Gallery& InGallery, const GalleryBuilder& InBuilder)
 	{
 		const auto& Enemies = GameContext::Get<EnemyCatalog>().GetAll();
-		for ( size_t Index = 0; Index < Enemies.Size(); ++Index )
+		for (size_t Index = 0; Index < Enemies.Size(); ++Index)
 		{
 			int Column = 0;
 			int Row = 0;
 			InGallery.Layout.Cell(Index, Column, Row);
 			const cocos2d::Vec2 Position = InBuilder.At(Column, Row);
-			if ( InBuilder.AddTank(std::string(Enemies[Index].Id.View()), Position) )
+			if (InBuilder.AddTank(std::string(Enemies[Index].Id.View()), Position))
 			{
 				InBuilder.AddLabel(std::string(Enemies[Index].Id.View()), Position);
 			}
@@ -265,7 +265,7 @@ namespace
 	void AddWrecks(const Gallery& InGallery, const GalleryBuilder& InBuilder)
 	{
 		const auto& Enemies = GameContext::Get<EnemyCatalog>().GetAll();
-		for ( size_t Index = 0; Index < Enemies.Size(); ++Index )
+		for (size_t Index = 0; Index < Enemies.Size(); ++Index)
 		{
 			int Column = 0;
 			int Row = 0;
@@ -276,13 +276,13 @@ namespace
 		auto Spawn = [InGallery, InBuilder, Round](float)
 		{
 			const auto& All = GameContext::Get<EnemyCatalog>().GetAll();
-			for ( size_t Index = 0; Index < All.Size(); ++Index )
+			for (size_t Index = 0; Index < All.Size(); ++Index)
 			{
 				int Column = 0;
 				int Row = 0;
 				InGallery.Layout.Cell(Index, Column, Row);
 				Tank* const Victim = InBuilder.AddTank(std::string(All[Index].Id.View()), InBuilder.At(Column, Row));
-				if ( !Victim || !Victim->GetVisualNode() )
+				if (!Victim || !Victim->GetVisualNode())
 				{
 					continue;
 				}
@@ -302,14 +302,14 @@ namespace
 
 	void AddEffects(const Gallery& InGallery, const GalleryBuilder& InBuilder)
 	{
-		if ( InGallery.Effects.IsEmpty() )
+		if (InGallery.Effects.IsEmpty())
 		{
 			return;
 		}
-		for ( const GalleryEffect& Effect : InGallery.Effects )
+		for (const GalleryEffect& Effect : InGallery.Effects)
 		{
 			const cocos2d::Vec2 Position = InBuilder.At(Effect.Column, Effect.Row);
-			if ( !Effect.Enemy.empty() )
+			if (!Effect.Enemy.empty())
 			{
 				InBuilder.AddTank(Effect.Enemy, Position);
 			}
@@ -319,7 +319,7 @@ namespace
 		cocos2d::Node* const World = &InBuilder.GetWorld();
 		World->schedule([InGallery, InBuilder, Turn](float)
 		{
-			for ( const GalleryEffect& Effect : InGallery.Effects )
+			for (const GalleryEffect& Effect : InGallery.Effects)
 			{
 				const cocos2d::Vec2 Shot = Effect.Shots[*Turn % Effect.Shots.Size()];
 				const cocos2d::Vec2 Face = InBuilder.At(Effect.Column, Effect.Row) - Shot * (TileSize * FaceDistance);
@@ -332,7 +332,7 @@ namespace
 	// The light turns through the listed azimuths in turn, so every tank is seen lit from each side.
 	void AddLightCycle(const Gallery& InGallery, const GalleryBuilder& InBuilder)
 	{
-		if ( InGallery.LightAngles.IsEmpty() )
+		if (InGallery.LightAngles.IsEmpty())
 		{
 			return;
 		}
@@ -356,22 +356,22 @@ namespace
 		Tank* Player = nullptr;
 		GameContext::Get<ObjectsFactory>().ForEachObject<Tank>([&Player](Tank& InTank)
 		{
-			if ( InTank.GetTeam() == ETeam::Player )
+			if (InTank.GetTeam() == ETeam::Player)
 			{
 				Player = &InTank;
 			}
 		});
-		if ( !Player || !Player->GetVisualNode() || !Player->GetVisualNode()->getParent() )
+		if (!Player || !Player->GetVisualNode() || !Player->GetVisualNode()->getParent())
 		{
 			return;
 		}
 		const GalleryBuilder Builder(*Player->GetVisualNode()->getParent(), Player->GetVisualNode()->getPosition() - FindPlayerTile(InLevel));
 		AddStates(InGallery, Builder);
-		if ( InGallery.bAllEnemies )
+		if (InGallery.bAllEnemies)
 		{
 			AddAllEnemies(InGallery, Builder);
 		}
-		if ( InGallery.bWrecks )
+		if (InGallery.bWrecks)
 		{
 			AddWrecks(InGallery, Builder);
 		}
@@ -384,9 +384,9 @@ TArray<GalleryEntry> Galleries::GetAll()
 {
 	TArray<GalleryEntry> Result;
 	const model::IConfigNode& Root = GameContext::Get<ConfigReader>().GetConfig(config_refs::ResolveId(ids::configs::Galleries));
-	if ( const model::IConfigNode* const List = Root.FindChild("galleries") )
+	if (const model::IConfigNode* const List = Root.FindChild("galleries"))
 	{
-		for ( size_t Index = 0; Index < List->GetItemCount(); ++Index )
+		for (size_t Index = 0; Index < List->GetItemCount(); ++Index)
 		{
 			const model::IConfigNode& Node = *List->GetItem(Index);
 			Result.PushBack({ Node.GetValueOr("id", std::string()), Node.GetValueOr("name", std::string()), std::string(config_refs::ResolveName(Node.GetValueOr("config", std::string())).View()) });
@@ -399,7 +399,7 @@ void Galleries::Play(const std::string_view InId)
 {
 	const TArray<GalleryEntry> All = GetAll();
 	const auto Found = std::find_if(All.begin(), All.end(), [InId](const GalleryEntry& InEntry) { return InEntry.Id == InId; });
-	if ( Found == All.end() )
+	if (Found == All.end())
 	{
 		model::Log::Error("Galleries: no gallery %s", std::string(InId).c_str());
 		return;
@@ -408,7 +408,7 @@ void Galleries::Play(const std::string_view InId)
 	LevelData CurrentLevel;
 	LevelLoader::Load(CurrentGallery.Level, CurrentLevel);
 	cocos2d::Scene* const Scene = view::cocos::GameScene::CreateForTest(CurrentLevel, false);
-	if ( auto* const Game = view::cocos::SceneCast<view::cocos::GameScene>(Scene) )
+	if (auto* const Game = view::cocos::SceneCast<view::cocos::GameScene>(Scene))
 	{
 		Game->SetFitMap(true);
 		Game->AddPauseButton(GameContext::Get<StringsManager>().GetString("DEBUG_GALLERIES"), [Game]()
@@ -429,7 +429,7 @@ void Galleries::ShowPicker(cocos2d::Node& InScene, const int InZOrder)
 {
 	auto& Strings = GameContext::Get<StringsManager>();
 	TArray<view::cocos::widgets::Overlay::ButtonSpec> Buttons;
-	for ( const GalleryEntry& Entry : GetAll() )
+	for (const GalleryEntry& Entry : GetAll())
 	{
 		const std::string Id = Entry.Id;
 		Buttons.PushBack({ Strings.GetString(Entry.NameKey), [Id]() { Play(Id); } });

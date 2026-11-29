@@ -113,7 +113,7 @@ public:
 	bool Activate(Tank& InOwner) override
 	{
 		const BuffDef* Buff = GameContext::Get<BuffCatalog>().Find(BuffId);
-		if ( !Timer.IsReady(Now()) || !Buff )
+		if (!Timer.IsReady(Now()) || !Buff)
 		{
 			return false;
 		}
@@ -174,19 +174,19 @@ public:
 	{
 		const bool bWasCharging = State.IsCharging();
 		State.Update(InDelta);
-		if ( State.GetPhase() == model::ChargeState::Phase::Ready && HasTargetAhead(InOwner) )
+		if (State.GetPhase() == model::ChargeState::Phase::Ready && HasTargetAhead(InOwner))
 		{
 			Activate(InOwner);
 		}
-		if ( State.IsCharging() )
+		if (State.IsCharging())
 		{
 			UpdateCharge(InOwner);
 		}
-		if ( bWasCharging && !State.IsCharging() )
+		if (bWasCharging && !State.IsCharging())
 		{
 			BeginStun(InOwner);
 		}
-		if ( !State.IsCharging() && !State.IsStunned() && InOwner.IsAiSuspended() )
+		if (!State.IsCharging() && !State.IsStunned() && InOwner.IsAiSuspended())
 		{
 			InOwner.SetAiSuspended(false);
 		}
@@ -194,7 +194,7 @@ public:
 
 	bool Activate(Tank& InOwner) override
 	{
-		if ( InOwner.IsTurning() || !State.Start() )
+		if (InOwner.IsTurning() || !State.Start())
 		{
 			return false;
 		}
@@ -231,7 +231,7 @@ private:
 
 	static void AddBuff(Tank& InOwner, const FPersistentString InId)
 	{
-		if ( const BuffDef* Buff = GameContext::Get<BuffCatalog>().Find(InId.View()) )
+		if (const BuffDef* Buff = GameContext::Get<BuffCatalog>().Find(InId.View()))
 		{
 			InOwner.GetBuffs().Add(*Buff);
 			InOwner.RefreshStats();
@@ -246,7 +246,7 @@ private:
 
 	bool HasTargetAhead(const Tank& InOwner) const
 	{
-		if ( !InOwner.GetVisualNode() || InOwner.IsTurning() )
+		if (!InOwner.GetVisualNode() || InOwner.IsTurning())
 		{
 			return false;
 		}
@@ -255,7 +255,7 @@ private:
 		bool bFound = false;
 		GameContext::Get<ObjectsFactory>().ForEachObject<Tank>([&](Tank& InOther)
 		{
-			if ( bFound || !IsFoe(InOwner, InOther) )
+			if (bFound || !IsFoe(InOwner, InOther))
 			{
 				return;
 			}
@@ -269,7 +269,7 @@ private:
 
 	void UpdateCharge(Tank& InOwner)
 	{
-		if ( !InOwner.IsRunning() )
+		if (!InOwner.IsRunning())
 		{
 			InOwner.Move();
 		}
@@ -277,17 +277,17 @@ private:
 		Tank* Victim = nullptr;
 		GameContext::Get<ObjectsFactory>().ForEachObject<Tank>([&](Tank& InOther)
 		{
-			if ( !Victim && IsFoe(InOwner, InOther) && Probe.intersectsRect(InOther.GetCollisionRect()) )
+			if (!Victim && IsFoe(InOwner, InOther) && Probe.intersectsRect(InOther.GetCollisionRect()))
 			{
 				Victim = &InOther;
 			}
 		});
-		if ( Victim )
+		if (Victim)
 		{
 			Victim->ApplyDamage(Def.ContactDamage, InOwner.GetTeam());
 			State.Hit();
 		}
-		else if ( InOwner.IsBlocked() )
+		else if (InOwner.IsBlocked())
 		{
 			State.Hit();
 		}
@@ -317,7 +317,7 @@ public:
 
 	void Update(Tank& InOwner, [[maybe_unused]] const float InDelta) override
 	{
-		if ( Timer.IsReady(Now()) )
+		if (Timer.IsReady(Now()))
 		{
 			Activate(InOwner);
 		}
@@ -325,7 +325,7 @@ public:
 
 	bool Activate(Tank& InOwner) override
 	{
-		if ( !Timer.IsReady(Now()) || !InOwner.GetVisualNode() || InOwner.IsDestroying() )
+		if (!Timer.IsReady(Now()) || !InOwner.GetVisualNode() || InOwner.IsDestroying())
 		{
 			return false;
 		}
@@ -334,18 +334,18 @@ public:
 		TArray<model::RepairCandidate> Candidates;
 		GameContext::Get<ObjectsFactory>().ForEachObject<Tank>([&](Tank& InOther)
 		{
-			if ( &InOther != &InOwner && !InOther.IsDestroying() && InOther.GetVisualNode() && InOther.GetTeam() == InOwner.GetTeam() )
+			if (&InOther != &InOwner && !InOther.IsDestroying() && InOther.GetVisualNode() && InOther.GetTeam() == InOwner.GetTeam())
 			{
 				Allies.PushBack(&InOther);
 				Candidates.PushBack({ InOther.GetHealth(), InOther.GetMaxHealth(), InOther.GetVisualNode()->getPosition().distance(Origin) });
 			}
 		});
 		const TArray<int> Picked = model::RepairPicker::Pick(Candidates, Def.RangeTiles * TileSize, Def.MaxTargets);
-		if ( Picked.IsEmpty() )
+		if (Picked.IsEmpty())
 		{
 			return false;
 		}
-		for ( const int Index : Picked )
+		for (const int Index : Picked)
 		{
 			Allies[Index]->Heal(Def.HealAmount);
 			effects::RepairPulse(Allies[Index]->GetVisualNode()->getParent(), Allies[Index]->GetVisualNode()->getPosition());
@@ -392,7 +392,7 @@ public:
 
 	void Update(Tank& InOwner, const float InDelta) override
 	{
-		if ( Timer.Update(InDelta, InOwner.IsRunning() && !InOwner.IsTurning()) )
+		if (Timer.Update(InDelta, InOwner.IsRunning() && !InOwner.IsTurning()))
 		{
 			Activate(InOwner);
 		}
@@ -428,7 +428,7 @@ private:
 void EnableCascadeOpacity(cocos2d::Node& InNode)
 {
 	InNode.setCascadeOpacityEnabled(true);
-	for ( cocos2d::Node* const Child : InNode.getChildren() )
+	for (cocos2d::Node* const Child : InNode.getChildren())
 	{
 		EnableCascadeOpacity(*Child);
 	}
@@ -446,18 +446,18 @@ public:
 	void Update(Tank& InOwner, const float InDelta) override
 	{
 		auto CurrentVisualNode = InOwner.GetVisualNode();
-		if ( !CurrentVisualNode )
+		if (!CurrentVisualNode)
 		{
 			return;
 		}
-		if ( LastHealth >= 0 && InOwner.GetHealth() < LastHealth )
+		if (LastHealth >= 0 && InOwner.GetHealth() < LastHealth)
 		{
 			Cycle.Reveal();
 		}
 		LastHealth = InOwner.GetHealth();
 		const bool bWasHidden = Cycle.IsHidden();
 		Cycle.Update(InDelta);
-		if ( Cycle.IsHidden() && !bWasHidden )
+		if (Cycle.IsHidden() && !bWasHidden)
 		{
 			GameContext::Get<AudioManager>().Play(ActivateSound);
 		}
@@ -512,9 +512,9 @@ const std::array<AbilityEntry, 6> Abilities = { {
 
 TUniquePtr<Ability> CreateAbility(const std::string_view InType)
 {
-	for ( const auto& CurrentEntry : Abilities )
+	for (const auto& CurrentEntry : Abilities)
 	{
-		if ( InType == CurrentEntry.TypeName )
+		if (InType == CurrentEntry.TypeName)
 		{
 			return CurrentEntry.Create();
 		}

@@ -15,7 +15,7 @@ namespace
 	{
 		TArray<int> Channels;
 		InNode.TryRead(InKey, Channels);
-		if ( Channels.Size() < 3 )
+		if (Channels.Size() < 3)
 		{
 			return InDefault;
 		}

@@ -17,11 +17,11 @@ bool RunWithinBudget(const std::chrono::microseconds InBudget, TStep&& InStep)
 	const auto Start = std::chrono::steady_clock::now();
 	do
 	{
-		if ( !InStep() )
+		if (!InStep())
 		{
 			return true;
 		}
 	}
-	while ( std::chrono::steady_clock::now() - Start < InBudget );
+	while (std::chrono::steady_clock::now() - Start < InBudget);
 	return false;
 }

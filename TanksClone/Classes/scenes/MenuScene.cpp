@@ -65,28 +65,28 @@ namespace
 
 	LayoutWidget* FindContainer(LayoutWidget& InRoot, const std::string& InId)
 	{
-		if ( LayoutWidget* const Direct = InRoot.FindWidget(InId) )
+		if (LayoutWidget* const Direct = InRoot.FindWidget(InId))
 		{
 			return Direct;
 		}
-		for ( const char* const Host : { "panel", "side" } )
+		for (const char* const Host : { "panel", "side" })
 		{
 			LayoutWidget* const Inner = InRoot.FindWidget(Host);
-			if ( !Inner )
+			if (!Inner)
 			{
 				continue;
 			}
-			if ( LayoutWidget* const Found = Inner->FindWidget(InId) )
+			if (LayoutWidget* const Found = Inner->FindWidget(InId))
 			{
 				return Found;
 			}
 			LayoutWidget* const Garage = Inner->FindWidget("garage");
-			if ( Garage && InId == "body" )
+			if (Garage && InId == "body")
 			{
 				return Garage->FindWidget("body");
 			}
 			LayoutWidget* const Body = Garage ? Garage->FindWidget("body") : nullptr;
-			if ( Body && Body->FindWidget(InId) )
+			if (Body && Body->FindWidget(InId))
 			{
 				return Body->FindWidget(InId);
 			}
@@ -102,7 +102,7 @@ cocos2d::Scene* MenuScene::CreateScene()
 
 bool MenuScene::init()
 {
-	if ( !Scene::init() )
+	if (!Scene::init())
 	{
 		return false;
 	}
@@ -112,14 +112,14 @@ bool MenuScene::init()
 
 	Group = WidgetFactory::Create(ids::widgets::MainMenu);
 	const viewmodel::MenuDef* const Menu = GameContext::Get<UiStyle>().FindMenu(ids::menus::MainMenu);
-	if ( !Group || !Menu )
+	if (!Group || !Menu)
 	{
 		return false;
 	}
 	addChild(Group);
-	for ( const viewmodel::MenuTextDef& Current : Menu->Texts )
+	for (const viewmodel::MenuTextDef& Current : Menu->Texts)
 	{
-		if ( !Current.Key.empty() )
+		if (!Current.Key.empty())
 		{
 			Group->FindWidget("panel")->SetText(Current.Child, MenuText(Current));
 		}
@@ -130,9 +130,9 @@ bool MenuScene::init()
 	model::CustomLibrary Customs;
 	Customs.Load(GameContext::Get().GetStorage());
 	TArray<widgets::Overlay::ButtonSpec> CampaignButtons;
-	for ( const model::CampaignDef& Campaign : Customs.GetCampaigns() )
+	for (const model::CampaignDef& Campaign : Customs.GetCampaigns())
 	{
-		if ( Campaign.LevelIds.IsEmpty() )
+		if (Campaign.LevelIds.IsEmpty())
 		{
 			continue;
 		}
@@ -164,7 +164,7 @@ bool MenuScene::init()
 		{ "credits", [this]() { ShowCredits(); } },
 		{ "repair", []()
 			{
-				if ( TankCondition::ForLevel(NextLevelIndex()).Repair() )
+				if (TankCondition::ForLevel(NextLevelIndex()).Repair())
 				{
 					SwitchScene(MenuScene::CreateScene());
 				}
@@ -175,15 +175,15 @@ bool MenuScene::init()
 	auto List = widgets::ButtonList::create();
 	addChild(List);
 	const cocos2d::Size DefaultSize = widgets::ScaleUi(cocos2d::Size(widgets::GetMenuButtonMetrics(Menu, "main").Width, widgets::GetMenuButtonMetrics(Menu, "main").Height));
-	for ( const MenuEntry& Entry : ResolveMenuEntries(*Menu, Bindings, false) )
+	for (const MenuEntry& Entry : ResolveMenuEntries(*Menu, Bindings, false))
 	{
 		LayoutWidget* const Host = FindContainer(*Group, Entry.Item->Container.empty() ? Menu->Container : Entry.Item->Container);
-		if ( !Host )
+		if (!Host)
 		{
 			continue;
 		}
 		widgets::Button* const NewButton = widgets::CreateEntryButton(Entry, DefaultSize);
-		if ( Entry.Item->Id == "repair" )
+		if (Entry.Item->Id == "repair")
 		{
 			NewButton->SetText(Entry.Caption + "  {icon:bonus_coin} " + std::to_string(Condition.GetRepairCost()));
 		}
@@ -191,7 +191,7 @@ bool MenuScene::init()
 		List->AddButton(NewButton);
 	}
 
-	if ( LayoutWidget* const Garage = FindContainer(*Group, "body") )
+	if (LayoutWidget* const Garage = FindContainer(*Group, "body"))
 	{
 		Garage->SetFlag("damaged", Condition.IsDamaged());
 		Garage->SetPartFraction("durability", Condition.GetHealthShare());
@@ -225,7 +225,7 @@ void MenuScene::ShowCustomMenu(const TArray<widgets::Overlay::ButtonSpec>& InCam
 void MenuScene::ShowGarageTank(LayoutWidget& InGarage, const TankCondition& InCondition)
 {
 	cocos2d::Node* const Slot = InGarage.FindPart("tank");
-	if ( !Slot )
+	if (!Slot)
 	{
 		return;
 	}
@@ -237,7 +237,7 @@ void MenuScene::ShowGarageTank(LayoutWidget& InGarage, const TankCondition& InCo
 	model::JsonValue::Object Overrides;
 	Overrides.InsertOrAssign("position", model::JsonValue(model::Vec2f{ 0.0f, 0.0f }));
 	GarageTank = GameContext::Get<ObjectsFactory>().CreateFromConfig<Tank>(GameContext::Get<ResourceManager>().ResolvePath(ids::configs::PlayerTank, model::ResourceKind::Config).View(), GarageStage, Overrides);
-	if ( !GarageTank )
+	if (!GarageTank)
 	{
 		return;
 	}
@@ -247,7 +247,7 @@ void MenuScene::ShowGarageTank(LayoutWidget& InGarage, const TankCondition& InCo
 
 void MenuScene::onExit()
 {
-	if ( GarageTank )
+	if (GarageTank)
 	{
 		GarageTank->Destroy();
 		GarageTank = FTankHandle();
@@ -259,7 +259,7 @@ void MenuScene::ShowStatus()
 {
 	const auto& CurrentProfile = GameContext::Get<ProfileManager>().Get();
 	LayoutWidget* const Wallet = FindContainer(*Group, "wallet");
-	if ( !Wallet )
+	if (!Wallet)
 	{
 		return;
 	}
@@ -275,11 +275,11 @@ void MenuScene::ShowCredits()
 	const model::IConfigNode& Root = GameContext::Get<ConfigReader>().GetConfig(config_refs::ResolveId(ids::configs::Credits));
 	const model::IConfigNode* const Tracks = Root.FindChild("credits");
 	TArray<std::string> Authors;
-	for ( size_t Index = 0; Tracks && Index < Tracks->GetItemCount(); ++Index )
+	for (size_t Index = 0; Tracks && Index < Tracks->GetItemCount(); ++Index)
 	{
 		const model::IConfigNode& Track = *Tracks->GetItem(Index);
 		const std::string Author = Track.GetValueOr("author", std::string());
-		if ( Author.empty() || std::find(Authors.begin(), Authors.end(), Author) != Authors.end() )
+		if (Author.empty() || std::find(Authors.begin(), Authors.end(), Author) != Authors.end())
 		{
 			continue;
 		}
@@ -291,7 +291,7 @@ void MenuScene::ShowCredits()
 
 void MenuScene::AskNewGame()
 {
-	if ( !GameContext::Get<ProfileManager>().HasProgress() )
+	if (!GameContext::Get<ProfileManager>().HasProgress())
 	{
 		StartNewGame();
 		return;
@@ -318,7 +318,7 @@ void MenuScene::ShowDebugMenu()
 void MenuScene::ShowGalleries()
 {
 	TArray<widgets::Overlay::ButtonSpec> Buttons;
-	for ( const tests::GalleryEntry& Entry : tests::Galleries::GetAll() )
+	for (const tests::GalleryEntry& Entry : tests::Galleries::GetAll())
 	{
 		const std::string Id = Entry.Id;
 		Buttons.PushBack({ Text(Entry.NameKey.c_str()), [Id]() { tests::Galleries::Play(Id); } });
