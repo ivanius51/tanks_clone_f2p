@@ -14,7 +14,7 @@ import random
 import sys
 from collections import deque
 
-ROWS, COLS = 11, 16
+SIZES = [(11,16),(14,20),(18,26),(24,34)]
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONFIGS = os.path.join(ROOT, "Resources", "configs")
 
@@ -30,14 +30,14 @@ GRADES = {
 }
 
 # Enemy tiers from weak to strong (ids from objects/movables/tanks/enemies).
-TIERS = [
-    ["Basic"],
-    ["Basic", "Fast"],
-    ["Basic", "Fast", "Heavy"],
-    ["Fast", "Heavy", "Ram", "ShieldBearer"],
-    ["Heavy", "Ram", "ShieldBearer", "Sniper", "Mortar"],
-    ["Ram", "ShieldBearer", "Sniper", "Mortar", "Minelayer", "Splitter"],
-    ["Sniper", "Mortar", "Minelayer", "Splitter", "Btr", "Cloaker", "Engineer"],
+BUILDS = [
+    [{"types":["Basic"]}, {"types":["Basic","Fast"]}],
+    [{"types":["Basic","Fast"]}, {"types":["Fast"], "total_scale":1.3}, {"types":["Basic","Minelayer"], "weights":{"Basic":4,"Minelayer":1}}],
+    [{"types":["Basic","Fast","Heavy"]}, {"types":["Minelayer"], "total_scale":0.5}, {"types":["Heavy","Basic"], "weights":{"Heavy":1,"Basic":3}}],
+    [{"types":["Fast","Heavy","Ram","ShieldBearer"]}, {"types":["Sniper"], "total_scale":0.4}, {"types":["Ram","Fast"], "total_scale":1.2}],
+    [{"types":["Heavy","Ram","ShieldBearer","Sniper","Mortar"]}, {"types":["Mortar","ShieldBearer"], "total_scale":0.7}, {"types":["Minelayer","Splitter","Fast"]}],
+    [{"types":["Ram","ShieldBearer","Sniper","Mortar","Minelayer","Splitter"]}, {"types":["Heavy","Btr"], "total_scale":0.6}, {"types":["Cloaker","Sniper","Engineer"]}],
+    [{"types":["Heavy","Btr","Boss"], "weights":{"Heavy":4,"Btr":3,"Boss":1}, "total_scale":0.5}, {"types":["Sniper","Mortar","Cloaker","Engineer","Splitter"]}, {"types":["Heavy","ShieldBearer","Btr"], "total_scale":0.5}],
 ]
 
 # Theme: tileset, wall mix (char -> weight), floor patches (char -> weight), cover density.
@@ -49,19 +49,19 @@ THEMES = {
     "city":   dict(tileset="city",   walls={"#": 5, "S": 3, "W": 1}, floor={"=": 4}),
 }
 
-# The campaign: (theme, grade, tier, waves). Difficulty rises along the list.
+# The campaign: (theme, grade, tier, waves, size index). Difficulty rises along the list.
 PLAN = [
-    ("field", "day",     0, 2),
-    ("field", "sunrise", 1, 2),
-    ("sand",  "day",     1, 2),
-    ("sand",  "sunset",  2, 3),
-    ("dirt",  "day",     2, 3),
-    ("dirt",  "night",   3, 3),
-    ("snow",  "day",     3, 3),
-    ("snow",  "night",   4, 3),
-    ("city",  "sunset",  4, 3),
-    ("city",  "night",   5, 4),
-    ("city",  "sunrise", 6, 4),
+    ("field", "day",     0, 2, 0),
+    ("field", "sunrise", 1, 2, 0),
+    ("sand",  "day",     1, 2, 0),
+    ("sand",  "sunset",  2, 3, 1),
+    ("dirt",  "day",     2, 3, 1),
+    ("dirt",  "night",   3, 3, 2),
+    ("snow",  "day",     3, 3, 2),
+    ("snow",  "night",   4, 3, 3),
+    ("city",  "sunset",  4, 3, 3),
+    ("city",  "night",   5, 4, 3),
+    ("city",  "sunrise", 6, 4, 3),
 ]
 
 # Map parts, drawn as small blocks. '?' = a wall char picked from the theme.
@@ -74,22 +74,31 @@ PARTS = {
     "cross":    [".?.", "???", ".?."],
     "zigzag":   ["??..", ".???", "...?"],
     "pillars":  ["?.?", "...", "?.?"],
+    "wall_long": ["????????"],
+    "wall_gap":  ["???.???"],
+    "l_corner":  ["???", "?..", "?.."],
+    "u_shape":   ["?...?", "?...?", "?????"],
+    "diamond":   [".?.", "?.?", ".?."],
+    "maze":      ["?.???", "?.?..", "?.?.?", "...?.", "???.?"],
+    "plaza":     ["?...?", ".....", ".A.R.", ".....", "?...?"],
+    "barricade": ["?.?.?.?"],
+    "fort":      ["?????????", "?.......?", "?.??.??.?", "?.......?", "???...???"],
     "ammo":     ["A"],
     "repair":   ["R"],
     "crate":    ["C"],
     "barrel":   ["F"],
 }
-ARMOR = ["ring", "bunker", "cross", "zigzag", "pillars", "block", "bar_h", "bar_v"]
-
+ARMOR = ["ring", "bunker", "cross", "zigzag", "pillars", "block", "bar_h", "bar_v",
+         "wall_long", "wall_gap", "l_corner", "u_shape", "diamond", "maze", "barricade", "fort"]
+BIG_PARTS = ["fort", "maze", "plaza", "u_shape", "wall_long"]
 
 def pick(rng, weights):
     return rng.choices(list(weights), weights=list(weights.values()))[0]
 
-
 def place(grid, part, top, left, rng, walls):
     """Stamps a part if every target cell is plain and not on the spawn belts."""
     h, w = len(part), len(part[0])
-    if top < 1 or left < 0 or top + h > ROWS - 2 or left + w > COLS:
+    if top < 1 or left < 0 or top + h > len(grid) - 2 or left + w > len(grid[0]):
         return False
     for y in range(h):
         for x in range(w):
@@ -103,105 +112,128 @@ def place(grid, part, top, left, rng, walls):
             grid[top + y][left + x] = pick(rng, walls) if ch == "?" else ch
     return True
 
-
 def mirror_part(part):
     return [row[::-1] for row in part]
 
-
-def build_rows(rng, theme, tier):
+def build_rows(rng, theme, tier, rows, cols):
     walls = theme["walls"]
-    grid = [["."] * COLS for _ in range(ROWS)]
-    # enemy spawns across the top edge, player at the bottom centre
-    spawn_count = 2 + min(tier // 2, 2)
-    for x in rng.sample(range(0, COLS), spawn_count):
+    grid = [["."] * cols for _ in range(rows)]
+    spawn_count = 2 + tier // 2 + (cols // 16 - 1)
+    spawn_count = min(spawn_count, 6)
+    for x in rng.sample(range(0, cols), spawn_count):
         grid[0][x] = "E"
-    grid[ROWS - 1][COLS // 2 - 1] = "P"
+    player_col = cols // 2 - 1
+    grid[rows - 1][player_col] = "P"
     for dx in (-2, 2):
-        grid[ROWS - 1][COLS // 2 - 1 + dx] = "#"
-    # armour parts, mirrored left/right for a fair, readable layout
-    count = 5 + tier // 2
+        grid[rows - 1][player_col + dx] = "#"
+    count = (5 + tier // 2) * rows * cols // 176
     for _ in range(count):
         name = rng.choice(ARMOR)
         part = PARTS[name]
-        top = rng.randint(1, ROWS - 3)
-        left = rng.randint(0, COLS // 2 - len(part[0]))
+        top = rng.randint(1, rows - 3)
+        left = rng.randint(0, cols // 2 - len(part[0]))
         if place(grid, part, top, left, rng, walls):
-            place(grid, mirror_part(part), top, COLS - left - len(part[0]), rng, walls)
+            place(grid, mirror_part(part), top, cols - left - len(part[0]), rng, walls)
+    if rows * cols > 300:
+        for _ in range(rows * cols // 150):
+            part = PARTS[rng.choice(BIG_PARTS)]
+            top = rng.randint(1, max(1, rows - len(part) - 2))
+            left = rng.randint(0, max(0, cols // 2 - len(part[0])))
+            if place(grid, part, top, left, rng, walls):
+                place(grid, mirror_part(part), top, cols - left - len(part[0]), rng, walls)
     for name, n in (("ammo", 1 + tier // 3), ("repair", 1 + tier // 4), ("crate", 1), ("barrel", tier // 2)):
-        for _ in range(n * 3):
-            if place(grid, PARTS[name], rng.randint(2, ROWS - 3), rng.randint(0, COLS - 1), rng, walls):
+        for _ in range(n * max(1, rows * cols // 176)):
+            if place(grid, PARTS[name], rng.randint(2, rows - 3), rng.randint(0, cols - 1), rng, walls):
                 break
     return ["".join(r) for r in grid]
 
-
-def build_ground(rng, theme, rows):
-    ground = [["."] * COLS for _ in range(ROWS)]
+def build_ground(rng, theme, map_rows, rows, cols):
+    ground = [["."] * cols for _ in range(rows)]
     floor = theme["floor"]
-    for _ in range(rng.randint(2, 4)):
+    patches = rng.randint(2, 4) * max(1, rows * cols // 176)
+    for _ in range(patches):
         kind = pick(rng, floor)
-        cy, cx = rng.randint(2, ROWS - 4), rng.randint(1, COLS // 2 - 1)
-        for y in range(cy, min(cy + rng.randint(1, 3), ROWS - 2)):
+        cy = rng.randint(2, max(2, rows - 4))
+        cx = rng.randint(1, cols // 2 - 1)
+        for y in range(cy, min(cy + rng.randint(1, 3), rows - 2)):
             for x in range(cx, cx + rng.randint(2, 4)):
-                if rows[y][x] in ".":
+                if map_rows[y][x] == ".":
                     ground[y][x] = kind
-                    ground[y][COLS - 1 - x] = kind if rows[y][COLS - 1 - x] == "." else "."
-    # keep spawn rows and the player's row dry and drivable
-    for y in (0, ROWS - 1):
-        ground[y] = ["."] * COLS
+                    ground[y][cols - 1 - x] = kind if map_rows[y][cols - 1 - x] == "." else "."
+    for y in (0, rows - 1):
+        ground[y] = ["."] * cols
     return ["".join(r) for r in ground]
 
+MIN_CONNECTED_SHARE = 0.9
+REACH_TARGETS = "ERACF"
 
-def check(rows, ground):
-    if len(rows) != ROWS or any(len(r) != COLS for r in rows):
-        return "bad grid size"
-    flat = "".join(rows)
-    if flat.count("P") != 1 or "E" not in flat:
-        return "need exactly one P and a spawner"
-    player = next((y, r.index("P")) for y, r in enumerate(rows) if "P" in r)
-    seen, queue = {player}, deque([player])
+
+def reachable_cells(rows, ground, start):
+    seen, queue = {start}, deque([start])
     while queue:
         y, x = queue.popleft()
         for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
             ny, nx = y + dy, x + dx
-            if not (0 <= ny < ROWS and 0 <= nx < COLS) or (ny, nx) in seen:
+            if not (0 <= ny < len(rows) and 0 <= nx < len(rows[0])) or (ny, nx) in seen:
                 continue
             if rows[ny][nx] in WALLS or ground[ny][nx] in SOLID_GROUND:
                 continue
             seen.add((ny, nx))
             queue.append((ny, nx))
+    return seen
+
+
+def check(rows, ground):
+    """Returns "" when the level is playable, else the reason."""
+    if len(rows) != len(ground) or any(len(r) != len(rows[0]) or len(g) != len(rows[0]) for r, g in zip(rows, ground)):
+        return "bad grid size"
+    flat = "".join(rows)
+    if flat.count("P") != 1 or "E" not in flat:
+        return "need exactly one P and a spawner"
+    player = next((y, r.index("P")) for y, r in enumerate(rows) if "P" in r)
+    seen = reachable_cells(rows, ground, player)
+    open_cells = 0
     for y, r in enumerate(rows):
         for x, ch in enumerate(r):
-            if ch == "E" and (y, x) not in seen:
-                return "spawner at %d,%d unreachable" % (x, y)
+            if ch in WALLS or ground[y][x] in SOLID_GROUND:
+                continue
+            open_cells += 1
+            if ch in REACH_TARGETS and (y, x) not in seen:
+                return "%s at %d,%d unreachable" % (ch, x, y)
+    if len(seen) < MIN_CONNECTED_SHARE * open_cells:
+        return "sealed pockets: only %d of %d open cells connected" % (len(seen), open_cells)
     return ""
 
 
 def build_level(index, plan, rng):
-    theme_name, grade, tier, waves = plan
+    theme_name, grade, tier, waves, size_idx = plan
+    rows, cols = SIZES[size_idx]
     theme = THEMES[theme_name]
     for _ in range(50):
-        rows = build_rows(rng, theme, tier)
-        ground = build_ground(rng, theme, rows)
-        if not check(rows, ground):
+        rows_data = build_rows(rng, theme, tier, rows, cols)
+        ground_data = build_ground(rng, theme, rows_data, rows, cols)
+        if not check(rows_data, ground_data):
             break
     else:
         sys.exit("level %d: no valid layout after 50 tries" % index)
-    pool = TIERS[tier]
+    build_index = rng.randrange(len(BUILDS[tier]))
+    build = BUILDS[tier][build_index]
+    types = [t for t in build["types"] for _ in range(build.get("weights", {}).get(t, 1))]
+    scale_by_size = max(1, rows * cols // 176) ** 0.5
+    total_scale = build.get("total_scale", 1.0)
     wave_list = []
     for w in range(waves):
-        wave_list.append({"delay": round(max(1.0, 3.0 - tier * 0.2), 1), "max_alive": 3 + w + tier // 3,
-                          "interval": round(max(1.2, 3.0 - tier * 0.25 - w * 0.2), 1),
-                          "spawns": [{"spawner": "E", "count": 4 + tier + w * 2}]})
-    level = {"name": "GEN_%02d_%s_%s" % (index, theme_name.upper(), grade.upper()),
-             "tileset": theme["tileset"], "rows": rows}
-    if any(c != "." for r in ground for c in r):
-        level["ground"] = ground
-    level["spawners"] = {"E": {"types": pool}}
+        spawn_count = max(1, round((4 + tier + w * 2) * scale_by_size * total_scale))
+        wave_list.append({"delay": round(max(1.0, 3.0 - tier * 0.2), 1), "max_alive": 3 + w + tier // 3 + (rows * cols // 300), "interval": round(max(1.2, 3.0 - tier * 0.25 - w * 0.2), 1), "spawns": [{"spawner": "E", "count": spawn_count}]})
+    level = {"name": "GEN_%02d_%s_%s" % (index, theme_name.upper(), grade.upper()), "tileset": theme["tileset"], "rows": rows_data}
+    if any(c != "." for r in ground_data for c in r):
+        level["ground"] = ground_data
+    level["spawners"] = {"E": {"types": types}}
     level["waves"] = wave_list
     if GRADES[grade]:
         level["grade"] = GRADES[grade]
+    level["gen_build"] = build_index
     return level
-
 
 def dump(level):
     lines = ["{"]
@@ -219,7 +251,6 @@ def dump(level):
             lines.append('\t"%s": %s%s' % (key, json.dumps(val), comma))
     lines.append("}")
     return "\n".join(lines) + "\n"
-
 
 def main():
     ap = argparse.ArgumentParser()
@@ -241,7 +272,7 @@ def main():
         cid = "cfg.level.gen.%d" % i
         ids.append(cid)
         snippet.append('\t\t"%s": "configs/levels/generated/%s",' % (cid, name))
-        print("%s  %-6s %-8s tier %d  %s" % (name, plan[0], plan[1], plan[2], level["name"]))
+        print("%s  %-6s %-8s tier %d  %dx%d  build %d  %s" % (name, plan[0], plan[1], plan[2], len(level["rows"]), len(level["rows"][0]), level["gen_build"], level["name"]))
     with open(os.path.join(args.out, "campaign_generated.json"), "w", newline="\n") as f:
         f.write(json.dumps({"levels": ids}, indent="\t") + "\n")
     with open(os.path.join(args.out, "registry_snippet.txt"), "w", newline="\n") as f:
