@@ -1,7 +1,7 @@
-"""Adds ground_5..8 to the dirt, desert and field tilesets: copies of ground_1..4 with their own boulders, mounds and holes.
+"""Adds ground_5..16 to the dirt, desert and field tilesets: copies of ground_1..4 (each used three times with different features) with their own boulders, mounds and holes.
 
 The base of a copy is the original tile, so the large shapes stay the same; the new features stay away from the
-border (details keep the tile seamless). Re-running rewrites ground_5..8 from ground_1..4.
+border (details keep the tile seamless). Re-running rewrites ground_5..16 from ground_1..4.
 
     python tools/extend_ground_variants.py
 """
@@ -47,11 +47,12 @@ def boulder(pixels, rng, style, scale):
 
 
 def extend(name, style):
-    for index in range(1, 5):
+    for variant in range(5, 17):
+        index = (variant - 1) % 4 + 1
         for folder in ("art_hd", "art"):
             source = Image.open(os.path.join(ROOT, folder, "tilesets", name, "ground_%d.png" % index)).convert("RGBA")
             scale = source.width / 64.0
-            rng = np.random.default_rng(7000 + index * 31 + len(name))
+            rng = np.random.default_rng(7000 + variant * 31 + len(name))
             pixels = np.asarray(source.convert("RGB")).astype(float)
             for _ in range(int(rng.choice([1, 2]))):
                 radius = float(rng.uniform(9.0, 14.0)) * scale
@@ -62,7 +63,7 @@ def extend(name, style):
                 boulder(pixels, rng, style, scale)
             result = Image.fromarray(np.clip(pixels, 0, 255).astype(np.uint8), "RGB").convert("RGBA")
             result.putalpha(source.getchannel("A"))
-            result.save(os.path.join(ROOT, folder, "tilesets", name, "ground_%d.png" % (index + 4)))
+            result.save(os.path.join(ROOT, folder, "tilesets", name, "ground_%d.png" % variant))
 
 
 def main():

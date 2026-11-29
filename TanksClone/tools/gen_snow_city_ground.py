@@ -16,6 +16,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SIZE = 64
 SD_SIZE = 32
 VARIANTS = 16
+STONE_EVERY = 4  # snow: only every fourth variant carries stones, the rest is plain snow
 MARGIN = 7
 SHARED_SEED = 4242  # the whole ground (shapes, grain, sparkle) is the same in every variant; only stones, cracks and rubble differ, so any two variants join without a step
 
@@ -65,7 +66,7 @@ def scatter_relief(pixels, rng, count, min_radius, max_radius, max_height):
         relief(pixels, cx, cy, radius, float(rng.uniform(0.5, 1.0) * max_height * rng.choice([-1, 1])))
 
 
-def snow_tile(seed):
+def snow_tile(seed, index):
     shared = np.random.default_rng(SHARED_SEED)
     rng = np.random.default_rng(seed)
     angle = -0.6
@@ -80,8 +81,9 @@ def snow_tile(seed):
     pixels += (periodic_noise(shared, 1.0, 1.0, 0.0) * 3.5)[..., None]
     sparkle = shared.random((SIZE, SIZE)) > 0.985
     pixels[sparkle] += 14
-    scatter_relief(pixels, rng, int(rng.choice([0, 0, 1, 2])), 9.0, 14.0, 2.2)
-    boulders = [(float(rng.uniform(5.5, 8.0)), 1) for _ in range(int(rng.choice([0, 0, 1])))] + [(float(rng.uniform(3.2, 5.0)), 0) for _ in range(int(rng.choice([0, 1, 2, 3])))]
+    scatter_relief(pixels, rng, int(rng.choice([0, 0, 1, 2])), 9.0, 14.0, 1.6)
+    bHasStones = index % STONE_EVERY == 0
+    boulders = ([(float(rng.uniform(5.5, 8.0)), 1) for _ in range(int(rng.choice([0, 1])))] + [(float(rng.uniform(3.2, 5.0)), 0) for _ in range(int(rng.choice([1, 2, 3])))]) if bHasStones else []
     for radius, big in boulders:
         margin = MARGIN + radius + 3
         cx, cy = rng.integers(int(margin), int(SIZE - margin), 2)
@@ -102,7 +104,7 @@ def crack(pixels, rng):
             pixels[int(y), int(x)] = (36, 36, 40)
 
 
-def city_tile(seed):
+def city_tile(seed, index):
     shared = np.random.default_rng(SHARED_SEED)
     rng = np.random.default_rng(seed)
     blend = np.clip(periodic_noise(shared, 6, 6, 0.0) * 0.5 + 0.5, 0, 1)
@@ -141,7 +143,7 @@ def main():
     global NAME
     for NAME, make in (("snow", snow_tile), ("city", city_tile)):
         for index in range(1, VARIANTS + 1):
-            tile = make(1000 * (index + 3) + len(NAME))
+            tile = make(1000 * (index + 3) + len(NAME), index)
             save(tile, "art_hd", index, SIZE)
             save(tile, "art", index, SD_SIZE)
 
