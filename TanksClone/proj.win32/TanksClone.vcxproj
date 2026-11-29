@@ -842,6 +842,7 @@
     <ClInclude Include="..\Classes\model\Profiler.h" />
     <ClInclude Include="..\Classes\model\TileMergeBaker.h" />
     <ClInclude Include="..\Classes\model\ViewCamera.h" />
+    <ClInclude Include="..\Classes\model\LightFeatures.h" />
     <ClInclude Include="..\Classes\model\SceneLight.h" />
     <ClInclude Include="..\Classes\model\DepthHeights.h" />
     <ClInclude Include="..\Classes\model\DepthLookSettings.h" />

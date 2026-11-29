@@ -24,6 +24,17 @@ void DepthLookSettings::Load(const IConfigNode& InNode)
 	{
 		Heights.Load(*HeightsNode);
 	}
+	if ( const IConfigNode* const Classes = InNode.FindChild("lit_classes") )
+	{
+		constexpr std::array<std::string_view, LitClassCount> Keys{ "tank", "wall", "floor" };
+		for ( size_t Index = 0; Index < Keys.size(); ++Index )
+		{
+			if ( const IConfigNode* const ClassNode = Classes->FindChild(std::string(Keys[Index])) )
+			{
+				ClassFeatures[Index].Load(*ClassNode);
+			}
+		}
+	}
 	if ( const IConfigNode* const GradeNode = InNode.FindChild("grade") )
 	{
 		Grade.Load(*GradeNode);
@@ -46,7 +57,10 @@ void DepthLookSettings::ApplyQuality(const IConfigNode& InNode, const GraphicsQu
 	}
 	ShadowLayerScale = std::clamp(Level->GetValueOr("shadow_layer_scale", ShadowLayerScale), MinShadowLayerScale, 1.0f);
 	bLightShader = Level->GetValueOr("light_shader", bLightShader);
-	bNormalMaps = Level->GetValueOr("normal_maps", bNormalMaps);
+	if ( const IConfigNode* const Features = Level->FindChild("features") )
+	{
+		QualityFeatures.Load(*Features);
+	}
 }
 
 void DepthLookSettings::ApplyLevelLight(const IConfigNode& InLight)
@@ -75,6 +89,12 @@ void DepthLookSettings::ApplyToWalls(TileMergeSettings& OutWalls) const
 	OutWalls.SetShadowLengthPx(-Shadow.Y * TileMergeSettings::TexturePixelsPerTile);
 	const Vec2f TowardLight = Light.GetDirection();
 	OutWalls.SetEdgeLightDir(TowardLight.X, -TowardLight.Y);
+	const LightFeatures Wall = GetFeatures(LitClass::Wall);
+	OutWalls.SetEdgeLight(Wall.bHighlight ? Light.GetHighlightStrength() : 0.0f);
+	OutWalls.SetEdgeDark(Wall.bDarkEdge ? Light.GetEdgeDark() : 0.0f);
+	OutWalls.SetWallBump(Wall.bBump ? Light.GetBumpStrength() : 0.0f);
+	const LightFeatures Floor = GetFeatures(LitClass::Floor);
+	OutWalls.SetFloorLight(Floor.bHighlight ? Light.GetHighlightStrength() : 0.0f, Floor.bDarkEdge ? Light.GetEdgeDark() : 0.0f, Floor.bBump ? Light.GetBumpStrength() : 0.0f);
 	if ( OutWalls.IsSideView() )
 	{
 		OutWalls.SetSideFacePx(Camera.GetSideHeight(WallHeight) * TileMergeSettings::TexturePixelsPerTile);

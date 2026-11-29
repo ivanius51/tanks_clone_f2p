@@ -38,10 +38,15 @@
 		"shadow_scale": { "wreck": 1.1 },
 		"tilt": { "turret": true, "wreck": true, "bullet": true, "bonus": true, "mine": true, "crate": true }
 	},
+	"lit_classes": {
+		"tank": { "highlight": true, "dark_edge": true, "bump": true, "normal_map": true, "flashes": true },
+		"wall": { "highlight": true, "dark_edge": true, "bump": true, "normal_map": true, "flashes": true },
+		"floor": { "highlight": false, "dark_edge": false, "bump": true, "normal_map": false, "flashes": true }
+	},
 	"quality": {
-		"low": { "shadow_layer_scale": 0.5, "light_shader": true, "normal_maps": false },
-		"middle": { "shadow_layer_scale": 0.5, "light_shader": true, "normal_maps": false },
-		"high": { "shadow_layer_scale": 1.0, "light_shader": true, "normal_maps": false },
-		"ultra": { "shadow_layer_scale": 1.0, "light_shader": true, "normal_maps": true }
+		"low": { "shadow_layer_scale": 0.5, "light_shader": true, "features": { "highlight": true, "dark_edge": true, "bump": true, "normal_map": false, "flashes": true } },
+		"middle": { "shadow_layer_scale": 0.5, "light_shader": true, "features": { "highlight": true, "dark_edge": true, "bump": true, "normal_map": false, "flashes": true } },
+		"high": { "shadow_layer_scale": 1.0, "light_shader": true, "features": { "highlight": true, "dark_edge": true, "bump": true, "normal_map": false, "flashes": true } },
+		"ultra": { "shadow_layer_scale": 1.0, "light_shader": true, "features": { "highlight": true, "dark_edge": true, "bump": true, "normal_map": true, "flashes": true } }
 	}
 }

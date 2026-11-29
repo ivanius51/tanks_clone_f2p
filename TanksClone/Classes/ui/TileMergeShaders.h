@@ -27,6 +27,7 @@ uniform vec4 u_sharpA;
 uniform vec4 u_sharpB;
 uniform vec4 u_shadow;
 uniform vec4 u_edge;
+uniform vec4 u_floorLight;
 uniform float u_patternScale;
 
 const float TU = 64.0;
@@ -334,10 +335,9 @@ vec3 fillMaterial(int m, float x, float y, float edge)
 )GLSL";
 
 inline constexpr const char* TileMergeGlslColorMain = R"GLSL(
-float edgeLightShade(vec2 p)
+float edgeLightShade(vec2 p, float light, float dark)
 {
-	float light = u_params1.w;
-	if ( light <= 0.0 && u_edge.z <= 0.0 )
+	if ( light <= 0.0 && dark <= 0.0 )
 	{
 		return 1.0;
 	}
@@ -346,7 +346,7 @@ float edgeLightShade(vec2 p)
 	{
 		return 1.0 + light;
 	}
-	return coverage(p - toLight, u_params1.x) < u_params0.z ? 1.0 - u_edge.z : 1.0;
+	return coverage(p - toLight, u_params1.x) < u_params0.z ? 1.0 - dark : 1.0;
 }
 
 float faceShade(vec2 p)
@@ -445,10 +445,26 @@ void main()
 	float depth = cover - u_params0.z;
 	float edge = clamp(1.0 - depth / 0.35, 0.0, 1.0);
 	vec2 tile = p / u_params0.y * u_patternScale;
-	vec3 color = fillMaterial(material, tile.x, tile.y, edge);
-	if ( !isFloor(material) )
+	if ( !isFloor(material) && u_params2.x > 0.0 )
 	{
-		color *= faceShade(p) * edgeLightShade(p);
+		float rowPx = material == 1 ? 32.0 : 16.0;
+		float reach = u_params2.x * u_patternScale;
+		tile.y += (rowPx * ceil(reach / rowPx) - reach) / TU;
+	}
+	vec3 color = fillMaterial(material, tile.x, tile.y, edge);
+	bool floorTile = isFloor(material);
+	vec3 surfaceLight = floorTile ? u_floorLight.xyz : vec3(u_params1.w, u_edge.z, u_edge.w);
+	if ( !floorTile )
+	{
+		color *= faceShade(p);
+	}
+	color *= edgeLightShade(p, surfaceLight.x, surfaceLight.y);
+	if ( surfaceLight.z > 0.0 )
+	{
+		vec2 slope = u_edge.xy * (1.5 / TU);
+		float away = dot(fillMaterial(material, tile.x - slope.x, tile.y - slope.y, edge), vec3(0.299, 0.587, 0.114));
+		float toward = dot(fillMaterial(material, tile.x + slope.x, tile.y + slope.y, edge), vec3(0.299, 0.587, 0.114));
+		color *= clamp(1.0 + (away - toward) / 255.0 * surfaceLight.z, 0.0, 2.0);
 	}
 	color *= 1.0 - 0.18 + 0.18 * clamp(depth / 0.1, 0.0, 1.0);
 	float amount = u_params2.w;

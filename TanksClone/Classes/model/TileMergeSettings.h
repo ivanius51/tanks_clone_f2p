@@ -73,11 +73,19 @@ public:
 	static constexpr float MaxShadowOffsetPx = 64.0f;
 	static constexpr float MaxShadowLengthPx = 64.0f;
 	static constexpr float TexturePixelsPerTile = 64.0f;
+	static constexpr float MaxBump = 8.0f;
 	/** The shadow's reach in texture pixels: right and down, negative toward the left and up. */
 	float GetShadowOffsetPx() const { return ShadowOffsetPx; }
 	void SetShadowOffsetPx(float InPixels);
 	float GetShadowLengthPx() const { return ShadowLengthPx; }
 	void SetShadowLengthPx(float InPixels);
+	/** Bump from the pattern's brightness along the light, for wall materials and for floor materials. */
+	float GetWallBump() const { return WallBump; }
+	void SetWallBump(float InBump);
+	float GetFloorBump() const { return FloorBump; }
+	float GetFloorEdgeLight() const { return FloorEdgeLight; }
+	float GetFloorEdgeDark() const { return FloorEdgeDark; }
+	void SetFloorLight(float InEdgeLight, float InEdgeDark, float InBump);
 	float GetEdgeLight() const { return EdgeLight; }
 	void SetEdgeLight(float InLight);
 	/** The darkening of the wall edges that face away from the light. */
@@ -147,6 +155,10 @@ private:
 	float ShadowSoft = 0.15f;
 	float EdgeLight = 0.3f;
 	float EdgeDark = 0.0f;
+	float WallBump = 0.0f;
+	float FloorBump = 0.0f;
+	float FloorEdgeLight = 0.0f;
+	float FloorEdgeDark = 0.0f;
 	float EdgeLightDirX = -0.7071f;
 	float EdgeLightDirY = -0.7071f;
 	float Roundness = 0.6f;

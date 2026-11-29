@@ -6,6 +6,7 @@
 #include "math/Vec3.h"
 #include "math/Vec4.h"
 
+#include "model/LightFeatures.h"
 #include "model/PointLights.h"
 #include "templates/TContainers.h"
 
@@ -31,7 +32,7 @@ public:
 	~SpriteLight();
 
 	/** Lights the sprite drawn at InWorldRotationDeg (clockwise), or restores the plain shader when lighting is off. */
-	void Apply(cocos2d::Sprite& InSprite, float InWorldRotationDeg);
+	void Apply(cocos2d::Sprite& InSprite, float InWorldRotationDeg, model::LitClass InClass = model::LitClass::Tank);
 	void Clear(cocos2d::Sprite& InSprite);
 	bool IsEnabled() const;
 	/** A flash of light at a point of the scene (world pixels), from an effect such as a muzzle flash or an explosion. */
@@ -48,9 +49,10 @@ private:
 		cocos2d::Texture2D* NormalTexture = nullptr;
 		cocos2d::GLProgramState* State = nullptr;
 		int Bucket = 0;
+		model::LitClass Class = model::LitClass::Tank;
 	};
 
-	cocos2d::GLProgramState* FindOrMake(cocos2d::Texture2D& InTexture, int InBucket);
+	cocos2d::GLProgramState* FindOrMake(cocos2d::Texture2D& InTexture, int InBucket, model::LitClass InClass);
 	void SetUniforms(const FLitState& InLit) const;
 	void Reset();
 	void RefreshIfChanged();

@@ -3204,7 +3204,8 @@ namespace
 				"camera": { "pitch_deg": 60 },
 				"light": { "azimuth_deg": 90, "elevation_deg": 45, "shadow_opacity": 0.4, "ambient": [200, 210, 255] },
 				"heights": { "walls": { "brick": 1.0, "water": 0.0 }, "hull": 0.3, "turret": 0.2 },
-				"quality": { "low": { "shadow_layer_scale": 0.5, "light_shader": false }, "ultra": { "light_shader": true, "normal_maps": true } }
+				"quality": { "low": { "shadow_layer_scale": 0.5, "light_shader": false }, "ultra": { "light_shader": true, "features": { "normal_map": true, "highlight": false } } },
+				"lit_classes": { "floor": { "highlight": false, "bump": true, "normal_map": false } }
 			})", "test");
 			model::DepthLookSettings Settings;
 			Settings.Load(*Root);
@@ -3215,7 +3216,8 @@ namespace
 			InContext.ExpectNear(Settings.GetHeights().GetWall(model::MergeMaterial::Brick), 1.0f, 0.001f, "brick height");
 			InContext.ExpectNear(Settings.GetHeights().GetWall(model::MergeMaterial::Stone), 0.8f, 0.001f, "an unlisted wall keeps its default");
 			InContext.ExpectNear(Settings.GetHeights().GetCaster(model::DepthCaster::Hull), 0.3f, 0.001f, "hull height");
-			InContext.Expect(Settings.IsLightShaderEnabled() && Settings.IsNormalMapEnabled(), "ultra turns the light shader and normal maps on");
+			InContext.Expect(Settings.IsLightShaderEnabled() && Settings.GetFeatures(model::LitClass::Tank).bNormalMap && !Settings.GetFeatures(model::LitClass::Tank).bHighlight, "ultra turns the light shader and normal maps on and the highlight off");
+			InContext.Expect(!Settings.GetFeatures(model::LitClass::Floor).bNormalMap, "a class profile can switch a term off for that class only");
 			InContext.ExpectNear(Settings.GetScreenShadow(1.0f).Y, -0.866f, 0.001f, "the screen shadow is the ground shadow seen through the camera");
 			const auto Night = JsonConfigNode::Parse(R"({ "azimuth_deg": 270, "elevation_deg": 20 })", "test");
 			Settings.ApplyLevelLight(*Night);

@@ -1,10 +1,12 @@
 #pragma once
 
+#include <array>
 #include <optional>
 
 #include "model/ConfigNode.h"
 #include "model/DepthHeights.h"
 #include "model/GraphicsQuality.h"
+#include "model/LightFeatures.h"
 #include "model/SceneLight.h"
 #include "model/ViewCamera.h"
 #include "model/WorldGrade.h"
@@ -41,7 +43,9 @@ public:
 
 	float GetShadowLayerScale() const { return ShadowLayerScale; }
 	bool IsLightShaderEnabled() const { return bLightShader; }
-	bool IsNormalMapEnabled() const { return bNormalMaps; }
+	/** The terms an object class takes now: what its profile allows and the graphics quality allows. */
+	LightFeatures GetFeatures(LitClass InClass) const { return ClassFeatures[static_cast<size_t>(InClass)] & QualityFeatures; }
+	LightFeatures& EditClassFeatures(LitClass InClass) { return ClassFeatures[static_cast<size_t>(InClass)]; }
 
 private:
 	ViewCamera Camera;
@@ -51,6 +55,7 @@ private:
 	Color TilesetGrade{ 255, 255, 255 };
 	float ShadowLayerScale = 1.0f;
 	bool bLightShader = false;
-	bool bNormalMaps = false;
+	LightFeatures QualityFeatures;
+	std::array<LightFeatures, LitClassCount> ClassFeatures;
 };
 } // namespace game::model

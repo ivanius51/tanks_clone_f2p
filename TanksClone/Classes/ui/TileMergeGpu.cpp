@@ -184,7 +184,8 @@ void TileMergeGpu::SetCommonUniforms(cocos2d::GLProgramState* const InState, con
 	InState->setUniformVec2("u_seedOffset", cocos2d::Vec2(SeedPart, SeedPart * SeedSecondScale));
 	InState->setUniformVec4("u_params0", cocos2d::Vec4(0.0f, static_cast<float>(Subdivision), InSettings.ResolveThreshold(Seed), InSettings.GetThreshold()));
 	InState->setUniformVec4("u_params1", cocos2d::Vec4(InSettings.GetRoundness(), InSettings.GetFloorHardBorder(), InSettings.GetHardBorder(), InSettings.GetEdgeLight()));
-	InState->setUniformVec4("u_edge", cocos2d::Vec4(InSettings.GetEdgeLightDirX(), InSettings.GetEdgeLightDirY(), InSettings.GetEdgeDark(), 0.0f));
+	InState->setUniformVec4("u_edge", cocos2d::Vec4(InSettings.GetEdgeLightDirX(), InSettings.GetEdgeLightDirY(), InSettings.GetEdgeDark(), InSettings.GetWallBump()));
+	InState->setUniformVec4("u_floorLight", cocos2d::Vec4(InSettings.GetFloorEdgeLight(), InSettings.GetFloorEdgeDark(), InSettings.GetFloorBump(), 0.0f));
 	InState->setUniformVec4("u_params2", cocos2d::Vec4(InSettings.GetSideFacePx(), InSettings.GetPlaster(), InSettings.GetCracks(), InSettings.GetOverlayAmount()));
 	const std::array<std::uint8_t, 3>& Overlay = InSettings.GetOverlayColor();
 	InState->setUniformVec3("u_overlayColor", cocos2d::Vec3(static_cast<float>(Overlay[0]) / 255.0f, static_cast<float>(Overlay[1]) / 255.0f, static_cast<float>(Overlay[2]) / 255.0f));
