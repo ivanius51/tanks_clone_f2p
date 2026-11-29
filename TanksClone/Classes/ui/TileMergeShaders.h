@@ -20,6 +20,14 @@ uniform vec4 u_params0;
 uniform vec4 u_params1;
 uniform vec4 u_params2;
 uniform vec3 u_overlayColor;
+uniform vec3 u_seasonMul0;
+uniform vec3 u_seasonMul1;
+uniform vec3 u_seasonMul2;
+uniform vec3 u_seasonMul3;
+uniform vec4 u_seasonMix0;
+uniform vec4 u_seasonMix1;
+uniform vec4 u_seasonMix2;
+uniform vec4 u_seasonMix3;
 uniform vec2 u_seedOffset;
 uniform vec4 u_hardA;
 uniform vec4 u_hardB;
@@ -465,6 +473,18 @@ void main()
 		color *= clamp(1.0 + (away - toward) / 255.0 * surfaceLight.z, 0.0, 2.0);
 	}
 	color *= 1.0 - 0.18 + 0.18 * clamp(depth / 0.1, 0.0, 1.0);
+	if ( floorTile )
+	{
+		int slot = material - 3;
+		vec3 seasonMul = u_seasonMul0;
+		vec4 seasonMix = u_seasonMix0;
+		if ( slot == 1 ) { seasonMul = u_seasonMul1; seasonMix = u_seasonMix1; }
+		else if ( slot == 2 ) { seasonMul = u_seasonMul2; seasonMix = u_seasonMix2; }
+		else if ( slot == 3 ) { seasonMul = u_seasonMul3; seasonMix = u_seasonMix3; }
+		color *= seasonMul;
+		float patch = seasonMix.w * (0.4 + 1.2 * noise(tile * 3.0 + vec2(17.0, 5.0)));
+		color += (seasonMix.xyz * 255.0 - color) * patch;
+	}
 	float amount = u_params2.w;
 	if ( amount > 0.0 )
 	{

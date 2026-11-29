@@ -188,6 +188,13 @@ void TileMergeGpu::SetCommonUniforms(cocos2d::GLProgramState* const InState, con
 	InState->setUniformVec4("u_floorLight", cocos2d::Vec4(InSettings.GetFloorEdgeLight(), InSettings.GetFloorEdgeDark(), InSettings.GetFloorBump(), InSettings.GetEdgeLightPx()));
 	InState->setUniformVec4("u_params2", cocos2d::Vec4(InSettings.GetSideFacePx(), InSettings.GetPlaster(), InSettings.GetCracks(), InSettings.GetOverlayAmount()));
 	const std::array<std::uint8_t, 3>& Overlay = InSettings.GetOverlayColor();
+	for ( int Slot = 0; Slot < 4; ++Slot )
+	{
+		const model::FloorSeasonTint& Tint = InSettings.GetSeasonTint(static_cast<model::MergeMaterial>(static_cast<int>(model::MergeMaterial::Water) + Slot));
+		const std::string Index = std::to_string(Slot);
+		InState->setUniformVec3("u_seasonMul" + Index, cocos2d::Vec3(Tint.Mul[0] / 255.0f, Tint.Mul[1] / 255.0f, Tint.Mul[2] / 255.0f));
+		InState->setUniformVec4("u_seasonMix" + Index, cocos2d::Vec4(Tint.Mix[0] / 255.0f, Tint.Mix[1] / 255.0f, Tint.Mix[2] / 255.0f, Tint.Amount));
+	}
 	InState->setUniformVec3("u_overlayColor", cocos2d::Vec3(static_cast<float>(Overlay[0]) / 255.0f, static_cast<float>(Overlay[1]) / 255.0f, static_cast<float>(Overlay[2]) / 255.0f));
 	std::array<float, 8> Hard{};
 	std::array<float, 8> Sharp{};
