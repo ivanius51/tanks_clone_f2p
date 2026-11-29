@@ -118,9 +118,9 @@ void main()
 
 	constexpr int RutTextureWidth = 64;
 	constexpr int RutTextureHeight = 4;
-	constexpr float RutCenterLeft = 0.22f;
-	constexpr float RutCenterRight = 0.78f;
-	constexpr float RutHalfWidth = 0.14f;
+	constexpr float RutCenterLeft = 0.1f;
+	constexpr float RutCenterRight = 0.9f;
+	constexpr float RutHalfWidth = 0.1f;
 	constexpr float Pi = 3.14159265f;
 	constexpr float BumpToStrength = 0.5f;
 	constexpr float NeutralSlope = 128.0f;

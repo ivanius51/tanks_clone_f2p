@@ -560,7 +560,7 @@ void TankLook::UpdateGroundMarks(Tank& InTank, cocos2d::Node& InTankNode)
 	const cocos2d::Size FrameSize = Segment->getContentSize();
 	const float Width = InTankNode.getContentSize().width * InTankNode.getScaleX() * Mark.WidthShare;
 	Segment->setPosition(Position - Step * 0.5f);
-	Segment->setScale(Width / FrameSize.width, (Length + 1.0f) / FrameSize.height);
+	Segment->setScale(Width / FrameSize.width, (bRut ? Length : Length + 1.0f) / FrameSize.height);
 	Segment->setRotation(Rotation);
 	if ( !bRut )
 	{
