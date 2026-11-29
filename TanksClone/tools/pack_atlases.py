@@ -28,6 +28,7 @@ ART = os.path.join(ROOT, ("art_hd" if HD else "art") + ("_n" if NORMALS else "")
 OUTPUT = os.path.join(ROOT, "Resources", "textures_hd" if HD else "textures")
 SKIPPED = {"app"}
 PREFIXED = {"tilesets"}
+REPEATING_PREFIXES = ("ground_", "floor_")
 PADDING = 2  # pixels between frames; the frame border is repeated into it against filtering seams
 
 
@@ -73,15 +74,19 @@ def pack(frames):
     sheet = pngio.Image(width, height)
     for name, (left, top) in placed.items():
         image = frames[name]
-        extrude(sheet, image, left, top)
+        extrude(sheet, image, left, top, name.split("/")[-1].startswith(REPEATING_PREFIXES))
         sheet.copy_into(image, left, top)
     return sheet, placed
 
 
-def extrude(sheet, image, left, top):
+def extrude(sheet, image, left, top, bWrap=False):
+    """The border of a repeating tile is filled from the opposite edge, so filtering across a tile joint sees its neighbour."""
     for y in range(-1, image.height + 1):
         for x in range(-1, image.width + 1):
-            source = image.get(min(max(x, 0), image.width - 1), min(max(y, 0), image.height - 1))
+            if bWrap:
+                source = image.get(x % image.width, y % image.height)
+            else:
+                source = image.get(min(max(x, 0), image.width - 1), min(max(y, 0), image.height - 1))
             sheet.set(left + x, top + y, source)
 
 
