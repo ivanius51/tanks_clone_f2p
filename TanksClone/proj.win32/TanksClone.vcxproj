@@ -845,6 +845,8 @@
     <ClInclude Include="..\Classes\model\LightFeatures.h" />
     <ClInclude Include="..\Classes\model\LightFeatureTable.h" />
     <ClInclude Include="..\Classes\model\LightControlRules.h" />
+    <ClInclude Include="..\Classes\model\LitClassesWriter.h" />
+    <ClInclude Include="..\Classes\model\LightEditorSpawns.h" />
     <ClInclude Include="..\Classes\model\SceneLight.h" />
     <ClInclude Include="..\Classes\model\DepthHeights.h" />
     <ClInclude Include="..\Classes\model\DepthLookSettings.h" />

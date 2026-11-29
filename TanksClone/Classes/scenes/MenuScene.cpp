@@ -310,6 +310,7 @@ void MenuScene::ShowDebugMenu()
 	Bindings.Actions = {
 		{ "galleries", [this]() { ShowGalleries(); } },
 		{ "widget_editor", []() { SwitchScene(WidgetEditorScene::CreateScene()); } },
+		{ "light_editor", []() { SwitchScene(GameScene::CreateLightEditorScene(0)); } },
 		{ "back", []() { SwitchScene(MenuScene::CreateScene()); } }
 	};
 	addChild(widgets::Overlay::CreateFromMenu(ids::menus::Debug, Bindings), OverlayZ);

@@ -266,6 +266,7 @@
 	"DEBUG_TEXT": "Outils pour vérifier le jeu",
 	"DEBUG_GALLERIES": "Galeries",
 	"DEBUG_WIDGET_EDITOR": "Widget editor",
+	"DEBUG_LIGHT_EDITOR": "Light editor",
 	"GALLERIES_TITLE": "Galeries",
 	"GALLERIES_TEXT": "Choisissez une galerie à ouvrir",
 	"GALLERY_TANK_LOOK": "Apparence des chars",

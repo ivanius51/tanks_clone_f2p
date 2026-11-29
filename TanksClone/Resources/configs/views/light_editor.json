@@ -1,0 +1,14 @@
+{
+	"tileset": "field",
+	"spawns": [
+		{ "caption": "Tank", "object": "P" },
+		{ "caption": "Brick wall", "object": "#" },
+		{ "caption": "Stone wall", "object": "S" },
+		{ "caption": "Wood wall", "object": "W" },
+		{ "caption": "Road floor", "ground": "=" },
+		{ "caption": "Mud floor", "ground": "~" },
+		{ "caption": "Forest floor", "ground": "f" },
+		{ "caption": "Water floor", "ground": "w" },
+		{ "caption": "Plain ground" }
+	]
+}

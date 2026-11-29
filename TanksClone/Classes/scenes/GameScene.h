@@ -13,6 +13,7 @@
 #include "game/LevelLoader.h"
 #include "game/SceneScript.h"
 #include "model/DropRoller.h"
+#include "model/LightEditorSpawns.h"
 #include "model/LightFeatures.h"
 #include "model/MapCamera.h"
 #include "model/ResourceId.h"
@@ -47,6 +48,9 @@ public:
 	static cocos2d::Scene* CreateScene(int InLevelIndex, ResourceHolder InPreloaded);
 	static cocos2d::Scene* CreateCustomScene(Origin InOrigin);
 	static cocos2d::Scene* CreateCampaignScene(const std::string& InCampaignId, int InPosition);
+
+	/** The lighting editor: a 3x3 map with the chosen object in the middle and the light panels always shown. */
+	static cocos2d::Scene* CreateLightEditorScene(int InSpawnIndex);
 
 	static cocos2d::Scene* CreateForTest(const LevelData& InLevel, bool bInWithBot = true);
 
@@ -95,7 +99,12 @@ private:
 	void RefreshGraphicsQuality();
 	void BuildTileDebugPanel();
 	void BuildLightDebugPanel();
-	void RefreshLightFeatureButtons();
+	void BuildLightPanels();
+	void BuildLightSpawnerPanel();
+	void RemoveLightPanels();
+	void RefreshLightControls();
+	void ApplyLightEdit();
+	void SaveLightClasses(LayoutWidget* InButton);
 	void ApplyTuning();
 	TileMergeView* CreateFloorMerge(const model::TileMergeSettings& InSettings, unsigned InSeed) const;
 	GameObject* SpawnWall(const model::ResourceId& InConfig, const cocos2d::Vec2& InPosition);
@@ -144,7 +153,14 @@ private:
 	TileMergeView* FloorMerge = nullptr;
 	LayoutWidget* TileDebugPanel = nullptr;
 	LayoutWidget* LightDebugPanel = nullptr;
+	LayoutWidget* LightClassPanel = nullptr;
+	LayoutWidget* LightSpawnPanel = nullptr;
+	TArray<LayoutWidget*> LightRowItems;
+	TArray<LayoutWidget*> LightScaleItems;
 	TArray<LayoutWidget*> LightClassItems;
+	bool bLightEditor = false;
+	int LightSpawnIndex = 0;
+	model::LightEditorSpawns LightSpawns;
 	TArray<LayoutWidget*> LightFeatureItems;
 	model::LitClass LightEditClass = model::LitClass::Tank;
 	model::TileMergeSettings TuneSettings;
