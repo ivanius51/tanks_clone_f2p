@@ -188,7 +188,9 @@ void ShadowLayer::visit(cocos2d::Renderer* const InRenderer, const cocos2d::Mat4
 	InRenderer->addCommand(&ClipRestoreCommand);
 
 	Display->setOpacity(static_cast<GLubyte>(Opacity * 255.0f));
-	Display->visit(InRenderer, cocos2d::Mat4::IDENTITY, FLAGS_TRANSFORM_DIRTY);
+	cocos2d::Mat4 DisplayTransform;
+	cocos2d::Mat4::createTranslation(getScene() ? getScene()->getPositionX() * 2.0f : 0.0f, getScene() ? getScene()->getPositionY() * 2.0f : 0.0f, 0.0f, &DisplayTransform);
+	Display->visit(InRenderer, DisplayTransform, FLAGS_TRANSFORM_DIRTY);
 }
 
 } // namespace game
