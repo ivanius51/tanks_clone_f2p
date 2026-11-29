@@ -19,7 +19,8 @@ enum class RenderLayer
 	Tanks,
 	Bullets,
 	HighBullets,
-	WallShadows,
+	Canopy,
+		WallShadows,
 	Effects,
 	EffectsTop,
 	Count

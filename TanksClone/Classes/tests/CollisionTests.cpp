@@ -53,6 +53,8 @@ void AddCollisionTests(TestSuite& InSuite)
 		model::RenderLayer Found = model::RenderLayer::Floor;
 		InContext.Expect(model::FindRenderLayer("tanks", Found) && Found == model::RenderLayer::Tanks, "the tanks key");
 		InContext.Expect(!model::FindRenderLayer("nonsense", Found), "an unknown key is refused");
+			InContext.Expect(model::FindRenderLayer("canopy", Found) && Found == model::RenderLayer::Canopy, "the canopy key");
+			InContext.Expect(Layers.GetOrder(model::RenderLayer::Canopy) > Layers.GetOrder(model::RenderLayer::Tanks) && Layers.GetOrder(model::RenderLayer::Canopy) < Layers.GetOrder(model::RenderLayer::Effects), "the canopy covers tanks and bullets but not effects");
 		InContext.Expect(Layers.GetOrder(model::RenderLayer::Debris) < Layers.GetOrder(model::RenderLayer::Tanks) && Layers.GetOrder(model::RenderLayer::Walls) < Layers.GetOrder(model::RenderLayer::Debris), "debris lies above walls and under tanks");
 	});
 

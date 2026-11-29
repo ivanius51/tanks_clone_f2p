@@ -9,8 +9,9 @@
 		"tanks": 6,
 		"bullets": 7,
 		"high_bullets": 8,
-		"wall_shadows": 9,
-		"effects": 10,
-		"effects_top": 11
+		"canopy": 9,
+		"wall_shadows": 10,
+		"effects": 11,
+		"effects_top": 12
 	}
 }
