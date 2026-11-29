@@ -48,10 +48,7 @@ void DepthLook::SetLevelTileset(const std::string_view InTileset, const std::opt
 {
 	LevelTileset = InTileset;
 	LevelGrade = InGrade;
-	EnsureLoaded();
-	Settings.SetTileset(LevelTileset);
-	Settings.SetGradeOverride(LevelGrade);
-	++Revision;
+	Reload(GetProfileQuality());
 }
 
 model::Color DepthLook::GetWorldGrade()

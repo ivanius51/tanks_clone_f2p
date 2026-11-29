@@ -27,13 +27,19 @@ public:
 	Color GetShadowColor() const { return ShadowColor; }
 	float GetShadowOpacity() const { return ShadowOpacity; }
 	float GetShadowSoft() const { return ShadowSoft; }
+	void SetShadowOpacity(float InOpacity);
+	void SetAmbient(const Color& InColor) { Ambient = InColor; }
 	Color GetAmbient() const { return Ambient; }
 	Color GetHighlight() const { return Highlight; }
 	float GetHighlightStrength() const { return HighlightStrength; }
+	void SetHighlightStrength(float InStrength);
 	float GetRimPx() const { return RimPx; }
+	void SetRimPx(float InPixels);
 	float GetEdgeDark() const { return EdgeDark; }
+	void SetEdgeDark(float InStrength);
 	/** How much the sprite light treats texture brightness as height (a bump without a height map). */
 	float GetBumpStrength() const { return BumpStrength; }
+	void SetBumpStrength(float InStrength);
 	/** The light direction in the texture of a sprite turned clockwise by InRotationDeg (texture V grows downward). */
 	Vec2f GetTextureDirection(float InRotationDeg) const;
 

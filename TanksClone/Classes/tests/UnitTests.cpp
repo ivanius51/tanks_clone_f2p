@@ -3223,6 +3223,20 @@ namespace
 			InContext.ExpectNear(Settings.GetLight().GetShadowOpacity(), 0.4f, 0.001f, "the level light keeps what it does not set");
 		});
 
+		InSuite.Add("Scene light: the debug sliders keep every value in range", [](TestContext& InContext)
+		{
+			model::SceneLight Light;
+			Light.SetShadowOpacity(3.0f);
+			Light.SetHighlightStrength(-1.0f);
+			Light.SetRimPx(100.0f);
+			Light.SetEdgeDark(2.0f);
+			Light.SetBumpStrength(100.0f);
+			InContext.ExpectNear(Light.GetShadowOpacity(), 1.0f, 0.001f, "shadow opacity tops at 1");
+			InContext.ExpectNear(Light.GetHighlightStrength(), 0.0f, 0.001f, "highlight bottoms at 0");
+			InContext.Expect(Light.GetRimPx() <= 8.0f && Light.GetBumpStrength() <= 8.0f, "rim and bump stay capped");
+			InContext.ExpectNear(Light.GetEdgeDark(), 1.0f, 0.001f, "edge dark tops at 1");
+		});
+
 		InSuite.Add("Depth look: the world grade is the scene ambient times the tileset's color", [](TestContext& InContext)
 		{
 			const auto Root = JsonConfigNode::Parse(R"({

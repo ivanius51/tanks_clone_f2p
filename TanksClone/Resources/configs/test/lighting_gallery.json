@@ -1,0 +1,10 @@
+{
+	"level": "cfg.test_level.all_tanks",
+	"all_enemies": true,
+	"first_column": 1,
+	"first_row": 2,
+	"columns": 7,
+	"step_tiles": 2,
+	"light_angles": [45, 135, 225, 315],
+	"light_seconds": 2.5
+}

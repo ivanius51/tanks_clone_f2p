@@ -222,7 +222,7 @@ Problems: the turret shadow falls straight down while the hull and walls fall do
 
 ### Quality, tools, cleanup
 18. ~~Art styles: `pixel_art` and `classic` keep everything off; `look_3d` on. Quality: shadow layer resolution and softness, light shader from High, normal maps from Ultra.~~ Done: styles in display.json; the quality options (`shadow_layer_scale`, `light_shader`, `normal_maps`) in depth_look.json; the light shader is on at every level for now (it is cheap; the flag stays for slow devices).
-19. Debug panel sliders (`GameScene` slider list) for pitch, azimuth, elevation, ambient; a "Lighting" gallery showing every object under four light angles; Display-settings previews update.
+19. ~~Debug panel sliders (F6, `GameScene`) for pitch, azimuth, elevation, ambient, highlight, rim, edge dark, bump, shadow opacity; a "Lighting" gallery (`lighting_gallery.json`) turning the light through four azimuths with a caption; Display-settings previews update.~~ Done.
 20. Generators: `gen_turrets.py` / tank and wall generators write height or normal maps for step 14 (SD and HD).
 21. Remove the old keys (`tilt.squash/wall/turret_raise/turret_shadow*`, `global_shadow`, `tank_shadow`, `side_face_px`, `edge_light`) and their fields once every consumer is switched; history entry with screenshots and a clip.
 

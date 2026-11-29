@@ -426,6 +426,10 @@ void GameScene::FinishInit()
 			{
 				BuildTileDebugPanel();
 			}
+			if ( InAction == model::InputAction::ToggleLightDebug )
+			{
+				BuildLightDebugPanel();
+			}
 		});
 	}
 
@@ -693,6 +697,68 @@ void GameScene::BuildTileDebugPanel()
 	const cocos2d::Size Visible = cocos2d::Director::getInstance()->getVisibleSize();
 	TileDebugPanel->setPosition(Origin + cocos2d::Vec2(Visible.width * AiDebugPanelX + TileDebugPanel->getContentSize().width / 2, Visible.height * AiDebugPanelY - TileDebugPanel->getContentSize().height / 2));
 	addChild(TileDebugPanel, ZHud + 2);
+}
+
+void GameScene::BuildLightDebugPanel()
+{
+	if ( LightDebugPanel )
+	{
+		LightDebugPanel->removeFromParent();
+		LightDebugPanel = nullptr;
+		return;
+	}
+	struct Row
+	{
+		const char* Caption;
+		float Min;
+		float Max;
+		float (*Get)(const model::DepthLookSettings&);
+		void (*Set)(model::DepthLookSettings&, float);
+	};
+	constexpr float MaxChannel = 255.0f;
+	static const Row Rows[]{
+		{ "camera pitch", 20.0f, 90.0f, [](const model::DepthLookSettings& S) { return S.GetCamera().GetPitchDeg(); }, [](model::DepthLookSettings& S, const float V) { S.GetCamera().SetPitchDeg(V); } },
+		{ "light azimuth", 0.0f, 360.0f, [](const model::DepthLookSettings& S) { return S.GetLight().GetAzimuthDeg(); }, [](model::DepthLookSettings& S, const float V) { S.GetLight().SetAzimuthDeg(V); } },
+		{ "light elevation", model::SceneLight::MinElevationDeg, model::SceneLight::MaxElevationDeg, [](const model::DepthLookSettings& S) { return S.GetLight().GetElevationDeg(); }, [](model::DepthLookSettings& S, const float V) { S.GetLight().SetElevationDeg(V); } },
+		{ "ambient", 0.0f, 1.0f, [](const model::DepthLookSettings& S) { return S.GetLight().GetAmbient().G / MaxChannel; },
+			[](model::DepthLookSettings& S, const float V) { const auto Level = static_cast<std::uint8_t>(V * MaxChannel); S.GetLight().SetAmbient({ Level, Level, Level }); } },
+		{ "highlight", 0.0f, 1.0f, [](const model::DepthLookSettings& S) { return S.GetLight().GetHighlightStrength(); }, [](model::DepthLookSettings& S, const float V) { S.GetLight().SetHighlightStrength(V); } },
+		{ "rim px", 0.0f, 8.0f, [](const model::DepthLookSettings& S) { return S.GetLight().GetRimPx(); }, [](model::DepthLookSettings& S, const float V) { S.GetLight().SetRimPx(V); } },
+		{ "edge dark", 0.0f, 1.0f, [](const model::DepthLookSettings& S) { return S.GetLight().GetEdgeDark(); }, [](model::DepthLookSettings& S, const float V) { S.GetLight().SetEdgeDark(V); } },
+		{ "bump", 0.0f, 8.0f, [](const model::DepthLookSettings& S) { return S.GetLight().GetBumpStrength(); }, [](model::DepthLookSettings& S, const float V) { S.GetLight().SetBumpStrength(V); } },
+		{ "shadow opacity", 0.0f, 1.0f, [](const model::DepthLookSettings& S) { return S.GetLight().GetShadowOpacity(); }, [](model::DepthLookSettings& S, const float V) { S.GetLight().SetShadowOpacity(V); } },
+	};
+	DepthLook& Depth = GameContext::Get<DepthLook>();
+	LightDebugPanel = WidgetFactory::Create(ids::widgets::TileMergeDebug);
+	LightDebugPanel->SetText("title", "Lighting (F6 closes)");
+	const TArray<LayoutWidget*> Items = LightDebugPanel->SetListCount("rows", std::size(Rows));
+	for ( std::size_t Index = 0; Index < Items.Size(); ++Index )
+	{
+		const Row& Current = Rows[Index];
+		LayoutWidget* const Item = Items[Index];
+		Item->SetText("caption", Current.Caption);
+		const float Start = Current.Get(Depth.GetSettings());
+		Item->SetText("value", FormatTuneValue(Start));
+		Item->FindWidget("slider")->SetSliderValue((Start - Current.Min) / (Current.Max - Current.Min));
+		Item->FindWidget("slider")->SetSliderHandler([this, Item, &Current](const float InFraction)
+		{
+			DepthLook& Look = GameContext::Get<DepthLook>();
+			model::DepthLookSettings& Settings = Look.EditSettings();
+			Current.Set(Settings, Current.Min + InFraction * (Current.Max - Current.Min));
+			Item->SetText("value", FormatTuneValue(Current.Get(Settings)));
+			if ( !bTuneReady )
+			{
+				TuneSettings = LoadTileMergeSettings();
+				bTuneReady = true;
+			}
+			Settings.ApplyToWalls(TuneSettings);
+			ApplyTuning();
+		});
+	}
+	const cocos2d::Vec2 Origin = cocos2d::Director::getInstance()->getVisibleOrigin();
+	const cocos2d::Size Visible = cocos2d::Director::getInstance()->getVisibleSize();
+	LightDebugPanel->setPosition(Origin + cocos2d::Vec2(Visible.width * AiDebugPanelX + LightDebugPanel->getContentSize().width / 2, Visible.height * AiDebugPanelY - LightDebugPanel->getContentSize().height / 2));
+	addChild(LightDebugPanel, ZHud + 2);
 }
 
 model::TileMergeSettings GameScene::LoadTileMergeSettings() const

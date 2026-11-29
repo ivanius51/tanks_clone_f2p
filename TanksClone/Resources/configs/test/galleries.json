@@ -3,6 +3,7 @@
 		{ "id": "tank_look", "name": "GALLERY_TANK_LOOK", "config": "cfg.test.look_gallery" },
 		{ "id": "hit_effects", "name": "GALLERY_HIT_EFFECTS", "config": "cfg.test.hit_gallery" },
 		{ "id": "all_tanks", "name": "GALLERY_ALL_TANKS", "config": "cfg.test.tanks_gallery" },
-		{ "id": "wrecks", "name": "GALLERY_WRECKS", "config": "cfg.test.wreck_gallery" }
+		{ "id": "wrecks", "name": "GALLERY_WRECKS", "config": "cfg.test.wreck_gallery" },
+		{ "id": "lighting", "name": "GALLERY_LIGHTING", "config": "cfg.test.lighting_gallery" }
 	]
 }

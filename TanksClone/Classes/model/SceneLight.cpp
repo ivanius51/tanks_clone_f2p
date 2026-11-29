@@ -42,6 +42,31 @@ void SceneLight::Load(const IConfigNode& InNode)
 	BumpStrength = std::clamp(InNode.GetValueOr("bump_strength", BumpStrength), 0.0f, MaxBumpStrength);
 }
 
+void SceneLight::SetShadowOpacity(const float InOpacity)
+{
+	ShadowOpacity = std::clamp(InOpacity, 0.0f, 1.0f);
+}
+
+void SceneLight::SetHighlightStrength(const float InStrength)
+{
+	HighlightStrength = std::clamp(InStrength, 0.0f, 1.0f);
+}
+
+void SceneLight::SetRimPx(const float InPixels)
+{
+	RimPx = std::clamp(InPixels, 0.0f, MaxRimPx);
+}
+
+void SceneLight::SetEdgeDark(const float InStrength)
+{
+	EdgeDark = std::clamp(InStrength, 0.0f, 1.0f);
+}
+
+void SceneLight::SetBumpStrength(const float InStrength)
+{
+	BumpStrength = std::clamp(InStrength, 0.0f, MaxBumpStrength);
+}
+
 Vec2f SceneLight::GetTextureDirection(const float InRotationDeg) const
 {
 	const float Radians = (AzimuthDeg + InRotationDeg) * DegreesToRadians;

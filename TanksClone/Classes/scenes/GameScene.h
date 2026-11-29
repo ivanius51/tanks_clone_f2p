@@ -93,6 +93,7 @@ private:
 	/** Rebuilds the merged walls and floor when the graphics quality changed in the options during play. */
 	void RefreshGraphicsQuality();
 	void BuildTileDebugPanel();
+	void BuildLightDebugPanel();
 	void ApplyTuning();
 	TileMergeView* CreateFloorMerge(const model::TileMergeSettings& InSettings, unsigned InSeed) const;
 	GameObject* SpawnWall(const model::ResourceId& InConfig, const cocos2d::Vec2& InPosition);
@@ -140,6 +141,7 @@ private:
 	TileMergeView* WallMerge = nullptr;
 	TileMergeView* FloorMerge = nullptr;
 	LayoutWidget* TileDebugPanel = nullptr;
+	LayoutWidget* LightDebugPanel = nullptr;
 	model::TileMergeSettings TuneSettings;
 	bool bTuneReady = false;
 	cocos2d::ClippingRectangleNode* PlayClip = nullptr;

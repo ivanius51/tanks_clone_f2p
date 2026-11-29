@@ -72,6 +72,7 @@ std::string GetActionName(const InputAction InAction)
 		case InputAction::ToggleStats: return "toggle_stats";
 		case InputAction::ToggleAiDebug: return "toggle_ai_debug";
 		case InputAction::ToggleTileDebug: return "toggle_tile_debug";
+		case InputAction::ToggleLightDebug: return "toggle_light_debug";
 		default: return "";
 	}
 }
