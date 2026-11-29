@@ -41,7 +41,10 @@ public:
 	/** Points the merged walls' shadow and side faces at this camera and light (the walls share one height: brick's). */
 	void ApplyToWalls(TileMergeSettings& OutWalls) const;
 
+	static constexpr int MaxGroundSubdivision = 4;
 	float GetShadowLayerScale() const { return ShadowLayerScale; }
+	/** Ground texture tiles per side of a map tile: 2 draws four smaller tiles in each cell. */
+	int GetGroundSubdivision() const { return GroundSubdivision; }
 	bool IsLightShaderEnabled() const { return bLightShader; }
 	/** The terms an object class takes now: what its profile allows and the graphics quality allows. */
 	LightFeatures GetFeatures(LitClass InClass) const { return ClassFeatures[static_cast<size_t>(InClass)] & QualityFeatures; }
@@ -54,6 +57,7 @@ private:
 	WorldGrade Grade;
 	Color TilesetGrade{ 255, 255, 255 };
 	float ShadowLayerScale = 1.0f;
+	int GroundSubdivision = 1;
 	bool bLightShader = false;
 	LightFeatures QualityFeatures;
 	std::array<LightFeatures, LitClassCount> ClassFeatures;

@@ -57,6 +57,7 @@ void DepthLookSettings::ApplyQuality(const IConfigNode& InNode, const GraphicsQu
 	}
 	ShadowLayerScale = std::clamp(Level->GetValueOr("shadow_layer_scale", ShadowLayerScale), MinShadowLayerScale, 1.0f);
 	bLightShader = Level->GetValueOr("light_shader", bLightShader);
+	GroundSubdivision = std::clamp(Level->GetValueOr("ground_subdivision", GroundSubdivision), 1, MaxGroundSubdivision);
 	if ( const IConfigNode* const Features = Level->FindChild("features") )
 	{
 		QualityFeatures.Load(*Features);

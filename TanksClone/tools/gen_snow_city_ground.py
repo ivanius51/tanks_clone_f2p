@@ -15,7 +15,7 @@ from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SIZE = 64
 SD_SIZE = 32
-VARIANTS = 4
+VARIANTS = 8
 MARGIN = 7
 SHARED_SEED = 4242  # the large shapes are the same in every variant, so any two variants join without a step
 
@@ -90,7 +90,7 @@ def city_tile(seed):
     pixels = mix(pixels, np.full((SIZE, SIZE, 3), (104.0, 90.0, 78.0)), brown_mask * 0.7)
     soot = np.clip((periodic_noise(shared, 5, 5, 0.0) - 0.9) * 2.0, 0, 1)
     pixels = mix(pixels, np.full((SIZE, SIZE, 3), (44.0, 44.0, 48.0)), soot * 0.5)
-    pixels += (periodic_noise(rng, 0.9, 0.9, 0.0) * 6.0)[..., None]
+    pixels += (periodic_noise(rng, 0.9, 0.9, 0.0) * 3.5)[..., None]
     for _ in range(int(rng.integers(2, 4))):
         crack(pixels, rng)
     for _ in range(int(rng.integers(5, 9))):
