@@ -19,6 +19,8 @@
 #include "model/SimulationClock.h"
 #include "services/ConfigRefs.h"
 #include "services/DepthLook.h"
+#include "services/DisplaySettings.h"
+#include "services/ProfileManager.h"
 #include "services/GroundManager.h"
 #include "services/SpriteLight.h"
 #include "services/ResourceManager.h"
@@ -596,6 +598,11 @@ void TankLook::UpdateGroundMarks(Tank& InTank, cocos2d::Node& InTankNode)
 
 void TankLook::AddTurnRut(cocos2d::Node& InTankNode, const float InFromDeg, const float InToDeg, const GroundMarkSettings& InMark)
 {
+	// Turn ruts are off in the 3D look for now: they do not read well there.
+	if ( GameContext::Get<ProfileManager>().Get().ArtStyle == static_cast<int>(EArtStyle::Look3D) )
+	{
+		return;
+	}
 	const model::DepthLookSettings& Depth = GameContext::Get<DepthLook>().GetSettings();
 	const float Radius = InTankNode.getContentSize().width * InTankNode.getScaleX() * InMark.TurnRadiusShare;
 	const float Sweep = InToDeg - InFromDeg;
