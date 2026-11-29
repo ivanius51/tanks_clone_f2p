@@ -447,9 +447,7 @@ void main()
 	vec2 tile = p / u_params0.y * u_patternScale;
 	if ( !isFloor(material) && u_params2.x > 0.0 )
 	{
-		float rowPx = material == 1 ? 32.0 : 16.0;
-		float reach = u_params2.x * u_patternScale;
-		tile.y += (reach - rowPx * floor(reach / rowPx)) / TU;
+		tile.y += u_params2.x * u_patternScale / TU;
 	}
 	vec3 color = fillMaterial(material, tile.x, tile.y, edge);
 	bool floorTile = isFloor(material);
