@@ -32,6 +32,8 @@ public:
 	void Clear(cocos2d::Sprite& InHull) const;
 	/** The screen-vertical squash of a node of this size turned by InRotation, in the node's own space. */
 	static cocos2d::Mat4 MakeSquash(const cocos2d::Size& InSize, float InRotation, float InSquash);
+	/** Where a point given in the hull's parent space (a muzzle) lands on screen once the squash and the turret lift are drawn. */
+	cocos2d::Vec2 ScreenMuzzle(const cocos2d::Sprite& InHull, const cocos2d::Vec2& InMuzzle, const model::DepthLookSettings& InDepth, float InTileSize) const;
 
 private:
 	void UpdateWall(cocos2d::Sprite& InHull, const cocos2d::Vec2& InWallOffset) const;
