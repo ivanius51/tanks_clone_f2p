@@ -1,6 +1,7 @@
 #include "model/DepthLookSettings.h"
 
 #include <algorithm>
+#include <cmath>
 #include <string>
 
 namespace game::model
@@ -77,7 +78,9 @@ void DepthLookSettings::ApplyToWalls(TileMergeSettings& OutWalls) const
 	OutWalls.SetEdgeLightDir(TowardLight.X, -TowardLight.Y);
 	if ( OutWalls.IsSideView() )
 	{
-		OutWalls.SetSideFacePx(Camera.GetSideHeight(WallHeight) * TileMergeSettings::TexturePixelsPerTile);
+		const float Exact = Camera.GetSideHeight(WallHeight) * TileMergeSettings::TexturePixelsPerTile;
+		const float Layer = TileMergeSettings::LayerPx / OutWalls.GetPatternScale();
+		OutWalls.SetSideFacePx(Exact > 0.0f ? std::max(Layer, std::round(Exact / Layer) * Layer) : 0.0f);
 	}
 }
 } // namespace game::model

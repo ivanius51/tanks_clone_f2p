@@ -394,8 +394,7 @@ template <typename TSampler>
 float TileMergeBaker::EdgeLightShade(const TSampler& InField, const float InX, const float InY) const
 {
 	const float Light = Settings.GetEdgeLight();
-	const float Dark = Settings.GetEdgeDark();
-	if ( Light <= 0.0f && Dark <= 0.0f )
+	if ( Light <= 0.0f )
 	{
 		return 1.0f;
 	}
@@ -408,7 +407,7 @@ float TileMergeBaker::EdgeLightShade(const TSampler& InField, const float InX, c
 	{
 		return 1.0f + Light;
 	}
-	return InField.GetCoverage(InX - TowardX, InY - TowardY, Round) < Threshold ? 1.0f - Dark : 1.0f;
+	return 1.0f;
 }
 
 template <typename TSampler>

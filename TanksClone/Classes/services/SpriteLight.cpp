@@ -67,14 +67,17 @@ void main()
 	float Rim = clamp(Texel.a - Toward.a, 0.0, 1.0);
 	float Dark = clamp(Texel.a - Away.a, 0.0, 1.0);
 	float Bump = dot(Away.rgb - Toward.rgb, Luma) * Toward.a * Away.a;
-	vec3 Lit = mix(Texel.rgb * u_ambient, u_highlight.rgb * Texel.a, Rim * u_highlight.a);
-	Lit *= clamp(1.0 - Dark * u_edge.x + Bump * u_edge.y, 0.0, 2.0);
+	vec3 Lit;
 	if (u_normalMode.z > 0.5)
 	{
 		vec3 Normal = texture2D(u_normals, v_texCoord).rgb * 2.0 - 1.0;
 		float Shade = dot(Normal, u_light) - u_light.z;
 		Lit = Texel.rgb * u_ambient * clamp(1.0 + Shade * u_normalMode.x, 0.0, 2.0);
-		Lit = mix(Lit, u_highlight.rgb * Texel.a, clamp(Shade, 0.0, 1.0) * u_highlight.a * u_normalMode.y);
+	}
+	else
+	{
+		Lit = mix(Texel.rgb * u_ambient, u_highlight.rgb * Texel.a, Rim * u_highlight.a);
+		Lit *= clamp(1.0 - Dark * u_edge.x + Bump * u_edge.y, 0.0, 2.0);
 	}
 	vec3 Glow = vec3(0.0);
 	for (int Index = 0; Index < 4; ++Index)

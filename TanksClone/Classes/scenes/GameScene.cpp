@@ -656,12 +656,8 @@ void GameScene::BuildTileDebugPanel()
 		{ "wall corners", 0.0f, 1.0f, [](const model::TileMergeSettings& S) { return S.GetMaterial(model::MergeMaterial::Brick).CornerSharpness; }, [](model::TileMergeSettings& S, const float V) { S.SetCornerSharpness(model::MergeMaterial::Brick, V); S.SetCornerSharpness(model::MergeMaterial::Stone, V); S.SetCornerSharpness(model::MergeMaterial::Wood, V); S.SetCornerSharpness(model::MergeMaterial::Road, V); } },
 		{ "roundness", 0.0f, 1.0f, [](const model::TileMergeSettings& S) { return S.GetRoundness(); }, [](model::TileMergeSettings& S, const float V) { S.SetRoundness(V); } },
 		{ "floor hard border", 0.0f, 1.0f, [](const model::TileMergeSettings& S) { return S.GetFloorHardBorder(); }, [](model::TileMergeSettings& S, const float V) { S.SetFloorHardBorder(V); } },
-		{ "side face px", 0.0f, 64.0f, [](const model::TileMergeSettings& S) { return S.GetSideFacePx(); }, [](model::TileMergeSettings& S, const float V) { S.SetSideFacePx(V); } },
 		{ "shadow opacity", 0.0f, 1.0f, [](const model::TileMergeSettings& S) { return S.GetShadowOpacity(); }, [](model::TileMergeSettings& S, const float V) { S.SetShadowOpacity(V); } },
-		{ "shadow right px", -model::TileMergeSettings::MaxShadowOffsetPx, model::TileMergeSettings::MaxShadowOffsetPx, [](const model::TileMergeSettings& S) { return S.GetShadowOffsetPx(); }, [](model::TileMergeSettings& S, const float V) { S.SetShadowOffsetPx(V); } },
-		{ "shadow down px", -model::TileMergeSettings::MaxShadowLengthPx, model::TileMergeSettings::MaxShadowLengthPx, [](const model::TileMergeSettings& S) { return S.GetShadowLengthPx(); }, [](model::TileMergeSettings& S, const float V) { S.SetShadowLengthPx(V); } },
 		{ "edge light", 0.0f, 1.0f, [](const model::TileMergeSettings& S) { return S.GetEdgeLight(); }, [](model::TileMergeSettings& S, const float V) { S.SetEdgeLight(V); } },
-		{ "edge dark", 0.0f, 1.0f, [](const model::TileMergeSettings& S) { return S.GetEdgeDark(); }, [](model::TileMergeSettings& S, const float V) { S.SetEdgeDark(V); } },
 		{ "overlay", 0.0f, 0.6f, [](const model::TileMergeSettings& S) { return S.GetOverlayAmount(); }, [](model::TileMergeSettings& S, const float V) { S.SetOverlayAmount(V); } },
 	};
 	if ( !bTuneReady )

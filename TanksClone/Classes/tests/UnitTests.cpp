@@ -3266,7 +3266,9 @@ namespace
 			const float Pixels = model::TileMergeSettings::TexturePixelsPerTile;
 			InContext.ExpectNear(Walls.GetShadowOffsetPx(), -Height * Pixels, 0.01f, "light from the right: the wall shadow falls left");
 			InContext.ExpectNear(Walls.GetShadowLengthPx(), 0.0f, 0.01f, "light from the right: no vertical reach");
-			InContext.ExpectNear(Walls.GetSideFacePx(), Depth.GetCamera().GetSideHeight(Height) * Pixels, 0.01f, "the side face is the wall height seen by the camera");
+			const float Layer = model::TileMergeSettings::LayerPx / Walls.GetPatternScale();
+			InContext.ExpectNear(Walls.GetSideFacePx(), Depth.GetCamera().GetSideHeight(Height) * Pixels, Layer * 0.5f, "the side face is the wall height seen by the camera, to the nearest brick row");
+			InContext.ExpectNear(std::fmod(Walls.GetSideFacePx(), Layer), 0.0f, 0.01f, "the side face ends between two brick rows");
 			InContext.Expect(std::abs(Walls.GetEdgeLightDirX() - 1.0f) < 0.001f && std::abs(Walls.GetEdgeLightDirY()) < 0.001f, "light from the right: the right wall edges are lit");
 			Depth.GetLight().SetAzimuthDeg(270.0f);
 			Depth.ApplyToWalls(Walls);
