@@ -26,6 +26,7 @@ namespace
 	constexpr int DefaultFrameCount = 1;
 	constexpr std::string_view BigExplosionId = "explosion_big";
 	constexpr std::string_view SmallExplosionId = "explosion_small";
+	const char* const LightPoolFrame = "lamp_glow";
 }
 
 void Play(const std::string_view InEffectId, cocos2d::Node* const InParent, const cocos2d::Vec2& InPosition, const cocos2d::Vec2& InShotDirection, const EffectStyle& InStyle)
@@ -79,15 +80,39 @@ void Play(const std::string_view InEffectId, cocos2d::Node* const InParent, cons
 	}
 }
 
-void AddFlash(const model::PointLightDef& InDef, const cocos2d::Node& InParent, const cocos2d::Vec2& InPosition)
+void AddFlash(const model::PointLightDef& InDef, cocos2d::Node& InParent, const cocos2d::Vec2& InPosition)
 {
-	if ( !InDef.IsValid() )
+	SpriteLight& Light = GameContext::Get<SpriteLight>();
+	if ( !InDef.IsValid() || !Light.IsEnabled() )
 	{
 		return;
 	}
+	const float Radius = InDef.RadiusTiles * TileSize;
 	const cocos2d::Vec2 Center = InParent.convertToWorldSpace(InPosition);
-	const cocos2d::Vec2 Edge = InParent.convertToWorldSpace(InPosition + cocos2d::Vec2(InDef.RadiusTiles * TileSize, 0.0f));
-	GameContext::Get<SpriteLight>().AddFlash(InDef, { Center.x, Center.y }, Center.distance(Edge));
+	const cocos2d::Vec2 Edge = InParent.convertToWorldSpace(InPosition + cocos2d::Vec2(Radius, 0.0f));
+	Light.AddFlash(InDef, { Center.x, Center.y }, Center.distance(Edge));
+	AddLightPool(InDef, InParent, InPosition, Radius);
+}
+
+void AddLightPool(const model::PointLightDef& InDef, cocos2d::Node& InParent, const cocos2d::Vec2& InPosition, const float InRadius)
+{
+	cocos2d::SpriteFrame* const Frame = GameContext::Get<ResourceManager>().FindFrame(LightPoolFrame);
+	if ( !Frame || Frame->getOriginalSize().width <= 0.0f )
+	{
+		return;
+	}
+	auto* const Pool = cocos2d::Sprite::createWithSpriteFrame(Frame);
+	Pool->setPosition(InPosition);
+	Pool->setScale(InRadius * 2.0f / Frame->getOriginalSize().width);
+	// Source times destination plus destination: the pool brightens what is under it by its own color instead of painting over it.
+	Pool->setBlendFunc({ GL_DST_COLOR, GL_ONE });
+	const auto Channel = [&InDef](const std::uint8_t InValue)
+	{
+		return static_cast<GLubyte>(std::min(255.0f, InValue * InDef.Intensity));
+	};
+	Pool->setColor(cocos2d::Color3B(Channel(InDef.Tint.R), Channel(InDef.Tint.G), Channel(InDef.Tint.B)));
+	InParent.addChild(Pool, view::cocos::GetZOrder(model::RenderLayer::Debris));
+	Pool->runAction(cocos2d::Sequence::create(cocos2d::TintTo::create(InDef.Life, cocos2d::Color3B::BLACK), cocos2d::RemoveSelf::create(), nullptr));
 }
 
 void Explosion(cocos2d::Node* const InParent, const cocos2d::Vec2& InPosition, const bool bInBig)

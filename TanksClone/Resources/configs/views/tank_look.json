@@ -119,7 +119,7 @@
 	"muzzle_back_tiles": 0.1,
 	"shot_glow": {
 		"seconds": 0.15,
-		"opacity": 110
+		"opacity": 0
 	},
 	"muzzle_flare": {
 		"frame": "lamp_glow",
