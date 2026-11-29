@@ -33,11 +33,11 @@
 		"....................",
 		"...................."
 	],
-	"spawners": {"E": {"enemies": ["Minelayer"]}},
+	"spawners": { "E": { "enemies": ["Minelayer"] } },
 	"waves": [
-		{"delay": 2.6, "max_alive": 3, "interval": 2.5, "spawns": [{"spawner": "E", "count": 3}]},
-		{"delay": 2.6, "max_alive": 4, "interval": 2.3, "spawns": [{"spawner": "E", "count": 4}]},
-		{"delay": 2.6, "max_alive": 5, "interval": 2.1, "spawns": [{"spawner": "E", "count": 5}]}
+		{ "delay": 2.6, "max_alive": 3, "interval": 2.5, "spawns": [{ "spawner": "E", "count": 3 }] },
+		{ "delay": 2.6, "max_alive": 4, "interval": 2.3, "spawns": [{ "spawner": "E", "count": 4 }] },
+		{ "delay": 2.6, "max_alive": 5, "interval": 2.1, "spawns": [{ "spawner": "E", "count": 5 }] }
 	],
 	"gen_build": 1
 }

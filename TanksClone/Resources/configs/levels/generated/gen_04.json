@@ -33,12 +33,12 @@
 		"....................",
 		"...................."
 	],
-	"spawners": {"E": {"enemies": ["Basic", "Fast", "Heavy"]}},
+	"spawners": { "E": { "enemies": ["Basic", "Fast", "Heavy"] } },
 	"waves": [
-		{"delay": 2.6, "max_alive": 3, "interval": 2.5, "spawns": [{"spawner": "E", "count": 6}]},
-		{"delay": 2.6, "max_alive": 4, "interval": 2.3, "spawns": [{"spawner": "E", "count": 8}]},
-		{"delay": 2.6, "max_alive": 5, "interval": 2.1, "spawns": [{"spawner": "E", "count": 10}]}
+		{ "delay": 2.6, "max_alive": 3, "interval": 2.5, "spawns": [{ "spawner": "E", "count": 6 }] },
+		{ "delay": 2.6, "max_alive": 4, "interval": 2.3, "spawns": [{ "spawner": "E", "count": 8 }] },
+		{ "delay": 2.6, "max_alive": 5, "interval": 2.1, "spawns": [{ "spawner": "E", "count": 10 }] }
 	],
-	"grade": [255, 150, 110],
-	"gen_build": 0
+	"gen_build": 0,
+	"grade": [255, 150, 110]
 }

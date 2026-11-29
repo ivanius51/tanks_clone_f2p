@@ -47,6 +47,20 @@ GRADES = {
     "sunrise": [255, 190, 150],
     "sunset": [255, 150, 110],
     "night": [85, 100, 165],
+    "spring": [235, 255, 225],
+    "summer": [255, 240, 200],
+    "autumn": [255, 200, 150],
+    "winter": [190, 215, 255],
+    "storm": [150, 160, 185],
+}
+
+# Sun position: azimuth counterclockwise from +X toward the light, elevation above the ground.
+LIGHTS = {
+    "spring": {"azimuth_deg": 60, "elevation_deg": 45},
+    "summer": {"azimuth_deg": 100, "elevation_deg": 85},
+    "autumn": {"azimuth_deg": 190, "elevation_deg": 22},
+    "winter": {"azimuth_deg": 10, "elevation_deg": 14},
+    "storm": {"azimuth_deg": 270, "elevation_deg": 30, "shadow_opacity": 0.25},
 }
 
 # Enemy tiers from weak to strong (ids from objects/movables/tanks/enemies).
@@ -82,6 +96,11 @@ PLAN = [
     ("city",  "sunset",  4, 3, 3),
     ("city",  "night",   5, 4, 3),
     ("city",  "sunrise", 6, 4, 3),
+    ("field", "spring",  2, 3, 1),
+    ("sand",  "summer",  3, 3, 2),
+    ("dirt",  "autumn",  4, 3, 2),
+    ("snow",  "winter",  5, 3, 3),
+    ("city",  "storm",   6, 4, 3),
 ]
 
 # Map parts, drawn as small blocks. '?' = a wall char picked from the theme.
@@ -258,29 +277,42 @@ def build_level(index, plan, rng):
     level["waves"] = wave_list
     if GRADES[grade]:
         level["grade"] = GRADES[grade]
+    if grade in LIGHTS:
+        level["light"] = LIGHTS[grade]
     level["gen_build"] = build_index
     return level
 
+KNOWN_KEYS = ["name", "tileset", "rows", "ground", "spawners", "waves"]
+
+
+def fmt(value):
+    """One-line JSON in the editor's style: spaces inside braces, none inside brackets."""
+    if isinstance(value, dict):
+        return "{ " + ", ".join('"%s": %s' % (k, fmt(v)) for k, v in value.items()) + " }"
+    if isinstance(value, list):
+        return "[" + ", ".join(fmt(v) for v in value) + "]"
+    return json.dumps(value)
+
+
 def dump(level):
+    """Writes a level exactly as the editor would save it (a unit test compares them)."""
+    keys = [k for k in KNOWN_KEYS if k in level] + sorted(k for k in level if k not in KNOWN_KEYS)
     lines = ["{"]
-    keys = list(level)
     for i, key in enumerate(keys):
         val = level[key]
         comma = "," if i < len(keys) - 1 else ""
-        if key in ("rows", "ground"):
-            body = ",\n".join("\t\t" + json.dumps(r) for r in val)
+        if key in ("rows", "ground", "waves"):
+            body = ",\n".join("\t\t" + fmt(r) for r in val)
             lines.append('\t"%s": [\n%s\n\t]%s' % (key, body, comma))
-        elif key == "waves":
-            body = ",\n".join("\t\t" + json.dumps(w) for w in val)
-            lines.append('\t"waves": [\n%s\n\t]%s' % (body, comma))
         else:
-            lines.append('\t"%s": %s%s' % (key, json.dumps(val), comma))
+            lines.append('\t"%s": %s%s' % (key, fmt(val), comma))
     lines.append("}")
     return "\n".join(lines) + "\n"
 
+
 STRINGS_DIR = os.path.join(CONFIGS, "strings")
 THEME_TITLES = {"field": "Fields", "sand": "Sands", "dirt": "Dirt Roads", "snow": "Snow", "city": "City"}
-GRADE_TITLES = {"day": "Day", "sunrise": "Sunrise", "sunset": "Sunset", "night": "Night"}
+GRADE_TITLES = {"day": "Day", "sunrise": "Sunrise", "sunset": "Sunset", "night": "Night", "spring": "Spring", "summer": "Summer", "autumn": "Autumn", "winter": "Winter", "storm": "Storm"}
 
 
 def write_strings(levels):
@@ -308,6 +340,18 @@ def write_strings(levels):
         lines[-1] += ","
 
 
+CAMPAIGN_FILE = os.path.join(CONFIGS, "levels", "campaign.json")
+GENERATED_PREFIX = "cfg.level.gen."
+
+
+def update_campaign(generated_ids):
+    """Keeps the hand-made campaign entries and replaces the generated tail."""
+    with open(CAMPAIGN_FILE, encoding="utf-8") as f:
+        levels = [lv for lv in json.load(f)["levels"] if not lv.startswith(GENERATED_PREFIX)]
+    with open(CAMPAIGN_FILE, "w", newline="\n") as f:
+        f.write(json.dumps({"levels": levels + generated_ids}, indent="\t") + "\n")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--seed", type=int, default=1)
@@ -333,8 +377,7 @@ def main():
         print("%s  %-6s %-8s tier %d  %dx%d  build %d  %s" % (name, plan[0], plan[1], plan[2], len(level["rows"]), len(level["rows"][0]), level["gen_build"], level["name"]))
     if args.strings:
         write_strings(made)
-    with open(os.path.join(args.out, "campaign_generated.json"), "w", newline="\n") as f:
-        f.write(json.dumps({"levels": ids}, indent="\t") + "\n")
+    update_campaign(ids)
     with open(os.path.join(args.out, "registry_snippet.txt"), "w", newline="\n") as f:
         f.write("\n".join(snippet) + "\n")
 

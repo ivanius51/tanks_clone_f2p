@@ -9,3 +9,8 @@
 		"cfg.level.gen.9": "configs/levels/generated/gen_09.json",
 		"cfg.level.gen.10": "configs/levels/generated/gen_10.json",
 		"cfg.level.gen.11": "configs/levels/generated/gen_11.json",
+		"cfg.level.gen.12": "configs/levels/generated/gen_12.json",
+		"cfg.level.gen.13": "configs/levels/generated/gen_13.json",
+		"cfg.level.gen.14": "configs/levels/generated/gen_14.json",
+		"cfg.level.gen.15": "configs/levels/generated/gen_15.json",
+		"cfg.level.gen.16": "configs/levels/generated/gen_16.json",

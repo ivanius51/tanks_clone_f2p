@@ -349,5 +349,10 @@
 	"GEN_08_SNOW_NIGHT": "Level G8: Snow, Night",
 	"GEN_09_CITY_SUNSET": "Level G9: City, Sunset",
 	"GEN_10_CITY_NIGHT": "Level G10: City, Night",
-	"GEN_11_CITY_SUNRISE": "Level G11: City, Sunrise"
+	"GEN_11_CITY_SUNRISE": "Level G11: City, Sunrise",
+	"GEN_12_FIELD_SPRING": "Level G12: Fields, Spring",
+	"GEN_13_SAND_SUMMER": "Level G13: Sands, Summer",
+	"GEN_14_DIRT_AUTUMN": "Level G14: Dirt Roads, Autumn",
+	"GEN_15_SNOW_WINTER": "Level G15: Snow, Winter",
+	"GEN_16_CITY_STORM": "Level G16: City, Storm"
 }

@@ -2,6 +2,7 @@
 #include "tests/UnitTests.h"
 
 #include <algorithm>
+#include <fstream>
 #include <atomic>
 #include <chrono>
 #include <cmath>
@@ -394,6 +395,19 @@ namespace
 			InContext.Expect(Plain.SplitInto.IsEmpty() && Plain.SplitCount == 0, "does not split");
 			InContext.Expect(Plain.Weapons.Size() == 1 && Plain.Weapons[0].BulletConfig == PathOf(ids::configs::Bullet, model::ResourceKind::Config), "one default cannon");
 			InContext.Expect(Plain.Abilities.Size() == 1 && Plain.Abilities[0].Type == "Shoot", "the tank just shoots");
+		});
+
+		InSuite.Add("Levels: a level keeps its light and writes it back", [](TestContext& InContext)
+		{
+			const auto Lit = JsonConfigNode::Parse(R"({
+				"rows": ["P.E", "..."], "light": { "azimuth_deg": 200, "elevation_deg": 20 },
+				"enemies": {"total": 1, "max_alive": 1, "spawn_interval": 1.0, "types": ["Basic"]}
+			})", "test");
+			LevelData Level;
+			InContext.Expect(LevelDataLoader::ReadLevel(*Lit, Level), "a lit level is read");
+			InContext.Expect(Level.Extra.IsObject() && Level.Extra.Get("light").IsObject(), "the light block is kept");
+			InContext.ExpectNear(Level.Extra.Get("light").GetFloat("elevation_deg", 0.0f), 20.0f, 0.001f, "elevation");
+			InContext.Expect(LevelLoader::ToJson(Level).find("azimuth_deg") != std::string::npos, "the light is written back");
 		});
 
 		InSuite.Add("Levels: a level is read from its config", [](TestContext& InContext)
@@ -4470,7 +4484,20 @@ namespace
 				InContext.Expect(LevelDataLoader::ReadLevel(GameContext::Get<ConfigReader>().GetConfig(Id), Level), Id + " reads");
 				std::string Text = cocos2d::FileUtils::getInstance()->getStringFromFile(Id);
 				Text.erase(std::remove(Text.begin(), Text.end(), '\r'), Text.end());
-				InContext.Expect(Text == LevelDataLoader::WriteLevel(Level), Id + " is written exactly as the editor would save it");
+				const std::string Written = LevelDataLoader::WriteLevel(Level);
+				std::string FirstDifference;
+				if ( Text != Written )
+				{
+					std::size_t Position = 0;
+					while ( Position < Text.size() && Position < Written.size() && Text[Position] == Written[Position] )
+					{
+						++Position;
+					}
+					const std::size_t LineStart = Written.rfind('\n', Position == 0 ? 0 : Position - 1);
+					const std::size_t LineBegin = LineStart == std::string::npos ? 0 : LineStart + 1;
+					FirstDifference = " (editor writes: " + Written.substr(LineBegin, Written.find('\n', LineBegin) - LineBegin) + ")";
+				}
+				InContext.Expect(Text == Written, Id + " is written exactly as the editor would save it" + FirstDifference);
 			}
 		});
 

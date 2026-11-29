@@ -53,12 +53,12 @@
 		"..................................",
 		".................................."
 	],
-	"spawners": {"E": {"enemies": ["Mortar", "ShieldBearer"]}},
+	"spawners": { "E": { "enemies": ["Mortar", "ShieldBearer"] } },
 	"waves": [
-		{"delay": 2.2, "max_alive": 6, "interval": 2.0, "spawns": [{"spawner": "E", "count": 11}]},
-		{"delay": 2.2, "max_alive": 7, "interval": 1.8, "spawns": [{"spawner": "E", "count": 14}]},
-		{"delay": 2.2, "max_alive": 8, "interval": 1.6, "spawns": [{"spawner": "E", "count": 17}]}
+		{ "delay": 2.2, "max_alive": 6, "interval": 2.0, "spawns": [{ "spawner": "E", "count": 11 }] },
+		{ "delay": 2.2, "max_alive": 7, "interval": 1.8, "spawns": [{ "spawner": "E", "count": 14 }] },
+		{ "delay": 2.2, "max_alive": 8, "interval": 1.6, "spawns": [{ "spawner": "E", "count": 17 }] }
 	],
-	"grade": [255, 150, 110],
-	"gen_build": 1
+	"gen_build": 1,
+	"grade": [255, 150, 110]
 }

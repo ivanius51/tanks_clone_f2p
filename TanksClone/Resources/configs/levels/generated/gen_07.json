@@ -41,11 +41,11 @@
 		"..........................",
 		".........................."
 	],
-	"spawners": {"E": {"enemies": ["Fast", "Heavy", "Ram", "ShieldBearer"]}},
+	"spawners": { "E": { "enemies": ["Fast", "Heavy", "Ram", "ShieldBearer"] } },
 	"waves": [
-		{"delay": 2.4, "max_alive": 5, "interval": 2.2, "spawns": [{"spawner": "E", "count": 10}]},
-		{"delay": 2.4, "max_alive": 6, "interval": 2.0, "spawns": [{"spawner": "E", "count": 13}]},
-		{"delay": 2.4, "max_alive": 7, "interval": 1.9, "spawns": [{"spawner": "E", "count": 16}]}
+		{ "delay": 2.4, "max_alive": 5, "interval": 2.2, "spawns": [{ "spawner": "E", "count": 10 }] },
+		{ "delay": 2.4, "max_alive": 6, "interval": 2.0, "spawns": [{ "spawner": "E", "count": 13 }] },
+		{ "delay": 2.4, "max_alive": 7, "interval": 1.9, "spawns": [{ "spawner": "E", "count": 16 }] }
 	],
 	"gen_build": 0
 }

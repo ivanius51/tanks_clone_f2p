@@ -11,6 +11,7 @@
 #include "core/DataConverter.h"
 #include "core/GameConstants.h"
 #include "core/GameContext.h"
+#include "core/JsonConfigNode.h"
 #include "core/ResourceIds.h"
 #include "game/EventReport.h"
 #include "game/GradeLayer.h"
@@ -67,6 +68,19 @@ namespace game::view::cocos
 
 namespace
 {
+	void ApplyLevelLook(const LevelData& InLevel, const std::string& InTileset)
+	{
+		DepthLook& Depth = GameContext::Get<DepthLook>();
+		Depth.SetLevelTileset(InTileset, InLevel.Grade);
+		const model::JsonValue& LightValue = InLevel.Extra.IsObject() ? InLevel.Extra.Get("light") : InLevel.Extra;
+		if ( !LightValue.IsObject() )
+		{
+			return;
+		}
+		const JsonConfigNode LightNode{ LightValue, "level light" };
+		Depth.SetLevelLight(&LightNode);
+	}
+
 	std::string FormatTuneValue(const float InValue)
 	{
 		char Buffer[16];
@@ -272,6 +286,7 @@ bool GameScene::init(const int InLevelIndex, const Origin InOrigin, const LevelD
 		}
 	}
 	Tileset = Manifest.GetTilesetName(Level.Tileset);
+	ApplyLevelLook(Level, Tileset);
 
 	Playfield = cocos2d::Rect(0, 0, Level.GetColumnCount() * TileSize, Level.GetRowCount() * TileSize);
 	if ( !bTestRun )
@@ -317,7 +332,6 @@ bool GameScene::init(const int InLevelIndex, const Origin InOrigin, const LevelD
 		WallMerge->SetShadowParent(ShadowLayer);
 		World->addChild(WallMerge, view::cocos::GetZOrder(model::RenderLayer::Walls));
 	}
-	GameContext::Get<DepthLook>().SetLevelTileset(Tileset, Level.Grade);
 	World->addChild(GradeLayer::Create(*PlayClip, Playfield.size), view::cocos::GetZOrder(model::RenderLayer::Grade));
 	GameContext::Get<model::GameEvents>().Clear();
 	GameContext::Get<model::Scheduler>().Clear();
