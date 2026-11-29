@@ -13,6 +13,7 @@
 #include "game/LevelLoader.h"
 #include "game/SceneScript.h"
 #include "model/DropRoller.h"
+#include "model/LightFeatures.h"
 #include "model/MapCamera.h"
 #include "model/ResourceId.h"
 #include "scenes/TypedScene.h"
@@ -94,6 +95,7 @@ private:
 	void RefreshGraphicsQuality();
 	void BuildTileDebugPanel();
 	void BuildLightDebugPanel();
+	void RefreshLightFeatureButtons();
 	void ApplyTuning();
 	TileMergeView* CreateFloorMerge(const model::TileMergeSettings& InSettings, unsigned InSeed) const;
 	GameObject* SpawnWall(const model::ResourceId& InConfig, const cocos2d::Vec2& InPosition);
@@ -142,6 +144,9 @@ private:
 	TileMergeView* FloorMerge = nullptr;
 	LayoutWidget* TileDebugPanel = nullptr;
 	LayoutWidget* LightDebugPanel = nullptr;
+	TArray<LayoutWidget*> LightClassItems;
+	TArray<LayoutWidget*> LightFeatureItems;
+	model::LitClass LightEditClass = model::LitClass::Tank;
 	model::TileMergeSettings TuneSettings;
 	bool bTuneReady = false;
 	cocos2d::ClippingRectangleNode* PlayClip = nullptr;

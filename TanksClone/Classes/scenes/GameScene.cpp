@@ -37,6 +37,7 @@
 #include "services/AudioManager.h"
 #include "services/ConfigRefs.h"
 #include "services/DepthLook.h"
+#include "model/LightFeatureTable.h"
 #include "services/GroundManager.h"
 #include "services/LevelLegendManager.h"
 #include "services/HoverManager.h"
@@ -700,6 +701,8 @@ void GameScene::BuildLightDebugPanel()
 	{
 		LightDebugPanel->removeFromParent();
 		LightDebugPanel = nullptr;
+		LightClassItems.Clear();
+		LightFeatureItems.Clear();
 		return;
 	}
 	struct Row
@@ -724,8 +727,38 @@ void GameScene::BuildLightDebugPanel()
 		{ "shadow opacity", 0.0f, 1.0f, [](const model::DepthLookSettings& S) { return S.GetLight().GetShadowOpacity(); }, [](model::DepthLookSettings& S, const float V) { S.GetLight().SetShadowOpacity(V); } },
 	};
 	DepthLook& Depth = GameContext::Get<DepthLook>();
-	LightDebugPanel = WidgetFactory::Create(ids::widgets::TileMergeDebug);
+	LightDebugPanel = WidgetFactory::Create(ids::widgets::LightDebug);
 	LightDebugPanel->SetText("title", "Lighting (F6 closes)");
+	LightDebugPanel->SetText("classes_title", "Object class");
+	LightClassItems = LightDebugPanel->SetListCount("classes", model::LitClassCount);
+	for ( int ClassIndex = 0; ClassIndex < model::LitClassCount; ++ClassIndex )
+	{
+		LightClassItems[ClassIndex]->SetClickHandler([this, ClassIndex]()
+		{
+			LightEditClass = static_cast<model::LitClass>(ClassIndex);
+			RefreshLightFeatureButtons();
+		});
+	}
+	LightFeatureItems = LightDebugPanel->SetListCount("features", model::LightFeatureRows.size());
+	for ( std::size_t FeatureIndex = 0; FeatureIndex < model::LightFeatureRows.size(); ++FeatureIndex )
+	{
+		LightFeatureItems[FeatureIndex]->SetClickHandler([this, FeatureIndex]()
+		{
+			model::DepthLookSettings& Settings = GameContext::Get<DepthLook>().EditSettings();
+			model::LightFeatures& Features = Settings.EditClassFeatures(LightEditClass);
+			const model::LightFeatureRow& Row = model::LightFeatureRows[FeatureIndex];
+			model::SetLightFeature(Features, Row, !model::GetLightFeature(Features, Row));
+			if ( !bTuneReady )
+			{
+				TuneSettings = LoadTileMergeSettings();
+				bTuneReady = true;
+			}
+			Settings.ApplyToWalls(TuneSettings);
+			ApplyTuning();
+			RefreshLightFeatureButtons();
+		});
+	}
+	RefreshLightFeatureButtons();
 	const TArray<LayoutWidget*> Items = LightDebugPanel->SetListCount("rows", std::size(Rows));
 	for ( std::size_t Index = 0; Index < Items.Size(); ++Index )
 	{
@@ -754,6 +787,21 @@ void GameScene::BuildLightDebugPanel()
 	const cocos2d::Size Visible = cocos2d::Director::getInstance()->getVisibleSize();
 	LightDebugPanel->setPosition(Origin + cocos2d::Vec2(Visible.width * AiDebugPanelX + LightDebugPanel->getContentSize().width / 2, Visible.height * AiDebugPanelY - LightDebugPanel->getContentSize().height / 2));
 	addChild(LightDebugPanel, ZHud + 2);
+}
+
+void GameScene::RefreshLightFeatureButtons()
+{
+	for ( int ClassIndex = 0; ClassIndex < model::LitClassCount; ++ClassIndex )
+	{
+		const bool bSelected = ClassIndex == static_cast<int>(LightEditClass);
+		LightClassItems[ClassIndex]->SetText("text", std::string(bSelected ? "> " : "  ") + model::GetLitClassCaption(static_cast<model::LitClass>(ClassIndex)));
+	}
+	const model::LightFeatures& Features = GameContext::Get<DepthLook>().GetSettings().GetClassFeatures(LightEditClass);
+	for ( std::size_t FeatureIndex = 0; FeatureIndex < model::LightFeatureRows.size(); ++FeatureIndex )
+	{
+		const model::LightFeatureRow& Row = model::LightFeatureRows[FeatureIndex];
+		LightFeatureItems[FeatureIndex]->SetText("text", std::string(Row.Caption) + ": " + (model::GetLightFeature(Features, Row) ? "on" : "off"));
+	}
 }
 
 model::TileMergeSettings GameScene::LoadTileMergeSettings() const

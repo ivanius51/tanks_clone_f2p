@@ -49,6 +49,8 @@ public:
 	/** The terms an object class takes now: what its profile allows and the graphics quality allows. */
 	LightFeatures GetFeatures(LitClass InClass) const { return ClassFeatures[static_cast<size_t>(InClass)] & QualityFeatures; }
 	LightFeatures& EditClassFeatures(LitClass InClass) { return ClassFeatures[static_cast<size_t>(InClass)]; }
+	/** The class profile alone, before the graphics quality limits it. */
+	const LightFeatures& GetClassFeatures(LitClass InClass) const { return ClassFeatures[static_cast<size_t>(InClass)]; }
 
 private:
 	ViewCamera Camera;

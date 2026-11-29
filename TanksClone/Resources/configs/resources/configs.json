@@ -119,6 +119,7 @@
 		"cfg.widget.settings_desc": "configs/ui/widgets/settings_desc.json",
 		"cfg.widget.settings_panel": "configs/ui/widgets/settings_panel.json",
 		"cfg.widget.tile_merge_debug": "configs/ui/widgets/tile_merge_debug.json",
+		"cfg.widget.light_debug": "configs/ui/widgets/light_debug.json",
 		"cfg.widget.main_menu": "configs/ui/widgets/main_menu.json",
 		"cfg.widget.main_menu_panel": "configs/ui/widgets/main_menu_panel.json",
 		"cfg.widget.main_menu_side": "configs/ui/widgets/main_menu_side.json",
