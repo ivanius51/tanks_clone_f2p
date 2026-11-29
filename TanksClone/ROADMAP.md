@@ -223,7 +223,7 @@ Problems: the turret shadow falls straight down while the hull and walls fall do
 ### Quality, tools, cleanup
 18. ~~Art styles: `pixel_art` and `classic` keep everything off; `look_3d` on. Quality: shadow layer resolution and softness, light shader from High, normal maps from Ultra.~~ Done: styles in display.json; the quality options (`shadow_layer_scale`, `light_shader`, `normal_maps`) in depth_look.json; the light shader is on at every level for now (it is cheap; the flag stays for slow devices).
 19. ~~Debug panel sliders (F6, `GameScene`) for pitch, azimuth, elevation, ambient, highlight, rim, edge dark, bump, shadow opacity; a "Lighting" gallery (`lighting_gallery.json`) turning the light through four azimuths with a caption; Display-settings previews update.~~ Done.
-20. Generators: `gen_turrets.py` / tank and wall generators write height or normal maps for step 14 (SD and HD).
+20. ~~Generators write normal maps for step 14 (SD and HD).~~ Done: `tools/gen_normal_maps.py` derives a normal map per tank and wall sprite from its silhouette (soft dome from two blurs of the alpha, plus a little brightness relief); other frames of those atlases are flat, so `pack_atlases.py [--hd] --normals` packs `<atlas>_n.png` with the same layout as the colour atlas. Not yet sampled by the shader (needs a second texture bound per atlas on Ultra, `normal_maps`).
 21. Remove the old keys (`tilt.squash/wall/turret_raise/turret_shadow*`, `global_shadow`, `tank_shadow`, `side_face_px`, `edge_light`) and their fields once every consumer is switched; history entry with screenshots and a clip.
 
 ### Wall heights (idea from 2026-11-28)

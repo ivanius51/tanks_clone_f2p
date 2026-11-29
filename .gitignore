@@ -364,3 +364,7 @@ test_report*.txt
 TanksClone/build/
 /TanksClone/cocos2d_3.17.1/
 /TanksClone/libs/
+
+# Normal map sources: regenerate with tools/gen_normal_maps.py
+TanksClone/art_n/
+TanksClone/art_hd_n/

@@ -44,7 +44,8 @@ elapsed time and the test counter fills in when the game flushes its report.
 | `gen_upgrade_art.py` | Draws the upgrade screen blueprint art into `art\abilities\` and `art_hd\abilities\` (pack the atlases after). |
 | `clang_check.py` | Strict compile check with clang-cl (syntax and extra warnings, no linking); must report 0 problems. |
 | `gen_app_icons.py` | Writes the application icon into every platform project (run after the art is generated). |
-| `pack_atlases.py` | Packs `art\` into sprite atlases in `Resources\textures\` (`--hd`: `art_hd\` into `textures_hd\`; `--check`: only verify they are up to date). |
+| `pack_atlases.py` | Packs `art\` into sprite atlases in `Resources\textures\` (`--hd`: `art_hd\` into `textures_hd\`; `--normals`: pack the normal maps into `<atlas>_n.png`; `--check`: only verify they are up to date). |
+| `gen_normal_maps.py` | Writes a normal map per tank and wall sprite (`art_n\`, `--hd`: `art_hd_n\`, git-ignored); pack them with `pack_atlases.py --normals`. |
 | `check_tileable.py` | Checks that ground tiles are seamless. |
 | `pngio.py` | Minimal PNG reader/writer shared by the Python tools; a module, not run directly. |
 

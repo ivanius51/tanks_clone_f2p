@@ -8,7 +8,9 @@ Tilesets share frame names (every tileset has "wall_brick"), so their frames get
     art/tilesets/desert/wall_brick.png  -> frame "desert/wall_brick"
 Frame names must be unique across all atlases: the sprite frame cache is shared.
 
-Usage: python tools/pack_atlases.py [--hd] [--check]
+Usage: python tools/pack_atlases.py [--hd] [--normals] [--check]
+    --normals pack the normal maps (tools/gen_normal_maps.py: art_n/ or, with --hd, art_hd_n/) into <atlas>_n.png beside
+              each atlas; same frame names and sizes, so the layout is identical and the plist is shared
     --hd      pack the HD set: art_hd/ -> Resources/textures_hd/ (the SD atlases are left untouched)
     --check   only verify that the atlases are up to date (exit code 1 if not)
 """
@@ -21,7 +23,8 @@ import pngio  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HD = "--hd" in sys.argv
-ART = os.path.join(ROOT, "art_hd" if HD else "art")
+NORMALS = "--normals" in sys.argv
+ART = os.path.join(ROOT, ("art_hd" if HD else "art") + ("_n" if NORMALS else ""))
 OUTPUT = os.path.join(ROOT, "Resources", "textures_hd" if HD else "textures")
 SKIPPED = {"app"}
 PREFIXED = {"tilesets"}
@@ -136,6 +139,8 @@ def build(relative, folder):
 
     target = os.path.join(OUTPUT, *relative.split("/"))
     texture_name = os.path.basename(target) + ".png"
+    if NORMALS:
+        return target, pngio.encode(sheet), None
     return target, pngio.encode(sheet), plist_text(frames, placed, texture_name, (sheet.width, sheet.height))
 
 
@@ -161,18 +166,20 @@ def main():
 
     for relative, folder in find_atlas_folders():
         target, png, plist = build(relative, folder)
-        plist_bytes = plist.encode("utf-8")
-        if read_bytes(target + ".png") == png and read_bytes(target + ".plist") == plist_bytes:
+        suffix = "_n" if NORMALS else ""
+        plist_bytes = None if NORMALS else plist.encode("utf-8")
+        if read_bytes(target + suffix + ".png") == png and (NORMALS or read_bytes(target + ".plist") == plist_bytes):
             continue
         if check_only:
             stale.append(relative)
             continue
         os.makedirs(os.path.dirname(target), exist_ok=True)
-        with open(target + ".png", "wb") as file:
+        with open(target + suffix + ".png", "wb") as file:
             file.write(png)
-        with open(target + ".plist", "wb") as file:
-            file.write(plist_bytes)
-        print("packed", os.path.relpath(target, ROOT) + ".plist")
+        if not NORMALS:
+            with open(target + ".plist", "wb") as file:
+                file.write(plist_bytes)
+        print("packed", os.path.relpath(target, ROOT) + (suffix + ".png" if NORMALS else ".plist"))
 
     if check_only and stale:
         print("out of date atlases (run tools/pack_atlases.py):", ", ".join(stale))
