@@ -12,7 +12,8 @@
 		"highlight": [255, 250, 235],
 		"highlight_strength": 0.3,
 		"rim_px": 1.5,
-		"edge_dark": 0.3
+		"edge_dark": 0.3,
+		"bump_strength": 1.5
 	},
 	"heights": {
 		"walls": { "brick": 0.8, "stone": 0.8, "wood": 0.8, "water": 0.0, "forest": 0.0, "dirt": 0.0, "road": 0.0 },
@@ -28,8 +29,8 @@
 		"tilt": { "turret": true, "wreck": true, "bullet": true, "bonus": true, "mine": true, "crate": true }
 	},
 	"quality": {
-		"low": { "shadow_layer_scale": 0.5, "light_shader": false, "normal_maps": false },
-		"middle": { "shadow_layer_scale": 0.5, "light_shader": false, "normal_maps": false },
+		"low": { "shadow_layer_scale": 0.5, "light_shader": true, "normal_maps": false },
+		"middle": { "shadow_layer_scale": 0.5, "light_shader": true, "normal_maps": false },
 		"high": { "shadow_layer_scale": 1.0, "light_shader": true, "normal_maps": false },
 		"ultra": { "shadow_layer_scale": 1.0, "light_shader": true, "normal_maps": true }
 	}

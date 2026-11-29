@@ -24,16 +24,18 @@ varying vec2 v_texCoord;
 uniform vec2 u_lightStep;
 uniform vec3 u_ambient;
 uniform vec4 u_highlight;
-uniform float u_edgeDark;
+uniform vec2 u_edge;
+const vec3 Luma = vec3(0.299, 0.587, 0.114);
 void main()
 {
 	vec4 Texel = texture2D(CC_Texture0, v_texCoord);
-	float Toward = texture2D(CC_Texture0, v_texCoord + u_lightStep).a;
-	float Away = texture2D(CC_Texture0, v_texCoord - u_lightStep).a;
-	float Rim = clamp(Texel.a - Toward, 0.0, 1.0);
-	float Dark = clamp(Texel.a - Away, 0.0, 1.0);
+	vec4 Toward = texture2D(CC_Texture0, v_texCoord + u_lightStep);
+	vec4 Away = texture2D(CC_Texture0, v_texCoord - u_lightStep);
+	float Rim = clamp(Texel.a - Toward.a, 0.0, 1.0);
+	float Dark = clamp(Texel.a - Away.a, 0.0, 1.0);
+	float Bump = dot(Away.rgb - Toward.rgb, Luma) * Toward.a * Away.a;
 	vec3 Lit = mix(Texel.rgb * u_ambient, u_highlight.rgb * Texel.a, Rim * u_highlight.a);
-	Lit *= 1.0 - Dark * u_edgeDark;
+	Lit *= clamp(1.0 - Dark * u_edge.x + Bump * u_edge.y, 0.0, 2.0);
 	gl_FragColor = v_fragmentColor * vec4(Lit, Texel.a);
 }
 )";
@@ -141,7 +143,7 @@ void SpriteLight::SetUniforms(const FLitState& InLit) const
 	InLit.State->setUniformVec3("u_ambient", ToVec3(Light.GetAmbient()));
 	const cocos2d::Vec3 Highlight = ToVec3(Light.GetHighlight());
 	InLit.State->setUniformVec4("u_highlight", cocos2d::Vec4(Highlight.x, Highlight.y, Highlight.z, Light.GetHighlightStrength()));
-	InLit.State->setUniformFloat("u_edgeDark", Light.GetEdgeDark());
+	InLit.State->setUniformVec2("u_edge", cocos2d::Vec2(Light.GetEdgeDark(), Light.GetBumpStrength()));
 }
 
 void SpriteLight::RefreshIfChanged()

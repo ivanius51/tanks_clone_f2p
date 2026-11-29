@@ -32,6 +32,8 @@ public:
 	float GetHighlightStrength() const { return HighlightStrength; }
 	float GetRimPx() const { return RimPx; }
 	float GetEdgeDark() const { return EdgeDark; }
+	/** How much the sprite light treats texture brightness as height (a bump without a height map). */
+	float GetBumpStrength() const { return BumpStrength; }
 	/** The light direction in the texture of a sprite turned clockwise by InRotationDeg (texture V grows downward). */
 	Vec2f GetTextureDirection(float InRotationDeg) const;
 
@@ -49,5 +51,6 @@ private:
 	float HighlightStrength = 0.3f;
 	float RimPx = 1.5f;
 	float EdgeDark = 0.3f;
+	float BumpStrength = 1.5f;
 };
 } // namespace game::model
