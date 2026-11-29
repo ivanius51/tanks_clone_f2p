@@ -73,7 +73,6 @@ public:
 	static constexpr float MaxShadowOffsetPx = 64.0f;
 	static constexpr float MaxShadowLengthPx = 64.0f;
 	static constexpr float TexturePixelsPerTile = 64.0f;
-	static constexpr float LayerPx = 16.0f;
 	/** The shadow's reach in texture pixels: right and down, negative toward the left and up. */
 	float GetShadowOffsetPx() const { return ShadowOffsetPx; }
 	void SetShadowOffsetPx(float InPixels);
