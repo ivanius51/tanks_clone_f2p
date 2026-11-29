@@ -118,6 +118,7 @@ namespace
 		std::chrono::steady_clock::time_point CrowdLastTick;
 		int CrowdFrames{ 0 };
 		double CrowdWorstFrameMs{ 0.0 };
+		double CrowdStepMs{ 0.0 }; // the part of the frames spent in fixed steps; the rest is drawing
 		bool bPrepared = false; // the case's start conditions are applied to the new player's tank
 		TMap<std::pair<const GameObject*, const GameObject*>, float> Overlaps; // how long each pair has overlapped
 		float WorstOverlap = 0.0f;
@@ -373,6 +374,8 @@ namespace
 	// Measures how long every pair of tanks has been inside each other without a break.
 	void TrackFrameTime()
 	{
+		// Without it the GPU's share of a frame is hidden behind the driver's queue.
+		glFinish();
 		const std::chrono::steady_clock::time_point Now = std::chrono::steady_clock::now();
 		const double FrameMs = std::chrono::duration<double, std::milli>(Now - GState.CrowdLastTick).count();
 		GState.CrowdLastTick = Now;
@@ -625,6 +628,7 @@ namespace
 		}
 		// The engine's own update of the next frame then moves nothing: only the fixed steps advance the game.
 		Scheduler->setTimeScale(GState.Stepper ? 0.0f : 1.0f);
+		GState.CrowdStepMs += std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - Start).count();
 	}
 
 	void RunAudioThenExit()
@@ -736,6 +740,8 @@ namespace
 					const double AverageMs = TotalMs / GState.CrowdFrames;
 					Result.Notes.PushBack(cocos2d::StringUtils::format("speed: %d frames in %.0f ms; average %.3f ms per frame (%.0f ms per 1000 frames, %.0f fps), worst frame %.2f ms",
 						GState.CrowdFrames, TotalMs, AverageMs, AverageMs * 1000.0, 1000.0 / std::max(AverageMs, 0.0001), GState.CrowdWorstFrameMs));
+					Result.Notes.PushBack(cocos2d::StringUtils::format("split: %.3f ms per frame in fixed steps, %.3f ms drawing, engine and buffer swap (GPU finished)",
+						GState.CrowdStepMs / GState.CrowdFrames, (TotalMs - GState.CrowdStepMs) / GState.CrowdFrames));
 				}
 				if ( AllocationCounter::IsEnabled() )
 				{
@@ -879,6 +885,7 @@ namespace
 					GState.CrowdLastTick = GState.CrowdStartTime;
 					GState.CrowdFrames = 0;
 					GState.CrowdWorstFrameMs = 0.0;
+					GState.CrowdStepMs = 0.0;
 				}
 			}
 			if ( Player->GetVisualNode() && Player->GetVisualNode()->getPositionY() > WallLineY() + TileSize / 2 )

@@ -45,6 +45,7 @@ private:
 	struct FLitState
 	{
 		cocos2d::Texture2D* Texture = nullptr;
+		cocos2d::Texture2D* NormalTexture = nullptr;
 		cocos2d::GLProgramState* State = nullptr;
 		int Bucket = 0;
 	};

@@ -1,6 +1,8 @@
 #include "services/SpriteLight.h"
 
 #include <cmath>
+#include <string>
+#include <string_view>
 
 #include "cocos2d.h"
 
@@ -14,6 +16,9 @@ namespace
 	constexpr float FullTurnDeg = 360.0f;
 	constexpr float ColorScale = 1.0f / 255.0f;
 	constexpr std::size_t MaxCachedStates = 512;
+	constexpr float DegToRad = 3.14159265f / 180.0f;
+	constexpr std::string_view ColorSuffix = ".png";
+	constexpr std::string_view NormalSuffix = "_n.png";
 
 	const char* const LitVertex = R"(
 attribute vec4 a_position;
@@ -50,6 +55,9 @@ uniform vec2 u_lightStep;
 uniform vec3 u_ambient;
 uniform vec4 u_highlight;
 uniform vec2 u_edge;
+uniform sampler2D u_normals;
+uniform vec3 u_light;
+uniform vec3 u_normalMode;
 const vec3 Luma = vec3(0.299, 0.587, 0.114);
 void main()
 {
@@ -61,6 +69,13 @@ void main()
 	float Bump = dot(Away.rgb - Toward.rgb, Luma) * Toward.a * Away.a;
 	vec3 Lit = mix(Texel.rgb * u_ambient, u_highlight.rgb * Texel.a, Rim * u_highlight.a);
 	Lit *= clamp(1.0 - Dark * u_edge.x + Bump * u_edge.y, 0.0, 2.0);
+	if (u_normalMode.z > 0.5)
+	{
+		vec3 Normal = texture2D(u_normals, v_texCoord).rgb * 2.0 - 1.0;
+		float Shade = dot(Normal, u_light) - u_light.z;
+		Lit = Texel.rgb * u_ambient * clamp(1.0 + Shade * u_normalMode.x, 0.0, 2.0);
+		Lit = mix(Lit, u_highlight.rgb * Texel.a, clamp(Shade, 0.0, 1.0) * u_highlight.a * u_normalMode.y);
+	}
 	vec3 Glow = vec3(0.0);
 	for (int Index = 0; Index < 4; ++Index)
 	{
@@ -76,6 +91,18 @@ void main()
 	cocos2d::Vec3 ToVec3(const model::Color InColor)
 	{
 		return { InColor.R * ColorScale, InColor.G * ColorScale, InColor.B * ColorScale };
+	}
+
+	cocos2d::Texture2D* LoadNormalTexture(cocos2d::Texture2D& InTexture)
+	{
+		cocos2d::TextureCache* const Cache = cocos2d::Director::getInstance()->getTextureCache();
+		std::string Path = Cache->getTextureFilePath(&InTexture);
+		if ( Path.size() <= ColorSuffix.size() || Path.compare(Path.size() - ColorSuffix.size(), ColorSuffix.size(), ColorSuffix) != 0 )
+		{
+			return nullptr;
+		}
+		Path.replace(Path.size() - ColorSuffix.size(), ColorSuffix.size(), NormalSuffix);
+		return cocos2d::FileUtils::getInstance()->isFileExist(Path) ? Cache->addImage(Path) : nullptr;
 	}
 
 	std::uint64_t MakeKey(const cocos2d::Texture2D& InTexture, const int InBucket)
@@ -157,12 +184,19 @@ cocos2d::GLProgramState* SpriteLight::FindOrMake(cocos2d::Texture2D& InTexture, 
 	Lit.Bucket = InBucket;
 	InTexture.retain();
 	Lit.State->retain();
+	Lit.NormalTexture = LoadNormalTexture(InTexture);
+	if ( Lit.NormalTexture )
+	{
+		Lit.NormalTexture->retain();
+		Lit.State->setUniformTexture("u_normals", Lit.NormalTexture);
+	}
 	SetUniforms(Lit);
 	SetFlashUniforms(*Lit.State);
 	if ( FLitState* const Stale = States.Find(Key) )
 	{
 		Stale->Texture->release();
 		Stale->State->release();
+		CC_SAFE_RELEASE(Stale->NormalTexture);
 	}
 	States.InsertOrAssign(Key, Lit);
 	return Lit.State;
@@ -180,6 +214,10 @@ void SpriteLight::SetUniforms(const FLitState& InLit) const
 	const cocos2d::Vec3 Highlight = ToVec3(Light.GetHighlight());
 	InLit.State->setUniformVec4("u_highlight", cocos2d::Vec4(Highlight.x, Highlight.y, Highlight.z, Light.GetHighlightStrength()));
 	InLit.State->setUniformVec2("u_edge", cocos2d::Vec2(Light.GetEdgeDark(), Light.GetBumpStrength()));
+	const float Elevation = Light.GetElevationDeg() * DegToRad;
+	InLit.State->setUniformVec3("u_light", cocos2d::Vec3(Direction.X * std::cos(Elevation), Direction.Y * std::cos(Elevation), std::sin(Elevation)));
+	const bool bUseNormals = InLit.NormalTexture && Settings.IsNormalMapEnabled();
+	InLit.State->setUniformVec3("u_normalMode", cocos2d::Vec3(Light.GetBumpStrength(), Light.GetHighlightStrength(), bUseNormals ? 1.0f : 0.0f));
 }
 
 void SpriteLight::RefreshIfChanged()
@@ -235,6 +273,7 @@ void SpriteLight::Reset()
 	{
 		Entry.Value.Texture->release();
 		Entry.Value.State->release();
+		CC_SAFE_RELEASE(Entry.Value.NormalTexture);
 	}
 	States.Clear();
 }
