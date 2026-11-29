@@ -40,6 +40,7 @@ cocos2d::GLProgramState* MakeState(const std::string& InFragment)
 cocos2d::Texture2D* MakeTexture(const std::vector<std::uint8_t>& InPixels, const int InWidth, const int InHeight)
 {
 	cocos2d::Texture2D* const Texture = new cocos2d::Texture2D();
+	glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
 	Texture->initWithData(InPixels.data(), static_cast<ssize_t>(InPixels.size()), cocos2d::Texture2D::PixelFormat::RGBA8888, InWidth, InHeight, cocos2d::Size(static_cast<float>(InWidth), static_cast<float>(InHeight)));
 	const cocos2d::Texture2D::TexParams Params{ GL_NEAREST, GL_NEAREST, GL_CLAMP_TO_EDGE, GL_CLAMP_TO_EDGE };
 	Texture->setTexParameters(Params);
@@ -276,6 +277,8 @@ void TileMergeGpu::Upload(const model::TileMergeField& InField)
 			}
 		}
 	}
+	// The pitch of a 3-texel row is not a multiple of 8; the unpack alignment left by other uploads would read past the rows.
+	glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
 	FieldA->updateWithData(First.data(), 0, 0, Columns, Rows);
 	FieldB->updateWithData(Second.data(), 0, 0, Columns, Rows);
 }
