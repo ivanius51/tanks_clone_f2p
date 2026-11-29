@@ -18,8 +18,28 @@ SIZES = [(11,16),(14,20),(18,26),(24,34)]
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONFIGS = os.path.join(ROOT, "Resources", "configs")
 
-WALLS = set("#SWHX")      # block a tank (breakable ones too: the path check is strict)
-SOLID_GROUND = set("w")   # water
+
+
+def load_legend():
+    """Reads which characters block a tank from the game's own legend, so the check never drifts from the game."""
+    with open(os.path.join(CONFIGS, "levels", "legend.json"), encoding="utf-8") as f:
+        legend = json.load(f)
+    tiles, walls, solid_ground, props = set(), set(), set(), set()
+    for entry in legend["tiles"]:
+        chars = set(entry["tile"])
+        tiles |= chars
+        # breakable walls and props count as blocking: the guaranteed path never relies on shooting
+        if entry["role"] == "wall" or entry.get("pass") in ("blocked", "breakable"):
+            walls |= chars
+    ground = set()
+    for entry in legend["ground"]:
+        ground.add(entry["tile"])
+        if entry.get("blocks_movement"):
+            solid_ground.add(entry["tile"])
+    return tiles, ground, walls, solid_ground
+
+
+LEGEND_TILES, LEGEND_GROUND, WALLS, SOLID_GROUND = load_legend()
 
 # Grades multiply the world colour: day = none.
 GRADES = {
@@ -190,6 +210,12 @@ def check(rows, ground):
     flat = "".join(rows)
     if flat.count("P") != 1 or "E" not in flat:
         return "need exactly one P and a spawner"
+    unknown = set(flat) - LEGEND_TILES
+    if unknown:
+        return "tile not in legend: %s" % "".join(sorted(unknown))
+    unknown = set("".join(ground)) - LEGEND_GROUND - {"."}
+    if unknown:
+        return "ground not in legend: %s" % "".join(sorted(unknown))
     player = next((y, r.index("P")) for y, r in enumerate(rows) if "P" in r)
     seen = reachable_cells(rows, ground, player)
     open_cells = 0
