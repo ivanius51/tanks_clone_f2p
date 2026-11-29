@@ -54,6 +54,14 @@ void DepthLookSettings::ApplyLevelLight(const IConfigNode& InLight)
 	Light.Load(InLight);
 }
 
+void DepthLookSettings::SetGradeOverride(const std::optional<Color>& InGrade)
+{
+	if ( InGrade )
+	{
+		TilesetGrade = *InGrade;
+	}
+}
+
 Vec2f DepthLookSettings::GetScreenShadow(const float InHeight) const
 {
 	return Camera.ProjectGround(Light.GetShadowOffset(InHeight));

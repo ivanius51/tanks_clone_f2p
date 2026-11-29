@@ -30,6 +30,7 @@ void DepthLook::Reload(const model::GraphicsQuality InQuality)
 	Settings.Load(Root);
 	Settings.ApplyQuality(Root, InQuality);
 	Settings.SetTileset(LevelTileset);
+	Settings.SetGradeOverride(LevelGrade);
 	bLoaded = true;
 	++Revision;
 }
@@ -43,11 +44,13 @@ void DepthLook::SetLevelLight(const model::IConfigNode* const InLight)
 	}
 }
 
-void DepthLook::SetLevelTileset(const std::string_view InTileset)
+void DepthLook::SetLevelTileset(const std::string_view InTileset, const std::optional<model::Color>& InGrade)
 {
 	LevelTileset = InTileset;
+	LevelGrade = InGrade;
 	EnsureLoaded();
 	Settings.SetTileset(LevelTileset);
+	Settings.SetGradeOverride(LevelGrade);
 	++Revision;
 }
 

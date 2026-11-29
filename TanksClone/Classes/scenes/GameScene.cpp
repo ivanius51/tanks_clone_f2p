@@ -317,7 +317,7 @@ bool GameScene::init(const int InLevelIndex, const Origin InOrigin, const LevelD
 		WallMerge->SetShadowParent(ShadowLayer);
 		World->addChild(WallMerge, view::cocos::GetZOrder(model::RenderLayer::Walls));
 	}
-	GameContext::Get<DepthLook>().SetLevelTileset(Tileset);
+	GameContext::Get<DepthLook>().SetLevelTileset(Tileset, Level.Grade);
 	World->addChild(GradeLayer::Create(*PlayClip, Playfield.size), view::cocos::GetZOrder(model::RenderLayer::Grade));
 	GameContext::Get<model::GameEvents>().Clear();
 	GameContext::Get<model::Scheduler>().Clear();

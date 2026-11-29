@@ -1,6 +1,7 @@
 #pragma once
 
 #include <map>
+#include <optional>
 #include <string>
 
 #include "core/ObjectEnums.h"
@@ -76,6 +77,8 @@ struct LevelData
 	std::string Name;
 	std::string Music;
 	std::string Tileset;
+	/** Replaces the tileset's world grade (a night level); keys the loader does not know stay in Extra. */
+	std::optional<model::Color> Grade;
 	TArray<std::string> Rows;
 	TArray<std::string> Ground;    // optional floor rows (roads), same size as Rows; empty = plain ground
 

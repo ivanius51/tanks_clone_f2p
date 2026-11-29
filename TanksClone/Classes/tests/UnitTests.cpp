@@ -6375,7 +6375,7 @@ namespace
 				InContext.Expect(Path.find("spawned") == std::string::npos, "not a spawnable enemy: " + Path);
 			}
 			const TArray<std::string> Levels = config_refs::ListGroup(ids::config_groups::Levels);
-			InContext.Expect(Levels.Size() >= 6 && Levels.Front().find("level_1.") != std::string::npos && Levels[5].find("level_6.") != std::string::npos, "levels in order");
+			InContext.Expect(Levels.Size() >= 7 && Levels.Front().find("level_1.") != std::string::npos && Levels[5].find("level_6.") != std::string::npos, "levels in order");
 			InContext.Expect(config_refs::ResolveName("").IsEmpty(), "an empty name gives no path");
 		});
 

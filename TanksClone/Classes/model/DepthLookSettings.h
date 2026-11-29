@@ -1,5 +1,7 @@
 #pragma once
 
+#include <optional>
+
 #include "model/ConfigNode.h"
 #include "model/DepthHeights.h"
 #include "model/GraphicsQuality.h"
@@ -28,6 +30,8 @@ public:
 	DepthHeights& GetHeights() { return Heights; }
 
 	void SetTileset(std::string_view InTileset);
+	/** A level's own grade replaces the tileset's; an empty value keeps it. */
+	void SetGradeOverride(const std::optional<Color>& InGrade);
 	/** The scene ambient times the tileset's grade: what the ground and walls are multiplied by and what lit sprites take as ambient. */
 	Color GetWorldGrade() const { return WorldGrade::Multiply(Light.GetAmbient(), TilesetGrade); }
 

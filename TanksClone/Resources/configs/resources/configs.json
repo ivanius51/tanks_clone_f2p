@@ -184,6 +184,7 @@
 		"cfg.level.4": "configs/levels/campaign/level_4.json",
 		"cfg.level.5": "configs/levels/campaign/level_5.json",
 		"cfg.level.6": "configs/levels/campaign/level_6.json",
+		"cfg.level.7": "configs/levels/campaign/level_7.json",
 		"cfg.test_level.all_tanks": "configs/levels/test/test_all_tanks.json",
 		"cfg.test_level.bonuses": "configs/levels/test/test_bonuses.json",
 		"cfg.test_level.enemies": "configs/levels/test/test_enemies.json",
