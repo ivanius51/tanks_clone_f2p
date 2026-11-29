@@ -61,6 +61,43 @@ def seam_ratios(image):
     return ratios
 
 
+class Joined:
+    """Two tiles side by side (or one above the other) read through the same get/width/height interface."""
+
+    def __init__(self, first, second, bSideBySide):
+        self.first, self.second, self.bSideBySide = first, second, bSideBySide
+        self.width = first.width * (2 if bSideBySide else 1)
+        self.height = first.height * (1 if bSideBySide else 2)
+
+    def get(self, x, y):
+        x, y = x % self.width, y % self.height
+        if self.bSideBySide:
+            return self.first.get(x, y) if x < self.first.width else self.second.get(x - self.first.width, y)
+        return self.first.get(x, y) if y < self.first.height else self.second.get(x, y - self.first.height)
+
+
+def neighbour_ratio(first, second, bSideBySide):
+    """Jump across the join of two different tiles divided by the typical interior jump of the first one."""
+    joined = Joined(first, second, bSideBySide)
+    join = first.width if bSideBySide else first.height
+    inner = sorted(line_jump(first, p, bSideBySide) for p in range(BAND, join - BAND + 1))
+    return line_jump(joined, join, bSideBySide) / max(inner[int(len(inner) * 0.9)], 0.5)
+
+
+def check_neighbours(files, max_ratio):
+    """Every variant of a tileset is drawn next to every other one, so each pair must join without a visible step."""
+    folders = {}
+    for path in files:
+        folders.setdefault(os.path.dirname(path), []).append(path)
+    failed = 0
+    for folder, paths in sorted(folders.items()):
+        images = {path: pngio.load(path) for path in paths}
+        worst = max(neighbour_ratio(images[a], images[b], bSide) for a in paths for b in paths if a != b for bSide in (True, False))
+        failed += worst > max_ratio
+        print("%s  %-60s worst neighbour join=%.2f" % ("ok  " if worst <= max_ratio else "FAIL", display_path(folder), worst))
+    return failed
+
+
 def display_path(path):
     try:
         return os.path.relpath(path, ROOT)
@@ -83,6 +120,7 @@ def main():
         ok = ratio_x <= max_ratio and ratio_y <= max_ratio
         failed += not ok
         print("%s  %-60s x=%.2f y=%.2f" % ("ok  " if ok else "FAIL", display_path(path), ratio_x, ratio_y))
+    failed += check_neighbours(files, max_ratio)
     print("%d of %d tiles failed (max ratio %.2f)" % (failed, len(files), max_ratio))
     return 1 if failed else 0
 

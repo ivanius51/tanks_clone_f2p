@@ -17,6 +17,7 @@ SIZE = 64
 SD_SIZE = 32
 VARIANTS = 4
 MARGIN = 7
+SHARED_SEED = 4242  # the large shapes are the same in every variant, so any two variants join without a step
 
 
 def periodic_noise(rng, sigma_u, sigma_v, angle):
@@ -46,10 +47,11 @@ def disc(pixels, cx, cy, rx, ry, color, strength=1.0):
 
 
 def snow_tile(seed):
+    shared = np.random.default_rng(SHARED_SEED)
     rng = np.random.default_rng(seed)
     angle = -0.6
-    height = periodic_noise(rng, 14, 3.5, angle) + 0.5 * periodic_noise(rng, 7, 2.2, angle)
-    warp = periodic_noise(rng, 10, 10, 0.0)
+    height = periodic_noise(shared, 14, 3.5, angle) + 0.5 * periodic_noise(shared, 7, 2.2, angle)
+    warp = periodic_noise(shared, 10, 10, 0.0)
     height = height + 0.35 * warp
     light = np.roll(height, 1, axis=0) - np.roll(height, -1, axis=0) + np.roll(height, 1, axis=1) - np.roll(height, -1, axis=1)
     shade = np.clip(light * 0.6, -1.5, 1.5)
@@ -80,12 +82,13 @@ def crack(pixels, rng):
 
 
 def city_tile(seed):
+    shared = np.random.default_rng(SHARED_SEED)
     rng = np.random.default_rng(seed)
-    blend = np.clip(periodic_noise(rng, 6, 6, 0.0) * 0.5 + 0.5, 0, 1)
+    blend = np.clip(periodic_noise(shared, 6, 6, 0.0) * 0.5 + 0.5, 0, 1)
     pixels = mix(np.full((SIZE, SIZE, 3), (72.0, 74.0, 80.0)), np.full((SIZE, SIZE, 3), (112.0, 112.0, 114.0)), blend)
-    brown_mask = np.clip((periodic_noise(rng, 9, 6, 0.6) - 0.55) * 2.0, 0, 1)
+    brown_mask = np.clip((periodic_noise(shared, 9, 6, 0.6) - 0.55) * 2.0, 0, 1)
     pixels = mix(pixels, np.full((SIZE, SIZE, 3), (104.0, 90.0, 78.0)), brown_mask * 0.7)
-    soot = np.clip((periodic_noise(rng, 5, 5, 0.0) - 0.9) * 2.0, 0, 1)
+    soot = np.clip((periodic_noise(shared, 5, 5, 0.0) - 0.9) * 2.0, 0, 1)
     pixels = mix(pixels, np.full((SIZE, SIZE, 3), (44.0, 44.0, 48.0)), soot * 0.5)
     pixels += (periodic_noise(rng, 0.9, 0.9, 0.0) * 6.0)[..., None]
     for _ in range(int(rng.integers(2, 4))):
