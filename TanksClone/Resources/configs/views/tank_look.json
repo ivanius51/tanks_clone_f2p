@@ -138,7 +138,8 @@
 		"seconds": 9.0,
 		"opacity": 150,
 		"width_share": 0.92,
-		"front_share": 0.3
+		"front_share": 0.3,
+		"turn_radius_share": 0.3
 	},
 	"wheel_marks": {
 		"frame": "mark_wheels",

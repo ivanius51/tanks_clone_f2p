@@ -25,6 +25,7 @@ void TileMergeSettings::Load(const IConfigNode& InNode, const std::string_view I
 	PickBudgetMs = InNode.GetValueOr("pick_budget_ms", PickBudgetMs);
 	LoadBakeBackend(InNode);
 	LoadOverlay(InNode, InTileset);
+	LoadSeason(InNode, InTileset);
 	LoadSize(InNode, InTileset);
 	FadeTime = InNode.GetValueOr("fade_time", FadeTime);
 	SetHardBorder(InNode.GetValueOr("hard_border", HardBorder));
@@ -105,6 +106,48 @@ void TileMergeSettings::LoadOverlay(const IConfigNode& InNode, const std::string
 	for ( size_t Channel = 0; Channel < OverlayColor.size() && Channel < Color.Size(); ++Channel )
 	{
 		OverlayColor[Channel] = static_cast<std::uint8_t>(std::clamp(Color[Channel], 0, 255));
+	}
+}
+
+const FloorSeasonTint& TileMergeSettings::GetSeasonTint(const MergeMaterial InMaterial) const
+{
+	static const FloorSeasonTint Identity;
+	return IsFloorMaterial(InMaterial) ? SeasonTints[static_cast<size_t>(InMaterial) - static_cast<size_t>(MergeMaterial::Water)] : Identity;
+}
+
+void TileMergeSettings::LoadSeason(const IConfigNode& InNode, const std::string_view InTileset)
+{
+	SeasonTints = {};
+	Season.clear();
+	const IConfigNode* const Names = InNode.FindChild("tileset_seasons");
+	if ( InTileset.empty() || !Names )
+	{
+		return;
+	}
+	Season = Names->GetValueOr(std::string(InTileset), std::string());
+	const IConfigNode* const Seasons = InNode.FindChild("seasons");
+	const IConfigNode* const Tints = Seasons ? Seasons->FindChild(Season) : nullptr;
+	if ( !Tints )
+	{
+		return;
+	}
+	for ( size_t Index = 0; Index < SeasonTints.size(); ++Index )
+	{
+		const IConfigNode* const Entry = Tints->FindChild(GetMaterialKey(static_cast<MergeMaterial>(static_cast<size_t>(MergeMaterial::Water) + Index)));
+		if ( !Entry )
+		{
+			continue;
+		}
+		TArray<int> Mul;
+		TArray<int> Mix;
+		Entry->TryRead("mul", Mul);
+		Entry->TryRead("mix", Mix);
+		for ( size_t Channel = 0; Channel < 3; ++Channel )
+		{
+			SeasonTints[Index].Mul[Channel] = Channel < Mul.Size() ? static_cast<float>(std::clamp(Mul[Channel], 0, 255)) : 255.0f;
+			SeasonTints[Index].Mix[Channel] = Channel < Mix.Size() ? static_cast<float>(std::clamp(Mix[Channel], 0, 255)) : 0.0f;
+		}
+		SeasonTints[Index].Amount = std::clamp(Entry->GetValueOr("amount", 0.0f), 0.0f, 0.8f);
 	}
 }
 

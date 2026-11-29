@@ -2,6 +2,7 @@
 
 #include <array>
 #include <cstdint>
+#include <string>
 #include <string_view>
 
 #include "model/ConfigNode.h"
@@ -37,6 +38,15 @@ inline constexpr bool IsFloorMaterial(const MergeMaterial InMaterial)
 	return InMaterial == MergeMaterial::Water || InMaterial == MergeMaterial::Forest || InMaterial == MergeMaterial::Dirt || InMaterial == MergeMaterial::Road;
 }
 
+/** The seasonal look of one floor material: its color is multiplied by Mul (255 = unchanged), then Mix is blended in by Amount (fallen leaves, snow, ice). */
+struct FloorSeasonTint
+{
+	std::array<float, 3> Mul{ 255.0f, 255.0f, 255.0f };
+	std::array<float, 3> Mix{ 0.0f, 0.0f, 0.0f };
+	float Amount = 0.0f;
+	bool IsIdentity() const { return Amount <= 0.0f && Mul[0] >= 255.0f && Mul[1] >= 255.0f && Mul[2] >= 255.0f; }
+};
+
 /** How one merge material shapes its edges. */
 struct MergeMaterialSettings
 {
@@ -57,6 +67,9 @@ public:
 	void SetSize(float InSize);
 	float GetOverlayAmount() const { return OverlayAmount; }
 	const std::array<std::uint8_t, 3>& GetOverlayColor() const { return OverlayColor; }
+	/** The season of the tileset (tile_merge.json: "tileset_seasons", "seasons"): a tint per floor material. Identity for walls and when none is set. */
+	const FloorSeasonTint& GetSeasonTint(MergeMaterial InMaterial) const;
+	const std::string& GetSeason() const { return Season; }
 	int GetSubdivision() const { return Subdivision; }
 	int GetBakeBudget() const { return BakeBudget; }
 	MergeBakeBackend GetBakeBackend() const { return BakeBackend; }
@@ -134,6 +147,7 @@ public:
 private:
 	void LoadBakeBackend(const IConfigNode& InNode);
 	void LoadOverlay(const IConfigNode& InNode, std::string_view InTileset);
+	void LoadSeason(const IConfigNode& InNode, std::string_view InTileset);
 	void LoadSize(const IConfigNode& InNode, std::string_view InTileset);
 	void LoadGlobalShadow(const IConfigNode& InNode);
 
@@ -153,6 +167,8 @@ private:
 	float SizeMin = 0.9f;
 	float SizeMax = 0.9f;
 	float OverlayAmount = 0.3f;
+	std::string Season;
+	std::array<FloorSeasonTint, 4> SeasonTints{};
 	float FadeTime = 0.25f;
 	float HardBorder = 0.3f;
 	float FloorHardBorder = 0.0f;
