@@ -449,7 +449,7 @@ void main()
 	{
 		float rowPx = material == 1 ? 32.0 : 16.0;
 		float reach = u_params2.x * u_patternScale;
-		tile.y += (rowPx * ceil(reach / rowPx) - reach) / TU;
+		tile.y += (reach - rowPx * floor(reach / rowPx)) / TU;
 	}
 	vec3 color = fillMaterial(material, tile.x, tile.y, edge);
 	bool floorTile = isFloor(material);
