@@ -9,6 +9,7 @@
 	"items": [
 		{ "id": "galleries", "text": "DEBUG_GALLERIES", "action": "galleries", "debug": true },
 		{ "id": "widget_editor", "text": "DEBUG_WIDGET_EDITOR", "action": "widget_editor", "debug": true },
+		{ "id": "light_editor", "text": "DEBUG_LIGHT_EDITOR", "action": "light_editor", "debug": true },
 		{ "id": "back", "text": "BACK_DEBUG", "action": "back" }
 	]
 }

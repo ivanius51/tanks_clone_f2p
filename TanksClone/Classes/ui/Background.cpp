@@ -11,6 +11,8 @@
 #include "model/ConfigNode.h"
 #include "model/Log.h"
 #include "services/ConfigRefs.h"
+#include "services/DepthLook.h"
+#include "services/SpriteLight.h"
 #include "game/ResourceManifest.h"
 #include "ui/Widgets.h"
 #include "templates/TContainers.h"
@@ -31,26 +33,29 @@ namespace
 		return Path;
 	}
 
-	const TArray<int>& GroundVariantWeights()
+	TArray<int> GroundVariantWeights(const std::string& InTileset)
 	{
-		static const TArray<int> Weights = []()
+		TArray<int> Read;
+		const model::IConfigNode& Config = GameContext::Get<ConfigReader>().GetConfig(BackgroundConfig());
+		const model::IConfigNode* const PerTileset = Config.FindChild("tileset_variant_weights");
+		if ( PerTileset )
 		{
-			TArray<int> Read;
-			const model::IConfigNode& Config = GameContext::Get<ConfigReader>().GetConfig(BackgroundConfig());
+			PerTileset->TryRead(InTileset, Read);
+		}
+		if ( Read.IsEmpty() )
+		{
 			Config.TryRead("ground_variant_weights", Read);
-			if ( Read.IsEmpty() )
-			{
-				model::Log::Error("Background: \"ground_variant_weights\" is missing in %s", std::string(BackgroundConfig().View()).c_str());
-				Read.PushBack(1);
-			}
-			return Read;
-		}();
-		return Weights;
+		}
+		if ( Read.IsEmpty() )
+		{
+			model::Log::Error("Background: \"ground_variant_weights\" is missing in %s", std::string(BackgroundConfig().View()).c_str());
+			Read.PushBack(1);
+		}
+		return Read;
 	}
 
-	int PickGroundVariant(std::mt19937& InRandom)
+	int PickGroundVariant(std::mt19937& InRandom, const TArray<int>& Weights)
 	{
-		const TArray<int>& Weights = GroundVariantWeights();
 		int Roll = static_cast<int>(InRandom() % static_cast<unsigned>(std::max(1, std::accumulate(Weights.begin(), Weights.end(), 0))));
 		int Variant = 1;
 		for ( int Weight : Weights )
@@ -65,12 +70,12 @@ namespace
 		return 1;
 	}
 
-	cocos2d::Node* CreateGroundTile(const std::string& InTileset, const int InRow, const int InColumn, std::mt19937& InRandom, const model::GroundEntry* const InGround, const bool bInMergedFloor)
+	cocos2d::Node* CreateGroundTile(const std::string& InTileset, const int InRow, const int InColumn, const int InSubdivision, const int InSubRow, const int InSubColumn, std::mt19937& InRandom, const TArray<int>& InWeights, const model::GroundEntry* const InGround, const bool bInMergedFloor)
 	{
 		const bool bIsMerged = bInMergedFloor && InGround && !InGround->Merge.empty();
 		const bool bHasFloorFrame = InGround && !InGround->Frame.empty() && !bIsMerged;
 		const std::string CurrentFrame = bHasFloorFrame ? InGround->Frame + "_" + std::to_string(1 + static_cast<int>(InRandom() % FloorVariants))
-			: "ground_" + std::to_string(PickGroundVariant(InRandom));
+			: "ground_" + std::to_string(PickGroundVariant(InRandom, InWeights));
 		auto CurrentSprite = widgets::CreateFrameSprite(ResourceManifest::GetTilesetFrame(InTileset, CurrentFrame));
 		if ( !CurrentSprite )
 		{
@@ -79,12 +84,13 @@ namespace
 			Plain->setPosition(InColumn * TileSize, InRow * TileSize);
 			return Plain;
 		}
-		CurrentSprite->setScale(TileSize / CurrentSprite->getContentSize().width);
+		CurrentSprite->setScale((TileSize / InSubdivision) / CurrentSprite->getContentSize().width);
 		if ( InGround && !bHasFloorFrame && !bIsMerged )
 		{
 			CurrentSprite->setColor(cocos2d::Color3B(InGround->Tint.R, InGround->Tint.G, InGround->Tint.B));
 		}
-		CurrentSprite->setPosition((InColumn + 0.5f) * TileSize, (InRow + 0.5f) * TileSize);
+		CurrentSprite->setPosition((InColumn + (InSubColumn + 0.5f) / InSubdivision) * TileSize, (InRow + (InSubRow + 0.5f) / InSubdivision) * TileSize);
+		GameContext::Get<SpriteLight>().Apply(*CurrentSprite, 0.0f, model::LitClass::Floor);
 		return CurrentSprite;
 	}
 }
@@ -93,6 +99,8 @@ cocos2d::Node* CreateBackground(const unsigned InSeed, const std::string& InTile
 {
 	auto CurrentRoot = cocos2d::Node::create();
 	std::mt19937 Random(InSeed);
+	const TArray<int> Weights = GroundVariantWeights(InTileset);
+	const int Subdivision = GameContext::Get<DepthLook>().GetSettings().GetGroundSubdivision();
 
 	for ( int Row = 0; Row < InRows; ++Row )
 	{
@@ -104,7 +112,13 @@ cocos2d::Node* CreateBackground(const unsigned InSeed, const std::string& InTile
 			{
 				Ground = InLegend.FindGround(InGround[TopRow][Column]);
 			}
-			CurrentRoot->addChild(CreateGroundTile(InTileset, Row, Column, Random, Ground, bInMergedFloor));
+			for ( int SubRow = 0; SubRow < Subdivision; ++SubRow )
+			{
+				for ( int SubColumn = 0; SubColumn < Subdivision; ++SubColumn )
+				{
+					CurrentRoot->addChild(CreateGroundTile(InTileset, Row, Column, Subdivision, SubRow, SubColumn, Random, Weights, Ground, bInMergedFloor));
+				}
+			}
 		}
 	}
 

@@ -9,6 +9,7 @@ namespace
 {
 	constexpr float DegreesToRadians = 3.14159265358979f / 180.0f;
 	constexpr float MaxRimPx = 8.0f;
+	constexpr float MaxBumpStrength = 8.0f;
 
 	Color ReadColor(const IConfigNode& InNode, const std::string_view InKey, const Color InDefault)
 	{
@@ -38,6 +39,32 @@ void SceneLight::Load(const IConfigNode& InNode)
 	HighlightStrength = std::clamp(InNode.GetValueOr("highlight_strength", HighlightStrength), 0.0f, 1.0f);
 	RimPx = std::clamp(InNode.GetValueOr("rim_px", RimPx), 0.0f, MaxRimPx);
 	EdgeDark = std::clamp(InNode.GetValueOr("edge_dark", EdgeDark), 0.0f, 1.0f);
+	BumpStrength = std::clamp(InNode.GetValueOr("bump_strength", BumpStrength), 0.0f, MaxBumpStrength);
+}
+
+void SceneLight::SetShadowOpacity(const float InOpacity)
+{
+	ShadowOpacity = std::clamp(InOpacity, 0.0f, 1.0f);
+}
+
+void SceneLight::SetHighlightStrength(const float InStrength)
+{
+	HighlightStrength = std::clamp(InStrength, 0.0f, 1.0f);
+}
+
+void SceneLight::SetRimPx(const float InPixels)
+{
+	RimPx = std::clamp(InPixels, 0.0f, MaxRimPx);
+}
+
+void SceneLight::SetEdgeDark(const float InStrength)
+{
+	EdgeDark = std::clamp(InStrength, 0.0f, 1.0f);
+}
+
+void SceneLight::SetBumpStrength(const float InStrength)
+{
+	BumpStrength = std::clamp(InStrength, 0.0f, MaxBumpStrength);
 }
 
 Vec2f SceneLight::GetTextureDirection(const float InRotationDeg) const

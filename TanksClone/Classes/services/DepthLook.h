@@ -1,6 +1,9 @@
 #pragma once
 
 #include <cstdint>
+#include <optional>
+#include <string>
+#include <string_view>
 
 #include "model/DepthLookSettings.h"
 #include "model/GraphicsQuality.h"
@@ -22,7 +25,14 @@ public:
 	std::uint32_t GetRevision() const { return Revision; }
 
 	void Reload(model::GraphicsQuality InQuality);
+	/** Keeps the current camera, light and class profiles through level loads until cleared (the lighting editor). */
+	void PinTuning();
+	void ClearPinnedTuning();
 	void SetLevelLight(const model::IConfigNode* InLight);
+	/** Takes the level's tileset: its grade tints the world and the lit sprites. */
+	void SetLevelTileset(std::string_view InTileset, const std::optional<model::Color>& InGrade);
+	/** The grade the world layer is multiplied by now (neutral outside the 3D look). */
+	model::Color GetWorldGrade();
 
 	const ArtStyleDef& GetArtStyle() const;
 	bool IsTiltEnabled() const;
@@ -33,7 +43,12 @@ private:
 	void EnsureLoaded();
 	model::GraphicsQuality GetProfileQuality() const;
 
+	void ApplyPinnedTuning();
+
 	model::DepthLookSettings Settings;
+	std::optional<model::DepthLookSettings> Pinned;
+	std::string LevelTileset;
+	std::optional<model::Color> LevelGrade;
 	std::uint32_t Revision = 0;
 	bool bLoaded = false;
 };

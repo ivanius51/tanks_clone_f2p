@@ -487,6 +487,85 @@ def draw_muzzle_flash(index):
     return c
 
 
+def draw_muzzle_mg(index):
+    c = Canvas(24, 32)
+    length = [28, 20, 11][index]
+    spread = [4, 3, 2][index]
+    base_y, mid = 31.5, 12
+    fill_polygon(c, [(mid - spread, base_y), (mid, base_y - length), (mid + spread, base_y)], rgb(255, 200, 60, 220))
+    fill_polygon(c, [(mid - spread * 0.5, base_y), (mid, base_y - length * 0.7), (mid + spread * 0.5, base_y)],
+                 rgb(255, 250, 200, 240))
+    fill_circle(c, mid, base_y - 3, 2.0, rgb(255, 252, 230))
+    return c
+
+
+def draw_muzzle_cannon(index):
+    c = Canvas(24, 32)
+    radius = [9, 7, 4][index]
+    base_y, mid = 31.5, 12
+    fill_circle(c, mid, base_y - 2, radius + 3, rgb(60, 56, 52, 110))
+    fill_circle(c, mid, base_y - radius - 2, radius, rgb(255, 130, 30, 200))
+    fill_circle(c, mid, base_y - radius - 2, radius * 0.6, rgb(255, 215, 110, 235))
+    fill_circle(c, mid, base_y - radius - 2, max(1.5, radius * 0.25), rgb(255, 252, 230))
+    return c
+
+
+def draw_muzzle_shotgun(index):
+    c = Canvas(24, 32)
+    length = [22, 16, 8][index]
+    base_y, mid = 31.5, 12
+    for angle in (-0.7, -0.35, 0.0, 0.35, 0.7):
+        tip_x = mid + math.sin(angle) * length
+        tip_y = base_y - math.cos(angle) * length
+        fill_polygon(c, [(mid - 2.5, base_y), (tip_x, tip_y), (mid + 2.5, base_y)], rgb(255, 180, 90, 210))
+    fill_circle(c, mid, base_y - 4, 3.0, rgb(255, 245, 210, 235))
+    return c
+
+
+def draw_muzzle_flak(index):
+    c = Canvas(24, 32)
+    length = [14, 10, 6][index]
+    base_y, mid = 31.5, 12
+    center_y = base_y - length * 0.6
+    for step in range(6):
+        angle = step * math.pi / 3 + 0.2
+        tip = (mid + math.cos(angle) * length, center_y + math.sin(angle) * length)
+        side = (-math.sin(angle) * 1.4, math.cos(angle) * 1.4)
+        fill_polygon(c, [(mid + side[0], center_y + side[1]), tip, (mid - side[0], center_y - side[1])],
+                     rgb(120, 230, 255, 215))
+    fill_circle(c, mid, center_y, 3.5, rgb(235, 252, 255, 240))
+    return c
+
+
+def draw_muzzle_ricochet(index):
+    c = Canvas(24, 32)
+    length = [20, 14, 8][index]
+    base_y, mid = 31.5, 12
+    top = base_y - length
+    fill_polygon(c, [(mid, top), (mid + 4, top + length * 0.4), (mid, base_y - length * 0.2), (mid - 4, top + length * 0.4)],
+                 rgb(170, 220, 255, 225))
+    fill_circle(c, mid, top + length * 0.4, 2.0, rgb(240, 250, 255))
+    return c
+
+
+def draw_muzzle_mortar(index):
+    c = Canvas(24, 32)
+    radius = [6, 9, 12][index]
+    base_y, mid = 31.5, 12
+    fill_circle(c, mid, base_y - radius * 0.6, radius, rgb(170, 170, 165, 190))
+    fill_circle(c, mid, base_y - radius * 0.6, radius * 0.45, rgb(255, 170, 80, 230))
+    return c
+
+
+def draw_mine_smoke(index):
+    c = Canvas(32, 32)
+    radius = [4, 6, 8, 10][index]
+    alpha = [200, 170, 130, 90][index]
+    fill_circle(c, 16, 18 - index * 2, radius, rgb(150, 150, 146, alpha))
+    fill_circle(c, 12 + index, 14 - index, radius * 0.7, rgb(170, 170, 166, alpha))
+    return c
+
+
 def draw_trail(width, height, index, frames, hot):
     c = Canvas(width, height)
     decay = 1.0 - index / frames
@@ -594,6 +673,12 @@ def generate_common():
         save(draw_explosion(index), "common", "boom%d" % (index + 1))
     for index in range(3):
         save(draw_muzzle_flash(index), "common", "muzzle_flash_%d" % (index + 1))
+    for style, draw in (("mg", draw_muzzle_mg), ("cannon", draw_muzzle_cannon), ("shotgun", draw_muzzle_shotgun),
+                        ("flak", draw_muzzle_flak), ("ricochet", draw_muzzle_ricochet), ("mortar", draw_muzzle_mortar)):
+        for index in range(3):
+            save(draw(index), "common", "muzzle_%s_%d" % (style, index + 1))
+    for index in range(4):
+        save(draw_mine_smoke(index), "common", "mine_smoke_%d" % (index + 1))
     for index in range(4):
         save(draw_trail(10, 40, index, 4, rgb(255, 230, 140)), "common", "bullet_trail_%d" % (index + 1))
     for index in range(2):

@@ -85,6 +85,7 @@ namespace configs
 	inline constexpr model::ResourceId WallBase{ "cfg.wall_base" };
 	inline constexpr model::ResourceId TankLook{ "cfg.tank_look" };
 	inline constexpr model::ResourceId DepthLook{ "cfg.depth_look" };
+	inline constexpr model::ResourceId LightEditor{ "cfg.light_editor" };
 	inline constexpr model::ResourceId Effects{ "cfg.effects" };
 	inline constexpr model::ResourceId WallWood{ "cfg.wall_wood" };
 	inline constexpr model::ResourceId Input{ "cfg.input" };
@@ -118,11 +119,11 @@ namespace configs
 	inline constexpr model::ResourceId UpgradeTree{ "cfg.upgrade_tree" };
 	inline constexpr model::ResourceId BuffIcons{ "cfg.buff_icons" };
 
-	inline constexpr std::array<model::ResourceId, 48> All = {
+	inline constexpr std::array<model::ResourceId, 49> All = {
 		PlayerTank, Bullet, BonusAmmo, BonusRepair, Upgrades, Achievements, DeathPenalty, TileMerge, RenderLayers, Difficulty, Drops, WallBrick, WallStone, WallWood, WallBase, TankLook, Effects, Input, SideHits, Crate, FuelBarrel, TankWreck, LevelMine, LevelWreck, Music, LevelLegend, Campaign,
 		Buffs, Display, Background, Credits, TankAi, PlayerBot, EditorPalette, Languages,
 		LayoutWidgets, UiMenu, UiHud, UiEditor, UiSplash, Galleries, TankStates,
-		SideHitSparks, TankCorpse, MusicRules, UpgradeTree, BuffIcons, DepthLook
+		SideHitSparks, TankCorpse, MusicRules, UpgradeTree, BuffIcons, DepthLook, LightEditor
 	};
 }
 
@@ -147,6 +148,9 @@ namespace widgets
 	inline constexpr std::string_view SettingsPanel = "settings_panel";
 	inline constexpr std::string_view SettingsDescription = "settings_desc";
 	inline constexpr std::string_view TileMergeDebug = "tile_merge_debug";
+	inline constexpr std::string_view LightDebug = "light_debug";
+	inline constexpr std::string_view LightClasses = "light_classes";
+	inline constexpr std::string_view LightSpawner = "light_spawner";
 	inline constexpr std::string_view MainMenu = "main_menu";
 	inline constexpr std::string_view HudHealthBar = "hud_health_bar";
 	inline constexpr std::string_view HudAmmoBar = "hud_ammo_bar";

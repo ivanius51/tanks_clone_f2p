@@ -53,6 +53,7 @@ enum class InputAction
 	ToggleStats,
 	ToggleAiDebug,
 	ToggleTileDebug,
+	ToggleLightDebug,
 	Count
 };
 

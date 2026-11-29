@@ -40,6 +40,8 @@ struct PlayerProfile
 	int32 ArtStyle;
 	/** GraphicsQuality as a number; -1 until the first-run benchmark or the player picks one. */
 	int32 GraphicsQualityLevel;
+	/** False switches the bump (normal map) lighting off whatever the quality level says. */
+	bool bBumpMapping;
 	int32 EffectsVolume;
 	int32 MusicVolume;
 	std::string AudioDevice;

@@ -12,7 +12,18 @@
 		"highlight": [255, 250, 235],
 		"highlight_strength": 0.3,
 		"rim_px": 1.5,
-		"edge_dark": 0.3
+		"edge_dark": 0.3,
+		"bump_strength": 1.5
+	},
+	"grade": {
+		"default": [255, 255, 255],
+		"tilesets": {
+			"field": [255, 252, 240],
+			"desert": [255, 236, 200],
+			"dirt": [240, 225, 205],
+			"city": [225, 230, 245],
+			"snow": [200, 220, 255]
+		}
 	},
 	"heights": {
 		"walls": { "brick": 0.8, "stone": 0.8, "wood": 0.8, "water": 0.0, "forest": 0.0, "dirt": 0.0, "road": 0.0 },
@@ -27,10 +38,15 @@
 		"shadow_scale": { "wreck": 1.1 },
 		"tilt": { "turret": true, "wreck": true, "bullet": true, "bonus": true, "mine": true, "crate": true }
 	},
+	"lit_classes": {
+		"tank": { "highlight": true, "dark_edge": true, "bump": true, "normal_map": true, "flashes": true },
+		"wall": { "highlight": true, "dark_edge": true, "bump": true, "normal_map": true, "flashes": true },
+		"floor": { "highlight": false, "dark_edge": false, "bump": true, "normal_map": false, "flashes": true, "tile_normals": true }
+	},
 	"quality": {
-		"low": { "shadow_layer_scale": 0.5, "light_shader": false, "normal_maps": false },
-		"middle": { "shadow_layer_scale": 0.5, "light_shader": false, "normal_maps": false },
-		"high": { "shadow_layer_scale": 1.0, "light_shader": true, "normal_maps": false },
-		"ultra": { "shadow_layer_scale": 1.0, "light_shader": true, "normal_maps": true }
+		"low": { "shadow_layer_scale": 0.5, "light_shader": true, "features": { "highlight": true, "dark_edge": true, "bump": true, "normal_map": false, "flashes": true } },
+		"middle": { "shadow_layer_scale": 0.5, "light_shader": true, "features": { "highlight": true, "dark_edge": true, "bump": true, "normal_map": false, "flashes": true } },
+		"high": { "shadow_layer_scale": 1.0, "ground_subdivision": 2, "light_shader": true, "features": { "highlight": true, "dark_edge": true, "bump": true, "normal_map": false, "flashes": true } },
+		"ultra": { "shadow_layer_scale": 1.0, "ground_subdivision": 2, "light_shader": true, "features": { "highlight": true, "dark_edge": true, "bump": true, "normal_map": true, "flashes": true } }
 	}
 }

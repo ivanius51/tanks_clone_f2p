@@ -99,6 +99,20 @@ void TankTilt::Update(cocos2d::Sprite& InHull, const model::DepthLookSettings& I
 	UpdateTurret(InHull, ToHullSpace(Raise), ToHullSpace(Raise + InDepth.GetScreenShadow(TurretHeight)), InDepth.GetLight());
 }
 
+cocos2d::Vec2 TankTilt::ScreenMuzzle(const cocos2d::Sprite& InHull, const cocos2d::Vec2& InMuzzle, const model::DepthLookSettings& InDepth, const float InTileSize) const
+{
+	if ( !Settings.bEnabled )
+	{
+		return InMuzzle;
+	}
+	const model::ViewCamera& Camera = InDepth.GetCamera();
+	const cocos2d::Vec2 Center = InHull.getPosition();
+	const cocos2d::Vec2 Offset = InMuzzle - Center;
+	// The squash shortens the offset along the screen's vertical axis only; the turret lift moves it up by the same raise as the turret.
+	const float TurretLift = Camera.GetLift(InDepth.GetHeights().GetCaster(model::DepthCaster::Turret)) * InTileSize;
+	return Center + cocos2d::Vec2(Offset.x, Offset.y * Camera.GetSquash() + TurretLift);
+}
+
 void TankTilt::Clear(cocos2d::Sprite& InHull) const
 {
 	InHull.setAdditionalTransform(nullptr);

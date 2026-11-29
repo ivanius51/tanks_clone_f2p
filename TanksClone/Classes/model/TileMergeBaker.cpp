@@ -381,6 +381,16 @@ void TileMergeBaker::BakeWith(const TSampler& InField, const MergeChunk& InChunk
 			}
 			const float Rim = 1.0f - RimShade + RimShade * Clamp01(Depth / RimDepth);
 			Color = { Color.R * Rim, Color.G * Rim, Color.B * Rim };
+			if ( IsFloorMaterial(Sample.Material) )
+			{
+				const FloorSeasonTint& Season = Settings.GetSeasonTint(Sample.Material);
+				if ( !Season.IsIdentity() )
+				{
+					const float Patch = Season.Amount * (0.4f + 1.2f * Noise(TileX * 3.0f + 17.0f, TileY * 3.0f + 5.0f));
+					Color = { Color.R * Season.Mul[0] / 255.0f, Color.G * Season.Mul[1] / 255.0f, Color.B * Season.Mul[2] / 255.0f };
+					Color = { Color.R + (Season.Mix[0] - Color.R) * Patch, Color.G + (Season.Mix[1] - Color.G) * Patch, Color.B + (Season.Mix[2] - Color.B) * Patch };
+				}
+			}
 			AddOverlay(Color, TileX, TileY, FloorToInt(TileX * TextureUnits), FloorToInt(TileY * TextureUnits), Edge);
 			Pixel[0] = static_cast<std::uint8_t>(std::clamp(Color.R, 0.0f, 255.0f));
 			Pixel[1] = static_cast<std::uint8_t>(std::clamp(Color.G, 0.0f, 255.0f));
@@ -401,7 +411,7 @@ float TileMergeBaker::EdgeLightShade(const TSampler& InField, const float InX, c
 	}
 	const float Threshold = CoverageThreshold;
 	const float Round = Settings.GetRoundness();
-	const float Step = EdgeLightPixels / TextureUnits * static_cast<float>(Subdivision);
+	const float Step = Settings.GetEdgeLightPx() / TextureUnits * static_cast<float>(Subdivision);
 	const float TowardX = Settings.GetEdgeLightDirX() * Step;
 	const float TowardY = Settings.GetEdgeLightDirY() * Step;
 	if ( InField.GetCoverage(InX + TowardX, InY + TowardY, Round) < Threshold )

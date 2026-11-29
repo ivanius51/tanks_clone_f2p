@@ -2,6 +2,7 @@
 
 #include <array>
 #include <cstdint>
+#include <string>
 #include <string_view>
 
 #include "model/ConfigNode.h"
@@ -37,6 +38,15 @@ inline constexpr bool IsFloorMaterial(const MergeMaterial InMaterial)
 	return InMaterial == MergeMaterial::Water || InMaterial == MergeMaterial::Forest || InMaterial == MergeMaterial::Dirt || InMaterial == MergeMaterial::Road;
 }
 
+/** The seasonal look of one floor material: its color is multiplied by Mul (255 = unchanged), then Mix is blended in by Amount (fallen leaves, snow, ice). */
+struct FloorSeasonTint
+{
+	std::array<float, 3> Mul{ 255.0f, 255.0f, 255.0f };
+	std::array<float, 3> Mix{ 0.0f, 0.0f, 0.0f };
+	float Amount = 0.0f;
+	bool IsIdentity() const { return Amount <= 0.0f && Mul[0] >= 255.0f && Mul[1] >= 255.0f && Mul[2] >= 255.0f; }
+};
+
 /** How one merge material shapes its edges. */
 struct MergeMaterialSettings
 {
@@ -57,6 +67,9 @@ public:
 	void SetSize(float InSize);
 	float GetOverlayAmount() const { return OverlayAmount; }
 	const std::array<std::uint8_t, 3>& GetOverlayColor() const { return OverlayColor; }
+	/** The season of the tileset (tile_merge.json: "tileset_seasons", "seasons"): a tint per floor material. Identity for walls and when none is set. */
+	const FloorSeasonTint& GetSeasonTint(MergeMaterial InMaterial) const;
+	const std::string& GetSeason() const { return Season; }
 	int GetSubdivision() const { return Subdivision; }
 	int GetBakeBudget() const { return BakeBudget; }
 	MergeBakeBackend GetBakeBackend() const { return BakeBackend; }
@@ -65,6 +78,9 @@ public:
 	float GetFloorHardBorder() const { return FloorHardBorder; }
 	void SetFloorHardBorder(float InHardBorder);
 	bool IsSideView() const { return SideFacePx > 0.0f; }
+	/** False when the art style draws no wall sides: the light then never gives the faces a height. */
+	bool AreSidesAllowed() const { return bSidesAllowed; }
+	void SetSidesAllowed(const bool bInAllowed) { bSidesAllowed = bInAllowed; }
 	float GetSideFacePx() const { return SideFacePx; }
 	void SetSideFacePx(float InPixels);
 	bool IsShadowEnabled() const { return ShadowOpacity > 0.0f; }
@@ -73,11 +89,23 @@ public:
 	static constexpr float MaxShadowOffsetPx = 64.0f;
 	static constexpr float MaxShadowLengthPx = 64.0f;
 	static constexpr float TexturePixelsPerTile = 64.0f;
+	static constexpr float MaxBump = 8.0f;
+	static constexpr float MinEdgeLightPx = 0.5f;
 	/** The shadow's reach in texture pixels: right and down, negative toward the left and up. */
 	float GetShadowOffsetPx() const { return ShadowOffsetPx; }
 	void SetShadowOffsetPx(float InPixels);
 	float GetShadowLengthPx() const { return ShadowLengthPx; }
 	void SetShadowLengthPx(float InPixels);
+	/** Bump from the pattern's brightness along the light, for wall materials and for floor materials. */
+	float GetWallBump() const { return WallBump; }
+	void SetWallBump(float InBump);
+	float GetFloorBump() const { return FloorBump; }
+	/** How far across a wall edge the highlight and dark edge reach, in texture pixels. */
+	float GetEdgeLightPx() const { return EdgeLightPx; }
+	void SetEdgeLightPx(float InPixels);
+	float GetFloorEdgeLight() const { return FloorEdgeLight; }
+	float GetFloorEdgeDark() const { return FloorEdgeDark; }
+	void SetFloorLight(float InEdgeLight, float InEdgeDark, float InBump);
 	float GetEdgeLight() const { return EdgeLight; }
 	void SetEdgeLight(float InLight);
 	/** The darkening of the wall edges that face away from the light. */
@@ -119,10 +147,12 @@ public:
 private:
 	void LoadBakeBackend(const IConfigNode& InNode);
 	void LoadOverlay(const IConfigNode& InNode, std::string_view InTileset);
+	void LoadSeason(const IConfigNode& InNode, std::string_view InTileset);
 	void LoadSize(const IConfigNode& InNode, std::string_view InTileset);
 	void LoadGlobalShadow(const IConfigNode& InNode);
 
 	bool bEnabled = true;
+	bool bSidesAllowed = true;
 	int Subdivision = 4;
 	int BakeBudget = 4;
 	float PickBudgetMs = 10.0f;
@@ -137,6 +167,8 @@ private:
 	float SizeMin = 0.9f;
 	float SizeMax = 0.9f;
 	float OverlayAmount = 0.3f;
+	std::string Season;
+	std::array<FloorSeasonTint, 4> SeasonTints{};
 	float FadeTime = 0.25f;
 	float HardBorder = 0.3f;
 	float FloorHardBorder = 0.0f;
@@ -147,6 +179,11 @@ private:
 	float ShadowSoft = 0.15f;
 	float EdgeLight = 0.3f;
 	float EdgeDark = 0.0f;
+	float WallBump = 0.0f;
+	float EdgeLightPx = 2.0f;
+	float FloorBump = 0.0f;
+	float FloorEdgeLight = 0.0f;
+	float FloorEdgeDark = 0.0f;
 	float EdgeLightDirX = -0.7071f;
 	float EdgeLightDirY = -0.7071f;
 	float Roundness = 0.6f;

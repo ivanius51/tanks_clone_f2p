@@ -1,0 +1,23 @@
+{
+	"name": "LEVEL_7",
+	"tileset": "city",
+	"rows": [
+		"E......##......E",
+		".#..S......S..#.",
+		".#..S..WW..S..#.",
+		"....S..WW..S....",
+		"S...............",
+		"....###..###....",
+		"A...#......#...R",
+		"....###..###....",
+		"..S..........S..",
+		".##..........##.",
+		"......#.P.#....."
+	],
+	"spawners": { "E": { "types": ["Light", "Medium"], "exclude": ["Basic"] } },
+	"waves": [
+		{ "delay": 1.5, "max_alive": 3, "interval": 2.5, "spawns": [{ "spawner": "E", "count": 5 }] },
+		{ "delay": 3.0, "max_alive": 4, "interval": 2.2, "spawns": [{ "spawner": "E", "count": 7 }] }
+	],
+	"grade": [85, 100, 165]
+}

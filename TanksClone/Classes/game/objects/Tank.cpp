@@ -516,7 +516,19 @@ bool Tank::SpawnVolley(const WeaponDef& InWeapon)
 		Flash.Length = InWeapon.FlashLength;
 		Flash.Speed = InWeapon.FlashSpeed;
 		Flash.Tint = view::cocos::ToCocos3B(InWeapon.FlashTint);
-		GetLook().OnShot(*this, Muzzle, CurrentDirection, Flash);
+		Flash.Effect = InWeapon.FlashEffect;
+		Flash.LightRadius = InWeapon.FlashLightRadius;
+		Flash.LightIntensity = InWeapon.FlashLightIntensity;
+		Flash.bLightColor = InWeapon.bFlashLightColor;
+		Flash.LightColor = view::cocos::ToCocos3B(InWeapon.FlashLightColor);
+		Flash.bFlare = InWeapon.bFlashFlare;
+		Flash.Smoke = InWeapon.FlashSmoke;
+		Flash.Delay = InWeapon.FlashSmokeDelay;
+		DepthLook& Depth = GameContext::Get<DepthLook>();
+		const cocos2d::Vec2 FlashPoint = Depth.IsTiltEnabled()
+			? GetTilt().ScreenMuzzle(*static_cast<cocos2d::Sprite*>(CurrentVisualNode), Muzzle, Depth.GetSettings(), TileSize)
+			: Muzzle;
+		GetLook().OnShot(*this, FlashPoint, CurrentDirection, Flash);
 		GameContext::Get<AudioManager>().Play(InWeapon.FireSound);
 	}
 	return bSpawned;

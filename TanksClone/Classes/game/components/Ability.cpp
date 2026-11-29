@@ -385,7 +385,8 @@ public:
 		Mine.BulletConfig = FPersistentString{ InDef.BulletConfig };
 		Mine.Damage = InDef.ShotDamage;
 		Mine.bDropsBehind = true;
-		Mine.FireSound = InDef.ActivateSound;
+		Mine.bFlashFlare = false;
+		Mine.FlashEffect = FPersistentString{ "mine_smoke" };
 		Timer.Configure(InDef.Cooldown);
 	}
 

@@ -20,6 +20,7 @@
 #include "model/Log.h"
 #include "scenes/GameScene.h"
 #include "services/ConfigRefs.h"
+#include "services/DepthLook.h"
 #include "services/StringsManager.h"
 #include "ui/Widgets.h"
 #include "templates/TContainers.h"
@@ -33,6 +34,7 @@ namespace
 {
 	constexpr float SetUpDelay = 1.0f;
 	constexpr float DefaultEffectInterval = 0.7f;
+	constexpr float DefaultLightSeconds = 2.5f;
 	constexpr float LabelFontSize = 11.0f;
 	constexpr float LabelDrop = 0.7f;   // tiles under the tank or effect
 	constexpr float FaceDistance = 0.5f; // tiles from a tile centre to its face
@@ -40,6 +42,7 @@ namespace
 	const char* const SetUpKey = "gallery_set_up";
 	const char* const EffectsKey = "gallery_effects";
 	const char* const WrecksKey = "gallery_wrecks";
+	const char* const LightKey = "gallery_light";
 	constexpr int PickerZ = 1000;
 
 	struct GalleryEffect
@@ -78,6 +81,8 @@ namespace
 		float WreckDelay = 1.0f;
 		TArray<GalleryEffect> Effects;
 		float EffectInterval = DefaultEffectInterval;
+		TArray<float> LightAngles;
+		float LightSeconds = DefaultLightSeconds;
 	};
 
 	cocos2d::Vec2 ReadVec(const model::IConfigNode& InNode)
@@ -115,6 +120,14 @@ namespace
 		Result.WreckInterval = Root.GetValueOr("wreck_interval", Result.WreckInterval);
 		Result.WreckDelay = Root.GetValueOr("wreck_delay", Result.WreckDelay);
 		Result.EffectInterval = Root.GetValueOr("effect_interval", Result.EffectInterval);
+		Result.LightSeconds = Root.GetValueOr("light_seconds", Result.LightSeconds);
+		if ( const model::IConfigNode* const Angles = Root.FindChild("light_angles") )
+		{
+			for ( size_t Index = 0; Index < Angles->GetItemCount(); ++Index )
+			{
+				Result.LightAngles.PushBack(static_cast<float>(Angles->GetItem(Index)->ReadNumber().value_or(0.0)));
+			}
+		}
 		if ( const model::IConfigNode* const States = Root.FindChild("states") )
 		{
 			for ( size_t Index = 0; Index < States->GetItemCount(); ++Index )
@@ -316,6 +329,28 @@ namespace
 		}, InGallery.EffectInterval, EffectsKey);
 	}
 
+	// The light turns through the listed azimuths in turn, so every tank is seen lit from each side.
+	void AddLightCycle(const Gallery& InGallery, const GalleryBuilder& InBuilder)
+	{
+		if ( InGallery.LightAngles.IsEmpty() )
+		{
+			return;
+		}
+		cocos2d::Label* const Caption = cocos2d::Label::createWithSystemFont("", "Arial", LabelFontSize);
+		Caption->setPosition(InBuilder.At(InGallery.Layout.FirstColumn, InGallery.Layout.FirstRow) + cocos2d::Vec2(0.0f, TileSize));
+		InBuilder.GetWorld().addChild(Caption, LabelZ);
+		auto Turn = std::make_shared<size_t>(0);
+		const auto TurnLight = [Angles = InGallery.LightAngles, Caption, Turn](float)
+		{
+			const float Azimuth = Angles[*Turn % Angles.Size()];
+			GameContext::Get<DepthLook>().EditSettings().GetLight().SetAzimuthDeg(Azimuth);
+			Caption->setString(cocos2d::StringUtils::format("light from %.0f deg", Azimuth));
+			++*Turn;
+		};
+		TurnLight(0.0f);
+		InBuilder.GetWorld().schedule(TurnLight, InGallery.LightSeconds, CC_REPEAT_FOREVER, 0.0f, LightKey);
+	}
+
 	void SetUpGallery(const Gallery& InGallery, const LevelData& InLevel)
 	{
 		Tank* Player = nullptr;
@@ -341,6 +376,7 @@ namespace
 			AddWrecks(InGallery, Builder);
 		}
 		AddEffects(InGallery, Builder);
+		AddLightCycle(InGallery, Builder);
 	}
 }
 

@@ -90,6 +90,24 @@ void TankLoader::ReadFlash(const model::IConfigNode& InNode, WeaponDef& OutWeapo
 	OutWeapon.FlashLength *= Flash->GetValueOr("length", 1.0f);
 	OutWeapon.FlashSpeed *= Flash->GetValueOr("speed", 1.0f);
 	Flash->TryRead("tint", OutWeapon.FlashTint);
+	std::string EffectId;
+	if ( Flash->TryRead("effect", EffectId) )
+	{
+		OutWeapon.FlashEffect = FPersistentString{ EffectId };
+	}
+	if ( const model::IConfigNode* const Light = Flash->FindChild("light") )
+	{
+		OutWeapon.FlashLightRadius *= Light->GetValueOr("radius", 1.0f);
+		OutWeapon.FlashLightIntensity *= Light->GetValueOr("intensity", 1.0f);
+		OutWeapon.bFlashLightColor = Light->TryRead("color", OutWeapon.FlashLightColor);
+	}
+	OutWeapon.bFlashFlare = Flash->GetValueOr("flare", OutWeapon.bFlashFlare);
+	std::string SmokeId;
+	if ( Flash->TryRead("smoke", SmokeId) )
+	{
+		OutWeapon.FlashSmoke = FPersistentString{ SmokeId };
+	}
+	OutWeapon.FlashSmokeDelay = Flash->GetValueOr("smoke_delay", OutWeapon.FlashSmokeDelay);
 }
 
 TArray<WeaponDef> TankLoader::ReadWeapons(const model::IConfigNode& InNode, const std::string& InDefaultBullet)

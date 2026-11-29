@@ -22,6 +22,10 @@ struct GroundMarkSettings
 	float Seconds = 8.0f;
 	unsigned char Opacity = 160;
 	float WidthShare = 0.9f;
+	/** How far toward the tank front the ruts reach, as a share of half the tank length (0 = the tank centre). */
+	float FrontShare = 0.0f;
+	/** Radius of the half-round rut a turning tank leaves, as a share of the tank width; 0 = no turn ruts. */
+	float TurnRadiusShare = 0.0f;
 };
 
 struct SmokeStage
@@ -125,6 +129,8 @@ private:
 	void UpdateSmoke(cocos2d::Node& InTankNode, float InHealthShare);
 	void UpdateDust(Tank& InTank, cocos2d::Node& InTankNode);
 	void UpdateGroundMarks(Tank& InTank, cocos2d::Node& InTankNode);
+	/** Lays the rut of a turn in place: an arc of short segments around the tank centre from the old heading to the new one. */
+	void AddTurnRut(cocos2d::Node& InTankNode, float InFromDeg, float InToDeg, const GroundMarkSettings& InMark);
 	void UpdateImmobile(Tank& InTank, cocos2d::Node& InTankNode);
 	void ClearHoles();
 	void ThrowPieces(cocos2d::Sprite& InTankSprite) const;
@@ -136,6 +142,7 @@ private:
 	model::Cooldown DustTimer;
 	cocos2d::Vec2 LastMarkPosition;
 	bool bHasMarkPosition = false;
+	float LastMarkRotation = 0.0f;
 	model::Cooldown ImmobileTimer;
 	bool bImmobileLeft = false;
 	int CrackStage = 0;

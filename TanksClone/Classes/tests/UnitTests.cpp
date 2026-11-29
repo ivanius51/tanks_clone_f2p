@@ -65,8 +65,12 @@
 #include "model/CustomLibrary.h"
 #include "model/DamageState.h"
 #include "model/DepthLookSettings.h"
+#include "model/LightControlRules.h"
+#include "model/LightEditorSpawns.h"
+#include "model/LitClassesWriter.h"
 #include "services/DepthLook.h"
 #include "services/SpriteLight.h"
+#include "model/PointLights.h"
 #include "model/GraphicsQuality.h"
 #include "model/GridPath.h"
 #include "model/Animation.h"
@@ -3154,6 +3158,35 @@ namespace
 			InContext.ExpectNear(Light.GetEdgeShade(model::Vec2f(0.0f, 1.0f), 0.3f), 1.0f, 0.001f, "side-on: unchanged");
 		});
 
+		InSuite.Add("Depth look: light flashes fade over their life and the weakest gives way when all slots are taken", [](TestContext& InContext)
+		{
+			model::PointLightDef Def;
+			Def.RadiusTiles = 2.0f;
+			Def.Intensity = 1.0f;
+			Def.Life = 1.0f;
+			model::PointLights Flashes;
+			Flashes.Spawn(Def, { 10.0f, 20.0f }, 128.0f);
+			InContext.ExpectEqual(Flashes.GetCount(), 1, "a flash is spawned");
+			Flashes.Tick(0.5f);
+			InContext.ExpectNear(Flashes.GetStrength(0), 0.5f, 0.001f, "half its life: half as strong");
+			for ( int Index = 0; Index < model::PointLights::MaxLights; ++Index )
+			{
+				Flashes.Spawn(Def, { static_cast<float>(Index), 0.0f }, 128.0f);
+			}
+			InContext.ExpectEqual(Flashes.GetCount(), model::PointLights::MaxLights, "never more than the slots");
+			bool bOldGone = true;
+			for ( int Index = 0; Index < Flashes.GetCount(); ++Index )
+			{
+				bOldGone = bOldGone && Flashes.Get(Index).Position.Y == 0.0f;
+			}
+			InContext.Expect(bOldGone, "the faded flash gave its slot to a new one");
+			Flashes.Tick(1.0f);
+			InContext.ExpectEqual(Flashes.GetCount(), 0, "flashes are gone after their life");
+			Def.Life = 0.0f;
+			Flashes.Spawn(Def, { 0.0f, 0.0f }, 128.0f);
+			InContext.ExpectEqual(Flashes.GetCount(), 0, "a flash without a life is not spawned");
+		});
+
 		InSuite.Add("Depth look: the sprite light follows the sprite's turn into its texture, in shared direction steps", [](TestContext& InContext)
 		{
 			model::SceneLight Light;
@@ -3174,7 +3207,8 @@ namespace
 				"camera": { "pitch_deg": 60 },
 				"light": { "azimuth_deg": 90, "elevation_deg": 45, "shadow_opacity": 0.4, "ambient": [200, 210, 255] },
 				"heights": { "walls": { "brick": 1.0, "water": 0.0 }, "hull": 0.3, "turret": 0.2 },
-				"quality": { "low": { "shadow_layer_scale": 0.5, "light_shader": false }, "ultra": { "light_shader": true, "normal_maps": true } }
+				"quality": { "low": { "shadow_layer_scale": 0.5, "light_shader": false }, "ultra": { "light_shader": true, "features": { "normal_map": true, "highlight": false } } },
+				"lit_classes": { "floor": { "highlight": false, "bump": true, "normal_map": false } }
 			})", "test");
 			model::DepthLookSettings Settings;
 			Settings.Load(*Root);
@@ -3185,12 +3219,120 @@ namespace
 			InContext.ExpectNear(Settings.GetHeights().GetWall(model::MergeMaterial::Brick), 1.0f, 0.001f, "brick height");
 			InContext.ExpectNear(Settings.GetHeights().GetWall(model::MergeMaterial::Stone), 0.8f, 0.001f, "an unlisted wall keeps its default");
 			InContext.ExpectNear(Settings.GetHeights().GetCaster(model::DepthCaster::Hull), 0.3f, 0.001f, "hull height");
-			InContext.Expect(Settings.IsLightShaderEnabled() && Settings.IsNormalMapEnabled(), "ultra turns the light shader and normal maps on");
+			InContext.Expect(Settings.IsLightShaderEnabled() && Settings.GetFeatures(model::LitClass::Tank).bNormalMap && !Settings.GetFeatures(model::LitClass::Tank).bHighlight, "ultra turns the light shader and normal maps on and the highlight off");
+			InContext.Expect(!Settings.GetFeatures(model::LitClass::Floor).bNormalMap, "a class profile can switch a term off for that class only");
 			InContext.ExpectNear(Settings.GetScreenShadow(1.0f).Y, -0.866f, 0.001f, "the screen shadow is the ground shadow seen through the camera");
 			const auto Night = JsonConfigNode::Parse(R"({ "azimuth_deg": 270, "elevation_deg": 20 })", "test");
 			Settings.ApplyLevelLight(*Night);
 			InContext.Expect(Settings.GetScreenShadow(1.0f).Y > 1.0f, "a low level light from below throws long shadows up");
 			InContext.ExpectNear(Settings.GetLight().GetShadowOpacity(), 0.4f, 0.001f, "the level light keeps what it does not set");
+		});
+
+		InSuite.Add("Scene light: the debug sliders keep every value in range", [](TestContext& InContext)
+		{
+			model::SceneLight Light;
+			Light.SetShadowOpacity(3.0f);
+			Light.SetHighlightStrength(-1.0f);
+			Light.SetRimPx(100.0f);
+			Light.SetEdgeDark(2.0f);
+			Light.SetBumpStrength(100.0f);
+			InContext.ExpectNear(Light.GetShadowOpacity(), 1.0f, 0.001f, "shadow opacity tops at 1");
+			InContext.ExpectNear(Light.GetHighlightStrength(), 0.0f, 0.001f, "highlight bottoms at 0");
+			InContext.Expect(Light.GetRimPx() <= 8.0f && Light.GetBumpStrength() <= 8.0f, "rim and bump stay capped");
+			InContext.ExpectNear(Light.GetEdgeDark(), 1.0f, 0.001f, "edge dark tops at 1");
+		});
+
+		InSuite.Add("Light features: per-class scales multiply, and a switched-off term gives zero", [](TestContext& InContext)
+		{
+			const auto Root = JsonConfigNode::Parse(R"({ "bump": true, "highlight": false, "bump_scale": 0.5, "highlight_scale": 2.0 })", "test");
+			model::LightFeatures Class;
+			Class.Load(*Root);
+			InContext.ExpectNear(Class.Bump(2.0f), 1.0f, 0.001f, "bump scaled by half");
+			InContext.ExpectNear(Class.Highlight(1.0f), 0.0f, 0.001f, "highlight off gives zero whatever its scale");
+			model::LightFeatures Quality;
+			Quality.BumpScale = 0.5f;
+			InContext.ExpectNear((Class & Quality).BumpScale, 0.25f, 0.001f, "scales multiply when profiles combine");
+		});
+
+		InSuite.Add("Lit classes writer: the block is rewritten in place and loads back", [](TestContext& InContext)
+		{
+			std::array<model::LightFeatures, model::LitClassCount> Classes;
+			Classes[2].bHighlight = false;
+			Classes[2].BumpScale = 0.5f;
+			std::string File = R"({ "a": 1, "lit_classes": { "tank": { "bump": false } }, "b": 2 })";
+			InContext.Expect(model::LitClassesWriter::Replace(File, model::LitClassesWriter::Format(Classes)), "the block is found");
+			const auto Root = JsonConfigNode::Parse(File, "test");
+			InContext.Expect(Root && Root->FindChild("a") && Root->FindChild("b"), "the rest of the file stays");
+			model::LightFeatures Floor;
+			Floor.Load(*Root->FindChild("lit_classes")->FindChild("floor"));
+			InContext.Expect(!Floor.bHighlight, "floor highlight written off");
+			InContext.ExpectNear(Floor.BumpScale, 0.5f, 0.001f, "scale kept");
+			std::string Missing = "{}";
+			InContext.Expect(!model::LitClassesWriter::Replace(Missing, "x"), "no block, no change");
+		});
+
+		InSuite.Add("Light editor: the map has the object in the middle and a player and a spawner", [](TestContext& InContext)
+		{
+			const auto Root = JsonConfigNode::Parse(R"({ "spawns": [ { "caption": "Tank", "object": "P" }, { "caption": "Wall", "object": "#" }, { "caption": "Road", "ground": "=" } ] })", "test");
+			model::LightEditorSpawns Spawns;
+			Spawns.Load(*Root);
+			InContext.Expect(Spawns.GetCount() == 3, "three spawns");
+			const model::LightEditorMap Wall = Spawns.BuildMap(1);
+			InContext.Expect(Wall.Rows.Size() == 3 && Wall.Rows[1] == ".#." && Wall.Rows[2] == "P.." && Wall.Rows[0] == "..E", "wall in the middle, player and spawner in corners");
+			InContext.Expect(Wall.Ground.IsEmpty(), "a wall has no ground rows");
+			const model::LightEditorMap Tank = Spawns.BuildMap(0);
+			InContext.Expect(Tank.Rows[1] == ".P." && Tank.Rows[2] == "...", "the tank is the player in the middle");
+			const model::LightEditorMap Road = Spawns.BuildMap(2);
+			InContext.Expect(Road.Ground.Size() == 3 && Road.Ground[1] == "===", "a floor fills the ground rows");
+		});
+
+		InSuite.Add("Depth look: turning bump mapping off in the menu removes bump and normals from every class", [](TestContext& InContext)
+		{
+			model::DepthLookSettings Settings;
+			Settings.SetBumpMapping(true);
+			InContext.Expect(Settings.GetFeatures(model::LitClass::Wall).bBump, "on by default");
+			Settings.SetBumpMapping(false);
+			const model::LightFeatures Wall = Settings.GetFeatures(model::LitClass::Wall);
+			InContext.Expect(!Wall.bBump && !Wall.bNormalMap && !Settings.GetFeatures(model::LitClass::Floor).bTileNormals, "no bump, normal map or tile normals");
+		});
+
+		InSuite.Add("Depth look: copied tuning keeps the editor's light and class scales", [](TestContext& InContext)
+		{
+			model::DepthLookSettings Edited;
+			Edited.GetLight().SetBumpStrength(3.0f);
+			Edited.EditClassFeatures(model::LitClass::Wall).BumpScale = 0.25f;
+			model::DepthLookSettings Fresh;
+			Fresh.CopyTuning(Edited);
+			InContext.ExpectNear(Fresh.GetLight().GetBumpStrength(), 3.0f, 0.001f, "light copied");
+			InContext.ExpectNear(Fresh.GetClassFeatures(model::LitClass::Wall).BumpScale, 0.25f, 0.001f, "class scale copied");
+		});
+
+		InSuite.Add("Light controls: rows grey out when the class or quality switches their term off", [](TestContext& InContext)
+		{
+			model::LightFeatures Features;
+			Features.bHighlight = false;
+			InContext.Expect(!model::IsLightControlActive(Features, model::LitClass::Floor, model::LightControl::Highlight), "highlight row off");
+			InContext.Expect(!model::IsLightControlActive(Features, model::LitClass::Floor, model::LightControl::RimPx), "rim follows highlight");
+			InContext.Expect(model::IsLightControlActive(Features, model::LitClass::Floor, model::LightControl::TileNormals), "tile normals on the floor with bump");
+			InContext.Expect(!model::IsLightControlActive(Features, model::LitClass::Tank, model::LightControl::TileNormals), "tile normals only for the floor");
+			Features.bBump = false;
+			InContext.Expect(!model::IsLightControlActive(Features, model::LitClass::Floor, model::LightControl::TileNormals), "tile normals need bump");
+		});
+
+		InSuite.Add("Depth look: the world grade is the scene ambient times the tileset's color", [](TestContext& InContext)
+		{
+			const auto Root = JsonConfigNode::Parse(R"({
+				"light": { "ambient": [200, 200, 255] },
+				"grade": { "default": [255, 255, 255], "tilesets": { "snow": [200, 220, 255], "desert": [255, 236, 200] } }
+			})", "test");
+			model::DepthLookSettings Settings;
+			Settings.Load(*Root);
+			InContext.Expect(Settings.GetWorldGrade() == model::Color(200, 200, 255), "no tileset: the scene ambient alone");
+			Settings.SetTileset("snow");
+			InContext.Expect(Settings.GetWorldGrade() == model::Color(156, 172, 255), "snow multiplies the ambient channel by channel");
+			Settings.SetTileset("unknown");
+			InContext.Expect(Settings.GetWorldGrade() == model::Color(200, 200, 255), "an unlisted tileset takes the default grade");
+			InContext.Expect(model::WorldGrade::IsNeutral(model::Color(255, 255, 255)) && !model::WorldGrade::IsNeutral(model::Color(255, 254, 255)), "neutral means every channel at full");
 		});
 
 		InSuite.Add("Depth look: wall shadows and side faces follow the light and the camera, in any direction", [](TestContext& InContext)
@@ -3213,6 +3355,7 @@ namespace
 			InContext.ExpectNear(Walls.GetShadowLengthPx(), -Height * Depth.GetCamera().GetSquash() * Pixels, 0.01f, "light from below: the shadow falls up, squashed by the camera");
 			InContext.ExpectNear(Walls.GetEdgeLightDirY(), 1.0f, 0.001f, "light from below: the lower wall edges are lit (map y grows down)");
 			model::TileMergeSettings Flat;
+			Flat.SetSidesAllowed(false);
 			Flat.SetSideFacePx(0.0f);
 			Depth.ApplyToWalls(Flat);
 			InContext.Expect(!Flat.IsSideView(), "a quality without side faces keeps them off");
@@ -6329,7 +6472,7 @@ namespace
 				InContext.Expect(Path.find("spawned") == std::string::npos, "not a spawnable enemy: " + Path);
 			}
 			const TArray<std::string> Levels = config_refs::ListGroup(ids::config_groups::Levels);
-			InContext.Expect(Levels.Size() >= 6 && Levels.Front().find("level_1.") != std::string::npos && Levels[5].find("level_6.") != std::string::npos, "levels in order");
+			InContext.Expect(Levels.Size() >= 7 && Levels.Front().find("level_1.") != std::string::npos && Levels[5].find("level_6.") != std::string::npos, "levels in order");
 			InContext.Expect(config_refs::ResolveName("").IsEmpty(), "an empty name gives no path");
 		});
 

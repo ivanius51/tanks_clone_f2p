@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Project DefaultTargets="Build" ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup Label="ProjectConfigurations">
     <ProjectConfiguration Include="Debug|Win32">
@@ -306,6 +306,7 @@
     <ClCompile Include="..\Classes\game\TankLook.cpp" />
     <ClCompile Include="..\Classes\game\GroundShadow.cpp" />
     <ClCompile Include="..\Classes\game\ShadowLayer.cpp" />
+    <ClCompile Include="..\Classes\game\GradeLayer.cpp" />
     <ClCompile Include="..\Classes\game\TankTilt.cpp" />
     <ClCompile Include="..\Classes\game\EnemyCatalog.cpp" />
     <ClCompile Include="..\Classes\game\EnemyCatalogLoader.cpp" />
@@ -459,6 +460,8 @@
     </ClCompile>
     <ClCompile Include="..\Classes\services\DepthLook.cpp" />
     <ClCompile Include="..\Classes\services\SpriteLight.cpp" />
+    <ClCompile Include="..\Classes\model\PointLights.cpp" />
+    <ClCompile Include="..\Classes\model\WorldGrade.cpp" />
     <ClCompile Include="..\Classes\model\TileMergeSettings.cpp">
     </ClCompile>
     <ClCompile Include="..\Classes\model\PhysicsWorld.cpp">
@@ -723,6 +726,7 @@
     <ClInclude Include="..\Classes\game\TankLook.h" />
     <ClInclude Include="..\Classes\game\GroundShadow.h" />
     <ClInclude Include="..\Classes\game\ShadowLayer.h" />
+    <ClInclude Include="..\Classes\game\GradeLayer.h" />
     <ClInclude Include="..\Classes\game\TankTilt.h" />
     <ClInclude Include="..\Classes\game\EnemyCatalog.h" />
     <ClInclude Include="..\Classes\game\EnemyCatalogLoader.h" />
@@ -838,11 +842,18 @@
     <ClInclude Include="..\Classes\model\Profiler.h" />
     <ClInclude Include="..\Classes\model\TileMergeBaker.h" />
     <ClInclude Include="..\Classes\model\ViewCamera.h" />
+    <ClInclude Include="..\Classes\model\LightFeatures.h" />
+    <ClInclude Include="..\Classes\model\LightFeatureTable.h" />
+    <ClInclude Include="..\Classes\model\LightControlRules.h" />
+    <ClInclude Include="..\Classes\model\LitClassesWriter.h" />
+    <ClInclude Include="..\Classes\model\LightEditorSpawns.h" />
     <ClInclude Include="..\Classes\model\SceneLight.h" />
     <ClInclude Include="..\Classes\model\DepthHeights.h" />
     <ClInclude Include="..\Classes\model\DepthLookSettings.h" />
     <ClInclude Include="..\Classes\services\DepthLook.h" />
     <ClInclude Include="..\Classes\services\SpriteLight.h" />
+    <ClInclude Include="..\Classes\model\PointLights.h" />
+    <ClInclude Include="..\Classes\model\WorldGrade.h" />
     <ClInclude Include="..\Classes\model\TileMergeSettings.h" />
     <ClInclude Include="..\Classes\model\PhysicsEvents.h" />
     <ClInclude Include="..\Classes\model\PhysicsWorld.h" />

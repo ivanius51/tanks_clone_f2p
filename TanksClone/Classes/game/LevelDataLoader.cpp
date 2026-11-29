@@ -150,6 +150,11 @@ bool LevelDataLoader::ReadLevel(const model::IConfigNode& InNode, LevelData& Out
 	CurrentLevel.Name = InNode.GetValueOr("name", "");
 	CurrentLevel.Tileset = InNode.GetValueOr("tileset", "");
 	CurrentLevel.Music = InNode.GetValueOr("music", "");
+	model::Color LevelGrade;
+	if ( InNode.TryRead("grade", LevelGrade) )
+	{
+		CurrentLevel.Grade = LevelGrade;
+	}
 	CurrentLevel.AiFeatures = model::AiFeatureSet::ReadSwitches(InNode);
 	if ( const model::IConfigNode* const ScriptNode = InNode.FindChild("script") )
 	{
