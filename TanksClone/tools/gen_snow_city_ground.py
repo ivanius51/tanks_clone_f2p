@@ -15,7 +15,7 @@ from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SIZE = 64
 SD_SIZE = 32
-VARIANTS = 8
+VARIANTS = 16
 MARGIN = 7
 SHARED_SEED = 4242  # the whole ground (shapes, grain, sparkle) is the same in every variant; only stones, cracks and rubble differ, so any two variants join without a step
 
@@ -80,8 +80,8 @@ def snow_tile(seed):
     pixels += (periodic_noise(shared, 1.0, 1.0, 0.0) * 3.5)[..., None]
     sparkle = shared.random((SIZE, SIZE)) > 0.985
     pixels[sparkle] += 14
-    scatter_relief(pixels, rng, int(rng.integers(1, 3)), 9.0, 14.0, 2.2)
-    boulders = [(float(rng.uniform(5.5, 8.0)), 1)] + [(float(rng.uniform(3.2, 5.0)), 0) for _ in range(int(rng.integers(1, 3)))]
+    scatter_relief(pixels, rng, int(rng.choice([0, 0, 1, 2])), 9.0, 14.0, 2.2)
+    boulders = [(float(rng.uniform(5.5, 8.0)), 1) for _ in range(int(rng.choice([0, 0, 1])))] + [(float(rng.uniform(3.2, 5.0)), 0) for _ in range(int(rng.choice([0, 1, 2, 3])))]
     for radius, big in boulders:
         margin = MARGIN + radius + 3
         cx, cy = rng.integers(int(margin), int(SIZE - margin), 2)
@@ -112,16 +112,16 @@ def city_tile(seed):
     soot = np.clip((periodic_noise(shared, 5, 5, 0.0) - 0.9) * 2.0, 0, 1)
     pixels = mix(pixels, np.full((SIZE, SIZE, 3), (44.0, 44.0, 48.0)), soot * 0.5)
     pixels += (periodic_noise(shared, 0.9, 0.9, 0.0) * 3.5)[..., None]
-    scatter_relief(pixels, rng, int(rng.integers(1, 3)), 8.0, 13.0, 2.0)
-    for _ in range(int(rng.integers(2, 4))):
+    scatter_relief(pixels, rng, int(rng.choice([0, 0, 1, 2])), 8.0, 13.0, 2.0)
+    for _ in range(int(rng.choice([0, 1, 2, 3]))):
         crack(pixels, rng)
-    for _ in range(int(rng.integers(0, 2))):
+    for _ in range(int(rng.choice([0, 0, 1]))):
         side = int(rng.integers(7, 11))
         x, y = rng.integers(MARGIN + 2, SIZE - MARGIN - side - 3, 2)
         pixels[y + 2:y + side + 2, x + 2:x + side + 2] = (46, 46, 50)
         pixels[y:y + side, x:x + side] = (128, 124, 118)
         pixels[y:y + 2, x:x + side] = (158, 154, 146)
-    for _ in range(int(rng.integers(5, 9))):
+    for _ in range(int(rng.choice([2, 4, 6, 9]))):
         x, y = rng.integers(MARGIN, SIZE - MARGIN - 2, 2)
         width, height = rng.integers(1, 4, 2)
         pixels[y + 1:y + 1 + height, x + 1:x + 1 + width] = (50, 48, 50)
