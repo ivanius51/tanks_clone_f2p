@@ -1,6 +1,8 @@
 #pragma once
 
 #include <cstdint>
+#include <string>
+#include <string_view>
 
 #include "model/DepthLookSettings.h"
 #include "model/GraphicsQuality.h"
@@ -23,6 +25,10 @@ public:
 
 	void Reload(model::GraphicsQuality InQuality);
 	void SetLevelLight(const model::IConfigNode* InLight);
+	/** Takes the level's tileset: its grade tints the world and the lit sprites. */
+	void SetLevelTileset(std::string_view InTileset);
+	/** The grade the world layer is multiplied by now (neutral outside the 3D look). */
+	model::Color GetWorldGrade();
 
 	const ArtStyleDef& GetArtStyle() const;
 	bool IsTiltEnabled() const;
@@ -34,6 +40,7 @@ private:
 	model::GraphicsQuality GetProfileQuality() const;
 
 	model::DepthLookSettings Settings;
+	std::string LevelTileset;
 	std::uint32_t Revision = 0;
 	bool bLoaded = false;
 };

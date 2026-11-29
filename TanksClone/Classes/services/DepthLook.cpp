@@ -29,6 +29,7 @@ void DepthLook::Reload(const model::GraphicsQuality InQuality)
 	const model::IConfigNode& Root = config_refs::GetConfig(ids::configs::DepthLook);
 	Settings.Load(Root);
 	Settings.ApplyQuality(Root, InQuality);
+	Settings.SetTileset(LevelTileset);
 	bLoaded = true;
 	++Revision;
 }
@@ -40,6 +41,19 @@ void DepthLook::SetLevelLight(const model::IConfigNode* const InLight)
 	{
 		Settings.ApplyLevelLight(*InLight);
 	}
+}
+
+void DepthLook::SetLevelTileset(const std::string_view InTileset)
+{
+	LevelTileset = InTileset;
+	EnsureLoaded();
+	Settings.SetTileset(LevelTileset);
+	++Revision;
+}
+
+model::Color DepthLook::GetWorldGrade()
+{
+	return IsTiltEnabled() ? GetSettings().GetWorldGrade() : model::Color{ 255, 255, 255 };
 }
 
 const ArtStyleDef& DepthLook::GetArtStyle() const

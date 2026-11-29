@@ -76,7 +76,14 @@ void Play(const std::string_view InEffectId, cocos2d::Node* const InParent, cons
 	CurrentSprite->runAction(cocos2d::Sequence::create(cocos2d::Animate::create(CurrentAnimation), cocos2d::RemoveSelf::create(), nullptr));
 	if ( const model::IConfigNode* const LightNode = Definition->FindChild("light") )
 	{
-		AddFlash(model::PointLightDef::FromNode(*LightNode), *InParent, InPosition);
+		model::PointLightDef Light = model::PointLightDef::FromNode(*LightNode);
+		Light.RadiusTiles *= InStyle.LightRadius;
+		Light.Intensity *= InStyle.LightIntensity;
+		if ( InStyle.bLightColor )
+		{
+			Light.Tint = model::Color{ InStyle.LightColor.r, InStyle.LightColor.g, InStyle.LightColor.b };
+		}
+		AddFlash(Light, *InParent, InPosition);
 	}
 }
 

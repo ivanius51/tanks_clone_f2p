@@ -95,6 +95,12 @@ void TankLoader::ReadFlash(const model::IConfigNode& InNode, WeaponDef& OutWeapo
 	{
 		OutWeapon.FlashEffect = FPersistentString{ EffectId };
 	}
+	if ( const model::IConfigNode* const Light = Flash->FindChild("light") )
+	{
+		OutWeapon.FlashLightRadius *= Light->GetValueOr("radius", 1.0f);
+		OutWeapon.FlashLightIntensity *= Light->GetValueOr("intensity", 1.0f);
+		OutWeapon.bFlashLightColor = Light->TryRead("color", OutWeapon.FlashLightColor);
+	}
 }
 
 TArray<WeaponDef> TankLoader::ReadWeapons(const model::IConfigNode& InNode, const std::string& InDefaultBullet)

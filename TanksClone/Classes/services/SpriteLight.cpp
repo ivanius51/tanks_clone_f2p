@@ -170,12 +170,13 @@ cocos2d::GLProgramState* SpriteLight::FindOrMake(cocos2d::Texture2D& InTexture, 
 
 void SpriteLight::SetUniforms(const FLitState& InLit) const
 {
-	const model::SceneLight& Light = GameContext::Get<DepthLook>().GetSettings().GetLight();
+	const model::DepthLookSettings& Settings = GameContext::Get<DepthLook>().GetSettings();
+	const model::SceneLight& Light = Settings.GetLight();
 	const model::Vec2f Direction = Light.GetTextureDirection(static_cast<float>(InLit.Bucket) * FullTurnDeg / DirectionBuckets);
 	const float StepU = Light.GetRimPx() / static_cast<float>(InLit.Texture->getPixelsWide());
 	const float StepV = Light.GetRimPx() / static_cast<float>(InLit.Texture->getPixelsHigh());
 	InLit.State->setUniformVec2("u_lightStep", cocos2d::Vec2(Direction.X * StepU, Direction.Y * StepV));
-	InLit.State->setUniformVec3("u_ambient", ToVec3(Light.GetAmbient()));
+	InLit.State->setUniformVec3("u_ambient", ToVec3(Settings.GetWorldGrade()));
 	const cocos2d::Vec3 Highlight = ToVec3(Light.GetHighlight());
 	InLit.State->setUniformVec4("u_highlight", cocos2d::Vec4(Highlight.x, Highlight.y, Highlight.z, Light.GetHighlightStrength()));
 	InLit.State->setUniformVec2("u_edge", cocos2d::Vec2(Light.GetEdgeDark(), Light.GetBumpStrength()));

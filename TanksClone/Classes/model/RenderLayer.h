@@ -14,6 +14,7 @@ enum class RenderLayer
 	Ground,
 	GroundShadow,
 	Walls,
+	Grade,
 	Debris,
 	Pickups,
 	Tanks,

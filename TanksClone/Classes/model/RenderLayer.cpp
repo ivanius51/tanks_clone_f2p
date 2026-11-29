@@ -4,8 +4,8 @@ namespace game::model
 {
 namespace
 {
-constexpr std::array<std::string_view, RenderLayerCount> Keys = { "floor", "ground", "ground_shadow", "walls", "debris", "pickups", "tanks", "bullets", "high_bullets", "wall_shadows", "effects", "effects_top" };
-constexpr std::array<int, RenderLayerCount> FallbackOrders = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 };
+constexpr std::array<std::string_view, RenderLayerCount> Keys = { "floor", "ground", "ground_shadow", "walls", "grade", "debris", "pickups", "tanks", "bullets", "high_bullets", "wall_shadows", "effects", "effects_top" };
+constexpr std::array<int, RenderLayerCount> FallbackOrders = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 };
 }
 
 std::string_view GetRenderLayerKey(const RenderLayer InLayer)

@@ -26,6 +26,10 @@ struct EffectStyle
 	cocos2d::Color3B Tint = cocos2d::Color3B::WHITE;
 	/** The effect to play instead of the tank's default muzzle effect; empty keeps the default. */
 	FPersistentString Effect;
+	float LightRadius = 1.0f;
+	float LightIntensity = 1.0f;
+	bool bLightColor = false;
+	cocos2d::Color3B LightColor = cocos2d::Color3B::WHITE;
 };
 
 void Play(std::string_view InEffectId, cocos2d::Node* InParent, const cocos2d::Vec2& InPosition, const cocos2d::Vec2& InShotDirection = cocos2d::Vec2::ZERO,

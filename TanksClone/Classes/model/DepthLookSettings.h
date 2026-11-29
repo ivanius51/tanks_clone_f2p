@@ -5,6 +5,7 @@
 #include "model/GraphicsQuality.h"
 #include "model/SceneLight.h"
 #include "model/ViewCamera.h"
+#include "model/WorldGrade.h"
 
 namespace game::model
 {
@@ -26,6 +27,10 @@ public:
 	const DepthHeights& GetHeights() const { return Heights; }
 	DepthHeights& GetHeights() { return Heights; }
 
+	void SetTileset(std::string_view InTileset);
+	/** The scene ambient times the tileset's grade: what the ground and walls are multiplied by and what lit sprites take as ambient. */
+	Color GetWorldGrade() const { return WorldGrade::Multiply(Light.GetAmbient(), TilesetGrade); }
+
 	Vec2f GetScreenShadow(float InHeight) const;
 	/** Points the merged walls' shadow and side faces at this camera and light (the walls share one height: brick's). */
 	void ApplyToWalls(TileMergeSettings& OutWalls) const;
@@ -38,6 +43,8 @@ private:
 	ViewCamera Camera;
 	SceneLight Light;
 	DepthHeights Heights;
+	WorldGrade Grade;
+	Color TilesetGrade{ 255, 255, 255 };
 	float ShadowLayerScale = 1.0f;
 	bool bLightShader = false;
 	bool bNormalMaps = false;

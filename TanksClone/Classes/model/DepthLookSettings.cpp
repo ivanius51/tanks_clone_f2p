@@ -24,6 +24,16 @@ void DepthLookSettings::Load(const IConfigNode& InNode)
 	{
 		Heights.Load(*HeightsNode);
 	}
+	if ( const IConfigNode* const GradeNode = InNode.FindChild("grade") )
+	{
+		Grade.Load(*GradeNode);
+		TilesetGrade = Grade.GetDefaultColor();
+	}
+}
+
+void DepthLookSettings::SetTileset(const std::string_view InTileset)
+{
+	TilesetGrade = Grade.GetColor(InTileset);
 }
 
 void DepthLookSettings::ApplyQuality(const IConfigNode& InNode, const GraphicsQuality InQuality)

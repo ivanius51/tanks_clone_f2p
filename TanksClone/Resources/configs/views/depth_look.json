@@ -15,6 +15,16 @@
 		"edge_dark": 0.3,
 		"bump_strength": 1.5
 	},
+	"grade": {
+		"default": [255, 255, 255],
+		"tilesets": {
+			"field": [255, 252, 240],
+			"desert": [255, 236, 200],
+			"dirt": [240, 225, 205],
+			"city": [225, 230, 245],
+			"snow": [200, 220, 255]
+		}
+	},
 	"heights": {
 		"walls": { "brick": 0.8, "stone": 0.8, "wood": 0.8, "water": 0.0, "forest": 0.0, "dirt": 0.0, "road": 0.0 },
 		"hull": 0.12,

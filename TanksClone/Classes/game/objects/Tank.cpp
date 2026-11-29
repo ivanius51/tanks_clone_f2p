@@ -517,6 +517,10 @@ bool Tank::SpawnVolley(const WeaponDef& InWeapon)
 		Flash.Speed = InWeapon.FlashSpeed;
 		Flash.Tint = view::cocos::ToCocos3B(InWeapon.FlashTint);
 		Flash.Effect = InWeapon.FlashEffect;
+		Flash.LightRadius = InWeapon.FlashLightRadius;
+		Flash.LightIntensity = InWeapon.FlashLightIntensity;
+		Flash.bLightColor = InWeapon.bFlashLightColor;
+		Flash.LightColor = view::cocos::ToCocos3B(InWeapon.FlashLightColor);
 		DepthLook& Depth = GameContext::Get<DepthLook>();
 		const cocos2d::Vec2 FlashPoint = Depth.IsTiltEnabled()
 			? GetTilt().ScreenMuzzle(*static_cast<cocos2d::Sprite*>(CurrentVisualNode), Muzzle, Depth.GetSettings(), TileSize)

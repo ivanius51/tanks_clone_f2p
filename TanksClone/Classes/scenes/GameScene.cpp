@@ -13,6 +13,7 @@
 #include "core/GameContext.h"
 #include "core/ResourceIds.h"
 #include "game/EventReport.h"
+#include "game/GradeLayer.h"
 #include "game/ai/TankAi.h"
 #include "model/ConfigNode.h"
 #include "game/objects/Bonus.h"
@@ -316,6 +317,8 @@ bool GameScene::init(const int InLevelIndex, const Origin InOrigin, const LevelD
 		WallMerge->SetShadowParent(ShadowLayer);
 		World->addChild(WallMerge, view::cocos::GetZOrder(model::RenderLayer::Walls));
 	}
+	GameContext::Get<DepthLook>().SetLevelTileset(Tileset);
+	World->addChild(GradeLayer::Create(*PlayClip, Playfield.size), view::cocos::GetZOrder(model::RenderLayer::Grade));
 	GameContext::Get<model::GameEvents>().Clear();
 	GameContext::Get<model::Scheduler>().Clear();
 	FTransientString::ClearTransientStrings();

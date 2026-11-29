@@ -3223,6 +3223,22 @@ namespace
 			InContext.ExpectNear(Settings.GetLight().GetShadowOpacity(), 0.4f, 0.001f, "the level light keeps what it does not set");
 		});
 
+		InSuite.Add("Depth look: the world grade is the scene ambient times the tileset's color", [](TestContext& InContext)
+		{
+			const auto Root = JsonConfigNode::Parse(R"({
+				"light": { "ambient": [200, 200, 255] },
+				"grade": { "default": [255, 255, 255], "tilesets": { "snow": [200, 220, 255], "desert": [255, 236, 200] } }
+			})", "test");
+			model::DepthLookSettings Settings;
+			Settings.Load(*Root);
+			InContext.Expect(Settings.GetWorldGrade() == model::Color(200, 200, 255), "no tileset: the scene ambient alone");
+			Settings.SetTileset("snow");
+			InContext.Expect(Settings.GetWorldGrade() == model::Color(156, 172, 255), "snow multiplies the ambient channel by channel");
+			Settings.SetTileset("unknown");
+			InContext.Expect(Settings.GetWorldGrade() == model::Color(200, 200, 255), "an unlisted tileset takes the default grade");
+			InContext.Expect(model::WorldGrade::IsNeutral(model::Color(255, 255, 255)) && !model::WorldGrade::IsNeutral(model::Color(255, 254, 255)), "neutral means every channel at full");
+		});
+
 		InSuite.Add("Depth look: wall shadows and side faces follow the light and the camera, in any direction", [](TestContext& InContext)
 		{
 			model::DepthLookSettings Depth;

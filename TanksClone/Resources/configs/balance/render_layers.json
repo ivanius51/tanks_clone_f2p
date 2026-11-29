@@ -4,13 +4,14 @@
 		"ground": 1,
 		"ground_shadow": 2,
 		"walls": 3,
-		"debris": 4,
-		"pickups": 5,
-		"tanks": 6,
-		"bullets": 7,
-		"high_bullets": 8,
-		"wall_shadows": 9,
-		"effects": 10,
-		"effects_top": 11
+		"grade": 4,
+		"debris": 5,
+		"pickups": 6,
+		"tanks": 7,
+		"bullets": 8,
+		"high_bullets": 9,
+		"wall_shadows": 10,
+		"effects": 11,
+		"effects_top": 12
 	}
 }
