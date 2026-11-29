@@ -122,7 +122,13 @@ void TankAi::ChooseDirection()
 	const Tank* Player = AiQueries::FindVisiblePlayer(Owner);
 	const bool bCanFocus = Settings.GetFocusOnPlayerChance() > 0.0f && Player && Player->GetVisualNode() && Owner.GetVisualNode();
 	const ECommandType GuardMove = HasFeature(model::AiFeature::GuardDrops) ? GuardDropMove() : ECommandType::Undefined;
-	if (bCanFocus && HasFeature(model::AiFeature::Retreat) && model::AiTactics::ShouldRetreat(GetHealthShare(), Settings.GetRetreatHealth()))
+	const Wall* const ForcedBase = bLockedToBase && Owner.GetVisualNode() ? AiQueries::FindBase() : nullptr;
+	if (ForcedBase)
+	{
+		Command = HeadFor(ForcedBase->GetVisualNode()->getPosition());
+		Tactic = model::AiTactic::AttackBase;
+	}
+	else if (bCanFocus && HasFeature(model::AiFeature::Retreat) && model::AiTactics::ShouldRetreat(GetHealthShare(), Settings.GetRetreatHealth()))
 	{
 		Command = AiQueries::MoveAlongMajorAxis(Owner.GetVisualNode()->getPosition() - Player->GetVisualNode()->getPosition());
 		Tactic = model::AiTactic::Retreat;
@@ -191,6 +197,11 @@ bool TankAi::HasFeature(const model::AiFeature InFeature) const
 model::AiTactic TankAi::GetTactic() const
 {
 	return Tactic;
+}
+
+void TankAi::SetLockedToBase(const bool bInLocked)
+{
+	bLockedToBase = bInLocked;
 }
 
 void TankAi::ForceTactic(const model::AiTactic InTactic)

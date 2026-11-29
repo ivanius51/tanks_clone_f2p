@@ -7,7 +7,7 @@
 		".WW..######..WW.",
 		"....#......#....",
 		"SS..#.####.#..SS",
-		"......#AR#......",
+		"......#HR#......",
 		"SS..#.####.#..SS",
 		"....#......#....",
 		".WW..######..WW.",
@@ -19,5 +19,14 @@
 		"max_alive": 4,
 		"spawn_interval": 2.5,
 		"types": ["Basic", "Fast", "Heavy", "Ram", "ShieldBearer"]
+	},
+	"script": {
+		"actors": { "a": "enemy#1", "b": "enemy#2", "c": "enemy#3" },
+		"steps": [
+			{ "caption": "SCRIPT_BASE_RUSH", "seconds": 2.0 },
+			{ "actor": "a", "tactic": "attack base" },
+			{ "actor": "b", "tactic": "attack base" },
+			{ "actor": "c", "tactic": "attack base" }
+		]
 	}
 }

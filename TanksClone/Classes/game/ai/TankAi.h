@@ -34,6 +34,7 @@ public:
 	bool IsPlayerCamping() const;
 	model::AiTactic GetTactic() const;
 	void ForceTactic(model::AiTactic InTactic);
+	void SetLockedToBase(bool bInLocked);
 	ECommandType GetLastCommand() const;
 	ECommandType GetPendingCommand() const;
 
@@ -68,5 +69,6 @@ private:
 	ECommandType FakeTurnReturn = ECommandType::Undefined;
 	model::AiTactic Tactic = model::AiTactic::Wander;
 	model::AiTactic FakeTurnTactic = model::AiTactic::Wander;
+	bool bLockedToBase = false;
 };
 } // namespace game

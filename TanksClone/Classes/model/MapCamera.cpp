@@ -12,8 +12,8 @@ float MapCamera::ComputeScale(const int InScalePercent, const Vec2f& InMapSize, 
 	{
 		return Wanted > 0.0f ? Wanted : 1.0f;
 	}
-	// The map always covers the view: a scale too small for either axis is raised to the smallest one that does.
-	return std::max(Wanted, std::max(InViewSize.X / InMapSize.X, InViewSize.Y / InMapSize.Y));
+	// The whole map always fits the view (borders on the spare axis): a scale too big for either axis is not the floor.
+	return std::max(Wanted, std::min(InViewSize.X / InMapSize.X, InViewSize.Y / InMapSize.Y));
 }
 
 float MapCamera::ComputeFitScale(const Vec2f& InMapSize, const Vec2f& InViewSize)

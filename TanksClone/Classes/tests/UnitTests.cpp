@@ -3924,10 +3924,10 @@ namespace
 			using model::Vec2f;
 			const Vec2f Map = { 1000.0f, 800.0f };
 			const Vec2f View = { 500.0f, 400.0f };
-			InContext.ExpectNear(MapCamera::ComputeScale(0, Map, View), 0.5f, 0.0001f, "auto is the smallest scale that covers the view");
-			InContext.ExpectNear(MapCamera::ComputeScale(30, Map, View), 0.5f, 0.0001f, "a percent too small to cover the view is raised to cover it");
-			InContext.ExpectNear(MapCamera::ComputeScale(100, Map, { 2000.0f, 400.0f }), 2.0f, 0.0001f, "a wide view raises the scale by its width");
-			InContext.ExpectNear(MapCamera::ComputeScale(0, Map, { 500.0f, 1600.0f }), 2.0f, 0.0001f, "a tall view raises it by its height");
+			InContext.ExpectNear(MapCamera::ComputeScale(0, Map, View), 0.5f, 0.0001f, "auto is the largest scale that still shows the whole map");
+			InContext.ExpectNear(MapCamera::ComputeScale(30, Map, View), 0.5f, 0.0001f, "a percent too small to show the whole map is raised to the fit scale");
+			InContext.ExpectNear(MapCamera::ComputeScale(0, Map, { 2000.0f, 800.0f }), 1.0f, 0.0001f, "a wide view keeps the whole map height, the sides are borders");
+			InContext.ExpectNear(MapCamera::ComputeScale(0, Map, { 500.0f, 1600.0f }), 0.5f, 0.0001f, "a tall view keeps the whole map width");
 			InContext.ExpectNear(MapCamera::ComputeScale(0, { 0.0f, 0.0f }, View), 1.0f, 0.0001f, "an empty map keeps a neutral scale");
 			InContext.ExpectNear(MapCamera::ComputeScale(150, Map, View), 1.5f, 0.0001f, "a percent is the map's own size times it");
 			InContext.ExpectNear(MapCamera::ComputeFitScale(Map, { 2000.0f, 800.0f }), 1.0f, 0.0001f, "a fitted wide view shows the whole map height");

@@ -303,6 +303,7 @@ void SceneScript::SetTactic(const std::string& InActor, const std::string& InTac
 		if (model::GetTacticName(static_cast<model::AiTactic>(Index)) == InTactic)
 		{
 			Actor->GetAi()->ForceTactic(static_cast<model::AiTactic>(Index));
+			Actor->GetAi()->SetLockedToBase(static_cast<model::AiTactic>(Index) == model::AiTactic::AttackBase);
 			return;
 		}
 	}
