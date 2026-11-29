@@ -24,3 +24,8 @@ Music tracks, all CC0 (public domain) unless noted, from OpenGameArt.org. Genera
 | Currents | tricksntraps | https://opengameart.org/content/t-t-free-cyberpunk-pack | CC0 |
 
 Textures (reference, not shipped yet): West, "Wall, grass, rock, stone, wood and dirt (480)", CC0, https://opengameart.org/content/wall-grass-rock-stone-wood-and-dirt-480
+
+## AI-generated music
+
+- Techno cinematic (take 1, take 3): generated with Stable Audio (https://stableaudio.com/)
+
