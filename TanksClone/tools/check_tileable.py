@@ -18,6 +18,7 @@ import pngio  # noqa: E402
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFAULT_MAX_RATIO = 1.25
 BAND = 4
+PIXEL_TOLERANCE = 1.0  # a join may be this many times rougher than the tile itself, pixel by pixel
 
 
 def difference(a, b):
@@ -84,6 +85,22 @@ def neighbour_ratio(first, second, bSideBySide):
     return line_jump(joined, join, bSideBySide) / max(inner[int(len(inner) * 0.9)], 0.5)
 
 
+def pixel_join_ratio(first, second, bSideBySide):
+    """Mean pixel-to-pixel difference across the join divided by the same inside the first tile: fine noise that differs per tile shows here."""
+    joined = Joined(first, second, bSideBySide)
+    w, h = first.width, first.height
+    def mean_diff(position):
+        total = 0.0
+        for i in range(h if bSideBySide else w):
+            a = joined.get(position - 1, i) if bSideBySide else joined.get(i, position - 1)
+            b = joined.get(position, i) if bSideBySide else joined.get(i, position)
+            total += difference(a, b)
+        return total / (h if bSideBySide else w)
+    join = w if bSideBySide else h
+    inner = sum(mean_diff(p) for p in range(8, join - 8)) / (join - 16)
+    return mean_diff(join) / max(inner, 0.3)
+
+
 def check_neighbours(files, max_ratio):
     """Every variant of a tileset is drawn next to every other one, so each pair must join without a visible step."""
     folders = {}
@@ -92,7 +109,8 @@ def check_neighbours(files, max_ratio):
     failed = 0
     for folder, paths in sorted(folders.items()):
         images = {path: pngio.load(path) for path in paths}
-        worst = max(neighbour_ratio(images[a], images[b], bSide) for a in paths for b in paths if a != b for bSide in (True, False))
+        worst = max(max(neighbour_ratio(images[a], images[b], bSide), pixel_join_ratio(images[a], images[b], bSide) / PIXEL_TOLERANCE)
+                    for a in paths for b in paths if a != b for bSide in (True, False))
         failed += worst > max_ratio
         print("%s  %-60s worst neighbour join=%.2f" % ("ok  " if worst <= max_ratio else "FAIL", display_path(folder), worst))
     return failed

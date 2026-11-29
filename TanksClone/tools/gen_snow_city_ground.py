@@ -17,7 +17,7 @@ SIZE = 64
 SD_SIZE = 32
 VARIANTS = 8
 MARGIN = 7
-SHARED_SEED = 4242  # the large shapes are the same in every variant, so any two variants join without a step
+SHARED_SEED = 4242  # the whole ground (shapes, grain, sparkle) is the same in every variant; only stones, cracks and rubble differ, so any two variants join without a step
 
 
 def periodic_noise(rng, sigma_u, sigma_v, angle):
@@ -58,8 +58,8 @@ def snow_tile(seed):
     base = np.full((SIZE, SIZE, 3), (206.0, 215.0, 226.0))
     lit = mix(base, np.full_like(base, (240.0, 244.0, 250.0)), np.clip(shade, 0, 1))
     pixels = mix(lit, np.full_like(base, (150.0, 168.0, 194.0)), np.clip(-shade, 0, 1) * 0.8)
-    pixels += (periodic_noise(rng, 1.0, 1.0, 0.0) * 3.5)[..., None]
-    sparkle = rng.random((SIZE, SIZE)) > 0.985
+    pixels += (periodic_noise(shared, 1.0, 1.0, 0.0) * 3.5)[..., None]
+    sparkle = shared.random((SIZE, SIZE)) > 0.985
     pixels[sparkle] += 14
     for _ in range(int(rng.integers(2, 4))):
         cx, cy = rng.integers(MARGIN + 4, SIZE - MARGIN - 4, 2)
@@ -90,7 +90,7 @@ def city_tile(seed):
     pixels = mix(pixels, np.full((SIZE, SIZE, 3), (104.0, 90.0, 78.0)), brown_mask * 0.7)
     soot = np.clip((periodic_noise(shared, 5, 5, 0.0) - 0.9) * 2.0, 0, 1)
     pixels = mix(pixels, np.full((SIZE, SIZE, 3), (44.0, 44.0, 48.0)), soot * 0.5)
-    pixels += (periodic_noise(rng, 0.9, 0.9, 0.0) * 3.5)[..., None]
+    pixels += (periodic_noise(shared, 0.9, 0.9, 0.0) * 3.5)[..., None]
     for _ in range(int(rng.integers(2, 4))):
         crack(pixels, rng)
     for _ in range(int(rng.integers(5, 9))):
