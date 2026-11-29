@@ -308,11 +308,48 @@ void MenuScene::ShowDebugMenu()
 {
 	MenuBindings Bindings;
 	Bindings.Actions = {
+		{ "profile", [this]() { ShowProfileEditor(); } },
 		{ "galleries", [this]() { ShowGalleries(); } },
 		{ "widget_editor", []() { SwitchScene(WidgetEditorScene::CreateScene()); } },
 		{ "back", []() { SwitchScene(MenuScene::CreateScene()); } }
 	};
 	addChild(widgets::Overlay::CreateFromMenu(ids::menus::Debug, Bindings), OverlayZ);
+}
+
+void MenuScene::ShowProfileEditor()
+{
+	if (ProfileOverlay)
+	{
+		ProfileOverlay->removeFromParent();
+		ProfileOverlay = nullptr;
+	}
+	const auto Change = [this](const TFunction<void(PlayerProfile&)>& InChange)
+	{
+		ProfileManager& Profiles = GameContext::Get<ProfileManager>();
+		InChange(Profiles.Get());
+		Profiles.Save();
+		ShowStatus();
+		ShowProfileEditor();
+	};
+	MenuBindings Bindings;
+	Bindings.Values = {
+		{ "coins", []() { return std::to_string(GameContext::Get<ProfileManager>().Get().Coins); } },
+		{ "levels", []() { return std::to_string(GameContext::Get<ProfileManager>().Get().LevelsCompleted); } },
+		{ "score", []() { return std::to_string(BestScoreFor(GameContext::Get<ProfileManager>().Get())); } }
+	};
+	Bindings.Numbers = {
+		{ "coins", { []() { return GameContext::Get<ProfileManager>().Get().Coins; },
+			[Change](const int InValue) { Change([InValue](PlayerProfile& InProfile) { InProfile.Coins = InValue; }); } } },
+		{ "levels", { []() { return GameContext::Get<ProfileManager>().Get().LevelsCompleted; },
+			[Change](const int InValue) { Change([InValue](PlayerProfile& InProfile) { InProfile.LevelsCompleted = InValue; }); } } },
+		{ "score", { []() { return BestScoreFor(GameContext::Get<ProfileManager>().Get()); },
+			[Change](const int InValue) { Change([InValue](PlayerProfile& InProfile) { InProfile.BestScores[GameContext::Get<DifficultyManager>().GetCurrent().Id] = InValue; InProfile.BestScore = std::max(InProfile.BestScore, InValue); }); } } }
+	};
+	Bindings.Actions = {
+		{ "back", [this]() { ProfileOverlay->removeFromParent(); ProfileOverlay = nullptr; } }
+	};
+	ProfileOverlay = widgets::Overlay::CreateFromMenu(ids::menus::ProfileEditor, Bindings);
+	addChild(ProfileOverlay, OverlayZ + 1);
 }
 
 void MenuScene::ShowGalleries()

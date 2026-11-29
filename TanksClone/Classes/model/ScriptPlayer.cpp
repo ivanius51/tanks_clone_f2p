@@ -20,6 +20,8 @@ namespace
 	constexpr float DefaultUntilTimeout = 5.0f;
 	constexpr float ActorWaitTime = 15.0f;
 	constexpr float SameLineCells = 2.0f;
+	constexpr float MinCameraZoom = 0.25f;
+	constexpr float MaxCameraZoom = 4.0f;
 
 	ScriptStep ReadStep(const IConfigNode& InNode)
 	{
@@ -89,6 +91,41 @@ namespace
 			Step.Kind = ScriptStepKind::EndLevel;
 			Step.bWin = InNode.GetValueOr("end_level", std::string("win")) != "lose";
 		}
+		else if (InNode.Has("lock_input"))
+		{
+			Step.Kind = ScriptStepKind::LockInput;
+		}
+		else if (InNode.Has("unlock_input"))
+		{
+			Step.Kind = ScriptStepKind::UnlockInput;
+		}
+		else if (InNode.Has("camera_zoom"))
+		{
+			Step.Kind = ScriptStepKind::CameraZoom;
+			Step.Amount = std::clamp(InNode.GetValueOr("camera_zoom", 1.0f), MinCameraZoom, MaxCameraZoom);
+			Step.Seconds = InNode.GetValueOr("seconds", 0.0f);
+			Step.bBlocking = InNode.GetValueOr("blocking", true);
+		}
+		else if (InNode.Has("camera_focus"))
+		{
+			Step.Kind = ScriptStepKind::CameraFocus;
+			Step.Target = InNode.GetValueOr("camera_focus", std::string());
+			Step.Seconds = InNode.GetValueOr("seconds", 0.0f);
+			Step.bBlocking = InNode.GetValueOr("blocking", true);
+		}
+		else if (InNode.Has("camera_move"))
+		{
+			Step.Kind = ScriptStepKind::CameraMove;
+			Step.Cell = InNode.GetValueOr("camera_move", Vec2f());
+			Step.Seconds = InNode.GetValueOr("seconds", 0.0f);
+			Step.bBlocking = InNode.GetValueOr("blocking", true);
+		}
+		else if (InNode.Has("camera_reset"))
+		{
+			Step.Kind = ScriptStepKind::CameraReset;
+			Step.Seconds = InNode.GetValueOr("seconds", 0.0f);
+			Step.bBlocking = InNode.GetValueOr("blocking", true);
+		}
 		else
 		{
 			Step.Kind = ScriptStepKind::Wait;
@@ -124,6 +161,25 @@ namespace
 			return InWorld.GetCounter(InEvent.substr(0, Compare)) >= std::atoi(InEvent.c_str() + Compare + AtLeast.size());
 		}
 		return InWorld.HasEvent(InEvent);
+	}
+
+	void StartCameraStep(const ScriptStep& InStep, IScriptWorld& InWorld)
+	{
+		switch (InStep.Kind)
+		{
+		case ScriptStepKind::CameraZoom:
+			InWorld.CameraZoom(InStep.Amount, InStep.Seconds);
+			break;
+		case ScriptStepKind::CameraFocus:
+			InWorld.CameraFocus(InStep.Target, InStep.Seconds);
+			break;
+		case ScriptStepKind::CameraMove:
+			InWorld.CameraMove(InStep.Cell, InStep.Seconds);
+			break;
+		default:
+			InWorld.CameraReset(InStep.Seconds);
+			break;
+		}
 	}
 
 	JsonValue Number(const float InValue)
@@ -187,6 +243,44 @@ namespace
 			break;
 		case ScriptStepKind::EndLevel:
 			Members.InsertOrAssign("end_level", JsonValue(InStep.bWin ? "win" : "lose"));
+			break;
+		case ScriptStepKind::LockInput:
+			Members.InsertOrAssign("lock_input", JsonValue(true));
+			break;
+		case ScriptStepKind::UnlockInput:
+			Members.InsertOrAssign("unlock_input", JsonValue(true));
+			break;
+		case ScriptStepKind::CameraZoom:
+			Members.InsertOrAssign("camera_zoom", Number(InStep.Amount));
+			Members.InsertOrAssign("seconds", Number(InStep.Seconds));
+			if (!InStep.bBlocking)
+			{
+				Members.InsertOrAssign("blocking", JsonValue(false));
+			}
+			break;
+		case ScriptStepKind::CameraFocus:
+			Members.InsertOrAssign("camera_focus", JsonValue(InStep.Target));
+			Members.InsertOrAssign("seconds", Number(InStep.Seconds));
+			if (!InStep.bBlocking)
+			{
+				Members.InsertOrAssign("blocking", JsonValue(false));
+			}
+			break;
+		case ScriptStepKind::CameraMove:
+			Members.InsertOrAssign("camera_move", CellToJson(InStep.Cell));
+			Members.InsertOrAssign("seconds", Number(InStep.Seconds));
+			if (!InStep.bBlocking)
+			{
+				Members.InsertOrAssign("blocking", JsonValue(false));
+			}
+			break;
+		case ScriptStepKind::CameraReset:
+			Members.InsertOrAssign("camera_reset", JsonValue(true));
+			Members.InsertOrAssign("seconds", Number(InStep.Seconds));
+			if (!InStep.bBlocking)
+			{
+				Members.InsertOrAssign("blocking", JsonValue(false));
+			}
 			break;
 		}
 		return JsonValue(std::move(Members));
@@ -288,6 +382,12 @@ bool ScriptPlayer::RunStep(const ScriptStep& InStep, const float InDelta, IScrip
 		StepTime = bGaveUp ? StepTime : 0.0f;
 		return bGaveUp;
 	}
+	if (InStep.Kind == ScriptStepKind::CameraFocus && !InStep.Target.empty() && !InWorld.HasActor(InStep.Target))
+	{
+		const bool bGaveUp = InWorld.IsGone(InStep.Target) || StepTime >= ActorWaitTime;
+		StepTime = bGaveUp ? StepTime : 0.0f;
+		return bGaveUp;
+	}
 	switch (InStep.Kind)
 	{
 	case ScriptStepKind::Wait:
@@ -351,6 +451,22 @@ bool ScriptPlayer::RunStep(const ScriptStep& InStep, const float InDelta, IScrip
 	case ScriptStepKind::EndLevel:
 		InWorld.EndLevel(InStep.bWin);
 		return true;
+	case ScriptStepKind::LockInput:
+		InWorld.SetInputLocked(true);
+		return true;
+	case ScriptStepKind::UnlockInput:
+		InWorld.SetInputLocked(false);
+		return true;
+	case ScriptStepKind::CameraZoom:
+	case ScriptStepKind::CameraFocus:
+	case ScriptStepKind::CameraMove:
+	case ScriptStepKind::CameraReset:
+		if (ShotsFired == 0)
+		{
+			StartCameraStep(InStep, InWorld);
+			ShotsFired = 1;
+		}
+		return !InStep.bBlocking || StepTime >= InStep.Seconds;
 	}
 	return true;
 }

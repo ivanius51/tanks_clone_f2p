@@ -175,7 +175,8 @@ public:
 	typedef std::pair<std::string, TFunction<void(), UiCallbackInlineSize>> ButtonSpec;
 
 	static Overlay* create(const std::string& InTitle, const std::string& InMessage,
-		const TArray<ButtonSpec>& InButtons, float InButtonHeight = 0.0f, std::string_view InWidgetId = ids::widgets::Overlay);
+		const TArray<ButtonSpec>& InButtons, float InButtonHeight = 0.0f, std::string_view InWidgetId = ids::widgets::Overlay,
+		const TArray<MenuEntry>* InEntries = nullptr);
 	static Overlay* CreateFromMenu(std::string_view InMenuId, const MenuBindings& InBindings);
 	static Overlay* CreateEmpty();
 
@@ -186,7 +187,7 @@ public:
 
 private:
 	bool InitLayer();
-	bool init(const std::string& InTitle, const std::string& InMessage, const TArray<ButtonSpec>& InButtons, float InButtonHeight, std::string_view InWidgetId);
+	bool init(const std::string& InTitle, const std::string& InMessage, const TArray<ButtonSpec>& InButtons, float InButtonHeight, std::string_view InWidgetId, const TArray<MenuEntry>* InEntries);
 };
 } // namespace widgets
 } // namespace game::view::cocos

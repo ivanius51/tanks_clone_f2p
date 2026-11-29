@@ -5,6 +5,7 @@
 
 #include "cocos2d.h"
 
+#include "model/ScriptCamera.h"
 #include "model/ScriptPlayer.h"
 #include "templates/TContainers.h"
 #include "templates/TFunction.h"
@@ -44,6 +45,14 @@ public:
 	int GetCounter(const std::string& InName) const override;
 	bool IsPlayerInArea(const model::Vec2f& InOrigin, const model::Vec2f& InSize) const override;
 
+	void SetInputLocked(bool bInLocked) override;
+	void CameraZoom(float InZoom, float InSeconds) override;
+	void CameraFocus(const std::string& InActor, float InSeconds) override;
+	void CameraMove(const model::Vec2f& InCell, float InSeconds) override;
+	void CameraReset(float InSeconds) override;
+
+	model::ScriptCamera& GetCamera() { return Camera; }
+	void SetInputLockHandler(TFunction<void(bool)> InHandler) { InputLockHandler = std::move(InHandler); }
 	void SetCounterSource(TFunction<int(const std::string&)> InSource) { CounterSource = std::move(InSource); }
 	void SetPlayerSource(TFunction<const Tank*()> InSource) { PlayerSource = std::move(InSource); }
 	void SetEndLevelHandler(TFunction<void(bool)> InHandler) { EndLevelHandler = std::move(InHandler); }
@@ -58,8 +67,11 @@ private:
 
 	int MapRows;
 	model::ScriptPlayer Player;
+	model::ScriptCamera Camera;
+	std::string FocusActor;
 	TFunction<void(const std::string&)> ShowCaptionText;
 	TFunction<void(bool)> EndLevelHandler;
+	TFunction<void(bool)> InputLockHandler;
 	TFunction<int(const std::string&)> CounterSource;
 	TFunction<const Tank*()> PlayerSource;
 	TMap<FPersistentString, std::string> SlotToActor;

@@ -78,6 +78,7 @@
 #include "model/VisibilityMap.h"
 #include "model/RichText.h"
 #include "model/MusicDirector.h"
+#include "model/ScriptCamera.h"
 #include "model/ScriptPlayer.h"
 #include "model/BulletClash.h"
 #include "model/AiFeatureSet.h"
@@ -1931,6 +1932,78 @@ namespace
 			const auto Written = JsonConfigNode::Parse(Loaded.ToJson().ToString(), "test");
 			const model::Script Again = model::Script::FromConfig(*Written);
 			InContext.Expect(Again.Steps.Size() == 4 && Again.Steps[0].Amount == 0.25f && Again.Steps[1].Text == "rage" && Again.Steps[2].Text == "flank" && !Again.Steps[3].bWin, "the steps write back the same");
+		});
+
+		InSuite.Add("Script: lock input and camera steps call the world in order, wait their seconds and write back the same", [](TestContext& InContext)
+		{
+			struct CamWorld : model::IScriptWorld
+			{
+				TArray<std::string> Log;
+				bool HasActor(const std::string&) const override { return true; }
+				bool IsGone(const std::string&) const override { return false; }
+				model::Vec2f GetCell(const std::string&) const override { return model::Vec2f(); }
+				bool IsAt(const std::string&, const model::Vec2f&) const override { return true; }
+				bool IsFacing(const std::string&, const std::string&) const override { return true; }
+				bool HasEvent(const std::string&) const override { return false; }
+				void MoveTo(const std::string&, const model::Vec2f&) override {}
+				void Face(const std::string&, const std::string&) override {}
+				void Shoot(const std::string&) override {}
+				void ShowCaption(const std::string&) override {}
+				void StopActor(const std::string&) override {}
+				void SetInputLocked(const bool bInLocked) override { Log.PushBack(bInLocked ? "lock" : "unlock"); }
+				void CameraZoom(const float InZoom, const float InSeconds) override { Log.PushBack("zoom " + std::to_string(static_cast<int>(InZoom * 100.0f)) + " " + std::to_string(static_cast<int>(InSeconds * 100.0f))); }
+				void CameraFocus(const std::string& InActor, const float InSeconds) override { Log.PushBack("focus " + InActor + " " + std::to_string(static_cast<int>(InSeconds * 100.0f))); }
+				void CameraMove(const model::Vec2f& InCell, const float InSeconds) override { Log.PushBack("move " + std::to_string(static_cast<int>(InCell.X)) + "," + std::to_string(static_cast<int>(InCell.Y)) + " " + std::to_string(static_cast<int>(InSeconds * 100.0f))); }
+				void CameraReset(const float InSeconds) override { Log.PushBack("reset " + std::to_string(static_cast<int>(InSeconds * 100.0f))); }
+			};
+			const auto Root = JsonConfigNode::Parse(R"({"actors":{"a":"enemy#1"},"steps":[
+				{"lock_input":true},{"camera_zoom":1.4,"seconds":1.0},{"camera_focus":"a","seconds":2.0},{"camera_move":[3,4],"seconds":0.5,"blocking":false},{"camera_reset":true,"seconds":1.0},{"unlock_input":true}]})", "test");
+			const model::Script Loaded = model::Script::FromConfig(*Root);
+			InContext.ExpectEqual(Loaded.Steps.Size(), std::size_t(6), "six steps are read");
+			model::ScriptPlayer Player(Loaded);
+			CamWorld World;
+			Player.Update(0.1f, World);
+			InContext.Expect(World.Log == TArray<std::string>{"lock", "zoom 140 100"} && Player.IsRunning(), "first two steps run and zoom blocks");
+			Player.Update(1.0f, World);
+			InContext.Expect(World.Log == TArray<std::string>{"lock", "zoom 140 100", "focus a 200"} && Player.IsRunning(), "focus starts and blocks");
+			Player.Update(2.0f, World);
+			InContext.Expect(World.Log == TArray<std::string>{"lock", "zoom 140 100", "focus a 200", "move 3,4 50", "reset 100"} && Player.IsRunning(), "move runs and reset starts");
+			Player.Update(1.0f, World);
+			InContext.Expect(World.Log == TArray<std::string>{"lock", "zoom 140 100", "focus a 200", "move 3,4 50", "reset 100", "unlock"} && !Player.IsRunning(), "unlock runs and player stops");
+			const auto Written = JsonConfigNode::Parse(Loaded.ToJson().ToString(), "test");
+			const model::Script Again = model::Script::FromConfig(*Written);
+			InContext.ExpectEqual(Again.Steps.Size(), std::size_t(6), "six steps are written back");
+			InContext.ExpectEqual(Again.Steps[1].Amount, 1.4f, "zoom amount is preserved");
+			InContext.ExpectEqual(Again.Steps[2].Target, std::string("a"), "focus target is preserved");
+			InContext.Expect(!Again.Steps[3].bBlocking, "move step is non-blocking");
+			InContext.Expect(Again.Steps[4].Kind == model::ScriptStepKind::CameraReset, "reset step kind is preserved");
+		});
+
+		InSuite.Add("ScriptCamera: zoom and focus ease over their seconds, follow a moving point and return to the player", [](TestContext& InContext)
+		{
+			model::ScriptCamera Camera;
+			const model::Vec2f Player(10.0f, 10.0f);
+			Camera.Update(0.0f, Player);
+			InContext.Expect(!Camera.IsActive() && Camera.GetFocus().X == 10.0f && Camera.GetZoom() == 1.0f, "idle: follows the player at zoom 1");
+			Camera.SetZoom(2.0f, 1.0f);
+			Camera.Update(0.5f, Player);
+			InContext.Expect(Camera.GetZoom() > 1.4f && Camera.GetZoom() < 1.6f, "halfway through the zoom (eased, so 1.5)");
+			Camera.Update(0.6f, Player);
+			InContext.ExpectEqual(Camera.GetZoom(), 2.0f, "zoom ends at the target");
+			Camera.FocusOn(model::Vec2f(30.0f, 10.0f), 2.0f);
+			Camera.Update(1.0f, Player);
+			InContext.Expect(Camera.GetFocus().X > 19.0f && Camera.GetFocus().X < 21.0f, "halfway to the focus point");
+			Camera.SetFocusPoint(model::Vec2f(50.0f, 10.0f));
+			Camera.Update(1.5f, Player);
+			InContext.ExpectEqual(Camera.GetFocus().X, 50.0f, "ends on the moved target");
+			Camera.Reset(1.0f);
+			Camera.Update(0.5f, Player);
+			InContext.Expect(Camera.GetFocus().X > 29.0f && Camera.GetFocus().X < 31.0f, "returning: halfway back to the player");
+			Camera.Update(0.6f, Player);
+			InContext.Expect(Camera.GetFocus().X == 10.0f && Camera.GetZoom() == 1.0f && !Camera.IsActive(), "back to the player at zoom 1");
+			Camera.FocusOn(model::Vec2f(5.0f, 5.0f), 0.0f);
+			Camera.Update(0.0f, Player);
+			InContext.ExpectEqual(Camera.GetFocus().Y, 5.0f, "zero seconds is instant");
 		});
 
 		InSuite.Add("Script: until waits on counters (kills>=N) and on the player entering an area", [](TestContext& InContext)
@@ -4992,6 +5065,24 @@ namespace
 			Release(InputAction::Fire);
 			InContext.Expect(Commands == TArray<ECommandType>({ ECommandType::StartFiring, ECommandType::UseAbility, ECommandType::SwitchWeapon, ECommandType::StopFiring }),
 				"gameplay actions; menu actions are ignored");
+		});
+
+		InSuite.Add("PlayerControls: a locked player ignores keys, locking stops what is held", [](TestContext& InContext)
+		{
+			TArray<ECommandType> Commands;
+			PlayerControls Controls([&Commands](const ECommandType InCommand) { Commands.PushBack(InCommand); });
+			Controls.OnAction({ model::InputAction::MoveLeft, true });
+			Controls.OnAction({ model::InputAction::Fire, true });
+			Commands.Clear();
+			Controls.SetLocked(true);
+			InContext.Expect(Commands.Size() == 2 && !Controls.IsMoveHeld() && !Controls.IsFireHeld(), "locking sends StopFiring and Stop");
+			Commands.Clear();
+			Controls.OnAction({ model::InputAction::MoveRight, true });
+			Controls.OnAction({ model::InputAction::Fire, true });
+			InContext.Expect(Commands.IsEmpty(), "locked: no command");
+			Controls.SetLocked(false);
+			Controls.OnAction({ model::InputAction::MoveRight, true });
+			InContext.Expect(Commands.Size() == 1, "unlocked: keys work again");
 		});
 
 		InSuite.Add("PlayerControls: fire is held until released; ReleaseAll lets go of everything", [](TestContext& InContext)

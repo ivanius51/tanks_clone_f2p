@@ -603,6 +603,9 @@
     <ClCompile Include="..\Classes\model\ScriptPlayer.cpp">
       <Filter>src\model</Filter>
     </ClCompile>
+    <ClCompile Include="..\Classes\model\ScriptCamera.cpp">
+      <Filter>src\model</Filter>
+    </ClCompile>
     <ClCompile Include="..\Classes\model\BulletClash.cpp">
       <Filter>src\model</Filter>
     </ClCompile>
@@ -1344,6 +1347,9 @@
       <Filter>src\model</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\model\ScriptPlayer.h">
+      <Filter>src\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\ScriptCamera.h">
       <Filter>src\model</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\model\BulletClash.h">

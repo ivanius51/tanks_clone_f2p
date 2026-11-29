@@ -904,10 +904,10 @@ void Overlay::onExit()
 	LayerColor::onExit();
 }
 
-Overlay* Overlay::create(const std::string& InTitle, const std::string& InMessage, const TArray<ButtonSpec>& InButtons, const float InButtonHeight, const std::string_view InWidgetId)
+Overlay* Overlay::create(const std::string& InTitle, const std::string& InMessage, const TArray<ButtonSpec>& InButtons, const float InButtonHeight, const std::string_view InWidgetId, const TArray<MenuEntry>* const InEntries)
 {
 	Overlay* NewOverlay = new (std::nothrow) Overlay();
-	if (NewOverlay && NewOverlay->init(InTitle, InMessage, InButtons, InButtonHeight, InWidgetId))
+	if (NewOverlay && NewOverlay->init(InTitle, InMessage, InButtons, InButtonHeight, InWidgetId, InEntries))
 	{
 		NewOverlay->autorelease();
 		return NewOverlay;
@@ -1009,7 +1009,8 @@ Overlay* Overlay::CreateFromMenu(const std::string_view InMenuId, const MenuBind
 	{
 		Buttons.PushBack({ Entry.Caption, Entry.Action });
 	}
-	return create(TextOf("title"), TextOf("message"), Buttons, GetMenuButtonMetrics(Menu, Menu->ButtonStyle).Height);
+	TArray<MenuEntry> Entries = ResolveMenuEntries(*Menu, InBindings, false);
+	return create(TextOf("title"), TextOf("message"), Buttons, GetMenuButtonMetrics(Menu, Menu->ButtonStyle).Height, ids::widgets::Overlay, &Entries);
 }
 
 bool Overlay::InitLayer()
@@ -1034,7 +1035,7 @@ bool Overlay::InitLayer()
 	return true;
 }
 
-bool Overlay::init(const std::string& InTitle, const std::string& InMessage, const TArray<ButtonSpec>& InButtons, const float InButtonHeight, const std::string_view InWidgetId)
+bool Overlay::init(const std::string& InTitle, const std::string& InMessage, const TArray<ButtonSpec>& InButtons, const float InButtonHeight, const std::string_view InWidgetId, const TArray<MenuEntry>* const InEntries)
 {
 	if (!InitLayer())
 	{
@@ -1058,9 +1059,17 @@ bool Overlay::init(const std::string& InTitle, const std::string& InMessage, con
 	List->SetBelongsToOverlay(true);
 	addChild(List);
 	LayoutWidget* const Column = Panel->FindWidget("buttons");
-	for (const auto& Spec : InButtons)
+	for (size_t ButtonIndex = 0; ButtonIndex < InButtons.Size(); ++ButtonIndex)
 	{
+		const auto& Spec = InButtons[ButtonIndex];
 		auto CurrentButton = Button::create(Spec.first, cocos2d::Size(ContentWidth, (InButtonHeight > 0.0f ? InButtonHeight : Style().ButtonHeight) * Scale), Spec.second);
+		if (InEntries && ButtonIndex < InEntries->Size() && (*InEntries)[ButtonIndex].Adjust)
+		{
+			const MenuEntry& Entry = (*InEntries)[ButtonIndex];
+			CurrentButton->SetRowMode(true);
+			CurrentButton->SetControl(Button::ControlFromKind(Entry.Item->Kind), Entry.bChecked);
+			CurrentButton->SetAdjust(Entry.Adjust);
+		}
 		Column->AppendNode(CurrentButton);
 		List->AddButton(CurrentButton);
 	}

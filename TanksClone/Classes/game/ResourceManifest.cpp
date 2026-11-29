@@ -48,6 +48,39 @@ namespace
 		}
 	}
 
+	// Summoned and split-off enemies are not in the wave pools but still need their atlas.
+	constexpr int MaxSpawnDepth = 3;
+
+	void AddEnemyAtlases(TArray<std::string>& InList, const EnemyDef& InEnemy, const int InDepth)
+	{
+		AddUnique(InList, std::string(InEnemy.Atlas.View()));
+		if (InDepth >= MaxSpawnDepth)
+		{
+			return;
+		}
+		const TankDef Def = TankLoader::ReadTank(GameContext::Get<ConfigReader>().GetConfig(InEnemy.ConfigId));
+		TArray<FPersistentString> Spawned;
+		Spawned.PushBack(Def.SplitInto);
+		for (const TankPhaseDef& CurrentPhase : Def.Phases)
+		{
+			Spawned.PushBack(CurrentPhase.SummonConfig);
+		}
+		for (const FPersistentString& CurrentConfig : Spawned)
+		{
+			if (CurrentConfig.View().empty())
+			{
+				continue;
+			}
+			for (const EnemyDef& Candidate : GameContext::Get<EnemyCatalog>().GetAll())
+			{
+				if (Candidate.ConfigId == CurrentConfig)
+				{
+					AddEnemyAtlases(InList, Candidate, InDepth + 1);
+				}
+			}
+		}
+	}
+
 	// A field is either the value itself or the path of a config that holds it under the same key.
 	const model::IConfigNode* FindField(const model::IConfigNode& InConfig, const std::string& InKey)
 	{
@@ -151,7 +184,7 @@ TArray<std::string> ResourceManifest::GetLevelAtlases(const LevelData& InLevel) 
 			{
 				if (const EnemyDef* Enemy = GameContext::Get<EnemyCatalog>().Find(CurrentId))
 				{
-					AddUnique(Result, std::string(Enemy->Atlas.View()));
+					AddEnemyAtlases(Result, *Enemy, 0);
 				}
 			}
 		}

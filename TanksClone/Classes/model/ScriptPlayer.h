@@ -21,7 +21,13 @@ enum class ScriptStepKind
 	SetHealth,
 	Buff,
 	Tactic,
-	EndLevel
+	EndLevel,
+	LockInput,
+	UnlockInput,
+	CameraZoom,
+	CameraFocus,
+	CameraMove,
+	CameraReset
 };
 
 /** One line of a level "script": what one actor does, or what the scene waits for. */
@@ -41,6 +47,8 @@ struct ScriptStep
 	std::string Event;
 	float Amount = 1.0f;
 	bool bWin = true;
+	/** Camera steps: true waits for the transition (Seconds) before the next step, false lets the script go on. */
+	bool bBlocking = true;
 };
 
 /** A level's "script" block: actor names bound to spawn slots ("enemy#1"), then steps run in order. */
@@ -74,6 +82,11 @@ public:
 	virtual void ApplyBuff(const std::string& InActor, const std::string& InBuff) { (void)InActor; (void)InBuff; }
 	virtual void SetTactic(const std::string& InActor, const std::string& InTactic) { (void)InActor; (void)InTactic; }
 	virtual void EndLevel(bool bInWin) { (void)bInWin; }
+	virtual void SetInputLocked(bool bInLocked) { (void)bInLocked; }
+	virtual void CameraZoom(float InZoom, float InSeconds) { (void)InZoom; (void)InSeconds; }
+	virtual void CameraFocus(const std::string& InActor, float InSeconds) { (void)InActor; (void)InSeconds; }
+	virtual void CameraMove(const Vec2f& InCell, float InSeconds) { (void)InCell; (void)InSeconds; }
+	virtual void CameraReset(float InSeconds) { (void)InSeconds; }
 	virtual int GetCounter(const std::string& InName) const { (void)InName; return 0; }
 	virtual bool IsPlayerInArea(const Vec2f& InOrigin, const Vec2f& InSize) const { (void)InOrigin; (void)InSize; return false; }
 };

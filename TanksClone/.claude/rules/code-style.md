@@ -20,6 +20,7 @@
 - Keep the logic flat; don't nest. Two tools:
   - Guard clauses: check errors and edge cases first and leave at once with `return` or `continue`; no `else` after them, so the main logic stays at the left margin.
   - Extraction: when a block still goes deep (complex logic inside a loop), move it into a small, clearly named function.
+- No space inside any parentheses (`.editorconfig`): `if (Count > 0)`, `for (const Item& Current : Items)`, `Foo(A, B)`; a space after the keyword (`if (`, `while (`). `tools/strip_paren_spaces.py` fixes control statements (`--check` to verify).
 - Every scope has braces, including one-line `if`, `for` and `while`.
 - Every brace is on its own line. Exceptions: an empty body and a one-line implementation in a header (`int GetCount() const { return Count; }`).
 

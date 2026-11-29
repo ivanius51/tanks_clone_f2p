@@ -110,7 +110,7 @@ private:
 	void SetUpEnemy(Tank& InEnemy, bool bInCountsForWin);
 	void OnPlayerKilled();
 	void UpdateAiDebug();
-	void UpdateCamera();
+	void UpdateCamera(float InDelta);
 	void Finish(bool bInWon, float InDelay);
 	void ShowResult(bool bInWon);
 

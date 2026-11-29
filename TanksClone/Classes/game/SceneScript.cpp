@@ -21,8 +21,10 @@ namespace
 {
 	constexpr float ArriveShare = 0.1f;   // of a tile
 	constexpr float FacingDot = 0.9f;
+	constexpr float ReleaseCameraSeconds = 1.0f;
 	const std::string EnemySlotPrefix = "enemy#";
 	const std::string DestroyedEvent = ".destroyed";
+	const std::string PlayerActor = "player";
 
 }
 
@@ -59,6 +61,15 @@ void SceneScript::OnEnemySpawned(Tank& InEnemy)
 
 void SceneScript::Update(const float InDelta)
 {
+	if (!FocusActor.empty())
+	{
+		const Tank* const Followed = FocusActor == PlayerActor ? (PlayerSource ? PlayerSource() : nullptr) : FindActor(FocusActor);
+		if (Followed && Followed->GetVisualNode())
+		{
+			const cocos2d::Vec2 Position = Followed->GetVisualNode()->getPosition();
+			Camera.SetFocusPoint(model::Vec2f(Position.x, Position.y));
+		}
+	}
 	if (Player.IsRunning())
 	{
 		Player.Update(InDelta, *this);
@@ -67,6 +78,43 @@ void SceneScript::Update(const float InDelta)
 	{
 		ReleaseActors();
 	}
+}
+
+void SceneScript::SetInputLocked(const bool bInLocked)
+{
+	if (InputLockHandler)
+	{
+		InputLockHandler(bInLocked);
+	}
+}
+
+void SceneScript::CameraZoom(const float InZoom, const float InSeconds)
+{
+	Camera.SetZoom(InZoom, InSeconds);
+}
+
+void SceneScript::CameraFocus(const std::string& InActor, const float InSeconds)
+{
+	FocusActor = InActor;
+	const Tank* const Followed = InActor == PlayerActor ? (PlayerSource ? PlayerSource() : nullptr) : FindActor(InActor);
+	if (!Followed || !Followed->GetVisualNode())
+	{
+		return;
+	}
+	const cocos2d::Vec2 Position = Followed->GetVisualNode()->getPosition();
+	Camera.FocusOn(model::Vec2f(Position.x, Position.y), InSeconds);
+}
+
+void SceneScript::CameraMove(const model::Vec2f& InCell, const float InSeconds)
+{
+	FocusActor.clear();
+	Camera.FocusOn(model::Vec2f((InCell.X + 0.5f) * TileSize, CellToWorldY(InCell.Y + 0.5f)), InSeconds);
+}
+
+void SceneScript::CameraReset(const float InSeconds)
+{
+	FocusActor.clear();
+	Camera.Reset(InSeconds);
 }
 
 bool SceneScript::IsRunning() const
@@ -95,6 +143,10 @@ Tank* SceneScript::FindActor(const std::string_view InActor) const
 
 bool SceneScript::HasActor(const std::string& InActor) const
 {
+	if (InActor == PlayerActor)
+	{
+		return PlayerSource && PlayerSource() != nullptr;
+	}
 	return FindActor(InActor) != nullptr;
 }
 
@@ -285,6 +337,8 @@ bool SceneScript::IsPlayerInArea(const model::Vec2f& InOrigin, const model::Vec2
 void SceneScript::ReleaseActors()
 {
 	bReleased = true;
+	SetInputLocked(false);
+	CameraReset(ReleaseCameraSeconds);
 	for (const auto& Entry : Actors)
 	{
 		if (Tank* const Actor = FindActor(Entry.Key.View()))

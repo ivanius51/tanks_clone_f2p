@@ -22,6 +22,8 @@ public:
 
 	void OnAction(const model::InputEvent& InEvent);
 	void ReleaseAll();
+	void SetLocked(bool bInLocked);
+	bool IsLocked() const;
 
 	bool IsFireHeld() const;
 	bool IsMoveHeld() const;
@@ -33,5 +35,6 @@ private:
 	CommandSink Sink;
 	TArray<model::InputAction> HeldMoves;
 	bool bFireHeld = false;
+	bool bLocked = false;
 };
 } // namespace game

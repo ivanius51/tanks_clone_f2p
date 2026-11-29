@@ -14,6 +14,9 @@ public:
 	PlayerInputController(const PlayerInputController&) = delete;
 	PlayerInputController& operator=(const PlayerInputController&) = delete;
 
+	void SetLocked(bool bInLocked) { Controls.SetLocked(bInLocked); }
+	bool IsLocked() const { return Controls.IsLocked(); }
+
 private:
 	PlayerControls Controls;
 	InputManager::ListenerId Listener = 0;

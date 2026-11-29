@@ -1,0 +1,15 @@
+{
+	"root": "overlay",
+	"container": "buttons",
+	"button_style": "overlay",
+	"texts": {
+		"title": { "key": "DEBUG_PROFILE_TITLE" },
+		"message": { "key": "DEBUG_PROFILE_TEXT" }
+	},
+	"items": [
+		{ "id": "coins", "text": "PROFILE_COINS", "kind": "stepper", "min": 0, "max": 99999, "step": 100, "value": "coins", "action": "coins" },
+		{ "id": "levels", "text": "PROFILE_LEVELS", "kind": "stepper", "min": 0, "max": 256, "step": 1, "value": "levels", "action": "levels" },
+		{ "id": "score", "text": "PROFILE_SCORE", "kind": "stepper", "min": 0, "max": 999999, "step": 1000, "value": "score", "action": "score" },
+		{ "id": "back", "text": "BACK_DEBUG", "action": "back" }
+	]
+}

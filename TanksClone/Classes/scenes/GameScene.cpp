@@ -14,6 +14,7 @@
 #include "core/JsonConfigNode.h"
 #include "core/ResourceIds.h"
 #include "game/EventReport.h"
+#include "game/PlayerInputController.h"
 #include "game/GradeLayer.h"
 #include "game/ai/TankAi.h"
 #include "model/ConfigNode.h"
@@ -360,7 +361,7 @@ void GameScene::FinishInit()
 {
 	SpawnPlayer(PlayerSpawn);
 	CameraFocus = { PlayerSpawn.x, PlayerSpawn.y };
-	UpdateCamera();
+	UpdateCamera(0.0f);
 	if (!bTestRun)
 	{
 		for (Wave& CurrentWave : Level.Waves)
@@ -383,6 +384,7 @@ void GameScene::FinishInit()
 			auto* const Found = Counters.Find(InName);
 			return Found ? *Found : 0;
 		});
+		Script->SetInputLockHandler([](const bool bInLocked) { GameContext::Get<PlayerInputController>().SetLocked(bInLocked); });
 		Script->SetPlayerSource([this]() -> const Tank* { return Player; });
 		Script->SetEndLevelHandler([this](const bool bInWon) { Finish(bInWon, bInWon ? ResultDelayWin : ResultDelayLose); });
 	}
@@ -501,6 +503,7 @@ void GameScene::onExit()
 		GameContext::Get<MusicManager>().SetPaused(false);
 	}
 	GameContext::Get<GroundManager>().Clear();
+	GameContext::Get<PlayerInputController>().SetLocked(false);
 	ApplyMenuFrameRate();
 	Scene::onExit();
 }
@@ -924,7 +927,7 @@ void GameScene::update(const float InDelta)
 	Elapsed += InDelta;
 	RefreshGraphicsQuality();
 	GameContext::Get<PhysicsManager>().BeginFrame();
-	UpdateCamera();
+	UpdateCamera(InDelta);
 	if (Player)
 	{
 		bPlayerHurt = bPlayerHurt || Player->GetHealth() < PlayerHealth;
@@ -949,7 +952,7 @@ void GameScene::update(const float InDelta)
 	UpdateAiDebug();
 }
 
-void GameScene::UpdateCamera()
+void GameScene::UpdateCamera(const float InDelta)
 {
 	if (Player && Player->GetVisualNode())
 	{
@@ -961,8 +964,15 @@ void GameScene::UpdateCamera()
 	const model::Vec2f MapSize = { Playfield.size.width, Playfield.size.height };
 	const model::Vec2f ViewSize = { std::max(Visible.Size.X, MapSize.X), MapSize.Y };
 	const float ViewLeft = std::min(Visible.Origin.X, 0.0f);
-	const float Scale = bFitMap ? model::MapCamera::ComputeFitScale(MapSize, ViewSize)
+	float Scale = bFitMap ? model::MapCamera::ComputeFitScale(MapSize, ViewSize)
 		: model::MapCamera::ComputeScale(GameContext::Get<ProfileManager>().Get().MapScale, MapSize, ViewSize);
+	if (Script)
+	{
+		model::ScriptCamera& ScriptView = Script->GetCamera();
+		ScriptView.Update(InDelta, CameraFocus);
+		CameraFocus = ScriptView.GetFocus();
+		Scale *= ScriptView.GetZoom();
+	}
 	const model::Vec2f Offset = model::MapCamera::ComputeOffset(CameraFocus, Scale, MapSize, ViewSize);
 	PlayClip->setClippingRegion(cocos2d::Rect(ViewLeft, 0.0f, ViewSize.X, ViewSize.Y));
 	PlayArea->setScale(Scale);

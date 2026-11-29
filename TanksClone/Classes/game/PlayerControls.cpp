@@ -35,6 +35,10 @@ PlayerControls::PlayerControls(const CommandSink& InSink) : Sink(InSink)
 
 void PlayerControls::OnAction(const model::InputEvent& InEvent)
 {
+	if (bLocked)
+	{
+		return;
+	}
 	if (InEvent.bPressed)
 	{
 		OnPressed(InEvent.Action);
@@ -43,6 +47,24 @@ void PlayerControls::OnAction(const model::InputEvent& InEvent)
 	{
 		OnReleased(InEvent.Action);
 	}
+}
+
+void PlayerControls::SetLocked(const bool bInLocked)
+{
+	if (bInLocked == bLocked)
+	{
+		return;
+	}
+	if (bInLocked)
+	{
+		ReleaseAll();
+	}
+	bLocked = bInLocked;
+}
+
+bool PlayerControls::IsLocked() const
+{
+	return bLocked;
 }
 
 void PlayerControls::OnPressed(const model::InputAction InAction)

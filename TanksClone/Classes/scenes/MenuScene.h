@@ -33,6 +33,7 @@ private:
 	void ContinueGame();
 	void AskNewGame();
 	void ShowDebugMenu();
+	void ShowProfileEditor();
 	void ShowGalleries();
 	void ShowStatus();
 	void ShowGarageTank(LayoutWidget& InGarage, const TankCondition& InCondition);
@@ -40,6 +41,7 @@ private:
 
 	LayoutWidget* Group = nullptr;
 	cocos2d::Node* GarageStage = nullptr;
+	cocos2d::Node* ProfileOverlay = nullptr;
 	FTankHandle GarageTank;
 };
 } // namespace game::view::cocos

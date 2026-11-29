@@ -7,6 +7,7 @@
 		"message": { "key": "DEBUG_TEXT" }
 	},
 	"items": [
+		{ "id": "profile", "text": "DEBUG_PROFILE", "action": "profile", "debug": true },
 		{ "id": "galleries", "text": "DEBUG_GALLERIES", "action": "galleries", "debug": true },
 		{ "id": "widget_editor", "text": "DEBUG_WIDGET_EDITOR", "action": "widget_editor", "debug": true },
 		{ "id": "back", "text": "BACK_DEBUG", "action": "back" }
