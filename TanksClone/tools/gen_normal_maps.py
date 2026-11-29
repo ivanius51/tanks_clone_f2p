@@ -27,12 +27,11 @@ SOURCE = os.path.join(ROOT, "art_hd" if HD else "art")
 TARGET = os.path.join(ROOT, "art_hd_n" if HD else "art_n")
 ATLASES = ("player", "enemies", "tilesets")
 WALL_PREFIX = "wall_"
-BODY_BLUR_SHARE = 0.06   # of the sprite's longer side
-RIM_BLUR_SHARE = 0.015
-BODY_WEIGHT = 0.6
-RIM_WEIGHT = 0.4
-DETAIL_WEIGHT = 0.12
-SLOPE_STRENGTH = 4.0     # in sprite widths: how steep the dome reads
+BEVEL_SHARE = 0.12      # of the sprite's longer side: how far the edge slope reaches inward
+BEVEL_WEIGHT = 1.0
+DETAIL_BLUR_SHARE = 0.01
+DETAIL_WEIGHT = 0.9     # panel lines, hatches and tracks read as relief
+SLOPE_STRENGTH = 10.0
 ALPHA_FLOOR = 8
 FLAT_NORMAL = (128, 128, 255)
 
@@ -55,16 +54,28 @@ def flat_map(image):
     return Image.fromarray(np.dstack([colors, alpha]), "RGBA")
 
 
+def distance_to_edge(alpha, limit):
+    """Steps inside the silhouette, counted by repeated 3x3 erosion and capped at `limit` (no scipy needed)."""
+    mask = alpha.point(lambda value: 255 if value >= 128 else 0)
+    total = np.zeros(alpha.size[::-1], dtype=np.float32)
+    for _ in range(limit):
+        total += np.asarray(mask, dtype=np.float32) / 255.0
+        mask = mask.filter(ImageFilter.MinFilter(3))
+    return total
+
+
 def height_of(image):
     rgba = image.convert("RGBA")
     longer = max(rgba.size)
     alpha = rgba.getchannel("A")
-    body = np.asarray(alpha.filter(ImageFilter.GaussianBlur(max(1.0, longer * BODY_BLUR_SHARE))), dtype=np.float32) / 255.0
-    rim = np.asarray(alpha.filter(ImageFilter.GaussianBlur(max(0.5, longer * RIM_BLUR_SHARE))), dtype=np.float32) / 255.0
-    brightness = np.asarray(rgba.convert("L"), dtype=np.float32) / 255.0
+    bevel = max(2, int(longer * BEVEL_SHARE))
+    ramp = distance_to_edge(alpha, bevel) / bevel
+    smooth = np.asarray(Image.fromarray((ramp * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(max(0.7, bevel * 0.25))), dtype=np.float32) / 255.0
+    soft = rgba.convert("L").filter(ImageFilter.GaussianBlur(max(0.5, longer * DETAIL_BLUR_SHARE)))
+    brightness = np.asarray(soft, dtype=np.float32) / 255.0
     solid = (np.asarray(alpha, dtype=np.float32) / 255.0) > 0.0
     detail = (brightness - brightness[solid].mean()) if solid.any() else 0.0
-    return (body * BODY_WEIGHT + rim * RIM_WEIGHT + detail * DETAIL_WEIGHT * solid), np.asarray(alpha)
+    return smooth * BEVEL_WEIGHT + detail * DETAIL_WEIGHT * solid, np.asarray(alpha)
 
 
 def normal_map(image):
