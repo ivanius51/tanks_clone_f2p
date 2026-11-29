@@ -1,5 +1,7 @@
 #include "services/SpriteLight.h"
 
+#include <algorithm>
+#include <array>
 #include <cmath>
 #include <string>
 #include <string_view>
@@ -92,6 +94,38 @@ void main()
 }
 )";
 
+	const char* const RutFragment = R"(
+#ifdef GL_ES
+precision mediump float;
+#endif
+varying vec4 v_fragmentColor;
+varying vec2 v_texCoord;
+const float CoreDark = 0.4;
+const float LitSlope = 0.5;
+const float ShadedSlope = 0.55;
+void main()
+{
+	vec4 Groove = texture2D(CC_Texture0, v_texCoord);
+	float Slope = Groove.r * 2.0 - 1.0;
+	float Shade = Slope * (v_fragmentColor.r * 2.0 - 1.0);
+	float Strength = v_fragmentColor.g;
+	float Lit = max(Shade, 0.0) * LitSlope;
+	float Dark = Groove.a * CoreDark + max(-Shade, 0.0) * ShadedSlope;
+	vec4 Result = Lit > Dark ? vec4(1.0, 1.0, 1.0, Lit - Dark) : vec4(0.0, 0.0, 0.0, Dark - Lit);
+	gl_FragColor = vec4(Result.rgb, Result.a * Strength * v_fragmentColor.a);
+}
+)";
+
+	constexpr int RutTextureWidth = 64;
+	constexpr int RutTextureHeight = 4;
+	constexpr float RutCenterLeft = 0.22f;
+	constexpr float RutCenterRight = 0.78f;
+	constexpr float RutHalfWidth = 0.14f;
+	constexpr float Pi = 3.14159265f;
+	constexpr float BumpToStrength = 0.5f;
+	constexpr float NeutralSlope = 128.0f;
+	constexpr float SlopeRange = 127.0f;
+
 	cocos2d::Vec3 ToVec3(const model::Color InColor)
 	{
 		return { InColor.R * ColorScale, InColor.G * ColorScale, InColor.B * ColorScale };
@@ -118,6 +152,9 @@ void main()
 SpriteLight::~SpriteLight()
 {
 	Reset();
+	CC_SAFE_RELEASE(RutState);
+	CC_SAFE_RELEASE(RutProgram);
+	CC_SAFE_RELEASE(RutTexture);
 	if ( Program )
 	{
 		Program->release();
@@ -151,6 +188,71 @@ void SpriteLight::Apply(cocos2d::Sprite& InSprite, const float InWorldRotationDe
 	{
 		InSprite.setGLProgramState(State);
 	}
+}
+
+bool SpriteLight::PrepareRut()
+{
+	if ( RutState )
+	{
+		return true;
+	}
+	RutProgram = cocos2d::GLProgram::createWithByteArrays(LitVertex, RutFragment);
+	if ( !RutProgram )
+	{
+		return false;
+	}
+	RutProgram->retain();
+	std::array<std::uint8_t, RutTextureWidth * RutTextureHeight * 4> Pixels{};
+	for ( int Column = 0; Column < RutTextureWidth; ++Column )
+	{
+		const float Across = static_cast<float>(Column) / static_cast<float>(RutTextureWidth - 1);
+		float Slope = 0.0f;
+		float Depth = 0.0f;
+		for ( const float Center : { RutCenterLeft, RutCenterRight } )
+		{
+			const float Offset = (Across - Center) / RutHalfWidth;
+			if ( std::fabs(Offset) < 1.0f )
+			{
+				Slope = -std::sin(Pi * Offset);
+				Depth = 0.5f + 0.5f * std::cos(Pi * Offset);
+			}
+		}
+		for ( int Row = 0; Row < RutTextureHeight; ++Row )
+		{
+			std::uint8_t* const Pixel = &Pixels[static_cast<size_t>(Row * RutTextureWidth + Column) * 4];
+			Pixel[0] = static_cast<std::uint8_t>(NeutralSlope + Slope * SlopeRange);
+			Pixel[1] = static_cast<std::uint8_t>(NeutralSlope);
+			Pixel[2] = static_cast<std::uint8_t>(NeutralSlope);
+			Pixel[3] = static_cast<std::uint8_t>(Depth * 255.0f);
+		}
+	}
+	RutTexture = new cocos2d::Texture2D();
+	RutTexture->initWithData(Pixels.data(), Pixels.size(), cocos2d::Texture2D::PixelFormat::RGBA8888, RutTextureWidth, RutTextureHeight, cocos2d::Size(static_cast<float>(RutTextureWidth), static_cast<float>(RutTextureHeight)));
+	RutState = cocos2d::GLProgramState::create(RutProgram);
+	RutState->retain();
+	return true;
+}
+
+cocos2d::Sprite* SpriteLight::CreateRut(const float InRotationDeg)
+{
+	if ( !IsEnabled() || !PrepareRut() )
+	{
+		return nullptr;
+	}
+	const model::DepthLookSettings& Settings = GameContext::Get<DepthLook>().GetSettings();
+	if ( !Settings.GetFeatures(model::LitClass::Floor).bBump )
+	{
+		return nullptr;
+	}
+	const model::SceneLight& Light = Settings.GetLight();
+	const model::Vec2f Direction = Light.GetTextureDirection(InRotationDeg);
+	const float Across = Direction.X * std::cos(Light.GetElevationDeg() * DegToRad);
+	const float Strength = std::clamp(Light.GetBumpStrength() * BumpToStrength, 0.0f, 1.0f);
+	cocos2d::Sprite* const Rut = cocos2d::Sprite::createWithTexture(RutTexture);
+	Rut->setGLProgramState(RutState);
+	Rut->setBlendFunc(cocos2d::BlendFunc::ALPHA_NON_PREMULTIPLIED);
+	Rut->setColor(cocos2d::Color3B(static_cast<GLubyte>((Across * 0.5f + 0.5f) * 255.0f), static_cast<GLubyte>(Strength * 255.0f), 0));
+	return Rut;
 }
 
 void SpriteLight::Clear(cocos2d::Sprite& InSprite)

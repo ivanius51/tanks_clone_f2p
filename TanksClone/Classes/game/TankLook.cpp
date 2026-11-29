@@ -546,7 +546,13 @@ void TankLook::UpdateGroundMarks(Tank& InTank, cocos2d::Node& InTankNode)
 	{
 		return;
 	}
-	auto* const Segment = cocos2d::Sprite::createWithSpriteFrameName(Mark.Frame);
+	const float Rotation = CC_RADIANS_TO_DEGREES(std::atan2(Step.x, Step.y));
+	cocos2d::Sprite* Segment = GameContext::Get<SpriteLight>().CreateRut(Rotation);
+	const bool bRut = Segment != nullptr;
+	if ( !Segment )
+	{
+		Segment = cocos2d::Sprite::createWithSpriteFrameName(Mark.Frame);
+	}
 	if ( !Segment )
 	{
 		return;
@@ -555,9 +561,11 @@ void TankLook::UpdateGroundMarks(Tank& InTank, cocos2d::Node& InTankNode)
 	const float Width = InTankNode.getContentSize().width * InTankNode.getScaleX() * Mark.WidthShare;
 	Segment->setPosition(Position - Step * 0.5f);
 	Segment->setScale(Width / FrameSize.width, (Length + 1.0f) / FrameSize.height);
-	Segment->setRotation(CC_RADIANS_TO_DEGREES(std::atan2(Step.x, Step.y)));
-	Segment->setOpacity(Mark.Opacity);
-	GameContext::Get<SpriteLight>().Apply(*Segment, Segment->getRotation(), model::LitClass::Floor);
+	Segment->setRotation(Rotation);
+	if ( !bRut )
+	{
+		Segment->setOpacity(Mark.Opacity);
+	}
 	InTankNode.getParent()->addChild(Segment, view::cocos::GetZOrder(model::RenderLayer::GroundShadow));
 	Segment->runAction(cocos2d::Sequence::create(cocos2d::DelayTime::create(Mark.Seconds * 0.6f),
 		cocos2d::FadeOut::create(Mark.Seconds * 0.4f), cocos2d::RemoveSelf::create(), nullptr));

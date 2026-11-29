@@ -34,6 +34,11 @@ public:
 	/** Lights the sprite drawn at InWorldRotationDeg (clockwise), or restores the plain shader when lighting is off. */
 	void Apply(cocos2d::Sprite& InSprite, float InWorldRotationDeg, model::LitClass InClass = model::LitClass::Tank);
 	void Clear(cocos2d::Sprite& InSprite);
+	/**
+	 * A tank track mark drawn as two ruts pressed into the ground: each is a groove whose two slopes are lit and shaded
+	 * by the scene light, so the ground looks bumped there. Null when lighting is off or the floor takes no bump.
+	 */
+	cocos2d::Sprite* CreateRut(float InRotationDeg);
 	bool IsEnabled() const;
 	/** A flash of light at a point of the scene (world pixels), from an effect such as a muzzle flash or an explosion. */
 	void AddFlash(const model::PointLightDef& InDef, const model::Vec2f& InWorldPosition, float InWorldRadiusPx);
@@ -55,11 +60,15 @@ private:
 	cocos2d::GLProgramState* FindOrMake(cocos2d::Texture2D& InTexture, int InBucket, model::LitClass InClass);
 	void SetUniforms(const FLitState& InLit) const;
 	void Reset();
+	bool PrepareRut();
 	void RefreshIfChanged();
 	void UpdateFlashes();
 	void SetFlashUniforms(cocos2d::GLProgramState& InState) const;
 
 	cocos2d::GLProgram* Program = nullptr;
+	cocos2d::GLProgram* RutProgram = nullptr;
+	cocos2d::GLProgramState* RutState = nullptr;
+	cocos2d::Texture2D* RutTexture = nullptr;
 	TMap<std::uint64_t, FLitState> States;
 	std::uint32_t SeenRevision = 0;
 	model::PointLights Flashes;
