@@ -606,23 +606,26 @@ void TankLook::AddTurnRut(cocos2d::Node& InTankNode, const float InFromDeg, cons
 	for ( int Index = 0; Index < Pieces; ++Index )
 	{
 		const float Angle = InFromDeg + PieceAngle * (static_cast<float>(Index) + 0.5f);
-		const float Radians = CC_DEGREES_TO_RADIANS(Angle);
-		const float Tangent = Angle + (Sweep >= 0.0f ? 90.0f : -90.0f);
-		cocos2d::Sprite* const Segment = GameContext::Get<SpriteLight>().CreateRut(Tangent);
-		if ( !Segment )
+		// Each track sits at a side of the hull and sweeps a circle around the tank centre; at any moment it moves along the heading.
+		for ( const float Side : { -90.0f, 90.0f } )
 		{
-			return;
+			cocos2d::Sprite* const Segment = GameContext::Get<SpriteLight>().CreateRut(Angle);
+			if ( !Segment )
+			{
+				return;
+			}
+			const float Radians = CC_DEGREES_TO_RADIANS(Angle + Side);
+			const cocos2d::Size FrameSize = Segment->getContentSize();
+			const float Width = InTankNode.getContentSize().width * InTankNode.getScaleX() * 0.3f;
+			cocos2d::Vec2 Placed = InTankNode.getPosition() + cocos2d::Vec2(std::sin(Radians), std::cos(Radians)) * Radius;
+			Placed.y -= Lift;
+			Segment->setPosition(Placed);
+			Segment->setScale(Width / FrameSize.width, PieceLength / FrameSize.height);
+			Segment->setRotation(Angle);
+			InTankNode.getParent()->addChild(Segment, view::cocos::GetZOrder(model::RenderLayer::GroundShadow));
+			Segment->runAction(cocos2d::Sequence::create(cocos2d::DelayTime::create(InMark.Seconds * 0.6f),
+				cocos2d::FadeOut::create(InMark.Seconds * 0.4f), cocos2d::RemoveSelf::create(), nullptr));
 		}
-		const cocos2d::Size FrameSize = Segment->getContentSize();
-		const float Width = InTankNode.getContentSize().width * InTankNode.getScaleX() * InMark.WidthShare * 0.5f;
-		cocos2d::Vec2 Placed = InTankNode.getPosition() + cocos2d::Vec2(std::sin(Radians), std::cos(Radians)) * Radius;
-		Placed.y -= Lift;
-		Segment->setPosition(Placed);
-		Segment->setScale(Width / FrameSize.width, PieceLength / FrameSize.height);
-		Segment->setRotation(Tangent);
-		InTankNode.getParent()->addChild(Segment, view::cocos::GetZOrder(model::RenderLayer::GroundShadow));
-		Segment->runAction(cocos2d::Sequence::create(cocos2d::DelayTime::create(InMark.Seconds * 0.6f),
-			cocos2d::FadeOut::create(InMark.Seconds * 0.4f), cocos2d::RemoveSelf::create(), nullptr));
 	}
 }
 
