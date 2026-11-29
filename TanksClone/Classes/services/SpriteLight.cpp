@@ -100,9 +100,9 @@ precision mediump float;
 #endif
 varying vec4 v_fragmentColor;
 varying vec2 v_texCoord;
-const float CoreDark = 0.4;
-const float LitSlope = 0.5;
-const float ShadedSlope = 0.55;
+const float CoreDark = 0.65;
+const float LitSlope = 0.85;
+const float ShadedSlope = 0.9;
 void main()
 {
 	vec4 Groove = texture2D(CC_Texture0, v_texCoord);
@@ -120,7 +120,7 @@ void main()
 	constexpr int RutTextureHeight = 4;
 	constexpr float RutCenterLeft = 0.1f;
 	constexpr float RutCenterRight = 0.9f;
-	constexpr float RutHalfWidth = 0.1f;
+	constexpr float RutHalfWidth = 0.12f;
 	constexpr float Pi = 3.14159265f;
 	constexpr float BumpToStrength = 0.5f;
 	constexpr float NeutralSlope = 128.0f;
