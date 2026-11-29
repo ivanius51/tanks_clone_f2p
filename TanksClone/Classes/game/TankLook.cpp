@@ -18,6 +18,7 @@
 #include "model/ShotSide.h"
 #include "model/SimulationClock.h"
 #include "services/ConfigRefs.h"
+#include "services/DepthLook.h"
 #include "services/GroundManager.h"
 #include "services/SpriteLight.h"
 #include "services/ResourceManager.h"
@@ -559,7 +560,15 @@ void TankLook::UpdateGroundMarks(Tank& InTank, cocos2d::Node& InTankNode)
 	}
 	const cocos2d::Size FrameSize = Segment->getContentSize();
 	const float Width = InTankNode.getContentSize().width * InTankNode.getScaleX() * Mark.WidthShare;
-	Segment->setPosition(Position - Step * 0.5f);
+	cocos2d::Vec2 Placed = Position - Step * 0.5f;
+	if ( bRut )
+	{
+		const model::DepthLookSettings& Depth = GameContext::Get<DepthLook>().GetSettings();
+		const float HalfLength = InTankNode.getContentSize().height * InTankNode.getScaleY() * 0.5f;
+		Placed += Step / Length * HalfLength;
+		Placed.y -= Depth.GetCamera().GetSideHeight(Depth.GetHeights().GetCaster(model::DepthCaster::Hull)) * TileSize;
+	}
+	Segment->setPosition(Placed);
 	Segment->setScale(Width / FrameSize.width, (bRut ? Length : Length + 1.0f) / FrameSize.height);
 	Segment->setRotation(Rotation);
 	if ( !bRut )
