@@ -30,6 +30,12 @@ struct EffectStyle
 	float LightIntensity = 1.0f;
 	bool bLightColor = false;
 	cocos2d::Color3B LightColor = cocos2d::Color3B::WHITE;
+	/** Draws the bright flare sprite at the muzzle; off for effects that are not a shot (a mine placed). */
+	bool bFlare = true;
+	/** Effect played after the muzzle one, e.g. smoke left behind; empty plays none. */
+	FPersistentString Smoke;
+	/** Seconds before the effect starts; the smoke waits for the muzzle animation. */
+	float Delay = 0.0f;
 };
 
 void Play(std::string_view InEffectId, cocos2d::Node* InParent, const cocos2d::Vec2& InPosition, const cocos2d::Vec2& InShotDirection = cocos2d::Vec2::ZERO,

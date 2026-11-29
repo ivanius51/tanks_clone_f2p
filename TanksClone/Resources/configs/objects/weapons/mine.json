@@ -4,5 +4,5 @@
 	"drops_behind": true,
 	"reload_time": 2.0,
 	"damage": 6,
-	"sound": "sfx.player_shot"
+	"muzzle_flash": { "effect": "mine_smoke", "flare": false }
 }

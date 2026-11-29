@@ -25,7 +25,7 @@
 	"reload_time": 1.6,
 	"sound_hit": "sfx.hit_wall", "sound_armor": "sfx.hit_armor", "sound_explode": "sfx.enemy_explode",
 	"abilities": [
-		{ "type": "LayMine", "bullet": "cfg.mine", "damage": 4, "cooldown": 4.0, "sound": "sfx.player_shot", "effect": "mine_smoke" }
+		{ "type": "LayMine", "bullet": "cfg.mine", "damage": 4, "cooldown": 4.0 }
 	],
 
 	"move_animation": "vfx.enemy_minelayer_default"

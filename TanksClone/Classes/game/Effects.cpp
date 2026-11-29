@@ -73,7 +73,15 @@ void Play(const std::string_view InEffectId, cocos2d::Node* const InParent, cons
 		CurrentSprite->setAnchorPoint(cocos2d::Vec2(0.5f, 0.15f));
 	}
 	InParent->addChild(CurrentSprite, view::cocos::GetZOrder(model::RenderLayer::Effects));
-	CurrentSprite->runAction(cocos2d::Sequence::create(cocos2d::Animate::create(CurrentAnimation), cocos2d::RemoveSelf::create(), nullptr));
+	if ( InStyle.Delay > 0.0f )
+	{
+		CurrentSprite->setVisible(false);
+		CurrentSprite->runAction(cocos2d::Sequence::create(cocos2d::DelayTime::create(InStyle.Delay), cocos2d::Show::create(), cocos2d::Animate::create(CurrentAnimation), cocos2d::RemoveSelf::create(), nullptr));
+	}
+	else
+	{
+		CurrentSprite->runAction(cocos2d::Sequence::create(cocos2d::Animate::create(CurrentAnimation), cocos2d::RemoveSelf::create(), nullptr));
+	}
 	if ( const model::IConfigNode* const LightNode = Definition->FindChild("light") )
 	{
 		model::PointLightDef Light = model::PointLightDef::FromNode(*LightNode);

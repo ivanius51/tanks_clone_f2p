@@ -101,6 +101,13 @@ void TankLoader::ReadFlash(const model::IConfigNode& InNode, WeaponDef& OutWeapo
 		OutWeapon.FlashLightIntensity *= Light->GetValueOr("intensity", 1.0f);
 		OutWeapon.bFlashLightColor = Light->TryRead("color", OutWeapon.FlashLightColor);
 	}
+	OutWeapon.bFlashFlare = Flash->GetValueOr("flare", OutWeapon.bFlashFlare);
+	std::string SmokeId;
+	if ( Flash->TryRead("smoke", SmokeId) )
+	{
+		OutWeapon.FlashSmoke = FPersistentString{ SmokeId };
+	}
+	OutWeapon.FlashSmokeDelay = Flash->GetValueOr("smoke_delay", OutWeapon.FlashSmokeDelay);
 }
 
 TArray<WeaponDef> TankLoader::ReadWeapons(const model::IConfigNode& InNode, const std::string& InDefaultBullet)
@@ -204,7 +211,6 @@ TArray<AbilityDef> TankLoader::ReadAbilities(const model::IConfigNode& InNode)
 			Ability.HealAmount = Item.GetValueOr("heal", Ability.HealAmount);
 			Ability.MaxTargets = Item.GetValueOr("max_targets", Ability.MaxTargets);
 			Ability.BulletConfig = FPersistentString{ ReadConfigRef(Item, "bullet", std::string()) };
-			Ability.Effect = FPersistentString{ ReadConfigRef(Item, "effect", std::string()) };
 			Ability.ShotDamage = Item.GetValueOr("damage", Ability.ShotDamage);
 			Ability.FadeTime = Item.GetValueOr("fade_time", Ability.FadeTime);
 			Ability.HiddenOpacity = Item.GetValueOr("hidden_opacity", Ability.HiddenOpacity);
