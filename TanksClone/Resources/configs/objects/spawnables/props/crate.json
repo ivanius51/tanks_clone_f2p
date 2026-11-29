@@ -1,6 +1,7 @@
 {
 	"object_type": "Wall",
 	"node_type": "Sprite",
+	"shadow_caster": "crate",
 	"texture_path": "crate",
 	"tileset_frame": false,
 	"layer": "walls",

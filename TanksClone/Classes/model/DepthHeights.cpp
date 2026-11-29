@@ -7,8 +7,8 @@ namespace game::model
 namespace
 {
 	constexpr float DefaultWall = 0.8f;
-	constexpr std::array<float, DepthCasterCount> DefaultCasters{ 0.12f, 0.16f, 0.1f, 0.2f, 0.05f, 0.8f };
-	constexpr std::array<std::string_view, DepthCasterCount> CasterKeys{ "hull", "turret", "wreck", "bullet", "bonus", "base" };
+	constexpr std::array<float, DepthCasterCount> DefaultCasters{ 0.12f, 0.16f, 0.1f, 0.2f, 0.05f, 0.8f, 0.06f, 0.35f };
+	constexpr std::array<std::string_view, DepthCasterCount> CasterKeys{ "hull", "turret", "wreck", "bullet", "bonus", "base", "mine", "crate" };
 }
 
 DepthHeights::DepthHeights()
@@ -47,6 +47,24 @@ void DepthHeights::Load(const IConfigNode& InNode)
 			SetShadowScale(Caster, ScaleNode->GetValueOr(GetCasterKey(Caster), GetShadowScale(Caster)));
 		}
 	}
+	if ( const IConfigNode* const TiltNode = InNode.FindChild("tilt") )
+	{
+		for ( int Index = 0; Index < DepthCasterCount; ++Index )
+		{
+			const DepthCaster Caster = static_cast<DepthCaster>(Index);
+			SetTilted(Caster, TiltNode->GetValueOr(GetCasterKey(Caster), IsTilted(Caster)));
+		}
+	}
+}
+
+bool DepthHeights::IsTilted(const DepthCaster InCaster) const
+{
+	return Tilted[static_cast<size_t>(InCaster)];
+}
+
+void DepthHeights::SetTilted(const DepthCaster InCaster, const bool bInTilted)
+{
+	Tilted[static_cast<size_t>(InCaster)] = bInTilted;
 }
 
 float DepthHeights::GetShadowScale(const DepthCaster InCaster) const

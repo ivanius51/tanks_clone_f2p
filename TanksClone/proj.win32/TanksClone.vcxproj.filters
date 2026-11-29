@@ -201,6 +201,9 @@
     <ClCompile Include="..\Classes\game\TankLook.cpp">
       <Filter>src\game</Filter>
     </ClCompile>
+    <ClCompile Include="..\Classes\game\ShadowLayer.cpp">
+      <Filter>src\game</Filter>
+    </ClCompile>
     <ClCompile Include="..\Classes\game\GroundShadow.cpp">
       <Filter>src\game</Filter>
     </ClCompile>
@@ -500,6 +503,9 @@
     </ClCompile>
     <ClCompile Include="..\Classes\model\DepthLookSettings.cpp">
       <Filter>src\model</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\services\SpriteLight.cpp">
+      <Filter>src\services</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\services\DepthLook.cpp">
       <Filter>src\services</Filter>
@@ -866,6 +872,9 @@
     <ClInclude Include="..\Classes\game\TankLook.h">
       <Filter>src\game</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\game\ShadowLayer.h">
+      <Filter>src\game</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\game\GroundShadow.h">
       <Filter>src\game</Filter>
     </ClInclude>
@@ -1216,6 +1225,9 @@
     </ClInclude>
     <ClInclude Include="..\Classes\model\DepthLookSettings.h">
       <Filter>src\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\services\SpriteLight.h">
+      <Filter>src\services</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\services\DepthLook.h">
       <Filter>src\services</Filter>

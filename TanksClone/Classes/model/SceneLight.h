@@ -30,6 +30,10 @@ public:
 	Color GetAmbient() const { return Ambient; }
 	Color GetHighlight() const { return Highlight; }
 	float GetHighlightStrength() const { return HighlightStrength; }
+	float GetRimPx() const { return RimPx; }
+	float GetEdgeDark() const { return EdgeDark; }
+	/** The light direction in the texture of a sprite turned clockwise by InRotationDeg (texture V grows downward). */
+	Vec2f GetTextureDirection(float InRotationDeg) const;
 
 	static constexpr float MinElevationDeg = 10.0f;
 	static constexpr float MaxElevationDeg = 90.0f;
@@ -43,5 +47,7 @@ private:
 	Color Ambient{ 255, 255, 255 };
 	Color Highlight{ 255, 250, 235 };
 	float HighlightStrength = 0.3f;
+	float RimPx = 1.5f;
+	float EdgeDark = 0.3f;
 };
 } // namespace game::model

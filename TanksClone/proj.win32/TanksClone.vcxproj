@@ -305,6 +305,7 @@
     <ClCompile Include="..\Classes\game\SceneScript.cpp" />
     <ClCompile Include="..\Classes\game\TankLook.cpp" />
     <ClCompile Include="..\Classes\game\GroundShadow.cpp" />
+    <ClCompile Include="..\Classes\game\ShadowLayer.cpp" />
     <ClCompile Include="..\Classes\game\TankTilt.cpp" />
     <ClCompile Include="..\Classes\game\EnemyCatalog.cpp" />
     <ClCompile Include="..\Classes\game\EnemyCatalogLoader.cpp" />
@@ -457,6 +458,7 @@
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="..\Classes\services\DepthLook.cpp" />
+    <ClCompile Include="..\Classes\services\SpriteLight.cpp" />
     <ClCompile Include="..\Classes\model\TileMergeSettings.cpp">
     </ClCompile>
     <ClCompile Include="..\Classes\model\PhysicsWorld.cpp">
@@ -720,6 +722,7 @@
     <ClInclude Include="..\Classes\game\SceneScript.h" />
     <ClInclude Include="..\Classes\game\TankLook.h" />
     <ClInclude Include="..\Classes\game\GroundShadow.h" />
+    <ClInclude Include="..\Classes\game\ShadowLayer.h" />
     <ClInclude Include="..\Classes\game\TankTilt.h" />
     <ClInclude Include="..\Classes\game\EnemyCatalog.h" />
     <ClInclude Include="..\Classes\game\EnemyCatalogLoader.h" />
@@ -839,6 +842,7 @@
     <ClInclude Include="..\Classes\model\DepthHeights.h" />
     <ClInclude Include="..\Classes\model\DepthLookSettings.h" />
     <ClInclude Include="..\Classes\services\DepthLook.h" />
+    <ClInclude Include="..\Classes\services\SpriteLight.h" />
     <ClInclude Include="..\Classes\model\TileMergeSettings.h" />
     <ClInclude Include="..\Classes\model\PhysicsEvents.h" />
     <ClInclude Include="..\Classes\model\PhysicsWorld.h" />

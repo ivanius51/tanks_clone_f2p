@@ -16,10 +16,12 @@ enum class DepthCaster
 	Wreck,
 	Bullet,
 	Bonus,
-	Base
+	Base,
+	Mine,
+	Crate
 };
 
-inline constexpr int DepthCasterCount = 6;
+inline constexpr int DepthCasterCount = 8;
 
 /** How tall everything is, in tiles: walls by merge material and the other casters; the turret is its height above the hull. */
 class DepthHeights
@@ -35,6 +37,9 @@ public:
 	/** How much larger than the caster its ground shadow is drawn ("shadow_scale"). */
 	float GetShadowScale(DepthCaster InCaster) const;
 	void SetShadowScale(DepthCaster InCaster, float InScale);
+	/** Whether a small caster is drawn tilted like the tanks: squashed by the camera, with its dark side below ("tilt"). */
+	bool IsTilted(DepthCaster InCaster) const;
+	void SetTilted(DepthCaster InCaster, bool bInTilted);
 
 	static std::string_view GetCasterKey(DepthCaster InCaster);
 	static bool FindCaster(std::string_view InKey, DepthCaster& OutCaster);
@@ -46,6 +51,7 @@ public:
 private:
 	std::array<float, MergeMaterialCount> Walls{};
 	std::array<float, DepthCasterCount> Casters{};
-	std::array<float, DepthCasterCount> ShadowScales{ 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f };
+	std::array<bool, DepthCasterCount> Tilted{};
+	std::array<float, DepthCasterCount> ShadowScales{ 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f };
 };
 } // namespace game::model

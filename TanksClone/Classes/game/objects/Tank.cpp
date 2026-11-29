@@ -11,6 +11,7 @@
 #include "game/Effects.h"
 #include "game/EventReport.h"
 #include "game/ObjectsFactory.h"
+#include "game/ShadowLayer.h"
 #include "game/TankTilt.h"
 #include "model/LobFlight.h"
 #include "model/ShotSide.h"
@@ -19,6 +20,7 @@
 #include "services/AudioManager.h"
 #include "services/ConfigRefs.h"
 #include "services/DepthLook.h"
+#include "services/SpriteLight.h"
 #include "services/DisplaySettings.h"
 #include "services/GroundManager.h"
 #include "services/ProfileManager.h"
@@ -35,6 +37,7 @@ namespace
 	constexpr float MuzzleDistance = TileSize * 0.6f;
 	constexpr float RadiansToDegrees = 180.0f / 3.14159265358979323846f;
 	constexpr int ShieldTag = 9001;
+	constexpr GLubyte ShadowLayerOpacity = 255;
 	const char* const TurretLayerName = "turret";
 	const char* const TrackLayerNames[] = { "track_left", "track_right" };
 
@@ -289,11 +292,14 @@ void Tank::UpdateBodyShadow()
 	CopyShadowSilhouette(Hull, Shadow);
 	const model::Color ShadowColor = Settings.GetLight().GetShadowColor();
 	Shadow.setColor(cocos2d::Color3B(ShadowColor.R, ShadowColor.G, ShadowColor.B));
-	Shadow.setOpacity(static_cast<GLubyte>(Settings.GetLight().GetShadowOpacity() * 255.0f));
+	ShadowLayer& Layer = ShadowLayer::Ensure(*Visual->getParent());
+	Layer.Register(Shadow, *Visual);
+	Shadow.setOpacity(ShadowLayerOpacity);
 	const model::DepthHeights& Heights = Settings.GetHeights();
 	const model::Vec2f Fall = Settings.GetScreenShadow(Heights.GetCaster(model::DepthCaster::Hull) + Heights.GetCaster(model::DepthCaster::Turret)) * TileSize;
 	Shadow.setPosition(Visual->getPosition() + cocos2d::Vec2(Fall.X, Fall.Y));
 	Shadow.setRotation(Visual->getRotation());
+	Shadow.setScale(Visual->getScaleX(), Visual->getScaleY());
 	if ( Depth.IsTiltEnabled() )
 	{
 		Shadow.setAdditionalTransform(TankTilt::MakeSquash(Shadow.getContentSize(), Shadow.getRotation(), Settings.GetCamera().GetSquash()));
@@ -302,7 +308,7 @@ void Tank::UpdateBodyShadow()
 	{
 		Shadow.setAdditionalTransform(nullptr);
 	}
-	Shadow.setVisible(Visual->isVisible());
+	Shadow.setVisible(false);
 }
 
 void Tank::CopyShadowSilhouette(const cocos2d::Sprite& InHull, cocos2d::Sprite& OutShadow)
@@ -909,6 +915,16 @@ void Tank::UpdateConcealment(const float InDelta)
 	CurrentVisualNode->setOpacity(bConceal ? static_cast<GLubyte>(ConcealOpacity * 255.0f) : 255);
 }
 
+void Tank::UpdateLight(cocos2d::Sprite& InHull) const
+{
+	SpriteLight& Light = GameContext::Get<SpriteLight>();
+	Light.Apply(InHull, InHull.getRotation());
+	if ( auto* const Turret = static_cast<cocos2d::Sprite*>(InHull.getChildByName(TurretLayerName)) )
+	{
+		Light.Apply(*Turret, InHull.getRotation() + Turret->getRotation());
+	}
+}
+
 void Tank::Update(const float InDelta)
 {
 	MovableObject::Update(InDelta);
@@ -925,6 +941,7 @@ void Tank::Update(const float InDelta)
 		{
 			GetTilt().Clear(Hull);
 		}
+		UpdateLight(Hull);
 	}
 	UpdateGround();
 	UpdateConcealment(InDelta);
