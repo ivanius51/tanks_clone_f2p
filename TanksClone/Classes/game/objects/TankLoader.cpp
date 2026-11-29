@@ -90,6 +90,11 @@ void TankLoader::ReadFlash(const model::IConfigNode& InNode, WeaponDef& OutWeapo
 	OutWeapon.FlashLength *= Flash->GetValueOr("length", 1.0f);
 	OutWeapon.FlashSpeed *= Flash->GetValueOr("speed", 1.0f);
 	Flash->TryRead("tint", OutWeapon.FlashTint);
+	std::string EffectId;
+	if ( Flash->TryRead("effect", EffectId) )
+	{
+		OutWeapon.FlashEffect = FPersistentString{ EffectId };
+	}
 }
 
 TArray<WeaponDef> TankLoader::ReadWeapons(const model::IConfigNode& InNode, const std::string& InDefaultBullet)
@@ -193,6 +198,7 @@ TArray<AbilityDef> TankLoader::ReadAbilities(const model::IConfigNode& InNode)
 			Ability.HealAmount = Item.GetValueOr("heal", Ability.HealAmount);
 			Ability.MaxTargets = Item.GetValueOr("max_targets", Ability.MaxTargets);
 			Ability.BulletConfig = FPersistentString{ ReadConfigRef(Item, "bullet", std::string()) };
+			Ability.Effect = FPersistentString{ ReadConfigRef(Item, "effect", std::string()) };
 			Ability.ShotDamage = Item.GetValueOr("damage", Ability.ShotDamage);
 			Ability.FadeTime = Item.GetValueOr("fade_time", Ability.FadeTime);
 			Ability.HiddenOpacity = Item.GetValueOr("hidden_opacity", Ability.HiddenOpacity);

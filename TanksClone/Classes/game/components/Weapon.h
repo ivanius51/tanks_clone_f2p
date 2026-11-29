@@ -38,5 +38,6 @@ struct WeaponDef
 	float FlashLength = 1.0f;
 	float FlashSpeed = 1.0f;
 	model::Color FlashTint;
+	FPersistentString FlashEffect;
 };
 } // namespace game

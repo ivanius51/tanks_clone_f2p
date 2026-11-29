@@ -386,6 +386,7 @@ public:
 		Mine.Damage = InDef.ShotDamage;
 		Mine.bDropsBehind = true;
 		Mine.FireSound = InDef.ActivateSound;
+		PlacePuff = InDef.Effect;
 		Timer.Configure(InDef.Cooldown);
 	}
 
@@ -399,7 +400,13 @@ public:
 
 	bool Activate(Tank& InOwner) override
 	{
-		return !Mine.BulletConfig.IsEmpty() && InOwner.FireExtra(Mine);
+		if ( Mine.BulletConfig.IsEmpty() || !InOwner.FireExtra(Mine) )
+		{
+			return false;
+		}
+		cocos2d::Node* const Visual = InOwner.GetVisualNode();
+		effects::Play(PlacePuff.View(), Visual->getParent(), Visual->getPosition());
+		return true;
 	}
 
 	float GetReadiness() const override
@@ -419,6 +426,7 @@ public:
 
 private:
 	WeaponDef Mine;
+	FPersistentString PlacePuff;
 	model::DropTimer Timer;
 };
 

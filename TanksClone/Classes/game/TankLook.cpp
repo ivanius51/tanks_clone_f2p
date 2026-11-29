@@ -321,7 +321,8 @@ void TankLook::OnShot(Tank& InTank, const cocos2d::Vec2& InMuzzle, const cocos2d
 	{
 		// face_shot effects turn against the given direction, so the flame gets the reverse to point forward.
 		const cocos2d::Vec2 Flash = InMuzzle - InDirection.getNormalized() * Settings.MuzzleBack;
-		effects::Play(Settings.MuzzleEffect, TankNode->getParent(), Flash, -InDirection, InFlash);
+		const std::string_view Effect = InFlash.Effect.IsEmpty() ? std::string_view(Settings.MuzzleEffect) : InFlash.Effect.View();
+		effects::Play(Effect, TankNode->getParent(), Flash, -InDirection, InFlash);
 		if ( cocos2d::Sprite* const Flare = cocos2d::Sprite::createWithSpriteFrameName(Settings.FlareFrame) )
 		{
 			Flare->setPosition(Flash);

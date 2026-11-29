@@ -28,6 +28,8 @@ struct AbilityDef
 	int HealAmount = 2;
 	int MaxTargets = 2;
 	FPersistentString BulletConfig;
+	/** Effect played where the ability fires (a laid mine's puff of smoke). */
+	FPersistentString Effect;
 	int ShotDamage = 0;
 	float FadeTime = 0.4f;
 	float HiddenOpacity = 0.1f;

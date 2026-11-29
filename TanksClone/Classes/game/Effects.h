@@ -4,6 +4,8 @@
 
 #include "cocos2d.h"
 
+#include "templates/TStoredString.h"
+
 namespace game
 {
 namespace model
@@ -22,6 +24,8 @@ struct EffectStyle
 	float Length = 1.0f;
 	float Speed = 1.0f;
 	cocos2d::Color3B Tint = cocos2d::Color3B::WHITE;
+	/** The effect to play instead of the tank's default muzzle effect; empty keeps the default. */
+	FPersistentString Effect;
 };
 
 void Play(std::string_view InEffectId, cocos2d::Node* InParent, const cocos2d::Vec2& InPosition, const cocos2d::Vec2& InShotDirection = cocos2d::Vec2::ZERO,

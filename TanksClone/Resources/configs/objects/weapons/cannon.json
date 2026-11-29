@@ -1,5 +1,6 @@
 {
 	"icon": "weapon_cannon",
 	"bullet": "cfg.bullet",
+	"muzzle_flash": { "effect": "muzzle_cannon" },
 	"sound": "sfx.player_shot"
 }
