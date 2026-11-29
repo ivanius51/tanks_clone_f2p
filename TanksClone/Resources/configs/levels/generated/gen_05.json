@@ -33,7 +33,7 @@
 		"....................",
 		"...................."
 	],
-	"spawners": {"E": {"types": ["Minelayer"]}},
+	"spawners": {"E": {"enemies": ["Minelayer"]}},
 	"waves": [
 		{"delay": 2.6, "max_alive": 3, "interval": 2.5, "spawns": [{"spawner": "E", "count": 3}]},
 		{"delay": 2.6, "max_alive": 4, "interval": 2.3, "spawns": [{"spawner": "E", "count": 4}]},

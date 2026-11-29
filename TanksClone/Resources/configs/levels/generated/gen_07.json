@@ -41,7 +41,7 @@
 		"..........................",
 		".........................."
 	],
-	"spawners": {"E": {"types": ["Fast", "Heavy", "Ram", "ShieldBearer"]}},
+	"spawners": {"E": {"enemies": ["Fast", "Heavy", "Ram", "ShieldBearer"]}},
 	"waves": [
 		{"delay": 2.4, "max_alive": 5, "interval": 2.2, "spawns": [{"spawner": "E", "count": 10}]},
 		{"delay": 2.4, "max_alive": 6, "interval": 2.0, "spawns": [{"spawner": "E", "count": 13}]},

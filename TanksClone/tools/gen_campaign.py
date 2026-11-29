@@ -254,7 +254,7 @@ def build_level(index, plan, rng):
     level = {"name": "GEN_%02d_%s_%s" % (index, theme_name.upper(), grade.upper()), "tileset": theme["tileset"], "rows": rows_data}
     if any(c != "." for r in ground_data for c in r):
         level["ground"] = ground_data
-    level["spawners"] = {"E": {"types": types}}
+    level["spawners"] = {"E": {"enemies": types}}
     level["waves"] = wave_list
     if GRADES[grade]:
         level["grade"] = GRADES[grade]
@@ -278,20 +278,52 @@ def dump(level):
     lines.append("}")
     return "\n".join(lines) + "\n"
 
+STRINGS_DIR = os.path.join(CONFIGS, "strings")
+THEME_TITLES = {"field": "Fields", "sand": "Sands", "dirt": "Dirt Roads", "snow": "Snow", "city": "City"}
+GRADE_TITLES = {"day": "Day", "sunrise": "Sunrise", "sunset": "Sunset", "night": "Night"}
+
+
+def write_strings(levels):
+    """Adds a name string for every generated level to each language file (English text until translated)."""
+    lines = ['	"%s": "Level G%d: %s, %s",' % (lv["name"], i, THEME_TITLES[pl[0]], GRADE_TITLES[pl[1]])
+             for i, (lv, pl) in enumerate(levels, 1)]
+    for name in sorted(os.listdir(STRINGS_DIR)):
+        if not name.endswith(".json") or name == "languages.json":
+            continue
+        path = os.path.join(STRINGS_DIR, name)
+        with open(path, encoding="utf-8", newline="") as f:
+            text = f.read()
+        nl = "\r\n" if "\r\n" in text else "\n"
+        kept = [ln for ln in text.split(nl) if not ln.lstrip().startswith('"GEN_')]
+        end = max(i for i, ln in enumerate(kept) if ln.strip() == "}")
+        prev = end - 1
+        while not kept[prev].strip():
+            prev -= 1
+        if not kept[prev].rstrip().endswith(","):
+            kept[prev] = kept[prev].rstrip() + ","
+        lines[-1] = lines[-1].rstrip(",")
+        kept[end:end] = lines
+        with open(path, "w", encoding="utf-8", newline="") as f:
+            f.write(nl.join(kept))
+        lines[-1] += ","
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--out", default=os.path.join(CONFIGS, "levels", "generated"))
     ap.add_argument("--only", default="")
+    ap.add_argument("--strings", action="store_true", help="also write level names into configs/strings/*.json")
     args = ap.parse_args()
     only = {t for t in args.only.split(",") if t}
     os.makedirs(args.out, exist_ok=True)
-    ids, snippet = [], []
+    ids, snippet, made = [], [], []
     rng = random.Random(args.seed)
     for i, plan in enumerate(PLAN, 1):
         level = build_level(i, plan, rng)
         if only and plan[0] not in only:
             continue
+        made.append((level, plan))
         name = "gen_%02d.json" % i
         with open(os.path.join(args.out, name), "w", newline="\n") as f:
             f.write(dump(level))
@@ -299,6 +331,8 @@ def main():
         ids.append(cid)
         snippet.append('\t\t"%s": "configs/levels/generated/%s",' % (cid, name))
         print("%s  %-6s %-8s tier %d  %dx%d  build %d  %s" % (name, plan[0], plan[1], plan[2], len(level["rows"]), len(level["rows"][0]), level["gen_build"], level["name"]))
+    if args.strings:
+        write_strings(made)
     with open(os.path.join(args.out, "campaign_generated.json"), "w", newline="\n") as f:
         f.write(json.dumps({"levels": ids}, indent="\t") + "\n")
     with open(os.path.join(args.out, "registry_snippet.txt"), "w", newline="\n") as f:

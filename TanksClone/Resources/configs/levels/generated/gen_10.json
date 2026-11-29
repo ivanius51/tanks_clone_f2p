@@ -53,7 +53,7 @@
 		"..................................",
 		".................................."
 	],
-	"spawners": {"E": {"types": ["Heavy", "Btr"]}},
+	"spawners": {"E": {"enemies": ["Heavy", "Btr"]}},
 	"waves": [
 		{"delay": 2.0, "max_alive": 6, "interval": 1.8, "spawns": [{"spawner": "E", "count": 11}]},
 		{"delay": 2.0, "max_alive": 7, "interval": 1.6, "spawns": [{"spawner": "E", "count": 13}]},

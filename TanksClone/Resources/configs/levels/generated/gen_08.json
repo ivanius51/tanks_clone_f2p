@@ -53,7 +53,7 @@
 		"..................................",
 		".................................."
 	],
-	"spawners": {"E": {"types": ["Mortar", "ShieldBearer"]}},
+	"spawners": {"E": {"enemies": ["Mortar", "ShieldBearer"]}},
 	"waves": [
 		{"delay": 2.2, "max_alive": 6, "interval": 2.0, "spawns": [{"spawner": "E", "count": 11}]},
 		{"delay": 2.2, "max_alive": 7, "interval": 1.8, "spawns": [{"spawner": "E", "count": 14}]},

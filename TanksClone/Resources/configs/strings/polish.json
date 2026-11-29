@@ -338,5 +338,16 @@
 	"ART_STYLE_PIXEL": "Pixel art",
 	"ART_STYLE_CLASSIC": "Klasyczny",
 	"ART_STYLE_3D": "Wygląd 3D",
-	"SETTINGS_DESC_ART_STYLE": "Pixel art: ostre pikselowe sprite'y. Klasyczny: gładkie sprite'y HD, płasko. Wygląd 3D: HD z pochylonymi czołgami, cieniami i bokami ścian."
+	"SETTINGS_DESC_ART_STYLE": "Pixel art: ostre pikselowe sprite'y. Klasyczny: gładkie sprite'y HD, płasko. Wygląd 3D: HD z pochylonymi czołgami, cieniami i bokami ścian.",
+	"GEN_01_FIELD_DAY": "Level G1: Fields, Day",
+	"GEN_02_FIELD_SUNRISE": "Level G2: Fields, Sunrise",
+	"GEN_03_SAND_DAY": "Level G3: Sands, Day",
+	"GEN_04_SAND_SUNSET": "Level G4: Sands, Sunset",
+	"GEN_05_DIRT_DAY": "Level G5: Dirt Roads, Day",
+	"GEN_06_DIRT_NIGHT": "Level G6: Dirt Roads, Night",
+	"GEN_07_SNOW_DAY": "Level G7: Snow, Day",
+	"GEN_08_SNOW_NIGHT": "Level G8: Snow, Night",
+	"GEN_09_CITY_SUNSET": "Level G9: City, Sunset",
+	"GEN_10_CITY_NIGHT": "Level G10: City, Night",
+	"GEN_11_CITY_SUNRISE": "Level G11: City, Sunrise"
 }
