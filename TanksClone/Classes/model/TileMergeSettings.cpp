@@ -201,6 +201,11 @@ void TileMergeSettings::SetWallBump(const float InBump)
 	WallBump = std::clamp(InBump, 0.0f, MaxBump);
 }
 
+void TileMergeSettings::SetEdgeLightPx(const float InPixels)
+{
+	EdgeLightPx = std::clamp(InPixels, MinEdgeLightPx, MaxBump);
+}
+
 void TileMergeSettings::SetFloorLight(const float InEdgeLight, const float InEdgeDark, const float InBump)
 {
 	FloorEdgeLight = std::clamp(InEdgeLight, 0.0f, 1.0f);

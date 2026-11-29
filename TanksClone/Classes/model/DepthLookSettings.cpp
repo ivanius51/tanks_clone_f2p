@@ -89,13 +89,14 @@ void DepthLookSettings::ApplyToWalls(TileMergeSettings& OutWalls) const
 	OutWalls.SetShadowLengthPx(-Shadow.Y * TileMergeSettings::TexturePixelsPerTile);
 	const Vec2f TowardLight = Light.GetDirection();
 	OutWalls.SetEdgeLightDir(TowardLight.X, -TowardLight.Y);
+	OutWalls.SetEdgeLightPx(Light.GetRimPx());
 	const LightFeatures Wall = GetFeatures(LitClass::Wall);
 	OutWalls.SetEdgeLight(Wall.bHighlight ? Light.GetHighlightStrength() : 0.0f);
 	OutWalls.SetEdgeDark(Wall.bDarkEdge ? Light.GetEdgeDark() : 0.0f);
 	OutWalls.SetWallBump(Wall.bBump ? Light.GetBumpStrength() : 0.0f);
 	const LightFeatures Floor = GetFeatures(LitClass::Floor);
 	OutWalls.SetFloorLight(Floor.bHighlight ? Light.GetHighlightStrength() : 0.0f, Floor.bDarkEdge ? Light.GetEdgeDark() : 0.0f, Floor.bBump ? Light.GetBumpStrength() : 0.0f);
-	if ( OutWalls.IsSideView() )
+	if ( OutWalls.AreSidesAllowed() )
 	{
 		OutWalls.SetSideFacePx(Camera.GetSideHeight(WallHeight) * TileMergeSettings::TexturePixelsPerTile);
 	}

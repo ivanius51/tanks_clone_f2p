@@ -65,6 +65,9 @@ public:
 	float GetFloorHardBorder() const { return FloorHardBorder; }
 	void SetFloorHardBorder(float InHardBorder);
 	bool IsSideView() const { return SideFacePx > 0.0f; }
+	/** False when the art style draws no wall sides: the light then never gives the faces a height. */
+	bool AreSidesAllowed() const { return bSidesAllowed; }
+	void SetSidesAllowed(const bool bInAllowed) { bSidesAllowed = bInAllowed; }
 	float GetSideFacePx() const { return SideFacePx; }
 	void SetSideFacePx(float InPixels);
 	bool IsShadowEnabled() const { return ShadowOpacity > 0.0f; }
@@ -74,6 +77,7 @@ public:
 	static constexpr float MaxShadowLengthPx = 64.0f;
 	static constexpr float TexturePixelsPerTile = 64.0f;
 	static constexpr float MaxBump = 8.0f;
+	static constexpr float MinEdgeLightPx = 0.5f;
 	/** The shadow's reach in texture pixels: right and down, negative toward the left and up. */
 	float GetShadowOffsetPx() const { return ShadowOffsetPx; }
 	void SetShadowOffsetPx(float InPixels);
@@ -83,6 +87,9 @@ public:
 	float GetWallBump() const { return WallBump; }
 	void SetWallBump(float InBump);
 	float GetFloorBump() const { return FloorBump; }
+	/** How far across a wall edge the highlight and dark edge reach, in texture pixels. */
+	float GetEdgeLightPx() const { return EdgeLightPx; }
+	void SetEdgeLightPx(float InPixels);
 	float GetFloorEdgeLight() const { return FloorEdgeLight; }
 	float GetFloorEdgeDark() const { return FloorEdgeDark; }
 	void SetFloorLight(float InEdgeLight, float InEdgeDark, float InBump);
@@ -131,6 +138,7 @@ private:
 	void LoadGlobalShadow(const IConfigNode& InNode);
 
 	bool bEnabled = true;
+	bool bSidesAllowed = true;
 	int Subdivision = 4;
 	int BakeBudget = 4;
 	float PickBudgetMs = 10.0f;
@@ -156,6 +164,7 @@ private:
 	float EdgeLight = 0.3f;
 	float EdgeDark = 0.0f;
 	float WallBump = 0.0f;
+	float EdgeLightPx = 2.0f;
 	float FloorBump = 0.0f;
 	float FloorEdgeLight = 0.0f;
 	float FloorEdgeDark = 0.0f;

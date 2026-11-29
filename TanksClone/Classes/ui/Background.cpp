@@ -11,6 +11,7 @@
 #include "model/ConfigNode.h"
 #include "model/Log.h"
 #include "services/ConfigRefs.h"
+#include "services/SpriteLight.h"
 #include "game/ResourceManifest.h"
 #include "ui/Widgets.h"
 #include "templates/TContainers.h"
@@ -85,6 +86,7 @@ namespace
 			CurrentSprite->setColor(cocos2d::Color3B(InGround->Tint.R, InGround->Tint.G, InGround->Tint.B));
 		}
 		CurrentSprite->setPosition((InColumn + 0.5f) * TileSize, (InRow + 0.5f) * TileSize);
+		GameContext::Get<SpriteLight>().Apply(*CurrentSprite, 0.0f, model::LitClass::Floor);
 		return CurrentSprite;
 	}
 }

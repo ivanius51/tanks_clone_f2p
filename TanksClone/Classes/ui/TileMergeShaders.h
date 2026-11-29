@@ -341,7 +341,7 @@ float edgeLightShade(vec2 p, float light, float dark)
 	{
 		return 1.0;
 	}
-	vec2 toLight = u_edge.xy * (2.0 / TU * u_params0.y);
+	vec2 toLight = u_edge.xy * (u_floorLight.w / TU * u_params0.y);
 	if ( coverage(p + toLight, u_params1.x) < u_params0.z )
 	{
 		return 1.0 + light;

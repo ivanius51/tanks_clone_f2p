@@ -3275,6 +3275,7 @@ namespace
 			InContext.ExpectNear(Walls.GetShadowLengthPx(), -Height * Depth.GetCamera().GetSquash() * Pixels, 0.01f, "light from below: the shadow falls up, squashed by the camera");
 			InContext.ExpectNear(Walls.GetEdgeLightDirY(), 1.0f, 0.001f, "light from below: the lower wall edges are lit (map y grows down)");
 			model::TileMergeSettings Flat;
+			Flat.SetSidesAllowed(false);
 			Flat.SetSideFacePx(0.0f);
 			Depth.ApplyToWalls(Flat);
 			InContext.Expect(!Flat.IsSideView(), "a quality without side faces keeps them off");

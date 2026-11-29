@@ -782,6 +782,7 @@ model::TileMergeSettings GameScene::LoadTileMergeSettings() const
 	}
 	if ( !Style.bWallSides )
 	{
+		Settings.SetSidesAllowed(false);
 		Settings.SetSideFacePx(0.0f);
 	}
 	return Settings;

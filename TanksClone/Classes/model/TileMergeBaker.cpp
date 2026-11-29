@@ -401,7 +401,7 @@ float TileMergeBaker::EdgeLightShade(const TSampler& InField, const float InX, c
 	}
 	const float Threshold = CoverageThreshold;
 	const float Round = Settings.GetRoundness();
-	const float Step = EdgeLightPixels / TextureUnits * static_cast<float>(Subdivision);
+	const float Step = Settings.GetEdgeLightPx() / TextureUnits * static_cast<float>(Subdivision);
 	const float TowardX = Settings.GetEdgeLightDirX() * Step;
 	const float TowardY = Settings.GetEdgeLightDirY() * Step;
 	if ( InField.GetCoverage(InX + TowardX, InY + TowardY, Round) < Threshold )

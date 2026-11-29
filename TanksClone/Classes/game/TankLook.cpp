@@ -19,6 +19,7 @@
 #include "model/SimulationClock.h"
 #include "services/ConfigRefs.h"
 #include "services/GroundManager.h"
+#include "services/SpriteLight.h"
 #include "services/ResourceManager.h"
 #include "templates/TContainers.h"
 #include "ui/RenderOrder.h"
@@ -556,6 +557,7 @@ void TankLook::UpdateGroundMarks(Tank& InTank, cocos2d::Node& InTankNode)
 	Segment->setScale(Width / FrameSize.width, (Length + 1.0f) / FrameSize.height);
 	Segment->setRotation(CC_RADIANS_TO_DEGREES(std::atan2(Step.x, Step.y)));
 	Segment->setOpacity(Mark.Opacity);
+	GameContext::Get<SpriteLight>().Apply(*Segment, Segment->getRotation(), model::LitClass::Floor);
 	InTankNode.getParent()->addChild(Segment, view::cocos::GetZOrder(model::RenderLayer::GroundShadow));
 	Segment->runAction(cocos2d::Sequence::create(cocos2d::DelayTime::create(Mark.Seconds * 0.6f),
 		cocos2d::FadeOut::create(Mark.Seconds * 0.4f), cocos2d::RemoveSelf::create(), nullptr));
