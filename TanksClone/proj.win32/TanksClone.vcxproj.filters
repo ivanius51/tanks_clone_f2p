@@ -504,6 +504,9 @@
     <ClCompile Include="..\Classes\model\DepthLookSettings.cpp">
       <Filter>src\model</Filter>
     </ClCompile>
+    <ClCompile Include="..\Classes\model\PointLights.cpp">
+      <Filter>src\model</Filter>
+    </ClCompile>
     <ClCompile Include="..\Classes\services\SpriteLight.cpp">
       <Filter>src\services</Filter>
     </ClCompile>
@@ -1224,6 +1227,9 @@
       <Filter>src\model</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\model\DepthLookSettings.h">
+      <Filter>src\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\PointLights.h">
       <Filter>src\model</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\services\SpriteLight.h">

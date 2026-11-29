@@ -67,6 +67,7 @@
 #include "model/DepthLookSettings.h"
 #include "services/DepthLook.h"
 #include "services/SpriteLight.h"
+#include "model/PointLights.h"
 #include "model/GraphicsQuality.h"
 #include "model/GridPath.h"
 #include "model/Animation.h"
@@ -3152,6 +3153,35 @@ namespace
 			InContext.ExpectNear(Light.GetEdgeShade(model::Vec2f(1.0f, 0.0f), 0.3f), 1.3f, 0.001f, "facing the light");
 			InContext.ExpectNear(Light.GetEdgeShade(model::Vec2f(-1.0f, 0.0f), 0.3f), 0.7f, 0.001f, "facing away");
 			InContext.ExpectNear(Light.GetEdgeShade(model::Vec2f(0.0f, 1.0f), 0.3f), 1.0f, 0.001f, "side-on: unchanged");
+		});
+
+		InSuite.Add("Depth look: light flashes fade over their life and the weakest gives way when all slots are taken", [](TestContext& InContext)
+		{
+			model::PointLightDef Def;
+			Def.RadiusTiles = 2.0f;
+			Def.Intensity = 1.0f;
+			Def.Life = 1.0f;
+			model::PointLights Flashes;
+			Flashes.Spawn(Def, { 10.0f, 20.0f }, 128.0f);
+			InContext.ExpectEqual(Flashes.GetCount(), 1, "a flash is spawned");
+			Flashes.Tick(0.5f);
+			InContext.ExpectNear(Flashes.GetStrength(0), 0.5f, 0.001f, "half its life: half as strong");
+			for ( int Index = 0; Index < model::PointLights::MaxLights; ++Index )
+			{
+				Flashes.Spawn(Def, { static_cast<float>(Index), 0.0f }, 128.0f);
+			}
+			InContext.ExpectEqual(Flashes.GetCount(), model::PointLights::MaxLights, "never more than the slots");
+			bool bOldGone = true;
+			for ( int Index = 0; Index < Flashes.GetCount(); ++Index )
+			{
+				bOldGone = bOldGone && Flashes.Get(Index).Position.Y == 0.0f;
+			}
+			InContext.Expect(bOldGone, "the faded flash gave its slot to a new one");
+			Flashes.Tick(1.0f);
+			InContext.ExpectEqual(Flashes.GetCount(), 0, "flashes are gone after their life");
+			Def.Life = 0.0f;
+			Flashes.Spawn(Def, { 0.0f, 0.0f }, 128.0f);
+			InContext.ExpectEqual(Flashes.GetCount(), 0, "a flash without a life is not spawned");
 		});
 
 		InSuite.Add("Depth look: the sprite light follows the sprite's turn into its texture, in shared direction steps", [](TestContext& InContext)

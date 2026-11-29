@@ -459,6 +459,7 @@
     </ClCompile>
     <ClCompile Include="..\Classes\services\DepthLook.cpp" />
     <ClCompile Include="..\Classes\services\SpriteLight.cpp" />
+    <ClCompile Include="..\Classes\model\PointLights.cpp" />
     <ClCompile Include="..\Classes\model\TileMergeSettings.cpp">
     </ClCompile>
     <ClCompile Include="..\Classes\model\PhysicsWorld.cpp">
@@ -843,6 +844,7 @@
     <ClInclude Include="..\Classes\model\DepthLookSettings.h" />
     <ClInclude Include="..\Classes\services\DepthLook.h" />
     <ClInclude Include="..\Classes\services\SpriteLight.h" />
+    <ClInclude Include="..\Classes\model\PointLights.h" />
     <ClInclude Include="..\Classes\model\TileMergeSettings.h" />
     <ClInclude Include="..\Classes\model\PhysicsEvents.h" />
     <ClInclude Include="..\Classes\model\PhysicsWorld.h" />

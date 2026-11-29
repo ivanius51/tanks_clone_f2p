@@ -9,7 +9,9 @@
 #include "core/ResourceIds.h"
 #include "model/ConfigNode.h"
 #include "model/Log.h"
+#include "model/PointLights.h"
 #include "services/ResourceManager.h"
+#include "services/SpriteLight.h"
 #include "ui/RenderOrder.h"
 
 namespace game
@@ -71,6 +73,21 @@ void Play(const std::string_view InEffectId, cocos2d::Node* const InParent, cons
 	}
 	InParent->addChild(CurrentSprite, view::cocos::GetZOrder(model::RenderLayer::Effects));
 	CurrentSprite->runAction(cocos2d::Sequence::create(cocos2d::Animate::create(CurrentAnimation), cocos2d::RemoveSelf::create(), nullptr));
+	if ( const model::IConfigNode* const LightNode = Definition->FindChild("light") )
+	{
+		AddFlash(model::PointLightDef::FromNode(*LightNode), *InParent, InPosition);
+	}
+}
+
+void AddFlash(const model::PointLightDef& InDef, const cocos2d::Node& InParent, const cocos2d::Vec2& InPosition)
+{
+	if ( !InDef.IsValid() )
+	{
+		return;
+	}
+	const cocos2d::Vec2 Center = InParent.convertToWorldSpace(InPosition);
+	const cocos2d::Vec2 Edge = InParent.convertToWorldSpace(InPosition + cocos2d::Vec2(InDef.RadiusTiles * TileSize, 0.0f));
+	GameContext::Get<SpriteLight>().AddFlash(InDef, { Center.x, Center.y }, Center.distance(Edge));
 }
 
 void Explosion(cocos2d::Node* const InParent, const cocos2d::Vec2& InPosition, const bool bInBig)

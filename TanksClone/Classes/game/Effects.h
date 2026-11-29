@@ -6,6 +6,11 @@
 
 namespace game
 {
+namespace model
+{
+struct PointLightDef;
+}
+
 namespace effects
 {
 void Explosion(cocos2d::Node* InParent, const cocos2d::Vec2& InPosition, bool bInBig);
@@ -21,6 +26,9 @@ struct EffectStyle
 
 void Play(std::string_view InEffectId, cocos2d::Node* InParent, const cocos2d::Vec2& InPosition, const cocos2d::Vec2& InShotDirection = cocos2d::Vec2::ZERO,
 	const EffectStyle& InStyle = EffectStyle());
+
+/** Lights the tanks around a point of InParent for a moment (the effect's "light" node). */
+void AddFlash(const model::PointLightDef& InDef, const cocos2d::Node& InParent, const cocos2d::Vec2& InPosition);
 
 void SpawnFlash(cocos2d::Node* InParent, const cocos2d::Vec2& InPosition);
 

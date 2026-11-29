@@ -15,12 +15,37 @@ namespace
 	constexpr float ColorScale = 1.0f / 255.0f;
 	constexpr std::size_t MaxCachedStates = 512;
 
+	const char* const LitVertex = R"(
+attribute vec4 a_position;
+attribute vec2 a_texCoord;
+attribute vec4 a_color;
+#ifdef GL_ES
+varying lowp vec4 v_fragmentColor;
+varying mediump vec2 v_texCoord;
+varying mediump vec2 v_worldPos;
+#else
+varying vec4 v_fragmentColor;
+varying vec2 v_texCoord;
+varying vec2 v_worldPos;
+#endif
+void main()
+{
+	gl_Position = CC_PMatrix * a_position;
+	v_fragmentColor = a_color;
+	v_texCoord = a_texCoord;
+	v_worldPos = a_position.xy;
+}
+)";
+
 	const char* const LitFragment = R"(
 #ifdef GL_ES
 precision mediump float;
 #endif
 varying vec4 v_fragmentColor;
 varying vec2 v_texCoord;
+varying vec2 v_worldPos;
+uniform vec4 u_flashes[4];
+uniform vec3 u_flashColors[4];
 uniform vec2 u_lightStep;
 uniform vec3 u_ambient;
 uniform vec4 u_highlight;
@@ -36,6 +61,14 @@ void main()
 	float Bump = dot(Away.rgb - Toward.rgb, Luma) * Toward.a * Away.a;
 	vec3 Lit = mix(Texel.rgb * u_ambient, u_highlight.rgb * Texel.a, Rim * u_highlight.a);
 	Lit *= clamp(1.0 - Dark * u_edge.x + Bump * u_edge.y, 0.0, 2.0);
+	vec3 Glow = vec3(0.0);
+	for (int Index = 0; Index < 4; ++Index)
+	{
+		vec4 Flash = u_flashes[Index];
+		float Fall = clamp(1.0 - distance(v_worldPos, Flash.xy) / max(Flash.z, 1.0), 0.0, 1.0);
+		Glow += u_flashColors[Index] * (Fall * Fall * Flash.w);
+	}
+	Lit += Texel.rgb * Glow;
 	gl_FragColor = v_fragmentColor * vec4(Lit, Texel.a);
 }
 )";
@@ -82,6 +115,7 @@ void SpriteLight::Apply(cocos2d::Sprite& InSprite, const float InWorldRotationDe
 		return;
 	}
 	RefreshIfChanged();
+	UpdateFlashes();
 	if ( cocos2d::GLProgramState* const State = FindOrMake(*Texture, GetDirectionBucket(InWorldRotationDeg)) )
 	{
 		InSprite.setGLProgramState(State);
@@ -106,7 +140,7 @@ cocos2d::GLProgramState* SpriteLight::FindOrMake(cocos2d::Texture2D& InTexture, 
 	}
 	if ( !Program )
 	{
-		Program = cocos2d::GLProgram::createWithByteArrays(cocos2d::ccPositionTextureColor_noMVP_vert, LitFragment);
+		Program = cocos2d::GLProgram::createWithByteArrays(LitVertex, LitFragment);
 		if ( !Program )
 		{
 			return nullptr;
@@ -124,6 +158,7 @@ cocos2d::GLProgramState* SpriteLight::FindOrMake(cocos2d::Texture2D& InTexture, 
 	InTexture.retain();
 	Lit.State->retain();
 	SetUniforms(Lit);
+	SetFlashUniforms(*Lit.State);
 	if ( FLitState* const Stale = States.Find(Key) )
 	{
 		Stale->Texture->release();
@@ -158,6 +193,39 @@ void SpriteLight::RefreshIfChanged()
 	{
 		SetUniforms(Entry.Value);
 	}
+}
+
+void SpriteLight::AddFlash(const model::PointLightDef& InDef, const model::Vec2f& InWorldPosition, const float InWorldRadiusPx)
+{
+	Flashes.Spawn(InDef, InWorldPosition, InWorldRadiusPx);
+}
+
+void SpriteLight::UpdateFlashes()
+{
+	cocos2d::Director* const Director = cocos2d::Director::getInstance();
+	if ( Director->getTotalFrames() == SeenFrame )
+	{
+		return;
+	}
+	SeenFrame = Director->getTotalFrames();
+	Flashes.Tick(Director->getDeltaTime());
+	for ( int Index = 0; Index < model::PointLights::MaxLights; ++Index )
+	{
+		if ( Index >= Flashes.GetCount() )
+		{
+			FlashPoints[static_cast<size_t>(Index)] = cocos2d::Vec4::ZERO;
+			continue;
+		}
+		const model::PointLights::FLight& Current = Flashes.Get(Index);
+		FlashPoints[static_cast<size_t>(Index)] = cocos2d::Vec4(Current.Position.X, Current.Position.Y, Current.RadiusPx, Flashes.GetStrength(Index));
+		FlashColors[static_cast<size_t>(Index)] = ToVec3(Current.Def.Tint);
+	}
+}
+
+void SpriteLight::SetFlashUniforms(cocos2d::GLProgramState& InState) const
+{
+	InState.setUniformVec4v("u_flashes", FlashPoints.size(), FlashPoints.data());
+	InState.setUniformVec3v("u_flashColors", FlashColors.size(), FlashColors.data());
 }
 
 void SpriteLight::Reset()

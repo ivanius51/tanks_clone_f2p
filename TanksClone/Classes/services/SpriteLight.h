@@ -1,7 +1,12 @@
 #pragma once
 
+#include <array>
 #include <cstdint>
 
+#include "math/Vec3.h"
+#include "math/Vec4.h"
+
+#include "model/PointLights.h"
 #include "templates/TContainers.h"
 
 namespace cocos2d
@@ -29,6 +34,9 @@ public:
 	void Apply(cocos2d::Sprite& InSprite, float InWorldRotationDeg);
 	void Clear(cocos2d::Sprite& InSprite);
 	bool IsEnabled() const;
+	/** A flash of light at a point of the scene (world pixels), from an effect such as a muzzle flash or an explosion. */
+	void AddFlash(const model::PointLightDef& InDef, const model::Vec2f& InWorldPosition, float InWorldRadiusPx);
+	const model::PointLights& GetFlashes() const { return Flashes; }
 
 	static int GetDirectionBucket(float InRotationDeg);
 	static constexpr int DirectionBuckets = 16;
@@ -45,9 +53,16 @@ private:
 	void SetUniforms(const FLitState& InLit) const;
 	void Reset();
 	void RefreshIfChanged();
+	void UpdateFlashes();
+	void SetFlashUniforms(cocos2d::GLProgramState& InState) const;
 
 	cocos2d::GLProgram* Program = nullptr;
 	TMap<std::uint64_t, FLitState> States;
 	std::uint32_t SeenRevision = 0;
+	model::PointLights Flashes;
+	unsigned int SeenFrame = 0;
+	// The program states keep pointers to these arrays, so they live as long as the manager.
+	std::array<cocos2d::Vec4, model::PointLights::MaxLights> FlashPoints{};
+	std::array<cocos2d::Vec3, model::PointLights::MaxLights> FlashColors{};
 };
 } // namespace game
