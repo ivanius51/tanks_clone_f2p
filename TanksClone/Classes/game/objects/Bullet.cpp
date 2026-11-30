@@ -35,7 +35,7 @@ namespace
 	constexpr float DefaultHitInsetTiles = 1.0f / 16.0f;
 	constexpr int DefaultHitInsetSides = 1 << static_cast<int>(model::HitSide::Bottom);
 
-int ParseShotSides(const model::JsonValue& InList)
+	int ParseShotSides(const model::JsonValue& InList)
 	{
 		int Mask = 0;
 		for (const model::JsonValue& Item : InList.GetArray())
@@ -61,7 +61,7 @@ int ParseShotSides(const model::JsonValue& InList)
 		return Mask;
 	}
 
-model::HitSide SideFacing(const cocos2d::Vec2& InDirection)
+	model::HitSide SideFacing(const cocos2d::Vec2& InDirection)
 	{
 		if (std::fabs(InDirection.y) > std::fabs(InDirection.x))
 		{
@@ -216,14 +216,14 @@ void Bullet::Update(const float InDelta)
 	FlightDirection = CurrentDirection;
 	World.StepBody(Flight, InDelta);
 	const model::Vec2f Reached = World.GetPosition(Flight);
-	CurrentVisualNode->setPosition(cocos2d::Vec2(Reached.X, Reached.Y));
+	SetPosition(Reached);
 	Physics.Pump();
 	if (IsDestroying() || CurrentVisualNode->getPosition().distance(End) > FlightEpsilon)
 	{
 		return;
 	}
 
-	CurrentVisualNode->setPosition(End);
+	SetPosition(model::Vec2f(End.x, End.y));
 	Travelled += InDelta * MoveSpeed;
 	if (!IsInsideBounds(GetCollisionRect()))
 	{
@@ -281,15 +281,14 @@ bool Bullet::ResolveClashes(const cocos2d::Vec2& InStart, const cocos2d::Vec2& I
 	PhysicsManager& Physics = GameContext::Get<PhysicsManager>();
 	TArray<model::BodyId> Bodies;
 	Physics.GetWorld().SweepAll(model::Vec2f(InStart.x, InStart.y), model::Vec2f(InEnd.x, InEnd.y), model::Vec2f(InHalf.x, InHalf.y), [&](const model::BodyId InBody)
-	{
+		{
 		PhysicsObject* const Found = Physics.FindObject(InBody);
 		if (!Found || Found == this || Found->GetType() != EObjectType::Bullet)
 		{
 			return false;
 		}
 		const Bullet* const OtherBullet = ObjectCast<Bullet>(Found);
-		return !OtherBullet->IsDestroying() && !OtherBullet->bLobbed && OtherBullet->GetTeam() != GetTeam() && (bClash || OtherBullet->bClash) && OtherBullet->GetVisualNode();
-	}, Bodies);
+		return !OtherBullet->IsDestroying() && !OtherBullet->bLobbed && OtherBullet->GetTeam() != GetTeam() && (bClash || OtherBullet->bClash) && OtherBullet->GetVisualNode(); }, Bodies);
 	TArray<Bullet*> Met;
 	for (const model::BodyId Body : Bodies)
 	{
@@ -302,12 +301,12 @@ bool Bullet::ResolveClashes(const cocos2d::Vec2& InStart, const cocos2d::Vec2& I
 		Other->ClashHealth = Result.LeftB;
 		if (Other->ClashHealth <= 0)
 		{
-			effects::Play(Other->FadeEffect, Other->GetVisualNode()->getParent(), Other->GetVisualNode()->getPosition());
+			effects::Play(Other->FadeEffect, Other->GetVisualNode()->getParent(), Other->GetPositionVec2());
 			Other->Destroy();
 		}
 		if (ClashHealth <= 0)
 		{
-			effects::Play(FadeEffect, GetVisualNode()->getParent(), GetVisualNode()->getPosition());
+			effects::Play(FadeEffect, GetVisualNode()->getParent(), GetPositionVec2());
 			Destroy();
 			return true;
 		}
@@ -329,7 +328,7 @@ void Bullet::UpdateLob(const float InDelta, const cocos2d::Vec2& InDirection)
 	World.SetVelocity(Flight, model::Vec2f(InDirection.x, InDirection.y) * (Moved / InDelta));
 	World.StepBody(Flight, InDelta);
 	const model::Vec2f Reached = World.GetPosition(Flight);
-	CurrentVisualNode->setPosition(cocos2d::Vec2(Reached.X, Reached.Y));
+	SetPosition(Reached);
 	CurrentVisualNode->setScale(BaseScale * (1.0f + LobScaleGain * Lob.GetHeight()));
 	if (bLanded || !IsInsideBounds(GetCollisionRect()))
 	{
@@ -348,10 +347,9 @@ void Bullet::Land(const cocos2d::Vec2& InDirection)
 	GameContext::Get<PhysicsManager>().SyncBodies();
 	TArray<model::BodyId> Bodies;
 	Physics.GetWorld().QueryRadius(model::Vec2f(Center.x, Center.y), BlastRadius, [&](const model::BodyId InBody)
-	{
+		{
 		PhysicsObject* const Found = Physics.FindObject(InBody);
-		return Found && ObjectCast<Tank>(Found) && !Found->IsDestroying() && Found->GetTeam() != GetTeam();
-	}, Bodies);
+		return Found && ObjectCast<Tank>(Found) && !Found->IsDestroying() && Found->GetTeam() != GetTeam(); }, Bodies);
 	TArray<Tank*> Victims;
 	for (const model::BodyId Body : Bodies)
 	{
@@ -369,18 +367,17 @@ bool Bullet::ChipWalls(const cocos2d::Vec2& InDirection)
 {
 	const cocos2d::Rect Self = GetCollisionRect();
 	const float HalfAlong = std::fabs(InDirection.x) * Self.size.width / 2 + std::fabs(InDirection.y) * Self.size.height / 2;
-	const cocos2d::Vec2 Contact = GetVisualNode()->getPosition() + InDirection * HalfAlong;
+	const cocos2d::Vec2 Contact = GetPositionVec2() + InDirection * HalfAlong;
 	const cocos2d::Rect Area = BlastArea(Contact, InDirection, ChipWidth, ChipDepth * ChipDepthUnit);
 	const model::HitSide Side = SideFacing(InDirection);
 
 	TArray<Wall*> Walls;
 	GameContext::Get<ObjectsFactory>().ForEachObject<Wall>([&Walls](Wall& InObject)
-	{
+		{
 		if (!InObject.IsDestroying())
 		{
 			Walls.PushBack(&InObject);
-		}
-	});
+		} });
 
 	int Removed = 0;
 	for (Wall* CurrentWall : Walls)
@@ -415,8 +412,9 @@ void Bullet::Hit(PhysicsObject* const InTarget, const cocos2d::Vec2& InDirection
 	{
 		BouncesLeft = Outcome.BouncesLeft;
 		events::Report("bullet.bounced");
-		CurrentVisualNode->setRotation(CurrentVisualNode->getRotation() + 180.0f);
-		CurrentVisualNode->setPosition(CurrentVisualNode->getPosition() - InDirection * BounceBackOff);
+		SetRotation(CurrentVisualNode->getRotation() + 180.0f);
+		const cocos2d::Vec2 BouncedPosition = CurrentVisualNode->getPosition() - InDirection * BounceBackOff;
+		SetPosition(model::Vec2f(BouncedPosition.x, BouncedPosition.y));
 		GameContext::Get<AudioManager>().Play(ids::sounds::HitArmor);
 		return;
 	}

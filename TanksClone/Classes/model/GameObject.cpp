@@ -111,7 +111,27 @@ void GameObject::SetTeam(const ETeam InTeam)
 	OwnerTeam = InTeam;
 }
 
-EDamageResult GameObject::ApplyDamage(const int InDamage, const ETeam InSource)
+const Vec2f& GameObject::GetPosition() const
+{
+	return Position;
+}
+
+void GameObject::SetPosition(const Vec2f& InPosition)
+{
+	Position = InPosition;
+}
+
+float GameObject::GetRotation() const
+{
+	return Rotation;
+}
+
+void GameObject::SetRotation(const float InRotation)
+{
+	Rotation = InRotation;
+}
+
+GameObject::EDamageResult GameObject::ApplyDamage(const int InDamage, const ETeam InSource)
 {
 	if (bDestroying || !bDestroyable || InDamage <= 0)
 	{

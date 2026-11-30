@@ -49,6 +49,11 @@ public:
 	ports::IObjectVisual* GetVisual() const;
 	void SetVisual(ports::IObjectVisual* InVisual);
 
+	virtual model::Vec2f GetPosition() const;
+	void SetPosition(const model::Vec2f& InPosition);
+	virtual float GetRotation() const;
+	void SetRotation(float InRotation);
+
 	virtual void ApplyDamage(int InDamage, ETeam InSource);
 	void Heal(int InAmount);
 	void SetHealth(int InHealth);

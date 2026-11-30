@@ -30,415 +30,413 @@ namespace game
 namespace tests
 {
 
-namespace
-{
-	constexpr float SetUpDelay = 1.0f;
-	constexpr float DefaultEffectInterval = 0.7f;
-	constexpr float DefaultLightSeconds = 2.5f;
-	constexpr float LabelFontSize = 11.0f;
-	constexpr float LabelDrop = 0.7f;   // tiles under the tank or effect
-	constexpr float FaceDistance = 0.5f; // tiles from a tile centre to its face
-	constexpr int LabelZ = 100;
-	const char* const SetUpKey = "gallery_set_up";
-	const char* const EffectsKey = "gallery_effects";
-	const char* const WrecksKey = "gallery_wrecks";
-	const char* const LightKey = "gallery_light";
-	constexpr int PickerZ = 1000;
-
-	struct GalleryEffect
+	namespace
 	{
-		std::string Label;
-		std::string Effect;
-		int Column = 0;
-		int Row = 0;
-		std::string Enemy;                  // a tank to stand on the tile, for effects that hit armor
-		TArray<cocos2d::Vec2> Shots;   // shot directions to replay in turn
-	};
+		constexpr float SetUpDelay = 1.0f;
+		constexpr float DefaultEffectInterval = 0.7f;
+		constexpr float DefaultLightSeconds = 2.5f;
+		constexpr float LabelFontSize = 11.0f;
+		constexpr float LabelDrop = 0.7f;	 // tiles under the tank or effect
+		constexpr float FaceDistance = 0.5f; // tiles from a tile centre to its face
+		constexpr int LabelZ = 100;
+		const char* const SetUpKey = "gallery_set_up";
+		const char* const EffectsKey = "gallery_effects";
+		const char* const WrecksKey = "gallery_wrecks";
+		const char* const LightKey = "gallery_light";
+		constexpr int PickerZ = 1000;
 
-	struct Grid
-	{
-		int FirstColumn = 1;
-		int FirstRow = 1;
-		int Columns = 7;
-		int StepTiles = 2;
-
-		void Cell(const size_t InIndex, int& OutColumn, int& OutRow) const
+		struct GalleryEffect
 		{
-			OutColumn = FirstColumn + static_cast<int>(InIndex) % Columns * StepTiles;
-			OutRow = FirstRow + static_cast<int>(InIndex) / Columns * StepTiles;
-		}
-	};
+			std::string Label;
+			std::string Effect;
+			int Column = 0;
+			int Row = 0;
+			std::string Enemy;			 // a tank to stand on the tile, for effects that hit armor
+			TArray<cocos2d::Vec2> Shots; // shot directions to replay in turn
+		};
 
-	struct Gallery
-	{
-		std::string Level;
-		std::string Enemy;
-		Grid Layout;
-		TArray<TankState> States;
-		bool bAllEnemies = false;
-		bool bWrecks = false;
-		float WreckInterval = 6.0f;
-		float WreckDelay = 1.0f;
-		TArray<GalleryEffect> Effects;
-		float EffectInterval = DefaultEffectInterval;
-		TArray<float> LightAngles;
-		float LightSeconds = DefaultLightSeconds;
-	};
-
-	cocos2d::Vec2 ReadVec(const model::IConfigNode& InNode)
-	{
-		return cocos2d::Vec2(static_cast<float>(InNode.GetItem(0)->ReadNumber().value_or(0.0)), static_cast<float>(InNode.GetItem(1)->ReadNumber().value_or(0.0)));
-	}
-
-	TArray<cocos2d::Vec2> ReadVecList(const model::IConfigNode* const InList)
-	{
-		TArray<cocos2d::Vec2> Result;
-		for (size_t Index = 0; InList && Index < InList->GetItemCount(); ++Index)
+		struct Grid
 		{
-			Result.PushBack(ReadVec(*InList->GetItem(Index)));
-		}
-		return Result;
-	}
+			int FirstColumn = 1;
+			int FirstRow = 1;
+			int Columns = 7;
+			int StepTiles = 2;
 
-	int ReadInt(const model::IConfigNode& InNode, std::string_view InKey, const int InDefault)
-	{
-		return static_cast<int>(InNode.GetValueOr(InKey, static_cast<float>(InDefault)));
-	}
-
-	Gallery LoadGallery(const std::string& InPath)
-	{
-		Gallery Result;
-		const model::IConfigNode& Root = GameContext::Get<ConfigReader>().GetConfig(InPath);
-		Result.Level = std::string(config_refs::ResolveName(Root.GetValueOr("level", std::string())).View());
-		Result.Enemy = Root.GetValueOr("enemy", std::string("Basic"));
-		Result.Layout.FirstColumn = ReadInt(Root, "first_column", Result.Layout.FirstColumn);
-		Result.Layout.FirstRow = ReadInt(Root, "first_row", Result.Layout.FirstRow);
-		Result.Layout.Columns = std::max(1, ReadInt(Root, "columns", Result.Layout.Columns));
-		Result.Layout.StepTiles = ReadInt(Root, "step_tiles", Result.Layout.StepTiles);
-		Result.bAllEnemies = Root.GetValueOr("all_enemies", false);
-		Result.bWrecks = Root.GetValueOr("wrecks", false);
-		Result.WreckInterval = Root.GetValueOr("wreck_interval", Result.WreckInterval);
-		Result.WreckDelay = Root.GetValueOr("wreck_delay", Result.WreckDelay);
-		Result.EffectInterval = Root.GetValueOr("effect_interval", Result.EffectInterval);
-		Result.LightSeconds = Root.GetValueOr("light_seconds", Result.LightSeconds);
-		if (const model::IConfigNode* const Angles = Root.FindChild("light_angles"))
-		{
-			for (size_t Index = 0; Index < Angles->GetItemCount(); ++Index)
+			void Cell(const size_t InIndex, int& OutColumn, int& OutRow) const
 			{
-				Result.LightAngles.PushBack(static_cast<float>(Angles->GetItem(Index)->ReadNumber().value_or(0.0)));
+				OutColumn = FirstColumn + static_cast<int>(InIndex) % Columns * StepTiles;
+				OutRow = FirstRow + static_cast<int>(InIndex) / Columns * StepTiles;
 			}
-		}
-		if (const model::IConfigNode* const States = Root.FindChild("states"))
+		};
+
+		struct Gallery
 		{
-			for (size_t Index = 0; Index < States->GetItemCount(); ++Index)
+			std::string Level;
+			std::string Enemy;
+			Grid Layout;
+			TArray<TankState> States;
+			bool bAllEnemies = false;
+			bool bWrecks = false;
+			float WreckInterval = 6.0f;
+			float WreckDelay = 1.0f;
+			TArray<GalleryEffect> Effects;
+			float EffectInterval = DefaultEffectInterval;
+			TArray<float> LightAngles;
+			float LightSeconds = DefaultLightSeconds;
+		};
+
+		cocos2d::Vec2 ReadVec(const model::IConfigNode& InNode)
+		{
+			return cocos2d::Vec2(static_cast<float>(InNode.GetItem(0)->ReadNumber().value_or(0.0)), static_cast<float>(InNode.GetItem(1)->ReadNumber().value_or(0.0)));
+		}
+
+		TArray<cocos2d::Vec2> ReadVecList(const model::IConfigNode* const InList)
+		{
+			TArray<cocos2d::Vec2> Result;
+			for (size_t Index = 0; InList && Index < InList->GetItemCount(); ++Index)
 			{
-				const model::IConfigNode& Node = *States->GetItem(Index);
-				TankState State = TankStateScript::FromNode(Node);
-				Result.States.PushBack(State);
+				Result.PushBack(ReadVec(*InList->GetItem(Index)));
 			}
+			return Result;
 		}
-		if (const model::IConfigNode* const Effects = Root.FindChild("effects"))
+
+		int ReadInt(const model::IConfigNode& InNode, std::string_view InKey, const int InDefault)
 		{
-			for (size_t Index = 0; Index < Effects->GetItemCount(); ++Index)
+			return static_cast<int>(InNode.GetValueOr(InKey, static_cast<float>(InDefault)));
+		}
+
+		Gallery LoadGallery(const std::string& InPath)
+		{
+			Gallery Result;
+			const model::IConfigNode& Root = GameContext::Get<ConfigReader>().GetConfig(InPath);
+			Result.Level = std::string(config_refs::ResolveName(Root.GetValueOr("level", std::string())).View());
+			Result.Enemy = Root.GetValueOr("enemy", std::string("Basic"));
+			Result.Layout.FirstColumn = ReadInt(Root, "first_column", Result.Layout.FirstColumn);
+			Result.Layout.FirstRow = ReadInt(Root, "first_row", Result.Layout.FirstRow);
+			Result.Layout.Columns = std::max(1, ReadInt(Root, "columns", Result.Layout.Columns));
+			Result.Layout.StepTiles = ReadInt(Root, "step_tiles", Result.Layout.StepTiles);
+			Result.bAllEnemies = Root.GetValueOr("all_enemies", false);
+			Result.bWrecks = Root.GetValueOr("wrecks", false);
+			Result.WreckInterval = Root.GetValueOr("wreck_interval", Result.WreckInterval);
+			Result.WreckDelay = Root.GetValueOr("wreck_delay", Result.WreckDelay);
+			Result.EffectInterval = Root.GetValueOr("effect_interval", Result.EffectInterval);
+			Result.LightSeconds = Root.GetValueOr("light_seconds", Result.LightSeconds);
+			if (const model::IConfigNode* const Angles = Root.FindChild("light_angles"))
 			{
-				const model::IConfigNode& Node = *Effects->GetItem(Index);
-				GalleryEffect Effect;
-				Effect.Label = Node.GetValueOr("label", std::string());
-				Effect.Effect = Node.GetValueOr("effect", std::string());
-				Effect.Enemy = Node.GetValueOr("enemy", std::string());
-				if (const model::IConfigNode* const Tile = Node.FindChild("tile"))
+				for (size_t Index = 0; Index < Angles->GetItemCount(); ++Index)
 				{
-					const cocos2d::Vec2 TileVec = ReadVec(*Tile);
-					Effect.Column = static_cast<int>(TileVec.x);
-					Effect.Row = static_cast<int>(TileVec.y);
+					Result.LightAngles.PushBack(static_cast<float>(Angles->GetItem(Index)->ReadNumber().value_or(0.0)));
 				}
-				Effect.Shots = ReadVecList(Node.FindChild("shots"));
-				if (Effect.Shots.IsEmpty())
+			}
+			if (const model::IConfigNode* const States = Root.FindChild("states"))
+			{
+				for (size_t Index = 0; Index < States->GetItemCount(); ++Index)
 				{
-					Effect.Shots = { { 0.0f, -1.0f }, { -1.0f, 0.0f }, { 0.0f, 1.0f }, { 1.0f, 0.0f } };
+					const model::IConfigNode& Node = *States->GetItem(Index);
+					TankState State = TankStateScript::FromNode(Node);
+					Result.States.PushBack(State);
 				}
-				Result.Effects.PushBack(Effect);
 			}
-		}
-		return Result;
-	}
-
-	cocos2d::Vec2 TileCenter(const int InColumn, const int InRow)
-	{
-		return cocos2d::Vec2((InColumn + 0.5f) * TileSize, (GridRows - 1 - InRow + 0.5f) * TileSize);
-	}
-
-	cocos2d::Vec2 FindPlayerTile(const LevelData& InLevel)
-	{
-		for (size_t Row = 0; Row < InLevel.Rows.Size(); ++Row)
-		{
-			const size_t Column = InLevel.Rows[Row].find(tiles::PlayerSpawn);
-			if (Column != std::string::npos)
+			if (const model::IConfigNode* const Effects = Root.FindChild("effects"))
 			{
-				return TileCenter(static_cast<int>(Column), static_cast<int>(Row));
+				for (size_t Index = 0; Index < Effects->GetItemCount(); ++Index)
+				{
+					const model::IConfigNode& Node = *Effects->GetItem(Index);
+					GalleryEffect Effect;
+					Effect.Label = Node.GetValueOr("label", std::string());
+					Effect.Effect = Node.GetValueOr("effect", std::string());
+					Effect.Enemy = Node.GetValueOr("enemy", std::string());
+					if (const model::IConfigNode* const Tile = Node.FindChild("tile"))
+					{
+						const cocos2d::Vec2 TileVec = ReadVec(*Tile);
+						Effect.Column = static_cast<int>(TileVec.x);
+						Effect.Row = static_cast<int>(TileVec.y);
+					}
+					Effect.Shots = ReadVecList(Node.FindChild("shots"));
+					if (Effect.Shots.IsEmpty())
+					{
+						Effect.Shots = { { 0.0f, -1.0f }, { -1.0f, 0.0f }, { 0.0f, 1.0f }, { 1.0f, 0.0f } };
+					}
+					Result.Effects.PushBack(Effect);
+				}
 			}
-		}
-		return cocos2d::Vec2::ZERO;
-	}
-
-	/** Places things on the gallery level: positions are level tiles, lined up with the map through the player tank. */
-	class GalleryBuilder
-	{
-	public:
-		GalleryBuilder(cocos2d::Node& InWorld, const cocos2d::Vec2& InOffset)
-			: World(InWorld), Offset(InOffset)
-		{
+			return Result;
 		}
 
-		cocos2d::Vec2 At(const int InColumn, const int InRow) const
+		cocos2d::Vec2 TileCenter(const int InColumn, const int InRow)
 		{
-			return TileCenter(InColumn, InRow) + Offset;
+			return cocos2d::Vec2((InColumn + 0.5f) * TileSize, (GridRows - 1 - InRow + 0.5f) * TileSize);
 		}
 
-		Tank* AddTank(const std::string& InEnemyId, const cocos2d::Vec2& InPosition) const
+		cocos2d::Vec2 FindPlayerTile(const LevelData& InLevel)
 		{
-			const EnemyDef* const Enemy = GameContext::Get<EnemyCatalog>().Find(InEnemyId);
-			if (!Enemy)
+			for (size_t Row = 0; Row < InLevel.Rows.Size(); ++Row)
 			{
-				return nullptr;
+				const size_t Column = InLevel.Rows[Row].find(tiles::PlayerSpawn);
+				if (Column != std::string::npos)
+				{
+					return TileCenter(static_cast<int>(Column), static_cast<int>(Row));
+				}
 			}
-			model::JsonValue::Object Overrides;
-			Overrides.InsertOrAssign("position", model::JsonValue(model::Vec2f{ InPosition.x, InPosition.y }));
-			FTankHandle CurrentTank = GameContext::Get<ObjectsFactory>().CreateFromConfig<Tank>(Enemy->ConfigId.View(), &World, Overrides);
-			if (CurrentTank)
+			return cocos2d::Vec2::ZERO;
+		}
+
+		/** Places things on the gallery level: positions are level tiles, lined up with the map through the player tank. */
+		class GalleryBuilder
+		{
+		public:
+			GalleryBuilder(cocos2d::Node& InWorld, const cocos2d::Vec2& InOffset)
+				: World(InWorld)
+				, Offset(InOffset)
 			{
-				CurrentTank->SetFrozen(true);
 			}
-			return CurrentTank.Get();
-		}
 
-		void AddLabel(const std::string& InText, const cocos2d::Vec2& InPosition) const
-		{
-			cocos2d::Label* const Caption = cocos2d::Label::createWithSystemFont(InText, "Arial", LabelFontSize);
-			Caption->setPosition(InPosition - cocos2d::Vec2(0.0f, TileSize * LabelDrop));
-			World.addChild(Caption, LabelZ);
-		}
-
-		cocos2d::Node& GetWorld() const
-		{
-			return World;
-		}
-
-	private:
-		cocos2d::Node& World;
-		cocos2d::Vec2 Offset;
-	};
-
-	void AddStates(const Gallery& InGallery, const GalleryBuilder& InBuilder)
-	{
-		for (size_t Index = 0; Index < InGallery.States.Size(); ++Index)
-		{
-			int Column = 0;
-			int Row = 0;
-			InGallery.Layout.Cell(Index, Column, Row);
-			const cocos2d::Vec2 Position = InBuilder.At(Column, Row);
-			if (Tank* const CurrentTank = InBuilder.AddTank(InGallery.Enemy, Position))
+			cocos2d::Vec2 At(const int InColumn, const int InRow) const
 			{
-				TankStateScript::Apply(*CurrentTank, InGallery.States[Index]);
-				InBuilder.AddLabel(InGallery.States[Index].Label, Position);
+				return TileCenter(InColumn, InRow) + Offset;
 			}
-		}
-	}
 
-	void AddAllEnemies(const Gallery& InGallery, const GalleryBuilder& InBuilder)
-	{
-		const auto& Enemies = GameContext::Get<EnemyCatalog>().GetAll();
-		for (size_t Index = 0; Index < Enemies.Size(); ++Index)
-		{
-			int Column = 0;
-			int Row = 0;
-			InGallery.Layout.Cell(Index, Column, Row);
-			const cocos2d::Vec2 Position = InBuilder.At(Column, Row);
-			if (InBuilder.AddTank(std::string(Enemies[Index].Id.View()), Position))
+			Tank* AddTank(const std::string& InEnemyId, const cocos2d::Vec2& InPosition) const
 			{
-				InBuilder.AddLabel(std::string(Enemies[Index].Id.View()), Position);
+				const EnemyDef* const Enemy = GameContext::Get<EnemyCatalog>().Find(InEnemyId);
+				if (!Enemy)
+				{
+					return nullptr;
+				}
+				model::JsonValue::Object Overrides;
+				Overrides.InsertOrAssign("position", model::JsonValue(model::Vec2f{ InPosition.x, InPosition.y }));
+				FTankHandle CurrentTank = GameContext::Get<ObjectsFactory>().CreateFromConfig<Tank>(Enemy->ConfigId.View(), &World, Overrides);
+				if (CurrentTank)
+				{
+					CurrentTank->SetFrozen(true);
+				}
+				return CurrentTank.Get();
 			}
-		}
-	}
 
-	// Every enemy type, killed again and again: even rows by an exact kill, odd rows by a big overkill (a 1 HP wreck).
-	void AddWrecks(const Gallery& InGallery, const GalleryBuilder& InBuilder)
-	{
-		const auto& Enemies = GameContext::Get<EnemyCatalog>().GetAll();
-		for (size_t Index = 0; Index < Enemies.Size(); ++Index)
+			void AddLabel(const std::string& InText, const cocos2d::Vec2& InPosition) const
+			{
+				cocos2d::Label* const Caption = cocos2d::Label::createWithSystemFont(InText, "Arial", LabelFontSize);
+				Caption->setPosition(InPosition - cocos2d::Vec2(0.0f, TileSize * LabelDrop));
+				World.addChild(Caption, LabelZ);
+			}
+
+			cocos2d::Node& GetWorld() const
+			{
+				return World;
+			}
+
+		private:
+			cocos2d::Node& World;
+			cocos2d::Vec2 Offset;
+		};
+
+		void AddStates(const Gallery& InGallery, const GalleryBuilder& InBuilder)
 		{
-			int Column = 0;
-			int Row = 0;
-			InGallery.Layout.Cell(Index, Column, Row);
-			InBuilder.AddLabel(std::string(Enemies[Index].Id.View()), InBuilder.At(Column, Row));
-		}
-		auto Round = std::make_shared<int>(0);
-		auto Spawn = [InGallery, InBuilder, Round](float)
-		{
-			const auto& All = GameContext::Get<EnemyCatalog>().GetAll();
-			for (size_t Index = 0; Index < All.Size(); ++Index)
+			for (size_t Index = 0; Index < InGallery.States.Size(); ++Index)
 			{
 				int Column = 0;
 				int Row = 0;
 				InGallery.Layout.Cell(Index, Column, Row);
-				Tank* const Victim = InBuilder.AddTank(std::string(All[Index].Id.View()), InBuilder.At(Column, Row));
-				if (!Victim || !Victim->GetVisualNode())
+				const cocos2d::Vec2 Position = InBuilder.At(Column, Row);
+				if (Tank* const CurrentTank = InBuilder.AddTank(InGallery.Enemy, Position))
 				{
-					continue;
+					TankStateScript::Apply(*CurrentTank, InGallery.States[Index]);
+					InBuilder.AddLabel(InGallery.States[Index].Label, Position);
 				}
-				const bool bOverkill = (*Round + Row / InGallery.Layout.StepTiles) % 2 == 1;
-				Victim->GetVisualNode()->runAction(cocos2d::Sequence::create(cocos2d::DelayTime::create(InGallery.WreckDelay),
-					cocos2d::CallFunc::create([Victim, bOverkill]()
-					{
-						Victim->SetHealth(1);
-						Victim->ApplyDamage(1 + (bOverkill ? Victim->GetMaxHealth() : 0), ETeam::Player);
-					}), nullptr));
 			}
-			++*Round;
-		};
-		Spawn(0.0f);
-		InBuilder.GetWorld().schedule(Spawn, InGallery.WreckInterval, WrecksKey);
-	}
+		}
 
-	void AddEffects(const Gallery& InGallery, const GalleryBuilder& InBuilder)
-	{
-		if (InGallery.Effects.IsEmpty())
+		void AddAllEnemies(const Gallery& InGallery, const GalleryBuilder& InBuilder)
 		{
-			return;
-		}
-		for (const GalleryEffect& Effect : InGallery.Effects)
-		{
-			const cocos2d::Vec2 Position = InBuilder.At(Effect.Column, Effect.Row);
-			if (!Effect.Enemy.empty())
+			const auto& Enemies = GameContext::Get<EnemyCatalog>().GetAll();
+			for (size_t Index = 0; Index < Enemies.Size(); ++Index)
 			{
-				InBuilder.AddTank(Effect.Enemy, Position);
+				int Column = 0;
+				int Row = 0;
+				InGallery.Layout.Cell(Index, Column, Row);
+				const cocos2d::Vec2 Position = InBuilder.At(Column, Row);
+				if (InBuilder.AddTank(std::string(Enemies[Index].Id.View()), Position))
+				{
+					InBuilder.AddLabel(std::string(Enemies[Index].Id.View()), Position);
+				}
 			}
-			InBuilder.AddLabel(Effect.Label, Position);
 		}
-		auto Turn = std::make_shared<size_t>(0);
-		cocos2d::Node* const World = &InBuilder.GetWorld();
-		World->schedule([InGallery, InBuilder, Turn](float)
+
+		// Every enemy type, killed again and again: even rows by an exact kill, odd rows by a big overkill (a 1 HP wreck).
+		void AddWrecks(const Gallery& InGallery, const GalleryBuilder& InBuilder)
 		{
+			const auto& Enemies = GameContext::Get<EnemyCatalog>().GetAll();
+			for (size_t Index = 0; Index < Enemies.Size(); ++Index)
+			{
+				int Column = 0;
+				int Row = 0;
+				InGallery.Layout.Cell(Index, Column, Row);
+				InBuilder.AddLabel(std::string(Enemies[Index].Id.View()), InBuilder.At(Column, Row));
+			}
+			auto Round = std::make_shared<int>(0);
+			auto Spawn = [InGallery, InBuilder, Round](float)
+			{
+				const auto& All = GameContext::Get<EnemyCatalog>().GetAll();
+				for (size_t Index = 0; Index < All.Size(); ++Index)
+				{
+					int Column = 0;
+					int Row = 0;
+					InGallery.Layout.Cell(Index, Column, Row);
+					Tank* const Victim = InBuilder.AddTank(std::string(All[Index].Id.View()), InBuilder.At(Column, Row));
+					if (!Victim || !Victim->GetVisual())
+					{
+						continue;
+					}
+					const bool bOverkill = (*Round + Row / InGallery.Layout.StepTiles) % 2 == 1;
+					Victim->GetVisualNode()->runAction(cocos2d::Sequence::create(cocos2d::DelayTime::create(InGallery.WreckDelay),
+						cocos2d::CallFunc::create([Victim, bOverkill]()
+							{
+						Victim->SetHealth(1);
+						Victim->ApplyDamage(1 + (bOverkill ? Victim->GetMaxHealth() : 0), ETeam::Player); }),
+						nullptr));
+				}
+				++*Round;
+			};
+			Spawn(0.0f);
+			InBuilder.GetWorld().schedule(Spawn, InGallery.WreckInterval, WrecksKey);
+		}
+
+		void AddEffects(const Gallery& InGallery, const GalleryBuilder& InBuilder)
+		{
+			if (InGallery.Effects.IsEmpty())
+			{
+				return;
+			}
+			for (const GalleryEffect& Effect : InGallery.Effects)
+			{
+				const cocos2d::Vec2 Position = InBuilder.At(Effect.Column, Effect.Row);
+				if (!Effect.Enemy.empty())
+				{
+					InBuilder.AddTank(Effect.Enemy, Position);
+				}
+				InBuilder.AddLabel(Effect.Label, Position);
+			}
+			auto Turn = std::make_shared<size_t>(0);
+			cocos2d::Node* const World = &InBuilder.GetWorld();
+			World->schedule([InGallery, InBuilder, Turn](float)
+				{
 			for (const GalleryEffect& Effect : InGallery.Effects)
 			{
 				const cocos2d::Vec2 Shot = Effect.Shots[*Turn % Effect.Shots.Size()];
 				const cocos2d::Vec2 Face = InBuilder.At(Effect.Column, Effect.Row) - Shot * (TileSize * FaceDistance);
 				effects::Play(Effect.Effect, &InBuilder.GetWorld(), Face, Shot);
 			}
-			++*Turn;
-		}, InGallery.EffectInterval, EffectsKey);
-	}
-
-	// The light turns through the listed azimuths in turn, so every tank is seen lit from each side.
-	void AddLightCycle(const Gallery& InGallery, const GalleryBuilder& InBuilder)
-	{
-		if (InGallery.LightAngles.IsEmpty())
-		{
-			return;
+			++*Turn; }, InGallery.EffectInterval, EffectsKey);
 		}
-		cocos2d::Label* const Caption = cocos2d::Label::createWithSystemFont("", "Arial", LabelFontSize);
-		Caption->setPosition(InBuilder.At(InGallery.Layout.FirstColumn, InGallery.Layout.FirstRow) + cocos2d::Vec2(0.0f, TileSize));
-		InBuilder.GetWorld().addChild(Caption, LabelZ);
-		auto Turn = std::make_shared<size_t>(0);
-		const auto TurnLight = [Angles = InGallery.LightAngles, Caption, Turn](float)
-		{
-			const float Azimuth = Angles[*Turn % Angles.Size()];
-			GameContext::Get<DepthLook>().EditSettings().GetLight().SetAzimuthDeg(Azimuth);
-			Caption->setString(cocos2d::StringUtils::format("light from %.0f deg", Azimuth));
-			++*Turn;
-		};
-		TurnLight(0.0f);
-		InBuilder.GetWorld().schedule(TurnLight, InGallery.LightSeconds, CC_REPEAT_FOREVER, 0.0f, LightKey);
-	}
 
-	void SetUpGallery(const Gallery& InGallery, const LevelData& InLevel)
-	{
-		Tank* Player = nullptr;
-		GameContext::Get<ObjectsFactory>().ForEachObject<Tank>([&Player](Tank& InTank)
+		// The light turns through the listed azimuths in turn, so every tank is seen lit from each side.
+		void AddLightCycle(const Gallery& InGallery, const GalleryBuilder& InBuilder)
 		{
+			if (InGallery.LightAngles.IsEmpty())
+			{
+				return;
+			}
+			cocos2d::Label* const Caption = cocos2d::Label::createWithSystemFont("", "Arial", LabelFontSize);
+			Caption->setPosition(InBuilder.At(InGallery.Layout.FirstColumn, InGallery.Layout.FirstRow) + cocos2d::Vec2(0.0f, TileSize));
+			InBuilder.GetWorld().addChild(Caption, LabelZ);
+			auto Turn = std::make_shared<size_t>(0);
+			const auto TurnLight = [Angles = InGallery.LightAngles, Caption, Turn](float)
+			{
+				const float Azimuth = Angles[*Turn % Angles.Size()];
+				GameContext::Get<DepthLook>().EditSettings().GetLight().SetAzimuthDeg(Azimuth);
+				Caption->setString(cocos2d::StringUtils::format("light from %.0f deg", Azimuth));
+				++*Turn;
+			};
+			TurnLight(0.0f);
+			InBuilder.GetWorld().schedule(TurnLight, InGallery.LightSeconds, CC_REPEAT_FOREVER, 0.0f, LightKey);
+		}
+
+		void SetUpGallery(const Gallery& InGallery, const LevelData& InLevel)
+		{
+			Tank* Player = nullptr;
+			GameContext::Get<ObjectsFactory>().ForEachObject<Tank>([&Player](Tank& InTank)
+				{
 			if (InTank.GetTeam() == ETeam::Player)
 			{
 				Player = &InTank;
+			} });
+			if (!Player || !Player->GetVisual() || !Player->GetVisualNode()->getParent())
+			{
+				return;
 			}
-		});
-		if (!Player || !Player->GetVisualNode() || !Player->GetVisualNode()->getParent())
+			const GalleryBuilder Builder(*Player->GetVisualNode()->getParent(), Player->GetPositionVec2() - FindPlayerTile(InLevel));
+			AddStates(InGallery, Builder);
+			if (InGallery.bAllEnemies)
+			{
+				AddAllEnemies(InGallery, Builder);
+			}
+			if (InGallery.bWrecks)
+			{
+				AddWrecks(InGallery, Builder);
+			}
+			AddEffects(InGallery, Builder);
+			AddLightCycle(InGallery, Builder);
+		}
+	}
+
+	TArray<GalleryEntry> Galleries::GetAll()
+	{
+		TArray<GalleryEntry> Result;
+		const model::IConfigNode& Root = GameContext::Get<ConfigReader>().GetConfig(config_refs::ResolveId(ids::configs::Galleries));
+		if (const model::IConfigNode* const List = Root.FindChild("galleries"))
 		{
+			for (size_t Index = 0; Index < List->GetItemCount(); ++Index)
+			{
+				const model::IConfigNode& Node = *List->GetItem(Index);
+				Result.PushBack({ Node.GetValueOr("id", std::string()), Node.GetValueOr("name", std::string()), std::string(config_refs::ResolveName(Node.GetValueOr("config", std::string())).View()) });
+			}
+		}
+		return Result;
+	}
+
+	void Galleries::Play(const std::string_view InId)
+	{
+		const TArray<GalleryEntry> All = GetAll();
+		const auto Found = std::find_if(All.begin(), All.end(), [InId](const GalleryEntry& InEntry)
+			{ return InEntry.Id == InId; });
+		if (Found == All.end())
+		{
+			model::Log::Error("Galleries: no gallery %s", std::string(InId).c_str());
 			return;
 		}
-		const GalleryBuilder Builder(*Player->GetVisualNode()->getParent(), Player->GetVisualNode()->getPosition() - FindPlayerTile(InLevel));
-		AddStates(InGallery, Builder);
-		if (InGallery.bAllEnemies)
+		const Gallery CurrentGallery = LoadGallery(Found->Config);
+		LevelData CurrentLevel;
+		LevelLoader::Load(CurrentGallery.Level, CurrentLevel);
+		cocos2d::Scene* const Scene = view::cocos::GameScene::CreateForTest(CurrentLevel, false);
+		if (auto* const Game = view::cocos::SceneCast<view::cocos::GameScene>(Scene))
 		{
-			AddAllEnemies(InGallery, Builder);
+			Game->SetFitMap(true);
+			Game->AddPauseButton(GameContext::Get<StringsManager>().GetString("DEBUG_GALLERIES"), [Game]()
+				{ ShowPicker(*Game, PickerZ); });
 		}
-		if (InGallery.bWrecks)
+		cocos2d::Director::getInstance()->replaceScene(Scene);
+		cocos2d::Scheduler* const Scheduler = cocos2d::Director::getInstance()->getScheduler();
+		Scheduler->unschedule(SetUpKey, cocos2d::Director::getInstance());
+		Scheduler->schedule([CurrentGallery, CurrentLevel](float)
+			{ SetUpGallery(CurrentGallery, CurrentLevel); }, cocos2d::Director::getInstance(), 0.0f, 0, SetUpDelay, false, SetUpKey);
+	}
+
+	void Galleries::ShowPicker(cocos2d::Node& InScene, const int InZOrder)
+	{
+		auto& Strings = GameContext::Get<StringsManager>();
+		TArray<view::cocos::widgets::Overlay::ButtonSpec> Buttons;
+		for (const GalleryEntry& Entry : GetAll())
 		{
-			AddWrecks(InGallery, Builder);
+			const std::string Id = Entry.Id;
+			Buttons.PushBack({ Strings.GetString(Entry.NameKey), [Id]()
+				{ Play(Id); } });
 		}
-		AddEffects(InGallery, Builder);
-		AddLightCycle(InGallery, Builder);
+		auto Shown = std::make_shared<cocos2d::Node*>(nullptr);
+		Buttons.PushBack({ Strings.GetString("BACK_DEBUG"), [Shown]()
+			{ (*Shown)->removeFromParent(); } });
+		*Shown = view::cocos::widgets::Overlay::create(Strings.GetString("GALLERIES_TITLE"), Strings.GetString("GALLERIES_TEXT"), Buttons);
+		InScene.addChild(*Shown, InZOrder);
 	}
-}
-
-TArray<GalleryEntry> Galleries::GetAll()
-{
-	TArray<GalleryEntry> Result;
-	const model::IConfigNode& Root = GameContext::Get<ConfigReader>().GetConfig(config_refs::ResolveId(ids::configs::Galleries));
-	if (const model::IConfigNode* const List = Root.FindChild("galleries"))
-	{
-		for (size_t Index = 0; Index < List->GetItemCount(); ++Index)
-		{
-			const model::IConfigNode& Node = *List->GetItem(Index);
-			Result.PushBack({ Node.GetValueOr("id", std::string()), Node.GetValueOr("name", std::string()), std::string(config_refs::ResolveName(Node.GetValueOr("config", std::string())).View()) });
-		}
-	}
-	return Result;
-}
-
-void Galleries::Play(const std::string_view InId)
-{
-	const TArray<GalleryEntry> All = GetAll();
-	const auto Found = std::find_if(All.begin(), All.end(), [InId](const GalleryEntry& InEntry) { return InEntry.Id == InId; });
-	if (Found == All.end())
-	{
-		model::Log::Error("Galleries: no gallery %s", std::string(InId).c_str());
-		return;
-	}
-	const Gallery CurrentGallery = LoadGallery(Found->Config);
-	LevelData CurrentLevel;
-	LevelLoader::Load(CurrentGallery.Level, CurrentLevel);
-	cocos2d::Scene* const Scene = view::cocos::GameScene::CreateForTest(CurrentLevel, false);
-	if (auto* const Game = view::cocos::SceneCast<view::cocos::GameScene>(Scene))
-	{
-		Game->SetFitMap(true);
-		Game->AddPauseButton(GameContext::Get<StringsManager>().GetString("DEBUG_GALLERIES"), [Game]()
-		{
-			ShowPicker(*Game, PickerZ);
-		});
-	}
-	cocos2d::Director::getInstance()->replaceScene(Scene);
-	cocos2d::Scheduler* const Scheduler = cocos2d::Director::getInstance()->getScheduler();
-	Scheduler->unschedule(SetUpKey, cocos2d::Director::getInstance());
-	Scheduler->schedule([CurrentGallery, CurrentLevel](float)
-	{
-		SetUpGallery(CurrentGallery, CurrentLevel);
-	}, cocos2d::Director::getInstance(), 0.0f, 0, SetUpDelay, false, SetUpKey);
-}
-
-void Galleries::ShowPicker(cocos2d::Node& InScene, const int InZOrder)
-{
-	auto& Strings = GameContext::Get<StringsManager>();
-	TArray<view::cocos::widgets::Overlay::ButtonSpec> Buttons;
-	for (const GalleryEntry& Entry : GetAll())
-	{
-		const std::string Id = Entry.Id;
-		Buttons.PushBack({ Strings.GetString(Entry.NameKey), [Id]() { Play(Id); } });
-	}
-	auto Shown = std::make_shared<cocos2d::Node*>(nullptr);
-	Buttons.PushBack({ Strings.GetString("BACK_DEBUG"), [Shown]() { (*Shown)->removeFromParent(); } });
-	*Shown = view::cocos::widgets::Overlay::create(Strings.GetString("GALLERIES_TITLE"), Strings.GetString("GALLERIES_TEXT"), Buttons);
-	InScene.addChild(*Shown, InZOrder);
-}
 
 } // namespace tests
 } // namespace game

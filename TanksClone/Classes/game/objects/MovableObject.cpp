@@ -200,7 +200,7 @@ bool MovableObject::SlideAroundCorner(const float InStep)
 			{
 				return false;
 			}
-			CurrentVisualNode->setPosition(Slide);
+			SetPosition(model::Vec2f(Slide.x, Slide.y));
 			return true;
 		}
 	}
@@ -218,14 +218,13 @@ void MovableObject::SeparateFromOthers(const float InDelta)
 	const cocos2d::Rect Self = GetCollisionRect();
 	const MovableObject* Other = nullptr;
 	GameContext::Get<ObjectsFactory>().ForEachObject(GetType(), [this, &Self, &Other](const FGameObjectHandle& InObject)
-	{
+		{
 		const MovableObject* Movable = ObjectCast<MovableObject>(InObject.Get());
 		if (!Other && Movable && Movable != this && !Movable->IsDestroying() && !Movable->IsPassable()
-			&& Movable->GetVisualNode() && model::collision::OverlapArea(view::cocos::FromCocos(Self), view::cocos::FromCocos(Movable->GetCollisionRect())) > 0.0f)
+			&& Movable->GetVisual() && model::collision::OverlapArea(view::cocos::FromCocos(Self), view::cocos::FromCocos(Movable->GetCollisionRect())) > 0.0f)
 		{
 			Other = Movable;
-		}
-	});
+		} });
 	if (!Other)
 	{
 		return;
@@ -246,7 +245,7 @@ void MovableObject::SeparateFromOthers(const float InDelta)
 	const cocos2d::Vec2 CurrentTarget = CurrentVisualNode->getPosition() + Push;
 	if (CanMoveTo(CurrentTarget))
 	{
-		CurrentVisualNode->setPosition(CurrentTarget);
+		SetPosition(model::Vec2f(CurrentTarget.x, CurrentTarget.y));
 	}
 }
 
@@ -283,7 +282,7 @@ void MovableObject::Update(const float InDelta)
 		const cocos2d::Vec2 CurrentNext = CurrentVisualNode->getPosition() + Direction * CurrentStep;
 		if (CanMoveTo(CurrentNext))
 		{
-			CurrentVisualNode->setPosition(CurrentNext);
+			SetPosition(model::Vec2f(CurrentNext.x, CurrentNext.y));
 		}
 		else if (!SlideAroundCorner(CurrentStep))
 		{
@@ -309,7 +308,7 @@ void MovableObject::Update(const float InDelta)
 
 void MovableObject::Move()
 {
-	if (!GetVisualNode())
+	if (!GetVisual())
 	{
 		return;
 	}
@@ -356,7 +355,7 @@ bool MovableObject::TurnOn(const float InAngle)
 
 bool MovableObject::TurnTo(const float InAngle)
 {
-	if (!GetVisualNode())
+	if (!GetVisual())
 	{
 		return false;
 	}
@@ -408,7 +407,7 @@ float MovableObject::GetFacing() const
 
 void MovableObject::StartArc(const float InAngle)
 {
-	const cocos2d::Vec2 Position = GetVisualNode()->getPosition();
+	const cocos2d::Vec2 Position = GetPositionVec2();
 	Arc.Start(model::Vec2f(Position.x, Position.y), GetFacing(), InAngle, TurnRadius);
 	UpdateDirection(Arc.GetTarget());
 	bMoveAfterTurn = true;
@@ -435,15 +434,15 @@ void MovableObject::UpdateArc(const float InDelta)
 			const float Target = Arc.GetTarget();
 			const bool bKeepMoving = bMoveAfterTurn;
 			Arc.Cancel();
-			CurrentVisualNode->setRotation(Angle);
+			SetRotation(Angle);
 			Turn.Start(Angle, Target, GetTurnTime());
 			bMoveAfterTurn = bKeepMoving;
 			BeginTurn();
 			return;
 		}
 		const bool bFinished = Arc.Advance(CurrentStep);
-		CurrentVisualNode->setPosition(Next.X, Next.Y);
-		CurrentVisualNode->setRotation(Arc.GetAngle());
+		SetPosition(Next);
+		SetRotation(Arc.GetAngle());
 		CurrentRemaining -= CurrentStep;
 		if (bFinished)
 		{
@@ -454,7 +453,7 @@ void MovableObject::UpdateArc(const float InDelta)
 
 void MovableObject::FinishArc()
 {
-	GetVisualNode()->setRotation(Arc.GetTarget());
+	SetRotation(Arc.GetTarget());
 	UpdateDirection(Arc.GetTarget());
 	const bool bKeepMoving = bMoveAfterTurn;
 	bMoveAfterTurn = false;
@@ -488,7 +487,7 @@ void MovableObject::BeginTurn()
 void MovableObject::UpdateTurn(const float InDelta)
 {
 	const bool bFinished = Turn.Update(InDelta);
-	GetVisualNode()->setRotation(Turn.GetAngle());
+	SetRotation(Turn.GetAngle());
 	if (bFinished)
 	{
 		FinishTurn();
@@ -497,7 +496,7 @@ void MovableObject::UpdateTurn(const float InDelta)
 
 void MovableObject::FinishTurn()
 {
-	GetVisualNode()->setRotation(Turn.GetAngle());
+	SetRotation(Turn.GetAngle());
 	SetAnimationSpeed(0.0f);
 	if (bMoveAfterTurn)
 	{
@@ -548,23 +547,23 @@ void MovableObject::OnCommandReceived(const GameCommand& InCommand)
 {
 	switch (InCommand.GetType())
 	{
-		case ECommandType::MoveForward:
-			MoveTowards(UpDegrees);
-			break;
-		case ECommandType::MoveBack:
-			MoveTowards(DownDegrees);
-			break;
-		case ECommandType::MoveLeft:
-			MoveTowards(LeftDegrees);
-			break;
-		case ECommandType::MoveRight:
-			MoveTowards(RightDegrees);
-			break;
-		case ECommandType::Stop:
-			Stop();
-			break;
-		default: // Undefined and Shoot are not handled by a movable object
-			break;
+	case ECommandType::MoveForward:
+		MoveTowards(UpDegrees);
+		break;
+	case ECommandType::MoveBack:
+		MoveTowards(DownDegrees);
+		break;
+	case ECommandType::MoveLeft:
+		MoveTowards(LeftDegrees);
+		break;
+	case ECommandType::MoveRight:
+		MoveTowards(RightDegrees);
+		break;
+	case ECommandType::Stop:
+		Stop();
+		break;
+	default: // Undefined and Shoot are not handled by a movable object
+		break;
 	}
 }
 

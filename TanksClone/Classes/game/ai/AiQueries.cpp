@@ -18,8 +18,8 @@ namespace game
 namespace
 {
 	static_assert(static_cast<int>(ECommandType::MoveBack) == static_cast<int>(ECommandType::MoveForward) + 1
-		&& static_cast<int>(ECommandType::MoveLeft) == static_cast<int>(ECommandType::MoveForward) + 2
-		&& static_cast<int>(ECommandType::MoveRight) == static_cast<int>(ECommandType::MoveForward) + 3,
+					  && static_cast<int>(ECommandType::MoveLeft) == static_cast<int>(ECommandType::MoveForward) + 2
+					  && static_cast<int>(ECommandType::MoveRight) == static_cast<int>(ECommandType::MoveForward) + 3,
 		"RandomMove picks from the contiguous range MoveForward..MoveRight");
 
 	ECommandType MoveHorizontal(const float InDeltaX)
@@ -35,20 +35,18 @@ namespace
 
 GameObject* AiQueries::FindBreakableAhead(const Tank& InOwner, const float InRange)
 {
-	const cocos2d::Node* const OwnerNode = InOwner.GetVisualNode();
-	if (!OwnerNode)
+	if (!InOwner.GetVisual())
 	{
 		return nullptr;
 	}
-	const cocos2d::Vec2 From = OwnerNode->getPosition();
+	const cocos2d::Vec2 From = InOwner.GetPositionVec2();
 	const cocos2d::Vec2& Direction = InOwner.GetDirection();
 	const float HalfWidth = TileSize * 0.4f;
 	GameObject* Nearest = nullptr;
 	float NearestDistance = InRange;
 	GameContext::Get<ObjectsFactory>().FindObjectIf([&](const FGameObjectHandle& InObject)
-	{
-		const cocos2d::Node* const Node = InObject->GetVisualNode();
-		if (!Node || InObject->IsDestroying() || InObject->GetType() == EObjectType::Vehicle || InObject->GetTeam() == ETeam::Enemy)
+		{
+		if (!InObject->GetVisual() || InObject->IsDestroying() || InObject->GetType() == EObjectType::Vehicle || InObject->GetTeam() == ETeam::Enemy)
 		{
 			return false;
 		}
@@ -58,22 +56,20 @@ GameObject* AiQueries::FindBreakableAhead(const Tank& InOwner, const float InRan
 		{
 			return false;
 		}
-		const cocos2d::Vec2 Delta = Node->getPosition() - From;
+		const cocos2d::Vec2 Delta = InObject->GetPositionVec2() - From;
 		const float Along = Delta.dot(Direction);
 		if (Along > 0.0f && Along < NearestDistance && std::fabs(Delta.cross(Direction)) < HalfWidth)
 		{
 			NearestDistance = Along;
 			Nearest = InObject.Get();
 		}
-		return false;
-	});
+		return false; });
 	return Nearest && Nearest->IsDestroyable() ? Nearest : nullptr;
 }
 
 ECommandType AiQueries::MoveAlongPath(const Tank& InOwner, const cocos2d::Vec2& InTarget, const int InBreakCost)
 {
-	const cocos2d::Node* const OwnerNode = InOwner.GetVisualNode();
-	if (!OwnerNode)
+	if (!InOwner.GetVisual())
 	{
 		return ECommandType::Undefined;
 	}
@@ -84,13 +80,12 @@ ECommandType AiQueries::MoveAlongPath(const Tank& InOwner, const cocos2d::Vec2& 
 	const cocos2d::Rect& Bounds = InOwner.GetBounds();
 	model::GridPath Grid(static_cast<int>(Bounds.size.width / TileSize), static_cast<int>(Bounds.size.height / TileSize));
 	GameContext::Get<ObjectsFactory>().ForEachObject<Wall>([&Grid, &CellOf](Wall& InObject)
-	{
-		if (InObject.GetVisualNode() && !InObject.IsDestroying() && !InObject.IsPassable())
 		{
-			Grid.Set(CellOf(InObject.GetVisualNode()->getPosition()), InObject.IsDestroyable() ? model::CellPass::Breakable : model::CellPass::Blocked);
-		}
-	});
-	const model::GridCell From = CellOf(OwnerNode->getPosition());
+		if (InObject.GetVisual() && !InObject.IsDestroying() && !InObject.IsPassable())
+		{
+			Grid.Set(CellOf(InObject.GetPositionVec2()), InObject.IsDestroyable() ? model::CellPass::Breakable : model::CellPass::Blocked);
+		} });
+	const model::GridCell From = CellOf(InOwner.GetPositionVec2());
 	const TArray<model::GridCell> Path = Grid.Find(From, CellOf(InTarget), InBreakCost);
 	if (Path.IsEmpty())
 	{
@@ -107,24 +102,23 @@ Tank* AiQueries::FindPlayer()
 Tank* AiQueries::FindVisiblePlayer(const Tank& InObserver)
 {
 	Tank* const Player = FindPlayer();
-	if (!Player || !Player->IsConcealed() || !Player->GetVisualNode() || !InObserver.GetVisualNode())
+	if (!Player || !Player->IsConcealed() || !Player->GetVisual() || !InObserver.GetVisual())
 	{
 		return Player;
 	}
-	const float Distance = Player->GetVisualNode()->getPosition().distance(InObserver.GetVisualNode()->getPosition());
+	const float Distance = Player->GetPositionVec2().distance(InObserver.GetPositionVec2());
 	return Distance <= Player->GetConcealSightTiles() * TileSize ? Player : nullptr;
 }
 
 Wall* AiQueries::FindBase()
 {
 	FWallHandle Found = GameContext::Get<ObjectsFactory>().FindObjectIf<Wall>([](Wall& InObject)
-	{
-		if (InObject.IsDestroying() || !InObject.GetVisualNode() || !InObject.IsBase())
+		{
+		if (InObject.IsDestroying() || !InObject.GetVisual() || !InObject.IsBase())
 		{
 			return false;
 		}
-		return true;
-	});
+		return true; });
 
 	return Found.Get();
 }
@@ -134,18 +128,17 @@ Tank* AiQueries::FindNearestEnemy(const cocos2d::Vec2& InFrom)
 	Tank* Nearest = nullptr;
 	float BestDistance = 0.0f;
 	GameContext::Get<ObjectsFactory>().ForEachObject<Tank>([&](Tank& InTank)
-	{
-		if (InTank.GetTeam() != ETeam::Enemy || InTank.IsDestroying() || !InTank.GetVisualNode())
+		{
+		if (InTank.GetTeam() != ETeam::Enemy || InTank.IsDestroying() || !InTank.GetVisual())
 		{
 			return;
 		}
-		const float Distance = InTank.GetVisualNode()->getPosition().distance(InFrom);
+		const float Distance = InTank.GetPositionVec2().distance(InFrom);
 		if (!Nearest || Distance < BestDistance)
 		{
 			Nearest = &InTank;
 			BestDistance = Distance;
-		}
-	});
+		} });
 	return Nearest;
 }
 

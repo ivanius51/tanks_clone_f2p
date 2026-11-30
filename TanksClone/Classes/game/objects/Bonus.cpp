@@ -69,7 +69,7 @@ void Bonus::SetOnPicked(const TFunction<void()>& InOnPicked)
 
 void Bonus::Update(const float InDelta)
 {
-	if (!GetVisualNode() || IsDestroying())
+	if (!GetVisual() || IsDestroying())
 	{
 		return;
 	}
@@ -93,27 +93,27 @@ void Bonus::Update(const float InDelta)
 
 	switch (BonusKind)
 	{
-		case EBonusType::Ammo:
-			Player->AddAmmo(Amount);
-			break;
-		case EBonusType::Repair:
-			Player->Heal(Amount);
-			break;
-		case EBonusType::Buff:
-			if (const BuffDef* Buff = GameContext::Get<BuffCatalog>().Find(BuffId))
-			{
-				Player->GetBuffs().Add(*Buff);
-				Player->RefreshStats();
-			}
-			break;
-		case EBonusType::Coins:
-			if (OnCoins)
-			{
-				OnCoins(Amount);
-			}
-			break;
-		default:
-			break;
+	case EBonusType::Ammo:
+		Player->AddAmmo(Amount);
+		break;
+	case EBonusType::Repair:
+		Player->Heal(Amount);
+		break;
+	case EBonusType::Buff:
+		if (const BuffDef* Buff = GameContext::Get<BuffCatalog>().Find(BuffId))
+		{
+			Player->GetBuffs().Add(*Buff);
+			Player->RefreshStats();
+		}
+		break;
+	case EBonusType::Coins:
+		if (OnCoins)
+		{
+			OnCoins(Amount);
+		}
+		break;
+	default:
+		break;
 	}
 	if (OnPicked)
 	{

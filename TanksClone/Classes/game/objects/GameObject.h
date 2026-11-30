@@ -1,6 +1,7 @@
 #pragma once
 
 #include "game/objects/GameObjectFwd.h"
+#include "math/Vec2.h"
 #include "templates/TFunction.h"
 #include "templates/TRefCountedHandle.h"
 #include "view/cocos/CocosObjectVisual.h"
@@ -20,6 +21,10 @@ public:
 	GameObject& operator=(const GameObject&) = delete;
 
 	cocos2d::Node* GetVisualNode() const;
+	/** Model position as a cocos2d::Vec2 for game code that has not moved to model::Vec2f yet. */
+	model::Vec2f GetPosition() const override;
+	float GetRotation() const override;
+	cocos2d::Vec2 GetPositionVec2() const;
 	void SetOnDestroyCallback(const TFunction<void(GameObject*)>& InOnDestroyCallback);
 	void SetOnKilledCallback(const TFunction<void(GameObject&)>& InOnKilledCallback);
 

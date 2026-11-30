@@ -226,10 +226,38 @@ void GameObjectState::SetVisual(ports::IObjectVisual* const InVisual)
 	}
 	if (Visual)
 	{
+		Visual->SetPosition(Model.GetPosition());
+		Visual->SetRotation(Model.GetRotation());
 		Visual->SetOnDetached([this]()
-			{
-				OnVisualDetached();
-			});
+			{ OnVisualDetached(); });
+	}
+}
+
+model::Vec2f GameObjectState::GetPosition() const
+{
+	return Model.GetPosition();
+}
+
+void GameObjectState::SetPosition(const model::Vec2f& InPosition)
+{
+	Model.SetPosition(InPosition);
+	if (Visual)
+	{
+		Visual->SetPosition(InPosition);
+	}
+}
+
+float GameObjectState::GetRotation() const
+{
+	return Model.GetRotation();
+}
+
+void GameObjectState::SetRotation(const float InRotation)
+{
+	Model.SetRotation(InRotation);
+	if (Visual)
+	{
+		Visual->SetRotation(InRotation);
 	}
 }
 

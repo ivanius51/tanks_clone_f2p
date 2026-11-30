@@ -380,19 +380,23 @@ void GameScene::FinishInit()
 		Drops.Load(*DropsNode);
 	}
 	Spawner.Reset(new EnemySpawner(World, Playfield, Level, EnemySpawns));
-	Spawner->OnSpawned = [this](Tank& InEnemy) { SetUpEnemy(InEnemy, true); };
+	Spawner->OnSpawned = [this](Tank& InEnemy)
+	{ SetUpEnemy(InEnemy, true); };
 	if (!Level.Script.IsEmpty())
 	{
-		Script = MakeUnique<SceneScript>(Level.Script, Level.GetRowCount(), [this](const std::string& InText) { ShowBanner(Text(InText)); });
+		Script = MakeUnique<SceneScript>(Level.Script, Level.GetRowCount(), [this](const std::string& InText)
+			{ ShowBanner(Text(InText)); });
 		Script->SetCounterSource([this](const std::string& InName)
-		{
+			{
 			const TMap<FPersistentString, int> Counters = { { "kills", Session.Kills }, { "defeated", Session.Defeated }, { "pickups", Session.DropsPicked }, { "wave", Session.WaveNumber } };
 			auto* const Found = Counters.Find(InName);
-			return Found ? *Found : 0;
-		});
-		Script->SetInputLockHandler([](const bool bInLocked) { GameContext::Get<PlayerInputController>().SetLocked(bInLocked); });
-		Script->SetPlayerSource([this]() -> const Tank* { return Player; });
-		Script->SetEndLevelHandler([this](const bool bInWon) { Finish(bInWon, bInWon ? ResultDelayWin : ResultDelayLose); });
+			return Found ? *Found : 0; });
+		Script->SetInputLockHandler([](const bool bInLocked)
+			{ GameContext::Get<PlayerInputController>().SetLocked(bInLocked); });
+		Script->SetPlayerSource([this]() -> const Tank*
+			{ return Player; });
+		Script->SetEndLevelHandler([this](const bool bInWon)
+			{ Finish(bInWon, bInWon ? ResultDelayWin : ResultDelayLose); });
 	}
 	Spawner->OnWaveStarted = [this](const int InWave, const int InWaveCount)
 	{
@@ -409,7 +413,7 @@ void GameScene::FinishInit()
 	};
 
 	AddActionHandler(this, [this](const model::InputAction InAction)
-	{
+		{
 		if (bFinished)
 		{
 			if (InAction == model::InputAction::Pause || InAction == model::InputAction::UiBack)
@@ -425,8 +429,7 @@ void GameScene::FinishInit()
 		else if (InAction == model::InputAction::UiBack && bPaused)
 		{
 			OnBackKey();
-		}
-	}, model::InputContext::Gameplay);
+		} }, model::InputContext::Gameplay);
 	if constexpr (bHasDebugTools)
 	{
 		AiDebugLayer = Node::create();
@@ -439,7 +442,7 @@ void GameScene::FinishInit()
 		AiDebugPanel->setVisible(false);
 		addChild(AiDebugPanel, ZHud + 1);
 		AddActionHandler(this, [this](const model::InputAction InAction)
-		{
+			{
 			if (InAction == model::InputAction::ToggleAiDebug)
 			{
 				bShowAiDebug = !bShowAiDebug;
@@ -451,8 +454,7 @@ void GameScene::FinishInit()
 			if (InAction == model::InputAction::ToggleLightDebug)
 			{
 				BuildLightDebugPanel();
-			}
-		});
+			} });
 	}
 
 	ShowBanner(Text(Level.Name));
@@ -547,36 +549,35 @@ bool GameScene::BuildStep()
 	const model::ResourceId Config(Entry->Config);
 	switch (Entry->Role)
 	{
-		case model::TileRole::Wall:
+	case model::TileRole::Wall:
+	{
+		GameObject* const Wall = SpawnWall(Config, Position);
+		if (Wall && Entry->bIsBase)
 		{
-			GameObject* const Wall = SpawnWall(Config, Position);
-			if (Wall && Entry->bIsBase)
-			{
-				Wall->SetOnKilledCallback([this](GameObject&)
+			Wall->SetOnKilledCallback([this](GameObject&)
 				{
 					LoseReasonKey = "RESULT_BASE_LOST";
-					Finish(false, ResultDelayLose);
-				});
-			}
-			break;
+					Finish(false, ResultDelayLose); });
 		}
-		case model::TileRole::Pickup:
-			SpawnCrate(Position, ConfigPath(Config));
-			break;
-		case model::TileRole::Crate:
-			SpawnCrate(Position, "");
-			break;
-		case model::TileRole::Prop:
-			GameContext::Get<ObjectsFactory>().CreateFromConfig(ConfigPath(Config), World, PositionOverride(Position));
-			break;
-		case model::TileRole::Player:
-			PlayerSpawn = Position;
-			break;
-		case model::TileRole::Spawner:
-			EnemySpawns[Tile].PushBack(Position);
-			break;
-		case model::TileRole::Empty:
-			break;
+		break;
+	}
+	case model::TileRole::Pickup:
+		SpawnCrate(Position, ConfigPath(Config));
+		break;
+	case model::TileRole::Crate:
+		SpawnCrate(Position, "");
+		break;
+	case model::TileRole::Prop:
+		GameContext::Get<ObjectsFactory>().CreateFromConfig(ConfigPath(Config), World, PositionOverride(Position));
+		break;
+	case model::TileRole::Player:
+		PlayerSpawn = Position;
+		break;
+	case model::TileRole::Spawner:
+		EnemySpawns[Tile].PushBack(Position);
+		break;
+	case model::TileRole::Empty:
+		break;
 	}
 	return true;
 }
@@ -672,15 +673,33 @@ void GameScene::BuildTileDebugPanel()
 		void (*Set)(model::TileMergeSettings&, float);
 	};
 	static const Row Rows[]{
-		{ "size", 0.6f, 1.0f, [](const model::TileMergeSettings& S) { return S.GetSize(); }, [](model::TileMergeSettings& S, const float V) { S.SetSize(V); } },
-		{ "hard border", 0.0f, 1.0f, [](const model::TileMergeSettings& S) { return S.GetHardBorder(); }, [](model::TileMergeSettings& S, const float V) { S.SetHardBorder(V); } },
-		{ "plaster", 0.0f, 1.0f, [](const model::TileMergeSettings& S) { return S.GetPlaster(); }, [](model::TileMergeSettings& S, const float V) { S.SetPlaster(V); } },
-		{ "cracks", 0.0f, 1.0f, [](const model::TileMergeSettings& S) { return S.GetCracks(); }, [](model::TileMergeSettings& S, const float V) { S.SetCracks(V); } },
-		{ "wall corners", 0.0f, 1.0f, [](const model::TileMergeSettings& S) { return S.GetMaterial(model::MergeMaterial::Brick).CornerSharpness; }, [](model::TileMergeSettings& S, const float V) { S.SetCornerSharpness(model::MergeMaterial::Brick, V); S.SetCornerSharpness(model::MergeMaterial::Stone, V); S.SetCornerSharpness(model::MergeMaterial::Wood, V); S.SetCornerSharpness(model::MergeMaterial::Road, V); } },
-		{ "roundness", 0.0f, 1.0f, [](const model::TileMergeSettings& S) { return S.GetRoundness(); }, [](model::TileMergeSettings& S, const float V) { S.SetRoundness(V); } },
-		{ "floor hard border", 0.0f, 1.0f, [](const model::TileMergeSettings& S) { return S.GetFloorHardBorder(); }, [](model::TileMergeSettings& S, const float V) { S.SetFloorHardBorder(V); } },
-		{ "shadow opacity", 0.0f, 1.0f, [](const model::TileMergeSettings& S) { return S.GetShadowOpacity(); }, [](model::TileMergeSettings& S, const float V) { S.SetShadowOpacity(V); } },
-		{ "overlay", 0.0f, 0.6f, [](const model::TileMergeSettings& S) { return S.GetOverlayAmount(); }, [](model::TileMergeSettings& S, const float V) { S.SetOverlayAmount(V); } },
+		{ "size", 0.6f, 1.0f, [](const model::TileMergeSettings& S)
+			{ return S.GetSize(); }, [](model::TileMergeSettings& S, const float V)
+			{ S.SetSize(V); } },
+		{ "hard border", 0.0f, 1.0f, [](const model::TileMergeSettings& S)
+			{ return S.GetHardBorder(); }, [](model::TileMergeSettings& S, const float V)
+			{ S.SetHardBorder(V); } },
+		{ "plaster", 0.0f, 1.0f, [](const model::TileMergeSettings& S)
+			{ return S.GetPlaster(); }, [](model::TileMergeSettings& S, const float V)
+			{ S.SetPlaster(V); } },
+		{ "cracks", 0.0f, 1.0f, [](const model::TileMergeSettings& S)
+			{ return S.GetCracks(); }, [](model::TileMergeSettings& S, const float V)
+			{ S.SetCracks(V); } },
+		{ "wall corners", 0.0f, 1.0f, [](const model::TileMergeSettings& S)
+			{ return S.GetMaterial(model::MergeMaterial::Brick).CornerSharpness; }, [](model::TileMergeSettings& S, const float V)
+			{ S.SetCornerSharpness(model::MergeMaterial::Brick, V); S.SetCornerSharpness(model::MergeMaterial::Stone, V); S.SetCornerSharpness(model::MergeMaterial::Wood, V); S.SetCornerSharpness(model::MergeMaterial::Road, V); } },
+		{ "roundness", 0.0f, 1.0f, [](const model::TileMergeSettings& S)
+			{ return S.GetRoundness(); }, [](model::TileMergeSettings& S, const float V)
+			{ S.SetRoundness(V); } },
+		{ "floor hard border", 0.0f, 1.0f, [](const model::TileMergeSettings& S)
+			{ return S.GetFloorHardBorder(); }, [](model::TileMergeSettings& S, const float V)
+			{ S.SetFloorHardBorder(V); } },
+		{ "shadow opacity", 0.0f, 1.0f, [](const model::TileMergeSettings& S)
+			{ return S.GetShadowOpacity(); }, [](model::TileMergeSettings& S, const float V)
+			{ S.SetShadowOpacity(V); } },
+		{ "overlay", 0.0f, 0.6f, [](const model::TileMergeSettings& S)
+			{ return S.GetOverlayAmount(); }, [](model::TileMergeSettings& S, const float V)
+			{ S.SetOverlayAmount(V); } },
 	};
 	if (!bTuneReady)
 	{
@@ -704,12 +723,11 @@ void GameScene::BuildTileDebugPanel()
 		ShowValue(Start);
 		Slider->SetSliderValue((Start - Current.Min) / (Current.Max - Current.Min));
 		Slider->SetSliderHandler([this, Item, &Current](const float InFraction)
-		{
+			{
 			const float Value = Current.Min + InFraction * (Current.Max - Current.Min);
 			Current.Set(TuneSettings, Value);
 			Item->SetText("value", FormatTuneValue(Current.Get(TuneSettings)));
-			ApplyTuning();
-		});
+			ApplyTuning(); });
 	}
 	const cocos2d::Vec2 Origin = cocos2d::Director::getInstance()->getVisibleOrigin();
 	const cocos2d::Size Visible = cocos2d::Director::getInstance()->getVisibleSize();
@@ -739,22 +757,40 @@ namespace
 	};
 
 	const LightRow LightRows[]{
-		{ "camera pitch", 20.0f, 90.0f, [](const model::DepthLookSettings& S) { return S.GetCamera().GetPitchDeg(); }, [](model::DepthLookSettings& S, const float V) { S.GetCamera().SetPitchDeg(V); }, std::nullopt },
-		{ "light azimuth", 0.0f, 360.0f, [](const model::DepthLookSettings& S) { return S.GetLight().GetAzimuthDeg(); }, [](model::DepthLookSettings& S, const float V) { S.GetLight().SetAzimuthDeg(V); }, std::nullopt },
-		{ "light elevation", model::SceneLight::MinElevationDeg, model::SceneLight::MaxElevationDeg, [](const model::DepthLookSettings& S) { return S.GetLight().GetElevationDeg(); }, [](model::DepthLookSettings& S, const float V) { S.GetLight().SetElevationDeg(V); }, std::nullopt },
-		{ "ambient", 0.0f, 1.0f, [](const model::DepthLookSettings& S) { return S.GetLight().GetAmbient().G / MaxChannel; },
-			[](model::DepthLookSettings& S, const float V) { const auto Level = static_cast<std::uint8_t>(V * MaxChannel); S.GetLight().SetAmbient({ Level, Level, Level }); }, std::nullopt },
-		{ "highlight", 0.0f, 1.0f, [](const model::DepthLookSettings& S) { return S.GetLight().GetHighlightStrength(); }, [](model::DepthLookSettings& S, const float V) { S.GetLight().SetHighlightStrength(V); }, model::LightControl::Highlight },
-		{ "rim px", 0.0f, 8.0f, [](const model::DepthLookSettings& S) { return S.GetLight().GetRimPx(); }, [](model::DepthLookSettings& S, const float V) { S.GetLight().SetRimPx(V); }, model::LightControl::RimPx },
-		{ "edge dark", 0.0f, 1.0f, [](const model::DepthLookSettings& S) { return S.GetLight().GetEdgeDark(); }, [](model::DepthLookSettings& S, const float V) { S.GetLight().SetEdgeDark(V); }, model::LightControl::DarkEdge },
-		{ "bump", 0.0f, 8.0f, [](const model::DepthLookSettings& S) { return S.GetLight().GetBumpStrength(); }, [](model::DepthLookSettings& S, const float V) { S.GetLight().SetBumpStrength(V); }, model::LightControl::Bump },
-		{ "shadow opacity", 0.0f, 1.0f, [](const model::DepthLookSettings& S) { return S.GetLight().GetShadowOpacity(); }, [](model::DepthLookSettings& S, const float V) { S.GetLight().SetShadowOpacity(V); }, std::nullopt },
+		{ "camera pitch", 20.0f, 90.0f, [](const model::DepthLookSettings& S)
+			{ return S.GetCamera().GetPitchDeg(); }, [](model::DepthLookSettings& S, const float V)
+			{ S.GetCamera().SetPitchDeg(V); }, std::nullopt },
+		{ "light azimuth", 0.0f, 360.0f, [](const model::DepthLookSettings& S)
+			{ return S.GetLight().GetAzimuthDeg(); }, [](model::DepthLookSettings& S, const float V)
+			{ S.GetLight().SetAzimuthDeg(V); }, std::nullopt },
+		{ "light elevation", model::SceneLight::MinElevationDeg, model::SceneLight::MaxElevationDeg, [](const model::DepthLookSettings& S)
+			{ return S.GetLight().GetElevationDeg(); }, [](model::DepthLookSettings& S, const float V)
+			{ S.GetLight().SetElevationDeg(V); }, std::nullopt },
+		{ "ambient", 0.0f, 1.0f, [](const model::DepthLookSettings& S)
+			{ return S.GetLight().GetAmbient().G / MaxChannel; },
+			[](model::DepthLookSettings& S, const float V)
+			{ const auto Level = static_cast<std::uint8_t>(V * MaxChannel); S.GetLight().SetAmbient({ Level, Level, Level }); }, std::nullopt },
+		{ "highlight", 0.0f, 1.0f, [](const model::DepthLookSettings& S)
+			{ return S.GetLight().GetHighlightStrength(); }, [](model::DepthLookSettings& S, const float V)
+			{ S.GetLight().SetHighlightStrength(V); }, model::LightControl::Highlight },
+		{ "rim px", 0.0f, 8.0f, [](const model::DepthLookSettings& S)
+			{ return S.GetLight().GetRimPx(); }, [](model::DepthLookSettings& S, const float V)
+			{ S.GetLight().SetRimPx(V); }, model::LightControl::RimPx },
+		{ "edge dark", 0.0f, 1.0f, [](const model::DepthLookSettings& S)
+			{ return S.GetLight().GetEdgeDark(); }, [](model::DepthLookSettings& S, const float V)
+			{ S.GetLight().SetEdgeDark(V); }, model::LightControl::DarkEdge },
+		{ "bump", 0.0f, 8.0f, [](const model::DepthLookSettings& S)
+			{ return S.GetLight().GetBumpStrength(); }, [](model::DepthLookSettings& S, const float V)
+			{ S.GetLight().SetBumpStrength(V); }, model::LightControl::Bump },
+		{ "shadow opacity", 0.0f, 1.0f, [](const model::DepthLookSettings& S)
+			{ return S.GetLight().GetShadowOpacity(); }, [](model::DepthLookSettings& S, const float V)
+			{ S.GetLight().SetShadowOpacity(V); }, std::nullopt },
 	};
 
 	struct ScaleRow
 	{
 		const char* Caption;
-		float model::LightFeatures::* Member;
+		float model::LightFeatures::*Member;
 		model::LightControl Control;
 	};
 
@@ -766,7 +802,8 @@ namespace
 
 	constexpr model::LightControl FeatureControls[]{
 		model::LightControl::Highlight, model::LightControl::DarkEdge, model::LightControl::Bump,
-		model::LightControl::NormalMap, model::LightControl::Flashes, model::LightControl::TileNormals };
+		model::LightControl::NormalMap, model::LightControl::Flashes, model::LightControl::TileNormals
+	};
 	static_assert(std::size(FeatureControls) == model::LightFeatureRows.size(), "one control per feature row");
 }
 
@@ -825,7 +862,7 @@ void GameScene::RemoveLightPanels()
 	{
 		if (*Panel)
 		{
-			( *Panel )->removeFromParent();
+			(*Panel)->removeFromParent();
 			*Panel = nullptr;
 		}
 	}
@@ -859,10 +896,9 @@ void GameScene::BuildLightPanels()
 		LayoutWidget* const Item = LightRowItems[Index];
 		Item->SetText("caption", Current.Caption);
 		Item->FindWidget("slider")->SetSliderHandler([this, &Current](const float InFraction)
-		{
+			{
 			Current.Set(GameContext::Get<DepthLook>().EditSettings(), Current.Min + InFraction * (Current.Max - Current.Min));
-			ApplyLightEdit();
-		});
+			ApplyLightEdit(); });
 	}
 	LightScaleItems = LightDebugPanel->SetListCount("scales", std::size(ScaleRows));
 	for (std::size_t Index = 0; Index < LightScaleItems.Size(); ++Index)
@@ -870,10 +906,9 @@ void GameScene::BuildLightPanels()
 		const ScaleRow& Current = ScaleRows[Index];
 		LightScaleItems[Index]->SetText("caption", Current.Caption);
 		LightScaleItems[Index]->FindWidget("slider")->SetSliderHandler([this, &Current](const float InFraction)
-		{
+			{
 			GameContext::Get<DepthLook>().EditSettings().EditClassFeatures(LightEditClass).*Current.Member = InFraction * MaxClassScale;
-			ApplyLightEdit();
-		});
+			ApplyLightEdit(); });
 	}
 
 	LightClassPanel = WidgetFactory::Create(ids::widgets::LightClasses);
@@ -883,21 +918,19 @@ void GameScene::BuildLightPanels()
 	for (int ClassIndex = 0; ClassIndex < model::LitClassCount; ++ClassIndex)
 	{
 		LightClassItems[ClassIndex]->SetClickHandler([this, ClassIndex]()
-		{
+			{
 			LightEditClass = static_cast<model::LitClass>(ClassIndex);
-			RefreshLightControls();
-		});
+			RefreshLightControls(); });
 	}
 	LightFeatureItems = LightClassPanel->SetListCount("features", model::LightFeatureRows.size());
 	for (std::size_t FeatureIndex = 0; FeatureIndex < model::LightFeatureRows.size(); ++FeatureIndex)
 	{
 		LightFeatureItems[FeatureIndex]->SetClickHandler([this, FeatureIndex]()
-		{
+			{
 			model::LightFeatures& Features = GameContext::Get<DepthLook>().EditSettings().EditClassFeatures(LightEditClass);
 			const model::LightFeatureRow& Row = model::LightFeatureRows[FeatureIndex];
 			model::SetLightFeature(Features, Row, !model::GetLightFeature(Features, Row));
-			ApplyLightEdit();
-		});
+			ApplyLightEdit(); });
 	}
 	RefreshLightControls();
 
@@ -929,20 +962,19 @@ void GameScene::BuildLightSpawnerPanel()
 		const bool bSelected = Index == LightSpawnIndex;
 		Buttons[static_cast<std::size_t>(Index)]->SetText("text", std::string(bSelected ? "> " : "  ") + LightSpawns.Get(Index).Caption);
 		Buttons[static_cast<std::size_t>(Index)]->SetClickHandler([Index]()
-		{
+			{
 			GameContext::Get<DepthLook>().PinTuning();
-			SwitchScene(GameScene::CreateLightEditorScene(Index));
-		});
+			SwitchScene(GameScene::CreateLightEditorScene(Index)); });
 	}
 	const TArray<LayoutWidget*> Actions = LightSpawnPanel->SetListCount("actions", 2);
 	Actions[0]->SetText("text", "Save to config");
-	Actions[0]->SetClickHandler([this, Button = Actions[0]]() { SaveLightClasses(Button); });
+	Actions[0]->SetClickHandler([this, Button = Actions[0]]()
+		{ SaveLightClasses(Button); });
 	Actions[1]->SetText("text", "Back");
 	Actions[1]->SetClickHandler([]()
-	{
+		{
 		GameContext::Get<DepthLook>().ClearPinnedTuning();
-		SwitchScene(MenuScene::CreateScene());
-	});
+		SwitchScene(MenuScene::CreateScene()); });
 }
 
 void GameScene::SaveLightClasses(LayoutWidget* const InButton)
@@ -1138,10 +1170,9 @@ void GameScene::SpawnPlayer(const cocos2d::Vec2& InPosition)
 	}
 	PlayerHealth = NewPlayer->GetHealth();
 	NewPlayer->SetOnKilledCallback([this](GameObject&)
-	{
+		{
 		Player = nullptr;
-		OnPlayerKilled();
-	});
+		OnPlayerKilled(); });
 	Player = NewPlayer.Get();
 }
 
@@ -1193,9 +1224,9 @@ void GameScene::update(const float InDelta)
 
 void GameScene::UpdateCamera(const float InDelta)
 {
-	if (Player && Player->GetVisualNode())
+	if (Player && Player->GetVisual())
 	{
-		const cocos2d::Vec2 Position = Player->GetVisualNode()->getPosition();
+		const cocos2d::Vec2 Position = Player->GetPositionVec2();
 		CameraFocus = { Position.x, Position.y };
 	}
 	// The view is the playfield widened to the window's visible width, so a wide window shows map, not empty margins.
@@ -1204,7 +1235,7 @@ void GameScene::UpdateCamera(const float InDelta)
 	const model::Vec2f ViewSize = { std::max(Visible.Size.X, MapSize.X), MapSize.Y };
 	const float ViewLeft = std::min(Visible.Origin.X, 0.0f);
 	float Scale = bFitMap ? model::MapCamera::ComputeFitScale(MapSize, ViewSize)
-		: model::MapCamera::ComputeScale(GameContext::Get<ProfileManager>().Get().MapScale, MapSize, ViewSize);
+						  : model::MapCamera::ComputeScale(GameContext::Get<ProfileManager>().Get().MapScale, MapSize, ViewSize);
 	if (Script)
 	{
 		model::ScriptCamera& ScriptView = Script->GetCamera();
@@ -1230,8 +1261,8 @@ void GameScene::UpdateAiDebug()
 	if (bShowAiDebug)
 	{
 		GameContext::Get<ObjectsFactory>().ForEachObject<Tank>([this, &Used, &Panel](Tank& InTank)
-		{
-			if (InTank.IsDestroying() || !InTank.GetAi() || !InTank.GetVisualNode())
+			{
+			if (InTank.IsDestroying() || !InTank.GetAi() || !InTank.GetVisual())
 			{
 				return;
 			}
@@ -1261,9 +1292,8 @@ void GameScene::UpdateAiDebug()
 				}
 			}
 			Panel += "\n";
-			CurrentLabel->setPosition(InTank.GetVisualNode()->getPosition() + cocos2d::Vec2(0.0f, TileSize * 0.75f));
-			CurrentLabel->setVisible(true);
-		});
+			CurrentLabel->setPosition(InTank.GetPositionVec2() + cocos2d::Vec2(0.0f, TileSize * 0.75f));
+			CurrentLabel->setVisible(true); });
 	}
 	for (size_t Index = Used; Index < AiDebugLabels.Size(); ++Index)
 	{
@@ -1311,7 +1341,6 @@ void GameScene::OnEnemyKilled(GameObject& InEnemy, const bool bInCountsForWin)
 		DropPickup(*CurrentTank);
 		SpawnSplitParts(*CurrentTank);
 	}
-
 }
 
 void GameScene::SetUpEnemy(Tank& InEnemy, const bool bInCountsForWin)
@@ -1324,14 +1353,14 @@ void GameScene::SetUpEnemy(Tank& InEnemy, const bool bInCountsForWin)
 	{
 		InEnemy.GetAi()->ApplyFeatures(Level.AiFeatures);
 	}
-	InEnemy.SetOnKilledCallback([this, bInCountsForWin](GameObject& InObject) { OnEnemyKilled(InObject, bInCountsForWin); });
+	InEnemy.SetOnKilledCallback([this, bInCountsForWin](GameObject& InObject)
+		{ OnEnemyKilled(InObject, bInCountsForWin); });
 	InEnemy.SetOnPhaseCallback([this](Tank& InBoss, const TankPhaseDef& InPhase)
-	{
+		{
 		if (!bFinished)
 		{
 			SpawnBeside(InBoss, InPhase.SummonConfig.View(), InPhase.SummonCount, InPhase.SummonSpacingTiles);
-		}
-	});
+		} });
 	if (InEnemy.HasPhases())
 	{
 		GameContext::Get<MusicManager>().Request(model::MusicMood::Intense);
@@ -1350,11 +1379,11 @@ void GameScene::SpawnSplitParts(const Tank& InEnemy)
 
 void GameScene::SpawnBeside(const Tank& InEnemy, const std::string_view InConfig, const int InCount, const float InSpacingTiles)
 {
-	if (InCount <= 0 || InConfig.empty() || !InEnemy.GetVisualNode())
+	if (InCount <= 0 || InConfig.empty() || !InEnemy.GetVisual())
 	{
 		return;
 	}
-	const cocos2d::Vec2 Center = InEnemy.GetVisualNode()->getPosition();
+	const cocos2d::Vec2 Center = InEnemy.GetPositionVec2();
 	const cocos2d::Vec2 Side(InEnemy.GetDirection().y, -InEnemy.GetDirection().x);
 	const float Spacing = TileSize * InSpacingTiles;
 	for (int Index = 0; Index < InCount; ++Index)
@@ -1366,7 +1395,7 @@ void GameScene::SpawnBeside(const Tank& InEnemy, const std::string_view InConfig
 			continue;
 		}
 		Part->SetBounds(Playfield);
-		Part->TurnTo(model::TurnState::Normalize(InEnemy.GetVisualNode()->getRotation()));
+		Part->TurnTo(model::TurnState::Normalize(InEnemy.GetRotation()));
 		SetUpEnemy(*Part, false);
 	}
 }
@@ -1375,12 +1404,12 @@ void GameScene::DropPickup(const Tank& InEnemy)
 {
 	const float ChanceScale = bTestRun ? 1.0f : CurrentDifficulty().Drops;
 	const std::optional<std::string> Pickup = Drops.Roll(std::string(InEnemy.GetDropTable().View()), model::GameRandom(), ChanceScale);
-	if (!Pickup || !InEnemy.GetVisualNode())
+	if (!Pickup || !InEnemy.GetVisual())
 	{
 		return;
 	}
 	++Session.Drops;
-	SpawnPickup(config_refs::ResolveName(*Pickup).View(), InEnemy.GetVisualNode()->getPosition());
+	SpawnPickup(config_refs::ResolveName(*Pickup).View(), InEnemy.GetPositionVec2());
 }
 
 void GameScene::SpawnCrate(const cocos2d::Vec2& InPosition, const std::string_view InContents)
@@ -1396,7 +1425,7 @@ void GameScene::SpawnCrate(const cocos2d::Vec2& InPosition, const std::string_vi
 		return;
 	}
 	Crate->SetOnKilledCallback([this, InPosition](GameObject& InCrate)
-	{
+		{
 		const Wall* const Box = ObjectCast<Wall>(&InCrate);
 		if (!Box)
 		{
@@ -1418,8 +1447,7 @@ void GameScene::SpawnCrate(const cocos2d::Vec2& InPosition, const std::string_vi
 		if (Pickup)
 		{
 			SpawnPickup(*Pickup, InPosition);
-		}
-	});
+		} });
 }
 
 void GameScene::SpawnPickup(const std::string_view InConfig, const cocos2d::Vec2& InPosition)
@@ -1430,17 +1458,15 @@ void GameScene::SpawnPickup(const std::string_view InConfig, const cocos2d::Vec2
 	if (Dropped)
 	{
 		Dropped->SetOnPicked([this]()
-		{
+			{
 			++Session.DropsPicked;
-			events::Report("pickup.taken");
-		});
+			events::Report("pickup.taken"); });
 		Dropped->SetOnCoins([this](const int InAmount)
-		{
+			{
 			if (!IsCustom())
 			{
 				Session.Coins += ScaleCoins(InAmount);
-			}
-		});
+			} });
 	}
 }
 
@@ -1470,7 +1496,8 @@ void GameScene::Finish(const bool bInWon, const float InDelay)
 
 	cocos2d::Action* const Delayed = cocos2d::Sequence::create(
 		cocos2d::DelayTime::create(InDelay),
-		cocos2d::CallFunc::create([this, bInWon]() { ShowResult(bInWon); }),
+		cocos2d::CallFunc::create([this, bInWon]()
+			{ ShowResult(bInWon); }),
 		nullptr);
 	Delayed->setTag(ResultActionTag);
 	runAction(Delayed);
@@ -1526,7 +1553,7 @@ void GameScene::ShowResult(const bool bInWon)
 		ModeBest = std::max(ModeBest, Session.Score);
 		AchievementManager& Achievements = GameContext::Get<AchievementManager>();
 		for (const auto& Count : { std::make_pair(counters::Kills, Session.Kills), std::make_pair(counters::LevelsWon, bInWon ? 1 : 0),
-			std::make_pair(counters::PerfectLevels, bInWon && !bPlayerHurt ? 1 : 0), std::make_pair(counters::CoinsEarned, Session.Coins) })
+				 std::make_pair(counters::PerfectLevels, bInWon && !bPlayerHurt ? 1 : 0), std::make_pair(counters::CoinsEarned, Session.Coins) })
 		{
 			for (const std::string& Id : Achievements.AddToCounter(Count.first, Count.second))
 			{
@@ -1541,7 +1568,7 @@ void GameScene::ShowResult(const bool bInWon)
 
 	std::string Message = bInWon ? "" : Text(LoseReasonKey) + "\n";
 	Message += Text("RESULT_KILLS") + ": " + std::to_string(Session.Defeated) + "/" + std::to_string(Session.TotalEnemies)
-		+ "\n" + Text("RESULT_SCORE") + ": " + std::to_string(Session.Score);
+			   + "\n" + Text("RESULT_SCORE") + ": " + std::to_string(Session.Score);
 	if (!IsCustom() || (IsCampaignLevel() && bInWon))
 	{
 		Message += "\n" + Text("RESULT_COINS") + ": " + std::to_string(Session.Coins);
@@ -1557,7 +1584,7 @@ void GameScene::ShowResult(const bool bInWon)
 	if (Deaths > 0)
 	{
 		Message += "\n\n" + Text("RESULT_DAMAGED") + ": " + std::to_string(static_cast<int>(std::lround(Penalty.GetHealthShare(Deaths) * 100))) + "%"
-			+ "\n" + Text("RESULT_REPAIR_COST") + ": " + std::to_string(RepairCost);
+				   + "\n" + Text("RESULT_REPAIR_COST") + ": " + std::to_string(RepairCost);
 	}
 
 	const bool bHasNext = IsCampaignLevel() ? bCampaignHasNext : (!IsCustom() && bInWon && LevelIndex + 1 < LevelLoader::GetBuiltinCount());
@@ -1570,13 +1597,13 @@ void GameScene::ShowResult(const bool bInWon)
 	if (bCanRepair)
 	{
 		CurrentButtons.PushBack({ Text("RESULT_REPAIR") + "  " + std::to_string(RepairCost), [this, RepairCost]()
-		{
-			auto& CurrentProfile = GameContext::Get<ProfileManager>().Get();
-			CurrentProfile.Coins -= RepairCost;
-			CurrentProfile.LevelDeaths.Remove(LevelIndex);
-			GameContext::Get<ProfileManager>().Save();
-			Restart();
-		} });
+			{
+				auto& CurrentProfile = GameContext::Get<ProfileManager>().Get();
+				CurrentProfile.Coins -= RepairCost;
+				CurrentProfile.LevelDeaths.Remove(LevelIndex);
+				GameContext::Get<ProfileManager>().Save();
+				Restart();
+			} });
 	}
 	if (bHasNext)
 	{
@@ -1584,19 +1611,22 @@ void GameScene::ShowResult(const bool bInWon)
 		const std::string CampaignId = Campaign.Id;
 		const int NextPosition = Campaign.Position + 1;
 		CurrentButtons.PushBack({ Text("RESULT_NEXT"), [CurrentNext, CampaignId, NextPosition]()
-		{
-			SwitchScene(CampaignId.empty() ? GameScene::CreateScene(CurrentNext) : GameScene::CreateCampaignScene(CampaignId, NextPosition));
-		} });
+			{
+				SwitchScene(CampaignId.empty() ? GameScene::CreateScene(CurrentNext) : GameScene::CreateCampaignScene(CampaignId, NextPosition));
+			} });
 	}
 	else
 	{
-		CurrentButtons.PushBack({ Text("RESULT_RETRY"), [this]() { Restart(); } });
+		CurrentButtons.PushBack({ Text("RESULT_RETRY"), [this]()
+			{ Restart(); } });
 	}
 	if (!IsCustom())
 	{
-		CurrentButtons.PushBack({ Text("RESULT_UPGRADES"), []() { SwitchScene(UpgradesScene::CreateScene()); } });
+		CurrentButtons.PushBack({ Text("RESULT_UPGRADES"), []()
+			{ SwitchScene(UpgradesScene::CreateScene()); } });
 	}
-	CurrentButtons.PushBack({ Text(OpenedFrom == Origin::Editor ? "EDITOR_TITLE" : "PAUSE_MENU"), [this]() { Leave(); } });
+	CurrentButtons.PushBack({ Text(OpenedFrom == Origin::Editor ? "EDITOR_TITLE" : "PAUSE_MENU"), [this]()
+		{ Leave(); } });
 
 	addChild(widgets::Overlay::create(Text(bInWon ? "RESULT_WIN" : "RESULT_LOSE"), Message, CurrentButtons), ZOverlay);
 }
@@ -1646,14 +1676,20 @@ void GameScene::ShowPauseMenu()
 	HidePauseLayers();
 	MenuBindings Bindings;
 	Bindings.Conditions = {
-		{ "from_editor", [this]() { return OpenedFrom == Origin::Editor; } },
-		{ "from_menu", [this]() { return OpenedFrom != Origin::Editor; } }
+		{ "from_editor", [this]()
+			{ return OpenedFrom == Origin::Editor; } },
+		{ "from_menu", [this]()
+			{ return OpenedFrom != Origin::Editor; } }
 	};
 	Bindings.Actions = {
-		{ "resume", [this]() { SetPaused(false); } },
-		{ "options", [this]() { ShowOptions(); } },
-		{ "restart", [this]() { Restart(); } },
-		{ "leave", [this]() { Leave(); } }
+		{ "resume", [this]()
+			{ SetPaused(false); } },
+		{ "options", [this]()
+			{ ShowOptions(); } },
+		{ "restart", [this]()
+			{ Restart(); } },
+		{ "leave", [this]()
+			{ Leave(); } }
 	};
 	Bindings.Slots["extra_pause"] = ExtraPauseButtons;
 	PauseOverlay = widgets::Overlay::CreateFromMenu(ids::menus::Pause, Bindings);
@@ -1665,7 +1701,9 @@ void GameScene::ShowOptions()
 {
 	HidePauseLayers();
 	OptionsOverlay = widgets::Overlay::CreateEmpty();
-	OptionsOverlay->addChild(SettingsPanel::create(SettingsPanel::Place::Level, [this]() { ShowPauseMenu(); }, [this]() { ShowOptions(); }));
+	OptionsOverlay->addChild(SettingsPanel::create(SettingsPanel::Place::Level, [this]()
+		{ ShowPauseMenu(); }, [this]()
+		{ ShowOptions(); }));
 	OptionsOverlay->addChild(widgets::CreateControlHints(true), 1);
 	addChild(OptionsOverlay, ZOverlay);
 	GameContext::Get<HoverManager>().PushModal(OptionsOverlay);

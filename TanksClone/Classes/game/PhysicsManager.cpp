@@ -11,25 +11,25 @@ void PhysicsManager::Listen(const model::BodyId InBody, IBodyListener* const InL
 	Listeners.PushBack({ InBody, InListener });
 }
 
-void PhysicsManager::Bind(const model::BodyId InBody, const model::FPhysicsHandle InObject)
+void PhysicsManager::Bind(const model::BodyId InBody, PhysicsObject* const InObject)
 {
 	while (Objects.Size() <= InBody.Value)
 	{
-		Objects.PushBack(model::FPhysicsHandle{});
+		Objects.PushBack(nullptr);
 	}
 	Objects[InBody.Value] = InObject;
 }
 
-model::FPhysicsHandle PhysicsManager::FindObject(const model::BodyId InBody) const
+PhysicsObject* PhysicsManager::FindObject(const model::BodyId InBody) const
 {
-	return InBody.Value < Objects.Size() ? Objects[InBody.Value] : model::FPhysicsHandle{};
+	return InBody.Value < Objects.Size() ? Objects[InBody.Value] : nullptr;
 }
 
 void PhysicsManager::Forget(const model::BodyId InBody)
 {
 	if (InBody.Value < Objects.Size())
 	{
-		Objects[InBody.Value].Reset();
+		Objects[InBody.Value] = nullptr;
 	}
 	for (size_t Index = 0; Index < Listeners.Size(); ++Index)
 	{
@@ -49,12 +49,11 @@ void PhysicsManager::SyncBodies()
 	}
 	SyncedFrame = Frame;
 	GameContext::Get<ObjectsFactory>().ForEachObject<PhysicsObject>([](PhysicsObject& InObject)
-	{
-		if (!InObject.IsDestroying() && InObject.GetVisualNode())
+		{
+		if (!InObject.IsDestroying() && InObject.GetVisual())
 		{
 			InObject.SyncBody();
-		}
-	});
+		} });
 }
 
 void PhysicsManager::Pump()
@@ -69,8 +68,7 @@ void PhysicsManager::Pump()
 	{
 		bPumpAgain = false;
 		World.DrainEvents(*this);
-	}
-	while (bPumpAgain);
+	} while (bPumpAgain);
 	bPumping = false;
 }
 

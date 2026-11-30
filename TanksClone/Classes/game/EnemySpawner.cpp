@@ -100,35 +100,35 @@ void EnemySpawner::Update(const float InDelta)
 
 	switch (CurrentState)
 	{
-		case State::Delay:
-			if (Timer >= CurrentWave.Delay)
-			{
-				StartWave();
-			}
-			break;
+	case State::Delay:
+		if (Timer >= CurrentWave.Delay)
+		{
+			StartWave();
+		}
+		break;
 
-		case State::Spawning:
-			if (Queue.IsEmpty() && Pending == 0)
-			{
-				CurrentState = State::WaitClear;
-			}
-			else if (Timer >= CurrentWave.Interval && !Queue.IsEmpty() && CountAliveEnemies() + Pending < CurrentWave.MaxAlive)
-			{
-				TrySpawnNext();
-			}
-			break;
+	case State::Spawning:
+		if (Queue.IsEmpty() && Pending == 0)
+		{
+			CurrentState = State::WaitClear;
+		}
+		else if (Timer >= CurrentWave.Interval && !Queue.IsEmpty() && CountAliveEnemies() + Pending < CurrentWave.MaxAlive)
+		{
+			TrySpawnNext();
+		}
+		break;
 
-		case State::WaitClear:
-			if (CountAliveEnemies() == 0 && Pending == 0)
-			{
-				++WaveIndex;
-				Timer = 0.0f;
-				CurrentState = WaveIndex < Level.Waves.Size() ? State::Delay : State::Done;
-			}
-			break;
+	case State::WaitClear:
+		if (CountAliveEnemies() == 0 && Pending == 0)
+		{
+			++WaveIndex;
+			Timer = 0.0f;
+			CurrentState = WaveIndex < Level.Waves.Size() ? State::Delay : State::Done;
+		}
+		break;
 
-		default:
-			break;
+	default:
+		break;
 	}
 }
 
@@ -183,7 +183,8 @@ void EnemySpawner::TrySpawnNext()
 		effects::SpawnFlash(World, Point);
 		World->runAction(cocos2d::Sequence::create(
 			cocos2d::DelayTime::create(FlashDuration),
-			cocos2d::CallFunc::create([this, Point, EnemyId, CurrentSpawner]() { FinishSpawn(Point, EnemyId, CurrentSpawner); }),
+			cocos2d::CallFunc::create([this, Point, EnemyId, CurrentSpawner]()
+				{ FinishSpawn(Point, EnemyId, CurrentSpawner); }),
 			nullptr));
 		return;
 	}
@@ -222,12 +223,11 @@ int EnemySpawner::CountAliveEnemies() const
 {
 	int CurrentCount = 0;
 	GameContext::Get<ObjectsFactory>().ForEachObject<Tank>([&CurrentCount](Tank& InObject)
-	{
+		{
 		if (InObject.GetTeam() == ETeam::Enemy && !InObject.IsDestroying())
 		{
 			++CurrentCount;
-		}
-	});
+		} });
 	return CurrentCount;
 }
 
@@ -236,10 +236,8 @@ bool EnemySpawner::IsFree(const cocos2d::Vec2& InPoint) const
 	const float Side = TileSize - 2 * FreeAreaMargin;
 	const cocos2d::Rect Area(InPoint.x - Side / 2, InPoint.y - Side / 2, Side, Side);
 	return !GameContext::Get<ObjectsFactory>().FindObjectIf<PhysicsObject>([&Area](PhysicsObject& InObject)
-	{
-		return !InObject.IsPassable() && InObject.GetVisualNode()
-			&& Area.intersectsRect(InObject.GetCollisionRect());
-	});
+		{ return !InObject.IsPassable() && InObject.GetVisual()
+				 && Area.intersectsRect(InObject.GetCollisionRect()); });
 }
 
 void EnemySpawner::SpawnAt(const cocos2d::Vec2& InPoint, std::string_view InEnemyId)

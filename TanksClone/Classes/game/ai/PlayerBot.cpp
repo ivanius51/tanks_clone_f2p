@@ -14,12 +14,13 @@ namespace
 	Tank* FindDrivablePlayer()
 	{
 		Tank* Player = AiQueries::FindPlayer();
-		return Player && Player->GetVisualNode() ? Player : nullptr;
+		return Player && Player->GetVisual() ? Player : nullptr;
 	}
 
 	cocos2d::Vec2 PositionOf(const Tank& InTank)
 	{
-		return InTank.GetVisualNode()->getPosition();
+		const model::Vec2f Position = InTank.GetPosition();
+		return cocos2d::Vec2(Position.X, Position.Y);
 	}
 
 	cocos2d::Vec2 AxisTowards(const cocos2d::Vec2& InDelta, const bool bInVertical)
@@ -125,8 +126,8 @@ void PlayerBot::Think()
 
 	const Tank* Enemy = AiQueries::FindNearestEnemy(PositionOf(*Player));
 	const ECommandType Move = Enemy
-		? ChooseMoveTowards(*Player, PositionOf(*Enemy) - PositionOf(*Player))
-		: ChooseMoveWithoutEnemies(*Player);
+								  ? ChooseMoveTowards(*Player, PositionOf(*Enemy) - PositionOf(*Player))
+								  : ChooseMoveWithoutEnemies(*Player);
 	GiveMove(*Player, Move);
 }
 
@@ -159,8 +160,8 @@ ECommandType PlayerBot::ChooseMoveTowards(const Tank& InPlayer, const cocos2d::V
 		return ECommandType::Stop;
 	}
 	return bLinedUpVertically
-		? (InDelta.y > 0.0f ? ECommandType::MoveForward : ECommandType::MoveBack)
-		: (InDelta.x > 0.0f ? ECommandType::MoveRight : ECommandType::MoveLeft);
+			   ? (InDelta.y > 0.0f ? ECommandType::MoveForward : ECommandType::MoveBack)
+			   : (InDelta.x > 0.0f ? ECommandType::MoveRight : ECommandType::MoveLeft);
 }
 
 void PlayerBot::GiveMove(Tank& InPlayer, const ECommandType InMove)

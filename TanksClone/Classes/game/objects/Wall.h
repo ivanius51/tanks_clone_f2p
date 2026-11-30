@@ -2,6 +2,7 @@
 
 #include <memory>
 
+#include "2d/CCSprite.h"
 #include "game/PhysicsManager.h"
 #include "game/objects/PhysicsObject.h"
 #include "model/TileMergeSettings.h"
@@ -15,8 +16,8 @@ class TileMergeView;
 
 namespace game
 {
-	class Wall;
-	using FWallHandle = THandle<Wall>;
+class Wall;
+using FWallHandle = THandle<Wall>;
 /**
  * A block of the map made of sub-cells (CellGrid). Bullets chip cells away from the side they hit;
  * tanks and bullets collide only with the cells that still stand, so a chipped wall can be driven through.

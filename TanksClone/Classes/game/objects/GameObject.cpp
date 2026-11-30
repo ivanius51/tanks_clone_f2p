@@ -2,12 +2,11 @@
 
 #include <utility>
 
+#include "cocos2d.h"
+
 namespace game
 {
-GameObject::GameObject()
-{
-	SetVisual(&Visual);
-}
+GameObject::GameObject() = default;
 
 GameObject::~GameObject()
 {
@@ -31,9 +30,36 @@ void GameObject::SetOnKilledCallback(const TFunction<void(GameObject&)>& InOnKil
 
 void GameObject::SetVisualNode(cocos2d::Node* const InVisualNode)
 {
-	Visual.Attach(InVisualNode, [this]()
-		{ OnVisualDetached(); });
+	Visual.Attach(InVisualNode);
+	if (InVisualNode)
+	{
+		const cocos2d::Vec2 NodePosition = InVisualNode->getPosition();
+		GetModel().SetPosition(model::Vec2f(NodePosition.x, NodePosition.y));
+		GetModel().SetRotation(InVisualNode->getRotation());
+	}
 	SetVisual(InVisualNode ? &Visual : nullptr);
+}
+
+model::Vec2f GameObject::GetPosition() const
+{
+	const cocos2d::Node* const CurrentNode = Visual.GetNode();
+	if (!CurrentNode)
+	{
+		return viewmodel::GameObjectState::GetPosition();
+	}
+	return model::Vec2f(CurrentNode->getPositionX(), CurrentNode->getPositionY());
+}
+
+float GameObject::GetRotation() const
+{
+	const cocos2d::Node* const CurrentNode = Visual.GetNode();
+	return CurrentNode ? CurrentNode->getRotation() : viewmodel::GameObjectState::GetRotation();
+}
+
+cocos2d::Vec2 GameObject::GetPositionVec2() const
+{
+	const model::Vec2f Position = GetPosition();
+	return cocos2d::Vec2(Position.X, Position.Y);
 }
 
 void GameObject::OnDestroy()

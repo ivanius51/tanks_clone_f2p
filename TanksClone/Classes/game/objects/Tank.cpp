@@ -46,7 +46,7 @@ namespace
 		static const TankTilt Tilt(TankTiltSettings::Load());
 		return Tilt;
 	}
-		constexpr float ShieldRadius = 25.0f; // in sprite pixels (the sprite is 32x32)
+	constexpr float ShieldRadius = 25.0f; // in sprite pixels (the sprite is 32x32)
 	constexpr float ShieldHitTime = 0.25f;
 	constexpr float ShieldHitScale = 1.3f;
 }
@@ -494,7 +494,7 @@ bool Tank::SpawnVolley(const WeaponDef& InWeapon)
 	if (InWeapon.bLobbed)
 	{
 		Overrides.InsertOrAssign("lob_distance", model::JsonValue(static_cast<double>(model::LobFlight::ChooseDistance(FindFoeAhead() - MuzzleDistance,
-			InWeapon.LobMinTiles * TileSize, InWeapon.LobMaxTiles * TileSize))));
+													 InWeapon.LobMinTiles * TileSize, InWeapon.LobMaxTiles * TileSize))));
 	}
 
 	bool bSpawned = false;
@@ -526,8 +526,8 @@ bool Tank::SpawnVolley(const WeaponDef& InWeapon)
 		Flash.Delay = InWeapon.FlashSmokeDelay;
 		DepthLook& Depth = GameContext::Get<DepthLook>();
 		const cocos2d::Vec2 FlashPoint = Depth.IsTiltEnabled()
-			? GetTilt().ScreenMuzzle(*static_cast<cocos2d::Sprite*>(CurrentVisualNode), Muzzle, Depth.GetSettings(), TileSize)
-			: Muzzle;
+											 ? GetTilt().ScreenMuzzle(*static_cast<cocos2d::Sprite*>(CurrentVisualNode), Muzzle, Depth.GetSettings(), TileSize)
+											 : Muzzle;
 		GetLook().OnShot(*this, FlashPoint, CurrentDirection, Flash);
 		GameContext::Get<AudioManager>().Play(InWeapon.FireSound);
 	}
@@ -536,7 +536,7 @@ bool Tank::SpawnVolley(const WeaponDef& InWeapon)
 
 bool Tank::FireExtra(const WeaponDef& InWeapon)
 {
-	if (IsDestroying() || !GetVisualNode() || !GetVisualNode()->getParent())
+	if (IsDestroying() || !GetVisual() || !GetVisualNode()->getParent())
 	{
 		return false;
 	}
@@ -545,23 +545,22 @@ bool Tank::FireExtra(const WeaponDef& InWeapon)
 
 float Tank::FindFoeAhead() const
 {
-	const cocos2d::Vec2 Origin = GetVisualNode()->getPosition();
+	const cocos2d::Vec2 Origin = GetPositionVec2();
 	const cocos2d::Vec2& Ahead = GetDirection();
 	float Nearest = 0.0f;
 	GameContext::Get<ObjectsFactory>().ForEachObject<Tank>([&](Tank& InOther)
-	{
-		if (&InOther == this || InOther.IsDestroying() || !InOther.GetVisualNode()
+		{
+		if (&InOther == this || InOther.IsDestroying() || !InOther.GetVisual()
 			|| InOther.GetTeam() == GetTeam() || InOther.GetTeam() == ETeam::Neutral)
 		{
 			return;
 		}
-		const cocos2d::Vec2 Offset = InOther.GetVisualNode()->getPosition() - Origin;
+		const cocos2d::Vec2 Offset = InOther.GetPositionVec2() - Origin;
 		const float Along = Offset.dot(Ahead);
 		if (Along > 0.0f && std::fabs(Offset.cross(Ahead)) <= TileSize && (Nearest <= 0.0f || Along < Nearest))
 		{
 			Nearest = Along;
-		}
-	});
+		} });
 	return Nearest;
 }
 
@@ -576,7 +575,7 @@ void Tank::UpdateBurst(const float InDelta)
 	{
 		return;
 	}
-	if (BurstWeapon != ActiveWeapon || IsDestroying() || !GetVisualNode() || !GetVisualNode()->getParent())
+	if (BurstWeapon != ActiveWeapon || IsDestroying() || !GetVisual() || !GetVisualNode()->getParent())
 	{
 		BurstLeft = 0;
 		return;
@@ -588,7 +587,8 @@ void Tank::UpdateBurst(const float InDelta)
 
 bool Tank::UnlockWeapon(const std::string_view InWeaponId)
 {
-	const auto Found = std::find_if(LockedWeapons.begin(), LockedWeapons.end(), [InWeaponId](const WeaponDef& InWeapon) { return InWeapon.Id == InWeaponId; });
+	const auto Found = std::find_if(LockedWeapons.begin(), LockedWeapons.end(), [InWeaponId](const WeaponDef& InWeapon)
+		{ return InWeapon.Id == InWeaponId; });
 	if (Found == LockedWeapons.end())
 	{
 		return false;
@@ -836,7 +836,8 @@ void Tank::ApplyDamageFrom(const int InDamage, const ETeam InSource, const cocos
 		return;
 	}
 	events::Report("tank.hit");
-	events::Report(Side == model::ShotSide::Front ? "tank.hit.front" : Side == model::ShotSide::Back ? "tank.hit.back" : "tank.hit.side");
+	events::Report(Side == model::ShotSide::Front ? "tank.hit.front" : Side == model::ShotSide::Back ? "tank.hit.back"
+																									 : "tank.hit.side");
 	if (GetTeam() == ETeam::Player)
 	{
 		events::Report("player.hit");
@@ -864,25 +865,25 @@ void Tank::OnCommandReceived(const GameCommand& InCommand)
 {
 	switch (InCommand.GetType())
 	{
-		case ECommandType::Shoot:
-			Shoot();
-			break;
-		case ECommandType::StartFiring:
-			SetTriggerHeld(true);
-			Shoot();
-			break;
-		case ECommandType::StopFiring:
-			SetTriggerHeld(false);
-			break;
-		case ECommandType::UseAbility:
-			UseSecondaryAbility();
-			break;
-		case ECommandType::SwitchWeapon:
-			SwitchWeapon();
-			break;
-		default:
-			MovableObject::OnCommandReceived(InCommand);
-			break;
+	case ECommandType::Shoot:
+		Shoot();
+		break;
+	case ECommandType::StartFiring:
+		SetTriggerHeld(true);
+		Shoot();
+		break;
+	case ECommandType::StopFiring:
+		SetTriggerHeld(false);
+		break;
+	case ECommandType::UseAbility:
+		UseSecondaryAbility();
+		break;
+	case ECommandType::SwitchWeapon:
+		SwitchWeapon();
+		break;
+	default:
+		MovableObject::OnCommandReceived(InCommand);
+		break;
 	}
 }
 
@@ -894,13 +895,13 @@ bool Tank::IsBlockedByGround(const cocos2d::Vec2& InPosition) const
 		const model::GroundEffect Effect = Ground.GetEffectAt(InX, InY);
 		return Effect.bBlocksMovement && !Buffs.Has(Effect.PassBuff.View());
 	};
-	const cocos2d::Vec2 Current = GetVisualNode() ? GetVisualNode()->getPosition() : InPosition;
+	const cocos2d::Vec2 Current = GetVisual() ? GetPositionVec2() : InPosition;
 	return IsBlockedAt(InPosition.x, InPosition.y) && !IsBlockedAt(Current.x, Current.y);
 }
 
 void Tank::UpdateGround()
 {
-	const cocos2d::Vec2 Position = GetVisualNode() ? GetVisualNode()->getPosition() : cocos2d::Vec2::ZERO;
+	const cocos2d::Vec2 Position = GetVisual() ? GetPositionVec2() : cocos2d::Vec2::ZERO;
 	const model::GroundEffect Effect = GameContext::Get<GroundManager>().GetEffectAt(Position.x, Position.y);
 	bOnMarklessGround = !Effect.bLeavesMarks;
 	if (Effect.SpeedScale != GroundSpeedScale)

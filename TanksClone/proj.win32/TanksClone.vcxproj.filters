@@ -1,1526 +1,3056 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
-<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+﻿<?xml version='1.0' encoding='utf-8'?>
+<ns0:Project xmlns="http://microsoft.com" xmlns:ns0="http://schemas.microsoft.com/developer/msbuild/2003" ToolsVersion="4.0">
+  <ns0:ItemGroup>
+    <ns0:Filter Include="Classes\platform\win32">
+      <ns0:UniqueIdentifier>{11469df6-db26-4298-88d7-68a6b7f8d4e5}</ns0:UniqueIdentifier>
+    </ns0:Filter>
+    <ns0:Filter Include="src\platform\cocos">
+      <ns0:UniqueIdentifier>{7c1f6e2a-0012-4b1d-9a55-0d6f3b2c007e}</ns0:UniqueIdentifier>
+    </ns0:Filter>
+    <ns0:Filter Include="src\Structs">
+      <ns0:UniqueIdentifier>{7c1f6e2a-0099-4b1d-9a55-0d6f3b2c0099}</ns0:UniqueIdentifier>
+    </ns0:Filter>
+    <ns0:Filter Include="src\platform">
+      <ns0:UniqueIdentifier>{7c1f6e2a-000c-4b1d-9a55-0d6f3b2c0054}</ns0:UniqueIdentifier>
+    </ns0:Filter>
+    <ns0:Filter Include="src\viewmodel">
+      <ns0:UniqueIdentifier>{7c1f6e2a-0013-4b1d-9a55-0d6f3b2c0080}</ns0:UniqueIdentifier>
+    </ns0:Filter>
+    <ns0:Filter Include="src\view\cocos">
+      <ns0:UniqueIdentifier>{7c1f6e2a-0014-4b1d-9a55-0d6f3b2c0081}</ns0:UniqueIdentifier>
+    </ns0:Filter>
+    <ns0:Filter Include="src\ports">
+      <ns0:UniqueIdentifier>{7c1f6e2a-0009-4b1d-9a55-0d6f3b2c003f}</ns0:UniqueIdentifier>
+    </ns0:Filter>
+    <ns0:Filter Include="win32">
+      <ns0:UniqueIdentifier>{84a8ebd7-7cf0-47f6-b75e-d441df67da40}</ns0:UniqueIdentifier>
+    </ns0:Filter>
+    <ns0:Filter Include="resource">
+      <ns0:UniqueIdentifier>{715254bc-d70b-4ec5-bf29-467dd3ace079}</ns0:UniqueIdentifier>
+    </ns0:Filter>
+    <ns0:Filter Include="src">
+      <ns0:UniqueIdentifier>{bb6c862e-70e9-49d9-81b7-3829a6f50471}</ns0:UniqueIdentifier>
+    </ns0:Filter>
+    <ns0:Filter Include="src\Scenes">
+      <ns0:UniqueIdentifier>{01101473-dbbb-4942-b543-9ab5033d178e}</ns0:UniqueIdentifier>
+    </ns0:Filter>
+    <ns0:Filter Include="src\Base">
+      <ns0:UniqueIdentifier>{0d14ef65-0947-475c-b675-c9afd9d23d62}</ns0:UniqueIdentifier>
+    </ns0:Filter>
+    <ns0:Filter Include="src\GameObjects">
+      <ns0:UniqueIdentifier>{bb549b54-d1ac-438e-b448-68536a3145e7}</ns0:UniqueIdentifier>
+    </ns0:Filter>
+    <ns0:Filter Include="src\GameObjects\Vehicles">
+      <ns0:UniqueIdentifier>{4c67452e-66ba-48e3-9e00-b9f04ef12349}</ns0:UniqueIdentifier>
+    </ns0:Filter>
+    <ns0:Filter Include="src\Managers">
+      <ns0:UniqueIdentifier>{4c8ff910-cc99-406e-b460-a549c0a0bd7f}</ns0:UniqueIdentifier>
+    </ns0:Filter>
+  </ns0:ItemGroup>
+  <ns0:ItemGroup>
+    <ns0:ClCompile Include="..\Classes\viewmodel\SplashStyle.cpp">
+      <ns0:Filter>src\viewmodel</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\scenes\FadeTransition.cpp">
+      <ns0:Filter>src\scenes</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\scenes\SceneUtils.cpp">
+      <ns0:Filter>src\scenes</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\services\UiStyle.cpp">
+      <ns0:Filter>src\services</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\viewmodel\EditorStyle.cpp">
+      <ns0:Filter>src\viewmodel</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\viewmodel\HudLayout.cpp">
+      <ns0:Filter>src\viewmodel</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\viewmodel\MenuLayout.cpp">
+      <ns0:Filter>src\viewmodel</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\viewmodel\WidgetStyle.cpp">
+      <ns0:Filter>src\viewmodel</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\ui\ActionListener.cpp">
+      <ns0:Filter>src\ui</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\services\InputManager.cpp">
+      <ns0:Filter>src\services</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\services\HoverManager.cpp">
+      <ns0:Filter>src\services</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\model\InputContextStack.cpp">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\model\InputBindings.cpp">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\model\InputTypes.cpp">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\game\PlayerInputController.cpp">
+      <ns0:Filter>src\game</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\platform\SplashWindow.cpp">
+      <ns0:Filter>src\platform\cocos</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\ui\ScreenFit.cpp">
+      <ns0:Filter>src\ui</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\model\ScreenLayout.cpp">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\model\WidgetLayout.cpp">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\viewmodel\WidgetDef.cpp">
+      <ns0:Filter>src\viewmodel</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\viewmodel\WidgetEditSession.cpp">
+      <ns0:Filter>src\viewmodel</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\viewmodel\ViewDef.cpp">
+      <ns0:Filter>src\viewmodel</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\viewmodel\MenuEditSession.cpp">
+      <ns0:Filter>src\viewmodel</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\viewmodel\MenuDef.cpp">
+      <ns0:Filter>src\viewmodel</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\viewmodel\GameObjectState.cpp">
+      <ns0:Filter>src\viewmodel</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\ui\GradientDraw.cpp">
+      <ns0:Filter>src\ui</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\services\TankCondition.cpp">
+      <ns0:Filter>src\services</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\game\TankStateScript.cpp">
+      <ns0:Filter>src\game</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\ui\LayoutWidget.cpp">
+      <ns0:Filter>src\ui</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\ui\WidgetFactory.cpp">
+      <ns0:Filter>src\ui</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\ui\MenuBuilder.cpp">
+      <ns0:Filter>src\ui</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\model\TextSize.cpp">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\ui\SettingsPanel.cpp">
+      <ns0:Filter>src\ui</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="main.cpp">
+      <ns0:Filter>win32</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\Pch.cpp">
+      <ns0:Filter>src</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\AppDelegate.cpp">
+      <ns0:Filter>src</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\core\ConfigReader.cpp">
+      <ns0:Filter>src\core</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\core\DataConverter.cpp">
+      <ns0:Filter>src\core</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\core\GameContext.cpp">
+      <ns0:Filter>src\core</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\core\GameData.cpp">
+      <ns0:Filter>src\core</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\core\ObjectEnums.cpp">
+      <ns0:Filter>src\core</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\game\ai\AiQueries.cpp">
+      <ns0:Filter>src\game\ai</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\game\ai\AiSettings.cpp">
+      <ns0:Filter>src\game\ai</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\game\ai\PlayerBot.cpp">
+      <ns0:Filter>src\game\ai</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\game\ai\TankAi.cpp">
+      <ns0:Filter>src\game\ai</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\game\CommandsManager.cpp">
+      <ns0:Filter>src\game</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\game\components\Ability.cpp">
+      <ns0:Filter>src\game\components</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\game\components\Buff.cpp">
+      <ns0:Filter>src\game\components</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\game\components\Stats.cpp">
+      <ns0:Filter>src\game\components</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\game\components\StatsLoader.cpp">
+      <ns0:Filter>src\game\components</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\game\Effects.cpp">
+      <ns0:Filter>src\game</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\game\SceneScript.cpp">
+      <ns0:Filter>src\game</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\game\TankLook.cpp">
+      <ns0:Filter>src\game</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\game\ShadowLayer.cpp">
+      <ns0:Filter>src\game</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\game\GradeLayer.cpp">
+      <ns0:Filter>src\game</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\game\GroundShadow.cpp">
+      <ns0:Filter>src\game</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\game\TankTilt.cpp">
+      <ns0:Filter>src\game</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\game\ResourceManifest.cpp">
+      <ns0:Filter>src\game</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\services\AtlasResource.cpp">
+      <ns0:Filter>src\services</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\services\ResourceHolder.cpp">
+      <ns0:Filter>src\services</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\services\ResourceLoadJob.cpp">
+      <ns0:Filter>src\services</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\services\SoundResource.cpp">
+      <ns0:Filter>src\services</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\game\EnemyCatalog.cpp">
+      <ns0:Filter>src\game</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\game\LevelDataLoader.cpp">
+      <ns0:Filter>src\game</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\game\objects\TankLoader.cpp">
+      <ns0:Filter>src\game\objects</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\game\EnemyCatalogLoader.cpp">
+      <ns0:Filter>src\game</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\game\EnemySpawner.cpp">
+      <ns0:Filter>src\game</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\game\GameCommand.cpp">
+      <ns0:Filter>src\game</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\game\LevelLoader.cpp">
+      <ns0:Filter>src\game</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\game\objects\Bonus.cpp">
+      <ns0:Filter>src\game\objects</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\game\objects\Bullet.cpp">
+      <ns0:Filter>src\game\objects</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\game\objects\GameObject.cpp">
+      <ns0:Filter>src\game\objects</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\game\objects\MovableObject.cpp">
+      <ns0:Filter>src\game\objects</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\game\objects\PhysicsObject.cpp">
+      <ns0:Filter>src\game\objects</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\game\objects\Tank.cpp">
+      <ns0:Filter>src\game\objects</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\game\objects\Wall.cpp">
+      <ns0:Filter>src\game\objects</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\view\cocos\CocosObjectVisual.cpp">
+      <ns0:Filter>src\view\cocos</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\game\PhysicsManager.cpp">
+      <ns0:Filter>src\game</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\game\ObjectsFactory.cpp">
+      <ns0:Filter>src\game</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\scenes\EditorScene.cpp">
+      <ns0:Filter>src\scenes</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\scenes\GameScene.cpp">
+      <ns0:Filter>src\scenes</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\scenes\LoadingScene.cpp">
+      <ns0:Filter>src\scenes</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\scenes\MenuScene.cpp">
+      <ns0:Filter>src\scenes</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\scenes\SettingsScene.cpp">
+      <ns0:Filter>src\scenes</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\scenes\WidgetEditorScene.cpp">
+      <ns0:Filter>src\scenes</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\scenes\UpgradesScene.cpp">
+      <ns0:Filter>src\scenes</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\services\AudioManager.cpp">
+      <ns0:Filter>src\services</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\services\MusicManager.cpp">
+      <ns0:Filter>src\services</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\services\DisplaySettings.cpp">
+      <ns0:Filter>src\services</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\services\ProfileManager.cpp">
+      <ns0:Filter>src\services</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\services\GlyphCoverage.cpp">
+      <ns0:Filter>src\services</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\services\StringsManager.cpp">
+      <ns0:Filter>src\services</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\services\AchievementManager.cpp">
+      <ns0:Filter>src\services</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\services\UpgradeManager.cpp">
+      <ns0:Filter>src\services</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\tests\TestFramework.cpp">
+      <ns0:Filter>src\tests</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\tests\CrashTests.cpp">
+      <ns0:Filter>src\tests</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\tests\TestSelection.cpp">
+      <ns0:Filter>src\tests</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\tests\TestRunner.cpp">
+      <ns0:Filter>src\tests</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\tests\EditorLayoutTests.cpp">
+      <ns0:Filter>src\tests</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\tests\EditorLibraryTests.cpp">
+      <ns0:Filter>src\tests</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\tests\EditorToolsTests.cpp">
+      <ns0:Filter>src\tests</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\tests\CollisionTests.cpp">
+      <ns0:Filter>src\tests</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes ests\TileMergeBenchmark.cpp">
+      <ns0:Filter>src	ests</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\tests\TileMergeTests.cpp">
+      <ns0:Filter>src\tests</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\tests\EditorHistoryTests.cpp">
+      <ns0:Filter>src\tests</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\tests\UnitTests.cpp">
+      <ns0:Filter>src\tests</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\ui\Background.cpp">
+      <ns0:Filter>src\ui</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\ui\TileMergeGpu.cpp">
+      <ns0:Filter>src\ui</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\ui\TileMergeView.cpp">
+      <ns0:Filter>src\ui</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\ui\Hud.cpp">
+      <ns0:Filter>src\ui</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\ui\FontAtlasHold.cpp">
+      <ns0:Filter>src\ui</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\ui\Widgets.cpp">
+      <ns0:Filter>src\ui</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\core\JsonConfigNode.cpp">
+      <ns0:Filter>src\core</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\model\JsonValue.cpp">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\model\HoverBook.cpp">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\model\BarMeter.cpp">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\model\RichText.cpp">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\model\Animation.cpp">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\model\GameEvents.cpp">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\model\Scheduler.cpp">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\model\Random.cpp">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\game\ai\AiSettingsLoader.cpp">
+      <ns0:Filter>src\game\ai</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\model\EditorLayout.cpp">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\model\LevelLegend.cpp">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\services\LevelLegendManager.cpp">
+      <ns0:Filter>src\services</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\model\EditorPalette.cpp">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\platform\cocos\CocosAudioOutput.cpp">
+      <ns0:Filter>src\platform\cocos</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\platform\AllocationCounter.cpp">
+      <ns0:Filter>src\platform</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\platform\CrashReporter.cpp">
+      <ns0:Filter>src\platform</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\platform\FileLogSink.cpp">
+      <ns0:Filter>src\platform</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\game\EventReport.cpp">
+      <ns0:Filter>src\game</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\platform\cocos\CocosClockDriver.cpp">
+      <ns0:Filter>src\platform\cocos</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\platform\cocos\CocosStorage.cpp">
+      <ns0:Filter>src\platform\cocos</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\platform\cocos\CocosFrameCapture.cpp">
+      <ns0:Filter>src\platform\cocos</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\platform\FfmpegFrameSink.cpp">
+      <ns0:Filter>src\platform</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\platform\win32\XInputGamepad.cpp">
+      <ns0:Filter>Classes\platform\win32</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\platform\cocos\CocosKeyboardInput.cpp">
+      <ns0:Filter>src\platform\cocos</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\game\PlayerControls.cpp">
+      <ns0:Filter>src\game</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\platform\cocos\LegacyProfile.cpp">
+      <ns0:Filter>src\platform\cocos</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\services\ProfileSerializer.cpp">
+      <ns0:Filter>src\services</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\model\WorkQueue.cpp">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\model\ResourceStatus.cpp">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\model\ResourceTable.cpp">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\services\ConfigRefs.cpp">
+      <ns0:Filter>src\services</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\services\ResourceManager.cpp">
+      <ns0:Filter>src\services</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\model\TileMergeField.cpp">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\model\MergeFieldCache.cpp">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\model\TileMergeBakerCached.cpp">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\model\GraphicsQuality.cpp">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\ui\GraphicsBenchmark.cpp">
+      <ns0:Filter>src\ui</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\model\Profiler.cpp">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\model\TileMergeBaker.cpp">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\model\ViewCamera.cpp">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\model\SceneLight.cpp">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\model\DepthHeights.cpp">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\model\DepthLookSettings.cpp">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\model\PointLights.cpp">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\model\WorldGrade.cpp">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\services\SpriteLight.cpp">
+      <ns0:Filter>src\services</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\services\DepthLook.cpp">
+      <ns0:Filter>src\services</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\model\TileMergeSettings.cpp">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\model\PhysicsWorld.cpp">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\model\PhysicsEvents.cpp">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\model\RenderLayer.cpp">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\ui\RenderOrder.cpp">
+      <ns0:Filter>src\ui</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\model\Collision.cpp">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\model\GridBody.cpp">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\model\CellGrid.cpp">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\model\ChargeState.cpp">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\model\ArcTurn.cpp">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\model\DamageState.cpp">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\model\GameObject.cpp">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\model\PhysicsObject.cpp">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\model\MovableObject.cpp">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\model\GridPath.cpp">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\model\Log.cpp">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\model\MusicDirector.cpp">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\model\EditorDocument.cpp">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\model\EditorCommand.cpp">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\model\MapViewport.cpp">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\model\EditorLibrary.cpp">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\model\EditorTools.cpp">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\model\EditorHistory.cpp">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\model\VisibilityMap.cpp">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\model\CampaignList.cpp">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\model\GroundMap.cpp">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\model\LevelLayers.cpp">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\model\MapCamera.cpp">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\model\CustomLibrary.cpp">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\model\LevelJsonWriter.cpp">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\model\ScriptPlayer.cpp">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\model\ScriptCamera.cpp">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\model\BulletClash.cpp">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\model\ShotSide.cpp">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\model\LobFlight.cpp">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\model\RepairPicker.cpp">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\model\DropTimer.cpp">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\model\AiTactic.cpp">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\model\CampWatch.cpp">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\model\AiFeatureSet.cpp">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\model\AiTactics.cpp">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\model\PhaseTracker.cpp">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\model\CloakCycle.cpp">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\model\TurnState.cpp">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\model\DeathPenalty.cpp">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\model\DropRoller.cpp">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\model\DifficultyBook.cpp">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\services\DifficultyManager.cpp">
+      <ns0:Filter>src\services</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\model\AchievementBook.cpp">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\model\UpgradeTree.cpp">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\model\NodeNavigator.cpp">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\tests\MenuTests.cpp">
+      <ns0:Filter>src\tests</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\tests\AudioTests.cpp">
+      <ns0:Filter>src\tests</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\tests\Showcase.cpp">
+      <ns0:Filter>src\tests</ns0:Filter>
+    </ns0:ClCompile>
+    <ns0:ClCompile Include="..\Classes\tests\Galleries.cpp">
+      <ns0:Filter>src\tests</ns0:Filter>
+    </ns0:ClCompile>
+  </ns0:ItemGroup>
+  <ns0:ItemGroup>
+    <ns0:ClInclude Include="..\Classes\viewmodel\SplashStyle.h">
+      <ns0:Filter>src\viewmodel</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\scenes\FadeTransition.h">
+      <ns0:Filter>src\scenes</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\services\UiStyle.h">
+      <ns0:Filter>src\services</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\viewmodel\EditorStyle.h">
+      <ns0:Filter>src\viewmodel</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\viewmodel\HudLayout.h">
+      <ns0:Filter>src\viewmodel</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\viewmodel\MenuLayout.h">
+      <ns0:Filter>src\viewmodel</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\viewmodel\WidgetStyle.h">
+      <ns0:Filter>src\viewmodel</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\ConfigFields.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\GameObject.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\PhysicsObject.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\MovableObject.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\ui\ActionListener.h">
+      <ns0:Filter>src\ui</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\services\InputManager.h">
+      <ns0:Filter>src\services</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\services\HoverManager.h">
+      <ns0:Filter>src\services</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\InputContextStack.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\InputBindings.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\game\PlayerInputController.h">
+      <ns0:Filter>src\game</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\platform\SplashWindow.h">
+      <ns0:Filter>src\platform\cocos</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\ui\ScreenFit.h">
+      <ns0:Filter>src\ui</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\ScreenLayout.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\WidgetLayout.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\viewmodel\WidgetDef.h">
+      <ns0:Filter>src\viewmodel</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\viewmodel\WidgetEditSession.h">
+      <ns0:Filter>src\viewmodel</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\viewmodel\ViewDef.h">
+      <ns0:Filter>src\viewmodel</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\viewmodel\MenuEditSession.h">
+      <ns0:Filter>src\viewmodel</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\viewmodel\MenuDef.h">
+      <ns0:Filter>src\viewmodel</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\viewmodel\GameObjectState.h">
+      <ns0:Filter>src\viewmodel</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\ports\IObjectVisual.h">
+      <ns0:Filter>src\ports</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\view\cocos\CocosObjectVisual.h">
+      <ns0:Filter>src\view\cocos</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\ui\GradientDraw.h">
+      <ns0:Filter>src\ui</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\Gradient.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\services\TankCondition.h">
+      <ns0:Filter>src\services</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\game\TankStateScript.h">
+      <ns0:Filter>src\game</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\ui\LayoutWidget.h">
+      <ns0:Filter>src\ui</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\ui\WidgetFactory.h">
+      <ns0:Filter>src\ui</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\ui\MenuBuilder.h">
+      <ns0:Filter>src\ui</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\TextSize.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\ui\SettingsPanel.h">
+      <ns0:Filter>src\ui</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="main.h">
+      <ns0:Filter>win32</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\Pch.h">
+      <ns0:Filter>src</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\AppDelegate.h">
+      <ns0:Filter>src</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\core\ConfigReader.h">
+      <ns0:Filter>src\core</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\core\DataConverter.h">
+      <ns0:Filter>src\core</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\core\GameConstants.h">
+      <ns0:Filter>src\core</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\core\GameContext.h">
+      <ns0:Filter>src\core</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\templates\TFunction.h">
+      <ns0:Filter>src\templates</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\Structs\PixelPoint.h">
+      <ns0:Filter>src\Structs</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\templates\TUniquePtr.h">
+      <ns0:Filter>src\templates</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\templates\TRingBuffer.h">
+      <ns0:Filter>src\templates</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\templates\TObjectPool.h">
+      <ns0:Filter>src\templates</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\templates\TSlotMap.h">
+      <ns0:Filter>src\templates</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\templates\TFunctionRef.h">
+      <ns0:Filter>src\templates</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\templates\TStoredString.h">
+      <ns0:Filter>src\templates</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\templates\TManagerSet.h">
+      <ns0:Filter>src\templates</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\templates\TTypeList.h">
+      <ns0:Filter>src\templates</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\templates\TContainers.h">
+      <ns0:Filter>src\templates</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\templates\TTemplateHelper.h">
+      <ns0:Filter>src\templates</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\templates\TRefCountedHandle.h">
+      <ns0:Filter>src\templates</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\core\GameData.h">
+      <ns0:Filter>src\core</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\core\GameSession.h">
+      <ns0:Filter>src\core</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\core\ObjectCast.h">
+      <ns0:Filter>src\core</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\core\ObjectEnums.h">
+      <ns0:Filter>src\core</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\core\ObjectTypes.h">
+      <ns0:Filter>src\core</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\game\ai\AiQueries.h">
+      <ns0:Filter>src\game\ai</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\game\ai\AiSettings.h">
+      <ns0:Filter>src\game\ai</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\game\ai\PlayerBot.h">
+      <ns0:Filter>src\game\ai</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\game\ai\TankAi.h">
+      <ns0:Filter>src\game\ai</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\game\CommandsManager.h">
+      <ns0:Filter>src\game</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\game\components\Ability.h">
+      <ns0:Filter>src\game\components</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\game\components\Buff.h">
+      <ns0:Filter>src\game\components</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\game\components\Stats.h">
+      <ns0:Filter>src\game\components</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\game\components\StatsLoader.h">
+      <ns0:Filter>src\game\components</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\game\Effects.h">
+      <ns0:Filter>src\game</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\game\SceneScript.h">
+      <ns0:Filter>src\game</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\game\TankLook.h">
+      <ns0:Filter>src\game</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\game\ShadowLayer.h">
+      <ns0:Filter>src\game</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\game\GradeLayer.h">
+      <ns0:Filter>src\game</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\game\GroundShadow.h">
+      <ns0:Filter>src\game</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\game\TankTilt.h">
+      <ns0:Filter>src\game</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\game\ResourceManifest.h">
+      <ns0:Filter>src\game</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\services\AtlasResource.h">
+      <ns0:Filter>src\services</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\services\ResourceHolder.h">
+      <ns0:Filter>src\services</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\services\ResourceLoadJob.h">
+      <ns0:Filter>src\services</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\services\ResourceSet.h">
+      <ns0:Filter>src\services</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\services\SoundResource.h">
+      <ns0:Filter>src\services</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\RefCounted.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\core\BuildInfo.h">
+      <ns0:Filter>src\core</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\game\EnemyCatalog.h">
+      <ns0:Filter>src\game</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\game\LevelDataLoader.h">
+      <ns0:Filter>src\game</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\game\objects\TankDef.h">
+      <ns0:Filter>src\game\objects</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\game\objects\TankLoader.h">
+      <ns0:Filter>src\game\objects</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\game\EnemyCatalogLoader.h">
+      <ns0:Filter>src\game</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\game\EnemySpawner.h">
+      <ns0:Filter>src\game</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\game\GameCommand.h">
+      <ns0:Filter>src\game</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\game\LevelLoader.h">
+      <ns0:Filter>src\game</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\game\objects\Bonus.h">
+      <ns0:Filter>src\game\objects</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\game\objects\Bullet.h">
+      <ns0:Filter>src\game\objects</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\game\objects\GameObject.h">
+      <ns0:Filter>src\game\objects</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\game\objects\GameObjectFwd.h">
+      <ns0:Filter>src\game\objects</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\game\objects\MovableObject.h">
+      <ns0:Filter>src\game\objects</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\game\objects\PhysicsObject.h">
+      <ns0:Filter>src\game\objects</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\game\objects\Tank.h">
+      <ns0:Filter>src\game\objects</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\game\objects\Wall.h">
+      <ns0:Filter>src\game\objects</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\game\PhysicsManager.h">
+      <ns0:Filter>src\game</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\game\ObjectsFactory.h">
+      <ns0:Filter>src\game</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\scenes\EditorScene.h">
+      <ns0:Filter>src\scenes</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\scenes\GameScene.h">
+      <ns0:Filter>src\scenes</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\scenes\LoadingScene.h">
+      <ns0:Filter>src\scenes</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\scenes\MenuScene.h">
+      <ns0:Filter>src\scenes</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\scenes\SceneUtils.h">
+      <ns0:Filter>src\scenes</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\scenes\SettingsScene.h">
+      <ns0:Filter>src\scenes</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\scenes\WidgetEditorScene.h">
+      <ns0:Filter>src\scenes</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\scenes\TypedScene.h">
+      <ns0:Filter>src\scenes</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\scenes\UpgradesScene.h">
+      <ns0:Filter>src\scenes</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\services\AudioManager.h">
+      <ns0:Filter>src\services</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\services\MusicManager.h">
+      <ns0:Filter>src\services</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\services\DisplaySettings.h">
+      <ns0:Filter>src\services</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\services\ProfileManager.h">
+      <ns0:Filter>src\services</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\services\GlyphCoverage.h">
+      <ns0:Filter>src\services</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\services\StringsManager.h">
+      <ns0:Filter>src\services</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\services\AchievementManager.h">
+      <ns0:Filter>src\services</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\services\UpgradeManager.h">
+      <ns0:Filter>src\services</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\tests\TestFramework.h">
+      <ns0:Filter>src\tests</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\tests\CrashTests.h">
+      <ns0:Filter>src\tests</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\tests\TestSelection.h">
+      <ns0:Filter>src\tests</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\tests\TestRunner.h">
+      <ns0:Filter>src\tests</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\tests\EditorLayoutTests.h">
+      <ns0:Filter>src\tests</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\tests\EditorLibraryTests.h">
+      <ns0:Filter>src\tests</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\tests\EditorToolsTests.h">
+      <ns0:Filter>src\tests</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\tests\CollisionTests.h">
+      <ns0:Filter>src\tests</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes ests\TileMergeBenchmark.h">
+      <ns0:Filter>src	ests</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\tests\TileMergeTests.h">
+      <ns0:Filter>src\tests</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\tests\EditorHistoryTests.h">
+      <ns0:Filter>src\tests</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\tests\UnitTests.h">
+      <ns0:Filter>src\tests</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\ui\Background.h">
+      <ns0:Filter>src\ui</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\ui\TileMergeGpu.h">
+      <ns0:Filter>src\ui</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\ui\TileMergeShaders.h">
+      <ns0:Filter>src\ui</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\ui\TileMergeView.h">
+      <ns0:Filter>src\ui</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\ui\Hud.h">
+      <ns0:Filter>src\ui</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\ui\FontAtlasHold.h">
+      <ns0:Filter>src\ui</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\ui\Widgets.h">
+      <ns0:Filter>src\ui</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\core\JsonConfigNode.h">
+      <ns0:Filter>src\core</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\ConfigNode.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\JsonValue.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\HoverBook.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\BarMeter.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\RichText.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\Animation.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\Random.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\game\ai\AiSettingsLoader.h">
+      <ns0:Filter>src\game\ai</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\MathTypes.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\ui\CocosConvert.h">
+      <ns0:Filter>src\ui</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\EditorLayout.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\LevelLegend.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\services\LevelLegendManager.h">
+      <ns0:Filter>src\services</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\EditorPalette.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\ports\IAudioOutput.h">
+      <ns0:Filter>src\ports</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\ports\IStorage.h">
+      <ns0:Filter>src\ports</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\ports\IInputSource.h">
+      <ns0:Filter>src\ports</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\InputTypes.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\platform\cocos\CocosAudioOutput.h">
+      <ns0:Filter>src\platform\cocos</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\platform\AllocationCounter.h">
+      <ns0:Filter>src\platform</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\platform\CrashReporter.h">
+      <ns0:Filter>src\platform</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\platform\FileLogSink.h">
+      <ns0:Filter>src\platform</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\ports\ILogSink.h">
+      <ns0:Filter>src\ports</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\game\EventReport.h">
+      <ns0:Filter>src\game</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\platform\cocos\CocosClockDriver.h">
+      <ns0:Filter>src\platform\cocos</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\platform\cocos\CocosStorage.h">
+      <ns0:Filter>src\platform\cocos</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\platform\cocos\CocosFrameCapture.h">
+      <ns0:Filter>src\platform\cocos</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\platform\FfmpegFrameSink.h">
+      <ns0:Filter>src\platform</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\ports\IFrameSink.h">
+      <ns0:Filter>src\ports</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\platform\win32\XInputGamepad.h">
+      <ns0:Filter>Classes\platform\win32</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\platform\cocos\CocosKeyboardInput.h">
+      <ns0:Filter>src\platform\cocos</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\game\PlayerControls.h">
+      <ns0:Filter>src\game</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\platform\cocos\LegacyProfile.h">
+      <ns0:Filter>src\platform\cocos</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\services\ProfileSerializer.h">
+      <ns0:Filter>src\services</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\WorkQueue.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\ResourceId.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\core\ResourceIds.h">
+      <ns0:Filter>src\core</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\ResourceStatus.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\ResourceTable.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\services\ConfigRefs.h">
+      <ns0:Filter>src\services</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\services\ResourceManager.h">
+      <ns0:Filter>src\services</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\TileMergeField.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\MergeFieldCache.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\TileMergeBakerCached.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\IMergeBaker.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\GraphicsQuality.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\ui\GraphicsBenchmark.h">
+      <ns0:Filter>src\ui</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\Profiler.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\TileMergeBaker.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\ViewCamera.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\LightFeatures.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\LightFeatureTable.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\LightControlRules.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\LitClassesWriter.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\LightEditorSpawns.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\SceneLight.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\DepthHeights.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\DepthLookSettings.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\PointLights.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\WorldGrade.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\services\SpriteLight.h">
+      <ns0:Filter>src\services</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\services\DepthLook.h">
+      <ns0:Filter>src\services</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\TileMergeSettings.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\PhysicsWorld.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\PhysicsEvents.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\PhysicsTypes.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\IPhysicsWorld.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\RenderLayer.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\ui\RenderOrder.h">
+      <ns0:Filter>src\ui</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\Collision.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\GridBody.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\CellGrid.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\ChargeState.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\ArcTurn.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\DamageState.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\GridPath.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\Log.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\MusicDirector.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\EditorDocument.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\EditorCommand.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\MapViewport.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\EditorLibrary.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\EditorTools.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\EditorHistory.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\VisibilityMap.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\CampaignList.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\GroundMap.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\services\GroundManager.h">
+      <ns0:Filter>src\services</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\LevelLayers.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\MapCamera.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\CustomLibrary.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\LevelJsonWriter.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\ScriptPlayer.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\ScriptCamera.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\BulletClash.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\ShotSide.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\LobFlight.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\RepairPicker.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\DropTimer.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\ConfigCatalog.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\WeightedTable.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\Countdown.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\Cooldown.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\GameEvents.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\Scheduler.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\SimulationClock.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\AiTactic.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\CampWatch.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\AiFeatureSet.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\AiTactics.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\PhaseTracker.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\CloakCycle.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\TurnState.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\DeathPenalty.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\DropRoller.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\DifficultyBook.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\services\DifficultyManager.h">
+      <ns0:Filter>src\services</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\AchievementBook.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\UpgradeTree.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\model\NodeNavigator.h">
+      <ns0:Filter>src\model</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\game\components\Weapon.h">
+      <ns0:Filter>src\game\components</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\tests\MenuTests.h">
+      <ns0:Filter>src\tests</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\tests\AudioTests.h">
+      <ns0:Filter>src\tests</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\tests\Showcase.h">
+      <ns0:Filter>src\tests</ns0:Filter>
+    </ns0:ClInclude>
+    <ns0:ClInclude Include="..\Classes\tests\Galleries.h">
+      <ns0:Filter>src\tests</ns0:Filter>
+    </ns0:ClInclude>
+  </ns0:ItemGroup>
+  <ns0:ItemGroup>
+    <ns0:ResourceCompile Include="game.rc">
+      <ns0:Filter>resource</ns0:Filter>
+      <ns0:Filter Include="src\templates">
+        <ns0:UniqueIdentifier>{7d1c2b64-93a1-4f0e-8a55-3c2f6e9b1a10}</ns0:UniqueIdentifier>
+      </ns0:Filter>
+      <ns0:Filter Include="src\core">
+        <ns0:UniqueIdentifier>{55ff6bcf-30a6-4e08-b5df-4c6056ee57eb}</ns0:UniqueIdentifier>
+      </ns0:Filter>
+      <ns0:Filter Include="src\game">
+        <ns0:UniqueIdentifier>{e8d808ac-23d0-44d9-9aa7-e6001565bc8d}</ns0:UniqueIdentifier>
+      </ns0:Filter>
+      <ns0:Filter Include="src\game\ai">
+        <ns0:UniqueIdentifier>{c77a3991-d879-46c3-b9c0-1169e45527d2}</ns0:UniqueIdentifier>
+      </ns0:Filter>
+      <ns0:Filter Include="src\game\components">
+        <ns0:UniqueIdentifier>{6b561ebf-a9d8-4929-8f52-7201fde9798a}</ns0:UniqueIdentifier>
+      </ns0:Filter>
+      <ns0:Filter Include="src\game\objects">
+        <ns0:UniqueIdentifier>{a9b2ef37-4a44-4602-afee-182facc09dbf}</ns0:UniqueIdentifier>
+      </ns0:Filter>
+      <ns0:Filter Include="src\scenes">
+        <ns0:UniqueIdentifier>{8b95a60c-86b6-4978-aca8-789a5944d7d4}</ns0:UniqueIdentifier>
+      </ns0:Filter>
+      <ns0:Filter Include="src\services">
+        <ns0:UniqueIdentifier>{feeaff03-54e0-408e-9038-a020c3c460ba}</ns0:UniqueIdentifier>
+      </ns0:Filter>
+      <ns0:Filter Include="src\ui">
+        <ns0:UniqueIdentifier>{d4f0a2d2-6bb5-45e2-86da-6318eeb7dabd}</ns0:UniqueIdentifier>
+      </ns0:Filter>
+      <ns0:Filter Include="src\tests">
+        <ns0:UniqueIdentifier>{aefc66e4-9e0e-4dae-877b-9ebe64ada335}</ns0:UniqueIdentifier>
+      </ns0:Filter>
+      <ns0:Filter Include="src\model">
+        <ns0:UniqueIdentifier>{11aedf07-2681-4c9f-8f44-95a5fb267e78}</ns0:UniqueIdentifier>
+      </ns0:Filter>
+    </ns0:ResourceCompile>
+  </ns0:ItemGroup>
   <ItemGroup>
+    <Filter Include="Classes">
+      <UniqueIdentifier>{8d9249d7-cbf5-40a8-bb8a-660879d05b97}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Classes\Structs">
+      <UniqueIdentifier>{241166e2-e36c-40e7-a0f7-ba8d21fcca98}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Classes\core">
+      <UniqueIdentifier>{80d341e9-6fba-4e0e-b70b-b9b1c5ea0eb8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Classes\game">
+      <UniqueIdentifier>{3cab276b-7021-4f3a-b10e-9f0187d85d0f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Classes\game\ai">
+      <UniqueIdentifier>{88630442-82d4-4618-934f-51ca9e43c15d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Classes\game\components">
+      <UniqueIdentifier>{bad67c45-ecc9-4a07-97fa-11cc1a4bfcb4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Classes\game\objects">
+      <UniqueIdentifier>{2818db99-fb5a-4fcc-ab35-f77a5dd8a800}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Classes\model">
+      <UniqueIdentifier>{af383d68-30c1-444a-9799-5770b7a95c88}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Classes\platform">
+      <UniqueIdentifier>{15147725-151c-43a3-a428-31128c062661}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Classes\platform\cocos">
+      <UniqueIdentifier>{b256cde1-0b83-4e42-8df1-1213b78e8624}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Classes\platform\win32">
-      <UniqueIdentifier>{11469df6-db26-4298-88d7-68a6b7f8d4e5}</UniqueIdentifier>
+      <UniqueIdentifier>{fe1975d1-bb42-49e1-9d3c-844a7d6897e4}</UniqueIdentifier>
     </Filter>
-    <Filter Include="src\platform\cocos">
-      <UniqueIdentifier>{7c1f6e2a-0012-4b1d-9a55-0d6f3b2c007e}</UniqueIdentifier>
+    <Filter Include="Classes\ports">
+      <UniqueIdentifier>{9b899cc7-4883-4ac6-885a-6d51fac9b846}</UniqueIdentifier>
     </Filter>
-    <Filter Include="src\Structs">
-      <UniqueIdentifier>{7c1f6e2a-0099-4b1d-9a55-0d6f3b2c0099}</UniqueIdentifier>
+    <Filter Include="Classes\scenes">
+      <UniqueIdentifier>{05a89e8c-a8c4-4761-89a2-dc67415112cd}</UniqueIdentifier>
     </Filter>
-    <Filter Include="src\platform">
-      <UniqueIdentifier>{7c1f6e2a-000c-4b1d-9a55-0d6f3b2c0054}</UniqueIdentifier>
+    <Filter Include="Classes\services">
+      <UniqueIdentifier>{5e56121a-ef89-448f-9e2d-6cb5a83e3421}</UniqueIdentifier>
     </Filter>
-    <Filter Include="src\viewmodel">
-      <UniqueIdentifier>{7c1f6e2a-0013-4b1d-9a55-0d6f3b2c0080}</UniqueIdentifier>
+    <Filter Include="Classes\templates">
+      <UniqueIdentifier>{7644eea2-e5ce-49a5-8967-2af9b92e6525}</UniqueIdentifier>
     </Filter>
-    <Filter Include="src\view\cocos">
-      <UniqueIdentifier>{7c1f6e2a-0014-4b1d-9a55-0d6f3b2c0081}</UniqueIdentifier>
+    <Filter Include="Classes\tests">
+      <UniqueIdentifier>{fb37fd6f-e6df-4c5b-aaf9-58a368b8fe00}</UniqueIdentifier>
     </Filter>
-    <Filter Include="src\ports">
-      <UniqueIdentifier>{7c1f6e2a-0009-4b1d-9a55-0d6f3b2c003f}</UniqueIdentifier>
+    <Filter Include="Classes\ui">
+      <UniqueIdentifier>{0a5da58d-f5cd-482b-89b6-bb1985fefd82}</UniqueIdentifier>
     </Filter>
-    <Filter Include="win32">
-      <UniqueIdentifier>{84a8ebd7-7cf0-47f6-b75e-d441df67da40}</UniqueIdentifier>
+    <Filter Include="Classes\view">
+      <UniqueIdentifier>{bc01d143-57b3-454f-bc30-19e7fa34bd4f}</UniqueIdentifier>
     </Filter>
-    <Filter Include="resource">
-      <UniqueIdentifier>{715254bc-d70b-4ec5-bf29-467dd3ace079}</UniqueIdentifier>
+    <Filter Include="Classes\view\cocos">
+      <UniqueIdentifier>{50942f48-7510-420b-96ba-4310447768b1}</UniqueIdentifier>
     </Filter>
-    <Filter Include="src">
-      <UniqueIdentifier>{bb6c862e-70e9-49d9-81b7-3829a6f50471}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="src\Scenes">
-      <UniqueIdentifier>{01101473-dbbb-4942-b543-9ab5033d178e}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="src\Base">
-      <UniqueIdentifier>{0d14ef65-0947-475c-b675-c9afd9d23d62}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="src\GameObjects">
-      <UniqueIdentifier>{bb549b54-d1ac-438e-b448-68536a3145e7}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="src\GameObjects\Vehicles">
-      <UniqueIdentifier>{4c67452e-66ba-48e3-9e00-b9f04ef12349}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="src\Managers">
-      <UniqueIdentifier>{4c8ff910-cc99-406e-b460-a549c0a0bd7f}</UniqueIdentifier>
+    <Filter Include="Classes\viewmodel">
+      <UniqueIdentifier>{7990307b-fb41-44cc-8669-f0eca686afa4}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="..\Classes\viewmodel\SplashStyle.cpp">
-      <Filter>src\viewmodel</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\scenes\FadeTransition.cpp">
-      <Filter>src\scenes</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\scenes\SceneUtils.cpp">
-      <Filter>src\scenes</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\services\UiStyle.cpp">
-      <Filter>src\services</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\viewmodel\EditorStyle.cpp">
-      <Filter>src\viewmodel</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\viewmodel\HudLayout.cpp">
-      <Filter>src\viewmodel</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\viewmodel\MenuLayout.cpp">
-      <Filter>src\viewmodel</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\viewmodel\WidgetStyle.cpp">
-      <Filter>src\viewmodel</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\ui\ActionListener.cpp">
-      <Filter>src\ui</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\services\InputManager.cpp">
-      <Filter>src\services</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\services\HoverManager.cpp">
-      <Filter>src\services</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\InputContextStack.cpp">
-      <Filter>src\model</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\InputBindings.cpp">
-      <Filter>src\model</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\InputTypes.cpp">
-      <Filter>src\model</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\game\PlayerInputController.cpp">
-      <Filter>src\game</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\platform\SplashWindow.cpp">
-      <Filter>src\platform\cocos</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\ui\ScreenFit.cpp">
-      <Filter>src\ui</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\ScreenLayout.cpp">
-      <Filter>src\model</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\WidgetLayout.cpp">
-      <Filter>src\model</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\viewmodel\WidgetDef.cpp">
-      <Filter>src\viewmodel</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\viewmodel\WidgetEditSession.cpp">
-      <Filter>src\viewmodel</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\viewmodel\ViewDef.cpp">
-      <Filter>src\viewmodel</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\viewmodel\MenuEditSession.cpp">
-      <Filter>src\viewmodel</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\viewmodel\MenuDef.cpp">
-      <Filter>src\viewmodel</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\viewmodel\GameObjectState.cpp">
-      <Filter>src\viewmodel</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\ui\GradientDraw.cpp">
-      <Filter>src\ui</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\services\TankCondition.cpp">
-      <Filter>src\services</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\game\TankStateScript.cpp">
-      <Filter>src\game</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\ui\LayoutWidget.cpp">
-      <Filter>src\ui</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\ui\WidgetFactory.cpp">
-      <Filter>src\ui</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\ui\MenuBuilder.cpp">
-      <Filter>src\ui</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\TextSize.cpp">
-      <Filter>src\model</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\ui\SettingsPanel.cpp">
-      <Filter>src\ui</Filter>
-    </ClCompile>
-    <ClCompile Include="main.cpp">
-      <Filter>win32</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\Pch.cpp">
-      <Filter>src</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\AppDelegate.cpp">
-      <Filter>src</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\core\ConfigReader.cpp">
-      <Filter>src\core</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\core\DataConverter.cpp">
-      <Filter>src\core</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\core\GameContext.cpp">
-      <Filter>src\core</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\core\GameData.cpp">
-      <Filter>src\core</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\core\ObjectEnums.cpp">
-      <Filter>src\core</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\game\ai\AiQueries.cpp">
-      <Filter>src\game\ai</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\game\ai\AiSettings.cpp">
-      <Filter>src\game\ai</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\game\ai\PlayerBot.cpp">
-      <Filter>src\game\ai</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\game\ai\TankAi.cpp">
-      <Filter>src\game\ai</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\game\CommandsManager.cpp">
-      <Filter>src\game</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\game\components\Ability.cpp">
-      <Filter>src\game\components</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\game\components\Buff.cpp">
-      <Filter>src\game\components</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\game\components\Stats.cpp">
-      <Filter>src\game\components</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\game\components\StatsLoader.cpp">
-      <Filter>src\game\components</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\game\Effects.cpp">
-      <Filter>src\game</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\game\SceneScript.cpp">
-      <Filter>src\game</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\game\TankLook.cpp">
-      <Filter>src\game</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\game\ShadowLayer.cpp">
-      <Filter>src\game</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\game\GradeLayer.cpp">
-      <Filter>src\game</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\game\GroundShadow.cpp">
-      <Filter>src\game</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\game\TankTilt.cpp">
-      <Filter>src\game</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\game\ResourceManifest.cpp">
-      <Filter>src\game</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\services\AtlasResource.cpp">
-      <Filter>src\services</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\services\ResourceHolder.cpp">
-      <Filter>src\services</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\services\ResourceLoadJob.cpp">
-      <Filter>src\services</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\services\SoundResource.cpp">
-      <Filter>src\services</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\game\EnemyCatalog.cpp">
-      <Filter>src\game</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\game\LevelDataLoader.cpp">
-      <Filter>src\game</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\game\objects\TankLoader.cpp">
-      <Filter>src\game\objects</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\game\EnemyCatalogLoader.cpp">
-      <Filter>src\game</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\game\EnemySpawner.cpp">
-      <Filter>src\game</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\game\GameCommand.cpp">
-      <Filter>src\game</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\game\LevelLoader.cpp">
-      <Filter>src\game</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\game\objects\Bonus.cpp">
-      <Filter>src\game\objects</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\game\objects\Bullet.cpp">
-      <Filter>src\game\objects</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\game\objects\GameObject.cpp">
-      <Filter>src\game\objects</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\game\objects\MovableObject.cpp">
-      <Filter>src\game\objects</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\game\objects\PhysicsObject.cpp">
-      <Filter>src\game\objects</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\game\objects\Tank.cpp">
-      <Filter>src\game\objects</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\game\objects\Wall.cpp">
-      <Filter>src\game\objects</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\view\cocos\CocosObjectVisual.cpp">
-      <Filter>src\view\cocos</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\game\PhysicsManager.cpp">
-      <Filter>src\game</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\game\ObjectsFactory.cpp">
-      <Filter>src\game</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\scenes\EditorScene.cpp">
-      <Filter>src\scenes</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\scenes\GameScene.cpp">
-      <Filter>src\scenes</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\scenes\LoadingScene.cpp">
-      <Filter>src\scenes</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\scenes\MenuScene.cpp">
-      <Filter>src\scenes</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\scenes\SettingsScene.cpp">
-      <Filter>src\scenes</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\scenes\WidgetEditorScene.cpp">
-      <Filter>src\scenes</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\scenes\UpgradesScene.cpp">
-      <Filter>src\scenes</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\services\AudioManager.cpp">
-      <Filter>src\services</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\services\MusicManager.cpp">
-      <Filter>src\services</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\services\DisplaySettings.cpp">
-      <Filter>src\services</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\services\ProfileManager.cpp">
-      <Filter>src\services</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\services\GlyphCoverage.cpp">
-      <Filter>src\services</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\services\StringsManager.cpp">
-      <Filter>src\services</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\services\AchievementManager.cpp">
-      <Filter>src\services</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\services\UpgradeManager.cpp">
-      <Filter>src\services</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\tests\TestFramework.cpp">
-      <Filter>src\tests</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\tests\CrashTests.cpp">
-      <Filter>src\tests</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\tests\TestSelection.cpp">
-      <Filter>src\tests</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\tests\TestRunner.cpp">
-      <Filter>src\tests</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\tests\EditorLayoutTests.cpp">
-      <Filter>src\tests</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\tests\EditorLibraryTests.cpp">
-      <Filter>src\tests</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\tests\EditorToolsTests.cpp">
-      <Filter>src\tests</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\tests\CollisionTests.cpp">
-      <Filter>src\tests</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes	ests\TileMergeBenchmark.cpp">
-      <Filter>src	ests</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\tests\TileMergeTests.cpp">
-      <Filter>src\tests</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\tests\EditorHistoryTests.cpp">
-      <Filter>src\tests</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\tests\UnitTests.cpp">
-      <Filter>src\tests</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\ui\Background.cpp">
-      <Filter>src\ui</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\ui\TileMergeGpu.cpp">
-      <Filter>src\ui</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\ui\TileMergeView.cpp">
-      <Filter>src\ui</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\ui\Hud.cpp">
-      <Filter>src\ui</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\ui\FontAtlasHold.cpp">
-      <Filter>src\ui</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\ui\Widgets.cpp">
-      <Filter>src\ui</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\core\JsonConfigNode.cpp">
-      <Filter>src\core</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\JsonValue.cpp">
-      <Filter>src\model</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\HoverBook.cpp">
-      <Filter>src\model</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\BarMeter.cpp">
-      <Filter>src\model</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\RichText.cpp">
-      <Filter>src\model</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\Animation.cpp">
-      <Filter>src\model</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\GameEvents.cpp">
-      <Filter>src\model</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\Scheduler.cpp">
-      <Filter>src\model</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\Random.cpp">
-      <Filter>src\model</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\game\ai\AiSettingsLoader.cpp">
-      <Filter>src\game\ai</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\EditorLayout.cpp">
-      <Filter>src\model</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\LevelLegend.cpp">
-      <Filter>src\model</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\services\LevelLegendManager.cpp">
-      <Filter>src\services</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\EditorPalette.cpp">
-      <Filter>src\model</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\platform\cocos\CocosAudioOutput.cpp">
-      <Filter>src\platform\cocos</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\platform\AllocationCounter.cpp">
-      <Filter>src\platform</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\platform\CrashReporter.cpp">
-      <Filter>src\platform</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\platform\FileLogSink.cpp">
-      <Filter>src\platform</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\game\EventReport.cpp">
-      <Filter>src\game</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\platform\cocos\CocosClockDriver.cpp">
-      <Filter>src\platform\cocos</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\platform\cocos\CocosStorage.cpp">
-      <Filter>src\platform\cocos</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\platform\cocos\CocosFrameCapture.cpp">
-      <Filter>src\platform\cocos</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\platform\FfmpegFrameSink.cpp">
-      <Filter>src\platform</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\platform\win32\XInputGamepad.cpp">
-      <Filter>Classes\platform\win32</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\platform\cocos\CocosKeyboardInput.cpp">
-      <Filter>src\platform\cocos</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\game\PlayerControls.cpp">
-      <Filter>src\game</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\platform\cocos\LegacyProfile.cpp">
-      <Filter>src\platform\cocos</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\services\ProfileSerializer.cpp">
-      <Filter>src\services</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\WorkQueue.cpp">
-      <Filter>src\model</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\ResourceStatus.cpp">
-      <Filter>src\model</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\ResourceTable.cpp">
-      <Filter>src\model</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\services\ConfigRefs.cpp">
-      <Filter>src\services</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\services\ResourceManager.cpp">
-      <Filter>src\services</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\TileMergeField.cpp">
-      <Filter>src\model</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\MergeFieldCache.cpp">
-      <Filter>src\model</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\TileMergeBakerCached.cpp">
-      <Filter>src\model</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\GraphicsQuality.cpp">
-      <Filter>src\model</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\ui\GraphicsBenchmark.cpp">
-      <Filter>src\ui</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\Profiler.cpp">
-      <Filter>src\model</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\TileMergeBaker.cpp">
-      <Filter>src\model</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\ViewCamera.cpp">
-      <Filter>src\model</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\SceneLight.cpp">
-      <Filter>src\model</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\DepthHeights.cpp">
-      <Filter>src\model</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\DepthLookSettings.cpp">
-      <Filter>src\model</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\PointLights.cpp">
-      <Filter>src\model</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\WorldGrade.cpp">
-      <Filter>src\model</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\services\SpriteLight.cpp">
-      <Filter>src\services</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\services\DepthLook.cpp">
-      <Filter>src\services</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\TileMergeSettings.cpp">
-      <Filter>src\model</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\PhysicsWorld.cpp">
-      <Filter>src\model</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\PhysicsEvents.cpp">
-      <Filter>src\model</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\RenderLayer.cpp">
-      <Filter>src\model</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\ui\RenderOrder.cpp">
-      <Filter>src\ui</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\Collision.cpp">
-      <Filter>src\model</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\GridBody.cpp">
-      <Filter>src\model</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\CellGrid.cpp">
-      <Filter>src\model</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\ChargeState.cpp">
-      <Filter>src\model</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\ArcTurn.cpp">
-      <Filter>src\model</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\DamageState.cpp">
-      <Filter>src\model</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\GameObject.cpp">
-      <Filter>src\model</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\GridPath.cpp">
-      <Filter>src\model</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\Log.cpp">
-      <Filter>src\model</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\MusicDirector.cpp">
-      <Filter>src\model</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\EditorDocument.cpp">
-      <Filter>src\model</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\EditorCommand.cpp">
-      <Filter>src\model</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\MapViewport.cpp">
-      <Filter>src\model</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\EditorLibrary.cpp">
-      <Filter>src\model</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\EditorTools.cpp">
-      <Filter>src\model</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\EditorHistory.cpp">
-      <Filter>src\model</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\VisibilityMap.cpp">
-      <Filter>src\model</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\CampaignList.cpp">
-      <Filter>src\model</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\GroundMap.cpp">
-      <Filter>src\model</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\LevelLayers.cpp">
-      <Filter>src\model</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\MapCamera.cpp">
-      <Filter>src\model</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\CustomLibrary.cpp">
-      <Filter>src\model</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\LevelJsonWriter.cpp">
-      <Filter>src\model</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\ScriptPlayer.cpp">
-      <Filter>src\model</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\ScriptCamera.cpp">
-      <Filter>src\model</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\BulletClash.cpp">
-      <Filter>src\model</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\ShotSide.cpp">
-      <Filter>src\model</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\LobFlight.cpp">
-      <Filter>src\model</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\RepairPicker.cpp">
-      <Filter>src\model</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\DropTimer.cpp">
-      <Filter>src\model</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\AiTactic.cpp">
-      <Filter>src\model</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\CampWatch.cpp">
-      <Filter>src\model</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\AiFeatureSet.cpp">
-      <Filter>src\model</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\AiTactics.cpp">
-      <Filter>src\model</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\PhaseTracker.cpp">
-      <Filter>src\model</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\CloakCycle.cpp">
-      <Filter>src\model</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\TurnState.cpp">
-      <Filter>src\model</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\DeathPenalty.cpp">
-      <Filter>src\model</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\DropRoller.cpp">
-      <Filter>src\model</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\DifficultyBook.cpp">
-      <Filter>src\model</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\services\DifficultyManager.cpp">
-      <Filter>src\services</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\AchievementBook.cpp">
-      <Filter>src\model</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\UpgradeTree.cpp">
-      <Filter>src\model</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\NodeNavigator.cpp">
-      <Filter>src\model</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\tests\MenuTests.cpp">
-      <Filter>src\tests</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\tests\AudioTests.cpp">
-      <Filter>src\tests</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\tests\Showcase.cpp">
-      <Filter>src\tests</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\tests\Galleries.cpp">
-      <Filter>src\tests</Filter>
-    </ClCompile>
-  </ItemGroup>
-  <ItemGroup>
-    <ClInclude Include="..\Classes\viewmodel\SplashStyle.h">
-      <Filter>src\viewmodel</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\scenes\FadeTransition.h">
-      <Filter>src\scenes</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\services\UiStyle.h">
-      <Filter>src\services</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\viewmodel\EditorStyle.h">
-      <Filter>src\viewmodel</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\viewmodel\HudLayout.h">
-      <Filter>src\viewmodel</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\viewmodel\MenuLayout.h">
-      <Filter>src\viewmodel</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\viewmodel\WidgetStyle.h">
-      <Filter>src\viewmodel</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\model\ConfigFields.h">
-      <Filter>src\model</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\model\GameObject.h">
-      <Filter>src\model</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\ui\ActionListener.h">
-      <Filter>src\ui</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\services\InputManager.h">
-      <Filter>src\services</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\services\HoverManager.h">
-      <Filter>src\services</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\model\InputContextStack.h">
-      <Filter>src\model</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\model\InputBindings.h">
-      <Filter>src\model</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\game\PlayerInputController.h">
-      <Filter>src\game</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\platform\SplashWindow.h">
-      <Filter>src\platform\cocos</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\ui\ScreenFit.h">
-      <Filter>src\ui</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\model\ScreenLayout.h">
-      <Filter>src\model</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\model\WidgetLayout.h">
-      <Filter>src\model</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\viewmodel\WidgetDef.h">
-      <Filter>src\viewmodel</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\viewmodel\WidgetEditSession.h">
-      <Filter>src\viewmodel</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\viewmodel\ViewDef.h">
-      <Filter>src\viewmodel</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\viewmodel\MenuEditSession.h">
-      <Filter>src\viewmodel</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\viewmodel\MenuDef.h">
-      <Filter>src\viewmodel</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\viewmodel\GameObjectState.h">
-      <Filter>src\viewmodel</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\ports\IObjectVisual.h">
-      <Filter>src\ports</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\view\cocos\CocosObjectVisual.h">
-      <Filter>src\view\cocos</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\ui\GradientDraw.h">
-      <Filter>src\ui</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\model\Gradient.h">
-      <Filter>src\model</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\services\TankCondition.h">
-      <Filter>src\services</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\game\TankStateScript.h">
-      <Filter>src\game</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\ui\LayoutWidget.h">
-      <Filter>src\ui</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\ui\WidgetFactory.h">
-      <Filter>src\ui</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\ui\MenuBuilder.h">
-      <Filter>src\ui</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\model\TextSize.h">
-      <Filter>src\model</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\ui\SettingsPanel.h">
-      <Filter>src\ui</Filter>
-    </ClInclude>
-    <ClInclude Include="main.h">
-      <Filter>win32</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\Pch.h">
-      <Filter>src</Filter>
-    </ClInclude>
     <ClInclude Include="..\Classes\AppDelegate.h">
-      <Filter>src</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\core\ConfigReader.h">
-      <Filter>src\core</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\core\DataConverter.h">
-      <Filter>src\core</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\core\GameConstants.h">
-      <Filter>src\core</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\core\GameContext.h">
-      <Filter>src\core</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\templates\TFunction.h">
-      <Filter>src\templates</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\Structs\PixelPoint.h">
-      <Filter>src\Structs</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\templates\TUniquePtr.h">
-      <Filter>src\templates</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\templates\TRingBuffer.h">
-      <Filter>src\templates</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\templates\TObjectPool.h">
-      <Filter>src\templates</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\templates\TSlotMap.h">
-      <Filter>src\templates</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\templates\TFunctionRef.h">
-      <Filter>src\templates</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\templates\TStoredString.h">
-      <Filter>src\templates</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\templates\TManagerSet.h">
-      <Filter>src\templates</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\templates\TTypeList.h">
-      <Filter>src\templates</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\templates\TContainers.h">
-      <Filter>src\templates</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\templates\TTemplateHelper.h">
-      <Filter>src\templates</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\templates\TRefCountedHandle.h">
-      <Filter>src\templates</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\core\GameData.h">
-      <Filter>src\core</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\core\GameSession.h">
-      <Filter>src\core</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\core\ObjectCast.h">
-      <Filter>src\core</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\core\ObjectEnums.h">
-      <Filter>src\core</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\core\ObjectTypes.h">
-      <Filter>src\core</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\game\ai\AiQueries.h">
-      <Filter>src\game\ai</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\game\ai\AiSettings.h">
-      <Filter>src\game\ai</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\game\ai\PlayerBot.h">
-      <Filter>src\game\ai</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\game\ai\TankAi.h">
-      <Filter>src\game\ai</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\game\CommandsManager.h">
-      <Filter>src\game</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\game\components\Ability.h">
-      <Filter>src\game\components</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\game\components\Buff.h">
-      <Filter>src\game\components</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\game\components\Stats.h">
-      <Filter>src\game\components</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\game\components\StatsLoader.h">
-      <Filter>src\game\components</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\game\Effects.h">
-      <Filter>src\game</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\game\SceneScript.h">
-      <Filter>src\game</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\game\TankLook.h">
-      <Filter>src\game</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\game\ShadowLayer.h">
-      <Filter>src\game</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\game\GradeLayer.h">
-      <Filter>src\game</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\game\GroundShadow.h">
-      <Filter>src\game</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\game\TankTilt.h">
-      <Filter>src\game</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\game\ResourceManifest.h">
-      <Filter>src\game</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\services\AtlasResource.h">
-      <Filter>src\services</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\services\ResourceHolder.h">
-      <Filter>src\services</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\services\ResourceLoadJob.h">
-      <Filter>src\services</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\services\ResourceSet.h">
-      <Filter>src\services</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\services\SoundResource.h">
-      <Filter>src\services</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\model\RefCounted.h">
-      <Filter>src\model</Filter>
+      <Filter>Classes</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\core\BuildInfo.h">
-      <Filter>src\core</Filter>
+      <Filter>Classes\core</Filter>
     </ClInclude>
-    <ClInclude Include="..\Classes\game\EnemyCatalog.h">
-      <Filter>src\game</Filter>
+    <ClInclude Include="..\Classes\core\ConfigReader.h">
+      <Filter>Classes\core</Filter>
     </ClInclude>
-    <ClInclude Include="..\Classes\game\LevelDataLoader.h">
-      <Filter>src\game</Filter>
+    <ClInclude Include="..\Classes\core\DataConverter.h">
+      <Filter>Classes\core</Filter>
     </ClInclude>
-    <ClInclude Include="..\Classes\game\objects\TankDef.h">
-      <Filter>src\game\objects</Filter>
+    <ClInclude Include="..\Classes\core\GameConstants.h">
+      <Filter>Classes\core</Filter>
     </ClInclude>
-    <ClInclude Include="..\Classes\game\objects\TankLoader.h">
-      <Filter>src\game\objects</Filter>
+    <ClInclude Include="..\Classes\core\GameContext.h">
+      <Filter>Classes\core</Filter>
     </ClInclude>
-    <ClInclude Include="..\Classes\game\EnemyCatalogLoader.h">
-      <Filter>src\game</Filter>
+    <ClInclude Include="..\Classes\core\GameData.h">
+      <Filter>Classes\core</Filter>
     </ClInclude>
-    <ClInclude Include="..\Classes\game\EnemySpawner.h">
-      <Filter>src\game</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\game\GameCommand.h">
-      <Filter>src\game</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\game\LevelLoader.h">
-      <Filter>src\game</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\game\objects\Bonus.h">
-      <Filter>src\game\objects</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\game\objects\Bullet.h">
-      <Filter>src\game\objects</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\game\objects\GameObject.h">
-      <Filter>src\game\objects</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\game\objects\GameObjectFwd.h">
-      <Filter>src\game\objects</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\game\objects\MovableObject.h">
-      <Filter>src\game\objects</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\game\objects\PhysicsObject.h">
-      <Filter>src\game\objects</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\game\objects\Tank.h">
-      <Filter>src\game\objects</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\game\objects\Wall.h">
-      <Filter>src\game\objects</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\game\PhysicsManager.h">
-      <Filter>src\game</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\game\ObjectsFactory.h">
-      <Filter>src\game</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\scenes\EditorScene.h">
-      <Filter>src\scenes</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\scenes\GameScene.h">
-      <Filter>src\scenes</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\scenes\LoadingScene.h">
-      <Filter>src\scenes</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\scenes\MenuScene.h">
-      <Filter>src\scenes</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\scenes\SceneUtils.h">
-      <Filter>src\scenes</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\scenes\SettingsScene.h">
-      <Filter>src\scenes</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\scenes\WidgetEditorScene.h">
-      <Filter>src\scenes</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\scenes\TypedScene.h">
-      <Filter>src\scenes</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\scenes\UpgradesScene.h">
-      <Filter>src\scenes</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\services\AudioManager.h">
-      <Filter>src\services</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\services\MusicManager.h">
-      <Filter>src\services</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\services\DisplaySettings.h">
-      <Filter>src\services</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\services\ProfileManager.h">
-      <Filter>src\services</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\services\GlyphCoverage.h">
-      <Filter>src\services</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\services\StringsManager.h">
-      <Filter>src\services</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\services\AchievementManager.h">
-      <Filter>src\services</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\services\UpgradeManager.h">
-      <Filter>src\services</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\tests\TestFramework.h">
-      <Filter>src\tests</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\tests\CrashTests.h">
-      <Filter>src\tests</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\tests\TestSelection.h">
-      <Filter>src\tests</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\tests\TestRunner.h">
-      <Filter>src\tests</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\tests\EditorLayoutTests.h">
-      <Filter>src\tests</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\tests\EditorLibraryTests.h">
-      <Filter>src\tests</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\tests\EditorToolsTests.h">
-      <Filter>src\tests</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\tests\CollisionTests.h">
-      <Filter>src\tests</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes	ests\TileMergeBenchmark.h">
-      <Filter>src	ests</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\tests\TileMergeTests.h">
-      <Filter>src\tests</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\tests\EditorHistoryTests.h">
-      <Filter>src\tests</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\tests\UnitTests.h">
-      <Filter>src\tests</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\ui\Background.h">
-      <Filter>src\ui</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\ui\TileMergeGpu.h">
-      <Filter>src\ui</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\ui\TileMergeShaders.h">
-      <Filter>src\ui</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\ui\TileMergeView.h">
-      <Filter>src\ui</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\ui\Hud.h">
-      <Filter>src\ui</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\ui\FontAtlasHold.h">
-      <Filter>src\ui</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\ui\Widgets.h">
-      <Filter>src\ui</Filter>
+    <ClInclude Include="..\Classes\core\GameSession.h">
+      <Filter>Classes\core</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\core\JsonConfigNode.h">
-      <Filter>src\core</Filter>
+      <Filter>Classes\core</Filter>
     </ClInclude>
-    <ClInclude Include="..\Classes\model\ConfigNode.h">
-      <Filter>src\model</Filter>
+    <ClInclude Include="..\Classes\core\ObjectCast.h">
+      <Filter>Classes\core</Filter>
     </ClInclude>
-    <ClInclude Include="..\Classes\model\JsonValue.h">
-      <Filter>src\model</Filter>
+    <ClInclude Include="..\Classes\core\ObjectEnums.h">
+      <Filter>Classes\core</Filter>
     </ClInclude>
-    <ClInclude Include="..\Classes\model\HoverBook.h">
-      <Filter>src\model</Filter>
+    <ClInclude Include="..\Classes\core\ObjectTypes.h">
+      <Filter>Classes\core</Filter>
     </ClInclude>
-    <ClInclude Include="..\Classes\model\BarMeter.h">
-      <Filter>src\model</Filter>
+    <ClInclude Include="..\Classes\core\ResourceIds.h">
+      <Filter>Classes\core</Filter>
     </ClInclude>
-    <ClInclude Include="..\Classes\model\RichText.h">
-      <Filter>src\model</Filter>
+    <ClInclude Include="..\Classes\game\ai\AiQueries.h">
+      <Filter>Classes\game\ai</Filter>
     </ClInclude>
-    <ClInclude Include="..\Classes\model\Animation.h">
-      <Filter>src\model</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\model\Random.h">
-      <Filter>src\model</Filter>
+    <ClInclude Include="..\Classes\game\ai\AiSettings.h">
+      <Filter>Classes\game\ai</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\game\ai\AiSettingsLoader.h">
-      <Filter>src\game\ai</Filter>
+      <Filter>Classes\game\ai</Filter>
     </ClInclude>
-    <ClInclude Include="..\Classes\model\MathTypes.h">
-      <Filter>src\model</Filter>
+    <ClInclude Include="..\Classes\game\ai\PlayerBot.h">
+      <Filter>Classes\game\ai</Filter>
     </ClInclude>
-    <ClInclude Include="..\Classes\ui\CocosConvert.h">
-      <Filter>src\ui</Filter>
+    <ClInclude Include="..\Classes\game\ai\TankAi.h">
+      <Filter>Classes\game\ai</Filter>
     </ClInclude>
-    <ClInclude Include="..\Classes\model\EditorLayout.h">
-      <Filter>src\model</Filter>
+    <ClInclude Include="..\Classes\game\CommandsManager.h">
+      <Filter>Classes\game</Filter>
     </ClInclude>
-    <ClInclude Include="..\Classes\model\LevelLegend.h">
-      <Filter>src\model</Filter>
+    <ClInclude Include="..\Classes\game\components\Ability.h">
+      <Filter>Classes\game\components</Filter>
     </ClInclude>
-    <ClInclude Include="..\Classes\services\LevelLegendManager.h">
-      <Filter>src\services</Filter>
+    <ClInclude Include="..\Classes\game\components\Buff.h">
+      <Filter>Classes\game\components</Filter>
     </ClInclude>
-    <ClInclude Include="..\Classes\model\EditorPalette.h">
-      <Filter>src\model</Filter>
+    <ClInclude Include="..\Classes\game\components\Stats.h">
+      <Filter>Classes\game\components</Filter>
     </ClInclude>
-    <ClInclude Include="..\Classes\ports\IAudioOutput.h">
-      <Filter>src\ports</Filter>
+    <ClInclude Include="..\Classes\game\components\StatsLoader.h">
+      <Filter>Classes\game\components</Filter>
     </ClInclude>
-    <ClInclude Include="..\Classes\ports\IStorage.h">
-      <Filter>src\ports</Filter>
+    <ClInclude Include="..\Classes\game\components\Weapon.h">
+      <Filter>Classes\game\components</Filter>
     </ClInclude>
-    <ClInclude Include="..\Classes\ports\IInputSource.h">
-      <Filter>src\ports</Filter>
+    <ClInclude Include="..\Classes\game\Effects.h">
+      <Filter>Classes\game</Filter>
     </ClInclude>
-    <ClInclude Include="..\Classes\model\InputTypes.h">
-      <Filter>src\model</Filter>
+    <ClInclude Include="..\Classes\game\EnemyCatalog.h">
+      <Filter>Classes\game</Filter>
     </ClInclude>
-    <ClInclude Include="..\Classes\platform\cocos\CocosAudioOutput.h">
-      <Filter>src\platform\cocos</Filter>
+    <ClInclude Include="..\Classes\game\EnemyCatalogLoader.h">
+      <Filter>Classes\game</Filter>
     </ClInclude>
-    <ClInclude Include="..\Classes\platform\AllocationCounter.h">
-      <Filter>src\platform</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\platform\CrashReporter.h">
-      <Filter>src\platform</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\platform\FileLogSink.h">
-      <Filter>src\platform</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\ports\ILogSink.h">
-      <Filter>src\ports</Filter>
+    <ClInclude Include="..\Classes\game\EnemySpawner.h">
+      <Filter>Classes\game</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\game\EventReport.h">
-      <Filter>src\game</Filter>
+      <Filter>Classes\game</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\game\GameCommand.h">
+      <Filter>Classes\game</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\game\GradeLayer.h">
+      <Filter>Classes\game</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\game\GroundShadow.h">
+      <Filter>Classes\game</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\game\LevelDataLoader.h">
+      <Filter>Classes\game</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\game\LevelLoader.h">
+      <Filter>Classes\game</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\game\objects\Bonus.h">
+      <Filter>Classes\game\objects</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\game\objects\Bullet.h">
+      <Filter>Classes\game\objects</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\game\objects\GameObject.h">
+      <Filter>Classes\game\objects</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\game\objects\GameObjectFwd.h">
+      <Filter>Classes\game\objects</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\game\objects\MovableObject.h">
+      <Filter>Classes\game\objects</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\game\objects\PhysicsObject.h">
+      <Filter>Classes\game\objects</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\game\objects\Tank.h">
+      <Filter>Classes\game\objects</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\game\objects\TankDef.h">
+      <Filter>Classes\game\objects</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\game\objects\TankLoader.h">
+      <Filter>Classes\game\objects</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\game\objects\Wall.h">
+      <Filter>Classes\game\objects</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\game\ObjectsFactory.h">
+      <Filter>Classes\game</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\game\PhysicsManager.h">
+      <Filter>Classes\game</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\game\PlayerControls.h">
+      <Filter>Classes\game</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\game\PlayerInputController.h">
+      <Filter>Classes\game</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\game\ResourceManifest.h">
+      <Filter>Classes\game</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\game\SceneScript.h">
+      <Filter>Classes\game</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\game\ShadowLayer.h">
+      <Filter>Classes\game</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\game\TankLook.h">
+      <Filter>Classes\game</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\game\TankStateScript.h">
+      <Filter>Classes\game</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\game\TankTilt.h">
+      <Filter>Classes\game</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\AchievementBook.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\AiFeatureSet.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\AiTactic.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\AiTactics.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\Animation.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\ArcTurn.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\BarMeter.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\BaseResource.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\BulletClash.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\CampaignList.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\CampWatch.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\CellGrid.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\ChargeState.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\CloakCycle.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\Collision.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\ConfigCatalog.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\ConfigFields.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\ConfigNode.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\Cooldown.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\Countdown.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\CustomLibrary.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\DamageState.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\DeathPenalty.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\DepthHeights.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\DepthLookSettings.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\DifficultyBook.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\DropRoller.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\DropTimer.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\EditorCommand.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\EditorDocument.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\EditorHistory.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\EditorLayout.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\EditorLibrary.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\EditorPalette.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\EditorTools.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\GameEvents.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\GameObject.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\Gradient.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\GraphicsQuality.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\GridBody.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\GridPath.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\GroundMap.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\HoverBook.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\IMergeBaker.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\InputBindings.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\InputContextStack.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\InputTypes.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\IPhysicsWorld.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\JsonValue.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\LevelJsonWriter.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\LevelLayers.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\LevelLegend.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\LightControlRules.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\LightEditorSpawns.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\LightFeatures.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\LightFeatureTable.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\LitClassesWriter.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\LobFlight.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\Log.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\MapCamera.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\MapViewport.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\MathTypes.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\MergeFieldCache.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\MovableObject.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\MusicDirector.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\NodeNavigator.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\PhaseTracker.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\PhysicsEvents.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\PhysicsObject.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\PhysicsTypes.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\PhysicsWorld.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\PointLights.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\Profiler.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\Random.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\RefCounted.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\RenderLayer.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\RepairPicker.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\ResourceId.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\ResourceStatus.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\ResourceTable.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\RichText.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\SceneLight.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\Scheduler.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\ScreenLayout.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\ScriptCamera.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\ScriptPlayer.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\ShotSide.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\SimulationClock.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\TextSize.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\TileMergeBaker.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\TileMergeBakerCached.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\TileMergeField.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\TileMergeSettings.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\TimerManager.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\TurnState.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\UpgradeTree.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\ViewCamera.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\VisibilityMap.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\WeightedTable.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\WidgetLayout.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\WorkQueue.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\WorldGrade.h">
+      <Filter>Classes\model</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\Pch.h">
+      <Filter>Classes</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\platform\AllocationCounter.h">
+      <Filter>Classes\platform</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\platform\cocos\CocosAudioOutput.h">
+      <Filter>Classes\platform\cocos</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\platform\cocos\CocosClockDriver.h">
-      <Filter>src\platform\cocos</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\platform\cocos\CocosStorage.h">
-      <Filter>src\platform\cocos</Filter>
+      <Filter>Classes\platform\cocos</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\platform\cocos\CocosFrameCapture.h">
-      <Filter>src\platform\cocos</Filter>
+      <Filter>Classes\platform\cocos</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\platform\cocos\CocosKeyboardInput.h">
+      <Filter>Classes\platform\cocos</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\platform\cocos\CocosStorage.h">
+      <Filter>Classes\platform\cocos</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\platform\cocos\LegacyProfile.h">
+      <Filter>Classes\platform\cocos</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\platform\CrashReporter.h">
+      <Filter>Classes\platform</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\platform\FfmpegFrameSink.h">
-      <Filter>src\platform</Filter>
+      <Filter>Classes\platform</Filter>
     </ClInclude>
-    <ClInclude Include="..\Classes\ports\IFrameSink.h">
-      <Filter>src\ports</Filter>
+    <ClInclude Include="..\Classes\platform\FileLogSink.h">
+      <Filter>Classes\platform</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\platform\SplashWindow.h">
+      <Filter>Classes\platform</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\platform\win32\XInputGamepad.h">
       <Filter>Classes\platform\win32</Filter>
     </ClInclude>
-    <ClInclude Include="..\Classes\platform\cocos\CocosKeyboardInput.h">
-      <Filter>src\platform\cocos</Filter>
+    <ClInclude Include="..\Classes\ports\IAudioOutput.h">
+      <Filter>Classes\ports</Filter>
     </ClInclude>
-    <ClInclude Include="..\Classes\game\PlayerControls.h">
-      <Filter>src\game</Filter>
+    <ClInclude Include="..\Classes\ports\IFrameSink.h">
+      <Filter>Classes\ports</Filter>
     </ClInclude>
-    <ClInclude Include="..\Classes\platform\cocos\LegacyProfile.h">
-      <Filter>src\platform\cocos</Filter>
+    <ClInclude Include="..\Classes\ports\IInputSource.h">
+      <Filter>Classes\ports</Filter>
     </ClInclude>
-    <ClInclude Include="..\Classes\services\ProfileSerializer.h">
-      <Filter>src\services</Filter>
+    <ClInclude Include="..\Classes\ports\ILogSink.h">
+      <Filter>Classes\ports</Filter>
     </ClInclude>
-    <ClInclude Include="..\Classes\model\WorkQueue.h">
-      <Filter>src\model</Filter>
+    <ClInclude Include="..\Classes\ports\IObjectVisual.h">
+      <Filter>Classes\ports</Filter>
     </ClInclude>
-    <ClInclude Include="..\Classes\model\ResourceId.h">
-      <Filter>src\model</Filter>
+    <ClInclude Include="..\Classes\ports\IStorage.h">
+      <Filter>Classes\ports</Filter>
     </ClInclude>
-    <ClInclude Include="..\Classes\core\ResourceIds.h">
-      <Filter>src\core</Filter>
+    <ClInclude Include="..\Classes\scenes\EditorScene.h">
+      <Filter>Classes\scenes</Filter>
     </ClInclude>
-    <ClInclude Include="..\Classes\model\ResourceStatus.h">
-      <Filter>src\model</Filter>
+    <ClInclude Include="..\Classes\scenes\FadeTransition.h">
+      <Filter>Classes\scenes</Filter>
     </ClInclude>
-    <ClInclude Include="..\Classes\model\ResourceTable.h">
-      <Filter>src\model</Filter>
+    <ClInclude Include="..\Classes\scenes\GameScene.h">
+      <Filter>Classes\scenes</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\scenes\LoadingScene.h">
+      <Filter>Classes\scenes</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\scenes\MenuScene.h">
+      <Filter>Classes\scenes</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\scenes\SceneUtils.h">
+      <Filter>Classes\scenes</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\scenes\SettingsScene.h">
+      <Filter>Classes\scenes</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\scenes\TypedScene.h">
+      <Filter>Classes\scenes</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\scenes\UpgradesScene.h">
+      <Filter>Classes\scenes</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\scenes\WidgetEditorScene.h">
+      <Filter>Classes\scenes</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\services\AchievementManager.h">
+      <Filter>Classes\services</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\services\AtlasResource.h">
+      <Filter>Classes\services</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\services\AudioManager.h">
+      <Filter>Classes\services</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\services\ConfigRefs.h">
-      <Filter>src\services</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\services\ResourceManager.h">
-      <Filter>src\services</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\model\TileMergeField.h">
-      <Filter>src\model</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\model\MergeFieldCache.h">
-      <Filter>src\model</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\model\TileMergeBakerCached.h">
-      <Filter>src\model</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\model\IMergeBaker.h">
-      <Filter>src\model</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\model\GraphicsQuality.h">
-      <Filter>src\model</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\ui\GraphicsBenchmark.h">
-      <Filter>src\ui</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\model\Profiler.h">
-      <Filter>src\model</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\model\TileMergeBaker.h">
-      <Filter>src\model</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\model\ViewCamera.h">
-      <Filter>src\model</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\model\LightFeatures.h">
-      <Filter>src\model</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\model\LightFeatureTable.h">
-      <Filter>src\model</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\model\LightControlRules.h">
-      <Filter>src\model</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\model\LitClassesWriter.h">
-      <Filter>src\model</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\model\LightEditorSpawns.h">
-      <Filter>src\model</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\model\SceneLight.h">
-      <Filter>src\model</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\model\DepthHeights.h">
-      <Filter>src\model</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\model\DepthLookSettings.h">
-      <Filter>src\model</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\model\PointLights.h">
-      <Filter>src\model</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\model\WorldGrade.h">
-      <Filter>src\model</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\services\SpriteLight.h">
-      <Filter>src\services</Filter>
+      <Filter>Classes\services</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\services\DepthLook.h">
-      <Filter>src\services</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\model\TileMergeSettings.h">
-      <Filter>src\model</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\model\PhysicsWorld.h">
-      <Filter>src\model</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\model\PhysicsEvents.h">
-      <Filter>src\model</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\model\PhysicsTypes.h">
-      <Filter>src\model</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\model\IPhysicsWorld.h">
-      <Filter>src\model</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\model\RenderLayer.h">
-      <Filter>src\model</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\ui\RenderOrder.h">
-      <Filter>src\ui</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\model\Collision.h">
-      <Filter>src\model</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\model\GridBody.h">
-      <Filter>src\model</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\model\CellGrid.h">
-      <Filter>src\model</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\model\ChargeState.h">
-      <Filter>src\model</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\model\ArcTurn.h">
-      <Filter>src\model</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\model\DamageState.h">
-      <Filter>src\model</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\model\GridPath.h">
-      <Filter>src\model</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\model\Log.h">
-      <Filter>src\model</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\model\MusicDirector.h">
-      <Filter>src\model</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\model\EditorDocument.h">
-      <Filter>src\model</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\model\EditorCommand.h">
-      <Filter>src\model</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\model\MapViewport.h">
-      <Filter>src\model</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\model\EditorLibrary.h">
-      <Filter>src\model</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\model\EditorTools.h">
-      <Filter>src\model</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\model\EditorHistory.h">
-      <Filter>src\model</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\model\VisibilityMap.h">
-      <Filter>src\model</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\model\CampaignList.h">
-      <Filter>src\model</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\model\GroundMap.h">
-      <Filter>src\model</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\services\GroundManager.h">
-      <Filter>src\services</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\model\LevelLayers.h">
-      <Filter>src\model</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\model\MapCamera.h">
-      <Filter>src\model</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\model\CustomLibrary.h">
-      <Filter>src\model</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\model\LevelJsonWriter.h">
-      <Filter>src\model</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\model\ScriptPlayer.h">
-      <Filter>src\model</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\model\ScriptCamera.h">
-      <Filter>src\model</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\model\BulletClash.h">
-      <Filter>src\model</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\model\ShotSide.h">
-      <Filter>src\model</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\model\LobFlight.h">
-      <Filter>src\model</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\model\RepairPicker.h">
-      <Filter>src\model</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\model\DropTimer.h">
-      <Filter>src\model</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\model\ConfigCatalog.h">
-      <Filter>src\model</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\model\WeightedTable.h">
-      <Filter>src\model</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\model\Countdown.h">
-      <Filter>src\model</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\model\Cooldown.h">
-      <Filter>src\model</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\model\GameEvents.h">
-      <Filter>src\model</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\model\Scheduler.h">
-      <Filter>src\model</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\model\SimulationClock.h">
-      <Filter>src\model</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\model\AiTactic.h">
-      <Filter>src\model</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\model\CampWatch.h">
-      <Filter>src\model</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\model\AiFeatureSet.h">
-      <Filter>src\model</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\model\AiTactics.h">
-      <Filter>src\model</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\model\PhaseTracker.h">
-      <Filter>src\model</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\model\CloakCycle.h">
-      <Filter>src\model</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\model\TurnState.h">
-      <Filter>src\model</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\model\DeathPenalty.h">
-      <Filter>src\model</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\model\DropRoller.h">
-      <Filter>src\model</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\model\DifficultyBook.h">
-      <Filter>src\model</Filter>
+      <Filter>Classes\services</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\services\DifficultyManager.h">
-      <Filter>src\services</Filter>
+      <Filter>Classes\services</Filter>
     </ClInclude>
-    <ClInclude Include="..\Classes\model\AchievementBook.h">
-      <Filter>src\model</Filter>
+    <ClInclude Include="..\Classes\services\DisplaySettings.h">
+      <Filter>Classes\services</Filter>
     </ClInclude>
-    <ClInclude Include="..\Classes\model\UpgradeTree.h">
-      <Filter>src\model</Filter>
+    <ClInclude Include="..\Classes\services\GlyphCoverage.h">
+      <Filter>Classes\services</Filter>
     </ClInclude>
-    <ClInclude Include="..\Classes\model\NodeNavigator.h">
-      <Filter>src\model</Filter>
+    <ClInclude Include="..\Classes\services\GroundManager.h">
+      <Filter>Classes\services</Filter>
     </ClInclude>
-    <ClInclude Include="..\Classes\game\components\Weapon.h">
-      <Filter>src\game\components</Filter>
+    <ClInclude Include="..\Classes\services\HoverManager.h">
+      <Filter>Classes\services</Filter>
     </ClInclude>
-    <ClInclude Include="..\Classes\tests\MenuTests.h">
-      <Filter>src\tests</Filter>
+    <ClInclude Include="..\Classes\services\InputManager.h">
+      <Filter>Classes\services</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\services\LevelLegendManager.h">
+      <Filter>Classes\services</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\services\MusicManager.h">
+      <Filter>Classes\services</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\services\ProfileManager.h">
+      <Filter>Classes\services</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\services\ProfileSerializer.h">
+      <Filter>Classes\services</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\services\ResourceHolder.h">
+      <Filter>Classes\services</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\services\ResourceLoadJob.h">
+      <Filter>Classes\services</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\services\ResourceManager.h">
+      <Filter>Classes\services</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\services\ResourceSet.h">
+      <Filter>Classes\services</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\services\SoundResource.h">
+      <Filter>Classes\services</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\services\SpriteLight.h">
+      <Filter>Classes\services</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\services\StringsManager.h">
+      <Filter>Classes\services</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\services\TankCondition.h">
+      <Filter>Classes\services</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\services\UiStyle.h">
+      <Filter>Classes\services</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\services\UpgradeManager.h">
+      <Filter>Classes\services</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\Structs\PixelPoint.h">
+      <Filter>Classes\Structs</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\templates\TContainers.h">
+      <Filter>Classes\templates</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\templates\TFunction.h">
+      <Filter>Classes\templates</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\templates\TFunctionRef.h">
+      <Filter>Classes\templates</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\templates\TManagerSet.h">
+      <Filter>Classes\templates</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\templates\TObjectPool.h">
+      <Filter>Classes\templates</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\templates\TRefCountedHandle.h">
+      <Filter>Classes\templates</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\templates\TRingBuffer.h">
+      <Filter>Classes\templates</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\templates\TSlotMap.h">
+      <Filter>Classes\templates</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\templates\TStoredString.h">
+      <Filter>Classes\templates</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\templates\TTemplateHelper.h">
+      <Filter>Classes\templates</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\templates\TTimeBudget.h">
+      <Filter>Classes\templates</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\templates\TTypeList.h">
+      <Filter>Classes\templates</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\templates\TUniquePtr.h">
+      <Filter>Classes\templates</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\tests\AudioTests.h">
-      <Filter>src\tests</Filter>
+      <Filter>Classes\tests</Filter>
     </ClInclude>
-    <ClInclude Include="..\Classes\tests\Showcase.h">
-      <Filter>src\tests</Filter>
+    <ClInclude Include="..\Classes\tests\CollisionTests.h">
+      <Filter>Classes\tests</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\tests\CrashTests.h">
+      <Filter>Classes\tests</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\tests\EditorHistoryTests.h">
+      <Filter>Classes\tests</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\tests\EditorLayoutTests.h">
+      <Filter>Classes\tests</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\tests\EditorLibraryTests.h">
+      <Filter>Classes\tests</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\tests\EditorToolsTests.h">
+      <Filter>Classes\tests</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\tests\Galleries.h">
-      <Filter>src\tests</Filter>
+      <Filter>Classes\tests</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\tests\MenuTests.h">
+      <Filter>Classes\tests</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\tests\Showcase.h">
+      <Filter>Classes\tests</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\tests\TestFramework.h">
+      <Filter>Classes\tests</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\tests\TestRunner.h">
+      <Filter>Classes\tests</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\tests\TestSelection.h">
+      <Filter>Classes\tests</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\tests\TileMergeBenchmark.h">
+      <Filter>Classes\tests</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\tests\TileMergeTests.h">
+      <Filter>Classes\tests</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\tests\UnitTests.h">
+      <Filter>Classes\tests</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\ui\ActionListener.h">
+      <Filter>Classes\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\ui\Background.h">
+      <Filter>Classes\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\ui\CocosConvert.h">
+      <Filter>Classes\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\ui\FontAtlasHold.h">
+      <Filter>Classes\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\ui\GradientDraw.h">
+      <Filter>Classes\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\ui\GraphicsBenchmark.h">
+      <Filter>Classes\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\ui\Hud.h">
+      <Filter>Classes\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\ui\LayoutWidget.h">
+      <Filter>Classes\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\ui\MenuBuilder.h">
+      <Filter>Classes\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\ui\RenderOrder.h">
+      <Filter>Classes\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\ui\ScreenFit.h">
+      <Filter>Classes\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\ui\SettingsPanel.h">
+      <Filter>Classes\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\ui\TileMergeGpu.h">
+      <Filter>Classes\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\ui\TileMergeShaders.h">
+      <Filter>Classes\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\ui\TileMergeView.h">
+      <Filter>Classes\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\ui\WidgetFactory.h">
+      <Filter>Classes\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\ui\Widgets.h">
+      <Filter>Classes\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\view\cocos\CocosObjectVisual.h">
+      <Filter>Classes\view\cocos</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\viewmodel\EditorStyle.h">
+      <Filter>Classes\viewmodel</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\viewmodel\GameObjectState.h">
+      <Filter>Classes\viewmodel</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\viewmodel\HudLayout.h">
+      <Filter>Classes\viewmodel</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\viewmodel\MenuDef.h">
+      <Filter>Classes\viewmodel</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\viewmodel\MenuEditSession.h">
+      <Filter>Classes\viewmodel</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\viewmodel\MenuLayout.h">
+      <Filter>Classes\viewmodel</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\viewmodel\SplashStyle.h">
+      <Filter>Classes\viewmodel</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\viewmodel\ViewDef.h">
+      <Filter>Classes\viewmodel</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\viewmodel\WidgetDef.h">
+      <Filter>Classes\viewmodel</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\viewmodel\WidgetEditSession.h">
+      <Filter>Classes\viewmodel</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\viewmodel\WidgetStyle.h">
+      <Filter>Classes\viewmodel</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
-    <ResourceCompile Include="game.rc">
-      <Filter>resource</Filter>
-      <Filter Include="src\templates">
-        <UniqueIdentifier>{7d1c2b64-93a1-4f0e-8a55-3c2f6e9b1a10}</UniqueIdentifier>
-      </Filter>
-      <Filter Include="src\core">
-        <UniqueIdentifier>{55ff6bcf-30a6-4e08-b5df-4c6056ee57eb}</UniqueIdentifier>
-      </Filter>
-      <Filter Include="src\game">
-        <UniqueIdentifier>{e8d808ac-23d0-44d9-9aa7-e6001565bc8d}</UniqueIdentifier>
-      </Filter>
-      <Filter Include="src\game\ai">
-        <UniqueIdentifier>{c77a3991-d879-46c3-b9c0-1169e45527d2}</UniqueIdentifier>
-      </Filter>
-      <Filter Include="src\game\components">
-        <UniqueIdentifier>{6b561ebf-a9d8-4929-8f52-7201fde9798a}</UniqueIdentifier>
-      </Filter>
-      <Filter Include="src\game\objects">
-        <UniqueIdentifier>{a9b2ef37-4a44-4602-afee-182facc09dbf}</UniqueIdentifier>
-      </Filter>
-      <Filter Include="src\scenes">
-        <UniqueIdentifier>{8b95a60c-86b6-4978-aca8-789a5944d7d4}</UniqueIdentifier>
-      </Filter>
-      <Filter Include="src\services">
-        <UniqueIdentifier>{feeaff03-54e0-408e-9038-a020c3c460ba}</UniqueIdentifier>
-      </Filter>
-      <Filter Include="src\ui">
-        <UniqueIdentifier>{d4f0a2d2-6bb5-45e2-86da-6318eeb7dabd}</UniqueIdentifier>
-      </Filter>
-      <Filter Include="src\tests">
-        <UniqueIdentifier>{aefc66e4-9e0e-4dae-877b-9ebe64ada335}</UniqueIdentifier>
-      </Filter>
-      <Filter Include="src\model">
-        <UniqueIdentifier>{11aedf07-2681-4c9f-8f44-95a5fb267e78}</UniqueIdentifier>
-      </Filter>
-    </ResourceCompile>
+    <ClCompile Include="..\Classes\AppDelegate.cpp">
+      <Filter>Classes</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\core\ConfigReader.cpp">
+      <Filter>Classes\core</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\core\DataConverter.cpp">
+      <Filter>Classes\core</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\core\GameContext.cpp">
+      <Filter>Classes\core</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\core\GameData.cpp">
+      <Filter>Classes\core</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\core\JsonConfigNode.cpp">
+      <Filter>Classes\core</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\core\ObjectEnums.cpp">
+      <Filter>Classes\core</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\game\ai\AiQueries.cpp">
+      <Filter>Classes\game\ai</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\game\ai\AiSettings.cpp">
+      <Filter>Classes\game\ai</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\game\ai\AiSettingsLoader.cpp">
+      <Filter>Classes\game\ai</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\game\ai\PlayerBot.cpp">
+      <Filter>Classes\game\ai</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\game\ai\TankAi.cpp">
+      <Filter>Classes\game\ai</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\game\CommandsManager.cpp">
+      <Filter>Classes\game</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\game\components\Ability.cpp">
+      <Filter>Classes\game\components</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\game\components\Buff.cpp">
+      <Filter>Classes\game\components</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\game\components\Stats.cpp">
+      <Filter>Classes\game\components</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\game\components\StatsLoader.cpp">
+      <Filter>Classes\game\components</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\game\Effects.cpp">
+      <Filter>Classes\game</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\game\EnemyCatalog.cpp">
+      <Filter>Classes\game</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\game\EnemyCatalogLoader.cpp">
+      <Filter>Classes\game</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\game\EnemySpawner.cpp">
+      <Filter>Classes\game</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\game\EventReport.cpp">
+      <Filter>Classes\game</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\game\GameCommand.cpp">
+      <Filter>Classes\game</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\game\GradeLayer.cpp">
+      <Filter>Classes\game</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\game\GroundShadow.cpp">
+      <Filter>Classes\game</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\game\LevelDataLoader.cpp">
+      <Filter>Classes\game</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\game\LevelLoader.cpp">
+      <Filter>Classes\game</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\game\objects\Bonus.cpp">
+      <Filter>Classes\game\objects</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\game\objects\Bullet.cpp">
+      <Filter>Classes\game\objects</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\game\objects\GameObject.cpp">
+      <Filter>Classes\game\objects</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\game\objects\MovableObject.cpp">
+      <Filter>Classes\game\objects</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\game\objects\PhysicsObject.cpp">
+      <Filter>Classes\game\objects</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\game\objects\Tank.cpp">
+      <Filter>Classes\game\objects</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\game\objects\TankLoader.cpp">
+      <Filter>Classes\game\objects</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\game\objects\Wall.cpp">
+      <Filter>Classes\game\objects</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\game\ObjectsFactory.cpp">
+      <Filter>Classes\game</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\game\PhysicsManager.cpp">
+      <Filter>Classes\game</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\game\PlayerControls.cpp">
+      <Filter>Classes\game</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\game\PlayerInputController.cpp">
+      <Filter>Classes\game</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\game\ResourceManifest.cpp">
+      <Filter>Classes\game</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\game\SceneScript.cpp">
+      <Filter>Classes\game</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\game\ShadowLayer.cpp">
+      <Filter>Classes\game</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\game\TankLook.cpp">
+      <Filter>Classes\game</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\game\TankStateScript.cpp">
+      <Filter>Classes\game</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\game\TankTilt.cpp">
+      <Filter>Classes\game</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\AchievementBook.cpp">
+      <Filter>Classes\model</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\AiFeatureSet.cpp">
+      <Filter>Classes\model</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\AiTactic.cpp">
+      <Filter>Classes\model</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\AiTactics.cpp">
+      <Filter>Classes\model</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\Animation.cpp">
+      <Filter>Classes\model</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\ArcTurn.cpp">
+      <Filter>Classes\model</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\BarMeter.cpp">
+      <Filter>Classes\model</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\BulletClash.cpp">
+      <Filter>Classes\model</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\CampaignList.cpp">
+      <Filter>Classes\model</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\CampWatch.cpp">
+      <Filter>Classes\model</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\CellGrid.cpp">
+      <Filter>Classes\model</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\ChargeState.cpp">
+      <Filter>Classes\model</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\CloakCycle.cpp">
+      <Filter>Classes\model</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\Collision.cpp">
+      <Filter>Classes\model</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\CustomLibrary.cpp">
+      <Filter>Classes\model</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\DamageState.cpp">
+      <Filter>Classes\model</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\DeathPenalty.cpp">
+      <Filter>Classes\model</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\DepthHeights.cpp">
+      <Filter>Classes\model</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\DepthLookSettings.cpp">
+      <Filter>Classes\model</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\DifficultyBook.cpp">
+      <Filter>Classes\model</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\DropRoller.cpp">
+      <Filter>Classes\model</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\DropTimer.cpp">
+      <Filter>Classes\model</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\EditorCommand.cpp">
+      <Filter>Classes\model</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\EditorDocument.cpp">
+      <Filter>Classes\model</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\EditorHistory.cpp">
+      <Filter>Classes\model</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\EditorLayout.cpp">
+      <Filter>Classes\model</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\EditorLibrary.cpp">
+      <Filter>Classes\model</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\EditorPalette.cpp">
+      <Filter>Classes\model</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\EditorTools.cpp">
+      <Filter>Classes\model</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\GameEvents.cpp">
+      <Filter>Classes\model</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\GameObject.cpp">
+      <Filter>Classes\model</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\GraphicsQuality.cpp">
+      <Filter>Classes\model</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\GridBody.cpp">
+      <Filter>Classes\model</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\GridPath.cpp">
+      <Filter>Classes\model</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\GroundMap.cpp">
+      <Filter>Classes\model</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\HoverBook.cpp">
+      <Filter>Classes\model</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\InputBindings.cpp">
+      <Filter>Classes\model</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\InputContextStack.cpp">
+      <Filter>Classes\model</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\InputTypes.cpp">
+      <Filter>Classes\model</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\JsonValue.cpp">
+      <Filter>Classes\model</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\LevelJsonWriter.cpp">
+      <Filter>Classes\model</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\LevelLayers.cpp">
+      <Filter>Classes\model</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\LevelLegend.cpp">
+      <Filter>Classes\model</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\LobFlight.cpp">
+      <Filter>Classes\model</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\Log.cpp">
+      <Filter>Classes\model</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\MapCamera.cpp">
+      <Filter>Classes\model</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\MapViewport.cpp">
+      <Filter>Classes\model</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\MergeFieldCache.cpp">
+      <Filter>Classes\model</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\MovableObject.cpp">
+      <Filter>Classes\model</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\MusicDirector.cpp">
+      <Filter>Classes\model</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\NodeNavigator.cpp">
+      <Filter>Classes\model</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\PhaseTracker.cpp">
+      <Filter>Classes\model</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\PhysicsEvents.cpp">
+      <Filter>Classes\model</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\PhysicsObject.cpp">
+      <Filter>Classes\model</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\PhysicsWorld.cpp">
+      <Filter>Classes\model</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\PointLights.cpp">
+      <Filter>Classes\model</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\Profiler.cpp">
+      <Filter>Classes\model</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\Random.cpp">
+      <Filter>Classes\model</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\RenderLayer.cpp">
+      <Filter>Classes\model</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\RepairPicker.cpp">
+      <Filter>Classes\model</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\ResourceStatus.cpp">
+      <Filter>Classes\model</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\ResourceTable.cpp">
+      <Filter>Classes\model</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\RichText.cpp">
+      <Filter>Classes\model</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\SceneLight.cpp">
+      <Filter>Classes\model</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\Scheduler.cpp">
+      <Filter>Classes\model</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\ScreenLayout.cpp">
+      <Filter>Classes\model</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\ScriptCamera.cpp">
+      <Filter>Classes\model</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\ScriptPlayer.cpp">
+      <Filter>Classes\model</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\ShotSide.cpp">
+      <Filter>Classes\model</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\TextSize.cpp">
+      <Filter>Classes\model</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\TileMergeBaker.cpp">
+      <Filter>Classes\model</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\TileMergeBakerCached.cpp">
+      <Filter>Classes\model</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\TileMergeField.cpp">
+      <Filter>Classes\model</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\TileMergeSettings.cpp">
+      <Filter>Classes\model</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\TimerManager.cpp">
+      <Filter>Classes\model</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\TurnState.cpp">
+      <Filter>Classes\model</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\UpgradeTree.cpp">
+      <Filter>Classes\model</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\ViewCamera.cpp">
+      <Filter>Classes\model</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\VisibilityMap.cpp">
+      <Filter>Classes\model</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\WidgetLayout.cpp">
+      <Filter>Classes\model</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\WorkQueue.cpp">
+      <Filter>Classes\model</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\WorldGrade.cpp">
+      <Filter>Classes\model</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\Pch.cpp">
+      <Filter>Classes</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\platform\AllocationCounter.cpp">
+      <Filter>Classes\platform</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\platform\cocos\CocosAudioOutput.cpp">
+      <Filter>Classes\platform\cocos</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\platform\cocos\CocosClockDriver.cpp">
+      <Filter>Classes\platform\cocos</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\platform\cocos\CocosFrameCapture.cpp">
+      <Filter>Classes\platform\cocos</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\platform\cocos\CocosKeyboardInput.cpp">
+      <Filter>Classes\platform\cocos</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\platform\cocos\CocosStorage.cpp">
+      <Filter>Classes\platform\cocos</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\platform\cocos\LegacyProfile.cpp">
+      <Filter>Classes\platform\cocos</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\platform\CrashReporter.cpp">
+      <Filter>Classes\platform</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\platform\FfmpegFrameSink.cpp">
+      <Filter>Classes\platform</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\platform\FileLogSink.cpp">
+      <Filter>Classes\platform</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\platform\SplashWindow.cpp">
+      <Filter>Classes\platform</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\platform\win32\XInputGamepad.cpp">
+      <Filter>Classes\platform\win32</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\scenes\EditorScene.cpp">
+      <Filter>Classes\scenes</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\scenes\FadeTransition.cpp">
+      <Filter>Classes\scenes</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\scenes\GameScene.cpp">
+      <Filter>Classes\scenes</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\scenes\LoadingScene.cpp">
+      <Filter>Classes\scenes</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\scenes\MenuScene.cpp">
+      <Filter>Classes\scenes</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\scenes\SceneUtils.cpp">
+      <Filter>Classes\scenes</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\scenes\SettingsScene.cpp">
+      <Filter>Classes\scenes</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\scenes\UpgradesScene.cpp">
+      <Filter>Classes\scenes</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\scenes\WidgetEditorScene.cpp">
+      <Filter>Classes\scenes</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\services\AchievementManager.cpp">
+      <Filter>Classes\services</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\services\AtlasResource.cpp">
+      <Filter>Classes\services</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\services\AudioManager.cpp">
+      <Filter>Classes\services</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\services\ConfigRefs.cpp">
+      <Filter>Classes\services</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\services\DepthLook.cpp">
+      <Filter>Classes\services</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\services\DifficultyManager.cpp">
+      <Filter>Classes\services</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\services\DisplaySettings.cpp">
+      <Filter>Classes\services</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\services\GlyphCoverage.cpp">
+      <Filter>Classes\services</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\services\HoverManager.cpp">
+      <Filter>Classes\services</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\services\InputManager.cpp">
+      <Filter>Classes\services</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\services\LevelLegendManager.cpp">
+      <Filter>Classes\services</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\services\MusicManager.cpp">
+      <Filter>Classes\services</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\services\ProfileManager.cpp">
+      <Filter>Classes\services</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\services\ProfileSerializer.cpp">
+      <Filter>Classes\services</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\services\ResourceHolder.cpp">
+      <Filter>Classes\services</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\services\ResourceLoadJob.cpp">
+      <Filter>Classes\services</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\services\ResourceManager.cpp">
+      <Filter>Classes\services</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\services\SoundResource.cpp">
+      <Filter>Classes\services</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\services\SpriteLight.cpp">
+      <Filter>Classes\services</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\services\StringsManager.cpp">
+      <Filter>Classes\services</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\services\TankCondition.cpp">
+      <Filter>Classes\services</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\services\UiStyle.cpp">
+      <Filter>Classes\services</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\services\UpgradeManager.cpp">
+      <Filter>Classes\services</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\tests\AudioTests.cpp">
+      <Filter>Classes\tests</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\tests\CollisionTests.cpp">
+      <Filter>Classes\tests</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\tests\CrashTests.cpp">
+      <Filter>Classes\tests</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\tests\EditorHistoryTests.cpp">
+      <Filter>Classes\tests</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\tests\EditorLayoutTests.cpp">
+      <Filter>Classes\tests</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\tests\EditorLibraryTests.cpp">
+      <Filter>Classes\tests</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\tests\EditorToolsTests.cpp">
+      <Filter>Classes\tests</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\tests\Galleries.cpp">
+      <Filter>Classes\tests</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\tests\MenuTests.cpp">
+      <Filter>Classes\tests</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\tests\Showcase.cpp">
+      <Filter>Classes\tests</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\tests\TestFramework.cpp">
+      <Filter>Classes\tests</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\tests\TestRunner.cpp">
+      <Filter>Classes\tests</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\tests\TestSelection.cpp">
+      <Filter>Classes\tests</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\tests\TileMergeBenchmark.cpp">
+      <Filter>Classes\tests</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\tests\TileMergeTests.cpp">
+      <Filter>Classes\tests</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\tests\UnitTests.cpp">
+      <Filter>Classes\tests</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\ui\ActionListener.cpp">
+      <Filter>Classes\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\ui\Background.cpp">
+      <Filter>Classes\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\ui\FontAtlasHold.cpp">
+      <Filter>Classes\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\ui\GradientDraw.cpp">
+      <Filter>Classes\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\ui\GraphicsBenchmark.cpp">
+      <Filter>Classes\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\ui\Hud.cpp">
+      <Filter>Classes\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\ui\LayoutWidget.cpp">
+      <Filter>Classes\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\ui\MenuBuilder.cpp">
+      <Filter>Classes\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\ui\RenderOrder.cpp">
+      <Filter>Classes\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\ui\ScreenFit.cpp">
+      <Filter>Classes\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\ui\SettingsPanel.cpp">
+      <Filter>Classes\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\ui\TileMergeGpu.cpp">
+      <Filter>Classes\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\ui\TileMergeView.cpp">
+      <Filter>Classes\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\ui\WidgetFactory.cpp">
+      <Filter>Classes\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\ui\Widgets.cpp">
+      <Filter>Classes\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\view\cocos\CocosObjectVisual.cpp">
+      <Filter>Classes\view\cocos</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\viewmodel\EditorStyle.cpp">
+      <Filter>Classes\viewmodel</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\viewmodel\GameObjectState.cpp">
+      <Filter>Classes\viewmodel</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\viewmodel\HudLayout.cpp">
+      <Filter>Classes\viewmodel</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\viewmodel\MenuDef.cpp">
+      <Filter>Classes\viewmodel</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\viewmodel\MenuEditSession.cpp">
+      <Filter>Classes\viewmodel</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\viewmodel\MenuLayout.cpp">
+      <Filter>Classes\viewmodel</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\viewmodel\SplashStyle.cpp">
+      <Filter>Classes\viewmodel</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\viewmodel\ViewDef.cpp">
+      <Filter>Classes\viewmodel</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\viewmodel\WidgetDef.cpp">
+      <Filter>Classes\viewmodel</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\viewmodel\WidgetEditSession.cpp">
+      <Filter>Classes\viewmodel</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\viewmodel\WidgetStyle.cpp">
+      <Filter>Classes\viewmodel</Filter>
+    </ClCompile>
   </ItemGroup>
-</Project>
+</ns0:Project>

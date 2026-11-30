@@ -5,7 +5,6 @@
 #include "model/PhysicsWorld.h"
 #include "templates/TContainers.h"
 #include "templates/TTemplateHelper.h"
-#include "model/PhysicsObject.h"
 
 namespace game
 {
@@ -42,8 +41,8 @@ public:
 	/** Copies every object that has a body into the world once per frame; later calls in the same frame do nothing. */
 	void SyncBodies();
 
-	void Bind(model::BodyId InBody, model::FPhysicsHandle InObject);
-	model::FPhysicsHandle FindObject(model::BodyId InBody) const;
+	void Bind(model::BodyId InBody, PhysicsObject* InObject);
+	PhysicsObject* FindObject(model::BodyId InBody) const;
 
 private:
 	void OnContact(const model::ContactEvent& InEvent) override;
@@ -51,7 +50,7 @@ private:
 
 	model::PhysicsWorld World;
 	TArray<std::pair<model::BodyId, IBodyListener*>> Listeners;
-	TArray<model::FPhysicsHandle> Objects;
+	TArray<PhysicsObject*> Objects;
 	unsigned Frame = 1;
 	unsigned SyncedFrame = 0;
 	bool bPumping = false;

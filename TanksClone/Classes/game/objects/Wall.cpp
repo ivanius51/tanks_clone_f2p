@@ -64,10 +64,12 @@ void Wall::Configure(const model::JsonValue::Object& InData)
 	BigPieceChance = DataConverter::GetFloat(InData, "big_piece_chance", 0.2f);
 	BigPieceStaySeconds = DataConverter::GetFloat(InData, "big_piece_stay_seconds", 4.0f);
 	const float Lifetime = DataConverter::GetFloat(InData, "lifetime_seconds", 0.0f);
-	if (Lifetime > 0.0f && GetVisualNode())
+	if (Lifetime > 0.0f && GetVisual())
 	{
 		GetVisualNode()->runAction(cocos2d::Sequence::create(cocos2d::DelayTime::create(Lifetime),
-			cocos2d::CallFunc::create([this]() { Destroy(); }), nullptr));
+			cocos2d::CallFunc::create([this]()
+				{ Destroy(); }),
+			nullptr));
 	}
 	Redraw();
 }
@@ -95,8 +97,8 @@ bool Wall::IsBase() const
 void Wall::SetMergeView(view::cocos::TileMergeView* const InView)
 {
 	MergeView = InView;
-	if (!MergeView || !GetVisualNode() || MergeView->GetSubdivision() % GetMask().GetCellsPerSide() != 0
-		|| !MergeView->ToCell(GetVisualNode()->getPosition(), MergeColumn, MergeRow))
+	if (!MergeView || !GetVisual() || MergeView->GetSubdivision() % GetMask().GetCellsPerSide() != 0
+		|| !MergeView->ToCell(GetPositionVec2(), MergeColumn, MergeRow))
 	{
 		MergeView = nullptr;
 		return;
@@ -148,7 +150,7 @@ bool Wall::EnsureBody() const
 	{
 		return true;
 	}
-	if (!GetVisualNode())
+	if (!GetVisual())
 	{
 		return false;
 	}
@@ -421,12 +423,11 @@ void Wall::OnKilled()
 		const cocos2d::Vec2 Center = CurrentVisualNode->getPosition();
 		TArray<Tank*> Victims;
 		GameContext::Get<ObjectsFactory>().ForEachObject<Tank>([&](Tank& InTank)
-		{
-			if (!InTank.IsDestroying() && InTank.GetVisualNode() && InTank.GetVisualNode()->getPosition().distance(Center) <= BlastRadius)
+			{
+			if (!InTank.IsDestroying() && InTank.GetVisual() && InTank.GetPositionVec2().distance(Center) <= BlastRadius)
 			{
 				Victims.PushBack(&InTank);
-			}
-		});
+			} });
 		for (Tank* const Victim : Victims)
 		{
 			Victim->ApplyDamage(BlastDamage, ETeam::Neutral);

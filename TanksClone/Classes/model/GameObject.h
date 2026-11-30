@@ -4,6 +4,7 @@
 
 #include "core/ObjectEnums.h"
 #include "model/JsonValue.h"
+#include "model/MathTypes.h"
 #include "templates/TStoredString.h"
 
 namespace game::model
@@ -44,6 +45,11 @@ public:
 	FPersistentString GetTexturePath() const;
 	void SetTeam(ETeam InTeam);
 
+	const Vec2f& GetPosition() const;
+	void SetPosition(const Vec2f& InPosition);
+	float GetRotation() const;
+	void SetRotation(float InRotation);
+
 	EDamageResult ApplyDamage(int InDamage, ETeam InSource);
 	void Heal(int InAmount);
 	void SetHealth(int InHealth);
@@ -80,5 +86,7 @@ private:
 	EObjectType ObjectKind = EObjectType::Undefined;
 	ETeam OwnerTeam = ETeam::Neutral;
 	FTransientString Name;
+	Vec2f Position;
+	float Rotation = 0.0f;
 };
 } // namespace game::model

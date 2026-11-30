@@ -1,13 +1,15 @@
 #pragma once
 
 #include "game/objects/GameObject.h"
+#include "math/CCGeometry.h"
+#include "model/PhysicsObject.h"
 #include "model/PhysicsTypes.h"
 #include "templates/TRefCountedHandle.h"
 
 namespace game
 {
-	class PhysicsObject;
-	using FPhysicsHandle = THandle<PhysicsObject>;
+class PhysicsObject;
+using FPhysicsHandle = THandle<PhysicsObject>;
 
 class PhysicsObject : public GameObject
 {
@@ -44,11 +46,7 @@ protected:
 private:
 	bool EnsureBody() const;
 
-	mutable model::BodyId PhysicsBody;
-	mutable model::Vec2f BodySize;
+	mutable model::PhysicsObject Physics;
 	cocos2d::Rect Bounds;
-	bool bHasBounds = false;
-	// Collision box in pixels from collision_width_tiles and collision_height_tiles; zero means the size of the sprite frame.
-	model::Vec2f ConfiguredSize;
 };
 } // namespace game
