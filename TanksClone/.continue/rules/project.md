@@ -1,0 +1,1 @@
+Read `AGENTS.md` and `memory.md` at the root of `TanksClone` and follow their lazy rule triggers in `.agents/rules/`.
