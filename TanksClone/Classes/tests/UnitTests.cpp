@@ -92,7 +92,10 @@
 #include "model/Cooldown.h"
 #include "model/Countdown.h"
 #include "model/GameEvents.h"
+#include "model/GameObject.h"
 #include "model/Scheduler.h"
+#include "ports/IObjectVisual.h"
+#include "viewmodel/GameObjectState.h"
 #include "model/TimerManager.h"
 #include "templates/TTimeBudget.h"
 #include "model/SimulationClock.h"
@@ -2489,6 +2492,61 @@ namespace
 			InContext.Expect(FPersistentString::GetStringCount() <= Before + 1, "repeated ids from data never grow the pool");
 			InContext.Expect(Ids[0] == Ids[2] && Ids[1] == Probe, "equal texts compare as equal ids");
 		});
+
+		InSuite.Add("Model GameObject: damage, healing and destruction stay engine independent", [](TestContext& InContext)
+			{
+			model::GameObject Object;
+			const model::JsonValue Config = model::JsonValue::Parse(R"({"health":5,"destroyable":true})");
+			Object.Configure(Config.GetMembers());
+
+			InContext.ExpectEqual(Object.GetHealth(), 5, "configuration initializes health");
+			InContext.Expect(Object.ApplyDamage(3, ETeam::Enemy) == model::GameObject::EDamageResult::Damaged, "non-lethal damage is applied");
+			InContext.ExpectEqual(Object.GetHealth(), 2, "damage reduces health");
+			InContext.Expect(Object.GetLastDamageSource() == ETeam::Enemy, "the model records the damage source");
+			Object.Heal(2);
+			InContext.ExpectEqual(Object.GetHealth(), 4, "healing restores health");
+			InContext.Expect(Object.ApplyDamage(10, ETeam::Player) == model::GameObject::EDamageResult::Killed, "lethal damage reports a kill");
+			InContext.ExpectEqual(Object.GetLastOverkill(), 6, "the model records overkill");
+			InContext.Expect(Object.BeginDestroy(), "destruction begins once");
+			InContext.Expect(Object.ApplyDamage(1, ETeam::Enemy) == model::GameObject::EDamageResult::Ignored, "destroying objects reject damage"); });
+
+		InSuite.Add("GameObjectState: detaching a visual preserves model state", [](TestContext& InContext)
+			{
+			struct TestVisual final : ports::IObjectVisual
+			{
+				void SetPosition(const model::Vec2f& InPosition) override { Position = InPosition; }
+				model::Vec2f GetPosition() const override { return Position; }
+				void SetRotation(const float InRotation) override { Rotation = InRotation; }
+				float GetRotation() const override { return Rotation; }
+				void SetVisible(const bool bInVisible) override { bVisible = bInVisible; }
+				bool IsRunning() const override { return false; }
+				void RemoveFromParentLater() override {}
+				void ScheduleUpdate(const TFunction<void(float)>&) override {}
+				void UnscheduleUpdate() override {}
+				void Release() override { bReleased = true; }
+
+				model::Vec2f Position;
+				float Rotation = 0.0f;
+				bool bVisible = true;
+				bool bReleased = false;
+			};
+			struct TestState final : viewmodel::GameObjectState
+			{
+				bool Build() override { return true; }
+				void Attach(ports::IObjectVisual& InVisual) { SetVisual(&InVisual); }
+				void Detach() { OnVisualDetached(); }
+			};
+
+			TestState State;
+			TestVisual Visual;
+			State.GetModel().SetMaxHealth(4);
+			State.Attach(Visual);
+			State.Detach();
+
+			InContext.Expect(Visual.bReleased, "the detached visual releases its renderer resources");
+			InContext.Expect(State.GetVisual() == nullptr, "the state no longer references the detached visual");
+			InContext.Expect(!State.IsDestroying(), "detaching does not destroy the entity");
+			InContext.ExpectEqual(State.GetHealth(), 4, "model state survives visual detachment"); });
 
 		InSuite.Add("GameObject: names live in the transient pool and are dropped by a level flush", [](TestContext& InContext)
 		{

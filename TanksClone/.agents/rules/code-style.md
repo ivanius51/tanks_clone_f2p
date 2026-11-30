@@ -4,11 +4,16 @@ Read when: writing or reviewing C++. Layout, spacing, brace placement and indent
 
 ## Naming (Unreal style)
 - `PascalCase`: types, enum values, functions, fields (no `m` prefix), locals, `constexpr` constants. Namespaces `lowercase`. Template parameters and template classes take the `T` prefix (`TObject`, `TArray`; the file has the class name).
+- **MVVM layer suffixes (never rely on namespaces alone to distinguish layers):**
+  - Model (`game::model`): plain domain name (`GameObject`, `Tank`, `Bullet`, `Shop`).
+  - ViewModel (`game::viewmodel`): `*State` suffix (`GameObjectState`, `HudState`, `ShopState`).
+  - View (`game::view::cocos`): `*View` suffix (`GameObjectView`, `TankView`, `HudView`).
+  - Ports (`game::ports`): `I*` interface (`IAudioOutput`, `IStorage`), concrete adapter named after platform (`CocosAudioOutput`).
 - Parameters `In` prefix; output references `Out`. Booleans `b` prefix; query methods `Is/Has/Can/Should`.
 - Fields are `private` with `GetX()`/`SetX(InValue)`; setters keep values in range. Data structs (no behavior) have public `PascalCase` fields.
 - A name does not repeat its type: use the role (`Player`, `OwnerTeam`, `MoveSpeed`).
 - File-level globals in an anonymous namespace: `G` prefix. Engine virtual overrides keep engine names (`update`, `init`, `onEnter`).
-- File = main class name. JSON keys `snake_case`.
+- File = main class name (`GameObject.h`, `GameObjectState.h`, `GameObjectView.h`). JSON keys `snake_case`.
 
 ## Flow
 - Brace initialization `{}` where it makes narrowing an error.

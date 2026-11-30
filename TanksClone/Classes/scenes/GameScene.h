@@ -11,6 +11,7 @@
 #include "game/ai/PlayerBot.h"
 #include "game/EnemySpawner.h"
 #include "game/LevelLoader.h"
+#include "game/objects/GameObjectFwd.h"
 #include "game/SceneScript.h"
 #include "model/DropRoller.h"
 #include "model/LightEditorSpawns.h"
@@ -26,7 +27,6 @@
 
 namespace game
 {
-class GameObject;
 class Tank;
 }
 

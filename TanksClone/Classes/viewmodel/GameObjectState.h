@@ -1,0 +1,90 @@
+#pragma once
+
+#include <string_view>
+
+#include "game/GameCommand.h"
+#include "model/GameObject.h"
+#include "ports/IObjectVisual.h"
+#include "templates/TFunction.h"
+#include "templates/TRefCountedHandle.h"
+
+namespace game::viewmodel
+{
+/** Renderer-neutral projection and lifecycle events for a game object's gameplay model. */
+class GameObjectState : public TRefCounted
+{
+public:
+	GameObjectState() = default;
+	virtual ~GameObjectState();
+	GameObjectState(const GameObjectState&) = delete;
+	GameObjectState& operator=(const GameObjectState&) = delete;
+
+	model::GameObject& GetModel();
+	const model::GameObject& GetModel() const;
+
+	virtual void Configure(const model::JsonValue::Object& InData);
+
+	virtual int GetHealth() const;
+	int GetMaxHealth() const;
+	virtual int GetDamage() const;
+
+	virtual bool IsMovable() const;
+	virtual bool IsDestroyable() const;
+	FPersistentString GetHitEffect() const;
+	virtual bool IsPassable() const;
+	virtual bool IsFlyable() const;
+
+	bool IsPlayer() const;
+	void SetPlayer(bool bInIsPlayer);
+
+	FTransientString GetName() const;
+	void SetName(std::string_view InName);
+
+	EObjectType GetType() const;
+	ETeam GetTeam() const;
+	ETeam GetLastDamageSource() const;
+	int GetLastOverkill() const;
+	FPersistentString GetTexturePath() const;
+	void SetTeam(ETeam InTeam);
+	ports::IObjectVisual* GetVisual() const;
+	void SetVisual(ports::IObjectVisual* InVisual);
+
+	virtual void ApplyDamage(int InDamage, ETeam InSource);
+	void Heal(int InAmount);
+	void SetHealth(int InHealth);
+
+	void Destroy();
+	bool IsDestroying() const;
+
+	virtual void OnCommandReceived(const GameCommand& InCommand);
+
+	void RescaleMaxHealth(int InMaxHealth);
+
+protected:
+	void SetMaxHealth(int InHealth);
+	void SetDamage(int InDamage);
+
+	void SetMovable(bool bInIsMovable);
+	void SetDestroyable(bool bInIsDestroyable);
+	void SetPassable(bool bInIsPassable);
+	void SetFlyable(bool bInIsFlyable);
+	void SetType(EObjectType InType);
+
+	void OnVisualDetached();
+
+	void StartUpdating();
+	virtual void Update(float InDelta);
+
+	virtual void OnDamaged(int InDamage);
+	virtual void OnKilled();
+	virtual void NotifyKilled();
+	virtual void OnDestroying();
+	void Kill();
+	virtual void OnDestroy();
+	virtual bool Build() = 0;
+
+private:
+	model::GameObject Model;
+	ports::IObjectVisual* Visual = nullptr;
+};
+} // namespace game::viewmodel

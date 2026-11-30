@@ -3,10 +3,10 @@
 #include "cocos2d.h"
 
 #include "core/ObjectEnums.h"
+#include "game/objects/GameObjectFwd.h"
 
 namespace game
 {
-class GameObject;
 class Tank;
 class Wall;
 

@@ -1,0 +1,302 @@
+#include "viewmodel/GameObjectState.h"
+
+namespace game::viewmodel
+{
+
+model::GameObject& GameObjectState::GetModel()
+{
+	return Model;
+}
+
+const model::GameObject& GameObjectState::GetModel() const
+{
+	return Model;
+}
+
+void GameObjectState::Configure(const model::JsonValue::Object& InData)
+{
+	Model.Configure(InData);
+}
+
+int GameObjectState::GetHealth() const
+{
+	return Model.GetHealth();
+}
+
+int GameObjectState::GetMaxHealth() const
+{
+	return Model.GetMaxHealth();
+}
+
+int GameObjectState::GetDamage() const
+{
+	return Model.GetDamage();
+}
+
+bool GameObjectState::IsMovable() const
+{
+	return Model.IsMovable();
+}
+
+bool GameObjectState::IsDestroyable() const
+{
+	return Model.IsDestroyable();
+}
+
+FPersistentString GameObjectState::GetHitEffect() const
+{
+	return Model.GetHitEffect();
+}
+
+bool GameObjectState::IsPassable() const
+{
+	return Model.IsPassable();
+}
+
+bool GameObjectState::IsFlyable() const
+{
+	return Model.IsFlyable();
+}
+
+bool GameObjectState::IsPlayer() const
+{
+	return Model.IsPlayer();
+}
+
+void GameObjectState::SetPlayer(const bool bInIsPlayer)
+{
+	Model.SetPlayer(bInIsPlayer);
+}
+
+FTransientString GameObjectState::GetName() const
+{
+	return Model.GetName();
+}
+
+void GameObjectState::SetName(const std::string_view InName)
+{
+	Model.SetName(InName);
+}
+
+EObjectType GameObjectState::GetType() const
+{
+	return Model.GetType();
+}
+
+ETeam GameObjectState::GetTeam() const
+{
+	return Model.GetTeam();
+}
+
+void GameObjectState::SetTeam(const ETeam InTeam)
+{
+	Model.SetTeam(InTeam);
+}
+
+ports::IObjectVisual* GameObjectState::GetVisual() const
+{
+	return Visual;
+}
+
+void GameObjectState::ApplyDamage(const int InDamage, const ETeam InSource)
+{
+	const model::GameObject::EDamageResult Result = Model.ApplyDamage(InDamage, InSource);
+	if (Result == model::GameObject::EDamageResult::Ignored)
+	{
+		return;
+	}
+
+	OnDamaged(InDamage);
+	if (Model.GetHealth() == 0)
+	{
+		Kill();
+	}
+}
+
+ETeam GameObjectState::GetLastDamageSource() const
+{
+	return Model.GetLastDamageSource();
+}
+
+int GameObjectState::GetLastOverkill() const
+{
+	return Model.GetLastOverkill();
+}
+
+FPersistentString GameObjectState::GetTexturePath() const
+{
+	return Model.GetTexturePath();
+}
+
+void GameObjectState::Kill()
+{
+	OnKilled();
+	NotifyKilled();
+	Destroy();
+}
+
+void GameObjectState::Heal(const int InAmount)
+{
+	Model.Heal(InAmount);
+}
+
+void GameObjectState::SetHealth(const int InHealth)
+{
+	Model.SetHealth(InHealth);
+}
+
+void GameObjectState::Destroy()
+{
+	if (!Model.BeginDestroy())
+	{
+		return;
+	}
+	OnDestroying();
+
+	if (!Visual)
+	{
+		OnDestroy();
+		return;
+	}
+
+	Visual->SetVisible(false);
+	Visual->RemoveFromParentLater();
+}
+
+bool GameObjectState::IsDestroying() const
+{
+	return Model.IsDestroying();
+}
+
+void GameObjectState::OnCommandReceived(const GameCommand& /*InCommand*/)
+{
+}
+
+void GameObjectState::RescaleMaxHealth(const int InMaxHealth)
+{
+	Model.RescaleMaxHealth(InMaxHealth);
+}
+
+void GameObjectState::SetMaxHealth(const int InHealth)
+{
+	Model.SetMaxHealth(InHealth);
+}
+
+void GameObjectState::SetDamage(const int InDamage)
+{
+	Model.SetDamage(InDamage);
+}
+
+void GameObjectState::SetMovable(const bool bInIsMovable)
+{
+	Model.SetMovable(bInIsMovable);
+}
+
+void GameObjectState::SetDestroyable(const bool bInIsDestroyable)
+{
+	Model.SetDestroyable(bInIsDestroyable);
+}
+
+void GameObjectState::SetPassable(const bool bInIsPassable)
+{
+	Model.SetPassable(bInIsPassable);
+}
+
+void GameObjectState::SetFlyable(const bool bInIsFlyable)
+{
+	Model.SetFlyable(bInIsFlyable);
+}
+
+void GameObjectState::SetType(const EObjectType InType)
+{
+	Model.SetType(InType);
+}
+
+void GameObjectState::SetVisual(ports::IObjectVisual* const InVisual)
+{
+	if (Visual != InVisual)
+	{
+		if (Visual)
+		{
+			Visual->SetOnDetached(nullptr);
+			Visual->UnscheduleUpdate();
+			Visual->Release();
+		}
+		Visual = InVisual;
+	}
+	if (Visual)
+	{
+		Visual->SetOnDetached([this]()
+			{
+				OnVisualDetached();
+			});
+	}
+}
+
+void GameObjectState::OnVisualDetached()
+{
+	if (!Visual)
+	{
+		return;
+	}
+
+	ports::IObjectVisual* const DetachedVisual = Visual;
+	Visual = nullptr;
+	DetachedVisual->UnscheduleUpdate();
+	DetachedVisual->Release();
+	if (IsDestroying())
+	{
+		OnDestroy();
+	}
+}
+
+GameObjectState::~GameObjectState()
+{
+	if (Visual)
+	{
+		Visual->UnscheduleUpdate();
+	}
+}
+
+void GameObjectState::StartUpdating()
+{
+	if (Visual)
+	{
+		Visual->ScheduleUpdate([this](const float InDelta)
+			{
+			if (!IsDestroying())
+			{
+				Update(InDelta);
+			} });
+	}
+}
+
+void GameObjectState::Update(float /*InDelta*/)
+{
+}
+
+void GameObjectState::OnDamaged(int /*InDamage*/)
+{
+}
+
+void GameObjectState::OnKilled()
+{
+}
+
+void GameObjectState::NotifyKilled()
+{
+}
+
+void GameObjectState::OnDestroying()
+{
+}
+
+void GameObjectState::OnDestroy()
+{
+	if (Visual)
+	{
+		Visual->UnscheduleUpdate();
+	}
+}
+
+} // namespace game::viewmodel

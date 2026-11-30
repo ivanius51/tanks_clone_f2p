@@ -11,25 +11,25 @@ void PhysicsManager::Listen(const model::BodyId InBody, IBodyListener* const InL
 	Listeners.PushBack({ InBody, InListener });
 }
 
-void PhysicsManager::Bind(const model::BodyId InBody, PhysicsObject* const InObject)
+void PhysicsManager::Bind(const model::BodyId InBody, const model::FPhysicsHandle InObject)
 {
 	while (Objects.Size() <= InBody.Value)
 	{
-		Objects.PushBack(nullptr);
+		Objects.PushBack(model::FPhysicsHandle{});
 	}
 	Objects[InBody.Value] = InObject;
 }
 
-PhysicsObject* PhysicsManager::FindObject(const model::BodyId InBody) const
+model::FPhysicsHandle PhysicsManager::FindObject(const model::BodyId InBody) const
 {
-	return InBody.Value < Objects.Size() ? Objects[InBody.Value] : nullptr;
+	return InBody.Value < Objects.Size() ? Objects[InBody.Value] : model::FPhysicsHandle{};
 }
 
 void PhysicsManager::Forget(const model::BodyId InBody)
 {
 	if (InBody.Value < Objects.Size())
 	{
-		Objects[InBody.Value] = nullptr;
+		Objects[InBody.Value].Reset();
 	}
 	for (size_t Index = 0; Index < Listeners.Size(); ++Index)
 	{

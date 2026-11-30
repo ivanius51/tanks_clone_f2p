@@ -4,13 +4,13 @@
 #include <type_traits>
 
 #include "core/ObjectEnums.h"
+#include "game/objects/GameObjectFwd.h"
 
 template <typename TResource>
 class THandle;
 
 namespace game
 {
-class GameObject;
 class PhysicsObject;
 class MovableObject;
 class Tank;

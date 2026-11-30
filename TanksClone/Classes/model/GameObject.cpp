@@ -1,0 +1,219 @@
+#include "model/GameObject.h"
+
+#include <algorithm>
+
+namespace game::model
+{
+void GameObject::Configure(const JsonValue::Object& InData)
+{
+	if (const JsonValue* const TexturePathValue = InData.Find("texture_path"))
+	{
+		TexturePath = FPersistentString{ TexturePathValue->AsString() };
+	}
+
+	if (const JsonValue* const HealthValue = InData.Find("health"))
+	{
+		SetMaxHealth(HealthValue->AsInt());
+	}
+
+	if (const JsonValue* const DamageValue = InData.Find("damage"))
+	{
+		SetDamage(DamageValue->AsInt());
+	}
+
+	if (const JsonValue* const DestroyableValue = InData.Find("destroyable"))
+	{
+		SetDestroyable(DestroyableValue->AsBool(IsDestroyable()));
+	}
+	if (const JsonValue* const HitEffectValue = InData.Find("hit_effect"))
+	{
+		HitEffect = FPersistentString{ HitEffectValue->AsString(HitEffect.View()) };
+	}
+
+	if (const JsonValue* const TeamValue = InData.Find("team"))
+	{
+		SetTeam(ParseTeam(*TeamValue));
+	}
+}
+
+FPersistentString GameObject::GetHitEffect() const
+{
+	return HitEffect;
+}
+
+int GameObject::GetHealth() const
+{
+	return Health;
+}
+
+int GameObject::GetMaxHealth() const
+{
+	return MaxHealth;
+}
+
+int GameObject::GetDamage() const
+{
+	return Damage;
+}
+
+bool GameObject::IsMovable() const
+{
+	return bMovable;
+}
+
+bool GameObject::IsDestroyable() const
+{
+	return bDestroyable;
+}
+
+bool GameObject::IsPassable() const
+{
+	return bPassable;
+}
+
+bool GameObject::IsFlyable() const
+{
+	return bFlyable;
+}
+
+bool GameObject::IsPlayer() const
+{
+	return bIsPlayer;
+}
+
+void GameObject::SetPlayer(const bool bInIsPlayer)
+{
+	bIsPlayer = bInIsPlayer;
+}
+
+FTransientString GameObject::GetName() const
+{
+	return Name;
+}
+
+void GameObject::SetName(const std::string_view InName)
+{
+	Name = FTransientString{ InName };
+}
+
+EObjectType GameObject::GetType() const
+{
+	return ObjectKind;
+}
+
+ETeam GameObject::GetTeam() const
+{
+	return OwnerTeam;
+}
+
+void GameObject::SetTeam(const ETeam InTeam)
+{
+	OwnerTeam = InTeam;
+}
+
+EDamageResult GameObject::ApplyDamage(const int InDamage, const ETeam InSource)
+{
+	if (bDestroying || !bDestroyable || InDamage <= 0)
+	{
+		return EDamageResult::Ignored;
+	}
+
+	LastDamageSource = InSource;
+	LastOverkill = std::max(0, InDamage - Health);
+	Health = std::max(0, Health - InDamage);
+	return Health == 0 ? EDamageResult::Killed : EDamageResult::Damaged;
+}
+
+ETeam GameObject::GetLastDamageSource() const
+{
+	return LastDamageSource;
+}
+
+int GameObject::GetLastOverkill() const
+{
+	return LastOverkill;
+}
+
+FPersistentString GameObject::GetTexturePath() const
+{
+	return TexturePath;
+}
+
+void GameObject::Heal(const int InAmount)
+{
+	if (!bDestroying && InAmount > 0)
+	{
+		Health = std::min(MaxHealth, Health + InAmount);
+	}
+}
+
+void GameObject::SetHealth(const int InHealth)
+{
+	if (!bDestroying)
+	{
+		Health = std::clamp(InHealth, 1, MaxHealth);
+	}
+}
+
+bool GameObject::BeginDestroy()
+{
+	if (bDestroying)
+	{
+		return false;
+	}
+	bDestroying = true;
+	return true;
+}
+
+bool GameObject::IsDestroying() const
+{
+	return bDestroying;
+}
+
+void GameObject::RescaleMaxHealth(const int InMaxHealth)
+{
+	const int NewMax = std::max(1, InMaxHealth);
+	if (NewMax > MaxHealth)
+	{
+		Health += NewMax - MaxHealth;
+	}
+	MaxHealth = NewMax;
+	Health = std::min(Health, MaxHealth);
+}
+
+void GameObject::SetMaxHealth(const int InHealth)
+{
+	MaxHealth = std::max(1, InHealth);
+	Health = MaxHealth;
+}
+
+void GameObject::SetDamage(const int InDamage)
+{
+	Damage = InDamage;
+}
+
+void GameObject::SetMovable(const bool bInIsMovable)
+{
+	bMovable = bInIsMovable;
+}
+
+void GameObject::SetDestroyable(const bool bInIsDestroyable)
+{
+	bDestroyable = bInIsDestroyable;
+}
+
+void GameObject::SetPassable(const bool bInIsPassable)
+{
+	bPassable = bInIsPassable;
+}
+
+void GameObject::SetFlyable(const bool bInIsFlyable)
+{
+	bFlyable = bInIsFlyable;
+}
+
+void GameObject::SetType(const EObjectType InType)
+{
+	ObjectKind = InType;
+}
+} // namespace game::model

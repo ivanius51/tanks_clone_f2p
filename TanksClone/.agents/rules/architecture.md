@@ -9,6 +9,8 @@
 - **Memory & Types:** No hidden heap allocations in per-frame paths. Containers take the arena of their lifetime (`Frame`, `Level`, `Session`). Use `FPersistentString / FTransientString` for IDs/names (not `std::string`) and `TFunction` in Model (no `std::function`).
 
 ## Layers (`View -> ViewModel -> Model`)
+- **Distinct class names per layer:** Model uses plain domain names (`Tank`, `GameObject`), ViewModel uses `*Vm` / `*State` (`TankVm`, `HudState`), View uses `*View` (`TankView`, `GameObjectView`). Never give two layers the same class name.
+- **Composition across layers:** `*View` owns/wraps `cocos2d::Node` and holds a handle or reference to its Model/ViewModel; never inherit a View class from a Model class.
 - **Model (`game::model`):** Entities, stats, buffs, abilities, AI, spawners, waves, rules, fixed-step simulation, seeded RNG, serialization. Pure C++—no `cocos2d` types. Uses `model::Vec2f`, `RectF`, `Color` (`model/MathTypes.h`); engine conversions live only in View (`ui/CocosConvert.h`).
 - **ViewModel (`game::viewmodel`):** Display state (HUD values, lists, progress) and events.
 - **View (`game::view::cocos`):** Render adapter and input; displays ViewModel and passes commands up.

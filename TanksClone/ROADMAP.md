@@ -62,7 +62,7 @@ The Model owns all state and rules; the engine supplies services through ports (
 `GameObject` holds a `cocos2d::Node*`: 161 `GetVisualNode()` uses (~75 read the position, 8 the rotation, 9 the parent or scene); the object dies from the node's exit callback; `ObjectsFactory.cpp` mixes entity creation with ~400 lines of view code; physics uses `cocos2d::Rect`/`Vec2`. Each step green in build and tests:
 
 - ⬜ 1. `GameObject` keeps `model::Vec2f Position` and `float Rotation`; the node mirrors them (replacing `GetVisualNode()->getPosition()` is mechanical).
-- ⬜ 2. Port `ports/IObjectVisual` (`SetPosition`, `SetRotation`, `SetVisible`, `PlayAnimation(id)`, `Release()`); `CocosObjectVisual` wraps the node.
+- 🔧 2. Visual port: `ports::IObjectVisual` and `CocosObjectVisual` now isolate node ownership and basic transforms from `GameObjectState`; node detachment releases the visual without destroying a live model. Still needed: model transform mirroring, animation operations, a separate `GameObjectView`, and factory ownership migration.
 - ⬜ 3. Physics on model types: `PhysicsObject` and `MovableObject` use `model::RectF`/`Vec2f`.
 - ⬜ 4. Split the factory: the model factory builds the entity from config; a `view::cocos` factory builds node, textures, tracks, animations and attaches the visual; the node stops owning the object's lifetime.
 
