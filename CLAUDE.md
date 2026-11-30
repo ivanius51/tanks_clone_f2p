@@ -1,0 +1,1 @@
+see @TanksClone/AGENTS.md

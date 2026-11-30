@@ -9,7 +9,11 @@
     {
       "name": "clang-win32-base",
       "hidden": true,
-      "generator": "NMake Makefiles",
+      "generator": "Ninja",
+      "architecture": {
+        "value": "x86",
+        "strategy": "external"
+      },
       "cacheVariables": {
         "CMAKE_C_COMPILER": "C:\\Program Files\\LLVM\\bin\\clang-cl.exe",
         "CMAKE_CXX_COMPILER": "C:\\Program Files\\LLVM\\bin\\clang-cl.exe",

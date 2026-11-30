@@ -27,19 +27,20 @@ The target is MVVM with an engine-agnostic core: the Model is plain C++ (entitie
 spawners, fixed-step deterministic simulation), the View is a swappable adapter (Cocos now; WinAPI,
 Unreal or console later) behind ports for rendering, input, audio, storage and configs.
 All game data lives in JSON: a new enemy is a new file. The current code still mixes logic with Cocos;
-the migration plan is in [`ROADMAP.md`](ROADMAP.md). Rules: [`.claude/rules/`](.claude/rules/).
+the migration plan is in [`ROADMAP.md`](ROADMAP.md). Rules: [`.agents/rules/`](.agents/rules/) (entry point: [`AGENTS.md`](AGENTS.md)).
 
 ## Requirements
 
 - Windows 10/11, Visual Studio 2022 (toolset v143, Windows SDK 10.0.22621.0, "Desktop development with C++")
-- **Cocos2d-x 3.17** (exactly `cocos2d-x-3.17`, not 3.17.1/3.17.2/4.x). The engine is not stored in this repository.
+- **Cocos2d-x 3.17.2** in `cocos2d/` (not 4.x). The engine is not stored in this repository.
+- LLVM clang-cl and CMake with Ninja for the default development build (MSVC stays the reference for `dist\`)
 - Python 3 (standard library only) for the asset tools; ffmpeg optional, for clips
 
 ## Setup
 
 1. Clone the repository.
-2. Download Cocos2d-x 3.17 (`cocos2d-x-3.17.zip` from the
-   [cocos2d-x releases](https://github.com/cocos2d/cocos2d-x/releases/tag/cocos2d-x-3.17)) and unpack it so that
+2. Download Cocos2d-x 3.17.2 (from the
+   [cocos2d-x releases](https://github.com/cocos2d/cocos2d-x/releases)) and unpack it so that
    the engine sits in `cocos2d/` in the repository root (`cocos2d/cocos/cocos2d.cpp` must exist).
 3. Fetch the engine's prebuilt third-party libraries:
    ```
@@ -51,14 +52,19 @@ the migration plan is in [`ROADMAP.md`](ROADMAP.md). Rules: [`.claude/rules/`](.
    `cocos2d/cocos/2d/cocos2d_headers.props` set `CC_USE_3D_PHYSICS=0` (and keep Box2D/Bullet off).
 5. Copy the engine changes over the engine: `engine_patches/cocos2d/` onto `cocos2d/` (overwrite). They add a WAV decoder
    (3.17 on Windows plays only OGG and MP3, so every game sound would be silent) and output device selection.
-6. Open `proj.win32/TanksClone.sln` in Visual Studio, or build from the command line (below).
+6. Build the engine once into `libs/<Debug|Release>/` with `tools\engine_libs.ps1` (the game builds only link these binaries; `tools\build.ps1` runs it when needed).
+7. Open `proj.win32/TanksClone.sln` in Visual Studio, or build from the command line (below).
 
 ## Build and run
 
 ```
-MSBuild proj.win32\TanksClone.sln /p:Configuration=Debug /p:Platform=Win32 /p:PlatformToolset=v143 /p:WindowsTargetPlatformVersion=10.0.22621.0 /m
-dist\Test\TanksClone.exe --test --background
+tools\build.ps1 -Configuration CMakeTest
+build\cmake-clang-test\bin\TanksClone\TanksClone.exe --test --background
 ```
+
+MSVC (reference build, fills `dist\`): `tools\build.ps1` or
+`MSBuild proj.win32\TanksClone.sln /p:Configuration=Debug /p:Platform=Win32 /p:PlatformToolset=v143 /m`,
+then `dist\Test\TanksClone.exe --test --background`. More modes and the full workflow: `.agents/rules/workflow.md`.
 
 | | Debug | Test | Release |
 |---|---|---|---|
@@ -71,17 +77,8 @@ dist\Test\TanksClone.exe --test --background
 After each build `tools/make_dist.ps1` copies the exe, engine DLLs and `Resources/` into `dist/<Configuration>/`.
 Player archive: `tools/make_release.ps1 -Build` produces `dist/TanksClone-<version>-win32.zip`.
 
-Autotest modes (exit code 0 = all passed, report in `test_report.txt`; run them in the `Test` build):
-
-| argument | runs |
-|---|---|
-| `--test` (or `--test=short`) | unit tests + 5 small bot test fields |
-| `--test=menu` | menu tests only (screens, buttons, menu FPS) |
-| `--test=benchmark` | the crowd level (40 s of many enemies, overlap check) |
-| `--test=campaign` | the bot plays every built-in level |
-| `--test=full` | short + campaign + benchmark + menu |
-
-`--background` (Debug, Test) keeps the window behind other windows and returns the focus; don't combine it with `--showcase`.
+Autotests (`--test[=mode]`, Test or Debug build; exit code 0 = all passed, report in `test_report.txt`). Modes: `short` (default), `unit`, `menu`, `editor`, `benchmark`, `simbench`, `campaign`, `audio`, `crash`, `full`; details in `.agents/rules/workflow.md`.
+`--background` keeps the window behind other windows; don't combine it with `--showcase`.
 
 `--test` writes its profile and custom level to `%TEMP%\TanksCloneTests`; the real profile is untouched.
 `--showcase <folder>` (Debug, Test) saves screenshots of all screens and levels plus frames of a 5-second bot clip;

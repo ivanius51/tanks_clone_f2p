@@ -117,3 +117,41 @@ Finished work moved out of ROADMAP.md (2026-11-24). History, not needed at sessi
    - ✅ Placeholders (2026-11-21): fixed a normal launch showing no sprites (the id table latched empty when the loading screen asked for a font before the configs were read). `model::ResourceStatusBook` records every resource asked for (unchecked / ok / missing); `ResourceManager::FindFrame` gives a magenta checker frame for a missing frame, a missing font falls back to the system font, a missing sound is silent; each is logged once and not retried until the texture set changes (`ReloadAtlases`). Tests: startup order, placeholder frame, and a run-wide "nothing missing" check at the end of every `--test`. ⬜ Not yet: placeholder for missing configs; unused files and frames.
    - Order: id table + `AudioManager` on ids → configs (`GameConstants.h` paths, wall configs) → handles with ref counting → preload sets in `LoadingScene` → async → then the Audio/Input/Storage ports (MVVM step 7).
 
+
+
+## ✅ Engine prebuilt + CMake clang-cl (2026-11-25)
+- Engine 3.17.2 in `cocos2d/`, built once by `tools/engine_libs.ps1` into `libs/<Debug|Release>/`; the game vcxproj and CMake only link these binaries.
+- CMake presets for clang-cl (Debug, Release, Test) via `cmake/PrebuiltEngine.cmake`; `-U__SSE__` keeps the Node layout equal to the MSVC engine.
+
+## Engine-independent core: finished parts (moved from ROADMAP 2026-11-30)
+
+### Progress (2026-11-20)
+- ✅ No file-level `USING_NS_CC`; namespaces by layer: `game::model`, `game::view::cocos` (scenes, HUD, widgets).
+- ✅ Own math types `model::Vec2f`, `RectF`, `Color` + Cocos converters (`ui/CocosConvert.h`).
+- ✅ Seeded random `model::Random` for all gameplay randomness; autotests use fixed seeds.
+- ✅ Config interface `model::IConfigNode` (typed `GetValue<T>`, `GetValueOr`, `TryRead`; vectors, maps, enums by name, types with `FromConfig`). `core/JsonConfigNode` is the only JSON code.
+- ✅ `GameContext` owns all 10 managers (typelist, ordered creation, reverse destruction, shutdown before the engine); `GetInstance()` singletons removed.
+- ✅ Loaders to plain structs: AI settings.
+
+### Simulation into the model (done parts)
+- ✅ Clock: `model::SimulationClock` advanced once per engine step by `CocosClockDriver`; `model::Cooldown` keeps timestamps; `model::Scheduler` runs callbacks at a game time.
+- ✅ Events: `model::GameEvents` (per-level log) fed by game code: `enemy.spawned/destroyed/killed`, `pickup.taken`, `tank.hit`, `tank.hit.front|side|back`, `player.hit`, `bullet.hit_wall`, `bullet.hit_tank`, `bullet.bounced`, `wall.chipped`, `wall.destroyed` (`events::Report`). Level scripts wait on them in `until`; the bot, achievements and tests can read the same log.
+
+### Own base library (done parts)
+1. ✅ (2026-11-24) `TypeList` → `TTypeList`, `ManagerSet` → `TManagerSet` moved to `templates/`; `T` prefix rule.
+2. ✅ (2026-11-25) Callbacks: `TFunction`/`TFunctionRef` everywhere, 0 `std::function` outside `tests/` and `templates/`.
+3. ✅ (2026-11-26) `TStoredString`: `FPersistentString` / `FTransientString` (4-byte ids, `View()` is stable, `GetStringCount/GetStringBytes`). Persistent: resource, config, enemy, buff, weapon, ability, tank, upgrade, tree and spawn-rule ids. Transient (flushed at each level start in `GameScene`): `GameObject::Name`. Left as `std::string` on purpose: texts, labels, paths, and the viewmodel defs the editors edit in place (`MenuDef`, `WidgetDef`, `ViewDef`). Two pools: persistent (whole run) and transient (ids invalid after `ClearTransientStrings()`).
+4. ✅ (2026-11-26) Containers: `TArray` (pmr), `TMap` (sorted flat map; with `FPersistentString` keys the order is intern order), `TSet`, `TSmallArray`, `TEnumArray`, `TEnumFlags`. `std::vector`/`map`/`set` gone from game code; 4 `std::vector` stay on purpose (engine API in `ConfigReader`, `CocosAudioOutput`, the `priority_queue` container in `GridPath`).
+5. ✅ (2026-11-25) `TSlotMap` + `TEntityHandle`, `TObjectPool`, `TRingBuffer`, `TScopeGuard`, `TObserved`, `THandle`; `shared_ptr`/`unique_ptr` gone (`TSharedHandle`, `TUniquePtr`, 2026-11-26).
+6. ✅ (2026-11-25) Allocation counter `platform/AllocationCounter` (Debug/Test), logged by the crowd benchmark. Baseline (40 s crowd): ~52000 allocations (~1300/s), 2.1 MB allocated, peak stack ~92 KB.
+
+## Fake 3D rework: done steps 1-20 (2026-11-28..29)
+
+Goal was one camera, one light and heights for every fake-3D effect. Model (`model/ViewCamera`, `SceneLight`, `DepthHeights`, `DepthLookSettings`, `configs/views/depth_look.json`) and the `services/DepthLook` manager (revision counter instead of a delegate) are done with unit tests; defaults reproduce the old look (tank squash 0.78, wall shadow 14/28 px, wall side 32 px per 64 px tile).
+
+- Steps 7-12 (consumers): `TankTilt` takes squash, hull side and turret lift from the camera and heights (in tiles, same on every texture set); turret and hull shadows fall away from the light by their heights with the light's color and opacity (`tilt.*`, `tank_shadow` keys removed); `DepthLookSettings::ApplyToWalls` sets the merged walls' shadow vector (any direction; CPU, cached and GPU) and side face; wall edge light follows the light (`u_edge`, `edge_dark` 0.15); `game/GroundShadow` for bullets, bonuses, wrecks, base and the flying turret (`"shadow_caster"` in object config). Showcase crash fixed (GameObject retains its node and updates only while the node is running).
+- Step 13: `game/ShadowLayer`: one render texture for all dynamic casters, composited once (`shadow_layer_scale`).
+- Step 14: `services/SpriteLight` (alpha-edge fallback): ambient tint, highlight rim toward the light, dark rim away (`rim_px`, `edge_dark`), bump from texture brightness (`bump_strength`); one state per texture and per 16 turn steps; light flashes `model/PointLights` (up to 4, fading) from the `"light"` node in `effects.json`; muzzle flash light per weapon.
+- Step 15: world grade (`grade` in depth_look.json, `GradeLayer` multiply quad between walls and debris).
+- Step 16: tilt stays a CPU transform. Step 18: art styles (`pixel_art`, `classic`, `look_3d`) in display.json; quality options `shadow_layer_scale`, `light_shader`, `normal_maps`. Step 19: F6 debug sliders and the lighting gallery. Step 20: `tools/gen_normal_maps.py` and `pack_atlases.py [--hd] --normals` write `<atlas>_n.png`; `SpriteLight` shades by `dot(normal, light) - flat` on Ultra.
+- Step 17 measurement (2026-11-29): crowd benchmark 2.94 ms per frame in full 3D, with the light shader off and with the 3D effects off alike; it is step-bound, so it hardly sees drawing cost (not comparable with the 1.02 ms of 2026-11-25, before level tests were limited to 16 steps per frame, commit 040dd29a).

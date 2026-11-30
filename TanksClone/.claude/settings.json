@@ -1,0 +1,19 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git push *)"
+    ],
+    "deny": [
+      "WebSearch",
+      "WebFetch",
+      "NotebookEdit",
+      "Artifact",
+      "mcp__claude-in-chrome",
+      "mcp__computer-use",
+      "mcp__scheduled-tasks",
+      "mcp__mcp-registry",
+      "mcp__visualize",
+      "mcp__1a59c906-04da-521d-bda7-7f71b9f9e01c"
+    ]
+  }
+}
