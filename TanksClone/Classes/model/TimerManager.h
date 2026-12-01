@@ -27,6 +27,7 @@ public:
 	using Step = TFunction<bool()>;
 
 	Handle After(float InDelay, Callback InCallback);
+	Handle Schedule(float InDelay, Callback InCallback);
 	Handle RunSliced(std::chrono::microseconds InBudget, Step InStep, Callback InOnDone = {});
 	bool Cancel(Handle InHandle);
 	void Clear();

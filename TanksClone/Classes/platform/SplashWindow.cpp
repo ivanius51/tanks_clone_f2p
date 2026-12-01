@@ -3,12 +3,15 @@
 #include <algorithm>
 #include <string>
 
-#include "cocos2d.h"
+#if defined(_WIN32)
+#include <windows.h>
+#include <math.h>
+#endif
 
 namespace game
 {
 
-#if (CC_TARGET_PLATFORM == CC_PLATFORM_WIN32)
+#if defined(_WIN32)
 namespace
 {
 	constexpr const wchar_t* ClassName = L"TanksCloneSplash";
@@ -79,13 +82,13 @@ namespace
 	{
 		switch (InMessage)
 		{
-			case WM_PAINT:
-				Paint(InWindow);
-				return 0;
-			case WM_ERASEBKGND:
-				return 1; // WM_PAINT fills everything; no flicker from a default erase
-			default:
-				return DefWindowProcW(InWindow, InMessage, InWParam, InLParam);
+		case WM_PAINT:
+			Paint(InWindow);
+			return 0;
+		case WM_ERASEBKGND:
+			return 1; // WM_PAINT fills everything; no flicker from a default erase
+		default:
+			return DefWindowProcW(InWindow, InMessage, InWParam, InLParam);
 		}
 	}
 

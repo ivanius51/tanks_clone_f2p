@@ -50,29 +50,35 @@ private:
 template <typename TResource>
 class THandle
 {
-	static_assert(std::is_base_of_v<TRefCounted, TResource>, "THandle requires TResource to inherit from TRefCounted");
-
 public:
 	constexpr THandle() noexcept = default;
 	constexpr THandle(std::nullptr_t) noexcept {}
 
-	explicit THandle(TResource* const InResource) noexcept : Resource(InResource)
+	explicit THandle(TResource* const InResource) noexcept
+		: Resource(InResource)
 	{
+		static_assert(std::is_base_of_v<TRefCounted, TResource>, "THandle requires TResource to inherit from TRefCounted");
 		if (Resource)
 		{
 			Resource->AddRef();
 		}
 	}
 
-	THandle(const THandle& InOther) noexcept : THandle(InOther.Resource)
-	{}
+	THandle(const THandle& InOther) noexcept
+		: THandle(InOther.Resource)
+	{
+	}
 
-	THandle(THandle&& InOther) noexcept : Resource(std::exchange(InOther.Resource, nullptr))
-	{}
+	THandle(THandle&& InOther) noexcept
+		: Resource(std::exchange(InOther.Resource, nullptr))
+	{
+	}
 
 	template <typename TOther, typename = std::enable_if_t<std::is_convertible_v<TOther*, TResource*>>>
-	THandle(const THandle<TOther>& InOther) noexcept : THandle(static_cast<TResource*>(InOther.Get()))
-	{}
+	THandle(const THandle<TOther>& InOther) noexcept
+		: THandle(static_cast<TResource*>(InOther.Get()))
+	{
+	}
 
 	THandle& operator=(THandle InOther) noexcept
 	{
@@ -157,7 +163,10 @@ class TSharedValue final : public TRefCounted
 {
 public:
 	template <typename... TArgs>
-	explicit TSharedValue(TArgs&&... InArgs) : Value(std::forward<TArgs>(InArgs)...) {}
+	explicit TSharedValue(TArgs&&... InArgs)
+		: Value(std::forward<TArgs>(InArgs)...)
+	{
+	}
 
 	TValue& Get() { return Value; }
 	const TValue& Get() const { return Value; }
@@ -249,8 +258,8 @@ public:
 			Entries.begin(),
 			Entries.end(),
 			Roll,
-			[](const FEntry& InEntry, const float InRoll) { return InEntry.CumulativeWeight < InRoll; }
-		);
+			[](const FEntry& InEntry, const float InRoll)
+			{ return InEntry.CumulativeWeight < InRoll; });
 
 		return It != Entries.end() ? &It->Item : &Entries.back().Item;
 	}

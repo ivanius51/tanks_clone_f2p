@@ -9,7 +9,8 @@ $ErrorActionPreference = "Stop"
 $ProjectDir = Split-Path -Parent $PSScriptRoot
 Push-Location $ProjectDir
 
-try {
+try
+{
     # 1. Stop running game instance so linker isn't locked
     Get-Process -Name "TanksClone" -ErrorAction SilentlyContinue | Stop-Process -Force
 
@@ -18,67 +19,97 @@ try {
 
     # 2. Sync .vcxproj and .vcxproj.filters
     $syncOut = & python "tools\sync_vcxproj.py" 2>&1
-    if ($LASTEXITCODE -ne 0) {
-        $syncOut | ForEach-Object { Write-Host $_ }
+    if ($LASTEXITCODE -ne 0)
+    {
+        $syncOut | ForEach-Object {
+            Write-Host $_
+        }
         exit $LASTEXITCODE
     }
     Write-Host "[1/4] $syncOut"
 
     # 3. Format changed C++ files in Classes/
-    if (-not $SkipFormat) {
+    if (-not $SkipFormat)
+    {
         $clangFormat = "C:\Program Files\LLVM\bin\clang-format.exe"
         $changed = & git -C .. status --porcelain -- "TanksClone/Classes" 2>$null | ForEach-Object {
             $line = "$_".Trim()
-            if ($line.Length -gt 3) {
+            if ($line.Length -gt 3)
+            {
                 $rel = $line.Substring(2).Trim().Trim('"')
-                if ($rel -match '^TanksClone/Classes/.*\.(h|hpp|inl|c|cc|cpp)$') {
+                if ($rel -match '^TanksClone/Classes/.*\.(h|hpp|inl|c|cc|cpp)$')
+                {
                     $rel.Substring("TanksClone/".Length)
                 }
             }
-        } | Where-Object { Test-Path $_ }
+        } | Where-Object {
+            Test-Path $_
+        }
 
-        if ($changed) {
-            if (Test-Path $clangFormat) {
+        if ($changed)
+        {
+            if (Test-Path $clangFormat)
+            {
                 & $clangFormat -style=file -i $changed
             }
-            if (Test-Path "tools\strip_paren_spaces.py") {
+            if (Test-Path "tools\strip_paren_spaces.py")
+            {
                 & python "tools\strip_paren_spaces.py" $changed | Out-Null
             }
             Write-Host "[2/4] Formatted $($changed.Count) changed file(s)"
-        } else {
+        }
+        else
+        {
             Write-Host "[2/4] Format: no changed C++ files"
         }
     }
 
-    # 4. Build CMake Clang Test preset
-    $cmake = "C:\Program Files\Microsoft Visual Studio\2022\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe"
-    if (-not (Test-Path $cmake)) { $cmake = "cmake" }
-
-    if ($Reconfigure -or -not (Test-Path "build\cmake-clang-test\build.ninja")) {
-        $cfgOut = & $cmake --preset clang-win32-test 2>&1
-        if ($LASTEXITCODE -ne 0) {
-            $cfgOut | Select-Object -Last 30 | ForEach-Object { Write-Host $_ }
-            exit $LASTEXITCODE
+    # 4. Build CMake Clang Test via tools\build.ps1 (initializes VS x86 env + Ninja + copies to dist\Clang_Test\)
+    $bOut = @()
+    & powershell -NoProfile -ExecutionPolicy Bypass -File "tools\build.ps1" -Configuration CMakeTest 2>&1 | ForEach-Object {
+        $line = "$_"
+        $bOut += $line
+        if ($line -match '^\[\d+/\d+\]|:\s*(error|fatal error):|FAILED:|ninja: error:')
+        {
+            Write-Host $line
         }
     }
 
-    $bOut = & $cmake --build --preset clang-win32-test 2>&1
-    if ($LASTEXITCODE -ne 0) {
-        $bOut | Select-Object -Last 30 | ForEach-Object { Write-Host $_ }
+    if ($LASTEXITCODE -ne 0)
+    {
+        $errors = $bOut | Select-String -Pattern ":\s*(error|fatal error):|FAILED:|ninja: error:"
+        if (-not $errors)
+        {
+            $bOut | Select-Object -Last 30 | ForEach-Object {
+                Write-Host $_
+            }
+        }
         exit $LASTEXITCODE
     }
-    Write-Host "[3/4] Build (clang-win32-test) OK"
+
+    Write-Host "[3/4] Build (CMakeTest) OK"
 
     # 5. Run Tests
-    if ($TestMode -eq "none") {
+    if ($TestMode -eq "none")
+    {
         Write-Host "[4/4] Tests skipped"
         exit 0
     }
 
     $exePath = "build\cmake-clang-test\bin\TanksClone\TanksClone.exe"
-    $testArg = if ($TestMode -eq "short") { "--test" } else { "--test=$TestMode" }
+    $testArg = if ($TestMode -eq "short")
+    {
+        "--test"
+    }
+    else
+    {
+        "--test=$TestMode"
+    }
     $logFile = Join-Path $env:TEMP "tanks_verify_test.log"
-    if (Test-Path $logFile) { Remove-Item $logFile -Force }
+    if (Test-Path $logFile)
+    {
+        Remove-Item $logFile -Force
+    }
 
     $proc = Start-Process -FilePath $exePath `
         -ArgumentList $testArg, "--background", "--max-time=$MaxTime" `
@@ -86,16 +117,65 @@ try {
         -RedirectStandardError "$logFile.err" `
         -PassThru -Wait
 
-    if ($proc.ExitCode -ne 0) {
+    if ($proc.ExitCode -ne 0)
+    {
         Write-Host "[4/4] TEST FAILED ($testArg, exit $($proc.ExitCode)):"
-        if (Test-Path $logFile) { Get-Content $logFile -Tail 30 }
-        if (Test-Path "test_report.txt") { Get-Content "test_report.txt" -Tail 20 }
+
+        $exeDir = Split-Path -Parent $exePath
+        $reportCandidates = @(
+            "test_report.txt",
+            (Join-Path $exeDir "test_report.txt")
+        ) | Where-Object { Test-Path $_ }
+
+        $targetFile = if ($reportCandidates.Count -gt 0) {
+            @($reportCandidates)[0]
+        } elseif (Test-Path $logFile) {
+            $logFile
+        } else {
+            $null
+        }
+
+        if ($targetFile)
+        {
+            $matches = Select-String -Path $targetFile -Pattern "\[FAIL\]|CRASH:" -Context 0,3
+            if ($matches)
+            {
+                $matches | ForEach-Object {
+                    $_.Line
+                    $_.Context.PostContext
+                }
+            }
+            else
+            {
+                Get-Content $targetFile -Tail 30
+            }
+        }
+        if (Test-Path "$logFile.err")
+        {
+            $errOut = Get-Content "$logFile.err"
+            if ($errOut) { $errOut }
+        }
+
+        if ($matches)
+        {
+            if (($matches | Where-Object { $_.Line -match 'CRASH:' }) -and (Test-Path $logFile))
+            {
+                Write-Host "Last test before crash:"
+                Get-Content $logFile -Tail 5
+            }
+            $matches | ForEach-Object {
+                $_.Line
+                $_.Context.PostContext
+            }
+        }
+
         exit $proc.ExitCode
     }
 
     Write-Host "[4/4] Tests ($testArg) PASSED"
     exit 0
 }
-finally {
+finally
+{
     Pop-Location
 }

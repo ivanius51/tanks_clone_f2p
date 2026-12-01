@@ -1,961 +1,686 @@
 ﻿<?xml version='1.0' encoding='utf-8'?>
-<ns0:Project xmlns="http://microsoft.com" xmlns:ns0="http://schemas.microsoft.com/developer/msbuild/2003" DefaultTargets="Build" ToolsVersion="4.0">
-  <ns0:ItemGroup Label="ProjectConfigurations">
-    <ns0:ProjectConfiguration Include="Debug|Win32">
-      <ns0:Configuration>Debug</ns0:Configuration>
-      <ns0:Platform>Win32</ns0:Platform>
-    </ns0:ProjectConfiguration>
-    <ns0:ProjectConfiguration Include="Release|Win32">
-      <ns0:Configuration>Release</ns0:Configuration>
-      <ns0:Platform>Win32</ns0:Platform>
-    </ns0:ProjectConfiguration>
-    <ns0:ProjectConfiguration Include="Test|Win32">
-      <ns0:Configuration>Test</ns0:Configuration>
-      <ns0:Platform>Win32</ns0:Platform>
-    </ns0:ProjectConfiguration>
-  </ns0:ItemGroup>
-  <ns0:PropertyGroup Label="Globals">
-    <ns0:ProjectGuid>{76A39BB2-9B84-4C65-98A5-654D86B86F2A}</ns0:ProjectGuid>
-    <ns0:RootNamespace>TanksClone</ns0:RootNamespace>
-    <ns0:Keyword>Win32Proj</ns0:Keyword>
-    <ns0:WindowsTargetPlatformVersion>8.1</ns0:WindowsTargetPlatformVersion>
-  </ns0:PropertyGroup>
-  <ns0:Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
-  <ns0:PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
-    <ns0:ConfigurationType>Application</ns0:ConfigurationType>
-    <ns0:CharacterSet>Unicode</ns0:CharacterSet>
-    <ns0:WholeProgramOptimization>true</ns0:WholeProgramOptimization>
-    <ns0:PlatformToolset Condition="'$(VisualStudioVersion)' == '12.0'">v120</ns0:PlatformToolset>
-    <ns0:PlatformToolset Condition="'$(VisualStudioVersion)' == '12.0' and exists('$(MSBuildProgramFiles32)\Microsoft SDKs\Windows\v7.1A')">v120_xp</ns0:PlatformToolset>
-    <ns0:PlatformToolset Condition="'$(VisualStudioVersion)' == '14.0'">v140</ns0:PlatformToolset>
-    <ns0:PlatformToolset Condition="'$(VisualStudioVersion)' == '14.0' and exists('$(MSBuildProgramFiles32)\Microsoft SDKs\Windows\v7.1A')">v140_xp</ns0:PlatformToolset>
-    <ns0:PlatformToolset Condition="'$(VisualStudioVersion)' == '15.0'">v141</ns0:PlatformToolset>
-    <ns0:PlatformToolset Condition="'$(VisualStudioVersion)' == '15.0' and exists('$(MSBuildProgramFiles32)\Microsoft SDKs\Windows\v7.1A')">v141</ns0:PlatformToolset>
-  </ns0:PropertyGroup>
-  <ns0:PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Test|Win32'" Label="Configuration">
-    <ns0:ConfigurationType>Application</ns0:ConfigurationType>
-    <ns0:CharacterSet>Unicode</ns0:CharacterSet>
-    <ns0:WholeProgramOptimization>true</ns0:WholeProgramOptimization>
-    <ns0:PlatformToolset Condition="'$(VisualStudioVersion)' == '12.0'">v120</ns0:PlatformToolset>
-    <ns0:PlatformToolset Condition="'$(VisualStudioVersion)' == '12.0' and exists('$(MSBuildProgramFiles32)\Microsoft SDKs\Windows\v7.1A')">v120_xp</ns0:PlatformToolset>
-    <ns0:PlatformToolset Condition="'$(VisualStudioVersion)' == '14.0'">v140</ns0:PlatformToolset>
-    <ns0:PlatformToolset Condition="'$(VisualStudioVersion)' == '14.0' and exists('$(MSBuildProgramFiles32)\Microsoft SDKs\Windows\v7.1A')">v140_xp</ns0:PlatformToolset>
-    <ns0:PlatformToolset Condition="'$(VisualStudioVersion)' == '15.0'">v141</ns0:PlatformToolset>
-    <ns0:PlatformToolset Condition="'$(VisualStudioVersion)' == '15.0' and exists('$(MSBuildProgramFiles32)\Microsoft SDKs\Windows\v7.1A')">v141</ns0:PlatformToolset>
-  </ns0:PropertyGroup>
-  <ns0:PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
-    <ns0:ConfigurationType>Application</ns0:ConfigurationType>
-    <ns0:CharacterSet>Unicode</ns0:CharacterSet>
-    <ns0:PlatformToolset Condition="'$(VisualStudioVersion)' == '12.0'">v120</ns0:PlatformToolset>
-    <ns0:PlatformToolset Condition="'$(VisualStudioVersion)' == '12.0' and exists('$(MSBuildProgramFiles32)\Microsoft SDKs\Windows\v7.1A')">v120_xp</ns0:PlatformToolset>
-    <ns0:PlatformToolset Condition="'$(VisualStudioVersion)' == '14.0'">v140</ns0:PlatformToolset>
-    <ns0:PlatformToolset Condition="'$(VisualStudioVersion)' == '14.0' and exists('$(MSBuildProgramFiles32)\Microsoft SDKs\Windows\v7.1A')">v140_xp</ns0:PlatformToolset>
-    <ns0:PlatformToolset Condition="'$(VisualStudioVersion)' == '15.0'">v141</ns0:PlatformToolset>
-    <ns0:PlatformToolset Condition="'$(VisualStudioVersion)' == '15.0' and exists('$(MSBuildProgramFiles32)\Microsoft SDKs\Windows\v7.1A')">v141</ns0:PlatformToolset>
-  </ns0:PropertyGroup>
-  <ns0:Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
-  <ns0:ImportGroup Label="ExtensionSettings">
-  </ns0:ImportGroup>
-  <ns0:ImportGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="PropertySheets">
-    <ns0:Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
-    <ns0:Import Project="..\cocos2d\cocos\2d\cocos2dx.props" />
-    <ns0:Import Project="..\cocos2d\cocos\2d\cocos2d_headers.props" />
-  </ns0:ImportGroup>
-  <ns0:ImportGroup Condition="'$(Configuration)|$(Platform)'=='Test|Win32'" Label="PropertySheets">
-    <ns0:Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
-    <ns0:Import Project="..\cocos2d\cocos\2d\cocos2dx.props" />
-    <ns0:Import Project="..\cocos2d\cocos\2d\cocos2d_headers.props" />
-  </ns0:ImportGroup>
-  <ns0:ImportGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="PropertySheets">
-    <ns0:Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
-    <ns0:Import Project="..\cocos2d\cocos\2d\cocos2dx.props" />
-    <ns0:Import Project="..\cocos2d\cocos\2d\cocos2d_headers.props" />
-  </ns0:ImportGroup>
-  <ns0:PropertyGroup Label="UserMacros" />
-  <ns0:PropertyGroup>
-    <ns0:_ProjectFileVersion>12.0.21005.1</ns0:_ProjectFileVersion>
-    <ns0:OutDir Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">$(SolutionDir)$(Configuration).win32\</ns0:OutDir>
-    <ns0:IntDir Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">$(Configuration).win32\</ns0:IntDir>
-    <ns0:LinkIncremental Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ns0:LinkIncremental>
-    <ns0:OutDir Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">$(SolutionDir)$(Configuration).win32\</ns0:OutDir>
-    <ns0:OutDir Condition="'$(Configuration)|$(Platform)'=='Test|Win32'">$(SolutionDir)$(Configuration).win32\</ns0:OutDir>
-    <ns0:IntDir Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">$(Configuration).win32\</ns0:IntDir>
-    <ns0:IntDir Condition="'$(Configuration)|$(Platform)'=='Test|Win32'">$(Configuration).win32\</ns0:IntDir>
-    <ns0:LinkIncremental Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">false</ns0:LinkIncremental>
-    <ns0:LinkIncremental Condition="'$(Configuration)|$(Platform)'=='Test|Win32'">false</ns0:LinkIncremental>
-    <ns0:CodeAnalysisRuleSet Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">AllRules.ruleset</ns0:CodeAnalysisRuleSet>
-    <ns0:CodeAnalysisRules Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" />
-    <ns0:CodeAnalysisRuleAssemblies Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" />
-    <ns0:CodeAnalysisRuleSet Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">AllRules.ruleset</ns0:CodeAnalysisRuleSet>
-    <ns0:CodeAnalysisRuleSet Condition="'$(Configuration)|$(Platform)'=='Test|Win32'">AllRules.ruleset</ns0:CodeAnalysisRuleSet>
-    <ns0:CodeAnalysisRules Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" />
-    <ns0:CodeAnalysisRules Condition="'$(Configuration)|$(Platform)'=='Test|Win32'" />
-    <ns0:CodeAnalysisRuleAssemblies Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" />
-    <ns0:CodeAnalysisRuleAssemblies Condition="'$(Configuration)|$(Platform)'=='Test|Win32'" />
-  </ns0:PropertyGroup>
-  <ns0:PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
-    <ns0:LibraryPath>$(MSBuildProgramFiles32)\Microsoft SDKs\Windows\v7.1A\lib;$(LibraryPath)</ns0:LibraryPath>
-  </ns0:PropertyGroup>
-  <ns0:PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
-    <ns0:LibraryPath>$(MSBuildProgramFiles32)\Microsoft SDKs\Windows\v7.1A\lib;$(LibraryPath)</ns0:LibraryPath>
-  </ns0:PropertyGroup>
-  <ns0:PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Test|Win32'">
-    <ns0:LibraryPath>$(MSBuildProgramFiles32)\Microsoft SDKs\Windows\v7.1A\lib;$(LibraryPath)</ns0:LibraryPath>
-  </ns0:PropertyGroup>
-  <ns0:ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
-    <ns0:ClCompile>
-      <ns0:LanguageStandard>stdcpp17</ns0:LanguageStandard>
-      <ns0:Optimization>Disabled</ns0:Optimization>
-      <ns0:AdditionalIncludeDirectories>$(EngineRoot);$(EngineRoot)external;$(EngineRoot)cocos\audio\include;$(EngineRoot)external\chipmunk\include\chipmunk;$(EngineRoot)extensions;..\Classes;..;%(AdditionalIncludeDirectories);$(_COCOS_HEADER_WIN32_BEGIN);$(_COCOS_HEADER_WIN32_END)</ns0:AdditionalIncludeDirectories>
-      <ns0:PreprocessorDefinitions>WIN32;_DEBUG;_WINDOWS;_USE_MATH_DEFINES;GL_GLEXT_PROTOTYPES;CC_ENABLE_CHIPMUNK_INTEGRATION=1;COCOS2D_DEBUG=1;_CRT_SECURE_NO_WARNINGS;_SCL_SECURE_NO_WARNINGS;_HAS_AUTO_PTR_ETC=1;_SILENCE_CXX17_ITERATOR_BASE_CLASS_DEPRECATION_WARNING;%(PreprocessorDefinitions)</ns0:PreprocessorDefinitions>
-      <ns0:MinimalRebuild>false</ns0:MinimalRebuild>
-      <ns0:BasicRuntimeChecks>EnableFastChecks</ns0:BasicRuntimeChecks>
-      <ns0:RuntimeLibrary>MultiThreadedDebugDLL</ns0:RuntimeLibrary>
-      <ns0:PrecompiledHeader>Use</ns0:PrecompiledHeader>
-      <ns0:PrecompiledHeaderFile>Pch.h</ns0:PrecompiledHeaderFile>
-      <ns0:ForcedIncludeFiles>Pch.h;%(ForcedIncludeFiles)</ns0:ForcedIncludeFiles>
-      <ns0:WarningLevel>Level4</ns0:WarningLevel>
-      <ns0:DebugInformationFormat>EditAndContinue</ns0:DebugInformationFormat>
-      <ns0:DisableSpecificWarnings>4267;4251;4244;%(DisableSpecificWarnings)</ns0:DisableSpecificWarnings>
-      <ns0:MultiProcessorCompilation>true</ns0:MultiProcessorCompilation>
-    </ns0:ClCompile>
-    <ns0:Link>
-      <ns0:AdditionalDependencies>libcocos2d.lib;libSpine.lib;libcurl.lib;%(AdditionalDependencies);$(_COCOS_LIB_WIN32_BEGIN);$(_COCOS_LIB_WIN32_END)</ns0:AdditionalDependencies>
-      <ns0:OutputFile>$(OutDir)$(ProjectName).exe</ns0:OutputFile>
-      <ns0:AdditionalLibraryDirectories>$(ProjectDir)..\libs\Debug;$(OutDir);%(AdditionalLibraryDirectories);$(_COCOS_LIB_PATH_WIN32_BEGIN);$(_COCOS_LIB_PATH_WIN32_END)</ns0:AdditionalLibraryDirectories>
-      <ns0:GenerateDebugInformation>true</ns0:GenerateDebugInformation>
-      <ns0:SubSystem>Windows</ns0:SubSystem>
-      <ns0:TargetMachine>MachineX86</ns0:TargetMachine>
-    </ns0:Link>
-    <ns0:PostBuildEvent>
-      <ns0:Command>powershell -NoProfile -ExecutionPolicy Bypass -File "$(ProjectDir)..\tools\make_dist.ps1" -Configuration $(Configuration) -BinDir "$(OutDir)." -EngineDir "$(ProjectDir)..\libs\Debug"</ns0:Command>
-      <ns0:Message>Copying Resources next to the executable and assembling dist\$(Configuration)</ns0:Message>
-    </ns0:PostBuildEvent>
-    <ns0:PreLinkEvent>
-      <ns0:Command>
-      </ns0:Command>
-    </ns0:PreLinkEvent>
-  </ns0:ItemDefinitionGroup>
-  <ns0:ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
-    <ns0:ClCompile>
-      <ns0:LanguageStandard>stdcpp17</ns0:LanguageStandard>
-      <ns0:Optimization>MaxSpeed</ns0:Optimization>
-      <ns0:IntrinsicFunctions>true</ns0:IntrinsicFunctions>
-      <ns0:AdditionalIncludeDirectories>$(EngineRoot);$(EngineRoot)external;$(EngineRoot)cocos\audio\include;$(EngineRoot)external\chipmunk\include\chipmunk;$(EngineRoot)extensions;..\Classes;..;%(AdditionalIncludeDirectories);$(_COCOS_HEADER_WIN32_BEGIN);$(_COCOS_HEADER_WIN32_END)</ns0:AdditionalIncludeDirectories>
-      <ns0:PreprocessorDefinitions>WIN32;NDEBUG;_WINDOWS;_USE_MATH_DEFINES;GL_GLEXT_PROTOTYPES;CC_ENABLE_CHIPMUNK_INTEGRATION=1;_CRT_SECURE_NO_WARNINGS;_SCL_SECURE_NO_WARNINGS;_HAS_AUTO_PTR_ETC=1;_SILENCE_CXX17_ITERATOR_BASE_CLASS_DEPRECATION_WARNING;%(PreprocessorDefinitions)</ns0:PreprocessorDefinitions>
-      <ns0:RuntimeLibrary>MultiThreadedDLL</ns0:RuntimeLibrary>
-      <ns0:FunctionLevelLinking>true</ns0:FunctionLevelLinking>
-      <ns0:PrecompiledHeader>Use</ns0:PrecompiledHeader>
-      <ns0:PrecompiledHeaderFile>Pch.h</ns0:PrecompiledHeaderFile>
-      <ns0:ForcedIncludeFiles>Pch.h;%(ForcedIncludeFiles)</ns0:ForcedIncludeFiles>
-      <ns0:WarningLevel>Level4</ns0:WarningLevel>
-      <ns0:DebugInformationFormat>ProgramDatabase</ns0:DebugInformationFormat>
-      <ns0:DisableSpecificWarnings>4267;4251;4244;%(DisableSpecificWarnings)</ns0:DisableSpecificWarnings>
-      <ns0:MultiProcessorCompilation>true</ns0:MultiProcessorCompilation>
-    </ns0:ClCompile>
-    <ns0:Link>
-      <ns0:AdditionalDependencies>libcocos2d.lib;libSpine.lib;libcurl.lib;%(AdditionalDependencies);$(_COCOS_LIB_WIN32_BEGIN);$(_COCOS_LIB_WIN32_END)</ns0:AdditionalDependencies>
-      <ns0:OutputFile>$(OutDir)$(ProjectName).exe</ns0:OutputFile>
-      <ns0:AdditionalLibraryDirectories>$(ProjectDir)..\libs\Release;$(OutDir);%(AdditionalLibraryDirectories);$(_COCOS_LIB_PATH_WIN32_BEGIN);$(_COCOS_LIB_PATH_WIN32_END)</ns0:AdditionalLibraryDirectories>
-      <ns0:GenerateDebugInformation>true</ns0:GenerateDebugInformation>
-      <ns0:SubSystem>Windows</ns0:SubSystem>
-      <ns0:OptimizeReferences>true</ns0:OptimizeReferences>
-      <ns0:EnableCOMDATFolding>true</ns0:EnableCOMDATFolding>
-      <ns0:TargetMachine>MachineX86</ns0:TargetMachine>
-    </ns0:Link>
-    <ns0:PostBuildEvent>
-      <ns0:Command>powershell -NoProfile -ExecutionPolicy Bypass -File "$(ProjectDir)..\tools\make_dist.ps1" -Configuration $(Configuration) -BinDir "$(OutDir)." -EngineDir "$(ProjectDir)..\libs\Release"</ns0:Command>
-      <ns0:Message>Copying Resources next to the executable and assembling dist\$(Configuration)</ns0:Message>
-    </ns0:PostBuildEvent>
-    <ns0:PreLinkEvent>
-      <ns0:Command>
-      </ns0:Command>
-    </ns0:PreLinkEvent>
-  </ns0:ItemDefinitionGroup>
-  <ns0:ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Test|Win32'">
-    <ns0:ClCompile>
-      <ns0:LanguageStandard>stdcpp17</ns0:LanguageStandard>
-      <ns0:Optimization>MaxSpeed</ns0:Optimization>
-      <ns0:IntrinsicFunctions>true</ns0:IntrinsicFunctions>
-      <ns0:AdditionalIncludeDirectories>$(EngineRoot);$(EngineRoot)external;$(EngineRoot)cocos\audio\include;$(EngineRoot)external\chipmunk\include\chipmunk;$(EngineRoot)extensions;..\Classes;..;%(AdditionalIncludeDirectories);$(_COCOS_HEADER_WIN32_BEGIN);$(_COCOS_HEADER_WIN32_END)</ns0:AdditionalIncludeDirectories>
-      <ns0:PreprocessorDefinitions>WIN32;NDEBUG;TANKS_DEBUG_TOOLS;_WINDOWS;_USE_MATH_DEFINES;GL_GLEXT_PROTOTYPES;CC_ENABLE_CHIPMUNK_INTEGRATION=1;_CRT_SECURE_NO_WARNINGS;_SCL_SECURE_NO_WARNINGS;_HAS_AUTO_PTR_ETC=1;_SILENCE_CXX17_ITERATOR_BASE_CLASS_DEPRECATION_WARNING;%(PreprocessorDefinitions)</ns0:PreprocessorDefinitions>
-      <ns0:RuntimeLibrary>MultiThreadedDLL</ns0:RuntimeLibrary>
-      <ns0:FunctionLevelLinking>true</ns0:FunctionLevelLinking>
-      <ns0:PrecompiledHeader>Use</ns0:PrecompiledHeader>
-      <ns0:PrecompiledHeaderFile>Pch.h</ns0:PrecompiledHeaderFile>
-      <ns0:ForcedIncludeFiles>Pch.h;%(ForcedIncludeFiles)</ns0:ForcedIncludeFiles>
-      <ns0:WarningLevel>Level4</ns0:WarningLevel>
-      <ns0:DebugInformationFormat>ProgramDatabase</ns0:DebugInformationFormat>
-      <ns0:DisableSpecificWarnings>4267;4251;4244;%(DisableSpecificWarnings)</ns0:DisableSpecificWarnings>
-      <ns0:MultiProcessorCompilation>true</ns0:MultiProcessorCompilation>
-    </ns0:ClCompile>
-    <ns0:Link>
-      <ns0:AdditionalDependencies>libcocos2d.lib;libSpine.lib;libcurl.lib;%(AdditionalDependencies);$(_COCOS_LIB_WIN32_BEGIN);$(_COCOS_LIB_WIN32_END)</ns0:AdditionalDependencies>
-      <ns0:OutputFile>$(OutDir)$(ProjectName).exe</ns0:OutputFile>
-      <ns0:AdditionalLibraryDirectories>$(ProjectDir)..\libs\Release;$(OutDir);%(AdditionalLibraryDirectories);$(_COCOS_LIB_PATH_WIN32_BEGIN);$(_COCOS_LIB_PATH_WIN32_END)</ns0:AdditionalLibraryDirectories>
-      <ns0:GenerateDebugInformation>true</ns0:GenerateDebugInformation>
-      <ns0:SubSystem>Windows</ns0:SubSystem>
-      <ns0:OptimizeReferences>true</ns0:OptimizeReferences>
-      <ns0:EnableCOMDATFolding>true</ns0:EnableCOMDATFolding>
-      <ns0:TargetMachine>MachineX86</ns0:TargetMachine>
-    </ns0:Link>
-    <ns0:PostBuildEvent>
-      <ns0:Command>powershell -NoProfile -ExecutionPolicy Bypass -File "$(ProjectDir)..\tools\make_dist.ps1" -Configuration $(Configuration) -BinDir "$(OutDir)." -EngineDir "$(ProjectDir)..\libs\Release"</ns0:Command>
-      <ns0:Message>Copying Resources next to the executable and assembling dist\$(Configuration)</ns0:Message>
-    </ns0:PostBuildEvent>
-    <ns0:PreLinkEvent>
-      <ns0:Command>
-      </ns0:Command>
-    </ns0:PreLinkEvent>
-  </ns0:ItemDefinitionGroup>
-  <ns0:ItemGroup>
-    <ns0:ClCompile Include="..\Classes\viewmodel\SplashStyle.cpp">
-      <ns0:PrecompiledHeader>NotUsing</ns0:PrecompiledHeader>
-      <ns0:ForcedIncludeFiles />
-    </ns0:ClCompile>
-    <ns0:ClCompile Include="..\Classes\scenes\FadeTransition.cpp" />
-    <ns0:ClCompile Include="..\Classes\scenes\SceneUtils.cpp" />
-    <ns0:ClCompile Include="..\Classes\services\UiStyle.cpp" />
-    <ns0:ClCompile Include="..\Classes\viewmodel\EditorStyle.cpp">
-      <ns0:PrecompiledHeader>NotUsing</ns0:PrecompiledHeader>
-      <ns0:ForcedIncludeFiles />
-    </ns0:ClCompile>
-    <ns0:ClCompile Include="..\Classes\viewmodel\HudLayout.cpp">
-      <ns0:PrecompiledHeader>NotUsing</ns0:PrecompiledHeader>
-      <ns0:ForcedIncludeFiles />
-    </ns0:ClCompile>
-    <ns0:ClCompile Include="..\Classes\viewmodel\MenuLayout.cpp">
-      <ns0:PrecompiledHeader>NotUsing</ns0:PrecompiledHeader>
-      <ns0:ForcedIncludeFiles />
-    </ns0:ClCompile>
-    <ns0:ClCompile Include="..\Classes\viewmodel\WidgetStyle.cpp">
-      <ns0:PrecompiledHeader>NotUsing</ns0:PrecompiledHeader>
-      <ns0:ForcedIncludeFiles />
-    </ns0:ClCompile>
-    <ns0:ClCompile Include="..\Classes\ui\ActionListener.cpp" />
-    <ns0:ClCompile Include="..\Classes\services\InputManager.cpp" />
-    <ns0:ClCompile Include="..\Classes\services\HoverManager.cpp" />
-    <ns0:ClCompile Include="..\Classes\model\InputContextStack.cpp">
-      <ns0:PrecompiledHeader>NotUsing</ns0:PrecompiledHeader>
-      <ns0:ForcedIncludeFiles />
-    </ns0:ClCompile>
-    <ns0:ClCompile Include="..\Classes\model\InputBindings.cpp">
-      <ns0:PrecompiledHeader>NotUsing</ns0:PrecompiledHeader>
-      <ns0:ForcedIncludeFiles />
-    </ns0:ClCompile>
-    <ns0:ClCompile Include="..\Classes\model\InputTypes.cpp">
-      <ns0:PrecompiledHeader>NotUsing</ns0:PrecompiledHeader>
-      <ns0:ForcedIncludeFiles />
-    </ns0:ClCompile>
-    <ns0:ClCompile Include="..\Classes\game\PlayerInputController.cpp" />
-    <ns0:ClCompile Include="..\Classes\platform\SplashWindow.cpp" />
-    <ns0:ClCompile Include="..\Classes\ui\ScreenFit.cpp" />
-    <ns0:ClCompile Include="..\Classes\model\ScreenLayout.cpp">
-      <ns0:PrecompiledHeader>NotUsing</ns0:PrecompiledHeader>
-      <ns0:ForcedIncludeFiles />
-    </ns0:ClCompile>
-    <ns0:ClCompile Include="..\Classes\model\TextSize.cpp">
-      <ns0:PrecompiledHeader>NotUsing</ns0:PrecompiledHeader>
-      <ns0:ForcedIncludeFiles />
-    </ns0:ClCompile>
-    <ns0:ClCompile Include="..\Classes\ui\SettingsPanel.cpp" />
-    <ns0:ClCompile Include="..\Classes\ui\WidgetFactory.cpp" />
-    <ns0:ClCompile Include="..\Classes\ui\MenuBuilder.cpp" />
-    <ns0:ClCompile Include="..\Classes\ui\GradientDraw.cpp" />
-    <ns0:ClCompile Include="..\Classes\services\TankCondition.cpp" />
-    <ns0:ClCompile Include="..\Classes\game\TankStateScript.cpp" />
-    <ns0:ClCompile Include="..\Classes\ui\LayoutWidget.cpp" />
-    <ns0:ClCompile Include="..\Classes\viewmodel\WidgetDef.cpp">
-      <ns0:PrecompiledHeader>NotUsing</ns0:PrecompiledHeader>
-      <ns0:ForcedIncludeFiles />
-    </ns0:ClCompile>
-    <ns0:ClCompile Include="..\Classes\viewmodel\WidgetEditSession.cpp">
-      <ns0:PrecompiledHeader>NotUsing</ns0:PrecompiledHeader>
-      <ns0:ForcedIncludeFiles />
-    </ns0:ClCompile>
-    <ns0:ClCompile Include="..\Classes\viewmodel\ViewDef.cpp">
-      <ns0:PrecompiledHeader>NotUsing</ns0:PrecompiledHeader>
-      <ns0:ForcedIncludeFiles />
-    </ns0:ClCompile>
-    <ns0:ClCompile Include="..\Classes\viewmodel\MenuEditSession.cpp">
-      <ns0:PrecompiledHeader>NotUsing</ns0:PrecompiledHeader>
-      <ns0:ForcedIncludeFiles />
-    </ns0:ClCompile>
-    <ns0:ClCompile Include="..\Classes\viewmodel\MenuDef.cpp">
-      <ns0:PrecompiledHeader>NotUsing</ns0:PrecompiledHeader>
-      <ns0:ForcedIncludeFiles />
-    </ns0:ClCompile>
-    <ns0:ClCompile Include="..\Classes\model\WidgetLayout.cpp">
-      <ns0:PrecompiledHeader>NotUsing</ns0:PrecompiledHeader>
-      <ns0:ForcedIncludeFiles />
-    </ns0:ClCompile>
-    <ns0:ClCompile Include="..\Classes\AppDelegate.cpp" />
-    <ns0:ClCompile Include="..\Classes\Pch.cpp">
-      <ns0:PrecompiledHeader>Create</ns0:PrecompiledHeader>
-    </ns0:ClCompile>
-    <ns0:ClCompile Include="..\Classes\core\ConfigReader.cpp" />
-    <ns0:ClCompile Include="..\Classes\core\DataConverter.cpp" />
-    <ns0:ClCompile Include="..\Classes\core\GameData.cpp" />
-    <ns0:ClCompile Include="..\Classes\core\GameContext.cpp" />
-    <ns0:ClCompile Include="..\Classes\core\ObjectEnums.cpp" />
-    <ns0:ClCompile Include="..\Classes\game\ai\AiQueries.cpp" />
-    <ns0:ClCompile Include="..\Classes\game\ai\AiSettings.cpp" />
-    <ns0:ClCompile Include="..\Classes\game\ai\PlayerBot.cpp" />
-    <ns0:ClCompile Include="..\Classes\game\ai\TankAi.cpp" />
-    <ns0:ClCompile Include="..\Classes\game\CommandsManager.cpp" />
-    <ns0:ClCompile Include="..\Classes\game\components\Ability.cpp" />
-    <ns0:ClCompile Include="..\Classes\game\components\Buff.cpp" />
-    <ns0:ClCompile Include="..\Classes\game\components\Stats.cpp" />
-    <ns0:ClCompile Include="..\Classes\game\components\StatsLoader.cpp" />
-    <ns0:ClCompile Include="..\Classes\game\Effects.cpp" />
-    <ns0:ClCompile Include="..\Classes\game\SceneScript.cpp" />
-    <ns0:ClCompile Include="..\Classes\game\TankLook.cpp" />
-    <ns0:ClCompile Include="..\Classes\game\GroundShadow.cpp" />
-    <ns0:ClCompile Include="..\Classes\game\ShadowLayer.cpp" />
-    <ns0:ClCompile Include="..\Classes\game\GradeLayer.cpp" />
-    <ns0:ClCompile Include="..\Classes\game\TankTilt.cpp" />
-    <ns0:ClCompile Include="..\Classes\game\EnemyCatalog.cpp" />
-    <ns0:ClCompile Include="..\Classes\game\EnemyCatalogLoader.cpp" />
-    <ns0:ClCompile Include="..\Classes\game\LevelDataLoader.cpp" />
-    <ns0:ClCompile Include="..\Classes\game\objects\TankLoader.cpp" />
-    <ns0:ClCompile Include="..\Classes\game\ResourceManifest.cpp" />
-    <ns0:ClCompile Include="..\Classes\game\EnemySpawner.cpp" />
-    <ns0:ClCompile Include="..\Classes\game\GameCommand.cpp" />
-    <ns0:ClCompile Include="..\Classes\game\LevelLoader.cpp" />
-    <ns0:ClCompile Include="..\Classes\game\objects\Bonus.cpp" />
-    <ns0:ClCompile Include="..\Classes\game\objects\Bullet.cpp" />
-    <ns0:ClCompile Include="..\Classes\game\objects\GameObject.cpp" />
-    <ns0:ClCompile Include="..\Classes\viewmodel\GameObjectState.cpp" />
-    <ns0:ClCompile Include="..\Classes\view\cocos\CocosObjectVisual.cpp" />
-    <ns0:ClCompile Include="..\Classes\game\objects\MovableObject.cpp" />
-    <ns0:ClCompile Include="..\Classes\game\objects\PhysicsObject.cpp" />
-    <ns0:ClCompile Include="..\Classes\game\objects\Tank.cpp" />
-    <ns0:ClCompile Include="..\Classes\game\objects\Wall.cpp" />
-    <ns0:ClCompile Include="..\Classes\game\PhysicsManager.cpp" />
-    <ns0:ClCompile Include="..\Classes\game\ObjectsFactory.cpp" />
-    <ns0:ClCompile Include="..\Classes\scenes\EditorScene.cpp" />
-    <ns0:ClCompile Include="..\Classes\scenes\GameScene.cpp" />
-    <ns0:ClCompile Include="..\Classes\scenes\LoadingScene.cpp" />
-    <ns0:ClCompile Include="..\Classes\scenes\MenuScene.cpp" />
-    <ns0:ClCompile Include="..\Classes\scenes\SettingsScene.cpp" />
-    <ns0:ClCompile Include="..\Classes\scenes\WidgetEditorScene.cpp" />
-    <ns0:ClCompile Include="..\Classes\scenes\UpgradesScene.cpp" />
-    <ns0:ClCompile Include="..\Classes\services\AtlasResource.cpp" />
-    <ns0:ClCompile Include="..\Classes\services\ResourceHolder.cpp" />
-    <ns0:ClCompile Include="..\Classes\services\ResourceLoadJob.cpp" />
-    <ns0:ClCompile Include="..\Classes\services\SoundResource.cpp" />
-    <ns0:ClCompile Include="..\Classes\services\AudioManager.cpp" />
-    <ns0:ClCompile Include="..\Classes\services\MusicManager.cpp" />
-    <ns0:ClCompile Include="..\Classes\services\DisplaySettings.cpp" />
-    <ns0:ClCompile Include="..\Classes\services\ProfileManager.cpp" />
-    <ns0:ClCompile Include="..\Classes\services\GlyphCoverage.cpp" />
-    <ns0:ClCompile Include="..\Classes\services\StringsManager.cpp" />
-    <ns0:ClCompile Include="..\Classes\services\UpgradeManager.cpp" />
-    <ns0:ClCompile Include="..\Classes\services\AchievementManager.cpp" />
-    <ns0:ClCompile Include="..\Classes\services\DifficultyManager.cpp" />
-    <ns0:ClCompile Include="..\Classes\services\LevelLegendManager.cpp" />
-    <ns0:ClCompile Include="..\Classes\tests\TestFramework.cpp" />
-    <ns0:ClCompile Include="..\Classes\tests\TestRunner.cpp" />
-    <ns0:ClCompile Include="..\Classes\tests\CrashTests.cpp" />
-    <ns0:ClCompile Include="..\Classes\tests\TestSelection.cpp" />
-    <ns0:ClCompile Include="..\Classes\tests\EditorHistoryTests.cpp" />
-    <ns0:ClCompile Include="..\Classes\tests\CollisionTests.cpp" />
-    <ns0:ClCompile Include="..\Classes\tests\TileMergeTests.cpp" />
-    <ns0:ClCompile Include="..\Classes\tests\TileMergeBenchmark.cpp" />
-    <ns0:ClCompile Include="..\Classes\tests\EditorToolsTests.cpp" />
-    <ns0:ClCompile Include="..\Classes\tests\EditorLibraryTests.cpp" />
-    <ns0:ClCompile Include="..\Classes\tests\EditorLayoutTests.cpp" />
-    <ns0:ClCompile Include="..\Classes\tests\UnitTests.cpp" />
-    <ns0:ClCompile Include="..\Classes\ui\Background.cpp" />
-    <ns0:ClCompile Include="..\Classes\ui\TileMergeGpu.cpp" />
-    <ns0:ClCompile Include="..\Classes\ui\TileMergeView.cpp" />
-    <ns0:ClCompile Include="..\Classes\ui\Hud.cpp" />
-    <ns0:ClCompile Include="..\Classes\ui\Widgets.cpp" />
-    <ns0:ClCompile Include="..\Classes\ui\FontAtlasHold.cpp" />
-    <ns0:ClCompile Include="main.cpp" />
-    <ns0:ClCompile Include="..\Classes\core\JsonConfigNode.cpp" />
-    <ns0:ClCompile Include="..\Classes\model\JsonValue.cpp">
-      <ns0:PrecompiledHeader>NotUsing</ns0:PrecompiledHeader>
-      <ns0:ForcedIncludeFiles />
-    </ns0:ClCompile>
-    <ns0:ClCompile Include="..\Classes\model\HoverBook.cpp">
-      <ns0:PrecompiledHeader>NotUsing</ns0:PrecompiledHeader>
-      <ns0:ForcedIncludeFiles />
-    </ns0:ClCompile>
-    <ns0:ClCompile Include="..\Classes\model\BarMeter.cpp">
-      <ns0:PrecompiledHeader>NotUsing</ns0:PrecompiledHeader>
-      <ns0:ForcedIncludeFiles />
-    </ns0:ClCompile>
-    <ns0:ClCompile Include="..\Classes\model\RichText.cpp">
-      <ns0:PrecompiledHeader>NotUsing</ns0:PrecompiledHeader>
-      <ns0:ForcedIncludeFiles />
-    </ns0:ClCompile>
-    <ns0:ClCompile Include="..\Classes\model\Animation.cpp">
-      <ns0:PrecompiledHeader>NotUsing</ns0:PrecompiledHeader>
-      <ns0:ForcedIncludeFiles />
-    </ns0:ClCompile>
-    <ns0:ClCompile Include="..\Classes\model\Random.cpp">
-      <ns0:PrecompiledHeader>NotUsing</ns0:PrecompiledHeader>
-      <ns0:ForcedIncludeFiles />
-    </ns0:ClCompile>
-    <ns0:ClCompile Include="..\Classes\game\ai\AiSettingsLoader.cpp" />
-    <ns0:ClCompile Include="..\Classes\model\EditorLayout.cpp">
-      <ns0:PrecompiledHeader>NotUsing</ns0:PrecompiledHeader>
-      <ns0:ForcedIncludeFiles />
-    </ns0:ClCompile>
-    <ns0:ClCompile Include="..\Classes\model\LevelLegend.cpp">
-      <ns0:PrecompiledHeader>NotUsing</ns0:PrecompiledHeader>
-      <ns0:ForcedIncludeFiles />
-    </ns0:ClCompile>
-    <ns0:ClCompile Include="..\Classes\model\EditorPalette.cpp">
-      <ns0:PrecompiledHeader>NotUsing</ns0:PrecompiledHeader>
-      <ns0:ForcedIncludeFiles />
-    </ns0:ClCompile>
-    <ns0:ClCompile Include="..\Classes\platform\cocos\CocosAudioOutput.cpp" />
-    <ns0:ClCompile Include="..\Classes\game\EventReport.cpp" />
-    <ns0:ClCompile Include="..\Classes\platform\cocos\CocosClockDriver.cpp" />
-    <ns0:ClCompile Include="..\Classes\platform\cocos\CocosStorage.cpp" />
-    <ns0:ClCompile Include="..\Classes\platform\cocos\CocosFrameCapture.cpp" />
-    <ns0:ClCompile Include="..\Classes\platform\FfmpegFrameSink.cpp" />
-    <ns0:ClCompile Include="..\Classes\platform\AllocationCounter.cpp" />
-    <ns0:ClCompile Include="..\Classes\platform\CrashReporter.cpp" />
-    <ns0:ClCompile Include="..\Classes\platform\FileLogSink.cpp" />
-    <ns0:ClCompile Include="..\Classes\model\Log.cpp" />
-    <ns0:ClCompile Include="..\Classes\platform\cocos\CocosKeyboardInput.cpp" />
-    <ns0:ClCompile Include="..\Classes\platform\win32\XInputGamepad.cpp" />
-    <ns0:ClCompile Include="..\Classes\game\PlayerControls.cpp" />
-    <ns0:ClCompile Include="..\Classes\platform\cocos\LegacyProfile.cpp" />
-    <ns0:ClCompile Include="..\Classes\services\ProfileSerializer.cpp" />
-    <ns0:ClCompile Include="..\Classes\model\WorkQueue.cpp">
-      <ns0:PrecompiledHeader>NotUsing</ns0:PrecompiledHeader>
-      <ns0:ForcedIncludeFiles />
-    </ns0:ClCompile>
-    <ns0:ClCompile Include="..\Classes\model\ResourceStatus.cpp">
-      <ns0:PrecompiledHeader>NotUsing</ns0:PrecompiledHeader>
-      <ns0:ForcedIncludeFiles />
-    </ns0:ClCompile>
-    <ns0:ClCompile Include="..\Classes\model\ResourceTable.cpp">
-      <ns0:PrecompiledHeader>NotUsing</ns0:PrecompiledHeader>
-      <ns0:ForcedIncludeFiles />
-    </ns0:ClCompile>
-    <ns0:ClCompile Include="..\Classes\services\ConfigRefs.cpp" />
-    <ns0:ClCompile Include="..\Classes\services\ResourceManager.cpp" />
-    <ns0:ClCompile Include="..\Classes\model\TileMergeField.cpp">
-    </ns0:ClCompile>
-    <ns0:ClCompile Include="..\Classes\model\MergeFieldCache.cpp">
-    </ns0:ClCompile>
-    <ns0:ClCompile Include="..\Classes\model\TileMergeBakerCached.cpp">
-    </ns0:ClCompile>
-    <ns0:ClCompile Include="..\Classes\model\GraphicsQuality.cpp">
-    </ns0:ClCompile>
-    <ns0:ClCompile Include="..\Classes\ui\GraphicsBenchmark.cpp">
-    </ns0:ClCompile>
-    <ns0:ClCompile Include="..\Classes\model\Profiler.cpp">
-    </ns0:ClCompile>
-    <ns0:ClCompile Include="..\Classes\model\TileMergeBaker.cpp">
-    </ns0:ClCompile>
-    <ns0:ClCompile Include="..\Classes\model\ViewCamera.cpp">
-      <ns0:PrecompiledHeader>NotUsing</ns0:PrecompiledHeader>
-    </ns0:ClCompile>
-    <ns0:ClCompile Include="..\Classes\model\SceneLight.cpp">
-      <ns0:PrecompiledHeader>NotUsing</ns0:PrecompiledHeader>
-    </ns0:ClCompile>
-    <ns0:ClCompile Include="..\Classes\model\DepthHeights.cpp">
-      <ns0:PrecompiledHeader>NotUsing</ns0:PrecompiledHeader>
-    </ns0:ClCompile>
-    <ns0:ClCompile Include="..\Classes\model\DepthLookSettings.cpp">
-      <ns0:PrecompiledHeader>NotUsing</ns0:PrecompiledHeader>
-    </ns0:ClCompile>
-    <ns0:ClCompile Include="..\Classes\services\DepthLook.cpp" />
-    <ns0:ClCompile Include="..\Classes\services\SpriteLight.cpp" />
-    <ns0:ClCompile Include="..\Classes\model\PointLights.cpp" />
-    <ns0:ClCompile Include="..\Classes\model\WorldGrade.cpp" />
-    <ns0:ClCompile Include="..\Classes\model\TileMergeSettings.cpp">
-    </ns0:ClCompile>
-    <ns0:ClCompile Include="..\Classes\model\PhysicsWorld.cpp">
-      <ns0:PrecompiledHeader>NotUsing</ns0:PrecompiledHeader>
-      <ns0:ForcedIncludeFiles />
-    </ns0:ClCompile>
-    <ns0:ClCompile Include="..\Classes\model\PhysicsEvents.cpp">
-      <ns0:PrecompiledHeader>NotUsing</ns0:PrecompiledHeader>
-      <ns0:ForcedIncludeFiles />
-    </ns0:ClCompile>
-    <ns0:ClCompile Include="..\Classes\model\RenderLayer.cpp">
-      <ns0:PrecompiledHeader>NotUsing</ns0:PrecompiledHeader>
-      <ns0:ForcedIncludeFiles />
-    </ns0:ClCompile>
-    <ns0:ClCompile Include="..\Classes\ui\RenderOrder.cpp" />
-    <ns0:ClCompile Include="..\Classes\model\Collision.cpp">
-      <ns0:PrecompiledHeader>NotUsing</ns0:PrecompiledHeader>
-      <ns0:ForcedIncludeFiles />
-    </ns0:ClCompile>
-    <ns0:ClCompile Include="..\Classes\model\GridBody.cpp">
-      <ns0:PrecompiledHeader>NotUsing</ns0:PrecompiledHeader>
-      <ns0:ForcedIncludeFiles />
-    </ns0:ClCompile>
-    <ns0:ClCompile Include="..\Classes\model\CellGrid.cpp">
-      <ns0:PrecompiledHeader>NotUsing</ns0:PrecompiledHeader>
-      <ns0:ForcedIncludeFiles />
-    </ns0:ClCompile>
-    <ns0:ClCompile Include="..\Classes\model\ChargeState.cpp">
-      <ns0:PrecompiledHeader>NotUsing</ns0:PrecompiledHeader>
-      <ns0:ForcedIncludeFiles />
-    </ns0:ClCompile>
-    <ns0:ClCompile Include="..\Classes\model\ArcTurn.cpp">
-      <ns0:PrecompiledHeader>NotUsing</ns0:PrecompiledHeader>
-      <ns0:ForcedIncludeFiles />
-    </ns0:ClCompile>
-    <ns0:ClCompile Include="..\Classes\model\DamageState.cpp">
-      <ns0:PrecompiledHeader>NotUsing</ns0:PrecompiledHeader>
-      <ns0:ForcedIncludeFiles />
-    </ns0:ClCompile>
-    <ns0:ClCompile Include="..\Classes\model\GameObject.cpp">
-      <ns0:PrecompiledHeader>NotUsing</ns0:PrecompiledHeader>
-      <ns0:ForcedIncludeFiles />
-    </ns0:ClCompile>
-    <ns0:ClCompile Include="..\Classes\model\PhysicsObject.cpp">
-      <ns0:PrecompiledHeader>NotUsing</ns0:PrecompiledHeader>
-      <ns0:ForcedIncludeFiles />
-    </ns0:ClCompile>
-    <ns0:ClCompile Include="..\Classes\model\MovableObject.cpp">
-      <ns0:PrecompiledHeader>NotUsing</ns0:PrecompiledHeader>
-      <ns0:ForcedIncludeFiles />
-    </ns0:ClCompile>
-    <ns0:ClCompile Include="..\Classes\model\GridPath.cpp">
-      <ns0:PrecompiledHeader>NotUsing</ns0:PrecompiledHeader>
-      <ns0:ForcedIncludeFiles />
-    </ns0:ClCompile>
-    <ns0:ClCompile Include="..\Classes\model\MusicDirector.cpp">
-      <ns0:PrecompiledHeader>NotUsing</ns0:PrecompiledHeader>
-      <ns0:ForcedIncludeFiles />
-    </ns0:ClCompile>
-    <ns0:ClCompile Include="..\Classes\model\EditorDocument.cpp">
-      <ns0:PrecompiledHeader>NotUsing</ns0:PrecompiledHeader>
-      <ns0:ForcedIncludeFiles />
-    </ns0:ClCompile>
-    <ns0:ClCompile Include="..\Classes\model\EditorCommand.cpp">
-      <ns0:PrecompiledHeader>NotUsing</ns0:PrecompiledHeader>
-      <ns0:ForcedIncludeFiles />
-    </ns0:ClCompile>
-    <ns0:ClCompile Include="..\Classes\model\MapViewport.cpp">
-      <ns0:PrecompiledHeader>NotUsing</ns0:PrecompiledHeader>
-      <ns0:ForcedIncludeFiles />
-    </ns0:ClCompile>
-    <ns0:ClCompile Include="..\Classes\model\EditorLibrary.cpp">
-      <ns0:PrecompiledHeader>NotUsing</ns0:PrecompiledHeader>
-      <ns0:ForcedIncludeFiles />
-    </ns0:ClCompile>
-    <ns0:ClCompile Include="..\Classes\model\EditorTools.cpp">
-      <ns0:PrecompiledHeader>NotUsing</ns0:PrecompiledHeader>
-      <ns0:ForcedIncludeFiles />
-    </ns0:ClCompile>
-    <ns0:ClCompile Include="..\Classes\model\EditorHistory.cpp">
-      <ns0:PrecompiledHeader>NotUsing</ns0:PrecompiledHeader>
-      <ns0:ForcedIncludeFiles />
-    </ns0:ClCompile>
-    <ns0:ClCompile Include="..\Classes\model\VisibilityMap.cpp">
-      <ns0:PrecompiledHeader>NotUsing</ns0:PrecompiledHeader>
-      <ns0:ForcedIncludeFiles />
-    </ns0:ClCompile>
-    <ns0:ClCompile Include="..\Classes\model\CampaignList.cpp">
-      <ns0:PrecompiledHeader>NotUsing</ns0:PrecompiledHeader>
-      <ns0:ForcedIncludeFiles />
-    </ns0:ClCompile>
-    <ns0:ClCompile Include="..\Classes\model\GroundMap.cpp">
-      <ns0:PrecompiledHeader>NotUsing</ns0:PrecompiledHeader>
-      <ns0:ForcedIncludeFiles />
-    </ns0:ClCompile>
-    <ns0:ClCompile Include="..\Classes\model\LevelLayers.cpp">
-      <ns0:PrecompiledHeader>NotUsing</ns0:PrecompiledHeader>
-      <ns0:ForcedIncludeFiles />
-    </ns0:ClCompile>
-    <ns0:ClCompile Include="..\Classes\model\MapCamera.cpp">
-      <ns0:PrecompiledHeader>NotUsing</ns0:PrecompiledHeader>
-      <ns0:ForcedIncludeFiles />
-    </ns0:ClCompile>
-    <ns0:ClCompile Include="..\Classes\model\CustomLibrary.cpp">
-      <ns0:PrecompiledHeader>NotUsing</ns0:PrecompiledHeader>
-      <ns0:ForcedIncludeFiles />
-    </ns0:ClCompile>
-    <ns0:ClCompile Include="..\Classes\model\LevelJsonWriter.cpp">
-      <ns0:PrecompiledHeader>NotUsing</ns0:PrecompiledHeader>
-      <ns0:ForcedIncludeFiles />
-    </ns0:ClCompile>
-    <ns0:ClCompile Include="..\Classes\model\ScriptPlayer.cpp">
-      <ns0:PrecompiledHeader>NotUsing</ns0:PrecompiledHeader>
-      <ns0:ForcedIncludeFiles />
-    </ns0:ClCompile>
-    <ns0:ClCompile Include="..\Classes\model\ScriptCamera.cpp">
-      <ns0:PrecompiledHeader>NotUsing</ns0:PrecompiledHeader>
-      <ns0:ForcedIncludeFiles />
-    </ns0:ClCompile>
-    <ns0:ClCompile Include="..\Classes\model\BulletClash.cpp">
-      <ns0:PrecompiledHeader>NotUsing</ns0:PrecompiledHeader>
-      <ns0:ForcedIncludeFiles />
-    </ns0:ClCompile>
-    <ns0:ClCompile Include="..\Classes\model\ShotSide.cpp">
-      <ns0:PrecompiledHeader>NotUsing</ns0:PrecompiledHeader>
-      <ns0:ForcedIncludeFiles />
-    </ns0:ClCompile>
-    <ns0:ClCompile Include="..\Classes\model\LobFlight.cpp">
-      <ns0:PrecompiledHeader>NotUsing</ns0:PrecompiledHeader>
-      <ns0:ForcedIncludeFiles />
-    </ns0:ClCompile>
-    <ns0:ClCompile Include="..\Classes\model\RepairPicker.cpp">
-      <ns0:PrecompiledHeader>NotUsing</ns0:PrecompiledHeader>
-      <ns0:ForcedIncludeFiles />
-    </ns0:ClCompile>
-    <ns0:ClCompile Include="..\Classes\model\DropTimer.cpp">
-      <ns0:PrecompiledHeader>NotUsing</ns0:PrecompiledHeader>
-      <ns0:ForcedIncludeFiles />
-    </ns0:ClCompile>
-    <ns0:ClCompile Include="..\Classes\model\AiTactic.cpp">
-      <ns0:PrecompiledHeader>NotUsing</ns0:PrecompiledHeader>
-      <ns0:ForcedIncludeFiles />
-    </ns0:ClCompile>
-    <ns0:ClCompile Include="..\Classes\model\CampWatch.cpp">
-      <ns0:PrecompiledHeader>NotUsing</ns0:PrecompiledHeader>
-      <ns0:ForcedIncludeFiles />
-    </ns0:ClCompile>
-    <ns0:ClCompile Include="..\Classes\model\AiFeatureSet.cpp">
-      <ns0:PrecompiledHeader>NotUsing</ns0:PrecompiledHeader>
-      <ns0:ForcedIncludeFiles />
-    </ns0:ClCompile>
-    <ns0:ClCompile Include="..\Classes\model\AiTactics.cpp">
-      <ns0:PrecompiledHeader>NotUsing</ns0:PrecompiledHeader>
-      <ns0:ForcedIncludeFiles />
-    </ns0:ClCompile>
-    <ns0:ClCompile Include="..\Classes\model\PhaseTracker.cpp">
-      <ns0:PrecompiledHeader>NotUsing</ns0:PrecompiledHeader>
-      <ns0:ForcedIncludeFiles />
-    </ns0:ClCompile>
-    <ns0:ClCompile Include="..\Classes\model\CloakCycle.cpp">
-      <ns0:PrecompiledHeader>NotUsing</ns0:PrecompiledHeader>
-      <ns0:ForcedIncludeFiles />
-    </ns0:ClCompile>
-    <ns0:ClCompile Include="..\Classes\model\TurnState.cpp">
-      <ns0:PrecompiledHeader>NotUsing</ns0:PrecompiledHeader>
-      <ns0:ForcedIncludeFiles />
-    </ns0:ClCompile>
-    <ns0:ClCompile Include="..\Classes\model\DifficultyBook.cpp">
-      <ns0:PrecompiledHeader>NotUsing</ns0:PrecompiledHeader>
-      <ns0:ForcedIncludeFiles />
-    </ns0:ClCompile>
-    <ns0:ClCompile Include="..\Classes\model\GameEvents.cpp">
-      <ns0:PrecompiledHeader>NotUsing</ns0:PrecompiledHeader>
-      <ns0:ForcedIncludeFiles />
-    </ns0:ClCompile>
-    <ns0:ClCompile Include="..\Classes\model\TimerManager.cpp">
-      <ns0:PrecompiledHeader>NotUsing</ns0:PrecompiledHeader>
-      <ns0:ForcedIncludeFiles />
-    </ns0:ClCompile>
-    <ns0:ClCompile Include="..\Classes\model\Scheduler.cpp">
-      <ns0:PrecompiledHeader>NotUsing</ns0:PrecompiledHeader>
-      <ns0:ForcedIncludeFiles />
-    </ns0:ClCompile>
-    <ns0:ClCompile Include="..\Classes\model\DropRoller.cpp">
-      <ns0:PrecompiledHeader>NotUsing</ns0:PrecompiledHeader>
-      <ns0:ForcedIncludeFiles />
-    </ns0:ClCompile>
-    <ns0:ClCompile Include="..\Classes\model\DeathPenalty.cpp">
-      <ns0:PrecompiledHeader>NotUsing</ns0:PrecompiledHeader>
-      <ns0:ForcedIncludeFiles />
-    </ns0:ClCompile>
-    <ns0:ClCompile Include="..\Classes\model\AchievementBook.cpp">
-      <ns0:PrecompiledHeader>NotUsing</ns0:PrecompiledHeader>
-      <ns0:ForcedIncludeFiles />
-    </ns0:ClCompile>
-    <ns0:ClCompile Include="..\Classes\model\UpgradeTree.cpp">
-      <ns0:PrecompiledHeader>NotUsing</ns0:PrecompiledHeader>
-      <ns0:ForcedIncludeFiles />
-    </ns0:ClCompile>
-    <ns0:ClCompile Include="..\Classes\model\NodeNavigator.cpp">
-      <ns0:PrecompiledHeader>NotUsing</ns0:PrecompiledHeader>
-      <ns0:ForcedIncludeFiles />
-    </ns0:ClCompile>
-    <ns0:ClCompile Include="..\Classes\tests\MenuTests.cpp" />
-    <ns0:ClCompile Include="..\Classes\tests\AudioTests.cpp" />
-    <ns0:ClCompile Include="..\Classes\tests\Showcase.cpp" />
-    <ns0:ClCompile Include="..\Classes\tests\Galleries.cpp" />
-  </ns0:ItemGroup>
-  <ns0:ItemGroup>
-    <ns0:ClInclude Include="..\Classes\viewmodel\SplashStyle.h" />
-    <ns0:ClInclude Include="..\Classes\scenes\FadeTransition.h" />
-    <ns0:ClInclude Include="..\Classes\services\UiStyle.h" />
-    <ns0:ClInclude Include="..\Classes\viewmodel\EditorStyle.h" />
-    <ns0:ClInclude Include="..\Classes\viewmodel\HudLayout.h" />
-    <ns0:ClInclude Include="..\Classes\viewmodel\MenuLayout.h" />
-    <ns0:ClInclude Include="..\Classes\viewmodel\WidgetStyle.h" />
-    <ns0:ClInclude Include="..\Classes\model\ConfigFields.h" />
-    <ns0:ClInclude Include="..\Classes\ui\ActionListener.h" />
-    <ns0:ClInclude Include="..\Classes\services\InputManager.h" />
-    <ns0:ClInclude Include="..\Classes\services\HoverManager.h" />
-    <ns0:ClInclude Include="..\Classes\model\InputContextStack.h" />
-    <ns0:ClInclude Include="..\Classes\model\InputBindings.h" />
-    <ns0:ClInclude Include="..\Classes\game\PlayerInputController.h" />
-    <ns0:ClInclude Include="..\Classes\platform\SplashWindow.h" />
-    <ns0:ClInclude Include="..\Classes\ui\ScreenFit.h" />
-    <ns0:ClInclude Include="..\Classes\model\ScreenLayout.h" />
-    <ns0:ClInclude Include="..\Classes\model\TextSize.h" />
-    <ns0:ClInclude Include="..\Classes\ui\WidgetFactory.h" />
-    <ns0:ClInclude Include="..\Classes\ui\MenuBuilder.h" />
-    <ns0:ClInclude Include="..\Classes\ui\GradientDraw.h" />
-    <ns0:ClInclude Include="..\Classes\model\Gradient.h" />
-    <ns0:ClInclude Include="..\Classes\services\TankCondition.h" />
-    <ns0:ClInclude Include="..\Classes\game\TankStateScript.h" />
-    <ns0:ClInclude Include="..\Classes\ui\LayoutWidget.h" />
-    <ns0:ClInclude Include="..\Classes\viewmodel\WidgetDef.h" />
-    <ns0:ClInclude Include="..\Classes\viewmodel\WidgetEditSession.h" />
-    <ns0:ClInclude Include="..\Classes\viewmodel\ViewDef.h" />
-    <ns0:ClInclude Include="..\Classes\viewmodel\MenuDef.h" />
-    <ns0:ClInclude Include="..\Classes\viewmodel\MenuEditSession.h" />
-    <ns0:ClInclude Include="..\Classes\model\WidgetLayout.h" />
-    <ns0:ClInclude Include="..\Classes\ui\SettingsPanel.h" />
-    <ns0:ClInclude Include="..\Classes\AppDelegate.h" />
-    <ns0:ClInclude Include="..\Classes\Pch.h" />
-    <ns0:ClInclude Include="..\Classes\core\BuildInfo.h" />
-    <ns0:ClInclude Include="..\Classes\core\ConfigReader.h" />
-    <ns0:ClInclude Include="..\Classes\core\DataConverter.h" />
-    <ns0:ClInclude Include="..\Classes\core\GameConstants.h" />
-    <ns0:ClInclude Include="..\Classes\core\GameData.h" />
-    <ns0:ClInclude Include="..\Classes\core\GameContext.h" />
-    <ns0:ClInclude Include="..\Classes\templates\TManagerSet.h" />
-    <ns0:ClInclude Include="..\Classes\templates\TStoredString.h" />
-    <ns0:ClInclude Include="..\Classes\templates\TFunction.h" />
-    <ns0:ClInclude Include="..\Classes\templates\TFunctionRef.h" />
-    <ns0:ClInclude Include="..\Classes\templates\TRingBuffer.h" />
-    <ns0:ClInclude Include="..\Classes\Structs\PixelPoint.h" />
-    <ns0:ClInclude Include="..\Classes\templates\TUniquePtr.h" />
-    <ns0:ClInclude Include="..\Classes\templates\TObjectPool.h" />
-    <ns0:ClInclude Include="..\Classes\templates\TSlotMap.h" />
-    <ns0:ClInclude Include="..\Classes\templates\TTypeList.h" />
-    <ns0:ClInclude Include="..\Classes\templates\TContainers.h" />
-    <ns0:ClInclude Include="..\Classes\templates\TTemplateHelper.h" />
-    <ns0:ClInclude Include="..\Classes\templates\TRefCountedHandle.h" />
-    <ns0:ClInclude Include="..\Classes\core\GameSession.h" />
-    <ns0:ClInclude Include="..\Classes\core\ObjectCast.h" />
-    <ns0:ClInclude Include="..\Classes\core\ObjectEnums.h" />
-    <ns0:ClInclude Include="..\Classes\core\ObjectTypes.h" />
-    <ns0:ClInclude Include="..\Classes\game\ai\AiQueries.h" />
-    <ns0:ClInclude Include="..\Classes\game\ai\AiSettings.h" />
-    <ns0:ClInclude Include="..\Classes\game\ai\PlayerBot.h" />
-    <ns0:ClInclude Include="..\Classes\game\ai\TankAi.h" />
-    <ns0:ClInclude Include="..\Classes\game\CommandsManager.h" />
-    <ns0:ClInclude Include="..\Classes\game\components\Ability.h" />
-    <ns0:ClInclude Include="..\Classes\game\components\Buff.h" />
-    <ns0:ClInclude Include="..\Classes\game\components\Stats.h" />
-    <ns0:ClInclude Include="..\Classes\game\components\StatsLoader.h" />
-    <ns0:ClInclude Include="..\Classes\game\Effects.h" />
-    <ns0:ClInclude Include="..\Classes\game\SceneScript.h" />
-    <ns0:ClInclude Include="..\Classes\game\TankLook.h" />
-    <ns0:ClInclude Include="..\Classes\game\GroundShadow.h" />
-    <ns0:ClInclude Include="..\Classes\game\ShadowLayer.h" />
-    <ns0:ClInclude Include="..\Classes\game\GradeLayer.h" />
-    <ns0:ClInclude Include="..\Classes\game\TankTilt.h" />
-    <ns0:ClInclude Include="..\Classes\game\EnemyCatalog.h" />
-    <ns0:ClInclude Include="..\Classes\game\EnemyCatalogLoader.h" />
-    <ns0:ClInclude Include="..\Classes\game\LevelDataLoader.h" />
-    <ns0:ClInclude Include="..\Classes\game\objects\TankDef.h" />
-    <ns0:ClInclude Include="..\Classes\game\objects\TankLoader.h" />
-    <ns0:ClInclude Include="..\Classes\game\ResourceManifest.h" />
-    <ns0:ClInclude Include="..\Classes\game\EnemySpawner.h" />
-    <ns0:ClInclude Include="..\Classes\game\GameCommand.h" />
-    <ns0:ClInclude Include="..\Classes\game\LevelLoader.h" />
-    <ns0:ClInclude Include="..\Classes\game\objects\Bonus.h" />
-    <ns0:ClInclude Include="..\Classes\game\objects\Bullet.h" />
-    <ns0:ClInclude Include="..\Classes\game\objects\GameObject.h" />
-    <ns0:ClInclude Include="..\Classes\game\objects\GameObjectFwd.h" />
-    <ns0:ClInclude Include="..\Classes\game\objects\MovableObject.h" />
-    <ns0:ClInclude Include="..\Classes\game\objects\PhysicsObject.h" />
-    <ns0:ClInclude Include="..\Classes\game\objects\Tank.h" />
-    <ns0:ClInclude Include="..\Classes\game\objects\Wall.h" />
-    <ns0:ClInclude Include="..\Classes\game\PhysicsManager.h" />
-    <ns0:ClInclude Include="..\Classes\game\ObjectsFactory.h" />
-    <ns0:ClInclude Include="..\Classes\scenes\EditorScene.h" />
-    <ns0:ClInclude Include="..\Classes\scenes\GameScene.h" />
-    <ns0:ClInclude Include="..\Classes\scenes\LoadingScene.h" />
-    <ns0:ClInclude Include="..\Classes\scenes\MenuScene.h" />
-    <ns0:ClInclude Include="..\Classes\scenes\SceneUtils.h" />
-    <ns0:ClInclude Include="..\Classes\scenes\SettingsScene.h" />
-    <ns0:ClInclude Include="..\Classes\scenes\WidgetEditorScene.h" />
-    <ns0:ClInclude Include="..\Classes\scenes\TypedScene.h" />
-    <ns0:ClInclude Include="..\Classes\scenes\UpgradesScene.h" />
-    <ns0:ClInclude Include="..\Classes\services\AtlasResource.h" />
-    <ns0:ClInclude Include="..\Classes\services\ResourceHolder.h" />
-    <ns0:ClInclude Include="..\Classes\services\ResourceLoadJob.h" />
-    <ns0:ClInclude Include="..\Classes\services\ResourceSet.h" />
-    <ns0:ClInclude Include="..\Classes\services\SoundResource.h" />
-    <ns0:ClInclude Include="..\Classes\model\RefCounted.h" />
-    <ns0:ClInclude Include="..\Classes\model\GameObject.h" />
-    <ns0:ClInclude Include="..\Classes\model\PhysicsObject.h" />
-    <ns0:ClInclude Include="..\Classes\model\MovableObject.h" />
-    <ns0:ClInclude Include="..\Classes\viewmodel\GameObjectState.h" />
-    <ns0:ClInclude Include="..\Classes\ports\IObjectVisual.h" />
-    <ns0:ClInclude Include="..\Classes\view\cocos\CocosObjectVisual.h" />
-    <ns0:ClInclude Include="..\Classes\services\AudioManager.h" />
-    <ns0:ClInclude Include="..\Classes\services\MusicManager.h" />
-    <ns0:ClInclude Include="..\Classes\services\DisplaySettings.h" />
-    <ns0:ClInclude Include="..\Classes\services\ProfileManager.h" />
-    <ns0:ClInclude Include="..\Classes\services\GlyphCoverage.h" />
-    <ns0:ClInclude Include="..\Classes\services\StringsManager.h" />
-    <ns0:ClInclude Include="..\Classes\services\UpgradeManager.h" />
-    <ns0:ClInclude Include="..\Classes\services\AchievementManager.h" />
-    <ns0:ClInclude Include="..\Classes\services\DifficultyManager.h" />
-    <ns0:ClInclude Include="..\Classes\services\LevelLegendManager.h" />
-    <ns0:ClInclude Include="..\Classes\tests\TestFramework.h" />
-    <ns0:ClInclude Include="..\Classes\tests\TestRunner.h" />
-    <ns0:ClInclude Include="..\Classes\tests\CrashTests.h" />
-    <ns0:ClInclude Include="..\Classes\tests\TestSelection.h" />
-    <ns0:ClInclude Include="..\Classes\tests\EditorHistoryTests.h" />
-    <ns0:ClInclude Include="..\Classes\tests\CollisionTests.h" />
-    <ns0:ClInclude Include="..\Classes\tests\TileMergeTests.h" />
-    <ns0:ClInclude Include="..\Classes\tests\TileMergeBenchmark.h" />
-    <ns0:ClInclude Include="..\Classes\tests\EditorToolsTests.h" />
-    <ns0:ClInclude Include="..\Classes\tests\EditorLibraryTests.h" />
-    <ns0:ClInclude Include="..\Classes\tests\EditorLayoutTests.h" />
-    <ns0:ClInclude Include="..\Classes\tests\UnitTests.h" />
-    <ns0:ClInclude Include="..\Classes\ui\Background.h" />
-    <ns0:ClInclude Include="..\Classes\ui\TileMergeGpu.h" />
-    <ns0:ClInclude Include="..\Classes\ui\TileMergeShaders.h" />
-    <ns0:ClInclude Include="..\Classes\ui\TileMergeView.h" />
-    <ns0:ClInclude Include="..\Classes\ui\Hud.h" />
-    <ns0:ClInclude Include="..\Classes\ui\Widgets.h" />
-    <ns0:ClInclude Include="..\Classes\ui\FontAtlasHold.h" />
-    <ns0:ClInclude Include="main.h" />
-    <ns0:ClInclude Include="..\Classes\core\JsonConfigNode.h" />
-    <ns0:ClInclude Include="..\Classes\model\ConfigNode.h" />
-    <ns0:ClInclude Include="..\Classes\model\JsonValue.h" />
-    <ns0:ClInclude Include="..\Classes\model\HoverBook.h" />
-    <ns0:ClInclude Include="..\Classes\model\BarMeter.h" />
-    <ns0:ClInclude Include="..\Classes\model\RichText.h" />
-    <ns0:ClInclude Include="..\Classes\model\Animation.h" />
-    <ns0:ClInclude Include="..\Classes\model\Random.h" />
-    <ns0:ClInclude Include="..\Classes\game\ai\AiSettingsLoader.h" />
-    <ns0:ClInclude Include="..\Classes\model\MathTypes.h" />
-    <ns0:ClInclude Include="..\Classes\ui\CocosConvert.h" />
-    <ns0:ClInclude Include="..\Classes\model\EditorLayout.h" />
-    <ns0:ClInclude Include="..\Classes\model\EditorPalette.h" />
-    <ns0:ClInclude Include="..\Classes\model\LevelLegend.h" />
-    <ns0:ClInclude Include="..\Classes\ports\IAudioOutput.h" />
-    <ns0:ClInclude Include="..\Classes\ports\IStorage.h" />
-    <ns0:ClInclude Include="..\Classes\ports\ILogSink.h" />
-    <ns0:ClInclude Include="..\Classes\platform\FileLogSink.h" />
-    <ns0:ClInclude Include="..\Classes\model\Log.h" />
-    <ns0:ClInclude Include="..\Classes\ports\IInputSource.h" />
-    <ns0:ClInclude Include="..\Classes\model\InputTypes.h" />
-    <ns0:ClInclude Include="..\Classes\platform\cocos\CocosAudioOutput.h" />
-    <ns0:ClInclude Include="..\Classes\game\EventReport.h" />
-    <ns0:ClInclude Include="..\Classes\platform\cocos\CocosClockDriver.h" />
-    <ns0:ClInclude Include="..\Classes\platform\cocos\CocosStorage.h" />
-    <ns0:ClInclude Include="..\Classes\platform\cocos\CocosFrameCapture.h" />
-    <ns0:ClInclude Include="..\Classes\platform\FfmpegFrameSink.h" />
-    <ns0:ClInclude Include="..\Classes\ports\IFrameSink.h" />
-    <ns0:ClInclude Include="..\Classes\platform\AllocationCounter.h" />
-    <ns0:ClInclude Include="..\Classes\platform\CrashReporter.h" />
-    <ns0:ClInclude Include="..\Classes\platform\cocos\CocosKeyboardInput.h" />
-    <ns0:ClInclude Include="..\Classes\platform\win32\XInputGamepad.h" />
-    <ns0:ClInclude Include="..\Classes\game\PlayerControls.h" />
-    <ns0:ClInclude Include="..\Classes\platform\cocos\LegacyProfile.h" />
-    <ns0:ClInclude Include="..\Classes\services\ProfileSerializer.h" />
-    <ns0:ClInclude Include="..\Classes\model\WorkQueue.h" />
-    <ns0:ClInclude Include="..\Classes\model\ResourceId.h" />
-    <ns0:ClInclude Include="..\Classes\core\ResourceIds.h" />
-    <ns0:ClInclude Include="..\Classes\model\ResourceStatus.h" />
-    <ns0:ClInclude Include="..\Classes\model\ResourceTable.h" />
-    <ns0:ClInclude Include="..\Classes\services\ConfigRefs.h" />
-    <ns0:ClInclude Include="..\Classes\services\ResourceManager.h" />
-    <ns0:ClInclude Include="..\Classes\model\TileMergeField.h" />
-    <ns0:ClInclude Include="..\Classes\model\MergeFieldCache.h" />
-    <ns0:ClInclude Include="..\Classes\model\TileMergeBakerCached.h" />
-    <ns0:ClInclude Include="..\Classes\model\IMergeBaker.h" />
-    <ns0:ClInclude Include="..\Classes\model\GraphicsQuality.h" />
-    <ns0:ClInclude Include="..\Classes\ui\GraphicsBenchmark.h" />
-    <ns0:ClInclude Include="..\Classes\model\Profiler.h" />
-    <ns0:ClInclude Include="..\Classes\model\TileMergeBaker.h" />
-    <ns0:ClInclude Include="..\Classes\model\ViewCamera.h" />
-    <ns0:ClInclude Include="..\Classes\model\LightFeatures.h" />
-    <ns0:ClInclude Include="..\Classes\model\LightFeatureTable.h" />
-    <ns0:ClInclude Include="..\Classes\model\LightControlRules.h" />
-    <ns0:ClInclude Include="..\Classes\model\LitClassesWriter.h" />
-    <ns0:ClInclude Include="..\Classes\model\LightEditorSpawns.h" />
-    <ns0:ClInclude Include="..\Classes\model\SceneLight.h" />
-    <ns0:ClInclude Include="..\Classes\model\DepthHeights.h" />
-    <ns0:ClInclude Include="..\Classes\model\DepthLookSettings.h" />
-    <ns0:ClInclude Include="..\Classes\services\DepthLook.h" />
-    <ns0:ClInclude Include="..\Classes\services\SpriteLight.h" />
-    <ns0:ClInclude Include="..\Classes\model\PointLights.h" />
-    <ns0:ClInclude Include="..\Classes\model\WorldGrade.h" />
-    <ns0:ClInclude Include="..\Classes\model\TileMergeSettings.h" />
-    <ns0:ClInclude Include="..\Classes\model\PhysicsEvents.h" />
-    <ns0:ClInclude Include="..\Classes\model\PhysicsWorld.h" />
-    <ns0:ClInclude Include="..\Classes\model\PhysicsTypes.h" />
-    <ns0:ClInclude Include="..\Classes\model\IPhysicsWorld.h" />
-    <ns0:ClInclude Include="..\Classes\model\RenderLayer.h" />
-    <ns0:ClInclude Include="..\Classes\ui\RenderOrder.h" />
-    <ns0:ClInclude Include="..\Classes\model\Collision.h" />
-    <ns0:ClInclude Include="..\Classes\model\GridBody.h" />
-    <ns0:ClInclude Include="..\Classes\model\CellGrid.h" />
-    <ns0:ClInclude Include="..\Classes\model\ChargeState.h" />
-    <ns0:ClInclude Include="..\Classes\model\ArcTurn.h" />
-    <ns0:ClInclude Include="..\Classes\model\DamageState.h" />
-    <ns0:ClInclude Include="..\Classes\model\GridPath.h" />
-    <ns0:ClInclude Include="..\Classes\model\MusicDirector.h" />
-    <ns0:ClInclude Include="..\Classes\model\EditorDocument.h" />
-    <ns0:ClInclude Include="..\Classes\model\EditorCommand.h" />
-    <ns0:ClInclude Include="..\Classes\model\MapViewport.h" />
-    <ns0:ClInclude Include="..\Classes\model\EditorLibrary.h" />
-    <ns0:ClInclude Include="..\Classes\model\EditorTools.h" />
-    <ns0:ClInclude Include="..\Classes\model\EditorHistory.h" />
-    <ns0:ClInclude Include="..\Classes\model\CustomLibrary.h" />
-    <ns0:ClInclude Include="..\Classes\model\CampaignList.h" />
-    <ns0:ClInclude Include="..\Classes\model\GroundMap.h" />
-    <ns0:ClInclude Include="..\Classes\model\LevelLayers.h" />
-    <ns0:ClInclude Include="..\Classes\services\GroundManager.h" />
-    <ns0:ClInclude Include="..\Classes\model\MapCamera.h" />
-    <ns0:ClInclude Include="..\Classes\model\VisibilityMap.h" />
-    <ns0:ClInclude Include="..\Classes\model\LevelJsonWriter.h" />
-    <ns0:ClInclude Include="..\Classes\model\ScriptPlayer.h" />
-    <ns0:ClInclude Include="..\Classes\model\ScriptCamera.h" />
-    <ns0:ClInclude Include="..\Classes\model\BulletClash.h" />
-    <ns0:ClInclude Include="..\Classes\model\ShotSide.h" />
-    <ns0:ClInclude Include="..\Classes\model\LobFlight.h" />
-    <ns0:ClInclude Include="..\Classes\model\RepairPicker.h" />
-    <ns0:ClInclude Include="..\Classes\model\DropTimer.h" />
-    <ns0:ClInclude Include="..\Classes\model\ConfigCatalog.h" />
-    <ns0:ClInclude Include="..\Classes\model\WeightedTable.h" />
-    <ns0:ClInclude Include="..\Classes\model\Countdown.h" />
-    <ns0:ClInclude Include="..\Classes\model\Cooldown.h" />
-    <ns0:ClInclude Include="..\Classes\model\SimulationClock.h" />
-    <ns0:ClInclude Include="..\Classes\model\GameEvents.h" />
-    <ns0:ClInclude Include="..\Classes\model\Scheduler.h" />
-    <ns0:ClInclude Include="..\Classes\model\TimerManager.h" />
-    <ns0:ClInclude Include="..\Classes emplates\TTimeBudget.h" />
-    <ns0:ClInclude Include="..\Classes\model\AiTactic.h" />
-    <ns0:ClInclude Include="..\Classes\model\CampWatch.h" />
-    <ns0:ClInclude Include="..\Classes\model\AiFeatureSet.h" />
-    <ns0:ClInclude Include="..\Classes\model\AiTactics.h" />
-    <ns0:ClInclude Include="..\Classes\model\PhaseTracker.h" />
-    <ns0:ClInclude Include="..\Classes\model\CloakCycle.h" />
-    <ns0:ClInclude Include="..\Classes\model\TurnState.h" />
-    <ns0:ClInclude Include="..\Classes\model\UpgradeTree.h" />
-    <ns0:ClInclude Include="..\Classes\model\AchievementBook.h" />
-    <ns0:ClInclude Include="..\Classes\model\DeathPenalty.h" />
-    <ns0:ClInclude Include="..\Classes\model\DropRoller.h" />
-    <ns0:ClInclude Include="..\Classes\model\DifficultyBook.h" />
-    <ns0:ClInclude Include="..\Classes\model\NodeNavigator.h" />
-    <ns0:ClInclude Include="..\Classes\game\components\Weapon.h" />
-    <ns0:ClInclude Include="..\Classes\tests\MenuTests.h" />
-    <ns0:ClInclude Include="..\Classes\tests\AudioTests.h" />
-    <ns0:ClInclude Include="..\Classes\tests\Showcase.h" />
-    <ns0:ClInclude Include="..\Classes\tests\Galleries.h" />
-  </ns0:ItemGroup>
-  <ns0:ItemGroup>
-    <ns0:ResourceCompile Include="game.rc" />
-  </ns0:ItemGroup>
-  <ns0:Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
-  <ns0:ImportGroup Label="ExtensionTargets">
-  </ns0:ImportGroup>
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003" DefaultTargets="Build" ToolsVersion="4.0">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Test|Win32">
+      <Configuration>Test</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{76A39BB2-9B84-4C65-98A5-654D86B86F2A}</ProjectGuid>
+    <RootNamespace>TanksClone</RootNamespace>
+    <Keyword>Win32Proj</Keyword>
+    <WindowsTargetPlatformVersion>8.1</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <CharacterSet>Unicode</CharacterSet>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <PlatformToolset Condition="'$(VisualStudioVersion)' == '12.0'">v120</PlatformToolset>
+    <PlatformToolset Condition="'$(VisualStudioVersion)' == '12.0' and exists('$(MSBuildProgramFiles32)\Microsoft SDKs\Windows\v7.1A')">v120_xp</PlatformToolset>
+    <PlatformToolset Condition="'$(VisualStudioVersion)' == '14.0'">v140</PlatformToolset>
+    <PlatformToolset Condition="'$(VisualStudioVersion)' == '14.0' and exists('$(MSBuildProgramFiles32)\Microsoft SDKs\Windows\v7.1A')">v140_xp</PlatformToolset>
+    <PlatformToolset Condition="'$(VisualStudioVersion)' == '15.0'">v141</PlatformToolset>
+    <PlatformToolset Condition="'$(VisualStudioVersion)' == '15.0' and exists('$(MSBuildProgramFiles32)\Microsoft SDKs\Windows\v7.1A')">v141</PlatformToolset>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Test|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <CharacterSet>Unicode</CharacterSet>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <PlatformToolset Condition="'$(VisualStudioVersion)' == '12.0'">v120</PlatformToolset>
+    <PlatformToolset Condition="'$(VisualStudioVersion)' == '12.0' and exists('$(MSBuildProgramFiles32)\Microsoft SDKs\Windows\v7.1A')">v120_xp</PlatformToolset>
+    <PlatformToolset Condition="'$(VisualStudioVersion)' == '14.0'">v140</PlatformToolset>
+    <PlatformToolset Condition="'$(VisualStudioVersion)' == '14.0' and exists('$(MSBuildProgramFiles32)\Microsoft SDKs\Windows\v7.1A')">v140_xp</PlatformToolset>
+    <PlatformToolset Condition="'$(VisualStudioVersion)' == '15.0'">v141</PlatformToolset>
+    <PlatformToolset Condition="'$(VisualStudioVersion)' == '15.0' and exists('$(MSBuildProgramFiles32)\Microsoft SDKs\Windows\v7.1A')">v141</PlatformToolset>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <CharacterSet>Unicode</CharacterSet>
+    <PlatformToolset Condition="'$(VisualStudioVersion)' == '12.0'">v120</PlatformToolset>
+    <PlatformToolset Condition="'$(VisualStudioVersion)' == '12.0' and exists('$(MSBuildProgramFiles32)\Microsoft SDKs\Windows\v7.1A')">v120_xp</PlatformToolset>
+    <PlatformToolset Condition="'$(VisualStudioVersion)' == '14.0'">v140</PlatformToolset>
+    <PlatformToolset Condition="'$(VisualStudioVersion)' == '14.0' and exists('$(MSBuildProgramFiles32)\Microsoft SDKs\Windows\v7.1A')">v140_xp</PlatformToolset>
+    <PlatformToolset Condition="'$(VisualStudioVersion)' == '15.0'">v141</PlatformToolset>
+    <PlatformToolset Condition="'$(VisualStudioVersion)' == '15.0' and exists('$(MSBuildProgramFiles32)\Microsoft SDKs\Windows\v7.1A')">v141</PlatformToolset>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="..\cocos2d\cocos\2d\cocos2dx.props" />
+    <Import Project="..\cocos2d\cocos\2d\cocos2d_headers.props" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Test|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="..\cocos2d\cocos\2d\cocos2dx.props" />
+    <Import Project="..\cocos2d\cocos\2d\cocos2d_headers.props" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="..\cocos2d\cocos\2d\cocos2dx.props" />
+    <Import Project="..\cocos2d\cocos\2d\cocos2d_headers.props" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup>
+    <_ProjectFileVersion>12.0.21005.1</_ProjectFileVersion>
+    <OutDir Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">$(SolutionDir)$(Configuration).win32\</OutDir>
+    <IntDir Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">$(Configuration).win32\</IntDir>
+    <LinkIncremental Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</LinkIncremental>
+    <OutDir Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">$(SolutionDir)$(Configuration).win32\</OutDir>
+    <OutDir Condition="'$(Configuration)|$(Platform)'=='Test|Win32'">$(SolutionDir)$(Configuration).win32\</OutDir>
+    <IntDir Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">$(Configuration).win32\</IntDir>
+    <IntDir Condition="'$(Configuration)|$(Platform)'=='Test|Win32'">$(Configuration).win32\</IntDir>
+    <LinkIncremental Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">false</LinkIncremental>
+    <LinkIncremental Condition="'$(Configuration)|$(Platform)'=='Test|Win32'">false</LinkIncremental>
+    <CodeAnalysisRuleSet Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">AllRules.ruleset</CodeAnalysisRuleSet>
+    <CodeAnalysisRules Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" />
+    <CodeAnalysisRuleAssemblies Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" />
+    <CodeAnalysisRuleSet Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">AllRules.ruleset</CodeAnalysisRuleSet>
+    <CodeAnalysisRuleSet Condition="'$(Configuration)|$(Platform)'=='Test|Win32'">AllRules.ruleset</CodeAnalysisRuleSet>
+    <CodeAnalysisRules Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" />
+    <CodeAnalysisRules Condition="'$(Configuration)|$(Platform)'=='Test|Win32'" />
+    <CodeAnalysisRuleAssemblies Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" />
+    <CodeAnalysisRuleAssemblies Condition="'$(Configuration)|$(Platform)'=='Test|Win32'" />
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <LibraryPath>$(MSBuildProgramFiles32)\Microsoft SDKs\Windows\v7.1A\lib;$(LibraryPath)</LibraryPath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <LibraryPath>$(MSBuildProgramFiles32)\Microsoft SDKs\Windows\v7.1A\lib;$(LibraryPath)</LibraryPath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Test|Win32'">
+    <LibraryPath>$(MSBuildProgramFiles32)\Microsoft SDKs\Windows\v7.1A\lib;$(LibraryPath)</LibraryPath>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <ClCompile>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <Optimization>Disabled</Optimization>
+      <AdditionalIncludeDirectories>$(EngineRoot);$(EngineRoot)external;$(EngineRoot)cocos\audio\include;$(EngineRoot)external\chipmunk\include\chipmunk;$(EngineRoot)extensions;..\Classes;..;%(AdditionalIncludeDirectories);$(_COCOS_HEADER_WIN32_BEGIN);$(_COCOS_HEADER_WIN32_END)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>WIN32;_DEBUG;_WINDOWS;_USE_MATH_DEFINES;GL_GLEXT_PROTOTYPES;CC_ENABLE_CHIPMUNK_INTEGRATION=1;COCOS2D_DEBUG=1;_CRT_SECURE_NO_WARNINGS;_SCL_SECURE_NO_WARNINGS;_HAS_AUTO_PTR_ETC=1;_SILENCE_CXX17_ITERATOR_BASE_CLASS_DEPRECATION_WARNING;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <MinimalRebuild>false</MinimalRebuild>
+      <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
+      <RuntimeLibrary>MultiThreadedDebugDLL</RuntimeLibrary>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>Pch.h</PrecompiledHeaderFile>
+      <ForcedIncludeFiles>Pch.h;%(ForcedIncludeFiles)</ForcedIncludeFiles>
+      <WarningLevel>Level4</WarningLevel>
+      <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
+      <DisableSpecificWarnings>4267;4251;4244;%(DisableSpecificWarnings)</DisableSpecificWarnings>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+    </ClCompile>
+    <Link>
+      <AdditionalDependencies>libcocos2d.lib;libSpine.lib;libcurl.lib;%(AdditionalDependencies);$(_COCOS_LIB_WIN32_BEGIN);$(_COCOS_LIB_WIN32_END)</AdditionalDependencies>
+      <OutputFile>$(OutDir)$(ProjectName).exe</OutputFile>
+      <AdditionalLibraryDirectories>$(ProjectDir)..\libs\Debug;$(OutDir);%(AdditionalLibraryDirectories);$(_COCOS_LIB_PATH_WIN32_BEGIN);$(_COCOS_LIB_PATH_WIN32_END)</AdditionalLibraryDirectories>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <SubSystem>Windows</SubSystem>
+      <TargetMachine>MachineX86</TargetMachine>
+    </Link>
+    <PostBuildEvent>
+      <Command>powershell -NoProfile -ExecutionPolicy Bypass -File "$(ProjectDir)..\tools\make_dist.ps1" -Configuration $(Configuration) -BinDir "$(OutDir)." -EngineDir "$(ProjectDir)..\libs\Debug"</Command>
+      <Message>Copying Resources next to the executable and assembling dist\$(Configuration)</Message>
+    </PostBuildEvent>
+    <PreLinkEvent>
+      <Command>
+      </Command>
+    </PreLinkEvent>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <ClCompile>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <Optimization>MaxSpeed</Optimization>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <AdditionalIncludeDirectories>$(EngineRoot);$(EngineRoot)external;$(EngineRoot)cocos\audio\include;$(EngineRoot)external\chipmunk\include\chipmunk;$(EngineRoot)extensions;..\Classes;..;%(AdditionalIncludeDirectories);$(_COCOS_HEADER_WIN32_BEGIN);$(_COCOS_HEADER_WIN32_END)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>WIN32;NDEBUG;_WINDOWS;_USE_MATH_DEFINES;GL_GLEXT_PROTOTYPES;CC_ENABLE_CHIPMUNK_INTEGRATION=1;_CRT_SECURE_NO_WARNINGS;_SCL_SECURE_NO_WARNINGS;_HAS_AUTO_PTR_ETC=1;_SILENCE_CXX17_ITERATOR_BASE_CLASS_DEPRECATION_WARNING;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <RuntimeLibrary>MultiThreadedDLL</RuntimeLibrary>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>Pch.h</PrecompiledHeaderFile>
+      <ForcedIncludeFiles>Pch.h;%(ForcedIncludeFiles)</ForcedIncludeFiles>
+      <WarningLevel>Level4</WarningLevel>
+      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+      <DisableSpecificWarnings>4267;4251;4244;%(DisableSpecificWarnings)</DisableSpecificWarnings>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+    </ClCompile>
+    <Link>
+      <AdditionalDependencies>libcocos2d.lib;libSpine.lib;libcurl.lib;%(AdditionalDependencies);$(_COCOS_LIB_WIN32_BEGIN);$(_COCOS_LIB_WIN32_END)</AdditionalDependencies>
+      <OutputFile>$(OutDir)$(ProjectName).exe</OutputFile>
+      <AdditionalLibraryDirectories>$(ProjectDir)..\libs\Release;$(OutDir);%(AdditionalLibraryDirectories);$(_COCOS_LIB_PATH_WIN32_BEGIN);$(_COCOS_LIB_PATH_WIN32_END)</AdditionalLibraryDirectories>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <SubSystem>Windows</SubSystem>
+      <OptimizeReferences>true</OptimizeReferences>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <TargetMachine>MachineX86</TargetMachine>
+    </Link>
+    <PostBuildEvent>
+      <Command>powershell -NoProfile -ExecutionPolicy Bypass -File "$(ProjectDir)..\tools\make_dist.ps1" -Configuration $(Configuration) -BinDir "$(OutDir)." -EngineDir "$(ProjectDir)..\libs\Release"</Command>
+      <Message>Copying Resources next to the executable and assembling dist\$(Configuration)</Message>
+    </PostBuildEvent>
+    <PreLinkEvent>
+      <Command>
+      </Command>
+    </PreLinkEvent>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Test|Win32'">
+    <ClCompile>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <Optimization>MaxSpeed</Optimization>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <AdditionalIncludeDirectories>$(EngineRoot);$(EngineRoot)external;$(EngineRoot)cocos\audio\include;$(EngineRoot)external\chipmunk\include\chipmunk;$(EngineRoot)extensions;..\Classes;..;%(AdditionalIncludeDirectories);$(_COCOS_HEADER_WIN32_BEGIN);$(_COCOS_HEADER_WIN32_END)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>WIN32;NDEBUG;TANKS_DEBUG_TOOLS;_WINDOWS;_USE_MATH_DEFINES;GL_GLEXT_PROTOTYPES;CC_ENABLE_CHIPMUNK_INTEGRATION=1;_CRT_SECURE_NO_WARNINGS;_SCL_SECURE_NO_WARNINGS;_HAS_AUTO_PTR_ETC=1;_SILENCE_CXX17_ITERATOR_BASE_CLASS_DEPRECATION_WARNING;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <RuntimeLibrary>MultiThreadedDLL</RuntimeLibrary>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>Pch.h</PrecompiledHeaderFile>
+      <ForcedIncludeFiles>Pch.h;%(ForcedIncludeFiles)</ForcedIncludeFiles>
+      <WarningLevel>Level4</WarningLevel>
+      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+      <DisableSpecificWarnings>4267;4251;4244;%(DisableSpecificWarnings)</DisableSpecificWarnings>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+    </ClCompile>
+    <Link>
+      <AdditionalDependencies>libcocos2d.lib;libSpine.lib;libcurl.lib;%(AdditionalDependencies);$(_COCOS_LIB_WIN32_BEGIN);$(_COCOS_LIB_WIN32_END)</AdditionalDependencies>
+      <OutputFile>$(OutDir)$(ProjectName).exe</OutputFile>
+      <AdditionalLibraryDirectories>$(ProjectDir)..\libs\Release;$(OutDir);%(AdditionalLibraryDirectories);$(_COCOS_LIB_PATH_WIN32_BEGIN);$(_COCOS_LIB_PATH_WIN32_END)</AdditionalLibraryDirectories>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <SubSystem>Windows</SubSystem>
+      <OptimizeReferences>true</OptimizeReferences>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <TargetMachine>MachineX86</TargetMachine>
+    </Link>
+    <PostBuildEvent>
+      <Command>powershell -NoProfile -ExecutionPolicy Bypass -File "$(ProjectDir)..\tools\make_dist.ps1" -Configuration $(Configuration) -BinDir "$(OutDir)." -EngineDir "$(ProjectDir)..\libs\Release"</Command>
+      <Message>Copying Resources next to the executable and assembling dist\$(Configuration)</Message>
+    </PostBuildEvent>
+    <PreLinkEvent>
+      <Command>
+      </Command>
+    </PreLinkEvent>
+  </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="main.cpp" />
+    <ClCompile Include="..\Classes\AppDelegate.cpp" />
+    <ClCompile Include="..\Classes\core\ConfigReader.cpp" />
+    <ClCompile Include="..\Classes\core\DataConverter.cpp" />
+    <ClCompile Include="..\Classes\core\GameContext.cpp" />
+    <ClCompile Include="..\Classes\core\GameData.cpp" />
+    <ClCompile Include="..\Classes\core\JsonConfigNode.cpp" />
+    <ClCompile Include="..\Classes\core\ObjectEnums.cpp" />
+    <ClCompile Include="..\Classes\game\ai\AiQueries.cpp" />
+    <ClCompile Include="..\Classes\game\ai\AiSettings.cpp" />
+    <ClCompile Include="..\Classes\game\ai\AiSettingsLoader.cpp" />
+    <ClCompile Include="..\Classes\game\ai\PlayerBot.cpp" />
+    <ClCompile Include="..\Classes\game\ai\TankAi.cpp" />
+    <ClCompile Include="..\Classes\game\CommandsManager.cpp" />
+    <ClCompile Include="..\Classes\game\components\Ability.cpp" />
+    <ClCompile Include="..\Classes\game\components\Buff.cpp" />
+    <ClCompile Include="..\Classes\game\components\Stats.cpp" />
+    <ClCompile Include="..\Classes\game\components\StatsLoader.cpp" />
+    <ClCompile Include="..\Classes\game\Effects.cpp" />
+    <ClCompile Include="..\Classes\game\EnemyCatalog.cpp" />
+    <ClCompile Include="..\Classes\game\EnemyCatalogLoader.cpp" />
+    <ClCompile Include="..\Classes\game\EnemySpawner.cpp" />
+    <ClCompile Include="..\Classes\game\EventReport.cpp" />
+    <ClCompile Include="..\Classes\game\GameCommand.cpp" />
+    <ClCompile Include="..\Classes\game\GradeLayer.cpp" />
+    <ClCompile Include="..\Classes\game\GroundShadow.cpp" />
+    <ClCompile Include="..\Classes\game\LevelDataLoader.cpp" />
+    <ClCompile Include="..\Classes\game\LevelLoader.cpp" />
+    <ClCompile Include="..\Classes\game\objects\Bonus.cpp" />
+    <ClCompile Include="..\Classes\game\objects\Bullet.cpp" />
+    <ClCompile Include="..\Classes\game\objects\GameObject.cpp" />
+    <ClCompile Include="..\Classes\game\objects\MovableObject.cpp" />
+    <ClCompile Include="..\Classes\game\objects\PhysicsObject.cpp" />
+    <ClCompile Include="..\Classes\game\objects\Tank.cpp" />
+    <ClCompile Include="..\Classes\game\objects\TankLoader.cpp" />
+    <ClCompile Include="..\Classes\game\objects\Wall.cpp" />
+    <ClCompile Include="..\Classes\game\ObjectsFactory.cpp" />
+    <ClCompile Include="..\Classes\game\PhysicsManager.cpp" />
+    <ClCompile Include="..\Classes\game\PlayerControls.cpp" />
+    <ClCompile Include="..\Classes\game\PlayerInputController.cpp" />
+    <ClCompile Include="..\Classes\game\ResourceManifest.cpp" />
+    <ClCompile Include="..\Classes\game\SceneScript.cpp" />
+    <ClCompile Include="..\Classes\game\ShadowLayer.cpp" />
+    <ClCompile Include="..\Classes\game\TankLook.cpp" />
+    <ClCompile Include="..\Classes\game\TankStateScript.cpp" />
+    <ClCompile Include="..\Classes\game\TankTilt.cpp" />
+    <ClCompile Include="..\Classes\model\AchievementBook.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\AiFeatureSet.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\AiTactic.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\AiTactics.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\Animation.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\ArcTurn.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\BarMeter.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\BulletClash.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\CampaignList.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\CampWatch.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\CellGrid.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\ChargeState.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\CloakCycle.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\Collision.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\CustomLibrary.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\DamageState.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\DeathPenalty.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\DepthHeights.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\DepthLookSettings.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\DifficultyBook.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\DropRoller.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\DropTimer.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\EditorCommand.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\EditorDocument.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\EditorHistory.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\EditorLayout.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\EditorLibrary.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\EditorPalette.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\EditorTools.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\GameEvents.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\GameObject.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\GraphicsQuality.cpp">
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\GridBody.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\GridPath.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\GroundMap.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\HoverBook.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\InputBindings.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\InputContextStack.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\InputTypes.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\JsonValue.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\LevelJsonWriter.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\LevelLayers.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\LevelLegend.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\LobFlight.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\Log.cpp" />
+    <ClCompile Include="..\Classes\model\MapCamera.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\MapViewport.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\MergeFieldCache.cpp">
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\MovableObject.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\MusicDirector.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\NodeNavigator.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\PhaseTracker.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\PhysicsEvents.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\PhysicsObject.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\PhysicsWorld.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\PointLights.cpp" />
+    <ClCompile Include="..\Classes\model\Profiler.cpp">
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\Random.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\RenderLayer.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\RepairPicker.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\ResourceStatus.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\ResourceTable.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\RichText.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\SceneLight.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\Scheduler.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\ScreenLayout.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\ScriptCamera.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\ScriptPlayer.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\ShotSide.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\TextSize.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\TileMergeBaker.cpp">
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\TileMergeBakerCached.cpp">
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\TileMergeField.cpp">
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\TileMergeSettings.cpp">
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\TimerManager.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\TurnState.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\UpgradeTree.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\ViewCamera.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\VisibilityMap.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\WidgetLayout.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\WorkQueue.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\WorldGrade.cpp" />
+    <ClCompile Include="..\Classes\Pch.cpp">
+      <PrecompiledHeader>Create</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\Classes\platform\AllocationCounter.cpp" />
+    <ClCompile Include="..\Classes\platform\cocos\CocosAudioOutput.cpp" />
+    <ClCompile Include="..\Classes\platform\cocos\CocosClockDriver.cpp" />
+    <ClCompile Include="..\Classes\platform\cocos\CocosFrameCapture.cpp" />
+    <ClCompile Include="..\Classes\platform\cocos\CocosKeyboardInput.cpp" />
+    <ClCompile Include="..\Classes\platform\cocos\CocosStorage.cpp" />
+    <ClCompile Include="..\Classes\platform\cocos\LegacyProfile.cpp" />
+    <ClCompile Include="..\Classes\platform\CrashReporter.cpp" />
+    <ClCompile Include="..\Classes\platform\FfmpegFrameSink.cpp" />
+    <ClCompile Include="..\Classes\platform\FileLogSink.cpp" />
+    <ClCompile Include="..\Classes\platform\SplashWindow.cpp" />
+    <ClCompile Include="..\Classes\platform\win32\XInputGamepad.cpp" />
+    <ClCompile Include="..\Classes\scenes\EditorScene.cpp" />
+    <ClCompile Include="..\Classes\scenes\FadeTransition.cpp" />
+    <ClCompile Include="..\Classes\scenes\GameScene.cpp" />
+    <ClCompile Include="..\Classes\scenes\LoadingScene.cpp" />
+    <ClCompile Include="..\Classes\scenes\MenuScene.cpp" />
+    <ClCompile Include="..\Classes\scenes\SceneUtils.cpp" />
+    <ClCompile Include="..\Classes\scenes\SettingsScene.cpp" />
+    <ClCompile Include="..\Classes\scenes\UpgradesScene.cpp" />
+    <ClCompile Include="..\Classes\scenes\WidgetEditorScene.cpp" />
+    <ClCompile Include="..\Classes\services\AchievementManager.cpp" />
+    <ClCompile Include="..\Classes\services\AtlasResource.cpp" />
+    <ClCompile Include="..\Classes\services\AudioManager.cpp" />
+    <ClCompile Include="..\Classes\services\ConfigRefs.cpp" />
+    <ClCompile Include="..\Classes\services\DepthLook.cpp" />
+    <ClCompile Include="..\Classes\services\DifficultyManager.cpp" />
+    <ClCompile Include="..\Classes\services\DisplaySettings.cpp" />
+    <ClCompile Include="..\Classes\services\GlyphCoverage.cpp" />
+    <ClCompile Include="..\Classes\services\HoverManager.cpp" />
+    <ClCompile Include="..\Classes\services\InputManager.cpp" />
+    <ClCompile Include="..\Classes\services\LevelLegendManager.cpp" />
+    <ClCompile Include="..\Classes\services\MusicManager.cpp" />
+    <ClCompile Include="..\Classes\services\ProfileManager.cpp" />
+    <ClCompile Include="..\Classes\services\ProfileSerializer.cpp" />
+    <ClCompile Include="..\Classes\services\ResourceHolder.cpp" />
+    <ClCompile Include="..\Classes\services\ResourceLoadJob.cpp" />
+    <ClCompile Include="..\Classes\services\ResourceManager.cpp" />
+    <ClCompile Include="..\Classes\services\SoundResource.cpp" />
+    <ClCompile Include="..\Classes\services\SpriteLight.cpp" />
+    <ClCompile Include="..\Classes\services\StringsManager.cpp" />
+    <ClCompile Include="..\Classes\services\TankCondition.cpp" />
+    <ClCompile Include="..\Classes\services\UiStyle.cpp" />
+    <ClCompile Include="..\Classes\services\UpgradeManager.cpp" />
+    <ClCompile Include="..\Classes\tests\AudioTests.cpp" />
+    <ClCompile Include="..\Classes\tests\CollisionTests.cpp" />
+    <ClCompile Include="..\Classes\tests\CrashTests.cpp" />
+    <ClCompile Include="..\Classes\tests\EditorHistoryTests.cpp" />
+    <ClCompile Include="..\Classes\tests\EditorLayoutTests.cpp" />
+    <ClCompile Include="..\Classes\tests\EditorLibraryTests.cpp" />
+    <ClCompile Include="..\Classes\tests\EditorToolsTests.cpp" />
+    <ClCompile Include="..\Classes\tests\Galleries.cpp" />
+    <ClCompile Include="..\Classes\tests\MenuTests.cpp" />
+    <ClCompile Include="..\Classes\tests\Showcase.cpp" />
+    <ClCompile Include="..\Classes\tests\TestFramework.cpp" />
+    <ClCompile Include="..\Classes\tests\TestRunner.cpp" />
+    <ClCompile Include="..\Classes\tests\TestSelection.cpp" />
+    <ClCompile Include="..\Classes\tests\TileMergeBenchmark.cpp" />
+    <ClCompile Include="..\Classes\tests\TileMergeTests.cpp" />
+    <ClCompile Include="..\Classes\tests\UnitTests.cpp" />
+    <ClCompile Include="..\Classes\ui\ActionListener.cpp" />
+    <ClCompile Include="..\Classes\ui\Background.cpp" />
+    <ClCompile Include="..\Classes\ui\FontAtlasHold.cpp" />
+    <ClCompile Include="..\Classes\ui\GradientDraw.cpp" />
+    <ClCompile Include="..\Classes\ui\GraphicsBenchmark.cpp">
+    </ClCompile>
+    <ClCompile Include="..\Classes\ui\Hud.cpp" />
+    <ClCompile Include="..\Classes\ui\LayoutWidget.cpp" />
+    <ClCompile Include="..\Classes\ui\MenuBuilder.cpp" />
+    <ClCompile Include="..\Classes\ui\RenderOrder.cpp" />
+    <ClCompile Include="..\Classes\ui\ScreenFit.cpp" />
+    <ClCompile Include="..\Classes\ui\SettingsPanel.cpp" />
+    <ClCompile Include="..\Classes\ui\TileMergeGpu.cpp" />
+    <ClCompile Include="..\Classes\ui\TileMergeView.cpp" />
+    <ClCompile Include="..\Classes\ui\WidgetFactory.cpp" />
+    <ClCompile Include="..\Classes\ui\Widgets.cpp" />
+    <ClCompile Include="..\Classes\view\cocos\CocosObjectVisual.cpp" />
+    <ClCompile Include="..\Classes\viewmodel\EditorStyle.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="..\Classes\viewmodel\GameObjectState.cpp" />
+    <ClCompile Include="..\Classes\viewmodel\HudLayout.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="..\Classes\viewmodel\MenuDef.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="..\Classes\viewmodel\MenuEditSession.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="..\Classes\viewmodel\MenuLayout.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="..\Classes\viewmodel\SplashStyle.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="..\Classes\viewmodel\ViewDef.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="..\Classes\viewmodel\WidgetDef.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="..\Classes\viewmodel\WidgetEditSession.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+    <ClCompile Include="..\Classes\viewmodel\WidgetStyle.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ForcedIncludeFiles />
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="main.h" />
+    <ClInclude Include="..\Classes emplates\TTimeBudget.h" />
     <ClInclude Include="..\Classes\AppDelegate.h" />
     <ClInclude Include="..\Classes\core\BuildInfo.h" />
     <ClInclude Include="..\Classes\core\ConfigReader.h" />
@@ -1227,6 +952,284 @@
     <ClInclude Include="..\Classes\viewmodel\WidgetStyle.h" />
   </ItemGroup>
   <ItemGroup>
+    <ResourceCompile Include="game.rc" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+  </ImportGroup>
+  <ItemGroup>
+    <ClInclude Include="..\Classes\AppDelegate.h" />
+    <ClInclude Include="..\Classes\core\BuildInfo.h" />
+    <ClInclude Include="..\Classes\core\ConfigReader.h" />
+    <ClInclude Include="..\Classes\core\DataConverter.h" />
+    <ClInclude Include="..\Classes\core\GameConstants.h" />
+    <ClInclude Include="..\Classes\core\GameContext.h" />
+    <ClInclude Include="..\Classes\core\GameData.h" />
+    <ClInclude Include="..\Classes\core\GameSession.h" />
+    <ClInclude Include="..\Classes\core\JsonConfigNode.h" />
+    <ClInclude Include="..\Classes\core\ObjectCast.h" />
+    <ClInclude Include="..\Classes\core\ObjectEnums.h" />
+    <ClInclude Include="..\Classes\core\ObjectTypes.h" />
+    <ClInclude Include="..\Classes\core\ResourceIds.h" />
+    <ClInclude Include="..\Classes\game\ai\AiQueries.h" />
+    <ClInclude Include="..\Classes\game\ai\AiSettings.h" />
+    <ClInclude Include="..\Classes\game\ai\AiSettingsLoader.h" />
+    <ClInclude Include="..\Classes\game\ai\PlayerBot.h" />
+    <ClInclude Include="..\Classes\game\ai\TankAi.h" />
+    <ClInclude Include="..\Classes\game\CommandsManager.h" />
+    <ClInclude Include="..\Classes\game\components\Ability.h" />
+    <ClInclude Include="..\Classes\game\components\Buff.h" />
+    <ClInclude Include="..\Classes\game\components\Stats.h" />
+    <ClInclude Include="..\Classes\game\components\StatsLoader.h" />
+    <ClInclude Include="..\Classes\game\components\Weapon.h" />
+    <ClInclude Include="..\Classes\game\Effects.h" />
+    <ClInclude Include="..\Classes\game\EnemyCatalog.h" />
+    <ClInclude Include="..\Classes\game\EnemyCatalogLoader.h" />
+    <ClInclude Include="..\Classes\game\EnemySpawner.h" />
+    <ClInclude Include="..\Classes\game\EventReport.h" />
+    <ClInclude Include="..\Classes\game\GameCommand.h" />
+    <ClInclude Include="..\Classes\game\GradeLayer.h" />
+    <ClInclude Include="..\Classes\game\GroundShadow.h" />
+    <ClInclude Include="..\Classes\game\LevelDataLoader.h" />
+    <ClInclude Include="..\Classes\game\LevelLoader.h" />
+    <ClInclude Include="..\Classes\game\objects\Bonus.h" />
+    <ClInclude Include="..\Classes\game\objects\Bullet.h" />
+    <ClInclude Include="..\Classes\game\objects\GameObject.h" />
+    <ClInclude Include="..\Classes\game\objects\GameObjectFwd.h" />
+    <ClInclude Include="..\Classes\game\objects\MovableObject.h" />
+    <ClInclude Include="..\Classes\game\objects\PhysicsObject.h" />
+    <ClInclude Include="..\Classes\game\objects\Tank.h" />
+    <ClInclude Include="..\Classes\game\objects\TankDef.h" />
+    <ClInclude Include="..\Classes\game\objects\TankLoader.h" />
+    <ClInclude Include="..\Classes\game\objects\Wall.h" />
+    <ClInclude Include="..\Classes\game\ObjectsFactory.h" />
+    <ClInclude Include="..\Classes\game\PhysicsManager.h" />
+    <ClInclude Include="..\Classes\game\PlayerControls.h" />
+    <ClInclude Include="..\Classes\game\PlayerInputController.h" />
+    <ClInclude Include="..\Classes\game\ResourceManifest.h" />
+    <ClInclude Include="..\Classes\game\SceneScript.h" />
+    <ClInclude Include="..\Classes\game\ShadowLayer.h" />
+    <ClInclude Include="..\Classes\game\TankLook.h" />
+    <ClInclude Include="..\Classes\game\TankStateScript.h" />
+    <ClInclude Include="..\Classes\game\TankTilt.h" />
+    <ClInclude Include="..\Classes\model\AchievementBook.h" />
+    <ClInclude Include="..\Classes\model\AiFeatureSet.h" />
+    <ClInclude Include="..\Classes\model\AiTactic.h" />
+    <ClInclude Include="..\Classes\model\AiTactics.h" />
+    <ClInclude Include="..\Classes\model\Animation.h" />
+    <ClInclude Include="..\Classes\model\ArcTurn.h" />
+    <ClInclude Include="..\Classes\model\BarMeter.h" />
+    <ClInclude Include="..\Classes\model\BaseResource.h" />
+    <ClInclude Include="..\Classes\model\BulletClash.h" />
+    <ClInclude Include="..\Classes\model\CampaignList.h" />
+    <ClInclude Include="..\Classes\model\CampWatch.h" />
+    <ClInclude Include="..\Classes\model\CellGrid.h" />
+    <ClInclude Include="..\Classes\model\ChargeState.h" />
+    <ClInclude Include="..\Classes\model\CloakCycle.h" />
+    <ClInclude Include="..\Classes\model\Collision.h" />
+    <ClInclude Include="..\Classes\model\ConfigCatalog.h" />
+    <ClInclude Include="..\Classes\model\ConfigFields.h" />
+    <ClInclude Include="..\Classes\model\ConfigNode.h" />
+    <ClInclude Include="..\Classes\model\Cooldown.h" />
+    <ClInclude Include="..\Classes\model\Countdown.h" />
+    <ClInclude Include="..\Classes\model\CustomLibrary.h" />
+    <ClInclude Include="..\Classes\model\DamageState.h" />
+    <ClInclude Include="..\Classes\model\DeathPenalty.h" />
+    <ClInclude Include="..\Classes\model\DepthHeights.h" />
+    <ClInclude Include="..\Classes\model\DepthLookSettings.h" />
+    <ClInclude Include="..\Classes\model\DifficultyBook.h" />
+    <ClInclude Include="..\Classes\model\DropRoller.h" />
+    <ClInclude Include="..\Classes\model\DropTimer.h" />
+    <ClInclude Include="..\Classes\model\EditorCommand.h" />
+    <ClInclude Include="..\Classes\model\EditorDocument.h" />
+    <ClInclude Include="..\Classes\model\EditorHistory.h" />
+    <ClInclude Include="..\Classes\model\EditorLayout.h" />
+    <ClInclude Include="..\Classes\model\EditorLibrary.h" />
+    <ClInclude Include="..\Classes\model\EditorPalette.h" />
+    <ClInclude Include="..\Classes\model\EditorTools.h" />
+    <ClInclude Include="..\Classes\model\GameEvents.h" />
+    <ClInclude Include="..\Classes\model\GameObject.h" />
+    <ClInclude Include="..\Classes\model\Gradient.h" />
+    <ClInclude Include="..\Classes\model\GraphicsQuality.h" />
+    <ClInclude Include="..\Classes\model\GridBody.h" />
+    <ClInclude Include="..\Classes\model\GridPath.h" />
+    <ClInclude Include="..\Classes\model\GroundMap.h" />
+    <ClInclude Include="..\Classes\model\HoverBook.h" />
+    <ClInclude Include="..\Classes\model\IMergeBaker.h" />
+    <ClInclude Include="..\Classes\model\InputBindings.h" />
+    <ClInclude Include="..\Classes\model\InputContextStack.h" />
+    <ClInclude Include="..\Classes\model\InputTypes.h" />
+    <ClInclude Include="..\Classes\model\IPhysicsWorld.h" />
+    <ClInclude Include="..\Classes\model\JsonValue.h" />
+    <ClInclude Include="..\Classes\model\LevelJsonWriter.h" />
+    <ClInclude Include="..\Classes\model\LevelLayers.h" />
+    <ClInclude Include="..\Classes\model\LevelLegend.h" />
+    <ClInclude Include="..\Classes\model\LightControlRules.h" />
+    <ClInclude Include="..\Classes\model\LightEditorSpawns.h" />
+    <ClInclude Include="..\Classes\model\LightFeatures.h" />
+    <ClInclude Include="..\Classes\model\LightFeatureTable.h" />
+    <ClInclude Include="..\Classes\model\LitClassesWriter.h" />
+    <ClInclude Include="..\Classes\model\LobFlight.h" />
+    <ClInclude Include="..\Classes\model\Log.h" />
+    <ClInclude Include="..\Classes\model\MapCamera.h" />
+    <ClInclude Include="..\Classes\model\MapViewport.h" />
+    <ClInclude Include="..\Classes\model\MathTypes.h" />
+    <ClInclude Include="..\Classes\model\MergeFieldCache.h" />
+    <ClInclude Include="..\Classes\model\MovableObject.h" />
+    <ClInclude Include="..\Classes\model\MusicDirector.h" />
+    <ClInclude Include="..\Classes\model\NodeNavigator.h" />
+    <ClInclude Include="..\Classes\model\PhaseTracker.h" />
+    <ClInclude Include="..\Classes\model\PhysicsEvents.h" />
+    <ClInclude Include="..\Classes\model\PhysicsObject.h" />
+    <ClInclude Include="..\Classes\model\PhysicsTypes.h" />
+    <ClInclude Include="..\Classes\model\PhysicsWorld.h" />
+    <ClInclude Include="..\Classes\model\PointLights.h" />
+    <ClInclude Include="..\Classes\model\Profiler.h" />
+    <ClInclude Include="..\Classes\model\Random.h" />
+    <ClInclude Include="..\Classes\model\RefCounted.h" />
+    <ClInclude Include="..\Classes\model\RenderLayer.h" />
+    <ClInclude Include="..\Classes\model\RepairPicker.h" />
+    <ClInclude Include="..\Classes\model\ResourceId.h" />
+    <ClInclude Include="..\Classes\model\ResourceStatus.h" />
+    <ClInclude Include="..\Classes\model\ResourceTable.h" />
+    <ClInclude Include="..\Classes\model\RichText.h" />
+    <ClInclude Include="..\Classes\model\SceneLight.h" />
+    <ClInclude Include="..\Classes\model\Scheduler.h" />
+    <ClInclude Include="..\Classes\model\ScreenLayout.h" />
+    <ClInclude Include="..\Classes\model\ScriptCamera.h" />
+    <ClInclude Include="..\Classes\model\ScriptPlayer.h" />
+    <ClInclude Include="..\Classes\model\ShotSide.h" />
+    <ClInclude Include="..\Classes\model\SimulationClock.h" />
+    <ClInclude Include="..\Classes\model\TextSize.h" />
+    <ClInclude Include="..\Classes\model\TileMergeBaker.h" />
+    <ClInclude Include="..\Classes\model\TileMergeBakerCached.h" />
+    <ClInclude Include="..\Classes\model\TileMergeField.h" />
+    <ClInclude Include="..\Classes\model\TileMergeSettings.h" />
+    <ClInclude Include="..\Classes\model\TimerManager.h" />
+    <ClInclude Include="..\Classes\model\TurnState.h" />
+    <ClInclude Include="..\Classes\model\UpgradeTree.h" />
+    <ClInclude Include="..\Classes\model\ViewCamera.h" />
+    <ClInclude Include="..\Classes\model\VisibilityMap.h" />
+    <ClInclude Include="..\Classes\model\WeightedTable.h" />
+    <ClInclude Include="..\Classes\model\WidgetLayout.h" />
+    <ClInclude Include="..\Classes\model\WorkQueue.h" />
+    <ClInclude Include="..\Classes\model\WorldGrade.h" />
+    <ClInclude Include="..\Classes\Pch.h" />
+    <ClInclude Include="..\Classes\platform\AllocationCounter.h" />
+    <ClInclude Include="..\Classes\platform\cocos\CocosAudioOutput.h" />
+    <ClInclude Include="..\Classes\platform\cocos\CocosClockDriver.h" />
+    <ClInclude Include="..\Classes\platform\cocos\CocosFrameCapture.h" />
+    <ClInclude Include="..\Classes\platform\cocos\CocosKeyboardInput.h" />
+    <ClInclude Include="..\Classes\platform\cocos\CocosStorage.h" />
+    <ClInclude Include="..\Classes\platform\cocos\LegacyProfile.h" />
+    <ClInclude Include="..\Classes\platform\CrashReporter.h" />
+    <ClInclude Include="..\Classes\platform\FfmpegFrameSink.h" />
+    <ClInclude Include="..\Classes\platform\FileLogSink.h" />
+    <ClInclude Include="..\Classes\platform\SplashWindow.h" />
+    <ClInclude Include="..\Classes\platform\win32\XInputGamepad.h" />
+    <ClInclude Include="..\Classes\ports\IAudioOutput.h" />
+    <ClInclude Include="..\Classes\ports\IFrameSink.h" />
+    <ClInclude Include="..\Classes\ports\IInputSource.h" />
+    <ClInclude Include="..\Classes\ports\ILogSink.h" />
+    <ClInclude Include="..\Classes\ports\IObjectVisual.h" />
+    <ClInclude Include="..\Classes\ports\IStorage.h" />
+    <ClInclude Include="..\Classes\scenes\EditorScene.h" />
+    <ClInclude Include="..\Classes\scenes\FadeTransition.h" />
+    <ClInclude Include="..\Classes\scenes\GameScene.h" />
+    <ClInclude Include="..\Classes\scenes\LoadingScene.h" />
+    <ClInclude Include="..\Classes\scenes\MenuScene.h" />
+    <ClInclude Include="..\Classes\scenes\SceneUtils.h" />
+    <ClInclude Include="..\Classes\scenes\SettingsScene.h" />
+    <ClInclude Include="..\Classes\scenes\TypedScene.h" />
+    <ClInclude Include="..\Classes\scenes\UpgradesScene.h" />
+    <ClInclude Include="..\Classes\scenes\WidgetEditorScene.h" />
+    <ClInclude Include="..\Classes\services\AchievementManager.h" />
+    <ClInclude Include="..\Classes\services\AtlasResource.h" />
+    <ClInclude Include="..\Classes\services\AudioManager.h" />
+    <ClInclude Include="..\Classes\services\ConfigRefs.h" />
+    <ClInclude Include="..\Classes\services\DepthLook.h" />
+    <ClInclude Include="..\Classes\services\DifficultyManager.h" />
+    <ClInclude Include="..\Classes\services\DisplaySettings.h" />
+    <ClInclude Include="..\Classes\services\GlyphCoverage.h" />
+    <ClInclude Include="..\Classes\services\GroundManager.h" />
+    <ClInclude Include="..\Classes\services\HoverManager.h" />
+    <ClInclude Include="..\Classes\services\InputManager.h" />
+    <ClInclude Include="..\Classes\services\LevelLegendManager.h" />
+    <ClInclude Include="..\Classes\services\MusicManager.h" />
+    <ClInclude Include="..\Classes\services\ProfileManager.h" />
+    <ClInclude Include="..\Classes\services\ProfileSerializer.h" />
+    <ClInclude Include="..\Classes\services\ResourceHolder.h" />
+    <ClInclude Include="..\Classes\services\ResourceLoadJob.h" />
+    <ClInclude Include="..\Classes\services\ResourceManager.h" />
+    <ClInclude Include="..\Classes\services\ResourceSet.h" />
+    <ClInclude Include="..\Classes\services\SoundResource.h" />
+    <ClInclude Include="..\Classes\services\SpriteLight.h" />
+    <ClInclude Include="..\Classes\services\StringsManager.h" />
+    <ClInclude Include="..\Classes\services\TankCondition.h" />
+    <ClInclude Include="..\Classes\services\UiStyle.h" />
+    <ClInclude Include="..\Classes\services\UpgradeManager.h" />
+    <ClInclude Include="..\Classes\Structs\PixelPoint.h" />
+    <ClInclude Include="..\Classes\templates\TContainers.h" />
+    <ClInclude Include="..\Classes\templates\TFunction.h" />
+    <ClInclude Include="..\Classes\templates\TFunctionRef.h" />
+    <ClInclude Include="..\Classes\templates\TManagerSet.h" />
+    <ClInclude Include="..\Classes\templates\TObjectPool.h" />
+    <ClInclude Include="..\Classes\templates\TRefCountedHandle.h" />
+    <ClInclude Include="..\Classes\templates\TRingBuffer.h" />
+    <ClInclude Include="..\Classes\templates\TSlotMap.h" />
+    <ClInclude Include="..\Classes\templates\TStoredString.h" />
+    <ClInclude Include="..\Classes\templates\TTemplateHelper.h" />
+    <ClInclude Include="..\Classes\templates\TTimeBudget.h" />
+    <ClInclude Include="..\Classes\templates\TTypeList.h" />
+    <ClInclude Include="..\Classes\templates\TUniquePtr.h" />
+    <ClInclude Include="..\Classes\tests\AudioTests.h" />
+    <ClInclude Include="..\Classes\tests\CollisionTests.h" />
+    <ClInclude Include="..\Classes\tests\CrashTests.h" />
+    <ClInclude Include="..\Classes\tests\EditorHistoryTests.h" />
+    <ClInclude Include="..\Classes\tests\EditorLayoutTests.h" />
+    <ClInclude Include="..\Classes\tests\EditorLibraryTests.h" />
+    <ClInclude Include="..\Classes\tests\EditorToolsTests.h" />
+    <ClInclude Include="..\Classes\tests\Galleries.h" />
+    <ClInclude Include="..\Classes\tests\MenuTests.h" />
+    <ClInclude Include="..\Classes\tests\Showcase.h" />
+    <ClInclude Include="..\Classes\tests\TestFramework.h" />
+    <ClInclude Include="..\Classes\tests\TestRunner.h" />
+    <ClInclude Include="..\Classes\tests\TestSelection.h" />
+    <ClInclude Include="..\Classes\tests\TileMergeBenchmark.h" />
+    <ClInclude Include="..\Classes\tests\TileMergeTests.h" />
+    <ClInclude Include="..\Classes\tests\unit\UnitTestHelpers.h" />
+    <ClInclude Include="..\Classes\tests\UnitTests.h" />
+    <ClInclude Include="..\Classes\ui\ActionListener.h" />
+    <ClInclude Include="..\Classes\ui\Background.h" />
+    <ClInclude Include="..\Classes\ui\CocosConvert.h" />
+    <ClInclude Include="..\Classes\ui\FontAtlasHold.h" />
+    <ClInclude Include="..\Classes\ui\GradientDraw.h" />
+    <ClInclude Include="..\Classes\ui\GraphicsBenchmark.h" />
+    <ClInclude Include="..\Classes\ui\Hud.h" />
+    <ClInclude Include="..\Classes\ui\LayoutWidget.h" />
+    <ClInclude Include="..\Classes\ui\MenuBuilder.h" />
+    <ClInclude Include="..\Classes\ui\RenderOrder.h" />
+    <ClInclude Include="..\Classes\ui\ScreenFit.h" />
+    <ClInclude Include="..\Classes\ui\SettingsPanel.h" />
+    <ClInclude Include="..\Classes\ui\TileMergeGpu.h" />
+    <ClInclude Include="..\Classes\ui\TileMergeShaders.h" />
+    <ClInclude Include="..\Classes\ui\TileMergeView.h" />
+    <ClInclude Include="..\Classes\ui\WidgetFactory.h" />
+    <ClInclude Include="..\Classes\ui\Widgets.h" />
+    <ClInclude Include="..\Classes\view\cocos\CocosObjectVisual.h" />
+    <ClInclude Include="..\Classes\viewmodel\EditorStyle.h" />
+    <ClInclude Include="..\Classes\viewmodel\GameObjectState.h" />
+    <ClInclude Include="..\Classes\viewmodel\HudLayout.h" />
+    <ClInclude Include="..\Classes\viewmodel\MenuDef.h" />
+    <ClInclude Include="..\Classes\viewmodel\MenuEditSession.h" />
+    <ClInclude Include="..\Classes\viewmodel\MenuLayout.h" />
+    <ClInclude Include="..\Classes\viewmodel\SplashStyle.h" />
+    <ClInclude Include="..\Classes\viewmodel\ViewDef.h" />
+    <ClInclude Include="..\Classes\viewmodel\WidgetDef.h" />
+    <ClInclude Include="..\Classes\viewmodel\WidgetEditSession.h" />
+    <ClInclude Include="..\Classes\viewmodel\WidgetStyle.h" />
+  </ItemGroup>
+  <ItemGroup>
     <ClCompile Include="..\Classes\AppDelegate.cpp" />
     <ClCompile Include="..\Classes\core\ConfigReader.cpp" />
     <ClCompile Include="..\Classes\core\DataConverter.cpp" />
@@ -1443,4 +1446,4 @@
     <ClCompile Include="..\Classes\viewmodel\WidgetEditSession.cpp" />
     <ClCompile Include="..\Classes\viewmodel\WidgetStyle.cpp" />
   </ItemGroup>
-</ns0:Project>
+</Project>

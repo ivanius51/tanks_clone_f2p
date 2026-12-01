@@ -18,52 +18,126 @@
  * unknown text never grows the pool. ClearTransientStrings invalidates every transient handle still held: clear the
  * owner of the transient strings (e.g. GameEvents) first.
  */
-template <bool bPersistent = true>
-class TStoredString
+#pragma once
+
+#include <cstddef>
+#include <cstdint>
+#include <deque>
+#include <mutex>
+#include <string>
+#include <string_view>
+#include <unordered_map>
+#include <ostream>
+
+class FStoredString
 {
-	friend class TStoredString<!bPersistent>;
-
 public:
-	constexpr TStoredString() = default;
+	constexpr FStoredString() noexcept = default;
 
-	explicit TStoredString(const std::string_view InText)
-		: Id(GetStringPool<bPersistent>().Intern(InText))
-	{}
-
-	static constexpr TStoredString Empty() noexcept { return TStoredString{}; }
-	static constexpr TStoredString None() noexcept { return TStoredString{}; }
-
-	static void ClearTransientStrings()
+	explicit FStoredString(const std::string_view InText, const bool bInPersistent = true)
+		: Id(GetStringPool(bInPersistent).Intern(InText))
+		, bIsPersistent(bInPersistent)
 	{
-		GetStringPool<false>().Clear();
 	}
 
-	static std::size_t GetStringCount() { return GetStringPool<bPersistent>().GetCount(); }
-	static std::size_t GetStringBytes() { return GetStringPool<bPersistent>().GetBytes(); }
-
-	static TStoredString Find(const std::string_view InText)
+	explicit FStoredString(const char* InText, const bool bInPersistent = true)
+		: FStoredString(InText ? std::string_view(InText) : std::string_view{}, bInPersistent)
 	{
-		TStoredString Result;
-		Result.Id = GetStringPool<bPersistent>().Find(InText);
+	}
+
+	static constexpr FStoredString Empty(const bool bInPersistent = true) noexcept
+	{
+		FStoredString Result;
+		Result.bIsPersistent = bInPersistent;
 		return Result;
 	}
 
-	template <bool bOtherPersistent>
-	explicit TStoredString(const TStoredString<bOtherPersistent> InOther)
-		: TStoredString(InOther.View())
-	{}
+	static constexpr FStoredString None(const bool bInPersistent = true) noexcept
+	{
+		return Empty(bInPersistent);
+	}
 
-	std::string_view View() const { return GetStringPool<bPersistent>().View(Id); }
+	static FStoredString MakePersistent(const std::string_view InText)
+	{
+		return FStoredString(InText, true);
+	}
+
+	static FStoredString MakeTransient(const std::string_view InText)
+	{
+		return FStoredString(InText, false);
+	}
+
+	static void ClearTransientStrings()
+	{
+		GetStringPool(false).Clear();
+	}
+
+	static std::size_t GetStringCount(const bool bInPersistent = true)
+	{
+		return GetStringPool(bInPersistent).GetCount();
+	}
+
+	static std::size_t GetStringBytes(const bool bInPersistent = true)
+	{
+		return GetStringPool(bInPersistent).GetBytes();
+	}
+
+	static FStoredString Find(const std::string_view InText, const bool bInPersistent = true)
+	{
+		FStoredString Result;
+		Result.Id = GetStringPool(bInPersistent).Find(InText);
+		Result.bIsPersistent = bInPersistent;
+		return Result;
+	}
+
+	// Converts this string into the target persistence pool (no-op if already in that pool)
+	FStoredString ToPool(const bool bInPersistent) const
+	{
+		if (bIsPersistent == bInPersistent || IsEmpty())
+		{
+			FStoredString Result = *this;
+			Result.bIsPersistent = bInPersistent;
+			return Result;
+		}
+		return FStoredString(View(), bInPersistent);
+	}
+
+	std::string_view View() const { return GetStringPool(bIsPersistent).View(Id); }
+	std::string ToString() const { return std::string(View()); }
+
 	constexpr std::uint32_t GetId() const noexcept { return Id; }
+	constexpr bool IsPersistent() const noexcept { return bIsPersistent; }
 
 	constexpr bool IsEmpty() const noexcept { return Id == 0; }
 	constexpr bool IsValid() const noexcept { return !IsEmpty(); }
 	constexpr explicit operator bool() const noexcept { return IsValid(); }
 
-	friend constexpr bool operator<(const TStoredString InA, const TStoredString InB) noexcept { return InA.Id < InB.Id; }
-	friend bool operator==(const TStoredString InA, const std::string_view InText) { return InA.View() == InText; }
-	friend bool operator!=(const TStoredString InA, const std::string_view InText) { return InA.View() != InText; }
-	friend bool operator<(const TStoredString InA, const std::string_view InText) { return InA.View() < InText; }
+	friend bool operator==(const FStoredString InA, const FStoredString InB)
+	{
+		if (InA.bIsPersistent == InB.bIsPersistent)
+		{
+			return InA.Id == InB.Id;
+		}
+		return InA.View() == InB.View();
+	}
+
+	friend bool operator!=(const FStoredString InA, const FStoredString InB)
+	{
+		return !(InA == InB);
+	}
+
+	friend bool operator<(const FStoredString InA, const FStoredString InB)
+	{
+		if (InA.bIsPersistent == InB.bIsPersistent)
+		{
+			return InA.Id < InB.Id;
+		}
+		return InA.View() < InB.View();
+	}
+
+	friend bool operator==(const FStoredString InA, const std::string_view InText) { return InA.View() == InText; }
+	friend bool operator!=(const FStoredString InA, const std::string_view InText) { return InA.View() != InText; }
+	friend bool operator<(const FStoredString InA, const std::string_view InText) { return InA.View() < InText; }
 
 private:
 	class StringPool
@@ -152,47 +226,37 @@ private:
 		std::unordered_map<std::string_view, std::uint32_t> Ids;
 	};
 
-	template <bool bPoolPersistent>
-	static StringPool& GetStringPool()
+	static StringPool& GetStringPool(const bool bInPersistent)
 	{
-		return TStoredString<bPoolPersistent>::Pool;
+		static StringPool PersistentPool;
+		static StringPool TransientPool;
+		return bInPersistent ? PersistentPool : TransientPool;
 	}
 
 private:
-	static inline StringPool Pool;
 	std::uint32_t Id = 0;
+	bool bIsPersistent = true;
 };
 
-template <bool bPersistentA, bool bPersistentB>
-bool operator==(const TStoredString<bPersistentA> InA, const TStoredString<bPersistentB> InB)
+// Optional compatibility aliases if existing code references these names:
+using FPersistentString = FStoredString;
+using FTransientString = FStoredString;
+
+inline constexpr FStoredString EmptyStoredString = FStoredString::Empty();
+inline constexpr FPersistentString EmptyPersistentString = FStoredString::Empty(true);
+inline constexpr FTransientString EmptyTransientString = FStoredString::Empty(false);
+
+template <>
+struct std::hash<FStoredString>
 {
-	if constexpr (bPersistentA == bPersistentB)
+	std::size_t operator()(const FStoredString InName) const noexcept
 	{
-		return InA.GetId() == InB.GetId();
-	}
-	else
-	{
-		return InA.View() == InB.View();
-	}
-}
-
-template <bool bPersistentA, bool bPersistentB>
-bool operator!=(const TStoredString<bPersistentA> InA, const TStoredString<bPersistentB> InB)
-{
-	return !(InA == InB);
-}
-
-using FPersistentString = TStoredString<true>;
-using FTransientString = TStoredString<false>;
-
-inline constexpr FPersistentString EmptyPersistentString = FPersistentString::Empty();
-inline constexpr FTransientString  EmptyTransientString = FTransientString::Empty();
-
-template <bool bPersistent>
-struct std::hash<TStoredString<bPersistent>>
-{
-	std::size_t operator()(const TStoredString<bPersistent> InName) const noexcept
-	{
-		return InName.GetId();
+		// Combine Id and persistence flag so hashes don't collide across pools
+		return (static_cast<std::size_t>(InName.GetId()) << 1) | static_cast<std::size_t>(InName.IsPersistent());
 	}
 };
+
+inline std::ostream& operator<<(std::ostream& OutStream, const FStoredString InText)
+{
+	return OutStream << InText.View();
+}

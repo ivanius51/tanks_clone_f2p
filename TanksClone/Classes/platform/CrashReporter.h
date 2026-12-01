@@ -23,6 +23,8 @@ public:
 	// The autotests: their results so far go first in the report, and the report is also written to InPath.
 	static void SetPrefixText(const std::string* InText);
 	static void SetExtraReportFile(const std::string& InPath);
+
+	static std::string CaptureStackTrace(int InSkipFrames = 1);
 };
 
 } // namespace game

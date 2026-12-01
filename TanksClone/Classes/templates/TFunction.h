@@ -23,8 +23,7 @@ public:
 
 	template <typename TCallable,
 		typename = std::enable_if_t<
-			!std::is_same_v<std::decay_t<TCallable>, TFunction> &&
-			std::is_invocable_r_v<TResult, std::decay_t<TCallable>&, TArgs...>>>
+			!std::is_same_v<std::decay_t<TCallable>, TFunction> && std::is_invocable_r_v<TResult, std::decay_t<TCallable>&, TArgs...>>>
 	TFunction(TCallable&& InCallable)
 	{
 		Emplace(std::forward<TCallable>(InCallable));
@@ -68,8 +67,7 @@ public:
 
 	template <typename TCallable,
 		typename = std::enable_if_t<
-			!std::is_same_v<std::decay_t<TCallable>, TFunction> &&
-			std::is_invocable_r_v<TResult, std::decay_t<TCallable>&, TArgs...>>>
+			!std::is_same_v<std::decay_t<TCallable>, TFunction> && std::is_invocable_r_v<TResult, std::decay_t<TCallable>&, TArgs...>>>
 	TFunction& operator=(TCallable&& InCallable)
 	{
 		Reset();
@@ -106,14 +104,15 @@ public:
 private:
 	struct FBuffer
 	{
-		alignas(std::max_align_t) unsigned char Bytes[InlineSize];
+		constexpr static std::size_t MinAlign = 16U;
+		alignas(std::max<std::size_t>(MinAlign, alignof(std::max_align_t))) unsigned char Bytes[InlineSize];
 	};
 
 	struct FOperations
 	{
 		TResult (*Invoke)(const FBuffer&, TArgs&&...);
 		void (*Copy)(FBuffer&, const FBuffer&);
-		void (*Move)(FBuffer&, FBuffer&) noexcept;
+		void (*Move)(FBuffer&, FBuffer&);
 		void (*Destroy)(FBuffer&) noexcept;
 	};
 
@@ -190,7 +189,9 @@ private:
 	{
 		using TStored = std::decay_t<TCallable>;
 		static_assert(sizeof(TStored) <= InlineSize, "TFunction: callable capture exceeds InlineSize");
-		static_assert(alignof(TStored) <= alignof(std::max_align_t), "TFunction: over-aligned callable");
+		static_assert(alignof(TStored) <= alignof(FBuffer), "TFunction: callable alignment exceeds FBuffer alignment");
+		static_assert(std::is_move_constructible_v<TStored>, "TFunction: callable must be move-constructible");
+
 
 		if (IsNullCallable(InCallable))
 		{

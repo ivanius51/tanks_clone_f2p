@@ -21,6 +21,7 @@ template <typename T, typename TAllocatorType = std::pmr::polymorphic_allocator<
 class TArray
 {
 	static_assert(!std::is_same_v<T, bool>, "vector<bool> returns proxies; use TArray<uint8_t>");
+
 public:
 	using VectorType = std::vector<T, TAllocatorType>;
 	using iterator = typename VectorType::iterator;
@@ -36,31 +37,57 @@ public:
 
 	explicit TArray(const TAllocatorType& InAlloc) noexcept
 		: Data(InAlloc)
-	{}
+	{
+	}
 
 	explicit TArray(std::pmr::memory_resource* InResource) noexcept
 		: Data(InResource)
-	{}
+	{
+	}
 
 	TArray(SizeType InCount, const T& InValue, const TAllocatorType& InAlloc = {})
 		: Data(InCount, InValue, InAlloc)
-	{}
+	{
+	}
 
 	TArray(std::initializer_list<T> InInit, const TAllocatorType& InAlloc = {})
 		: Data(InInit, InAlloc)
-	{}
+	{
+	}
 
 	explicit TArray(SizeType InCount)
 		: Data(InCount)
-	{}
+	{
+	}
 
 	template <typename TInputIt, typename = typename std::iterator_traits<TInputIt>::iterator_category>
 	TArray(TInputIt InFirst, TInputIt InLast, const TAllocatorType& InAlloc = {})
 		: Data(InFirst, InLast, InAlloc)
-	{}
+	{
+	}
 
 	friend bool operator==(const TArray& InLeft, const TArray& InRight) { return InLeft.Data == InRight.Data; }
 	friend bool operator!=(const TArray& InLeft, const TArray& InRight) { return !(InLeft.Data == InRight.Data); }
+	friend bool operator==(const TArray& InLeft, std::initializer_list<T> InRight)
+	{
+		return InLeft.Data.size() == InRight.size()
+			   && std::equal(InLeft.Data.begin(), InLeft.Data.end(), InRight.begin());
+	}
+
+	friend bool operator!=(const TArray& InLeft, std::initializer_list<T> InRight)
+	{
+		return !(InLeft == InRight);
+	}
+
+	friend bool operator==(std::initializer_list<T> InLeft, const TArray& InRight)
+	{
+		return InRight == InLeft;
+	}
+
+	friend bool operator!=(std::initializer_list<T> InLeft, const TArray& InRight)
+	{
+		return !(InRight == InLeft);
+	}
 
 	template <typename TInputIt>
 	void Assign(TInputIt InFirst, TInputIt InLast) { Data.assign(InFirst, InLast); }
@@ -198,11 +225,15 @@ public:
 	using Iterator = iterator;
 	using ConstIterator = const_iterator;
 
-	TMap() : Entries(std::pmr::get_default_resource()) {}
+	TMap()
+		: Entries(std::pmr::get_default_resource())
+	{
+	}
 
 	explicit TMap(std::pmr::memory_resource* InResource)
 		: Entries(InResource)
-	{}
+	{
+	}
 
 	TMap(std::initializer_list<FEntry> InInit, std::pmr::memory_resource* InResource = std::pmr::get_default_resource())
 		: Entries(InResource)
@@ -356,13 +387,15 @@ private:
 	iterator LowerBound(const TKey& InKey) noexcept
 	{
 		return std::lower_bound(Entries.begin(), Entries.end(), InKey,
-			[this](const FEntry& InEntry, const TKey& InK) { return Comp(InEntry.Key, InK); });
+			[this](const FEntry& InEntry, const TKey& InK)
+			{ return Comp(InEntry.Key, InK); });
 	}
 
 	const_iterator LowerBound(const TKey& InKey) const noexcept
 	{
 		return std::lower_bound(Entries.begin(), Entries.end(), InKey,
-			[this](const FEntry& InEntry, const TKey& InK) { return Comp(InEntry.Key, InK); });
+			[this](const FEntry& InEntry, const TKey& InK)
+			{ return Comp(InEntry.Key, InK); });
 	}
 
 	VectorType Entries;
@@ -379,11 +412,15 @@ public:
 	using iterator = typename VectorType::iterator;
 	using const_iterator = typename VectorType::const_iterator;
 
-	TSet() : Keys(std::pmr::get_default_resource()) {}
+	TSet()
+		: Keys(std::pmr::get_default_resource())
+	{
+	}
 
 	explicit TSet(std::pmr::memory_resource* InResource)
 		: Keys(std::pmr::polymorphic_allocator<TKey>(InResource))
-	{}
+	{
+	}
 
 	TSet(std::initializer_list<TKey> InInit)
 		: Keys(std::pmr::get_default_resource())
@@ -508,7 +545,8 @@ class TSmallArray
 public:
 	explicit TSmallArray(std::pmr::memory_resource* InResource = std::pmr::get_default_resource()) noexcept
 		: SpilledData(InResource)
-	{}
+	{
+	}
 
 	~TSmallArray()
 	{

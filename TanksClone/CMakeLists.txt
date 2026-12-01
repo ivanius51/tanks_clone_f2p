@@ -47,7 +47,7 @@ set(CMAKE_MODULE_PATH ${COCOS2DX_ROOT_PATH}/cmake/Modules/)
 include(CocosBuildSet)
 
 # CocosBuildSet resets the standard to C++11.
-set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 # The engine is built once by tools/engine_libs.ps1 into libs/<Debug|Release>; the game only links those binaries.
@@ -146,8 +146,22 @@ else()
     target_link_libraries(${APP_NAME} -Wl,--whole-archive cpp_android_spec -Wl,--no-whole-archive)
 endif()
 target_link_libraries(${APP_NAME} cocos2d)
+
 setup_cocos_app_config(${APP_NAME})
 set(APP_RES_DIR "$<TARGET_FILE_DIR:${APP_NAME}>/Resources")
+target_compile_features(${APP_NAME} PRIVATE cxx_std_20)
+
+if (WIN32)
+    if (CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+        target_compile_options(${APP_NAME} PRIVATE /Oy-)
+    endif()
+    target_compile_definitions(${APP_NAME} PRIVATE
+        _WIN32
+        _WINDOWS
+        CC_TARGET_PLATFORM=CC_PLATFORM_WIN32
+        NOMINMAX
+    )
+endif()
 
 if(WINDOWS)
     target_compile_definitions(${APP_NAME} PRIVATE UNICODE _UNICODE)

@@ -30,7 +30,7 @@ public:
 
 protected:
 	void SetVisualNode(cocos2d::Node* InVisualNode);
-	virtual bool Build() = 0;
+	virtual bool Build() override = 0;
 	void OnDestroy() override;
 	void NotifyKilled() override;
 

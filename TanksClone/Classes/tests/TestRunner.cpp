@@ -43,8 +43,10 @@
 #include "tests/UnitTests.h"
 #include "templates/TContainers.h"
 
-#if (CC_TARGET_PLATFORM == CC_PLATFORM_WIN32)
+#if (CC_TARGET_PLATFORM == CC_PLATFORM_WIN32 || _WIN32)
 #include <windows.h>
+#else
+#include <unistd.h>
 #endif
 
 namespace game

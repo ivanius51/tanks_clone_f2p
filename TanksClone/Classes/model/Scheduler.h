@@ -26,6 +26,7 @@ public:
 
 	Handle At(double InTime, Callback InCallback);
 	Handle After(float InDelay, Callback InCallback);
+	Handle Schedule(float InDelay, Callback InCallback);
 	bool Cancel(Handle InHandle);
 	void Clear();
 
@@ -44,7 +45,7 @@ private:
 	};
 
 	TArray<Entry> Pending;
-	std::uint32_t NextId { 1U };
+	std::uint32_t NextId{ 1U };
 	double LastNow = 0.0;
 	double TickedSeconds = 0.0;
 };

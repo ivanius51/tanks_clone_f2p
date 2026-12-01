@@ -1,11 +1,9 @@
 import os
+import re
 import sys
 import uuid
 import xml.etree.ElementTree as ET
 from pathlib import Path
-
-NS = "http://microsoft.com"
-ET.register_namespace("", NS)
 
 HEADER_EXTS = {".h", ".hpp", ".inl"}
 SOURCE_EXTS = {".c", ".cc", ".cpp"}
@@ -25,6 +23,12 @@ def find_project_files(project_dir: Path):
     if not filters.exists():
         raise FileNotFoundError(f"Missing filters file: {filters}")
     return vcxproj, filters
+
+
+def get_xml_namespace(xml_path: Path) -> str:
+    raw = xml_path.read_text(encoding="utf-8-sig")
+    m = re.search(r'<Project[^>]*\bxmlns="([^"]+)"', raw)
+    return m.group(1) if m else "http://schemas.microsoft.com/developer/msbuild/2003"
 
 
 def scan_classes(classes_dir: Path, vcxproj_dir: Path):
@@ -68,15 +72,21 @@ def format_xml(elem: ET.Element, level: int = 0):
         elem.tail = indent
 
 
-def write_xml_crlf(tree: ET.ElementTree, path: Path):
+def write_xml_crlf(tree: ET.ElementTree, path: Path, ns: str):
+    ET.register_namespace("", ns)
     root = tree.getroot()
     format_xml(root)
     xml_bytes = ET.tostring(root, encoding="utf-8", xml_declaration=True)
-    text = xml_bytes.decode("utf-8").replace("\r\n", "\n").replace("\n", "\r\n") + "\r\n"
+    text = xml_bytes.decode("utf-8")
+    # Strip any ElementTree auto-generated ns0:/ns1: prefixes and duplicate xmlns:ns* declarations
+    text = re.sub(r'\s+xmlns:ns\d+="[^"]*"', "", text)
+    text = re.sub(r'<(/?)ns\d+:', r'<\1', text)
+    text = text.replace("\r\n", "\n").replace("\n", "\r\n") + "\r\n"
     path.write_bytes(text.encode("utf-8-sig"))
 
-
 def sync_vcxproj(vcxproj: Path, headers: dict, sources: dict) -> tuple[int, int]:
+    ns = get_xml_namespace(vcxproj)
+    ET.register_namespace("", ns)
     tree = ET.parse(vcxproj)
     root = tree.getroot()
     added, removed = 0, 0
@@ -84,8 +94,8 @@ def sync_vcxproj(vcxproj: Path, headers: dict, sources: dict) -> tuple[int, int]
     for tag, expected in (("ClInclude", headers), ("ClCompile", sources)):
         existing = {}
         target_group = None
-        for group in root.findall(f"{{{NS}}}ItemGroup"):
-            items = group.findall(f"{{{NS}}}{tag}")
+        for group in root.findall(f"{{{ns}}}ItemGroup"):
+            items = group.findall(f"{{{ns}}}{tag}")
             if items:
                 target_group = group
                 for item in items:
@@ -99,14 +109,13 @@ def sync_vcxproj(vcxproj: Path, headers: dict, sources: dict) -> tuple[int, int]
                 removed += 1
 
         if target_group is None:
-            target_group = ET.SubElement(root, f"{{{NS}}}ItemGroup")
+            target_group = ET.SubElement(root, f"{{{ns}}}ItemGroup")
 
         for inc in sorted(expected.keys()):
             if inc not in existing:
-                el = ET.SubElement(target_group, f"{{{NS}}}{tag}", {"Include": inc})
+                ET.SubElement(target_group, f"{{{ns}}}{tag}", {"Include": inc})
                 added += 1
 
-        # Sort Classes items cleanly inside target_group
         non_classes = [el for el in list(target_group) if not is_classes_path(el.attrib.get("Include", ""))]
         classes_els = sorted(
             [el for el in list(target_group) if is_classes_path(el.attrib.get("Include", ""))],
@@ -115,16 +124,17 @@ def sync_vcxproj(vcxproj: Path, headers: dict, sources: dict) -> tuple[int, int]
         target_group[:] = non_classes + classes_els
 
     if added or removed:
-        write_xml_crlf(tree, vcxproj)
+        write_xml_crlf(tree, vcxproj, ns)
     return added, removed
 
 
 def sync_filters(filters: Path, headers: dict, sources: dict) -> bool:
+    ns = get_xml_namespace(filters)
+    ET.register_namespace("", ns)
     tree = ET.parse(filters)
     root = tree.getroot()
     changed = False
 
-    # Collect all required filter folders (including parent folders)
     required_filters = set()
     for f in list(headers.values()) + list(sources.values()):
         parts = f.split("\\")
@@ -133,8 +143,8 @@ def sync_filters(filters: Path, headers: dict, sources: dict) -> bool:
 
     filter_group = None
     existing_filters = set()
-    for group in root.findall(f"{{{NS}}}ItemGroup"):
-        f_items = group.findall(f"{{{NS}}}Filter")
+    for group in root.findall(f"{{{ns}}}ItemGroup"):
+        f_items = group.findall(f"{{{ns}}}Filter")
         if f_items:
             filter_group = group
             for item in f_items:
@@ -147,20 +157,20 @@ def sync_filters(filters: Path, headers: dict, sources: dict) -> bool:
                         existing_filters.add(inc)
 
     if filter_group is None:
-        filter_group = ET.SubElement(root, f"{{{NS}}}ItemGroup")
+        filter_group = ET.SubElement(root, f"{{{ns}}}ItemGroup")
 
     for req in sorted(required_filters):
         if req not in existing_filters:
-            f_el = ET.SubElement(filter_group, f"{{{NS}}}Filter", {"Include": req})
-            uid_el = ET.SubElement(f_el, f"{{{NS}}}UniqueIdentifier")
+            f_el = ET.SubElement(filter_group, f"{{{ns}}}Filter", {"Include": req})
+            uid_el = ET.SubElement(f_el, f"{{{ns}}}UniqueIdentifier")
             uid_el.text = "{" + str(uuid.uuid4()) + "}"
             changed = True
 
     for tag, expected in (("ClInclude", headers), ("ClCompile", sources)):
         target_group = None
         existing = {}
-        for group in root.findall(f"{{{NS}}}ItemGroup"):
-            items = group.findall(f"{{{NS}}}{tag}")
+        for group in root.findall(f"{{{ns}}}ItemGroup"):
+            items = group.findall(f"{{{ns}}}{tag}")
             if items:
                 target_group = group
                 for item in items:
@@ -174,20 +184,20 @@ def sync_filters(filters: Path, headers: dict, sources: dict) -> bool:
                 changed = True
 
         if target_group is None:
-            target_group = ET.SubElement(root, f"{{{NS}}}ItemGroup")
+            target_group = ET.SubElement(root, f"{{{ns}}}ItemGroup")
 
         for inc in sorted(expected.keys()):
             want_filter = expected[inc]
             if inc not in existing:
-                el = ET.SubElement(target_group, f"{{{NS}}}{tag}", {"Include": inc})
-                f_child = ET.SubElement(el, f"{{{NS}}}Filter")
+                el = ET.SubElement(target_group, f"{{{ns}}}{tag}", {"Include": inc})
+                f_child = ET.SubElement(el, f"{{{ns}}}Filter")
                 f_child.text = want_filter
                 changed = True
             else:
                 _, el = existing[inc]
-                f_child = el.find(f"{{{NS}}}Filter")
+                f_child = el.find(f"{{{ns}}}Filter")
                 if f_child is None:
-                    f_child = ET.SubElement(el, f"{{{NS}}}Filter")
+                    f_child = ET.SubElement(el, f"{{{ns}}}Filter")
                     f_child.text = want_filter
                     changed = True
                 elif f_child.text != want_filter:
@@ -202,7 +212,7 @@ def sync_filters(filters: Path, headers: dict, sources: dict) -> bool:
         target_group[:] = non_classes + classes_els
 
     if changed:
-        write_xml_crlf(tree, filters)
+        write_xml_crlf(tree, filters, ns)
     return changed
 
 

@@ -13,9 +13,14 @@ TimerManager::Handle TimerManager::After(const float InDelay, Callback InCallbac
 	return Timed.At(Now + std::max(0.0f, InDelay), std::move(InCallback));
 }
 
+TimerManager::Handle TimerManager::Schedule(float InDelay, Callback InCallback)
+{
+	return After(InDelay, InCallback);
+}
+
 TimerManager::Handle TimerManager::RunSliced(const std::chrono::microseconds InBudget, Step InStep, Callback InOnDone)
 {
-	const Handle Id { SlicedBit | NextSliced++ };
+	const Handle Id{ SlicedBit | NextSliced++ };
 	Jobs.PushBack({ Id, InBudget, std::move(InStep), std::move(InOnDone) });
 	return Id;
 }
@@ -26,7 +31,8 @@ bool TimerManager::Cancel(const Handle InHandle)
 	{
 		return Timed.Cancel(InHandle);
 	}
-	const auto Found = std::find_if(Jobs.begin(), Jobs.end(), [InHandle](const SlicedJob& InJob) { return InJob.Id == InHandle; });
+	const auto Found = std::find_if(Jobs.begin(), Jobs.end(), [InHandle](const SlicedJob& InJob)
+		{ return InJob.Id == InHandle; });
 	if (Found == Jobs.end())
 	{
 		return false;
@@ -70,11 +76,11 @@ void TimerManager::Tick(const float InDeltaMs, const std::chrono::microseconds I
 		const Handle Id = Jobs[Index].Id;
 		const std::chrono::microseconds Budget = std::min(Jobs[Index].Budget, Left);
 		const bool bFinished = RunWithinBudget(Budget, [this, Id]()
-		{
+			{
 			const auto Found = std::find_if(Jobs.begin(), Jobs.end(), [Id](const SlicedJob& InJob) { return InJob.Id == Id; });
-			return Found != Jobs.end() && Found->Work();
-		});
-		const auto Found = std::find_if(Jobs.begin(), Jobs.end(), [Id](const SlicedJob& InJob) { return InJob.Id == Id; });
+			return Found != Jobs.end() && Found->Work(); });
+		const auto Found = std::find_if(Jobs.begin(), Jobs.end(), [Id](const SlicedJob& InJob)
+			{ return InJob.Id == Id; });
 		if (Found == Jobs.end())
 		{
 			continue;

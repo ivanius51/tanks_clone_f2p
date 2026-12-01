@@ -5,11 +5,9 @@
 #include <cstdlib>
 #include <new>
 
-#include "platform/CCPlatformConfig.h"
-
 #include "core/BuildInfo.h"
 
-#if (CC_TARGET_PLATFORM == CC_PLATFORM_WIN32)
+#if defined(_WIN32)
 #include <malloc.h>
 #include <windows.h>
 #endif
@@ -69,7 +67,7 @@ void AllocationCounter::ResetPeak()
 
 std::size_t AllocationCounter::GetPeakStackBytes()
 {
-#if (CC_TARGET_PLATFORM == CC_PLATFORM_WIN32)
+#if defined(_WIN32)
 	ULONG_PTR Low = 0;
 	ULONG_PTR High = 0;
 	GetCurrentThreadStackLimits(&Low, &High);
@@ -95,50 +93,50 @@ std::size_t AllocationCounter::GetPeakStackBytes()
 } // namespace game
 
 // The global replacements exist only where the counter is on (Debug and Test); the Release build keeps the CRT ones.
-#if (CC_TARGET_PLATFORM == CC_PLATFORM_WIN32) && (!defined(NDEBUG) || defined(TANKS_DEBUG_TOOLS))
+#if defined(_WIN32) && (!defined(NDEBUG) || defined(TANKS_DEBUG_TOOLS))
 
 namespace
 {
-	void* AllocateCounted(const std::size_t InSize)
+void* AllocateCounted(const std::size_t InSize)
+{
+	void* const Block = std::malloc(InSize != 0 ? InSize : 1);
+	if (Block)
 	{
-		void* const Block = std::malloc(InSize != 0 ? InSize : 1);
-		if (Block)
-		{
-			game::CountAllocation(_msize(Block));
-		}
-		return Block;
+		game::CountAllocation(_msize(Block));
 	}
+	return Block;
+}
 
-	void* AllocateCountedAligned(const std::size_t InSize, const std::align_val_t InAlignment)
+void* AllocateCountedAligned(const std::size_t InSize, const std::align_val_t InAlignment)
+{
+	const std::size_t Alignment = static_cast<std::size_t>(InAlignment);
+	void* const Block = _aligned_malloc(InSize != 0 ? InSize : 1, Alignment);
+	if (Block)
 	{
-		const std::size_t Alignment = static_cast<std::size_t>(InAlignment);
-		void* const Block = _aligned_malloc(InSize != 0 ? InSize : 1, Alignment);
-		if (Block)
-		{
-			game::CountAllocation(_aligned_msize(Block, Alignment, 0));
-		}
-		return Block;
+		game::CountAllocation(_aligned_msize(Block, Alignment, 0));
 	}
+	return Block;
+}
 
-	void FreeCounted(void* const InBlock)
+void FreeCounted(void* const InBlock)
+{
+	if (!InBlock)
 	{
-		if (!InBlock)
-		{
-			return;
-		}
-		game::CountFree(_msize(InBlock));
-		std::free(InBlock);
+		return;
 	}
+	game::CountFree(_msize(InBlock));
+	std::free(InBlock);
+}
 
-	void FreeCountedAligned(void* const InBlock, const std::align_val_t InAlignment)
+void FreeCountedAligned(void* const InBlock, const std::align_val_t InAlignment)
+{
+	if (!InBlock)
 	{
-		if (!InBlock)
-		{
-			return;
-		}
-		game::CountFree(_aligned_msize(InBlock, static_cast<std::size_t>(InAlignment), 0));
-		_aligned_free(InBlock);
+		return;
 	}
+	game::CountFree(_aligned_msize(InBlock, static_cast<std::size_t>(InAlignment), 0));
+	_aligned_free(InBlock);
+}
 }
 
 void* operator new(const std::size_t InSize)

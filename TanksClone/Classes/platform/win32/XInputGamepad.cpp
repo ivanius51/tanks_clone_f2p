@@ -3,10 +3,11 @@
 #include <cstdlib>
 #include <utility>
 
+#if defined(_WIN32)
 #define WIN32_LEAN_AND_MEAN
-#define NOMINMAX
 #include <Windows.h>
 #include <Xinput.h>
+#endif
 
 #pragma comment(lib, "Xinput.lib")
 
@@ -26,13 +27,20 @@ namespace
 	constexpr unsigned int RightTrigger = 1u << 21;
 
 	constexpr std::pair<unsigned int, PadButton> Buttons[] = {
-		{ XINPUT_GAMEPAD_A, PadButton::A }, { XINPUT_GAMEPAD_B, PadButton::B },
-		{ XINPUT_GAMEPAD_X, PadButton::X }, { XINPUT_GAMEPAD_Y, PadButton::Y },
-		{ XINPUT_GAMEPAD_LEFT_SHOULDER, PadButton::LeftShoulder }, { XINPUT_GAMEPAD_RIGHT_SHOULDER, PadButton::RightShoulder },
-		{ XINPUT_GAMEPAD_BACK, PadButton::Back }, { XINPUT_GAMEPAD_START, PadButton::Start },
-		{ XINPUT_GAMEPAD_DPAD_UP | StickUp, PadButton::DPadUp }, { XINPUT_GAMEPAD_DPAD_DOWN | StickDown, PadButton::DPadDown },
-		{ XINPUT_GAMEPAD_DPAD_LEFT | StickLeft, PadButton::DPadLeft }, { XINPUT_GAMEPAD_DPAD_RIGHT | StickRight, PadButton::DPadRight },
-		{ LeftTrigger, PadButton::LeftTrigger }, { RightTrigger, PadButton::RightTrigger },
+		{ XINPUT_GAMEPAD_A, PadButton::A },
+		{ XINPUT_GAMEPAD_B, PadButton::B },
+		{ XINPUT_GAMEPAD_X, PadButton::X },
+		{ XINPUT_GAMEPAD_Y, PadButton::Y },
+		{ XINPUT_GAMEPAD_LEFT_SHOULDER, PadButton::LeftShoulder },
+		{ XINPUT_GAMEPAD_RIGHT_SHOULDER, PadButton::RightShoulder },
+		{ XINPUT_GAMEPAD_BACK, PadButton::Back },
+		{ XINPUT_GAMEPAD_START, PadButton::Start },
+		{ XINPUT_GAMEPAD_DPAD_UP | StickUp, PadButton::DPadUp },
+		{ XINPUT_GAMEPAD_DPAD_DOWN | StickDown, PadButton::DPadDown },
+		{ XINPUT_GAMEPAD_DPAD_LEFT | StickLeft, PadButton::DPadLeft },
+		{ XINPUT_GAMEPAD_DPAD_RIGHT | StickRight, PadButton::DPadRight },
+		{ LeftTrigger, PadButton::LeftTrigger },
+		{ RightTrigger, PadButton::RightTrigger },
 	};
 
 	unsigned int Pack(const XINPUT_GAMEPAD& InPad)

@@ -8,11 +8,9 @@ namespace game::model
 
 Scheduler::Handle Scheduler::At(const double InTime, Callback InCallback)
 {
-	const Handle Id { NextId++ };
+	const Handle Id{ NextId++ };
 	const auto Position = std::upper_bound(Pending.begin(), Pending.end(), InTime, [](const double InValue, const Entry& InEntry)
-	{
-		return InValue < InEntry.Time;
-	});
+		{ return InValue < InEntry.Time; });
 	Pending.Insert(Position, { Id, InTime, std::move(InCallback) });
 	return Id;
 }
@@ -22,9 +20,15 @@ Scheduler::Handle Scheduler::After(const float InDelay, Callback InCallback)
 	return At(LastNow + std::max(0.0f, InDelay), std::move(InCallback));
 }
 
+Scheduler::Handle Scheduler::Schedule(float InDelay, Callback InCallback)
+{
+	return After(InDelay, InCallback);
+}
+
 bool Scheduler::Cancel(const Handle InHandle)
 {
-	const auto Found = std::find_if(Pending.begin(), Pending.end(), [InHandle](const Entry& InEntry) { return InEntry.Id == InHandle; });
+	const auto Found = std::find_if(Pending.begin(), Pending.end(), [InHandle](const Entry& InEntry)
+		{ return InEntry.Id == InHandle; });
 	if (Found == Pending.end())
 	{
 		return false;

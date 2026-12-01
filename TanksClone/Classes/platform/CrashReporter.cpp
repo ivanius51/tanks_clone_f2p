@@ -5,9 +5,7 @@
 #include <exception>
 #include <fstream>
 
-#include "platform/CCPlatformConfig.h"
-
-#if (CC_TARGET_PLATFORM == CC_PLATFORM_WIN32)
+#if defined(_WIN32)
 #include <windows.h>
 #include <dbghelp.h>
 #include <stdlib.h>
@@ -30,8 +28,20 @@ namespace
 
 	CrashState GState;
 
-#if (CC_TARGET_PLATFORM == CC_PLATFORM_WIN32)
+#if defined(_WIN32)
 	constexpr int MaxFrames = 64;
+
+	bool GSymbolsInitialized = false;
+
+	void EnsureSymbolsInitialized(const HANDLE InProcess)
+	{
+		if (!GSymbolsInitialized)
+		{
+			SymSetOptions(SYMOPT_LOAD_LINES | SYMOPT_UNDNAME | SYMOPT_DEFERRED_LOADS);
+			SymInitialize(InProcess, nullptr, TRUE);
+			GSymbolsInitialized = true;
+		}
+	}
 
 	std::wstring ToWide(const std::string& InText)
 	{
@@ -53,6 +63,15 @@ namespace
 		return Result;
 	}
 
+	const char* TrimProjectPath(const char* InPath)
+	{
+		if (const char* Rel = std::strstr(InPath, "Classes"))
+		{
+			return Rel;
+		}
+		return InPath;
+	}
+
 	std::string DescribeAddress(const HANDLE InProcess, const DWORD64 InAddress)
 	{
 		std::array<char, sizeof(SYMBOL_INFO) + MAX_SYM_NAME> SymbolBuffer = {};
@@ -64,32 +83,65 @@ namespace
 		IMAGEHLP_MODULE64 Module = {};
 		Module.SizeOfStruct = sizeof(Module);
 		const char* ModuleName = SymGetModuleInfo64(InProcess, InAddress, &Module) ? Module.ModuleName : "?";
+
+		std::string Result;
+
+		// 1. Walk any inlined frames at this instruction pointer first
+		const DWORD InlineCount = SymAddrIncludeInlineTrace(InProcess, InAddress);
+		DWORD ContextIndex = 0;
+		DWORD FrameIndex = 0;
+		if (InlineCount > 0 && SymQueryInlineTrace(InProcess, InAddress, 0, InAddress, InAddress, &ContextIndex, &FrameIndex))
+		{
+			for (DWORD i = 0; i < InlineCount; ++i)
+			{
+				DWORD64 InlineDisp = 0;
+				IMAGEHLP_LINE64 InlineLine = {};
+				InlineLine.SizeOfStruct = sizeof(InlineLine);
+				DWORD InlineLineDisp = 0;
+				if (SymFromInlineContext(InProcess, InAddress, ContextIndex + i, &InlineDisp, Symbol))
+				{
+					if (SymGetLineFromInlineContext(InProcess, InAddress, ContextIndex + i, 0, &InlineLineDisp, &InlineLine))
+					{
+						std::snprintf(Line.data(), Line.size(), "  [inline] %s!%s+0x%llx (%s:%lu)\n",
+							ModuleName, Symbol->Name, InlineDisp, TrimProjectPath(InlineLine.FileName), InlineLine.LineNumber);
+					}
+					else
+					{
+						std::snprintf(Line.data(), Line.size(), "  [inline] %s!%s+0x%llx\n",
+							ModuleName, Symbol->Name, InlineDisp);
+					}
+					Result += Line.data();
+				}
+			}
+		}
+
+		// 2. Physical frame (same as before, with trimmed path)
 		DWORD64 Offset = 0;
 		if (!SymFromAddr(InProcess, InAddress, &Offset, Symbol))
 		{
 			std::snprintf(Line.data(), Line.size(), "  %s!0x%llx\n", ModuleName, InAddress);
-			return Line.data();
+			return Result + Line.data();
 		}
 		IMAGEHLP_LINE64 SourceLine = {};
 		SourceLine.SizeOfStruct = sizeof(SourceLine);
 		DWORD LineOffset = 0;
 		if (SymGetLineFromAddr64(InProcess, InAddress, &LineOffset, &SourceLine))
 		{
-			std::snprintf(Line.data(), Line.size(), "  %s!%s+0x%llx (%s:%lu)\n", ModuleName, Symbol->Name, Offset, SourceLine.FileName, SourceLine.LineNumber);
+			std::snprintf(Line.data(), Line.size(), "  %s!%s+0x%llx (%s:%lu)\n",
+				ModuleName, Symbol->Name, Offset, TrimProjectPath(SourceLine.FileName), SourceLine.LineNumber);
 		}
 		else
 		{
 			std::snprintf(Line.data(), Line.size(), "  %s!%s+0x%llx\n", ModuleName, Symbol->Name, Offset);
 		}
-		return Line.data();
+		return Result + Line.data();
 	}
 
 	// StackWalk64 needs its own copy of the context: it updates the registers while it walks (32-bit build).
-	std::string DescribeStack(const CONTEXT& InContext)
+	std::string DescribeStack(const CONTEXT& InContext, const int InSkipFrames = 0)
 	{
 		const HANDLE Process = GetCurrentProcess();
-		SymSetOptions(SYMOPT_LOAD_LINES | SYMOPT_UNDNAME | SYMOPT_DEFERRED_LOADS);
-		SymInitialize(Process, nullptr, TRUE);
+		EnsureSymbolsInitialized(Process);
 
 		CONTEXT Context = InContext;
 		STACKFRAME64 Frame = {};
@@ -102,11 +154,15 @@ namespace
 		for (int Index = 0; Index < MaxFrames; ++Index)
 		{
 			if (!StackWalk64(IMAGE_FILE_MACHINE_I386, Process, GetCurrentThread(), &Frame, &Context, nullptr,
-				SymFunctionTableAccess64, SymGetModuleBase64, nullptr) || Frame.AddrPC.Offset == 0)
+					SymFunctionTableAccess64, SymGetModuleBase64, nullptr)
+				|| Frame.AddrPC.Offset == 0)
 			{
 				break;
 			}
-			Result += DescribeAddress(Process, Frame.AddrPC.Offset);
+			if (Index >= InSkipFrames)
+			{
+				Result += DescribeAddress(Process, Frame.AddrPC.Offset);
+			}
 		}
 		return Result;
 	}
@@ -208,7 +264,7 @@ namespace
 
 void CrashReporter::Install(const std::string& InFolder, const bool bInShowMessage)
 {
-#if (CC_TARGET_PLATFORM == CC_PLATFORM_WIN32)
+#if defined(_WIN32)
 	GState.Folder = InFolder.empty() ? GetDefaultFolder() : InFolder;
 	if (GState.Folder.back() != '\\' && GState.Folder.back() != '/')
 	{
@@ -237,6 +293,17 @@ void CrashReporter::SetPrefixText(const std::string* const InText)
 void CrashReporter::SetExtraReportFile(const std::string& InPath)
 {
 	GState.ExtraReportFile = InPath;
+}
+
+std::string CrashReporter::CaptureStackTrace(int InSkipFrames)
+{
+#if defined(_WIN32)
+	CONTEXT Context = {};
+	RtlCaptureContext(&Context);
+	return DescribeStack(Context, InSkipFrames + 1);
+#else
+	return {};
+#endif
 }
 
 } // namespace game
