@@ -25,6 +25,11 @@ const model::IConfigNode* FindChild(const model::ResourceId& InId, const std::st
 	return GetConfig(InId).FindChild(InKey);
 }
 
+FPersistentString ResolveName(FPersistentString InName)
+{
+	return ResolveName(InName.View());
+}
+
 FPersistentString ResolveName(const std::string_view InName)
 {
 	if (InName.empty())
@@ -49,9 +54,7 @@ TArray<GroupEntry> ListGroupEntries(const std::string_view InGroupPrefix)
 		Ids.EmplaceBack(CurrentId.View());
 	}
 	std::sort(Ids.begin(), Ids.end(), [](const std::string& InLeft, const std::string& InRight)
-	{
-		return InLeft.size() != InRight.size() ? InLeft.size() < InRight.size() : InLeft < InRight;
-	});
+		{ return InLeft.size() != InRight.size() ? InLeft.size() < InRight.size() : InLeft < InRight; });
 	TArray<GroupEntry> Entries;
 	for (std::string& CurrentId : Ids)
 	{

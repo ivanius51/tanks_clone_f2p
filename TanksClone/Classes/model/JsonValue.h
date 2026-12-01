@@ -36,7 +36,8 @@ public:
 		Double,
 		String,
 		Array,
-		Object
+		Object,
+		FString
 	};
 
 	JsonValue() = default;
@@ -48,6 +49,10 @@ public:
 	explicit JsonValue(const char* InValue);
 	explicit JsonValue(Array InValue);
 	explicit JsonValue(Object InValue);
+	// explicit JsonValue(std::initializer_list<JsonValue> InArray);
+	// explicit JsonValue(std::initializer_list<TPair<std::string_view, JsonValue>> InObject);
+	// explicit JsonValue(std::initializer_list<TPair<FPersistentString, JsonValue>> InObject);
+	explicit JsonValue(FPersistentString InValue);
 
 	static JsonValue Parse(std::string_view InText, bool* bOutOk = nullptr);
 
@@ -64,6 +69,7 @@ public:
 	float AsFloat(float InFallback = 0.0f) const;
 	double AsDouble(double InFallback = 0.0) const;
 	std::string AsString(std::string_view InFallback = {}) const;
+	FPersistentString AsFString(std::string_view InFallback = {}) const;
 
 	const Array& GetArray() const;
 	const Object& GetMembers() const;
@@ -76,13 +82,15 @@ public:
 	int GetInt(std::string_view InKey, int InFallback) const;
 	float GetFloat(std::string_view InKey, float InFallback) const;
 	std::string GetString(std::string_view InKey, std::string_view InFallback) const;
+	FPersistentString GetFString(const std::string_view InKey, const std::string_view InFallback) const;
 
 	std::string ToString() const;
+	FPersistentString ToFString() const;
 
 	bool operator==(const JsonValue& InOther) const;
 	bool operator!=(const JsonValue& InOther) const;
 
 private:
-	std::variant<std::monostate, bool, int, double, std::string, Array, Object> Data;
+	std::variant<std::monostate, bool, int, double, std::string, Array, Object, FPersistentString> Data;
 };
 } // namespace game::model

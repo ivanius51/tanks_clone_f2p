@@ -24,6 +24,7 @@
 #include "templates/TContainers.h"
 #include "templates/TFunction.h"
 #include "templates/TUniquePtr.h"
+#include "templates/TStoredString.h"
 
 namespace game
 {
@@ -48,6 +49,7 @@ public:
 	static cocos2d::Scene* CreateScene(int InLevelIndex, ResourceHolder InPreloaded);
 	static cocos2d::Scene* CreateCustomScene(Origin InOrigin);
 	static cocos2d::Scene* CreateCampaignScene(const std::string& InCampaignId, int InPosition);
+	static cocos2d::Scene* CreateCampaignScene(FPersistentString InCampaignId, int InPosition);
 
 	/** The lighting editor: a 3x3 map with the chosen object in the middle and the light panels always shown. */
 	static cocos2d::Scene* CreateLightEditorScene(int InSpawnIndex);
@@ -173,7 +175,12 @@ private:
 	TUniquePtr<EnemySpawner> Spawner;
 	TUniquePtr<SceneScript> Script;
 	cocos2d::Vec2 PlayerSpawn;
-	enum class LoadPhaseKind { Build, Bake, Done };
+	enum class LoadPhaseKind
+	{
+		Build,
+		Bake,
+		Done
+	};
 	LoadPhaseKind LoadPhase = LoadPhaseKind::Build;
 	int BuildIndex = 0;
 	int BakeTotal = 1;

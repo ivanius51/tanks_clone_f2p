@@ -24,9 +24,9 @@ TArray<LibraryEntry> BuildLibraryEntries(const TArray<LibraryOriginal>& InCampai
 	{
 		Entries.PushBack(LibraryEntry{ LibrarySource::Campaign, Original.Id, GetLevelFileTitle(Original.Path), Original.Path });
 	}
-	for (const std::string& Id : InCustom.GetLevelIds())
+	for (FPersistentString Id : InCustom.GetLevelIds())
 	{
-		Entries.PushBack(LibraryEntry{ LibrarySource::Custom, Id, Id, std::string() });
+		Entries.PushBack(LibraryEntry{ LibrarySource::Custom, Id.ToString(), Id.ToString(), std::string() });
 	}
 	for (const LibraryOriginal& Original : InTest)
 	{
@@ -38,9 +38,9 @@ TArray<LibraryEntry> BuildLibraryEntries(const TArray<LibraryOriginal>& InCampai
 TArray<LibraryEntry> BuildCampaignEntries(const CampaignDef& InCampaign)
 {
 	TArray<LibraryEntry> Entries;
-	for (const std::string& Id : InCampaign.LevelIds)
+	for (FPersistentString Id : InCampaign.LevelIds)
 	{
-		Entries.PushBack(LibraryEntry{ LibrarySource::Custom, Id, Id, std::string() });
+		Entries.PushBack(LibraryEntry{ LibrarySource::Custom, Id.ToString(), Id.ToString(), std::string() });
 	}
 	return Entries;
 }

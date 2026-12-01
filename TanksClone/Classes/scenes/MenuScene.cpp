@@ -136,32 +136,47 @@ bool MenuScene::init()
 		{
 			continue;
 		}
-		const std::string Id = Campaign.Id;
+		const std::string Id = Campaign.Id.ToString();
 		const int Next = Customs.GetNextPosition(Id);
-		CampaignButtons.PushBack({ Campaign.Name + "  " + std::to_string(Campaign.CompletedLevels) + "/" + std::to_string(Campaign.LevelIds.Size()),
-			[Id, Next]() { SwitchScene(GameScene::CreateCampaignScene(Id, Next)); } });
+		CampaignButtons.PushBack({ Campaign.Name.ToString() + "  " + std::to_string(Campaign.CompletedLevels) + "/" + std::to_string(Campaign.LevelIds.Size()),
+			[Id, Next]()
+			{ SwitchScene(GameScene::CreateCampaignScene(FPersistentString::Find(Id), Next)); } });
 	}
-	CampaignButtons.PushBack({ Text("MENU_BACK"), []() { SwitchScene(MenuScene::CreateScene()); } });
+	CampaignButtons.PushBack({ Text("MENU_BACK"), []()
+		{ SwitchScene(MenuScene::CreateScene()); } });
 
 	MenuBindings Bindings;
 	Bindings.Conditions = {
-		{ "has_progress", []() { return GameContext::Get<ProfileManager>().HasProgress(); } },
-		{ "damaged", [Condition]() { return Condition.IsDamaged(); } },
-		{ "can_repair", [Condition]() { return Condition.CanAffordRepair(); } }
+		{ "has_progress", []()
+			{ return GameContext::Get<ProfileManager>().HasProgress(); } },
+		{ "damaged", [Condition]()
+			{ return Condition.IsDamaged(); } },
+		{ "can_repair", [Condition]()
+			{ return Condition.CanAffordRepair(); } }
 	};
 	Bindings.Values = {
-		{ "next_level", []() { return Text("MENU_LEVEL") + " " + std::to_string(NextLevelIndex() + 1); } },
-		{ "repair_cost", [Condition]() { return std::to_string(Condition.GetRepairCost()); } }
+		{ "next_level", []()
+			{ return Text("MENU_LEVEL") + " " + std::to_string(NextLevelIndex() + 1); } },
+		{ "repair_cost", [Condition]()
+			{ return std::to_string(Condition.GetRepairCost()); } }
 	};
 	Bindings.Actions = {
-		{ "play", [this]() { ContinueGame(); } },
-		{ "new_game", [this]() { AskNewGame(); } },
-		{ "upgrades", []() { SwitchScene(UpgradesScene::CreateScene()); } },
-		{ "editor", []() { SwitchScene(EditorScene::CreateScene()); } },
-		{ "custom", [this, CampaignButtons]() { ShowCustomMenu(CampaignButtons); } },
-		{ "settings", []() { SwitchScene(SettingsScene::CreateScene()); } },
-		{ "debug", [this]() { ShowDebugMenu(); } },
-		{ "credits", [this]() { ShowCredits(); } },
+		{ "play", [this]()
+			{ ContinueGame(); } },
+		{ "new_game", [this]()
+			{ AskNewGame(); } },
+		{ "upgrades", []()
+			{ SwitchScene(UpgradesScene::CreateScene()); } },
+		{ "editor", []()
+			{ SwitchScene(EditorScene::CreateScene()); } },
+		{ "custom", [this, CampaignButtons]()
+			{ ShowCustomMenu(CampaignButtons); } },
+		{ "settings", []()
+			{ SwitchScene(SettingsScene::CreateScene()); } },
+		{ "debug", [this]()
+			{ ShowDebugMenu(); } },
+		{ "credits", [this]()
+			{ ShowCredits(); } },
 		{ "repair", []()
 			{
 				if (TankCondition::ForLevel(NextLevelIndex()).Repair())
@@ -169,7 +184,8 @@ bool MenuScene::init()
 					SwitchScene(MenuScene::CreateScene());
 				}
 			} },
-		{ "quit", []() { cocos2d::Director::getInstance()->end(); } }
+		{ "quit", []()
+			{ cocos2d::Director::getInstance()->end(); } }
 	};
 
 	auto List = widgets::ButtonList::create();
@@ -207,17 +223,22 @@ void MenuScene::ShowCustomMenu(const TArray<widgets::Overlay::ButtonSpec>& InCam
 	const bool bHasCampaigns = InCampaignButtons.Size() > 1;
 	MenuBindings Bindings;
 	Bindings.Conditions = {
-		{ "has_custom_level", []() { return LevelLoader::HasCustom(); } },
-		{ "has_custom_campaigns", [bHasCampaigns]() { return bHasCampaigns; } }
+		{ "has_custom_level", []()
+			{ return LevelLoader::HasCustom(); } },
+		{ "has_custom_campaigns", [bHasCampaigns]()
+			{ return bHasCampaigns; } }
 	};
 	Bindings.Actions = {
-		{ "custom_level", []() { SwitchScene(GameScene::CreateCustomScene(GameScene::Origin::Menu)); } },
+		{ "custom_level", []()
+			{ SwitchScene(GameScene::CreateCustomScene(GameScene::Origin::Menu)); } },
 		{ "custom_campaigns", [this, InCampaignButtons]()
 			{
 				addChild(widgets::Overlay::create(Text("MENU_CUSTOM_CAMPAIGNS"), std::string(), InCampaignButtons), OverlayZ);
 			} },
-		{ "editor", []() { SwitchScene(EditorScene::CreateScene()); } },
-		{ "back", []() { SwitchScene(MenuScene::CreateScene()); } }
+		{ "editor", []()
+			{ SwitchScene(EditorScene::CreateScene()); } },
+		{ "back", []()
+			{ SwitchScene(MenuScene::CreateScene()); } }
 	};
 	addChild(widgets::Overlay::CreateFromMenu(ids::menus::Custom, Bindings), OverlayZ);
 }
@@ -270,7 +291,8 @@ void MenuScene::ShowStatus()
 void MenuScene::ShowCredits()
 {
 	TArray<widgets::Overlay::ButtonSpec> Buttons;
-	Buttons.PushBack({ Text("MENU_BACK"), []() { SwitchScene(MenuScene::CreateScene()); } });
+	Buttons.PushBack({ Text("MENU_BACK"), []()
+		{ SwitchScene(MenuScene::CreateScene()); } });
 	std::string Body = Text("MENU_CREDITS_TEXT") + "\n\n" + Text("CREDITS_MUSIC");
 	const model::IConfigNode& Root = GameContext::Get<ConfigReader>().GetConfig(config_refs::ResolveId(ids::configs::Credits));
 	const model::IConfigNode* const Tracks = Root.FindChild("credits");
@@ -298,8 +320,10 @@ void MenuScene::AskNewGame()
 	}
 	MenuBindings Bindings;
 	Bindings.Actions = {
-		{ "yes", [this]() { StartNewGame(); } },
-		{ "no", []() { SwitchScene(MenuScene::CreateScene()); } }
+		{ "yes", [this]()
+			{ StartNewGame(); } },
+		{ "no", []()
+			{ SwitchScene(MenuScene::CreateScene()); } }
 	};
 	addChild(widgets::Overlay::CreateFromMenu(ids::menus::ConfirmNewGame, Bindings), OverlayZ);
 }
@@ -308,11 +332,16 @@ void MenuScene::ShowDebugMenu()
 {
 	MenuBindings Bindings;
 	Bindings.Actions = {
-		{ "profile", [this]() { ShowProfileEditor(); } },
-		{ "galleries", [this]() { ShowGalleries(); } },
-		{ "widget_editor", []() { SwitchScene(WidgetEditorScene::CreateScene()); } },
-		{ "light_editor", []() { SwitchScene(GameScene::CreateLightEditorScene(0)); } },
-		{ "back", []() { SwitchScene(MenuScene::CreateScene()); } }
+		{ "profile", [this]()
+			{ ShowProfileEditor(); } },
+		{ "galleries", [this]()
+			{ ShowGalleries(); } },
+		{ "widget_editor", []()
+			{ SwitchScene(WidgetEditorScene::CreateScene()); } },
+		{ "light_editor", []()
+			{ SwitchScene(GameScene::CreateLightEditorScene(0)); } },
+		{ "back", []()
+			{ SwitchScene(MenuScene::CreateScene()); } }
 	};
 	addChild(widgets::Overlay::CreateFromMenu(ids::menus::Debug, Bindings), OverlayZ);
 }
@@ -334,20 +363,33 @@ void MenuScene::ShowProfileEditor()
 	};
 	MenuBindings Bindings;
 	Bindings.Values = {
-		{ "coins", []() { return std::to_string(GameContext::Get<ProfileManager>().Get().Coins); } },
-		{ "levels", []() { return std::to_string(GameContext::Get<ProfileManager>().Get().LevelsCompleted); } },
-		{ "score", []() { return std::to_string(BestScoreFor(GameContext::Get<ProfileManager>().Get())); } }
+		{ "coins", []()
+			{ return std::to_string(GameContext::Get<ProfileManager>().Get().Coins); } },
+		{ "levels", []()
+			{ return std::to_string(GameContext::Get<ProfileManager>().Get().LevelsCompleted); } },
+		{ "score", []()
+			{ return std::to_string(BestScoreFor(GameContext::Get<ProfileManager>().Get())); } }
 	};
 	Bindings.Numbers = {
-		{ "coins", { []() { return GameContext::Get<ProfileManager>().Get().Coins; },
-			[Change](const int InValue) { Change([InValue](PlayerProfile& InProfile) { InProfile.Coins = InValue; }); } } },
-		{ "levels", { []() { return GameContext::Get<ProfileManager>().Get().LevelsCompleted; },
-			[Change](const int InValue) { Change([InValue](PlayerProfile& InProfile) { InProfile.LevelsCompleted = InValue; }); } } },
-		{ "score", { []() { return BestScoreFor(GameContext::Get<ProfileManager>().Get()); },
-			[Change](const int InValue) { Change([InValue](PlayerProfile& InProfile) { InProfile.BestScores[GameContext::Get<DifficultyManager>().GetCurrent().Id] = InValue; InProfile.BestScore = std::max(InProfile.BestScore, InValue); }); } } }
+		{ "coins", { []()
+					   { return GameContext::Get<ProfileManager>().Get().Coins; },
+					   [Change](const int InValue)
+					   { Change([InValue](PlayerProfile& InProfile)
+							 { InProfile.Coins = InValue; }); } } },
+		{ "levels", { []()
+						{ return GameContext::Get<ProfileManager>().Get().LevelsCompleted; },
+						[Change](const int InValue)
+						{ Change([InValue](PlayerProfile& InProfile)
+							  { InProfile.LevelsCompleted = InValue; }); } } },
+		{ "score", { []()
+					   { return BestScoreFor(GameContext::Get<ProfileManager>().Get()); },
+					   [Change](const int InValue)
+					   { Change([InValue](PlayerProfile& InProfile)
+							 { InProfile.BestScores[GameContext::Get<DifficultyManager>().GetCurrent().Id] = InValue; InProfile.BestScore = std::max(InProfile.BestScore, InValue); }); } } }
 	};
 	Bindings.Actions = {
-		{ "back", [this]() { ProfileOverlay->removeFromParent(); ProfileOverlay = nullptr; } }
+		{ "back", [this]()
+			{ ProfileOverlay->removeFromParent(); ProfileOverlay = nullptr; } }
 	};
 	ProfileOverlay = widgets::Overlay::CreateFromMenu(ids::menus::ProfileEditor, Bindings);
 	addChild(ProfileOverlay, OverlayZ + 1);
@@ -358,10 +400,12 @@ void MenuScene::ShowGalleries()
 	TArray<widgets::Overlay::ButtonSpec> Buttons;
 	for (const tests::GalleryEntry& Entry : tests::Galleries::GetAll())
 	{
-		const std::string Id = Entry.Id;
-		Buttons.PushBack({ Text(Entry.NameKey.c_str()), [Id]() { tests::Galleries::Play(Id); } });
+		const FPersistentString Id = FPersistentString::Find(Entry.Id);
+		Buttons.PushBack({ Text(Entry.NameKey.c_str()), [Id]()
+			{ tests::Galleries::Play(Id.View()); } });
 	}
-	Buttons.PushBack({ Text("BACK_DEBUG"), []() { SwitchScene(MenuScene::CreateScene()); } });
+	Buttons.PushBack({ Text("BACK_DEBUG"), []()
+		{ SwitchScene(MenuScene::CreateScene()); } });
 	addChild(widgets::Overlay::create(Text("GALLERIES_TITLE"), Text("GALLERIES_TEXT"), Buttons), OverlayZ);
 }
 

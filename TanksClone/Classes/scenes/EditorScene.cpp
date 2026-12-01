@@ -34,11 +34,11 @@
 
 namespace game::view::cocos
 {
-	// getLocation() flips Y again; the desktop view already sends GL coordinates.
-	cocos2d::Vec2 MouseWorld(const cocos2d::EventMouse& InEvent)
-	{
-		return cocos2d::Vec2(InEvent.getCursorX(), InEvent.getCursorY());
-	}
+// getLocation() flips Y again; the desktop view already sends GL coordinates.
+cocos2d::Vec2 MouseWorld(const cocos2d::EventMouse& InEvent)
+{
+	return cocos2d::Vec2(InEvent.getCursorX(), InEvent.getCursorY());
+}
 
 
 namespace
@@ -177,7 +177,8 @@ bool EditorScene::init()
 	SelectTab(0);
 	BuildDocks();
 	ApplyLayout();
-	OnScreenLayoutChanged(this, [this](const model::ScreenLayout&) { RebuildLater(); });
+	OnScreenLayoutChanged(this, [this](const model::ScreenLayout&)
+		{ RebuildLater(); });
 	MenuLayer = cocos2d::Node::create();
 	addChild(MenuLayer, ZMenu);
 	Viewport.CenterOn(model::Vec2f(Viewport.GetContentSize().X / 2, Viewport.GetContentSize().Y / 2));
@@ -185,10 +186,14 @@ bool EditorScene::init()
 
 	auto CurrentTouch = cocos2d::EventListenerTouchOneByOne::create();
 	CurrentTouch->setSwallowTouches(true);
-	CurrentTouch->onTouchBegan = [this](cocos2d::Touch* const InTouch, cocos2d::Event*) { return OnTouchBegan(ToLayoutSpace(InTouch->getLocation())); };
-	CurrentTouch->onTouchMoved = [this](cocos2d::Touch* const InTouch, cocos2d::Event*) { OnTouchMoved(ToLayoutSpace(InTouch->getLocation())); };
-	CurrentTouch->onTouchEnded = [this](cocos2d::Touch*, cocos2d::Event*) { OnTouchEnded(); };
-	CurrentTouch->onTouchCancelled = [this](cocos2d::Touch*, cocos2d::Event*) { OnTouchEnded(); };
+	CurrentTouch->onTouchBegan = [this](cocos2d::Touch* const InTouch, cocos2d::Event*)
+	{ return OnTouchBegan(ToLayoutSpace(InTouch->getLocation())); };
+	CurrentTouch->onTouchMoved = [this](cocos2d::Touch* const InTouch, cocos2d::Event*)
+	{ OnTouchMoved(ToLayoutSpace(InTouch->getLocation())); };
+	CurrentTouch->onTouchEnded = [this](cocos2d::Touch*, cocos2d::Event*)
+	{ OnTouchEnded(); };
+	CurrentTouch->onTouchCancelled = [this](cocos2d::Touch*, cocos2d::Event*)
+	{ OnTouchEnded(); };
 	_eventDispatcher->addEventListenerWithSceneGraphPriority(CurrentTouch, MapClip);
 
 	auto CurrentMouse = cocos2d::EventListenerMouse::create();
@@ -234,7 +239,7 @@ bool EditorScene::init()
 	_eventDispatcher->addEventListenerWithSceneGraphPriority(CurrentMouse, this);
 
 	AddActionHandler(this, [this](const model::InputAction InAction)
-	{
+		{
 		if (InAction >= model::InputAction::SelectItem1 && InAction <= model::InputAction::SelectItem9)
 		{
 			SelectItem(static_cast<std::size_t>(InAction) - static_cast<std::size_t>(model::InputAction::SelectItem1));
@@ -246,8 +251,7 @@ bool EditorScene::init()
 		else if (InAction == model::InputAction::Back)
 		{
 			SwitchScene(MenuScene::CreateScene());
-		}
-	}, model::InputContext::Editor);
+		} }, model::InputContext::Editor);
 	return true;
 }
 
@@ -328,7 +332,7 @@ void EditorScene::SelectLayerEntry(const model::EditorCell& InCell)
 	for (std::size_t Index = 0; Index < Entries.Size(); ++Index)
 	{
 		const bool bMatch = bPoints ? Point && Entries[Index].Icon == model::PaletteIcon::Point && Entries[Index].NameKey == Point->Name
-			: Entries[Index].Icon == model::PaletteIcon::Swatch && Entries[Index].Tile == Floor;
+									: Entries[Index].Icon == model::PaletteIcon::Swatch && Entries[Index].Tile == Floor;
 		if (bMatch)
 		{
 			SelectItem(static_cast<std::size_t>(std::find(TabEntries.begin(), TabEntries.end(), Index) - TabEntries.begin()));
@@ -629,7 +633,8 @@ LayoutWidget* EditorScene::GetLibraryRow(const std::size_t InIndex) const
 
 bool EditorScene::IsDockCollapsed(const int InDock) const
 {
-	return InDock == LeftDock ? Layout.bLeftCollapsed : InDock == RightDock ? Layout.bRightCollapsed : Layout.bBottomCollapsed;
+	return InDock == LeftDock ? Layout.bLeftCollapsed : InDock == RightDock ? Layout.bRightCollapsed
+																			: Layout.bBottomCollapsed;
 }
 
 LayoutWidget* EditorScene::GetEnemyStepperButton(const bool bInPlus) const
@@ -675,7 +680,8 @@ int EditorScene::GetEnemyCount() const
 
 const model::RectF& EditorScene::GetDockRect(const int InDock) const
 {
-	return InDock == LeftDock ? Layout.LeftDock : InDock == RightDock ? Layout.RightDock : Layout.BottomDock;
+	return InDock == LeftDock ? Layout.LeftDock : InDock == RightDock ? Layout.RightDock
+																	  : Layout.BottomDock;
 }
 
 model::RectF EditorScene::GetLocalBox(const cocos2d::Node* const InNode) const
@@ -770,8 +776,10 @@ std::size_t EditorScene::CountLibraryLevelsThatFailToOpen(const model::LibrarySo
 
 void EditorScene::ToggleDock(const int InDock)
 {
-	bool& bCollapsed = InDock == LeftDock ? Docks.bLeftCollapsed : InDock == RightDock ? Docks.bRightCollapsed : Docks.bBottomCollapsed;
-	const bool bShownCollapsed = InDock == LeftDock ? Layout.bLeftCollapsed : InDock == RightDock ? Layout.bRightCollapsed : Layout.bBottomCollapsed;
+	bool& bCollapsed = InDock == LeftDock ? Docks.bLeftCollapsed : InDock == RightDock ? Docks.bRightCollapsed
+																					   : Docks.bBottomCollapsed;
+	const bool bShownCollapsed = InDock == LeftDock ? Layout.bLeftCollapsed : InDock == RightDock ? Layout.bRightCollapsed
+																								  : Layout.bBottomCollapsed;
 	bCollapsed = !bShownCollapsed;
 	if (bShownCollapsed)
 	{
@@ -784,11 +792,11 @@ void EditorScene::RebuildLater()
 {
 	bRebuildPending = true;
 	runAction(cocos2d::Sequence::create(cocos2d::DelayTime::create(0.0f), cocos2d::CallFunc::create([this]()
-	{
+																			  {
 		bRebuildPending = false;
 		BuildDocks();
-		ApplyLayout();
-	}), nullptr));
+		ApplyLayout(); }),
+		nullptr));
 }
 
 LayoutWidget* EditorScene::CreateDock(const int InDock, const model::RectF& InRect, const bool bInCollapsed, const TArray<std::string>& InTabKeys,
@@ -821,20 +829,25 @@ LayoutWidget* EditorScene::CreateDock(const int InDock, const model::RectF& InRe
 				TabWidget->SetTextColor("text", widgets::colors::TextNormal());
 			}
 			DockTabs[InDock].PushBack(TabWidget);
-			TabWidget->SetClickHandler([OnTab, Index]() { OnTab->Get()(Index); });
+			TabWidget->SetClickHandler([OnTab, Index]()
+				{ OnTab->Get()(Index); });
 		}
 	}
 	if (Handle)
 	{
-		const char* const Open = InDock == LeftDock ? "<" : InDock == RightDock ? ">" : "v";
-		const char* const Closed = InDock == LeftDock ? ">" : InDock == RightDock ? "<" : "^";
+		const char* const Open = InDock == LeftDock ? "<" : InDock == RightDock ? ">"
+																				: "v";
+		const char* const Closed = InDock == LeftDock ? ">" : InDock == RightDock ? "<"
+																				  : "^";
 		Handle->SetText("text", bInCollapsed ? Closed : Open);
 		if (bInCollapsed)
 		{
 			Handle->SetFixedSize(cocos2d::Size(std::max(1.0f, InRect.Size.X - 8.0f), std::max(1.0f, InRect.Size.Y - 8.0f)));
-			Dock->SetClickHandler([this, InDock]() { ToggleDock(InDock); });
+			Dock->SetClickHandler([this, InDock]()
+				{ ToggleDock(InDock); });
 		}
-		Handle->SetClickHandler([this, InDock]() { ToggleDock(InDock); });
+		Handle->SetClickHandler([this, InDock]()
+			{ ToggleDock(InDock); });
 		DockHandles[InDock] = Handle;
 	}
 	return Dock;
@@ -856,7 +869,8 @@ void EditorScene::BuildDocks()
 	Layout = model::EditorLayout(Style().Layout).Compute(GetScreenBounds(), Docks);
 
 	LayoutWidget* const Left = CreateDock(LeftDock, Layout.LeftDock, Layout.bLeftCollapsed, { "EDITOR_TAB_LIBRARY", "EDITOR_TAB_MAP" }, LeftTab,
-		[this](const std::size_t InTab) { LeftTab = InTab; RebuildLater(); });
+		[this](const std::size_t InTab)
+		{ LeftTab = InTab; RebuildLater(); });
 	if (Left && !Layout.bLeftCollapsed)
 	{
 		FillLeftBody(Left);
@@ -868,14 +882,16 @@ void EditorScene::BuildDocks()
 		PaletteKeys.PushBack(Tab.NameKey);
 	}
 	LayoutWidget* const Bottom = CreateDock(BottomDock, Layout.BottomDock, Layout.bBottomCollapsed, PaletteKeys, ActiveTab,
-		[this](const std::size_t InTab) { SelectTab(InTab); });
+		[this](const std::size_t InTab)
+		{ SelectTab(InTab); });
 	if (Bottom && !Layout.bBottomCollapsed)
 	{
 		FillBottomBody(Bottom);
 	}
 
 	LayoutWidget* const Right = CreateDock(RightDock, Layout.RightDock, Layout.bRightCollapsed, { "EDITOR_TAB_HISTORY", "EDITOR_TAB_SCRIPT" }, RightTab,
-		[this](const std::size_t InTab) { RightTab = InTab; RebuildLater(); });
+		[this](const std::size_t InTab)
+		{ RightTab = InTab; RebuildLater(); });
 	if (Right && !Layout.bRightCollapsed)
 	{
 		FillRightBody(Right);
@@ -920,7 +936,8 @@ void EditorScene::FillBottomBody(LayoutWidget* const InDock)
 		const model::EditorPaletteEntry& Entry = Palette.GetEntries()[TabEntries[Index]];
 		FillPaletteTile(TileWidget, Entry);
 		TileWidget->SetPartOpacity("selection", TabEntries[Index] == SelectedEntry ? 1.0f : 0.0f);
-		TileWidget->SetClickHandler([this, Index]() { SelectItem(Index); });
+		TileWidget->SetClickHandler([this, Index]()
+			{ SelectItem(Index); });
 	}
 	Body->AppendNode(Panel);
 }
@@ -971,10 +988,12 @@ void EditorScene::FillHistory(LayoutWidget* const InPanel)
 	LayoutWidget* const Buttons = InPanel->FindWidget("buttons");
 	LayoutWidget* const UndoButton = Buttons->FindWidget("first");
 	UndoButton->SetEnabled(History.CanUndo());
-	UndoButton->SetClickHandler([this]() { Undo(); });
+	UndoButton->SetClickHandler([this]()
+		{ Undo(); });
 	LayoutWidget* const RedoButton = Buttons->FindWidget("second");
 	RedoButton->SetEnabled(History.CanRedo());
-	RedoButton->SetClickHandler([this]() { Redo(); });
+	RedoButton->SetClickHandler([this]()
+		{ Redo(); });
 
 	const std::size_t Size = History.GetSize();
 	const std::size_t Visible = std::min<std::size_t>(Size + 1, MaxHistoryRows);
@@ -988,7 +1007,8 @@ void EditorScene::FillHistory(LayoutWidget* const InPanel)
 		const model::EditorCommand* const Command = bStart ? nullptr : &History.GetCommand(Step - 1);
 		LayoutWidget* const Line = HistoryRows[Index];
 		SetRow(Line, bStart ? Text("EDITOR_HISTORY_START") : Text(std::string(model::GetHistoryTextKey(Command->GetKind()))),
-			bStart ? std::string() : Command->GetDetail(), Step == History.GetStep(), [this, Step]() { JumpToStep(Step); });
+			bStart ? std::string() : Command->GetDetail(), Step == History.GetStep(), [this, Step]()
+			{ JumpToStep(Step); });
 		Line->SetPartOpacity("text", Step <= History.GetStep() ? 1.0f : FutureRowOpacity);
 	}
 }
@@ -1243,10 +1263,9 @@ void EditorScene::OpenMenu(const model::Vec2f& InPoint)
 		{
 			const model::EditorMenuAction Action = Item.Action;
 			Line->SetClickHandler([this, Action, Cell]()
-			{
+				{
 				CloseMenu();
-				RunMenuAction(Action, Cell);
-			});
+				RunMenuAction(Action, Cell); });
 		}
 		Entries.PushBack(Line);
 		MenuLines.EmplaceBack(Item.Action, Line);
@@ -1510,7 +1529,8 @@ bool EditorScene::RestoreDraft(const std::string& InKey)
 
 std::size_t EditorScene::GetNewDraftCount() const
 {
-	return static_cast<std::size_t>(std::count_if(Drafts.begin(), Drafts.end(), [](const auto& InSaved) { return InSaved.Key.View().rfind("new:", 0) == 0; }));
+	return static_cast<std::size_t>(std::count_if(Drafts.begin(), Drafts.end(), [](const auto& InSaved)
+		{ return InSaved.Key.View().rfind("new:", 0) == 0; }));
 }
 
 void EditorScene::OpenNewDraft(const std::string& InKey)
@@ -1597,7 +1617,8 @@ bool EditorScene::IsGroupEditable() const
 
 model::LibrarySource EditorScene::GetLibrarySource() const
 {
-	return LibraryGroup == GroupMain ? model::LibrarySource::Campaign : LibraryGroup == GroupTest ? model::LibrarySource::Test : model::LibrarySource::Custom;
+	return LibraryGroup == GroupMain ? model::LibrarySource::Campaign : LibraryGroup == GroupTest ? model::LibrarySource::Test
+																								  : model::LibrarySource::Custom;
 }
 
 void EditorScene::ChangeCampaign(const TFunction<void(model::CustomLibrary&), UiCallbackInlineSize>& InChange)
@@ -1634,7 +1655,8 @@ void EditorScene::FillLibraryBody(LayoutWidget* const InBody, const float InWidt
 	{
 		LayoutWidget* const SourceButton = Sources->FindWidget(ButtonId);
 		SourceButton->SetEnabled(LibraryGroup != Group);
-		SourceButton->SetClickHandler([SelectGroup, Group]() { SelectGroup(Group); });
+		SourceButton->SetClickHandler([SelectGroup, Group]()
+			{ SelectGroup(Group); });
 	}
 
 	TArray<const model::CampaignDef*> Campaigns;
@@ -1648,23 +1670,21 @@ void EditorScene::FillLibraryBody(LayoutWidget* const InBody, const float InWidt
 	const TArray<LayoutWidget*> CampaignRows = Panel->SetListCount("campaigns", Campaigns.Size());
 	for (std::size_t Index = 0; Index < CampaignRows.Size(); ++Index)
 	{
-		const std::string Id = Campaigns[Index]->Id;
-		SetRow(CampaignRows[Index], Campaigns[Index]->Name, std::to_string(Campaigns[Index]->LevelIds.Size()), Id == LibraryGroup, [SelectGroup, Id]() { SelectGroup(Id); });
+		const std::string Id = Campaigns[Index]->Id.ToString();
+		SetRow(CampaignRows[Index], Campaigns[Index]->Name.ToString(), std::to_string(Campaigns[Index]->LevelIds.Size()), Id == LibraryGroup, [SelectGroup, Id]()
+			{ SelectGroup(Id); });
 	}
 	Panel->BindClick("campaign_new", [this]()
-	{
-		ChangeCampaign([this](model::CustomLibrary& InLibrary)
-		{
+		{ ChangeCampaign([this](model::CustomLibrary& InLibrary)
+			  {
 			LibraryGroup = InLibrary.AddCampaign(Text("EDITOR_CAMP_NAME") + " " + std::to_string(InLibrary.GetCampaigns().Size()));
 			LibraryPage = 0;
-			CampaignLevel = 0;
-		});
-	});
+			CampaignLevel = 0; }); });
 
 	const bool bEditable = IsGroupEditable();
 	const bool bIsCustomHome = LibraryGroup == model::CustomLibrary::DefaultCampaignId;
 	const TArray<model::LibraryEntry> Shown = bEditable ? model::BuildCampaignEntries(*Library.FindCampaign(LibraryGroup))
-		: model::FilterLibraryEntries(GetLibraryEntries(), GetLibrarySource());
+														: model::FilterLibraryEntries(GetLibraryEntries(), GetLibrarySource());
 	const std::size_t Rows = static_cast<std::size_t>(std::max(1, Style().LibraryRows));
 	const std::size_t Pages = std::max<std::size_t>(1, (Shown.Size() + Rows - 1) / Rows);
 	LibraryPage = std::min(LibraryPage, Pages - 1);
@@ -1699,27 +1719,34 @@ void EditorScene::FillLibraryBody(LayoutWidget* const InBody, const float InWidt
 		const bool bIsCurrent = bHasCurrent && Current.Source == Entry.Source && Current.Id == Entry.Id;
 		const bool bIsMarked = bEditable && Index == CampaignLevel;
 		const bool bIsEdited = HasDraft(Entry) || (bIsCurrent && History.GetSize() > 0);
-		SetRow(LibraryRows[Row], (bEditable ? std::to_string(Index + 1) + ". " : std::string()) + Entry.Title, bIsMarked ? "*" : bIsEdited ? "~" : std::string(), bIsCurrent,
-			[this, Entry, Index]() { CampaignLevel = Index; OpenEntry(Entry); RebuildLater(); });
+		SetRow(LibraryRows[Row], (bEditable ? std::to_string(Index + 1) + ". " : std::string()) + Entry.Title, bIsMarked ? "*" : bIsEdited ? "~"
+																																		   : std::string(),
+			bIsCurrent,
+			[this, Entry, Index]()
+			{ CampaignLevel = Index; OpenEntry(Entry); RebuildLater(); });
 	}
 	for (std::size_t Row = 0; Row < Unsaved.Size(); ++Row)
 	{
 		const std::string Key = Unsaved[Row];
 		SetRow(LibraryRows[ShownCount + Row], Text("EDITOR_NEW_DRAFT") + " " + Key.substr(Key.find(':') + 1), "~", Key == NewKey && !bHasCurrent,
-			[this, Key]() { OpenNewDraft(Key); RebuildLater(); });
+			[this, Key]()
+			{ OpenNewDraft(Key); RebuildLater(); });
 	}
 	LayoutWidget* const Pager = Panel->FindWidget("pager");
 	Pager->FindWidget("first")->SetEnabled(LibraryPage > 0);
-	Pager->BindClick("first", [this]() { --LibraryPage; RebuildLater(); });
+	Pager->BindClick("first", [this]()
+		{ --LibraryPage; RebuildLater(); });
 	Pager->FindWidget("second")->SetEnabled(LibraryPage + 1 < Pages);
-	Pager->BindClick("second", [this]() { ++LibraryPage; RebuildLater(); });
+	Pager->BindClick("second", [this]()
+		{ ++LibraryPage; RebuildLater(); });
 
 	CampaignAddRows.Clear();
 	if (bEditable)
 	{
 		FillCampaignTools(Panel);
 	}
-	Panel->BindClick("level_new", [this]() { NewLevel(); RebuildLater(); });
+	Panel->BindClick("level_new", [this]()
+		{ NewLevel(); RebuildLater(); });
 	Panel->Relayout();
 	InBody->AppendNode(Panel);
 }
@@ -1727,61 +1754,60 @@ void EditorScene::FillLibraryBody(LayoutWidget* const InBody, const float InWidt
 void EditorScene::FillCampaignTools(LayoutWidget* const InPanel)
 {
 	const std::string Id = LibraryGroup;
-	const TArray<std::string> Levels = Library.FindCampaign(Id)->LevelIds;
+	const TArray<FPersistentString> Levels = Library.FindCampaign(Id)->LevelIds;
 	const bool bIsCustomHome = Id == model::CustomLibrary::DefaultCampaignId;
 	const std::size_t Marked = std::min(CampaignLevel, Levels.IsEmpty() ? std::size_t(0) : Levels.Size() - 1);
 	const auto Reorder = [this, Id, Levels, Marked](const int InStep)
 	{
-		TArray<std::string> Order = Levels;
+		TArray<FPersistentString> Order = Levels;
 		const std::size_t Target = static_cast<std::size_t>(static_cast<int>(Marked) + InStep);
 		std::swap(Order[Marked], Order[Target]);
 		CampaignLevel = Target;
-		ChangeCampaign([Id, Order](model::CustomLibrary& InLibrary) { InLibrary.SetCampaignLevels(Id, Order); });
+		ChangeCampaign([Id, Order](model::CustomLibrary& InLibrary)
+			{ InLibrary.SetCampaignLevels(Id, Order); });
 	};
 	LayoutWidget* const Moves = InPanel->FindWidget("moves");
 	Moves->SetPartVisible("third", !bIsCustomHome);
 	Moves->FindWidget("first")->SetEnabled(!Levels.IsEmpty() && Marked > 0);
-	Moves->BindClick("first", [Reorder]() { Reorder(-1); });
+	Moves->BindClick("first", [Reorder]()
+		{ Reorder(-1); });
 	Moves->FindWidget("second")->SetEnabled(!Levels.IsEmpty() && Marked + 1 < Levels.Size());
-	Moves->BindClick("second", [Reorder]() { Reorder(1); });
+	Moves->BindClick("second", [Reorder]()
+		{ Reorder(1); });
 	Moves->FindWidget("third")->SetEnabled(!Levels.IsEmpty());
 	Moves->BindClick("third", [this, Levels, Marked]()
-	{
-		const std::string LevelId = Levels[Marked];
-		ChangeCampaign([LevelId](model::CustomLibrary& InLibrary) { InLibrary.AssignLevel(LevelId, model::CustomLibrary::DefaultCampaignId); });
-	});
+		{
+		const FPersistentString LevelId = Levels[Marked];
+		ChangeCampaign([LevelId](model::CustomLibrary& InLibrary) { InLibrary.AssignLevel(LevelId.ToString(), model::CustomLibrary::DefaultCampaignId); }); });
 	if (bIsCustomHome)
 	{
 		return;
 	}
 
 	const model::CampaignDef* const Home = Library.FindCampaign(model::CustomLibrary::DefaultCampaignId);
-	const TArray<std::string> HomeLevels = Home ? Home->LevelIds : TArray<std::string>();
+	const TArray<FPersistentString> HomeLevels = Home ? Home->LevelIds : TArray<FPersistentString>();
 	InPanel->SetFlag("add_levels", !HomeLevels.IsEmpty());
 	const std::size_t Rows = static_cast<std::size_t>(std::max(1, Style().LibraryRows));
 	CampaignAddRows = InPanel->SetListCount("add_rows", std::min(HomeLevels.Size(), Rows));
 	for (std::size_t Index = 0; Index < CampaignAddRows.Size(); ++Index)
 	{
-		const std::string LevelId = HomeLevels[Index];
-		SetRow(CampaignAddRows[Index], LevelId, "+", false, [this, Id, LevelId]()
-		{
-			CampaignLevel = 0;
-			ChangeCampaign([Id, LevelId](model::CustomLibrary& InLibrary) { InLibrary.AssignLevel(LevelId, Id); });
-		});
-	}
-	InPanel->BindClick("campaign_delete", [this, Id]()
-	{
-		ChangeCampaign([this, Id](model::CustomLibrary& InLibrary)
-		{
-			const TArray<std::string> Orphans = InLibrary.FindCampaign(Id)->LevelIds;
-			for (const std::string& LevelId : Orphans)
+		const FPersistentString LevelId = HomeLevels[Index];
+		SetRow(CampaignAddRows[Index], LevelId.ToString(), "+", false, [this, Id, LevelId]()
 			{
-				InLibrary.AssignLevel(LevelId, model::CustomLibrary::DefaultCampaignId);
+			CampaignLevel = 0;
+			ChangeCampaign([Id, LevelId](model::CustomLibrary& InLibrary) { InLibrary.AssignLevel(LevelId.ToString(), Id); }); });
+	}
+	const FPersistentString CampaignId(Id);
+	InPanel->BindClick("campaign_delete", [this, CampaignId]()
+		{ ChangeCampaign([this, CampaignId](model::CustomLibrary& InLibrary)
+			  {
+			const TArray<FPersistentString> Orphans = InLibrary.FindCampaign(CampaignId.View())->LevelIds;
+			for (const FPersistentString& LevelId : Orphans)
+			{
+				InLibrary.AssignLevel(LevelId.View(), model::CustomLibrary::DefaultCampaignId);
 			}
-			InLibrary.RemoveCampaign(Id);
-			LibraryGroup = std::string(model::CustomLibrary::DefaultCampaignId);
-		});
-	});
+			InLibrary.RemoveCampaign(CampaignId.View());
+			LibraryGroup = std::string(model::CustomLibrary::DefaultCampaignId); }); });
 }
 
 void EditorScene::BindZoomSlider(LayoutWidget* const InRow)
@@ -1796,37 +1822,47 @@ void EditorScene::BindZoomSlider(LayoutWidget* const InRow)
 	LayoutWidget* const Slider = InRow->FindWidget("slider");
 	Slider->SetSliderValue(std::log(Zoom / MinZoom) / Span);
 	Slider->SetSliderHandler([this, MinZoom, Span, ShowZoom](const float InValue)
-	{
+		{
 		SetZoom(MinZoom * std::exp(InValue * Span));
-		ShowZoom();
-	});
+		ShowZoom(); });
 }
 
 void EditorScene::FillLevelGroup(LayoutWidget* const InLevel)
 {
 	EnemyStepper = InLevel->FindWidget("enemies");
 	BindZoomSlider(InLevel->FindWidget("zoom"));
-	SetStepper(InLevel, "enemies", std::string(), [this]() { ChangeEnemyCount(-1); }, [this]() { ChangeEnemyCount(1); });
+	SetStepper(InLevel, "enemies", std::string(), [this]()
+		{ ChangeEnemyCount(-1); }, [this]()
+		{ ChangeEnemyCount(1); });
 	UpdateEnemyLabel();
 
 	BindLayoutStepper(InLevel, "width", std::to_string(Document.GetColumnCount()), 0);
 	BindLayoutStepper(InLevel, "height", std::to_string(Document.GetRowCount()), 1);
-	InLevel->BindClick("fit", [this]() { FitMap(); RebuildLater(); });
-	InLevel->BindClick("save", [this]() { Save(); });
-	InLevel->BindClick("play", [this]() { Test(); });
-	InLevel->BindClick("clear", [this]() { ResetMap(); });
-	InLevel->BindClick("back", []() { SwitchScene(MenuScene::CreateScene()); });
+	InLevel->BindClick("fit", [this]()
+		{ FitMap(); RebuildLater(); });
+	InLevel->BindClick("save", [this]()
+		{ Save(); });
+	InLevel->BindClick("play", [this]()
+		{ Test(); });
+	InLevel->BindClick("clear", [this]()
+		{ ResetMap(); });
+	InLevel->BindClick("back", []()
+		{ SwitchScene(MenuScene::CreateScene()); });
 }
 
 void EditorScene::BindLayoutStepper(LayoutWidget* const InOwner, const std::string_view InId, const std::string& InValue, const int InKind)
 {
-	SetStepper(InOwner, InId, InValue, [this, InKind]() { StepLayoutValue(InKind, -1); }, [this, InKind]() { StepLayoutValue(InKind, 1); });
+	SetStepper(InOwner, InId, InValue, [this, InKind]()
+		{ StepLayoutValue(InKind, -1); }, [this, InKind]()
+		{ StepLayoutValue(InKind, 1); });
 }
 
 void EditorScene::FillPaletteOptions(LayoutWidget* const InOptions)
 {
 	SyncTileset();
-	SetStepper(InOptions, "tileset", Tileset, [this]() { ChangeTileset(-1); }, [this]() { ChangeTileset(1); });
+	SetStepper(InOptions, "tileset", Tileset, [this]()
+		{ ChangeTileset(-1); }, [this]()
+		{ ChangeTileset(1); });
 	for (const model::EditorPaletteEntry& Entry : Palette.GetEntries())
 	{
 		if (Entry.Icon == model::PaletteIcon::TilesetFrame)

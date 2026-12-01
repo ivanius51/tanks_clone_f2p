@@ -75,22 +75,32 @@ namespace
 		{
 			switch (Character)
 			{
-				case '"': OutText += "\\\""; break;
-				case '\\': OutText += "\\\\"; break;
-				case '\n': OutText += "\\n"; break;
-				case '\r': OutText += "\\r"; break;
-				case '\t': OutText += "\\t"; break;
-				default:
-					if (static_cast<unsigned char>(Character) < FirstPrintable)
-					{
-						std::array<char, 8> Escape{};
-						std::snprintf(Escape.data(), Escape.size(), "\\u%04x", static_cast<unsigned>(Character));
-						OutText += Escape.data();
-					}
-					else
-					{
-						OutText += Character;
-					}
+			case '"':
+				OutText += "\\\"";
+				break;
+			case '\\':
+				OutText += "\\\\";
+				break;
+			case '\n':
+				OutText += "\\n";
+				break;
+			case '\r':
+				OutText += "\\r";
+				break;
+			case '\t':
+				OutText += "\\t";
+				break;
+			default:
+				if (static_cast<unsigned char>(Character) < FirstPrintable)
+				{
+					std::array<char, 8> Escape{};
+					std::snprintf(Escape.data(), Escape.size(), "\\u%04x", static_cast<unsigned>(Character));
+					OutText += Escape.data();
+				}
+				else
+				{
+					OutText += Character;
+				}
 			}
 		}
 		OutText += '"';
@@ -218,13 +228,30 @@ namespace
 	{
 		switch (InValue.GetType())
 		{
-			case JsonValue::Type::Null: OutText += "null"; break;
-			case JsonValue::Type::Bool: OutText += InValue.AsBool() ? "true" : "false"; break;
-			case JsonValue::Type::Int: OutText += std::to_string(InValue.AsInt()); break;
-			case JsonValue::Type::Double: WriteNumber(OutText, InValue.AsDouble()); break;
-			case JsonValue::Type::String: WriteString(OutText, InValue.AsString()); break;
-			case JsonValue::Type::Array: WriteArray(OutText, InValue.GetArray(), InDepth, !bInForceLines && FitsOnLine(InValue)); break;
-			case JsonValue::Type::Object: WriteObject(OutText, InValue.GetMembers(), InDepth, FitsOnLine(InValue), false); break;
+		case JsonValue::Type::Null:
+			OutText += "null";
+			break;
+		case JsonValue::Type::Bool:
+			OutText += InValue.AsBool() ? "true" : "false";
+			break;
+		case JsonValue::Type::Int:
+			OutText += std::to_string(InValue.AsInt());
+			break;
+		case JsonValue::Type::Double:
+			WriteNumber(OutText, InValue.AsDouble());
+			break;
+		case JsonValue::Type::String:
+			WriteString(OutText, InValue.AsString());
+			break;
+		case JsonValue::Type::Array:
+			WriteArray(OutText, InValue.GetArray(), InDepth, !bInForceLines && FitsOnLine(InValue));
+			break;
+		case JsonValue::Type::Object:
+			WriteObject(OutText, InValue.GetMembers(), InDepth, FitsOnLine(InValue), false);
+			break;
+		case JsonValue::Type::FString:
+			WriteString(OutText, InValue.AsFString().View());
+			break;
 		}
 	}
 }

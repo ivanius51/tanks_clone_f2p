@@ -1,5 +1,3 @@
-#pragma once
-
 #include "model/ArcTurn.h"
 #include "model/MathTypes.h"
 #include "model/TurnState.h"

@@ -115,9 +115,9 @@ namespace
 		{
 			return false;
 		}
-		const std::string& LevelId = Found->LevelIds[InPosition];
+		FPersistentString LevelId = Found->LevelIds[InPosition];
 		const std::optional<std::string> Text = Storage.ReadText(model::CustomLibrary::LevelFileName(LevelId));
-		const std::string ConfigId = "custom." + LevelId;
+		const std::string ConfigId = "custom." + LevelId.ToString();
 		return Text && GameContext::Get<ConfigReader>().LoadConfigText(*Text, ConfigId) && LevelLoader::Load(ConfigId, OutLevel);
 	}
 
@@ -166,6 +166,13 @@ cocos2d::Scene* GameScene::CreateCustomScene(const Origin InOrigin)
 cocos2d::Scene* GameScene::CreateCampaignScene(const std::string& InCampaignId, const int InPosition)
 {
 	const CampaignRef Reference{ InCampaignId, InPosition };
+	return create(CustomLevel, Origin::Menu, nullptr, true, nullptr, &Reference);
+}
+
+cocos2d::Scene* GameScene::CreateCampaignScene(FPersistentString InCampaignId, const int InPosition)
+{
+	std::string CampaignId = InCampaignId.ToString();
+	const CampaignRef Reference{ CampaignId, InPosition };
 	return create(CustomLevel, Origin::Menu, nullptr, true, nullptr, &Reference);
 }
 
@@ -381,16 +388,18 @@ void GameScene::FinishInit()
 	}
 	Spawner.Reset(new EnemySpawner(World, Playfield, Level, EnemySpawns));
 	Spawner->OnSpawned = [this](Tank& InEnemy)
-	{ SetUpEnemy(InEnemy, true); };
+	{
+		SetUpEnemy(InEnemy, true);
+	};
 	if (!Level.Script.IsEmpty())
 	{
 		Script = MakeUnique<SceneScript>(Level.Script, Level.GetRowCount(), [this](const std::string& InText)
 			{ ShowBanner(Text(InText)); });
 		Script->SetCounterSource([this](const std::string& InName)
 			{
-			const TMap<FPersistentString, int> Counters = { { "kills", Session.Kills }, { "defeated", Session.Defeated }, { "pickups", Session.DropsPicked }, { "wave", Session.WaveNumber } };
-			auto* const Found = Counters.Find(InName);
-			return Found ? *Found : 0; });
+					const TMap<FPersistentString, int> Counters = { { "kills", Session.Kills },{ "defeated", Session.Defeated },{ "pickups", Session.DropsPicked },{ "wave", Session.WaveNumber } };
+					auto* const Found = Counters.Find(InName);
+					return Found ? *Found : 0; });
 		Script->SetInputLockHandler([](const bool bInLocked)
 			{ GameContext::Get<PlayerInputController>().SetLocked(bInLocked); });
 		Script->SetPlayerSource([this]() -> const Tank*
@@ -414,22 +423,22 @@ void GameScene::FinishInit()
 
 	AddActionHandler(this, [this](const model::InputAction InAction)
 		{
-		if (bFinished)
-		{
-			if (InAction == model::InputAction::Pause || InAction == model::InputAction::UiBack)
-			{
-				SkipResultDelay();
-			}
-			return;
-		}
-		if (InAction == model::InputAction::Pause)
-		{
-			SetPaused(true);
-		}
-		else if (InAction == model::InputAction::UiBack && bPaused)
-		{
-			OnBackKey();
-		} }, model::InputContext::Gameplay);
+				if (bFinished)
+				{
+					if (InAction == model::InputAction::Pause || InAction == model::InputAction::UiBack)
+					{
+						SkipResultDelay();
+					}
+					return;
+				}
+				if (InAction == model::InputAction::Pause)
+				{
+					SetPaused(true);
+				}
+				else if (InAction == model::InputAction::UiBack && bPaused)
+				{
+					OnBackKey();
+				} }, model::InputContext::Gameplay);
 	if constexpr (bHasDebugTools)
 	{
 		AiDebugLayer = Node::create();
@@ -443,18 +452,18 @@ void GameScene::FinishInit()
 		addChild(AiDebugPanel, ZHud + 1);
 		AddActionHandler(this, [this](const model::InputAction InAction)
 			{
-			if (InAction == model::InputAction::ToggleAiDebug)
-			{
-				bShowAiDebug = !bShowAiDebug;
-			}
-			if (InAction == model::InputAction::ToggleTileDebug)
-			{
-				BuildTileDebugPanel();
-			}
-			if (InAction == model::InputAction::ToggleLightDebug)
-			{
-				BuildLightDebugPanel();
-			} });
+					if (InAction == model::InputAction::ToggleAiDebug)
+					{
+						bShowAiDebug = !bShowAiDebug;
+					}
+					if (InAction == model::InputAction::ToggleTileDebug)
+					{
+						BuildTileDebugPanel();
+					}
+					if (InAction == model::InputAction::ToggleLightDebug)
+					{
+						BuildLightDebugPanel();
+					} });
 	}
 
 	ShowBanner(Text(Level.Name));
@@ -556,8 +565,8 @@ bool GameScene::BuildStep()
 		{
 			Wall->SetOnKilledCallback([this](GameObject&)
 				{
-					LoseReasonKey = "RESULT_BASE_LOST";
-					Finish(false, ResultDelayLose); });
+							LoseReasonKey = "RESULT_BASE_LOST";
+							Finish(false, ResultDelayLose); });
 		}
 		break;
 	}
@@ -687,7 +696,8 @@ void GameScene::BuildTileDebugPanel()
 			{ S.SetCracks(V); } },
 		{ "wall corners", 0.0f, 1.0f, [](const model::TileMergeSettings& S)
 			{ return S.GetMaterial(model::MergeMaterial::Brick).CornerSharpness; }, [](model::TileMergeSettings& S, const float V)
-			{ S.SetCornerSharpness(model::MergeMaterial::Brick, V); S.SetCornerSharpness(model::MergeMaterial::Stone, V); S.SetCornerSharpness(model::MergeMaterial::Wood, V); S.SetCornerSharpness(model::MergeMaterial::Road, V); } },
+			{
+S.SetCornerSharpness(model::MergeMaterial::Brick, V); S.SetCornerSharpness(model::MergeMaterial::Stone, V); S.SetCornerSharpness(model::MergeMaterial::Wood, V); S.SetCornerSharpness(model::MergeMaterial::Road, V); } },
 		{ "roundness", 0.0f, 1.0f, [](const model::TileMergeSettings& S)
 			{ return S.GetRoundness(); }, [](model::TileMergeSettings& S, const float V)
 			{ S.SetRoundness(V); } },
@@ -724,10 +734,10 @@ void GameScene::BuildTileDebugPanel()
 		Slider->SetSliderValue((Start - Current.Min) / (Current.Max - Current.Min));
 		Slider->SetSliderHandler([this, Item, &Current](const float InFraction)
 			{
-			const float Value = Current.Min + InFraction * (Current.Max - Current.Min);
-			Current.Set(TuneSettings, Value);
-			Item->SetText("value", FormatTuneValue(Current.Get(TuneSettings)));
-			ApplyTuning(); });
+					const float Value = Current.Min + InFraction * (Current.Max - Current.Min);
+					Current.Set(TuneSettings, Value);
+					Item->SetText("value", FormatTuneValue(Current.Get(TuneSettings)));
+					ApplyTuning(); });
 	}
 	const cocos2d::Vec2 Origin = cocos2d::Director::getInstance()->getVisibleOrigin();
 	const cocos2d::Size Visible = cocos2d::Director::getInstance()->getVisibleSize();
@@ -769,7 +779,11 @@ namespace
 		{ "ambient", 0.0f, 1.0f, [](const model::DepthLookSettings& S)
 			{ return S.GetLight().GetAmbient().G / MaxChannel; },
 			[](model::DepthLookSettings& S, const float V)
-			{ const auto Level = static_cast<std::uint8_t>(V * MaxChannel); S.GetLight().SetAmbient({ Level, Level, Level }); }, std::nullopt },
+			{
+				const auto Level = static_cast<std::uint8_t>(V * MaxChannel);
+				S.GetLight().SetAmbient({ Level, Level, Level });
+			},
+			std::nullopt },
 		{ "highlight", 0.0f, 1.0f, [](const model::DepthLookSettings& S)
 			{ return S.GetLight().GetHighlightStrength(); }, [](model::DepthLookSettings& S, const float V)
 			{ S.GetLight().SetHighlightStrength(V); }, model::LightControl::Highlight },
@@ -897,8 +911,8 @@ void GameScene::BuildLightPanels()
 		Item->SetText("caption", Current.Caption);
 		Item->FindWidget("slider")->SetSliderHandler([this, &Current](const float InFraction)
 			{
-			Current.Set(GameContext::Get<DepthLook>().EditSettings(), Current.Min + InFraction * (Current.Max - Current.Min));
-			ApplyLightEdit(); });
+					Current.Set(GameContext::Get<DepthLook>().EditSettings(), Current.Min + InFraction * (Current.Max - Current.Min));
+					ApplyLightEdit(); });
 	}
 	LightScaleItems = LightDebugPanel->SetListCount("scales", std::size(ScaleRows));
 	for (std::size_t Index = 0; Index < LightScaleItems.Size(); ++Index)
@@ -907,8 +921,8 @@ void GameScene::BuildLightPanels()
 		LightScaleItems[Index]->SetText("caption", Current.Caption);
 		LightScaleItems[Index]->FindWidget("slider")->SetSliderHandler([this, &Current](const float InFraction)
 			{
-			GameContext::Get<DepthLook>().EditSettings().EditClassFeatures(LightEditClass).*Current.Member = InFraction * MaxClassScale;
-			ApplyLightEdit(); });
+					GameContext::Get<DepthLook>().EditSettings().EditClassFeatures(LightEditClass).*Current.Member = InFraction * MaxClassScale;
+					ApplyLightEdit(); });
 	}
 
 	LightClassPanel = WidgetFactory::Create(ids::widgets::LightClasses);
@@ -919,18 +933,18 @@ void GameScene::BuildLightPanels()
 	{
 		LightClassItems[ClassIndex]->SetClickHandler([this, ClassIndex]()
 			{
-			LightEditClass = static_cast<model::LitClass>(ClassIndex);
-			RefreshLightControls(); });
+					LightEditClass = static_cast<model::LitClass>(ClassIndex);
+					RefreshLightControls(); });
 	}
 	LightFeatureItems = LightClassPanel->SetListCount("features", model::LightFeatureRows.size());
 	for (std::size_t FeatureIndex = 0; FeatureIndex < model::LightFeatureRows.size(); ++FeatureIndex)
 	{
 		LightFeatureItems[FeatureIndex]->SetClickHandler([this, FeatureIndex]()
 			{
-			model::LightFeatures& Features = GameContext::Get<DepthLook>().EditSettings().EditClassFeatures(LightEditClass);
-			const model::LightFeatureRow& Row = model::LightFeatureRows[FeatureIndex];
-			model::SetLightFeature(Features, Row, !model::GetLightFeature(Features, Row));
-			ApplyLightEdit(); });
+					model::LightFeatures& Features = GameContext::Get<DepthLook>().EditSettings().EditClassFeatures(LightEditClass);
+					const model::LightFeatureRow& Row = model::LightFeatureRows[FeatureIndex];
+					model::SetLightFeature(Features, Row, !model::GetLightFeature(Features, Row));
+					ApplyLightEdit(); });
 	}
 	RefreshLightControls();
 
@@ -963,8 +977,8 @@ void GameScene::BuildLightSpawnerPanel()
 		Buttons[static_cast<std::size_t>(Index)]->SetText("text", std::string(bSelected ? "> " : "  ") + LightSpawns.Get(Index).Caption);
 		Buttons[static_cast<std::size_t>(Index)]->SetClickHandler([Index]()
 			{
-			GameContext::Get<DepthLook>().PinTuning();
-			SwitchScene(GameScene::CreateLightEditorScene(Index)); });
+					GameContext::Get<DepthLook>().PinTuning();
+					SwitchScene(GameScene::CreateLightEditorScene(Index)); });
 	}
 	const TArray<LayoutWidget*> Actions = LightSpawnPanel->SetListCount("actions", 2);
 	Actions[0]->SetText("text", "Save to config");
@@ -973,8 +987,8 @@ void GameScene::BuildLightSpawnerPanel()
 	Actions[1]->SetText("text", "Back");
 	Actions[1]->SetClickHandler([]()
 		{
-		GameContext::Get<DepthLook>().ClearPinnedTuning();
-		SwitchScene(MenuScene::CreateScene()); });
+				GameContext::Get<DepthLook>().ClearPinnedTuning();
+				SwitchScene(MenuScene::CreateScene()); });
 }
 
 void GameScene::SaveLightClasses(LayoutWidget* const InButton)
@@ -1171,8 +1185,8 @@ void GameScene::SpawnPlayer(const cocos2d::Vec2& InPosition)
 	PlayerHealth = NewPlayer->GetHealth();
 	NewPlayer->SetOnKilledCallback([this](GameObject&)
 		{
-		Player = nullptr;
-		OnPlayerKilled(); });
+				Player = nullptr;
+				OnPlayerKilled(); });
 	Player = NewPlayer.Get();
 }
 
@@ -1262,38 +1276,38 @@ void GameScene::UpdateAiDebug()
 	{
 		GameContext::Get<ObjectsFactory>().ForEachObject<Tank>([this, &Used, &Panel](Tank& InTank)
 			{
-			if (InTank.IsDestroying() || !InTank.GetAi() || !InTank.GetVisual())
-			{
-				return;
-			}
-			if (Used == AiDebugLabels.Size())
-			{
-				cocos2d::Label* const NewLabel = widgets::CreateLabel("", AiDebugFontSize, widgets::colors::Accent(), false);
-				AiDebugLayer->addChild(NewLabel);
-				AiDebugLabels.PushBack(NewLabel);
-			}
-			cocos2d::Label* const CurrentLabel = AiDebugLabels[Used++];
-			const std::string Tag = "#" + std::to_string(Used) + " " + std::string(model::GetTacticName(InTank.GetAi()->GetTactic()));
-			CurrentLabel->setString(Tag);
-			Panel += Tag + "  " + std::string(InTank.GetName().View()) + "  hp " + std::to_string(InTank.GetHealth()) + "/" + std::to_string(InTank.GetMaxHealth())
-				+ "  arm " + std::to_string(InTank.GetArmor()) + "  dmg " + std::to_string(InTank.GetDamage())
-				+ "  spd " + std::to_string(static_cast<int>(InTank.GetSpeed())) + "  phase " + std::to_string(InTank.GetPhase())
-				+ (InTank.GetReloadRemaining() > 0.0f ? "  reload" : "");
-			for (const BuffSet::Active& CurrentBuff : InTank.GetBuffs().GetActive())
-			{
-				Panel += "  +" + std::string(CurrentBuff.Def.Id.View());
-			}
-			for (size_t Index = 0; Index < InTank.GetAbilityCount(); ++Index)
-			{
-				const Ability* const CurrentAbility = InTank.GetAbility(Index);
-				if (CurrentAbility && CurrentAbility->GetCooldownRemaining() > 0.0f)
-				{
-					Panel += "  cd" + std::to_string(Index) + " " + std::to_string(static_cast<int>(std::ceil(CurrentAbility->GetCooldownRemaining()))) + "s";
-				}
-			}
-			Panel += "\n";
-			CurrentLabel->setPosition(InTank.GetPositionVec2() + cocos2d::Vec2(0.0f, TileSize * 0.75f));
-			CurrentLabel->setVisible(true); });
+					if (InTank.IsDestroying() || !InTank.GetAi() || !InTank.GetVisual())
+					{
+						return;
+					}
+					if (Used == AiDebugLabels.Size())
+					{
+						cocos2d::Label* const NewLabel = widgets::CreateLabel("", AiDebugFontSize, widgets::colors::Accent(), false);
+						AiDebugLayer->addChild(NewLabel);
+						AiDebugLabels.PushBack(NewLabel);
+					}
+					cocos2d::Label* const CurrentLabel = AiDebugLabels[Used++];
+					const std::string Tag = "#" + std::to_string(Used) + " " + std::string(model::GetTacticName(InTank.GetAi()->GetTactic()));
+					CurrentLabel->setString(Tag);
+					Panel += Tag + "  " + std::string(InTank.GetName().View()) + "  hp " + std::to_string(InTank.GetHealth()) + "/" + std::to_string(InTank.GetMaxHealth())
+						+ "  arm " + std::to_string(InTank.GetArmor()) + "  dmg " + std::to_string(InTank.GetDamage())
+						+ "  spd " + std::to_string(static_cast<int>(InTank.GetSpeed())) + "  phase " + std::to_string(InTank.GetPhase())
+						+ (InTank.GetReloadRemaining() > 0.0f ? "  reload" : "");
+					for (const BuffSet::Active& CurrentBuff : InTank.GetBuffs().GetActive())
+					{
+						Panel += "  +" + std::string(CurrentBuff.Def.Id.View());
+					}
+					for (size_t Index = 0; Index < InTank.GetAbilityCount(); ++Index)
+					{
+						const Ability* const CurrentAbility = InTank.GetAbility(Index);
+						if (CurrentAbility && CurrentAbility->GetCooldownRemaining() > 0.0f)
+						{
+							Panel += "  cd" + std::to_string(Index) + " " + std::to_string(static_cast<int>(std::ceil(CurrentAbility->GetCooldownRemaining()))) + "s";
+						}
+					}
+					Panel += "\n";
+					CurrentLabel->setPosition(InTank.GetPositionVec2() + cocos2d::Vec2(0.0f, TileSize * 0.75f));
+					CurrentLabel->setVisible(true); });
 	}
 	for (size_t Index = Used; Index < AiDebugLabels.Size(); ++Index)
 	{
@@ -1357,10 +1371,10 @@ void GameScene::SetUpEnemy(Tank& InEnemy, const bool bInCountsForWin)
 		{ OnEnemyKilled(InObject, bInCountsForWin); });
 	InEnemy.SetOnPhaseCallback([this](Tank& InBoss, const TankPhaseDef& InPhase)
 		{
-		if (!bFinished)
-		{
-			SpawnBeside(InBoss, InPhase.SummonConfig.View(), InPhase.SummonCount, InPhase.SummonSpacingTiles);
-		} });
+				if (!bFinished)
+				{
+					SpawnBeside(InBoss, InPhase.SummonConfig.View(), InPhase.SummonCount, InPhase.SummonSpacingTiles);
+				} });
 	if (InEnemy.HasPhases())
 	{
 		GameContext::Get<MusicManager>().Request(model::MusicMood::Intense);
@@ -1426,28 +1440,28 @@ void GameScene::SpawnCrate(const cocos2d::Vec2& InPosition, const std::string_vi
 	}
 	Crate->SetOnKilledCallback([this, InPosition](GameObject& InCrate)
 		{
-		const Wall* const Box = ObjectCast<Wall>(&InCrate);
-		if (!Box)
-		{
-			return;
-		}
-		std::optional<std::string> Pickup;
-		if (!Box->GetContents().empty())
-		{
-			Pickup = Box->GetContents();
-		}
-		else
-		{
-			Pickup = Drops.Roll(Box->GetDropTable(), model::GameRandom());
-			if (Pickup)
-			{
-				Pickup = std::string(config_refs::ResolveName(*Pickup).View());
-			}
-		}
-		if (Pickup)
-		{
-			SpawnPickup(*Pickup, InPosition);
-		} });
+				const Wall* const Box = ObjectCast<Wall>(&InCrate);
+				if (!Box)
+				{
+					return;
+				}
+				std::optional<std::string> Pickup;
+				if (!Box->GetContents().empty())
+				{
+					Pickup = Box->GetContents();
+				}
+				else
+				{
+					Pickup = Drops.Roll(Box->GetDropTable(), model::GameRandom());
+					if (Pickup)
+					{
+						Pickup = std::string(config_refs::ResolveName(*Pickup).View());
+					}
+				}
+				if (Pickup)
+				{
+					SpawnPickup(*Pickup, InPosition);
+				} });
 }
 
 void GameScene::SpawnPickup(const std::string_view InConfig, const cocos2d::Vec2& InPosition)
@@ -1459,14 +1473,14 @@ void GameScene::SpawnPickup(const std::string_view InConfig, const cocos2d::Vec2
 	{
 		Dropped->SetOnPicked([this]()
 			{
-			++Session.DropsPicked;
-			events::Report("pickup.taken"); });
+					++Session.DropsPicked;
+					events::Report("pickup.taken"); });
 		Dropped->SetOnCoins([this](const int InAmount)
 			{
-			if (!IsCustom())
-			{
-				Session.Coins += ScaleCoins(InAmount);
-			} });
+					if (!IsCustom())
+					{
+						Session.Coins += ScaleCoins(InAmount);
+					} });
 	}
 }
 
@@ -1608,25 +1622,31 @@ void GameScene::ShowResult(const bool bInWon)
 	if (bHasNext)
 	{
 		const int CurrentNext = LevelIndex + 1;
-		const std::string CampaignId = Campaign.Id;
+		const FPersistentString CampaignId = FPersistentString::Find(Campaign.Id);
 		const int NextPosition = Campaign.Position + 1;
 		CurrentButtons.PushBack({ Text("RESULT_NEXT"), [CurrentNext, CampaignId, NextPosition]()
 			{
-				SwitchScene(CampaignId.empty() ? GameScene::CreateScene(CurrentNext) : GameScene::CreateCampaignScene(CampaignId, NextPosition));
+				SwitchScene(CampaignId.IsEmpty() ? GameScene::CreateScene(CurrentNext) : GameScene::CreateCampaignScene(CampaignId, NextPosition));
 			} });
 	}
 	else
 	{
 		CurrentButtons.PushBack({ Text("RESULT_RETRY"), [this]()
-			{ Restart(); } });
+			{
+				Restart();
+			} });
 	}
 	if (!IsCustom())
 	{
 		CurrentButtons.PushBack({ Text("RESULT_UPGRADES"), []()
-			{ SwitchScene(UpgradesScene::CreateScene()); } });
+			{
+				SwitchScene(UpgradesScene::CreateScene());
+			} });
 	}
 	CurrentButtons.PushBack({ Text(OpenedFrom == Origin::Editor ? "EDITOR_TITLE" : "PAUSE_MENU"), [this]()
-		{ Leave(); } });
+		{
+			Leave();
+		} });
 
 	addChild(widgets::Overlay::create(Text(bInWon ? "RESULT_WIN" : "RESULT_LOSE"), Message, CurrentButtons), ZOverlay);
 }
@@ -1677,19 +1697,31 @@ void GameScene::ShowPauseMenu()
 	MenuBindings Bindings;
 	Bindings.Conditions = {
 		{ "from_editor", [this]()
-			{ return OpenedFrom == Origin::Editor; } },
+			{
+				return OpenedFrom == Origin::Editor;
+			} },
 		{ "from_menu", [this]()
-			{ return OpenedFrom != Origin::Editor; } }
+			{
+				return OpenedFrom != Origin::Editor;
+			} }
 	};
 	Bindings.Actions = {
 		{ "resume", [this]()
-			{ SetPaused(false); } },
+			{
+				SetPaused(false);
+			} },
 		{ "options", [this]()
-			{ ShowOptions(); } },
+			{
+				ShowOptions();
+			} },
 		{ "restart", [this]()
-			{ Restart(); } },
+			{
+				Restart();
+			} },
 		{ "leave", [this]()
-			{ Leave(); } }
+			{
+				Leave();
+			} }
 	};
 	Bindings.Slots["extra_pause"] = ExtraPauseButtons;
 	PauseOverlay = widgets::Overlay::CreateFromMenu(ids::menus::Pause, Bindings);

@@ -13,6 +13,16 @@ namespace
 	constexpr std::string_view LevelIdPrefix = "custom_";
 	constexpr std::string_view CampaignIdPrefix = "campaign_";
 
+	JsonValue FStrings(const TArray<FPersistentString>& InItems)
+	{
+		JsonValue::Array Items;
+		for (const FPersistentString& Item : InItems)
+		{
+			Items.EmplaceBack(Item);
+		}
+		return JsonValue(std::move(Items));
+	}
+
 	JsonValue Strings(const TArray<std::string>& InItems)
 	{
 		JsonValue::Array Items;
@@ -21,6 +31,16 @@ namespace
 			Items.EmplaceBack(Item);
 		}
 		return JsonValue(std::move(Items));
+	}
+
+	TArray<FPersistentString> ReadFStrings(const JsonValue& InArray)
+	{
+		TArray<FPersistentString> Result;
+		for (const JsonValue& Item : InArray.GetArray())
+		{
+			Result.PushBack(Item.AsFString());
+		}
+		return Result;
 	}
 
 	TArray<std::string> ReadStrings(const JsonValue& InArray)
@@ -37,9 +57,14 @@ namespace
 CustomLibrary::CustomLibrary()
 {
 	CampaignDef Default;
-	Default.Id = std::string(DefaultCampaignId);
-	Default.Name = "Custom";
+	Default.Id = FPersistentString(DefaultCampaignId);
+	Default.Name = FPersistentString("Custom");
 	Campaigns.PushBack(Default);
+}
+
+std::string CustomLibrary::LevelFileName(FPersistentString InLevelId)
+{
+	return LevelFileName(InLevelId.View());
 }
 
 std::string CustomLibrary::LevelFileName(const std::string_view InLevelId)
@@ -47,12 +72,15 @@ std::string CustomLibrary::LevelFileName(const std::string_view InLevelId)
 	return "level_" + std::string(InLevelId) + ".json";
 }
 
+bool CustomLibrary::IsValidId(const FPersistentString InId)
+{
+	return IsValidId(InId.View());
+}
+
 bool CustomLibrary::IsValidId(const std::string_view InId)
 {
 	return !InId.empty() && InId.size() <= MaxIdLength && std::all_of(InId.begin(), InId.end(), [](const char InCharacter)
-	{
-		return (InCharacter >= 'a' && InCharacter <= 'z') || (InCharacter >= '0' && InCharacter <= '9') || InCharacter == '_';
-	});
+			   { return (InCharacter >= 'a' && InCharacter <= 'z') || (InCharacter >= '0' && InCharacter <= '9') || InCharacter == '_'; });
 }
 
 bool CustomLibrary::HasLevel(const std::string_view InLevelId) const
@@ -60,15 +88,22 @@ bool CustomLibrary::HasLevel(const std::string_view InLevelId) const
 	return std::find(LevelIds.begin(), LevelIds.end(), InLevelId) != LevelIds.end();
 }
 
+bool CustomLibrary::HasLevel(FPersistentString InLevelId) const
+{
+	return HasLevel(InLevelId.View());
+}
+
 const CampaignDef* CustomLibrary::FindCampaign(const std::string_view InCampaignId) const
 {
-	const auto FoundIt = std::find_if(Campaigns.begin(), Campaigns.end(), [&](const CampaignDef& InCampaign) { return InCampaign.Id == InCampaignId; });
+	const auto FoundIt = std::find_if(Campaigns.begin(), Campaigns.end(), [&](const CampaignDef& InCampaign)
+		{ return InCampaign.Id == InCampaignId; });
 	return FoundIt != Campaigns.end() ? &*FoundIt : nullptr;
 }
 
 CampaignDef* CustomLibrary::FindCampaignMutable(const std::string_view InCampaignId)
 {
-	const auto FoundIt = std::find_if(Campaigns.begin(), Campaigns.end(), [&](const CampaignDef& InCampaign) { return InCampaign.Id == InCampaignId; });
+	const auto FoundIt = std::find_if(Campaigns.begin(), Campaigns.end(), [&](const CampaignDef& InCampaign)
+		{ return InCampaign.Id == InCampaignId; });
 	return FoundIt != Campaigns.end() ? &*FoundIt : nullptr;
 }
 
@@ -84,13 +119,23 @@ std::string CustomLibrary::MakeLevelId() const
 	}
 }
 
+bool CustomLibrary::AddLevelOnly(FPersistentString InLevelId)
+{
+	if (!IsValidId(InLevelId) || HasLevel(InLevelId))
+	{
+		return false;
+	}
+	LevelIds.EmplaceBack(InLevelId);
+	return true;
+}
+
 bool CustomLibrary::AddLevelOnly(const std::string& InLevelId)
 {
 	if (!IsValidId(InLevelId) || HasLevel(InLevelId))
 	{
 		return false;
 	}
-	LevelIds.PushBack(InLevelId);
+	LevelIds.EmplaceBack(InLevelId);
 	return true;
 }
 
@@ -105,7 +150,7 @@ bool CustomLibrary::AddLevel(const std::string& InLevelId, const std::string_vie
 	{
 		Campaign = FindCampaignMutable(DefaultCampaignId);
 	}
-	Campaign->LevelIds.PushBack(InLevelId);
+	Campaign->LevelIds.EmplaceBack(InLevelId);
 	return true;
 }
 
@@ -130,7 +175,7 @@ bool CustomLibrary::RemoveLevel(const std::string_view InLevelId)
 	return true;
 }
 
-std::string CustomLibrary::AddCampaign(const std::string& InName)
+std::string_view CustomLibrary::AddCampaign(const std::string& InName)
 {
 	int Number = 1;
 	while (FindCampaign(std::string(CampaignIdPrefix) + std::to_string(Number)))
@@ -138,10 +183,25 @@ std::string CustomLibrary::AddCampaign(const std::string& InName)
 		++Number;
 	}
 	CampaignDef Campaign;
-	Campaign.Id = std::string(CampaignIdPrefix) + std::to_string(Number);
+	Campaign.Id = FPersistentString(std::string(CampaignIdPrefix) + std::to_string(Number));
+	Campaign.Name = FPersistentString(InName);
+	Campaigns.PushBack(Campaign);
+	return Campaign.Id.View();
+}
+
+std::string_view CustomLibrary::AddCampaign(const FPersistentString& InName)
+{
+	int Number = 1;
+	while (FindCampaign(std::string(CampaignIdPrefix) + std::to_string(Number)))
+	{
+		++Number;
+	}
+	CampaignDef Campaign;
+	FPersistentString Id{ std::string(CampaignIdPrefix) + std::to_string(Number) };
+	Campaign.Id = Id;
 	Campaign.Name = InName;
 	Campaigns.PushBack(Campaign);
-	return Campaign.Id;
+	return Campaign.Id.View();
 }
 
 bool CustomLibrary::RemoveCampaign(const std::string_view InCampaignId)
@@ -150,7 +210,8 @@ bool CustomLibrary::RemoveCampaign(const std::string_view InCampaignId)
 	{
 		return false;
 	}
-	const auto FoundIt = std::find_if(Campaigns.begin(), Campaigns.end(), [&](const CampaignDef& InCampaign) { return InCampaign.Id == InCampaignId; });
+	const auto FoundIt = std::find_if(Campaigns.begin(), Campaigns.end(), [&](const CampaignDef& InCampaign)
+		{ return InCampaign.Id == InCampaignId; });
 	if (FoundIt == Campaigns.end())
 	{
 		return false;
@@ -178,24 +239,24 @@ bool CustomLibrary::AssignLevel(const std::string_view InLevelId, const std::str
 	}
 	if (std::find(Target->LevelIds.begin(), Target->LevelIds.end(), InLevelId) == Target->LevelIds.end())
 	{
-		Target->LevelIds.PushBack(std::string(InLevelId));
+		Target->LevelIds.EmplaceBack(InLevelId);
 	}
 	return true;
 }
 
-bool CustomLibrary::SetCampaignLevels(const std::string_view InCampaignId, const TArray<std::string>& InLevelIds)
+bool CustomLibrary::SetCampaignLevels(const std::string_view InCampaignId, const TArray<FPersistentString>& InLevelIds)
 {
 	CampaignDef* const Campaign = FindCampaignMutable(InCampaignId);
 	if (!Campaign)
 	{
 		return false;
 	}
-	TArray<std::string> Known;
-	for (const std::string& Id : InLevelIds)
+	TArray<FPersistentString> Known;
+	for (const FPersistentString& Id : InLevelIds)
 	{
 		if (HasLevel(Id))
 		{
-			Known.PushBack(Id);
+			Known.EmplaceBack(Id);
 		}
 	}
 	if (Known != Campaign->LevelIds)
@@ -247,13 +308,13 @@ JsonValue CustomLibrary::ToJson() const
 		JsonValue::Object Members;
 		Members.InsertOrAssign("id", JsonValue(Campaign.Id));
 		Members.InsertOrAssign("name", JsonValue(Campaign.Name));
-		Members.InsertOrAssign("levels", Strings(Campaign.LevelIds));
+		Members.InsertOrAssign("levels", FStrings(Campaign.LevelIds));
 		Members.InsertOrAssign("completed", JsonValue(Campaign.CompletedLevels));
 		Members.InsertOrAssign("coins", JsonValue(Campaign.Coins));
 		CampaignItems.EmplaceBack(std::move(Members));
 	}
 	JsonValue::Object Root;
-	Root.InsertOrAssign("levels", Strings(LevelIds));
+	Root.InsertOrAssign("levels", FStrings(LevelIds));
 	Root.InsertOrAssign("campaigns", JsonValue(std::move(CampaignItems)));
 	return JsonValue(std::move(Root));
 }
@@ -265,37 +326,35 @@ bool CustomLibrary::FromJson(const JsonValue& InRoot)
 		return false;
 	}
 	CustomLibrary Result;
-	for (const std::string& Id : ReadStrings(InRoot.Get("levels")))
+	for (const FPersistentString& Id : ReadFStrings(InRoot.Get("levels")))
 	{
 		Result.AddLevelOnly(Id);
 	}
 	for (const JsonValue& Item : InRoot.Get("campaigns").GetArray())
 	{
-		const std::string Id = Item.GetString("id", "");
+		const FPersistentString Id = Item.GetFString("id", "");
 		const bool bIsDefault = Id == DefaultCampaignId;
-		if (!IsValidId(Id) || (Result.FindCampaign(Id) && !bIsDefault))
+		if (!IsValidId(Id) || (Result.FindCampaign(Id.View()) && !bIsDefault))
 		{
 			continue;
 		}
 		if (!bIsDefault)
 		{
 			CampaignDef Campaign;
-			Campaign.Id = Id;
-			Campaign.Name = Item.GetString("name", "");
-			Result.Campaigns.PushBack(Campaign);
+			Campaign.Id = FPersistentString(Id);
+			Campaign.Name = Item.GetFString("name", "");
+			Result.Campaigns.EmplaceBack(Campaign);
 		}
-		Result.SetCampaignLevels(Id, ReadStrings(Item.Get("levels")));
-		Result.SetProgress(Id, Item.GetInt("completed", 0), Item.GetInt("coins", 0));
+		Result.SetCampaignLevels(Id.View(), ReadFStrings(Item.Get("levels")));
+		Result.SetProgress(Id.View(), Item.GetInt("completed", 0), Item.GetInt("coins", 0));
 	}
-	for (const std::string& Id : Result.LevelIds)
+	for (FPersistentString Id : Result.LevelIds)
 	{
 		const bool bInCampaign = std::any_of(Result.Campaigns.begin(), Result.Campaigns.end(), [&](const CampaignDef& InCampaign)
-		{
-			return std::find(InCampaign.LevelIds.begin(), InCampaign.LevelIds.end(), Id) != InCampaign.LevelIds.end();
-		});
+			{ return std::find(InCampaign.LevelIds.begin(), InCampaign.LevelIds.end(), Id) != InCampaign.LevelIds.end(); });
 		if (!bInCampaign)
 		{
-			Result.FindCampaignMutable(DefaultCampaignId)->LevelIds.PushBack(Id);
+			Result.FindCampaignMutable(DefaultCampaignId)->LevelIds.PushBack(FPersistentString(Id));
 		}
 	}
 	*this = std::move(Result);

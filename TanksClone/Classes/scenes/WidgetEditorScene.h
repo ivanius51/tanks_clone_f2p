@@ -62,7 +62,7 @@ private:
 	void AppendRows(const std::string& InFile, int InDepth, const TArray<std::string>& InChain);
 	void BuildSidePanel();
 	void BuildMenuItemPanel();
-	void OpenPicker(const std::string& InTitle, const std::string& InCurrent, const TArray<std::string>& InChoices, bool bInPreview, const TFunction<void(const std::string&), UiCallbackInlineSize>& InApply);
+	void OpenPicker(std::string_view InTitle, std::string_view InCurrent, const TArray<std::string>& InChoices, bool bInPreview, const TFunction<void(const std::string&), UiCallbackInlineSize>& InApply);
 	TArray<std::string> AllStringKeys() const;
 	void ClosePicker();
 	void BuildPicker();
