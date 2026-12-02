@@ -3,6 +3,8 @@
 #include <string>
 
 #include "core/ObjectCast.h"
+#include "game/fx/Effects.h"
+#include "ui/CocosConvert.h"
 
 #include "cocos2d.h"
 
@@ -105,6 +107,35 @@ model::Vec2f CocosObjectVisual::GetSize() const
 model::Vec2f CocosObjectVisual::GetScale() const
 {
 	return Node ? model::Vec2f(Node->getScaleX(), Node->getScaleY()) : model::Vec2f();
+}
+
+bool CocosObjectVisual::HasParent() const
+{
+	return Node && Node->getParent();
+}
+
+void CocosObjectVisual::PlayEffect(const std::string_view InEffectId, const model::Vec2f& InPosition, const model::Vec2f& InShotDirection, const model::EffectStyle& InStyle)
+{
+	if (Node)
+	{
+		effects::Play(InEffectId, Node->getParent(), ToCocos(InPosition), ToCocos(InShotDirection), InStyle);
+	}
+}
+
+void CocosObjectVisual::PlayExplosion(const model::Vec2f& InPosition, const bool bInBig)
+{
+	if (Node)
+	{
+		effects::Explosion(Node->getParent(), ToCocos(InPosition), bInBig);
+	}
+}
+
+void CocosObjectVisual::PlayRepairPulse(const model::Vec2f& InPosition)
+{
+	if (Node)
+	{
+		effects::RepairPulse(Node->getParent(), ToCocos(InPosition));
+	}
 }
 
 bool CocosObjectVisual::IsRunning() const

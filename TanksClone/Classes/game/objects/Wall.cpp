@@ -425,7 +425,7 @@ void Wall::OnKilled()
 		}
 		if (bBreakBlast || IsExplosive())
 		{
-			effects::Explosion(GetEffectsParent(), GetPositionVec2(), IsExplosive());
+			PlayExplosion(GetPosition(), IsExplosive());
 		}
 	}
 	if (CurrentVisualNode && IsExplosive())

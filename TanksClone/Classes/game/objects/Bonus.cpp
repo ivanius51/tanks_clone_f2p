@@ -122,7 +122,7 @@ void Bonus::Update(const float InDelta)
 	GameContext::Get<AudioManager>().Play(ids::sounds::BonusPickup);
 	if (cocos2d::Node* const CurrentVisualNode = GetVisualNode())
 	{
-		effects::Play(PickupEffect, GetEffectsParent(), GetPositionVec2());
+		PlayEffect(PickupEffect, GetPosition());
 	}
 	Destroy();
 }

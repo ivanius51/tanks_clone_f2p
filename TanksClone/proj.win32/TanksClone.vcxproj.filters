@@ -1430,6 +1430,9 @@
     <ClInclude Include="..\Classes\model\render\DepthLookSettings.h">
       <Filter>Classes\model\render</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\model\render\EffectStyle.h">
+      <Filter>Classes\model\render</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\model\render\Gradient.h">
       <Filter>Classes\model\render</Filter>
     </ClInclude>

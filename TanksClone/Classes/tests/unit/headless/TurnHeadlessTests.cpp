@@ -731,6 +731,10 @@ void AddTurnHeadlessTests(TestSuite& InSuite)
 							float GetRotation() const override { return Rotation; }
 model::Vec2f GetSize() const override { return {}; }
 model::Vec2f GetScale() const override { return {}; }
+bool HasParent() const override { return false; }
+void PlayEffect(std::string_view, const model::Vec2f&, const model::Vec2f&, const model::EffectStyle&) override {}
+void PlayExplosion(const model::Vec2f&, bool) override {}
+void PlayRepairPulse(const model::Vec2f&) override {}
 							void SetVisible(const bool) override {}
 							bool IsRunning() const override { return false; }
 							void RemoveFromParentLater() override {}

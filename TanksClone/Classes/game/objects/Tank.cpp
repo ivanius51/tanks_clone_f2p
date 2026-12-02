@@ -438,7 +438,7 @@ bool Tank::CanAutoFire() const
 bool Tank::Fire()
 {
 	auto CurrentVisualNode = GetVisualNode();
-	if (!CurrentVisualNode || !GetEffectsParent() || IsDestroying() || Weapons.IsEmpty() || ReloadTimers[ActiveWeapon] > 0.0f
+	if (!CurrentVisualNode || !HasVisualParent() || IsDestroying() || Weapons.IsEmpty() || ReloadTimers[ActiveWeapon] > 0.0f
 		|| !CanFireActiveWeapon())
 	{
 		return false;
@@ -502,7 +502,7 @@ bool Tank::SpawnVolley(const WeaponDef& InWeapon)
 	{
 		const float Offset = Pellets > 1 ? InWeapon.Spread * (static_cast<float>(Index) / (Pellets - 1) - 0.5f) : 0.0f;
 		Overrides.InsertOrAssign("rotation", model::JsonValue(static_cast<double>(Facing + Offset)));
-		auto CurrentBullet = GameContext::Get<ObjectsFactory>().CreateFromConfig<PhysicsObject>(InWeapon.BulletConfig.View(), GetEffectsParent(), Overrides);
+		auto CurrentBullet = GameContext::Get<ObjectsFactory>().CreateFromConfig<PhysicsObject>(InWeapon.BulletConfig.View(), GetSpawnParent(), Overrides);
 		if (CurrentBullet && HasBounds())
 		{
 			CurrentBullet->SetBounds(GetBounds());
@@ -515,12 +515,12 @@ bool Tank::SpawnVolley(const WeaponDef& InWeapon)
 		Flash.Width = InWeapon.FlashWidth;
 		Flash.Length = InWeapon.FlashLength;
 		Flash.Speed = InWeapon.FlashSpeed;
-		Flash.Tint = view::cocos::ToCocos3B(InWeapon.FlashTint);
+		Flash.Tint = InWeapon.FlashTint;
 		Flash.Effect = InWeapon.FlashEffect;
 		Flash.LightRadius = InWeapon.FlashLightRadius;
 		Flash.LightIntensity = InWeapon.FlashLightIntensity;
 		Flash.bLightColor = InWeapon.bFlashLightColor;
-		Flash.LightColor = view::cocos::ToCocos3B(InWeapon.FlashLightColor);
+		Flash.LightColor = InWeapon.FlashLightColor;
 		Flash.bFlare = InWeapon.bFlashFlare;
 		Flash.Smoke = InWeapon.FlashSmoke;
 		Flash.Delay = InWeapon.FlashSmokeDelay;
@@ -536,7 +536,7 @@ bool Tank::SpawnVolley(const WeaponDef& InWeapon)
 
 bool Tank::FireExtra(const WeaponDef& InWeapon)
 {
-	if (IsDestroying() || !GetVisual() || !GetEffectsParent())
+	if (IsDestroying() || !GetVisual() || !HasVisualParent())
 	{
 		return false;
 	}
@@ -576,7 +576,7 @@ void Tank::UpdateBurst(const float InDelta)
 	{
 		return;
 	}
-	if (BurstWeapon != ActiveWeapon || IsDestroying() || !GetVisual() || !GetEffectsParent())
+	if (BurstWeapon != ActiveWeapon || IsDestroying() || !GetVisual() || !HasVisualParent())
 	{
 		BurstLeft = 0;
 		return;
@@ -1072,7 +1072,7 @@ void Tank::OnKilled()
 	}
 	if (auto CurrentVisualNode = GetVisualNode())
 	{
-		effects::Explosion(GetEffectsParent(), GetPositionVec2(), true);
+		PlayExplosion(GetPosition(), true);
 		GetLook().PlayDestroyed(*this);
 	}
 	GameContext::Get<AudioManager>().Play(ExplodeSound);

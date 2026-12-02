@@ -30,6 +30,10 @@ public:
 	model::Vec2f GetSize() const override;
 	model::Vec2f GetScale() const override;
 	bool IsRunning() const override;
+	bool HasParent() const override;
+	void PlayEffect(std::string_view InEffectId, const model::Vec2f& InPosition, const model::Vec2f& InShotDirection, const model::EffectStyle& InStyle) override;
+	void PlayExplosion(const model::Vec2f& InPosition, bool bInBig) override;
+	void PlayRepairPulse(const model::Vec2f& InPosition) override;
 	void RemoveFromParentLater() override;
 	void ScheduleUpdate(const TFunction<void(float)>& InUpdate) override;
 	void UnscheduleUpdate() override;

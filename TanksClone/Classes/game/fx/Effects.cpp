@@ -12,6 +12,7 @@
 #include "model/render/PointLights.h"
 #include "services/ResourceManager.h"
 #include "services/SpriteLight.h"
+#include "ui/CocosConvert.h"
 #include "ui/RenderOrder.h"
 
 namespace game
@@ -64,7 +65,7 @@ void Play(const std::string_view InEffectId, cocos2d::Node* const InParent, cons
 	CurrentSprite->setPosition(InPosition);
 	const float Scale = Definition->GetValueOr("scale", EffectScale);
 	CurrentSprite->setScale(Scale * InStyle.Width, Scale * InStyle.Length);
-	CurrentSprite->setColor(InStyle.Tint);
+	CurrentSprite->setColor(view::cocos::ToCocos3B(InStyle.Tint));
 	if (Definition->GetValueOr("face_shot", false) && !InShotDirection.isZero())
 	{
 		// The frame flies up; Cocos rotation is clockwise from up, so it turns to fly back against the shot.
@@ -89,7 +90,7 @@ void Play(const std::string_view InEffectId, cocos2d::Node* const InParent, cons
 		Light.Intensity *= InStyle.LightIntensity;
 		if (InStyle.bLightColor)
 		{
-			Light.Tint = model::Color{ InStyle.LightColor.r, InStyle.LightColor.g, InStyle.LightColor.b };
+			Light.Tint = InStyle.LightColor;
 		}
 		AddFlash(Light, *InParent, InPosition);
 	}

@@ -270,6 +270,35 @@ void GameObjectState::SetRotation(const float InRotation)
 	}
 }
 
+bool GameObjectState::HasVisualParent() const
+{
+	return Visual && Visual->HasParent();
+}
+
+void GameObjectState::PlayEffect(const std::string_view InEffectId, const model::Vec2f& InPosition, const model::Vec2f& InShotDirection, const model::EffectStyle& InStyle) const
+{
+	if (Visual)
+	{
+		Visual->PlayEffect(InEffectId, InPosition, InShotDirection, InStyle);
+	}
+}
+
+void GameObjectState::PlayExplosion(const model::Vec2f& InPosition, const bool bInBig) const
+{
+	if (Visual)
+	{
+		Visual->PlayExplosion(InPosition, bInBig);
+	}
+}
+
+void GameObjectState::PlayRepairPulse(const model::Vec2f& InPosition) const
+{
+	if (Visual)
+	{
+		Visual->PlayRepairPulse(InPosition);
+	}
+}
+
 model::Vec2f GameObjectState::GetVisualSize() const
 {
 	return Visual ? Visual->GetSize() : model::Vec2f();

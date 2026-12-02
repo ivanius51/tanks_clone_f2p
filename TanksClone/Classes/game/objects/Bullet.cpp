@@ -228,12 +228,12 @@ void Bullet::Update(const float InDelta)
 	Travelled += InDelta * MoveSpeed;
 	if (!IsInsideBounds(GetCollisionRect()))
 	{
-		effects::Play(EdgeEffect, GetEffectsParent(), End, CurrentDirection);
+		PlayEffect(EdgeEffect, view::cocos::FromCocos(End), view::cocos::FromCocos(CurrentDirection));
 		Destroy();
 	}
 	else if (Range > 0.0f && Travelled >= Range)
 	{
-		effects::Play(FadeEffect, GetEffectsParent(), End);
+		PlayEffect(FadeEffect, view::cocos::FromCocos(End));
 		Destroy();
 	}
 }
@@ -302,12 +302,12 @@ bool Bullet::ResolveClashes(const cocos2d::Vec2& InStart, const cocos2d::Vec2& I
 		Other->ClashHealth = Result.LeftB;
 		if (Other->ClashHealth <= 0)
 		{
-			effects::Play(Other->FadeEffect, Other->GetEffectsParent(), Other->GetPositionVec2());
+			Other->PlayEffect(Other->FadeEffect, Other->GetPosition());
 			Other->Destroy();
 		}
 		if (ClashHealth <= 0)
 		{
-			effects::Play(FadeEffect, GetEffectsParent(), GetPositionVec2());
+			PlayEffect(FadeEffect, GetPosition());
 			Destroy();
 			return true;
 		}
@@ -342,7 +342,7 @@ void Bullet::Land(const cocos2d::Vec2& InDirection)
 	auto CurrentVisualNode = GetVisualNode();
 	CurrentVisualNode->setScale(BaseScale);
 	const cocos2d::Vec2 Center = GetPositionVec2();
-	effects::Explosion(GetEffectsParent(), Center, true);
+	PlayExplosion(view::cocos::FromCocos(Center), true);
 	GameContext::Get<AudioManager>().Play(ids::sounds::HitWall);
 	PhysicsManager& Physics = GameContext::Get<PhysicsManager>();
 	GameContext::Get<PhysicsManager>().SyncBodies();
@@ -399,13 +399,13 @@ void Bullet::Hit(PhysicsObject* const InTarget, const cocos2d::Vec2& InDirection
 	auto CurrentVisualNode = GetVisualNode();
 	if (bExplodesOnHit)
 	{
-		effects::Explosion(GetEffectsParent(), GetPositionVec2(), false);
+		PlayExplosion(GetPosition(), false);
 	}
 
 	const bool bWall = InTarget->GetType() == EObjectType::Wall;
 	if (!bExplodesOnHit && bWall && BouncesLeft > 0)
 	{
-		effects::Play(InTarget->GetHitEffect().View(), GetEffectsParent(), GetImpactPoint(InDirection), InDirection);
+		PlayEffect(InTarget->GetHitEffect().View(), view::cocos::FromCocos(GetImpactPoint(InDirection)), view::cocos::FromCocos(InDirection));
 	}
 
 	const model::ProjectileHitOutcome Outcome = model::ResolveProjectileHit({ bWall ? model::ProjectileTarget::Wall : model::ProjectileTarget::Other, BouncesLeft, GetDamage(), InTarget->GetTeam() == GetTeam(), FriendlyFireShare });
@@ -425,7 +425,7 @@ void Bullet::Hit(PhysicsObject* const InTarget, const cocos2d::Vec2& InDirection
 		const bool bChipped = ChipWalls(InDirection);
 		if (!bExplodesOnHit && !bChipped)
 		{
-			effects::Play(InTarget->GetHitEffect().View(), GetEffectsParent(), GetImpactPoint(InDirection), InDirection);
+			PlayEffect(InTarget->GetHitEffect().View(), view::cocos::FromCocos(GetImpactPoint(InDirection)), view::cocos::FromCocos(InDirection));
 		}
 		GameContext::Get<AudioManager>().Play(bChipped || InTarget->IsDestroyable() ? ids::sounds::HitWall : ids::sounds::HitArmor);
 	}
@@ -447,7 +447,7 @@ void Bullet::Hit(PhysicsObject* const InTarget, const cocos2d::Vec2& InDirection
 		}
 		if (!bExplodesOnHit && !InTarget->IsDestroying())
 		{
-			effects::Play(InTarget->GetHitEffect().View(), GetEffectsParent(), GetImpactPoint(InDirection), InDirection);
+			PlayEffect(InTarget->GetHitEffect().View(), view::cocos::FromCocos(GetImpactPoint(InDirection)), view::cocos::FromCocos(InDirection));
 		}
 	}
 	Destroy();

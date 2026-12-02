@@ -60,6 +60,10 @@ public:
 	void SetPosition(const model::Vec2f& InPosition);
 	virtual float GetRotation() const;
 	model::Vec2f GetVisualSize() const;
+	bool HasVisualParent() const;
+	void PlayEffect(std::string_view InEffectId, const model::Vec2f& InPosition, const model::Vec2f& InShotDirection = model::Vec2f(), const model::EffectStyle& InStyle = model::EffectStyle()) const;
+	void PlayExplosion(const model::Vec2f& InPosition, bool bInBig) const;
+	void PlayRepairPulse(const model::Vec2f& InPosition) const;
 	model::Vec2f GetVisualScale() const;
 	void SetRotation(float InRotation);
 

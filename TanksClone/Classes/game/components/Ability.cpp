@@ -348,7 +348,7 @@ namespace
 			for (const int Index : Picked)
 			{
 				Allies[Index]->Heal(Def.HealAmount);
-				effects::RepairPulse(Allies[Index]->GetEffectsParent(), Allies[Index]->GetPositionVec2());
+				Allies[Index]->PlayRepairPulse(Allies[Index]->GetPosition());
 			}
 			Timer.Start(Now(), Def.Cooldown);
 			GameContext::Get<AudioManager>().Play(Def.ActivateSound);

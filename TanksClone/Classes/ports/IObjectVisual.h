@@ -1,6 +1,9 @@
 #pragma once
 
 #include "model/base/MathTypes.h"
+#include <string_view>
+
+#include "model/render/EffectStyle.h"
 #include "templates/TFunction.h"
 
 namespace game::ports
@@ -20,6 +23,11 @@ public:
 	virtual model::Vec2f GetSize() const = 0;
 	virtual model::Vec2f GetScale() const = 0;
 	virtual bool IsRunning() const = 0;
+	/** True once the visual sits in a layer; effects spawn beside it there. */
+	virtual bool HasParent() const = 0;
+	virtual void PlayEffect(std::string_view InEffectId, const model::Vec2f& InPosition, const model::Vec2f& InShotDirection, const model::EffectStyle& InStyle) = 0;
+	virtual void PlayExplosion(const model::Vec2f& InPosition, bool bInBig) = 0;
+	virtual void PlayRepairPulse(const model::Vec2f& InPosition) = 0;
 	virtual void RemoveFromParentLater() = 0;
 	virtual void ScheduleUpdate(const TFunction<void(float)>& InUpdate) = 0;
 	virtual void UnscheduleUpdate() = 0;

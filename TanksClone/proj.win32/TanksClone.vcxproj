@@ -640,6 +640,7 @@
     <ClInclude Include="..\Classes\model\render\BarMeter.h" />
     <ClInclude Include="..\Classes\model\render\DepthHeights.h" />
     <ClInclude Include="..\Classes\model\render\DepthLookSettings.h" />
+    <ClInclude Include="..\Classes\model\render\EffectStyle.h" />
     <ClInclude Include="..\Classes\model\render\Gradient.h" />
     <ClInclude Include="..\Classes\model\render\GraphicsQuality.h" />
     <ClInclude Include="..\Classes\model\render\MapCamera.h" />
