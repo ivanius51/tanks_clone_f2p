@@ -9,6 +9,7 @@
 #include "model/physics/GridBody.h"
 #include "templates/TContainers.h"
 #include "model/base/MathTypes.h"
+#include "model/base/Scheduler.h"
 
 namespace game::view::cocos
 {
@@ -59,6 +60,8 @@ private:
 	bool EnsureBody() const;
 	void SyncBody() const override;
 	void OnDestroying() override;
+
+	model::FScheduleHandle LifetimeHandle;
 
 	bool Build() override;
 	float GetCellSize() const;

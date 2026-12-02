@@ -66,10 +66,8 @@ void Wall::Configure(const model::JsonValue::Object& InData)
 	const float Lifetime = DataConverter::GetFloat(InData, "lifetime_seconds", 0.0f);
 	if (Lifetime > 0.0f && GetVisual())
 	{
-		GetVisualNode()->runAction(cocos2d::Sequence::create(cocos2d::DelayTime::create(Lifetime),
-			cocos2d::CallFunc::create([this]()
-				{ Destroy(); }),
-			nullptr));
+		LifetimeHandle = GameContext::Get<model::Scheduler>().After(Lifetime, [this]()
+			{ Destroy(); });
 	}
 	Redraw();
 }
@@ -124,6 +122,7 @@ void Wall::UpdateMergeView()
 
 Wall::~Wall()
 {
+	GameContext::Get<model::Scheduler>().Cancel(LifetimeHandle);
 	if (PhysicsBody.IsValid())
 	{
 		GameContext::Get<PhysicsManager>().Forget(PhysicsBody);

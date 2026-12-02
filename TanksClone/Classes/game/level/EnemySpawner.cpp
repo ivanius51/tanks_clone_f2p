@@ -35,6 +35,14 @@ namespace
 	}
 }
 
+EnemySpawner::~EnemySpawner()
+{
+	for (const model::FScheduleHandle Handle : SpawnHandles)
+	{
+		GameContext::Get<model::Scheduler>().Cancel(Handle);
+	}
+}
+
 EnemySpawner::EnemySpawner(cocos2d::Node* const InWorld, const cocos2d::Rect& InBounds, const LevelData& InLevel,
 	const TMap<char, TArray<cocos2d::Vec2>>& InPoints)
 	: World(InWorld)
@@ -182,11 +190,8 @@ void EnemySpawner::TrySpawnNext()
 		++Pending;
 		Reserved.PushBack(Point);
 		effects::SpawnFlash(World, Point);
-		World->runAction(cocos2d::Sequence::create(
-			cocos2d::DelayTime::create(FlashDuration),
-			cocos2d::CallFunc::create([this, Point, EnemyId, CurrentSpawner]()
-				{ FinishSpawn(Point, EnemyId, CurrentSpawner); }),
-			nullptr));
+		SpawnHandles.PushBack(GameContext::Get<model::Scheduler>().After(FlashDuration, [this, Point, EnemyId, CurrentSpawner]()
+			{ FinishSpawn(Point, EnemyId, CurrentSpawner); }));
 		return;
 	}
 }

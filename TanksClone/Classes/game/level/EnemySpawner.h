@@ -7,6 +7,7 @@
 #include "cocos2d.h"
 
 #include "game/level/LevelLoader.h"
+#include "model/base/Scheduler.h"
 #include "templates/TContainers.h"
 #include "templates/TFunction.h"
 
@@ -22,6 +23,7 @@ class Tank;
 class EnemySpawner
 {
 public:
+	~EnemySpawner();
 	EnemySpawner(cocos2d::Node* InWorld, const cocos2d::Rect& InBounds, const LevelData& InLevel,
 		const TMap<char, TArray<cocos2d::Vec2>>& InPoints);
 
@@ -67,6 +69,7 @@ private:
 	TArray<cocos2d::Vec2> Reserved;
 	int Spawned = 0;
 	int Pending = 0;
+	TArray<model::FScheduleHandle> SpawnHandles;
 	float Timer = 0.0f;
 };
 } // namespace game
