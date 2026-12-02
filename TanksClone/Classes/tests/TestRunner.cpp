@@ -34,7 +34,7 @@
 #include "platform/FfmpegFrameSink.h"
 #include "platform/cocos/CocosFrameCapture.h"
 #include "tests/CrashTests.h"
-#include "tests/TileMergeBenchmark.h"
+#include "tests/world/TileMergeBenchmark.h"
 #include "ui/GraphicsBenchmark.h"
 #include "tests/AudioTests.h"
 #include "tests/MenuTests.h"

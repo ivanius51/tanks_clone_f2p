@@ -69,7 +69,7 @@ void $FuncName(TestSuite& InSuite);
 	# 2. Generate <BaseName>.cpp
 	$CppContent = @"
 #include "tests/unit/$BaseName.h"
-#include "tests/unit/UnitTestHelpers.h"
+#include "tests/unit/engine/UnitTestHelpers.h"
 
 $IncludeBlock
 

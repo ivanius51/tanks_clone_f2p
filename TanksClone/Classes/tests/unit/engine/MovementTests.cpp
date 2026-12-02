@@ -1,0 +1,471 @@
+﻿#include "tests/unit/engine/MovementTests.h"
+#include "tests/unit/engine/UnitTestHelpers.h"
+
+#include "ports/ILogSink.h"
+#include <algorithm>
+#include <fstream>
+#include <atomic>
+#include <chrono>
+#include <cmath>
+#include <cstdint>
+#include <filesystem>
+#include <map>
+#include <optional>
+#include <set>
+#include <string>
+#include <string_view>
+#include <tuple>
+#include <thread>
+#include "2d/CCFontAtlas.h"
+#include "2d/CCFontAtlasCache.h"
+#include "ui/CocosConvert.h"
+#include "core/ConfigReader.h"
+#include "core/DataConverter.h"
+#include "core/GameConstants.h"
+#include "core/GameContext.h"
+#include "core/JsonConfigNode.h"
+#include "templates/TContainers.h"
+#include "templates/TFunction.h"
+#include "templates/TFunctionRef.h"
+#include "templates/TManagerSet.h"
+#include "templates/TObjectPool.h"
+#include "templates/TRingBuffer.h"
+#include "templates/TSlotMap.h"
+#include "templates/TStoredString.h"
+#include "templates/TUniquePtr.h"
+#include "templates/TTemplateHelper.h"
+#include "core/ObjectCast.h"
+#include "core/ResourceIds.h"
+#include "templates/TTypeList.h"
+#include "game/GroundShadow.h"
+#include "game/ShadowLayer.h"
+#include "game/ai/AiQueries.h"
+#include "game/ai/AiSettings.h"
+#include "game/ai/AiSettingsLoader.h"
+#include "game/components/Ability.h"
+#include "game/components/Buff.h"
+#include "game/components/Stats.h"
+#include "game/components/StatsLoader.h"
+#include "game/EnemyCatalog.h"
+#include "game/EnemyCatalogLoader.h"
+#include "game/EnemySpawner.h"
+#include "game/LevelDataLoader.h"
+#include "game/LevelLoader.h"
+#include "game/objects/Bullet.h"
+#include "game/objects/Tank.h"
+#include "game/objects/TankLoader.h"
+#include "game/objects/Wall.h"
+#include "game/ObjectsFactory.h"
+#include "game/ResourceManifest.h"
+#include "game/PlayerControls.h"
+#include "game/TankTilt.h"
+#include "model/InputBindings.h"
+#include "model/CloakCycle.h"
+#include "model/CampaignList.h"
+#include "model/CustomLibrary.h"
+#include "model/DamageState.h"
+#include "model/DepthLookSettings.h"
+#include "model/LightControlRules.h"
+#include "model/LightEditorSpawns.h"
+#include "model/LitClassesWriter.h"
+#include "services/DepthLook.h"
+#include "services/SpriteLight.h"
+#include "model/PointLights.h"
+#include "model/GraphicsQuality.h"
+#include "model/GridPath.h"
+#include "model/Animation.h"
+#include "model/BarMeter.h"
+#include "model/HoverBook.h"
+#include "model/MapCamera.h"
+#include "model/VisibilityMap.h"
+#include "model/RichText.h"
+#include "model/MusicDirector.h"
+#include "model/ScriptCamera.h"
+#include "model/ScriptPlayer.h"
+#include "model/BulletClash.h"
+#include "model/AiFeatureSet.h"
+#include "model/AiTactic.h"
+#include "model/CampWatch.h"
+#include "model/AiTactics.h"
+#include "model/ConfigCatalog.h"
+#include "model/Cooldown.h"
+#include "model/Countdown.h"
+#include "model/GameEvents.h"
+#include "model/GameObject.h"
+#include "model/PhysicsObject.h"
+#include "model/Scheduler.h"
+#include "ports/IObjectVisual.h"
+#include "viewmodel/GameObjectState.h"
+#include "model/TimerManager.h"
+#include "templates/TTimeBudget.h"
+#include "model/SimulationClock.h"
+#include "model/DropTimer.h"
+#include "model/WeightedTable.h"
+#include "model/PhaseTracker.h"
+#include "model/LobFlight.h"
+#include "model/RepairPicker.h"
+#include "model/ShotSide.h"
+#include "model/InputContextStack.h"
+#include "platform/cocos/CocosKeyboardInput.h"
+#include "platform/cocos/LegacyProfile.h"
+#include "platform/SplashWindow.h"
+#include "ports/IAudioOutput.h"
+#include "ports/IStorage.h"
+#include "services/ProfileSerializer.h"
+#include "model/EditorLayout.h"
+#include "model/EditorPalette.h"
+#include "model/GroundMap.h"
+#include "model/LevelLegend.h"
+#include "services/ConfigRefs.h"
+#include "services/LevelLegendManager.h"
+#include "model/JsonValue.h"
+#include "model/MathTypes.h"
+#include "model/Random.h"
+#include "model/NodeNavigator.h"
+#include "model/TurnState.h"
+#include "model/ArcTurn.h"
+#include "model/ChargeState.h"
+#include "model/UpgradeTree.h"
+#include "model/AchievementBook.h"
+#include "model/DeathPenalty.h"
+#include "model/DifficultyBook.h"
+#include "model/DropRoller.h"
+#include "model/RefCounted.h"
+#include "platform/AllocationCounter.h"
+#include "model/ResourceStatus.h"
+#include "model/ResourceTable.h"
+#include "model/ScreenLayout.h"
+#include "model/WidgetLayout.h"
+#include "model/TextSize.h"
+#include "model/CellGrid.h"
+#include "model/WorkQueue.h"
+#include "scenes/WidgetEditorScene.h"
+#include "scenes/MenuScene.h"
+#include "scenes/SettingsScene.h"
+#include "services/ResourceHolder.h"
+#include "services/ResourceLoadJob.h"
+#include "services/AudioManager.h"
+#include "services/DisplaySettings.h"
+#include "services/ResourceManager.h"
+#include "ui/LayoutWidget.h"
+#include "ui/WidgetFactory.h"
+#include "viewmodel/MenuEditSession.h"
+#include "viewmodel/ViewDef.h"
+#include "viewmodel/WidgetDef.h"
+#include "viewmodel/WidgetEditSession.h"
+#include "services/GlyphCoverage.h"
+#include "services/ProfileManager.h"
+#include "ui/RenderOrder.h"
+#include "services/StringsManager.h"
+#include "services/UiStyle.h"
+#include "services/UpgradeManager.h"
+#include "services/AchievementManager.h"
+#include "tests/editor/EditorHistoryTests.h"
+#include "tests/world/CollisionTests.h"
+#include "tests/world/TileMergeTests.h"
+#include "tests/editor/EditorLayoutTests.h"
+#include "tests/editor/EditorLibraryTests.h"
+#include "tests/editor/EditorToolsTests.h"
+#include "tests/Showcase.h"
+#include "tests/TestSelection.h"
+#include "ui/Widgets.h"
+
+namespace game::tests
+{
+void AddMovementTests(TestSuite& InSuite)
+{
+	InSuite.Add("Weapons: a held trigger fires the cannon once, until auto-fire is bought for it", [](TestContext& InContext)
+		{
+						Tank* CurrentTank = CreateTankAt(InContext, PlayerTankPath(), cocos2d::Vec2(TileSize * 4.5f, TileSize * 4.5f));
+						if (!CurrentTank || !CurrentTank->SelectWeapon(0))
+						{
+							return;
+						}
+						const int StartAmmo = CurrentTank->GetAmmo();
+						InContext.Expect(!CurrentTank->CanAutoFire(), "the cannon does not auto-fire by default");
+						CurrentTank->OnCommandReceived(GameCommand(ECommandType::StartFiring));
+						Advance(CurrentTank->GetReloadRemaining() * 3.0f);
+						InContext.ExpectEqual(CurrentTank->GetAmmo(), StartAmmo - 1, "one shell for one press");
+						CurrentTank->OnCommandReceived(GameCommand(ECommandType::StopFiring));
+
+						InContext.Expect(CurrentTank->EnableAutoFire("cannon") && CurrentTank->CanAutoFire(), "the upgrade turns auto-fire on");
+						InContext.Expect(!CurrentTank->EnableAutoFire("no_such_gun"), "an unknown weapon is reported"); });
+
+	
+
+	InSuite.Add("Weapons: a held trigger keeps an auto-fire gun firing each time it is ready, until released", [](TestContext& InContext)
+		{
+						Tank* CurrentTank = CreateTankAt(InContext, PlayerTankPath(), cocos2d::Vec2(TileSize * 4.5f, TileSize * 4.5f));
+						if (!CurrentTank)
+						{
+							return;
+						}
+						CurrentTank->EnableAutoFire("cannon");
+						const int StartAmmo = CurrentTank->GetAmmo();
+						CurrentTank->OnCommandReceived(GameCommand(ECommandType::StartFiring));
+						InContext.Expect(CurrentTank->IsTriggerHeld() && CurrentTank->GetAmmo() == StartAmmo - 1, "the first shell leaves at once");
+
+						const float Reload = CurrentTank->GetReloadRemaining();
+						Advance(Reload * 2.5f);
+						InContext.Expect(CurrentTank->GetAmmo() <= StartAmmo - 3, "more shells follow while the trigger is held");
+
+						CurrentTank->OnCommandReceived(GameCommand(ECommandType::StopFiring));
+						const int AfterRelease = CurrentTank->GetAmmo();
+						Advance(Reload * 2.5f);
+						InContext.Expect(!CurrentTank->IsTriggerHeld() && CurrentTank->GetAmmo() == AfterRelease, "no more shots after the release"); });
+
+	InSuite.Add("Movement: two tanks stuck inside each other can drive apart, but not deeper in", [](TestContext& InContext)
+		{
+						const cocos2d::Vec2 Center(TileSize * 4.5f, TileSize * 4.5f);
+						Tank* First = CreateTankAt(InContext, PlayerTankPath(), Center);
+						Tank* Second = CreateTankAt(InContext, "configs/objects/movables/tanks/enemies/Basic.json", Center + cocos2d::Vec2(10.0f, 0.0f));
+						if (!First || !Second)
+						{
+							return;
+						}
+						InContext.Expect(OverlapArea(*First, *Second) > 0.0f, "they overlap at the start");
+						InContext.Expect(First->CanMoveTo(Center - cocos2d::Vec2(8.0f, 0.0f)), "a step away from the other tank is allowed");
+						InContext.Expect(!First->CanMoveTo(Center + cocos2d::Vec2(8.0f, 0.0f)), "a step deeper into it is not");
+
+						Tank* Third = CreateTankAt(InContext, "configs/objects/movables/tanks/enemies/Basic.json", Center - cocos2d::Vec2(TileSize, 0.0f));
+						InContext.Expect(Third && !Third->CanMoveTo(Center - cocos2d::Vec2(TileSize - 16.0f, 0.0f)), "a free tank still cannot drive into another"); });
+
+	InSuite.Add("Movement: tanks inside each other separate by themselves, but not into a wall", [](TestContext& InContext)
+		{
+						const ResourceHolder CurrentTileset({ GameContext::Get<ResourceManifest>().GetTilesetAtlas("field") });
+						const cocos2d::Vec2 Center(TileSize * 4.5f, TileSize * 4.5f);
+						Tank* First = CreateTankAt(InContext, PlayerTankPath(), Center);
+						Tank* Second = CreateTankAt(InContext, PlayerTankPath(), Center);
+						Wall* CurrentWall = CreateWall(InContext, "configs/objects/spawnables/walls/stone.json", Center + cocos2d::Vec2(TileSize, 0.0f));
+						if (!First || !Second || !CurrentWall)
+						{
+							return;
+						}
+						InContext.Expect(OverlapArea(*First, *Second) > 0.0f, "they start on the same spot");
+						Advance(1.0f);
+						InContext.ExpectEqual(OverlapArea(*First, *Second), 0.0f, "they no longer overlap");
+						InContext.Expect(!CurrentWall->Blocks(First->GetCollisionRect()) && !CurrentWall->Blocks(Second->GetCollisionRect()), "none was pushed into the wall"); });
+
+	InSuite.Add("Movement: turning never moves the tank sideways, not even towards the grid", [](TestContext& InContext)
+		{
+						Tank* CurrentTank = CreateTankAt(InContext, PlayerTankPath(), cocos2d::Vec2(TileSize * 4.5f + 20.0f, TileSize * 4.5f));
+						if (!CurrentTank)
+						{
+							return;
+						}
+						CurrentTank->OnCommandReceived(GameCommand(ECommandType::MoveRight));
+						Advance(0.3f);
+						const float StartX = CurrentTank->GetPositionVec2().x;
+
+						CurrentTank->OnCommandReceived(GameCommand(ECommandType::MoveForward));
+						Advance(1.0f);
+						InContext.ExpectNear(CurrentTank->GetPositionVec2().x, StartX, 0.01f, "the same column after the turn and a second of driving");
+						InContext.Expect(CurrentTank->GetPositionVec2().y > TileSize * 5.5f, "it drove ahead");
+						CurrentTank->OnCommandReceived(GameCommand(ECommandType::Stop)); });
+
+	// Stone at columns 3 and 5 of row 6 leaves a one-tile gap at column 4; the tank comes from below.
+	auto GapTest = [](TestContext& InContext, const float InOffset) -> float
+	{
+		const ResourceHolder CurrentTileset({ GameContext::Get<ResourceManifest>().GetTilesetAtlas("field") });
+		CreateWall(InContext, "configs/objects/spawnables/walls/stone.json", cocos2d::Vec2(TileSize * 3.5f, TileSize * 6.5f));
+		CreateWall(InContext, "configs/objects/spawnables/walls/stone.json", cocos2d::Vec2(TileSize * 5.5f, TileSize * 6.5f));
+		Tank* CurrentTank = CreateTankAt(InContext, PlayerTankPath(), cocos2d::Vec2(TileSize * 4.5f + InOffset, TileSize * 4.5f));
+		if (!CurrentTank)
+		{
+			return 0.0f;
+		}
+		CurrentTank->OnCommandReceived(GameCommand(ECommandType::MoveForward));
+		Advance(1.5f);
+		CurrentTank->OnCommandReceived(GameCommand(ECommandType::Stop));
+		return CurrentTank->GetPositionVec2().y;
+	};
+
+	InSuite.Add("Movement: a tank catching the corner of a gap slides into it", [GapTest](TestContext& InContext)
+		{
+						const float Y = GapTest(InContext, 14.0f);
+						InContext.Expect(Y > TileSize * 7.5f, "it got through the one-tile gap (y " + std::to_string(static_cast<int>(Y)) + ")"); });
+
+	InSuite.Add("Movement: a tank mostly against a wall does not slide, it stops", [GapTest](TestContext& InContext)
+		{
+						const float Y = GapTest(InContext, 30.0f);
+						InContext.Expect(Y < TileSize * 6.0f, "it stopped below the wall (y " + std::to_string(static_cast<int>(Y)) + ")"); });
+
+	InSuite.Add("Spawning: an enemy never appears inside another one", [](TestContext& InContext)
+		{
+						LevelData CurrentLevel = LevelLoader::CreateEmpty();
+						CurrentLevel.Rows[GridRows - 1][0] = tiles::PlayerSpawn;
+						CurrentLevel.Rows[0][0] = tiles::EnemySpawn;
+						CurrentLevel.EnemyIds = { FPersistentString{ "Heavy" } };
+						Wave CurrentWave;
+						CurrentWave.Delay = 0.0f;
+						CurrentWave.Interval = 0.0f;
+						CurrentWave.MaxAlive = 3;
+						CurrentWave.Entries.PushBack({ tiles::EnemySpawn, 3 });
+						CurrentLevel.Waves.PushBack(CurrentWave);
+
+						const cocos2d::Vec2 Point(TileSize / 2, (GridRows - 0.5f) * TileSize);
+						EnemySpawner CurrentSpawner(GetSandbox(InContext), cocos2d::Rect(0, 0, GridColumns * TileSize, GridRows * TileSize), CurrentLevel, { { tiles::EnemySpawn,{ Point } } });
+						TArray<Tank*> CurrentEnemies;
+						CurrentSpawner.OnSpawned = [&CurrentEnemies](Tank& InTank) { CurrentEnemies.PushBack(&InTank); };
+						for (int CurrentFrame = 0; CurrentFrame < 60; ++CurrentFrame)
+						{
+							CurrentSpawner.Update(FrameTime);
+							Advance(FrameTime);
+						}
+
+						for (size_t Index = 0; Index < CurrentEnemies.Size(); ++Index)
+						{
+							for (size_t InnerIndex = Index + 1; InnerIndex < CurrentEnemies.Size(); ++InnerIndex)
+							{
+								InContext.Expect(OverlapArea(*CurrentEnemies[Index], *CurrentEnemies[InnerIndex]) <= 0.0f, "enemies " + std::to_string(Index) + " and " + std::to_string(InnerIndex) + " do not overlap");
+							}
+						}
+						InContext.Expect(!CurrentEnemies.IsEmpty(), "an enemy appeared");
+						InContext.Note(std::to_string(CurrentEnemies.Size()) + " enemies appeared in one second from one point");
+						// Spawn flashes still running would call the spawner after this test.
+						GetSandbox(InContext)->stopAllActions(); });
+
+	
+
+	
+
+	
+
+	
+
+	
+
+	InSuite.Add("Display: HD textures map to their folder", [](TestContext& InContext)
+		{
+						const TextureQualityConfig& Config = GetTextureQualityConfig();
+						InContext.Expect(Config.HdScale > 1.0f, "the HD set is bigger");
+						InContext.ExpectEqual(MapAtlasPath("textures/player.plist", false, Config), std::string("textures/player.plist"), "SD keeps the path");
+						InContext.ExpectEqual(MapAtlasPath("textures/enemies/Basic.plist", true, Config), Config.HdFolder + "enemies/Basic.plist", "HD maps the path");
+						InContext.ExpectEqual(MapAtlasPath("other/x.plist", true, Config), std::string("other/x.plist"), "a path outside the SD folder is kept");
+						for (const std::string& Atlas : GameContext::Get<ResourceManifest>().GetGlobalAtlases())
+						{
+							InContext.Expect(cocos2d::FileUtils::getInstance()->isFileExist(MapAtlasPath(PathOf(model::ResourceId(Atlas), model::ResourceKind::Atlas), true, Config)), "an HD atlas for " + Atlas);
+						} });
+
+	InSuite.Add("Display: switching HD and SD reloads the atlases, sprites keep their size", [](TestContext& InContext)
+		{
+						const bool bWasHd = IsHdTextures();
+						const std::string Atlas = "atlas.player";
+						const std::string AtlasFile = "textures/player.plist";
+						const std::string Frame = "player_tank";
+
+						ApplyHdTextures(false);
+						InContext.ExpectNear(cocos2d::Director::getInstance()->getContentScaleFactor(), GetTextureQualityConfig().ContentScale, 0.001f, "SD: content scale stays fixed");
+						InContext.ExpectEqual(GameContext::Get<ResourceManager>().GetAtlasLoadedPath(Atlas), AtlasFile, "SD atlas loaded");
+						cocos2d::SpriteFrame* SdFrame = cocos2d::SpriteFrameCache::getInstance()->getSpriteFrameByName(Frame);
+						InContext.Expect(SdFrame != nullptr, "SD frame");
+						const cocos2d::Size SdSize = SdFrame ? SdFrame->getOriginalSize() : cocos2d::Size::ZERO;
+
+						ApplyHdTextures(true);
+						const TextureQualityConfig& Config = GetTextureQualityConfig();
+						InContext.ExpectNear(cocos2d::Director::getInstance()->getContentScaleFactor(), Config.ContentScale, 0.001f, "HD: content scale stays fixed");
+						InContext.ExpectEqual(GameContext::Get<ResourceManager>().GetAtlasLoadedPath(Atlas), MapAtlasPath(AtlasFile, true, Config), "HD atlas loaded");
+						cocos2d::SpriteFrame* HdFrame = cocos2d::SpriteFrameCache::getInstance()->getSpriteFrameByName(Frame);
+						InContext.Expect(HdFrame != nullptr, "HD frame");
+						if (HdFrame)
+						{
+							InContext.ExpectNear(HdFrame->getOriginalSize().width, SdSize.width, 0.5f, "same width in points");
+							InContext.ExpectNear(HdFrame->getOriginalSize().height, SdSize.height, 0.5f, "same height in points");
+							InContext.ExpectNear(HdFrame->getOriginalSizeInPixels().width, SdSize.width * Config.HdScale, 0.5f, "more pixels");
+						}
+						ApplyHdTextures(bWasHd); });
+
+	
+
+	InSuite.Add("Display: SD textures are enlarged to the content scale with the same size in points", [](TestContext& InContext)
+		{
+						const ETextureQuality WasQuality = GetTextureQuality();
+						const std::string Frame = "player_tank";
+						ApplyTextureQuality(ETextureQuality::Hd);
+						cocos2d::SpriteFrame* HdFrame = cocos2d::SpriteFrameCache::getInstance()->getSpriteFrameByName(Frame);
+						const cocos2d::Size HdSize = HdFrame ? HdFrame->getOriginalSize() : cocos2d::Size::ZERO;
+						ApplyTextureQuality(ETextureQuality::Sd);
+						const TextureQualityConfig& Config = GetTextureQualityConfig();
+						InContext.ExpectNear(cocos2d::Director::getInstance()->getContentScaleFactor(), Config.ContentScale, 0.001f, "content scale stays fixed");
+						cocos2d::SpriteFrame* SdFrame = cocos2d::SpriteFrameCache::getInstance()->getSpriteFrameByName(Frame);
+						InContext.Expect(SdFrame != nullptr, "SD frame");
+						if (SdFrame)
+						{
+							InContext.ExpectNear(SdFrame->getOriginalSize().width, HdSize.width, 0.5f, "same width in points");
+							InContext.ExpectNear(SdFrame->getOriginalSizeInPixels().width, HdSize.width * Config.ContentScale, 0.5f, "pixels match the content scale");
+						}
+						ApplyTextureQuality(WasQuality); });
+
+	InSuite.Add("Display: switching SD, HD and SD keeps label font atlases valid", [](TestContext& InContext)
+		{
+						const bool bWasHd = IsHdTextures();
+						ApplyHdTextures(false);
+						constexpr float DesignFontSize = 24.0f;
+						cocos2d::TTFConfig FontConfig(PathOf(ids::fonts::Plain, model::ResourceKind::Font).c_str(), DesignFontSize * view::cocos::widgets::GetUiScale());
+						cocos2d::Label* MenuLabel = view::cocos::widgets::CreateLabel("Continue", DesignFontSize, cocos2d::Color3B::WHITE, false);
+						cocos2d::Director::getInstance()->getRunningScene()->addChild(MenuLabel);
+						const cocos2d::Size SdSize = MenuLabel->getContentSize();
+						float SdLineHeight = 0.0f;
+
+						const auto CheckAtlas = [&](const std::string_view InStep)
+							{
+								const float Scale = cocos2d::Director::getInstance()->getContentScaleFactor();
+								// The cache lends the atlas without a reference: releasing it here would free it under the label.
+								cocos2d::FontAtlas* Atlas = cocos2d::FontAtlasCache::getFontAtlasTTF(&FontConfig);
+								InContext.Expect(Atlas != nullptr, std::string(InStep) + ": atlas exists");
+								InContext.Expect(MenuLabel->getFontAtlas() == Atlas, std::string(InStep) + ": the label uses the cached atlas");
+								if (Atlas)
+								{
+									const float LineHeightInPoints = Atlas->getLineHeight() / Scale;
+									if (SdLineHeight == 0.0f)
+									{
+										SdLineHeight = LineHeightInPoints;
+									}
+									InContext.ExpectNear(LineHeightInPoints, SdLineHeight, 1.5f, std::string(InStep) + ": glyphs rasterized at the content scale");
+								}
+								MenuLabel->setString("Continue!");
+								MenuLabel->setString("Continue");
+								MenuLabel->updateContent();
+								InContext.Expect(Atlas != nullptr && Atlas->getTexture(0) != nullptr, std::string(InStep) + ": atlas has a texture");
+								InContext.ExpectNear(MenuLabel->getContentSize().width, SdSize.width, 2.0f, std::string(InStep) + ": label keeps its width");
+								InContext.ExpectNear(MenuLabel->getContentSize().height, SdSize.height, 2.0f, std::string(InStep) + ": label keeps its height");
+							};
+
+						CheckAtlas("SD");
+						ApplyHdTextures(true);
+						CheckAtlas("HD");
+						ApplyHdTextures(false);
+						CheckAtlas("SD again");
+						MenuLabel->removeFromParent();
+						ApplyHdTextures(bWasHd); });
+
+	InSuite.Add("Display: smoothing, vertical sync and the volume apply at once", [](TestContext& InContext)
+		{
+						GameContext::Get<ResourceManager>().SetSmoothPixels(true);
+						InContext.Expect(GameContext::Get<ResourceManager>().IsSmoothPixels(), "smooth pixels");
+						GameContext::Get<ResourceManager>().SetSmoothPixels(false);
+						InContext.Expect(!GameContext::Get<ResourceManager>().IsSmoothPixels(), "sharp pixels again");
+
+						const bool bVsync = IsVerticalSyncEnabled();
+						SetVerticalSyncEnabled(true);
+						InContext.Expect(GetVerticalSyncInterval() != 0, "the driver has vertical sync on");
+						SetVerticalSyncEnabled(false);
+						InContext.Expect(GetVerticalSyncInterval() <= 0, "and off");
+						SetVerticalSyncEnabled(bVsync);
+
+						const float CurrentVolume = GameContext::Get<AudioManager>().GetVolume();
+						GameContext::Get<AudioManager>().SetVolume(0.4f);
+						InContext.ExpectNear(GameContext::Get<AudioManager>().GetVolume(), 0.4f, 0.001f, "the effects volume");
+						GameContext::Get<AudioManager>().SetVolume(CurrentVolume); });
+
+	InSuite.Add("Display: a level's frame rate limit is applied, menus run at 60", [](TestContext& InContext)
+		{
+						auto DirectorInstance = cocos2d::Director::getInstance();
+						ApplyFpsLimit(30);
+						InContext.ExpectNear(static_cast<float>(DirectorInstance->getAnimationInterval()), 1.0f / 30.0f, 0.0001f, "30 FPS");
+						ApplyFpsLimit(0);
+						InContext.Expect(DirectorInstance->getAnimationInterval() < 1.0 / 500.0, "unlimited");
+						ApplyMenuFrameRate();
+						InContext.ExpectNear(static_cast<float>(DirectorInstance->getAnimationInterval()), 1.0f / MenuFps, 0.0001f, "the menu rate"); });
+}
+} // namespace game::tests
