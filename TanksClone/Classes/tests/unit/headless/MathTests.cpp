@@ -4,9 +4,9 @@
 #include <string>
 
 #include "core/JsonConfigNode.h"
-#include "model/JsonValue.h"
-#include "model/MathTypes.h"
-#include "model/Random.h"
+#include "model/base/JsonValue.h"
+#include "model/base/MathTypes.h"
+#include "model/base/Random.h"
 #include "templates/TContainers.h"
 #include "templates/TStoredString.h"
 #include "tests/framework/TestFramework.h"

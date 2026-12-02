@@ -7,8 +7,8 @@
 
 #include "cocos2d.h"
 
-#include "model/Animation.h"
-#include "model/BarMeter.h"
+#include "model/render/Animation.h"
+#include "model/render/BarMeter.h"
 #include "templates/TContainers.h"
 #include "templates/TFunction.h"
 #include "viewmodel/WidgetDef.h"

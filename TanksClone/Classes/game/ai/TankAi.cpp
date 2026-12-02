@@ -13,11 +13,11 @@
 #include "game/objects/Bullet.h"
 #include "game/objects/Tank.h"
 #include "game/objects/Wall.h"
-#include "model/AiTactics.h"
+#include "model/ai/AiTactics.h"
 #include "ui/CocosConvert.h"
-#include "model/Random.h"
+#include "model/base/Random.h"
 #include "templates/TContainers.h"
-#include "model/MathTypes.h"
+#include "model/base/MathTypes.h"
 #include "ui/CocosConvert.h"
 
 namespace game

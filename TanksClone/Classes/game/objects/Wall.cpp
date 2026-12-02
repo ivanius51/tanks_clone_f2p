@@ -8,7 +8,7 @@
 #include "core/GameContext.h"
 #include "core/ObjectCast.h"
 #include "core/ResourceIds.h"
-#include "game/Effects.h"
+#include "game/fx/Effects.h"
 #include "game/EventReport.h"
 #include "game/ObjectsFactory.h"
 #include "game/objects/Tank.h"

@@ -1,8 +1,8 @@
 #include "game/EventReport.h"
 
 #include "core/GameContext.h"
-#include "model/GameEvents.h"
-#include "model/SimulationClock.h"
+#include "model/combat/GameEvents.h"
+#include "model/base/SimulationClock.h"
 
 namespace game::events
 {

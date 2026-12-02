@@ -4,7 +4,7 @@
 #include <string_view>
 
 #include "templates/TTemplateHelper.h"
-#include "model/AchievementBook.h"
+#include "model/progression/AchievementBook.h"
 #include "templates/TContainers.h"
 
 namespace game

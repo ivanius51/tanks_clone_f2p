@@ -1,6 +1,6 @@
 #pragma once
 
-#include "model/AiFeatureSet.h"
+#include "model/ai/AiFeatureSet.h"
 
 namespace game
 {

@@ -1,6 +1,6 @@
 #include "services/GlyphCoverage.h"
 
-#include "model/Log.h"
+#include "model/base/Log.h"
 #include "templates/TContainers.h"
 
 #include "cocos2d.h"
@@ -9,7 +9,7 @@
 
 #include "core/GameContext.h"
 #include "core/ResourceIds.h"
-#include "model/ResourceId.h"
+#include "model/base/ResourceId.h"
 #include "services/ResourceManager.h"
 #include "services/StringsManager.h"
 

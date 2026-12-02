@@ -2,7 +2,7 @@
 
 #include <string>
 
-#include "model/ConfigNode.h"
+#include "model/base/ConfigNode.h"
 #include "services/ProfileManager.h"
 
 namespace game

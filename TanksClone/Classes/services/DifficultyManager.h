@@ -1,6 +1,6 @@
 #pragma once
 
-#include "model/DifficultyBook.h"
+#include "model/progression/DifficultyBook.h"
 
 namespace game
 {

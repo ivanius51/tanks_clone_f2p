@@ -5,8 +5,8 @@
 #include "cocos2d.h"
 
 #include "core/GameSession.h"
-#include "model/InputTypes.h"
-#include "model/ScreenLayout.h"
+#include "model/input/InputTypes.h"
+#include "model/render/ScreenLayout.h"
 #include "templates/TContainers.h"
 
 namespace game

@@ -2,9 +2,9 @@
 
 #include <string>
 
-#include "model/ConfigNode.h"
-#include "model/MathTypes.h"
-#include "model/ScreenLayout.h"
+#include "model/base/ConfigNode.h"
+#include "model/base/MathTypes.h"
+#include "model/render/ScreenLayout.h"
 #include "templates/TContainers.h"
 
 namespace game::viewmodel

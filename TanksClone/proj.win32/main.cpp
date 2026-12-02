@@ -2,7 +2,7 @@
 #include "AppDelegate.h"
 #include "cocos2d.h"
 #include "core/GameContext.h"
-#include "model/Log.h"
+#include "model/base/Log.h"
 #include "platform/CrashReporter.h"
 #include "platform/FileLogSink.h"
 #include "tests/CrashTests.h"

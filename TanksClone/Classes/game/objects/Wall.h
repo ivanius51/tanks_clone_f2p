@@ -5,10 +5,10 @@
 #include "2d/CCSprite.h"
 #include "game/PhysicsManager.h"
 #include "game/objects/PhysicsObject.h"
-#include "model/TileMergeSettings.h"
-#include "model/GridBody.h"
+#include "model/tilemerge/TileMergeSettings.h"
+#include "model/physics/GridBody.h"
 #include "templates/TContainers.h"
-#include "model/MathTypes.h"
+#include "model/base/MathTypes.h"
 
 namespace game::view::cocos
 {

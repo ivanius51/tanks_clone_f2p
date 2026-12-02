@@ -1,10 +1,10 @@
 #pragma once
 
 #include "game/objects/GameObject.h"
-#include "model/PhysicsObject.h"
-#include "model/PhysicsTypes.h"
+#include "model/physics/PhysicsObject.h"
+#include "model/physics/PhysicsTypes.h"
 #include "templates/TRefCountedHandle.h"
-#include "model/MathTypes.h"
+#include "model/base/MathTypes.h"
 
 namespace game
 {

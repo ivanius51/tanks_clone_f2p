@@ -4,7 +4,7 @@
 
 #include "cocos2d.h"
 
-#include "model/LevelLegend.h"
+#include "model/editor/LevelLegend.h"
 #include "templates/TContainers.h"
 
 namespace game::view::cocos

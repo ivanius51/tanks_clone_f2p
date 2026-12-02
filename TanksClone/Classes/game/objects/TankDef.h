@@ -5,8 +5,8 @@
 #include "core/ObjectEnums.h"
 #include "game/components/Ability.h"
 #include "game/components/Weapon.h"
-#include "model/AiFeatureSet.h"
-#include "model/ResourceId.h"
+#include "model/ai/AiFeatureSet.h"
+#include "model/base/ResourceId.h"
 #include "templates/TStoredString.h"
 #include "templates/TContainers.h"
 

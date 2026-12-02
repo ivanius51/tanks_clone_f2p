@@ -10,8 +10,8 @@
 
 #include "cocos2d.h"
 
-#include "model/Log.h"
-#include "model/RefCounted.h"
+#include "model/base/Log.h"
+#include "model/base/RefCounted.h"
 #include "services/DisplaySettings.h"
 #include "templates/TStoredString.h"
 #include "templates/TContainers.h"

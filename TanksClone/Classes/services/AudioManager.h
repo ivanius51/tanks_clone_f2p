@@ -1,7 +1,7 @@
 #pragma once
 
 
-#include "model/ResourceId.h"
+#include "model/base/ResourceId.h"
 #include "ports/IAudioOutput.h"
 #include "services/ResourceManager.h"
 #include "templates/TContainers.h"

@@ -1,8 +1,8 @@
 #include "tests/editor/EditorLayoutTests.h"
 
 
-#include "model/EditorLayout.h"
-#include "model/MapViewport.h"
+#include "model/editor/EditorLayout.h"
+#include "model/render/MapViewport.h"
 #include "templates/TContainers.h"
 
 namespace game

@@ -4,7 +4,7 @@
 
 #include "game/PhysicsManager.h"
 #include "game/objects/PhysicsObject.h"
-#include "model/LobFlight.h"
+#include "model/combat/LobFlight.h"
 
 namespace game
 {

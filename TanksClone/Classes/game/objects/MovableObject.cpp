@@ -7,8 +7,8 @@
 #include "core/GameConstants.h"
 #include "core/GameContext.h"
 #include "game/ObjectsFactory.h"
-#include "model/Collision.h"
-#include "model/TurnState.h"
+#include "model/physics/Collision.h"
+#include "model/combat/TurnState.h"
 #include "ui/CocosConvert.h"
 
 namespace game

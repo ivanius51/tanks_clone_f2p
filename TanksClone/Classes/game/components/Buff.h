@@ -5,8 +5,8 @@
 #include <string_view>
 
 #include "game/components/Stats.h"
-#include "model/ConfigCatalog.h"
-#include "model/MathTypes.h"
+#include "model/base/ConfigCatalog.h"
+#include "model/base/MathTypes.h"
 #include "templates/TContainers.h"
 
 namespace game

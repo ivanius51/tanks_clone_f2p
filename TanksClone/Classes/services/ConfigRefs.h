@@ -3,8 +3,8 @@
 #include <string>
 #include <string_view>
 
-#include "model/ConfigNode.h"
-#include "model/ResourceId.h"
+#include "model/base/ConfigNode.h"
+#include "model/base/ResourceId.h"
 #include "templates/TStoredString.h"
 #include "templates/TContainers.h"
 #include "templates/TStoredString.h"

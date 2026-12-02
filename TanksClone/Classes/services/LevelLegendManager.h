@@ -1,6 +1,6 @@
 #pragma once
 
-#include "model/LevelLegend.h"
+#include "model/editor/LevelLegend.h"
 
 namespace game
 {

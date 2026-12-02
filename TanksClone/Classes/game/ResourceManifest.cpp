@@ -6,9 +6,9 @@
 #include "core/GameConstants.h"
 #include "core/GameContext.h"
 #include "core/ResourceIds.h"
-#include "game/EnemyCatalog.h"
+#include "game/level/EnemyCatalog.h"
 #include "game/objects/TankLoader.h"
-#include "model/ConfigNode.h"
+#include "model/base/ConfigNode.h"
 #include "services/ResourceManager.h"
 #include "templates/TContainers.h"
 

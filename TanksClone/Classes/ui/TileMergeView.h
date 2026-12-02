@@ -2,11 +2,11 @@
 
 #include "cocos2d.h"
 
-#include "model/IMergeBaker.h"
-#include "model/TileMergeBaker.h"
-#include "model/RefCounted.h"
-#include "model/TileMergeField.h"
-#include "model/WorkQueue.h"
+#include "model/tilemerge/IMergeBaker.h"
+#include "model/tilemerge/TileMergeBaker.h"
+#include "model/base/RefCounted.h"
+#include "model/tilemerge/TileMergeField.h"
+#include "model/base/WorkQueue.h"
 #include "templates/TContainers.h"
 #include "templates/TUniquePtr.h"
 #include "ui/TileMergeGpu.h"

@@ -6,8 +6,8 @@
 #include "cocos2d.h"
 
 #include "core/JsonConfigNode.h"
-#include "model/JsonValue.h"
-#include "model/Log.h"
+#include "model/base/JsonValue.h"
+#include "model/base/Log.h"
 #include "templates/TContainers.h"
 #include "core/GameConstants.h"
 #include "core/GameContext.h"

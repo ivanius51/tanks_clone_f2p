@@ -8,8 +8,8 @@
 #include "game/objects/Tank.h"
 #include "game/objects/Wall.h"
 #include "game/ObjectsFactory.h"
-#include "model/GridPath.h"
-#include "model/Random.h"
+#include "model/physics/GridPath.h"
+#include "model/base/Random.h"
 #include "templates/TContainers.h"
 #include "ui/CocosConvert.h"
 

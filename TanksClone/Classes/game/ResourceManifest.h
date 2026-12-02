@@ -3,7 +3,7 @@
 #include <map>
 #include <string>
 
-#include "game/LevelLoader.h"
+#include "game/level/LevelLoader.h"
 #include "services/ResourceSet.h"
 #include "templates/TContainers.h"
 

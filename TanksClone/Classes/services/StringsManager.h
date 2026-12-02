@@ -5,7 +5,7 @@
 #include <string_view>
 
 #include "core/ObjectTypes.h"
-#include "model/ConfigNode.h"
+#include "model/base/ConfigNode.h"
 #include "templates/TContainers.h"
 #include "templates/TStoredString.h"
 

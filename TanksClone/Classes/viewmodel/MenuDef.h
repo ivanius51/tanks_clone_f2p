@@ -2,8 +2,8 @@
 
 #include <string>
 
-#include "model/ConfigNode.h"
-#include "model/JsonValue.h"
+#include "model/base/ConfigNode.h"
+#include "model/base/JsonValue.h"
 #include "templates/TContainers.h"
 
 namespace game::viewmodel

@@ -13,7 +13,7 @@
 #include "templates/TContainers.h"
 
 #include "core/GameContext.h"
-#include "model/TimerManager.h"
+#include "model/base/TimerManager.h"
 
 #if defined(_WIN32)
 #include <windows.h>

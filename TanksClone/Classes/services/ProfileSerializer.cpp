@@ -2,9 +2,9 @@
 
 #include <algorithm>
 
-#include "model/GraphicsQuality.h"
-#include "model/JsonValue.h"
-#include "model/TextSize.h"
+#include "model/render/GraphicsQuality.h"
+#include "model/base/JsonValue.h"
+#include "model/render/TextSize.h"
 #include "services/DisplaySettings.h"
 
 namespace game

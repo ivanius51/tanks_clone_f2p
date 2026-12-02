@@ -2,10 +2,10 @@
 
 #include "core/ObjectEnums.h"
 #include "game/ai/AiSettings.h"
-#include "model/AiFeatureSet.h"
-#include "model/AiTactic.h"
-#include "model/CampWatch.h"
-#include "model/MathTypes.h"
+#include "model/ai/AiFeatureSet.h"
+#include "model/ai/AiTactic.h"
+#include "model/ai/CampWatch.h"
+#include "model/base/MathTypes.h"
 
 namespace game
 {

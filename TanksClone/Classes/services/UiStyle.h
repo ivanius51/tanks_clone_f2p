@@ -4,7 +4,7 @@
 #include <string>
 #include <string_view>
 
-#include "model/Animation.h"
+#include "model/render/Animation.h"
 #include "templates/TContainers.h"
 #include "viewmodel/EditorStyle.h"
 #include "viewmodel/HudLayout.h"

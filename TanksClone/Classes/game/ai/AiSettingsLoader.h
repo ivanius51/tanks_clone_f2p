@@ -2,7 +2,7 @@
 
 #include "core/ObjectEnums.h"
 #include "game/ai/AiSettings.h"
-#include "model/ConfigNode.h"
+#include "model/base/ConfigNode.h"
 
 namespace game
 {

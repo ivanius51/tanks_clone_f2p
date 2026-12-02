@@ -4,13 +4,13 @@
 
 #include "core/GameContext.h"
 #include "core/JsonConfigNode.h"
-#include "model/Log.h"
+#include "model/base/Log.h"
 #include "ports/IStorage.h"
 #include "services/AudioManager.h"
 #include "services/MusicManager.h"
 #include "services/ProfileSerializer.h"
 #include "services/ResourceManager.h"
-#include "model/TextSize.h"
+#include "model/render/TextSize.h"
 #include "services/DisplaySettings.h"
 
 namespace game

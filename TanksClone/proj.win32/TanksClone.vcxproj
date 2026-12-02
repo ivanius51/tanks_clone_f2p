@@ -222,21 +222,11 @@
     <ClCompile Include="..\Classes\game\ai\AiSettingsLoader.cpp" />
     <ClCompile Include="..\Classes\game\ai\PlayerBot.cpp" />
     <ClCompile Include="..\Classes\game\ai\TankAi.cpp" />
-    <ClCompile Include="..\Classes\game\CommandsManager.cpp" />
     <ClCompile Include="..\Classes\game\components\Ability.cpp" />
     <ClCompile Include="..\Classes\game\components\Buff.cpp" />
     <ClCompile Include="..\Classes\game\components\Stats.cpp" />
     <ClCompile Include="..\Classes\game\components\StatsLoader.cpp" />
-    <ClCompile Include="..\Classes\game\Effects.cpp" />
-    <ClCompile Include="..\Classes\game\EnemyCatalog.cpp" />
-    <ClCompile Include="..\Classes\game\EnemyCatalogLoader.cpp" />
-    <ClCompile Include="..\Classes\game\EnemySpawner.cpp" />
     <ClCompile Include="..\Classes\game\EventReport.cpp" />
-    <ClCompile Include="..\Classes\game\GameCommand.cpp" />
-    <ClCompile Include="..\Classes\game\GradeLayer.cpp" />
-    <ClCompile Include="..\Classes\game\GroundShadow.cpp" />
-    <ClCompile Include="..\Classes\game\LevelDataLoader.cpp" />
-    <ClCompile Include="..\Classes\game\LevelLoader.cpp" />
     <ClCompile Include="..\Classes\game\objects\Bonus.cpp" />
     <ClCompile Include="..\Classes\game\objects\Bullet.cpp" />
     <ClCompile Include="..\Classes\game\objects\GameObject.cpp" />
@@ -247,315 +237,8 @@
     <ClCompile Include="..\Classes\game\objects\Wall.cpp" />
     <ClCompile Include="..\Classes\game\ObjectsFactory.cpp" />
     <ClCompile Include="..\Classes\game\PhysicsManager.cpp" />
-    <ClCompile Include="..\Classes\game\PlayerControls.cpp" />
-    <ClCompile Include="..\Classes\game\PlayerInputController.cpp" />
     <ClCompile Include="..\Classes\game\ResourceManifest.cpp" />
-    <ClCompile Include="..\Classes\game\SceneScript.cpp" />
-    <ClCompile Include="..\Classes\game\ShadowLayer.cpp" />
-    <ClCompile Include="..\Classes\game\TankLook.cpp" />
     <ClCompile Include="..\Classes\game\TankStateScript.cpp" />
-    <ClCompile Include="..\Classes\game\TankTilt.cpp" />
-    <ClCompile Include="..\Classes\model\AchievementBook.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-      <ForcedIncludeFiles />
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\AiFeatureSet.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-      <ForcedIncludeFiles />
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\AiTactic.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-      <ForcedIncludeFiles />
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\AiTactics.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-      <ForcedIncludeFiles />
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\Animation.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-      <ForcedIncludeFiles />
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\ArcTurn.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-      <ForcedIncludeFiles />
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\BarMeter.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-      <ForcedIncludeFiles />
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\BulletClash.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-      <ForcedIncludeFiles />
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\CampaignList.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-      <ForcedIncludeFiles />
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\CampWatch.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-      <ForcedIncludeFiles />
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\CellGrid.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-      <ForcedIncludeFiles />
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\ChargeState.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-      <ForcedIncludeFiles />
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\CloakCycle.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-      <ForcedIncludeFiles />
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\Collision.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-      <ForcedIncludeFiles />
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\CustomLibrary.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-      <ForcedIncludeFiles />
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\DamageState.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-      <ForcedIncludeFiles />
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\DeathPenalty.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-      <ForcedIncludeFiles />
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\DepthHeights.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\DepthLookSettings.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\DifficultyBook.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-      <ForcedIncludeFiles />
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\DropRoller.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-      <ForcedIncludeFiles />
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\DropTimer.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-      <ForcedIncludeFiles />
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\EditorCommand.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-      <ForcedIncludeFiles />
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\EditorDocument.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-      <ForcedIncludeFiles />
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\EditorHistory.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-      <ForcedIncludeFiles />
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\EditorLayout.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-      <ForcedIncludeFiles />
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\EditorLibrary.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-      <ForcedIncludeFiles />
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\EditorPalette.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-      <ForcedIncludeFiles />
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\EditorTools.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-      <ForcedIncludeFiles />
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\GameEvents.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-      <ForcedIncludeFiles />
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\GameObject.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-      <ForcedIncludeFiles />
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\GraphicsQuality.cpp">
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\GridBody.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-      <ForcedIncludeFiles />
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\GridPath.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-      <ForcedIncludeFiles />
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\GroundMap.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-      <ForcedIncludeFiles />
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\HoverBook.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-      <ForcedIncludeFiles />
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\InputBindings.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-      <ForcedIncludeFiles />
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\InputContextStack.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-      <ForcedIncludeFiles />
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\InputTypes.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-      <ForcedIncludeFiles />
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\JsonValue.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-      <ForcedIncludeFiles />
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\LevelJsonWriter.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-      <ForcedIncludeFiles />
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\LevelLayers.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-      <ForcedIncludeFiles />
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\LevelLegend.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-      <ForcedIncludeFiles />
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\LobFlight.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-      <ForcedIncludeFiles />
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\Log.cpp" />
-    <ClCompile Include="..\Classes\model\MapCamera.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-      <ForcedIncludeFiles />
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\MapViewport.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-      <ForcedIncludeFiles />
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\MergeFieldCache.cpp">
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\MovableObject.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-      <ForcedIncludeFiles />
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\MusicDirector.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-      <ForcedIncludeFiles />
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\NodeNavigator.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-      <ForcedIncludeFiles />
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\PhaseTracker.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-      <ForcedIncludeFiles />
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\PhysicsEvents.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-      <ForcedIncludeFiles />
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\PhysicsObject.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-      <ForcedIncludeFiles />
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\PhysicsWorld.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-      <ForcedIncludeFiles />
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\PointLights.cpp" />
-    <ClCompile Include="..\Classes\model\Profiler.cpp">
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\Random.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-      <ForcedIncludeFiles />
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\RenderLayer.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-      <ForcedIncludeFiles />
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\RepairPicker.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-      <ForcedIncludeFiles />
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\ResourceStatus.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-      <ForcedIncludeFiles />
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\ResourceTable.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-      <ForcedIncludeFiles />
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\RichText.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-      <ForcedIncludeFiles />
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\SceneLight.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\Scheduler.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-      <ForcedIncludeFiles />
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\ScreenLayout.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-      <ForcedIncludeFiles />
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\ScriptCamera.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-      <ForcedIncludeFiles />
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\ScriptPlayer.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-      <ForcedIncludeFiles />
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\ShotSide.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-      <ForcedIncludeFiles />
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\TextSize.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-      <ForcedIncludeFiles />
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\TileMergeBaker.cpp">
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\TileMergeBakerCached.cpp">
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\TileMergeField.cpp">
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\TileMergeSettings.cpp">
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\TimerManager.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-      <ForcedIncludeFiles />
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\TurnState.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-      <ForcedIncludeFiles />
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\UpgradeTree.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-      <ForcedIncludeFiles />
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\ViewCamera.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\VisibilityMap.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-      <ForcedIncludeFiles />
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\WidgetLayout.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-      <ForcedIncludeFiles />
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\WorkQueue.cpp">
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
-      <ForcedIncludeFiles />
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\WorldGrade.cpp" />
     <ClCompile Include="..\Classes\Pch.cpp">
       <PrecompiledHeader>Create</PrecompiledHeader>
     </ClCompile>
@@ -604,19 +287,12 @@
     <ClCompile Include="..\Classes\services\UiStyle.cpp" />
     <ClCompile Include="..\Classes\services\UpgradeManager.cpp" />
     <ClCompile Include="..\Classes\tests\AudioTests.cpp" />
-    <ClCompile Include="..\Classes\tests\CollisionTests.cpp" />
     <ClCompile Include="..\Classes\tests\CrashTests.cpp" />
-    <ClCompile Include="..\Classes\tests\EditorHistoryTests.cpp" />
-    <ClCompile Include="..\Classes\tests\EditorLayoutTests.cpp" />
-    <ClCompile Include="..\Classes\tests\EditorLibraryTests.cpp" />
-    <ClCompile Include="..\Classes\tests\EditorToolsTests.cpp" />
     <ClCompile Include="..\Classes\tests\Galleries.cpp" />
     <ClCompile Include="..\Classes\tests\MenuTests.cpp" />
     <ClCompile Include="..\Classes\tests\Showcase.cpp" />
     <ClCompile Include="..\Classes\tests\TestRunner.cpp" />
     <ClCompile Include="..\Classes\tests\TestSelection.cpp" />
-    <ClCompile Include="..\Classes\tests\TileMergeBenchmark.cpp" />
-    <ClCompile Include="..\Classes\tests\TileMergeTests.cpp" />
     <ClCompile Include="..\Classes\tests\UnitTests.cpp" />
     <ClCompile Include="..\Classes\ui\ActionListener.cpp" />
     <ClCompile Include="..\Classes\ui\Background.cpp" />
@@ -698,22 +374,12 @@
     <ClInclude Include="..\Classes\game\ai\AiSettingsLoader.h" />
     <ClInclude Include="..\Classes\game\ai\PlayerBot.h" />
     <ClInclude Include="..\Classes\game\ai\TankAi.h" />
-    <ClInclude Include="..\Classes\game\CommandsManager.h" />
     <ClInclude Include="..\Classes\game\components\Ability.h" />
     <ClInclude Include="..\Classes\game\components\Buff.h" />
     <ClInclude Include="..\Classes\game\components\Stats.h" />
     <ClInclude Include="..\Classes\game\components\StatsLoader.h" />
     <ClInclude Include="..\Classes\game\components\Weapon.h" />
-    <ClInclude Include="..\Classes\game\Effects.h" />
-    <ClInclude Include="..\Classes\game\EnemyCatalog.h" />
-    <ClInclude Include="..\Classes\game\EnemyCatalogLoader.h" />
-    <ClInclude Include="..\Classes\game\EnemySpawner.h" />
     <ClInclude Include="..\Classes\game\EventReport.h" />
-    <ClInclude Include="..\Classes\game\GameCommand.h" />
-    <ClInclude Include="..\Classes\game\GradeLayer.h" />
-    <ClInclude Include="..\Classes\game\GroundShadow.h" />
-    <ClInclude Include="..\Classes\game\LevelDataLoader.h" />
-    <ClInclude Include="..\Classes\game\LevelLoader.h" />
     <ClInclude Include="..\Classes\game\objects\Bonus.h" />
     <ClInclude Include="..\Classes\game\objects\Bullet.h" />
     <ClInclude Include="..\Classes\game\objects\GameObject.h" />
@@ -726,116 +392,8 @@
     <ClInclude Include="..\Classes\game\objects\Wall.h" />
     <ClInclude Include="..\Classes\game\ObjectsFactory.h" />
     <ClInclude Include="..\Classes\game\PhysicsManager.h" />
-    <ClInclude Include="..\Classes\game\PlayerControls.h" />
-    <ClInclude Include="..\Classes\game\PlayerInputController.h" />
     <ClInclude Include="..\Classes\game\ResourceManifest.h" />
-    <ClInclude Include="..\Classes\game\SceneScript.h" />
-    <ClInclude Include="..\Classes\game\ShadowLayer.h" />
-    <ClInclude Include="..\Classes\game\TankLook.h" />
     <ClInclude Include="..\Classes\game\TankStateScript.h" />
-    <ClInclude Include="..\Classes\game\TankTilt.h" />
-    <ClInclude Include="..\Classes\model\AchievementBook.h" />
-    <ClInclude Include="..\Classes\model\AiFeatureSet.h" />
-    <ClInclude Include="..\Classes\model\AiTactic.h" />
-    <ClInclude Include="..\Classes\model\AiTactics.h" />
-    <ClInclude Include="..\Classes\model\Animation.h" />
-    <ClInclude Include="..\Classes\model\ArcTurn.h" />
-    <ClInclude Include="..\Classes\model\BarMeter.h" />
-    <ClInclude Include="..\Classes\model\BaseResource.h" />
-    <ClInclude Include="..\Classes\model\BulletClash.h" />
-    <ClInclude Include="..\Classes\model\CampaignList.h" />
-    <ClInclude Include="..\Classes\model\CampWatch.h" />
-    <ClInclude Include="..\Classes\model\CellGrid.h" />
-    <ClInclude Include="..\Classes\model\ChargeState.h" />
-    <ClInclude Include="..\Classes\model\CloakCycle.h" />
-    <ClInclude Include="..\Classes\model\Collision.h" />
-    <ClInclude Include="..\Classes\model\ConfigCatalog.h" />
-    <ClInclude Include="..\Classes\model\ConfigFields.h" />
-    <ClInclude Include="..\Classes\model\ConfigNode.h" />
-    <ClInclude Include="..\Classes\model\Cooldown.h" />
-    <ClInclude Include="..\Classes\model\Countdown.h" />
-    <ClInclude Include="..\Classes\model\CustomLibrary.h" />
-    <ClInclude Include="..\Classes\model\DamageState.h" />
-    <ClInclude Include="..\Classes\model\DeathPenalty.h" />
-    <ClInclude Include="..\Classes\model\DepthHeights.h" />
-    <ClInclude Include="..\Classes\model\DepthLookSettings.h" />
-    <ClInclude Include="..\Classes\model\DifficultyBook.h" />
-    <ClInclude Include="..\Classes\model\DropRoller.h" />
-    <ClInclude Include="..\Classes\model\DropTimer.h" />
-    <ClInclude Include="..\Classes\model\EditorCommand.h" />
-    <ClInclude Include="..\Classes\model\EditorDocument.h" />
-    <ClInclude Include="..\Classes\model\EditorHistory.h" />
-    <ClInclude Include="..\Classes\model\EditorLayout.h" />
-    <ClInclude Include="..\Classes\model\EditorLibrary.h" />
-    <ClInclude Include="..\Classes\model\EditorPalette.h" />
-    <ClInclude Include="..\Classes\model\EditorTools.h" />
-    <ClInclude Include="..\Classes\model\GameEvents.h" />
-    <ClInclude Include="..\Classes\model\GameObject.h" />
-    <ClInclude Include="..\Classes\model\Gradient.h" />
-    <ClInclude Include="..\Classes\model\GraphicsQuality.h" />
-    <ClInclude Include="..\Classes\model\GridBody.h" />
-    <ClInclude Include="..\Classes\model\GridPath.h" />
-    <ClInclude Include="..\Classes\model\GroundMap.h" />
-    <ClInclude Include="..\Classes\model\HoverBook.h" />
-    <ClInclude Include="..\Classes\model\IMergeBaker.h" />
-    <ClInclude Include="..\Classes\model\InputBindings.h" />
-    <ClInclude Include="..\Classes\model\InputContextStack.h" />
-    <ClInclude Include="..\Classes\model\InputTypes.h" />
-    <ClInclude Include="..\Classes\model\IPhysicsWorld.h" />
-    <ClInclude Include="..\Classes\model\JsonValue.h" />
-    <ClInclude Include="..\Classes\model\LevelJsonWriter.h" />
-    <ClInclude Include="..\Classes\model\LevelLayers.h" />
-    <ClInclude Include="..\Classes\model\LevelLegend.h" />
-    <ClInclude Include="..\Classes\model\LightControlRules.h" />
-    <ClInclude Include="..\Classes\model\LightEditorSpawns.h" />
-    <ClInclude Include="..\Classes\model\LightFeatures.h" />
-    <ClInclude Include="..\Classes\model\LightFeatureTable.h" />
-    <ClInclude Include="..\Classes\model\LitClassesWriter.h" />
-    <ClInclude Include="..\Classes\model\LobFlight.h" />
-    <ClInclude Include="..\Classes\model\Log.h" />
-    <ClInclude Include="..\Classes\model\MapCamera.h" />
-    <ClInclude Include="..\Classes\model\MapViewport.h" />
-    <ClInclude Include="..\Classes\model\MathTypes.h" />
-    <ClInclude Include="..\Classes\model\MergeFieldCache.h" />
-    <ClInclude Include="..\Classes\model\MovableObject.h" />
-    <ClInclude Include="..\Classes\model\MusicDirector.h" />
-    <ClInclude Include="..\Classes\model\NodeNavigator.h" />
-    <ClInclude Include="..\Classes\model\PhaseTracker.h" />
-    <ClInclude Include="..\Classes\model\PhysicsEvents.h" />
-    <ClInclude Include="..\Classes\model\PhysicsObject.h" />
-    <ClInclude Include="..\Classes\model\PhysicsTypes.h" />
-    <ClInclude Include="..\Classes\model\PhysicsWorld.h" />
-    <ClInclude Include="..\Classes\model\PointLights.h" />
-    <ClInclude Include="..\Classes\model\Profiler.h" />
-    <ClInclude Include="..\Classes\model\Random.h" />
-    <ClInclude Include="..\Classes\model\RefCounted.h" />
-    <ClInclude Include="..\Classes\model\RenderLayer.h" />
-    <ClInclude Include="..\Classes\model\RepairPicker.h" />
-    <ClInclude Include="..\Classes\model\ResourceId.h" />
-    <ClInclude Include="..\Classes\model\ResourceStatus.h" />
-    <ClInclude Include="..\Classes\model\ResourceTable.h" />
-    <ClInclude Include="..\Classes\model\RichText.h" />
-    <ClInclude Include="..\Classes\model\SceneLight.h" />
-    <ClInclude Include="..\Classes\model\Scheduler.h" />
-    <ClInclude Include="..\Classes\model\ScreenLayout.h" />
-    <ClInclude Include="..\Classes\model\ScriptCamera.h" />
-    <ClInclude Include="..\Classes\model\ScriptPlayer.h" />
-    <ClInclude Include="..\Classes\model\ShotSide.h" />
-    <ClInclude Include="..\Classes\model\SimulationClock.h" />
-    <ClInclude Include="..\Classes\model\TextSize.h" />
-    <ClInclude Include="..\Classes\model\TileMergeBaker.h" />
-    <ClInclude Include="..\Classes\model\TileMergeBakerCached.h" />
-    <ClInclude Include="..\Classes\model\TileMergeField.h" />
-    <ClInclude Include="..\Classes\model\TileMergeSettings.h" />
-    <ClInclude Include="..\Classes\model\TimerManager.h" />
-    <ClInclude Include="..\Classes\model\TurnState.h" />
-    <ClInclude Include="..\Classes\model\UpgradeTree.h" />
-    <ClInclude Include="..\Classes\model\ViewCamera.h" />
-    <ClInclude Include="..\Classes\model\VisibilityMap.h" />
-    <ClInclude Include="..\Classes\model\WeightedTable.h" />
-    <ClInclude Include="..\Classes\model\WidgetLayout.h" />
-    <ClInclude Include="..\Classes\model\WorkQueue.h" />
-    <ClInclude Include="..\Classes\model\WorldGrade.h" />
     <ClInclude Include="..\Classes\Pch.h" />
     <ClInclude Include="..\Classes\platform\AllocationCounter.h" />
     <ClInclude Include="..\Classes\platform\cocos\CocosAudioOutput.h" />
@@ -905,19 +463,12 @@
     <ClInclude Include="..\Classes\templates\TTypeList.h" />
     <ClInclude Include="..\Classes\templates\TUniquePtr.h" />
     <ClInclude Include="..\Classes\tests\AudioTests.h" />
-    <ClInclude Include="..\Classes\tests\CollisionTests.h" />
     <ClInclude Include="..\Classes\tests\CrashTests.h" />
-    <ClInclude Include="..\Classes\tests\EditorHistoryTests.h" />
-    <ClInclude Include="..\Classes\tests\EditorLayoutTests.h" />
-    <ClInclude Include="..\Classes\tests\EditorLibraryTests.h" />
-    <ClInclude Include="..\Classes\tests\EditorToolsTests.h" />
     <ClInclude Include="..\Classes\tests\Galleries.h" />
     <ClInclude Include="..\Classes\tests\MenuTests.h" />
     <ClInclude Include="..\Classes\tests\Showcase.h" />
     <ClInclude Include="..\Classes\tests\TestRunner.h" />
     <ClInclude Include="..\Classes\tests\TestSelection.h" />
-    <ClInclude Include="..\Classes\tests\TileMergeBenchmark.h" />
-    <ClInclude Include="..\Classes\tests\TileMergeTests.h" />
     <ClInclude Include="..\Classes\tests\UnitTests.h" />
     <ClInclude Include="..\Classes\ui\ActionListener.h" />
     <ClInclude Include="..\Classes\ui\Background.h" />
@@ -974,22 +525,28 @@
     <ClInclude Include="..\Classes\game\ai\AiSettingsLoader.h" />
     <ClInclude Include="..\Classes\game\ai\PlayerBot.h" />
     <ClInclude Include="..\Classes\game\ai\TankAi.h" />
-    <ClInclude Include="..\Classes\game\CommandsManager.h" />
     <ClInclude Include="..\Classes\game\components\Ability.h" />
     <ClInclude Include="..\Classes\game\components\Buff.h" />
     <ClInclude Include="..\Classes\game\components\Stats.h" />
     <ClInclude Include="..\Classes\game\components\StatsLoader.h" />
     <ClInclude Include="..\Classes\game\components\Weapon.h" />
-    <ClInclude Include="..\Classes\game\Effects.h" />
-    <ClInclude Include="..\Classes\game\EnemyCatalog.h" />
-    <ClInclude Include="..\Classes\game\EnemyCatalogLoader.h" />
-    <ClInclude Include="..\Classes\game\EnemySpawner.h" />
+    <ClInclude Include="..\Classes\game\control\CommandsManager.h" />
+    <ClInclude Include="..\Classes\game\control\GameCommand.h" />
+    <ClInclude Include="..\Classes\game\control\PlayerControls.h" />
+    <ClInclude Include="..\Classes\game\control\PlayerInputController.h" />
     <ClInclude Include="..\Classes\game\EventReport.h" />
-    <ClInclude Include="..\Classes\game\GameCommand.h" />
-    <ClInclude Include="..\Classes\game\GradeLayer.h" />
-    <ClInclude Include="..\Classes\game\GroundShadow.h" />
-    <ClInclude Include="..\Classes\game\LevelDataLoader.h" />
-    <ClInclude Include="..\Classes\game\LevelLoader.h" />
+    <ClInclude Include="..\Classes\game\fx\Effects.h" />
+    <ClInclude Include="..\Classes\game\fx\GradeLayer.h" />
+    <ClInclude Include="..\Classes\game\fx\GroundShadow.h" />
+    <ClInclude Include="..\Classes\game\fx\ShadowLayer.h" />
+    <ClInclude Include="..\Classes\game\fx\TankLook.h" />
+    <ClInclude Include="..\Classes\game\fx\TankTilt.h" />
+    <ClInclude Include="..\Classes\game\level\EnemyCatalog.h" />
+    <ClInclude Include="..\Classes\game\level\EnemyCatalogLoader.h" />
+    <ClInclude Include="..\Classes\game\level\EnemySpawner.h" />
+    <ClInclude Include="..\Classes\game\level\LevelDataLoader.h" />
+    <ClInclude Include="..\Classes\game\level\LevelLoader.h" />
+    <ClInclude Include="..\Classes\game\level\SceneScript.h" />
     <ClInclude Include="..\Classes\game\objects\Bonus.h" />
     <ClInclude Include="..\Classes\game\objects\Bullet.h" />
     <ClInclude Include="..\Classes\game\objects\GameObject.h" />
@@ -1002,116 +559,110 @@
     <ClInclude Include="..\Classes\game\objects\Wall.h" />
     <ClInclude Include="..\Classes\game\ObjectsFactory.h" />
     <ClInclude Include="..\Classes\game\PhysicsManager.h" />
-    <ClInclude Include="..\Classes\game\PlayerControls.h" />
-    <ClInclude Include="..\Classes\game\PlayerInputController.h" />
     <ClInclude Include="..\Classes\game\ResourceManifest.h" />
-    <ClInclude Include="..\Classes\game\SceneScript.h" />
-    <ClInclude Include="..\Classes\game\ShadowLayer.h" />
-    <ClInclude Include="..\Classes\game\TankLook.h" />
     <ClInclude Include="..\Classes\game\TankStateScript.h" />
-    <ClInclude Include="..\Classes\game\TankTilt.h" />
-    <ClInclude Include="..\Classes\model\AchievementBook.h" />
-    <ClInclude Include="..\Classes\model\AiFeatureSet.h" />
-    <ClInclude Include="..\Classes\model\AiTactic.h" />
-    <ClInclude Include="..\Classes\model\AiTactics.h" />
-    <ClInclude Include="..\Classes\model\Animation.h" />
-    <ClInclude Include="..\Classes\model\ArcTurn.h" />
-    <ClInclude Include="..\Classes\model\BarMeter.h" />
-    <ClInclude Include="..\Classes\model\BaseResource.h" />
-    <ClInclude Include="..\Classes\model\BulletClash.h" />
-    <ClInclude Include="..\Classes\model\CampaignList.h" />
-    <ClInclude Include="..\Classes\model\CampWatch.h" />
-    <ClInclude Include="..\Classes\model\CellGrid.h" />
-    <ClInclude Include="..\Classes\model\ChargeState.h" />
-    <ClInclude Include="..\Classes\model\CloakCycle.h" />
-    <ClInclude Include="..\Classes\model\Collision.h" />
-    <ClInclude Include="..\Classes\model\ConfigCatalog.h" />
-    <ClInclude Include="..\Classes\model\ConfigFields.h" />
-    <ClInclude Include="..\Classes\model\ConfigNode.h" />
-    <ClInclude Include="..\Classes\model\Cooldown.h" />
-    <ClInclude Include="..\Classes\model\Countdown.h" />
-    <ClInclude Include="..\Classes\model\CustomLibrary.h" />
-    <ClInclude Include="..\Classes\model\DamageState.h" />
-    <ClInclude Include="..\Classes\model\DeathPenalty.h" />
-    <ClInclude Include="..\Classes\model\DepthHeights.h" />
-    <ClInclude Include="..\Classes\model\DepthLookSettings.h" />
-    <ClInclude Include="..\Classes\model\DifficultyBook.h" />
-    <ClInclude Include="..\Classes\model\DropRoller.h" />
-    <ClInclude Include="..\Classes\model\DropTimer.h" />
-    <ClInclude Include="..\Classes\model\EditorCommand.h" />
-    <ClInclude Include="..\Classes\model\EditorDocument.h" />
-    <ClInclude Include="..\Classes\model\EditorHistory.h" />
-    <ClInclude Include="..\Classes\model\EditorLayout.h" />
-    <ClInclude Include="..\Classes\model\EditorLibrary.h" />
-    <ClInclude Include="..\Classes\model\EditorPalette.h" />
-    <ClInclude Include="..\Classes\model\EditorTools.h" />
-    <ClInclude Include="..\Classes\model\GameEvents.h" />
-    <ClInclude Include="..\Classes\model\GameObject.h" />
-    <ClInclude Include="..\Classes\model\Gradient.h" />
-    <ClInclude Include="..\Classes\model\GraphicsQuality.h" />
-    <ClInclude Include="..\Classes\model\GridBody.h" />
-    <ClInclude Include="..\Classes\model\GridPath.h" />
-    <ClInclude Include="..\Classes\model\GroundMap.h" />
-    <ClInclude Include="..\Classes\model\HoverBook.h" />
-    <ClInclude Include="..\Classes\model\IMergeBaker.h" />
-    <ClInclude Include="..\Classes\model\InputBindings.h" />
-    <ClInclude Include="..\Classes\model\InputContextStack.h" />
-    <ClInclude Include="..\Classes\model\InputTypes.h" />
-    <ClInclude Include="..\Classes\model\IPhysicsWorld.h" />
-    <ClInclude Include="..\Classes\model\JsonValue.h" />
-    <ClInclude Include="..\Classes\model\LevelJsonWriter.h" />
-    <ClInclude Include="..\Classes\model\LevelLayers.h" />
-    <ClInclude Include="..\Classes\model\LevelLegend.h" />
-    <ClInclude Include="..\Classes\model\LightControlRules.h" />
-    <ClInclude Include="..\Classes\model\LightEditorSpawns.h" />
-    <ClInclude Include="..\Classes\model\LightFeatures.h" />
-    <ClInclude Include="..\Classes\model\LightFeatureTable.h" />
-    <ClInclude Include="..\Classes\model\LitClassesWriter.h" />
-    <ClInclude Include="..\Classes\model\LobFlight.h" />
-    <ClInclude Include="..\Classes\model\Log.h" />
-    <ClInclude Include="..\Classes\model\MapCamera.h" />
-    <ClInclude Include="..\Classes\model\MapViewport.h" />
-    <ClInclude Include="..\Classes\model\MathTypes.h" />
-    <ClInclude Include="..\Classes\model\MergeFieldCache.h" />
-    <ClInclude Include="..\Classes\model\MovableObject.h" />
-    <ClInclude Include="..\Classes\model\MusicDirector.h" />
-    <ClInclude Include="..\Classes\model\NodeNavigator.h" />
-    <ClInclude Include="..\Classes\model\PhaseTracker.h" />
-    <ClInclude Include="..\Classes\model\PhysicsEvents.h" />
-    <ClInclude Include="..\Classes\model\PhysicsObject.h" />
-    <ClInclude Include="..\Classes\model\PhysicsTypes.h" />
-    <ClInclude Include="..\Classes\model\PhysicsWorld.h" />
-    <ClInclude Include="..\Classes\model\PointLights.h" />
-    <ClInclude Include="..\Classes\model\Profiler.h" />
-    <ClInclude Include="..\Classes\model\Random.h" />
-    <ClInclude Include="..\Classes\model\RefCounted.h" />
-    <ClInclude Include="..\Classes\model\RenderLayer.h" />
-    <ClInclude Include="..\Classes\model\RepairPicker.h" />
-    <ClInclude Include="..\Classes\model\ResourceId.h" />
-    <ClInclude Include="..\Classes\model\ResourceStatus.h" />
-    <ClInclude Include="..\Classes\model\ResourceTable.h" />
-    <ClInclude Include="..\Classes\model\RichText.h" />
-    <ClInclude Include="..\Classes\model\SceneLight.h" />
-    <ClInclude Include="..\Classes\model\Scheduler.h" />
-    <ClInclude Include="..\Classes\model\ScreenLayout.h" />
-    <ClInclude Include="..\Classes\model\ScriptCamera.h" />
-    <ClInclude Include="..\Classes\model\ScriptPlayer.h" />
-    <ClInclude Include="..\Classes\model\ShotSide.h" />
-    <ClInclude Include="..\Classes\model\SimulationClock.h" />
-    <ClInclude Include="..\Classes\model\TextSize.h" />
-    <ClInclude Include="..\Classes\model\TileMergeBaker.h" />
-    <ClInclude Include="..\Classes\model\TileMergeBakerCached.h" />
-    <ClInclude Include="..\Classes\model\TileMergeField.h" />
-    <ClInclude Include="..\Classes\model\TileMergeSettings.h" />
-    <ClInclude Include="..\Classes\model\TimerManager.h" />
-    <ClInclude Include="..\Classes\model\TurnState.h" />
-    <ClInclude Include="..\Classes\model\UpgradeTree.h" />
-    <ClInclude Include="..\Classes\model\ViewCamera.h" />
-    <ClInclude Include="..\Classes\model\VisibilityMap.h" />
-    <ClInclude Include="..\Classes\model\WeightedTable.h" />
-    <ClInclude Include="..\Classes\model\WidgetLayout.h" />
-    <ClInclude Include="..\Classes\model\WorkQueue.h" />
-    <ClInclude Include="..\Classes\model\WorldGrade.h" />
+    <ClInclude Include="..\Classes\model\ai\AiFeatureSet.h" />
+    <ClInclude Include="..\Classes\model\ai\AiTactic.h" />
+    <ClInclude Include="..\Classes\model\ai\AiTactics.h" />
+    <ClInclude Include="..\Classes\model\ai\CampWatch.h" />
+    <ClInclude Include="..\Classes\model\ai\CloakCycle.h" />
+    <ClInclude Include="..\Classes\model\ai\RepairPicker.h" />
+    <ClInclude Include="..\Classes\model\base\BaseResource.h" />
+    <ClInclude Include="..\Classes\model\base\ConfigCatalog.h" />
+    <ClInclude Include="..\Classes\model\base\ConfigFields.h" />
+    <ClInclude Include="..\Classes\model\base\ConfigNode.h" />
+    <ClInclude Include="..\Classes\model\base\JsonValue.h" />
+    <ClInclude Include="..\Classes\model\base\Log.h" />
+    <ClInclude Include="..\Classes\model\base\MathTypes.h" />
+    <ClInclude Include="..\Classes\model\base\NodeNavigator.h" />
+    <ClInclude Include="..\Classes\model\base\Profiler.h" />
+    <ClInclude Include="..\Classes\model\base\Random.h" />
+    <ClInclude Include="..\Classes\model\base\RefCounted.h" />
+    <ClInclude Include="..\Classes\model\base\ResourceId.h" />
+    <ClInclude Include="..\Classes\model\base\ResourceStatus.h" />
+    <ClInclude Include="..\Classes\model\base\ResourceTable.h" />
+    <ClInclude Include="..\Classes\model\base\Scheduler.h" />
+    <ClInclude Include="..\Classes\model\base\ScriptPlayer.h" />
+    <ClInclude Include="..\Classes\model\base\SimulationClock.h" />
+    <ClInclude Include="..\Classes\model\base\TimerManager.h" />
+    <ClInclude Include="..\Classes\model\base\WeightedTable.h" />
+    <ClInclude Include="..\Classes\model\base\WorkQueue.h" />
+    <ClInclude Include="..\Classes\model\combat\ArcTurn.h" />
+    <ClInclude Include="..\Classes\model\combat\BulletClash.h" />
+    <ClInclude Include="..\Classes\model\combat\ChargeState.h" />
+    <ClInclude Include="..\Classes\model\combat\Cooldown.h" />
+    <ClInclude Include="..\Classes\model\combat\Countdown.h" />
+    <ClInclude Include="..\Classes\model\combat\DamageState.h" />
+    <ClInclude Include="..\Classes\model\combat\DeathPenalty.h" />
+    <ClInclude Include="..\Classes\model\combat\DropRoller.h" />
+    <ClInclude Include="..\Classes\model\combat\DropTimer.h" />
+    <ClInclude Include="..\Classes\model\combat\GameEvents.h" />
+    <ClInclude Include="..\Classes\model\combat\GameObject.h" />
+    <ClInclude Include="..\Classes\model\combat\LobFlight.h" />
+    <ClInclude Include="..\Classes\model\combat\MovableObject.h" />
+    <ClInclude Include="..\Classes\model\combat\PhaseTracker.h" />
+    <ClInclude Include="..\Classes\model\combat\ShotSide.h" />
+    <ClInclude Include="..\Classes\model\combat\TurnState.h" />
+    <ClInclude Include="..\Classes\model\editor\CustomLibrary.h" />
+    <ClInclude Include="..\Classes\model\editor\EditorCommand.h" />
+    <ClInclude Include="..\Classes\model\editor\EditorDocument.h" />
+    <ClInclude Include="..\Classes\model\editor\EditorHistory.h" />
+    <ClInclude Include="..\Classes\model\editor\EditorLayout.h" />
+    <ClInclude Include="..\Classes\model\editor\EditorLibrary.h" />
+    <ClInclude Include="..\Classes\model\editor\EditorPalette.h" />
+    <ClInclude Include="..\Classes\model\editor\EditorTools.h" />
+    <ClInclude Include="..\Classes\model\editor\LevelJsonWriter.h" />
+    <ClInclude Include="..\Classes\model\editor\LevelLayers.h" />
+    <ClInclude Include="..\Classes\model\editor\LevelLegend.h" />
+    <ClInclude Include="..\Classes\model\editor\LightControlRules.h" />
+    <ClInclude Include="..\Classes\model\editor\LightEditorSpawns.h" />
+    <ClInclude Include="..\Classes\model\editor\LightFeatures.h" />
+    <ClInclude Include="..\Classes\model\editor\LightFeatureTable.h" />
+    <ClInclude Include="..\Classes\model\editor\LitClassesWriter.h" />
+    <ClInclude Include="..\Classes\model\input\InputBindings.h" />
+    <ClInclude Include="..\Classes\model\input\InputContextStack.h" />
+    <ClInclude Include="..\Classes\model\input\InputTypes.h" />
+    <ClInclude Include="..\Classes\model\physics\CellGrid.h" />
+    <ClInclude Include="..\Classes\model\physics\Collision.h" />
+    <ClInclude Include="..\Classes\model\physics\GridBody.h" />
+    <ClInclude Include="..\Classes\model\physics\GridPath.h" />
+    <ClInclude Include="..\Classes\model\physics\IPhysicsWorld.h" />
+    <ClInclude Include="..\Classes\model\physics\PhysicsEvents.h" />
+    <ClInclude Include="..\Classes\model\physics\PhysicsObject.h" />
+    <ClInclude Include="..\Classes\model\physics\PhysicsTypes.h" />
+    <ClInclude Include="..\Classes\model\physics\PhysicsWorld.h" />
+    <ClInclude Include="..\Classes\model\progression\AchievementBook.h" />
+    <ClInclude Include="..\Classes\model\progression\CampaignList.h" />
+    <ClInclude Include="..\Classes\model\progression\DifficultyBook.h" />
+    <ClInclude Include="..\Classes\model\progression\HoverBook.h" />
+    <ClInclude Include="..\Classes\model\progression\UpgradeTree.h" />
+    <ClInclude Include="..\Classes\model\render\Animation.h" />
+    <ClInclude Include="..\Classes\model\render\BarMeter.h" />
+    <ClInclude Include="..\Classes\model\render\DepthHeights.h" />
+    <ClInclude Include="..\Classes\model\render\DepthLookSettings.h" />
+    <ClInclude Include="..\Classes\model\render\Gradient.h" />
+    <ClInclude Include="..\Classes\model\render\GraphicsQuality.h" />
+    <ClInclude Include="..\Classes\model\render\MapCamera.h" />
+    <ClInclude Include="..\Classes\model\render\MapViewport.h" />
+    <ClInclude Include="..\Classes\model\render\MusicDirector.h" />
+    <ClInclude Include="..\Classes\model\render\PointLights.h" />
+    <ClInclude Include="..\Classes\model\render\RenderLayer.h" />
+    <ClInclude Include="..\Classes\model\render\RichText.h" />
+    <ClInclude Include="..\Classes\model\render\SceneLight.h" />
+    <ClInclude Include="..\Classes\model\render\ScreenLayout.h" />
+    <ClInclude Include="..\Classes\model\render\ScriptCamera.h" />
+    <ClInclude Include="..\Classes\model\render\TextSize.h" />
+    <ClInclude Include="..\Classes\model\render\ViewCamera.h" />
+    <ClInclude Include="..\Classes\model\render\VisibilityMap.h" />
+    <ClInclude Include="..\Classes\model\render\WidgetLayout.h" />
+    <ClInclude Include="..\Classes\model\render\WorldGrade.h" />
+    <ClInclude Include="..\Classes\model\tilemerge\GroundMap.h" />
+    <ClInclude Include="..\Classes\model\tilemerge\IMergeBaker.h" />
+    <ClInclude Include="..\Classes\model\tilemerge\MergeFieldCache.h" />
+    <ClInclude Include="..\Classes\model\tilemerge\TileMergeBaker.h" />
+    <ClInclude Include="..\Classes\model\tilemerge\TileMergeBakerCached.h" />
+    <ClInclude Include="..\Classes\model\tilemerge\TileMergeField.h" />
+    <ClInclude Include="..\Classes\model\tilemerge\TileMergeSettings.h" />
     <ClInclude Include="..\Classes\Pch.h" />
     <ClInclude Include="..\Classes\platform\AllocationCounter.h" />
     <ClInclude Include="..\Classes\platform\cocos\CocosAudioOutput.h" />
@@ -1275,21 +826,27 @@
     <ClCompile Include="..\Classes\game\ai\AiSettingsLoader.cpp" />
     <ClCompile Include="..\Classes\game\ai\PlayerBot.cpp" />
     <ClCompile Include="..\Classes\game\ai\TankAi.cpp" />
-    <ClCompile Include="..\Classes\game\CommandsManager.cpp" />
     <ClCompile Include="..\Classes\game\components\Ability.cpp" />
     <ClCompile Include="..\Classes\game\components\Buff.cpp" />
     <ClCompile Include="..\Classes\game\components\Stats.cpp" />
     <ClCompile Include="..\Classes\game\components\StatsLoader.cpp" />
-    <ClCompile Include="..\Classes\game\Effects.cpp" />
-    <ClCompile Include="..\Classes\game\EnemyCatalog.cpp" />
-    <ClCompile Include="..\Classes\game\EnemyCatalogLoader.cpp" />
-    <ClCompile Include="..\Classes\game\EnemySpawner.cpp" />
+    <ClCompile Include="..\Classes\game\control\CommandsManager.cpp" />
+    <ClCompile Include="..\Classes\game\control\GameCommand.cpp" />
+    <ClCompile Include="..\Classes\game\control\PlayerControls.cpp" />
+    <ClCompile Include="..\Classes\game\control\PlayerInputController.cpp" />
     <ClCompile Include="..\Classes\game\EventReport.cpp" />
-    <ClCompile Include="..\Classes\game\GameCommand.cpp" />
-    <ClCompile Include="..\Classes\game\GradeLayer.cpp" />
-    <ClCompile Include="..\Classes\game\GroundShadow.cpp" />
-    <ClCompile Include="..\Classes\game\LevelDataLoader.cpp" />
-    <ClCompile Include="..\Classes\game\LevelLoader.cpp" />
+    <ClCompile Include="..\Classes\game\fx\Effects.cpp" />
+    <ClCompile Include="..\Classes\game\fx\GradeLayer.cpp" />
+    <ClCompile Include="..\Classes\game\fx\GroundShadow.cpp" />
+    <ClCompile Include="..\Classes\game\fx\ShadowLayer.cpp" />
+    <ClCompile Include="..\Classes\game\fx\TankLook.cpp" />
+    <ClCompile Include="..\Classes\game\fx\TankTilt.cpp" />
+    <ClCompile Include="..\Classes\game\level\EnemyCatalog.cpp" />
+    <ClCompile Include="..\Classes\game\level\EnemyCatalogLoader.cpp" />
+    <ClCompile Include="..\Classes\game\level\EnemySpawner.cpp" />
+    <ClCompile Include="..\Classes\game\level\LevelDataLoader.cpp" />
+    <ClCompile Include="..\Classes\game\level\LevelLoader.cpp" />
+    <ClCompile Include="..\Classes\game\level\SceneScript.cpp" />
     <ClCompile Include="..\Classes\game\objects\Bonus.cpp" />
     <ClCompile Include="..\Classes\game\objects\Bullet.cpp" />
     <ClCompile Include="..\Classes\game\objects\GameObject.cpp" />
@@ -1300,96 +857,90 @@
     <ClCompile Include="..\Classes\game\objects\Wall.cpp" />
     <ClCompile Include="..\Classes\game\ObjectsFactory.cpp" />
     <ClCompile Include="..\Classes\game\PhysicsManager.cpp" />
-    <ClCompile Include="..\Classes\game\PlayerControls.cpp" />
-    <ClCompile Include="..\Classes\game\PlayerInputController.cpp" />
     <ClCompile Include="..\Classes\game\ResourceManifest.cpp" />
-    <ClCompile Include="..\Classes\game\SceneScript.cpp" />
-    <ClCompile Include="..\Classes\game\ShadowLayer.cpp" />
-    <ClCompile Include="..\Classes\game\TankLook.cpp" />
     <ClCompile Include="..\Classes\game\TankStateScript.cpp" />
-    <ClCompile Include="..\Classes\game\TankTilt.cpp" />
-    <ClCompile Include="..\Classes\model\AchievementBook.cpp" />
-    <ClCompile Include="..\Classes\model\AiFeatureSet.cpp" />
-    <ClCompile Include="..\Classes\model\AiTactic.cpp" />
-    <ClCompile Include="..\Classes\model\AiTactics.cpp" />
-    <ClCompile Include="..\Classes\model\Animation.cpp" />
-    <ClCompile Include="..\Classes\model\ArcTurn.cpp" />
-    <ClCompile Include="..\Classes\model\BarMeter.cpp" />
-    <ClCompile Include="..\Classes\model\BulletClash.cpp" />
-    <ClCompile Include="..\Classes\model\CampaignList.cpp" />
-    <ClCompile Include="..\Classes\model\CampWatch.cpp" />
-    <ClCompile Include="..\Classes\model\CellGrid.cpp" />
-    <ClCompile Include="..\Classes\model\ChargeState.cpp" />
-    <ClCompile Include="..\Classes\model\CloakCycle.cpp" />
-    <ClCompile Include="..\Classes\model\Collision.cpp" />
-    <ClCompile Include="..\Classes\model\CustomLibrary.cpp" />
-    <ClCompile Include="..\Classes\model\DamageState.cpp" />
-    <ClCompile Include="..\Classes\model\DeathPenalty.cpp" />
-    <ClCompile Include="..\Classes\model\DepthHeights.cpp" />
-    <ClCompile Include="..\Classes\model\DepthLookSettings.cpp" />
-    <ClCompile Include="..\Classes\model\DifficultyBook.cpp" />
-    <ClCompile Include="..\Classes\model\DropRoller.cpp" />
-    <ClCompile Include="..\Classes\model\DropTimer.cpp" />
-    <ClCompile Include="..\Classes\model\EditorCommand.cpp" />
-    <ClCompile Include="..\Classes\model\EditorDocument.cpp" />
-    <ClCompile Include="..\Classes\model\EditorHistory.cpp" />
-    <ClCompile Include="..\Classes\model\EditorLayout.cpp" />
-    <ClCompile Include="..\Classes\model\EditorLibrary.cpp" />
-    <ClCompile Include="..\Classes\model\EditorPalette.cpp" />
-    <ClCompile Include="..\Classes\model\EditorTools.cpp" />
-    <ClCompile Include="..\Classes\model\GameEvents.cpp" />
-    <ClCompile Include="..\Classes\model\GameObject.cpp" />
-    <ClCompile Include="..\Classes\model\GraphicsQuality.cpp" />
-    <ClCompile Include="..\Classes\model\GridBody.cpp" />
-    <ClCompile Include="..\Classes\model\GridPath.cpp" />
-    <ClCompile Include="..\Classes\model\GroundMap.cpp" />
-    <ClCompile Include="..\Classes\model\HoverBook.cpp" />
-    <ClCompile Include="..\Classes\model\InputBindings.cpp" />
-    <ClCompile Include="..\Classes\model\InputContextStack.cpp" />
-    <ClCompile Include="..\Classes\model\InputTypes.cpp" />
-    <ClCompile Include="..\Classes\model\JsonValue.cpp" />
-    <ClCompile Include="..\Classes\model\LevelJsonWriter.cpp" />
-    <ClCompile Include="..\Classes\model\LevelLayers.cpp" />
-    <ClCompile Include="..\Classes\model\LevelLegend.cpp" />
-    <ClCompile Include="..\Classes\model\LobFlight.cpp" />
-    <ClCompile Include="..\Classes\model\Log.cpp" />
-    <ClCompile Include="..\Classes\model\MapCamera.cpp" />
-    <ClCompile Include="..\Classes\model\MapViewport.cpp" />
-    <ClCompile Include="..\Classes\model\MergeFieldCache.cpp" />
-    <ClCompile Include="..\Classes\model\MovableObject.cpp" />
-    <ClCompile Include="..\Classes\model\MusicDirector.cpp" />
-    <ClCompile Include="..\Classes\model\NodeNavigator.cpp" />
-    <ClCompile Include="..\Classes\model\PhaseTracker.cpp" />
-    <ClCompile Include="..\Classes\model\PhysicsEvents.cpp" />
-    <ClCompile Include="..\Classes\model\PhysicsObject.cpp" />
-    <ClCompile Include="..\Classes\model\PhysicsWorld.cpp" />
-    <ClCompile Include="..\Classes\model\PointLights.cpp" />
-    <ClCompile Include="..\Classes\model\Profiler.cpp" />
-    <ClCompile Include="..\Classes\model\Random.cpp" />
-    <ClCompile Include="..\Classes\model\RenderLayer.cpp" />
-    <ClCompile Include="..\Classes\model\RepairPicker.cpp" />
-    <ClCompile Include="..\Classes\model\ResourceStatus.cpp" />
-    <ClCompile Include="..\Classes\model\ResourceTable.cpp" />
-    <ClCompile Include="..\Classes\model\RichText.cpp" />
-    <ClCompile Include="..\Classes\model\SceneLight.cpp" />
-    <ClCompile Include="..\Classes\model\Scheduler.cpp" />
-    <ClCompile Include="..\Classes\model\ScreenLayout.cpp" />
-    <ClCompile Include="..\Classes\model\ScriptCamera.cpp" />
-    <ClCompile Include="..\Classes\model\ScriptPlayer.cpp" />
-    <ClCompile Include="..\Classes\model\ShotSide.cpp" />
-    <ClCompile Include="..\Classes\model\TextSize.cpp" />
-    <ClCompile Include="..\Classes\model\TileMergeBaker.cpp" />
-    <ClCompile Include="..\Classes\model\TileMergeBakerCached.cpp" />
-    <ClCompile Include="..\Classes\model\TileMergeField.cpp" />
-    <ClCompile Include="..\Classes\model\TileMergeSettings.cpp" />
-    <ClCompile Include="..\Classes\model\TimerManager.cpp" />
-    <ClCompile Include="..\Classes\model\TurnState.cpp" />
-    <ClCompile Include="..\Classes\model\UpgradeTree.cpp" />
-    <ClCompile Include="..\Classes\model\ViewCamera.cpp" />
-    <ClCompile Include="..\Classes\model\VisibilityMap.cpp" />
-    <ClCompile Include="..\Classes\model\WidgetLayout.cpp" />
-    <ClCompile Include="..\Classes\model\WorkQueue.cpp" />
-    <ClCompile Include="..\Classes\model\WorldGrade.cpp" />
+    <ClCompile Include="..\Classes\model\ai\AiFeatureSet.cpp" />
+    <ClCompile Include="..\Classes\model\ai\AiTactic.cpp" />
+    <ClCompile Include="..\Classes\model\ai\AiTactics.cpp" />
+    <ClCompile Include="..\Classes\model\ai\CampWatch.cpp" />
+    <ClCompile Include="..\Classes\model\ai\CloakCycle.cpp" />
+    <ClCompile Include="..\Classes\model\ai\RepairPicker.cpp" />
+    <ClCompile Include="..\Classes\model\base\JsonValue.cpp" />
+    <ClCompile Include="..\Classes\model\base\Log.cpp" />
+    <ClCompile Include="..\Classes\model\base\NodeNavigator.cpp" />
+    <ClCompile Include="..\Classes\model\base\Profiler.cpp" />
+    <ClCompile Include="..\Classes\model\base\Random.cpp" />
+    <ClCompile Include="..\Classes\model\base\ResourceStatus.cpp" />
+    <ClCompile Include="..\Classes\model\base\ResourceTable.cpp" />
+    <ClCompile Include="..\Classes\model\base\Scheduler.cpp" />
+    <ClCompile Include="..\Classes\model\base\ScriptPlayer.cpp" />
+    <ClCompile Include="..\Classes\model\base\TimerManager.cpp" />
+    <ClCompile Include="..\Classes\model\base\WorkQueue.cpp" />
+    <ClCompile Include="..\Classes\model\combat\ArcTurn.cpp" />
+    <ClCompile Include="..\Classes\model\combat\BulletClash.cpp" />
+    <ClCompile Include="..\Classes\model\combat\ChargeState.cpp" />
+    <ClCompile Include="..\Classes\model\combat\DamageState.cpp" />
+    <ClCompile Include="..\Classes\model\combat\DeathPenalty.cpp" />
+    <ClCompile Include="..\Classes\model\combat\DropRoller.cpp" />
+    <ClCompile Include="..\Classes\model\combat\DropTimer.cpp" />
+    <ClCompile Include="..\Classes\model\combat\GameEvents.cpp" />
+    <ClCompile Include="..\Classes\model\combat\GameObject.cpp" />
+    <ClCompile Include="..\Classes\model\combat\LobFlight.cpp" />
+    <ClCompile Include="..\Classes\model\combat\MovableObject.cpp" />
+    <ClCompile Include="..\Classes\model\combat\PhaseTracker.cpp" />
+    <ClCompile Include="..\Classes\model\combat\ShotSide.cpp" />
+    <ClCompile Include="..\Classes\model\combat\TurnState.cpp" />
+    <ClCompile Include="..\Classes\model\editor\CustomLibrary.cpp" />
+    <ClCompile Include="..\Classes\model\editor\EditorCommand.cpp" />
+    <ClCompile Include="..\Classes\model\editor\EditorDocument.cpp" />
+    <ClCompile Include="..\Classes\model\editor\EditorHistory.cpp" />
+    <ClCompile Include="..\Classes\model\editor\EditorLayout.cpp" />
+    <ClCompile Include="..\Classes\model\editor\EditorLibrary.cpp" />
+    <ClCompile Include="..\Classes\model\editor\EditorPalette.cpp" />
+    <ClCompile Include="..\Classes\model\editor\EditorTools.cpp" />
+    <ClCompile Include="..\Classes\model\editor\LevelJsonWriter.cpp" />
+    <ClCompile Include="..\Classes\model\editor\LevelLayers.cpp" />
+    <ClCompile Include="..\Classes\model\editor\LevelLegend.cpp" />
+    <ClCompile Include="..\Classes\model\input\InputBindings.cpp" />
+    <ClCompile Include="..\Classes\model\input\InputContextStack.cpp" />
+    <ClCompile Include="..\Classes\model\input\InputTypes.cpp" />
+    <ClCompile Include="..\Classes\model\physics\CellGrid.cpp" />
+    <ClCompile Include="..\Classes\model\physics\Collision.cpp" />
+    <ClCompile Include="..\Classes\model\physics\GridBody.cpp" />
+    <ClCompile Include="..\Classes\model\physics\GridPath.cpp" />
+    <ClCompile Include="..\Classes\model\physics\PhysicsEvents.cpp" />
+    <ClCompile Include="..\Classes\model\physics\PhysicsObject.cpp" />
+    <ClCompile Include="..\Classes\model\physics\PhysicsWorld.cpp" />
+    <ClCompile Include="..\Classes\model\progression\AchievementBook.cpp" />
+    <ClCompile Include="..\Classes\model\progression\CampaignList.cpp" />
+    <ClCompile Include="..\Classes\model\progression\DifficultyBook.cpp" />
+    <ClCompile Include="..\Classes\model\progression\HoverBook.cpp" />
+    <ClCompile Include="..\Classes\model\progression\UpgradeTree.cpp" />
+    <ClCompile Include="..\Classes\model\render\Animation.cpp" />
+    <ClCompile Include="..\Classes\model\render\BarMeter.cpp" />
+    <ClCompile Include="..\Classes\model\render\DepthHeights.cpp" />
+    <ClCompile Include="..\Classes\model\render\DepthLookSettings.cpp" />
+    <ClCompile Include="..\Classes\model\render\GraphicsQuality.cpp" />
+    <ClCompile Include="..\Classes\model\render\MapCamera.cpp" />
+    <ClCompile Include="..\Classes\model\render\MapViewport.cpp" />
+    <ClCompile Include="..\Classes\model\render\MusicDirector.cpp" />
+    <ClCompile Include="..\Classes\model\render\PointLights.cpp" />
+    <ClCompile Include="..\Classes\model\render\RenderLayer.cpp" />
+    <ClCompile Include="..\Classes\model\render\RichText.cpp" />
+    <ClCompile Include="..\Classes\model\render\SceneLight.cpp" />
+    <ClCompile Include="..\Classes\model\render\ScreenLayout.cpp" />
+    <ClCompile Include="..\Classes\model\render\ScriptCamera.cpp" />
+    <ClCompile Include="..\Classes\model\render\TextSize.cpp" />
+    <ClCompile Include="..\Classes\model\render\ViewCamera.cpp" />
+    <ClCompile Include="..\Classes\model\render\VisibilityMap.cpp" />
+    <ClCompile Include="..\Classes\model\render\WidgetLayout.cpp" />
+    <ClCompile Include="..\Classes\model\render\WorldGrade.cpp" />
+    <ClCompile Include="..\Classes\model\tilemerge\GroundMap.cpp" />
+    <ClCompile Include="..\Classes\model\tilemerge\MergeFieldCache.cpp" />
+    <ClCompile Include="..\Classes\model\tilemerge\TileMergeBaker.cpp" />
+    <ClCompile Include="..\Classes\model\tilemerge\TileMergeBakerCached.cpp" />
+    <ClCompile Include="..\Classes\model\tilemerge\TileMergeField.cpp" />
+    <ClCompile Include="..\Classes\model\tilemerge\TileMergeSettings.cpp" />
     <ClCompile Include="..\Classes\Pch.cpp" />
     <ClCompile Include="..\Classes\platform\AllocationCounter.cpp" />
     <ClCompile Include="..\Classes\platform\cocos\CocosAudioOutput.cpp" />

@@ -1,10 +1,10 @@
 #include "tests/world/CollisionTests.h"
 
-#include "model/Collision.h"
-#include "model/PhysicsEvents.h"
-#include "model/PhysicsWorld.h"
-#include "model/RenderLayer.h"
-#include "model/GridBody.h"
+#include "model/physics/Collision.h"
+#include "model/physics/PhysicsEvents.h"
+#include "model/physics/PhysicsWorld.h"
+#include "model/render/RenderLayer.h"
+#include "model/physics/GridBody.h"
 
 namespace game
 {

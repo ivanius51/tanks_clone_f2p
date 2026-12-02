@@ -5,10 +5,10 @@
 #include <cstdio>
 #include <cstdlib>
 
-#include "model/Log.h"
-#include "model/TileMergeBaker.h"
-#include "model/TileMergeBakerCached.h"
-#include "model/TileMergeField.h"
+#include "model/base/Log.h"
+#include "model/tilemerge/TileMergeBaker.h"
+#include "model/tilemerge/TileMergeBakerCached.h"
+#include "model/tilemerge/TileMergeField.h"
 #include "templates/TContainers.h"
 
 namespace game

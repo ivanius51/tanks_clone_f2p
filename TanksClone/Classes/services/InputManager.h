@@ -3,8 +3,8 @@
 #include <map>
 #include <string>
 
-#include "model/InputBindings.h"
-#include "model/InputContextStack.h"
+#include "model/input/InputBindings.h"
+#include "model/input/InputContextStack.h"
 #include "templates/TContainers.h"
 #include "templates/TFunction.h"
 

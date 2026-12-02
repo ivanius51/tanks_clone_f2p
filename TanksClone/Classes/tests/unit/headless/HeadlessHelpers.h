@@ -5,10 +5,10 @@
 #include <string_view>
 #include <utility>
 
-#include "game/LevelLoader.h"
+#include "game/level/LevelLoader.h"
 #include "game/components/Buff.h"
-#include "model/ConfigNode.h"
-#include "model/InputTypes.h"
+#include "model/base/ConfigNode.h"
+#include "model/input/InputTypes.h"
 #include "ports/IAudioOutput.h"
 #include "ports/IStorage.h"
 #include "templates/TContainers.h"

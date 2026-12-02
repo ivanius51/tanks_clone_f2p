@@ -7,11 +7,11 @@
 #include "core/GameConstants.h"
 #include "core/GameContext.h"
 #include "core/ResourceIds.h"
-#include "game/Effects.h"
+#include "game/fx/Effects.h"
 #include "game/ai/TankAi.h"
 #include "game/components/Buff.h"
 #include "game/objects/Tank.h"
-#include "model/AiTactic.h"
+#include "model/ai/AiTactic.h"
 #include "services/ConfigRefs.h"
 
 namespace game

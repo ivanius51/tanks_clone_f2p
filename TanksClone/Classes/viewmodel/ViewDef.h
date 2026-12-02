@@ -3,7 +3,7 @@
 #include <string>
 #include <utility>
 
-#include "model/ConfigNode.h"
+#include "model/base/ConfigNode.h"
 #include "templates/TContainers.h"
 
 namespace game::viewmodel

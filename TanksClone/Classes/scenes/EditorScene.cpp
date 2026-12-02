@@ -1,5 +1,5 @@
 #include "scenes/EditorScene.h"
-#include "model/Log.h"
+#include "model/base/Log.h"
 #include "templates/TFunction.h"
 
 #include <algorithm>
@@ -17,7 +17,7 @@
 #include "core/GameConstants.h"
 #include "core/GameContext.h"
 #include "core/ResourceIds.h"
-#include "game/EnemyCatalog.h"
+#include "game/level/EnemyCatalog.h"
 #include "game/ResourceManifest.h"
 #include "scenes/GameScene.h"
 #include "scenes/MenuScene.h"

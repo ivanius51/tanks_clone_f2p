@@ -1,6 +1,6 @@
 #pragma once
 
-#include "model/MathTypes.h"
+#include "model/base/MathTypes.h"
 #include "templates/TFunction.h"
 
 namespace game::ports

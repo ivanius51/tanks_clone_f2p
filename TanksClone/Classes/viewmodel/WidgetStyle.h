@@ -3,10 +3,10 @@
 #include <string>
 #include <string_view>
 
-#include "model/ConfigNode.h"
-#include "model/Gradient.h"
-#include "model/TextSize.h"
-#include "model/MathTypes.h"
+#include "model/base/ConfigNode.h"
+#include "model/render/Gradient.h"
+#include "model/render/TextSize.h"
+#include "model/base/MathTypes.h"
 #include "templates/TContainers.h"
 
 

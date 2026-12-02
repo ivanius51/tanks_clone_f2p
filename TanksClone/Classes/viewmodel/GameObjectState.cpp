@@ -1,8 +1,8 @@
 #include "viewmodel/GameObjectState.h"
 
 #include "core/GameContext.h"
-#include "model/Scheduler.h"
-#include "model/SimulationClock.h"
+#include "model/base/Scheduler.h"
+#include "model/base/SimulationClock.h"
 
 namespace game::viewmodel
 {

@@ -7,8 +7,8 @@
 #include "core/ConfigReader.h"
 #include "core/GameConstants.h"
 #include "core/GameContext.h"
-#include "model/Scheduler.h"
-#include "model/SimulationClock.h"
+#include "model/base/Scheduler.h"
+#include "model/base/SimulationClock.h"
 #include "services/ResourceManager.h"
 
 namespace game::view::cocos

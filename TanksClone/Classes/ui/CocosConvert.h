@@ -2,7 +2,7 @@
 
 #include "cocos2d.h"
 
-#include "model/MathTypes.h"
+#include "model/base/MathTypes.h"
 
 namespace game::view::cocos
 {

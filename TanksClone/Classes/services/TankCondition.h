@@ -1,6 +1,6 @@
 #pragma once
 
-#include "model/DeathPenalty.h"
+#include "model/combat/DeathPenalty.h"
 
 namespace game
 {

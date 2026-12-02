@@ -1,9 +1,9 @@
 #pragma once
 
 
-#include "model/HoverBook.h"
+#include "model/progression/HoverBook.h"
 #include "templates/TContainers.h"
-#include "model/Scheduler.h"
+#include "model/base/Scheduler.h"
 
 namespace cocos2d
 {

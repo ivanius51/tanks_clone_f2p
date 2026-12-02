@@ -1,8 +1,8 @@
 #pragma once
 
 #include "game/objects/PhysicsObject.h"
-#include "model/ArcTurn.h"
-#include "model/TurnState.h"
+#include "model/combat/ArcTurn.h"
+#include "model/combat/TurnState.h"
 #include "templates/TRefCountedHandle.h"
 
 namespace game

@@ -2,7 +2,7 @@
 
 #include "cocos2d.h"
 
-#include "model/TileMergeField.h"
+#include "model/tilemerge/TileMergeField.h"
 
 namespace game::view::cocos
 {

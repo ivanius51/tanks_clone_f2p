@@ -5,7 +5,7 @@
 #include <limits>
 #include <string>
 
-#include "model/Log.h"
+#include "model/base/Log.h"
 #include "ui/UIImageView.h"
 
 #include "core/ConfigReader.h"
@@ -13,13 +13,13 @@
 #include "core/GameConstants.h"
 #include "core/GameContext.h"
 #include "core/ResourceIds.h"
-#include "game/GroundShadow.h"
+#include "game/fx/GroundShadow.h"
 #include "game/objects/Bonus.h"
 #include "game/objects/Bullet.h"
 #include "game/objects/Tank.h"
 #include "game/objects/TankLoader.h"
 #include "game/objects/Wall.h"
-#include "model/JsonValue.h"
+#include "model/base/JsonValue.h"
 #include "services/ConfigRefs.h"
 #include "services/ResourceManager.h"
 #include "templates/TContainers.h"

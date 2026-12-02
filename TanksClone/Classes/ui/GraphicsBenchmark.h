@@ -1,7 +1,7 @@
 #pragma once
 
-#include "model/GraphicsQuality.h"
-#include "model/TileMergeSettings.h"
+#include "model/render/GraphicsQuality.h"
+#include "model/tilemerge/TileMergeSettings.h"
 
 namespace game::view::cocos
 {

@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <array>
 #include <fstream>
-#include "model/Log.h"
+#include "model/base/Log.h"
 #include "templates/TFunction.h"
 #include <iterator>
 

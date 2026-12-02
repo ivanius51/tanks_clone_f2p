@@ -6,7 +6,7 @@
 #include "core/GameConstants.h"
 #include "core/GameContext.h"
 #include "core/ResourceIds.h"
-#include "game/Effects.h"
+#include "game/fx/Effects.h"
 #include "game/objects/Tank.h"
 #include "game/ObjectsFactory.h"
 #include "services/AudioManager.h"

@@ -7,9 +7,9 @@
 #include "core/GameContext.h"
 #include "game/ObjectsFactory.h"
 #include "game/PhysicsManager.h"
-#include "model/Collision.h"
+#include "model/physics/Collision.h"
 #include "ui/CocosConvert.h"
-#include "model/MathTypes.h"
+#include "model/base/MathTypes.h"
 
 namespace game
 {

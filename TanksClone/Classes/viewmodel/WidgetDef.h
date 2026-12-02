@@ -4,12 +4,12 @@
 #include <string>
 #include <utility>
 
-#include "model/Animation.h"
-#include "model/Gradient.h"
-#include "model/ConfigNode.h"
-#include "model/JsonValue.h"
-#include "model/MathTypes.h"
-#include "model/WidgetLayout.h"
+#include "model/render/Animation.h"
+#include "model/render/Gradient.h"
+#include "model/base/ConfigNode.h"
+#include "model/base/JsonValue.h"
+#include "model/base/MathTypes.h"
+#include "model/render/WidgetLayout.h"
 #include "templates/TContainers.h"
 
 namespace game::viewmodel

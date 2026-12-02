@@ -2,9 +2,9 @@
 
 #include <memory>
 
-#include "model/ConfigNode.h"
-#include "model/JsonValue.h"
-#include "model/RefCounted.h"
+#include "model/base/ConfigNode.h"
+#include "model/base/JsonValue.h"
+#include "model/base/RefCounted.h"
 
 namespace game
 {

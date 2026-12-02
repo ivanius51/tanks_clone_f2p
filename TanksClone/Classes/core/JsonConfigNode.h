@@ -5,8 +5,8 @@
 #include <string>
 #include <string_view>
 
-#include "model/ConfigNode.h"
-#include "model/JsonValue.h"
+#include "model/base/ConfigNode.h"
+#include "model/base/JsonValue.h"
 #include "templates/TUniquePtr.h"
 #include "templates/TContainers.h"
 

@@ -6,7 +6,7 @@
 
 #include "ui/LayoutWidget.h"
 
-#include "model/Scheduler.h"
+#include "model/base/Scheduler.h"
 #include "core/GameContext.h"
 
 namespace game

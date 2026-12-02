@@ -2,12 +2,12 @@
 
 #include <string_view>
 
-#include "game/GameCommand.h"
-#include "model/GameObject.h"
+#include "game/control/GameCommand.h"
+#include "model/combat/GameObject.h"
 #include "ports/IObjectVisual.h"
 #include "templates/TFunction.h"
 #include "templates/TRefCountedHandle.h"
-#include "model/Scheduler.h"
+#include "model/base/Scheduler.h"
 
 namespace game::viewmodel
 {

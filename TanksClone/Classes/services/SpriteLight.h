@@ -6,8 +6,8 @@
 #include "math/Vec3.h"
 #include "math/Vec4.h"
 
-#include "model/LightFeatures.h"
-#include "model/PointLights.h"
+#include "model/editor/LightFeatures.h"
+#include "model/render/PointLights.h"
 #include "templates/TContainers.h"
 
 namespace cocos2d

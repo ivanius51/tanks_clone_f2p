@@ -5,7 +5,7 @@
 
 #include "cocos2d.h"
 
-#include "model/ResourceId.h"
+#include "model/base/ResourceId.h"
 #include "templates/TStoredString.h"
 #include "templates/TUniquePtr.h"
 

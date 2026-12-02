@@ -3,7 +3,7 @@
 #include <memory>
 #include <string>
 
-#include "model/MusicDirector.h"
+#include "model/render/MusicDirector.h"
 #include "templates/TUniquePtr.h"
 #include "templates/TContainers.h"
 

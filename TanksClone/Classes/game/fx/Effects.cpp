@@ -1,0 +1,183 @@
+#include "game/fx/Effects.h"
+
+#include <algorithm>
+#include <string>
+
+#include "core/ConfigReader.h"
+#include "core/GameConstants.h"
+#include "core/GameContext.h"
+#include "core/ResourceIds.h"
+#include "model/base/ConfigNode.h"
+#include "model/base/Log.h"
+#include "model/render/PointLights.h"
+#include "services/ResourceManager.h"
+#include "services/SpriteLight.h"
+#include "ui/RenderOrder.h"
+
+namespace game
+{
+namespace effects
+{
+
+namespace
+{
+	constexpr float EffectScale = 2.0f;
+	constexpr float DefaultFrameDelay = 0.05f;
+	constexpr int DefaultFrameCount = 1;
+	constexpr std::string_view BigExplosionId = "explosion_big";
+	constexpr std::string_view SmallExplosionId = "explosion_small";
+	const char* const LightPoolFrame = "lamp_glow";
+}
+
+void Play(const std::string_view InEffectId, cocos2d::Node* const InParent, const cocos2d::Vec2& InPosition, const cocos2d::Vec2& InShotDirection, const EffectStyle& InStyle)
+{
+	if (!InParent || InEffectId.empty())
+	{
+		return;
+	}
+	ResourceManager& Resources = GameContext::Get<ResourceManager>();
+	const FPersistentString Path = Resources.ResolvePath(ids::configs::Effects, model::ResourceKind::Config);
+	const model::IConfigNode* const Definition = GameContext::Get<ConfigReader>().GetConfig(Path).FindChild(InEffectId);
+	if (!Definition)
+	{
+		model::Log::Error("effects: no effect %s in %s", std::string(InEffectId).c_str(), std::string(Path.View()).c_str());
+		return;
+	}
+
+	const std::string FramePattern = Definition->GetValueOr("frames", std::string());
+	const int FrameCount = Definition->GetValueOr("count", DefaultFrameCount);
+	auto CurrentAnimation = cocos2d::Animation::create();
+	for (int Index = 1; Index <= FrameCount; ++Index)
+	{
+		if (cocos2d::SpriteFrame* const CurrentFrame = Resources.FindFrame(cocos2d::StringUtils::format(FramePattern.c_str(), Index)))
+		{
+			CurrentAnimation->addSpriteFrame(CurrentFrame);
+		}
+	}
+	if (CurrentAnimation->getFrames().empty())
+	{
+		return;
+	}
+	CurrentAnimation->setDelayPerUnit(Definition->GetValueOr("delay", DefaultFrameDelay) / std::max(0.05f, InStyle.Speed));
+
+	auto CurrentSprite = cocos2d::Sprite::createWithSpriteFrame(CurrentAnimation->getFrames().front()->getSpriteFrame());
+	CurrentSprite->setPosition(InPosition);
+	const float Scale = Definition->GetValueOr("scale", EffectScale);
+	CurrentSprite->setScale(Scale * InStyle.Width, Scale * InStyle.Length);
+	CurrentSprite->setColor(InStyle.Tint);
+	if (Definition->GetValueOr("face_shot", false) && !InShotDirection.isZero())
+	{
+		// The frame flies up; Cocos rotation is clockwise from up, so it turns to fly back against the shot.
+		const cocos2d::Vec2 Back = -InShotDirection;
+		CurrentSprite->setRotation(CC_RADIANS_TO_DEGREES(std::atan2(Back.x, Back.y)));
+		CurrentSprite->setAnchorPoint(cocos2d::Vec2(0.5f, 0.15f));
+	}
+	InParent->addChild(CurrentSprite, view::cocos::GetZOrder(model::RenderLayer::Effects));
+	if (InStyle.Delay > 0.0f)
+	{
+		CurrentSprite->setVisible(false);
+		CurrentSprite->runAction(cocos2d::Sequence::create(cocos2d::DelayTime::create(InStyle.Delay), cocos2d::Show::create(), cocos2d::Animate::create(CurrentAnimation), cocos2d::RemoveSelf::create(), nullptr));
+	}
+	else
+	{
+		CurrentSprite->runAction(cocos2d::Sequence::create(cocos2d::Animate::create(CurrentAnimation), cocos2d::RemoveSelf::create(), nullptr));
+	}
+	if (const model::IConfigNode* const LightNode = Definition->FindChild("light"))
+	{
+		model::PointLightDef Light = model::PointLightDef::FromNode(*LightNode);
+		Light.RadiusTiles *= InStyle.LightRadius;
+		Light.Intensity *= InStyle.LightIntensity;
+		if (InStyle.bLightColor)
+		{
+			Light.Tint = model::Color{ InStyle.LightColor.r, InStyle.LightColor.g, InStyle.LightColor.b };
+		}
+		AddFlash(Light, *InParent, InPosition);
+	}
+}
+
+void AddFlash(const model::PointLightDef& InDef, cocos2d::Node& InParent, const cocos2d::Vec2& InPosition)
+{
+	SpriteLight& Light = GameContext::Get<SpriteLight>();
+	if (!InDef.IsValid() || !Light.IsEnabled())
+	{
+		return;
+	}
+	const float Radius = InDef.RadiusTiles * TileSize;
+	const cocos2d::Vec2 Center = InParent.convertToWorldSpace(InPosition);
+	const cocos2d::Vec2 Edge = InParent.convertToWorldSpace(InPosition + cocos2d::Vec2(Radius, 0.0f));
+	Light.AddFlash(InDef, { Center.x, Center.y }, Center.distance(Edge));
+	AddLightPool(InDef, InParent, InPosition, Radius);
+}
+
+void AddLightPool(const model::PointLightDef& InDef, cocos2d::Node& InParent, const cocos2d::Vec2& InPosition, const float InRadius)
+{
+	cocos2d::SpriteFrame* const Frame = GameContext::Get<ResourceManager>().FindFrame(LightPoolFrame);
+	if (!Frame || Frame->getOriginalSize().width <= 0.0f)
+	{
+		return;
+	}
+	auto* const Pool = cocos2d::Sprite::createWithSpriteFrame(Frame);
+	Pool->setPosition(InPosition);
+	Pool->setScale(InRadius * 2.0f / Frame->getOriginalSize().width);
+	// Source times destination plus destination: the pool brightens what is under it by its own color instead of painting over it.
+	Pool->setBlendFunc({ GL_DST_COLOR, GL_ONE });
+	const auto Channel = [&InDef](const std::uint8_t InValue)
+	{
+		return static_cast<GLubyte>(std::min(255.0f, InValue * InDef.Intensity));
+	};
+	Pool->setColor(cocos2d::Color3B(Channel(InDef.Tint.R), Channel(InDef.Tint.G), Channel(InDef.Tint.B)));
+	InParent.addChild(Pool, view::cocos::GetZOrder(model::RenderLayer::Debris));
+	Pool->runAction(cocos2d::Sequence::create(cocos2d::TintTo::create(InDef.Life, cocos2d::Color3B::BLACK), cocos2d::RemoveSelf::create(), nullptr));
+}
+
+void Explosion(cocos2d::Node* const InParent, const cocos2d::Vec2& InPosition, const bool bInBig)
+{
+	Play(bInBig ? BigExplosionId : SmallExplosionId, InParent, InPosition);
+}
+
+void RepairPulse(cocos2d::Node* const InParent, const cocos2d::Vec2& InPosition)
+{
+	if (!InParent)
+	{
+		return;
+	}
+	auto Ring = cocos2d::DrawNode::create();
+	Ring->drawCircle(cocos2d::Vec2::ZERO, TileSize * 0.6f, 0.0f, 32, false, cocos2d::Color4F(0.4f, 1.0f, 0.5f, 1.0f));
+	Ring->drawSolidCircle(cocos2d::Vec2::ZERO, TileSize * 0.6f, 0.0f, 32, cocos2d::Color4F(0.4f, 1.0f, 0.5f, 0.25f));
+	Ring->setPosition(InPosition);
+	Ring->setScale(0.5f);
+	InParent->addChild(Ring, view::cocos::GetZOrder(model::RenderLayer::Effects));
+	Ring->runAction(cocos2d::Sequence::create(
+		cocos2d::Spawn::create(cocos2d::ScaleTo::create(0.4f, 1.3f), cocos2d::FadeOut::create(0.4f), nullptr),
+		cocos2d::RemoveSelf::create(),
+		nullptr));
+}
+
+void SpawnFlash(cocos2d::Node* const InParent, const cocos2d::Vec2& InPosition)
+{
+	if (!InParent)
+	{
+		return;
+	}
+
+	cocos2d::SpriteFrame* const CurrentFrame = GameContext::Get<ResourceManager>().FindFrame("spawn_marker");
+	if (!CurrentFrame)
+	{
+		return;
+	}
+
+	auto CurrentSprite = cocos2d::Sprite::createWithSpriteFrame(CurrentFrame);
+	CurrentSprite->setPosition(InPosition);
+	CurrentSprite->setScale(EffectScale);
+	CurrentSprite->setOpacity(0);
+	InParent->addChild(CurrentSprite, view::cocos::GetZOrder(model::RenderLayer::Effects));
+	CurrentSprite->runAction(cocos2d::RotateBy::create(0.5f, 90.0f));
+	CurrentSprite->runAction(cocos2d::Sequence::create(
+		cocos2d::FadeTo::create(0.25f, 230),
+		cocos2d::Spawn::create(cocos2d::FadeOut::create(0.25f), cocos2d::ScaleTo::create(0.25f, EffectScale * 0.4f), nullptr),
+		cocos2d::RemoveSelf::create(),
+		nullptr));
+}
+
+} // namespace effects
+} // namespace game

@@ -1,5 +1,5 @@
 #include "templates/TContainers.h"
-#include "model/Log.h"
+#include "model/base/Log.h"
 #include "ui/MenuBuilder.h"
 
 #include <algorithm>

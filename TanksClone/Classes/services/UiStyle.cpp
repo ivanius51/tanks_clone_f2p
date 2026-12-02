@@ -8,7 +8,7 @@
 #include "core/GameConstants.h"
 #include "core/GameContext.h"
 #include "core/ResourceIds.h"
-#include "model/Log.h"
+#include "model/base/Log.h"
 #include "services/ConfigRefs.h"
 #include "templates/TContainers.h"
 

@@ -1,7 +1,7 @@
 #include "tests/editor/EditorToolsTests.h"
 
-#include "model/EditorHistory.h"
-#include "model/EditorTools.h"
+#include "model/editor/EditorHistory.h"
+#include "model/editor/EditorTools.h"
 #include "templates/TContainers.h"
 
 namespace game

@@ -2,7 +2,7 @@
 
 #include <algorithm>
 
-#include "model/Log.h"
+#include "model/base/Log.h"
 #include "ui/CocosConvert.h"
 
 #include "core/ConfigReader.h"

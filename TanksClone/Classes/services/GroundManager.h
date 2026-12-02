@@ -1,6 +1,6 @@
 #pragma once
 
-#include "model/GroundMap.h"
+#include "model/tilemerge/GroundMap.h"
 
 namespace game
 {

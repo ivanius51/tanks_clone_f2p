@@ -1,7 +1,7 @@
 #pragma once
 
 
-#include "model/InputTypes.h"
+#include "model/input/InputTypes.h"
 #include "templates/TFunction.h"
 
 namespace game::ports

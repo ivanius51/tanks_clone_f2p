@@ -2,7 +2,7 @@
 
 #include <utility>
 
-#include "model/PhysicsWorld.h"
+#include "model/physics/PhysicsWorld.h"
 #include "templates/TContainers.h"
 #include "templates/TTemplateHelper.h"
 

@@ -2,8 +2,8 @@
 
 #include <cmath>
 
-#include "model/TileMergeBaker.h"
-#include "model/TileMergeField.h"
+#include "model/tilemerge/TileMergeBaker.h"
+#include "model/tilemerge/TileMergeField.h"
 
 namespace game
 {

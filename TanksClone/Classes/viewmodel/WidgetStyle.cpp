@@ -1,7 +1,7 @@
 #include "viewmodel/WidgetStyle.h"
 
-#include "model/ConfigFields.h"
-#include "model/TextSize.h"
+#include "model/base/ConfigFields.h"
+#include "model/render/TextSize.h"
 #include "templates/TContainers.h"
 
 namespace game::viewmodel

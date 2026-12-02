@@ -2,7 +2,7 @@
 
 #include "cocos2d.h"
 
-#include "model/Gradient.h"
+#include "model/render/Gradient.h"
 
 namespace game::view::cocos
 {

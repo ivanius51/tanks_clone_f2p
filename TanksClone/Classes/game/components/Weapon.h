@@ -2,9 +2,9 @@
 
 #include <string>
 
-#include "model/MathTypes.h"
+#include "model/base/MathTypes.h"
 
-#include "model/ResourceId.h"
+#include "model/base/ResourceId.h"
 
 namespace game
 {

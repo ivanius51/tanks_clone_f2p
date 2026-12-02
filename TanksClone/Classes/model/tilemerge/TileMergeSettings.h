@@ -1,0 +1,197 @@
+#pragma once
+
+#include <array>
+#include <cstdint>
+#include <string>
+#include <string_view>
+
+#include "model/base/ConfigNode.h"
+#include "model/render/GraphicsQuality.h"
+
+namespace game::model
+{
+/** The kinds of tile that merge into one shape. */
+enum class MergeMaterial
+{
+	Brick,
+	Stone,
+	Wood,
+	Water,
+	Forest,
+	Dirt,
+	Road
+};
+
+inline constexpr int MergeMaterialCount = 7;
+
+/** Which implementation paints the merged shapes: Auto is the cached CPU baker; Reference is the plain CPU baker; Gpu is the fragment shader (its noise differs from the CPU look). */
+enum class MergeBakeBackend
+{
+	Auto,
+	Reference,
+	Cached,
+	Gpu
+};
+
+inline constexpr bool IsFloorMaterial(const MergeMaterial InMaterial)
+{
+	return InMaterial == MergeMaterial::Water || InMaterial == MergeMaterial::Forest || InMaterial == MergeMaterial::Dirt || InMaterial == MergeMaterial::Road;
+}
+
+/** The seasonal look of one floor material: its color is multiplied by Mul (255 = unchanged), then Mix is blended in by Amount (fallen leaves, snow, ice). */
+struct FloorSeasonTint
+{
+	std::array<float, 3> Mul{ 255.0f, 255.0f, 255.0f };
+	std::array<float, 3> Mix{ 0.0f, 0.0f, 0.0f };
+	float Amount = 0.0f;
+	bool IsIdentity() const { return Amount <= 0.0f && Mul[0] >= 255.0f && Mul[1] >= 255.0f && Mul[2] >= 255.0f; }
+};
+
+/** How one merge material shapes its edges. */
+struct MergeMaterialSettings
+{
+	float CornerSharpness = 0.0f;
+	bool bHardBorder = false;
+};
+
+/**
+ * Look parameters of merged tiles (configs/balance/tile_merge.json): tile size inside its cell, corner and border
+ * sharpness per material, overlay coverage and the easing time of a removed cell. Engine-free.
+ */
+class TileMergeSettings
+{
+public:
+	void Load(const IConfigNode& InNode, std::string_view InTileset = {});
+
+	float GetSize() const { return Size; }
+	void SetSize(float InSize);
+	float GetOverlayAmount() const { return OverlayAmount; }
+	const std::array<std::uint8_t, 3>& GetOverlayColor() const { return OverlayColor; }
+	/** The season of the tileset (tile_merge.json: "tileset_seasons", "seasons"): a tint per floor material. Identity for walls and when none is set. */
+	const FloorSeasonTint& GetSeasonTint(MergeMaterial InMaterial) const;
+	const std::string& GetSeason() const { return Season; }
+	int GetSubdivision() const { return Subdivision; }
+	int GetBakeBudget() const { return BakeBudget; }
+	MergeBakeBackend GetBakeBackend() const { return BakeBackend; }
+	void SetOverlayAmount(float InAmount);
+	float GetFadeTime() const { return FadeTime; }
+	float GetFloorHardBorder() const { return FloorHardBorder; }
+	void SetFloorHardBorder(float InHardBorder);
+	bool IsSideView() const { return SideFacePx > 0.0f; }
+	/** False when the art style draws no wall sides: the light then never gives the faces a height. */
+	bool AreSidesAllowed() const { return bSidesAllowed; }
+	void SetSidesAllowed(const bool bInAllowed) { bSidesAllowed = bInAllowed; }
+	float GetSideFacePx() const { return SideFacePx; }
+	void SetSideFacePx(float InPixels);
+	bool IsShadowEnabled() const { return ShadowOpacity > 0.0f; }
+	float GetShadowOpacity() const { return ShadowOpacity; }
+	void SetShadowOpacity(float InOpacity);
+	static constexpr float MaxShadowOffsetPx = 64.0f;
+	static constexpr float MaxShadowLengthPx = 64.0f;
+	static constexpr float TexturePixelsPerTile = 64.0f;
+	static constexpr float MaxBump = 8.0f;
+	static constexpr float MinEdgeLightPx = 0.5f;
+	/** The shadow's reach in texture pixels: right and down, negative toward the left and up. */
+	float GetShadowOffsetPx() const { return ShadowOffsetPx; }
+	void SetShadowOffsetPx(float InPixels);
+	float GetShadowLengthPx() const { return ShadowLengthPx; }
+	void SetShadowLengthPx(float InPixels);
+	/** Bump from the pattern's brightness along the light, for wall materials and for floor materials. */
+	float GetWallBump() const { return WallBump; }
+	void SetWallBump(float InBump);
+	float GetFloorBump() const { return FloorBump; }
+	/** How far across a wall edge the highlight and dark edge reach, in texture pixels. */
+	float GetEdgeLightPx() const { return EdgeLightPx; }
+	void SetEdgeLightPx(float InPixels);
+	float GetFloorEdgeLight() const { return FloorEdgeLight; }
+	float GetFloorEdgeDark() const { return FloorEdgeDark; }
+	void SetFloorLight(float InEdgeLight, float InEdgeDark, float InBump);
+	float GetEdgeLight() const { return EdgeLight; }
+	void SetEdgeLight(float InLight);
+	/** The darkening of the wall edges that face away from the light. */
+	float GetEdgeDark() const { return EdgeDark; }
+	void SetEdgeDark(float InDark);
+	/** Unit vector toward the light in map space (x right, y down): the edges open that way are lit. */
+	float GetEdgeLightDirX() const { return EdgeLightDirX; }
+	float GetEdgeLightDirY() const { return EdgeLightDirY; }
+	void SetEdgeLightDir(float InX, float InY);
+	float GetShadowSoft() const { return ShadowSoft; }
+	float GetRoundness() const { return Roundness; }
+	void SetRoundness(float InRoundness);
+	void SetCornerSharpness(MergeMaterial InMaterial, float InSharpness);
+	float GetHardBorder() const { return HardBorder; }
+	void SetHardBorder(float InHardBorder);
+	float GetPlaster() const { return Plaster; }
+	void SetPlaster(float InPlaster);
+	float GetCracks() const { return Cracks; }
+	void SetCracks(float InCracks);
+	const MergeMaterialSettings& GetMaterial(MergeMaterial InMaterial) const;
+	bool IsEnabled() const { return bEnabled; }
+	void SetEnabled(const bool bInEnabled) { bEnabled = bInEnabled; }
+	int GetCellPixels() const { return CellPixels; }
+	int GetChunkCells() const { return ChunkCells; }
+	float GetThreshold() const { return 1.0f - Size * 0.5f; }
+	float ResolveSize(std::uint32_t InSeed) const;
+	float ResolveThreshold(std::uint32_t InSeed) const { return 1.0f - ResolveSize(InSeed) * 0.5f; }
+	void SetSizeRange(float InMin, float InMax);
+
+	/** Overrides enabled, cell_pixels and bake_backend with the "quality" entry of the level; a missing entry changes nothing. */
+	void ApplyQuality(const IConfigNode& InNode, GraphicsQuality InQuality);
+	float GetPickBudgetMs() const { return PickBudgetMs; }
+	bool HasMipmaps() const { return bMipmaps; }
+	/** Pattern detail of the GPU shader: 2 draws a brick wall with four times as many bricks, as if scaled down by half. */
+	float GetPatternScale() const { return PatternScale; }
+	static std::string_view GetMaterialKey(MergeMaterial InMaterial);
+	static bool FindMaterial(std::string_view InKey, MergeMaterial& OutMaterial);
+
+private:
+	void LoadBakeBackend(const IConfigNode& InNode);
+	void LoadOverlay(const IConfigNode& InNode, std::string_view InTileset);
+	void LoadSeason(const IConfigNode& InNode, std::string_view InTileset);
+	void LoadSize(const IConfigNode& InNode, std::string_view InTileset);
+	void LoadGlobalShadow(const IConfigNode& InNode);
+
+	bool bEnabled = true;
+	bool bSidesAllowed = true;
+	int Subdivision = 4;
+	int BakeBudget = 4;
+	float PickBudgetMs = 10.0f;
+	bool bMipmaps = false;
+	float PatternScale = 1.0f;
+	MergeBakeBackend BakeBackend = MergeBakeBackend::Auto;
+	std::array<std::uint8_t, 3> OverlayColor{ 236, 236, 240 };
+	int CellPixels = 32;
+	int ChunkCells = 8;
+	float Size = 0.9f;
+	bool bHasSizeRange = false;
+	float SizeMin = 0.9f;
+	float SizeMax = 0.9f;
+	float OverlayAmount = 0.3f;
+	std::string Season;
+	std::array<FloorSeasonTint, 4> SeasonTints{};
+	float FadeTime = 0.25f;
+	float HardBorder = 0.3f;
+	float FloorHardBorder = 0.0f;
+	float SideFacePx = 24.0f;
+	float ShadowOpacity = 0.5f;
+	float ShadowOffsetPx = 12.0f;
+	float ShadowLengthPx = 24.0f;
+	float ShadowSoft = 0.15f;
+	float EdgeLight = 0.3f;
+	float EdgeDark = 0.0f;
+	float WallBump = 0.0f;
+	float EdgeLightPx = 2.0f;
+	float FloorBump = 0.0f;
+	float FloorEdgeLight = 0.0f;
+	float FloorEdgeDark = 0.0f;
+	float EdgeLightDirX = -0.7071f;
+	float EdgeLightDirY = -0.7071f;
+	float Roundness = 0.6f;
+	float Plaster = 0.45f;
+	float Cracks = 0.5f;
+	std::array<MergeMaterialSettings, MergeMaterialCount> Materials{
+		MergeMaterialSettings{ 1.0f, true }, MergeMaterialSettings{ 1.0f, true }, MergeMaterialSettings{ 1.0f, true },
+		MergeMaterialSettings{ 0.0f, false }, MergeMaterialSettings{ 0.15f, false },
+		MergeMaterialSettings{ 0.3f, false }, MergeMaterialSettings{ 1.0f, true } };
+};
+} // namespace game::model

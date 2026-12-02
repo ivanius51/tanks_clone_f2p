@@ -6,9 +6,9 @@
 
 #include "core/GameConstants.h"
 #include "core/GameContext.h"
-#include "model/Profiler.h"
-#include "model/TileMergeBaker.h"
-#include "model/TileMergeBakerCached.h"
+#include "model/base/Profiler.h"
+#include "model/tilemerge/TileMergeBaker.h"
+#include "model/tilemerge/TileMergeBakerCached.h"
 #include "services/DisplaySettings.h"
 #include "services/ProfileManager.h"
 

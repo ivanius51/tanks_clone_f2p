@@ -19,7 +19,7 @@
 #include "game/objects/Tank.h"
 #include "game/objects/Wall.h"
 #include "tests/framework/EngineSandbox.h"
-#include "model/ResourceTable.h"
+#include "model/base/ResourceTable.h"
 #include "services/ResourceHolder.h"
 #include "services/ResourceManager.h"
 #include "tests/framework/TestFramework.h"

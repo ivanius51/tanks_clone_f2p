@@ -6,7 +6,7 @@
 #include "core/BuildInfo.h"
 #include "core/GameConstants.h"
 #include "core/GameContext.h"
-#include "game/CommandsManager.h"
+#include "game/control/CommandsManager.h"
 #include "game/ObjectsFactory.h"
 #include "scenes/LoadingScene.h"
 #include "services/AudioManager.h"

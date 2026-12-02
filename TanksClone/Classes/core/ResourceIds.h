@@ -3,7 +3,7 @@
 #include <array>
 #include <string_view>
 
-#include "model/ResourceId.h"
+#include "model/base/ResourceId.h"
 
 namespace game::ids
 {

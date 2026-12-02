@@ -1,5 +1,5 @@
 #include "services/ConfigRefs.h"
-#include "model/Log.h"
+#include "model/base/Log.h"
 #include "services/LevelLegendManager.h"
 
 #include "cocos2d.h"

@@ -4,7 +4,7 @@
 
 #include "cocos2d.h"
 
-#include "model/Scheduler.h"
+#include "model/base/Scheduler.h"
 #include "scenes/TypedScene.h"
 #include "services/ResourceLoadJob.h"
 #include "templates/TUniquePtr.h"

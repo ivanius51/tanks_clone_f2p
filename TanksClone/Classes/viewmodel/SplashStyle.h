@@ -2,8 +2,8 @@
 
 #include <string>
 
-#include "model/ConfigNode.h"
-#include "model/MathTypes.h"
+#include "model/base/ConfigNode.h"
+#include "model/base/MathTypes.h"
 #include "templates/TContainers.h"
 
 namespace game::viewmodel

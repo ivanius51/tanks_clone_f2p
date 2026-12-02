@@ -1,6 +1,6 @@
 #pragma once
 
-#include "model/Scheduler.h"
+#include "model/base/Scheduler.h"
 #include "ports/IObjectVisual.h"
 
 namespace cocos2d

@@ -1,7 +1,7 @@
 #include "game/components/StatsLoader.h"
 
 #include "cocos2d.h"
-#include "model/Log.h"
+#include "model/base/Log.h"
 #include "templates/TContainers.h"
 
 namespace game

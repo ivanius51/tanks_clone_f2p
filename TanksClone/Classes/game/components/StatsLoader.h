@@ -2,7 +2,7 @@
 
 
 #include "game/components/Stats.h"
-#include "model/ConfigNode.h"
+#include "model/base/ConfigNode.h"
 #include "templates/TContainers.h"
 
 namespace game

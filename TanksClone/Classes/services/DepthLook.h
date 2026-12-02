@@ -5,8 +5,8 @@
 #include <string>
 #include <string_view>
 
-#include "model/DepthLookSettings.h"
-#include "model/GraphicsQuality.h"
+#include "model/render/DepthLookSettings.h"
+#include "model/render/GraphicsQuality.h"
 
 namespace game
 {

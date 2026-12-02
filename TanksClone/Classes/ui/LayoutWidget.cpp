@@ -6,9 +6,9 @@
 #include <optional>
 
 #include "core/GameContext.h"
-#include "model/WidgetLayout.h"
+#include "model/render/WidgetLayout.h"
 #include "services/ResourceManager.h"
-#include "model/RichText.h"
+#include "model/render/RichText.h"
 #include "services/HoverManager.h"
 #include "services/StringsManager.h"
 #include "services/UiStyle.h"

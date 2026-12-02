@@ -5,8 +5,8 @@
 
 #include "cocos2d.h"
 
-#include "model/InputBindings.h"
-#include "model/InputContextStack.h"
+#include "model/input/InputBindings.h"
+#include "model/input/InputContextStack.h"
 #include "services/InputManager.h"
 
 namespace game::view::cocos
