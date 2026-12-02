@@ -438,7 +438,7 @@ bool Tank::CanAutoFire() const
 bool Tank::Fire()
 {
 	auto CurrentVisualNode = GetVisualNode();
-	if (!CurrentVisualNode || !CurrentVisualNode->getParent() || IsDestroying() || Weapons.IsEmpty() || ReloadTimers[ActiveWeapon] > 0.0f
+	if (!CurrentVisualNode || !GetEffectsParent() || IsDestroying() || Weapons.IsEmpty() || ReloadTimers[ActiveWeapon] > 0.0f
 		|| !CanFireActiveWeapon())
 	{
 		return false;
@@ -502,7 +502,7 @@ bool Tank::SpawnVolley(const WeaponDef& InWeapon)
 	{
 		const float Offset = Pellets > 1 ? InWeapon.Spread * (static_cast<float>(Index) / (Pellets - 1) - 0.5f) : 0.0f;
 		Overrides.InsertOrAssign("rotation", model::JsonValue(static_cast<double>(Facing + Offset)));
-		auto CurrentBullet = GameContext::Get<ObjectsFactory>().CreateFromConfig<PhysicsObject>(InWeapon.BulletConfig.View(), CurrentVisualNode->getParent(), Overrides);
+		auto CurrentBullet = GameContext::Get<ObjectsFactory>().CreateFromConfig<PhysicsObject>(InWeapon.BulletConfig.View(), GetEffectsParent(), Overrides);
 		if (CurrentBullet && HasBounds())
 		{
 			CurrentBullet->SetBounds(GetBounds());
@@ -536,7 +536,7 @@ bool Tank::SpawnVolley(const WeaponDef& InWeapon)
 
 bool Tank::FireExtra(const WeaponDef& InWeapon)
 {
-	if (IsDestroying() || !GetVisual() || !GetVisualNode()->getParent())
+	if (IsDestroying() || !GetVisual() || !GetEffectsParent())
 	{
 		return false;
 	}
@@ -576,7 +576,7 @@ void Tank::UpdateBurst(const float InDelta)
 	{
 		return;
 	}
-	if (BurstWeapon != ActiveWeapon || IsDestroying() || !GetVisual() || !GetVisualNode()->getParent())
+	if (BurstWeapon != ActiveWeapon || IsDestroying() || !GetVisual() || !GetEffectsParent())
 	{
 		BurstLeft = 0;
 		return;
@@ -1072,7 +1072,7 @@ void Tank::OnKilled()
 	}
 	if (auto CurrentVisualNode = GetVisualNode())
 	{
-		effects::Explosion(CurrentVisualNode->getParent(), GetPositionVec2(), true);
+		effects::Explosion(GetEffectsParent(), GetPositionVec2(), true);
 		GetLook().PlayDestroyed(*this);
 	}
 	GameContext::Get<AudioManager>().Play(ExplodeSound);

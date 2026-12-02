@@ -21,6 +21,8 @@ public:
 	GameObject& operator=(const GameObject&) = delete;
 
 	cocos2d::Node* GetVisualNode() const;
+	// Layer that holds the object's node: where its effects are spawned.
+	cocos2d::Node* GetEffectsParent() const;
 	/** Model position as a cocos2d::Vec2 for game code that has not moved to model::Vec2f yet. */
 	model::Vec2f GetPosition() const override;
 	float GetRotation() const override;

@@ -13,6 +13,12 @@ GameObject::~GameObject()
 	SetVisual(nullptr);
 }
 
+cocos2d::Node* GameObject::GetEffectsParent() const
+{
+	cocos2d::Node* const Node = GetVisualNode();
+	return Node ? Node->getParent() : nullptr;
+}
+
 cocos2d::Node* GameObject::GetVisualNode() const
 {
 	return Visual.GetNode();

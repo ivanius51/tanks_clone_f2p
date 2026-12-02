@@ -122,7 +122,7 @@ void TankAi::ChooseDirection()
 	Tactic = model::AiTactic::Wander;
 
 	const Tank* Player = AiQueries::FindVisiblePlayer(Owner);
-	const bool bCanFocus = Settings.GetFocusOnPlayerChance() > 0.0f && Player && Player->GetVisual() && Owner.GetVisualNode();
+	const bool bCanFocus = Settings.GetFocusOnPlayerChance() > 0.0f && Player && Player->GetVisual() && Owner.GetVisual();
 	const ECommandType GuardMove = HasFeature(model::AiFeature::GuardDrops) ? GuardDropMove() : ECommandType::Undefined;
 	const Wall* const ForcedBase = bLockedToBase && Owner.GetVisual() ? AiQueries::FindBase() : nullptr;
 	if (ForcedBase)
@@ -332,8 +332,8 @@ void TankAi::ForceCommand(const ECommandType InCommand)
 void TankAi::TryToDodge(const float InDelta)
 {
 	DodgeTimer -= InDelta;
-	const cocos2d::Node* OwnerNode = Owner.GetVisualNode();
-	if (!HasFeature(model::AiFeature::Dodge) || Settings.GetDodgeChance() <= 0.0f || DodgeTimer > 0.0f || !OwnerNode)
+	const bool bAttached = Owner.GetVisual() != nullptr;
+	if (!HasFeature(model::AiFeature::Dodge) || Settings.GetDodgeChance() <= 0.0f || DodgeTimer > 0.0f || !bAttached)
 	{
 		return;
 	}
@@ -370,8 +370,8 @@ bool TankAi::IsMovingVertically() const
 
 bool TankAi::IsNearCellCenter(const float InDelta) const
 {
-	const cocos2d::Node* OwnerNode = Owner.GetVisualNode();
-	if (!OwnerNode || !Owner.HasBounds())
+	const bool bAttached = Owner.GetVisual() != nullptr;
+	if (!bAttached || !Owner.HasBounds())
 	{
 		return true;
 	}
@@ -404,8 +404,8 @@ void TankAi::ApplyPendingCommand(const float InDelta)
 
 void TankAi::TryToShoot(const float InDelta)
 {
-	const cocos2d::Node* OwnerNode = Owner.GetVisualNode();
-	if (!OwnerNode)
+	const bool bAttached = Owner.GetVisual() != nullptr;
+	if (!bAttached)
 	{
 		return;
 	}

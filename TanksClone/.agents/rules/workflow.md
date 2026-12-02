@@ -16,3 +16,4 @@ Run this single script after changes (never edit `.vcxproj` / `.vcxproj.filters`
 2. **Verify:** Run `tools\verify.ps1` above and confirm `[4/4] Tests ... PASSED`.
 3. **BIG features only:** Create `docs/history/<YYYY-MM-DD>_<NN>_<name>/` with 1–3 PNGs, `clip.mp4` (if animated), and brief English `notes.txt`, plus a line in `docs/history/CHANGELOG.md` (`dist\Test\TanksClone.exe --showcase <folder>` + `tools\make_clip.ps1`).
 4. **Report:** State honestly what was checked, what was not, and any failing tests.
+- Move/regroup sources: `python tools/move_sources.py moves.txt` (git mv + include rewrite), then verify.ps1 -Reconfigure.
