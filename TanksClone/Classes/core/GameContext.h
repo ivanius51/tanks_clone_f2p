@@ -10,25 +10,25 @@ namespace game
 {
 namespace ports
 {
-class IAudioOutput;
-class IInputSource;
-class IStorage;
+	class IAudioOutput;
+	class IInputSource;
+	class IStorage;
 }
 
 namespace view::cocos
 {
-class CocosAudioOutput;
-class CocosClockDriver;
-class CocosKeyboardInput;
-class CocosStorage;
+	class CocosAudioOutput;
+	class CocosClockDriver;
+	class CocosKeyboardInput;
+	class CocosStorage;
 }
 
 namespace model
 {
-class GameEvents;
-class Scheduler;
-class TimerManager;
-class SimulationClock;
+	class GameEvents;
+	class Scheduler;
+	class TimerManager;
+	class SimulationClock;
 }
 
 class AudioManager;
@@ -53,13 +53,20 @@ class LevelLegendManager;
 class GroundManager;
 class DepthLook;
 class SpriteLight;
+class ResourceManifest;
 
 class Tank;
 
 using PortAdapters = TTypeList<view::cocos::CocosStorage, view::cocos::CocosAudioOutput, view::cocos::CocosKeyboardInput>;
 
-using GameManagers = TTypeList<model::SimulationClock, model::Scheduler, model::TimerManager, model::GameEvents, view::cocos::CocosClockDriver, ConfigReader, StringsManager, ProfileManager, ResourceManager, UiStyle, AudioManager, MusicManager, BuffCatalog, EnemyCatalog,
-	AchievementManager, DifficultyManager, LevelLegendManager, GroundManager, DepthLook, SpriteLight, UpgradeManager, PhysicsManager, ObjectsFactory, CommandsManager, InputManager, HoverManager, PlayerInputController>;
+using GameManagers = TTypeList<
+	model::SimulationClock, model::Scheduler, model::TimerManager, model::GameEvents,
+	view::cocos::CocosClockDriver, ConfigReader, StringsManager, ProfileManager, ResourceManager, UiStyle,
+	AudioManager, MusicManager,
+	BuffCatalog, EnemyCatalog,
+	AchievementManager, DifficultyManager, LevelLegendManager, GroundManager, DepthLook, SpriteLight, UpgradeManager, PhysicsManager, ObjectsFactory, CommandsManager,
+	InputManager, HoverManager, PlayerInputController,
+	ResourceManifest>;
 
 /** Managers with a Tick(float InDeltaMs, std::chrono::microseconds InBudget) that GameContext::Tick calls once per frame, in this order. */
 using TickableManagers = TTypeList<model::SimulationClock, model::Scheduler, model::TimerManager>;

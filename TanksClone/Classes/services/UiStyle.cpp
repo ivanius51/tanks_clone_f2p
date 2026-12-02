@@ -34,7 +34,7 @@ namespace
 UiStyle::UiStyle()
 {
 	ConfigReader& Reader = GameContext::Get<ConfigReader>();
-	Reader.ReadObjectConfigs(ConfigsFolder);
+	Reader.ReadObjectConfigs(ConfigsFolder.ToString());
 	Widgets = Load<viewmodel::WidgetStyle>(Reader, ids::configs::LayoutWidgets);
 	Menu = Load<viewmodel::MenuLayout>(Reader, ids::configs::UiMenu);
 	Hud = Load<viewmodel::HudLayout>(Reader, ids::configs::UiHud);
@@ -129,7 +129,7 @@ void UiStyle::SetWidgetVariant(const std::string_view InVariant)
 void UiStyle::ReloadWidgets()
 {
 	ConfigReader& Reader = GameContext::Get<ConfigReader>();
-	Reader.ReadObjectConfigs(ConfigsFolder);
+	Reader.ReadObjectConfigs(ConfigsFolder.ToString());
 	LoadWidgets(Reader);
 	LoadAnimations(Reader);
 	LoadMenus(Reader);

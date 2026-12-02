@@ -81,4 +81,15 @@ void GameObject::NotifyKilled()
 		OnKilledCallback(*this);
 	}
 }
+
+void GameObject::OnVisualDetached()
+{
+	THandle<GameObject> SelfGuard(this);
+	viewmodel::GameObjectState::OnVisualDetached();
+	if (!IsDestroying())
+	{
+		Destroy();
+	}
+}
+
 } // namespace game

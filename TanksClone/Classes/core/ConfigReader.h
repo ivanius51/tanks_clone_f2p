@@ -29,6 +29,7 @@ public:
 
 	const model::IConfigNode& GetConfig(std::string_view InId) const;
 	const model::IConfigNode& GetConfig(const FPersistentString InId) const { return GetConfig(InId.View()); }
+	static const model::IConfigNode& GetResourcesConfig();
 
 	bool HasConfig(std::string_view InId) const;
 	bool HasConfig(const FPersistentString InId) const { return HasConfig(InId.View()); }

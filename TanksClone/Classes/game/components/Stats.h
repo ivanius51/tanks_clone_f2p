@@ -45,7 +45,7 @@ public:
 private:
 	static constexpr std::size_t Count = static_cast<size_t>(StatType::Count);
 
-	std::array<float, Count> Base;
-	std::array<float, Count> Final;
+	TSmallArray<float, Count> Base;
+	TSmallArray<float, Count> Final;
 };
 } // namespace game

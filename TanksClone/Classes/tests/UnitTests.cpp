@@ -177,6 +177,8 @@
 #include <unistd.h>
 #endif
 
+PRAGMA_DISABLE_OPTIMIZATION
+
 namespace game
 {
 namespace tests
@@ -186,7 +188,7 @@ namespace tests
 	{
 		std::string PathOf(const model::ResourceId& InId, const model::ResourceKind InKind)
 		{
-			return std::string(GameContext::Get<ResourceManager>().ResolvePath(InId, InKind).View());
+			return GameContext::Get<ResourceManager>().ResolvePath(InId, InKind).ToString();
 		}
 
 		std::string PlayerTankPath()
@@ -229,6 +231,52 @@ namespace tests
 			CurrentLevel.Rows[GridRows - 1][2] = tiles::PlayerSpawn;
 			CurrentLevel.Rows[0][0] = tiles::EnemySpawn;
 			return CurrentLevel;
+		}
+
+		bool HasFrame(const std::string& InFrame)
+		{
+			return cocos2d::SpriteFrameCache::getInstance()->getSpriteFrameByName(InFrame) != nullptr;
+		}
+
+		bool Contains(const TArray<std::string>& InList, std::string_view InItem)
+		{
+			return std::find(InList.begin(), InList.end(), InItem) != InList.end();
+		}
+
+		// The frames an object config shows: its texture, its damage stages and its animation.
+		TArray<std::string> FramesOf(const std::string& InConfigId)
+		{
+			const model::JsonValue::Object ConfigData = GameContext::Get<ObjectsFactory>().ReadValues(InConfigId);
+			TArray<std::string> CurrentFrames;
+			CurrentFrames.PushBack(DataConverter::GetString(ConfigData, "texture_path", ""));
+
+			const model::JsonValue* const DamageFrames = ConfigData.Find("damage_frames");
+			if (DamageFrames && DamageFrames->IsArray())
+			{
+				for (const model::JsonValue& CurrentFrame : DamageFrames->GetArray())
+				{
+					CurrentFrames.PushBack(CurrentFrame.AsString());
+				}
+			}
+
+			const model::JsonValue* const Animation = ConfigData.Find("move_animation");
+			if (Animation && Animation->IsObject())
+			{
+				const std::string Pattern = DataConverter::GetString(Animation->GetMembers(), "name", "");
+				for (int Index = 1; Index <= DataConverter::GetInt(Animation->GetMembers(), "frames_count", 0); ++Index)
+				{
+					CurrentFrames.PushBack(cocos2d::StringUtils::format(Pattern.c_str(), Index));
+				}
+			}
+			return CurrentFrames;
+		}
+
+		void ExpectFrames(TestContext& InContext, const TArray<std::string>& InFrames, const std::string& InWhere)
+		{
+			for (const auto& CurrentFrame : InFrames)
+			{
+				InContext.Expect(HasFrame(CurrentFrame), InWhere + ": frame '" + CurrentFrame + "' is in a loaded atlas");
+			}
 		}
 
 		void AddStatsTests(TestSuite& InSuite)
@@ -686,6 +734,106 @@ namespace tests
 							InContext.Expect(Upgrade.BaseCost > 0, std::string(Upgrade.Id.View()) + ": costs something");
 							InContext.ExpectEqual(GameContext::Get<UpgradeManager>().GetNextCost(Upgrade.Id.View()), Upgrade.BaseCost, std::string(Upgrade.Id.View()) + ": first level costs the base price");
 						} });
+
+			InSuite.Add("FStoredString: cross-pool equality, Find without interning, and ToPool conversion", [](TestContext& InContext)
+				{
+						FStoredString::ClearTransientStrings();
+						const std::size_t PersistentBefore = FPersistentString::GetStringCount();
+
+						const FPersistentString PersistentKey("refactor.guard.key");
+						const FTransientString TransientSame("refactor.guard.key");
+						InContext.ExpectEqual(FPersistentString::GetStringCount(), PersistentBefore + 1, "persistent pool grew by 1");
+						InContext.ExpectEqual(FTransientString::GetStringCount(), std::size_t(1), "transient pool grew by 1");
+						InContext.Expect(PersistentKey == TransientSame, "persistent and transient handles with same text compare equal");
+						InContext.Expect(PersistentKey == "refactor.guard.key", "handle compares equal to literal");
+
+						const FStoredString UnknownPersistent = FPersistentString::Find("refactor.guard.never_interned");
+						const FTransientString UnknownTransient = FTransientString::Find("refactor.guard.never_interned");
+						InContext.Expect(!UnknownPersistent.IsValid() && !UnknownTransient.IsValid(), "Find returns empty for unknown text");
+						InContext.ExpectEqual(FPersistentString::GetStringCount(), PersistentBefore + 1, "Find never grows persistent pool");
+						InContext.ExpectEqual(FTransientString::GetStringCount(), std::size_t(1), "Find never grows transient pool");
+
+						const FTransientString Converted = PersistentKey.ToPool(false);
+						InContext.Expect(!Converted.IsPersistent() && Converted == PersistentKey, "ToPool(false) produces equal transient handle");
+
+						FStoredString::ClearTransientStrings();
+						InContext.ExpectEqual(FTransientString::GetStringCount(), std::size_t(0), "clearing transient pool empties only transient");
+						InContext.ExpectEqual(FPersistentString::GetStringCount(), PersistentBefore + 1, "clearing transient pool keeps persistent");
+						InContext.Expect(PersistentKey == "refactor.guard.key", "persistent handle remains readable after transient flush"); });
+
+			InSuite.Add("TMap: TKeyLike Find mutates non-const entries without interning new keys", [](TestContext& InContext)
+				{
+						FStoredString::ClearTransientStrings();
+						const std::size_t PersistentBefore = FPersistentString::GetStringCount();
+
+						TMap<FPersistentString, int> Map;
+						Map.InsertOrAssign("alpha", 10);
+						Map.InsertOrAssign(std::string("beta"), 20);
+						InContext.ExpectEqual(FPersistentString::GetStringCount(), PersistentBefore + 2, "InsertOrAssign interns inserted keys");
+
+						// Lookup with unknown string_view / literal must not intern into the pool
+						InContext.Expect(Map.Find("missing_key") == nullptr, "missing literal lookup returns nullptr");
+						InContext.Expect(Map.Find(std::string_view("missing_view")) == nullptr, "missing string_view lookup returns nullptr");
+						InContext.ExpectEqual(FPersistentString::GetStringCount(), PersistentBefore + 2, "failed TKeyLike lookups never grow pool");
+
+						// Non-const Find must return mutable pointer
+						int* FoundAlpha = Map.Find(std::string("alpha"));
+						InContext.Expect(FoundAlpha != nullptr && *FoundAlpha == 10, "non-const Find locates existing entry");
+						if (FoundAlpha)
+						{
+							*FoundAlpha = 99;
+						}
+						InContext.ExpectEqual(*Map.Find("alpha"), 99, "mutation through non-const Find persists");
+
+						const TMap<FPersistentString, int>& ConstMap = Map;
+						const int* ConstBeta = ConstMap.Find("beta");
+						InContext.Expect(ConstBeta != nullptr && *ConstBeta == 20, "const Find locates existing entry"); });
+			InSuite.Add("JsonValue: FPersistentString round-trips through JSON text and compares equal to String", [](TestContext& InContext)
+				{
+						model::JsonValue::Object Members;
+						Members.InsertOrAssign("key_fstr", model::JsonValue(FPersistentString("value_one")));
+						Members.InsertOrAssign("key_str", model::JsonValue(std::string("value_one")));
+
+						const model::JsonValue Original(std::move(Members));
+						InContext.Expect(*Original.GetMembers().Find("key_fstr") == *Original.GetMembers().Find("key_str"),
+							"JsonValue from FPersistentString equals JsonValue from std::string");
+
+						bool bParsedOk = false;
+						const model::JsonValue Parsed = model::JsonValue::Parse(Original.ToString(), &bParsedOk);
+						InContext.Expect(bParsedOk && Parsed.IsObject(), "serialized JsonValue parses back");
+						InContext.Expect(Parsed == Original, "parsed JsonValue equals original with FPersistentString members"); });
+
+			InSuite.Add("TFunction & TFunctionRef: small, large, and move-only callables behave reliably", [](TestContext& InContext)
+				{
+						// Inline small capture
+						int Factor = 3;
+						TFunction<int(int)> SmallFn = [Factor](int InValue) { return InValue * Factor; };
+						InContext.Expect(static_cast<bool>(SmallFn), "small TFunction is valid");
+						InContext.ExpectEqual(SmallFn(4), 12, "small TFunction invokes correctly");
+
+						// Large capture exceeding inline storage (forces heap allocation)
+						std::array<int, 64> Payload{};
+						Payload[0] = 7;
+						Payload[63] = 5;
+						TFunction<int()> LargeFn = [Payload]() { return Payload[0] + Payload[63]; };
+						InContext.ExpectEqual(LargeFn(), 12, "large TFunction invokes heap-stored callable");
+
+						TFunction<int()> MovedLargeFn = std::move(LargeFn);
+						InContext.Expect(!LargeFn && static_cast<bool>(MovedLargeFn), "moving TFunction transfers ownership and clears source");
+						InContext.ExpectEqual(MovedLargeFn(), 12, "moved large TFunction remains callable");
+
+						// Move-only capture
+						TUniquePtr<int> Ptr = MakeUnique<int>(42);
+						TFunction<int()> MoveOnlyFn = [Held = std::move(Ptr)]() { return *Held; };
+						InContext.ExpectEqual(MoveOnlyFn(), 42, "TFunction supports move-only captures");
+
+						// TFunctionRef non-owning invocation
+						int Accumulator = 0;
+						auto AddToAcc = [&Accumulator](int InDelta) { Accumulator += InDelta; };
+						TFunctionRef<void(int)> Ref(AddToAcc);
+						Ref(15);
+						Ref(27);
+						InContext.ExpectEqual(Accumulator, 42, "TFunctionRef forwards mutations to caller state"); });
 		}
 
 		void AddTankTests(TestSuite& InSuite)
@@ -1096,52 +1244,84 @@ namespace tests
 						CurrentProfile.Coins = SavedCoins; });
 		}
 
-		bool HasFrame(const std::string& InFrame)
+		void AddContainerTests(TestSuite& InSuite)
 		{
-			return cocos2d::SpriteFrameCache::getInstance()->getSpriteFrameByName(InFrame) != nullptr;
-		}
-
-		bool Contains(const TArray<std::string>& InList, std::string_view InItem)
-		{
-			return std::find(InList.begin(), InList.end(), InItem) != InList.end();
-		}
-
-		// The frames an object config shows: its texture, its damage stages and its animation.
-		TArray<std::string> FramesOf(const std::string& InConfigId)
-		{
-			const model::JsonValue::Object ConfigData = GameContext::Get<ObjectsFactory>().ReadValues(InConfigId);
-			TArray<std::string> CurrentFrames;
-			CurrentFrames.PushBack(DataConverter::GetString(ConfigData, "texture_path", ""));
-
-			const model::JsonValue* const DamageFrames = ConfigData.Find("damage_frames");
-			if (DamageFrames && DamageFrames->IsArray())
-			{
-				for (const model::JsonValue& CurrentFrame : DamageFrames->GetArray())
+			InSuite.Add("TSet: unique insertion, lookup without interning, removal, and iteration", [](TestContext& InContext)
 				{
-					CurrentFrames.PushBack(CurrentFrame.AsString());
-				}
-			}
+						FStoredString::ClearTransientStrings();
+						const std::size_t PersistentBefore = FPersistentString::GetStringCount();
 
-			const model::JsonValue* const Animation = ConfigData.Find("move_animation");
-			if (Animation && Animation->IsObject())
-			{
-				const std::string Pattern = DataConverter::GetString(Animation->GetMembers(), "name", "");
-				for (int Index = 1; Index <= DataConverter::GetInt(Animation->GetMembers(), "frames_count", 0); ++Index)
+						TSet<FPersistentString> Set;
+						InContext.Expect(Set.Insert(FPersistentString("armor")), "first insert returns true");
+						InContext.Expect(!Set.Insert(FPersistentString("armor")), "duplicate insert returns false");
+						InContext.Expect(Set.Insert(FPersistentString("shield")), "second distinct insert returns true");
+						InContext.ExpectEqual(Set.Size(), std::size_t(2), "set size is 2");
+
+						InContext.Expect(Set.Contains("armor"), "Contains finds existing key by literal");
+						InContext.Expect(!Set.Contains("unknown_tag"), "Contains returns false for unknown key");
+						InContext.ExpectEqual(FPersistentString::GetStringCount(), PersistentBefore + 2, "Contains never interns unknown strings");
+
+						InContext.Expect(Set.Remove(FPersistentString("armor")), "Remove returns true when element exists");
+						InContext.Expect(!Set.Remove(FPersistentString("armor")), "second Remove returns false");
+						InContext.ExpectEqual(Set.Size(), std::size_t(1), "size decrements after Remove"); });
+
+			InSuite.Add("TSmallArray: inline storage, heap spill above capacity, and move/copy semantics", [](TestContext& InContext)
 				{
-					CurrentFrames.PushBack(cocos2d::StringUtils::format(Pattern.c_str(), Index));
-				}
-			}
-			return CurrentFrames;
-		}
+						TSmallArray<int, 4> Arr;
+						InContext.Expect(Arr.IsEmpty(), "starts empty");
+						Arr.PushBack(10);
+						Arr.PushBack(20);
+						Arr.PushBack(30);
+						Arr.PushBack(40);
+						InContext.ExpectEqual(Arr.Size(), std::size_t(4), "holds 4 elements inline");
 
-		void ExpectFrames(TestContext& InContext, const TArray<std::string>& InFrames, const std::string& InWhere)
-		{
-			for (const auto& CurrentFrame : InFrames)
-			{
-				InContext.Expect(HasFrame(CurrentFrame), InWhere + ": frame '" + CurrentFrame + "' is in a loaded atlas");
-			}
-		}
+						// Spill past inline capacity (4 -> 6)
+						Arr.PushBack(50);
+						Arr.PushBack(60);
+						InContext.ExpectEqual(Arr.Size(), std::size_t(6), "spills cleanly past inline capacity");
+						InContext.Expect(Arr[0] == 10 && Arr[3] == 40 && Arr[5] == 60, "values preserved across inline-to-heap growth");
 
+						TSmallArray<int, 4> Copy = Arr;
+						InContext.ExpectEqual(Copy.Size(), std::size_t(6), "copy preserves spilled size");
+						Copy[0] = 999;
+						InContext.ExpectEqual(Arr[0], 10, "copy does not alias original storage");
+
+						TSmallArray<int, 4> Moved = std::move(Copy);
+						InContext.ExpectEqual(Moved.Size(), std::size_t(6), "move transfers spilled storage");
+						InContext.ExpectEqual(Moved[0], 999, "moved values intact"); });
+
+			InSuite.Add("THandle: intrusive ref-counting, copy, move, upcast, and reset", [](TestContext& InContext)
+				{
+						struct TrackedObject final : public TRefCounted
+						{
+							explicit TrackedObject(int& OutAliveCount) : AliveCount(OutAliveCount) { ++AliveCount; }
+							~TrackedObject() override { --AliveCount; }
+							int& AliveCount;
+						};
+
+						int Alive = 0;
+						{
+							THandle<TrackedObject> First(new TrackedObject(Alive));
+							InContext.ExpectEqual(Alive, 1, "object alive while held by one handle");
+							InContext.Expect(static_cast<bool>(First), "handle is valid");
+
+							{
+								THandle<TrackedObject> Second = First;
+								InContext.ExpectEqual(Alive, 1, "copying handle shares ownership");
+								InContext.Expect(First == Second, "handles to same object compare equal");
+							}
+							InContext.ExpectEqual(Alive, 1, "destroying second handle keeps object alive");
+
+							THandle<TrackedObject> Moved = std::move(First);
+							InContext.Expect(!First && static_cast<bool>(Moved), "moving transfers ownership and clears source");
+							InContext.ExpectEqual(Alive, 1, "move keeps refcount at 1");
+
+							THandle<TRefCounted> BaseHandle = Moved;
+							Moved.Reset();
+							InContext.ExpectEqual(Alive, 1, "base THandle<TRefCounted> keeps derived object alive");
+						}
+						InContext.ExpectEqual(Alive, 0, "object destroyed when last handle goes out of scope"); });
+		}
 		void AddResourceTests(TestSuite& InSuite)
 		{
 			InSuite.Add("Resources: the shared atlases have every frame the configs and the HUD name", [](TestContext& InContext)
@@ -1312,7 +1492,7 @@ namespace tests
 
 			InSuite.Add("Resources: an atlas stays loaded while any scope needs it", [](TestContext& InContext)
 				{
-						const std::string CurrentAtlas = ResourceManifest().GetTilesetAtlas("desert");
+						const std::string CurrentAtlas = GameContext::Get<ResourceManifest>().GetTilesetAtlas("desert");
 						const std::string CurrentFrame = ResourceManifest::GetTilesetFrame("desert", "ground_1");
 						InContext.Expect(!GameContext::Get<ResourceManager>().IsAtlasLoaded(CurrentAtlas), "not loaded before");
 						{
@@ -1351,7 +1531,7 @@ namespace tests
 
 		void CheckChippedWallCells(TestContext& InContext)
 		{
-			const ResourceHolder CurrentTileset({ ResourceManifest().GetTilesetAtlas("field") });
+			const ResourceHolder CurrentTileset({ GameContext::Get<ResourceManifest>().GetTilesetAtlas("field") });
 			Wall* CurrentWall = CreateWall(InContext, "configs/objects/spawnables/walls/brick.json", cocos2d::Vec2(TileSize / 2, TileSize / 2));
 			if (!CurrentWall)
 			{
@@ -1435,7 +1615,7 @@ namespace tests
 
 			InSuite.Add("Walls: a tank fits where a shell cleared the wall; two shells destroy a brick tile", [](TestContext& InContext)
 				{
-						const ResourceHolder CurrentTileset({ ResourceManifest().GetTilesetAtlas("field") });
+						const ResourceHolder CurrentTileset({ GameContext::Get<ResourceManifest>().GetTilesetAtlas("field") });
 						Wall* CurrentWall = CreateWall(InContext, "configs/objects/spawnables/walls/brick.json", cocos2d::Vec2(TileSize / 2, TileSize / 2));
 						if (!CurrentWall)
 						{
@@ -1466,7 +1646,7 @@ namespace tests
 
 			InSuite.Add("Walls: a shot between two walls chips both; stone needs a stone-breaking shot", [](TestContext& InContext)
 				{
-						const ResourceHolder CurrentTileset({ ResourceManifest().GetTilesetAtlas("field") });
+						const ResourceHolder CurrentTileset({ GameContext::Get<ResourceManifest>().GetTilesetAtlas("field") });
 						Wall* Left = CreateWall(InContext, "configs/objects/spawnables/walls/brick.json", cocos2d::Vec2(TileSize / 2, TileSize / 2));
 						Wall* Right = CreateWall(InContext, "configs/objects/spawnables/walls/brick.json", cocos2d::Vec2(TileSize * 1.5f, TileSize / 2));
 						Wall* CurrentStone = CreateWall(InContext, "configs/objects/spawnables/walls/stone.json", cocos2d::Vec2(TileSize * 3.5f, TileSize / 2));
@@ -1545,12 +1725,17 @@ namespace tests
 		void Advance(const float InSeconds)
 		{
 			auto Scheduler = cocos2d::Director::getInstance()->getScheduler();
+			const float SavedScale = Scheduler->getTimeScale();
+			Scheduler->setTimeScale(1.0f);
 			for (float Time = 0.0f; Time < InSeconds; Time += FrameTime)
 			{
 				GameContext::Get<PhysicsManager>().BeginFrame();
+				GameContext::Get<ObjectsFactory>().UpdateAll(FrameTime);
 				Scheduler->update(FrameTime);
 			}
+			Scheduler->setTimeScale(SavedScale);
 		}
+
 
 		Tank* CreateTankAt(TestContext& InContext, const std::string& InConfig, const cocos2d::Vec2& InPosition)
 		{
@@ -1756,7 +1941,7 @@ namespace tests
 
 			InSuite.Add("Base: the base tile builds a wall marked as the base and falling ends the level", [](TestContext& InContext)
 				{
-						const ResourceHolder CurrentTileset({ ResourceManifest().GetTilesetAtlas("field") });
+						const ResourceHolder CurrentTileset({ GameContext::Get<ResourceManifest>().GetTilesetAtlas("field") });
 						Wall* Base = CreateWall(InContext, "configs/objects/spawnables/walls/base.json", cocos2d::Vec2(TileSize / 2, TileSize / 2));
 						if (!Base)
 						{
@@ -3664,7 +3849,7 @@ namespace tests
 
 			InSuite.Add("Weapons: a ricochet shell bounces off a wall once, then chips it", [](TestContext& InContext)
 				{
-						const ResourceHolder CurrentTileset({ ResourceManifest().GetTilesetAtlas("field") });
+						const ResourceHolder CurrentTileset({ GameContext::Get<ResourceManifest>().GetTilesetAtlas("field") });
 						Tank* CurrentTank = CreateArmedPlayer(InContext, "ricochet");
 						if (!CurrentTank)
 						{
@@ -3748,7 +3933,7 @@ namespace tests
 
 			InSuite.Add("Movement: tanks inside each other separate by themselves, but not into a wall", [](TestContext& InContext)
 				{
-						const ResourceHolder CurrentTileset({ ResourceManifest().GetTilesetAtlas("field") });
+						const ResourceHolder CurrentTileset({ GameContext::Get<ResourceManifest>().GetTilesetAtlas("field") });
 						const cocos2d::Vec2 Center(TileSize * 4.5f, TileSize * 4.5f);
 						Tank* First = CreateTankAt(InContext, PlayerTankPath(), Center);
 						Tank* Second = CreateTankAt(InContext, PlayerTankPath(), Center);
@@ -3782,7 +3967,7 @@ namespace tests
 			// Stone at columns 3 and 5 of row 6 leaves a one-tile gap at column 4; the tank comes from below.
 			auto GapTest = [](TestContext& InContext, const float InOffset) -> float
 			{
-				const ResourceHolder CurrentTileset({ ResourceManifest().GetTilesetAtlas("field") });
+				const ResourceHolder CurrentTileset({ GameContext::Get<ResourceManifest>().GetTilesetAtlas("field") });
 				CreateWall(InContext, "configs/objects/spawnables/walls/stone.json", cocos2d::Vec2(TileSize * 3.5f, TileSize * 6.5f));
 				CreateWall(InContext, "configs/objects/spawnables/walls/stone.json", cocos2d::Vec2(TileSize * 5.5f, TileSize * 6.5f));
 				Tank* CurrentTank = CreateTankAt(InContext, PlayerTankPath(), cocos2d::Vec2(TileSize * 4.5f + InOffset, TileSize * 4.5f));
@@ -3955,7 +4140,7 @@ namespace tests
 						InContext.ExpectEqual(MapAtlasPath("textures/player.plist", false, Config), std::string("textures/player.plist"), "SD keeps the path");
 						InContext.ExpectEqual(MapAtlasPath("textures/enemies/Basic.plist", true, Config), Config.HdFolder + "enemies/Basic.plist", "HD maps the path");
 						InContext.ExpectEqual(MapAtlasPath("other/x.plist", true, Config), std::string("other/x.plist"), "a path outside the SD folder is kept");
-						for (const std::string& Atlas : ResourceManifest().GetGlobalAtlases())
+						for (const std::string& Atlas : GameContext::Get<ResourceManifest>().GetGlobalAtlases())
 						{
 							InContext.Expect(cocos2d::FileUtils::getInstance()->isFileExist(MapAtlasPath(PathOf(model::ResourceId(Atlas), model::ResourceKind::Atlas), true, Config)), "an HD atlas for " + Atlas);
 						} });
@@ -4154,7 +4339,7 @@ namespace tests
 		{
 			InSuite.Add("ObjectCast: casts by the object type, without dynamic_cast", [](TestContext& InContext)
 				{
-						const ResourceHolder CurrentTileset({ ResourceManifest().GetTilesetAtlas("field") });
+						const ResourceHolder CurrentTileset({ GameContext::Get<ResourceManifest>().GetTilesetAtlas("field") });
 						Tank* Player = CreateTank(InContext, PlayerTankPath());
 						Wall* Brick = CreateWall(InContext, "configs/objects/spawnables/walls/brick.json", cocos2d::Vec2(TileSize / 2, TileSize / 2));
 						if (!Player || !Brick)
@@ -4202,11 +4387,174 @@ namespace tests
 						{
 							return;
 						}
-						InContext.Expect(GameContext::Get<ObjectsFactory>().FindObject<Tank>(PlayerName) != nullptr, "the player is found as a tank");
-						InContext.Expect(GameContext::Get<ObjectsFactory>().FindObject<Wall>(PlayerName) == nullptr, "the player is not found as a wall");
+						InContext.Expect(GameContext::Get<ObjectsFactory>().FindObject<Tank>(PlayerName.View()) != nullptr, "the player is found as a tank");
+						InContext.Expect(GameContext::Get<ObjectsFactory>().FindObject<Wall>(PlayerName.View()) == nullptr, "the player is not found as a wall");
 						int TankCount = 0;
 						GameContext::Get<ObjectsFactory>().ForEachObject<Tank>([&TankCount](Tank&) { ++TankCount; });
 						InContext.Expect(TankCount >= 1, "ForEachObject<Tank> visits the tank"); });
+
+			InSuite.Add("GameObjectState: visual mirrors position, rotation and visibility", [](TestContext& InContext)
+				{
+						class TestState final : public viewmodel::GameObjectState
+						{
+						public:
+							bool Build() override { return true; }
+						};
+
+						THandle<TestState> State(new TestState());
+						cocos2d::Node* Node = cocos2d::Node::create();
+						InContext.GetSandbox()->addChild(Node);
+
+						view::cocos::CocosObjectVisual Visual;
+						Visual.Attach(Node);
+						State->SetVisual(&Visual);
+
+						State->SetPosition(model::Vec2f(120.0f, 240.0f));
+						State->SetRotation(90.0f);
+						InContext.ExpectNear(Node->getPositionX(), 120.0f, 0.01f, "node X matches state");
+						InContext.ExpectNear(Node->getPositionY(), 240.0f, 0.01f, "node Y matches state");
+						InContext.ExpectNear(Node->getRotation(), 90.0f, 0.01f, "node rotation matches state");
+
+						Visual.SetVisible(false);
+						InContext.Expect(!Node->isVisible(), "visual hides node");
+
+						State->SetVisual(nullptr);
+						Node->removeFromParent(); });
+
+			InSuite.Add("GameObjectState: swapping visuals applies current model transform to the new node", [](TestContext& InContext)
+				{
+						class TestState final : public viewmodel::GameObjectState
+						{
+						public:
+							bool Build() override { return true; }
+						};
+
+						THandle<TestState> State(new TestState());
+						cocos2d::Node* FirstNode = cocos2d::Node::create();
+						cocos2d::Node* SecondNode = cocos2d::Node::create();
+						InContext.GetSandbox()->addChild(FirstNode);
+						InContext.GetSandbox()->addChild(SecondNode);
+
+						view::cocos::CocosObjectVisual FirstVisual;
+						FirstVisual.Attach(FirstNode);
+						State->SetVisual(&FirstVisual);
+						State->SetPosition(model::Vec2f(64.0f, 96.0f));
+						State->SetRotation(180.0f);
+
+						view::cocos::CocosObjectVisual SecondVisual;
+						SecondVisual.Attach(SecondNode);
+						State->SetVisual(&SecondVisual);
+
+						InContext.Expect(State->GetVisual() == &SecondVisual, "state points to new visual");
+						InContext.ExpectNear(SecondNode->getPositionX(), 64.0f, 0.01f, "new node gets model X");
+						InContext.ExpectNear(SecondNode->getPositionY(), 96.0f, 0.01f, "new node gets model Y");
+						InContext.ExpectNear(SecondNode->getRotation(), 180.0f, 0.01f, "new node gets model rotation");
+
+						State->SetVisual(nullptr);
+						FirstNode->removeFromParent();
+						SecondNode->removeFromParent(); });
+
+			InSuite.Add("GameObject: removing visual node from parent destroys object and unregisters from factory", [](TestContext& InContext)
+				{
+						Tank* CurrentTank = CreateTank(InContext, PlayerTankPath());
+						if (!CurrentTank)
+						{
+							return;
+						}
+						cocos2d::Node* VisualNode = CurrentTank->GetVisualNode();
+						InContext.Expect(VisualNode != nullptr, "tank has a visual node");
+						InContext.Expect(GameContext::Get<ObjectsFactory>().FindObject<Tank>(PlayerName.View()) != nullptr, "tank is in factory");
+
+						VisualNode->removeFromParent();
+
+						InContext.Expect(CurrentTank->IsDestroying(), "removing node marks GameObject destroying");
+						InContext.Expect(CurrentTank->GetVisual() == nullptr, "visual pointer cleared on detach");
+						InContext.Expect(GameContext::Get<ObjectsFactory>().FindObject<Tank>(PlayerName.View()) == nullptr, "tank unregistered from factory"); });
+
+			InSuite.Add("ObjectsFactory: UpdateAll skips objects whose visual node is not running", [](TestContext& InContext)
+				{
+						cocos2d::Node* DetachedParent = cocos2d::Node::create();
+						DetachedParent->retain();
+
+						Tank* OffscreenTank = GameContext::Get<ObjectsFactory>().CreateFromConfig<Tank>(PlayerTankPath(), DetachedParent).Get();
+						InContext.Expect(OffscreenTank != nullptr, "tank created under unattached parent");
+						if (OffscreenTank)
+						{
+							OffscreenTank->SetPosition(model::Vec2f(100.0f, 100.0f));
+							OffscreenTank->Move(model::Vec2f(0.0f, 1.0f));
+							GameContext::Get<ObjectsFactory>().UpdateAll(0.1f);
+							InContext.ExpectNear(OffscreenTank->GetPosition().Y, 100.0f, 0.01f, "tank with non-running visual does not advance");
+							OffscreenTank->Destroy();
+						}
+						DetachedParent->release(); });
+
+			InSuite.Add("GameObjectState & CocosObjectVisual: transform sync, visual swap, and detachment lifecycle", [](TestContext& InContext)
+				{
+						class TestState final : public viewmodel::GameObjectState
+						{
+						public:
+							bool Build() override { return true; }
+						};
+
+						THandle<TestState> State(new TestState());
+						cocos2d::Node* FirstNode = cocos2d::Node::create();
+						cocos2d::Node* SecondNode = cocos2d::Node::create();
+						InContext.GetSandbox()->addChild(FirstNode);
+						InContext.GetSandbox()->addChild(SecondNode);
+
+						view::cocos::CocosObjectVisual FirstVisual;
+						FirstVisual.Attach(FirstNode);
+						State->SetVisual(&FirstVisual);
+						State->SetPosition(model::Vec2f(120.0f, 240.0f));
+						State->SetRotation(90.0f);
+
+						InContext.ExpectNear(FirstNode->getPositionX(), 120.0f, 0.01f, "first node X matches model");
+						InContext.ExpectNear(FirstNode->getPositionY(), 240.0f, 0.01f, "first node Y matches model");
+						InContext.ExpectNear(FirstNode->getRotation(), 90.0f, 0.01f, "first node rotation matches model");
+
+						// Swapping visuals copies current model transform to the new node
+						view::cocos::CocosObjectVisual SecondVisual;
+						SecondVisual.Attach(SecondNode);
+						State->SetVisual(&SecondVisual);
+						InContext.ExpectNear(SecondNode->getPositionX(), 120.0f, 0.01f, "second node receives model X");
+						InContext.ExpectNear(SecondNode->getPositionY(), 240.0f, 0.01f, "second node receives model Y");
+						InContext.ExpectNear(SecondNode->getRotation(), 90.0f, 0.01f, "second node receives model rotation");
+
+						// Removing node detaches standalone GameObjectState without destroying it
+						SecondNode->removeFromParent();
+						InContext.Expect(State->GetVisual() == nullptr, "visual cleared when node exits scene");
+						InContext.Expect(!State->IsDestroying(), "standalone GameObjectState survives visual detachment");
+						InContext.ExpectNear(State->GetPosition().X, 120.0f, 0.01f, "model position preserved after detach");
+
+						FirstNode->removeFromParent(); });
+
+			InSuite.Add("GameObject & ObjectsFactory: node removal unregisters object and non-running visuals do not tick", [](TestContext& InContext)
+				{
+						Tank* CurrentTank = CreateTank(InContext, PlayerTankPath());
+						if (!CurrentTank)
+						{
+							return;
+						}
+						cocos2d::Node* VisualNode = CurrentTank->GetVisualNode();
+						InContext.Expect(GameContext::Get<ObjectsFactory>().FindObject<Tank>(PlayerName.View()) != nullptr, "tank registered in factory");
+
+						VisualNode->removeFromParent();
+						InContext.Expect(CurrentTank->IsDestroying(), "GameObject enters destroying state on visual detach");
+						InContext.Expect(GameContext::Get<ObjectsFactory>().FindObject<Tank>(PlayerName.View()) == nullptr, "GameObject removed from factory");
+
+						// Offscreen parent not attached to scene -> IsRunning() is false -> UpdateAll skips it
+						cocos2d::Node* DetachedParent = cocos2d::Node::create();
+						DetachedParent->retain();
+						Tank* OffscreenTank = GameContext::Get<ObjectsFactory>().CreateFromConfig<Tank>(PlayerTankPath(), DetachedParent).Get();
+						if (OffscreenTank)
+						{
+							OffscreenTank->SetPosition(model::Vec2f(100.0f, 100.0f));
+							OffscreenTank->Move(model::Vec2f(0.0f, 1.0f));
+							GameContext::Get<ObjectsFactory>().UpdateAll(0.1f);
+							InContext.ExpectNear(OffscreenTank->GetPosition().Y, 100.0f, 0.01f, "UpdateAll skips object with non-running visual");
+							OffscreenTank->Destroy();
+						}
+						DetachedParent->release(); });
 		}
 
 		void AddMathTests(TestSuite& InSuite)
@@ -6273,7 +6621,7 @@ namespace tests
 						ResourceManager& Manager = GameContext::Get<ResourceManager>();
 						TArray<unsigned char> Bytes;
 						bool bDone = false;
-						Manager.ReadFileAsync(PathOf(ids::configs::PlayerTank, model::ResourceKind::Config), [&](TArray<unsigned char> InBytes) { Bytes = std::move(InBytes); bDone = true; });
+						Manager.ReadFileAsync(PathOf(ids::configs::PlayerTank, model::ResourceKind::Config), [&Bytes, &bDone](TArray<unsigned char> InBytes) { Bytes = std::move(InBytes); bDone = true; });
 						const auto Until = std::chrono::steady_clock::now() + std::chrono::seconds(5);
 						while (!bDone && std::chrono::steady_clock::now() < Until)
 						{
@@ -6401,9 +6749,9 @@ namespace tests
 						for (const FPersistentString ConfigId : Reader.GetConfigIds("configs/"))
 						{
 							const std::string Path{ ConfigId.View() };
-							const bool bRegistry = Path.compare(0, 18, "configs/resources/") == 0 || Path == ResourcesConfig;
+							const bool bRegistry = Path.compare(0, 18, "configs/resources/") == 0 || Path == ResourcesConfig.View();
 							InContext.Expect(bRegistry || std::find(RegisteredPaths.begin(), RegisteredPaths.end(), Path) != RegisteredPaths.end(), "config file is registered: " + Path);
-							InContext.Expect(Path.find('/', 8) != std::string::npos || Path == ResourcesConfig, "config file sits in a folder: " + Path);
+							InContext.Expect(Path.find('/', 8) != std::string::npos || Path == ResourcesConfig.View(), "config file sits in a folder: " + Path);
 						}
 
 						const TFunction<void(const model::IConfigNode&, const std::string&), UiCallbackInlineSize> CheckValue = [&](const model::IConfigNode& InValue, const std::string& InWhere)
@@ -6641,3 +6989,5 @@ namespace tests
 
 } // namespace tests
 } // namespace game
+
+PRAGMA_ENABLE_OPTIMIZATION

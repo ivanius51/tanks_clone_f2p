@@ -1,11 +1,32 @@
 #pragma once
 
+#if defined(__clang__)
+#define PRAGMA_DISABLE_OPTIMIZATION _Pragma("clang optimize off")
+#define PRAGMA_ENABLE_OPTIMIZATION _Pragma("clang optimize on")
+#elif defined(_MSC_VER)
+#define PRAGMA_DISABLE_OPTIMIZATION __pragma(optimize("", off))
+#define PRAGMA_ENABLE_OPTIMIZATION __pragma(optimize("", on))
+#elif defined(__GNUC__)
+#define PRAGMA_DISABLE_OPTIMIZATION _Pragma("GCC push_options") _Pragma("GCC optimize(\"O0\")")
+#define PRAGMA_ENABLE_OPTIMIZATION _Pragma("GCC pop_options")
+#else
+#define PRAGMA_DISABLE_OPTIMIZATION
+#define PRAGMA_ENABLE_OPTIMIZATION
+#endif
+
+
+#include "templates/TStoredString.h"
+
 namespace game
 {
-constexpr const char* PlayerName = "PLAYER";
+constexpr const char* SPlayerName = "PLAYER";
 
-constexpr const char* ResourcesConfig = "configs/resources.json";
-constexpr const char* ConfigsFolder = "configs/";
+constexpr const char* SResourcesConfig = "configs/resources.json";
+constexpr const char* SConfigsFolder = "configs/";
+
+inline const FPersistentString PlayerName(SPlayerName);
+inline const FPersistentString ResourcesConfig(SResourcesConfig);
+inline const FPersistentString ConfigsFolder(SConfigsFolder);
 
 constexpr float TileSize = 64.0f;
 constexpr int GridColumns = 16;

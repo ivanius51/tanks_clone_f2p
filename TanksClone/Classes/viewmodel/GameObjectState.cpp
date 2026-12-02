@@ -1,5 +1,9 @@
 #include "viewmodel/GameObjectState.h"
 
+#include "core/GameContext.h"
+#include "model/Scheduler.h"
+#include "model/SimulationClock.h"
+
 namespace game::viewmodel
 {
 
@@ -280,27 +284,20 @@ void GameObjectState::OnVisualDetached()
 
 GameObjectState::~GameObjectState()
 {
+	StopUpdating();
 	if (Visual)
 	{
 		Visual->UnscheduleUpdate();
 	}
 }
 
-void GameObjectState::StartUpdating()
-{
-	if (Visual)
-	{
-		Visual->ScheduleUpdate([this](const float InDelta)
-			{
-			if (!IsDestroying())
-			{
-				Update(InDelta);
-			} });
-	}
-}
-
 void GameObjectState::Update(float /*InDelta*/)
 {
+	if (IsDestroying() || (Visual && !Visual->IsRunning()))
+	{
+		return;
+	}
+	LastUpdateTime = static_cast<float>(GameContext::Get<model::SimulationClock>().GetNow());
 }
 
 void GameObjectState::OnDamaged(int /*InDamage*/)

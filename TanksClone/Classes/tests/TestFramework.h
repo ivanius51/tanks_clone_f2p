@@ -80,15 +80,7 @@ namespace tests
 
 		void RecordFailure(const std::string& InMessage)
 		{
-			const std::string Stack = CrashReporter::CaptureStackTrace(2);
-			if (Stack.empty())
-			{
-				Failures.PushBack(InMessage);
-			}
-			else
-			{
-				Failures.PushBack(InMessage + "\n" + Stack);
-			}
+			Failures.PushBack(InMessage);
 		}
 	};
 

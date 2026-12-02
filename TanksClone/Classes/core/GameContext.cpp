@@ -35,6 +35,7 @@
 #include "services/UpgradeManager.h"
 #include "game/objects/Tank.h"
 #include "core/GameConstants.h"
+#include "game/ResourceManifest.h"
 
 namespace game
 {
@@ -64,21 +65,20 @@ GameContext& GameContext::Get()
 
 Tank* GameContext::GetPlayer()
 {
-    return GameContext::Get<ObjectsFactory>().FindObject<Tank>(PlayerName).Get();
+	return GameContext::Get<ObjectsFactory>().FindObject<Tank>(PlayerName.View()).Get();
 }
 
 void GameContext::Tick(const float InDeltaMs, const std::chrono::microseconds InBudget)
 {
 	const auto Start = std::chrono::steady_clock::now();
 	TickableManagers::ForEach([this, InDeltaMs, InBudget, Start](auto InTag)
-	{
+		{
 		std::chrono::microseconds Left = InBudget;
 		if (InBudget != std::chrono::microseconds::max())
 		{
 			Left = std::max(std::chrono::microseconds(0), InBudget - std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - Start));
 		}
-		GetManager<typename decltype(InTag)::Type>().Tick(InDeltaMs, Left);
-	});
+		GetManager<typename decltype(InTag)::Type>().Tick(InDeltaMs, Left); });
 }
 
 void GameContext::Initialize()

@@ -8,9 +8,11 @@ namespace game
 {
 
 PlayerInputController::PlayerInputController()
-	: Controls([](const ECommandType InCommand) { GameContext::Get<CommandsManager>().AddCommand(InCommand, PlayerName); })
+	: Controls([](const ECommandType InCommand)
+		  { GameContext::Get<CommandsManager>().AddCommand(InCommand, PlayerName.View()); })
 {
-	Listener = GameContext::Get<InputManager>().AddListener([this](const model::InputEvent& InEvent) { Controls.OnAction(InEvent); });
+	Listener = GameContext::Get<InputManager>().AddListener([this](const model::InputEvent& InEvent)
+		{ Controls.OnAction(InEvent); });
 }
 
 PlayerInputController::~PlayerInputController()

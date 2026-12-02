@@ -122,9 +122,6 @@ namespace
 		case JsonValue::Type::Object:
 			WriteObject(OutText, InValue.GetMembers(), InDepth);
 			break;
-		case JsonValue::Type::FString:
-			WriteString(OutText, InValue.AsFString().View());
-			break;
 		}
 	}
 
@@ -214,7 +211,7 @@ JsonValue::JsonValue(Object InValue)
 }
 
 JsonValue::JsonValue(FPersistentString InValue)
-	: Data(InValue)
+	: Data(InValue.ToString())
 {
 }
 
@@ -305,8 +302,8 @@ std::string JsonValue::AsString(const std::string_view InFallback) const
 
 FPersistentString JsonValue::AsFString(std::string_view InFallback) const
 {
-	const FPersistentString* const Value = std::get_if<FPersistentString>(&Data);
-	return Value ? *Value : FPersistentString(InFallback);
+	const std::string* const Value = std::get_if<std::string>(&Data);
+	return Value ? FPersistentString(*Value) : FPersistentString(InFallback);
 }
 
 const JsonValue::Array& JsonValue::GetArray() const

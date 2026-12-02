@@ -27,7 +27,7 @@ namespace game
 
 void LoadGameData(const bool bInTestMode)
 {
-	GameContext::Get<ConfigReader>().ReadObjectConfigs(ConfigsFolder);
+	GameContext::Get<ConfigReader>().ReadObjectConfigs(ConfigsFolder.ToString());
 	GameContext::Get<StringsManager>().Init();
 	GlyphCoverage::ReportAll();
 	GameContext::Get<BuffCatalog>().Init();
@@ -48,7 +48,7 @@ void LoadGameData(const bool bInTestMode)
 		GameContext::Get<ProfileManager>().Get().bVerticalSync = false;
 		GameContext::Get<ProfileManager>().Get().GraphicsQualityLevel = static_cast<int>(model::GraphicsQuality::Middle);
 		GameContext::Get<ProfileManager>().ApplySettings();
-		GameContext::Get<ResourceManager>().KeepAtlasesLoaded(ResourceManifest().GetGlobalAtlases());
+		GameContext::Get<ResourceManager>().KeepAtlasesLoaded(GameContext::Get<ResourceManifest>().GetGlobalAtlases());
 		return;
 	}
 
@@ -56,7 +56,7 @@ void LoadGameData(const bool bInTestMode)
 	GameContext::Get<ProfileManager>().Load();
 	// The texture set (HD or SD) is a setting, so the atlases load after the profile.
 	GameContext::Get<ProfileManager>().ApplySettings();
-	GameContext::Get<ResourceManager>().KeepAtlasesLoaded(ResourceManifest().GetGlobalAtlases());
+	GameContext::Get<ResourceManager>().KeepAtlasesLoaded(GameContext::Get<ResourceManifest>().GetGlobalAtlases());
 	GameContext::Get<ProfileManager>().ApplyWindowSettings();
 	GameContext::Get<ProfileManager>().RememberWindowMoves();
 	GameContext::Get<AudioManager>().Preload();

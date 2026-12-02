@@ -183,7 +183,7 @@ namespace tests
 			Tank* Found = nullptr;
 			GameContext::Get<ObjectsFactory>().ForEachObject<Tank>([&Found](Tank& InObject)
 				{
-			if (InObject.GetName() == PlayerName && !InObject.IsDestroying() && InObject.GetVisual()
+			if (InObject.GetName() == PlayerName.View() && !InObject.IsDestroying() && InObject.GetVisual()
 				&& InObject.GetVisualNode()->getScene() == GState.CurrentScene)
 			{
 				Found = &InObject;
@@ -956,7 +956,7 @@ namespace tests
 
 				if (GState.Selection.bUnit)
 				{
-					const ResourceHolder EnemyAtlases(ResourceManifest().GetEnemyAtlases());
+					const ResourceHolder EnemyAtlases(GameContext::Get<ResourceManifest>().GetEnemyAtlases());
 					model::GameRandom().SetSeed(UnitTestSeed);
 					const TestSuite Suite = CreateUnitTests();
 					GState.Failed += Report("Unit tests", Suite.Run(CurrentSandbox), GState.ReportText);

@@ -22,16 +22,33 @@ public:
 	std::string GetTilesetName(const std::string& InTileset) const;
 	std::string GetTilesetAtlas(const std::string& InTileset) const;
 	static std::string GetTilesetFrame(const std::string& InTileset, const std::string& InFrame);
+
 	TArray<std::string> GetTilesetAtlases() const;
 	TArray<std::string> GetTilesetNames() const;
-	TArray<std::string> GetLevelAtlases(const LevelData& InLevel) const;
-	TArray<std::string> GetEnemyAtlases() const;
+
+
+	// TArray<std::string> GetLevelAtlases(const LevelData& InLevel) const;
+	const TArray<std::string>& GetLevelAtlases(const LevelData& InLevel) const;
+
 	TArray<std::string> GetLevelSounds(const LevelData& InLevel) const;
+
+	// TArray<std::string> GetEnemyAtlases() const;
+	const TArray<std::string>& GetEnemyAtlases() const;
+
+	// TArray<std::string> GetLevelSounds(const LevelData& InLevel) const;
+	// const TArray<std::string>& GetLevelSounds(const LevelData& InLevel) const;
 	ResourceSet GetLevelResources(const LevelData& InLevel, bool bInWithSounds) const;
 
 private:
 	TArray<std::string> GlobalAtlases;
-	TMap<FPersistentString, std::string> Tilesets;
-	std::string DefaultTileset;
+	TMap<FPersistentString, FPersistentString> Tilesets;
+	FPersistentString DefaultTileset;
+
+	// Stored cached atlases
+	mutable TArray<std::string> EnemyAtlases;
+	mutable TArray<std::string> LevelAtlases;
+	mutable TArray<std::string> LevelSounds;
+	mutable TMap<FPersistentString, TArray<std::string>> LevelAtlasesCache;
+	mutable TMap<FPersistentString, TArray<std::string>> LevelSoundsCache;
 };
 } // namespace game

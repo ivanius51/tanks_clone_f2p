@@ -45,23 +45,23 @@ public:
 	{
 	}
 
-	TArray(SizeType InCount, const T& InValue, const TAllocatorType& InAlloc = {})
+	TArray(SizeType InCount, const T& InValue, const TAllocatorType& InAlloc = {}) noexcept
 		: Data(InCount, InValue, InAlloc)
 	{
 	}
 
-	TArray(std::initializer_list<T> InInit, const TAllocatorType& InAlloc = {})
+	TArray(std::initializer_list<T> InInit, const TAllocatorType& InAlloc = {}) noexcept
 		: Data(InInit, InAlloc)
 	{
 	}
 
-	explicit TArray(SizeType InCount)
+	explicit TArray(SizeType InCount) noexcept
 		: Data(InCount)
 	{
 	}
 
 	template <typename TInputIt, typename = typename std::iterator_traits<TInputIt>::iterator_category>
-	TArray(TInputIt InFirst, TInputIt InLast, const TAllocatorType& InAlloc = {})
+	TArray(TInputIt InFirst, TInputIt InLast, const TAllocatorType& InAlloc = {}) noexcept
 		: Data(InFirst, InLast, InAlloc)
 	{
 	}
@@ -199,6 +199,11 @@ public:
 		Data.pop_back();
 	}
 
+	void Fill(const T& InValue)
+	{
+		std::fill(Data.begin(), Data.end(), InValue);
+	}
+
 private:
 	VectorType Data;
 };
@@ -277,6 +282,7 @@ public:
 	{
 		return !(InLeft == InRight);
 	}
+
 	TValue& operator[](const TKey& InKey)
 	{
 		auto It = LowerBound(InKey);
@@ -294,10 +300,12 @@ public:
 		return (*this)[TKey(InKey)];
 	}
 
-	template <typename TVal, typename TString = TKey, typename = std::enable_if_t<std::is_constructible_v<TString, std::string_view> && !std::is_convertible_v<std::string_view, TString>>>
-	TValue& InsertOrAssign(const std::string_view InKey, TVal&& InValue)
+	template <typename TKeyLike, typename TVal,
+		typename = std::enable_if_t<
+			!std::is_same_v<std::decay_t<TKeyLike>, TKey> && std::is_convertible_v<TKeyLike, std::string_view> && std::is_constructible_v<TKey, std::string_view>>>
+	TValue& InsertOrAssign(const TKeyLike& InKey, TVal&& InValue)
 	{
-		return InsertOrAssign(TKey(InKey), std::forward<TVal>(InValue));
+		return InsertOrAssign(TKey(std::string_view(InKey)), std::forward<TVal>(InValue));
 	}
 
 	template <typename TVal>
@@ -313,46 +321,48 @@ public:
 		return It->Value;
 	}
 
-	TValue* Find(const std::string_view InKey)
+	TValue* Find(const TKey& InKey)
 	{
+		auto It = LowerBound(InKey);
+		return (It != Entries.end() && !Comp(InKey, It->Key)) ? &It->Value : nullptr;
+	}
+
+	const TValue* Find(const TKey& InKey) const
+	{
+		auto It = LowerBound(InKey);
+		return (It != Entries.end() && !Comp(InKey, It->Key)) ? &It->Value : nullptr;
+	}
+
+	template <typename TKeyLike,
+		typename = std::enable_if_t<
+			!std::is_same_v<std::decay_t<TKeyLike>, TKey> && !std::is_base_of_v<TKey, std::decay_t<TKeyLike>> && std::is_convertible_v<TKeyLike, std::string_view> && std::is_constructible_v<TKey, std::string_view>>>
+	const TValue* Find(const TKeyLike& InKey) const
+	{
+		const std::string_view View(InKey);
 		if constexpr (std::is_same_v<TKey, FPersistentString>)
 		{
-			const FPersistentString Key = FPersistentString::Find(InKey);
+			const FPersistentString Key = FPersistentString::Find(View);
 			return Key.IsValid() ? Find(Key) : nullptr;
 		}
 		else if constexpr (std::is_same_v<TKey, FTransientString>)
 		{
-			const FTransientString Key = FTransientString::Find(InKey);
+			const FTransientString Key = FTransientString::Find(View);
 			return Key.IsValid() ? Find(Key) : nullptr;
-		}
-		else if constexpr (std::is_constructible_v<TKey, std::string_view>)
-		{
-			return Find(TKey(InKey));
 		}
 		else
 		{
-			static_assert(std::is_constructible_v<TKey, std::string_view> || std::is_convertible_v<std::string_view, TKey>,
-				"TKey cannot be constructed or converted from std::string_view");
-			return nullptr;
+			return Find(TKey(View));
 		}
 	}
 
-	const TValue* Find(const std::string_view InKey) const
+	template <typename TKeyLike,
+		typename = std::enable_if_t<
+			!std::is_same_v<std::decay_t<TKeyLike>, TKey> && !std::is_base_of_v<TKey, std::decay_t<TKeyLike>> && std::is_convertible_v<TKeyLike, std::string_view> && std::is_constructible_v<TKey, std::string_view>>>
+	TValue* Find(const TKeyLike& InKey)
 	{
-		return const_cast<TMap*>(this)->Find(InKey);
+		return const_cast<TValue*>(static_cast<const TMap*>(this)->Find(InKey));
 	}
 
-	TValue* Find(const TKey& InKey) noexcept
-	{
-		auto It = LowerBound(InKey);
-		return (It != Entries.end() && !Comp(InKey, It->Key)) ? &It->Value : nullptr;
-	}
-
-	const TValue* Find(const TKey& InKey) const noexcept
-	{
-		auto It = LowerBound(InKey);
-		return (It != Entries.end() && !Comp(InKey, It->Key)) ? &It->Value : nullptr;
-	}
 
 	bool Contains(const TKey& InKey) const noexcept
 	{
@@ -548,6 +558,16 @@ public:
 	{
 	}
 
+	TSmallArray(std::initializer_list<T> InInit, std::pmr::memory_resource* InResource = std::pmr::get_default_resource())
+		: SpilledData(InResource)
+	{
+		Reserve(InInit.size());
+		for (const T& Item : InInit)
+		{
+			EmplaceBack(Item);
+		}
+	}
+
 	~TSmallArray()
 	{
 		if (!bSpilled)
@@ -644,6 +664,26 @@ public:
 		else
 		{
 			DestroyInline();
+		}
+	}
+
+	void Fill(const T& InVal)
+	{
+		if (!bSpilled && InlineCount < InlineCapacity)
+		{
+			for (SizeType i = InlineCount; i < InlineCapacity; ++i)
+			{
+				::new (InlinePtr(i)) T(InVal);
+			}
+			InlineCount = InlineCapacity;
+		}
+		else
+		{
+			if (!bSpilled)
+			{
+				SpillToArena(InlineCapacity * 2 > 0 ? InlineCapacity * 2 : 4);
+			}
+			SpilledData.Fill(InVal);
 		}
 	}
 

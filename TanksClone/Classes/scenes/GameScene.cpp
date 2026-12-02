@@ -1211,6 +1211,7 @@ void GameScene::update(const float InDelta)
 	Elapsed += InDelta;
 	RefreshGraphicsQuality();
 	GameContext::Get<PhysicsManager>().BeginFrame();
+	GameContext::Get<ObjectsFactory>().UpdateAll(InDelta);
 	UpdateCamera(InDelta);
 	if (Player)
 	{

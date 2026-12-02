@@ -85,7 +85,7 @@ void Bonus::Update(const float InDelta)
 		GetVisualNode()->setVisible(!bBlinking || std::fmod(Age, BlinkPeriod * 2) < BlinkPeriod);
 	}
 
-	auto Player = GameContext::Get<ObjectsFactory>().FindObject<Tank>(PlayerName);
+	auto Player = GameContext::GetPlayer();
 	if (!Player || !IsCollidedTo(Player))
 	{
 		return;

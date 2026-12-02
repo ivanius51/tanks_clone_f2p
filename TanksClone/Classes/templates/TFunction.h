@@ -104,8 +104,7 @@ public:
 private:
 	struct FBuffer
 	{
-		constexpr static std::size_t MinAlign = 16U;
-		alignas(std::max<std::size_t>(MinAlign, alignof(std::max_align_t))) unsigned char Bytes[InlineSize];
+		alignas(std::max_align_t) unsigned char Bytes[InlineSize];
 	};
 
 	struct FOperations
@@ -189,6 +188,7 @@ private:
 	{
 		using TStored = std::decay_t<TCallable>;
 		static_assert(sizeof(TStored) <= InlineSize, "TFunction: callable capture exceeds InlineSize");
+		static_assert(alignof(TStored) <= alignof(std::max_align_t), "TFunction: over-aligned callable");
 		static_assert(alignof(TStored) <= alignof(FBuffer), "TFunction: callable alignment exceeds FBuffer alignment");
 		static_assert(std::is_move_constructible_v<TStored>, "TFunction: callable must be move-constructible");
 

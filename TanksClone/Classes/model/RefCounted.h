@@ -94,10 +94,6 @@ public:
 		}
 	}
 
-	bool operator==(const THandle& InOther) const noexcept { return Resource == InOther.Resource; }
-	bool operator!=(const THandle& InOther) const noexcept { return Resource != InOther.Resource; }
-
-
 	TResource* Get() const noexcept
 	{
 		return Resource;
@@ -131,16 +127,6 @@ public:
 		}
 	}
 
-	friend bool operator==(const THandle& InHandle, std::nullptr_t) noexcept { return InHandle.Resource == nullptr; }
-	friend bool operator==(std::nullptr_t, const THandle& InHandle) noexcept { return InHandle.Resource == nullptr; }
-	friend bool operator!=(const THandle& InHandle, std::nullptr_t) noexcept { return InHandle.Resource != nullptr; }
-	friend bool operator!=(std::nullptr_t, const THandle& InHandle) noexcept { return InHandle.Resource != nullptr; }
-	friend bool operator==(const THandle& InA, const THandle& InB) noexcept { return InA.Resource == InB.Resource; }
-	friend bool operator!=(const THandle& InA, const THandle& InB) noexcept { return InA.Resource != InB.Resource; }
-	friend bool operator==(const THandle& InA, const TResource* InB) noexcept { return InA.Resource == InB; }
-	friend bool operator!=(const THandle& InA, const TResource* InB) noexcept { return InA.Resource != InB; }
-
-
 	template <typename TItem, typename... TArgs>
 	[[nodiscard]] static THandle<TItem> Create(TArgs&&... InArgs)
 	{
@@ -150,6 +136,24 @@ public:
 private:
 	TResource* Resource = nullptr;
 };
+
+template <typename TLeft, typename TRight>
+bool operator==(const THandle<TLeft>& InA, const THandle<TRight>& InB) noexcept
+{
+	return InA.Get() == InB.Get();
+}
+
+template <typename TResource>
+bool operator==(const THandle<TResource>& InHandle, std::nullptr_t) noexcept
+{
+	return InHandle.Get() == nullptr;
+}
+
+template <typename TResource>
+bool operator==(const THandle<TResource>& InHandle, const TResource* InPtr) noexcept
+{
+	return InHandle.Get() == InPtr;
+}
 
 template <typename TResource, typename... TArgs>
 [[nodiscard]] THandle<TResource> MakeHandle(TArgs&&... InArgs)

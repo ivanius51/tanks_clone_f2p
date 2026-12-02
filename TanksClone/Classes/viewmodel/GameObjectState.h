@@ -7,6 +7,7 @@
 #include "ports/IObjectVisual.h"
 #include "templates/TFunction.h"
 #include "templates/TRefCountedHandle.h"
+#include "model/Scheduler.h"
 
 namespace game::viewmodel
 {
@@ -21,6 +22,12 @@ public:
 
 	model::GameObject& GetModel();
 	const model::GameObject& GetModel() const;
+
+	virtual void Update(float InDelta);
+
+	void Destroy();
+	bool IsDestroying() const;
+	bool IsUpdating() const noexcept { return bUpdating; }
 
 	virtual void Configure(const model::JsonValue::Object& InData);
 
@@ -58,14 +65,14 @@ public:
 	void Heal(int InAmount);
 	void SetHealth(int InHealth);
 
-	void Destroy();
-	bool IsDestroying() const;
-
 	virtual void OnCommandReceived(const GameCommand& InCommand);
 
 	void RescaleMaxHealth(int InMaxHealth);
 
 protected:
+	void StartUpdating() { bUpdating = true; }
+	void StopUpdating() { bUpdating = false; }
+
 	void SetMaxHealth(int InHealth);
 	void SetDamage(int InDamage);
 
@@ -75,10 +82,7 @@ protected:
 	void SetFlyable(bool bInIsFlyable);
 	void SetType(EObjectType InType);
 
-	void OnVisualDetached();
-
-	void StartUpdating();
-	virtual void Update(float InDelta);
+	virtual void OnVisualDetached();
 
 	virtual void OnDamaged(int InDamage);
 	virtual void OnKilled();
@@ -91,5 +95,8 @@ protected:
 private:
 	model::GameObject Model;
 	ports::IObjectVisual* Visual = nullptr;
+
+	bool bUpdating = false;
+	float LastUpdateTime = 0.0f;
 };
 } // namespace game::viewmodel

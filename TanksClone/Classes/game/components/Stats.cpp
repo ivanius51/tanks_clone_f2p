@@ -14,15 +14,13 @@ namespace
 		const char* Name;
 	};
 
-	const std::array<StatName, 7> StatNames = { {
-		{ StatType::MaxHealth, "MaxHealth" },
+	const TSmallArray<StatName, 7> StatNames = { { { StatType::MaxHealth, "MaxHealth" },
 		{ StatType::Damage, "Damage" },
 		{ StatType::Armor, "Armor" },
 		{ StatType::Speed, "Speed" },
 		{ StatType::ReloadTime, "ReloadTime" },
 		{ StatType::MaxAmmo, "MaxAmmo" },
-		{ StatType::TurnSpeed, "TurnSpeed" }
-	} };
+		{ StatType::TurnSpeed, "TurnSpeed" } } };
 
 	size_t IndexOf(const StatType InStat)
 	{
@@ -45,8 +43,8 @@ bool EnumFromName(const std::string_view InName, StatType& OutStat)
 
 StatSet::StatSet()
 {
-	Base.fill(0.0f);
-	Final.fill(0.0f);
+	Base.Fill(0.0f);
+	Final.Fill(0.0f);
 }
 
 void StatSet::SetBase(const StatType InStat, const float InValue)

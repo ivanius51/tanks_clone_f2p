@@ -96,9 +96,9 @@ namespace config_detail
 
 	template <typename T>
 	constexpr bool IsSupported = std::is_same_v<T, bool> || std::is_integral_v<T> || std::is_floating_point_v<T>
-		|| std::is_same_v<T, std::string> || std::is_same_v<T, Vec2f> || std::is_same_v<T, Color>
-		|| (std::is_enum_v<T> && HasEnumFromName<T>::value) || HasFromConfig<T>::value
-		|| IsVector<T>::value || IsStringMap<T>::value;
+								 || std::is_same_v<T, std::string> || std::is_same_v<T, Vec2f> || std::is_same_v<T, Color>
+								 || (std::is_enum_v<T> && HasEnumFromName<T>::value) || HasFromConfig<T>::value
+								 || IsVector<T>::value || IsStringMap<T>::value || std::is_same_v<T, FPersistentString>;
 }
 
 /**
@@ -147,6 +147,15 @@ public:
 				OutValue = static_cast<TValue>(*Number);
 			}
 			return Number.has_value();
+		}
+		else if constexpr (std::is_same_v<TValue, FPersistentString>)
+		{
+			const std::optional<std::string> PossibleString = ReadString();
+			if (PossibleString)
+			{
+				OutValue = FPersistentString(*PossibleString);
+			}
+			return PossibleString.has_value();
 		}
 		else if constexpr (std::is_same_v<TValue, std::string>)
 		{

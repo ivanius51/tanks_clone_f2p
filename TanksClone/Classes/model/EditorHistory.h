@@ -19,8 +19,8 @@ public:
 	EditorHistory() = default;
 	EditorHistory(const EditorHistory&) = delete;
 	EditorHistory& operator=(const EditorHistory&) = delete;
-	EditorHistory(EditorHistory&&) noexcept = default;
-	EditorHistory& operator=(EditorHistory&&) noexcept = default;
+	EditorHistory(EditorHistory&&) = default;
+	EditorHistory& operator=(EditorHistory&&) = default;
 
 	void Execute(EditorDocument& InDocument, TUniquePtr<EditorCommand> InCommand);
 	bool Undo(EditorDocument& InDocument);

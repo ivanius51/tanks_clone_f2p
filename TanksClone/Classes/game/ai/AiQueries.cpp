@@ -96,7 +96,7 @@ ECommandType AiQueries::MoveAlongPath(const Tank& InOwner, const cocos2d::Vec2& 
 
 Tank* AiQueries::FindPlayer()
 {
-	return GameContext::Get<ObjectsFactory>().FindObject<Tank>(PlayerName).Get();
+	return GameContext::GetPlayer();
 }
 
 Tank* AiQueries::FindVisiblePlayer(const Tank& InObserver)

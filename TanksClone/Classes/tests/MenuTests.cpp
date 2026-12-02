@@ -1206,7 +1206,7 @@ namespace tests
 			Add("Game: Continue starts a level", [](TestContext& InContext)
 				{ Press(InContext, "MENU_PLAY"); }, OnGame);
 			Add("Game: the loading screen left the level's tileset loaded", [](TestContext& InContext)
-				{ InContext.Expect(GameContext::Get<ResourceManager>().IsAtlasLoaded(ResourceManifest().GetTilesetAtlas("")), "the tileset atlas is held by the level"); }, []()
+				{ InContext.Expect(GameContext::Get<ResourceManager>().IsAtlasLoaded(GameContext::Get<ResourceManifest>().GetTilesetAtlas("")), "the tileset atlas is held by the level"); }, []()
 				{ return true; });
 			Add("Game: Esc pauses the level", [](TestContext&)
 				{ PressKey(cocos2d::EventKeyboard::KeyCode::KEY_ESCAPE); }, []()
@@ -1214,7 +1214,7 @@ namespace tests
 			auto DirectionBefore = std::make_shared<cocos2d::Vec2>();
 			Add("Game: while paused, keys do not reach the tank", [DirectionBefore](TestContext& InContext)
 				{
-			auto Player = GameContext::Get<ObjectsFactory>().FindObject<Tank>(PlayerName);
+			auto Player = GameContext::GetPlayer();
 			InContext.Expect(Player != nullptr, "the player's tank is there");
 			*DirectionBefore = Player ? Player->GetDirection() : cocos2d::Vec2::ZERO;
 			InContext.Expect(GameContext::Get<InputManager>().GetActiveContext() == model::InputContext::Menu, "the menu context is on top of gameplay");
@@ -1252,14 +1252,14 @@ namespace tests
 				{ return !cocos2d::Director::getInstance()->isPaused() && !view::cocos::widgets::Overlay::IsShown(); });
 			Add("Game: the key pressed during the pause did not turn the tank", [DirectionBefore](TestContext& InContext)
 				{
-			auto Player = GameContext::Get<ObjectsFactory>().FindObject<Tank>(PlayerName);
+			auto Player = GameContext::GetPlayer();
 			InContext.Expect(Player && Player->GetDirection() == *DirectionBefore, "the tank faces where it did before the pause");
 			InContext.Expect(GameContext::Get<InputManager>().GetActiveContext() == model::InputContext::Gameplay, "gameplay input is back on top"); }, []()
 				{ return true; });
 
 			Add("Game: the result screen appears when the tank is destroyed", [](TestContext& InContext)
 				{
-			auto Player = GameContext::Get<ObjectsFactory>().FindObject<Tank>(PlayerName);
+			auto Player = GameContext::GetPlayer();
 			InContext.Expect(Player != nullptr, "the player's tank is there");
 			if (Player)
 			{

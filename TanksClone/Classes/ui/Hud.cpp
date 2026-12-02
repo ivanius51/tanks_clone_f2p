@@ -36,7 +36,6 @@ namespace
 	// Player panel
 
 
-
 	std::string Text(const std::string& InId)
 	{
 		return GameContext::Get<StringsManager>().GetString(InId);
@@ -74,7 +73,8 @@ bool Hud::init(const model::GameSession* const InSession)
 
 	BuildTopBar();
 	BuildPlayerPanel();
-	OnScreenLayoutChanged(this, [this](const model::ScreenLayout& InLayout) { Relayout(InLayout); });
+	OnScreenLayoutChanged(this, [this](const model::ScreenLayout& InLayout)
+		{ Relayout(InLayout); });
 
 	scheduleUpdate();
 	update(0.0f);
@@ -142,7 +142,8 @@ void Hud::UpdateTopBar()
 	}
 
 	const std::string CurrentWave = Session->WaveCount > 1
-		? Text("WAVE_WORD") + " " + std::to_string(Session->WaveNumber) + "/" + std::to_string(Session->WaveCount) : "";
+										? Text("WAVE_WORD") + " " + std::to_string(Session->WaveNumber) + "/" + std::to_string(Session->WaveCount)
+										: "";
 	if (CurrentWave != ShownWave)
 	{
 		ShownWave = CurrentWave;
@@ -163,7 +164,7 @@ void Hud::UpdateTopBar()
 	}
 
 	const std::string CurrentScore = Text("HUD_SCORE") + " " + std::to_string(Session->Score)
-		+ "     " + Text("HUD_COINS") + " " + std::to_string(Session->Coins);
+									 + "     " + Text("HUD_COINS") + " " + std::to_string(Session->Coins);
 	if (CurrentScore != ShownScore)
 	{
 		ShownScore = CurrentScore;
@@ -292,13 +293,12 @@ widgets::Button* Hud::CreateSwitchButton(const std::string& InKeyText)
 	}
 	Bar->FindWidget("key")->SetText("text", InKeyText);
 	auto Result = widgets::Button::create("", Bar->getContentSize(), []()
-	{
-		auto Player = GameContext::Get<ObjectsFactory>().FindObject<Tank>(PlayerName);
+		{
+		auto Player = GameContext::GetPlayer();
 		if (Player)
 		{
 			Player->OnCommandReceived(GameCommand(ECommandType::SwitchWeapon));
-		}
-	});
+		} });
 	Result->addChild(Bar, 2);
 	return Result;
 }
@@ -355,8 +355,8 @@ void Hud::UpdatePanel(Tank* const InPlayer)
 	if (InPlayer)
 	{
 		CurrentStats = Text("HUD_ARMOR") + " " + std::to_string(InPlayer->GetArmor())
-			+ "     " + Text("HUD_DAMAGE") + " " + std::to_string(InPlayer->GetDamage())
-			+ "     " + Text("HUD_SPEED") + " " + std::to_string(InPlayer->GetStats().GetInt(StatType::Speed));
+					   + "     " + Text("HUD_DAMAGE") + " " + std::to_string(InPlayer->GetDamage())
+					   + "     " + Text("HUD_SPEED") + " " + std::to_string(InPlayer->GetStats().GetInt(StatType::Speed));
 	}
 	if (CurrentStats != ShownStats)
 	{

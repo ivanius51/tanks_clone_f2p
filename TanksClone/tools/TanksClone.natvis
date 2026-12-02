@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AutoVisualizer xmlns="http://microsoft.com">
+  <Type Name="game::StatSet">
+    <DisplayString>Damage={Final[1]}, Health={Final[0]}, Speed={Final[3]}</DisplayString>
+    <Expand>
+      <Item Name="MaxHealth">Final[0]</Item>
+      <Item Name="Damage">Final[1]</Item>
+      <Item Name="Armor">Final[2]</Item>
+      <Item Name="Speed">Final[3]</Item>
+      <Item Name="ReloadTime">Final[4]</Item>
+      <Item Name="MaxAmmo">Final[5]</Item>
+      <Item Name="TurnSpeed">Final[6]</Item>
+      <Item Name="[Base]">Base</Item>
+    </Expand>
+  </Type>
+
+  <Type Name="FStoredString">
+    <DisplayString Condition="Id == 0">""</DisplayString>
+    <DisplayString Condition="bIsPersistent &amp;&amp; GPersistentStringTexts != 0">{GPersistentStringTexts[Id],sb}</DisplayString>
+    <DisplayString Condition="!bIsPersistent &amp;&amp; GTransientStringTexts != 0">{GTransientStringTexts[Id],sb}</DisplayString>
+    <DisplayString>Id={Id}</DisplayString>
+    <Expand>
+      <Item Name="Text" Condition="Id != 0 &amp;&amp; bIsPersistent &amp;&amp; GPersistentStringTexts != 0">GPersistentStringTexts[Id],s</Item>
+      <Item Name="Text" Condition="Id != 0 &amp;&amp; !bIsPersistent &amp;&amp; GTransientStringTexts != 0">GTransientStringTexts[Id],s</Item>
+      <Item Name="Id">Id</Item>
+      <Item Name="bIsPersistent">bIsPersistent</Item>
+    </Expand>
+  </Type>
+
+
+  <Type Name="FTransientString">
+    <DisplayString Condition="Id == 0">"" (Empty, Transient)</DisplayString>
+    <DisplayString Condition="TransientPoolPtr != 0">{TransientPoolPtr-&gt;CStrs._Mypair._Myval2._Myfirst[Id],s}</DisplayString>
+    <DisplayString>Id={Id} (Transient)</DisplayString>
+    <Expand>
+      <ExpandedItem>*(FStoredString*)this</ExpandedItem>
+    </Expand>
+  </Type>
+
+  <Type Name="game::JsonConfigNode">
+    <DisplayString Condition="Members.Data._Mypair._Myval2._Mylast != Members.Data._Mypair._Myval2._Myfirst">
+      {Source,s} (Object, {Members.Data._Mypair._Myval2._Mylast - Members.Data._Mypair._Myval2._Myfirst} members)
+    </DisplayString>
+    <DisplayString Condition="Items.Data._Mypair._Myval2._Mylast != Items.Data._Mypair._Myval2._Myfirst">
+      {Source,s} (Array, {Items.Data._Mypair._Myval2._Mylast - Items.Data._Mypair._Myval2._Myfirst} items)
+    </DisplayString>
+    <DisplayString>{Source,s}: {Value.Data}</DisplayString>
+    <Expand>
+      <Item Name="Source">Source</Item>
+      <Item Name="Value">Value</Item>
+      <Item Name="Members" Condition="Members.Data._Mypair._Myval2._Mylast != Members.Data._Mypair._Myval2._Myfirst">Members</Item>
+      <Item Name="Items" Condition="Items.Data._Mypair._Myval2._Mylast != Items.Data._Mypair._Myval2._Myfirst">Items</Item>
+    </Expand>
+  </Type>
+
+</AutoVisualizer>

@@ -36,8 +36,7 @@ public:
 		Double,
 		String,
 		Array,
-		Object,
-		FString
+		Object
 	};
 
 	JsonValue() = default;
@@ -91,6 +90,6 @@ public:
 	bool operator!=(const JsonValue& InOther) const;
 
 private:
-	std::variant<std::monostate, bool, int, double, std::string, Array, Object, FPersistentString> Data;
+	std::variant<std::monostate, bool, int, double, std::string, Array, Object> Data;
 };
 } // namespace game::model

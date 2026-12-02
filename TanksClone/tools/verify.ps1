@@ -137,15 +137,23 @@ try
 
         if ($targetFile)
         {
-            $matches = Select-String -Path $targetFile -Pattern "\[FAIL\]|CRASH:" -Context 0,3
-            if ($matches)
+            $matchesCrash = Select-String -Path $targetFile -Pattern "CRASH:" -Context 0,15
+            $matchesFail = Select-String -Path $targetFile -Pattern "\[FAIL\]" -Context 0,3
+            if ($matchesCrash)
             {
-                $matches | ForEach-Object {
+                $matchesCrash | ForEach-Object {
                     $_.Line
                     $_.Context.PostContext
                 }
             }
-            else
+            if ($matchesFail)
+            {
+                $matchesFail | ForEach-Object {
+                    $_.Line
+                    $_.Context.PostContext
+                }
+            }
+            if (-not $matchesCrash -and -not $matchesFail)
             {
                 Get-Content $targetFile -Tail 30
             }
@@ -161,12 +169,17 @@ try
             if (($matches | Where-Object { $_.Line -match 'CRASH:' }) -and (Test-Path $logFile))
             {
                 Write-Host "Last test before crash:"
-                Get-Content $logFile -Tail 5
+                Get-Content $logFile -Tail 15
             }
             $matches | ForEach-Object {
                 $_.Line
                 $_.Context.PostContext
             }
+        }
+
+        if (Test-Path "active_test.txt")
+        {
+            Write-Host "Active test at crash: $(Get-Content 'active_test.txt')"
         }
 
         exit $proc.ExitCode

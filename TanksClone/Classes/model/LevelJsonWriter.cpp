@@ -249,9 +249,6 @@ namespace
 		case JsonValue::Type::Object:
 			WriteObject(OutText, InValue.GetMembers(), InDepth, FitsOnLine(InValue), false);
 			break;
-		case JsonValue::Type::FString:
-			WriteString(OutText, InValue.AsFString().View());
-			break;
 		}
 	}
 }

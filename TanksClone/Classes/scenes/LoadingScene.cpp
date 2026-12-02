@@ -81,9 +81,11 @@ void LoadingScene::onEnter()
 	// Let the first frame appear before the (short) loading blocks the thread.
 	runAction(cocos2d::Sequence::create(
 		cocos2d::DelayTime::create(Layout().StartDelay),
-		cocos2d::CallFunc::create([this]() { LoadResources(); }),
+		cocos2d::CallFunc::create([this]()
+			{ LoadResources(); }),
 		cocos2d::DelayTime::create(Layout().MinShowTime),
-		cocos2d::CallFunc::create([]() { SwitchScene(MenuScene::CreateScene()); }),
+		cocos2d::CallFunc::create([]()
+			{ SwitchScene(MenuScene::CreateScene()); }),
 		nullptr));
 }
 
@@ -127,7 +129,7 @@ void LoadingScene::StartLevelLoad()
 		return;
 	}
 	const bool bWithSounds = GameContext::Get<AudioManager>().IsEnabled();
-	Job.Reset(new ResourceLoadJob(ResourceManifest().GetLevelResources(Level, bWithSounds), true));
+	Job.Reset(new ResourceLoadJob(GameContext::Get<ResourceManifest>().GetLevelResources(Level, bWithSounds), true));
 
 	Bar = cocos2d::DrawNode::create();
 	Bar->setPosition(DesignWidth / 2, DesignHeight / 2 + Layout().BarOffsetY);
@@ -169,9 +171,10 @@ void LoadingScene::update(const float InDelta)
 				return;
 			}
 			Pending->retain();
-			const float BudgetMilliseconds = GameContext::Get<ConfigReader>().GetConfig(ResourcesConfig).GetValueOr("load_budget_ms", 8.0f);
-			LoadTask = GameContext::Get<model::TimerManager>().RunSliced(std::chrono::microseconds(static_cast<long long>(std::max(0.5f, BudgetMilliseconds) * 1000.0f)),
-				[this]() { return Pending->LoadStep(); }, [this]() { bLevelReady = true; });
+			const float BudgetMilliseconds = ConfigReader::GetResourcesConfig().GetValueOr("load_budget_ms", 8.0f);
+			LoadTask = GameContext::Get<model::TimerManager>().RunSliced(std::chrono::microseconds(static_cast<long long>(std::max(0.5f, BudgetMilliseconds) * 1000.0f)), [this]()
+				{ return Pending->LoadStep(); }, [this]()
+				{ bLevelReady = true; });
 			model::Log::Info("LoadingScene: level %d resources in %.2f s, %d failed", LevelIndex + 1, ElapsedSeconds, static_cast<int>(Job->GetFailedCount()));
 		}
 	}

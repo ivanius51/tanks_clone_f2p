@@ -1,0 +1,21 @@
+{
+	"version": "0.2.0",
+	"configurations": [
+		{
+			"name": "Debug Unit Tests (Clang_Test)",
+			"type": "cppvsdbg",
+			"request": "launch",
+			"program": "${workspaceFolder}/dist/Clang_Test/TanksClone.exe",
+			"args": [
+				"--test=unit"
+			],
+			"stopAtEntry": false,
+			"cwd": "${workspaceFolder}/dist/Clang_Test",
+			"environment": [],
+			"console": "integratedTerminal",
+			"preLaunchTask": "Build CMakeTest",
+			"visualizerFile": "${workspaceFolder}/tools/TanksClone.natvis",
+			"logging": { "natvisDiagnostics": true }
+		}
+	]
+}

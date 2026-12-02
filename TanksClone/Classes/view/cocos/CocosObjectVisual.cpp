@@ -106,23 +106,10 @@ void CocosObjectVisual::RemoveFromParentLater()
 
 void CocosObjectVisual::ScheduleUpdate(const TFunction<void(float)>& InUpdate)
 {
-	cocos2d::Director::getInstance()->getScheduler()->schedule(
-		[this, InUpdate](const float InDelta)
-		{
-			if (IsRunning())
-			{
-				InUpdate(InDelta);
-			}
-		},
-		this, 0.0f, CC_REPEAT_FOREVER, 0.0f, false, UpdateScheduleKey);
 }
 
 void CocosObjectVisual::UnscheduleUpdate()
 {
-	if (cocos2d::Director* const Director = cocos2d::Director::getInstance())
-	{
-		Director->getScheduler()->unschedule(UpdateScheduleKey, this);
-	}
 }
 
 void CocosObjectVisual::SetOnDetached(const TFunction<void()>& InOnDetached)

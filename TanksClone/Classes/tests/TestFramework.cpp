@@ -2,6 +2,7 @@
 #include "templates/TContainers.h"
 
 #include <cstdio>
+#include <fstream>
 
 namespace game
 {
@@ -21,13 +22,20 @@ namespace tests
 
 	TArray<TestResult> TestSuite::Run(cocos2d::Node* const InSandbox) const
 	{
+		std::string CurrentTestBanner;
+		CrashReporter::SetPrefixText(&CurrentTestBanner);
+
 		TArray<TestResult> CurrentResults;
 		for (size_t i = 0; i < Tests.Size(); ++i)
 		{
 			const Entry& CurrentEntry = Tests[i];
+			CurrentTestBanner = "ACTIVE TEST [" + std::to_string(i + 1) + "/" + std::to_string(Tests.Size()) + "]: " + CurrentEntry.Name + "\n";
+			{
+				std::ofstream Out("active_test.txt", std::ios::trunc);
+				Out << "[" << (i + 1) << "/" << Tests.Size() << "] " << CurrentEntry.Name << std::endl;
+			}
 			TestContext CurrentContext(InSandbox);
-			std::printf("[%zu/%zu] %s\n", i + 1, Tests.Size(), CurrentEntry.Name.c_str());
-			std::fflush(stdout);
+
 			CurrentEntry.Test(CurrentContext);
 
 			TestResult Result;
@@ -40,6 +48,9 @@ namespace tests
 			// Objects of the test leave the game here (their nodes exit the running scene).
 			InSandbox->removeAllChildren();
 		}
+
+		CrashReporter::SetPrefixText(nullptr);
+
 		return CurrentResults;
 	}
 

@@ -31,8 +31,9 @@ public:
 protected:
 	void SetVisualNode(cocos2d::Node* InVisualNode);
 	virtual bool Build() override = 0;
-	void OnDestroy() override;
-	void NotifyKilled() override;
+	virtual void OnDestroy() override;
+	virtual void NotifyKilled() override;
+	virtual void OnVisualDetached() override;
 
 private:
 	view::cocos::CocosObjectVisual Visual;

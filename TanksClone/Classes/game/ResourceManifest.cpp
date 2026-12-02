@@ -100,7 +100,7 @@ namespace
 
 ResourceManifest::ResourceManifest()
 {
-	const model::IConfigNode& ConfigData = GameContext::Get<ConfigReader>().GetConfig(ResourcesConfig);
+	const model::IConfigNode& ConfigData = ConfigReader::GetResourcesConfig();
 
 	const model::IConfigNode* const Global = FindField(ConfigData, "global_atlases");
 	if (Global)
@@ -120,14 +120,14 @@ ResourceManifest::ResourceManifest()
 	{
 		for (const std::string& Key : TilesetList->GetKeys())
 		{
-			std::string Value;
+			FPersistentString Value;
 			if (TilesetList->TryRead(Key, Value))
 			{
-				Tilesets[Key] = std::move(Value);
+				Tilesets[FPersistentString(Key)] = std::move(Value);
 			}
 		}
 	}
-	DefaultTileset = ConfigData.GetValueOr("default_tileset", "");
+	DefaultTileset = FPersistentString(ConfigData.GetValueOr("default_tileset", ""));
 }
 
 const TArray<std::string>& ResourceManifest::GetGlobalAtlases() const
@@ -137,13 +137,13 @@ const TArray<std::string>& ResourceManifest::GetGlobalAtlases() const
 
 std::string ResourceManifest::GetTilesetName(const std::string& InTileset) const
 {
-	return Tilesets.Find(InTileset) ? InTileset : DefaultTileset;
+	return Tilesets.Find(FPersistentString(InTileset)) ? InTileset : DefaultTileset.ToString();
 }
 
 std::string ResourceManifest::GetTilesetAtlas(const std::string& InTileset) const
 {
-	const std::string* const Atlas = Tilesets.Find(GetTilesetName(InTileset));
-	return Atlas ? *Atlas : std::string();
+	const FPersistentString* const Atlas = Tilesets.Find(GetTilesetName(InTileset));
+	return Atlas ? Atlas->ToString() : std::string();
 }
 
 std::string ResourceManifest::GetTilesetFrame(const std::string& InTileset, const std::string& InFrame)
@@ -156,7 +156,7 @@ TArray<std::string> ResourceManifest::GetTilesetNames() const
 	TArray<std::string> Result;
 	for (const auto& CurrentTileset : Tilesets)
 	{
-		Result.PushBack(std::string(CurrentTileset.Key.View()));
+		Result.PushBack(CurrentTileset.Key.ToString());
 	}
 	return Result;
 }
@@ -166,13 +166,19 @@ TArray<std::string> ResourceManifest::GetTilesetAtlases() const
 	TArray<std::string> Result;
 	for (const auto& CurrentTileset : Tilesets)
 	{
-		AddUnique(Result, CurrentTileset.Value);
+		AddUnique(Result, CurrentTileset.Value.ToString());
 	}
 	return Result;
 }
 
-TArray<std::string> ResourceManifest::GetLevelAtlases(const LevelData& InLevel) const
+const TArray<std::string>& ResourceManifest::GetLevelAtlases(const LevelData& InLevel) const
 {
+	FPersistentString LevelName(InLevel.Name);
+	if (const TArray<std::string>* const Cached = LevelAtlasesCache.Find(LevelName))
+	{
+		return *Cached;
+	}
+
 	TArray<std::string> Result;
 	AddUnique(Result, GetTilesetAtlas(InLevel.Tileset));
 
@@ -189,7 +195,8 @@ TArray<std::string> ResourceManifest::GetLevelAtlases(const LevelData& InLevel) 
 			}
 		}
 	}
-	return Result;
+	LevelAtlasesCache[LevelName] = std::move(Result);
+	return LevelAtlasesCache[LevelName];
 }
 
 TArray<std::string> ResourceManifest::GetLevelSounds(const LevelData& InLevel) const
@@ -226,14 +233,17 @@ ResourceSet ResourceManifest::GetLevelResources(const LevelData& InLevel, const 
 	return Result;
 }
 
-TArray<std::string> ResourceManifest::GetEnemyAtlases() const
+const TArray<std::string>& ResourceManifest::GetEnemyAtlases() const
 {
-	TArray<std::string> Result;
+	if (!EnemyAtlases.IsEmpty())
+	{
+		return EnemyAtlases;
+	}
 	for (const auto& Enemy : GameContext::Get<EnemyCatalog>().GetAll())
 	{
-		AddUnique(Result, std::string(Enemy.Atlas.View()));
+		AddUnique(EnemyAtlases, Enemy.Atlas.ToString());
 	}
-	return Result;
+	return EnemyAtlases;
 }
 
 } // namespace game

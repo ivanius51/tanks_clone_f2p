@@ -1,5 +1,6 @@
 #pragma once
 
+#include <ostream>
 #include <cstddef>
 #include <cstdint>
 #include <deque>
@@ -18,21 +19,20 @@
  * unknown text never grows the pool. ClearTransientStrings invalidates every transient handle still held: clear the
  * owner of the transient strings (e.g. GameEvents) first.
  */
-#pragma once
 
-#include <cstddef>
-#include <cstdint>
-#include <deque>
-#include <mutex>
-#include <string>
-#include <string_view>
-#include <unordered_map>
-#include <ostream>
 
 class FStoredString
 {
+	class StringPool;
+
 public:
 	constexpr FStoredString() noexcept = default;
+
+	constexpr explicit FStoredString(const bool bInPersistent) noexcept
+		: Id(0)
+		, bIsPersistent(bInPersistent)
+	{
+	}
 
 	explicit FStoredString(const std::string_view InText, const bool bInPersistent = true)
 		: Id(GetStringPool(bInPersistent).Intern(InText))
@@ -135,15 +135,36 @@ public:
 		return InA.View() < InB.View();
 	}
 
-	friend bool operator==(const FStoredString InA, const std::string_view InText) { return InA.View() == InText; }
-	friend bool operator!=(const FStoredString InA, const std::string_view InText) { return InA.View() != InText; }
-	friend bool operator<(const FStoredString InA, const std::string_view InText) { return InA.View() < InText; }
+	template <typename TStringLike,
+		typename = std::enable_if_t<
+			!std::is_base_of_v<FStoredString, std::decay_t<TStringLike>> && std::is_convertible_v<TStringLike, std::string_view>>>
+	friend bool operator==(const FStoredString InA, const TStringLike& InText)
+	{
+		return InA.View() == std::string_view(InText);
+	}
+
+	template <typename TStringLike,
+		typename = std::enable_if_t<
+			!std::is_base_of_v<FStoredString, std::decay_t<TStringLike>> && std::is_convertible_v<TStringLike, std::string_view>>>
+	friend bool operator!=(const FStoredString InA, const TStringLike& InText)
+	{
+		return InA.View() != std::string_view(InText);
+	}
+
+	template <typename TStringLike,
+		typename = std::enable_if_t<
+			!std::is_base_of_v<FStoredString, std::decay_t<TStringLike>> && std::is_convertible_v<TStringLike, std::string_view>>>
+	friend bool operator<(const FStoredString InA, const TStringLike& InText)
+	{
+		return InA.View() < std::string_view(InText);
+	}
 
 private:
 	class StringPool
 	{
 	public:
-		StringPool()
+		StringPool(bool bInPersistent = true)
+			: bIsPersistent(bInPersistent)
 		{
 			Reset();
 		}
@@ -163,6 +184,15 @@ private:
 			}
 
 			Texts.emplace_back(InText);
+			CStrs.push_back(Texts.back().c_str());
+			if (bIsPersistent)
+			{
+				GPersistentStringTexts = CStrs.data();
+			}
+			else
+			{
+				GTransientStringTexts = CStrs.data();
+			}
 			Bytes += InText.size();
 			const std::uint32_t NewId = static_cast<std::uint32_t>(Texts.size() - 1);
 			Ids.emplace(std::string_view(Texts.back()), NewId);
@@ -215,23 +245,44 @@ private:
 		{
 			Ids.clear();
 			Texts.clear();
+			CStrs.clear();
 			Bytes = 0;
 			Texts.emplace_back();
+			CStrs.push_back(Texts.back().c_str());
+			if (bIsPersistent)
+			{
+				GPersistentStringTexts = CStrs.data();
+			}
+			else
+			{
+				GTransientStringTexts = CStrs.data();
+			}
 			Ids.emplace(std::string_view(Texts.back()), 0);
 		}
 
 		mutable std::mutex Guard;
 		std::deque<std::string> Texts;
+		std::vector<const char*> CStrs;
 		std::size_t Bytes{ 0 };
 		std::unordered_map<std::string_view, std::uint32_t> Ids;
+		bool bIsPersistent = true;
 	};
 
 	static StringPool& GetStringPool(const bool bInPersistent)
 	{
-		static StringPool PersistentPool;
-		static StringPool TransientPool;
-		return bInPersistent ? PersistentPool : TransientPool;
+		static StringPool PersistentInstance(true);
+		static StringPool TransientInstance(false);
+		PersistentPoolPtr = &PersistentInstance;
+		TransientPoolPtr = &TransientInstance;
+		return bInPersistent ? PersistentInstance : TransientInstance;
 	}
+
+public:
+	static inline StringPool* PersistentPoolPtr = nullptr;
+	static inline StringPool* TransientPoolPtr = nullptr;
+
+	inline static const char* const* GPersistentStringTexts = nullptr;
+	inline static const char* const* GTransientStringTexts = nullptr;
 
 private:
 	std::uint32_t Id = 0;
@@ -240,18 +291,47 @@ private:
 
 // Optional compatibility aliases if existing code references these names:
 using FPersistentString = FStoredString;
-using FTransientString = FStoredString;
+class FTransientString : public FStoredString
+{
+public:
+	constexpr FTransientString() noexcept
+		: FStoredString(false)
+	{
+	}
+
+	explicit FTransientString(const std::string_view InText)
+		: FStoredString(InText, false)
+	{
+	}
+
+	explicit FTransientString(const char* InText)
+		: FStoredString(InText, false)
+	{
+	}
+
+	FTransientString(const FStoredString InOther)
+		: FStoredString(InOther.ToPool(false))
+	{
+	}
+
+	static constexpr FTransientString Empty() noexcept { return FTransientString{}; }
+	static constexpr FTransientString None() noexcept { return FTransientString{}; }
+	static std::size_t GetStringCount() { return FStoredString::GetStringCount(false); }
+	static std::size_t GetStringBytes() { return FStoredString::GetStringBytes(false); }
+	static FTransientString Find(const std::string_view InText)
+	{
+		return FTransientString(FStoredString::Find(InText, false));
+	}
+};
 
 inline constexpr FStoredString EmptyStoredString = FStoredString::Empty();
 inline constexpr FPersistentString EmptyPersistentString = FStoredString::Empty(true);
-inline constexpr FTransientString EmptyTransientString = FStoredString::Empty(false);
 
 template <>
-struct std::hash<FStoredString>
+struct std::hash<FTransientString>
 {
-	std::size_t operator()(const FStoredString InName) const noexcept
+	std::size_t operator()(const FTransientString InName) const noexcept
 	{
-		// Combine Id and persistence flag so hashes don't collide across pools
 		return (static_cast<std::size_t>(InName.GetId()) << 1) | static_cast<std::size_t>(InName.IsPersistent());
 	}
 };
