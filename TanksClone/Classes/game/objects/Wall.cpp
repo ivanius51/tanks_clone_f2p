@@ -425,12 +425,12 @@ void Wall::OnKilled()
 		}
 		if (bBreakBlast || IsExplosive())
 		{
-			effects::Explosion(CurrentVisualNode->getParent(), CurrentVisualNode->getPosition(), IsExplosive());
+			effects::Explosion(CurrentVisualNode->getParent(), GetPositionVec2(), IsExplosive());
 		}
 	}
 	if (CurrentVisualNode && IsExplosive())
 	{
-		const cocos2d::Vec2 Center = CurrentVisualNode->getPosition();
+		const cocos2d::Vec2 Center = GetPositionVec2();
 		TArray<Tank*> Victims;
 		GameContext::Get<ObjectsFactory>().ForEachObject<Tank>([&](Tank& InTank)
 			{

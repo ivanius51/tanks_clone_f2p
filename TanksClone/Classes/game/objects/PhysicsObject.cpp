@@ -50,7 +50,7 @@ bool PhysicsObject::HasBounds() const
 model::RectF PhysicsObject::GetCollisionRect() const
 {
 	auto CurrentVisualNode = GetVisualNode();
-	return CurrentVisualNode ? GetCollisionRectAt(view::cocos::FromCocos(CurrentVisualNode->getPosition())) : model::RectF();
+	return CurrentVisualNode ? GetCollisionRectAt(view::cocos::FromCocos(GetPositionVec2())) : model::RectF();
 }
 
 model::RectF PhysicsObject::GetCollisionRectAt(const model::Vec2f& InPosition) const
@@ -70,7 +70,7 @@ model::RectF PhysicsObject::GetCollisionRectAt(const model::Vec2f& InPosition) c
 			CurrentSize = CurrentFrame->getRect().size;
 		}
 	}
-	return Physics.GetCollisionRectAt(InPosition, model::Vec2f(CurrentSize.width, CurrentSize.height), model::Vec2f(CurrentVisualNode->getScaleX(), CurrentVisualNode->getScaleY()), CurrentVisualNode->getRotation(), GetType());
+	return Physics.GetCollisionRectAt(InPosition, model::Vec2f(CurrentSize.width, CurrentSize.height), model::Vec2f(CurrentVisualNode->getScaleX(), CurrentVisualNode->getScaleY()), GetRotation(), GetType());
 }
 
 bool PhysicsObject::IsCollidedTo(const GameObject* const InOther) const

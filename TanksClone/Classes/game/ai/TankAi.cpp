@@ -337,7 +337,7 @@ void TankAi::TryToDodge(const float InDelta)
 	{
 		return;
 	}
-	const model::Vec2f Position = view::cocos::FromCocos(OwnerNode->getPosition());
+	const model::Vec2f Position = Owner.GetPosition();
 	const float Radius = Owner.GetCollisionRect().Size.X * 0.5f + TileSize * 0.25f;
 	const Bullet* Threat = nullptr;
 	GameContext::Get<ObjectsFactory>().ForEachObject<Bullet>([&](Bullet& InBullet)
@@ -376,7 +376,7 @@ bool TankAi::IsNearCellCenter(const float InDelta) const
 		return true;
 	}
 	const bool bVertical = IsMovingVertically();
-	const float Coordinate = bVertical ? OwnerNode->getPositionY() : OwnerNode->getPositionX();
+	const float Coordinate = bVertical ? Owner.GetPosition().Y : Owner.GetPosition().X;
 	const float Origin = bVertical ? Owner.GetBounds().GetMinY() : Owner.GetBounds().GetMinX();
 	const float Offset = std::fmod(Coordinate - Origin, TileSize) - TileSize / 2;
 	return std::fabs(Offset) <= std::max(Settings.GetCellCenterTolerance(), Owner.GetSpeed() * InDelta);
@@ -414,7 +414,7 @@ void TankAi::TryToShoot(const float InDelta)
 	const model::Vec2f& Direction = Owner.GetDirection();
 	const auto IsInLineOfFire = [&](const model::Vec2f& InTarget)
 	{
-		const model::Vec2f Delta = InTarget - view::cocos::FromCocos(OwnerNode->getPosition());
+		const model::Vec2f Delta = InTarget - Owner.GetPosition();
 		return Delta.Dot(Direction) > 0.0f && std::fabs(Delta.Cross(Direction)) < Settings.GetAimTolerance();
 	};
 

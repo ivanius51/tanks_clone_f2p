@@ -297,7 +297,7 @@ void Tank::UpdateBodyShadow()
 	Shadow.setOpacity(ShadowLayerOpacity);
 	const model::DepthHeights& Heights = Settings.GetHeights();
 	const model::Vec2f Fall = Settings.GetScreenShadow(Heights.GetCaster(model::DepthCaster::Hull) + Heights.GetCaster(model::DepthCaster::Turret)) * TileSize;
-	Shadow.setPosition(Visual->getPosition() + cocos2d::Vec2(Fall.X, Fall.Y));
+	Shadow.setPosition(GetPositionVec2() + cocos2d::Vec2(Fall.X, Fall.Y));
 	Shadow.setRotation(Visual->getRotation());
 	Shadow.setScale(Visual->getScaleX(), Visual->getScaleY());
 	if (Depth.IsTiltEnabled())
@@ -478,13 +478,13 @@ bool Tank::SpawnVolley(const WeaponDef& InWeapon)
 	auto CurrentVisualNode = GetVisualNode();
 	const cocos2d::Vec2& CurrentDirection = view::cocos::ToCocos(GetDirection());
 	const float Side = InWeapon.bDropsBehind ? -1.0f : 1.0f;
-	const cocos2d::Vec2 Muzzle = CurrentVisualNode->getPosition() + CurrentDirection * (MuzzleDistance * Side);
+	const cocos2d::Vec2 Muzzle = GetPositionVec2() + CurrentDirection * (MuzzleDistance * Side);
 	const float Facing = std::atan2(CurrentDirection.x, CurrentDirection.y) * RadiansToDegrees;
 	const int Pellets = std::max(1, InWeapon.Pellets);
 
 	model::JsonValue::Object Overrides;
 	Overrides.InsertOrAssign("position", model::JsonValue(model::Vec2f{ Muzzle.x, Muzzle.y }));
-	Overrides.InsertOrAssign("origin", model::JsonValue(model::Vec2f{ CurrentVisualNode->getPosition().x, CurrentVisualNode->getPosition().y }));
+	Overrides.InsertOrAssign("origin", model::JsonValue(model::Vec2f{ GetPositionVec2().x, GetPositionVec2().y }));
 	Overrides.InsertOrAssign("damage", model::JsonValue(GetShotDamage(InWeapon)));
 	Overrides.InsertOrAssign("speed_scale", model::JsonValue(static_cast<double>(BulletSpeedScale)));
 	Overrides.InsertOrAssign("friendly_fire", model::JsonValue(bFriendlyFire));
@@ -1072,7 +1072,7 @@ void Tank::OnKilled()
 	}
 	if (auto CurrentVisualNode = GetVisualNode())
 	{
-		effects::Explosion(CurrentVisualNode->getParent(), CurrentVisualNode->getPosition(), true);
+		effects::Explosion(CurrentVisualNode->getParent(), GetPositionVec2(), true);
 		GetLook().PlayDestroyed(*this);
 	}
 	GameContext::Get<AudioManager>().Play(ExplodeSound);
