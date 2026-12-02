@@ -19,8 +19,31 @@ public:
 	/** The tickable-manager entry: advances gameplay time by a frame time in milliseconds. */
 	void Tick(const float InDeltaMs, std::chrono::microseconds /*InBudget*/) noexcept
 	{
-		Advance(InDeltaMs / 1000.0f);
+		if (InDeltaMs <= 0.0f)
+		{
+			return;
+		}
+		const float Scaled = InDeltaMs / 1000.0f * TimeScale;
+		Advance(Scaled);
+		UiSeconds += static_cast<double>(Scaled);
 	}
+
+	/** Slows down or speeds up both the gameplay and the UI time. */
+	void SetTimeScale(const float InTimeScale) noexcept { TimeScale = InTimeScale < 0.0f ? 0.0f : InTimeScale; }
+	float GetTimeScale() const noexcept { return TimeScale; }
+
+	/** Jumps the gameplay time ahead (fast forward); the UI time is not touched, so UI timers and animations do not jump. */
+	void SkipGameplay(const double InSeconds) noexcept
+	{
+		if (InSeconds > 0.0)
+		{
+			GameplaySeconds += InSeconds;
+			++GameplayTick;
+		}
+	}
+
+	/** UI and animation time: scaled like the gameplay time, never skipped. */
+	double GetUiSeconds() const noexcept { return UiSeconds; }
 
 	void Advance(const float InScaledDelta) noexcept
 	{
@@ -52,6 +75,8 @@ public:
 
 private:
 	double GameplaySeconds = 0.0;
+	double UiSeconds = 0.0;
+	float TimeScale = 1.0f;
 	std::chrono::steady_clock::time_point Start = std::chrono::steady_clock::now();
 	std::uint64_t GameplayTick = 0;
 };

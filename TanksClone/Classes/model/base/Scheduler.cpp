@@ -15,9 +15,54 @@ Scheduler::Handle Scheduler::At(const double InTime, Callback InCallback)
 	return Id;
 }
 
+void Scheduler::SetClock(const SimulationClock* const InClock)
+{
+	Clock = InClock;
+}
+
+double Scheduler::GetNow() const
+{
+	return Clock ? Clock->GetNow() : LastNow;
+}
+
 Scheduler::Handle Scheduler::After(const float InDelay, Callback InCallback)
 {
-	return At(LastNow + std::max(0.0f, InDelay), std::move(InCallback));
+	return At(GetNow() + std::max(0.0f, InDelay), std::move(InCallback));
+}
+
+bool Scheduler::GetTime(const Handle InHandle, double& OutTime) const
+{
+	for (const Entry& Item : Pending)
+	{
+		if (Item.Id == InHandle)
+		{
+			OutTime = Item.Time;
+			return true;
+		}
+	}
+	return false;
+}
+
+bool Scheduler::Reschedule(const Handle InHandle, const double InNewTime)
+{
+	const auto Found = std::find_if(Pending.begin(), Pending.end(), [InHandle](const Entry& InEntry)
+		{ return InEntry.Id == InHandle; });
+	if (Found == Pending.end())
+	{
+		return false;
+	}
+	Callback Action = std::move(Found->Action);
+	Pending.Erase(Found);
+	const auto Position = std::upper_bound(Pending.begin(), Pending.end(), InNewTime, [](const double InValue, const Entry& InEntry)
+		{ return InValue < InEntry.Time; });
+	Pending.Insert(Position, { InHandle, InNewTime, std::move(Action) });
+	return true;
+}
+
+bool Scheduler::Postpone(const Handle InHandle, const float InDelay)
+{
+	double Time = 0.0;
+	return GetTime(InHandle, Time) && Reschedule(InHandle, Time + static_cast<double>(InDelay));
 }
 
 Scheduler::Handle Scheduler::Schedule(float InDelay, Callback InCallback)
@@ -49,6 +94,11 @@ void Scheduler::Clear()
 
 void Scheduler::Tick(const float InDeltaMs, const std::chrono::microseconds InBudget)
 {
+	if (Clock)
+	{
+		RunDue(Clock->GetNow(), InBudget);
+		return;
+	}
 	if (InDeltaMs > 0.0f)
 	{
 		TickedSeconds += static_cast<double>(InDeltaMs / 1000.0f);

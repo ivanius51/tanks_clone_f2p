@@ -10,6 +10,7 @@
 #include "tests/unit/engine/CocosConvertTests.h"
 #include "tests/unit/headless/MathTests.h"
 #include "tests/unit/headless/AiTests.h"
+#include "tests/unit/headless/TimeTests.h"
 #include "tests/unit/engine/ObjectCastTests.h"
 #include "tests/unit/headless/StatsTests.h"
 #include "tests/unit/headless/BuffTests.h"
@@ -66,6 +67,7 @@ namespace tests
 		AddUpgradeTreeTests(Suite);
 
 		AddAiTests(Suite);
+		AddTimeTests(Suite);
 		AddMovementHeadlessTests(Suite);
 		AddDataHeadlessTests(Suite);
 		AddInputActionHeadlessTests(Suite);

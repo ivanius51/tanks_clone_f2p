@@ -5,6 +5,7 @@
 #include <cstdint>
 #include <memory_resource>
 
+#include "model/base/SimulationClock.h"
 #include "templates/TContainers.h"
 #include "templates/TFunction.h"
 #include "templates/TTemplateHelper.h"
@@ -24,11 +25,21 @@ public:
 	{
 	}
 
+	/**
+	 * Gameplay events by timestamp: At() takes a time of the SimulationClock gameplay time, After() a delay from now.
+	 * With a clock set the scheduler follows it (time scale, skips); without one it counts the ticks itself.
+	 */
+	void SetClock(const SimulationClock* InClock);
+	double GetNow() const;
 	Handle At(double InTime, Callback InCallback);
 	Handle After(float InDelay, Callback InCallback);
 	Handle Schedule(float InDelay, Callback InCallback);
 	Handle NextFrame(Callback InCallback);
 	bool Cancel(Handle InHandle);
+	/** Moves a pending event to a new timestamp; false when it already ran or was cancelled. */
+	bool Reschedule(Handle InHandle, double InNewTime);
+	bool Postpone(Handle InHandle, float InDelay);
+	bool GetTime(Handle InHandle, double& OutTime) const;
 	void Clear();
 
 	/** The tickable-manager entry: counts its own time from the frame times (milliseconds) and runs what is due. */
@@ -48,6 +59,7 @@ private:
 	TArray<Entry> Pending;
 	std::uint32_t NextId{ 1U };
 	double LastNow = 0.0;
+	const SimulationClock* Clock = nullptr;
 	double TickedSeconds = 0.0;
 };
 } // namespace game::model

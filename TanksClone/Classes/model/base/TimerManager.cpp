@@ -8,6 +8,11 @@
 namespace game::model
 {
 
+void TimerManager::SetClock(const SimulationClock* const InClock)
+{
+	Clock = InClock;
+}
+
 TimerManager::Handle TimerManager::After(const float InDelay, Callback InCallback)
 {
 	return Timed.At(Now + std::max(0.0f, InDelay), std::move(InCallback));
@@ -51,7 +56,7 @@ void TimerManager::Tick(const float InDeltaMs, const std::chrono::microseconds I
 {
 	if (InDeltaMs > 0.0f)
 	{
-		Now += static_cast<double>(InDeltaMs / 1000.0f);
+		Now += static_cast<double>(InDeltaMs / 1000.0f * (Clock ? Clock->GetTimeScale() : 1.0f));
 	}
 	const auto Start = std::chrono::steady_clock::now();
 	const auto Remaining = [&]()

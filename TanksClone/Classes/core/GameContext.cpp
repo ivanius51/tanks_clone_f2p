@@ -85,6 +85,8 @@ void GameContext::Initialize()
 {
 	Adapters.Create();
 	Managers.Create();
+	GetManager<model::Scheduler>().SetClock(&GetManager<model::SimulationClock>());
+	GetManager<model::TimerManager>().SetClock(&GetManager<model::SimulationClock>());
 }
 
 void GameContext::Shutdown()

@@ -26,6 +26,8 @@ public:
 	using Callback = TFunction<void()>;
 	using Step = TFunction<bool()>;
 
+	/** With a clock set the frame times are multiplied by its time scale; skipping gameplay time does not touch these timers. */
+	void SetClock(const SimulationClock* InClock);
 	Handle After(float InDelay, Callback InCallback);
 	Handle Schedule(float InDelay, Callback InCallback);
 	Handle RunSliced(std::chrono::microseconds InBudget, Step InStep, Callback InOnDone = {});
@@ -51,6 +53,7 @@ private:
 
 	Scheduler Timed;
 	double Now = 0.0;
+	const SimulationClock* Clock = nullptr;
 	TArray<SlicedJob> Jobs;
 	std::uint32_t NextSliced = 1U;
 };

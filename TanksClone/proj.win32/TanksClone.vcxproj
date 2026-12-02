@@ -571,6 +571,7 @@
     <ClInclude Include="..\Classes\model\base\ConfigCatalog.h" />
     <ClInclude Include="..\Classes\model\base\ConfigFields.h" />
     <ClInclude Include="..\Classes\model\base\ConfigNode.h" />
+    <ClInclude Include="..\Classes\model\base\EventTimer.h" />
     <ClInclude Include="..\Classes\model\base\JsonValue.h" />
     <ClInclude Include="..\Classes\model\base\Log.h" />
     <ClInclude Include="..\Classes\model\base\MathTypes.h" />
@@ -776,6 +777,7 @@
     <ClInclude Include="..\Classes\tests\unit\headless\ResourceIdHeadlessTests.h" />
     <ClInclude Include="..\Classes\tests\unit\headless\StatsTests.h" />
     <ClInclude Include="..\Classes\tests\unit\headless\TankHeadlessTests.h" />
+    <ClInclude Include="..\Classes\tests\unit\headless\TimeTests.h" />
     <ClInclude Include="..\Classes\tests\unit\headless\TurnHeadlessTests.h" />
     <ClInclude Include="..\Classes\tests\unit\headless\UiStyleTests.h" />
     <ClInclude Include="..\Classes\tests\unit\headless\UpgradeTreeTests.h" />
@@ -1030,6 +1032,7 @@
     <ClCompile Include="..\Classes\tests\unit\headless\ResourceIdHeadlessTests.cpp" />
     <ClCompile Include="..\Classes\tests\unit\headless\StatsTests.cpp" />
     <ClCompile Include="..\Classes\tests\unit\headless\TankHeadlessTests.cpp" />
+    <ClCompile Include="..\Classes\tests\unit\headless\TimeTests.cpp" />
     <ClCompile Include="..\Classes\tests\unit\headless\TurnHeadlessTests.cpp" />
     <ClCompile Include="..\Classes\tests\unit\headless\UiStyleTests.cpp" />
     <ClCompile Include="..\Classes\tests\unit\headless\UpgradeTreeTests.cpp" />

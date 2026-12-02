@@ -1223,6 +1223,9 @@
     <ClInclude Include="..\Classes\model\base\ConfigNode.h">
       <Filter>Classes\model\base</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\model\base\EventTimer.h">
+      <Filter>Classes\model\base</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\model\base\JsonValue.h">
       <Filter>Classes\model\base</Filter>
     </ClInclude>
@@ -1836,6 +1839,9 @@
       <Filter>Classes\tests\unit\headless</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\tests\unit\headless\TankHeadlessTests.h">
+      <Filter>Classes\tests\unit\headless</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\tests\unit\headless\TimeTests.h">
       <Filter>Classes\tests\unit\headless</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\tests\unit\headless\TurnHeadlessTests.h">
@@ -2594,6 +2600,9 @@
       <Filter>Classes\tests\unit\headless</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\tests\unit\headless\TankHeadlessTests.cpp">
+      <Filter>Classes\tests\unit\headless</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\tests\unit\headless\TimeTests.cpp">
       <Filter>Classes\tests\unit\headless</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\tests\unit\headless\TurnHeadlessTests.cpp">
