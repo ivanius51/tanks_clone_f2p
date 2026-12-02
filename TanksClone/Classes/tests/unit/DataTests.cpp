@@ -1,4 +1,4 @@
-#include "tests/unit/DataTests.h"
+﻿#include "tests/unit/DataTests.h"
 #include "tests/unit/UnitTestHelpers.h"
 
 #include "ports/ILogSink.h"
@@ -174,33 +174,9 @@ namespace game::tests
 {
 void AddDataTests(TestSuite& InSuite)
 {
-	InSuite.Add("Enums: names and unknown names are parsed", [](TestContext& InContext)
-		{
-						EEnemyType Kind = EEnemyType::Light;
-						InContext.Expect(EnumFromName("Heavy", Kind) && Kind == EEnemyType::Heavy, "Heavy is a known class");
-						InContext.Expect(!EnumFromName("Nonsense", Kind) && Kind == EEnemyType::Heavy, "an unknown class is reported and changes nothing");
-						EAiType Ai = EAiType::None;
-						InContext.Expect(EnumFromName("Hunter", Ai) && Ai == EAiType::Hunter, "ai type");
-						InContext.Expect(!EnumFromName("None", Ai), "None is not a configurable ai");
-						InContext.Expect(ParseTeam(model::JsonValue("Enemy")) == ETeam::Enemy, "team");
-						InContext.Expect(ParseObjectType(model::JsonValue("Wall")) == EObjectType::Wall, "object type");
-						InContext.Expect(ParseBonusType(model::JsonValue("Buff")) == EBonusType::Buff, "bonus type"); });
+	
 
-	InSuite.Add("Enemies: an enemy def is read from its config", [](TestContext& InContext)
-		{
-						const auto Full = JsonConfigNode::Parse(R"({"name":"enemy_sniper","atlas":"textures/enemies/Sniper.plist","enemy_type":"Heavy","health":3})", "test");
-						const EnemyDef Sniper = EnemyCatalogLoader::ReadEnemy(*Full, "configs/objects/movables/tanks/enemies/Sniper.json");
-						InContext.ExpectEqual(Sniper.Id, FPersistentString("Sniper"), "id is the file name");
-						InContext.ExpectEqual(Sniper.ConfigId, FPersistentString("configs/objects/movables/tanks/enemies/Sniper.json"), "config id kept");
-						InContext.ExpectEqual(Sniper.NameKey, FPersistentString("enemy_sniper"), "name read");
-						InContext.ExpectEqual(Sniper.Atlas, FPersistentString("textures/enemies/Sniper.plist"), "atlas read");
-						InContext.Expect(Sniper.Kind == EEnemyType::Heavy, "class read by name");
-
-						const auto Bare = JsonConfigNode::Parse(R"({"enemy_type":"Nonsense"})", "test");
-						const EnemyDef Plain = EnemyCatalogLoader::ReadEnemy(*Bare, "configs/objects/movables/tanks/enemies/Plain.json");
-						InContext.ExpectEqual(Plain.NameKey, FPersistentString("Plain"), "name defaults to the id");
-						InContext.Expect(Plain.Atlas.IsEmpty(), "no atlas");
-						InContext.Expect(Plain.Kind == EEnemyType::Medium, "unknown class keeps the default"); });
+	
 
 	InSuite.Add("Tanks: a tank def is read from its config", [](TestContext& InContext)
 		{
@@ -279,14 +255,7 @@ void AddDataTests(TestSuite& InSuite)
 						const auto NoRows = JsonConfigNode::Parse(R"({"name": "broken"})", "test");
 						InContext.Expect(!LevelDataLoader::ReadLevel(*NoRows, Level), "a level without rows is rejected"); });
 
-	InSuite.Add("Enemies: every enemy config gives a catalog entry", [](TestContext& InContext)
-		{
-						const auto& All = GameContext::Get<EnemyCatalog>().GetAll();
-						InContext.Expect(!All.IsEmpty(), "the catalog is not empty");
-						for (const EnemyDef& Def : All)
-						{
-							InContext.Expect(!Def.Id.IsEmpty() && Def.ConfigId.View().find(Def.Id.View()) != std::string_view::npos, "id comes from the file name: " + std::string(Def.ConfigId.View()));
-						} });
+	
 
 	InSuite.Add("Levels: the validator accepts a good level and rejects bad ones", [](TestContext& InContext)
 		{
@@ -368,25 +337,7 @@ void AddDataTests(TestSuite& InSuite)
 						Music.Request(model::MusicMood::Calm, true);
 						InContext.Expect(Music.GetCurrent().Track != "level", "a new level releases it"); });
 
-	InSuite.Add("Path: goes around stone, through a wall only when that is much shorter", [](TestContext& InContext)
-		{
-						model::GridPath Grid(5, 3);
-						for (int Y = 0; Y < 2; ++Y)
-						{
-							Grid.Set({ 2, Y }, model::CellPass::Breakable);
-						}
-						const TArray<model::GridCell> Around = Grid.Find({ 0, 0 }, { 4, 0 }, 8);
-						InContext.Expect(!Around.IsEmpty() && Around.Back() == model::GridCell{ 4, 0 }, "reaches the goal");
-						InContext.Expect(std::none_of(Around.begin(), Around.end(), [&Grid](const model::GridCell& InCell) { return Grid.Get(InCell) != model::CellPass::Open; }),
-							"an expensive wall is driven around");
-						const TArray<model::GridCell> Through = Grid.Find({ 0, 0 }, { 4, 0 }, 1);
-						InContext.ExpectEqual(static_cast<int>(Through.Size()), 4, "a cheap wall is driven through");
-						Grid.Set({ 2, 2 }, model::CellPass::Blocked);
-						for (int Y = 0; Y < 2; ++Y)
-						{
-							Grid.Set({ 2, Y }, model::CellPass::Blocked);
-						}
-						InContext.Expect(!Grid.IsReachable({ 0, 0 }, { 4, 0 }), "a stone line shuts the way"); });
+	
 
 	InSuite.Add("Levels: a wave may only use spawners that are on the map", [](TestContext& InContext)
 		{
@@ -509,118 +460,13 @@ void AddDataTests(TestSuite& InSuite)
 							}
 						} });
 
-	InSuite.Add("Data: upgrades are complete and affordable in order", [](TestContext& InContext)
-		{
-						InContext.Expect(!GameContext::Get<UpgradeManager>().GetUpgrades().IsEmpty(), "there are upgrades");
-						for (const auto& Upgrade : GameContext::Get<UpgradeManager>().GetUpgrades())
-						{
-							InContext.Expect(!Upgrade.Modifiers.IsEmpty() || !Upgrade.AutoFireWeapon.IsEmpty() || !Upgrade.UnlockWeapon.IsEmpty() || !Upgrade.Weapon.IsEmpty(),
-								std::string(Upgrade.Id.View()) + ": has an effect");
-							InContext.Expect(Upgrade.Requires.IsEmpty() || GameContext::Get<UpgradeManager>().GetRequirement(Upgrade.Id.View()),
-								std::string(Upgrade.Id.View()) + ": its requirement exists");
-							InContext.Expect(Upgrade.MaxLevel > 0, std::string(Upgrade.Id.View()) + ": has levels");
-							InContext.Expect(Upgrade.BaseCost > 0, std::string(Upgrade.Id.View()) + ": costs something");
-							InContext.ExpectEqual(GameContext::Get<UpgradeManager>().GetNextCost(Upgrade.Id.View()), Upgrade.BaseCost, std::string(Upgrade.Id.View()) + ": first level costs the base price");
-						} });
+	
 
-	InSuite.Add("FStoredString: cross-pool equality, Find without interning, and ToPool conversion", [](TestContext& InContext)
-		{
-						FStoredString::ClearTransientStrings();
-						const std::size_t PersistentBefore = FPersistentString::GetStringCount();
+	
 
-						const FPersistentString PersistentKey("refactor.guard.key");
-						const FTransientString TransientSame("refactor.guard.key");
-						InContext.ExpectEqual(FPersistentString::GetStringCount(), PersistentBefore + 1, "persistent pool grew by 1");
-						InContext.ExpectEqual(FTransientString::GetStringCount(), std::size_t(1), "transient pool grew by 1");
-						InContext.Expect(PersistentKey == TransientSame, "persistent and transient handles with same text compare equal");
-						InContext.Expect(PersistentKey == "refactor.guard.key", "handle compares equal to literal");
+	
+	
 
-						const FStoredString UnknownPersistent = FPersistentString::Find("refactor.guard.never_interned");
-						const FTransientString UnknownTransient = FTransientString::Find("refactor.guard.never_interned");
-						InContext.Expect(!UnknownPersistent.IsValid() && !UnknownTransient.IsValid(), "Find returns empty for unknown text");
-						InContext.ExpectEqual(FPersistentString::GetStringCount(), PersistentBefore + 1, "Find never grows persistent pool");
-						InContext.ExpectEqual(FTransientString::GetStringCount(), std::size_t(1), "Find never grows transient pool");
-
-						const FTransientString Converted = PersistentKey.ToPool(false);
-						InContext.Expect(!Converted.IsPersistent() && Converted == PersistentKey, "ToPool(false) produces equal transient handle");
-
-						FStoredString::ClearTransientStrings();
-						InContext.ExpectEqual(FTransientString::GetStringCount(), std::size_t(0), "clearing transient pool empties only transient");
-						InContext.ExpectEqual(FPersistentString::GetStringCount(), PersistentBefore + 1, "clearing transient pool keeps persistent");
-						InContext.Expect(PersistentKey == "refactor.guard.key", "persistent handle remains readable after transient flush"); });
-
-	InSuite.Add("TMap: TKeyLike Find mutates non-const entries without interning new keys", [](TestContext& InContext)
-		{
-						FStoredString::ClearTransientStrings();
-						const std::size_t PersistentBefore = FPersistentString::GetStringCount();
-
-						TMap<FPersistentString, int> Map;
-						Map.InsertOrAssign("alpha", 10);
-						Map.InsertOrAssign(std::string("beta"), 20);
-						InContext.ExpectEqual(FPersistentString::GetStringCount(), PersistentBefore + 2, "InsertOrAssign interns inserted keys");
-
-						// Lookup with unknown string_view / literal must not intern into the pool
-						InContext.Expect(Map.Find("missing_key") == nullptr, "missing literal lookup returns nullptr");
-						InContext.Expect(Map.Find(std::string_view("missing_view")) == nullptr, "missing string_view lookup returns nullptr");
-						InContext.ExpectEqual(FPersistentString::GetStringCount(), PersistentBefore + 2, "failed TKeyLike lookups never grow pool");
-
-						// Non-const Find must return mutable pointer
-						int* FoundAlpha = Map.Find(std::string("alpha"));
-						InContext.Expect(FoundAlpha != nullptr && *FoundAlpha == 10, "non-const Find locates existing entry");
-						if (FoundAlpha)
-						{
-							*FoundAlpha = 99;
-						}
-						InContext.ExpectEqual(*Map.Find("alpha"), 99, "mutation through non-const Find persists");
-
-						const TMap<FPersistentString, int>& ConstMap = Map;
-						const int* ConstBeta = ConstMap.Find("beta");
-						InContext.Expect(ConstBeta != nullptr && *ConstBeta == 20, "const Find locates existing entry"); });
-	InSuite.Add("JsonValue: FPersistentString round-trips through JSON text and compares equal to String", [](TestContext& InContext)
-		{
-						model::JsonValue::Object Members;
-						Members.InsertOrAssign("key_fstr", model::JsonValue(FPersistentString("value_one")));
-						Members.InsertOrAssign("key_str", model::JsonValue(std::string("value_one")));
-
-						const model::JsonValue Original(std::move(Members));
-						InContext.Expect(*Original.GetMembers().Find("key_fstr") == *Original.GetMembers().Find("key_str"),
-							"JsonValue from FPersistentString equals JsonValue from std::string");
-
-						bool bParsedOk = false;
-						const model::JsonValue Parsed = model::JsonValue::Parse(Original.ToString(), &bParsedOk);
-						InContext.Expect(bParsedOk && Parsed.IsObject(), "serialized JsonValue parses back");
-						InContext.Expect(Parsed == Original, "parsed JsonValue equals original with FPersistentString members"); });
-
-	InSuite.Add("TFunction & TFunctionRef: small, large, and move-only callables behave reliably", [](TestContext& InContext)
-		{
-						// Inline small capture
-						int Factor = 3;
-						TFunction<int(int)> SmallFn = [Factor](int InValue) { return InValue * Factor; };
-						InContext.Expect(static_cast<bool>(SmallFn), "small TFunction is valid");
-						InContext.ExpectEqual(SmallFn(4), 12, "small TFunction invokes correctly");
-
-						// Capture near the 64-byte ~48 inline storage limit
-						std::array<int, 12> Payload{};
-						Payload[0] = 7;
-						Payload[11] = 5;
-						TFunction<int()> LargeFn = [Payload]() { return Payload[0] + Payload[11]; };
-						InContext.ExpectEqual(LargeFn(), 12, "inline-max TFunction invokes captured callable");
-
-						TFunction<int()> MovedLargeFn = std::move(LargeFn);
-						InContext.Expect(!LargeFn && static_cast<bool>(MovedLargeFn), "moving TFunction transfers ownership and clears source");
-						InContext.ExpectEqual(MovedLargeFn(), 12, "moved large TFunction remains callable");
-
-						// Move-only capture
-						TUniquePtr<int> Ptr = MakeUnique<int>(42);
-						TFunction<int()> MoveOnlyFn = [Held = std::move(Ptr)]() { return *Held; };
-						InContext.ExpectEqual(MoveOnlyFn(), 42, "TFunction supports move-only captures");
-
-						// TFunctionRef non-owning invocation
-						int Accumulator = 0;
-						auto AddToAcc = [&Accumulator](int InDelta) { Accumulator += InDelta; };
-						TFunctionRef<void(int)> Ref(AddToAcc);
-						Ref(15);
-						Ref(27);
-						InContext.ExpectEqual(Accumulator, 42, "TFunctionRef forwards mutations to caller state"); });
+	
 }
 } // namespace game::tests

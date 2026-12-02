@@ -2405,7 +2405,13 @@
     <ClInclude Include="..\Classes\tests\unit\ContainerTests.h">
       <Filter>Classes\tests\unit</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\tests\unit\DataHeadlessTests.h">
+      <Filter>Classes\tests\unit</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\tests\unit\DataTests.h">
+      <Filter>Classes\tests\unit</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\tests\unit\DepthLookHeadlessTests.h">
       <Filter>Classes\tests\unit</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\tests\unit\DepthLookTests.h">
@@ -2423,10 +2429,16 @@
     <ClInclude Include="..\Classes\tests\unit\HeadlessOnly.h">
       <Filter>Classes\tests\unit</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\tests\unit\InputActionHeadlessTests.h">
+      <Filter>Classes\tests\unit</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\tests\unit\InputActionTests.h">
       <Filter>Classes\tests\unit</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\tests\unit\MathTests.h">
+      <Filter>Classes\tests\unit</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\tests\unit\MovementHeadlessTests.h">
       <Filter>Classes\tests\unit</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\tests\unit\MovementTests.h">
@@ -2441,6 +2453,9 @@
     <ClInclude Include="..\Classes\tests\unit\PortTests.h">
       <Filter>Classes\tests\unit</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\tests\unit\ResourceIdHeadlessTests.h">
+      <Filter>Classes\tests\unit</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\tests\unit\ResourceIdTests.h">
       <Filter>Classes\tests\unit</Filter>
     </ClInclude>
@@ -2450,7 +2465,13 @@
     <ClInclude Include="..\Classes\tests\unit\StatsTests.h">
       <Filter>Classes\tests\unit</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\tests\unit\TankHeadlessTests.h">
+      <Filter>Classes\tests\unit</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\tests\unit\TankTests.h">
+      <Filter>Classes\tests\unit</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\tests\unit\TurnHeadlessTests.h">
       <Filter>Classes\tests\unit</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\tests\unit\TurnTests.h">
@@ -2469,6 +2490,9 @@
       <Filter>Classes\tests\unit</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\tests\unit\WeaponTests.h">
+      <Filter>Classes\tests\unit</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\tests\unit\WidgetLayoutHeadlessTests.h">
       <Filter>Classes\tests\unit</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\tests\unit\WidgetLayoutTests.h">
@@ -3142,7 +3166,13 @@
     <ClCompile Include="..\Classes\tests\unit\ContainerTests.cpp">
       <Filter>Classes\tests\unit</Filter>
     </ClCompile>
+    <ClCompile Include="..\Classes\tests\unit\DataHeadlessTests.cpp">
+      <Filter>Classes\tests\unit</Filter>
+    </ClCompile>
     <ClCompile Include="..\Classes\tests\unit\DataTests.cpp">
+      <Filter>Classes\tests\unit</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\tests\unit\DepthLookHeadlessTests.cpp">
       <Filter>Classes\tests\unit</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\tests\unit\DepthLookTests.cpp">
@@ -3157,10 +3187,16 @@
     <ClCompile Include="..\Classes\tests\unit\HeadlessHelpers.cpp">
       <Filter>Classes\tests\unit</Filter>
     </ClCompile>
+    <ClCompile Include="..\Classes\tests\unit\InputActionHeadlessTests.cpp">
+      <Filter>Classes\tests\unit</Filter>
+    </ClCompile>
     <ClCompile Include="..\Classes\tests\unit\InputActionTests.cpp">
       <Filter>Classes\tests\unit</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\tests\unit\MathTests.cpp">
+      <Filter>Classes\tests\unit</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\tests\unit\MovementHeadlessTests.cpp">
       <Filter>Classes\tests\unit</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\tests\unit\MovementTests.cpp">
@@ -3175,6 +3211,9 @@
     <ClCompile Include="..\Classes\tests\unit\PortTests.cpp">
       <Filter>Classes\tests\unit</Filter>
     </ClCompile>
+    <ClCompile Include="..\Classes\tests\unit\ResourceIdHeadlessTests.cpp">
+      <Filter>Classes\tests\unit</Filter>
+    </ClCompile>
     <ClCompile Include="..\Classes\tests\unit\ResourceIdTests.cpp">
       <Filter>Classes\tests\unit</Filter>
     </ClCompile>
@@ -3184,7 +3223,13 @@
     <ClCompile Include="..\Classes\tests\unit\StatsTests.cpp">
       <Filter>Classes\tests\unit</Filter>
     </ClCompile>
+    <ClCompile Include="..\Classes\tests\unit\TankHeadlessTests.cpp">
+      <Filter>Classes\tests\unit</Filter>
+    </ClCompile>
     <ClCompile Include="..\Classes\tests\unit\TankTests.cpp">
+      <Filter>Classes\tests\unit</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\tests\unit\TurnHeadlessTests.cpp">
       <Filter>Classes\tests\unit</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\tests\unit\TurnTests.cpp">
@@ -3203,6 +3248,9 @@
       <Filter>Classes\tests\unit</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\tests\unit\WeaponTests.cpp">
+      <Filter>Classes\tests\unit</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\tests\unit\WidgetLayoutHeadlessTests.cpp">
       <Filter>Classes\tests\unit</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\tests\unit\WidgetLayoutTests.cpp">

@@ -1,4 +1,4 @@
-#include "ports/ILogSink.h"
+﻿#include "ports/ILogSink.h"
 #include "tests/UnitTests.h"
 
 #if (CC_TARGET_PLATFORM == CC_PLATFORM_WIN32)
@@ -13,6 +13,14 @@
 #include "tests/unit/ObjectCastTests.h"
 #include "tests/unit/StatsTests.h"
 #include "tests/unit/BuffTests.h"
+#include "tests/unit/MovementHeadlessTests.h"
+#include "tests/unit/DataHeadlessTests.h"
+#include "tests/unit/InputActionHeadlessTests.h"
+#include "tests/unit/DepthLookHeadlessTests.h"
+#include "tests/unit/ResourceIdHeadlessTests.h"
+#include "tests/unit/TankHeadlessTests.h"
+#include "tests/unit/TurnHeadlessTests.h"
+#include "tests/unit/WidgetLayoutHeadlessTests.h"
 #include "tests/unit/DataTests.h"
 #include "tests/unit/TankTests.h"
 #include "tests/unit/ContainerTests.h"
@@ -58,6 +66,14 @@ namespace tests
 		AddUpgradeTreeTests(Suite);
 
 		AddAiTests(Suite);
+		AddMovementHeadlessTests(Suite);
+		AddDataHeadlessTests(Suite);
+		AddInputActionHeadlessTests(Suite);
+		AddDepthLookHeadlessTests(Suite);
+		AddResourceIdHeadlessTests(Suite);
+		AddTankHeadlessTests(Suite);
+		AddTurnHeadlessTests(Suite);
+		AddWidgetLayoutHeadlessTests(Suite);
 
 		return Suite;
 	}
