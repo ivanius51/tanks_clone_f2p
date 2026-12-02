@@ -4,7 +4,7 @@
 	"node_type": "Sprite",
 	"texture_path": "wall_wood",
 	"layer": "walls",
-	"scale": 2.0,
+	"size_tiles": 1.0,
 	"destroyable": true,
 	"cells": 2,
 	"look": "cfg.look.wall_wood",

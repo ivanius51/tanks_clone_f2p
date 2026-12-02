@@ -4,7 +4,7 @@
 	"shadow_caster": "base",
 	"texture_path": "wall_base",
 	"layer": "walls",
-	"scale": 2.0,
+	"size_tiles": 1.0,
 	"destroyable": true,
 	"base": true,
 	"cells": 2,

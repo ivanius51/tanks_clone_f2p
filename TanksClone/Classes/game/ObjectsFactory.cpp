@@ -10,6 +10,7 @@
 
 #include "core/ConfigReader.h"
 #include "core/DataConverter.h"
+#include "core/GameConstants.h"
 #include "core/GameContext.h"
 #include "core/ResourceIds.h"
 #include "game/GroundShadow.h"
@@ -107,6 +108,19 @@ namespace
 			return true;
 		}
 		return false;
+	}
+
+	// Fits the node to a square of N tiles whatever the source texture size is; applied after the texture.
+	bool SetSizeTiles(const model::JsonValue& InData, cocos2d::Node* const InNode, [[maybe_unused]] const ENodeType InNodeType)
+	{
+		const cocos2d::Size Source = InNode->getContentSize();
+		if (!IsNumber(InData) || Source.width <= 0.0f || Source.height <= 0.0f)
+		{
+			return false;
+		}
+		const float Wanted = InData.AsFloat() * TileSize;
+		InNode->setScale(Wanted / Source.width, Wanted / Source.height);
+		return true;
 	}
 
 	bool SetName(const model::JsonValue& InData, cocos2d::Node* const InNode, [[maybe_unused]] const ENodeType InNodeType)
@@ -352,6 +366,7 @@ namespace
 			{ "name", &SetName },
 			{ "tag", &SetTag },
 			{ "texture_path", &SetTexture },
+			{ "size_tiles", &SetSizeTiles },
 			{ "color", &SetColor },
 			{ "rotation", &SetRotation },
 			{ "move_animation", &SetMoveAnimation }

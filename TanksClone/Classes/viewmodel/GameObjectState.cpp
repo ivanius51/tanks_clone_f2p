@@ -165,6 +165,11 @@ void GameObjectState::Destroy()
 
 	Visual->SetVisible(false);
 	Visual->RemoveFromParentLater();
+	// A node that is not running never fires its exit callback, so finish the detach here.
+	if (!Visual->IsRunning())
+	{
+		OnVisualDetached();
+	}
 }
 
 bool GameObjectState::IsDestroying() const

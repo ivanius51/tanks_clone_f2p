@@ -4,7 +4,7 @@
 	"node_type": "Sprite",
 	"texture_path": "wall_stone",
 	"layer": "walls",
-	"scale": 2.0,
+	"size_tiles": 1.0,
 	"destroyable": false,
 	"cells": 8,
 	"look": "cfg.look.wall_stone",
