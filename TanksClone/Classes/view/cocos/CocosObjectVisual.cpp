@@ -2,6 +2,8 @@
 
 #include <string>
 
+#include "core/ObjectCast.h"
+
 #include "cocos2d.h"
 
 namespace game::view::cocos
@@ -81,6 +83,28 @@ void CocosObjectVisual::SetVisible(const bool bInVisible)
 	{
 		Node->setVisible(bInVisible);
 	}
+}
+
+model::Vec2f CocosObjectVisual::GetSize() const
+{
+	if (!Node)
+	{
+		return model::Vec2f();
+	}
+	cocos2d::Size Size = Node->getContentSize();
+	if (const auto* const Sprite = CheckedCast<cocos2d::Sprite>(Node))
+	{
+		if (const auto* const Frame = Sprite->getSpriteFrame())
+		{
+			Size = Frame->getRect().size;
+		}
+	}
+	return model::Vec2f(Size.width, Size.height);
+}
+
+model::Vec2f CocosObjectVisual::GetScale() const
+{
+	return Node ? model::Vec2f(Node->getScaleX(), Node->getScaleY()) : model::Vec2f();
 }
 
 bool CocosObjectVisual::IsRunning() const

@@ -59,6 +59,8 @@ public:
 	virtual model::Vec2f GetPosition() const;
 	void SetPosition(const model::Vec2f& InPosition);
 	virtual float GetRotation() const;
+	model::Vec2f GetVisualSize() const;
+	model::Vec2f GetVisualScale() const;
 	void SetRotation(float InRotation);
 
 	virtual void ApplyDamage(int InDamage, ETeam InSource);

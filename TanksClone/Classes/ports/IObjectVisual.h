@@ -16,6 +16,9 @@ public:
 	virtual void SetRotation(float InRotation) = 0;
 	virtual float GetRotation() const = 0;
 	virtual void SetVisible(bool bInVisible) = 0;
+	/** Size of the visible content in pixels before scaling. */
+	virtual model::Vec2f GetSize() const = 0;
+	virtual model::Vec2f GetScale() const = 0;
 	virtual bool IsRunning() const = 0;
 	virtual void RemoveFromParentLater() = 0;
 	virtual void ScheduleUpdate(const TFunction<void(float)>& InUpdate) = 0;

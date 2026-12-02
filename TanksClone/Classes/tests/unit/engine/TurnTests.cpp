@@ -505,6 +505,8 @@ void AddTurnTests(TestSuite& InSuite)
 							model::Vec2f GetPosition() const override { return Position; }
 							void SetRotation(const float InRotation) override { Rotation = InRotation; }
 							float GetRotation() const override { return Rotation; }
+model::Vec2f GetSize() const override { return {}; }
+model::Vec2f GetScale() const override { return {}; }
 							void SetVisible(const bool bInVisible) override { bVisible = bInVisible; }
 							bool IsRunning() const override { return false; }
 							void RemoveFromParentLater() override {}

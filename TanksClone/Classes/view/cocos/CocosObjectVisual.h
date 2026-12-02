@@ -27,6 +27,8 @@ public:
 	void SetRotation(float InRotation) override;
 	float GetRotation() const override;
 	void SetVisible(bool bInVisible) override;
+	model::Vec2f GetSize() const override;
+	model::Vec2f GetScale() const override;
 	bool IsRunning() const override;
 	void RemoveFromParentLater() override;
 	void ScheduleUpdate(const TFunction<void(float)>& InUpdate) override;

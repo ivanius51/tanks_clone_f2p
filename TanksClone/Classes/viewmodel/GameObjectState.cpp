@@ -270,6 +270,16 @@ void GameObjectState::SetRotation(const float InRotation)
 	}
 }
 
+model::Vec2f GameObjectState::GetVisualSize() const
+{
+	return Visual ? Visual->GetSize() : model::Vec2f();
+}
+
+model::Vec2f GameObjectState::GetVisualScale() const
+{
+	return Visual ? Visual->GetScale() : model::Vec2f();
+}
+
 void GameObjectState::OnVisualDetached()
 {
 	if (!Visual)

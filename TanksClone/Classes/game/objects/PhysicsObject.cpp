@@ -55,22 +55,11 @@ model::RectF PhysicsObject::GetCollisionRect() const
 
 model::RectF PhysicsObject::GetCollisionRectAt(const model::Vec2f& InPosition) const
 {
-	auto CurrentVisualNode = GetVisualNode();
-	if (!CurrentVisualNode)
+	if (!GetVisual())
 	{
 		return model::RectF();
 	}
-
-	// Size of the visible sprite pixels.
-	cocos2d::Size CurrentSize = CurrentVisualNode->getContentSize();
-	if (auto CurrentSprite = CheckedCast<cocos2d::Sprite>(CurrentVisualNode))
-	{
-		if (auto CurrentFrame = CurrentSprite->getSpriteFrame())
-		{
-			CurrentSize = CurrentFrame->getRect().size;
-		}
-	}
-	return Physics.GetCollisionRectAt(InPosition, model::Vec2f(CurrentSize.width, CurrentSize.height), model::Vec2f(CurrentVisualNode->getScaleX(), CurrentVisualNode->getScaleY()), GetRotation(), GetType());
+	return Physics.GetCollisionRectAt(InPosition, GetVisualSize(), GetVisualScale(), GetRotation(), GetType());
 }
 
 bool PhysicsObject::IsCollidedTo(const GameObject* const InOther) const
