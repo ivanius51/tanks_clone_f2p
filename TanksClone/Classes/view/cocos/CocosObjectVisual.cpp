@@ -1,5 +1,6 @@
 #include "view/cocos/CocosObjectVisual.h"
 
+#include <algorithm>
 #include <string>
 
 #include "core/ObjectCast.h"
@@ -107,6 +108,24 @@ model::Vec2f CocosObjectVisual::GetSize() const
 model::Vec2f CocosObjectVisual::GetScale() const
 {
 	return Node ? model::Vec2f(Node->getScaleX(), Node->getScaleY()) : model::Vec2f();
+}
+
+void CocosObjectVisual::SetOpacity(const float InOpacity)
+{
+	if (!Node)
+	{
+		return;
+	}
+	const auto EnableCascade = [](cocos2d::Node& InNode, const auto& InSelf) -> void
+	{
+		InNode.setCascadeOpacityEnabled(true);
+		for (cocos2d::Node* const Child : InNode.getChildren())
+		{
+			InSelf(*Child, InSelf);
+		}
+	};
+	EnableCascade(*Node, EnableCascade);
+	Node->setOpacity(static_cast<GLubyte>(std::clamp(InOpacity, 0.0f, 1.0f) * 255.0f));
 }
 
 bool CocosObjectVisual::HasParent() const

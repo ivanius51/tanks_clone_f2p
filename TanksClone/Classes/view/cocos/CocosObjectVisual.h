@@ -29,6 +29,7 @@ public:
 	void SetVisible(bool bInVisible) override;
 	model::Vec2f GetSize() const override;
 	model::Vec2f GetScale() const override;
+	void SetOpacity(float InOpacity) override;
 	bool IsRunning() const override;
 	bool HasParent() const override;
 	void PlayEffect(std::string_view InEffectId, const model::Vec2f& InPosition, const model::Vec2f& InShotDirection, const model::EffectStyle& InStyle) override;

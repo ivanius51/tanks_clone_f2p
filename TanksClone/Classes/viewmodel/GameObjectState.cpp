@@ -270,6 +270,22 @@ void GameObjectState::SetRotation(const float InRotation)
 	}
 }
 
+void GameObjectState::SetVisualOpacity(const float InOpacity) const
+{
+	if (Visual)
+	{
+		Visual->SetOpacity(InOpacity);
+	}
+}
+
+void GameObjectState::SetVisualVisible(const bool bInVisible) const
+{
+	if (Visual)
+	{
+		Visual->SetVisible(bInVisible);
+	}
+}
+
 bool GameObjectState::HasVisualParent() const
 {
 	return Visual && Visual->HasParent();

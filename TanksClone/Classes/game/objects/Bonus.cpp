@@ -82,7 +82,7 @@ void Bonus::Update(const float InDelta)
 			return;
 		}
 		const bool bBlinking = Lifetime - Age < BlinkTime;
-		GetVisualNode()->setVisible(!bBlinking || std::fmod(Age, BlinkPeriod * 2) < BlinkPeriod);
+		SetVisualVisible(!bBlinking || std::fmod(Age, BlinkPeriod * 2) < BlinkPeriod);
 	}
 
 	auto Player = GameContext::GetPlayer();

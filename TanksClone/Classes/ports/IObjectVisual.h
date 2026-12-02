@@ -22,6 +22,8 @@ public:
 	/** Size of the visible content in pixels before scaling. */
 	virtual model::Vec2f GetSize() const = 0;
 	virtual model::Vec2f GetScale() const = 0;
+	/** Fades the whole visual, nested layers included; 1 is opaque. */
+	virtual void SetOpacity(float InOpacity) = 0;
 	virtual bool IsRunning() const = 0;
 	/** True once the visual sits in a layer; effects spawn beside it there. */
 	virtual bool HasParent() const = 0;

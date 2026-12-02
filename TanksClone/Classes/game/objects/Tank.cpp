@@ -925,8 +925,7 @@ void Tank::UpdateConcealment(const float InDelta)
 		return;
 	}
 	bConcealApplied = bConceal;
-	CurrentVisualNode->setCascadeOpacityEnabled(true);
-	CurrentVisualNode->setOpacity(bConceal ? static_cast<GLubyte>(ConcealOpacity * 255.0f) : 255);
+	SetVisualOpacity(bConceal ? ConcealOpacity : 1.0f);
 }
 
 void Tank::UpdateLight(cocos2d::Sprite& InHull) const
