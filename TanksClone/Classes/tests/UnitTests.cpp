@@ -7,6 +7,7 @@
 #include <unistd.h>
 #endif
 
+#include "tests/unit/CocosConvertTests.h"
 #include "tests/unit/MathTests.h"
 #include "tests/unit/AiTests.h"
 #include "tests/unit/ObjectCastTests.h"
@@ -74,6 +75,7 @@ namespace tests
 		AddNewWeaponTests(Suite);
 		AddDepthLookTests(Suite);
 
+		AddCocosConvertTests(Suite);
 		AddObjectCastTests(Suite);
 
 		AddInputActionTests(Suite);

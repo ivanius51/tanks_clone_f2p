@@ -2,7 +2,7 @@
 
 #include <string>
 
-#include "tests/TestFramework.h"
+#include "tests/framework/TestFramework.h"
 #include "templates/TContainers.h"
 
 namespace game

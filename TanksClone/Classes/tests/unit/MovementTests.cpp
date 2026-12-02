@@ -1,4 +1,3 @@
-﻿#include "tests/unit/HeadlessOnly.h"
 #include "tests/unit/MovementTests.h"
 #include "tests/unit/UnitTestHelpers.h"
 
@@ -170,8 +169,6 @@
 #include "tests/Showcase.h"
 #include "tests/TestSelection.h"
 #include "ui/Widgets.h"
-#include <windows.h>
-#include <unistd.h>
 
 namespace game::tests
 {
@@ -314,7 +311,7 @@ void AddMovementTests(TestSuite& InSuite)
 						CurrentLevel.Waves.PushBack(CurrentWave);
 
 						const cocos2d::Vec2 Point(TileSize / 2, (GridRows - 0.5f) * TileSize);
-						EnemySpawner CurrentSpawner(InContext.GetSandbox(), cocos2d::Rect(0, 0, GridColumns * TileSize, GridRows * TileSize), CurrentLevel, { { tiles::EnemySpawn,{ Point } } });
+						EnemySpawner CurrentSpawner(GetSandbox(InContext), cocos2d::Rect(0, 0, GridColumns * TileSize, GridRows * TileSize), CurrentLevel, { { tiles::EnemySpawn,{ Point } } });
 						TArray<Tank*> CurrentEnemies;
 						CurrentSpawner.OnSpawned = [&CurrentEnemies](Tank& InTank) { CurrentEnemies.PushBack(&InTank); };
 						for (int CurrentFrame = 0; CurrentFrame < 60; ++CurrentFrame)
@@ -333,7 +330,7 @@ void AddMovementTests(TestSuite& InSuite)
 						InContext.Expect(!CurrentEnemies.IsEmpty(), "an enemy appeared");
 						InContext.Note(std::to_string(CurrentEnemies.Size()) + " enemies appeared in one second from one point");
 						// Spawn flashes still running would call the spawner after this test.
-						InContext.GetSandbox()->stopAllActions(); });
+						GetSandbox(InContext)->stopAllActions(); });
 
 	InSuite.Add("Display: map scale options and the window size for a screen", [](TestContext& InContext)
 		{

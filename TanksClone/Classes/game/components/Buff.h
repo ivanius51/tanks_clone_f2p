@@ -4,10 +4,9 @@
 #include <string>
 #include <string_view>
 
-#include "cocos2d.h"
-
 #include "game/components/Stats.h"
 #include "model/ConfigCatalog.h"
+#include "model/MathTypes.h"
 #include "templates/TContainers.h"
 
 namespace game
@@ -23,7 +22,7 @@ struct BuffDef
 	float Duration = -1.0f;
 	bool bInvulnerable = false;
 	FPersistentString Icon;
-	cocos2d::Color3B IconColor = cocos2d::Color3B::WHITE;
+	model::Color IconColor;
 	TArray<StatModifier> Modifiers;
 };
 

@@ -9,10 +9,9 @@
 #include "model/Random.h"
 #include "templates/TContainers.h"
 #include "templates/TStoredString.h"
-#include "tests/TestFramework.h"
+#include "tests/framework/TestFramework.h"
 #include "tests/TestSelection.h"
-#include "tests/unit/UnitTestHelpers.h"
-#include "ui/CocosConvert.h"
+#include "tests/unit/HeadlessHelpers.h"
 
 
 void game::tests::AddMathTests(TestSuite& InSuite)
@@ -161,15 +160,4 @@ void game::tests::AddMathTests(TestSuite& InSuite)
 					InContext.Expect(First.NextUInt32() == Fresh.NextUInt32(), "SetSeed restarts the sequence");
 					InContext.Expect(model::Random(1).NextUInt32() != model::Random(2).NextUInt32(), "different seeds differ");
 					InContext.Expect(First.Chance(1.0f) && !First.Chance(0.0f), "chance 1 always, chance 0 never"); });
-
-	InSuite.Add("CocosConvert: model types round-trip through cocos2d types", [](TestContext& InContext)
-		{
-					const Vec2f Point(12.5f, -3.0f);
-					InContext.Expect(view::cocos::FromCocos(view::cocos::ToCocos(Point)) == Point, "Vec2f");
-					const RectF Box(1.0f, 2.0f, 3.0f, 4.0f);
-					InContext.Expect(view::cocos::FromCocos(view::cocos::ToCocos(Box)) == Box, "RectF");
-					const cocos2d::Rect CocosBox = view::cocos::ToCocos(Box);
-					InContext.Expect(CocosBox.containsPoint(cocos2d::Vec2(4.0f, 6.0f)) == Box.Contains(Vec2f(4.0f, 6.0f)), "same edge rule as cocos2d");
-					const Color Tint(10, 20, 30, 40);
-					InContext.Expect(view::cocos::FromCocos(view::cocos::ToCocos(Tint)) == Tint, "Color"); });
 }

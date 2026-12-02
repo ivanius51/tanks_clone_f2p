@@ -7,11 +7,11 @@
 #include "core/ConfigReader.h"
 #include "core/GameContext.h"
 #include "core/ResourceIds.h"
+#include "model/InputTypes.h"
 #include "model/Log.h"
 #include "ports/IInputSource.h"
 #include "services/ResourceManager.h"
 #include "templates/TContainers.h"
-#include "InputTypes.h"
 
 namespace game
 {

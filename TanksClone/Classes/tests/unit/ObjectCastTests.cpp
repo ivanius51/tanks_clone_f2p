@@ -1,4 +1,4 @@
-#include "tests/ObjectCastTests.h"
+#include "tests/unit/ObjectCastTests.h"
 
 #include "2d/CCNode.h"
 #include "2d/CCScene.h"
@@ -16,7 +16,8 @@
 #include "scenes/MenuScene.h"
 #include "scenes/SettingsScene.h"
 #include "services/ResourceHolder.h"
-#include "tests/TestFramework.h"
+#include "tests/framework/EngineSandbox.h"
+#include "tests/framework/TestFramework.h"
 #include "tests/unit/UnitTestHelpers.h"
 #include "ui/Widgets.h"
 #include "view/cocos/CocosObjectVisual.h"
@@ -92,7 +93,7 @@ void AddObjectCastTests(TestSuite& InSuite)
 
 			THandle<TestState> State(new TestState());
 			cocos2d::Node* Node = cocos2d::Node::create();
-			InContext.GetSandbox()->addChild(Node);
+			GetSandbox(InContext)->addChild(Node);
 
 			view::cocos::CocosObjectVisual Visual;
 			Visual.Attach(Node);
@@ -121,8 +122,8 @@ void AddObjectCastTests(TestSuite& InSuite)
 			THandle<TestState> State(new TestState());
 			cocos2d::Node* FirstNode = cocos2d::Node::create();
 			cocos2d::Node* SecondNode = cocos2d::Node::create();
-			InContext.GetSandbox()->addChild(FirstNode);
-			InContext.GetSandbox()->addChild(SecondNode);
+			GetSandbox(InContext)->addChild(FirstNode);
+			GetSandbox(InContext)->addChild(SecondNode);
 
 			view::cocos::CocosObjectVisual FirstVisual;
 			FirstVisual.Attach(FirstNode);
@@ -188,8 +189,8 @@ void AddObjectCastTests(TestSuite& InSuite)
 					THandle<TestState> State(new TestState());
 					cocos2d::Node* FirstNode = cocos2d::Node::create();
 					cocos2d::Node* SecondNode = cocos2d::Node::create();
-					InContext.GetSandbox()->addChild(FirstNode);
-					InContext.GetSandbox()->addChild(SecondNode);
+					GetSandbox(InContext)->addChild(FirstNode);
+					GetSandbox(InContext)->addChild(SecondNode);
 
 					view::cocos::CocosObjectVisual FirstVisual;
 					FirstVisual.Attach(FirstNode);
@@ -244,6 +245,5 @@ void AddObjectCastTests(TestSuite& InSuite)
 						OffscreenTank->Destroy();
 					}
 					DetachedParent->release(); });
-}
 }
 } // namespace game::tests

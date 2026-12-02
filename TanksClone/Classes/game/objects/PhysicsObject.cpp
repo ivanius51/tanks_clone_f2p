@@ -180,11 +180,6 @@ PhysicsObject* PhysicsObject::FindBlocker(const model::RectF& InRect) const
 	return Found.Get();
 }
 
-PhysicsObject* PhysicsObject::FindBlocker(const cocos2d::Rect& InRect, const cocos2d::Rect& InCurrent) const
-{
-	return FindBlocker(view::cocos::FromCocos(InRect), view::cocos::FromCocos(InCurrent));
-}
-
 PhysicsObject* PhysicsObject::FindBlocker(const model::RectF& InRect, const model::RectF& InCurrent) const
 {
 	FPhysicsHandle Found = GameContext::Get<ObjectsFactory>().FindObjectIf<PhysicsObject>([this, &InRect, &InCurrent](PhysicsObject& InObject)
@@ -205,11 +200,6 @@ PhysicsObject* PhysicsObject::FindBlocker(const model::RectF& InRect, const mode
 		const model::RectF Box = Other->GetCollisionRect();
 		return model::collision::OverlapArea(InRect, Box) > model::collision::OverlapArea(InCurrent, Box) + OverlapEpsilon; });
 	return Found.Get();
-}
-
-bool PhysicsObject::IsInsideBounds(const cocos2d::Rect& InRect) const
-{
-	return IsInsideBounds(view::cocos::FromCocos(InRect));
 }
 
 bool PhysicsObject::IsInsideBounds(const model::RectF& InRect) const

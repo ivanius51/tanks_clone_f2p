@@ -46,7 +46,7 @@ void BuffCatalog::Init()
 		model::Color IconColor;
 		if (IconNode && IconNode->TryRead("icon_color", IconColor))
 		{
-			CurrentDef.IconColor = view::cocos::ToCocos3B(IconColor);
+			CurrentDef.IconColor = IconColor;
 		}
 		if (const model::IConfigNode* const Modifiers = Item.FindChild("modifiers"))
 		{

@@ -10,11 +10,6 @@
 #include "templates/TStoredString.h"
 #include "platform/CrashReporter.h"
 
-namespace cocos2d
-{
-class Node;
-} // namespace cocos2d
-
 template <bool bPersistent>
 std::ostream& operator<<(std::ostream& InStream, const FStoredString InText)
 {
@@ -30,13 +25,13 @@ namespace tests
 	class TestContext
 	{
 	public:
-		explicit TestContext(cocos2d::Node* const InSandbox)
+		explicit TestContext(void* const InSandbox = nullptr)
 			: Sandbox(InSandbox)
 		{
 		}
 
-		// A running node that tests may add objects to; it is emptied after every test.
-		cocos2d::Node* GetSandbox() const { return Sandbox; }
+		// Opaque engine handle: engine tests read it through GetSandbox(InContext) in EngineSandbox.h.
+		void* GetSandboxHandle() const { return Sandbox; }
 
 		void Expect(const bool bInCondition, const std::string& InWhat, const std::source_location InLoc = std::source_location::current())
 		{
@@ -76,7 +71,7 @@ namespace tests
 		const TArray<std::string>& GetNotes() const { return Notes; }
 
 	private:
-		cocos2d::Node* Sandbox;
+		void* Sandbox;
 		TArray<std::string> Failures;
 		TArray<std::string> Notes;
 
@@ -101,8 +96,8 @@ namespace tests
 	{
 	public:
 		void Add(const std::string& InName, const TestFunction& InTest);
-		// Runs every test (objects they create go to InSandbox, which is emptied after each one).
-		TArray<TestResult> Run(cocos2d::Node* InSandbox) const;
+		// Runs every test; InAfterEach (if set) runs after each one, e.g. to empty the sandbox.
+		TArray<TestResult> Run(void* InSandbox = nullptr, const TFunction<void()>& InAfterEach = {}) const;
 		size_t Size() const;
 
 	private:

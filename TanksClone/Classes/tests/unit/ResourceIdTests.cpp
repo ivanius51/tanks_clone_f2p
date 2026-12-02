@@ -1,4 +1,3 @@
-﻿#include "tests/unit/HeadlessOnly.h"
 #include "tests/unit/ResourceIdTests.h"
 #include "tests/unit/UnitTestHelpers.h"
 
@@ -170,8 +169,6 @@
 #include "tests/Showcase.h"
 #include "tests/TestSelection.h"
 #include "ui/Widgets.h"
-#include <windows.h>
-#include <unistd.h>
 
 namespace game::tests
 {
@@ -622,33 +619,4 @@ void AddResourceIdTests(TestSuite& InSuite)
 }
 
 
-void AddGameContextTests(TestSuite& InSuite)
-{
-	using TestManagers = TTypeList<LoggedManager<1>, LoggedManager<2>, LoggedManager<3>>;
-	static_assert(TypeIndexOf<LoggedManager<3>, TestManagers>::value == 2, "TypeIndexOf");
-	static_assert(IsInTypeList<LoggedManager<2>, TestManagers>::value && !IsInTypeList<int, TestManagers>::value, "IsInTypeList");
-
-	InSuite.Add("TManagerSet: creates in list order, destroys in reverse, once", [](TestContext& InContext)
-		{
-						GLifetimeLog.Clear();
-						{
-							TManagerSet<TestManagers> Managers;
-							InContext.Expect(GLifetimeLog.IsEmpty() && !Managers.IsCreated(), "nothing before Create()");
-							Managers.Create();
-							Managers.Create();
-							InContext.Expect(GLifetimeLog == TArray<int>{ 1, 2, 3 }, "created once, in list order");
-							InContext.Expect(&Managers.Get<LoggedManager<2>>() == &Managers.Get<LoggedManager<2>>(), "the same instance");
-							Managers.Destroy();
-							InContext.Expect(GLifetimeLog == TArray<int>{ 1, 2, 3, -3, -2, -1 }, "destroyed in reverse order");
-							Managers.Create();
-						}
-						InContext.Expect(GLifetimeLog.Size() == 12 && GLifetimeLog.Back() == -1, "the destructor destroys what is left"); });
-
-	InSuite.Add("GameContext: the game runs with every manager created", [](TestContext& InContext)
-		{
-						const GameContext& Context = GameContext::Get();
-						InContext.Expect(Context.IsInitialized(), "initialized");
-						InContext.Expect(&Context.GetManager<ConfigReader>() == &GameContext::Get<ConfigReader>(), "one ConfigReader"); });
-}
-}
 } // namespace game::tests

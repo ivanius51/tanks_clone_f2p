@@ -657,9 +657,6 @@
     <ClCompile Include="..\Classes\tests\Showcase.cpp">
       <Filter>Classes\tests</Filter>
     </ClCompile>
-    <ClCompile Include="..\Classes\tests\TestFramework.cpp">
-      <Filter>Classes\tests</Filter>
-    </ClCompile>
     <ClCompile Include="..\Classes\tests\TestRunner.cpp">
       <Filter>Classes\tests</Filter>
     </ClCompile>
@@ -1466,9 +1463,6 @@
     <ClInclude Include="..\Classes\tests\Showcase.h">
       <Filter>Classes\tests</Filter>
     </ClInclude>
-    <ClInclude Include="..\Classes\tests\TestFramework.h">
-      <Filter>Classes\tests</Filter>
-    </ClInclude>
     <ClInclude Include="..\Classes\tests\TestRunner.h">
       <Filter>Classes\tests</Filter>
     </ClInclude>
@@ -1673,6 +1667,9 @@
     </Filter>
     <Filter Include="Classes\tests\unit">
       <UniqueIdentifier>{38af18a1-db37-48b3-b43d-d2323ccf4d8f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Classes\tests\framework">
+      <UniqueIdentifier>{a73f2d43-52d1-414d-b213-e3b57ddd7086}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -2369,6 +2366,12 @@
     <ClInclude Include="..\Classes\tests\EditorToolsTests.h">
       <Filter>Classes\tests</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\tests\framework\EngineSandbox.h">
+      <Filter>Classes\tests\framework</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\tests\framework\TestFramework.h">
+      <Filter>Classes\tests\framework</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\tests\Galleries.h">
       <Filter>Classes\tests</Filter>
     </ClInclude>
@@ -2376,9 +2379,6 @@
       <Filter>Classes\tests</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\tests\Showcase.h">
-      <Filter>Classes\tests</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\tests\TestFramework.h">
       <Filter>Classes\tests</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\tests\TestRunner.h">
@@ -2399,6 +2399,9 @@
     <ClInclude Include="..\Classes\tests\unit\BuffTests.h">
       <Filter>Classes\tests\unit</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\tests\unit\CocosConvertTests.h">
+      <Filter>Classes\tests\unit</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\tests\unit\ContainerTests.h">
       <Filter>Classes\tests\unit</Filter>
     </ClInclude>
@@ -2412,6 +2415,9 @@
       <Filter>Classes\tests\unit</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\tests\unit\GameContextTests.h">
+      <Filter>Classes\tests\unit</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\tests\unit\HeadlessHelpers.h">
       <Filter>Classes\tests\unit</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\tests\unit\HeadlessOnly.h">
@@ -3097,6 +3103,12 @@
     <ClCompile Include="..\Classes\tests\EditorToolsTests.cpp">
       <Filter>Classes\tests</Filter>
     </ClCompile>
+    <ClCompile Include="..\Classes\tests\framework\EngineSandbox.cpp">
+      <Filter>Classes\tests\framework</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\tests\framework\TestFramework.cpp">
+      <Filter>Classes\tests\framework</Filter>
+    </ClCompile>
     <ClCompile Include="..\Classes\tests\Galleries.cpp">
       <Filter>Classes\tests</Filter>
     </ClCompile>
@@ -3104,9 +3116,6 @@
       <Filter>Classes\tests</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\tests\Showcase.cpp">
-      <Filter>Classes\tests</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\tests\TestFramework.cpp">
       <Filter>Classes\tests</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\tests\TestRunner.cpp">
@@ -3127,6 +3136,9 @@
     <ClCompile Include="..\Classes\tests\unit\BuffTests.cpp">
       <Filter>Classes\tests\unit</Filter>
     </ClCompile>
+    <ClCompile Include="..\Classes\tests\unit\CocosConvertTests.cpp">
+      <Filter>Classes\tests\unit</Filter>
+    </ClCompile>
     <ClCompile Include="..\Classes\tests\unit\ContainerTests.cpp">
       <Filter>Classes\tests\unit</Filter>
     </ClCompile>
@@ -3140,6 +3152,9 @@
       <Filter>Classes\tests\unit</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\tests\unit\GameContextTests.cpp">
+      <Filter>Classes\tests\unit</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\tests\unit\HeadlessHelpers.cpp">
       <Filter>Classes\tests\unit</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\tests\unit\InputActionTests.cpp">

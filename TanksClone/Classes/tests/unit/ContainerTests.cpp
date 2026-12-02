@@ -1,6 +1,6 @@
-﻿#include "tests/unit/HeadlessOnly.h"
+#include "tests/unit/HeadlessOnly.h"
 #include "tests/unit/ContainerTests.h"
-#include "tests/unit/UnitTestHelpers.h"
+#include "tests/unit/HeadlessHelpers.h"
 
 #include "ports/ILogSink.h"
 #include <algorithm>
@@ -17,11 +17,7 @@
 #include <string_view>
 #include <tuple>
 #include <thread>
-#include "2d/CCFontAtlas.h"
-#include "2d/CCFontAtlasCache.h"
-#include "ui/CocosConvert.h"
 #include "core/ConfigReader.h"
-#include "core/DataConverter.h"
 #include "core/GameConstants.h"
 #include "core/GameContext.h"
 #include "core/JsonConfigNode.h"
@@ -38,28 +34,18 @@
 #include "core/ObjectCast.h"
 #include "core/ResourceIds.h"
 #include "templates/TTypeList.h"
-#include "game/GroundShadow.h"
-#include "game/ShadowLayer.h"
 #include "game/ai/AiQueries.h"
 #include "game/ai/AiSettings.h"
 #include "game/ai/AiSettingsLoader.h"
-#include "game/components/Ability.h"
 #include "game/components/Buff.h"
 #include "game/components/Stats.h"
 #include "game/components/StatsLoader.h"
 #include "game/EnemyCatalog.h"
 #include "game/EnemyCatalogLoader.h"
-#include "game/EnemySpawner.h"
 #include "game/LevelDataLoader.h"
 #include "game/LevelLoader.h"
-#include "game/objects/Bullet.h"
-#include "game/objects/Tank.h"
-#include "game/objects/TankLoader.h"
-#include "game/objects/Wall.h"
-#include "game/ObjectsFactory.h"
 #include "game/ResourceManifest.h"
 #include "game/PlayerControls.h"
-#include "game/TankTilt.h"
 #include "model/InputBindings.h"
 #include "model/CloakCycle.h"
 #include "model/CampaignList.h"
@@ -70,7 +56,6 @@
 #include "model/LightEditorSpawns.h"
 #include "model/LitClassesWriter.h"
 #include "services/DepthLook.h"
-#include "services/SpriteLight.h"
 #include "model/PointLights.h"
 #include "model/GraphicsQuality.h"
 #include "model/GridPath.h"
@@ -107,7 +92,6 @@
 #include "model/RepairPicker.h"
 #include "model/ShotSide.h"
 #include "model/InputContextStack.h"
-#include "platform/cocos/CocosKeyboardInput.h"
 #include "platform/cocos/LegacyProfile.h"
 #include "platform/SplashWindow.h"
 #include "ports/IAudioOutput.h"
@@ -140,16 +124,7 @@
 #include "model/TextSize.h"
 #include "model/CellGrid.h"
 #include "model/WorkQueue.h"
-#include "scenes/WidgetEditorScene.h"
-#include "scenes/MenuScene.h"
-#include "scenes/SettingsScene.h"
-#include "services/ResourceHolder.h"
-#include "services/ResourceLoadJob.h"
-#include "services/AudioManager.h"
 #include "services/DisplaySettings.h"
-#include "services/ResourceManager.h"
-#include "ui/LayoutWidget.h"
-#include "ui/WidgetFactory.h"
 #include "viewmodel/MenuEditSession.h"
 #include "viewmodel/ViewDef.h"
 #include "viewmodel/WidgetDef.h"
@@ -169,9 +144,6 @@
 #include "tests/EditorToolsTests.h"
 #include "tests/Showcase.h"
 #include "tests/TestSelection.h"
-#include "ui/Widgets.h"
-#include <windows.h>
-#include <unistd.h>
 
 namespace game::tests
 {
@@ -239,7 +211,7 @@ void AddContainerTests(TestSuite& InSuite)
 							{
 								THandle<TrackedObject> Second = First;
 								InContext.ExpectEqual(Alive, 1, "copying handle shares ownership");
-								InContext.ExpectEqual(First, Second, "handles to same object compare equal");
+								InContext.Expect(First == Second, "handles to same object compare equal");
 							}
 							InContext.ExpectEqual(Alive, 1, "destroying second handle keeps object alive");
 

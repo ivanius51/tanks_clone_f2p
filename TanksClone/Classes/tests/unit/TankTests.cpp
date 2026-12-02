@@ -1,4 +1,3 @@
-﻿#include "tests/unit/HeadlessOnly.h"
 #include "tests/unit/TankTests.h"
 #include "tests/unit/UnitTestHelpers.h"
 
@@ -170,8 +169,6 @@
 #include "tests/Showcase.h"
 #include "tests/TestSelection.h"
 #include "ui/Widgets.h"
-#include <windows.h>
-#include <unistd.h>
 
 namespace game::tests
 {
@@ -218,8 +215,8 @@ void AddTankTests(TestSuite& InSuite)
 						{
 							return;
 						}
-						InContext.Expect(Wreck->Blocks(cocos2d::Rect(Spot.x - 1.0f, Spot.y - 1.0f, 2.0f, 2.0f)), "the wreck blocks");
-						const cocos2d::Rect Box = Wreck->GetCollisionRect();
+						InContext.Expect(Wreck->Blocks(model::RectF(Spot.x - 1.0f, Spot.y - 1.0f, 2.0f, 2.0f)), "the wreck blocks");
+						const model::RectF Box = Wreck->GetCollisionRect();
 						Wreck->Chip(Box, model::HitSide::Bottom, 1, 2, false);
 						InContext.Expect(FindWreck() != nullptr, "one hit is not enough");
 						Wreck->Chip(Box, model::HitSide::Bottom, 1, 2, false);
@@ -242,7 +239,7 @@ void AddTankTests(TestSuite& InSuite)
 							Hull->setContentSize(HullSize);
 							Hull->setPosition(200.0f, 200.0f);
 							Hull->setRotation(Rotation);
-							InContext.GetSandbox()->addChild(Hull);
+							GetSandbox(InContext)->addChild(Hull);
 							cocos2d::Sprite* const Turret = cocos2d::Sprite::create();
 							Turret->setContentSize(cocos2d::Size(16.0f, 16.0f));
 							Turret->setName("turret");

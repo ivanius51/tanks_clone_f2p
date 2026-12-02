@@ -1,4 +1,4 @@
-﻿#include "tests/unit/WallTests.h"
+#include "tests/unit/WallTests.h"
 #include "tests/unit/UnitTestHelpers.h"
 
 #include "ports/ILogSink.h"
@@ -169,8 +169,6 @@
 #include "tests/Showcase.h"
 #include "tests/TestSelection.h"
 #include "ui/Widgets.h"
-#include <windows.h>
-#include <unistd.h>
 
 namespace game::tests
 {
@@ -219,16 +217,16 @@ void AddWallTests(TestSuite& InSuite)
 						{
 							return;
 						}
-						const cocos2d::Rect Box = CurrentWall->GetCollisionRect();
-						InContext.ExpectNear(Box.size.width, TileSize, 0.5f, "a brick wall is one tile wide");
+						const model::RectF Box = CurrentWall->GetCollisionRect();
+						InContext.ExpectNear(Box.Size.X, TileSize, 0.5f, "a brick wall is one tile wide");
 
-						const cocos2d::Rect Shell(Box.getMinX(), Box.getMinY() - 2.0f, TileSize, 3.0f);
+						const model::RectF Shell(Box.GetMinX(), Box.GetMinY() - 2.0f, TileSize, 3.0f);
 						CurrentWall->Chip(Shell, model::HitSide::Bottom, 2, 2, false);
 						InContext.Expect(!CurrentWall->Blocks(CellsRect(*CurrentWall, 0.0f, 0.0f, 8.0f, 3.95f)), "the lower half is open");
 						InContext.Expect(CurrentWall->Blocks(CellsRect(*CurrentWall, 1.0f, 3.0f, 7.0f, 5.0f)), "the upper half still blocks");
 						InContext.Expect(!CurrentWall->IsDestroying(), "the wall still stands");
 
-						const cocos2d::Rect Deeper(Box.getMinX(), Box.getMinY() + TileSize / 2 - 2.0f, TileSize, 3.0f);
+						const model::RectF Deeper(Box.GetMinX(), Box.GetMinY() + TileSize / 2 - 2.0f, TileSize, 3.0f);
 						CurrentWall->Chip(Deeper, model::HitSide::Bottom, 2, 2, false);
 						InContext.Expect(CurrentWall->GetMask().IsEmpty() && CurrentWall->IsDestroying(), "the second shell destroys it"); });
 
@@ -253,13 +251,13 @@ void AddWallTests(TestSuite& InSuite)
 							return;
 						}
 						const float Cell = TileSize / 4;
-						const cocos2d::Rect Between(TileSize - Cell, -2.0f, TileSize, 3.0f);
+						const model::RectF Between(TileSize - Cell, -2.0f, TileSize, 3.0f);
 						const int LeftCells = Left->Chip(Between, model::HitSide::Bottom, 2, 2, false);
 						const int RightCells = Right->Chip(Between, model::HitSide::Bottom, 2, 2, false);
 						InContext.ExpectEqual(LeftCells, 8, "one column of the left wall, two cells deep");
 						InContext.ExpectEqual(RightCells, 24, "three columns of the right wall");
 
-						const cocos2d::Rect OnStone(TileSize * 3, -2.0f, TileSize, 3.0f);
+						const model::RectF OnStone(TileSize * 3, -2.0f, TileSize, 3.0f);
 						InContext.ExpectEqual(CurrentStone->Chip(OnStone, model::HitSide::Bottom, 2, 2, false), 0, "a normal shell does not chip stone");
 						InContext.Expect(CurrentStone->Chip(OnStone, model::HitSide::Bottom, 2, 4, true) > 0, "a stone-breaking one does"); });
 }

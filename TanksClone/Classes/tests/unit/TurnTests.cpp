@@ -1,4 +1,3 @@
-﻿#include "tests/unit/HeadlessOnly.h"
 #include "tests/unit/TurnTests.h"
 #include "tests/unit/UnitTestHelpers.h"
 
@@ -170,8 +169,6 @@
 #include "tests/Showcase.h"
 #include "tests/TestSelection.h"
 #include "ui/Widgets.h"
-#include <windows.h>
-#include <unistd.h>
 
 namespace game::tests
 {
@@ -237,7 +234,7 @@ void AddTurnTests(TestSuite& InSuite)
 						Advance(1.0f);
 						InContext.Expect(!CurrentTank->IsTurning() && !CurrentTank->IsShotQueued(), "the turn ended and the queue is empty");
 						InContext.ExpectEqual(CurrentTank->GetAmmo(), StartAmmo - 1, "the queued shot was fired");
-						InContext.ExpectNear(CurrentTank->GetDirection().x, 1.0f, 0.001f, "facing right"); });
+						InContext.ExpectNear(CurrentTank->GetDirection().X, 1.0f, 0.001f, "facing right"); });
 
 	InSuite.Add("Turning: the opposite input mid-turn snaps back to the previous facing", [](TestContext& InContext)
 		{
@@ -250,7 +247,7 @@ void AddTurnTests(TestSuite& InSuite)
 						CurrentTank->OnCommandReceived(GameCommand(ECommandType::MoveRight));
 						Advance(1.0f / 60.0f);
 						CurrentTank->OnCommandReceived(GameCommand(ECommandType::MoveForward));
-						InContext.Expect(CurrentTank->GetDirection().y > 0.99f, "the direction points back up at once");
+						InContext.Expect(CurrentTank->GetDirection().Y > 0.99f, "the direction points back up at once");
 						Advance(1.0f);
 						InContext.Expect(!CurrentTank->IsTurning(), "the counter-turn ended");
 						InContext.ExpectNear(model::TurnState::Normalize(CurrentTank->GetRotation()), 0.0f, 0.5f, "facing up again"); });
@@ -339,7 +336,7 @@ void AddTurnTests(TestSuite& InSuite)
 						bool bLost = false;
 						Base->SetOnKilledCallback([&bLost](GameObject&) { bLost = true; });
 						InContext.Expect(Base->IsBase() && AiQueries::FindBase() == Base, "the AI finds the base");
-						const cocos2d::Rect Box = Base->GetCollisionRect();
+						const model::RectF Box = Base->GetCollisionRect();
 						for (int Hit = 0; Hit < 100 && !Base->IsDestroying(); ++Hit)
 						{
 							Base->Chip(Box, model::HitSide::Bottom, 4, 1, false);
@@ -1588,11 +1585,11 @@ void AddTurnTests(TestSuite& InSuite)
 						{
 							return;
 						}
-						InContext.ExpectNear(Small->GetCollisionRect().size.width, TileSize * 0.5f, 0.01f, "the configured width");
-						InContext.ExpectNear(Small->GetCollisionRect().size.height, TileSize * 0.5f, 0.01f, "the configured height");
-						InContext.Expect(Plain->GetCollisionRect().size.width > TileSize * 0.5f, "without the keys the sprite decides");
+						InContext.ExpectNear(Small->GetCollisionRect().Size.X, TileSize * 0.5f, 0.01f, "the configured width");
+						InContext.ExpectNear(Small->GetCollisionRect().Size.Y, TileSize * 0.5f, 0.01f, "the configured height");
+						InContext.Expect(Plain->GetCollisionRect().Size.X > TileSize * 0.5f, "without the keys the sprite decides");
 						Small->GetVisualNode()->setScale(Small->GetVisualNode()->getScale() * 2.0f);
-						InContext.ExpectNear(Small->GetCollisionRect().size.width, TileSize * 0.5f, 0.01f, "the sprite scale does not change it"); });
+						InContext.ExpectNear(Small->GetCollisionRect().Size.X, TileSize * 0.5f, 0.01f, "the sprite scale does not change it"); });
 
 	InSuite.Add("Collision size: the box in the config equals what the sprite frame gives", [](TestContext& InContext)
 		{
@@ -1606,8 +1603,8 @@ void AddTurnTests(TestSuite& InSuite)
 							}
 							const cocos2d::Size Frame = Sprite->getSpriteFrame()->getRect().size;
 							const float Side = std::max(Frame.width * Sprite->getScaleX(), Frame.height * Sprite->getScaleY());
-							InContext.ExpectNear(CurrentTank->GetCollisionRect().size.width, Side, 0.5f, std::string(Path) + ": width");
-							InContext.ExpectNear(CurrentTank->GetCollisionRect().size.height, Side, 0.5f, std::string(Path) + ": height");
+							InContext.ExpectNear(CurrentTank->GetCollisionRect().Size.X, Side, 0.5f, std::string(Path) + ": width");
+							InContext.ExpectNear(CurrentTank->GetCollisionRect().Size.Y, Side, 0.5f, std::string(Path) + ": height");
 						} });
 
 	InSuite.Add("Machine gun: the bullets leave the muzzle and keep flying", [](TestContext& InContext)
@@ -1689,13 +1686,13 @@ void AddTurnTests(TestSuite& InSuite)
 							return;
 						}
 						InContext.Expect(Bearer->HasFrontalShield(), "the config gives it a frontal shield");
-						const cocos2d::Vec2 Ahead = Bearer->GetDirection();
+						const model::Vec2f Ahead = Bearer->GetDirection();
 						const int StartHealth = Bearer->GetHealth();
-						Bearer->ApplyDamageFrom(2, ETeam::Player, -Ahead);
+						Bearer->ApplyDamageFrom(2, ETeam::Player, cocos2d::Vec2(-Ahead.X, -Ahead.Y));
 						InContext.Expect(Bearer->GetHealth() == StartHealth, "a shot at the front does nothing");
-						Bearer->ApplyDamageFrom(1, ETeam::Player, cocos2d::Vec2(-Ahead.y, Ahead.x));
+						Bearer->ApplyDamageFrom(1, ETeam::Player, cocos2d::Vec2(-Ahead.Y, Ahead.X));
 						InContext.Expect(Bearer->GetHealth() == StartHealth - 1, "a shot at the side hurts as usual");
-						Bearer->ApplyDamageFrom(1, ETeam::Player, Ahead);
+						Bearer->ApplyDamageFrom(1, ETeam::Player, cocos2d::Vec2(Ahead.X, Ahead.Y));
 						InContext.Expect(Bearer->GetHealth() == StartHealth - 3, "a shot at the back hurts twice as much"); });
 
 	InSuite.Add("Ram: a charge ends in a stun, then a cooldown, then it is ready again", [](TestContext& InContext)

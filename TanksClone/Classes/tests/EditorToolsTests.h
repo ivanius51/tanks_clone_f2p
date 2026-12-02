@@ -1,6 +1,6 @@
 #pragma once
 
-#include "tests/TestFramework.h"
+#include "tests/framework/TestFramework.h"
 
 namespace game
 {

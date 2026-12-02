@@ -68,11 +68,6 @@ GameObject* AiQueries::FindBreakableAhead(const Tank& InOwner, const float InRan
 	return Nearest && Nearest->IsDestroyable() ? Nearest : nullptr;
 }
 
-ECommandType AiQueries::MoveAlongPath(const Tank& InOwner, const cocos2d::Vec2& InTarget, int InBreakCost)
-{
-	return AiQueries::MoveAlongPath(InOwner, view::cocos::FromCocos(InTarget), InBreakCost);
-}
-
 ECommandType AiQueries::MoveAlongPath(const Tank& InOwner, const model::Vec2f& InTarget, const int InBreakCost)
 {
 	if (!InOwner.GetVisual())
@@ -149,11 +144,6 @@ Tank* AiQueries::FindNearestEnemy(const model::Vec2f& InFrom)
 	return Nearest;
 }
 
-Tank* AiQueries::FindNearestEnemy(const cocos2d::Vec2& InFrom)
-{
-	return AiQueries::FindNearestEnemy(view::cocos::FromCocos(InFrom));
-}
-
 ECommandType AiQueries::RandomMove()
 {
 	const int First = static_cast<int>(ECommandType::MoveForward);
@@ -166,19 +156,9 @@ ECommandType AiQueries::MoveAlongMajorAxis(const model::Vec2f& InDelta)
 	return std::fabs(InDelta.X) > std::fabs(InDelta.Y) ? MoveHorizontal(InDelta.X) : MoveVertical(InDelta.Y);
 }
 
-ECommandType AiQueries::MoveAlongMajorAxis(const cocos2d::Vec2& InDelta)
-{
-	return MoveAlongMajorAxis(view::cocos::FromCocos(InDelta));
-}
-
 ECommandType AiQueries::MoveAlongMinorAxis(const model::Vec2f& InDelta)
 {
 	return std::fabs(InDelta.X) < std::fabs(InDelta.Y) ? MoveHorizontal(InDelta.X) : MoveVertical(InDelta.Y);
-}
-
-ECommandType AiQueries::MoveAlongMinorAxis(const cocos2d::Vec2& InDelta)
-{
-	return MoveAlongMinorAxis(view::cocos::FromCocos(InDelta));
 }
 
 } // namespace game

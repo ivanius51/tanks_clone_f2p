@@ -160,8 +160,8 @@ void MovableObject::UpdateDirection(const float InAngle)
 	// sin (x): 0   1    0   -1    0
 	// cos (y): 1   0   -1    0    1
 	const float Radians = InAngle * DegreesToRadians;
-	Direction.Y = std::sin(Radians);
-	Direction.X = std::cos(Radians);
+	Direction.X = std::sin(Radians);
+	Direction.Y = std::cos(Radians);
 }
 
 bool MovableObject::CanMoveTo(const cocos2d::Vec2& InPosition) const

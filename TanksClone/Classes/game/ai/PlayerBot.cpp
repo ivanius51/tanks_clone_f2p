@@ -5,7 +5,6 @@
 #include "game/ai/AiQueries.h"
 #include "game/ai/AiSettingsLoader.h"
 #include "game/objects/Tank.h"
-#include "ui/CocosConvert.h"
 
 namespace game
 {
@@ -18,15 +17,9 @@ namespace
 		return Player && Player->GetVisual() ? Player : nullptr;
 	}
 
-	cocos2d::Vec2 PositionOf(const Tank& InTank)
+	model::Vec2f AxisTowards(const model::Vec2f& InDelta, const bool bInVertical)
 	{
-		const model::Vec2f Position = InTank.GetPosition();
-		return cocos2d::Vec2(Position.X, Position.Y);
-	}
-
-	cocos2d::Vec2 AxisTowards(const cocos2d::Vec2& InDelta, const bool bInVertical)
-	{
-		return bInVertical ? cocos2d::Vec2(0.0f, InDelta.y > 0.0f ? 1.0f : -1.0f) : cocos2d::Vec2(InDelta.x > 0.0f ? 1.0f : -1.0f, 0.0f);
+		return bInVertical ? model::Vec2f(0.0f, InDelta.Y > 0.0f ? 1.0f : -1.0f) : model::Vec2f(InDelta.X > 0.0f ? 1.0f : -1.0f, 0.0f);
 	}
 }
 
@@ -65,7 +58,7 @@ void PlayerBot::Update(const float InDelta)
 
 void PlayerBot::ShootWhenLinedUp(Tank& InPlayer)
 {
-	const Tank* Enemy = AiQueries::FindNearestEnemy(PositionOf(InPlayer));
+	const Tank* Enemy = AiQueries::FindNearestEnemy(InPlayer.GetPosition());
 	if (!Enemy)
 	{
 		return;
@@ -127,7 +120,7 @@ void PlayerBot::Think()
 
 	const Tank* Enemy = AiQueries::FindNearestEnemy(Player->GetPosition());
 	const ECommandType Move = Enemy
-								  ? ChooseMoveTowards(*Player, PositionOf(*Enemy) - PositionOf(*Player))
+								  ? ChooseMoveTowards(*Player, Enemy->GetPosition() - Player->GetPosition())
 								  : ChooseMoveWithoutEnemies(*Player);
 	GiveMove(*Player, Move);
 }
@@ -139,7 +132,7 @@ ECommandType PlayerBot::ChooseMoveWithoutEnemies(const Tank& InPlayer) const
 	return bAtHome || InPlayer.IsBlocked() ? ECommandType::Stop : ECommandType::MoveBack;
 }
 
-ECommandType PlayerBot::ChooseMoveTowards(const Tank& InPlayer, const cocos2d::Vec2& InDelta) const
+ECommandType PlayerBot::ChooseMoveTowards(const Tank& InPlayer, const model::Vec2f& InDelta) const
 {
 	if (InPlayer.IsBlocked())
 	{
@@ -147,22 +140,22 @@ ECommandType PlayerBot::ChooseMoveTowards(const Tank& InPlayer, const cocos2d::V
 	}
 
 	const float AimTolerance = Settings.GetAimTolerance();
-	const bool bLinedUpVertically = std::fabs(InDelta.x) < AimTolerance;
-	const bool bLinedUpHorizontally = std::fabs(InDelta.y) < AimTolerance;
+	const bool bLinedUpVertically = std::fabs(InDelta.X) < AimTolerance;
+	const bool bLinedUpHorizontally = std::fabs(InDelta.Y) < AimTolerance;
 	if (!bLinedUpVertically && !bLinedUpHorizontally)
 	{
 		return AiQueries::MoveAlongMinorAxis(InDelta);
 	}
 
-	const auto Wanted = view::cocos::FromCocos(AxisTowards(InDelta, bLinedUpVertically));
+	const model::Vec2f Wanted = AxisTowards(InDelta, bLinedUpVertically);
 	const bool bFacesEnemy = InPlayer.GetDirection().Dot(Wanted) > Settings.GetFacingAlignment();
-	if (bFacesEnemy && InDelta.length() < Settings.GetHoldDistance())
+	if (bFacesEnemy && InDelta.Length() < Settings.GetHoldDistance())
 	{
 		return ECommandType::Stop;
 	}
 	return bLinedUpVertically
-			   ? (InDelta.y > 0.0f ? ECommandType::MoveForward : ECommandType::MoveBack)
-			   : (InDelta.x > 0.0f ? ECommandType::MoveRight : ECommandType::MoveLeft);
+			   ? (InDelta.Y > 0.0f ? ECommandType::MoveForward : ECommandType::MoveBack)
+			   : (InDelta.X > 0.0f ? ECommandType::MoveRight : ECommandType::MoveLeft);
 }
 
 void PlayerBot::GiveMove(Tank& InPlayer, const ECommandType InMove)

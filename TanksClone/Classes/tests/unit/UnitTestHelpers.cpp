@@ -12,11 +12,16 @@
 #include "core/GameContext.h"
 #include "core/ResourceIds.h"
 #include "game/ObjectsFactory.h"
+#include "game/ResourceManifest.h"
 #include "game/PhysicsManager.h"
 #include "game/objects/Bullet.h"
 #include "game/objects/Tank.h"
 #include "game/objects/Wall.h"
-#include "tests/TestFramework.h"
+#include "tests/framework/EngineSandbox.h"
+#include "model/ResourceTable.h"
+#include "services/ResourceHolder.h"
+#include "services/ResourceManager.h"
+#include "tests/framework/TestFramework.h"
 
 namespace game::tests
 {
@@ -32,7 +37,7 @@ std::string PlayerTankPath()
 
 Tank* CreateTank(TestContext& InContext, const std::string& InConfig)
 {
-	auto CurrentTank = GameContext::Get<ObjectsFactory>().CreateFromConfig<Tank>(InConfig, InContext.GetSandbox());
+	auto CurrentTank = GameContext::Get<ObjectsFactory>().CreateFromConfig<Tank>(InConfig, GetSandbox(InContext));
 	InContext.Expect(CurrentTank != nullptr, "tank " + InConfig + " is created");
 	return CurrentTank.Get();
 }
@@ -64,7 +69,7 @@ Tank* CreateArmedPlayer(TestContext& InContext, const std::string_view InWeaponI
 
 Wall* CreateWall(TestContext& InContext, const std::string& InConfig, const cocos2d::Vec2& InPosition)
 {
-	auto CurrentWall = GameContext::Get<ObjectsFactory>().CreateFromConfig<Wall>(InConfig, InContext.GetSandbox());
+	auto CurrentWall = GameContext::Get<ObjectsFactory>().CreateFromConfig<Wall>(InConfig, GetSandbox(InContext));
 	InContext.Expect(CurrentWall != nullptr, "wall " + InConfig + " is created");
 	if (CurrentWall)
 	{
@@ -74,19 +79,19 @@ Wall* CreateWall(TestContext& InContext, const std::string& InConfig, const coco
 }
 
 // Rect of a box in a wall's cells: column/row 0 is the wall's bottom-left cell.
-cocos2d::Rect CellsRect(const Wall& InWall, const float InLeft, const float InBottom, const float InRight, const float InTop)
+model::RectF CellsRect(const Wall& InWall, const float InLeft, const float InBottom, const float InRight, const float InTop)
 {
-	const cocos2d::Rect Box = InWall.GetCollisionRect();
-	const float Cell = Box.size.width / InWall.GetMask().GetCellsPerSide();
-	return cocos2d::Rect(Box.getMinX() + InLeft * Cell, Box.getMinY() + InBottom * Cell, (InRight - InLeft) * Cell, (InTop - InBottom) * Cell);
+	const model::RectF Box = InWall.GetCollisionRect();
+	const float Cell = Box.Size.X / InWall.GetMask().GetCellsPerSide();
+	return model::RectF(Box.GetMinX() + InLeft * Cell, Box.GetMinY() + InBottom * Cell, (InRight - InLeft) * Cell, (InTop - InBottom) * Cell);
 }
 
 float OverlapArea(const Tank& InFirst, const Tank& InSecond)
 {
-	const cocos2d::Rect A = InFirst.GetCollisionRect();
-	const cocos2d::Rect B = InSecond.GetCollisionRect();
-	const float CurrentWidth = std::min(A.getMaxX(), B.getMaxX()) - std::max(A.getMinX(), B.getMinX());
-	const float CurrentHeight = std::min(A.getMaxY(), B.getMaxY()) - std::max(A.getMinY(), B.getMinY());
+	const model::RectF A = InFirst.GetCollisionRect();
+	const model::RectF B = InSecond.GetCollisionRect();
+	const float CurrentWidth = std::min(A.GetMaxX(), B.GetMaxX()) - std::max(A.GetMinX(), B.GetMinX());
+	const float CurrentHeight = std::min(A.GetMaxY(), B.GetMaxY()) - std::max(A.GetMinY(), B.GetMinY());
 	return CurrentWidth > 0.0f && CurrentHeight > 0.0f ? CurrentWidth * CurrentHeight : 0.0f;
 }
 
@@ -98,8 +103,8 @@ void CheckChippedWallCells(TestContext& InContext)
 	{
 		return;
 	}
-	const cocos2d::Rect Box = CurrentWall->GetCollisionRect();
-	CurrentWall->Chip(cocos2d::Rect(Box.getMinX(), Box.getMinY() - 2.0f, TileSize, 3.0f), model::HitSide::Bottom, 2, 2, false);
+	const model::RectF Box = CurrentWall->GetCollisionRect();
+	CurrentWall->Chip(model::RectF(Box.GetMinX(), Box.GetMinY() - 2.0f, TileSize, 3.0f), model::HitSide::Bottom, 2, 2, false);
 	auto* const Visual = static_cast<cocos2d::Sprite*>(CurrentWall->GetVisualNode());
 	const cocos2d::Size Content = Visual->getContentSize();
 	int Standing = 0;
@@ -159,30 +164,9 @@ int CountBullets()
 	return Count;
 }
 
-BuffDef MakeBuff(const std::string_view InId, const float InDuration)
-{
-	BuffDef CurrentDef;
-	CurrentDef.Id = FPersistentString{ InId };
-	CurrentDef.Duration = InDuration;
-	return CurrentDef;
-}
-
-LevelData ValidLevel()
-{
-	LevelData CurrentLevel = LevelLoader::CreateEmpty();
-	CurrentLevel.Rows[GridRows - 1][2] = tiles::PlayerSpawn;
-	CurrentLevel.Rows[0][0] = tiles::EnemySpawn;
-	return CurrentLevel;
-}
-
 bool HasFrame(const std::string& InFrame)
 {
 	return cocos2d::SpriteFrameCache::getInstance()->getSpriteFrameByName(InFrame) != nullptr;
-}
-
-bool Contains(const TArray<std::string>& InList, const std::string_view InItem)
-{
-	return std::find(InList.begin(), InList.end(), InItem) != InList.end();
 }
 
 TArray<std::string> FramesOf(const std::string& InConfigId)

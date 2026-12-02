@@ -1,7 +1,5 @@
-#include "tests/TestFramework.h"
+#include "tests/framework/TestFramework.h"
 #include "templates/TContainers.h"
-
-#include "cocos2d.h"
 
 #include <cstdio>
 #include <fstream>
@@ -22,7 +20,7 @@ namespace tests
 		return Tests.Size();
 	}
 
-	TArray<TestResult> TestSuite::Run(cocos2d::Node* const InSandbox) const
+	TArray<TestResult> TestSuite::Run(void* const InSandbox, const TFunction<void()>& InAfterEach) const
 	{
 		std::string CurrentTestBanner;
 		CrashReporter::SetPrefixText(&CurrentTestBanner);
@@ -47,8 +45,10 @@ namespace tests
 			Result.bPassed = Result.Failures.IsEmpty();
 			CurrentResults.PushBack(Result);
 
-			// Objects of the test leave the game here (their nodes exit the running scene).
-			InSandbox->removeAllChildren();
+			if (InAfterEach)
+			{
+				InAfterEach();
+			}
 		}
 
 		CrashReporter::SetPrefixText(nullptr);

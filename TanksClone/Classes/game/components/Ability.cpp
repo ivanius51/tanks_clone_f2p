@@ -19,6 +19,7 @@
 #include "model/SimulationClock.h"
 #include "model/RepairPicker.h"
 #include "services/AudioManager.h"
+#include "ui/CocosConvert.h"
 #include "templates/TContainers.h"
 
 namespace game
@@ -144,7 +145,7 @@ namespace
 		cocos2d::Color3B GetIconColor() const override
 		{
 			const BuffDef* Buff = GameContext::Get<BuffCatalog>().Find(BuffId);
-			return Buff ? Buff->IconColor : cocos2d::Color3B::WHITE;
+			return Buff ? view::cocos::ToCocos3B(Buff->IconColor) : cocos2d::Color3B::WHITE;
 		}
 
 		std::string GetTitleKey() const override

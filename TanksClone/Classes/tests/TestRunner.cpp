@@ -38,7 +38,8 @@
 #include "ui/GraphicsBenchmark.h"
 #include "tests/AudioTests.h"
 #include "tests/MenuTests.h"
-#include "tests/TestFramework.h"
+#include "tests/framework/EngineSandbox.h"
+#include "tests/framework/TestFramework.h"
 #include "tests/TestSelection.h"
 #include "tests/UnitTests.h"
 #include "templates/TContainers.h"
@@ -955,12 +956,6 @@ namespace tests
 			void onEnter() override
 			{
 				LoadGameData(true);
-				if (GState.Selection.bUnit)
-				{
-					model::GameRandom().SetSeed(UnitTestSeed);
-					const TestSuite Suite = CreateHeadlessTests();
-					GState.Failed += Report("Unit Headless tests", Suite.Run(CurrentSandbox), GState.ReportText);					
-				}
 				cocos2d::Scene::onEnter();
 				auto CurrentSandbox = cocos2d::Node::create();
 				addChild(CurrentSandbox);
@@ -970,7 +965,13 @@ namespace tests
 					const ResourceHolder EnemyAtlases(GameContext::Get<ResourceManifest>().GetEnemyAtlases());
 					model::GameRandom().SetSeed(UnitTestSeed);
 					const TestSuite Suite = CreateUnitTests();
-					GState.Failed += Report("Unit tests", Suite.Run(CurrentSandbox), GState.ReportText);
+					GState.Failed += Report("Unit tests", RunInSandbox(Suite, CurrentSandbox), GState.ReportText);
+				}
+				if (GState.Selection.bUnit)
+				{
+					model::GameRandom().SetSeed(UnitTestSeed);
+					const TestSuite Suite = CreateHeadlessTests();
+					GState.Failed += Report("Unit Headless tests", Suite.Run(), GState.ReportText);
 				}
 				if (GState.Selection.bCrash)
 				{

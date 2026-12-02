@@ -6,7 +6,7 @@
 #include "game/ai/AiQueries.h"
 #include "game/ai/AiSettings.h"
 #include "game/ai/AiSettingsLoader.h"
-#include "tests/TestFramework.h"
+#include "tests/framework/TestFramework.h"
 
 namespace game::tests
 {

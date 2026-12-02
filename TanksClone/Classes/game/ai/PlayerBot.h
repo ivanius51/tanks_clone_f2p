@@ -3,9 +3,9 @@
 #include "core/ObjectEnums.h"
 #include "game/ai/AiSettings.h"
 
-namespace cocos2d
+namespace game::model
 {
-	class Vec2;
+struct Vec2f;
 }
 
 namespace game
@@ -33,7 +33,7 @@ private:
 	void Think();
 	void ChooseWeapon(Tank& InPlayer);
 	void ShootWhenLinedUp(Tank& InPlayer);
-	ECommandType ChooseMoveTowards(const Tank& InPlayer, const cocos2d::Vec2& InDelta) const;
+	ECommandType ChooseMoveTowards(const Tank& InPlayer, const model::Vec2f& InDelta) const;
 	ECommandType ChooseMoveWithoutEnemies(const Tank& InPlayer) const;
 	void GiveMove(Tank& InPlayer, ECommandType InMove);
 

@@ -2,7 +2,7 @@
 
 
 #include "templates/TFunction.h"
-#include "tests/TestFramework.h"
+#include "tests/framework/TestFramework.h"
 #include "templates/TContainers.h"
 
 namespace game

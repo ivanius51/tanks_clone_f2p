@@ -1,62 +1,17 @@
-#include "model/ArcTurn.h"
-#include "model/MathTypes.h"
-#include "model/TurnState.h"
+#include "model/MovableObject.h"
+
+#include <cmath>
 
 namespace game::model
 {
-/** Engine-independent movement state of a movable object. */
-class MovableObject
+void MovableObject::SetDirectionFromAngle(const float InAngleDegrees)
 {
-public:
-	float GetSpeed() const { return MoveSpeed; }
-	void SetSpeed(float InSpeed) { MoveSpeed = InSpeed; }
+	const float Radians = InAngleDegrees * 3.14159265358979f / 180.0f;
+	Direction = Vec2f(std::sin(Radians), std::cos(Radians));
+}
 
-	const Vec2f& GetDirection() const { return Direction; }
-	void SetDirectionFromAngle(float InAngleDegrees);
-
-	bool IsRunning() const { return bIsRunning; }
-	void SetRunning(bool bRunning) { bIsRunning = bRunning; }
-	bool IsBlocked() const { return bIsBlocked; }
-	void SetBlocked(bool bBlocked) { bIsBlocked = bBlocked; }
-	bool ShouldMoveAfterTurn() const { return bMoveAfterTurn; }
-	void SetMoveAfterTurn(bool bMoveAfterTurn) { bMoveAfterTurn = bMoveAfterTurn; }
-
-	float GetTurnSpeed() const { return TurnSpeed; }
-	void SetTurnSpeed(float InTurnSpeed) { TurnSpeed = InTurnSpeed; }
-
-	float GetTurnTime() const { return TurnTime; }
-	void SetTurnTime(float InTurnTime) { TurnTime = InTurnTime; }
-
-	float GetCounterTurnTime() const { return CounterTurnTime; }
-	void SetCounterTurnTime(float InCounterTurnTime) { CounterTurnTime = InCounterTurnTime; }
-
-	bool IsWheeled() const { return bWheeled; }
-	void SetWheeled(bool bWheeled) { bWheeled = bWheeled; }
-
-	float GetTurnRadius() const { return TurnRadius; }
-	void SetTurnRadius(float InTurnRadius) { TurnRadius = InTurnRadius; }
-
-	float GetCornerAssist() const { return CornerAssist; }
-	void SetCornerAssist(float InCornerAssist) { CornerAssist = InCornerAssist; }
-
-	Vec2f GetStepFrom(const Vec2f& InPosition, float InDelta) const;
-
-	TurnState& GetTurn() { return Turn; }
-	ArcTurn& GetArc() { return Arc; }
-
-private:
-	bool bIsRunning = false;
-	bool bMoveAfterTurn = false;
-	bool bIsBlocked = false;
-	float MoveSpeed = 100.0f;
-	float CornerAssist = 0.0f;
-	float TurnTime = 0.0f;
-	float CounterTurnTime = 0.0f;
-	float TurnSpeed = 1.0f;
-	model::TurnState Turn;
-	bool bWheeled = false;
-	float TurnRadius = 0.0f;
-	model::ArcTurn Arc;
-	Vec2f Direction = Vec2f(0.0f, 1.0f);
-};
+Vec2f MovableObject::GetStepFrom(const Vec2f& InPosition, const float InDelta) const
+{
+	return InPosition + Direction * (MoveSpeed * InDelta);
+}
 } // namespace game::model
