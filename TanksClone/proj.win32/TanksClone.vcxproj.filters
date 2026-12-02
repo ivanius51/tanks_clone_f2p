@@ -1922,6 +1922,9 @@
     <ClInclude Include="..\Classes\view\cocos\CocosObjectVisual.h">
       <Filter>Classes\view\cocos</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\view\cocos\WallView.h">
+      <Filter>Classes\view\cocos</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\viewmodel\EditorStyle.h">
       <Filter>Classes\viewmodel</Filter>
     </ClInclude>
@@ -2675,6 +2678,9 @@
       <Filter>Classes\ui</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\view\cocos\CocosObjectVisual.cpp">
+      <Filter>Classes\view\cocos</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\view\cocos\WallView.cpp">
       <Filter>Classes\view\cocos</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\viewmodel\EditorStyle.cpp">

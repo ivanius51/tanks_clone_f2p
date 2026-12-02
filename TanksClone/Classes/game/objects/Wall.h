@@ -10,6 +10,7 @@
 #include "templates/TContainers.h"
 #include "model/base/MathTypes.h"
 #include "model/base/Scheduler.h"
+#include "view/cocos/WallView.h"
 
 namespace game::view::cocos
 {
@@ -65,9 +66,6 @@ private:
 
 	bool Build() override;
 	float GetCellSize() const;
-	bool JustBroke(int InColumn, int InRow) const;
-	void ThrowDebris(cocos2d::Sprite& InCell);
-	void ThrowBigPiece(cocos2d::Sprite& InCell, const cocos2d::Vec2& InPosition, const cocos2d::Vec2& InHeading);
 
 	void UpdateMergeView();
 
@@ -84,14 +82,8 @@ private:
 	float BlastRadius = 0.0f;
 	int BlastDamage = 0;
 	TArray<model::CellCoord> BrokenCells;
-	float DebrisSeconds = 0.45f;
-	float EdgeBleedOpacity = 0.0f;
 	bool bBreakBlast = true;
-	float DebrisDistance = 0.0f;
-	float DebrisLingerSeconds = 0.0f;
-	float DebrisForwardShare = 0.0f;
-	float BigPieceChance = 0.0f;
-	float BigPieceStaySeconds = 0.0f;
-	cocos2d::Vec2 DebrisHeading;
+	model::Vec2f DebrisHeading;
+	view::cocos::WallView View;
 };
 } // namespace game
