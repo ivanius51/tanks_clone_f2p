@@ -152,17 +152,17 @@ void AddContainerTests(TestSuite& InSuite)
 	InSuite.Add("TSet: unique insertion, lookup without interning, removal, and iteration", [](TestContext& InContext)
 		{
 						FStoredString::ClearTransientStrings();
-						const std::size_t PersistentBefore = FPersistentString::GetStringCount();
 
 						TSet<FPersistentString> Set;
 						InContext.Expect(Set.Insert(FPersistentString("armor")), "first insert returns true");
 						InContext.Expect(!Set.Insert(FPersistentString("armor")), "duplicate insert returns false");
 						InContext.Expect(Set.Insert(FPersistentString("shield")), "second distinct insert returns true");
 						InContext.ExpectEqual(Set.Size(), std::size_t(2), "set size is 2");
+						const std::size_t PersistentAfterInsert = FPersistentString::GetStringCount();
 
 						InContext.Expect(Set.Contains("armor"), "Contains finds existing key by literal");
 						InContext.Expect(!Set.Contains("unknown_tag"), "Contains returns false for unknown key");
-						InContext.ExpectEqual(FPersistentString::GetStringCount(), PersistentBefore + 2, "Contains never interns unknown strings");
+						InContext.ExpectEqual(FPersistentString::GetStringCount(), PersistentAfterInsert, "Contains never interns unknown strings");
 
 						InContext.Expect(Set.Remove(FPersistentString("armor")), "Remove returns true when element exists");
 						InContext.Expect(!Set.Remove(FPersistentString("armor")), "second Remove returns false");

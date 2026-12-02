@@ -230,7 +230,10 @@ void AddObjectCastTests(TestSuite& InSuite)
 
 					VisualNode->removeFromParent();
 					InContext.Expect(CurrentTank->IsDestroying(), "GameObject enters destroying state on visual detach");
-					InContext.Expect(GameContext::Get<ObjectsFactory>().FindObject<Tank>(PlayerName.View()) == nullptr, "GameObject removed from factory");
+					bool bStillRegistered = false;
+					GameContext::Get<ObjectsFactory>().ForEachObject<Tank>([&](Tank& InTank)
+						{ bStillRegistered |= &InTank == CurrentTank; });
+					InContext.Expect(!bStillRegistered, "GameObject removed from factory");
 
 					// Offscreen parent not attached to scene -> IsRunning() is false -> UpdateAll skips it
 					cocos2d::Node* DetachedParent = cocos2d::Node::create();

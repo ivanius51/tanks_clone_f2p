@@ -7,6 +7,7 @@
 #include "base/CCScheduler.h"
 #include "base/ccUtils.h"
 
+#include "core/ConfigReader.h"
 #include "core/DataConverter.h"
 #include "core/GameConstants.h"
 #include "core/GameContext.h"
@@ -69,12 +70,12 @@ Tank* CreateArmedPlayer(TestContext& InContext, const std::string_view InWeaponI
 
 Wall* CreateWall(TestContext& InContext, const std::string& InConfig, const cocos2d::Vec2& InPosition)
 {
-	auto CurrentWall = GameContext::Get<ObjectsFactory>().CreateFromConfig<Wall>(InConfig, GetSandbox(InContext));
+	const model::IConfigNode& ConfigData = GameContext::Get<ConfigReader>().GetConfig(InConfig);
+	model::JsonValue::Object Overrides;
+	Overrides.InsertOrAssign("position", model::JsonValue(model::Vec2f{ InPosition.x, InPosition.y }));
+	Overrides.InsertOrAssign("texture_path", model::JsonValue(ResourceManifest::GetTilesetFrame("field", ConfigData.GetValueOr("texture_path", ""))));
+	auto CurrentWall = GameContext::Get<ObjectsFactory>().CreateFromConfig<Wall>(InConfig, GetSandbox(InContext), Overrides);
 	InContext.Expect(CurrentWall != nullptr, "wall " + InConfig + " is created");
-	if (CurrentWall)
-	{
-		CurrentWall->SetPosition(model::Vec2f(InPosition.x, InPosition.y));
-	}
 	return CurrentWall.Get();
 }
 

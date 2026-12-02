@@ -66,6 +66,9 @@ namespace tests
 	{
 		TestSuite Suite;
 
+		AddDataTests(Suite);
+		AddResourceTests(Suite);
+
 		AddTankTests(Suite);
 		AddWallTests(Suite);
 		AddWeaponTests(Suite);
@@ -86,9 +89,6 @@ namespace tests
 
 		AddTileMergeTests(Suite);
 		AddCollisionTests(Suite);
-
-		AddDataTests(Suite);
-		AddResourceTests(Suite);
 
 		AddEditorTests(Suite);
 		AddEditorHistoryTests(Suite);

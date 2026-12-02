@@ -955,8 +955,8 @@ namespace tests
 
 			void onEnter() override
 			{
-				LoadGameData(true);
 				cocos2d::Scene::onEnter();
+				LoadGameData(true);
 				auto CurrentSandbox = cocos2d::Node::create();
 				addChild(CurrentSandbox);
 

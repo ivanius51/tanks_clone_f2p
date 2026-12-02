@@ -1,1 +1,0 @@
-[32/32] [#32] AI: moves along the longer or the shorter axis
