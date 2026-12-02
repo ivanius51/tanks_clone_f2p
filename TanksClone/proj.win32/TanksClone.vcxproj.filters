@@ -2393,7 +2393,79 @@
     <ClInclude Include="..\Classes\tests\TileMergeTests.h">
       <Filter>Classes\tests</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\tests\unit\AiTests.h">
+      <Filter>Classes\tests\unit</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\tests\unit\BuffTests.h">
+      <Filter>Classes\tests\unit</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\tests\unit\ContainerTests.h">
+      <Filter>Classes\tests\unit</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\tests\unit\DataTests.h">
+      <Filter>Classes\tests\unit</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\tests\unit\DepthLookTests.h">
+      <Filter>Classes\tests\unit</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\tests\unit\EditorTests.h">
+      <Filter>Classes\tests\unit</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\tests\unit\GameContextTests.h">
+      <Filter>Classes\tests\unit</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\tests\unit\HeadlessOnly.h">
+      <Filter>Classes\tests\unit</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\tests\unit\InputActionTests.h">
+      <Filter>Classes\tests\unit</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\tests\unit\MathTests.h">
+      <Filter>Classes\tests\unit</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\tests\unit\MovementTests.h">
+      <Filter>Classes\tests\unit</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\tests\unit\NewWeaponTests.h">
+      <Filter>Classes\tests\unit</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\tests\unit\ObjectCastTests.h">
+      <Filter>Classes\tests\unit</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\tests\unit\PortTests.h">
+      <Filter>Classes\tests\unit</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\tests\unit\ResourceIdTests.h">
+      <Filter>Classes\tests\unit</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\tests\unit\ResourceTests.h">
+      <Filter>Classes\tests\unit</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\tests\unit\StatsTests.h">
+      <Filter>Classes\tests\unit</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\tests\unit\TankTests.h">
+      <Filter>Classes\tests\unit</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\tests\unit\TurnTests.h">
+      <Filter>Classes\tests\unit</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\tests\unit\UiStyleTests.h">
+      <Filter>Classes\tests\unit</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\tests\unit\UnitTestHelpers.h">
+      <Filter>Classes\tests\unit</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\tests\unit\UpgradeTreeTests.h">
+      <Filter>Classes\tests\unit</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\tests\unit\WallTests.h">
+      <Filter>Classes\tests\unit</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\tests\unit\WeaponTests.h">
+      <Filter>Classes\tests\unit</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\tests\unit\WidgetLayoutTests.h">
       <Filter>Classes\tests\unit</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\tests\UnitTests.h">
@@ -3048,6 +3120,78 @@
     </ClCompile>
     <ClCompile Include="..\Classes\tests\TileMergeTests.cpp">
       <Filter>Classes\tests</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\tests\unit\AiTests.cpp">
+      <Filter>Classes\tests\unit</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\tests\unit\BuffTests.cpp">
+      <Filter>Classes\tests\unit</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\tests\unit\ContainerTests.cpp">
+      <Filter>Classes\tests\unit</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\tests\unit\DataTests.cpp">
+      <Filter>Classes\tests\unit</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\tests\unit\DepthLookTests.cpp">
+      <Filter>Classes\tests\unit</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\tests\unit\EditorTests.cpp">
+      <Filter>Classes\tests\unit</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\tests\unit\GameContextTests.cpp">
+      <Filter>Classes\tests\unit</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\tests\unit\InputActionTests.cpp">
+      <Filter>Classes\tests\unit</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\tests\unit\MathTests.cpp">
+      <Filter>Classes\tests\unit</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\tests\unit\MovementTests.cpp">
+      <Filter>Classes\tests\unit</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\tests\unit\NewWeaponTests.cpp">
+      <Filter>Classes\tests\unit</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\tests\unit\ObjectCastTests.cpp">
+      <Filter>Classes\tests\unit</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\tests\unit\PortTests.cpp">
+      <Filter>Classes\tests\unit</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\tests\unit\ResourceIdTests.cpp">
+      <Filter>Classes\tests\unit</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\tests\unit\ResourceTests.cpp">
+      <Filter>Classes\tests\unit</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\tests\unit\StatsTests.cpp">
+      <Filter>Classes\tests\unit</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\tests\unit\TankTests.cpp">
+      <Filter>Classes\tests\unit</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\tests\unit\TurnTests.cpp">
+      <Filter>Classes\tests\unit</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\tests\unit\UiStyleTests.cpp">
+      <Filter>Classes\tests\unit</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\tests\unit\UnitTestHelpers.cpp">
+      <Filter>Classes\tests\unit</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\tests\unit\UpgradeTreeTests.cpp">
+      <Filter>Classes\tests\unit</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\tests\unit\WallTests.cpp">
+      <Filter>Classes\tests\unit</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\tests\unit\WeaponTests.cpp">
+      <Filter>Classes\tests\unit</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\tests\unit\WidgetLayoutTests.cpp">
+      <Filter>Classes\tests\unit</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\tests\UnitTests.cpp">
       <Filter>Classes\tests</Filter>

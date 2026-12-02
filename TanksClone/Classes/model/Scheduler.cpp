@@ -25,6 +25,11 @@ Scheduler::Handle Scheduler::Schedule(float InDelay, Callback InCallback)
 	return After(InDelay, InCallback);
 }
 
+Scheduler::Handle Scheduler::NextFrame(Callback InCallback)
+{
+	return After(0.0f, InCallback);
+}
+
 bool Scheduler::Cancel(const Handle InHandle)
 {
 	const auto Found = std::find_if(Pending.begin(), Pending.end(), [InHandle](const Entry& InEntry)

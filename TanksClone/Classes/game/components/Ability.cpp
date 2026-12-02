@@ -250,19 +250,20 @@ namespace
 			{
 				return false;
 			}
-			const cocos2d::Vec2 Origin = InOwner.GetPositionVec2();
-			const cocos2d::Vec2 Ahead = InOwner.GetDirection();
+			const auto Origin = InOwner.GetPosition();
+			const auto Ahead = InOwner.GetDirection();
 			bool bFound = false;
 			GameContext::Get<ObjectsFactory>().ForEachObject<Tank>([&](Tank& InOther)
-				{
-			if (bFound || !IsFoe(InOwner, InOther))
 			{
-				return;
-			}
-			const cocos2d::Vec2 Offset = InOther.GetPositionVec2() - Origin;
-			const float Along = Offset.dot(Ahead);
-			const float Across = std::fabs(Offset.cross(Ahead));
-			bFound = Along > 0.0f && Along <= Def.RangeTiles * TileSize && Across <= LineHalfWidthTiles * TileSize; });
+				if (bFound || !IsFoe(InOwner, InOther))
+				{
+					return;
+				}
+				const auto Offset = InOther.GetPosition() - Origin;
+				const float Along = Offset.Dot(Ahead);
+				const float Across = std::fabs(Offset.Cross(Ahead));
+				bFound = Along > 0.0f && Along <= Def.RangeTiles * TileSize && Across <= LineHalfWidthTiles * TileSize; 
+			});
 			return bFound;
 		}
 
@@ -272,14 +273,15 @@ namespace
 			{
 				InOwner.Move();
 			}
-			const cocos2d::Rect Probe = InOwner.GetCollisionRectAt(InOwner.GetPositionVec2() + InOwner.GetDirection() * ContactProbe);
+			const auto Probe = InOwner.GetCollisionRectAt(InOwner.GetPosition() + InOwner.GetDirection() * ContactProbe);
 			Tank* Victim = nullptr;
 			GameContext::Get<ObjectsFactory>().ForEachObject<Tank>([&](Tank& InOther)
-				{
-			if (!Victim && IsFoe(InOwner, InOther) && Probe.intersectsRect(InOther.GetCollisionRect()))
 			{
-				Victim = &InOther;
-			} });
+				if (!Victim && IsFoe(InOwner, InOther) && Probe.Intersects(InOther.GetCollisionRect()))
+				{
+					Victim = &InOther;
+				} 
+			});
 			if (Victim)
 			{
 				Victim->ApplyDamage(Def.ContactDamage, InOwner.GetTeam());
@@ -327,7 +329,7 @@ namespace
 			{
 				return false;
 			}
-			const cocos2d::Vec2 Origin = InOwner.GetPositionVec2();
+			const auto Origin = InOwner.GetPosition();
 			TArray<Tank*> Allies;
 			TArray<model::RepairCandidate> Candidates;
 			GameContext::Get<ObjectsFactory>().ForEachObject<Tank>([&](Tank& InOther)
@@ -335,7 +337,7 @@ namespace
 			if (&InOther != &InOwner && !InOther.IsDestroying() && InOther.GetVisual() && InOther.GetTeam() == InOwner.GetTeam())
 			{
 				Allies.PushBack(&InOther);
-				Candidates.PushBack({ InOther.GetHealth(), InOther.GetMaxHealth(), InOther.GetPositionVec2().distance(Origin) });
+				Candidates.PushBack({ InOther.GetHealth(), InOther.GetMaxHealth(), InOther.GetPosition().DistanceTo(Origin) });
 			} });
 			const TArray<int> Picked = model::RepairPicker::Pick(Candidates, Def.RangeTiles * TileSize, Def.MaxTargets);
 			if (Picked.IsEmpty())

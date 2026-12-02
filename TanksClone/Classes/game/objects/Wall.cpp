@@ -154,7 +154,7 @@ bool Wall::EnsureBody() const
 	{
 		return false;
 	}
-	const model::RectF Box = view::cocos::FromCocos(GetCollisionRect());
+	const model::RectF Box = GetCollisionRect();
 	model::BodyDef Definition;
 	Definition.Type = model::BodyType::Static;
 	Definition.BodyShape.Kind = model::ShapeKind::Grid;
@@ -183,31 +183,41 @@ const model::CellGrid& Wall::GetMask() const
 
 float Wall::GetCellSize() const
 {
-	return Body.GetCellSize(view::cocos::FromCocos(GetCollisionRect()));
+	return Body.GetCellSize(GetCollisionRect());
 }
 
 bool Wall::Blocks(const cocos2d::Rect& InRect) const
 {
-	return EnsureBody() ? GameContext::Get<PhysicsManager>().GetWorld().TestOverlap(PhysicsBody, view::cocos::FromCocos(InRect)) : Body.Blocks(view::cocos::FromCocos(GetCollisionRect()), view::cocos::FromCocos(InRect));
+	return Blocks(view::cocos::FromCocos(InRect));
+}
+
+bool Wall::Blocks(const model::RectF& InRect) const
+{
+    return EnsureBody() ? GameContext::Get<PhysicsManager>().GetWorld().TestOverlap(PhysicsBody, InRect) : Body.Blocks(GetCollisionRect(), InRect);
 }
 
 bool Wall::SweepHit(const cocos2d::Vec2& InFrom, const cocos2d::Vec2& InTo, const cocos2d::Vec2& InHalf, float& OutFraction) const
+{
+	return SweepHit(view::cocos::FromCocos(InFrom), view::cocos::FromCocos(InTo), view::cocos::FromCocos(InHalf), OutFraction);
+}
+
+bool Wall::SweepHit(const model::Vec2f& InFrom, const model::Vec2f& InTo, const model::Vec2f& InHalf, float& OutFraction) const
 {
 	if (!EnsureBody())
 	{
 		return false;
 	}
-	return GameContext::Get<PhysicsManager>().GetWorld().SweepBody(PhysicsBody, model::Vec2f(InFrom.x, InFrom.y), model::Vec2f(InTo.x, InTo.y), model::Vec2f(InHalf.x, InHalf.y), OutFraction);
+	return GameContext::Get<PhysicsManager>().GetWorld().SweepBody(PhysicsBody, InFrom, InTo, InHalf, OutFraction);
 }
 
-int Wall::Chip(const cocos2d::Rect& InArea, const model::HitSide InSide, const int InDepth, const int InDamage, const bool bInBreaksStone)
+int Wall::Chip(const model::RectF& InArea, const model::HitSide InSide, const int InDepth, const int InDamage, const bool bInBreaksStone)
 {
 	if (IsDestroying() || (!IsDestroyable() && !bInBreaksStone))
 	{
 		return 0;
 	}
-	const model::RectF Box = view::cocos::FromCocos(GetCollisionRect());
-	if (!view::cocos::FromCocos(InArea).Intersects(Box))
+	const model::RectF Box = GetCollisionRect();
+	if (!InArea.Intersects(Box))
 	{
 		return 0;
 	}
@@ -216,7 +226,7 @@ int Wall::Chip(const cocos2d::Rect& InArea, const model::HitSide InSide, const i
 		return 0;
 	}
 	PhysicsManager& Physics = GameContext::Get<PhysicsManager>();
-	const model::GridCarveResult Result = Physics.GetWorld().Carve(PhysicsBody, view::cocos::FromCocos(InArea), InSide, InDepth, InDamage);
+	const model::GridCarveResult Result = Physics.GetWorld().Carve(PhysicsBody, InArea, InSide, InDepth, InDamage);
 	Physics.Pump();
 	const int Removed = Result.Removed;
 	if (Removed > 0)

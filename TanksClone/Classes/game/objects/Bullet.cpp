@@ -16,6 +16,7 @@
 #include "game/PhysicsManager.h"
 #include "services/AudioManager.h"
 #include "templates/TContainers.h"
+#include "ui/CocosConvert.h"
 
 namespace game
 {
@@ -195,8 +196,8 @@ void Bullet::Update(const float InDelta)
 
 	// The bullet is swept along its path as a box, so a fast bullet cannot jump over a thin wall
 	// (or through a narrow part of a chipped one) between two frames.
-	const cocos2d::Rect Self = GetCollisionRect();
-	const cocos2d::Vec2 Half(Self.size.width / 2, Self.size.height / 2);
+	const auto Self = GetCollisionRect();
+	const cocos2d::Vec2 Half(Self.Size.X / 2, Self.Size.Y / 2);
 
 	if (ResolveClashes(CurrentStart, End, Half))
 	{
@@ -323,7 +324,7 @@ void Bullet::UpdateLob(const float InDelta, const cocos2d::Vec2& InDirection)
 	// A lobbed shell flies over everything, so its body ignores all channels and only carries the position.
 	model::IPhysicsWorld& World = GameContext::Get<PhysicsManager>().GetWorld();
 	const cocos2d::Vec2 Start = CurrentVisualNode->getPosition();
-	const model::BodyId Flight = EnsureFlightBody(GetCollisionRect().size * 0.5f, true);
+	const model::BodyId Flight = EnsureFlightBody(view::cocos::ToCocos(GetCollisionRect().Size) * 0.5f, true);
 	World.SetPosition(Flight, model::Vec2f(Start.x, Start.y));
 	World.SetVelocity(Flight, model::Vec2f(InDirection.x, InDirection.y) * (Moved / InDelta));
 	World.StepBody(Flight, InDelta);
@@ -365,8 +366,8 @@ void Bullet::Land(const cocos2d::Vec2& InDirection)
 
 bool Bullet::ChipWalls(const cocos2d::Vec2& InDirection)
 {
-	const cocos2d::Rect Self = GetCollisionRect();
-	const float HalfAlong = std::fabs(InDirection.x) * Self.size.width / 2 + std::fabs(InDirection.y) * Self.size.height / 2;
+	const auto Self = GetCollisionRect();
+	const float HalfAlong = std::fabs(InDirection.x) * Self.Size.X / 2 + std::fabs(InDirection.y) * Self.Size.Y / 2;
 	const cocos2d::Vec2 Contact = GetPositionVec2() + InDirection * HalfAlong;
 	const cocos2d::Rect Area = BlastArea(Contact, InDirection, ChipWidth, ChipDepth * ChipDepthUnit);
 	const model::HitSide Side = SideFacing(InDirection);
@@ -382,7 +383,7 @@ bool Bullet::ChipWalls(const cocos2d::Vec2& InDirection)
 	int Removed = 0;
 	for (Wall* CurrentWall : Walls)
 	{
-		Removed += CurrentWall->Chip(Area, Side, ChipDepth, ChipDamage, bBreaksStone);
+		Removed += CurrentWall->Chip(view::cocos::FromCocos(Area), Side, ChipDepth, ChipDamage, bBreaksStone);
 	}
 	return Removed > 0;
 }

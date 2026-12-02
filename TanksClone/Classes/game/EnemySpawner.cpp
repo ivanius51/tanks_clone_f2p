@@ -12,6 +12,7 @@
 #include "model/Log.h"
 #include "model/Random.h"
 #include "templates/TContainers.h"
+#include "ui/CocosConvert.h"
 
 namespace game
 {
@@ -234,10 +235,12 @@ int EnemySpawner::CountAliveEnemies() const
 bool EnemySpawner::IsFree(const cocos2d::Vec2& InPoint) const
 {
 	const float Side = TileSize - 2 * FreeAreaMargin;
-	const cocos2d::Rect Area(InPoint.x - Side / 2, InPoint.y - Side / 2, Side, Side);
+	const model::RectF Area(InPoint.x - Side / 2, InPoint.y - Side / 2, Side, Side);
 	return !GameContext::Get<ObjectsFactory>().FindObjectIf<PhysicsObject>([&Area](PhysicsObject& InObject)
-		{ return !InObject.IsPassable() && InObject.GetVisual()
-				 && Area.intersectsRect(InObject.GetCollisionRect()); });
+		{ 
+			return !InObject.IsPassable() && InObject.GetVisual()
+				 && Area.Intersects(InObject.GetCollisionRect()); 
+		});
 }
 
 void EnemySpawner::SpawnAt(const cocos2d::Vec2& InPoint, std::string_view InEnemyId)
@@ -258,7 +261,7 @@ void EnemySpawner::SpawnAt(const cocos2d::Vec2& InPoint, std::string_view InEnem
 	}
 
 	++Spawned;
-	CurrentTank->SetBounds(Bounds);
+	CurrentTank->SetBounds(view::cocos::FromCocos(Bounds));
 	CurrentTank->TurnTo(DownDegrees); // enemies come from the top
 	if (OnSpawned)
 	{

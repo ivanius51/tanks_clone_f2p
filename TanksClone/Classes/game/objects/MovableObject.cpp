@@ -85,7 +85,7 @@ void MovableObject::Configure(const model::JsonValue::Object& InData)
 	TrackReferenceSpeed = std::max(1.0f, DataConverter::GetFloat(InData, "track_reference_speed", DefaultTrackReferenceSpeed));
 }
 
-const cocos2d::Vec2& MovableObject::GetDirection() const
+const model::Vec2f& MovableObject::GetDirection() const
 {
 	return Direction;
 }
@@ -160,14 +160,19 @@ void MovableObject::UpdateDirection(const float InAngle)
 	// sin (x): 0   1    0   -1    0
 	// cos (y): 1   0   -1    0    1
 	const float Radians = InAngle * DegreesToRadians;
-	Direction.x = std::sin(Radians);
-	Direction.y = std::cos(Radians);
+	Direction.Y = std::sin(Radians);
+	Direction.X = std::cos(Radians);
 }
 
 bool MovableObject::CanMoveTo(const cocos2d::Vec2& InPosition) const
 {
-	const cocos2d::Rect CurrentRect = GetCollisionRectAt(InPosition);
-	return IsInsideBounds(CurrentRect) && !FindBlocker(CurrentRect, GetCollisionRect()) && !IsBlockedByGround(InPosition);
+	return CanMoveTo(view::cocos::FromCocos(InPosition));
+}
+
+bool MovableObject::CanMoveTo(const model::Vec2f& InPosition) const
+{
+	const model::RectF CurrentRect = GetCollisionRectAt(InPosition);
+	return IsInsideBounds(CurrentRect) && !FindBlocker(CurrentRect, GetCollisionRect()) && !IsBlockedByGround(view::cocos::ToCocos(InPosition));
 }
 
 bool MovableObject::IsBlockedByGround(const cocos2d::Vec2&) const
@@ -185,13 +190,13 @@ bool MovableObject::SlideAroundCorner(const float InStep)
 
 	// The nearest sideways shift (up to the assist distance) after which the way ahead is free.
 	const cocos2d::Vec2 Position = CurrentVisualNode->getPosition();
-	const cocos2d::Vec2 Side(std::fabs(Direction.y), std::fabs(Direction.x));
+	const cocos2d::Vec2 Side(std::fabs(Direction.Y), std::fabs(Direction.X));
 	for (float Shift = CornerProbeStep; Shift <= CornerAssist; Shift += CornerProbeStep)
 	{
 		for (float Sign : { 1.0f, -1.0f })
 		{
 			const cocos2d::Vec2 Shifted = Position + Side * (Sign * Shift);
-			if (!CanMoveTo(Shifted) || !CanMoveTo(Shifted + Direction * InStep))
+			if (!CanMoveTo(Shifted) || !CanMoveTo(Shifted + view::cocos::ToCocos(Direction) * InStep))
 			{
 				continue;
 			}
@@ -215,13 +220,13 @@ void MovableObject::SeparateFromOthers(const float InDelta)
 		return;
 	}
 
-	const cocos2d::Rect Self = GetCollisionRect();
+	const auto Self = GetCollisionRect();
 	const MovableObject* Other = nullptr;
 	GameContext::Get<ObjectsFactory>().ForEachObject(GetType(), [this, &Self, &Other](const FGameObjectHandle& InObject)
 		{
 		const MovableObject* Movable = ObjectCast<MovableObject>(InObject.Get());
 		if (!Other && Movable && Movable != this && !Movable->IsDestroying() && !Movable->IsPassable()
-			&& Movable->GetVisual() && model::collision::OverlapArea(view::cocos::FromCocos(Self), view::cocos::FromCocos(Movable->GetCollisionRect())) > 0.0f)
+			&& Movable->GetVisual() && model::collision::OverlapArea(Self, Movable->GetCollisionRect()) > 0.0f)
 		{
 			Other = Movable;
 		} });
@@ -231,10 +236,10 @@ void MovableObject::SeparateFromOthers(const float InDelta)
 	}
 
 	// Out along the axis where the overlap is smallest, away from the other one's center.
-	const cocos2d::Rect Box = Other->GetCollisionRect();
-	const float OverlapX = std::min(Self.getMaxX(), Box.getMaxX()) - std::max(Self.getMinX(), Box.getMinX());
-	const float OverlapY = std::min(Self.getMaxY(), Box.getMaxY()) - std::max(Self.getMinY(), Box.getMinY());
-	const cocos2d::Vec2 Away = CurrentVisualNode->getPosition() - cocos2d::Vec2(Box.getMidX(), Box.getMidY());
+	const auto Box = Other->GetCollisionRect();
+	const float OverlapX = std::min(Self.GetMaxX(), Box.GetMaxX()) - std::max(Self.GetMinX(), Box.GetMinX());
+	const float OverlapY = std::min(Self.GetMaxY(), Box.GetMaxY()) - std::max(Self.GetMinY(), Box.GetMinY());
+	const cocos2d::Vec2 Away = CurrentVisualNode->getPosition() - view::cocos::ToCocos(Box.GetCenter());
 	// Exactly on top of each other: the two pick opposite sides.
 	const float Tie = this < Other ? -1.0f : 1.0f;
 	const float SideX = std::fabs(Away.x) > SeparationEpsilon ? (Away.x > 0.0f ? 1.0f : -1.0f) : Tie;
@@ -279,10 +284,10 @@ void MovableObject::Update(const float InDelta)
 	while (CurrentRemaining > 0.0f && !bBlocked)
 	{
 		const float CurrentStep = std::min(CurrentRemaining, MaxStep);
-		const cocos2d::Vec2 CurrentNext = CurrentVisualNode->getPosition() + Direction * CurrentStep;
+		const auto CurrentNext = view::cocos::FromCocos(CurrentVisualNode->getPosition()) + Direction * CurrentStep;
 		if (CanMoveTo(CurrentNext))
 		{
-			SetPosition(model::Vec2f(CurrentNext.x, CurrentNext.y));
+			SetPosition(CurrentNext);
 		}
 		else if (!SlideAroundCorner(CurrentStep))
 		{

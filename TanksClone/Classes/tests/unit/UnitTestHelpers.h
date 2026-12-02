@@ -1,181 +1,148 @@
-// #pragma once
+#pragma once
 
-// #include <algorithm>
-// #include <string>
-// #include <string_view>
+#include <algorithm>
+#include <string>
+#include <string_view>
+#include <optional>
+#include <utility>
 
-// #include "cocos2d.h"
-// #include "core/ConfigReader.h"
-// #include "core/DataConverter.h"
-// #include "core/GameConstants.h"
-// #include "core/GameContext.h"
-// #include "core/ResourceIds.h"
-// #include "game/LevelLoader.h"
-// #include "game/ObjectsFactory.h"
-// #include "game/PhysicsManager.h"
-// #include "game/ResourceManifest.h"
-// #include "game/objects/Bullet.h"
-// #include "game/objects/Tank.h"
-// #include "game/objects/Wall.h"
-// #include "services/ResourceManager.h"
-// #include "tests/TestFramework.h"
+#include "ports/IAudioOutput.h"
+#include "ports/IStorage.h"
+#include "templates/TFunction.h"
+#include "templates/TStoredString.h"
+#include "game/LevelLoader.h"
+#include "templates/TContainers.h"
 
-// namespace game::tests
-// {
-// 	inline constexpr float FrameTime = 1.0f / 60.0f;
+namespace game
+{
+class Tank;
+class Wall;
+namespace model
+{
+	class ResourceId;
+	enum class ResourceKind;
+}
+}
 
-// 	inline std::string PathOf(const model::ResourceId& InId, const model::ResourceKind InKind)
-// 	{
-// 		return std::string(GameContext::Get<ResourceManager>().ResolvePath(InId, InKind).View());
-// 	}
+namespace cocos2d
+{
+class Vec2;
+class Rect;
+}
 
-// 	inline std::string PlayerTankPath()
-// 	{
-// 		return PathOf(ids::configs::PlayerTank, model::ResourceKind::Config);
-// 	}
+namespace game::tests
+{
 
-// 	inline Tank* CreateTank(TestContext& InContext, const std::string& InConfig)
-// 	{
-// 		auto CurrentTank = GameContext::Get<ObjectsFactory>().CreateFromConfig<Tank>(InConfig, InContext.GetSandbox());
-// 		InContext.Expect(CurrentTank != nullptr, "tank " + InConfig + " is created");
-// 		return CurrentTank.Get();
-// 	}
+TArray<int> GLifetimeLog;
 
-// 	inline Tank* CreateTankAt(TestContext& InContext, const std::string& InConfig, const cocos2d::Vec2& InPosition)
-// 	{
-// 		Tank* CurrentTank = CreateTank(InContext, InConfig);
-// 		if (CurrentTank)
-// 		{
-// 			CurrentTank->SetPosition(model::Vec2f(InPosition.x, InPosition.y));
-// 			CurrentTank->SetBounds(cocos2d::Rect(0, 0, GridColumns * TileSize, GridRows * TileSize));
-// 		}
-// 		return CurrentTank;
-// 	}
+template <int TId>
+class LoggedManager
+{
+public:
+	LoggedManager()
+	{
+		GLifetimeLog.PushBack(TId);
+	}
 
-// 	inline Wall* CreateWall(TestContext& InContext, const std::string& InConfig, const cocos2d::Vec2& InPosition)
-// 	{
-// 		const model::IConfigNode& ConfigData = GameContext::Get<ConfigReader>().GetConfig(InConfig);
-// 		model::JsonValue::Object Overrides;
-// 		Overrides.InsertOrAssign("position", model::JsonValue(model::Vec2f{ InPosition.x, InPosition.y }));
-// 		Overrides.InsertOrAssign("texture_path", model::JsonValue(ResourceManifest::GetTilesetFrame("field", ConfigData.GetValueOr("texture_path", ""))));
-// 		auto CurrentWall = GameContext::Get<ObjectsFactory>().CreateFromConfig<Wall>(InConfig, InContext.GetSandbox(), Overrides);
-// 		InContext.Expect(CurrentWall != nullptr, "wall " + InConfig + " is created");
-// 		return CurrentWall.Get();
-// 	}
+	~LoggedManager()
+	{
+		GLifetimeLog.PushBack(-TId);
+	}
+};
 
-// 	inline void Advance(const float InSeconds)
-// 	{
-// 		auto Scheduler = cocos2d::Director::getInstance()->getScheduler();
-// 		for (float Time = 0.0f; Time < InSeconds; Time += FrameTime)
-// 		{
-// 			GameContext::Get<PhysicsManager>().BeginFrame();
-// 			Scheduler->update(FrameTime);
-// 		}
-// 	}
+// The example of docs/DATA_DRIVEN_PLAN.md, section 3.2, plus the error cases.
+constexpr const char* TestInputConfig = R"({
+	"contexts": {
+		"menu": { "ui_up": [ { "key": "w" } ], "ui_back": [ { "key": "escape" } ], "ui_confirm": [ { "key": "space" } ] },
+		"gameplay": {
+			"move_up": [ { "key": "up" }, { "key": "W" } ],
+			"fire": [ { "key": "space" }, { "pad": "a" } ],
+			"ability_1": [ { "key": "e" } ],
+			"switch_weapon": [ { "key": "e" }, { "key": "q" } ],
+			"pause": [ { "key": "escape" }, { "pad": "start", "player": 2 } ],
+			"jump": [ { "key": "j" } ],
+			"move_down": [ { "key": "nonsense" }, { "key": "s" } ]
+		}
+	},
+	"debug": { "toggle_stats": [ { "key": "f3" } ] }
+})";
 
-// 	inline int CountBullets()
-// 	{
-// 		int Count = 0;
-// 		GameContext::Get<ObjectsFactory>().ForEachObject(EObjectType::Bullet, [&Count](const FGameObjectHandle& InObject)
-// 			{ Count += InObject->IsDestroying() ? 0 : 1; });
-// 		return Count;
-// 	}
+model::InputButton KeyButton(const model::Key InKey)
+{
+	return model::InputButton::FromKey(InKey);
+}
+/** An audio port that only records what it is asked to do. */
+class FakeAudioOutput final : public ports::IAudioOutput
+{
+public:
+	void Play(const std::string& InPath, const float InVolume) override { Played.EmplaceBack(InPath, InVolume); }
+	void StopAll() override { ++StopCount; }
+	void Preload(const std::string& InPath, const TFunction<void(bool)>& InDone) override
+	{
+		Preloaded.PushBack(InPath);
+		if (InDone)
+		{
+			InDone(true);
+		}
+	}
+	void Unload(const std::string& InPath) override { Unloaded.PushBack(InPath); }
 
-// 	inline Tank* CreateArmedPlayer(TestContext& InContext, const std::string_view InWeaponId)
-// 	{
-// 		Tank* CurrentTank = CreateTankAt(InContext, PlayerTankPath(), cocos2d::Vec2(TileSize * 4.5f, TileSize * 4.5f));
-// 		if (!CurrentTank)
-// 		{
-// 			return nullptr;
-// 		}
-// 		InContext.Expect(CurrentTank->UnlockWeapon(InWeaponId), std::string(InWeaponId) + " unlocks");
-// 		CurrentTank->SelectWeapon(CurrentTank->GetWeaponCount() - 1);
-// 		InContext.Expect(CurrentTank->GetActiveWeapon().Id == InWeaponId, std::string(InWeaponId) + " is active");
-// 		return CurrentTank;
-// 	}
+	TArray<std::pair<std::string, float>> Played;
+	TArray<std::string> Preloaded;
+	TArray<std::string> Unloaded;
+	int StopCount = 0;
+};
 
-// 	inline LevelData ValidLevel()
-// 	{
-// 		LevelData CurrentLevel = LevelLoader::CreateEmpty();
-// 		CurrentLevel.Rows[GridRows - 1][2] = tiles::PlayerSpawn;
-// 		CurrentLevel.Rows[0][0] = tiles::EnemySpawn;
-// 		return CurrentLevel;
-// 	}
+/** A storage port that keeps its files in memory. */
+class FakeStorage final : public ports::IStorage
+{
+public:
+	bool Exists(const std::string& InName) const override { return Files.Find(InName) != nullptr; }
+	std::optional<std::string> ReadText(const std::string& InName) const override
+	{
+		auto* const FileIt = Files.Find(InName);
+		return FileIt ? std::optional<std::string>(*FileIt) : std::nullopt;
+	}
+	bool WriteText(const std::string& InName, const std::string& InText) override
+	{
+		Files[InName] = InText;
+		return true;
+	}
 
-// 	inline bool HasFrame(const std::string& InFrame)
-// 	{
-// 		return cocos2d::SpriteFrameCache::getInstance()->getSpriteFrameByName(InFrame) != nullptr;
-// 	}
+	TMap<FPersistentString, std::string> Files;
+};
 
-// 	inline bool Contains(const TArray<std::string>& InList, std::string_view InItem)
-// 	{
-// 		return std::find(InList.begin(), InList.end(), InItem) != InList.end();
-// 	}
+/** A small data type that reads itself, for the IConfigNode tests. */
+struct TestWaveDef
+{
+	int Count = 0;
+	float Delay = 0.0f;
 
-// 	inline TArray<std::string> FramesOf(const std::string& InConfigId)
-// 	{
-// 		const model::JsonValue::Object ConfigData = GameContext::Get<ObjectsFactory>().ReadValues(InConfigId);
-// 		TArray<std::string> CurrentFrames;
-// 		CurrentFrames.PushBack(DataConverter::GetString(ConfigData, "texture_path", ""));
+	bool FromConfig(const model::IConfigNode& InNode)
+	{
+		Count = InNode.GetInt("count");
+		Delay = InNode.GetValueOr("delay", 0.0f);
+		return true;
+	}
+};
 
-// 		const model::JsonValue* const DamageFrames = ConfigData.Find("damage_frames");
-// 		if (DamageFrames && DamageFrames->IsArray())
-// 		{
-// 			for (const model::JsonValue& CurrentFrame : DamageFrames->GetArray())
-// 			{
-// 				CurrentFrames.PushBack(CurrentFrame.AsString());
-// 			}
-// 		}
+std::string PathOf(const model::ResourceId& InId, model::ResourceKind InKind);
+std::string PlayerTankPath();
+Tank* CreateTank(TestContext& InContext, const std::string& InConfig);
+Tank* CreateTankAt(TestContext& InContext, const std::string& InConfig, const cocos2d::Vec2& InPosition);
+Wall* CreateWall(TestContext& InContext, const std::string& InConfig, const cocos2d::Vec2& InPosition);
+cocos2d::Rect CellsRect(const Wall& InWall, const float InLeft, const float InBottom, const float InRight, const float InTop);
+float OverlapArea(const Tank& InFirst, const Tank& InSecond);
+void CheckChippedWallCells(TestContext& InContext);
+void Advance(float InSeconds);
+int CountBullets();
+Tank* CreateArmedPlayer(TestContext& InContext, std::string_view InWeaponId);
 
-// 		const model::JsonValue* const Animation = ConfigData.Find("move_animation");
-// 		if (Animation && Animation->IsObject())
-// 		{
-// 			const std::string Pattern = DataConverter::GetString(Animation->GetMembers(), "name", "");
-// 			for (int Index = 1; Index <= DataConverter::GetInt(Animation->GetMembers(), "frames_count", 0); ++Index)
-// 			{
-// 				CurrentFrames.PushBack(cocos2d::StringUtils::format(Pattern.c_str(), Index));
-// 			}
-// 		}
-// 		return CurrentFrames;
-// 	}
+BuffDef MakeBuff(std::string_view InId, float InDuration);
+LevelData ValidLevel();
 
-// 	inline void ExpectFrames(TestContext& InContext, const TArray<std::string>& InFrames, const std::string& InWhere)
-// 	{
-// 		for (const auto& CurrentFrame : InFrames)
-// 		{
-// 			InContext.Expect(HasFrame(CurrentFrame), InWhere + ": frame '" + CurrentFrame + "' is in a loaded atlas");
-// 		}
-// 	}
-
-// 	// CoreDataTests.cpp
-// 	void AddMathTests(TestSuite& InSuite);
-// 	void AddDataTests(TestSuite& InSuite);
-// 	void AddResourceTests(TestSuite& InSuite);
-// 	void AddResourceIdTests(TestSuite& InSuite);
-// 	void AddPortTests(TestSuite& InSuite);
-// 	void AddGameContextTests(TestSuite& InSuite);
-
-// 	// CombatTests.cpp
-// 	void AddStatsTests(TestSuite& InSuite);
-// 	void AddBuffTests(TestSuite& InSuite);
-// 	void AddTankTests(TestSuite& InSuite);
-// 	void AddWallTests(TestSuite& InSuite);
-// 	void AddWeaponTests(TestSuite& InSuite);
-// 	void AddNewWeaponTests(TestSuite& InSuite);
-
-// 	// MovementAiTests.cpp
-// 	void AddMovementTests(TestSuite& InSuite);
-// 	void AddTurnTests(TestSuite& InSuite);
-// 	void AddUpgradeTreeTests(TestSuite& InSuite);
-// 	void AddAiTests(TestSuite& InSuite);
-// 	void AddObjectCastTests(TestSuite& InSuite);
-// 	void AddInputActionTests(TestSuite& InSuite);
-
-// 	// RenderUiTests.cpp
-// 	void AddDepthLookTests(TestSuite& InSuite);
-// 	void AddWidgetLayoutTests(TestSuite& InSuite);
-// 	void AddUiStyleTests(TestSuite& InSuite);
-
-// 	// EditorSuiteTests.cpp
-// 	void AddEditorTests(TestSuite& InSuite);
-// }
+bool HasFrame(const std::string& InFrame);
+bool Contains(const TArray<std::string>& InList, std::string_view InItem);
+TArray<std::string> FramesOf(const std::string& InConfigId);
+void ExpectFrames(TestContext& InContext, const TArray<std::string>& InFrames, const std::string& InWhere);
+} // namespace game::tests

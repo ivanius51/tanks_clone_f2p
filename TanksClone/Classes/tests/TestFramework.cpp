@@ -1,6 +1,8 @@
 #include "tests/TestFramework.h"
 #include "templates/TContainers.h"
 
+#include "cocos2d.h"
+
 #include <cstdio>
 #include <fstream>
 

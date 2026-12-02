@@ -1170,7 +1170,7 @@ void GameScene::SpawnPlayer(const cocos2d::Vec2& InPosition)
 		return;
 	}
 
-	NewPlayer->SetBounds(Playfield);
+	NewPlayer->SetBounds(view::cocos::FromCocos(Playfield));
 	GameContext::Get<UpgradeManager>().ApplyTo(*NewPlayer);
 	if (!IsCustom())
 	{
@@ -1399,7 +1399,7 @@ void GameScene::SpawnBeside(const Tank& InEnemy, const std::string_view InConfig
 		return;
 	}
 	const cocos2d::Vec2 Center = InEnemy.GetPositionVec2();
-	const cocos2d::Vec2 Side(InEnemy.GetDirection().y, -InEnemy.GetDirection().x);
+	const cocos2d::Vec2 Side(InEnemy.GetDirection().Y, -InEnemy.GetDirection().X);
 	const float Spacing = TileSize * InSpacingTiles;
 	for (int Index = 0; Index < InCount; ++Index)
 	{
@@ -1409,7 +1409,7 @@ void GameScene::SpawnBeside(const Tank& InEnemy, const std::string_view InConfig
 		{
 			continue;
 		}
-		Part->SetBounds(Playfield);
+		Part->SetBounds(view::cocos::FromCocos(Playfield));
 		Part->TurnTo(model::TurnState::Normalize(InEnemy.GetRotation()));
 		SetUpEnemy(*Part, false);
 	}

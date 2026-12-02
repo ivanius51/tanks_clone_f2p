@@ -5,13 +5,15 @@
 #include <string_view>
 #include <source_location>
 
-#include "cocos2d.h"
-
 #include "templates/TFunction.h"
 #include "templates/TContainers.h"
 #include "templates/TStoredString.h"
 #include "platform/CrashReporter.h"
 
+namespace cocos2d
+{
+class Node;
+} // namespace cocos2d
 
 template <bool bPersistent>
 std::ostream& operator<<(std::ostream& InStream, const FStoredString InText)

@@ -1,10 +1,10 @@
 #pragma once
 
 #include "game/objects/GameObject.h"
-#include "math/CCGeometry.h"
 #include "model/PhysicsObject.h"
 #include "model/PhysicsTypes.h"
 #include "templates/TRefCountedHandle.h"
+#include "model/MathTypes.h"
 
 namespace game
 {
@@ -19,27 +19,27 @@ public:
 	bool Build() override;
 	void Configure(const model::JsonValue::Object& InData) override;
 
-	void SetBounds(const cocos2d::Rect& InBounds);
-	const cocos2d::Rect& GetBounds() const;
+	void SetBounds(const model::RectF& InBounds);
+	const model::RectF& GetBounds() const;
 	bool HasBounds() const;
 
-	cocos2d::Rect GetCollisionRect() const;
-	cocos2d::Rect GetCollisionRectAt(const cocos2d::Vec2& InPosition) const;
+	model::RectF GetCollisionRect() const;
+	model::RectF GetCollisionRectAt(const model::Vec2f& InPosition) const;
 
 	virtual void SyncBody() const;
 
 	bool IsCollidedTo(const GameObject* InOther) const;
 	bool IsCollidedTo(const FGameObjectHandle& InOther) const;
 
-	virtual bool Blocks(const cocos2d::Rect& InRect) const;
-	virtual bool SweepHit(const cocos2d::Vec2& InFrom, const cocos2d::Vec2& InTo, const cocos2d::Vec2& InHalf, float& OutFraction) const;
+	virtual bool Blocks(const model::RectF& InRect) const;
+	virtual bool SweepHit(const model::Vec2f& InFrom, const model::Vec2f& InTo, const model::Vec2f& InHalf, float& OutFraction) const;
 
 protected:
 	void OnDestroying() override;
 	model::BodyId GetBodyId() const;
-	PhysicsObject* FindBlocker(const cocos2d::Rect& InRect) const;
-	PhysicsObject* FindBlocker(const cocos2d::Rect& InRect, const cocos2d::Rect& InCurrent) const;
-	bool IsInsideBounds(const cocos2d::Rect& InRect) const;
+	PhysicsObject* FindBlocker(const model::RectF& InRect) const;
+	PhysicsObject* FindBlocker(const model::RectF& InRect, const model::RectF& InCurrent) const;
+	bool IsInsideBounds(const model::RectF& InRect) const;
 
 	model::CollisionChannel GetCollisionChannel() const;
 
@@ -47,6 +47,6 @@ private:
 	bool EnsureBody() const;
 
 	mutable model::PhysicsObject Physics;
-	cocos2d::Rect Bounds;
+	model::RectF Bounds;
 };
 } // namespace game

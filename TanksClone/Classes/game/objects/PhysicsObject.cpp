@@ -9,6 +9,7 @@
 #include "game/PhysicsManager.h"
 #include "model/Collision.h"
 #include "ui/CocosConvert.h"
+#include "model/MathTypes.h"
 
 namespace game
 {
@@ -30,13 +31,13 @@ void PhysicsObject::Configure(const model::JsonValue::Object& InData)
 	Physics.SetConfiguredSize(model::Vec2f(DataConverter::GetFloat(InData, "collision_width_tiles", 0.0f), DataConverter::GetFloat(InData, "collision_height_tiles", 0.0f)) * TileSize);
 }
 
-void PhysicsObject::SetBounds(const cocos2d::Rect& InBounds)
+void PhysicsObject::SetBounds(const model::RectF& InBounds)
 {
 	Bounds = InBounds;
-	Physics.SetBounds(view::cocos::FromCocos(InBounds));
+	Physics.SetBounds(InBounds);
 }
 
-const cocos2d::Rect& PhysicsObject::GetBounds() const
+const model::RectF& PhysicsObject::GetBounds() const
 {
 	return Bounds;
 }
@@ -46,18 +47,18 @@ bool PhysicsObject::HasBounds() const
 	return Physics.HasBounds();
 }
 
-cocos2d::Rect PhysicsObject::GetCollisionRect() const
+model::RectF PhysicsObject::GetCollisionRect() const
 {
 	auto CurrentVisualNode = GetVisualNode();
-	return CurrentVisualNode ? GetCollisionRectAt(CurrentVisualNode->getPosition()) : cocos2d::Rect();
+	return CurrentVisualNode ? GetCollisionRectAt(view::cocos::FromCocos(CurrentVisualNode->getPosition())) : model::RectF();
 }
 
-cocos2d::Rect PhysicsObject::GetCollisionRectAt(const cocos2d::Vec2& InPosition) const
+model::RectF PhysicsObject::GetCollisionRectAt(const model::Vec2f& InPosition) const
 {
 	auto CurrentVisualNode = GetVisualNode();
 	if (!CurrentVisualNode)
 	{
-		return cocos2d::Rect();
+		return model::RectF();
 	}
 
 	// Size of the visible sprite pixels.
@@ -69,7 +70,7 @@ cocos2d::Rect PhysicsObject::GetCollisionRectAt(const cocos2d::Vec2& InPosition)
 			CurrentSize = CurrentFrame->getRect().size;
 		}
 	}
-	return view::cocos::ToCocos(Physics.GetCollisionRectAt(model::Vec2f(InPosition.x, InPosition.y), model::Vec2f(CurrentSize.width, CurrentSize.height), model::Vec2f(CurrentVisualNode->getScaleX(), CurrentVisualNode->getScaleY()), CurrentVisualNode->getRotation(), GetType()));
+	return Physics.GetCollisionRectAt(InPosition, model::Vec2f(CurrentSize.width, CurrentSize.height), model::Vec2f(CurrentVisualNode->getScaleX(), CurrentVisualNode->getScaleY()), CurrentVisualNode->getRotation(), GetType());
 }
 
 bool PhysicsObject::IsCollidedTo(const GameObject* const InOther) const
@@ -79,7 +80,7 @@ bool PhysicsObject::IsCollidedTo(const GameObject* const InOther) const
 	{
 		return false;
 	}
-	return GetCollisionRect().intersectsRect(Other->GetCollisionRect());
+	return GetCollisionRect().Intersects(Other->GetCollisionRect());
 }
 
 bool PhysicsObject::IsCollidedTo(const FGameObjectHandle& InOther) const
@@ -87,9 +88,9 @@ bool PhysicsObject::IsCollidedTo(const FGameObjectHandle& InOther) const
 	return IsCollidedTo(InOther.Get());
 }
 
-bool PhysicsObject::Blocks(const cocos2d::Rect& InRect) const
+bool PhysicsObject::Blocks(const model::RectF& InRect) const
 {
-	return InRect.intersectsRect(GetCollisionRect());
+	return InRect.Intersects(GetCollisionRect());
 }
 
 PhysicsObject::~PhysicsObject()
@@ -131,7 +132,7 @@ bool PhysicsObject::EnsureBody() const
 	{
 		return false;
 	}
-	const model::RectF Box = view::cocos::FromCocos(GetCollisionRect());
+	const model::RectF Box = GetCollisionRect();
 	model::IPhysicsWorld& World = GameContext::Get<PhysicsManager>().GetWorld();
 	if (Physics.NeedsBodyRebuild(Box))
 	{
@@ -157,17 +158,16 @@ bool PhysicsObject::EnsureBody() const
 	return true;
 }
 
-bool PhysicsObject::SweepHit(const cocos2d::Vec2& InFrom, const cocos2d::Vec2& InTo, const cocos2d::Vec2& InHalf, float& OutFraction) const
+bool PhysicsObject::SweepHit(const model::Vec2f& InFrom, const model::Vec2f& InTo, const model::Vec2f& InHalf, float& OutFraction) const
 {
 	if (!EnsureBody())
 	{
 		return false;
 	}
-	return GameContext::Get<PhysicsManager>().GetWorld().SweepBody(Physics.GetBodyId(), model::Vec2f(InFrom.x, InFrom.y), model::Vec2f(InTo.x, InTo.y),
-		model::Vec2f(InHalf.x, InHalf.y), OutFraction);
+	return GameContext::Get<PhysicsManager>().GetWorld().SweepBody(Physics.GetBodyId(), InFrom, InTo, InHalf, OutFraction);
 }
 
-PhysicsObject* PhysicsObject::FindBlocker(const cocos2d::Rect& InRect) const
+PhysicsObject* PhysicsObject::FindBlocker(const model::RectF& InRect) const
 {
 	FPhysicsHandle Found = GameContext::Get<ObjectsFactory>().FindObjectIf<PhysicsObject>([this, &InRect](PhysicsObject& InObject)
 		{
@@ -181,6 +181,11 @@ PhysicsObject* PhysicsObject::FindBlocker(const cocos2d::Rect& InRect) const
 }
 
 PhysicsObject* PhysicsObject::FindBlocker(const cocos2d::Rect& InRect, const cocos2d::Rect& InCurrent) const
+{
+	return FindBlocker(view::cocos::FromCocos(InRect), view::cocos::FromCocos(InCurrent));
+}
+
+PhysicsObject* PhysicsObject::FindBlocker(const model::RectF& InRect, const model::RectF& InCurrent) const
 {
 	FPhysicsHandle Found = GameContext::Get<ObjectsFactory>().FindObjectIf<PhysicsObject>([this, &InRect, &InCurrent](PhysicsObject& InObject)
 		{
@@ -197,14 +202,20 @@ PhysicsObject* PhysicsObject::FindBlocker(const cocos2d::Rect& InRect, const coc
 		{
 			return true;
 		}
-		const cocos2d::Rect Box = Other->GetCollisionRect();
-		return model::collision::OverlapArea(view::cocos::FromCocos(InRect), view::cocos::FromCocos(Box)) > model::collision::OverlapArea(view::cocos::FromCocos(InCurrent), view::cocos::FromCocos(Box)) + OverlapEpsilon; });
+		const model::RectF Box = Other->GetCollisionRect();
+		return model::collision::OverlapArea(InRect, Box) > model::collision::OverlapArea(InCurrent, Box) + OverlapEpsilon; });
 	return Found.Get();
 }
 
 bool PhysicsObject::IsInsideBounds(const cocos2d::Rect& InRect) const
 {
-	return Physics.IsInsideBounds(view::cocos::FromCocos(InRect));
+	return IsInsideBounds(view::cocos::FromCocos(InRect));
 }
+
+bool PhysicsObject::IsInsideBounds(const model::RectF& InRect) const
+{
+	return Physics.IsInsideBounds(InRect);
+}
+
 
 } // namespace game

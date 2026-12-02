@@ -371,6 +371,13 @@ namespace tests
 			return CurrentWidth > 0.0f && CurrentHeight > 0.0f ? CurrentWidth * CurrentHeight : 0.0f;
 		}
 
+		float OverlapArea(const model::RectF& InFirst, const model::RectF& InSecond)
+		{
+			const float CurrentWidth = std::min(InFirst.GetMaxX(), InSecond.GetMaxX()) - std::max(InFirst.GetMinX(), InSecond.GetMinX());
+			const float CurrentHeight = std::min(InFirst.GetMaxY(), InSecond.GetMaxY()) - std::max(InFirst.GetMinY(), InSecond.GetMinY());
+			return CurrentWidth > 0.0f && CurrentHeight > 0.0f ? CurrentWidth * CurrentHeight : 0.0f;
+		}
+
 		// Measures how long every pair of tanks has been inside each other without a break.
 		void TrackFrameTime()
 		{
@@ -947,10 +954,14 @@ namespace tests
 
 			void onEnter() override
 			{
-				cocos2d::Scene::onEnter();
-
 				LoadGameData(true);
-
+				if (GState.Selection.bUnit)
+				{
+					model::GameRandom().SetSeed(UnitTestSeed);
+					const TestSuite Suite = CreateHeadlessTests();
+					GState.Failed += Report("Unit Headless tests", Suite.Run(CurrentSandbox), GState.ReportText);					
+				}
+				cocos2d::Scene::onEnter();
 				auto CurrentSandbox = cocos2d::Node::create();
 				addChild(CurrentSandbox);
 

@@ -25,6 +25,7 @@ struct Vec2f
 	constexpr bool operator==(const Vec2f& InOther) const { return X == InOther.X && Y == InOther.Y; }
 	constexpr bool operator!=(const Vec2f& InOther) const { return !(*this == InOther); }
 
+	constexpr float Cross(const Vec2f& InOther) const { return X*InOther.Y - Y*InOther.X; }
 	constexpr float Dot(const Vec2f& InOther) const { return X * InOther.X + Y * InOther.Y; }
 	constexpr float LengthSquared() const { return Dot(*this); }
 	float Length() const { return std::sqrt(LengthSquared()); }

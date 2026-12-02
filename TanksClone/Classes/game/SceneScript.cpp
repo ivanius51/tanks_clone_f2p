@@ -163,8 +163,8 @@ bool SceneScript::IsFacing(const std::string& InActor, const std::string& InTarg
 	{
 		return false;
 	}
-	const cocos2d::Vec2 Towards = (Target->GetPositionVec2() - Actor->GetPositionVec2()).getNormalized();
-	return Actor->GetDirection().dot(Towards) >= FacingDot && !Actor->IsTurning();
+	const auto Towards = (Target->GetPosition() - Actor->GetPosition()).Normalized();
+	return Actor->GetDirection().Dot(Towards) >= FacingDot && !Actor->IsTurning();
 }
 
 bool SceneScript::IsGone(const std::string& InActor) const
@@ -217,12 +217,12 @@ void SceneScript::SteerTowards(Tank& InActor, const cocos2d::Vec2& InPoint, cons
 	{
 		Command = Offset.y > 0.0f ? ECommandType::MoveForward : ECommandType::MoveBack;
 	}
-	const cocos2d::Vec2 Wanted = bAlongX ? cocos2d::Vec2(Offset.x > 0.0f ? 1.0f : -1.0f, 0.0f) : cocos2d::Vec2(0.0f, Offset.y > 0.0f ? 1.0f : -1.0f);
-	if (!bInMove && InActor.GetDirection().dot(Wanted) >= FacingDot)
+	const auto Wanted = bAlongX ? model::Vec2f(Offset.x > 0.0f ? 1.0f : -1.0f, 0.0f) : model::Vec2f(0.0f, Offset.y > 0.0f ? 1.0f : -1.0f);
+	if (!bInMove && InActor.GetDirection().Dot(Wanted) >= FacingDot)
 	{
 		return;
 	}
-	if (!InActor.IsRunning() || InActor.GetDirection().dot(Wanted) < FacingDot)
+	if (!InActor.IsRunning() || InActor.GetDirection().Dot(Wanted) < FacingDot)
 	{
 		InActor.OnCommandReceived(GameCommand(Command));
 	}

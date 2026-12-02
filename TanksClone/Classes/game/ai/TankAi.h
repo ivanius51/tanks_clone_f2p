@@ -1,12 +1,11 @@
 #pragma once
 
-#include "cocos2d.h"
-
 #include "core/ObjectEnums.h"
 #include "game/ai/AiSettings.h"
 #include "model/AiFeatureSet.h"
 #include "model/AiTactic.h"
 #include "model/CampWatch.h"
+#include "model/MathTypes.h"
 
 namespace game
 {
@@ -40,20 +39,20 @@ public:
 
 private:
 	void ChooseDirection();
-	ECommandType HeadFor(const cocos2d::Vec2& InTarget) const;
+	ECommandType HeadFor(const model::Vec2f& InTarget) const;
 	void TryToShoot(float InDelta);
 	void ApplyPendingCommand(float InDelta);
 	bool IsNearCellCenter(float InDelta) const;
 	bool IsMovingVertically() const;
 	void TryToDodge(float InDelta);
-	cocos2d::Vec2 AimPoint(const Tank& InPlayer) const;
+	model::Vec2f AimPoint(const Tank& InPlayer) const;
 	float GetHealthShare() const;
 	void TryToTakeCover();
 	ECommandType FakeTurn(ECommandType InCommand);
 	void UpdateFakeTurn(float InDelta);
 	void ForceCommand(ECommandType InCommand);
 	ECommandType GuardDropMove() const;
-	bool IsGroupPinner(const cocos2d::Vec2& InPlayerPosition) const;
+	bool IsGroupPinner(const model::Vec2f& InPlayerPosition) const;
 
 	Tank& Owner;
 	EAiType Type;

@@ -6,6 +6,9 @@
 
 #include "ui/LayoutWidget.h"
 
+#include "model/Scheduler.h"
+#include "core/GameContext.h"
+
 namespace game
 {
 
@@ -23,7 +26,7 @@ HoverManager::HoverManager()
 
 HoverManager::~HoverManager()
 {
-	cocos2d::Director::getInstance()->getScheduler()->unschedule("hover_refresh", this);
+	GameContext::Get<model::Scheduler>().Cancel(RefreshHandle);
 	if (Listener)
 	{
 		cocos2d::Director::getInstance()->getEventDispatcher()->removeEventListener(Listener);
@@ -33,7 +36,8 @@ HoverManager::~HoverManager()
 
 void HoverManager::Register(view::cocos::LayoutWidget* const InWidget)
 {
-	const auto Found = std::find_if(Entries.begin(), Entries.end(), [InWidget](const Entry& InEntry) { return InEntry.Widget == InWidget; });
+	const auto Found = std::find_if(Entries.begin(), Entries.end(), [InWidget](const Entry& InEntry)
+		{ return InEntry.Widget == InWidget; });
 	if (Found != Entries.end())
 	{
 		return;
@@ -44,7 +48,8 @@ void HoverManager::Register(view::cocos::LayoutWidget* const InWidget)
 
 void HoverManager::Unregister(view::cocos::LayoutWidget* const InWidget)
 {
-	const auto Found = std::find_if(Entries.begin(), Entries.end(), [InWidget](const Entry& InEntry) { return InEntry.Widget == InWidget; });
+	const auto Found = std::find_if(Entries.begin(), Entries.end(), [InWidget](const Entry& InEntry)
+		{ return InEntry.Widget == InWidget; });
 	if (Found == Entries.end())
 	{
 		return;
@@ -93,7 +98,8 @@ bool HoverManager::IsReachable(const cocos2d::Node* const InWidget) const
 
 view::cocos::LayoutWidget* HoverManager::WidgetOf(const int InId) const
 {
-	const auto Found = std::find_if(Entries.begin(), Entries.end(), [InId](const Entry& InEntry) { return InEntry.Id == InId; });
+	const auto Found = std::find_if(Entries.begin(), Entries.end(), [InId](const Entry& InEntry)
+		{ return InEntry.Id == InId; });
 	return Found == Entries.end() ? nullptr : Found->Widget;
 }
 
@@ -111,12 +117,11 @@ void HoverManager::RefreshNextFrame()
 		return;
 	}
 	bRefreshQueued = true;
-	// A rebuilt panel appears under a motionless pointer, so no mouse move would hover it.
-	cocos2d::Director::getInstance()->getScheduler()->schedule([this](float)
-	{
+	RefreshHandle = GameContext::Get<model::Scheduler>().NextFrame([this]()
+		{
 		bRefreshQueued = false;
-		Refresh();
-	}, this, 0.0f, 0, 0.0f, false, "hover_refresh");
+		RefreshHandle = model::FScheduleHandle{};
+		Refresh(); });
 }
 
 void HoverManager::Refresh()

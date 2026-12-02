@@ -11,6 +11,7 @@
 #include "ports/IInputSource.h"
 #include "services/ResourceManager.h"
 #include "templates/TContainers.h"
+#include "InputTypes.h"
 
 namespace game
 {

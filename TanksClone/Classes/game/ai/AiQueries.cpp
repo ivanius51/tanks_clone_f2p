@@ -11,6 +11,7 @@
 #include "model/GridPath.h"
 #include "model/Random.h"
 #include "templates/TContainers.h"
+#include "ui/CocosConvert.h"
 
 namespace game
 {
@@ -39,8 +40,8 @@ GameObject* AiQueries::FindBreakableAhead(const Tank& InOwner, const float InRan
 	{
 		return nullptr;
 	}
-	const cocos2d::Vec2 From = InOwner.GetPositionVec2();
-	const cocos2d::Vec2& Direction = InOwner.GetDirection();
+	const model::Vec2f From = InOwner.GetPosition();
+	const model::Vec2f Direction = InOwner.GetDirection();
 	const float HalfWidth = TileSize * 0.4f;
 	GameObject* Nearest = nullptr;
 	float NearestDistance = InRange;
@@ -56,9 +57,9 @@ GameObject* AiQueries::FindBreakableAhead(const Tank& InOwner, const float InRan
 		{
 			return false;
 		}
-		const cocos2d::Vec2 Delta = InObject->GetPositionVec2() - From;
-		const float Along = Delta.dot(Direction);
-		if (Along > 0.0f && Along < NearestDistance && std::fabs(Delta.cross(Direction)) < HalfWidth)
+		const model::Vec2f Delta = InObject->GetPosition() - From;
+		const float Along = Delta.Dot(Direction);
+		if (Along > 0.0f && Along < NearestDistance && std::fabs(Delta.Cross(Direction)) < HalfWidth)
 		{
 			NearestDistance = Along;
 			Nearest = InObject.Get();
@@ -67,31 +68,36 @@ GameObject* AiQueries::FindBreakableAhead(const Tank& InOwner, const float InRan
 	return Nearest && Nearest->IsDestroyable() ? Nearest : nullptr;
 }
 
-ECommandType AiQueries::MoveAlongPath(const Tank& InOwner, const cocos2d::Vec2& InTarget, const int InBreakCost)
+ECommandType AiQueries::MoveAlongPath(const Tank& InOwner, const cocos2d::Vec2& InTarget, int InBreakCost)
+{
+	return AiQueries::MoveAlongPath(InOwner, view::cocos::FromCocos(InTarget), InBreakCost);
+}
+
+ECommandType AiQueries::MoveAlongPath(const Tank& InOwner, const model::Vec2f& InTarget, const int InBreakCost)
 {
 	if (!InOwner.GetVisual())
 	{
 		return ECommandType::Undefined;
 	}
-	const auto CellOf = [](const cocos2d::Vec2& InPoint)
+	const auto CellOf = [](const model::Vec2f& InPoint)
 	{
-		return model::GridCell{ static_cast<int>(std::floor(InPoint.x / TileSize)), static_cast<int>(std::floor(InPoint.y / TileSize)) };
+		return model::GridCell{ static_cast<int>(std::floor(InPoint.X / TileSize)), static_cast<int>(std::floor(InPoint.Y / TileSize)) };
 	};
-	const cocos2d::Rect& Bounds = InOwner.GetBounds();
-	model::GridPath Grid(static_cast<int>(Bounds.size.width / TileSize), static_cast<int>(Bounds.size.height / TileSize));
+	const model::RectF Bounds = InOwner.GetBounds();
+	model::GridPath Grid(static_cast<int>(Bounds.Size.X / TileSize), static_cast<int>(Bounds.Size.Y / TileSize));
 	GameContext::Get<ObjectsFactory>().ForEachObject<Wall>([&Grid, &CellOf](Wall& InObject)
 		{
 		if (InObject.GetVisual() && !InObject.IsDestroying() && !InObject.IsPassable())
 		{
-			Grid.Set(CellOf(InObject.GetPositionVec2()), InObject.IsDestroyable() ? model::CellPass::Breakable : model::CellPass::Blocked);
+			Grid.Set(CellOf(InObject.GetPosition()), InObject.IsDestroyable() ? model::CellPass::Breakable : model::CellPass::Blocked);
 		} });
-	const model::GridCell From = CellOf(InOwner.GetPositionVec2());
+	const model::GridCell From = CellOf(InOwner.GetPosition());
 	const TArray<model::GridCell> Path = Grid.Find(From, CellOf(InTarget), InBreakCost);
 	if (Path.IsEmpty())
 	{
 		return ECommandType::Undefined;
 	}
-	return MoveAlongMajorAxis(cocos2d::Vec2(static_cast<float>(Path.Front().X - From.X), static_cast<float>(Path.Front().Y - From.Y)));
+	return MoveAlongMajorAxis(model::Vec2f(static_cast<float>(Path.Front().X - From.X), static_cast<float>(Path.Front().Y - From.Y)));
 }
 
 Tank* AiQueries::FindPlayer()
@@ -123,23 +129,29 @@ Wall* AiQueries::FindBase()
 	return Found.Get();
 }
 
-Tank* AiQueries::FindNearestEnemy(const cocos2d::Vec2& InFrom)
+Tank* AiQueries::FindNearestEnemy(const model::Vec2f& InFrom)
 {
 	Tank* Nearest = nullptr;
 	float BestDistance = 0.0f;
 	GameContext::Get<ObjectsFactory>().ForEachObject<Tank>([&](Tank& InTank)
-		{
+	{
 		if (InTank.GetTeam() != ETeam::Enemy || InTank.IsDestroying() || !InTank.GetVisual())
 		{
 			return;
 		}
-		const float Distance = InTank.GetPositionVec2().distance(InFrom);
+		const float Distance = InTank.GetPosition().DistanceTo(InFrom);
 		if (!Nearest || Distance < BestDistance)
 		{
 			Nearest = &InTank;
 			BestDistance = Distance;
-		} });
+		} 
+	});
 	return Nearest;
+}
+
+Tank* AiQueries::FindNearestEnemy(const cocos2d::Vec2& InFrom)
+{
+	return AiQueries::FindNearestEnemy(view::cocos::FromCocos(InFrom));
 }
 
 ECommandType AiQueries::RandomMove()
@@ -149,14 +161,24 @@ ECommandType AiQueries::RandomMove()
 	return static_cast<ECommandType>(model::GameRandom().Int(First, Last));
 }
 
+ECommandType AiQueries::MoveAlongMajorAxis(const model::Vec2f& InDelta)
+{
+	return std::fabs(InDelta.X) > std::fabs(InDelta.Y) ? MoveHorizontal(InDelta.X) : MoveVertical(InDelta.Y);
+}
+
 ECommandType AiQueries::MoveAlongMajorAxis(const cocos2d::Vec2& InDelta)
 {
-	return std::fabs(InDelta.x) > std::fabs(InDelta.y) ? MoveHorizontal(InDelta.x) : MoveVertical(InDelta.y);
+	return MoveAlongMajorAxis(view::cocos::FromCocos(InDelta));
+}
+
+ECommandType AiQueries::MoveAlongMinorAxis(const model::Vec2f& InDelta)
+{
+	return std::fabs(InDelta.X) < std::fabs(InDelta.Y) ? MoveHorizontal(InDelta.X) : MoveVertical(InDelta.Y);
 }
 
 ECommandType AiQueries::MoveAlongMinorAxis(const cocos2d::Vec2& InDelta)
 {
-	return std::fabs(InDelta.x) < std::fabs(InDelta.y) ? MoveHorizontal(InDelta.x) : MoveVertical(InDelta.y);
+	return MoveAlongMinorAxis(view::cocos::FromCocos(InDelta));
 }
 
 } // namespace game

@@ -27,6 +27,7 @@ public:
 	Handle At(double InTime, Callback InCallback);
 	Handle After(float InDelay, Callback InCallback);
 	Handle Schedule(float InDelay, Callback InCallback);
+	Handle NextFrame(Callback InCallback);
 	bool Cancel(Handle InHandle);
 	void Clear();
 

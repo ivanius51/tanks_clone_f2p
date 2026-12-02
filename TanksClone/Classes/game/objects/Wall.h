@@ -8,6 +8,7 @@
 #include "model/TileMergeSettings.h"
 #include "model/GridBody.h"
 #include "templates/TContainers.h"
+#include "model/MathTypes.h"
 
 namespace game::view::cocos
 {
@@ -34,10 +35,12 @@ public:
 	model::MergeMaterial GetMergeMaterial() const { return MergeMaterial; }
 	void SetMergeView(view::cocos::TileMergeView* InView);
 
-	bool Blocks(const cocos2d::Rect& InRect) const override;
-	bool SweepHit(const cocos2d::Vec2& InFrom, const cocos2d::Vec2& InTo, const cocos2d::Vec2& InHalf, float& OutFraction) const override;
+	bool Blocks(const cocos2d::Rect& InRect) const;
+	bool Blocks(const model::RectF& InRect) const override;
+    bool SweepHit(const cocos2d::Vec2& InFrom, const cocos2d::Vec2& InTo, const cocos2d::Vec2& InHalf, float& OutFraction) const;
+	bool SweepHit(const model::Vec2f& InFrom, const model::Vec2f& InTo, const model::Vec2f& InHalf, float& OutFraction) const override;
 
-	int Chip(const cocos2d::Rect& InArea, model::HitSide InSide, int InDepth, int InDamage, bool bInBreaksStone);
+	int Chip(const model::RectF& InArea, model::HitSide InSide, int InDepth, int InDamage, bool bInBreaksStone);
 
 	const model::CellGrid& GetMask() const;
 	bool IsBase() const;

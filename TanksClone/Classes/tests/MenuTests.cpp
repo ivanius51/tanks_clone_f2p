@@ -1211,14 +1211,14 @@ namespace tests
 			Add("Game: Esc pauses the level", [](TestContext&)
 				{ PressKey(cocos2d::EventKeyboard::KeyCode::KEY_ESCAPE); }, []()
 				{ return cocos2d::Director::getInstance()->isPaused() && HasButton("PAUSE_RESUME"); });
-			auto DirectionBefore = std::make_shared<cocos2d::Vec2>();
+			auto DirectionBefore = std::make_shared<model::Vec2f>();
 			Add("Game: while paused, keys do not reach the tank", [DirectionBefore](TestContext& InContext)
 				{
 			auto Player = GameContext::GetPlayer();
 			InContext.Expect(Player != nullptr, "the player's tank is there");
-			*DirectionBefore = Player ? Player->GetDirection() : cocos2d::Vec2::ZERO;
+			*DirectionBefore = Player ? Player->GetDirection() : model::Vec2f();
 			InContext.Expect(GameContext::Get<InputManager>().GetActiveContext() == model::InputContext::Menu, "the menu context is on top of gameplay");
-			const bool bTurnRight = DirectionBefore->x <= 0.5f;
+			const bool bTurnRight = DirectionBefore->X <= 0.5f;
 			PressKey(bTurnRight ? cocos2d::EventKeyboard::KeyCode::KEY_RIGHT_ARROW : cocos2d::EventKeyboard::KeyCode::KEY_LEFT_ARROW); }, []()
 				{ return HasButton("PAUSE_OPTIONS"); });
 			Add("Game: Options open over the paused level", [](TestContext& InContext)

@@ -7,8 +7,8 @@
 
 namespace game
 {
-	class MovableObject;
-	using FMovableHandle = THandle<MovableObject>;
+class MovableObject;
+using FMovableHandle = THandle<MovableObject>;
 
 class MovableObject : public PhysicsObject
 {
@@ -25,7 +25,7 @@ public:
 	float GetTurnSpeed() const;
 	void SetTurnSpeed(float InSpeed);
 
-	const cocos2d::Vec2& GetDirection() const;
+	const model::Vec2f& GetDirection() const;
 	float GetSpeed() const;
 	void SetSpeed(float InSpeed);
 	bool IsRunning() const;
@@ -35,6 +35,7 @@ public:
 	void OnCommandReceived(const GameCommand& InCommand) override;
 
 	bool CanMoveTo(const cocos2d::Vec2& InPosition) const;
+	bool CanMoveTo(const model::Vec2f& InPosition) const;
 
 protected:
 	virtual bool IsBlockedByGround(const cocos2d::Vec2& InPosition) const;
@@ -77,6 +78,6 @@ private:
 	float TurnRadius = 0.0f;
 	model::ArcTurn Arc;
 
-	cocos2d::Vec2 Direction = cocos2d::Vec2(0.0f, 1.0f);
+	model::Vec2f Direction = model::Vec2f(0.0f, 1.0f);
 };
 } // namespace game

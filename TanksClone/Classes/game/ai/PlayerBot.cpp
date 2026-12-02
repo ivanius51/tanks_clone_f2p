@@ -5,6 +5,7 @@
 #include "game/ai/AiQueries.h"
 #include "game/ai/AiSettingsLoader.h"
 #include "game/objects/Tank.h"
+#include "ui/CocosConvert.h"
 
 namespace game
 {
@@ -69,13 +70,13 @@ void PlayerBot::ShootWhenLinedUp(Tank& InPlayer)
 	{
 		return;
 	}
-	const cocos2d::Vec2 Delta = PositionOf(*Enemy) - PositionOf(InPlayer);
-	const cocos2d::Vec2& Direction = InPlayer.GetDirection();
-	if (Delta.dot(Direction) > 0.0f && std::fabs(Delta.cross(Direction)) < Settings.GetAimTolerance())
+	const auto Delta = Enemy->GetPosition() - InPlayer.GetPosition();
+	const auto& Direction = InPlayer.GetDirection();
+	if (Delta.Dot(Direction) > 0.0f && std::fabs(Delta.Cross(Direction)) < Settings.GetAimTolerance())
 	{
 		InPlayer.Shoot();
 	}
-	if (Delta.length() < Settings.GetAbilityRange())
+	if (Delta.Length() < Settings.GetAbilityRange())
 	{
 		InPlayer.UseSecondaryAbility();
 	}
@@ -124,7 +125,7 @@ void PlayerBot::Think()
 		return;
 	}
 
-	const Tank* Enemy = AiQueries::FindNearestEnemy(PositionOf(*Player));
+	const Tank* Enemy = AiQueries::FindNearestEnemy(Player->GetPosition());
 	const ECommandType Move = Enemy
 								  ? ChooseMoveTowards(*Player, PositionOf(*Enemy) - PositionOf(*Player))
 								  : ChooseMoveWithoutEnemies(*Player);
@@ -134,7 +135,7 @@ void PlayerBot::Think()
 ECommandType PlayerBot::ChooseMoveWithoutEnemies(const Tank& InPlayer) const
 {
 	// Back off towards the home row, so the bot never sits on a spawn point (an occupied spawn point sends nobody).
-	const bool bAtHome = !InPlayer.HasBounds() || PositionOf(InPlayer).y < InPlayer.GetBounds().getMinY() + Settings.GetHomeHeight();
+	const bool bAtHome = !InPlayer.HasBounds() || InPlayer.GetPosition().Y < InPlayer.GetBounds().GetMinY() + Settings.GetHomeHeight();
 	return bAtHome || InPlayer.IsBlocked() ? ECommandType::Stop : ECommandType::MoveBack;
 }
 
@@ -153,8 +154,8 @@ ECommandType PlayerBot::ChooseMoveTowards(const Tank& InPlayer, const cocos2d::V
 		return AiQueries::MoveAlongMinorAxis(InDelta);
 	}
 
-	const cocos2d::Vec2 Wanted = AxisTowards(InDelta, bLinedUpVertically);
-	const bool bFacesEnemy = InPlayer.GetDirection().dot(Wanted) > Settings.GetFacingAlignment();
+	const auto Wanted = view::cocos::FromCocos(AxisTowards(InDelta, bLinedUpVertically));
+	const bool bFacesEnemy = InPlayer.GetDirection().Dot(Wanted) > Settings.GetFacingAlignment();
 	if (bFacesEnemy && InDelta.length() < Settings.GetHoldDistance())
 	{
 		return ECommandType::Stop;

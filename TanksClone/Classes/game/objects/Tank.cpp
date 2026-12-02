@@ -476,7 +476,7 @@ bool Tank::SpawnVolley(const WeaponDef& InWeapon)
 {
 	RevealTimer = ConcealRevealTime;
 	auto CurrentVisualNode = GetVisualNode();
-	const cocos2d::Vec2& CurrentDirection = GetDirection();
+	const cocos2d::Vec2& CurrentDirection = view::cocos::ToCocos(GetDirection());
 	const float Side = InWeapon.bDropsBehind ? -1.0f : 1.0f;
 	const cocos2d::Vec2 Muzzle = CurrentVisualNode->getPosition() + CurrentDirection * (MuzzleDistance * Side);
 	const float Facing = std::atan2(CurrentDirection.x, CurrentDirection.y) * RadiansToDegrees;
@@ -545,22 +545,23 @@ bool Tank::FireExtra(const WeaponDef& InWeapon)
 
 float Tank::FindFoeAhead() const
 {
-	const cocos2d::Vec2 Origin = GetPositionVec2();
-	const cocos2d::Vec2& Ahead = GetDirection();
+	const auto Origin = GetPosition();
+	const auto Ahead = GetDirection();
 	float Nearest = 0.0f;
 	GameContext::Get<ObjectsFactory>().ForEachObject<Tank>([&](Tank& InOther)
-		{
+	{
 		if (&InOther == this || InOther.IsDestroying() || !InOther.GetVisual()
 			|| InOther.GetTeam() == GetTeam() || InOther.GetTeam() == ETeam::Neutral)
 		{
 			return;
 		}
-		const cocos2d::Vec2 Offset = InOther.GetPositionVec2() - Origin;
-		const float Along = Offset.dot(Ahead);
-		if (Along > 0.0f && std::fabs(Offset.cross(Ahead)) <= TileSize && (Nearest <= 0.0f || Along < Nearest))
+		const auto Offset = InOther.GetPosition() - Origin;
+		const float Along = Offset.Dot(Ahead);
+		if (Along > 0.0f && std::fabs(Offset.Cross(Ahead)) <= TileSize && (Nearest <= 0.0f || Along < Nearest))
 		{
 			Nearest = Along;
-		} });
+		} 
+	});
 	return Nearest;
 }
 
@@ -828,7 +829,7 @@ void Tank::ApplyDamage(const int InDamage, const ETeam InSource)
 
 void Tank::ApplyDamageFrom(const int InDamage, const ETeam InSource, const cocos2d::Vec2& InShotDirection)
 {
-	const model::ShotSide Side = model::ShotSideClassifier::Classify({ GetDirection().x, GetDirection().y }, { InShotDirection.x, InShotDirection.y });
+	const model::ShotSide Side = model::ShotSideClassifier::Classify(GetDirection(), { InShotDirection.x, InShotDirection.y });
 	if (Side == model::ShotSide::Front && bFrontalShield && InDamage > 0)
 	{
 		GameContext::Get<AudioManager>().Play(ArmorSound);

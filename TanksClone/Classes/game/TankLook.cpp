@@ -26,6 +26,7 @@
 #include "services/ResourceManager.h"
 #include "templates/TContainers.h"
 #include "ui/RenderOrder.h"
+#include "ui/CocosConvert.h"
 
 namespace game
 {
@@ -315,8 +316,8 @@ void TankLook::UpdateImmobile(Tank& InTank, cocos2d::Node& InTankNode)
 	}
 	ImmobileTimer.Start(Now, Settings.ImmobileInterval);
 	bImmobileLeft = !bImmobileLeft;
-	const cocos2d::Vec2 Facing = InTank.GetDirection();
-	const cocos2d::Vec2 Outward = bImmobileLeft ? cocos2d::Vec2(-Facing.y, Facing.x) : cocos2d::Vec2(Facing.y, -Facing.x);
+	const auto Facing = InTank.GetDirection();
+	const cocos2d::Vec2 Outward = bImmobileLeft ? cocos2d::Vec2(-Facing.Y, Facing.X) : cocos2d::Vec2(Facing.Y, -Facing.X);
 	const float Half = InTankNode.getContentSize().width * InTankNode.getScaleX() * 0.5f;
 	effects::Play(Settings.ImmobileEffect, InTankNode.getParent(), InTankNode.getPosition() + Outward * Half, -Outward);
 }
@@ -645,7 +646,7 @@ void TankLook::UpdateDust(Tank& InTank, cocos2d::Node& InTankNode)
 	}
 	DustTimer.Start(Now, Settings.DustInterval);
 	const float Behind = InTankNode.getContentSize().height * InTankNode.getScaleY() * Settings.DustOffset;
-	effects::Play(Settings.DustEffect, InTankNode.getParent(), InTankNode.getPosition() - InTank.GetDirection() * Behind);
+	effects::Play(Settings.DustEffect, InTankNode.getParent(), InTankNode.getPosition() - view::cocos::ToCocos(InTank.GetDirection()) * Behind);
 }
 
 void TankLook::UpdateCracks(cocos2d::Node& InTankNode, const float InHealthShare)
@@ -681,7 +682,7 @@ void TankLook::AddHit(Tank& InTank, const cocos2d::Vec2& InShotDirection)
 		return;
 	}
 	const cocos2d::Size TankSize = TankNode->getContentSize();
-	const model::HitFace Face = model::ShotSideClassifier::ClassifyFace({ InTank.GetDirection().x, InTank.GetDirection().y }, { InShotDirection.x, InShotDirection.y });
+	const model::HitFace Face = model::ShotSideClassifier::ClassifyFace(InTank.GetDirection(), { InShotDirection.x, InShotDirection.y });
 	// The sprite is drawn facing up: the front is +Y in its own space, whatever the tank's rotation.
 	cocos2d::Vec2 Normal(0.0f, 1.0f);
 	switch (Face)

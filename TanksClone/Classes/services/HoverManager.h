@@ -3,6 +3,7 @@
 
 #include "model/HoverBook.h"
 #include "templates/TContainers.h"
+#include "model/Scheduler.h"
 
 namespace cocos2d
 {
@@ -14,7 +15,7 @@ namespace game
 {
 namespace view::cocos
 {
-class LayoutWidget;
+	class LayoutWidget;
 }
 
 /**
@@ -59,5 +60,6 @@ private:
 	float PointerY = -1.0e9f;
 	int HoveredId = model::HoverBook::NoWidget;
 	bool bRefreshQueued = false;
+	model::Scheduler::Handle RefreshHandle;
 };
 } // namespace game
