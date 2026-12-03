@@ -32,6 +32,11 @@ void GameObject::Configure(const JsonValue::Object& InData)
 		}
 	}
 
+	if (const JsonValue* const SizeTilesValue = InData.Find("size_tiles"); SizeTilesValue && SizeTilesValue->IsNumber())
+	{
+		SizeTiles = SizeTilesValue->AsFloat();
+	}
+
 	if (const JsonValue* const HealthValue = InData.Find("health"))
 	{
 		SetMaxHealth(HealthValue->AsInt());
@@ -55,6 +60,20 @@ void GameObject::Configure(const JsonValue::Object& InData)
 	{
 		SetTeam(ParseTeam(*TeamValue));
 	}
+}
+
+Vec2f GameObject::GetDisplaySize(const float InTileSize) const
+{
+	return SizeTiles > 0.0f ? Vec2f(SizeTiles * InTileSize, SizeTiles * InTileSize) : Vec2f(Size.X * Scale.X, Size.Y * Scale.Y);
+}
+
+Vec2f GameObject::ComputeFitScale(const Vec2f& InContent, const float InTileSize) const
+{
+	if (SizeTiles <= 0.0f || InContent.X <= 0.0f || InContent.Y <= 0.0f)
+	{
+		return Scale;
+	}
+	return Vec2f(SizeTiles * InTileSize / InContent.X, SizeTiles * InTileSize / InContent.Y);
 }
 
 FPersistentString GameObject::GetHitEffect() const
