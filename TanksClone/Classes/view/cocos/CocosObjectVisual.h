@@ -2,6 +2,7 @@
 
 #include "model/base/Scheduler.h"
 #include "ports/IObjectVisual.h"
+#include "view/cocos/VehicleView.h"
 
 namespace cocos2d
 {
@@ -44,6 +45,7 @@ public:
 
 private:
 	cocos2d::Node* Node = nullptr;
+	VehicleView Vehicle;
 	TFunction<void()> OnDetached;
 };
 } // namespace game::view::cocos

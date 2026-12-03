@@ -42,7 +42,13 @@ public:
 	{
 		if (Attachment* const Existing = FindMutable(InAttachment.Id))
 		{
+			const bool bSame = Existing->Kind == InAttachment.Kind && Existing->Socket == InAttachment.Socket
+				&& Existing->Param == InAttachment.Param && Existing->Variant == InAttachment.Variant && Existing->bActive == InAttachment.bActive;
 			*Existing = InAttachment;
+			if (bSame)
+			{
+				return;
+			}
 		}
 		else
 		{
@@ -71,7 +77,7 @@ public:
 		}
 	}
 
-	/** A one-off reaction (a shield flash on a hit); it changes no state. */
+	/** A one-off reaction (a shield flash on a hit) or a per-frame refresh (shadow, light); it changes no state. */
 	void Pulse(const std::string& InId)
 	{
 		Notify(InId, EChange::Pulse);

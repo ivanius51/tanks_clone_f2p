@@ -2,7 +2,6 @@
 
 #include <memory>
 
-#include "view/cocos/VehicleView.h"
 #include <string_view>
 
 #include "game/fx/TankLook.h"
@@ -125,7 +124,6 @@ private:
 
 	bool Build() override;
 	void ShowWeaponTurret();
-	view::cocos::VehicleView View;
 	void UpdatePhases();
 	void StartPhase(const TankPhaseDef& InPhase);
 	void AddAbility(const AbilityDef& InDef);

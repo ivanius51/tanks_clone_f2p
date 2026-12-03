@@ -226,6 +226,8 @@ void Vehicle::RefreshStats()
 		Ammo = std::min(Ammo, GetMaxAmmo());
 	}
 	GetAttachments().Add({ "shield", "shield", "center", "", "", Buffs.IsInvulnerable() });
+	GetAttachments().Add({ "shadow", "shadow", "center", "", "", true });
+	GetAttachments().Add({ "light", "light", "center", "", "", true });
 }
 
 // A translucent bubble around the tank while it is invulnerable.
@@ -776,7 +778,7 @@ void Vehicle::UpdateConcealment(const float InDelta)
 void Vehicle::Update(const float InDelta)
 {
 	MovableObject::Update(InDelta);
-	View.UpdateBodyShadow(GetVisualNode(), GetPositionVec2());
+	GetAttachments().Pulse("shadow");
 	if (cocos2d::Node* const Visual = GetVisualNode(); Visual && Visual->getChildByName(TurretLayerName))
 	{
 		cocos2d::Sprite& Hull = *static_cast<cocos2d::Sprite*>(Visual);
@@ -789,7 +791,7 @@ void Vehicle::Update(const float InDelta)
 		{
 			GetTilt().Clear(Hull);
 		}
-		View.UpdateLight(Hull);
+		GetAttachments().Pulse("light");
 	}
 	UpdateGround();
 	UpdateConcealment(InDelta);
@@ -899,7 +901,7 @@ void Vehicle::OnBlocked()
 
 void Vehicle::OnKilled()
 {
-	View.RemoveBodyShadow();
+	GetAttachments().SetActive("shadow", false);
 	if (auto CurrentVisualNode = GetVisualNode())
 	{
 		PlayExplosion(GetPosition(), true);

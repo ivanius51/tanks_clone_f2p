@@ -152,7 +152,7 @@ void CocosObjectVisual::PlayExplosion(const model::Vec2f& InPosition, const bool
 
 void CocosObjectVisual::ApplyAttachment(const model::Attachment& InAttachment, const model::AttachmentSet::EChange InChange)
 {
-	VehicleView View;
+	VehicleView& View = Vehicle;
 	if (InAttachment.Kind == "shield")
 	{
 		if (InChange == model::AttachmentSet::EChange::Pulse)
@@ -162,6 +162,30 @@ void CocosObjectVisual::ApplyAttachment(const model::Attachment& InAttachment, c
 		else
 		{
 			View.SetShield(Node, InAttachment.bActive);
+		}
+	}
+	else if (InAttachment.Kind == "shadow")
+	{
+		if (InAttachment.bActive && Node)
+		{
+			if (InChange == model::AttachmentSet::EChange::Pulse)
+			{
+				View.UpdateBodyShadow(Node, Node->getPosition());
+			}
+		}
+		else
+		{
+			View.RemoveBodyShadow();
+		}
+	}
+	else if (InAttachment.Kind == "light")
+	{
+		if (InAttachment.bActive && InChange == model::AttachmentSet::EChange::Pulse && Node)
+		{
+			if (auto* const Hull = CheckedCast<cocos2d::Sprite>(Node))
+			{
+				View.UpdateLight(*Hull);
+			}
 		}
 	}
 	else if (InAttachment.Kind == "turret")
