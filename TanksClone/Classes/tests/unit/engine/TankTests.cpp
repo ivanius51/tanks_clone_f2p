@@ -194,14 +194,14 @@ void AddTankTests(TestSuite& InSuite)
 						{
 							return;
 						}
-						const cocos2d::Vec2 Spot = Victim->GetPositionVec2();
+						const cocos2d::Vec2 Spot = view::cocos::ToCocos(Victim->GetPosition());
 						auto& Factory = GameContext::Get<ObjectsFactory>();
 						auto FindWreck = [&Factory, Spot]()
 							{
 								Wall* Found = nullptr;
 								Factory.ForEachObject<Wall>([&Found, Spot](Wall& InWall)
 									{
-										if (!InWall.IsDestroying() && InWall.GetVisual() && InWall.GetPositionVec2().distance(Spot) < 1.0f)
+										if (!InWall.IsDestroying() && InWall.GetVisual() && view::cocos::ToCocos(InWall.GetPosition()).distance(Spot) < 1.0f)
 										{
 											Found = &InWall;
 										}
@@ -269,13 +269,13 @@ void AddTankTests(TestSuite& InSuite)
 						{
 							return;
 						}
-						const cocos2d::Vec2 Spot = Victim->GetPositionVec2();
+						const cocos2d::Vec2 Spot = view::cocos::ToCocos(Victim->GetPosition());
 						Victim->ApplyDamage(Victim->GetHealth() + Victim->GetMaxHealth(), ETeam::Player);
 						InContext.ExpectEqual(Victim->GetLastOverkill(), Victim->GetMaxHealth(), "overkill is the damage past zero");
 						Wall* Wreck = nullptr;
 						GameContext::Get<ObjectsFactory>().ForEachObject<Wall>([&Wreck, Spot](Wall& InWall)
 							{
-								if (!InWall.IsDestroying() && InWall.GetVisual() && InWall.GetPositionVec2().distance(Spot) < 1.0f)
+								if (!InWall.IsDestroying() && InWall.GetVisual() && view::cocos::ToCocos(InWall.GetPosition()).distance(Spot) < 1.0f)
 								{
 									Wreck = &InWall;
 								}
@@ -308,7 +308,7 @@ void AddTankTests(TestSuite& InSuite)
 							return;
 						}
 						bool bKilled = false;
-						CurrentTank->SetOnKilledCallback([&bKilled](GameObject&) { bKilled = true; });
+						CurrentTank->SetOnKilledCallback([&bKilled](GameObjectState&) { bKilled = true; });
 						CurrentTank->ApplyDamage(CurrentTank->GetMaxHealth() + 10, ETeam::Player);
 						InContext.Expect(bKilled, "the kill callback fired");
 						InContext.Expect(CurrentTank->IsDestroying(), "the tank is being removed");

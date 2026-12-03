@@ -92,6 +92,11 @@ struct WidgetChildDef
 	model::Easing AnimEase = model::Easing::Linear;
 	WidgetGlyph Glyph = WidgetGlyph::ChevronLeft;
 	float BorderWidth = 0.0f;
+	bool bDashed = false;
+	float GridStep = 0.0f;
+	int GridMajorEvery = 0;
+	ColorRef GridColor;
+	ColorRef GridMajorColor;
 	bool bShrinkToFit = false;
 	float MaxWidth = 0.0f;
 	float MinScale = 0.0f;

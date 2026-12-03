@@ -7,5 +7,5 @@ class GameObjectState;
 
 namespace game
 {
-class GameObject;
-}
+using viewmodel::GameObjectState;
+} // namespace game

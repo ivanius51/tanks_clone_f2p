@@ -14,6 +14,7 @@
 #include "core/GameContext.h"
 #include "core/ResourceIds.h"
 #include "game/fx/GroundShadow.h"
+#include "view/cocos/CocosObjectVisual.h"
 #include "view/cocos/NodeFactory.h"
 #include "game/objects/Pickup.h"
 #include "game/objects/Bullet.h"
@@ -28,6 +29,11 @@
 
 namespace game
 {
+namespace
+{
+constexpr std::size_t MaxPooledNodes = 128;
+}
+
 
 namespace
 {
@@ -114,6 +120,18 @@ FGameObjectHandle ObjectsFactory::CreateFromConfig(const std::string_view InConf
 	return Result;
 }
 
+cocos2d::Node* ObjectsFactory::FindNode(const GameObjectState& InObject) const
+{
+	const auto Found = Nodes.find(&InObject);
+	return Found != Nodes.end() && InObject.GetVisual() ? Found->second : nullptr;
+}
+
+FGameObjectHandle ObjectsFactory::CreateBeside(const std::string_view InConfigId, const GameObjectState& InSibling, const model::JsonValue::Object& InOverrides)
+{
+	cocos2d::Node* const SiblingNode = FindNode(InSibling);
+	return CreateFromConfig(InConfigId, SiblingNode ? SiblingNode->getParent() : nullptr, InOverrides);
+}
+
 FGameObjectHandle ObjectsFactory::Create(const EObjectType InType, const model::JsonValue::Object& InData, cocos2d::Node* const InParent)
 {
 	if (!InParent)
@@ -123,12 +141,6 @@ FGameObjectHandle ObjectsFactory::Create(const EObjectType InType, const model::
 
 	const model::JsonValue* const NodeType = InData.Find("node_type");
 	if (!NodeType)
-	{
-		return nullptr;
-	}
-
-	cocos2d::Node* CurrentVisualNode = view::cocos::CreateNode(ParseNodeType(*NodeType), InData, InParent);
-	if (!CurrentVisualNode)
 	{
 		return nullptr;
 	}
@@ -143,7 +155,15 @@ FGameObjectHandle ObjectsFactory::Create(const EObjectType InType, const model::
 	}
 	case EObjectType::Bullet:
 	{
-		Object = Bullet::Create();
+		if (!ObjectPool.IsEmpty())
+		{
+			Object = ObjectPool.Back();
+			ObjectPool.PopBack();
+		}
+		else
+		{
+			Object = Bullet::Create();
+		}
 		break;
 	}
 	case EObjectType::Wall:
@@ -162,20 +182,49 @@ FGameObjectHandle ObjectsFactory::Create(const EObjectType InType, const model::
 
 	if (!Object)
 	{
-		CurrentVisualNode->removeFromParent();
 		return nullptr;
 	}
 
-	// Every object is built without a view; the node of its config becomes the view here.
+	// The object is built and configured first and knows nothing of a view; the node of its config becomes the view here.
 	Object->Configure(InData);
-	Object->SetVisualNode(CurrentVisualNode);
+	cocos2d::Node* CurrentVisualNode = nullptr;
+	if (IsPooledType(InType) && !NodePool.IsEmpty())
+	{
+		cocos2d::Node* const Pooled = NodePool.Back();
+		NodePool.PopBack();
+		CurrentVisualNode = view::cocos::ReuseNode(*Pooled, ParseNodeType(*NodeType), InData, InParent);
+		Pooled->release();
+	}
+	else
+	{
+		CurrentVisualNode = view::cocos::CreateNode(ParseNodeType(*NodeType), InData, InParent);
+	}
+	if (!CurrentVisualNode)
+	{
+		Object->Destroy();
+		return nullptr;
+	}
+	auto NodeVisual = MakeUnique<view::cocos::CocosObjectVisual>();
+	NodeVisual->Attach(CurrentVisualNode);
+	Object->AdoptVisual(std::move(NodeVisual));
+	Object->FitVisualToConfiguredSize(TileSize);
+	Nodes[Object.Get()] = CurrentVisualNode;
+	if (Wall* const CreatedWall = ObjectCast<Wall>(Object.Get()))
+	{
+		CreatedWall->BindView(CurrentVisualNode);
+	}
+	if (Vehicle* const CreatedVehicle = ObjectCast<Vehicle>(Object.Get()))
+	{
+		CreatedVehicle->BindView(CurrentVisualNode);
+	}
 	view::cocos::DecorateNode(InType, InData, ParseNodeType(*NodeType), *CurrentVisualNode);
 
 	if (const model::JsonValue* const Name = InData.Find("name"))
 	{
 		Object->SetName(Name->AsString());
 	}
-	Object->SetOnDestroyCallback([this](GameObject* const InObject)
+	Object->SetDestroyOnDetach(true);
+	Object->SetOnDestroyCallback([this](GameObjectState* const InObject)
 		{ OnObjectDestroy(InObject); });
 
 	Objects[InType].EmplaceBack(Object);
@@ -250,11 +299,46 @@ FGameObjectHandle ObjectsFactory::FindObjectIf(const TFunctionRef<bool(const FGa
 	return nullptr;
 }
 
-void ObjectsFactory::OnObjectDestroy(GameObject* const InObject)
+ObjectsFactory::~ObjectsFactory()
 {
+	ClearPool();
+}
+
+bool ObjectsFactory::IsPooledType(const EObjectType InType)
+{
+	return InType == EObjectType::Bullet;
+}
+
+void ObjectsFactory::ClearPool()
+{
+	ObjectPool.Clear();
+	for (cocos2d::Node* const Pooled : NodePool)
+	{
+		Pooled->release();
+	}
+	NodePool.Clear();
+}
+
+void ObjectsFactory::OnObjectDestroy(GameObjectState* const InObject)
+{
+	// The node is still alive here (the deferred removal holds it); keep it for the next object of its kind.
+	const auto FoundNode = Nodes.find(InObject);
+	if (FoundNode != Nodes.end() && IsPooledType(InObject->GetType()) && NodePool.Size() < MaxPooledNodes)
+	{
+		FoundNode->second->retain();
+		NodePool.PushBack(FoundNode->second);
+	}
+	Nodes.erase(InObject);
+	const FGameObjectHandle Self(InObject);
 	TArray<FGameObjectHandle>& CurrentObjects = Objects[InObject->GetType()];
 	CurrentObjects.RemoveIf([InObject](const FGameObjectHandle& InItem)
 		{ return InItem.Get() == InObject; });
+	if (IsPooledType(InObject->GetType()) && ObjectPool.Size() < MaxPooledNodes)
+	{
+		// Reinitialized now: its bodies leave the physics world as they did when the object was deleted.
+		Self->Reinit();
+		ObjectPool.PushBack(Self);
+	}
 }
 
 void ObjectsFactory::UpdateAll(const float InDelta)

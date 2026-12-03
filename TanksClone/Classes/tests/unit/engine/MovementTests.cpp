@@ -255,12 +255,12 @@ void AddMovementTests(TestSuite& InSuite)
 						}
 						CurrentTank->OnCommandReceived(GameCommand(ECommandType::MoveRight));
 						Advance(0.3f);
-						const float StartX = CurrentTank->GetPositionVec2().x;
+						const float StartX = view::cocos::ToCocos(CurrentTank->GetPosition()).x;
 
 						CurrentTank->OnCommandReceived(GameCommand(ECommandType::MoveForward));
 						Advance(1.0f);
-						InContext.ExpectNear(CurrentTank->GetPositionVec2().x, StartX, 0.01f, "the same column after the turn and a second of driving");
-						InContext.Expect(CurrentTank->GetPositionVec2().y > TileSize * 5.5f, "it drove ahead");
+						InContext.ExpectNear(view::cocos::ToCocos(CurrentTank->GetPosition()).x, StartX, 0.01f, "the same column after the turn and a second of driving");
+						InContext.Expect(view::cocos::ToCocos(CurrentTank->GetPosition()).y > TileSize * 5.5f, "it drove ahead");
 						CurrentTank->OnCommandReceived(GameCommand(ECommandType::Stop)); });
 
 	// Stone at columns 3 and 5 of row 6 leaves a one-tile gap at column 4; the tank comes from below.
@@ -277,7 +277,7 @@ void AddMovementTests(TestSuite& InSuite)
 		CurrentTank->OnCommandReceived(GameCommand(ECommandType::MoveForward));
 		Advance(1.5f);
 		CurrentTank->OnCommandReceived(GameCommand(ECommandType::Stop));
-		return CurrentTank->GetPositionVec2().y;
+		return view::cocos::ToCocos(CurrentTank->GetPosition()).y;
 	};
 
 	InSuite.Add("Movement: a tank catching the corner of a gap slides into it", [GapTest](TestContext& InContext)

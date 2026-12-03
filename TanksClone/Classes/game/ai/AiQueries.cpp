@@ -78,7 +78,7 @@ bool AiQueries::IsShieldedAhead(const Vehicle& InOwner, const float InDistance)
 	return !(Bullet.IsObject() && Bullet.GetMembers().Find("breaks_stone") && Bullet.GetMembers().Find("breaks_stone")->AsBool(false));
 }
 
-GameObject* AiQueries::FindBreakableAhead(const Vehicle& InOwner, const float InRange)
+GameObjectState* AiQueries::FindBreakableAhead(const Vehicle& InOwner, const float InRange)
 {
 	if (!InOwner.GetVisual())
 	{
@@ -87,7 +87,7 @@ GameObject* AiQueries::FindBreakableAhead(const Vehicle& InOwner, const float In
 	const model::Vec2f From = InOwner.GetPosition();
 	const model::Vec2f Direction = InOwner.GetDirection();
 	const float HalfWidth = TileSize * 0.4f;
-	GameObject* Nearest = nullptr;
+	GameObjectState* Nearest = nullptr;
 	float NearestDistance = InRange;
 	GameContext::Get<ObjectsFactory>().FindObjectIf([&](const FGameObjectHandle& InObject)
 		{
@@ -219,7 +219,7 @@ Vehicle* AiQueries::FindVisiblePlayer(const Vehicle& InObserver)
 	{
 		return Player;
 	}
-	const float Distance = Player->GetPositionVec2().distance(InObserver.GetPositionVec2());
+	const float Distance = view::cocos::ToCocos(Player->GetPosition()).distance(view::cocos::ToCocos(InObserver.GetPosition()));
 	return Distance <= Player->GetConcealSightTiles() * TileSize ? Player : nullptr;
 }
 

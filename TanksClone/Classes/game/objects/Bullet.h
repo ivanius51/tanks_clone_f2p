@@ -25,10 +25,12 @@ public:
 	static FBulletHandle Create();
 
 	void Configure(const model::JsonValue::Object& InData) override;
+	void Reinit() override;
 	cocos2d::Vec2 GetVelocity() const;
 
 protected:
 	void Update(float InDelta) override;
+	void OnDestroying() override;
 
 private:
 	Bullet() = default;

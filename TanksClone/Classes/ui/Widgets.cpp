@@ -770,6 +770,11 @@ void ButtonList::AddButton(Button* const InButton)
 	}
 }
 
+void ButtonList::SetDefault(const int InIndex)
+{
+	Select(InIndex);
+}
+
 void ButtonList::LayoutVertically(const cocos2d::Vec2& InCenter, const float InSpacing)
 {
 	if (Buttons.IsEmpty())
@@ -1035,6 +1040,35 @@ bool Overlay::InitLayer()
 	return true;
 }
 
+namespace
+{
+	void ApplyEntryLook(Button& InButton, const MenuEntry& InEntry)
+	{
+		if (!InEntry.Item || InEntry.Adjust)
+		{
+			return;
+		}
+		InButton.SetStyle(InEntry.Item->Style);
+		InButton.SetEnabled(InEntry.bEnabled);
+	}
+
+	void SelectOrCancel(cocos2d::Node& InOwner, ButtonList& InList, const MenuEntry& InEntry, const int InIndex, const TFunction<void(), UiCallbackInlineSize>& InAction)
+	{
+		if (!InEntry.Item)
+		{
+			return;
+		}
+		if (InEntry.Item->bDefault)
+		{
+			InList.SetDefault(InIndex);
+		}
+		if (InEntry.Item->bCancel)
+		{
+			AddBackKeyHandler(&InOwner, InAction, true);
+		}
+	}
+}
+
 bool Overlay::init(const std::string& InTitle, const std::string& InMessage, const TArray<ButtonSpec>& InButtons, const float InButtonHeight, const std::string_view InWidgetId, const TArray<MenuEntry>* const InEntries)
 {
 	if (!InitLayer())
@@ -1070,8 +1104,17 @@ bool Overlay::init(const std::string& InTitle, const std::string& InMessage, con
 			CurrentButton->SetControl(Button::ControlFromKind(Entry.Item->Kind), Entry.bChecked);
 			CurrentButton->SetAdjust(Entry.Adjust);
 		}
+		const bool bHasEntry = InEntries && ButtonIndex < InEntries->Size();
+		if (bHasEntry)
+		{
+			ApplyEntryLook(*CurrentButton, (*InEntries)[ButtonIndex]);
+		}
 		Column->AppendNode(CurrentButton);
 		List->AddButton(CurrentButton);
+		if (bHasEntry)
+		{
+			SelectOrCancel(*this, *List, (*InEntries)[ButtonIndex], static_cast<int>(ButtonIndex), Spec.second);
+		}
 	}
 	Panel->setPosition(DesignWidth / 2, DesignHeight / 2);
 	addChild(Panel);

@@ -1,4 +1,6 @@
 #include "tests/Galleries.h"
+#include "ui/CocosConvert.h"
+#include "tests/NodeOf.h"
 
 #include <algorithm>
 #include <cmath>
@@ -288,7 +290,7 @@ namespace tests
 						continue;
 					}
 					const bool bOverkill = (*Round + Row / InGallery.Layout.StepTiles) % 2 == 1;
-					Victim->GetVisualNode()->runAction(cocos2d::Sequence::create(cocos2d::DelayTime::create(InGallery.WreckDelay),
+					tests::NodeOf(*Victim)->runAction(cocos2d::Sequence::create(cocos2d::DelayTime::create(InGallery.WreckDelay),
 						cocos2d::CallFunc::create([Victim, bOverkill]()
 							{
 						Victim->SetHealth(1);
@@ -360,11 +362,11 @@ namespace tests
 			{
 				Player = &InTank;
 			} });
-			if (!Player || !Player->GetVisual() || !Player->GetVisualNode()->getParent())
+			if (!Player || !Player->GetVisual() || !tests::NodeOf(*Player)->getParent())
 			{
 				return;
 			}
-			const GalleryBuilder Builder(*Player->GetVisualNode()->getParent(), Player->GetPositionVec2() - FindPlayerTile(InLevel));
+			const GalleryBuilder Builder(*tests::NodeOf(*Player)->getParent(), view::cocos::ToCocos(Player->GetPosition()) - FindPlayerTile(InLevel));
 			AddStates(InGallery, Builder);
 			if (InGallery.bAllEnemies)
 			{

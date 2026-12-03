@@ -1,4 +1,5 @@
 #include "tests/unit/engine/UnitTestHelpers.h"
+#include "tests/NodeOf.h"
 
 #include <algorithm>
 
@@ -106,7 +107,7 @@ void CheckChippedWallCells(TestContext& InContext)
 	}
 	const model::RectF Box = CurrentWall->GetCollisionRect();
 	CurrentWall->Chip(model::RectF(Box.GetMinX(), Box.GetMinY() - 2.0f, TileSize, 3.0f), model::HitSide::Bottom, 2, 2, false);
-	auto* const Visual = static_cast<cocos2d::Sprite*>(CurrentWall->GetVisualNode());
+	auto* const Visual = static_cast<cocos2d::Sprite*>(tests::NodeOf(*CurrentWall));
 	const cocos2d::Size Content = Visual->getContentSize();
 	int Standing = 0;
 	int Inside = 0;

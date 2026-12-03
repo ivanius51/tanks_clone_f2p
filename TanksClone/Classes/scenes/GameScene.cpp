@@ -1,4 +1,5 @@
 #include "scenes/GameScene.h"
+#include "ui/CocosConvert.h"
 
 #include <algorithm>
 #include <cmath>
@@ -134,6 +135,7 @@ namespace
 	constexpr float AiDebugPanelX = 0.01f;
 	constexpr float AiDebugPanelY = 0.8f;
 	constexpr float AiBotPanelY = 0.45f;
+	constexpr float CullMarginTiles = 2.0f;
 	constexpr int ZHud = 50;
 	constexpr int ZOverlay = 100;
 
@@ -581,10 +583,10 @@ bool GameScene::BuildStep()
 	{
 	case model::TileRole::Wall:
 	{
-		GameObject* const Wall = SpawnWall(Config, Position);
+		GameObjectState* const Wall = SpawnWall(Config, Position);
 		if (Wall && Entry->bIsBase)
 		{
-			Wall->SetOnKilledCallback([this](GameObject&)
+			Wall->SetOnKilledCallback([this](GameObjectState&)
 				{
 							LoseReasonKey = "RESULT_BASE_LOST";
 							Finish(false, ResultDelayLose); });
@@ -652,7 +654,7 @@ void GameScene::SpawnObject(const model::ResourceId& InConfig, const cocos2d::Ve
 	GameContext::Get<ObjectsFactory>().CreateFromConfig(ConfigPath(InConfig), World, PositionOverride(InPosition));
 }
 
-GameObject* GameScene::SpawnWall(const model::ResourceId& InConfig, const cocos2d::Vec2& InPosition)
+GameObjectState* GameScene::SpawnWall(const model::ResourceId& InConfig, const cocos2d::Vec2& InPosition)
 {
 	const std::string_view Path = ConfigPath(InConfig);
 	const model::IConfigNode& ConfigData = GameContext::Get<ConfigReader>().GetConfig(Path);
@@ -661,7 +663,7 @@ GameObject* GameScene::SpawnWall(const model::ResourceId& InConfig, const cocos2
 	{
 		Overrides.InsertOrAssign("texture_path", model::JsonValue(ResourceManifest::GetTilesetFrame(Tileset, ConfigData.GetValueOr("texture_path", ""))));
 	}
-	GameObject* const Created = GameContext::Get<ObjectsFactory>().CreateFromConfig(Path, World, Overrides).Get();
+	GameObjectState* const Created = GameContext::Get<ObjectsFactory>().CreateFromConfig(Path, World, Overrides).Get();
 	Wall* const CreatedWall = ObjectCast<Wall>(Created);
 	if (CreatedWall && CreatedWall->HasMergeMaterial() && WallMerge)
 	{
@@ -1204,7 +1206,7 @@ void GameScene::SpawnPlayer(const cocos2d::Vec2& InPosition)
 		}
 	}
 	PlayerHealth = NewPlayer->GetHealth();
-	NewPlayer->SetOnKilledCallback([this](GameObject&)
+	NewPlayer->SetOnKilledCallback([this](GameObjectState&)
 		{
 				Player = nullptr;
 				OnPlayerKilled(); });
@@ -1263,7 +1265,7 @@ void GameScene::UpdateCamera(const float InDelta)
 {
 	if (Player && Player->GetVisual())
 	{
-		const cocos2d::Vec2 Position = Player->GetPositionVec2();
+		const cocos2d::Vec2 Position = view::cocos::ToCocos(Player->GetPosition());
 		CameraFocus = { Position.x, Position.y };
 	}
 	// The view is the playfield widened to the window's visible width, so a wide window shows map, not empty margins.
@@ -1286,6 +1288,25 @@ void GameScene::UpdateCamera(const float InDelta)
 	PlayArea->setScale(Scale);
 	PlayArea->setPosition(ViewLeft + Offset.X, Offset.Y);
 	PlayClip->setClippingEnabled(true);
+	CullObjects(model::MapCamera::ComputeWorldView(Offset, Scale, ViewSize));
+}
+
+void GameScene::CullObjects(const model::RectF& InView)
+{
+	// A margin keeps shadows, bullets and effects that reach into the view from being cut off.
+	const float Margin = TileSize * CullMarginTiles;
+	const model::RectF View(InView.Origin.X - Margin, InView.Origin.Y - Margin, InView.Size.X + Margin * 2.0f, InView.Size.Y + Margin * 2.0f);
+	GameContext::Get<ObjectsFactory>().ForEachObject(EObjectType::Undefined, [&View](const FGameObjectHandle& InObject)
+		{
+		if (!InObject || InObject->IsDestroying() || !InObject->GetVisual())
+		{
+			return;
+		}
+		const model::Vec2f Position = InObject->GetPosition();
+		const model::Vec2f Half = InObject->GetVisualSize() * InObject->GetVisualScale().X * 0.5f;
+		const bool bSeen = Position.X + Half.X >= View.Origin.X && Position.X - Half.X <= View.Origin.X + View.Size.X
+			&& Position.Y + Half.Y >= View.Origin.Y && Position.Y - Half.Y <= View.Origin.Y + View.Size.Y;
+		InObject->SetCulled(!bSeen); });
 }
 
 void GameScene::UpdateAiDebug()
@@ -1331,7 +1352,7 @@ void GameScene::UpdateAiDebug()
 						}
 					}
 					Panel += "\n";
-					CurrentLabel->setPosition(InTank.GetPositionVec2() + cocos2d::Vec2(0.0f, TileSize * 0.75f));
+					CurrentLabel->setPosition(view::cocos::ToCocos(InTank.GetPosition()) + cocos2d::Vec2(0.0f, TileSize * 0.75f));
 					CurrentLabel->setVisible(true); });
 	}
 	for (size_t Index = Used; Index < AiDebugLabels.Size(); ++Index)
@@ -1383,10 +1404,10 @@ void GameScene::DrawBotDebug(std::string& InOutPanel)
 		AiDebugDraw->drawSolidRect(Corner, Corner + cocos2d::Vec2(TileSize, TileSize), Fill);
 	}
 	// What the physics sees: the solid cells of the walls around the player.
-	const cocos2d::Vec2 Here = Player->GetPositionVec2();
+	const cocos2d::Vec2 Here = view::cocos::ToCocos(Player->GetPosition());
 	GameContext::Get<ObjectsFactory>().ForEachObject<Wall>([&](Wall& InWall)
 		{
-		if (!InWall.GetVisual() || InWall.IsDestroying() || InWall.GetPositionVec2().distance(Here) > TileSize * 3.5f)
+		if (!InWall.GetVisual() || InWall.IsDestroying() || view::cocos::ToCocos(InWall.GetPosition()).distance(Here) > TileSize * 3.5f)
 		{
 			return;
 		}
@@ -1424,7 +1445,7 @@ void GameScene::DrawBotDebug(std::string& InOutPanel)
 	}
 }
 
-void GameScene::OnEnemyKilled(GameObject& InEnemy, const bool bInCountsForWin)
+void GameScene::OnEnemyKilled(GameObjectState& InEnemy, const bool bInCountsForWin)
 {
 	if (bFinished)
 	{
@@ -1474,7 +1495,7 @@ void GameScene::SetUpEnemy(Vehicle& InEnemy, const bool bInCountsForWin)
 	{
 		InEnemy.GetAi()->ApplyFeatures(Level.AiFeatures);
 	}
-	InEnemy.SetOnKilledCallback([this, bInCountsForWin](GameObject& InObject)
+	InEnemy.SetOnKilledCallback([this, bInCountsForWin](GameObjectState& InObject)
 		{ OnEnemyKilled(InObject, bInCountsForWin); });
 	InEnemy.SetOnPhaseCallback([this](Vehicle& InBoss, const TankPhaseDef& InPhase)
 		{
@@ -1501,7 +1522,7 @@ void GameScene::SpawnSplitParts(const Vehicle& InEnemy)
 	}
 	DroneBay Bay;
 	Bay.Config = std::string(InEnemy.GetSplitInto().View());
-	Bay.Position = InEnemy.GetPositionVec2();
+	Bay.Position = view::cocos::ToCocos(InEnemy.GetPosition());
 	Bay.Back = cocos2d::Vec2(-InEnemy.GetDirection().X, -InEnemy.GetDirection().Y);
 	Bay.Remaining = InEnemy.GetSplitCount();
 	DroneBays.PushBack(Bay);
@@ -1516,7 +1537,7 @@ void GameScene::UpdateDroneBays(const float InDelta)
 		DroneBay& Bay = DroneBays[Index];
 		Bay.Waited += InDelta;
 		// The next part waits until the last one has left the doorway.
-		if (Bay.Last && !Bay.Last->IsDestroying() && Bay.Last->GetPositionVec2().distance(Bay.Position) < TileSize * (LaunchOffsetTiles + 1.0f) && Bay.Waited < MaxWaitSeconds)
+		if (Bay.Last && !Bay.Last->IsDestroying() && view::cocos::ToCocos(Bay.Last->GetPosition()).distance(Bay.Position) < TileSize * (LaunchOffsetTiles + 1.0f) && Bay.Waited < MaxWaitSeconds)
 		{
 			continue;
 		}
@@ -1557,7 +1578,7 @@ void GameScene::SpawnBeside(const Vehicle& InEnemy, const std::string_view InCon
 	{
 		return;
 	}
-	const cocos2d::Vec2 Center = InEnemy.GetPositionVec2();
+	const cocos2d::Vec2 Center = view::cocos::ToCocos(InEnemy.GetPosition());
 	const cocos2d::Vec2 Side(InEnemy.GetDirection().Y, -InEnemy.GetDirection().X);
 	const float Spacing = TileSize * InSpacingTiles;
 	for (int Index = 0; Index < InCount; ++Index)
@@ -1595,7 +1616,7 @@ void GameScene::DropPickup(const Vehicle& InEnemy)
 		return;
 	}
 	++Session.Drops;
-	SpawnPickup(config_refs::ResolveName(*Pickup).View(), InEnemy.GetPositionVec2());
+	SpawnPickup(config_refs::ResolveName(*Pickup).View(), view::cocos::ToCocos(InEnemy.GetPosition()));
 }
 
 void GameScene::SpawnCrate(const cocos2d::Vec2& InPosition, const std::string_view InContents)
@@ -1605,12 +1626,12 @@ void GameScene::SpawnCrate(const cocos2d::Vec2& InPosition, const std::string_vi
 	{
 		Overrides.InsertOrAssign("contents", model::JsonValue(std::string(InContents)));
 	}
-	auto Crate = GameContext::Get<ObjectsFactory>().CreateFromConfig<GameObject>(ConfigPath(ids::configs::Crate), World, Overrides);
+	auto Crate = GameContext::Get<ObjectsFactory>().CreateFromConfig<GameObjectState>(ConfigPath(ids::configs::Crate), World, Overrides);
 	if (!Crate)
 	{
 		return;
 	}
-	Crate->SetOnKilledCallback([this, InPosition](GameObject& InCrate)
+	Crate->SetOnKilledCallback([this, InPosition](GameObjectState& InCrate)
 		{
 				const Wall* const Box = ObjectCast<Wall>(&InCrate);
 				if (!Box)

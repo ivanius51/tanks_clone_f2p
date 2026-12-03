@@ -204,6 +204,11 @@ namespace
 		InNode.TryRead("anim_easing", Child.AnimEase);
 		InNode.TryRead("glyph", Child.Glyph);
 		InNode.TryRead("border_width", Child.BorderWidth);
+		InNode.TryRead("dashed", Child.bDashed);
+		InNode.TryRead("grid_step", Child.GridStep);
+		InNode.TryRead("grid_major_every", Child.GridMajorEvery);
+		InNode.TryRead("grid_color", Child.GridColor);
+		InNode.TryRead("grid_major_color", Child.GridMajorColor);
 		InNode.TryRead("shrink", Child.bShrinkToFit);
 		InNode.TryRead("max_width", Child.MaxWidth);
 		InNode.TryRead("min_scale", Child.MinScale);
@@ -361,6 +366,11 @@ model::JsonValue WidgetChildDef::ToConfig() const
 		Out["glyph"] = model::JsonValue(std::string(NameOf(Glyph)));
 	}
 	PutNumber("border_width", BorderWidth, Default.BorderWidth);
+	PutFlag("dashed", bDashed, Default.bDashed);
+	PutNumber("grid_step", GridStep, Default.GridStep);
+	PutNumber("grid_major_every", static_cast<float>(GridMajorEvery), static_cast<float>(Default.GridMajorEvery));
+	PutColor(Out, "grid_color", GridColor);
+	PutColor(Out, "grid_major_color", GridMajorColor);
 	PutFlag("shrink", bShrinkToFit, Default.bShrinkToFit);
 	PutNumber("max_width", MaxWidth, Default.MaxWidth);
 	PutNumber("min_scale", MinScale, Default.MinScale);

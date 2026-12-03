@@ -64,38 +64,6 @@
 		"ring_gap": 3,
 		"ring_segment_gap": 0.25,
 		"focus_width": 3,
-		"background_color": [
-			12,
-			35,
-			64
-		],
-		"grid_color": [
-			22,
-			58,
-			98
-		],
-		"grid_major_color": [
-			32,
-			82,
-			134
-		],
-		"grid_step": 24,
-		"grid_major_every": 5,
-		"panel_color": [
-			10,
-			29,
-			54
-		],
-		"edge_color": [
-			95,
-			180,
-			238
-		],
-		"box_color": [
-			13,
-			42,
-			76
-		],
 		"ring_empty": [
 			42,
 			68,
@@ -109,24 +77,6 @@
 		"turret_point": [
 			359,
 			565
-		],
-		"views": [
-			{
-				"frame": "blueprint_top",
-				"center": [
-					390,
-					565
-				],
-				"width": 500
-			},
-			{
-				"frame": "blueprint_side",
-				"center": [
-					390,
-					262
-				],
-				"width": 500
-			}
 		],
 		"branches": [
 			{
@@ -295,26 +245,10 @@
 				]
 			}
 		],
-		"box_origin": [
-			640,
-			440
-		],
-		"box_size": [
-			116,
-			404
-		],
 		"weapons_open_seconds": 0.3,
 		"weapons_stagger_seconds": 0.03
 	},
 	"loading": {
-		"title_font_size": 84,
-		"status_font_size": 24,
-		"title_offset_y": 40,
-		"status_offset_y": -50,
-		"bar_offset_y": -100,
-		"bar_width": 480,
-		"bar_height": 16,
-		"bar_border": 2,
 		"min_show_time": 0.6,
 		"start_delay": 0.05
 	}

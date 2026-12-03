@@ -702,13 +702,17 @@ void AddTurnHeadlessTests(TestSuite& InSuite)
 						InContext.Expect(FPersistentString::GetStringCount() <= Before + 1, "repeated ids from data never grow the pool");
 						InContext.Expect(Ids[0] == Ids[2] && Ids[1] == Probe, "equal texts compare as equal ids"); });
 
-	InSuite.Add("Model GameObject: damage, healing and destruction stay engine independent", [](TestContext& InContext)
+	InSuite.Add("Model GameObjectState: damage, healing and destruction stay engine independent", [](TestContext& InContext)
 		{
 						model::GameObject Object;
 						const model::JsonValue Config = model::JsonValue::Parse(R"({"health":5,"destroyable":true,"position":[32,64],"rotation":90,"scale":2.5})");
 						Object.Configure(Config.GetMembers());
 						InContext.Expect(Object.GetScale().X == 2.5f && Object.GetScale().Y == 2.5f, "configuration sets the scale without any view");
 
+						const model::JsonValue Fitted = model::JsonValue::Parse(R"({"size_tiles":1.0})");
+						model::GameObject Wall;
+						Wall.Configure(Fitted.GetMembers());
+						InContext.Expect(Wall.GetDisplaySize(64.0f).X == 64.0f && Wall.ComputeFitScale({ 32.0f, 128.0f }, 64.0f).X == 2.0f && Wall.ComputeFitScale({ 32.0f, 128.0f }, 64.0f).Y == 0.5f, "a configured size in tiles fits any content to the square, without a view");
 						InContext.ExpectEqual(Object.GetHealth(), 5, "configuration initializes health");
 						InContext.Expect(Object.GetPosition().X == 32.0f && Object.GetPosition().Y == 64.0f && Object.GetRotation() == 90.0f, "configuration places the object without any view");
 						InContext.Expect(Object.ApplyDamage(3, ETeam::Enemy) == model::GameObject::EDamageResult::Damaged, "non-lethal damage is applied");

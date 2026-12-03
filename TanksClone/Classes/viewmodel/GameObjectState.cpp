@@ -22,6 +22,23 @@ void GameObjectState::Configure(const model::JsonValue::Object& InData)
 	Model.Configure(InData);
 }
 
+void GameObjectState::Reinit()
+{
+	if (Visual)
+	{
+		SetVisual(nullptr);
+	}
+	OwnedVisual.Reset();
+	Model = model::GameObject();
+	Attachments = model::AttachmentSet();
+	OnDestroyCallback = nullptr;
+	OnKilledCallback = nullptr;
+	bDestroyOnDetach = false;
+	bUpdating = false;
+	LastUpdateTime = 0.0f;
+	Build();
+}
+
 int GameObjectState::GetHealth() const
 {
 	return Model.GetHealth();
@@ -256,6 +273,13 @@ void GameObjectState::SetVisual(ports::IObjectVisual* const InVisual)
 	}
 }
 
+void GameObjectState::AdoptVisual(TUniquePtr<ports::IObjectVisual> InVisual)
+{
+	ports::IObjectVisual* const Raw = InVisual.Get();
+	SetVisual(Raw);
+	OwnedVisual = std::move(InVisual);
+}
+
 model::Vec2f GameObjectState::GetPosition() const
 {
 	return Model.GetPosition();
@@ -315,6 +339,17 @@ void GameObjectState::SetVisualScale(const float InScale)
 	}
 }
 
+void GameObjectState::FitVisualToConfiguredSize(const float InTileSize)
+{
+	if (!Visual || Model.GetSizeTiles() <= 0.0f)
+	{
+		return;
+	}
+	const model::Vec2f Fit = Model.ComputeFitScale(Visual->GetSize(), InTileSize);
+	Visual->SetScaleXY(Fit);
+	Model.SetScale(Fit);
+}
+
 void GameObjectState::SetVisualAnimationSpeed(const std::string_view InLayer, const float InSpeed) const
 {
 	if (Visual)
@@ -328,6 +363,22 @@ void GameObjectState::SetVisualVisible(const bool bInVisible) const
 	if (Visual)
 	{
 		Visual->SetVisible(bInVisible);
+	}
+}
+
+void GameObjectState::ScheduleVisualRepeating(const std::string_view InKey, const float InInterval, const TFunction<void()>& InAction) const
+{
+	if (Visual)
+	{
+		Visual->ScheduleRepeating(InKey, InInterval, InAction);
+	}
+}
+
+void GameObjectState::SetCulled(const bool bInCulled) const
+{
+	if (Visual)
+	{
+		Visual->SetCulled(bInCulled);
 	}
 }
 
@@ -377,6 +428,13 @@ void GameObjectState::OnVisualDetached()
 		return;
 	}
 
+	// Gameplay objects live on the heap and are dropped by the factory's lists while this runs; a bare state may sit on the stack.
+	THandle<GameObjectState> SelfGuard;
+	if (bDestroyOnDetach)
+	{
+		SelfGuard = THandle<GameObjectState>(this);
+	}
+
 	ports::IObjectVisual* const DetachedVisual = Visual;
 	Visual = nullptr;
 	DetachedVisual->UnscheduleUpdate();
@@ -385,6 +443,10 @@ void GameObjectState::OnVisualDetached()
 	{
 		OnDestroy();
 	}
+	else if (bDestroyOnDetach)
+	{
+		Destroy();
+	}
 }
 
 GameObjectState::~GameObjectState()
@@ -392,7 +454,7 @@ GameObjectState::~GameObjectState()
 	StopUpdating();
 	if (Visual)
 	{
-		Visual->UnscheduleUpdate();
+		SetVisual(nullptr);
 	}
 }
 
@@ -413,8 +475,22 @@ void GameObjectState::OnKilled()
 {
 }
 
+void GameObjectState::SetOnDestroyCallback(const TFunction<void(GameObjectState*)>& InOnDestroyCallback)
+{
+	OnDestroyCallback = InOnDestroyCallback;
+}
+
+void GameObjectState::SetOnKilledCallback(const TFunction<void(GameObjectState&)>& InOnKilledCallback)
+{
+	OnKilledCallback = InOnKilledCallback;
+}
+
 void GameObjectState::NotifyKilled()
 {
+	if (OnKilledCallback)
+	{
+		OnKilledCallback(*this);
+	}
 }
 
 void GameObjectState::OnDestroying()
@@ -426,6 +502,13 @@ void GameObjectState::OnDestroy()
 	if (Visual)
 	{
 		Visual->UnscheduleUpdate();
+	}
+
+	auto CurrentCallback = std::move(OnDestroyCallback);
+	OnDestroyCallback = nullptr;
+	if (CurrentCallback)
+	{
+		CurrentCallback(this);
 	}
 }
 

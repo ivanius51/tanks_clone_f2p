@@ -83,9 +83,34 @@ float CocosObjectVisual::GetRotation() const
 
 void CocosObjectVisual::SetVisible(const bool bInVisible)
 {
+	bWantedVisible = bInVisible;
 	if (Node)
 	{
-		Node->setVisible(bInVisible);
+		Node->setVisible(bInVisible && !bCulled);
+	}
+}
+
+void CocosObjectVisual::ScheduleRepeating(const std::string_view InKey, const float InInterval, const TFunction<void()>& InAction)
+{
+	if (Node)
+	{
+		Node->schedule([InAction](float)
+			{ InAction(); }, InInterval, std::string(InKey));
+	}
+}
+
+void CocosObjectVisual::SetCulled(const bool bInCulled)
+{
+	if (bCulled == bInCulled)
+	{
+		return;
+	}
+	bCulled = bInCulled;
+	if (Node)
+	{
+		// Leaving the view remembers what the node showed; coming back restores it (others may have toggled it meanwhile).
+		bWantedVisible = bInCulled ? Node->isVisible() : bWantedVisible;
+		Node->setVisible(bWantedVisible && !bCulled);
 	}
 }
 
@@ -125,6 +150,14 @@ void CocosObjectVisual::SetScale(const float InScale)
 	if (Node)
 	{
 		Node->setScale(InScale);
+	}
+}
+
+void CocosObjectVisual::SetScaleXY(const model::Vec2f& InScale)
+{
+	if (Node)
+	{
+		Node->setScale(InScale.X, InScale.Y);
 	}
 }
 

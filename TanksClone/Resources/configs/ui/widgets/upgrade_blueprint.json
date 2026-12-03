@@ -1,0 +1,13 @@
+{
+	"layout": "anchor",
+	"size": [1024, 864],
+	"children": [
+		{ "id": "paper", "type": "rect", "size": [3040, 3264], "anchor": [0, 0.5], "pivot": [1, 0.5], "offset": [760, 0], "fill": [12, 35, 64], "grid_step": 24, "grid_major_every": 5, "grid_color": [22, 58, 98], "grid_major_color": [32, 82, 134] },
+		{ "id": "panel", "type": "rect", "size": [3040, 3264], "anchor": [0, 0.5], "pivot": [0, 0.5], "offset": [760, 0], "fill": [10, 29, 54] },
+		{ "id": "edge", "type": "rect", "size": [1, 3264], "anchor": [0, 0.5], "pivot": [0.5, 0.5], "offset": [760, 0], "fill": [95, 180, 238] },
+		{ "id": "top_view", "type": "icon", "frame": "blueprint_top", "size": [500, 600], "anchor": [0, 0], "pivot": [0.5, 0.5], "offset": [390, 565] },
+		{ "id": "side_view", "type": "icon", "frame": "blueprint_side", "size": [500, 600], "anchor": [0, 0], "pivot": [0.5, 0.5], "offset": [390, 262] },
+		{ "id": "box", "type": "rect", "size": [116, 404], "anchor": [0, 0], "pivot": [0, 0], "offset": [640, 440], "fill": [13, 42, 76], "border": [95, 180, 238], "border_width": 2, "dashed": true },
+		{ "id": "box_title", "type": "widget", "widget": "upgrade_box_title", "anchor": [0, 0], "pivot": [0.5, 0.5], "offset": [698, 830] }
+	]
+}

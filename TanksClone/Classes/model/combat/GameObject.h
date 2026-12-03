@@ -52,6 +52,12 @@ public:
 	void SetSize(const Vec2f& InSize) { Size = InSize; }
 	const Vec2f& GetScale() const { return Scale; }
 	void SetScale(const Vec2f& InScale) { Scale = InScale; }
+	/** Side of the square the object is fitted to, in tiles ("size_tiles"); 0 when the content keeps its own size. */
+	float GetSizeTiles() const { return SizeTiles; }
+	/** What the object covers on the map in pixels: the configured square, or the content size times the scale. */
+	Vec2f GetDisplaySize(float InTileSize) const;
+	/** The scale that fits content of InContent pixels into the configured square; the current scale when none is configured. */
+	Vec2f ComputeFitScale(const Vec2f& InContent, float InTileSize) const;
 	float GetRotation() const;
 	void SetRotation(float InRotation);
 
@@ -94,6 +100,7 @@ private:
 	Vec2f Position;
 	float Rotation = 0.0f;
 	Vec2f Size;
+	float SizeTiles = 0.0f;
 	Vec2f Scale = Vec2f(1.0f, 1.0f);
 };
 } // namespace game::model

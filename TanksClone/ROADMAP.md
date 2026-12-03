@@ -59,12 +59,13 @@ The Model owns all state and rules; the engine supplies services through ports (
 
 ### Game objects off the engine node (plan, 2026-11-26)
 
-`GameObject` holds a `cocos2d::Node*`: 161 `GetVisualNode()` uses (~75 read the position, 8 the rotation, 9 the parent or scene); the object dies from the node's exit callback; `ObjectsFactory.cpp` mixes entity creation with ~400 lines of view code; physics uses `cocos2d::Rect`/`Vec2`. Each step green in build and tests:
+`game::GameObject` no longer holds a node (2026-12-03): `ObjectsFactory` builds the object, then the node, and hands a `CocosObjectVisual` to `GameObjectState::AdoptVisual`; gameplay code reads positions from the model and never touches a node. Views are bound by the factory (`WallView`, `TankLook`); bullets are created with `CreateBeside`; tests and view code find a node with `ObjectsFactory::FindNode`; objects outside the camera view are hidden through `IObjectVisual::SetCulled`. Still open:
 
-- ⬜ 1. `GameObject` keeps `model::Vec2f Position` and `float Rotation`; the node mirrors them (replacing `GetVisualNode()->getPosition()` is mechanical).
-- 🔧 2. Visual port: `ports::IObjectVisual` and `CocosObjectVisual` now isolate node ownership and basic transforms from `GameObjectState`; node detachment releases the visual without destroying a live model. Still needed: model transform mirroring, animation operations, a separate `GameObjectView`, and factory ownership migration.
-- ⬜ 3. Physics on model types: `PhysicsObject` and `MovableObject` use `model::RectF`/`Vec2f`.
-- ⬜ 4. Split the factory: the model factory builds the entity from config; a `view::cocos` factory builds node, textures, tracks, animations and attaches the visual; the node stops owning the object's lifetime.
+- ✅ Size and scale from config: the model computes the `size_tiles` fit (`FitVisualToConfiguredSize`) and the visual applies it through `IObjectVisual::SetScaleXY`; the node factory no longer reads `size_tiles`.
+- ✅ Bullet reuse (pool): `ObjectsFactory` keeps destroyed bullets (`Reinit()` on `GameObjectState`, `PhysicsObject`, `Bullet`, run at pool time so their bodies leave the physics world) and their Cocos nodes (`view::cocos::ResetNode`/`ReuseNode`), up to 128 each, for the rest of the session. Open: a unit test for reuse, other poolable types.
+- ⬜ Physics on model types: `PhysicsObject` and `MovableObject` use `model::RectF`/`Vec2f` (partly done: `model::PhysicsObject`, `model::MovableObject` step math).
+- ⬜ Move the remaining node-level view code out of `game/` (`TankLook`, `WallView`, effects, `GroundShadow`) into `view::cocos`; extract `CocosViewFactory` from `ObjectsFactory`.
+- ✅ `game::GameObject` is now an alias of `viewmodel::GameObjectState`: the destroy and kill callbacks, destroy-on-detach and `AdoptVisual` live there; `GetPositionVec2` is gone (use `view::cocos::ToCocos(Object->GetPosition())`). The alias is renamed away (`GameObjectState` everywhere). Open: fold the callbacks into model events.
 
 ### Own base library (`Classes/templates/`)
 

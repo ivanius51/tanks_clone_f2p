@@ -47,16 +47,20 @@ namespace
 
 	void StartEffect(Vehicle& InTank, const TankStateEffect& InEffect, const size_t InIndex)
 	{
-		cocos2d::Node* const Visual = InTank.GetVisualNode();
-		if (!Visual || !Visual->getParent())
+		if (!InTank.HasVisualParent())
 		{
 			return;
 		}
 		const std::string Key = EffectKeyPrefix + std::to_string(InIndex);
-		Visual->schedule([Visual, InEffect](float)
-		{
-			effects::Play(InEffect.Effect, Visual->getParent(), Visual->getPosition() - InEffect.Shot * (TileSize * 0.5f), InEffect.Shot);
-		}, std::max(MinEffectInterval, InEffect.Interval), Key);
+		const THandle<Vehicle> Guard(&InTank);
+		InTank.ScheduleVisualRepeating(Key, std::max(MinEffectInterval, InEffect.Interval), [Guard, InEffect]()
+			{
+				if (Guard && !Guard->IsDestroying())
+				{
+					const model::Vec2f Shot(InEffect.Shot.x, InEffect.Shot.y);
+					Guard->PlayEffect(InEffect.Effect, Guard->GetPosition() - Shot * (TileSize * 0.5f), Shot);
+				}
+			});
 	}
 }
 

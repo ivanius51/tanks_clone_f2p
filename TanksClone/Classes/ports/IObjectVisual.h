@@ -20,6 +20,8 @@ public:
 	virtual void SetRotation(float InRotation) = 0;
 	virtual float GetRotation() const = 0;
 	virtual void SetVisible(bool bInVisible) = 0;
+	/** Hides the visual while the camera does not see it; it comes back as it was. A visual may ignore this. */
+	virtual void SetCulled(bool) {}
 	/** Size of the visible content in pixels before scaling. */
 	virtual model::Vec2f GetSize() const = 0;
 	virtual model::Vec2f GetScale() const = 0;
@@ -27,6 +29,8 @@ public:
 	/** Where a point of the object (a muzzle) shows on screen once the visual is tilted; the point itself when it is not. */
 	virtual model::Vec2f GetScreenPoint(const model::Vec2f& InPoint) const = 0;
 	virtual void SetScale(float InScale) = 0;
+	/** Non-uniform scale, e.g. fitting a texture to a square of tiles. */
+	virtual void SetScaleXY(const model::Vec2f& InScale) { SetScale(InScale.X); }
 	/** Speeds up or slows the frame animation of the visual itself (empty layer) or of a named child layer such as a track. */
 	virtual void SetAnimationSpeed(std::string_view InLayer, float InSpeed) = 0;
 	virtual void SetOpacity(float InOpacity) = 0;
@@ -39,6 +43,8 @@ public:
 	/** Shows, updates or pulses a part fastened to the object; a visual may ignore kinds it cannot draw. */
 	virtual void ApplyAttachment(const model::Attachment& InAttachment, model::AttachmentSet::EChange InChange) = 0;
 	virtual void RemoveFromParentLater() = 0;
+	/** Runs InAction every InInterval seconds for as long as the visual lives; the key names the timer, a second call with it replaces the first. */
+	virtual void ScheduleRepeating(std::string_view, float, const TFunction<void()>&) {}
 	virtual void ScheduleUpdate(const TFunction<void(float)>& InUpdate) = 0;
 	virtual void UnscheduleUpdate() = 0;
 	virtual void SetOnDetached(const TFunction<void()>& InOnDetached) = 0;

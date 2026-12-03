@@ -1,4 +1,5 @@
 ﻿#include "tests/unit/engine/DepthLookTests.h"
+#include "tests/NodeOf.h"
 #include "tests/unit/engine/UnitTestHelpers.h"
 
 #include "ports/ILogSink.h"
@@ -250,7 +251,7 @@ void AddDepthLookTests(TestSuite& InSuite)
 						{
 							return;
 						}
-						const cocos2d::Sprite* const Hull = static_cast<const cocos2d::Sprite*>(CurrentTank->GetVisualNode());
+						const cocos2d::Sprite* const Hull = static_cast<const cocos2d::Sprite*>(tests::NodeOf(*CurrentTank));
 						const cocos2d::Sprite* Shadow = nullptr;
 						for (const cocos2d::Node* const Sibling : Hull->getParent()->getChildren())
 						{
@@ -282,7 +283,7 @@ void AddDepthLookTests(TestSuite& InSuite)
 							ArtStyle = SavedStyle;
 							return;
 						}
-						cocos2d::Sprite* const Hull = static_cast<cocos2d::Sprite*>(CurrentTank->GetVisualNode());
+						cocos2d::Sprite* const Hull = static_cast<cocos2d::Sprite*>(tests::NodeOf(*CurrentTank));
 						cocos2d::Sprite* const Caster = cocos2d::Sprite::createWithSpriteFrame(Hull->getSpriteFrame());
 						constexpr float GroundScale = 2.0f;
 						Caster->setScale(GroundScale);
@@ -331,7 +332,7 @@ void AddDepthLookTests(TestSuite& InSuite)
 						{
 							return;
 						}
-						cocos2d::Sprite* const Hull = static_cast<cocos2d::Sprite*>(CurrentTank->GetVisualNode());
+						cocos2d::Sprite* const Hull = static_cast<cocos2d::Sprite*>(tests::NodeOf(*CurrentTank));
 						ShadowLayer* const Layer = ShadowLayer::Find(*Hull->getParent());
 						InContext.Expect(Layer != nullptr, "the tank's layer gets one shadow layer");
 						if (!Layer)

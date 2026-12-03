@@ -1,4 +1,5 @@
 #include "tests/unit/engine/NewWeaponTests.h"
+#include "tests/NodeOf.h"
 #include "tests/unit/engine/UnitTestHelpers.h"
 
 #include "ports/ILogSink.h"
@@ -193,14 +194,14 @@ void AddNewWeaponTests(TestSuite& InSuite)
 						{
 							return;
 						}
-						InContext.Expect(CurrentTank->GetVisualNode()->getChildByName("turret") != nullptr, "the player tank has a turret layer");
-						if (!CurrentTank->GetVisualNode()->getChildByName("turret"))
+						InContext.Expect(tests::NodeOf(*CurrentTank)->getChildByName("turret") != nullptr, "the player tank has a turret layer");
+						if (!tests::NodeOf(*CurrentTank)->getChildByName("turret"))
 						{
 							return;
 						}
 						const auto TurretFrame = [CurrentTank]()
 							{
-								return static_cast<cocos2d::Sprite*>(CurrentTank->GetVisualNode()->getChildByName("turret"))->getSpriteFrame();
+								return static_cast<cocos2d::Sprite*>(tests::NodeOf(*CurrentTank)->getChildByName("turret"))->getSpriteFrame();
 							};
 						cocos2d::SpriteFrameCache* const FrameCache = cocos2d::SpriteFrameCache::getInstance();
 						const std::string Base = std::string(CurrentTank->GetTexturePath().View()) + "_turret_";
@@ -265,11 +266,11 @@ void AddNewWeaponTests(TestSuite& InSuite)
 							return;
 						}
 						auto Mine = GameContext::Get<ObjectsFactory>().FindObjectIf([](const FGameObjectHandle& InObject) { return InObject->GetType() == EObjectType::Bullet; });
-						const float TankY = CurrentTank->GetPositionVec2().y;
-						InContext.Expect(Mine && Mine->GetPositionVec2().y < TankY, "behind a tank facing up");
-						const float MineY = Mine ? Mine->GetPositionVec2().y : 0.0f;
+						const float TankY = view::cocos::ToCocos(CurrentTank->GetPosition()).y;
+						InContext.Expect(Mine && view::cocos::ToCocos(Mine->GetPosition()).y < TankY, "behind a tank facing up");
+						const float MineY = Mine ? view::cocos::ToCocos(Mine->GetPosition()).y : 0.0f;
 						Advance(0.5f);
-						InContext.Expect(Mine && !Mine->IsDestroying() && std::fabs(Mine->GetPositionVec2().y - MineY) < 0.01f, "still there, not moving"); });
+						InContext.Expect(Mine && !Mine->IsDestroying() && std::fabs(view::cocos::ToCocos(Mine->GetPosition()).y - MineY) < 0.01f, "still there, not moving"); });
 
 	InSuite.Add("Weapons: a ricochet shell bounces off a wall once, then chips it", [](TestContext& InContext)
 		{
@@ -279,7 +280,7 @@ void AddNewWeaponTests(TestSuite& InSuite)
 						{
 							return;
 						}
-						const cocos2d::Vec2 TankAt = CurrentTank->GetPositionVec2();
+						const cocos2d::Vec2 TankAt = view::cocos::ToCocos(CurrentTank->GetPosition());
 						Wall* CurrentWall = CreateWall(InContext, "configs/objects/spawnables/walls/stone.json", TankAt + cocos2d::Vec2(0.0f, TileSize * 2.0f));
 						if (!CurrentWall || !CurrentTank->Fire())
 						{

@@ -150,6 +150,7 @@ public:
 	void LayoutVertically(const cocos2d::Vec2& InCenter, float InSpacing);
 
 	void Select(int InIndex);
+	void SetDefault(int InIndex);
 	int GetSelected() const;
 	void Clear();
 

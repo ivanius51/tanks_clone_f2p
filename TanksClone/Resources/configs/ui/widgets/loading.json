@@ -1,0 +1,11 @@
+{
+	"layout": "column",
+	"size": [640, 0],
+	"gap": 28,
+	"cross_align": "center",
+	"children": [
+		{ "id": "title", "type": "label", "font_size": 84, "decorative": true, "text_color": "accent", "text_key": "GAME_TITLE", "shrink": true },
+		{ "id": "status", "type": "label", "font_size": 24, "text_color": "text_dim", "text_key": "LOADING" },
+		{ "id": "bar", "type": "bar", "size": [480, 16], "back": [0, 0, 0], "fill": [255, 205, 70], "show_if": "has_bar" }
+	]
+}

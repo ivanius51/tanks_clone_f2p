@@ -14,10 +14,15 @@ namespace
 	const cocos2d::Color3B DamagedCellColor(170, 160, 150);
 }
 
-void WallView::Draw(cocos2d::Node* const InNode, const model::CellGrid& InMask, const bool bInMerged, const TArray<model::CellCoord>& InBroken, const model::Vec2f& InHeading)
+void WallView::Bind(cocos2d::Node* const InNode)
+{
+	Bound = InNode;
+}
+
+void WallView::Draw(const model::CellGrid& InMask, const bool bInMerged, const TArray<model::CellCoord>& InBroken, const model::Vec2f& InHeading)
 {
 	Heading = cocos2d::Vec2(InHeading.X, InHeading.Y);
-	auto CurrentSprite = CheckedCast<cocos2d::Sprite>(InNode);
+	auto CurrentSprite = CheckedCast<cocos2d::Sprite>(Bound);
 	if (!CurrentSprite || !CurrentSprite->getTexture())
 	{
 		return;
@@ -155,10 +160,15 @@ void WallView::ThrowBigPiece(cocos2d::Sprite& InCell, const cocos2d::Vec2& InPos
 		nullptr));
 }
 
-void WallView::ThrowAllDebris(cocos2d::Node& InNode)
+void WallView::ThrowAllDebris()
 {
-	while (auto* const Cell = static_cast<cocos2d::Sprite*>(InNode.getChildByTag(CellSpriteTag)))
+	while (Bound)
 	{
+		auto* const Cell = static_cast<cocos2d::Sprite*>(Bound->getChildByTag(CellSpriteTag));
+		if (!Cell)
+		{
+			break;
+		}
 		Cell->setTag(cocos2d::Node::INVALID_TAG);
 		ThrowDebris(*Cell);
 	}

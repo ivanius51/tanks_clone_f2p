@@ -353,13 +353,13 @@ bool Vehicle::SpawnVolley(const WeaponDef& InWeapon)
 	RevealTimer = ConcealRevealTime;
 	const cocos2d::Vec2& CurrentDirection = view::cocos::ToCocos(GetDirection());
 	const float Side = InWeapon.bDropsBehind ? -1.0f : 1.0f;
-	const cocos2d::Vec2 Muzzle = GetPositionVec2() + CurrentDirection * (MuzzleDistance * Side);
+	const cocos2d::Vec2 Muzzle = view::cocos::ToCocos(GetPosition()) + CurrentDirection * (MuzzleDistance * Side);
 	const float Facing = std::atan2(CurrentDirection.x, CurrentDirection.y) * RadiansToDegrees;
 	const int Pellets = std::max(1, InWeapon.Pellets);
 
 	model::JsonValue::Object Overrides;
 	Overrides.InsertOrAssign("position", model::JsonValue(model::Vec2f{ Muzzle.x, Muzzle.y }));
-	Overrides.InsertOrAssign("origin", model::JsonValue(model::Vec2f{ GetPositionVec2().x, GetPositionVec2().y }));
+	Overrides.InsertOrAssign("origin", model::JsonValue(model::Vec2f{ view::cocos::ToCocos(GetPosition()).x, view::cocos::ToCocos(GetPosition()).y }));
 	Overrides.InsertOrAssign("damage", model::JsonValue(GetShotDamage(InWeapon)));
 	Overrides.InsertOrAssign("speed_scale", model::JsonValue(static_cast<double>(BulletSpeedScale)));
 	Overrides.InsertOrAssign("friendly_fire", model::JsonValue(bFriendlyFire));
@@ -377,7 +377,7 @@ bool Vehicle::SpawnVolley(const WeaponDef& InWeapon)
 	{
 		const float Offset = Pellets > 1 ? InWeapon.Spread * (static_cast<float>(Index) / (Pellets - 1) - 0.5f) : 0.0f;
 		Overrides.InsertOrAssign("rotation", model::JsonValue(static_cast<double>(Facing + Offset)));
-		auto CurrentBullet = GameContext::Get<ObjectsFactory>().CreateFromConfig<PhysicsObject>(InWeapon.BulletConfig.View(), GetSpawnParent(), Overrides);
+		auto CurrentBullet = GameContext::Get<ObjectsFactory>().CreateBeside<PhysicsObject>(InWeapon.BulletConfig.View(), *this, Overrides);
 		if (CurrentBullet && HasBounds())
 		{
 			CurrentBullet->SetBounds(GetBounds());
@@ -752,13 +752,13 @@ bool Vehicle::IsBlockedByGround(const cocos2d::Vec2& InPosition) const
 		const model::GroundEffect Effect = Ground.GetEffectAt(InX, InY);
 		return Effect.bBlocksMovement && !Buffs.Has(Effect.PassBuff.View());
 	};
-	const cocos2d::Vec2 Current = GetVisual() ? GetPositionVec2() : InPosition;
+	const cocos2d::Vec2 Current = GetVisual() ? view::cocos::ToCocos(GetPosition()) : InPosition;
 	return IsBlockedAt(InPosition.x, InPosition.y) && !IsBlockedAt(Current.x, Current.y);
 }
 
 void Vehicle::UpdateGround()
 {
-	const cocos2d::Vec2 Position = GetVisual() ? GetPositionVec2() : cocos2d::Vec2::ZERO;
+	const cocos2d::Vec2 Position = GetVisual() ? view::cocos::ToCocos(GetPosition()) : cocos2d::Vec2::ZERO;
 	const model::GroundEffect Effect = GameContext::Get<GroundManager>().GetEffectAt(Position.x, Position.y);
 	bOnMarklessGround = !Effect.bLeavesMarks;
 	if (Effect.SpeedScale != GroundSpeedScale)
@@ -832,6 +832,20 @@ void Vehicle::Update(const float InDelta)
 	GetLook().Update(*this);
 }
 
+void Vehicle::BindView(cocos2d::Node* const InNode)
+{
+	GetLook().Bind(InNode);
+}
+
+void Vehicle::OnVisualDetached()
+{
+	if (Look)
+	{
+		Look->Bind(nullptr);
+	}
+	MovableObject::OnVisualDetached();
+}
+
 TankLook& Vehicle::GetLook()
 {
 	if (!Look)
@@ -898,7 +912,7 @@ void Vehicle::OnBlocked()
 void Vehicle::OnKilled()
 {
 	GetAttachments().SetActive("shadow", false);
-	if (auto CurrentVisualNode = GetVisualNode())
+	if (GetVisual())
 	{
 		PlayExplosion(GetPosition(), true);
 		GetLook().PlayDestroyed(*this);

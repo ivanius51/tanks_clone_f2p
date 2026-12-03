@@ -25,15 +25,19 @@ class WallView
 public:
 	WallLook Look;
 
-	/** Rebuilds the cell sprites of InNode from the mask; cells in InBroken fly away from InHeading. */
-	void Draw(cocos2d::Node* InNode, const model::CellGrid& InMask, bool bInMerged, const TArray<model::CellCoord>& InBroken, const model::Vec2f& InHeading);
+	/** The node the wall is drawn on; null once the visual is gone. */
+	void Bind(cocos2d::Node* InNode);
+	cocos2d::Node* GetNode() const { return Bound; }
+	/** Rebuilds the cell sprites from the mask; cells in InBroken fly away from InHeading. */
+	void Draw(const model::CellGrid& InMask, bool bInMerged, const TArray<model::CellCoord>& InBroken, const model::Vec2f& InHeading);
 	/** Throws every remaining cell of the wall as debris. */
-	void ThrowAllDebris(cocos2d::Node& InNode);
+	void ThrowAllDebris();
 
 private:
 	void ThrowDebris(cocos2d::Sprite& InCell);
 	void ThrowBigPiece(cocos2d::Sprite& InCell, const cocos2d::Vec2& InPosition, const cocos2d::Vec2& InHeading);
 
 	cocos2d::Vec2 Heading;
+	cocos2d::Node* Bound = nullptr;
 };
 } // namespace game::view::cocos

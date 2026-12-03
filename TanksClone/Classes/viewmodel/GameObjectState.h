@@ -7,6 +7,7 @@
 #include "ports/IObjectVisual.h"
 #include "templates/TFunction.h"
 #include "templates/TRefCountedHandle.h"
+#include "templates/TUniquePtr.h"
 #include "model/base/Scheduler.h"
 
 namespace game::viewmodel
@@ -33,6 +34,14 @@ public:
 	bool IsUpdating() const noexcept { return bUpdating; }
 
 	virtual void Configure(const model::JsonValue::Object& InData);
+	/** Puts a destroyed object back into the state Build left it in (no visual, callbacks or model changes), so a factory can reuse it. */
+	virtual void Reinit();
+
+	/** Called once when the object is gone; the factory keeps its lists by it. */
+	void SetOnDestroyCallback(const TFunction<void(GameObjectState*)>& InOnDestroyCallback);
+	void SetOnKilledCallback(const TFunction<void(GameObjectState&)>& InOnKilledCallback);
+	/** A gameplay object dies with its visual; a bare state (a model alone) lives on. */
+	void SetDestroyOnDetach(bool bInDestroy) { bDestroyOnDetach = bInDestroy; }
 
 	virtual int GetHealth() const;
 	int GetMaxHealth() const;
@@ -58,6 +67,8 @@ public:
 	void SetTeam(ETeam InTeam);
 	ports::IObjectVisual* GetVisual() const;
 	void SetVisual(ports::IObjectVisual* InVisual);
+	/** Takes over a visual built by the view layer; it lives as long as the object. */
+	void AdoptVisual(TUniquePtr<ports::IObjectVisual> InVisual);
 
 	virtual model::Vec2f GetPosition() const;
 	void SetPosition(const model::Vec2f& InPosition);
@@ -66,11 +77,16 @@ public:
 	bool HasVisualParent() const;
 	void SetVisualOpacity(float InOpacity) const;
 	void SetVisualScale(float InScale);
+	/** Fits the visual to the configured "size_tiles" square; the model computes the scale, the visual only applies it. */
+	void FitVisualToConfiguredSize(float InTileSize);
 	/** Takes the size and scale the visual shows now, after a view changed its frame or scale on its own (a wreck). */
 	void RefreshVisualMetrics();
 	model::Vec2f GetVisualScreenPoint(const model::Vec2f& InPoint) const;
 	void SetVisualAnimationSpeed(std::string_view InLayer, float InSpeed) const;
 	void SetVisualVisible(bool bInVisible) const;
+	/** Hidden by the camera while it does not see the object; state and simulation go on. */
+	void SetCulled(bool bInCulled) const;
+	void ScheduleVisualRepeating(std::string_view InKey, float InInterval, const TFunction<void()>& InAction) const;
 	void PlayEffect(std::string_view InEffectId, const model::Vec2f& InPosition, const model::Vec2f& InShotDirection = model::Vec2f(), const model::EffectStyle& InStyle = model::EffectStyle()) const;
 	void PlayExplosion(const model::Vec2f& InPosition, bool bInBig) const;
 	void PlayRepairPulse(const model::Vec2f& InPosition) const;
@@ -112,7 +128,11 @@ private:
 	model::GameObject Model;
 	model::AttachmentSet Attachments;
 	ports::IObjectVisual* Visual = nullptr;
+	TUniquePtr<ports::IObjectVisual> OwnedVisual;
 
+	TFunction<void(GameObjectState*)> OnDestroyCallback;
+	TFunction<void(GameObjectState&)> OnKilledCallback;
+	bool bDestroyOnDetach = false;
 	bool bUpdating = false;
 	float LastUpdateTime = 0.0f;
 };

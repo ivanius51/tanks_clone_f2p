@@ -10,6 +10,7 @@
 #include "core/DataConverter.h"
 #include "core/GameConstants.h"
 #include "core/GameContext.h"
+#include "core/ObjectCast.h"
 #include "core/ResourceIds.h"
 #include "game/fx/GroundShadow.h"
 #include "view/cocos/NodeFactory.h"
@@ -106,19 +107,6 @@ namespace
 			return true;
 		}
 		return false;
-	}
-
-	// Fits the node to a square of N tiles whatever the source texture size is; applied after the texture.
-	bool SetSizeTiles(const model::JsonValue& InData, cocos2d::Node* const InNode, [[maybe_unused]] const ENodeType InNodeType)
-	{
-		const cocos2d::Size Source = InNode->getContentSize();
-		if (!IsNumber(InData) || Source.width <= 0.0f || Source.height <= 0.0f)
-		{
-			return false;
-		}
-		const float Wanted = InData.AsFloat() * TileSize;
-		InNode->setScale(Wanted / Source.width, Wanted / Source.height);
-		return true;
 	}
 
 	bool SetName(const model::JsonValue& InData, cocos2d::Node* const InNode, [[maybe_unused]] const ENodeType InNodeType)
@@ -364,7 +352,6 @@ namespace
 			{ "name", &SetName },
 			{ "tag", &SetTag },
 			{ "texture_path", &SetTexture },
-			{ "size_tiles", &SetSizeTiles },
 			{ "color", &SetColor },
 			{ "rotation", &SetRotation },
 			{ "move_animation", &SetMoveAnimation }
@@ -429,6 +416,40 @@ cocos2d::Node* CreateNode(const ENodeType InType, const model::JsonValue::Object
 		SetObjectParams(InData, Result, InType);
 	}
 	return Result;
+}
+
+void ResetNode(cocos2d::Node& InNode)
+{
+	InNode.removeFromParent();
+	InNode.removeAllChildren();
+	InNode.stopAllActions();
+	InNode.unscheduleAllCallbacks();
+	InNode.setVisible(true);
+	InNode.setPosition(0.0f, 0.0f);
+	InNode.setRotation(0.0f);
+	InNode.setScale(1.0f);
+	InNode.setOpacity(255);
+	InNode.setColor(cocos2d::Color3B::WHITE);
+	InNode.setLocalZOrder(0);
+	InNode.setName("");
+	InNode.setTag(cocos2d::Node::INVALID_TAG);
+	if (auto* const Sprite = CheckedCast<cocos2d::Sprite>(&InNode))
+	{
+		Sprite->setFlippedX(false);
+		Sprite->setFlippedY(false);
+	}
+}
+
+cocos2d::Node* ReuseNode(cocos2d::Node& InNode, const ENodeType InType, const model::JsonValue::Object& InData, cocos2d::Node* const InParent)
+{
+	if (!InParent)
+	{
+		return nullptr;
+	}
+	ResetNode(InNode);
+	InParent->addChild(&InNode);
+	SetObjectParams(InData, &InNode, InType);
+	return &InNode;
 }
 
 void SetObjectParams(const model::JsonValue::Object& InData, cocos2d::Node* const InNode, const ENodeType InNodeType)
