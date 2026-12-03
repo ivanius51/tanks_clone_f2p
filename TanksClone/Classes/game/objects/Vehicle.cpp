@@ -533,23 +533,7 @@ bool Vehicle::SelectWeapon(const size_t InIndex)
 
 void Vehicle::ShowWeaponTurret()
 {
-	cocos2d::Node* const Visual = GetVisualNode();
-	cocos2d::Sprite* const Turret = Visual ? static_cast<cocos2d::Sprite*>(Visual->getChildByName(TurretLayerName)) : nullptr;
-	if (!Turret)
-	{
-		return;
-	}
-	const std::string DefaultFrame = std::string(GetTexturePath().View()) + "_" + TurretLayerName;
-	cocos2d::SpriteFrameCache* const FrameCache = cocos2d::SpriteFrameCache::getInstance();
-	cocos2d::SpriteFrame* Frame = FrameCache->getSpriteFrameByName(DefaultFrame + "_" + std::string(GetActiveWeapon().Id.View()));
-	if (!Frame)
-	{
-		Frame = FrameCache->getSpriteFrameByName(DefaultFrame);
-	}
-	if (Frame && Frame != Turret->getSpriteFrame())
-	{
-		Turret->setSpriteFrame(Frame);
-	}
+	View.ShowWeaponTurret(GetVisualNode(), GetTexturePath().View(), GetActiveWeapon().Id.View());
 }
 
 bool Vehicle::CanFireActiveWeapon() const
@@ -789,16 +773,6 @@ void Vehicle::UpdateConcealment(const float InDelta)
 	SetVisualOpacity(bConceal ? ConcealOpacity : 1.0f);
 }
 
-void Vehicle::UpdateLight(cocos2d::Sprite& InHull) const
-{
-	SpriteLight& Light = GameContext::Get<SpriteLight>();
-	Light.Apply(InHull, InHull.getRotation());
-	if (auto* const Turret = static_cast<cocos2d::Sprite*>(InHull.getChildByName(TurretLayerName)))
-	{
-		Light.Apply(*Turret, InHull.getRotation() + Turret->getRotation());
-	}
-}
-
 void Vehicle::Update(const float InDelta)
 {
 	MovableObject::Update(InDelta);
@@ -815,7 +789,7 @@ void Vehicle::Update(const float InDelta)
 		{
 			GetTilt().Clear(Hull);
 		}
-		UpdateLight(Hull);
+		View.UpdateLight(Hull);
 	}
 	UpdateGround();
 	UpdateConcealment(InDelta);

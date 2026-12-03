@@ -1,5 +1,7 @@
 #pragma once
 
+#include <string_view>
+
 #include "cocos2d.h"
 
 namespace game::view::cocos
@@ -12,6 +14,10 @@ public:
 	void SetShield(cocos2d::Node* InNode, bool bInOn);
 	void UpdateBodyShadow(cocos2d::Node* InNode, const cocos2d::Vec2& InPosition);
 	void RemoveBodyShadow();
+	/** Swaps the turret sprite to the one of the weapon ("<texture>_turret_<weapon>"), or the default turret. */
+	void ShowWeaponTurret(cocos2d::Node* InNode, std::string_view InTexturePath, std::string_view InWeaponId);
+	/** Lights the hull and its turret. */
+	void UpdateLight(cocos2d::Sprite& InHull) const;
 
 private:
 	static void CopyShadowSilhouette(const cocos2d::Sprite& InHull, cocos2d::Sprite& OutShadow);

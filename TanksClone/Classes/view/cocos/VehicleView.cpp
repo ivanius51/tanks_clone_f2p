@@ -1,17 +1,21 @@
 #include "view/cocos/VehicleView.h"
 
+#include <string>
+
 #include "core/GameConstants.h"
 #include "core/GameContext.h"
 #include "game/fx/ShadowLayer.h"
 #include "game/fx/TankTilt.h"
 #include "model/render/DepthHeights.h"
 #include "services/DepthLook.h"
+#include "services/SpriteLight.h"
 #include "ui/RenderOrder.h"
 
 namespace game::view::cocos
 {
 namespace
 {
+	const char* const TurretLayerName = "turret";
 	constexpr int ShieldTag = 9001;
 	constexpr GLubyte ShadowLayerOpacity = 255;
 	const char* const TrackLayerNames[] = { "track_left", "track_right" };
@@ -163,4 +167,33 @@ void VehicleView::RemoveBodyShadow()
 	}
 }
 
+void VehicleView::ShowWeaponTurret(cocos2d::Node* const InNode, const std::string_view InTexturePath, const std::string_view InWeaponId)
+{
+	cocos2d::Sprite* const Turret = InNode ? static_cast<cocos2d::Sprite*>(InNode->getChildByName(TurretLayerName)) : nullptr;
+	if (!Turret)
+	{
+		return;
+	}
+	const std::string DefaultFrame = std::string(InTexturePath) + "_" + TurretLayerName;
+	cocos2d::SpriteFrameCache* const FrameCache = cocos2d::SpriteFrameCache::getInstance();
+	cocos2d::SpriteFrame* Frame = FrameCache->getSpriteFrameByName(DefaultFrame + "_" + std::string(InWeaponId));
+	if (!Frame)
+	{
+		Frame = FrameCache->getSpriteFrameByName(DefaultFrame);
+	}
+	if (Frame && Frame != Turret->getSpriteFrame())
+	{
+		Turret->setSpriteFrame(Frame);
+	}
+}
+
+void VehicleView::UpdateLight(cocos2d::Sprite& InHull) const
+{
+	SpriteLight& Light = GameContext::Get<SpriteLight>();
+	Light.Apply(InHull, InHull.getRotation());
+	if (auto* const Turret = static_cast<cocos2d::Sprite*>(InHull.getChildByName(TurretLayerName)))
+	{
+		Light.Apply(*Turret, InHull.getRotation() + Turret->getRotation());
+	}
+}
 } // namespace game::view::cocos

@@ -124,7 +124,6 @@ private:
 	Vehicle();
 
 	bool Build() override;
-	void UpdateLight(cocos2d::Sprite& InHull) const;
 	void ShowWeaponTurret();
 	view::cocos::VehicleView View;
 	void UpdatePhases();
