@@ -21,7 +21,7 @@
 					"curve": "inverse",
 					"min": 0,
 					"max": 4,
-					"weight": 1.2
+					"weight": 1.5
 				},
 				{
 					"input": "blocked_seconds",
@@ -35,7 +35,7 @@
 					"curve": "linear",
 					"min": 0,
 					"max": 1.5,
-					"weight": 1.2
+					"weight": 1.5
 				}
 			]
 		},

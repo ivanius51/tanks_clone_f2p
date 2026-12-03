@@ -7,7 +7,7 @@
 				{
 					"input": "still_seconds",
 					"curve": "step",
-					"min": 2.5,
+					"min": 1.5,
 					"max": 2.6,
 					"gate": true,
 					"weight": 0
@@ -21,7 +21,7 @@
 				{
 					"input": "wander_seconds",
 					"curve": "step",
-					"min": 10,
+					"min": 6.0,
 					"max": 10.1,
 					"gate": true,
 					"weight": 0
