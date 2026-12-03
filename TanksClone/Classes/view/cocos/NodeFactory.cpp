@@ -10,6 +10,7 @@
 #include "core/DataConverter.h"
 #include "core/GameConstants.h"
 #include "core/GameContext.h"
+#include "core/ObjectCast.h"
 #include "core/ResourceIds.h"
 #include "game/fx/GroundShadow.h"
 #include "view/cocos/NodeFactory.h"
@@ -415,6 +416,40 @@ cocos2d::Node* CreateNode(const ENodeType InType, const model::JsonValue::Object
 		SetObjectParams(InData, Result, InType);
 	}
 	return Result;
+}
+
+void ResetNode(cocos2d::Node& InNode)
+{
+	InNode.removeFromParent();
+	InNode.removeAllChildren();
+	InNode.stopAllActions();
+	InNode.unscheduleAllCallbacks();
+	InNode.setVisible(true);
+	InNode.setPosition(0.0f, 0.0f);
+	InNode.setRotation(0.0f);
+	InNode.setScale(1.0f);
+	InNode.setOpacity(255);
+	InNode.setColor(cocos2d::Color3B::WHITE);
+	InNode.setLocalZOrder(0);
+	InNode.setName("");
+	InNode.setTag(cocos2d::Node::INVALID_TAG);
+	if (auto* const Sprite = CheckedCast<cocos2d::Sprite>(&InNode))
+	{
+		Sprite->setFlippedX(false);
+		Sprite->setFlippedY(false);
+	}
+}
+
+cocos2d::Node* ReuseNode(cocos2d::Node& InNode, const ENodeType InType, const model::JsonValue::Object& InData, cocos2d::Node* const InParent)
+{
+	if (!InParent)
+	{
+		return nullptr;
+	}
+	ResetNode(InNode);
+	InParent->addChild(&InNode);
+	SetObjectParams(InData, &InNode, InType);
+	return &InNode;
 }
 
 void SetObjectParams(const model::JsonValue::Object& InData, cocos2d::Node* const InNode, const ENodeType InNodeType)

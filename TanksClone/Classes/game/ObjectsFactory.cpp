@@ -29,6 +29,11 @@
 
 namespace game
 {
+namespace
+{
+constexpr std::size_t MaxPooledNodes = 128;
+}
+
 
 namespace
 {
@@ -174,7 +179,18 @@ FGameObjectHandle ObjectsFactory::Create(const EObjectType InType, const model::
 
 	// The object is built and configured first and knows nothing of a view; the node of its config becomes the view here.
 	Object->Configure(InData);
-	cocos2d::Node* const CurrentVisualNode = view::cocos::CreateNode(ParseNodeType(*NodeType), InData, InParent);
+	cocos2d::Node* CurrentVisualNode = nullptr;
+	if (IsPooledType(InType) && !NodePool.IsEmpty())
+	{
+		cocos2d::Node* const Pooled = NodePool.Back();
+		NodePool.PopBack();
+		CurrentVisualNode = view::cocos::ReuseNode(*Pooled, ParseNodeType(*NodeType), InData, InParent);
+		Pooled->release();
+	}
+	else
+	{
+		CurrentVisualNode = view::cocos::CreateNode(ParseNodeType(*NodeType), InData, InParent);
+	}
 	if (!CurrentVisualNode)
 	{
 		Object->Destroy();
@@ -275,8 +291,34 @@ FGameObjectHandle ObjectsFactory::FindObjectIf(const TFunctionRef<bool(const FGa
 	return nullptr;
 }
 
+ObjectsFactory::~ObjectsFactory()
+{
+	ClearPool();
+}
+
+bool ObjectsFactory::IsPooledType(const EObjectType InType)
+{
+	return InType == EObjectType::Bullet;
+}
+
+void ObjectsFactory::ClearPool()
+{
+	for (cocos2d::Node* const Pooled : NodePool)
+	{
+		Pooled->release();
+	}
+	NodePool.Clear();
+}
+
 void ObjectsFactory::OnObjectDestroy(GameObjectState* const InObject)
 {
+	// The node is still alive here (the deferred removal holds it); keep it for the next object of its kind.
+	const auto FoundNode = Nodes.find(InObject);
+	if (FoundNode != Nodes.end() && IsPooledType(InObject->GetType()) && NodePool.Size() < MaxPooledNodes)
+	{
+		FoundNode->second->retain();
+		NodePool.PushBack(FoundNode->second);
+	}
 	Nodes.erase(InObject);
 	TArray<FGameObjectHandle>& CurrentObjects = Objects[InObject->GetType()];
 	CurrentObjects.RemoveIf([InObject](const FGameObjectHandle& InItem)

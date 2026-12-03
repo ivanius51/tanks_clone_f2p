@@ -26,7 +26,10 @@ class ObjectsFactory : public FNonCopyableNonMovable
 {
 public:
 	ObjectsFactory() = default;
-	~ObjectsFactory() = default;
+	~ObjectsFactory();
+
+	/** Releases the pooled nodes; call when a level ends. */
+	void ClearPool();
 
 	FGameObjectHandle CreateFromConfig(std::string_view InConfigId, cocos2d::Node* InParent, const model::JsonValue::Object& InOverrides = model::JsonValue::Object());
 
@@ -112,8 +115,11 @@ private:
 
 	FGameObjectHandle CreateVehicle(const model::JsonValue::Object& InData);
 	void OnObjectDestroy(GameObjectState* InObject);
+	static bool IsPooledType(EObjectType InType);
 
 	TMap<EObjectType, TArray<FGameObjectHandle>> Objects;
 	std::unordered_map<const GameObjectState*, cocos2d::Node*> Nodes;
+	/** Nodes of destroyed bullets, each holding one retain, reset and reused by the next bullet of the level session. */
+	TArray<cocos2d::Node*> NodePool;
 };
 } // namespace game
