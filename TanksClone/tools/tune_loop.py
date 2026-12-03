@@ -25,6 +25,7 @@ ROOT = Path(__file__).resolve().parent.parent
 AI = ROOT / "Resources/configs/balance/ai"  # catalog only; the tables come from the lab
 LAB_NAME = ""
 GOAL = ""
+MORE = False
 LAB = Lab("")
 TABLES = ["player_bot_move.json", "player_bot_utility.json", "player_bot_target.json", "player_bot_escape.json", "player_bot_pickup.json", "player_bot_ability.json"]
 LOCAL = Path.home() / ".claude/skills/local-worker/local.ps1"
@@ -87,13 +88,14 @@ def read_tables():
 
 
 def log_excerpt(run, limit=6000):
+    limit = 16000 if MORE else limit
     logs = [f for f in run.get("files", []) if f.endswith(".log")]
     if not logs:
         return ""
     lines = (LAB.cwd / logs[0]).read_text(encoding="utf-8", errors="replace").splitlines()
     keep = [l[9:] for l in lines if "HIT:" in l or "DEATH" in l][-14:]
     keep += [l[9:] for l in lines if "STUCK" in l or "ESCAPE" in l or "SWITCH" in l or "PICKUP" in l or "WARNING" in l]
-    step = max(1, len(lines) // 60)
+    step = max(1, len(lines) // (150 if MORE else 60))
     keep += [l[9:] for l in lines[::step] if "fire:" not in l]
     return "\n".join(keep)[:limit]
 
@@ -141,10 +143,30 @@ def death_report(results):
         if not logs or str(run.get("outcome", "")).upper().startswith("WON"):
             continue
         lines = (LAB.cwd / logs[0]).read_text(encoding="utf-8", errors="replace").splitlines()
-        hits = [l[9:] for l in lines if "HIT:" in l or "DEATH" in l][-4:]
+        hits = [l[9:] for l in lines if "HIT:" in l or "DEATH" in l][-(8 if MORE else 4):]
         if hits:
             text += f"Level {level}:" + chr(10) + chr(10).join("  " + h for h in hits) + chr(10)
-    return text[:2500] or "none (no hits recorded, or the level was not lost)" + chr(10)
+    return text[:(6000 if MORE else 2500)] or "none (no hits recorded, or the level was not lost)" + chr(10)
+
+
+def trace_tail(results, rows=30):
+    """The last decisions before the end of every lost level: time, action, health, danger inputs, scores."""
+    text = ""
+    for level, run in results.items():
+        traces = [f for f in run.get("files", []) if f.endswith(".jsonl")]
+        if not traces or run.get("outcome") == "WON":
+            continue
+        lines = max((LAB.cwd / f for f in traces), key=lambda f: f.stat().st_size).read_text(encoding="utf-8", errors="replace").splitlines()
+        text += f"Level {level}, last decisions before the end:" + chr(10)
+        for line in lines[-rows:]:
+            try:
+                row = json.loads(line)
+            except ValueError:
+                continue
+            i = row.get("inputs", {})
+            scores = " ".join(f"{k}={v:.1f}" for k, v in row.get("scores", {}).items() if v is not None)
+            text += f"  t={row['t']:.0f} {row['kind']}:{row['chosen']} hp={row['hp']} near={i.get('enemies_near', '-')} threat={i.get('threat', '-')} exposed={i.get('exposed', '-')} [{scores}]" + chr(10)
+    return text[:12000]
 
 
 def build_prompt(target, guards, results, history, number=1, total=1):
@@ -156,7 +178,7 @@ def build_prompt(target, guards, results, history, number=1, total=1):
         tables += f"### {name}\n{json.dumps(table, separators=(',', ':'))}\ncatalog: {json.dumps(catalog.get(name, {}), separators=(',', ':'))}\n\n"
     state = GOAL + f"Target level {target}: {brief(results[target])}.\n" + "".join(f"Guard level {g}: {brief(results[g])}.\n" for g in guards)
     past = "none yet" if not history else "\n".join(
-        f'{i + 1}. [{h.get("model", "?")}] {h["edits"]} -> {h["verdict"]} ({h["effect"]})' for i, h in enumerate(history[-12:]))
+        f'{i + 1}. [{h.get("model", "?")}] {h["edits"]} -> {h["verdict"]} ({h["effect"]})' for i, h in enumerate(history[-(40 if MORE else 12):]))
     flat = [h for h in history if h["verdict"] == "undone"]
     same = sum(1 for h in flat if h.get("no_change"))
     tried = "; ".join(sorted({str(h["edits"]) for h in flat if isinstance(h["edits"], list)})) or "nothing"
@@ -182,6 +204,7 @@ Winning is the only goal: more kills and a faster win count as better, a changed
 {decision_digest(results[target])}
 ## Why the bot died (all lost levels: the last hits and the death)
 {death_report(results)}
+{"## Decisions just before each loss (move/fire choices with every action's score: find the action that should have won)" + chr(10) + trace_tail(results) if MORE else ""}
 ## Evidence from the target level's log (columns: game seconds, decision; "ahead breakable Npx" = a brick wall N px ahead, 64 px = a tile)
 {log_excerpt(results[target])}
 
@@ -278,14 +301,16 @@ def main():
     parser.add_argument("--set", default="", help="tune a whole level set without a fixed target: kept when the set has more wins, then more kills, then less total time; the prompt shows the worst level")
     parser.add_argument("--guards", default="1,2")
     parser.add_argument("--iterations", type=int, default=6)
-    parser.add_argument("--lane", default="rtx", choices=["rtx", "haiku", "relay"])
+    parser.add_argument("--lane", default="rtx", choices=["rtx", "haiku", "relay", "amd"])
+    parser.add_argument("--more", action="store_true", help="fill the prompt with more evidence: longer history, longer logs, the trace before each death")
     parser.add_argument("--ctx", type=int, default=32768)
     parser.add_argument("--lab", default="")
     parser.add_argument("--fails", type=int, default=3, help="relay: 8B attempts without a kept change before Haiku gets one turn")
     parser.add_argument("--faster", action="store_true", help="keep going after a win: a faster win of the target counts as better")
     parser.add_argument("--think", action="store_true", help="thinking mode of the 8B model (slower, better reasoning)")
     args = parser.parse_args()
-    global LAB, LAB_NAME, GOAL
+    global LAB, LAB_NAME, GOAL, MORE
+    MORE = args.more
     LAB_NAME, LAB = args.lab, Lab(args.lab)
     guards = [g for g in args.guards.split(",") if g]
     levels = [args.target] + guards

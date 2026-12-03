@@ -5,6 +5,6 @@ SET=$1; shift
 cd "$(dirname "$0")/.."
 while true; do
   for LAB in "$@"; do
-    python tools/tune_loop.py --lab "$LAB" --set "$SET" --iterations 10 --lane "${LANE:-rtx}" --fails 3 >> "tune_labs/$LAB/forever.txt" 2>&1
+    python tools/tune_loop.py --lab "$LAB" --set "$SET" --iterations 10 --lane "${LANE:-rtx}" --fails 3 $EXTRA >> "tune_labs/$LAB/forever.txt" 2>&1
   done
 done
