@@ -806,6 +806,7 @@
     <ClInclude Include="..\Classes\ui\WidgetFactory.h" />
     <ClInclude Include="..\Classes\ui\Widgets.h" />
     <ClInclude Include="..\Classes\view\cocos\CocosObjectVisual.h" />
+    <ClInclude Include="..\Classes\view\cocos\HeadlessVisuals.h" />
     <ClInclude Include="..\Classes\view\cocos\NodeFactory.h" />
     <ClInclude Include="..\Classes\view\cocos\VehicleView.h" />
     <ClInclude Include="..\Classes\view\cocos\WallView.h" />

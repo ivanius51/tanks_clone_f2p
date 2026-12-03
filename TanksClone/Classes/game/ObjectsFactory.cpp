@@ -11,6 +11,7 @@
 #include "core/ConfigReader.h"
 #include "core/DataConverter.h"
 #include "core/GameConstants.h"
+#include "view/cocos/HeadlessVisuals.h"
 #include "core/GameContext.h"
 #include "core/ResourceIds.h"
 #include "game/fx/GroundShadow.h"
@@ -188,14 +189,19 @@ FGameObjectHandle ObjectsFactory::Create(const EObjectType InType, const model::
 	// The object is built and configured first and knows nothing of a view; the node of its config becomes the view here.
 	Object->Configure(InData);
 	cocos2d::Node* CurrentVisualNode = nullptr;
-	if (IsPooledType(InType) && !NodePool.IsEmpty())
+	while (IsPooledType(InType) && !NodePool.IsEmpty() && !CurrentVisualNode)
 	{
 		cocos2d::Node* const Pooled = NodePool.Back();
 		NodePool.PopBack();
-		CurrentVisualNode = view::cocos::ReuseNode(*Pooled, ParseNodeType(*NodeType), InData, InParent);
+		// A plain size-only node and a sprite are not interchangeable.
+		const bool bPlain = dynamic_cast<cocos2d::Sprite*>(Pooled) == nullptr;
+		if (bPlain == view::cocos::AreVisualsHeadless())
+		{
+			CurrentVisualNode = view::cocos::ReuseNode(*Pooled, ParseNodeType(*NodeType), InData, InParent);
+		}
 		Pooled->release();
 	}
-	else
+	if (!CurrentVisualNode)
 	{
 		CurrentVisualNode = view::cocos::CreateNode(ParseNodeType(*NodeType), InData, InParent);
 	}
@@ -209,11 +215,15 @@ FGameObjectHandle ObjectsFactory::Create(const EObjectType InType, const model::
 	Object->AdoptVisual(std::move(NodeVisual));
 	Object->FitVisualToConfiguredSize(TileSize);
 	Nodes[Object.Get()] = CurrentVisualNode;
-	if (Wall* const CreatedWall = ObjectCast<Wall>(Object.Get()))
+	if (view::cocos::AreVisualsHeadless())
+	{
+		// Plain nodes carry no wall drawing or tank look.
+	}
+	else if (Wall* const CreatedWall = ObjectCast<Wall>(Object.Get()))
 	{
 		CreatedWall->BindView(CurrentVisualNode);
 	}
-	if (Vehicle* const CreatedVehicle = ObjectCast<Vehicle>(Object.Get()))
+	if (Vehicle* const CreatedVehicle = view::cocos::AreVisualsHeadless() ? nullptr : ObjectCast<Vehicle>(Object.Get()))
 	{
 		CreatedVehicle->BindView(CurrentVisualNode);
 	}

@@ -1,4 +1,5 @@
 #include "view/cocos/NodeFactory.h"
+#include "view/cocos/HeadlessVisuals.h"
 
 #include <algorithm>
 #include <array>
@@ -245,6 +246,17 @@ namespace
 			CurrentSpriteFrame = GameContext::Get<ResourceManager>().FindFrame(Path);
 		}
 
+		if (AreVisualsHeadless() && InNodeType == ENodeType::Sprite)
+		{
+			cocos2d::SpriteFrameCache* const Cache = cocos2d::SpriteFrameCache::getInstance();
+			cocos2d::SpriteFrame* const SizeFrame = CurrentSpriteFrame ? (Cache->getSpriteFrameByName(Path + HullSuffix) ? Cache->getSpriteFrameByName(Path + HullSuffix) : CurrentSpriteFrame) : nullptr;
+			if (SizeFrame)
+			{
+				InNode->setContentSize(SizeFrame->getRect().size);
+			}
+			return true;
+		}
+
 		switch (InNodeType)
 		{
 		case ENodeType::ImageView:
@@ -388,6 +400,10 @@ void AttachGroundShadow(const model::JsonValue::Object& InData, const ENodeType 
 
 void DecorateNode(const EObjectType InType, const model::JsonValue::Object& InData, const ENodeType InNodeType, cocos2d::Node& InNode)
 {
+	if (AreVisualsHeadless())
+	{
+		return;
+	}
 	if (InType == EObjectType::Pickup)
 	{
 		PulseNode(InNode);
@@ -403,6 +419,11 @@ cocos2d::Node* CreateNode(const ENodeType InType, const model::JsonValue::Object
 	{
 	case ENodeType::Sprite:
 	{
+		if (AreVisualsHeadless())
+		{
+			Result = cocos2d::Node::create();
+			break;
+		}
 		Result = cocos2d::Sprite::create();
 		break;
 	}
@@ -456,6 +477,11 @@ void SetObjectParams(const model::JsonValue::Object& InData, cocos2d::Node* cons
 {
 	for (const auto& Setter : ParamSetters())
 	{
+		const std::string_view Key = Setter.first;
+		if (AreVisualsHeadless() && (Key == "color" || Key == "move_animation"))
+		{
+			continue;
+		}
 		if (const model::JsonValue* const Value = InData.Find(Setter.first))
 		{
 			Setter.second(*Value, InNode, InNodeType);
