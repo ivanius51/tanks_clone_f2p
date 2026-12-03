@@ -132,6 +132,8 @@ namespace
 
 	// The wall's solid cells that stand inside a grid cell, away from its edges (touching an edge is not blocking).
 	constexpr float CellInset = 4.0f;
+
+	constexpr float PathAlignTolerance = 8.0f;
 }
 
 model::GridPath AiQueries::BuildPathGrid(const Vehicle& InOwner)
@@ -180,7 +182,22 @@ ECommandType AiQueries::MoveAlongPath(const Vehicle& InOwner, const model::Vec2f
 		return ECommandType::Undefined;
 	}
 	const model::GridCell From = CellOf(InOwner.GetPosition());
-	return MoveAlongMajorAxis(model::Vec2f(static_cast<float>(Path.Front().X - From.X), static_cast<float>(Path.Front().Y - From.Y)));
+	const model::Vec2f Step(static_cast<float>(Path.Front().X - From.X), static_cast<float>(Path.Front().Y - From.Y));
+	// The path is cells, the tank is a body: centre it in its cell across the step first, or its side catches the corner of the next cell's wall.
+	const model::Vec2f Centre((From.X + 0.5f) * TileSize, (From.Y + 0.5f) * TileSize);
+	const model::Vec2f Off = InOwner.GetPosition() - Centre;
+	if (std::fabs(Step.X) > std::fabs(Step.Y))
+	{
+		if (std::fabs(Off.Y) > PathAlignTolerance)
+		{
+			return Off.Y > 0.0f ? ECommandType::MoveBack : ECommandType::MoveForward;
+		}
+	}
+	else if (std::fabs(Off.X) > PathAlignTolerance)
+	{
+		return Off.X > 0.0f ? ECommandType::MoveLeft : ECommandType::MoveRight;
+	}
+	return MoveAlongMajorAxis(Step);
 }
 
 Vehicle* AiQueries::FindPlayer()

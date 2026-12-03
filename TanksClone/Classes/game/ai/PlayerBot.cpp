@@ -1,5 +1,6 @@
 #include "game/ai/PlayerBot.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <ctime>
@@ -17,6 +18,11 @@ namespace game
 
 namespace
 {
+	// Centring in a path cell is fine work: a frame step of a fast tank is a few pixels, a full think interval is dozens.
+	constexpr float PathThinkInterval = 0.04f;
+	constexpr int MaxHoldThinks = 16;
+	constexpr int HoldBreakThinks = 6;
+
 	Vehicle* FindDrivablePlayer()
 	{
 		Vehicle* Player = AiQueries::FindPlayer();
@@ -84,7 +90,7 @@ void PlayerBot::Update(const float InDelta)
 	if (ThinkTimer <= 0.0f || BlockedTimer > Settings.GetStuckTime())
 	{
 		Think();
-		ThinkTimer = Settings.GetThinkInterval();
+		ThinkTimer = bFollowingPath ? std::min(Settings.GetThinkInterval(), PathThinkInterval) : Settings.GetThinkInterval();
 		BlockedTimer = 0.0f;
 	}
 
@@ -312,8 +318,16 @@ ECommandType PlayerBot::ChooseMoveTowards(const Vehicle& InPlayer, const model::
 	const bool bFacesEnemy = InPlayer.GetDirection().Dot(Wanted) > Settings.GetFacingAlignment();
 	if (bFacesEnemy && InDelta.Length() < Settings.GetHoldDistance())
 	{
-		return ECommandType::Stop;
+		// Holding while shots land is fine; holding for ever beside an enemy that does not die (or cannot be hit) is a deadlock, so close in now and then.
+		++HoldThinks;
+		if (HoldThinks <= MaxHoldThinks)
+		{
+			return ECommandType::Stop;
+		}
+		HoldThinks = HoldThinks > MaxHoldThinks + HoldBreakThinks ? 0 : HoldThinks;
+		return AiQueries::MoveAlongMinorAxis(InDelta);
 	}
+	HoldThinks = 0;
 	return bLinedUpVertically
 			   ? (InDelta.Y > 0.0f ? ECommandType::MoveForward : ECommandType::MoveBack)
 			   : (InDelta.X > 0.0f ? ECommandType::MoveRight : ECommandType::MoveLeft);

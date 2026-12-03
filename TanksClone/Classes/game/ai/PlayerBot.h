@@ -71,6 +71,7 @@ private:
 	model::Vec2f LastPosition;
 	float Clock = 0.0f;
 	bool bFollowingPath = false;
+	int HoldThinks = 0;
 	std::string LastNote;
 	int LastNoteCount = 0;
 	std::FILE* LogFile = nullptr;
