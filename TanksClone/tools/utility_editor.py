@@ -208,7 +208,8 @@ class Editor(tk.Tk):
             self.canvas.create_line(x, 20, x, 180, fill="#c40", dash=(3, 2))
             self.canvas.create_text(20, 190, text=f"{lo - span * 0.2:.1f}", anchor="w")
             self.canvas.create_text(300, 190, text=f"{hi + span * 0.2:.1f}", anchor="e")
-        self.note.config(text=self.describe(ai, ci))
+        text = self.describe(ai, ci)
+        self.note.config(text=text, fg="#a00" if text.startswith(("The game does not")) else "#555")
         rows = sorted(((score(a, self.inputs), a["id"]) for a in self.data["actions"]), key=lambda r: -r[0][0] if r[0][1] else 1e9)
         lines = []
         for rank, ((total, allowed), name) in enumerate(rows):
