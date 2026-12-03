@@ -143,12 +143,8 @@ def death_report(results):
         lines = (LAB.cwd / logs[0]).read_text(encoding="utf-8", errors="replace").splitlines()
         hits = [l[9:] for l in lines if "HIT:" in l or "DEATH" in l][-4:]
         if hits:
-            text += f"Level {level}:
-" + "
-".join("  " + h for h in hits) + "
-"
-    return text[:2500] or "none (no hits recorded, or the level was not lost)
-"
+            text += f"Level {level}:" + chr(10) + chr(10).join("  " + h for h in hits) + chr(10)
+    return text[:2500] or "none (no hits recorded, or the level was not lost)" + chr(10)
 
 
 def build_prompt(target, guards, results, history, number=1, total=1):
