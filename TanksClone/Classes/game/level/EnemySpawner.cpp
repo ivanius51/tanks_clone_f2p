@@ -37,6 +37,10 @@ namespace
 
 EnemySpawner::~EnemySpawner()
 {
+	if (!GameContext::Get().IsInitialized())
+	{
+		return;
+	}
 	for (const model::FScheduleHandle Handle : SpawnHandles)
 	{
 		GameContext::Get<model::Scheduler>().Cancel(Handle);

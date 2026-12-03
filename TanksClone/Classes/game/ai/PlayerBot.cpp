@@ -2,6 +2,7 @@
 
 #include <cmath>
 #include <cstdio>
+#include <ctime>
 #include <string>
 
 #include "game/ai/AiQueries.h"
@@ -47,6 +48,14 @@ namespace
 PlayerBot::PlayerBot()
 	: Settings(AiSettingsLoader::LoadPlayerBot())
 {
+}
+
+PlayerBot::~PlayerBot()
+{
+	if (LogFile)
+	{
+		std::fclose(LogFile);
+	}
 }
 
 void PlayerBot::Update(const float InDelta)
@@ -183,15 +192,38 @@ void PlayerBot::SetDebug(const bool bInEnabled)
 
 void PlayerBot::Note(const std::string& InLine)
 {
-	char Stamp[16];
-	std::snprintf(Stamp, sizeof(Stamp), "%5.1f ", Clock);
-	const std::string Line = Stamp + InLine;
-	Debug.Log.PushBack(Line);
+	// The file keeps every decision of the fight with a wall-clock stamp; the screen keeps the last few, a repeat only raises a counter.
+	if (!LogFile)
+	{
+		const std::time_t Now = std::time(nullptr);
+		char Name[48];
+		std::strftime(Name, sizeof(Name), "bot_%Y%m%d_%H%M%S.log", std::localtime(&Now));
+		LogFile = std::fopen(Name, "w");
+	}
+	const std::time_t Now = std::time(nullptr);
+	char Wall[16];
+	std::strftime(Wall, sizeof(Wall), "%H:%M:%S", std::localtime(&Now));
+	char Stamp[32];
+	std::snprintf(Stamp, sizeof(Stamp), "%s %6.2f ", Wall, Clock);
+	if (LogFile)
+	{
+		std::fprintf(LogFile, "%s%s\n", Stamp, InLine.c_str());
+		std::fflush(LogFile);
+	}
+
+	if (!Debug.Log.IsEmpty() && InLine == LastNote)
+	{
+		++LastNoteCount;
+		Debug.Log[Debug.Log.Size() - 1] = std::string(Stamp) + InLine + " x" + std::to_string(LastNoteCount);
+		return;
+	}
+	LastNote = InLine;
+	LastNoteCount = 1;
+	Debug.Log.PushBack(std::string(Stamp) + InLine);
 	while (Debug.Log.Size() > 10)
 	{
 		Debug.Log.RemoveAt(0);
 	}
-	model::Log::Info("PlayerBot %s", Line.c_str());
 }
 
 void PlayerBot::RecordThought(const Vehicle& InPlayer, const model::Vec2f* const InEnemy, const ECommandType InMove)
@@ -242,11 +274,12 @@ ECommandType PlayerBot::ChooseMoveWithoutEnemies(const Vehicle& InPlayer) const
 	return bAtHome || InPlayer.IsBlocked() ? ECommandType::Stop : ECommandType::MoveBack;
 }
 
-ECommandType PlayerBot::ChooseMoveTowards(const Vehicle& InPlayer, const model::Vec2f& InDelta) const
+ECommandType PlayerBot::ChooseMoveTowards(const Vehicle& InPlayer, const model::Vec2f& InDelta)
 {
 	const ECommandType AlongPath = AiQueries::MoveAlongPath(InPlayer, InPlayer.GetPosition() + InDelta, PathBreakCost);
 	if (InPlayer.IsBlocked())
 	{
+		bFollowingPath = true;
 		// Walls the path breaks are shot from here; anything else is walked around, never pushed against.
 		return AlongPath != ECommandType::Undefined ? AlongPath : AiQueries::RandomMove();
 	}
@@ -255,12 +288,22 @@ ECommandType PlayerBot::ChooseMoveTowards(const Vehicle& InPlayer, const model::
 	const bool bLinedUpVertically = std::fabs(InDelta.X) < AimTolerance;
 	const bool bLinedUpHorizontally = std::fabs(InDelta.Y) < AimTolerance;
 	const bool bShielded = AiQueries::IsShieldedAhead(InPlayer, InDelta.Length());
+	if (!bShielded && bLinedUpVertically != bLinedUpHorizontally)
+	{
+		bFollowingPath = false;
+	}
 	if (!bLinedUpVertically && !bLinedUpHorizontally)
 	{
+		// Having gone around stone, keep to the path; the minor axis would walk straight back to the stone.
+		if (bFollowingPath && AlongPath != ECommandType::Undefined)
+		{
+			return AlongPath;
+		}
 		return AiQueries::MoveAlongMinorAxis(InDelta);
 	}
 	if (bShielded)
 	{
+		bFollowingPath = true;
 		// Lined up, but stone stands between: take the path around it.
 		return AlongPath != ECommandType::Undefined ? AlongPath : AiQueries::MoveAlongMinorAxis(InDelta);
 	}

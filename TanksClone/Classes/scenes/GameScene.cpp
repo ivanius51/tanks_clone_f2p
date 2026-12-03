@@ -133,6 +133,7 @@ namespace
 	constexpr float AiDebugFontSize = 11.0f;
 	constexpr float AiDebugPanelX = 0.01f;
 	constexpr float AiDebugPanelY = 0.8f;
+	constexpr float AiBotPanelY = 0.45f;
 	constexpr int ZHud = 50;
 	constexpr int ZOverlay = 100;
 
@@ -455,6 +456,13 @@ void GameScene::FinishInit()
 		AiDebugPanel->setPosition(Origin + cocos2d::Vec2(Visible.width * AiDebugPanelX, Visible.height * AiDebugPanelY));
 		AiDebugPanel->setVisible(false);
 		addChild(AiDebugPanel, ZHud + 1);
+		AiBotPanel = widgets::CreateLabel("", AiDebugFontSize, widgets::colors::Accent(), false);
+		AiBotPanel->setAnchorPoint(cocos2d::Vec2(0.0f, 1.0f));
+		AiBotPanel->setPosition(Origin + cocos2d::Vec2(Visible.width * AiDebugPanelX, Visible.height * AiBotPanelY));
+		AiBotPanel->setVisible(false);
+		addChild(AiBotPanel, ZHud + 1);
+		AiPanelBackground = cocos2d::DrawNode::create();
+		addChild(AiPanelBackground, ZHud);
 		AddActionHandler(this, [this](const model::InputAction InAction)
 			{
 					if (InAction == model::InputAction::ToggleAiDebug)
@@ -1321,9 +1329,25 @@ void GameScene::UpdateAiDebug()
 	{
 		AiDebugLabels[Index]->setVisible(false);
 	}
-	DrawBotDebug(Panel);
+	std::string BotText;
+	DrawBotDebug(BotText);
 	AiDebugPanel->setString(Panel);
 	AiDebugPanel->setVisible(bShowAiDebug);
+	AiBotPanel->setString(BotText);
+	AiBotPanel->setVisible(bShowAiDebug && !BotText.empty());
+	AiPanelBackground->clear();
+	if (bShowAiDebug)
+	{
+		for (const cocos2d::Label* const Panel : { AiDebugPanel, AiBotPanel })
+		{
+			if (Panel->isVisible())
+			{
+				const cocos2d::Vec2 Corner = Panel->getPosition();
+				const cocos2d::Size Size = Panel->getContentSize();
+				AiPanelBackground->drawSolidRect(cocos2d::Vec2(Corner.x - 4.0f, Corner.y - Size.height - 4.0f), cocos2d::Vec2(Corner.x + Size.width + 4.0f, Corner.y + 4.0f), cocos2d::Color4F(0.0f, 0.0f, 0.0f, 0.6f));
+			}
+		}
+	}
 }
 
 void GameScene::DrawBotDebug(std::string& InOutPanel)

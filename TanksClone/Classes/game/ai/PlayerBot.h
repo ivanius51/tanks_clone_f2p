@@ -1,5 +1,7 @@
 #pragma once
 
+#include <cstdio>
+
 #include "core/ObjectEnums.h"
 #include <string>
 #include <utility>
@@ -28,6 +30,7 @@ class PlayerBot
 {
 public:
 	PlayerBot();
+	~PlayerBot();
 
 	void Update(float InDelta);
 	bool HasUsedFreeWeapon() const;
@@ -52,7 +55,7 @@ private:
 	void Think();
 	void ChooseWeapon(Vehicle& InPlayer);
 	void ShootWhenLinedUp(Vehicle& InPlayer);
-	ECommandType ChooseMoveTowards(const Vehicle& InPlayer, const model::Vec2f& InDelta) const;
+	ECommandType ChooseMoveTowards(const Vehicle& InPlayer, const model::Vec2f& InDelta);
 	ECommandType ChooseMoveWithoutEnemies(const Vehicle& InPlayer) const;
 	void GiveMove(Vehicle& InPlayer, ECommandType InMove);
 	void Note(const std::string& InLine);
@@ -67,5 +70,9 @@ private:
 	float StillSeconds = 0.0f;
 	model::Vec2f LastPosition;
 	float Clock = 0.0f;
+	bool bFollowingPath = false;
+	std::string LastNote;
+	int LastNoteCount = 0;
+	std::FILE* LogFile = nullptr;
 };
 } // namespace game

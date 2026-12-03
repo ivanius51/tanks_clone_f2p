@@ -195,6 +195,8 @@ private:
 	cocos2d::DrawNode* AiDebugDraw = nullptr;
 	TArray<cocos2d::Label*> AiDebugLabels;
 	cocos2d::Label* AiDebugPanel = nullptr;
+	cocos2d::Label* AiBotPanel = nullptr;
+	cocos2d::DrawNode* AiPanelBackground = nullptr;
 	bool bFinished = false;
 	std::string LoseReasonKey = "RESULT_TANK_LOST";
 	bool bWon = false;
