@@ -169,6 +169,103 @@
 					"weight": 0
 				}
 			]
+		},
+		{
+			"id": "dodge",
+			"bias": 0,
+			"considerations": [
+				{
+					"input": "threat",
+					"curve": "step",
+					"gate": true,
+					"weight": 0
+				},
+				{
+					"input": "threat",
+					"curve": "step",
+					"weight": 3
+				}
+			]
+		},
+		{
+			"id": "flee",
+			"bias": 0,
+			"considerations": [
+				{
+					"input": "has_enemy",
+					"curve": "step",
+					"gate": true,
+					"weight": 0
+				},
+				{
+					"input": "hp_share",
+					"curve": "inverse",
+					"gate": true,
+					"weight": 0,
+					"min": 0,
+					"max": 0.35
+				},
+				{
+					"input": "hp_share",
+					"curve": "inverse",
+					"weight": 2.5,
+					"min": 0,
+					"max": 0.35
+				},
+				{
+					"input": "enemies_near",
+					"curve": "linear",
+					"weight": 0.3,
+					"min": 0,
+					"max": 4
+				},
+				{
+					"input": "enemies_near",
+					"curve": "step",
+					"gate": true,
+					"weight": 0
+				}
+			]
+		},
+		{
+			"id": "cover",
+			"bias": 0,
+			"considerations": [
+				{
+					"input": "has_enemy",
+					"curve": "step",
+					"gate": true,
+					"weight": 0
+				},
+				{
+					"input": "exposed",
+					"curve": "step",
+					"gate": true,
+					"weight": 0
+				},
+				{
+					"input": "hp_share",
+					"curve": "inverse",
+					"gate": true,
+					"weight": 0,
+					"min": 0,
+					"max": 0.6
+				},
+				{
+					"input": "hp_share",
+					"curve": "inverse",
+					"weight": 1.5,
+					"min": 0,
+					"max": 0.6
+				},
+				{
+					"input": "reload_left",
+					"curve": "linear",
+					"weight": 1.0,
+					"min": 0,
+					"max": 2
+				}
+			]
 		}
 	]
 }

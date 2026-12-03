@@ -87,6 +87,25 @@ private:
 
 	void UpdateSimple(Vehicle& InPlayer, float InDelta);
 
+	/** What the bot knows about its own danger, refreshed every frame; fed to every table as inputs. */
+	struct Situation
+	{
+		float HpShare = 1.0f;
+		float HpLost = 0.0f;
+		float EnemiesNear = 0.0f;
+		float EnemiesAlive = 0.0f;
+		float NearestTiles = 99.0f;
+		float Threat = 0.0f;
+		float Exposed = 0.0f;
+		float ReloadLeft = 0.0f;
+		model::Vec2f NearestPosition;
+		model::Vec2f DodgeAway;
+	};
+	void UpdateSituation(const Vehicle& InPlayer, float InDelta);
+	void AddSituation(model::UtilityInputs& OutInputs) const;
+	ECommandType SurvivalMove(const std::string& InDecision, const Vehicle& InPlayer) const;
+	void ReportDeath();
+
 	EBotMode Mode = EBotMode::Smart;
 	float SimpleTimer = 0.0f;
 	int ShotsFired = 0;
@@ -132,5 +151,9 @@ private:
 	std::string LastTraceKey;
 	float LastTraceClock = -10.0f;
 	Vehicle* Driven = nullptr;
+	Situation Danger;
+	int LastHealth = -1;
+	bool bDeathReported = false;
+	std::string LastDamage;
 };
 } // namespace game

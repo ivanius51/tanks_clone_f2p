@@ -91,7 +91,8 @@ def log_excerpt(run, limit=6000):
     if not logs:
         return ""
     lines = (LAB.cwd / logs[0]).read_text(encoding="utf-8", errors="replace").splitlines()
-    keep = [l[9:] for l in lines if "STUCK" in l or "ESCAPE" in l or "SWITCH" in l or "PICKUP" in l or "WARNING" in l]
+    keep = [l[9:] for l in lines if "HIT:" in l or "DEATH" in l][-14:]
+    keep += [l[9:] for l in lines if "STUCK" in l or "ESCAPE" in l or "SWITCH" in l or "PICKUP" in l or "WARNING" in l]
     step = max(1, len(lines) // 60)
     keep += [l[9:] for l in lines[::step] if "fire:" not in l]
     return "\n".join(keep)[:limit]
@@ -133,8 +134,26 @@ def decision_digest(run):
     return text
 
 
+def death_report(results):
+    text = ""
+    for level, run in results.items():
+        logs = [f for f in run.get("files", []) if f.endswith(".log")]
+        if not logs or str(run.get("outcome", "")).upper().startswith("WON"):
+            continue
+        lines = (LAB.cwd / logs[0]).read_text(encoding="utf-8", errors="replace").splitlines()
+        hits = [l[9:] for l in lines if "HIT:" in l or "DEATH" in l][-4:]
+        if hits:
+            text += f"Level {level}:
+" + "
+".join("  " + h for h in hits) + "
+"
+    return text[:2500] or "none (no hits recorded, or the level was not lost)
+"
+
+
 def build_prompt(target, guards, results, history, number=1, total=1):
     rules = (ROOT / "docs/AI_TUNING.md").read_text(encoding="utf-8").split("## The trace")[0]
+    manual = (ROOT / "docs/AI_BOT_MANUAL.md").read_text(encoding="utf-8")
     catalog = json.loads((AI / "utility_catalog.json").read_text(encoding="utf-8"))
     tables = ""
     for name, table in read_tables().items():
@@ -154,6 +173,8 @@ Winning is the only goal: more kills and a faster win count as better, a changed
 {loop}
 {rules}
 
+{manual}
+
 ## Tables (compact JSON) and what their names mean
 {tables}
 ## Current results (the tables above are the CURRENT ones, they already include every accepted change)
@@ -163,6 +184,8 @@ Winning is the only goal: more kills and a faster win count as better, a changed
 
 ## Decision summary of the target level (counted from the trace; close calls are the easiest decisions to flip with a small weight change)
 {decision_digest(results[target])}
+## Why the bot died (all lost levels: the last hits and the death)
+{death_report(results)}
 ## Evidence from the target level's log (columns: game seconds, decision; "ahead breakable Npx" = a brick wall N px ahead, 64 px = a tile)
 {log_excerpt(results[target])}
 

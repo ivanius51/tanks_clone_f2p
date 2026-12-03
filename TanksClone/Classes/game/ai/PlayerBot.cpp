@@ -12,6 +12,9 @@
 #include "core/GameContext.h"
 #include "game/ai/AiSettingsLoader.h"
 #include "game/ObjectsFactory.h"
+#include "game/objects/Bullet.h"
+#include "model/ai/AiTactics.h"
+#include "ui/CocosConvert.h"
 #include "game/objects/Pickup.h"
 #include "game/objects/Vehicle.h"
 #include "game/objects/Wall.h"
@@ -32,6 +35,10 @@ namespace
 	constexpr float StuckEscapeDuration = 0.7f;
 	constexpr float BanSeconds = 12.0f;
 	constexpr int HoldBreakThinks = 6;
+	// An enemy this close (tiles) is a danger; a bullet that reaches the tank within this many seconds is a threat; the share of health lost is remembered this long.
+	constexpr float DangerTiles = 7.0f;
+	constexpr float ThreatLookahead = 0.8f;
+	constexpr float HpLostMemorySeconds = 4.0f;
 
 	Vehicle* FindDrivablePlayer()
 	{
@@ -101,6 +108,10 @@ PlayerBot::~PlayerBot()
 void PlayerBot::Update(const float InDelta)
 {
 	Vehicle* Player = Driven ? Driven : FindDrivablePlayer();
+	if (Player && Player->IsDestroying())
+	{
+		ReportDeath();
+	}
 	if (!Player || Player->IsDestroying())
 	{
 		return;
@@ -111,8 +122,9 @@ void PlayerBot::Update(const float InDelta)
 		UpdateSimple(*Player, InDelta);
 		return;
 	}
-	ChooseWeapon(*Player);
 	Clock += InDelta;
+	UpdateSituation(*Player, InDelta);
+	ChooseWeapon(*Player);
 	const model::Vec2f Moved = Player->GetPosition() - LastPosition;
 	StillSeconds = (Moved.X * Moved.X + Moved.Y * Moved.Y < 1.0f && LastMove != ECommandType::Stop) ? StillSeconds + InDelta : 0.0f;
 	LastPosition = Player->GetPosition();
@@ -178,6 +190,103 @@ float PlayerBot::WeaponRange(const Vehicle& InPlayer) const
 		return 0.0f;
 	}
 	return GameContext::Get<ConfigReader>().GetConfig(InPlayer.GetActiveWeapon().BulletConfig).GetValueOr("range_tiles", 0.0f) * TileSize;
+}
+
+void PlayerBot::UpdateSituation(const Vehicle& InPlayer, const float InDelta)
+{
+	Situation Now;
+	Now.HpShare = InPlayer.GetMaxHealth() > 0 ? static_cast<float>(InPlayer.GetHealth()) / InPlayer.GetMaxHealth() : 1.0f;
+	Now.HpLost = std::max(0.0f, Danger.HpLost - InDelta / HpLostMemorySeconds);
+	Now.ReloadLeft = InPlayer.GetReloadRemaining();
+	const model::Vec2f Position = InPlayer.GetPosition();
+	const Vehicle* Nearest = nullptr;
+	GameContext::Get<ObjectsFactory>().ForEachObject<Vehicle>([&](Vehicle& InTank)
+		{
+		if (InTank.GetTeam() == InPlayer.GetTeam() || InTank.GetTeam() == ETeam::Neutral || InTank.IsDestroying() || !InTank.GetVisual())
+		{
+			return;
+		}
+		const float Tiles = InTank.GetPosition().DistanceTo(Position) / TileSize;
+		Now.EnemiesAlive += 1.0f;
+		Now.EnemiesNear += Tiles < DangerTiles ? 1.0f : 0.0f;
+		if (Tiles < Now.NearestTiles)
+		{
+			Now.NearestTiles = Tiles;
+			Nearest = &InTank;
+		} });
+	if (Nearest)
+	{
+		Now.NearestPosition = Nearest->GetPosition();
+		Now.Exposed = model::AiTactics::IsExposed(Position, Now.NearestPosition, Settings.GetAimTolerance()) ? 1.0f : 0.0f;
+	}
+	const float Radius = InPlayer.GetCollisionRect().Size.X * 0.5f + TileSize * 0.25f;
+	bool bThreat = false;
+	GameContext::Get<ObjectsFactory>().ForEachObject<Bullet>([&](Bullet& InBullet)
+		{
+		if (!bThreat && !InBullet.IsDestroying() && InBullet.GetTeam() != InPlayer.GetTeam() && InBullet.GetVisual()
+			&& model::AiTactics::IsThreat(Position, Radius, InBullet.GetPosition(), view::cocos::FromCocos(InBullet.GetVelocity()), ThreatLookahead))
+		{
+			bThreat = true;
+			Now.DodgeAway = model::AiTactics::DodgeDirection(Position, InBullet.GetPosition(), view::cocos::FromCocos(InBullet.GetVelocity()));
+		} });
+	Now.Threat = bThreat ? 1.0f : 0.0f;
+	if (LastHealth >= 0 && InPlayer.GetHealth() < LastHealth && InPlayer.GetMaxHealth() > 0)
+	{
+		Now.HpLost = std::min(1.0f, Now.HpLost + static_cast<float>(LastHealth - InPlayer.GetHealth()) / InPlayer.GetMaxHealth());
+		char Text[200];
+		std::snprintf(Text, sizeof(Text), "HIT: health %d -> %d of %d, %d enemies within %.0f tiles (nearest %.1f), bullet threat %s, exposed %s, move %s, decision %s",
+			LastHealth, InPlayer.GetHealth(), InPlayer.GetMaxHealth(), static_cast<int>(Now.EnemiesNear), DangerTiles, Now.NearestTiles, Danger.Threat > 0.0f ? "yes" : "no", Now.Exposed > 0.0f ? "yes" : "no", MoveName(LastMove), MoveDecision.c_str());
+		LastDamage = Text;
+		if (Debug.bEnabled)
+		{
+			Note(Text);
+		}
+	}
+	LastHealth = InPlayer.GetHealth();
+	Danger = Now;
+}
+
+void PlayerBot::AddSituation(model::UtilityInputs& OutInputs) const
+{
+	OutInputs.Set("hp_share", Danger.HpShare);
+	OutInputs.Set("hp_lost", Danger.HpLost);
+	OutInputs.Set("enemies_near", Danger.EnemiesNear);
+	OutInputs.Set("enemies_alive", Danger.EnemiesAlive);
+	OutInputs.Set("nearest_tiles", Danger.NearestTiles);
+	OutInputs.Set("threat", Danger.Threat);
+	OutInputs.Set("exposed", Danger.Exposed);
+	OutInputs.Set("reload_left", Danger.ReloadLeft);
+}
+
+ECommandType PlayerBot::SurvivalMove(const std::string& InDecision, const Vehicle& InPlayer) const
+{
+	if (InDecision == "dodge" && Danger.Threat > 0.0f)
+	{
+		return AiQueries::MoveAlongMajorAxis(Danger.DodgeAway);
+	}
+	if (InDecision == "cover" && Danger.EnemiesAlive > 0.0f)
+	{
+		return AiQueries::MoveAlongMajorAxis(model::AiTactics::SidestepDirection(InPlayer.GetPosition(), Danger.NearestPosition));
+	}
+	if (InDecision == "flee" && Danger.EnemiesAlive > 0.0f)
+	{
+		const model::Vec2f Away = InPlayer.GetPosition() - Danger.NearestPosition;
+		return InPlayer.IsBlocked() ? AiQueries::MoveAlongMinorAxis(Away) : AiQueries::MoveAlongMajorAxis(Away);
+	}
+	return ECommandType::Undefined;
+}
+
+void PlayerBot::ReportDeath()
+{
+	if (bDeathReported)
+	{
+		return;
+	}
+	bDeathReported = true;
+	if (Debug.bEnabled)
+	{
+		Note(std::string("DEATH: the tank was destroyed at ") + std::to_string(static_cast<int>(Clock)) + " s. Last hit: " + (LastDamage.empty() ? "none" : LastDamage));
+	}
 }
 
 const Vehicle* PlayerBot::FindTarget(const Vehicle& InPlayer) const
@@ -266,6 +375,7 @@ void PlayerBot::FireAndUse(Vehicle& InPlayer, const float InDelta)
 	Inputs.Set("enemy_ahead", Enemy && Delta.Dot(Direction) > 0.0f ? 1.0f : 0.0f);
 	Inputs.Set("enemy_aligned", Enemy && (bInTheWay || Lateral < Settings.GetAimTolerance()) ? 1.0f : 0.0f);
 	Inputs.Set("enemy_clear", Enemy && !AiQueries::IsShieldedAhead(InPlayer, Delta.Length()) ? 1.0f : 0.0f);
+	AddSituation(Inputs);
 
 	const std::string Decided = DecisionTable.Choose(Inputs, WallDecision, DecisionTable.GetStickiness(WallStickiness));
 	Trace("fire", DecisionTable, Inputs, Decided, InPlayer);
@@ -393,6 +503,7 @@ const Pickup* PlayerBot::ChoosePickup(const Vehicle& InPlayer, const Vehicle* co
 		Inputs.Set("is_current", &InPickup == PickupGoal ? 1.0f : 0.0f);
 		Inputs.Set("repair_value", Inputs.Get("is_repair") * Inputs.Get("hp_missing"));
 		Inputs.Set("ammo_value", Inputs.Get("is_ammo") * Inputs.Get("ammo_missing"));
+		AddSituation(Inputs);
 		const std::string Chosen = PickupTable.Choose(Inputs);
 		if (Chosen != "go_pickup")
 		{
@@ -611,6 +722,7 @@ ECommandType PlayerBot::ChooseMoveWithoutEnemies(const Vehicle& InPlayer)
 	Inputs.Set("no_enemy", 1.0f);
 	Inputs.Set("at_home", bAtHome ? 1.0f : 0.0f);
 	Inputs.Set("blocked", InPlayer.IsBlocked() ? 1.0f : 0.0f);
+	AddSituation(Inputs);
 	// The enemy-side inputs of the same table: explicitly 0 here, so a missing name in the table is a real typo.
 	for (const char* const Unused : { "has_enemy", "path_available", "shielded", "following_path", "lined_up", "hold_possible", "hold_ok", "hold_break" })
 	{
@@ -620,6 +732,11 @@ ECommandType PlayerBot::ChooseMoveWithoutEnemies(const Vehicle& InPlayer)
 	Inputs.Set("still_seconds", StillSeconds);
 	Inputs.Set("wander_seconds", Clock - AnchorSince);
 	Trace("move", MoveTable, Inputs, MoveDecision, InPlayer);
+	const ECommandType Survival = SurvivalMove(MoveDecision, InPlayer);
+	if (Survival != ECommandType::Undefined)
+	{
+		return Survival;
+	}
 	return MoveDecision == "retreat" ? ECommandType::MoveBack : ECommandType::Stop;
 }
 
@@ -662,6 +779,7 @@ ECommandType PlayerBot::ChooseMoveTowards(const Vehicle& InPlayer, const model::
 	Inputs.Set("hold_break", bHoldPossible && HoldThinks > MaxHoldThinks ? 1.0f : 0.0f);
 	Inputs.Set("no_enemy", 0.0f);
 	Inputs.Set("at_home", 0.0f);
+	AddSituation(Inputs);
 
 	MoveDecision = MoveTable.Choose(Inputs, MoveDecision, MoveTable.GetStickiness(MoveStickiness));
 	// Not used by the table, but written to the trace: where the enemy is (tiles from the bot), how long the path is, how long the bot has not moved or stayed around.
@@ -674,6 +792,11 @@ ECommandType PlayerBot::ChooseMoveTowards(const Vehicle& InPlayer, const model::
 	if (Debug.bEnabled)
 	{
 		MoveWhy = MoveTable.Explain(Inputs);
+	}
+	const ECommandType Survival = SurvivalMove(MoveDecision, InPlayer);
+	if (Survival != ECommandType::Undefined)
+	{
+		return Survival;
 	}
 	if (MoveDecision == "path")
 	{

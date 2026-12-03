@@ -13,7 +13,15 @@
 			"enemy_ahead": "1 when the nearest enemy is in front of the barrel",
 			"enemy_aligned": "1 when lined up with the enemy, or it stands right in the way",
 			"enemy_clear": "1 when no stone shields the enemy",
-			"still_seconds": "seconds the bot has not moved (a wall it slides along is not 'blocked')"
+			"still_seconds": "seconds the bot has not moved (a wall it slides along is not 'blocked')",
+			"hp_share": "own health 0..1 (1 = full)",
+			"hp_lost": "share of max health lost in the last ~4 s (0..1): 'I am being hit now'",
+			"enemies_near": "count of enemy tanks within 7 tiles",
+			"enemies_alive": "count of enemy tanks on the field",
+			"nearest_tiles": "distance in tiles to the nearest enemy tank (99 when none)",
+			"threat": "1 when an enemy bullet will reach the tank within 0.8 s",
+			"exposed": "1 when the nearest enemy is lined up with the tank (it can hit me)",
+			"reload_left": "seconds until the gun can fire again"
 		}
 	},
 	"player_bot_move.json": {
@@ -24,7 +32,10 @@
 			"straight": "drive straight at the enemy (lined up, clear way)",
 			"hold": "stand still and let the shots land",
 			"retreat": "back off towards the home row (no enemies)",
-			"idle": "stand still (no enemies)"
+			"idle": "stand still (no enemies)",
+			"dodge": "step sideways out of an incoming enemy bullet's path (needs threat)",
+			"cover": "sidestep out of the nearest enemy's line of fire (use when exposed, esp. while reloading or hurt)",
+			"flee": "drive away from the nearest enemy to break contact (low health, many enemies near)"
 		},
 		"inputs": {
 			"path_available": "1 when a path to the enemy exists",
@@ -37,7 +48,15 @@
 			"hold_break": "1 when the hold lasted too long: close in",
 			"has_enemy": "1 when an enemy exists",
 			"no_enemy": "1 when no enemy exists",
-			"at_home": "1 when on the home rows"
+			"at_home": "1 when on the home rows",
+			"hp_share": "own health 0..1 (1 = full)",
+			"hp_lost": "share of max health lost in the last ~4 s (0..1): 'I am being hit now'",
+			"enemies_near": "count of enemy tanks within 7 tiles",
+			"enemies_alive": "count of enemy tanks on the field",
+			"nearest_tiles": "distance in tiles to the nearest enemy tank (99 when none)",
+			"threat": "1 when an enemy bullet will reach the tank within 0.8 s",
+			"exposed": "1 when the nearest enemy is lined up with the tank (it can hit me)",
+			"reload_left": "seconds until the gun can fire again"
 		}
 	},
 	"player_bot_ability.json": {
@@ -46,7 +65,15 @@
 			"hold_ability": "save the ability"
 		},
 		"inputs": {
-			"enemy_tiles": "distance to the nearest enemy in tiles (99 when none)"
+			"enemy_tiles": "distance to the nearest enemy in tiles (99 when none)",
+			"hp_share": "own health 0..1 (1 = full)",
+			"hp_lost": "share of max health lost in the last ~4 s (0..1): 'I am being hit now'",
+			"enemies_near": "count of enemy tanks within 7 tiles",
+			"enemies_alive": "count of enemy tanks on the field",
+			"nearest_tiles": "distance in tiles to the nearest enemy tank (99 when none)",
+			"threat": "1 when an enemy bullet will reach the tank within 0.8 s",
+			"exposed": "1 when the nearest enemy is lined up with the tank (it can hit me)",
+			"reload_left": "seconds until the gun can fire again"
 		}
 	},
 	"player_bot_weapon.json": {
@@ -171,7 +198,15 @@
 			"seconds_left": "seconds before it vanishes (999 when it stays)",
 			"enemy_tiles": "distance to the bot's target enemy in tiles (99 when none)",
 			"under_wreck": "1 when a breakable wreck or wall lies on it (must be shot away first)",
-			"is_current": "1 for the pickup the bot is already heading for"
+			"is_current": "1 for the pickup the bot is already heading for",
+			"hp_share": "own health 0..1 (1 = full)",
+			"hp_lost": "share of max health lost in the last ~4 s (0..1): 'I am being hit now'",
+			"enemies_near": "count of enemy tanks within 7 tiles",
+			"enemies_alive": "count of enemy tanks on the field",
+			"nearest_tiles": "distance in tiles to the nearest enemy tank (99 when none)",
+			"threat": "1 when an enemy bullet will reach the tank within 0.8 s",
+			"exposed": "1 when the nearest enemy is lined up with the tank (it can hit me)",
+			"reload_left": "seconds until the gun can fire again"
 		}
 	},
 	"_format": {
