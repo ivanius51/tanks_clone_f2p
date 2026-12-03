@@ -5,6 +5,7 @@
 #include <string_view>
 
 #include "game/fx/TankLook.h"
+#include "game/ai/PlayerBot.h"
 #include "game/ai/TankAi.h"
 #include "game/components/Ability.h"
 #include "game/components/Buff.h"
@@ -159,6 +160,7 @@ private:
 	int Ammo = 0;
 
 	TUniquePtr<TankAi> Ai;
+	TUniquePtr<PlayerBot> BotBrain;
 	TUniquePtr<TankLook> Look;
 	bool bOnMarklessGround = false;
 	float ConcealSightTiles = 0.0f;

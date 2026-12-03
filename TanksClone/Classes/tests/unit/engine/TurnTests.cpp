@@ -361,22 +361,26 @@ void AddTurnTests(TestSuite& InSuite)
 
 	InSuite.Add("Difficulty: the mode scales enemy ability cooldowns and AI reaction", [](TestContext& InContext)
 		{
+						// The boss is driven by a bot preset (no enemy AI to scale); a Hunter shows the AI part.
 						Vehicle* Boss = CreateTankAt(InContext, "configs/objects/movables/tanks/enemies/Boss.json", cocos2d::Vec2(TileSize * 6.5f, TileSize * 6.5f));
-						if (!Boss || !Boss->GetAi())
+						Vehicle* Hunter = CreateTankAt(InContext, "configs/objects/movables/tanks/enemies/Heavy.json", cocos2d::Vec2(TileSize * 2.5f, TileSize * 2.5f));
+						if (!Boss || !Hunter || !Hunter->GetAi())
 						{
-							InContext.Expect(false, "boss with an AI");
+							InContext.Expect(false, "a boss and a hunter with an AI");
 							return;
 						}
 						Boss->SetAiSuspended(true);
-						const float ThinkMax = Boss->GetAi()->GetSettings().GetThinkIntervalMax();
-						const float Aim = Boss->GetAi()->GetSettings().GetAimTolerance();
+						Hunter->SetAiSuspended(true);
+						const float ThinkMax = Hunter->GetAi()->GetSettings().GetThinkIntervalMax();
+						const float Aim = Hunter->GetAi()->GetSettings().GetAimTolerance();
 						model::DifficultyDef Mode;
 						Mode.AbilityCooldown = 0.5f;
 						Mode.AiThinkTime = 0.5f;
 						Mode.AiAimTolerance = 2.0f;
 						Boss->ApplyDifficulty(Mode);
-						InContext.ExpectNear(Boss->GetAi()->GetSettings().GetThinkIntervalMax(), ThinkMax * 0.5f, 0.001f, "decides twice as often");
-						InContext.ExpectNear(Boss->GetAi()->GetSettings().GetAimTolerance(), Aim * 2.0f, 0.001f, "fires further off line");
+						Hunter->ApplyDifficulty(Mode);
+						InContext.ExpectNear(Hunter->GetAi()->GetSettings().GetThinkIntervalMax(), ThinkMax * 0.5f, 0.001f, "decides twice as often");
+						InContext.ExpectNear(Hunter->GetAi()->GetSettings().GetAimTolerance(), Aim * 2.0f, 0.001f, "fires further off line");
 						Boss->UseAbility(1);
 						InContext.ExpectNear(Boss->GetAbility(1)->GetCooldownRemaining(), 15.0f * 0.5f, 0.05f, "shield back in half the time"); });
 

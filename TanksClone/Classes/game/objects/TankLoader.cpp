@@ -72,6 +72,11 @@ TankDef TankLoader::ReadTank(const model::IConfigNode& InNode)
 	Def.RearDamageScale = InNode.GetValueOr("rear_damage_scale", Def.RearDamageScale);
 	Def.Phases = ReadPhases(InNode);
 	InNode.TryRead("ai", Def.Ai);
+	std::string BotPreset;
+	if (InNode.TryRead("bot_preset", BotPreset))
+	{
+		Def.BotPreset = GameContext::Get<ResourceManager>().FindId(BotPreset, model::ResourceKind::Config);
+	}
 	Def.AiFeatures = model::AiFeatureSet::ReadSwitches(InNode);
 	Def.HitSound = ReadSound(InNode, "sound_hit");
 	Def.ArmorSound = ReadSound(InNode, "sound_armor");

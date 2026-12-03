@@ -50,6 +50,12 @@ TankAiSettings AiSettingsLoader::LoadTankAi(const EAiType InType)
 	return ReadTankAi(ChildOrEmpty(Root.FindChild("profiles"), ProfileName(InType)));
 }
 
+model::UtilityTable AiSettingsLoader::LoadBotPresetTable(const model::ResourceId& InPreset, const std::string_view InKey)
+{
+	const FPersistentString Path = GameContext::Get<ResourceManager>().ResolvePath(InPreset, model::ResourceKind::Config);
+	return model::UtilityTable::FromJson(GameContext::Get<ConfigReader>().GetObjectData(Path).Values.Get(InKey));
+}
+
 PlayerBotSettings AiSettingsLoader::LoadPlayerBot()
 {
 	return ReadPlayerBot(ConfigOf(ids::configs::PlayerBot));

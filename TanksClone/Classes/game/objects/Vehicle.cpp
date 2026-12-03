@@ -112,7 +112,10 @@ void Vehicle::ApplyDef(const TankDef& InDef)
 	bFrontalShield = InDef.bFrontalShield;
 	RearDamageScale = InDef.RearDamageScale;
 	SideHits = model::DamageState(model::SideHitSettings::FromConfig(config_refs::GetConfig(ids::configs::SideHits)), GameContext::Get<model::SimulationClock>());
-	Ai.Reset(InDef.Ai != EAiType::None ? new TankAi(*this, InDef.Ai) : nullptr);
+	// "Bot" tanks are driven by the player bot's logic with a saved table preset; the others by the enemy AI.
+	const bool bBot = InDef.Ai == EAiType::Bot && InDef.BotPreset.IsValid();
+	BotBrain.Reset(bBot ? new PlayerBot(*this, InDef.BotPreset) : nullptr);
+	Ai.Reset(InDef.Ai != EAiType::None && !bBot ? new TankAi(*this, InDef.Ai == EAiType::Bot ? EAiType::Hunter : InDef.Ai) : nullptr);
 	if (Ai)
 	{
 		Ai->ApplyFeatures(InDef.AiFeatures);
@@ -828,6 +831,10 @@ void Vehicle::Update(const float InDelta)
 	if (Ai && !bAiSuspended)
 	{
 		Ai->Update(InDelta);
+	}
+	if (BotBrain && !bAiSuspended)
+	{
+		BotBrain->Update(InDelta);
 	}
 	GetLook().Update(*this);
 }

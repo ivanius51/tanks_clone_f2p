@@ -1,0 +1,367 @@
+{
+	"name": "Shield Tank",
+	"about": "The player bot's tables tuned with the shield (tools/tune_presets/shield), as a brain for an enemy (\"ai\": \"Bot\", \"bot_preset\": \"cfg.ai.bot_shield_tank\").",
+	"utility": {
+		"actions": [
+			{
+				"id": "shoot_wall",
+				"bias": 0,
+				"considerations": [
+					{
+						"input": "wall_ahead",
+						"curve": "step",
+						"gate": true,
+						"weight": 0
+					},
+					{
+						"input": "not_shielded",
+						"curve": "step",
+						"gate": true,
+						"weight": 0
+					},
+					{
+						"input": "enemy_tiles",
+						"curve": "inverse",
+						"min": 0,
+						"max": 4,
+						"weight": 1.5
+					},
+					{
+						"input": "blocked_seconds",
+						"curve": "linear",
+						"min": 0,
+						"max": 1.5,
+						"weight": 1.2
+					},
+					{
+						"input": "still_seconds",
+						"curve": "linear",
+						"min": 0,
+						"max": 1.5,
+						"weight": 1.5
+					}
+				]
+			},
+			{
+				"id": "shoot_enemy",
+				"bias": 1,
+				"considerations": [
+					{
+						"input": "enemy_ahead",
+						"curve": "step",
+						"gate": true,
+						"weight": 0
+					},
+					{
+						"input": "enemy_aligned",
+						"curve": "step",
+						"gate": true,
+						"weight": 0
+					},
+					{
+						"input": "enemy_clear",
+						"curve": "step",
+						"gate": true,
+						"weight": 0
+					}
+				]
+			},
+			{
+				"id": "wait",
+				"bias": 0.6,
+				"considerations": []
+			}
+		]
+	},
+	"move": {
+		"actions": [
+			{
+				"id": "path",
+				"bias": 0,
+				"considerations": [
+					{
+						"input": "has_enemy",
+						"curve": "step",
+						"gate": true,
+						"weight": 0
+					},
+					{
+						"input": "path_available",
+						"curve": "step",
+						"gate": true,
+						"weight": 0
+					},
+					{
+						"input": "blocked",
+						"curve": "step",
+						"weight": 1.0
+					},
+					{
+						"input": "shielded",
+						"curve": "step",
+						"weight": 2
+					},
+					{
+						"input": "following_path",
+						"curve": "step",
+						"weight": 1.5
+					}
+				]
+			},
+			{
+				"id": "random",
+				"bias": 0,
+				"considerations": [
+					{
+						"input": "has_enemy",
+						"curve": "step",
+						"gate": true,
+						"weight": 0
+					},
+					{
+						"input": "blocked",
+						"curve": "step",
+						"gate": true,
+						"weight": 3.0
+					}
+				]
+			},
+			{
+				"id": "align",
+				"bias": 0.5,
+				"considerations": [
+					{
+						"input": "has_enemy",
+						"curve": "step",
+						"gate": true,
+						"weight": 0
+					},
+					{
+						"input": "blocked",
+						"curve": "inverse",
+						"gate": true,
+						"weight": 0
+					},
+					{
+						"input": "hold_break",
+						"curve": "step",
+						"weight": 0.5
+					}
+				]
+			},
+			{
+				"id": "straight",
+				"bias": 0.8,
+				"considerations": [
+					{
+						"input": "has_enemy",
+						"curve": "step",
+						"gate": true,
+						"weight": 0
+					},
+					{
+						"input": "blocked",
+						"curve": "inverse",
+						"gate": true,
+						"weight": 0
+					},
+					{
+						"input": "lined_up",
+						"curve": "step",
+						"gate": true,
+						"weight": 0
+					},
+					{
+						"input": "shielded",
+						"curve": "inverse",
+						"gate": true,
+						"weight": 0
+					}
+				]
+			},
+			{
+				"id": "hold",
+				"bias": 0.7,
+				"considerations": [
+					{
+						"input": "has_enemy",
+						"curve": "step",
+						"gate": true,
+						"weight": 0
+					},
+					{
+						"input": "blocked",
+						"curve": "inverse",
+						"gate": true,
+						"weight": 0
+					},
+					{
+						"input": "hold_possible",
+						"curve": "step",
+						"gate": true,
+						"weight": 0
+					},
+					{
+						"input": "hold_ok",
+						"curve": "step",
+						"gate": true,
+						"weight": 0
+					}
+				]
+			},
+			{
+				"id": "retreat",
+				"bias": 1,
+				"considerations": [
+					{
+						"input": "no_enemy",
+						"curve": "step",
+						"gate": true,
+						"weight": 0
+					},
+					{
+						"input": "at_home",
+						"curve": "inverse",
+						"gate": true,
+						"weight": 0
+					},
+					{
+						"input": "blocked",
+						"curve": "inverse",
+						"gate": true,
+						"weight": 0
+					}
+				]
+			},
+			{
+				"id": "idle",
+				"bias": 0.5,
+				"considerations": [
+					{
+						"input": "no_enemy",
+						"curve": "step",
+						"gate": true,
+						"weight": 0
+					}
+				]
+			}
+		]
+	},
+	"ability": {
+		"actions": [
+			{
+				"id": "use_ability",
+				"bias": 1,
+				"considerations": [
+					{
+						"input": "enemy_tiles",
+						"curve": "inverse",
+						"min": 0,
+						"max": 3,
+						"gate": true,
+						"weight": 0
+					}
+				]
+			},
+			{
+				"id": "hold_ability",
+				"bias": 0.5,
+				"considerations": []
+			}
+		]
+	},
+	"weapon": {
+		"actions": [
+			{
+				"id": "switch_weapon",
+				"bias": 0,
+				"considerations": [
+					{
+						"input": "out_of_shells",
+						"curve": "step",
+						"weight": 1
+					},
+					{
+						"input": "shells_back",
+						"curve": "step",
+						"weight": 1
+					}
+				]
+			},
+			{
+				"id": "keep_weapon",
+				"bias": 0.5,
+				"considerations": []
+			}
+		]
+	},
+	"escape": {
+		"actions": [
+			{
+				"id": "escape",
+				"bias": 1,
+				"considerations": [
+					{
+						"input": "still_seconds",
+						"curve": "step",
+						"min": 1.5,
+						"max": 2.6,
+						"gate": true,
+						"weight": 0
+					}
+				]
+			},
+			{
+				"id": "switch_target",
+				"bias": 1.5,
+				"considerations": [
+					{
+						"input": "wander_seconds",
+						"curve": "step",
+						"min": 6.0,
+						"max": 10.1,
+						"gate": true,
+						"weight": 0
+					}
+				]
+			},
+			{
+				"id": "keep",
+				"bias": 0.1,
+				"considerations": []
+			}
+		]
+	},
+	"target": {
+		"actions": [
+			{
+				"id": "target",
+				"bias": 0,
+				"considerations": [
+					{
+						"input": "distance_tiles",
+						"curve": "inverse",
+						"min": 0,
+						"max": 30,
+						"weight": 2
+					},
+					{
+						"input": "is_current",
+						"curve": "step",
+						"weight": 0.6
+					},
+					{
+						"input": "health_share",
+						"curve": "inverse",
+						"weight": 0.3
+					},
+					{
+						"input": "in_line",
+						"curve": "step",
+						"weight": 0.4
+					}
+				]
+			}
+		]
+	}
+}

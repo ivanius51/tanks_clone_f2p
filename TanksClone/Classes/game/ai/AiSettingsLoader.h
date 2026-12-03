@@ -5,6 +5,7 @@
 #include "core/ObjectEnums.h"
 #include "game/ai/AiSettings.h"
 #include "model/base/ConfigNode.h"
+#include "model/base/ResourceId.h"
 
 namespace game
 {
@@ -13,6 +14,8 @@ class AiSettingsLoader
 {
 public:
 	static TankAiSettings LoadTankAi(EAiType InType);
+	/** One table (utility, move, ability, weapon, escape, target) of a saved bot preset, a file that holds all of them. */
+	static model::UtilityTable LoadBotPresetTable(const model::ResourceId& InPreset, std::string_view InKey);
 	static PlayerBotSettings LoadPlayerBot();
 	/** The scored decision table of the bot (configs/balance/ai/player_bot_utility.json). */
 	static model::UtilityTable LoadPlayerBotTable();

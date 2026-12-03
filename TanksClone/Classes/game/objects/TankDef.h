@@ -44,6 +44,7 @@ struct TankDef
 	float RearDamageScale = 1.0f;
 	TArray<TankPhaseDef> Phases;
 	EAiType Ai = EAiType::None;
+	model::ResourceId BotPreset;
 	model::AiSwitches AiFeatures;
 	model::ResourceId HitSound;
 	model::ResourceId ArmorSound;

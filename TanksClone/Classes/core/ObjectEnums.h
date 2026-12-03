@@ -102,6 +102,7 @@ enum class EAiType
 	None = 0,
 	Wander,
 	Hunter,
+	Bot,
 	Count
 };
 

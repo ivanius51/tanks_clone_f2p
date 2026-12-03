@@ -46,6 +46,7 @@
 		"cfg.buffs": "configs/balance/buffs.json",
 		"cfg.credits": "configs/audio/credits.json",
 		"cfg.ai.tank_ai": "configs/balance/ai/tank_ai.json",
+		"cfg.ai.bot_shield_tank": "configs/balance/ai/bot_shield_tank.json",
 		"cfg.ai.player_bot": "configs/balance/ai/player_bot.json",
 		"cfg.ai.player_bot_ability": "configs/balance/ai/player_bot_ability.json",
 		"cfg.ai.player_bot_weapon": "configs/balance/ai/player_bot_weapon.json",

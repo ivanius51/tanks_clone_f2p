@@ -83,9 +83,10 @@ EBonusType ParseBonusType(const model::JsonValue& InValue)
 
 bool EnumFromName(const std::string_view InName, EAiType& OutType)
 {
-	constexpr std::array<std::pair<std::string_view, EAiType>, 2> AiNames = { {
+	constexpr std::array<std::pair<std::string_view, EAiType>, 3> AiNames = { {
 		{ "Wander", EAiType::Wander },
-		{ "Hunter", EAiType::Hunter }
+		{ "Hunter", EAiType::Hunter },
+		{ "Bot", EAiType::Bot }
 	} };
 	for (const auto& [Name, Type] : AiNames)
 	{

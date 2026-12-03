@@ -71,6 +71,18 @@ PlayerBot::PlayerBot()
 {
 }
 
+PlayerBot::PlayerBot(Vehicle& InDriven, const model::ResourceId& InPreset)
+	: Settings(AiSettingsLoader::LoadPlayerBot())
+	, DecisionTable(AiSettingsLoader::LoadBotPresetTable(InPreset, "utility"))
+	, MoveTable(AiSettingsLoader::LoadBotPresetTable(InPreset, "move"))
+	, AbilityTable(AiSettingsLoader::LoadBotPresetTable(InPreset, "ability"))
+	, WeaponTable(AiSettingsLoader::LoadBotPresetTable(InPreset, "weapon"))
+	, EscapeTable(AiSettingsLoader::LoadBotPresetTable(InPreset, "escape"))
+	, TargetTable(AiSettingsLoader::LoadBotPresetTable(InPreset, "target"))
+	, Driven(&InDriven)
+{
+}
+
 PlayerBot::~PlayerBot()
 {
 	if (TraceFile)
@@ -85,8 +97,8 @@ PlayerBot::~PlayerBot()
 
 void PlayerBot::Update(const float InDelta)
 {
-	Vehicle* Player = FindDrivablePlayer();
-	if (!Player)
+	Vehicle* Player = Driven ? Driven : FindDrivablePlayer();
+	if (!Player || Player->IsDestroying())
 	{
 		return;
 	}
@@ -173,7 +185,7 @@ const Vehicle* PlayerBot::FindTarget(const Vehicle& InPlayer) const
 	const model::Vec2f& Direction = InPlayer.GetDirection();
 	GameContext::Get<ObjectsFactory>().ForEachObject<Vehicle>([&](Vehicle& InTank)
 		{
-		if (InTank.GetTeam() != ETeam::Enemy || InTank.IsDestroying() || !InTank.GetVisual())
+		if (InTank.GetTeam() == InPlayer.GetTeam() || InTank.GetTeam() == ETeam::Neutral || InTank.IsDestroying() || !InTank.GetVisual())
 		{
 			return;
 		}

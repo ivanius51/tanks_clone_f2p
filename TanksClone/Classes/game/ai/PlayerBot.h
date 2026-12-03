@@ -12,6 +12,7 @@
 
 #include "game/ai/AiSettings.h"
 #include "model/base/MathTypes.h"
+#include "model/base/ResourceId.h"
 #include "model/physics/GridPath.h"
 #include "templates/TContainers.h"
 
@@ -42,6 +43,8 @@ class PlayerBot
 {
 public:
 	PlayerBot();
+	/** A brain for any tank (a boss): drives InDriven with the tables of a saved preset and hunts the other team. */
+	PlayerBot(Vehicle& InDriven, const model::ResourceId& InPreset);
 	~PlayerBot();
 
 	void Update(float InDelta);
@@ -123,5 +126,6 @@ private:
 	std::string Stem;
 	std::string LastTraceKey;
 	float LastTraceClock = -10.0f;
+	Vehicle* Driven = nullptr;
 };
 } // namespace game
