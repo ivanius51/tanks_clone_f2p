@@ -1235,7 +1235,8 @@ void GameScene::ShowBanner(const std::string& InText)
 
 void GameScene::update(const float InDelta)
 {
-	if (bFinished)
+	// A frame with no time passing (the test runner steps by hand and leaves the engine's own frames at time scale 0) must not run the game: enemy rolls would draw random numbers per drawn frame and make runs differ.
+	if (bFinished || InDelta <= 0.0f)
 	{
 		return;
 	}

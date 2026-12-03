@@ -32,12 +32,12 @@ The `player_bot_*.json` tables, and `docs/AI_TUNING_LOG.md` (create it if missin
 
 ## The trace
 Every line of `bot_*.jsonl`: `t` (game seconds; the `.log` file uses the same game seconds in its second column), `kind` (`move`, `fire`), `chosen`, bot `pos` (pixels, 64 per tile) and `dir`, `hp`, `blocked`, `shots` (shots fired so far), `inputs` (every input the table reads, plus on `move` lines the extras `enemy_dx`/`enemy_dy` = enemy offset in tiles, `path_len`, `still_seconds`, `wander_seconds`) and `scores` of every action (`null` = gated out). A line is written when the choice changes or after a second. The target choice (`player_bot_target.json`) is not traced per enemy: judge it from `enemy_dx/dy` and the log. ESCAPE and SWITCH TARGET events are only in the `.log`.
-Runs are NOT exactly repeatable (level 10 gave 88 to 118 game seconds, and once a timeout, with the same tables). Always use `--repeat 3` and compare wins and the median (`levels` in the output); a change counts only when it is clearly better over 3 runs, never from one run.
+Runs are repeatable: the same tables give exactly the same result, so one run per level is enough. `tune_run.py` copies the AI tables from `Resources/` next to the exe before running (the game reads that copy).
 
 ## The loop
 1. Pick ONE target level (number 1-23: 1-7 hand made, 8-23 generated) that is lost or timed out; first run all of 4-23 once (`--levels 4,5,...,23`) to see which are, and never pick a guard level (1,2,3) as the target.
-2. Run it: `python tools/tune_run.py --levels 10 --repeat 3` (about 2-10 s real time per run). It prints outcome (WON/LOST/TIMEOUT), game seconds, kills/total, shots per kill, and the files of the run.
-   The result varies a little from run to run (see below).
+2. Run it: `python tools/tune_run.py --levels 10` (about 2-40 s real time per run). It prints outcome (WON/LOST/TIMEOUT), game seconds, kills/total, shots per kill, and the files of the run.
+   The result is the same every time for the same tables.
 3. Read the trace `tune_traces/<level>_bot_*.jsonl` (one JSON line per decision: time `t`, `kind` move/fire, `chosen`, bot `pos`, `hp`, all `inputs`, and `scores` of every action, `null` = gated out) and the readable `.log` next to it (decisions with wall-clock time, `STUCK`, `ESCAPE`, `SWITCH TARGET`).
    Look for: long stretches of the same position (the bot is stuck), `hold`/`wait` chosen while an enemy is far, flipping between two actions every think, `shoot_wall` never chosen while a wall blocks, targets that never die.
 4. Change one or two numbers in one table that explain what you saw. Edit the JSON (tabs, keep the structure) and run again.
@@ -56,4 +56,4 @@ Per run: outcome; kills/total; game seconds (lower is better when won); shots pe
 ## Ask the user when
 - an input or action you need does not exist in the catalog;
 - two tables conflict or a level cannot be won by any table change you can think of (say what you saw);
-- a run crashes or the results vary much more than described.
+- a run crashes, or two runs with the same tables differ.

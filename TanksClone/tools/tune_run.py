@@ -12,6 +12,7 @@ import glob
 import json
 import os
 import re
+import shutil
 import subprocess
 import time
 from pathlib import Path
@@ -22,6 +23,14 @@ TRACE_DIR = ROOT / "tune_traces"
 RESULT = re.compile(r"\[(PASS|FAIL)\] (Level [^\n]*)")
 OUTCOME = re.compile(r"(WON|LOST|TIMEOUT) in (\d+) s: killed (\d+)/(\d+)")
 SHOTS = re.compile(r"bot fired (\d+) shots, ([\d.]+) per kill")
+
+
+def sync_tables():
+    """The game reads Resources from a copy next to the exe: copy the AI tables there, or edits would not be seen."""
+    source = ROOT / "Resources/configs/balance/ai"
+    target = EXE.parent / "Resources/configs/balance/ai"
+    for path in source.glob("*.json"):
+        shutil.copyfile(path, target / path.name)
 
 
 def run_level(level, bot, speed, max_time):
@@ -61,6 +70,7 @@ def main():
     parser.add_argument("--max-time", type=int, default=300)
     parser.add_argument("--repeat", type=int, default=1, help="runs per level (the game reseeds each run identically: use it only to check determinism)")
     args = parser.parse_args()
+    sync_tables()
     runs = []
     for level in [x.strip() for x in args.levels.split(",") if x.strip()]:
         for _ in range(args.repeat):
