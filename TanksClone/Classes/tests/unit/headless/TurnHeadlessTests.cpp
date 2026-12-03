@@ -705,8 +705,9 @@ void AddTurnHeadlessTests(TestSuite& InSuite)
 	InSuite.Add("Model GameObject: damage, healing and destruction stay engine independent", [](TestContext& InContext)
 		{
 						model::GameObject Object;
-						const model::JsonValue Config = model::JsonValue::Parse(R"({"health":5,"destroyable":true,"position":[32,64],"rotation":90})");
+						const model::JsonValue Config = model::JsonValue::Parse(R"({"health":5,"destroyable":true,"position":[32,64],"rotation":90,"scale":2.5})");
 						Object.Configure(Config.GetMembers());
+						InContext.Expect(Object.GetScale().X == 2.5f && Object.GetScale().Y == 2.5f, "configuration sets the scale without any view");
 
 						InContext.ExpectEqual(Object.GetHealth(), 5, "configuration initializes health");
 						InContext.Expect(Object.GetPosition().X == 32.0f && Object.GetPosition().Y == 64.0f && Object.GetRotation() == 90.0f, "configuration places the object without any view");

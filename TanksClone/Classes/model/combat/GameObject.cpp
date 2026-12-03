@@ -20,6 +20,18 @@ void GameObject::Configure(const JsonValue::Object& InData)
 		Rotation = RotationValue->AsFloat();
 	}
 
+	if (const JsonValue* const ScaleValue = InData.Find("scale"))
+	{
+		if (ScaleValue->IsNumber())
+		{
+			Scale = Vec2f(ScaleValue->AsFloat(), ScaleValue->AsFloat());
+		}
+		else if (ScaleValue->IsArray() && ScaleValue->GetArray().Size() >= 2)
+		{
+			Scale = Vec2f(ScaleValue->GetArray()[0].AsFloat(), ScaleValue->GetArray()[1].AsFloat());
+		}
+	}
+
 	if (const JsonValue* const HealthValue = InData.Find("health"))
 	{
 		SetMaxHealth(HealthValue->AsInt());
