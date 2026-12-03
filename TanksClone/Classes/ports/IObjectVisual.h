@@ -29,6 +29,8 @@ public:
 	/** Where a point of the object (a muzzle) shows on screen once the visual is tilted; the point itself when it is not. */
 	virtual model::Vec2f GetScreenPoint(const model::Vec2f& InPoint) const = 0;
 	virtual void SetScale(float InScale) = 0;
+	/** Non-uniform scale, e.g. fitting a texture to a square of tiles. */
+	virtual void SetScaleXY(const model::Vec2f& InScale) { SetScale(InScale.X); }
 	/** Speeds up or slows the frame animation of the visual itself (empty layer) or of a named child layer such as a track. */
 	virtual void SetAnimationSpeed(std::string_view InLayer, float InSpeed) = 0;
 	virtual void SetOpacity(float InOpacity) = 0;

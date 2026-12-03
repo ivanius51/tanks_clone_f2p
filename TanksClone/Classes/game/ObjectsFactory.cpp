@@ -183,6 +183,7 @@ FGameObjectHandle ObjectsFactory::Create(const EObjectType InType, const model::
 	auto NodeVisual = MakeUnique<view::cocos::CocosObjectVisual>();
 	NodeVisual->Attach(CurrentVisualNode);
 	Object->AdoptVisual(std::move(NodeVisual));
+	Object->FitVisualToConfiguredSize(TileSize);
 	Nodes[Object.Get()] = CurrentVisualNode;
 	if (Wall* const CreatedWall = ObjectCast<Wall>(Object.Get()))
 	{

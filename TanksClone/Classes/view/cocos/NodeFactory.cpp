@@ -108,19 +108,6 @@ namespace
 		return false;
 	}
 
-	// Fits the node to a square of N tiles whatever the source texture size is; applied after the texture.
-	bool SetSizeTiles(const model::JsonValue& InData, cocos2d::Node* const InNode, [[maybe_unused]] const ENodeType InNodeType)
-	{
-		const cocos2d::Size Source = InNode->getContentSize();
-		if (!IsNumber(InData) || Source.width <= 0.0f || Source.height <= 0.0f)
-		{
-			return false;
-		}
-		const float Wanted = InData.AsFloat() * TileSize;
-		InNode->setScale(Wanted / Source.width, Wanted / Source.height);
-		return true;
-	}
-
 	bool SetName(const model::JsonValue& InData, cocos2d::Node* const InNode, [[maybe_unused]] const ENodeType InNodeType)
 	{
 		if (!InData.IsString())
@@ -364,7 +351,6 @@ namespace
 			{ "name", &SetName },
 			{ "tag", &SetTag },
 			{ "texture_path", &SetTexture },
-			{ "size_tiles", &SetSizeTiles },
 			{ "color", &SetColor },
 			{ "rotation", &SetRotation },
 			{ "move_animation", &SetMoveAnimation }

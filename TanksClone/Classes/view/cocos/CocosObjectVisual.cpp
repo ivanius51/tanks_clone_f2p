@@ -153,6 +153,14 @@ void CocosObjectVisual::SetScale(const float InScale)
 	}
 }
 
+void CocosObjectVisual::SetScaleXY(const model::Vec2f& InScale)
+{
+	if (Node)
+	{
+		Node->setScale(InScale.X, InScale.Y);
+	}
+}
+
 void CocosObjectVisual::SetAnimationSpeed(const std::string_view InLayer, const float InSpeed)
 {
 	cocos2d::Node* const Target = (Node && !InLayer.empty()) ? Node->getChildByName(std::string(InLayer)) : Node;

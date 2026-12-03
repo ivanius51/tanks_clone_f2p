@@ -75,6 +75,8 @@ public:
 	bool HasVisualParent() const;
 	void SetVisualOpacity(float InOpacity) const;
 	void SetVisualScale(float InScale);
+	/** Fits the visual to the configured "size_tiles" square; the model computes the scale, the visual only applies it. */
+	void FitVisualToConfiguredSize(float InTileSize);
 	/** Takes the size and scale the visual shows now, after a view changed its frame or scale on its own (a wreck). */
 	void RefreshVisualMetrics();
 	model::Vec2f GetVisualScreenPoint(const model::Vec2f& InPoint) const;

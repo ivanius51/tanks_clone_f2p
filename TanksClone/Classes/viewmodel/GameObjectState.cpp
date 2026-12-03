@@ -322,6 +322,17 @@ void GameObjectState::SetVisualScale(const float InScale)
 	}
 }
 
+void GameObjectState::FitVisualToConfiguredSize(const float InTileSize)
+{
+	if (!Visual || Model.GetSizeTiles() <= 0.0f)
+	{
+		return;
+	}
+	const model::Vec2f Fit = Model.ComputeFitScale(Visual->GetSize(), InTileSize);
+	Visual->SetScaleXY(Fit);
+	Model.SetScale(Fit);
+}
+
 void GameObjectState::SetVisualAnimationSpeed(const std::string_view InLayer, const float InSpeed) const
 {
 	if (Visual)

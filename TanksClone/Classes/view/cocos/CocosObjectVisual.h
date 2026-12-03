@@ -34,6 +34,7 @@ public:
 	model::Vec2f GetScale() const override;
 	model::Vec2f GetScreenPoint(const model::Vec2f& InPoint) const override;
 	void SetScale(float InScale) override;
+	void SetScaleXY(const model::Vec2f& InScale) override;
 	void SetAnimationSpeed(std::string_view InLayer, float InSpeed) override;
 	void SetOpacity(float InOpacity) override;
 	bool IsRunning() const override;
