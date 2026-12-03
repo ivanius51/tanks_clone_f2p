@@ -308,7 +308,7 @@ void AddTankTests(TestSuite& InSuite)
 							return;
 						}
 						bool bKilled = false;
-						CurrentTank->SetOnKilledCallback([&bKilled](GameObject&) { bKilled = true; });
+						CurrentTank->SetOnKilledCallback([&bKilled](GameObjectState&) { bKilled = true; });
 						CurrentTank->ApplyDamage(CurrentTank->GetMaxHealth() + 10, ETeam::Player);
 						InContext.Expect(bKilled, "the kill callback fired");
 						InContext.Expect(CurrentTank->IsDestroying(), "the tank is being removed");

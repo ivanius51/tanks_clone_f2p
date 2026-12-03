@@ -19,14 +19,14 @@ class Wall;
 class Pickup;
 
 /**
- * Which EObjectType values a GameObject class stands for. Casting to a class without a specialization does not compile.
+ * Which EObjectType values a GameObjectState class stands for. Casting to a class without a specialization does not compile.
  * GetType() is the type to search the factory by (Undefined = every type).
  */
 template <typename TObject>
 struct ObjectClass;
 
 template <>
-struct ObjectClass<GameObject>
+struct ObjectClass<GameObjectState>
 {
 	static constexpr EObjectType GetType() { return EObjectType::Undefined; }
 	static constexpr bool Matches(EObjectType) { return true; }
@@ -102,7 +102,7 @@ const TTarget* CheckedCast(const TSource* const InSource)
 template <typename TTarget, typename TSource>
 TTarget* ObjectCast(TSource* const InObject)
 {
-	static_assert(std::is_base_of<GameObject, TSource>::value, "ObjectCast works on game objects only");
+	static_assert(std::is_base_of<GameObjectState, TSource>::value, "ObjectCast works on game objects only");
 	static_assert(std::is_base_of<TSource, TTarget>::value, "ObjectCast only casts down; casting up needs no cast");
 	if (InObject == nullptr || !ObjectClass<TTarget>::Matches(InObject->GetType()))
 	{

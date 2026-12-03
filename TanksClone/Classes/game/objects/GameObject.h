@@ -8,5 +8,5 @@
 
 namespace game
 {
-using FGameObjectHandle = THandle<GameObject>;
+using FGameObjectHandle = THandle<GameObjectState>;
 } // namespace game

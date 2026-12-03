@@ -575,10 +575,10 @@ bool GameScene::BuildStep()
 	{
 	case model::TileRole::Wall:
 	{
-		GameObject* const Wall = SpawnWall(Config, Position);
+		GameObjectState* const Wall = SpawnWall(Config, Position);
 		if (Wall && Entry->bIsBase)
 		{
-			Wall->SetOnKilledCallback([this](GameObject&)
+			Wall->SetOnKilledCallback([this](GameObjectState&)
 				{
 							LoseReasonKey = "RESULT_BASE_LOST";
 							Finish(false, ResultDelayLose); });
@@ -646,7 +646,7 @@ void GameScene::SpawnObject(const model::ResourceId& InConfig, const cocos2d::Ve
 	GameContext::Get<ObjectsFactory>().CreateFromConfig(ConfigPath(InConfig), World, PositionOverride(InPosition));
 }
 
-GameObject* GameScene::SpawnWall(const model::ResourceId& InConfig, const cocos2d::Vec2& InPosition)
+GameObjectState* GameScene::SpawnWall(const model::ResourceId& InConfig, const cocos2d::Vec2& InPosition)
 {
 	const std::string_view Path = ConfigPath(InConfig);
 	const model::IConfigNode& ConfigData = GameContext::Get<ConfigReader>().GetConfig(Path);
@@ -655,7 +655,7 @@ GameObject* GameScene::SpawnWall(const model::ResourceId& InConfig, const cocos2
 	{
 		Overrides.InsertOrAssign("texture_path", model::JsonValue(ResourceManifest::GetTilesetFrame(Tileset, ConfigData.GetValueOr("texture_path", ""))));
 	}
-	GameObject* const Created = GameContext::Get<ObjectsFactory>().CreateFromConfig(Path, World, Overrides).Get();
+	GameObjectState* const Created = GameContext::Get<ObjectsFactory>().CreateFromConfig(Path, World, Overrides).Get();
 	Wall* const CreatedWall = ObjectCast<Wall>(Created);
 	if (CreatedWall && CreatedWall->HasMergeMaterial() && WallMerge)
 	{
@@ -1198,7 +1198,7 @@ void GameScene::SpawnPlayer(const cocos2d::Vec2& InPosition)
 		}
 	}
 	PlayerHealth = NewPlayer->GetHealth();
-	NewPlayer->SetOnKilledCallback([this](GameObject&)
+	NewPlayer->SetOnKilledCallback([this](GameObjectState&)
 		{
 				Player = nullptr;
 				OnPlayerKilled(); });
@@ -1437,7 +1437,7 @@ void GameScene::DrawBotDebug(std::string& InOutPanel)
 	}
 }
 
-void GameScene::OnEnemyKilled(GameObject& InEnemy, const bool bInCountsForWin)
+void GameScene::OnEnemyKilled(GameObjectState& InEnemy, const bool bInCountsForWin)
 {
 	if (bFinished)
 	{
@@ -1487,7 +1487,7 @@ void GameScene::SetUpEnemy(Vehicle& InEnemy, const bool bInCountsForWin)
 	{
 		InEnemy.GetAi()->ApplyFeatures(Level.AiFeatures);
 	}
-	InEnemy.SetOnKilledCallback([this, bInCountsForWin](GameObject& InObject)
+	InEnemy.SetOnKilledCallback([this, bInCountsForWin](GameObjectState& InObject)
 		{ OnEnemyKilled(InObject, bInCountsForWin); });
 	InEnemy.SetOnPhaseCallback([this](Vehicle& InBoss, const TankPhaseDef& InPhase)
 		{
@@ -1618,12 +1618,12 @@ void GameScene::SpawnCrate(const cocos2d::Vec2& InPosition, const std::string_vi
 	{
 		Overrides.InsertOrAssign("contents", model::JsonValue(std::string(InContents)));
 	}
-	auto Crate = GameContext::Get<ObjectsFactory>().CreateFromConfig<GameObject>(ConfigPath(ids::configs::Crate), World, Overrides);
+	auto Crate = GameContext::Get<ObjectsFactory>().CreateFromConfig<GameObjectState>(ConfigPath(ids::configs::Crate), World, Overrides);
 	if (!Crate)
 	{
 		return;
 	}
-	Crate->SetOnKilledCallback([this, InPosition](GameObject& InCrate)
+	Crate->SetOnKilledCallback([this, InPosition](GameObjectState& InCrate)
 		{
 				const Wall* const Box = ObjectCast<Wall>(&InCrate);
 				if (!Box)

@@ -31,10 +31,10 @@ public:
 	FGameObjectHandle CreateFromConfig(std::string_view InConfigId, cocos2d::Node* InParent, const model::JsonValue::Object& InOverrides = model::JsonValue::Object());
 
 	/** Creates an object in the layer that holds InSibling, so it appears beside it (a bullet beside its tank). */
-	FGameObjectHandle CreateBeside(std::string_view InConfigId, const GameObject& InSibling, const model::JsonValue::Object& InOverrides = model::JsonValue::Object());
+	FGameObjectHandle CreateBeside(std::string_view InConfigId, const GameObjectState& InSibling, const model::JsonValue::Object& InOverrides = model::JsonValue::Object());
 
 	/** The Cocos node that draws InObject; null once its visual is gone. For view code and tests only. */
-	cocos2d::Node* FindNode(const GameObject& InObject) const;
+	cocos2d::Node* FindNode(const GameObjectState& InObject) const;
 
 	model::JsonValue::Object ReadValues(std::string_view InConfigId) const;
 	FGameObjectHandle Create(EObjectType InType, const model::JsonValue::Object& InData, cocos2d::Node* InParent);
@@ -50,7 +50,7 @@ public:
 	}
 
 	template <typename TObject>
-	THandle<TObject> CreateBeside(const std::string_view InConfigId, const GameObject& InSibling, const model::JsonValue::Object& InOverrides = model::JsonValue::Object())
+	THandle<TObject> CreateBeside(const std::string_view InConfigId, const GameObjectState& InSibling, const model::JsonValue::Object& InOverrides = model::JsonValue::Object())
 	{
 		return ObjectCast<TObject>(CreateBeside(InConfigId, InSibling, InOverrides));
 	}
@@ -111,9 +111,9 @@ private:
 	void ResolveMoveAnimation(model::JsonValue::Object& InOutValues) const;
 
 	FGameObjectHandle CreateVehicle(const model::JsonValue::Object& InData);
-	void OnObjectDestroy(GameObject* InObject);
+	void OnObjectDestroy(GameObjectState* InObject);
 
 	TMap<EObjectType, TArray<FGameObjectHandle>> Objects;
-	std::unordered_map<const GameObject*, cocos2d::Node*> Nodes;
+	std::unordered_map<const GameObjectState*, cocos2d::Node*> Nodes;
 };
 } // namespace game

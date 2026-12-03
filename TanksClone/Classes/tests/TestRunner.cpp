@@ -129,7 +129,7 @@ namespace tests
 			double CrowdWorstFrameMs{ 0.0 };
 			double CrowdStepMs{ 0.0 };											   // the part of the frames spent in fixed steps; the rest is drawing
 			bool bPrepared = false;												   // the case's start conditions are applied to the new player's tank
-			TMap<std::pair<const GameObject*, const GameObject*>, float> Overlaps; // how long each pair has overlapped
+			TMap<std::pair<const GameObjectState*, const GameObjectState*>, float> Overlaps; // how long each pair has overlapped
 			float WorstOverlap = 0.0f;
 			float LastElapsed = 0.0f;
 			int Token = 0; // the address is used as the scheduler target
@@ -409,14 +409,14 @@ namespace tests
 				Tanks.PushBack(&InObject);
 			} });
 
-			TMap<std::pair<const GameObject*, const GameObject*>, float> Still;
+			TMap<std::pair<const GameObjectState*, const GameObjectState*>, float> Still;
 			for (size_t Index = 0; Index < Tanks.Size(); ++Index)
 			{
 				for (size_t InnerIndex = Index + 1; InnerIndex < Tanks.Size(); ++InnerIndex)
 				{
 					if (OverlapArea(Tanks[Index]->GetCollisionRect(), Tanks[InnerIndex]->GetCollisionRect()) > 1.0f)
 					{
-						const auto Key = std::make_pair(static_cast<const GameObject*>(Tanks[Index]), static_cast<const GameObject*>(Tanks[InnerIndex]));
+						const auto Key = std::make_pair(static_cast<const GameObjectState*>(Tanks[Index]), static_cast<const GameObjectState*>(Tanks[InnerIndex]));
 						const float Time = GState.Overlaps[Key] + InDelta;
 						Still[Key] = Time;
 						GState.WorstOverlap = std::max(GState.WorstOverlap, Time);

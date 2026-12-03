@@ -37,18 +37,18 @@ void AddObjectCastTests(TestSuite& InSuite)
 			{
 				return;
 			}
-			GameObject* PlayerObject = Player;
-			GameObject* WallObject = Brick;
-			const GameObject* ConstWallObject = Brick;
+			GameObjectState* PlayerObject = Player;
+			GameObjectState* WallObject = Brick;
+			const GameObjectState* ConstWallObject = Brick;
 			InContext.Expect(ObjectCast<Vehicle>(PlayerObject) == Player, "a tank is a tank");
 			InContext.Expect(ObjectCast<MovableObject>(PlayerObject) != nullptr, "a tank is movable");
 			InContext.Expect(ObjectCast<PhysicsObject>(WallObject) != nullptr, "a wall is a physics object");
 			InContext.Expect(ObjectCast<Vehicle>(WallObject) == nullptr, "a wall is not a tank");
 			InContext.Expect(ObjectCast<MovableObject>(ConstWallObject) == nullptr, "a wall is not movable (const)");
-			InContext.Expect(ObjectCast<Wall>(static_cast<GameObject*>(nullptr)) == nullptr, "nullptr stays nullptr");
+			InContext.Expect(ObjectCast<Wall>(static_cast<GameObjectState*>(nullptr)) == nullptr, "nullptr stays nullptr");
 
-			const THandle<GameObject> PlayerHandle(Player);
-			const THandle<GameObject> WallHandle(Brick);
+			const THandle<GameObjectState> PlayerHandle(Player);
+			const THandle<GameObjectState> WallHandle(Brick);
 			const THandle<Vehicle> PlayerTankHandle = ObjectCast<Vehicle>(PlayerHandle);
 			const THandle<Vehicle> WallTankHandle = ObjectCast<Vehicle>(WallHandle);
 			InContext.Expect(PlayerTankHandle.Get() == Player, "a tank handle casts to a tank handle");
@@ -158,7 +158,7 @@ void AddObjectCastTests(TestSuite& InSuite)
 
 			VisualNode->removeFromParent();
 
-			InContext.Expect(CurrentTank->IsDestroying(), "removing node marks GameObject destroying");
+			InContext.Expect(CurrentTank->IsDestroying(), "removing node marks GameObjectState destroying");
 			InContext.Expect(CurrentTank->GetVisual() == nullptr, "visual pointer cleared on detach");
 			InContext.Expect(GameContext::Get<ObjectsFactory>().FindObject<Vehicle>(PlayerName.View()) == nullptr, "tank unregistered from factory"); });
 

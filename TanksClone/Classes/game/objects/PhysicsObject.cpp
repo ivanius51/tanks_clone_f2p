@@ -27,7 +27,7 @@ bool PhysicsObject::Build()
 
 void PhysicsObject::Configure(const model::JsonValue::Object& InData)
 {
-	GameObject::Configure(InData);
+	GameObjectState::Configure(InData);
 	Physics.SetConfiguredSize(model::Vec2f(DataConverter::GetFloat(InData, "collision_width_tiles", 0.0f), DataConverter::GetFloat(InData, "collision_height_tiles", 0.0f)) * TileSize);
 }
 
@@ -61,7 +61,7 @@ model::RectF PhysicsObject::GetCollisionRectAt(const model::Vec2f& InPosition) c
 	return Physics.GetCollisionRectAt(InPosition, GetVisualSize(), GetVisualScale(), GetRotation(), GetType());
 }
 
-bool PhysicsObject::IsCollidedTo(const GameObject* const InOther) const
+bool PhysicsObject::IsCollidedTo(const GameObjectState* const InOther) const
 {
 	auto Other = ObjectCast<PhysicsObject>(InOther);
 	if (!Other || !GetVisual() || !Other->GetVisual())

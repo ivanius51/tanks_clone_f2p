@@ -115,13 +115,13 @@ FGameObjectHandle ObjectsFactory::CreateFromConfig(const std::string_view InConf
 	return Result;
 }
 
-cocos2d::Node* ObjectsFactory::FindNode(const GameObject& InObject) const
+cocos2d::Node* ObjectsFactory::FindNode(const GameObjectState& InObject) const
 {
 	const auto Found = Nodes.find(&InObject);
 	return Found != Nodes.end() && InObject.GetVisual() ? Found->second : nullptr;
 }
 
-FGameObjectHandle ObjectsFactory::CreateBeside(const std::string_view InConfigId, const GameObject& InSibling, const model::JsonValue::Object& InOverrides)
+FGameObjectHandle ObjectsFactory::CreateBeside(const std::string_view InConfigId, const GameObjectState& InSibling, const model::JsonValue::Object& InOverrides)
 {
 	cocos2d::Node* const SiblingNode = FindNode(InSibling);
 	return CreateFromConfig(InConfigId, SiblingNode ? SiblingNode->getParent() : nullptr, InOverrides);
@@ -200,7 +200,7 @@ FGameObjectHandle ObjectsFactory::Create(const EObjectType InType, const model::
 		Object->SetName(Name->AsString());
 	}
 	Object->SetDestroyOnDetach(true);
-	Object->SetOnDestroyCallback([this](GameObject* const InObject)
+	Object->SetOnDestroyCallback([this](GameObjectState* const InObject)
 		{ OnObjectDestroy(InObject); });
 
 	Objects[InType].EmplaceBack(Object);
@@ -275,7 +275,7 @@ FGameObjectHandle ObjectsFactory::FindObjectIf(const TFunctionRef<bool(const FGa
 	return nullptr;
 }
 
-void ObjectsFactory::OnObjectDestroy(GameObject* const InObject)
+void ObjectsFactory::OnObjectDestroy(GameObjectState* const InObject)
 {
 	Nodes.erase(InObject);
 	TArray<FGameObjectHandle>& CurrentObjects = Objects[InObject->GetType()];

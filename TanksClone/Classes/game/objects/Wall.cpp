@@ -259,7 +259,7 @@ cocos2d::Node* Wall::GetViewNode() const
 void Wall::OnVisualDetached()
 {
 	View.Bind(nullptr);
-	GameObject::OnVisualDetached();
+	GameObjectState::OnVisualDetached();
 }
 
 void Wall::Redraw()

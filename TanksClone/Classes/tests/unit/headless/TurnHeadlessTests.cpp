@@ -702,7 +702,7 @@ void AddTurnHeadlessTests(TestSuite& InSuite)
 						InContext.Expect(FPersistentString::GetStringCount() <= Before + 1, "repeated ids from data never grow the pool");
 						InContext.Expect(Ids[0] == Ids[2] && Ids[1] == Probe, "equal texts compare as equal ids"); });
 
-	InSuite.Add("Model GameObject: damage, healing and destruction stay engine independent", [](TestContext& InContext)
+	InSuite.Add("Model GameObjectState: damage, healing and destruction stay engine independent", [](TestContext& InContext)
 		{
 						model::GameObject Object;
 						const model::JsonValue Config = model::JsonValue::Parse(R"({"health":5,"destroyable":true,"position":[32,64],"rotation":90,"scale":2.5})");

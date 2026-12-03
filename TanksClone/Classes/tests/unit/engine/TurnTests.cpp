@@ -278,7 +278,7 @@ void AddTurnTests(TestSuite& InSuite)
 							return;
 						}
 						bool bLost = false;
-						Base->SetOnKilledCallback([&bLost](GameObject&) { bLost = true; });
+						Base->SetOnKilledCallback([&bLost](GameObjectState&) { bLost = true; });
 						InContext.Expect(Base->IsBase() && AiQueries::FindBase() == Base, "the AI finds the base");
 						const model::RectF Box = Base->GetCollisionRect();
 						for (int Hit = 0; Hit < 100 && !Base->IsDestroying(); ++Hit)
@@ -556,7 +556,7 @@ void ApplyAttachment(const model::Attachment&, model::AttachmentSet::EChange) ov
 
 	InSuite.Add("GameObject: names live in the transient pool and are dropped by a level flush", [](TestContext& InContext)
 		{
-						struct NamedObject : GameObject
+						struct NamedObject : GameObjectState
 						{
 							bool Build() override { return true; }
 						};

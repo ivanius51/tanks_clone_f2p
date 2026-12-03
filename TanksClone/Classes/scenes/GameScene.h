@@ -109,11 +109,11 @@ private:
 	void SaveLightClasses(LayoutWidget* InButton);
 	void ApplyTuning();
 	TileMergeView* CreateFloorMerge(const model::TileMergeSettings& InSettings, unsigned InSeed) const;
-	GameObject* SpawnWall(const model::ResourceId& InConfig, const cocos2d::Vec2& InPosition);
+	GameObjectState* SpawnWall(const model::ResourceId& InConfig, const cocos2d::Vec2& InPosition);
 	void SpawnPlayer(const cocos2d::Vec2& InPosition);
 	void ShowBanner(const std::string& InText);
 
-	void OnEnemyKilled(GameObject& InEnemy, bool bInCountsForWin);
+	void OnEnemyKilled(GameObjectState& InEnemy, bool bInCountsForWin);
 	void DropPickup(const Vehicle& InEnemy);
 	void SpawnPickup(std::string_view InConfig, const cocos2d::Vec2& InPosition);
 	void SpawnCrate(const cocos2d::Vec2& InPosition, std::string_view InContents);

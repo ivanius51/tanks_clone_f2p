@@ -11,7 +11,7 @@ namespace game
 class PhysicsObject;
 using FPhysicsHandle = THandle<PhysicsObject>;
 
-class PhysicsObject : public GameObject
+class PhysicsObject : public GameObjectState
 {
 public:
 	~PhysicsObject() override;
@@ -28,7 +28,7 @@ public:
 
 	virtual void SyncBody() const;
 
-	bool IsCollidedTo(const GameObject* InOther) const;
+	bool IsCollidedTo(const GameObjectState* InOther) const;
 	bool IsCollidedTo(const FGameObjectHandle& InOther) const;
 
 	/** Nothing solid but this object overlaps the rect. */
