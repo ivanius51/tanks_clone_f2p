@@ -1,8 +1,9 @@
 """Iterates a local model over the bot's decision tables: ask for a change, apply it, run the levels, keep it or undo it, tell the model what happened.
 
 Usage:
-  python tools/tune_loop.py --target 8 --guards 1,2 --iterations 6 [--lane rtx|code] [--ctx 32768]
-Lanes are the local-worker lanes: rtx = the 8B model (fast), code = the 30B model. Needs the built game (tools/verify.ps1 -TestMode none)
+  python tools/tune_loop.py --target 8 --guards 1,2 --iterations 6 [--lane rtx|haiku|relay] [--fails 3] [--lab name]
+Lanes: rtx = the local 8B model (fast), haiku = Claude Haiku through the claude CLI, relay = the 8B until --fails attempts in a row are
+undone, then one Haiku attempt, then the 8B again from the new tables; both see the same history, marked with the model. Needs the built game (tools/verify.ps1 -TestMode none)
 and the local-worker skill. Every attempt is kept in tools/tune_history.json; accepted changes also go to docs/AI_TUNING_LOG.md.
 
 A change is kept when the target level gets better (won, or more kills, or won faster) and no guard level loses a win or kills.
@@ -61,7 +62,7 @@ def log_excerpt(run, limit=6000):
     return "\n".join(keep)[:limit]
 
 
-def build_prompt(target, guards, results, history):
+def build_prompt(target, guards, results, history, number=1, total=1):
     rules = (ROOT / "docs/AI_TUNING.md").read_text(encoding="utf-8").split("## The trace")[0]
     catalog = json.loads((AI / "utility_catalog.json").read_text(encoding="utf-8"))
     tables = ""
@@ -69,9 +70,16 @@ def build_prompt(target, guards, results, history):
         tables += f"### {name}\n{json.dumps(table, separators=(',', ':'))}\ncatalog: {json.dumps(catalog.get(name, {}), separators=(',', ':'))}\n\n"
     state = f"Target level {target}: {brief(results[target])}.\n" + "".join(f"Guard level {g}: {brief(results[g])}.\n" for g in guards)
     past = "none yet" if not history else "\n".join(
-        f'{i + 1}. {h["edits"]} -> {h["verdict"]} ({h["effect"]})' for i, h in enumerate(history[-12:]))
-    return f"""You tune the decision tables of a tank-game bot, one change at a time. Runs are exact: the same tables always give the same result.
+        f'{i + 1}. [{h.get("model", "?")}] {h["edits"]} -> {h["verdict"]} ({h["effect"]})' for i, h in enumerate(history[-12:]))
+    flat = [h for h in history if h["verdict"] == "undone"]
+    same = sum(1 for h in flat if h.get("no_change"))
+    loop = f"""## How this loop works (read this)
+You are attempt {number} of {total}. After your answer a program applies your edits to the tables, plays the target level and the guard levels with the bot (exact, repeatable runs), and compares with the current results. Better target and no worse guard = KEPT (the tables keep it and you build on it). Otherwise = UNDONE (the tables go back as they were, so the tables shown are always the best known). Your next prompt then shows that outcome in the history.
+Winning is the only goal: more kills and a faster win count as better, a changed number that gives the identical result counts as nothing. {same} of your undone attempts changed the result by exactly nothing: that means those actions never decide anything in this level, so do not touch them again. Change something else: look at which action actually WINS in the log (the decision column), and change the weights of THAT action or of the action that should win instead (raise its weight, or lower the weight of the one that wins wrongly). Small steps of 0.3-1.0 are enough; do not repeat any edit from the history, not even with a slightly different number.
 
+"""
+    return f"""You tune the decision tables of a tank-game bot, one change at a time. Runs are exact: the same tables always give the same result.
+{loop}
 {rules}
 
 ## Tables (compact JSON) and what their names mean
@@ -91,22 +99,34 @@ At most 3 edits, all in one file, only names that exist in that table. Numbers f
 """
 
 
-def ask(prompt, lane, ctx, name):
+def ask(prompt, lane, ctx, name, think=False):
     LAB.traces.mkdir(parents=True, exist_ok=True)
     task, out = LAB.traces / f"{name}_task.md", LAB.traces / f"{name}_answer.txt"
     task.write_text(prompt, encoding="utf-8")
-    proc = subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(LOCAL), "-Task", str(task), "-Lane", lane, "-Ctx", str(ctx), "-Out", str(out)],
+    if lane == "haiku":
+        env = {k: v for k, v in os.environ.items() if not k.startswith("ANTHROPIC_DEFAULT_")}
+        proc = subprocess.run(["claude", "-p", "--model", "claude-haiku-5-5"], input=prompt, capture_output=True, text=True, encoding="utf-8", env=env, cwd=os.environ.get("TEMP"), timeout=300, shell=True)
+        out.write_text(proc.stdout, encoding="utf-8")
+        return parse(out.read_text(encoding="utf-8")), len(prompt) // 4
+    proc = subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(LOCAL), "-Task", str(task), "-Lane", lane, "-Ctx", str(ctx), "-Out", str(out)] + (["-Think"] if think else []),
                           capture_output=True, text=True)
     info = re.search(r"prompt (\d+) tok \| output (\d+)|prompt (\d+) tok", proc.stdout + proc.stderr)
     tokens = int(next(g for g in info.groups() if g)) if info else 0
+    if not tokens:
+        sys.exit("the local model did not answer (is Ollama running?): " +(proc.stdout + proc.stderr)[-600:])
     if tokens > ctx * PROMPT_TOKEN_WARN:
         print(f"  WARNING: prompt {tokens} tokens of {ctx}: close to the context limit", flush=True)
     text = out.read_text(encoding="utf-8", errors="replace") if out.exists() else ""
+    return parse(text), tokens
+
+
+def parse(text):
+    text = re.sub(r"<think>.*?</think>", "", text, flags=re.S)
     match = re.search(r"\{.*\}", text, re.S)
     try:
-        return json.loads(match.group(0)), tokens
+        return json.loads(match.group(0))
     except (AttributeError, ValueError):
-        return None, tokens
+        return None
 
 
 def apply(proposal):
@@ -147,9 +167,11 @@ def main():
     parser.add_argument("--target", required=True)
     parser.add_argument("--guards", default="1,2")
     parser.add_argument("--iterations", type=int, default=6)
-    parser.add_argument("--lane", default="rtx", choices=["rtx", "code"])
+    parser.add_argument("--lane", default="rtx", choices=["rtx", "haiku", "relay"])
     parser.add_argument("--ctx", type=int, default=32768)
     parser.add_argument("--lab", default="")
+    parser.add_argument("--fails", type=int, default=3, help="relay: 8B attempts without a kept change before Haiku gets one turn")
+    parser.add_argument("--think", action="store_true", help="thinking mode of the 8B model (slower, better reasoning)")
     args = parser.parse_args()
     global LAB, LAB_NAME
     LAB_NAME, LAB = args.lab, Lab(args.lab)
@@ -158,21 +180,27 @@ def main():
     history = json.loads(LAB.history.read_text()) if LAB.history.exists() else []
     results = run_levels(levels)
     print("start:", {k: brief(v) for k, v in results.items()}, flush=True)
+    misses = 0
     for i in range(args.iterations):
+        lane = args.lane
+        if lane == "relay":
+            lane = "haiku" if misses >= args.fails else "rtx"
         if results[args.target].get("outcome") == "WON" and all(results[g].get("outcome") == "WON" for g in guards):
             print("target is won; stop")
             break
-        proposal, tokens = ask(build_prompt(args.target, guards, results, history), args.lane, args.ctx, f"it{i}")
-        print(f"[{i + 1}] prompt {tokens} tokens", flush=True)
+        proposal, tokens = ask(build_prompt(args.target, guards, results, history, i + 1, args.iterations), lane, args.ctx, f"it{i}", args.think)
+        print(f"[{i + 1}] {lane}: prompt {tokens} tokens", flush=True)
         if not proposal or "file" not in proposal:
-            history.append({"edits": "(no usable answer)", "verdict": "undone", "effect": "the answer was not the JSON object"})
+            misses += 1
+            history.append({"edits": "(no usable answer)", "model": lane, "verdict": "undone", "effect": "the answer was not the JSON object"})
             print("  no usable answer", flush=True)
             continue
         path = LAB.ai / proposal["file"] if proposal.get("file") in TABLES else None
         backup = path.read_text(encoding="utf-8") if path else None
         applied, problems = apply(proposal)
         if not applied:
-            history.append({"edits": proposal.get("edits"), "verdict": "undone", "effect": "nothing could be applied: " + "; ".join(problems)})
+            misses += 1
+            history.append({"model": lane, "edits": proposal.get("edits"), "verdict": "undone", "effect": "nothing could be applied: " + "; ".join(problems)})
             print("  nothing applied:", problems, flush=True)
             continue
         new = run_levels(levels)
@@ -181,13 +209,17 @@ def main():
         effect = "; ".join(f"L{k}: {brief(results[k])} -> {brief(new[k])}" for k in levels)
         if better and guards_ok:
             results = new
-            history.append({"edits": applied, "verdict": "kept", "effect": effect})
-            LAB.log.open("a", encoding="utf-8").write(f'- level {args.target}, {proposal["file"]}: {", ".join(applied)}. Why: {proposal.get("reason", "")} Result: {effect}\n')
+            misses = 0
+            history.append({"model": lane, "edits": applied, "verdict": "kept", "effect": effect})
+            LAB.log.open("a", encoding="utf-8").write(f'- [{lane}] level {args.target}, {proposal["file"]}: {", ".join(applied)}. Why: {proposal.get("reason", "")} Result: {effect}\n')
             print("  KEPT:", applied, effect, flush=True)
         else:
             path.write_text(backup, encoding="utf-8")
-            history.append({"edits": applied, "verdict": "undone", "effect": effect + ("" if better else " (target not better)") + ("" if guards_ok else " (a guard got worse)")})
+            misses += 1
+            history.append({"model": lane, "edits": applied, "verdict": "undone", "no_change": all(brief(new[k]) == brief(results[k]) for k in levels), "effect": effect + ("" if better else " (target not better)") + ("" if guards_ok else " (a guard got worse)")})
             print("  undone:", applied, effect, flush=True)
+        if lane == "haiku":
+            misses = 0
         LAB.history.write_text(json.dumps(history, indent=1), encoding="utf-8")
     LAB.history.write_text(json.dumps(history, indent=1), encoding="utf-8")
     print("final:", {k: brief(v) for k, v in results.items()})
