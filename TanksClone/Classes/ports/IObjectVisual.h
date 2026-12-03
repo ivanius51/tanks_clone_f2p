@@ -24,6 +24,8 @@ public:
 	virtual model::Vec2f GetSize() const = 0;
 	virtual model::Vec2f GetScale() const = 0;
 	/** Fades the whole visual, nested layers included; 1 is opaque. */
+	/** Where a point of the object (a muzzle) shows on screen once the visual is tilted; the point itself when it is not. */
+	virtual model::Vec2f GetScreenPoint(const model::Vec2f& InPoint) const = 0;
 	virtual void SetScale(float InScale) = 0;
 	/** Speeds up or slows the frame animation of the visual itself (empty layer) or of a named child layer such as a track. */
 	virtual void SetAnimationSpeed(std::string_view InLayer, float InSpeed) = 0;

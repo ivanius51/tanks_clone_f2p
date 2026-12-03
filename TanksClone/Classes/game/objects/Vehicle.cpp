@@ -39,11 +39,6 @@ namespace
 	const char* const TurretLayerName = "turret";
 	const char* const TrackLayerNames[] = { "track_left", "track_right" };
 
-	const TankTilt& GetTilt()
-	{
-		static const TankTilt Tilt(TankTiltSettings::Load());
-		return Tilt;
-	}
 }
 
 Vehicle::Vehicle() = default;
@@ -227,6 +222,7 @@ void Vehicle::RefreshStats()
 	}
 	GetAttachments().Add({ "shield", "shield", "center", "", "", Buffs.IsInvulnerable() });
 	GetAttachments().Add({ "shadow", "shadow", "center", "", "", true });
+	GetAttachments().Add({ "tilt", "tilt", "center", "", "", true });
 	GetAttachments().Add({ "light", "light", "center", "", "", true });
 }
 
@@ -385,10 +381,7 @@ bool Vehicle::SpawnVolley(const WeaponDef& InWeapon)
 		Flash.bFlare = InWeapon.bFlashFlare;
 		Flash.Smoke = InWeapon.FlashSmoke;
 		Flash.Delay = InWeapon.FlashSmokeDelay;
-		DepthLook& Depth = GameContext::Get<DepthLook>();
-		const cocos2d::Vec2 FlashPoint = Depth.IsTiltEnabled()
-											 ? GetTilt().ScreenMuzzle(*static_cast<cocos2d::Sprite*>(GetVisualNode()), Muzzle, Depth.GetSettings(), TileSize)
-											 : Muzzle;
+		const cocos2d::Vec2 FlashPoint = view::cocos::ToCocos(GetVisualScreenPoint(view::cocos::FromCocos(Muzzle)));
 		GetLook().OnShot(*this, FlashPoint, CurrentDirection, Flash);
 		GameContext::Get<AudioManager>().Play(InWeapon.FireSound);
 	}
@@ -776,20 +769,8 @@ void Vehicle::Update(const float InDelta)
 {
 	MovableObject::Update(InDelta);
 	GetAttachments().Pulse("shadow");
-	if (cocos2d::Node* const Visual = GetVisualNode(); Visual && Visual->getChildByName(TurretLayerName))
-	{
-		cocos2d::Sprite& Hull = *static_cast<cocos2d::Sprite*>(Visual);
-		DepthLook& Depth = GameContext::Get<DepthLook>();
-		if (Depth.IsTiltEnabled())
-		{
-			GetTilt().Update(Hull, Depth.GetSettings(), TileSize);
-		}
-		else if (Hull.getChildByName("tilt_wall_hull"))
-		{
-			GetTilt().Clear(Hull);
-		}
-		GetAttachments().Pulse("light");
-	}
+	GetAttachments().Pulse("tilt");
+	GetAttachments().Pulse("light");
 	UpdateGround();
 	UpdateConcealment(InDelta);
 

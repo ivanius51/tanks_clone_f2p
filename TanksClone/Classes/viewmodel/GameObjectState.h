@@ -66,6 +66,7 @@ public:
 	bool HasVisualParent() const;
 	void SetVisualOpacity(float InOpacity) const;
 	void SetVisualScale(float InScale) const;
+	model::Vec2f GetVisualScreenPoint(const model::Vec2f& InPoint) const;
 	void SetVisualAnimationSpeed(std::string_view InLayer, float InSpeed) const;
 	void SetVisualVisible(bool bInVisible) const;
 	void PlayEffect(std::string_view InEffectId, const model::Vec2f& InPosition, const model::Vec2f& InShotDirection = model::Vec2f(), const model::EffectStyle& InStyle = model::EffectStyle()) const;

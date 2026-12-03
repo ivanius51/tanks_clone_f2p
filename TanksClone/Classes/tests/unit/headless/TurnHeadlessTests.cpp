@@ -732,6 +732,7 @@ void AddTurnHeadlessTests(TestSuite& InSuite)
 model::Vec2f GetSize() const override { return {}; }
 model::Vec2f GetScale() const override { return {}; }
 bool HasParent() const override { return false; }
+model::Vec2f GetScreenPoint(const model::Vec2f& InPoint) const override { return InPoint; }
 void SetScale(float) override {}
 void SetAnimationSpeed(std::string_view, float) override {}
 void SetOpacity(float) override {}

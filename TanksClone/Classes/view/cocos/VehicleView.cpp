@@ -17,6 +17,12 @@ namespace
 {
 	const char* const TurretLayerName = "turret";
 	constexpr int ShieldTag = 9001;
+
+	const TankTilt& GetTilt()
+	{
+		static const TankTilt Tilt(TankTiltSettings::Load());
+		return Tilt;
+	}
 	constexpr GLubyte ShadowLayerOpacity = 255;
 	const char* const TrackLayerNames[] = { "track_left", "track_right" };
 	constexpr float ShieldRadius = 25.0f; // in sprite pixels (the sprite is 32x32)
@@ -187,8 +193,37 @@ void VehicleView::ShowWeaponTurret(cocos2d::Node* const InNode, const std::strin
 	}
 }
 
+void VehicleView::UpdateTilt(cocos2d::Sprite& InHull) const
+{
+	// Only vehicles with a turret layer are lit and tilted.
+	if (!InHull.getChildByName(TurretLayerName))
+	{
+		return;
+	}
+	DepthLook& Depth = GameContext::Get<DepthLook>();
+	if (Depth.IsTiltEnabled())
+	{
+		GetTilt().Update(InHull, Depth.GetSettings(), TileSize);
+	}
+	else if (InHull.getChildByName("tilt_wall_hull"))
+	{
+		GetTilt().Clear(InHull);
+	}
+}
+
+cocos2d::Vec2 VehicleView::TiltMuzzle(cocos2d::Sprite& InHull, const cocos2d::Vec2& InMuzzle) const
+{
+	DepthLook& Depth = GameContext::Get<DepthLook>();
+	return Depth.IsTiltEnabled() ? GetTilt().ScreenMuzzle(InHull, InMuzzle, Depth.GetSettings(), TileSize) : InMuzzle;
+}
+
 void VehicleView::UpdateLight(cocos2d::Sprite& InHull) const
 {
+	// Only vehicles with a turret layer are lit and tilted.
+	if (!InHull.getChildByName(TurretLayerName))
+	{
+		return;
+	}
 	SpriteLight& Light = GameContext::Get<SpriteLight>();
 	Light.Apply(InHull, InHull.getRotation());
 	if (auto* const Turret = static_cast<cocos2d::Sprite*>(InHull.getChildByName(TurretLayerName)))

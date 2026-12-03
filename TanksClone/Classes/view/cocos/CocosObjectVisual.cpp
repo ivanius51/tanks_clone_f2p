@@ -111,6 +111,15 @@ model::Vec2f CocosObjectVisual::GetScale() const
 	return Node ? model::Vec2f(Node->getScaleX(), Node->getScaleY()) : model::Vec2f();
 }
 
+model::Vec2f CocosObjectVisual::GetScreenPoint(const model::Vec2f& InPoint) const
+{
+	if (auto* const Hull = CheckedCast<cocos2d::Sprite>(Node))
+	{
+		return FromCocos(Vehicle.TiltMuzzle(*Hull, ToCocos(InPoint)));
+	}
+	return InPoint;
+}
+
 void CocosObjectVisual::SetScale(const float InScale)
 {
 	if (Node)
@@ -197,6 +206,16 @@ void CocosObjectVisual::ApplyAttachment(const model::Attachment& InAttachment, c
 		else
 		{
 			View.RemoveBodyShadow();
+		}
+	}
+	else if (InAttachment.Kind == "tilt")
+	{
+		if (InChange == model::AttachmentSet::EChange::Pulse)
+		{
+			if (auto* const Hull = CheckedCast<cocos2d::Sprite>(Node))
+			{
+				View.UpdateTilt(*Hull);
+			}
 		}
 	}
 	else if (InAttachment.Kind == "light")
