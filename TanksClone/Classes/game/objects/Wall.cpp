@@ -26,15 +26,10 @@ namespace
 {
 }
 
-FWallHandle Wall::Create(cocos2d::Node* const InNode)
+FWallHandle Wall::Create()
 {
 	FWallHandle CurrentWall(new Wall());
-	if (!CurrentWall->Build())
-	{
-		return nullptr;
-	}
-	CurrentWall->SetVisualNode(InNode);
-	return CurrentWall;
+	return CurrentWall->Build() ? CurrentWall : nullptr;
 }
 
 bool Wall::Build()

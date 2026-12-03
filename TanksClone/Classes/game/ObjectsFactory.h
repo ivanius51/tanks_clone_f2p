@@ -96,7 +96,7 @@ public:
 private:
 	void ResolveMoveAnimation(model::JsonValue::Object& InOutValues) const;
 
-	FGameObjectHandle CreateVehicle(const model::JsonValue::Object& InData, cocos2d::Node* InNode);
+	FGameObjectHandle CreateVehicle(const model::JsonValue::Object& InData);
 	void OnObjectDestroy(GameObject* InObject);
 
 	TMap<EObjectType, TArray<FGameObjectHandle>> Objects;

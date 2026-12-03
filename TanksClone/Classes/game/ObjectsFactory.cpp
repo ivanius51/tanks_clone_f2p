@@ -32,14 +32,6 @@ namespace game
 namespace
 {
 	constexpr float DefaultAnimationFrameDelay = 0.15f;
-
-	void AttachNode(const FGameObjectHandle& InObject, cocos2d::Node* const InNode)
-	{
-		if (InObject)
-		{
-			InObject->SetVisualNode(InNode);
-		}
-	}
 }
 
 
@@ -146,24 +138,22 @@ FGameObjectHandle ObjectsFactory::Create(const EObjectType InType, const model::
 	{
 	case EObjectType::Vehicle:
 	{
-		Object = CreateVehicle(InData, CurrentVisualNode);
+		Object = CreateVehicle(InData);
 		break;
 	}
 	case EObjectType::Bullet:
 	{
 		Object = Bullet::Create();
-		AttachNode(Object, CurrentVisualNode);
 		break;
 	}
 	case EObjectType::Wall:
 	{
-		Object = Wall::Create(CurrentVisualNode);
+		Object = Wall::Create();
 		break;
 	}
 	case EObjectType::Pickup:
 	{
 		Object = Pickup::Create();
-		AttachNode(Object, CurrentVisualNode);
 		view::cocos::PulseNode(*CurrentVisualNode);
 		break;
 	}
@@ -177,6 +167,8 @@ FGameObjectHandle ObjectsFactory::Create(const EObjectType InType, const model::
 		return nullptr;
 	}
 
+	// Every object is built without a view; the node of its config becomes the view here.
+	Object->SetVisualNode(CurrentVisualNode);
 	Object->Configure(InData);
 	view::cocos::AttachGroundShadow(InData, ParseNodeType(*NodeType), *CurrentVisualNode);
 
@@ -191,7 +183,7 @@ FGameObjectHandle ObjectsFactory::Create(const EObjectType InType, const model::
 	return Object;
 }
 
-FGameObjectHandle ObjectsFactory::CreateVehicle(const model::JsonValue::Object& InData, cocos2d::Node* const InNode)
+FGameObjectHandle ObjectsFactory::CreateVehicle(const model::JsonValue::Object& InData)
 {
 	const model::JsonValue* const Type = InData.Find("type");
 	if (!Type)
@@ -203,7 +195,7 @@ FGameObjectHandle ObjectsFactory::CreateVehicle(const model::JsonValue::Object& 
 	{
 	case EVehicleType::Tank:
 	{
-		return Vehicle::Create(InNode);
+		return Vehicle::Create();
 	}
 	default:
 		return nullptr;

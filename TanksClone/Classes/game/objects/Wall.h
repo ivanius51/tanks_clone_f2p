@@ -29,7 +29,8 @@ class Wall : public PhysicsObject, private IBodyListener
 {
 public:
 	void Redraw();
-	static FWallHandle Create(cocos2d::Node* InNode);
+	/** Builds the wall without a view; the factory attaches one. */
+	static FWallHandle Create();
 
 	void Configure(const model::JsonValue::Object& InData) override;
 

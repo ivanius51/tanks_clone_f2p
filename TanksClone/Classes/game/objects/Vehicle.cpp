@@ -44,15 +44,10 @@ namespace
 Vehicle::Vehicle() = default;
 Vehicle::~Vehicle() = default;
 
-FVehicleHandle Vehicle::Create(cocos2d::Node* const InNode)
+FVehicleHandle Vehicle::Create()
 {
 	FVehicleHandle CurrentTank(new Vehicle());
-	if (!CurrentTank->Build())
-	{
-		return nullptr;
-	}
-	CurrentTank->SetVisualNode(InNode);
-	return CurrentTank;
+	return CurrentTank->Build() ? CurrentTank : nullptr;
 }
 
 bool Vehicle::Build()

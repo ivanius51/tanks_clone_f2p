@@ -34,7 +34,8 @@ using FVehicleHandle = THandle<Vehicle>;
 class Vehicle : public MovableObject
 {
 public:
-	static FVehicleHandle Create(cocos2d::Node* InNode);
+	/** Builds the vehicle without a view; the factory attaches one. */
+	static FVehicleHandle Create();
 
 	~Vehicle() override;
 
