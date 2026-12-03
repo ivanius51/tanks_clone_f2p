@@ -275,7 +275,7 @@ void Wall::OnKilled()
 			PlayExplosion(GetPosition(), IsExplosive());
 		}
 	}
-	if (CurrentVisualNode && IsExplosive())
+	if (GetVisual() && IsExplosive())
 	{
 		const cocos2d::Vec2 Center = GetPositionVec2();
 		TArray<Vehicle*> Victims;

@@ -435,8 +435,7 @@ namespace
 
 		void Update(Vehicle& InOwner, const float InDelta) override
 		{
-			auto CurrentVisualNode = InOwner.GetVisualNode();
-			if (!CurrentVisualNode)
+			if (!InOwner.GetVisual())
 			{
 				return;
 			}
