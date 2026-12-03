@@ -256,6 +256,13 @@ void GameObjectState::SetVisual(ports::IObjectVisual* const InVisual)
 	}
 }
 
+void GameObjectState::AdoptVisual(TUniquePtr<ports::IObjectVisual> InVisual)
+{
+	ports::IObjectVisual* const Raw = InVisual.Get();
+	SetVisual(Raw);
+	OwnedVisual = std::move(InVisual);
+}
+
 model::Vec2f GameObjectState::GetPosition() const
 {
 	return Model.GetPosition();

@@ -1739,6 +1739,9 @@
     <ClInclude Include="..\Classes\tests\MenuTests.h">
       <Filter>Classes\tests</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\tests\NodeOf.h">
+      <Filter>Classes\tests</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\tests\Showcase.h">
       <Filter>Classes\tests</Filter>
     </ClInclude>

@@ -1,5 +1,7 @@
 #pragma once
 
+#include <unordered_map>
+
 #include <string>
 #include <string_view>
 
@@ -30,6 +32,9 @@ public:
 
 	/** Creates an object in the layer that holds InSibling, so it appears beside it (a bullet beside its tank). */
 	FGameObjectHandle CreateBeside(std::string_view InConfigId, const GameObject& InSibling, const model::JsonValue::Object& InOverrides = model::JsonValue::Object());
+
+	/** The Cocos node that draws InObject; null once its visual is gone. For view code and tests only. */
+	cocos2d::Node* FindNode(const GameObject& InObject) const;
 
 	model::JsonValue::Object ReadValues(std::string_view InConfigId) const;
 	FGameObjectHandle Create(EObjectType InType, const model::JsonValue::Object& InData, cocos2d::Node* InParent);
@@ -109,5 +114,6 @@ private:
 	void OnObjectDestroy(GameObject* InObject);
 
 	TMap<EObjectType, TArray<FGameObjectHandle>> Objects;
+	std::unordered_map<const GameObject*, cocos2d::Node*> Nodes;
 };
 } // namespace game

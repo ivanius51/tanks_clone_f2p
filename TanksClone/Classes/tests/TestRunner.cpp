@@ -1,4 +1,5 @@
 #include "tests/TestRunner.h"
+#include "tests/NodeOf.h"
 
 #include <algorithm>
 #include <array>
@@ -189,7 +190,7 @@ namespace tests
 			GameContext::Get<ObjectsFactory>().ForEachObject<Vehicle>([&Found](Vehicle& InObject)
 				{
 			if (InObject.GetName() == PlayerName.View() && !InObject.IsDestroying() && InObject.GetVisual()
-				&& InObject.GetVisualNode()->getScene() == GState.CurrentScene)
+				&& tests::NodeOf(InObject)->getScene() == GState.CurrentScene)
 			{
 				Found = &InObject;
 			} });
@@ -402,7 +403,7 @@ namespace tests
 			TArray<Vehicle*> Tanks;
 			GameContext::Get<ObjectsFactory>().ForEachObject<Vehicle>([&Tanks](Vehicle& InObject)
 				{
-			if (!InObject.IsDestroying() && InObject.GetVisual() && InObject.GetVisualNode()->getScene() == GState.CurrentScene)
+			if (!InObject.IsDestroying() && InObject.GetVisual() && tests::NodeOf(InObject)->getScene() == GState.CurrentScene)
 			{
 				Tanks.PushBack(&InObject);
 			} });

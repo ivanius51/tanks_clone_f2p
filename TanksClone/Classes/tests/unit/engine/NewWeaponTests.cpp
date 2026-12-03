@@ -1,4 +1,5 @@
 #include "tests/unit/engine/NewWeaponTests.h"
+#include "tests/NodeOf.h"
 #include "tests/unit/engine/UnitTestHelpers.h"
 
 #include "ports/ILogSink.h"
@@ -193,14 +194,14 @@ void AddNewWeaponTests(TestSuite& InSuite)
 						{
 							return;
 						}
-						InContext.Expect(CurrentTank->GetVisualNode()->getChildByName("turret") != nullptr, "the player tank has a turret layer");
-						if (!CurrentTank->GetVisualNode()->getChildByName("turret"))
+						InContext.Expect(tests::NodeOf(*CurrentTank)->getChildByName("turret") != nullptr, "the player tank has a turret layer");
+						if (!tests::NodeOf(*CurrentTank)->getChildByName("turret"))
 						{
 							return;
 						}
 						const auto TurretFrame = [CurrentTank]()
 							{
-								return static_cast<cocos2d::Sprite*>(CurrentTank->GetVisualNode()->getChildByName("turret"))->getSpriteFrame();
+								return static_cast<cocos2d::Sprite*>(tests::NodeOf(*CurrentTank)->getChildByName("turret"))->getSpriteFrame();
 							};
 						cocos2d::SpriteFrameCache* const FrameCache = cocos2d::SpriteFrameCache::getInstance();
 						const std::string Base = std::string(CurrentTank->GetTexturePath().View()) + "_turret_";

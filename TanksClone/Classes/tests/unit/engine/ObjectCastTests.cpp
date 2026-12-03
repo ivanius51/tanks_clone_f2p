@@ -1,4 +1,5 @@
 #include "tests/unit/engine/ObjectCastTests.h"
+#include "tests/NodeOf.h"
 
 #include "2d/CCNode.h"
 #include "2d/CCScene.h"
@@ -151,7 +152,7 @@ void AddObjectCastTests(TestSuite& InSuite)
 			{
 				return;
 			}
-			cocos2d::Node* VisualNode = CurrentTank->GetVisualNode();
+			cocos2d::Node* VisualNode = tests::NodeOf(*CurrentTank);
 			InContext.Expect(VisualNode != nullptr, "tank has a visual node");
 			InContext.Expect(GameContext::Get<ObjectsFactory>().FindObject<Vehicle>(PlayerName.View()) != nullptr, "tank is in factory");
 
@@ -225,7 +226,7 @@ void AddObjectCastTests(TestSuite& InSuite)
 					{
 						return;
 					}
-					cocos2d::Node* VisualNode = CurrentTank->GetVisualNode();
+					cocos2d::Node* VisualNode = tests::NodeOf(*CurrentTank);
 					InContext.Expect(GameContext::Get<ObjectsFactory>().FindObject<Vehicle>(PlayerName.View()) != nullptr, "tank registered in factory");
 
 					VisualNode->removeFromParent();

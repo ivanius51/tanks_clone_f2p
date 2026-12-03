@@ -1,4 +1,5 @@
 ﻿#include "tests/unit/engine/TurnTests.h"
+#include "tests/NodeOf.h"
 #include "tests/unit/engine/UnitTestHelpers.h"
 
 #include "ports/ILogSink.h"
@@ -461,10 +462,10 @@ void AddTurnTests(TestSuite& InSuite)
 							return;
 						}
 						Advance(1.0f);
-						InContext.Expect(Cloaker->GetVisualNode()->getOpacity() < 60, "nearly invisible");
+						InContext.Expect(tests::NodeOf(*Cloaker)->getOpacity() < 60, "nearly invisible");
 						Cloaker->ApplyDamage(1, ETeam::Player);
 						Advance(2.0f / 60.0f);
-						InContext.ExpectEqual(static_cast<int>(Cloaker->GetVisualNode()->getOpacity()), 255, "seen after a hit"); });
+						InContext.ExpectEqual(static_cast<int>(tests::NodeOf(*Cloaker)->getOpacity()), 255, "seen after a hit"); });
 
 	
 
@@ -689,7 +690,7 @@ void ApplyAttachment(const model::Attachment&, model::AttachmentSet::EChange) ov
 						InContext.ExpectNear(Small->GetCollisionRect().Size.X, TileSize * 0.5f, 0.01f, "the configured width");
 						InContext.ExpectNear(Small->GetCollisionRect().Size.Y, TileSize * 0.5f, 0.01f, "the configured height");
 						InContext.Expect(Plain->GetCollisionRect().Size.X > TileSize * 0.5f, "without the keys the sprite decides");
-						Small->GetVisualNode()->setScale(Small->GetVisualNode()->getScale() * 2.0f);
+						tests::NodeOf(*Small)->setScale(tests::NodeOf(*Small)->getScale() * 2.0f);
 						InContext.ExpectNear(Small->GetCollisionRect().Size.X, TileSize * 0.5f, 0.01f, "the sprite scale does not change it"); });
 
 	InSuite.Add("Collision size: the box in the config equals what the sprite frame gives", [](TestContext& InContext)
@@ -697,7 +698,7 @@ void ApplyAttachment(const model::Attachment&, model::AttachmentSet::EChange) ov
 						for (const char* const Path : { "configs/objects/movables/tanks/player.json", "configs/objects/movables/tanks/enemies/Basic.json", "configs/objects/movables/tanks/enemies/Boss.json" })
 						{
 							Vehicle* CurrentTank = CreateTankAt(InContext, Path, cocos2d::Vec2(TileSize * 4.5f, TileSize * 3.5f));
-							auto* Sprite = CurrentTank ? CheckedCast<cocos2d::Sprite>(CurrentTank->GetVisualNode()) : nullptr;
+							auto* Sprite = CurrentTank ? CheckedCast<cocos2d::Sprite>(tests::NodeOf(*CurrentTank)) : nullptr;
 							if (!Sprite || !Sprite->getSpriteFrame())
 							{
 								continue;

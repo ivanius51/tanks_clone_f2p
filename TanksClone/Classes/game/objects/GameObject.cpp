@@ -13,17 +13,6 @@ GameObject::~GameObject()
 	SetVisual(nullptr);
 }
 
-cocos2d::Node* GameObject::GetSpawnParent() const
-{
-	cocos2d::Node* const Node = GetVisualNode();
-	return Node ? Node->getParent() : nullptr;
-}
-
-cocos2d::Node* GameObject::GetVisualNode() const
-{
-	return Visual.GetNode();
-}
-
 void GameObject::SetOnDestroyCallback(const TFunction<void(GameObject*)>& InOnDestroyCallback)
 {
 	OnDestroyCallback = InOnDestroyCallback;
@@ -32,28 +21,6 @@ void GameObject::SetOnDestroyCallback(const TFunction<void(GameObject*)>& InOnDe
 void GameObject::SetOnKilledCallback(const TFunction<void(GameObject&)>& InOnKilledCallback)
 {
 	OnKilledCallback = InOnKilledCallback;
-}
-
-void GameObject::SetVisualNode(cocos2d::Node* const InVisualNode)
-{
-	Visual.Attach(InVisualNode);
-	SetVisual(InVisualNode ? &Visual : nullptr);
-}
-
-model::Vec2f GameObject::GetPosition() const
-{
-	const cocos2d::Node* const CurrentNode = Visual.GetNode();
-	if (!CurrentNode)
-	{
-		return viewmodel::GameObjectState::GetPosition();
-	}
-	return model::Vec2f(CurrentNode->getPositionX(), CurrentNode->getPositionY());
-}
-
-float GameObject::GetRotation() const
-{
-	const cocos2d::Node* const CurrentNode = Visual.GetNode();
-	return CurrentNode ? CurrentNode->getRotation() : viewmodel::GameObjectState::GetRotation();
 }
 
 cocos2d::Vec2 GameObject::GetPositionVec2() const

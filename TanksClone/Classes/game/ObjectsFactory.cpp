@@ -14,6 +14,7 @@
 #include "core/GameContext.h"
 #include "core/ResourceIds.h"
 #include "game/fx/GroundShadow.h"
+#include "view/cocos/CocosObjectVisual.h"
 #include "view/cocos/NodeFactory.h"
 #include "game/objects/Pickup.h"
 #include "game/objects/Bullet.h"
@@ -114,9 +115,16 @@ FGameObjectHandle ObjectsFactory::CreateFromConfig(const std::string_view InConf
 	return Result;
 }
 
+cocos2d::Node* ObjectsFactory::FindNode(const GameObject& InObject) const
+{
+	const auto Found = Nodes.find(&InObject);
+	return Found != Nodes.end() && InObject.GetVisual() ? Found->second : nullptr;
+}
+
 FGameObjectHandle ObjectsFactory::CreateBeside(const std::string_view InConfigId, const GameObject& InSibling, const model::JsonValue::Object& InOverrides)
 {
-	return CreateFromConfig(InConfigId, InSibling.GetSpawnParent(), InOverrides);
+	cocos2d::Node* const SiblingNode = FindNode(InSibling);
+	return CreateFromConfig(InConfigId, SiblingNode ? SiblingNode->getParent() : nullptr, InOverrides);
 }
 
 FGameObjectHandle ObjectsFactory::Create(const EObjectType InType, const model::JsonValue::Object& InData, cocos2d::Node* const InParent)
@@ -172,7 +180,10 @@ FGameObjectHandle ObjectsFactory::Create(const EObjectType InType, const model::
 		Object->Destroy();
 		return nullptr;
 	}
-	Object->SetVisualNode(CurrentVisualNode);
+	auto NodeVisual = MakeUnique<view::cocos::CocosObjectVisual>();
+	NodeVisual->Attach(CurrentVisualNode);
+	Object->AdoptVisual(std::move(NodeVisual));
+	Nodes[Object.Get()] = CurrentVisualNode;
 	if (Wall* const CreatedWall = ObjectCast<Wall>(Object.Get()))
 	{
 		CreatedWall->BindView(CurrentVisualNode);
@@ -264,6 +275,7 @@ FGameObjectHandle ObjectsFactory::FindObjectIf(const TFunctionRef<bool(const FGa
 
 void ObjectsFactory::OnObjectDestroy(GameObject* const InObject)
 {
+	Nodes.erase(InObject);
 	TArray<FGameObjectHandle>& CurrentObjects = Objects[InObject->GetType()];
 	CurrentObjects.RemoveIf([InObject](const FGameObjectHandle& InItem)
 		{ return InItem.Get() == InObject; });

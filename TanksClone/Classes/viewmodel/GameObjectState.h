@@ -7,6 +7,7 @@
 #include "ports/IObjectVisual.h"
 #include "templates/TFunction.h"
 #include "templates/TRefCountedHandle.h"
+#include "templates/TUniquePtr.h"
 #include "model/base/Scheduler.h"
 
 namespace game::viewmodel
@@ -58,6 +59,8 @@ public:
 	void SetTeam(ETeam InTeam);
 	ports::IObjectVisual* GetVisual() const;
 	void SetVisual(ports::IObjectVisual* InVisual);
+	/** Takes over a visual built by the view layer; it lives as long as the object. */
+	void AdoptVisual(TUniquePtr<ports::IObjectVisual> InVisual);
 
 	virtual model::Vec2f GetPosition() const;
 	void SetPosition(const model::Vec2f& InPosition);
@@ -115,6 +118,7 @@ private:
 	model::GameObject Model;
 	model::AttachmentSet Attachments;
 	ports::IObjectVisual* Visual = nullptr;
+	TUniquePtr<ports::IObjectVisual> OwnedVisual;
 
 	bool bUpdating = false;
 	float LastUpdateTime = 0.0f;

@@ -743,6 +743,7 @@
     <ClInclude Include="..\Classes\tests\framework\TestFramework.h" />
     <ClInclude Include="..\Classes\tests\Galleries.h" />
     <ClInclude Include="..\Classes\tests\MenuTests.h" />
+    <ClInclude Include="..\Classes\tests\NodeOf.h" />
     <ClInclude Include="..\Classes\tests\Showcase.h" />
     <ClInclude Include="..\Classes\tests\TestRunner.h" />
     <ClInclude Include="..\Classes\tests\TestSelection.h" />
