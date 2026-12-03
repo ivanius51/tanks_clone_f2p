@@ -18,7 +18,8 @@ namespace game
 class Pickup : public PhysicsObject
 {
 public:
-	static FPickupHandle Create(cocos2d::Node* InNode);
+	/** Builds the pickup without a view; the factory attaches one. */
+	static FPickupHandle Create();
 
 	void Configure(const model::JsonValue::Object& InData) override;
 	void SetOnCoins(const TFunction<void(int)>& InOnCoins);

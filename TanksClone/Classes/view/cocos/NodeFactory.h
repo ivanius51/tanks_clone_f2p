@@ -13,6 +13,8 @@ namespace game::view::cocos
 /** Creates the Cocos node of an object from its config and applies the config's view parameters to it. */
 cocos2d::Node* CreateNode(ENodeType InType, const model::JsonValue::Object& InData, cocos2d::Node* InParent);
 void SetObjectParams(const model::JsonValue::Object& InData, cocos2d::Node* InNode, ENodeType InNodeType);
+/** A gentle pulsing so that the node stands out (pickups). */
+void PulseNode(cocos2d::Node& InNode);
 /** Attaches the ground shadow named by "shadow_caster" in the config, if any. */
 void AttachGroundShadow(const model::JsonValue::Object& InData, ENodeType InNodeType, cocos2d::Node& InNode);
 } // namespace game::view::cocos

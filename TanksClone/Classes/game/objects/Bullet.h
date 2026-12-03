@@ -21,7 +21,8 @@ class Bullet : public PhysicsObject, private IBodyListener
 public:
 	~Bullet() override;
 
-	static FBulletHandle Create(cocos2d::Node* InNode);
+	/** Builds the bullet without a view; the factory attaches one. */
+	static FBulletHandle Create();
 
 	void Configure(const model::JsonValue::Object& InData) override;
 	cocos2d::Vec2 GetVelocity() const;

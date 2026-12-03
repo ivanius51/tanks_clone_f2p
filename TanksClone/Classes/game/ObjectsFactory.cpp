@@ -32,6 +32,14 @@ namespace game
 namespace
 {
 	constexpr float DefaultAnimationFrameDelay = 0.15f;
+
+	void AttachNode(const FGameObjectHandle& InObject, cocos2d::Node* const InNode)
+	{
+		if (InObject)
+		{
+			InObject->SetVisualNode(InNode);
+		}
+	}
 }
 
 
@@ -143,7 +151,8 @@ FGameObjectHandle ObjectsFactory::Create(const EObjectType InType, const model::
 	}
 	case EObjectType::Bullet:
 	{
-		Object = Bullet::Create(CurrentVisualNode);
+		Object = Bullet::Create();
+		AttachNode(Object, CurrentVisualNode);
 		break;
 	}
 	case EObjectType::Wall:
@@ -153,7 +162,9 @@ FGameObjectHandle ObjectsFactory::Create(const EObjectType InType, const model::
 	}
 	case EObjectType::Pickup:
 	{
-		Object = Pickup::Create(CurrentVisualNode);
+		Object = Pickup::Create();
+		AttachNode(Object, CurrentVisualNode);
+		view::cocos::PulseNode(*CurrentVisualNode);
 		break;
 	}
 	default: // TODO: ground

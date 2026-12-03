@@ -94,15 +94,10 @@ Bullet::~Bullet()
 	}
 }
 
-FBulletHandle Bullet::Create(cocos2d::Node* const InNode)
+FBulletHandle Bullet::Create()
 {
 	FBulletHandle CurrentBullet(new Bullet());
-	if (!CurrentBullet->Build())
-	{
-		return nullptr;
-	}
-	CurrentBullet->SetVisualNode(InNode);
-	return CurrentBullet;
+	return CurrentBullet->Build() ? CurrentBullet : nullptr;
 }
 
 bool Bullet::Build()

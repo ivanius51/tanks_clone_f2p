@@ -14,22 +14,10 @@
 namespace game
 {
 
-FPickupHandle Pickup::Create(cocos2d::Node* const InNode)
+FPickupHandle Pickup::Create()
 {
-	FPickupHandle CurrentBonus(new Pickup());
-	if (!CurrentBonus->Build())
-	{
-		return nullptr;
-	}
-	CurrentBonus->SetVisualNode(InNode);
-
-	// Gentle pulsing so that it stands out.
-	const float Scale = InNode->getScale();
-	InNode->runAction(cocos2d::RepeatForever::create(cocos2d::Sequence::create(
-		cocos2d::ScaleTo::create(0.5f, Scale * 1.15f),
-		cocos2d::ScaleTo::create(0.5f, Scale),
-		nullptr)));
-	return CurrentBonus;
+	FPickupHandle CurrentPickup(new Pickup());
+	return CurrentPickup->Build() ? CurrentPickup : nullptr;
 }
 
 bool Pickup::Build()

@@ -30,8 +30,10 @@ public:
 	void SetOnDestroyCallback(const TFunction<void(GameObject*)>& InOnDestroyCallback);
 	void SetOnKilledCallback(const TFunction<void(GameObject&)>& InOnKilledCallback);
 
-protected:
+	/** Attaches the node as the object's view; the factory does it right after building the object. */
 	void SetVisualNode(cocos2d::Node* InVisualNode);
+
+protected:
 	virtual bool Build() override = 0;
 	virtual void OnDestroy() override;
 	virtual void NotifyKilled() override;
