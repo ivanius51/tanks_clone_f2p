@@ -112,12 +112,15 @@ try
         Remove-Item $logFile -Force
     }
 
+    $testTimer = [System.Diagnostics.Stopwatch]::StartNew()
     $proc = Start-Process -FilePath $exePath `
         -ArgumentList (@($testArg, "--background", "--max-time=$MaxTime") + $ExtraArgs) `
         -RedirectStandardOutput $logFile `
         -RedirectStandardError "$logFile.err" `
         -PassThru -Wait
 
+    $testTimer.Stop()
+    Write-Host ("Test run took {0:N1} s" -f $testTimer.Elapsed.TotalSeconds)
     if ($proc.ExitCode -ne 0)
     {
         Write-Host "[4/4] TEST FAILED ($testArg, exit $($proc.ExitCode)):"

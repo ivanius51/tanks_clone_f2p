@@ -454,7 +454,7 @@ void ResetNode(cocos2d::Node& InNode)
 	InNode.setLocalZOrder(0);
 	InNode.setName("");
 	InNode.setTag(cocos2d::Node::INVALID_TAG);
-	if (auto* const Sprite = CheckedCast<cocos2d::Sprite>(&InNode))
+	if (auto* const Sprite = dynamic_cast<cocos2d::Sprite*>(&InNode))
 	{
 		Sprite->setFlippedX(false);
 		Sprite->setFlippedY(false);
