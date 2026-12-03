@@ -72,7 +72,9 @@ namespace tests
 		// How long one level may take (game seconds).
 		constexpr float LevelTimeout = 150.0f;
 		// The campaign grows: each of its levels gets a short run, the bot only has to show the level plays.
+		// Game seconds per enemy a campaign level may take, never less than the floor: a 60-enemy level needs far longer than a 6-enemy one.
 		constexpr float CampaignLevelSeconds = 60.0f;
+		constexpr float CampaignSecondsPerEnemy = 8.0f;
 		// The level tests advance the game in fixed steps, as many as fit the budget of a frame, so a case plays out
 		// the same at any frame rate (a window in the background gets ~20 FPS).
 		constexpr float FixedStep = 1.0f / 60.0f;
@@ -357,7 +359,7 @@ namespace tests
 				CurrentLevelCase.Name = "Level " + std::to_string(Index + 1) + " (" + LevelLoader::BuiltinId(Index) + ")";
 				CurrentLevelCase.bLoaded = LevelLoader::Load(LevelLoader::BuiltinId(Index), CurrentLevelCase.Level);
 				CurrentLevelCase.bInvulnerable = true;
-				CurrentLevelCase.TimeLimit = CampaignLevelSeconds;
+				CurrentLevelCase.TimeLimit = std::max(CampaignLevelSeconds, CampaignSecondsPerEnemy * static_cast<float>(LevelLoader::GetTotalEnemies(CurrentLevelCase.Level)));
 				AddCase(CurrentLevelCase, Index);
 			}
 
