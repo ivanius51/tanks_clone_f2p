@@ -11,6 +11,15 @@ void GameObject::Configure(const JsonValue::Object& InData)
 		TexturePath = FPersistentString{ TexturePathValue->AsString() };
 	}
 
+	if (const JsonValue* const PositionValue = InData.Find("position"); PositionValue && PositionValue->IsArray() && PositionValue->GetArray().Size() >= 2)
+	{
+		Position = Vec2f(PositionValue->GetArray()[0].AsFloat(), PositionValue->GetArray()[1].AsFloat());
+	}
+	if (const JsonValue* const RotationValue = InData.Find("rotation"); RotationValue && RotationValue->IsNumber())
+	{
+		Rotation = RotationValue->AsFloat();
+	}
+
 	if (const JsonValue* const HealthValue = InData.Find("health"))
 	{
 		SetMaxHealth(HealthValue->AsInt());

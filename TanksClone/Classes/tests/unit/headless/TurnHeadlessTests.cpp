@@ -705,10 +705,11 @@ void AddTurnHeadlessTests(TestSuite& InSuite)
 	InSuite.Add("Model GameObject: damage, healing and destruction stay engine independent", [](TestContext& InContext)
 		{
 						model::GameObject Object;
-						const model::JsonValue Config = model::JsonValue::Parse(R"({"health":5,"destroyable":true})");
+						const model::JsonValue Config = model::JsonValue::Parse(R"({"health":5,"destroyable":true,"position":[32,64],"rotation":90})");
 						Object.Configure(Config.GetMembers());
 
 						InContext.ExpectEqual(Object.GetHealth(), 5, "configuration initializes health");
+						InContext.Expect(Object.GetPosition().X == 32.0f && Object.GetPosition().Y == 64.0f && Object.GetRotation() == 90.0f, "configuration places the object without any view");
 						InContext.Expect(Object.ApplyDamage(3, ETeam::Enemy) == model::GameObject::EDamageResult::Damaged, "non-lethal damage is applied");
 						InContext.ExpectEqual(Object.GetHealth(), 2, "damage reduces health");
 						InContext.Expect(Object.GetLastDamageSource() == ETeam::Enemy, "the model records the damage source");
