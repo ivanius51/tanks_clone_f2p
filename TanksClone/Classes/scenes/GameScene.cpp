@@ -277,6 +277,7 @@ bool GameScene::init(const int InLevelIndex, const Origin InOrigin, const LevelD
 			Level.Waves.PushBack(CurrentWave);
 		}
 		bTestRun = true;
+		bShowAiDebug = true; // test runs keep the bot log (bot_*.log) and show the decisions
 		if (bInWithBot)
 		{
 			Bot.Reset(new PlayerBot());
