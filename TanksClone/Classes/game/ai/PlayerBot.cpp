@@ -25,7 +25,6 @@ namespace
 	constexpr float WallNoteInterval = 0.7f;
 	constexpr float WallStickiness = 0.2f;
 	constexpr float MaxFollowSeconds = 4.0f;
-	constexpr float StuckEscapeAfter = 2.5f;
 	constexpr float StuckEscapeDuration = 0.7f;
 	constexpr int HoldBreakThinks = 6;
 
@@ -63,6 +62,7 @@ PlayerBot::PlayerBot()
 	, MoveTable(AiSettingsLoader::LoadPlayerBotMoveTable())
 	, AbilityTable(AiSettingsLoader::LoadPlayerBotAbilityTable())
 	, WeaponTable(AiSettingsLoader::LoadPlayerBotWeaponTable())
+	, EscapeTable(AiSettingsLoader::LoadPlayerBotEscapeTable())
 {
 }
 
@@ -97,7 +97,9 @@ void PlayerBot::Update(const float InDelta)
 		Note("STUCK: not moving for 1 s, move=" + std::string(MoveName(LastMove)) + (Player->IsBlocked() ? " blocked" : " not blocked"));
 	}
 	// Nothing the bot tries gets it going (a blocker it cannot see, a corner): break out with a random move for a moment.
-	if (StillSeconds > StuckEscapeAfter && EscapeSeconds <= 0.0f)
+	model::UtilityInputs EscapeInputs;
+	EscapeInputs.Set("still_seconds", StillSeconds);
+	if (EscapeSeconds <= 0.0f && EscapeTable.Choose(EscapeInputs) == "escape")
 	{
 		EscapeSeconds = StuckEscapeDuration;
 		GiveMove(*Player, AiQueries::RandomMove());

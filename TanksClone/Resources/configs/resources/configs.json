@@ -52,6 +52,7 @@
 		"cfg.ai.enemy_tactics": "configs/balance/ai/enemy_tactics.json",
 		"cfg.ai.enemy_fire": "configs/balance/ai/enemy_fire.json",
 		"cfg.ai.enemy_move_mod": "configs/balance/ai/enemy_move_mod.json",
+		"cfg.ai.player_bot_escape": "configs/balance/ai/player_bot_escape.json",
 		"cfg.ai.enemy_reflex": "configs/balance/ai/enemy_reflex.json",
 		"cfg.ai.player_bot_move": "configs/balance/ai/player_bot_move.json",
 		"cfg.ai.utility_catalog": "configs/balance/ai/utility_catalog.json",

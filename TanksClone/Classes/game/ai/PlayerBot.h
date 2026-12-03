@@ -86,6 +86,7 @@ private:
 	model::UtilityTable MoveTable;
 	model::UtilityTable AbilityTable;
 	model::UtilityTable WeaponTable;
+	model::UtilityTable EscapeTable;
 	std::string MoveDecision;
 	std::string MoveWhy;
 	float LastWallNote = 0.0f;

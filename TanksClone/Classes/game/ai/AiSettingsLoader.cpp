@@ -97,6 +97,12 @@ model::UtilityTable AiSettingsLoader::LoadEnemyMoveModTable()
 	return model::UtilityTable::FromJson(GameContext::Get<ConfigReader>().GetObjectData(Path).Values);
 }
 
+model::UtilityTable AiSettingsLoader::LoadPlayerBotEscapeTable()
+{
+	const FPersistentString Path = GameContext::Get<ResourceManager>().ResolvePath(ids::configs::PlayerBotEscape, model::ResourceKind::Config);
+	return model::UtilityTable::FromJson(GameContext::Get<ConfigReader>().GetObjectData(Path).Values);
+}
+
 model::UtilityTable AiSettingsLoader::LoadEnemyReflexTable()
 {
 	const FPersistentString Path = GameContext::Get<ResourceManager>().ResolvePath(ids::configs::EnemyReflex, model::ResourceKind::Config);

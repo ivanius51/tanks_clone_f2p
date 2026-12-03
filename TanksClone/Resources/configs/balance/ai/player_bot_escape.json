@@ -1,0 +1,16 @@
+{
+	"actions": [
+		{
+			"id": "escape",
+			"bias": 1,
+			"considerations": [
+				{ "input": "still_seconds", "curve": "step", "min": 2.5, "max": 2.6, "gate": true, "weight": 0 }
+			]
+		},
+		{
+			"id": "keep",
+			"bias": 0.1,
+			"considerations": []
+		}
+	]
+}

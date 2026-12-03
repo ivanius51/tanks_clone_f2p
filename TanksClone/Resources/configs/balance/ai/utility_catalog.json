@@ -128,5 +128,14 @@
 			"can_fake": "1 when the fake-turn feature is on and the tank hunts the player",
 			"fake_roll": "1 when the fake-turn chance roll succeeded"
 		}
+	},
+	"player_bot_escape.json": {
+		"actions": {
+			"escape": "break out of a stuck spot with a random move for a moment",
+			"keep": "carry on"
+		},
+		"inputs": {
+			"still_seconds": "seconds the bot has not moved although it wants to"
+		}
 	}
 }
