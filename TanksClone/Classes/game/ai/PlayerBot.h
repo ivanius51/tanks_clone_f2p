@@ -72,6 +72,7 @@ private:
 	float Clock = 0.0f;
 	bool bFollowingPath = false;
 	int HoldThinks = 0;
+	const Vehicle* Target = nullptr;
 	float WallWaitSeconds = 0.0f;
 	float EscapeSeconds = 0.0f;
 	std::string LastNote;

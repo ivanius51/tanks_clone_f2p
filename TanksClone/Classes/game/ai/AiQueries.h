@@ -21,7 +21,8 @@ public:
 	static Vehicle* FindPlayer();
 	// The player as seen by InObserver: a player hiding in cover is seen only from close up, or after shooting.
 	static Vehicle* FindVisiblePlayer(const Vehicle& InObserver);
-	static Vehicle* FindNearestEnemy(const model::Vec2f& InFrom);
+	/** The nearest enemy; InPreferred (the current target) is kept while it is not much farther, so the bot does not flip between two enemies. */
+	static Vehicle* FindNearestEnemy(const model::Vec2f& InFrom, const Vehicle* InPreferred = nullptr);
 	static Wall* FindBase();
 	// The first solid wall on the line of fire within InRange (stone included), and how far it is.
 	static Wall* FindSolidAhead(const Vehicle& InOwner, float InRange, float& OutDistance);

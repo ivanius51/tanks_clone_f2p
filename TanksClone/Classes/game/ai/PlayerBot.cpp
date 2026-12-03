@@ -192,7 +192,8 @@ void PlayerBot::Think()
 		return;
 	}
 
-	const Vehicle* Enemy = AiQueries::FindNearestEnemy(Player->GetPosition());
+	const Vehicle* Enemy = AiQueries::FindNearestEnemy(Player->GetPosition(), Target);
+	Target = Enemy;
 	const ECommandType Move = Enemy
 								  ? ChooseMoveTowards(*Player, Enemy->GetPosition() - Player->GetPosition())
 								  : ChooseMoveWithoutEnemies(*Player);

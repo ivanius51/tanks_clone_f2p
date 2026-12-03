@@ -232,9 +232,12 @@ Wall* AiQueries::FindBase()
 	return Found.Get();
 }
 
-Vehicle* AiQueries::FindNearestEnemy(const model::Vec2f& InFrom)
+Vehicle* AiQueries::FindNearestEnemy(const model::Vec2f& InFrom, const Vehicle* const InPreferred)
 {
+	constexpr float PreferredSlack = 1.6f;
 	Vehicle* Nearest = nullptr;
+	Vehicle* Preferred = nullptr;
+	float PreferredDistance = 0.0f;
 	float BestDistance = 0.0f;
 	GameContext::Get<ObjectsFactory>().ForEachObject<Vehicle>([&](Vehicle& InTank)
 	{
@@ -243,13 +246,18 @@ Vehicle* AiQueries::FindNearestEnemy(const model::Vec2f& InFrom)
 			return;
 		}
 		const float Distance = InTank.GetPosition().DistanceTo(InFrom);
+		if (&InTank == InPreferred)
+		{
+			Preferred = &InTank;
+			PreferredDistance = Distance;
+		}
 		if (!Nearest || Distance < BestDistance)
 		{
 			Nearest = &InTank;
 			BestDistance = Distance;
 		} 
 	});
-	return Nearest;
+	return Preferred && PreferredDistance <= BestDistance * PreferredSlack ? Preferred : Nearest;
 }
 
 ECommandType AiQueries::RandomMove()

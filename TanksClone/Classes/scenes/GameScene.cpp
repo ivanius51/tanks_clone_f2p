@@ -1501,7 +1501,7 @@ void GameScene::SpawnSplitParts(const Vehicle& InEnemy)
 
 void GameScene::UpdateDroneBays(const float InDelta)
 {
-	constexpr float LaunchOffsetTiles = 1.0f;
+	constexpr float LaunchOffsetTiles = 0.5f;
 	constexpr float MaxWaitSeconds = 3.0f;
 	for (size_t Index = DroneBays.Size(); Index-- > 0;)
 	{
