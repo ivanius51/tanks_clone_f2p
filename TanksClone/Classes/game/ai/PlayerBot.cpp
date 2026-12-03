@@ -8,6 +8,7 @@
 
 #include "game/ai/AiQueries.h"
 #include "core/GameConstants.h"
+#include "core/ConfigReader.h"
 #include "core/GameContext.h"
 #include "game/ai/AiSettingsLoader.h"
 #include "game/ObjectsFactory.h"
@@ -128,6 +129,15 @@ void PlayerBot::Update(const float InDelta)
 	// A wall is not shot at leisure: whatever stands there may be gone in a moment (shot by the enemy, moved off). It is cleared when the way stays shut,
 	// when an enemy is close (cover, or a way out) or when something other than a wall is in the way.
 	FireAndUse(*Player, InDelta);
+}
+
+float PlayerBot::WeaponRange(const Vehicle& InPlayer) const
+{
+	if (InPlayer.GetActiveWeapon().BulletConfig.IsEmpty())
+	{
+		return 0.0f;
+	}
+	return GameContext::Get<ConfigReader>().GetConfig(InPlayer.GetActiveWeapon().BulletConfig).GetValueOr("range_tiles", 0.0f) * TileSize;
 }
 
 const Vehicle* PlayerBot::FindTarget(const Vehicle& InPlayer) const
@@ -449,7 +459,10 @@ ECommandType PlayerBot::ChooseMoveTowards(const Vehicle& InPlayer, const model::
 	const bool bFacesEnemy = InPlayer.GetDirection().Dot(Wanted) > Settings.GetFacingAlignment();
 	const bool bLinedUp = bLinedUpVertically || bLinedUpHorizontally;
 	// Holding while shots land is fine; holding for ever beside an enemy that does not die (or cannot be hit) is a deadlock, so closing in is let in now and then.
-	const bool bHoldPossible = !bBlocked && bLinedUp && !bShielded && bFacesEnemy && InDelta.Length() < Settings.GetHoldDistance();
+	// Shots that fall short (a gun with a limited range) cannot hurt an enemy farther away: holding there is waiting for nothing.
+	const float Range = WeaponRange(InPlayer);
+	const float HoldLimit = Range > 0.0f ? std::min(Settings.GetHoldDistance(), Range - TileSize * 0.5f) : Settings.GetHoldDistance();
+	const bool bHoldPossible = !bBlocked && bLinedUp && !bShielded && bFacesEnemy && InDelta.Length() < HoldLimit;
 	HoldThinks = bHoldPossible ? (HoldThinks > MaxHoldThinks + HoldBreakThinks ? 0 : HoldThinks + 1) : 0;
 
 	model::UtilityInputs Inputs;

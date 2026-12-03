@@ -67,6 +67,7 @@ public:
 private:
 	void Think();
 	void ChooseWeapon(Vehicle& InPlayer);
+	float WeaponRange(const Vehicle& InPlayer) const;
 	const Vehicle* FindTarget(const Vehicle& InPlayer) const;
 	void FireAndUse(Vehicle& InPlayer, float InDelta);
 	ECommandType ChooseMoveTowards(const Vehicle& InPlayer, const model::Vec2f& InDelta);
