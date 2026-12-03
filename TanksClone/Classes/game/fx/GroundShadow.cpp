@@ -1,11 +1,13 @@
 #include "game/fx/GroundShadow.h"
 
 #include <algorithm>
+#include <cmath>
 
 #include "core/GameConstants.h"
 #include "core/GameContext.h"
 #include "game/fx/ShadowLayer.h"
 #include "game/fx/TankTilt.h"
+#include "model/render/ShadowShape.h"
 #include "services/DepthLook.h"
 
 namespace game
@@ -83,8 +85,32 @@ void GroundShadow::Refresh(cocos2d::Sprite& InShadow, const model::DepthCaster I
 	// A low sun throws a shadow far away; a sprite shadow cut loose from its tank looks wrong, so it is shortened.
 	Fall = Fall * LengthShare;
 	const cocos2d::Vec2 Local = ToCasterSpace(*Caster, cocos2d::Vec2(Fall.X, Fall.Y), Squash, CasterScale);
-	InShadow.setPosition(cocos2d::Vec2(Caster->getContentSize().width * 0.5f, Caster->getContentSize().height * 0.5f) + Local);
-	InShadow.setScale(Settings.GetHeights().GetShadowScale(InKind) * InGroundScale / CasterScale);
+	const float ShadowScale = Settings.GetHeights().GetShadowScale(InKind) * InGroundScale / CasterScale;
+	const cocos2d::Size Content = InShadow.getContentSize();
+	// The silhouette is stretched along the fall like a wall's shadow: its near end stays under the object, the far end reaches where the copy used to float.
+	const model::ShadowShape Shape = model::ShadowShape::Compute(model::Vec2f(Local.x, Local.y), model::Vec2f(Content.width * ShadowScale, Content.height * ShadowScale));
+	InShadow.setPosition(cocos2d::Vec2(Caster->getContentSize().width * 0.5f, Caster->getContentSize().height * 0.5f) + cocos2d::Vec2(Shape.Offset.X, Shape.Offset.Y));
+	InShadow.setScale(ShadowScale);
+	if (Shape.Stretch > 1.0f)
+	{
+		const float Angle = std::atan2(Shape.Axis.Y, Shape.Axis.X);
+		cocos2d::Mat4 ToCenter;
+		cocos2d::Mat4::createTranslation(Content.width * 0.5f, Content.height * 0.5f, 0.0f, &ToCenter);
+		cocos2d::Mat4 Turn;
+		cocos2d::Mat4::createRotationZ(Angle, &Turn);
+		cocos2d::Mat4 Stretch;
+		cocos2d::Mat4::createScale(Shape.Stretch, 1.0f, 1.0f, &Stretch);
+		cocos2d::Mat4 TurnBack;
+		cocos2d::Mat4::createRotationZ(-Angle, &TurnBack);
+		cocos2d::Mat4 FromCenter;
+		cocos2d::Mat4::createTranslation(-Content.width * 0.5f, -Content.height * 0.5f, 0.0f, &FromCenter);
+		const cocos2d::Mat4 Transform = ToCenter * Turn * Stretch * TurnBack * FromCenter;
+		InShadow.setAdditionalTransform(&Transform);
+	}
+	else
+	{
+		InShadow.setAdditionalTransform(nullptr);
+	}
 }
 
 float GroundShadow::UpdateTilt(cocos2d::Sprite& InCaster, const model::DepthCaster InKind)

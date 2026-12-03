@@ -1466,6 +1466,9 @@
     <ClInclude Include="..\Classes\model\render\ScriptCamera.h">
       <Filter>Classes\model\render</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\model\render\ShadowShape.h">
+      <Filter>Classes\model\render</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\model\render\TextSize.h">
       <Filter>Classes\model\render</Filter>
     </ClInclude>
@@ -2315,6 +2318,9 @@
       <Filter>Classes\model\render</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\model\render\ScriptCamera.cpp">
+      <Filter>Classes\model\render</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\render\ShadowShape.cpp">
       <Filter>Classes\model\render</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\model\render\TextSize.cpp">

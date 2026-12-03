@@ -62,6 +62,7 @@
 #include "model/render/BarMeter.h"
 #include "model/progression/HoverBook.h"
 #include "model/render/MapCamera.h"
+#include "model/render/ShadowShape.h"
 #include "model/render/VisibilityMap.h"
 #include "model/render/RichText.h"
 #include "model/render/MusicDirector.h"
@@ -218,6 +219,14 @@ void AddMovementHeadlessTests(TestSuite& InSuite)
 						InContext.ExpectNear(MapCamera::ComputeScale(150, Map, View), 1.5f, 0.0001f, "a percent is the map's own size times it");
 						InContext.ExpectNear(MapCamera::ComputeFitScale(Map, { 2000.0f, 800.0f }), 1.0f, 0.0001f, "a fitted wide view shows the whole map height");
 						InContext.ExpectNear(MapCamera::ComputeFitScale(Map, { 500.0f, 1600.0f }), 0.5f, 0.0001f, "a fitted tall view shows the whole map width");
+						const model::ShadowShape None = model::ShadowShape::Compute({ 0.0f, 0.0f }, { 64.0f, 64.0f });
+						InContext.Expect(None.Stretch == 1.0f && None.Offset.X == 0.0f && None.Offset.Y == 0.0f, "no fall gives no stretch");
+						const model::ShadowShape Long = model::ShadowShape::Compute({ 64.0f, 0.0f }, { 64.0f, 64.0f });
+						InContext.ExpectNear(Long.Stretch, 2.0f, 0.0001f, "a fall as long as the silhouette doubles it along the fall");
+						InContext.Expect(Long.Offset.X == 32.0f && Long.Axis.X == 1.0f, "the stretched shadow is centred half way, its near end stays under the object");
+						const model::ShadowShape Diagonal = model::ShadowShape::Compute({ 30.0f, 40.0f }, { 100.0f, 50.0f });
+						InContext.ExpectNear(Diagonal.Axis.X, 0.6f, 0.0001f, "the axis is the fall's direction");
+						InContext.ExpectNear(Diagonal.Stretch, 1.0f + 50.0f / (0.6f * 100.0f + 0.8f * 50.0f), 0.0001f, "the silhouette's width along the axis sets the stretch");
 						const Vec2f Play = { 1024.0f, 704.0f };
 						const Vec2f Big = MapCamera::ComputeViewSize({ 2176.0f, 1536.0f }, Play, 1000.0f);
 						InContext.Expect(Big.X == 1024.0f && Big.Y == 704.0f, "a map bigger than the screen is seen through a screen-sized view, so the camera can scroll");

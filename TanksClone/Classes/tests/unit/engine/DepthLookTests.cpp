@@ -302,12 +302,12 @@ void AddDepthLookTests(TestSuite& InSuite)
 						InContext.Expect(Shadow != nullptr && (Shadow->isVisible() || (Layer && Layer->IsRegistered(*Shadow))), "the caster gets a ground shadow, drawn by itself or by the shadow layer");
 						if (Shadow)
 						{
-							const model::Vec2f Expected = Settings.GetScreenShadow(Height) * (TileSize * GroundShadow::LengthShare);
+							const model::Vec2f Expected = Settings.GetScreenShadow(Height) * (TileSize * GroundShadow::LengthShare * 0.5f); // the stretched shadow is centred half way
 							const cocos2d::Vec2 Fall = FallOf();
 							InContext.Expect(std::abs(Fall.x - Expected.X) < 0.05f && std::abs(Fall.y - Expected.Y) < 0.05f, "a turned caster's shadow still falls away from the light");
 							Caster->setScale(GroundScale * 1.5f);
 							Advance(0.05f);
-							const model::Vec2f Higher = Settings.GetScreenShadow(Height + 0.5f) * (TileSize * GroundShadow::LengthShare);
+							const model::Vec2f Higher = Settings.GetScreenShadow(Height + 0.5f) * (TileSize * GroundShadow::LengthShare * 0.5f); // the stretched shadow is centred half way
 							const cocos2d::Vec2 Raised = FallOf();
 							InContext.Expect(std::abs(Raised.x - Higher.X) < 0.05f && std::abs(Raised.y - Higher.Y) < 0.05f, "drawn half again as large, it is half a tile up and its shadow falls further");
 							InContext.ExpectNear(Shadow->getScale() * Caster->getScale(), GroundScale * Settings.GetHeights().GetShadowScale(model::DepthCaster::Pickup), 0.001f, "the shadow keeps its ground size");
