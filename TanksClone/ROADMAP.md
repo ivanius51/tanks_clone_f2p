@@ -57,16 +57,25 @@ The Model owns all state and rules; the engine supplies services through ports (
 - ⬜ Render port: the model emits "effect X at P", "sound Y", "camera shake"; a view adapter turns them into Cocos calls.
 - Background threads only for I/O (config and texture loading, saves); the model stays single-threaded and deterministic.
 
-### Game objects off the engine node (plan, 2026-11-26)
+### Game objects off the engine node (plan, updated 2026-12-03)
 
-`game::GameObject` no longer holds a node (2026-12-03): `ObjectsFactory` builds the object, then the node, and hands a `CocosObjectVisual` to `GameObjectState::AdoptVisual`; gameplay code reads positions from the model and never touches a node. Views are bound by the factory (`WallView`, `TankLook`); bullets are created with `CreateBeside`; tests and view code find a node with `ObjectsFactory::FindNode`; objects outside the camera view are hidden through `IObjectVisual::SetCulled`. Still open:
+Goal: the level runs on model and viewmodel types alone; Cocos is one view among others, so a level can be simulated with no scene (fast bot-vs-enemies runs for AI tuning) and views can be dropped or rebuilt freely.
 
-- ✅ Size and scale from config: the model computes the `size_tiles` fit (`FitVisualToConfiguredSize`) and the visual applies it through `IObjectVisual::SetScaleXY`; the node factory no longer reads `size_tiles`.
-- ✅ Bullet reuse (pool): `ObjectsFactory` keeps destroyed bullets (`Reinit()` on `GameObjectState`, `PhysicsObject`, `Bullet`, run at pool time so their bodies leave the physics world) and their Cocos nodes (`view::cocos::ResetNode`/`ReuseNode`), up to 128 each, for the rest of the session. Open: a unit test for reuse, other poolable types.
-- ✅ Headless visuals (shortcut to fast level runs): `view::cocos::SetHeadlessVisuals(true)` makes object visuals plain size-only Cocos nodes (size read from the texture frame; no sprites, shadows, animations, effects, wall drawing or tank look). The scene and window stay. Used by `--test=simbench`: 115x real time instead of 16.8x. Open: a command-line switch for bot-vs-enemies batch runs, and the full model-only loop (`LevelSimulation`) behind a headless view factory.
-- ⬜ Physics on model types: `PhysicsObject` and `MovableObject` use `model::RectF`/`Vec2f` (partly done: `model::PhysicsObject`, `model::MovableObject` step math).
-- ⬜ Move the remaining node-level view code out of `game/` (`TankLook`, `WallView`, effects, `GroundShadow`) into `view::cocos`; extract `CocosViewFactory` from `ObjectsFactory`.
-- ✅ `game::GameObject` is now an alias of `viewmodel::GameObjectState`: the destroy and kill callbacks, destroy-on-detach and `AdoptVisual` live there; `GetPositionVec2` is gone (use `view::cocos::ToCocos(Object->GetPosition())`). The alias is renamed away (`GameObjectState` everywhere). Open: fold the callbacks into model events.
+Done (master a97e3efa):
+- ✅ Objects hold no node: `ObjectsFactory` builds the object, then the node, and hands a `CocosObjectVisual` to `GameObjectState::AdoptVisual`; positions come from the model (`view::cocos::ToCocos(Object->GetPosition())`); tests and view code find a node with `ObjectsFactory::FindNode`; bullets are made with `CreateBeside`.
+- ✅ `game::GameObject` is gone: `GameObjectState` is used everywhere; destroy/kill callbacks and destroy-on-detach live in the state.
+- ✅ Size from config: the model computes the `size_tiles` fit (`FitVisualToConfiguredSize`), the visual applies it through `IObjectVisual::SetScaleXY`.
+- ✅ Culling: objects outside the camera view are hidden through `IObjectVisual::SetCulled`.
+- ✅ Bullet reuse: destroyed bullets are `Reinit()`-ed at pool time (so their physics bodies leave the world) and pooled with their Cocos nodes (`ResetNode`/`ReuseNode`), up to 128 each.
+- ✅ Headless visuals (shortcut): `view::cocos::SetHeadlessVisuals(true)` makes object visuals colored size-only rectangles (player green, enemy red, bullet yellow, wall brown, pickup cyan); no sprites, shadows, animations, effects, wall drawing, tank look, floor or wall merging. The scene and window stay. Switches (debug builds): `--headless-visuals`, `--test-speed=<n>` (up to 4 in real frames, above that fixed 1/60 s steps per drawn frame), `--test-only=<text>` (level cases by name, no unit tests first), `verify.ps1 -Visible -ExtraArgs "..."`; the pause menu has a debug Speed button. `--test=simbench` runs at 94-117x real time (17x before). Headless runs are not outcome-identical to normal runs (bot cases such as the bullet clash flip with any timing change; not a render effect).
+
+Next, in order:
+1. ⬜ Move the node-level view code out of `game/` (`TankLook`, `WallView`, effects, `GroundShadow`) into `view::cocos`, and extract `CocosViewFactory` from `ObjectsFactory`; `ObjectsFactory` keeps the model objects and talks to a view-factory port (Cocos or headless). Size: ~1 day.
+2. ⬜ Remove the "visual exists" checks from game logic (`PhysicsObject::GetCollisionRect`, `Wall::EnsureBody`, `Bullet::Update` return without a visual): the model keeps size and scale. ~0.5 day.
+3. ⬜ Physics on model types: `PhysicsObject`, `MovableObject`, `Bullet`, `Wall`, `Vehicle` use `model::RectF`/`Vec2f` instead of `cocos2d::Vec2`/`Rect` (done so far: `model::PhysicsObject`, `model::MovableObject` step math). ~1-2 days.
+4. ⬜ Fold the destroy and kill callbacks into model events (`model::GameEvents`). ~0.5 day.
+5. ⬜ Model level loop (`LevelSimulation`): owns the factory, physics, spawner, waves, drops and win/lose, advanced by a fixed step with no scene; `GameScene` only renders it; the bot and AI use it through the factory. Needs 1-3. ~1-2 days.
+6. ⬜ Small leftovers: a unit test for bullet reuse and other poolable types; decide whether headless becomes the default for batch runs (an option, never for the shipped game).
 
 ### Own base library (`Classes/templates/`)
 
