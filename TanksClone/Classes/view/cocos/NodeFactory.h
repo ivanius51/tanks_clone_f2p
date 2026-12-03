@@ -1,0 +1,18 @@
+#pragma once
+
+#include "core/ObjectEnums.h"
+#include "model/base/JsonValue.h"
+
+namespace cocos2d
+{
+class Node;
+}
+
+namespace game::view::cocos
+{
+/** Creates the Cocos node of an object from its config and applies the config's view parameters to it. */
+cocos2d::Node* CreateNode(ENodeType InType, const model::JsonValue::Object& InData, cocos2d::Node* InParent);
+void SetObjectParams(const model::JsonValue::Object& InData, cocos2d::Node* InNode, ENodeType InNodeType);
+/** Attaches the ground shadow named by "shadow_caster" in the config, if any. */
+void AttachGroundShadow(const model::JsonValue::Object& InData, ENodeType InNodeType, cocos2d::Node& InNode);
+} // namespace game::view::cocos

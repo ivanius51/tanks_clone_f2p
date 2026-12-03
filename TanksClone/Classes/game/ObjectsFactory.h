@@ -29,17 +29,11 @@ public:
 	FGameObjectHandle CreateFromConfig(std::string_view InConfigId, cocos2d::Node* InParent, const model::JsonValue::Object& InOverrides = model::JsonValue::Object());
 
 	model::JsonValue::Object ReadValues(std::string_view InConfigId) const;
-
 	FGameObjectHandle Create(EObjectType InType, const model::JsonValue::Object& InData, cocos2d::Node* InParent);
-	cocos2d::Node* CreateNode(ENodeType InType, const model::JsonValue::Object& InData, cocos2d::Node* InParent);
 
 	FGameObjectHandle FindObject(std::string_view InName, EObjectType InType = EObjectType::Undefined) const;
 	void ForEachObject(EObjectType InType, TFunctionRef<void(const FGameObjectHandle&)> InAction) const;
 	FGameObjectHandle FindObjectIf(TFunctionRef<bool(const FGameObjectHandle&)> InPredicate) const;
-
-	void SetObjectParams(const model::JsonValue::Object& InData, cocos2d::Node* InNode, ENodeType InNodeType);
-	/** "shadow_caster" (a DepthHeights caster key) gives a sprite object its ground shadow. */
-	static void AttachGroundShadow(const model::JsonValue::Object& InData, ENodeType InNodeType, cocos2d::Node& InNode);
 
 	template <typename TObject>
 	THandle<TObject> CreateFromConfig(const std::string_view InConfigId, cocos2d::Node* const InParent, const model::JsonValue::Object& InOverrides = model::JsonValue::Object())
