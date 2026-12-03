@@ -22,6 +22,23 @@ void GameObjectState::Configure(const model::JsonValue::Object& InData)
 	Model.Configure(InData);
 }
 
+void GameObjectState::Reinit()
+{
+	if (Visual)
+	{
+		SetVisual(nullptr);
+	}
+	OwnedVisual.Reset();
+	Model = model::GameObject();
+	Attachments = model::AttachmentSet();
+	OnDestroyCallback = nullptr;
+	OnKilledCallback = nullptr;
+	bDestroyOnDetach = false;
+	bUpdating = false;
+	LastUpdateTime = 0.0f;
+	Build();
+}
+
 int GameObjectState::GetHealth() const
 {
 	return Model.GetHealth();

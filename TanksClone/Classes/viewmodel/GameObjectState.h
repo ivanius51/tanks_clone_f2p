@@ -34,6 +34,8 @@ public:
 	bool IsUpdating() const noexcept { return bUpdating; }
 
 	virtual void Configure(const model::JsonValue::Object& InData);
+	/** Puts a destroyed object back into the state Build left it in (no visual, callbacks or model changes), so a factory can reuse it. */
+	virtual void Reinit();
 
 	/** Called once when the object is gone; the factory keeps its lists by it. */
 	void SetOnDestroyCallback(const TFunction<void(GameObjectState*)>& InOnDestroyCallback);

@@ -155,7 +155,15 @@ FGameObjectHandle ObjectsFactory::Create(const EObjectType InType, const model::
 	}
 	case EObjectType::Bullet:
 	{
-		Object = Bullet::Create();
+		if (!ObjectPool.IsEmpty())
+		{
+			Object = ObjectPool.Back();
+			ObjectPool.PopBack();
+		}
+		else
+		{
+			Object = Bullet::Create();
+		}
 		break;
 	}
 	case EObjectType::Wall:
@@ -303,6 +311,7 @@ bool ObjectsFactory::IsPooledType(const EObjectType InType)
 
 void ObjectsFactory::ClearPool()
 {
+	ObjectPool.Clear();
 	for (cocos2d::Node* const Pooled : NodePool)
 	{
 		Pooled->release();
@@ -320,9 +329,16 @@ void ObjectsFactory::OnObjectDestroy(GameObjectState* const InObject)
 		NodePool.PushBack(FoundNode->second);
 	}
 	Nodes.erase(InObject);
+	const FGameObjectHandle Self(InObject);
 	TArray<FGameObjectHandle>& CurrentObjects = Objects[InObject->GetType()];
 	CurrentObjects.RemoveIf([InObject](const FGameObjectHandle& InItem)
 		{ return InItem.Get() == InObject; });
+	if (IsPooledType(InObject->GetType()) && ObjectPool.Size() < MaxPooledNodes)
+	{
+		// Reinitialized now: its bodies leave the physics world as they did when the object was deleted.
+		Self->Reinit();
+		ObjectPool.PushBack(Self);
+	}
 }
 
 void ObjectsFactory::UpdateAll(const float InDelta)

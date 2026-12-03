@@ -121,5 +121,7 @@ private:
 	std::unordered_map<const GameObjectState*, cocos2d::Node*> Nodes;
 	/** Nodes of destroyed bullets, each holding one retain, reset and reused by the next bullet of the level session. */
 	TArray<cocos2d::Node*> NodePool;
+	/** Destroyed bullets waiting to be reinitialized by the next shot of the session. */
+	TArray<FGameObjectHandle> ObjectPool;
 };
 } // namespace game

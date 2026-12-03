@@ -39,6 +39,7 @@ public:
 
 protected:
 	void OnDestroying() override;
+	void Reinit() override;
 	model::BodyId GetBodyId() const;
 	PhysicsObject* FindBlocker(const model::RectF& InRect) const;
 	PhysicsObject* FindBlocker(const model::RectF& InRect, const model::RectF& InCurrent) const;

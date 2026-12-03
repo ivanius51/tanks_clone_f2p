@@ -90,6 +90,17 @@ PhysicsObject::~PhysicsObject()
 	}
 }
 
+void PhysicsObject::Reinit()
+{
+	if (Physics.HasBody())
+	{
+		GameContext::Get<PhysicsManager>().Forget(Physics.GetBodyId());
+		GameContext::Get<PhysicsManager>().GetWorld().DestroyBody(Physics.GetBodyId());
+		Physics.ResetBody();
+	}
+	GameObjectState::Reinit();
+}
+
 void PhysicsObject::OnDestroying()
 {
 	if (Physics.HasBody())

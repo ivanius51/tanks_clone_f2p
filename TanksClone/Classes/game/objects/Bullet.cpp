@@ -119,6 +119,47 @@ cocos2d::Vec2 Bullet::GetVelocity() const
 	return cocos2d::Vec2(std::sin(Radians), std::cos(Radians)) * MoveSpeed;
 }
 
+void Bullet::Reinit()
+{
+	if (FlightBody.IsValid())
+	{
+		GameContext::Get<PhysicsManager>().Forget(FlightBody);
+		GameContext::Get<PhysicsManager>().GetWorld().DestroyBody(FlightBody);
+		FlightBody = model::BodyId();
+	}
+	PhysicsObject::Reinit();
+	MoveSpeed = 500.0f;
+	bExplodesOnHit = false;
+	ChipWidth = 64.0f;
+	ChipDepth = 2;
+	ChipDamage = 2;
+	bBreaksStone = false;
+	Range = 0.0f;
+	EdgeEffect.clear();
+	FadeEffect.clear();
+	Travelled = 0.0f;
+	BouncesLeft = 0;
+	Lifetime = 0.0f;
+	Age = 0.0f;
+	bLobbed = false;
+	bFriendlyFire = false;
+	FriendlyFireShare = 1.0f;
+	bClash = false;
+	ClashHealth = 1;
+	FiredFrom = cocos2d::Vec2();
+	bFiredFromKnown = false;
+	bSweptFromOrigin = false;
+	bHasOrigin = false;
+	Origin = cocos2d::Vec2();
+	FlightDirection = cocos2d::Vec2();
+	ImpactPoint = cocos2d::Vec2();
+	HitInset = 0.0f;
+	HitInsetSides = 0;
+	BlastRadius = 0.0f;
+	BaseScale = 1.0f;
+	Lob = model::LobFlight();
+}
+
 void Bullet::Configure(const model::JsonValue::Object& InData)
 {
 	PhysicsObject::Configure(InData);
@@ -156,6 +197,15 @@ void Bullet::Configure(const model::JsonValue::Object& InData)
 	{
 		Lob.Start(DataConverter::GetFloat(InData, "lob_distance", Range > 0.0f ? Range : TileSize * 6.0f));
 		BaseScale = DataConverter::GetFloat(InData, "scale", 1.0f);
+	}
+}
+
+void Bullet::OnDestroying()
+{
+	PhysicsObject::OnDestroying();
+	if (FlightBody.IsValid())
+	{
+		GameContext::Get<PhysicsManager>().GetWorld().SetEnabled(FlightBody, false);
 	}
 }
 
