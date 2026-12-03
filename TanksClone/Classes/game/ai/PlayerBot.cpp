@@ -21,6 +21,7 @@ namespace
 	// Centring in a path cell is fine work: a frame step of a fast tank is a few pixels, a full think interval is dozens.
 	constexpr float PathThinkInterval = 0.04f;
 	constexpr int MaxHoldThinks = 16;
+	constexpr float WallNoteInterval = 0.7f;
 	constexpr float WallStickiness = 0.2f;
 	constexpr float MaxFollowSeconds = 4.0f;
 	constexpr float StuckEscapeAfter = 2.5f;
@@ -120,7 +121,16 @@ void PlayerBot::Update(const float InDelta)
 	Inputs.Set("enemy_tiles", Nearest ? Nearest->GetPosition().DistanceTo(Player->GetPosition()) / TileSize : 99.0f);
 	Inputs.Set("blocked_seconds", WallWaitSeconds);
 	const bool bSomethingAhead = DecisionTable.Choose(Inputs, WallDecision, WallStickiness) == "shoot_wall";
-	WallDecision = bSomethingAhead ? "shoot_wall" : "wait";
+	const std::string Decided = bSomethingAhead ? "shoot_wall" : "wait";
+	const bool bDecisionChanged = Decided != WallDecision;
+	WallDecision = Decided;
+	if (Debug.bEnabled && Inputs.Get("wall_ahead") > 0.0f && (bDecisionChanged || Clock - LastWallNote > WallNoteInterval))
+	{
+		LastWallNote = Clock;
+		char Numbers[80];
+		std::snprintf(Numbers, sizeof(Numbers), "enemy %.1f tiles, blocked %.1f s%s", Inputs.Get("enemy_tiles"), Inputs.Get("blocked_seconds"), Inputs.Get("not_shielded") > 0.0f ? "" : ", shielded");
+		Note(std::string("wall: ") + DecisionTable.Explain(Inputs) + " (" + Numbers + ")");
+	}
 	if (bSomethingAhead)
 	{
 		if (Debug.bEnabled && Player->GetReloadRemaining() <= 0.0f)

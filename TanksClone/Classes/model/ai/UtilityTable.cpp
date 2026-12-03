@@ -1,6 +1,7 @@
 #include "model/ai/UtilityTable.h"
 
 #include <algorithm>
+#include <cstdio>
 
 namespace game::model
 {
@@ -131,6 +132,21 @@ std::string UtilityTable::Choose(const UtilityInputs& InInputs, const std::strin
 		}
 	}
 	return Best;
+}
+
+std::string UtilityTable::Explain(const UtilityInputs& InInputs, const size_t InCount) const
+{
+	TArray<UtilityScore> Scores = Score(InInputs);
+	std::stable_sort(Scores.begin(), Scores.end(), [](const UtilityScore& InLeft, const UtilityScore& InRight)
+		{ return InLeft.bAllowed != InRight.bAllowed ? InLeft.bAllowed : InLeft.Score > InRight.Score; });
+	std::string Text;
+	for (size_t Index = 0; Index < Scores.Size() && Index < InCount; ++Index)
+	{
+		char Number[24];
+		std::snprintf(Number, sizeof(Number), "%.2f", Scores[Index].Score);
+		Text += (Index ? " > " : "") + Scores[Index].Id + " " + Number + (Scores[Index].bAllowed ? "" : " (gated)");
+	}
+	return Text;
 }
 
 UtilityTable UtilityTable::FromJson(const JsonValue& InValue)

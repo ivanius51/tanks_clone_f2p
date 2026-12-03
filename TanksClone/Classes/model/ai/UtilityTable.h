@@ -72,6 +72,9 @@ public:
 	/** The best action id; InCurrent (the action chosen last time) gets InStickiness added, so near ties do not flip. Empty when nothing is allowed. */
 	std::string Choose(const UtilityInputs& InInputs, std::string_view InCurrent = {}, float InStickiness = 0.0f) const;
 
+	/** The best InCount actions with their scores, for a log: "wait 0.60 > shoot_wall 1.72 (gated)". */
+	std::string Explain(const UtilityInputs& InInputs, size_t InCount = 3) const;
+
 	static float Evaluate(const UtilityConsideration& InConsideration, float InValue);
 
 private:

@@ -69,6 +69,7 @@ private:
 	PlayerBotSettings Settings;
 	model::UtilityTable DecisionTable;
 	std::string WallDecision;
+	float LastWallNote = 0.0f;
 	float ThinkTimer = 0.0f;
 	float BlockedTimer = 0.0f;
 	bool bUsedFreeWeapon = false;
