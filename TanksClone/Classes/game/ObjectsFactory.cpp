@@ -154,7 +154,6 @@ FGameObjectHandle ObjectsFactory::Create(const EObjectType InType, const model::
 	case EObjectType::Pickup:
 	{
 		Object = Pickup::Create();
-		view::cocos::PulseNode(*CurrentVisualNode);
 		break;
 	}
 	default: // TODO: ground
@@ -170,7 +169,7 @@ FGameObjectHandle ObjectsFactory::Create(const EObjectType InType, const model::
 	// Every object is built without a view; the node of its config becomes the view here.
 	Object->Configure(InData);
 	Object->SetVisualNode(CurrentVisualNode);
-	view::cocos::AttachGroundShadow(InData, ParseNodeType(*NodeType), *CurrentVisualNode);
+	view::cocos::DecorateNode(InType, InData, ParseNodeType(*NodeType), *CurrentVisualNode);
 
 	if (const model::JsonValue* const Name = InData.Find("name"))
 	{

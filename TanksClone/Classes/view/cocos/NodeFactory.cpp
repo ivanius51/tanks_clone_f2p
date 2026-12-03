@@ -399,6 +399,15 @@ void AttachGroundShadow(const model::JsonValue::Object& InData, const ENodeType 
 	GroundShadow::Attach(static_cast<cocos2d::Sprite&>(InNode), Caster);
 }
 
+void DecorateNode(const EObjectType InType, const model::JsonValue::Object& InData, const ENodeType InNodeType, cocos2d::Node& InNode)
+{
+	if (InType == EObjectType::Pickup)
+	{
+		PulseNode(InNode);
+	}
+	AttachGroundShadow(InData, InNodeType, InNode);
+}
+
 cocos2d::Node* CreateNode(const ENodeType InType, const model::JsonValue::Object& InData, cocos2d::Node* const InParent)
 {
 	cocos2d::Node* Result = nullptr;

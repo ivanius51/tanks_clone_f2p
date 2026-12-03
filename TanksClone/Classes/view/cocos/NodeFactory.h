@@ -16,5 +16,7 @@ void SetObjectParams(const model::JsonValue::Object& InData, cocos2d::Node* InNo
 /** A gentle pulsing so that the node stands out (pickups). */
 void PulseNode(cocos2d::Node& InNode);
 /** Attaches the ground shadow named by "shadow_caster" in the config, if any. */
+/** Gives the node of an object its type-specific look: pickups pulse, then the ground shadow is attached. */
+void DecorateNode(EObjectType InType, const model::JsonValue::Object& InData, ENodeType InNodeType, cocos2d::Node& InNode);
 void AttachGroundShadow(const model::JsonValue::Object& InData, ENodeType InNodeType, cocos2d::Node& InNode);
 } // namespace game::view::cocos
