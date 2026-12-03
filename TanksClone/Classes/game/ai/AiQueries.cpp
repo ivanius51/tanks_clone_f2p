@@ -3,6 +3,7 @@
 #include <cmath>
 
 #include "core/GameConstants.h"
+#include "core/ConfigReader.h"
 #include "core/GameContext.h"
 #include "game/objects/Bullet.h"
 #include "game/objects/Vehicle.h"
@@ -34,6 +35,49 @@ namespace
 	}
 }
 
+Wall* AiQueries::FindSolidAhead(const Vehicle& InOwner, const float InRange, float& OutDistance)
+{
+	OutDistance = InRange;
+	if (!InOwner.GetVisual())
+	{
+		return nullptr;
+	}
+	const model::Vec2f From = InOwner.GetPosition();
+	const model::Vec2f Direction = InOwner.GetDirection();
+	const float Half = TileSize * 0.12f;
+	Wall* Nearest = nullptr;
+	GameContext::Get<ObjectsFactory>().ForEachObject<Wall>([&](Wall& InWall)
+		{
+		if (!InWall.GetVisual() || InWall.IsDestroying() || InWall.IsPassable())
+		{
+			return;
+		}
+		float Fraction = 1.0f;
+		if (InWall.SweepHit(From, From + Direction * OutDistance, model::Vec2f(Half, Half), Fraction))
+		{
+			OutDistance *= Fraction;
+			Nearest = &InWall;
+		} });
+	return Nearest;
+}
+
+bool AiQueries::IsShieldedAhead(const Vehicle& InOwner, const float InDistance)
+{
+	const WeaponDef& Weapon = InOwner.GetActiveWeapon();
+	if (Weapon.bLobbed)
+	{
+		return false;
+	}
+	float Distance = 0.0f;
+	const Wall* const Solid = FindSolidAhead(InOwner, InDistance, Distance);
+	if (!Solid || Solid->IsDestroyable())
+	{
+		return false;
+	}
+	const model::JsonValue& Bullet = GameContext::Get<ConfigReader>().GetObjectData(Weapon.BulletConfig).Values;
+	return !(Bullet.IsObject() && Bullet.GetMembers().Find("breaks_stone") && Bullet.GetMembers().Find("breaks_stone")->AsBool(false));
+}
+
 GameObject* AiQueries::FindBreakableAhead(const Vehicle& InOwner, const float InRange)
 {
 	if (!InOwner.GetVisual())
@@ -59,14 +103,6 @@ GameObject* AiQueries::FindBreakableAhead(const Vehicle& InOwner, const float In
 		}
 		if (bBlocker)
 		{
-			// The solid cells decide, not the wall's centre: a carved gap lets the shot through, a stone cell in front shields what is behind.
-			float Fraction = 1.0f;
-			const Wall* const Blocker = ObjectCast<Wall>(InObject.Get());
-			if (Blocker && Blocker->SweepHit(From, From + Direction * NearestDistance, model::Vec2f(HalfWidth * 0.3f, HalfWidth * 0.3f), Fraction) && Fraction * NearestDistance < NearestDistance)
-			{
-				NearestDistance *= Fraction;
-				Nearest = InObject.Get();
-			}
 			return false;
 		}
 		const model::Vec2f Delta = InObject->GetPosition() - From;
@@ -77,6 +113,13 @@ GameObject* AiQueries::FindBreakableAhead(const Vehicle& InOwner, const float In
 			Nearest = InObject.Get();
 		}
 		return false; });
+	// The solid cells decide, not the wall's centre: a carved gap lets the shot through, a stone cell in front shields what is behind.
+	float WallDistance = 0.0f;
+	Wall* const Solid = FindSolidAhead(InOwner, NearestDistance, WallDistance);
+	if (Solid)
+	{
+		Nearest = Solid;
+	}
 	return Nearest && Nearest->IsDestroyable() ? Nearest : nullptr;
 }
 

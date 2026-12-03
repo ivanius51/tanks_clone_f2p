@@ -418,15 +418,23 @@ void TankAi::TryToShoot(const float InDelta)
 		return Delta.Dot(Direction) > 0.0f && std::fabs(Delta.Cross(Direction)) < Settings.GetAimTolerance();
 	};
 
+	// A shot into an unbreakable wall is wasted: it is held back, whatever the reason to fire.
+	const auto IsShielded = [&](const float InDistance)
+	{
+		return AiQueries::IsShieldedAhead(Owner, InDistance);
+	};
+	bShoot = bShoot && !IsShielded(TileSize * Settings.GetClearWayTiles());
+
 	const Vehicle* Player = AiQueries::FindVisiblePlayer(Owner);
 	if (Player && Player->GetVisual())
 	{
-		bShoot = bShoot || IsInLineOfFire(AimPoint(*Player));
+		const model::Vec2f PlayerPoint = AimPoint(*Player);
+		bShoot = bShoot || (IsInLineOfFire(PlayerPoint) && !IsShielded((PlayerPoint - Owner.GetPosition()).Length()));
 	}
 	if (HasFeature(model::AiFeature::AttackBase))
 	{
 		const Wall* const Base = AiQueries::FindBase();
-		bShoot = bShoot || (Base && IsInLineOfFire(Base->GetPosition()));
+		bShoot = bShoot || (Base && IsInLineOfFire(Base->GetPosition()) && !IsShielded((Base->GetPosition() - Owner.GetPosition()).Length()));
 	}
 	if (!bShoot && (Owner.IsBlocked() || RollChance(Settings.GetClearWayRate() * InDelta)))
 	{

@@ -292,6 +292,15 @@ void GameObjectState::SetVisualOpacity(const float InOpacity) const
 	}
 }
 
+void GameObjectState::RefreshVisualMetrics()
+{
+	if (Visual)
+	{
+		Model.SetSize(Visual->GetSize());
+		Model.SetScale(Visual->GetScale());
+	}
+}
+
 model::Vec2f GameObjectState::GetVisualScreenPoint(const model::Vec2f& InPoint) const
 {
 	return Visual ? Visual->GetScreenPoint(InPoint) : InPoint;

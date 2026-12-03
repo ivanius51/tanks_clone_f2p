@@ -21,6 +21,10 @@ public:
 	static Vehicle* FindVisiblePlayer(const Vehicle& InObserver);
 	static Vehicle* FindNearestEnemy(const model::Vec2f& InFrom);
 	static Wall* FindBase();
+	// The first solid wall on the line of fire within InRange (stone included), and how far it is.
+	static Wall* FindSolidAhead(const Vehicle& InOwner, float InRange, float& OutDistance);
+	// Whether a shot ahead is stopped by a wall the active weapon cannot break before it covers InDistance.
+	static bool IsShieldedAhead(const Vehicle& InOwner, float InDistance);
 	static GameObject* FindBreakableAhead(const Vehicle& InOwner, float InRange);
 	static ECommandType MoveAlongPath(const Vehicle& InOwner, const model::Vec2f& InTarget, int InBreakCost);
 	static ECommandType MoveAlongMajorAxis(const model::Vec2f& InDelta);

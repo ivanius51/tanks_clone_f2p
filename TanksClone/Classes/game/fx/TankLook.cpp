@@ -394,6 +394,8 @@ void TankLook::PlayDestroyed(Vehicle& InTank) const
 	Hull->setRotation(TankSprite->getRotation());
 	Hull->setScale(TankSprite->getScaleX(), TankSprite->getScaleY());
 	GroundShadow::Attach(*Hull, model::DepthCaster::Wreck);
+	// The wreck took the tank's frame and scale after it was attached: its collision follows what is shown.
+	Corpse->RefreshVisualMetrics();
 	Corpse->Redraw();
 	// Cells drawn after a hit are children: they take the burnt tint too.
 	Hull->setCascadeColorEnabled(true);

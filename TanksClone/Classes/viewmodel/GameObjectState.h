@@ -66,6 +66,8 @@ public:
 	bool HasVisualParent() const;
 	void SetVisualOpacity(float InOpacity) const;
 	void SetVisualScale(float InScale);
+	/** Takes the size and scale the visual shows now, after a view changed its frame or scale on its own (a wreck). */
+	void RefreshVisualMetrics();
 	model::Vec2f GetVisualScreenPoint(const model::Vec2f& InPoint) const;
 	void SetVisualAnimationSpeed(std::string_view InLayer, float InSpeed) const;
 	void SetVisualVisible(bool bInVisible) const;
