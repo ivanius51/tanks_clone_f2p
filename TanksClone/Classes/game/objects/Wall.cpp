@@ -246,13 +246,24 @@ void Wall::OnCarved(const model::CarveEvent& InEvent)
 	}
 }
 
+void Wall::BindView(cocos2d::Node* const InNode)
+{
+	View.Bind(InNode);
+}
+
+void Wall::OnVisualDetached()
+{
+	View.Bind(nullptr);
+	GameObject::OnVisualDetached();
+}
+
 void Wall::Redraw()
 {
 	if (MergeView)
 	{
 		UpdateMergeView();
 	}
-	View.Draw(GetVisualNode(), GetMask(), MergeView != nullptr, BrokenCells, DebrisHeading);
+	View.Draw(GetMask(), MergeView != nullptr, BrokenCells, DebrisHeading);
 }
 
 void Wall::OnKilled()
@@ -261,10 +272,9 @@ void Wall::OnKilled()
 	{
 		UpdateMergeView();
 	}
-	auto CurrentVisualNode = GetVisualNode();
-	if (CurrentVisualNode)
+	if (GetVisual())
 	{
-		View.ThrowAllDebris(*CurrentVisualNode);
+		View.ThrowAllDebris();
 		if (bBreakBlast || IsExplosive())
 		{
 			PlayExplosion(GetPosition(), IsExplosive());

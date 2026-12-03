@@ -168,6 +168,10 @@ FGameObjectHandle ObjectsFactory::Create(const EObjectType InType, const model::
 		return nullptr;
 	}
 	Object->SetVisualNode(CurrentVisualNode);
+	if (Wall* const CreatedWall = ObjectCast<Wall>(Object.Get()))
+	{
+		CreatedWall->BindView(CurrentVisualNode);
+	}
 	view::cocos::DecorateNode(InType, InData, ParseNodeType(*NodeType), *CurrentVisualNode);
 
 	if (const model::JsonValue* const Name = InData.Find("name"))
