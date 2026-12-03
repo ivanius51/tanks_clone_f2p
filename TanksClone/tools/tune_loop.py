@@ -30,7 +30,27 @@ LOCAL = Path.home() / ".claude/skills/local-worker/local.ps1"
 PROMPT_TOKEN_WARN = 0.85
 
 
+def wait_gpu_idle(limit=20, quiet_seconds=3, timeout=120):
+    """Unloads the local model and waits until the GPU is quiet, so a busy GPU cannot change the game's frame timing."""
+    import time
+    import urllib.request
+    try:
+        request = urllib.request.Request("http://localhost:11434/api/generate", data=json.dumps({"model": "qwen3-worker", "keep_alive": 0}).encode(), headers={"Content-Type": "application/json"})
+        urllib.request.urlopen(request, timeout=30).read()
+    except OSError:
+        pass
+    quiet, started = 0, time.time()
+    while quiet < quiet_seconds and time.time() - started < timeout:
+        try:
+            load = int(subprocess.run(["nvidia-smi", "--query-gpu=utilization.gpu", "--format=csv,noheader,nounits"], capture_output=True, text=True).stdout.split()[0])
+        except (OSError, ValueError, IndexError):
+            return
+        quiet = quiet + 1 if load <= limit else 0
+        time.sleep(1)
+
+
 def run_levels(levels):
+    wait_gpu_idle()
     out = subprocess.run([sys.executable, str(ROOT / "tools/tune_run.py"), "--levels", ",".join(levels), "--max-time", "400", "--lab", LAB_NAME], capture_output=True, text=True, cwd=ROOT).stdout
     data = json.loads(out)
     return {r["level"]: r for r in data["runs"]}
