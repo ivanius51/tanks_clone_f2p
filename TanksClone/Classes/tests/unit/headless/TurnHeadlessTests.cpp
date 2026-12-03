@@ -772,7 +772,64 @@ void ApplyAttachment(const model::Attachment&, model::AttachmentSet::EChange) ov
 						InContext.ExpectEqual(Visual.Position.X, 7.0f, "moving the state moves the visual");
 						InContext.ExpectEqual(State.GetPosition().Y, 8.0f, "the state reads the position from the model"); });
 
-	InSuite.Add("Model PhysicsObject: collision box comes from the configured size or the sprite", [](TestContext& InContext)
+	InSuite.Add("GameObjectState: attachments, size and scale are model data that a visual receives", [](TestContext& InContext)
+		{
+						struct RecordingVisual final : ports::IObjectVisual
+						{
+							void SetPosition(const model::Vec2f&) override {}
+							model::Vec2f GetPosition() const override { return {}; }
+							void SetRotation(float) override {}
+							float GetRotation() const override { return 0.0f; }
+							model::Vec2f GetSize() const override { return model::Vec2f(32.0f, 16.0f); }
+							model::Vec2f GetScale() const override { return Scale; }
+							bool HasParent() const override { return false; }
+							model::Vec2f GetScreenPoint(const model::Vec2f& InPoint) const override { return InPoint; }
+							void SetScale(const float InScale) override { Scale = model::Vec2f(InScale, InScale); }
+							void SetAnimationSpeed(std::string_view, float) override {}
+							void SetOpacity(float) override {}
+							void PlayEffect(std::string_view, const model::Vec2f&, const model::Vec2f&, const model::EffectStyle&) override {}
+							void PlayExplosion(const model::Vec2f&, bool) override {}
+							void PlayRepairPulse(const model::Vec2f&) override {}
+							void ApplyAttachment(const model::Attachment& InAttachment, const model::AttachmentSet::EChange InChange) override
+							{
+								Applied.push_back(InAttachment.Id + std::string(InChange == model::AttachmentSet::EChange::Pulse ? ":pulse" : ":other"));
+							}
+							void SetVisible(bool) override {}
+							bool IsRunning() const override { return false; }
+							void RemoveFromParentLater() override {}
+							void ScheduleUpdate(const TFunction<void(float)>&) override {}
+							void UnscheduleUpdate() override {}
+							void SetOnDetached(const TFunction<void()>&) override {}
+							void Release() override {}
+
+							model::Vec2f Scale = model::Vec2f(1.5f, 1.5f);
+							std::vector<std::string> Applied;
+						};
+						struct TestState final : viewmodel::GameObjectState
+						{
+							bool Build() override { return true; }
+							void Attach(ports::IObjectVisual& InVisual) { SetVisual(&InVisual); }
+						};
+
+						TestState State;
+						State.GetAttachments().Add({ "shield", "shield", "center", "", "", true });
+						InContext.Expect(State.GetAttachments().GetAll().size() == 1, "an attachment is stored without any visual");
+
+						RecordingVisual Visual;
+						State.Attach(Visual);
+						InContext.Expect(!Visual.Applied.empty(), "attaching a visual replays the stored attachments");
+						InContext.Expect(State.GetModel().GetSize().X == 32.0f && State.GetModel().GetSize().Y == 16.0f, "the model takes the size the visual reports");
+						InContext.ExpectEqual(State.GetModel().GetScale().X, 1.5f, "the model takes the scale the visual reports");
+
+						const size_t Before = Visual.Applied.size();
+						State.GetAttachments().Pulse("shield");
+						InContext.Expect(Visual.Applied.size() == Before + 1 && Visual.Applied.back() == "shield:pulse", "a pulse reaches the attached visual");
+
+						State.SetVisualScale(3.0f);
+						InContext.ExpectEqual(State.GetModel().GetScale().X, 3.0f, "scaling updates the model");
+						InContext.ExpectEqual(Visual.Scale.X, 3.0f, "scaling reaches the visual"); });
+
+	InSuite.Add("Model PhysicsObject: collision box comes from the configured size or the sprite",[](TestContext& InContext)
 		{
 						model::PhysicsObject Object;
 						const model::RectF Box = Object.GetCollisionRectAt(model::Vec2f(100.0f, 50.0f), model::Vec2f(40.0f, 20.0f), model::Vec2f(1.0f, 1.0f), 0.0f, EObjectType::Wall);
