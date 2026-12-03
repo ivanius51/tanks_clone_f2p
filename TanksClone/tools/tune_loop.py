@@ -26,7 +26,7 @@ AI = ROOT / "Resources/configs/balance/ai"  # catalog only; the tables come from
 LAB_NAME = ""
 GOAL = ""
 LAB = Lab("")
-TABLES = ["player_bot_move.json", "player_bot_utility.json", "player_bot_target.json", "player_bot_escape.json"]
+TABLES = ["player_bot_move.json", "player_bot_utility.json", "player_bot_target.json", "player_bot_escape.json", "player_bot_pickup.json", "player_bot_ability.json"]
 LOCAL = Path.home() / ".claude/skills/local-worker/local.ps1"
 PROMPT_TOKEN_WARN = 0.85
 
@@ -91,7 +91,7 @@ def log_excerpt(run, limit=6000):
     if not logs:
         return ""
     lines = (LAB.cwd / logs[0]).read_text(encoding="utf-8", errors="replace").splitlines()
-    keep = [l[9:] for l in lines if "STUCK" in l or "ESCAPE" in l or "SWITCH" in l]
+    keep = [l[9:] for l in lines if "STUCK" in l or "ESCAPE" in l or "SWITCH" in l or "PICKUP" in l or "WARNING" in l]
     step = max(1, len(lines) // 60)
     keep += [l[9:] for l in lines[::step] if "fire:" not in l]
     return "\n".join(keep)[:limit]
@@ -169,7 +169,9 @@ Winning is the only goal: more kills and a faster win count as better, a changed
 ## Your answer
 Do not repeat an undone change. Already tried and undone (forbidden): {tried}
 Reply with ONLY one JSON object, no other text:
-{{"file":"<one of the four table files>","edits":[{{"action":"<action id>","input":"<consideration input name, or null to change the action bias>","field":"weight|bias|min|max|gate","new":<number, or true/false for gate>}}],"reason":"<2-3 sentences citing the evidence>"}}
+{{"file":"<one of the table files above>","edits":[{{"action":"<action id, or * for the whole table>","input":"<consideration input name, or null for an action field>","field":"<see below>","new":<value>}}],"reason":"<2-3 sentences citing the evidence>"}}
+Fields: of a consideration: weight (0-5), min, max, gate (true/false), curve ("linear", "inverse", "square", "step", "logistic"), exponent (0.2-5), mid (0-1), slope (1-40).
+Of an action (input null): bias (0-3), combine ("add" or "multiply"). Of the table (action "*"): stickiness (0-1).
 At most 3 edits, all in one file, only names that exist in that table. Numbers follow the limits in the rules.
 """
 
@@ -212,6 +214,11 @@ def apply(proposal):
     data = json.loads(path.read_text(encoding="utf-8"))
     applied, problems = [], []
     for e in proposal.get("edits", [])[:3]:
+        field, new = e.get("field"), e.get("new")
+        if e.get("action") == "*" and field == "stickiness" and isinstance(new, (int, float)):
+            data["stickiness"] = min(1.0, max(0.0, float(new)))
+            applied.append(f'*.stickiness={data["stickiness"]}')
+            continue
         action = next((a for a in data["actions"] if a["id"] == e.get("action")), None)
         if action is None:
             problems.append(f'unknown action {e.get("action")}')
@@ -221,8 +228,17 @@ def apply(proposal):
         if target is None:
             problems.append(f'unknown input {e.get("input")} in {e.get("action")}')
             continue
+        limits = {"exponent": (0.2, 5.0), "mid": (0.0, 1.0), "slope": (1.0, 40.0)}
         if field == "gate" and target is not action:
             target["gate"] = bool(new)
+        elif field == "curve" and target is not action and new in ("linear", "inverse", "square", "step", "logistic"):
+            target["curve"] = new
+        elif field == "combine" and target is action and new in ("add", "multiply"):
+            target["combine"] = new
+        elif field in limits and target is not action and isinstance(new, (int, float)):
+            low, high = limits[field]
+            new = min(high, max(low, float(new)))
+            target[field] = new
         elif field in ("weight", "bias", "min", "max") and isinstance(new, (int, float)) and (field != "bias" or target is action) and (field == "bias" or target is not action):
             if field == "weight":
                 new = min(5.0, max(0.0, float(new)))

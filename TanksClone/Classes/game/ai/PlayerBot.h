@@ -24,6 +24,7 @@ struct Vec2f;
 namespace game
 {
 class Vehicle;
+class Pickup;
 
 /** Smart: the full decision tables. Patrol: drives left and right, never fires (a target dummy for enemy tests). Rush: drives straight at the nearest enemy and fires without pause. */
 enum class EBotMode
@@ -73,6 +74,7 @@ private:
 	void ChooseWeapon(Vehicle& InPlayer);
 	float WeaponRange(const Vehicle& InPlayer) const;
 	const Vehicle* FindTarget(const Vehicle& InPlayer) const;
+	const Pickup* ChoosePickup(const Vehicle& InPlayer, const Vehicle* InEnemy);
 	void FireAndUse(Vehicle& InPlayer, float InDelta);
 	ECommandType ChooseMoveTowards(const Vehicle& InPlayer, const model::Vec2f& InDelta);
 	const TArray<model::GridCell>& FollowedPath(const Vehicle& InPlayer, const model::Vec2f& InTarget);
@@ -97,6 +99,9 @@ private:
 	model::UtilityTable WeaponTable;
 	model::UtilityTable EscapeTable;
 	model::UtilityTable TargetTable;
+	model::UtilityTable PickupTable;
+	const Pickup* PickupGoal = nullptr;
+	TArray<std::string> ReportedMissing;
 	std::string MoveDecision;
 	std::string MoveWhy;
 	float LastWallNote = 0.0f;

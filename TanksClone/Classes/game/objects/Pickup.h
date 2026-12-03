@@ -24,6 +24,10 @@ public:
 	void Configure(const model::JsonValue::Object& InData) override;
 	void SetOnCoins(const TFunction<void(int)>& InOnCoins);
 	void SetOnPicked(const TFunction<void()>& InOnPicked);
+	EBonusType GetBonusKind() const { return BonusKind; }
+	/** Seconds until it vanishes; a large number when it never does. */
+	float GetSecondsLeft() const { return Lifetime > 0.0f ? Lifetime - Age : NeverVanishes; }
+	static constexpr float NeverVanishes = 999.0f;
 
 protected:
 	void Update(float InDelta) override;

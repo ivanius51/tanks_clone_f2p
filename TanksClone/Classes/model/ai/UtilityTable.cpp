@@ -1,6 +1,7 @@
 #include "model/ai/UtilityTable.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstdio>
 
 namespace game::model
@@ -17,6 +18,8 @@ namespace
 			return "square";
 		case EUtilityCurve::Step:
 			return "step";
+		case EUtilityCurve::Logistic:
+			return "logistic";
 		default:
 			return "linear";
 		}
@@ -36,6 +39,10 @@ namespace
 		{
 			return EUtilityCurve::Step;
 		}
+		if (InName == "logistic")
+		{
+			return EUtilityCurve::Logistic;
+		}
 		return EUtilityCurve::Linear;
 	}
 }
@@ -51,6 +58,18 @@ void UtilityInputs::Set(const std::string_view InName, const float InValue)
 		}
 	}
 	Values.PushBack({ std::string(InName), InValue });
+}
+
+bool UtilityInputs::Has(const std::string_view InName) const
+{
+	for (const auto& Entry : Values)
+	{
+		if (Entry.first == InName)
+		{
+			return true;
+		}
+	}
+	return false;
 }
 
 float UtilityInputs::Get(const std::string_view InName) const
@@ -69,17 +88,46 @@ float UtilityTable::Evaluate(const UtilityConsideration& InConsideration, const 
 {
 	const float Range = InConsideration.Max - InConsideration.Min;
 	const float Normalized = Range == 0.0f ? 0.0f : std::clamp((InValue - InConsideration.Min) / Range, 0.0f, 1.0f);
+	float Share = Normalized;
 	switch (InConsideration.Curve)
 	{
 	case EUtilityCurve::Inverse:
-		return 1.0f - Normalized;
+		Share = 1.0f - Normalized;
+		break;
 	case EUtilityCurve::Square:
-		return Normalized * Normalized;
+		Share = Normalized * Normalized;
+		break;
 	case EUtilityCurve::Step:
-		return Normalized > 0.0f ? 1.0f : 0.0f;
+		Share = Normalized > 0.0f ? 1.0f : 0.0f;
+		break;
+	case EUtilityCurve::Logistic:
+		Share = 1.0f / (1.0f + std::exp(-InConsideration.Slope * (Normalized - InConsideration.Mid)));
+		break;
 	default:
-		return Normalized;
+		break;
 	}
+	return InConsideration.Exponent == 1.0f ? Share : std::pow(Share, InConsideration.Exponent);
+}
+
+float UtilityTable::GetStickiness(const float InFallback) const
+{
+	return Stickiness >= 0.0f ? Stickiness : InFallback;
+}
+
+TArray<std::string> UtilityTable::FindMissingInputs(const UtilityInputs& InInputs) const
+{
+	TArray<std::string> Missing;
+	for (const UtilityAction& Action : Actions)
+	{
+		for (const UtilityConsideration& Consideration : Action.Considerations)
+		{
+			if (!InInputs.Has(Consideration.Input) && std::find(Missing.begin(), Missing.end(), Consideration.Input) == Missing.end())
+			{
+				Missing.PushBack(Consideration.Input);
+			}
+		}
+	}
+	return Missing;
 }
 
 const TArray<UtilityAction>& UtilityTable::GetActions() const
@@ -106,6 +154,11 @@ TArray<UtilityScore> UtilityTable::Score(const UtilityInputs& InInputs) const
 			if (Consideration.bGate && Share <= 0.0f)
 			{
 				Entry.bAllowed = false;
+			}
+			if (Action.Combine == EUtilityCombine::Multiply)
+			{
+				Entry.Score *= std::clamp(1.0f - Consideration.Weight * (1.0f - Share), 0.0f, 1.0f);
+				continue;
 			}
 			Entry.Score += Consideration.Weight * Share;
 		}
@@ -152,6 +205,7 @@ std::string UtilityTable::Explain(const UtilityInputs& InInputs, const size_t In
 UtilityTable UtilityTable::FromJson(const JsonValue& InValue)
 {
 	UtilityTable Table;
+	Table.Stickiness = InValue.GetFloat("stickiness", -1.0f);
 	const JsonValue& ActionList = InValue.Get("actions");
 	if (!ActionList.IsArray())
 	{
@@ -162,6 +216,7 @@ UtilityTable UtilityTable::FromJson(const JsonValue& InValue)
 		UtilityAction Action;
 		Action.Id = ActionValue.GetString("id", "");
 		Action.Bias = ActionValue.GetFloat("bias", 0.0f);
+		Action.Combine = ActionValue.GetString("combine", "add") == "multiply" ? EUtilityCombine::Multiply : EUtilityCombine::Add;
 		const JsonValue& Inputs = ActionValue.Get("considerations");
 		if (Inputs.IsArray())
 		{
@@ -173,6 +228,9 @@ UtilityTable UtilityTable::FromJson(const JsonValue& InValue)
 				Consideration.Min = InputValue.GetFloat("min", 0.0f);
 				Consideration.Max = InputValue.GetFloat("max", 1.0f);
 				Consideration.Weight = InputValue.GetFloat("weight", 1.0f);
+				Consideration.Exponent = InputValue.GetFloat("exponent", 1.0f);
+				Consideration.Mid = InputValue.GetFloat("mid", 0.5f);
+				Consideration.Slope = InputValue.GetFloat("slope", 10.0f);
 				Consideration.bGate = InputValue.GetBool("gate", false);
 				Action.Considerations.PushBack(std::move(Consideration));
 			}
@@ -199,6 +257,15 @@ JsonValue UtilityTable::ToJson() const
 			InputObject.InsertOrAssign("min", JsonValue(static_cast<double>(Consideration.Min)));
 			InputObject.InsertOrAssign("max", JsonValue(static_cast<double>(Consideration.Max)));
 			InputObject.InsertOrAssign("weight", JsonValue(static_cast<double>(Consideration.Weight)));
+			if (Consideration.Exponent != 1.0f)
+			{
+				InputObject.InsertOrAssign("exponent", JsonValue(static_cast<double>(Consideration.Exponent)));
+			}
+			if (Consideration.Curve == EUtilityCurve::Logistic)
+			{
+				InputObject.InsertOrAssign("mid", JsonValue(static_cast<double>(Consideration.Mid)));
+				InputObject.InsertOrAssign("slope", JsonValue(static_cast<double>(Consideration.Slope)));
+			}
 			if (Consideration.bGate)
 			{
 				InputObject.InsertOrAssign("gate", JsonValue(true));
@@ -208,11 +275,19 @@ JsonValue UtilityTable::ToJson() const
 		JsonValue::Object ActionObject;
 		ActionObject.InsertOrAssign("id", JsonValue(Action.Id));
 		ActionObject.InsertOrAssign("bias", JsonValue(static_cast<double>(Action.Bias)));
+		if (Action.Combine == EUtilityCombine::Multiply)
+		{
+			ActionObject.InsertOrAssign("combine", JsonValue("multiply"));
+		}
 		ActionObject.InsertOrAssign("considerations", JsonValue(std::move(Inputs)));
 		ActionList.PushBack(JsonValue(std::move(ActionObject)));
 	}
 	JsonValue::Object Root;
 	Root.InsertOrAssign("actions", JsonValue(std::move(ActionList)));
+	if (Stickiness >= 0.0f)
+	{
+		Root.InsertOrAssign("stickiness", JsonValue(static_cast<double>(Stickiness)));
+	}
 	return JsonValue(std::move(Root));
 }
 } // namespace game::model

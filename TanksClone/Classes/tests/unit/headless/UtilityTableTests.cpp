@@ -66,5 +66,31 @@ void AddUtilityTableTests(TestSuite& InSuite)
 			const model::UtilityTable Again = model::UtilityTable::FromJson(model::JsonValue::Parse(Saved.ToString()));
 			InContext.Expect(Again.ToJson() == Saved, "the saved table reads back the same");
 			InContext.Expect(Again.GetActions()[0].Considerations[0].bGate, "the gate flag is kept"); });
+	InSuite.Add("UtilityTable: logistic curve, exponent, multiply combine, table stickiness and missing inputs", [](TestContext& InContext)
+		{
+			model::UtilityConsideration Smooth;
+			Smooth.Min = 0.0f;
+			Smooth.Max = 10.0f;
+			Smooth.Curve = model::EUtilityCurve::Logistic;
+			InContext.ExpectNear(model::UtilityTable::Evaluate(Smooth, 5.0f), 0.5f, 0.001f, "logistic is a half at its middle");
+			InContext.Expect(model::UtilityTable::Evaluate(Smooth, 9.0f) > 0.95f, "logistic is nearly one well above the middle");
+			Smooth.Curve = model::EUtilityCurve::Linear;
+			Smooth.Exponent = 2.0f;
+			InContext.ExpectNear(model::UtilityTable::Evaluate(Smooth, 5.0f), 0.25f, 0.001f, "the exponent bends the share");
+
+			const model::UtilityTable Table = model::UtilityTable::FromJson(model::JsonValue::Parse(R"({ "stickiness": 0.4, "actions": [
+				{ "id": "go", "bias": 2, "combine": "multiply", "considerations": [ { "input": "safe", "curve": "linear", "min": 0, "max": 1, "weight": 1 } ] },
+				{ "id": "stay", "bias": 1, "considerations": [] } ] })"));
+			model::UtilityInputs Safe;
+			Safe.Set("safe", 1.0f);
+			InContext.Expect(Table.Choose(Safe) == "go", "a full share keeps the whole bias");
+			model::UtilityInputs Danger;
+			Danger.Set("safe", 0.0f);
+			InContext.Expect(Table.Choose(Danger) == "stay", "weight 1 and a zero share veto the action");
+			InContext.ExpectNear(Table.GetStickiness(0.1f), 0.4f, 0.001f, "the table's own stickiness wins over the default");
+			InContext.Expect(Table.FindMissingInputs(model::UtilityInputs()).Size() == 1, "an input the caller never set is reported");
+			const model::UtilityTable Again = model::UtilityTable::FromJson(model::JsonValue::Parse(Table.ToJson().ToString()));
+			InContext.Expect(Again.GetActions()[0].Combine == model::EUtilityCombine::Multiply, "multiply is kept by ToJson");
+			InContext.ExpectNear(Again.GetStickiness(0.1f), 0.4f, 0.001f, "stickiness is kept by ToJson"); });
 }
 } // namespace game::tests

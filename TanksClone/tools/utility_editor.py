@@ -5,6 +5,7 @@ Right: test inputs (sliders) and a live bar chart of every action's score; the w
 Usage: python tools/utility_editor.py [path.json]     Ctrl+S saves.
 """
 import json
+import math
 import sys
 import tkinter as tk
 from pathlib import Path
@@ -12,7 +13,7 @@ from tkinter import messagebox, ttk
 
 AI_DIR = Path(__file__).resolve().parent.parent / "Resources/configs/balance/ai"
 DEFAULT = AI_DIR / "player_bot_utility.json"
-CURVES = ["linear", "inverse", "square", "step"]
+CURVES = ["linear", "inverse", "square", "step", "logistic"]
 
 # Drafting-table palette: olive-drab panels, brass for the winner, rust for problems.
 INK, PANEL, RAISED, LINE = "#1b1f18", "#242a20", "#2f3629", "#444d3a"
@@ -26,13 +27,17 @@ def evaluate(c, value):
     rng = c.get("max", 1.0) - c.get("min", 0.0)
     n = 0.0 if rng == 0 else min(1.0, max(0.0, (value - c.get("min", 0.0)) / rng))
     curve = c.get("curve", "linear")
+    share = n
     if curve == "inverse":
-        return 1.0 - n
-    if curve == "square":
-        return n * n
-    if curve == "step":
-        return 1.0 if n > 0 else 0.0
-    return n
+        share = 1.0 - n
+    elif curve == "square":
+        share = n * n
+    elif curve == "step":
+        share = 1.0 if n > 0 else 0.0
+    elif curve == "logistic":
+        share = 1.0 / (1.0 + math.exp(-c.get("slope", 10.0) * (n - c.get("mid", 0.5))))
+    exponent = c.get("exponent", 1.0)
+    return share if exponent == 1.0 else share ** exponent
 
 
 def score(action, inputs):
@@ -41,7 +46,10 @@ def score(action, inputs):
         share = evaluate(c, inputs.get(c["input"], 0.0))
         if c.get("gate") and share <= 0:
             allowed = False
-        total += c.get("weight", 1.0) * share
+        if action.get("combine") == "multiply":
+            total *= min(1.0, max(0.0, 1.0 - c.get("weight", 1.0) * (1.0 - share)))
+        else:
+            total += c.get("weight", 1.0) * share
     return total, allowed
 
 

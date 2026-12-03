@@ -151,5 +151,33 @@
 			"health_share": "enemy health, 0 to 1",
 			"in_line": "1 when the enemy is lined up with the bot's gun"
 		}
+	},
+	"player_bot_pickup.json": {
+		"description": "Every think, for each pickup on the map: go and collect it (go_pickup) or keep fighting (fight). The best go_pickup that beats fight becomes the goal; a wreck lying on it is shot away on the way.",
+		"actions": {
+			"go_pickup": "drive to this pickup",
+			"fight": "ignore pickups, go for the enemy"
+		},
+		"inputs": {
+			"distance_tiles": "distance to the pickup in tiles",
+			"hp_missing": "share of health lost, 0..1",
+			"ammo_missing": "share of shells missing, 0..1 (0 for a gun without shells)",
+			"repair_value": "hp_missing when the pickup is a repair, else 0",
+			"ammo_value": "ammo_missing when the pickup is ammo, else 0",
+			"is_repair": "1 for a repair kit",
+			"is_ammo": "1 for shells",
+			"is_buff": "1 for a buff (shield, rapid fire)",
+			"is_coins": "1 for coins",
+			"seconds_left": "seconds before it vanishes (999 when it stays)",
+			"enemy_tiles": "distance to the bot's target enemy in tiles (99 when none)",
+			"under_wreck": "1 when a breakable wreck or wall lies on it (must be shot away first)",
+			"is_current": "1 for the pickup the bot is already heading for"
+		}
+	},
+	"_format": {
+		"stickiness": "table level: bonus for the action chosen last time (default from code)",
+		"curve": "linear, inverse, square, step, logistic (smooth step: mid and slope on the normalized 0..1 scale)",
+		"exponent": "share raised to this power (default 1)",
+		"combine": "action level: add (default) or multiply (each consideration scales the bias by 1 - weight * (1 - share), weight 1 = full veto)"
 	}
 }

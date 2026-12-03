@@ -14,6 +14,7 @@ class AiSettingsLoader
 {
 public:
 	static TankAiSettings LoadTankAi(EAiType InType);
+	static model::UtilityTable LoadPlayerBotPickupTable();
 	/** One table (utility, move, ability, weapon, escape, target) of a saved bot preset, a file that holds all of them. */
 	static model::UtilityTable LoadBotPresetTable(const model::ResourceId& InPreset, std::string_view InKey);
 	static PlayerBotSettings LoadPlayerBot();

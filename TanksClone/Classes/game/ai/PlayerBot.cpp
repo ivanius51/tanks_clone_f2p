@@ -12,6 +12,7 @@
 #include "core/GameContext.h"
 #include "game/ai/AiSettingsLoader.h"
 #include "game/ObjectsFactory.h"
+#include "game/objects/Pickup.h"
 #include "game/objects/Vehicle.h"
 #include "game/objects/Wall.h"
 #include "model/base/Log.h"
@@ -68,6 +69,7 @@ PlayerBot::PlayerBot()
 	, WeaponTable(AiSettingsLoader::LoadPlayerBotWeaponTable())
 	, EscapeTable(AiSettingsLoader::LoadPlayerBotEscapeTable())
 	, TargetTable(AiSettingsLoader::LoadPlayerBotTargetTable())
+	, PickupTable(AiSettingsLoader::LoadPlayerBotPickupTable())
 {
 }
 
@@ -79,6 +81,7 @@ PlayerBot::PlayerBot(Vehicle& InDriven, const model::ResourceId& InPreset)
 	, WeaponTable(AiSettingsLoader::LoadBotPresetTable(InPreset, "weapon"))
 	, EscapeTable(AiSettingsLoader::LoadBotPresetTable(InPreset, "escape"))
 	, TargetTable(AiSettingsLoader::LoadBotPresetTable(InPreset, "target"))
+	, PickupTable(AiSettingsLoader::LoadBotPresetTable(InPreset, "pickup"))
 	, Driven(&InDriven)
 {
 }
@@ -264,7 +267,7 @@ void PlayerBot::FireAndUse(Vehicle& InPlayer, const float InDelta)
 	Inputs.Set("enemy_aligned", Enemy && (bInTheWay || Lateral < Settings.GetAimTolerance()) ? 1.0f : 0.0f);
 	Inputs.Set("enemy_clear", Enemy && !AiQueries::IsShieldedAhead(InPlayer, Delta.Length()) ? 1.0f : 0.0f);
 
-	const std::string Decided = DecisionTable.Choose(Inputs, WallDecision, WallStickiness);
+	const std::string Decided = DecisionTable.Choose(Inputs, WallDecision, DecisionTable.GetStickiness(WallStickiness));
 	Trace("fire", DecisionTable, Inputs, Decided, InPlayer);
 	const bool bDecisionChanged = Decided != WallDecision;
 	WallDecision = Decided;
@@ -323,7 +326,7 @@ void PlayerBot::SetSettings(const PlayerBotSettings& InSettings)
 
 void PlayerBot::Think()
 {
-	Vehicle* Player = FindDrivablePlayer();
+	Vehicle* Player = Driven ? Driven : FindDrivablePlayer();
 	if (!Player)
 	{
 		return;
@@ -331,15 +334,84 @@ void PlayerBot::Think()
 
 	const Vehicle* Enemy = FindTarget(*Player);
 	Target = Enemy;
-	const ECommandType Move = Enemy
-								  ? ChooseMoveTowards(*Player, Enemy->GetPosition() - Player->GetPosition())
-								  : ChooseMoveWithoutEnemies(*Player);
+	// A pickup worth the detour (low health and a repair, no shells and ammo) is driven to like an enemy: a wreck lying on it is shot away on the path.
+	const Pickup* const Goal = ChoosePickup(*Player, Enemy);
+	if (Goal != PickupGoal && Debug.bEnabled)
+	{
+		Note(Goal ? "PICKUP: heading for a bonus at (" + std::to_string(static_cast<int>(Goal->GetPosition().X / TileSize)) + "," + std::to_string(static_cast<int>(Goal->GetPosition().Y / TileSize)) + ")" : "PICKUP: none worth it");
+	}
+	PickupGoal = Goal;
+	const ECommandType Move = Goal	   ? ChooseMoveTowards(*Player, Goal->GetPosition() - Player->GetPosition())
+							  : Enemy ? ChooseMoveTowards(*Player, Enemy->GetPosition() - Player->GetPosition())
+									  : ChooseMoveWithoutEnemies(*Player);
 	GiveMove(*Player, Move);
 	if (Debug.bEnabled)
 	{
 		const model::Vec2f EnemyPosition = Enemy ? Enemy->GetPosition() : model::Vec2f();
 		RecordThought(*Player, Enemy ? &EnemyPosition : nullptr, Move);
 	}
+}
+
+const Pickup* PlayerBot::ChoosePickup(const Vehicle& InPlayer, const Vehicle* const InEnemy)
+{
+	// Pickups are collected by the player's team only; a bot driving an enemy has nothing to fetch.
+	if (Driven || PickupTable.GetActions().IsEmpty())
+	{
+		return nullptr;
+	}
+	const float HealthShare = InPlayer.GetMaxHealth() > 0 ? static_cast<float>(InPlayer.GetHealth()) / InPlayer.GetMaxHealth() : 1.0f;
+	const float AmmoShare = InPlayer.GetMaxAmmo() > 0 ? static_cast<float>(InPlayer.GetAmmo()) / InPlayer.GetMaxAmmo() : 1.0f;
+	const float EnemyTiles = InEnemy ? InEnemy->GetPosition().DistanceTo(InPlayer.GetPosition()) / TileSize : 99.0f;
+	const Pickup* Best = nullptr;
+	float BestScore = 0.0f;
+	model::UtilityInputs BestInputs;
+	GameContext::Get<ObjectsFactory>().ForEachObject<Pickup>([&](Pickup& InPickup)
+		{
+		if (InPickup.IsDestroying() || !InPickup.GetVisual())
+		{
+			return;
+		}
+		bool bUnderWreck = false;
+		GameContext::Get<ObjectsFactory>().ForEachObject<Wall>([&](Wall& InWall)
+			{
+			if (!bUnderWreck && !InWall.IsDestroying() && InWall.IsDestroyable() && InWall.GetCollisionRect().Contains(InPickup.GetPosition()))
+			{
+				bUnderWreck = true;
+			}
+		});
+		model::UtilityInputs Inputs;
+		Inputs.Set("distance_tiles", InPickup.GetPosition().DistanceTo(InPlayer.GetPosition()) / TileSize);
+		Inputs.Set("hp_missing", 1.0f - HealthShare);
+		Inputs.Set("ammo_missing", 1.0f - AmmoShare);
+		Inputs.Set("is_repair", InPickup.GetBonusKind() == EBonusType::Repair ? 1.0f : 0.0f);
+		Inputs.Set("is_ammo", InPickup.GetBonusKind() == EBonusType::Ammo ? 1.0f : 0.0f);
+		Inputs.Set("is_buff", InPickup.GetBonusKind() == EBonusType::Buff ? 1.0f : 0.0f);
+		Inputs.Set("is_coins", InPickup.GetBonusKind() == EBonusType::Coins ? 1.0f : 0.0f);
+		Inputs.Set("seconds_left", InPickup.GetSecondsLeft());
+		Inputs.Set("enemy_tiles", EnemyTiles);
+		Inputs.Set("under_wreck", bUnderWreck ? 1.0f : 0.0f);
+		Inputs.Set("is_current", &InPickup == PickupGoal ? 1.0f : 0.0f);
+		Inputs.Set("repair_value", Inputs.Get("is_repair") * Inputs.Get("hp_missing"));
+		Inputs.Set("ammo_value", Inputs.Get("is_ammo") * Inputs.Get("ammo_missing"));
+		const std::string Chosen = PickupTable.Choose(Inputs);
+		if (Chosen != "go_pickup")
+		{
+			return;
+		}
+		for (const model::UtilityScore& Score : PickupTable.Score(Inputs))
+		{
+			if (Score.Id == "go_pickup" && (!Best || Score.Score > BestScore))
+			{
+				Best = &InPickup;
+				BestScore = Score.Score;
+				BestInputs = Inputs;
+			}
+		} });
+	if (Best)
+	{
+		Trace("pickup", PickupTable, BestInputs, "go_pickup", InPlayer);
+	}
+	return Best;
 }
 
 void PlayerBot::SetDebug(const bool bInEnabled)
@@ -372,6 +444,15 @@ void PlayerBot::Trace(const char* const InKind, const model::UtilityTable& InTab
 	if (!Debug.bEnabled)
 	{
 		return;
+	}
+	for (const std::string& Missing : InTable.FindMissingInputs(InInputs))
+	{
+		const std::string Tag = std::string(InKind) + "." + Missing;
+		if (std::find(ReportedMissing.begin(), ReportedMissing.end(), Tag) == ReportedMissing.end())
+		{
+			ReportedMissing.PushBack(Tag);
+			Note("TABLE WARNING: the " + std::string(InKind) + " table reads input '" + Missing + "' that the bot never sets (it reads as 0)");
+		}
 	}
 	const std::string Key = std::string(InKind) + ":" + InChosen;
 	if (Key == LastTraceKey && Clock - LastTraceClock < 1.0f)
@@ -530,7 +611,12 @@ ECommandType PlayerBot::ChooseMoveWithoutEnemies(const Vehicle& InPlayer)
 	Inputs.Set("no_enemy", 1.0f);
 	Inputs.Set("at_home", bAtHome ? 1.0f : 0.0f);
 	Inputs.Set("blocked", InPlayer.IsBlocked() ? 1.0f : 0.0f);
-	MoveDecision = MoveTable.Choose(Inputs, MoveDecision, MoveStickiness);
+	// The enemy-side inputs of the same table: explicitly 0 here, so a missing name in the table is a real typo.
+	for (const char* const Unused : { "has_enemy", "path_available", "shielded", "following_path", "lined_up", "hold_possible", "hold_ok", "hold_break" })
+	{
+		Inputs.Set(Unused, 0.0f);
+	}
+	MoveDecision = MoveTable.Choose(Inputs, MoveDecision, MoveTable.GetStickiness(MoveStickiness));
 	Inputs.Set("still_seconds", StillSeconds);
 	Inputs.Set("wander_seconds", Clock - AnchorSince);
 	Trace("move", MoveTable, Inputs, MoveDecision, InPlayer);
@@ -574,8 +660,10 @@ ECommandType PlayerBot::ChooseMoveTowards(const Vehicle& InPlayer, const model::
 	Inputs.Set("hold_possible", bHoldPossible ? 1.0f : 0.0f);
 	Inputs.Set("hold_ok", HoldThinks <= MaxHoldThinks ? 1.0f : 0.0f);
 	Inputs.Set("hold_break", bHoldPossible && HoldThinks > MaxHoldThinks ? 1.0f : 0.0f);
+	Inputs.Set("no_enemy", 0.0f);
+	Inputs.Set("at_home", 0.0f);
 
-	MoveDecision = MoveTable.Choose(Inputs, MoveDecision, MoveStickiness);
+	MoveDecision = MoveTable.Choose(Inputs, MoveDecision, MoveTable.GetStickiness(MoveStickiness));
 	// Not used by the table, but written to the trace: where the enemy is (tiles from the bot), how long the path is, how long the bot has not moved or stayed around.
 	Inputs.Set("enemy_dx", InDelta.X / TileSize);
 	Inputs.Set("enemy_dy", InDelta.Y / TileSize);

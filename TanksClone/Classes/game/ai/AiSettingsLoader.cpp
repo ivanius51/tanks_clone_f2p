@@ -67,6 +67,12 @@ model::UtilityTable AiSettingsLoader::LoadPlayerBotTable()
 	return model::UtilityTable::FromJson(GameContext::Get<ConfigReader>().GetObjectData(Path).Values);
 }
 
+model::UtilityTable AiSettingsLoader::LoadPlayerBotPickupTable()
+{
+	const FPersistentString Path = GameContext::Get<ResourceManager>().ResolvePath(ids::configs::PlayerBotPickup, model::ResourceKind::Config);
+	return model::UtilityTable::FromJson(GameContext::Get<ConfigReader>().GetObjectData(Path).Values);
+}
+
 model::UtilityTable AiSettingsLoader::LoadPlayerBotMoveTable()
 {
 	const FPersistentString Path = GameContext::Get<ResourceManager>().ResolvePath(ids::configs::PlayerBotMove, model::ResourceKind::Config);

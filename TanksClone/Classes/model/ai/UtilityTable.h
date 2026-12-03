@@ -15,6 +15,7 @@ class UtilityInputs
 public:
 	void Set(std::string_view InName, float InValue);
 	float Get(std::string_view InName) const;
+	bool Has(std::string_view InName) const;
 	const TArray<std::pair<std::string, float>>& GetValues() const { return Values; }
 
 private:
@@ -27,10 +28,21 @@ enum class EUtilityCurve
 	Linear,
 	Inverse,
 	Square,
-	Step
+	Step,
+	Logistic
 };
 
-/** One input of one action: Weight * Curve((Input - Min) / (Max - Min)). A gate scores the action out completely when the curve gives 0. */
+/** How an action's considerations combine: Add sums Weight * Share; Multiply scales the bias by 1 - Weight * (1 - Share) per consideration (weight 1 = a full veto). */
+enum class EUtilityCombine
+{
+	Add,
+	Multiply
+};
+
+/**
+ * One input of one action: Weight * Curve((Input - Min) / (Max - Min)) ^ Exponent. A gate scores the action out completely when the curve gives 0.
+ * Logistic is a smooth step: 1 / (1 + e^(-Slope * (n - Mid))), Mid and Slope on the normalized 0..1 scale.
+ */
 struct UtilityConsideration
 {
 	std::string Input;
@@ -38,6 +50,9 @@ struct UtilityConsideration
 	float Min = 0.0f;
 	float Max = 1.0f;
 	float Weight = 1.0f;
+	float Exponent = 1.0f;
+	float Mid = 0.5f;
+	float Slope = 10.0f;
 	bool bGate = false;
 };
 
@@ -45,6 +60,7 @@ struct UtilityAction
 {
 	std::string Id;
 	float Bias = 0.0f;
+	EUtilityCombine Combine = EUtilityCombine::Add;
 	TArray<UtilityConsideration> Considerations;
 };
 
@@ -78,7 +94,14 @@ public:
 
 	static float Evaluate(const UtilityConsideration& InConsideration, float InValue);
 
+	/** The table's own "stickiness" when its JSON sets one, else InFallback (the code's default). */
+	float GetStickiness(float InFallback) const;
+
+	/** Inputs the considerations read that InInputs never set: a typo or a renamed input, which would silently read as 0. */
+	TArray<std::string> FindMissingInputs(const UtilityInputs& InInputs) const;
+
 private:
 	TArray<UtilityAction> Actions;
+	float Stickiness = -1.0f;
 };
 } // namespace game::model
