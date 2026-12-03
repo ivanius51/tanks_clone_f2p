@@ -1,4 +1,5 @@
 #include "view/cocos/CocosObjectVisual.h"
+#include "view/cocos/HeadlessVisuals.h"
 
 #include <algorithm>
 #include <string>
@@ -36,6 +37,7 @@ void CocosObjectVisual::Attach(cocos2d::Node* const InNode)
 	}
 
 	Node = InNode;
+	bPlainNode = dynamic_cast<cocos2d::Sprite*>(InNode) == nullptr;
 	Node->retain();
 	Node->setOnExitCallback([this]()
 		{
@@ -121,7 +123,7 @@ model::Vec2f CocosObjectVisual::GetSize() const
 		return model::Vec2f();
 	}
 	cocos2d::Size Size = Node->getContentSize();
-	if (const auto* const Sprite = CheckedCast<cocos2d::Sprite>(Node))
+	if (const auto* const Sprite = dynamic_cast<cocos2d::Sprite*>(Node))
 	{
 		if (const auto* const Frame = Sprite->getSpriteFrame())
 		{
@@ -138,7 +140,7 @@ model::Vec2f CocosObjectVisual::GetScale() const
 
 model::Vec2f CocosObjectVisual::GetScreenPoint(const model::Vec2f& InPoint) const
 {
-	if (auto* const Hull = CheckedCast<cocos2d::Sprite>(Node))
+	if (auto* const Hull = dynamic_cast<cocos2d::Sprite*>(Node))
 	{
 		return FromCocos(Vehicle.TiltMuzzle(*Hull, ToCocos(InPoint)));
 	}
@@ -199,7 +201,7 @@ bool CocosObjectVisual::HasParent() const
 
 void CocosObjectVisual::PlayEffect(const std::string_view InEffectId, const model::Vec2f& InPosition, const model::Vec2f& InShotDirection, const model::EffectStyle& InStyle)
 {
-	if (Node)
+	if (Node && !bPlainNode)
 	{
 		effects::Play(InEffectId, Node->getParent(), ToCocos(InPosition), ToCocos(InShotDirection), InStyle);
 	}
@@ -207,7 +209,7 @@ void CocosObjectVisual::PlayEffect(const std::string_view InEffectId, const mode
 
 void CocosObjectVisual::PlayExplosion(const model::Vec2f& InPosition, const bool bInBig)
 {
-	if (Node)
+	if (Node && !bPlainNode)
 	{
 		effects::Explosion(Node->getParent(), ToCocos(InPosition), bInBig);
 	}
@@ -215,6 +217,10 @@ void CocosObjectVisual::PlayExplosion(const model::Vec2f& InPosition, const bool
 
 void CocosObjectVisual::ApplyAttachment(const model::Attachment& InAttachment, const model::AttachmentSet::EChange InChange)
 {
+	if (bPlainNode)
+	{
+		return;
+	}
 	VehicleView& View = Vehicle;
 	if (InAttachment.Kind == "shield")
 	{
@@ -245,7 +251,7 @@ void CocosObjectVisual::ApplyAttachment(const model::Attachment& InAttachment, c
 	{
 		if (InChange == model::AttachmentSet::EChange::Pulse)
 		{
-			if (auto* const Hull = CheckedCast<cocos2d::Sprite>(Node))
+			if (auto* const Hull = dynamic_cast<cocos2d::Sprite*>(Node))
 			{
 				View.UpdateTilt(*Hull);
 			}
@@ -255,7 +261,7 @@ void CocosObjectVisual::ApplyAttachment(const model::Attachment& InAttachment, c
 	{
 		if (InAttachment.bActive && InChange == model::AttachmentSet::EChange::Pulse && Node)
 		{
-			if (auto* const Hull = CheckedCast<cocos2d::Sprite>(Node))
+			if (auto* const Hull = dynamic_cast<cocos2d::Sprite*>(Node))
 			{
 				View.UpdateLight(*Hull);
 			}
@@ -269,7 +275,7 @@ void CocosObjectVisual::ApplyAttachment(const model::Attachment& InAttachment, c
 
 void CocosObjectVisual::PlayRepairPulse(const model::Vec2f& InPosition)
 {
-	if (Node)
+	if (Node && !bPlainNode)
 	{
 		effects::RepairPulse(Node->getParent(), ToCocos(InPosition));
 	}

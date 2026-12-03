@@ -1,4 +1,5 @@
 #include "tests/TestRunner.h"
+#include "view/cocos/HeadlessVisuals.h"
 #include "ui/CocosConvert.h"
 #include "tests/NodeOf.h"
 
@@ -718,6 +719,7 @@ namespace tests
 
 		void RecordCase(const LevelCase& InCase, view::cocos::GameScene* const InScene, const bool bInTimedOut)
 		{
+			view::cocos::SetHeadlessVisuals(false);
 			TestResult Result;
 			Result.Name = InCase.Name;
 
@@ -871,6 +873,7 @@ namespace tests
 				}
 
 				model::GameRandom().SetSeed(GState.Cases[GState.Index].Seed);
+				view::cocos::SetHeadlessVisuals(CurrentLevelCase.SimSteps > 0 || HasCommandLineArgument("--headless-visuals"));
 				auto RunScene = CheckedCast<view::cocos::GameScene>(view::cocos::GameScene::CreateForTest(CurrentLevelCase.Level, !CurrentLevelCase.bDriveThroughWall));
 				if (!RunScene)
 				{

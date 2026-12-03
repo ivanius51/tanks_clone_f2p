@@ -1934,6 +1934,9 @@
     <ClInclude Include="..\Classes\view\cocos\CocosObjectVisual.h">
       <Filter>Classes\view\cocos</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\view\cocos\HeadlessVisuals.h">
+      <Filter>Classes\view\cocos</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\view\cocos\NodeFactory.h">
       <Filter>Classes\view\cocos</Filter>
     </ClInclude>

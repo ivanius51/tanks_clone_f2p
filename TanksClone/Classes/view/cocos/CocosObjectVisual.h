@@ -51,6 +51,8 @@ public:
 
 private:
 	cocos2d::Node* Node = nullptr;
+	/** A size-only node (headless visuals): nothing to draw, animate or attach. */
+	bool bPlainNode = false;
 	bool bWantedVisible = true;
 	bool bCulled = false;
 	VehicleView Vehicle;
