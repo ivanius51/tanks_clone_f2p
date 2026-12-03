@@ -57,6 +57,18 @@ GameObject* AiQueries::FindBreakableAhead(const Vehicle& InOwner, const float In
 		{
 			return false;
 		}
+		if (bBlocker)
+		{
+			// The solid cells decide, not the wall's centre: a carved gap lets the shot through, a stone cell in front shields what is behind.
+			float Fraction = 1.0f;
+			const Wall* const Blocker = ObjectCast<Wall>(InObject.Get());
+			if (Blocker && Blocker->SweepHit(From, From + Direction * NearestDistance, model::Vec2f(HalfWidth * 0.3f, HalfWidth * 0.3f), Fraction) && Fraction * NearestDistance < NearestDistance)
+			{
+				NearestDistance *= Fraction;
+				Nearest = InObject.Get();
+			}
+			return false;
+		}
 		const model::Vec2f Delta = InObject->GetPosition() - From;
 		const float Along = Delta.Dot(Direction);
 		if (Along > 0.0f && Along < NearestDistance && std::fabs(Delta.Cross(Direction)) < HalfWidth)
