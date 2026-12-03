@@ -37,12 +37,6 @@ void GameObject::SetOnKilledCallback(const TFunction<void(GameObject&)>& InOnKil
 void GameObject::SetVisualNode(cocos2d::Node* const InVisualNode)
 {
 	Visual.Attach(InVisualNode);
-	if (InVisualNode)
-	{
-		const cocos2d::Vec2 NodePosition = InVisualNode->getPosition();
-		GetModel().SetPosition(model::Vec2f(NodePosition.x, NodePosition.y));
-		GetModel().SetRotation(InVisualNode->getRotation());
-	}
 	SetVisual(InVisualNode ? &Visual : nullptr);
 }
 
