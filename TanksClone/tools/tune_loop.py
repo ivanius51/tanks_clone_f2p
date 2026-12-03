@@ -203,6 +203,12 @@ def main():
             history.append({"model": lane, "edits": proposal.get("edits"), "verdict": "undone", "effect": "nothing could be applied: " + "; ".join(problems)})
             print("  nothing applied:", problems, flush=True)
             continue
+        if any(h["verdict"] == "undone" and sorted(map(str, h["edits"])) == sorted(applied) for h in history if isinstance(h["edits"], list)):
+            path.write_text(backup, encoding="utf-8")
+            misses += 1
+            history.append({"model": lane, "edits": applied, "verdict": "undone", "effect": "REJECTED WITHOUT A RUN: exactly the same edits were already tried and undone; propose a different action or input"})
+            print("  repeat, rejected:", applied, flush=True)
+            continue
         new = run_levels(levels)
         better = score(new[args.target]) > score(results[args.target])
         guards_ok = all(score(new[g])[:2] >= score(results[g])[:2] for g in guards)
