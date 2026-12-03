@@ -150,6 +150,10 @@ bool LevelDataLoader::ReadLevel(const model::IConfigNode& InNode, LevelData& Out
 	CurrentLevel.Name = InNode.GetValueOr("name", "");
 	CurrentLevel.Tileset = InNode.GetValueOr("tileset", "");
 	CurrentLevel.Music = InNode.GetValueOr("music", "");
+	if (const int SeedValue = InNode.GetValueOr("seed", -1); SeedValue >= 0)
+	{
+		CurrentLevel.Seed = static_cast<unsigned>(SeedValue);
+	}
 	model::Color LevelGrade;
 	if (InNode.TryRead("grade", LevelGrade))
 	{
@@ -279,6 +283,10 @@ std::string LevelDataLoader::WriteLevel(const LevelData& InLevel)
 		Root = InLevel.Extra.GetMembers();
 	}
 	Root.InsertOrAssign("name", model::JsonValue(InLevel.Name));
+	if (InLevel.Seed)
+	{
+		Root.InsertOrAssign("seed", model::JsonValue(static_cast<int>(*InLevel.Seed)));
+	}
 	if (!InLevel.Music.empty())
 	{
 		Root.InsertOrAssign("music", model::JsonValue(InLevel.Music));

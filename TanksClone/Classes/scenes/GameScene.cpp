@@ -35,6 +35,7 @@
 #include "model/combat/DeathPenalty.h"
 #include "model/combat/GameEvents.h"
 #include "model/render/MapCamera.h"
+#include "model/base/Random.h"
 #include "model/base/Scheduler.h"
 #include "model/base/SimulationClock.h"
 #include "services/AchievementManager.h"
@@ -327,7 +328,9 @@ bool GameScene::init(const int InLevelIndex, const Origin InOrigin, const LevelD
 	PlayClip->addChild(PlayArea);
 	const model::TileMergeSettings MergeSettings = LoadTileMergeSettings();
 	AppliedQuality = GameContext::Get<ProfileManager>().Get().GraphicsQualityLevel;
-	const unsigned MergeSeed = IsCustom() ? 7u : static_cast<unsigned>(InLevelIndex + 1);
+	// A level's own seed wins; otherwise the run's seed plus the level number: the look differs between runs, never within one.
+	static const unsigned RunSeed = static_cast<unsigned>(model::GameRandom().GetSeed());
+	const unsigned MergeSeed = Level.Seed ? *Level.Seed : (IsCustom() ? 7u : RunSeed + static_cast<unsigned>(InLevelIndex + 1));
 	PlayArea->addChild(CreateBackground(MergeSeed, Tileset, Level.GetColumnCount(), Level.GetRowCount(), Level.Ground, GameContext::Get<LevelLegendManager>().Get(), MergeSettings.IsEnabled()), view::cocos::GetZOrder(model::RenderLayer::Floor));
 
 	if (MergeSettings.IsEnabled())

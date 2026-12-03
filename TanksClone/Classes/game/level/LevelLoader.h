@@ -77,6 +77,8 @@ struct LevelData
 	std::string Name;
 	std::string Music;
 	std::string Tileset;
+	/** Seeds the generated look of the level (tile variants); empty = the run seed plus the level number. */
+	std::optional<unsigned> Seed;
 	/** Replaces the tileset's world grade (a night level); keys the loader does not know stay in Extra. */
 	std::optional<model::Color> Grade;
 	TArray<std::string> Rows;
