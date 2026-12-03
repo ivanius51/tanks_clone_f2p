@@ -28,7 +28,7 @@ bool IsTestMode();
 bool HasCommandLineArgument(std::string_view InArgument);
 
 // "--headless-visuals" (Debug and Test builds): object visuals are plain size-only nodes, so level runs skip the render cost (the unit tests keep sprites).
-// "--test-speed=<1..4>" plays the level cases in real frames at that speed (to watch them); "--test-only=<text>" keeps the level cases whose name contains the text.
+// "--test-speed=<n>" plays the level cases at n times real time: up to 4 in real frames, above that as fixed steps per drawn frame (to watch them); "--test-only=<text>" keeps the level cases whose name contains the text.
 // "--background" (Debug and Test builds): the window opens behind the others and gives the focus back.
 bool IsBackgroundMode();
 

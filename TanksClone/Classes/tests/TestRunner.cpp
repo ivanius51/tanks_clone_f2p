@@ -136,6 +136,7 @@ namespace tests
 			float LastElapsed = 0.0f;
 			int Token = 0; // the address is used as the scheduler target
 			cocos2d::EventListenerCustom* Stepper = nullptr;
+			float FastSpeed = 0.0f; // > 4: "--test-speed" runs this many times real time as fixed steps per drawn frame
 			std::string RecordFolder;	// --record=<folder>: frames of every level case; the folder of a case that passes is deleted
 			bool bRecordPassed = false; // --record-all keeps the frames of passing cases too
 			int RecordFrame = 0;
@@ -669,10 +670,13 @@ namespace tests
 				return;
 			}
 			Scheduler->setTimeScale(1.0f);
-			for (int Index = 0; Index < MaxStepsPerFrame && GState.Stepper && !GState.bSimBenchPending; ++Index)
+			const bool bFast = GState.FastSpeed > 0.0f;
+			const int StepLimit = bFast ? std::max(1, static_cast<int>(GState.FastSpeed * cocos2d::Director::getInstance()->getDeltaTime() / FixedStep + 0.5f)) : MaxStepsPerFrame;
+			const auto Budget = bFast ? 4 * StepBudget : StepBudget;
+			for (int Index = 0; Index < StepLimit && GState.Stepper && !GState.bSimBenchPending; ++Index)
 			{
 				Scheduler->update(FixedStep);
-				if (std::chrono::steady_clock::now() - Start > StepBudget)
+				if (std::chrono::steady_clock::now() - Start > Budget)
 				{
 					break;
 				}
@@ -983,8 +987,9 @@ namespace tests
 			GState.bRecordPassed = HasCommandLineFlag("--record-all");
 			auto Director = cocos2d::Director::getInstance();
 			// "--test-speed=<1..4>": the cases play in the engine's own frames at that speed (to watch them) instead of fixed steps.
-			const float WatchSpeed = std::clamp(static_cast<float>(std::atof(ReadArgumentValue("--test-speed=").c_str())), 0.0f, 4.0f);
-			if (WatchSpeed > 0.0f)
+			const float WatchSpeed = std::clamp(static_cast<float>(std::atof(ReadArgumentValue("--test-speed=").c_str())), 0.0f, 500.0f);
+			GState.FastSpeed = WatchSpeed > 4.0f ? WatchSpeed : 0.0f;
+			if (WatchSpeed > 0.0f && WatchSpeed <= 4.0f)
 			{
 				Director->getScheduler()->setTimeScale(WatchSpeed);
 				Director->getScheduler()->schedule([](float)
