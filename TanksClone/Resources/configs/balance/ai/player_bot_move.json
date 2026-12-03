@@ -1,0 +1,47 @@
+{
+	"actions": [
+		{
+			"id": "path",
+			"bias": 0,
+			"considerations": [
+				{ "input": "path_available", "curve": "step", "gate": true, "weight": 0 },
+				{ "input": "blocked", "curve": "step", "weight": 3 },
+				{ "input": "shielded", "curve": "step", "weight": 2 },
+				{ "input": "following_path", "curve": "step", "weight": 1.5 }
+			]
+		},
+		{
+			"id": "random",
+			"bias": 0,
+			"considerations": [
+				{ "input": "blocked", "curve": "step", "gate": true, "weight": 1 }
+			]
+		},
+		{
+			"id": "align",
+			"bias": 0.5,
+			"considerations": [
+				{ "input": "blocked", "curve": "inverse", "gate": true, "weight": 0 },
+				{ "input": "hold_break", "curve": "step", "weight": 0.5 }
+			]
+		},
+		{
+			"id": "straight",
+			"bias": 0.8,
+			"considerations": [
+				{ "input": "blocked", "curve": "inverse", "gate": true, "weight": 0 },
+				{ "input": "lined_up", "curve": "step", "gate": true, "weight": 0 },
+				{ "input": "shielded", "curve": "inverse", "gate": true, "weight": 0 }
+			]
+		},
+		{
+			"id": "hold",
+			"bias": 2,
+			"considerations": [
+				{ "input": "blocked", "curve": "inverse", "gate": true, "weight": 0 },
+				{ "input": "hold_possible", "curve": "step", "gate": true, "weight": 0 },
+				{ "input": "hold_ok", "curve": "step", "gate": true, "weight": 0 }
+			]
+		}
+	]
+}

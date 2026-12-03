@@ -69,6 +69,9 @@ private:
 	PlayerBotSettings Settings;
 	model::UtilityTable DecisionTable;
 	std::string WallDecision;
+	model::UtilityTable MoveTable;
+	std::string MoveDecision;
+	std::string MoveWhy;
 	float LastWallNote = 0.0f;
 	float ThinkTimer = 0.0f;
 	float BlockedTimer = 0.0f;

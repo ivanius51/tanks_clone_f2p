@@ -7,10 +7,11 @@ Usage: python tools/utility_editor.py [path.json]
 import json
 import sys
 import tkinter as tk
-from tkinter import filedialog, ttk
+from tkinter import filedialog, messagebox, ttk
 from pathlib import Path
 
-DEFAULT = Path(__file__).resolve().parent.parent / "Resources/configs/balance/ai/player_bot_utility.json"
+AI_DIR = Path(__file__).resolve().parent.parent / "Resources/configs/balance/ai"
+DEFAULT = AI_DIR / "player_bot_utility.json"
 CURVES = ["linear", "inverse", "square", "step"]
 
 
@@ -42,13 +43,32 @@ class Editor(tk.Tk):
         super().__init__()
         self.title("Utility table")
         self.path = Path(path)
-        self.data = json.loads(self.path.read_text(encoding="utf-8"))
+        self.catalog = {}
+        self.load(self.path)
         self.inputs = {}
         self.sliders = {}
         self.fields = {}
         self.sel = None
         self.build()
         self.refresh_tree()
+
+    def load(self, path):
+        """Reads a table; a file that is not a utility table (no 'actions') is refused with a message."""
+        data = json.loads(path.read_text(encoding="utf-8"))
+        if "actions" not in data:
+            messagebox.showwarning("Utility table", f"{path.name} has no 'actions' list, it is not a utility table.\nTables:" + ", ".join(sorted(p.name for p in AI_DIR.glob("*_utility.json")) + sorted(p.name for p in AI_DIR.glob("*_move.json"))))
+            return
+        self.path, self.data = path, data
+        try:
+            self.catalog = json.loads((AI_DIR / "utility_catalog.json").read_text(encoding="utf-8")).get(path.name, {})
+        except OSError:
+            self.catalog = {}
+        self.title(f"Utility table - {path.name}")
+        if hasattr(self, "tree"):
+            self.sel = None
+
+    def known(self, kind):
+        return sorted(self.catalog.get(kind, {}))
 
     def build(self):
         bar = tk.Frame(self)
@@ -70,6 +90,10 @@ class Editor(tk.Tk):
             var.trace_add("write", lambda *_a, n=name: self.on_field(n))
             if name == "curve":
                 widget = ttk.Combobox(form, textvariable=var, values=CURVES, width=10)
+            elif name in ("id", "input"):
+                widget = ttk.Combobox(form, textvariable=var, width=20)
+                self.combos = getattr(self, "combos", {})
+                self.combos[name] = widget
             else:
                 widget = tk.Entry(form, textvariable=var, width=14)
             widget.grid(row=i, column=1)
@@ -80,6 +104,8 @@ class Editor(tk.Tk):
         self.canvas.pack()
         self.sliderbox = tk.Frame(right)
         self.sliderbox.pack(fill="x")
+        self.note = tk.Label(right, justify="left", fg="#a00", wraplength=300, anchor="w")
+        self.note.pack(fill="x")
         self.result = tk.Label(right, justify="left", font=("Consolas", 10), anchor="w")
         self.result.pack(fill="x")
 
@@ -133,6 +159,8 @@ class Editor(tk.Tk):
         if ci is not None:
             c = action["considerations"][ci]
             values.update({"input": c["input"], "curve": c.get("curve", "linear"), "min": c.get("min", 0), "max": c.get("max", 1), "weight": c.get("weight", 1), "gate": c.get("gate", False)})
+        self.combos["id"]["values"] = self.known("actions")
+        self.combos["input"]["values"] = self.known("inputs")
         for name, var in self.fields.items():
             var.set(str(values.get(name, "")))
         self.loading = False
@@ -180,11 +208,22 @@ class Editor(tk.Tk):
             self.canvas.create_line(x, 20, x, 180, fill="#c40", dash=(3, 2))
             self.canvas.create_text(20, 190, text=f"{lo - span * 0.2:.1f}", anchor="w")
             self.canvas.create_text(300, 190, text=f"{hi + span * 0.2:.1f}", anchor="e")
+        self.note.config(text=self.describe(ai, ci))
         rows = sorted(((score(a, self.inputs), a["id"]) for a in self.data["actions"]), key=lambda r: -r[0][0] if r[0][1] else 1e9)
         lines = []
         for rank, ((total, allowed), name) in enumerate(rows):
             lines.append(f'{"> " if rank == 0 and allowed else "  "}{name:<16}{total:6.2f}{"" if allowed else "  (gated out)"}')
         self.result.config(text="\n".join(lines))
+
+    def describe(self, ai, ci):
+        """What the game does with the selected name, or a warning when the game does not know it."""
+        if ai is None or not self.catalog:
+            return ""
+        action = self.data["actions"][ai]
+        if ci is None:
+            return self.catalog["actions"].get(action["id"]) or f'The game does not know the action "{action["id"]}": it will never be used.'
+        name = action["considerations"][ci]["input"]
+        return self.catalog["inputs"].get(name) or f'The game does not provide the input "{name}": it always reads 0.'
 
     def add_action(self):
         self.data["actions"].append({"id": "new_action", "bias": 0.0, "considerations": []})
@@ -210,8 +249,7 @@ class Editor(tk.Tk):
     def open(self):
         name = filedialog.askopenfilename(initialdir=self.path.parent, filetypes=[("JSON", "*.json")])
         if name:
-            self.path = Path(name)
-            self.data = json.loads(self.path.read_text(encoding="utf-8"))
+            self.load(Path(name))
             self.refresh_tree()
 
     def save(self):

@@ -1,0 +1,33 @@
+{
+	"player_bot_utility.json": {
+		"actions": {
+			"shoot_wall": "fire at the wall ahead (also what blocks the way)",
+			"wait": "do not fire; the wall may be shot away or the enemy may move"
+		},
+		"inputs": {
+			"wall_ahead": "1 when a breakable wall or something blocking stands ahead",
+			"not_shielded": "1 when no stone shields what is ahead (stone cannot be shot)",
+			"enemy_tiles": "distance to the nearest enemy in tiles (99 when none)",
+			"blocked_seconds": "seconds the tank has been pushed against something"
+		}
+	},
+	"player_bot_move.json": {
+		"actions": {
+			"path": "take the next step of the path to the enemy (round stone, through breakable walls)",
+			"random": "a random direction (blocked and no path)",
+			"align": "move along the minor axis to line up with the enemy",
+			"straight": "drive straight at the enemy (lined up, clear way)",
+			"hold": "stand still and let the shots land"
+		},
+		"inputs": {
+			"path_available": "1 when a path to the enemy exists",
+			"blocked": "1 when the tank is pushed against something",
+			"shielded": "1 when lined up but stone stands between",
+			"following_path": "1 when the bot is going round something and is not yet lined up",
+			"lined_up": "1 when lined up with the enemy on one axis",
+			"hold_possible": "1 when lined up, facing the enemy, within hold distance",
+			"hold_ok": "1 while the hold has not gone on too long",
+			"hold_break": "1 when the hold lasted too long: close in"
+		}
+	}
+}

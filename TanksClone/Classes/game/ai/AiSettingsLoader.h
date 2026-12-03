@@ -16,6 +16,8 @@ public:
 	static PlayerBotSettings LoadPlayerBot();
 	/** The scored decision table of the bot (configs/balance/ai/player_bot_utility.json). */
 	static model::UtilityTable LoadPlayerBotTable();
+	/** The bot's move choice table (configs/balance/ai/player_bot_move.json). */
+	static model::UtilityTable LoadPlayerBotMoveTable();
 
 	static TankAiSettings ReadTankAi(const model::IConfigNode& InNode);
 	static PlayerBotSettings ReadPlayerBot(const model::IConfigNode& InNode);

@@ -21,6 +21,7 @@ namespace
 	// Centring in a path cell is fine work: a frame step of a fast tank is a few pixels, a full think interval is dozens.
 	constexpr float PathThinkInterval = 0.04f;
 	constexpr int MaxHoldThinks = 16;
+	constexpr float MoveStickiness = 0.15f;
 	constexpr float WallNoteInterval = 0.7f;
 	constexpr float WallStickiness = 0.2f;
 	constexpr float MaxFollowSeconds = 4.0f;
@@ -59,6 +60,7 @@ namespace
 PlayerBot::PlayerBot()
 	: Settings(AiSettingsLoader::LoadPlayerBot())
 	, DecisionTable(AiSettingsLoader::LoadPlayerBotTable())
+	, MoveTable(AiSettingsLoader::LoadPlayerBotMoveTable())
 {
 }
 
@@ -304,6 +306,10 @@ void PlayerBot::RecordThought(const Vehicle& InPlayer, const model::Vec2f* const
 	{
 		Line += " | shielded";
 	}
+	if (!MoveWhy.empty())
+	{
+		Line += " | " + MoveDecision + ": " + MoveWhy;
+	}
 	Debug.Summary = Line;
 	Note(Line);
 }
@@ -356,51 +362,58 @@ ECommandType PlayerBot::ChooseMoveWithoutEnemies(const Vehicle& InPlayer) const
 ECommandType PlayerBot::ChooseMoveTowards(const Vehicle& InPlayer, const model::Vec2f& InDelta)
 {
 	const ECommandType AlongPath = AiQueries::StepAlongPath(InPlayer, FollowedPath(InPlayer, InPlayer.GetPosition() + InDelta), true, LastMove);
-	if (InPlayer.IsBlocked())
-	{
-		bFollowingPath = true;
-		// Walls the path breaks are shot from here; anything else is walked around, never pushed against.
-		return AlongPath != ECommandType::Undefined ? AlongPath : AiQueries::RandomMove();
-	}
-
 	const float AimTolerance = Settings.GetAimTolerance();
 	const bool bLinedUpVertically = std::fabs(InDelta.X) < AimTolerance;
 	const bool bLinedUpHorizontally = std::fabs(InDelta.Y) < AimTolerance;
+	const bool bBlocked = InPlayer.IsBlocked();
 	const bool bShielded = AiQueries::IsShieldedAhead(InPlayer, InDelta.Length());
-	if (!bShielded && bLinedUpVertically != bLinedUpHorizontally)
-	{
-		bFollowingPath = false;
-	}
-	if (!bLinedUpVertically && !bLinedUpHorizontally)
-	{
-		// Having gone around stone, keep to the path; the minor axis would walk straight back to the stone.
-		if (bFollowingPath && AlongPath != ECommandType::Undefined)
-		{
-			return AlongPath;
-		}
-		return AiQueries::MoveAlongMinorAxis(InDelta);
-	}
-	if (bShielded)
+	if (bBlocked || (bShielded && (bLinedUpVertically || bLinedUpHorizontally)))
 	{
 		bFollowingPath = true;
-		// Lined up, but stone stands between: take the path around it.
-		return AlongPath != ECommandType::Undefined ? AlongPath : AiQueries::MoveAlongMinorAxis(InDelta);
+	}
+	else if (!bShielded && bLinedUpVertically != bLinedUpHorizontally)
+	{
+		bFollowingPath = false;
 	}
 
 	const model::Vec2f Wanted = AxisTowards(InDelta, bLinedUpVertically);
 	const bool bFacesEnemy = InPlayer.GetDirection().Dot(Wanted) > Settings.GetFacingAlignment();
-	if (bFacesEnemy && InDelta.Length() < Settings.GetHoldDistance())
+	const bool bLinedUp = bLinedUpVertically || bLinedUpHorizontally;
+	// Holding while shots land is fine; holding for ever beside an enemy that does not die (or cannot be hit) is a deadlock, so closing in is let in now and then.
+	const bool bHoldPossible = !bBlocked && bLinedUp && !bShielded && bFacesEnemy && InDelta.Length() < Settings.GetHoldDistance();
+	HoldThinks = bHoldPossible ? (HoldThinks > MaxHoldThinks + HoldBreakThinks ? 0 : HoldThinks + 1) : 0;
+
+	model::UtilityInputs Inputs;
+	Inputs.Set("path_available", AlongPath != ECommandType::Undefined ? 1.0f : 0.0f);
+	Inputs.Set("blocked", bBlocked ? 1.0f : 0.0f);
+	Inputs.Set("shielded", bShielded && bLinedUp ? 1.0f : 0.0f);
+	Inputs.Set("following_path", bFollowingPath && !bLinedUp ? 1.0f : 0.0f);
+	Inputs.Set("lined_up", bLinedUp ? 1.0f : 0.0f);
+	Inputs.Set("hold_possible", bHoldPossible ? 1.0f : 0.0f);
+	Inputs.Set("hold_ok", HoldThinks <= MaxHoldThinks ? 1.0f : 0.0f);
+	Inputs.Set("hold_break", bHoldPossible && HoldThinks > MaxHoldThinks ? 1.0f : 0.0f);
+
+	MoveDecision = MoveTable.Choose(Inputs, MoveDecision, MoveStickiness);
+	if (Debug.bEnabled)
 	{
-		// Holding while shots land is fine; holding for ever beside an enemy that does not die (or cannot be hit) is a deadlock, so close in now and then.
-		++HoldThinks;
-		if (HoldThinks <= MaxHoldThinks)
-		{
-			return ECommandType::Stop;
-		}
-		HoldThinks = HoldThinks > MaxHoldThinks + HoldBreakThinks ? 0 : HoldThinks;
+		MoveWhy = MoveTable.Explain(Inputs);
+	}
+	if (MoveDecision == "path")
+	{
+		return AlongPath;
+	}
+	if (MoveDecision == "random")
+	{
+		return AiQueries::RandomMove();
+	}
+	if (MoveDecision == "hold")
+	{
+		return ECommandType::Stop;
+	}
+	if (MoveDecision == "align" || !bLinedUp)
+	{
 		return AiQueries::MoveAlongMinorAxis(InDelta);
 	}
-	HoldThinks = 0;
 	return bLinedUpVertically
 			   ? (InDelta.Y > 0.0f ? ECommandType::MoveForward : ECommandType::MoveBack)
 			   : (InDelta.X > 0.0f ? ECommandType::MoveRight : ECommandType::MoveLeft);
