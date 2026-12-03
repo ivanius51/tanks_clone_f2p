@@ -856,7 +856,7 @@ namespace tests
 				}
 
 				model::GameRandom().SetSeed(GState.Cases[GState.Index].Seed);
-				view::cocos::SetHeadlessVisuals(CurrentLevelCase.SimSteps > 0);
+				view::cocos::SetHeadlessVisuals(CurrentLevelCase.SimSteps > 0 || HasCommandLineArgument("--headless-visuals"));
 				auto RunScene = CheckedCast<view::cocos::GameScene>(view::cocos::GameScene::CreateForTest(CurrentLevelCase.Level, !CurrentLevelCase.bDriveThroughWall));
 				if (!RunScene)
 				{

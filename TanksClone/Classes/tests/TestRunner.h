@@ -27,6 +27,7 @@ bool IsTestMode();
 // True if the exact text InArgument appears on the command line (always false outside Windows).
 bool HasCommandLineArgument(std::string_view InArgument);
 
+// "--headless-visuals" (Debug and Test builds): object visuals are plain size-only nodes, so level runs skip the render cost (the unit tests keep sprites).
 // "--background" (Debug and Test builds): the window opens behind the others and gives the focus back.
 bool IsBackgroundMode();
 

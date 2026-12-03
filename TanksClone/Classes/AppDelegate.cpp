@@ -16,6 +16,7 @@
 #include "tests/CrashTests.h"
 #include "tests/Showcase.h"
 #include "tests/TestRunner.h"
+#include "view/cocos/HeadlessVisuals.h"
 #include "ui/ScreenFit.h"
 
 #if (CC_TARGET_PLATFORM == CC_PLATFORM_WIN32)
@@ -105,6 +106,11 @@ bool AppDelegate::applicationDidFinishLaunching()
 {
 	auto DirectorInstance = cocos2d::Director::getInstance();
 	game::GameContext::Get().Initialize();
+	// In test runs the level cases switch it on themselves; the unit tests inspect sprites.
+	if (game::bHasDebugTools && !game::tests::IsTestMode() && game::tests::HasCommandLineArgument("--headless-visuals"))
+	{
+		game::view::cocos::SetHeadlessVisuals(true);
+	}
 	// Sent before the Director clears its scheduler and listeners: managers still unhook from a live engine.
 	DirectorInstance->getEventDispatcher()->addCustomEventListener(cocos2d::Director::EVENT_RESET, [](cocos2d::EventCustom*)
 	{

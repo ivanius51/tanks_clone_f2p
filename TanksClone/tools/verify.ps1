@@ -2,7 +2,8 @@ param(
     [string]$TestMode = "unit",  # unit, short, menu, editor, benchmark, simbench, campaign, audio, crash, none
     [int]$MaxTime = 30,
     [switch]$Reconfigure,
-    [switch]$SkipFormat
+    [switch]$SkipFormat,
+    [string[]]$ExtraArgs = @()
 )
 
 $ErrorActionPreference = "Stop"
@@ -112,7 +113,7 @@ try
     }
 
     $proc = Start-Process -FilePath $exePath `
-        -ArgumentList $testArg, "--background", "--max-time=$MaxTime" `
+        -ArgumentList (@($testArg, "--background", "--max-time=$MaxTime") + $ExtraArgs) `
         -RedirectStandardOutput $logFile `
         -RedirectStandardError "$logFile.err" `
         -PassThru -Wait
