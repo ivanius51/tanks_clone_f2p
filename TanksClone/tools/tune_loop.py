@@ -17,18 +17,20 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from tune_lab import Lab
+
 ROOT = Path(__file__).resolve().parent.parent
-AI = ROOT / "Resources/configs/balance/ai"
+AI = ROOT / "Resources/configs/balance/ai"  # catalog only; the tables come from the lab
+LAB_NAME = ""
+LAB = Lab("")
 TABLES = ["player_bot_move.json", "player_bot_utility.json", "player_bot_target.json", "player_bot_escape.json"]
 LOCAL = Path.home() / ".claude/skills/local-worker/local.ps1"
-HISTORY = ROOT / "tools/tune_history.json"
-LOGFILE = ROOT / "docs/AI_TUNING_LOG.md"
-SCRATCH = ROOT / "tune_traces"
 PROMPT_TOKEN_WARN = 0.85
 
 
 def run_levels(levels):
-    out = subprocess.run([sys.executable, str(ROOT / "tools/tune_run.py"), "--levels", ",".join(levels), "--max-time", "400"], capture_output=True, text=True, cwd=ROOT).stdout
+    out = subprocess.run([sys.executable, str(ROOT / "tools/tune_run.py"), "--levels", ",".join(levels), "--max-time", "400", "--lab", LAB_NAME], capture_output=True, text=True, cwd=ROOT).stdout
     data = json.loads(out)
     return {r["level"]: r for r in data["runs"]}
 
@@ -45,14 +47,14 @@ def brief(run):
 
 
 def read_tables():
-    return {name: json.loads((AI / name).read_text(encoding="utf-8")) for name in TABLES}
+    return {name: json.loads((LAB.ai / name).read_text(encoding="utf-8")) for name in TABLES}
 
 
 def log_excerpt(run, limit=6000):
     logs = [f for f in run.get("files", []) if f.endswith(".log")]
     if not logs:
         return ""
-    lines = (ROOT / logs[0]).read_text(encoding="utf-8", errors="replace").splitlines()
+    lines = (LAB.cwd / logs[0]).read_text(encoding="utf-8", errors="replace").splitlines()
     keep = [l[9:] for l in lines if "STUCK" in l or "ESCAPE" in l or "SWITCH" in l]
     step = max(1, len(lines) // 60)
     keep += [l[9:] for l in lines[::step] if "fire:" not in l]
@@ -90,8 +92,8 @@ At most 3 edits, all in one file, only names that exist in that table. Numbers f
 
 
 def ask(prompt, lane, ctx, name):
-    SCRATCH.mkdir(exist_ok=True)
-    task, out = SCRATCH / f"{name}_task.md", SCRATCH / f"{name}_answer.txt"
+    LAB.traces.mkdir(parents=True, exist_ok=True)
+    task, out = LAB.traces / f"{name}_task.md", LAB.traces / f"{name}_answer.txt"
     task.write_text(prompt, encoding="utf-8")
     proc = subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(LOCAL), "-Task", str(task), "-Lane", lane, "-Ctx", str(ctx), "-Out", str(out)],
                           capture_output=True, text=True)
@@ -109,7 +111,7 @@ def ask(prompt, lane, ctx, name):
 
 def apply(proposal):
     """Applies the edits; returns (applied edits, problems). The file is backed up by the caller."""
-    path = AI / proposal["file"]
+    path = LAB.ai / proposal["file"]
     if proposal.get("file") not in TABLES:
         return [], [f'unknown file {proposal.get("file")}']
     data = json.loads(path.read_text(encoding="utf-8"))
@@ -147,10 +149,13 @@ def main():
     parser.add_argument("--iterations", type=int, default=6)
     parser.add_argument("--lane", default="rtx", choices=["rtx", "code"])
     parser.add_argument("--ctx", type=int, default=32768)
+    parser.add_argument("--lab", default="")
     args = parser.parse_args()
+    global LAB, LAB_NAME
+    LAB_NAME, LAB = args.lab, Lab(args.lab)
     guards = [g for g in args.guards.split(",") if g]
     levels = [args.target] + guards
-    history = json.loads(HISTORY.read_text()) if HISTORY.exists() else []
+    history = json.loads(LAB.history.read_text()) if LAB.history.exists() else []
     results = run_levels(levels)
     print("start:", {k: brief(v) for k, v in results.items()}, flush=True)
     for i in range(args.iterations):
@@ -163,7 +168,7 @@ def main():
             history.append({"edits": "(no usable answer)", "verdict": "undone", "effect": "the answer was not the JSON object"})
             print("  no usable answer", flush=True)
             continue
-        path = AI / proposal["file"] if proposal.get("file") in TABLES else None
+        path = LAB.ai / proposal["file"] if proposal.get("file") in TABLES else None
         backup = path.read_text(encoding="utf-8") if path else None
         applied, problems = apply(proposal)
         if not applied:
@@ -177,14 +182,14 @@ def main():
         if better and guards_ok:
             results = new
             history.append({"edits": applied, "verdict": "kept", "effect": effect})
-            LOGFILE.open("a", encoding="utf-8").write(f'- level {args.target}, {proposal["file"]}: {", ".join(applied)}. Why: {proposal.get("reason", "")} Result: {effect}\n')
+            LAB.log.open("a", encoding="utf-8").write(f'- level {args.target}, {proposal["file"]}: {", ".join(applied)}. Why: {proposal.get("reason", "")} Result: {effect}\n')
             print("  KEPT:", applied, effect, flush=True)
         else:
             path.write_text(backup, encoding="utf-8")
             history.append({"edits": applied, "verdict": "undone", "effect": effect + ("" if better else " (target not better)") + ("" if guards_ok else " (a guard got worse)")})
             print("  undone:", applied, effect, flush=True)
-        HISTORY.write_text(json.dumps(history, indent=1), encoding="utf-8")
-    HISTORY.write_text(json.dumps(history, indent=1), encoding="utf-8")
+        LAB.history.write_text(json.dumps(history, indent=1), encoding="utf-8")
+    LAB.history.write_text(json.dumps(history, indent=1), encoding="utf-8")
     print("final:", {k: brief(v) for k, v in results.items()})
 
 

@@ -57,3 +57,6 @@ Per run: outcome; kills/total; game seconds (lower is better when won); shots pe
 - an input or action you need does not exist in the catalog;
 - two tables conflict or a level cannot be won by any table change you can think of (say what you saw);
 - a run crashes, or two runs with the same tables differ.
+
+## Labs (one per tuner)
+Each tuner works in its own lab so runs, tables, traces and history never mix: `python tools/tune_lab.py create <name>` copies the built game and the current tables into `tune_labs/<name>`. Pass `--lab <name>` to `tune_run.py` and `tune_loop.py`; edit only `tune_labs/<name>/ai/player_bot_*.json`. A winner's tables are copied back with `python tools/tune_lab.py merge <name>`.

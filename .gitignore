@@ -370,6 +370,7 @@ TanksClone/art_n/
 TanksClone/art_hd_n/
 
 # AI tuning runs (tools/tune_run.py)
+/TanksClone/tune_labs/
 /TanksClone/tune_traces/
 /TanksClone/tools/tune_last.json
 /TanksClone/bot_*.log
