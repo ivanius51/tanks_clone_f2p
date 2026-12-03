@@ -326,14 +326,9 @@ void MovableObject::Stop()
 	bIsRunning = false;
 	bIsBlocked = false;
 
-	auto CurrentVisualNode = GetVisualNode();
-	if (CurrentVisualNode)
+	if (GetVisual() && !Turn.IsTurning())
 	{
-		if (!Turn.IsTurning())
-		{
-			SetAnimationSpeed(0.0f);
-		}
-		CurrentVisualNode->stopActionByTag(ToTag(EActionTag::Move));
+		SetAnimationSpeed(0.0f);
 	}
 }
 
