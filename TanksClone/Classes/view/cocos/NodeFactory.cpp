@@ -456,7 +456,6 @@ void ColorHeadlessNode(cocos2d::Node& InNode, const EObjectType InType, const ET
 		break;
 	case EObjectType::Wall:
 		Color = cocos2d::Color3B(150, 100, 60);
-		InNode.setOpacity(110);
 		break;
 	case EObjectType::Pickup:
 		Color = cocos2d::Color3B(60, 200, 230);
