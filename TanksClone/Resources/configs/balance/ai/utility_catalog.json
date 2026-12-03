@@ -12,7 +12,8 @@
 			"blocked_seconds": "seconds the tank has been pushed against something",
 			"enemy_ahead": "1 when the nearest enemy is in front of the barrel",
 			"enemy_aligned": "1 when lined up with the enemy, or it stands right in the way",
-			"enemy_clear": "1 when no stone shields the enemy"
+			"enemy_clear": "1 when no stone shields the enemy",
+			"still_seconds": "seconds the bot has not moved (a wall it slides along is not 'blocked')"
 		}
 	},
 	"player_bot_move.json": {
@@ -132,10 +133,12 @@
 	"player_bot_escape.json": {
 		"actions": {
 			"escape": "break out of a stuck spot with a random move for a moment",
-			"keep": "carry on"
+			"keep": "carry on",
+			"switch_target": "give up on the current enemy for a while and go for another (the bot circled the same place)"
 		},
 		"inputs": {
-			"still_seconds": "seconds the bot has not moved although it wants to"
+			"still_seconds": "seconds the bot has not moved although it wants to",
+			"wander_seconds": "seconds the bot has stayed within 3 tiles of the same spot"
 		}
 	},
 	"player_bot_target.json": {

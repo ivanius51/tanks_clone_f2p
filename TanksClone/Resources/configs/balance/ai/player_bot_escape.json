@@ -4,7 +4,28 @@
 			"id": "escape",
 			"bias": 1,
 			"considerations": [
-				{ "input": "still_seconds", "curve": "step", "min": 2.5, "max": 2.6, "gate": true, "weight": 0 }
+				{
+					"input": "still_seconds",
+					"curve": "step",
+					"min": 2.5,
+					"max": 2.6,
+					"gate": true,
+					"weight": 0
+				}
+			]
+		},
+		{
+			"id": "switch_target",
+			"bias": 1.5,
+			"considerations": [
+				{
+					"input": "wander_seconds",
+					"curve": "step",
+					"min": 10,
+					"max": 10.1,
+					"gate": true,
+					"weight": 0
+				}
 			]
 		},
 		{

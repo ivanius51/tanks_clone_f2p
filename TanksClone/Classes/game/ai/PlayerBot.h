@@ -103,6 +103,10 @@ private:
 	float Clock = 0.0f;
 	bool bFollowingPath = false;
 	int HoldThinks = 0;
+	model::Vec2f AnchorPosition;
+	float AnchorSince = 0.0f;
+	const Vehicle* BannedTarget = nullptr;
+	float BannedUntil = 0.0f;
 	TArray<model::GridCell> Followed;
 	float FollowedSince = 0.0f;
 	const Vehicle* Target = nullptr;

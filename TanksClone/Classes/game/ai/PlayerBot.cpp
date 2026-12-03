@@ -29,6 +29,7 @@ namespace
 	constexpr float WallStickiness = 0.2f;
 	constexpr float MaxFollowSeconds = 4.0f;
 	constexpr float StuckEscapeDuration = 0.7f;
+	constexpr float BanSeconds = 12.0f;
 	constexpr int HoldBreakThinks = 6;
 
 	Vehicle* FindDrivablePlayer()
@@ -103,7 +104,27 @@ void PlayerBot::Update(const float InDelta)
 	// Nothing the bot tries gets it going (a blocker it cannot see, a corner): break out with a random move for a moment.
 	model::UtilityInputs EscapeInputs;
 	EscapeInputs.Set("still_seconds", StillSeconds);
-	if (EscapeSeconds <= 0.0f && EscapeTable.Choose(EscapeInputs) == "escape")
+	if (Player->GetPosition().DistanceTo(AnchorPosition) > TileSize * 3.0f)
+	{
+		AnchorPosition = Player->GetPosition();
+		AnchorSince = Clock;
+	}
+	EscapeInputs.Set("wander_seconds", Clock - AnchorSince);
+	const std::string Unstick = EscapeSeconds <= 0.0f ? EscapeTable.Choose(EscapeInputs) : std::string();
+	if (Unstick == "switch_target" && Target)
+	{
+		BannedTarget = Target;
+		BannedUntil = Clock + BanSeconds;
+		AnchorSince = Clock;
+		bFollowingPath = false;
+		Followed.Clear();
+		ThinkTimer = 0.0f;
+		if (Debug.bEnabled)
+		{
+			Note("SWITCH TARGET: no progress for a while, leaving this enemy for " + std::to_string(static_cast<int>(BanSeconds)) + " s");
+		}
+	}
+	else if (Unstick == "escape")
 	{
 		EscapeSeconds = StuckEscapeDuration;
 		GiveMove(*Player, AiQueries::RandomMove());
@@ -143,6 +164,7 @@ float PlayerBot::WeaponRange(const Vehicle& InPlayer) const
 const Vehicle* PlayerBot::FindTarget(const Vehicle& InPlayer) const
 {
 	const Vehicle* Best = nullptr;
+	const Vehicle* Banned = nullptr;
 	float BestScore = 0.0f;
 	const model::Vec2f& Direction = InPlayer.GetDirection();
 	GameContext::Get<ObjectsFactory>().ForEachObject<Vehicle>([&](Vehicle& InTank)
@@ -159,12 +181,18 @@ const Vehicle* PlayerBot::FindTarget(const Vehicle& InPlayer) const
 		Inputs.Set("in_line", Delta.Dot(Direction) > 0.0f && std::fabs(Delta.Cross(Direction)) < Settings.GetAimTolerance() ? 1.0f : 0.0f);
 		const TArray<model::UtilityScore> Scores = TargetTable.Score(Inputs);
 		const float Value = Scores.IsEmpty() ? 0.0f : Scores[0].Score;
-		if (!Best || Value > BestScore)
+		const bool bBanned = &InTank == BannedTarget && Clock < BannedUntil;
+		if (bBanned)
+		{
+			Banned = &InTank;
+		}
+		else if (!Best || Value > BestScore)
 		{
 			Best = &InTank;
 			BestScore = Value;
 		} });
-	return Best;
+	// A banned enemy is still the target when it is the only one left.
+	return Best ? Best : Banned;
 }
 
 void PlayerBot::SetMode(const EBotMode InMode)
@@ -215,6 +243,7 @@ void PlayerBot::FireAndUse(Vehicle& InPlayer, const float InDelta)
 	Inputs.Set("not_shielded", AiQueries::IsShieldedAhead(InPlayer, TileSize * 2.0f) ? 0.0f : 1.0f);
 	Inputs.Set("enemy_tiles", Enemy ? Delta.Length() / TileSize : 99.0f);
 	Inputs.Set("blocked_seconds", WallWaitSeconds);
+	Inputs.Set("still_seconds", StillSeconds);
 	Inputs.Set("enemy_ahead", Enemy && Delta.Dot(Direction) > 0.0f ? 1.0f : 0.0f);
 	Inputs.Set("enemy_aligned", Enemy && (bInTheWay || Lateral < Settings.GetAimTolerance()) ? 1.0f : 0.0f);
 	Inputs.Set("enemy_clear", Enemy && !AiQueries::IsShieldedAhead(InPlayer, Delta.Length()) ? 1.0f : 0.0f);
