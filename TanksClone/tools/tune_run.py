@@ -65,7 +65,15 @@ def main():
     for level in [x.strip() for x in args.levels.split(",") if x.strip()]:
         for _ in range(args.repeat):
             runs.append(run_level(level, args.bot, args.speed, args.max_time))
-    summary = {"runs": runs, "won": sum(1 for r in runs if r.get("outcome") == "WON"), "total_runs": len(runs)}
+    per_level = {}
+    for r in runs:
+        per_level.setdefault(r["level"], []).append(r)
+    levels = {}
+    for level, items in per_level.items():
+        times = sorted(r["game_seconds"] for r in items if r.get("outcome") == "WON")
+        kills = sorted(r.get("kills", 0) for r in items)
+        levels[level] = {"wins": len(times), "runs": len(items), "median_win_seconds": times[len(times) // 2] if times else None, "median_kills": kills[len(kills) // 2], "total": items[0].get("total")}
+    summary = {"levels": levels, "runs": runs, "won": sum(1 for r in runs if r.get("outcome") == "WON"), "total_runs": len(runs)}
     text = json.dumps(summary, indent=1)
     (ROOT / "tools/tune_last.json").write_text(text, encoding="utf-8")
     print(text)

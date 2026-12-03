@@ -376,7 +376,7 @@ void PlayerBot::Trace(const char* const InKind, const model::UtilityTable& InTab
 	{
 		return;
 	}
-	std::fprintf(TraceFile, "{\"t\":%.2f,\"kind\":\"%s\",\"chosen\":\"%s\",\"pos\":[%.0f,%.0f],\"hp\":%d,\"blocked\":%d,\"inputs\":{", Clock, InKind, InChosen.c_str(), InPlayer.GetPosition().X, InPlayer.GetPosition().Y, InPlayer.GetHealth(), InPlayer.IsBlocked() ? 1 : 0);
+	std::fprintf(TraceFile, "{\"t\":%.2f,\"kind\":\"%s\",\"chosen\":\"%s\",\"pos\":[%.0f,%.0f],\"dir\":[%.0f,%.0f],\"hp\":%d,\"blocked\":%d,\"shots\":%d,\"inputs\":{", Clock, InKind, InChosen.c_str(), InPlayer.GetPosition().X, InPlayer.GetPosition().Y, InPlayer.GetDirection().X, InPlayer.GetDirection().Y, InPlayer.GetHealth(), InPlayer.IsBlocked() ? 1 : 0, ShotsFired);
 	bool bFirst = true;
 	for (const auto& Entry : InInputs.GetValues())
 	{
@@ -519,6 +519,8 @@ ECommandType PlayerBot::ChooseMoveWithoutEnemies(const Vehicle& InPlayer)
 	Inputs.Set("at_home", bAtHome ? 1.0f : 0.0f);
 	Inputs.Set("blocked", InPlayer.IsBlocked() ? 1.0f : 0.0f);
 	MoveDecision = MoveTable.Choose(Inputs, MoveDecision, MoveStickiness);
+	Inputs.Set("still_seconds", StillSeconds);
+	Inputs.Set("wander_seconds", Clock - AnchorSince);
 	Trace("move", MoveTable, Inputs, MoveDecision, InPlayer);
 	return MoveDecision == "retreat" ? ECommandType::MoveBack : ECommandType::Stop;
 }
@@ -562,6 +564,12 @@ ECommandType PlayerBot::ChooseMoveTowards(const Vehicle& InPlayer, const model::
 	Inputs.Set("hold_break", bHoldPossible && HoldThinks > MaxHoldThinks ? 1.0f : 0.0f);
 
 	MoveDecision = MoveTable.Choose(Inputs, MoveDecision, MoveStickiness);
+	// Not used by the table, but written to the trace: where the enemy is (tiles from the bot), how long the path is, how long the bot has not moved or stayed around.
+	Inputs.Set("enemy_dx", InDelta.X / TileSize);
+	Inputs.Set("enemy_dy", InDelta.Y / TileSize);
+	Inputs.Set("path_len", static_cast<float>(Followed.Size()));
+	Inputs.Set("still_seconds", StillSeconds);
+	Inputs.Set("wander_seconds", Clock - AnchorSince);
 	if (Debug.bEnabled)
 	{
 		MoveWhy = MoveTable.Explain(Inputs);
