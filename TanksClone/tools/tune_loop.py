@@ -66,7 +66,7 @@ def score(run):
 def score_set(results):
     """Whole set: more wins, then more kills, then less total time over the won levels."""
     won = [r for r in results.values() if r.get("outcome") == "WON"]
-    return (len(won), sum(r.get("kills", 0) for r in results.values()), -sum(r.get("game_seconds", 0) for r in won))
+    return (len(won), sum(r.get("kills", 0) for r in results.values() if r.get("outcome") != "WON"), -sum(r.get("game_seconds", 0) for r in won))
 
 
 def worst(results):
