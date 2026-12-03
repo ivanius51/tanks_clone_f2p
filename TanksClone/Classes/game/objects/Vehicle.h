@@ -38,6 +38,8 @@ public:
 	static FVehicleHandle Create();
 
 	~Vehicle() override;
+	/** The node the tank look draws on; the factory binds it right after attaching the visual. */
+	void BindView(cocos2d::Node* InNode);
 
 	void ApplyDef(const TankDef& InDef);
 
@@ -121,6 +123,7 @@ protected:
 	float FindFoeAhead() const;
 	void UpdateBurst(float InDelta);
 	void OnKilled() override;
+	void OnVisualDetached() override;
 
 private:
 	TankLook& GetLook();

@@ -274,9 +274,14 @@ cocos2d::Sprite* TankLook::EnsureOverlay(cocos2d::Node& InTankNode, const std::s
 	return Overlay;
 }
 
+void TankLook::Bind(cocos2d::Node* const InNode)
+{
+	Bound = InNode;
+}
+
 void TankLook::Update(Vehicle& InTank)
 {
-	cocos2d::Node* const TankNode = InTank.GetVisualNode();
+	cocos2d::Node* const TankNode = Bound;
 	if (!TankNode || InTank.IsDestroying())
 	{
 		return;
@@ -324,7 +329,7 @@ void TankLook::UpdateImmobile(Vehicle& InTank, cocos2d::Node& InTankNode)
 
 void TankLook::OnShot(Vehicle& InTank, const cocos2d::Vec2& InMuzzle, const cocos2d::Vec2& InDirection, const effects::EffectStyle& InFlash) const
 {
-	if (cocos2d::Node* const TankNode = InTank.GetVisualNode())
+	if (cocos2d::Node* const TankNode = Bound)
 	{
 		// face_shot effects turn against the given direction, so the flame gets the reverse to point forward.
 		const cocos2d::Vec2 Flash = InMuzzle - InDirection.getNormalized() * Settings.MuzzleBack;
@@ -370,7 +375,7 @@ void TankLook::PlayShotGlow(cocos2d::Node& InTankNode) const
 
 void TankLook::PlayDestroyed(Vehicle& InTank) const
 {
-	auto* const TankSprite = CheckedCast<cocos2d::Sprite>(InTank.GetVisualNode());
+	auto* const TankSprite = CheckedCast<cocos2d::Sprite>(Bound);
 	cocos2d::Node* const Layer = TankSprite ? TankSprite->getParent() : nullptr;
 	if (!Layer || !TankSprite->getSpriteFrame())
 	{
@@ -383,7 +388,7 @@ void TankLook::PlayDestroyed(Vehicle& InTank) const
 	Overrides.InsertOrAssign("cell_health", model::JsonValue(GetCorpseHealth(InTank)));
 	const FPersistentString Config = config_refs::ResolveId(ids::configs::TankWreck);
 	auto Corpse = GameContext::Get<ObjectsFactory>().CreateFromConfig<Wall>(Config.View(), Layer, Overrides);
-	auto* const Hull = Corpse ? CheckedCast<cocos2d::Sprite>(Corpse->GetVisualNode()) : nullptr;
+	auto* const Hull = Corpse ? CheckedCast<cocos2d::Sprite>(Corpse->GetViewNode()) : nullptr;
 	if (!Hull)
 	{
 		ThrowPieces(*TankSprite);
@@ -678,7 +683,7 @@ void TankLook::UpdateCracks(cocos2d::Node& InTankNode, const float InHealthShare
 
 void TankLook::AddHit(Vehicle& InTank, const cocos2d::Vec2& InShotDirection)
 {
-	cocos2d::Node* const TankNode = InTank.GetVisualNode();
+	cocos2d::Node* const TankNode = Bound;
 	if (!TankNode || !TankNode->getParent() || InShotDirection.isZero())
 	{
 		return;

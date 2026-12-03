@@ -251,6 +251,11 @@ void Wall::BindView(cocos2d::Node* const InNode)
 	View.Bind(InNode);
 }
 
+cocos2d::Node* Wall::GetViewNode() const
+{
+	return View.GetNode();
+}
+
 void Wall::OnVisualDetached()
 {
 	View.Bind(nullptr);

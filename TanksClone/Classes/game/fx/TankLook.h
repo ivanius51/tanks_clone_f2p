@@ -113,6 +113,8 @@ class TankLook
 {
 public:
 	explicit TankLook(const TankLookSettings& InSettings);
+	/** The node the tank is drawn on; null once the visual is gone. */
+	void Bind(cocos2d::Node* InNode);
 	void Update(Vehicle& InTank);
 	void AddHit(Vehicle& InTank, const cocos2d::Vec2& InShotDirection);
 	void OnShot(Vehicle& InTank, const cocos2d::Vec2& InMuzzle, const cocos2d::Vec2& InDirection, const effects::EffectStyle& InFlash) const;
@@ -137,6 +139,7 @@ private:
 	void ThrowTurret(cocos2d::Sprite& InTankSprite) const;
 	int GetCorpseHealth(const Vehicle& InTank) const;
 
+	cocos2d::Node* Bound = nullptr;
 	TankLookSettings Settings;
 	model::Cooldown SmokeTimer;
 	model::Cooldown DustTimer;

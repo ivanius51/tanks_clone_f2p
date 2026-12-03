@@ -39,6 +39,7 @@ public:
 	void SetMergeView(view::cocos::TileMergeView* InView);
 	/** The node the wall draws its cells on; the factory binds it right after attaching the visual. */
 	void BindView(cocos2d::Node* InNode);
+	cocos2d::Node* GetViewNode() const;
 
 	bool Blocks(const cocos2d::Rect& InRect) const;
 	bool Blocks(const model::RectF& InRect) const override;

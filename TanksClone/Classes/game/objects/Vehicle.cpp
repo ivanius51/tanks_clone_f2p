@@ -377,7 +377,7 @@ bool Vehicle::SpawnVolley(const WeaponDef& InWeapon)
 	{
 		const float Offset = Pellets > 1 ? InWeapon.Spread * (static_cast<float>(Index) / (Pellets - 1) - 0.5f) : 0.0f;
 		Overrides.InsertOrAssign("rotation", model::JsonValue(static_cast<double>(Facing + Offset)));
-		auto CurrentBullet = GameContext::Get<ObjectsFactory>().CreateFromConfig<PhysicsObject>(InWeapon.BulletConfig.View(), GetSpawnParent(), Overrides);
+		auto CurrentBullet = GameContext::Get<ObjectsFactory>().CreateBeside<PhysicsObject>(InWeapon.BulletConfig.View(), *this, Overrides);
 		if (CurrentBullet && HasBounds())
 		{
 			CurrentBullet->SetBounds(GetBounds());
@@ -830,6 +830,20 @@ void Vehicle::Update(const float InDelta)
 		Ai->Update(InDelta);
 	}
 	GetLook().Update(*this);
+}
+
+void Vehicle::BindView(cocos2d::Node* const InNode)
+{
+	GetLook().Bind(InNode);
+}
+
+void Vehicle::OnVisualDetached()
+{
+	if (Look)
+	{
+		Look->Bind(nullptr);
+	}
+	MovableObject::OnVisualDetached();
 }
 
 TankLook& Vehicle::GetLook()

@@ -114,6 +114,11 @@ FGameObjectHandle ObjectsFactory::CreateFromConfig(const std::string_view InConf
 	return Result;
 }
 
+FGameObjectHandle ObjectsFactory::CreateBeside(const std::string_view InConfigId, const GameObject& InSibling, const model::JsonValue::Object& InOverrides)
+{
+	return CreateFromConfig(InConfigId, InSibling.GetSpawnParent(), InOverrides);
+}
+
 FGameObjectHandle ObjectsFactory::Create(const EObjectType InType, const model::JsonValue::Object& InData, cocos2d::Node* const InParent)
 {
 	if (!InParent)
@@ -171,6 +176,10 @@ FGameObjectHandle ObjectsFactory::Create(const EObjectType InType, const model::
 	if (Wall* const CreatedWall = ObjectCast<Wall>(Object.Get()))
 	{
 		CreatedWall->BindView(CurrentVisualNode);
+	}
+	if (Vehicle* const CreatedVehicle = ObjectCast<Vehicle>(Object.Get()))
+	{
+		CreatedVehicle->BindView(CurrentVisualNode);
 	}
 	view::cocos::DecorateNode(InType, InData, ParseNodeType(*NodeType), *CurrentVisualNode);
 

@@ -28,6 +28,9 @@ public:
 
 	FGameObjectHandle CreateFromConfig(std::string_view InConfigId, cocos2d::Node* InParent, const model::JsonValue::Object& InOverrides = model::JsonValue::Object());
 
+	/** Creates an object in the layer that holds InSibling, so it appears beside it (a bullet beside its tank). */
+	FGameObjectHandle CreateBeside(std::string_view InConfigId, const GameObject& InSibling, const model::JsonValue::Object& InOverrides = model::JsonValue::Object());
+
 	model::JsonValue::Object ReadValues(std::string_view InConfigId) const;
 	FGameObjectHandle Create(EObjectType InType, const model::JsonValue::Object& InData, cocos2d::Node* InParent);
 
@@ -39,6 +42,12 @@ public:
 	THandle<TObject> CreateFromConfig(const std::string_view InConfigId, cocos2d::Node* const InParent, const model::JsonValue::Object& InOverrides = model::JsonValue::Object())
 	{
 		return ObjectCast<TObject>(CreateFromConfig(InConfigId, InParent, InOverrides));
+	}
+
+	template <typename TObject>
+	THandle<TObject> CreateBeside(const std::string_view InConfigId, const GameObject& InSibling, const model::JsonValue::Object& InOverrides = model::JsonValue::Object())
+	{
+		return ObjectCast<TObject>(CreateBeside(InConfigId, InSibling, InOverrides));
 	}
 
 	template <typename TObject>

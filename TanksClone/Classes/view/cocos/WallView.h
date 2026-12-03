@@ -27,6 +27,7 @@ public:
 
 	/** The node the wall is drawn on; null once the visual is gone. */
 	void Bind(cocos2d::Node* InNode);
+	cocos2d::Node* GetNode() const { return Bound; }
 	/** Rebuilds the cell sprites from the mask; cells in InBroken fly away from InHeading. */
 	void Draw(const model::CellGrid& InMask, bool bInMerged, const TArray<model::CellCoord>& InBroken, const model::Vec2f& InHeading);
 	/** Throws every remaining cell of the wall as debris. */
