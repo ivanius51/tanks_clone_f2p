@@ -127,12 +127,6 @@ FGameObjectHandle ObjectsFactory::Create(const EObjectType InType, const model::
 		return nullptr;
 	}
 
-	cocos2d::Node* CurrentVisualNode = view::cocos::CreateNode(ParseNodeType(*NodeType), InData, InParent);
-	if (!CurrentVisualNode)
-	{
-		return nullptr;
-	}
-
 	FGameObjectHandle Object;
 	switch (InType)
 	{
@@ -162,12 +156,17 @@ FGameObjectHandle ObjectsFactory::Create(const EObjectType InType, const model::
 
 	if (!Object)
 	{
-		CurrentVisualNode->removeFromParent();
 		return nullptr;
 	}
 
-	// Every object is built without a view; the node of its config becomes the view here.
+	// The object is built and configured first and knows nothing of a view; the node of its config becomes the view here.
 	Object->Configure(InData);
+	cocos2d::Node* const CurrentVisualNode = view::cocos::CreateNode(ParseNodeType(*NodeType), InData, InParent);
+	if (!CurrentVisualNode)
+	{
+		Object->Destroy();
+		return nullptr;
+	}
 	Object->SetVisualNode(CurrentVisualNode);
 	view::cocos::DecorateNode(InType, InData, ParseNodeType(*NodeType), *CurrentVisualNode);
 
