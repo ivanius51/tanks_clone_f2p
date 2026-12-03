@@ -228,7 +228,6 @@
     <ClCompile Include="..\Classes\game\components\StatsLoader.cpp" />
     <ClCompile Include="..\Classes\game\EventReport.cpp" />
     <ClCompile Include="..\Classes\game\objects\Bullet.cpp" />
-    <ClCompile Include="..\Classes\game\objects\GameObject.cpp" />
     <ClCompile Include="..\Classes\game\objects\MovableObject.cpp" />
     <ClCompile Include="..\Classes\game\objects\PhysicsObject.cpp" />
     <ClCompile Include="..\Classes\game\objects\TankLoader.cpp" />
@@ -857,7 +856,6 @@
     <ClCompile Include="..\Classes\game\level\LevelLoader.cpp" />
     <ClCompile Include="..\Classes\game\level\SceneScript.cpp" />
     <ClCompile Include="..\Classes\game\objects\Bullet.cpp" />
-    <ClCompile Include="..\Classes\game\objects\GameObject.cpp" />
     <ClCompile Include="..\Classes\game\objects\MovableObject.cpp" />
     <ClCompile Include="..\Classes\game\objects\PhysicsObject.cpp" />
     <ClCompile Include="..\Classes\game\objects\Pickup.cpp" />

@@ -219,7 +219,7 @@ Vehicle* AiQueries::FindVisiblePlayer(const Vehicle& InObserver)
 	{
 		return Player;
 	}
-	const float Distance = Player->GetPositionVec2().distance(InObserver.GetPositionVec2());
+	const float Distance = view::cocos::ToCocos(Player->GetPosition()).distance(view::cocos::ToCocos(InObserver.GetPosition()));
 	return Distance <= Player->GetConcealSightTiles() * TileSize ? Player : nullptr;
 }
 

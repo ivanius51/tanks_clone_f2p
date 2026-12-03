@@ -61,10 +61,10 @@ The Model owns all state and rules; the engine supplies services through ports (
 
 `game::GameObject` no longer holds a node (2026-12-03): `ObjectsFactory` builds the object, then the node, and hands a `CocosObjectVisual` to `GameObjectState::AdoptVisual`; gameplay code reads positions from the model and never touches a node. Views are bound by the factory (`WallView`, `TankLook`); bullets are created with `CreateBeside`; tests and view code find a node with `ObjectsFactory::FindNode`; objects outside the camera view are hidden through `IObjectVisual::SetCulled`. Still open:
 
-- ⬜ Size and scale from config instead of the node (`size_tiles` in `Configure`, tile size passed in).
+- 🔧 Size and scale from config: `model::GameObject` reads `size_tiles` (`GetDisplaySize`, `ComputeFitScale`); the node factory still applies the fit, the model does not drive it yet.
 - ⬜ Physics on model types: `PhysicsObject` and `MovableObject` use `model::RectF`/`Vec2f` (partly done: `model::PhysicsObject`, `model::MovableObject` step math).
 - ⬜ Move the remaining node-level view code out of `game/` (`TankLook`, `WallView`, effects, `GroundShadow`) into `view::cocos`; extract `CocosViewFactory` from `ObjectsFactory`.
-- ⬜ `game::GameObject` keeps the destroy/kill callbacks and `GetPositionVec2`; fold the callbacks into events and drop the class when the callers move to `model::` events.
+- ✅ `game::GameObject` is now an alias of `viewmodel::GameObjectState`: the destroy and kill callbacks, destroy-on-detach and `AdoptVisual` live there; `GetPositionVec2` is gone (use `view::cocos::ToCocos(Object->GetPosition())`). Open: rename the alias away (about 190 uses) and fold the callbacks into model events.
 
 ### Own base library (`Classes/templates/`)
 

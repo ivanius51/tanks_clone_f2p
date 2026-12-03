@@ -1,4 +1,5 @@
 #include "scenes/GameScene.h"
+#include "ui/CocosConvert.h"
 
 #include <algorithm>
 #include <cmath>
@@ -1256,7 +1257,7 @@ void GameScene::UpdateCamera(const float InDelta)
 {
 	if (Player && Player->GetVisual())
 	{
-		const cocos2d::Vec2 Position = Player->GetPositionVec2();
+		const cocos2d::Vec2 Position = view::cocos::ToCocos(Player->GetPosition());
 		CameraFocus = { Position.x, Position.y };
 	}
 	// The view is the playfield widened to the window's visible width, so a wide window shows map, not empty margins.
@@ -1343,7 +1344,7 @@ void GameScene::UpdateAiDebug()
 						}
 					}
 					Panel += "\n";
-					CurrentLabel->setPosition(InTank.GetPositionVec2() + cocos2d::Vec2(0.0f, TileSize * 0.75f));
+					CurrentLabel->setPosition(view::cocos::ToCocos(InTank.GetPosition()) + cocos2d::Vec2(0.0f, TileSize * 0.75f));
 					CurrentLabel->setVisible(true); });
 	}
 	for (size_t Index = Used; Index < AiDebugLabels.Size(); ++Index)
@@ -1395,10 +1396,10 @@ void GameScene::DrawBotDebug(std::string& InOutPanel)
 		AiDebugDraw->drawSolidRect(Corner, Corner + cocos2d::Vec2(TileSize, TileSize), Fill);
 	}
 	// What the physics sees: the solid cells of the walls around the player.
-	const cocos2d::Vec2 Here = Player->GetPositionVec2();
+	const cocos2d::Vec2 Here = view::cocos::ToCocos(Player->GetPosition());
 	GameContext::Get<ObjectsFactory>().ForEachObject<Wall>([&](Wall& InWall)
 		{
-		if (!InWall.GetVisual() || InWall.IsDestroying() || InWall.GetPositionVec2().distance(Here) > TileSize * 3.5f)
+		if (!InWall.GetVisual() || InWall.IsDestroying() || view::cocos::ToCocos(InWall.GetPosition()).distance(Here) > TileSize * 3.5f)
 		{
 			return;
 		}
@@ -1513,7 +1514,7 @@ void GameScene::SpawnSplitParts(const Vehicle& InEnemy)
 	}
 	DroneBay Bay;
 	Bay.Config = std::string(InEnemy.GetSplitInto().View());
-	Bay.Position = InEnemy.GetPositionVec2();
+	Bay.Position = view::cocos::ToCocos(InEnemy.GetPosition());
 	Bay.Back = cocos2d::Vec2(-InEnemy.GetDirection().X, -InEnemy.GetDirection().Y);
 	Bay.Remaining = InEnemy.GetSplitCount();
 	DroneBays.PushBack(Bay);
@@ -1528,7 +1529,7 @@ void GameScene::UpdateDroneBays(const float InDelta)
 		DroneBay& Bay = DroneBays[Index];
 		Bay.Waited += InDelta;
 		// The next part waits until the last one has left the doorway.
-		if (Bay.Last && !Bay.Last->IsDestroying() && Bay.Last->GetPositionVec2().distance(Bay.Position) < TileSize * (LaunchOffsetTiles + 1.0f) && Bay.Waited < MaxWaitSeconds)
+		if (Bay.Last && !Bay.Last->IsDestroying() && view::cocos::ToCocos(Bay.Last->GetPosition()).distance(Bay.Position) < TileSize * (LaunchOffsetTiles + 1.0f) && Bay.Waited < MaxWaitSeconds)
 		{
 			continue;
 		}
@@ -1569,7 +1570,7 @@ void GameScene::SpawnBeside(const Vehicle& InEnemy, const std::string_view InCon
 	{
 		return;
 	}
-	const cocos2d::Vec2 Center = InEnemy.GetPositionVec2();
+	const cocos2d::Vec2 Center = view::cocos::ToCocos(InEnemy.GetPosition());
 	const cocos2d::Vec2 Side(InEnemy.GetDirection().Y, -InEnemy.GetDirection().X);
 	const float Spacing = TileSize * InSpacingTiles;
 	for (int Index = 0; Index < InCount; ++Index)
@@ -1607,7 +1608,7 @@ void GameScene::DropPickup(const Vehicle& InEnemy)
 		return;
 	}
 	++Session.Drops;
-	SpawnPickup(config_refs::ResolveName(*Pickup).View(), InEnemy.GetPositionVec2());
+	SpawnPickup(config_refs::ResolveName(*Pickup).View(), view::cocos::ToCocos(InEnemy.GetPosition()));
 }
 
 void GameScene::SpawnCrate(const cocos2d::Vec2& InPosition, const std::string_view InContents)

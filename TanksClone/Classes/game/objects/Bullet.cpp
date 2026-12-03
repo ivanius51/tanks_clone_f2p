@@ -179,7 +179,7 @@ void Bullet::Update(const float InDelta)
 		UpdateLob(InDelta, CurrentDirection);
 		return;
 	}
-	const cocos2d::Vec2 CurrentStart = GetPositionVec2();
+	const cocos2d::Vec2 CurrentStart = view::cocos::ToCocos(GetPosition());
 	if (!bFiredFromKnown)
 	{
 		FiredFrom = CurrentStart;
@@ -212,7 +212,7 @@ void Bullet::Update(const float InDelta)
 	const model::Vec2f Reached = World.GetPosition(Flight);
 	SetPosition(Reached);
 	Physics.Pump();
-	if (IsDestroying() || GetPositionVec2().distance(End) > FlightEpsilon)
+	if (IsDestroying() || view::cocos::ToCocos(GetPosition()).distance(End) > FlightEpsilon)
 	{
 		return;
 	}
@@ -315,7 +315,7 @@ void Bullet::UpdateLob(const float InDelta, const cocos2d::Vec2& InDirection)
 	const float Moved = (Lob.GetProgress() - Before) * Lob.GetDistance();
 	// A lobbed shell flies over everything, so its body ignores all channels and only carries the position.
 	model::IPhysicsWorld& World = GameContext::Get<PhysicsManager>().GetWorld();
-	const cocos2d::Vec2 Start = GetPositionVec2();
+	const cocos2d::Vec2 Start = view::cocos::ToCocos(GetPosition());
 	const model::BodyId Flight = EnsureFlightBody(view::cocos::ToCocos(GetCollisionRect().Size) * 0.5f, true);
 	World.SetPosition(Flight, model::Vec2f(Start.x, Start.y));
 	World.SetVelocity(Flight, model::Vec2f(InDirection.x, InDirection.y) * (Moved / InDelta));
@@ -332,7 +332,7 @@ void Bullet::UpdateLob(const float InDelta, const cocos2d::Vec2& InDirection)
 void Bullet::Land(const cocos2d::Vec2& InDirection)
 {
 	SetVisualScale(BaseScale);
-	const cocos2d::Vec2 Center = GetPositionVec2();
+	const cocos2d::Vec2 Center = view::cocos::ToCocos(GetPosition());
 	PlayExplosion(view::cocos::FromCocos(Center), true);
 	GameContext::Get<AudioManager>().Play(ids::sounds::HitWall);
 	PhysicsManager& Physics = GameContext::Get<PhysicsManager>();
@@ -359,7 +359,7 @@ bool Bullet::ChipWalls(const cocos2d::Vec2& InDirection)
 {
 	const auto Self = GetCollisionRect();
 	const float HalfAlong = std::fabs(InDirection.x) * Self.Size.X / 2 + std::fabs(InDirection.y) * Self.Size.Y / 2;
-	const cocos2d::Vec2 Contact = GetPositionVec2() + InDirection * HalfAlong;
+	const cocos2d::Vec2 Contact = view::cocos::ToCocos(GetPosition()) + InDirection * HalfAlong;
 	const cocos2d::Rect Area = BlastArea(Contact, InDirection, ChipWidth, ChipDepth * ChipDepthUnit);
 	const model::HitSide Side = SideFacing(InDirection);
 
@@ -404,7 +404,7 @@ void Bullet::Hit(PhysicsObject* const InTarget, const cocos2d::Vec2& InDirection
 		BouncesLeft = Outcome.BouncesLeft;
 		events::Report("bullet.bounced");
 		SetRotation(GetRotation() + 180.0f);
-		const cocos2d::Vec2 BouncedPosition = GetPositionVec2() - InDirection * BounceBackOff;
+		const cocos2d::Vec2 BouncedPosition = view::cocos::ToCocos(GetPosition()) - InDirection * BounceBackOff;
 		SetPosition(model::Vec2f(BouncedPosition.x, BouncedPosition.y));
 		GameContext::Get<AudioManager>().Play(ids::sounds::HitArmor);
 		return;

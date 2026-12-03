@@ -176,7 +176,7 @@ bool MovableObject::SlideAroundCorner(const float InStep)
 	}
 
 	// The nearest sideways shift (up to the assist distance) after which the way ahead is free.
-	const cocos2d::Vec2 Position = GetPositionVec2();
+	const cocos2d::Vec2 Position = view::cocos::ToCocos(GetPosition());
 	const cocos2d::Vec2 Side(std::fabs(Direction.Y), std::fabs(Direction.X));
 	for (float Shift = CornerProbeStep; Shift <= CornerAssist; Shift += CornerProbeStep)
 	{
@@ -225,7 +225,7 @@ void MovableObject::SeparateFromOthers(const float InDelta)
 	const auto Box = Other->GetCollisionRect();
 	const float OverlapX = std::min(Self.GetMaxX(), Box.GetMaxX()) - std::max(Self.GetMinX(), Box.GetMinX());
 	const float OverlapY = std::min(Self.GetMaxY(), Box.GetMaxY()) - std::max(Self.GetMinY(), Box.GetMinY());
-	const cocos2d::Vec2 Away = GetPositionVec2() - view::cocos::ToCocos(Box.GetCenter());
+	const cocos2d::Vec2 Away = view::cocos::ToCocos(GetPosition()) - view::cocos::ToCocos(Box.GetCenter());
 	// Exactly on top of each other: the two pick opposite sides.
 	const float Tie = this < Other ? -1.0f : 1.0f;
 	const float SideX = std::fabs(Away.x) > SeparationEpsilon ? (Away.x > 0.0f ? 1.0f : -1.0f) : Tie;
@@ -233,7 +233,7 @@ void MovableObject::SeparateFromOthers(const float InDelta)
 	cocos2d::Vec2 Push = OverlapX < OverlapY ? cocos2d::Vec2(SideX, 0.0f) : cocos2d::Vec2(0.0f, SideY);
 	Push *= std::min(std::min(OverlapX, OverlapY), MoveSpeed * InDelta);
 
-	const cocos2d::Vec2 CurrentTarget = GetPositionVec2() + Push;
+	const cocos2d::Vec2 CurrentTarget = view::cocos::ToCocos(GetPosition()) + Push;
 	if (CanMoveTo(CurrentTarget))
 	{
 		SetPosition(model::Vec2f(CurrentTarget.x, CurrentTarget.y));
@@ -269,7 +269,7 @@ void MovableObject::Update(const float InDelta)
 	while (CurrentRemaining > 0.0f && !bBlocked)
 	{
 		const float CurrentStep = std::min(CurrentRemaining, MaxStep);
-		const auto CurrentNext = view::cocos::FromCocos(GetPositionVec2()) + Direction * CurrentStep;
+		const auto CurrentNext = view::cocos::FromCocos(view::cocos::ToCocos(GetPosition())) + Direction * CurrentStep;
 		if (CanMoveTo(CurrentNext))
 		{
 			SetPosition(CurrentNext);
@@ -391,7 +391,7 @@ float MovableObject::GetFacing() const
 
 void MovableObject::StartArc(const float InAngle)
 {
-	const cocos2d::Vec2 Position = GetPositionVec2();
+	const cocos2d::Vec2 Position = view::cocos::ToCocos(GetPosition());
 	Arc.Start(model::Vec2f(Position.x, Position.y), GetFacing(), InAngle, TurnRadius);
 	UpdateDirection(Arc.GetTarget());
 	bMoveAfterTurn = true;

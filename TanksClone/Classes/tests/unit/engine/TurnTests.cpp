@@ -255,14 +255,14 @@ void AddTurnTests(TestSuite& InSuite)
 						CurrentTank->OnCommandReceived(GameCommand(ECommandType::MoveRight));
 						InContext.Expect(CurrentTank->IsTurning(), "turning right");
 						Advance(0.1f);
-						const cocos2d::Vec2 Position = CurrentTank->GetPositionVec2();
+						const cocos2d::Vec2 Position = view::cocos::ToCocos(CurrentTank->GetPosition());
 						const float Angle = model::TurnState::Normalize(CurrentTank->GetRotation());
 						InContext.Expect(Position.x > Start.x + 1.0f && Position.y > Start.y + 1.0f, "drives forward and right along the arc");
 						InContext.Expect(Angle > 5.0f && Angle < 85.0f, "partly turned, not snapped");
 						Advance(1.0f);
 						InContext.Expect(!CurrentTank->IsTurning(), "the arc ended");
 						InContext.ExpectNear(model::TurnState::Normalize(CurrentTank->GetRotation()), 90.0f, 0.5f, "facing right");
-						InContext.Expect(CurrentTank->GetPositionVec2().x > Start.x + TileSize, "kept driving right"); });
+						InContext.Expect(view::cocos::ToCocos(CurrentTank->GetPosition()).x > Start.x + TileSize, "kept driving right"); });
 
 	
 
@@ -629,10 +629,10 @@ void ApplyAttachment(const model::Attachment&, model::AttachmentSet::EChange) ov
 						InContext.Expect(Mine && Mine->GetTeam() == ETeam::Enemy, "a mine of its team after driving a while");
 						if (Mine)
 						{
-							const cocos2d::Vec2 Laid = Mine->GetPositionVec2();
-							InContext.Expect(Laid.y < Layer->GetPositionVec2().y, "behind it");
+							const cocos2d::Vec2 Laid = view::cocos::ToCocos(Mine->GetPosition());
+							InContext.Expect(Laid.y < view::cocos::ToCocos(Layer->GetPosition()).y, "behind it");
 							Advance(0.2f);
-							InContext.Expect(Mine->GetPositionVec2() == Laid, "lying still");
+							InContext.Expect(view::cocos::ToCocos(Mine->GetPosition()) == Laid, "lying still");
 						} });
 
 	
@@ -728,7 +728,7 @@ void ApplyAttachment(const model::Attachment&, model::AttachmentSet::EChange) ov
 						int Count = 0;
 						GameContext::Get<ObjectsFactory>().ForEachObject<Bullet>([&](Bullet& InBullet)
 							{
-								FirstY = InBullet.GetPositionVec2().y;
+								FirstY = view::cocos::ToCocos(InBullet.GetPosition()).y;
 								++Count;
 							});
 						InContext.Expect(Count > 0, "a bullet exists");
@@ -736,7 +736,7 @@ void ApplyAttachment(const model::Attachment&, model::AttachmentSet::EChange) ov
 						float SecondY = 0.0f;
 						GameContext::Get<ObjectsFactory>().ForEachObject<Bullet>([&](Bullet& InBullet)
 							{
-								SecondY = InBullet.GetPositionVec2().y;
+								SecondY = view::cocos::ToCocos(InBullet.GetPosition()).y;
 							});
 						InContext.Expect(SecondY > FirstY + TileSize * 0.5f, "the bullet moved on"); });
 
@@ -761,7 +761,7 @@ void ApplyAttachment(const model::Attachment&, model::AttachmentSet::EChange) ov
 							Advance(FrameTime);
 							GameContext::Get<ObjectsFactory>().ForEachObject<Bullet>([&](Bullet& InBullet)
 								{
-									const cocos2d::Vec2 Position = InBullet.GetPositionVec2();
+									const cocos2d::Vec2 Position = view::cocos::ToCocos(InBullet.GetPosition());
 									const auto Found = LastSeen.find(&InBullet);
 									Standing += Found != LastSeen.end() && Found->second == Position && !InBullet.IsDestroying() ? 1 : 0;
 									LastSeen[&InBullet] = Position;
@@ -810,9 +810,9 @@ void ApplyAttachment(const model::Attachment&, model::AttachmentSet::EChange) ov
 						}
 						InContext.Expect(bHit, "the target lost health on contact");
 						InContext.ExpectEqual(StartHealth - Target->GetHealth(), 4, "by the contact damage");
-						const cocos2d::Vec2 Stunned = Ram->GetPositionVec2();
+						const cocos2d::Vec2 Stunned = view::cocos::ToCocos(Ram->GetPosition());
 						Advance(0.5f);
-						InContext.Expect(Ram->GetPositionVec2().distance(Stunned) < 1.0f, "stands still while stunned");
+						InContext.Expect(view::cocos::ToCocos(Ram->GetPosition()).distance(Stunned) < 1.0f, "stands still while stunned");
 						Advance(2.0f);
 						InContext.Expect(!Ram->IsAiSuspended(), "the AI gets control back after the stun"); });
 

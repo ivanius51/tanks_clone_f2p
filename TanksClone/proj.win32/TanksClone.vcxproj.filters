@@ -165,9 +165,6 @@
     <ClCompile Include="..\Classes\game\objects\Bullet.cpp">
       <Filter>Classes\game\objects</Filter>
     </ClCompile>
-    <ClCompile Include="..\Classes\game\objects\GameObject.cpp">
-      <Filter>Classes\game\objects</Filter>
-    </ClCompile>
     <ClCompile Include="..\Classes\game\objects\MovableObject.cpp">
       <Filter>Classes\game\objects</Filter>
     </ClCompile>
@@ -2075,9 +2072,6 @@
       <Filter>Classes\game\level</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\game\objects\Bullet.cpp">
-      <Filter>Classes\game\objects</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\game\objects\GameObject.cpp">
       <Filter>Classes\game\objects</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\game\objects\MovableObject.cpp">

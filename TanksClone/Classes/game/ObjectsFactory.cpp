@@ -198,6 +198,7 @@ FGameObjectHandle ObjectsFactory::Create(const EObjectType InType, const model::
 	{
 		Object->SetName(Name->AsString());
 	}
+	Object->SetDestroyOnDetach(true);
 	Object->SetOnDestroyCallback([this](GameObject* const InObject)
 		{ OnObjectDestroy(InObject); });
 

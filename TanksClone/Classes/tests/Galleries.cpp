@@ -1,4 +1,5 @@
 #include "tests/Galleries.h"
+#include "ui/CocosConvert.h"
 #include "tests/NodeOf.h"
 
 #include <algorithm>
@@ -365,7 +366,7 @@ namespace tests
 			{
 				return;
 			}
-			const GalleryBuilder Builder(*tests::NodeOf(*Player)->getParent(), Player->GetPositionVec2() - FindPlayerTile(InLevel));
+			const GalleryBuilder Builder(*tests::NodeOf(*Player)->getParent(), view::cocos::ToCocos(Player->GetPosition()) - FindPlayerTile(InLevel));
 			AddStates(InGallery, Builder);
 			if (InGallery.bAllEnemies)
 			{

@@ -90,7 +90,7 @@ void Wall::SetMergeView(view::cocos::TileMergeView* const InView)
 {
 	MergeView = InView;
 	if (!MergeView || !GetVisual() || MergeView->GetSubdivision() % GetMask().GetCellsPerSide() != 0
-		|| !MergeView->ToCell(GetPositionVec2(), MergeColumn, MergeRow))
+		|| !MergeView->ToCell(view::cocos::ToCocos(GetPosition()), MergeColumn, MergeRow))
 	{
 		MergeView = nullptr;
 		return;
@@ -287,11 +287,11 @@ void Wall::OnKilled()
 	}
 	if (GetVisual() && IsExplosive())
 	{
-		const cocos2d::Vec2 Center = GetPositionVec2();
+		const cocos2d::Vec2 Center = view::cocos::ToCocos(GetPosition());
 		TArray<Vehicle*> Victims;
 		GameContext::Get<ObjectsFactory>().ForEachObject<Vehicle>([&](Vehicle& InTank)
 			{
-			if (!InTank.IsDestroying() && InTank.GetVisual() && InTank.GetPositionVec2().distance(Center) <= BlastRadius)
+			if (!InTank.IsDestroying() && InTank.GetVisual() && view::cocos::ToCocos(InTank.GetPosition()).distance(Center) <= BlastRadius)
 			{
 				Victims.PushBack(&InTank);
 			} });

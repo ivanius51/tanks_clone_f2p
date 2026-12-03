@@ -35,6 +35,12 @@ public:
 
 	virtual void Configure(const model::JsonValue::Object& InData);
 
+	/** Called once when the object is gone; the factory keeps its lists by it. */
+	void SetOnDestroyCallback(const TFunction<void(GameObjectState*)>& InOnDestroyCallback);
+	void SetOnKilledCallback(const TFunction<void(GameObjectState&)>& InOnKilledCallback);
+	/** A gameplay object dies with its visual; a bare state (a model alone) lives on. */
+	void SetDestroyOnDetach(bool bInDestroy) { bDestroyOnDetach = bInDestroy; }
+
 	virtual int GetHealth() const;
 	int GetMaxHealth() const;
 	virtual int GetDamage() const;
@@ -120,6 +126,9 @@ private:
 	ports::IObjectVisual* Visual = nullptr;
 	TUniquePtr<ports::IObjectVisual> OwnedVisual;
 
+	TFunction<void(GameObjectState*)> OnDestroyCallback;
+	TFunction<void(GameObjectState&)> OnKilledCallback;
+	bool bDestroyOnDetach = false;
 	bool bUpdating = false;
 	float LastUpdateTime = 0.0f;
 };

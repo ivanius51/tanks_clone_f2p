@@ -400,6 +400,13 @@ void GameObjectState::OnVisualDetached()
 		return;
 	}
 
+	// Gameplay objects live on the heap and are dropped by the factory's lists while this runs; a bare state may sit on the stack.
+	THandle<GameObjectState> SelfGuard;
+	if (bDestroyOnDetach)
+	{
+		SelfGuard = THandle<GameObjectState>(this);
+	}
+
 	ports::IObjectVisual* const DetachedVisual = Visual;
 	Visual = nullptr;
 	DetachedVisual->UnscheduleUpdate();
@@ -408,6 +415,10 @@ void GameObjectState::OnVisualDetached()
 	{
 		OnDestroy();
 	}
+	else if (bDestroyOnDetach)
+	{
+		Destroy();
+	}
 }
 
 GameObjectState::~GameObjectState()
@@ -415,7 +426,7 @@ GameObjectState::~GameObjectState()
 	StopUpdating();
 	if (Visual)
 	{
-		Visual->UnscheduleUpdate();
+		SetVisual(nullptr);
 	}
 }
 
@@ -436,8 +447,22 @@ void GameObjectState::OnKilled()
 {
 }
 
+void GameObjectState::SetOnDestroyCallback(const TFunction<void(GameObjectState*)>& InOnDestroyCallback)
+{
+	OnDestroyCallback = InOnDestroyCallback;
+}
+
+void GameObjectState::SetOnKilledCallback(const TFunction<void(GameObjectState&)>& InOnKilledCallback)
+{
+	OnKilledCallback = InOnKilledCallback;
+}
+
 void GameObjectState::NotifyKilled()
 {
+	if (OnKilledCallback)
+	{
+		OnKilledCallback(*this);
+	}
 }
 
 void GameObjectState::OnDestroying()
@@ -449,6 +474,13 @@ void GameObjectState::OnDestroy()
 	if (Visual)
 	{
 		Visual->UnscheduleUpdate();
+	}
+
+	auto CurrentCallback = std::move(OnDestroyCallback);
+	OnDestroyCallback = nullptr;
+	if (CurrentCallback)
+	{
+		CurrentCallback(this);
 	}
 }
 

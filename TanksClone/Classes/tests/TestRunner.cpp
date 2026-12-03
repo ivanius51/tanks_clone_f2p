@@ -1,4 +1,5 @@
 #include "tests/TestRunner.h"
+#include "ui/CocosConvert.h"
 #include "tests/NodeOf.h"
 
 #include <algorithm>
@@ -901,7 +902,7 @@ namespace tests
 						GState.CrowdStepMs = 0.0;
 					}
 				}
-				if (Player->GetVisual() && Player->GetPositionVec2().y > WallLineY() + TileSize / 2)
+				if (Player->GetVisual() && view::cocos::ToCocos(Player->GetPosition()).y > WallLineY() + TileSize / 2)
 				{
 					GState.bCrossed = true;
 				}
