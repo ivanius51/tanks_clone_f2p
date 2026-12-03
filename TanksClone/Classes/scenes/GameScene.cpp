@@ -64,6 +64,7 @@
 #include "ui/Background.h"
 #include "ui/RenderOrder.h"
 #include "ui/TileMergeView.h"
+#include "view/cocos/HeadlessVisuals.h"
 #include "ui/Hud.h"
 #include "ui/LayoutWidget.h"
 #include "ui/WidgetFactory.h"
@@ -338,13 +339,15 @@ bool GameScene::init(const int InLevelIndex, const Origin InOrigin, const LevelD
 	PlayArea = Node::create();
 	PlayClip->addChild(PlayArea);
 	const model::TileMergeSettings MergeSettings = LoadTileMergeSettings();
+	// Headless visuals draw nothing but rectangles: no baked floor or wall merging either.
+	const bool bMerge = MergeSettings.IsEnabled() && !view::cocos::AreVisualsHeadless();
 	AppliedQuality = GameContext::Get<ProfileManager>().Get().GraphicsQualityLevel;
 	// A level's own seed wins; otherwise the run's seed plus the level number: the look differs between runs, never within one.
 	static const unsigned RunSeed = static_cast<unsigned>(model::GameRandom().GetSeed());
 	const unsigned MergeSeed = Level.Seed ? *Level.Seed : (IsCustom() ? 7u : RunSeed + static_cast<unsigned>(InLevelIndex + 1));
-	PlayArea->addChild(CreateBackground(MergeSeed, Tileset, Level.GetColumnCount(), Level.GetRowCount(), Level.Ground, GameContext::Get<LevelLegendManager>().Get(), MergeSettings.IsEnabled()), view::cocos::GetZOrder(model::RenderLayer::Floor));
+	PlayArea->addChild(CreateBackground(MergeSeed, Tileset, Level.GetColumnCount(), Level.GetRowCount(), Level.Ground, GameContext::Get<LevelLegendManager>().Get(), bMerge), view::cocos::GetZOrder(model::RenderLayer::Floor));
 
-	if (MergeSettings.IsEnabled())
+	if (bMerge)
 	{
 		FloorMerge = CreateFloorMerge(MergeSettings, MergeSeed);
 		PlayArea->addChild(FloorMerge, view::cocos::GetZOrder(model::RenderLayer::Floor));
@@ -352,7 +355,7 @@ bool GameScene::init(const int InLevelIndex, const Origin InOrigin, const LevelD
 
 	World = Node::create();
 	PlayArea->addChild(World, 1);
-	if (MergeSettings.IsEnabled())
+	if (bMerge)
 	{
 		WallMerge = TileMergeView::Create(MergeSettings, Level.GetColumnCount(), Level.GetRowCount(), MergeSeed, MergeSettings.GetSubdivision());
 		cocos2d::Node* const ShadowLayer = Node::create();
@@ -543,6 +546,11 @@ void GameScene::onExit()
 		GameContext::Get<MusicManager>().SetPaused(false);
 	}
 	GameContext::Get<GroundManager>().Clear();
+	if (!bTestRun)
+	{
+		// The debug speed of the pause menu does not outlive the level.
+		cocos2d::Director::getInstance()->getScheduler()->setTimeScale(1.0f);
+	}
 	GameContext::Get<PlayerInputController>().SetLocked(false);
 	ApplyMenuFrameRate();
 	Scene::onExit();
@@ -1966,6 +1974,14 @@ void GameScene::ShowPauseMenu()
 				{
 					SetAutoAi(!Bot);
 					ShowPauseMenu(); });
+			// Debug game speed: each press goes 1x, 2x, 4x, 0.5x and back; the engine's time scale carries it (the pause itself stops the director).
+			const float Speed = cocos2d::Director::getInstance()->getScheduler()->getTimeScale();
+			Extra.EmplaceBack("Speed: " + std::to_string(static_cast<int>(Speed * 10.0f + 0.5f) / 10) + (static_cast<int>(Speed * 10.0f + 0.5f) % 10 ? ".5" : "") + "x", []()
+				{
+					cocos2d::Scheduler* const Scheduler = cocos2d::Director::getInstance()->getScheduler();
+					const float Current = Scheduler->getTimeScale();
+					Scheduler->setTimeScale(Current < 0.9f ? 1.0f : (Current < 1.9f ? 2.0f : (Current < 3.9f ? 4.0f : 0.5f)));
+				});
 		}
 	}
 	Bindings.Slots["extra_pause"] = Extra;

@@ -3,7 +3,8 @@ param(
     [int]$MaxTime = 30,
     [switch]$Reconfigure,
     [switch]$SkipFormat,
-    [string[]]$ExtraArgs = @()
+    [string]$ExtraArgs = "",
+    [switch]$Visible  # no --background: the window comes to the front, to watch a run
 )
 
 $ErrorActionPreference = "Stop"
@@ -112,12 +113,15 @@ try
         Remove-Item $logFile -Force
     }
 
+    $testTimer = [System.Diagnostics.Stopwatch]::StartNew()
     $proc = Start-Process -FilePath $exePath `
-        -ArgumentList (@($testArg, "--background", "--max-time=$MaxTime") + $ExtraArgs) `
+        -ArgumentList (@($testArg) + $(if ($Visible) { @() } else { @("--background") }) + @("--max-time=$MaxTime") + @($ExtraArgs -split " " | Where-Object { $_ })) `
         -RedirectStandardOutput $logFile `
         -RedirectStandardError "$logFile.err" `
         -PassThru -Wait
 
+    $testTimer.Stop()
+    Write-Host ("Test run took {0:N1} s" -f $testTimer.Elapsed.TotalSeconds)
     if ($proc.ExitCode -ne 0)
     {
         Write-Host "[4/4] TEST FAILED ($testArg, exit $($proc.ExitCode)):"

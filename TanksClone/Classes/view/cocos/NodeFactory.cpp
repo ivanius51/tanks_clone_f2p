@@ -421,7 +421,11 @@ cocos2d::Node* CreateNode(const ENodeType InType, const model::JsonValue::Object
 	{
 		if (AreVisualsHeadless())
 		{
-			Result = cocos2d::Node::create();
+			// A colored rectangle of the frame's size (colored by the factory): enough to watch a headless run.
+			cocos2d::LayerColor* const Box = cocos2d::LayerColor::create(cocos2d::Color4B::WHITE);
+			Box->ignoreAnchorPointForPosition(false);
+			Box->setAnchorPoint(cocos2d::Vec2(0.5f, 0.5f));
+			Result = Box;
 			break;
 		}
 		Result = cocos2d::Sprite::create();
@@ -439,6 +443,29 @@ cocos2d::Node* CreateNode(const ENodeType InType, const model::JsonValue::Object
 	return Result;
 }
 
+void ColorHeadlessNode(cocos2d::Node& InNode, const EObjectType InType, const ETeam InTeam)
+{
+	cocos2d::Color3B Color(200, 200, 200);
+	switch (InType)
+	{
+	case EObjectType::Vehicle:
+		Color = InTeam == ETeam::Player ? cocos2d::Color3B(60, 200, 60) : cocos2d::Color3B(210, 60, 60);
+		break;
+	case EObjectType::Bullet:
+		Color = cocos2d::Color3B(255, 230, 60);
+		break;
+	case EObjectType::Wall:
+		Color = cocos2d::Color3B(150, 100, 60);
+		break;
+	case EObjectType::Pickup:
+		Color = cocos2d::Color3B(60, 200, 230);
+		break;
+	default:
+		break;
+	}
+	InNode.setColor(Color);
+}
+
 void ResetNode(cocos2d::Node& InNode)
 {
 	InNode.removeFromParent();
@@ -454,7 +481,7 @@ void ResetNode(cocos2d::Node& InNode)
 	InNode.setLocalZOrder(0);
 	InNode.setName("");
 	InNode.setTag(cocos2d::Node::INVALID_TAG);
-	if (auto* const Sprite = CheckedCast<cocos2d::Sprite>(&InNode))
+	if (auto* const Sprite = dynamic_cast<cocos2d::Sprite*>(&InNode))
 	{
 		Sprite->setFlippedX(false);
 		Sprite->setFlippedY(false);

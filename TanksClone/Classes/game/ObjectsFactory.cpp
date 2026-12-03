@@ -227,6 +227,10 @@ FGameObjectHandle ObjectsFactory::Create(const EObjectType InType, const model::
 	{
 		CreatedVehicle->BindView(CurrentVisualNode);
 	}
+	if (view::cocos::AreVisualsHeadless())
+	{
+		view::cocos::ColorHeadlessNode(*CurrentVisualNode, InType, Object->GetTeam());
+	}
 	view::cocos::DecorateNode(InType, InData, ParseNodeType(*NodeType), *CurrentVisualNode);
 
 	if (const model::JsonValue* const Name = InData.Find("name"))

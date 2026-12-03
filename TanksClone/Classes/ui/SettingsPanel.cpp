@@ -283,6 +283,27 @@ MenuBindings SettingsPanel::MakeBindings(const TFunction<void(), UiCallbackInlin
 	{
 		Apply([InDirection](PlayerProfile& InProfile) { InProfile.AudioDevice = NextAudioDevice(InProfile.AudioDevice, InDirection); }, false);
 	};
+	const auto Reopen = MakeSharedValue<const TFunction<void(), UiCallbackInlineSize>>(InOnReopen);
+	Result.Actions["reset_defaults"] = [this, Reopen]()
+	{
+		Apply([](PlayerProfile& InProfile)
+		{
+			const PlayerProfile Defaults;
+			InProfile.bSoundEnabled = Defaults.bSoundEnabled;
+			InProfile.FpsLimit = Defaults.FpsLimit;
+			InProfile.bVerticalSync = Defaults.bVerticalSync;
+			InProfile.CurrentWindowMode = Defaults.CurrentWindowMode;
+			InProfile.MapScale = Defaults.MapScale;
+			InProfile.ArtStyle = Defaults.ArtStyle;
+			InProfile.GraphicsQualityLevel = Defaults.GraphicsQualityLevel;
+			InProfile.bBumpMapping = Defaults.bBumpMapping;
+			InProfile.EffectsVolume = Defaults.EffectsVolume;
+			InProfile.MusicVolume = Defaults.MusicVolume;
+			InProfile.AudioDevice = Defaults.AudioDevice;
+			InProfile.CurrentTextSize = Defaults.CurrentTextSize;
+		}, true);
+		Reopen->Get()();
+	};
 	Result.Actions["back"] = InOnBack;
 	return Result;
 }
@@ -314,6 +335,11 @@ void SettingsPanel::Layout()
 	Panel->SetPartVisible("background", true);
 	const float Height = Panel->getContentSize().height;
 	const float CenterY = std::clamp(DesignHeight / 2 - Style().ListCenterOffset, Margin + Height / 2, DesignHeight - Margin - Height / 2);
+	if (Description)
+	{
+		Description->SetFixedSize(cocos2d::Size(Description->getContentSize().width, Height));
+		Description->Relayout();
+	}
 	const float DescriptionWidth = Description ? Description->getContentSize().width : 0.0f;
 	const float PanelWidth = Panel->getContentSize().width;
 	const float GroupWidth = PanelWidth + (Description ? DescriptionGap + DescriptionWidth : 0.0f);
@@ -324,7 +350,7 @@ void SettingsPanel::Layout()
 	if (Description)
 	{
 		Description->setScale(Fit);
-		Description->setPosition(Panel->getPositionX() + (PanelWidth / 2 + DescriptionGap + DescriptionWidth / 2) * Fit, CenterY + (Height / 2 - Description->getContentSize().height / 2) * Fit);
+		Description->setPosition(Panel->getPositionX() + (PanelWidth / 2 + DescriptionGap + DescriptionWidth / 2) * Fit, CenterY);
 	}
 }
 
@@ -429,7 +455,7 @@ void SettingsPanel::AddEntry(const MenuEntry& InEntry)
 {
 	auto NewButton = widgets::Button::create(InEntry.Caption, widgets::ScaleUi(cocos2d::Size(Buttons().Width, Buttons().Height)), InEntry.Action);
 	NewButton->SetEnabled(InEntry.bEnabled);
-	NewButton->SetRowMode(true);
+	NewButton->SetRowMode(!InEntry.Item->Kind.empty());
 	NewButton->SetControl(widgets::Button::ControlFromKind(InEntry.Item->Kind), InEntry.bChecked);
 	if (InEntry.Adjust)
 	{

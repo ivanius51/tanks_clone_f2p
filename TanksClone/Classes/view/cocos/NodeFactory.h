@@ -12,6 +12,8 @@ namespace game::view::cocos
 {
 /** Creates the Cocos node of an object from its config and applies the config's view parameters to it. */
 cocos2d::Node* CreateNode(ENodeType InType, const model::JsonValue::Object& InData, cocos2d::Node* InParent);
+/** Headless visuals are plain rectangles: this colors one by what it stands for (player green, enemy red, bullet yellow, wall brown, pickup cyan). */
+void ColorHeadlessNode(cocos2d::Node& InNode, EObjectType InType, ETeam InTeam);
 /** Puts a node that served an object back into its freshly created state (no children, actions or schedules). */
 void ResetNode(cocos2d::Node& InNode);
 /** Like CreateNode, but on a node that was reset: adds it to InParent and applies the config's view parameters. */
