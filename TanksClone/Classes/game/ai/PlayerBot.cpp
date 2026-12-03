@@ -21,6 +21,8 @@ namespace
 	// Centring in a path cell is fine work: a frame step of a fast tank is a few pixels, a full think interval is dozens.
 	constexpr float PathThinkInterval = 0.04f;
 	constexpr int MaxHoldThinks = 16;
+	constexpr float StuckEscapeAfter = 2.5f;
+	constexpr float StuckEscapeDuration = 0.7f;
 	constexpr int HoldBreakThinks = 6;
 
 	Vehicle* FindDrivablePlayer()
@@ -74,20 +76,29 @@ void PlayerBot::Update(const float InDelta)
 
 	ChooseWeapon(*Player);
 	Clock += InDelta;
-	if (Debug.bEnabled)
+	const model::Vec2f Moved = Player->GetPosition() - LastPosition;
+	StillSeconds = (Moved.X * Moved.X + Moved.Y * Moved.Y < 1.0f && LastMove != ECommandType::Stop) ? StillSeconds + InDelta : 0.0f;
+	LastPosition = Player->GetPosition();
+	if (Debug.bEnabled && StillSeconds > 1.0f && StillSeconds - InDelta <= 1.0f)
 	{
-		const model::Vec2f Moved = Player->GetPosition() - LastPosition;
-		StillSeconds = (Moved.X * Moved.X + Moved.Y * Moved.Y < 1.0f && LastMove != ECommandType::Stop) ? StillSeconds + InDelta : 0.0f;
-		LastPosition = Player->GetPosition();
-		if (StillSeconds > 1.0f && StillSeconds - InDelta <= 1.0f)
+		Note("STUCK: not moving for 1 s, move=" + std::string(MoveName(LastMove)) + (Player->IsBlocked() ? " blocked" : " not blocked"));
+	}
+	// Nothing the bot tries gets it going (a blocker it cannot see, a corner): break out with a random move for a moment.
+	if (StillSeconds > StuckEscapeAfter && EscapeSeconds <= 0.0f)
+	{
+		EscapeSeconds = StuckEscapeDuration;
+		GiveMove(*Player, AiQueries::RandomMove());
+		StillSeconds = 0.0f;
+		if (Debug.bEnabled)
 		{
-			Note("STUCK: not moving for 1 s, move=" + std::string(MoveName(LastMove)) + (Player->IsBlocked() ? " blocked" : " not blocked"));
+			Note("ESCAPE: random move " + std::string(MoveName(LastMove)));
 		}
 	}
+	EscapeSeconds -= InDelta;
 
 	BlockedTimer = Player->IsBlocked() ? BlockedTimer + InDelta : 0.0f;
 	ThinkTimer -= InDelta;
-	if (ThinkTimer <= 0.0f || BlockedTimer > Settings.GetStuckTime())
+	if (EscapeSeconds <= 0.0f && (ThinkTimer <= 0.0f || BlockedTimer > Settings.GetStuckTime()))
 	{
 		Think();
 		ThinkTimer = bFollowingPath ? std::min(Settings.GetThinkInterval(), PathThinkInterval) : Settings.GetThinkInterval();
@@ -211,7 +222,7 @@ void PlayerBot::Note(const std::string& InLine)
 	std::strftime(Wall, sizeof(Wall), "%H:%M:%S", std::localtime(&Now));
 	char Stamp[32];
 	std::snprintf(Stamp, sizeof(Stamp), "%s %6.2f ", Wall, Clock);
-	if (LogFile)
+	if (LogFile && InLine != LastNote)
 	{
 		std::fprintf(LogFile, "%s%s\n", Stamp, InLine.c_str());
 		std::fflush(LogFile);
@@ -282,7 +293,7 @@ ECommandType PlayerBot::ChooseMoveWithoutEnemies(const Vehicle& InPlayer) const
 
 ECommandType PlayerBot::ChooseMoveTowards(const Vehicle& InPlayer, const model::Vec2f& InDelta)
 {
-	const ECommandType AlongPath = AiQueries::MoveAlongPath(InPlayer, InPlayer.GetPosition() + InDelta, PathBreakCost);
+	const ECommandType AlongPath = AiQueries::MoveAlongPath(InPlayer, InPlayer.GetPosition() + InDelta, PathBreakCost, true, LastMove);
 	if (InPlayer.IsBlocked())
 	{
 		bFollowingPath = true;

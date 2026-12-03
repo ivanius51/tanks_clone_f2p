@@ -134,6 +134,7 @@ namespace
 	constexpr float CellInset = 4.0f;
 
 	constexpr float PathAlignTolerance = 8.0f;
+	constexpr float PathCentredTolerance = 2.5f;
 }
 
 model::GridPath AiQueries::BuildPathGrid(const Vehicle& InOwner)
@@ -174,7 +175,7 @@ TArray<model::GridCell> AiQueries::FindPath(const Vehicle& InOwner, const model:
 	return BuildPathGrid(InOwner).Find(CellOf(InOwner.GetPosition()), CellOf(InTarget), InBreakCost);
 }
 
-ECommandType AiQueries::MoveAlongPath(const Vehicle& InOwner, const model::Vec2f& InTarget, const int InBreakCost)
+ECommandType AiQueries::MoveAlongPath(const Vehicle& InOwner, const model::Vec2f& InTarget, const int InBreakCost, const bool bInCentre, const ECommandType InPrevious)
 {
 	const TArray<model::GridCell> Path = FindPath(InOwner, InTarget, InBreakCost);
 	if (Path.IsEmpty())
@@ -186,14 +187,16 @@ ECommandType AiQueries::MoveAlongPath(const Vehicle& InOwner, const model::Vec2f
 	// The path is cells, the tank is a body: centre it in its cell across the step first, or its side catches the corner of the next cell's wall.
 	const model::Vec2f Centre((From.X + 0.5f) * TileSize, (From.Y + 0.5f) * TileSize);
 	const model::Vec2f Off = InOwner.GetPosition() - Centre;
-	if (std::fabs(Step.X) > std::fabs(Step.Y))
+	// Once centring, go on until close; starting it needs a larger miss. Otherwise the tank flips between centring and stepping.
+	const bool bStepsSideways = std::fabs(Step.X) > std::fabs(Step.Y);
+	const bool bCentring = bStepsSideways ? (InPrevious == ECommandType::MoveForward || InPrevious == ECommandType::MoveBack)
+										  : (InPrevious == ECommandType::MoveLeft || InPrevious == ECommandType::MoveRight);
+	const float Tolerance = bCentring ? PathCentredTolerance : PathAlignTolerance;
+	if (bInCentre && bStepsSideways && std::fabs(Off.Y) > Tolerance)
 	{
-		if (std::fabs(Off.Y) > PathAlignTolerance)
-		{
-			return Off.Y > 0.0f ? ECommandType::MoveBack : ECommandType::MoveForward;
-		}
+		return Off.Y > 0.0f ? ECommandType::MoveBack : ECommandType::MoveForward;
 	}
-	else if (std::fabs(Off.X) > PathAlignTolerance)
+	if (bInCentre && !bStepsSideways && std::fabs(Off.X) > Tolerance)
 	{
 		return Off.X > 0.0f ? ECommandType::MoveLeft : ECommandType::MoveRight;
 	}

@@ -72,6 +72,7 @@ private:
 	float Clock = 0.0f;
 	bool bFollowingPath = false;
 	int HoldThinks = 0;
+	float EscapeSeconds = 0.0f;
 	std::string LastNote;
 	int LastNoteCount = 0;
 	std::FILE* LogFile = nullptr;
