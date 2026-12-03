@@ -102,14 +102,6 @@ namespace
 		}
 	}
 
-	void DrawDashedRect(cocos2d::DrawNode* const InNode, const cocos2d::Vec2& InFrom, const cocos2d::Vec2& InTo, const model::Color& InColor)
-	{
-		DrawDashedLine(InNode, InFrom, cocos2d::Vec2(InTo.x, InFrom.y), InColor);
-		DrawDashedLine(InNode, cocos2d::Vec2(InTo.x, InFrom.y), InTo, InColor);
-		DrawDashedLine(InNode, InTo, cocos2d::Vec2(InFrom.x, InTo.y), InColor);
-		DrawDashedLine(InNode, cocos2d::Vec2(InFrom.x, InTo.y), InFrom, InColor);
-	}
-
 	void DrawLock(cocos2d::DrawNode* const InNode)
 	{
 		const float Offset = Layout().NodeSize / 2 * LockOffsetShare;
@@ -150,46 +142,11 @@ bool UpgradesScene::init()
 
 void UpgradesScene::BuildBlueprint()
 {
-	auto Paper = cocos2d::DrawNode::create();
-	// A wider window than the design size shows past its edges: the paper and the panel reach one design size further each way.
-	const float Low = -DesignWidth;
-	const float Top = DesignHeight * 2;
-	Paper->drawSolidRect(cocos2d::Vec2(Low, Low), cocos2d::Vec2(Layout().PanelX, Top), ToFill(Layout().BackgroundColor));
-	const float Step = std::max(Layout().GridStep, 1.0f);
-	const int Major = std::max(Layout().GridMajorEvery, 1);
-	const int FirstLine = static_cast<int>(std::floor(Low / Step));
-	for (int Line = FirstLine; Line * Step <= Layout().PanelX; ++Line)
-	{
-		Paper->drawLine(cocos2d::Vec2(Line * Step, Low), cocos2d::Vec2(Line * Step, Top), ToFill(Line % Major ? Layout().GridColor : Layout().GridMajorColor));
-	}
-	for (int Line = FirstLine; Line * Step <= Top; ++Line)
-	{
-		Paper->drawLine(cocos2d::Vec2(Low, Line * Step), cocos2d::Vec2(Layout().PanelX, Line * Step), ToFill(Line % Major ? Layout().GridColor : Layout().GridMajorColor));
-	}
-	Paper->drawSolidRect(cocos2d::Vec2(Layout().PanelX, Low), cocos2d::Vec2(DesignWidth * 2, Top), ToFill(Layout().PanelColor));
-	Paper->drawLine(cocos2d::Vec2(Layout().PanelX, Low), cocos2d::Vec2(Layout().PanelX, Top), ToFill(Layout().EdgeColor));
-	addChild(Paper);
+	LayoutWidget* const Blueprint = WidgetFactory::Create(ids::widgets::UpgradeBlueprint);
+	Blueprint->setPosition(DesignWidth / 2, DesignHeight / 2);
+	addChild(Blueprint);
 	addChild(widgets::CreateControlHints(true), 50);
-
-	for (const viewmodel::UpgradeViewLayout& View : Layout().Views)
-	{
-		if (auto Drawing = widgets::CreateFrameSprite(View.Frame))
-		{
-			Drawing->setPosition(ToCocos(View.Center));
-			Drawing->setScale(View.Width / std::max(Drawing->getContentSize().width, 1.0f));
-			addChild(Drawing);
-		}
-	}
-
-	auto Box = cocos2d::DrawNode::create();
-	const cocos2d::Vec2 BoxFrom = ToCocos(Layout().BoxOrigin);
-	const cocos2d::Vec2 BoxTo = BoxFrom + ToCocos(Layout().BoxSize);
-	Box->drawSolidRect(BoxFrom, BoxTo, ToFill(Layout().BoxColor));
-	DrawDashedRect(Box, BoxFrom, BoxTo, Layout().LinkOff);
-	addChild(Box, 1);
-	BoxTitle = WidgetFactory::Create(ids::widgets::UpgradeBoxTitle);
-	BoxTitle->setPosition(BoxFrom.x + Layout().BoxSize.X / 2, BoxTo.y - Layout().NameGap);
-	addChild(BoxTitle, 1);
+	BoxTitle = Blueprint->FindWidget("box_title");
 }
 
 UpgradesScene::NodeView UpgradesScene::CreateNodeView(const std::string& InIcon, const std::string& InNameKey, const cocos2d::Vec2& InPosition)
