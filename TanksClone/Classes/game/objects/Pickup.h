@@ -4,14 +4,17 @@
 #include <string>
 
 #include "game/objects/PhysicsObject.h"
+#include "model/physics/OverlapFilter.h"
+#include "model/physics/OverlapTracker.h"
 #include "templates/TFunction.h"
 
 namespace game
 {
 	class Pickup;
+	class Vehicle;
 	using FPickupHandle = THandle<Pickup>;
 
-/** A pickup lying on the map. The player's tank collects it by driving over it. */
+/** An item lying on the map. Whoever its filter accepts (by default the player's vehicle) collects it by driving over it. */
 class Pickup : public PhysicsObject
 {
 public:
@@ -29,6 +32,10 @@ private:
 
 	bool Build() override;
 
+	void Collect(Vehicle& InCollector);
+
+	model::OverlapFilter CollectedBy;
+	model::OverlapTracker Overlaps;
 	EBonusType BonusKind = EBonusType::Undefined;
 	int Amount = 1;
 	std::string BuffId;

@@ -227,7 +227,6 @@
     <ClCompile Include="..\Classes\game\components\Stats.cpp" />
     <ClCompile Include="..\Classes\game\components\StatsLoader.cpp" />
     <ClCompile Include="..\Classes\game\EventReport.cpp" />
-    <ClCompile Include="..\Classes\game\objects\Bonus.cpp" />
     <ClCompile Include="..\Classes\game\objects\Bullet.cpp" />
     <ClCompile Include="..\Classes\game\objects\GameObject.cpp" />
     <ClCompile Include="..\Classes\game\objects\MovableObject.cpp" />
@@ -379,7 +378,6 @@
     <ClInclude Include="..\Classes\game\components\StatsLoader.h" />
     <ClInclude Include="..\Classes\game\components\Weapon.h" />
     <ClInclude Include="..\Classes\game\EventReport.h" />
-    <ClInclude Include="..\Classes\game\objects\Bonus.h" />
     <ClInclude Include="..\Classes\game\objects\Bullet.h" />
     <ClInclude Include="..\Classes\game\objects\GameObject.h" />
     <ClInclude Include="..\Classes\game\objects\GameObjectFwd.h" />
@@ -626,6 +624,8 @@
     <ClInclude Include="..\Classes\model\physics\GridBody.h" />
     <ClInclude Include="..\Classes\model\physics\GridPath.h" />
     <ClInclude Include="..\Classes\model\physics\IPhysicsWorld.h" />
+    <ClInclude Include="..\Classes\model\physics\OverlapFilter.h" />
+    <ClInclude Include="..\Classes\model\physics\OverlapTracker.h" />
     <ClInclude Include="..\Classes\model\physics\PhysicsEvents.h" />
     <ClInclude Include="..\Classes\model\physics\PhysicsObject.h" />
     <ClInclude Include="..\Classes\model\physics\PhysicsTypes.h" />
@@ -772,6 +772,7 @@
     <ClInclude Include="..\Classes\tests\unit\headless\InputActionHeadlessTests.h" />
     <ClInclude Include="..\Classes\tests\unit\headless\MathTests.h" />
     <ClInclude Include="..\Classes\tests\unit\headless\MovementHeadlessTests.h" />
+    <ClInclude Include="..\Classes\tests\unit\headless\OverlapTests.h" />
     <ClInclude Include="..\Classes\tests\unit\headless\ResourceIdHeadlessTests.h" />
     <ClInclude Include="..\Classes\tests\unit\headless\StatsTests.h" />
     <ClInclude Include="..\Classes\tests\unit\headless\TankHeadlessTests.h" />
@@ -1028,6 +1029,7 @@
     <ClCompile Include="..\Classes\tests\unit\headless\InputActionHeadlessTests.cpp" />
     <ClCompile Include="..\Classes\tests\unit\headless\MathTests.cpp" />
     <ClCompile Include="..\Classes\tests\unit\headless\MovementHeadlessTests.cpp" />
+    <ClCompile Include="..\Classes\tests\unit\headless\OverlapTests.cpp" />
     <ClCompile Include="..\Classes\tests\unit\headless\ResourceIdHeadlessTests.cpp" />
     <ClCompile Include="..\Classes\tests\unit\headless\StatsTests.cpp" />
     <ClCompile Include="..\Classes\tests\unit\headless\TankHeadlessTests.cpp" />

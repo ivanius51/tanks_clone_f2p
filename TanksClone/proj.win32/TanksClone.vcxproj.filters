@@ -162,9 +162,6 @@
     <ClCompile Include="..\Classes\game\EventReport.cpp">
       <Filter>Classes\game</Filter>
     </ClCompile>
-    <ClCompile Include="..\Classes\game\objects\Bonus.cpp">
-      <Filter>Classes\game\objects</Filter>
-    </ClCompile>
     <ClCompile Include="..\Classes\game\objects\Bullet.cpp">
       <Filter>Classes\game\objects</Filter>
     </ClCompile>
@@ -514,9 +511,6 @@
     </ClInclude>
     <ClInclude Include="..\Classes\game\EventReport.h">
       <Filter>Classes\game</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\game\objects\Bonus.h">
-      <Filter>Classes\game\objects</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\game\objects\Bullet.h">
       <Filter>Classes\game\objects</Filter>
@@ -1388,6 +1382,12 @@
     <ClInclude Include="..\Classes\model\physics\IPhysicsWorld.h">
       <Filter>Classes\model\physics</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\model\physics\OverlapFilter.h">
+      <Filter>Classes\model\physics</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\physics\OverlapTracker.h">
+      <Filter>Classes\model\physics</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\model\physics\PhysicsEvents.h">
       <Filter>Classes\model\physics</Filter>
     </ClInclude>
@@ -1824,6 +1824,9 @@
       <Filter>Classes\tests\unit\headless</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\tests\unit\headless\MovementHeadlessTests.h">
+      <Filter>Classes\tests\unit\headless</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\tests\unit\headless\OverlapTests.h">
       <Filter>Classes\tests\unit\headless</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\tests\unit\headless\ResourceIdHeadlessTests.h">
@@ -2588,6 +2591,9 @@
       <Filter>Classes\tests\unit\headless</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\tests\unit\headless\MovementHeadlessTests.cpp">
+      <Filter>Classes\tests\unit\headless</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\tests\unit\headless\OverlapTests.cpp">
       <Filter>Classes\tests\unit\headless</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\tests\unit\headless\ResourceIdHeadlessTests.cpp">

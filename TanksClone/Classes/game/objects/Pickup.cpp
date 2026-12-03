@@ -55,6 +55,29 @@ void Pickup::Configure(const model::JsonValue::Object& InData)
 	Lifetime = DataConverter::GetFloat(InData, "lifetime", Lifetime);
 	BlinkTime = DataConverter::GetFloat(InData, "blink_time", BlinkTime);
 	BlinkPeriod = std::max(0.01f, DataConverter::GetFloat(InData, "blink_period", BlinkPeriod));
+
+	// "collected_by": { "types": ["Vehicle"], "teams": ["Player"] }; without it the player's vehicle collects the pickup.
+	CollectedBy = model::OverlapFilter();
+	CollectedBy.AllowType(EObjectType::Vehicle).AllowTeam(ETeam::Player);
+	if (const model::JsonValue* const Filter = InData.Find("collected_by"); Filter && Filter->IsObject())
+	{
+		model::OverlapFilter Parsed;
+		if (const model::JsonValue* const Types = Filter->GetMembers().Find("types"); Types && Types->IsArray())
+		{
+			for (const model::JsonValue& Type : Types->GetArray())
+			{
+				Parsed.AllowType(ParseObjectType(Type));
+			}
+		}
+		if (const model::JsonValue* const Teams = Filter->GetMembers().Find("teams"); Teams && Teams->IsArray())
+		{
+			for (const model::JsonValue& Team : Teams->GetArray())
+			{
+				Parsed.AllowTeam(ParseTeam(Team));
+			}
+		}
+		CollectedBy = Parsed;
+	}
 }
 
 void Pickup::SetOnCoins(const TFunction<void(int)>& InOnCoins)
@@ -85,12 +108,36 @@ void Pickup::Update(const float InDelta)
 		SetVisualVisible(!bBlinking || std::fmod(Age, BlinkPeriod * 2) < BlinkPeriod);
 	}
 
-	auto Player = GameContext::GetPlayer();
-	if (!Player || !IsCollidedTo(Player))
+	TArray<std::uint64_t> Inside;
+	TArray<Vehicle*> Touching;
+	GameContext::Get<ObjectsFactory>().ForEachObject<Vehicle>([&](Vehicle& InVehicle)
+		{
+			if (!InVehicle.IsDestroying() && CollectedBy.Accepts(InVehicle.GetType(), InVehicle.GetTeam()) && IsCollidedTo(&InVehicle))
+			{
+				Inside.PushBack(reinterpret_cast<std::uintptr_t>(&InVehicle));
+				Touching.PushBack(&InVehicle);
+			}
+		});
+	TArray<std::uint64_t> Entered;
+	TArray<std::uint64_t> Exited;
+	Overlaps.Update(Inside, Entered, Exited);
+	if (Entered.IsEmpty())
 	{
 		return;
 	}
+	for (Vehicle* const Collector : Touching)
+	{
+		if (reinterpret_cast<std::uintptr_t>(Collector) == Entered[0])
+		{
+			Collect(*Collector);
+			return;
+		}
+	}
+}
 
+void Pickup::Collect(Vehicle& InCollector)
+{
+	Vehicle* const Player = &InCollector;
 	switch (BonusKind)
 	{
 	case EBonusType::Ammo:
@@ -120,10 +167,7 @@ void Pickup::Update(const float InDelta)
 		OnPicked();
 	}
 	GameContext::Get<AudioManager>().Play(ids::sounds::BonusPickup);
-	if (cocos2d::Node* const CurrentVisualNode = GetVisualNode())
-	{
-		PlayEffect(PickupEffect, GetPosition());
-	}
+	PlayEffect(PickupEffect, GetPosition());
 	Destroy();
 }
 
