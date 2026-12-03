@@ -231,6 +231,7 @@ def main():
     parser.add_argument("--ctx", type=int, default=32768)
     parser.add_argument("--lab", default="")
     parser.add_argument("--fails", type=int, default=3, help="relay: 8B attempts without a kept change before Haiku gets one turn")
+    parser.add_argument("--faster", action="store_true", help="keep going after a win: a faster win of the target counts as better")
     parser.add_argument("--think", action="store_true", help="thinking mode of the 8B model (slower, better reasoning)")
     args = parser.parse_args()
     global LAB, LAB_NAME
@@ -245,7 +246,7 @@ def main():
         lane = args.lane
         if lane == "relay":
             lane = "haiku" if misses >= args.fails else "rtx"
-        if results[args.target].get("outcome") == "WON" and all(results[g].get("outcome") == "WON" for g in guards):
+        if not args.faster and results[args.target].get("outcome") == "WON" and all(results[g].get("outcome") == "WON" for g in guards):
             print("target is won; stop")
             break
         proposal, tokens = ask(build_prompt(args.target, guards, results, history, i + 1, args.iterations), lane, args.ctx, f"it{i}", args.think)
