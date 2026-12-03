@@ -3,7 +3,8 @@ param(
     [int]$MaxTime = 30,
     [switch]$Reconfigure,
     [switch]$SkipFormat,
-    [string[]]$ExtraArgs = @()
+    [string]$ExtraArgs = "",
+    [switch]$Visible  # no --background: the window comes to the front, to watch a run
 )
 
 $ErrorActionPreference = "Stop"
@@ -114,7 +115,7 @@ try
 
     $testTimer = [System.Diagnostics.Stopwatch]::StartNew()
     $proc = Start-Process -FilePath $exePath `
-        -ArgumentList (@($testArg, "--background", "--max-time=$MaxTime") + $ExtraArgs) `
+        -ArgumentList (@($testArg) + $(if ($Visible) { @() } else { @("--background") }) + @("--max-time=$MaxTime") + @($ExtraArgs -split " " | Where-Object { $_ })) `
         -RedirectStandardOutput $logFile `
         -RedirectStandardError "$logFile.err" `
         -PassThru -Wait

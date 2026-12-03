@@ -4,6 +4,7 @@
 #include "tests/NodeOf.h"
 
 #include <algorithm>
+#include <cctype>
 #include <array>
 #include <chrono>
 #include <cstdio>
@@ -221,8 +222,41 @@ namespace tests
 			return CurrentLevel;
 		}
 
+		// The text after "<InKey>" up to the next space on the command line ("--test-speed=2" gives "2"); empty when absent.
+		std::string ReadArgumentValue(const std::string_view InKey)
+		{
+#if (CC_TARGET_PLATFORM == CC_PLATFORM_WIN32)
+			const std::string_view Line(GetCommandLineA());
+			const size_t At = Line.find(InKey);
+			if (At != std::string_view::npos)
+			{
+				const size_t Start = At + InKey.size();
+				const size_t End = Line.find(' ', Start);
+				return std::string(Line.substr(Start, End == std::string_view::npos ? std::string_view::npos : End - Start));
+			}
+#endif
+			return std::string();
+		}
+
+		bool NameContains(const std::string& InName, const std::string& InPart)
+		{
+			std::string Name = InName;
+			std::string Part = InPart;
+			std::transform(Name.begin(), Name.end(), Name.begin(), [](const unsigned char InChar)
+				{ return static_cast<char>(std::tolower(InChar)); });
+			std::transform(Part.begin(), Part.end(), Part.begin(), [](const unsigned char InChar)
+				{ return static_cast<char>(std::tolower(InChar)); });
+			return Name.find(Part) != std::string::npos;
+		}
+
 		void AddCase(const LevelCase& InCase, const std::uint64_t InSlot)
 		{
+			// "--test-only=clash" keeps the level cases whose names contain the text.
+			static const std::string OnlyPart = ReadArgumentValue("--test-only=");
+			if (!OnlyPart.empty() && !NameContains(InCase.Name, OnlyPart))
+			{
+				return;
+			}
 			GState.Cases.PushBack(InCase);
 			GState.Cases.Back().Seed = LevelTestSeed + InSlot;
 		}
@@ -948,6 +982,16 @@ namespace tests
 			GState.RecordFolder = ReadRecordFolder();
 			GState.bRecordPassed = HasCommandLineFlag("--record-all");
 			auto Director = cocos2d::Director::getInstance();
+			// "--test-speed=<1..4>": the cases play in the engine's own frames at that speed (to watch them) instead of fixed steps.
+			const float WatchSpeed = std::clamp(static_cast<float>(std::atof(ReadArgumentValue("--test-speed=").c_str())), 0.0f, 4.0f);
+			if (WatchSpeed > 0.0f)
+			{
+				Director->getScheduler()->setTimeScale(WatchSpeed);
+				Director->getScheduler()->schedule([](float)
+					{ Step(); }, &GState.Token,
+					0.0f, CC_REPEAT_FOREVER, 0.0f, false, "LEVEL_TESTS");
+				return;
+			}
 			Director->getScheduler()->setTimeScale(0.0f);
 			GState.Stepper = Director->getEventDispatcher()->addCustomEventListener(cocos2d::Director::EVENT_AFTER_DRAW,
 				[](cocos2d::EventCustom*)
