@@ -124,6 +124,8 @@ private:
 	void OnPlayerKilled();
 	void UpdateAiDebug();
 	void UpdateCamera(float InDelta);
+	/** The cheat that lets the bot drive the player; a buff marks it on the player. */
+	void SetAutoAi(bool bInOn);
 	void Finish(bool bInWon, float InDelay);
 	void ShowResult(bool bInWon);
 

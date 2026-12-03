@@ -466,10 +466,6 @@ void GameScene::FinishInit()
 					if (InAction == model::InputAction::ToggleLightDebug)
 					{
 						BuildLightDebugPanel();
-					}
-					if (InAction == model::InputAction::ToggleInvulnerable && Player)
-					{
-						Player->SetCheatInvulnerable(!Player->IsCheatInvulnerable());
 					} });
 	}
 
@@ -1700,6 +1696,35 @@ void GameScene::HidePauseLayers()
 	}
 }
 
+void GameScene::SetAutoAi(const bool bInOn)
+{
+	constexpr std::string_view AutoAiBuffId = "cheat_auto_ai";
+	if (bInOn)
+	{
+		Bot.Reset(new PlayerBot());
+	}
+	else
+	{
+		Bot.Reset();
+	}
+	if (!Player)
+	{
+		return;
+	}
+	if (bInOn)
+	{
+		BuffDef Marker;
+		Marker.Id = FPersistentString{ AutoAiBuffId };
+		Marker.Duration = -1.0f;
+		Player->GetBuffs().Add(Marker);
+	}
+	else
+	{
+		Player->GetBuffs().Remove(AutoAiBuffId);
+	}
+	Player->RefreshStats();
+}
+
 void GameScene::ShowPauseMenu()
 {
 	HidePauseLayers();
@@ -1732,7 +1757,30 @@ void GameScene::ShowPauseMenu()
 				Leave();
 			} }
 	};
-	Bindings.Slots["extra_pause"] = ExtraPauseButtons;
+	TArray<std::pair<std::string, TFunction<void(), UiCallbackInlineSize>>> Extra = ExtraPauseButtons;
+	if constexpr (bHasDebugTools)
+	{
+		if (Player && !bTestRun)
+		{
+			// Cheats are buffs on the player; each press flips one and the pause menu is drawn again with the new state.
+			const auto Label = [](const char* const InName, const bool bInOn)
+			{
+				return std::string(InName) + (bInOn ? ": on" : ": off");
+			};
+			Extra.EmplaceBack(Label("Invulnerable", Player->IsCheatInvulnerable()), [this]()
+				{
+					if (Player)
+					{
+						Player->SetCheatInvulnerable(!Player->IsCheatInvulnerable());
+					}
+					ShowPauseMenu(); });
+			Extra.EmplaceBack(Label("Auto AI", Bot != nullptr), [this]()
+				{
+					SetAutoAi(!Bot);
+					ShowPauseMenu(); });
+		}
+	}
+	Bindings.Slots["extra_pause"] = Extra;
 	PauseOverlay = widgets::Overlay::CreateFromMenu(ids::menus::Pause, Bindings);
 	addChild(PauseOverlay, ZOverlay);
 	GameContext::Get<HoverManager>().PushModal(PauseOverlay);

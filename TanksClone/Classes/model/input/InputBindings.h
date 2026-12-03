@@ -54,7 +54,6 @@ enum class InputAction
 	ToggleAiDebug,
 	ToggleTileDebug,
 	ToggleLightDebug,
-	ToggleInvulnerable,
 	Count
 };
 
