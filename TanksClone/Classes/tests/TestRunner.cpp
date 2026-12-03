@@ -79,6 +79,7 @@ namespace tests
 		// the same at any frame rate (a window in the background gets ~20 FPS).
 		constexpr float FixedStep = 1.0f / 60.0f;
 		constexpr int MaxStepsPerFrame = 16;
+		constexpr float DefaultBackgroundSpeed = 120.0f;
 		constexpr auto StepBudget = std::chrono::milliseconds(12);
 		// With --record=<folder> a level case plays at video speed: two fixed steps per drawn frame (30 frames per second of game time).
 		constexpr int RecordStepsPerFrame = 2;
@@ -1011,7 +1012,9 @@ namespace tests
 			GState.bRecordPassed = HasCommandLineFlag("--record-all");
 			auto Director = cocos2d::Director::getInstance();
 			// "--test-speed=<1..4>": the cases play in the engine's own frames at that speed (to watch them) instead of fixed steps.
-			const float WatchSpeed = std::clamp(static_cast<float>(std::atof(ReadArgumentValue("--test-speed=").c_str())), 0.0f, 500.0f);
+			// A background run (no window to watch) plays as fast as it can by default.
+			const std::string SpeedText = ReadArgumentValue("--test-speed=");
+			const float WatchSpeed = std::clamp(SpeedText.empty() ? (HasCommandLineFlag("--background") ? DefaultBackgroundSpeed : 0.0f) : static_cast<float>(std::atof(SpeedText.c_str())), 0.0f, 500.0f);
 			GState.FastSpeed = WatchSpeed > 4.0f ? WatchSpeed : 0.0f;
 			if (WatchSpeed > 0.0f && WatchSpeed <= 4.0f)
 			{

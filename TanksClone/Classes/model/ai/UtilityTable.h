@@ -15,6 +15,7 @@ class UtilityInputs
 public:
 	void Set(std::string_view InName, float InValue);
 	float Get(std::string_view InName) const;
+	const TArray<std::pair<std::string, float>>& GetValues() const { return Values; }
 
 private:
 	TArray<std::pair<std::string, float>> Values;

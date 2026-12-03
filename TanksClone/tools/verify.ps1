@@ -4,6 +4,7 @@ param(
     [switch]$Reconfigure,
     [switch]$SkipFormat,
     [string]$ExtraArgs = "",
+    [switch]$FullVisuals,  # real sprites and effects; by default runs use plain size-only visuals (--headless-visuals)
     [switch]$Visible  # no --background: the window comes to the front, to watch a run
 )
 
@@ -115,7 +116,7 @@ try
 
     $testTimer = [System.Diagnostics.Stopwatch]::StartNew()
     $proc = Start-Process -FilePath $exePath `
-        -ArgumentList (@($testArg) + $(if ($Visible) { @() } else { @("--background") }) + @("--max-time=$MaxTime") + @($ExtraArgs -split " " | Where-Object { $_ })) `
+        -ArgumentList (@($testArg) + $(if ($Visible) { @() } else { @("--background") }) + @("--max-time=$MaxTime") + $(if ($FullVisuals) { @() } else { @("--headless-visuals") }) + @($ExtraArgs -split " " | Where-Object { $_ })) `
         -RedirectStandardOutput $logFile `
         -RedirectStandardError "$logFile.err" `
         -PassThru -Wait

@@ -368,3 +368,9 @@ TanksClone/build/
 # Normal map sources: regenerate with tools/gen_normal_maps.py
 TanksClone/art_n/
 TanksClone/art_hd_n/
+
+# AI tuning runs (tools/tune_run.py)
+/TanksClone/tune_traces/
+/TanksClone/tools/tune_last.json
+/TanksClone/bot_*.log
+/TanksClone/bot_*.jsonl

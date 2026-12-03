@@ -76,6 +76,8 @@ private:
 	ECommandType ChooseMoveWithoutEnemies(const Vehicle& InPlayer);
 	void GiveMove(Vehicle& InPlayer, ECommandType InMove);
 	void Note(const std::string& InLine);
+	void Trace(const char* InKind, const model::UtilityTable& InTable, const model::UtilityInputs& InInputs, const std::string& InChosen, const Vehicle& InPlayer);
+	std::string FileStem();
 	void RecordThought(const Vehicle& InPlayer, const model::Vec2f* InEnemy, ECommandType InMove);
 
 	void UpdateSimple(Vehicle& InPlayer, float InDelta);
@@ -117,5 +119,9 @@ private:
 	std::string LastNote;
 	int LastNoteCount = 0;
 	std::FILE* LogFile = nullptr;
+	std::FILE* TraceFile = nullptr;
+	std::string Stem;
+	std::string LastTraceKey;
+	float LastTraceClock = -10.0f;
 };
 } // namespace game

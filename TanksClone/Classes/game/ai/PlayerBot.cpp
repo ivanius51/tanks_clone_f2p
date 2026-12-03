@@ -73,6 +73,10 @@ PlayerBot::PlayerBot()
 
 PlayerBot::~PlayerBot()
 {
+	if (TraceFile)
+	{
+		std::fclose(TraceFile);
+	}
 	if (LogFile)
 	{
 		std::fclose(LogFile);
@@ -249,6 +253,7 @@ void PlayerBot::FireAndUse(Vehicle& InPlayer, const float InDelta)
 	Inputs.Set("enemy_clear", Enemy && !AiQueries::IsShieldedAhead(InPlayer, Delta.Length()) ? 1.0f : 0.0f);
 
 	const std::string Decided = DecisionTable.Choose(Inputs, WallDecision, WallStickiness);
+	Trace("fire", DecisionTable, Inputs, Decided, InPlayer);
 	const bool bDecisionChanged = Decided != WallDecision;
 	WallDecision = Decided;
 	if (Debug.bEnabled && (Inputs.Get("wall_ahead") > 0.0f || Decided == "shoot_enemy") && (bDecisionChanged || Clock - LastWallNote > WallNoteInterval))
@@ -336,15 +341,65 @@ void PlayerBot::SetDebug(const bool bInEnabled)
 	}
 }
 
+std::string PlayerBot::FileStem()
+{
+	if (Stem.empty())
+	{
+		static int Counter = 0;
+		const std::time_t Now = std::time(nullptr);
+		char Name[32];
+		std::strftime(Name, sizeof(Name), "bot_%Y%m%d_%H%M%S", std::localtime(&Now));
+		Stem = std::string(Name) + "_" + std::to_string(++Counter);
+	}
+	return Stem;
+}
+
+// One JSON line per decision (the choice changed, or a second went by): the situation, every action's score and what was chosen, for tuning the tables from a run.
+void PlayerBot::Trace(const char* const InKind, const model::UtilityTable& InTable, const model::UtilityInputs& InInputs, const std::string& InChosen, const Vehicle& InPlayer)
+{
+	if (!Debug.bEnabled)
+	{
+		return;
+	}
+	const std::string Key = std::string(InKind) + ":" + InChosen;
+	if (Key == LastTraceKey && Clock - LastTraceClock < 1.0f)
+	{
+		return;
+	}
+	LastTraceKey = Key;
+	LastTraceClock = Clock;
+	if (!TraceFile)
+	{
+		TraceFile = std::fopen((FileStem() + ".jsonl").c_str(), "w");
+	}
+	if (!TraceFile)
+	{
+		return;
+	}
+	std::fprintf(TraceFile, "{\"t\":%.2f,\"kind\":\"%s\",\"chosen\":\"%s\",\"pos\":[%.0f,%.0f],\"hp\":%d,\"blocked\":%d,\"inputs\":{", Clock, InKind, InChosen.c_str(), InPlayer.GetPosition().X, InPlayer.GetPosition().Y, InPlayer.GetHealth(), InPlayer.IsBlocked() ? 1 : 0);
+	bool bFirst = true;
+	for (const auto& Entry : InInputs.GetValues())
+	{
+		std::fprintf(TraceFile, "%s\"%s\":%.2f", bFirst ? "" : ",", Entry.first.c_str(), Entry.second);
+		bFirst = false;
+	}
+	std::fprintf(TraceFile, "},\"scores\":{");
+	bFirst = true;
+	for (const model::UtilityScore& Score : InTable.Score(InInputs))
+	{
+		std::fprintf(TraceFile, "%s\"%s\":%s", bFirst ? "" : ",", Score.Id.c_str(), Score.bAllowed ? std::to_string(Score.Score).c_str() : "null");
+		bFirst = false;
+	}
+	std::fprintf(TraceFile, "}}\n");
+	std::fflush(TraceFile);
+}
+
 void PlayerBot::Note(const std::string& InLine)
 {
 	// The file keeps every decision of the fight with a wall-clock stamp; the screen keeps the last few, a repeat only raises a counter.
 	if (!LogFile)
 	{
-		const std::time_t Now = std::time(nullptr);
-		char Name[48];
-		std::strftime(Name, sizeof(Name), "bot_%Y%m%d_%H%M%S.log", std::localtime(&Now));
-		LogFile = std::fopen(Name, "w");
+		LogFile = std::fopen((FileStem() + ".log").c_str(), "w");
 	}
 	const std::time_t Now = std::time(nullptr);
 	char Wall[16];
@@ -464,6 +519,7 @@ ECommandType PlayerBot::ChooseMoveWithoutEnemies(const Vehicle& InPlayer)
 	Inputs.Set("at_home", bAtHome ? 1.0f : 0.0f);
 	Inputs.Set("blocked", InPlayer.IsBlocked() ? 1.0f : 0.0f);
 	MoveDecision = MoveTable.Choose(Inputs, MoveDecision, MoveStickiness);
+	Trace("move", MoveTable, Inputs, MoveDecision, InPlayer);
 	return MoveDecision == "retreat" ? ECommandType::MoveBack : ECommandType::Stop;
 }
 
