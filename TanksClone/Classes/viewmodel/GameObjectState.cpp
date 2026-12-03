@@ -331,6 +331,14 @@ void GameObjectState::SetVisualVisible(const bool bInVisible) const
 	}
 }
 
+void GameObjectState::SetCulled(const bool bInCulled) const
+{
+	if (Visual)
+	{
+		Visual->SetCulled(bInCulled);
+	}
+}
+
 bool GameObjectState::HasVisualParent() const
 {
 	return Visual && Visual->HasParent();

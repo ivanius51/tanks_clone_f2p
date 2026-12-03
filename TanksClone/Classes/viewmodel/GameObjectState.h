@@ -71,6 +71,8 @@ public:
 	model::Vec2f GetVisualScreenPoint(const model::Vec2f& InPoint) const;
 	void SetVisualAnimationSpeed(std::string_view InLayer, float InSpeed) const;
 	void SetVisualVisible(bool bInVisible) const;
+	/** Hidden by the camera while it does not see the object; state and simulation go on. */
+	void SetCulled(bool bInCulled) const;
 	void PlayEffect(std::string_view InEffectId, const model::Vec2f& InPosition, const model::Vec2f& InShotDirection = model::Vec2f(), const model::EffectStyle& InStyle = model::EffectStyle()) const;
 	void PlayExplosion(const model::Vec2f& InPosition, bool bInBig) const;
 	void PlayRepairPulse(const model::Vec2f& InPosition) const;

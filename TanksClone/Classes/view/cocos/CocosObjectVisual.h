@@ -28,6 +28,7 @@ public:
 	void SetRotation(float InRotation) override;
 	float GetRotation() const override;
 	void SetVisible(bool bInVisible) override;
+	void SetCulled(bool bInCulled) override;
 	model::Vec2f GetSize() const override;
 	model::Vec2f GetScale() const override;
 	model::Vec2f GetScreenPoint(const model::Vec2f& InPoint) const override;
@@ -48,6 +49,8 @@ public:
 
 private:
 	cocos2d::Node* Node = nullptr;
+	bool bWantedVisible = true;
+	bool bCulled = false;
 	VehicleView Vehicle;
 	TFunction<void()> OnDetached;
 };

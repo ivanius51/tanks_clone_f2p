@@ -119,6 +119,7 @@ private:
 	void SpawnCrate(const cocos2d::Vec2& InPosition, std::string_view InContents);
 	void SpawnSplitParts(const Vehicle& InEnemy);
 	void UpdateDroneBays(float InDelta);
+	void CullObjects(const model::RectF& InView);
 
 	/** A dead carrier's bay: it launches its parts one after another from behind the wreck, the next only when the previous has driven clear. */
 	struct DroneBay

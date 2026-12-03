@@ -134,6 +134,7 @@ namespace
 	constexpr float AiDebugPanelX = 0.01f;
 	constexpr float AiDebugPanelY = 0.8f;
 	constexpr float AiBotPanelY = 0.45f;
+	constexpr float CullMarginTiles = 2.0f;
 	constexpr int ZHud = 50;
 	constexpr int ZOverlay = 100;
 
@@ -1278,6 +1279,25 @@ void GameScene::UpdateCamera(const float InDelta)
 	PlayArea->setScale(Scale);
 	PlayArea->setPosition(ViewLeft + Offset.X, Offset.Y);
 	PlayClip->setClippingEnabled(true);
+	CullObjects(model::MapCamera::ComputeWorldView(Offset, Scale, ViewSize));
+}
+
+void GameScene::CullObjects(const model::RectF& InView)
+{
+	// A margin keeps shadows, bullets and effects that reach into the view from being cut off.
+	const float Margin = TileSize * CullMarginTiles;
+	const model::RectF View(InView.Origin.X - Margin, InView.Origin.Y - Margin, InView.Size.X + Margin * 2.0f, InView.Size.Y + Margin * 2.0f);
+	GameContext::Get<ObjectsFactory>().ForEachObject(EObjectType::Undefined, [&View](const FGameObjectHandle& InObject)
+		{
+		if (!InObject || InObject->IsDestroying() || !InObject->GetVisual())
+		{
+			return;
+		}
+		const model::Vec2f Position = InObject->GetPosition();
+		const model::Vec2f Half = InObject->GetVisualSize() * InObject->GetVisualScale().X * 0.5f;
+		const bool bSeen = Position.X + Half.X >= View.Origin.X && Position.X - Half.X <= View.Origin.X + View.Size.X
+			&& Position.Y + Half.Y >= View.Origin.Y && Position.Y - Half.Y <= View.Origin.Y + View.Size.Y;
+		InObject->SetCulled(!bSeen); });
 }
 
 void GameScene::UpdateAiDebug()

@@ -20,6 +20,8 @@ public:
 	virtual void SetRotation(float InRotation) = 0;
 	virtual float GetRotation() const = 0;
 	virtual void SetVisible(bool bInVisible) = 0;
+	/** Hides the visual while the camera does not see it; it comes back as it was. A visual may ignore this. */
+	virtual void SetCulled(bool) {}
 	/** Size of the visible content in pixels before scaling. */
 	virtual model::Vec2f GetSize() const = 0;
 	virtual model::Vec2f GetScale() const = 0;

@@ -83,9 +83,25 @@ float CocosObjectVisual::GetRotation() const
 
 void CocosObjectVisual::SetVisible(const bool bInVisible)
 {
+	bWantedVisible = bInVisible;
 	if (Node)
 	{
-		Node->setVisible(bInVisible);
+		Node->setVisible(bInVisible && !bCulled);
+	}
+}
+
+void CocosObjectVisual::SetCulled(const bool bInCulled)
+{
+	if (bCulled == bInCulled)
+	{
+		return;
+	}
+	bCulled = bInCulled;
+	if (Node)
+	{
+		// Leaving the view remembers what the node showed; coming back restores it (others may have toggled it meanwhile).
+		bWantedVisible = bInCulled ? Node->isVisible() : bWantedVisible;
+		Node->setVisible(bWantedVisible && !bCulled);
 	}
 }
 

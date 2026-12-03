@@ -19,6 +19,8 @@ public:
 
 	static float ComputeFitScale(const Vec2f& InMapSize, const Vec2f& InViewSize);
 
+	/** The part of the map the view shows: the map points whose scaled position falls inside the view. */
+	static RectF ComputeWorldView(const Vec2f& InOffset, float InScale, const Vec2f& InViewSize);
 	static Vec2f ComputeOffset(const Vec2f& InFocus, float InScale, const Vec2f& InMapSize, const Vec2f& InViewSize);
 
 private:

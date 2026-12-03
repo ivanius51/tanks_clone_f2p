@@ -30,6 +30,12 @@ float MapCamera::ComputeFitScale(const Vec2f& InMapSize, const Vec2f& InViewSize
 	return std::min(InViewSize.X / InMapSize.X, InViewSize.Y / InMapSize.Y);
 }
 
+RectF MapCamera::ComputeWorldView(const Vec2f& InOffset, const float InScale, const Vec2f& InViewSize)
+{
+	const float Scale = InScale > 0.0f ? InScale : 1.0f;
+	return RectF(-InOffset.X / Scale, -InOffset.Y / Scale, InViewSize.X / Scale, InViewSize.Y / Scale);
+}
+
 Vec2f MapCamera::ComputeOffset(const Vec2f& InFocus, const float InScale, const Vec2f& InMapSize, const Vec2f& InViewSize)
 {
 	return { ComputeAxisOffset(InFocus.X, InScale, InMapSize.X, InViewSize.X), ComputeAxisOffset(InFocus.Y, InScale, InMapSize.Y, InViewSize.Y) };

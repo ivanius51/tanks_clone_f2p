@@ -243,7 +243,9 @@ void AddMovementHeadlessTests(TestSuite& InSuite)
 						const Vec2f Corner = MapCamera::ComputeOffset({ 0.0f, 0.0f }, 1.0f, Map, View);
 						InContext.Expect(Corner.X == 0.0f && Corner.Y == 0.0f, "and stops at the top-left edge");
 						const Vec2f Far = MapCamera::ComputeOffset({ 1000.0f, 800.0f }, 1.0f, Map, View);
-						InContext.Expect(Far.X == -500.0f && Far.Y == -400.0f, "and at the bottom-right edge"); });
+						InContext.Expect(Far.X == -500.0f && Far.Y == -400.0f, "and at the bottom-right edge");
+						const model::RectF Seen = MapCamera::ComputeWorldView({ -250.0f, -200.0f }, 2.0f, { 400.0f, 300.0f });
+						InContext.Expect(Seen.Origin.X == 125.0f && Seen.Origin.Y == 100.0f && Seen.Size.X == 200.0f && Seen.Size.Y == 150.0f, "the view of a zoomed camera is the map part that lands inside the screen, so the rest is not drawn"); });
 
 	InSuite.Add("Display: the display settings survive saving and loading the profile", [](TestContext& InContext)
 		{
