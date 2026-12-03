@@ -156,6 +156,11 @@ bool PhysicsObject::SweepHit(const model::Vec2f& InFrom, const model::Vec2f& InT
 	return GameContext::Get<PhysicsManager>().GetWorld().SweepBody(Physics.GetBodyId(), InFrom, InTo, InHalf, OutFraction);
 }
 
+bool PhysicsObject::IsAreaFree(const model::RectF& InRect) const
+{
+	return !FindBlocker(InRect);
+}
+
 PhysicsObject* PhysicsObject::FindBlocker(const model::RectF& InRect) const
 {
 	FPhysicsHandle Found = GameContext::Get<ObjectsFactory>().FindObjectIf<PhysicsObject>([this, &InRect](PhysicsObject& InObject)

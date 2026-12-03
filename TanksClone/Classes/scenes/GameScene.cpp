@@ -1507,6 +1507,18 @@ void GameScene::SpawnBeside(const Vehicle& InEnemy, const std::string_view InCon
 			continue;
 		}
 		Part->SetBounds(view::cocos::FromCocos(Playfield));
+		// Born beside a wall or a wreck, a part would be stuck in it: it comes out of the wreck backwards, like a drone leaving its carrier.
+		const model::Vec2f Born = Part->GetPosition();
+		const model::Vec2f Back(-InEnemy.GetDirection().X, -InEnemy.GetDirection().Y);
+		constexpr float BackStep = 0.5f;
+		constexpr int BackSteps = 6;
+		for (int Step = 0; Step <= BackSteps && !Part->IsAreaFree(Part->GetCollisionRectAt(Born + Back * (TileSize * BackStep * Step))); ++Step)
+		{
+			if (Step < BackSteps)
+			{
+				Part->SetPosition(Born + Back * (TileSize * BackStep * (Step + 1)));
+			}
+		}
 		Part->TurnTo(model::TurnState::Normalize(InEnemy.GetRotation()));
 		SetUpEnemy(*Part, false);
 	}

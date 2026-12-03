@@ -21,6 +21,8 @@ namespace
 	// Centring in a path cell is fine work: a frame step of a fast tank is a few pixels, a full think interval is dozens.
 	constexpr float PathThinkInterval = 0.04f;
 	constexpr int MaxHoldThinks = 16;
+	constexpr float WallWaitTime = 1.5f;
+	constexpr float ThreatTiles = 4.0f;
 	constexpr float StuckEscapeAfter = 2.5f;
 	constexpr float StuckEscapeDuration = 0.7f;
 	constexpr int HoldBreakThinks = 6;
@@ -107,7 +109,13 @@ void PlayerBot::Update(const float InDelta)
 
 	// Something in the way (a brick wall, a wreck, a tank): shoot it. Unbreakable stone is left alone, the path goes around it.
 	// A tank slides along a corner without ever being "blocked", so what stands right ahead is shot too.
-	const bool bSomethingAhead = Player->IsBlocked() || AiQueries::FindBreakableAhead(*Player, TileSize * 1.5f);
+	// A wall is not shot at leisure: whatever stands there may be gone in a moment (shot by the enemy, moved off). It is cleared when the way stays shut,
+	// when an enemy is close (cover, or a way out) or when something other than a wall is in the way.
+	WallWaitSeconds = Player->IsBlocked() ? WallWaitSeconds + InDelta : 0.0f;
+	const Vehicle* const Nearest = AiQueries::FindNearestEnemy(Player->GetPosition());
+	const bool bThreatened = Nearest && Nearest->GetPosition().DistanceTo(Player->GetPosition()) < TileSize * ThreatTiles;
+	const bool bWallAhead = Player->IsBlocked() || AiQueries::FindBreakableAhead(*Player, TileSize * 1.5f);
+	const bool bSomethingAhead = bWallAhead && (bThreatened || WallWaitSeconds > WallWaitTime);
 	if (bSomethingAhead && !AiQueries::IsShieldedAhead(*Player, TileSize * 2.0f))
 	{
 		if (Debug.bEnabled && Player->GetReloadRemaining() <= 0.0f)

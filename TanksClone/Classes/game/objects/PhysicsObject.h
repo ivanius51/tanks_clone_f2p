@@ -31,6 +31,9 @@ public:
 	bool IsCollidedTo(const GameObject* InOther) const;
 	bool IsCollidedTo(const FGameObjectHandle& InOther) const;
 
+	/** Nothing solid but this object overlaps the rect. */
+	bool IsAreaFree(const model::RectF& InRect) const;
+
 	virtual bool Blocks(const model::RectF& InRect) const;
 	virtual bool SweepHit(const model::Vec2f& InFrom, const model::Vec2f& InTo, const model::Vec2f& InHalf, float& OutFraction) const;
 

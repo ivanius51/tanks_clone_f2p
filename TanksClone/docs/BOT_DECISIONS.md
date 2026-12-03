@@ -1,0 +1,27 @@
+# Player bot (auto AI) decisions
+
+Code: `Classes/game/ai/PlayerBot.cpp` (decisions), `AiQueries.cpp` (path grid, path, "what is ahead"). Watch it live with F4; every decision also goes to `bot_<date>_<time>.log` next to the exe.
+
+## Every frame (`Update`)
+| Situation | Action |
+|---|---|
+| no movement for 2.5 s | random move for 0.7 s (`ESCAPE`) |
+| wall ahead and (enemy within 4 tiles or blocked for 1.5 s) and no stone shielding it | shoot |
+| wall ahead, none of that | wait: the wall may be shot away by the enemy or the enemy may move |
+| enemy lined up in front, not behind stone | shoot; enemy within 2 tiles and nearly in line is shot too |
+| enemy within ability range | use the secondary ability |
+
+## Every think (0.25 s; 0.04 s while following a path)
+| Situation | Move |
+|---|---|
+| blocked | path (walls it may break cost 4 cells) or random |
+| not lined up with the enemy | along the minor axis; after going round stone, keep to the path |
+| lined up but stone between | follow the path round it |
+| lined up, facing, within hold distance | stop; after ~4 s of holding, step sideways for ~1.5 s |
+| lined up | move straight towards the enemy |
+| no enemies | back to the home row |
+
+Path steps first centre the tank in its cell (8 px to start, 2.5 px to finish), otherwise its side catches the next wall.
+
+## Not done yet
+Leading a moving enemy (move one tile ahead, turn, shoot), waiting instead of turning for 4-5 s, shooting walls for cover only when something can hit the bot's back.
