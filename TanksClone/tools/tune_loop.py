@@ -82,6 +82,42 @@ def log_excerpt(run, limit=6000):
     return "\n".join(keep)[:limit]
 
 
+def decision_digest(run):
+    """Counts from the decision trace, so a small model does not have to read raw logs: how often each action won,
+    how close the runner-up was, and how much of the time the bot stood still."""
+    traces = [f for f in run.get("files", []) if f.endswith(".jsonl")]
+    if not traces:
+        return ""
+    from collections import Counter, defaultdict
+    wins, close, margins, still = defaultdict(Counter), defaultdict(Counter), defaultdict(list), 0
+    lines = max((LAB.cwd / f for f in traces), key=lambda f: f.stat().st_size).read_text(encoding="utf-8", errors="replace").splitlines()
+    for line in lines:
+        try:
+            row = json.loads(line)
+        except ValueError:
+            continue
+        kind, chosen = row.get("kind"), row.get("chosen")
+        wins[kind][chosen] += 1
+        scores = sorted(((v, k) for k, v in row.get("scores", {}).items() if v is not None), reverse=True)
+        if len(scores) > 1:
+            gap = scores[0][0] - scores[1][0]
+            margins[kind].append(gap)
+            if gap < 0.25:
+                close[kind][f"{scores[0][1]} over {scores[1][1]}"] += 1
+        if kind == "move" and row.get("inputs", {}).get("still_seconds", 0) > 1.5:
+            still += 1
+    text = ""
+    for kind in wins:
+        total = sum(wins[kind].values())
+        share = ", ".join(f"{a} {100 * n // total}%" for a, n in wins[kind].most_common())
+        text += f"- {kind} decisions ({total}): chosen {share}.\n"
+        if close[kind]:
+            text += f"  close calls (winner beat runner-up by < 0.25): " + ", ".join(f"{k} x{n}" for k, n in close[kind].most_common(5)) + "\n"
+    moves = sum(wins["move"].values()) or 1
+    text += f"- the bot stood still (> 1.5 s) in {100 * still // moves}% of its move decisions.\n"
+    return text
+
+
 def build_prompt(target, guards, results, history, number=1, total=1):
     rules = (ROOT / "docs/AI_TUNING.md").read_text(encoding="utf-8").split("## The trace")[0]
     catalog = json.loads((AI / "utility_catalog.json").read_text(encoding="utf-8"))
@@ -93,6 +129,7 @@ def build_prompt(target, guards, results, history, number=1, total=1):
         f'{i + 1}. [{h.get("model", "?")}] {h["edits"]} -> {h["verdict"]} ({h["effect"]})' for i, h in enumerate(history[-12:]))
     flat = [h for h in history if h["verdict"] == "undone"]
     same = sum(1 for h in flat if h.get("no_change"))
+    tried = "; ".join(sorted({str(h["edits"]) for h in flat if isinstance(h["edits"], list)})) or "nothing"
     loop = f"""## How this loop works (read this)
 You are attempt {number} of {total}. After your answer a program applies your edits to the tables, plays the target level and the guard levels with the bot (exact, repeatable runs), and compares with the current results. Better target and no worse guard = KEPT (the tables keep it and you build on it). Otherwise = UNDONE (the tables go back as they were, so the tables shown are always the best known). Your next prompt then shows that outcome in the history.
 Winning is the only goal: more kills and a faster win count as better, a changed number that gives the identical result counts as nothing. {same} of your undone attempts changed the result by exactly nothing: that means those actions never decide anything in this level, so do not touch them again. Change something else: look at which action actually WINS in the log (the decision column), and change the weights of THAT action or of the action that should win instead (raise its weight, or lower the weight of the one that wins wrongly). Small steps of 0.3-1.0 are enough; do not repeat any edit from the history, not even with a slightly different number.
@@ -109,11 +146,14 @@ Winning is the only goal: more kills and a faster win count as better, a changed
 ## History of your previous attempts (kept = the tables now contain it; undone = it made things worse and was removed)
 {past}
 
+## Decision summary of the target level (counted from the trace; close calls are the easiest decisions to flip with a small weight change)
+{decision_digest(results[target])}
 ## Evidence from the target level's log (columns: game seconds, decision; "ahead breakable Npx" = a brick wall N px ahead, 64 px = a tile)
 {log_excerpt(results[target])}
 
 ## Your answer
-Do not repeat an undone change. Reply with ONLY one JSON object, no other text:
+Do not repeat an undone change. Already tried and undone (forbidden): {tried}
+Reply with ONLY one JSON object, no other text:
 {{"file":"<one of the four table files>","edits":[{{"action":"<action id>","input":"<consideration input name, or null to change the action bias>","field":"weight|bias|min|max|gate","new":<number, or true/false for gate>}}],"reason":"<2-3 sentences citing the evidence>"}}
 At most 3 edits, all in one file, only names that exist in that table. Numbers follow the limits in the rules.
 """

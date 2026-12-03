@@ -570,6 +570,7 @@ ECommandType PlayerBot::ChooseMoveTowards(const Vehicle& InPlayer, const model::
 	Inputs.Set("path_len", static_cast<float>(Followed.Size()));
 	Inputs.Set("still_seconds", StillSeconds);
 	Inputs.Set("wander_seconds", Clock - AnchorSince);
+	Trace("move", MoveTable, Inputs, MoveDecision, InPlayer);
 	if (Debug.bEnabled)
 	{
 		MoveWhy = MoveTable.Explain(Inputs);
