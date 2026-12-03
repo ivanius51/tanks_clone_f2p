@@ -168,8 +168,8 @@ FGameObjectHandle ObjectsFactory::Create(const EObjectType InType, const model::
 	}
 
 	// Every object is built without a view; the node of its config becomes the view here.
-	Object->SetVisualNode(CurrentVisualNode);
 	Object->Configure(InData);
+	Object->SetVisualNode(CurrentVisualNode);
 	view::cocos::AttachGroundShadow(InData, ParseNodeType(*NodeType), *CurrentVisualNode);
 
 	if (const model::JsonValue* const Name = InData.Find("name"))
