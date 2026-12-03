@@ -19,6 +19,8 @@ public:
 	static void Attach(cocos2d::Sprite& InCaster, model::DepthCaster InKind);
 	static cocos2d::Sprite* Find(const cocos2d::Node& InCaster);
 	static constexpr const char* NodeName = "ground_shadow";
+	/** A sprite shadow falls this share of the light's full length: a low sun would cut it loose from its caster. */
+	static constexpr float LengthShare = 0.5f;
 
 private:
 	static void Refresh(cocos2d::Sprite& InShadow, model::DepthCaster InKind, float InGroundScale);
