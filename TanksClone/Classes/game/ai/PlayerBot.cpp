@@ -258,9 +258,9 @@ void PlayerBot::FireAndUse(Vehicle& InPlayer, const float InDelta)
 		std::snprintf(Numbers, sizeof(Numbers), "enemy %.1f tiles, blocked %.1f s%s", Inputs.Get("enemy_tiles"), Inputs.Get("blocked_seconds"), Inputs.Get("not_shielded") > 0.0f ? "" : ", shielded");
 		Note(std::string("fire: ") + DecisionTable.Explain(Inputs) + " (" + Numbers + ")");
 	}
-	if (Decided == "shoot_wall" || Decided == "shoot_enemy")
+	if ((Decided == "shoot_wall" || Decided == "shoot_enemy") && InPlayer.Shoot())
 	{
-		InPlayer.Shoot();
+		++ShotsFired;
 	}
 	if (AbilityTable.Choose(Inputs) == "use_ability")
 	{

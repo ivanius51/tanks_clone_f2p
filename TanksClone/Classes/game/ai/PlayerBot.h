@@ -46,6 +46,7 @@ public:
 
 	void Update(float InDelta);
 	bool HasUsedFreeWeapon() const;
+	int GetShotsFired() const { return ShotsFired; }
 	ECommandType GetLastMove() const;
 	const PlayerBotSettings& GetSettings() const;
 	void SetSettings(const PlayerBotSettings& InSettings);
@@ -81,6 +82,7 @@ private:
 
 	EBotMode Mode = EBotMode::Smart;
 	float SimpleTimer = 0.0f;
+	int ShotsFired = 0;
 	bool bPatrolRight = false;
 	PlayerBotSettings Settings;
 	model::UtilityTable DecisionTable;
