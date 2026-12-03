@@ -82,6 +82,11 @@ void PlayerBot::Update(const float InDelta)
 		return;
 	}
 
+	if (Mode != EBotMode::Smart)
+	{
+		UpdateSimple(*Player, InDelta);
+		return;
+	}
 	ChooseWeapon(*Player);
 	Clock += InDelta;
 	const model::Vec2f Moved = Player->GetPosition() - LastPosition;
@@ -118,6 +123,39 @@ void PlayerBot::Update(const float InDelta)
 	// A wall is not shot at leisure: whatever stands there may be gone in a moment (shot by the enemy, moved off). It is cleared when the way stays shut,
 	// when an enemy is close (cover, or a way out) or when something other than a wall is in the way.
 	FireAndUse(*Player, InDelta);
+}
+
+void PlayerBot::SetMode(const EBotMode InMode)
+{
+	Mode = InMode;
+	SimpleTimer = 0.0f;
+}
+
+void PlayerBot::UpdateSimple(Vehicle& InPlayer, const float InDelta)
+{
+	constexpr float PatrolSeconds = 2.0f;
+	constexpr float RushThinkSeconds = 0.3f;
+	SimpleTimer -= InDelta;
+	if (Mode == EBotMode::Patrol)
+	{
+		if (SimpleTimer <= 0.0f || InPlayer.IsBlocked())
+		{
+			bPatrolRight = !bPatrolRight;
+			GiveMove(InPlayer, bPatrolRight ? ECommandType::MoveRight : ECommandType::MoveLeft);
+			SimpleTimer = PatrolSeconds;
+		}
+		return;
+	}
+	if (SimpleTimer <= 0.0f)
+	{
+		const Vehicle* const Enemy = AiQueries::FindNearestEnemy(InPlayer.GetPosition());
+		if (Enemy)
+		{
+			GiveMove(InPlayer, AiQueries::MoveAlongMajorAxis(Enemy->GetPosition() - InPlayer.GetPosition()));
+		}
+		SimpleTimer = RushThinkSeconds;
+	}
+	InPlayer.Shoot();
 }
 
 void PlayerBot::FireAndUse(Vehicle& InPlayer, const float InDelta)

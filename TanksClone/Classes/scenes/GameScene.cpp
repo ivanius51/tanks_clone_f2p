@@ -213,6 +213,14 @@ const EnemySpawner* GameScene::GetSpawner() const
 	return Spawner.Get();
 }
 
+void GameScene::SetBotMode(const EBotMode InMode)
+{
+	if (Bot)
+	{
+		Bot->SetMode(InMode);
+	}
+}
+
 const PlayerBot* GameScene::GetBot() const
 {
 	return Bot.Get();

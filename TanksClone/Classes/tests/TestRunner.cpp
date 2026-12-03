@@ -479,6 +479,23 @@ namespace tests
 			std::_Exit(GState.Failed == 0 ? 0 : 1);
 		}
 
+		// --bot=patrol (drives left and right, never fires) or --bot=rush (straight at the enemy, always firing); the default is the smart bot.
+		EBotMode ReadBotMode()
+		{
+#if (CC_TARGET_PLATFORM == CC_PLATFORM_WIN32)
+			const std::string_view Line(GetCommandLineA());
+			if (Line.find("--bot=patrol") != std::string_view::npos)
+			{
+				return EBotMode::Patrol;
+			}
+			if (Line.find("--bot=rush") != std::string_view::npos)
+			{
+				return EBotMode::Rush;
+			}
+#endif
+			return EBotMode::Smart;
+		}
+
 		int ReadMaxRunSeconds()
 		{
 			constexpr std::string_view Key = "--max-time=";
@@ -860,6 +877,7 @@ namespace tests
 					return;
 				}
 
+				RunScene->SetBotMode(ReadBotMode());
 				GState.CurrentScene = RunScene;
 				GState.bFinished = false;
 				GState.bCrossed = false;

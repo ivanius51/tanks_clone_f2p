@@ -73,6 +73,7 @@ public:
 	const model::GameSession& GetSession() const;
 	const EnemySpawner* GetSpawner() const;
 	const PlayerBot* GetBot() const;
+	void SetBotMode(EBotMode InMode);
 	TFunction<void(bool), UiCallbackInlineSize> OnFinished;
 
 	void onEnterTransitionDidFinish() override;

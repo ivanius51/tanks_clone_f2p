@@ -24,6 +24,14 @@ namespace game
 {
 class Vehicle;
 
+/** Smart: the full decision tables. Patrol: drives left and right, never fires (a target dummy for enemy tests). Rush: drives straight at the nearest enemy and fires without pause. */
+enum class EBotMode
+{
+	Smart,
+	Patrol,
+	Rush
+};
+
 /**
  * A stand-in for the human player, used by the automatic level tests. Every frame it drives the player's tank
  * through the same commands a human would give: it heads for the nearest enemy, lines up with it, fires,
@@ -52,6 +60,7 @@ public:
 		TArray<std::string> Log;
 		std::string Summary;
 	};
+	void SetMode(EBotMode InMode);
 	void SetDebug(bool bInEnabled);
 	const DebugInfo& GetDebug() const { return Debug; }
 
@@ -66,6 +75,11 @@ private:
 	void Note(const std::string& InLine);
 	void RecordThought(const Vehicle& InPlayer, const model::Vec2f* InEnemy, ECommandType InMove);
 
+	void UpdateSimple(Vehicle& InPlayer, float InDelta);
+
+	EBotMode Mode = EBotMode::Smart;
+	float SimpleTimer = 0.0f;
+	bool bPatrolRight = false;
 	PlayerBotSettings Settings;
 	model::UtilityTable DecisionTable;
 	std::string WallDecision;
