@@ -107,6 +107,7 @@ namespace configs
 	inline constexpr model::ResourceId PlayerBotUtility{ "cfg.ai.player_bot_utility" };
 	inline constexpr model::ResourceId PlayerBotAbility{ "cfg.ai.player_bot_ability" };
 	inline constexpr model::ResourceId PlayerBotWeapon{ "cfg.ai.player_bot_weapon" };
+	inline constexpr model::ResourceId EnemyTactics{ "cfg.ai.enemy_tactics" };
 	inline constexpr model::ResourceId PlayerBotMove{ "cfg.ai.player_bot_move" };
 	/** Names the actions and inputs the decision tables know; only the table editor reads it. */
 	inline constexpr model::ResourceId UtilityCatalog{ "cfg.ai.utility_catalog" };
@@ -125,9 +126,9 @@ namespace configs
 	inline constexpr model::ResourceId UpgradeTree{ "cfg.upgrade_tree" };
 	inline constexpr model::ResourceId BuffIcons{ "cfg.buff_icons" };
 
-	inline constexpr std::array<model::ResourceId, 54> All = {
+	inline constexpr std::array<model::ResourceId, 55> All = {
 		PlayerTank, Bullet, BonusAmmo, BonusRepair, Upgrades, Achievements, DeathPenalty, TileMerge, RenderLayers, Difficulty, Drops, WallBrick, WallStone, WallWood, WallBase, TankLook, Effects, Input, SideHits, Crate, FuelBarrel, TankWreck, LevelMine, LevelWreck, Music, LevelLegend, Campaign,
-		Buffs, Display, Background, Credits, TankAi, PlayerBot, PlayerBotUtility, PlayerBotMove, PlayerBotAbility, PlayerBotWeapon, UtilityCatalog, EditorPalette, Languages,
+		Buffs, Display, Background, Credits, TankAi, PlayerBot, PlayerBotUtility, PlayerBotMove, EnemyTactics, PlayerBotAbility, PlayerBotWeapon, UtilityCatalog, EditorPalette, Languages,
 		LayoutWidgets, UiMenu, UiHud, UiEditor, UiSplash, Galleries, TankStates,
 		SideHitSparks, TankCorpse, MusicRules, UpgradeTree, BuffIcons, DepthLook, LightEditor
 	};

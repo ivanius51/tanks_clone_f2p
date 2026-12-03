@@ -29,3 +29,14 @@ Leading a moving enemy (move one tile ahead, turn, shoot), waiting instead of tu
 ## Utility table (first slice)
 `model::UtilityTable` (`Classes/model/ai/UtilityTable.*`, pure model) scores actions from named inputs: score = bias + sum(weight * curve(input)); a `gate` consideration removes the action when its share is 0; the best allowed action wins, the current one gets a stickiness bonus. It is edited as JSON (`Resources/configs/balance/ai/player_bot_utility.json`) and saved with `ToJson`.
 Used so far: the bot's "shoot the wall or wait" choice (inputs `wall_ahead`, `not_shielded`, `enemy_tiles`, `blocked_seconds`). Next: move choice, hold/approach, enemy tactics.
+
+## Tables in use
+| File | Decision |
+|---|---|
+| `player_bot_utility.json` | fire: `shoot_wall`, `shoot_enemy`, `wait` |
+| `player_bot_move.json` | move: `path`, `random`, `align`, `straight`, `hold`, `retreat`, `idle` |
+| `player_bot_ability.json` | `use_ability` / `hold_ability` |
+| `player_bot_weapon.json` | `switch_weapon` / `keep_weapon` |
+| `enemy_tactics.json` | enemy tactic by priority: forced base, retreat, guard drop, base, hunt camper, flank, pin, chase, wander (rolls stay in `tank_ai.json`) |
+
+`utility_catalog.json` names every action and input for `tools/utility_editor.py`. Still in code: random escape, target choice, path following, enemy shooting and dodge/cover.

@@ -79,6 +79,12 @@ model::UtilityTable AiSettingsLoader::LoadPlayerBotWeaponTable()
 	return model::UtilityTable::FromJson(GameContext::Get<ConfigReader>().GetObjectData(Path).Values);
 }
 
+model::UtilityTable AiSettingsLoader::LoadEnemyTacticTable()
+{
+	const FPersistentString Path = GameContext::Get<ResourceManager>().ResolvePath(ids::configs::EnemyTactics, model::ResourceKind::Config);
+	return model::UtilityTable::FromJson(GameContext::Get<ConfigReader>().GetObjectData(Path).Values);
+}
+
 TankAiSettings AiSettingsLoader::ReadTankAi(const model::IConfigNode& InNode)
 {
 	TankAiSettings Settings;

@@ -48,6 +48,7 @@ TankAi::TankAi(Vehicle& InOwner, const EAiType InType)
 	: Owner(InOwner)
 	, Type(InType)
 	, Settings(AiSettingsLoader::LoadTankAi(InType))
+	, TacticTable(AiSettingsLoader::LoadEnemyTacticTable())
 {
 	Features.Apply(Settings.GetFeatures());
 	Camp.Configure(Settings.GetCampRadius(), Settings.GetCampTime());
@@ -125,45 +126,63 @@ void TankAi::ChooseDirection()
 	const bool bCanFocus = Settings.GetFocusOnPlayerChance() > 0.0f && Player && Player->GetVisual() && Owner.GetVisual();
 	const ECommandType GuardMove = HasFeature(model::AiFeature::GuardDrops) ? GuardDropMove() : ECommandType::Undefined;
 	const Wall* const ForcedBase = bLockedToBase && Owner.GetVisual() ? AiQueries::FindBase() : nullptr;
-	if (ForcedBase)
+
+	// The facts the tactic table scores; the rolls are made only where the tactic could still be reached, as before.
+	model::UtilityInputs Inputs;
+	Inputs.Set("forced_base", ForcedBase ? 1.0f : 0.0f);
+	Inputs.Set("can_focus", bCanFocus ? 1.0f : 0.0f);
+	Inputs.Set("retreat_feature", HasFeature(model::AiFeature::Retreat) ? 1.0f : 0.0f);
+	Inputs.Set("should_retreat", model::AiTactics::ShouldRetreat(GetHealthShare(), Settings.GetRetreatHealth()) ? 1.0f : 0.0f);
+	Inputs.Set("guard_move", GuardMove != ECommandType::Undefined ? 1.0f : 0.0f);
+	const Wall* const Base = !ForcedBase && GuardMove == ECommandType::Undefined && HasFeature(model::AiFeature::AttackBase) && !IsPlayerCamping() && Owner.GetVisual()
+									 && RollChance(Settings.GetBaseFocusChance())
+								 ? AiQueries::FindBase()
+								 : nullptr;
+	Inputs.Set("base_roll", Base ? 1.0f : 0.0f);
+	const bool bCamping = IsPlayerCamping();
+	const bool bFocus = bCanFocus && (bCamping || RollChance(Settings.GetFocusOnPlayerChance()));
+	bool bFlank = false;
+	if (bFocus)
+	{
+		bFlank = HasFeature(model::AiFeature::Flank) && RollChance(Settings.GetFlankChance());
+		if (HasFeature(model::AiFeature::Group))
+		{
+			bFlank = !IsGroupPinner(Player->GetPosition());
+		}
+	}
+	Inputs.Set("focus", bFocus ? 1.0f : 0.0f);
+	Inputs.Set("camping", bCamping ? 1.0f : 0.0f);
+	Inputs.Set("flank", bFlank ? 1.0f : 0.0f);
+	Inputs.Set("group", HasFeature(model::AiFeature::Group) ? 1.0f : 0.0f);
+
+	const std::string Chosen = TacticTable.Choose(Inputs);
+	if (Chosen == "attack_base_forced")
 	{
 		Command = HeadFor(ForcedBase->GetPosition());
 		Tactic = model::AiTactic::AttackBase;
 	}
-	else if (bCanFocus && HasFeature(model::AiFeature::Retreat) && model::AiTactics::ShouldRetreat(GetHealthShare(), Settings.GetRetreatHealth()))
+	else if (Chosen == "retreat")
 	{
 		Command = AiQueries::MoveAlongMajorAxis(Owner.GetPosition() - Player->GetPosition());
 		Tactic = model::AiTactic::Retreat;
 	}
-	else if (GuardMove != ECommandType::Undefined)
+	else if (Chosen == "guard_drop")
 	{
 		Command = GuardMove;
 		Tactic = model::AiTactic::GuardDrop;
 	}
-	else if (const Wall* const Base = HasFeature(model::AiFeature::AttackBase) && !IsPlayerCamping() && Owner.GetVisual()
-											  && RollChance(Settings.GetBaseFocusChance())
-										  ? AiQueries::FindBase()
-										  : nullptr)
+	else if (Chosen == "attack_base" && Base)
 	{
 		Command = HeadFor(Base->GetPosition());
 		Tactic = model::AiTactic::AttackBase;
 	}
-	else if (bCanFocus && (IsPlayerCamping() || RollChance(Settings.GetFocusOnPlayerChance())))
+	else if (bFocus && (Chosen == "hunt_camper" || Chosen == "flank" || Chosen == "pin" || Chosen == "chase"))
 	{
-		const model::Vec2f PlayerPosition = Player->GetPosition();
-		const model::Vec2f ToPlayer = PlayerPosition - Owner.GetPosition();
-		bool bFlank = HasFeature(model::AiFeature::Flank) && RollChance(Settings.GetFlankChance());
-		Tactic = bFlank ? model::AiTactic::Flank : model::AiTactic::Chase;
-		if (HasFeature(model::AiFeature::Group))
-		{
-			bFlank = !IsGroupPinner(PlayerPosition);
-			Tactic = bFlank ? model::AiTactic::Flank : model::AiTactic::Pin;
-		}
-		if (IsPlayerCamping() && !bFlank)
-		{
-			Tactic = model::AiTactic::HuntCamper;
-		}
-		Command = bFlank ? AiQueries::MoveAlongMinorAxis(ToPlayer) : HeadFor(PlayerPosition);
+		Tactic = Chosen == "hunt_camper" ? model::AiTactic::HuntCamper
+				 : Chosen == "flank"	  ? model::AiTactic::Flank
+				 : Chosen == "pin"		  ? model::AiTactic::Pin
+										  : model::AiTactic::Chase;
+		Command = bFlank ? AiQueries::MoveAlongMinorAxis(Player->GetPosition() - Owner.GetPosition()) : HeadFor(Player->GetPosition());
 	}
 
 	if (bCanFocus && HasFeature(model::AiFeature::FakeTurn) && RollChance(Settings.GetFakeTurnChance()))

@@ -57,5 +57,30 @@
 			"out_of_shells": "1 when the shell weapon has no shells",
 			"shells_back": "1 when shells are available again while using the free weapon"
 		}
+	},
+	"enemy_tactics.json": {
+		"actions": {
+			"attack_base_forced": "head for the base (the level locks the tank to it)",
+			"retreat": "back away from the player at low health",
+			"guard_drop": "stay near a pickup and guard it",
+			"attack_base": "head for the base (the chance roll succeeded)",
+			"hunt_camper": "go for a player who keeps still",
+			"flank": "approach along the minor axis, from the side",
+			"pin": "group member that stays in front of the player",
+			"chase": "go for the player along the path",
+			"wander": "a random move"
+		},
+		"inputs": {
+			"forced_base": "1 when the level locks the tank to the base",
+			"can_focus": "1 when the player is seen and the profile focuses on the player",
+			"retreat_feature": "1 when the tank may retreat",
+			"should_retreat": "1 when its health is at or below the retreat level",
+			"guard_move": "1 when a pickup to guard is within range",
+			"base_roll": "1 when the base attack feature is on, the player is not camping and the chance roll succeeded",
+			"focus": "1 when the tank goes for the player now (camping, or the focus roll succeeded)",
+			"camping": "1 when the player keeps still",
+			"flank": "1 when this tank takes the side approach (roll, or not the closest of the group)",
+			"group": "1 when the tank works as a group"
+		}
 	}
 }

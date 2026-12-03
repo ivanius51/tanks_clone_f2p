@@ -1,0 +1,159 @@
+{
+	"actions": [
+		{
+			"id": "attack_base_forced",
+			"bias": 100,
+			"considerations": [
+				{
+					"input": "forced_base",
+					"curve": "step",
+					"gate": true,
+					"weight": 0
+				}
+			]
+		},
+		{
+			"id": "retreat",
+			"bias": 90,
+			"considerations": [
+				{
+					"input": "can_focus",
+					"curve": "step",
+					"gate": true,
+					"weight": 0
+				},
+				{
+					"input": "retreat_feature",
+					"curve": "step",
+					"gate": true,
+					"weight": 0
+				},
+				{
+					"input": "should_retreat",
+					"curve": "step",
+					"gate": true,
+					"weight": 0
+				}
+			]
+		},
+		{
+			"id": "guard_drop",
+			"bias": 80,
+			"considerations": [
+				{
+					"input": "guard_move",
+					"curve": "step",
+					"gate": true,
+					"weight": 0
+				}
+			]
+		},
+		{
+			"id": "attack_base",
+			"bias": 70,
+			"considerations": [
+				{
+					"input": "base_roll",
+					"curve": "step",
+					"gate": true,
+					"weight": 0
+				}
+			]
+		},
+		{
+			"id": "hunt_camper",
+			"bias": 60,
+			"considerations": [
+				{
+					"input": "focus",
+					"curve": "step",
+					"gate": true,
+					"weight": 0
+				},
+				{
+					"input": "camping",
+					"curve": "step",
+					"gate": true,
+					"weight": 0
+				},
+				{
+					"input": "flank",
+					"curve": "inverse",
+					"gate": true,
+					"weight": 0
+				}
+			]
+		},
+		{
+			"id": "flank",
+			"bias": 50,
+			"considerations": [
+				{
+					"input": "focus",
+					"curve": "step",
+					"gate": true,
+					"weight": 0
+				},
+				{
+					"input": "flank",
+					"curve": "step",
+					"gate": true,
+					"weight": 0
+				}
+			]
+		},
+		{
+			"id": "pin",
+			"bias": 45,
+			"considerations": [
+				{
+					"input": "focus",
+					"curve": "step",
+					"gate": true,
+					"weight": 0
+				},
+				{
+					"input": "flank",
+					"curve": "inverse",
+					"gate": true,
+					"weight": 0
+				},
+				{
+					"input": "group",
+					"curve": "step",
+					"gate": true,
+					"weight": 0
+				}
+			]
+		},
+		{
+			"id": "chase",
+			"bias": 40,
+			"considerations": [
+				{
+					"input": "focus",
+					"curve": "step",
+					"gate": true,
+					"weight": 0
+				},
+				{
+					"input": "flank",
+					"curve": "inverse",
+					"gate": true,
+					"weight": 0
+				},
+				{
+					"input": "group",
+					"curve": "inverse",
+					"gate": true,
+					"weight": 0
+				}
+			]
+		},
+		{
+			"id": "wander",
+			"bias": 0,
+			"considerations": []
+		}
+	]
+}

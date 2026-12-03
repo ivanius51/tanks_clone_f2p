@@ -5,6 +5,7 @@
 #include "model/ai/AiFeatureSet.h"
 #include "model/ai/AiTactic.h"
 #include "model/ai/CampWatch.h"
+#include "model/ai/UtilityTable.h"
 #include "model/base/MathTypes.h"
 
 namespace game
@@ -57,6 +58,7 @@ private:
 	Vehicle& Owner;
 	EAiType Type;
 	TankAiSettings Settings;
+	model::UtilityTable TacticTable;
 	float ThinkTimer = 0.0f;
 	ECommandType LastCommand = ECommandType::Undefined;
 	ECommandType PendingCommand = ECommandType::Undefined;
