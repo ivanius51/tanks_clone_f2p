@@ -111,6 +111,7 @@ namespace configs
 	inline constexpr model::ResourceId EnemyFire{ "cfg.ai.enemy_fire" };
 	inline constexpr model::ResourceId EnemyMoveMod{ "cfg.ai.enemy_move_mod" };
 	inline constexpr model::ResourceId PlayerBotEscape{ "cfg.ai.player_bot_escape" };
+	inline constexpr model::ResourceId PlayerBotTarget{ "cfg.ai.player_bot_target" };
 	inline constexpr model::ResourceId EnemyReflex{ "cfg.ai.enemy_reflex" };
 	inline constexpr model::ResourceId PlayerBotMove{ "cfg.ai.player_bot_move" };
 	/** Names the actions and inputs the decision tables know; only the table editor reads it. */
@@ -130,9 +131,9 @@ namespace configs
 	inline constexpr model::ResourceId UpgradeTree{ "cfg.upgrade_tree" };
 	inline constexpr model::ResourceId BuffIcons{ "cfg.buff_icons" };
 
-	inline constexpr std::array<model::ResourceId, 59> All = {
+	inline constexpr std::array<model::ResourceId, 60> All = {
 		PlayerTank, Bullet, BonusAmmo, BonusRepair, Upgrades, Achievements, DeathPenalty, TileMerge, RenderLayers, Difficulty, Drops, WallBrick, WallStone, WallWood, WallBase, TankLook, Effects, Input, SideHits, Crate, FuelBarrel, TankWreck, LevelMine, LevelWreck, Music, LevelLegend, Campaign,
-		Buffs, Display, Background, Credits, TankAi, PlayerBot, PlayerBotUtility, PlayerBotMove, EnemyFire, EnemyReflex, PlayerBotEscape, EnemyMoveMod, EnemyTactics, PlayerBotAbility, PlayerBotWeapon, UtilityCatalog, EditorPalette, Languages,
+		Buffs, Display, Background, Credits, TankAi, PlayerBot, PlayerBotUtility, PlayerBotMove, EnemyFire, EnemyReflex, PlayerBotTarget, PlayerBotEscape, EnemyMoveMod, EnemyTactics, PlayerBotAbility, PlayerBotWeapon, UtilityCatalog, EditorPalette, Languages,
 		LayoutWidgets, UiMenu, UiHud, UiEditor, UiSplash, Galleries, TankStates,
 		SideHitSparks, TankCorpse, MusicRules, UpgradeTree, BuffIcons, DepthLook, LightEditor
 	};

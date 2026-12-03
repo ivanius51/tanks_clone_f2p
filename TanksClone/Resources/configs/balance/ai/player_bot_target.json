@@ -1,0 +1,14 @@
+{
+	"actions": [
+		{
+			"id": "target",
+			"bias": 0,
+			"considerations": [
+				{ "input": "distance_tiles", "curve": "inverse", "min": 0, "max": 30, "weight": 2 },
+				{ "input": "is_current", "curve": "step", "weight": 0.6 },
+				{ "input": "health_share", "curve": "inverse", "weight": 0.3 },
+				{ "input": "in_line", "curve": "step", "weight": 0.4 }
+			]
+		}
+	]
+}

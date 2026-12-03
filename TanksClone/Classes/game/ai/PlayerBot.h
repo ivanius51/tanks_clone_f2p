@@ -67,6 +67,7 @@ public:
 private:
 	void Think();
 	void ChooseWeapon(Vehicle& InPlayer);
+	const Vehicle* FindTarget(const Vehicle& InPlayer) const;
 	void FireAndUse(Vehicle& InPlayer, float InDelta);
 	ECommandType ChooseMoveTowards(const Vehicle& InPlayer, const model::Vec2f& InDelta);
 	const TArray<model::GridCell>& FollowedPath(const Vehicle& InPlayer, const model::Vec2f& InTarget);
@@ -87,6 +88,7 @@ private:
 	model::UtilityTable AbilityTable;
 	model::UtilityTable WeaponTable;
 	model::UtilityTable EscapeTable;
+	model::UtilityTable TargetTable;
 	std::string MoveDecision;
 	std::string MoveWhy;
 	float LastWallNote = 0.0f;

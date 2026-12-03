@@ -24,6 +24,7 @@ public:
 	static model::UtilityTable LoadEnemyTacticTable();
 	static model::UtilityTable LoadEnemyFireTable();
 	static model::UtilityTable LoadEnemyReflexTable();
+	static model::UtilityTable LoadPlayerBotTargetTable();
 	static model::UtilityTable LoadPlayerBotEscapeTable();
 	static model::UtilityTable LoadEnemyMoveModTable();
 

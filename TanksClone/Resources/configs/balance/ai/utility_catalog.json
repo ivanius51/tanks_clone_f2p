@@ -137,5 +137,16 @@
 		"inputs": {
 			"still_seconds": "seconds the bot has not moved although it wants to"
 		}
+	},
+	"player_bot_target.json": {
+		"actions": {
+			"target": "how much the bot wants to go for this enemy; scored once per enemy, the highest wins"
+		},
+		"inputs": {
+			"distance_tiles": "distance to the enemy in tiles",
+			"is_current": "1 for the enemy the bot went for last time (keeps it from flipping)",
+			"health_share": "enemy health, 0 to 1",
+			"in_line": "1 when the enemy is lined up with the bot's gun"
+		}
 	}
 }

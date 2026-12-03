@@ -8,7 +8,9 @@
 
 #include "game/ai/AiQueries.h"
 #include "core/GameConstants.h"
+#include "core/GameContext.h"
 #include "game/ai/AiSettingsLoader.h"
+#include "game/ObjectsFactory.h"
 #include "game/objects/Vehicle.h"
 #include "game/objects/Wall.h"
 #include "model/base/Log.h"
@@ -63,6 +65,7 @@ PlayerBot::PlayerBot()
 	, AbilityTable(AiSettingsLoader::LoadPlayerBotAbilityTable())
 	, WeaponTable(AiSettingsLoader::LoadPlayerBotWeaponTable())
 	, EscapeTable(AiSettingsLoader::LoadPlayerBotEscapeTable())
+	, TargetTable(AiSettingsLoader::LoadPlayerBotTargetTable())
 {
 }
 
@@ -125,6 +128,33 @@ void PlayerBot::Update(const float InDelta)
 	// A wall is not shot at leisure: whatever stands there may be gone in a moment (shot by the enemy, moved off). It is cleared when the way stays shut,
 	// when an enemy is close (cover, or a way out) or when something other than a wall is in the way.
 	FireAndUse(*Player, InDelta);
+}
+
+const Vehicle* PlayerBot::FindTarget(const Vehicle& InPlayer) const
+{
+	const Vehicle* Best = nullptr;
+	float BestScore = 0.0f;
+	const model::Vec2f& Direction = InPlayer.GetDirection();
+	GameContext::Get<ObjectsFactory>().ForEachObject<Vehicle>([&](Vehicle& InTank)
+		{
+		if (InTank.GetTeam() != ETeam::Enemy || InTank.IsDestroying() || !InTank.GetVisual())
+		{
+			return;
+		}
+		const model::Vec2f Delta = InTank.GetPosition() - InPlayer.GetPosition();
+		model::UtilityInputs Inputs;
+		Inputs.Set("distance_tiles", Delta.Length() / TileSize);
+		Inputs.Set("is_current", &InTank == Target ? 1.0f : 0.0f);
+		Inputs.Set("health_share", InTank.GetMaxHealth() > 0 ? static_cast<float>(InTank.GetHealth()) / InTank.GetMaxHealth() : 1.0f);
+		Inputs.Set("in_line", Delta.Dot(Direction) > 0.0f && std::fabs(Delta.Cross(Direction)) < Settings.GetAimTolerance() ? 1.0f : 0.0f);
+		const TArray<model::UtilityScore> Scores = TargetTable.Score(Inputs);
+		const float Value = Scores.IsEmpty() ? 0.0f : Scores[0].Score;
+		if (!Best || Value > BestScore)
+		{
+			Best = &InTank;
+			BestScore = Value;
+		} });
+	return Best;
 }
 
 void PlayerBot::SetMode(const EBotMode InMode)
@@ -243,7 +273,7 @@ void PlayerBot::Think()
 		return;
 	}
 
-	const Vehicle* Enemy = AiQueries::FindNearestEnemy(Player->GetPosition(), Target);
+	const Vehicle* Enemy = FindTarget(*Player);
 	Target = Enemy;
 	const ECommandType Move = Enemy
 								  ? ChooseMoveTowards(*Player, Enemy->GetPosition() - Player->GetPosition())
