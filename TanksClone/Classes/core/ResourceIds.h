@@ -160,6 +160,7 @@ namespace widgets
 	inline constexpr std::string_view UpgradeNode = "upgrade_node";
 	inline constexpr std::string_view UpgradeBoxTitle = "upgrade_box_title";
 	inline constexpr std::string_view UpgradeName = "upgrade_name";
+	inline constexpr std::string_view UpgradeBlueprint = "upgrade_blueprint";
 	inline constexpr std::string_view UpgradePanel = "upgrade_panel";
 	inline constexpr std::string_view Tab = "tab";
 	inline constexpr std::string_view Dock = "dock";
@@ -169,6 +170,7 @@ namespace widgets
 	inline constexpr std::string_view Backdrop = "backdrop";
 	inline constexpr std::string_view HintsBar = "hints_bar";
 	inline constexpr std::string_view Credits = "credits";
+	inline constexpr std::string_view Loading = "loading";
 	inline constexpr std::string_view ContextMenu = "context_menu";
 	inline constexpr std::string_view Tile = "tile";
 	inline constexpr std::string_view TileGrid = "tile_grid";

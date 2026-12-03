@@ -152,6 +152,24 @@ namespace
 		}
 	}
 
+	void DrawDashedOutline(cocos2d::DrawNode* const InNode, const cocos2d::Size& InHalf, const float InWidth, const cocos2d::Color4F& InColor)
+	{
+		constexpr float DashLength = 8.0f;
+		constexpr float DashGap = 6.0f;
+		const std::array<cocos2d::Vec2, 4> Corners = { cocos2d::Vec2(-InHalf.width, -InHalf.height), cocos2d::Vec2(InHalf.width, -InHalf.height), cocos2d::Vec2(InHalf.width, InHalf.height), cocos2d::Vec2(-InHalf.width, InHalf.height) };
+		for (size_t Side = 0; Side < Corners.size(); ++Side)
+		{
+			const cocos2d::Vec2 From = Corners[Side];
+			const cocos2d::Vec2 To = Corners[(Side + 1) % Corners.size()];
+			const cocos2d::Vec2 Direction = (To - From).getNormalized();
+			const float Length = From.distance(To);
+			for (float Start = 0.0f; Start < Length; Start += DashLength + DashGap)
+			{
+				InNode->drawSegment(From + Direction * Start, From + Direction * std::min(Start + DashLength, Length), InWidth / 2, InColor);
+			}
+		}
+	}
+
 	model::Vec2f ToModel(const cocos2d::Size& InSize)
 	{
 		return { InSize.width, InSize.height };
@@ -1068,7 +1086,8 @@ void LayoutWidget::DrawRect(Part& InOutPart)
 		return;
 	}
 	const std::optional<model::Color> Edge = Resolve(BorderOf(InOutPart));
-	const float Border = Edge ? InOutPart.Def.BorderWidth : 0.0f;
+	const bool bDashedBorder = InOutPart.Def.bDashed;
+	const float Border = Edge && !bDashedBorder ? InOutPart.Def.BorderWidth : 0.0f;
 	if (Edge && Border > 0.0f)
 	{
 		FillRoundedRing(InOutPart.Drawing, Half, InOutPart.Def.Radius, Border, cocos2d::Color4F(ToCocos(*Edge)));
@@ -1083,6 +1102,43 @@ void LayoutWidget::DrawRect(Part& InOutPart)
 	else if (const std::optional<model::Color> Fill = Resolve(FillOf(InOutPart)))
 	{
 		FillRounded(InOutPart.Drawing, InnerHalf, InnerRadius, cocos2d::Color4F(ToCocos(*Fill)));
+	}
+	if (InOutPart.Def.GridStep > 0.0f)
+	{
+		DrawRectGrid(InOutPart);
+	}
+	if (Edge && bDashedBorder && InOutPart.Def.BorderWidth > 0.0f)
+	{
+		DrawDashedOutline(InOutPart.Drawing, Half, InOutPart.Def.BorderWidth, cocos2d::Color4F(ToCocos(*Edge)));
+	}
+}
+
+void LayoutWidget::DrawRectGrid(Part& InOutPart)
+{
+	const std::optional<model::Color> Minor = Resolve(InOutPart.Def.GridColor);
+	const std::optional<model::Color> Major = Resolve(InOutPart.Def.GridMajorColor);
+	const cocos2d::Size Half = InOutPart.Size / 2;
+	const float Step = InOutPart.Def.GridStep * GetScale();
+	const int MajorEvery = std::max(InOutPart.Def.GridMajorEvery, 1);
+	const auto ColorAt = [&](const int InLine) -> std::optional<model::Color>
+	{
+		return InLine % MajorEvery == 0 && Major ? Major : Minor;
+	};
+	for (int Line = 0; Line * Step <= InOutPart.Size.width; ++Line)
+	{
+		if (const std::optional<model::Color> Color = ColorAt(Line))
+		{
+			const float X = Line * Step - Half.width;
+			InOutPart.Drawing->drawLine(cocos2d::Vec2(X, -Half.height), cocos2d::Vec2(X, Half.height), cocos2d::Color4F(ToCocos(*Color)));
+		}
+	}
+	for (int Line = 0; Line * Step <= InOutPart.Size.height; ++Line)
+	{
+		if (const std::optional<model::Color> Color = ColorAt(Line))
+		{
+			const float Y = Line * Step - Half.height;
+			InOutPart.Drawing->drawLine(cocos2d::Vec2(-Half.width, Y), cocos2d::Vec2(Half.width, Y), cocos2d::Color4F(ToCocos(*Color)));
+		}
 	}
 }
 

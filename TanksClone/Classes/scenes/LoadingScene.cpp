@@ -6,6 +6,7 @@
 #include "core/GameConstants.h"
 #include "core/GameContext.h"
 #include "core/GameData.h"
+#include "core/ResourceIds.h"
 #include "game/components/Buff.h"
 #include "game/level/EnemyCatalog.h"
 #include "game/level/LevelLoader.h"
@@ -20,6 +21,7 @@
 #include "services/StringsManager.h"
 #include "services/UpgradeManager.h"
 #include "services/UiStyle.h"
+#include "ui/WidgetFactory.h"
 #include "ui/Widgets.h"
 
 namespace game::view::cocos
@@ -60,13 +62,9 @@ bool LoadingScene::init()
 
 	addChild(widgets::CreateScreenBackground());
 
-	auto Title = widgets::CreateLabel("TANKS CLONE", Layout().TitleFontSize, widgets::colors::Accent(), true);
-	Title->setPosition(DesignWidth / 2, DesignHeight / 2 + Layout().TitleOffsetY);
-	addChild(Title);
-
-	auto Status = widgets::CreateLabel("Loading...", Layout().StatusFontSize, widgets::colors::TextDim());
-	Status->setPosition(DesignWidth / 2, DesignHeight / 2 + Layout().StatusOffsetY);
-	addChild(Status);
+	Screen = WidgetFactory::Create(ids::widgets::Loading);
+	Screen->setPosition(DesignWidth / 2, DesignHeight / 2);
+	addChild(Screen);
 	return true;
 }
 
@@ -131,9 +129,7 @@ void LoadingScene::StartLevelLoad()
 	const bool bWithSounds = GameContext::Get<AudioManager>().IsEnabled();
 	Job.Reset(new ResourceLoadJob(GameContext::Get<ResourceManifest>().GetLevelResources(Level, bWithSounds), true));
 
-	Bar = cocos2d::DrawNode::create();
-	Bar->setPosition(DesignWidth / 2, DesignHeight / 2 + Layout().BarOffsetY);
-	addChild(Bar);
+	Screen->SetFlag("has_bar", true);
 	DrawProgress(0.0f);
 	scheduleUpdate();
 }
@@ -206,13 +202,7 @@ void LoadingScene::update(const float InDelta)
 
 void LoadingScene::DrawProgress(const float InProgress)
 {
-	Bar->clear();
-	const cocos2d::Vec2 Low(-Layout().BarWidth / 2, -Layout().BarHeight / 2);
-	const cocos2d::Vec2 High(Layout().BarWidth / 2, Layout().BarHeight / 2);
-	Bar->drawSolidRect(Low, High, cocos2d::Color4F(widgets::colors::TextDim()));
-	Bar->drawSolidRect(Low + cocos2d::Vec2(Layout().BarBorder, Layout().BarBorder), High - cocos2d::Vec2(Layout().BarBorder, Layout().BarBorder), cocos2d::Color4F::BLACK);
-	const float FillWidth = (Layout().BarWidth - Layout().BarBorder * 2) * InProgress;
-	Bar->drawSolidRect(Low + cocos2d::Vec2(Layout().BarBorder, Layout().BarBorder), Low + cocos2d::Vec2(Layout().BarBorder + FillWidth, Layout().BarHeight - Layout().BarBorder), cocos2d::Color4F(widgets::colors::Accent()));
+	Screen->SetPartFraction("bar", InProgress);
 }
 
 } // namespace game::view::cocos

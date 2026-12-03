@@ -137,6 +137,7 @@ private:
 	void Resize(Part& InOutPart, const cocos2d::Size& InSize);
 	void FitImage(Part& InOutPart, const cocos2d::Size& InSize);
 	void DrawRect(Part& InOutPart);
+	void DrawRectGrid(Part& InOutPart);
 	void DrawRing(Part& InOutPart);
 	void DrawGlyph(Part& InOutPart);
 	void DrawTiles(Part& InOutPart);

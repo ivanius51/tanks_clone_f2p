@@ -32,14 +32,6 @@ struct SettingsLayout
 	int DeviceNameChars = 32;
 };
 
-/** A drawing of the tank on the upgrades screen, scaled to Width. */
-struct UpgradeViewLayout
-{
-	std::string Frame;
-	model::Vec2f Center;
-	float Width = 0.0f;
-};
-
 /** A weapon tab above the turret: picking it shows that weapon's branch in the box. */
 struct UpgradeWeaponTab
 {
@@ -63,14 +55,6 @@ struct UpgradesLayout
 	float LinkWidth = 2.0f;
 	float FocusWidth = 3.0f;
 	float FocusGap = 10.0f;
-	float GridStep = 24.0f;
-	int GridMajorEvery = 5;
-	model::Color BackgroundColor{ 12, 35, 64 };
-	model::Color GridColor{ 22, 58, 98 };
-	model::Color GridMajorColor{ 32, 82, 134 };
-	model::Color PanelColor{ 10, 29, 54 };
-	model::Color EdgeColor{ 95, 180, 238 };
-	model::Color BoxColor{ 13, 42, 76 };
 	model::Color NodeFill{ 12, 35, 64 };
 	model::Color NodeReady{ 95, 180, 238 };
 	model::Color NodeDone{ 255, 204, 64 };
@@ -81,25 +65,14 @@ struct UpgradesLayout
 	model::Color RingFull{ 255, 204, 64 };
 	model::Color FocusColor{ 255, 255, 255 };
 	model::Vec2f TurretPoint{ 412.0f, 572.0f };
-	model::Vec2f BoxOrigin{ 606.0f, 440.0f };
-	model::Vec2f BoxSize{ 148.0f, 404.0f };
 	float WeaponsOpenSeconds = 0.3f;
 	float WeaponsStaggerSeconds = 0.03f;
-	TArray<UpgradeViewLayout> Views;
 	TArray<model::UpgradeBranch> Branches;
 };
 
 /** The loading screen. */
 struct LoadingLayout
 {
-	float TitleFontSize = 84.0f;
-	float StatusFontSize = 24.0f;
-	float TitleOffsetY = 40.0f;
-	float StatusOffsetY = -50.0f;
-	float BarOffsetY = -100.0f;
-	float BarWidth = 480.0f;
-	float BarHeight = 16.0f;
-	float BarBorder = 2.0f;
 	float MinShowTime = 0.6f;
 	float StartDelay = 0.05f;
 };

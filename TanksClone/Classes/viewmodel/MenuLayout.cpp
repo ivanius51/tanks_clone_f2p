@@ -43,14 +43,6 @@ namespace
 		InFields.Read("link_width", OutLayout.LinkWidth);
 		InFields.Read("focus_width", OutLayout.FocusWidth);
 		InFields.Read("focus_gap", OutLayout.FocusGap);
-		InFields.Read("grid_step", OutLayout.GridStep);
-		InFields.Read("grid_major_every", OutLayout.GridMajorEvery);
-		InFields.Read("background_color", OutLayout.BackgroundColor);
-		InFields.Read("grid_color", OutLayout.GridColor);
-		InFields.Read("grid_major_color", OutLayout.GridMajorColor);
-		InFields.Read("panel_color", OutLayout.PanelColor);
-		InFields.Read("edge_color", OutLayout.EdgeColor);
-		InFields.Read("box_color", OutLayout.BoxColor);
 		InFields.Read("node_fill", OutLayout.NodeFill);
 		InFields.Read("node_ready", OutLayout.NodeReady);
 		InFields.Read("node_done", OutLayout.NodeDone);
@@ -61,29 +53,15 @@ namespace
 		InFields.Read("ring_full", OutLayout.RingFull);
 		InFields.Read("focus_color", OutLayout.FocusColor);
 		InFields.Read("turret_point", OutLayout.TurretPoint);
-		InFields.Read("box_origin", OutLayout.BoxOrigin);
-		InFields.Read("box_size", OutLayout.BoxSize);
 		InFields.Read("weapons_open_seconds", OutLayout.WeaponsOpenSeconds);
 		InFields.Read("weapons_stagger_seconds", OutLayout.WeaponsStaggerSeconds);
 		const model::IConfigNode* const Root = InFields.GetNode();
-		const model::IConfigNode* const Views = Root ? Root->FindChild("views") : nullptr;
 		const model::IConfigNode* const Branches = Root ? Root->FindChild("branches") : nullptr;
-		if (!Views || !Branches)
+		if (!Branches)
 		{
 			TArray<std::string> ReportMissing;
-			InFields.Read("views", ReportMissing);
 			InFields.Read("branches", ReportMissing);
 			return;
-		}
-		OutLayout.Views.Clear();
-		for (std::size_t Index = 0; Index < Views->GetItemCount(); ++Index)
-		{
-			const model::IConfigNode& Item = *Views->GetItem(Index);
-			UpgradeViewLayout View;
-			if (Item.TryRead("frame", View.Frame) && Item.TryRead("center", View.Center) && Item.TryRead("width", View.Width))
-			{
-				OutLayout.Views.PushBack(View);
-			}
 		}
 		OutLayout.Branches.Clear();
 		for (std::size_t Index = 0; Index < Branches->GetItemCount(); ++Index)
@@ -98,14 +76,6 @@ namespace
 
 	void ReadLoading(const model::ConfigFields& InFields, LoadingLayout& OutLayout)
 	{
-		InFields.Read("title_font_size", OutLayout.TitleFontSize);
-		InFields.Read("status_font_size", OutLayout.StatusFontSize);
-		InFields.Read("title_offset_y", OutLayout.TitleOffsetY);
-		InFields.Read("status_offset_y", OutLayout.StatusOffsetY);
-		InFields.Read("bar_offset_y", OutLayout.BarOffsetY);
-		InFields.Read("bar_width", OutLayout.BarWidth);
-		InFields.Read("bar_height", OutLayout.BarHeight);
-		InFields.Read("bar_border", OutLayout.BarBorder);
 		InFields.Read("min_show_time", OutLayout.MinShowTime);
 		InFields.Read("start_delay", OutLayout.StartDelay);
 	}
