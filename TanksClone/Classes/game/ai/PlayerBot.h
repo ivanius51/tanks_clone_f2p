@@ -98,6 +98,8 @@ private:
 		float Threat = 0.0f;
 		float Exposed = 0.0f;
 		float ReloadLeft = 0.0f;
+		float SpeedFactor = 1.0f;
+		float EnemySlowed = 0.0f;
 		model::Vec2f NearestPosition;
 		model::Vec2f DodgeAway;
 	};

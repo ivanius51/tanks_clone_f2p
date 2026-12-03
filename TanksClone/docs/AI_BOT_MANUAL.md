@@ -3,8 +3,8 @@
 The bot thinks about 10 times a second. Each table below is scored from the **inputs** the game gives it; the best allowed action wins (see the rules for the formula).
 
 ## What the bot sees (inputs in several tables)
-- Own state: `hp_share` (1 = full health), `hp_lost` (share of health lost in the last ~4 s: "I am being hit"), `reload_left` (seconds until the next shot).
-- Enemies: `enemies_near` (tanks within 7 tiles), `enemies_alive` (all on the field), `nearest_tiles` (distance of the nearest), `exposed` (the nearest one is lined up with me: it can hit me).
+- Own state: `hp_share` (1 = full health), `hp_lost` (share of health lost in the last ~4 s: "I am being hit"), `reload_left` (seconds until the next shot), `speed_factor` (1 = normal; lower while a side hit or a debuff slows the tank: it cannot dodge well, so cover or flee earlier).
+- Enemies: `enemies_near` (tanks within 7 tiles), `enemies_alive` (all on the field), `nearest_tiles` (distance of the nearest), `exposed` (the nearest one is lined up with me: it can hit me), `enemy_slowed` (the nearest one is slowed: press the attack).
 - Bullets: `threat` = an enemy bullet reaches me within 0.8 s.
 - Path and walls: `path_available`, `blocked`, `shielded`, `lined_up`, `wall_ahead`, ...
 - Pickups: `hp_missing`, `ammo_missing`, `repair_value`, `distance_tiles`, `enemy_tiles`, `under_wreck`.

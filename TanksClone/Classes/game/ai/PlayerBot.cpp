@@ -46,6 +46,13 @@ namespace
 		return Player && Player->GetVisual() ? Player : nullptr;
 	}
 
+	// Current speed over base speed: below 1 while a debuff (a side hit, mud) slows the tank.
+	float SpeedFactorOf(const Vehicle& InTank)
+	{
+		const float Base = InTank.GetStats().GetBase(StatType::Speed);
+		return Base > 0.0f ? std::min(1.0f, InTank.GetStats().Get(StatType::Speed) / Base) : 1.0f;
+	}
+
 	const char* MoveName(const ECommandType InMove)
 	{
 		switch (InMove)
@@ -198,6 +205,7 @@ void PlayerBot::UpdateSituation(const Vehicle& InPlayer, const float InDelta)
 	Now.HpShare = InPlayer.GetMaxHealth() > 0 ? static_cast<float>(InPlayer.GetHealth()) / InPlayer.GetMaxHealth() : 1.0f;
 	Now.HpLost = std::max(0.0f, Danger.HpLost - InDelta / HpLostMemorySeconds);
 	Now.ReloadLeft = InPlayer.GetReloadRemaining();
+	Now.SpeedFactor = SpeedFactorOf(InPlayer);
 	const model::Vec2f Position = InPlayer.GetPosition();
 	const Vehicle* Nearest = nullptr;
 	GameContext::Get<ObjectsFactory>().ForEachObject<Vehicle>([&](Vehicle& InTank)
@@ -217,6 +225,7 @@ void PlayerBot::UpdateSituation(const Vehicle& InPlayer, const float InDelta)
 	if (Nearest)
 	{
 		Now.NearestPosition = Nearest->GetPosition();
+		Now.EnemySlowed = SpeedFactorOf(*Nearest) < 0.99f ? 1.0f : 0.0f;
 		Now.Exposed = model::AiTactics::IsExposed(Position, Now.NearestPosition, Settings.GetAimTolerance()) ? 1.0f : 0.0f;
 	}
 	const float Radius = InPlayer.GetCollisionRect().Size.X * 0.5f + TileSize * 0.25f;
@@ -256,6 +265,8 @@ void PlayerBot::AddSituation(model::UtilityInputs& OutInputs) const
 	OutInputs.Set("threat", Danger.Threat);
 	OutInputs.Set("exposed", Danger.Exposed);
 	OutInputs.Set("reload_left", Danger.ReloadLeft);
+	OutInputs.Set("speed_factor", Danger.SpeedFactor);
+	OutInputs.Set("enemy_slowed", Danger.EnemySlowed);
 }
 
 ECommandType PlayerBot::SurvivalMove(const std::string& InDecision, const Vehicle& InPlayer) const

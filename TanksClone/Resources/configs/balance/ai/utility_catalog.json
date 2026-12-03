@@ -21,7 +21,9 @@
 			"nearest_tiles": "distance in tiles to the nearest enemy tank (99 when none)",
 			"threat": "1 when an enemy bullet will reach the tank within 0.8 s",
 			"exposed": "1 when the nearest enemy is lined up with the tank (it can hit me)",
-			"reload_left": "seconds until the gun can fire again"
+			"reload_left": "seconds until the gun can fire again",
+			"speed_factor": "own speed now / base speed (1 normal, lower while slowed by a side hit or a debuff)",
+			"enemy_slowed": "1 when the nearest enemy is slowed (a good moment to press the attack)"
 		}
 	},
 	"player_bot_move.json": {
@@ -56,7 +58,9 @@
 			"nearest_tiles": "distance in tiles to the nearest enemy tank (99 when none)",
 			"threat": "1 when an enemy bullet will reach the tank within 0.8 s",
 			"exposed": "1 when the nearest enemy is lined up with the tank (it can hit me)",
-			"reload_left": "seconds until the gun can fire again"
+			"reload_left": "seconds until the gun can fire again",
+			"speed_factor": "own speed now / base speed (1 normal, lower while slowed by a side hit or a debuff)",
+			"enemy_slowed": "1 when the nearest enemy is slowed (a good moment to press the attack)"
 		}
 	},
 	"player_bot_ability.json": {
@@ -73,7 +77,9 @@
 			"nearest_tiles": "distance in tiles to the nearest enemy tank (99 when none)",
 			"threat": "1 when an enemy bullet will reach the tank within 0.8 s",
 			"exposed": "1 when the nearest enemy is lined up with the tank (it can hit me)",
-			"reload_left": "seconds until the gun can fire again"
+			"reload_left": "seconds until the gun can fire again",
+			"speed_factor": "own speed now / base speed (1 normal, lower while slowed by a side hit or a debuff)",
+			"enemy_slowed": "1 when the nearest enemy is slowed (a good moment to press the attack)"
 		}
 	},
 	"player_bot_weapon.json": {
@@ -206,7 +212,9 @@
 			"nearest_tiles": "distance in tiles to the nearest enemy tank (99 when none)",
 			"threat": "1 when an enemy bullet will reach the tank within 0.8 s",
 			"exposed": "1 when the nearest enemy is lined up with the tank (it can hit me)",
-			"reload_left": "seconds until the gun can fire again"
+			"reload_left": "seconds until the gun can fire again",
+			"speed_factor": "own speed now / base speed (1 normal, lower while slowed by a side hit or a debuff)",
+			"enemy_slowed": "1 when the nearest enemy is slowed (a good moment to press the attack)"
 		}
 	},
 	"_format": {
