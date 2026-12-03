@@ -13,7 +13,7 @@
 #include "game/fx/Effects.h"
 #include "game/fx/GroundShadow.h"
 #include "game/ai/TankAi.h"
-#include "game/objects/Tank.h"
+#include "game/objects/Vehicle.h"
 #include "model/ai/AiTactic.h"
 #include "model/combat/ShotSide.h"
 #include "model/base/SimulationClock.h"
@@ -72,7 +72,7 @@ namespace
 		OutMark.TurnRadiusShare = std::max(0.0f, Mark->GetValueOr("turn_radius_share", OutMark.TurnRadiusShare));
 	}
 
-	bool IsSlowed(const Tank& InTank)
+	bool IsSlowed(const Vehicle& InTank)
 	{
 		for (const BuffSet::Active& CurrentBuff : InTank.GetBuffs().GetActive())
 		{
@@ -87,7 +87,7 @@ namespace
 		return false;
 	}
 
-	float GetHealthShare(const Tank& InTank)
+	float GetHealthShare(const Vehicle& InTank)
 	{
 		return InTank.GetMaxHealth() > 0 ? static_cast<float>(InTank.GetHealth()) / InTank.GetMaxHealth() : 1.0f;
 	}
@@ -274,7 +274,7 @@ cocos2d::Sprite* TankLook::EnsureOverlay(cocos2d::Node& InTankNode, const std::s
 	return Overlay;
 }
 
-void TankLook::Update(Tank& InTank)
+void TankLook::Update(Vehicle& InTank)
 {
 	cocos2d::Node* const TankNode = InTank.GetVisualNode();
 	if (!TankNode || InTank.IsDestroying())
@@ -307,7 +307,7 @@ void TankLook::Update(Tank& InTank)
 	UpdateImmobile(InTank, *TankNode);
 }
 
-void TankLook::UpdateImmobile(Tank& InTank, cocos2d::Node& InTankNode)
+void TankLook::UpdateImmobile(Vehicle& InTank, cocos2d::Node& InTankNode)
 {
 	const double Now = GameContext::Get<model::SimulationClock>().GetNow();
 	if (Settings.ImmobileEffect.empty() || !InTank.IsImmobilized() || !ImmobileTimer.IsReady(Now))
@@ -322,7 +322,7 @@ void TankLook::UpdateImmobile(Tank& InTank, cocos2d::Node& InTankNode)
 	effects::Play(Settings.ImmobileEffect, InTankNode.getParent(), InTankNode.getPosition() + Outward * Half, -Outward);
 }
 
-void TankLook::OnShot(Tank& InTank, const cocos2d::Vec2& InMuzzle, const cocos2d::Vec2& InDirection, const effects::EffectStyle& InFlash) const
+void TankLook::OnShot(Vehicle& InTank, const cocos2d::Vec2& InMuzzle, const cocos2d::Vec2& InDirection, const effects::EffectStyle& InFlash) const
 {
 	if (cocos2d::Node* const TankNode = InTank.GetVisualNode())
 	{
@@ -368,7 +368,7 @@ void TankLook::PlayShotGlow(cocos2d::Node& InTankNode) const
 	Glow->runAction(cocos2d::Sequence::create(cocos2d::FadeOut::create(Settings.ShotGlowSeconds), cocos2d::RemoveSelf::create(), nullptr));
 }
 
-void TankLook::PlayDestroyed(Tank& InTank) const
+void TankLook::PlayDestroyed(Vehicle& InTank) const
 {
 	auto* const TankSprite = CheckedCast<cocos2d::Sprite>(InTank.GetVisualNode());
 	cocos2d::Node* const Layer = TankSprite ? TankSprite->getParent() : nullptr;
@@ -429,7 +429,7 @@ void TankLook::PlayDestroyed(Tank& InTank) const
 	ThrowTurret(*TankSprite);
 }
 
-int TankLook::GetCorpseHealth(const Tank& InTank) const
+int TankLook::GetCorpseHealth(const Vehicle& InTank) const
 {
 	const WreckSettings& Wreck = Settings.Wreck;
 	const float Limit = Wreck.OverkillShare * std::max(1, InTank.GetMaxHealth());
@@ -527,7 +527,7 @@ void TankLook::ThrowPieces(cocos2d::Sprite& InTankSprite) const
 	}
 }
 
-void TankLook::UpdateGroundMarks(Tank& InTank, cocos2d::Node& InTankNode)
+void TankLook::UpdateGroundMarks(Vehicle& InTank, cocos2d::Node& InTankNode)
 {
 	const GroundMarkSettings& Mark = InTank.IsWheeled() ? Settings.WheelMark : Settings.TrackMark;
 	const cocos2d::Vec2 Position = InTankNode.getPosition();
@@ -637,7 +637,7 @@ void TankLook::AddTurnRut(cocos2d::Node& InTankNode, const float InFromDeg, cons
 	}
 }
 
-void TankLook::UpdateDust(Tank& InTank, cocos2d::Node& InTankNode)
+void TankLook::UpdateDust(Vehicle& InTank, cocos2d::Node& InTankNode)
 {
 	const double Now = GameContext::Get<model::SimulationClock>().GetNow();
 	if (Settings.DustEffect.empty() || !InTank.IsRunning() || InTank.IsBlocked() || !DustTimer.IsReady(Now))
@@ -674,7 +674,7 @@ void TankLook::UpdateCracks(cocos2d::Node& InTankNode, const float InHealthShare
 	Cracks->setVisible(Stage > 0);
 }
 
-void TankLook::AddHit(Tank& InTank, const cocos2d::Vec2& InShotDirection)
+void TankLook::AddHit(Vehicle& InTank, const cocos2d::Vec2& InShotDirection)
 {
 	cocos2d::Node* const TankNode = InTank.GetVisualNode();
 	if (!TankNode || !TankNode->getParent() || InShotDirection.isZero())
@@ -730,7 +730,7 @@ void TankLook::ClearHoles()
 	Holes.Clear();
 }
 
-void TankLook::UpdateLamp(Tank& InTank, cocos2d::Node& InTankNode)
+void TankLook::UpdateLamp(Vehicle& InTank, cocos2d::Node& InTankNode)
 {
 	if (!InTank.GetAi())
 	{

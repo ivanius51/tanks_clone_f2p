@@ -2,7 +2,7 @@
 
 #include "cocos2d.h"
 
-#include "game/objects/Tank.h"
+#include "game/objects/Vehicle.h"
 #include "scenes/TypedScene.h"
 #include "templates/TContainers.h"
 #include "ui/Widgets.h"
@@ -42,6 +42,6 @@ private:
 	LayoutWidget* Group = nullptr;
 	cocos2d::Node* GarageStage = nullptr;
 	cocos2d::Node* ProfileOverlay = nullptr;
-	FTankHandle GarageTank;
+	FVehicleHandle GarageTank;
 };
 } // namespace game::view::cocos

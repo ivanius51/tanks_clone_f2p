@@ -507,12 +507,12 @@ void AddTurnHeadlessTests(TestSuite& InSuite)
 
 	InSuite.Add("AI tactics: incoming bullets are threats, passing ones are not, and the dodge steps aside", [](TestContext& InContext)
 		{
-						const model::Vec2f Tank{ 0.0f, 0.0f };
-						InContext.Expect(model::AiTactics::IsThreat(Tank, 20.0f, { 5.0f, -200.0f }, { 0.0f, 500.0f }, 0.6f), "coming straight at it");
-						InContext.Expect(!model::AiTactics::IsThreat(Tank, 20.0f, { 60.0f, -200.0f }, { 0.0f, 500.0f }, 0.6f), "passing to the side");
-						InContext.Expect(!model::AiTactics::IsThreat(Tank, 20.0f, { 0.0f, 200.0f }, { 0.0f, 500.0f }, 0.6f), "flying away");
-						InContext.Expect(!model::AiTactics::IsThreat(Tank, 20.0f, { 0.0f, -900.0f }, { 0.0f, 500.0f }, 0.6f), "too far to matter yet");
-						const model::Vec2f Step = model::AiTactics::DodgeDirection(Tank, { 5.0f, -200.0f }, { 0.0f, 500.0f });
+						const model::Vec2f Vehicle{ 0.0f, 0.0f };
+						InContext.Expect(model::AiTactics::IsThreat(Vehicle, 20.0f, { 5.0f, -200.0f }, { 0.0f, 500.0f }, 0.6f), "coming straight at it");
+						InContext.Expect(!model::AiTactics::IsThreat(Vehicle, 20.0f, { 60.0f, -200.0f }, { 0.0f, 500.0f }, 0.6f), "passing to the side");
+						InContext.Expect(!model::AiTactics::IsThreat(Vehicle, 20.0f, { 0.0f, 200.0f }, { 0.0f, 500.0f }, 0.6f), "flying away");
+						InContext.Expect(!model::AiTactics::IsThreat(Vehicle, 20.0f, { 0.0f, -900.0f }, { 0.0f, 500.0f }, 0.6f), "too far to matter yet");
+						const model::Vec2f Step = model::AiTactics::DodgeDirection(Vehicle, { 5.0f, -200.0f }, { 0.0f, 500.0f });
 						InContext.Expect(Step == model::Vec2f(-1.0f, 0.0f), "steps away from the side the bullet is on");
 						InContext.Expect(model::AiTactics::ShouldRetreat(0.2f, 0.25f) && !model::AiTactics::ShouldRetreat(0.5f, 0.25f), "falls back only when hurt"); });
 

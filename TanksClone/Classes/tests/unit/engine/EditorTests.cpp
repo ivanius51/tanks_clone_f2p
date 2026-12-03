@@ -52,7 +52,7 @@
 #include "game/level/LevelDataLoader.h"
 #include "game/level/LevelLoader.h"
 #include "game/objects/Bullet.h"
-#include "game/objects/Tank.h"
+#include "game/objects/Vehicle.h"
 #include "game/objects/TankLoader.h"
 #include "game/objects/Wall.h"
 #include "game/ObjectsFactory.h"

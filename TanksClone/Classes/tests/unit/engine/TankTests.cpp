@@ -52,7 +52,7 @@
 #include "game/level/LevelDataLoader.h"
 #include "game/level/LevelLoader.h"
 #include "game/objects/Bullet.h"
-#include "game/objects/Tank.h"
+#include "game/objects/Vehicle.h"
 #include "game/objects/TankLoader.h"
 #include "game/objects/Wall.h"
 #include "game/ObjectsFactory.h"
@@ -176,7 +176,7 @@ void AddTankTests(TestSuite& InSuite)
 {
 	InSuite.Add("Tank: armor reduces damage but a hit always hurts", [](TestContext& InContext)
 		{
-						Tank* Heavy = CreateTank(InContext, "configs/objects/movables/tanks/enemies/Heavy.json"); // armor 1
+						Vehicle* Heavy = CreateTank(InContext, "configs/objects/movables/tanks/enemies/Heavy.json"); // armor 1
 						if (!Heavy)
 						{
 							return;
@@ -189,7 +189,7 @@ void AddTankTests(TestSuite& InSuite)
 
 	InSuite.Add("Tank: a destroyed tank leaves a wreck that blocks and breaks after two player hits", [](TestContext& InContext)
 		{
-						Tank* const Victim = CreateTank(InContext, "configs/objects/movables/tanks/enemies/Basic.json"); // health 6, armor 0
+						Vehicle* const Victim = CreateTank(InContext, "configs/objects/movables/tanks/enemies/Basic.json"); // health 6, armor 0
 						if (!Victim)
 						{
 							return;
@@ -264,7 +264,7 @@ void AddTankTests(TestSuite& InSuite)
 
 	InSuite.Add("Tank: a big overkill leaves a wreck with 1 health", [](TestContext& InContext)
 		{
-						Tank* const Victim = CreateTank(InContext, "configs/objects/movables/tanks/enemies/Basic.json");
+						Vehicle* const Victim = CreateTank(InContext, "configs/objects/movables/tanks/enemies/Basic.json");
 						if (!Victim)
 						{
 							return;
@@ -288,7 +288,7 @@ void AddTankTests(TestSuite& InSuite)
 
 	InSuite.Add("Tank: a shield absorbs everything", [](TestContext& InContext)
 		{
-						Tank* CurrentTank = CreateTank(InContext, PlayerTankPath());
+						Vehicle* CurrentTank = CreateTank(InContext, PlayerTankPath());
 						if (!CurrentTank)
 						{
 							return;
@@ -302,7 +302,7 @@ void AddTankTests(TestSuite& InSuite)
 
 	InSuite.Add("Tank: damage past the health destroys it and reports the kill", [](TestContext& InContext)
 		{
-						Tank* CurrentTank = CreateTank(InContext, "configs/objects/movables/tanks/enemies/Basic.json");
+						Vehicle* CurrentTank = CreateTank(InContext, "configs/objects/movables/tanks/enemies/Basic.json");
 						if (!CurrentTank)
 						{
 							return;
@@ -316,7 +316,7 @@ void AddTankTests(TestSuite& InSuite)
 
 	InSuite.Add("Tank: firing uses ammo and needs a reload", [](TestContext& InContext)
 		{
-						Tank* CurrentTank = CreateTank(InContext, PlayerTankPath());
+						Vehicle* CurrentTank = CreateTank(InContext, PlayerTankPath());
 						if (!CurrentTank)
 						{
 							return;
@@ -334,7 +334,7 @@ void AddTankTests(TestSuite& InSuite)
 
 	InSuite.Add("Tank: an enemy has unlimited ammo", [](TestContext& InContext)
 		{
-						Tank* CurrentTank = CreateTank(InContext, "configs/objects/movables/tanks/enemies/Basic.json");
+						Vehicle* CurrentTank = CreateTank(InContext, "configs/objects/movables/tanks/enemies/Basic.json");
 						if (CurrentTank)
 						{
 							InContext.Expect(CurrentTank->HasUnlimitedAmmo(), "unlimited ammo");
@@ -342,7 +342,7 @@ void AddTankTests(TestSuite& InSuite)
 
 	InSuite.Add("Tank: the shield skill works once, then recharges", [](TestContext& InContext)
 		{
-						Tank* CurrentTank = CreateTank(InContext, PlayerTankPath());
+						Vehicle* CurrentTank = CreateTank(InContext, PlayerTankPath());
 						if (!CurrentTank)
 						{
 							return;
@@ -360,7 +360,7 @@ void AddTankTests(TestSuite& InSuite)
 			auto& CurrentProfile = GameContext::Get<ProfileManager>().Get();
 			const auto Saved = CurrentProfile.Upgrades;
 
-			Tank* Plain = CreateTank(InContext, PlayerTankPath());
+			Vehicle* Plain = CreateTank(InContext, PlayerTankPath());
 			const int CurrentAmmo = Plain ? Plain->GetMaxAmmo() : 0;
 			const int CurrentDamage = Plain ? Plain->GetShotDamage(Plain->GetActiveWeapon()) : 0;
 			const int Armor = Plain ? Plain->GetArmor() : 0;
@@ -368,7 +368,7 @@ void AddTankTests(TestSuite& InSuite)
 			CurrentProfile.Upgrades["ammo_capacity"] = 2;
 			CurrentProfile.Upgrades["cannon_damage"] = 1;
 			CurrentProfile.Upgrades["armor"] = 3;
-			Tank* Upgraded = CreateTank(InContext, PlayerTankPath());
+			Vehicle* Upgraded = CreateTank(InContext, PlayerTankPath());
 			if (Upgraded)
 			{
 				GameContext::Get<UpgradeManager>().ApplyTo(*Upgraded);
@@ -385,13 +385,13 @@ void AddTankTests(TestSuite& InSuite)
 						auto& CurrentProfile = GameContext::Get<ProfileManager>().Get();
 						const auto Saved = CurrentProfile.Upgrades;
 
-						Tank* Plain = CreateTank(InContext, PlayerTankPath());
+						Vehicle* Plain = CreateTank(InContext, PlayerTankPath());
 						const float Speed = Plain ? Plain->GetStats().Get(StatType::Speed) : 0.0f;
 						const int MaxHealth = Plain ? Plain->GetMaxHealth() : 0;
 
 						CurrentProfile.Upgrades["move_speed"] = 2;
 						CurrentProfile.Upgrades["max_hp"] = 3;
-						Tank* Upgraded = CreateTank(InContext, PlayerTankPath());
+						Vehicle* Upgraded = CreateTank(InContext, PlayerTankPath());
 						if (Upgraded)
 						{
 							GameContext::Get<UpgradeManager>().ApplyTo(*Upgraded);
@@ -440,12 +440,12 @@ void AddTankTests(TestSuite& InSuite)
 						CurrentProfile.Upgrades["cannon_damage"] = 2;
 						InContext.Expect(Shop.CanBuy("weapon_heavy_cannon"), "the heavy cannon opens at cannon damage level 2");
 
-						Tank* Plain = CreateTank(InContext, PlayerTankPath());
+						Vehicle* Plain = CreateTank(InContext, PlayerTankPath());
 						CurrentProfile.Upgrades.Clear();
 						CurrentProfile.Upgrades["weapon_shotgun"] = 1;
 						CurrentProfile.Upgrades["shotgun_reload"] = 1;
 						CurrentProfile.Upgrades["shotgun_damage"] = 2;
-						Tank* Upgraded = CreateTank(InContext, PlayerTankPath());
+						Vehicle* Upgraded = CreateTank(InContext, PlayerTankPath());
 						if (Plain && Upgraded)
 						{
 							Shop.ApplyTo(*Upgraded);

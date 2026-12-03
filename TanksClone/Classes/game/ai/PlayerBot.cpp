@@ -4,16 +4,16 @@
 
 #include "game/ai/AiQueries.h"
 #include "game/ai/AiSettingsLoader.h"
-#include "game/objects/Tank.h"
+#include "game/objects/Vehicle.h"
 
 namespace game
 {
 
 namespace
 {
-	Tank* FindDrivablePlayer()
+	Vehicle* FindDrivablePlayer()
 	{
-		Tank* Player = AiQueries::FindPlayer();
+		Vehicle* Player = AiQueries::FindPlayer();
 		return Player && Player->GetVisual() ? Player : nullptr;
 	}
 
@@ -30,7 +30,7 @@ PlayerBot::PlayerBot()
 
 void PlayerBot::Update(const float InDelta)
 {
-	Tank* Player = FindDrivablePlayer();
+	Vehicle* Player = FindDrivablePlayer();
 	if (!Player)
 	{
 		return;
@@ -56,9 +56,9 @@ void PlayerBot::Update(const float InDelta)
 	ShootWhenLinedUp(*Player);
 }
 
-void PlayerBot::ShootWhenLinedUp(Tank& InPlayer)
+void PlayerBot::ShootWhenLinedUp(Vehicle& InPlayer)
 {
-	const Tank* Enemy = AiQueries::FindNearestEnemy(InPlayer.GetPosition());
+	const Vehicle* Enemy = AiQueries::FindNearestEnemy(InPlayer.GetPosition());
 	if (!Enemy)
 	{
 		return;
@@ -75,7 +75,7 @@ void PlayerBot::ShootWhenLinedUp(Tank& InPlayer)
 	}
 }
 
-void PlayerBot::ChooseWeapon(Tank& InPlayer)
+void PlayerBot::ChooseWeapon(Vehicle& InPlayer)
 {
 	const bool bUsesAmmo = InPlayer.GetActiveWeapon().bUsesAmmo;
 	const bool bOutOfShells = bUsesAmmo && !InPlayer.CanFireActiveWeapon();
@@ -112,27 +112,27 @@ void PlayerBot::SetSettings(const PlayerBotSettings& InSettings)
 
 void PlayerBot::Think()
 {
-	Tank* Player = FindDrivablePlayer();
+	Vehicle* Player = FindDrivablePlayer();
 	if (!Player)
 	{
 		return;
 	}
 
-	const Tank* Enemy = AiQueries::FindNearestEnemy(Player->GetPosition());
+	const Vehicle* Enemy = AiQueries::FindNearestEnemy(Player->GetPosition());
 	const ECommandType Move = Enemy
 								  ? ChooseMoveTowards(*Player, Enemy->GetPosition() - Player->GetPosition())
 								  : ChooseMoveWithoutEnemies(*Player);
 	GiveMove(*Player, Move);
 }
 
-ECommandType PlayerBot::ChooseMoveWithoutEnemies(const Tank& InPlayer) const
+ECommandType PlayerBot::ChooseMoveWithoutEnemies(const Vehicle& InPlayer) const
 {
 	// Back off towards the home row, so the bot never sits on a spawn point (an occupied spawn point sends nobody).
 	const bool bAtHome = !InPlayer.HasBounds() || InPlayer.GetPosition().Y < InPlayer.GetBounds().GetMinY() + Settings.GetHomeHeight();
 	return bAtHome || InPlayer.IsBlocked() ? ECommandType::Stop : ECommandType::MoveBack;
 }
 
-ECommandType PlayerBot::ChooseMoveTowards(const Tank& InPlayer, const model::Vec2f& InDelta) const
+ECommandType PlayerBot::ChooseMoveTowards(const Vehicle& InPlayer, const model::Vec2f& InDelta) const
 {
 	if (InPlayer.IsBlocked())
 	{
@@ -158,7 +158,7 @@ ECommandType PlayerBot::ChooseMoveTowards(const Tank& InPlayer, const model::Vec
 			   : (InDelta.X > 0.0f ? ECommandType::MoveRight : ECommandType::MoveLeft);
 }
 
-void PlayerBot::GiveMove(Tank& InPlayer, const ECommandType InMove)
+void PlayerBot::GiveMove(Vehicle& InPlayer, const ECommandType InMove)
 {
 	LastMove = InMove;
 	InPlayer.OnCommandReceived(GameCommand(InMove));

@@ -7,7 +7,7 @@
 #include "core/GameContext.h"
 #include "core/ResourceIds.h"
 #include "game/fx/Effects.h"
-#include "game/objects/Tank.h"
+#include "game/objects/Vehicle.h"
 #include "game/ObjectsFactory.h"
 #include "services/AudioManager.h"
 

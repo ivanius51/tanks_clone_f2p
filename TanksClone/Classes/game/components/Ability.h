@@ -11,7 +11,7 @@
 
 namespace game
 {
-class Tank;
+class Vehicle;
 
 /** One entry of the "abilities" list of a tank config. */
 struct AbilityDef
@@ -47,9 +47,9 @@ public:
 	virtual ~Ability() = default;
 
 	virtual void Configure(const AbilityDef& InDef);
-	virtual void Update(Tank& InOwner, float InDelta);
+	virtual void Update(Vehicle& InOwner, float InDelta);
 
-	virtual bool Activate(Tank& InOwner) = 0;
+	virtual bool Activate(Vehicle& InOwner) = 0;
 	virtual float GetReadiness() const;
 	virtual float GetCooldownRemaining() const;
 	virtual std::string GetTitleKey() const = 0;

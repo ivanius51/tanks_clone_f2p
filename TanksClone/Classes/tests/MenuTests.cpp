@@ -14,7 +14,7 @@
 #include "services/InputManager.h"
 #include "services/UiStyle.h"
 #include "game/level/LevelLoader.h"
-#include "game/objects/Tank.h"
+#include "game/objects/Vehicle.h"
 #include "game/ObjectsFactory.h"
 #include "model/editor/CustomLibrary.h"
 #include "model/base/MathTypes.h"

@@ -21,7 +21,7 @@
 #include "game/ai/TankAi.h"
 #include "model/base/ConfigNode.h"
 #include "game/objects/Bonus.h"
-#include "game/objects/Tank.h"
+#include "game/objects/Vehicle.h"
 #include "game/objects/Wall.h"
 #include "game/ObjectsFactory.h"
 #include "game/PhysicsManager.h"
@@ -387,7 +387,7 @@ void GameScene::FinishInit()
 		Drops.Load(*DropsNode);
 	}
 	Spawner.Reset(new EnemySpawner(World, Playfield, Level, EnemySpawns));
-	Spawner->OnSpawned = [this](Tank& InEnemy)
+	Spawner->OnSpawned = [this](Vehicle& InEnemy)
 	{
 		SetUpEnemy(InEnemy, true);
 	};
@@ -402,7 +402,7 @@ void GameScene::FinishInit()
 					return Found ? *Found : 0; });
 		Script->SetInputLockHandler([](const bool bInLocked)
 			{ GameContext::Get<PlayerInputController>().SetLocked(bInLocked); });
-		Script->SetPlayerSource([this]() -> const Tank*
+		Script->SetPlayerSource([this]() -> const Vehicle*
 			{ return Player; });
 		Script->SetEndLevelHandler([this](const bool bInWon)
 			{ Finish(bInWon, bInWon ? ResultDelayWin : ResultDelayLose); });
@@ -1163,7 +1163,7 @@ namespace
 
 void GameScene::SpawnPlayer(const cocos2d::Vec2& InPosition)
 {
-	auto NewPlayer = GameContext::Get<ObjectsFactory>().CreateFromConfig<Tank>(ConfigPath(ids::configs::PlayerTank), World, PositionOverride(InPosition));
+	auto NewPlayer = GameContext::Get<ObjectsFactory>().CreateFromConfig<Vehicle>(ConfigPath(ids::configs::PlayerTank), World, PositionOverride(InPosition));
 	if (!NewPlayer)
 	{
 		model::Log::Error("GameScene: could not create the player tank");
@@ -1275,7 +1275,7 @@ void GameScene::UpdateAiDebug()
 	std::string Panel;
 	if (bShowAiDebug)
 	{
-		GameContext::Get<ObjectsFactory>().ForEachObject<Tank>([this, &Used, &Panel](Tank& InTank)
+		GameContext::Get<ObjectsFactory>().ForEachObject<Vehicle>([this, &Used, &Panel](Vehicle& InTank)
 			{
 					if (InTank.IsDestroying() || !InTank.GetAi() || !InTank.GetVisual())
 					{
@@ -1338,7 +1338,7 @@ void GameScene::OnEnemyKilled(GameObject& InEnemy, const bool bInCountsForWin)
 	{
 		Spawner->SendReplacement();
 	}
-	auto CurrentTank = ObjectCast<Tank>(&InEnemy);
+	auto CurrentTank = ObjectCast<Vehicle>(&InEnemy);
 	events::Report("enemy.destroyed");
 	if (bPlayerKill)
 	{
@@ -1358,7 +1358,7 @@ void GameScene::OnEnemyKilled(GameObject& InEnemy, const bool bInCountsForWin)
 	}
 }
 
-void GameScene::SetUpEnemy(Tank& InEnemy, const bool bInCountsForWin)
+void GameScene::SetUpEnemy(Vehicle& InEnemy, const bool bInCountsForWin)
 {
 	if (!bTestRun)
 	{
@@ -1370,7 +1370,7 @@ void GameScene::SetUpEnemy(Tank& InEnemy, const bool bInCountsForWin)
 	}
 	InEnemy.SetOnKilledCallback([this, bInCountsForWin](GameObject& InObject)
 		{ OnEnemyKilled(InObject, bInCountsForWin); });
-	InEnemy.SetOnPhaseCallback([this](Tank& InBoss, const TankPhaseDef& InPhase)
+	InEnemy.SetOnPhaseCallback([this](Vehicle& InBoss, const TankPhaseDef& InPhase)
 		{
 				if (!bFinished)
 				{
@@ -1387,12 +1387,12 @@ void GameScene::SetUpEnemy(Tank& InEnemy, const bool bInCountsForWin)
 	}
 }
 
-void GameScene::SpawnSplitParts(const Tank& InEnemy)
+void GameScene::SpawnSplitParts(const Vehicle& InEnemy)
 {
 	SpawnBeside(InEnemy, InEnemy.GetSplitInto().View(), InEnemy.GetSplitCount(), InEnemy.GetSplitSpacingTiles());
 }
 
-void GameScene::SpawnBeside(const Tank& InEnemy, const std::string_view InConfig, const int InCount, const float InSpacingTiles)
+void GameScene::SpawnBeside(const Vehicle& InEnemy, const std::string_view InConfig, const int InCount, const float InSpacingTiles)
 {
 	if (InCount <= 0 || InConfig.empty() || !InEnemy.GetVisual())
 	{
@@ -1404,7 +1404,7 @@ void GameScene::SpawnBeside(const Tank& InEnemy, const std::string_view InConfig
 	for (int Index = 0; Index < InCount; ++Index)
 	{
 		const float Offset = (Index - (InCount - 1) * 0.5f) * Spacing;
-		auto Part = GameContext::Get<ObjectsFactory>().CreateFromConfig<Tank>(InConfig, World, PositionOverride(Center + Side * Offset));
+		auto Part = GameContext::Get<ObjectsFactory>().CreateFromConfig<Vehicle>(InConfig, World, PositionOverride(Center + Side * Offset));
 		if (!Part)
 		{
 			continue;
@@ -1415,7 +1415,7 @@ void GameScene::SpawnBeside(const Tank& InEnemy, const std::string_view InConfig
 	}
 }
 
-void GameScene::DropPickup(const Tank& InEnemy)
+void GameScene::DropPickup(const Vehicle& InEnemy)
 {
 	const float ChanceScale = bTestRun ? 1.0f : CurrentDifficulty().Drops;
 	const std::optional<std::string> Pickup = Drops.Roll(std::string(InEnemy.GetDropTable().View()), model::GameRandom(), ChanceScale);

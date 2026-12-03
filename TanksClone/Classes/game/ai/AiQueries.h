@@ -5,7 +5,7 @@
 
 namespace game
 {
-class Tank;
+class Vehicle;
 class Wall;
 namespace model
 {
@@ -16,13 +16,13 @@ namespace model
 class AiQueries
 {
 public:
-	static Tank* FindPlayer();
+	static Vehicle* FindPlayer();
 	// The player as seen by InObserver: a player hiding in cover is seen only from close up, or after shooting.
-	static Tank* FindVisiblePlayer(const Tank& InObserver);
-	static Tank* FindNearestEnemy(const model::Vec2f& InFrom);
+	static Vehicle* FindVisiblePlayer(const Vehicle& InObserver);
+	static Vehicle* FindNearestEnemy(const model::Vec2f& InFrom);
 	static Wall* FindBase();
-	static GameObject* FindBreakableAhead(const Tank& InOwner, float InRange);
-	static ECommandType MoveAlongPath(const Tank& InOwner, const model::Vec2f& InTarget, int InBreakCost);
+	static GameObject* FindBreakableAhead(const Vehicle& InOwner, float InRange);
+	static ECommandType MoveAlongPath(const Vehicle& InOwner, const model::Vec2f& InTarget, int InBreakCost);
 	static ECommandType MoveAlongMajorAxis(const model::Vec2f& InDelta);
 	static ECommandType MoveAlongMinorAxis(const model::Vec2f& InDelta);
 

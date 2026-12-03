@@ -22,7 +22,7 @@
 #include "game/level/LevelLoader.h"
 #include "game/ObjectsFactory.h"
 #include "game/ResourceManifest.h"
-#include "game/objects/Tank.h"
+#include "game/objects/Vehicle.h"
 #include "model/base/Profiler.h"
 #include "model/base/Random.h"
 #include "scenes/GameScene.h"
@@ -179,10 +179,10 @@ namespace tests
 		}
 
 		// The player of the level under test: the previous level's tank may still exist for a frame.
-		Tank* FindPlayerTank()
+		Vehicle* FindPlayerTank()
 		{
-			Tank* Found = nullptr;
-			GameContext::Get<ObjectsFactory>().ForEachObject<Tank>([&Found](Tank& InObject)
+			Vehicle* Found = nullptr;
+			GameContext::Get<ObjectsFactory>().ForEachObject<Vehicle>([&Found](Vehicle& InObject)
 				{
 			if (InObject.GetName() == PlayerName.View() && !InObject.IsDestroying() && InObject.GetVisual()
 				&& InObject.GetVisualNode()->getScene() == GState.CurrentScene)
@@ -393,8 +393,8 @@ namespace tests
 
 		void TrackOverlaps(const float InDelta)
 		{
-			TArray<Tank*> Tanks;
-			GameContext::Get<ObjectsFactory>().ForEachObject<Tank>([&Tanks](Tank& InObject)
+			TArray<Vehicle*> Tanks;
+			GameContext::Get<ObjectsFactory>().ForEachObject<Vehicle>([&Tanks](Vehicle& InObject)
 				{
 			if (!InObject.IsDestroying() && InObject.GetVisual() && InObject.GetVisualNode()->getScene() == GState.CurrentScene)
 			{
@@ -418,7 +418,7 @@ namespace tests
 			GState.Overlaps = std::move(Still);
 		}
 
-		void DriveUp(Tank& InPlayer)
+		void DriveUp(Vehicle& InPlayer)
 		{
 			if (GState.bCrossed)
 			{
@@ -867,7 +867,7 @@ namespace tests
 				return;
 			}
 
-			if (Tank* Player = FindPlayerTank())
+			if (Vehicle* Player = FindPlayerTank())
 			{
 				if (!GState.bPrepared)
 				{

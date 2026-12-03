@@ -1,4 +1,4 @@
-#include "game/objects/Tank.h"
+#include "game/objects/Vehicle.h"
 
 #include <algorithm>
 #include <cmath>
@@ -51,12 +51,12 @@ namespace
 	constexpr float ShieldHitScale = 1.3f;
 }
 
-Tank::Tank() = default;
-Tank::~Tank() = default;
+Vehicle::Vehicle() = default;
+Vehicle::~Vehicle() = default;
 
-FTankHandle Tank::Create(cocos2d::Node* const InNode)
+FVehicleHandle Vehicle::Create(cocos2d::Node* const InNode)
 {
-	FTankHandle CurrentTank(new Tank());
+	FVehicleHandle CurrentTank(new Vehicle());
 	if (!CurrentTank->Build())
 	{
 		return nullptr;
@@ -65,14 +65,14 @@ FTankHandle Tank::Create(cocos2d::Node* const InNode)
 	return CurrentTank;
 }
 
-bool Tank::Build()
+bool Vehicle::Build()
 {
 	const bool bResult = MovableObject::Build();
 	SetType(EObjectType::Vehicle);
 	return bResult;
 }
 
-void Tank::ApplyDef(const TankDef& InDef)
+void Vehicle::ApplyDef(const TankDef& InDef)
 {
 	bUnlimitedAmmo = InDef.MaxAmmo < 0;
 	Stats.SetBase(StatType::MaxHealth, static_cast<float>(GetMaxHealth()));
@@ -137,7 +137,7 @@ void Tank::ApplyDef(const TankDef& InDef)
 	RestoreFull();
 }
 
-void Tank::AddAbility(const AbilityDef& InDef)
+void Vehicle::AddAbility(const AbilityDef& InDef)
 {
 	if (auto CurrentAbility = CreateAbility(InDef.Type.View()))
 	{
@@ -149,7 +149,7 @@ void Tank::AddAbility(const AbilityDef& InDef)
 	}
 }
 
-void Tank::AddPermanentBuff(const std::string_view InId)
+void Vehicle::AddPermanentBuff(const std::string_view InId)
 {
 	if (const BuffDef* Buff = GameContext::Get<BuffCatalog>().Find(InId))
 	{
@@ -159,22 +159,22 @@ void Tank::AddPermanentBuff(const std::string_view InId)
 	}
 }
 
-bool Tank::HasPhases() const
+bool Vehicle::HasPhases() const
 {
 	return !Phases.IsEmpty();
 }
 
-int Tank::GetPhase() const
+int Vehicle::GetPhase() const
 {
 	return PhaseState.GetCurrentPhase();
 }
 
-void Tank::SetOnPhaseCallback(const TFunction<void(Tank&, const TankPhaseDef&)>& InCallback)
+void Vehicle::SetOnPhaseCallback(const TFunction<void(Vehicle&, const TankPhaseDef&)>& InCallback)
 {
 	OnPhaseCallback = InCallback;
 }
 
-void Tank::UpdatePhases()
+void Vehicle::UpdatePhases()
 {
 	if (Phases.IsEmpty() || IsDestroying() || GetMaxHealth() <= 0)
 	{
@@ -186,7 +186,7 @@ void Tank::UpdatePhases()
 	}
 }
 
-void Tank::StartPhase(const TankPhaseDef& InPhase)
+void Vehicle::StartPhase(const TankPhaseDef& InPhase)
 {
 	for (const AbilityDef& CurrentDef : InPhase.Abilities)
 	{
@@ -204,22 +204,22 @@ void Tank::StartPhase(const TankPhaseDef& InPhase)
 	}
 }
 
-const StatSet& Tank::GetStats() const
+const StatSet& Vehicle::GetStats() const
 {
 	return Stats;
 }
 
-BuffSet& Tank::GetBuffs()
+BuffSet& Vehicle::GetBuffs()
 {
 	return Buffs;
 }
 
-const BuffSet& Tank::GetBuffs() const
+const BuffSet& Vehicle::GetBuffs() const
 {
 	return Buffs;
 }
 
-void Tank::RefreshStats()
+void Vehicle::RefreshStats()
 {
 	Stats.ApplyModifiers(Buffs.CollectModifiers());
 
@@ -234,7 +234,7 @@ void Tank::RefreshStats()
 }
 
 // A translucent bubble around the tank while it is invulnerable.
-void Tank::PlayShieldHit()
+void Vehicle::PlayShieldHit()
 {
 	auto CurrentVisualNode = GetVisualNode();
 	if (!CurrentVisualNode || !CurrentVisualNode->getChildByTag(ShieldTag))
@@ -254,7 +254,7 @@ void Tank::PlayShieldHit()
 	CurrentVisualNode->addChild(Ripple, 11);
 }
 
-void Tank::UpdateBodyShadow()
+void Vehicle::UpdateBodyShadow()
 {
 	cocos2d::Node* const Visual = GetVisualNode();
 	if (!Visual || !Visual->getParent())
@@ -311,7 +311,7 @@ void Tank::UpdateBodyShadow()
 	Shadow.setVisible(false);
 }
 
-void Tank::CopyShadowSilhouette(const cocos2d::Sprite& InHull, cocos2d::Sprite& OutShadow)
+void Vehicle::CopyShadowSilhouette(const cocos2d::Sprite& InHull, cocos2d::Sprite& OutShadow)
 {
 	if (OutShadow.getSpriteFrame() != InHull.getSpriteFrame())
 	{
@@ -339,7 +339,7 @@ void Tank::CopyShadowSilhouette(const cocos2d::Sprite& InHull, cocos2d::Sprite& 
 	}
 }
 
-void Tank::UpdateShieldVisual()
+void Vehicle::UpdateShieldVisual()
 {
 	auto CurrentVisualNode = GetVisualNode();
 	if (!CurrentVisualNode)
@@ -368,28 +368,28 @@ void Tank::UpdateShieldVisual()
 	}
 }
 
-void Tank::RestoreFull()
+void Vehicle::RestoreFull()
 {
 	Heal(GetMaxHealth());
 	Ammo = bUnlimitedAmmo ? 0 : GetMaxAmmo();
 }
 
-size_t Tank::GetAbilityCount() const
+size_t Vehicle::GetAbilityCount() const
 {
 	return Abilities.Size();
 }
 
-const Ability* Tank::GetAbility(const size_t InIndex) const
+const Ability* Vehicle::GetAbility(const size_t InIndex) const
 {
 	return InIndex < Abilities.Size() ? Abilities[InIndex].Get() : nullptr;
 }
 
-bool Tank::UseAbility(const size_t InIndex)
+bool Vehicle::UseAbility(const size_t InIndex)
 {
 	return InIndex < Abilities.Size() && !IsDestroying() && Abilities[InIndex]->Activate(*this);
 }
 
-bool Tank::UseSecondaryAbility()
+bool Vehicle::UseSecondaryAbility()
 {
 	for (size_t Index = 1; Index < Abilities.Size(); ++Index)
 	{
@@ -401,22 +401,22 @@ bool Tank::UseSecondaryAbility()
 	return false;
 }
 
-bool Tank::Shoot()
+bool Vehicle::Shoot()
 {
 	return UseAbility(0);
 }
 
-void Tank::SetTriggerHeld(const bool bInHeld)
+void Vehicle::SetTriggerHeld(const bool bInHeld)
 {
 	bTriggerHeld = bInHeld;
 }
 
-bool Tank::IsTriggerHeld() const
+bool Vehicle::IsTriggerHeld() const
 {
 	return bTriggerHeld;
 }
 
-bool Tank::EnableAutoFire(const std::string_view InWeaponId)
+bool Vehicle::EnableAutoFire(const std::string_view InWeaponId)
 {
 	bool bFound = false;
 	for (WeaponDef& Weapon : Weapons)
@@ -430,12 +430,12 @@ bool Tank::EnableAutoFire(const std::string_view InWeaponId)
 	return bFound;
 }
 
-bool Tank::CanAutoFire() const
+bool Vehicle::CanAutoFire() const
 {
 	return !Weapons.IsEmpty() && GetActiveWeapon().bAutoFire;
 }
 
-bool Tank::Fire()
+bool Vehicle::Fire()
 {
 	auto CurrentVisualNode = GetVisualNode();
 	if (!CurrentVisualNode || !HasVisualParent() || IsDestroying() || Weapons.IsEmpty() || ReloadTimers[ActiveWeapon] > 0.0f
@@ -472,7 +472,7 @@ bool Tank::Fire()
 	return true;
 }
 
-bool Tank::SpawnVolley(const WeaponDef& InWeapon)
+bool Vehicle::SpawnVolley(const WeaponDef& InWeapon)
 {
 	RevealTimer = ConcealRevealTime;
 	auto CurrentVisualNode = GetVisualNode();
@@ -534,7 +534,7 @@ bool Tank::SpawnVolley(const WeaponDef& InWeapon)
 	return bSpawned;
 }
 
-bool Tank::FireExtra(const WeaponDef& InWeapon)
+bool Vehicle::FireExtra(const WeaponDef& InWeapon)
 {
 	if (IsDestroying() || !GetVisual() || !HasVisualParent())
 	{
@@ -543,12 +543,12 @@ bool Tank::FireExtra(const WeaponDef& InWeapon)
 	return SpawnVolley(InWeapon);
 }
 
-float Tank::FindFoeAhead() const
+float Vehicle::FindFoeAhead() const
 {
 	const auto Origin = GetPosition();
 	const auto Ahead = GetDirection();
 	float Nearest = 0.0f;
-	GameContext::Get<ObjectsFactory>().ForEachObject<Tank>([&](Tank& InOther)
+	GameContext::Get<ObjectsFactory>().ForEachObject<Vehicle>([&](Vehicle& InOther)
 	{
 		if (&InOther == this || InOther.IsDestroying() || !InOther.GetVisual()
 			|| InOther.GetTeam() == GetTeam() || InOther.GetTeam() == ETeam::Neutral)
@@ -565,7 +565,7 @@ float Tank::FindFoeAhead() const
 	return Nearest;
 }
 
-void Tank::UpdateBurst(const float InDelta)
+void Vehicle::UpdateBurst(const float InDelta)
 {
 	if (BurstLeft <= 0)
 	{
@@ -586,7 +586,7 @@ void Tank::UpdateBurst(const float InDelta)
 	BurstTimer = Weapons[BurstWeapon].BurstInterval;
 }
 
-bool Tank::UnlockWeapon(const std::string_view InWeaponId)
+bool Vehicle::UnlockWeapon(const std::string_view InWeaponId)
 {
 	const auto Found = std::find_if(LockedWeapons.begin(), LockedWeapons.end(), [InWeaponId](const WeaponDef& InWeapon)
 		{ return InWeapon.Id == InWeaponId; });
@@ -602,7 +602,7 @@ bool Tank::UnlockWeapon(const std::string_view InWeaponId)
 	return true;
 }
 
-void Tank::AddAmmo(const int InAmount)
+void Vehicle::AddAmmo(const int InAmount)
 {
 	if (!bUnlimitedAmmo)
 	{
@@ -610,7 +610,7 @@ void Tank::AddAmmo(const int InAmount)
 	}
 }
 
-void Tank::SetAmmo(const int InAmount)
+void Vehicle::SetAmmo(const int InAmount)
 {
 	if (!bUnlimitedAmmo)
 	{
@@ -618,48 +618,48 @@ void Tank::SetAmmo(const int InAmount)
 	}
 }
 
-int Tank::GetAmmo() const
+int Vehicle::GetAmmo() const
 {
 	return Ammo;
 }
 
-int Tank::GetMaxAmmo() const
+int Vehicle::GetMaxAmmo() const
 {
 	return bUnlimitedAmmo ? -1 : Stats.GetInt(StatType::MaxAmmo);
 }
 
-bool Tank::HasUnlimitedAmmo() const
+bool Vehicle::HasUnlimitedAmmo() const
 {
 	return bUnlimitedAmmo;
 }
 
-int Tank::GetArmor() const
+int Vehicle::GetArmor() const
 {
 	return Stats.GetInt(StatType::Armor);
 }
 
-size_t Tank::GetWeaponCount() const
+size_t Vehicle::GetWeaponCount() const
 {
 	return Weapons.Size();
 }
 
-const WeaponDef& Tank::GetActiveWeapon() const
+const WeaponDef& Vehicle::GetActiveWeapon() const
 {
 	static const WeaponDef None;
 	return Weapons.IsEmpty() ? None : Weapons[ActiveWeapon];
 }
 
-size_t Tank::GetActiveWeaponIndex() const
+size_t Vehicle::GetActiveWeaponIndex() const
 {
 	return ActiveWeapon;
 }
 
-bool Tank::SwitchWeapon()
+bool Vehicle::SwitchWeapon()
 {
 	return Weapons.Size() > 1 && SelectWeapon((ActiveWeapon + 1) % Weapons.Size());
 }
 
-bool Tank::SelectWeapon(const size_t InIndex)
+bool Vehicle::SelectWeapon(const size_t InIndex)
 {
 	if (InIndex >= Weapons.Size())
 	{
@@ -670,7 +670,7 @@ bool Tank::SelectWeapon(const size_t InIndex)
 	return true;
 }
 
-void Tank::ShowWeaponTurret()
+void Vehicle::ShowWeaponTurret()
 {
 	cocos2d::Node* const Visual = GetVisualNode();
 	cocos2d::Sprite* const Turret = Visual ? static_cast<cocos2d::Sprite*>(Visual->getChildByName(TurretLayerName)) : nullptr;
@@ -691,54 +691,54 @@ void Tank::ShowWeaponTurret()
 	}
 }
 
-bool Tank::CanFireActiveWeapon() const
+bool Vehicle::CanFireActiveWeapon() const
 {
 	return !GetActiveWeapon().bUsesAmmo || bUnlimitedAmmo || Ammo > 0;
 }
 
-float Tank::GetActiveReloadTime() const
+float Vehicle::GetActiveReloadTime() const
 {
 	const float Own = GetActiveWeapon().ReloadTime;
 	return (Own > 0.0f ? Own : Stats.Get(StatType::ReloadTime)) * GetActiveWeapon().ReloadScale * ReloadDifficulty;
 }
 
-FPersistentString Tank::GetDropTable() const
+FPersistentString Vehicle::GetDropTable() const
 {
 	return DropTable;
 }
 
-FPersistentString Tank::GetSplitInto() const
+FPersistentString Vehicle::GetSplitInto() const
 {
 	return SplitInto;
 }
 
-int Tank::GetSplitCount() const
+int Vehicle::GetSplitCount() const
 {
 	return SplitCount;
 }
 
-float Tank::GetSplitSpacingTiles() const
+float Vehicle::GetSplitSpacingTiles() const
 {
 	return SplitSpacingTiles;
 }
 
-int Tank::GetShotDamage(const WeaponDef& InWeapon) const
+int Vehicle::GetShotDamage(const WeaponDef& InWeapon) const
 {
 	const int BaseDamage = (InWeapon.Damage > 0 ? InWeapon.Damage : GetDamage()) + InWeapon.DamageBonus;
 	return std::max(1, static_cast<int>(std::lround(BaseDamage * DamageScale)));
 }
 
-float Tank::GetBulletSpeedScale() const
+float Vehicle::GetBulletSpeedScale() const
 {
 	return BulletSpeedScale;
 }
 
-TankAi* Tank::GetAi() const
+TankAi* Vehicle::GetAi() const
 {
 	return Ai.Get();
 }
 
-void Tank::ApplyDifficulty(const model::DifficultyDef& InMode)
+void Vehicle::ApplyDifficulty(const model::DifficultyDef& InMode)
 {
 	SetMaxHealth(static_cast<int>(std::lround(GetMaxHealth() * InMode.EnemyHealth)));
 	DamageScale = std::max(0.0f, InMode.EnemyDamage);
@@ -761,7 +761,7 @@ void Tank::ApplyDifficulty(const model::DifficultyDef& InMode)
 	}
 }
 
-bool Tank::ImproveWeapon(const std::string_view InWeaponId, const int InDamageBonus, const float InReloadScale)
+bool Vehicle::ImproveWeapon(const std::string_view InWeaponId, const int InDamageBonus, const float InReloadScale)
 {
 	bool bFound = false;
 	for (TArray<WeaponDef>* const List : { &Weapons, &LockedWeapons })
@@ -779,38 +779,38 @@ bool Tank::ImproveWeapon(const std::string_view InWeaponId, const int InDamageBo
 	return bFound;
 }
 
-float Tank::GetReloadRemaining() const
+float Vehicle::GetReloadRemaining() const
 {
 	return ReloadTimers.IsEmpty() ? 0.0f : ReloadTimers[ActiveWeapon];
 }
 
-float Tank::GetReloadProgress() const
+float Vehicle::GetReloadProgress() const
 {
 	const float CurrentReloadTime = GetActiveReloadTime();
 	return CurrentReloadTime > 0.0f ? 1.0f - std::min(1.0f, GetReloadRemaining() / CurrentReloadTime) : 1.0f;
 }
 
-int Tank::GetDamage() const
+int Vehicle::GetDamage() const
 {
 	return Stats.GetInt(StatType::Damage);
 }
 
-EEnemyType Tank::GetEnemyType() const
+EEnemyType Vehicle::GetEnemyType() const
 {
 	return EnemyKind;
 }
 
-int Tank::GetScoreReward() const
+int Vehicle::GetScoreReward() const
 {
 	return ScoreReward;
 }
 
-int Tank::GetCoinReward() const
+int Vehicle::GetCoinReward() const
 {
 	return CoinReward;
 }
 
-void Tank::ApplyDamage(const int InDamage, const ETeam InSource)
+void Vehicle::ApplyDamage(const int InDamage, const ETeam InSource)
 {
 	if (InDamage <= 0)
 	{
@@ -827,7 +827,7 @@ void Tank::ApplyDamage(const int InDamage, const ETeam InSource)
 	MovableObject::ApplyDamage(std::max(1, InDamage - GetArmor()), InSource);
 }
 
-void Tank::ApplyDamageFrom(const int InDamage, const ETeam InSource, const cocos2d::Vec2& InShotDirection)
+void Vehicle::ApplyDamageFrom(const int InDamage, const ETeam InSource, const cocos2d::Vec2& InShotDirection)
 {
 	const model::ShotSide Side = model::ShotSideClassifier::Classify(GetDirection(), { InShotDirection.x, InShotDirection.y });
 	if (Side == model::ShotSide::Front && bFrontalShield && InDamage > 0)
@@ -857,12 +857,12 @@ void Tank::ApplyDamageFrom(const int InDamage, const ETeam InSource, const cocos
 	}
 }
 
-bool Tank::HasFrontalShield() const
+bool Vehicle::HasFrontalShield() const
 {
 	return bFrontalShield;
 }
 
-void Tank::OnCommandReceived(const GameCommand& InCommand)
+void Vehicle::OnCommandReceived(const GameCommand& InCommand)
 {
 	switch (InCommand.GetType())
 	{
@@ -888,7 +888,7 @@ void Tank::OnCommandReceived(const GameCommand& InCommand)
 	}
 }
 
-bool Tank::IsBlockedByGround(const cocos2d::Vec2& InPosition) const
+bool Vehicle::IsBlockedByGround(const cocos2d::Vec2& InPosition) const
 {
 	const GroundManager& Ground = GameContext::Get<GroundManager>();
 	const auto IsBlockedAt = [this, &Ground](const float InX, const float InY)
@@ -900,7 +900,7 @@ bool Tank::IsBlockedByGround(const cocos2d::Vec2& InPosition) const
 	return IsBlockedAt(InPosition.x, InPosition.y) && !IsBlockedAt(Current.x, Current.y);
 }
 
-void Tank::UpdateGround()
+void Vehicle::UpdateGround()
 {
 	const cocos2d::Vec2 Position = GetVisual() ? GetPositionVec2() : cocos2d::Vec2::ZERO;
 	const model::GroundEffect Effect = GameContext::Get<GroundManager>().GetEffectAt(Position.x, Position.y);
@@ -915,7 +915,7 @@ void Tank::UpdateGround()
 	ConcealRevealTime = Effect.ConcealRevealTime;
 }
 
-void Tank::UpdateConcealment(const float InDelta)
+void Vehicle::UpdateConcealment(const float InDelta)
 {
 	RevealTimer = std::max(0.0f, RevealTimer - InDelta);
 	const bool bConceal = IsConcealed();
@@ -928,7 +928,7 @@ void Tank::UpdateConcealment(const float InDelta)
 	SetVisualOpacity(bConceal ? ConcealOpacity : 1.0f);
 }
 
-void Tank::UpdateLight(cocos2d::Sprite& InHull) const
+void Vehicle::UpdateLight(cocos2d::Sprite& InHull) const
 {
 	SpriteLight& Light = GameContext::Get<SpriteLight>();
 	Light.Apply(InHull, InHull.getRotation());
@@ -938,7 +938,7 @@ void Tank::UpdateLight(cocos2d::Sprite& InHull) const
 	}
 }
 
-void Tank::Update(const float InDelta)
+void Vehicle::Update(const float InDelta)
 {
 	MovableObject::Update(InDelta);
 	UpdateBodyShadow();
@@ -999,7 +999,7 @@ void Tank::Update(const float InDelta)
 	GetLook().Update(*this);
 }
 
-TankLook& Tank::GetLook()
+TankLook& Vehicle::GetLook()
 {
 	if (!Look)
 	{
@@ -1008,37 +1008,37 @@ TankLook& Tank::GetLook()
 	return *Look;
 }
 
-void Tank::SetFriendlyFire(const bool bInFriendlyFire)
+void Vehicle::SetFriendlyFire(const bool bInFriendlyFire)
 {
 	bFriendlyFire = bInFriendlyFire;
 }
 
-void Tank::SetBulletClash(const bool bInClash)
+void Vehicle::SetBulletClash(const bool bInClash)
 {
 	bBulletClash = bInClash;
 }
 
-bool Tank::IsImmobilized() const
+bool Vehicle::IsImmobilized() const
 {
 	return SideHits.IsImmobilized();
 }
 
-void Tank::SetFrozen(const bool bInFrozen)
+void Vehicle::SetFrozen(const bool bInFrozen)
 {
 	bFrozen = bInFrozen;
 }
 
-void Tank::SetAiSuspended(const bool bInSuspended)
+void Vehicle::SetAiSuspended(const bool bInSuspended)
 {
 	bAiSuspended = bInSuspended;
 }
 
-bool Tank::IsAiSuspended() const
+bool Vehicle::IsAiSuspended() const
 {
 	return bAiSuspended;
 }
 
-void Tank::OnTurnFinished()
+void Vehicle::OnTurnFinished()
 {
 	MovableObject::OnTurnFinished();
 	if (bShotQueued)
@@ -1048,12 +1048,12 @@ void Tank::OnTurnFinished()
 	}
 }
 
-bool Tank::IsShotQueued() const
+bool Vehicle::IsShotQueued() const
 {
 	return bShotQueued;
 }
 
-void Tank::OnBlocked()
+void Vehicle::OnBlocked()
 {
 	MovableObject::OnBlocked();
 	if (Ai && !bAiSuspended)
@@ -1062,7 +1062,7 @@ void Tank::OnBlocked()
 	}
 }
 
-void Tank::OnKilled()
+void Vehicle::OnKilled()
 {
 	if (BodyShadowNode)
 	{

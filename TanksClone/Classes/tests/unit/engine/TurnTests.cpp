@@ -52,7 +52,7 @@
 #include "game/level/LevelDataLoader.h"
 #include "game/level/LevelLoader.h"
 #include "game/objects/Bullet.h"
-#include "game/objects/Tank.h"
+#include "game/objects/Vehicle.h"
 #include "game/objects/TankLoader.h"
 #include "game/objects/Wall.h"
 #include "game/ObjectsFactory.h"
@@ -186,7 +186,7 @@ void AddTurnTests(TestSuite& InSuite)
 
 	InSuite.Add("Turning: the tank cannot fire mid-turn; the shot is queued and fires after the turn", [](TestContext& InContext)
 		{
-						Tank* CurrentTank = CreateTankAt(InContext, PlayerTankPath(), cocos2d::Vec2(TileSize * 4.5f, TileSize * 4.5f));
+						Vehicle* CurrentTank = CreateTankAt(InContext, PlayerTankPath(), cocos2d::Vec2(TileSize * 4.5f, TileSize * 4.5f));
 						if (!CurrentTank)
 						{
 							return;
@@ -203,7 +203,7 @@ void AddTurnTests(TestSuite& InSuite)
 
 	InSuite.Add("Turning: the opposite input mid-turn snaps back to the previous facing", [](TestContext& InContext)
 		{
-						Tank* CurrentTank = CreateTankAt(InContext, PlayerTankPath(), cocos2d::Vec2(TileSize * 4.5f, TileSize * 4.5f));
+						Vehicle* CurrentTank = CreateTankAt(InContext, PlayerTankPath(), cocos2d::Vec2(TileSize * 4.5f, TileSize * 4.5f));
 						if (!CurrentTank)
 						{
 							return;
@@ -246,7 +246,7 @@ void AddTurnTests(TestSuite& InSuite)
 	InSuite.Add("Wheels: a wheeled vehicle never turns on the spot in the open", [](TestContext& InContext)
 		{
 						const cocos2d::Vec2 Start(TileSize * 4.5f, TileSize * 4.5f);
-						Tank* CurrentTank = CreateTankAt(InContext, "configs/test/wheeled_vehicle.json", Start);
+						Vehicle* CurrentTank = CreateTankAt(InContext, "configs/test/wheeled_vehicle.json", Start);
 						if (!CurrentTank)
 						{
 							return;
@@ -342,7 +342,7 @@ void AddTurnTests(TestSuite& InSuite)
 
 	InSuite.Add("AI features: a Hunter gets its profile behaviours and a config can switch them off", [](TestContext& InContext)
 		{
-						Tank* Hunter = CreateTankAt(InContext, "configs/objects/movables/tanks/enemies/Basic.json", cocos2d::Vec2(TileSize * 4.5f, TileSize * 4.5f));
+						Vehicle* Hunter = CreateTankAt(InContext, "configs/objects/movables/tanks/enemies/Basic.json", cocos2d::Vec2(TileSize * 4.5f, TileSize * 4.5f));
 						if (!Hunter || !Hunter->GetAi())
 						{
 							InContext.Expect(false, "an enemy with AI");
@@ -360,7 +360,7 @@ void AddTurnTests(TestSuite& InSuite)
 
 	InSuite.Add("Difficulty: the mode scales enemy ability cooldowns and AI reaction", [](TestContext& InContext)
 		{
-						Tank* Boss = CreateTankAt(InContext, "configs/objects/movables/tanks/enemies/Boss.json", cocos2d::Vec2(TileSize * 6.5f, TileSize * 6.5f));
+						Vehicle* Boss = CreateTankAt(InContext, "configs/objects/movables/tanks/enemies/Boss.json", cocos2d::Vec2(TileSize * 6.5f, TileSize * 6.5f));
 						if (!Boss || !Boss->GetAi())
 						{
 							InContext.Expect(false, "boss with an AI");
@@ -381,8 +381,8 @@ void AddTurnTests(TestSuite& InSuite)
 
 	InSuite.Add("Difficulty: friendly fire lets an enemy shot hurt another enemy, never the shooter", [](TestContext& InContext)
 		{
-						Tank* Shooter = CreateTankAt(InContext, "configs/objects/movables/tanks/enemies/Basic.json", cocos2d::Vec2(TileSize * 4.5f, TileSize * 2.5f));
-						Tank* Ally = CreateTankAt(InContext, "configs/objects/movables/tanks/enemies/Basic.json", cocos2d::Vec2(TileSize * 4.5f, TileSize * 6.5f));
+						Vehicle* Shooter = CreateTankAt(InContext, "configs/objects/movables/tanks/enemies/Basic.json", cocos2d::Vec2(TileSize * 4.5f, TileSize * 2.5f));
+						Vehicle* Ally = CreateTankAt(InContext, "configs/objects/movables/tanks/enemies/Basic.json", cocos2d::Vec2(TileSize * 4.5f, TileSize * 6.5f));
 						if (!Shooter || !Ally)
 						{
 							return;
@@ -405,12 +405,12 @@ void AddTurnTests(TestSuite& InSuite)
 
 	InSuite.Add("Difficulty: enemy reload and bullet speed follow the mode", [](TestContext& InContext)
 		{
-						Tank* Enemy = CreateTankAt(InContext, "configs/objects/movables/tanks/enemies/Basic.json", cocos2d::Vec2(TileSize * 4.5f, TileSize * 4.5f));
+						Vehicle* Enemy = CreateTankAt(InContext, "configs/objects/movables/tanks/enemies/Basic.json", cocos2d::Vec2(TileSize * 4.5f, TileSize * 4.5f));
 						if (!Enemy)
 						{
 							return;
 						}
-						Tank* Quick = CreateTankAt(InContext, "configs/objects/movables/tanks/enemies/Basic.json", cocos2d::Vec2(TileSize * 8.5f, TileSize * 4.5f));
+						Vehicle* Quick = CreateTankAt(InContext, "configs/objects/movables/tanks/enemies/Basic.json", cocos2d::Vec2(TileSize * 8.5f, TileSize * 4.5f));
 						if (!Quick)
 						{
 							return;
@@ -431,7 +431,7 @@ void AddTurnTests(TestSuite& InSuite)
 
 	InSuite.Add("Boss phases: the boss gains abilities and calls escorts below half health", [](TestContext& InContext)
 		{
-						Tank* Boss = CreateTankAt(InContext, "configs/objects/movables/tanks/enemies/Boss.json", cocos2d::Vec2(TileSize * 6.5f, TileSize * 6.5f));
+						Vehicle* Boss = CreateTankAt(InContext, "configs/objects/movables/tanks/enemies/Boss.json", cocos2d::Vec2(TileSize * 6.5f, TileSize * 6.5f));
 						if (!Boss)
 						{
 							return;
@@ -439,7 +439,7 @@ void AddTurnTests(TestSuite& InSuite)
 						Boss->SetAiSuspended(true);
 						int Calls = 0;
 						std::string Escort;
-						Boss->SetOnPhaseCallback([&](Tank&, const TankPhaseDef& InPhase) { ++Calls; Escort = std::string(InPhase.SummonConfig.View()); });
+						Boss->SetOnPhaseCallback([&](Vehicle&, const TankPhaseDef& InPhase) { ++Calls; Escort = std::string(InPhase.SummonConfig.View()); });
 						const size_t AbilitiesBefore = Boss->GetAbilityCount();
 						Advance(2.0f / 60.0f);
 						InContext.ExpectEqual(Boss->GetPhase(), -1, "full health: no phase");
@@ -455,7 +455,7 @@ void AddTurnTests(TestSuite& InSuite)
 
 	InSuite.Add("Cloaker: the tank turns nearly invisible, and a hit shows it", [](TestContext& InContext)
 		{
-						Tank* Cloaker = CreateTankAt(InContext, "configs/test/cloaker_vehicle.json", cocos2d::Vec2(TileSize * 4.5f, TileSize * 3.5f));
+						Vehicle* Cloaker = CreateTankAt(InContext, "configs/test/cloaker_vehicle.json", cocos2d::Vec2(TileSize * 4.5f, TileSize * 3.5f));
 						if (!Cloaker)
 						{
 							return;
@@ -610,7 +610,7 @@ void PlayRepairPulse(const model::Vec2f&) override {}
 
 	InSuite.Add("Minelayer: a driving minelayer leaves still mines of its team behind it", [](TestContext& InContext)
 		{
-						Tank* Layer = CreateTankAt(InContext, "configs/test/minelayer_vehicle.json", cocos2d::Vec2(TileSize * 4.5f, TileSize * 2.5f));
+						Vehicle* Layer = CreateTankAt(InContext, "configs/test/minelayer_vehicle.json", cocos2d::Vec2(TileSize * 4.5f, TileSize * 2.5f));
 						if (!Layer)
 						{
 							return;
@@ -634,8 +634,8 @@ void PlayRepairPulse(const model::Vec2f&) override {}
 
 	InSuite.Add("Engineer: an engineer heals a damaged ally nearby by itself", [](TestContext& InContext)
 		{
-						Tank* Engineer = CreateTankAt(InContext, "configs/test/engineer_vehicle.json", cocos2d::Vec2(TileSize * 4.5f, TileSize * 3.5f));
-						Tank* Ally = CreateTankAt(InContext, "configs/test/engineer_vehicle.json", cocos2d::Vec2(TileSize * 6.5f, TileSize * 3.5f));
+						Vehicle* Engineer = CreateTankAt(InContext, "configs/test/engineer_vehicle.json", cocos2d::Vec2(TileSize * 4.5f, TileSize * 3.5f));
+						Vehicle* Ally = CreateTankAt(InContext, "configs/test/engineer_vehicle.json", cocos2d::Vec2(TileSize * 6.5f, TileSize * 3.5f));
 						if (!Engineer || !Ally)
 						{
 							return;
@@ -660,8 +660,8 @@ void PlayRepairPulse(const model::Vec2f&) override {}
 
 	InSuite.Add("Mortar: the shell lands on a tank ahead and hurts it with the blast", [](TestContext& InContext)
 		{
-						Tank* Target = CreateTankAt(InContext, PlayerTankPath(), cocos2d::Vec2(TileSize * 4.5f, TileSize * 8.5f));
-						Tank* Mortar = CreateTankAt(InContext, "configs/test/mortar_vehicle.json", cocos2d::Vec2(TileSize * 4.5f, TileSize * 3.5f));
+						Vehicle* Target = CreateTankAt(InContext, PlayerTankPath(), cocos2d::Vec2(TileSize * 4.5f, TileSize * 8.5f));
+						Vehicle* Mortar = CreateTankAt(InContext, "configs/test/mortar_vehicle.json", cocos2d::Vec2(TileSize * 4.5f, TileSize * 3.5f));
 						if (!Target || !Mortar)
 						{
 							return;
@@ -676,8 +676,8 @@ void PlayRepairPulse(const model::Vec2f&) override {}
 
 	InSuite.Add("Collision size: a config can fix the box in tiles, whatever the sprite frame size is", [](TestContext& InContext)
 		{
-						Tank* Plain = CreateTankAt(InContext, "configs/test/engineer_vehicle.json", cocos2d::Vec2(TileSize * 2.5f, TileSize * 3.5f));
-						Tank* Small = CreateTankAt(InContext, "configs/test/small_collision_vehicle.json", cocos2d::Vec2(TileSize * 6.5f, TileSize * 3.5f));
+						Vehicle* Plain = CreateTankAt(InContext, "configs/test/engineer_vehicle.json", cocos2d::Vec2(TileSize * 2.5f, TileSize * 3.5f));
+						Vehicle* Small = CreateTankAt(InContext, "configs/test/small_collision_vehicle.json", cocos2d::Vec2(TileSize * 6.5f, TileSize * 3.5f));
 						if (!Plain || !Small)
 						{
 							return;
@@ -692,7 +692,7 @@ void PlayRepairPulse(const model::Vec2f&) override {}
 		{
 						for (const char* const Path : { "configs/objects/movables/tanks/player.json", "configs/objects/movables/tanks/enemies/Basic.json", "configs/objects/movables/tanks/enemies/Boss.json" })
 						{
-							Tank* CurrentTank = CreateTankAt(InContext, Path, cocos2d::Vec2(TileSize * 4.5f, TileSize * 3.5f));
+							Vehicle* CurrentTank = CreateTankAt(InContext, Path, cocos2d::Vec2(TileSize * 4.5f, TileSize * 3.5f));
 							auto* Sprite = CurrentTank ? CheckedCast<cocos2d::Sprite>(CurrentTank->GetVisualNode()) : nullptr;
 							if (!Sprite || !Sprite->getSpriteFrame())
 							{
@@ -706,7 +706,7 @@ void PlayRepairPulse(const model::Vec2f&) override {}
 
 	InSuite.Add("Machine gun: the bullets leave the muzzle and keep flying", [](TestContext& InContext)
 		{
-						Tank* Gunner = CreateTankAt(InContext, PlayerTankPath(), cocos2d::Vec2(TileSize * 4.5f, TileSize * 3.5f));
+						Vehicle* Gunner = CreateTankAt(InContext, PlayerTankPath(), cocos2d::Vec2(TileSize * 4.5f, TileSize * 3.5f));
 						if (!Gunner)
 						{
 							return;
@@ -737,7 +737,7 @@ void PlayRepairPulse(const model::Vec2f&) override {}
 
 	InSuite.Add("Machine gun: a held trigger never leaves a bullet standing still", [](TestContext& InContext)
 		{
-						Tank* Gunner = CreateTankAt(InContext, PlayerTankPath(), cocos2d::Vec2(TileSize * 4.5f, TileSize * 1.5f));
+						Vehicle* Gunner = CreateTankAt(InContext, PlayerTankPath(), cocos2d::Vec2(TileSize * 4.5f, TileSize * 1.5f));
 						if (!Gunner)
 						{
 							return;
@@ -769,7 +769,7 @@ void PlayRepairPulse(const model::Vec2f&) override {}
 
 	InSuite.Add("Shield: the shield bearer ignores shots at its front and takes double at its back", [](TestContext& InContext)
 		{
-						Tank* Bearer = CreateTankAt(InContext, "configs/objects/movables/tanks/enemies/ShieldBearer.json", cocos2d::Vec2(TileSize * 4.5f, TileSize * 4.5f));
+						Vehicle* Bearer = CreateTankAt(InContext, "configs/objects/movables/tanks/enemies/ShieldBearer.json", cocos2d::Vec2(TileSize * 4.5f, TileSize * 4.5f));
 						if (!Bearer)
 						{
 							return;
@@ -788,8 +788,8 @@ void PlayRepairPulse(const model::Vec2f&) override {}
 
 	InSuite.Add("Ram: charges a tank in line ahead, hurts it on contact and stands stunned", [](TestContext& InContext)
 		{
-						Tank* Target = CreateTankAt(InContext, PlayerTankPath(), cocos2d::Vec2(TileSize * 4.5f, TileSize * 7.5f));
-						Tank* Ram = CreateTankAt(InContext, "configs/test/ram_vehicle.json", cocos2d::Vec2(TileSize * 4.5f, TileSize * 3.5f));
+						Vehicle* Target = CreateTankAt(InContext, PlayerTankPath(), cocos2d::Vec2(TileSize * 4.5f, TileSize * 7.5f));
+						Vehicle* Ram = CreateTankAt(InContext, "configs/test/ram_vehicle.json", cocos2d::Vec2(TileSize * 4.5f, TileSize * 3.5f));
 						if (!Target || !Ram)
 						{
 							return;
@@ -815,7 +815,7 @@ void PlayRepairPulse(const model::Vec2f&) override {}
 		{
 						StatType Stat = StatType::Damage;
 						InContext.Expect(EnumFromName("TurnSpeed", Stat) && Stat == StatType::TurnSpeed, "the stat has a config name");
-						Tank* CurrentTank = CreateTank(InContext, PlayerTankPath());
+						Vehicle* CurrentTank = CreateTank(InContext, PlayerTankPath());
 						InContext.Expect(CurrentTank && std::fabs(CurrentTank->GetTurnSpeed() - 1.0f) < 0.001f, "base turn speed is 1"); });
 }
 } // namespace game::tests

@@ -12,7 +12,7 @@
 namespace game
 {
 class Ability;
-class Tank;
+class Vehicle;
 }
 
 namespace game::view::cocos
@@ -53,14 +53,14 @@ private:
 	bool init(const model::GameSession* InSession);
 	void BuildTopBar();
 	void BuildPlayerPanel();
-	void BuildSlots(Tank& InPlayer);
+	void BuildSlots(Vehicle& InPlayer);
 	widgets::Button* CreateSwitchButton(const std::string& InKeyText);
 	void Relayout(const model::ScreenLayout& InLayout);
 	void DrawBand(cocos2d::DrawNode* InNode, float InWidth, float InHeight);
 
 	void UpdateTopBar();
-	void UpdatePanel(Tank* InPlayer);
-	void UpdateSlots(Tank* InPlayer);
+	void UpdatePanel(Vehicle* InPlayer);
+	void UpdateSlots(Vehicle* InPlayer);
 
 	cocos2d::Label* AddLabel(cocos2d::Node* InParent, const cocos2d::Vec2& InPosition, float InFontSize,
 		const cocos2d::Vec2& InAnchor = cocos2d::Vec2(0.0f, 0.5f));

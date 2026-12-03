@@ -24,7 +24,7 @@ struct TankPhaseDef
 	model::ResourceId Sound;
 };
 
-/** Tank-specific settings of a tank config, on top of what MovableObject reads. */
+/** Vehicle-specific settings of a tank config, on top of what MovableObject reads. */
 struct TankDef
 {
 	float Armor = 0.0f;

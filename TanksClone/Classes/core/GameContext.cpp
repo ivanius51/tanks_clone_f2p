@@ -33,7 +33,7 @@
 #include "services/GroundManager.h"
 #include "services/LevelLegendManager.h"
 #include "services/UpgradeManager.h"
-#include "game/objects/Tank.h"
+#include "game/objects/Vehicle.h"
 #include "core/GameConstants.h"
 #include "game/ResourceManifest.h"
 
@@ -63,9 +63,9 @@ GameContext& GameContext::Get()
 	return *GCurrent;
 }
 
-Tank* GameContext::GetPlayer()
+Vehicle* GameContext::GetPlayer()
 {
-	return GameContext::Get<ObjectsFactory>().FindObject<Tank>(PlayerName.View()).Get();
+	return GameContext::Get<ObjectsFactory>().FindObject<Vehicle>(PlayerName.View()).Get();
 }
 
 void GameContext::Tick(const float InDeltaMs, const std::chrono::microseconds InBudget)

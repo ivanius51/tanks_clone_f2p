@@ -12,7 +12,7 @@
 
 namespace game
 {
-class Tank;
+class Vehicle;
 class Wall;
 namespace model
 {
@@ -34,15 +34,15 @@ inline constexpr float FrameTime = 1.0f / 60.0f;
 
 std::string PathOf(const model::ResourceId& InId, model::ResourceKind InKind);
 std::string PlayerTankPath();
-Tank* CreateTank(TestContext& InContext, const std::string& InConfig);
-Tank* CreateTankAt(TestContext& InContext, const std::string& InConfig, const cocos2d::Vec2& InPosition);
+Vehicle* CreateTank(TestContext& InContext, const std::string& InConfig);
+Vehicle* CreateTankAt(TestContext& InContext, const std::string& InConfig, const cocos2d::Vec2& InPosition);
 Wall* CreateWall(TestContext& InContext, const std::string& InConfig, const cocos2d::Vec2& InPosition);
 model::RectF CellsRect(const Wall& InWall, const float InLeft, const float InBottom, const float InRight, const float InTop);
-float OverlapArea(const Tank& InFirst, const Tank& InSecond);
+float OverlapArea(const Vehicle& InFirst, const Vehicle& InSecond);
 void CheckChippedWallCells(TestContext& InContext);
 void Advance(float InSeconds);
 int CountBullets();
-Tank* CreateArmedPlayer(TestContext& InContext, std::string_view InWeaponId);
+Vehicle* CreateArmedPlayer(TestContext& InContext, std::string_view InWeaponId);
 
 
 bool HasFrame(const std::string& InFrame);

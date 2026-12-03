@@ -9,7 +9,7 @@
 
 namespace game
 {
-class Tank;
+class Vehicle;
 namespace model
 {
 class IConfigNode;
@@ -35,7 +35,7 @@ struct TankState
 };
 
 /**
- * Tank looks written in data (configs/views/tank_states.json): named states and the damage stages that pick one by health
+ * Vehicle looks written in data (configs/views/tank_states.json): named states and the damage stages that pick one by health
  * share. A state node may name another with "state" and then override its fields. The debug galleries and the menu
  * garage show tanks through Apply, so a look is made once and used in both.
  */
@@ -46,7 +46,7 @@ public:
 	static bool FindNamed(std::string_view InId, TankState& OutState);
 	// The state of the damage stage that covers InHealthShare (1 is untouched).
 	static TankState ForHealthShare(float InHealthShare);
-	static void Apply(Tank& InTank, const TankState& InState);
+	static void Apply(Vehicle& InTank, const TankState& InState);
 };
 
 } // namespace game

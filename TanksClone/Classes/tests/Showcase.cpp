@@ -16,7 +16,7 @@
 #include "core/ObjectCast.h"
 #include "game/level/LevelLoader.h"
 #include "game/ObjectsFactory.h"
-#include "game/objects/Tank.h"
+#include "game/objects/Vehicle.h"
 #include "model/render/GraphicsQuality.h"
 #include "platform/cocos/CocosFrameCapture.h"
 #include "scenes/EditorScene.h"
@@ -148,15 +148,15 @@ namespace
 		PlayLevel(BossLevel());
 		cocos2d::Director::getInstance()->getScheduler()->schedule([](float)
 		{
-			TArray<Tank*> Enemies;
-			GameContext::Get<ObjectsFactory>().ForEachObject<Tank>([&Enemies](Tank& InTank)
+			TArray<Vehicle*> Enemies;
+			GameContext::Get<ObjectsFactory>().ForEachObject<Vehicle>([&Enemies](Vehicle& InTank)
 			{
 				if (InTank.GetTeam() == ETeam::Enemy && !InTank.IsDestroying())
 				{
 					Enemies.PushBack(&InTank);
 				}
 			});
-			for (Tank* const Enemy : Enemies)
+			for (Vehicle* const Enemy : Enemies)
 			{
 				Enemy->ApplyDamage(DropKillDamage, ETeam::Player);
 			}

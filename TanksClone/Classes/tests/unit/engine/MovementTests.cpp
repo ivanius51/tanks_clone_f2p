@@ -52,7 +52,7 @@
 #include "game/level/LevelDataLoader.h"
 #include "game/level/LevelLoader.h"
 #include "game/objects/Bullet.h"
-#include "game/objects/Tank.h"
+#include "game/objects/Vehicle.h"
 #include "game/objects/TankLoader.h"
 #include "game/objects/Wall.h"
 #include "game/ObjectsFactory.h"
@@ -176,7 +176,7 @@ void AddMovementTests(TestSuite& InSuite)
 {
 	InSuite.Add("Weapons: a held trigger fires the cannon once, until auto-fire is bought for it", [](TestContext& InContext)
 		{
-						Tank* CurrentTank = CreateTankAt(InContext, PlayerTankPath(), cocos2d::Vec2(TileSize * 4.5f, TileSize * 4.5f));
+						Vehicle* CurrentTank = CreateTankAt(InContext, PlayerTankPath(), cocos2d::Vec2(TileSize * 4.5f, TileSize * 4.5f));
 						if (!CurrentTank || !CurrentTank->SelectWeapon(0))
 						{
 							return;
@@ -195,7 +195,7 @@ void AddMovementTests(TestSuite& InSuite)
 
 	InSuite.Add("Weapons: a held trigger keeps an auto-fire gun firing each time it is ready, until released", [](TestContext& InContext)
 		{
-						Tank* CurrentTank = CreateTankAt(InContext, PlayerTankPath(), cocos2d::Vec2(TileSize * 4.5f, TileSize * 4.5f));
+						Vehicle* CurrentTank = CreateTankAt(InContext, PlayerTankPath(), cocos2d::Vec2(TileSize * 4.5f, TileSize * 4.5f));
 						if (!CurrentTank)
 						{
 							return;
@@ -217,8 +217,8 @@ void AddMovementTests(TestSuite& InSuite)
 	InSuite.Add("Movement: two tanks stuck inside each other can drive apart, but not deeper in", [](TestContext& InContext)
 		{
 						const cocos2d::Vec2 Center(TileSize * 4.5f, TileSize * 4.5f);
-						Tank* First = CreateTankAt(InContext, PlayerTankPath(), Center);
-						Tank* Second = CreateTankAt(InContext, "configs/objects/movables/tanks/enemies/Basic.json", Center + cocos2d::Vec2(10.0f, 0.0f));
+						Vehicle* First = CreateTankAt(InContext, PlayerTankPath(), Center);
+						Vehicle* Second = CreateTankAt(InContext, "configs/objects/movables/tanks/enemies/Basic.json", Center + cocos2d::Vec2(10.0f, 0.0f));
 						if (!First || !Second)
 						{
 							return;
@@ -227,15 +227,15 @@ void AddMovementTests(TestSuite& InSuite)
 						InContext.Expect(First->CanMoveTo(Center - cocos2d::Vec2(8.0f, 0.0f)), "a step away from the other tank is allowed");
 						InContext.Expect(!First->CanMoveTo(Center + cocos2d::Vec2(8.0f, 0.0f)), "a step deeper into it is not");
 
-						Tank* Third = CreateTankAt(InContext, "configs/objects/movables/tanks/enemies/Basic.json", Center - cocos2d::Vec2(TileSize, 0.0f));
+						Vehicle* Third = CreateTankAt(InContext, "configs/objects/movables/tanks/enemies/Basic.json", Center - cocos2d::Vec2(TileSize, 0.0f));
 						InContext.Expect(Third && !Third->CanMoveTo(Center - cocos2d::Vec2(TileSize - 16.0f, 0.0f)), "a free tank still cannot drive into another"); });
 
 	InSuite.Add("Movement: tanks inside each other separate by themselves, but not into a wall", [](TestContext& InContext)
 		{
 						const ResourceHolder CurrentTileset({ GameContext::Get<ResourceManifest>().GetTilesetAtlas("field") });
 						const cocos2d::Vec2 Center(TileSize * 4.5f, TileSize * 4.5f);
-						Tank* First = CreateTankAt(InContext, PlayerTankPath(), Center);
-						Tank* Second = CreateTankAt(InContext, PlayerTankPath(), Center);
+						Vehicle* First = CreateTankAt(InContext, PlayerTankPath(), Center);
+						Vehicle* Second = CreateTankAt(InContext, PlayerTankPath(), Center);
 						Wall* CurrentWall = CreateWall(InContext, "configs/objects/spawnables/walls/stone.json", Center + cocos2d::Vec2(TileSize, 0.0f));
 						if (!First || !Second || !CurrentWall)
 						{
@@ -248,7 +248,7 @@ void AddMovementTests(TestSuite& InSuite)
 
 	InSuite.Add("Movement: turning never moves the tank sideways, not even towards the grid", [](TestContext& InContext)
 		{
-						Tank* CurrentTank = CreateTankAt(InContext, PlayerTankPath(), cocos2d::Vec2(TileSize * 4.5f + 20.0f, TileSize * 4.5f));
+						Vehicle* CurrentTank = CreateTankAt(InContext, PlayerTankPath(), cocos2d::Vec2(TileSize * 4.5f + 20.0f, TileSize * 4.5f));
 						if (!CurrentTank)
 						{
 							return;
@@ -269,7 +269,7 @@ void AddMovementTests(TestSuite& InSuite)
 		const ResourceHolder CurrentTileset({ GameContext::Get<ResourceManifest>().GetTilesetAtlas("field") });
 		CreateWall(InContext, "configs/objects/spawnables/walls/stone.json", cocos2d::Vec2(TileSize * 3.5f, TileSize * 6.5f));
 		CreateWall(InContext, "configs/objects/spawnables/walls/stone.json", cocos2d::Vec2(TileSize * 5.5f, TileSize * 6.5f));
-		Tank* CurrentTank = CreateTankAt(InContext, PlayerTankPath(), cocos2d::Vec2(TileSize * 4.5f + InOffset, TileSize * 4.5f));
+		Vehicle* CurrentTank = CreateTankAt(InContext, PlayerTankPath(), cocos2d::Vec2(TileSize * 4.5f + InOffset, TileSize * 4.5f));
 		if (!CurrentTank)
 		{
 			return 0.0f;
@@ -305,8 +305,8 @@ void AddMovementTests(TestSuite& InSuite)
 
 						const cocos2d::Vec2 Point(TileSize / 2, (GridRows - 0.5f) * TileSize);
 						EnemySpawner CurrentSpawner(GetSandbox(InContext), cocos2d::Rect(0, 0, GridColumns * TileSize, GridRows * TileSize), CurrentLevel, { { tiles::EnemySpawn,{ Point } } });
-						TArray<Tank*> CurrentEnemies;
-						CurrentSpawner.OnSpawned = [&CurrentEnemies](Tank& InTank) { CurrentEnemies.PushBack(&InTank); };
+						TArray<Vehicle*> CurrentEnemies;
+						CurrentSpawner.OnSpawned = [&CurrentEnemies](Vehicle& InTank) { CurrentEnemies.PushBack(&InTank); };
 						for (int CurrentFrame = 0; CurrentFrame < 60; ++CurrentFrame)
 						{
 							CurrentSpawner.Update(FrameTime);

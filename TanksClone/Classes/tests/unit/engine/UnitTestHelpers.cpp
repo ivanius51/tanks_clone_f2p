@@ -16,7 +16,7 @@
 #include "game/ResourceManifest.h"
 #include "game/PhysicsManager.h"
 #include "game/objects/Bullet.h"
-#include "game/objects/Tank.h"
+#include "game/objects/Vehicle.h"
 #include "game/objects/Wall.h"
 #include "tests/framework/EngineSandbox.h"
 #include "model/base/ResourceTable.h"
@@ -36,16 +36,16 @@ std::string PlayerTankPath()
 	return PathOf(ids::configs::PlayerTank, model::ResourceKind::Config);
 }
 
-Tank* CreateTank(TestContext& InContext, const std::string& InConfig)
+Vehicle* CreateTank(TestContext& InContext, const std::string& InConfig)
 {
-	auto CurrentTank = GameContext::Get<ObjectsFactory>().CreateFromConfig<Tank>(InConfig, GetSandbox(InContext));
+	auto CurrentTank = GameContext::Get<ObjectsFactory>().CreateFromConfig<Vehicle>(InConfig, GetSandbox(InContext));
 	InContext.Expect(CurrentTank != nullptr, "tank " + InConfig + " is created");
 	return CurrentTank.Get();
 }
 
-Tank* CreateTankAt(TestContext& InContext, const std::string& InConfig, const cocos2d::Vec2& InPosition)
+Vehicle* CreateTankAt(TestContext& InContext, const std::string& InConfig, const cocos2d::Vec2& InPosition)
 {
-	Tank* CurrentTank = CreateTank(InContext, InConfig);
+	Vehicle* CurrentTank = CreateTank(InContext, InConfig);
 	if (CurrentTank)
 	{
 		CurrentTank->SetPosition(model::Vec2f(InPosition.x, InPosition.y));
@@ -54,9 +54,9 @@ Tank* CreateTankAt(TestContext& InContext, const std::string& InConfig, const co
 	return CurrentTank;
 }
 
-Tank* CreateArmedPlayer(TestContext& InContext, const std::string_view InWeaponId)
+Vehicle* CreateArmedPlayer(TestContext& InContext, const std::string_view InWeaponId)
 {
-	Tank* CurrentTank = CreateTankAt(InContext, PlayerTankPath(), cocos2d::Vec2(TileSize * 4.5f, TileSize * 4.5f));
+	Vehicle* CurrentTank = CreateTankAt(InContext, PlayerTankPath(), cocos2d::Vec2(TileSize * 4.5f, TileSize * 4.5f));
 	if (!CurrentTank)
 	{
 		return nullptr;
@@ -87,7 +87,7 @@ model::RectF CellsRect(const Wall& InWall, const float InLeft, const float InBot
 	return model::RectF(Box.GetMinX() + InLeft * Cell, Box.GetMinY() + InBottom * Cell, (InRight - InLeft) * Cell, (InTop - InBottom) * Cell);
 }
 
-float OverlapArea(const Tank& InFirst, const Tank& InSecond)
+float OverlapArea(const Vehicle& InFirst, const Vehicle& InSecond)
 {
 	const model::RectF A = InFirst.GetCollisionRect();
 	const model::RectF B = InSecond.GetCollisionRect();

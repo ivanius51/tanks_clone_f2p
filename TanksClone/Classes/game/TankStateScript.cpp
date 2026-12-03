@@ -10,7 +10,7 @@
 #include "game/fx/Effects.h"
 #include "game/ai/TankAi.h"
 #include "game/components/Buff.h"
-#include "game/objects/Tank.h"
+#include "game/objects/Vehicle.h"
 #include "model/ai/AiTactic.h"
 #include "services/ConfigRefs.h"
 
@@ -45,7 +45,7 @@ namespace
 		return model::AiTactic::Wander;
 	}
 
-	void StartEffect(Tank& InTank, const TankStateEffect& InEffect, const size_t InIndex)
+	void StartEffect(Vehicle& InTank, const TankStateEffect& InEffect, const size_t InIndex)
 	{
 		cocos2d::Node* const Visual = InTank.GetVisualNode();
 		if (!Visual || !Visual->getParent())
@@ -123,7 +123,7 @@ TankState TankStateScript::ForHealthShare(const float InHealthShare)
 	return Result;
 }
 
-void TankStateScript::Apply(Tank& InTank, const TankState& InState)
+void TankStateScript::Apply(Vehicle& InTank, const TankState& InState)
 {
 	for (const cocos2d::Vec2& Direction : InState.Hits)
 	{

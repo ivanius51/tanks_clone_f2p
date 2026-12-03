@@ -6,7 +6,7 @@
 #include "core/GameConstants.h"
 #include "core/GameContext.h"
 #include "core/ResourceIds.h"
-#include "game/objects/Tank.h"
+#include "game/objects/Vehicle.h"
 #include "game/ObjectsFactory.h"
 #include "services/InputManager.h"
 #include "services/StringsManager.h"
@@ -228,7 +228,7 @@ void Hud::Relayout(const model::ScreenLayout& InLayout)
 	SlotsRoot->setPositionX(InLayout.GetDesignOffset().X);
 }
 
-void Hud::BuildSlots(Tank& InPlayer)
+void Hud::BuildSlots(Vehicle& InPlayer)
 {
 	bSlotsBuilt = true;
 
@@ -303,7 +303,7 @@ widgets::Button* Hud::CreateSwitchButton(const std::string& InKeyText)
 	return Result;
 }
 
-void Hud::UpdatePanel(Tank* const InPlayer)
+void Hud::UpdatePanel(Vehicle* const InPlayer)
 {
 	// Health
 	const int CurrentHealth = InPlayer ? InPlayer->GetHealth() : 0;
@@ -365,7 +365,7 @@ void Hud::UpdatePanel(Tank* const InPlayer)
 	}
 }
 
-void Hud::UpdateSlots(Tank* const InPlayer)
+void Hud::UpdateSlots(Vehicle* const InPlayer)
 {
 	const model::InputDevice Device = GameContext::Get<InputManager>().GetLastDevice();
 	if (bSlotsBuilt && Device != SlotsDevice)

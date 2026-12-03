@@ -7,7 +7,7 @@
 #include "core/GameContext.h"
 #include "game/fx/Effects.h"
 #include "game/level/EnemyCatalog.h"
-#include "game/objects/Tank.h"
+#include "game/objects/Vehicle.h"
 #include "game/ObjectsFactory.h"
 #include "model/base/Log.h"
 #include "model/base/Random.h"
@@ -228,7 +228,7 @@ const TArray<std::string>& EnemySpawner::GetPool(const char InSpawner)
 int EnemySpawner::CountAliveEnemies() const
 {
 	int CurrentCount = 0;
-	GameContext::Get<ObjectsFactory>().ForEachObject<Tank>([&CurrentCount](Tank& InObject)
+	GameContext::Get<ObjectsFactory>().ForEachObject<Vehicle>([&CurrentCount](Vehicle& InObject)
 		{
 		if (InObject.GetTeam() == ETeam::Enemy && !InObject.IsDestroying())
 		{
@@ -259,7 +259,7 @@ void EnemySpawner::SpawnAt(const cocos2d::Vec2& InPoint, std::string_view InEnem
 	model::JsonValue::Object Overrides;
 	Overrides.InsertOrAssign("position", model::JsonValue(model::Vec2f{ InPoint.x, InPoint.y }));
 
-	auto CurrentTank = GameContext::Get<ObjectsFactory>().CreateFromConfig<Tank>(Enemy->ConfigId.View(), World, Overrides);
+	auto CurrentTank = GameContext::Get<ObjectsFactory>().CreateFromConfig<Vehicle>(Enemy->ConfigId.View(), World, Overrides);
 	if (!CurrentTank)
 	{
 		return;

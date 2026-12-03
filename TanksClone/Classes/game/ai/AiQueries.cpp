@@ -5,7 +5,7 @@
 #include "core/GameConstants.h"
 #include "core/GameContext.h"
 #include "game/objects/Bullet.h"
-#include "game/objects/Tank.h"
+#include "game/objects/Vehicle.h"
 #include "game/objects/Wall.h"
 #include "game/ObjectsFactory.h"
 #include "model/physics/GridPath.h"
@@ -34,7 +34,7 @@ namespace
 	}
 }
 
-GameObject* AiQueries::FindBreakableAhead(const Tank& InOwner, const float InRange)
+GameObject* AiQueries::FindBreakableAhead(const Vehicle& InOwner, const float InRange)
 {
 	if (!InOwner.GetVisual())
 	{
@@ -68,7 +68,7 @@ GameObject* AiQueries::FindBreakableAhead(const Tank& InOwner, const float InRan
 	return Nearest && Nearest->IsDestroyable() ? Nearest : nullptr;
 }
 
-ECommandType AiQueries::MoveAlongPath(const Tank& InOwner, const model::Vec2f& InTarget, const int InBreakCost)
+ECommandType AiQueries::MoveAlongPath(const Vehicle& InOwner, const model::Vec2f& InTarget, const int InBreakCost)
 {
 	if (!InOwner.GetVisual())
 	{
@@ -95,14 +95,14 @@ ECommandType AiQueries::MoveAlongPath(const Tank& InOwner, const model::Vec2f& I
 	return MoveAlongMajorAxis(model::Vec2f(static_cast<float>(Path.Front().X - From.X), static_cast<float>(Path.Front().Y - From.Y)));
 }
 
-Tank* AiQueries::FindPlayer()
+Vehicle* AiQueries::FindPlayer()
 {
 	return GameContext::GetPlayer();
 }
 
-Tank* AiQueries::FindVisiblePlayer(const Tank& InObserver)
+Vehicle* AiQueries::FindVisiblePlayer(const Vehicle& InObserver)
 {
-	Tank* const Player = FindPlayer();
+	Vehicle* const Player = FindPlayer();
 	if (!Player || !Player->IsConcealed() || !Player->GetVisual() || !InObserver.GetVisual())
 	{
 		return Player;
@@ -124,11 +124,11 @@ Wall* AiQueries::FindBase()
 	return Found.Get();
 }
 
-Tank* AiQueries::FindNearestEnemy(const model::Vec2f& InFrom)
+Vehicle* AiQueries::FindNearestEnemy(const model::Vec2f& InFrom)
 {
-	Tank* Nearest = nullptr;
+	Vehicle* Nearest = nullptr;
 	float BestDistance = 0.0f;
-	GameContext::Get<ObjectsFactory>().ForEachObject<Tank>([&](Tank& InTank)
+	GameContext::Get<ObjectsFactory>().ForEachObject<Vehicle>([&](Vehicle& InTank)
 	{
 		if (InTank.GetTeam() != ETeam::Enemy || InTank.IsDestroying() || !InTank.GetVisual())
 		{

@@ -52,7 +52,7 @@
 #include "game/level/LevelDataLoader.h"
 #include "game/level/LevelLoader.h"
 #include "game/objects/Bullet.h"
-#include "game/objects/Tank.h"
+#include "game/objects/Vehicle.h"
 #include "game/objects/TankLoader.h"
 #include "game/objects/Wall.h"
 #include "game/ObjectsFactory.h"
@@ -176,7 +176,7 @@ void AddNewWeaponTests(TestSuite& InSuite)
 {
 	InSuite.Add("Weapons: new guns are locked until unlocked", [](TestContext& InContext)
 		{
-						Tank* CurrentTank = CreateTank(InContext, PlayerTankPath());
+						Vehicle* CurrentTank = CreateTank(InContext, PlayerTankPath());
 						if (!CurrentTank)
 						{
 							return;
@@ -188,7 +188,7 @@ void AddNewWeaponTests(TestSuite& InSuite)
 
 	InSuite.Add("Weapons: the player's turret changes its look with the active weapon", [](TestContext& InContext)
 		{
-						Tank* CurrentTank = CreateArmedPlayer(InContext, "shotgun");
+						Vehicle* CurrentTank = CreateArmedPlayer(InContext, "shotgun");
 						if (!CurrentTank)
 						{
 							return;
@@ -210,7 +210,7 @@ void AddNewWeaponTests(TestSuite& InSuite)
 
 	InSuite.Add("Weapons: the shotgun fires a fan of pellets that fly a short way", [](TestContext& InContext)
 		{
-						Tank* CurrentTank = CreateArmedPlayer(InContext, "shotgun");
+						Vehicle* CurrentTank = CreateArmedPlayer(InContext, "shotgun");
 						if (!CurrentTank)
 						{
 							return;
@@ -223,7 +223,7 @@ void AddNewWeaponTests(TestSuite& InSuite)
 
 	InSuite.Add("Weapons: the machine gun overheats after ten shots in a row and waits", [](TestContext& InContext)
 		{
-						Tank* CurrentTank = CreateTankAt(InContext, PlayerTankPath(), cocos2d::Vec2(TileSize * 4.5f, TileSize * 4.5f));
+						Vehicle* CurrentTank = CreateTankAt(InContext, PlayerTankPath(), cocos2d::Vec2(TileSize * 4.5f, TileSize * 4.5f));
 						if (!CurrentTank)
 						{
 							return;
@@ -245,7 +245,7 @@ void AddNewWeaponTests(TestSuite& InSuite)
 
 	InSuite.Add("Weapons: flak fires a burst of three for one shell", [](TestContext& InContext)
 		{
-						Tank* CurrentTank = CreateArmedPlayer(InContext, "flak");
+						Vehicle* CurrentTank = CreateArmedPlayer(InContext, "flak");
 						if (!CurrentTank)
 						{
 							return;
@@ -259,7 +259,7 @@ void AddNewWeaponTests(TestSuite& InSuite)
 
 	InSuite.Add("Weapons: a mine is dropped behind the tank and lies still", [](TestContext& InContext)
 		{
-						Tank* CurrentTank = CreateArmedPlayer(InContext, "mine");
+						Vehicle* CurrentTank = CreateArmedPlayer(InContext, "mine");
 						if (!CurrentTank || !CurrentTank->Fire())
 						{
 							return;
@@ -274,7 +274,7 @@ void AddNewWeaponTests(TestSuite& InSuite)
 	InSuite.Add("Weapons: a ricochet shell bounces off a wall once, then chips it", [](TestContext& InContext)
 		{
 						const ResourceHolder CurrentTileset({ GameContext::Get<ResourceManifest>().GetTilesetAtlas("field") });
-						Tank* CurrentTank = CreateArmedPlayer(InContext, "ricochet");
+						Vehicle* CurrentTank = CreateArmedPlayer(InContext, "ricochet");
 						if (!CurrentTank)
 						{
 							return;

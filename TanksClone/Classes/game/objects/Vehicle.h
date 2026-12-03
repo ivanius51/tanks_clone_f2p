@@ -21,8 +21,8 @@
 namespace game
 {
 
-class Tank;
-using FTankHandle = THandle<Tank>;
+class Vehicle;
+using FVehicleHandle = THandle<Vehicle>;
 /**
  * A tank, either the player's or an enemy's. What it can do comes from data:
  * - stats (health, damage, armor, speed, reload, ammo) are base values from the config,
@@ -30,12 +30,12 @@ using FTankHandle = THandle<Tank>;
  * - abilities (Shoot, shield...) are listed in the config;
  * - "ai" makes it drive itself.
  */
-class Tank : public MovableObject
+class Vehicle : public MovableObject
 {
 public:
-	static FTankHandle Create(cocos2d::Node* InNode);
+	static FVehicleHandle Create(cocos2d::Node* InNode);
 
-	~Tank() override;
+	~Vehicle() override;
 
 	void ApplyDef(const TankDef& InDef);
 
@@ -100,7 +100,7 @@ public:
 	float GetSplitSpacingTiles() const;
 	int GetPhase() const;
 	bool HasPhases() const;
-	void SetOnPhaseCallback(const TFunction<void(Tank&, const TankPhaseDef&)>& InCallback);
+	void SetOnPhaseCallback(const TFunction<void(Vehicle&, const TankPhaseDef&)>& InCallback);
 
 	void ApplyDamage(int InDamage, ETeam InSource) override;
 	void ApplyDamageFrom(int InDamage, ETeam InSource, const cocos2d::Vec2& InShotDirection);
@@ -120,7 +120,7 @@ protected:
 
 private:
 	TankLook& GetLook();
-	Tank();
+	Vehicle();
 
 	bool Build() override;
 	void UpdateShieldVisual();
@@ -189,6 +189,6 @@ private:
 	float RearDamageScale = 1.0f;
 	TArray<TankPhaseDef> Phases;
 	model::PhaseTracker PhaseState;
-	TFunction<void(Tank&, const TankPhaseDef&)> OnPhaseCallback;
+	TFunction<void(Vehicle&, const TankPhaseDef&)> OnPhaseCallback;
 };
 } // namespace game

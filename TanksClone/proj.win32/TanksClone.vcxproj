@@ -232,7 +232,6 @@
     <ClCompile Include="..\Classes\game\objects\GameObject.cpp" />
     <ClCompile Include="..\Classes\game\objects\MovableObject.cpp" />
     <ClCompile Include="..\Classes\game\objects\PhysicsObject.cpp" />
-    <ClCompile Include="..\Classes\game\objects\Tank.cpp" />
     <ClCompile Include="..\Classes\game\objects\TankLoader.cpp" />
     <ClCompile Include="..\Classes\game\objects\Wall.cpp" />
     <ClCompile Include="..\Classes\game\ObjectsFactory.cpp" />
@@ -386,7 +385,6 @@
     <ClInclude Include="..\Classes\game\objects\GameObjectFwd.h" />
     <ClInclude Include="..\Classes\game\objects\MovableObject.h" />
     <ClInclude Include="..\Classes\game\objects\PhysicsObject.h" />
-    <ClInclude Include="..\Classes\game\objects\Tank.h" />
     <ClInclude Include="..\Classes\game\objects\TankDef.h" />
     <ClInclude Include="..\Classes\game\objects\TankLoader.h" />
     <ClInclude Include="..\Classes\game\objects\Wall.h" />
@@ -553,9 +551,9 @@
     <ClInclude Include="..\Classes\game\objects\GameObjectFwd.h" />
     <ClInclude Include="..\Classes\game\objects\MovableObject.h" />
     <ClInclude Include="..\Classes\game\objects\PhysicsObject.h" />
-    <ClInclude Include="..\Classes\game\objects\Tank.h" />
     <ClInclude Include="..\Classes\game\objects\TankDef.h" />
     <ClInclude Include="..\Classes\game\objects\TankLoader.h" />
+    <ClInclude Include="..\Classes\game\objects\Vehicle.h" />
     <ClInclude Include="..\Classes\game\objects\Wall.h" />
     <ClInclude Include="..\Classes\game\ObjectsFactory.h" />
     <ClInclude Include="..\Classes\game\PhysicsManager.h" />
@@ -856,8 +854,8 @@
     <ClCompile Include="..\Classes\game\objects\GameObject.cpp" />
     <ClCompile Include="..\Classes\game\objects\MovableObject.cpp" />
     <ClCompile Include="..\Classes\game\objects\PhysicsObject.cpp" />
-    <ClCompile Include="..\Classes\game\objects\Tank.cpp" />
     <ClCompile Include="..\Classes\game\objects\TankLoader.cpp" />
+    <ClCompile Include="..\Classes\game\objects\Vehicle.cpp" />
     <ClCompile Include="..\Classes\game\objects\Wall.cpp" />
     <ClCompile Include="..\Classes\game\ObjectsFactory.cpp" />
     <ClCompile Include="..\Classes\game\PhysicsManager.cpp" />

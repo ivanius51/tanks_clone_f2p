@@ -26,7 +26,7 @@
 #include "services/ResourceManager.h"
 #include "game/ObjectsFactory.h"
 #include "game/TankStateScript.h"
-#include "game/objects/Tank.h"
+#include "game/objects/Vehicle.h"
 #include "services/UiStyle.h"
 #include "templates/TFunction.h"
 #include "tests/Galleries.h"
@@ -257,7 +257,7 @@ void MenuScene::ShowGarageTank(LayoutWidget& InGarage, const TankCondition& InCo
 	addChild(GarageStage, 1);
 	model::JsonValue::Object Overrides;
 	Overrides.InsertOrAssign("position", model::JsonValue(model::Vec2f{ 0.0f, 0.0f }));
-	GarageTank = GameContext::Get<ObjectsFactory>().CreateFromConfig<Tank>(GameContext::Get<ResourceManager>().ResolvePath(ids::configs::PlayerTank, model::ResourceKind::Config).View(), GarageStage, Overrides);
+	GarageTank = GameContext::Get<ObjectsFactory>().CreateFromConfig<Vehicle>(GameContext::Get<ResourceManager>().ResolvePath(ids::configs::PlayerTank, model::ResourceKind::Config).View(), GarageStage, Overrides);
 	if (!GarageTank)
 	{
 		return;
@@ -271,7 +271,7 @@ void MenuScene::onExit()
 	if (GarageTank)
 	{
 		GarageTank->Destroy();
-		GarageTank = FTankHandle();
+		GarageTank = FVehicleHandle();
 	}
 	Scene::onExit();
 }

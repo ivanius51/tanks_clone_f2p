@@ -11,7 +11,7 @@
 #include "game/ObjectsFactory.h"
 #include "game/objects/Bonus.h"
 #include "game/objects/Bullet.h"
-#include "game/objects/Tank.h"
+#include "game/objects/Vehicle.h"
 #include "game/objects/Wall.h"
 #include "model/ai/AiTactics.h"
 #include "ui/CocosConvert.h"
@@ -44,7 +44,7 @@ namespace
 	}
 }
 
-TankAi::TankAi(Tank& InOwner, const EAiType InType)
+TankAi::TankAi(Vehicle& InOwner, const EAiType InType)
 	: Owner(InOwner)
 	, Type(InType)
 	, Settings(AiSettingsLoader::LoadTankAi(InType))
@@ -56,7 +56,7 @@ TankAi::TankAi(Tank& InOwner, const EAiType InType)
 void TankAi::Update(const float InDelta)
 {
 	ThinkTimer -= InDelta;
-	const Tank* const Player = AiQueries::FindVisiblePlayer(Owner);
+	const Vehicle* const Player = AiQueries::FindVisiblePlayer(Owner);
 	if (HasFeature(model::AiFeature::AntiCamp) && Player && Player->GetVisual())
 	{
 		Camp.Update(Player->GetPosition(), InDelta);
@@ -121,7 +121,7 @@ void TankAi::ChooseDirection()
 	ECommandType Command = AiQueries::RandomMove();
 	Tactic = model::AiTactic::Wander;
 
-	const Tank* Player = AiQueries::FindVisiblePlayer(Owner);
+	const Vehicle* Player = AiQueries::FindVisiblePlayer(Owner);
 	const bool bCanFocus = Settings.GetFocusOnPlayerChance() > 0.0f && Player && Player->GetVisual() && Owner.GetVisual();
 	const ECommandType GuardMove = HasFeature(model::AiFeature::GuardDrops) ? GuardDropMove() : ECommandType::Undefined;
 	const Wall* const ForcedBase = bLockedToBase && Owner.GetVisual() ? AiQueries::FindBase() : nullptr;
@@ -245,7 +245,7 @@ bool TankAi::IsGroupPinner(const model::Vec2f& InPlayerPosition) const
 {
 	const float Own = Owner.GetPosition().DistanceTo(InPlayerPosition);
 	TArray<float> Others;
-	GameContext::Get<ObjectsFactory>().ForEachObject<Tank>([&](Tank& InTank)
+	GameContext::Get<ObjectsFactory>().ForEachObject<Vehicle>([&](Vehicle& InTank)
 		{
 		if (&InTank != &Owner && !InTank.IsDestroying() && InTank.GetTeam() == Owner.GetTeam() && InTank.GetVisual()
 			&& InTank.GetAi() && InTank.GetAi()->HasFeature(model::AiFeature::Group))
@@ -260,7 +260,7 @@ float TankAi::GetHealthShare() const
 	return Owner.GetMaxHealth() > 0 ? static_cast<float>(Owner.GetHealth()) / Owner.GetMaxHealth() : 1.0f;
 }
 
-model::Vec2f TankAi::AimPoint(const Tank& InPlayer) const
+model::Vec2f TankAi::AimPoint(const Vehicle& InPlayer) const
 {
 	const model::Vec2f Target = InPlayer.GetPosition();
 	if (!HasFeature(model::AiFeature::LeadShots) || !InPlayer.IsRunning() || Owner.GetActiveWeapon().BulletConfig.IsEmpty())
@@ -275,7 +275,7 @@ model::Vec2f TankAi::AimPoint(const Tank& InPlayer) const
 
 void TankAi::TryToTakeCover()
 {
-	const Tank* const Player = AiQueries::FindVisiblePlayer(Owner);
+	const Vehicle* const Player = AiQueries::FindVisiblePlayer(Owner);
 	if (!HasFeature(model::AiFeature::Cover) || DodgeTimer > 0.0f || Owner.GetReloadRemaining() <= 0.0f
 		|| !Player || !Player->GetVisual() || !Owner.GetVisual())
 	{
@@ -418,7 +418,7 @@ void TankAi::TryToShoot(const float InDelta)
 		return Delta.Dot(Direction) > 0.0f && std::fabs(Delta.Cross(Direction)) < Settings.GetAimTolerance();
 	};
 
-	const Tank* Player = AiQueries::FindVisiblePlayer(Owner);
+	const Vehicle* Player = AiQueries::FindVisiblePlayer(Owner);
 	if (Player && Player->GetVisual())
 	{
 		bShoot = bShoot || IsInLineOfFire(AimPoint(*Player));

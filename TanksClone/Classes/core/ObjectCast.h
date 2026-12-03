@@ -13,7 +13,7 @@ namespace game
 {
 class PhysicsObject;
 class MovableObject;
-class Tank;
+class Vehicle;
 class Bullet;
 class Wall;
 class Bonus;
@@ -50,7 +50,7 @@ struct ObjectClass<MovableObject>
 };
 
 template <>
-struct ObjectClass<Tank>
+struct ObjectClass<Vehicle>
 {
 	static constexpr EObjectType GetType() { return EObjectType::Vehicle; }
 	static constexpr bool Matches(const EObjectType InType) { return InType == EObjectType::Vehicle; }

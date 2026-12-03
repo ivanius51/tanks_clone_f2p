@@ -12,7 +12,7 @@
 
 namespace game
 {
-class Tank;
+class Vehicle;
 
 /**
  * Runs a level's script over real tanks: enemies are bound to actors by spawn order ("enemy#1"),
@@ -23,7 +23,7 @@ class SceneScript : public model::IScriptWorld
 public:
 	SceneScript(const model::Script& InScript, int InMapRows, TFunction<void(const std::string&)> InShowCaption);
 
-	void OnEnemySpawned(Tank& InEnemy);
+	void OnEnemySpawned(Vehicle& InEnemy);
 	void Update(float InDelta);
 	bool IsRunning() const;
 
@@ -54,12 +54,12 @@ public:
 	model::ScriptCamera& GetCamera() { return Camera; }
 	void SetInputLockHandler(TFunction<void(bool)> InHandler) { InputLockHandler = std::move(InHandler); }
 	void SetCounterSource(TFunction<int(const std::string&)> InSource) { CounterSource = std::move(InSource); }
-	void SetPlayerSource(TFunction<const Tank*()> InSource) { PlayerSource = std::move(InSource); }
+	void SetPlayerSource(TFunction<const Vehicle*()> InSource) { PlayerSource = std::move(InSource); }
 	void SetEndLevelHandler(TFunction<void(bool)> InHandler) { EndLevelHandler = std::move(InHandler); }
 
 private:
-	Tank* FindActor(std::string_view InActor) const;
-	void SteerTowards(Tank& InActor, const cocos2d::Vec2& InPoint, bool bInMove);
+	Vehicle* FindActor(std::string_view InActor) const;
+	void SteerTowards(Vehicle& InActor, const cocos2d::Vec2& InPoint, bool bInMove);
 	void ReleaseActors();
 
 	float CellToWorldY(float InRow) const;
@@ -73,9 +73,9 @@ private:
 	TFunction<void(bool)> EndLevelHandler;
 	TFunction<void(bool)> InputLockHandler;
 	TFunction<int(const std::string&)> CounterSource;
-	TFunction<const Tank*()> PlayerSource;
+	TFunction<const Vehicle*()> PlayerSource;
 	TMap<FPersistentString, std::string> SlotToActor;
-	TMap<FPersistentString, Tank*> Actors;
+	TMap<FPersistentString, Vehicle*> Actors;
 	TMap<FPersistentString, bool> Bound;
 	int EnemiesSpawned = 0;
 	bool bReleased = false;

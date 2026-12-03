@@ -9,7 +9,7 @@
 #include "core/GameContext.h"
 #include "core/ResourceIds.h"
 #include "game/components/StatsLoader.h"
-#include "game/objects/Tank.h"
+#include "game/objects/Vehicle.h"
 #include "services/AchievementManager.h"
 #include "services/ProfileManager.h"
 #include "services/ResourceManager.h"
@@ -136,7 +136,7 @@ bool UpgradeManager::Buy(const std::string_view InId)
 	return true;
 }
 
-void UpgradeManager::ApplyTo(Tank& InTank) const
+void UpgradeManager::ApplyTo(Vehicle& InTank) const
 {
 	for (const auto& Upgrade : Upgrades.GetAll())
 	{

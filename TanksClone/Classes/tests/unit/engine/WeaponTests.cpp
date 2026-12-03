@@ -52,7 +52,7 @@
 #include "game/level/LevelDataLoader.h"
 #include "game/level/LevelLoader.h"
 #include "game/objects/Bullet.h"
-#include "game/objects/Tank.h"
+#include "game/objects/Vehicle.h"
 #include "game/objects/TankLoader.h"
 #include "game/objects/Wall.h"
 #include "game/ObjectsFactory.h"
@@ -176,7 +176,7 @@ void AddWeaponTests(TestSuite& InSuite)
 {
 	InSuite.Add("Weapons: the player switches between the cannon and the machine gun", [](TestContext& InContext)
 		{
-						Tank* CurrentTank = CreateTank(InContext, PlayerTankPath());
+						Vehicle* CurrentTank = CreateTank(InContext, PlayerTankPath());
 						if (!CurrentTank)
 						{
 							return;
@@ -190,7 +190,7 @@ void AddWeaponTests(TestSuite& InSuite)
 
 	InSuite.Add("Weapons: the machine gun fires without shells, weaker and faster", [](TestContext& InContext)
 		{
-						Tank* CurrentTank = CreateTank(InContext, PlayerTankPath());
+						Vehicle* CurrentTank = CreateTank(InContext, PlayerTankPath());
 						if (!CurrentTank)
 						{
 							return;
@@ -214,7 +214,7 @@ void AddWeaponTests(TestSuite& InSuite)
 
 	InSuite.Add("Weapons: an enemy without a weapons list has one cannon", [](TestContext& InContext)
 		{
-						Tank* CurrentTank = CreateTank(InContext, "configs/objects/movables/tanks/enemies/Basic.json");
+						Vehicle* CurrentTank = CreateTank(InContext, "configs/objects/movables/tanks/enemies/Basic.json");
 						if (CurrentTank)
 						{
 							InContext.ExpectEqual(CurrentTank->GetWeaponCount(), size_t(1), "one weapon");

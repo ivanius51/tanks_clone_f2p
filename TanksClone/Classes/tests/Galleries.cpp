@@ -15,7 +15,7 @@
 #include "game/ai/TankAi.h"
 #include "game/components/Buff.h"
 #include "game/TankStateScript.h"
-#include "game/objects/Tank.h"
+#include "game/objects/Vehicle.h"
 #include "model/ai/AiTactic.h"
 #include "model/base/Log.h"
 #include "scenes/GameScene.h"
@@ -196,7 +196,7 @@ namespace tests
 				return TileCenter(InColumn, InRow) + Offset;
 			}
 
-			Tank* AddTank(const std::string& InEnemyId, const cocos2d::Vec2& InPosition) const
+			Vehicle* AddTank(const std::string& InEnemyId, const cocos2d::Vec2& InPosition) const
 			{
 				const EnemyDef* const Enemy = GameContext::Get<EnemyCatalog>().Find(InEnemyId);
 				if (!Enemy)
@@ -205,7 +205,7 @@ namespace tests
 				}
 				model::JsonValue::Object Overrides;
 				Overrides.InsertOrAssign("position", model::JsonValue(model::Vec2f{ InPosition.x, InPosition.y }));
-				FTankHandle CurrentTank = GameContext::Get<ObjectsFactory>().CreateFromConfig<Tank>(Enemy->ConfigId.View(), &World, Overrides);
+				FVehicleHandle CurrentTank = GameContext::Get<ObjectsFactory>().CreateFromConfig<Vehicle>(Enemy->ConfigId.View(), &World, Overrides);
 				if (CurrentTank)
 				{
 					CurrentTank->SetFrozen(true);
@@ -238,7 +238,7 @@ namespace tests
 				int Row = 0;
 				InGallery.Layout.Cell(Index, Column, Row);
 				const cocos2d::Vec2 Position = InBuilder.At(Column, Row);
-				if (Tank* const CurrentTank = InBuilder.AddTank(InGallery.Enemy, Position))
+				if (Vehicle* const CurrentTank = InBuilder.AddTank(InGallery.Enemy, Position))
 				{
 					TankStateScript::Apply(*CurrentTank, InGallery.States[Index]);
 					InBuilder.AddLabel(InGallery.States[Index].Label, Position);
@@ -282,7 +282,7 @@ namespace tests
 					int Column = 0;
 					int Row = 0;
 					InGallery.Layout.Cell(Index, Column, Row);
-					Tank* const Victim = InBuilder.AddTank(std::string(All[Index].Id.View()), InBuilder.At(Column, Row));
+					Vehicle* const Victim = InBuilder.AddTank(std::string(All[Index].Id.View()), InBuilder.At(Column, Row));
 					if (!Victim || !Victim->GetVisual())
 					{
 						continue;
@@ -353,8 +353,8 @@ namespace tests
 
 		void SetUpGallery(const Gallery& InGallery, const LevelData& InLevel)
 		{
-			Tank* Player = nullptr;
-			GameContext::Get<ObjectsFactory>().ForEachObject<Tank>([&Player](Tank& InTank)
+			Vehicle* Player = nullptr;
+			GameContext::Get<ObjectsFactory>().ForEachObject<Vehicle>([&Player](Vehicle& InTank)
 				{
 			if (InTank.GetTeam() == ETeam::Player)
 			{

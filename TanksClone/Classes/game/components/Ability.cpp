@@ -10,7 +10,7 @@
 #include "game/ObjectsFactory.h"
 #include "game/components/Buff.h"
 #include "game/components/Weapon.h"
-#include "game/objects/Tank.h"
+#include "game/objects/Vehicle.h"
 #include "model/combat/ChargeState.h"
 #include "model/ai/CloakCycle.h"
 #include "model/combat/Cooldown.h"
@@ -34,7 +34,7 @@ void Ability::Configure(const AbilityDef& /*InDef*/)
 {
 }
 
-void Ability::Update(Tank& /*InOwner*/, float /*InDelta*/)
+void Ability::Update(Vehicle& /*InOwner*/, float /*InDelta*/)
 {
 }
 
@@ -65,7 +65,7 @@ namespace
 	class ShootAbility : public Ability
 	{
 	public:
-		bool Activate(Tank& InOwner) override
+		bool Activate(Vehicle& InOwner) override
 		{
 			Owner = &InOwner;
 			return InOwner.Fire();
@@ -91,13 +91,13 @@ namespace
 			return Owner ? std::string(Owner->GetActiveWeapon().Icon.View()) : Ability::GetIconFrame();
 		}
 
-		void Update(Tank& InOwner, float) override
+		void Update(Vehicle& InOwner, float) override
 		{
 			Owner = &InOwner;
 		}
 
 	private:
-		const Tank* Owner = nullptr;
+		const Vehicle* Owner = nullptr;
 	};
 
 	// Gives the tank a buff from the catalog, then needs time to recharge.
@@ -111,7 +111,7 @@ namespace
 			ActivateSound = InDef.ActivateSound;
 		}
 
-		bool Activate(Tank& InOwner) override
+		bool Activate(Vehicle& InOwner) override
 		{
 			const BuffDef* Buff = GameContext::Get<BuffCatalog>().Find(BuffId);
 			if (!Timer.IsReady(Now()) || !Buff)
@@ -171,7 +171,7 @@ namespace
 			State.Configure(InDef.Duration, InDef.StunTime, InDef.Cooldown);
 		}
 
-		void Update(Tank& InOwner, const float InDelta) override
+		void Update(Vehicle& InOwner, const float InDelta) override
 		{
 			const bool bWasCharging = State.IsCharging();
 			State.Update(InDelta);
@@ -193,7 +193,7 @@ namespace
 			}
 		}
 
-		bool Activate(Tank& InOwner) override
+		bool Activate(Vehicle& InOwner) override
 		{
 			if (InOwner.IsTurning() || !State.Start())
 			{
@@ -230,7 +230,7 @@ namespace
 		static constexpr float ContactProbe = 6.0f;
 		static constexpr float LineHalfWidthTiles = 0.5f;
 
-		static void AddBuff(Tank& InOwner, const FPersistentString InId)
+		static void AddBuff(Vehicle& InOwner, const FPersistentString InId)
 		{
 			if (const BuffDef* Buff = GameContext::Get<BuffCatalog>().Find(InId.View()))
 			{
@@ -239,13 +239,13 @@ namespace
 			}
 		}
 
-		static bool IsFoe(const Tank& InOwner, const Tank& InOther)
+		static bool IsFoe(const Vehicle& InOwner, const Vehicle& InOther)
 		{
 			return &InOther != &InOwner && !InOther.IsDestroying() && InOther.GetVisual()
 				   && InOther.GetTeam() != InOwner.GetTeam() && InOther.GetTeam() != ETeam::Neutral;
 		}
 
-		bool HasTargetAhead(const Tank& InOwner) const
+		bool HasTargetAhead(const Vehicle& InOwner) const
 		{
 			if (!InOwner.GetVisual() || InOwner.IsTurning())
 			{
@@ -254,7 +254,7 @@ namespace
 			const auto Origin = InOwner.GetPosition();
 			const auto Ahead = InOwner.GetDirection();
 			bool bFound = false;
-			GameContext::Get<ObjectsFactory>().ForEachObject<Tank>([&](Tank& InOther)
+			GameContext::Get<ObjectsFactory>().ForEachObject<Vehicle>([&](Vehicle& InOther)
 			{
 				if (bFound || !IsFoe(InOwner, InOther))
 				{
@@ -268,15 +268,15 @@ namespace
 			return bFound;
 		}
 
-		void UpdateCharge(Tank& InOwner)
+		void UpdateCharge(Vehicle& InOwner)
 		{
 			if (!InOwner.IsRunning())
 			{
 				InOwner.Move();
 			}
 			const auto Probe = InOwner.GetCollisionRectAt(InOwner.GetPosition() + InOwner.GetDirection() * ContactProbe);
-			Tank* Victim = nullptr;
-			GameContext::Get<ObjectsFactory>().ForEachObject<Tank>([&](Tank& InOther)
+			Vehicle* Victim = nullptr;
+			GameContext::Get<ObjectsFactory>().ForEachObject<Vehicle>([&](Vehicle& InOther)
 			{
 				if (!Victim && IsFoe(InOwner, InOther) && Probe.Intersects(InOther.GetCollisionRect()))
 				{
@@ -294,7 +294,7 @@ namespace
 			}
 		}
 
-		void BeginStun(Tank& InOwner)
+		void BeginStun(Vehicle& InOwner)
 		{
 			InOwner.GetBuffs().Remove(Def.BuffId.View());
 			AddBuff(InOwner, Def.StunBuffId);
@@ -316,7 +316,7 @@ namespace
 			Timer.Start(Now(), Def.Cooldown);
 		}
 
-		void Update(Tank& InOwner, [[maybe_unused]] const float InDelta) override
+		void Update(Vehicle& InOwner, [[maybe_unused]] const float InDelta) override
 		{
 			if (Timer.IsReady(Now()))
 			{
@@ -324,16 +324,16 @@ namespace
 			}
 		}
 
-		bool Activate(Tank& InOwner) override
+		bool Activate(Vehicle& InOwner) override
 		{
 			if (!Timer.IsReady(Now()) || !InOwner.GetVisual() || InOwner.IsDestroying())
 			{
 				return false;
 			}
 			const auto Origin = InOwner.GetPosition();
-			TArray<Tank*> Allies;
+			TArray<Vehicle*> Allies;
 			TArray<model::RepairCandidate> Candidates;
-			GameContext::Get<ObjectsFactory>().ForEachObject<Tank>([&](Tank& InOther)
+			GameContext::Get<ObjectsFactory>().ForEachObject<Vehicle>([&](Vehicle& InOther)
 				{
 			if (&InOther != &InOwner && !InOther.IsDestroying() && InOther.GetVisual() && InOther.GetTeam() == InOwner.GetTeam())
 			{
@@ -390,7 +390,7 @@ namespace
 			Timer.Configure(InDef.Cooldown);
 		}
 
-		void Update(Tank& InOwner, const float InDelta) override
+		void Update(Vehicle& InOwner, const float InDelta) override
 		{
 			if (Timer.Update(InDelta, InOwner.IsRunning() && !InOwner.IsTurning()))
 			{
@@ -398,7 +398,7 @@ namespace
 			}
 		}
 
-		bool Activate(Tank& InOwner) override
+		bool Activate(Vehicle& InOwner) override
 		{
 			return !Mine.BulletConfig.IsEmpty() && InOwner.FireExtra(Mine);
 		}
@@ -433,7 +433,7 @@ namespace
 			ActivateSound = InDef.ActivateSound;
 		}
 
-		void Update(Tank& InOwner, const float InDelta) override
+		void Update(Vehicle& InOwner, const float InDelta) override
 		{
 			auto CurrentVisualNode = InOwner.GetVisualNode();
 			if (!CurrentVisualNode)
@@ -454,7 +454,7 @@ namespace
 			InOwner.SetVisualOpacity(Cycle.GetOpacity());
 		}
 
-		bool Activate(Tank&) override
+		bool Activate(Vehicle&) override
 		{
 			return false;
 		}

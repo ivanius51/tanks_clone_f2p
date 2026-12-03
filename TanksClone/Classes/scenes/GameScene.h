@@ -28,7 +28,7 @@
 
 namespace game
 {
-class Tank;
+class Vehicle;
 }
 
 namespace game::view::cocos
@@ -114,13 +114,13 @@ private:
 	void ShowBanner(const std::string& InText);
 
 	void OnEnemyKilled(GameObject& InEnemy, bool bInCountsForWin);
-	void DropPickup(const Tank& InEnemy);
+	void DropPickup(const Vehicle& InEnemy);
 	void SpawnPickup(std::string_view InConfig, const cocos2d::Vec2& InPosition);
 	void SpawnCrate(const cocos2d::Vec2& InPosition, std::string_view InContents);
-	void SpawnSplitParts(const Tank& InEnemy);
-	void SpawnBeside(const Tank& InEnemy, std::string_view InConfig, int InCount, float InSpacingTiles);
+	void SpawnSplitParts(const Vehicle& InEnemy);
+	void SpawnBeside(const Vehicle& InEnemy, std::string_view InConfig, int InCount, float InSpacingTiles);
 	void SkipResultDelay();
-	void SetUpEnemy(Tank& InEnemy, bool bInCountsForWin);
+	void SetUpEnemy(Vehicle& InEnemy, bool bInCountsForWin);
 	void OnPlayerKilled();
 	void UpdateAiDebug();
 	void UpdateCamera(float InDelta);
@@ -198,7 +198,7 @@ private:
 	TUniquePtr<PlayerBot> Bot;
 	bool bTestRun = false;
 	bool bFitMap = false;
-	Tank* Player = nullptr;
+	Vehicle* Player = nullptr;
 	bool bPlayerHurt = false;
 	int PlayerHealth = 0;
 	model::DropRoller Drops;

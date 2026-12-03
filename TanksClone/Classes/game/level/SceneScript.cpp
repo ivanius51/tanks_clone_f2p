@@ -10,7 +10,7 @@
 #include "game/ObjectsFactory.h"
 #include "game/ai/TankAi.h"
 #include "game/components/Buff.h"
-#include "game/objects/Tank.h"
+#include "game/objects/Vehicle.h"
 #include "model/ai/AiTactic.h"
 #include "model/combat/GameEvents.h"
 
@@ -39,7 +39,7 @@ SceneScript::SceneScript(const model::Script& InScript, const int InMapRows, TFu
 	}
 }
 
-void SceneScript::OnEnemySpawned(Tank& InEnemy)
+void SceneScript::OnEnemySpawned(Vehicle& InEnemy)
 {
 	++EnemiesSpawned;
 	// A destroyed actor's memory can be reused by the new tank: drop any actor bound to that address.
@@ -63,7 +63,7 @@ void SceneScript::Update(const float InDelta)
 {
 	if (!FocusActor.empty())
 	{
-		const Tank* const Followed = FocusActor == PlayerActor ? (PlayerSource ? PlayerSource() : nullptr) : FindActor(FocusActor);
+		const Vehicle* const Followed = FocusActor == PlayerActor ? (PlayerSource ? PlayerSource() : nullptr) : FindActor(FocusActor);
 		if (Followed && Followed->GetVisual())
 		{
 			const cocos2d::Vec2 Position = Followed->GetPositionVec2();
@@ -96,7 +96,7 @@ void SceneScript::CameraZoom(const float InZoom, const float InSeconds)
 void SceneScript::CameraFocus(const std::string& InActor, const float InSeconds)
 {
 	FocusActor = InActor;
-	const Tank* const Followed = InActor == PlayerActor ? (PlayerSource ? PlayerSource() : nullptr) : FindActor(InActor);
+	const Vehicle* const Followed = InActor == PlayerActor ? (PlayerSource ? PlayerSource() : nullptr) : FindActor(InActor);
 	if (!Followed || !Followed->GetVisual())
 	{
 		return;
@@ -122,16 +122,16 @@ bool SceneScript::IsRunning() const
 	return Player.IsRunning();
 }
 
-Tank* SceneScript::FindActor(const std::string_view InActor) const
+Vehicle* SceneScript::FindActor(const std::string_view InActor) const
 {
-	Tank* const* const Found = Actors.Find(InActor);
+	Vehicle* const* const Found = Actors.Find(InActor);
 	if (!Found)
 	{
 		return nullptr;
 	}
 	// The pointer is used only while the factory still holds that tank alive.
-	Tank* Alive = nullptr;
-	GameContext::Get<ObjectsFactory>().ForEachObject<Tank>([&](Tank& InTank)
+	Vehicle* Alive = nullptr;
+	GameContext::Get<ObjectsFactory>().ForEachObject<Vehicle>([&](Vehicle& InTank)
 		{
 		if (&InTank == *Found && !InTank.IsDestroying() && InTank.GetVisual())
 		{
@@ -151,14 +151,14 @@ bool SceneScript::HasActor(const std::string& InActor) const
 
 bool SceneScript::IsAt(const std::string& InActor, const model::Vec2f& InCell) const
 {
-	const Tank* const Actor = FindActor(InActor);
+	const Vehicle* const Actor = FindActor(InActor);
 	return Actor && Actor->GetPositionVec2().distance(cocos2d::Vec2((InCell.X + 0.5f) * TileSize, CellToWorldY(InCell.Y + 0.5f))) <= TileSize * ArriveShare;
 }
 
 bool SceneScript::IsFacing(const std::string& InActor, const std::string& InTarget) const
 {
-	const Tank* const Actor = FindActor(InActor);
-	const Tank* const Target = FindActor(InTarget);
+	const Vehicle* const Actor = FindActor(InActor);
+	const Vehicle* const Target = FindActor(InTarget);
 	if (!Actor || !Target)
 	{
 		return false;
@@ -184,7 +184,7 @@ float SceneScript::WorldYToRow(const float InWorldY) const
 
 model::Vec2f SceneScript::GetCell(const std::string& InActor) const
 {
-	const Tank* const Actor = FindActor(InActor);
+	const Vehicle* const Actor = FindActor(InActor);
 	if (!Actor)
 	{
 		return model::Vec2f();
@@ -203,7 +203,7 @@ bool SceneScript::HasEvent(const std::string& InEvent) const
 	return GameContext::Get<model::GameEvents>().Has(InEvent);
 }
 
-void SceneScript::SteerTowards(Tank& InActor, const cocos2d::Vec2& InPoint, const bool bInMove)
+void SceneScript::SteerTowards(Vehicle& InActor, const cocos2d::Vec2& InPoint, const bool bInMove)
 {
 	const cocos2d::Vec2 Offset = InPoint - InActor.GetPositionVec2();
 	// A move goes down or up first, then sideways: level rows near the spawns are kept open for it.
@@ -230,7 +230,7 @@ void SceneScript::SteerTowards(Tank& InActor, const cocos2d::Vec2& InPoint, cons
 
 void SceneScript::MoveTo(const std::string& InActor, const model::Vec2f& InCell)
 {
-	if (Tank* const Actor = FindActor(InActor))
+	if (Vehicle* const Actor = FindActor(InActor))
 	{
 		SteerTowards(*Actor, cocos2d::Vec2((InCell.X + 0.5f) * TileSize, CellToWorldY(InCell.Y + 0.5f)), true);
 	}
@@ -238,8 +238,8 @@ void SceneScript::MoveTo(const std::string& InActor, const model::Vec2f& InCell)
 
 void SceneScript::Face(const std::string& InActor, const std::string& InTarget)
 {
-	Tank* const Actor = FindActor(InActor);
-	const Tank* const Target = FindActor(InTarget);
+	Vehicle* const Actor = FindActor(InActor);
+	const Vehicle* const Target = FindActor(InTarget);
 	if (Actor && Target)
 	{
 		SteerTowards(*Actor, Target->GetPositionVec2(), false);
@@ -248,7 +248,7 @@ void SceneScript::Face(const std::string& InActor, const std::string& InTarget)
 
 void SceneScript::Shoot(const std::string& InActor)
 {
-	if (Tank* const Actor = FindActor(InActor))
+	if (Vehicle* const Actor = FindActor(InActor))
 	{
 		Actor->OnCommandReceived(GameCommand(ECommandType::Shoot));
 	}
@@ -264,7 +264,7 @@ void SceneScript::ShowCaption(const std::string& InText)
 
 void SceneScript::StopActor(const std::string& InActor)
 {
-	if (Tank* const Actor = FindActor(InActor))
+	if (Vehicle* const Actor = FindActor(InActor))
 	{
 		Actor->OnCommandReceived(GameCommand(ECommandType::Stop));
 	}
@@ -272,7 +272,7 @@ void SceneScript::StopActor(const std::string& InActor)
 
 void SceneScript::SetHealth(const std::string& InActor, const float InShare)
 {
-	if (Tank* const Actor = FindActor(InActor))
+	if (Vehicle* const Actor = FindActor(InActor))
 	{
 		Actor->SetHealth(std::max(1, static_cast<int>(std::round(Actor->GetMaxHealth() * InShare))));
 	}
@@ -280,7 +280,7 @@ void SceneScript::SetHealth(const std::string& InActor, const float InShare)
 
 void SceneScript::ApplyBuff(const std::string& InActor, const std::string& InBuff)
 {
-	Tank* const Actor = FindActor(InActor);
+	Vehicle* const Actor = FindActor(InActor);
 	const BuffDef* const Found = GameContext::Get<BuffCatalog>().Find(InBuff);
 	if (Actor && Found)
 	{
@@ -292,7 +292,7 @@ void SceneScript::ApplyBuff(const std::string& InActor, const std::string& InBuf
 
 void SceneScript::SetTactic(const std::string& InActor, const std::string& InTactic)
 {
-	Tank* const Actor = FindActor(InActor);
+	Vehicle* const Actor = FindActor(InActor);
 	if (!Actor || !Actor->GetAi())
 	{
 		return;
@@ -323,7 +323,7 @@ int SceneScript::GetCounter(const std::string& InName) const
 
 bool SceneScript::IsPlayerInArea(const model::Vec2f& InOrigin, const model::Vec2f& InSize) const
 {
-	const Tank* const PlayerTank = PlayerSource ? PlayerSource() : nullptr;
+	const Vehicle* const PlayerTank = PlayerSource ? PlayerSource() : nullptr;
 	if (!PlayerTank || !PlayerTank->GetVisual())
 	{
 		return false;
@@ -341,7 +341,7 @@ void SceneScript::ReleaseActors()
 	CameraReset(ReleaseCameraSeconds);
 	for (const auto& Entry : Actors)
 	{
-		if (Tank* const Actor = FindActor(Entry.Key.View()))
+		if (Vehicle* const Actor = FindActor(Entry.Key.View()))
 		{
 			Actor->SetAiSuspended(false);
 		}

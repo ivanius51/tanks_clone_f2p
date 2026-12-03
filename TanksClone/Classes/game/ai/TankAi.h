@@ -9,7 +9,7 @@
 
 namespace game
 {
-class Tank;
+class Vehicle;
 
 /**
  * Drives a tank that is not controlled by the player, only through the tank's public commands, like a human would.
@@ -19,7 +19,7 @@ class Tank;
 class TankAi
 {
 public:
-	TankAi(Tank& InOwner, EAiType InType);
+	TankAi(Vehicle& InOwner, EAiType InType);
 
 	void Update(float InDelta);
 	void OnBlocked();
@@ -45,7 +45,7 @@ private:
 	bool IsNearCellCenter(float InDelta) const;
 	bool IsMovingVertically() const;
 	void TryToDodge(float InDelta);
-	model::Vec2f AimPoint(const Tank& InPlayer) const;
+	model::Vec2f AimPoint(const Vehicle& InPlayer) const;
 	float GetHealthShare() const;
 	void TryToTakeCover();
 	ECommandType FakeTurn(ECommandType InCommand);
@@ -54,7 +54,7 @@ private:
 	ECommandType GuardDropMove() const;
 	bool IsGroupPinner(const model::Vec2f& InPlayerPosition) const;
 
-	Tank& Owner;
+	Vehicle& Owner;
 	EAiType Type;
 	TankAiSettings Settings;
 	float ThinkTimer = 0.0f;

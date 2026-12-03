@@ -11,7 +11,7 @@
 
 namespace game
 {
-class Tank;
+class Vehicle;
 
 /** Smoke below a health share: how often a puff comes out and its colour (darker nearer death). */
 /** A trail one vehicle leaves on the ground: segments of Frame laid every SpacingTiles, fading out after Seconds. */
@@ -113,11 +113,11 @@ class TankLook
 {
 public:
 	explicit TankLook(const TankLookSettings& InSettings);
-	void Update(Tank& InTank);
-	void AddHit(Tank& InTank, const cocos2d::Vec2& InShotDirection);
-	void OnShot(Tank& InTank, const cocos2d::Vec2& InMuzzle, const cocos2d::Vec2& InDirection, const effects::EffectStyle& InFlash) const;
+	void Update(Vehicle& InTank);
+	void AddHit(Vehicle& InTank, const cocos2d::Vec2& InShotDirection);
+	void OnShot(Vehicle& InTank, const cocos2d::Vec2& InMuzzle, const cocos2d::Vec2& InDirection, const effects::EffectStyle& InFlash) const;
 	void PlayShotGlow(cocos2d::Node& InTankNode) const;
-	void PlayDestroyed(Tank& InTank) const;
+	void PlayDestroyed(Vehicle& InTank) const;
 
 private:
 	cocos2d::Node& GetDamageLayer(cocos2d::Node& InTankNode) const;
@@ -125,17 +125,17 @@ private:
 	float GetOverlayScale(const cocos2d::Node& InTankNode) const;
 	void Jitter(cocos2d::Sprite& InOverlay, float InBaseScale, bool bInFullTurn) const;
 	void UpdateCracks(cocos2d::Node& InTankNode, float InHealthShare);
-	void UpdateLamp(Tank& InTank, cocos2d::Node& InTankNode);
+	void UpdateLamp(Vehicle& InTank, cocos2d::Node& InTankNode);
 	void UpdateSmoke(cocos2d::Node& InTankNode, float InHealthShare);
-	void UpdateDust(Tank& InTank, cocos2d::Node& InTankNode);
-	void UpdateGroundMarks(Tank& InTank, cocos2d::Node& InTankNode);
+	void UpdateDust(Vehicle& InTank, cocos2d::Node& InTankNode);
+	void UpdateGroundMarks(Vehicle& InTank, cocos2d::Node& InTankNode);
 	/** Lays the rut of a turn in place: an arc of short segments around the tank centre from the old heading to the new one. */
 	void AddTurnRut(cocos2d::Node& InTankNode, float InFromDeg, float InToDeg, const GroundMarkSettings& InMark);
-	void UpdateImmobile(Tank& InTank, cocos2d::Node& InTankNode);
+	void UpdateImmobile(Vehicle& InTank, cocos2d::Node& InTankNode);
 	void ClearHoles();
 	void ThrowPieces(cocos2d::Sprite& InTankSprite) const;
 	void ThrowTurret(cocos2d::Sprite& InTankSprite) const;
-	int GetCorpseHealth(const Tank& InTank) const;
+	int GetCorpseHealth(const Vehicle& InTank) const;
 
 	TankLookSettings Settings;
 	model::Cooldown SmokeTimer;

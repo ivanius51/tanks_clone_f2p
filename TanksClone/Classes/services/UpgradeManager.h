@@ -9,7 +9,7 @@
 
 namespace game
 {
-class Tank;
+class Vehicle;
 
 /**
  * One thing the player can buy several times, defined in configs/balance/upgrades.json.
@@ -56,7 +56,7 @@ public:
 	const UpgradeDef* GetRequirement(const std::string_view InId) const;
 	bool Buy(const std::string_view InId);
 
-	void ApplyTo(Tank& InTank) const;
+	void ApplyTo(Vehicle& InTank) const;
 
 private:
 	const UpgradeDef* Find(std::string_view InId) const;

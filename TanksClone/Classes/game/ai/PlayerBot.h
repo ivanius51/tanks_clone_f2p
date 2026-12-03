@@ -10,7 +10,7 @@ struct Vec2f;
 
 namespace game
 {
-class Tank;
+class Vehicle;
 
 /**
  * A stand-in for the human player, used by the automatic level tests. Every frame it drives the player's tank
@@ -31,11 +31,11 @@ public:
 
 private:
 	void Think();
-	void ChooseWeapon(Tank& InPlayer);
-	void ShootWhenLinedUp(Tank& InPlayer);
-	ECommandType ChooseMoveTowards(const Tank& InPlayer, const model::Vec2f& InDelta) const;
-	ECommandType ChooseMoveWithoutEnemies(const Tank& InPlayer) const;
-	void GiveMove(Tank& InPlayer, ECommandType InMove);
+	void ChooseWeapon(Vehicle& InPlayer);
+	void ShootWhenLinedUp(Vehicle& InPlayer);
+	ECommandType ChooseMoveTowards(const Vehicle& InPlayer, const model::Vec2f& InDelta) const;
+	ECommandType ChooseMoveWithoutEnemies(const Vehicle& InPlayer) const;
+	void GiveMove(Vehicle& InPlayer, ECommandType InMove);
 
 	PlayerBotSettings Settings;
 	float ThinkTimer = 0.0f;

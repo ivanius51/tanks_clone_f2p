@@ -52,7 +52,7 @@
 #include "game/level/LevelDataLoader.h"
 #include "game/level/LevelLoader.h"
 #include "game/objects/Bullet.h"
-#include "game/objects/Tank.h"
+#include "game/objects/Vehicle.h"
 #include "game/objects/TankLoader.h"
 #include "game/objects/Wall.h"
 #include "game/ObjectsFactory.h"
@@ -216,15 +216,15 @@ void AddDepthLookTests(TestSuite& InSuite)
 
 	InSuite.Add("Light editor: the map has the object in the middle and a player and a spawner", [](TestContext& InContext)
 		{
-						const auto Root = JsonConfigNode::Parse(R"({ "spawns": [ { "caption": "Tank", "object": "P" }, { "caption": "Wall", "object": "#" }, { "caption": "Road", "ground": "=" } ] })", "test");
+						const auto Root = JsonConfigNode::Parse(R"({ "spawns": [ { "caption": "Vehicle", "object": "P" }, { "caption": "Wall", "object": "#" }, { "caption": "Road", "ground": "=" } ] })", "test");
 						model::LightEditorSpawns Spawns;
 						Spawns.Load(*Root);
 						InContext.Expect(Spawns.GetCount() == 3, "three spawns");
 						const model::LightEditorMap Wall = Spawns.BuildMap(1);
 						InContext.Expect(Wall.Rows.Size() == 3 && Wall.Rows[1] == ".#." && Wall.Rows[2] == "P.." && Wall.Rows[0] == "..E", "wall in the middle, player and spawner in corners");
 						InContext.Expect(Wall.Ground.IsEmpty(), "a wall has no ground rows");
-						const model::LightEditorMap Tank = Spawns.BuildMap(0);
-						InContext.Expect(Tank.Rows[1] == ".P." && Tank.Rows[2] == "...", "the tank is the player in the middle");
+						const model::LightEditorMap Vehicle = Spawns.BuildMap(0);
+						InContext.Expect(Vehicle.Rows[1] == ".P." && Vehicle.Rows[2] == "...", "the tank is the player in the middle");
 						const model::LightEditorMap Road = Spawns.BuildMap(2);
 						InContext.Expect(Road.Ground.Size() == 3 && Road.Ground[1] == "===", "a floor fills the ground rows"); });
 
@@ -243,7 +243,7 @@ void AddDepthLookTests(TestSuite& InSuite)
 						int& ArtStyle = GameContext::Get<ProfileManager>().Get().ArtStyle;
 						const int SavedStyle = ArtStyle;
 						ArtStyle = static_cast<int>(EArtStyle::Look3D);
-						Tank* const CurrentTank = CreateTankAt(InContext, PlayerTankPath(), cocos2d::Vec2(TileSize * 4.5f, TileSize * 4.5f));
+						Vehicle* const CurrentTank = CreateTankAt(InContext, PlayerTankPath(), cocos2d::Vec2(TileSize * 4.5f, TileSize * 4.5f));
 						Advance(0.05f);
 						ArtStyle = SavedStyle;
 						if (!CurrentTank)
@@ -276,7 +276,7 @@ void AddDepthLookTests(TestSuite& InSuite)
 						int& ArtStyle = GameContext::Get<ProfileManager>().Get().ArtStyle;
 						const int SavedStyle = ArtStyle;
 						ArtStyle = static_cast<int>(EArtStyle::Look3D);
-						Tank* const CurrentTank = CreateTankAt(InContext, PlayerTankPath(), cocos2d::Vec2(TileSize * 4.5f, TileSize * 4.5f));
+						Vehicle* const CurrentTank = CreateTankAt(InContext, PlayerTankPath(), cocos2d::Vec2(TileSize * 4.5f, TileSize * 4.5f));
 						if (!CurrentTank)
 						{
 							ArtStyle = SavedStyle;
@@ -324,7 +324,7 @@ void AddDepthLookTests(TestSuite& InSuite)
 						int& ArtStyle = GameContext::Get<ProfileManager>().Get().ArtStyle;
 						const int SavedStyle = ArtStyle;
 						ArtStyle = static_cast<int>(EArtStyle::Look3D);
-						Tank* const CurrentTank = CreateTankAt(InContext, PlayerTankPath(), cocos2d::Vec2(TileSize * 4.5f, TileSize * 4.5f));
+						Vehicle* const CurrentTank = CreateTankAt(InContext, PlayerTankPath(), cocos2d::Vec2(TileSize * 4.5f, TileSize * 4.5f));
 						Advance(0.05f);
 						ArtStyle = SavedStyle;
 						if (!CurrentTank)

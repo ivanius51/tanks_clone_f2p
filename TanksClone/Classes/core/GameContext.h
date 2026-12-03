@@ -55,7 +55,7 @@ class DepthLook;
 class SpriteLight;
 class ResourceManifest;
 
-class Tank;
+class Vehicle;
 
 using PortAdapters = TTypeList<view::cocos::CocosStorage, view::cocos::CocosAudioOutput, view::cocos::CocosKeyboardInput>;
 
@@ -86,7 +86,7 @@ public:
 	~GameContext();
 
 	static GameContext& Get();
-	static Tank* GetPlayer();
+	static Vehicle* GetPlayer();
 
 	/**
 	 * The model's own frame update, engine free: advances the simulation clock, runs the scheduled events that are due

@@ -11,7 +11,7 @@
 #include "game/objects/GameObject.h"
 #include "game/objects/MovableObject.h"
 #include "game/objects/PhysicsObject.h"
-#include "game/objects/Tank.h"
+#include "game/objects/Vehicle.h"
 #include "game/objects/Wall.h"
 #include "scenes/MenuScene.h"
 #include "scenes/SettingsScene.h"
@@ -30,7 +30,7 @@ void AddObjectCastTests(TestSuite& InSuite)
 	InSuite.Add("ObjectCast: casts by the object type, without dynamic_cast", [](TestContext& InContext)
 		{
 			const ResourceHolder CurrentTileset({ GameContext::Get<ResourceManifest>().GetTilesetAtlas("field") });
-			Tank* Player = CreateTank(InContext, PlayerTankPath());
+			Vehicle* Player = CreateTank(InContext, PlayerTankPath());
 			Wall* Brick = CreateWall(InContext, "configs/objects/spawnables/walls/brick.json", cocos2d::Vec2(TileSize / 2, TileSize / 2));
 			if (!Player || !Brick)
 			{
@@ -39,17 +39,17 @@ void AddObjectCastTests(TestSuite& InSuite)
 			GameObject* PlayerObject = Player;
 			GameObject* WallObject = Brick;
 			const GameObject* ConstWallObject = Brick;
-			InContext.Expect(ObjectCast<Tank>(PlayerObject) == Player, "a tank is a tank");
+			InContext.Expect(ObjectCast<Vehicle>(PlayerObject) == Player, "a tank is a tank");
 			InContext.Expect(ObjectCast<MovableObject>(PlayerObject) != nullptr, "a tank is movable");
 			InContext.Expect(ObjectCast<PhysicsObject>(WallObject) != nullptr, "a wall is a physics object");
-			InContext.Expect(ObjectCast<Tank>(WallObject) == nullptr, "a wall is not a tank");
+			InContext.Expect(ObjectCast<Vehicle>(WallObject) == nullptr, "a wall is not a tank");
 			InContext.Expect(ObjectCast<MovableObject>(ConstWallObject) == nullptr, "a wall is not movable (const)");
 			InContext.Expect(ObjectCast<Wall>(static_cast<GameObject*>(nullptr)) == nullptr, "nullptr stays nullptr");
 
 			const THandle<GameObject> PlayerHandle(Player);
 			const THandle<GameObject> WallHandle(Brick);
-			const THandle<Tank> PlayerTankHandle = ObjectCast<Tank>(PlayerHandle);
-			const THandle<Tank> WallTankHandle = ObjectCast<Tank>(WallHandle);
+			const THandle<Vehicle> PlayerTankHandle = ObjectCast<Vehicle>(PlayerHandle);
+			const THandle<Vehicle> WallTankHandle = ObjectCast<Vehicle>(WallHandle);
 			InContext.Expect(PlayerTankHandle.Get() == Player, "a tank handle casts to a tank handle");
 			InContext.Expect(WallTankHandle == nullptr, "a wall handle does not cast to a tank handle"); });
 
@@ -72,15 +72,15 @@ void AddObjectCastTests(TestSuite& InSuite)
 
 	InSuite.Add("ObjectsFactory: typed search looks only at the type asked for", [](TestContext& InContext)
 		{
-			Tank* Player = CreateTank(InContext, PlayerTankPath());
+			Vehicle* Player = CreateTank(InContext, PlayerTankPath());
 			if (!Player)
 			{
 				return;
 			}
-			InContext.Expect(GameContext::Get<ObjectsFactory>().FindObject<Tank>(PlayerName.View()) != nullptr, "the player is found as a tank");
+			InContext.Expect(GameContext::Get<ObjectsFactory>().FindObject<Vehicle>(PlayerName.View()) != nullptr, "the player is found as a tank");
 			InContext.Expect(GameContext::Get<ObjectsFactory>().FindObject<Wall>(PlayerName.View()) == nullptr, "the player is not found as a wall");
 			int TankCount = 0;
-			GameContext::Get<ObjectsFactory>().ForEachObject<Tank>([&TankCount](Tank&) { ++TankCount; });
+			GameContext::Get<ObjectsFactory>().ForEachObject<Vehicle>([&TankCount](Vehicle&) { ++TankCount; });
 			InContext.Expect(TankCount >= 1, "ForEachObject<Tank> visits the tank"); });
 
 	InSuite.Add("GameObjectState: visual mirrors position, rotation and visibility", [](TestContext& InContext)
@@ -146,27 +146,27 @@ void AddObjectCastTests(TestSuite& InSuite)
 
 	InSuite.Add("GameObject: removing visual node from parent destroys object and unregisters from factory", [](TestContext& InContext)
 		{
-			Tank* CurrentTank = CreateTank(InContext, PlayerTankPath());
+			Vehicle* CurrentTank = CreateTank(InContext, PlayerTankPath());
 			if (!CurrentTank)
 			{
 				return;
 			}
 			cocos2d::Node* VisualNode = CurrentTank->GetVisualNode();
 			InContext.Expect(VisualNode != nullptr, "tank has a visual node");
-			InContext.Expect(GameContext::Get<ObjectsFactory>().FindObject<Tank>(PlayerName.View()) != nullptr, "tank is in factory");
+			InContext.Expect(GameContext::Get<ObjectsFactory>().FindObject<Vehicle>(PlayerName.View()) != nullptr, "tank is in factory");
 
 			VisualNode->removeFromParent();
 
 			InContext.Expect(CurrentTank->IsDestroying(), "removing node marks GameObject destroying");
 			InContext.Expect(CurrentTank->GetVisual() == nullptr, "visual pointer cleared on detach");
-			InContext.Expect(GameContext::Get<ObjectsFactory>().FindObject<Tank>(PlayerName.View()) == nullptr, "tank unregistered from factory"); });
+			InContext.Expect(GameContext::Get<ObjectsFactory>().FindObject<Vehicle>(PlayerName.View()) == nullptr, "tank unregistered from factory"); });
 
 	InSuite.Add("ObjectsFactory: UpdateAll skips objects whose visual node is not running", [](TestContext& InContext)
 		{
 			cocos2d::Node* DetachedParent = cocos2d::Node::create();
 			DetachedParent->retain();
 
-			Tank* OffscreenTank = GameContext::Get<ObjectsFactory>().CreateFromConfig<Tank>(PlayerTankPath(), DetachedParent).Get();
+			Vehicle* OffscreenTank = GameContext::Get<ObjectsFactory>().CreateFromConfig<Vehicle>(PlayerTankPath(), DetachedParent).Get();
 			InContext.Expect(OffscreenTank != nullptr, "tank created under unattached parent");
 			if (OffscreenTank)
 			{
@@ -220,22 +220,22 @@ void AddObjectCastTests(TestSuite& InSuite)
 
 	InSuite.Add("GameObject & ObjectsFactory: node removal unregisters object and non-running visuals do not tick", [](TestContext& InContext)
 		{
-					Tank* CurrentTank = CreateTank(InContext, PlayerTankPath());
+					Vehicle* CurrentTank = CreateTank(InContext, PlayerTankPath());
 					if (!CurrentTank)
 					{
 						return;
 					}
 					cocos2d::Node* VisualNode = CurrentTank->GetVisualNode();
-					InContext.Expect(GameContext::Get<ObjectsFactory>().FindObject<Tank>(PlayerName.View()) != nullptr, "tank registered in factory");
+					InContext.Expect(GameContext::Get<ObjectsFactory>().FindObject<Vehicle>(PlayerName.View()) != nullptr, "tank registered in factory");
 
 					VisualNode->removeFromParent();
 					InContext.Expect(CurrentTank->IsDestroying(), "GameObject enters destroying state on visual detach");
-					InContext.Expect(GameContext::Get<ObjectsFactory>().FindObject<Tank>(PlayerName.View()) == nullptr, "GameObject removed from factory");
+					InContext.Expect(GameContext::Get<ObjectsFactory>().FindObject<Vehicle>(PlayerName.View()) == nullptr, "GameObject removed from factory");
 
 					// Offscreen parent not attached to scene -> IsRunning() is false -> UpdateAll skips it
 					cocos2d::Node* DetachedParent = cocos2d::Node::create();
 					DetachedParent->retain();
-					Tank* OffscreenTank = GameContext::Get<ObjectsFactory>().CreateFromConfig<Tank>(PlayerTankPath(), DetachedParent).Get();
+					Vehicle* OffscreenTank = GameContext::Get<ObjectsFactory>().CreateFromConfig<Vehicle>(PlayerTankPath(), DetachedParent).Get();
 					if (OffscreenTank)
 					{
 						OffscreenTank->SetPosition(model::Vec2f(100.0f, 100.0f));

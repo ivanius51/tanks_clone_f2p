@@ -10,7 +10,7 @@
 #include "game/fx/Effects.h"
 #include "game/EventReport.h"
 #include "model/combat/BulletClash.h"
-#include "game/objects/Tank.h"
+#include "game/objects/Vehicle.h"
 #include "game/objects/Wall.h"
 #include "game/ObjectsFactory.h"
 #include "game/PhysicsManager.h"
@@ -350,13 +350,13 @@ void Bullet::Land(const cocos2d::Vec2& InDirection)
 	Physics.GetWorld().QueryRadius(model::Vec2f(Center.x, Center.y), BlastRadius, [&](const model::BodyId InBody)
 		{
 		PhysicsObject* const Found = Physics.FindObject(InBody);
-		return Found && ObjectCast<Tank>(Found) && !Found->IsDestroying() && Found->GetTeam() != GetTeam(); }, Bodies);
-	TArray<Tank*> Victims;
+		return Found && ObjectCast<Vehicle>(Found) && !Found->IsDestroying() && Found->GetTeam() != GetTeam(); }, Bodies);
+	TArray<Vehicle*> Victims;
 	for (const model::BodyId Body : Bodies)
 	{
-		Victims.PushBack(ObjectCast<Tank>(Physics.FindObject(Body)));
+		Victims.PushBack(ObjectCast<Vehicle>(Physics.FindObject(Body)));
 	}
-	for (Tank* Victim : Victims)
+	for (Vehicle* Victim : Victims)
 	{
 		Victim->ApplyDamage(GetDamage(), GetTeam());
 	}
@@ -432,11 +432,11 @@ void Bullet::Hit(PhysicsObject* const InTarget, const cocos2d::Vec2& InDirection
 	else
 	{
 		// Tanks play their own hit sound (it depends on their armor).
-		if (!ObjectCast<Tank>(InTarget))
+		if (!ObjectCast<Vehicle>(InTarget))
 		{
 			GameContext::Get<AudioManager>().Play(InTarget->IsDestroyable() ? ids::sounds::HitWall : ids::sounds::HitArmor);
 		}
-		if (auto TargetTank = ObjectCast<Tank>(InTarget))
+		if (auto TargetTank = ObjectCast<Vehicle>(InTarget))
 		{
 			events::Report("bullet.hit_tank");
 			TargetTank->ApplyDamageFrom(Outcome.Damage, GetTeam(), InDirection);

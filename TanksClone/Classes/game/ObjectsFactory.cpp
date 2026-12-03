@@ -16,7 +16,7 @@
 #include "game/fx/GroundShadow.h"
 #include "game/objects/Bonus.h"
 #include "game/objects/Bullet.h"
-#include "game/objects/Tank.h"
+#include "game/objects/Vehicle.h"
 #include "game/objects/TankLoader.h"
 #include "game/objects/Wall.h"
 #include "model/base/JsonValue.h"
@@ -448,7 +448,7 @@ FGameObjectHandle ObjectsFactory::CreateFromConfig(const std::string_view InConf
 		return nullptr;
 	}
 	FGameObjectHandle Result = Create(ParseObjectType(*Type), ConfigData, InParent);
-	if (Tank* const CreatedTank = ObjectCast<Tank>(Result.Get()))
+	if (Vehicle* const CreatedTank = ObjectCast<Vehicle>(Result.Get()))
 	{
 		CreatedTank->ApplyDef(TankLoader::ReadTank(GameContext::Get<ConfigReader>().GetConfig(InConfigId)));
 	}
@@ -549,7 +549,7 @@ FGameObjectHandle ObjectsFactory::CreateVehicle(const model::JsonValue::Object& 
 	{
 	case EVehicleType::Tank:
 	{
-		return Tank::Create(InNode);
+		return Vehicle::Create(InNode);
 	}
 	default:
 		return nullptr;

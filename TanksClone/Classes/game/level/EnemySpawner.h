@@ -13,7 +13,7 @@
 
 namespace game
 {
-class Tank;
+class Vehicle;
 
 /**
  * Runs the waves of a level: for every wave it takes the listed spawners, lets each one
@@ -36,7 +36,7 @@ public:
 	void SendReplacement();
 	int GetWaveCount() const;
 
-	TFunction<void(Tank&)> OnSpawned;
+	TFunction<void(Vehicle&)> OnSpawned;
 	TFunction<void(int, int)> OnWaveStarted;
 
 private:

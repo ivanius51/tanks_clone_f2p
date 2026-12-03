@@ -11,7 +11,7 @@
 #include "game/fx/Effects.h"
 #include "game/EventReport.h"
 #include "game/ObjectsFactory.h"
-#include "game/objects/Tank.h"
+#include "game/objects/Vehicle.h"
 #include "services/AudioManager.h"
 #include "ui/CocosConvert.h"
 #include "ui/TileMergeView.h"
@@ -278,14 +278,14 @@ void Wall::OnKilled()
 	if (CurrentVisualNode && IsExplosive())
 	{
 		const cocos2d::Vec2 Center = GetPositionVec2();
-		TArray<Tank*> Victims;
-		GameContext::Get<ObjectsFactory>().ForEachObject<Tank>([&](Tank& InTank)
+		TArray<Vehicle*> Victims;
+		GameContext::Get<ObjectsFactory>().ForEachObject<Vehicle>([&](Vehicle& InTank)
 			{
 			if (!InTank.IsDestroying() && InTank.GetVisual() && InTank.GetPositionVec2().distance(Center) <= BlastRadius)
 			{
 				Victims.PushBack(&InTank);
 			} });
-		for (Tank* const Victim : Victims)
+		for (Vehicle* const Victim : Victims)
 		{
 			Victim->ApplyDamage(BlastDamage, ETeam::Neutral);
 		}

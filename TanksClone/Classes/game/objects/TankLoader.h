@@ -8,7 +8,7 @@
 
 namespace game
 {
-/** The only place that knows the layout of the tank-specific part of a tank config; Tank gets a plain TankDef. */
+/** The only place that knows the layout of the tank-specific part of a tank config; Vehicle gets a plain TankDef. */
 class TankLoader
 {
 public:
