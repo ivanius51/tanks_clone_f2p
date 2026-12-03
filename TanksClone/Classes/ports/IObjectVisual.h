@@ -41,6 +41,8 @@ public:
 	/** Shows, updates or pulses a part fastened to the object; a visual may ignore kinds it cannot draw. */
 	virtual void ApplyAttachment(const model::Attachment& InAttachment, model::AttachmentSet::EChange InChange) = 0;
 	virtual void RemoveFromParentLater() = 0;
+	/** Runs InAction every InInterval seconds for as long as the visual lives; the key names the timer, a second call with it replaces the first. */
+	virtual void ScheduleRepeating(std::string_view, float, const TFunction<void()>&) {}
 	virtual void ScheduleUpdate(const TFunction<void(float)>& InUpdate) = 0;
 	virtual void UnscheduleUpdate() = 0;
 	virtual void SetOnDetached(const TFunction<void()>& InOnDetached) = 0;

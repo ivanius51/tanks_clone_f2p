@@ -90,6 +90,15 @@ void CocosObjectVisual::SetVisible(const bool bInVisible)
 	}
 }
 
+void CocosObjectVisual::ScheduleRepeating(const std::string_view InKey, const float InInterval, const TFunction<void()>& InAction)
+{
+	if (Node)
+	{
+		Node->schedule([InAction](float)
+			{ InAction(); }, InInterval, std::string(InKey));
+	}
+}
+
 void CocosObjectVisual::SetCulled(const bool bInCulled)
 {
 	if (bCulled == bInCulled)

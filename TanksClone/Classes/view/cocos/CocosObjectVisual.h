@@ -29,6 +29,7 @@ public:
 	float GetRotation() const override;
 	void SetVisible(bool bInVisible) override;
 	void SetCulled(bool bInCulled) override;
+	void ScheduleRepeating(std::string_view InKey, float InInterval, const TFunction<void()>& InAction) override;
 	model::Vec2f GetSize() const override;
 	model::Vec2f GetScale() const override;
 	model::Vec2f GetScreenPoint(const model::Vec2f& InPoint) const override;

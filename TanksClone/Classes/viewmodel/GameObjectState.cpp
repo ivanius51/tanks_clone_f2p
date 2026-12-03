@@ -331,6 +331,14 @@ void GameObjectState::SetVisualVisible(const bool bInVisible) const
 	}
 }
 
+void GameObjectState::ScheduleVisualRepeating(const std::string_view InKey, const float InInterval, const TFunction<void()>& InAction) const
+{
+	if (Visual)
+	{
+		Visual->ScheduleRepeating(InKey, InInterval, InAction);
+	}
+}
+
 void GameObjectState::SetCulled(const bool bInCulled) const
 {
 	if (Visual)
