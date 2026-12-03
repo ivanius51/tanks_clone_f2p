@@ -126,6 +126,7 @@ private:
 	void UpdateCamera(float InDelta);
 	/** The cheat that lets the bot drive the player; a buff marks it on the player. */
 	void SetAutoAi(bool bInOn);
+	void DrawBotDebug(std::string& InOutPanel);
 	void Finish(bool bInWon, float InDelay);
 	void ShowResult(bool bInWon);
 
@@ -191,6 +192,7 @@ private:
 	bool bPaused = false;
 	bool bShowAiDebug = false;
 	cocos2d::Node* AiDebugLayer = nullptr;
+	cocos2d::DrawNode* AiDebugDraw = nullptr;
 	TArray<cocos2d::Label*> AiDebugLabels;
 	cocos2d::Label* AiDebugPanel = nullptr;
 	bool bFinished = false;

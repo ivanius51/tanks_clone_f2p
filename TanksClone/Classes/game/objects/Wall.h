@@ -50,9 +50,11 @@ public:
 	const std::string& GetContents() const;
 	const std::string& GetDropTable() const;
 	bool IsExplosive() const;
+	float GetCellSize() const;
 
 protected:
 	void OnKilled() override;
+
 
 private:
 	Wall() = default;
@@ -66,7 +68,6 @@ private:
 	model::FScheduleHandle LifetimeHandle;
 
 	bool Build() override;
-	float GetCellSize() const;
 
 	void UpdateMergeView();
 

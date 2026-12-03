@@ -2,6 +2,8 @@
 
 #include "core/ObjectEnums.h"
 #include "game/objects/GameObjectFwd.h"
+#include "model/physics/GridPath.h"
+#include "templates/TContainers.h"
 
 namespace game
 {
@@ -26,6 +28,9 @@ public:
 	// Whether a shot ahead is stopped by a wall the active weapon cannot break before it covers InDistance.
 	static bool IsShieldedAhead(const Vehicle& InOwner, float InDistance);
 	static GameObject* FindBreakableAhead(const Vehicle& InOwner, float InRange);
+	// What the path finder sees: every cell with solid wall (or wreck) inside it, from the walls' real cells, not their centres.
+	static model::GridPath BuildPathGrid(const Vehicle& InOwner);
+	static TArray<model::GridCell> FindPath(const Vehicle& InOwner, const model::Vec2f& InTarget, int InBreakCost);
 	static ECommandType MoveAlongPath(const Vehicle& InOwner, const model::Vec2f& InTarget, int InBreakCost);
 	static ECommandType MoveAlongMajorAxis(const model::Vec2f& InDelta);
 	static ECommandType MoveAlongMinorAxis(const model::Vec2f& InDelta);

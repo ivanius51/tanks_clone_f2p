@@ -1,7 +1,13 @@
 #pragma once
 
 #include "core/ObjectEnums.h"
+#include <string>
+#include <utility>
+
 #include "game/ai/AiSettings.h"
+#include "model/base/MathTypes.h"
+#include "model/physics/GridPath.h"
+#include "templates/TContainers.h"
 
 namespace game::model
 {
@@ -29,6 +35,19 @@ public:
 	const PlayerBotSettings& GetSettings() const;
 	void SetSettings(const PlayerBotSettings& InSettings);
 
+	/** What the bot sees and tries, for the F4 overlay: the path it follows, the cells the path finder thinks are walls, and a log of its decisions. */
+	struct DebugInfo
+	{
+		bool bEnabled = false;
+		model::Vec2f Target;
+		TArray<model::GridCell> Path;
+		TArray<std::pair<model::GridCell, model::CellPass>> Cells;
+		TArray<std::string> Log;
+		std::string Summary;
+	};
+	void SetDebug(bool bInEnabled);
+	const DebugInfo& GetDebug() const { return Debug; }
+
 private:
 	void Think();
 	void ChooseWeapon(Vehicle& InPlayer);
@@ -36,11 +55,17 @@ private:
 	ECommandType ChooseMoveTowards(const Vehicle& InPlayer, const model::Vec2f& InDelta) const;
 	ECommandType ChooseMoveWithoutEnemies(const Vehicle& InPlayer) const;
 	void GiveMove(Vehicle& InPlayer, ECommandType InMove);
+	void Note(const std::string& InLine);
+	void RecordThought(const Vehicle& InPlayer, const model::Vec2f* InEnemy, ECommandType InMove);
 
 	PlayerBotSettings Settings;
 	float ThinkTimer = 0.0f;
 	float BlockedTimer = 0.0f;
 	bool bUsedFreeWeapon = false;
 	ECommandType LastMove = ECommandType::Undefined;
+	DebugInfo Debug;
+	float StillSeconds = 0.0f;
+	model::Vec2f LastPosition;
+	float Clock = 0.0f;
 };
 } // namespace game

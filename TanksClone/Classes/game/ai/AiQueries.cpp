@@ -123,30 +123,63 @@ GameObject* AiQueries::FindBreakableAhead(const Vehicle& InOwner, const float In
 	return Nearest && Nearest->IsDestroyable() ? Nearest : nullptr;
 }
 
-ECommandType AiQueries::MoveAlongPath(const Vehicle& InOwner, const model::Vec2f& InTarget, const int InBreakCost)
+namespace
+{
+	model::GridCell CellOf(const model::Vec2f& InPoint)
+	{
+		return model::GridCell{ static_cast<int>(std::floor(InPoint.X / TileSize)), static_cast<int>(std::floor(InPoint.Y / TileSize)) };
+	}
+
+	// The wall's solid cells that stand inside a grid cell, away from its edges (touching an edge is not blocking).
+	constexpr float CellInset = 4.0f;
+}
+
+model::GridPath AiQueries::BuildPathGrid(const Vehicle& InOwner)
+{
+	const model::RectF Bounds = InOwner.GetBounds();
+	model::GridPath Grid(static_cast<int>(Bounds.Size.X / TileSize), static_cast<int>(Bounds.Size.Y / TileSize));
+	GameContext::Get<ObjectsFactory>().ForEachObject<Wall>([&Grid](Wall& InObject)
+		{
+		if (!InObject.GetVisual() || InObject.IsDestroying() || InObject.IsPassable())
+		{
+			return;
+		}
+		const model::CellPass Pass = InObject.IsDestroyable() ? model::CellPass::Breakable : model::CellPass::Blocked;
+		const model::RectF Box = InObject.GetCollisionRect();
+		const model::GridCell Low = CellOf(Box.Origin);
+		const model::GridCell High = CellOf(Box.Origin + Box.Size);
+		for (int Y = Low.Y; Y <= High.Y; ++Y)
+		{
+			for (int X = Low.X; X <= High.X; ++X)
+			{
+				const model::GridCell Cell{ X, Y };
+				const model::RectF Inner(X * TileSize + CellInset, Y * TileSize + CellInset, TileSize - CellInset * 2.0f, TileSize - CellInset * 2.0f);
+				if (Grid.Contains(Cell) && InObject.Blocks(Inner) && Grid.Get(Cell) != model::CellPass::Blocked)
+				{
+					Grid.Set(Cell, Pass);
+				}
+			}
+		} });
+	return Grid;
+}
+
+TArray<model::GridCell> AiQueries::FindPath(const Vehicle& InOwner, const model::Vec2f& InTarget, const int InBreakCost)
 {
 	if (!InOwner.GetVisual())
 	{
-		return ECommandType::Undefined;
+		return {};
 	}
-	const auto CellOf = [](const model::Vec2f& InPoint)
-	{
-		return model::GridCell{ static_cast<int>(std::floor(InPoint.X / TileSize)), static_cast<int>(std::floor(InPoint.Y / TileSize)) };
-	};
-	const model::RectF Bounds = InOwner.GetBounds();
-	model::GridPath Grid(static_cast<int>(Bounds.Size.X / TileSize), static_cast<int>(Bounds.Size.Y / TileSize));
-	GameContext::Get<ObjectsFactory>().ForEachObject<Wall>([&Grid, &CellOf](Wall& InObject)
-		{
-		if (InObject.GetVisual() && !InObject.IsDestroying() && !InObject.IsPassable())
-		{
-			Grid.Set(CellOf(InObject.GetPosition()), InObject.IsDestroyable() ? model::CellPass::Breakable : model::CellPass::Blocked);
-		} });
-	const model::GridCell From = CellOf(InOwner.GetPosition());
-	const TArray<model::GridCell> Path = Grid.Find(From, CellOf(InTarget), InBreakCost);
+	return BuildPathGrid(InOwner).Find(CellOf(InOwner.GetPosition()), CellOf(InTarget), InBreakCost);
+}
+
+ECommandType AiQueries::MoveAlongPath(const Vehicle& InOwner, const model::Vec2f& InTarget, const int InBreakCost)
+{
+	const TArray<model::GridCell> Path = FindPath(InOwner, InTarget, InBreakCost);
 	if (Path.IsEmpty())
 	{
 		return ECommandType::Undefined;
 	}
+	const model::GridCell From = CellOf(InOwner.GetPosition());
 	return MoveAlongMajorAxis(model::Vec2f(static_cast<float>(Path.Front().X - From.X), static_cast<float>(Path.Front().Y - From.Y)));
 }
 

@@ -1,11 +1,15 @@
 #include "game/ai/PlayerBot.h"
 
 #include <cmath>
+#include <cstdio>
+#include <string>
 
 #include "game/ai/AiQueries.h"
 #include "core/GameConstants.h"
 #include "game/ai/AiSettingsLoader.h"
 #include "game/objects/Vehicle.h"
+#include "game/objects/Wall.h"
+#include "model/base/Log.h"
 
 namespace game
 {
@@ -16,6 +20,19 @@ namespace
 	{
 		Vehicle* Player = AiQueries::FindPlayer();
 		return Player && Player->GetVisual() ? Player : nullptr;
+	}
+
+	const char* MoveName(const ECommandType InMove)
+	{
+		switch (InMove)
+		{
+		case ECommandType::MoveForward: return "up";
+		case ECommandType::MoveBack: return "down";
+		case ECommandType::MoveLeft: return "left";
+		case ECommandType::MoveRight: return "right";
+		case ECommandType::Stop: return "stop";
+		default: return "none";
+		}
 	}
 
 	// What the path may spend to go through a breakable wall instead of around it.
@@ -41,6 +58,17 @@ void PlayerBot::Update(const float InDelta)
 	}
 
 	ChooseWeapon(*Player);
+	Clock += InDelta;
+	if (Debug.bEnabled)
+	{
+		const model::Vec2f Moved = Player->GetPosition() - LastPosition;
+		StillSeconds = (Moved.X * Moved.X + Moved.Y * Moved.Y < 1.0f && LastMove != ECommandType::Stop) ? StillSeconds + InDelta : 0.0f;
+		LastPosition = Player->GetPosition();
+		if (StillSeconds > 1.0f && StillSeconds - InDelta <= 1.0f)
+		{
+			Note("STUCK: not moving for 1 s, move=" + std::string(MoveName(LastMove)) + (Player->IsBlocked() ? " blocked" : " not blocked"));
+		}
+	}
 
 	BlockedTimer = Player->IsBlocked() ? BlockedTimer + InDelta : 0.0f;
 	ThinkTimer -= InDelta;
@@ -56,6 +84,10 @@ void PlayerBot::Update(const float InDelta)
 	const bool bSomethingAhead = Player->IsBlocked() || AiQueries::FindBreakableAhead(*Player, TileSize * 1.5f);
 	if (bSomethingAhead && !AiQueries::IsShieldedAhead(*Player, TileSize * 2.0f))
 	{
+		if (Debug.bEnabled && Player->GetReloadRemaining() <= 0.0f)
+		{
+			Note(std::string("shoot: ") + (Player->IsBlocked() ? "blocked" : "something ahead"));
+		}
 		Player->Shoot();
 	}
 
@@ -131,6 +163,76 @@ void PlayerBot::Think()
 								  ? ChooseMoveTowards(*Player, Enemy->GetPosition() - Player->GetPosition())
 								  : ChooseMoveWithoutEnemies(*Player);
 	GiveMove(*Player, Move);
+	if (Debug.bEnabled)
+	{
+		const model::Vec2f EnemyPosition = Enemy ? Enemy->GetPosition() : model::Vec2f();
+		RecordThought(*Player, Enemy ? &EnemyPosition : nullptr, Move);
+	}
+}
+
+void PlayerBot::SetDebug(const bool bInEnabled)
+{
+	Debug.bEnabled = bInEnabled;
+	if (!bInEnabled)
+	{
+		Debug.Path.Clear();
+		Debug.Cells.Clear();
+		Debug.Log.Clear();
+	}
+}
+
+void PlayerBot::Note(const std::string& InLine)
+{
+	char Stamp[16];
+	std::snprintf(Stamp, sizeof(Stamp), "%5.1f ", Clock);
+	const std::string Line = Stamp + InLine;
+	Debug.Log.PushBack(Line);
+	while (Debug.Log.Size() > 10)
+	{
+		Debug.Log.RemoveAt(0);
+	}
+	model::Log::Info("PlayerBot %s", Line.c_str());
+}
+
+void PlayerBot::RecordThought(const Vehicle& InPlayer, const model::Vec2f* const InEnemy, const ECommandType InMove)
+{
+	Debug.Path.Clear();
+	Debug.Cells.Clear();
+	const model::GridPath Grid = AiQueries::BuildPathGrid(InPlayer);
+	for (int Y = 0; Y < Grid.GetHeight(); ++Y)
+	{
+		for (int X = 0; X < Grid.GetWidth(); ++X)
+		{
+			const model::GridCell Cell{ X, Y };
+			if (Grid.Get(Cell) != model::CellPass::Open)
+			{
+				Debug.Cells.PushBack({ Cell, Grid.Get(Cell) });
+			}
+		}
+	}
+	std::string Line = "move " + std::string(MoveName(InMove));
+	if (InEnemy)
+	{
+		Debug.Target = *InEnemy;
+		Debug.Path = AiQueries::FindPath(InPlayer, *InEnemy, PathBreakCost);
+		Line += " -> enemy (" + std::to_string(static_cast<int>(InEnemy->X / TileSize)) + "," + std::to_string(static_cast<int>(InEnemy->Y / TileSize)) + ") path " + std::to_string(Debug.Path.Size());
+	}
+	float SolidDistance = 0.0f;
+	const Wall* const Solid = AiQueries::FindSolidAhead(InPlayer, TileSize * 3.0f, SolidDistance);
+	if (Solid)
+	{
+		Line += std::string(" | ahead ") + (Solid->IsDestroyable() ? "breakable" : "STONE") + " " + std::to_string(static_cast<int>(SolidDistance)) + "px";
+	}
+	if (InPlayer.IsBlocked())
+	{
+		Line += " | blocked";
+	}
+	if (AiQueries::IsShieldedAhead(InPlayer, TileSize * 3.0f))
+	{
+		Line += " | shielded";
+	}
+	Debug.Summary = Line;
+	Note(Line);
 }
 
 ECommandType PlayerBot::ChooseMoveWithoutEnemies(const Vehicle& InPlayer) const

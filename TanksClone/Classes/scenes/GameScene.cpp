@@ -446,6 +446,8 @@ void GameScene::FinishInit()
 	{
 		AiDebugLayer = Node::create();
 		World->addChild(AiDebugLayer, ZAiDebug);
+		AiDebugDraw = cocos2d::DrawNode::create();
+		AiDebugLayer->addChild(AiDebugDraw);
 		AiDebugPanel = widgets::CreateLabel("", AiDebugFontSize, widgets::colors::Accent(), false);
 		AiDebugPanel->setAnchorPoint(cocos2d::Vec2(0.0f, 1.0f));
 		const cocos2d::Vec2 Origin = cocos2d::Director::getInstance()->getVisibleOrigin();
@@ -1292,7 +1294,8 @@ void GameScene::UpdateAiDebug()
 						AiDebugLabels.PushBack(NewLabel);
 					}
 					cocos2d::Label* const CurrentLabel = AiDebugLabels[Used++];
-					const std::string Tag = "#" + std::to_string(Used) + " " + std::string(model::GetTacticName(InTank.GetAi()->GetTactic()));
+					const std::string Tag = "#" + std::to_string(Used) + " " + std::string(model::GetTacticName(InTank.GetAi()->GetTactic()))
+						+ "\nhp " + std::to_string(InTank.GetHealth()) + "/" + std::to_string(InTank.GetMaxHealth());
 					CurrentLabel->setString(Tag);
 					Panel += Tag + "  " + std::string(InTank.GetName().View()) + "  hp " + std::to_string(InTank.GetHealth()) + "/" + std::to_string(InTank.GetMaxHealth())
 						+ "  arm " + std::to_string(InTank.GetArmor()) + "  dmg " + std::to_string(InTank.GetDamage())
@@ -1318,8 +1321,74 @@ void GameScene::UpdateAiDebug()
 	{
 		AiDebugLabels[Index]->setVisible(false);
 	}
+	DrawBotDebug(Panel);
 	AiDebugPanel->setString(Panel);
 	AiDebugPanel->setVisible(bShowAiDebug);
+}
+
+void GameScene::DrawBotDebug(std::string& InOutPanel)
+{
+	AiDebugDraw->clear();
+	if (Bot)
+	{
+		Bot->SetDebug(bShowAiDebug);
+	}
+	if (!bShowAiDebug || !Bot || !Player || !Player->GetVisual())
+	{
+		return;
+	}
+	const PlayerBot::DebugInfo& Info = Bot->GetDebug();
+	const auto CellCorner = [](const model::GridCell& InCell)
+	{
+		return cocos2d::Vec2(InCell.X * TileSize, InCell.Y * TileSize);
+	};
+	// What the path finder thinks is a wall: red = stone, orange = breakable.
+	for (const auto& Entry : Info.Cells)
+	{
+		const cocos2d::Vec2 Corner = CellCorner(Entry.first);
+		const cocos2d::Color4F Fill = Entry.second == model::CellPass::Blocked ? cocos2d::Color4F(1.0f, 0.1f, 0.1f, 0.25f) : cocos2d::Color4F(1.0f, 0.6f, 0.1f, 0.2f);
+		AiDebugDraw->drawSolidRect(Corner, Corner + cocos2d::Vec2(TileSize, TileSize), Fill);
+	}
+	// What the physics sees: the solid cells of the walls around the player.
+	const cocos2d::Vec2 Here = Player->GetPositionVec2();
+	GameContext::Get<ObjectsFactory>().ForEachObject<Wall>([&](Wall& InWall)
+		{
+		if (!InWall.GetVisual() || InWall.IsDestroying() || InWall.GetPositionVec2().distance(Here) > TileSize * 3.5f)
+		{
+			return;
+		}
+		const model::CellGrid& Mask = InWall.GetMask();
+		const model::RectF Box = InWall.GetCollisionRect();
+		const float Cell = InWall.GetCellSize();
+		for (int Row = 0; Row < Mask.GetCellsPerSide(); ++Row)
+		{
+			for (int Column = 0; Column < Mask.GetCellsPerSide(); ++Column)
+			{
+				if (Mask.IsSolid(Column, Row))
+				{
+					const cocos2d::Vec2 Low(Box.Origin.X + Column * Cell, Box.Origin.Y + Row * Cell);
+					AiDebugDraw->drawRect(Low, Low + cocos2d::Vec2(Cell, Cell), cocos2d::Color4F(0.2f, 0.9f, 1.0f, 0.8f));
+				}
+			}
+		} });
+	// The path the bot follows to its target.
+	cocos2d::Vec2 Previous = Here;
+	for (const model::GridCell& Step : Info.Path)
+	{
+		const cocos2d::Vec2 Centre = CellCorner(Step) + cocos2d::Vec2(TileSize * 0.5f, TileSize * 0.5f);
+		AiDebugDraw->drawLine(Previous, Centre, cocos2d::Color4F(1.0f, 0.9f, 0.1f, 1.0f));
+		AiDebugDraw->drawDot(Centre, 4.0f, cocos2d::Color4F(1.0f, 0.9f, 0.1f, 1.0f));
+		Previous = Centre;
+	}
+	if (!Info.Path.IsEmpty())
+	{
+		AiDebugDraw->drawDot(cocos2d::Vec2(Info.Target.X, Info.Target.Y), 6.0f, cocos2d::Color4F(0.2f, 1.0f, 0.2f, 1.0f));
+	}
+	InOutPanel += "\nAUTO AI: " + Info.Summary + "\n";
+	for (const std::string& Line : Info.Log)
+	{
+		InOutPanel += Line + "\n";
+	}
 }
 
 void GameScene::OnEnemyKilled(GameObject& InEnemy, const bool bInCountsForWin)
