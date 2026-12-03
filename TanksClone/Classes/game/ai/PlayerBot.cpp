@@ -61,6 +61,8 @@ PlayerBot::PlayerBot()
 	: Settings(AiSettingsLoader::LoadPlayerBot())
 	, DecisionTable(AiSettingsLoader::LoadPlayerBotTable())
 	, MoveTable(AiSettingsLoader::LoadPlayerBotMoveTable())
+	, AbilityTable(AiSettingsLoader::LoadPlayerBotAbilityTable())
+	, WeaponTable(AiSettingsLoader::LoadPlayerBotWeaponTable())
 {
 }
 
@@ -115,52 +117,43 @@ void PlayerBot::Update(const float InDelta)
 	// A tank slides along a corner without ever being "blocked", so what stands right ahead is shot too.
 	// A wall is not shot at leisure: whatever stands there may be gone in a moment (shot by the enemy, moved off). It is cleared when the way stays shut,
 	// when an enemy is close (cover, or a way out) or when something other than a wall is in the way.
-	WallWaitSeconds = Player->IsBlocked() ? WallWaitSeconds + InDelta : 0.0f;
-	const Vehicle* const Nearest = AiQueries::FindNearestEnemy(Player->GetPosition());
+	FireAndUse(*Player, InDelta);
+}
+
+void PlayerBot::FireAndUse(Vehicle& InPlayer, const float InDelta)
+{
+	WallWaitSeconds = InPlayer.IsBlocked() ? WallWaitSeconds + InDelta : 0.0f;
+	const Vehicle* const Enemy = AiQueries::FindNearestEnemy(InPlayer.GetPosition());
+	const model::Vec2f Delta = Enemy ? Enemy->GetPosition() - InPlayer.GetPosition() : model::Vec2f();
+	const model::Vec2f& Direction = InPlayer.GetDirection();
+	const float Lateral = std::fabs(Delta.Cross(Direction));
+	// An enemy right in the way is shot even when it is not lined up well enough for a long shot.
+	const bool bInTheWay = Delta.Length() < TileSize * 2.0f && Lateral < TileSize * 0.6f;
+
 	model::UtilityInputs Inputs;
-	Inputs.Set("wall_ahead", Player->IsBlocked() || AiQueries::FindBreakableAhead(*Player, TileSize * 1.5f) ? 1.0f : 0.0f);
-	Inputs.Set("not_shielded", AiQueries::IsShieldedAhead(*Player, TileSize * 2.0f) ? 0.0f : 1.0f);
-	Inputs.Set("enemy_tiles", Nearest ? Nearest->GetPosition().DistanceTo(Player->GetPosition()) / TileSize : 99.0f);
+	Inputs.Set("wall_ahead", InPlayer.IsBlocked() || AiQueries::FindBreakableAhead(InPlayer, TileSize * 1.5f) ? 1.0f : 0.0f);
+	Inputs.Set("not_shielded", AiQueries::IsShieldedAhead(InPlayer, TileSize * 2.0f) ? 0.0f : 1.0f);
+	Inputs.Set("enemy_tiles", Enemy ? Delta.Length() / TileSize : 99.0f);
 	Inputs.Set("blocked_seconds", WallWaitSeconds);
-	const bool bSomethingAhead = DecisionTable.Choose(Inputs, WallDecision, WallStickiness) == "shoot_wall";
-	const std::string Decided = bSomethingAhead ? "shoot_wall" : "wait";
+	Inputs.Set("enemy_ahead", Enemy && Delta.Dot(Direction) > 0.0f ? 1.0f : 0.0f);
+	Inputs.Set("enemy_aligned", Enemy && (bInTheWay || Lateral < Settings.GetAimTolerance()) ? 1.0f : 0.0f);
+	Inputs.Set("enemy_clear", Enemy && !AiQueries::IsShieldedAhead(InPlayer, Delta.Length()) ? 1.0f : 0.0f);
+
+	const std::string Decided = DecisionTable.Choose(Inputs, WallDecision, WallStickiness);
 	const bool bDecisionChanged = Decided != WallDecision;
 	WallDecision = Decided;
-	if (Debug.bEnabled && Inputs.Get("wall_ahead") > 0.0f && (bDecisionChanged || Clock - LastWallNote > WallNoteInterval))
+	if (Debug.bEnabled && (Inputs.Get("wall_ahead") > 0.0f || Decided == "shoot_enemy") && (bDecisionChanged || Clock - LastWallNote > WallNoteInterval))
 	{
 		LastWallNote = Clock;
 		char Numbers[80];
 		std::snprintf(Numbers, sizeof(Numbers), "enemy %.1f tiles, blocked %.1f s%s", Inputs.Get("enemy_tiles"), Inputs.Get("blocked_seconds"), Inputs.Get("not_shielded") > 0.0f ? "" : ", shielded");
-		Note(std::string("wall: ") + DecisionTable.Explain(Inputs) + " (" + Numbers + ")");
+		Note(std::string("fire: ") + DecisionTable.Explain(Inputs) + " (" + Numbers + ")");
 	}
-	if (bSomethingAhead)
-	{
-		if (Debug.bEnabled && Player->GetReloadRemaining() <= 0.0f)
-		{
-			Note(std::string("shoot: ") + (Player->IsBlocked() ? "blocked" : "something ahead"));
-		}
-		Player->Shoot();
-	}
-
-	ShootWhenLinedUp(*Player);
-}
-
-void PlayerBot::ShootWhenLinedUp(Vehicle& InPlayer)
-{
-	const Vehicle* Enemy = AiQueries::FindNearestEnemy(InPlayer.GetPosition());
-	if (!Enemy)
-	{
-		return;
-	}
-	const auto Delta = Enemy->GetPosition() - InPlayer.GetPosition();
-	const auto& Direction = InPlayer.GetDirection();
-	// An enemy right in the way is shot even when it is not lined up well enough for a long shot.
-	const bool bInTheWay = Delta.Length() < TileSize * 2.0f && std::fabs(Delta.Cross(Direction)) < TileSize * 0.6f;
-	if (Delta.Dot(Direction) > 0.0f && (bInTheWay || std::fabs(Delta.Cross(Direction)) < Settings.GetAimTolerance()) && !AiQueries::IsShieldedAhead(InPlayer, Delta.Length()))
+	if (Decided == "shoot_wall" || Decided == "shoot_enemy")
 	{
 		InPlayer.Shoot();
 	}
-	if (Delta.Length() < Settings.GetAbilityRange())
+	if (AbilityTable.Choose(Inputs) == "use_ability")
 	{
 		InPlayer.UseSecondaryAbility();
 	}
@@ -169,9 +162,10 @@ void PlayerBot::ShootWhenLinedUp(Vehicle& InPlayer)
 void PlayerBot::ChooseWeapon(Vehicle& InPlayer)
 {
 	const bool bUsesAmmo = InPlayer.GetActiveWeapon().bUsesAmmo;
-	const bool bOutOfShells = bUsesAmmo && !InPlayer.CanFireActiveWeapon();
-	const bool bShellsBack = !bUsesAmmo && InPlayer.GetAmmo() > 0;
-	if (bOutOfShells || bShellsBack)
+	model::UtilityInputs Inputs;
+	Inputs.Set("out_of_shells", bUsesAmmo && !InPlayer.CanFireActiveWeapon() ? 1.0f : 0.0f);
+	Inputs.Set("shells_back", !bUsesAmmo && InPlayer.GetAmmo() > 0 ? 1.0f : 0.0f);
+	if (WeaponTable.Choose(Inputs) == "switch_weapon")
 	{
 		InPlayer.SwitchWeapon();
 	}
@@ -352,11 +346,16 @@ const TArray<model::GridCell>& PlayerBot::FollowedPath(const Vehicle& InPlayer, 
 	return Followed;
 }
 
-ECommandType PlayerBot::ChooseMoveWithoutEnemies(const Vehicle& InPlayer) const
+ECommandType PlayerBot::ChooseMoveWithoutEnemies(const Vehicle& InPlayer)
 {
 	// Back off towards the home row, so the bot never sits on a spawn point (an occupied spawn point sends nobody).
 	const bool bAtHome = !InPlayer.HasBounds() || InPlayer.GetPosition().Y < InPlayer.GetBounds().GetMinY() + Settings.GetHomeHeight();
-	return bAtHome || InPlayer.IsBlocked() ? ECommandType::Stop : ECommandType::MoveBack;
+	model::UtilityInputs Inputs;
+	Inputs.Set("no_enemy", 1.0f);
+	Inputs.Set("at_home", bAtHome ? 1.0f : 0.0f);
+	Inputs.Set("blocked", InPlayer.IsBlocked() ? 1.0f : 0.0f);
+	MoveDecision = MoveTable.Choose(Inputs, MoveDecision, MoveStickiness);
+	return MoveDecision == "retreat" ? ECommandType::MoveBack : ECommandType::Stop;
 }
 
 ECommandType PlayerBot::ChooseMoveTowards(const Vehicle& InPlayer, const model::Vec2f& InDelta)
@@ -384,6 +383,7 @@ ECommandType PlayerBot::ChooseMoveTowards(const Vehicle& InPlayer, const model::
 	HoldThinks = bHoldPossible ? (HoldThinks > MaxHoldThinks + HoldBreakThinks ? 0 : HoldThinks + 1) : 0;
 
 	model::UtilityInputs Inputs;
+	Inputs.Set("has_enemy", 1.0f);
 	Inputs.Set("path_available", AlongPath != ECommandType::Undefined ? 1.0f : 0.0f);
 	Inputs.Set("blocked", bBlocked ? 1.0f : 0.0f);
 	Inputs.Set("shielded", bShielded && bLinedUp ? 1.0f : 0.0f);

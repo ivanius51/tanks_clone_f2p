@@ -18,6 +18,8 @@ public:
 	static model::UtilityTable LoadPlayerBotTable();
 	/** The bot's move choice table (configs/balance/ai/player_bot_move.json). */
 	static model::UtilityTable LoadPlayerBotMoveTable();
+	static model::UtilityTable LoadPlayerBotAbilityTable();
+	static model::UtilityTable LoadPlayerBotWeaponTable();
 
 	static TankAiSettings ReadTankAi(const model::IConfigNode& InNode);
 	static PlayerBotSettings ReadPlayerBot(const model::IConfigNode& InNode);

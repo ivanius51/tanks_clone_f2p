@@ -58,10 +58,10 @@ public:
 private:
 	void Think();
 	void ChooseWeapon(Vehicle& InPlayer);
-	void ShootWhenLinedUp(Vehicle& InPlayer);
+	void FireAndUse(Vehicle& InPlayer, float InDelta);
 	ECommandType ChooseMoveTowards(const Vehicle& InPlayer, const model::Vec2f& InDelta);
 	const TArray<model::GridCell>& FollowedPath(const Vehicle& InPlayer, const model::Vec2f& InTarget);
-	ECommandType ChooseMoveWithoutEnemies(const Vehicle& InPlayer) const;
+	ECommandType ChooseMoveWithoutEnemies(const Vehicle& InPlayer);
 	void GiveMove(Vehicle& InPlayer, ECommandType InMove);
 	void Note(const std::string& InLine);
 	void RecordThought(const Vehicle& InPlayer, const model::Vec2f* InEnemy, ECommandType InMove);
@@ -70,6 +70,8 @@ private:
 	model::UtilityTable DecisionTable;
 	std::string WallDecision;
 	model::UtilityTable MoveTable;
+	model::UtilityTable AbilityTable;
+	model::UtilityTable WeaponTable;
 	std::string MoveDecision;
 	std::string MoveWhy;
 	float LastWallNote = 0.0f;

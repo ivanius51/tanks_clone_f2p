@@ -67,6 +67,18 @@ model::UtilityTable AiSettingsLoader::LoadPlayerBotMoveTable()
 	return model::UtilityTable::FromJson(GameContext::Get<ConfigReader>().GetObjectData(Path).Values);
 }
 
+model::UtilityTable AiSettingsLoader::LoadPlayerBotAbilityTable()
+{
+	const FPersistentString Path = GameContext::Get<ResourceManager>().ResolvePath(ids::configs::PlayerBotAbility, model::ResourceKind::Config);
+	return model::UtilityTable::FromJson(GameContext::Get<ConfigReader>().GetObjectData(Path).Values);
+}
+
+model::UtilityTable AiSettingsLoader::LoadPlayerBotWeaponTable()
+{
+	const FPersistentString Path = GameContext::Get<ResourceManager>().ResolvePath(ids::configs::PlayerBotWeapon, model::ResourceKind::Config);
+	return model::UtilityTable::FromJson(GameContext::Get<ConfigReader>().GetObjectData(Path).Values);
+}
+
 TankAiSettings AiSettingsLoader::ReadTankAi(const model::IConfigNode& InNode)
 {
 	TankAiSettings Settings;

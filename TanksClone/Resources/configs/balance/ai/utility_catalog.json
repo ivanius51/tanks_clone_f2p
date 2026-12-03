@@ -2,13 +2,17 @@
 	"player_bot_utility.json": {
 		"actions": {
 			"shoot_wall": "fire at the wall ahead (also what blocks the way)",
-			"wait": "do not fire; the wall may be shot away or the enemy may move"
+			"shoot_enemy": "fire at the enemy that is lined up and not behind stone",
+			"wait": "do not fire"
 		},
 		"inputs": {
 			"wall_ahead": "1 when a breakable wall or something blocking stands ahead",
 			"not_shielded": "1 when no stone shields what is ahead (stone cannot be shot)",
 			"enemy_tiles": "distance to the nearest enemy in tiles (99 when none)",
-			"blocked_seconds": "seconds the tank has been pushed against something"
+			"blocked_seconds": "seconds the tank has been pushed against something",
+			"enemy_ahead": "1 when the nearest enemy is in front of the barrel",
+			"enemy_aligned": "1 when lined up with the enemy, or it stands right in the way",
+			"enemy_clear": "1 when no stone shields the enemy"
 		}
 	},
 	"player_bot_move.json": {
@@ -17,7 +21,9 @@
 			"random": "a random direction (blocked and no path)",
 			"align": "move along the minor axis to line up with the enemy",
 			"straight": "drive straight at the enemy (lined up, clear way)",
-			"hold": "stand still and let the shots land"
+			"hold": "stand still and let the shots land",
+			"retreat": "back off towards the home row (no enemies)",
+			"idle": "stand still (no enemies)"
 		},
 		"inputs": {
 			"path_available": "1 when a path to the enemy exists",
@@ -27,7 +33,29 @@
 			"lined_up": "1 when lined up with the enemy on one axis",
 			"hold_possible": "1 when lined up, facing the enemy, within hold distance",
 			"hold_ok": "1 while the hold has not gone on too long",
-			"hold_break": "1 when the hold lasted too long: close in"
+			"hold_break": "1 when the hold lasted too long: close in",
+			"has_enemy": "1 when an enemy exists",
+			"no_enemy": "1 when no enemy exists",
+			"at_home": "1 when on the home rows"
+		}
+	},
+	"player_bot_ability.json": {
+		"actions": {
+			"use_ability": "use the secondary ability",
+			"hold_ability": "save the ability"
+		},
+		"inputs": {
+			"enemy_tiles": "distance to the nearest enemy in tiles (99 when none)"
+		}
+	},
+	"player_bot_weapon.json": {
+		"actions": {
+			"switch_weapon": "change to the other weapon",
+			"keep_weapon": "stay with the weapon"
+		},
+		"inputs": {
+			"out_of_shells": "1 when the shell weapon has no shells",
+			"shells_back": "1 when shells are available again while using the free weapon"
 		}
 	}
 }

@@ -47,6 +47,8 @@
 		"cfg.credits": "configs/audio/credits.json",
 		"cfg.ai.tank_ai": "configs/balance/ai/tank_ai.json",
 		"cfg.ai.player_bot": "configs/balance/ai/player_bot.json",
+		"cfg.ai.player_bot_ability": "configs/balance/ai/player_bot_ability.json",
+		"cfg.ai.player_bot_weapon": "configs/balance/ai/player_bot_weapon.json",
 		"cfg.ai.player_bot_move": "configs/balance/ai/player_bot_move.json",
 		"cfg.ai.utility_catalog": "configs/balance/ai/utility_catalog.json",
 		"cfg.ai.player_bot_utility": "configs/balance/ai/player_bot_utility.json",
