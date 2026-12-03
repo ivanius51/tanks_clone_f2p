@@ -1247,7 +1247,8 @@ void GameScene::UpdateCamera(const float InDelta)
 	// The view is the playfield widened to the window's visible width, so a wide window shows map, not empty margins.
 	const model::RectF Visible = GetScreenLayout().GetVisibleRect();
 	const model::Vec2f MapSize = { Playfield.size.width, Playfield.size.height };
-	const model::Vec2f ViewSize = { std::max(Visible.Size.X, MapSize.X), MapSize.Y };
+	// A map bigger than the screen is seen through a screen-sized view, so the camera scrolls and follows the player.
+	const model::Vec2f ViewSize = model::MapCamera::ComputeViewSize(MapSize, { DesignWidth, GridRows * TileSize }, Visible.Size.X);
 	const float ViewLeft = std::min(Visible.Origin.X, 0.0f);
 	float Scale = bFitMap ? model::MapCamera::ComputeFitScale(MapSize, ViewSize)
 						  : model::MapCamera::ComputeScale(GameContext::Get<ProfileManager>().Get().MapScale, MapSize, ViewSize);

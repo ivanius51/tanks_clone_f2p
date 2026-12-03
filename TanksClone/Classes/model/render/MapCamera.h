@@ -12,6 +12,9 @@ namespace game::model
 class MapCamera
 {
 public:
+	/** What the screen shows of the map: the map itself when it is smaller than the screen's play area, else the play area (so the camera scrolls); a wide window widens it. */
+	static Vec2f ComputeViewSize(const Vec2f& InMapSize, const Vec2f& InPlaySize, float InVisibleWidth);
+
 	static float ComputeScale(int InScalePercent, const Vec2f& InMapSize, const Vec2f& InViewSize);
 
 	static float ComputeFitScale(const Vec2f& InMapSize, const Vec2f& InViewSize);

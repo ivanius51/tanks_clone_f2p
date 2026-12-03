@@ -218,6 +218,13 @@ void AddMovementHeadlessTests(TestSuite& InSuite)
 						InContext.ExpectNear(MapCamera::ComputeScale(150, Map, View), 1.5f, 0.0001f, "a percent is the map's own size times it");
 						InContext.ExpectNear(MapCamera::ComputeFitScale(Map, { 2000.0f, 800.0f }), 1.0f, 0.0001f, "a fitted wide view shows the whole map height");
 						InContext.ExpectNear(MapCamera::ComputeFitScale(Map, { 500.0f, 1600.0f }), 0.5f, 0.0001f, "a fitted tall view shows the whole map width");
+						const Vec2f Play = { 1024.0f, 704.0f };
+						const Vec2f Big = MapCamera::ComputeViewSize({ 2176.0f, 1536.0f }, Play, 1000.0f);
+						InContext.Expect(Big.X == 1024.0f && Big.Y == 704.0f, "a map bigger than the screen is seen through a screen-sized view, so the camera can scroll");
+						const Vec2f Wide = MapCamera::ComputeViewSize({ 2176.0f, 1536.0f }, Play, 1400.0f);
+						InContext.Expect(Wide.X == 1400.0f && Wide.Y == 704.0f, "a wide window widens the view");
+						const Vec2f Tiny = MapCamera::ComputeViewSize({ 640.0f, 512.0f }, Play, 600.0f);
+						InContext.Expect(Tiny.X == 640.0f && Tiny.Y == 512.0f, "a map smaller than the screen keeps its own size");
 						const Vec2f Centred = MapCamera::ComputeOffset({ 10.0f, 10.0f }, 0.5f, Map, View);
 						InContext.Expect(Centred.X == 0.0f && Centred.Y == 0.0f, "a map that fits needs no offset");
 						const Vec2f Small = MapCamera::ComputeOffset({ 0.0f, 0.0f }, 0.25f, Map, View);

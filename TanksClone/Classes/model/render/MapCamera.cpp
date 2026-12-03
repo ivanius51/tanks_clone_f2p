@@ -5,6 +5,11 @@
 namespace game::model
 {
 
+Vec2f MapCamera::ComputeViewSize(const Vec2f& InMapSize, const Vec2f& InPlaySize, const float InVisibleWidth)
+{
+	return { std::max(InVisibleWidth, std::min(InMapSize.X, InPlaySize.X)), std::min(InMapSize.Y, InPlaySize.Y) };
+}
+
 float MapCamera::ComputeScale(const int InScalePercent, const Vec2f& InMapSize, const Vec2f& InViewSize)
 {
 	const float Wanted = InScalePercent > 0 ? static_cast<float>(InScalePercent) / 100.0f : 0.0f;
