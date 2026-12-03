@@ -56,6 +56,7 @@ private:
 	void ChooseWeapon(Vehicle& InPlayer);
 	void ShootWhenLinedUp(Vehicle& InPlayer);
 	ECommandType ChooseMoveTowards(const Vehicle& InPlayer, const model::Vec2f& InDelta);
+	const TArray<model::GridCell>& FollowedPath(const Vehicle& InPlayer, const model::Vec2f& InTarget);
 	ECommandType ChooseMoveWithoutEnemies(const Vehicle& InPlayer) const;
 	void GiveMove(Vehicle& InPlayer, ECommandType InMove);
 	void Note(const std::string& InLine);
@@ -72,6 +73,8 @@ private:
 	float Clock = 0.0f;
 	bool bFollowingPath = false;
 	int HoldThinks = 0;
+	TArray<model::GridCell> Followed;
+	float FollowedSince = 0.0f;
 	const Vehicle* Target = nullptr;
 	float WallWaitSeconds = 0.0f;
 	float EscapeSeconds = 0.0f;

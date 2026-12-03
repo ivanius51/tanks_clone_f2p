@@ -32,6 +32,8 @@ public:
 	// What the path finder sees: every cell with solid wall (or wreck) inside it, from the walls' real cells, not their centres.
 	static model::GridPath BuildPathGrid(const Vehicle& InOwner);
 	static TArray<model::GridCell> FindPath(const Vehicle& InOwner, const model::Vec2f& InTarget, int InBreakCost);
+	/** The move that takes the tank one step along InPath (the cells after its own); Undefined when the path is empty. */
+	static ECommandType StepAlongPath(const Vehicle& InOwner, const TArray<model::GridCell>& InPath, bool bInCentre, ECommandType InPrevious);
 	static ECommandType MoveAlongPath(const Vehicle& InOwner, const model::Vec2f& InTarget, int InBreakCost, bool bInCentre = false, ECommandType InPrevious = ECommandType::Undefined);
 	static ECommandType MoveAlongMajorAxis(const model::Vec2f& InDelta);
 	static ECommandType MoveAlongMinorAxis(const model::Vec2f& InDelta);

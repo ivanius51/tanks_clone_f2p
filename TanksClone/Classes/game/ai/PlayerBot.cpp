@@ -21,6 +21,7 @@ namespace
 	// Centring in a path cell is fine work: a frame step of a fast tank is a few pixels, a full think interval is dozens.
 	constexpr float PathThinkInterval = 0.04f;
 	constexpr int MaxHoldThinks = 16;
+	constexpr float MaxFollowSeconds = 4.0f;
 	constexpr float WallWaitTime = 1.5f;
 	constexpr float ThreatTiles = 4.0f;
 	constexpr float StuckEscapeAfter = 2.5f;
@@ -272,7 +273,7 @@ void PlayerBot::RecordThought(const Vehicle& InPlayer, const model::Vec2f* const
 	if (InEnemy)
 	{
 		Debug.Target = *InEnemy;
-		Debug.Path = AiQueries::FindPath(InPlayer, *InEnemy, PathBreakCost);
+		Debug.Path = Followed.IsEmpty() ? AiQueries::FindPath(InPlayer, *InEnemy, PathBreakCost) : Followed;
 		Line += " -> enemy (" + std::to_string(static_cast<int>(InEnemy->X / TileSize)) + "," + std::to_string(static_cast<int>(InEnemy->Y / TileSize)) + ") path " + std::to_string(Debug.Path.Size());
 	}
 	float SolidDistance = 0.0f;
@@ -293,6 +294,44 @@ void PlayerBot::RecordThought(const Vehicle& InPlayer, const model::Vec2f* const
 	Note(Line);
 }
 
+const TArray<model::GridCell>& PlayerBot::FollowedPath(const Vehicle& InPlayer, const model::Vec2f& InTarget)
+{
+	// A fresh path every think flips between two routes of about the same cost as the tank moves; keep the one being followed while it still leads to the target.
+	const model::GridCell Here{ static_cast<int>(std::floor(InPlayer.GetPosition().X / TileSize)), static_cast<int>(std::floor(InPlayer.GetPosition().Y / TileSize)) };
+	const model::GridCell Goal{ static_cast<int>(std::floor(InTarget.X / TileSize)), static_cast<int>(std::floor(InTarget.Y / TileSize)) };
+	bool bKept = false;
+	if (!Followed.IsEmpty() && Clock - FollowedSince < MaxFollowSeconds)
+	{
+		const model::GridCell End = Followed.Back();
+		if (std::abs(End.X - Goal.X) + std::abs(End.Y - Goal.Y) <= 2)
+		{
+			for (size_t Index = 0; Index < Followed.Size(); ++Index)
+			{
+				if (Followed[Index].X == Here.X && Followed[Index].Y == Here.Y)
+				{
+					for (size_t Removed = 0; Removed <= Index; ++Removed)
+					{
+						Followed.RemoveAt(0);
+					}
+					bKept = !Followed.IsEmpty();
+					break;
+				}
+			}
+			if (!bKept && Followed.Front().X - Here.X >= -1 && Followed.Front().X - Here.X <= 1 && Followed.Front().Y - Here.Y >= -1 && Followed.Front().Y - Here.Y <= 1
+				&& (Followed.Front().X == Here.X || Followed.Front().Y == Here.Y))
+			{
+				bKept = true;
+			}
+		}
+	}
+	if (!bKept)
+	{
+		Followed = AiQueries::FindPath(InPlayer, InTarget, PathBreakCost);
+		FollowedSince = Clock;
+	}
+	return Followed;
+}
+
 ECommandType PlayerBot::ChooseMoveWithoutEnemies(const Vehicle& InPlayer) const
 {
 	// Back off towards the home row, so the bot never sits on a spawn point (an occupied spawn point sends nobody).
@@ -302,7 +341,7 @@ ECommandType PlayerBot::ChooseMoveWithoutEnemies(const Vehicle& InPlayer) const
 
 ECommandType PlayerBot::ChooseMoveTowards(const Vehicle& InPlayer, const model::Vec2f& InDelta)
 {
-	const ECommandType AlongPath = AiQueries::MoveAlongPath(InPlayer, InPlayer.GetPosition() + InDelta, PathBreakCost, true, LastMove);
+	const ECommandType AlongPath = AiQueries::StepAlongPath(InPlayer, FollowedPath(InPlayer, InPlayer.GetPosition() + InDelta), true, LastMove);
 	if (InPlayer.IsBlocked())
 	{
 		bFollowingPath = true;

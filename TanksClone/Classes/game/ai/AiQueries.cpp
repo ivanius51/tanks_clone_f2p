@@ -177,7 +177,11 @@ TArray<model::GridCell> AiQueries::FindPath(const Vehicle& InOwner, const model:
 
 ECommandType AiQueries::MoveAlongPath(const Vehicle& InOwner, const model::Vec2f& InTarget, const int InBreakCost, const bool bInCentre, const ECommandType InPrevious)
 {
-	const TArray<model::GridCell> Path = FindPath(InOwner, InTarget, InBreakCost);
+	return StepAlongPath(InOwner, FindPath(InOwner, InTarget, InBreakCost), bInCentre, InPrevious);
+}
+
+ECommandType AiQueries::StepAlongPath(const Vehicle& InOwner, const TArray<model::GridCell>& Path, const bool bInCentre, const ECommandType InPrevious)
+{
 	if (Path.IsEmpty())
 	{
 		return ECommandType::Undefined;
