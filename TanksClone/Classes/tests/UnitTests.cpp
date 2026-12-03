@@ -11,6 +11,7 @@
 #include "tests/unit/headless/MathTests.h"
 #include "tests/unit/headless/AiTests.h"
 #include "tests/unit/headless/OverlapTests.h"
+#include "tests/unit/headless/AttachmentTests.h"
 #include "tests/unit/headless/TimeTests.h"
 #include "tests/unit/engine/ObjectCastTests.h"
 #include "tests/unit/headless/StatsTests.h"
@@ -69,6 +70,7 @@ namespace tests
 
 		AddAiTests(Suite);
 		AddTimeTests(Suite);
+		AddAttachmentTests(Suite);
 		AddOverlapTests(Suite);
 		AddMovementHeadlessTests(Suite);
 		AddDataHeadlessTests(Suite);

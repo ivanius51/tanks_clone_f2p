@@ -1418,6 +1418,9 @@
     <ClInclude Include="..\Classes\model\render\Animation.h">
       <Filter>Classes\model\render</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\model\render\Attachment.h">
+      <Filter>Classes\model\render</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\model\render\BarMeter.h">
       <Filter>Classes\model\render</Filter>
     </ClInclude>
@@ -1794,6 +1797,9 @@
       <Filter>Classes\tests\unit\engine</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\tests\unit\headless\AiTests.h">
+      <Filter>Classes\tests\unit\headless</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\tests\unit\headless\AttachmentTests.h">
       <Filter>Classes\tests\unit\headless</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\tests\unit\headless\BuffTests.h">
@@ -2567,6 +2573,9 @@
       <Filter>Classes\tests\unit\engine</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\tests\unit\headless\AiTests.cpp">
+      <Filter>Classes\tests\unit\headless</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\tests\unit\headless\AttachmentTests.cpp">
       <Filter>Classes\tests\unit\headless</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\tests\unit\headless\BuffTests.cpp">

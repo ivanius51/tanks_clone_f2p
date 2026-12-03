@@ -239,6 +239,17 @@ void GameObjectState::SetVisual(ports::IObjectVisual* const InVisual)
 		Visual->SetRotation(Model.GetRotation());
 		Visual->SetOnDetached([this]()
 			{ OnVisualDetached(); });
+		Attachments.SetListener([this](const model::Attachment& InAttachment, const model::AttachmentSet::EChange InChange)
+			{
+				if (Visual)
+				{
+					Visual->ApplyAttachment(InAttachment, InChange);
+				}
+			});
+		for (const model::Attachment& Item : Attachments.GetAll())
+		{
+			Visual->ApplyAttachment(Item, model::AttachmentSet::EChange::Added);
+		}
 	}
 }
 

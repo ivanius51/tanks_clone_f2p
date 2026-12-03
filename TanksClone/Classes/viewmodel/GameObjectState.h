@@ -23,6 +23,9 @@ public:
 	model::GameObject& GetModel();
 	const model::GameObject& GetModel() const;
 
+	/** The parts fastened to the object; changes reach the visual, if any. */
+	model::AttachmentSet& GetAttachments() { return Attachments; }
+
 	virtual void Update(float InDelta);
 
 	void Destroy();
@@ -102,6 +105,7 @@ protected:
 
 private:
 	model::GameObject Model;
+	model::AttachmentSet Attachments;
 	ports::IObjectVisual* Visual = nullptr;
 
 	bool bUpdating = false;

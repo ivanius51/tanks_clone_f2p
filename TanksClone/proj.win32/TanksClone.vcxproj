@@ -636,6 +636,7 @@
     <ClInclude Include="..\Classes\model\progression\HoverBook.h" />
     <ClInclude Include="..\Classes\model\progression\UpgradeTree.h" />
     <ClInclude Include="..\Classes\model\render\Animation.h" />
+    <ClInclude Include="..\Classes\model\render\Attachment.h" />
     <ClInclude Include="..\Classes\model\render\BarMeter.h" />
     <ClInclude Include="..\Classes\model\render\DepthHeights.h" />
     <ClInclude Include="..\Classes\model\render\DepthLookSettings.h" />
@@ -762,6 +763,7 @@
     <ClInclude Include="..\Classes\tests\unit\engine\WeaponTests.h" />
     <ClInclude Include="..\Classes\tests\unit\engine\WidgetLayoutTests.h" />
     <ClInclude Include="..\Classes\tests\unit\headless\AiTests.h" />
+    <ClInclude Include="..\Classes\tests\unit\headless\AttachmentTests.h" />
     <ClInclude Include="..\Classes\tests\unit\headless\BuffTests.h" />
     <ClInclude Include="..\Classes\tests\unit\headless\ContainerTests.h" />
     <ClInclude Include="..\Classes\tests\unit\headless\DataHeadlessTests.h" />
@@ -1021,6 +1023,7 @@
     <ClCompile Include="..\Classes\tests\unit\engine\WeaponTests.cpp" />
     <ClCompile Include="..\Classes\tests\unit\engine\WidgetLayoutTests.cpp" />
     <ClCompile Include="..\Classes\tests\unit\headless\AiTests.cpp" />
+    <ClCompile Include="..\Classes\tests\unit\headless\AttachmentTests.cpp" />
     <ClCompile Include="..\Classes\tests\unit\headless\BuffTests.cpp" />
     <ClCompile Include="..\Classes\tests\unit\headless\ContainerTests.cpp" />
     <ClCompile Include="..\Classes\tests\unit\headless\DataHeadlessTests.cpp" />

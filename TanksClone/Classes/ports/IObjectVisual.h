@@ -3,6 +3,7 @@
 #include "model/base/MathTypes.h"
 #include <string_view>
 
+#include "model/render/Attachment.h"
 #include "model/render/EffectStyle.h"
 #include "templates/TFunction.h"
 
@@ -30,6 +31,8 @@ public:
 	virtual void PlayEffect(std::string_view InEffectId, const model::Vec2f& InPosition, const model::Vec2f& InShotDirection, const model::EffectStyle& InStyle) = 0;
 	virtual void PlayExplosion(const model::Vec2f& InPosition, bool bInBig) = 0;
 	virtual void PlayRepairPulse(const model::Vec2f& InPosition) = 0;
+	/** Shows, updates or pulses a part fastened to the object; a visual may ignore kinds it cannot draw. */
+	virtual void ApplyAttachment(const model::Attachment& InAttachment, model::AttachmentSet::EChange InChange) = 0;
 	virtual void RemoveFromParentLater() = 0;
 	virtual void ScheduleUpdate(const TFunction<void(float)>& InUpdate) = 0;
 	virtual void UnscheduleUpdate() = 0;

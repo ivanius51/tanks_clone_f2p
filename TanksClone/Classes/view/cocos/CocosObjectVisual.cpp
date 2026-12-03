@@ -6,6 +6,7 @@
 #include "core/ObjectCast.h"
 #include "game/fx/Effects.h"
 #include "ui/CocosConvert.h"
+#include "view/cocos/VehicleView.h"
 
 #include "cocos2d.h"
 
@@ -146,6 +147,26 @@ void CocosObjectVisual::PlayExplosion(const model::Vec2f& InPosition, const bool
 	if (Node)
 	{
 		effects::Explosion(Node->getParent(), ToCocos(InPosition), bInBig);
+	}
+}
+
+void CocosObjectVisual::ApplyAttachment(const model::Attachment& InAttachment, const model::AttachmentSet::EChange InChange)
+{
+	VehicleView View;
+	if (InAttachment.Kind == "shield")
+	{
+		if (InChange == model::AttachmentSet::EChange::Pulse)
+		{
+			View.PlayShieldHit(Node);
+		}
+		else
+		{
+			View.SetShield(Node, InAttachment.bActive);
+		}
+	}
+	else if (InAttachment.Kind == "turret")
+	{
+		View.ShowWeaponTurret(Node, InAttachment.Param, InAttachment.Variant);
 	}
 }
 

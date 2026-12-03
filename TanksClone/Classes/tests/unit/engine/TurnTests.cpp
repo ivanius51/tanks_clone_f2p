@@ -512,6 +512,7 @@ void SetOpacity(float) override {}
 void PlayEffect(std::string_view, const model::Vec2f&, const model::Vec2f&, const model::EffectStyle&) override {}
 void PlayExplosion(const model::Vec2f&, bool) override {}
 void PlayRepairPulse(const model::Vec2f&) override {}
+void ApplyAttachment(const model::Attachment&, model::AttachmentSet::EChange) override {}
 							void SetVisible(const bool bInVisible) override { bVisible = bInVisible; }
 							bool IsRunning() const override { return false; }
 							void RemoveFromParentLater() override {}

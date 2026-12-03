@@ -225,7 +225,7 @@ void Vehicle::RefreshStats()
 	{
 		Ammo = std::min(Ammo, GetMaxAmmo());
 	}
-	View.SetShield(GetVisualNode(), Buffs.IsInvulnerable());
+	GetAttachments().Add({ "shield", "shield", "center", "", "", Buffs.IsInvulnerable() });
 }
 
 // A translucent bubble around the tank while it is invulnerable.
@@ -533,7 +533,7 @@ bool Vehicle::SelectWeapon(const size_t InIndex)
 
 void Vehicle::ShowWeaponTurret()
 {
-	View.ShowWeaponTurret(GetVisualNode(), GetTexturePath().View(), GetActiveWeapon().Id.View());
+	GetAttachments().Add({ "turret", "turret", "pivot", std::string(GetTexturePath().View()), std::string(GetActiveWeapon().Id.View()), true });
 }
 
 bool Vehicle::CanFireActiveWeapon() const
@@ -666,7 +666,7 @@ void Vehicle::ApplyDamage(const int InDamage, const ETeam InSource)
 	GameContext::Get<AudioManager>().Play(bAbsorbed ? ArmorSound : HitSound);
 	if (Buffs.IsInvulnerable())
 	{
-		View.PlayShieldHit(GetVisualNode());
+		GetAttachments().Pulse("shield");
 		return;
 	}
 	MovableObject::ApplyDamage(std::max(1, InDamage - GetArmor()), InSource);
@@ -678,7 +678,7 @@ void Vehicle::ApplyDamageFrom(const int InDamage, const ETeam InSource, const co
 	if (Side == model::ShotSide::Front && bFrontalShield && InDamage > 0)
 	{
 		GameContext::Get<AudioManager>().Play(ArmorSound);
-		View.PlayShieldHit(GetVisualNode());
+		GetAttachments().Pulse("shield");
 		return;
 	}
 	events::Report("tank.hit");
