@@ -1247,6 +1247,7 @@ void GameScene::update(const float InDelta)
 	{
 		Script->Update(InDelta);
 	}
+	UpdateDroneBays(InDelta);
 	UpdateAiDebug();
 }
 
@@ -1486,7 +1487,60 @@ void GameScene::SetUpEnemy(Vehicle& InEnemy, const bool bInCountsForWin)
 
 void GameScene::SpawnSplitParts(const Vehicle& InEnemy)
 {
-	SpawnBeside(InEnemy, InEnemy.GetSplitInto().View(), InEnemy.GetSplitCount(), InEnemy.GetSplitSpacingTiles());
+	if (InEnemy.GetSplitCount() <= 0 || InEnemy.GetSplitInto().IsEmpty() || !InEnemy.GetVisual())
+	{
+		return;
+	}
+	DroneBay Bay;
+	Bay.Config = std::string(InEnemy.GetSplitInto().View());
+	Bay.Position = InEnemy.GetPositionVec2();
+	Bay.Back = cocos2d::Vec2(-InEnemy.GetDirection().X, -InEnemy.GetDirection().Y);
+	Bay.Remaining = InEnemy.GetSplitCount();
+	DroneBays.PushBack(Bay);
+}
+
+void GameScene::UpdateDroneBays(const float InDelta)
+{
+	constexpr float LaunchOffsetTiles = 1.0f;
+	constexpr float MaxWaitSeconds = 3.0f;
+	for (size_t Index = DroneBays.Size(); Index-- > 0;)
+	{
+		DroneBay& Bay = DroneBays[Index];
+		Bay.Waited += InDelta;
+		// The next part waits until the last one has left the doorway.
+		if (Bay.Last && !Bay.Last->IsDestroying() && Bay.Last->GetPositionVec2().distance(Bay.Position) < TileSize * (LaunchOffsetTiles + 1.0f) && Bay.Waited < MaxWaitSeconds)
+		{
+			continue;
+		}
+		// Back first; a wall there turns the exit to a side, then to the front.
+		const cocos2d::Vec2 Exits[] = { Bay.Back, cocos2d::Vec2(Bay.Back.y, -Bay.Back.x), cocos2d::Vec2(-Bay.Back.y, Bay.Back.x), -Bay.Back };
+		bool bLaunched = false;
+		for (const cocos2d::Vec2& Exit : Exits)
+		{
+			auto Part = GameContext::Get<ObjectsFactory>().CreateFromConfig<Vehicle>(Bay.Config, World, PositionOverride(Bay.Position + Exit * (TileSize * LaunchOffsetTiles)));
+			if (!Part)
+			{
+				continue;
+			}
+			Part->SetBounds(view::cocos::FromCocos(Playfield));
+			if (!Part->IsAreaFree(Part->GetCollisionRect()))
+			{
+				Part->Destroy();
+				continue;
+			}
+			Part->TurnTo(model::TurnState::Normalize(std::atan2(Exit.x, Exit.y) * 180.0f / 3.14159265f));
+			SetUpEnemy(*Part, false);
+			Bay.Last = Part;
+			Bay.Waited = 0.0f;
+			--Bay.Remaining;
+			bLaunched = true;
+			break;
+		}
+		if (Bay.Remaining <= 0 || (!bLaunched && Bay.Waited > MaxWaitSeconds * 2.0f))
+		{
+			DroneBays.RemoveAt(Index);
+		}
+	}
 }
 
 void GameScene::SpawnBeside(const Vehicle& InEnemy, const std::string_view InConfig, const int InCount, const float InSpacingTiles)

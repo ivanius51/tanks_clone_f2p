@@ -118,6 +118,19 @@ private:
 	void SpawnPickup(std::string_view InConfig, const cocos2d::Vec2& InPosition);
 	void SpawnCrate(const cocos2d::Vec2& InPosition, std::string_view InContents);
 	void SpawnSplitParts(const Vehicle& InEnemy);
+	void UpdateDroneBays(float InDelta);
+
+	/** A dead carrier's bay: it launches its parts one after another from behind the wreck, the next only when the previous has driven clear. */
+	struct DroneBay
+	{
+		std::string Config;
+		cocos2d::Vec2 Position;
+		cocos2d::Vec2 Back;
+		int Remaining = 0;
+		float Waited = 0.0f;
+		THandle<Vehicle> Last;
+	};
+	TArray<DroneBay> DroneBays;
 	void SpawnBeside(const Vehicle& InEnemy, std::string_view InConfig, int InCount, float InSpacingTiles);
 	void SkipResultDelay();
 	void SetUpEnemy(Vehicle& InEnemy, bool bInCountsForWin);
