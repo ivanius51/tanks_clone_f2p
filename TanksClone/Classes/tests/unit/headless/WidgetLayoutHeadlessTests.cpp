@@ -534,6 +534,17 @@ void AddWidgetLayoutHeadlessTests(TestSuite& InSuite)
 						const viewmodel::MenuDef Reread = viewmodel::MenuDef::FromConfig(Reader.GetConfig("menu"), Source->Id);
 						InContext.Expect(Reread.Items.Size() == Session.GetDef().Items.Size() && Reread.Items[0].bDebug, "the saved text reads back as the same menu"); });
 
+	InSuite.Add("MenuDef: a destructive confirmation focuses No and cancels with it", [](TestContext& InContext)
+		{
+						const viewmodel::MenuDef* const Confirm = GameContext::Get<UiStyle>().FindMenu(ids::menus::ConfirmNewGame);
+						InContext.Expect(Confirm != nullptr && Confirm->Items.Size() == 2, "the confirmation has two buttons");
+						if (!Confirm || Confirm->Items.Size() != 2)
+						{
+							return;
+						}
+						InContext.Expect(!Confirm->Items[0].bDefault && Confirm->Items[1].bDefault, "the safe answer has the focus");
+						InContext.Expect(Confirm->Items[1].bCancel && !Confirm->Items[0].bCancel, "Escape presses the safe answer"); });
+
 	InSuite.Add("MenuDef: choice rows have options or a source, stepper rows have limits, and options survive a save", [](TestContext& InContext)
 		{
 						const viewmodel::MenuDef* const Settings = GameContext::Get<UiStyle>().FindMenu(ids::menus::Settings);

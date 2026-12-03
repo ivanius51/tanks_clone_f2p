@@ -8,7 +8,7 @@
 
 namespace game::viewmodel
 {
-/** One button of a menu. Texts are strings keys; Action, ValueId, When and EnabledWhen are ids the owning scene gives meaning to. */
+/** One button of a menu. A bDefault button has the focus when the menu opens; the bCancel one is what Escape or Back presses. Texts are strings keys; Action, ValueId, When and EnabledWhen are ids the owning scene gives meaning to. */
 struct MenuItemDef
 {
 	std::string Id;
@@ -38,6 +38,8 @@ struct MenuItemDef
 	float Height = 0.0f;
 	float FontSize = 0.0f;
 	bool bDebug = false;
+	bool bDefault = false;
+	bool bCancel = false;
 
 	static MenuItemDef FromConfig(const model::IConfigNode& InNode);
 	model::JsonValue ToConfig() const;

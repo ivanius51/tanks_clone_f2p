@@ -11,7 +11,7 @@
 		"button_width": 480,
 		"button_height": 44,
 		"button_spacing": 6,
-		"list_center_offset": 40,
+		"list_center_offset": 0,
 		"screen_margin": 16,
 		"min_fit_factor": 0.5,
 		"device_name_chars": 32

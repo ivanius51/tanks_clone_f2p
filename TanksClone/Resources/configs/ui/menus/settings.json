@@ -207,6 +207,13 @@
 			"value": "bump_mapping"
 		},
 		{
+			"action": "reset_defaults",
+			"container": "footer",
+			"description": "SETTINGS_DESC_RESET",
+			"id": "reset_defaults",
+			"text": "SETTINGS_RESET"
+		},
+		{
 			"action": "back",
 			"container": "footer",
 			"id": "back",

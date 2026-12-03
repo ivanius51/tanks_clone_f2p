@@ -39,6 +39,8 @@ MenuItemDef MenuItemDef::FromConfig(const model::IConfigNode& InNode)
 	Result.Height = InNode.GetValueOr("height", 0.0f);
 	Result.FontSize = InNode.GetValueOr("font_size", 0.0f);
 	Result.bDebug = InNode.GetValueOr("debug", false);
+	Result.bDefault = InNode.GetValueOr("default", false);
+	Result.bCancel = InNode.GetValueOr("cancel", false);
 	return Result;
 }
 
@@ -96,6 +98,14 @@ model::JsonValue MenuItemDef::ToConfig() const
 	if (FontSize != 0.0f)
 	{
 		Out["font_size"] = model::JsonValue(static_cast<int>(FontSize));
+	}
+	if (bDefault)
+	{
+		Out["default"] = model::JsonValue(true);
+	}
+	if (bCancel)
+	{
+		Out["cancel"] = model::JsonValue(true);
 	}
 	if (bDebug)
 	{
