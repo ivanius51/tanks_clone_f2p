@@ -1,6 +1,8 @@
 #pragma once
 
 #include <memory>
+
+#include "view/cocos/VehicleView.h"
 #include <string_view>
 
 #include "game/fx/TankLook.h"
@@ -112,7 +114,6 @@ protected:
 	bool IsBlockedByGround(const cocos2d::Vec2& InPosition) const override;
 	void OnBlocked() override;
 	void OnTurnFinished() override;
-	void PlayShieldHit();
 	bool SpawnVolley(const WeaponDef& InWeapon);
 	float FindFoeAhead() const;
 	void UpdateBurst(float InDelta);
@@ -123,12 +124,9 @@ private:
 	Vehicle();
 
 	bool Build() override;
-	void UpdateShieldVisual();
-	void UpdateBodyShadow();
 	void UpdateLight(cocos2d::Sprite& InHull) const;
-	static void CopyShadowSilhouette(const cocos2d::Sprite& InHull, cocos2d::Sprite& OutShadow);
 	void ShowWeaponTurret();
-	cocos2d::Node* BodyShadowNode = nullptr;
+	view::cocos::VehicleView View;
 	void UpdatePhases();
 	void StartPhase(const TankPhaseDef& InPhase);
 	void AddAbility(const AbilityDef& InDef);

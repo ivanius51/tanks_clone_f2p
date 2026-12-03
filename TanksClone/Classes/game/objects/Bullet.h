@@ -13,6 +13,8 @@ namespace game
 /**
  * Flies straight ahead (the way its node is rotated) until it hits something solid
  * of another team or leaves the bounds. Hitting walls chips their cells away.
+ * TODO: mines (speed 0, never expire) and traps are overlap triggers like Pickup: move them to a shared Trigger object
+ * (model::OverlapFilter picks who sets it off, model::OverlapTracker reports enter/exit) and keep Bullet for flying shells.
  */
 class Bullet : public PhysicsObject, private IBodyListener
 {

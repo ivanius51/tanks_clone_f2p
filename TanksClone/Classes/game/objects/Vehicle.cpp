@@ -36,8 +36,6 @@ namespace
 {
 	constexpr float MuzzleDistance = TileSize * 0.6f;
 	constexpr float RadiansToDegrees = 180.0f / 3.14159265358979323846f;
-	constexpr int ShieldTag = 9001;
-	constexpr GLubyte ShadowLayerOpacity = 255;
 	const char* const TurretLayerName = "turret";
 	const char* const TrackLayerNames[] = { "track_left", "track_right" };
 
@@ -46,9 +44,6 @@ namespace
 		static const TankTilt Tilt(TankTiltSettings::Load());
 		return Tilt;
 	}
-	constexpr float ShieldRadius = 25.0f; // in sprite pixels (the sprite is 32x32)
-	constexpr float ShieldHitTime = 0.25f;
-	constexpr float ShieldHitScale = 1.3f;
 }
 
 Vehicle::Vehicle() = default;
@@ -230,144 +225,10 @@ void Vehicle::RefreshStats()
 	{
 		Ammo = std::min(Ammo, GetMaxAmmo());
 	}
-	UpdateShieldVisual();
+	View.SetShield(GetVisualNode(), Buffs.IsInvulnerable());
 }
 
 // A translucent bubble around the tank while it is invulnerable.
-void Vehicle::PlayShieldHit()
-{
-	auto CurrentVisualNode = GetVisualNode();
-	if (!CurrentVisualNode || !CurrentVisualNode->getChildByTag(ShieldTag))
-	{
-		return;
-	}
-	const cocos2d::Vec2 Center(CurrentVisualNode->getContentSize().width / 2, CurrentVisualNode->getContentSize().height / 2);
-	auto Ripple = cocos2d::DrawNode::create();
-	Ripple->drawSolidCircle(Center, ShieldRadius, 0.0f, 36, cocos2d::Color4F(0.7f, 0.9f, 1.0f, 0.35f));
-	Ripple->drawCircle(Center, ShieldRadius, 0.0f, 36, false, cocos2d::Color4F(1.0f, 1.0f, 1.0f, 1.0f));
-	Ripple->setContentSize(CurrentVisualNode->getContentSize());
-	Ripple->setAnchorPoint(cocos2d::Vec2(0.5f, 0.5f));
-	Ripple->setPosition(Center);
-	Ripple->runAction(cocos2d::Sequence::create(
-		cocos2d::Spawn::createWithTwoActions(cocos2d::ScaleTo::create(ShieldHitTime, ShieldHitScale), cocos2d::FadeOut::create(ShieldHitTime)),
-		cocos2d::RemoveSelf::create(), nullptr));
-	CurrentVisualNode->addChild(Ripple, 11);
-}
-
-void Vehicle::UpdateBodyShadow()
-{
-	cocos2d::Node* const Visual = GetVisualNode();
-	if (!Visual || !Visual->getParent())
-	{
-		return;
-	}
-	DepthLook& Depth = GameContext::Get<DepthLook>();
-	const model::DepthLookSettings& Settings = Depth.GetSettings();
-	if (!Depth.IsShadowEnabled() || Settings.GetLight().GetShadowOpacity() <= 0.0f)
-	{
-		if (BodyShadowNode)
-		{
-			BodyShadowNode->removeFromParent();
-			BodyShadowNode = nullptr;
-		}
-		return;
-	}
-	cocos2d::Sprite& Hull = *static_cast<cocos2d::Sprite*>(Visual);
-	if (!BodyShadowNode)
-	{
-		cocos2d::Sprite* const Shadow = cocos2d::Sprite::create();
-		Shadow->setCascadeOpacityEnabled(true);
-		Shadow->setCascadeColorEnabled(true);
-		for (const char* const TrackName : TrackLayerNames)
-		{
-			cocos2d::Sprite* const Piece = cocos2d::Sprite::create();
-			Piece->setName(TrackName);
-			Piece->setAnchorPoint(cocos2d::Vec2::ZERO);
-			Shadow->addChild(Piece);
-		}
-		Visual->getParent()->addChild(Shadow, view::cocos::GetZOrder(model::RenderLayer::GroundShadow));
-		BodyShadowNode = Shadow;
-	}
-	cocos2d::Sprite& Shadow = *static_cast<cocos2d::Sprite*>(BodyShadowNode);
-	CopyShadowSilhouette(Hull, Shadow);
-	const model::Color ShadowColor = Settings.GetLight().GetShadowColor();
-	Shadow.setColor(cocos2d::Color3B(ShadowColor.R, ShadowColor.G, ShadowColor.B));
-	ShadowLayer& Layer = ShadowLayer::Ensure(*Visual->getParent());
-	Layer.Register(Shadow, *Visual);
-	Shadow.setOpacity(ShadowLayerOpacity);
-	const model::DepthHeights& Heights = Settings.GetHeights();
-	const model::Vec2f Fall = Settings.GetScreenShadow(Heights.GetCaster(model::DepthCaster::Hull) + Heights.GetCaster(model::DepthCaster::Turret)) * TileSize;
-	Shadow.setPosition(GetPositionVec2() + cocos2d::Vec2(Fall.X, Fall.Y));
-	Shadow.setRotation(Visual->getRotation());
-	Shadow.setScale(Visual->getScaleX(), Visual->getScaleY());
-	if (Depth.IsTiltEnabled())
-	{
-		Shadow.setAdditionalTransform(TankTilt::MakeSquash(Shadow.getContentSize(), Shadow.getRotation(), Settings.GetCamera().GetSquash()));
-	}
-	else
-	{
-		Shadow.setAdditionalTransform(nullptr);
-	}
-	Shadow.setVisible(false);
-}
-
-void Vehicle::CopyShadowSilhouette(const cocos2d::Sprite& InHull, cocos2d::Sprite& OutShadow)
-{
-	if (OutShadow.getSpriteFrame() != InHull.getSpriteFrame())
-	{
-		OutShadow.setSpriteFrame(InHull.getSpriteFrame());
-	}
-	OutShadow.setAnchorPoint(InHull.getAnchorPoint());
-	for (const char* const TrackName : TrackLayerNames)
-	{
-		const cocos2d::Sprite* const Track = static_cast<const cocos2d::Sprite*>(InHull.getChildByName(TrackName));
-		cocos2d::Sprite* const Piece = static_cast<cocos2d::Sprite*>(OutShadow.getChildByName(TrackName));
-		if (!Piece)
-		{
-			continue;
-		}
-		Piece->setVisible(Track != nullptr);
-		if (!Track)
-		{
-			continue;
-		}
-		if (Piece->getSpriteFrame() != Track->getSpriteFrame())
-		{
-			Piece->setSpriteFrame(Track->getSpriteFrame());
-		}
-		Piece->setPosition(Track->getPosition());
-	}
-}
-
-void Vehicle::UpdateShieldVisual()
-{
-	auto CurrentVisualNode = GetVisualNode();
-	if (!CurrentVisualNode)
-	{
-		return;
-	}
-
-	cocos2d::Node* Bubble = CurrentVisualNode->getChildByTag(ShieldTag);
-	if (Buffs.IsInvulnerable() && !Bubble)
-	{
-		const cocos2d::Vec2 Center(CurrentVisualNode->getContentSize().width / 2, CurrentVisualNode->getContentSize().height / 2);
-		auto Draw = cocos2d::DrawNode::create();
-		Draw->drawSolidCircle(Center, ShieldRadius, 0.0f, 36, cocos2d::Color4F(0.35f, 0.65f, 1.0f, 0.25f));
-		Draw->drawCircle(Center, ShieldRadius, 0.0f, 36, false, cocos2d::Color4F(0.65f, 0.88f, 1.0f, 0.95f));
-		Draw->drawCircle(Center, ShieldRadius - 2.0f, 0.0f, 36, false, cocos2d::Color4F(0.5f, 0.8f, 1.0f, 0.5f));
-		Draw->setTag(ShieldTag);
-		Draw->setPosition(cocos2d::Vec2::ZERO);
-		Draw->runAction(cocos2d::RepeatForever::create(cocos2d::Sequence::create(
-			cocos2d::ScaleTo::create(0.45f, 1.07f), cocos2d::ScaleTo::create(0.45f, 1.0f), nullptr)));
-		Draw->setAnchorPoint(cocos2d::Vec2(0.5f, 0.5f));
-		CurrentVisualNode->addChild(Draw, 10);
-	}
-	else if (!Buffs.IsInvulnerable() && Bubble)
-	{
-		Bubble->removeFromParent();
-	}
-}
-
 void Vehicle::RestoreFull()
 {
 	Heal(GetMaxHealth());
@@ -821,7 +682,7 @@ void Vehicle::ApplyDamage(const int InDamage, const ETeam InSource)
 	GameContext::Get<AudioManager>().Play(bAbsorbed ? ArmorSound : HitSound);
 	if (Buffs.IsInvulnerable())
 	{
-		PlayShieldHit();
+		View.PlayShieldHit(GetVisualNode());
 		return;
 	}
 	MovableObject::ApplyDamage(std::max(1, InDamage - GetArmor()), InSource);
@@ -833,7 +694,7 @@ void Vehicle::ApplyDamageFrom(const int InDamage, const ETeam InSource, const co
 	if (Side == model::ShotSide::Front && bFrontalShield && InDamage > 0)
 	{
 		GameContext::Get<AudioManager>().Play(ArmorSound);
-		PlayShieldHit();
+		View.PlayShieldHit(GetVisualNode());
 		return;
 	}
 	events::Report("tank.hit");
@@ -941,7 +802,7 @@ void Vehicle::UpdateLight(cocos2d::Sprite& InHull) const
 void Vehicle::Update(const float InDelta)
 {
 	MovableObject::Update(InDelta);
-	UpdateBodyShadow();
+	View.UpdateBodyShadow(GetVisualNode(), GetPositionVec2());
 	if (cocos2d::Node* const Visual = GetVisualNode(); Visual && Visual->getChildByName(TurretLayerName))
 	{
 		cocos2d::Sprite& Hull = *static_cast<cocos2d::Sprite*>(Visual);
@@ -1064,11 +925,7 @@ void Vehicle::OnBlocked()
 
 void Vehicle::OnKilled()
 {
-	if (BodyShadowNode)
-	{
-		BodyShadowNode->removeFromParent();
-		BodyShadowNode = nullptr;
-	}
+	View.RemoveBodyShadow();
 	if (auto CurrentVisualNode = GetVisualNode())
 	{
 		PlayExplosion(GetPosition(), true);

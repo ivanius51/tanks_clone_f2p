@@ -11,6 +11,5 @@
 	"chip_width": 96,
 	"chip_depth": 3,
 	"chip_damage": 3,
-	"lifetime": 30,
 	"explosion_on_hit": true
 }
