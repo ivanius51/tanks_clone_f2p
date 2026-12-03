@@ -49,6 +49,8 @@ TankAi::TankAi(Vehicle& InOwner, const EAiType InType)
 	, Type(InType)
 	, Settings(AiSettingsLoader::LoadTankAi(InType))
 	, TacticTable(AiSettingsLoader::LoadEnemyTacticTable())
+	, FireTable(AiSettingsLoader::LoadEnemyFireTable())
+	, ReflexTable(AiSettingsLoader::LoadEnemyReflexTable())
 {
 	Features.Apply(Settings.GetFeatures());
 	Camp.Configure(Settings.GetCampRadius(), Settings.GetCampTime());
@@ -67,8 +69,7 @@ void TankAi::Update(const float InDelta)
 		ChooseDirection();
 		ThinkTimer = model::GameRandom().Float(Settings.GetThinkIntervalMin(), Settings.GetThinkIntervalMax());
 	}
-	TryToDodge(InDelta);
-	TryToTakeCover();
+	React(InDelta);
 	UpdateFakeTurn(InDelta);
 	ApplyPendingCommand(InDelta);
 	TryToShoot(InDelta);
@@ -292,26 +293,6 @@ model::Vec2f TankAi::AimPoint(const Vehicle& InPlayer) const
 	return model::AiTactics::LeadPoint(Owner.GetPosition(), Target, Velocity, BulletSpeed);
 }
 
-void TankAi::TryToTakeCover()
-{
-	const Vehicle* const Player = AiQueries::FindVisiblePlayer(Owner);
-	if (!HasFeature(model::AiFeature::Cover) || DodgeTimer > 0.0f || Owner.GetReloadRemaining() <= 0.0f
-		|| !Player || !Player->GetVisual() || !Owner.GetVisual())
-	{
-		return;
-	}
-	const model::Vec2f Position = Owner.GetPosition();
-	const model::Vec2f Shooter = Player->GetPosition();
-	if (!model::AiTactics::IsExposed(Position, Shooter, Settings.GetAimTolerance()))
-	{
-		return;
-	}
-	ForceCommand(AiQueries::MoveAlongMajorAxis(model::AiTactics::SidestepDirection(Position, Shooter)));
-	Tactic = model::AiTactic::Cover;
-	DodgeTimer = Owner.GetReloadRemaining();
-	ThinkTimer = std::max(ThinkTimer, DodgeTimer);
-}
-
 ECommandType TankAi::FakeTurn(const ECommandType InCommand)
 {
 	FakeTurnReturn = InCommand;
@@ -348,38 +329,60 @@ void TankAi::ForceCommand(const ECommandType InCommand)
 	PendingTime = Settings.GetMaxTurnWait();
 }
 
-void TankAi::TryToDodge(const float InDelta)
+void TankAi::React(const float InDelta)
 {
 	DodgeTimer -= InDelta;
-	const bool bAttached = Owner.GetVisual() != nullptr;
-	if (!HasFeature(model::AiFeature::Dodge) || Settings.GetDodgeChance() <= 0.0f || DodgeTimer > 0.0f || !bAttached)
+	if (!Owner.GetVisual())
 	{
 		return;
 	}
 	const model::Vec2f Position = Owner.GetPosition();
-	const float Radius = Owner.GetCollisionRect().Size.X * 0.5f + TileSize * 0.25f;
+	const bool bDodgeReady = HasFeature(model::AiFeature::Dodge) && Settings.GetDodgeChance() > 0.0f && DodgeTimer <= 0.0f;
 	const Bullet* Threat = nullptr;
-	GameContext::Get<ObjectsFactory>().ForEachObject<Bullet>([&](Bullet& InBullet)
-		{
-		if (!Threat && !InBullet.IsDestroying() && InBullet.GetTeam() != Owner.GetTeam() && InBullet.GetVisual()
-			&& model::AiTactics::IsThreat(Position, Radius, InBullet.GetPosition(),	view::cocos::FromCocos(InBullet.GetVelocity()), Settings.GetDodgeLookahead()))
-		{
-			Threat = &InBullet;
-		} });
-	if (!Threat)
+	bool bDodgeRoll = false;
+	if (bDodgeReady)
 	{
-		return;
+		const float Radius = Owner.GetCollisionRect().Size.X * 0.5f + TileSize * 0.25f;
+		GameContext::Get<ObjectsFactory>().ForEachObject<Bullet>([&](Bullet& InBullet)
+			{
+			if (!Threat && !InBullet.IsDestroying() && InBullet.GetTeam() != Owner.GetTeam() && InBullet.GetVisual()
+				&& model::AiTactics::IsThreat(Position, Radius, InBullet.GetPosition(), view::cocos::FromCocos(InBullet.GetVelocity()), Settings.GetDodgeLookahead()))
+			{
+				Threat = &InBullet;
+			} });
+		if (Threat)
+		{
+			DodgeTimer = Settings.GetDodgeLookahead();
+			bDodgeRoll = RollChance(Settings.GetDodgeChance());
+		}
 	}
-	DodgeTimer = Settings.GetDodgeLookahead();
-	if (!RollChance(Settings.GetDodgeChance()))
+	const Vehicle* const Player = AiQueries::FindVisiblePlayer(Owner);
+	const bool bSeen = Player && Player->GetVisual();
+	const bool bCoverReady = HasFeature(model::AiFeature::Cover) && DodgeTimer <= 0.0f && bSeen;
+	model::UtilityInputs Inputs;
+	Inputs.Set("dodge_ready", bDodgeReady ? 1.0f : 0.0f);
+	Inputs.Set("threat", Threat ? 1.0f : 0.0f);
+	Inputs.Set("dodge_roll", bDodgeRoll ? 1.0f : 0.0f);
+	Inputs.Set("cover_ready", bCoverReady ? 1.0f : 0.0f);
+	Inputs.Set("reloading", Owner.GetReloadRemaining() > 0.0f ? 1.0f : 0.0f);
+	Inputs.Set("exposed", bCoverReady && model::AiTactics::IsExposed(Position, Player->GetPosition(), Settings.GetAimTolerance()) ? 1.0f : 0.0f);
+
+	const std::string Chosen = ReflexTable.Choose(Inputs);
+	if (Chosen == "dodge" && Threat)
 	{
-		return;
+		const model::Vec2f Away = model::AiTactics::DodgeDirection(Position, Threat->GetPosition(), view::cocos::FromCocos(Threat->GetVelocity()));
+		ForceCommand(AiQueries::MoveAlongMajorAxis(Away));
+		Tactic = model::AiTactic::Dodge;
+		FakeTurnReturn = ECommandType::Undefined;
+		ThinkTimer = std::max(ThinkTimer, Settings.GetDodgeLookahead());
 	}
-	const model::Vec2f Away = model::AiTactics::DodgeDirection(Position, Threat->GetPosition(),	view::cocos::FromCocos(Threat->GetVelocity()));
-	ForceCommand(AiQueries::MoveAlongMajorAxis(Away));
-	Tactic = model::AiTactic::Dodge;
-	FakeTurnReturn = ECommandType::Undefined;
-	ThinkTimer = std::max(ThinkTimer, Settings.GetDodgeLookahead());
+	else if (Chosen == "cover" && bSeen)
+	{
+		ForceCommand(AiQueries::MoveAlongMajorAxis(model::AiTactics::SidestepDirection(Position, Player->GetPosition())));
+		Tactic = model::AiTactic::Cover;
+		DodgeTimer = Owner.GetReloadRemaining();
+		ThinkTimer = std::max(ThinkTimer, DodgeTimer);
+	}
 }
 
 bool TankAi::IsMovingVertically() const
@@ -423,44 +426,51 @@ void TankAi::ApplyPendingCommand(const float InDelta)
 
 void TankAi::TryToShoot(const float InDelta)
 {
-	const bool bAttached = Owner.GetVisual() != nullptr;
-	if (!bAttached)
+	if (!Owner.GetVisual())
 	{
 		return;
 	}
-
-	bool bShoot = RollChance(Settings.GetRandomFireRate() * InDelta);
 	const model::Vec2f& Direction = Owner.GetDirection();
 	const auto IsInLineOfFire = [&](const model::Vec2f& InTarget)
 	{
 		const model::Vec2f Delta = InTarget - Owner.GetPosition();
 		return Delta.Dot(Direction) > 0.0f && std::fabs(Delta.Cross(Direction)) < Settings.GetAimTolerance();
 	};
-
-	// A shot into an unbreakable wall is wasted: it is held back, whatever the reason to fire.
 	const auto IsShielded = [&](const float InDistance)
 	{
 		return AiQueries::IsShieldedAhead(Owner, InDistance);
 	};
-	bShoot = bShoot && !IsShielded(TileSize * Settings.GetClearWayTiles());
-
-	const Vehicle* Player = AiQueries::FindVisiblePlayer(Owner);
+	const float ClearDistance = TileSize * Settings.GetClearWayTiles();
+	const bool bWayClear = !IsShielded(ClearDistance);
+	bool bPlayerAligned = false;
+	bool bPlayerClear = false;
+	bool bBaseAligned = false;
+	bool bBaseClear = false;
+	const Vehicle* const Player = AiQueries::FindVisiblePlayer(Owner);
 	if (Player && Player->GetVisual())
 	{
 		const model::Vec2f PlayerPoint = AimPoint(*Player);
-		bShoot = bShoot || (IsInLineOfFire(PlayerPoint) && !IsShielded((PlayerPoint - Owner.GetPosition()).Length()));
+		bPlayerAligned = IsInLineOfFire(PlayerPoint);
+		bPlayerClear = bPlayerAligned && !IsShielded((PlayerPoint - Owner.GetPosition()).Length());
 	}
 	if (HasFeature(model::AiFeature::AttackBase))
 	{
 		const Wall* const Base = AiQueries::FindBase();
-		bShoot = bShoot || (Base && IsInLineOfFire(Base->GetPosition()) && !IsShielded((Base->GetPosition() - Owner.GetPosition()).Length()));
+		bBaseAligned = Base && IsInLineOfFire(Base->GetPosition());
+		bBaseClear = bBaseAligned && !IsShielded((Base->GetPosition() - Owner.GetPosition()).Length());
 	}
-	if (!bShoot && (Owner.IsBlocked() || RollChance(Settings.GetClearWayRate() * InDelta)))
-	{
-		bShoot = AiQueries::FindBreakableAhead(Owner, TileSize * Settings.GetClearWayTiles()) != nullptr;
-	}
+	const bool bClearTrigger = Owner.IsBlocked() || RollChance(Settings.GetClearWayRate() * InDelta);
+	model::UtilityInputs Inputs;
+	Inputs.Set("player_aligned", bPlayerAligned ? 1.0f : 0.0f);
+	Inputs.Set("player_clear", bPlayerClear ? 1.0f : 0.0f);
+	Inputs.Set("base_aligned", bBaseAligned ? 1.0f : 0.0f);
+	Inputs.Set("base_clear", bBaseClear ? 1.0f : 0.0f);
+	Inputs.Set("random_roll", RollChance(Settings.GetRandomFireRate() * InDelta) ? 1.0f : 0.0f);
+	Inputs.Set("way_clear", bWayClear ? 1.0f : 0.0f);
+	Inputs.Set("clear_trigger", bClearTrigger ? 1.0f : 0.0f);
+	Inputs.Set("breakable_ahead", bClearTrigger && AiQueries::FindBreakableAhead(Owner, ClearDistance) ? 1.0f : 0.0f);
 
-	if (bShoot)
+	if (FireTable.Choose(Inputs) != "hold_fire")
 	{
 		Owner.Shoot();
 	}

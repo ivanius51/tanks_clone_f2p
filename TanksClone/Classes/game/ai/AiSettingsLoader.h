@@ -22,6 +22,8 @@ public:
 	static model::UtilityTable LoadPlayerBotWeaponTable();
 	/** The enemy tactic table (configs/balance/ai/enemy_tactics.json): which tactic wins, by priority and conditions. */
 	static model::UtilityTable LoadEnemyTacticTable();
+	static model::UtilityTable LoadEnemyFireTable();
+	static model::UtilityTable LoadEnemyReflexTable();
 
 	static TankAiSettings ReadTankAi(const model::IConfigNode& InNode);
 	static PlayerBotSettings ReadPlayerBot(const model::IConfigNode& InNode);

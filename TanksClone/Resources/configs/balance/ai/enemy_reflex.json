@@ -1,0 +1,27 @@
+{
+	"actions": [
+		{
+			"id": "dodge",
+			"bias": 2,
+			"considerations": [
+				{ "input": "dodge_ready", "curve": "step", "gate": true, "weight": 0 },
+				{ "input": "threat", "curve": "step", "gate": true, "weight": 0 },
+				{ "input": "dodge_roll", "curve": "step", "gate": true, "weight": 0 }
+			]
+		},
+		{
+			"id": "cover",
+			"bias": 1,
+			"considerations": [
+				{ "input": "cover_ready", "curve": "step", "gate": true, "weight": 0 },
+				{ "input": "reloading", "curve": "step", "gate": true, "weight": 0 },
+				{ "input": "exposed", "curve": "step", "gate": true, "weight": 0 }
+			]
+		},
+		{
+			"id": "none",
+			"bias": 0.1,
+			"considerations": []
+		}
+	]
+}

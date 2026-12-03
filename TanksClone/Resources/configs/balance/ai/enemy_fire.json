@@ -1,0 +1,41 @@
+{
+	"actions": [
+		{
+			"id": "fire_player",
+			"bias": 1,
+			"considerations": [
+				{ "input": "player_aligned", "curve": "step", "gate": true, "weight": 0 },
+				{ "input": "player_clear", "curve": "step", "gate": true, "weight": 0 }
+			]
+		},
+		{
+			"id": "fire_base",
+			"bias": 1,
+			"considerations": [
+				{ "input": "base_aligned", "curve": "step", "gate": true, "weight": 0 },
+				{ "input": "base_clear", "curve": "step", "gate": true, "weight": 0 }
+			]
+		},
+		{
+			"id": "fire_random",
+			"bias": 0.8,
+			"considerations": [
+				{ "input": "random_roll", "curve": "step", "gate": true, "weight": 0 },
+				{ "input": "way_clear", "curve": "step", "gate": true, "weight": 0 }
+			]
+		},
+		{
+			"id": "fire_wall",
+			"bias": 0.7,
+			"considerations": [
+				{ "input": "clear_trigger", "curve": "step", "gate": true, "weight": 0 },
+				{ "input": "breakable_ahead", "curve": "step", "gate": true, "weight": 0 }
+			]
+		},
+		{
+			"id": "hold_fire",
+			"bias": 0.1,
+			"considerations": []
+		}
+	]
+}

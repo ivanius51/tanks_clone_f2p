@@ -45,10 +45,9 @@ private:
 	void ApplyPendingCommand(float InDelta);
 	bool IsNearCellCenter(float InDelta) const;
 	bool IsMovingVertically() const;
-	void TryToDodge(float InDelta);
+	void React(float InDelta);
 	model::Vec2f AimPoint(const Vehicle& InPlayer) const;
 	float GetHealthShare() const;
-	void TryToTakeCover();
 	ECommandType FakeTurn(ECommandType InCommand);
 	void UpdateFakeTurn(float InDelta);
 	void ForceCommand(ECommandType InCommand);
@@ -59,6 +58,8 @@ private:
 	EAiType Type;
 	TankAiSettings Settings;
 	model::UtilityTable TacticTable;
+	model::UtilityTable FireTable;
+	model::UtilityTable ReflexTable;
 	float ThinkTimer = 0.0f;
 	ECommandType LastCommand = ECommandType::Undefined;
 	ECommandType PendingCommand = ECommandType::Undefined;

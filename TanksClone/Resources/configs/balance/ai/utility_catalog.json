@@ -82,5 +82,39 @@
 			"flank": "1 when this tank takes the side approach (roll, or not the closest of the group)",
 			"group": "1 when the tank works as a group"
 		}
+	},
+	"enemy_fire.json": {
+		"actions": {
+			"fire_player": "shoot at the player (lined up, nothing unbreakable between)",
+			"fire_base": "shoot at the base (lined up, clear)",
+			"fire_random": "a random shot (rate in tank_ai.json), not into stone",
+			"fire_wall": "clear a breakable wall ahead (blocked, or the clear-way roll)",
+			"hold_fire": "do not fire"
+		},
+		"inputs": {
+			"player_aligned": "1 when the player (or the lead point) is in the line of fire",
+			"player_clear": "1 when no stone stands between",
+			"base_aligned": "1 when the base is in the line of fire (attack-base profiles)",
+			"base_clear": "1 when no stone stands before the base",
+			"random_roll": "1 when the random-fire roll of this frame succeeded",
+			"way_clear": "1 when no stone stands within the clear-way distance",
+			"clear_trigger": "1 when blocked or the clear-way roll succeeded",
+			"breakable_ahead": "1 when a breakable wall or mine stands within the clear-way distance"
+		}
+	},
+	"enemy_reflex.json": {
+		"actions": {
+			"dodge": "step aside from an incoming bullet",
+			"cover": "sidestep out of the player's line while reloading",
+			"none": "carry on"
+		},
+		"inputs": {
+			"dodge_ready": "1 when the dodge feature is on, its timer is out and the tank is on the field",
+			"threat": "1 when a bullet of the other team will hit soon",
+			"dodge_roll": "1 when the dodge chance roll succeeded",
+			"cover_ready": "1 when the cover feature is on, no dodge is running and the player is seen",
+			"reloading": "1 while the weapon reloads",
+			"exposed": "1 when the player has this tank in line"
+		}
 	}
 }
