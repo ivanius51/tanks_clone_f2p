@@ -182,7 +182,6 @@ bool MovableObject::IsBlockedByGround(const cocos2d::Vec2&) const
 
 bool MovableObject::SlideAroundCorner(const float InStep)
 {
-	auto CurrentVisualNode = GetVisualNode();
 	if (CornerAssist <= 0.0f)
 	{
 		return false;
@@ -214,8 +213,7 @@ bool MovableObject::SlideAroundCorner(const float InStep)
 
 void MovableObject::SeparateFromOthers(const float InDelta)
 {
-	auto CurrentVisualNode = GetVisualNode();
-	if (!CurrentVisualNode)
+	if (!GetVisual())
 	{
 		return;
 	}
@@ -258,8 +256,7 @@ void MovableObject::Update(const float InDelta)
 {
 	SeparateFromOthers(InDelta);
 
-	auto CurrentVisualNode = GetVisualNode();
-	if (!CurrentVisualNode)
+	if (!GetVisual())
 	{
 		return;
 	}
@@ -426,7 +423,6 @@ void MovableObject::StartArc(const float InAngle)
 
 void MovableObject::UpdateArc(const float InDelta)
 {
-	auto CurrentVisualNode = GetVisualNode();
 	float CurrentRemaining = InDelta * MoveSpeed;
 	while (CurrentRemaining > 0.0f && Arc.IsTurning())
 	{

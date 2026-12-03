@@ -300,8 +300,7 @@ bool Vehicle::CanAutoFire() const
 
 bool Vehicle::Fire()
 {
-	auto CurrentVisualNode = GetVisualNode();
-	if (!CurrentVisualNode || !HasVisualParent() || IsDestroying() || Weapons.IsEmpty() || ReloadTimers[ActiveWeapon] > 0.0f
+	if (!GetVisual() || !HasVisualParent() || IsDestroying() || Weapons.IsEmpty() || ReloadTimers[ActiveWeapon] > 0.0f
 		|| !CanFireActiveWeapon())
 	{
 		return false;
@@ -338,7 +337,6 @@ bool Vehicle::Fire()
 bool Vehicle::SpawnVolley(const WeaponDef& InWeapon)
 {
 	RevealTimer = ConcealRevealTime;
-	auto CurrentVisualNode = GetVisualNode();
 	const cocos2d::Vec2& CurrentDirection = view::cocos::ToCocos(GetDirection());
 	const float Side = InWeapon.bDropsBehind ? -1.0f : 1.0f;
 	const cocos2d::Vec2 Muzzle = GetPositionVec2() + CurrentDirection * (MuzzleDistance * Side);
@@ -389,7 +387,7 @@ bool Vehicle::SpawnVolley(const WeaponDef& InWeapon)
 		Flash.Delay = InWeapon.FlashSmokeDelay;
 		DepthLook& Depth = GameContext::Get<DepthLook>();
 		const cocos2d::Vec2 FlashPoint = Depth.IsTiltEnabled()
-											 ? GetTilt().ScreenMuzzle(*static_cast<cocos2d::Sprite*>(CurrentVisualNode), Muzzle, Depth.GetSettings(), TileSize)
+											 ? GetTilt().ScreenMuzzle(*static_cast<cocos2d::Sprite*>(GetVisualNode()), Muzzle, Depth.GetSettings(), TileSize)
 											 : Muzzle;
 		GetLook().OnShot(*this, FlashPoint, CurrentDirection, Flash);
 		GameContext::Get<AudioManager>().Play(InWeapon.FireSound);
@@ -766,8 +764,7 @@ void Vehicle::UpdateConcealment(const float InDelta)
 {
 	RevealTimer = std::max(0.0f, RevealTimer - InDelta);
 	const bool bConceal = IsConcealed();
-	auto CurrentVisualNode = GetVisualNode();
-	if (bConceal == bConcealApplied || !CurrentVisualNode)
+	if (bConceal == bConcealApplied || !GetVisual())
 	{
 		return;
 	}

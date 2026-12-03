@@ -116,8 +116,7 @@ bool Bullet::Build()
 
 cocos2d::Vec2 Bullet::GetVelocity() const
 {
-	const cocos2d::Node* CurrentVisualNode = GetVisualNode();
-	if (bLobbed || !CurrentVisualNode)
+	if (bLobbed || !GetVisual())
 	{
 		return cocos2d::Vec2::ZERO;
 	}
@@ -167,8 +166,7 @@ void Bullet::Configure(const model::JsonValue::Object& InData)
 
 void Bullet::Update(const float InDelta)
 {
-	auto CurrentVisualNode = GetVisualNode();
-	if (!CurrentVisualNode)
+	if (!GetVisual())
 	{
 		return;
 	}
@@ -396,7 +394,6 @@ cocos2d::Vec2 Bullet::GetImpactPoint(const cocos2d::Vec2& InDirection) const
 
 void Bullet::Hit(PhysicsObject* const InTarget, const cocos2d::Vec2& InDirection)
 {
-	auto CurrentVisualNode = GetVisualNode();
 	if (bExplodesOnHit)
 	{
 		PlayExplosion(GetPosition(), false);
