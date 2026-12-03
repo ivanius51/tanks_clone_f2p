@@ -463,6 +463,10 @@ void GameScene::FinishInit()
 					if (InAction == model::InputAction::ToggleLightDebug)
 					{
 						BuildLightDebugPanel();
+					}
+					if (InAction == model::InputAction::ToggleInvulnerable && Player)
+					{
+						Player->SetCheatInvulnerable(!Player->IsCheatInvulnerable());
 					} });
 	}
 

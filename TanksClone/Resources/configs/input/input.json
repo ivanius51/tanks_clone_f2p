@@ -43,6 +43,7 @@
 		"toggle_stats": [ { "key": "f3" } ],
 		"toggle_ai_debug": [ { "key": "f4" } ],
 		"toggle_tile_debug": [ { "key": "f5" } ],
-		"toggle_light_debug": [ { "key": "f6" } ]
+		"toggle_light_debug": [ { "key": "f6" } ],
+		"toggle_invulnerable": [ { "key": "f7" } ]
 	}
 }

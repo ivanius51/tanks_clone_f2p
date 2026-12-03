@@ -67,6 +67,8 @@ namespace tests
 
 		// How long one level may take (game seconds).
 		constexpr float LevelTimeout = 150.0f;
+		// The campaign grows: each of its levels gets a short run, the bot only has to show the level plays.
+		constexpr float CampaignLevelSeconds = 60.0f;
 		// The level tests advance the game in fixed steps, as many as fit the budget of a frame, so a case plays out
 		// the same at any frame rate (a window in the background gets ~20 FPS).
 		constexpr float FixedStep = 1.0f / 60.0f;
@@ -86,6 +88,8 @@ namespace tests
 			bool bMustWin = false;
 			bool bStartWithoutShells = false; // the bot has to fight with the machine gun
 			bool bBulletClash = false;
+			bool bInvulnerable = false;		  // the player cannot die, so the level plays out whatever the bot does
+			float TimeLimit = 150.0f;		  // game seconds before the case is stopped
 			bool bDriveThroughWall = false; // no bot: the test drives the tank up through the wall row, firing the cannon
 			float CrowdSeconds = 0.0f;		// > 0: a crowd test: the player cannot die, tanks must never stay inside each other
 			int SimSteps = 0;				// > 0: a simulation benchmark: this many fixed steps run in a tight loop, nothing is drawn
@@ -314,6 +318,8 @@ namespace tests
 				LevelCase CurrentLevelCase;
 				CurrentLevelCase.Name = "Level " + std::to_string(Index + 1) + " (" + LevelLoader::BuiltinId(Index) + ")";
 				CurrentLevelCase.bLoaded = LevelLoader::Load(LevelLoader::BuiltinId(Index), CurrentLevelCase.Level);
+				CurrentLevelCase.bInvulnerable = true;
+				CurrentLevelCase.TimeLimit = CampaignLevelSeconds;
 				AddCase(CurrentLevelCase, Index);
 			}
 
@@ -877,15 +883,14 @@ namespace tests
 					{
 						Player->SetAmmo(0);
 					}
-					if (GState.Cases[GState.Index].CrowdSeconds > 0.0f)
+					if (GState.Cases[GState.Index].bInvulnerable)
 					{
 						// Its own id: the bot's shield skill restarts a buff with the same id as a timed one.
-						BuffDef Shield;
-						Shield.Id = FPersistentString{ "test_invulnerable" };
-						Shield.bInvulnerable = true;
-						Shield.Duration = -1.0f;
-						Player->GetBuffs().Add(Shield);
-						Player->RefreshStats();
+						Player->SetCheatInvulnerable(true);
+					}
+					if (GState.Cases[GState.Index].CrowdSeconds > 0.0f)
+					{
+						Player->SetCheatInvulnerable(true);
 						AllocationCounter::ResetPeak();
 						GState.CrowdAllocStart = AllocationCounter::Capture();
 						GState.CrowdStartTime = std::chrono::steady_clock::now();
@@ -923,7 +928,7 @@ namespace tests
 			}
 			GState.LastElapsed = GState.CurrentScene->GetElapsed();
 
-			const bool bTimedOut = GState.CurrentScene->GetElapsed() > LevelTimeout;
+			const bool bTimedOut = GState.CurrentScene->GetElapsed() > GState.Cases[GState.Index].TimeLimit;
 			if ((GState.bFinished || bTimedOut) && !GState.bCapturePending)
 			{
 				RecordCase(GState.Cases[GState.Index], GState.CurrentScene, bTimedOut && !GState.bFinished);

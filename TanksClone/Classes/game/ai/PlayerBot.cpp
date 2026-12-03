@@ -3,6 +3,7 @@
 #include <cmath>
 
 #include "game/ai/AiQueries.h"
+#include "core/GameConstants.h"
 #include "game/ai/AiSettingsLoader.h"
 #include "game/objects/Vehicle.h"
 
@@ -16,6 +17,9 @@ namespace
 		Vehicle* Player = AiQueries::FindPlayer();
 		return Player && Player->GetVisual() ? Player : nullptr;
 	}
+
+	// What the path may spend to go through a breakable wall instead of around it.
+	constexpr int PathBreakCost = 4;
 
 	model::Vec2f AxisTowards(const model::Vec2f& InDelta, const bool bInVertical)
 	{
@@ -47,8 +51,10 @@ void PlayerBot::Update(const float InDelta)
 		BlockedTimer = 0.0f;
 	}
 
-	// Something in the way (usually a brick wall): shoot it.
-	if (Player->IsBlocked())
+	// Something in the way (a brick wall, a wreck, a tank): shoot it. Unbreakable stone is left alone, the path goes around it.
+	// A tank slides along a corner without ever being "blocked", so what stands right ahead is shot too.
+	const bool bSomethingAhead = Player->IsBlocked() || AiQueries::FindBreakableAhead(*Player, TileSize * 1.5f);
+	if (bSomethingAhead && !AiQueries::IsShieldedAhead(*Player, TileSize * 2.0f))
 	{
 		Player->Shoot();
 	}
@@ -65,7 +71,9 @@ void PlayerBot::ShootWhenLinedUp(Vehicle& InPlayer)
 	}
 	const auto Delta = Enemy->GetPosition() - InPlayer.GetPosition();
 	const auto& Direction = InPlayer.GetDirection();
-	if (Delta.Dot(Direction) > 0.0f && std::fabs(Delta.Cross(Direction)) < Settings.GetAimTolerance())
+	// An enemy right in the way is shot even when it is not lined up well enough for a long shot.
+	const bool bInTheWay = Delta.Length() < TileSize * 2.0f && std::fabs(Delta.Cross(Direction)) < TileSize * 0.6f;
+	if (Delta.Dot(Direction) > 0.0f && (bInTheWay || std::fabs(Delta.Cross(Direction)) < Settings.GetAimTolerance()) && !AiQueries::IsShieldedAhead(InPlayer, Delta.Length()))
 	{
 		InPlayer.Shoot();
 	}
@@ -134,17 +142,25 @@ ECommandType PlayerBot::ChooseMoveWithoutEnemies(const Vehicle& InPlayer) const
 
 ECommandType PlayerBot::ChooseMoveTowards(const Vehicle& InPlayer, const model::Vec2f& InDelta) const
 {
+	const ECommandType AlongPath = AiQueries::MoveAlongPath(InPlayer, InPlayer.GetPosition() + InDelta, PathBreakCost);
 	if (InPlayer.IsBlocked())
 	{
-		return AiQueries::RandomMove();
+		// Walls the path breaks are shot from here; anything else is walked around, never pushed against.
+		return AlongPath != ECommandType::Undefined ? AlongPath : AiQueries::RandomMove();
 	}
 
 	const float AimTolerance = Settings.GetAimTolerance();
 	const bool bLinedUpVertically = std::fabs(InDelta.X) < AimTolerance;
 	const bool bLinedUpHorizontally = std::fabs(InDelta.Y) < AimTolerance;
+	const bool bShielded = AiQueries::IsShieldedAhead(InPlayer, InDelta.Length());
 	if (!bLinedUpVertically && !bLinedUpHorizontally)
 	{
 		return AiQueries::MoveAlongMinorAxis(InDelta);
+	}
+	if (bShielded)
+	{
+		// Lined up, but stone stands between: take the path around it.
+		return AlongPath != ECommandType::Undefined ? AlongPath : AiQueries::MoveAlongMinorAxis(InDelta);
 	}
 
 	const model::Vec2f Wanted = AxisTowards(InDelta, bLinedUpVertically);

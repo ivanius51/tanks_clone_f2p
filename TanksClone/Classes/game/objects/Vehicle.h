@@ -45,6 +45,9 @@ public:
 	BuffSet& GetBuffs();
 	const BuffSet& GetBuffs() const;
 	void RefreshStats();
+	/** The cheat and test buff: damage is absorbed until it is switched off. */
+	void SetCheatInvulnerable(bool bInOn);
+	bool IsCheatInvulnerable() const;
 	bool IsOnMarklessGround() const { return bOnMarklessGround; }
 	bool IsConcealed() const { return ConcealSightTiles > 0.0f && RevealTimer <= 0.0f; }
 	float GetConcealSightTiles() const { return ConcealSightTiles; }

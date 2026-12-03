@@ -204,6 +204,29 @@ const BuffSet& Vehicle::GetBuffs() const
 	return Buffs;
 }
 
+void Vehicle::SetCheatInvulnerable(const bool bInOn)
+{
+	constexpr std::string_view CheatBuffId = "cheat_invulnerable";
+	if (bInOn)
+	{
+		BuffDef Cheat;
+		Cheat.Id = FPersistentString{ CheatBuffId };
+		Cheat.bInvulnerable = true;
+		Cheat.Duration = -1.0f;
+		Buffs.Add(Cheat);
+	}
+	else
+	{
+		Buffs.Remove(CheatBuffId);
+	}
+	RefreshStats();
+}
+
+bool Vehicle::IsCheatInvulnerable() const
+{
+	return Buffs.Has("cheat_invulnerable");
+}
+
 void Vehicle::RefreshStats()
 {
 	Stats.ApplyModifiers(Buffs.CollectModifiers());
