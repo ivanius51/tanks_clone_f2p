@@ -21,9 +21,8 @@ namespace
 	// Centring in a path cell is fine work: a frame step of a fast tank is a few pixels, a full think interval is dozens.
 	constexpr float PathThinkInterval = 0.04f;
 	constexpr int MaxHoldThinks = 16;
+	constexpr float WallStickiness = 0.2f;
 	constexpr float MaxFollowSeconds = 4.0f;
-	constexpr float WallWaitTime = 1.5f;
-	constexpr float ThreatTiles = 4.0f;
 	constexpr float StuckEscapeAfter = 2.5f;
 	constexpr float StuckEscapeDuration = 0.7f;
 	constexpr int HoldBreakThinks = 6;
@@ -58,6 +57,7 @@ namespace
 
 PlayerBot::PlayerBot()
 	: Settings(AiSettingsLoader::LoadPlayerBot())
+	, DecisionTable(AiSettingsLoader::LoadPlayerBotTable())
 {
 }
 
@@ -114,10 +114,14 @@ void PlayerBot::Update(const float InDelta)
 	// when an enemy is close (cover, or a way out) or when something other than a wall is in the way.
 	WallWaitSeconds = Player->IsBlocked() ? WallWaitSeconds + InDelta : 0.0f;
 	const Vehicle* const Nearest = AiQueries::FindNearestEnemy(Player->GetPosition());
-	const bool bThreatened = Nearest && Nearest->GetPosition().DistanceTo(Player->GetPosition()) < TileSize * ThreatTiles;
-	const bool bWallAhead = Player->IsBlocked() || AiQueries::FindBreakableAhead(*Player, TileSize * 1.5f);
-	const bool bSomethingAhead = bWallAhead && (bThreatened || WallWaitSeconds > WallWaitTime);
-	if (bSomethingAhead && !AiQueries::IsShieldedAhead(*Player, TileSize * 2.0f))
+	model::UtilityInputs Inputs;
+	Inputs.Set("wall_ahead", Player->IsBlocked() || AiQueries::FindBreakableAhead(*Player, TileSize * 1.5f) ? 1.0f : 0.0f);
+	Inputs.Set("not_shielded", AiQueries::IsShieldedAhead(*Player, TileSize * 2.0f) ? 0.0f : 1.0f);
+	Inputs.Set("enemy_tiles", Nearest ? Nearest->GetPosition().DistanceTo(Player->GetPosition()) / TileSize : 99.0f);
+	Inputs.Set("blocked_seconds", WallWaitSeconds);
+	const bool bSomethingAhead = DecisionTable.Choose(Inputs, WallDecision, WallStickiness) == "shoot_wall";
+	WallDecision = bSomethingAhead ? "shoot_wall" : "wait";
+	if (bSomethingAhead)
 	{
 		if (Debug.bEnabled && Player->GetReloadRemaining() <= 0.0f)
 		{

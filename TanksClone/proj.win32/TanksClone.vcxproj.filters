@@ -1199,6 +1199,9 @@
     <ClInclude Include="..\Classes\model\ai\RepairPicker.h">
       <Filter>Classes\model\ai</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\model\ai\UtilityTable.h">
+      <Filter>Classes\model\ai</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\model\base\BaseResource.h">
       <Filter>Classes\model\base</Filter>
     </ClInclude>
@@ -1859,6 +1862,9 @@
     <ClInclude Include="..\Classes\tests\unit\headless\UpgradeTreeTests.h">
       <Filter>Classes\tests\unit\headless</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\tests\unit\headless\UtilityTableTests.h">
+      <Filter>Classes\tests\unit\headless</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\tests\unit\headless\WidgetLayoutHeadlessTests.h">
       <Filter>Classes\tests\unit\headless</Filter>
     </ClInclude>
@@ -2123,6 +2129,9 @@
       <Filter>Classes\model\ai</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\model\ai\RepairPicker.cpp">
+      <Filter>Classes\model\ai</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\ai\UtilityTable.cpp">
       <Filter>Classes\model\ai</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\model\base\JsonValue.cpp">
@@ -2636,6 +2645,9 @@
       <Filter>Classes\tests\unit\headless</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\tests\unit\headless\UpgradeTreeTests.cpp">
+      <Filter>Classes\tests\unit\headless</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\tests\unit\headless\UtilityTableTests.cpp">
       <Filter>Classes\tests\unit\headless</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\tests\unit\headless\WidgetLayoutHeadlessTests.cpp">

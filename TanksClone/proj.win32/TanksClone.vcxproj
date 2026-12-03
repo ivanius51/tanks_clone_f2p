@@ -563,6 +563,7 @@
     <ClInclude Include="..\Classes\model\ai\CampWatch.h" />
     <ClInclude Include="..\Classes\model\ai\CloakCycle.h" />
     <ClInclude Include="..\Classes\model\ai\RepairPicker.h" />
+    <ClInclude Include="..\Classes\model\ai\UtilityTable.h" />
     <ClInclude Include="..\Classes\model\base\BaseResource.h" />
     <ClInclude Include="..\Classes\model\base\ConfigCatalog.h" />
     <ClInclude Include="..\Classes\model\base\ConfigFields.h" />
@@ -783,6 +784,7 @@
     <ClInclude Include="..\Classes\tests\unit\headless\TurnHeadlessTests.h" />
     <ClInclude Include="..\Classes\tests\unit\headless\UiStyleTests.h" />
     <ClInclude Include="..\Classes\tests\unit\headless\UpgradeTreeTests.h" />
+    <ClInclude Include="..\Classes\tests\unit\headless\UtilityTableTests.h" />
     <ClInclude Include="..\Classes\tests\unit\headless\WidgetLayoutHeadlessTests.h" />
     <ClInclude Include="..\Classes\tests\UnitTests.h" />
     <ClInclude Include="..\Classes\tests\world\CollisionTests.h" />
@@ -873,6 +875,7 @@
     <ClCompile Include="..\Classes\model\ai\CampWatch.cpp" />
     <ClCompile Include="..\Classes\model\ai\CloakCycle.cpp" />
     <ClCompile Include="..\Classes\model\ai\RepairPicker.cpp" />
+    <ClCompile Include="..\Classes\model\ai\UtilityTable.cpp" />
     <ClCompile Include="..\Classes\model\base\JsonValue.cpp" />
     <ClCompile Include="..\Classes\model\base\Log.cpp" />
     <ClCompile Include="..\Classes\model\base\NodeNavigator.cpp" />
@@ -1044,6 +1047,7 @@
     <ClCompile Include="..\Classes\tests\unit\headless\TurnHeadlessTests.cpp" />
     <ClCompile Include="..\Classes\tests\unit\headless\UiStyleTests.cpp" />
     <ClCompile Include="..\Classes\tests\unit\headless\UpgradeTreeTests.cpp" />
+    <ClCompile Include="..\Classes\tests\unit\headless\UtilityTableTests.cpp" />
     <ClCompile Include="..\Classes\tests\unit\headless\WidgetLayoutHeadlessTests.cpp" />
     <ClCompile Include="..\Classes\tests\UnitTests.cpp" />
     <ClCompile Include="..\Classes\tests\world\CollisionTests.cpp" />

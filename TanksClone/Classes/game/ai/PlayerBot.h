@@ -1,5 +1,9 @@
 #pragma once
 
+#include <string>
+
+#include "model/ai/UtilityTable.h"
+
 #include <cstdio>
 
 #include "core/ObjectEnums.h"
@@ -63,6 +67,8 @@ private:
 	void RecordThought(const Vehicle& InPlayer, const model::Vec2f* InEnemy, ECommandType InMove);
 
 	PlayerBotSettings Settings;
+	model::UtilityTable DecisionTable;
+	std::string WallDecision;
 	float ThinkTimer = 0.0f;
 	float BlockedTimer = 0.0f;
 	bool bUsedFreeWeapon = false;

@@ -55,6 +55,12 @@ PlayerBotSettings AiSettingsLoader::LoadPlayerBot()
 	return ReadPlayerBot(ConfigOf(ids::configs::PlayerBot));
 }
 
+model::UtilityTable AiSettingsLoader::LoadPlayerBotTable()
+{
+	const FPersistentString Path = GameContext::Get<ResourceManager>().ResolvePath(ids::configs::PlayerBotUtility, model::ResourceKind::Config);
+	return model::UtilityTable::FromJson(GameContext::Get<ConfigReader>().GetObjectData(Path).Values);
+}
+
 TankAiSettings AiSettingsLoader::ReadTankAi(const model::IConfigNode& InNode)
 {
 	TankAiSettings Settings;

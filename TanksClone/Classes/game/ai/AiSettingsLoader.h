@@ -1,5 +1,7 @@
 #pragma once
 
+#include "model/ai/UtilityTable.h"
+
 #include "core/ObjectEnums.h"
 #include "game/ai/AiSettings.h"
 #include "model/base/ConfigNode.h"
@@ -12,6 +14,8 @@ class AiSettingsLoader
 public:
 	static TankAiSettings LoadTankAi(EAiType InType);
 	static PlayerBotSettings LoadPlayerBot();
+	/** The scored decision table of the bot (configs/balance/ai/player_bot_utility.json). */
+	static model::UtilityTable LoadPlayerBotTable();
 
 	static TankAiSettings ReadTankAi(const model::IConfigNode& InNode);
 	static PlayerBotSettings ReadPlayerBot(const model::IConfigNode& InNode);

@@ -1,0 +1,19 @@
+{
+	"actions": [
+		{
+			"id": "shoot_wall",
+			"bias": 0,
+			"considerations": [
+				{ "input": "wall_ahead", "curve": "step", "gate": true, "weight": 0 },
+				{ "input": "not_shielded", "curve": "step", "gate": true, "weight": 0 },
+				{ "input": "enemy_tiles", "curve": "inverse", "min": 0, "max": 4, "weight": 1.2 },
+				{ "input": "blocked_seconds", "curve": "linear", "min": 0, "max": 1.5, "weight": 1.2 }
+			]
+		},
+		{
+			"id": "wait",
+			"bias": 0.6,
+			"considerations": []
+		}
+	]
+}
