@@ -386,8 +386,7 @@ bool MovableObject::TurnTo(const float InAngle)
 
 float MovableObject::GetFacing() const
 {
-	auto CurrentVisualNode = GetVisualNode();
-	return CurrentVisualNode ? model::TurnState::Normalize(GetRotation()) : 0.0f;
+	return GetVisual() ? model::TurnState::Normalize(GetRotation()) : 0.0f;
 }
 
 void MovableObject::StartArc(const float InAngle)

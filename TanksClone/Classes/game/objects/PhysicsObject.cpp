@@ -49,8 +49,7 @@ bool PhysicsObject::HasBounds() const
 
 model::RectF PhysicsObject::GetCollisionRect() const
 {
-	auto CurrentVisualNode = GetVisualNode();
-	return CurrentVisualNode ? GetCollisionRectAt(view::cocos::FromCocos(GetPositionVec2())) : model::RectF();
+	return GetVisual() ? GetCollisionRectAt(view::cocos::FromCocos(GetPositionVec2())) : model::RectF();
 }
 
 model::RectF PhysicsObject::GetCollisionRectAt(const model::Vec2f& InPosition) const

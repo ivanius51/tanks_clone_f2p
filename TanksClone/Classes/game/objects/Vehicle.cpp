@@ -898,7 +898,7 @@ void Vehicle::OnBlocked()
 void Vehicle::OnKilled()
 {
 	GetAttachments().SetActive("shadow", false);
-	if (auto CurrentVisualNode = GetVisualNode())
+	if (GetVisual())
 	{
 		PlayExplosion(GetPosition(), true);
 		GetLook().PlayDestroyed(*this);
