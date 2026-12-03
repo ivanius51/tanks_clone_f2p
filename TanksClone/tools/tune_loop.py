@@ -260,6 +260,9 @@ def main():
         GOAL = (f"GOAL: the whole level set {','.join(levels)}. A change is KEPT when the set gets more wins, then more kills, then a lower TOTAL game time, "
                 "and no level loses its win. The target below is just the worst level of the set right now; a change may help it or speed up many levels at once. "
                 "Level 10 should be won in 60 s or less." + chr(10))
+        if "--mortal" in LAB.game_args:
+            GOAL += ("In this lab the bot is NOT invulnerable and has no time limit: LOST means it was killed (or its base fell). "
+                     "Staying alive matters as much as killing: dodging, keeping distance, using the shield ability at the right moment, not driving into fire." + chr(10))
     history = json.loads(LAB.history.read_text()) if LAB.history.exists() else []
     results = run_levels(levels)
     print("start:", {k: brief(v) for k, v in results.items()}, flush=True)

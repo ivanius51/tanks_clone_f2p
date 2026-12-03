@@ -75,6 +75,18 @@ namespace tests
 		// Game seconds per enemy a campaign level may take, never less than the floor: a 60-enemy level needs far longer than a 6-enemy one.
 		constexpr float CampaignLevelSeconds = 60.0f;
 		constexpr float CampaignSecondsPerEnemy = 8.0f;
+		constexpr float NoTimeLimitSeconds = 3600.0f;
+
+		/** A switch on the command line (Windows only; elsewhere always off). */
+		bool HasFlag(const std::string_view InFlag)
+		{
+#if (CC_TARGET_PLATFORM == CC_PLATFORM_WIN32)
+			return std::string_view(GetCommandLineA()).find(InFlag) != std::string_view::npos;
+#else
+			return false;
+#endif
+		}
+
 		// The level tests advance the game in fixed steps, as many as fit the budget of a frame, so a case plays out
 		// the same at any frame rate (a window in the background gets ~20 FPS).
 		constexpr float FixedStep = 1.0f / 60.0f;
@@ -359,8 +371,9 @@ namespace tests
 				LevelCase CurrentLevelCase;
 				CurrentLevelCase.Name = "Level " + std::to_string(Index + 1) + " (" + LevelLoader::BuiltinId(Index) + ")";
 				CurrentLevelCase.bLoaded = LevelLoader::Load(LevelLoader::BuiltinId(Index), CurrentLevelCase.Level);
-				CurrentLevelCase.bInvulnerable = true;
-				CurrentLevelCase.TimeLimit = std::max(CampaignLevelSeconds, CampaignSecondsPerEnemy * static_cast<float>(LevelLoader::GetTotalEnemies(CurrentLevelCase.Level)));
+				// --mortal: the bot can die and lose; --no-time-limit: play on until the level is won or lost.
+				CurrentLevelCase.bInvulnerable = !HasFlag("--mortal");
+				CurrentLevelCase.TimeLimit = HasFlag("--no-time-limit") ? NoTimeLimitSeconds : std::max(CampaignLevelSeconds, CampaignSecondsPerEnemy * static_cast<float>(LevelLoader::GetTotalEnemies(CurrentLevelCase.Level)));
 				AddCase(CurrentLevelCase, Index);
 			}
 
