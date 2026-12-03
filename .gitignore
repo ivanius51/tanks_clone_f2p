@@ -374,3 +374,4 @@ TanksClone/art_hd_n/
 /TanksClone/tools/tune_last.json
 /TanksClone/bot_*.log
 /TanksClone/bot_*.jsonl
+/TanksClone/tools/tune_history.json
