@@ -283,6 +283,27 @@ MenuBindings SettingsPanel::MakeBindings(const TFunction<void(), UiCallbackInlin
 	{
 		Apply([InDirection](PlayerProfile& InProfile) { InProfile.AudioDevice = NextAudioDevice(InProfile.AudioDevice, InDirection); }, false);
 	};
+	const auto Reopen = MakeSharedValue<const TFunction<void(), UiCallbackInlineSize>>(InOnReopen);
+	Result.Actions["reset_defaults"] = [this, Reopen]()
+	{
+		Apply([](PlayerProfile& InProfile)
+		{
+			const PlayerProfile Defaults;
+			InProfile.bSoundEnabled = Defaults.bSoundEnabled;
+			InProfile.FpsLimit = Defaults.FpsLimit;
+			InProfile.bVerticalSync = Defaults.bVerticalSync;
+			InProfile.CurrentWindowMode = Defaults.CurrentWindowMode;
+			InProfile.MapScale = Defaults.MapScale;
+			InProfile.ArtStyle = Defaults.ArtStyle;
+			InProfile.GraphicsQualityLevel = Defaults.GraphicsQualityLevel;
+			InProfile.bBumpMapping = Defaults.bBumpMapping;
+			InProfile.EffectsVolume = Defaults.EffectsVolume;
+			InProfile.MusicVolume = Defaults.MusicVolume;
+			InProfile.AudioDevice = Defaults.AudioDevice;
+			InProfile.CurrentTextSize = Defaults.CurrentTextSize;
+		}, true);
+		Reopen->Get()();
+	};
 	Result.Actions["back"] = InOnBack;
 	return Result;
 }
