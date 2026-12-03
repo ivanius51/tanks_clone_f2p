@@ -47,7 +47,10 @@ TestSelection TestSelection::Parse(const std::string_view InCommandLine)
 	}
 	if (Argument == TestArgument)
 	{
-		return Short();
+		TestSelection Result = Short();
+		// "--test-only=<text>" is about level cases: no unit tests first.
+		Result.bUnit = InCommandLine.find("--test-only=") == std::string_view::npos;
+		return Result;
 	}
 
 	const std::string_view Mode = Argument.substr(TestArgument.size() + 1);
