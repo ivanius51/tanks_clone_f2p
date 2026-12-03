@@ -116,5 +116,17 @@
 			"reloading": "1 while the weapon reloads",
 			"exposed": "1 when the player has this tank in line"
 		}
+	},
+	"enemy_move_mod.json": {
+		"actions": {
+			"unblock": "after being blocked do not repeat the same move: take a random one",
+			"fake_turn": "feint: turn aside first, then take the chosen move",
+			"keep": "keep the chosen move"
+		},
+		"inputs": {
+			"repeat_blocked": "1 when the chosen move equals the last one and the tank is blocked",
+			"can_fake": "1 when the fake-turn feature is on and the tank hunts the player",
+			"fake_roll": "1 when the fake-turn chance roll succeeded"
+		}
 	}
 }

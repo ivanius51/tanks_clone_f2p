@@ -24,6 +24,7 @@ public:
 	static model::UtilityTable LoadEnemyTacticTable();
 	static model::UtilityTable LoadEnemyFireTable();
 	static model::UtilityTable LoadEnemyReflexTable();
+	static model::UtilityTable LoadEnemyMoveModTable();
 
 	static TankAiSettings ReadTankAi(const model::IConfigNode& InNode);
 	static PlayerBotSettings ReadPlayerBot(const model::IConfigNode& InNode);

@@ -1,0 +1,24 @@
+{
+	"actions": [
+		{
+			"id": "unblock",
+			"bias": 2,
+			"considerations": [
+				{ "input": "repeat_blocked", "curve": "step", "gate": true, "weight": 0 }
+			]
+		},
+		{
+			"id": "fake_turn",
+			"bias": 1,
+			"considerations": [
+				{ "input": "can_fake", "curve": "step", "gate": true, "weight": 0 },
+				{ "input": "fake_roll", "curve": "step", "gate": true, "weight": 0 }
+			]
+		},
+		{
+			"id": "keep",
+			"bias": 0.1,
+			"considerations": []
+		}
+	]
+}

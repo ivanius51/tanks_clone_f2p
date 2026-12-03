@@ -60,6 +60,7 @@ private:
 	model::UtilityTable TacticTable;
 	model::UtilityTable FireTable;
 	model::UtilityTable ReflexTable;
+	model::UtilityTable MoveModTable;
 	float ThinkTimer = 0.0f;
 	ECommandType LastCommand = ECommandType::Undefined;
 	ECommandType PendingCommand = ECommandType::Undefined;

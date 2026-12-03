@@ -51,6 +51,7 @@ TankAi::TankAi(Vehicle& InOwner, const EAiType InType)
 	, TacticTable(AiSettingsLoader::LoadEnemyTacticTable())
 	, FireTable(AiSettingsLoader::LoadEnemyFireTable())
 	, ReflexTable(AiSettingsLoader::LoadEnemyReflexTable())
+	, MoveModTable(AiSettingsLoader::LoadEnemyMoveModTable())
 {
 	Features.Apply(Settings.GetFeatures());
 	Camp.Configure(Settings.GetCampRadius(), Settings.GetCampTime());
@@ -186,13 +187,17 @@ void TankAi::ChooseDirection()
 		Command = bFlank ? AiQueries::MoveAlongMinorAxis(Player->GetPosition() - Owner.GetPosition()) : HeadFor(Player->GetPosition());
 	}
 
-	if (bCanFocus && HasFeature(model::AiFeature::FakeTurn) && RollChance(Settings.GetFakeTurnChance()))
+	model::UtilityInputs ModInputs;
+	const bool bCanFake = bCanFocus && HasFeature(model::AiFeature::FakeTurn);
+	ModInputs.Set("can_fake", bCanFake ? 1.0f : 0.0f);
+	ModInputs.Set("fake_roll", bCanFake && RollChance(Settings.GetFakeTurnChance()) ? 1.0f : 0.0f);
+	ModInputs.Set("repeat_blocked", Command == LastCommand && Owner.IsBlocked() ? 1.0f : 0.0f);
+	const std::string Mod = MoveModTable.Choose(ModInputs);
+	if (Mod == "fake_turn")
 	{
 		Command = FakeTurn(Command);
 	}
-
-	// After being blocked do not push into the same wall again.
-	if (Command == LastCommand && Owner.IsBlocked())
+	else if (Mod == "unblock")
 	{
 		Command = AiQueries::RandomMove();
 	}
