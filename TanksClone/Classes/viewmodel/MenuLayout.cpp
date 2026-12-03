@@ -98,14 +98,6 @@ namespace
 
 	void ReadLoading(const model::ConfigFields& InFields, LoadingLayout& OutLayout)
 	{
-		InFields.Read("title_font_size", OutLayout.TitleFontSize);
-		InFields.Read("status_font_size", OutLayout.StatusFontSize);
-		InFields.Read("title_offset_y", OutLayout.TitleOffsetY);
-		InFields.Read("status_offset_y", OutLayout.StatusOffsetY);
-		InFields.Read("bar_offset_y", OutLayout.BarOffsetY);
-		InFields.Read("bar_width", OutLayout.BarWidth);
-		InFields.Read("bar_height", OutLayout.BarHeight);
-		InFields.Read("bar_border", OutLayout.BarBorder);
 		InFields.Read("min_show_time", OutLayout.MinShowTime);
 		InFields.Read("start_delay", OutLayout.StartDelay);
 	}

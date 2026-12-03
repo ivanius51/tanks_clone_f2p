@@ -307,14 +307,6 @@
 		"weapons_stagger_seconds": 0.03
 	},
 	"loading": {
-		"title_font_size": 84,
-		"status_font_size": 24,
-		"title_offset_y": 40,
-		"status_offset_y": -50,
-		"bar_offset_y": -100,
-		"bar_width": 480,
-		"bar_height": 16,
-		"bar_border": 2,
 		"min_show_time": 0.6,
 		"start_delay": 0.05
 	}

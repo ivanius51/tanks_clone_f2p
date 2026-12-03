@@ -92,14 +92,6 @@ struct UpgradesLayout
 /** The loading screen. */
 struct LoadingLayout
 {
-	float TitleFontSize = 84.0f;
-	float StatusFontSize = 24.0f;
-	float TitleOffsetY = 40.0f;
-	float StatusOffsetY = -50.0f;
-	float BarOffsetY = -100.0f;
-	float BarWidth = 480.0f;
-	float BarHeight = 16.0f;
-	float BarBorder = 2.0f;
 	float MinShowTime = 0.6f;
 	float StartDelay = 0.05f;
 };

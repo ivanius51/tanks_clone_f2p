@@ -12,6 +12,7 @@
 namespace game::view::cocos
 {
 class GameScene;
+class LayoutWidget;
 
 /**
  * Shown at startup while the sprites, configs, profile and sounds are loaded, and before a campaign level
@@ -47,6 +48,6 @@ private:
 	bool bBuildQueued = false;
 	bool bLevelReady = false;
 	model::FScheduleHandle LoadTask;
-	cocos2d::DrawNode* Bar = nullptr;
+	LayoutWidget* Screen = nullptr;
 };
 } // namespace game::view::cocos
