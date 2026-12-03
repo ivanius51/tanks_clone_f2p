@@ -111,6 +111,27 @@ model::Vec2f CocosObjectVisual::GetScale() const
 	return Node ? model::Vec2f(Node->getScaleX(), Node->getScaleY()) : model::Vec2f();
 }
 
+void CocosObjectVisual::SetScale(const float InScale)
+{
+	if (Node)
+	{
+		Node->setScale(InScale);
+	}
+}
+
+void CocosObjectVisual::SetAnimationSpeed(const std::string_view InLayer, const float InSpeed)
+{
+	cocos2d::Node* const Target = (Node && !InLayer.empty()) ? Node->getChildByName(std::string(InLayer)) : Node;
+	if (!Target)
+	{
+		return;
+	}
+	if (auto* const Animation = CheckedCast<cocos2d::Speed>(Target->getActionByTag(ToTag(EActionTag::Animation))))
+	{
+		Animation->setSpeed(InSpeed);
+	}
+}
+
 void CocosObjectVisual::SetOpacity(const float InOpacity)
 {
 	if (!Node)

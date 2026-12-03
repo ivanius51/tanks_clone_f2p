@@ -45,18 +45,6 @@ namespace
 	const std::string LeftTrackName = "track_left";
 	const std::string RightTrackName = "track_right";
 
-	void SetNodeAnimationSpeed(cocos2d::Node* const InNode, const float InSpeed)
-	{
-		if (!InNode)
-		{
-			return;
-		}
-		if (auto CurrentAnimation = CheckedCast<cocos2d::Speed>(InNode->getActionByTag(ToTag(EActionTag::Animation))))
-		{
-			CurrentAnimation->setSpeed(InSpeed);
-		}
-	}
-
 	bool IsSameFacing(const float InFirst, const float InSecond)
 	{
 		return std::fabs(model::TurnState::Difference(InFirst, InSecond)) < SameFacingDegrees;
@@ -509,27 +497,25 @@ void MovableObject::FinishTurn()
 
 void MovableObject::SetAnimationSpeed(const float InSpeed)
 {
-	auto CurrentVisualNode = GetVisualNode();
-	if (!CurrentVisualNode)
+	if (!GetVisual())
 	{
 		return;
 	}
 
-	SetNodeAnimationSpeed(CurrentVisualNode, InSpeed);
+	SetVisualAnimationSpeed("", InSpeed);
 	SetTrackSpeeds(InSpeed, InSpeed);
 }
 
 void MovableObject::SetTrackSpeeds(const float InLeft, const float InRight)
 {
-	cocos2d::Node* const CurrentVisualNode = GetVisualNode();
-	if (!CurrentVisualNode)
+	if (!GetVisual())
 	{
 		return;
 	}
 	// Treads keep pace with the ground: a faster tank flips track frames faster.
 	const float GroundScale = MoveSpeed / TrackReferenceSpeed;
-	SetNodeAnimationSpeed(CurrentVisualNode->getChildByName(LeftTrackName), InLeft * GroundScale);
-	SetNodeAnimationSpeed(CurrentVisualNode->getChildByName(RightTrackName), InRight * GroundScale);
+	SetVisualAnimationSpeed(LeftTrackName, InLeft * GroundScale);
+	SetVisualAnimationSpeed(RightTrackName, InRight * GroundScale);
 }
 
 void MovableObject::MoveTowards(const float InAngle)

@@ -65,6 +65,8 @@ public:
 	model::Vec2f GetVisualSize() const;
 	bool HasVisualParent() const;
 	void SetVisualOpacity(float InOpacity) const;
+	void SetVisualScale(float InScale) const;
+	void SetVisualAnimationSpeed(std::string_view InLayer, float InSpeed) const;
 	void SetVisualVisible(bool bInVisible) const;
 	void PlayEffect(std::string_view InEffectId, const model::Vec2f& InPosition, const model::Vec2f& InShotDirection = model::Vec2f(), const model::EffectStyle& InStyle = model::EffectStyle()) const;
 	void PlayExplosion(const model::Vec2f& InPosition, bool bInBig) const;

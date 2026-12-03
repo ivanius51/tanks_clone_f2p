@@ -289,6 +289,22 @@ void GameObjectState::SetVisualOpacity(const float InOpacity) const
 	}
 }
 
+void GameObjectState::SetVisualScale(const float InScale) const
+{
+	if (Visual)
+	{
+		Visual->SetScale(InScale);
+	}
+}
+
+void GameObjectState::SetVisualAnimationSpeed(const std::string_view InLayer, const float InSpeed) const
+{
+	if (Visual)
+	{
+		Visual->SetAnimationSpeed(InLayer, InSpeed);
+	}
+}
+
 void GameObjectState::SetVisualVisible(const bool bInVisible) const
 {
 	if (Visual)

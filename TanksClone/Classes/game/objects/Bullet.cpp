@@ -315,7 +315,6 @@ bool Bullet::ResolveClashes(const cocos2d::Vec2& InStart, const cocos2d::Vec2& I
 
 void Bullet::UpdateLob(const float InDelta, const cocos2d::Vec2& InDirection)
 {
-	auto CurrentVisualNode = GetVisualNode();
 	const float Before = Lob.GetProgress();
 	const bool bLanded = Lob.Advance(InDelta * MoveSpeed);
 	const float Moved = (Lob.GetProgress() - Before) * Lob.GetDistance();
@@ -328,7 +327,7 @@ void Bullet::UpdateLob(const float InDelta, const cocos2d::Vec2& InDirection)
 	World.StepBody(Flight, InDelta);
 	const model::Vec2f Reached = World.GetPosition(Flight);
 	SetPosition(Reached);
-	CurrentVisualNode->setScale(BaseScale * (1.0f + LobScaleGain * Lob.GetHeight()));
+	SetVisualScale(BaseScale * (1.0f + LobScaleGain * Lob.GetHeight()));
 	if (bLanded || !IsInsideBounds(GetCollisionRect()))
 	{
 		Land(InDirection);
@@ -337,8 +336,7 @@ void Bullet::UpdateLob(const float InDelta, const cocos2d::Vec2& InDirection)
 
 void Bullet::Land(const cocos2d::Vec2& InDirection)
 {
-	auto CurrentVisualNode = GetVisualNode();
-	CurrentVisualNode->setScale(BaseScale);
+	SetVisualScale(BaseScale);
 	const cocos2d::Vec2 Center = GetPositionVec2();
 	PlayExplosion(view::cocos::FromCocos(Center), true);
 	GameContext::Get<AudioManager>().Play(ids::sounds::HitWall);

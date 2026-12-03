@@ -508,6 +508,8 @@ void AddTurnTests(TestSuite& InSuite)
 model::Vec2f GetSize() const override { return {}; }
 model::Vec2f GetScale() const override { return {}; }
 bool HasParent() const override { return false; }
+void SetScale(float) override {}
+void SetAnimationSpeed(std::string_view, float) override {}
 void SetOpacity(float) override {}
 void PlayEffect(std::string_view, const model::Vec2f&, const model::Vec2f&, const model::EffectStyle&) override {}
 void PlayExplosion(const model::Vec2f&, bool) override {}
