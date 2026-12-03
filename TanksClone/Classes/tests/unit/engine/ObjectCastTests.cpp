@@ -92,7 +92,7 @@ void AddObjectCastTests(TestSuite& InSuite)
 			};
 
 			THandle<TestState> State(new TestState());
-			cocos2d::Node* Node = cocos2d::Node::create();
+			cocos2d::Node* Node = cocos2d::Sprite::create();
 			GetSandbox(InContext)->addChild(Node);
 
 			view::cocos::CocosObjectVisual Visual;
@@ -120,8 +120,8 @@ void AddObjectCastTests(TestSuite& InSuite)
 			};
 
 			THandle<TestState> State(new TestState());
-			cocos2d::Node* FirstNode = cocos2d::Node::create();
-			cocos2d::Node* SecondNode = cocos2d::Node::create();
+			cocos2d::Node* FirstNode = cocos2d::Sprite::create();
+			cocos2d::Node* SecondNode = cocos2d::Sprite::create();
 			GetSandbox(InContext)->addChild(FirstNode);
 			GetSandbox(InContext)->addChild(SecondNode);
 
@@ -187,8 +187,8 @@ void AddObjectCastTests(TestSuite& InSuite)
 					};
 
 					THandle<TestState> State(new TestState());
-					cocos2d::Node* FirstNode = cocos2d::Node::create();
-					cocos2d::Node* SecondNode = cocos2d::Node::create();
+					cocos2d::Node* FirstNode = cocos2d::Sprite::create();
+					cocos2d::Node* SecondNode = cocos2d::Sprite::create();
 					GetSandbox(InContext)->addChild(FirstNode);
 					GetSandbox(InContext)->addChild(SecondNode);
 

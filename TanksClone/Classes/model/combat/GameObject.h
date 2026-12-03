@@ -47,6 +47,11 @@ public:
 
 	const Vec2f& GetPosition() const;
 	void SetPosition(const Vec2f& InPosition);
+	/** Size of the object's content before scaling, in pixels; the visual reports it when it is attached. */
+	const Vec2f& GetSize() const { return Size; }
+	void SetSize(const Vec2f& InSize) { Size = InSize; }
+	const Vec2f& GetScale() const { return Scale; }
+	void SetScale(const Vec2f& InScale) { Scale = InScale; }
 	float GetRotation() const;
 	void SetRotation(float InRotation);
 
@@ -88,5 +93,7 @@ private:
 	FTransientString Name;
 	Vec2f Position;
 	float Rotation = 0.0f;
+	Vec2f Size;
+	Vec2f Scale = Vec2f(1.0f, 1.0f);
 };
 } // namespace game::model

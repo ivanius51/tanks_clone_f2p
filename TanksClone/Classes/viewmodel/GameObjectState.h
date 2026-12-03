@@ -65,7 +65,7 @@ public:
 	model::Vec2f GetVisualSize() const;
 	bool HasVisualParent() const;
 	void SetVisualOpacity(float InOpacity) const;
-	void SetVisualScale(float InScale) const;
+	void SetVisualScale(float InScale);
 	model::Vec2f GetVisualScreenPoint(const model::Vec2f& InPoint) const;
 	void SetVisualAnimationSpeed(std::string_view InLayer, float InSpeed) const;
 	void SetVisualVisible(bool bInVisible) const;

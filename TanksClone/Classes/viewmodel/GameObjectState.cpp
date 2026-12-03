@@ -237,6 +237,9 @@ void GameObjectState::SetVisual(ports::IObjectVisual* const InVisual)
 	{
 		Visual->SetPosition(Model.GetPosition());
 		Visual->SetRotation(Model.GetRotation());
+		// The visual built from the config knows the size and scale it was given; from here on the model owns them.
+		Model.SetSize(Visual->GetSize());
+		Model.SetScale(Visual->GetScale());
 		Visual->SetOnDetached([this]()
 			{ OnVisualDetached(); });
 		Attachments.SetListener([this](const model::Attachment& InAttachment, const model::AttachmentSet::EChange InChange)
@@ -294,8 +297,9 @@ model::Vec2f GameObjectState::GetVisualScreenPoint(const model::Vec2f& InPoint) 
 	return Visual ? Visual->GetScreenPoint(InPoint) : InPoint;
 }
 
-void GameObjectState::SetVisualScale(const float InScale) const
+void GameObjectState::SetVisualScale(const float InScale)
 {
+	Model.SetScale(model::Vec2f(InScale, InScale));
 	if (Visual)
 	{
 		Visual->SetScale(InScale);
@@ -349,12 +353,12 @@ void GameObjectState::PlayRepairPulse(const model::Vec2f& InPosition) const
 
 model::Vec2f GameObjectState::GetVisualSize() const
 {
-	return Visual ? Visual->GetSize() : model::Vec2f();
+	return Model.GetSize();
 }
 
 model::Vec2f GameObjectState::GetVisualScale() const
 {
-	return Visual ? Visual->GetScale() : model::Vec2f();
+	return Visual ? Model.GetScale() : model::Vec2f();
 }
 
 void GameObjectState::OnVisualDetached()
