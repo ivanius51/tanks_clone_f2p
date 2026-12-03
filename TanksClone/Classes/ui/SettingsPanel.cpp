@@ -450,7 +450,7 @@ void SettingsPanel::AddEntry(const MenuEntry& InEntry)
 {
 	auto NewButton = widgets::Button::create(InEntry.Caption, widgets::ScaleUi(cocos2d::Size(Buttons().Width, Buttons().Height)), InEntry.Action);
 	NewButton->SetEnabled(InEntry.bEnabled);
-	NewButton->SetRowMode(true);
+	NewButton->SetRowMode(!InEntry.Item->Kind.empty());
 	NewButton->SetControl(widgets::Button::ControlFromKind(InEntry.Item->Kind), InEntry.bChecked);
 	if (InEntry.Adjust)
 	{
