@@ -335,6 +335,11 @@ void SettingsPanel::Layout()
 	Panel->SetPartVisible("background", true);
 	const float Height = Panel->getContentSize().height;
 	const float CenterY = std::clamp(DesignHeight / 2 - Style().ListCenterOffset, Margin + Height / 2, DesignHeight - Margin - Height / 2);
+	if (Description)
+	{
+		Description->SetFixedSize(cocos2d::Size(Description->getContentSize().width, Height));
+		Description->Relayout();
+	}
 	const float DescriptionWidth = Description ? Description->getContentSize().width : 0.0f;
 	const float PanelWidth = Panel->getContentSize().width;
 	const float GroupWidth = PanelWidth + (Description ? DescriptionGap + DescriptionWidth : 0.0f);
@@ -345,7 +350,7 @@ void SettingsPanel::Layout()
 	if (Description)
 	{
 		Description->setScale(Fit);
-		Description->setPosition(Panel->getPositionX() + (PanelWidth / 2 + DescriptionGap + DescriptionWidth / 2) * Fit, CenterY + (Height / 2 - Description->getContentSize().height / 2) * Fit);
+		Description->setPosition(Panel->getPositionX() + (PanelWidth / 2 + DescriptionGap + DescriptionWidth / 2) * Fit, CenterY);
 	}
 }
 
