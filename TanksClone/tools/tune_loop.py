@@ -24,6 +24,7 @@ from tune_lab import Lab
 ROOT = Path(__file__).resolve().parent.parent
 AI = ROOT / "Resources/configs/balance/ai"  # catalog only; the tables come from the lab
 LAB_NAME = ""
+GOAL = ""
 LAB = Lab("")
 TABLES = ["player_bot_move.json", "player_bot_utility.json", "player_bot_target.json", "player_bot_escape.json"]
 LOCAL = Path.home() / ".claude/skills/local-worker/local.ps1"
@@ -60,6 +61,20 @@ def score(run):
     """Higher is better: a win, then more kills, then less time."""
     won = run.get("outcome") == "WON"
     return (1 if won else 0, run.get("kills", 0), -run.get("game_seconds", 0) if won else 0)
+
+
+def score_set(results):
+    """Whole set: more wins, then more kills, then less total time over the won levels."""
+    won = [r for r in results.values() if r.get("outcome") == "WON"]
+    return (len(won), sum(r.get("kills", 0) for r in results.values()), -sum(r.get("game_seconds", 0) for r in won))
+
+
+def worst(results):
+    """The level the model should look at: a level not won (fewest kills share), else the slowest win."""
+    lost = [k for k, r in results.items() if r.get("outcome") != "WON"]
+    if lost:
+        return min(lost, key=lambda k: results[k].get("kills", 0) / max(1, results[k].get("total", 1)))
+    return max(results, key=lambda k: results[k].get("game_seconds", 0))
 
 
 def brief(run):
@@ -124,7 +139,7 @@ def build_prompt(target, guards, results, history, number=1, total=1):
     tables = ""
     for name, table in read_tables().items():
         tables += f"### {name}\n{json.dumps(table, separators=(',', ':'))}\ncatalog: {json.dumps(catalog.get(name, {}), separators=(',', ':'))}\n\n"
-    state = f"Target level {target}: {brief(results[target])}.\n" + "".join(f"Guard level {g}: {brief(results[g])}.\n" for g in guards)
+    state = GOAL + f"Target level {target}: {brief(results[target])}.\n" + "".join(f"Guard level {g}: {brief(results[g])}.\n" for g in guards)
     past = "none yet" if not history else "\n".join(
         f'{i + 1}. [{h.get("model", "?")}] {h["edits"]} -> {h["verdict"]} ({h["effect"]})' for i, h in enumerate(history[-12:]))
     flat = [h for h in history if h["verdict"] == "undone"]
@@ -224,7 +239,8 @@ def apply(proposal):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--target", required=True)
+    parser.add_argument("--target", default="")
+    parser.add_argument("--set", default="", help="tune a whole level set without a fixed target: kept when the set has more wins, then more kills, then less total time; the prompt shows the worst level")
     parser.add_argument("--guards", default="1,2")
     parser.add_argument("--iterations", type=int, default=6)
     parser.add_argument("--lane", default="rtx", choices=["rtx", "haiku", "relay"])
@@ -234,10 +250,16 @@ def main():
     parser.add_argument("--faster", action="store_true", help="keep going after a win: a faster win of the target counts as better")
     parser.add_argument("--think", action="store_true", help="thinking mode of the 8B model (slower, better reasoning)")
     args = parser.parse_args()
-    global LAB, LAB_NAME
+    global LAB, LAB_NAME, GOAL
     LAB_NAME, LAB = args.lab, Lab(args.lab)
     guards = [g for g in args.guards.split(",") if g]
     levels = [args.target] + guards
+    if args.set:
+        levels = [g for g in args.set.split(",") if g]
+        args.faster = True
+        GOAL = (f"GOAL: the whole level set {','.join(levels)}. A change is KEPT when the set gets more wins, then more kills, then a lower TOTAL game time, "
+                "and no level loses its win. The target below is just the worst level of the set right now; a change may help it or speed up many levels at once. "
+                "Level 10 should be won in 60 s or less." + chr(10))
     history = json.loads(LAB.history.read_text()) if LAB.history.exists() else []
     results = run_levels(levels)
     print("start:", {k: brief(v) for k, v in results.items()}, flush=True)
@@ -249,6 +271,10 @@ def main():
         if not args.faster and results[args.target].get("outcome") == "WON" and all(results[g].get("outcome") == "WON" for g in guards):
             print("target is won; stop")
             break
+        if args.set:
+            args.target = worst(results)
+            guards = [k for k in levels if k != args.target]
+            print(f"  focus: level {args.target} ({brief(results[args.target])}); set total {-score_set(results)[2]} s, {score_set(results)[0]}/{len(levels)} won", flush=True)
         proposal, tokens = ask(build_prompt(args.target, guards, results, history, i + 1, args.iterations), lane, args.ctx, f"it{i}", args.think)
         print(f"[{i + 1}] {lane}: prompt {tokens} tokens", flush=True)
         if not proposal or "file" not in proposal:
@@ -273,6 +299,8 @@ def main():
         new = run_levels(levels)
         better = score(new[args.target]) > score(results[args.target])
         guards_ok = all(score(new[g])[:2] >= score(results[g])[:2] for g in guards)
+        if args.set:
+            better, guards_ok = score_set(new) > score_set(results), all(score(new[g])[0] >= score(results[g])[0] for g in levels)
         effect = "; ".join(f"L{k}: {brief(results[k])} -> {brief(new[k])}" for k in levels)
         if better and guards_ok:
             results = new

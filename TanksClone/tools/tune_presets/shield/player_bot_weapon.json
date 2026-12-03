@@ -1,0 +1,17 @@
+{
+	"actions": [
+		{
+			"id": "switch_weapon",
+			"bias": 0,
+			"considerations": [
+				{ "input": "out_of_shells", "curve": "step", "weight": 1 },
+				{ "input": "shells_back", "curve": "step", "weight": 1 }
+			]
+		},
+		{
+			"id": "keep_weapon",
+			"bias": 0.5,
+			"considerations": []
+		}
+	]
+}

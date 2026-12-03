@@ -1,0 +1,16 @@
+{
+	"actions": [
+		{
+			"id": "use_ability",
+			"bias": 1,
+			"considerations": [
+				{ "input": "enemy_tiles", "curve": "inverse", "min": 0, "max": 3, "gate": true, "weight": 0 }
+			]
+		},
+		{
+			"id": "hold_ability",
+			"bias": 0.5,
+			"considerations": []
+		}
+	]
+}

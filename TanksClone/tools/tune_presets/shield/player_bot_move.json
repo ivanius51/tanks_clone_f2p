@@ -1,0 +1,174 @@
+{
+	"actions": [
+		{
+			"id": "path",
+			"bias": 0,
+			"considerations": [
+				{
+					"input": "has_enemy",
+					"curve": "step",
+					"gate": true,
+					"weight": 0
+				},
+				{
+					"input": "path_available",
+					"curve": "step",
+					"gate": true,
+					"weight": 0
+				},
+				{
+					"input": "blocked",
+					"curve": "step",
+					"weight": 1.0
+				},
+				{
+					"input": "shielded",
+					"curve": "step",
+					"weight": 2
+				},
+				{
+					"input": "following_path",
+					"curve": "step",
+					"weight": 1.5
+				}
+			]
+		},
+		{
+			"id": "random",
+			"bias": 0,
+			"considerations": [
+				{
+					"input": "has_enemy",
+					"curve": "step",
+					"gate": true,
+					"weight": 0
+				},
+				{
+					"input": "blocked",
+					"curve": "step",
+					"gate": true,
+					"weight": 3.0
+				}
+			]
+		},
+		{
+			"id": "align",
+			"bias": 0.5,
+			"considerations": [
+				{
+					"input": "has_enemy",
+					"curve": "step",
+					"gate": true,
+					"weight": 0
+				},
+				{
+					"input": "blocked",
+					"curve": "inverse",
+					"gate": true,
+					"weight": 0
+				},
+				{
+					"input": "hold_break",
+					"curve": "step",
+					"weight": 0.5
+				}
+			]
+		},
+		{
+			"id": "straight",
+			"bias": 0.8,
+			"considerations": [
+				{
+					"input": "has_enemy",
+					"curve": "step",
+					"gate": true,
+					"weight": 0
+				},
+				{
+					"input": "blocked",
+					"curve": "inverse",
+					"gate": true,
+					"weight": 0
+				},
+				{
+					"input": "lined_up",
+					"curve": "step",
+					"gate": true,
+					"weight": 0
+				},
+				{
+					"input": "shielded",
+					"curve": "inverse",
+					"gate": true,
+					"weight": 0
+				}
+			]
+		},
+		{
+			"id": "hold",
+			"bias": 0.7,
+			"considerations": [
+				{
+					"input": "has_enemy",
+					"curve": "step",
+					"gate": true,
+					"weight": 0
+				},
+				{
+					"input": "blocked",
+					"curve": "inverse",
+					"gate": true,
+					"weight": 0
+				},
+				{
+					"input": "hold_possible",
+					"curve": "step",
+					"gate": true,
+					"weight": 0
+				},
+				{
+					"input": "hold_ok",
+					"curve": "step",
+					"gate": true,
+					"weight": 0
+				}
+			]
+		},
+		{
+			"id": "retreat",
+			"bias": 1,
+			"considerations": [
+				{
+					"input": "no_enemy",
+					"curve": "step",
+					"gate": true,
+					"weight": 0
+				},
+				{
+					"input": "at_home",
+					"curve": "inverse",
+					"gate": true,
+					"weight": 0
+				},
+				{
+					"input": "blocked",
+					"curve": "inverse",
+					"gate": true,
+					"weight": 0
+				}
+			]
+		},
+		{
+			"id": "idle",
+			"bias": 0.5,
+			"considerations": [
+				{
+					"input": "no_enemy",
+					"curve": "step",
+					"gate": true,
+					"weight": 0
+				}
+			]
+		}
+	]
+}
