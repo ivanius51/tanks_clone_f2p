@@ -545,12 +545,12 @@
     <ClInclude Include="..\Classes\game\level\LevelDataLoader.h" />
     <ClInclude Include="..\Classes\game\level\LevelLoader.h" />
     <ClInclude Include="..\Classes\game\level\SceneScript.h" />
-    <ClInclude Include="..\Classes\game\objects\Bonus.h" />
     <ClInclude Include="..\Classes\game\objects\Bullet.h" />
     <ClInclude Include="..\Classes\game\objects\GameObject.h" />
     <ClInclude Include="..\Classes\game\objects\GameObjectFwd.h" />
     <ClInclude Include="..\Classes\game\objects\MovableObject.h" />
     <ClInclude Include="..\Classes\game\objects\PhysicsObject.h" />
+    <ClInclude Include="..\Classes\game\objects\Pickup.h" />
     <ClInclude Include="..\Classes\game\objects\TankDef.h" />
     <ClInclude Include="..\Classes\game\objects\TankLoader.h" />
     <ClInclude Include="..\Classes\game\objects\Vehicle.h" />
@@ -849,11 +849,11 @@
     <ClCompile Include="..\Classes\game\level\LevelDataLoader.cpp" />
     <ClCompile Include="..\Classes\game\level\LevelLoader.cpp" />
     <ClCompile Include="..\Classes\game\level\SceneScript.cpp" />
-    <ClCompile Include="..\Classes\game\objects\Bonus.cpp" />
     <ClCompile Include="..\Classes\game\objects\Bullet.cpp" />
     <ClCompile Include="..\Classes\game\objects\GameObject.cpp" />
     <ClCompile Include="..\Classes\game\objects\MovableObject.cpp" />
     <ClCompile Include="..\Classes\game\objects\PhysicsObject.cpp" />
+    <ClCompile Include="..\Classes\game\objects\Pickup.cpp" />
     <ClCompile Include="..\Classes\game\objects\TankLoader.cpp" />
     <ClCompile Include="..\Classes\game\objects\Vehicle.cpp" />
     <ClCompile Include="..\Classes\game\objects\Wall.cpp" />

@@ -15,7 +15,7 @@ enum class DepthCaster
 	Turret,
 	Wreck,
 	Bullet,
-	Bonus,
+	Pickup,
 	Base,
 	Mine,
 	Crate

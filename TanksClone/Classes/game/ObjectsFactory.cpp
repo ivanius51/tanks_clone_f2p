@@ -14,7 +14,7 @@
 #include "core/GameContext.h"
 #include "core/ResourceIds.h"
 #include "game/fx/GroundShadow.h"
-#include "game/objects/Bonus.h"
+#include "game/objects/Pickup.h"
 #include "game/objects/Bullet.h"
 #include "game/objects/Vehicle.h"
 #include "game/objects/TankLoader.h"
@@ -508,9 +508,9 @@ FGameObjectHandle ObjectsFactory::Create(const EObjectType InType, const model::
 		Object = Wall::Create(CurrentVisualNode);
 		break;
 	}
-	case EObjectType::Bonus:
+	case EObjectType::Pickup:
 	{
-		Object = Bonus::Create(CurrentVisualNode);
+		Object = Pickup::Create(CurrentVisualNode);
 		break;
 	}
 	default: // TODO: ground

@@ -16,7 +16,7 @@ class MovableObject;
 class Vehicle;
 class Bullet;
 class Wall;
-class Bonus;
+class Pickup;
 
 /**
  * Which EObjectType values a GameObject class stands for. Casting to a class without a specialization does not compile.
@@ -38,7 +38,7 @@ struct ObjectClass<PhysicsObject>
 	static constexpr EObjectType GetType() { return EObjectType::Undefined; }
 	static constexpr bool Matches(const EObjectType InType)
 	{
-		return InType == EObjectType::Vehicle || InType == EObjectType::Bullet || InType == EObjectType::Wall || InType == EObjectType::Bonus;
+		return InType == EObjectType::Vehicle || InType == EObjectType::Bullet || InType == EObjectType::Wall || InType == EObjectType::Pickup;
 	}
 };
 
@@ -71,10 +71,10 @@ struct ObjectClass<Wall>
 };
 
 template <>
-struct ObjectClass<Bonus>
+struct ObjectClass<Pickup>
 {
-	static constexpr EObjectType GetType() { return EObjectType::Bonus; }
-	static constexpr bool Matches(const EObjectType InType) { return InType == EObjectType::Bonus; }
+	static constexpr EObjectType GetType() { return EObjectType::Pickup; }
+	static constexpr bool Matches(const EObjectType InType) { return InType == EObjectType::Pickup; }
 };
 
 /**

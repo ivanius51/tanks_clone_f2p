@@ -14,7 +14,7 @@ enum class EObjectType
 	Bullet,
 	Wall,
 	Ground,
-	Bonus,
+	Pickup,
 	Count
 };
 

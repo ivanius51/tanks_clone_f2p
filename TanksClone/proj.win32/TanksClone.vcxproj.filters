@@ -1145,9 +1145,6 @@
     <ClInclude Include="..\Classes\game\level\SceneScript.h">
       <Filter>Classes\game\level</Filter>
     </ClInclude>
-    <ClInclude Include="..\Classes\game\objects\Bonus.h">
-      <Filter>Classes\game\objects</Filter>
-    </ClInclude>
     <ClInclude Include="..\Classes\game\objects\Bullet.h">
       <Filter>Classes\game\objects</Filter>
     </ClInclude>
@@ -1161,6 +1158,9 @@
       <Filter>Classes\game\objects</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\game\objects\PhysicsObject.h">
+      <Filter>Classes\game\objects</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\game\objects\Pickup.h">
       <Filter>Classes\game\objects</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\game\objects\TankDef.h">
@@ -2053,9 +2053,6 @@
     <ClCompile Include="..\Classes\game\level\SceneScript.cpp">
       <Filter>Classes\game\level</Filter>
     </ClCompile>
-    <ClCompile Include="..\Classes\game\objects\Bonus.cpp">
-      <Filter>Classes\game\objects</Filter>
-    </ClCompile>
     <ClCompile Include="..\Classes\game\objects\Bullet.cpp">
       <Filter>Classes\game\objects</Filter>
     </ClCompile>
@@ -2066,6 +2063,9 @@
       <Filter>Classes\game\objects</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\game\objects\PhysicsObject.cpp">
+      <Filter>Classes\game\objects</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\game\objects\Pickup.cpp">
       <Filter>Classes\game\objects</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\game\objects\TankLoader.cpp">

@@ -8,14 +8,14 @@
 
 namespace game
 {
-	class Bonus;
-	using FBonusHandle = THandle<Bonus>;
+	class Pickup;
+	using FPickupHandle = THandle<Pickup>;
 
 /** A pickup lying on the map. The player's tank collects it by driving over it. */
-class Bonus : public PhysicsObject
+class Pickup : public PhysicsObject
 {
 public:
-	static FBonusHandle Create(cocos2d::Node* InNode);
+	static FPickupHandle Create(cocos2d::Node* InNode);
 
 	void Configure(const model::JsonValue::Object& InData) override;
 	void SetOnCoins(const TFunction<void(int)>& InOnCoins);
@@ -25,7 +25,7 @@ protected:
 	void Update(float InDelta) override;
 
 private:
-	Bonus() = default;
+	Pickup() = default;
 
 	bool Build() override;
 

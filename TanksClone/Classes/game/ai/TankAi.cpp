@@ -9,7 +9,7 @@
 #include "core/ConfigReader.h"
 #include "core/GameContext.h"
 #include "game/ObjectsFactory.h"
-#include "game/objects/Bonus.h"
+#include "game/objects/Pickup.h"
 #include "game/objects/Bullet.h"
 #include "game/objects/Vehicle.h"
 #include "game/objects/Wall.h"
@@ -221,9 +221,9 @@ bool TankAi::IsPlayerCamping() const
 ECommandType TankAi::GuardDropMove() const
 {
 	const model::Vec2f Position = Owner.GetPosition();
-	const Bonus* Nearest = nullptr;
+	const Pickup* Nearest = nullptr;
 	float NearestDistance = Settings.GetGuardRange();
-	GameContext::Get<ObjectsFactory>().ForEachObject<Bonus>([&](Bonus& InPickup)
+	GameContext::Get<ObjectsFactory>().ForEachObject<Pickup>([&](Pickup& InPickup)
 		{
 		if (!InPickup.IsDestroying() && InPickup.GetVisual())
 		{

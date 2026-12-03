@@ -179,7 +179,7 @@ void AddEditorTests(TestSuite& InSuite)
 	InSuite.Add("EditorPalette: tabs and entries come from the config, the legend and the object configs", [](TestContext& InContext)
 		{
 						const auto Wall = JsonConfigNode::Parse(R"({"object_type":"Wall","texture_path":"wall_x","scale":2.0})", "wall");
-						const auto Bonus = JsonConfigNode::Parse(R"({"object_type":"Bonus","texture_path":"bonus_x","scale":2.5})", "bonus");
+						const auto Pickup = JsonConfigNode::Parse(R"({"object_type":"Pickup","texture_path":"bonus_x","scale":2.5})", "bonus");
 						const auto LegendNode = JsonConfigNode::Parse(R"({"tiles":[{"tile":"X","role":"wall","config":"wall"},
 				{"tile":"B","role":"pickup","config":"bonus"},{"tile":".","role":"empty"},{"tile":"P","role":"player","frame":"p","scale":3},
 				{"tile":"M","role":"prop","config":"missing"}]})", "legend");
@@ -193,9 +193,9 @@ void AddEditorTests(TestSuite& InSuite)
 				{"tab":"walls","tile":"QQ"},
 				{"tab":"walls","tile":"Z"},
 				{"tab":"walls","tile":"M"}]})", "palette");
-						const auto Find = [&Wall, &Bonus](const std::string& InId) -> const model::IConfigNode*
+						const auto Find = [&Wall, &Pickup](const std::string& InId) -> const model::IConfigNode*
 							{
-								return InId == "wall" ? Wall.Get() : (InId == "bonus" ? Bonus.Get() : nullptr);
+								return InId == "wall" ? Wall.Get() : (InId == "bonus" ? Pickup.Get() : nullptr);
 							};
 
 						model::EditorPalette Palette;

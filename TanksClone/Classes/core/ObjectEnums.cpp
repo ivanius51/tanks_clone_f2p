@@ -39,7 +39,8 @@ EObjectType ParseObjectType(const model::JsonValue& InValue)
 		{ "Bullet", EObjectType::Bullet },
 		{ "Wall", EObjectType::Wall },
 		{ "Ground", EObjectType::Ground },
-		{ "Bonus", EObjectType::Bonus }
+		{ "Pickup", EObjectType::Pickup },
+		{ "Bonus", EObjectType::Pickup }
 	}, EObjectType::Undefined);
 }
 

@@ -20,7 +20,7 @@
 #include "game/fx/GradeLayer.h"
 #include "game/ai/TankAi.h"
 #include "model/base/ConfigNode.h"
-#include "game/objects/Bonus.h"
+#include "game/objects/Pickup.h"
 #include "game/objects/Vehicle.h"
 #include "game/objects/Wall.h"
 #include "game/ObjectsFactory.h"
@@ -1469,7 +1469,7 @@ void GameScene::SpawnPickup(const std::string_view InConfig, const cocos2d::Vec2
 {
 	model::JsonValue::Object Overrides = PositionOverride(InPosition);
 	Overrides.InsertOrAssign("zorder", model::JsonValue(view::cocos::GetZOrder(model::RenderLayer::Pickups)));
-	auto Dropped = GameContext::Get<ObjectsFactory>().CreateFromConfig<Bonus>(InConfig, World, Overrides);
+	auto Dropped = GameContext::Get<ObjectsFactory>().CreateFromConfig<Pickup>(InConfig, World, Overrides);
 	if (Dropped)
 	{
 		Dropped->SetOnPicked([this]()

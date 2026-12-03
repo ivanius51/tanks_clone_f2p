@@ -289,7 +289,7 @@ void AddDepthLookTests(TestSuite& InSuite)
 						Caster->setRotation(90.0f);
 						Caster->setPosition(TileSize * 6.5f, TileSize * 6.5f);
 						Hull->getParent()->addChild(Caster);
-						GroundShadow::Attach(*Caster, model::DepthCaster::Bonus);
+						GroundShadow::Attach(*Caster, model::DepthCaster::Pickup);
 						const cocos2d::Sprite* const Shadow = GroundShadow::Find(*Caster);
 						const auto FallOf = [Caster, Shadow]()
 							{
@@ -297,7 +297,7 @@ void AddDepthLookTests(TestSuite& InSuite)
 								return Caster->getParent()->convertToNodeSpace(Shadow->convertToWorldSpace(Center)) - Caster->getPosition();
 							};
 						const model::DepthLookSettings& Settings = GameContext::Get<DepthLook>().GetSettings();
-						const float Height = Settings.GetHeights().GetCaster(model::DepthCaster::Bonus);
+						const float Height = Settings.GetHeights().GetCaster(model::DepthCaster::Pickup);
 						const ShadowLayer* const Layer = ShadowLayer::GetCurrent();
 						InContext.Expect(Shadow != nullptr && (Shadow->isVisible() || (Layer && Layer->IsRegistered(*Shadow))), "the caster gets a ground shadow, drawn by itself or by the shadow layer");
 						if (Shadow)
@@ -310,7 +310,7 @@ void AddDepthLookTests(TestSuite& InSuite)
 							const model::Vec2f Higher = Settings.GetScreenShadow(Height + 0.5f) * TileSize;
 							const cocos2d::Vec2 Raised = FallOf();
 							InContext.Expect(std::abs(Raised.x - Higher.X) < 0.05f && std::abs(Raised.y - Higher.Y) < 0.05f, "drawn half again as large, it is half a tile up and its shadow falls further");
-							InContext.ExpectNear(Shadow->getScale() * Caster->getScale(), GroundScale * Settings.GetHeights().GetShadowScale(model::DepthCaster::Bonus), 0.001f, "the shadow keeps its ground size");
+							InContext.ExpectNear(Shadow->getScale() * Caster->getScale(), GroundScale * Settings.GetHeights().GetShadowScale(model::DepthCaster::Pickup), 0.001f, "the shadow keeps its ground size");
 							GroundShadow::Attach(*Caster, model::DepthCaster::Wreck);
 							Advance(0.05f);
 							const cocos2d::Sprite* const Rebased = GroundShadow::Find(*Caster);
@@ -340,7 +340,7 @@ void AddDepthLookTests(TestSuite& InSuite)
 						}
 						cocos2d::Sprite* const Caster = cocos2d::Sprite::createWithSpriteFrame(Hull->getSpriteFrame());
 						Hull->getParent()->addChild(Caster);
-						GroundShadow::Attach(*Caster, model::DepthCaster::Bonus);
+						GroundShadow::Attach(*Caster, model::DepthCaster::Pickup);
 						cocos2d::Sprite* const Shadow = GroundShadow::Find(*Caster);
 						if (ShadowLayer::GetCurrent() == Layer)
 						{

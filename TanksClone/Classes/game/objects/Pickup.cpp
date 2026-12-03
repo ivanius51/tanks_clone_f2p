@@ -1,4 +1,4 @@
-#include "game/objects/Bonus.h"
+#include "game/objects/Pickup.h"
 
 #include <cmath>
 
@@ -14,9 +14,9 @@
 namespace game
 {
 
-FBonusHandle Bonus::Create(cocos2d::Node* const InNode)
+FPickupHandle Pickup::Create(cocos2d::Node* const InNode)
 {
-	FBonusHandle CurrentBonus(new Bonus());
+	FPickupHandle CurrentBonus(new Pickup());
 	if (!CurrentBonus->Build())
 	{
 		return nullptr;
@@ -32,16 +32,16 @@ FBonusHandle Bonus::Create(cocos2d::Node* const InNode)
 	return CurrentBonus;
 }
 
-bool Bonus::Build()
+bool Pickup::Build()
 {
 	const bool bResult = PhysicsObject::Build();
-	SetType(EObjectType::Bonus);
+	SetType(EObjectType::Pickup);
 	SetPassable(true);
 	StartUpdating();
 	return bResult;
 }
 
-void Bonus::Configure(const model::JsonValue::Object& InData)
+void Pickup::Configure(const model::JsonValue::Object& InData)
 {
 	PhysicsObject::Configure(InData);
 
@@ -57,17 +57,17 @@ void Bonus::Configure(const model::JsonValue::Object& InData)
 	BlinkPeriod = std::max(0.01f, DataConverter::GetFloat(InData, "blink_period", BlinkPeriod));
 }
 
-void Bonus::SetOnCoins(const TFunction<void(int)>& InOnCoins)
+void Pickup::SetOnCoins(const TFunction<void(int)>& InOnCoins)
 {
 	OnCoins = InOnCoins;
 }
 
-void Bonus::SetOnPicked(const TFunction<void()>& InOnPicked)
+void Pickup::SetOnPicked(const TFunction<void()>& InOnPicked)
 {
 	OnPicked = InOnPicked;
 }
 
-void Bonus::Update(const float InDelta)
+void Pickup::Update(const float InDelta)
 {
 	if (!GetVisual() || IsDestroying())
 	{
