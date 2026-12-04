@@ -35,18 +35,20 @@ def sync_tables(lab):
         shutil.copyfile(path, target / path.name)
 
 
-def run_level(lab, level, bot, speed, max_time):
+def run_level(lab, level, bot, speed, max_time, workdir=None):
+    workdir = workdir or lab.cwd
+    workdir.mkdir(parents=True, exist_ok=True)
     pattern = level
     if level.isdigit():
         number = int(level)  # the campaign order: 1-7 hand made, 8-23 generated (gen_01..)
         pattern = f"campaign/level_{number}.json" if number <= 7 else f"generated/gen_{number - 7:02d}.json"
-    before = set(glob.glob(str(lab.cwd / "bot_*")))
+    before = set(glob.glob(str(workdir / "bot_*")))
     args = [str(lab.exe), "--test=campaign", f"--test-only={pattern}", "--background", "--headless-visuals", f"--test-speed={speed}", f"--max-time={max_time}"]
     args += lab.game_args
     if bot != "smart":
         args.append(f"--bot={bot}")
     started = time.time()
-    proc = subprocess.run(args, cwd=lab.cwd, capture_output=True, text=True, timeout=max_time + 60)
+    proc = subprocess.run(args, cwd=workdir, capture_output=True, text=True, timeout=max_time + 60)
     out = proc.stdout
     result = {"level": level, "real_seconds": round(time.time() - started, 1), "exit": proc.returncode}
     match = OUTCOME.search(out)
@@ -57,7 +59,7 @@ def run_level(lab, level, bot, speed, max_time):
         result.update(shots=int(shots.group(1)), shots_per_kill=float(shots.group(2)))
     lab.traces.mkdir(parents=True, exist_ok=True)
     kept = []
-    for path in sorted(set(glob.glob(str(lab.cwd / "bot_*"))) - before):
+    for path in sorted(set(glob.glob(str(workdir / "bot_*"))) - before):
         target = lab.traces / f"{level}_{os.path.basename(path)}"
         os.replace(path, target)
         kept.append(str(target.relative_to(lab.cwd)))
@@ -73,13 +75,17 @@ def main():
     parser.add_argument("--max-time", type=int, default=300)
     parser.add_argument("--repeat", type=int, default=1, help="runs per level (the game reseeds each run identically: use it only to check determinism)")
     parser.add_argument("--lab", default="", help="lab name from tune_lab.py (own game copy, tables, traces); empty = shared project tables")
+    parser.add_argument("--jobs", type=int, default=int(os.environ.get("TUNE_JOBS", "1")), help="levels played at the same time (each in its own folder)")
     args = parser.parse_args()
     lab = Lab(args.lab)
     sync_tables(lab)
-    runs = []
-    for level in [x.strip() for x in args.levels.split(",") if x.strip()]:
-        for _ in range(args.repeat):
-            runs.append(run_level(lab, level, args.bot, args.speed, args.max_time))
+    jobs = [x.strip() for x in args.levels.split(",") if x.strip() for _ in range(args.repeat)]
+    if args.jobs > 1:
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(args.jobs) as pool:
+            runs = list(pool.map(lambda item: run_level(lab, item[1], args.bot, args.speed, args.max_time, lab.cwd / "work" / f"{item[0]}_{item[1]}"), enumerate(jobs)))
+    else:
+        runs = [run_level(lab, level, args.bot, args.speed, args.max_time) for level in jobs]
     per_level = {}
     for r in runs:
         per_level.setdefault(r["level"], []).append(r)
