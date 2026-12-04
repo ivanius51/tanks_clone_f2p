@@ -295,13 +295,33 @@ def apply(proposal):
     return applied, problems
 
 
+def next_sweep(history):
+    """No model: tries every weight at low / mid / high (0, 1.5, 3) and every action bias at 0 / 1 / 2, one change per run, skipping values already tried."""
+    tried = {str(e) for h in history if isinstance(h.get("edits"), list) for e in h["edits"]}
+    for table in TABLES:
+        data = json.loads((LAB.ai / table).read_text(encoding="utf-8"))
+        for action in data["actions"]:
+            for value in (0.0, 1.0, 2.0):
+                name = f'{action["id"]}/None.bias={value}'
+                if float(action.get("bias", 0)) != value and name not in tried:
+                    return {"file": table, "edits": [{"action": action["id"], "input": None, "field": "bias", "new": value}], "reason": "sweep: bias low/mid/high"}
+            for c in action.get("considerations", []):
+                if c.get("gate") and not c.get("weight"):
+                    continue
+                for value in (0.0, 1.5, 3.0):
+                    name = f'{action["id"]}/{c["input"]}.weight={value}'
+                    if float(c.get("weight", 0)) != value and name not in tried:
+                        return {"file": table, "edits": [{"action": action["id"], "input": c["input"], "field": "weight", "new": value}], "reason": "sweep: weight low/mid/high"}
+    return None
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--target", default="")
     parser.add_argument("--set", default="", help="tune a whole level set without a fixed target: kept when the set has more wins, then more kills, then less total time; the prompt shows the worst level")
     parser.add_argument("--guards", default="1,2")
     parser.add_argument("--iterations", type=int, default=6)
-    parser.add_argument("--lane", default="rtx", choices=["rtx", "haiku", "relay", "amd"])
+    parser.add_argument("--lane", default="rtx", choices=["rtx", "haiku", "relay", "amd", "sweep"])
     parser.add_argument("--more", action="store_true", help="fill the prompt with more evidence: longer history, longer logs, the trace before each death")
     parser.add_argument("--ctx", type=int, default=32768)
     parser.add_argument("--lab", default="")
@@ -319,7 +339,8 @@ def main():
         args.faster = True
         GOAL = (f"GOAL: the whole level set {','.join(levels)}. A change is KEPT when the set gets more wins, then more kills, then a lower TOTAL game time, "
                 "and no level loses its win. The target below is just the worst level of the set right now; a change may help it or speed up many levels at once. "
-                "Level 10 should be won in 60 s or less." + chr(10))
+                "Level 10 should be won in 60 s or less." + chr(10) +
+                "Method: go through the parameters one by one and try each at a LOW (0), MID (1.5) and HIGH (3) value, not tiny steps; a parameter that never changes any result can be left alone." + chr(10))
         if "--mortal" in LAB.game_args:
             GOAL += ("In this lab the bot is NOT invulnerable and has no time limit: LOST means it was killed (or its base fell). "
                      "Staying alive matters as much as killing: dodging, keeping distance, using the shield ability at the right moment, not driving into fire." + chr(10))
@@ -338,7 +359,13 @@ def main():
             args.target = worst(results)
             guards = [k for k in levels if k != args.target]
             print(f"  focus: level {args.target} ({brief(results[args.target])}); set total {-score_set(results)[2]} s, {score_set(results)[0]}/{len(levels)} won", flush=True)
-        proposal, tokens = ask(build_prompt(args.target, guards, results, history, i + 1, args.iterations), lane, args.ctx, f"it{i}", args.think)
+        if lane == "sweep":
+            proposal, tokens = next_sweep(history), 0
+            if not proposal:
+                print("sweep finished: every weight and bias was tried at low, mid and high", flush=True)
+                break
+        else:
+            proposal, tokens = ask(build_prompt(args.target, guards, results, history, i + 1, args.iterations), lane, args.ctx, f"it{i}", args.think)
         print(f"[{i + 1}] {lane}: prompt {tokens} tokens", flush=True)
         if not proposal or "file" not in proposal:
             misses += 1
