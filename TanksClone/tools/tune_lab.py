@@ -29,7 +29,12 @@ class Lab:
         self.cwd = self.root if name else ROOT
         settings = self.root / "lab.json"
         # Extra game switches of this lab, e.g. ["--mortal", "--no-time-limit"] for a bot that can die and has no time limit.
-        self.game_args = json.loads(settings.read_text(encoding="utf-8")).get("game_args", []) if name and settings.exists() else []
+        config = json.loads(settings.read_text(encoding="utf-8")) if name and settings.exists() else {}
+        self.game_args = config.get("game_args", [])
+        # "enemy" labs tune an ENEMY tank brain against a fixed player bot: the tables of the lab are composed into this preset file.
+        self.objective = config.get("objective", "player")
+        self.compose_preset = config.get("compose_preset", "")
+        self.player_ai = self.root / "player_ai"
 
 
 def create(name, *game_args):
@@ -37,12 +42,33 @@ def create(name, *game_args):
     if lab.root.exists():
         sys.exit(f"lab {name} already exists")
     lab.root.mkdir(parents=True)
-    shutil.copytree(SOURCE_GAME, lab.game, ignore=shutil.ignore_patterns("bot_*", "crashes", "active_test.txt"))
+    shutil.copytree(SOURCE_GAME, lab.game, ignore=shutil.ignore_patterns("bot_2*", "crashes", "active_test.txt"))
     shutil.copytree(SOURCE_AI, lab.ai)
     if game_args:
         (lab.root / "lab.json").write_text(json.dumps({"game_args": list(game_args)}, indent=1), encoding="utf-8")
     lab.log.write_text(f"# Tuning log of lab {name}\n\n", encoding="utf-8")
     print("created", lab.root)
+
+
+PRESET_KEYS = {"player_bot_utility.json": "utility", "player_bot_move.json": "move", "player_bot_ability.json": "ability", "player_bot_weapon.json": "weapon",
+               "player_bot_escape.json": "escape", "player_bot_target.json": "target", "player_bot_pickup.json": "pickup"}
+
+
+def create_enemy(name, player_tables, enemy_type="Basic"):
+    """A lab that tunes the ENEMY: enemy_type tanks are driven by a bot preset (the lab's ai/ tables), the player bot plays with the fixed tables in player_ai/ (a folder of player_bot_*.json)."""
+    create(name, "--mortal", "--no-time-limit")
+    lab = Lab(name)
+    shutil.copytree(player_tables, lab.player_ai)
+    preset_name = "bot_shield_tank.json"  # an existing registered preset id; the lab's copy of the file is replaced by the composed tables
+    preset = json.loads((lab.game / "Resources/configs/balance/ai" / preset_name).read_text(encoding="utf-8"))
+    for file, key in PRESET_KEYS.items():
+        (lab.ai / file).write_text(json.dumps(preset.get(key, {"actions": []}), indent="\t") + "\n", encoding="utf-8")
+    tank = lab.game / "Resources/configs/objects/movables/tanks/enemies" / f"{enemy_type}.json"
+    text = tank.read_text(encoding="utf-8")
+    text = text.replace('"ai": "Wander"', '"ai": "Bot", "bot_preset": "cfg.ai.bot_shield_tank"').replace('"ai": "Hunter"', '"ai": "Bot", "bot_preset": "cfg.ai.bot_shield_tank"')
+    tank.write_text(text, encoding="utf-8")
+    (lab.root / "lab.json").write_text(json.dumps({"game_args": ["--mortal", "--no-time-limit"], "objective": "enemy", "compose_preset": preset_name}, indent=1), encoding="utf-8")
+    print("enemy lab", name, ": tanks of type", enemy_type, "are bot driven; tune with --lab", name)
 
 
 def merge(name):
@@ -53,4 +79,4 @@ def merge(name):
 
 
 if __name__ == "__main__":
-    {"create": create, "merge": merge}[sys.argv[1]](*sys.argv[2:])
+    {"create": create, "merge": merge, "create_enemy": create_enemy}[sys.argv[1]](*sys.argv[2:])

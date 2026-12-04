@@ -31,6 +31,17 @@ def sync_tables(lab):
     """The game reads Resources from a copy next to the exe: copy the AI tables there, or edits would not be seen."""
     source = lab.ai
     target = lab.game / "Resources/configs/balance/ai"
+    if lab.compose_preset:
+        # An enemy lab: the player bot keeps its fixed tables, the lab's tables become the enemy brain preset.
+        from tune_lab import PRESET_KEYS
+        for path in lab.player_ai.glob("*.json"):
+            shutil.copyfile(path, target / path.name)
+        preset = json.loads((target / lab.compose_preset).read_text(encoding="utf-8"))
+        for file, key in PRESET_KEYS.items():
+            if (source / file).exists():
+                preset[key] = json.loads((source / file).read_text(encoding="utf-8"))
+        (target / lab.compose_preset).write_text(json.dumps(preset, indent="\t") + "\n", encoding="utf-8")
+        return
     for path in source.glob("*.json"):
         shutil.copyfile(path, target / path.name)
 

@@ -26,6 +26,7 @@ AI = ROOT / "Resources/configs/balance/ai"  # catalog only; the tables come from
 LAB_NAME = ""
 GOAL = ""
 MORE = False
+ENEMY = False
 LAB = Lab("")
 TABLES = ["player_bot_move.json", "player_bot_utility.json", "player_bot_target.json", "player_bot_escape.json", "player_bot_pickup.json", "player_bot_ability.json"]
 LOCAL = Path.home() / ".claude/skills/local-worker/local.ps1"
@@ -59,19 +60,28 @@ def run_levels(levels):
 
 
 def score(run):
-    """Higher is better: a win, then more kills, then less time."""
+    """Higher is better: a win, then more kills, then less time. In an enemy lab a LOST player is the win: the enemy kills it, with few player kills, fast."""
+    if ENEMY:
+        lost = run.get("outcome") == "LOST"
+        return (1 if lost else 0, -run.get("kills", 0), -run.get("game_seconds", 0) if lost else 0)
     won = run.get("outcome") == "WON"
     return (1 if won else 0, run.get("kills", 0), -run.get("game_seconds", 0) if won else 0)
 
 
 def score_set(results):
     """Whole set: more wins, then more kills, then less total time over the won levels."""
+    if ENEMY:
+        lost = [r for r in results.values() if r.get("outcome") == "LOST"]
+        return (len(lost), -sum(r.get("kills", 0) for r in results.values() if r.get("outcome") != "LOST"), -sum(r.get("game_seconds", 0) for r in lost))
     won = [r for r in results.values() if r.get("outcome") == "WON"]
     return (len(won), sum(r.get("kills", 0) for r in results.values() if r.get("outcome") != "WON"), -sum(r.get("game_seconds", 0) for r in won))
 
 
 def worst(results):
     """The level the model should look at: a level not won (fewest kills share), else the slowest win."""
+    if ENEMY:
+        # the level where the enemy does worst: the player won it, else the one where the player killed most
+        return max(results, key=lambda k: (results[k].get("outcome") != "LOST", results[k].get("kills", 0) / max(1, results[k].get("total", 1))))
     lost = [k for k, r in results.items() if r.get("outcome") != "WON"]
     if lost:
         return min(lost, key=lambda k: results[k].get("kills", 0) / max(1, results[k].get("total", 1)))
@@ -172,6 +182,8 @@ def trace_tail(results, rows=30):
 def build_prompt(target, guards, results, history, number=1, total=1):
     rules = (ROOT / "docs/AI_TUNING.md").read_text(encoding="utf-8").split("## The trace")[0]
     manual = (ROOT / "docs/AI_BOT_MANUAL.md").read_text(encoding="utf-8")
+    if ENEMY:
+        manual += chr(10) + "NOTE: in this lab the tables drive an ENEMY tank; the HIT and DEATH lines are about the PLAYER bot being hit: they show what worked for the enemy (hits on the player are good)." + chr(10)
     catalog = json.loads((AI / "utility_catalog.json").read_text(encoding="utf-8"))
     tables = ""
     for name, table in read_tables().items():
@@ -341,9 +353,10 @@ def main():
     parser.add_argument("--until", default="", help="stop when all these levels are won (the early introduction levels): time to fine tune by hand")
     parser.add_argument("--think", action="store_true", help="thinking mode of the 8B model (slower, better reasoning)")
     args = parser.parse_args()
-    global LAB, LAB_NAME, GOAL, MORE
+    global LAB, LAB_NAME, GOAL, MORE, ENEMY
     MORE = args.more
     LAB_NAME, LAB = args.lab, Lab(args.lab)
+    ENEMY = LAB.objective == "enemy"
     guards = [g for g in args.guards.split(",") if g]
     levels = [args.target] + guards
     if args.set:
@@ -356,6 +369,11 @@ def main():
         if "--mortal" in LAB.game_args:
             GOAL += ("In this lab the bot is NOT invulnerable and has no time limit: LOST means it was killed (or its base fell). "
                      "Staying alive matters as much as killing: dodging, keeping distance, using the shield ability at the right moment, not driving into fire." + chr(10))
+    if ENEMY:
+        GOAL = ("GOAL: you tune the brain of an ENEMY tank (health 6, slow, ranged) that fights a FIXED player bot. A change is KEPT when the enemy wins more: "
+                "the player is destroyed on more levels, then the player kills fewer enemies, then the player dies sooner. In the results below WON = the player won (bad for you), LOST = the player was killed (good). "
+                "The tables below are the ENEMY's: move, fire, ability, target, escape. Make it hunt the player, hold its shots, take cover and dodge, finish a weakened player, fight as a pack. "
+                "The player has no invulnerability and no time limit. The enemy is NOT cheating: only these tables change." + chr(10))
     history = json.loads(LAB.history.read_text()) if LAB.history.exists() else []
     results = run_levels(levels)
     print("start:", {k: brief(v) for k, v in results.items()}, flush=True)
