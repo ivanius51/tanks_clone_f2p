@@ -51,6 +51,8 @@ public:
 	void Update(float InDelta);
 	bool HasUsedFreeWeapon() const;
 	int GetShotsFired() const { return ShotsFired; }
+	int GetDamageTaken() const { return DamageTaken; }
+	int GetHitsTaken() const { return HitsTaken; }
 	ECommandType GetLastMove() const;
 	const PlayerBotSettings& GetSettings() const;
 	void SetSettings(const PlayerBotSettings& InSettings);
@@ -155,6 +157,8 @@ private:
 	Vehicle* Driven = nullptr;
 	Situation Danger;
 	int LastHealth = -1;
+	int DamageTaken = 0;
+	int HitsTaken = 0;
 	bool bDeathReported = false;
 	std::string LastDamage;
 };

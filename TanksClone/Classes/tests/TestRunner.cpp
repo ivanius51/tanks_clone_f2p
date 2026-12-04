@@ -863,6 +863,10 @@ namespace tests
 				const std::string Line = cocos2d::StringUtils::format("%s in %.0f s: killed %d/%d, %d enemies appeared, wave %d/%d, drops %d (picked %d)",
 					Outcome, InScene->GetElapsed(), CurrentSession.Kills, CurrentSession.TotalEnemies, CurrentSpawned, CurrentSession.WaveNumber, CurrentSession.WaveCount, CurrentSession.Drops, CurrentSession.DropsPicked);
 				Result.Notes.PushBack(Line);
+				if (InScene->GetBot())
+				{
+					Result.Notes.PushBack(cocos2d::StringUtils::format("player took %d damage in %d hits", InScene->GetBot()->GetDamageTaken(), InScene->GetBot()->GetHitsTaken()));
+				}
 				if (InScene->GetBot() && CurrentSession.Kills > 0)
 				{
 					Result.Notes.PushBack(cocos2d::StringUtils::format("bot fired %d shots, %.1f per kill", InScene->GetBot()->GetShotsFired(), static_cast<float>(InScene->GetBot()->GetShotsFired()) / CurrentSession.Kills));

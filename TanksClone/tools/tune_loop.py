@@ -63,7 +63,7 @@ def score(run):
     """Higher is better: a win, then more kills, then less time. In an enemy lab a LOST player is the win: the enemy kills it, with few player kills, fast."""
     if ENEMY:
         lost = run.get("outcome") == "LOST"
-        return (1 if lost else 0, -run.get("kills", 0), -run.get("game_seconds", 0) if lost else 0)
+        return (1 if lost else 0, run.get("player_damage", 0), -run.get("kills", 0), -run.get("game_seconds", 0) if lost else 0)
     won = run.get("outcome") == "WON"
     return (1 if won else 0, run.get("kills", 0), -run.get("game_seconds", 0) if won else 0)
 
@@ -72,7 +72,7 @@ def score_set(results):
     """Whole set: more wins, then more kills, then less total time over the won levels."""
     if ENEMY:
         lost = [r for r in results.values() if r.get("outcome") == "LOST"]
-        return (len(lost), -sum(r.get("kills", 0) for r in results.values() if r.get("outcome") != "LOST"), -sum(r.get("game_seconds", 0) for r in lost))
+        return (len(lost), sum(r.get("player_damage", 0) for r in results.values()), -sum(r.get("kills", 0) for r in results.values() if r.get("outcome") != "LOST"), -sum(r.get("game_seconds", 0) for r in lost))
     won = [r for r in results.values() if r.get("outcome") == "WON"]
     return (len(won), sum(r.get("kills", 0) for r in results.values() if r.get("outcome") != "WON"), -sum(r.get("game_seconds", 0) for r in won))
 
@@ -90,6 +90,8 @@ def worst(results):
 
 def brief(run):
     text = f'{run.get("outcome")} {run.get("kills")}/{run.get("total")} in {run.get("game_seconds")} s'
+    if ENEMY:
+        text += f', player took {run.get("player_damage", 0)} damage in {run.get("player_hits", 0)} hits'
     return text
 
 

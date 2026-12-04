@@ -24,6 +24,7 @@ from tune_lab import Lab
 ROOT = Path(__file__).resolve().parent.parent
 RESULT = re.compile(r"\[(PASS|FAIL)\] (Level [^\n]*)")
 OUTCOME = re.compile(r"(WON|LOST|TIMEOUT) in (\d+) s: killed (\d+)/(\d+)")
+DAMAGE = re.compile(r"player took (\d+) damage in (\d+) hits")
 SHOTS = re.compile(r"bot fired (\d+) shots, ([\d.]+) per kill")
 
 
@@ -65,6 +66,9 @@ def run_level(lab, level, bot, speed, max_time, workdir=None):
     match = OUTCOME.search(out)
     if match:
         result.update(outcome=match.group(1), game_seconds=int(match.group(2)), kills=int(match.group(3)), total=int(match.group(4)))
+    damage = DAMAGE.search(out)
+    if damage:
+        result.update(player_damage=int(damage.group(1)), player_hits=int(damage.group(2)))
     shots = SHOTS.search(out)
     if shots:
         result.update(shots=int(shots.group(1)), shots_per_kill=float(shots.group(2)))

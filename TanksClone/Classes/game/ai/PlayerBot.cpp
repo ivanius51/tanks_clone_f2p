@@ -242,6 +242,8 @@ void PlayerBot::UpdateSituation(const Vehicle& InPlayer, const float InDelta)
 	if (LastHealth >= 0 && InPlayer.GetHealth() < LastHealth && InPlayer.GetMaxHealth() > 0)
 	{
 		Now.HpLost = std::min(1.0f, Now.HpLost + static_cast<float>(LastHealth - InPlayer.GetHealth()) / InPlayer.GetMaxHealth());
+		DamageTaken += LastHealth - InPlayer.GetHealth();
+		++HitsTaken;
 		char Text[200];
 		std::snprintf(Text, sizeof(Text), "HIT: health %d -> %d of %d, %d enemies within %.0f tiles (nearest %.1f), bullet threat %s, exposed %s, move %s, decision %s",
 			LastHealth, InPlayer.GetHealth(), InPlayer.GetMaxHealth(), static_cast<int>(Now.EnemiesNear), DangerTiles, Now.NearestTiles, Danger.Threat > 0.0f ? "yes" : "no", Now.Exposed > 0.0f ? "yes" : "no", MoveName(LastMove), MoveDecision.c_str());
