@@ -41,6 +41,7 @@ private:
 	void Hit(PhysicsObject* InTarget, const cocos2d::Vec2& InDirection);
 	cocos2d::Vec2 GetImpactPoint(const cocos2d::Vec2& InDirection) const;
 	bool ChipWalls(const cocos2d::Vec2& InDirection);
+	void UpdateMine(const cocos2d::Vec2& InDirection);
 	void UpdateLob(float InDelta, const cocos2d::Vec2& InDirection);
 	bool ResolveClashes(const cocos2d::Vec2& InStart, const cocos2d::Vec2& InEnd, const cocos2d::Vec2& InHalf);
 	void Land(const cocos2d::Vec2& InDirection);
@@ -48,7 +49,7 @@ private:
 	float MoveSpeed = 500.0f;
 	bool bExplodesOnHit = false;
 	float ChipWidth = 64.0f;
-	int ChipDepth = 2;
+	float ChipDepth = 2.0f;
 	int ChipDamage = 2;
 	bool bBreaksStone = false;
 	float Range = 0.0f;

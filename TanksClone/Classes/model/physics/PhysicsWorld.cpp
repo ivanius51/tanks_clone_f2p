@@ -280,7 +280,7 @@ bool PhysicsWorld::SweepBody(const BodyId InBody, const Vec2f& InStart, const Ve
 	return Found->Grid ? Found->Grid->SweepHit(GetBox(*Found), InStart, InEnd, InHalf, OutTime) : collision::SweepBox(GetBox(*Found), InStart, InEnd, InHalf, OutTime);
 }
 
-GridCarveResult PhysicsWorld::Carve(const BodyId InBody, const RectF& InArea, const HitSide InSide, const int InDepthQuarters, const int InDamage)
+GridCarveResult PhysicsWorld::Carve(const BodyId InBody, const RectF& InArea, const HitSide InSide, const float InDepthQuarters, const int InDamage)
 {
 	GridCarveResult Result;
 	Body* const Found = Find(InBody);

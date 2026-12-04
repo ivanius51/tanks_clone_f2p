@@ -10,6 +10,7 @@
 #include "game/ObjectsFactory.h"
 #include "game/components/Buff.h"
 #include "game/components/Weapon.h"
+#include "game/objects/Bullet.h"
 #include "game/objects/Vehicle.h"
 #include "model/combat/ChargeState.h"
 #include "model/ai/CloakCycle.h"
@@ -379,6 +380,8 @@ namespace
 	class LayMineAbility : public Ability
 	{
 	public:
+		static constexpr float MineSpacing = 96.0f;
+
 		void Configure(const AbilityDef& InDef) override
 		{
 			Mine.Id = FPersistentString{ "laid_mine" };
@@ -400,7 +403,18 @@ namespace
 
 		bool Activate(Vehicle& InOwner) override
 		{
-			return !Mine.BulletConfig.IsEmpty() && InOwner.FireExtra(Mine);
+			if (Mine.BulletConfig.IsEmpty())
+			{
+				return false;
+			}
+			// No second mine on top of an earlier one: the layer waits until it has driven on.
+			const cocos2d::Vec2 Behind = view::cocos::ToCocos(InOwner.GetPosition() - InOwner.GetDirection() * (TileSize * 0.21f));
+			bool bCrowded = false;
+			GameContext::Get<ObjectsFactory>().ForEachObject<Bullet>([&](Bullet& InBullet)
+				{
+				bCrowded = bCrowded || (!InBullet.IsDestroying() && InBullet.GetVelocity().isZero()
+					&& view::cocos::ToCocos(InBullet.GetPosition()).distance(Behind) < MineSpacing); });
+			return !bCrowded && InOwner.FireExtra(Mine);
 		}
 
 		float GetReadiness() const override
