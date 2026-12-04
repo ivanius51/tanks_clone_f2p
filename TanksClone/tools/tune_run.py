@@ -43,7 +43,7 @@ def run_level(lab, level, bot, speed, max_time, workdir=None):
         number = int(level)  # the campaign order: 1-7 hand made, 8-23 generated (gen_01..)
         pattern = f"campaign/level_{number}.json" if number <= 7 else f"generated/gen_{number - 7:02d}.json"
     before = set(glob.glob(str(workdir / "bot_*")))
-    args = [str(lab.exe), "--test=campaign", f"--test-only={pattern}", "--background", "--headless-visuals", f"--test-speed={speed}", f"--max-time={max_time}"]
+    args = [str(lab.exe), "--test=campaign", f"--test-only={pattern}", "--background", "--headless-visuals", f"--test-speed={speed}", "--steps-per-frame=8", f"--max-time={max_time}"]
     args += lab.game_args
     if bot != "smart":
         args.append(f"--bot={bot}")

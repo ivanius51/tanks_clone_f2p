@@ -12,6 +12,8 @@ namespace game::view::cocos
 class CocosClockDriver
 {
 public:
+	/** Tests that must replay exactly: the managers' tick has no wall-clock budget, so queued work finishes on the same step every run. */
+	static inline bool bUnlimitedBudget = false;
 	CocosClockDriver();
 	~CocosClockDriver();
 	CocosClockDriver(const CocosClockDriver&) = delete;

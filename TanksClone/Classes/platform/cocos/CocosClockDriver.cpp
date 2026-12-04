@@ -32,7 +32,7 @@ void CocosClockDriver::update(const float InDelta)
 		TickBudget = std::chrono::microseconds(static_cast<long long>(std::max(0.5f, BudgetMilliseconds) * 1000.0f));
 		bBudgetRead = true;
 	}
-	GameContext::Get().Tick(InDelta * 1000.0f, TickBudget);
+	GameContext::Get().Tick(InDelta * 1000.0f, bUnlimitedBudget ? std::chrono::microseconds::max() : TickBudget);
 }
 
 } // namespace game::view::cocos

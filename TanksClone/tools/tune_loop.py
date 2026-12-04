@@ -395,6 +395,14 @@ def main():
         guards_ok = all(score(new[g])[:2] >= score(results[g])[:2] for g in guards)
         if args.set:
             better, guards_ok = score_set(new) > score_set(results), all(score(new[g])[0] >= score(results[g])[0] for g in levels)
+        if better and guards_ok and args.set:
+            # Some levels still play out differently from run to run: a change is kept only when a second run is better too.
+            again = run_levels(levels)
+            if not (score_set(again) > score_set(results)):
+                better = False
+                print("  second run did not confirm the gain", flush=True)
+            else:
+                new = again
         effect = "; ".join(f"L{k}: {brief(results[k])} -> {brief(new[k])}" for k in levels)
         if better and guards_ok:
             results = new

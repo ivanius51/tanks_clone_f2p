@@ -45,6 +45,7 @@
 #include "tests/framework/EngineSandbox.h"
 #include "tests/framework/TestFramework.h"
 #include "tests/TestSelection.h"
+#include "platform/cocos/CocosClockDriver.h"
 #include "tests/UnitTests.h"
 #include "templates/TContainers.h"
 
@@ -704,12 +705,16 @@ namespace tests
 			}
 			Scheduler->setTimeScale(1.0f);
 			const bool bFast = GState.FastSpeed > 0.0f;
-			const int StepLimit = bFast ? std::max(1, static_cast<int>(GState.FastSpeed * cocos2d::Director::getInstance()->getDeltaTime() / FixedStep + 0.5f)) : MaxStepsPerFrame;
+			// "--steps-per-frame=N": exactly N fixed steps per drawn frame, whatever the machine does: the per-frame work of the engine
+			// (deferred removals, actions) then falls on the same step every run, so a level plays out identically.
+			static const int ExactSteps = std::atoi(ReadArgumentValue("--steps-per-frame=").c_str());
+			view::cocos::CocosClockDriver::bUnlimitedBudget = ExactSteps > 0;
+			const int StepLimit = ExactSteps > 0 ? ExactSteps : bFast ? std::max(1, static_cast<int>(GState.FastSpeed * cocos2d::Director::getInstance()->getDeltaTime() / FixedStep + 0.5f)) : MaxStepsPerFrame;
 			const auto Budget = bFast ? 4 * StepBudget : StepBudget;
 			for (int Index = 0; Index < StepLimit && GState.Stepper && !GState.bSimBenchPending; ++Index)
 			{
 				Scheduler->update(FixedStep);
-				if (std::chrono::steady_clock::now() - Start > Budget)
+				if (ExactSteps <= 0 && std::chrono::steady_clock::now() - Start > Budget)
 				{
 					break;
 				}
