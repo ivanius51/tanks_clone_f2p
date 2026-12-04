@@ -262,11 +262,29 @@ def parse(text):
         return None
 
 
+def fix_file(proposal):
+    """A small model sometimes writes the level (level_12) or a table name without .json into "file": find the table by its name or by the action the edit names."""
+    name = str(proposal.get("file", ""))
+    if name in TABLES:
+        return
+    for table in TABLES:
+        if table == name + ".json" or table.replace(".json", "") == name:
+            proposal["file"] = table
+            return
+    wanted = {e.get("action") for e in proposal.get("edits", []) if isinstance(e, dict)}
+    for table in TABLES:
+        ids = {a.get("id") for a in json.loads((LAB.ai / table).read_text(encoding="utf-8")).get("actions", [])}
+        if wanted and wanted <= ids:
+            proposal["file"] = table
+            return
+
+
 def apply(proposal):
     """Applies the edits; returns (applied edits, problems). The file is backed up by the caller."""
-    path = LAB.ai / proposal["file"]
+    fix_file(proposal)
     if proposal.get("file") not in TABLES:
-        return [], [f'unknown file {proposal.get("file")}']
+        return [], [f'unknown file {proposal.get("file")}: it must be one of {", ".join(TABLES)}']
+    path = LAB.ai / proposal["file"]
     data = json.loads(path.read_text(encoding="utf-8"))
     applied, problems = [], []
     for e in proposal.get("edits", [])[:3]:
@@ -410,6 +428,7 @@ def main():
             history.append({"edits": "(no usable answer)", "model": lane, "verdict": "undone", "effect": "the answer was not the JSON object"})
             print("  no usable answer", flush=True)
             continue
+        fix_file(proposal)
         path = LAB.ai / proposal["file"] if proposal.get("file") in TABLES else None
         backup = path.read_text(encoding="utf-8") if path else None
         applied, problems = apply(proposal)
