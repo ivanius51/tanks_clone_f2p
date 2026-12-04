@@ -312,10 +312,13 @@ def apply(proposal):
 def snapshot(results, applied):
     """Every kept change is saved as its own folder (tables + score), so the best try can be picked later and nothing is lost."""
     import shutil
-    wins, kills, neg_seconds = score_set(results)
+    score = score_set(results)
     root = LAB.root / "best"
     number = len(list(root.glob("*"))) + 1 if root.exists() else 1
-    folder = root / f"{number:03d}_{wins}won_{kills}kills_{-neg_seconds}s"
+    if ENEMY:
+        folder = root / f"{number:03d}_{score[0]}enemywins_{score[1]}damage_{-score[3]}s"
+    else:
+        folder = root / f"{number:03d}_{score[0]}won_{score[1]}kills_{-score[2]}s"
     shutil.copytree(LAB.ai, folder / "ai", ignore=shutil.ignore_patterns("*.bak"))
     (folder / "score.txt").write_text(f"change: {applied}" + chr(10) + chr(10).join(f"level {k}: {brief(v)}" for k, v in results.items()) + chr(10), encoding="utf-8")
 

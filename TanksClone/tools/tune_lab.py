@@ -30,7 +30,7 @@ class Lab:
         self.cwd = self.root if name else ROOT
         settings = self.root / "lab.json"
         # Extra game switches of this lab, e.g. ["--mortal", "--no-time-limit"] for a bot that can die and has no time limit.
-        config = json.loads(settings.read_text(encoding="utf-8")) if name and settings.exists() else {}
+        config = json.loads(settings.read_text(encoding="utf-8-sig")) if name and settings.exists() else {}
         self.game_args = config.get("game_args", [])
         # "enemy" labs tune an ENEMY tank brain against a fixed player bot: the tables of the lab are composed into this preset file.
         self.objective = config.get("objective", "player")

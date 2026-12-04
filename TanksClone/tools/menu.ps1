@@ -110,6 +110,22 @@ $categories = @(
 		)
 	}
 	@{
+		Key = '7'; Name = 'Bot scenarios and labs'; Desc = 'play levels with the bot (window or background, fair or invulnerable), table sweeps, enemy tuning'
+		Items = @(
+			@{ Key = '1'; Title = 'Visible levels, fair player'; Desc = 'a window per level at x2, no invulnerability, no time limit; result lines at the end.'; Action = {
+				$levels = (Ask 'Levels' '1,2,3,4,5,6') -split ',' | ForEach-Object { [int]$_ }; $lab = Ask 'Lab (empty = project build)' ''; & "$tools\bot_scenarios.ps1" -Action Visible -Levels $levels -Lab $lab } }
+			@{ Key = '2'; Title = 'Visible levels, invulnerable'; Desc = 'the same with the invulnerable bot (to see level bugs, not bot skill).'; Action = {
+				$levels = (Ask 'Levels' '1,2,3') -split ',' | ForEach-Object { [int]$_ }; $lab = Ask 'Lab (empty = project build)' ''; & "$tools\bot_scenarios.ps1" -Action Visible -Levels $levels -Lab $lab -Invulnerable } }
+			@{ Key = '3'; Title = 'Background levels, fixed steps'; Desc = 'no window, fixed steps per frame (repeatable); several games at once. Prints a JSON result.'; Action = {
+				$levels = (Ask 'Levels' '1,2,3,4,5,6') -split ',' | ForEach-Object { [int]$_ }; $lab = Ask 'Lab (empty = project tables)' 'mortal3'; $jobs = [int](Ask 'Games at once' '4'); $gpu = Ask 'GPU (igpu, rtx or empty)' 'igpu'; & "$tools\bot_scenarios.ps1" -Action Background -Levels $levels -Lab $lab -Jobs $jobs -Gpu $gpu } }
+			@{ Key = '4'; Title = 'Table sweep (player)'; Desc = 'every weight and bias at low/mid/high, no model; keeps what wins more levels. Hours.'; Action = {
+				$lab = Ask 'Lab' 'mortal3'; & "$tools\bot_scenarios.ps1" -Action Sweep -Lab $lab -Levels 1,2,3,4,5,6,7,8,9,10,12,19,20 -Jobs 8 } }
+			@{ Key = '5'; Title = 'Enemy sweep'; Desc = 'tunes the enemy brain on level 1 against the fixed player bot; score = player damage first.'; Action = { & "$tools\bot_scenarios.ps1" -Action EnemySweep } }
+			@{ Key = '6'; Title = 'Lab status'; Desc = 'best snapshots and the last lines of the lab log. Read-only.'; Action = { & "$tools\bot_scenarios.ps1" -Action Status -Lab (Ask 'Lab' 'mortal3') } }
+			@{ Key = '7'; Title = 'Stop tuning and games'; Desc = 'kills every tune loop, night script and running game.'; Action = { if (Confirm-Action 'Stop all tuning loops and games?') { & "$tools\bot_scenarios.ps1" -Action Stop } } }
+		)
+	}
+	@{
 		Key = '6'; Name = 'History and docs'; Desc = 'screenshots and clips for docs\history, the tools guide'
 		Items = @(
 			@{ Key = '1'; Title = 'Screenshots for a history entry'; Desc = 'plays every screen and level in the Test build and saves PNGs. A few minutes; leave the window alone.'; Action = {
