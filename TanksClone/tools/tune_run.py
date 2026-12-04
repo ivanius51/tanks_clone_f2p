@@ -94,6 +94,7 @@ def main():
     args = parser.parse_args()
     lab = Lab(args.lab)
     sync_tables(lab)
+    lab.apply_gpu()
     jobs = [x.strip() for x in args.levels.split(",") if x.strip() for _ in range(args.repeat)]
     if args.jobs > 1:
         from concurrent.futures import ThreadPoolExecutor

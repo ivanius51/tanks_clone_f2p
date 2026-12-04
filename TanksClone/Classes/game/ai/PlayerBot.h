@@ -134,6 +134,7 @@ private:
 	ECommandType LastMove = ECommandType::Undefined;
 	DebugInfo Debug;
 	float StillSeconds = 0.0f;
+	float StandSeconds = 0.0f;
 	model::Vec2f LastPosition;
 	float Clock = 0.0f;
 	bool bFollowingPath = false;

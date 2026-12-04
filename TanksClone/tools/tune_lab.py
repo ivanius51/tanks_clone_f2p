@@ -6,6 +6,7 @@ Usage: python tools/tune_lab.py create <name> [game switches...]   (copies the b
 Pass --lab <name> to tune_run.py and tune_loop.py. Without --lab they work on the shared project tables as before.
 """
 import json
+import os
 import shutil
 import sys
 from pathlib import Path
@@ -35,6 +36,17 @@ class Lab:
         self.objective = config.get("objective", "player")
         self.compose_preset = config.get("compose_preset", "")
         self.player_ai = self.root / "player_ai"
+        # "igpu" runs the game on the integrated GPU (keeps the RTX free for the local model), "rtx" on the discrete one, "" leaves Windows to choose.
+        self.gpu = os.environ.get("TUNE_GPU") or config.get("gpu", "")
+
+    def apply_gpu(self):
+        """Windows per-app graphics preference (the same switch as Settings > Graphics): 1 = power saving (iGPU), 2 = high performance."""
+        value = {"igpu": 1, "rtx": 2}.get(self.gpu)
+        if value is None or sys.platform != "win32":
+            return
+        import winreg
+        with winreg.CreateKey(winreg.HKEY_CURRENT_USER, r"Software\Microsoft\DirectX\UserGpuPreferences") as key:
+            winreg.SetValueEx(key, str(self.exe.resolve()), 0, winreg.REG_SZ, f"GpuPreference={value};")
 
 
 def create(name, *game_args):

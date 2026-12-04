@@ -134,6 +134,7 @@ void PlayerBot::Update(const float InDelta)
 	ChooseWeapon(*Player);
 	const model::Vec2f Moved = Player->GetPosition() - LastPosition;
 	StillSeconds = (Moved.X * Moved.X + Moved.Y * Moved.Y < 1.0f && LastMove != ECommandType::Stop) ? StillSeconds + InDelta : 0.0f;
+	StandSeconds = Moved.X * Moved.X + Moved.Y * Moved.Y < 1.0f ? StandSeconds + InDelta : 0.0f;
 	LastPosition = Player->GetPosition();
 	if (Debug.bEnabled && StillSeconds > 1.0f && StillSeconds - InDelta <= 1.0f)
 	{
@@ -371,7 +372,9 @@ void PlayerBot::UpdateSimple(Vehicle& InPlayer, const float InDelta)
 
 void PlayerBot::FireAndUse(Vehicle& InPlayer, const float InDelta)
 {
-	WallWaitSeconds = InPlayer.IsBlocked() ? WallWaitSeconds + InDelta : 0.0f;
+	// Stopped in front of a wall (the move says "stop", the tank never counts as blocked): that is waiting for the wall too, or nothing would ever clear it.
+	const bool bWallAhead = InPlayer.IsBlocked() || AiQueries::FindBreakableAhead(InPlayer, TileSize * 1.5f);
+	WallWaitSeconds = InPlayer.IsBlocked() || (bWallAhead && StandSeconds > 0.0f) ? WallWaitSeconds + InDelta : 0.0f;
 	const Vehicle* const Enemy = AiQueries::FindNearestEnemy(InPlayer.GetPosition());
 	const model::Vec2f Delta = Enemy ? Enemy->GetPosition() - InPlayer.GetPosition() : model::Vec2f();
 	const model::Vec2f& Direction = InPlayer.GetDirection();
@@ -380,7 +383,7 @@ void PlayerBot::FireAndUse(Vehicle& InPlayer, const float InDelta)
 	const bool bInTheWay = Delta.Length() < TileSize * 2.0f && Lateral < TileSize * 0.6f;
 
 	model::UtilityInputs Inputs;
-	Inputs.Set("wall_ahead", InPlayer.IsBlocked() || AiQueries::FindBreakableAhead(InPlayer, TileSize * 1.5f) ? 1.0f : 0.0f);
+	Inputs.Set("wall_ahead", bWallAhead ? 1.0f : 0.0f);
 	Inputs.Set("not_shielded", AiQueries::IsShieldedAhead(InPlayer, TileSize * 2.0f) ? 0.0f : 1.0f);
 	Inputs.Set("enemy_tiles", Enemy ? Delta.Length() / TileSize : 99.0f);
 	Inputs.Set("blocked_seconds", WallWaitSeconds);
