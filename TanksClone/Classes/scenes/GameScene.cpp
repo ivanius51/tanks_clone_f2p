@@ -1251,9 +1251,17 @@ void GameScene::update(const float InDelta)
 		bPlayerHurt = bPlayerHurt || Player->GetHealth() < PlayerHealth;
 		PlayerHealth = Player->GetHealth();
 	}
+	// A level script that locks the player's input locks the bot too: it must not drive during a cutscene.
 	if (Bot)
 	{
-		Bot->Update(InDelta);
+		if (GameContext::Get<PlayerInputController>().IsLocked())
+		{
+			Bot->Halt();
+		}
+		else
+		{
+			Bot->Update(InDelta);
+		}
 	}
 	if (Spawner)
 	{

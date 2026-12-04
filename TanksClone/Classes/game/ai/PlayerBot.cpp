@@ -835,6 +835,16 @@ ECommandType PlayerBot::ChooseMoveTowards(const Vehicle& InPlayer, const model::
 			   : (InDelta.X > 0.0f ? ECommandType::MoveRight : ECommandType::MoveLeft);
 }
 
+void PlayerBot::Halt()
+{
+	Vehicle* const Player = Driven ? Driven : FindDrivablePlayer();
+	if (Player && !Player->IsDestroying() && LastMove != ECommandType::Stop)
+	{
+		GiveMove(*Player, ECommandType::Stop);
+	}
+	ThinkTimer = 0.0f;
+}
+
 void PlayerBot::GiveMove(Vehicle& InPlayer, const ECommandType InMove)
 {
 	LastMove = InMove;

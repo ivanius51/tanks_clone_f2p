@@ -49,6 +49,7 @@ public:
 	~PlayerBot();
 
 	void Update(float InDelta);
+	void Halt();
 	bool HasUsedFreeWeapon() const;
 	int GetShotsFired() const { return ShotsFired; }
 	int GetDamageTaken() const { return DamageTaken; }
