@@ -327,6 +327,7 @@ def main():
     parser.add_argument("--lab", default="")
     parser.add_argument("--fails", type=int, default=3, help="relay: 8B attempts without a kept change before Haiku gets one turn")
     parser.add_argument("--faster", action="store_true", help="keep going after a win: a faster win of the target counts as better")
+    parser.add_argument("--until", default="", help="stop when all these levels are won (the early introduction levels): time to fine tune by hand")
     parser.add_argument("--think", action="store_true", help="thinking mode of the 8B model (slower, better reasoning)")
     args = parser.parse_args()
     global LAB, LAB_NAME, GOAL, MORE
@@ -350,6 +351,9 @@ def main():
     misses = 0
     for i in range(args.iterations):
         lane = args.lane
+        if args.until and all(results.get(u, {}).get("outcome") == "WON" for u in args.until.split(",") if u in results):
+            print(f"until reached: levels {args.until} are all won; stop here for fine tuning", flush=True)
+            break
         if lane == "relay":
             lane = "haiku" if misses >= args.fails else "rtx"
         if not args.faster and results[args.target].get("outcome") == "WON" and all(results[g].get("outcome") == "WON" for g in guards):
