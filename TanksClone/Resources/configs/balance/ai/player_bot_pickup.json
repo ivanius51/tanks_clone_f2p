@@ -37,7 +37,7 @@
 					"curve": "inverse",
 					"min": 0,
 					"max": 15,
-					"weight": 1,
+					"weight": 3.0,
 					"gate": true
 				},
 				{

@@ -24,7 +24,7 @@
 				{
 					"input": "shielded",
 					"curve": "step",
-					"weight": 2
+					"weight": 0.0
 				},
 				{
 					"input": "following_path",
@@ -70,7 +70,7 @@
 				{
 					"input": "hold_break",
 					"curve": "step",
-					"weight": 0.5
+					"weight": 0.0
 				}
 			]
 		},
