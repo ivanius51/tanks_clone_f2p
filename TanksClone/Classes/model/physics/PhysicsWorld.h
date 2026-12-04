@@ -34,7 +34,7 @@ public:
 	const CellGrid* GetGrid(BodyId InBody) const override;
 	bool TestOverlap(BodyId InBody, const RectF& InArea) const override;
 	bool SweepBody(BodyId InBody, const Vec2f& InStart, const Vec2f& InEnd, const Vec2f& InHalf, float& OutTime) const override;
-	GridCarveResult Carve(BodyId InBody, const RectF& InArea, HitSide InSide, int InDepthQuarters, int InDamage) override;
+	GridCarveResult Carve(BodyId InBody, const RectF& InArea, HitSide InSide, float InDepthQuarters, int InDamage) override;
 	void Step(float InDeltaSeconds) override;
 	void DrainEvents(IPhysicsEventSink& InSink) override;
 

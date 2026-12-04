@@ -3,7 +3,7 @@
 	"node_type": "Sprite",
 	"shadow_caster": "mine",
 	"texture_path": "textures/props/mine.png",
-	"layer": "bullets",
+	"layer": "pickups",
 	"collision_width_tiles": 0.28125, "collision_height_tiles": 0.375,
 	"scale": 0.55,
 	"speed": 0,

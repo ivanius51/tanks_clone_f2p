@@ -54,7 +54,7 @@ public:
 	virtual bool SweepBody(BodyId InBody, const Vec2f& InStart, const Vec2f& InEnd, const Vec2f& InHalf, float& OutTime) const = 0;
 
 	/** Removes cells from a grid body where an impact came from, and queues a CarveEvent. */
-	virtual GridCarveResult Carve(BodyId InBody, const RectF& InArea, HitSide InSide, int InDepthQuarters, int InDamage) = 0;
+	virtual GridCarveResult Carve(BodyId InBody, const RectF& InArea, HitSide InSide, float InDepthQuarters, int InDamage) = 0;
 
 	/** Queues a contact the game found itself (a shell reaching a target), to be delivered with the other events. */
 	virtual void ReportContact(const ContactEvent& InEvent) = 0;

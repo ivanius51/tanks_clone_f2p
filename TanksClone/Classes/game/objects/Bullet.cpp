@@ -72,6 +72,7 @@ namespace
 	}
 
 	constexpr float FlightEpsilon = 0.01f;
+	constexpr float MineArmTime = 1.0f; // seconds before a mine can hurt its own side (the layer drives off it)
 
 	cocos2d::Rect BlastArea(const cocos2d::Vec2& InContact, const cocos2d::Vec2& InDirection, const float InWidth, const float InDepth)
 	{
@@ -131,7 +132,7 @@ void Bullet::Reinit()
 	MoveSpeed = 500.0f;
 	bExplodesOnHit = false;
 	ChipWidth = 64.0f;
-	ChipDepth = 2;
+	ChipDepth = 2.0f;
 	ChipDamage = 2;
 	bBreaksStone = false;
 	Range = 0.0f;
@@ -170,7 +171,7 @@ void Bullet::Configure(const model::JsonValue::Object& InData)
 	bClash = DataConverter::GetBool(InData, "bullet_clash", bClash);
 	ClashHealth = DataConverter::GetInt(InData, "bullet_health", ClashHealth);
 	ChipWidth = DataConverter::GetFloat(InData, "chip_width", ChipWidth);
-	ChipDepth = DataConverter::GetInt(InData, "chip_depth", ChipDepth);
+	ChipDepth = DataConverter::GetFloat(InData, "chip_depth", ChipDepth);
 	ChipDamage = DataConverter::GetInt(InData, "chip_damage", ChipDamage);
 	bBreaksStone = DataConverter::GetBool(InData, "breaks_stone", bBreaksStone);
 	Range = DataConverter::GetFloat(InData, "range_tiles", 0.0f) * TileSize;
@@ -237,6 +238,13 @@ void Bullet::Update(const float InDelta)
 	}
 	const cocos2d::Vec2 End = CurrentStart + CurrentDirection * (InDelta * MoveSpeed);
 
+	if (MoveSpeed <= 0.0f)
+	{
+		// A mine lies still, so nothing sweeps into it: look for a vehicle standing on it instead.
+		UpdateMine(CurrentDirection);
+		return;
+	}
+
 	// The bullet is swept along its path as a box, so a fast bullet cannot jump over a thin wall
 	// (or through a narrow part of a chipped one) between two frames.
 	const auto Self = GetCollisionRect();
@@ -278,6 +286,30 @@ void Bullet::Update(const float InDelta)
 	{
 		PlayEffect(FadeEffect, view::cocos::FromCocos(End));
 		Destroy();
+	}
+}
+
+void Bullet::UpdateMine(const cocos2d::Vec2& InDirection)
+{
+	const cocos2d::Vec2 Center = view::cocos::ToCocos(GetPosition());
+	const auto Self = GetCollisionRect();
+	const cocos2d::Vec2 Half(Self.Size.X / 2, Self.Size.Y / 2);
+	PhysicsManager& Physics = GameContext::Get<PhysicsManager>();
+	Physics.SyncBodies();
+	TArray<model::BodyId> Bodies;
+	Physics.GetWorld().SweepAll(model::Vec2f(Center.x, Center.y), model::Vec2f(Center.x, Center.y), model::Vec2f(Half.x, Half.y), [&](const model::BodyId InBody)
+		{
+		PhysicsObject* const Found = Physics.FindObject(InBody);
+		return Found && ObjectCast<Vehicle>(Found) && !Found->IsDestroying() && (Found->GetTeam() != GetTeam() || (bFriendlyFire && Age > MineArmTime)); }, Bodies);
+	for (const model::BodyId Body : Bodies)
+	{
+		if (PhysicsObject* const Victim = Physics.FindObject(Body))
+		{
+			ImpactPoint = Center;
+			FlightDirection = InDirection;
+			Hit(Victim, InDirection);
+			return;
+		}
 	}
 }
 

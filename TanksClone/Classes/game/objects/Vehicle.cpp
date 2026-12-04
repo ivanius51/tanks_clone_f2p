@@ -35,6 +35,7 @@ namespace game
 namespace
 {
 	constexpr float MuzzleDistance = TileSize * 0.6f;
+	constexpr float MineBackFraction = 0.35f; // a dropped mine lies this share of the muzzle distance behind the tank, near its centre
 	constexpr float RadiansToDegrees = 180.0f / 3.14159265358979323846f;
 	const char* const TurretLayerName = "turret";
 	const char* const TrackLayerNames[] = { "track_left", "track_right" };
@@ -355,7 +356,7 @@ bool Vehicle::SpawnVolley(const WeaponDef& InWeapon)
 {
 	RevealTimer = ConcealRevealTime;
 	const cocos2d::Vec2& CurrentDirection = view::cocos::ToCocos(GetDirection());
-	const float Side = InWeapon.bDropsBehind ? -1.0f : 1.0f;
+	const float Side = InWeapon.bDropsBehind ? -MineBackFraction : 1.0f;
 	const cocos2d::Vec2 Muzzle = view::cocos::ToCocos(GetPosition()) + CurrentDirection * (MuzzleDistance * Side);
 	const float Facing = std::atan2(CurrentDirection.x, CurrentDirection.y) * RadiansToDegrees;
 	const int Pellets = std::max(1, InWeapon.Pellets);

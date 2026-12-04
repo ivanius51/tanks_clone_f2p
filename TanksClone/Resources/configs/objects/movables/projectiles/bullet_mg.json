@@ -11,6 +11,6 @@
 	"range_tiles": 6,
 	"damage": 1, "bullet_health": 1,
 	"chip_width": 16,
-	"chip_depth": 1,
+	"chip_depth": 1.5,
 	"chip_damage": 1
 }

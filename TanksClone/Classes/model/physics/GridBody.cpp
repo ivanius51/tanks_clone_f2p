@@ -61,14 +61,14 @@ Vec2f GetHeading(const HitSide InSide)
 }
 }
 
-int GridBody::Chip(const RectF& InBox, const RectF& InArea, const HitSide InSide, const int InDepthQuarters, const int InDamage)
+int GridBody::Chip(const RectF& InBox, const RectF& InArea, const HitSide InSide, const float InDepthQuarters, const int InDamage)
 {
 	GridCarveResult Result;
 	Chip(InBox, InArea, InSide, InDepthQuarters, InDamage, Result);
 	return Result.Removed;
 }
 
-void GridBody::Chip(const RectF& InBox, const RectF& InArea, const HitSide InSide, const int InDepthQuarters, const int InDamage, GridCarveResult& OutResult)
+void GridBody::Chip(const RectF& InBox, const RectF& InArea, const HitSide InSide, const float InDepthQuarters, const int InDamage, GridCarveResult& OutResult)
 {
 	OutResult.Heading = GetHeading(InSide);
 	if (!InArea.Intersects(InBox))
@@ -79,7 +79,7 @@ void GridBody::Chip(const RectF& InBox, const RectF& InArea, const HitSide InSid
 	const bool bVertical = InSide == HitSide::Bottom || InSide == HitSide::Top;
 	const float Low = bVertical ? (InArea.GetMinX() - InBox.GetMinX()) / Cell : (InArea.GetMinY() - InBox.GetMinY()) / Cell;
 	const float High = bVertical ? (InArea.GetMaxX() - InBox.GetMinX()) / Cell : (InArea.GetMaxY() - InBox.GetMinY()) / Cell;
-	const int Depth = std::max(1, static_cast<int>(std::ceil(static_cast<float>(InDepthQuarters * Mask.GetCellsPerSide()) / QuartersPerTile)));
+	const int Depth = std::max(1, static_cast<int>(std::ceil((InDepthQuarters * static_cast<float>(Mask.GetCellsPerSide())) / QuartersPerTile)));
 	OutResult.Removed = Mask.Chip(InSide, Low, High, Depth, InDamage, &OutResult.BrokenCells);
 }
 } // namespace game::model
