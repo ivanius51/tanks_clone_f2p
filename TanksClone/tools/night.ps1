@@ -1,10 +1,10 @@
-# Overnight tuning in a visible terminal: the sweep (no model, free) on lab mortal3, 4 games at once, on the stable level set.
+﻿# Overnight tuning in a visible terminal: the sweep (no model, free) on lab mortal3, 4 games at once, on the stable level set.
 # Stop with Ctrl-C. Results: tune_labs\mortal3\forever.txt (KEPT lines) and TUNING_LOG.md.
 Set-Location (Join-Path $PSScriptRoot "..")
 if (-not (Test-Path "tune_labs\mortal3\history.json")) {
 	Copy-Item "tune_labs\base\ai\*.json" "tune_labs\mortal3\ai\" -Force
 }
-$env:TUNE_JOBS = "4"
+$env:TUNE_JOBS = "8"
 $env:LANE = "sweep"
 $env:EXTRA = "--iterations 400"
 while ($true) {

@@ -295,6 +295,17 @@ def apply(proposal):
     return applied, problems
 
 
+def snapshot(results, applied):
+    """Every kept change is saved as its own folder (tables + score), so the best try can be picked later and nothing is lost."""
+    import shutil
+    wins, kills, neg_seconds = score_set(results)
+    root = LAB.root / "best"
+    number = len(list(root.glob("*"))) + 1 if root.exists() else 1
+    folder = root / f"{number:03d}_{wins}won_{kills}kills_{-neg_seconds}s"
+    shutil.copytree(LAB.ai, folder / "ai", ignore=shutil.ignore_patterns("*.bak"))
+    (folder / "score.txt").write_text(f"change: {applied}" + chr(10) + chr(10).join(f"level {k}: {brief(v)}" for k, v in results.items()) + chr(10), encoding="utf-8")
+
+
 def next_sweep(history):
     """No model: tries every weight at low / mid / high (0, 1.5, 3) and every action bias at 0 / 1 / 2, one change per run, skipping values already tried."""
     tried = {str(e) for h in history if isinstance(h.get("edits"), list) for e in h["edits"]}
@@ -410,6 +421,7 @@ def main():
             history.append({"model": lane, "edits": applied, "verdict": "kept", "effect": effect})
             LAB.log.open("a", encoding="utf-8").write(f'- [{lane}] level {args.target}, {proposal["file"]}: {", ".join(applied)}. Why: {proposal.get("reason", "")} Result: {effect}\n')
             print("  KEPT:", applied, effect, flush=True)
+            snapshot(results, applied)
         else:
             path.write_text(backup, encoding="utf-8")
             misses += 1
