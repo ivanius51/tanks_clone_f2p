@@ -23,6 +23,7 @@ enum class AiFeature
 	AntiCamp,
 	Cover,
 	FakeTurn,
+	AvoidFriendlyFire,
 	Count
 };
 

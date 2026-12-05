@@ -28,6 +28,8 @@ public:
 	static Wall* FindSolidAhead(const Vehicle& InOwner, float InRange, float& OutDistance);
 	// Whether a shot ahead is stopped by a wall the active weapon cannot break before it covers InDistance.
 	static bool IsShieldedAhead(const Vehicle& InOwner, float InDistance);
+	// Whether a tank of the owner's team stands in the line of fire within InRange, no further than the first solid wall; InTolerance is the sideways reach.
+	static bool IsAllyAhead(const Vehicle& InOwner, float InRange, float InTolerance);
 	static GameObjectState* FindBreakableAhead(const Vehicle& InOwner, float InRange);
 	// What the path finder sees: every cell with solid wall (or wreck) inside it, from the walls' real cells, not their centres.
 	static model::GridPath BuildPathGrid(const Vehicle& InOwner);

@@ -133,7 +133,8 @@
 			"random_roll": "1 when the random-fire roll of this frame succeeded",
 			"way_clear": "1 when no stone stands within the clear-way distance",
 			"clear_trigger": "1 when blocked or the clear-way roll succeeded",
-			"breakable_ahead": "1 when a breakable wall or mine stands within the clear-way distance"
+			"breakable_ahead": "1 when a breakable wall or mine stands within the clear-way distance",
+			"ally_clear": "1 unless the avoid-friendly-fire feature is on and an allied tank stands in the line of fire"
 		}
 	},
 	"enemy_reflex.json": {

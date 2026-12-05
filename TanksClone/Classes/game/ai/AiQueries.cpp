@@ -78,6 +78,29 @@ bool AiQueries::IsShieldedAhead(const Vehicle& InOwner, const float InDistance)
 	return !(Bullet.IsObject() && Bullet.GetMembers().Find("breaks_stone") && Bullet.GetMembers().Find("breaks_stone")->AsBool(false));
 }
 
+bool AiQueries::IsAllyAhead(const Vehicle& InOwner, const float InRange, const float InTolerance)
+{
+	if (!InOwner.GetVisual())
+	{
+		return false;
+	}
+	float WallDistance = 0.0f;
+	FindSolidAhead(InOwner, InRange, WallDistance);
+	const model::Vec2f From = InOwner.GetPosition();
+	const model::Vec2f Direction = InOwner.GetDirection();
+	bool bFound = false;
+	GameContext::Get<ObjectsFactory>().ForEachObject<Vehicle>([&](Vehicle& InTank)
+		{
+		if (bFound || &InTank == &InOwner || InTank.IsDestroying() || !InTank.GetVisual() || InTank.GetTeam() != InOwner.GetTeam())
+		{
+			return;
+		}
+		const model::Vec2f Delta = InTank.GetPosition() - From;
+		const float Along = Delta.Dot(Direction);
+		bFound = Along > 0.0f && Along < WallDistance && std::fabs(Delta.Cross(Direction)) < InTolerance; });
+	return bFound;
+}
+
 GameObjectState* AiQueries::FindBreakableAhead(const Vehicle& InOwner, const float InRange)
 {
 	if (!InOwner.GetVisual())
@@ -244,7 +267,7 @@ Vehicle* AiQueries::FindNearestEnemy(const model::Vec2f& InFrom, const Vehicle* 
 	float PreferredDistance = 0.0f;
 	float BestDistance = 0.0f;
 	GameContext::Get<ObjectsFactory>().ForEachObject<Vehicle>([&](Vehicle& InTank)
-	{
+		{
 		if (InTank.GetTeam() != ETeam::Enemy || InTank.IsDestroying() || !InTank.GetVisual())
 		{
 			return;
@@ -259,8 +282,7 @@ Vehicle* AiQueries::FindNearestEnemy(const model::Vec2f& InFrom, const Vehicle* 
 		{
 			Nearest = &InTank;
 			BestDistance = Distance;
-		} 
-	});
+		} });
 	return Preferred && PreferredDistance <= BestDistance * PreferredSlack ? Preferred : Nearest;
 }
 

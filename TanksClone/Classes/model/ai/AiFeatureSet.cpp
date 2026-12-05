@@ -5,11 +5,10 @@ namespace game::model
 
 namespace
 {
-	constexpr std::array<std::string_view, static_cast<size_t>(AiFeature::Count)> GNames =
-	{
-		"lead_shots", "dodge", "flank", "retreat", "guard_drops", "group", "attack_base", "anti_camp", "cover", "fake_turn"
+	constexpr std::array<std::string_view, static_cast<size_t>(AiFeature::Count)> GNames = {
+		"lead_shots", "dodge", "flank", "retreat", "guard_drops", "group", "attack_base", "anti_camp", "cover", "fake_turn", "avoid_friendly_fire"
 	};
-	static_assert(static_cast<size_t>(AiFeature::FakeTurn) + 1 == static_cast<size_t>(AiFeature::Count), "GNames follows AiFeature");
+	static_assert(static_cast<size_t>(AiFeature::AvoidFriendlyFire) + 1 == static_cast<size_t>(AiFeature::Count), "GNames follows AiFeature");
 }
 
 bool AiFeatureSet::Has(const AiFeature InFeature) const

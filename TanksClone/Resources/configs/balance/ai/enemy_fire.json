@@ -5,7 +5,8 @@
 			"bias": 1,
 			"considerations": [
 				{ "input": "player_aligned", "curve": "step", "gate": true, "weight": 0 },
-				{ "input": "player_clear", "curve": "step", "gate": true, "weight": 0 }
+				{ "input": "player_clear", "curve": "step", "gate": true, "weight": 0 },
+				{ "input": "ally_clear", "curve": "step", "gate": true, "weight": 0 }
 			]
 		},
 		{
@@ -13,7 +14,8 @@
 			"bias": 1,
 			"considerations": [
 				{ "input": "base_aligned", "curve": "step", "gate": true, "weight": 0 },
-				{ "input": "base_clear", "curve": "step", "gate": true, "weight": 0 }
+				{ "input": "base_clear", "curve": "step", "gate": true, "weight": 0 },
+				{ "input": "ally_clear", "curve": "step", "gate": true, "weight": 0 }
 			]
 		},
 		{
@@ -21,7 +23,8 @@
 			"bias": 0.8,
 			"considerations": [
 				{ "input": "random_roll", "curve": "step", "gate": true, "weight": 0 },
-				{ "input": "way_clear", "curve": "step", "gate": true, "weight": 0 }
+				{ "input": "way_clear", "curve": "step", "gate": true, "weight": 0 },
+				{ "input": "ally_clear", "curve": "step", "gate": true, "weight": 0 }
 			]
 		},
 		{
@@ -29,7 +32,8 @@
 			"bias": 0.7,
 			"considerations": [
 				{ "input": "clear_trigger", "curve": "step", "gate": true, "weight": 0 },
-				{ "input": "breakable_ahead", "curve": "step", "gate": true, "weight": 0 }
+				{ "input": "breakable_ahead", "curve": "step", "gate": true, "weight": 0 },
+				{ "input": "ally_clear", "curve": "step", "gate": true, "weight": 0 }
 			]
 		},
 		{

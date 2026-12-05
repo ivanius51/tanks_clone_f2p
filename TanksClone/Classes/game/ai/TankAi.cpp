@@ -181,9 +181,9 @@ void TankAi::ChooseDirection()
 	else if (bFocus && (Chosen == "hunt_camper" || Chosen == "flank" || Chosen == "pin" || Chosen == "chase"))
 	{
 		Tactic = Chosen == "hunt_camper" ? model::AiTactic::HuntCamper
-				 : Chosen == "flank"	  ? model::AiTactic::Flank
-				 : Chosen == "pin"		  ? model::AiTactic::Pin
-										  : model::AiTactic::Chase;
+				 : Chosen == "flank"	 ? model::AiTactic::Flank
+				 : Chosen == "pin"		 ? model::AiTactic::Pin
+										 : model::AiTactic::Chase;
 		Command = bFlank ? AiQueries::MoveAlongMinorAxis(Player->GetPosition() - Owner.GetPosition()) : HeadFor(Player->GetPosition());
 	}
 
@@ -473,6 +473,7 @@ void TankAi::TryToShoot(const float InDelta)
 	Inputs.Set("random_roll", RollChance(Settings.GetRandomFireRate() * InDelta) ? 1.0f : 0.0f);
 	Inputs.Set("way_clear", bWayClear ? 1.0f : 0.0f);
 	Inputs.Set("clear_trigger", bClearTrigger ? 1.0f : 0.0f);
+	Inputs.Set("ally_clear", HasFeature(model::AiFeature::AvoidFriendlyFire) && AiQueries::IsAllyAhead(Owner, TileSize * 30.0f, Settings.GetAimTolerance()) ? 0.0f : 1.0f);
 	Inputs.Set("breakable_ahead", bClearTrigger && AiQueries::FindBreakableAhead(Owner, ClearDistance) ? 1.0f : 0.0f);
 
 	if (FireTable.Choose(Inputs) != "hold_fire")
