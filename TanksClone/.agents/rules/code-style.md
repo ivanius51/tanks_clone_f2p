@@ -37,7 +37,7 @@ Read when: writing or reviewing C++. Layout, spacing, brace placement and indent
 
 ## Parameters
 - Large types (strings, containers, `TFunction`, structs over 16 bytes) by `const T&` (or `T&`/`Out`); simple values by value, `const` in the definition only.
-- C++17 (`/std:c++17`).
+- C++20 (`/std:c++20`; CMake and the vcxproj both use it).
 
 ## Casts
 - No `dynamic_cast`. Game objects: `ObjectCast<T>(Obj)` (tag check + `static_cast`; new classes add an `ObjectClass` specialization); the factory returns the needed type (`CreateFromConfig<Tank>`, `FindObject<Tank>`, `ForEachObject<Tank>`).

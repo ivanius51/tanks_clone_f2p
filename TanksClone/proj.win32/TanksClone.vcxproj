@@ -104,7 +104,7 @@
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <ClCompile>
-      <LanguageStandard>stdcpp17</LanguageStandard>
+      <LanguageStandard>stdcpp20</LanguageStandard>
       <Optimization>Disabled</Optimization>
       <AdditionalIncludeDirectories>$(EngineRoot);$(EngineRoot)external;$(EngineRoot)cocos\audio\include;$(EngineRoot)external\chipmunk\include\chipmunk;$(EngineRoot)extensions;..\Classes;..;%(AdditionalIncludeDirectories);$(_COCOS_HEADER_WIN32_BEGIN);$(_COCOS_HEADER_WIN32_END)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>WIN32;_DEBUG;_WINDOWS;_USE_MATH_DEFINES;GL_GLEXT_PROTOTYPES;CC_ENABLE_CHIPMUNK_INTEGRATION=1;COCOS2D_DEBUG=1;_CRT_SECURE_NO_WARNINGS;_SCL_SECURE_NO_WARNINGS;_HAS_AUTO_PTR_ETC=1;_SILENCE_CXX17_ITERATOR_BASE_CLASS_DEPRECATION_WARNING;%(PreprocessorDefinitions)</PreprocessorDefinitions>
@@ -138,7 +138,7 @@
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <ClCompile>
-      <LanguageStandard>stdcpp17</LanguageStandard>
+      <LanguageStandard>stdcpp20</LanguageStandard>
       <Optimization>MaxSpeed</Optimization>
       <IntrinsicFunctions>true</IntrinsicFunctions>
       <AdditionalIncludeDirectories>$(EngineRoot);$(EngineRoot)external;$(EngineRoot)cocos\audio\include;$(EngineRoot)external\chipmunk\include\chipmunk;$(EngineRoot)extensions;..\Classes;..;%(AdditionalIncludeDirectories);$(_COCOS_HEADER_WIN32_BEGIN);$(_COCOS_HEADER_WIN32_END)</AdditionalIncludeDirectories>
@@ -174,7 +174,7 @@
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Test|Win32'">
     <ClCompile>
-      <LanguageStandard>stdcpp17</LanguageStandard>
+      <LanguageStandard>stdcpp20</LanguageStandard>
       <Optimization>MaxSpeed</Optimization>
       <IntrinsicFunctions>true</IntrinsicFunctions>
       <AdditionalIncludeDirectories>$(EngineRoot);$(EngineRoot)external;$(EngineRoot)cocos\audio\include;$(EngineRoot)external\chipmunk\include\chipmunk;$(EngineRoot)extensions;..\Classes;..;%(AdditionalIncludeDirectories);$(_COCOS_HEADER_WIN32_BEGIN);$(_COCOS_HEADER_WIN32_END)</AdditionalIncludeDirectories>
@@ -825,27 +825,10 @@
     <ClInclude Include="..\Classes\viewmodel\WidgetStyle.h" />
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="..\Classes\AppDelegate.cpp" />
-    <ClCompile Include="..\Classes\core\ConfigReader.cpp" />
-    <ClCompile Include="..\Classes\core\DataConverter.cpp" />
-    <ClCompile Include="..\Classes\core\GameContext.cpp" />
-    <ClCompile Include="..\Classes\core\GameData.cpp" />
-    <ClCompile Include="..\Classes\core\JsonConfigNode.cpp" />
-    <ClCompile Include="..\Classes\core\ObjectEnums.cpp" />
-    <ClCompile Include="..\Classes\game\ai\AiQueries.cpp" />
-    <ClCompile Include="..\Classes\game\ai\AiSettings.cpp" />
-    <ClCompile Include="..\Classes\game\ai\AiSettingsLoader.cpp" />
-    <ClCompile Include="..\Classes\game\ai\PlayerBot.cpp" />
-    <ClCompile Include="..\Classes\game\ai\TankAi.cpp" />
-    <ClCompile Include="..\Classes\game\components\Ability.cpp" />
-    <ClCompile Include="..\Classes\game\components\Buff.cpp" />
-    <ClCompile Include="..\Classes\game\components\Stats.cpp" />
-    <ClCompile Include="..\Classes\game\components\StatsLoader.cpp" />
     <ClCompile Include="..\Classes\game\control\CommandsManager.cpp" />
     <ClCompile Include="..\Classes\game\control\GameCommand.cpp" />
     <ClCompile Include="..\Classes\game\control\PlayerControls.cpp" />
     <ClCompile Include="..\Classes\game\control\PlayerInputController.cpp" />
-    <ClCompile Include="..\Classes\game\EventReport.cpp" />
     <ClCompile Include="..\Classes\game\fx\Effects.cpp" />
     <ClCompile Include="..\Classes\game\fx\GradeLayer.cpp" />
     <ClCompile Include="..\Classes\game\fx\GroundShadow.cpp" />
@@ -858,17 +841,8 @@
     <ClCompile Include="..\Classes\game\level\LevelDataLoader.cpp" />
     <ClCompile Include="..\Classes\game\level\LevelLoader.cpp" />
     <ClCompile Include="..\Classes\game\level\SceneScript.cpp" />
-    <ClCompile Include="..\Classes\game\objects\Bullet.cpp" />
-    <ClCompile Include="..\Classes\game\objects\MovableObject.cpp" />
-    <ClCompile Include="..\Classes\game\objects\PhysicsObject.cpp" />
     <ClCompile Include="..\Classes\game\objects\Pickup.cpp" />
-    <ClCompile Include="..\Classes\game\objects\TankLoader.cpp" />
     <ClCompile Include="..\Classes\game\objects\Vehicle.cpp" />
-    <ClCompile Include="..\Classes\game\objects\Wall.cpp" />
-    <ClCompile Include="..\Classes\game\ObjectsFactory.cpp" />
-    <ClCompile Include="..\Classes\game\PhysicsManager.cpp" />
-    <ClCompile Include="..\Classes\game\ResourceManifest.cpp" />
-    <ClCompile Include="..\Classes\game\TankStateScript.cpp" />
     <ClCompile Include="..\Classes\model\ai\AiFeatureSet.cpp" />
     <ClCompile Include="..\Classes\model\ai\AiTactic.cpp" />
     <ClCompile Include="..\Classes\model\ai\AiTactics.cpp" />
@@ -897,7 +871,9 @@
     <ClCompile Include="..\Classes\model\combat\GameEvents.cpp" />
     <ClCompile Include="..\Classes\model\combat\GameObject.cpp" />
     <ClCompile Include="..\Classes\model\combat\LobFlight.cpp" />
-    <ClCompile Include="..\Classes\model\combat\MovableObject.cpp" />
+    <ClCompile Include="..\Classes\model\combat\MovableObject.cpp">
+      <ObjectFileName>$(IntDir)model_MovableObject.obj</ObjectFileName>
+    </ClCompile>
     <ClCompile Include="..\Classes\model\combat\PhaseTracker.cpp" />
     <ClCompile Include="..\Classes\model\combat\ShotSide.cpp" />
     <ClCompile Include="..\Classes\model\combat\TurnState.cpp" />
@@ -920,7 +896,9 @@
     <ClCompile Include="..\Classes\model\physics\GridBody.cpp" />
     <ClCompile Include="..\Classes\model\physics\GridPath.cpp" />
     <ClCompile Include="..\Classes\model\physics\PhysicsEvents.cpp" />
-    <ClCompile Include="..\Classes\model\physics\PhysicsObject.cpp" />
+    <ClCompile Include="..\Classes\model\physics\PhysicsObject.cpp">
+      <ObjectFileName>$(IntDir)model_PhysicsObject.obj</ObjectFileName>
+    </ClCompile>
     <ClCompile Include="..\Classes\model\physics\PhysicsWorld.cpp" />
     <ClCompile Include="..\Classes\model\progression\AchievementBook.cpp" />
     <ClCompile Include="..\Classes\model\progression\CampaignList.cpp" />
@@ -953,64 +931,12 @@
     <ClCompile Include="..\Classes\model\tilemerge\TileMergeBakerCached.cpp" />
     <ClCompile Include="..\Classes\model\tilemerge\TileMergeField.cpp" />
     <ClCompile Include="..\Classes\model\tilemerge\TileMergeSettings.cpp" />
-    <ClCompile Include="..\Classes\Pch.cpp" />
-    <ClCompile Include="..\Classes\platform\AllocationCounter.cpp" />
-    <ClCompile Include="..\Classes\platform\cocos\CocosAudioOutput.cpp" />
-    <ClCompile Include="..\Classes\platform\cocos\CocosClockDriver.cpp" />
-    <ClCompile Include="..\Classes\platform\cocos\CocosFrameCapture.cpp" />
-    <ClCompile Include="..\Classes\platform\cocos\CocosKeyboardInput.cpp" />
-    <ClCompile Include="..\Classes\platform\cocos\CocosStorage.cpp" />
-    <ClCompile Include="..\Classes\platform\cocos\LegacyProfile.cpp" />
-    <ClCompile Include="..\Classes\platform\CrashReporter.cpp" />
-    <ClCompile Include="..\Classes\platform\FfmpegFrameSink.cpp" />
-    <ClCompile Include="..\Classes\platform\FileLogSink.cpp" />
-    <ClCompile Include="..\Classes\platform\SplashWindow.cpp" />
-    <ClCompile Include="..\Classes\platform\win32\XInputGamepad.cpp" />
-    <ClCompile Include="..\Classes\scenes\EditorScene.cpp" />
-    <ClCompile Include="..\Classes\scenes\FadeTransition.cpp" />
-    <ClCompile Include="..\Classes\scenes\GameScene.cpp" />
-    <ClCompile Include="..\Classes\scenes\LoadingScene.cpp" />
-    <ClCompile Include="..\Classes\scenes\MenuScene.cpp" />
-    <ClCompile Include="..\Classes\scenes\SceneUtils.cpp" />
-    <ClCompile Include="..\Classes\scenes\SettingsScene.cpp" />
-    <ClCompile Include="..\Classes\scenes\UpgradesScene.cpp" />
-    <ClCompile Include="..\Classes\scenes\WidgetEditorScene.cpp" />
-    <ClCompile Include="..\Classes\services\AchievementManager.cpp" />
-    <ClCompile Include="..\Classes\services\AtlasResource.cpp" />
-    <ClCompile Include="..\Classes\services\AudioManager.cpp" />
-    <ClCompile Include="..\Classes\services\ConfigRefs.cpp" />
-    <ClCompile Include="..\Classes\services\DepthLook.cpp" />
-    <ClCompile Include="..\Classes\services\DifficultyManager.cpp" />
-    <ClCompile Include="..\Classes\services\DisplaySettings.cpp" />
-    <ClCompile Include="..\Classes\services\GlyphCoverage.cpp" />
-    <ClCompile Include="..\Classes\services\HoverManager.cpp" />
-    <ClCompile Include="..\Classes\services\InputManager.cpp" />
-    <ClCompile Include="..\Classes\services\LevelLegendManager.cpp" />
-    <ClCompile Include="..\Classes\services\MusicManager.cpp" />
-    <ClCompile Include="..\Classes\services\ProfileManager.cpp" />
-    <ClCompile Include="..\Classes\services\ProfileSerializer.cpp" />
-    <ClCompile Include="..\Classes\services\ResourceHolder.cpp" />
-    <ClCompile Include="..\Classes\services\ResourceLoadJob.cpp" />
-    <ClCompile Include="..\Classes\services\ResourceManager.cpp" />
-    <ClCompile Include="..\Classes\services\SoundResource.cpp" />
-    <ClCompile Include="..\Classes\services\SpriteLight.cpp" />
-    <ClCompile Include="..\Classes\services\StringsManager.cpp" />
-    <ClCompile Include="..\Classes\services\TankCondition.cpp" />
-    <ClCompile Include="..\Classes\services\UiStyle.cpp" />
-    <ClCompile Include="..\Classes\services\UpgradeManager.cpp" />
-    <ClCompile Include="..\Classes\tests\AudioTests.cpp" />
-    <ClCompile Include="..\Classes\tests\CrashTests.cpp" />
     <ClCompile Include="..\Classes\tests\editor\EditorHistoryTests.cpp" />
     <ClCompile Include="..\Classes\tests\editor\EditorLayoutTests.cpp" />
     <ClCompile Include="..\Classes\tests\editor\EditorLibraryTests.cpp" />
     <ClCompile Include="..\Classes\tests\editor\EditorToolsTests.cpp" />
     <ClCompile Include="..\Classes\tests\framework\EngineSandbox.cpp" />
     <ClCompile Include="..\Classes\tests\framework\TestFramework.cpp" />
-    <ClCompile Include="..\Classes\tests\Galleries.cpp" />
-    <ClCompile Include="..\Classes\tests\MenuTests.cpp" />
-    <ClCompile Include="..\Classes\tests\Showcase.cpp" />
-    <ClCompile Include="..\Classes\tests\TestRunner.cpp" />
-    <ClCompile Include="..\Classes\tests\TestSelection.cpp" />
     <ClCompile Include="..\Classes\tests\unit\engine\CocosConvertTests.cpp" />
     <ClCompile Include="..\Classes\tests\unit\engine\DataTests.cpp" />
     <ClCompile Include="..\Classes\tests\unit\engine\DepthLookTests.cpp" />
@@ -1049,39 +975,11 @@
     <ClCompile Include="..\Classes\tests\unit\headless\UpgradeTreeTests.cpp" />
     <ClCompile Include="..\Classes\tests\unit\headless\UtilityTableTests.cpp" />
     <ClCompile Include="..\Classes\tests\unit\headless\WidgetLayoutHeadlessTests.cpp" />
-    <ClCompile Include="..\Classes\tests\UnitTests.cpp" />
     <ClCompile Include="..\Classes\tests\world\CollisionTests.cpp" />
     <ClCompile Include="..\Classes\tests\world\TileMergeBenchmark.cpp" />
     <ClCompile Include="..\Classes\tests\world\TileMergeTests.cpp" />
-    <ClCompile Include="..\Classes\ui\ActionListener.cpp" />
-    <ClCompile Include="..\Classes\ui\Background.cpp" />
-    <ClCompile Include="..\Classes\ui\FontAtlasHold.cpp" />
-    <ClCompile Include="..\Classes\ui\GradientDraw.cpp" />
-    <ClCompile Include="..\Classes\ui\GraphicsBenchmark.cpp" />
-    <ClCompile Include="..\Classes\ui\Hud.cpp" />
-    <ClCompile Include="..\Classes\ui\LayoutWidget.cpp" />
-    <ClCompile Include="..\Classes\ui\MenuBuilder.cpp" />
-    <ClCompile Include="..\Classes\ui\RenderOrder.cpp" />
-    <ClCompile Include="..\Classes\ui\ScreenFit.cpp" />
-    <ClCompile Include="..\Classes\ui\SettingsPanel.cpp" />
-    <ClCompile Include="..\Classes\ui\TileMergeGpu.cpp" />
-    <ClCompile Include="..\Classes\ui\TileMergeView.cpp" />
-    <ClCompile Include="..\Classes\ui\WidgetFactory.cpp" />
-    <ClCompile Include="..\Classes\ui\Widgets.cpp" />
-    <ClCompile Include="..\Classes\view\cocos\CocosObjectVisual.cpp" />
     <ClCompile Include="..\Classes\view\cocos\NodeFactory.cpp" />
     <ClCompile Include="..\Classes\view\cocos\VehicleView.cpp" />
     <ClCompile Include="..\Classes\view\cocos\WallView.cpp" />
-    <ClCompile Include="..\Classes\viewmodel\EditorStyle.cpp" />
-    <ClCompile Include="..\Classes\viewmodel\GameObjectState.cpp" />
-    <ClCompile Include="..\Classes\viewmodel\HudLayout.cpp" />
-    <ClCompile Include="..\Classes\viewmodel\MenuDef.cpp" />
-    <ClCompile Include="..\Classes\viewmodel\MenuEditSession.cpp" />
-    <ClCompile Include="..\Classes\viewmodel\MenuLayout.cpp" />
-    <ClCompile Include="..\Classes\viewmodel\SplashStyle.cpp" />
-    <ClCompile Include="..\Classes\viewmodel\ViewDef.cpp" />
-    <ClCompile Include="..\Classes\viewmodel\WidgetDef.cpp" />
-    <ClCompile Include="..\Classes\viewmodel\WidgetEditSession.cpp" />
-    <ClCompile Include="..\Classes\viewmodel\WidgetStyle.cpp" />
   </ItemGroup>
 </Project>
