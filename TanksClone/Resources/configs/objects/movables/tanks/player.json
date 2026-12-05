@@ -12,15 +12,15 @@
 
 	"health": 12,
 	"damage": 2,
-	"speed": 170,
-	"turn_time": 0.29, "counter_turn_time": 0.1, "turn_ease": 2.0, "turn_anim_speed": 1.5,
+	"speed": 150,
+	"turn_time": 0.5, "counter_turn_time": 0.2, "turn_ease": 2.0, "turn_anim_speed": 1.5,
 	"corner_assist": 21,
 	"max_ammo": 20,
 	"armor": 0,
 	"reload_time": 0.45,
 	"weapons": [ "cannon", "machine_gun", { "id": "shotgun", "locked": true }, { "id": "heavy_cannon", "locked": true }, { "id": "ricochet", "locked": true }, { "id": "flak", "locked": true }, { "id": "mine", "locked": true } ],
 	"sound_hit": "sfx.hit_wall", "sound_armor": "sfx.hit_armor", "sound_explode": "sfx.player_explode",
-	"abilities": [ { "type": "Shoot" }, { "type": "Buff", "buff": "shield", "cooldown": 20 } ],
+	"abilities": [ { "type": "Shoot" }, { "type": "Buff", "buff": "shield", "cooldown": 50 } ],
 
 	"move_animation": "vfx.player_tank_default"
 }
