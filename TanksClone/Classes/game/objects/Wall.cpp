@@ -186,7 +186,7 @@ bool Wall::Blocks(const cocos2d::Rect& InRect) const
 
 bool Wall::Blocks(const model::RectF& InRect) const
 {
-    return EnsureBody() ? GameContext::Get<PhysicsManager>().GetWorld().TestOverlap(PhysicsBody, InRect) : Body.Blocks(GetCollisionRect(), InRect);
+	return EnsureBody() ? GameContext::Get<PhysicsManager>().GetWorld().TestOverlap(PhysicsBody, InRect) : Body.Blocks(GetCollisionRect(), InRect);
 }
 
 bool Wall::SweepHit(const cocos2d::Vec2& InFrom, const cocos2d::Vec2& InTo, const cocos2d::Vec2& InHalf, float& OutFraction) const
@@ -297,7 +297,7 @@ void Wall::OnKilled()
 			} });
 		for (Vehicle* const Victim : Victims)
 		{
-			Victim->ApplyDamage(BlastDamage, ETeam::Neutral);
+			Victim->ApplyDamage(BlastDamage, GetLastDamageSource());
 		}
 	}
 	GameContext::Get<AudioManager>().Play(ids::sounds::WallBreak);
