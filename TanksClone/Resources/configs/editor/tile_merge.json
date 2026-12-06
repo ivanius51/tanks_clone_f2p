@@ -2,11 +2,13 @@
 	"tile_merge": {
 		"enabled": true,
 		"pick_budget_ms": 10.0,
+		"forest_edge_px": 8.0,
+		"pixel_art": { "floor_texture": "textures/merge/materials_forest_{tileset}_px.png", "canopy_texture": "textures/merge/canopy_{tileset}_px.png", "floor_texture_tiles": 4.0, "forest_texture_tiles": 13.0 },
 		"quality": {
-			"low": { "enabled": false },
-			"middle": { "enabled": true, "cell_pixels": 32, "side_face_px": 32, "bake_backend": "cached" },
-			"high": { "enabled": true, "cell_pixels": 32, "side_face_px": 32, "bake_backend": "gpu", "mipmaps": true },
-			"ultra": { "enabled": true, "cell_pixels": 64, "side_face_px": 32, "bake_backend": "gpu", "mipmaps": true, "pattern_scale": 2.0 }
+			"low": { "enabled": false, "floor_texture": "textures/merge/materials_forest_{tileset}.png", "floor_texture_mix": 1.0, "floor_texture_tiles": 4.0, "forest_texture_tiles": 13.0, "canopy_texture": "textures/merge/canopy_{tileset}.png" },
+			"middle": { "enabled": true, "cell_pixels": 32, "side_face_px": 32, "bake_backend": "gpu", "mipmaps": true, "floor_texture": "textures/merge/materials_forest_{tileset}.png", "floor_texture_mix": 1.0, "floor_texture_tiles": 4.0, "forest_texture_tiles": 13.0, "canopy_texture": "textures/merge/canopy_{tileset}.png" },
+			"high": { "enabled": true, "cell_pixels": 32, "side_face_px": 32, "bake_backend": "gpu", "mipmaps": true, "floor_texture": "textures/merge/materials_forest_{tileset}.png", "floor_texture_mix": 1.0, "floor_texture_tiles": 4.0, "forest_texture_tiles": 13.0, "canopy_texture": "textures/merge/canopy_{tileset}.png", "tree_sprites": "textures/merge/trees/{tileset}", "tree_sprite_count": 6, "tree_sprite_tiles": 2.5, "tree_sprite_density": 0.6 },
+			"ultra": { "enabled": true, "cell_pixels": 64, "side_face_px": 32, "bake_backend": "gpu", "mipmaps": true, "pattern_scale": 2.0, "forest_scale": 2.0, "floor_texture": "textures/merge/materials_forest_{tileset}.png", "floor_texture_mix": 1.0, "floor_texture_tiles": 4.0, "forest_texture_tiles": 13.0, "canopy_texture": "textures/merge/canopy_{tileset}.png", "tree_sprites": "textures/merge/trees/{tileset}", "tree_sprite_count": 6, "tree_sprite_tiles": 2.5, "tree_sprite_density": 0.6 }
 		},
 		"cell_pixels": 32,
 		"chunk_cells": 4,

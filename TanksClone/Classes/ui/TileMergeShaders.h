@@ -37,6 +37,11 @@ uniform vec4 u_shadow;
 uniform vec4 u_edge;
 uniform vec4 u_floorLight;
 uniform float u_patternScale;
+uniform sampler2D u_materials;
+uniform vec3 u_texture;
+uniform sampler2D u_canopy;
+uniform float u_canopyTiles;
+uniform sampler2D u_walls;
 
 const float TU = 64.0;
 
@@ -328,6 +333,35 @@ vec3 road(float x, float y, float edge)
 	return vec3(base, base + 1.0, base + 2.0);
 }
 
+// Slot in the 2x2 materials atlas (0 water, 1 forest, 2 dirt, 3 road); x, y are in tiles. Blended with the procedural look by u_texture.x.
+vec3 withTexture(vec3 procedural, float slot, float x, float y)
+{
+	if (u_texture.x <= 0.0)
+	{
+		return procedural;
+	}
+	const float Inset = 1.0 / 512.0;
+	vec2 f = fract(vec2(x, y) / (slot == 1.0 ? u_texture.z : u_texture.y));
+	vec2 origin = vec2(mod(slot, 2.0), floor(slot / 2.0)) * 0.5;
+	vec3 sampled = texture2D(u_materials, origin + vec2(Inset) + f * (0.5 - 2.0 * Inset)).rgb * 255.0;
+	return mix(procedural, sampled, u_texture.x);
+}
+
+float forestAlpha(float x, float y)
+{
+	const float Inset = 1.0 / 512.0;
+	vec2 f = fract(vec2(x, y) / u_texture.z);
+	return texture2D(u_materials, vec2(0.5, 0.0) + vec2(Inset) + f * (0.5 - 2.0 * Inset)).a;
+}
+
+// Leaf net drawn above the tanks; it is offset from the ground layer so the two do not line up.
+vec4 canopyTexel(vec2 tile)
+{
+	const float Inset = 1.0 / 512.0;
+	vec2 f = fract((tile + vec2(0.37, 0.61)) / u_canopyTiles);
+	return texture2D(u_canopy, vec2(Inset) + f * (1.0 - 2.0 * Inset));
+}
+
 vec3 fillMaterial(int m, float x, float y, float edge)
 {
 	float u = x * TU;
@@ -335,9 +369,9 @@ vec3 fillMaterial(int m, float x, float y, float edge)
 	if (m == 0) { return brick(u, v, x, y, edge); }
 	if (m == 1) { return stone(u, v, x, y); }
 	if (m == 2) { return wood(u, v); }
-	if (m == 3) { return water(x, y); }
-	if (m == 4) { return forest(x, y); }
-	if (m == 5) { return dirt(x, y); }
+	if (m == 3) { return withTexture(water(x, y), 0.0, x, y); }
+	if (m == 4) { return withTexture(forest(x, y), 1.0, x, y); }
+	if (m == 5) { return withTexture(dirt(x, y), 2.0, x, y); }
 	return road(x, y, edge);
 }
 )GLSL";
@@ -402,6 +436,7 @@ float faceShade(vec2 p)
 
 void main()
 {
+	const float ForestReach = 0.55;
 	vec2 p = v_texCoord * u_cells;
 	float roundness = u_params1.x;
 	float thresholdSample = u_params0.w;
@@ -410,7 +445,7 @@ void main()
 	vec2 f = uv - c;
 	float smoothCover = coverage(p, roundness);
 	float squareCover = squareCoverage(p);
-	if (max(smoothCover, squareCover) < thresholdSample - 0.12)
+	if (max(smoothCover, squareCover) < thresholdSample - 0.12 - ForestReach)
 	{
 		gl_FragColor = vec4(0.0);
 		return;
@@ -445,7 +480,12 @@ void main()
 	}
 	float sharp = sharpOf(material);
 	float cover = smoothCover * (1.0 - sharp) + squareCover * sharp;
-	if (cover < thresholdSample - 0.03)
+	// a textured forest has no outline of its own cells: it fades by the smooth coverage alone, well past its border
+	bool leafy = material == 4 && u_texture.x > 0.0;
+#ifdef CANOPY
+	leafy = material == 4;
+#endif
+	if (cover < thresholdSample - 0.03 - (leafy ? ForestReach : 0.0))
 	{
 		gl_FragColor = vec4(0.0);
 		return;
@@ -457,14 +497,33 @@ void main()
 	{
 		tile.y += u_params2.x * u_patternScale / TU;
 	}
+#ifdef CANOPY
+	if (material != 4)
+	{
+		gl_FragColor = vec4(0.0);
+		return;
+	}
+	vec4 net = canopyTexel(tile);
+	vec3 color = net.rgb * 255.0;
+#else
 	vec3 color = fillMaterial(material, tile.x, tile.y, edge);
+#endif
 	bool floorTile = isFloor(material);
+#ifdef CANOPY
+	bool ownLook = true;
+#else
+	bool ownLook = material == 4 && u_texture.x > 0.0;
+#endif
 	vec3 surfaceLight = floorTile ? u_floorLight.xyz : vec3(u_params1.w, u_edge.z, u_edge.w);
 	if (!floorTile)
 	{
 		color *= faceShade(p);
 	}
-	color *= edgeLightShade(p, surfaceLight.x, surfaceLight.y);
+	if (!leafy)
+	{
+		color *= edgeLightShade(p, surfaceLight.x, surfaceLight.y);
+	}
+#ifndef CANOPY
 	if (surfaceLight.z > 0.0)
 	{
 		vec2 slope = u_edge.xy * (1.5 / TU);
@@ -472,8 +531,12 @@ void main()
 		float toward = dot(fillMaterial(material, tile.x + slope.x, tile.y + slope.y, edge), vec3(0.299, 0.587, 0.114));
 		color *= clamp(1.0 + (away - toward) / 255.0 * surfaceLight.z, 0.0, 2.0);
 	}
-	color *= 1.0 - 0.18 + 0.18 * clamp(depth / 0.1, 0.0, 1.0);
-	if (floorTile)
+#endif
+	if (!leafy)
+	{
+		color *= 1.0 - 0.18 + 0.18 * clamp(depth / 0.1, 0.0, 1.0);
+	}
+	if (floorTile && !ownLook)
 	{
 		int slot = material - 3;
 		vec3 seasonMul = u_seasonMul0;
@@ -486,7 +549,7 @@ void main()
 		color += (seasonMix.xyz * 255.0 - color) * patch;
 	}
 	float amount = u_params2.w;
-	if (amount > 0.0)
+	if (amount > 0.0 && !ownLook)
 	{
 		vec2 pixel = floor(tile * TU);
 		float cluster = noise(tile * 1.3 + vec2(3.0, 9.0));
@@ -498,6 +561,25 @@ void main()
 		}
 	}
 	float alpha = clamp((depth + 0.03) / 0.03, 0.0, 1.0);
+	if (leafy)
+	{
+		float ragged = smoothCover + (noise(tile * 3.0) - 0.5) * 0.35 + (noise(tile * 9.0) - 0.5) * 0.2;
+#ifdef CANOPY
+		alpha = smoothstep(0.08, 0.42, ragged);
+#else
+		alpha = smoothstep(0.2, 0.6, ragged);
+#endif
+	}
+#ifdef CANOPY
+	// u_walls is one texel per tile, filtered: 0.5 is the wall's edge; the noise makes the leaves end ragged inside it.
+	float wall = texture2D(u_walls, v_texCoord).r + (noise(tile * 5.0) - 0.5) * 0.3;
+	alpha *= net.a * (1.0 - smoothstep(0.55, 0.85, wall));
+#else
+	if (ownLook)
+	{
+		alpha *= mix(1.0, forestAlpha(tile.x, tile.y), u_texture.x);
+	}
+#endif
 	gl_FragColor = vec4(clamp(color, 0.0, 255.0) / 255.0, alpha);
 }
 )GLSL";

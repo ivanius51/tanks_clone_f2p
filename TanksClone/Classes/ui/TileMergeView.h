@@ -43,6 +43,9 @@ public:
 	/** Switches to other settings that may change the backend or the pixel density, keeping the cells; the picture is baked again. */
 	void Reconfigure(const model::TileMergeSettings& InSettings);
 	void SetShadowParent(cocos2d::Node* InParent);
+	/** Where the GPU backend draws the forest leaf net: a node above the tanks. */
+	void SetCanopyParent(cocos2d::Node* InParent);
+	void SetCanopyWalls(const TArray<std::uint8_t>& InWalls);
 
 	void update(float InDelta) override;
 
@@ -102,6 +105,8 @@ private:
 	Chunk* FindChunk(int InColumn, int InRow);
 
 	cocos2d::Node* ShadowParent = nullptr;
+	cocos2d::Node* CanopyParent = nullptr;
+	TArray<std::uint8_t> CanopyWalls;
 	model::TileMergeSettings Settings;
 	model::TileMergeField Field;
 	TUniquePtr<model::IMergeBaker> Baker;

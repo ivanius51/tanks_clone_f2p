@@ -110,6 +110,10 @@ private:
 	void SaveLightClasses(LayoutWidget* InButton);
 	void ApplyTuning();
 	TileMergeView* CreateFloorMerge(const model::TileMergeSettings& InSettings, unsigned InSeed) const;
+	/** Stands tree clumps along the edge of the forest floor, above the tanks. */
+	void AddForestSprites(const model::TileMergeSettings& InSettings, cocos2d::Node* InParent, unsigned InSeed) const;
+	TArray<std::uint8_t> BuildWallMask() const;
+	TArray<std::uint8_t> BuildForestMask() const;
 	GameObjectState* SpawnWall(const model::ResourceId& InConfig, const cocos2d::Vec2& InPosition);
 	void SpawnPlayer(const cocos2d::Vec2& InPosition);
 	void ShowBanner(const std::string& InText);

@@ -1484,6 +1484,9 @@
     <ClInclude Include="..\Classes\model\render\WorldGrade.h">
       <Filter>Classes\model\render</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\model\tilemerge\ForestPlacement.h">
+      <Filter>Classes\model\tilemerge</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\model\tilemerge\GroundMap.h">
       <Filter>Classes\model\tilemerge</Filter>
     </ClInclude>
@@ -1775,6 +1778,9 @@
     <ClInclude Include="..\Classes\tests\unit\engine\ObjectCastTests.h">
       <Filter>Classes\tests\unit\engine</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\tests\unit\engine\ObjectsFactoryTests.h">
+      <Filter>Classes\tests\unit\engine</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\tests\unit\engine\PortTests.h">
       <Filter>Classes\tests\unit\engine</Filter>
     </ClInclude>
@@ -1818,6 +1824,9 @@
       <Filter>Classes\tests\unit\headless</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\tests\unit\headless\DepthLookHeadlessTests.h">
+      <Filter>Classes\tests\unit\headless</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\tests\unit\headless\ForestPlacementTests.h">
       <Filter>Classes\tests\unit\headless</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\tests\unit\headless\GameContextTests.h">
@@ -1890,6 +1899,12 @@
       <Filter>Classes\ui</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\ui\FontAtlasHold.h">
+      <Filter>Classes\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\ui\ForestSpriteLayer.h">
+      <Filter>Classes\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\ui\ForestTileLayer.h">
       <Filter>Classes\ui</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\ui\GradientDraw.h">
@@ -2347,6 +2362,9 @@
     <ClCompile Include="..\Classes\model\render\WorldGrade.cpp">
       <Filter>Classes\model\render</Filter>
     </ClCompile>
+    <ClCompile Include="..\Classes\model\tilemerge\ForestPlacement.cpp">
+      <Filter>Classes\model\tilemerge</Filter>
+    </ClCompile>
     <ClCompile Include="..\Classes\model\tilemerge\GroundMap.cpp">
       <Filter>Classes\model\tilemerge</Filter>
     </ClCompile>
@@ -2563,6 +2581,9 @@
     <ClCompile Include="..\Classes\tests\unit\engine\ObjectCastTests.cpp">
       <Filter>Classes\tests\unit\engine</Filter>
     </ClCompile>
+    <ClCompile Include="..\Classes\tests\unit\engine\ObjectsFactoryTests.cpp">
+      <Filter>Classes\tests\unit\engine</Filter>
+    </ClCompile>
     <ClCompile Include="..\Classes\tests\unit\engine\PortTests.cpp">
       <Filter>Classes\tests\unit\engine</Filter>
     </ClCompile>
@@ -2606,6 +2627,9 @@
       <Filter>Classes\tests\unit\headless</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\tests\unit\headless\DepthLookHeadlessTests.cpp">
+      <Filter>Classes\tests\unit\headless</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\tests\unit\headless\ForestPlacementTests.cpp">
       <Filter>Classes\tests\unit\headless</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\tests\unit\headless\GameContextTests.cpp">
@@ -2672,6 +2696,12 @@
       <Filter>Classes\ui</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\ui\FontAtlasHold.cpp">
+      <Filter>Classes\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\ui\ForestSpriteLayer.cpp">
+      <Filter>Classes\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\ui\ForestTileLayer.cpp">
       <Filter>Classes\ui</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\ui\GradientDraw.cpp">

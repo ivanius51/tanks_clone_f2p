@@ -63,6 +63,8 @@
 #include "ui/ActionListener.h"
 #include "ui/Background.h"
 #include "ui/RenderOrder.h"
+#include "ui/ForestSpriteLayer.h"
+#include "ui/ForestTileLayer.h"
 #include "ui/TileMergeView.h"
 #include "view/cocos/HeadlessVisuals.h"
 #include "ui/Hud.h"
@@ -132,6 +134,7 @@ namespace
 	constexpr float ResultDelayLose = 1.4f;
 	constexpr int ZAiDebug = 100;
 	constexpr unsigned FloorSeedShift = 101;
+	constexpr unsigned ForestSpriteSeedShift = 211;
 	constexpr float AiDebugFontSize = 11.0f;
 	constexpr float AiDebugPanelX = 0.01f;
 	constexpr float AiDebugPanelY = 0.8f;
@@ -342,11 +345,20 @@ bool GameScene::init(const int InLevelIndex, const Origin InOrigin, const LevelD
 	const model::TileMergeSettings MergeSettings = LoadTileMergeSettings();
 	// Headless visuals draw nothing but rectangles: no baked floor or wall merging either.
 	const bool bMerge = MergeSettings.IsEnabled() && !view::cocos::AreVisualsHeadless();
+	const bool bForestTiles = !MergeSettings.IsEnabled() && !view::cocos::AreVisualsHeadless() && !MergeSettings.GetTexturePath().empty();
 	AppliedQuality = GameContext::Get<ProfileManager>().Get().GraphicsQualityLevel;
 	// A level's own seed wins; otherwise the run's seed plus the level number: the look differs between runs, never within one.
 	static const unsigned RunSeed = static_cast<unsigned>(model::GameRandom().GetSeed());
 	const unsigned MergeSeed = Level.Seed ? *Level.Seed : (IsCustom() ? 7u : RunSeed + static_cast<unsigned>(InLevelIndex + 1));
-	PlayArea->addChild(CreateBackground(MergeSeed, Tileset, Level.GetColumnCount(), Level.GetRowCount(), Level.Ground, GameContext::Get<LevelLegendManager>().Get(), bMerge), view::cocos::GetZOrder(model::RenderLayer::Floor));
+	PlayArea->addChild(CreateBackground(MergeSeed, Tileset, Level.GetColumnCount(), Level.GetRowCount(), Level.Ground, GameContext::Get<LevelLegendManager>().Get(), bMerge, bForestTiles ? "forest" : ""), view::cocos::GetZOrder(model::RenderLayer::Floor));
+	const TArray<std::uint8_t> ForestMask = BuildForestMask();
+	if (bForestTiles)
+	{
+		if (cocos2d::Node* const Trees = view::cocos::ForestTileLayer::CreateGround(MergeSettings, Level.GetColumnCount(), Level.GetRowCount(), ForestMask))
+		{
+			PlayArea->addChild(Trees, view::cocos::GetZOrder(model::RenderLayer::Floor));
+		}
+	}
 
 	if (bMerge)
 	{
@@ -356,6 +368,28 @@ bool GameScene::init(const int InLevelIndex, const Origin InOrigin, const LevelD
 
 	World = Node::create();
 	PlayArea->addChild(World, 1);
+	if (FloorMerge)
+	{
+		cocos2d::Node* const CanopyLayer = Node::create();
+		World->addChild(CanopyLayer, view::cocos::GetZOrder(model::RenderLayer::Canopy));
+		FloorMerge->SetCanopyParent(CanopyLayer);
+		FloorMerge->SetCanopyWalls(BuildWallMask());
+		AddForestSprites(MergeSettings, CanopyLayer, MergeSeed);
+	}
+	if (bForestTiles)
+	{
+		// the square cells have no ragged rim to lap onto a wall: wall cells get no leaves at all
+		TArray<std::uint8_t> Open = ForestMask;
+		const TArray<std::uint8_t> Walls = BuildWallMask();
+		for (std::size_t Cell = 0; Cell < Open.Size() && Cell < Walls.Size(); ++Cell)
+		{
+			Open[Cell] = Walls[Cell] ? 0 : Open[Cell];
+		}
+		if (cocos2d::Node* const Leaves = view::cocos::ForestTileLayer::CreateCanopy(MergeSettings, Level.GetColumnCount(), Level.GetRowCount(), Open))
+		{
+			World->addChild(Leaves, view::cocos::GetZOrder(model::RenderLayer::Canopy));
+		}
+	}
 	if (bMerge)
 	{
 		WallMerge = TileMergeView::Create(MergeSettings, Level.GetColumnCount(), Level.GetRowCount(), MergeSeed, MergeSettings.GetSubdivision());
@@ -1110,6 +1144,10 @@ model::TileMergeSettings GameScene::LoadTileMergeSettings() const
 	{
 		Settings.SetEnabled(false);
 	}
+	if (const model::IConfigNode* const Node = config_refs::FindChild(ids::configs::TileMerge, "tile_merge"); Node && !Style.bSmooth)
+	{
+		Settings.ApplyPixelArt(*Node);
+	}
 	if (!Style.bShadows)
 	{
 		Settings.SetShadowOpacity(0.0f);
@@ -1143,6 +1181,66 @@ void GameScene::RefreshGraphicsQuality()
 			View->Reconfigure(Settings);
 		}
 	}
+}
+
+TArray<std::uint8_t> GameScene::BuildForestMask() const
+{
+	const int Columns = Level.GetColumnCount();
+	const int Rows = Level.GetRowCount();
+	const model::LevelLegend& Legend = GameContext::Get<LevelLegendManager>().Get();
+	TArray<std::uint8_t> Forest;
+	Forest.Resize(static_cast<std::size_t>(Columns) * static_cast<std::size_t>(Rows), 0);
+	for (int Row = 0; Row < Rows && Row < static_cast<int>(Level.Ground.Size()); ++Row)
+	{
+		for (int Column = 0; Column < Columns && Column < static_cast<int>(Level.Ground[Row].size()); ++Column)
+		{
+			const model::GroundEntry* const Entry = Legend.FindGround(Level.Ground[Row][Column]);
+			model::MergeMaterial Material = model::MergeMaterial::Water;
+			if (Entry && model::TileMergeSettings::FindMaterial(Entry->Merge, Material) && Material == model::MergeMaterial::Forest)
+			{
+				Forest[static_cast<std::size_t>(Row) * static_cast<std::size_t>(Columns) + static_cast<std::size_t>(Column)] = 1;
+			}
+		}
+	}
+	return Forest;
+}
+
+void GameScene::AddForestSprites(const model::TileMergeSettings& InSettings, cocos2d::Node* const InParent, const unsigned InSeed) const
+{
+	const int Columns = Level.GetColumnCount();
+	const int Rows = Level.GetRowCount();
+	const TArray<std::uint8_t> Forest = BuildForestMask();
+	TArray<std::uint8_t> Blocked;
+	Blocked.Resize(Forest.Size(), 0);
+	for (int Row = 0; Row < Rows && Row < static_cast<int>(Level.Rows.Size()); ++Row)
+	{
+		for (int Column = 0; Column < Columns && Column < static_cast<int>(Level.Rows[Row].size()); ++Column)
+		{
+			Blocked[static_cast<std::size_t>(Row) * static_cast<std::size_t>(Columns) + static_cast<std::size_t>(Column)] = Level.Rows[Row][Column] != '.' ? 1 : 0;
+		}
+	}
+	if (cocos2d::Node* const Trees = ForestSpriteLayer::Create(InSettings, Columns, Rows, Forest, Blocked, InSeed + ForestSpriteSeedShift))
+	{
+		InParent->addChild(Trees);
+	}
+}
+
+TArray<std::uint8_t> GameScene::BuildWallMask() const
+{
+	const int Columns = Level.GetColumnCount();
+	const int Rows = Level.GetRowCount();
+	const model::LevelLegend& Legend = GameContext::Get<LevelLegendManager>().Get();
+	TArray<std::uint8_t> Walls;
+	Walls.Resize(static_cast<std::size_t>(Columns) * static_cast<std::size_t>(Rows), 0);
+	for (int Row = 0; Row < Rows && Row < static_cast<int>(Level.Rows.Size()); ++Row)
+	{
+		for (int Column = 0; Column < Columns && Column < static_cast<int>(Level.Rows[Row].size()); ++Column)
+		{
+			const model::LegendEntry* const Entry = Legend.Find(Level.Rows[Row][Column]);
+			Walls[static_cast<std::size_t>(Row) * static_cast<std::size_t>(Columns) + static_cast<std::size_t>(Column)] = Entry && Entry->Role == model::TileRole::Wall ? 1 : 0;
+		}
+	}
+	return Walls;
 }
 
 TileMergeView* GameScene::CreateFloorMerge(const model::TileMergeSettings& InSettings, const unsigned InSeed) const
@@ -1990,8 +2088,7 @@ void GameScene::ShowPauseMenu()
 				{
 					cocos2d::Scheduler* const Scheduler = cocos2d::Director::getInstance()->getScheduler();
 					const float Current = Scheduler->getTimeScale();
-					Scheduler->setTimeScale(Current < 0.9f ? 1.0f : (Current < 1.9f ? 2.0f : (Current < 3.9f ? 4.0f : 0.5f)));
-				});
+					Scheduler->setTimeScale(Current < 0.9f ? 1.0f : (Current < 1.9f ? 2.0f : (Current < 3.9f ? 4.0f : 0.5f))); });
 		}
 	}
 	Bindings.Slots["extra_pause"] = Extra;

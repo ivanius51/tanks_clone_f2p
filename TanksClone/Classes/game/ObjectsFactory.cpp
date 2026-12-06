@@ -32,7 +32,7 @@ namespace game
 {
 namespace
 {
-constexpr std::size_t MaxPooledNodes = 128;
+	constexpr std::size_t MaxPooledNodes = 128;
 }
 
 
@@ -238,10 +238,7 @@ FGameObjectHandle ObjectsFactory::Create(const EObjectType InType, const model::
 		Object->SetName(Name->AsString());
 	}
 	Object->SetDestroyOnDetach(true);
-	Object->SetOnDestroyCallback([this](GameObjectState* const InObject)
-		{ OnObjectDestroy(InObject); });
-
-	Objects[InType].EmplaceBack(Object);
+	Register(InType, Object);
 	return Object;
 }
 
@@ -355,19 +352,34 @@ void ObjectsFactory::OnObjectDestroy(GameObjectState* const InObject)
 	}
 }
 
+void ObjectsFactory::Register(const EObjectType InType, const FGameObjectHandle& InObject)
+{
+	InObject->SetOnDestroyCallback([this](GameObjectState* const InDestroyed)
+		{ OnObjectDestroy(InDestroyed); });
+	Objects[InType].EmplaceBack(InObject);
+}
+
 void ObjectsFactory::UpdateAll(const float InDelta)
 {
+	// An update spawns or removes objects (shots, explosions, destroyed enemies), which reshapes the lists, so walk a copy.
+	UpdateSnapshot.Clear();
 	for (const auto& TypeIt : Objects)
 	{
 		for (const auto& Object : TypeIt.Value)
 		{
-			if (Object && !Object->IsDestroying() && Object->IsUpdating()
-				&& (!Object->GetVisual() || Object->GetVisual()->IsRunning()))
-			{
-				Object->Update(InDelta);
-			}
+			UpdateSnapshot.PushBack(Object);
 		}
 	}
+	for (std::size_t Index = 0; Index < UpdateSnapshot.Size(); ++Index)
+	{
+		const FGameObjectHandle& Object = UpdateSnapshot[Index];
+		if (Object && !Object->IsDestroying() && Object->IsUpdating()
+			&& (!Object->GetVisual() || Object->GetVisual()->IsRunning()))
+		{
+			Object->Update(InDelta);
+		}
+	}
+	UpdateSnapshot.Clear();
 }
 
 

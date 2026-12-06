@@ -137,10 +137,33 @@ public:
 
 	/** Overrides enabled, cell_pixels and bake_backend with the "quality" entry of the level; a missing entry changes nothing. */
 	void ApplyQuality(const IConfigNode& InNode, GraphicsQuality InQuality);
+	/** The pixel art style has its own forest textures ("pixel_art"); without the entry the forest keeps the tileset's pixel tiles. */
+	void ApplyPixelArt(const IConfigNode& InNode);
+	/** Width of the ragged rim of the unmerged forest cells, in pixels of a 32 px tile. */
+	float GetForestEdgePx() const { return ForestEdgePx; }
 	float GetPickBudgetMs() const { return PickBudgetMs; }
 	bool HasMipmaps() const { return bMipmaps; }
 	/** Pattern detail of the GPU shader: 2 draws a brick wall with four times as many bricks, as if scaled down by half. */
 	float GetPatternScale() const { return PatternScale; }
+	/** Realistic floor look: a materials atlas (2x2: water, forest, dirt, road) sampled by the GPU shader instead of the procedural patterns. */
+	const std::string& GetTexturePath() const { return TexturePath; }
+	/** 0 = procedural patterns only, 1 = the atlas only; empty path or 0 disables the texture look. */
+	float GetTextureMix() const { return TexturePath.empty() ? 0.0f : TextureMix; }
+	/** How many tiles one repeat of a material texture covers. */
+	float GetTextureTiles() const { return TextureTiles; }
+	/** Same for the forest slot, whose trees are larger than the other materials patterns. */
+	float GetForestTextureTiles() const { return ForestTextureTiles * ForestScale; }
+	/** Same for one repeat of the canopy. */
+	float GetCanopyTextureTiles() const { return TextureTiles * ForestScale; }
+	/** RGBA leaf net drawn above the tanks over forest cells (render layer canopy); empty = no canopy. */
+	const std::string& GetCanopyTexturePath() const { return CanopyTexturePath; }
+	/** Files of the tree clumps drawn above the tanks along the edge of a forest: <path>_<index>.png; empty = none. */
+	const std::string& GetTreeSpritePath() const { return TreeSpritePath; }
+	int GetTreeSpriteCount() const { return TreeSpriteCount; }
+	/** Width of one clump sprite in tiles. */
+	float GetTreeSpriteTiles() const { return TreeSpriteTiles; }
+	/** Chance that a forest cell on the edge gets a clump. */
+	float GetTreeSpriteDensity() const { return TreeSpriteDensity; }
 	static std::string_view GetMaterialKey(MergeMaterial InMaterial);
 	static bool FindMaterial(std::string_view InKey, MergeMaterial& OutMaterial);
 
@@ -158,6 +181,18 @@ private:
 	float PickBudgetMs = 10.0f;
 	bool bMipmaps = false;
 	float PatternScale = 1.0f;
+	std::string TexturePath;
+	std::string CanopyTexturePath;
+	std::string Tileset;
+	std::string TreeSpritePath;
+	int TreeSpriteCount = 6;
+	float TreeSpriteTiles = 3.2f;
+	float TreeSpriteDensity = 0.5f;
+	float TextureMix = 0.0f;
+	float TextureTiles = 4.0f;
+	float ForestTextureTiles = 4.0f;
+	float ForestScale = 1.0f;
+	float ForestEdgePx = 8.0f;
 	MergeBakeBackend BakeBackend = MergeBakeBackend::Auto;
 	std::array<std::uint8_t, 3> OverlayColor{ 236, 236, 240 };
 	int CellPixels = 32;
@@ -192,6 +227,7 @@ private:
 	std::array<MergeMaterialSettings, MergeMaterialCount> Materials{
 		MergeMaterialSettings{ 1.0f, true }, MergeMaterialSettings{ 1.0f, true }, MergeMaterialSettings{ 1.0f, true },
 		MergeMaterialSettings{ 0.0f, false }, MergeMaterialSettings{ 0.15f, false },
-		MergeMaterialSettings{ 0.3f, false }, MergeMaterialSettings{ 1.0f, true } };
+		MergeMaterialSettings{ 0.3f, false }, MergeMaterialSettings{ 1.0f, true }
+	};
 };
 } // namespace game::model

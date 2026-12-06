@@ -16,14 +16,14 @@ namespace game::view::cocos
 {
 namespace
 {
-constexpr int ChunkPadPixels = 1;
-// The baker's texture coordinates are 64 units per tile; shadow, face and edge light reach a number of them.
-constexpr float TextureUnitsPerTile = 64.0f;
-constexpr float EdgeLightPixels = 2.0f;
-// Jitter of the merged outline and the rounding of corners reach about a cell beyond the changed one.
-constexpr int ReachMarginCells = 2;
-constexpr int MaxWorkers = 4;
-constexpr std::chrono::microseconds UploadBudget{ 4000 };
+	constexpr int ChunkPadPixels = 1;
+	// The baker's texture coordinates are 64 units per tile; shadow, face and edge light reach a number of them.
+	constexpr float TextureUnitsPerTile = 64.0f;
+	constexpr float EdgeLightPixels = 2.0f;
+	// Jitter of the merged outline and the rounding of corners reach about a cell beyond the changed one.
+	constexpr int ReachMarginCells = 2;
+	constexpr int MaxWorkers = 4;
+	constexpr std::chrono::microseconds UploadBudget{ 4000 };
 }
 
 void TileMergeView::CellRect::Add(const CellRect& InOther)
@@ -151,6 +151,8 @@ void TileMergeView::Reconfigure(const model::TileMergeSettings& InSettings)
 	if (Gpu)
 	{
 		Gpu->SetShadowParent(ShadowParent);
+		Gpu->SetCanopyParent(CanopyParent);
+		Gpu->SetCanopyWalls(CanopyWalls);
 	}
 	ReachCells = ComputeReach();
 	BakeAll();
@@ -239,6 +241,24 @@ void TileMergeView::BakeAll()
 	for (Chunk& Current : Chunks)
 	{
 		MarkWholeDirty(Current);
+	}
+}
+
+void TileMergeView::SetCanopyParent(cocos2d::Node* const InParent)
+{
+	CanopyParent = InParent;
+	if (Gpu)
+	{
+		Gpu->SetCanopyParent(InParent);
+	}
+}
+
+void TileMergeView::SetCanopyWalls(const TArray<std::uint8_t>& InWalls)
+{
+	CanopyWalls = InWalls;
+	if (Gpu)
+	{
+		Gpu->SetCanopyWalls(CanopyWalls);
 	}
 }
 
@@ -377,15 +397,15 @@ TileMergeView::BakeResult TileMergeView::BakeRegion(const model::TileMergeField&
 
 namespace
 {
-int NextPowerOfTwo(const int InValue)
-{
-	int Result = 1;
-	while (Result < InValue)
+	int NextPowerOfTwo(const int InValue)
 	{
-		Result *= 2;
+		int Result = 1;
+		while (Result < InValue)
+		{
+			Result *= 2;
+		}
+		return Result;
 	}
-	return Result;
-}
 }
 
 void TileMergeView::UploadLayer(const Chunk& InChunk, const CellRect& InRegion, const TArray<std::uint8_t>& InPixels, const int InPad, cocos2d::Node* const InParent, cocos2d::Texture2D*& InOutTexture, cocos2d::Sprite*& InOutSprite)
@@ -468,7 +488,8 @@ void TileMergeView::Submit(const std::size_t InIndex, const TSharedHandle<model:
 	model::WorkQueue& Worker = *Workers[NextWorker];
 	NextWorker = (NextWorker + 1) % Workers.Size();
 	Worker.Submit<BakeResult>(
-		[this, InIndex, InSnapshot, Region, bShadow]() { return BakeRegion(InSnapshot->Get(), Chunks[InIndex], Region, bShadow); },
+		[this, InIndex, InSnapshot, Region, bShadow]()
+		{ return BakeRegion(InSnapshot->Get(), Chunks[InIndex], Region, bShadow); },
 		[this, InIndex](BakeResult InResult)
 		{
 			Chunk& Done = Chunks[InIndex];

@@ -3,6 +3,7 @@
 #include "cocos2d.h"
 
 #include "model/tilemerge/TileMergeField.h"
+#include "templates/TContainers.h"
 
 namespace game::view::cocos
 {
@@ -23,6 +24,10 @@ public:
 	static float MeasureFrameMs(const model::TileMergeSettings& InSettings);
 
 	void SetShadowParent(cocos2d::Node* InParent);
+	/** Draws the forest leaf net (settings canopy_texture) into this parent, above the tanks; null or no texture removes it. */
+	void SetCanopyParent(cocos2d::Node* InParent);
+	/** Wall cells (one byte per field cell, row 0 on top) the leaf net stays off, except for a ragged rim. */
+	void SetCanopyWalls(const TArray<std::uint8_t>& InWalls);
 	void ApplySettings(const model::TileMergeSettings& InSettings);
 	/** Copies the field's current values into the cell textures. */
 	void Upload(const model::TileMergeField& InField);
@@ -42,6 +47,11 @@ private:
 	cocos2d::Texture2D* FieldA = nullptr;
 	cocos2d::Texture2D* FieldB = nullptr;
 	cocos2d::Texture2D* White = nullptr;
+	cocos2d::Texture2D* Materials = nullptr;
+	cocos2d::Texture2D* Canopy = nullptr;
+	cocos2d::Texture2D* Walls = nullptr;
+	cocos2d::Sprite* CanopyQuad = nullptr;
+	cocos2d::GLProgramState* CanopyState = nullptr;
 	cocos2d::Sprite* ColorQuad = nullptr;
 	cocos2d::Sprite* ShadowQuad = nullptr;
 	cocos2d::GLProgramState* ColorState = nullptr;

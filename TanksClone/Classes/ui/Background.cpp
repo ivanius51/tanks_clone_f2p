@@ -70,12 +70,12 @@ namespace
 		return 1;
 	}
 
-	cocos2d::Node* CreateGroundTile(const std::string& InTileset, const int InRow, const int InColumn, const int InSubdivision, const int InSubRow, const int InSubColumn, std::mt19937& InRandom, const TArray<int>& InWeights, const model::GroundEntry* const InGround, const bool bInMergedFloor)
+	cocos2d::Node* CreateGroundTile(const std::string& InTileset, const int InRow, const int InColumn, const int InSubdivision, const int InSubRow, const int InSubColumn, std::mt19937& InRandom, const TArray<int>& InWeights, const model::GroundEntry* const InGround, const bool bInMergedFloor, const std::string_view InCovered)
 	{
-		const bool bIsMerged = bInMergedFloor && InGround && !InGround->Merge.empty();
+		const bool bIsMerged = InGround && !InGround->Merge.empty() && (bInMergedFloor || InGround->Merge == InCovered);
 		const bool bHasFloorFrame = InGround && !InGround->Frame.empty() && !bIsMerged;
 		const std::string CurrentFrame = bHasFloorFrame ? InGround->Frame + "_" + std::to_string(1 + static_cast<int>(InRandom() % FloorVariants))
-			: "ground_" + std::to_string(PickGroundVariant(InRandom, InWeights));
+														: "ground_" + std::to_string(PickGroundVariant(InRandom, InWeights));
 		auto CurrentSprite = widgets::CreateFrameSprite(ResourceManifest::GetTilesetFrame(InTileset, CurrentFrame));
 		if (!CurrentSprite)
 		{
@@ -95,7 +95,7 @@ namespace
 	}
 }
 
-cocos2d::Node* CreateBackground(const unsigned InSeed, const std::string& InTileset, const int InColumns, const int InRows, const TArray<std::string>& InGround, const model::LevelLegend& InLegend, const bool bInMergedFloor)
+cocos2d::Node* CreateBackground(const unsigned InSeed, const std::string& InTileset, const int InColumns, const int InRows, const TArray<std::string>& InGround, const model::LevelLegend& InLegend, const bool bInMergedFloor, const std::string_view InCovered)
 {
 	auto CurrentRoot = cocos2d::Node::create();
 	std::mt19937 Random(InSeed);
@@ -116,7 +116,7 @@ cocos2d::Node* CreateBackground(const unsigned InSeed, const std::string& InTile
 			{
 				for (int SubColumn = 0; SubColumn < Subdivision; ++SubColumn)
 				{
-					CurrentRoot->addChild(CreateGroundTile(InTileset, Row, Column, Subdivision, SubRow, SubColumn, Random, Weights, Ground, bInMergedFloor));
+					CurrentRoot->addChild(CreateGroundTile(InTileset, Row, Column, Subdivision, SubRow, SubColumn, Random, Weights, Ground, bInMergedFloor, InCovered));
 				}
 			}
 		}

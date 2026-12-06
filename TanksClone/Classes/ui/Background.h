@@ -1,6 +1,7 @@
 #pragma once
 
 #include <string>
+#include <string_view>
 
 #include "cocos2d.h"
 
@@ -9,5 +10,5 @@
 
 namespace game::view::cocos
 {
-cocos2d::Node* CreateBackground(unsigned InSeed, const std::string& InTileset, int InColumns, int InRows, const TArray<std::string>& InGround, const model::LevelLegend& InLegend, bool bInMergedFloor);
+cocos2d::Node* CreateBackground(unsigned InSeed, const std::string& InTileset, int InColumns, int InRows, const TArray<std::string>& InGround, const model::LevelLegend& InLegend, bool bInMergedFloor, std::string_view InCovered = {});
 } // namespace game::view::cocos

@@ -109,6 +109,8 @@ public:
 	}
 
 	void UpdateAll(const float InDelta);
+	/** Starts tracking an object: it is updated by UpdateAll and forgotten when it is destroyed. */
+	void Register(EObjectType InType, const FGameObjectHandle& InObject);
 
 private:
 	void ResolveMoveAnimation(model::JsonValue::Object& InOutValues) const;
@@ -123,5 +125,7 @@ private:
 	TArray<cocos2d::Node*> NodePool;
 	/** Destroyed bullets waiting to be reinitialized by the next shot of the session. */
 	TArray<FGameObjectHandle> ObjectPool;
+	/** The objects UpdateAll walks, so updates may add or remove objects meanwhile. */
+	TArray<FGameObjectHandle> UpdateSnapshot;
 };
 } // namespace game

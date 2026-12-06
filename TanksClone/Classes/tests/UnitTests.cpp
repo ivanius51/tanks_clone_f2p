@@ -8,6 +8,7 @@
 #endif
 
 #include "tests/unit/engine/CocosConvertTests.h"
+#include "tests/unit/headless/ForestPlacementTests.h"
 #include "tests/unit/headless/MathTests.h"
 #include "tests/unit/headless/AiTests.h"
 #include "tests/unit/headless/UtilityTableTests.h"
@@ -15,6 +16,7 @@
 #include "tests/unit/headless/AttachmentTests.h"
 #include "tests/unit/headless/TimeTests.h"
 #include "tests/unit/engine/ObjectCastTests.h"
+#include "tests/unit/engine/ObjectsFactoryTests.h"
 #include "tests/unit/headless/StatsTests.h"
 #include "tests/unit/headless/BuffTests.h"
 #include "tests/unit/headless/MovementHeadlessTests.h"
@@ -51,7 +53,7 @@
 #include "tests/editor/EditorLibraryTests.h"
 #include "tests/editor/EditorToolsTests.h"
 
-//PRAGMA_DISABLE_OPTIMIZATION
+// PRAGMA_DISABLE_OPTIMIZATION
 
 namespace game
 {
@@ -62,6 +64,7 @@ namespace tests
 		TestSuite Suite;
 
 		AddMathTests(Suite);
+		AddForestPlacementTests(Suite);
 		AddBuffTests(Suite);
 		AddContainerTests(Suite);
 		AddGameContextTests(Suite);
@@ -104,6 +107,7 @@ namespace tests
 
 		AddCocosConvertTests(Suite);
 		AddObjectCastTests(Suite);
+		AddObjectsFactoryTests(Suite);
 
 		AddInputActionTests(Suite);
 		AddWidgetLayoutTests(Suite);
@@ -126,4 +130,4 @@ namespace tests
 } // namespace tests
 } // namespace game
 
-//PRAGMA_ENABLE_OPTIMIZATION
+// PRAGMA_ENABLE_OPTIMIZATION

@@ -7,15 +7,17 @@ namespace game::model
 {
 namespace
 {
-constexpr float MinSize = 0.6f;
-constexpr float MaxSize = 1.0f;
-constexpr float MaxOverlay = 0.6f;
-constexpr std::uint32_t SizeHashMultiplier = 2654435761u;
-constexpr float SizeHashScale = 16777216.0f;
+	constexpr float MinSize = 0.6f;
+	constexpr float MaxSize = 1.0f;
+	constexpr float MaxOverlay = 0.6f;
+	constexpr std::uint32_t SizeHashMultiplier = 2654435761u;
+	constexpr float SizeHashScale = 16777216.0f;
 }
 
 void TileMergeSettings::Load(const IConfigNode& InNode, const std::string_view InTileset)
 {
+	Tileset = InTileset;
+	ForestEdgePx = std::clamp(InNode.GetValueOr("forest_edge_px", ForestEdgePx), 0.0f, 16.0f);
 	bEnabled = InNode.GetValueOr("enabled", bEnabled);
 	CellPixels = std::clamp(InNode.GetValueOr("cell_pixels", CellPixels), 8, 128);
 	ChunkCells = std::clamp(InNode.GetValueOr("chunk_cells", ChunkCells), 2, 32);
@@ -50,6 +52,23 @@ void TileMergeSettings::Load(const IConfigNode& InNode, const std::string_view I
 	}
 }
 
+void TileMergeSettings::ApplyPixelArt(const IConfigNode& InNode)
+{
+	const IConfigNode* const Pixel = InNode.FindChild("pixel_art");
+	TexturePath = Pixel ? Pixel->GetValueOr("floor_texture", "") : "";
+	CanopyTexturePath = Pixel ? Pixel->GetValueOr("canopy_texture", "") : "";
+	for (std::string* const Path : { &TexturePath, &CanopyTexturePath })
+	{
+		if (const std::size_t Marker = Path->find("{tileset}"); Marker != std::string::npos)
+		{
+			Path->replace(Marker, 9, Tileset);
+		}
+	}
+	TextureTiles = Pixel ? std::clamp(Pixel->GetValueOr("floor_texture_tiles", 4.0f), 0.5f, 32.0f) : TextureTiles;
+	ForestTextureTiles = Pixel ? std::clamp(Pixel->GetValueOr("forest_texture_tiles", TextureTiles), 0.5f, 64.0f) : ForestTextureTiles;
+	ForestScale = 1.0f;
+}
+
 void TileMergeSettings::ApplyQuality(const IConfigNode& InNode, const GraphicsQuality InQuality)
 {
 	const IConfigNode* const Levels = InNode.FindChild("quality");
@@ -62,6 +81,28 @@ void TileMergeSettings::ApplyQuality(const IConfigNode& InNode, const GraphicsQu
 	CellPixels = std::clamp(Level->GetValueOr("cell_pixels", CellPixels), 8, 128);
 	bMipmaps = Level->GetValueOr("mipmaps", false);
 	PatternScale = std::clamp(Level->GetValueOr("pattern_scale", 1.0f), 1.0f, 4.0f);
+	TexturePath = Level->GetValueOr("floor_texture", "");
+	if (const std::size_t Marker = TexturePath.find("{tileset}"); Marker != std::string::npos)
+	{
+		TexturePath.replace(Marker, 9, Tileset); // the forest ground of the atlas is drawn over that tileset's own ground tiles
+	}
+	TextureMix = std::clamp(Level->GetValueOr("floor_texture_mix", 1.0f), 0.0f, 1.0f);
+	CanopyTexturePath = Level->GetValueOr("canopy_texture", "");
+	if (const std::size_t Marker = CanopyTexturePath.find("{tileset}"); Marker != std::string::npos)
+	{
+		CanopyTexturePath.replace(Marker, 9, Tileset);
+	}
+	TextureTiles = std::clamp(Level->GetValueOr("floor_texture_tiles", 4.0f), 0.5f, 32.0f);
+	ForestTextureTiles = std::clamp(Level->GetValueOr("forest_texture_tiles", TextureTiles), 0.5f, 64.0f);
+	ForestScale = std::clamp(Level->GetValueOr("forest_scale", 1.0f), 0.25f, 4.0f);
+	TreeSpritePath = Level->GetValueOr("tree_sprites", "");
+	if (const std::size_t Marker = TreeSpritePath.find("{tileset}"); Marker != std::string::npos)
+	{
+		TreeSpritePath.replace(Marker, 9, Tileset);
+	}
+	TreeSpriteCount = std::clamp(Level->GetValueOr("tree_sprite_count", 6), 1, 32);
+	TreeSpriteTiles = std::clamp(Level->GetValueOr("tree_sprite_tiles", 3.2f), 0.5f, 12.0f);
+	TreeSpriteDensity = std::clamp(Level->GetValueOr("tree_sprite_density", 0.5f), 0.0f, 1.0f);
 	SetSideFacePx(Level->GetValueOr("side_face_px", SideFacePx));
 	LoadBakeBackend(*Level);
 }
@@ -319,13 +360,20 @@ std::string_view TileMergeSettings::GetMaterialKey(const MergeMaterial InMateria
 {
 	switch (InMaterial)
 	{
-	case MergeMaterial::Brick: return "brick";
-	case MergeMaterial::Stone: return "stone";
-	case MergeMaterial::Wood: return "wood";
-	case MergeMaterial::Water: return "water";
-	case MergeMaterial::Forest: return "forest";
-	case MergeMaterial::Dirt: return "dirt";
-	case MergeMaterial::Road: return "road";
+	case MergeMaterial::Brick:
+		return "brick";
+	case MergeMaterial::Stone:
+		return "stone";
+	case MergeMaterial::Wood:
+		return "wood";
+	case MergeMaterial::Water:
+		return "water";
+	case MergeMaterial::Forest:
+		return "forest";
+	case MergeMaterial::Dirt:
+		return "dirt";
+	case MergeMaterial::Road:
+		return "road";
 	}
 	return "brick";
 }
