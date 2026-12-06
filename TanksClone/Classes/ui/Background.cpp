@@ -72,7 +72,7 @@ namespace
 
 	cocos2d::Node* CreateGroundTile(const std::string& InTileset, const int InRow, const int InColumn, const int InSubdivision, const int InSubRow, const int InSubColumn, std::mt19937& InRandom, const TArray<int>& InWeights, const model::GroundEntry* const InGround, const bool bInMergedFloor, const std::string_view InCovered)
 	{
-		const bool bIsMerged = InGround && !InGround->Merge.empty() && (bInMergedFloor || InGround->Merge == InCovered);
+		const bool bIsMerged = InGround && !InGround->Merge.empty() && (bInMergedFloor || InCovered.find(InGround->Merge) != std::string_view::npos);
 		const bool bHasFloorFrame = InGround && !InGround->Frame.empty() && !bIsMerged;
 		const std::string CurrentFrame = bHasFloorFrame ? InGround->Frame + "_" + std::to_string(1 + static_cast<int>(InRandom() % FloorVariants))
 														: "ground_" + std::to_string(PickGroundVariant(InRandom, InWeights));

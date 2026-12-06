@@ -3,6 +3,7 @@
 		"enabled": true,
 		"pick_budget_ms": 10.0,
 		"forest_edge_px": 8.0,
+		"ground_art": ["desert", "dirt", "field", "city", "snow"],
 		"pixel_art": { "floor_texture": "textures/merge/materials_forest_{tileset}_px.png", "canopy_texture": "textures/merge/canopy_{tileset}_px.png", "floor_texture_tiles": 4.0, "forest_texture_tiles": 13.0 },
 		"quality": {
 			"low": { "enabled": false, "floor_texture": "textures/merge/materials_forest_{tileset}.png", "floor_texture_mix": 1.0, "floor_texture_tiles": 4.0, "forest_texture_tiles": 13.0, "canopy_texture": "textures/merge/canopy_{tileset}.png" },
@@ -38,9 +39,9 @@
 			"winter": { "water": { "mul": [225,240,255], "mix": [205,230,248], "amount": 0.5 }, "forest": { "mul": [215,225,235], "mix": [238,242,250], "amount": 0.45 }, "dirt": { "mul": [225,230,240], "mix": [240,244,250], "amount": 0.45 }, "road": { "mul": [235,240,245], "mix": [240,244,250], "amount": 0.25 } }
 		},
 		"overlays": {
-			"snow": { "amount": 0.1, "color": [236, 236, 240] },
+			"snow": { "amount": 0.35, "color": [236, 238, 244] },
 			"desert": { "amount": 0.35, "color": [214, 190, 130] },
-			"dirt": { "amount": 0.25, "color": [96, 68, 44] }
+			"dirt": { "amount": 0.35, "color": [146, 108, 70] }
 		},
 		"sizes": {
 				"snow": { "min": 0.3, "max": 0.5 },

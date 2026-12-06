@@ -196,6 +196,7 @@ void TileMergeGpu::SetCommonUniforms(cocos2d::GLProgramState* const InState, con
 {
 	InState->setUniformVec3("u_texture", cocos2d::Vec3(Materials ? InSettings.GetTextureMix() : 0.0f, InSettings.GetTextureTiles(), InSettings.GetForestTextureTiles()));
 	const float SeedPart = static_cast<float>(Seed % SeedPeriod) * SeedScale;
+	InState->setUniformFloat("u_groundArt", InSettings.HasGroundArt() ? 1.0f : 0.0f);
 	InState->setUniformFloat("u_canopyTiles", InSettings.GetCanopyTextureTiles());
 	InState->setUniformFloat("u_patternScale", InSettings.GetPatternScale());
 	InState->setUniformVec2("u_cells", cocos2d::Vec2(static_cast<float>(Columns), static_cast<float>(Rows)));

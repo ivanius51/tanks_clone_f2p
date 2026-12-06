@@ -17,6 +17,9 @@ namespace
 void TileMergeSettings::Load(const IConfigNode& InNode, const std::string_view InTileset)
 {
 	Tileset = InTileset;
+	TArray<std::string> ArtTilesets;
+	InNode.TryRead("ground_art", ArtTilesets);
+	bGroundArt = std::find(ArtTilesets.begin(), ArtTilesets.end(), Tileset) != ArtTilesets.end();
 	ForestEdgePx = std::clamp(InNode.GetValueOr("forest_edge_px", ForestEdgePx), 0.0f, 16.0f);
 	bEnabled = InNode.GetValueOr("enabled", bEnabled);
 	CellPixels = std::clamp(InNode.GetValueOr("cell_pixels", CellPixels), 8, 128);

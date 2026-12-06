@@ -99,6 +99,42 @@ def forest_slot(o, tileset):
     return Image.fromarray(np.pad(np.asarray(period), ((PAD, PAD), (PAD, PAD), (0, 0)), mode="wrap"))
 
 
+# Slot of each ground material in the atlas (the forest has the top right one).
+GROUND_SLOTS = {"water": (0, 0), "dirt": (0, 1), "road": (1, 1)}
+
+
+FINE_ROADS = ("field", "city")  # detail that is already small enough in the source picture
+DARK_ROADS = ("city",)  # asphalt needs no toning down
+
+
+WATER_LOOK = {"city": ((0.92, 1.1, 1.22), 1.5)}  # colour gain, ripple contrast: grey water would read as asphalt
+
+
+def ground_art(tileset, kind):
+    """art_ref/ground/<tileset>_<kind>.png made to repeat and toned for the game, as a wrap-padded slot; None without art."""
+    path = os.path.join(ROOT, "art_ref", "ground", "%s_%s.png" % (tileset, kind))
+    if not os.path.exists(path):
+        return None
+    a = np.asarray(Image.open(path).convert("RGB"), dtype=np.float32)
+    if kind == "water":  # generated water fades from deep to shallow: keep only the detail over one even colour
+        base = np.median(a[:a.shape[0] // 6].reshape(-1, 3), axis=0) * 0.9  # the deep end, at the top
+        light, detail = WATER_LOOK.get(tileset, (1.0, 1.0))
+        a = np.clip(base * light + (a - ndi.gaussian_filter(a, (45, 45, 0), mode="reflect")) * detail, 0, 255)
+    elif kind == "road":  # much brighter than the ground
+        if tileset not in FINE_ROADS:  # its stones would be as large as a tank
+            a = np.tile(a[::2, ::2], (2, 2, 1))
+        if tileset not in DARK_ROADS:
+            a = a * 0.78
+    else:
+        a = (a * 0.8 + a.mean(axis=2, keepdims=True) * 0.2) * 0.92
+        if tileset == "snow":  # its white patches repeat too visibly: pull the highlights towards the mud
+            lum = a.mean(axis=2, keepdims=True)
+            a = a * np.minimum(1.0, (np.median(lum) + np.maximum(lum - np.median(lum), 0) * 0.45) / np.maximum(lum, 1))
+    a = np.clip(make_seamless(a, 0.1), 0, 255).astype(np.uint8)
+    period = np.asarray(Image.fromarray(a).resize((SLOT - 2 * PAD, SLOT - 2 * PAD), Image.LANCZOS))
+    return Image.fromarray(np.pad(period, ((PAD, PAD), (PAD, PAD), (0, 0)), mode="wrap")).convert("RGBA")
+
+
 def bake_atlas(o, tileset):
     """2048 atlas (water | forest / dirt | road): the other slots are the old 256 px ones enlarged."""
     old = Image.open(os.path.join(OUT, "materials_oak.png")).convert("RGB")
@@ -107,6 +143,10 @@ def bake_atlas(o, tileset):
         atlas.paste(old.crop((sx * 256, sy * 256, sx * 256 + 256, sy * 256 + 256)).resize((SLOT, SLOT), Image.LANCZOS).convert("RGBA"), (sx * SLOT, sy * SLOT))
     atlas.paste(Image.new("RGBA", (SLOT, SLOT), (0, 0, 0, 0)), (SLOT, 0))
     atlas.alpha_composite(forest_slot(o, tileset), (SLOT, 0))
+    for kind, (sx, sy) in GROUND_SLOTS.items():
+        art = ground_art(tileset, kind)
+        if art:
+            atlas.paste(art, (sx * SLOT, sy * SLOT))
     return atlas
 
 
@@ -195,18 +235,18 @@ def tree_sprites(tileset):
         out.alpha_composite(clump, (0, 0))
         out.save(os.path.join(folder, "%s_%d.png" % (tileset, index)))
 
-def pixelate(path, box, pixels):
+def pixelate(path, boxes):
     """The pixel art style: the used area `box` brought down to `pixels` across (32 per tile), few colours, hard edges."""
     image = Image.open(path).convert("RGBA")
-    part = image.crop(box)
-    small = np.asarray(part.resize((pixels, pixels), Image.BOX)).copy()
-    small[..., :3] = np.asarray(Image.fromarray(small[..., :3]).quantize(24, dither=Image.Dither.NONE).convert("RGB"))
-    small[..., 3] = np.where(small[..., 3] > 110, 255, 0)
-    image.paste(Image.fromarray(small, "RGBA").resize(part.size, Image.NEAREST), box[:2])
-    pad = box[0] % SLOT  # the wrap border follows the new edge pixels
-    whole = (box[0] - pad, box[1] - pad, box[2] + pad, box[3] + pad)
-    inner = np.asarray(image.crop(box))
-    image.paste(Image.fromarray(np.pad(inner, ((pad, pad), (pad, pad), (0, 0)), mode="wrap")), whole[:2])
+    for box, pixels in boxes:
+        part = image.crop(box)
+        small = np.asarray(part.resize((pixels, pixels), Image.BOX)).copy()
+        small[..., :3] = np.asarray(Image.fromarray(small[..., :3]).quantize(24, dither=Image.Dither.NONE).convert("RGB"))
+        small[..., 3] = np.where(small[..., 3] > 110, 255, 0)
+        image.paste(Image.fromarray(small, "RGBA").resize(part.size, Image.NEAREST), box[:2])
+        pad = box[0] % SLOT  # the wrap border follows the new edge pixels
+        inner = np.asarray(image.crop(box))
+        image.paste(Image.fromarray(np.pad(inner, ((pad, pad), (pad, pad), (0, 0)), mode="wrap")), (box[0] - pad, box[1] - pad))
     image.save(path.replace(".png", "_px.png"))
 
 
@@ -237,8 +277,11 @@ def main():
         alpha = np.clip((c.max(axis=2) - low) / (high - low), 0, 1)
         Image.fromarray(np.dstack([c, alpha * 255]).astype(np.uint8), "RGBA").save(os.path.join(OUT, "canopy_%s.png" % tileset))
         tree_sprites(tileset)
-        pixelate(os.path.join(OUT, "materials_forest_%s.png" % tileset), (SLOT + PAD, PAD, 2 * SLOT - PAD, SLOT - PAD), 13 * 32)
-        pixelate(os.path.join(OUT, "canopy_%s.png" % tileset), (1, 1, 511, 511), 4 * 32)
+        boxes = [((SLOT + PAD, PAD, 2 * SLOT - PAD, SLOT - PAD), 13 * 32)]
+        boxes += [((sx * SLOT + PAD, sy * SLOT + PAD, (sx + 1) * SLOT - PAD, (sy + 1) * SLOT - PAD), 4 * 32)
+                  for kind, (sx, sy) in GROUND_SLOTS.items() if ground_art(tileset, kind)]
+        pixelate(os.path.join(OUT, "materials_forest_%s.png" % tileset), boxes)
+        pixelate(os.path.join(OUT, "canopy_%s.png" % tileset), [((1, 1, 511, 511), 4 * 32)])
         print("%s canopy opaque %.0f%%" % (tileset, alpha.mean() * 100))
 
 

@@ -113,7 +113,7 @@ private:
 	/** Stands tree clumps along the edge of the forest floor, above the tanks. */
 	void AddForestSprites(const model::TileMergeSettings& InSettings, cocos2d::Node* InParent, unsigned InSeed) const;
 	TArray<std::uint8_t> BuildWallMask() const;
-	TArray<std::uint8_t> BuildForestMask() const;
+	TArray<std::uint8_t> BuildGroundMask(model::MergeMaterial InMaterial) const;
 	GameObjectState* SpawnWall(const model::ResourceId& InConfig, const cocos2d::Vec2& InPosition);
 	void SpawnPlayer(const cocos2d::Vec2& InPosition);
 	void ShowBanner(const std::string& InText);

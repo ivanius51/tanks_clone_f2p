@@ -41,6 +41,7 @@ uniform sampler2D u_materials;
 uniform vec3 u_texture;
 uniform sampler2D u_canopy;
 uniform float u_canopyTiles;
+uniform float u_groundArt;
 uniform sampler2D u_walls;
 
 const float TU = 64.0;
@@ -372,7 +373,7 @@ vec3 fillMaterial(int m, float x, float y, float edge)
 	if (m == 3) { return withTexture(water(x, y), 0.0, x, y); }
 	if (m == 4) { return withTexture(forest(x, y), 1.0, x, y); }
 	if (m == 5) { return withTexture(dirt(x, y), 2.0, x, y); }
-	return road(x, y, edge);
+	return u_groundArt > 0.5 ? withTexture(road(x, y, edge), 3.0, x, y) : road(x, y, edge);
 }
 )GLSL";
 
@@ -458,12 +459,17 @@ void main()
 	cellValues(c.x + 1.0, c.y + 1.0, a11, b11);
 	float best = -1.0;
 	int material = 0;
+	vec4 floorShare = vec4(0.0); // water, forest, dirt, road
 	for (int m = 0; m < 7; ++m)
 	{
 		float hard = hardOf(m);
 		float reach = min(hard * 3.0, 1.0);
 		float occupancy = (comp(a00, b00, m) * (1.0 - f.x) + comp(a10, b10, m) * f.x) * (1.0 - f.y) + (comp(a01, b01, m) * (1.0 - f.x) + comp(a11, b11, m) * f.x) * f.y;
 		float mixed = occupancy * (1.0 - hard);
+		if (m == 3) { floorShare.x = occupancy; }
+		else if (m == 4) { floorShare.y = occupancy; }
+		else if (m == 5) { floorShare.z = occupancy; }
+		else if (m == 6) { floorShare.w = occupancy; }
 		if (hard > 0.0)
 		{
 			vec4 sa;
@@ -485,7 +491,9 @@ void main()
 #ifdef CANOPY
 	leafy = material == 4;
 #endif
-	if (cover < thresholdSample - 0.03 - (leafy ? ForestReach : 0.0))
+	// water, dirt and road with their own picture also end raggedly over the tileset's ground
+	bool pictured = u_groundArt > 0.5 && u_texture.x > 0.0 && (material == 3 || material == 5 || material == 6);
+	if (cover < thresholdSample - 0.03 - (leafy || pictured ? ForestReach : 0.0))
 	{
 		gl_FragColor = vec4(0.0);
 		return;
@@ -493,6 +501,41 @@ void main()
 	float depth = cover - u_params0.z;
 	float edge = clamp(1.0 - depth / 0.35, 0.0, 1.0);
 	vec2 tile = p / u_params0.y * u_patternScale;
+#ifndef CANOPY
+	// Tilesets with ground pictures: the floors are not cut at a cell side but dissolved into each other, the trees on top.
+	if (u_groundArt > 0.5 && u_texture.x > 0.0 && isFloor(material))
+	{
+		float broad = noise(tile * 2.5);
+		float fine = noise(tile * 9.0);
+		vec3 share = floorShare.xzw;
+		vec3 shifted = share + (vec3(noise(tile * 3.0 + vec2(5.0, 1.0)), noise(tile * 3.0 + vec2(9.0, 7.0)), noise(tile * 3.0 + vec2(2.0, 13.0))) - 0.5) * 0.45 + (fine - 0.5) * 0.12;
+		shifted *= step(vec3(0.001), share);
+		float top = max(shifted.x, max(shifted.y, shifted.z));
+		vec3 blend = clamp((shifted - (top - 0.3)) / 0.3, 0.0, 1.0) * step(vec3(0.001), share);
+		float total = blend.x + blend.y + blend.z;
+		vec3 ground = vec3(0.0);
+		float groundAlpha = 0.0;
+		if (total > 0.0)
+		{
+			ground = (withTexture(vec3(0.0), 0.0, tile.x, tile.y) * blend.x + withTexture(vec3(0.0), 2.0, tile.x, tile.y) * blend.y
+				+ withTexture(vec3(0.0), 3.0, tile.x, tile.y) * blend.z) / total;
+			groundAlpha = smoothstep(0.38, 0.52, share.x + share.y + share.z + floorShare.y + (broad - 0.5) * 0.3 + (fine - 0.5) * 0.12)
+				* smoothstep(0.0, 0.2, share.x + share.y + share.z);
+		}
+		float treeAlpha = 0.0;
+		vec3 trees = vec3(0.0);
+		if (floorShare.y > 0.0)
+		{
+			float rim = floorShare.y + (noise(tile * 3.0) - 0.5) * 0.35 + (fine - 0.5) * 0.2;
+			treeAlpha = smoothstep(0.2, 0.6, rim) * forestAlpha(tile.x, tile.y);
+			trees = withTexture(vec3(0.0), 1.0, tile.x, tile.y);
+		}
+		float alpha = treeAlpha + groundAlpha * (1.0 - treeAlpha);
+		vec3 mixedColor = (trees * treeAlpha + ground * groundAlpha * (1.0 - treeAlpha)) / max(alpha, 0.001);
+		gl_FragColor = vec4(clamp(mixedColor, 0.0, 255.0) / 255.0, alpha);
+		return;
+	}
+#endif
 	if (!isFloor(material) && u_params2.x > 0.0)
 	{
 		tile.y += u_params2.x * u_patternScale / TU;
@@ -512,14 +555,14 @@ void main()
 #ifdef CANOPY
 	bool ownLook = true;
 #else
-	bool ownLook = material == 4 && u_texture.x > 0.0;
+	bool ownLook = (material == 4 && u_texture.x > 0.0) || pictured;
 #endif
 	vec3 surfaceLight = floorTile ? u_floorLight.xyz : vec3(u_params1.w, u_edge.z, u_edge.w);
 	if (!floorTile)
 	{
 		color *= faceShade(p);
 	}
-	if (!leafy)
+	if (!leafy && !pictured)
 	{
 		color *= edgeLightShade(p, surfaceLight.x, surfaceLight.y);
 	}
@@ -532,7 +575,7 @@ void main()
 		color *= clamp(1.0 + (away - toward) / 255.0 * surfaceLight.z, 0.0, 2.0);
 	}
 #endif
-	if (!leafy)
+	if (!leafy && !pictured)
 	{
 		color *= 1.0 - 0.18 + 0.18 * clamp(depth / 0.1, 0.0, 1.0);
 	}
@@ -549,21 +592,37 @@ void main()
 		color += (seasonMix.xyz * 255.0 - color) * patch;
 	}
 	float amount = u_params2.w;
-	if (amount > 0.0 && !ownLook)
+	if (amount > 0.0 && !floorTile)
 	{
-		vec2 pixel = floor(tile * TU);
-		float cluster = noise(tile * 1.3 + vec2(3.0, 9.0));
-		float chance = amount * (0.35 + 1.3 * cluster) + edge * 0.05;
-		if (hash(floor(pixel * 0.5)) < chance)
+		// sand (snow, ash) lies in soft drifts, wider along the edges, with a fine grain and a few loose specks around them
+		float drift = noise(tile * vec2(2.0, 3.2) + vec2(3.0, 9.0)) * 0.68 + noise(tile * 7.0) * 0.24 + noise(tile * 19.0) * 0.08;
+		// and it piles up at the foot of a wall: probes below tell how near that is
+		float foot = 0.0;
+		if (!floorTile)
 		{
-			float strength = 0.3 + 0.25 * hash(pixel);
-			color += (u_overlayColor * 255.0 - color) * strength;
+			// the reach wobbles and every probe fades, so the heap has no straight upper side
+			float wobble = 0.7 + 0.6 * noise(tile * 4.0 + vec2(11.0, 3.0));
+			for (int probe = 1; probe <= 6; ++probe)
+			{
+				float below = coverage(vec2(p.x, p.y + 0.09 * float(probe) * wobble * u_params0.y), u_params1.x);
+				foot += clamp((u_params0.z + 0.2 - below) / 0.4, 0.0, 1.0) / 6.0;
+			}
 		}
+		float level = 0.9 - amount * 0.45 - edge * 0.08 - foot * 0.34;
+		float heap = smoothstep(level, level + 0.16, drift);
+		float grain = hash(floor(tile * TU)) - 0.5;
+		float speck = step(1.0 - amount * 0.12, hash(floor(tile * TU) + vec2(31.0, 17.0))) * smoothstep(level - 0.2, level, drift);
+		color += (u_overlayColor * 255.0 * (1.0 + grain * 0.16) - color) * max(heap * 0.72, speck * 0.45);
 	}
 	float alpha = clamp((depth + 0.03) / 0.03, 0.0, 1.0);
+	if (pictured)
+	{
+		float rim = smoothCover + (noise(tile * 4.0) - 0.5) * 0.3 + (noise(tile * 11.0) - 0.5) * 0.12;
+		alpha = smoothstep(0.38, 0.52, rim);
+	}
 	if (leafy)
 	{
-		float ragged = smoothCover + (noise(tile * 3.0) - 0.5) * 0.35 + (noise(tile * 9.0) - 0.5) * 0.2;
+		float ragged = (isFloor(material) ? floorShare.y : smoothCover) + (noise(tile * 3.0) - 0.5) * 0.35 + (noise(tile * 9.0) - 0.5) * 0.2;
 #ifdef CANOPY
 		alpha = smoothstep(0.08, 0.42, ragged);
 #else
@@ -575,7 +634,7 @@ void main()
 	float wall = texture2D(u_walls, v_texCoord).r + (noise(tile * 5.0) - 0.5) * 0.3;
 	alpha *= net.a * (1.0 - smoothstep(0.55, 0.85, wall));
 #else
-	if (ownLook)
+	if (leafy)
 	{
 		alpha *= mix(1.0, forestAlpha(tile.x, tile.y), u_texture.x);
 	}

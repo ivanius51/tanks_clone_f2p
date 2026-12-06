@@ -141,6 +141,10 @@ public:
 	void ApplyPixelArt(const IConfigNode& InNode);
 	/** Width of the ragged rim of the unmerged forest cells, in pixels of a 32 px tile. */
 	float GetForestEdgePx() const { return ForestEdgePx; }
+	/** True when the tileset's atlas holds its own water, dirt and road pictures ("ground_art"): drawn untinted, with a ragged edge. */
+	bool HasGroundArt() const { return bGroundArt && !TexturePath.empty(); }
+	/** How many tiles one repeat of a water, dirt or road picture covers. */
+	float GetGroundTextureTiles() const { return TextureTiles; }
 	float GetPickBudgetMs() const { return PickBudgetMs; }
 	bool HasMipmaps() const { return bMipmaps; }
 	/** Pattern detail of the GPU shader: 2 draws a brick wall with four times as many bricks, as if scaled down by half. */
@@ -192,6 +196,7 @@ private:
 	float TextureTiles = 4.0f;
 	float ForestTextureTiles = 4.0f;
 	float ForestScale = 1.0f;
+	bool bGroundArt = false;
 	float ForestEdgePx = 8.0f;
 	MergeBakeBackend BakeBackend = MergeBakeBackend::Auto;
 	std::array<std::uint8_t, 3> OverlayColor{ 236, 236, 240 };

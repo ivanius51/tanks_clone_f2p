@@ -18,6 +18,8 @@ class ForestTileLayer
 public:
 	/** `InForest` is one byte per cell, InColumns x InRows from the top. Null when the settings name no texture. */
 	static cocos2d::Node* CreateGround(const model::TileMergeSettings& InSettings, int InColumns, int InRows, const TArray<std::uint8_t>& InForest);
+	/** The water, dirt or road cells of a tileset with ground art; InMaterial picks the slot of the atlas. */
+	static cocos2d::Node* CreatePictured(const model::TileMergeSettings& InSettings, model::MergeMaterial InMaterial, int InColumns, int InRows, const TArray<std::uint8_t>& InCells);
 	static cocos2d::Node* CreateCanopy(const model::TileMergeSettings& InSettings, int InColumns, int InRows, const TArray<std::uint8_t>& InForest);
 };
 } // namespace game::view::cocos

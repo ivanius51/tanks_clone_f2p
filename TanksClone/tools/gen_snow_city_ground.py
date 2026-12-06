@@ -1,7 +1,7 @@
 """Generates the seamless ground tiles of the snow and city tilesets (ground_1..4) into art_hd/ (64 px) and art/ (32 px).
 
-Snow: wind-carved waves, fine grain, snow-covered stones. City: grey asphalt and concrete with brown road-dirt patches,
-soot, cracks and rubble (satellite look of a ruined town). The noise is periodic, so the tiles repeat without a seam;
+Snow: wind-carved waves, fine grain, snow-covered stones. City: calm plain concrete with rare cracks
+and crumbs. The noise is periodic, so the tiles repeat without a seam;
 details stay away from the border.
 
     python tools/gen_snow_city_ground.py
@@ -105,29 +105,18 @@ def crack(pixels, rng):
 
 
 def city_tile(seed, index):
+    """Plain concrete. Kept calm and even, with nothing that draws the tile grid, so the floor layers read over it."""
     shared = np.random.default_rng(SHARED_SEED)
     rng = np.random.default_rng(seed)
-    blend = np.clip(periodic_noise(shared, 6, 6, 0.0) * 0.5 + 0.5, 0, 1)
-    pixels = mix(np.full((SIZE, SIZE, 3), (72.0, 74.0, 80.0)), np.full((SIZE, SIZE, 3), (112.0, 112.0, 114.0)), blend)
-    brown_mask = np.clip((periodic_noise(shared, 9, 6, 0.6) - 0.55) * 2.0, 0, 1)
-    pixels = mix(pixels, np.full((SIZE, SIZE, 3), (104.0, 90.0, 78.0)), brown_mask * 0.7)
-    soot = np.clip((periodic_noise(shared, 5, 5, 0.0) - 0.9) * 2.0, 0, 1)
-    pixels = mix(pixels, np.full((SIZE, SIZE, 3), (44.0, 44.0, 48.0)), soot * 0.5)
-    pixels += (periodic_noise(shared, 0.9, 0.9, 0.0) * 3.5)[..., None]
-    scatter_relief(pixels, rng, int(rng.choice([0, 0, 1, 2])), 8.0, 13.0, 2.0)
-    for _ in range(int(rng.choice([0, 1, 2, 3]))):
+    pixels = np.full((SIZE, SIZE, 3), (108.0, 108.0, 106.0))
+    pixels += (periodic_noise(shared, 8, 8, 0.0) * 2.5 + periodic_noise(shared, 0.9, 0.9, 0.0) * 3.0)[..., None]
+    pixels = np.roll(pixels, 6, axis=0)  # puts a quiet row of the grain on the tile edge (tools/check_tileable.py)
+    if rng.random() < 0.2:
         crack(pixels, rng)
-    for _ in range(int(rng.choice([0, 0, 1]))):
-        side = int(rng.integers(7, 11))
-        x, y = rng.integers(MARGIN + 2, SIZE - MARGIN - side - 3, 2)
-        pixels[y + 2:y + side + 2, x + 2:x + side + 2] = (46, 46, 50)
-        pixels[y:y + side, x:x + side] = (128, 124, 118)
-        pixels[y:y + 2, x:x + side] = (158, 154, 146)
-    for _ in range(int(rng.choice([2, 4, 6, 9]))):
+    for _ in range(int(rng.choice([0, 0, 1, 2]))):
         x, y = rng.integers(MARGIN, SIZE - MARGIN - 2, 2)
-        width, height = rng.integers(1, 4, 2)
-        pixels[y + 1:y + 1 + height, x + 1:x + 1 + width] = (50, 48, 50)
-        pixels[y:y + height, x:x + width] = (150, 144, 134) if rng.random() > 0.4 else (122, 108, 94)
+        pixels[y + 1:y + 3, x + 1:x + 3] = (70, 70, 70)
+        pixels[y:y + 2, x:x + 2] = (140, 136, 128)
     return to_image(pixels)
 
 

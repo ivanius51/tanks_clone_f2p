@@ -350,10 +350,21 @@ bool GameScene::init(const int InLevelIndex, const Origin InOrigin, const LevelD
 	// A level's own seed wins; otherwise the run's seed plus the level number: the look differs between runs, never within one.
 	static const unsigned RunSeed = static_cast<unsigned>(model::GameRandom().GetSeed());
 	const unsigned MergeSeed = Level.Seed ? *Level.Seed : (IsCustom() ? 7u : RunSeed + static_cast<unsigned>(InLevelIndex + 1));
-	PlayArea->addChild(CreateBackground(MergeSeed, Tileset, Level.GetColumnCount(), Level.GetRowCount(), Level.Ground, GameContext::Get<LevelLegendManager>().Get(), bMerge, bForestTiles ? "forest" : ""), view::cocos::GetZOrder(model::RenderLayer::Floor));
-	const TArray<std::uint8_t> ForestMask = BuildForestMask();
+	PlayArea->addChild(CreateBackground(MergeSeed, Tileset, Level.GetColumnCount(), Level.GetRowCount(), Level.Ground, GameContext::Get<LevelLegendManager>().Get(), bMerge, !bForestTiles ? "" : (MergeSettings.HasGroundArt() ? "forest water dirt road" : "forest")), view::cocos::GetZOrder(model::RenderLayer::Floor));
+	const TArray<std::uint8_t> ForestMask = BuildGroundMask(model::MergeMaterial::Forest);
 	if (bForestTiles)
 	{
+		for (const model::MergeMaterial Material : { model::MergeMaterial::Water, model::MergeMaterial::Dirt, model::MergeMaterial::Road })
+		{
+			if (!MergeSettings.HasGroundArt())
+			{
+				break;
+			}
+			if (cocos2d::Node* const Cells = view::cocos::ForestTileLayer::CreatePictured(MergeSettings, Material, Level.GetColumnCount(), Level.GetRowCount(), BuildGroundMask(Material)))
+			{
+				PlayArea->addChild(Cells, view::cocos::GetZOrder(model::RenderLayer::Floor));
+			}
+		}
 		if (cocos2d::Node* const Trees = view::cocos::ForestTileLayer::CreateGround(MergeSettings, Level.GetColumnCount(), Level.GetRowCount(), ForestMask))
 		{
 			PlayArea->addChild(Trees, view::cocos::GetZOrder(model::RenderLayer::Floor));
@@ -1183,7 +1194,7 @@ void GameScene::RefreshGraphicsQuality()
 	}
 }
 
-TArray<std::uint8_t> GameScene::BuildForestMask() const
+TArray<std::uint8_t> GameScene::BuildGroundMask(const model::MergeMaterial InMaterial) const
 {
 	const int Columns = Level.GetColumnCount();
 	const int Rows = Level.GetRowCount();
@@ -1196,7 +1207,7 @@ TArray<std::uint8_t> GameScene::BuildForestMask() const
 		{
 			const model::GroundEntry* const Entry = Legend.FindGround(Level.Ground[Row][Column]);
 			model::MergeMaterial Material = model::MergeMaterial::Water;
-			if (Entry && model::TileMergeSettings::FindMaterial(Entry->Merge, Material) && Material == model::MergeMaterial::Forest)
+			if (Entry && model::TileMergeSettings::FindMaterial(Entry->Merge, Material) && Material == InMaterial)
 			{
 				Forest[static_cast<std::size_t>(Row) * static_cast<std::size_t>(Columns) + static_cast<std::size_t>(Column)] = 1;
 			}
@@ -1209,7 +1220,7 @@ void GameScene::AddForestSprites(const model::TileMergeSettings& InSettings, coc
 {
 	const int Columns = Level.GetColumnCount();
 	const int Rows = Level.GetRowCount();
-	const TArray<std::uint8_t> Forest = BuildForestMask();
+	const TArray<std::uint8_t> Forest = BuildGroundMask(model::MergeMaterial::Forest);
 	TArray<std::uint8_t> Blocked;
 	Blocked.Resize(Forest.Size(), 0);
 	for (int Row = 0; Row < Rows && Row < static_cast<int>(Level.Rows.Size()); ++Row)
