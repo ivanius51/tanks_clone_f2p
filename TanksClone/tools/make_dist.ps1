@@ -49,6 +49,10 @@ if ($EngineDir) {
 	Get-ChildItem (Resolve-Path $EngineDir).Path -Filter *.dll | ForEach-Object { Copy-Item $_.FullName $binDir -Force }
 }
 
+# The engine's uv.dll is a Debug build (needs ucrtbased.dll); Test and Release use the Release one from engine_patches.
+$releaseUv = Join-Path $root 'engine_patches\uv_release\uv.dll'
+if ($Configuration -ne 'Debug' -and (Test-Path $releaseUv)) { Copy-Item $releaseUv $binDir -Force }
+
 Sync-Folder $resources (Join-Path $binDir 'Resources')
 
 New-Item -ItemType Directory -Force $dist | Out-Null
