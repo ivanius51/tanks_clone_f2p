@@ -7,6 +7,21 @@
 			30
 		]
 	},
+	"motion": {
+		"recoil_tiles": 0.09,
+		"recoil_return_seconds": 0.09,
+		"lean_tiles_per_speed": 0.025,
+		"lean_seconds": 0.12,
+		"max_tiles": 0.15
+	},
+	"shake": {
+		"max_pixels": 6.0,
+		"fade_seconds": 0.45,
+		"frequency": 24.0,
+		"player_hit": 0.7,
+		"enemy_destroyed": 0.45,
+		"wall_destroyed": 0.2
+	},
 	"lamp": {
 		"offset_x": 0.3,
 		"offset_y": 0.12,

@@ -1457,6 +1457,9 @@
     <ClInclude Include="..\Classes\model\render\GraphicsQuality.h">
       <Filter>Classes\model\render</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\model\render\HullMotion.h">
+      <Filter>Classes\model\render</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\model\render\MapCamera.h">
       <Filter>Classes\model\render</Filter>
     </ClInclude>
@@ -1479,6 +1482,9 @@
       <Filter>Classes\model\render</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\model\render\ScreenLayout.h">
+      <Filter>Classes\model\render</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\render\ScreenShake.h">
       <Filter>Classes\model\render</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\model\render\ScriptCamera.h">
@@ -1872,6 +1878,9 @@
       <Filter>Classes\tests\unit\headless</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\tests\unit\headless\MathTests.h">
+      <Filter>Classes\tests\unit\headless</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\tests\unit\headless\MotionTests.h">
       <Filter>Classes\tests\unit\headless</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\tests\unit\headless\MovementHeadlessTests.h">
@@ -2687,6 +2696,9 @@
       <Filter>Classes\tests\unit\headless</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\tests\unit\headless\MathTests.cpp">
+      <Filter>Classes\tests\unit\headless</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\tests\unit\headless\MotionTests.cpp">
       <Filter>Classes\tests\unit\headless</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\tests\unit\headless\MovementHeadlessTests.cpp">

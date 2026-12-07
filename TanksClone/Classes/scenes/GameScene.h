@@ -1,6 +1,7 @@
 #pragma once
 
 #include "game/replay/ReplaySession.h"
+#include "model/render/ScreenShake.h"
 #include <functional>
 #include <map>
 #include <memory>
@@ -174,6 +175,10 @@ private:
 	void RunStep(float InDelta);
 	void Simulate(float InDelta);
 	void UpdateBot(float InDelta);
+	/** Shakes the view for the hits and kills reported since the last frame. */
+	model::Vec2f UpdateShake(float InDelta);
+	model::ScreenShake Shake;
+	int ShakeSeen[3] = {};
 	TArray<std::pair<std::string, TFunction<void(), UiCallbackInlineSize>>> ExtraPauseButtons;
 	LevelData Level;
 	TUniquePtr<ResourceHolder> Resources;

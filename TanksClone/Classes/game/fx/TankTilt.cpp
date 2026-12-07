@@ -72,7 +72,7 @@ cocos2d::Mat4 TankTilt::MakeSquash(const cocos2d::Size& InSize, const float InRo
 	return ToCenter * Back * Scale * Forward * FromCenter;
 }
 
-void TankTilt::Update(cocos2d::Sprite& InHull, const model::DepthLookSettings& InDepth, const float InTileSize) const
+void TankTilt::Update(cocos2d::Sprite& InHull, const model::DepthLookSettings& InDepth, const float InTileSize, const model::Vec2f& InBodyOffsetTiles) const
 {
 	if (!Settings.bEnabled)
 	{
@@ -82,14 +82,18 @@ void TankTilt::Update(cocos2d::Sprite& InHull, const model::DepthLookSettings& I
 	const model::ViewCamera& Camera = InDepth.GetCamera();
 	const float Squash = Camera.GetSquash();
 	const cocos2d::Mat4 SquashTransform = MakeSquash(InHull.getContentSize(), Rotation, Squash);
-	InHull.setAdditionalTransform(&SquashTransform);
-
 	// The squash shortens the offsets too, so they are lengthened to land as many screen pixels as the camera says.
 	const float LocalPerTile = InTileSize / std::max(InHull.getScaleY(), MinNodeScale);
 	const auto ToHullSpace = [LocalPerTile, Squash, Rotation](const model::Vec2f& InScreenTiles)
 	{
 		return ToLocal(cocos2d::Vec2(InScreenTiles.X * LocalPerTile, InScreenTiles.Y * LocalPerTile / Squash), Rotation);
 	};
+	// The body's recoil and lean move everything drawn, in screen directions whatever the heading.
+	const cocos2d::Vec2 Shift = ToHullSpace(InBodyOffsetTiles);
+	cocos2d::Mat4 ShiftTransform;
+	cocos2d::Mat4::createTranslation(Shift.x, Shift.y, 0.0f, &ShiftTransform);
+	const cocos2d::Mat4 BodyTransform = SquashTransform * ShiftTransform;
+	InHull.setAdditionalTransform(&BodyTransform);
 	const model::DepthHeights& Heights = InDepth.GetHeights();
 	UpdateWall(InHull, ToHullSpace(model::Vec2f(0.0f, -Camera.GetSideHeight(Heights.GetCaster(model::DepthCaster::Hull)))));
 	// The turret's height above the hull is vertical in the world, so it shows as the same screen lift in every facing;

@@ -40,6 +40,8 @@ public:
 	virtual void PlayEffect(std::string_view InEffectId, const model::Vec2f& InPosition, const model::Vec2f& InShotDirection, const model::EffectStyle& InStyle) = 0;
 	virtual void PlayExplosion(const model::Vec2f& InPosition, bool bInBig) = 0;
 	virtual void PlayRepairPulse(const model::Vec2f& InPosition) = 0;
+	/** The body jerks back from a shot fired along InShotDirection; a visual that cannot move parts ignores it. */
+	virtual void PlayRecoil(const model::Vec2f& InShotDirection) {}
 	/** Shows, updates or pulses a part fastened to the object; a visual may ignore kinds it cannot draw. */
 	virtual void ApplyAttachment(const model::Attachment& InAttachment, model::AttachmentSet::EChange InChange) = 0;
 	virtual void RemoveFromParentLater() = 0;

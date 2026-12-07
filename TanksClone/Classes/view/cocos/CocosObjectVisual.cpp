@@ -273,6 +273,11 @@ void CocosObjectVisual::ApplyAttachment(const model::Attachment& InAttachment, c
 	}
 }
 
+void CocosObjectVisual::PlayRecoil(const model::Vec2f& InShotDirection)
+{
+	Vehicle.Kick(InShotDirection);
+}
+
 void CocosObjectVisual::PlayRepairPulse(const model::Vec2f& InPosition)
 {
 	if (Node && !bPlainNode)

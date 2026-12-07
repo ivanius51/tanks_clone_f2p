@@ -356,6 +356,10 @@ bool Vehicle::SpawnVolley(const WeaponDef& InWeapon)
 {
 	RevealTimer = ConcealRevealTime;
 	const cocos2d::Vec2& CurrentDirection = view::cocos::ToCocos(GetDirection());
+	if (!InWeapon.bDropsBehind)
+	{
+		PlayRecoil(GetDirection());
+	}
 	const float Side = InWeapon.bDropsBehind ? -MineBackFraction : 1.0f;
 	const cocos2d::Vec2 Muzzle = view::cocos::ToCocos(GetPosition()) + CurrentDirection * (MuzzleDistance * Side);
 	const float Facing = std::atan2(CurrentDirection.x, CurrentDirection.y) * RadiansToDegrees;

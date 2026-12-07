@@ -4,6 +4,8 @@
 
 #include "cocos2d.h"
 
+#include "model/render/HullMotion.h"
+
 namespace game::view::cocos
 {
 /** What a vehicle looks like beyond its hull sprite: the shield bubble and the shadow of the body. */
@@ -17,7 +19,9 @@ public:
 	/** Swaps the turret sprite to the one of the weapon ("<texture>_turret_<weapon>"), or the default turret. */
 	void ShowWeaponTurret(cocos2d::Node* InNode, std::string_view InTexturePath, std::string_view InWeaponId);
 	/** Tilts the hull in the depth look (or restores it when the look is flat). */
-	void UpdateTilt(cocos2d::Sprite& InHull) const;
+	void UpdateTilt(cocos2d::Sprite& InHull);
+	/** A shot along InShotDirection: the tilted body jerks back. */
+	void Kick(const model::Vec2f& InShotDirection);
 	/** Where a muzzle point appears on screen after the tilt. */
 	cocos2d::Vec2 TiltMuzzle(cocos2d::Sprite& InHull, const cocos2d::Vec2& InMuzzle) const;
 	/** Lights the hull and its turret. */
@@ -26,6 +30,13 @@ public:
 private:
 	static void CopyShadowSilhouette(const cocos2d::Sprite& InHull, cocos2d::Sprite& OutShadow);
 
+	static const model::HullMotionSettings& LoadMotion();
+	/** How far the body is drawn off its place this frame, in tiles. */
+	model::Vec2f UpdateMotion(const cocos2d::Vec2& InPosition);
+
 	cocos2d::Node* BodyShadowNode = nullptr;
+	model::HullMotion Motion{ LoadMotion() };
+	cocos2d::Vec2 LastPosition;
+	double LastTime = -1.0;
 };
 } // namespace game::view::cocos

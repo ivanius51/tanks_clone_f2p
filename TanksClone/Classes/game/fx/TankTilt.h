@@ -27,7 +27,7 @@ class TankTilt
 {
 public:
 	explicit TankTilt(const TankTiltSettings& InSettings);
-	void Update(cocos2d::Sprite& InHull, const model::DepthLookSettings& InDepth, float InTileSize) const;
+	void Update(cocos2d::Sprite& InHull, const model::DepthLookSettings& InDepth, float InTileSize, const model::Vec2f& InBodyOffsetTiles = model::Vec2f(0.0f, 0.0f)) const;
 	/** Takes the tilt off a hull: no squash, no wall, no turret shadow. */
 	void Clear(cocos2d::Sprite& InHull) const;
 	/** The screen-vertical squash of a node of this size turned by InRotation, in the node's own space. */

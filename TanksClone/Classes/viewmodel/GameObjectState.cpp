@@ -403,6 +403,14 @@ void GameObjectState::PlayExplosion(const model::Vec2f& InPosition, const bool b
 	}
 }
 
+void GameObjectState::PlayRecoil(const model::Vec2f& InShotDirection) const
+{
+	if (Visual)
+	{
+		Visual->PlayRecoil(InShotDirection);
+	}
+}
+
 void GameObjectState::PlayRepairPulse(const model::Vec2f& InPosition) const
 {
 	if (Visual)

@@ -42,6 +42,7 @@ public:
 	void PlayEffect(std::string_view InEffectId, const model::Vec2f& InPosition, const model::Vec2f& InShotDirection, const model::EffectStyle& InStyle) override;
 	void PlayExplosion(const model::Vec2f& InPosition, bool bInBig) override;
 	void PlayRepairPulse(const model::Vec2f& InPosition) override;
+	void PlayRecoil(const model::Vec2f& InShotDirection) override;
 	void ApplyAttachment(const model::Attachment& InAttachment, model::AttachmentSet::EChange InChange) override;
 	void RemoveFromParentLater() override;
 	void ScheduleUpdate(const TFunction<void(float)>& InUpdate) override;

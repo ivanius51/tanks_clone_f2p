@@ -222,6 +222,30 @@ void AddTankTests(TestSuite& InSuite)
 						Wreck->Chip(Box, model::HitSide::Bottom, 1, 2, false);
 						InContext.Expect(FindWreck() == nullptr, "the second hit breaks it"); });
 
+	InSuite.Add("Tank tilt: a body offset moves the drawn tank that way on screen in every facing", [](TestContext& InContext)
+		{
+			const TankTilt Tilt{ TankTiltSettings() };
+			model::DepthLookSettings Depth;
+			Depth.GetCamera().SetPitchDeg(60.0f);
+			constexpr float TestTileSize = 32.0f;
+			const cocos2d::Size HullSize(32.0f, 29.0f);
+			const cocos2d::Vec2 Middle(HullSize.width / 2, HullSize.height / 2);
+			for (const float Rotation : { 0.0f, 90.0f, 180.0f, 270.0f })
+			{
+				cocos2d::Sprite* const Hull = cocos2d::Sprite::create();
+				Hull->setContentSize(HullSize);
+				Hull->setPosition(200.0f, 200.0f);
+				Hull->setRotation(Rotation);
+				GetSandbox(InContext)->addChild(Hull);
+				Tilt.Update(*Hull, Depth, TestTileSize);
+				const cocos2d::Vec2 Rest = Hull->convertToWorldSpace(Middle);
+				Tilt.Update(*Hull, Depth, TestTileSize, model::Vec2f(0.1f, -0.05f));
+				const cocos2d::Vec2 Moved = Hull->convertToWorldSpace(Middle) - Rest;
+				InContext.ExpectNear(Moved.x, 3.2f, 0.05f, "sideways as asked");
+				InContext.ExpectNear(Moved.y, -1.6f, 0.05f, "down as asked");
+				Hull->removeFromParent();
+			} });
+
 	InSuite.Add("Tank tilt: the turret rises straight up on screen by the same height in every facing", [](TestContext& InContext)
 		{
 						const TankTilt Tilt{ TankTiltSettings() };

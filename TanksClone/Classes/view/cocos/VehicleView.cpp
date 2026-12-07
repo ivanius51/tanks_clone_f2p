@@ -6,6 +6,10 @@
 #include "core/GameContext.h"
 #include "game/fx/ShadowLayer.h"
 #include "game/fx/TankTilt.h"
+#include "model/base/ConfigNode.h"
+#include "model/base/SimulationClock.h"
+#include "services/ConfigRefs.h"
+#include "core/ResourceIds.h"
 #include "model/render/DepthHeights.h"
 #include "services/DepthLook.h"
 #include "services/SpriteLight.h"
@@ -193,7 +197,44 @@ void VehicleView::ShowWeaponTurret(cocos2d::Node* const InNode, const std::strin
 	}
 }
 
-void VehicleView::UpdateTilt(cocos2d::Sprite& InHull) const
+const model::HullMotionSettings& VehicleView::LoadMotion()
+{
+	static const model::HullMotionSettings Loaded = []()
+	{
+		model::HullMotionSettings Result;
+		if (const model::IConfigNode* const Node = config_refs::GetConfig(ids::configs::TankLook).FindChild("motion"))
+		{
+			Result.RecoilTiles = Node->GetValueOr("recoil_tiles", Result.RecoilTiles);
+			Result.RecoilReturnSeconds = Node->GetValueOr("recoil_return_seconds", Result.RecoilReturnSeconds);
+			Result.LeanTilesPerSpeed = Node->GetValueOr("lean_tiles_per_speed", Result.LeanTilesPerSpeed);
+			Result.LeanSeconds = Node->GetValueOr("lean_seconds", Result.LeanSeconds);
+			Result.MaxTiles = Node->GetValueOr("max_tiles", Result.MaxTiles);
+		}
+		return Result;
+	}();
+	return Loaded;
+}
+
+void VehicleView::Kick(const model::Vec2f& InShotDirection)
+{
+	Motion.Kick(InShotDirection);
+}
+
+model::Vec2f VehicleView::UpdateMotion(const cocos2d::Vec2& InPosition)
+{
+	const double Now = GameContext::Get<model::SimulationClock>().GetNow();
+	const float Delta = static_cast<float>(Now - LastTime);
+	if (LastTime >= 0.0 && Delta > 0.0f)
+	{
+		const cocos2d::Vec2 Velocity = (InPosition - LastPosition) / (Delta * TileSize);
+		Motion.Update(Delta, model::Vec2f(Velocity.x, Velocity.y));
+	}
+	LastPosition = InPosition;
+	LastTime = Now;
+	return Motion.GetOffset();
+}
+
+void VehicleView::UpdateTilt(cocos2d::Sprite& InHull)
 {
 	// Only vehicles with a turret layer are lit and tilted.
 	if (!InHull.getChildByName(TurretLayerName))
@@ -203,7 +244,7 @@ void VehicleView::UpdateTilt(cocos2d::Sprite& InHull) const
 	DepthLook& Depth = GameContext::Get<DepthLook>();
 	if (Depth.IsTiltEnabled())
 	{
-		GetTilt().Update(InHull, Depth.GetSettings(), TileSize);
+		GetTilt().Update(InHull, Depth.GetSettings(), TileSize, UpdateMotion(InHull.getPosition()));
 	}
 	else if (InHull.getChildByName("tilt_wall_hull"))
 	{

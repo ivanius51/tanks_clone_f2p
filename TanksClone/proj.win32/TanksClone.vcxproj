@@ -647,6 +647,7 @@
     <ClInclude Include="..\Classes\model\render\EffectStyle.h" />
     <ClInclude Include="..\Classes\model\render\Gradient.h" />
     <ClInclude Include="..\Classes\model\render\GraphicsQuality.h" />
+    <ClInclude Include="..\Classes\model\render\HullMotion.h" />
     <ClInclude Include="..\Classes\model\render\MapCamera.h" />
     <ClInclude Include="..\Classes\model\render\MapViewport.h" />
     <ClInclude Include="..\Classes\model\render\MusicDirector.h" />
@@ -655,6 +656,7 @@
     <ClInclude Include="..\Classes\model\render\RichText.h" />
     <ClInclude Include="..\Classes\model\render\SceneLight.h" />
     <ClInclude Include="..\Classes\model\render\ScreenLayout.h" />
+    <ClInclude Include="..\Classes\model\render\ScreenShake.h" />
     <ClInclude Include="..\Classes\model\render\ScriptCamera.h" />
     <ClInclude Include="..\Classes\model\render\ShadowShape.h" />
     <ClInclude Include="..\Classes\model\render\TextSize.h" />
@@ -786,6 +788,7 @@
     <ClInclude Include="..\Classes\tests\unit\headless\HeadlessOnly.h" />
     <ClInclude Include="..\Classes\tests\unit\headless\InputActionHeadlessTests.h" />
     <ClInclude Include="..\Classes\tests\unit\headless\MathTests.h" />
+    <ClInclude Include="..\Classes\tests\unit\headless\MotionTests.h" />
     <ClInclude Include="..\Classes\tests\unit\headless\MovementHeadlessTests.h" />
     <ClInclude Include="..\Classes\tests\unit\headless\OverlapTests.h" />
     <ClInclude Include="..\Classes\tests\unit\headless\ReplayTests.h" />
@@ -985,6 +988,7 @@
     <ClCompile Include="..\Classes\tests\unit\headless\HeadlessHelpers.cpp" />
     <ClCompile Include="..\Classes\tests\unit\headless\InputActionHeadlessTests.cpp" />
     <ClCompile Include="..\Classes\tests\unit\headless\MathTests.cpp" />
+    <ClCompile Include="..\Classes\tests\unit\headless\MotionTests.cpp" />
     <ClCompile Include="..\Classes\tests\unit\headless\MovementHeadlessTests.cpp" />
     <ClCompile Include="..\Classes\tests\unit\headless\OverlapTests.cpp" />
     <ClCompile Include="..\Classes\tests\unit\headless\ReplayTests.cpp" />

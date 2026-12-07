@@ -551,6 +551,14 @@ void GameScene::FinishInit()
 	{
 		GameContext::Get<MusicManager>().PlayTrack(Level.Music);
 	}
+	if (const model::IConfigNode* const Node = config_refs::GetConfig(ids::configs::TankLook).FindChild("shake"))
+	{
+		model::ScreenShakeSettings Settings;
+		Settings.MaxPixels = Node->GetValueOr("max_pixels", Settings.MaxPixels);
+		Settings.FadeSeconds = Node->GetValueOr("fade_seconds", Settings.FadeSeconds);
+		Settings.Frequency = Node->GetValueOr("frequency", Settings.Frequency);
+		Shake = model::ScreenShake(Settings);
+	}
 	if (Replay && Player)
 	{
 		if (Replay->IsPlayback())
@@ -1511,9 +1519,28 @@ void GameScene::UpdateCamera(const float InDelta)
 	const model::Vec2f Offset = model::MapCamera::ComputeOffset(CameraFocus, Scale, MapSize, ViewSize);
 	PlayClip->setClippingRegion(cocos2d::Rect(ViewLeft, 0.0f, ViewSize.X, ViewSize.Y));
 	PlayArea->setScale(Scale);
-	PlayArea->setPosition(ViewLeft + Offset.X, Offset.Y);
+	const model::Vec2f Shaken = UpdateShake(InDelta);
+	PlayArea->setPosition(ViewLeft + Offset.X + Shaken.X, Offset.Y + Shaken.Y);
 	PlayClip->setClippingEnabled(true);
 	CullObjects(model::MapCamera::ComputeWorldView(Offset, Scale, ViewSize));
+}
+
+model::Vec2f GameScene::UpdateShake(const float InDelta)
+{
+	static constexpr std::pair<const char*, const char*> Sources[] = { { "player.hit", "player_hit" }, { "enemy.destroyed", "enemy_destroyed" }, { "wall.destroyed", "wall_destroyed" } };
+	const model::IConfigNode* const Node = config_refs::GetConfig(ids::configs::TankLook).FindChild("shake");
+	Shake.Update(InDelta);
+	const model::GameEvents& Events = GameContext::Get<model::GameEvents>();
+	for (std::size_t Index = 0; Index < std::size(Sources); ++Index)
+	{
+		const int Count = Events.GetCount(Sources[Index].first);
+		if (Count > ShakeSeen[Index])
+		{
+			Shake.Add(Node ? Node->GetValueOr(Sources[Index].second, 0.0f) : 0.0f);
+		}
+		ShakeSeen[Index] = Count;
+	}
+	return Shake.GetOffset();
 }
 
 void GameScene::CullObjects(const model::RectF& InView)
