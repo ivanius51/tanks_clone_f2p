@@ -6,6 +6,8 @@
 		"turn_speed": { "branch": "tracks", "step": 0, "icon": "stat_tracks" },
 		"move_speed": { "branch": "engine", "step": 0, "icon": "stat_engine" },
 		"max_hp": { "branch": "hull", "step": 1, "icon": "stat_hp" },
+		"shield": { "branch": "shield", "step": 0, "icon": "icon_shield" },
+		"shield_recharge": { "branch": "shield", "step": 1, "icon": "stat_reload" },
 		"slow_motion": { "branch": "chrono", "step": 0, "icon": "stat_engine" },
 		"slow_motion_recharge": { "branch": "chrono", "step": 1, "icon": "stat_reload" },
 		"cannon_reload": { "branch": "cannon", "step": 0, "icon": "stat_reload" },

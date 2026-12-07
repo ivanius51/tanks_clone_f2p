@@ -364,13 +364,15 @@ void AddTankTests(TestSuite& InSuite)
 							InContext.Expect(CurrentTank->HasUnlimitedAmmo(), "unlimited ammo");
 						} });
 
-	InSuite.Add("Tank: the shield skill works once, then recharges", [](TestContext& InContext)
+	InSuite.Add("Tank: the shield is locked until bought, works once, then recharges", [](TestContext& InContext)
 		{
 						Vehicle* CurrentTank = CreateTank(InContext, PlayerTankPath());
 						if (!CurrentTank)
 						{
 							return;
 						}
+						InContext.Expect(!CurrentTank->UseSecondaryAbility(), "locked at start");
+						CurrentTank->UnlockAbility("shield");
 						InContext.Expect(CurrentTank->GetAbilityCount() >= 2, "the player has a second skill");
 						InContext.Expect(CurrentTank->UseSecondaryAbility(), "the shield is used");
 						InContext.Expect(CurrentTank->GetBuffs().IsInvulnerable(), "the shield is up");
@@ -389,6 +391,7 @@ void AddTankTests(TestSuite& InSuite)
 			InContext.Expect(Locked && !Locked->UseButtonAbility("slow_motion"), "locked at start");
 
 			CurrentProfile.Upgrades["slow_motion"] = 1;
+			CurrentProfile.Upgrades["shield"] = 1;
 			Vehicle* Open = CreateTank(InContext, PlayerTankPath());
 			if (Open)
 			{

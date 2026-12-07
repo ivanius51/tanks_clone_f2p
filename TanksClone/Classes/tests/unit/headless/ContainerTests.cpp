@@ -193,6 +193,16 @@ void AddContainerTests(TestSuite& InSuite)
 						InContext.ExpectEqual(Moved.Size(), std::size_t(6), "move transfers spilled storage");
 						InContext.ExpectEqual(Moved[0], 999, "moved values intact"); });
 
+	InSuite.Add("TOptional: copying from a non-const optional keeps the value, not its has-value flag", [](TestContext& InContext)
+		{
+			TOptional<int> Source(7);
+			const TOptional<int> Copy(Source);
+			InContext.ExpectEqual(Copy.Get(), 7, "the copy holds the value");
+			InContext.Expect(Copy.Has(), "the copy is set");
+			TOptional<int> Empty;
+			const TOptional<int> EmptyCopy(Empty);
+			InContext.Expect(!EmptyCopy.Has(), "a copy of an empty optional is empty"); });
+
 	InSuite.Add("THandle: intrusive ref-counting, copy, move, upcast, and reset", [](TestContext& InContext)
 		{
 						struct TrackedObject final : public TRefCounted

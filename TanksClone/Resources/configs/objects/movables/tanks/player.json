@@ -20,7 +20,7 @@
 	"reload_time": 0.45,
 	"weapons": [ "cannon", "machine_gun", { "id": "shotgun", "locked": true }, { "id": "heavy_cannon", "locked": true }, { "id": "ricochet", "locked": true }, { "id": "flak", "locked": true }, { "id": "mine", "locked": true } ],
 	"sound_hit": "sfx.hit_wall", "sound_armor": "sfx.hit_armor", "sound_explode": "sfx.player_explode",
-	"abilities": [ { "type": "Shoot" }, { "type": "Buff", "buff": "shield", "cooldown": 50 }, { "type": "Buff", "buff": "slow_motion", "cooldown": 30, "button": "slow_motion", "locked": true } ],
+	"abilities": [ { "type": "Shoot" }, { "type": "Buff", "buff": "shield", "cooldown": 50, "locked": true }, { "type": "Buff", "buff": "slow_motion", "cooldown": 30, "button": "slow_motion", "locked": true } ],
 
 	"move_animation": "vfx.player_tank_default"
 }
