@@ -87,9 +87,17 @@ void Vehicle::ApplyDef(const TankDef& InDef)
 
 	Abilities.Clear();
 	AbilityDefs.Clear();
+	LockedAbilities.Clear();
 	for (const AbilityDef& CurrentDef : InDef.Abilities)
 	{
-		AddAbility(CurrentDef);
+		if (CurrentDef.bLocked)
+		{
+			LockedAbilities.PushBack(CurrentDef);
+		}
+		else
+		{
+			AddAbility(CurrentDef);
+		}
 	}
 	for (const FPersistentString CurrentId : InDef.PermanentBuffs)
 	{
@@ -270,11 +278,53 @@ bool Vehicle::UseAbility(const size_t InIndex)
 	return InIndex < Abilities.Size() && !IsDestroying() && Abilities[InIndex]->Activate(*this);
 }
 
+bool Vehicle::UseButtonAbility(const std::string_view InButton)
+{
+	for (size_t Index = 0; Index < Abilities.Size(); ++Index)
+	{
+		if (AbilityDefs[Index].Button.View() == InButton && Abilities[Index]->GetReadiness() >= 1.0f && UseAbility(Index))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+std::string_view Vehicle::GetAbilityButton(const size_t InIndex) const
+{
+	return InIndex < AbilityDefs.Size() ? AbilityDefs[InIndex].Button.View() : std::string_view();
+}
+
+void Vehicle::UnlockAbility(const std::string_view InBuffId)
+{
+	for (const AbilityDef& CurrentDef : LockedAbilities)
+	{
+		if (CurrentDef.BuffId.View() == InBuffId)
+		{
+			AddAbility(CurrentDef);
+		}
+	}
+}
+
+void Vehicle::ImproveAbility(const std::string_view InBuffId, const float InCooldownScale)
+{
+	for (size_t Index = 0; Index < Abilities.Size(); ++Index)
+	{
+		if (AbilityDefs[Index].BuffId.View() == InBuffId)
+		{
+			AbilityDefs[Index].Cooldown *= InCooldownScale;
+			AbilityDef Scaled = AbilityDefs[Index];
+			Scaled.Cooldown *= CooldownScale;
+			Abilities[Index]->Configure(Scaled);
+		}
+	}
+}
+
 bool Vehicle::UseSecondaryAbility()
 {
 	for (size_t Index = 1; Index < Abilities.Size(); ++Index)
 	{
-		if (Abilities[Index]->GetReadiness() >= 1.0f && UseAbility(Index))
+		if (AbilityDefs[Index].Button.IsEmpty() && Abilities[Index]->GetReadiness() >= 1.0f && UseAbility(Index))
 		{
 			return true;
 		}
@@ -757,7 +807,7 @@ bool Vehicle::Control(const ECommandType InCommand)
 		bDidSomething = SwitchWeapon();
 		break;
 	case ECommandType::SlowMotion:
-		bDidSomething = SlowMotionHandler && SlowMotionHandler();
+		bDidSomething = UseButtonAbility("slow_motion");
 		break;
 	default:
 	{

@@ -230,7 +230,7 @@ void AddDataHeadlessTests(TestSuite& InSuite)
 						InContext.Expect(!GameContext::Get<UpgradeManager>().GetUpgrades().IsEmpty(), "there are upgrades");
 						for (const auto& Upgrade : GameContext::Get<UpgradeManager>().GetUpgrades())
 						{
-							InContext.Expect(!Upgrade.Modifiers.IsEmpty() || !Upgrade.AutoFireWeapon.IsEmpty() || !Upgrade.UnlockWeapon.IsEmpty() || !Upgrade.Weapon.IsEmpty(),
+							InContext.Expect(!Upgrade.Modifiers.IsEmpty() || !Upgrade.AutoFireWeapon.IsEmpty() || !Upgrade.UnlockWeapon.IsEmpty() || !Upgrade.Weapon.IsEmpty() || !Upgrade.UnlockAbility.IsEmpty() || !Upgrade.Ability.IsEmpty(),
 								std::string(Upgrade.Id.View()) + ": has an effect");
 							InContext.Expect(Upgrade.Requires.IsEmpty() || GameContext::Get<UpgradeManager>().GetRequirement(Upgrade.Id.View()),
 								std::string(Upgrade.Id.View()) + ": its requirement exists");

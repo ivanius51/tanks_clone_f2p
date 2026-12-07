@@ -1,6 +1,7 @@
 {
 	"buffs": {
 		"shield": { "icon": "icon_shield" },
+		"slow_motion": { "icon": "icon_speed", "icon_color": [ 120, 180, 255 ] },
 		"rapid_fire": { "icon": "icon_rapid_fire" },
 		"speed_boost": { "icon": "icon_speed" },
 		"charge": { "icon": "icon_speed" },

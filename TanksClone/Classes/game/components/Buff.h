@@ -13,7 +13,7 @@ namespace game
 {
 /**
  * A temporary or permanent effect on a tank, defined in configs/balance/buffs.json:
- * stat modifiers and/or invulnerability.
+ * stat modifiers, invulnerability and/or slow motion for everybody else.
  */
 struct BuffDef
 {
@@ -21,6 +21,8 @@ struct BuffDef
 	FPersistentString NameKey;
 	float Duration = -1.0f;
 	bool bInvulnerable = false;
+	/** Below 1 the holder keeps its own speed while everything else runs this much slower. */
+	float WorldTimeScale = 1.0f;
 	FPersistentString Icon;
 	model::Color IconColor;
 	TArray<StatModifier> Modifiers;
@@ -59,6 +61,7 @@ public:
 
 	TArray<StatModifier> CollectModifiers() const;
 	bool IsInvulnerable() const;
+	float GetWorldTimeScale() const;
 	bool Has(std::string_view InId) const;
 	const TArray<Active>& GetActive() const;
 

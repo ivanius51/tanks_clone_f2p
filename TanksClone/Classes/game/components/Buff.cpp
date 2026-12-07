@@ -37,6 +37,7 @@ void BuffCatalog::Init()
 		CurrentDef.NameKey = FPersistentString{ Item.GetValueOr("name", std::string(CurrentDef.Id.View())) };
 		CurrentDef.Duration = Item.GetValueOr("duration", -1.0f);
 		CurrentDef.bInvulnerable = Item.GetValueOr("invulnerable", false);
+		CurrentDef.WorldTimeScale = std::clamp(Item.GetValueOr("world_time_scale", 1.0f), 0.05f, 1.0f);
 		const model::IConfigNode* const IconNode = IconList ? IconList->FindChild(CurrentDef.Id.View()) : nullptr;
 		if (!IconNode)
 		{
@@ -121,6 +122,16 @@ TArray<StatModifier> BuffSet::CollectModifiers() const
 bool BuffSet::IsInvulnerable() const
 {
 	return std::any_of(ActiveBuffs.begin(), ActiveBuffs.end(), [](const Active& InActive) { return InActive.Def.bInvulnerable; });
+}
+
+float BuffSet::GetWorldTimeScale() const
+{
+	float Result = 1.0f;
+	for (const auto& CurrentActive : ActiveBuffs)
+	{
+		Result = std::min(Result, CurrentActive.Def.WorldTimeScale);
+	}
+	return Result;
 }
 
 bool BuffSet::Has(const std::string_view InId) const

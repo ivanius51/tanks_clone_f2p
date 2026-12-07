@@ -28,6 +28,8 @@ public:
 	model::AttachmentSet& GetAttachments() { return Attachments; }
 
 	virtual void Update(float InDelta);
+	/** Below 1 while this object slows everybody else down; it then runs on unslowed time itself. */
+	virtual float GetWorldTimeScale() const { return 1.0f; }
 
 	void Destroy();
 	bool IsDestroying() const;

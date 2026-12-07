@@ -636,21 +636,10 @@ void GameScene::StartReplay(ReplayRequest InRequest)
 
 void GameScene::AttachReplay()
 {
-	if (const model::IConfigNode* const Node = ConfigReader::GetResourcesConfig().FindChild("slow_motion"))
-	{
-		model::TimeDilationSettings Settings;
-		Settings.WorldScale = Node->GetValueOr("world_scale", Settings.WorldScale);
-		Settings.DrainSeconds = Node->GetValueOr("drain_seconds", Settings.DrainSeconds);
-		Settings.RechargeSeconds = Node->GetValueOr("recharge_seconds", Settings.RechargeSeconds);
-		Settings.MinToStart = Node->GetValueOr("min_to_start", Settings.MinToStart);
-		Dilation = model::TimeDilation(Settings);
-	}
 	if (!Player)
 	{
 		return;
 	}
-	Player->SetSlowMotionHandler([this]()
-		{ return Dilation.Toggle(); });
 	if (!Replay)
 	{
 		return;
@@ -758,23 +747,17 @@ void GameScene::AdvanceGame(const float InDelta, const std::chrono::microseconds
 	}
 }
 
-void GameScene::UpdateSlowMotion(const float InDelta)
+void GameScene::UpdateSlowMotion(const float InWorldScale)
 {
-	Dilation.Update(InDelta);
-	GameContext::Get<model::SimulationClock>().SetTimeScale(Dilation.GetWorldScale());
-	if (!SlowTint && Dilation.IsActive())
+	GameContext::Get<model::SimulationClock>().SetTimeScale(InWorldScale);
+	if (!SlowTint && InWorldScale < 1.0f)
 	{
 		SlowTint = cocos2d::LayerColor::create(cocos2d::Color4B(40, 80, 160, 55));
 		addChild(SlowTint, ZHud - 1);
-		SlowLabel = cocos2d::Label::createWithSystemFont("", "Arial", 18.0f);
-		SlowLabel->setPosition(getContentSize().width * 0.5f, getContentSize().height - 60.0f);
-		addChild(SlowLabel, ZHud + 1);
 	}
 	if (SlowTint)
 	{
-		SlowTint->setVisible(Dilation.IsActive());
-		SlowLabel->setVisible(Dilation.GetCharge() < 1.0f);
-		SlowLabel->setString("SLOW " + std::to_string(static_cast<int>(Dilation.GetCharge() * 100.0f)) + "%");
+		SlowTint->setVisible(InWorldScale < 1.0f);
 	}
 }
 
@@ -1697,9 +1680,10 @@ void GameScene::Simulate(const float InDelta)
 	{
 		UpdateBot(InDelta);
 	}
-	UpdateSlowMotion(InDelta);
-	const float WorldDelta = InDelta * Dilation.GetWorldScale();
-	GameContext::Get<ObjectsFactory>().UpdateAll(WorldDelta, Player, InDelta);
+	const float WorldScale = GameContext::Get<ObjectsFactory>().GetWorldTimeScale();
+	UpdateSlowMotion(WorldScale);
+	const float WorldDelta = InDelta * WorldScale;
+	GameContext::Get<ObjectsFactory>().UpdateAll(InDelta);
 	UpdateCamera(InDelta);
 	if (Player)
 	{

@@ -25,6 +25,11 @@ struct UpgradeDef
 	TArray<StatModifier> Modifiers;
 	FPersistentString AutoFireWeapon;
 	FPersistentString UnlockWeapon;
+	/** Buff id of a locked ability this opens. */
+	FPersistentString UnlockAbility;
+	/** Buff id of the ability whose cooldown each level scales. */
+	FPersistentString Ability;
+	float AbilityCooldown = 1.0f;
 	FPersistentString Weapon;
 	int WeaponDamage = 0;
 	float WeaponReload = 1.0f;

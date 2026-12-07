@@ -108,8 +108,10 @@ public:
 		return nullptr;
 	}
 
-	/** InOwnTime, when given, gets InOwnDelta instead: slow motion leaves the player at full speed. */
-	void UpdateAll(const float InDelta, const GameObjectState* InOwnTime = nullptr, float InOwnDelta = 0.0f);
+	/** Objects that slow the world run on InDelta, everything else on InDelta * GetWorldTimeScale(). */
+	void UpdateAll(float InDelta);
+	/** The strongest slow motion any object has on now; 1 when none. */
+	float GetWorldTimeScale() const;
 	/** Starts tracking an object: it is updated by UpdateAll and forgotten when it is destroyed. */
 	void Register(EObjectType InType, const FGameObjectHandle& InObject);
 

@@ -359,8 +359,25 @@ void ObjectsFactory::Register(const EObjectType InType, const FGameObjectHandle&
 	Objects[InType].EmplaceBack(InObject);
 }
 
-void ObjectsFactory::UpdateAll(const float InDelta, const GameObjectState* const InOwnTime, const float InOwnDelta)
+float ObjectsFactory::GetWorldTimeScale() const
 {
+	float Result = 1.0f;
+	for (const auto& TypeIt : Objects)
+	{
+		for (const auto& Object : TypeIt.Value)
+		{
+			if (Object && !Object->IsDestroying())
+			{
+				Result = std::min(Result, Object->GetWorldTimeScale());
+			}
+		}
+	}
+	return Result;
+}
+
+void ObjectsFactory::UpdateAll(const float InDelta)
+{
+	const float WorldDelta = InDelta * GetWorldTimeScale();
 	// An update spawns or removes objects (shots, explosions, destroyed enemies), which reshapes the lists, so walk a copy.
 	UpdateSnapshot.Clear();
 	for (const auto& TypeIt : Objects)
@@ -376,7 +393,7 @@ void ObjectsFactory::UpdateAll(const float InDelta, const GameObjectState* const
 		if (Object && !Object->IsDestroying() && Object->IsUpdating()
 			&& (!Object->GetVisual() || Object->GetVisual()->IsRunning()))
 		{
-			Object->Update(Object.Get() == InOwnTime ? InOwnDelta : InDelta);
+			Object->Update(Object->GetWorldTimeScale() < 1.0f ? InDelta : WorldDelta);
 		}
 	}
 	UpdateSnapshot.Clear();

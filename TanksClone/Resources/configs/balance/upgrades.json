@@ -7,6 +7,9 @@
 		{ "id": "move_speed", "name": "UPGRADE_MOVE_SPEED", "max_level": 3, "base_cost": 70, "cost_step": 70, "modifiers": [ { "stat": "Speed", "mul": 1.1 } ] },
 		{ "id": "max_hp", "name": "UPGRADE_MAX_HP", "max_level": 3, "base_cost": 90, "cost_step": 90, "modifiers": [ { "stat": "MaxHealth", "add": 2 } ], "requires": "armor" },
 
+		{ "id": "slow_motion", "name": "UPGRADE_SLOW_MOTION", "max_level": 1, "base_cost": 100, "cost_step": 0, "unlock_ability": "slow_motion" },
+		{ "id": "slow_motion_recharge", "name": "UPGRADE_SLOW_MOTION_RECHARGE", "max_level": 2, "base_cost": 80, "cost_step": 80, "ability": "slow_motion", "ability_cooldown": 0.8, "requires": "slow_motion" },
+
 		{ "id": "cannon_reload", "name": "UPGRADE_CANNON_RELOAD", "max_level": 3, "base_cost": 60, "cost_step": 60, "weapon": "cannon", "weapon_reload": 0.85 },
 		{ "id": "cannon_damage", "name": "UPGRADE_CANNON_DAMAGE", "max_level": 3, "base_cost": 80, "cost_step": 80, "weapon": "cannon", "weapon_damage": 1, "requires": "cannon_reload" },
 		{ "id": "auto_fire_cannon", "name": "UPGRADE_AUTO_FIRE_CANNON", "max_level": 1, "base_cost": 150, "cost_step": 0, "auto_fire_weapon": "cannon", "requires": "cannon_reload", "requires_level": 2 },

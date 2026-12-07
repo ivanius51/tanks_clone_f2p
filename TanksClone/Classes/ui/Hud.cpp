@@ -236,6 +236,7 @@ void Hud::BuildSlots(Vehicle& InPlayer)
 	const InputManager& Input = GameContext::Get<InputManager>();
 	const std::string FireKey = Input.GetButtonLabel(model::InputContext::Gameplay, model::InputAction::Fire);
 	const std::string AbilityKey = Input.GetButtonLabel(model::InputContext::Gameplay, model::InputAction::Ability1);
+	const std::string SlowKey = Input.GetButtonLabel(model::InputContext::Gameplay, model::InputAction::SlowMotion);
 	const std::string SwitchKeyText = Input.GetButtonLabel(model::InputContext::Gameplay, model::InputAction::SwitchWeapon);
 	for (size_t Index = 0; Index < std::min(InPlayer.GetAbilityCount(), static_cast<size_t>(std::max(0, Layout().MaxSlots))); ++Index)
 	{
@@ -269,7 +270,7 @@ void Hud::BuildSlots(Vehicle& InPlayer)
 		CurrentRoot->addChild(CurrentSlot.Cooldown, 2);
 
 		// Slot 0 is the primary ability (fire), the rest are used with the ability action.
-		const std::string& HotkeyText = Index == 0 ? FireKey : AbilityKey;
+		const std::string& HotkeyText = Index == 0 ? FireKey : InPlayer.GetAbilityButton(Index) == "slow_motion" ? SlowKey : AbilityKey;
 		if (auto Hotkey = WidgetFactory::CreateKeycap(HotkeyText))
 		{
 			Hotkey->setPosition(0, -Layout().SlotSize / 2 + Layout().KeyInsetY + Hotkey->getContentSize().height / 2);

@@ -3,7 +3,6 @@
 #include <chrono>
 
 #include "game/replay/ReplaySession.h"
-#include "model/combat/TimeDilation.h"
 #include "model/replay/GhostTrack.h"
 #include "model/render/ScreenShake.h"
 #include <functional>
@@ -185,10 +184,8 @@ private:
 	void WatchReplay(const std::filesystem::path& InPath);
 	void StoreGhost();
 	void UpdateGhosts();
-	void UpdateSlowMotion(float InDelta);
-	model::TimeDilation Dilation;
+	void UpdateSlowMotion(float InWorldScale);
 	cocos2d::LayerColor* SlowTint = nullptr;
-	cocos2d::Label* SlowLabel = nullptr;
 	model::GhostTrack Ghost;
 	cocos2d::DrawNode* GhostLayer = nullptr;
 	float PlaybackBacklog = 0.0f;

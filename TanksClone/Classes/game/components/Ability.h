@@ -18,6 +18,10 @@ struct AbilityDef
 {
 	FPersistentString Type;
 	FPersistentString BuffId;
+	/** Input action that uses this ability; empty for the common ability button, which the AI uses too. */
+	FPersistentString Button;
+	/** Not usable until an upgrade unlocks it. */
+	bool bLocked = false;
 	float Cooldown = 10.0f;
 	model::ResourceId ActivateSound;
 	FPersistentString StunBuffId;

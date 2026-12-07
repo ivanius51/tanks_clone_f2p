@@ -206,6 +206,8 @@ TArray<AbilityDef> TankLoader::ReadAbilities(const model::IConfigNode& InNode)
 			AbilityDef Ability;
 			Ability.Type = FPersistentString{ Item.GetValueOr("type", "") };
 			Ability.BuffId = FPersistentString{ Item.GetValueOr("buff", "") };
+			Ability.Button = FPersistentString{ Item.GetValueOr("button", "") };
+			Ability.bLocked = Item.GetValueOr("locked", false);
 			Ability.Cooldown = Item.GetValueOr("cooldown", Ability.Cooldown);
 			Ability.ActivateSound = ReadSound(Item, "sound");
 			Ability.StunBuffId = FPersistentString{ Item.GetValueOr("stun_buff", "") };

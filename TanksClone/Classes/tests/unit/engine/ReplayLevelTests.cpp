@@ -1,3 +1,4 @@
+#include "services/ProfileManager.h"
 #include "tests/unit/engine/ReplayLevelTests.h"
 
 #include <filesystem>
@@ -151,6 +152,9 @@ void AddReplayLevelTests(TestSuite& InSuite)
 
 	InSuite.Add("Replay: a level played back without the bot ends in the same state", [](TestContext& InContext)
 		{
+		auto& CurrentProfile = GameContext::Get<ProfileManager>().Get();
+		const auto Saved = CurrentProfile.Upgrades;
+		CurrentProfile.Upgrades["slow_motion"] = 1;
 		LevelData Level;
 		InContext.Expect(LevelLoader::Load(LevelLoader::BuiltinId(1), Level), "level 2 loads");
 
@@ -183,6 +187,7 @@ void AddReplayLevelTests(TestSuite& InSuite)
 			bSlowed = bSlowed || Step.Command == ECommandType::SlowMotion;
 		}
 		InContext.Expect(bSlowed, "slow motion was recorded");
-		InContext.ExpectEqual(Played.Mismatch, 0u, "no step differs"); });
+		InContext.ExpectEqual(Played.Mismatch, 0u, "no step differs"); 
+		CurrentProfile.Upgrades = Saved; });
 }
 } // namespace game::tests

@@ -42,6 +42,9 @@ void UpgradeManager::Init()
 		CurrentDef.CostStep = Item.GetValueOr("cost_step", 0);
 		CurrentDef.AutoFireWeapon = FPersistentString{ Item.GetValueOr("auto_fire_weapon", std::string()) };
 		CurrentDef.UnlockWeapon = FPersistentString{ Item.GetValueOr("unlock_weapon", std::string()) };
+		CurrentDef.UnlockAbility = FPersistentString{ Item.GetValueOr("unlock_ability", std::string()) };
+		CurrentDef.Ability = FPersistentString{ Item.GetValueOr("ability", std::string()) };
+		CurrentDef.AbilityCooldown = Item.GetValueOr("ability_cooldown", 1.0f);
 		CurrentDef.Weapon = FPersistentString{ Item.GetValueOr("weapon", std::string()) };
 		CurrentDef.WeaponDamage = Item.GetValueOr("weapon_damage", 0);
 		CurrentDef.WeaponReload = Item.GetValueOr("weapon_reload", 1.0f);
@@ -162,6 +165,14 @@ void UpgradeManager::ApplyTo(Vehicle& InTank) const
 		if (!Upgrade.UnlockWeapon.IsEmpty())
 		{
 			InTank.UnlockWeapon(Upgrade.UnlockWeapon.View());
+		}
+		if (!Upgrade.UnlockAbility.IsEmpty())
+		{
+			InTank.UnlockAbility(Upgrade.UnlockAbility.View());
+		}
+		if (!Upgrade.Ability.IsEmpty())
+		{
+			InTank.ImproveAbility(Upgrade.Ability.View(), std::pow(Upgrade.AbilityCooldown, static_cast<float>(CurrentLevel)));
 		}
 		if (!Upgrade.Weapon.IsEmpty())
 		{

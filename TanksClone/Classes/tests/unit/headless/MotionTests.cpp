@@ -2,7 +2,6 @@
 
 #include <cmath>
 
-#include "model/combat/TimeDilation.h"
 #include "model/render/HullMotion.h"
 #include "model/replay/GhostTrack.h"
 #include "model/render/ScreenShake.h"
@@ -55,17 +54,6 @@ void AddMotionTests(TestSuite& InSuite)
 		model::HullMotion Jumped;
 		Jumped.Update(1.0f / 60.0f, model::Vec2f(500.0f, 0.0f));
 		InContext.Expect(Jumped.GetOffset().X == 0.0f, "a teleport is not driving"); });
-
-	InSuite.Add("TimeDilation: slows the world while charge lasts, then recharges", [](TestContext& InContext)
-		{
-		model::TimeDilation Slow;
-		InContext.Expect(Slow.GetWorldScale() == 1.0f, "normal at first");
-		InContext.Expect(Slow.Toggle() && Slow.GetWorldScale() < 1.0f, "slow when on");
-		Slow.Update(10.0f);
-		InContext.Expect(!Slow.IsActive() && Slow.GetCharge() == 0.0f, "ends when the charge is spent");
-		InContext.Expect(!Slow.Toggle(), "cannot start empty");
-		Slow.Update(100.0f);
-		InContext.Expect(Slow.GetCharge() == 1.0f && Slow.Toggle(), "recharged"); });
 
 	InSuite.Add("GhostTrack: finds the place at a time and nothing outside the attempt", [](TestContext& InContext)
 		{

@@ -4,7 +4,6 @@
 	"default_tileset": "field",
 	"pump_budget_ms": 4,
 	"load_budget_ms": 8,
-	"slow_motion": { "world_scale": 0.35, "drain_seconds": 4.0, "recharge_seconds": 12.0, "min_to_start": 0.25 },
 	"tick_budget_ms": 12,
 	"atlases": "configs/resources/atlases.json",
 	"sounds": "configs/resources/sounds.json",

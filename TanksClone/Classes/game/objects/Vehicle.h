@@ -71,7 +71,12 @@ public:
 	bool Control(ECommandType InCommand);
 	/** Told every command that did something: what a replay keeps. */
 	/** Who turns slow motion on and off for this tank (the level, for the player's only). */
-	void SetSlowMotionHandler(const TFunction<bool()>& InHandler) { SlowMotionHandler = InHandler; }
+	/** Uses the ready ability bound to this input action. */
+	bool UseButtonAbility(std::string_view InButton);
+	std::string_view GetAbilityButton(size_t InIndex) const;
+	void UnlockAbility(std::string_view InBuffId);
+	void ImproveAbility(std::string_view InBuffId, float InCooldownScale);
+	float GetWorldTimeScale() const override { return Buffs.GetWorldTimeScale(); }
 	void SetControlListener(const TFunction<void(ECommandType)>& InListener) { ControlListener = InListener; }
 	bool Fire();
 	bool IsShotQueued() const;
@@ -158,7 +163,7 @@ private:
 	bool bUnlimitedAmmo = false;
 	bool bTriggerHeld = false;
 	TFunction<void(ECommandType)> ControlListener;
-	TFunction<bool()> SlowMotionHandler;
+	TArray<AbilityDef> LockedAbilities;
 	bool bShotQueued = false;
 	TArray<WeaponDef> LockedWeapons;
 	int BurstLeft = 0;

@@ -379,6 +379,29 @@ void AddTankTests(TestSuite& InSuite)
 						InContext.Expect(Shield && Shield->GetReadiness() < 1.0f, "it is recharging");
 						InContext.Expect(Shield && Shield->GetCooldownRemaining() > 0.0f, "with time left"); });
 
+	InSuite.Add("Tank: slow motion is locked until bought, then slows everybody but its holder", [](TestContext& InContext)
+		{
+			auto& CurrentProfile = GameContext::Get<ProfileManager>().Get();
+			const auto Saved = CurrentProfile.Upgrades;
+			CurrentProfile.Upgrades.Clear();
+
+			Vehicle* Locked = CreateTank(InContext, PlayerTankPath());
+			InContext.Expect(Locked && !Locked->UseButtonAbility("slow_motion"), "locked at start");
+
+			CurrentProfile.Upgrades["slow_motion"] = 1;
+			Vehicle* Open = CreateTank(InContext, PlayerTankPath());
+			if (Open)
+			{
+				GameContext::Get<UpgradeManager>().ApplyTo(*Open);
+				InContext.Expect(Open->UseSecondaryAbility() && Open->GetWorldTimeScale() == 1.0f, "the common ability button still raises the shield");
+				InContext.Expect(Open->UseButtonAbility("slow_motion"), "used with its own button");
+				InContext.Expect(Open->GetWorldTimeScale() < 1.0f, "the world is slower while the buff lasts");
+				InContext.Expect(GameContext::Get<ObjectsFactory>().GetWorldTimeScale() < 1.0f, "for the whole level");
+				InContext.Expect(!Open->UseButtonAbility("slow_motion"), "then it recharges");
+				Open->GetBuffs().Remove("slow_motion");
+			}
+			CurrentProfile.Upgrades = Saved; });
+
 	InSuite.Add("Upgrades: bought levels change the tank's stats", [](TestContext& InContext)
 		{
 			auto& CurrentProfile = GameContext::Get<ProfileManager>().Get();

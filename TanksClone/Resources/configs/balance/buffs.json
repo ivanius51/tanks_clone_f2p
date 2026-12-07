@@ -1,6 +1,7 @@
 {
 	"buffs": [
 		{ "id": "shield", "name": "BUFF_SHIELD", "duration": 4, "invulnerable": true },
+		{ "id": "slow_motion", "name": "BUFF_SLOW_MOTION", "duration": 4, "world_time_scale": 0.35 },
 		{ "id": "rapid_fire", "name": "BUFF_RAPID_FIRE", "duration": 6, "modifiers": [ { "stat": "ReloadTime", "mul": 0.4 } ] },
 		{ "id": "speed_boost", "name": "BUFF_SPEED", "duration": 6, "modifiers": [ { "stat": "Speed", "mul": 1.6 } ] },
 		{ "id": "charge", "name": "BUFF_CHARGE", "duration": 3, "modifiers": [ { "stat": "Speed", "mul": 2.6 } ] },
