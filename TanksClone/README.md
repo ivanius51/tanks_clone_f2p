@@ -12,12 +12,21 @@ destroys waves of enemy tanks, collects coins and buys upgrades between levels.
 
 More screenshots and short clips per version: [`docs/history/`](docs/history/).
 
+## Seasons and graphics presets
+
+Each tileset is its own season, with its own forest, water, mud and road.
+
+![Tilesets](docs/history/2026-12-07_112_floor-seasons/seasons.png)
+
+Graphics presets and the pixel art style: [field](docs/history/2026-12-07_112_floor-seasons/presets_field.png), [dirt](docs/history/2026-12-07_112_floor-seasons/presets_dirt.png), [city](docs/history/2026-12-07_112_floor-seasons/presets_city.png), [snow](docs/history/2026-12-07_112_floor-seasons/presets_snow.png), [desert](docs/history/2026-12-07_112_floor-seasons/presets_desert.png).
+
 ## Features
 
 - Campaign of levels loaded from JSON; large scrolling maps with a player start point
 - Enemy waves from spawners (pools, limits); enemies built from stats, abilities and buffs
 - Coins, shop and upgrades, saved profile
 - Two weapons (cannon and machine gun), abilities (shield), destructible brick walls
+- Merged walls and floors, forest the tanks drive under; graphics presets Low to Ultra and a pixel art style
 - Localization (English, Ukrainian), MOBA-style HUD, level editor
 - Unit tests, menu autotests and a bot that plays levels (`--test`)
 

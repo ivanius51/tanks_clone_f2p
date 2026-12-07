@@ -1,0 +1,5 @@
+Forest, water, mud and road are painted per tileset: field (summer), dirt (autumn), city (spring), snow (winter), desert.
+The forest is two transparent layers (trees under the tanks, canopy above) with tree sprites on High and Ultra; floor edges blend with a ragged rim.
+Low and the pixel art style draw plain cells with the same pictures. Sand, snow and dirt drifts gather at the wall foot; the city ground is plain concrete.
+seasons.png: all tilesets on High. presets_<tileset>.png: Low, Middle, High, Ultra and the pixel art style.
+Source pictures and prompts: art_ref/ground/; baking: tools/autumn_textures.py; settings: configs/editor/tile_merge.json.
