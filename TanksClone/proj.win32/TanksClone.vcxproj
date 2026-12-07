@@ -120,7 +120,7 @@
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
     </ClCompile>
     <Link>
-      <AdditionalDependencies>libcocos2d.lib;libSpine.lib;libcurl.lib;%(AdditionalDependencies);$(_COCOS_LIB_WIN32_BEGIN);$(_COCOS_LIB_WIN32_END)</AdditionalDependencies>
+      <AdditionalDependencies>libcocos2d.lib;libSpine.lib;libcurl.lib;libzlib.lib;%(AdditionalDependencies);$(_COCOS_LIB_WIN32_BEGIN);$(_COCOS_LIB_WIN32_END)</AdditionalDependencies>
       <OutputFile>$(OutDir)$(ProjectName).exe</OutputFile>
       <AdditionalLibraryDirectories>$(ProjectDir)..\libs\Debug;$(OutDir);%(AdditionalLibraryDirectories);$(_COCOS_LIB_PATH_WIN32_BEGIN);$(_COCOS_LIB_PATH_WIN32_END)</AdditionalLibraryDirectories>
       <GenerateDebugInformation>true</GenerateDebugInformation>
@@ -154,7 +154,7 @@
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
     </ClCompile>
     <Link>
-      <AdditionalDependencies>libcocos2d.lib;libSpine.lib;libcurl.lib;%(AdditionalDependencies);$(_COCOS_LIB_WIN32_BEGIN);$(_COCOS_LIB_WIN32_END)</AdditionalDependencies>
+      <AdditionalDependencies>libcocos2d.lib;libSpine.lib;libcurl.lib;libzlib.lib;%(AdditionalDependencies);$(_COCOS_LIB_WIN32_BEGIN);$(_COCOS_LIB_WIN32_END)</AdditionalDependencies>
       <OutputFile>$(OutDir)$(ProjectName).exe</OutputFile>
       <AdditionalLibraryDirectories>$(ProjectDir)..\libs\Release;$(OutDir);%(AdditionalLibraryDirectories);$(_COCOS_LIB_PATH_WIN32_BEGIN);$(_COCOS_LIB_PATH_WIN32_END)</AdditionalLibraryDirectories>
       <GenerateDebugInformation>true</GenerateDebugInformation>
@@ -190,7 +190,7 @@
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
     </ClCompile>
     <Link>
-      <AdditionalDependencies>libcocos2d.lib;libSpine.lib;libcurl.lib;%(AdditionalDependencies);$(_COCOS_LIB_WIN32_BEGIN);$(_COCOS_LIB_WIN32_END)</AdditionalDependencies>
+      <AdditionalDependencies>libcocos2d.lib;libSpine.lib;libcurl.lib;libzlib.lib;%(AdditionalDependencies);$(_COCOS_LIB_WIN32_BEGIN);$(_COCOS_LIB_WIN32_END)</AdditionalDependencies>
       <OutputFile>$(OutDir)$(ProjectName).exe</OutputFile>
       <AdditionalLibraryDirectories>$(ProjectDir)..\libs\Release;$(OutDir);%(AdditionalLibraryDirectories);$(_COCOS_LIB_PATH_WIN32_BEGIN);$(_COCOS_LIB_PATH_WIN32_END)</AdditionalLibraryDirectories>
       <GenerateDebugInformation>true</GenerateDebugInformation>
@@ -564,10 +564,12 @@
     <ClInclude Include="..\Classes\model\ai\RepairPicker.h" />
     <ClInclude Include="..\Classes\model\ai\UtilityTable.h" />
     <ClInclude Include="..\Classes\model\base\BaseResource.h" />
+    <ClInclude Include="..\Classes\model\base\BinaryStream.h" />
     <ClInclude Include="..\Classes\model\base\ConfigCatalog.h" />
     <ClInclude Include="..\Classes\model\base\ConfigFields.h" />
     <ClInclude Include="..\Classes\model\base\ConfigNode.h" />
     <ClInclude Include="..\Classes\model\base\EventTimer.h" />
+    <ClInclude Include="..\Classes\model\base\FixedStep.h" />
     <ClInclude Include="..\Classes\model\base\JsonValue.h" />
     <ClInclude Include="..\Classes\model\base\Log.h" />
     <ClInclude Include="..\Classes\model\base\MathTypes.h" />
@@ -587,6 +589,7 @@
     <ClInclude Include="..\Classes\model\combat\ArcTurn.h" />
     <ClInclude Include="..\Classes\model\combat\BulletClash.h" />
     <ClInclude Include="..\Classes\model\combat\ChargeState.h" />
+    <ClInclude Include="..\Classes\model\combat\CommandType.h" />
     <ClInclude Include="..\Classes\model\combat\Cooldown.h" />
     <ClInclude Include="..\Classes\model\combat\Countdown.h" />
     <ClInclude Include="..\Classes\model\combat\DamageState.h" />
@@ -658,6 +661,7 @@
     <ClInclude Include="..\Classes\model\render\VisibilityMap.h" />
     <ClInclude Include="..\Classes\model\render\WidgetLayout.h" />
     <ClInclude Include="..\Classes\model\render\WorldGrade.h" />
+    <ClInclude Include="..\Classes\model\replay\Replay.h" />
     <ClInclude Include="..\Classes\model\tilemerge\ForestPlacement.h" />
     <ClInclude Include="..\Classes\model\tilemerge\GroundMap.h" />
     <ClInclude Include="..\Classes\model\tilemerge\IMergeBaker.h" />
@@ -679,7 +683,9 @@
     <ClInclude Include="..\Classes\platform\FileLogSink.h" />
     <ClInclude Include="..\Classes\platform\SplashWindow.h" />
     <ClInclude Include="..\Classes\platform\win32\XInputGamepad.h" />
+    <ClInclude Include="..\Classes\platform\ZlibCompressor.h" />
     <ClInclude Include="..\Classes\ports\IAudioOutput.h" />
+    <ClInclude Include="..\Classes\ports\ICompressor.h" />
     <ClInclude Include="..\Classes\ports\IFrameSink.h" />
     <ClInclude Include="..\Classes\ports\IInputSource.h" />
     <ClInclude Include="..\Classes\ports\ILogSink.h" />
@@ -780,6 +786,7 @@
     <ClInclude Include="..\Classes\tests\unit\headless\MathTests.h" />
     <ClInclude Include="..\Classes\tests\unit\headless\MovementHeadlessTests.h" />
     <ClInclude Include="..\Classes\tests\unit\headless\OverlapTests.h" />
+    <ClInclude Include="..\Classes\tests\unit\headless\ReplayTests.h" />
     <ClInclude Include="..\Classes\tests\unit\headless\ResourceIdHeadlessTests.h" />
     <ClInclude Include="..\Classes\tests\unit\headless\StatsTests.h" />
     <ClInclude Include="..\Classes\tests\unit\headless\TankHeadlessTests.h" />
@@ -930,6 +937,7 @@
     <ClCompile Include="..\Classes\model\render\VisibilityMap.cpp" />
     <ClCompile Include="..\Classes\model\render\WidgetLayout.cpp" />
     <ClCompile Include="..\Classes\model\render\WorldGrade.cpp" />
+    <ClCompile Include="..\Classes\model\replay\Replay.cpp" />
     <ClCompile Include="..\Classes\model\tilemerge\ForestPlacement.cpp" />
     <ClCompile Include="..\Classes\model\tilemerge\GroundMap.cpp" />
     <ClCompile Include="..\Classes\model\tilemerge\MergeFieldCache.cpp" />
@@ -937,6 +945,7 @@
     <ClCompile Include="..\Classes\model\tilemerge\TileMergeBakerCached.cpp" />
     <ClCompile Include="..\Classes\model\tilemerge\TileMergeField.cpp" />
     <ClCompile Include="..\Classes\model\tilemerge\TileMergeSettings.cpp" />
+    <ClCompile Include="..\Classes\platform\ZlibCompressor.cpp" />
     <ClCompile Include="..\Classes\tests\editor\EditorHistoryTests.cpp" />
     <ClCompile Include="..\Classes\tests\editor\EditorLayoutTests.cpp" />
     <ClCompile Include="..\Classes\tests\editor\EditorLibraryTests.cpp" />
@@ -974,6 +983,7 @@
     <ClCompile Include="..\Classes\tests\unit\headless\MathTests.cpp" />
     <ClCompile Include="..\Classes\tests\unit\headless\MovementHeadlessTests.cpp" />
     <ClCompile Include="..\Classes\tests\unit\headless\OverlapTests.cpp" />
+    <ClCompile Include="..\Classes\tests\unit\headless\ReplayTests.cpp" />
     <ClCompile Include="..\Classes\tests\unit\headless\ResourceIdHeadlessTests.cpp" />
     <ClCompile Include="..\Classes\tests\unit\headless\StatsTests.cpp" />
     <ClCompile Include="..\Classes\tests\unit\headless\TankHeadlessTests.cpp" />

@@ -27,7 +27,13 @@ namespace
 	{
 		ScriptStep Step;
 		Step.Actor = InNode.GetValueOr("actor", std::string());
-		if (InNode.Has("move_to"))
+		if (InNode.Has("command"))
+		{
+			Step.Kind = ScriptStepKind::Command;
+			Step.Command = FindCommand(InNode.GetValueOr("command", std::string()));
+			Step.Tick = static_cast<std::uint32_t>(std::max(0, InNode.GetValueOr("tick", 0)));
+		}
+		else if (InNode.Has("move_to"))
 		{
 			Step.Kind = ScriptStepKind::MoveTo;
 			Step.Cell = InNode.GetValueOr("move_to", Vec2f());
@@ -282,6 +288,10 @@ namespace
 				Members.InsertOrAssign("blocking", JsonValue(false));
 			}
 			break;
+		case ScriptStepKind::Command:
+			Members.InsertOrAssign("command", JsonValue(std::string(GetCommandName(InStep.Command))));
+			Members.InsertOrAssign("tick", JsonValue(static_cast<int>(InStep.Tick)));
+			break;
 		}
 		return JsonValue(std::move(Members));
 	}
@@ -375,7 +385,7 @@ bool ScriptPlayer::RunStep(const ScriptStep& InStep, const float InDelta, IScrip
 {
 	StepTime += InDelta;
 	const bool bNeedsActor = InStep.Kind == ScriptStepKind::MoveTo || InStep.Kind == ScriptStepKind::Face || InStep.Kind == ScriptStepKind::Shoot
-		|| InStep.Kind == ScriptStepKind::SetHealth || InStep.Kind == ScriptStepKind::Buff || InStep.Kind == ScriptStepKind::Tactic;
+		|| InStep.Kind == ScriptStepKind::SetHealth || InStep.Kind == ScriptStepKind::Buff || InStep.Kind == ScriptStepKind::Tactic || InStep.Kind == ScriptStepKind::Command;
 	if (bNeedsActor && !InWorld.HasActor(InStep.Actor))
 	{
 		const bool bGaveUp = InWorld.IsGone(InStep.Actor) || StepTime >= ActorWaitTime;
@@ -390,6 +400,13 @@ bool ScriptPlayer::RunStep(const ScriptStep& InStep, const float InDelta, IScrip
 	}
 	switch (InStep.Kind)
 	{
+	case ScriptStepKind::Command:
+		if (InWorld.GetTick() < InStep.Tick)
+		{
+			return false;
+		}
+		InWorld.SendCommand(InStep.Actor, InStep.Command);
+		return true;
 	case ScriptStepKind::Wait:
 		return StepTime >= InStep.Seconds;
 	case ScriptStepKind::MoveTo:

@@ -10,6 +10,7 @@
 #include "tests/unit/engine/CocosConvertTests.h"
 #include "tests/unit/headless/ForestPlacementTests.h"
 #include "tests/unit/headless/MathTests.h"
+#include "tests/unit/headless/ReplayTests.h"
 #include "tests/unit/headless/AiTests.h"
 #include "tests/unit/headless/UtilityTableTests.h"
 #include "tests/unit/headless/OverlapTests.h"
@@ -64,6 +65,7 @@ namespace tests
 		TestSuite Suite;
 
 		AddMathTests(Suite);
+		AddReplayTests(Suite);
 		AddForestPlacementTests(Suite);
 		AddBuffTests(Suite);
 		AddContainerTests(Suite);

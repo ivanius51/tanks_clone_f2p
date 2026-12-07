@@ -6,6 +6,7 @@
 #include "model/base/ConfigNode.h"
 #include "model/base/JsonValue.h"
 #include "model/base/MathTypes.h"
+#include "model/combat/CommandType.h"
 #include "templates/TContainers.h"
 
 namespace game::model
@@ -27,7 +28,8 @@ enum class ScriptStepKind
 	CameraZoom,
 	CameraFocus,
 	CameraMove,
-	CameraReset
+	CameraReset,
+	Command
 };
 
 /** One line of a level "script": what one actor does, or what the scene waits for. */
@@ -49,6 +51,9 @@ struct ScriptStep
 	bool bWin = true;
 	/** Camera steps: true waits for the transition (Seconds) before the next step, false lets the script go on. */
 	bool bBlocking = true;
+	/** Command steps: the simulation step the command is sent on, so a recorded game plays back exactly. */
+	std::uint32_t Tick = 0;
+	ECommandType Command = ECommandType::Undefined;
 };
 
 /** A level's "script" block: actor names bound to spawn slots ("enemy#1"), then steps run in order. */
@@ -87,6 +92,8 @@ public:
 	virtual void CameraFocus(const std::string& InActor, float InSeconds) { (void)InActor; (void)InSeconds; }
 	virtual void CameraMove(const Vec2f& InCell, float InSeconds) { (void)InCell; (void)InSeconds; }
 	virtual void CameraReset(float InSeconds) { (void)InSeconds; }
+	virtual std::uint32_t GetTick() const { return 0; }
+	virtual void SendCommand(const std::string& InActor, ECommandType InCommand) { (void)InActor; (void)InCommand; }
 	virtual int GetCounter(const std::string& InName) const { (void)InName; return 0; }
 	virtual bool IsPlayerInArea(const Vec2f& InOrigin, const Vec2f& InSize) const { (void)InOrigin; (void)InSize; return false; }
 };

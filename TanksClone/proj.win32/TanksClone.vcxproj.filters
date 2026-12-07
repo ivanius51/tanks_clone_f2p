@@ -1014,6 +1014,9 @@
     <Filter Include="Classes\model\tilemerge">
       <UniqueIdentifier>{f71d2552-e935-4ff3-9b55-7dd62f7eb283}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Classes\model\replay">
+      <UniqueIdentifier>{8bebf873-372f-4497-abb3-7d9234ffbb70}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\Classes\AppDelegate.h">
@@ -1202,6 +1205,9 @@
     <ClInclude Include="..\Classes\model\base\BaseResource.h">
       <Filter>Classes\model\base</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\model\base\BinaryStream.h">
+      <Filter>Classes\model\base</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\model\base\ConfigCatalog.h">
       <Filter>Classes\model\base</Filter>
     </ClInclude>
@@ -1212,6 +1218,9 @@
       <Filter>Classes\model\base</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\model\base\EventTimer.h">
+      <Filter>Classes\model\base</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\base\FixedStep.h">
       <Filter>Classes\model\base</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\model\base\JsonValue.h">
@@ -1269,6 +1278,9 @@
       <Filter>Classes\model\combat</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\model\combat\ChargeState.h">
+      <Filter>Classes\model\combat</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\combat\CommandType.h">
       <Filter>Classes\model\combat</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\model\combat\Cooldown.h">
@@ -1484,6 +1496,9 @@
     <ClInclude Include="..\Classes\model\render\WorldGrade.h">
       <Filter>Classes\model\render</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\model\replay\Replay.h">
+      <Filter>Classes\model\replay</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\model\tilemerge\ForestPlacement.h">
       <Filter>Classes\model\tilemerge</Filter>
     </ClInclude>
@@ -1547,7 +1562,13 @@
     <ClInclude Include="..\Classes\platform\win32\XInputGamepad.h">
       <Filter>Classes\platform\win32</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\platform\ZlibCompressor.h">
+      <Filter>Classes\platform</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\ports\IAudioOutput.h">
+      <Filter>Classes\ports</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\ports\ICompressor.h">
       <Filter>Classes\ports</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\ports\IFrameSink.h">
@@ -1848,6 +1869,9 @@
       <Filter>Classes\tests\unit\headless</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\tests\unit\headless\OverlapTests.h">
+      <Filter>Classes\tests\unit\headless</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\tests\unit\headless\ReplayTests.h">
       <Filter>Classes\tests\unit\headless</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\tests\unit\headless\ResourceIdHeadlessTests.h">
@@ -2362,6 +2386,9 @@
     <ClCompile Include="..\Classes\model\render\WorldGrade.cpp">
       <Filter>Classes\model\render</Filter>
     </ClCompile>
+    <ClCompile Include="..\Classes\model\replay\Replay.cpp">
+      <Filter>Classes\model\replay</Filter>
+    </ClCompile>
     <ClCompile Include="..\Classes\model\tilemerge\ForestPlacement.cpp">
       <Filter>Classes\model\tilemerge</Filter>
     </ClCompile>
@@ -2421,6 +2448,9 @@
     </ClCompile>
     <ClCompile Include="..\Classes\platform\win32\XInputGamepad.cpp">
       <Filter>Classes\platform\win32</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\platform\ZlibCompressor.cpp">
+      <Filter>Classes\platform</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\scenes\EditorScene.cpp">
       <Filter>Classes\scenes</Filter>
@@ -2648,6 +2678,9 @@
       <Filter>Classes\tests\unit\headless</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\tests\unit\headless\OverlapTests.cpp">
+      <Filter>Classes\tests\unit\headless</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\tests\unit\headless\ReplayTests.cpp">
       <Filter>Classes\tests\unit\headless</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\tests\unit\headless\ResourceIdHeadlessTests.cpp">

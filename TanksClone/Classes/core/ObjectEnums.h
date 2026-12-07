@@ -3,10 +3,13 @@
 #include <string_view>
 
 #include "model/base/JsonValue.h"
+#include "model/combat/CommandType.h"
 #include "templates/TContainers.h"
 
 namespace game
 {
+using model::ECommandType;
+
 enum class EObjectType
 {
 	Undefined = 0,
@@ -32,22 +35,6 @@ enum class ECollisionType
 {
 	Rect = 0,
 	Circle,
-	Count
-};
-
-enum class ECommandType
-{
-	Undefined = 0,
-	MoveForward,
-	MoveBack,
-	MoveLeft,
-	MoveRight,
-	Stop,
-	Shoot,
-	StartFiring,
-	StopFiring,
-	UseAbility,
-	SwitchWeapon,
 	Count
 };
 
