@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <iterator>
 
+#include "model/base/Random.h"
 #include "core/ObjectCast.h"
 #include "ui/RenderOrder.h"
 
@@ -109,9 +110,9 @@ void WallView::ThrowDebris(cocos2d::Sprite& InCell)
 	Around = Around.isZero() ? cocos2d::Vec2(0.0f, 1.0f) : Around.getNormalized();
 	cocos2d::Vec2 Outward = Heading.isZero() ? Around : Heading * Look.DebrisForwardShare + Around * (1.0f - Look.DebrisForwardShare);
 	Outward = Outward.isZero() ? Around : Outward.getNormalized();
-	Outward.rotate(cocos2d::Vec2::ZERO, cocos2d::random(-0.6f, 0.6f));
-	const float Distance = Look.DebrisDistance * cocos2d::random(0.6f, 1.0f);
-	if (cocos2d::random(0.0f, 1.0f) < Look.BigPieceChance)
+	Outward.rotate(cocos2d::Vec2::ZERO, model::VisualRandom().Float(-0.6f, 0.6f));
+	const float Distance = Look.DebrisDistance * model::VisualRandom().Float(0.6f, 1.0f);
+	if (model::VisualRandom().Float(0.0f, 1.0f) < Look.BigPieceChance)
 	{
 		ThrowBigPiece(InCell, Position, Outward);
 	}
@@ -119,7 +120,7 @@ void WallView::ThrowDebris(cocos2d::Sprite& InCell)
 	InCell.runAction(cocos2d::Sequence::create(
 		cocos2d::Spawn::create(
 			cocos2d::EaseOut::create(cocos2d::MoveBy::create(Look.DebrisSeconds, Outward * Distance), 2.0f),
-			cocos2d::RotateBy::create(Look.DebrisSeconds, cocos2d::random(-180.0f, 180.0f)),
+			cocos2d::RotateBy::create(Look.DebrisSeconds, model::VisualRandom().Float(-180.0f, 180.0f)),
 			cocos2d::ScaleTo::create(Look.DebrisSeconds, 0.3f),
 			nullptr),
 		cocos2d::DelayTime::create(Look.DebrisLingerSeconds),
@@ -136,7 +137,7 @@ void WallView::ThrowBigPiece(cocos2d::Sprite& InCell, const cocos2d::Vec2& InPos
 		float Rows;
 	};
 	static constexpr PieceShape Shapes[] = { { 2.0f, 1.0f }, { 1.0f, 1.0f }, { 1.0f, 2.0f }, { 2.0f, 2.0f } };
-	const PieceShape Shape = Shapes[cocos2d::random(0, static_cast<int>(std::size(Shapes)) - 1)];
+	const PieceShape Shape = Shapes[model::VisualRandom().Int(0, static_cast<int>(std::size(Shapes)) - 1)];
 	const cocos2d::Rect Cell = InCell.getTextureRect();
 	const cocos2d::Rect Part(Cell.origin.x, Cell.origin.y, Cell.size.width * Shape.Columns, Cell.size.height * Shape.Rows);
 	cocos2d::Sprite* const Piece = cocos2d::Sprite::createWithTexture(InCell.getTexture(), Part);
@@ -149,8 +150,8 @@ void WallView::ThrowBigPiece(cocos2d::Sprite& InCell, const cocos2d::Vec2& InPos
 	Piece->setScale(InCell.getScaleX());
 	Piece->setColor(DamagedCellColor);
 	Layer->addChild(Piece, view::cocos::GetZOrder(model::RenderLayer::Debris));
-	const float Distance = Look.DebrisDistance * cocos2d::random(0.8f, 1.6f);
-	const float Turn = cocos2d::random(-120.0f, 120.0f);
+	const float Distance = Look.DebrisDistance * model::VisualRandom().Float(0.8f, 1.6f);
+	const float Turn = model::VisualRandom().Float(-120.0f, 120.0f);
 	Piece->runAction(cocos2d::Sequence::create(
 		cocos2d::Spawn::create(cocos2d::EaseOut::create(cocos2d::MoveBy::create(Look.DebrisSeconds, InHeading * Distance), 2.0f),
 			cocos2d::RotateBy::create(Look.DebrisSeconds, Turn), nullptr),

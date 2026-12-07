@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <array>
 
+#include "model/base/Random.h"
 #include "core/ConfigReader.h"
 #include "core/GameConstants.h"
 #include "core/GameContext.h"
@@ -230,11 +231,11 @@ float TankLook::GetOverlayScale(const cocos2d::Node& InTankNode) const
 
 void TankLook::Jitter(cocos2d::Sprite& InOverlay, const float InBaseScale, const bool bInFullTurn) const
 {
-	const float Rotation = bInFullTurn ? cocos2d::RandomHelper::random_real(0.0f, FullTurn)
-		: cocos2d::RandomHelper::random_real(-Settings.JitterRotation, Settings.JitterRotation);
+	const float Rotation = bInFullTurn ? model::VisualRandom().Float(0.0f, FullTurn)
+		: model::VisualRandom().Float(-Settings.JitterRotation, Settings.JitterRotation);
 	InOverlay.setRotation(Rotation);
-	InOverlay.setScale(InBaseScale * cocos2d::RandomHelper::random_real(1.0f - Settings.JitterScale, 1.0f + Settings.JitterScale));
-	InOverlay.setFlippedX(Settings.bJitterMirror && cocos2d::RandomHelper::random_int(0, 1) == 1);
+	InOverlay.setScale(InBaseScale * model::VisualRandom().Float(1.0f - Settings.JitterScale, 1.0f + Settings.JitterScale));
+	InOverlay.setFlippedX(Settings.bJitterMirror && model::VisualRandom().Int(0, 1) == 1);
 }
 
 cocos2d::Node& TankLook::GetDamageLayer(cocos2d::Node& InTankNode) const
@@ -420,7 +421,7 @@ void TankLook::PlayDestroyed(Vehicle& InTank) const
 			return;
 		}
 		Puff->setPosition(Hull->getPosition());
-		Puff->setRotation(cocos2d::RandomHelper::random_real(0.0f, FullTurn));
+		Puff->setRotation(model::VisualRandom().Float(0.0f, FullTurn));
 		Puff->setColor(SmokeColor);
 		Puff->setScale(SmokeScale);
 		Hull->getParent()->addChild(Puff, view::cocos::GetZOrder(model::RenderLayer::Effects));
@@ -464,12 +465,12 @@ void TankLook::ThrowTurret(cocos2d::Sprite& InTankSprite) const
 	Layer->addChild(Flying, view::cocos::GetZOrder(model::RenderLayer::Debris));
 	GroundShadow::Attach(*Flying, model::DepthCaster::Turret);
 	cocos2d::Vec2 Away(0.0f, 1.0f);
-	Away.rotate(cocos2d::Vec2::ZERO, cocos2d::RandomHelper::random_real(0.0f, 6.2832f));
+	Away.rotate(cocos2d::Vec2::ZERO, model::VisualRandom().Float(0.0f, 6.2832f));
 	const float Half = Wreck.TurretFlySeconds / 2;
 	Flying->runAction(cocos2d::Sequence::create(
 		cocos2d::Spawn::create(
 			cocos2d::EaseOut::create(cocos2d::MoveBy::create(Wreck.TurretFlySeconds, Away * Wreck.TurretFlyTiles * TileSize), 1.5f),
-			cocos2d::RotateBy::create(Wreck.TurretFlySeconds, cocos2d::RandomHelper::random_real(-360.0f, 360.0f)),
+			cocos2d::RotateBy::create(Wreck.TurretFlySeconds, model::VisualRandom().Float(-360.0f, 360.0f)),
 			// Up into the air and back down.
 			cocos2d::Sequence::create(cocos2d::EaseOut::create(cocos2d::ScaleTo::create(Half, Scale * 1.5f), 2.0f),
 				cocos2d::EaseIn::create(cocos2d::ScaleTo::create(Half, Scale), 2.0f), nullptr),
@@ -501,7 +502,7 @@ void TankLook::ThrowPieces(cocos2d::Sprite& InTankSprite) const
 	}
 	for (int Index = Grid * Grid - 1; Index > 0; --Index)
 	{
-		std::swap(Cells[Index], Cells[cocos2d::RandomHelper::random_int(0, Index)]);
+		std::swap(Cells[Index], Cells[model::VisualRandom().Int(0, Index)]);
 	}
 	const cocos2d::Vec2 Center = InTankSprite.getPosition();
 	for (int Index = 0; Index < std::min(Wreck.PieceCount, Grid * Grid); ++Index)
@@ -520,12 +521,12 @@ void TankLook::ThrowPieces(cocos2d::Sprite& InTankSprite) const
 		Layer->addChild(Piece, view::cocos::GetZOrder(model::RenderLayer::Effects));
 		cocos2d::Vec2 Outward = Position - Center;
 		Outward = Outward.isZero() ? cocos2d::Vec2(0.0f, 1.0f) : Outward.getNormalized();
-		Outward.rotate(cocos2d::Vec2::ZERO, cocos2d::RandomHelper::random_real(-0.5f, 0.5f));
-		const float Distance = Wreck.PieceDistance * TileSize * cocos2d::RandomHelper::random_real(0.6f, 1.0f);
+		Outward.rotate(cocos2d::Vec2::ZERO, model::VisualRandom().Float(-0.5f, 0.5f));
+		const float Distance = Wreck.PieceDistance * TileSize * model::VisualRandom().Float(0.6f, 1.0f);
 		Piece->runAction(cocos2d::Sequence::create(
 			cocos2d::Spawn::create(
 				cocos2d::EaseOut::create(cocos2d::MoveBy::create(Wreck.PieceSeconds, Outward * Distance), 2.0f),
-				cocos2d::RotateBy::create(Wreck.PieceSeconds, cocos2d::RandomHelper::random_real(-270.0f, 270.0f)),
+				cocos2d::RotateBy::create(Wreck.PieceSeconds, model::VisualRandom().Float(-270.0f, 270.0f)),
 				cocos2d::ScaleBy::create(Wreck.PieceSeconds, 0.4f),
 				cocos2d::FadeOut::create(Wreck.PieceSeconds),
 				nullptr),
@@ -699,7 +700,7 @@ void TankLook::AddHit(Vehicle& InTank, const cocos2d::Vec2& InShotDirection)
 		case model::HitFace::Left: Normal = cocos2d::Vec2(-1.0f, 0.0f); break;
 		case model::HitFace::Right: Normal = cocos2d::Vec2(1.0f, 0.0f); break;
 	}
-	const float Along = cocos2d::RandomHelper::random_real(-Settings.HoleSpread, Settings.HoleSpread);
+	const float Along = model::VisualRandom().Float(-Settings.HoleSpread, Settings.HoleSpread);
 	const cocos2d::Vec2 Local(TankSize.width * (0.5f + Normal.x * Settings.HoleEdge + Normal.y * Along),
 		TankSize.height * (0.5f + Normal.y * Settings.HoleEdge + Normal.x * Along));
 
@@ -760,7 +761,7 @@ void TankLook::UpdateLamp(Vehicle& InTank, cocos2d::Node& InTankNode)
 			Lamp->addChild(Glow, GlowZ);
 		}
 		const cocos2d::Size TankSize = InTankNode.getContentSize();
-		const bool bMirrored = Settings.bLampRandomSide && cocos2d::RandomHelper::random_int(0, 1) == 1;
+		const bool bMirrored = Settings.bLampRandomSide && model::VisualRandom().Int(0, 1) == 1;
 		const float OffsetX = bMirrored ? 1.0f - Settings.LampOffset.x : Settings.LampOffset.x;
 		Lamp->setPosition(TankSize.width * OffsetX, TankSize.height * Settings.LampOffset.y);
 		Lamp->setScale(Settings.LampScale * GetOverlayScale(InTankNode));

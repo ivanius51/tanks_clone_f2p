@@ -1,0 +1,6 @@
+Replay and fake 3D motion.
+- --record=<file> keeps the seed and the player's commands that did something; --replay=<file> plays them on the same 60 Hz step.
+  Same build only; difficulty and upgrades are checked, not restored. Normal play is not stepped.
+- The tilted tank jerks back on a shot and leans on setting off and braking; the camera shakes on hits and kills.
+  Tunables: "motion" and "shake" in configs/views/tank_look.json.
+No screenshots or clip: the motion has not been captured yet.

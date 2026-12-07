@@ -69,4 +69,10 @@ Random& GameRandom()
 	return Instance;
 }
 
+Random& VisualRandom()
+{
+	static Random Instance(MakeTimeSeed());
+	return Instance;
+}
+
 } // namespace game::model

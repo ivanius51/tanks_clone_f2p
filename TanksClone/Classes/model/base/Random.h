@@ -30,6 +30,8 @@ private:
 };
 
 Random& GameRandom();
+/** For looks only (debris, smoke): drawing more or less of it never changes how a game or a replay goes. */
+Random& VisualRandom();
 
 std::uint64_t MakeTimeSeed();
 } // namespace game::model
