@@ -166,6 +166,15 @@ void AddUpgradeTreeTests(TestSuite& InSuite)
 						InContext.ExpectEqual(Tree.GetParent(Tree.FindNode("armor")), -1, "a parent on another branch draws no link");
 						InContext.Expect(Tree.GetLinkStart(Tree.FindNode("armor")).IsNear(Vec2f(5.0f, 5.0f), 0.01f), "so it links to its own tank part"); });
 
+	InSuite.Add("Upgrade tree: a side branch links its first node to the upgrade it waits for", [](TestContext& InContext)
+		{
+						model::UpgradeTree Tree;
+						Tree.SetBranches({ { FPersistentString{ "hull" }, Vec2f(0.0f, 0.0f), Vec2f(10.0f, 10.0f), Vec2f(0.0f, 50.0f) },
+							{ FPersistentString{ "side" }, Vec2f(5.0f, 5.0f), Vec2f(100.0f, 10.0f), Vec2f(50.0f, 0.0f), true } });
+						Tree.Build({ { FPersistentString{ "armor" }, FPersistentString{ "hull" }, 0, FPersistentString{} },
+							{ FPersistentString{ "shield" }, FPersistentString{ "side" }, 0, FPersistentString{ "armor" } } });
+						InContext.Expect(Tree.GetLinkStart(Tree.FindNode("shield")).IsNear(Vec2f(10.0f, 10.0f), 0.01f), "from the parent node"); });
+
 	InSuite.Add("Upgrade tree: arrows move the focus to the nearest node that way", [](TestContext& InContext)
 		{
 						using model::NodeNavigator;

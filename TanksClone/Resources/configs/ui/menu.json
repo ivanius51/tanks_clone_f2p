@@ -187,32 +187,34 @@
 			{
 				"id": "shield",
 				"origin": [
-					380,
-					330
+					698,
+					143
 				],
 				"anchor": [
-					300,
+					560,
 					110
 				],
 				"step": [
-					130,
+					-130,
 					0
-				]
+				],
+				"from_parent": true
 			},
 			{
 				"id": "chrono",
 				"origin": [
-					359,
-					520
+					70,
+					364
 				],
 				"anchor": [
-					698,
-					380
+					200,
+					424
 				],
 				"step": [
-					-120,
+					130,
 					0
-				]
+				],
+				"from_parent": true
 			},
 			{
 				"id": "ammo",

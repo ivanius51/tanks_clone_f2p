@@ -12,6 +12,7 @@ bool UpgradeTree::ReadBranch(const IConfigNode& InNode, UpgradeBranch& OutBranch
 		return false;
 	}
 	OutBranch.Id = FPersistentString{ IdText };
+	OutBranch.bFromParent = InNode.GetValueOr("from_parent", false);
 	return InNode.TryRead("origin", OutBranch.Origin) && InNode.TryRead("anchor", OutBranch.Anchor)
 		&& InNode.TryRead("step", OutBranch.Step);
 }
@@ -29,6 +30,7 @@ TArray<FPersistentString> UpgradeTree::Build(const TArray<UpgradeTreeNode>& InNo
 	Parents.Clear();
 	TArray<FPersistentString> Skipped;
 	TArray<FPersistentString> ParentIds;
+	TArray<uint8_t> SideNodes;
 	for (const UpgradeTreeNode& Node : InNodes)
 	{
 		const UpgradeBranch* const Branch = FindBranch(Node.Branch.View());
@@ -41,12 +43,13 @@ TArray<FPersistentString> UpgradeTree::Build(const TArray<UpgradeTreeNode>& InNo
 		Positions.PushBack(Branch->Anchor + Branch->Step * static_cast<float>(Node.Step));
 		Origins.PushBack(Branch->Origin);
 		ParentIds.PushBack(Node.Parent);
+		SideNodes.PushBack(Branch->bFromParent ? 1 : 0);
 	}
 	for (std::size_t Index = 0; Index < Ids.Size(); ++Index)
 	{
 		const int Parent = ParentIds[Index].IsEmpty() ? -1 : FindNode(ParentIds[Index].View());
 		const bool bSameBranch = Parent >= 0 && Origins[Parent] == Origins[Index];
-		Parents.PushBack(bSameBranch ? Parent : -1);
+		Parents.PushBack(bSameBranch || (Parent >= 0 && SideNodes[Index] != 0) ? Parent : -1);
 	}
 	return Skipped;
 }

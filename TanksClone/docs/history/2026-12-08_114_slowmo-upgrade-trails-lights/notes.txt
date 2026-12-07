@@ -4,6 +4,7 @@ Slow motion as a buff and upgrade, bullet trails, moving lights with shadows.
   more levels. Shift / pad LB.
 - The shield is locked at start too: its own branch, 100 coins, then 2 levels of faster recharge. Profiles made before
   this have to buy it.
+- Both are optional side branches: the shield opens after the first armor level, slow motion after the first speed level.
 - Every flying bullet has a trail, stronger in slow motion ("trail" in configs/views/depth_look.json).
 - Flashes and bullets light the ground; walls and tanks cast shadows in that light ("dynamic_light", same file;
   max_lights 0 turns it off).
