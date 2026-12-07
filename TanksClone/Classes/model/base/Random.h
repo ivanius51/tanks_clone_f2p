@@ -15,6 +15,8 @@ public:
 
 	void SetSeed(std::uint64_t InSeed);
 	std::uint64_t GetSeed() const;
+	/** Where the sequence stands now. */
+	std::uint64_t GetState() const { return State; }
 
 	int Int(int InMin, int InMax);
 	float Float(float InMin, float InMax);

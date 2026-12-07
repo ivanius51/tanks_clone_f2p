@@ -724,28 +724,45 @@ bool Vehicle::HasFrontalShield() const
 
 void Vehicle::OnCommandReceived(const GameCommand& InCommand)
 {
-	switch (InCommand.GetType())
+	Control(InCommand.GetType());
+}
+
+bool Vehicle::Control(const ECommandType InCommand)
+{
+	bool bDidSomething = false;
+	switch (InCommand)
 	{
 	case ECommandType::Shoot:
-		Shoot();
+		bDidSomething = Shoot();
 		break;
 	case ECommandType::StartFiring:
+		bDidSomething = !bTriggerHeld;
 		SetTriggerHeld(true);
-		Shoot();
+		bDidSomething = Shoot() || bDidSomething;
 		break;
 	case ECommandType::StopFiring:
+		bDidSomething = bTriggerHeld;
 		SetTriggerHeld(false);
 		break;
 	case ECommandType::UseAbility:
-		UseSecondaryAbility();
+		bDidSomething = UseSecondaryAbility();
 		break;
 	case ECommandType::SwitchWeapon:
-		SwitchWeapon();
+		bDidSomething = SwitchWeapon();
 		break;
 	default:
-		MovableObject::OnCommandReceived(InCommand);
+	{
+		const std::uint64_t Before = GetControlStateKey();
+		MovableObject::OnCommandReceived(GameCommand(InCommand));
+		bDidSomething = GetControlStateKey() != Before;
 		break;
 	}
+	}
+	if (bDidSomething && ControlListener)
+	{
+		ControlListener(InCommand);
+	}
+	return bDidSomething;
 }
 
 bool Vehicle::IsBlockedByGround(const cocos2d::Vec2& InPosition) const

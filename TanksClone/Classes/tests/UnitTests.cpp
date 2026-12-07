@@ -18,6 +18,7 @@
 #include "tests/unit/headless/TimeTests.h"
 #include "tests/unit/engine/ObjectCastTests.h"
 #include "tests/unit/engine/ObjectsFactoryTests.h"
+#include "tests/unit/engine/ReplayLevelTests.h"
 #include "tests/unit/headless/StatsTests.h"
 #include "tests/unit/headless/BuffTests.h"
 #include "tests/unit/headless/MovementHeadlessTests.h"
@@ -110,6 +111,7 @@ namespace tests
 		AddCocosConvertTests(Suite);
 		AddObjectCastTests(Suite);
 		AddObjectsFactoryTests(Suite);
+		AddReplayLevelTests(Suite);
 
 		AddInputActionTests(Suite);
 		AddWidgetLayoutTests(Suite);

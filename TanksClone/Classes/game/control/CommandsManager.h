@@ -11,8 +11,7 @@ namespace game
 class CommandsManager
 {
 public:
-	CommandsManager();
-	~CommandsManager();
+	CommandsManager() = default;
 	CommandsManager(const CommandsManager&) = delete;
 	CommandsManager& operator=(const CommandsManager&) = delete;
 

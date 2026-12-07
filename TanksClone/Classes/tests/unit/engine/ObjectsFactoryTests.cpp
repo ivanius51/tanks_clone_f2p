@@ -30,6 +30,8 @@ namespace
 			}
 		}
 
+		void MarkType(const EObjectType InType) { SetType(InType); }
+
 		int Updates = 0;
 		std::function<void()> OnUpdate;
 	};
@@ -37,6 +39,8 @@ namespace
 	UpdateProbe* AddProbe(const EObjectType InType)
 	{
 		UpdateProbe* const Probe = new UpdateProbe();
+		// The type decides which list a destroyed object leaves; without it the probes stay and later levels find them.
+		Probe->MarkType(InType);
 		GameContext::Get<ObjectsFactory>().Register(InType, FGameObjectHandle(Probe));
 		return Probe;
 	}

@@ -19,6 +19,8 @@ public:
 	void Move();
 	void Run();
 	void Stop();
+	/** Everything a movement command can change: a command that leaves it equal did nothing. */
+	std::uint64_t GetControlStateKey() const;
 	bool TurnOn(float InAngle);
 	bool TurnTo(float InAngle);
 	bool IsTurning() const;

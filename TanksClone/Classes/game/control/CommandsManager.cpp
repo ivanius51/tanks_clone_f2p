@@ -1,31 +1,10 @@
 #include "game/control/CommandsManager.h"
 
-#include "cocos2d.h"
-
 #include "core/GameContext.h"
 #include "game/ObjectsFactory.h"
 
 namespace game
 {
-
-namespace
-{
-	constexpr const char* SendScheduleKey = "SEND_COMMANDS";
-}
-
-CommandsManager::CommandsManager()
-{
-	// interval 0: every frame
-	cocos2d::Director::getInstance()->getScheduler()->schedule(
-		[this](float) { ForceSend(); }, this,
-		0.0f, CC_REPEAT_FOREVER, 0.0f, false, SendScheduleKey
-	);
-}
-
-CommandsManager::~CommandsManager()
-{
-	cocos2d::Director::getInstance()->getScheduler()->unschedule(SendScheduleKey, this);
-}
 
 void CommandsManager::AddCommand(const ECommandType InType, std::string_view InTarget, const model::JsonValue::Object& InData)
 {

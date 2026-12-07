@@ -1017,6 +1017,9 @@
     <Filter Include="Classes\model\replay">
       <UniqueIdentifier>{8bebf873-372f-4497-abb3-7d9234ffbb70}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Classes\game\replay">
+      <UniqueIdentifier>{f00136f5-d967-4b17-883d-e6ba9d88b56d}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\Classes\AppDelegate.h">
@@ -1174,6 +1177,9 @@
     </ClInclude>
     <ClInclude Include="..\Classes\game\PhysicsManager.h">
       <Filter>Classes\game</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\game\replay\ReplaySession.h">
+      <Filter>Classes\game\replay</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\game\ResourceManifest.h">
       <Filter>Classes\game</Filter>
@@ -1805,6 +1811,9 @@
     <ClInclude Include="..\Classes\tests\unit\engine\PortTests.h">
       <Filter>Classes\tests\unit\engine</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\tests\unit\engine\ReplayLevelTests.h">
+      <Filter>Classes\tests\unit\engine</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\tests\unit\engine\ResourceIdTests.h">
       <Filter>Classes\tests\unit\engine</Filter>
     </ClInclude>
@@ -2145,6 +2154,9 @@
     </ClCompile>
     <ClCompile Include="..\Classes\game\PhysicsManager.cpp">
       <Filter>Classes\game</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\game\replay\ReplaySession.cpp">
+      <Filter>Classes\game\replay</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\game\ResourceManifest.cpp">
       <Filter>Classes\game</Filter>
@@ -2615,6 +2627,9 @@
       <Filter>Classes\tests\unit\engine</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\tests\unit\engine\PortTests.cpp">
+      <Filter>Classes\tests\unit\engine</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\tests\unit\engine\ReplayLevelTests.cpp">
       <Filter>Classes\tests\unit\engine</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\tests\unit\engine\ResourceIdTests.cpp">

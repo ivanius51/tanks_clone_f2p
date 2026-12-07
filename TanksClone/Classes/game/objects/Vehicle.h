@@ -67,6 +67,10 @@ public:
 	bool IsAiSuspended() const;
 	bool UseSecondaryAbility();
 	bool Shoot();
+	/** The one entry for whoever drives the tank (keys, bot, AI, script, replay). True when the command did something. */
+	bool Control(ECommandType InCommand);
+	/** Told every command that did something: what a replay keeps. */
+	void SetControlListener(const TFunction<void(ECommandType)>& InListener) { ControlListener = InListener; }
 	bool Fire();
 	bool IsShotQueued() const;
 	void SetTriggerHeld(bool bInHeld);
@@ -151,6 +155,7 @@ private:
 	size_t ActiveWeapon = 0;
 	bool bUnlimitedAmmo = false;
 	bool bTriggerHeld = false;
+	TFunction<void(ECommandType)> ControlListener;
 	bool bShotQueued = false;
 	TArray<WeaponDef> LockedWeapons;
 	int BurstLeft = 0;

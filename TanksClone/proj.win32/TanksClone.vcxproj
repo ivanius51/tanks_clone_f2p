@@ -554,6 +554,7 @@
     <ClInclude Include="..\Classes\game\objects\Wall.h" />
     <ClInclude Include="..\Classes\game\ObjectsFactory.h" />
     <ClInclude Include="..\Classes\game\PhysicsManager.h" />
+    <ClInclude Include="..\Classes\game\replay\ReplaySession.h" />
     <ClInclude Include="..\Classes\game\ResourceManifest.h" />
     <ClInclude Include="..\Classes\game\TankStateScript.h" />
     <ClInclude Include="..\Classes\model\ai\AiFeatureSet.h" />
@@ -764,6 +765,7 @@
     <ClInclude Include="..\Classes\tests\unit\engine\ObjectCastTests.h" />
     <ClInclude Include="..\Classes\tests\unit\engine\ObjectsFactoryTests.h" />
     <ClInclude Include="..\Classes\tests\unit\engine\PortTests.h" />
+    <ClInclude Include="..\Classes\tests\unit\engine\ReplayLevelTests.h" />
     <ClInclude Include="..\Classes\tests\unit\engine\ResourceIdTests.h" />
     <ClInclude Include="..\Classes\tests\unit\engine\ResourceTests.h" />
     <ClInclude Include="..\Classes\tests\unit\engine\TankTests.h" />
@@ -855,6 +857,7 @@
     <ClCompile Include="..\Classes\game\level\SceneScript.cpp" />
     <ClCompile Include="..\Classes\game\objects\Pickup.cpp" />
     <ClCompile Include="..\Classes\game\objects\Vehicle.cpp" />
+    <ClCompile Include="..\Classes\game\replay\ReplaySession.cpp" />
     <ClCompile Include="..\Classes\model\ai\AiFeatureSet.cpp" />
     <ClCompile Include="..\Classes\model\ai\AiTactic.cpp" />
     <ClCompile Include="..\Classes\model\ai\AiTactics.cpp" />
@@ -962,6 +965,7 @@
     <ClCompile Include="..\Classes\tests\unit\engine\ObjectCastTests.cpp" />
     <ClCompile Include="..\Classes\tests\unit\engine\ObjectsFactoryTests.cpp" />
     <ClCompile Include="..\Classes\tests\unit\engine\PortTests.cpp" />
+    <ClCompile Include="..\Classes\tests\unit\engine\ReplayLevelTests.cpp" />
     <ClCompile Include="..\Classes\tests\unit\engine\ResourceIdTests.cpp" />
     <ClCompile Include="..\Classes\tests\unit\engine\ResourceTests.cpp" />
     <ClCompile Include="..\Classes\tests\unit\engine\TankTests.cpp" />

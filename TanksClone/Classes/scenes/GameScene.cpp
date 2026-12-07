@@ -14,6 +14,8 @@
 #include "core/DataConverter.h"
 #include "core/GameConstants.h"
 #include "core/GameContext.h"
+#include "game/control/CommandsManager.h"
+#include "platform/cocos/CocosClockDriver.h"
 #include "core/JsonConfigNode.h"
 #include "core/ResourceIds.h"
 #include "game/EventReport.h"
@@ -298,6 +300,7 @@ bool GameScene::init(const int InLevelIndex, const Origin InOrigin, const LevelD
 	{
 		return false;
 	}
+	StartReplay();
 	const ResourceManifest Manifest;
 	if (InPreloaded)
 	{
@@ -548,7 +551,78 @@ void GameScene::FinishInit()
 	{
 		GameContext::Get<MusicManager>().PlayTrack(Level.Music);
 	}
+	if (Replay && Player)
+	{
+		if (Replay->IsPlayback())
+		{
+			Bot.Reset();
+			Replay->BeginPlayback([this](const std::string&, const ECommandType InCommand)
+				{
+				if (Player && !Player->IsDestroying())
+				{
+					Player->Control(InCommand);
+				} });
+		}
+		else
+		{
+			Player->SetControlListener([this](const ECommandType InCommand)
+				{ Replay->Record(InCommand); });
+		}
+		GameContext::Get<view::cocos::CocosClockDriver>().SetLockstep(Replay->GetStepSeconds(), [this](const float InDelta)
+			{ RunStep(InDelta); });
+	}
 	scheduleUpdate();
+}
+
+void GameScene::StartReplay()
+{
+	std::string Setup = GameContext::Get<ProfileManager>().Get().Difficulty;
+	for (const auto& Upgrade : GameContext::Get<ProfileManager>().Get().Upgrades)
+	{
+		Setup += ";" + std::string(Upgrade.Key.View()) + "=" + std::to_string(Upgrade.Value);
+	}
+	const std::string LevelKey = IsCampaignLevel() ? "campaign_" + std::to_string(Campaign.Position) : std::to_string(LevelIndex);
+	Replay = ReplaySession::Create(LevelKey, bTestRun ? std::string() : Setup);
+	if (Replay)
+	{
+		// The same seed and a clock from zero: cooldowns, spawns and enemy choices repeat.
+		model::GameRandom().SetSeed(Replay->GetSeed());
+		GameContext::Get<model::SimulationClock>().ResetGameplay();
+	}
+}
+
+void GameScene::RunStep(const float InDelta)
+{
+	if (bFinished)
+	{
+		return;
+	}
+	if (Replay->IsPlayback())
+	{
+		GameContext::Get<PlayerInputController>().SetLocked(true);
+	}
+	Replay->BeginStep();
+	GameContext::Get<CommandsManager>().ForceSend();
+	Simulate(InDelta);
+	if (Replay->IsCheckStep())
+	{
+		Replay->Check(ComputeStateHash());
+	}
+}
+
+std::uint64_t GameScene::ComputeStateHash() const
+{
+	model::StateHash Hash;
+	for (const EObjectType Type : { EObjectType::Vehicle, EObjectType::Bullet, EObjectType::Wall, EObjectType::Pickup })
+	{
+		GameContext::Get<ObjectsFactory>().ForEachObject(Type, [&Hash](const FGameObjectHandle& InObject)
+			{
+			Hash.AddFloat(InObject->GetPosition().X);
+			Hash.AddFloat(InObject->GetPosition().Y);
+			Hash.Add(static_cast<std::uint64_t>(InObject->GetHealth())); });
+	}
+	Hash.Add(model::GameRandom().GetState());
+	return Hash.Get();
 }
 
 int GameScene::CountPendingBake() const
@@ -585,6 +659,11 @@ void GameScene::onEnterTransitionDidFinish()
 
 void GameScene::onExit()
 {
+	if (Replay)
+	{
+		GameContext::Get<view::cocos::CocosClockDriver>().ClearLockstep();
+		Replay->Finish();
+	}
 	if (bPaused)
 	{
 		cocos2d::Director::getInstance()->resume();
@@ -1345,14 +1424,41 @@ void GameScene::ShowBanner(const std::string& InText)
 void GameScene::update(const float InDelta)
 {
 	// A frame with no time passing (the test runner steps by hand and leaves the engine's own frames at time scale 0) must not run the game: enemy rolls would draw random numbers per drawn frame and make runs differ.
-	if (bFinished || InDelta <= 0.0f)
+	// A recorded or replayed level is stepped by the clock driver instead.
+	if (bFinished || InDelta <= 0.0f || Replay)
 	{
 		return;
 	}
+	Simulate(InDelta);
+}
 
+void GameScene::UpdateBot(const float InDelta)
+{
+	if (!Bot)
+	{
+		return;
+	}
+	// A level script that locks the player's input locks the bot too: it must not drive during a cutscene.
+	if (GameContext::Get<PlayerInputController>().IsLocked())
+	{
+		Bot->Halt();
+	}
+	else
+	{
+		Bot->Update(InDelta);
+	}
+}
+
+void GameScene::Simulate(const float InDelta)
+{
 	Elapsed += InDelta;
 	RefreshGraphicsQuality();
 	GameContext::Get<PhysicsManager>().BeginFrame();
+	// While recording, the bot decides before the tanks move: that is when a playback sends the same commands.
+	if (Replay)
+	{
+		UpdateBot(InDelta);
+	}
 	GameContext::Get<ObjectsFactory>().UpdateAll(InDelta);
 	UpdateCamera(InDelta);
 	if (Player)
@@ -1360,17 +1466,9 @@ void GameScene::update(const float InDelta)
 		bPlayerHurt = bPlayerHurt || Player->GetHealth() < PlayerHealth;
 		PlayerHealth = Player->GetHealth();
 	}
-	// A level script that locks the player's input locks the bot too: it must not drive during a cutscene.
-	if (Bot)
+	if (!Replay)
 	{
-		if (GameContext::Get<PlayerInputController>().IsLocked())
-		{
-			Bot->Halt();
-		}
-		else
-		{
-			Bot->Update(InDelta);
-		}
+		UpdateBot(InDelta);
 	}
 	if (Spawner)
 	{

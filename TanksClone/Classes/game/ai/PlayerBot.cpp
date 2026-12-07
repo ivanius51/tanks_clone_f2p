@@ -367,7 +367,7 @@ void PlayerBot::UpdateSimple(Vehicle& InPlayer, const float InDelta)
 		}
 		SimpleTimer = RushThinkSeconds;
 	}
-	InPlayer.Shoot();
+	InPlayer.Control(ECommandType::Shoot);
 }
 
 void PlayerBot::FireAndUse(Vehicle& InPlayer, const float InDelta)
@@ -404,13 +404,13 @@ void PlayerBot::FireAndUse(Vehicle& InPlayer, const float InDelta)
 		std::snprintf(Numbers, sizeof(Numbers), "enemy %.1f tiles, blocked %.1f s%s", Inputs.Get("enemy_tiles"), Inputs.Get("blocked_seconds"), Inputs.Get("not_shielded") > 0.0f ? "" : ", shielded");
 		Note(std::string("fire: ") + DecisionTable.Explain(Inputs) + " (" + Numbers + ")");
 	}
-	if ((Decided == "shoot_wall" || Decided == "shoot_enemy") && InPlayer.Shoot())
+	if ((Decided == "shoot_wall" || Decided == "shoot_enemy") && InPlayer.Control(ECommandType::Shoot))
 	{
 		++ShotsFired;
 	}
 	if (AbilityTable.Choose(Inputs) == "use_ability")
 	{
-		InPlayer.UseSecondaryAbility();
+		InPlayer.Control(ECommandType::UseAbility);
 	}
 }
 
@@ -422,7 +422,7 @@ void PlayerBot::ChooseWeapon(Vehicle& InPlayer)
 	Inputs.Set("shells_back", !bUsesAmmo && InPlayer.GetAmmo() > 0 ? 1.0f : 0.0f);
 	if (WeaponTable.Choose(Inputs) == "switch_weapon")
 	{
-		InPlayer.SwitchWeapon();
+		InPlayer.Control(ECommandType::SwitchWeapon);
 	}
 	if (!InPlayer.GetActiveWeapon().bUsesAmmo)
 	{

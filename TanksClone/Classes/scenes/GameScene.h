@@ -1,5 +1,6 @@
 #pragma once
 
+#include "game/replay/ReplaySession.h"
 #include <functional>
 #include <map>
 #include <memory>
@@ -79,6 +80,10 @@ public:
 	void onEnterTransitionDidFinish() override;
 	void onExit() override;
 	void update(float InDelta) override;
+	/** Null unless this level is being recorded or played back. */
+	const ReplaySession* GetReplaySession() const { return Replay.Get(); }
+	/** The exact state of the tanks, bullets and the game's random numbers. */
+	std::uint64_t ComputeStateHash() const;
 
 private:
 	static constexpr int CustomLevel = -1;
@@ -164,6 +169,11 @@ private:
 	int LevelIndex = 0;
 	CampaignRef Campaign;
 	Origin OpenedFrom = Origin::Menu;
+	TUniquePtr<ReplaySession> Replay;
+	void StartReplay();
+	void RunStep(float InDelta);
+	void Simulate(float InDelta);
+	void UpdateBot(float InDelta);
 	TArray<std::pair<std::string, TFunction<void(), UiCallbackInlineSize>>> ExtraPauseButtons;
 	LevelData Level;
 	TUniquePtr<ResourceHolder> Resources;

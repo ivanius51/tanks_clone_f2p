@@ -1,4 +1,5 @@
 #include "game/objects/MovableObject.h"
+#include "model/replay/Replay.h"
 
 #include <algorithm>
 #include <cmath>
@@ -522,6 +523,17 @@ void MovableObject::MoveTowards(const float InAngle)
 	{
 		Move();
 	}
+}
+
+std::uint64_t MovableObject::GetControlStateKey() const
+{
+	model::StateHash Hash;
+	Hash.Add(static_cast<std::uint64_t>(bIsRunning) | static_cast<std::uint64_t>(bMoveAfterTurn) << 1 | static_cast<std::uint64_t>(bIsBlocked) << 2
+		| static_cast<std::uint64_t>(Turn.IsTurning()) << 3 | static_cast<std::uint64_t>(Arc.IsTurning()) << 4);
+	Hash.AddFloat(Turn.IsTurning() ? Turn.GetTarget() : 0.0f);
+	Hash.AddFloat(Arc.IsTurning() ? Arc.GetTarget() : 0.0f);
+	Hash.AddFloat(GetFacing());
+	return Hash.Get();
 }
 
 void MovableObject::OnCommandReceived(const GameCommand& InCommand)
