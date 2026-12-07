@@ -2,7 +2,9 @@
 
 #include <cmath>
 
+#include "model/combat/TimeDilation.h"
 #include "model/render/HullMotion.h"
+#include "model/replay/GhostTrack.h"
 #include "model/render/ScreenShake.h"
 #include "tests/framework/TestFramework.h"
 
@@ -53,6 +55,28 @@ void AddMotionTests(TestSuite& InSuite)
 		model::HullMotion Jumped;
 		Jumped.Update(1.0f / 60.0f, model::Vec2f(500.0f, 0.0f));
 		InContext.Expect(Jumped.GetOffset().X == 0.0f, "a teleport is not driving"); });
+
+	InSuite.Add("TimeDilation: slows the world while charge lasts, then recharges", [](TestContext& InContext)
+		{
+		model::TimeDilation Slow;
+		InContext.Expect(Slow.GetWorldScale() == 1.0f, "normal at first");
+		InContext.Expect(Slow.Toggle() && Slow.GetWorldScale() < 1.0f, "slow when on");
+		Slow.Update(10.0f);
+		InContext.Expect(!Slow.IsActive() && Slow.GetCharge() == 0.0f, "ends when the charge is spent");
+		InContext.Expect(!Slow.Toggle(), "cannot start empty");
+		Slow.Update(100.0f);
+		InContext.Expect(Slow.GetCharge() == 1.0f && Slow.Toggle(), "recharged"); });
+
+	InSuite.Add("GhostTrack: finds the place at a time and nothing outside the attempt", [](TestContext& InContext)
+		{
+		model::GhostTrack Track;
+		for (int Index = 0; Index <= 100; ++Index)
+		{
+			Track.Add(static_cast<float>(Index) * 0.01f, model::Vec2f(static_cast<float>(Index), 0.0f));
+		}
+		const model::GhostSample* const Middle = Track.Find(0.5f);
+		InContext.Expect(Middle && Middle->Position.X > 40.0f && Middle->Position.X <= 50.0f, "the sample at or just before the time");
+		InContext.Expect(!Track.Find(-1.0f) && !Track.Find(5.0f), "nothing outside"); });
 
 	InSuite.Add("ScreenShake: still at rest, stronger hits shake more, and it dies out", [](TestContext& InContext)
 		{

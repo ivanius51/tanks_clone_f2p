@@ -288,9 +288,14 @@ Vehicle* AiQueries::FindNearestEnemy(const model::Vec2f& InFrom, const Vehicle* 
 
 ECommandType AiQueries::RandomMove()
 {
+	return RandomMove(model::GameRandom());
+}
+
+ECommandType AiQueries::RandomMove(model::Random& InOutRandom)
+{
 	const int First = static_cast<int>(ECommandType::MoveForward);
 	const int Last = static_cast<int>(ECommandType::MoveRight);
-	return static_cast<ECommandType>(model::GameRandom().Int(First, Last));
+	return static_cast<ECommandType>(InOutRandom.Int(First, Last));
 }
 
 ECommandType AiQueries::MoveAlongMajorAxis(const model::Vec2f& InDelta)

@@ -108,7 +108,8 @@ public:
 		return nullptr;
 	}
 
-	void UpdateAll(const float InDelta);
+	/** InOwnTime, when given, gets InOwnDelta instead: slow motion leaves the player at full speed. */
+	void UpdateAll(const float InDelta, const GameObjectState* InOwnTime = nullptr, float InOwnDelta = 0.0f);
 	/** Starts tracking an object: it is updated by UpdateAll and forgotten when it is destroyed. */
 	void Register(EObjectType InType, const FGameObjectHandle& InObject);
 

@@ -2,6 +2,7 @@
 
 #include <string>
 
+#include "model/base/Random.h"
 #include "model/ai/UtilityTable.h"
 
 #include <cstdio>
@@ -133,6 +134,8 @@ private:
 	float BlockedTimer = 0.0f;
 	bool bUsedFreeWeapon = false;
 	ECommandType LastMove = ECommandType::Undefined;
+	/** The bot's own random numbers: a replay has no bot, so it must not draw from the game's. */
+	model::Random Choices{ model::GameRandom().GetSeed() };
 	DebugInfo Debug;
 	float StillSeconds = 0.0f;
 	float StandSeconds = 0.0f;

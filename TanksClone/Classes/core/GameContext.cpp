@@ -68,22 +68,17 @@ Vehicle* GameContext::GetPlayer()
 	return GameContext::Get<ObjectsFactory>().FindObject<Vehicle>(PlayerName.View()).Get();
 }
 
-void GameContext::Tick(const float InDeltaMs, const std::chrono::microseconds InBudget, const bool bInGameplayUnlimited)
+void GameContext::Tick(const float InDeltaMs, const std::chrono::microseconds InBudget)
 {
 	const auto Start = std::chrono::steady_clock::now();
-	TickableManagers::ForEach([this, InDeltaMs, InBudget, Start, bInGameplayUnlimited](auto InTag)
+	TickableManagers::ForEach([this, InDeltaMs, InBudget, Start](auto InTag)
 		{
 		std::chrono::microseconds Left = InBudget;
 		if (InBudget != std::chrono::microseconds::max())
 		{
 			Left = std::max(std::chrono::microseconds(0), InBudget - std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - Start));
 		}
-		using TManager = typename decltype(InTag)::Type;
-		if constexpr (std::is_same_v<TManager, model::Scheduler>)
-		{
-			Left = bInGameplayUnlimited ? std::chrono::microseconds::max() : Left;
-		}
-		GetManager<TManager>().Tick(InDeltaMs, Left); });
+		GetManager<typename decltype(InTag)::Type>().Tick(InDeltaMs, Left); });
 }
 
 void GameContext::Initialize()

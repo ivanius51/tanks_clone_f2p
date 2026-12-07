@@ -34,30 +34,13 @@ void CocosClockDriver::update(const float InDelta)
 		bBudgetRead = true;
 	}
 	const std::chrono::microseconds Budget = bUnlimitedBudget ? std::chrono::microseconds::max() : TickBudget;
-	CommandsManager& Commands = GameContext::Get<CommandsManager>();
-	if (!Step)
+	if (Owner)
 	{
-		GameContext::Get().Tick(InDelta * 1000.0f, Budget);
-		Commands.ForceSend();
+		Owner(InDelta, Budget);
 		return;
 	}
-	for (int Left = Stepper.Advance(InDelta); Left > 0 && Step; --Left)
-	{
-		// Gameplay timers must fire on the same step every run, so only they ignore the frame budget.
-		GameContext::Get().Tick(Stepper.GetSeconds() * 1000.0f, Budget, true);
-		Step(Stepper.GetSeconds());
-	}
-}
-
-void CocosClockDriver::SetLockstep(const float InStepSeconds, const TFunction<void(float)>& InStep)
-{
-	Stepper = model::FixedStep(InStepSeconds);
-	Step = InStep;
-}
-
-void CocosClockDriver::ClearLockstep()
-{
-	Step = TFunction<void(float)>();
+	GameContext::Get().Tick(InDelta * 1000.0f, Budget);
+	GameContext::Get<CommandsManager>().ForceSend();
 }
 
 } // namespace game::view::cocos

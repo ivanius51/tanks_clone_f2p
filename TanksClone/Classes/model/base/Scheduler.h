@@ -16,6 +16,9 @@ using FScheduleHandle = TStrongType<std::uint32_t, struct ScheduleHandleTag>;
 
 class Scheduler : public FNonCopyableNonMovable
 {
+	std::uint32_t LastRunCount = 0;
+	TOptional<std::uint32_t> RunLimit;
+
 public:
 	using Callback = TFunction<void()>;
 	using Handle = FScheduleHandle;
@@ -30,6 +33,10 @@ public:
 	 * With a clock set the scheduler follows it (time scale, skips); without one it counts the ticks itself.
 	 */
 	void SetClock(const SimulationClock* InClock);
+	/** How many events the last Tick ran: the frame budget makes this vary, so a replay keeps it. */
+	std::uint32_t GetLastRunCount() const { return LastRunCount; }
+	/** The next ticks run at most this many due events, whatever the budget says (playback); no value restores the budget. */
+	void SetRunLimit(const TOptional<std::uint32_t>& InLimit) { RunLimit = InLimit; }
 	double GetNow() const;
 	Handle At(double InTime, Callback InCallback);
 	Handle After(float InDelay, Callback InCallback);

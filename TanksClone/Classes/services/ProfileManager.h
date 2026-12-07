@@ -67,6 +67,13 @@ public:
 	void Load();
 	void Save() const;
 
+	/**
+	 * A replay plays with the difficulty, upgrades and deaths it was recorded with. Save() keeps writing the player's own
+	 * until the last EndOverride puts them back.
+	 */
+	void BeginOverride(const std::string& InDifficulty, const TArray<std::pair<std::string, int>>& InUpgrades, int InLevel, int InDeaths);
+	void EndOverride();
+
 	void ResetProgress();
 	bool HasProgress() const;
 
@@ -77,5 +84,7 @@ public:
 
 private:
 	PlayerProfile Profile;
+	PlayerProfile Own;
+	int Overrides = 0;
 };
 } // namespace game

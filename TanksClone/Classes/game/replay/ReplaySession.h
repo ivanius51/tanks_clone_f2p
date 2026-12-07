@@ -2,6 +2,7 @@
 
 #include <cstdint>
 #include <filesystem>
+#include <fstream>
 #include <string>
 
 #include "model/replay/Replay.h"
@@ -10,52 +11,72 @@
 
 namespace game
 {
-/** What the next level should do: record itself, or play a recording back. */
+/** What the next level should do besides recording itself: play a recording back, or force a recording. */
 struct ReplayRequest
 {
 	bool bRecord = false;
-	/** Where a recording is saved; empty keeps it in memory only. */
+	/** Where a recording is saved; empty uses the replay folder (or memory only without one). */
 	std::filesystem::path RecordPath;
 	TOptional<model::Replay> Playback;
 };
 
-/** One level's recording or playback: counts the simulation steps, keeps the commands and compares the state. */
+/**
+ * One level's recording or playback. A recording is written to "<folder>/<time>.replay.part" as it goes and packed
+ * into "<folder>/<time>.replay" at the end; a part left over from a crash is renamed to "crash_<time>.replay".
+ */
 class ReplaySession
 {
 public:
 	static constexpr const char* PlayerActor = "player";
+	static constexpr std::size_t KeptReplays = 20;
 
-	/** Asks the next levels to record or play; an empty request turns both off. */
+	/** Applies to the next level only; an empty request clears it. */
 	static void SetRequest(ReplayRequest InRequest);
-	/** The request for this level: from SetRequest, else from "--record=<file>" or "--replay=<file>". Null when there is none. */
-	static TUniquePtr<ReplaySession> Create(const std::string& InLevel, const std::string& InSetup);
+	/** The pending request, or the one from "--replay=<file>" / "--record=<file>" (read once). Clears it. */
+	static ReplayRequest TakeRequest();
+	/** Null when there is nothing to do: no playback, no forced recording and InFolder empty. */
+	static TUniquePtr<ReplaySession> Create(ReplayRequest InRequest, model::ReplayPreconditions InPreconditions, const std::filesystem::path& InFolder);
 
 	static bool Save(const model::Replay& InReplay, const std::filesystem::path& InPath);
+	/** Reads a packed replay or a raw part file. */
 	static TOptional<model::Replay> Load(const std::filesystem::path& InPath);
 
-	bool IsPlayback() const { return static_cast<bool>(Playback); }
+	bool IsPlayback() const { return bPlayback; }
 	std::uint64_t GetSeed() const { return Seed; }
-	float GetStepSeconds() const { return StepSeconds; }
 	std::uint32_t GetTick() const { return Tick; }
 	std::uint32_t GetFirstMismatch() const { return Playback ? Playback->GetFirstMismatch() : 0; }
 	const model::Replay& GetRecording() const { return Recorder.GetReplay(); }
+	const model::ReplayPreconditions& GetPreconditions() const { return bPlayback ? Source.Get().Preconditions : Recorder.GetReplay().Preconditions; }
+	/** Where the finished recording went; empty until Finish saved it. */
+	const std::filesystem::path& GetSavedPath() const { return SavedPath; }
+
+	/** Starts the next recorded frame. */
+	void RecordFrame(std::uint32_t InMicroseconds);
+	void RecordDueEvents(std::uint32_t InCount);
+	void Record(model::ECommandType InCommand);
 
 	void BeginPlayback(model::ReplayPlayer::CommandSink InSink);
-	/** Starts the next step; during playback its commands are sent now. */
-	void BeginStep();
-	void Record(model::ECommandType InCommand);
-	/** Keeps (or compares) the state every CheckInterval steps. */
+	/** The frame playback runs next; null at the end. */
+	const model::ReplayFrame* PeekFrame() const;
+	void NextFrame();
+	/** Sends the commands of the current playback frame. */
+	void SendCommands();
+
 	bool IsCheckStep() const { return Tick % model::ReplayRecorder::CheckInterval == 0; }
+	/** Keeps (or compares) the state. */
 	void Check(std::uint64_t InHash);
-	/** Writes the recording to its file, if it has one. */
+	/** Saves the recording. Safe to call twice; nothing is recorded after it. */
 	void Finish();
 
 private:
 	std::uint64_t Seed = 0;
-	float StepSeconds = 0.0f;
 	std::uint32_t Tick = 0;
 	bool bRecording = false;
-	std::filesystem::path RecordPath;
+	bool bPlayback = false;
+	std::filesystem::path SavePath;
+	std::filesystem::path PartPath;
+	std::filesystem::path SavedPath;
+	std::ofstream Part;
 	model::ReplayRecorder Recorder;
 	TOptional<model::Replay> Source;
 	TUniquePtr<model::ReplayPlayer> Playback;

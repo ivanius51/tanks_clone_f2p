@@ -48,9 +48,45 @@ void ProfileManager::Load()
 	}
 }
 
+void ProfileManager::BeginOverride(const std::string& InDifficulty, const TArray<std::pair<std::string, int>>& InUpgrades, const int InLevel, const int InDeaths)
+{
+	if (Overrides++ == 0)
+	{
+		Own = Profile;
+	}
+	Profile.Difficulty = InDifficulty;
+	Profile.Upgrades.Clear();
+	for (const auto& Upgrade : InUpgrades)
+	{
+		Profile.Upgrades[Upgrade.first] = Upgrade.second;
+	}
+	Profile.LevelDeaths.Remove(InLevel);
+	if (InDeaths > 0)
+	{
+		Profile.LevelDeaths[InLevel] = InDeaths;
+	}
+}
+
+void ProfileManager::EndOverride()
+{
+	if (Overrides > 0 && --Overrides == 0)
+	{
+		Profile.Difficulty = Own.Difficulty;
+		Profile.Upgrades = Own.Upgrades;
+		Profile.LevelDeaths = Own.LevelDeaths;
+	}
+}
+
 void ProfileManager::Save() const
 {
-	if (!GameContext::Get().GetStorage().WriteText(ProfileFile, ProfileSerializer::ToJson(Profile)))
+	PlayerProfile Written = Profile;
+	if (Overrides > 0)
+	{
+		Written.Difficulty = Own.Difficulty;
+		Written.Upgrades = Own.Upgrades;
+		Written.LevelDeaths = Own.LevelDeaths;
+	}
+	if (!GameContext::Get().GetStorage().WriteText(ProfileFile, ProfileSerializer::ToJson(Written)))
 	{
 		model::Log::Error("ProfileManager: could not save %s", ProfileFile);
 	}

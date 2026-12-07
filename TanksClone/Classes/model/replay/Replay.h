@@ -5,6 +5,7 @@
 #include <optional>
 #include <ostream>
 #include <string>
+#include <utility>
 
 #include "model/base/ScriptPlayer.h"
 #include "templates/TContainers.h"
@@ -12,7 +13,30 @@
 
 namespace game::model
 {
-/** The state of the simulation at one step, to find where a playback stops matching the recording. */
+/** Everything a run depends on before its first frame: the replay's header. Playback puts it all back. */
+struct ReplayPreconditions
+{
+	/** A name for the level, for people and file names. */
+	std::string Level;
+	/** The level itself as level JSON, so a later edit of the level does not break the replay. Empty: the caller has it. */
+	std::string LevelData;
+	int LevelIndex = 0;
+	std::string Difficulty;
+	TArray<std::pair<std::string, int>> Upgrades;
+	/** Deaths on this level so far: they damage the tank at the start. */
+	int LevelDeaths = 0;
+	/** The build that recorded it; another build may play it differently. */
+	std::string Build;
+};
+
+/** One frame of the game: how much time passed and how many timed events ran in it. */
+struct ReplayFrame
+{
+	std::uint32_t Microseconds = 0;
+	std::uint32_t DueEvents = 0;
+};
+
+/** The state of the simulation at one frame, to find where a playback stops matching the recording. */
 struct ReplayCheck
 {
 	std::uint32_t Tick = 0;
@@ -20,41 +44,46 @@ struct ReplayCheck
 };
 
 /**
- * A recorded level: what it started from and every command that mattered, as script steps (so the ScriptPlayer
- * plays it and it can be saved as a level script's JSON). Enemies are not recorded: the same seed makes them again.
+ * A recorded level: its preconditions, every frame's length and every command that mattered, as script steps (so the
+ * ScriptPlayer plays it). Enemies are not recorded: the same seed makes them again. A tick is a frame number from 1.
  */
 struct Replay
 {
 	std::uint64_t Seed = 0;
-	float StepSeconds = 1.0f / 60.0f;
-	std::string Level;
-	/** Anything else the run depends on (difficulty, upgrades), kept as JSON. */
-	std::string Setup;
+	ReplayPreconditions Preconditions;
+	TArray<ReplayFrame> Frames;
 	Script Commands;
 	TArray<ReplayCheck> Checks;
 
 	void Write(std::ostream& InStream) const;
-	/** Nothing for damaged data or another format version. */
+	/** A stream cut short (a crash while recording) gives what was written whole. Nothing without a full header. */
 	static std::optional<Replay> Read(std::istream& InStream);
+	static bool HasMagic(const std::string& InBytes);
 	const ReplayCheck* FindCheck(std::uint32_t InTick) const;
 };
 
-/** Collects the commands of a run. */
+/** Collects a run. With a stream set, every record is also appended to it at once, so a crash loses nothing. */
 class ReplayRecorder
 {
 public:
 	static constexpr std::uint32_t CheckInterval = 60;
 
-	void Start(std::uint64_t InSeed, float InStepSeconds, std::string InLevel, std::string InSetup);
-	void Add(std::uint32_t InTick, const std::string& InActor, ECommandType InCommand);
-	void AddCheck(std::uint32_t InTick, std::uint64_t InHash);
+	void Start(std::uint64_t InSeed, ReplayPreconditions InPreconditions, std::ostream* InStream = nullptr);
+	void AddFrame(std::uint32_t InMicroseconds);
+	/** The timed events that ran in the frame added last. */
+	void SetDueEvents(std::uint32_t InCount);
+	void Add(const std::string& InActor, ECommandType InCommand);
+	void AddCheck(std::uint64_t InHash);
+	std::uint32_t GetTick() const { return static_cast<std::uint32_t>(Current.Frames.Size()); }
 	const Replay& GetReplay() const { return Current; }
+	void Close() { Stream = nullptr; }
 
 private:
 	Replay Current;
+	std::ostream* Stream = nullptr;
 };
 
-/** Feeds a replay's commands back, one simulation step at a time. */
+/** Feeds a replay's commands back, one frame at a time. */
 class ReplayPlayer
 {
 public:
@@ -62,14 +91,13 @@ public:
 
 	ReplayPlayer(const Replay& InReplay, CommandSink InSink);
 
-	/** Sends every command recorded for this step. Call before the step runs. */
+	/** Sends every command recorded for this frame. */
 	void Update(std::uint32_t InTick);
-	/** False when the replay has a check for this step and the state differs. */
+	/** False when the replay has a check for this frame and the state differs. */
 	bool Verify(std::uint32_t InTick, std::uint64_t InHash);
 	bool IsFinished() const;
-	/** The first step that did not match, 0 while all did. */
+	/** The first frame that did not match, 0 while all did. */
 	std::uint32_t GetFirstMismatch() const { return FirstMismatch; }
-	const Replay& GetReplay() const { return Source; }
 
 private:
 	Replay Source;

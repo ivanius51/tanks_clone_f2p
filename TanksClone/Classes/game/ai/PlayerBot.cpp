@@ -166,7 +166,7 @@ void PlayerBot::Update(const float InDelta)
 	else if (Unstick == "escape")
 	{
 		EscapeSeconds = StuckEscapeDuration;
-		GiveMove(*Player, AiQueries::RandomMove());
+		GiveMove(*Player, AiQueries::RandomMove(Choices));
 		StillSeconds = 0.0f;
 		if (Debug.bEnabled)
 		{
@@ -820,7 +820,7 @@ ECommandType PlayerBot::ChooseMoveTowards(const Vehicle& InPlayer, const model::
 	}
 	if (MoveDecision == "random")
 	{
-		return AiQueries::RandomMove();
+		return AiQueries::RandomMove(Choices);
 	}
 	if (MoveDecision == "hold")
 	{

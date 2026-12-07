@@ -734,6 +734,8 @@ void Vehicle::OnCommandReceived(const GameCommand& InCommand)
 bool Vehicle::Control(const ECommandType InCommand)
 {
 	bool bDidSomething = false;
+	// A shot asked for while turning only queues: nothing is fired, yet the recording needs it.
+	const bool bWasQueued = bShotQueued;
 	switch (InCommand)
 	{
 	case ECommandType::Shoot:
@@ -754,6 +756,9 @@ bool Vehicle::Control(const ECommandType InCommand)
 	case ECommandType::SwitchWeapon:
 		bDidSomething = SwitchWeapon();
 		break;
+	case ECommandType::SlowMotion:
+		bDidSomething = SlowMotionHandler && SlowMotionHandler();
+		break;
 	default:
 	{
 		const std::uint64_t Before = GetControlStateKey();
@@ -762,7 +767,7 @@ bool Vehicle::Control(const ECommandType InCommand)
 		break;
 	}
 	}
-	if (bDidSomething && ControlListener)
+	if ((bDidSomething || bShotQueued != bWasQueued) && ControlListener)
 	{
 		ControlListener(InCommand);
 	}

@@ -570,7 +570,6 @@
     <ClInclude Include="..\Classes\model\base\ConfigFields.h" />
     <ClInclude Include="..\Classes\model\base\ConfigNode.h" />
     <ClInclude Include="..\Classes\model\base\EventTimer.h" />
-    <ClInclude Include="..\Classes\model\base\FixedStep.h" />
     <ClInclude Include="..\Classes\model\base\JsonValue.h" />
     <ClInclude Include="..\Classes\model\base\Log.h" />
     <ClInclude Include="..\Classes\model\base\MathTypes.h" />
@@ -603,6 +602,7 @@
     <ClInclude Include="..\Classes\model\combat\MovableObject.h" />
     <ClInclude Include="..\Classes\model\combat\PhaseTracker.h" />
     <ClInclude Include="..\Classes\model\combat\ShotSide.h" />
+    <ClInclude Include="..\Classes\model\combat\TimeDilation.h" />
     <ClInclude Include="..\Classes\model\combat\TurnState.h" />
     <ClInclude Include="..\Classes\model\editor\CustomLibrary.h" />
     <ClInclude Include="..\Classes\model\editor\EditorCommand.h" />
@@ -664,6 +664,7 @@
     <ClInclude Include="..\Classes\model\render\VisibilityMap.h" />
     <ClInclude Include="..\Classes\model\render\WidgetLayout.h" />
     <ClInclude Include="..\Classes\model\render\WorldGrade.h" />
+    <ClInclude Include="..\Classes\model\replay\GhostTrack.h" />
     <ClInclude Include="..\Classes\model\replay\Replay.h" />
     <ClInclude Include="..\Classes\model\tilemerge\ForestPlacement.h" />
     <ClInclude Include="..\Classes\model\tilemerge\GroundMap.h" />

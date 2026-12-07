@@ -1,5 +1,6 @@
 #pragma once
 
+#include "model/base/Random.h"
 #include "core/ObjectEnums.h"
 #include "game/objects/GameObjectFwd.h"
 #include "model/physics/GridPath.h"
@@ -41,5 +42,7 @@ public:
 	static ECommandType MoveAlongMinorAxis(const model::Vec2f& InDelta);
 
 	static ECommandType RandomMove();
+	/** From a sequence of the caller's own: a controller outside the simulation (the bot) must not use the game's. */
+	static ECommandType RandomMove(model::Random& InOutRandom);
 };
 } // namespace game

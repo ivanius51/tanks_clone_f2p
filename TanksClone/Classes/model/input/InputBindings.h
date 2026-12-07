@@ -54,6 +54,7 @@ enum class InputAction
 	ToggleAiDebug,
 	ToggleTileDebug,
 	ToggleLightDebug,
+	SlowMotion,
 	Count
 };
 

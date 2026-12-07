@@ -5,7 +5,6 @@
 #include <string>
 
 #include "model/base/BinaryStream.h"
-#include "model/base/FixedStep.h"
 #include "model/replay/Replay.h"
 #include "platform/ZlibCompressor.h"
 #include "tests/framework/TestFramework.h"
@@ -50,62 +49,80 @@ void game::tests::AddReplayTests(TestSuite& InSuite)
 					InContext.Expect(!Compressor.Decompress("garbage!"), "damaged data gives nothing");
 					InContext.Expect(!Compressor.Decompress(""), "empty data gives nothing"); });
 
-	InSuite.Add("FixedStep: equal steps from uneven frames, bounded after a stall", [](TestContext& InContext)
+	InSuite.Add("Replay: preconditions, frames and commands round trip and play on their frames", [](TestContext& InContext)
 		{
-					model::FixedStep Steps(0.1f, 3);
-					InContext.Expect(Steps.Advance(0.05f) == 0, "half a step waits");
-					InContext.Expect(Steps.Advance(0.05f) == 1, "the second half completes it");
-					InContext.Expect(Steps.Advance(0.25f) == 2, "a long frame runs two");
-					InContext.Expect(Steps.Advance(10.0f) == 3, "a stall is capped");
-					InContext.Expect(Steps.Advance(0.0f) <= 1, "the backlog is dropped");
-
-					model::FixedStep Exact;
-					int Total = 0;
-					for (int Frame = 0; Frame < 600; ++Frame)
-					{
-						Total += Exact.Advance(model::FixedStep::DefaultSeconds);
-					}
-					InContext.ExpectEqual(Total, 600, "exact frames give exactly one step each"); });
-
-	InSuite.Add("Replay: records, saves and plays commands on their steps", [](TestContext& InContext)
-		{
+					model::ReplayPreconditions Before;
+					Before.Level = "level_1";
+					Before.LevelData = "{}";
+					Before.LevelIndex = 3;
+					Before.Difficulty = "hard";
+					Before.Upgrades.PushBack({ "armor", 2 });
+					Before.LevelDeaths = 1;
+					std::stringstream Live;
 					model::ReplayRecorder Recorder;
-					Recorder.Start(42, 1.0f / 60.0f, "level_1", "{}");
-					Recorder.Add(3, "player", ECommandType::MoveLeft);
-					Recorder.Add(3, "player", ECommandType::StartFiring);
-					Recorder.Add(900, "player", ECommandType::Stop);
-					Recorder.AddCheck(60, 7);
+					Recorder.Start(42, Before, &Live);
+					for (int Frame = 1; Frame <= 100; ++Frame)
+					{
+						Recorder.AddFrame(Frame == 2 ? 33000u : 6944u);
+						Recorder.SetDueEvents(Frame == 2 ? 3u : 0u);
+						if (Frame == 3)
+						{
+							Recorder.Add("player", ECommandType::MoveLeft);
+							Recorder.Add("player", ECommandType::StartFiring);
+						}
+						if (Frame == 60)
+						{
+							Recorder.AddCheck(7);
+						}
+						if (Frame == 90)
+						{
+							Recorder.Add("player", ECommandType::Stop);
+						}
+					}
 
 					std::stringstream Stream;
 					Recorder.GetReplay().Write(Stream);
+					InContext.Expect(Stream.str() == Live.str(), "the live stream is the same file");
+					InContext.Expect(model::Replay::HasMagic(Stream.str()), "recognized");
 					std::stringstream In(Stream.str());
 					const auto Loaded = model::Replay::Read(In);
-					InContext.Expect(Loaded && Loaded->Seed == 42 && Loaded->Level == "level_1" && Loaded->Commands.Steps.Size() == 3, "header and commands");
+					InContext.Expect(Loaded && Loaded->Seed == 42 && Loaded->Frames.Size() == 100 && Loaded->Commands.Steps.Size() == 3, "seed, frames and commands");
 					if (!Loaded)
 					{
 						return;
 					}
+					const model::ReplayPreconditions& Back = Loaded->Preconditions;
+					InContext.Expect(Back.Level == "level_1" && Back.LevelIndex == 3 && Back.Difficulty == "hard" && Back.LevelDeaths == 1, "preconditions");
+					InContext.Expect(Back.Upgrades.Size() == 1 && Back.Upgrades[0].second == 2, "upgrades");
+					InContext.Expect(Loaded->Frames[1].Microseconds == 33000 && Loaded->Frames[1].DueEvents == 3, "frame length and due events");
 
 					std::string Log;
 					std::uint32_t Tick = 0;
 					model::ReplayPlayer Player(*Loaded, [&Log, &Tick](const std::string&, const ECommandType InCommand)
 						{ Log += std::to_string(Tick) + ":" + std::string(model::GetCommandName(InCommand)) + " "; });
-					for (Tick = 1; Tick <= 1000; ++Tick)
+					for (Tick = 1; Tick <= 100; ++Tick)
 					{
 						Player.Update(Tick);
 					}
-					InContext.ExpectEqual(Log, std::string("3:move_left 3:start_firing 900:stop "), "each command on its step, in order");
+					InContext.ExpectEqual(Log, std::string("3:move_left 3:start_firing 90:stop "), "each command on its frame, in order");
 					InContext.Expect(Player.IsFinished(), "finished after the last one");
 					InContext.Expect(Player.Verify(60, 7) && !Player.Verify(60, 8) && Player.GetFirstMismatch() == 60, "a differing state is reported");
 
-					std::stringstream Cut(Stream.str().substr(0, 20));
-					InContext.Expect(!model::Replay::Read(Cut), "a cut file is rejected"); });
+					std::stringstream Crashed(Stream.str().substr(0, Stream.str().size() - 3));
+					const auto Partial = model::Replay::Read(Crashed);
+					InContext.Expect(Partial && Partial->Frames.Size() >= 98, "a file cut by a crash keeps what was written");
+					std::stringstream NoHeader(Stream.str().substr(0, 10));
+					InContext.Expect(!model::Replay::Read(NoHeader), "without a header it is rejected"); });
 
 	InSuite.Add("Script: command steps survive JSON", [](TestContext& InContext)
 		{
 					model::ReplayRecorder Recorder;
-					Recorder.Start(1, 1.0f / 60.0f, "a", "");
-					Recorder.Add(5, "player", ECommandType::SwitchWeapon);
+					Recorder.Start(1, model::ReplayPreconditions());
+					for (int Frame = 0; Frame < 5; ++Frame)
+					{
+						Recorder.AddFrame(1000);
+					}
+					Recorder.Add("player", ECommandType::SwitchWeapon);
 					const model::JsonValue Json = Recorder.GetReplay().Commands.ToJson();
 					const model::JsonValue& Step = Json["steps"].GetArray()[0];
 					InContext.Expect(Step.GetString("command", "") == "switch_weapon" && Step.GetInt("tick", 0) == 5, "command and tick are written"); });

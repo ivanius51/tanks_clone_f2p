@@ -110,12 +110,14 @@ void Scheduler::RunDue(const double InNow, const std::chrono::microseconds InBud
 {
 	LastNow = InNow;
 	const auto Start = std::chrono::steady_clock::now();
-	while (!Pending.IsEmpty() && Pending.AsVector().front().Time <= InNow)
+	LastRunCount = 0;
+	while (!Pending.IsEmpty() && Pending.AsVector().front().Time <= InNow && (!RunLimit.Has() || LastRunCount < RunLimit.Get()))
 	{
 		Callback Action = std::move(Pending.AsVector().front().Action);
 		Pending.Erase(Pending.begin());
 		Action();
-		if (InBudget != std::chrono::microseconds::max() && std::chrono::steady_clock::now() - Start >= InBudget)
+		++LastRunCount;
+		if (!RunLimit.Has() && InBudget != std::chrono::microseconds::max() && std::chrono::steady_clock::now() - Start >= InBudget)
 		{
 			break;
 		}

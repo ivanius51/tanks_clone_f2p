@@ -89,6 +89,10 @@ void PlayerControls::OnPressed(const model::InputAction InAction)
 	{
 		Sink(ECommandType::SwitchWeapon);
 	}
+	else if (InAction == model::InputAction::SlowMotion)
+	{
+		Sink(ECommandType::SlowMotion);
+	}
 }
 
 void PlayerControls::OnReleased(const model::InputAction InAction)

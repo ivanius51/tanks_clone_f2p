@@ -1,6 +1,10 @@
 #pragma once
 
+#include <chrono>
+
 #include "game/replay/ReplaySession.h"
+#include "model/combat/TimeDilation.h"
+#include "model/replay/GhostTrack.h"
 #include "model/render/ScreenShake.h"
 #include <functional>
 #include <map>
@@ -79,6 +83,7 @@ public:
 	TFunction<void(bool), UiCallbackInlineSize> OnFinished;
 
 	void onEnterTransitionDidFinish() override;
+	void onEnter() override;
 	void onExit() override;
 	void update(float InDelta) override;
 	/** Null unless this level is being recorded or played back. */
@@ -171,8 +176,23 @@ private:
 	CampaignRef Campaign;
 	Origin OpenedFrom = Origin::Menu;
 	TUniquePtr<ReplaySession> Replay;
-	void StartReplay();
-	void RunStep(float InDelta);
+	void StartReplay(ReplayRequest InRequest);
+	void AttachReplay();
+	/** The frame of a level that records or plays back: clock, commands and simulation together. */
+	void RunFrame(float InDelta, std::chrono::microseconds InBudget);
+	void AdvanceGame(float InDelta, std::chrono::microseconds InBudget);
+	bool IsPlayback() const { return Replay && Replay->IsPlayback(); }
+	void WatchReplay(const std::filesystem::path& InPath);
+	void StoreGhost();
+	void UpdateGhosts();
+	void UpdateSlowMotion(float InDelta);
+	model::TimeDilation Dilation;
+	cocos2d::LayerColor* SlowTint = nullptr;
+	cocos2d::Label* SlowLabel = nullptr;
+	model::GhostTrack Ghost;
+	cocos2d::DrawNode* GhostLayer = nullptr;
+	float PlaybackBacklog = 0.0f;
+	bool bOverridesProfile = false;
 	void Simulate(float InDelta);
 	void UpdateBot(float InDelta);
 	/** Shakes the view for the hits and kills reported since the last frame. */

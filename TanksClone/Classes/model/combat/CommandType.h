@@ -20,11 +20,12 @@ enum class ECommandType
 	StopFiring,
 	UseAbility,
 	SwitchWeapon,
+	SlowMotion,
 	Count
 };
 
 inline constexpr std::array<std::string_view, static_cast<std::size_t>(ECommandType::Count)> CommandNames = {
-	"undefined", "move_forward", "move_back", "move_left", "move_right", "stop", "shoot", "start_firing", "stop_firing", "use_ability", "switch_weapon"
+	"undefined", "move_forward", "move_back", "move_left", "move_right", "stop", "shoot", "start_firing", "stop_firing", "use_ability", "switch_weapon", "slow_motion"
 };
 
 inline std::string_view GetCommandName(const ECommandType InCommand)

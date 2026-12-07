@@ -2,7 +2,6 @@
 
 #include <chrono>
 
-#include "model/base/FixedStep.h"
 #include "templates/TFunction.h"
 
 namespace game::view::cocos
@@ -24,16 +23,32 @@ public:
 
 	void update(float InDelta);
 
-	/** Recording and playback: frame time is cut into equal steps; each advances the model clock, then runs InStep. */
-	void SetLockstep(float InStepSeconds, const TFunction<void(float)>& InStep);
-	void ClearLockstep();
+	/**
+	 * A level that records or plays back owns the frame: it gets the frame time and the budget and ticks the game
+	 * context itself, so it knows exactly what the clock saw. A paused director calls neither.
+	 * A new level takes over before the old one leaves, so clearing names who asks.
+	 */
+	using FrameOwner = TFunction<void(float, std::chrono::microseconds)>;
+	void SetFrameOwner(const void* InKey, const FrameOwner& InOwner)
+	{
+		OwnerKey = InKey;
+		Owner = InOwner;
+	}
+	void ClearFrameOwner(const void* InKey)
+	{
+		if (OwnerKey == InKey)
+		{
+			OwnerKey = nullptr;
+			Owner = FrameOwner();
+		}
+	}
 
 private:
 	/** Wall-time limit of one GameContext::Tick, from tick_budget_ms of resources.json (read once the config is loaded). */
 	std::chrono::microseconds TickBudget = std::chrono::microseconds::max();
 	bool bBudgetRead = false;
-	model::FixedStep Stepper;
-	TFunction<void(float)> Step;
+	const void* OwnerKey = nullptr;
+	FrameOwner Owner;
 };
 
 } // namespace game::view::cocos

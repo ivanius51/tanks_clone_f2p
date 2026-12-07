@@ -1,6 +1,10 @@
-Replay and fake 3D motion.
-- --record=<file> keeps the seed and the player's commands that did something; --replay=<file> plays them on the same 60 Hz step.
-  Same build only; difficulty and upgrades are checked, not restored. Normal play is not stepped.
+Replay, tank motion and slow motion.
+- Every real level is recorded as it is played (<writable folder>/replays, last 20 kept). A game that crashed leaves
+  its recording, renamed to crash_*.replay at the next level. --replay=<file> plays any of them.
+- The file starts with its preconditions: level data, difficulty, upgrades, deaths, build. Playback applies them and
+  puts the player's own back afterwards; nothing is earned or saved by watching.
+- Frame lengths are recorded, so normal play has no fixed step. Replay speed: keys 1, 2, 3 (x0.5, x1, x2).
+- "Watch replay" on the result screen; earlier attempts at the level show as dots.
+- Slow motion: Shift (pad LB), "slow_motion" in configs/resources.json.
 - The tilted tank jerks back on a shot and leans on setting off and braking; the camera shakes on hits and kills.
-  Tunables: "motion" and "shake" in configs/views/tank_look.json.
-No screenshots or clip: the motion has not been captured yet.
+No screenshots or clip: none of this has been looked at on screen yet.

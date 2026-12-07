@@ -1226,9 +1226,6 @@
     <ClInclude Include="..\Classes\model\base\EventTimer.h">
       <Filter>Classes\model\base</Filter>
     </ClInclude>
-    <ClInclude Include="..\Classes\model\base\FixedStep.h">
-      <Filter>Classes\model\base</Filter>
-    </ClInclude>
     <ClInclude Include="..\Classes\model\base\JsonValue.h">
       <Filter>Classes\model\base</Filter>
     </ClInclude>
@@ -1323,6 +1320,9 @@
       <Filter>Classes\model\combat</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\model\combat\ShotSide.h">
+      <Filter>Classes\model\combat</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\combat\TimeDilation.h">
       <Filter>Classes\model\combat</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\model\combat\TurnState.h">
@@ -1507,6 +1507,9 @@
     </ClInclude>
     <ClInclude Include="..\Classes\model\render\WorldGrade.h">
       <Filter>Classes\model\render</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\replay\GhostTrack.h">
+      <Filter>Classes\model\replay</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\model\replay\Replay.h">
       <Filter>Classes\model\replay</Filter>

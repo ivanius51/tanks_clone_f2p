@@ -70,6 +70,8 @@ public:
 	/** The one entry for whoever drives the tank (keys, bot, AI, script, replay). True when the command did something. */
 	bool Control(ECommandType InCommand);
 	/** Told every command that did something: what a replay keeps. */
+	/** Who turns slow motion on and off for this tank (the level, for the player's only). */
+	void SetSlowMotionHandler(const TFunction<bool()>& InHandler) { SlowMotionHandler = InHandler; }
 	void SetControlListener(const TFunction<void(ECommandType)>& InListener) { ControlListener = InListener; }
 	bool Fire();
 	bool IsShotQueued() const;
@@ -156,6 +158,7 @@ private:
 	bool bUnlimitedAmmo = false;
 	bool bTriggerHeld = false;
 	TFunction<void(ECommandType)> ControlListener;
+	TFunction<bool()> SlowMotionHandler;
 	bool bShotQueued = false;
 	TArray<WeaponDef> LockedWeapons;
 	int BurstLeft = 0;

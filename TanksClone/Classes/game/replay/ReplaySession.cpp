@@ -1,16 +1,18 @@
 #include "game/replay/ReplaySession.h"
 
-#include <fstream>
+#include <algorithm>
+#include <chrono>
 #include <iterator>
 #include <sstream>
 #include <string_view>
+#include <system_error>
 #include <utility>
 #include <stdlib.h>
 
-#include "model/base/FixedStep.h"
 #include "model/base/Log.h"
 #include "model/base/Random.h"
 #include "platform/ZlibCompressor.h"
+#include "templates/TContainers.h"
 
 namespace game
 {
@@ -18,6 +20,7 @@ namespace game
 namespace
 {
 	ReplayRequest GRequest;
+	bool bArgumentsRead = false;
 
 	std::filesystem::path ReadPathArgument(const std::wstring_view InKey)
 	{
@@ -35,6 +38,30 @@ namespace
 #endif
 		return {};
 	}
+
+	std::string MakeStamp()
+	{
+		return std::to_string(std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::system_clock::now().time_since_epoch()).count());
+	}
+
+	/** Names are time stamps, so the oldest sort first. Crash replays are kept apart and never removed here. */
+	void RemoveOldReplays(const std::filesystem::path& InFolder)
+	{
+		std::error_code Error;
+		TArray<std::filesystem::path> Found;
+		for (const std::filesystem::directory_entry& Entry : std::filesystem::directory_iterator(InFolder, Error))
+		{
+			if (Entry.path().extension() == ".replay" && Entry.path().filename().string().rfind("crash_", 0) != 0)
+			{
+				Found.PushBack(Entry.path());
+			}
+		}
+		std::sort(Found.begin(), Found.end());
+		for (std::size_t Index = 0; Index + ReplaySession::KeptReplays < Found.Size(); ++Index)
+		{
+			std::filesystem::remove(Found[Index], Error);
+		}
+	}
 }
 
 void ReplaySession::SetRequest(ReplayRequest InRequest)
@@ -42,11 +69,13 @@ void ReplaySession::SetRequest(ReplayRequest InRequest)
 	GRequest = std::move(InRequest);
 }
 
-TUniquePtr<ReplaySession> ReplaySession::Create(const std::string& InLevel, const std::string& InSetup)
+ReplayRequest ReplaySession::TakeRequest()
 {
-	ReplayRequest Request = GRequest;
-	if (!Request.bRecord && !Request.Playback.Has())
+	ReplayRequest Request = std::move(GRequest);
+	GRequest = ReplayRequest();
+	if (!bArgumentsRead && !Request.bRecord && !Request.Playback.Has())
 	{
+		bArgumentsRead = true;
 		if (const std::filesystem::path Source = ReadPathArgument(L"--replay="); !Source.empty())
 		{
 			Request.Playback = Load(Source);
@@ -57,34 +86,60 @@ TUniquePtr<ReplaySession> ReplaySession::Create(const std::string& InLevel, cons
 			Request.bRecord = !Request.RecordPath.empty();
 		}
 	}
+	return Request;
+}
 
+TUniquePtr<ReplaySession> ReplaySession::Create(ReplayRequest InRequest, model::ReplayPreconditions InPreconditions, const std::filesystem::path& InFolder)
+{
 	TUniquePtr<ReplaySession> Result;
-	if (Request.Playback.Has())
-	{
-		const model::Replay& Source = Request.Playback.Get();
-		if (Source.Level != InLevel)
-		{
-			model::Log::Warn("replay: recorded on level %s, not %s", Source.Level.c_str(), InLevel.c_str());
-			return Result;
-		}
-		if (Source.Setup != InSetup)
-		{
-			model::Log::Warn("replay: difficulty or upgrades differ from the recording, it will drift");
-		}
-		Result = MakeUnique<ReplaySession>();
-		Result->Source = Source;
-		Result->Seed = Source.Seed;
-		Result->StepSeconds = Source.StepSeconds;
-	}
-	else if (Request.bRecord)
+	if (InRequest.Playback.Has())
 	{
 		Result = MakeUnique<ReplaySession>();
-		Result->bRecording = true;
-		Result->RecordPath = Request.RecordPath;
-		Result->Seed = model::MakeTimeSeed();
-		Result->StepSeconds = model::FixedStep::DefaultSeconds;
-		Result->Recorder.Start(Result->Seed, Result->StepSeconds, InLevel, InSetup);
+		Result->bPlayback = true;
+		Result->Source = std::move(InRequest.Playback);
+		Result->Seed = Result->Source.Get().Seed;
+		if (Result->Source.Get().Preconditions.Build != InPreconditions.Build)
+		{
+			model::Log::Warn("replay: recorded by another build, it may drift");
+		}
+		return Result;
 	}
+	if (!InRequest.bRecord && InFolder.empty())
+	{
+		return Result;
+	}
+	Result = MakeUnique<ReplaySession>();
+	Result->bRecording = true;
+	Result->Seed = model::MakeTimeSeed();
+	Result->SavePath = InRequest.RecordPath;
+	std::ostream* Live = nullptr;
+	if (!InFolder.empty())
+	{
+		std::error_code Error;
+		std::filesystem::create_directories(InFolder, Error);
+		// A part left by a crash is renamed; one that is still being written is locked and stays.
+		TArray<std::filesystem::path> Left;
+		for (const std::filesystem::directory_entry& Entry : std::filesystem::directory_iterator(InFolder, Error))
+		{
+			if (Entry.path().extension() == ".part")
+			{
+				Left.PushBack(Entry.path());
+			}
+		}
+		for (const std::filesystem::path& Old : Left)
+		{
+			std::filesystem::rename(Old, InFolder / ("crash_" + Old.stem().string()), Error);
+		}
+		const std::string Name = MakeStamp() + ".replay";
+		Result->PartPath = InFolder / (Name + ".part");
+		Result->Part.open(Result->PartPath, std::ios::binary | std::ios::trunc);
+		Live = Result->Part ? &Result->Part : nullptr;
+		if (Result->SavePath.empty())
+		{
+			Result->SavePath = InFolder / Name;
+		}
+	}
+	Result->Recorder.Start(Result->Seed, std::move(InPreconditions), Live);
 	return Result;
 }
 
@@ -106,37 +161,37 @@ TOptional<model::Replay> ReplaySession::Load(const std::filesystem::path& InPath
 {
 	TOptional<model::Replay> Result;
 	std::ifstream File(InPath, std::ios::binary);
-	const std::string Packed{ std::istreambuf_iterator<char>(File), std::istreambuf_iterator<char>() };
-	const std::optional<std::string> Bytes = platform::ZlibCompressor().Decompress(Packed);
-	if (Bytes)
+	std::string Bytes{ std::istreambuf_iterator<char>(File), std::istreambuf_iterator<char>() };
+	if (!model::Replay::HasMagic(Bytes))
 	{
-		std::istringstream Stream(*Bytes, std::ios::binary);
-		if (std::optional<model::Replay> Read = model::Replay::Read(Stream))
-		{
-			Result.Set(std::move(*Read));
-		}
+		Bytes = platform::ZlibCompressor().Decompress(Bytes).value_or(std::string());
 	}
-	if (!Result.Has())
+	std::istringstream Stream(Bytes, std::ios::binary);
+	if (std::optional<model::Replay> Read = model::Replay::Read(Stream))
+	{
+		Result.Set(std::move(*Read));
+	}
+	else
 	{
 		model::Log::Error("replay: cannot read %s", InPath.string().c_str());
 	}
 	return Result;
 }
 
-void ReplaySession::BeginPlayback(model::ReplayPlayer::CommandSink InSink)
+void ReplaySession::RecordFrame(const std::uint32_t InMicroseconds)
 {
-	if (Source.Has())
+	++Tick;
+	if (bRecording)
 	{
-		Playback = MakeUnique<model::ReplayPlayer>(Source.Get(), std::move(InSink));
+		Recorder.AddFrame(InMicroseconds);
 	}
 }
 
-void ReplaySession::BeginStep()
+void ReplaySession::RecordDueEvents(const std::uint32_t InCount)
 {
-	++Tick;
-	if (Playback)
+	if (bRecording)
 	{
-		Playback->Update(Tick);
+		Recorder.SetDueEvents(InCount);
 	}
 }
 
@@ -144,7 +199,33 @@ void ReplaySession::Record(const model::ECommandType InCommand)
 {
 	if (bRecording)
 	{
-		Recorder.Add(Tick, PlayerActor, InCommand);
+		Recorder.Add(PlayerActor, InCommand);
+	}
+}
+
+void ReplaySession::BeginPlayback(model::ReplayPlayer::CommandSink InSink)
+{
+	if (bPlayback)
+	{
+		Playback = MakeUnique<model::ReplayPlayer>(Source.Get(), std::move(InSink));
+	}
+}
+
+const model::ReplayFrame* ReplaySession::PeekFrame() const
+{
+	return bPlayback && Tick < Source.Get().Frames.Size() ? &Source.Get().Frames[Tick] : nullptr;
+}
+
+void ReplaySession::NextFrame()
+{
+	++Tick;
+}
+
+void ReplaySession::SendCommands()
+{
+	if (Playback)
+	{
+		Playback->Update(Tick);
 	}
 }
 
@@ -152,19 +233,37 @@ void ReplaySession::Check(const std::uint64_t InHash)
 {
 	if (bRecording)
 	{
-		Recorder.AddCheck(Tick, InHash);
+		Recorder.AddCheck(InHash);
 	}
 	else if (Playback && !Playback->Verify(Tick, InHash) && Playback->GetFirstMismatch() == Tick)
 	{
-		model::Log::Warn("replay: the state differs from the recording at step %u", Tick);
+		model::Log::Warn("replay: the state differs from the recording at frame %u", Tick);
 	}
 }
 
 void ReplaySession::Finish()
 {
-	if (bRecording && !RecordPath.empty() && !Save(Recorder.GetReplay(), RecordPath))
+	if (!bRecording)
 	{
-		model::Log::Error("replay: cannot write %s", RecordPath.string().c_str());
+		return;
+	}
+	bRecording = false;
+	Recorder.Close();
+	Part.close();
+	if (!SavePath.empty())
+	{
+		if (!Save(Recorder.GetReplay(), SavePath))
+		{
+			model::Log::Error("replay: cannot write %s", SavePath.string().c_str());
+			return; // the part file stays
+		}
+		SavedPath = SavePath;
+	}
+	if (!PartPath.empty())
+	{
+		std::error_code Error;
+		std::filesystem::remove(PartPath, Error);
+		RemoveOldReplays(PartPath.parent_path());
 	}
 }
 

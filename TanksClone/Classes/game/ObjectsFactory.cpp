@@ -359,7 +359,7 @@ void ObjectsFactory::Register(const EObjectType InType, const FGameObjectHandle&
 	Objects[InType].EmplaceBack(InObject);
 }
 
-void ObjectsFactory::UpdateAll(const float InDelta)
+void ObjectsFactory::UpdateAll(const float InDelta, const GameObjectState* const InOwnTime, const float InOwnDelta)
 {
 	// An update spawns or removes objects (shots, explosions, destroyed enemies), which reshapes the lists, so walk a copy.
 	UpdateSnapshot.Clear();
@@ -376,7 +376,7 @@ void ObjectsFactory::UpdateAll(const float InDelta)
 		if (Object && !Object->IsDestroying() && Object->IsUpdating()
 			&& (!Object->GetVisual() || Object->GetVisual()->IsRunning()))
 		{
-			Object->Update(InDelta);
+			Object->Update(Object.Get() == InOwnTime ? InOwnDelta : InDelta);
 		}
 	}
 	UpdateSnapshot.Clear();

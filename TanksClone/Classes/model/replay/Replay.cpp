@@ -11,8 +11,49 @@ namespace game::model
 namespace
 {
 	constexpr std::uint32_t Magic = 0x4C505254; // "TRPL"
-	constexpr std::uint64_t FormatVersion = 1;
+	constexpr std::uint64_t FormatVersion = 2;
 	constexpr std::uint64_t MaxEntries = 4u * 1024u * 1024u;
+
+	/** The records after the header, in the order they happened. */
+	enum class ERecord : std::uint8_t
+	{
+		Frame = 1,
+		DueEvents,
+		Command,
+		Check
+	};
+
+	void WriteHeader(BinaryWriter& InWriter, const std::uint64_t InSeed, const ReplayPreconditions& InPreconditions)
+	{
+		InWriter.WriteU32(Magic);
+		InWriter.WriteVarUint(FormatVersion);
+		InWriter.WriteU64(InSeed);
+		InWriter.WriteString(InPreconditions.Level);
+		InWriter.WriteString(InPreconditions.LevelData);
+		InWriter.WriteVarUint(static_cast<std::uint32_t>(InPreconditions.LevelIndex));
+		InWriter.WriteString(InPreconditions.Difficulty);
+		InWriter.WriteVarUint(InPreconditions.Upgrades.Size());
+		for (const auto& Upgrade : InPreconditions.Upgrades)
+		{
+			InWriter.WriteString(Upgrade.first);
+			InWriter.WriteVarUint(static_cast<std::uint32_t>(Upgrade.second));
+		}
+		InWriter.WriteVarUint(static_cast<std::uint32_t>(InPreconditions.LevelDeaths));
+		InWriter.WriteString(InPreconditions.Build);
+	}
+
+	void WriteCommand(BinaryWriter& InWriter, const std::string& InActor, const ECommandType InCommand)
+	{
+		InWriter.WriteU8(static_cast<std::uint8_t>(ERecord::Command));
+		InWriter.WriteString(InActor);
+		InWriter.WriteU8(static_cast<std::uint8_t>(InCommand));
+	}
+
+	void WriteNumber(BinaryWriter& InWriter, const ERecord InRecord, const std::uint64_t InValue)
+	{
+		InWriter.WriteU8(static_cast<std::uint8_t>(InRecord));
+		InWriter.WriteVarUint(InValue);
+	}
 
 	/** Gives a ScriptPlayer the step number and takes its commands; a recording holds nothing else. */
 	class CommandWorld : public IScriptWorld
@@ -47,53 +88,31 @@ namespace
 void Replay::Write(std::ostream& InStream) const
 {
 	BinaryWriter Writer(InStream);
-	Writer.WriteU32(Magic);
-	Writer.WriteVarUint(FormatVersion);
-	Writer.WriteU64(Seed);
-	Writer.WriteFloat(StepSeconds);
-	Writer.WriteString(Level);
-	Writer.WriteString(Setup);
-
-	// Actor names are written once; each command then takes about three bytes.
-	TArray<std::string> Actors;
-	const auto IndexOf = [&Actors](const std::string& InActor)
+	WriteHeader(Writer, Seed, Preconditions);
+	std::size_t Command = 0;
+	std::size_t Check = 0;
+	for (std::size_t Index = 0; Index < Frames.Size(); ++Index)
 	{
-		for (std::size_t Index = 0; Index < Actors.Size(); ++Index)
+		const std::uint32_t Tick = static_cast<std::uint32_t>(Index + 1);
+		WriteNumber(Writer, ERecord::Frame, Frames[Index].Microseconds);
+		if (Frames[Index].DueEvents > 0)
 		{
-			if (Actors[Index] == InActor)
-			{
-				return Index;
-			}
+			WriteNumber(Writer, ERecord::DueEvents, Frames[Index].DueEvents);
 		}
-		Actors.PushBack(InActor);
-		return Actors.Size() - 1;
-	};
-	for (const ScriptStep& Step : Commands.Steps)
-	{
-		IndexOf(Step.Actor);
+		for (; Command < Commands.Steps.Size() && Commands.Steps[Command].Tick <= Tick; ++Command)
+		{
+			WriteCommand(Writer, Commands.Steps[Command].Actor, Commands.Steps[Command].Command);
+		}
+		for (; Check < Checks.Size() && Checks[Check].Tick <= Tick; ++Check)
+		{
+			WriteNumber(Writer, ERecord::Check, Checks[Check].Hash);
+		}
 	}
-	Writer.WriteVarUint(Actors.Size());
-	for (const std::string& Actor : Actors)
-	{
-		Writer.WriteString(Actor);
-	}
+}
 
-	Writer.WriteVarUint(Commands.Steps.Size());
-	std::uint32_t Previous = 0;
-	for (const ScriptStep& Step : Commands.Steps)
-	{
-		Writer.WriteVarUint(Step.Tick - Previous);
-		Writer.WriteVarUint(IndexOf(Step.Actor));
-		Writer.WriteU8(static_cast<std::uint8_t>(Step.Command));
-		Previous = Step.Tick;
-	}
-
-	Writer.WriteVarUint(Checks.Size());
-	for (const ReplayCheck& Check : Checks)
-	{
-		Writer.WriteVarUint(Check.Tick);
-		Writer.WriteU64(Check.Hash);
-	}
+bool Replay::HasMagic(const std::string& InBytes)
+{
+	return InBytes.size() >= 4 && InBytes.compare(0, 4, "TRPL") == 0;
 }
 
 std::optional<Replay> Replay::Read(std::istream& InStream)
@@ -105,47 +124,66 @@ std::optional<Replay> Replay::Read(std::istream& InStream)
 	}
 	Replay Result;
 	Result.Seed = Reader.ReadU64();
-	Result.StepSeconds = Reader.ReadFloat();
-	Result.Level = Reader.ReadString();
-	Result.Setup = Reader.ReadString();
-
-	TArray<std::string> Actors;
-	const std::uint64_t ActorCount = Reader.ReadVarUint();
-	for (std::uint64_t Index = 0; Reader.IsOk() && Index < ActorCount && Index < MaxEntries; ++Index)
+	ReplayPreconditions& Before = Result.Preconditions;
+	Before.Level = Reader.ReadString();
+	Before.LevelData = Reader.ReadString();
+	Before.LevelIndex = static_cast<int>(static_cast<std::uint32_t>(Reader.ReadVarUint()));
+	Before.Difficulty = Reader.ReadString();
+	const std::uint64_t UpgradeCount = Reader.ReadVarUint();
+	for (std::uint64_t Index = 0; Reader.IsOk() && Index < UpgradeCount && Index < MaxEntries; ++Index)
 	{
-		Actors.PushBack(Reader.ReadString());
+		std::string Id = Reader.ReadString();
+		const int Level = static_cast<int>(Reader.ReadVarUint());
+		Before.Upgrades.PushBack({ std::move(Id), Level });
 	}
-
-	const std::uint64_t CommandCount = Reader.ReadVarUint();
-	std::uint32_t Tick = 0;
-	for (std::uint64_t Index = 0; Reader.IsOk() && Index < CommandCount && Index < MaxEntries; ++Index)
-	{
-		ScriptStep Step;
-		Step.Kind = ScriptStepKind::Command;
-		Tick += static_cast<std::uint32_t>(Reader.ReadVarUint());
-		Step.Tick = Tick;
-		const std::uint64_t Actor = Reader.ReadVarUint();
-		const std::uint8_t Command = Reader.ReadU8();
-		if (Actor >= Actors.Size() || Command >= static_cast<std::uint8_t>(ECommandType::Count))
-		{
-			return std::nullopt;
-		}
-		Step.Actor = Actors[static_cast<std::size_t>(Actor)];
-		Step.Command = static_cast<ECommandType>(Command);
-		Result.Commands.Steps.PushBack(std::move(Step));
-	}
-
-	const std::uint64_t CheckCount = Reader.ReadVarUint();
-	for (std::uint64_t Index = 0; Reader.IsOk() && Index < CheckCount && Index < MaxEntries; ++Index)
-	{
-		ReplayCheck Check;
-		Check.Tick = static_cast<std::uint32_t>(Reader.ReadVarUint());
-		Check.Hash = Reader.ReadU64();
-		Result.Checks.PushBack(Check);
-	}
+	Before.LevelDeaths = static_cast<int>(Reader.ReadVarUint());
+	Before.Build = Reader.ReadString();
 	if (!Reader.IsOk())
 	{
 		return std::nullopt;
+	}
+
+	while (Reader.IsOk() && Result.Frames.Size() < MaxEntries)
+	{
+		const ERecord Record = static_cast<ERecord>(Reader.ReadU8());
+		const std::uint32_t Tick = static_cast<std::uint32_t>(Result.Frames.Size());
+		if (Record == ERecord::Command)
+		{
+			ScriptStep Step;
+			Step.Kind = ScriptStepKind::Command;
+			Step.Tick = Tick;
+			Step.Actor = Reader.ReadString();
+			const std::uint8_t Command = Reader.ReadU8();
+			if (!Reader.IsOk() || Command >= static_cast<std::uint8_t>(ECommandType::Count))
+			{
+				break;
+			}
+			Step.Command = static_cast<ECommandType>(Command);
+			Result.Commands.Steps.PushBack(std::move(Step));
+			continue;
+		}
+		// A check is a hash, the other records are small numbers; all are written the same way.
+		const std::uint64_t Value = Reader.ReadVarUint();
+		if (!Reader.IsOk())
+		{
+			break;
+		}
+		if (Record == ERecord::Frame)
+		{
+			Result.Frames.PushBack({ static_cast<std::uint32_t>(Value), 0 });
+		}
+		else if (Record == ERecord::DueEvents && Tick > 0)
+		{
+			Result.Frames[Tick - 1].DueEvents = static_cast<std::uint32_t>(Value);
+		}
+		else if (Record == ERecord::Check)
+		{
+			Result.Checks.PushBack({ Tick, Value });
+		}
+		else
+		{
+			break;
+		}
 	}
 	return Result;
 }
@@ -162,28 +200,71 @@ const ReplayCheck* Replay::FindCheck(const std::uint32_t InTick) const
 	return nullptr;
 }
 
-void ReplayRecorder::Start(const std::uint64_t InSeed, const float InStepSeconds, std::string InLevel, std::string InSetup)
+void ReplayRecorder::Start(const std::uint64_t InSeed, ReplayPreconditions InPreconditions, std::ostream* const InStream)
 {
 	Current = Replay();
 	Current.Seed = InSeed;
-	Current.StepSeconds = InStepSeconds;
-	Current.Level = std::move(InLevel);
-	Current.Setup = std::move(InSetup);
+	Current.Preconditions = std::move(InPreconditions);
+	Stream = InStream;
+	if (Stream)
+	{
+		BinaryWriter Writer(*Stream);
+		WriteHeader(Writer, Current.Seed, Current.Preconditions);
+		Stream->flush();
+	}
 }
 
-void ReplayRecorder::Add(const std::uint32_t InTick, const std::string& InActor, const ECommandType InCommand)
+void ReplayRecorder::AddFrame(const std::uint32_t InMicroseconds)
+{
+	Current.Frames.PushBack({ InMicroseconds, 0 });
+	if (Stream)
+	{
+		BinaryWriter Writer(*Stream);
+		WriteNumber(Writer, ERecord::Frame, InMicroseconds);
+		Stream->flush();
+	}
+}
+
+void ReplayRecorder::SetDueEvents(const std::uint32_t InCount)
+{
+	if (InCount == 0 || Current.Frames.IsEmpty())
+	{
+		return;
+	}
+	Current.Frames[Current.Frames.Size() - 1].DueEvents = InCount;
+	if (Stream)
+	{
+		BinaryWriter Writer(*Stream);
+		WriteNumber(Writer, ERecord::DueEvents, InCount);
+		Stream->flush();
+	}
+}
+
+void ReplayRecorder::Add(const std::string& InActor, const ECommandType InCommand)
 {
 	ScriptStep Step;
 	Step.Kind = ScriptStepKind::Command;
-	Step.Tick = InTick;
+	Step.Tick = GetTick();
 	Step.Actor = InActor;
 	Step.Command = InCommand;
 	Current.Commands.Steps.PushBack(std::move(Step));
+	if (Stream)
+	{
+		BinaryWriter Writer(*Stream);
+		WriteCommand(Writer, InActor, InCommand);
+		Stream->flush();
+	}
 }
 
-void ReplayRecorder::AddCheck(const std::uint32_t InTick, const std::uint64_t InHash)
+void ReplayRecorder::AddCheck(const std::uint64_t InHash)
 {
-	Current.Checks.PushBack(ReplayCheck{ InTick, InHash });
+	Current.Checks.PushBack({ GetTick(), InHash });
+	if (Stream)
+	{
+		BinaryWriter Writer(*Stream);
+		WriteNumber(Writer, ERecord::Check, InHash);
+		Stream->flush();
+	}
 }
 
 ReplayPlayer::ReplayPlayer(const Replay& InReplay, CommandSink InSink)

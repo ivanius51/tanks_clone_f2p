@@ -102,6 +102,15 @@ namespace
 		return Buffer;
 	}
 
+	/** Earlier attempts at one level, kept while the game runs. */
+	struct GhostBook
+	{
+		std::string Level;
+		TArray<model::GhostTrack> Attempts;
+	};
+	GhostBook GGhosts;
+	constexpr std::size_t MaxGhosts = 12;
+
 	const model::DifficultyDef& CurrentDifficulty()
 	{
 		return GameContext::Get<DifficultyManager>().GetCurrent();
@@ -267,8 +276,18 @@ bool GameScene::init(const int InLevelIndex, const Origin InOrigin, const LevelD
 		Campaign = *InCampaign;
 	}
 
+	ReplayRequest Request = ReplaySession::TakeRequest();
+	const bool bFromReplay = !InProvided && Request.Playback.Has() && !Request.Playback.Get().Preconditions.LevelData.empty();
+
 	bool CurrentbLoaded = false;
-	if (InProvided)
+	if (bFromReplay)
+	{
+		// The recording carries its level, whatever was opened.
+		const model::ReplayPreconditions& Before = Request.Playback.Get().Preconditions;
+		LevelIndex = Before.LevelIndex;
+		CurrentbLoaded = GameContext::Get<ConfigReader>().LoadConfigText(Before.LevelData, "replay_level") && LevelLoader::Load("replay_level", Level);
+	}
+	else if (InProvided)
 	{
 		Level = *InProvided;
 		CurrentbLoaded = LevelLoader::Validate(Level).empty();
@@ -300,7 +319,7 @@ bool GameScene::init(const int InLevelIndex, const Origin InOrigin, const LevelD
 	{
 		return false;
 	}
-	StartReplay();
+	StartReplay(std::move(Request));
 	const ResourceManifest Manifest;
 	if (InPreloaded)
 	{
@@ -438,6 +457,12 @@ bool GameScene::init(const int InLevelIndex, const Origin InOrigin, const LevelD
 
 void GameScene::FinishInit()
 {
+	if (Replay)
+	{
+		// From zero before anything is scheduled, and still until the level is entered, so every run starts alike.
+		GameContext::Get<model::SimulationClock>().ResetGameplay();
+		GameContext::Get<model::SimulationClock>().SetTimeScale(0.0f);
+	}
 	SpawnPlayer(PlayerSpawn);
 	CameraFocus = { PlayerSpawn.x, PlayerSpawn.y };
 	UpdateCamera(0.0f);
@@ -497,7 +522,14 @@ void GameScene::FinishInit()
 					}
 					return;
 				}
-				if (InAction == model::InputAction::Pause)
+				if (IsPlayback() && InAction >= model::InputAction::SelectItem1 && InAction <= model::InputAction::SelectItem3)
+				{
+					// 1, 2, 3: half, normal and double speed; effects and animations follow.
+					const float Speed = InAction == model::InputAction::SelectItem1 ? 0.5f : (InAction == model::InputAction::SelectItem2 ? 1.0f : 2.0f);
+					cocos2d::Director::getInstance()->getScheduler()->setTimeScale(Speed);
+					ShowBanner(Text("REPLAY_SPEED") + (Speed < 1.0f ? " x0.5" : (Speed > 1.0f ? " x2" : " x1")));
+				}
+				else if (InAction == model::InputAction::Pause)
 				{
 					SetPaused(true);
 				}
@@ -559,63 +591,254 @@ void GameScene::FinishInit()
 		Settings.Frequency = Node->GetValueOr("frequency", Settings.Frequency);
 		Shake = model::ScreenShake(Settings);
 	}
-	if (Replay && Player)
-	{
-		if (Replay->IsPlayback())
-		{
-			Bot.Reset();
-			Replay->BeginPlayback([this](const std::string&, const ECommandType InCommand)
-				{
-				if (Player && !Player->IsDestroying())
-				{
-					Player->Control(InCommand);
-				} });
-		}
-		else
-		{
-			Player->SetControlListener([this](const ECommandType InCommand)
-				{ Replay->Record(InCommand); });
-		}
-		GameContext::Get<view::cocos::CocosClockDriver>().SetLockstep(Replay->GetStepSeconds(), [this](const float InDelta)
-			{ RunStep(InDelta); });
-	}
+	AttachReplay();
 	scheduleUpdate();
 }
 
-void GameScene::StartReplay()
+void GameScene::StartReplay(ReplayRequest InRequest)
 {
-	std::string Setup = GameContext::Get<ProfileManager>().Get().Difficulty;
-	for (const auto& Upgrade : GameContext::Get<ProfileManager>().Get().Upgrades)
+	ProfileManager& Profiles = GameContext::Get<ProfileManager>();
+	model::ReplayPreconditions Before;
+	Before.Level = IsCampaignLevel() ? "campaign_" + std::to_string(Campaign.Position) : std::to_string(LevelIndex);
+	Before.LevelData = bTestRun ? std::string() : LevelLoader::ToJson(Level);
+	Before.LevelIndex = LevelIndex;
+	Before.Difficulty = Profiles.Get().Difficulty;
+	for (const auto& Upgrade : Profiles.Get().Upgrades)
 	{
-		Setup += ";" + std::string(Upgrade.Key.View()) + "=" + std::to_string(Upgrade.Value);
+		Before.Upgrades.PushBack({ std::string(Upgrade.Key.View()), Upgrade.Value });
 	}
-	const std::string LevelKey = IsCampaignLevel() ? "campaign_" + std::to_string(Campaign.Position) : std::to_string(LevelIndex);
-	Replay = ReplaySession::Create(LevelKey, bTestRun ? std::string() : Setup);
-	if (Replay)
+	if (const int* const Deaths = Profiles.Get().LevelDeaths.Find(LevelIndex))
 	{
-		// The same seed and a clock from zero: cooldowns, spawns and enemy choices repeat.
-		model::GameRandom().SetSeed(Replay->GetSeed());
-		GameContext::Get<model::SimulationClock>().ResetGameplay();
+		Before.LevelDeaths = *Deaths;
+	}
+	Before.Build = __DATE__ " " __TIME__;
+	// Real levels are always recorded; test runs only when asked.
+	std::filesystem::path Folder;
+	if (!bTestRun)
+	{
+		const std::string Writable = cocos2d::FileUtils::getInstance()->getWritablePath() + "replays";
+		Folder = std::filesystem::path(reinterpret_cast<const char8_t*>(Writable.c_str()));
+	}
+	Replay = ReplaySession::Create(std::move(InRequest), std::move(Before), Folder);
+	if (!Replay)
+	{
+		return;
+	}
+	// The same seed and preconditions: cooldowns, spawns and enemy choices repeat.
+	model::GameRandom().SetSeed(Replay->GetSeed());
+	if (IsPlayback() && !bTestRun)
+	{
+		const model::ReplayPreconditions& Recorded = Replay->GetPreconditions();
+		Profiles.BeginOverride(Recorded.Difficulty, Recorded.Upgrades, Recorded.LevelIndex, Recorded.LevelDeaths);
+		bOverridesProfile = true;
 	}
 }
 
-void GameScene::RunStep(const float InDelta)
+void GameScene::AttachReplay()
 {
+	if (const model::IConfigNode* const Node = ConfigReader::GetResourcesConfig().FindChild("slow_motion"))
+	{
+		model::TimeDilationSettings Settings;
+		Settings.WorldScale = Node->GetValueOr("world_scale", Settings.WorldScale);
+		Settings.DrainSeconds = Node->GetValueOr("drain_seconds", Settings.DrainSeconds);
+		Settings.RechargeSeconds = Node->GetValueOr("recharge_seconds", Settings.RechargeSeconds);
+		Settings.MinToStart = Node->GetValueOr("min_to_start", Settings.MinToStart);
+		Dilation = model::TimeDilation(Settings);
+	}
+	if (!Player)
+	{
+		return;
+	}
+	Player->SetSlowMotionHandler([this]()
+		{ return Dilation.Toggle(); });
+	if (!Replay)
+	{
+		return;
+	}
+	if (IsPlayback())
+	{
+		Bot.Reset();
+		Replay->BeginPlayback([this](const std::string&, const ECommandType InCommand)
+			{
+			if (Player && !Player->IsDestroying())
+			{
+				Player->Control(InCommand);
+			} });
+		GhostLayer = cocos2d::DrawNode::create();
+		World->addChild(GhostLayer, view::cocos::GetZOrder(model::RenderLayer::Grade) - 1);
+		ShowBanner(Text("REPLAY_TITLE"));
+	}
+	else
+	{
+		Player->SetControlListener([this](const ECommandType InCommand)
+			{ Replay->Record(InCommand); });
+	}
+}
+
+void GameScene::onEnter()
+{
+	Scene::onEnter();
+	if (Replay)
+	{
+		GameContext::Get<model::SimulationClock>().SetTimeScale(1.0f);
+		GameContext::Get<view::cocos::CocosClockDriver>().SetFrameOwner(this, [this](const float InDelta, const std::chrono::microseconds InBudget)
+			{ RunFrame(InDelta, InBudget); });
+	}
+}
+
+void GameScene::RunFrame(const float InDelta, const std::chrono::microseconds InBudget)
+{
+	if (InDelta <= 0.0f || bFinished)
+	{
+		GameContext::Get().Tick(InDelta * 1000.0f, InBudget);
+		GameContext::Get<CommandsManager>().ForceSend();
+		return;
+	}
+	if (!IsPlayback())
+	{
+		// Whole microseconds, so the recording holds exactly the time the game was given.
+		const std::uint32_t Microseconds = static_cast<std::uint32_t>(std::max(1.0f, std::round(InDelta * 1000000.0f)));
+		Replay->RecordFrame(Microseconds);
+		AdvanceGame(static_cast<float>(Microseconds) * 0.000001f, InBudget);
+		return;
+	}
+	// Playback runs recorded frames as their time comes due: slower than recorded repeats a picture, faster skips some.
+	constexpr int MaxFramesPerPicture = 16;
+	GameContext::Get<PlayerInputController>().SetLocked(true);
+	PlaybackBacklog += InDelta;
+	for (int Count = 0; Count < MaxFramesPerPicture && !bFinished; ++Count)
+	{
+		const model::ReplayFrame* const Frame = Replay->PeekFrame();
+		if (!Frame)
+		{
+			// A recording that stops mid-level (left or crashed) ends here.
+			if (!bTestRun)
+			{
+				Finish(bWon, 0.0f);
+			}
+			break;
+		}
+		const float Seconds = static_cast<float>(Frame->Microseconds) * 0.000001f;
+		if (PlaybackBacklog < Seconds * 0.5f)
+		{
+			break;
+		}
+		PlaybackBacklog -= Seconds;
+		model::Scheduler& Events = GameContext::Get<model::Scheduler>();
+		TOptional<std::uint32_t> Limit;
+		Limit.Set(Frame->DueEvents);
+		Events.SetRunLimit(Limit);
+		Replay->NextFrame();
+		AdvanceGame(Seconds, InBudget);
+		Events.SetRunLimit(TOptional<std::uint32_t>());
+	}
+	PlaybackBacklog = std::min(PlaybackBacklog, 0.25f);
+}
+
+void GameScene::AdvanceGame(const float InDelta, const std::chrono::microseconds InBudget)
+{
+	GameContext::Get().Tick(InDelta * 1000.0f, InBudget);
+	if (IsPlayback())
+	{
+		Replay->SendCommands();
+	}
+	else
+	{
+		Replay->RecordDueEvents(GameContext::Get<model::Scheduler>().GetLastRunCount());
+	}
+	GameContext::Get<CommandsManager>().ForceSend();
 	if (bFinished)
 	{
 		return;
 	}
-	if (Replay->IsPlayback())
-	{
-		GameContext::Get<PlayerInputController>().SetLocked(true);
-	}
-	Replay->BeginStep();
-	GameContext::Get<CommandsManager>().ForceSend();
 	Simulate(InDelta);
-	if (Replay->IsCheckStep())
+	if (Replay->IsCheckStep() && !bFinished)
 	{
 		Replay->Check(ComputeStateHash());
 	}
+}
+
+void GameScene::UpdateSlowMotion(const float InDelta)
+{
+	Dilation.Update(InDelta);
+	GameContext::Get<model::SimulationClock>().SetTimeScale(Dilation.GetWorldScale());
+	if (!SlowTint && Dilation.IsActive())
+	{
+		SlowTint = cocos2d::LayerColor::create(cocos2d::Color4B(40, 80, 160, 55));
+		addChild(SlowTint, ZHud - 1);
+		SlowLabel = cocos2d::Label::createWithSystemFont("", "Arial", 18.0f);
+		SlowLabel->setPosition(getContentSize().width * 0.5f, getContentSize().height - 60.0f);
+		addChild(SlowLabel, ZHud + 1);
+	}
+	if (SlowTint)
+	{
+		SlowTint->setVisible(Dilation.IsActive());
+		SlowLabel->setVisible(Dilation.GetCharge() < 1.0f);
+		SlowLabel->setString("SLOW " + std::to_string(static_cast<int>(Dilation.GetCharge() * 100.0f)) + "%");
+	}
+}
+
+void GameScene::StoreGhost()
+{
+	if (!Replay || IsPlayback() || Ghost.IsEmpty())
+	{
+		return;
+	}
+	const std::string& Key = Replay->GetPreconditions().Level;
+	if (GGhosts.Level != Key)
+	{
+		GGhosts.Level = Key;
+		GGhosts.Attempts.Clear();
+	}
+	if (GGhosts.Attempts.Size() >= MaxGhosts)
+	{
+		GGhosts.Attempts.Erase(GGhosts.Attempts.begin());
+	}
+	GGhosts.Attempts.PushBack(Ghost);
+	Ghost = model::GhostTrack();
+}
+
+void GameScene::UpdateGhosts()
+{
+	if (!Replay)
+	{
+		return;
+	}
+	const float Now = static_cast<float>(Elapsed);
+	if (!IsPlayback())
+	{
+		if (Player && !Player->IsDestroying())
+		{
+			Ghost.Add(Now, Player->GetPosition());
+		}
+		return;
+	}
+	if (!GhostLayer || GGhosts.Level != Replay->GetPreconditions().Level)
+	{
+		return;
+	}
+	// Every earlier attempt at once; the newer, the bluer.
+	GhostLayer->clear();
+	for (std::size_t Index = 0; Index < GGhosts.Attempts.Size(); ++Index)
+	{
+		if (const model::GhostSample* const Sample = GGhosts.Attempts[Index].Find(Now))
+		{
+			const float Share = static_cast<float>(Index + 1) / static_cast<float>(GGhosts.Attempts.Size());
+			GhostLayer->drawSolidCircle(cocos2d::Vec2(Sample->Position.X, Sample->Position.Y), TileSize * 0.3f, 0.0f, 20, cocos2d::Color4F(1.0f - Share, 0.5f, Share, 0.35f));
+		}
+	}
+}
+
+void GameScene::WatchReplay(const std::filesystem::path& InPath)
+{
+	ReplayRequest Request;
+	Request.Playback = ReplaySession::Load(InPath);
+	if (!Request.Playback.Has())
+	{
+		return;
+	}
+	ReplaySession::SetRequest(std::move(Request));
+	Restart();
 }
 
 std::uint64_t GameScene::ComputeStateHash() const
@@ -669,9 +892,16 @@ void GameScene::onExit()
 {
 	if (Replay)
 	{
-		GameContext::Get<view::cocos::CocosClockDriver>().ClearLockstep();
+		GameContext::Get<view::cocos::CocosClockDriver>().ClearFrameOwner(this);
+		StoreGhost();
 		Replay->Finish();
 	}
+	if (bOverridesProfile)
+	{
+		GameContext::Get<ProfileManager>().EndOverride();
+		bOverridesProfile = false;
+	}
+	GameContext::Get<model::SimulationClock>().SetTimeScale(1.0f);
 	if (bPaused)
 	{
 		cocos2d::Director::getInstance()->resume();
@@ -1467,7 +1697,9 @@ void GameScene::Simulate(const float InDelta)
 	{
 		UpdateBot(InDelta);
 	}
-	GameContext::Get<ObjectsFactory>().UpdateAll(InDelta);
+	UpdateSlowMotion(InDelta);
+	const float WorldDelta = InDelta * Dilation.GetWorldScale();
+	GameContext::Get<ObjectsFactory>().UpdateAll(WorldDelta, Player, InDelta);
 	UpdateCamera(InDelta);
 	if (Player)
 	{
@@ -1480,7 +1712,7 @@ void GameScene::Simulate(const float InDelta)
 	}
 	if (Spawner)
 	{
-		Spawner->Update(InDelta);
+		Spawner->Update(WorldDelta);
 		if (Spawner->IsDone())
 		{
 			Finish(true, ResultDelayWin);
@@ -1488,10 +1720,11 @@ void GameScene::Simulate(const float InDelta)
 	}
 	if (Script)
 	{
-		Script->Update(InDelta);
+		Script->Update(WorldDelta);
 	}
-	UpdateDroneBays(InDelta);
+	UpdateDroneBays(WorldDelta);
 	UpdateAiDebug();
+	UpdateGhosts();
 }
 
 void GameScene::UpdateCamera(const float InDelta)
@@ -1942,6 +2175,11 @@ void GameScene::Finish(const bool bInWon, const float InDelay)
 	}
 	bFinished = true;
 	bWon = bInWon;
+	if (Replay)
+	{
+		StoreGhost();
+		Replay->Finish();
+	}
 
 	if (bTestRun)
 	{
@@ -1973,6 +2211,17 @@ void GameScene::SkipResultDelay()
 
 void GameScene::ShowResult(const bool bInWon)
 {
+	if (IsPlayback())
+	{
+		// Nothing is earned or saved by watching.
+		TArray<widgets::Overlay::ButtonSpec> Buttons;
+		Buttons.PushBack({ Text("RESULT_RETRY"), [this]()
+			{ Restart(); } });
+		Buttons.PushBack({ Text("PAUSE_MENU"), [this]()
+			{ Leave(); } });
+		addChild(widgets::Overlay::create(Text("REPLAY_TITLE"), "", Buttons), ZOverlay);
+		return;
+	}
 	TArray<std::string> NewAchievements;
 	bool bCampaignHasNext = false;
 	if (IsCampaignLevel())
@@ -2080,6 +2329,11 @@ void GameScene::ShowResult(const bool bInWon)
 			{
 				Restart();
 			} });
+	}
+	if (Replay && !Replay->GetSavedPath().empty())
+	{
+		CurrentButtons.PushBack({ Text("RESULT_WATCH"), [this, Saved = Replay->GetSavedPath()]()
+			{ WatchReplay(Saved); } });
 	}
 	if (!IsCustom())
 	{
@@ -2200,7 +2454,7 @@ void GameScene::ShowPauseMenu()
 	TArray<std::pair<std::string, TFunction<void(), UiCallbackInlineSize>>> Extra = ExtraPauseButtons;
 	if constexpr (bHasDebugTools)
 	{
-		if (Player && !bTestRun)
+		if (Player && !bTestRun && !IsPlayback())
 		{
 			// Cheats are buffs on the player; each press flips one and the pause menu is drawn again with the new state.
 			const auto Label = [](const char* const InName, const bool bInOn)

@@ -95,7 +95,7 @@ public:
 	 * InBudget limits the wall time of the whole tick: every manager gets what the ones before it left, and one that can
 	 * split its work (scheduler, timers) stops at it and continues next frame.
 	 */
-	void Tick(float InDeltaMs, std::chrono::microseconds InBudget = std::chrono::microseconds::max(), bool bInGameplayUnlimited = false);
+	void Tick(float InDeltaMs, std::chrono::microseconds InBudget = std::chrono::microseconds::max());
 	void Initialize();
 	void Shutdown();
 	bool IsInitialized() const;
