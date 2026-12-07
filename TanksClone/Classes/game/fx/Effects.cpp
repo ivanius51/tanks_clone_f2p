@@ -9,6 +9,7 @@
 #include "core/ResourceIds.h"
 #include "model/base/ConfigNode.h"
 #include "model/base/Log.h"
+#include "game/fx/BattleLightLayer.h"
 #include "model/render/PointLights.h"
 #include "services/ResourceManager.h"
 #include "services/SpriteLight.h"
@@ -107,7 +108,10 @@ void AddFlash(const model::PointLightDef& InDef, cocos2d::Node& InParent, const 
 	const cocos2d::Vec2 Center = InParent.convertToWorldSpace(InPosition);
 	const cocos2d::Vec2 Edge = InParent.convertToWorldSpace(InPosition + cocos2d::Vec2(Radius, 0.0f));
 	Light.AddFlash(InDef, { Center.x, Center.y }, Center.distance(Edge));
-	AddLightPool(InDef, InParent, InPosition, Radius);
+	if (!BattleLightLayer::DrawsFlashes())
+	{
+		AddLightPool(InDef, InParent, InPosition, Radius);
+	}
 }
 
 void AddLightPool(const model::PointLightDef& InDef, cocos2d::Node& InParent, const cocos2d::Vec2& InPosition, const float InRadius)

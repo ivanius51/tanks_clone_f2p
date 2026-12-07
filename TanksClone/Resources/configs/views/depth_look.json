@@ -2,6 +2,8 @@
 	"camera": {
 		"pitch_deg": 51.26
 	},
+	"trail": { "length_tiles": 1.3, "width": 3.0, "slow_boost": 1.6, "player_color": [255, 225, 150], "enemy_color": [255, 140, 110] },
+	"dynamic_light": { "max_lights": 10, "bullet_radius_tiles": 1.6, "bullet_intensity": 0.55, "tank_shadows": true },
 	"light": {
 		"azimuth_deg": 111.3,
 		"elevation_deg": 53.0,

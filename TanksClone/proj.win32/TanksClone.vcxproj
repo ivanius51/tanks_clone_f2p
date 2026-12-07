@@ -530,6 +530,7 @@
     <ClInclude Include="..\Classes\game\control\PlayerControls.h" />
     <ClInclude Include="..\Classes\game\control\PlayerInputController.h" />
     <ClInclude Include="..\Classes\game\EventReport.h" />
+    <ClInclude Include="..\Classes\game\fx\BattleLightLayer.h" />
     <ClInclude Include="..\Classes\game\fx\Effects.h" />
     <ClInclude Include="..\Classes\game\fx\GradeLayer.h" />
     <ClInclude Include="..\Classes\game\fx\GroundShadow.h" />
@@ -602,7 +603,6 @@
     <ClInclude Include="..\Classes\model\combat\MovableObject.h" />
     <ClInclude Include="..\Classes\model\combat\PhaseTracker.h" />
     <ClInclude Include="..\Classes\model\combat\ShotSide.h" />
-    <ClInclude Include="..\Classes\model\combat\TimeDilation.h" />
     <ClInclude Include="..\Classes\model\combat\TurnState.h" />
     <ClInclude Include="..\Classes\model\editor\CustomLibrary.h" />
     <ClInclude Include="..\Classes\model\editor\EditorCommand.h" />
@@ -642,6 +642,7 @@
     <ClInclude Include="..\Classes\model\render\Animation.h" />
     <ClInclude Include="..\Classes\model\render\Attachment.h" />
     <ClInclude Include="..\Classes\model\render\BarMeter.h" />
+    <ClInclude Include="..\Classes\model\render\BulletTrail.h" />
     <ClInclude Include="..\Classes\model\render\DepthHeights.h" />
     <ClInclude Include="..\Classes\model\render\DepthLookSettings.h" />
     <ClInclude Include="..\Classes\model\render\EffectStyle.h" />
@@ -658,6 +659,7 @@
     <ClInclude Include="..\Classes\model\render\ScreenLayout.h" />
     <ClInclude Include="..\Classes\model\render\ScreenShake.h" />
     <ClInclude Include="..\Classes\model\render\ScriptCamera.h" />
+    <ClInclude Include="..\Classes\model\render\ShadowCast.h" />
     <ClInclude Include="..\Classes\model\render\ShadowShape.h" />
     <ClInclude Include="..\Classes\model\render\TextSize.h" />
     <ClInclude Include="..\Classes\model\render\ViewCamera.h" />
@@ -847,6 +849,7 @@
     <ClCompile Include="..\Classes\game\control\GameCommand.cpp" />
     <ClCompile Include="..\Classes\game\control\PlayerControls.cpp" />
     <ClCompile Include="..\Classes\game\control\PlayerInputController.cpp" />
+    <ClCompile Include="..\Classes\game\fx\BattleLightLayer.cpp" />
     <ClCompile Include="..\Classes\game\fx\Effects.cpp" />
     <ClCompile Include="..\Classes\game\fx\GradeLayer.cpp" />
     <ClCompile Include="..\Classes\game\fx\GroundShadow.cpp" />

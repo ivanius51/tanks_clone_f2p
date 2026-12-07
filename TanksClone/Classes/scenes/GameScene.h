@@ -1,5 +1,6 @@
 #pragma once
 
+#include "game/fx/BattleLightLayer.h"
 #include <chrono>
 
 #include "game/replay/ReplaySession.h"
@@ -185,6 +186,7 @@ private:
 	void StoreGhost();
 	void UpdateGhosts();
 	void UpdateSlowMotion(float InWorldScale);
+	BattleLightLayer BattleLights;
 	cocos2d::LayerColor* SlowTint = nullptr;
 	model::GhostTrack Ghost;
 	cocos2d::DrawNode* GhostLayer = nullptr;

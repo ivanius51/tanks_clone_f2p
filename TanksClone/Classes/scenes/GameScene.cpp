@@ -432,6 +432,7 @@ bool GameScene::init(const int InLevelIndex, const Origin InOrigin, const LevelD
 		World->addChild(WallMerge, view::cocos::GetZOrder(model::RenderLayer::Walls));
 	}
 	World->addChild(GradeLayer::Create(*PlayClip, Playfield.size), view::cocos::GetZOrder(model::RenderLayer::Grade));
+	BattleLights.Attach(*World);
 	GameContext::Get<model::GameEvents>().Clear();
 	GameContext::Get<model::Scheduler>().Clear();
 	FTransientString::ClearTransientStrings();
@@ -1709,6 +1710,7 @@ void GameScene::Simulate(const float InDelta)
 	UpdateDroneBays(WorldDelta);
 	UpdateAiDebug();
 	UpdateGhosts();
+	BattleLights.Update(WorldScale);
 }
 
 void GameScene::UpdateCamera(const float InDelta)

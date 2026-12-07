@@ -397,6 +397,46 @@ namespace
 	// Builds the shots of one part. Unknown names add nothing (the run then ends at once).
 	void BuildPartShots(const std::string_view InPart)
 	{
+		if (InPart == "effects")
+		{
+			// Trails, lights with shadows and slow motion in a running battle; the player's own profile stays as it is.
+			GShow.Shots.PushBack({ []()
+			{
+				auto& Profiles = GameContext::Get<ProfileManager>();
+				Profiles.BeginOverride(Profiles.Get().Difficulty, { { std::string("slow_motion"), 1 } }, 0, 0);
+				PlayLevel(BossLevel());
+			}, 3.0f, "effects_1.png" });
+			GShow.Shots.PushBack({ []() {}, 0.7f, "effects_2.png" });
+			GShow.Shots.PushBack({ []() {}, 1.3f, "effects_3.png" });
+			GShow.Shots.PushBack({ []()
+			{
+				GameContext::Get<ObjectsFactory>().ForEachObject<Vehicle>([](Vehicle& InTank) { InTank.Control(ECommandType::SlowMotion); });
+			}, 0.8f, "effects_slow.png" });
+			// A shot on a quiet map, caught while it flies: first at normal speed, then slowed.
+			for (const bool bSlow : { false, true })
+			{
+				GShow.Shots.PushBack({ [bSlow]()
+				{
+					cocos2d::Director::getInstance()->replaceScene(view::cocos::GameScene::CreateForTest(BuiltinLevel(0), false));
+					cocos2d::Director::getInstance()->getScheduler()->schedule([bSlow](float)
+					{
+						GameContext::Get<ObjectsFactory>().ForEachObject<Vehicle>([bSlow](Vehicle& InTank)
+						{
+							if (InTank.GetTeam() == ETeam::Player)
+							{
+								if (bSlow)
+								{
+									InTank.Control(ECommandType::SlowMotion);
+								}
+								InTank.Fire();
+							}
+						});
+					}, &GShow, 0.0f, 0, 1.0f, false, "showcase_shot");
+				}, bSlow ? 1.4f : 1.12f, bSlow ? "trail_slow.png" : "trail.png" });
+			}
+			BuildPartShots("upgrades");
+			return;
+		}
 		if (InPart == "menu")
 		{
 			GShow.Shots.PushBack({ []() { cocos2d::Director::getInstance()->replaceScene(view::cocos::MenuScene::CreateScene()); }, ScreenSettleSeconds, "menu.png" });

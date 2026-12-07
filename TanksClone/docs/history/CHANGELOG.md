@@ -140,3 +140,4 @@ Screenshots of these features from the current build: [00_earlier-features](00_e
 - 2026-11-27 #111 tank-tilt: tilted tank look (squash, side wall, raised turret with shadow) from sprite-relative settings, coin crop fix (docs/history/2026-11-27_111_tank-tilt)
 - **112 Floors per season** ([folder](2026-12-07_112_floor-seasons/), 2026-12-07): painted forest, water, mud and road for every tileset in all graphics presets and the pixel art style; two-layer forest, blended floor edges, wall drifts, plain city ground.
 - **113 Replay and tank motion** ([folder](2026-12-07_113_replay-and-motion/), 2026-12-07): record and play back a level (--record / --replay); recoil, start/stop lean and camera shake.
+- **114 Slow motion upgrade, trails and light shadows** ([folder](2026-12-08_114_slowmo-upgrade-trails-lights/), 2026-12-08): slow motion is a buff and a 100-coin upgrade; bullet trails; flashes and bullets cast shadows from walls and tanks.

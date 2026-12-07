@@ -2,7 +2,9 @@
 
 #include <cmath>
 
+#include "model/render/BulletTrail.h"
 #include "model/render/HullMotion.h"
+#include "model/render/ShadowCast.h"
 #include "model/replay/GhostTrack.h"
 #include "model/render/ScreenShake.h"
 #include "tests/framework/TestFramework.h"
@@ -54,6 +56,32 @@ void AddMotionTests(TestSuite& InSuite)
 		model::HullMotion Jumped;
 		Jumped.Update(1.0f / 60.0f, model::Vec2f(500.0f, 0.0f));
 		InContext.Expect(Jumped.GetOffset().X == 0.0f, "a teleport is not driving"); });
+
+	InSuite.Add("ShadowCast: only the far side of a block casts, and nothing out of reach", [](TestContext& InContext)
+		{
+		TArray<model::ShadowQuad> Quads;
+		model::AppendShadowQuads(model::Vec2f(0.0f, 5.0f), 100.0f, model::RectF(10.0f, 0.0f, 10.0f, 10.0f), Quads);
+		InContext.Expect(Quads.Size() == 1, "one far edge for a light level with the block");
+		InContext.Expect(!Quads.IsEmpty() && Quads[0].Points[0].X == 20.0f && Quads[0].Points[2].X > 100.0f, "from the far edge, away from the light");
+		Quads.Clear();
+		model::AppendShadowQuads(model::Vec2f(0.0f, 0.0f), 100.0f, model::RectF(10.0f, 10.0f, 10.0f, 10.0f), Quads);
+		InContext.Expect(Quads.Size() == 2, "two far edges for a light at a corner");
+		Quads.Clear();
+		model::AppendShadowQuads(model::Vec2f(0.0f, 0.0f), 5.0f, model::RectF(10.0f, 10.0f, 10.0f, 10.0f), Quads);
+		model::AppendShadowQuads(model::Vec2f(15.0f, 15.0f), 100.0f, model::RectF(10.0f, 10.0f, 10.0f, 10.0f), Quads);
+		InContext.Expect(Quads.IsEmpty(), "out of reach or around the light"); });
+
+	InSuite.Add("BulletTrail: keeps the last stretch of the way and starts over after a jump", [](TestContext& InContext)
+		{
+		model::BulletTrail Trail;
+		for (int Index = 0; Index <= 10; ++Index)
+		{
+			Trail.Add(model::Vec2f(static_cast<float>(Index) * 10.0f, 0.0f), 25.0f, 50.0f);
+		}
+		InContext.Expect(Trail.GetPoints().Size() == 4 && Trail.GetPoints()[0].X == 100.0f, "newest first");
+		InContext.Expect(std::abs(Trail.GetPoints()[3].X - 75.0f) < 0.001f, "cut at the length");
+		Trail.Add(model::Vec2f(500.0f, 0.0f), 25.0f, 50.0f);
+		InContext.Expect(Trail.GetPoints().Size() == 1, "a reused bullet starts over"); });
 
 	InSuite.Add("GhostTrack: finds the place at a time and nothing outside the attempt", [](TestContext& InContext)
 		{

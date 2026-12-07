@@ -1,0 +1,8 @@
+Slow motion as a buff and upgrade, bullet trails, moving lights with shadows.
+- Slow motion is a buff like the shield (configs/balance/buffs.json, world_time_scale): any tank can hold it and keeps
+  its own speed while the rest slows. The player's is locked until bought (100 coins), then recharges faster with 2
+  more levels. Shift / pad LB.
+- Every flying bullet has a trail, stronger in slow motion ("trail" in configs/views/depth_look.json).
+- Flashes and bullets light the ground; walls and tanks cast shadows in that light ("dynamic_light", same file;
+  max_lights 0 turns it off).
+Pictures: tools/showcase part "effects" (--part=effects).

@@ -1106,6 +1106,9 @@
     <ClInclude Include="..\Classes\game\EventReport.h">
       <Filter>Classes\game</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\game\fx\BattleLightLayer.h">
+      <Filter>Classes\game\fx</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\game\fx\Effects.h">
       <Filter>Classes\game\fx</Filter>
     </ClInclude>
@@ -1322,9 +1325,6 @@
     <ClInclude Include="..\Classes\model\combat\ShotSide.h">
       <Filter>Classes\model\combat</Filter>
     </ClInclude>
-    <ClInclude Include="..\Classes\model\combat\TimeDilation.h">
-      <Filter>Classes\model\combat</Filter>
-    </ClInclude>
     <ClInclude Include="..\Classes\model\combat\TurnState.h">
       <Filter>Classes\model\combat</Filter>
     </ClInclude>
@@ -1442,6 +1442,9 @@
     <ClInclude Include="..\Classes\model\render\BarMeter.h">
       <Filter>Classes\model\render</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\model\render\BulletTrail.h">
+      <Filter>Classes\model\render</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\model\render\DepthHeights.h">
       <Filter>Classes\model\render</Filter>
     </ClInclude>
@@ -1488,6 +1491,9 @@
       <Filter>Classes\model\render</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\model\render\ScriptCamera.h">
+      <Filter>Classes\model\render</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\render\ShadowCast.h">
       <Filter>Classes\model\render</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\model\render\ShadowShape.h">
@@ -2103,6 +2109,9 @@
     </ClCompile>
     <ClCompile Include="..\Classes\game\EventReport.cpp">
       <Filter>Classes\game</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\game\fx\BattleLightLayer.cpp">
+      <Filter>Classes\game\fx</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\game\fx\Effects.cpp">
       <Filter>Classes\game\fx</Filter>
