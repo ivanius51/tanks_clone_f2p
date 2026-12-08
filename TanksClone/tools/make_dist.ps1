@@ -80,6 +80,15 @@ if ($Configuration -ne 'Debug') {
 	}
 }
 
+# Release reads its configs from one binary, compressed pack; only the localization texts stay JSON.
+if ($Configuration -eq 'Release') {
+	$distResources = Join-Path $dist 'Resources'
+	$packer = Start-Process -FilePath (Join-Path $dist $exe) -ArgumentList '--pack-configs', "`"$distResources`"" -Wait -PassThru
+	if ($packer.ExitCode -ne 0) { throw "packing the configs failed with code $($packer.ExitCode)" }
+	$configs = Join-Path $distResources 'configs'
+	Get-ChildItem $configs -Recurse -File -Filter *.json | Where-Object { $_.Directory.Name -ne 'strings' } | Remove-Item -Force
+}
+
 Get-ChildItem $dist -File | Where-Object { $wanted -notcontains $_.Name } | Remove-Item -Force
 Write-Host "dist\$Prefix$Configuration is ready"
 exit 0

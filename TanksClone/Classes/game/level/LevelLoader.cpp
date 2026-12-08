@@ -37,7 +37,9 @@ namespace
 	TArray<std::string> CampaignLevelPaths()
 	{
 		TArray<std::string> Paths;
-		for (const std::string& Id : model::CampaignList::FromConfig(config_refs::GetConfig(ids::configs::Campaign)).GetLevelIds())
+		// named: a loop over GetLevelIds() of a temporary list would read it after it is gone
+		const model::CampaignList Campaign = model::CampaignList::FromConfig(config_refs::GetConfig(ids::configs::Campaign));
+		for (const std::string& Id : Campaign.GetLevelIds())
 		{
 			const FPersistentString Path = config_refs::ResolveName(Id);
 			if (!Path.IsEmpty())

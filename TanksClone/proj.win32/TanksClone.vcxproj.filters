@@ -1211,6 +1211,9 @@
     <ClInclude Include="..\Classes\model\base\ConfigNode.h">
       <Filter>Classes\model\base</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\model\base\ConfigPack.h">
+      <Filter>Classes\model\base</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\model\base\EventTimer.h">
       <Filter>Classes\model\base</Filter>
     </ClInclude>
@@ -1701,6 +1704,9 @@
       <Filter>Classes\services</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\services\AudioManager.h">
+      <Filter>Classes\services</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\services\ConfigPacker.h">
       <Filter>Classes\services</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\services\ConfigRefs.h">
@@ -2281,6 +2287,9 @@
     <ClCompile Include="..\Classes\model\ai\UtilityTable.cpp">
       <Filter>Classes\model\ai</Filter>
     </ClCompile>
+    <ClCompile Include="..\Classes\model\base\ConfigPack.cpp">
+      <Filter>Classes\model\base</Filter>
+    </ClCompile>
     <ClCompile Include="..\Classes\model\base\JsonValue.cpp">
       <Filter>Classes\model\base</Filter>
     </ClCompile>
@@ -2648,6 +2657,9 @@
       <Filter>Classes\services</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\services\AudioManager.cpp">
+      <Filter>Classes\services</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\services\ConfigPacker.cpp">
       <Filter>Classes\services</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\services\ConfigRefs.cpp">

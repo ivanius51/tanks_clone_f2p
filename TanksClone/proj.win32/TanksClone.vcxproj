@@ -563,6 +563,7 @@
     <ClInclude Include="..\Classes\model\base\ConfigCatalog.h" />
     <ClInclude Include="..\Classes\model\base\ConfigFields.h" />
     <ClInclude Include="..\Classes\model\base\ConfigNode.h" />
+    <ClInclude Include="..\Classes\model\base\ConfigPack.h" />
     <ClInclude Include="..\Classes\model\base\EventTimer.h" />
     <ClInclude Include="..\Classes\model\base\JsonValue.h" />
     <ClInclude Include="..\Classes\model\base\Log.h" />
@@ -727,6 +728,7 @@
     <ClInclude Include="..\Classes\services\ArtStyle.h" />
     <ClInclude Include="..\Classes\services\AtlasResource.h" />
     <ClInclude Include="..\Classes\services\AudioManager.h" />
+    <ClInclude Include="..\Classes\services\ConfigPacker.h" />
     <ClInclude Include="..\Classes\services\ConfigRefs.h" />
     <ClInclude Include="..\Classes\services\DepthLook.h" />
     <ClInclude Include="..\Classes\services\DevFiles.h" />
@@ -895,6 +897,7 @@
     <ClCompile Include="..\Classes\model\ai\CloakCycle.cpp" />
     <ClCompile Include="..\Classes\model\ai\RepairPicker.cpp" />
     <ClCompile Include="..\Classes\model\ai\UtilityTable.cpp" />
+    <ClCompile Include="..\Classes\model\base\ConfigPack.cpp" />
     <ClCompile Include="..\Classes\model\base\JsonValue.cpp" />
     <ClCompile Include="..\Classes\model\base\Log.cpp" />
     <ClCompile Include="..\Classes\model\base\NodeNavigator.cpp" />
@@ -997,6 +1000,7 @@
     <ClCompile Include="..\Classes\scenes\editor\EditorMapView.cpp" />
     <ClCompile Include="..\Classes\scenes\editor\EditorWorkspace.cpp" />
     <ClCompile Include="..\Classes\services\ArtStyle.cpp" />
+    <ClCompile Include="..\Classes\services\ConfigPacker.cpp" />
     <ClCompile Include="..\Classes\services\DevFiles.cpp" />
     <ClCompile Include="..\Classes\tests\editor\EditorHistoryTests.cpp" />
     <ClCompile Include="..\Classes\tests\editor\EditorLayoutTests.cpp" />

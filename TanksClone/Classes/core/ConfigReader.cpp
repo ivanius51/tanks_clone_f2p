@@ -1,11 +1,14 @@
 #include "core/ConfigReader.h"
 
 #include <algorithm>
+#include <chrono>
 #include <vector>
 
 #include "cocos2d.h"
 
 #include "core/JsonConfigNode.h"
+#include "model/base/ConfigPack.h"
+#include "platform/ZlibCompressor.h"
 #include "model/base/JsonValue.h"
 #include "model/base/Log.h"
 #include "templates/TContainers.h"
@@ -121,6 +124,8 @@ bool ConfigReader::LoadConfigText(const std::string& InText, const std::string& 
 void ConfigReader::ReadObjectConfigs(const std::string& InFolderPath)
 {
 	auto FileUtilsInstance = cocos2d::FileUtils::getInstance();
+	const std::size_t Before = ConfigsData.Size();
+	const auto Start = std::chrono::steady_clock::now();
 
 	// The folder may live under the default resources root or under any search path.
 	std::vector<std::string> Roots = FileUtilsInstance->getSearchPaths();
@@ -157,6 +162,42 @@ void ConfigReader::ReadObjectConfigs(const std::string& InFolderPath)
 			}
 			ConfigsData.InsertOrAssign(FPersistentString{ CurrentId }, ParseConfig(FileUtilsInstance->getStringFromFile(Path), CurrentId));
 		}
+	}
+	ReadPack(InFolderPath);
+	if (ConfigsData.Size() != Before)
+	{
+		model::Log::Info("ConfigReader: %d configs in %d ms", static_cast<int>(ConfigsData.Size() - Before),
+			static_cast<int>(std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - Start).count()));
+	}
+}
+
+void ConfigReader::ReadPack(const std::string& InFolderPath)
+{
+	auto FileUtilsInstance = cocos2d::FileUtils::getInstance();
+	const std::string PackName = InFolderPath.substr(0, InFolderPath.find_last_not_of('/') + 1) + ".pak";
+	if (!FileUtilsInstance->isFileExist(PackName))
+	{
+		return;
+	}
+	const cocos2d::Data Bytes = FileUtilsInstance->getDataFromFile(PackName);
+	const std::optional<std::string> Unpacked = platform::ZlibCompressor().Decompress(
+		std::string_view(reinterpret_cast<const char*>(Bytes.getBytes()), static_cast<std::size_t>(Bytes.getSize())));
+	std::optional<TArray<model::config_pack::Entry>> Entries = Unpacked ? model::config_pack::Read(*Unpacked) : std::nullopt;
+	if (!Entries)
+	{
+		model::Log::Error("ConfigReader: damaged pack %s", PackName.c_str());
+		return;
+	}
+	for (model::config_pack::Entry& Current : *Entries)
+	{
+		if (Current.Id.compare(0, InFolderPath.size(), InFolderPath) != 0 || ConfigsData.Find(Current.Id))
+		{
+			continue;
+		}
+		ObjectConfig Config;
+		Config.Values = std::move(Current.Values);
+		Config.Node = MakeHandle<JsonConfigNode>(Config.Values, Current.Id);
+		ConfigsData.InsertOrAssign(FPersistentString{ Current.Id }, std::move(Config));
 	}
 }
 

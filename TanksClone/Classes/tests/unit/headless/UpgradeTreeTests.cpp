@@ -112,6 +112,7 @@
 #include "model/combat/ChargeState.h"
 #include "model/progression/UpgradeTree.h"
 #include "model/editor/JsonTextMerge.h"
+#include "model/base/ConfigPack.h"
 #include "model/progression/AchievementBook.h"
 #include "model/combat/DeathPenalty.h"
 #include "model/progression/DifficultyBook.h"
@@ -178,6 +179,21 @@ void AddUpgradeTreeTests(TestSuite& InSuite)
     { "id": "b" }
   ] })";
 			InContext.Expect(model::json_text::Merge(Original, Before, Moved) == Reordered, "moved and copied items keep their text"); });
+
+	InSuite.Add("Config pack: every kind of value comes back, damaged data gives nothing", [](TestContext& InContext)
+		{
+			const model::JsonValue Values = model::JsonValue::Parse(R"({ "a": [1, -300, 2.5, true, false, null, "text", "a"], "b": { "a": 2147483647, "c": {} }, "d": [] })");
+			const std::string Data = model::config_pack::Write({ { "configs/x.json", Values }, { "configs/y.json", Values } });
+			const auto Read = model::config_pack::Read(Data);
+			InContext.Expect(Read && Read->Size() == 2 && (*Read)[1].Id == "configs/y.json" && (*Read)[1].Values == Values, "round trip");
+			for (std::size_t Length = 0; Length < Data.size(); ++Length)
+			{
+				if (model::config_pack::Read(std::string_view(Data).substr(0, Length)))
+				{
+					InContext.Expect(false, "a cut pack is refused");
+					return;
+				}
+			} });
 
 	InSuite.Add("Effects editor: the numbers of one effect are listed and rewritten in place", [](TestContext& InContext)
 		{

@@ -39,9 +39,12 @@ public:
 
 	bool LoadConfigText(const std::string& InText, const std::string& InId);
 
+	/** Reads the loose .json files of the folder, then whatever else the folder's pack holds (configs.pak of a shipping copy). */
 	void ReadObjectConfigs(const std::string& InFolderPath);
 
 private:
+	void ReadPack(const std::string& InFolderPath);
+
 	TMap<FPersistentString, ObjectConfig> ConfigsData;
 };
 } // namespace game

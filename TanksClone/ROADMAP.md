@@ -87,6 +87,7 @@ Mostly done (callbacks, stored strings, containers, pools, smart pointers, alloc
 
 ### After release: binary configs
 
+- ✅ Release packs every config but the localization into `configs.pak` (binary values, shared string table, zlib; `model::config_pack`). Open: per-type `Encode`/`Decode` straight into objects, loading on the `WorkQueue`.
 - JSON stays the source format (edited by hand, read by Debug/editor builds); shipping builds read binarized configs packed into archives, straight into memory objects (enum names and ids become ints via the string store).
 - Localization stays text. Today `StringsManager` loads `configs/strings/<language>.json` through `ConfigReader` as a `cocos2d::ValueMap` and looks up by `std::string`; it moves to `IConfigNode` and string-store ids in the loaders work.
 - Every config type gets symmetric `Encode`/`Decode` in the adapter layer next to the JSON reader; a tool converts JSON → binary at build time; tests check JSON → binary → object round trips.
