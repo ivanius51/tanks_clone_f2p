@@ -5,7 +5,7 @@
 #include "model/render/DepthHeights.h"
 #include "model/render/ShadowShape.h"
 
-namespace game
+namespace game::view::cocos
 {
 
 /**
@@ -30,4 +30,4 @@ private:
 	/** Returns the squash applied to the caster (1 when not tilted). */
 	static float UpdateTilt(cocos2d::Sprite& InCaster, model::DepthCaster InKind);
 };
-} // namespace game
+} // namespace game::view::cocos

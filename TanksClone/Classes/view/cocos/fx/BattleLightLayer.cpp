@@ -1,4 +1,4 @@
-#include "game/fx/BattleLightLayer.h"
+#include "view/cocos/fx/BattleLightLayer.h"
 
 #include <algorithm>
 
@@ -16,7 +16,7 @@
 #include "services/SpriteLight.h"
 #include "ui/RenderOrder.h"
 
-namespace game
+namespace game::view::cocos
 {
 namespace
 {
@@ -265,4 +265,4 @@ void BattleLightLayer::CollectBlocks()
 			} });
 	}
 }
-} // namespace game
+} // namespace game::view::cocos

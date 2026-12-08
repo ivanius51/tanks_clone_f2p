@@ -1,10 +1,10 @@
-#include "game/fx/ShockwaveLayer.h"
+#include "view/cocos/fx/ShockwaveLayer.h"
 
 #include "core/GameConstants.h"
 #include "core/GameContext.h"
 #include "model/base/SimulationClock.h"
 
-namespace game
+namespace game::view::cocos
 {
 namespace
 {
@@ -172,4 +172,4 @@ void ShockwaveLayer::Render()
 		CC_INCREMENT_GL_DRAWN_BATCHES_AND_VERTICES(1, 4);
 	}
 }
-} // namespace game
+} // namespace game::view::cocos

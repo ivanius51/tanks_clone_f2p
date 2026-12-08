@@ -4,7 +4,7 @@
 
 #include "model/render/Shockwaves.h"
 
-namespace game
+namespace game::view::cocos
 {
 /**
  * Bends what has been drawn around explosions. While a ring is alive it copies the screen into a texture and redraws the
@@ -38,4 +38,4 @@ private:
 	int CopyWidth = 0;
 	int CopyHeight = 0;
 };
-} // namespace game
+} // namespace game::view::cocos

@@ -8,11 +8,11 @@
 #include "core/ConfigReader.h"
 #include "core/GameContext.h"
 #include "core/ResourceIds.h"
-#include "game/fx/Effects.h"
+#include "view/cocos/fx/Effects.h"
 #include "game/EventReport.h"
 #include "game/ObjectsFactory.h"
-#include "game/fx/ShadowLayer.h"
-#include "game/fx/TankTilt.h"
+#include "view/cocos/fx/ShadowLayer.h"
+#include "view/cocos/fx/TankTilt.h"
 #include "model/combat/LobFlight.h"
 #include "model/combat/ShotSide.h"
 #include "model/tilemerge/TileMergeSettings.h"
@@ -444,7 +444,7 @@ bool Vehicle::SpawnVolley(const WeaponDef& InWeapon)
 	}
 	if (bSpawned)
 	{
-		effects::EffectStyle Flash;
+		model::EffectStyle Flash;
 		Flash.Width = InWeapon.FlashWidth;
 		Flash.Length = InWeapon.FlashLength;
 		Flash.Speed = InWeapon.FlashSpeed;
@@ -930,11 +930,11 @@ void Vehicle::OnVisualDetached()
 	MovableObject::OnVisualDetached();
 }
 
-TankLook& Vehicle::GetLook()
+view::cocos::TankLook& Vehicle::GetLook()
 {
 	if (!Look)
 	{
-		Look = MakeUnique<TankLook>(TankLookSettings::Load());
+		Look = MakeUnique<view::cocos::TankLook>(view::cocos::TankLookSettings::Load());
 	}
 	return *Look;
 }

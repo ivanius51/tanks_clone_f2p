@@ -13,7 +13,7 @@
 #include "core/GameContext.h"
 #include "core/ObjectCast.h"
 #include "core/ResourceIds.h"
-#include "game/fx/GroundShadow.h"
+#include "view/cocos/fx/GroundShadow.h"
 #include "view/cocos/NodeFactory.h"
 #include "game/objects/Pickup.h"
 #include "game/objects/Bullet.h"
@@ -153,7 +153,7 @@ namespace
 	const std::string HullSuffix = "_hull";
 	const std::string TurretSuffix = "_turret";
 	const std::string TurretNodeName = "turret";
-	constexpr int TurretZ = 10; // the top layer: above the hull and every overlay of TankLook
+	constexpr int TurretZ = 10; // the top layer: above the hull and every overlay of view::cocos::TankLook
 	constexpr int TrackZ = -1;
 	const std::array<std::string, 2> TrackSides = { "left", "right" };
 	const std::string TrackNodePrefix = "track_";
@@ -395,7 +395,7 @@ void AttachGroundShadow(const model::JsonValue::Object& InData, const ENodeType 
 		model::Log::Error("NodeFactory: unknown shadow_caster %s", Key.c_str());
 		return;
 	}
-	GroundShadow::Attach(static_cast<cocos2d::Sprite&>(InNode), Caster);
+	view::cocos::GroundShadow::Attach(static_cast<cocos2d::Sprite&>(InNode), Caster);
 }
 
 void DecorateNode(const EObjectType InType, const model::JsonValue::Object& InData, const ENodeType InNodeType, cocos2d::Node& InNode)

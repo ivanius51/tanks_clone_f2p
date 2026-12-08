@@ -1,11 +1,11 @@
-#include "game/fx/HeightShadowLayer.h"
+#include "view/cocos/fx/HeightShadowLayer.h"
 
 #include "core/GameContext.h"
-#include "game/fx/ShadowLayer.h"
+#include "view/cocos/fx/ShadowLayer.h"
 #include "core/GameConstants.h"
 #include "services/DepthLook.h"
 
-namespace game
+namespace game::view::cocos
 {
 
 namespace
@@ -179,4 +179,4 @@ void HeightShadowLayer::visit(cocos2d::Renderer* const InRenderer, const cocos2d
 	Display->visit(InRenderer, DisplayTransform, FLAGS_TRANSFORM_DIRTY);
 }
 
-} // namespace game
+} // namespace game::view::cocos

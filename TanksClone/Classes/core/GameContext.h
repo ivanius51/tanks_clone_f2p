@@ -21,6 +21,7 @@ namespace view::cocos
 	class CocosClockDriver;
 	class CocosKeyboardInput;
 	class CocosStorage;
+	class CocosViewFactory;
 }
 
 namespace model
@@ -57,7 +58,8 @@ class ResourceManifest;
 
 class Vehicle;
 
-using PortAdapters = TTypeList<view::cocos::CocosStorage, view::cocos::CocosAudioOutput, view::cocos::CocosKeyboardInput>;
+using PortAdapters = TTypeList<view::cocos::CocosStorage, view::cocos::CocosAudioOutput, view::cocos::CocosKeyboardInput,
+	view::cocos::CocosViewFactory>;
 
 using GameManagers = TTypeList<
 	model::SimulationClock, model::Scheduler, model::TimerManager, model::GameEvents,

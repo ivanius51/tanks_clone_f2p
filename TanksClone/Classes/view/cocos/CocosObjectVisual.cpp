@@ -5,7 +5,7 @@
 #include <string>
 
 #include "core/ObjectCast.h"
-#include "game/fx/Effects.h"
+#include "view/cocos/fx/Effects.h"
 #include "ui/CocosConvert.h"
 #include "view/cocos/VehicleView.h"
 
@@ -203,7 +203,7 @@ void CocosObjectVisual::PlayEffect(const std::string_view InEffectId, const mode
 {
 	if (Node && !bPlainNode)
 	{
-		effects::Play(InEffectId, Node->getParent(), ToCocos(InPosition), ToCocos(InShotDirection), InStyle);
+		view::cocos::effects::Play(InEffectId, Node->getParent(), ToCocos(InPosition), ToCocos(InShotDirection), InStyle);
 	}
 }
 
@@ -211,7 +211,7 @@ void CocosObjectVisual::PlayExplosion(const model::Vec2f& InPosition, const bool
 {
 	if (Node && !bPlainNode)
 	{
-		effects::Explosion(Node->getParent(), ToCocos(InPosition), bInBig);
+		view::cocos::effects::Explosion(Node->getParent(), ToCocos(InPosition), bInBig);
 	}
 }
 
@@ -282,7 +282,7 @@ void CocosObjectVisual::PlayRepairPulse(const model::Vec2f& InPosition)
 {
 	if (Node && !bPlainNode)
 	{
-		effects::RepairPulse(Node->getParent(), ToCocos(InPosition));
+		view::cocos::effects::RepairPulse(Node->getParent(), ToCocos(InPosition));
 	}
 }
 

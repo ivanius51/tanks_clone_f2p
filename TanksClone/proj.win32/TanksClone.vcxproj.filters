@@ -981,7 +981,7 @@
     <Filter Include="Classes\game\control">
       <UniqueIdentifier>{8606216a-91c1-4772-b710-4a63d55e956d}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Classes\game\fx">
+    <Filter Include="Classes\view\cocos\fx">
       <UniqueIdentifier>{497e8cb3-eb95-453c-be0c-63d3c6b6aaa3}</UniqueIdentifier>
     </Filter>
     <Filter Include="Classes\game\level">
@@ -1112,35 +1112,35 @@
     <ClInclude Include="..\Classes\game\EventReport.h">
       <Filter>Classes\game</Filter>
     </ClInclude>
-    <ClInclude Include="..\Classes\game\fx\BattleLightLayer.h">
-      <Filter>Classes\game\fx</Filter>
+    <ClInclude Include="..\Classes\view\cocos\fx\BattleLightLayer.h">
+      <Filter>Classes\view\cocos\fx</Filter>
     </ClInclude>
-    <ClInclude Include="..\Classes\game\fx\Effects.h">
-      <Filter>Classes\game\fx</Filter>
+    <ClInclude Include="..\Classes\view\cocos\fx\Effects.h">
+      <Filter>Classes\view\cocos\fx</Filter>
     </ClInclude>
-    <ClInclude Include="..\Classes\game\fx\GradeLayer.h">
-      <Filter>Classes\game\fx</Filter>
+    <ClInclude Include="..\Classes\view\cocos\fx\GradeLayer.h">
+      <Filter>Classes\view\cocos\fx</Filter>
     </ClInclude>
-    <ClInclude Include="..\Classes\game\fx\GroundShadow.h">
-      <Filter>Classes\game\fx</Filter>
+    <ClInclude Include="..\Classes\view\cocos\fx\GroundShadow.h">
+      <Filter>Classes\view\cocos\fx</Filter>
     </ClInclude>
-    <ClInclude Include="..\Classes\game\fx\HeightShadowLayer.h">
-      <Filter>Classes\game\fx</Filter>
+    <ClInclude Include="..\Classes\view\cocos\fx\HeightShadowLayer.h">
+      <Filter>Classes\view\cocos\fx</Filter>
     </ClInclude>
-    <ClInclude Include="..\Classes\game\fx\ShadowLayer.h">
-      <Filter>Classes\game\fx</Filter>
+    <ClInclude Include="..\Classes\view\cocos\fx\ShadowLayer.h">
+      <Filter>Classes\view\cocos\fx</Filter>
     </ClInclude>
-    <ClInclude Include="..\Classes\game\fx\ShockwaveLayer.h">
-      <Filter>Classes\game\fx</Filter>
+    <ClInclude Include="..\Classes\view\cocos\fx\ShockwaveLayer.h">
+      <Filter>Classes\view\cocos\fx</Filter>
     </ClInclude>
-    <ClInclude Include="..\Classes\game\fx\ParticleLayer.h">
-      <Filter>Classes\game\fx</Filter>
+    <ClInclude Include="..\Classes\view\cocos\fx\ParticleLayer.h">
+      <Filter>Classes\view\cocos\fx</Filter>
     </ClInclude>
-    <ClInclude Include="..\Classes\game\fx\TankLook.h">
-      <Filter>Classes\game\fx</Filter>
+    <ClInclude Include="..\Classes\view\cocos\fx\TankLook.h">
+      <Filter>Classes\view\cocos\fx</Filter>
     </ClInclude>
-    <ClInclude Include="..\Classes\game\fx\TankTilt.h">
-      <Filter>Classes\game\fx</Filter>
+    <ClInclude Include="..\Classes\view\cocos\fx\TankTilt.h">
+      <Filter>Classes\view\cocos\fx</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\game\level\EnemyCatalog.h">
       <Filter>Classes\game\level</Filter>
@@ -2087,6 +2087,12 @@
     <ClInclude Include="..\Classes\view\cocos\WallView.h">
       <Filter>Classes\view\cocos</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\ports\IViewFactory.h">
+      <Filter>Classes\ports</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\view\cocos\CocosViewFactory.h">
+      <Filter>Classes\view\cocos</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\viewmodel\EditorStyle.h">
       <Filter>Classes\viewmodel</Filter>
     </ClInclude>
@@ -2185,35 +2191,35 @@
     <ClCompile Include="..\Classes\game\EventReport.cpp">
       <Filter>Classes\game</Filter>
     </ClCompile>
-    <ClCompile Include="..\Classes\game\fx\BattleLightLayer.cpp">
-      <Filter>Classes\game\fx</Filter>
+    <ClCompile Include="..\Classes\view\cocos\fx\BattleLightLayer.cpp">
+      <Filter>Classes\view\cocos\fx</Filter>
     </ClCompile>
-    <ClCompile Include="..\Classes\game\fx\Effects.cpp">
-      <Filter>Classes\game\fx</Filter>
+    <ClCompile Include="..\Classes\view\cocos\fx\Effects.cpp">
+      <Filter>Classes\view\cocos\fx</Filter>
     </ClCompile>
-    <ClCompile Include="..\Classes\game\fx\GradeLayer.cpp">
-      <Filter>Classes\game\fx</Filter>
+    <ClCompile Include="..\Classes\view\cocos\fx\GradeLayer.cpp">
+      <Filter>Classes\view\cocos\fx</Filter>
     </ClCompile>
-    <ClCompile Include="..\Classes\game\fx\GroundShadow.cpp">
-      <Filter>Classes\game\fx</Filter>
+    <ClCompile Include="..\Classes\view\cocos\fx\GroundShadow.cpp">
+      <Filter>Classes\view\cocos\fx</Filter>
     </ClCompile>
-    <ClCompile Include="..\Classes\game\fx\HeightShadowLayer.cpp">
-      <Filter>Classes\game\fx</Filter>
+    <ClCompile Include="..\Classes\view\cocos\fx\HeightShadowLayer.cpp">
+      <Filter>Classes\view\cocos\fx</Filter>
     </ClCompile>
-    <ClCompile Include="..\Classes\game\fx\ShadowLayer.cpp">
-      <Filter>Classes\game\fx</Filter>
+    <ClCompile Include="..\Classes\view\cocos\fx\ShadowLayer.cpp">
+      <Filter>Classes\view\cocos\fx</Filter>
     </ClCompile>
-    <ClCompile Include="..\Classes\game\fx\ShockwaveLayer.cpp">
-      <Filter>Classes\game\fx</Filter>
+    <ClCompile Include="..\Classes\view\cocos\fx\ShockwaveLayer.cpp">
+      <Filter>Classes\view\cocos\fx</Filter>
     </ClCompile>
-    <ClCompile Include="..\Classes\game\fx\ParticleLayer.cpp">
-      <Filter>Classes\game\fx</Filter>
+    <ClCompile Include="..\Classes\view\cocos\fx\ParticleLayer.cpp">
+      <Filter>Classes\view\cocos\fx</Filter>
     </ClCompile>
-    <ClCompile Include="..\Classes\game\fx\TankLook.cpp">
-      <Filter>Classes\game\fx</Filter>
+    <ClCompile Include="..\Classes\view\cocos\fx\TankLook.cpp">
+      <Filter>Classes\view\cocos\fx</Filter>
     </ClCompile>
-    <ClCompile Include="..\Classes\game\fx\TankTilt.cpp">
-      <Filter>Classes\game\fx</Filter>
+    <ClCompile Include="..\Classes\view\cocos\fx\TankTilt.cpp">
+      <Filter>Classes\view\cocos\fx</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\game\level\EnemyCatalog.cpp">
       <Filter>Classes\game\level</Filter>
@@ -2951,6 +2957,9 @@
       <Filter>Classes\view\cocos</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\view\cocos\WallView.cpp">
+      <Filter>Classes\view\cocos</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\view\cocos\CocosViewFactory.cpp">
       <Filter>Classes\view\cocos</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\viewmodel\EditorStyle.cpp">

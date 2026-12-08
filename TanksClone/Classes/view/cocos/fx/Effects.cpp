@@ -1,4 +1,4 @@
-#include "game/fx/Effects.h"
+#include "view/cocos/fx/Effects.h"
 
 #include <algorithm>
 #include <string>
@@ -9,16 +9,16 @@
 #include "core/ResourceIds.h"
 #include "model/base/ConfigNode.h"
 #include "model/base/Log.h"
-#include "game/fx/BattleLightLayer.h"
-#include "game/fx/ParticleLayer.h"
-#include "game/fx/ShockwaveLayer.h"
+#include "view/cocos/fx/BattleLightLayer.h"
+#include "view/cocos/fx/ParticleLayer.h"
+#include "view/cocos/fx/ShockwaveLayer.h"
 #include "model/render/PointLights.h"
 #include "services/ResourceManager.h"
 #include "services/SpriteLight.h"
 #include "ui/CocosConvert.h"
 #include "ui/RenderOrder.h"
 
-namespace game
+namespace game::view::cocos
 {
 namespace effects
 {
@@ -215,4 +215,4 @@ void SpawnFlash(cocos2d::Node* const InParent, const cocos2d::Vec2& InPosition)
 }
 
 } // namespace effects
-} // namespace game
+} // namespace game::view::cocos

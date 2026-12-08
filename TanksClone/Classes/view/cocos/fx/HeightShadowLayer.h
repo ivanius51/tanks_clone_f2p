@@ -2,7 +2,7 @@
 
 #include "cocos2d.h"
 
-namespace game
+namespace game::view::cocos
 {
 /**
  * One rule for every shadow: walls and casters are drawn into off-screen height images, then each screen pixel looks
@@ -34,4 +34,4 @@ private:
 	bool bStencilWasOn = false;
 	bool bWasOn = false;
 };
-} // namespace game
+} // namespace game::view::cocos

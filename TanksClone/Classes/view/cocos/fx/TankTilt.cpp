@@ -1,4 +1,4 @@
-#include "game/fx/TankTilt.h"
+#include "view/cocos/fx/TankTilt.h"
 
 #include <algorithm>
 
@@ -6,7 +6,7 @@
 #include "model/base/ConfigNode.h"
 #include "services/ConfigRefs.h"
 
-namespace game
+namespace game::view::cocos
 {
 
 namespace
@@ -225,4 +225,4 @@ void TankTilt::UpdateTurretSide(cocos2d::Sprite& InHull, const cocos2d::Vec2& In
 	}
 }
 
-} // namespace game
+} // namespace game::view::cocos

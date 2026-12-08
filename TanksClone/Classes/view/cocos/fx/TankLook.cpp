@@ -1,4 +1,4 @@
-#include "game/fx/TankLook.h"
+#include "view/cocos/fx/TankLook.h"
 
 #include <algorithm>
 #include <array>
@@ -11,8 +11,8 @@
 #include "game/ObjectsFactory.h"
 #include "game/objects/Wall.h"
 #include "core/ResourceIds.h"
-#include "game/fx/Effects.h"
-#include "game/fx/GroundShadow.h"
+#include "view/cocos/fx/Effects.h"
+#include "view/cocos/fx/GroundShadow.h"
 #include "game/ai/TankAi.h"
 #include "game/objects/Vehicle.h"
 #include "model/ai/AiTactic.h"
@@ -30,7 +30,7 @@
 #include "ui/RenderOrder.h"
 #include "ui/CocosConvert.h"
 
-namespace game
+namespace game::view::cocos
 {
 
 namespace
@@ -814,4 +814,4 @@ void TankLook::UpdateSmoke(cocos2d::Node& InTankNode, const float InHealthShare)
 		cocos2d::RemoveSelf::create(), nullptr));
 }
 
-} // namespace game
+} // namespace game::view::cocos

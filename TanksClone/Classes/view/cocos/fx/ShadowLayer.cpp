@@ -1,4 +1,4 @@
-#include "game/fx/ShadowLayer.h"
+#include "view/cocos/fx/ShadowLayer.h"
 
 #include <algorithm>
 
@@ -6,7 +6,7 @@
 #include "services/DepthLook.h"
 #include "ui/RenderOrder.h"
 
-namespace game
+namespace game::view::cocos
 {
 
 namespace

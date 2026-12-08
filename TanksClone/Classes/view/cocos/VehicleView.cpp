@@ -4,9 +4,9 @@
 
 #include "core/GameConstants.h"
 #include "core/GameContext.h"
-#include "game/fx/GroundShadow.h"
-#include "game/fx/ShadowLayer.h"
-#include "game/fx/TankTilt.h"
+#include "view/cocos/fx/GroundShadow.h"
+#include "view/cocos/fx/ShadowLayer.h"
+#include "view/cocos/fx/TankTilt.h"
 #include "model/base/ConfigNode.h"
 #include "model/base/SimulationClock.h"
 #include "services/ConfigRefs.h"
@@ -23,9 +23,9 @@ namespace
 	const char* const TurretLayerName = "turret";
 	constexpr int ShieldTag = 9001;
 
-	const TankTilt& GetTilt()
+	const view::cocos::TankTilt& GetTilt()
 	{
-		static const TankTilt Tilt(TankTiltSettings::Load());
+		static const view::cocos::TankTilt Tilt(view::cocos::TankTiltSettings::Load());
 		return Tilt;
 	}
 	constexpr GLubyte ShadowLayerOpacity = 255;
@@ -94,11 +94,11 @@ void VehicleView::UpdateBodyShadow(cocos2d::Node* const InNode, const cocos2d::V
 	CopyShadowSilhouette(Hull, Shadow);
 	const model::Color ShadowColor = Settings.GetLight().GetShadowColor();
 	Shadow.setColor(cocos2d::Color3B(ShadowColor.R, ShadowColor.G, ShadowColor.B));
-	ShadowLayer& Layer = ShadowLayer::Ensure(*Visual->getParent());
+	view::cocos::ShadowLayer& Layer = view::cocos::ShadowLayer::Ensure(*Visual->getParent());
 	Layer.Register(Shadow, *Visual);
 	Shadow.setOpacity(ShadowLayerOpacity);
 	const float Height = Settings.GetHeights().GetCaster(model::DepthCaster::Hull);
-	const model::Vec2f Fall = Settings.GetSpriteShadow(Height) * TileSize + GroundShadow::GetFlashPush(*Visual, Height) * Settings.GetLight().GetSpriteShadowLength();
+	const model::Vec2f Fall = Settings.GetSpriteShadow(Height) * TileSize + view::cocos::GroundShadow::GetFlashPush(*Visual, Height) * Settings.GetLight().GetSpriteShadowLength();
 	Shadow.setPosition(InPosition);
 	Shadow.setRotation(Visual->getRotation());
 	Shadow.setScale(Visual->getScaleX(), Visual->getScaleY());
@@ -112,7 +112,7 @@ void VehicleView::UpdateBodyShadow(cocos2d::Node* const InNode, const cocos2d::V
 	SweepShadow(Hull, Shadow, Local);
 	if (bTilt)
 	{
-		Shadow.setAdditionalTransform(TankTilt::MakeSquash(Shadow.getContentSize(), Shadow.getRotation(), Squash));
+		Shadow.setAdditionalTransform(view::cocos::TankTilt::MakeSquash(Shadow.getContentSize(), Shadow.getRotation(), Squash));
 	}
 	else
 	{

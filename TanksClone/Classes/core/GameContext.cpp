@@ -35,6 +35,7 @@
 #include "services/UpgradeManager.h"
 #include "game/objects/Vehicle.h"
 #include "core/GameConstants.h"
+#include "view/cocos/CocosViewFactory.h"
 #include "game/ResourceManifest.h"
 
 namespace game
@@ -85,6 +86,7 @@ void GameContext::Initialize()
 {
 	Adapters.Create();
 	Managers.Create();
+	GetManager<ObjectsFactory>().SetViewFactory(GetManager<view::cocos::CocosViewFactory>());
 	GetManager<model::Scheduler>().SetClock(&GetManager<model::SimulationClock>());
 	GetManager<model::TimerManager>().SetClock(&GetManager<model::SimulationClock>());
 }

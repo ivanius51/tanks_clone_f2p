@@ -1,11 +1,11 @@
-#include "game/fx/GradeLayer.h"
+#include "view/cocos/fx/GradeLayer.h"
 
 #include "core/GameContext.h"
 #include "model/render/WorldGrade.h"
 #include "services/DepthLook.h"
 #include "ui/CocosConvert.h"
 
-namespace game
+namespace game::view::cocos
 {
 GradeLayer* GradeLayer::Create(const cocos2d::Node& InView, const cocos2d::Size& InViewSize)
 {
@@ -54,4 +54,4 @@ void GradeLayer::FollowView()
 		setContentSize(Wanted);
 	}
 }
-} // namespace game
+} // namespace game::view::cocos

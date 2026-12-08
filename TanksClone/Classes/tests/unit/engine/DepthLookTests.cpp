@@ -38,8 +38,8 @@
 #include "core/ObjectCast.h"
 #include "core/ResourceIds.h"
 #include "templates/TTypeList.h"
-#include "game/fx/GroundShadow.h"
-#include "game/fx/ShadowLayer.h"
+#include "view/cocos/fx/GroundShadow.h"
+#include "view/cocos/fx/ShadowLayer.h"
 #include "game/ai/AiQueries.h"
 #include "game/ai/AiSettings.h"
 #include "game/ai/AiSettingsLoader.h"
@@ -59,7 +59,7 @@
 #include "game/ObjectsFactory.h"
 #include "game/ResourceManifest.h"
 #include "game/control/PlayerControls.h"
-#include "game/fx/TankTilt.h"
+#include "view/cocos/fx/TankTilt.h"
 #include "model/input/InputBindings.h"
 #include "model/ai/CloakCycle.h"
 #include "model/progression/CampaignList.h"
@@ -257,7 +257,7 @@ void AddDepthLookTests(TestSuite& InSuite)
 						const cocos2d::Sprite* Shadow = nullptr;
 						for (const cocos2d::Node* const Sibling : Hull->getParent()->getChildren())
 						{
-							if (Sibling != Hull && Sibling->getName() != ShadowLayer::NodeName && Sibling->getLocalZOrder() == view::cocos::GetZOrder(model::RenderLayer::GroundShadow) && static_cast<const cocos2d::Sprite*>(Sibling)->getSpriteFrame() == Hull->getSpriteFrame())
+							if (Sibling != Hull && Sibling->getName() != view::cocos::ShadowLayer::NodeName && Sibling->getLocalZOrder() == view::cocos::GetZOrder(model::RenderLayer::GroundShadow) && static_cast<const cocos2d::Sprite*>(Sibling)->getSpriteFrame() == Hull->getSpriteFrame())
 							{
 								Shadow = static_cast<const cocos2d::Sprite*>(Sibling);
 							}
@@ -303,8 +303,8 @@ void AddDepthLookTests(TestSuite& InSuite)
 						Caster->setRotation(90.0f);
 						Caster->setPosition(TileSize * 6.5f, TileSize * 6.5f);
 						Hull->getParent()->addChild(Caster);
-						GroundShadow::Attach(*Caster, model::DepthCaster::Pickup);
-						const cocos2d::Sprite* const Shadow = GroundShadow::Find(*Caster);
+						view::cocos::GroundShadow::Attach(*Caster, model::DepthCaster::Pickup);
+						const cocos2d::Sprite* const Shadow = view::cocos::GroundShadow::Find(*Caster);
 						const auto FallOf = [Caster, Shadow]()
 							{
 								const cocos2d::Vec2 Center(Shadow->getContentSize().width * 0.5f, Shadow->getContentSize().height * 0.5f);
@@ -312,7 +312,7 @@ void AddDepthLookTests(TestSuite& InSuite)
 							};
 						const model::DepthLookSettings& Settings = GameContext::Get<DepthLook>().GetSettings();
 						const float Height = Settings.GetHeights().GetCaster(model::DepthCaster::Pickup);
-						const ShadowLayer* const Layer = ShadowLayer::GetCurrent();
+						const view::cocos::ShadowLayer* const Layer = view::cocos::ShadowLayer::GetCurrent();
 						InContext.Expect(Shadow != nullptr && (Shadow->isVisible() || (Layer && Layer->IsRegistered(*Shadow))), "the caster gets a ground shadow, drawn by itself or by the shadow layer");
 						if (Shadow)
 						{
@@ -325,9 +325,9 @@ void AddDepthLookTests(TestSuite& InSuite)
 							const cocos2d::Vec2 Raised = FallOf();
 							InContext.Expect(std::abs(Raised.x - Higher.X) < 0.05f && std::abs(Raised.y - Higher.Y) < 0.05f, "drawn half again as large, it is half a tile up and its shadow falls further");
 							InContext.ExpectNear(Shadow->getScale() * Caster->getScale(), GroundScale * Settings.GetHeights().GetShadowScale(model::DepthCaster::Pickup), 0.001f, "the shadow keeps its ground size");
-							GroundShadow::Attach(*Caster, model::DepthCaster::Wreck);
+							view::cocos::GroundShadow::Attach(*Caster, model::DepthCaster::Wreck);
 							Advance(0.05f);
-							const cocos2d::Sprite* const Rebased = GroundShadow::Find(*Caster);
+							const cocos2d::Sprite* const Rebased = view::cocos::GroundShadow::Find(*Caster);
 							InContext.Expect(Rebased != nullptr && std::abs(Rebased->getScale() - Settings.GetHeights().GetShadowScale(model::DepthCaster::Wreck)) < 0.001f, "attached again after a resize, the new size is the ground size (no false lift), at the caster's shadow scale");
 						}
 						Caster->removeFromParent();
@@ -346,7 +346,7 @@ void AddDepthLookTests(TestSuite& InSuite)
 							return;
 						}
 						cocos2d::Sprite* const Hull = static_cast<cocos2d::Sprite*>(tests::NodeOf(*CurrentTank));
-						ShadowLayer* const Layer = ShadowLayer::Find(*Hull->getParent());
+						view::cocos::ShadowLayer* const Layer = view::cocos::ShadowLayer::Find(*Hull->getParent());
 						InContext.Expect(Layer != nullptr, "the tank's layer gets one shadow layer");
 						if (!Layer)
 						{
@@ -354,9 +354,9 @@ void AddDepthLookTests(TestSuite& InSuite)
 						}
 						cocos2d::Sprite* const Caster = cocos2d::Sprite::createWithSpriteFrame(Hull->getSpriteFrame());
 						Hull->getParent()->addChild(Caster);
-						GroundShadow::Attach(*Caster, model::DepthCaster::Pickup);
-						cocos2d::Sprite* const Shadow = GroundShadow::Find(*Caster);
-						if (ShadowLayer::GetCurrent() == Layer)
+						view::cocos::GroundShadow::Attach(*Caster, model::DepthCaster::Pickup);
+						cocos2d::Sprite* const Shadow = view::cocos::GroundShadow::Find(*Caster);
+						if (view::cocos::ShadowLayer::GetCurrent() == Layer)
 						{
 							InContext.Expect(Shadow && Layer->IsRegistered(*Shadow), "a small caster's shadow joins the current layer");
 							InContext.Expect(Shadow && Shadow->getOpacity() == 255, "it draws at full strength; the layer applies the light's opacity once");

@@ -7,7 +7,7 @@
 #include "core/GameConstants.h"
 #include "core/GameContext.h"
 #include "core/ResourceIds.h"
-#include "game/fx/Effects.h"
+#include "view/cocos/fx/Effects.h"
 #include "game/ai/TankAi.h"
 #include "game/components/Buff.h"
 #include "game/objects/Vehicle.h"

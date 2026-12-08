@@ -6,7 +6,7 @@
 
 #include "model/render/DepthLookSettings.h"
 
-namespace game
+namespace game::view::cocos
 {
 
 /** What the tilted tank adds to the shared camera and light ("tilt" in configs/views/tank_look.json): the color of the hull side. */
@@ -43,4 +43,4 @@ private:
 
 	TankTiltSettings Settings;
 };
-} // namespace game
+} // namespace game::view::cocos

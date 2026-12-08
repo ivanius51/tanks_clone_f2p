@@ -1,4 +1,4 @@
-#include "game/fx/ParticleLayer.h"
+#include "view/cocos/fx/ParticleLayer.h"
 
 #include <algorithm>
 #include <cmath>
@@ -11,7 +11,7 @@
 #include "ui/CocosConvert.h"
 #include "ui/RenderOrder.h"
 
-namespace game
+namespace game::view::cocos
 {
 namespace
 {
@@ -198,4 +198,4 @@ void ParticleLayer::onExit()
 	}
 	Node::onExit();
 }
-} // namespace game
+} // namespace game::view::cocos

@@ -6,12 +6,13 @@
 
 #include "model/render/EffectStyle.h"
 
-namespace game
-{
-namespace model
+namespace game::model
 {
 struct PointLightDef;
 }
+
+namespace game::view::cocos
+{
 
 namespace effects
 {
@@ -30,4 +31,4 @@ void SpawnFlash(cocos2d::Node* InParent, const cocos2d::Vec2& InPosition);
 
 void RepairPulse(cocos2d::Node* InParent, const cocos2d::Vec2& InPosition);
 } // namespace effects
-} // namespace game
+} // namespace game::view::cocos

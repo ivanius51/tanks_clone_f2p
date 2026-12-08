@@ -4,7 +4,7 @@
 
 #include <string_view>
 
-#include "game/fx/TankLook.h"
+#include "view/cocos/fx/TankLook.h"
 #include "game/ai/PlayerBot.h"
 #include "game/ai/TankAi.h"
 #include "game/components/Ability.h"
@@ -138,7 +138,7 @@ protected:
 	void OnVisualDetached() override;
 
 private:
-	TankLook& GetLook();
+	view::cocos::TankLook& GetLook();
 	Vehicle();
 
 	bool Build() override;
@@ -174,7 +174,7 @@ private:
 
 	TUniquePtr<TankAi> Ai;
 	TUniquePtr<PlayerBot> BotBrain;
-	TUniquePtr<TankLook> Look;
+	TUniquePtr<view::cocos::TankLook> Look;
 	bool bOnMarklessGround = false;
 	float ConcealSightTiles = 0.0f;
 	float ConcealOpacity = 1.0f;

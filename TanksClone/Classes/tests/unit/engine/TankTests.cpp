@@ -37,8 +37,8 @@
 #include "core/ObjectCast.h"
 #include "core/ResourceIds.h"
 #include "templates/TTypeList.h"
-#include "game/fx/GroundShadow.h"
-#include "game/fx/ShadowLayer.h"
+#include "view/cocos/fx/GroundShadow.h"
+#include "view/cocos/fx/ShadowLayer.h"
 #include "game/ai/AiQueries.h"
 #include "game/ai/AiSettings.h"
 #include "game/ai/AiSettingsLoader.h"
@@ -58,7 +58,7 @@
 #include "game/ObjectsFactory.h"
 #include "game/ResourceManifest.h"
 #include "game/control/PlayerControls.h"
-#include "game/fx/TankTilt.h"
+#include "view/cocos/fx/TankTilt.h"
 #include "model/input/InputBindings.h"
 #include "model/ai/CloakCycle.h"
 #include "model/progression/CampaignList.h"
@@ -224,7 +224,7 @@ void AddTankTests(TestSuite& InSuite)
 
 	InSuite.Add("Tank tilt: a body offset moves the drawn tank that way on screen in every facing", [](TestContext& InContext)
 		{
-			const TankTilt Tilt{ TankTiltSettings() };
+			const view::cocos::TankTilt Tilt{ view::cocos::TankTiltSettings() };
 			model::DepthLookSettings Depth;
 			Depth.GetCamera().SetPitchDeg(60.0f);
 			constexpr float TestTileSize = 32.0f;
@@ -248,7 +248,7 @@ void AddTankTests(TestSuite& InSuite)
 
 	InSuite.Add("Tank tilt: the turret rises straight up on screen by the same height in every facing", [](TestContext& InContext)
 		{
-						const TankTilt Tilt{ TankTiltSettings() };
+						const view::cocos::TankTilt Tilt{ view::cocos::TankTiltSettings() };
 						model::DepthLookSettings Depth;
 						Depth.GetCamera().SetPitchDeg(60.0f);
 						Depth.GetHeights().SetCaster(model::DepthCaster::Turret, 0.2f);

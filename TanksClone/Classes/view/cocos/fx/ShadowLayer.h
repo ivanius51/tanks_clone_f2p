@@ -2,7 +2,7 @@
 
 #include "cocos2d.h"
 
-namespace game
+namespace game::view::cocos
 {
 /**
  * One GPU pass for the ground shadows of everything that moves: each frame the registered shadow sprites draw their
@@ -62,4 +62,4 @@ private:
 	bool bScissorWasOn = false;
 	bool bStencilWasOn = false;
 };
-} // namespace game
+} // namespace game::view::cocos

@@ -5,7 +5,7 @@
 
 #include "core/GameConstants.h"
 #include "core/GameContext.h"
-#include "game/fx/Effects.h"
+#include "view/cocos/fx/Effects.h"
 #include "game/level/EnemyCatalog.h"
 #include "game/objects/Vehicle.h"
 #include "game/ObjectsFactory.h"
@@ -193,7 +193,7 @@ void EnemySpawner::TrySpawnNext()
 		Timer = 0.0f;
 		++Pending;
 		Reserved.PushBack(Point);
-		effects::SpawnFlash(World, Point);
+		view::cocos::effects::SpawnFlash(World, Point);
 		SpawnHandles.PushBack(GameContext::Get<model::Scheduler>().After(FlashDuration, [this, Point, EnemyId, CurrentSpawner]()
 			{ FinishSpawn(Point, EnemyId, CurrentSpawner); }));
 		return;

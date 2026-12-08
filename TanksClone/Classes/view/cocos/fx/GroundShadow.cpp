@@ -1,17 +1,17 @@
-#include "game/fx/GroundShadow.h"
+#include "view/cocos/fx/GroundShadow.h"
 
 #include <algorithm>
 #include <cmath>
 
 #include "core/GameConstants.h"
 #include "core/GameContext.h"
-#include "game/fx/ShadowLayer.h"
-#include "game/fx/TankTilt.h"
+#include "view/cocos/fx/ShadowLayer.h"
+#include "view/cocos/fx/TankTilt.h"
 #include "model/render/ShadowShape.h"
 #include "services/DepthLook.h"
 #include "services/SpriteLight.h"
 
-namespace game
+namespace game::view::cocos
 {
 
 namespace
@@ -184,4 +184,4 @@ float GroundShadow::UpdateTilt(cocos2d::Sprite& InCaster, const model::DepthCast
 	return Squash;
 }
 
-} // namespace game
+} // namespace game::view::cocos

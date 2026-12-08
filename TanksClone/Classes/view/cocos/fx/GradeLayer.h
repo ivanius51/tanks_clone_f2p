@@ -2,7 +2,7 @@
 
 #include "cocos2d.h"
 
-namespace game
+namespace game::view::cocos
 {
 /**
  * Colors the ground, walls and everything under it: a quad that multiplies what is already drawn by the world grade
@@ -23,4 +23,4 @@ private:
 	const cocos2d::Node* View = nullptr;
 	cocos2d::Size ViewSize;
 };
-} // namespace game
+} // namespace game::view::cocos

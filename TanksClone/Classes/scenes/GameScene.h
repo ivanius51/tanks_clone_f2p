@@ -1,6 +1,6 @@
 #pragma once
 
-#include "game/fx/BattleLightLayer.h"
+#include "view/cocos/fx/BattleLightLayer.h"
 #include <chrono>
 
 #include "game/replay/ReplaySession.h"
@@ -143,7 +143,7 @@ private:
 	bool IsPlayback() const { return Replay && Replay->IsPlayback(); }
 	void WatchReplay(const std::filesystem::path& InPath);
 	void UpdateSlowMotion(float InWorldScale);
-	BattleLightLayer BattleLights;
+	view::cocos::BattleLightLayer BattleLights;
 	cocos2d::LayerColor* SlowTint = nullptr;
 	float PlaybackBacklog = 0.0f;
 	bool bOverridesProfile = false;

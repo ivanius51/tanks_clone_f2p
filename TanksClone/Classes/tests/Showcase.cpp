@@ -1,6 +1,6 @@
-#include "game/fx/Effects.h"
-#include "game/fx/ParticleLayer.h"
-#include "game/fx/ShockwaveLayer.h"
+#include "view/cocos/fx/Effects.h"
+#include "view/cocos/fx/ParticleLayer.h"
+#include "view/cocos/fx/ShockwaveLayer.h"
 #include "services/ArtStyle.h"
 #include "services/DepthLook.h"
 #include "ui/CocosConvert.h"
@@ -422,9 +422,9 @@ namespace
 					if (InTank.GetTeam() == ETeam::Player && InTank.GetVisual())
 					{
 						const cocos2d::Vec2 At = view::cocos::ToCocos(InTank.GetPosition()) + cocos2d::Vec2(TileSize * 1.5f, TileSize * 1.5f);
-						if (ShockwaveLayer* const Waves = ShockwaveLayer::GetCurrent())
+						if (view::cocos::ShockwaveLayer* const Waves = view::cocos::ShockwaveLayer::GetCurrent())
 						{
-							effects::Explosion(Waves->getParent(), At, true);
+							view::cocos::effects::Explosion(Waves->getParent(), At, true);
 						}
 					}
 				});
@@ -447,7 +447,7 @@ namespace
 			{
 				GShow.Shots.PushBack({ []()
 				{
-					ParticleLayer* const Particles = ParticleLayer::GetCurrent();
+					view::cocos::ParticleLayer* const Particles = view::cocos::ParticleLayer::GetCurrent();
 					if (!Particles)
 					{
 						return;
@@ -456,7 +456,7 @@ namespace
 					for (const char* const Effect : { "break_brick", "break_stone", "break_wood", "explosion_shell", "explosion_mine", "explosion_mortar", "explosion_tank" })
 					{
 						const cocos2d::Vec2 At(TileSize * (1.5f + 3.0f * static_cast<float>(Column % 4)), TileSize * (Column < 4 ? 8.0f : 3.0f));
-						effects::Play(Effect, Particles->getParent(), At);
+						view::cocos::effects::Play(Effect, Particles->getParent(), At);
 						++Column;
 					}
 				}, Wait, Wait < 0.3f ? "blasts_early.png" : "blasts_late.png" });

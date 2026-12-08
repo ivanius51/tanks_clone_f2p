@@ -7,7 +7,7 @@
 #include "model/render/ShadowCast.h"
 #include "templates/TContainers.h"
 
-namespace game
+namespace game::view::cocos
 {
 /** Tunables of bullet trails and moving lights ("trail" and "dynamic_light" in configs/views/depth_look.json). */
 struct BattleLightSettings
@@ -77,4 +77,4 @@ private:
 	TArray<model::RectF> Blocks;
 	TArray<model::ShadowQuad> Quads;
 };
-} // namespace game
+} // namespace game::view::cocos

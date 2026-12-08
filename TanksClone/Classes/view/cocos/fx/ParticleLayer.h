@@ -6,7 +6,7 @@
 
 #include "model/render/Particles.h"
 
-namespace game
+namespace game::view::cocos
 {
 /**
  * Draws the particles of a battle: debris and sparks of hits and blasts, scorch marks, and the weather of the level's
@@ -49,4 +49,4 @@ private:
 	cocos2d::DrawNode* Marks = nullptr;
 	cocos2d::DrawNode* Air = nullptr;
 };
-} // namespace game
+} // namespace game::view::cocos

@@ -6,7 +6,7 @@
 
 #include "core/GameConstants.h"
 #include "core/GameContext.h"
-#include "game/fx/Effects.h"
+#include "view/cocos/fx/Effects.h"
 #include "game/ObjectsFactory.h"
 #include "game/components/Buff.h"
 #include "game/components/Weapon.h"

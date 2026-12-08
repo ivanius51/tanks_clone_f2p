@@ -18,9 +18,9 @@
 #include "game/ai/PlayerBot.h"
 #include "game/control/CommandsManager.h"
 #include "game/control/PlayerInputController.h"
-#include "game/fx/GradeLayer.h"
-#include "game/fx/ParticleLayer.h"
-#include "game/fx/ShockwaveLayer.h"
+#include "view/cocos/fx/GradeLayer.h"
+#include "view/cocos/fx/ParticleLayer.h"
+#include "view/cocos/fx/ShockwaveLayer.h"
 #include "game/objects/Vehicle.h"
 #include "game/objects/Wall.h"
 #include "model/base/ConfigNode.h"
@@ -300,10 +300,10 @@ bool GameScene::init(const int InLevelIndex, const Origin InOrigin, const LevelD
 	World = Node::create();
 	PlayArea->addChild(World, 1);
 	Scenery.BuildStanding(*World);
-	World->addChild(GradeLayer::Create(*PlayClip, Playfield.size), view::cocos::GetZOrder(model::RenderLayer::Grade));
+	World->addChild(view::cocos::GradeLayer::Create(*PlayClip, Playfield.size), view::cocos::GetZOrder(model::RenderLayer::Grade));
 	BattleLights.Attach(*World);
-	World->addChild(ShockwaveLayer::Create(), view::cocos::GetZOrder(model::RenderLayer::Grade, 1));
-	ParticleLayer::Create(*World, Playfield.size, Tileset);
+	World->addChild(view::cocos::ShockwaveLayer::Create(), view::cocos::GetZOrder(model::RenderLayer::Grade, 1));
+	view::cocos::ParticleLayer::Create(*World, Playfield.size, Tileset);
 	GameContext::Get<model::GameEvents>().Clear();
 	GameContext::Get<model::Scheduler>().Clear();
 	FTransientString::ClearTransientStrings();

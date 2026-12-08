@@ -5,7 +5,7 @@
 #include "core/GameConstants.h"
 #include "core/GameContext.h"
 #include "core/ResourceIds.h"
-#include "game/fx/HeightShadowLayer.h"
+#include "view/cocos/fx/HeightShadowLayer.h"
 #include "model/base/ConfigNode.h"
 #include "scenes/battle/BattleCommon.h"
 #include "services/ArtStyle.h"
@@ -121,14 +121,14 @@ void LevelScenery::BuildStanding(cocos2d::Node& InWorld)
 	if (bMerge)
 	{
 		WallMerge = TileMergeView::Create(MergeSettings, Level->GetColumnCount(), Level->GetRowCount(), Seed, MergeSettings.GetSubdivision());
-		cocos2d::Node* const ShadowLayer = cocos2d::Node::create();
-		InWorld.addChild(ShadowLayer, view::cocos::GetZOrder(model::RenderLayer::WallShadows));
-		WallMerge->SetShadowParent(ShadowLayer);
+		cocos2d::Node* const ShadowNode = cocos2d::Node::create();
+		InWorld.addChild(ShadowNode, view::cocos::GetZOrder(model::RenderLayer::WallShadows));
+		WallMerge->SetShadowParent(ShadowNode);
 		cocos2d::Node* const Overhang = cocos2d::Node::create();
 		InWorld.addChild(Overhang, view::cocos::GetZOrder(model::RenderLayer::Canopy, -2));
 		WallMerge->SetOverhangParent(Overhang);
 		InWorld.addChild(WallMerge, view::cocos::GetZOrder(model::RenderLayer::Walls));
-		if (HeightShadowLayer* const Heights = HeightShadowLayer::Create(*WallMerge, *ShadowLayer))
+		if (view::cocos::HeightShadowLayer* const Heights = view::cocos::HeightShadowLayer::Create(*WallMerge, *ShadowNode))
 		{
 			InWorld.addChild(Heights, view::cocos::GetZOrder(model::RenderLayer::WallShadows));
 		}

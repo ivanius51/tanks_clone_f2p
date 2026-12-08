@@ -5,13 +5,17 @@
 
 #include "cocos2d.h"
 
-#include "game/fx/Effects.h"
+#include "view/cocos/fx/Effects.h"
 #include "model/combat/Cooldown.h"
 #include "templates/TContainers.h"
 
 namespace game
 {
 class Vehicle;
+}
+
+namespace game::view::cocos
+{
 
 /** Smoke below a health share: how often a puff comes out and its colour (darker nearer death). */
 /** A trail one vehicle leaves on the ground: segments of Frame laid every SpacingTiles, fading out after Seconds. */
@@ -152,4 +156,4 @@ private:
 	cocos2d::Color3B LampColor = cocos2d::Color3B::WHITE;
 	TArray<cocos2d::Sprite*> Holes;
 };
-} // namespace game
+} // namespace game::view::cocos

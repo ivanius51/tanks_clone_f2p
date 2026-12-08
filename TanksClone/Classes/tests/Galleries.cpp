@@ -10,7 +10,7 @@
 #include "core/GameConstants.h"
 #include "core/GameContext.h"
 #include "core/ResourceIds.h"
-#include "game/fx/Effects.h"
+#include "view/cocos/fx/Effects.h"
 #include "game/level/EnemyCatalog.h"
 #include "game/level/LevelLoader.h"
 #include "game/ObjectsFactory.h"
@@ -326,7 +326,7 @@ namespace tests
 			{
 				const cocos2d::Vec2 Shot = Effect.Shots[*Turn % Effect.Shots.Size()];
 				const cocos2d::Vec2 Face = InBuilder.At(Effect.Column, Effect.Row) - Shot * (TileSize * FaceDistance);
-				effects::Play(Effect.Effect, &InBuilder.GetWorld(), Face, Shot);
+				view::cocos::effects::Play(Effect.Effect, &InBuilder.GetWorld(), Face, Shot);
 			}
 			++*Turn; }, InGallery.EffectInterval, EffectsKey);
 		}
