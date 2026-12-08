@@ -26,7 +26,7 @@ public:
 
 	void Configure(const model::JsonValue::Object& InData) override;
 	void Reinit() override;
-	cocos2d::Vec2 GetVelocity() const;
+	model::Vec2f GetVelocity() const;
 
 protected:
 	void Update(float InDelta) override;
@@ -37,14 +37,14 @@ private:
 
 	bool Build() override;
 	void OnContact(const model::ContactEvent& InEvent) override;
-	model::BodyId EnsureFlightBody(const cocos2d::Vec2& InHalf, bool bInPassesThrough = false);
-	void Hit(PhysicsObject* InTarget, const cocos2d::Vec2& InDirection);
-	cocos2d::Vec2 GetImpactPoint(const cocos2d::Vec2& InDirection) const;
-	bool ChipWalls(const cocos2d::Vec2& InDirection);
-	void UpdateMine(const cocos2d::Vec2& InDirection);
-	void UpdateLob(float InDelta, const cocos2d::Vec2& InDirection);
-	bool ResolveClashes(const cocos2d::Vec2& InStart, const cocos2d::Vec2& InEnd, const cocos2d::Vec2& InHalf);
-	void Land(const cocos2d::Vec2& InDirection);
+	model::BodyId EnsureFlightBody(const model::Vec2f& InHalf, bool bInPassesThrough = false);
+	void Hit(PhysicsObject* InTarget, const model::Vec2f& InDirection);
+	model::Vec2f GetImpactPoint(const model::Vec2f& InDirection) const;
+	bool ChipWalls(const model::Vec2f& InDirection);
+	void UpdateMine(const model::Vec2f& InDirection);
+	void UpdateLob(float InDelta, const model::Vec2f& InDirection);
+	bool ResolveClashes(const model::Vec2f& InStart, const model::Vec2f& InEnd, const model::Vec2f& InHalf);
+	void Land(const model::Vec2f& InDirection);
 
 	float MoveSpeed = 500.0f;
 	bool bExplodesOnHit = false;
@@ -65,14 +65,14 @@ private:
 	float FriendlyFireShare = 1.0f;
 	bool bClash = false;
 	int ClashHealth = 1;
-	cocos2d::Vec2 FiredFrom;
+	model::Vec2f FiredFrom;
 	bool bFiredFromKnown = false;
 	model::BodyId FlightBody;
 	bool bSweptFromOrigin = false;
 	bool bHasOrigin = false;
-	cocos2d::Vec2 Origin;
-	cocos2d::Vec2 FlightDirection;
-	cocos2d::Vec2 ImpactPoint;
+	model::Vec2f Origin;
+	model::Vec2f FlightDirection;
+	model::Vec2f ImpactPoint;
 	float HitInset = 0.0f;
 	int HitInsetSides = 0;
 	float BlastRadius = 0.0f;

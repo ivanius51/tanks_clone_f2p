@@ -1,5 +1,4 @@
 ﻿#include "game/level/SceneScript.h"
-#include "ui/CocosConvert.h"
 
 #include <algorithm>
 #include <cmath>
@@ -67,8 +66,8 @@ void SceneScript::Update(const float InDelta)
 		const Vehicle* const Followed = FocusActor == PlayerActor ? (PlayerSource ? PlayerSource() : nullptr) : FindActor(FocusActor);
 		if (Followed && Followed->GetVisual())
 		{
-			const cocos2d::Vec2 Position = view::cocos::ToCocos(Followed->GetPosition());
-			Camera.SetFocusPoint(model::Vec2f(Position.x, Position.y));
+			const model::Vec2f Position = Followed->GetPosition();
+			Camera.SetFocusPoint(model::Vec2f(Position.X, Position.Y));
 		}
 	}
 	if (Player.IsRunning())
@@ -102,8 +101,8 @@ void SceneScript::CameraFocus(const std::string& InActor, const float InSeconds)
 	{
 		return;
 	}
-	const cocos2d::Vec2 Position = view::cocos::ToCocos(Followed->GetPosition());
-	Camera.FocusOn(model::Vec2f(Position.x, Position.y), InSeconds);
+	const model::Vec2f Position = Followed->GetPosition();
+	Camera.FocusOn(model::Vec2f(Position.X, Position.Y), InSeconds);
 }
 
 void SceneScript::CameraMove(const model::Vec2f& InCell, const float InSeconds)
@@ -153,7 +152,7 @@ bool SceneScript::HasActor(const std::string& InActor) const
 bool SceneScript::IsAt(const std::string& InActor, const model::Vec2f& InCell) const
 {
 	const Vehicle* const Actor = FindActor(InActor);
-	return Actor && view::cocos::ToCocos(Actor->GetPosition()).distance(cocos2d::Vec2((InCell.X + 0.5f) * TileSize, CellToWorldY(InCell.Y + 0.5f))) <= TileSize * ArriveShare;
+	return Actor && Actor->GetPosition().DistanceTo(model::Vec2f((InCell.X + 0.5f) * TileSize, CellToWorldY(InCell.Y + 0.5f))) <= TileSize * ArriveShare;
 }
 
 bool SceneScript::IsFacing(const std::string& InActor, const std::string& InTarget) const
@@ -190,8 +189,8 @@ model::Vec2f SceneScript::GetCell(const std::string& InActor) const
 	{
 		return model::Vec2f();
 	}
-	const cocos2d::Vec2 Position = view::cocos::ToCocos(Actor->GetPosition());
-	return model::Vec2f(std::floor(Position.x / TileSize), std::floor(WorldYToRow(Position.y)));
+	const model::Vec2f Position = Actor->GetPosition();
+	return model::Vec2f(std::floor(Position.X / TileSize), std::floor(WorldYToRow(Position.Y)));
 }
 
 bool SceneScript::HasEvent(const std::string& InEvent) const
@@ -204,21 +203,21 @@ bool SceneScript::HasEvent(const std::string& InEvent) const
 	return GameContext::Get<model::GameEvents>().Has(InEvent);
 }
 
-void SceneScript::SteerTowards(Vehicle& InActor, const cocos2d::Vec2& InPoint, const bool bInMove)
+void SceneScript::SteerTowards(Vehicle& InActor, const model::Vec2f& InPoint, const bool bInMove)
 {
-	const cocos2d::Vec2 Offset = InPoint - view::cocos::ToCocos(InActor.GetPosition());
+	const model::Vec2f Offset = InPoint - InActor.GetPosition();
 	// A move goes down or up first, then sideways: level rows near the spawns are kept open for it.
-	const bool bAlongX = bInMove ? std::abs(Offset.y) <= TileSize * ArriveShare : std::abs(Offset.x) >= std::abs(Offset.y);
+	const bool bAlongX = bInMove ? std::abs(Offset.Y) <= TileSize * ArriveShare : std::abs(Offset.X) >= std::abs(Offset.Y);
 	ECommandType Command = ECommandType::Undefined;
 	if (bAlongX)
 	{
-		Command = Offset.x > 0.0f ? ECommandType::MoveRight : ECommandType::MoveLeft;
+		Command = Offset.X > 0.0f ? ECommandType::MoveRight : ECommandType::MoveLeft;
 	}
 	else
 	{
-		Command = Offset.y > 0.0f ? ECommandType::MoveForward : ECommandType::MoveBack;
+		Command = Offset.Y > 0.0f ? ECommandType::MoveForward : ECommandType::MoveBack;
 	}
-	const auto Wanted = bAlongX ? model::Vec2f(Offset.x > 0.0f ? 1.0f : -1.0f, 0.0f) : model::Vec2f(0.0f, Offset.y > 0.0f ? 1.0f : -1.0f);
+	const auto Wanted = bAlongX ? model::Vec2f(Offset.X > 0.0f ? 1.0f : -1.0f, 0.0f) : model::Vec2f(0.0f, Offset.Y > 0.0f ? 1.0f : -1.0f);
 	if (!bInMove && InActor.GetDirection().Dot(Wanted) >= FacingDot)
 	{
 		return;
@@ -233,7 +232,7 @@ void SceneScript::MoveTo(const std::string& InActor, const model::Vec2f& InCell)
 {
 	if (Vehicle* const Actor = FindActor(InActor))
 	{
-		SteerTowards(*Actor, cocos2d::Vec2((InCell.X + 0.5f) * TileSize, CellToWorldY(InCell.Y + 0.5f)), true);
+		SteerTowards(*Actor, model::Vec2f((InCell.X + 0.5f) * TileSize, CellToWorldY(InCell.Y + 0.5f)), true);
 	}
 }
 
@@ -243,7 +242,7 @@ void SceneScript::Face(const std::string& InActor, const std::string& InTarget)
 	const Vehicle* const Target = FindActor(InTarget);
 	if (Actor && Target)
 	{
-		SteerTowards(*Actor, view::cocos::ToCocos(Target->GetPosition()), false);
+		SteerTowards(*Actor, Target->GetPosition(), false);
 	}
 }
 
@@ -329,9 +328,9 @@ bool SceneScript::IsPlayerInArea(const model::Vec2f& InOrigin, const model::Vec2
 	{
 		return false;
 	}
-	const cocos2d::Vec2 Position = view::cocos::ToCocos(PlayerTank->GetPosition());
-	const float Column = Position.x / TileSize;
-	const float Row = WorldYToRow(Position.y);
+	const model::Vec2f Position = PlayerTank->GetPosition();
+	const float Column = Position.X / TileSize;
+	const float Row = WorldYToRow(Position.Y);
 	return Column >= InOrigin.X && Column < InOrigin.X + InSize.X && Row >= InOrigin.Y && Row < InOrigin.Y + InSize.Y;
 }
 

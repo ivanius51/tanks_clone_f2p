@@ -372,7 +372,7 @@ void GameScene::FinishInit()
 		}
 	}
 	Director.LoadDrops();
-	Spawner.Reset(new EnemySpawner(World, Playfield, Level, EnemySpawns));
+	Spawner.Reset(new EnemySpawner(World, FromCocos(Playfield), Level, EnemySpawns));
 	Spawner->OnSpawned = [this](Vehicle& InEnemy)
 	{
 		Director.SetUpEnemy(InEnemy, true);
@@ -768,7 +768,7 @@ bool GameScene::BuildStep()
 		PlayerSpawn = Position;
 		break;
 	case model::TileRole::Spawner:
-		EnemySpawns[Tile].PushBack(Position);
+		EnemySpawns[Tile].PushBack(FromCocos(Position));
 		break;
 	case model::TileRole::Empty:
 		break;

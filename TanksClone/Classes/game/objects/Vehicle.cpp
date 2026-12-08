@@ -25,8 +25,8 @@
 #include "services/GroundManager.h"
 #include "services/ProfileManager.h"
 #include "services/ResourceManager.h"
-#include "ui/CocosConvert.h"
 #include "templates/TContainers.h"
+#include "ui/CocosConvert.h"
 #include "ui/RenderOrder.h"
 
 namespace game
@@ -405,19 +405,19 @@ bool Vehicle::Fire()
 bool Vehicle::SpawnVolley(const WeaponDef& InWeapon)
 {
 	RevealTimer = ConcealRevealTime;
-	const cocos2d::Vec2& CurrentDirection = view::cocos::ToCocos(GetDirection());
+	const model::Vec2f& CurrentDirection = GetDirection();
 	if (!InWeapon.bDropsBehind)
 	{
 		PlayRecoil(GetDirection());
 	}
 	const float Side = InWeapon.bDropsBehind ? -MineBackFraction : 1.0f;
-	const cocos2d::Vec2 Muzzle = view::cocos::ToCocos(GetPosition()) + CurrentDirection * (MuzzleDistance * Side);
-	const float Facing = std::atan2(CurrentDirection.x, CurrentDirection.y) * RadiansToDegrees;
+	const model::Vec2f Muzzle = GetPosition() + CurrentDirection * (MuzzleDistance * Side);
+	const float Facing = std::atan2(CurrentDirection.X, CurrentDirection.Y) * RadiansToDegrees;
 	const int Pellets = std::max(1, InWeapon.Pellets);
 
 	model::JsonValue::Object Overrides;
-	Overrides.InsertOrAssign("position", model::JsonValue(model::Vec2f{ Muzzle.x, Muzzle.y }));
-	Overrides.InsertOrAssign("origin", model::JsonValue(model::Vec2f{ view::cocos::ToCocos(GetPosition()).x, view::cocos::ToCocos(GetPosition()).y }));
+	Overrides.InsertOrAssign("position", model::JsonValue(model::Vec2f{ Muzzle.X, Muzzle.Y }));
+	Overrides.InsertOrAssign("origin", model::JsonValue(model::Vec2f{ GetPosition().X, GetPosition().Y }));
 	Overrides.InsertOrAssign("damage", model::JsonValue(GetShotDamage(InWeapon)));
 	Overrides.InsertOrAssign("speed_scale", model::JsonValue(static_cast<double>(BulletSpeedScale)));
 	Overrides.InsertOrAssign("friendly_fire", model::JsonValue(bFriendlyFire));
@@ -457,8 +457,8 @@ bool Vehicle::SpawnVolley(const WeaponDef& InWeapon)
 		Flash.bFlare = InWeapon.bFlashFlare;
 		Flash.Smoke = InWeapon.FlashSmoke;
 		Flash.Delay = InWeapon.FlashSmokeDelay;
-		const cocos2d::Vec2 FlashPoint = view::cocos::ToCocos(GetVisualScreenPoint(view::cocos::FromCocos(Muzzle)));
-		GetLook().OnShot(*this, FlashPoint, CurrentDirection, Flash);
+		const model::Vec2f FlashPoint = GetVisualScreenPoint(Muzzle);
+		GetLook().OnShot(*this, view::cocos::ToCocos(FlashPoint), view::cocos::ToCocos(CurrentDirection), Flash);
 		GameContext::Get<AudioManager>().Play(InWeapon.FireSound);
 	}
 	return bSpawned;
@@ -741,9 +741,9 @@ void Vehicle::ApplyDamage(const int InDamage, const ETeam InSource)
 	MovableObject::ApplyDamage(std::max(1, InDamage - GetArmor()), InSource);
 }
 
-void Vehicle::ApplyDamageFrom(const int InDamage, const ETeam InSource, const cocos2d::Vec2& InShotDirection)
+void Vehicle::ApplyDamageFrom(const int InDamage, const ETeam InSource, const model::Vec2f& InShotDirection)
 {
-	const model::ShotSide Side = model::ShotSideClassifier::Classify(GetDirection(), { InShotDirection.x, InShotDirection.y });
+	const model::ShotSide Side = model::ShotSideClassifier::Classify(GetDirection(), { InShotDirection.X, InShotDirection.Y });
 	if (Side == model::ShotSide::Front && bFrontalShield && InDamage > 0)
 	{
 		GameContext::Get<AudioManager>().Play(ArmorSound);
@@ -762,7 +762,7 @@ void Vehicle::ApplyDamageFrom(const int InDamage, const ETeam InSource, const co
 	ApplyDamage(static_cast<int>(std::round(InDamage * Scale)), InSource);
 	if (GetHealth() < HealthBefore)
 	{
-		GetLook().AddHit(*this, InShotDirection);
+		GetLook().AddHit(*this, view::cocos::ToCocos(InShotDirection));
 		if (Side == model::ShotSide::Side)
 		{
 			SideHits.OnSideHit(HealthBefore - GetHealth(), GetMaxHealth());
@@ -824,7 +824,7 @@ bool Vehicle::Control(const ECommandType InCommand)
 	return bDidSomething;
 }
 
-bool Vehicle::IsBlockedByGround(const cocos2d::Vec2& InPosition) const
+bool Vehicle::IsBlockedByGround(const model::Vec2f& InPosition) const
 {
 	const GroundManager& Ground = GameContext::Get<GroundManager>();
 	const auto IsBlockedAt = [this, &Ground](const float InX, const float InY)
@@ -832,14 +832,14 @@ bool Vehicle::IsBlockedByGround(const cocos2d::Vec2& InPosition) const
 		const model::GroundEffect Effect = Ground.GetEffectAt(InX, InY);
 		return Effect.bBlocksMovement && !Buffs.Has(Effect.PassBuff.View());
 	};
-	const cocos2d::Vec2 Current = GetVisual() ? view::cocos::ToCocos(GetPosition()) : InPosition;
-	return IsBlockedAt(InPosition.x, InPosition.y) && !IsBlockedAt(Current.x, Current.y);
+	const model::Vec2f Current = GetVisual() ? GetPosition() : InPosition;
+	return IsBlockedAt(InPosition.X, InPosition.Y) && !IsBlockedAt(Current.X, Current.Y);
 }
 
 void Vehicle::UpdateGround()
 {
-	const cocos2d::Vec2 Position = GetVisual() ? view::cocos::ToCocos(GetPosition()) : cocos2d::Vec2::ZERO;
-	const model::GroundEffect Effect = GameContext::Get<GroundManager>().GetEffectAt(Position.x, Position.y);
+	const model::Vec2f Position = GetVisual() ? GetPosition() : model::Vec2f();
+	const model::GroundEffect Effect = GameContext::Get<GroundManager>().GetEffectAt(Position.X, Position.Y);
 	bOnMarklessGround = !Effect.bLeavesMarks;
 	if (Effect.SpeedScale != GroundSpeedScale)
 	{

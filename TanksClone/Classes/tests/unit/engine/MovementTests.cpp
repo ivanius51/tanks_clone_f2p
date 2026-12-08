@@ -224,11 +224,11 @@ void AddMovementTests(TestSuite& InSuite)
 							return;
 						}
 						InContext.Expect(OverlapArea(*First, *Second) > 0.0f, "they overlap at the start");
-						InContext.Expect(First->CanMoveTo(Center - cocos2d::Vec2(8.0f, 0.0f)), "a step away from the other tank is allowed");
-						InContext.Expect(!First->CanMoveTo(Center + cocos2d::Vec2(8.0f, 0.0f)), "a step deeper into it is not");
+						InContext.Expect(First->CanMoveTo(view::cocos::FromCocos(Center - cocos2d::Vec2(8.0f, 0.0f))), "a step away from the other tank is allowed");
+						InContext.Expect(!First->CanMoveTo(view::cocos::FromCocos(Center + cocos2d::Vec2(8.0f, 0.0f))), "a step deeper into it is not");
 
 						Vehicle* Third = CreateTankAt(InContext, "configs/objects/movables/tanks/enemies/Basic.json", Center - cocos2d::Vec2(TileSize, 0.0f));
-						InContext.Expect(Third && !Third->CanMoveTo(Center - cocos2d::Vec2(TileSize - 16.0f, 0.0f)), "a free tank still cannot drive into another"); });
+						InContext.Expect(Third && !Third->CanMoveTo(view::cocos::FromCocos(Center - cocos2d::Vec2(TileSize - 16.0f, 0.0f))), "a free tank still cannot drive into another"); });
 
 	InSuite.Add("Movement: tanks inside each other separate by themselves, but not into a wall", [](TestContext& InContext)
 		{
@@ -304,7 +304,7 @@ void AddMovementTests(TestSuite& InSuite)
 						CurrentLevel.Waves.PushBack(CurrentWave);
 
 						const cocos2d::Vec2 Point(TileSize / 2, (GridRows - 0.5f) * TileSize);
-						EnemySpawner CurrentSpawner(GetSandbox(InContext), cocos2d::Rect(0, 0, GridColumns * TileSize, GridRows * TileSize), CurrentLevel, { { tiles::EnemySpawn,{ Point } } });
+						EnemySpawner CurrentSpawner(GetSandbox(InContext), model::RectF(0, 0, GridColumns * TileSize, GridRows * TileSize), CurrentLevel, { { tiles::EnemySpawn,{ view::cocos::FromCocos(Point) } } });
 						TArray<Vehicle*> CurrentEnemies;
 						CurrentSpawner.OnSpawned = [&CurrentEnemies](Vehicle& InTank) { CurrentEnemies.PushBack(&InTank); };
 						for (int CurrentFrame = 0; CurrentFrame < 60; ++CurrentFrame)

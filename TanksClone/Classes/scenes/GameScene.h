@@ -183,7 +183,7 @@ private:
 	LoadPhaseKind LoadPhase = LoadPhaseKind::Build;
 	int BuildIndex = 0;
 	int BakeTotal = 1;
-	TMap<char, TArray<cocos2d::Vec2>> EnemySpawns;
+	TMap<char, TArray<model::Vec2f>> EnemySpawns;
 
 	bool bFinished = false;
 	std::string LoseReasonKey = "RESULT_TANK_LOST";

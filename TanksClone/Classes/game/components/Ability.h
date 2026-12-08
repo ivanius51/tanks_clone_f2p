@@ -3,7 +3,7 @@
 #include <memory>
 #include <string>
 
-#include "cocos2d.h"
+#include "model/base/MathTypes.h"
 
 #include "model/base/ResourceId.h"
 #include "templates/TStoredString.h"
@@ -58,7 +58,7 @@ public:
 	virtual float GetCooldownRemaining() const;
 	virtual std::string GetTitleKey() const = 0;
 	virtual std::string GetIconFrame() const;
-	virtual cocos2d::Color3B GetIconColor() const;
+	virtual model::Color GetIconColor() const;
 
 protected:
 	static double Now();

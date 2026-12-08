@@ -104,7 +104,7 @@ cocos2d::Sprite* Hud::CreateIcon(const std::string& InFrame, const cocos2d::Colo
 
 cocos2d::Node* Hud::CreateAbilityIcon(const Ability& InAbility, const float InSize)
 {
-	return CreateIcon(InAbility.GetIconFrame(), InAbility.GetIconColor(), InSize);
+	return CreateIcon(InAbility.GetIconFrame(), view::cocos::ToCocos3B(InAbility.GetIconColor()), InSize);
 }
 
 // ---------------------------------------------------------------- top bar

@@ -12,7 +12,6 @@
 #include "model/physics/GridPath.h"
 #include "model/base/Random.h"
 #include "templates/TContainers.h"
-#include "ui/CocosConvert.h"
 
 namespace game
 {
@@ -118,7 +117,7 @@ GameObjectState* AiQueries::FindBreakableAhead(const Vehicle& InOwner, const flo
 		{
 			return false;
 		}
-		const bool bMine = InObject->GetType() == EObjectType::Bullet && ObjectCast<Bullet>(InObject.Get())->GetVelocity().isZero();
+		const bool bMine = InObject->GetType() == EObjectType::Bullet && ObjectCast<Bullet>(InObject.Get())->GetVelocity().IsZero();
 		const bool bBlocker = InObject->GetType() == EObjectType::Wall && !InObject->IsPassable();
 		if (!bMine && !bBlocker)
 		{
@@ -242,7 +241,7 @@ Vehicle* AiQueries::FindVisiblePlayer(const Vehicle& InObserver)
 	{
 		return Player;
 	}
-	const float Distance = view::cocos::ToCocos(Player->GetPosition()).distance(view::cocos::ToCocos(InObserver.GetPosition()));
+	const float Distance = Player->GetPosition().DistanceTo(InObserver.GetPosition());
 	return Distance <= Player->GetConcealSightTiles() * TileSize ? Player : nullptr;
 }
 

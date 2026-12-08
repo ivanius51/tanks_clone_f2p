@@ -16,9 +16,9 @@
 #include "services/AudioManager.h"
 #include "services/DisplaySettings.h"
 #include "services/ProfileManager.h"
-#include "ui/CocosConvert.h"
 #include "ui/TileMergeView.h"
 #include "templates/TContainers.h"
+#include "ui/CocosConvert.h"
 #include "ui/RenderOrder.h"
 #include "view/cocos/WallView.h"
 
@@ -184,19 +184,9 @@ float Wall::GetCellSize() const
 	return Body.GetCellSize(GetCollisionRect());
 }
 
-bool Wall::Blocks(const cocos2d::Rect& InRect) const
-{
-	return Blocks(view::cocos::FromCocos(InRect));
-}
-
 bool Wall::Blocks(const model::RectF& InRect) const
 {
 	return EnsureBody() ? GameContext::Get<PhysicsManager>().GetWorld().TestOverlap(PhysicsBody, InRect) : Body.Blocks(GetCollisionRect(), InRect);
-}
-
-bool Wall::SweepHit(const cocos2d::Vec2& InFrom, const cocos2d::Vec2& InTo, const cocos2d::Vec2& InHalf, float& OutFraction) const
-{
-	return SweepHit(view::cocos::FromCocos(InFrom), view::cocos::FromCocos(InTo), view::cocos::FromCocos(InHalf), OutFraction);
 }
 
 bool Wall::SweepHit(const model::Vec2f& InFrom, const model::Vec2f& InTo, const model::Vec2f& InHalf, float& OutFraction) const
@@ -354,11 +344,11 @@ void Wall::OnKilled()
 	}
 	if (GetVisual() && IsExplosive())
 	{
-		const cocos2d::Vec2 Center = view::cocos::ToCocos(GetPosition());
+		const model::Vec2f Center = GetPosition();
 		TArray<Vehicle*> Victims;
 		GameContext::Get<ObjectsFactory>().ForEachObject<Vehicle>([&](Vehicle& InTank)
 			{
-			if (!InTank.IsDestroying() && InTank.GetVisual() && view::cocos::ToCocos(InTank.GetPosition()).distance(Center) <= BlastRadius)
+			if (!InTank.IsDestroying() && InTank.GetVisual() && InTank.GetPosition().DistanceTo(Center) <= BlastRadius)
 			{
 				Victims.PushBack(&InTank);
 			} });

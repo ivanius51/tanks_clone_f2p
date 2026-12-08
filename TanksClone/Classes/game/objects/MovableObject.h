@@ -36,11 +36,10 @@ public:
 
 	void OnCommandReceived(const GameCommand& InCommand) override;
 
-	bool CanMoveTo(const cocos2d::Vec2& InPosition) const;
 	bool CanMoveTo(const model::Vec2f& InPosition) const;
 
 protected:
-	virtual bool IsBlockedByGround(const cocos2d::Vec2& InPosition) const;
+	virtual bool IsBlockedByGround(const model::Vec2f& InPosition) const;
 	virtual void OnMoveStart();
 	virtual void OnMoveEnd();
 	virtual void OnBlocked();

@@ -3,7 +3,7 @@
 #include <string>
 #include <string_view>
 
-#include "cocos2d.h"
+#include "model/base/MathTypes.h"
 
 #include "templates/TContainers.h"
 
@@ -20,7 +20,7 @@ struct TankStateEffect
 {
 	std::string Effect;
 	float Interval = 0.7f;
-	cocos2d::Vec2 Shot;
+	model::Vec2f Shot;
 };
 
 /** How a tank is shown: health share, hits from the sides, a permanent buff, a forced AI tactic and scripted effects. */
@@ -28,7 +28,7 @@ struct TankState
 {
 	std::string Label;
 	float HealthShare = 1.0f;
-	TArray<cocos2d::Vec2> Hits;
+	TArray<model::Vec2f> Hits;
 	std::string Buff;
 	std::string Tactic;
 	TArray<TankStateEffect> Effects;

@@ -14,11 +14,9 @@
 #include "game/objects/Vehicle.h"
 #include "game/objects/Wall.h"
 #include "model/ai/AiTactics.h"
-#include "ui/CocosConvert.h"
 #include "model/base/Random.h"
 #include "templates/TContainers.h"
 #include "model/base/MathTypes.h"
-#include "ui/CocosConvert.h"
 
 namespace game
 {
@@ -351,7 +349,7 @@ void TankAi::React(const float InDelta)
 		GameContext::Get<ObjectsFactory>().ForEachObject<Bullet>([&](Bullet& InBullet)
 			{
 			if (!Threat && !InBullet.IsDestroying() && InBullet.GetTeam() != Owner.GetTeam() && InBullet.GetVisual()
-				&& model::AiTactics::IsThreat(Position, Radius, InBullet.GetPosition(), view::cocos::FromCocos(InBullet.GetVelocity()), Settings.GetDodgeLookahead()))
+				&& model::AiTactics::IsThreat(Position, Radius, InBullet.GetPosition(), InBullet.GetVelocity(), Settings.GetDodgeLookahead()))
 			{
 				Threat = &InBullet;
 			} });
@@ -375,7 +373,7 @@ void TankAi::React(const float InDelta)
 	const std::string Chosen = ReflexTable.Choose(Inputs);
 	if (Chosen == "dodge" && Threat)
 	{
-		const model::Vec2f Away = model::AiTactics::DodgeDirection(Position, Threat->GetPosition(), view::cocos::FromCocos(Threat->GetVelocity()));
+		const model::Vec2f Away = model::AiTactics::DodgeDirection(Position, Threat->GetPosition(), Threat->GetVelocity());
 		ForceCommand(AiQueries::MoveAlongMajorAxis(Away));
 		Tactic = model::AiTactic::Dodge;
 		FakeTurnReturn = ECommandType::Undefined;

@@ -15,7 +15,7 @@ namespace game
 class DataConverter
 {
 public:
-	static cocos2d::Vec2 ValueToVec2(const model::JsonValue& InValue);
+	static model::Vec2f ValueToVec2(const model::JsonValue& InValue);
 	static cocos2d::Color3B ValueToColor3B(const model::JsonValue& InValue);
 
 	static int GetInt(const model::JsonValue::Object& InMap, std::string_view InKey, int InFallback);

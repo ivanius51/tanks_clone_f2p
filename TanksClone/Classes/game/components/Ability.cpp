@@ -20,7 +20,6 @@
 #include "model/base/SimulationClock.h"
 #include "model/ai/RepairPicker.h"
 #include "services/AudioManager.h"
-#include "ui/CocosConvert.h"
 #include "templates/TContainers.h"
 
 namespace game
@@ -54,9 +53,9 @@ std::string Ability::GetIconFrame() const
 	return "icon_shoot";
 }
 
-cocos2d::Color3B Ability::GetIconColor() const
+model::Color Ability::GetIconColor() const
 {
-	return cocos2d::Color3B::WHITE;
+	return model::Color();
 }
 
 namespace
@@ -143,10 +142,10 @@ namespace
 			return Buff ? std::string(Buff->Icon.View()) : Ability::GetIconFrame();
 		}
 
-		cocos2d::Color3B GetIconColor() const override
+		model::Color GetIconColor() const override
 		{
 			const BuffDef* Buff = GameContext::Get<BuffCatalog>().Find(BuffId);
-			return Buff ? view::cocos::ToCocos3B(Buff->IconColor) : cocos2d::Color3B::WHITE;
+			return Buff ? Buff->IconColor : model::Color();
 		}
 
 		std::string GetTitleKey() const override
@@ -408,12 +407,12 @@ namespace
 				return false;
 			}
 			// No second mine on top of an earlier one: the layer waits until it has driven on.
-			const cocos2d::Vec2 Behind = view::cocos::ToCocos(InOwner.GetPosition() - InOwner.GetDirection() * (TileSize * 0.21f));
+			const model::Vec2f Behind = InOwner.GetPosition() - InOwner.GetDirection() * (TileSize * 0.21f);
 			bool bCrowded = false;
 			GameContext::Get<ObjectsFactory>().ForEachObject<Bullet>([&](Bullet& InBullet)
 				{
-				bCrowded = bCrowded || (!InBullet.IsDestroying() && InBullet.GetVelocity().isZero()
-					&& view::cocos::ToCocos(InBullet.GetPosition()).distance(Behind) < MineSpacing); });
+				bCrowded = bCrowded || (!InBullet.IsDestroying() && InBullet.GetVelocity().IsZero()
+					&& InBullet.GetPosition().DistanceTo(Behind) < MineSpacing); });
 			return !bCrowded && InOwner.FireExtra(Mine);
 		}
 

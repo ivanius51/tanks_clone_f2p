@@ -5,14 +5,12 @@
 
 #include "core/GameConstants.h"
 #include "core/GameContext.h"
-#include "view/cocos/fx/Effects.h"
 #include "game/level/EnemyCatalog.h"
 #include "game/objects/Vehicle.h"
 #include "game/ObjectsFactory.h"
 #include "model/base/Log.h"
 #include "model/base/Random.h"
 #include "templates/TContainers.h"
-#include "ui/CocosConvert.h"
 
 namespace game
 {
@@ -47,8 +45,8 @@ EnemySpawner::~EnemySpawner()
 	}
 }
 
-EnemySpawner::EnemySpawner(cocos2d::Node* const InWorld, const cocos2d::Rect& InBounds, const LevelData& InLevel,
-	const TMap<char, TArray<cocos2d::Vec2>>& InPoints)
+EnemySpawner::EnemySpawner(const ports::FViewLayer InWorld, const model::RectF& InBounds, const LevelData& InLevel,
+	const TMap<char, TArray<model::Vec2f>>& InPoints)
 	: World(InWorld)
 	, Bounds(InBounds)
 	, Level(InLevel)
@@ -170,7 +168,7 @@ void EnemySpawner::TrySpawnNext()
 	const char CurrentSpawner = Queue.Back();
 
 	const auto& Pool = GetPool(CurrentSpawner);
-	const TArray<cocos2d::Vec2>* const SpawnerPoints = Points.Find(CurrentSpawner);
+	const TArray<model::Vec2f>* const SpawnerPoints = Points.Find(CurrentSpawner);
 	if (Pool.IsEmpty() || !SpawnerPoints)
 	{
 		model::Log::Error("EnemySpawner: spawner %c has nothing to send, skipped", CurrentSpawner);
@@ -179,7 +177,7 @@ void EnemySpawner::TrySpawnNext()
 	}
 
 	// Try the spawner's points in random order and take the first one that is free.
-	TArray<cocos2d::Vec2> CurrentPoints = *SpawnerPoints;
+	TArray<model::Vec2f> CurrentPoints = *SpawnerPoints;
 	Shuffle(CurrentPoints);
 	for (const auto& Point : CurrentPoints)
 	{
@@ -193,19 +191,19 @@ void EnemySpawner::TrySpawnNext()
 		Timer = 0.0f;
 		++Pending;
 		Reserved.PushBack(Point);
-		view::cocos::effects::SpawnFlash(World, Point);
+		GameContext::Get<ObjectsFactory>().PlaySpawnFlash(World, Point);
 		SpawnHandles.PushBack(GameContext::Get<model::Scheduler>().After(FlashDuration, [this, Point, EnemyId, CurrentSpawner]()
 			{ FinishSpawn(Point, EnemyId, CurrentSpawner); }));
 		return;
 	}
 }
 
-bool EnemySpawner::IsReserved(const cocos2d::Vec2& InPoint) const
+bool EnemySpawner::IsReserved(const model::Vec2f& InPoint) const
 {
 	return std::find(Reserved.begin(), Reserved.end(), InPoint) != Reserved.end();
 }
 
-void EnemySpawner::FinishSpawn(const cocos2d::Vec2& InPoint, std::string_view InEnemyId, const char InSpawner)
+void EnemySpawner::FinishSpawn(const model::Vec2f& InPoint, std::string_view InEnemyId, const char InSpawner)
 {
 	--Pending;
 	Reserved.Erase(std::remove(Reserved.begin(), Reserved.end(), InPoint), Reserved.end());
@@ -241,10 +239,10 @@ int EnemySpawner::CountAliveEnemies() const
 	return CurrentCount;
 }
 
-bool EnemySpawner::IsFree(const cocos2d::Vec2& InPoint) const
+bool EnemySpawner::IsFree(const model::Vec2f& InPoint) const
 {
 	const float Side = TileSize - 2 * FreeAreaMargin;
-	const model::RectF Area(InPoint.x - Side / 2, InPoint.y - Side / 2, Side, Side);
+	const model::RectF Area(InPoint.X - Side / 2, InPoint.Y - Side / 2, Side, Side);
 	return !GameContext::Get<ObjectsFactory>().FindObjectIf<PhysicsObject>([&Area](PhysicsObject& InObject)
 		{ 
 			return !InObject.IsPassable() && InObject.GetVisual()
@@ -252,7 +250,7 @@ bool EnemySpawner::IsFree(const cocos2d::Vec2& InPoint) const
 		});
 }
 
-void EnemySpawner::SpawnAt(const cocos2d::Vec2& InPoint, std::string_view InEnemyId)
+void EnemySpawner::SpawnAt(const model::Vec2f& InPoint, std::string_view InEnemyId)
 {
 	const EnemyDef* Enemy = GameContext::Get<EnemyCatalog>().Find(InEnemyId);
 	if (!Enemy)
@@ -261,7 +259,7 @@ void EnemySpawner::SpawnAt(const cocos2d::Vec2& InPoint, std::string_view InEnem
 	}
 
 	model::JsonValue::Object Overrides;
-	Overrides.InsertOrAssign("position", model::JsonValue(model::Vec2f{ InPoint.x, InPoint.y }));
+	Overrides.InsertOrAssign("position", model::JsonValue(model::Vec2f{ InPoint.X, InPoint.Y }));
 
 	auto CurrentTank = GameContext::Get<ObjectsFactory>().CreateFromConfig<Vehicle>(Enemy->ConfigId.View(), World, Overrides);
 	if (!CurrentTank)
@@ -270,7 +268,7 @@ void EnemySpawner::SpawnAt(const cocos2d::Vec2& InPoint, std::string_view InEnem
 	}
 
 	++Spawned;
-	CurrentTank->SetBounds(view::cocos::FromCocos(Bounds));
+	CurrentTank->SetBounds(Bounds);
 	CurrentTank->TurnTo(DownDegrees); // enemies come from the top
 	if (OnSpawned)
 	{

@@ -41,9 +41,7 @@ public:
 	void BindView(cocos2d::Node* InNode);
 	cocos2d::Node* GetViewNode() const;
 
-	bool Blocks(const cocos2d::Rect& InRect) const;
 	bool Blocks(const model::RectF& InRect) const override;
-    bool SweepHit(const cocos2d::Vec2& InFrom, const cocos2d::Vec2& InTo, const cocos2d::Vec2& InHalf, float& OutFraction) const;
 	bool SweepHit(const model::Vec2f& InFrom, const model::Vec2f& InTo, const model::Vec2f& InHalf, float& OutFraction) const override;
 
 	int Chip(const model::RectF& InArea, model::HitSide InSide, float InDepth, int InDamage, bool bInBreaksStone);

@@ -25,6 +25,8 @@ public:
 	/** Set once, before the first object; it must outlive the factory. */
 	void SetViewFactory(ports::IViewFactory& InViews) { Views = &InViews; }
 
+	void PlaySpawnFlash(const ports::FViewLayer InLayer, const model::Vec2f& InPosition) const { Views->PlaySpawnFlash(InLayer, InPosition); }
+
 	/** Releases the pooled objects and views; call when a level ends. */
 	void ClearPool();
 

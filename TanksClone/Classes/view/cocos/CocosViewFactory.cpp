@@ -5,7 +5,9 @@
 #include "game/objects/GameObject.h"
 #include "game/objects/Vehicle.h"
 #include "game/objects/Wall.h"
+#include "ui/CocosConvert.h"
 #include "view/cocos/CocosObjectVisual.h"
+#include "view/cocos/fx/Effects.h"
 #include "view/cocos/HeadlessVisuals.h"
 #include "view/cocos/NodeFactory.h"
 
@@ -102,6 +104,11 @@ ports::FViewLayer CocosViewFactory::FindLayerOf(const GameObjectState& InObject)
 {
 	cocos2d::Node* const Node = FindNode(InObject);
 	return ports::FViewLayer(Node ? Node->getParent() : nullptr);
+}
+
+void CocosViewFactory::PlaySpawnFlash(const ports::FViewLayer InLayer, const model::Vec2f& InPosition)
+{
+	effects::SpawnFlash(static_cast<cocos2d::Node*>(InLayer.Native), ToCocos(InPosition));
 }
 
 void CocosViewFactory::ClearPool()

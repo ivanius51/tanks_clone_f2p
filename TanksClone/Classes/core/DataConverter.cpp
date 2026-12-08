@@ -3,16 +3,16 @@
 namespace game
 {
 
-cocos2d::Vec2 DataConverter::ValueToVec2(const model::JsonValue& InValue)
+model::Vec2f DataConverter::ValueToVec2(const model::JsonValue& InValue)
 {
-	cocos2d::Vec2 Result;
+	model::Vec2f Result;
 	if (InValue.IsArray())
 	{
 		const model::JsonValue::Array& ValueVec = InValue.GetArray();
 		if (ValueVec.Size() > 1)
 		{
-			Result.x = ValueVec[0].AsFloat();
-			Result.y = ValueVec[1].AsFloat();
+			Result.X = ValueVec[0].AsFloat();
+			Result.Y = ValueVec[1].AsFloat();
 		}
 	}
 	return Result;

@@ -8,7 +8,6 @@
 #include "game/ObjectsFactory.h"
 #include "game/PhysicsManager.h"
 #include "model/physics/Collision.h"
-#include "ui/CocosConvert.h"
 #include "model/base/MathTypes.h"
 
 namespace game
@@ -49,7 +48,7 @@ bool PhysicsObject::HasBounds() const
 
 model::RectF PhysicsObject::GetCollisionRect() const
 {
-	return GetVisual() ? GetCollisionRectAt(view::cocos::FromCocos(view::cocos::ToCocos(GetPosition()))) : model::RectF();
+	return GetVisual() ? GetCollisionRectAt(GetPosition()) : model::RectF();
 }
 
 model::RectF PhysicsObject::GetCollisionRectAt(const model::Vec2f& InPosition) const

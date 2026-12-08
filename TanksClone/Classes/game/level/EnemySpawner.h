@@ -4,7 +4,8 @@
 #include <string>
 #include <string_view>
 
-#include "cocos2d.h"
+#include "model/base/MathTypes.h"
+#include "ports/IViewFactory.h"
 
 #include "game/level/LevelLoader.h"
 #include "model/base/Scheduler.h"
@@ -24,8 +25,8 @@ class EnemySpawner
 {
 public:
 	~EnemySpawner();
-	EnemySpawner(cocos2d::Node* InWorld, const cocos2d::Rect& InBounds, const LevelData& InLevel,
-		const TMap<char, TArray<cocos2d::Vec2>>& InPoints);
+	EnemySpawner(ports::FViewLayer InWorld, const model::RectF& InBounds, const LevelData& InLevel,
+		const TMap<char, TArray<model::Vec2f>>& InPoints);
 
 	void Update(float InDelta);
 
@@ -49,24 +50,24 @@ private:
 	};
 
 	int CountAliveEnemies() const;
-	bool IsFree(const cocos2d::Vec2& InPoint) const;
-	bool IsReserved(const cocos2d::Vec2& InPoint) const;
-	void FinishSpawn(const cocos2d::Vec2& InPoint, std::string_view InEnemyId, char InSpawner);
+	bool IsFree(const model::Vec2f& InPoint) const;
+	bool IsReserved(const model::Vec2f& InPoint) const;
+	void FinishSpawn(const model::Vec2f& InPoint, std::string_view InEnemyId, char InSpawner);
 	void StartWave();
 	void TrySpawnNext();
-	void SpawnAt(const cocos2d::Vec2& InPoint, std::string_view InEnemyId);
+	void SpawnAt(const model::Vec2f& InPoint, std::string_view InEnemyId);
 	const TArray<std::string>& GetPool(char InSpawner);
 
-	cocos2d::Node* World;
-	cocos2d::Rect Bounds;
+	ports::FViewLayer World;
+	model::RectF Bounds;
 	LevelData Level;
-	TMap<char, TArray<cocos2d::Vec2>> Points;
+	TMap<char, TArray<model::Vec2f>> Points;
 	TMap<char, TArray<std::string>> Pools;
 
 	State CurrentState = State::Delay;
 	size_t WaveIndex = 0;
 	TArray<char> Queue;
-	TArray<cocos2d::Vec2> Reserved;
+	TArray<model::Vec2f> Reserved;
 	int Spawned = 0;
 	int Pending = 0;
 	TArray<model::FScheduleHandle> SpawnHandles;

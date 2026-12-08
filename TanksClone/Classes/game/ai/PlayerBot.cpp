@@ -14,7 +14,6 @@
 #include "game/ObjectsFactory.h"
 #include "game/objects/Bullet.h"
 #include "model/ai/AiTactics.h"
-#include "ui/CocosConvert.h"
 #include "game/objects/Pickup.h"
 #include "game/objects/Vehicle.h"
 #include "game/objects/Wall.h"
@@ -234,10 +233,10 @@ void PlayerBot::UpdateSituation(const Vehicle& InPlayer, const float InDelta)
 	GameContext::Get<ObjectsFactory>().ForEachObject<Bullet>([&](Bullet& InBullet)
 		{
 		if (!bThreat && !InBullet.IsDestroying() && InBullet.GetTeam() != InPlayer.GetTeam() && InBullet.GetVisual()
-			&& model::AiTactics::IsThreat(Position, Radius, InBullet.GetPosition(), view::cocos::FromCocos(InBullet.GetVelocity()), ThreatLookahead))
+			&& model::AiTactics::IsThreat(Position, Radius, InBullet.GetPosition(), InBullet.GetVelocity(), ThreatLookahead))
 		{
 			bThreat = true;
-			Now.DodgeAway = model::AiTactics::DodgeDirection(Position, InBullet.GetPosition(), view::cocos::FromCocos(InBullet.GetVelocity()));
+			Now.DodgeAway = model::AiTactics::DodgeDirection(Position, InBullet.GetPosition(), InBullet.GetVelocity());
 		} });
 	Now.Threat = bThreat ? 1.0f : 0.0f;
 	if (LastHealth >= 0 && InPlayer.GetHealth() < LastHealth && InPlayer.GetMaxHealth() > 0)

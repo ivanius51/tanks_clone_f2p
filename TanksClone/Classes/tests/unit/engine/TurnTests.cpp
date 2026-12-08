@@ -786,11 +786,11 @@ void ApplyAttachment(const model::Attachment&, model::AttachmentSet::EChange) ov
 						InContext.Expect(Bearer->HasFrontalShield(), "the config gives it a frontal shield");
 						const model::Vec2f Ahead = Bearer->GetDirection();
 						const int StartHealth = Bearer->GetHealth();
-						Bearer->ApplyDamageFrom(2, ETeam::Player, cocos2d::Vec2(-Ahead.X, -Ahead.Y));
+						Bearer->ApplyDamageFrom(2, ETeam::Player, model::Vec2f(-Ahead.X, -Ahead.Y));
 						InContext.Expect(Bearer->GetHealth() == StartHealth, "a shot at the front does nothing");
-						Bearer->ApplyDamageFrom(1, ETeam::Player, cocos2d::Vec2(-Ahead.Y, Ahead.X));
+						Bearer->ApplyDamageFrom(1, ETeam::Player, model::Vec2f(-Ahead.Y, Ahead.X));
 						InContext.Expect(Bearer->GetHealth() == StartHealth - 1, "a shot at the side hurts as usual");
-						Bearer->ApplyDamageFrom(1, ETeam::Player, cocos2d::Vec2(Ahead.X, Ahead.Y));
+						Bearer->ApplyDamageFrom(1, ETeam::Player, model::Vec2f(Ahead.X, Ahead.Y));
 						InContext.Expect(Bearer->GetHealth() == StartHealth - 3, "a shot at the back hurts twice as much"); });
 
 	

@@ -3,6 +3,7 @@
 #include "core/ObjectEnums.h"
 #include "game/objects/GameObjectFwd.h"
 #include "model/base/JsonValue.h"
+#include "model/base/MathTypes.h"
 
 namespace game::ports
 {
@@ -30,6 +31,8 @@ public:
 	virtual void Release(const GameObjectState& InObject, bool bInReusable) = 0;
 	/** The layer the object's view lies in; empty once the view is gone. */
 	virtual FViewLayer FindLayerOf(const GameObjectState& InObject) const = 0;
+	/** The marker that flashes where an enemy is about to appear. */
+	virtual void PlaySpawnFlash(FViewLayer InLayer, const model::Vec2f& InPosition) = 0;
 	/** Drops the views kept for reuse. */
 	virtual void ClearPool() = 0;
 };

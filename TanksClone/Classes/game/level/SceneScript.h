@@ -3,7 +3,7 @@
 #include <map>
 #include <string>
 
-#include "cocos2d.h"
+#include "model/base/MathTypes.h"
 
 #include "model/render/ScriptCamera.h"
 #include "model/base/ScriptPlayer.h"
@@ -59,7 +59,7 @@ public:
 
 private:
 	Vehicle* FindActor(std::string_view InActor) const;
-	void SteerTowards(Vehicle& InActor, const cocos2d::Vec2& InPoint, bool bInMove);
+	void SteerTowards(Vehicle& InActor, const model::Vec2f& InPoint, bool bInMove);
 	void ReleaseActors();
 
 	float CellToWorldY(float InRow) const;

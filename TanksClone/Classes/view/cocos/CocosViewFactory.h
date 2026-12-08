@@ -20,6 +20,7 @@ public:
 	bool Attach(GameObjectState& InObject, EObjectType InType, const model::JsonValue::Object& InData, ports::FViewLayer InLayer) override;
 	void Release(const GameObjectState& InObject, bool bInReusable) override;
 	ports::FViewLayer FindLayerOf(const GameObjectState& InObject) const override;
+	void PlaySpawnFlash(ports::FViewLayer InLayer, const model::Vec2f& InPosition) override;
 	void ClearPool() override;
 
 	/** The node that draws InObject; null once its visual is gone. For view code and tests only. */

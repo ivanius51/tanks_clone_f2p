@@ -122,13 +122,13 @@ public:
 	void SetOnPhaseCallback(const TFunction<void(Vehicle&, const TankPhaseDef&)>& InCallback);
 
 	void ApplyDamage(int InDamage, ETeam InSource) override;
-	void ApplyDamageFrom(int InDamage, ETeam InSource, const cocos2d::Vec2& InShotDirection);
+	void ApplyDamageFrom(int InDamage, ETeam InSource, const model::Vec2f& InShotDirection);
 	bool HasFrontalShield() const;
 	void OnCommandReceived(const GameCommand& InCommand) override;
 
 protected:
 	void Update(float InDelta) override;
-	bool IsBlockedByGround(const cocos2d::Vec2& InPosition) const override;
+	bool IsBlockedByGround(const model::Vec2f& InPosition) const override;
 	void OnBlocked() override;
 	void OnTurnFinished() override;
 	bool SpawnVolley(const WeaponDef& InWeapon);

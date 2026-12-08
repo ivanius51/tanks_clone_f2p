@@ -28,9 +28,9 @@ namespace
 		return GameContext::Get<ConfigReader>().GetConfig(config_refs::ResolveId(ids::configs::TankStates));
 	}
 
-	cocos2d::Vec2 ReadVec(const model::IConfigNode& InNode)
+	model::Vec2f ReadVec(const model::IConfigNode& InNode)
 	{
-		return cocos2d::Vec2(static_cast<float>(InNode.GetItem(0)->ReadNumber().value_or(0.0)), static_cast<float>(InNode.GetItem(1)->ReadNumber().value_or(0.0)));
+		return model::Vec2f(static_cast<float>(InNode.GetItem(0)->ReadNumber().value_or(0.0)), static_cast<float>(InNode.GetItem(1)->ReadNumber().value_or(0.0)));
 	}
 
 	model::AiTactic FindTactic(const std::string& InName)
@@ -57,7 +57,7 @@ namespace
 			{
 				if (Guard && !Guard->IsDestroying())
 				{
-					const model::Vec2f Shot(InEffect.Shot.x, InEffect.Shot.y);
+					const model::Vec2f Shot(InEffect.Shot.X, InEffect.Shot.Y);
 					Guard->PlayEffect(InEffect.Effect, Guard->GetPosition() - Shot * (TileSize * 0.5f), Shot);
 				}
 			});
@@ -129,7 +129,7 @@ TankState TankStateScript::ForHealthShare(const float InHealthShare)
 
 void TankStateScript::Apply(Vehicle& InTank, const TankState& InState)
 {
-	for (const cocos2d::Vec2& Direction : InState.Hits)
+	for (const model::Vec2f& Direction : InState.Hits)
 	{
 		InTank.ApplyDamageFrom(HitDamage, ETeam::Player, Direction);
 	}

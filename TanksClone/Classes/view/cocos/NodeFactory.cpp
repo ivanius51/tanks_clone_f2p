@@ -1,4 +1,6 @@
 #include "view/cocos/NodeFactory.h"
+
+#include "ui/CocosConvert.h"
 #include "view/cocos/HeadlessVisuals.h"
 
 #include <algorithm>
@@ -70,7 +72,7 @@ namespace
 		{
 			return false;
 		}
-		InNode->setPosition(DataConverter::ValueToVec2(InData));
+		InNode->setPosition(ToCocos(DataConverter::ValueToVec2(InData)));
 		return true;
 	}
 
@@ -82,7 +84,7 @@ namespace
 			return false;
 		}
 
-		const cocos2d::Vec2 Fraction = DataConverter::ValueToVec2(InData);
+		const cocos2d::Vec2 Fraction = ToCocos(DataConverter::ValueToVec2(InData));
 		const cocos2d::Size VisibleSize = cocos2d::Director::getInstance()->getVisibleSize();
 		const cocos2d::Vec2 CurrentOrigin = cocos2d::Director::getInstance()->getVisibleOrigin();
 		InNode->setPosition(CurrentOrigin.x + VisibleSize.width * Fraction.x, CurrentOrigin.y + VisibleSize.height * Fraction.y);
@@ -97,7 +99,7 @@ namespace
 			{
 				return false;
 			}
-			const cocos2d::Vec2 Scale = DataConverter::ValueToVec2(InData);
+			const cocos2d::Vec2 Scale = ToCocos(DataConverter::ValueToVec2(InData));
 			InNode->setScaleX(Scale.x);
 			InNode->setScaleY(Scale.y);
 			return true;

@@ -28,6 +28,7 @@ struct Vec2f
 	constexpr float Cross(const Vec2f& InOther) const { return X*InOther.Y - Y*InOther.X; }
 	constexpr float Dot(const Vec2f& InOther) const { return X * InOther.X + Y * InOther.Y; }
 	constexpr float LengthSquared() const { return Dot(*this); }
+	constexpr bool IsZero() const { return X == 0.0f && Y == 0.0f; }
 	float Length() const { return std::sqrt(LengthSquared()); }
 	float DistanceTo(const Vec2f& InOther) const { return (*this - InOther).Length(); }
 
@@ -42,6 +43,10 @@ struct Vec2f
 		return std::fabs(X - InOther.X) <= InTolerance && std::fabs(Y - InOther.Y) <= InTolerance;
 	}
 };
+
+constexpr float DegreesInHalfTurn = 180.0f;
+constexpr float ToRadians(const float InDegrees) { return InDegrees * (3.14159265358979323846f / DegreesInHalfTurn); }
+constexpr float ToDegrees(const float InRadians) { return InRadians * (DegreesInHalfTurn / 3.14159265358979323846f); }
 
 constexpr Vec2f operator*(const float InScale, const Vec2f& InVector)
 {

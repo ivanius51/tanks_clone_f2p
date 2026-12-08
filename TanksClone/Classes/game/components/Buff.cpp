@@ -3,7 +3,6 @@
 #include <algorithm>
 
 #include "model/base/Log.h"
-#include "ui/CocosConvert.h"
 
 #include "core/ConfigReader.h"
 #include "core/GameContext.h"
