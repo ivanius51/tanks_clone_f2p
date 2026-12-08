@@ -59,6 +59,9 @@ private:
 	void Rebuild();
 	void RebuildNow();
 	void BuildPicture();
+	/** The largest zoom up to 100% at which the whole picture is seen. */
+	void FitZoom();
+	void StepZoom(int InDirection);
 	cocos2d::Rect GetViewportArea() const;
 	void BuildTree();
 	void AppendRows(const std::string& InFile, int InDepth, const TArray<std::string>& InChain);
@@ -86,7 +89,11 @@ private:
 	TArray<viewmodel::ViewDef> Views;
 	int ViewIndex = -1;
 	int RootIndex = 0;
-	int Zoom = 1;
+	float Zoom = 1.0f;
+	/** The next picture is zoomed to fit. */
+	bool bFitZoom = true;
+	/** The section of a tabbed menu being shown. */
+	std::string MenuSection;
 	int TreeScroll = 0;
 	std::string ActiveFile;
 	TArray<std::string> ActiveChain;

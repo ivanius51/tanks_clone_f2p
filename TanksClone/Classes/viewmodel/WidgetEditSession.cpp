@@ -137,6 +137,9 @@ bool WidgetEditSession::IsApplicable(const EditProperty InProperty) const
 		case EditProperty::FontSize: return Part == WidgetPart::Label;
 		case EditProperty::Radius: return Part == WidgetPart::Rect;
 		case EditProperty::BorderWidth: return Part == WidgetPart::Rect || Part == WidgetPart::Ring;
+		// rows, columns and grids place their parts themselves: an anchor there does nothing
+		case EditProperty::AnchorX:
+		case EditProperty::AnchorY: return Def.Rules.Kind == model::LayoutKind::Anchor;
 		default: return true;
 	}
 }

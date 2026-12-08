@@ -1,0 +1,8 @@
+{
+	"title": "Options: description panel",
+	"root": "settings_desc",
+	"texts": {
+		"name": "Art style",
+		"info": "How the tanks and walls are drawn."
+	}
+}

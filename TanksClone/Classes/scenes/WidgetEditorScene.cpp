@@ -42,8 +42,14 @@ namespace
 	constexpr int PickerRows = 24;
 	constexpr float PickerTitleHeight = 28.0f;
 	constexpr float TreeIndent = 12.0f;
-	constexpr int MaxZoom = 4;
+	constexpr float ZoomLevels[] = { 0.25f, 0.33f, 0.5f, 0.67f, 0.8f, 1.0f, 1.5f, 2.0f, 3.0f, 4.0f };
+	/** A picture that fits keeps this much of the viewport free around it. */
+	constexpr float FitShare = 0.95f;
 	constexpr int MaxNesting = 8;
+	// the section tabs of a menu, sized as the settings screen has them
+	constexpr float TabWidth = 150.0f;
+	constexpr float TabHeight = 40.0f;
+	constexpr float TabFontSize = 18.0f;
 	constexpr int WheelRows = 3;
 
 	std::string Short(const float InValue)
@@ -129,6 +135,11 @@ bool WidgetEditorScene::init()
 	Mouse->onMouseScroll = [this](cocos2d::Event* const InEvent)
 	{
 		const auto* const Scroll = static_cast<cocos2d::EventMouse*>(InEvent);
+		if (!PickerNode && ViewIndex >= 0 && GetViewportArea().containsPoint(cocos2d::Vec2(Scroll->getCursorX(), Scroll->getCursorY())))
+		{
+			StepZoom(Scroll->getScrollY() > 0 ? -1 : 1);
+			return;
+		}
 		if (PickerNode)
 		{
 			const int Most = std::max(0, static_cast<int>(PickerEntries.Size()) - PickerRows);
@@ -226,6 +237,8 @@ void WidgetEditorScene::OpenView(const int InIndex)
 	ActiveFile = Root;
 	ActiveChain.Clear();
 	TreeScroll = 0;
+	MenuSection.clear();
+	bFitZoom = true;
 	GetActive().Select(viewmodel::WidgetEditSession::WidgetSelected);
 	Rebuild();
 }
@@ -357,7 +370,6 @@ void WidgetEditorScene::BuildPicture()
 	{
 		return;
 	}
-	Picture->setScale(static_cast<float>(Zoom));
 	const cocos2d::Rect Area = GetViewportArea();
 	Picture->setPosition(Area.getMidX(), Area.getMidY());
 	Viewport = cocos2d::ClippingRectangleNode::create(Area);
@@ -366,6 +378,40 @@ void WidgetEditorScene::BuildPicture()
 	Selection = cocos2d::DrawNode::create();
 	Viewport->addChild(Selection, 3);
 	ApplySamples();
+	if (bFitZoom)
+	{
+		bFitZoom = false;
+		FitZoom();
+	}
+	Picture->setScale(Zoom);
+}
+
+void WidgetEditorScene::FitZoom()
+{
+	const cocos2d::Size Content = Picture->getContentSize();
+	const cocos2d::Size Room = GetViewportArea().size * FitShare;
+	Zoom = 1.0f;
+	// never enlarged: only pictures bigger than the viewport are zoomed out
+	for (int Level = static_cast<int>(std::size(ZoomLevels)) - 1; Level >= 0; --Level)
+	{
+		if (Content.width * Zoom <= Room.width && Content.height * Zoom <= Room.height)
+		{
+			return;
+		}
+		Zoom = std::min(Zoom, ZoomLevels[Level]);
+	}
+}
+
+void WidgetEditorScene::StepZoom(const int InDirection)
+{
+	const int Count = static_cast<int>(std::size(ZoomLevels));
+	int Level = 0;
+	while (Level < Count - 1 && ZoomLevels[Level] < Zoom - 0.01f)
+	{
+		++Level;
+	}
+	Zoom = ZoomLevels[std::clamp(Level + InDirection, 0, Count - 1)];
+	Rebuild();
 }
 
 cocos2d::Rect WidgetEditorScene::GetViewportArea() const
@@ -392,6 +438,39 @@ void WidgetEditorScene::ApplyMenu(const viewmodel::MenuDef& InMenu)
 		return;
 	}
 	const cocos2d::Size Size = widgets::GetMenuButtonSize(InMenu, *Picture);
+	// A menu with sections shows one at a time, with tabs, as the settings screen does; the selected button's wins.
+	TArray<std::string> Sections;
+	for (const viewmodel::MenuItemDef& Item : InMenu.Items)
+	{
+		if (!Item.Section.empty() && std::find(Sections.begin(), Sections.end(), Item.Section) == Sections.end())
+		{
+			Sections.PushBack(Item.Section);
+		}
+	}
+	if (ActiveMenu->HasSelection() && !InMenu.Items[static_cast<size_t>(ActiveMenu->GetSelected())].Section.empty())
+	{
+		MenuSection = InMenu.Items[static_cast<size_t>(ActiveMenu->GetSelected())].Section;
+	}
+	if (!Sections.IsEmpty() && std::find(Sections.begin(), Sections.end(), MenuSection) == Sections.end())
+	{
+		MenuSection = Sections.Front();
+	}
+	LayoutWidget* const Tabs = Sections.IsEmpty() ? nullptr : Picture->FindWidget("tabs");
+	LayoutWidget* const Footer = Sections.IsEmpty() ? nullptr : Picture->FindWidget("footer");
+	for (size_t Index = 0; Tabs && Index < Sections.Size(); ++Index)
+	{
+		const std::string Section = Sections[Index];
+		auto* const Tab = widgets::Button::create(GameContext::Get<StringsManager>().GetString(Section), widgets::ScaleUi(cocos2d::Size(TabWidth, TabHeight)), [this, Section]()
+			{
+				MenuSection = Section;
+				ActiveMenu->Select(viewmodel::MenuEditSession::NoneSelected);
+				Rebuild();
+			});
+		Tab->SetStyle("tab");
+		Tab->SetFontSize(TabFontSize);
+		Tab->SetActive(Section == MenuSection);
+		Tabs->AppendNode(Tab);
+	}
 	for (const MenuEntry& Entry : ResolveMenuEntries(InMenu, MenuBindings(), true))
 	{
 		std::string Caption = Entry.Caption;
@@ -403,13 +482,17 @@ void WidgetEditorScene::ApplyMenu(const viewmodel::MenuDef& InMenu)
 		{
 			Caption += "  [if " + Entry.Item->When + "]";
 		}
+		if (!Entry.Item->Section.empty() && Entry.Item->Section != MenuSection)
+		{
+			continue;
+		}
 		const int Index = static_cast<int>(Entry.Item - InMenu.Items.GetData());
 		auto* const Button = widgets::Button::create(Caption, Size, [this, Index]()
 			{ ActiveMenu->Select(Index); Rebuild(); });
 		Button->SetControl(widgets::Button::ControlFromKind(Entry.Item->Kind), Entry.bChecked);
 		MenuButtons.Resize(InMenu.Items.Size(), nullptr);
 		MenuButtons[static_cast<size_t>(Index)] = Button;
-		Container->AppendNode(Button);
+		(Footer && Entry.Item->Section.empty() ? Footer : Container)->AppendNode(Button);
 	}
 }
 
@@ -531,8 +614,12 @@ void WidgetEditorScene::BuildTopBar()
 	AddButton("Redo", 62.0f, [this, bMenuMode]()
 		{ bMenuMode ? ActiveMenu->Redo() : GetActive().Redo(); Rebuild(); })
 		->SetEnabled(bMenuMode ? ActiveMenu->CanRedo() : GetActive().CanRedo());
-	AddButton("Zoom " + std::to_string(Zoom) + "x", 80.0f, [this]()
-		{ Zoom = Zoom % MaxZoom + 1; Rebuild(); });
+	AddButton("-", StepButtonWidth, [this]()
+		{ StepZoom(-1); });
+	AddButton(std::to_string(static_cast<int>(std::lround(Zoom * 100.0f))) + "%", 56.0f, [this]()
+		{ bFitZoom = true; Rebuild(); });
+	AddButton("+", StepButtonWidth, [this]()
+		{ StepZoom(1); });
 	AddButton("Save", 64.0f, [this]()
 		{ Save(); });
 	AddButton("Views", 64.0f, [this]()
@@ -832,6 +919,13 @@ void WidgetEditorScene::BuildSidePanel()
 		Button->setPosition(InX + InWidth / 2, InY);
 		SidePanel->addChild(Button);
 	};
+	if (Active.GetSelected() != viewmodel::WidgetEditSession::WidgetSelected && Active.GetDef().Rules.Kind != model::LayoutKind::Anchor)
+	{
+		auto* const Placed = widgets::CreateLabel("placed by its panel's layout; offset nudges", 12.0f);
+		Placed->setAnchorPoint(cocos2d::Vec2(0.0f, 0.5f));
+		Placed->setPosition(Left, Y - RowHeight * 0.7f);
+		SidePanel->addChild(Placed);
+	}
 	auto* const Name = widgets::CreateLabel(ActiveFile + ": " + Active.GetSelectedName(), 14.0f);
 	Name->setAnchorPoint(cocos2d::Vec2(0.0f, 0.5f));
 	Name->setPosition(Left, Y);

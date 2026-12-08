@@ -588,6 +588,19 @@ namespace
 			}
 			return;
 		}
+		if (InPart == "widget-zoom")
+		{
+			for (const char* const View : { "settings", "upgrade_blueprint" })
+			{
+				GShow.Shots.PushBack({ [View]()
+					{
+						auto* const Editor = view::cocos::WidgetEditorScene::create();
+						Editor->ShowView(View);
+						cocos2d::Director::getInstance()->replaceScene(Editor);
+					}, 1.0f, std::string("zoom_") + View + ".png" });
+			}
+			return;
+		}
 		if (InPart == "widget-select")
 		{
 			GShow.Shots.PushBack({ []()
