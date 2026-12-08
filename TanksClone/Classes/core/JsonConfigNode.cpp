@@ -1,6 +1,5 @@
 #include "core/JsonConfigNode.h"
 
-#include "cocos2d.h"
 #include "model/base/Log.h"
 #include "templates/TContainers.h"
 

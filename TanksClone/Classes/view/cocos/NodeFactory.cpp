@@ -1,5 +1,6 @@
 #include "view/cocos/NodeFactory.h"
 
+#include "view/cocos/ConfigColor.h"
 #include "ui/CocosConvert.h"
 #include "view/cocos/HeadlessVisuals.h"
 
@@ -138,7 +139,7 @@ namespace
 		{
 			return false;
 		}
-		InNode->setColor(DataConverter::ValueToColor3B(InData));
+		InNode->setColor(ToColor3B(InData));
 		return true;
 	}
 

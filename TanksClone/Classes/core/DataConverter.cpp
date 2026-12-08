@@ -18,22 +18,6 @@ model::Vec2f DataConverter::ValueToVec2(const model::JsonValue& InValue)
 	return Result;
 }
 
-cocos2d::Color3B DataConverter::ValueToColor3B(const model::JsonValue& InValue)
-{
-	cocos2d::Color3B Result;
-	if (InValue.IsArray())
-	{
-		const model::JsonValue::Array& ValueVec = InValue.GetArray();
-		if (ValueVec.Size() > 2)
-		{
-			Result.r = static_cast<GLubyte>(ValueVec[0].AsInt());
-			Result.g = static_cast<GLubyte>(ValueVec[1].AsInt());
-			Result.b = static_cast<GLubyte>(ValueVec[2].AsInt());
-		}
-	}
-	return Result;
-}
-
 int DataConverter::GetInt(const model::JsonValue::Object& InMap, const std::string_view InKey, const int InFallback)
 {
 	const model::JsonValue* const Found = InMap.Find(InKey);

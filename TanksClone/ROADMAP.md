@@ -99,7 +99,8 @@ Mostly done (callbacks, stored strings, containers, pools, smart pointers, alloc
 - ⬜ Real art instead of generated placeholders (base sprites whole/ruins; enemy previews for the editor); sounds are placeholders too.
 - ⬜ Find unused files and frames; placeholder for missing configs.
 - ⬜ Resource manager: binary configs through `WorkQueue`; streaming map chunks.
-- ⬜ Still on the engine: `GameScene`/editor/test-runner keyboard listeners, `ECommandType` (`ObjectEnums.h` includes cocos2d), config files read through `FileUtils` (`ConfigReader`).
+- ✅ `model/`, `viewmodel/`, `ports/`, `core/` and `game/` name no engine types (`tools/check_engine_free.py`, run by verify.ps1); shipped files are read through `ports::IFileSource`.
+- ⬜ Still on the engine: `services/` (files, atlases, UI style, input, music, lights), `GameScene`/editor/test-runner keyboard listeners.
 
 ## ⬜ Base defense
 

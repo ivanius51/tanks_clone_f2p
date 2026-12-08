@@ -2,11 +2,9 @@
 
 #include <algorithm>
 #include <chrono>
-#include <vector>
-
-#include "cocos2d.h"
 
 #include "core/JsonConfigNode.h"
+#include "ports/IFileSource.h"
 #include "model/base/ConfigPack.h"
 #include "platform/ZlibCompressor.h"
 #include "model/base/JsonValue.h"
@@ -34,12 +32,6 @@ namespace
 
 		Result.Node = MakeHandle<JsonConfigNode>(Result.Values, InId);
 		return Result;
-	}
-
-	std::string NormalizeSlashes(std::string InPath)
-	{
-		std::replace(InPath.begin(), InPath.end(), '\\', '/');
-		return InPath;
 	}
 
 	bool EndsWith(std::string_view InText, std::string_view InSuffix)
@@ -95,19 +87,8 @@ TArray<FPersistentString> ConfigReader::GetConfigIds(const std::string_view InPr
 
 bool ConfigReader::LoadConfigFile(const std::string& InFullPath, const std::string& InId)
 {
-	auto FileUtilsInstance = cocos2d::FileUtils::getInstance();
-	if (!FileUtilsInstance->isFileExist(InFullPath))
-	{
-		return false;
-	}
-
-	ObjectConfig Config = ParseConfig(FileUtilsInstance->getStringFromFile(InFullPath), InId);
-	if (Config.Values.GetMembers().IsEmpty())
-	{
-		return false;
-	}
-	ConfigsData.InsertOrAssign(FPersistentString{ InId }, std::move(Config));
-	return true;
+	const std::optional<std::string> Text = GameContext::Get().GetFileSource().Read(InFullPath);
+	return Text && LoadConfigText(*Text, InId);
 }
 
 bool ConfigReader::LoadConfigText(const std::string& InText, const std::string& InId)
@@ -123,45 +104,17 @@ bool ConfigReader::LoadConfigText(const std::string& InText, const std::string& 
 
 void ConfigReader::ReadObjectConfigs(const std::string& InFolderPath)
 {
-	auto FileUtilsInstance = cocos2d::FileUtils::getInstance();
+	const ports::IFileSource& Files = GameContext::Get().GetFileSource();
 	const std::size_t Before = ConfigsData.Size();
 	const auto Start = std::chrono::steady_clock::now();
 
-	// The folder may live under the default resources root or under any search path.
-	std::vector<std::string> Roots = FileUtilsInstance->getSearchPaths();
-	Roots.insert(Roots.begin(), FileUtilsInstance->getDefaultResourceRootPath());
-
-	for (const auto& CurrentRoot : Roots)
+	for (const std::string& Path : Files.List(InFolderPath))
 	{
-		std::string RootDir = NormalizeSlashes(CurrentRoot);
-		if (!RootDir.empty() && RootDir.back() != '/')
-		{
-			RootDir += '/';
-		}
-
-		const std::string CurrentFolder = RootDir + InFolderPath;
-		if (!FileUtilsInstance->isDirectoryExist(CurrentFolder))
+		if (!EndsWith(Path, ".json") || ConfigsData.Find(Path))
 		{
 			continue;
 		}
-
-		std::vector<std::string> Files;
-		FileUtilsInstance->listFilesRecursively(CurrentFolder, &Files);
-		for (const auto& File : Files)
-		{
-			const std::string Path = NormalizeSlashes(File);
-			if (!EndsWith(Path, ".json") || Path.compare(0, CurrentFolder.size(), CurrentFolder) != 0)
-			{
-				continue;
-			}
-
-			const std::string CurrentId = InFolderPath + Path.substr(CurrentFolder.size());
-			if (ConfigsData.Find(CurrentId))
-			{
-				continue;
-			}
-			ConfigsData.InsertOrAssign(FPersistentString{ CurrentId }, ParseConfig(FileUtilsInstance->getStringFromFile(Path), CurrentId));
-		}
+		ConfigsData.InsertOrAssign(FPersistentString{ Path }, ParseConfig(Files.Read(Path).value_or(std::string()), Path));
 	}
 	ReadPack(InFolderPath);
 	if (ConfigsData.Size() != Before)
@@ -173,15 +126,13 @@ void ConfigReader::ReadObjectConfigs(const std::string& InFolderPath)
 
 void ConfigReader::ReadPack(const std::string& InFolderPath)
 {
-	auto FileUtilsInstance = cocos2d::FileUtils::getInstance();
 	const std::string PackName = InFolderPath.substr(0, InFolderPath.find_last_not_of('/') + 1) + ".pak";
-	if (!FileUtilsInstance->isFileExist(PackName))
+	const std::optional<std::string> Bytes = GameContext::Get().GetFileSource().Read(PackName);
+	if (!Bytes)
 	{
 		return;
 	}
-	const cocos2d::Data Bytes = FileUtilsInstance->getDataFromFile(PackName);
-	const std::optional<std::string> Unpacked = platform::ZlibCompressor().Decompress(
-		std::string_view(reinterpret_cast<const char*>(Bytes.getBytes()), static_cast<std::size_t>(Bytes.getSize())));
+	const std::optional<std::string> Unpacked = platform::ZlibCompressor().Decompress(*Bytes);
 	std::optional<TArray<model::config_pack::Entry>> Entries = Unpacked ? model::config_pack::Read(*Unpacked) : std::nullopt;
 	if (!Entries)
 	{

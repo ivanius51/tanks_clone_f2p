@@ -11,6 +11,8 @@ param(
 $ErrorActionPreference = "Stop"
 $ProjectDir = Split-Path -Parent $PSScriptRoot
 & "$PSScriptRoot\clean_runs.ps1"
+python "$PSScriptRoot\check_engine_free.py"
+if ($LASTEXITCODE -ne 0) { throw "an engine independent layer names the engine" }
 Push-Location $ProjectDir
 
 try

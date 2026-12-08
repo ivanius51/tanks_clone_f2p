@@ -3,20 +3,18 @@
 #include <string>
 #include <string_view>
 
-#include "cocos2d.h"
 #include "model/base/JsonValue.h"
 
 namespace game
 {
 /**
- * Helpers for turning loosely typed config Values into engine types.
+ * Helpers for turning loosely typed config Values into typed values.
  * Malformed input gives a zero-initialized result.
  */
 class DataConverter
 {
 public:
 	static model::Vec2f ValueToVec2(const model::JsonValue& InValue);
-	static cocos2d::Color3B ValueToColor3B(const model::JsonValue& InValue);
 
 	static int GetInt(const model::JsonValue::Object& InMap, std::string_view InKey, int InFallback);
 	static float GetFloat(const model::JsonValue::Object& InMap, std::string_view InKey, float InFallback);

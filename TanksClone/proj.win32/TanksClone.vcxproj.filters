@@ -1562,6 +1562,9 @@
     <ClInclude Include="..\Classes\platform\cocos\CocosClockDriver.h">
       <Filter>Classes\platform\cocos</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\platform\cocos\CocosFileSource.h">
+      <Filter>Classes\platform\cocos</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\platform\cocos\CocosFrameCapture.h">
       <Filter>Classes\platform\cocos</Filter>
     </ClInclude>
@@ -1596,6 +1599,9 @@
       <Filter>Classes\ports</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\ports\ICompressor.h">
+      <Filter>Classes\ports</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\ports\IFileSource.h">
       <Filter>Classes\ports</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\ports\IFrameSink.h">
@@ -2070,6 +2076,9 @@
       <Filter>Classes\view\cocos</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\view\cocos\CocosViewFactory.h">
+      <Filter>Classes\view\cocos</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\view\cocos\ConfigColor.h">
       <Filter>Classes\view\cocos</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\view\cocos\fx\BattleLightLayer.h">
@@ -2549,6 +2558,9 @@
       <Filter>Classes\platform\cocos</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\platform\cocos\CocosClockDriver.cpp">
+      <Filter>Classes\platform\cocos</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\platform\cocos\CocosFileSource.cpp">
       <Filter>Classes\platform\cocos</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\platform\cocos\CocosFrameCapture.cpp">

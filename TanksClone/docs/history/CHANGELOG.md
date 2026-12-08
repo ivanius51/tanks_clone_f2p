@@ -171,3 +171,4 @@ Screenshots of these features from the current build: [00_earlier-features](00_e
 - 2026-12-08 142 reference_assets: art sources and their scripts moved out of TanksClone; fixed art.ps1 running nothing for a single action
 - 2026-12-08 143 cleanup_docs_previews: old run logs, traces and dumps are removed by build and verify; history pictures are WebP; settings previews retaken without debug drawing
 - 2026-12-08 144 ultra_walls: ultra drew every wall pattern at half size (pattern_scale 2); it now has the same layout as high at double resolution
+- 2026-12-08 145 core_off_cocos: core/ and game/ name no engine types; shipped files are read through ports::IFileSource; verify.ps1 fails if an engine-free layer names the engine

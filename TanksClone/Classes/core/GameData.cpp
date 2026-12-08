@@ -1,6 +1,5 @@
 #include "core/GameData.h"
 
-#include "cocos2d.h"
 
 #include "core/ConfigReader.h"
 #include "core/GameConstants.h"

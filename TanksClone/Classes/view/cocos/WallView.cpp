@@ -1,5 +1,6 @@
 #include "view/cocos/WallView.h"
 
+#include "view/cocos/ConfigColor.h"
 #include "core/DataConverter.h"
 #include "core/GameConstants.h"
 #include "services/ArtStyle.h"
@@ -26,7 +27,7 @@ WallLook ReadWallLook(const model::JsonValue::Object& InData)
 	Look.BigPieceStaySeconds = DataConverter::GetFloat(InData, "big_piece_stay_seconds", 4.0f);
 	if (const model::JsonValue* const Heat = InData.Find("heat_color"))
 	{
-		Look.HeatColor = DataConverter::ValueToColor3B(*Heat);
+		Look.HeatColor = ToColor3B(*Heat);
 	}
 	return Look;
 }
