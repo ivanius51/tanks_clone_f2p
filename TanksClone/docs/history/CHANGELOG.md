@@ -170,3 +170,4 @@ Screenshots of these features from the current build: [00_earlier-features](00_e
 - 2026-12-08 141 media_pack: the Release copy gets WebP textures (lossless for normal maps and pixel art) and Vorbis q1 music; Resources keeps the originals
 - 2026-12-08 142 reference_assets: art sources and their scripts moved out of TanksClone; fixed art.ps1 running nothing for a single action
 - 2026-12-08 143 cleanup_docs_previews: old run logs, traces and dumps are removed by build and verify; history pictures are WebP; settings previews retaken without debug drawing
+- 2026-12-08 144 ultra_walls: ultra drew every wall pattern at half size (pattern_scale 2); it now has the same layout as high at double resolution
