@@ -19,6 +19,7 @@
 #include "scenes/MenuScene.h"
 #include "scenes/SceneUtils.h"
 #include "scenes/WidgetEditorScene.h"
+#include "services/DevFiles.h"
 #include "services/AudioManager.h"
 #include "services/ConfigRefs.h"
 #include "services/ProfileManager.h"
@@ -216,7 +217,8 @@ void UpgradesScene::BuildWeaponTabs()
 	for (const WeaponDef& Weapon : Player.Weapons)
 	{
 		const auto& Branches = Layout().Branches;
-		const bool bHasBranch = std::any_of(Branches.begin(), Branches.end(), [&Weapon](const model::UpgradeBranch& InBranch) { return InBranch.Id == Weapon.Id.View(); });
+		const bool bHasBranch = std::any_of(Branches.begin(), Branches.end(), [&Weapon](const model::UpgradeBranch& InBranch)
+			{ return InBranch.Id == Weapon.Id.View(); });
 		if (bHasBranch)
 		{
 			WeaponTabs.PushBack({ std::string(Weapon.Id.View()), std::string(Weapon.NameKey.View()), std::string(Weapon.Icon.View()) });
@@ -266,8 +268,8 @@ void UpgradesScene::SetWeaponsOpen(const bool bInOpen)
 		Root->stopAllActions();
 		Root->setLocalZOrder(bSelected ? 3 : 2);
 		cocos2d::FiniteTimeAction* const Move = bInOpen
-			? static_cast<cocos2d::FiniteTimeAction*>(cocos2d::EaseBackOut::create(cocos2d::MoveTo::create(Seconds, GetTabTarget(Tab))))
-			: static_cast<cocos2d::FiniteTimeAction*>(cocos2d::EaseSineIn::create(cocos2d::MoveTo::create(Seconds, GetTabTarget(Tab))));
+													? static_cast<cocos2d::FiniteTimeAction*>(cocos2d::EaseBackOut::create(cocos2d::MoveTo::create(Seconds, GetTabTarget(Tab))))
+													: static_cast<cocos2d::FiniteTimeAction*>(cocos2d::EaseSineIn::create(cocos2d::MoveTo::create(Seconds, GetTabTarget(Tab))));
 		Root->runAction(cocos2d::Sequence::create(cocos2d::DelayTime::create(Layout().WeaponsStaggerSeconds * Tab),
 			cocos2d::Spawn::create(Move, cocos2d::ScaleTo::create(Seconds, bInOpen || bSelected ? 1.0f : 0.0f), nullptr), nullptr));
 	}
@@ -285,8 +287,10 @@ void UpgradesScene::BuildPanel()
 	Texts->SetText("title", Text("UPGRADES_TITLE"));
 
 	const cocos2d::Size ButtonSize = widgets::ScaleUi(cocos2d::Size(Layout().ButtonWidth, Layout().ButtonHeight));
-	Buy = widgets::Button::create(Text("UPGRADE_BUY"), ButtonSize, [this]() { Confirm(); });
-	auto Back = widgets::Button::create(Text("MENU_BACK"), ButtonSize, [this]() { Leave(); });
+	Buy = widgets::Button::create(Text("UPGRADE_BUY"), ButtonSize, [this]()
+		{ Confirm(); });
+	auto Back = widgets::Button::create(Text("MENU_BACK"), ButtonSize, [this]()
+		{ Leave(); });
 	LayoutWidget* const Buttons = Panel->FindWidget("buttons");
 	Buttons->AppendNode(Buy);
 	Buttons->AppendNode(Back);
@@ -296,7 +300,7 @@ void UpgradesScene::BuildPanel()
 void UpgradesScene::AddInput()
 {
 	AddActionHandler(this, [this](const model::InputAction InAction)
-	{
+		{
 		switch (InAction)
 		{
 			case model::InputAction::UiUp:
@@ -316,9 +320,9 @@ void UpgradesScene::AddInput()
 				break;
 			default:
 				break;
-		}
-	});
-	widgets::AddBackKeyHandler(this, [this]() { Leave(); });
+		} });
+	widgets::AddBackKeyHandler(this, [this]()
+		{ Leave(); });
 
 	auto Touch = cocos2d::EventListenerTouchOneByOne::create();
 	Touch->onTouchBegan = [this](cocos2d::Touch* const InTouch, cocos2d::Event*)
@@ -621,7 +625,8 @@ bool UpgradesScene::IsTab(const int InIndex) const
 bool UpgradesScene::IsWeaponBranch(const std::string& InBranch) const
 {
 	const auto& Weapons = WeaponTabs;
-	return std::any_of(Weapons.begin(), Weapons.end(), [&InBranch](const viewmodel::UpgradeWeaponTab& InTab) { return InTab.Branch == InBranch; });
+	return std::any_of(Weapons.begin(), Weapons.end(), [&InBranch](const viewmodel::UpgradeWeaponTab& InTab)
+		{ return InTab.Branch == InBranch; });
 }
 
 bool UpgradesScene::IsWeaponUnlocked(const std::string& InBranch) const
@@ -675,8 +680,10 @@ void UpgradesScene::OpenLayoutEditor()
 	// A debug tool: its texts are not translated.
 	Buy->setVisible(false);
 	const cocos2d::Size ButtonSize = widgets::ScaleUi(cocos2d::Size(Layout().ButtonWidth, Layout().ButtonHeight));
-	PanelButtons->AppendNode(widgets::Button::create("Change icon", ButtonSize, [this]() { OpenIconPicker(); }));
-	PanelButtons->AppendNode(widgets::Button::create("Save layout", ButtonSize, [this]() { SaveLayout(); }));
+	PanelButtons->AppendNode(widgets::Button::create("Change icon", ButtonSize, [this]()
+		{ OpenIconPicker(); }));
+	PanelButtons->AppendNode(widgets::Button::create("Save layout", ButtonSize, [this]()
+		{ SaveLayout(); }));
 	Handles = cocos2d::DrawNode::create();
 	addChild(Handles, 5);
 	EditMessage = cocos2d::Label::createWithSystemFont("Click works as in the shop. Drag moves a node, a square or an open weapon.", "Arial", 18);
@@ -895,12 +902,10 @@ void UpgradesScene::SaveLayout()
 		{
 			return false;
 		}
-		std::ofstream Out(Path, std::ios::binary | std::ios::trunc);
-		Out << Written;
-		return Out.good();
+		return dev_files::Write(Root, config_refs::ResolveId(InConfig).View(), Written);
 	};
 	const bool bBranches = Rewrite(ids::configs::UiMenu, [this](std::string& InOutText)
-	{
+		{
 		for (std::size_t Index = 0; Index < Branches.Size(); ++Index)
 		{
 			const model::UpgradeBranch& Now = Branches[Index];
@@ -915,10 +920,9 @@ void UpgradesScene::SaveLayout()
 				}
 			}
 		}
-		return true;
-	});
+		return true; });
 	const bool bIcons = NewIcons.IsEmpty() || Rewrite(ids::configs::UpgradeTree, [this](std::string& InOutText)
-	{
+							{
 		for (const auto& [Index, Name] : NewIcons)
 		{
 			if (!model::UpgradeTree::PatchNodeIcon(InOutText, Upgrades[Index]->Id.View(), Name))
@@ -926,8 +930,7 @@ void UpgradesScene::SaveLayout()
 				return false;
 			}
 		}
-		return true;
-	});
+		return true; });
 	if (!bBranches || !bIcons)
 	{
 		EditMessage->setString("Not saved: could not rewrite the config");

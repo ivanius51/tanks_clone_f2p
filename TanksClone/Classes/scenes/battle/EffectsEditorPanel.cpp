@@ -16,6 +16,7 @@
 #include "scenes/MenuScene.h"
 #include "scenes/SceneUtils.h"
 #include "scenes/battle/BattleCommon.h"
+#include "services/DevFiles.h"
 #include "services/ConfigRefs.h"
 #include "services/UiStyle.h"
 #include "ui/LayoutWidget.h"
@@ -53,7 +54,8 @@ void EffectsEditorPanel::Open(cocos2d::Node& InHost, cocos2d::Node& InWorld, con
 	Effects = model::json_numbers::GetEntries(Text);
 	BuildList();
 	BuildNumbers();
-	Host->schedule([this](float) { Play(); }, Settings().GetValueOr("interval_seconds", 1.2f), ReplayKey);
+	Host->schedule([this](float)
+		{ Play(); }, Settings().GetValueOr("interval_seconds", 1.2f), ReplayKey);
 }
 
 bool EffectsEditorPanel::Select(const std::string& InEffect)
@@ -68,7 +70,8 @@ bool EffectsEditorPanel::Select(const std::string& InEffect)
 			BuildList();
 			BuildNumbers();
 			// on the next frame: the particle and shockwave layers exist only once the scene is running
-			Host->scheduleOnce([this](float) { Play(); }, 0.1f, "effects_editor_first");
+			Host->scheduleOnce([this](float)
+				{ Play(); }, 0.1f, "effects_editor_first");
 			return true;
 		}
 	}
@@ -94,18 +97,23 @@ void EffectsEditorPanel::BuildList()
 		Items[Row]->SetText("text", std::string(Index == Selected ? "> " : "") + Effects[Index]);
 		// picked on the next frame: the list rebuilds, and the clicked button with it
 		Items[Row]->SetClickHandler([this, Index]()
-			{ Host->scheduleOnce([this, Index](float) { Select(Effects[Index]); }, 0.0f, "effects_editor_pick"); });
+			{ Host->scheduleOnce([this, Index](float)
+				  { Select(Effects[Index]); }, 0.0f, "effects_editor_pick"); });
 	}
 	const TArray<LayoutWidget*> Actions = List->SetListCount("actions", 4);
 	Actions[0]->SetText("text", "Next page");
 	Actions[0]->SetClickHandler([this, Pages]()
-		{ Host->scheduleOnce([this, Pages](float) { Page = (Page + 1) % Pages; BuildList(); }, 0.0f, "effects_editor_page"); });
+		{ Host->scheduleOnce([this, Pages](float)
+			  { Page = (Page + 1) % Pages; BuildList(); }, 0.0f, "effects_editor_page"); });
 	Actions[1]->SetText("text", "Replay");
-	Actions[1]->SetClickHandler([this]() { Play(); });
+	Actions[1]->SetClickHandler([this]()
+		{ Play(); });
 	Actions[2]->SetText("text", "Save to config");
-	Actions[2]->SetClickHandler([this]() { Save(); });
+	Actions[2]->SetClickHandler([this]()
+		{ Save(); });
 	Actions[3]->SetText("text", "Back");
-	Actions[3]->SetClickHandler([]() { SwitchScene(MenuScene::CreateScene()); });
+	Actions[3]->SetClickHandler([]()
+		{ SwitchScene(MenuScene::CreateScene()); });
 
 	const cocos2d::Vec2 Origin = cocos2d::Director::getInstance()->getVisibleOrigin();
 	const cocos2d::Size Visible = cocos2d::Director::getInstance()->getVisibleSize();
@@ -148,7 +156,8 @@ void EffectsEditorPanel::BuildNumbers()
 		const std::string Name = Sections[Index];
 		Tabs[Index]->SetText("text", std::string(Name == Section ? "> " : "") + (Name.empty() ? "frames" : Name));
 		Tabs[Index]->SetClickHandler([this, Name]()
-			{ Host->scheduleOnce([this, Name](float) { Section = Name; BuildNumbers(); }, 0.0f, "effects_editor_section"); });
+			{ Host->scheduleOnce([this, Name](float)
+				  { Section = Name; BuildNumbers(); }, 0.0f, "effects_editor_section"); });
 	}
 	RowNumbers.Clear();
 	for (std::size_t Index = 0; Index < All.Size(); ++Index)
@@ -167,7 +176,8 @@ void EffectsEditorPanel::BuildNumbers()
 		Rows[Row]->SetText("value", cocos2d::StringUtils::format("%g", Number.Value));
 		LayoutWidget* const Slider = Rows[Row]->FindWidget("slider");
 		Slider->SetSliderValue(Number.Value / Maxima[Index]);
-		Slider->SetSliderHandler([this, Row](const float InFraction) { SetNumber(Row, InFraction); });
+		Slider->SetSliderHandler([this, Row](const float InFraction)
+			{ SetNumber(Row, InFraction); });
 	}
 
 	const cocos2d::Vec2 Origin = cocos2d::Director::getInstance()->getVisibleOrigin();
@@ -199,14 +209,8 @@ void EffectsEditorPanel::Play()
 
 void EffectsEditorPanel::Save()
 {
-	const std::string Path = GetSourcePath();
-	bool bSaved = false;
-	if (!Path.empty())
-	{
-		std::ofstream Out(Path, std::ios::binary | std::ios::trunc);
-		Out << Text;
-		bSaved = Out.good();
-	}
+	const bool bSaved = !GetSourcePath().empty()
+						&& dev_files::Write(GameContext::Get<UiStyle>().GetEditor().DevResourcesRoot, config_refs::ResolveId(ids::configs::Effects).View(), Text);
 	List->SetText("title", bSaved ? "Saved" : "Not saved (no source folder)");
 }
 

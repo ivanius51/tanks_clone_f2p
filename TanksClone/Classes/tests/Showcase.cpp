@@ -590,6 +590,7 @@ namespace
 		}
 		if (InPart == "widget-zoom")
 		{
+			GShow.Shots.PushBack({ []() { cocos2d::Director::getInstance()->replaceScene(view::cocos::WidgetEditorScene::create()); }, 1.0f, "view_list.png" });
 			for (const char* const View : { "settings", "upgrade_blueprint" })
 			{
 				GShow.Shots.PushBack({ [View]()

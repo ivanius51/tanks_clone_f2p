@@ -111,6 +111,7 @@
 #include "model/combat/ArcTurn.h"
 #include "model/combat/ChargeState.h"
 #include "model/progression/UpgradeTree.h"
+#include "model/editor/JsonTextMerge.h"
 #include "model/progression/AchievementBook.h"
 #include "model/combat/DeathPenalty.h"
 #include "model/progression/DifficultyBook.h"
@@ -151,6 +152,32 @@ namespace game::tests
 void AddUpgradeTreeTests(TestSuite& InSuite)
 {
 	using model::Vec2f;
+
+	InSuite.Add("Editor save: only the changed values are rewritten, the layout stays", [](TestContext& InContext)
+		{
+			const std::string Original = R"({ "size": [440, 0],
+  "children": [
+    { "id": "title", "font": 44, "shrink": true },
+    { "id": "b" }
+  ] })";
+			const std::string Before = R"({"children":[{"font":44,"id":"title","shrink":true},{"id":"b"}],"size":[440,0]})";
+			const std::string After = R"({"children":[{"font":40,"id":"title","offset":[0,-8]},{"id":"b"}],"size":[440,0]})";
+			const std::string Expected = R"({ "size": [440, 0],
+  "children": [
+    { "id": "title", "font": 40, "offset": [0, -8] },
+    { "id": "b" }
+  ] })";
+			InContext.Expect(model::json_text::Merge(Original, Before, After) == Expected, "changed, added and removed keys");
+			InContext.Expect(model::json_text::Merge(Original, Before, Before) == Original, "no change, same text");
+
+			const std::string Moved = R"({"children":[{"id":"b"},{"font":44,"id":"title","shrink":true},{"id":"b"}],"size":[440,0]})";
+			const std::string Reordered = R"({ "size": [440, 0],
+  "children": [
+    { "id": "b" },
+    { "id": "title", "font": 44, "shrink": true },
+    { "id": "b" }
+  ] })";
+			InContext.Expect(model::json_text::Merge(Original, Before, Moved) == Reordered, "moved and copied items keep their text"); });
 
 	InSuite.Add("Effects editor: the numbers of one effect are listed and rewritten in place", [](TestContext& InContext)
 		{

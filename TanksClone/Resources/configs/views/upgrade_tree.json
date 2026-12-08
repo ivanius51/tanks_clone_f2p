@@ -8,7 +8,7 @@
 	"nodes": {
 		"ammo_capacity": { "branch": "ammo", "step": 0, "icon": "stat_ammo" },
 		"ammo_belt": { "branch": "ammo", "step": 1, "icon": "stat_ammo" },
-		"armor": { "branch": "hull", "step": 0, "icon": "stat_armor" },
+		"armor": { "branch": "hull", "step": 0, "icon": "icon_armor" },
 		"turn_speed": { "branch": "tracks", "step": 0, "icon": "stat_tracks" },
 		"move_speed": { "branch": "engine", "step": 0, "icon": "stat_engine" },
 		"max_hp": { "branch": "hull", "step": 1, "icon": "stat_hp" },

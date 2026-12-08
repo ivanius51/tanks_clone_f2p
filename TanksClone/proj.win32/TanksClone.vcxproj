@@ -603,9 +603,10 @@
     <ClInclude Include="..\Classes\model\editor\EditorHistory.h" />
     <ClInclude Include="..\Classes\model\editor\EditorLayout.h" />
     <ClInclude Include="..\Classes\model\editor\EditorLibrary.h" />
-    <ClInclude Include="..\Classes\model\editor\JsonNumberSheet.h" />
     <ClInclude Include="..\Classes\model\editor\EditorPalette.h" />
     <ClInclude Include="..\Classes\model\editor\EditorTools.h" />
+    <ClInclude Include="..\Classes\model\editor\JsonNumberSheet.h" />
+    <ClInclude Include="..\Classes\model\editor\JsonTextMerge.h" />
     <ClInclude Include="..\Classes\model\editor\LevelJsonWriter.h" />
     <ClInclude Include="..\Classes\model\editor\LevelLayers.h" />
     <ClInclude Include="..\Classes\model\editor\LevelLegend.h" />
@@ -728,6 +729,7 @@
     <ClInclude Include="..\Classes\services\AudioManager.h" />
     <ClInclude Include="..\Classes\services\ConfigRefs.h" />
     <ClInclude Include="..\Classes\services\DepthLook.h" />
+    <ClInclude Include="..\Classes\services\DevFiles.h" />
     <ClInclude Include="..\Classes\services\DifficultyManager.h" />
     <ClInclude Include="..\Classes\services\DisplaySettings.h" />
     <ClInclude Include="..\Classes\services\GlyphCoverage.h" />
@@ -926,9 +928,10 @@
     <ClCompile Include="..\Classes\model\editor\EditorHistory.cpp" />
     <ClCompile Include="..\Classes\model\editor\EditorLayout.cpp" />
     <ClCompile Include="..\Classes\model\editor\EditorLibrary.cpp" />
-    <ClCompile Include="..\Classes\model\editor\JsonNumberSheet.cpp" />
     <ClCompile Include="..\Classes\model\editor\EditorPalette.cpp" />
     <ClCompile Include="..\Classes\model\editor\EditorTools.cpp" />
+    <ClCompile Include="..\Classes\model\editor\JsonNumberSheet.cpp" />
+    <ClCompile Include="..\Classes\model\editor\JsonTextMerge.cpp" />
     <ClCompile Include="..\Classes\model\editor\LevelJsonWriter.cpp" />
     <ClCompile Include="..\Classes\model\editor\LevelLayers.cpp" />
     <ClCompile Include="..\Classes\model\editor\LevelLegend.cpp" />
@@ -994,6 +997,7 @@
     <ClCompile Include="..\Classes\scenes\editor\EditorMapView.cpp" />
     <ClCompile Include="..\Classes\scenes\editor\EditorWorkspace.cpp" />
     <ClCompile Include="..\Classes\services\ArtStyle.cpp" />
+    <ClCompile Include="..\Classes\services\DevFiles.cpp" />
     <ClCompile Include="..\Classes\tests\editor\EditorHistoryTests.cpp" />
     <ClCompile Include="..\Classes\tests\editor\EditorLayoutTests.cpp" />
     <ClCompile Include="..\Classes\tests\editor\EditorLibraryTests.cpp" />

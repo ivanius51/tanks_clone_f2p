@@ -12,6 +12,7 @@
 #include "core/ResourceIds.h"
 #include "game/level/EnemyCatalog.h"
 #include "scenes/editor/EditorCommon.h"
+#include "services/DevFiles.h"
 #include "services/ConfigRefs.h"
 #include "services/LevelLegendManager.h"
 
@@ -274,10 +275,8 @@ bool EditorWorkspace::CanWriteSource() const
 
 void EditorWorkspace::SaveToSourceFile()
 {
-	const std::string FilePath = model::JoinSourcePath(editor::Style().DevResourcesRoot, Current.Path);
-	std::ofstream File(FilePath, std::ios::binary | std::ios::trunc);
-	File << LevelLoader::ToJson(Level);
-	Report(File.good() ? editor::Text("EDITOR_LIB_SAVED_SOURCE") : editor::Text("EDITOR_SAVE_FAILED"), File.good());
+	const bool bSaved = dev_files::Write(editor::Style().DevResourcesRoot, Current.Path, LevelLoader::ToJson(Level));
+	Report(bSaved ? editor::Text("EDITOR_LIB_SAVED_SOURCE") : editor::Text("EDITOR_SAVE_FAILED"), bSaved);
 }
 
 void EditorWorkspace::SaveCustomCopy(const std::string& InCampaign)

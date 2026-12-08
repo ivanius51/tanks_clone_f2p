@@ -165,3 +165,4 @@ Screenshots of these features from the current build: [00_earlier-features](00_e
 - 2026-12-08 136 upgrade_icons: the tree editor changes an upgrade's icon; slow motion shows the flash; showcase parts widget-views and widget-loop
 - 2026-12-08 137 widget_editor_crash: a rebuild removed the selection frame after its parent had destroyed it; showcase part widget-select repeats the clicks; menu views are named in the list
 - 2026-12-08 138 widget_editor_view: settings menus show their tabs; zoom out, wheel zoom and fit; anchors offered only where they act; a view for the settings description panel
+- 2026-12-08 139 editor_save_preview: editor saves keep the hand-written layout and also update the running copy; the view list draws previews; a nested widget opens on its own

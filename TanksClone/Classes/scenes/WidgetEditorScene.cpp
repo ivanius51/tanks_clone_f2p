@@ -4,6 +4,7 @@
 #include <filesystem>
 #include <fstream>
 #include <set>
+#include <sstream>
 
 #include "core/BuildInfo.h"
 #include "core/GameConstants.h"
@@ -11,9 +12,11 @@
 #include "core/ResourceIds.h"
 #include "model/editor/EditorLibrary.h"
 #include "model/base/ResourceId.h"
+#include "model/editor/JsonTextMerge.h"
 #include "scenes/MenuScene.h"
 #include "scenes/UpgradesScene.h"
 #include "scenes/SceneUtils.h"
+#include "services/DevFiles.h"
 #include "services/UiStyle.h"
 #include "ui/LayoutWidget.h"
 #include "ui/MenuBuilder.h"
@@ -42,6 +45,9 @@ namespace
 	constexpr int PickerRows = 24;
 	constexpr float PickerTitleHeight = 28.0f;
 	constexpr float TreeIndent = 12.0f;
+	constexpr int CardColumns = 5;
+	constexpr float CardGap = 10.0f;
+	constexpr float CardTitleHeight = 18.0f;
 	constexpr float ZoomLevels[] = { 0.25f, 0.33f, 0.5f, 0.67f, 0.8f, 1.0f, 1.5f, 2.0f, 3.0f, 4.0f };
 	/** A picture that fits keeps this much of the viewport free around it. */
 	constexpr float FitShare = 0.95f;
@@ -91,6 +97,17 @@ namespace
 	bool InMenuMode(const viewmodel::MenuEditSession* const InMenu)
 	{
 		return InMenu && (InMenu->HasSelection() || InMenu->IsStyleSelected());
+	}
+
+	/** Writes the changes of an edit into the source file as it was written, and into the running copy of it. */
+	bool WriteConfig(const std::string& InRoot, const std::string& InPath, const std::string& InBefore, const std::string& InAfter)
+	{
+		const std::string Source = model::JoinSourcePath(InRoot, InPath);
+		std::ifstream In(Source, std::ios::binary);
+		std::stringstream Original;
+		Original << In.rdbuf();
+		In.close();
+		return dev_files::Write(InRoot, InPath, model::json_text::Merge(Original.str(), InBefore, InAfter));
 	}
 
 	cocos2d::Rect WorldBox(const cocos2d::Node* const InNode)
@@ -223,6 +240,7 @@ void WidgetEditorScene::OpenView(const int InIndex)
 		return;
 	}
 	RootIndex = static_cast<int>(Found - Files.begin());
+	BackRoots.Clear();
 	ActiveMenu = nullptr;
 	if (Menu)
 	{
@@ -247,19 +265,27 @@ void WidgetEditorScene::ShowList()
 {
 	ListNode = cocos2d::Node::create();
 	addChild(ListNode, 2);
-	constexpr float ItemWidth = 420.0f;
-	constexpr float Step = ButtonHeight + 8.0f;
-	float Y = DesignHeight - 2 * Margin - ButtonHeight - 20.0f;
+	const float Top = DesignHeight - 2 * Margin - ButtonHeight - 20.0f;
 	auto* const Title = widgets::CreateLabel("Views: pick a window to edit", 20.0f);
-	Title->setPosition(DesignWidth / 2, Y + 24.0f);
+	Title->setPosition(DesignWidth / 2, Top + 14.0f);
 	ListNode->addChild(Title);
-	for (size_t Index = 0; Index < Views.Size(); ++Index)
+	auto* const Frames = cocos2d::DrawNode::create();
+	ListNode->addChild(Frames);
+	const int Count = static_cast<int>(Views.Size());
+	const int Rows = std::max(1, (Count + CardColumns - 1) / CardColumns);
+	const cocos2d::Size Cell((DesignWidth - 2 * Margin) / CardColumns, (Top - 2 * Margin) / Rows);
+	Cards.Clear();
+	for (int Index = 0; Index < Count; ++Index)
 	{
-		auto* const Button = widgets::Button::create(Views[Index].Title + "  (" + (Views[Index].Menu.empty() ? Views[Index].Root : "menu " + Views[Index].Menu) + ")", cocos2d::Size(ItemWidth, ButtonHeight), [this, Index]()
-			{ OpenView(static_cast<int>(Index)); });
-		Button->setPosition(DesignWidth / 2, Y);
-		ListNode->addChild(Button);
-		Y -= Step;
+		const cocos2d::Rect Card(Margin + (Index % CardColumns) * Cell.width + CardGap / 2, Top - (Index / CardColumns + 1) * Cell.height + CardGap / 2,
+			Cell.width - CardGap, Cell.height - CardGap);
+		Cards.PushBack(Card);
+		Frames->drawSolidRect(Card.origin, Card.origin + Card.size, cocos2d::Color4F(0.06f, 0.07f, 0.1f, 1.0f));
+		Frames->drawRect(Card.origin, Card.origin + Card.size, cocos2d::Color4F(0.3f, 0.34f, 0.45f, 1.0f));
+		AddPreview(Index, Card);
+		auto* const Name = widgets::CreateLabel(Views[static_cast<size_t>(Index)].Title, 12.0f);
+		Name->setPosition(Card.getMidX(), Card.getMinY() + CardTitleHeight / 2);
+		ListNode->addChild(Name, 1);
 	}
 	auto* const Back = widgets::Button::create("Back", cocos2d::Size(80.0f, ButtonHeight), []()
 		{ SwitchScene(MenuScene::CreateScene()); });
@@ -274,6 +300,77 @@ void WidgetEditorScene::ShowList()
 	Message = widgets::CreateLabel(Views.IsEmpty() ? "No views in configs/ui/views" : "", 14.0f);
 	Message->setPosition(DesignWidth / 2, Margin);
 	ListNode->addChild(Message);
+}
+
+void WidgetEditorScene::AddPreview(const int InIndex, const cocos2d::Rect& InCard)
+{
+	const viewmodel::ViewDef& View = Views[static_cast<size_t>(InIndex)];
+	const viewmodel::MenuDef* const Menu = View.Menu.empty() ? nullptr : GameContext::Get<UiStyle>().FindMenu(View.Menu);
+	LayoutWidget* const Drawn = LayoutWidget::Create(Menu ? Menu->Root : View.Root);
+	if (!Drawn)
+	{
+		return;
+	}
+	// filled as the opened view is, through the same members, which are put back right after
+	viewmodel::MenuEditSession Session(Menu ? *Menu : viewmodel::MenuDef());
+	ViewIndex = InIndex;
+	ActiveMenu = Menu ? &Session : nullptr;
+	Picture = Drawn;
+	MenuSection.clear();
+	ApplySamples();
+	ViewIndex = -1;
+	ActiveMenu = nullptr;
+	Picture = nullptr;
+	MenuSection.clear();
+	MenuButtons.Clear();
+
+	const cocos2d::Size Room(InCard.size.width - CardGap, InCard.size.height - CardTitleHeight - CardGap);
+	const cocos2d::Size Content = Drawn->getContentSize();
+	const float Scale = std::min({ 1.0f, Room.width / std::max(1.0f, Content.width), Room.height / std::max(1.0f, Content.height) });
+	Drawn->setScale(Scale);
+	Drawn->setPosition(InCard.getMidX(), InCard.getMidY() + CardTitleHeight / 2);
+	auto* const Clip = cocos2d::ClippingRectangleNode::create(InCard);
+	Clip->addChild(Drawn);
+	ListNode->addChild(Clip);
+	// a picture only: its buttons must not answer
+	_eventDispatcher->removeEventListenersForTarget(Drawn, true);
+}
+
+void WidgetEditorScene::ShowRoot(const std::string& InFile)
+{
+	ActiveFile = InFile;
+	ActiveChain.Clear();
+	TreeScroll = 0;
+	bFitZoom = true;
+	GetActive().Select(viewmodel::WidgetEditSession::WidgetSelected);
+	Rebuild();
+}
+
+void WidgetEditorScene::OpenChild(const std::string& InFile)
+{
+	const auto Found = std::find_if(Files.begin(), Files.end(), [&InFile](const config_refs::GroupEntry& InEntry)
+		{ return NameOfFile(InEntry) == InFile; });
+	if (Found == Files.end())
+	{
+		return;
+	}
+	BackRoots.PushBack(RootIndex);
+	RootIndex = static_cast<int>(Found - Files.begin());
+	ActiveMenu = nullptr;
+	ShowRoot(InFile);
+}
+
+void WidgetEditorScene::CloseChild()
+{
+	const int Back = BackRoots.Back();
+	BackRoots.PopBack();
+	if (BackRoots.IsEmpty())
+	{
+		OpenView(ViewIndex);
+		return;
+	}
+	RootIndex = Back;
+	ShowRoot(NameOfFile(Files[static_cast<size_t>(Back)]));
 }
 
 void WidgetEditorScene::Rebuild()
@@ -464,8 +561,7 @@ void WidgetEditorScene::ApplyMenu(const viewmodel::MenuDef& InMenu)
 			{
 				MenuSection = Section;
 				ActiveMenu->Select(viewmodel::MenuEditSession::NoneSelected);
-				Rebuild();
-			});
+				Rebuild(); });
 		Tab->SetStyle("tab");
 		Tab->SetFontSize(TabFontSize);
 		Tab->SetActive(Section == MenuSection);
@@ -516,6 +612,11 @@ void WidgetEditorScene::ApplySamples()
 		}
 		return std::make_pair(FindOwner(Segments), Last);
 	};
+	if (!BackRoots.IsEmpty())
+	{
+		// the view's sample texts are addressed from its own root
+		return;
+	}
 	const viewmodel::ViewDef& View = Views[static_cast<size_t>(ViewIndex)];
 	if (ActiveMenu)
 	{
@@ -624,6 +725,11 @@ void WidgetEditorScene::BuildTopBar()
 		{ Save(); });
 	AddButton("Views", 64.0f, [this]()
 		{ ViewIndex = -1; Rebuild(); });
+	if (!BackRoots.IsEmpty())
+	{
+		AddButton("Back", 64.0f, [this]()
+			{ CloseChild(); });
+	}
 	Message = widgets::CreateLabel("", 14.0f);
 	Message->setAnchorPoint(cocos2d::Vec2(0.0f, 0.5f));
 	Message->setPosition(Margin, Margin / 2);
@@ -931,6 +1037,19 @@ void WidgetEditorScene::BuildSidePanel()
 	Name->setPosition(Left, Y);
 	SidePanel->addChild(Name);
 	Y -= RowHeight * 1.5f;
+	// the widget file the selection belongs to or places: it can be edited on its own
+	const int Selected = Active.GetSelected();
+	std::string Nested = ActiveFile;
+	if (Selected != viewmodel::WidgetEditSession::WidgetSelected && Active.GetDef().Children[static_cast<size_t>(Selected)].Part == viewmodel::WidgetPart::Widget)
+	{
+		Nested = Active.GetDef().Children[static_cast<size_t>(Selected)].Widget;
+	}
+	if (Nested != NameOfFile(Files[static_cast<size_t>(RootIndex)]))
+	{
+		AddButton("Open " + Nested, Left, Y, SidePanelWidth - Margin, [this, Nested]()
+			{ OpenChild(Nested); });
+		Y -= RowHeight * 1.2f;
+	}
 	if (Active.HasTextKey())
 	{
 		const std::string Key = Active.GetTextKey();
@@ -1127,6 +1246,18 @@ void WidgetEditorScene::SelectRow(const TreeRow& InRow)
 
 bool WidgetEditorScene::PickAt(const cocos2d::Vec2& InPoint)
 {
+	if (ViewIndex < 0)
+	{
+		for (size_t Index = 0; Index < Cards.Size(); ++Index)
+		{
+			if (Cards[Index].containsPoint(InPoint))
+			{
+				OpenView(static_cast<int>(Index));
+				return true;
+			}
+		}
+		return false;
+	}
 	if (InPoint.x < TreeWidth)
 	{
 		const float Top = DesignHeight - 2 * Margin - ButtonHeight;
@@ -1186,9 +1317,7 @@ void WidgetEditorScene::Save()
 		{
 			continue;
 		}
-		std::ofstream Out(model::JoinSourcePath(Root, File->Path), std::ios::binary | std::ios::trunc);
-		Out << Entry.Value->ToText();
-		if (!Out.good())
+		if (!WriteConfig(Root, File->Path, Entry.Value->GetSavedText(), Entry.Value->ToText()))
 		{
 			SetMessage("Could not write " + File->Path);
 			return;
@@ -1204,9 +1333,7 @@ void WidgetEditorScene::Save()
 		{
 			continue;
 		}
-		std::ofstream Out(model::JoinSourcePath(Root, Entry.Path), std::ios::binary | std::ios::trunc);
-		Out << (*Found)->ToText();
-		if (!Out.good())
+		if (!WriteConfig(Root, Entry.Path, (*Found)->GetSavedText(), (*Found)->ToText()))
 		{
 			SetMessage("Could not write " + Entry.Path);
 			return;

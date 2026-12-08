@@ -17,6 +17,7 @@
 #include "scenes/SceneUtils.h"
 #include "scenes/battle/BattleCommon.h"
 #include "scenes/battle/LevelScenery.h"
+#include "services/DevFiles.h"
 #include "services/ConfigRefs.h"
 #include "services/DepthLook.h"
 #include "services/UiStyle.h"
@@ -270,9 +271,7 @@ void LightTuningPanel::SaveLightClasses(LayoutWidget* const InButton)
 		}
 		if (model::LitClassesWriter::Replace(Text, model::LitClassesWriter::Format(Classes)))
 		{
-			std::ofstream Out(File, std::ios::binary | std::ios::trunc);
-			Out << Text;
-			bSaved = Out.good();
+			bSaved = dev_files::Write(Root, Path, Text);
 		}
 	}
 	InButton->SetText("text", bSaved ? "Saved" : "Not saved (no source folder)");

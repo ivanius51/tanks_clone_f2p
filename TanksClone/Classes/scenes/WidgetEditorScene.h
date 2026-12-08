@@ -53,6 +53,12 @@ private:
 	};
 
 	void ShowList();
+	/** A small drawing of a view's whole window, for its card in the list. */
+	void AddPreview(int InIndex, const cocos2d::Rect& InCard);
+	/** Shows a nested widget file on its own; CloseChild returns to where it was opened from. */
+	void OpenChild(const std::string& InFile);
+	void CloseChild();
+	void ShowRoot(const std::string& InFile);
 	void OpenView(int InIndex);
 	void ApplySamples();
 	void ApplyMenu(const viewmodel::MenuDef& InMenu);
@@ -89,6 +95,10 @@ private:
 	TArray<viewmodel::ViewDef> Views;
 	int ViewIndex = -1;
 	int RootIndex = 0;
+	/** The roots to return to while a nested widget is shown on its own. */
+	TArray<int> BackRoots;
+	/** The cards of the list, one per view. */
+	TArray<cocos2d::Rect> Cards;
 	float Zoom = 1.0f;
 	/** The next picture is zoomed to fit. */
 	bool bFitZoom = true;

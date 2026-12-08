@@ -1331,13 +1331,16 @@
     <ClInclude Include="..\Classes\model\editor\EditorLibrary.h">
       <Filter>Classes\model\editor</Filter>
     </ClInclude>
-    <ClInclude Include="..\Classes\model\editor\JsonNumberSheet.h">
-      <Filter>Classes\model\editor</Filter>
-    </ClInclude>
     <ClInclude Include="..\Classes\model\editor\EditorPalette.h">
       <Filter>Classes\model\editor</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\model\editor\EditorTools.h">
+      <Filter>Classes\model\editor</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\editor\JsonNumberSheet.h">
+      <Filter>Classes\model\editor</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\editor\JsonTextMerge.h">
       <Filter>Classes\model\editor</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\model\editor\LevelJsonWriter.h">
@@ -1704,6 +1707,9 @@
       <Filter>Classes\services</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\services\DepthLook.h">
+      <Filter>Classes\services</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\services\DevFiles.h">
       <Filter>Classes\services</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\services\DifficultyManager.h">
@@ -2368,13 +2374,16 @@
     <ClCompile Include="..\Classes\model\editor\EditorLibrary.cpp">
       <Filter>Classes\model\editor</Filter>
     </ClCompile>
-    <ClCompile Include="..\Classes\model\editor\JsonNumberSheet.cpp">
-      <Filter>Classes\model\editor</Filter>
-    </ClCompile>
     <ClCompile Include="..\Classes\model\editor\EditorPalette.cpp">
       <Filter>Classes\model\editor</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\model\editor\EditorTools.cpp">
+      <Filter>Classes\model\editor</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\editor\JsonNumberSheet.cpp">
+      <Filter>Classes\model\editor</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\editor\JsonTextMerge.cpp">
       <Filter>Classes\model\editor</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\model\editor\LevelJsonWriter.cpp">
@@ -2645,6 +2654,9 @@
       <Filter>Classes\services</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\services\DepthLook.cpp">
+      <Filter>Classes\services</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\services\DevFiles.cpp">
       <Filter>Classes\services</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\services\DifficultyManager.cpp">

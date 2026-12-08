@@ -79,6 +79,8 @@ public:
 	void MarkSaved();
 
 	std::string ToText() const;
+	/** ToText as last loaded or saved. */
+	const std::string& GetSavedText() const { return SavedText; }
 
 private:
 	struct Snapshot
