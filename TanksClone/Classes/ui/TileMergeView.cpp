@@ -9,6 +9,7 @@
 #include "model/base/Profiler.h"
 #include "model/tilemerge/TileMergeBaker.h"
 #include "model/tilemerge/TileMergeBakerCached.h"
+#include "services/ArtStyle.h"
 #include "services/DisplaySettings.h"
 #include "services/ProfileManager.h"
 
@@ -60,7 +61,7 @@ TileMergeView::TileMergeView(const model::TileMergeSettings& InSettings, const i
 	: Settings(InSettings)
 	, Subdivision(std::max(InSubdivision, 1))
 	, Seed(InSeed)
-	, bSmooth(GetArtStyleDef(GameContext::Get<ProfileManager>().Get().ArtStyle).bSmooth)
+	, bSmooth(GetActiveArtStyle().bSmooth)
 {
 	const int FieldColumns = InColumns * Subdivision;
 	const int FieldRows = InRows * Subdivision;
@@ -338,7 +339,7 @@ void TileMergeView::ApplyFilter(cocos2d::Texture2D* const InTexture) const
 
 void TileMergeView::RefreshFilter()
 {
-	const bool bWanted = GetArtStyleDef(GameContext::Get<ProfileManager>().Get().ArtStyle).bSmooth;
+	const bool bWanted = GetActiveArtStyle().bSmooth;
 	if (bWanted == bSmooth)
 	{
 		return;

@@ -323,6 +323,7 @@ void AddDepthLookHeadlessTests(TestSuite& InSuite)
 						Depth.GetLight().SetAzimuthDeg(0.0f);
 						model::TileMergeSettings Walls;
 						Walls.SetSideFacePx(1.0f);
+						Walls.SetWallView(model::WallViewMode::Raised);
 						Depth.ApplyToWalls(Walls);
 						const float Height = Depth.GetHeights().GetWall(model::MergeMaterial::Brick);
 						const float Pixels = model::TileMergeSettings::TexturePixelsPerTile;
@@ -331,7 +332,6 @@ void AddDepthLookHeadlessTests(TestSuite& InSuite)
 						InContext.ExpectNear(Walls.GetSideFacePx(), Depth.GetCamera().GetSideHeight(Height) * Pixels, 0.01f, "the side face is the wall height seen by the camera");
 						InContext.ExpectNear(Walls.GetRisePx(), Walls.GetSideFacePx() + (Walls.GetTopSquash() - 1.0f) * Pixels, 0.01f, "a wall rises by what its front and shortened top need beyond the tile");
 						model::TileMergeSettings Level;
-						Level.SetRiseAllowed(false);
 						Depth.ApplyToWalls(Level);
 						InContext.Expect(Level.IsSideView() && Level.GetRisePx() == 0.0f, "walls kept in their tiles still show a front");
 						InContext.Expect(std::abs(Walls.GetEdgeLightDirX() - 1.0f) < 0.001f && std::abs(Walls.GetEdgeLightDirY()) < 0.001f, "light from the right: the right wall edges are lit");
@@ -340,10 +340,9 @@ void AddDepthLookHeadlessTests(TestSuite& InSuite)
 						InContext.ExpectNear(Walls.GetShadowLengthPx(), -Height * Depth.GetCamera().GetSquash() * Pixels, 0.01f, "light from below: the shadow falls up, squashed by the camera");
 						InContext.ExpectNear(Walls.GetEdgeLightDirY(), 1.0f, 0.001f, "light from below: the lower wall edges are lit (map y grows down)");
 						model::TileMergeSettings Flat;
-						Flat.SetSidesAllowed(false);
-						Flat.SetSideFacePx(0.0f);
+						Flat.SetWallView(model::WallViewMode::TopDown);
 						Depth.ApplyToWalls(Flat);
-						InContext.Expect(!Flat.IsSideView(), "a quality without side faces keeps them off"); });
+						InContext.Expect(!Flat.IsSideView(), "the straight-down view has no side faces, whatever the camera"); });
 
 	
 

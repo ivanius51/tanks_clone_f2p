@@ -11,6 +11,7 @@
 #include "core/GameConstants.h"
 #include "core/GameContext.h"
 #include "core/ObjectCast.h"
+#include "services/ArtStyle.h"
 #include "services/InputManager.h"
 #include "services/UiStyle.h"
 #include "game/level/LevelLoader.h"

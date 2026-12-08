@@ -68,6 +68,7 @@
 #include "model/editor/LightControlRules.h"
 #include "model/editor/LightEditorSpawns.h"
 #include "model/editor/LitClassesWriter.h"
+#include "services/ArtStyle.h"
 #include "services/DepthLook.h"
 #include "services/SpriteLight.h"
 #include "model/render/PointLights.h"

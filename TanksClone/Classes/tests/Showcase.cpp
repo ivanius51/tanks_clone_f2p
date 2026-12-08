@@ -1,5 +1,6 @@
 #include "game/fx/Effects.h"
 #include "game/fx/ShockwaveLayer.h"
+#include "services/ArtStyle.h"
 #include "services/DepthLook.h"
 #include "ui/CocosConvert.h"
 #include "tests/Showcase.h"

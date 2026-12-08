@@ -1541,6 +1541,9 @@
     <ClInclude Include="..\Classes\model\tilemerge\MergeFieldCache.h">
       <Filter>Classes\model\tilemerge</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\model\tilemerge\MergeMaterialPainter.h">
+      <Filter>Classes\model\tilemerge</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\model\tilemerge\TileMergeBaker.h">
       <Filter>Classes\model\tilemerge</Filter>
     </ClInclude>
@@ -1551,6 +1554,9 @@
       <Filter>Classes\model\tilemerge</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\model\tilemerge\TileMergeSettings.h">
+      <Filter>Classes\model\tilemerge</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\tilemerge\WallProjection.h">
       <Filter>Classes\model\tilemerge</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\Pch.h">
@@ -1647,6 +1653,9 @@
       <Filter>Classes\scenes</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\services\AchievementManager.h">
+      <Filter>Classes\services</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\services\ArtStyle.h">
       <Filter>Classes\services</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\services\AtlasResource.h">
@@ -1992,6 +2001,9 @@
       <Filter>Classes\ui</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\ui\TileMergeGpu.h">
+      <Filter>Classes\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\ui\TileMergeMaterialShaders.h">
       <Filter>Classes\ui</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\ui\TileMergeShaders.h">
@@ -2446,6 +2458,9 @@
     <ClCompile Include="..\Classes\model\tilemerge\MergeFieldCache.cpp">
       <Filter>Classes\model\tilemerge</Filter>
     </ClCompile>
+    <ClCompile Include="..\Classes\model\tilemerge\MergeMaterialPainter.cpp">
+      <Filter>Classes\model\tilemerge</Filter>
+    </ClCompile>
     <ClCompile Include="..\Classes\model\tilemerge\TileMergeBaker.cpp">
       <Filter>Classes\model\tilemerge</Filter>
     </ClCompile>
@@ -2528,6 +2543,9 @@
       <Filter>Classes\scenes</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\services\AchievementManager.cpp">
+      <Filter>Classes\services</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\services\ArtStyle.cpp">
       <Filter>Classes\services</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\services\AtlasResource.cpp">

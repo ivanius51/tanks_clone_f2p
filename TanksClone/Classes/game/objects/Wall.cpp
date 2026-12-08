@@ -12,6 +12,7 @@
 #include "game/EventReport.h"
 #include "game/ObjectsFactory.h"
 #include "game/objects/Vehicle.h"
+#include "services/ArtStyle.h"
 #include "services/AudioManager.h"
 #include "services/DisplaySettings.h"
 #include "services/ProfileManager.h"
@@ -53,7 +54,7 @@ void Wall::Configure(const model::JsonValue::Object& InData)
 	BlastDamage = DataConverter::GetInt(InData, "blast_damage", 0);
 	View.Look.DebrisSeconds = DataConverter::GetFloat(InData, "debris_seconds", View.Look.DebrisSeconds);
 	bBreakBlast = DataConverter::GetBool(InData, "break_blast", bBreakBlast);
-	View.Look.bSideFace = DataConverter::GetBool(InData, "side_face", false) && GetArtStyleDef(GameContext::Get<ProfileManager>().Get().ArtStyle).bWallSides;
+	View.Look.bSideFace = DataConverter::GetBool(InData, "side_face", false) && GetActiveArtStyle().WallView != model::WallViewMode::TopDown;
 	View.Look.EdgeBleedOpacity = DataConverter::GetFloat(InData, "edge_bleed_opacity", View.Look.EdgeBleedOpacity);
 	View.Look.DebrisDistance = DataConverter::GetFloat(InData, "debris_distance_tiles", 0.4f) * TileSize;
 	View.Look.DebrisLingerSeconds = DataConverter::GetFloat(InData, "debris_linger_seconds", 0.35f);

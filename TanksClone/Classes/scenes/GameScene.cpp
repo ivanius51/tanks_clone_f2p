@@ -44,6 +44,7 @@
 #include "model/base/Scheduler.h"
 #include "model/base/SimulationClock.h"
 #include "services/AchievementManager.h"
+#include "services/ArtStyle.h"
 #include "services/AudioManager.h"
 #include "services/ConfigRefs.h"
 #include "services/DepthLook.h"
@@ -1071,9 +1072,7 @@ void GameScene::ApplyTuning()
 {
 	if (FloorMerge)
 	{
-		model::TileMergeSettings FlatTune = TuneSettings;
-		FlatTune.SetRisePx(0.0f);
-		FloorMerge->ApplySettings(FlatTune);
+		FloorMerge->ApplySettings(TuneSettings.ForFloor());
 	}
 	if (WallMerge)
 	{
@@ -1493,7 +1492,7 @@ model::TileMergeSettings GameScene::LoadTileMergeSettings() const
 		Settings.ApplyQuality(*Node, static_cast<model::GraphicsQuality>(std::clamp(Profile.GraphicsQualityLevel, 0, model::GraphicsQualityCount - 1)));
 	}
 	GameContext::Get<DepthLook>().GetSettings().ApplyToWalls(Settings);
-	const ArtStyleDef& Style = GetArtStyleDef(GameContext::Get<ProfileManager>().Get().ArtStyle);
+	const ArtStyleDef& Style = GetActiveArtStyle();
 	if (!Style.bWallMerge)
 	{
 		Settings.SetEnabled(false);
@@ -1506,14 +1505,7 @@ model::TileMergeSettings GameScene::LoadTileMergeSettings() const
 	{
 		Settings.SetShadowOpacity(0.0f);
 	}
-	if (!Style.bWallSides)
-	{
-		Settings.SetSidesAllowed(false);
-	}
-	if (!Style.bWallRise)
-	{
-		Settings.SetRiseAllowed(false);
-	}
+	Settings.SetWallView(Style.WallView);
 	return Settings;
 }
 
@@ -1602,10 +1594,7 @@ TArray<std::uint8_t> GameScene::BuildWallMask() const
 
 TileMergeView* GameScene::CreateFloorMerge(const model::TileMergeSettings& InSettings, const unsigned InSeed) const
 {
-	// the floor lies flat: nothing of it stands up
-	model::TileMergeSettings Flat = InSettings;
-	Flat.SetRisePx(0.0f);
-	TileMergeView* const View = TileMergeView::Create(Flat, Level.GetColumnCount(), Level.GetRowCount(), InSeed + FloorSeedShift, 1);
+	TileMergeView* const View = TileMergeView::Create(InSettings.ForFloor(), Level.GetColumnCount(), Level.GetRowCount(), InSeed + FloorSeedShift, 1);
 	const model::LevelLegend& Legend = GameContext::Get<LevelLegendManager>().Get();
 	for (int Row = 0; Row < Level.GetRowCount() && Row < static_cast<int>(Level.Ground.Size()); ++Row)
 	{

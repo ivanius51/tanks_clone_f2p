@@ -1,5 +1,8 @@
 #pragma once
 
+#include <array>
+#include <string>
+
 #include "cocos2d.h"
 
 #include "model/tilemerge/TileMergeField.h"
@@ -37,10 +40,30 @@ public:
 	void Upload(const model::TileMergeField& InField);
 
 private:
+	/** One full-map quad with its own shader variant. */
+	struct Layer
+	{
+		cocos2d::GLProgramState* State = nullptr;
+		cocos2d::Sprite* Quad = nullptr;
+	};
+
+	enum class ELayer
+	{
+		Color,
+		Shadow,
+		Overhang,
+		Canopy,
+		CanopyShadow,
+		Count
+	};
+
 	TileMergeGpu(unsigned InSeed, int InSubdivision, int InFieldColumns, int InFieldRows);
 
 	bool Build(const model::TileMergeSettings& InSettings, cocos2d::Node* InColorParent);
-	cocos2d::Sprite* MakeQuad(cocos2d::Node* InParent, cocos2d::GLProgramState* InState) const;
+	Layer& GetLayer(const ELayer InLayer) { return Layers[static_cast<size_t>(InLayer)]; }
+	/** Shows a layer in this parent, building its shader on first use; false where the shader does not build. */
+	bool ShowLayer(ELayer InLayer, const std::string& InFragment, cocos2d::Node* InParent);
+	void HideLayer(ELayer InLayer);
 	void SetCommonUniforms(cocos2d::GLProgramState* InState, const model::TileMergeSettings& InSettings) const;
 	void ApplyShadowSettings(const model::TileMergeSettings& InSettings);
 
@@ -54,18 +77,9 @@ private:
 	cocos2d::Texture2D* Materials = nullptr;
 	cocos2d::Texture2D* Canopy = nullptr;
 	cocos2d::Texture2D* Walls = nullptr;
-	cocos2d::Sprite* CanopyQuad = nullptr;
-	cocos2d::GLProgramState* CanopyState = nullptr;
-	cocos2d::GLProgramState* CanopyShadowState = nullptr;
-	cocos2d::Sprite* CanopyShadowQuad = nullptr;
 	cocos2d::Vec2 CanopyShadowOffset;
 	float CanopyShadowOpacity = 0.0f;
-	cocos2d::Sprite* ColorQuad = nullptr;
-	cocos2d::Sprite* ShadowQuad = nullptr;
-	cocos2d::Sprite* OverhangQuad = nullptr;
-	cocos2d::GLProgramState* OverhangState = nullptr;
-	cocos2d::GLProgramState* ColorState = nullptr;
-	cocos2d::GLProgramState* ShadowState = nullptr;
+	std::array<Layer, static_cast<size_t>(ELayer::Count)> Layers;
 	model::TileMergeSettings Settings;
 };
 } // namespace game::view::cocos

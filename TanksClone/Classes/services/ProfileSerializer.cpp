@@ -1,3 +1,4 @@
+#include "services/ArtStyle.h"
 #include "services/ProfileSerializer.h"
 
 #include <algorithm>

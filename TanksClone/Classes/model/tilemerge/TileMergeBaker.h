@@ -4,6 +4,7 @@
 #include <cstdint>
 
 #include "model/tilemerge/IMergeBaker.h"
+#include "model/tilemerge/MergeMaterialPainter.h"
 #include "model/tilemerge/TileMergeField.h"
 
 namespace game::model
@@ -21,15 +22,6 @@ struct MergeChunk
 	int GetWidth() const { return Columns * CellPixels + 2 * PadPixels; }
 	int GetHeight() const { return Rows * CellPixels + 2 * PadPixels; }
 	size_t GetByteCount() const { return static_cast<size_t>(GetWidth()) * static_cast<size_t>(GetHeight()) * 4; }
-};
-
-/** Where on a wall a pixel is: on the front face (Below texture units under the top edge at line Lip) or just above it. */
-struct FacePoint
-{
-	bool bOnFace = false;
-	bool bNearLip = false;
-	float Below = 0.0f;
-	float Lip = 0.0f;
 };
 
 /**
@@ -65,38 +57,17 @@ protected:
 	int GetSubdivision() const { return Subdivision; }
 
 private:
-	struct Rgb
-	{
-		float R = 0.0f;
-		float G = 0.0f;
-		float B = 0.0f;
-	};
-
-	float Hash(int InX, int InY) const;
-	/** The rows of a wall's top in pattern units: close to the wanted depth, a whole number of them to a tile on screen. */
-	float RowDepth(float InWanted) const;
-	float Noise(float InX, float InY) const;
-	Rgb Brick(float InU, float InV, float InX, float InY, float InEdge, const FacePoint& InFace) const;
-	Rgb Stone(float InU, float InV, float InX, float InY) const;
-	Rgb Wood(float InU, float InV, const FacePoint& InFace) const;
-	Rgb Bark(float InU, float InV, float InAcross, float InRadius, float InTone) const;
-	Rgb LogEnd(float InAcross, float InDown, float InRadius, int InColumn, int InRow) const;
-	Rgb Water(float InX, float InY) const;
-	Rgb Forest(float InX, float InY) const;
-	Rgb Dirt(float InX, float InY) const;
-	Rgb Road(float InX, float InY, float InEdge) const;
-	Rgb Fill(MergeMaterial InMaterial, float InX, float InY, float InEdge, const FacePoint& InFace = FacePoint()) const;
 	template <typename TSampler>
 	float EdgeLightShade(const TSampler& InField, float InX, float InY) const;
 	template <typename TSampler>
 	float FacePosition(const TSampler& InField, float InX, float InY) const;
 	/** The light on a front face at this share of its height. */
 	static float FaceShade(float InPosition);
-	void AddOverlay(Rgb& InOut, float InX, float InY, int InPixelX, int InPixelY, float InEdge) const;
 
 	const TileMergeSettings& Settings;
 	std::uint32_t Seed;
 	float CoverageThreshold;
 	int Subdivision;
+	MergeMaterialPainter Painter;
 };
 } // namespace game::model

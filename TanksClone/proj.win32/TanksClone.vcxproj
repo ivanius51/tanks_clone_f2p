@@ -675,10 +675,12 @@
     <ClInclude Include="..\Classes\model\tilemerge\GroundMap.h" />
     <ClInclude Include="..\Classes\model\tilemerge\IMergeBaker.h" />
     <ClInclude Include="..\Classes\model\tilemerge\MergeFieldCache.h" />
+    <ClInclude Include="..\Classes\model\tilemerge\MergeMaterialPainter.h" />
     <ClInclude Include="..\Classes\model\tilemerge\TileMergeBaker.h" />
     <ClInclude Include="..\Classes\model\tilemerge\TileMergeBakerCached.h" />
     <ClInclude Include="..\Classes\model\tilemerge\TileMergeField.h" />
     <ClInclude Include="..\Classes\model\tilemerge\TileMergeSettings.h" />
+    <ClInclude Include="..\Classes\model\tilemerge\WallProjection.h" />
     <ClInclude Include="..\Classes\Pch.h" />
     <ClInclude Include="..\Classes\platform\AllocationCounter.h" />
     <ClInclude Include="..\Classes\platform\cocos\CocosAudioOutput.h" />
@@ -711,6 +713,7 @@
     <ClInclude Include="..\Classes\scenes\UpgradesScene.h" />
     <ClInclude Include="..\Classes\scenes\WidgetEditorScene.h" />
     <ClInclude Include="..\Classes\services\AchievementManager.h" />
+    <ClInclude Include="..\Classes\services\ArtStyle.h" />
     <ClInclude Include="..\Classes\services\AtlasResource.h" />
     <ClInclude Include="..\Classes\services\AudioManager.h" />
     <ClInclude Include="..\Classes\services\ConfigRefs.h" />
@@ -826,6 +829,7 @@
     <ClInclude Include="..\Classes\ui\ScreenFit.h" />
     <ClInclude Include="..\Classes\ui\SettingsPanel.h" />
     <ClInclude Include="..\Classes\ui\TileMergeGpu.h" />
+    <ClInclude Include="..\Classes\ui\TileMergeMaterialShaders.h" />
     <ClInclude Include="..\Classes\ui\TileMergeShaders.h" />
     <ClInclude Include="..\Classes\ui\TileMergeView.h" />
     <ClInclude Include="..\Classes\ui\WidgetFactory.h" />
@@ -956,11 +960,13 @@
     <ClCompile Include="..\Classes\model\tilemerge\ForestPlacement.cpp" />
     <ClCompile Include="..\Classes\model\tilemerge\GroundMap.cpp" />
     <ClCompile Include="..\Classes\model\tilemerge\MergeFieldCache.cpp" />
+    <ClCompile Include="..\Classes\model\tilemerge\MergeMaterialPainter.cpp" />
     <ClCompile Include="..\Classes\model\tilemerge\TileMergeBaker.cpp" />
     <ClCompile Include="..\Classes\model\tilemerge\TileMergeBakerCached.cpp" />
     <ClCompile Include="..\Classes\model\tilemerge\TileMergeField.cpp" />
     <ClCompile Include="..\Classes\model\tilemerge\TileMergeSettings.cpp" />
     <ClCompile Include="..\Classes\platform\ZlibCompressor.cpp" />
+    <ClCompile Include="..\Classes\services\ArtStyle.cpp" />
     <ClCompile Include="..\Classes\tests\editor\EditorHistoryTests.cpp" />
     <ClCompile Include="..\Classes\tests\editor\EditorLayoutTests.cpp" />
     <ClCompile Include="..\Classes\tests\editor\EditorLibraryTests.cpp" />

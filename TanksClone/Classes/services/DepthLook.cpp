@@ -1,3 +1,4 @@
+#include "services/ArtStyle.h"
 #include "services/DepthLook.h"
 
 #include <algorithm>
@@ -80,7 +81,7 @@ model::Color DepthLook::GetWorldGrade()
 
 const ArtStyleDef& DepthLook::GetArtStyle() const
 {
-	return GetArtStyleDef(GameContext::Get<ProfileManager>().Get().ArtStyle);
+	return GetActiveArtStyle();
 }
 
 bool DepthLook::IsTiltEnabled() const
@@ -91,11 +92,6 @@ bool DepthLook::IsTiltEnabled() const
 bool DepthLook::IsShadowEnabled() const
 {
 	return GetArtStyle().bShadows;
-}
-
-bool DepthLook::IsWallSidesEnabled() const
-{
-	return GetArtStyle().bWallSides;
 }
 
 void DepthLook::EnsureLoaded()

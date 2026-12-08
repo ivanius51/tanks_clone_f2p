@@ -37,7 +37,6 @@ public:
 	const ArtStyleDef& GetArtStyle() const;
 	bool IsTiltEnabled() const;
 	bool IsShadowEnabled() const;
-	bool IsWallSidesEnabled() const;
 
 private:
 	void EnsureLoaded();

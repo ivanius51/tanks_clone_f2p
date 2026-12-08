@@ -115,13 +115,6 @@ void DepthLookSettings::ApplyToWalls(TileMergeSettings& OutWalls) const
 	OutWalls.SetWallBump(Wall.Bump(Light.GetBumpStrength()));
 	const LightFeatures Floor = GetFeatures(LitClass::Floor);
 	OutWalls.SetFloorLight(Floor.Highlight(Light.GetHighlightStrength()), Floor.DarkEdge(Light.GetEdgeDark()), Floor.Bump(Light.GetBumpStrength()));
-	if (OutWalls.AreSidesAllowed())
-	{
-		const float Face = Camera.GetSideHeight(WallHeight) * TileMergeSettings::TexturePixelsPerTile;
-		OutWalls.SetSideFacePx(Face);
-		OutWalls.SetViewSquash(Camera.GetSquash(), Camera.GetSideHeight(1.0f));
-		// what the front and the shortened top of one tile need beyond that tile
-		OutWalls.SetRisePx(OutWalls.IsRiseAllowed() ? Face + (Camera.GetSquash() - 1.0f) * TileMergeSettings::TexturePixelsPerTile : 0.0f);
-	}
+	OutWalls.SetProjection({ Camera.GetSideHeight(WallHeight) * TileMergeSettings::TexturePixelsPerTile, Camera.GetSquash(), Camera.GetSideHeight(1.0f) });
 }
 } // namespace game::model

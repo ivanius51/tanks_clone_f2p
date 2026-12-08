@@ -1,3 +1,4 @@
+#include "services/ArtStyle.h"
 #include "services/ProfileManager.h"
 
 #include "scenes/TypedScene.h"

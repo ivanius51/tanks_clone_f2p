@@ -54,6 +54,7 @@
 #include "model/editor/LightControlRules.h"
 #include "model/editor/LightEditorSpawns.h"
 #include "model/editor/LitClassesWriter.h"
+#include "services/ArtStyle.h"
 #include "services/DepthLook.h"
 #include "model/render/PointLights.h"
 #include "model/render/GraphicsQuality.h"
@@ -303,9 +304,9 @@ void AddMovementHeadlessTests(TestSuite& InSuite)
 						const ArtStyleDef& Pixel = GetArtStyleDef(static_cast<int>(EArtStyle::PixelArt));
 						const ArtStyleDef& Classic = GetArtStyleDef(static_cast<int>(EArtStyle::Classic));
 						const ArtStyleDef& Look3D = GetArtStyleDef(static_cast<int>(EArtStyle::Look3D));
-						InContext.Expect(Pixel.Textures == ETextureQuality::Sd && !Pixel.bSmooth && !Pixel.bWallMerge && !Pixel.bTilt && !Pixel.bShadows && !Pixel.bWallSides, "pixel art is seen straight down");
-						InContext.Expect(Classic.Textures == ETextureQuality::Hd && Classic.bSmooth && !Classic.bTilt && Classic.bWallSides && !Classic.bWallRise, "classic shows wall fronts inside the tiles");
-						InContext.Expect(Look3D.Textures == ETextureQuality::Hd && Look3D.bWallMerge && Look3D.bTilt && Look3D.bShadows && Look3D.bWallSides && Look3D.bWallRise, "3D look");
+						InContext.Expect(Pixel.Textures == ETextureQuality::Sd && !Pixel.bSmooth && !Pixel.bWallMerge && !Pixel.bTilt && !Pixel.bShadows && Pixel.WallView == model::WallViewMode::TopDown, "pixel art is seen straight down");
+						InContext.Expect(Classic.Textures == ETextureQuality::Hd && Classic.bSmooth && !Classic.bTilt && Classic.WallView == model::WallViewMode::InTile, "classic shows wall fronts inside the tiles");
+						InContext.Expect(Look3D.Textures == ETextureQuality::Hd && Look3D.bWallMerge && Look3D.bTilt && Look3D.bShadows && Look3D.WallView == model::WallViewMode::Raised && !Look3D.bTurnRuts, "3D look");
 						InContext.Expect(&GetArtStyleDef(99) == &Look3D && &GetArtStyleDef(-1) == &Pixel, "out of range values are clamped"); });
 
 	

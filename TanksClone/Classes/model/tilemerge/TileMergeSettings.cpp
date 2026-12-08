@@ -36,7 +36,7 @@ void TileMergeSettings::Load(const IConfigNode& InNode, const std::string_view I
 	SetHardBorder(InNode.GetValueOr("hard_border", HardBorder));
 	SetRoundness(InNode.GetValueOr("roundness", Roundness));
 	SetFloorHardBorder(InNode.GetValueOr("floor_hard_border", FloorHardBorder));
-	SetSideFacePx(InNode.GetValueOr("side_face_px", SideFacePx));
+	SetSideFacePx(InNode.GetValueOr("side_face_px", Projection.FacePx));
 	LoadGlobalShadow(InNode);
 	SetEdgeLight(InNode.GetValueOr("edge_light", EdgeLight));
 	SetEdgeDark(InNode.GetValueOr("edge_dark", EdgeDark));
@@ -106,7 +106,7 @@ void TileMergeSettings::ApplyQuality(const IConfigNode& InNode, const GraphicsQu
 	TreeSpriteCount = std::clamp(Level->GetValueOr("tree_sprite_count", 6), 1, 32);
 	TreeSpriteTiles = std::clamp(Level->GetValueOr("tree_sprite_tiles", 3.2f), 0.5f, 12.0f);
 	TreeSpriteDensity = std::clamp(Level->GetValueOr("tree_sprite_density", 0.5f), 0.0f, 1.0f);
-	SetSideFacePx(Level->GetValueOr("side_face_px", SideFacePx));
+	SetSideFacePx(Level->GetValueOr("side_face_px", Projection.FacePx));
 	LoadBakeBackend(*Level);
 }
 
@@ -258,40 +258,23 @@ void TileMergeSettings::SetFloorHardBorder(const float InHardBorder)
 	FloorHardBorder = std::clamp(InHardBorder, 0.0f, 1.0f);
 }
 
-void TileMergeSettings::SetSidesAllowed(const bool bInAllowed)
-{
-	bSidesAllowed = bInAllowed;
-	if (!bSidesAllowed)
-	{
-		SideFacePx = 0.0f;
-		SetViewSquash(1.0f, 1.0f);
-		RisePx = 0.0f;
-	}
-}
-
-void TileMergeSettings::SetViewSquash(const float InTop, const float InFront)
-{
-	TopSquash = std::clamp(InTop, 0.2f, 1.0f);
-	FrontSquash = std::clamp(InFront, 0.2f, 1.0f);
-}
-
-void TileMergeSettings::SetRiseAllowed(const bool bInAllowed)
-{
-	bRiseAllowed = bInAllowed;
-	if (!bRiseAllowed)
-	{
-		RisePx = 0.0f;
-	}
-}
-
-void TileMergeSettings::SetRisePx(const float InPixels)
-{
-	RisePx = std::clamp(InPixels, 0.0f, 64.0f);
-}
-
 void TileMergeSettings::SetSideFacePx(const float InPixels)
 {
-	SideFacePx = std::clamp(InPixels, 0.0f, 64.0f);
+	Projection.FacePx = std::clamp(InPixels, 0.0f, TexturePixelsPerTile);
+}
+
+void TileMergeSettings::SetProjection(const WallProjection& InProjection)
+{
+	SetSideFacePx(InProjection.FacePx);
+	Projection.TopSquash = std::clamp(InProjection.TopSquash, 0.2f, 1.0f);
+	Projection.FrontSquash = std::clamp(InProjection.FrontSquash, 0.2f, 1.0f);
+}
+
+TileMergeSettings TileMergeSettings::ForFloor() const
+{
+	TileMergeSettings Floor = *this;
+	Floor.SetWallView(WallViewMode::TopDown);
+	return Floor;
 }
 
 void TileMergeSettings::SetShadowOpacity(const float InOpacity)

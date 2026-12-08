@@ -7,6 +7,7 @@
 
 #include "model/base/ConfigNode.h"
 #include "model/render/GraphicsQuality.h"
+#include "model/tilemerge/WallProjection.h"
 
 namespace game::model
 {
@@ -77,23 +78,19 @@ public:
 	float GetFadeTime() const { return FadeTime; }
 	float GetFloorHardBorder() const { return FloorHardBorder; }
 	void SetFloorHardBorder(float InHardBorder);
-	bool IsSideView() const { return SideFacePx > 0.0f; }
-	/** False when the art style draws no wall sides: the light then never gives the faces a height. */
-	bool AreSidesAllowed() const { return bSidesAllowed; }
-	/** Forbidding the sides also returns the walls to the straight-down view. */
-	void SetSidesAllowed(bool bInAllowed);
-	/** How much the camera shortens a wall's top and its front (1 = unchanged). */
-	float GetTopSquash() const { return TopSquash; }
-	float GetFrontSquash() const { return FrontSquash; }
-	void SetViewSquash(float InTop, float InFront);
-	/** False when walls must stay inside their tiles. */
-	bool IsRiseAllowed() const { return bRiseAllowed; }
-	void SetRiseAllowed(bool bInAllowed);
-	/** How far a wall's top stands out above its tile, hiding what is behind it. */
-	float GetRisePx() const { return RisePx; }
-	void SetRisePx(float InPixels);
-	float GetSideFacePx() const { return SideFacePx; }
+	WallViewMode GetWallView() const { return WallView; }
+	void SetWallView(const WallViewMode InView) { WallView = InView; }
+	/** The camera's tilt; it shows only when the wall view is not straight down. */
+	void SetProjection(const WallProjection& InProjection);
+	bool IsSideView() const { return GetSideFacePx() > 0.0f; }
+	float GetSideFacePx() const { return IsTilted() ? Projection.FacePx : 0.0f; }
 	void SetSideFacePx(float InPixels);
+	float GetTopSquash() const { return IsTilted() ? Projection.TopSquash : 1.0f; }
+	float GetFrontSquash() const { return IsTilted() ? Projection.FrontSquash : 1.0f; }
+	/** How far a wall's top stands out above its tile, hiding what is behind it. */
+	float GetRisePx() const { return WallView == WallViewMode::Raised ? Projection.GetRisePx(TexturePixelsPerTile) : 0.0f; }
+	/** The same look for the floor, which lies flat. */
+	TileMergeSettings ForFloor() const;
 	bool IsShadowEnabled() const { return ShadowOpacity > 0.0f; }
 	float GetShadowOpacity() const { return ShadowOpacity; }
 	void SetShadowOpacity(float InOpacity);
@@ -183,6 +180,7 @@ public:
 	static bool FindMaterial(std::string_view InKey, MergeMaterial& OutMaterial);
 
 private:
+	bool IsTilted() const { return WallView != WallViewMode::TopDown; }
 	void LoadBakeBackend(const IConfigNode& InNode);
 	void LoadOverlay(const IConfigNode& InNode, std::string_view InTileset);
 	void LoadSeason(const IConfigNode& InNode, std::string_view InTileset);
@@ -190,8 +188,8 @@ private:
 	void LoadGlobalShadow(const IConfigNode& InNode);
 
 	bool bEnabled = true;
-	bool bSidesAllowed = true;
-	bool bRiseAllowed = true;
+	WallViewMode WallView = WallViewMode::InTile;
+	WallProjection Projection;
 	int Subdivision = 4;
 	int BakeBudget = 4;
 	float PickBudgetMs = 10.0f;
@@ -224,10 +222,6 @@ private:
 	float FadeTime = 0.25f;
 	float HardBorder = 0.3f;
 	float FloorHardBorder = 0.0f;
-	float SideFacePx = 24.0f;
-	float TopSquash = 1.0f;
-	float FrontSquash = 1.0f;
-	float RisePx = 0.0f;
 	float ShadowOpacity = 0.5f;
 	float ShadowOffsetPx = 12.0f;
 	float ShadowLengthPx = 24.0f;

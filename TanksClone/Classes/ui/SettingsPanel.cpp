@@ -1,3 +1,4 @@
+#include "services/ArtStyle.h"
 #include "services/UiStyle.h"
 #include "ui/SettingsPanel.h"
 

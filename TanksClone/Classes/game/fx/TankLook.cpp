@@ -18,6 +18,7 @@
 #include "model/ai/AiTactic.h"
 #include "model/combat/ShotSide.h"
 #include "model/base/SimulationClock.h"
+#include "services/ArtStyle.h"
 #include "services/ConfigRefs.h"
 #include "services/DepthLook.h"
 #include "services/DisplaySettings.h"
@@ -607,8 +608,7 @@ void TankLook::UpdateGroundMarks(Vehicle& InTank, cocos2d::Node& InTankNode)
 
 void TankLook::AddTurnRut(cocos2d::Node& InTankNode, const float InFromDeg, const float InToDeg, const GroundMarkSettings& InMark)
 {
-	// Turn ruts are off in the 3D look for now: they do not read well there.
-	if (GameContext::Get<ProfileManager>().Get().ArtStyle == static_cast<int>(EArtStyle::Look3D))
+	if (!GetActiveArtStyle().bTurnRuts)
 	{
 		return;
 	}

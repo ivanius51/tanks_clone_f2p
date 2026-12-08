@@ -120,31 +120,15 @@ TileMergeGpu::TileMergeGpu(const unsigned InSeed, const int InSubdivision, const
 
 TileMergeGpu::~TileMergeGpu()
 {
-	if (ColorQuad)
+	for (const Layer& Current : Layers)
 	{
-		ColorQuad->removeFromParent();
-	}
-	if (ShadowQuad)
-	{
-		ShadowQuad->removeFromParent();
-	}
-	if (CanopyQuad)
-	{
-		CanopyQuad->removeFromParent();
-	}
-	if (OverhangQuad)
-	{
-		OverhangQuad->removeFromParent();
-	}
-	if (CanopyShadowQuad)
-	{
-		CanopyShadowQuad->removeFromParent();
-	}
-	for (cocos2d::GLProgramState* const State : { ColorState, ShadowState, CanopyState, CanopyShadowState, OverhangState })
-	{
-		if (State)
+		if (Current.Quad)
 		{
-			State->release();
+			Current.Quad->removeFromParent();
+		}
+		if (Current.State)
+		{
+			Current.State->release();
 		}
 	}
 	for (cocos2d::Texture2D* const Texture : { FieldA, FieldB, White, Materials, Canopy, Walls })
@@ -159,17 +143,10 @@ TileMergeGpu::~TileMergeGpu()
 bool TileMergeGpu::Build(const model::TileMergeSettings& InSettings, cocos2d::Node* const InColorParent)
 {
 	Settings = InSettings;
-	ColorState = MakeState(std::string(TileMergeGlslHeader) + TileMergeGlslMaterials + TileMergeGlslColorMain);
-	if (!ColorState)
-	{
-		return false;
-	}
 	const std::vector<std::uint8_t> Zero(static_cast<size_t>(Columns) * static_cast<size_t>(Rows) * 4, 0);
 	FieldA = MakeTexture(Zero, Columns, Rows);
 	FieldB = MakeTexture(Zero, Columns, Rows);
 	White = MakeTexture(std::vector<std::uint8_t>(16, 255), 2, 2);
-	ColorState->setUniformTexture("u_field0", FieldA);
-	ColorState->setUniformTexture("u_field1", FieldB);
 	if (Settings.GetTextureMix() > 0.0f)
 	{
 		Materials = cocos2d::Director::getInstance()->getTextureCache()->addImage(Settings.GetTexturePath());
@@ -179,25 +156,54 @@ bool TileMergeGpu::Build(const model::TileMergeSettings& InSettings, cocos2d::No
 			Materials->setTexParameters({ GL_LINEAR, GL_LINEAR, GL_CLAMP_TO_EDGE, GL_CLAMP_TO_EDGE });
 		}
 	}
-	ColorState->setUniformTexture("u_materials", Materials ? Materials : White);
-	ColorState->setUniformTexture("u_canopy", White);
-	SetCommonUniforms(ColorState, Settings);
-	ColorQuad = MakeQuad(InColorParent, ColorState);
+	return ShowLayer(ELayer::Color, std::string(TileMergeGlslHeader) + TileMergeGlslMaterials + TileMergeGlslColorMain, InColorParent);
+}
+
+bool TileMergeGpu::ShowLayer(const ELayer InLayer, const std::string& InFragment, cocos2d::Node* const InParent)
+{
+	HideLayer(InLayer);
+	Layer& Target = GetLayer(InLayer);
+	if (!Target.State)
+	{
+		Target.State = MakeState(InFragment);
+	}
+	if (!Target.State)
+	{
+		return false;
+	}
+	const bool bCanopy = InLayer == ELayer::Canopy || InLayer == ELayer::CanopyShadow;
+	Target.State->setUniformTexture("u_field0", FieldA);
+	Target.State->setUniformTexture("u_field1", FieldB);
+	if (InLayer != ELayer::Shadow)
+	{
+		Target.State->setUniformTexture("u_materials", Materials && !bCanopy ? Materials : White);
+		Target.State->setUniformTexture("u_canopy", bCanopy ? Canopy : White);
+	}
+	if (bCanopy)
+	{
+		Target.State->setUniformTexture("u_walls", Walls);
+	}
+	SetCommonUniforms(Target.State, Settings);
+
+	Target.Quad = cocos2d::Sprite::createWithTexture(White);
+	Target.Quad->setAnchorPoint(cocos2d::Vec2::ZERO);
+	const float FieldCellSize = TileSize / static_cast<float>(Subdivision);
+	const cocos2d::Size Points = Target.Quad->getContentSize();
+	Target.Quad->setScale(static_cast<float>(Columns) * FieldCellSize / Points.width, static_cast<float>(Rows) * FieldCellSize / Points.height);
+	Target.Quad->setPosition(0.0f, 0.0f);
+	Target.Quad->setBlendFunc(cocos2d::BlendFunc::ALPHA_NON_PREMULTIPLIED);
+	Target.Quad->setGLProgramState(Target.State);
+	InParent->addChild(Target.Quad);
 	return true;
 }
 
-cocos2d::Sprite* TileMergeGpu::MakeQuad(cocos2d::Node* const InParent, cocos2d::GLProgramState* const InState) const
+void TileMergeGpu::HideLayer(const ELayer InLayer)
 {
-	cocos2d::Sprite* const Quad = cocos2d::Sprite::createWithTexture(White);
-	Quad->setAnchorPoint(cocos2d::Vec2::ZERO);
-	const float FieldCellSize = TileSize / static_cast<float>(Subdivision);
-	const cocos2d::Size Points = Quad->getContentSize();
-	Quad->setScale(static_cast<float>(Columns) * FieldCellSize / Points.width, static_cast<float>(Rows) * FieldCellSize / Points.height);
-	Quad->setPosition(0.0f, 0.0f);
-	Quad->setBlendFunc(cocos2d::BlendFunc::ALPHA_NON_PREMULTIPLIED);
-	Quad->setGLProgramState(InState);
-	InParent->addChild(Quad);
-	return Quad;
+	if (cocos2d::Sprite*& Quad = GetLayer(InLayer).Quad)
+	{
+		Quad->removeFromParent();
+		Quad = nullptr;
+	}
 }
 
 void TileMergeGpu::SetCommonUniforms(cocos2d::GLProgramState* const InState, const model::TileMergeSettings& InSettings) const
@@ -240,55 +246,20 @@ void TileMergeGpu::SetCommonUniforms(cocos2d::GLProgramState* const InState, con
 
 void TileMergeGpu::SetShadowParent(cocos2d::Node* const InParent)
 {
-	if (ShadowQuad)
+	HideLayer(ELayer::Shadow);
+	if (InParent && Settings.IsShadowEnabled() && ShowLayer(ELayer::Shadow, std::string(TileMergeGlslHeader) + TileMergeGlslShadowMain, InParent))
 	{
-		ShadowQuad->removeFromParent();
-		ShadowQuad = nullptr;
+		ApplyShadowSettings(Settings);
 	}
-	if (!InParent || !Settings.IsShadowEnabled())
-	{
-		return;
-	}
-	if (!ShadowState)
-	{
-		ShadowState = MakeState(std::string(TileMergeGlslHeader) + TileMergeGlslShadowMain);
-	}
-	if (!ShadowState)
-	{
-		return;
-	}
-	ShadowState->setUniformTexture("u_field0", FieldA);
-	ShadowState->setUniformTexture("u_field1", FieldB);
-	SetCommonUniforms(ShadowState, Settings);
-	ApplyShadowSettings(Settings);
-	ShadowQuad = MakeQuad(InParent, ShadowState);
 }
 
 void TileMergeGpu::SetOverhangParent(cocos2d::Node* const InParent)
 {
-	if (OverhangQuad)
+	HideLayer(ELayer::Overhang);
+	if (InParent && Settings.GetRisePx() > 0.0f)
 	{
-		OverhangQuad->removeFromParent();
-		OverhangQuad = nullptr;
+		ShowLayer(ELayer::Overhang, std::string("#define OVERHANG 1\n") + TileMergeGlslHeader + TileMergeGlslMaterials + TileMergeGlslColorMain, InParent);
 	}
-	if (!InParent || Settings.GetRisePx() <= 0.0f)
-	{
-		return;
-	}
-	if (!OverhangState)
-	{
-		OverhangState = MakeState(std::string("#define OVERHANG 1\n") + TileMergeGlslHeader + TileMergeGlslMaterials + TileMergeGlslColorMain);
-	}
-	if (!OverhangState)
-	{
-		return;
-	}
-	OverhangState->setUniformTexture("u_field0", FieldA);
-	OverhangState->setUniformTexture("u_field1", FieldB);
-	OverhangState->setUniformTexture("u_materials", Materials ? Materials : White);
-	OverhangState->setUniformTexture("u_canopy", White);
-	SetCommonUniforms(OverhangState, Settings);
-	OverhangQuad = MakeQuad(InParent, OverhangState);
 }
 
 void TileMergeGpu::SetCanopyShadow(const cocos2d::Vec2& InOffset, const float InOpacity)
@@ -299,16 +270,8 @@ void TileMergeGpu::SetCanopyShadow(const cocos2d::Vec2& InOffset, const float In
 
 void TileMergeGpu::SetCanopyParent(cocos2d::Node* const InParent)
 {
-	if (CanopyShadowQuad)
-	{
-		CanopyShadowQuad->removeFromParent();
-		CanopyShadowQuad = nullptr;
-	}
-	if (CanopyQuad)
-	{
-		CanopyQuad->removeFromParent();
-		CanopyQuad = nullptr;
-	}
+	HideLayer(ELayer::CanopyShadow);
+	HideLayer(ELayer::Canopy);
 	if (!InParent || Settings.GetCanopyTexturePath().empty())
 	{
 		return;
@@ -323,47 +286,20 @@ void TileMergeGpu::SetCanopyParent(cocos2d::Node* const InParent)
 		Canopy->retain();
 		Canopy->setTexParameters({ GL_LINEAR, GL_LINEAR, GL_CLAMP_TO_EDGE, GL_CLAMP_TO_EDGE });
 	}
-	if (!CanopyState)
-	{
-		CanopyState = MakeState(std::string("#define CANOPY 1\n") + TileMergeGlslHeader + TileMergeGlslMaterials + TileMergeGlslColorMain);
-	}
-	if (!CanopyState)
-	{
-		return;
-	}
-	CanopyState->setUniformTexture("u_field0", FieldA);
-	CanopyState->setUniformTexture("u_field1", FieldB);
-	CanopyState->setUniformTexture("u_materials", White);
-	CanopyState->setUniformTexture("u_canopy", Canopy);
 	if (!Walls)
 	{
 		SetCanopyWalls({});
 	}
-	CanopyState->setUniformTexture("u_walls", Walls);
-	SetCommonUniforms(CanopyState, Settings);
-	CanopyQuad = MakeQuad(InParent, CanopyState);
-	if (CanopyShadowOpacity <= 0.0f)
+	const std::string Body = std::string(TileMergeGlslHeader) + TileMergeGlslMaterials + TileMergeGlslColorMain;
+	if (!ShowLayer(ELayer::Canopy, "#define CANOPY 1\n" + Body, InParent) || CanopyShadowOpacity <= 0.0f
+		|| !ShowLayer(ELayer::CanopyShadow, "#define CANOPY 1\n#define CANOPY_SHADOW 1\n" + Body, InParent))
 	{
 		return;
 	}
-	if (!CanopyShadowState)
-	{
-		CanopyShadowState = MakeState(std::string("#define CANOPY 1\n#define CANOPY_SHADOW 1\n") + TileMergeGlslHeader + TileMergeGlslMaterials + TileMergeGlslColorMain);
-	}
-	if (!CanopyShadowState)
-	{
-		return;
-	}
-	CanopyShadowState->setUniformTexture("u_field0", FieldA);
-	CanopyShadowState->setUniformTexture("u_field1", FieldB);
-	CanopyShadowState->setUniformTexture("u_materials", White);
-	CanopyShadowState->setUniformTexture("u_canopy", Canopy);
-	CanopyShadowState->setUniformTexture("u_walls", Walls);
-	CanopyShadowState->setUniformVec4("u_shadow", cocos2d::Vec4(0.0f, 0.0f, 0.0f, CanopyShadowOpacity));
-	SetCommonUniforms(CanopyShadowState, Settings);
-	CanopyShadowQuad = MakeQuad(InParent, CanopyShadowState);
-	CanopyShadowQuad->setPosition(CanopyShadowOffset);
-	CanopyShadowQuad->setLocalZOrder(-1);
+	const Layer& Shade = GetLayer(ELayer::CanopyShadow);
+	Shade.State->setUniformVec4("u_shadow", cocos2d::Vec4(0.0f, 0.0f, 0.0f, CanopyShadowOpacity));
+	Shade.Quad->setPosition(CanopyShadowOffset);
+	Shade.Quad->setLocalZOrder(-1);
 }
 
 void TileMergeGpu::SetCanopyWalls(const TArray<std::uint8_t>& InWalls)
@@ -382,47 +318,37 @@ void TileMergeGpu::SetCanopyWalls(const TArray<std::uint8_t>& InWalls)
 	{
 		Walls->updateWithData(Pixels.data(), 0, 0, Columns, Rows);
 	}
-	if (CanopyState)
+	for (const ELayer Which : { ELayer::Canopy, ELayer::CanopyShadow })
 	{
-		CanopyState->setUniformTexture("u_walls", Walls);
-	}
-	if (CanopyShadowState)
-	{
-		CanopyShadowState->setUniformTexture("u_walls", Walls);
+		if (cocos2d::GLProgramState* const State = GetLayer(Which).State)
+		{
+			State->setUniformTexture("u_walls", Walls);
+		}
 	}
 }
 
 void TileMergeGpu::ApplyShadowSettings(const model::TileMergeSettings& InSettings)
 {
-	if (!ShadowState)
+	cocos2d::GLProgramState* const State = GetLayer(ELayer::Shadow).State;
+	if (!State)
 	{
 		return;
 	}
 	const float ToField = static_cast<float>(Subdivision) / 64.0f;
-	ShadowState->setUniformVec4("u_shadow", cocos2d::Vec4(InSettings.GetShadowOffsetPx() * ToField, InSettings.GetShadowLengthPx() * ToField, InSettings.GetShadowSoft(), InSettings.GetShadowOpacity()));
+	State->setUniformVec4("u_shadow", cocos2d::Vec4(InSettings.GetShadowOffsetPx() * ToField, InSettings.GetShadowLengthPx() * ToField, InSettings.GetShadowSoft(), InSettings.GetShadowOpacity()));
 }
 
 void TileMergeGpu::ApplySettings(const model::TileMergeSettings& InSettings)
 {
 	Settings = InSettings;
-	SetCommonUniforms(ColorState, Settings);
-	if (OverhangState)
+	for (const Layer& Current : Layers)
 	{
-		SetCommonUniforms(OverhangState, Settings);
+		if (Current.State)
+		{
+			SetCommonUniforms(Current.State, Settings);
+		}
 	}
-	if (CanopyState)
-	{
-		SetCommonUniforms(CanopyState, Settings);
-	}
-	if (CanopyShadowState)
-	{
-		SetCommonUniforms(CanopyShadowState, Settings);
-	}
-	if (ShadowState)
-	{
-		SetCommonUniforms(ShadowState, Settings);
-		ApplyShadowSettings(Settings);
-	}
+	ApplyShadowSettings(Settings);
 }
 
 void TileMergeGpu::Upload(const model::TileMergeField& InField)
