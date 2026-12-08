@@ -1,6 +1,6 @@
 """Shrinks the pictures and music of a shipping copy, in place (tools/make_dist.ps1, Release only).
 
-The originals in Resources\ are the sources and are never touched: only the folder given here is rewritten.
+The originals in Resources/ are the sources and are never touched: only the folder given here is rewritten.
 
 * PNG -> WebP under the same name (the engine reads the format from the file's bytes, so no config changes):
   lossy for painted textures, lossless for normal maps and pixel art, where every value matters.
