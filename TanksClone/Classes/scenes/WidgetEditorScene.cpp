@@ -242,7 +242,7 @@ void WidgetEditorScene::ShowList()
 	ListNode->addChild(Title);
 	for (size_t Index = 0; Index < Views.Size(); ++Index)
 	{
-		auto* const Button = widgets::Button::create(Views[Index].Title + "  (" + Views[Index].Root + ")", cocos2d::Size(ItemWidth, ButtonHeight), [this, Index]()
+		auto* const Button = widgets::Button::create(Views[Index].Title + "  (" + (Views[Index].Menu.empty() ? Views[Index].Root : "menu " + Views[Index].Menu) + ")", cocos2d::Size(ItemWidth, ButtonHeight), [this, Index]()
 			{ OpenView(static_cast<int>(Index)); });
 		Button->setPosition(DesignWidth / 2, Y);
 		ListNode->addChild(Button);
@@ -283,7 +283,8 @@ void WidgetEditorScene::RebuildNow()
 	{
 		Style.ReplaceWidget(Entry.Value->GetDef());
 	}
-	for (cocos2d::Node* const Old : { static_cast<cocos2d::Node*>(Picture), static_cast<cocos2d::Node*>(Viewport), SidePanel, TopBar, Tree, static_cast<cocos2d::Node*>(Selection), ListNode })
+	// the picture and the selection frame are the viewport's children: they go with it
+	for (cocos2d::Node* const Old : { static_cast<cocos2d::Node*>(Viewport), SidePanel, TopBar, Tree, ListNode })
 	{
 		if (Old)
 		{
@@ -992,6 +993,16 @@ bool WidgetEditorScene::PickIn(LayoutWidget* const InOwner, const std::string& I
 		}
 	}
 	return false;
+}
+
+bool WidgetEditorScene::SelectTreeLine(const int InLine)
+{
+	if (InLine < 0 || InLine >= static_cast<int>(Rows.Size()))
+	{
+		return false;
+	}
+	SelectRow(Rows[static_cast<size_t>(InLine)]);
+	return true;
 }
 
 void WidgetEditorScene::SelectRow(const TreeRow& InRow)

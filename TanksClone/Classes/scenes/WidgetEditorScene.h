@@ -35,6 +35,8 @@ public:
 	bool init() override;
 	void onExit() override;
 	bool ShowView(const std::string& InId);
+	/** Selects a line of the hierarchy, as a click on it does; false when there is no such line. */
+	bool SelectTreeLine(int InLine);
 
 	CREATE_FUNC(WidgetEditorScene);
 

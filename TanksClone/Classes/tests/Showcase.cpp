@@ -588,6 +588,23 @@ namespace
 			}
 			return;
 		}
+		if (InPart == "widget-select")
+		{
+			GShow.Shots.PushBack({ []()
+				{
+					auto* const Editor = view::cocos::WidgetEditorScene::create();
+					Editor->ShowView("upgrades");
+					cocos2d::Director::getInstance()->replaceScene(Editor);
+				}, 0.8f, "select_open.png" });
+			for (const int Line : { 1, 2, 3, 5, 0, 1 })
+			{
+				GShow.Shots.PushBack({ [Line]()
+					{
+						static_cast<view::cocos::WidgetEditorScene*>(cocos2d::Director::getInstance()->getRunningScene())->SelectTreeLine(Line);
+					}, 0.8f, "select_" + std::to_string(Line) + ".png" });
+			}
+			return;
+		}
 		if (InPart == "widget-loop")
 		{
 			for (int Round = 0; Round < 8; ++Round)
