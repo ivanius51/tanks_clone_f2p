@@ -1020,6 +1020,9 @@
     <Filter Include="Classes\game\replay">
       <UniqueIdentifier>{f00136f5-d967-4b17-883d-e6ba9d88b56d}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Classes\scenes\battle">
+      <UniqueIdentifier>{bb91484b-070f-4a43-8e88-929fc9db2c71}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\Classes\AppDelegate.h">
@@ -1621,6 +1624,33 @@
     </ClInclude>
     <ClInclude Include="..\Classes\ports\IStorage.h">
       <Filter>Classes\ports</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\scenes\battle\AiDebugOverlay.h">
+      <Filter>Classes\scenes\battle</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\scenes\battle\BattleCommon.h">
+      <Filter>Classes\scenes\battle</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\scenes\battle\BattleDirector.h">
+      <Filter>Classes\scenes\battle</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\scenes\battle\GhostTrails.h">
+      <Filter>Classes\scenes\battle</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\scenes\battle\LevelResult.h">
+      <Filter>Classes\scenes\battle</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\scenes\battle\LevelScenery.h">
+      <Filter>Classes\scenes\battle</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\scenes\battle\LightTuningPanel.h">
+      <Filter>Classes\scenes\battle</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\scenes\battle\PauseMenu.h">
+      <Filter>Classes\scenes\battle</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\scenes\battle\TileTuningPanel.h">
+      <Filter>Classes\scenes\battle</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\scenes\EditorScene.h">
       <Filter>Classes\scenes</Filter>
@@ -2514,6 +2544,30 @@
     </ClCompile>
     <ClCompile Include="..\Classes\platform\ZlibCompressor.cpp">
       <Filter>Classes\platform</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\scenes\battle\AiDebugOverlay.cpp">
+      <Filter>Classes\scenes\battle</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\scenes\battle\BattleDirector.cpp">
+      <Filter>Classes\scenes\battle</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\scenes\battle\GhostTrails.cpp">
+      <Filter>Classes\scenes\battle</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\scenes\battle\LevelResult.cpp">
+      <Filter>Classes\scenes\battle</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\scenes\battle\LevelScenery.cpp">
+      <Filter>Classes\scenes\battle</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\scenes\battle\LightTuningPanel.cpp">
+      <Filter>Classes\scenes\battle</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\scenes\battle\PauseMenu.cpp">
+      <Filter>Classes\scenes\battle</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\scenes\battle\TileTuningPanel.cpp">
+      <Filter>Classes\scenes\battle</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\scenes\EditorScene.cpp">
       <Filter>Classes\scenes</Filter>

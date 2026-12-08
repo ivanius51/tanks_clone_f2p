@@ -4,7 +4,6 @@
 #include <chrono>
 
 #include "game/replay/ReplaySession.h"
-#include "model/replay/GhostTrack.h"
 #include "model/render/ScreenShake.h"
 #include <functional>
 #include <map>
@@ -19,14 +18,17 @@
 #include "game/level/LevelLoader.h"
 #include "game/objects/GameObjectFwd.h"
 #include "game/level/SceneScript.h"
-#include "model/combat/DropRoller.h"
-#include "model/editor/LightEditorSpawns.h"
-#include "model/editor/LightFeatures.h"
 #include "model/render/MapCamera.h"
 #include "model/base/ResourceId.h"
 #include "scenes/TypedScene.h"
+#include "scenes/battle/AiDebugOverlay.h"
+#include "scenes/battle/BattleDirector.h"
+#include "scenes/battle/GhostTrails.h"
+#include "scenes/battle/LevelScenery.h"
+#include "scenes/battle/LightTuningPanel.h"
+#include "scenes/battle/PauseMenu.h"
+#include "scenes/battle/TileTuningPanel.h"
 #include "services/ResourceHolder.h"
-#include "model/tilemerge/TileMergeSettings.h"
 #include "templates/TContainers.h"
 #include "templates/TFunction.h"
 #include "templates/TUniquePtr.h"
@@ -39,8 +41,6 @@ class Vehicle;
 
 namespace game::view::cocos
 {
-class TileMergeView;
-class LayoutWidget;
 /** One level being played: the map, the player, the enemies, the HUD, pause and result screens. */
 class GameScene : public TypedScene<SceneKind::Game>
 {
@@ -106,66 +106,25 @@ private:
 
 	/** Builds one tile (or one level object) of the map; false once everything is built. */
 	bool BuildStep();
+	/** Hands the scene's state to its parts. */
+	void InitParts();
 	void FinishInit();
 	void SpawnObject(const model::ResourceId& InConfig, const cocos2d::Vec2& InPosition, int InZOrder);
-	model::TileMergeSettings LoadTileMergeSettings() const;
-	/** Rebuilds the merged walls and floor when the graphics quality changed in the options during play. */
-	void RefreshGraphicsQuality();
-	void BuildTileDebugPanel();
-	void BuildLightDebugPanel();
-	void BuildLightPanels();
-	void BuildLightSpawnerPanel();
-	void RemoveLightPanels();
-	void RefreshLightControls();
-	void ApplyLightEdit();
-	void SaveLightClasses(LayoutWidget* InButton);
-	void ApplyTuning();
-	TileMergeView* CreateFloorMerge(const model::TileMergeSettings& InSettings, unsigned InSeed) const;
-	/** Stands tree clumps along the edge of the forest floor, above the tanks. */
-	void AddForestSprites(const model::TileMergeSettings& InSettings, cocos2d::Node* InParent, unsigned InSeed) const;
-	TArray<std::uint8_t> BuildWallMask() const;
-	TArray<std::uint8_t> BuildGroundMask(model::MergeMaterial InMaterial) const;
 	GameObjectState* SpawnWall(const model::ResourceId& InConfig, const cocos2d::Vec2& InPosition);
 	void SpawnPlayer(const cocos2d::Vec2& InPosition);
 	void ShowBanner(const std::string& InText);
 
-	void OnEnemyKilled(GameObjectState& InEnemy, bool bInCountsForWin);
-	void DropPickup(const Vehicle& InEnemy);
-	void SpawnPickup(std::string_view InConfig, const cocos2d::Vec2& InPosition);
-	void SpawnCrate(const cocos2d::Vec2& InPosition, std::string_view InContents);
-	void SpawnSplitParts(const Vehicle& InEnemy);
-	void UpdateDroneBays(float InDelta);
 	void CullObjects(const model::RectF& InView);
 
-	/** A dead carrier's bay: it launches its parts one after another from behind the wreck, the next only when the previous has driven clear. */
-	struct DroneBay
-	{
-		std::string Config;
-		cocos2d::Vec2 Position;
-		cocos2d::Vec2 Back;
-		int Remaining = 0;
-		float Waited = 0.0f;
-		THandle<Vehicle> Last;
-	};
-	TArray<DroneBay> DroneBays;
-	void SpawnBeside(const Vehicle& InEnemy, std::string_view InConfig, int InCount, float InSpacingTiles);
 	void SkipResultDelay();
 	void SetUpEnemy(Vehicle& InEnemy, bool bInCountsForWin);
 	void OnPlayerKilled();
-	void UpdateAiDebug();
 	void UpdateCamera(float InDelta);
 	/** The cheat that lets the bot drive the player; a buff marks it on the player. */
 	void SetAutoAi(bool bInOn);
-	void DrawBotDebug(std::string& InOutPanel);
 	void Finish(bool bInWon, float InDelay);
 	void ShowResult(bool bInWon);
 
-	void TogglePause();
-	void SetPaused(bool bInPaused);
-	void ShowPauseMenu();
-	void ShowOptions();
-	void HidePauseLayers();
-	void OnBackKey();
 	void Restart();
 	void Leave();
 
@@ -183,13 +142,9 @@ private:
 	void AdvanceGame(float InDelta, std::chrono::microseconds InBudget);
 	bool IsPlayback() const { return Replay && Replay->IsPlayback(); }
 	void WatchReplay(const std::filesystem::path& InPath);
-	void StoreGhost();
-	void UpdateGhosts();
 	void UpdateSlowMotion(float InWorldScale);
 	BattleLightLayer BattleLights;
 	cocos2d::LayerColor* SlowTint = nullptr;
-	model::GhostTrack Ghost;
-	cocos2d::DrawNode* GhostLayer = nullptr;
 	float PlaybackBacklog = 0.0f;
 	bool bOverridesProfile = false;
 	void Simulate(float InDelta);
@@ -199,6 +154,13 @@ private:
 	model::ScreenShake Shake;
 	int ShakeSeen[3] = {};
 	TArray<std::pair<std::string, TFunction<void(), UiCallbackInlineSize>>> ExtraPauseButtons;
+	LevelScenery Scenery;
+	BattleDirector Director;
+	PauseMenu Pause;
+	TileTuningPanel TilePanel;
+	LightTuningPanel LightPanel;
+	AiDebugOverlay AiDebug;
+	GhostTrails Ghosts;
 	LevelData Level;
 	TUniquePtr<ResourceHolder> Resources;
 	std::string Tileset;
@@ -206,28 +168,9 @@ private:
 	cocos2d::Rect Playfield;
 
 	cocos2d::Node* World = nullptr;
-	int AppliedQuality = -1;
-	TileMergeView* WallMerge = nullptr;
-	TileMergeView* FloorMerge = nullptr;
-	LayoutWidget* TileDebugPanel = nullptr;
-	LayoutWidget* LightDebugPanel = nullptr;
-	LayoutWidget* LightClassPanel = nullptr;
-	LayoutWidget* LightSpawnPanel = nullptr;
-	TArray<LayoutWidget*> LightRowItems;
-	TArray<LayoutWidget*> LightScaleItems;
-	TArray<LayoutWidget*> LightClassItems;
-	bool bLightEditor = false;
-	int LightSpawnIndex = 0;
-	model::LightEditorSpawns LightSpawns;
-	TArray<LayoutWidget*> LightFeatureItems;
-	model::LitClass LightEditClass = model::LitClass::Tank;
-	model::TileMergeSettings TuneSettings;
-	bool bTuneReady = false;
 	cocos2d::ClippingRectangleNode* PlayClip = nullptr;
 	cocos2d::Node* PlayArea = nullptr;
 	model::Vec2f CameraFocus;
-	cocos2d::Node* PauseOverlay = nullptr;
-	cocos2d::Node* OptionsOverlay = nullptr;
 	TUniquePtr<EnemySpawner> Spawner;
 	TUniquePtr<SceneScript> Script;
 	cocos2d::Vec2 PlayerSpawn;
@@ -242,14 +185,6 @@ private:
 	int BakeTotal = 1;
 	TMap<char, TArray<cocos2d::Vec2>> EnemySpawns;
 
-	bool bPaused = false;
-	bool bShowAiDebug = false;
-	cocos2d::Node* AiDebugLayer = nullptr;
-	cocos2d::DrawNode* AiDebugDraw = nullptr;
-	TArray<cocos2d::Label*> AiDebugLabels;
-	cocos2d::Label* AiDebugPanel = nullptr;
-	cocos2d::Label* AiBotPanel = nullptr;
-	cocos2d::DrawNode* AiPanelBackground = nullptr;
 	bool bFinished = false;
 	std::string LoseReasonKey = "RESULT_TANK_LOST";
 	bool bWon = false;
@@ -260,6 +195,5 @@ private:
 	Vehicle* Player = nullptr;
 	bool bPlayerHurt = false;
 	int PlayerHealth = 0;
-	model::DropRoller Drops;
 };
 } // namespace game::view::cocos

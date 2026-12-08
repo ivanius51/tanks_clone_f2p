@@ -1,0 +1,158 @@
+#include "scenes/battle/PauseMenu.h"
+
+#include "core/BuildInfo.h"
+#include "core/GameContext.h"
+#include "core/ResourceIds.h"
+#include "game/objects/Vehicle.h"
+#include "scenes/battle/BattleCommon.h"
+#include "services/AudioManager.h"
+#include "services/HoverManager.h"
+#include "services/MusicManager.h"
+#include "templates/TStoredString.h"
+#include "ui/MenuBuilder.h"
+#include "ui/SettingsPanel.h"
+#include "ui/Widgets.h"
+
+namespace game::view::cocos
+{
+void PauseMenu::Reset()
+{
+	if (bPaused)
+	{
+		cocos2d::Director::getInstance()->resume();
+		bPaused = false;
+		GameContext::Get<MusicManager>().SetPaused(false);
+	}
+}
+
+void PauseMenu::Toggle()
+{
+	SetPaused(!bPaused);
+}
+
+void PauseMenu::SetPaused(const bool bInPaused)
+{
+	if (bInPaused == bPaused)
+	{
+		return;
+	}
+	bPaused = bInPaused;
+	GameContext::Get<AudioManager>().Play(ids::sounds::Pause);
+	GameContext::Get<MusicManager>().SetPaused(bPaused);
+
+	if (bPaused)
+	{
+		ShowPauseMenu();
+		cocos2d::Director::getInstance()->pause();
+	}
+	else
+	{
+		cocos2d::Director::getInstance()->resume();
+		HideLayers();
+	}
+}
+
+void PauseMenu::HideLayers()
+{
+	for (cocos2d::Node** Layer : { &PauseOverlay, &OptionsOverlay })
+	{
+		if (*Layer)
+		{
+			GameContext::Get<HoverManager>().PopModal(*Layer);
+			(*Layer)->removeFromParent();
+			*Layer = nullptr;
+		}
+	}
+}
+
+void PauseMenu::ShowPauseMenu()
+{
+	HideLayers();
+	MenuBindings Bindings;
+	Bindings.Conditions = {
+		{ "from_editor", [this]()
+			{
+				return Context.bFromEditor;
+			} },
+		{ "from_menu", [this]()
+			{
+				return !Context.bFromEditor;
+			} }
+	};
+	Bindings.Actions = {
+		{ "resume", [this]()
+			{
+				SetPaused(false);
+			} },
+		{ "options", [this]()
+			{
+				ShowOptions();
+			} },
+		{ "restart", [this]()
+			{
+				Context.Restart();
+			} },
+		{ "leave", [this]()
+			{
+				Context.Leave();
+			} }
+	};
+	TArray<std::pair<std::string, TFunction<void(), UiCallbackInlineSize>>> Extra = *Context.ExtraButtons;
+	if constexpr (bHasDebugTools)
+	{
+		Vehicle* const Player = Context.GetPlayer();
+		if (Player && Context.bAllowCheats)
+		{
+			// Cheats are buffs on the player; each press flips one and the pause menu is drawn again with the new state.
+			const auto Label = [](const char* const InName, const bool bInOn)
+			{
+				return std::string(InName) + (bInOn ? ": on" : ": off");
+			};
+			Extra.EmplaceBack(Label("Invulnerable", Player->IsCheatInvulnerable()), [this]()
+				{
+					if (Vehicle* const Current = Context.GetPlayer())
+					{
+						Current->SetCheatInvulnerable(!Current->IsCheatInvulnerable());
+					}
+					ShowPauseMenu(); });
+			Extra.EmplaceBack(Label("Auto AI", Context.IsAutoAi()), [this]()
+				{
+					Context.SetAutoAi(!Context.IsAutoAi());
+					ShowPauseMenu(); });
+			// Debug game speed: each press goes 1x, 2x, 4x, 0.5x and back; the engine's time scale carries it (the pause itself stops the director).
+			const float Speed = cocos2d::Director::getInstance()->getScheduler()->getTimeScale();
+			Extra.EmplaceBack("Speed: " + std::to_string(static_cast<int>(Speed * 10.0f + 0.5f) / 10) + (static_cast<int>(Speed * 10.0f + 0.5f) % 10 ? ".5" : "") + "x", []()
+				{
+					cocos2d::Scheduler* const Scheduler = cocos2d::Director::getInstance()->getScheduler();
+					const float Current = Scheduler->getTimeScale();
+					Scheduler->setTimeScale(Current < 0.9f ? 1.0f : (Current < 1.9f ? 2.0f : (Current < 3.9f ? 4.0f : 0.5f))); });
+		}
+	}
+	Bindings.Slots["extra_pause"] = Extra;
+	PauseOverlay = widgets::Overlay::CreateFromMenu(ids::menus::Pause, Bindings);
+	Context.Host->addChild(PauseOverlay, ZOverlay);
+	GameContext::Get<HoverManager>().PushModal(PauseOverlay);
+}
+
+void PauseMenu::ShowOptions()
+{
+	HideLayers();
+	OptionsOverlay = widgets::Overlay::CreateEmpty();
+	OptionsOverlay->addChild(SettingsPanel::create(SettingsPanel::Place::Level, [this]()
+		{ ShowPauseMenu(); }, [this]()
+		{ ShowOptions(); }));
+	OptionsOverlay->addChild(widgets::CreateControlHints(true), 1);
+	Context.Host->addChild(OptionsOverlay, ZOverlay);
+	GameContext::Get<HoverManager>().PushModal(OptionsOverlay);
+}
+
+void PauseMenu::OnBackKey()
+{
+	if (OptionsOverlay)
+	{
+		ShowPauseMenu();
+		return;
+	}
+	Toggle();
+}
+} // namespace game::view::cocos

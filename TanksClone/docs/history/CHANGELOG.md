@@ -151,3 +151,4 @@ Screenshots of these features from the current build: [00_earlier-features](00_e
 - 2026-12-08 122 wall_projection: true tilted view for walls (39 deg), rise and hiding in 3D look, Classic inside the tile, Pixel art flat
 - 2026-12-08 123 style_split: ArtStyle, WallProjection and MergeMaterialPainter split out, GPU layers share one helper; same picture
 - 2026-12-08 124 brick_rows: one-tile wall tops show 2.5 brick rows; brick_top_rows in tile_merge.json and a slider in the F5 panel
+- 2026-12-08 125 game_scene_split: scenery, enemies and loot, pause, result, ghosts, AI overlay and tuning panels moved to scenes/battle

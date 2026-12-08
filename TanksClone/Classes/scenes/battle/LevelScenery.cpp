@@ -1,0 +1,318 @@
+#include "scenes/battle/LevelScenery.h"
+
+#include <algorithm>
+
+#include "core/GameConstants.h"
+#include "core/GameContext.h"
+#include "core/ResourceIds.h"
+#include "game/fx/HeightShadowLayer.h"
+#include "model/base/ConfigNode.h"
+#include "scenes/battle/BattleCommon.h"
+#include "services/ArtStyle.h"
+#include "services/ConfigRefs.h"
+#include "services/DepthLook.h"
+#include "services/LevelLegendManager.h"
+#include "services/ProfileManager.h"
+#include "ui/Background.h"
+#include "ui/ForestSpriteLayer.h"
+#include "ui/ForestTileLayer.h"
+#include "ui/GraphicsBenchmark.h"
+#include "ui/RenderOrder.h"
+#include "ui/TileMergeView.h"
+#include "view/cocos/HeadlessVisuals.h"
+
+namespace game::view::cocos
+{
+namespace
+{
+	constexpr unsigned FloorSeedShift = 101;
+	constexpr unsigned ForestSpriteSeedShift = 211;
+
+	// Turns a copy of a drawing into its own shadow.
+	void TintAsShadow(cocos2d::Node& InNode, const float InOpacity)
+	{
+		if (cocos2d::Sprite* const Sprite = dynamic_cast<cocos2d::Sprite*>(&InNode))
+		{
+			Sprite->setColor(cocos2d::Color3B::BLACK);
+			Sprite->setOpacity(static_cast<GLubyte>(Sprite->getOpacity() * InOpacity));
+		}
+		for (cocos2d::Node* const Child : InNode.getChildren())
+		{
+			TintAsShadow(*Child, InOpacity);
+		}
+	}
+}
+
+void LevelScenery::BuildGround(const LevelData& InLevel, const std::string& InTileset, const unsigned InSeed, cocos2d::Node& InPlayArea)
+{
+	Level = &InLevel;
+	Tileset = InTileset;
+	Seed = InSeed;
+	MergeSettings = LoadSettings();
+	// Headless visuals draw nothing but rectangles: no baked floor or wall merging either.
+	bMerge = MergeSettings.IsEnabled() && !view::cocos::AreVisualsHeadless();
+	bForestTiles = !MergeSettings.IsEnabled() && !view::cocos::AreVisualsHeadless() && !MergeSettings.GetTexturePath().empty();
+	AppliedQuality = GameContext::Get<ProfileManager>().Get().GraphicsQualityLevel;
+	InPlayArea.addChild(CreateBackground(Seed, Tileset, Level->GetColumnCount(), Level->GetRowCount(), Level->Ground, GameContext::Get<LevelLegendManager>().Get(), bMerge, !bForestTiles ? "" : (MergeSettings.HasGroundArt() ? "forest water dirt road" : "forest")), view::cocos::GetZOrder(model::RenderLayer::Floor));
+	ForestMask = BuildGroundMask(model::MergeMaterial::Forest);
+	if (bForestTiles)
+	{
+		for (const model::MergeMaterial Material : { model::MergeMaterial::Water, model::MergeMaterial::Dirt, model::MergeMaterial::Road })
+		{
+			if (!MergeSettings.HasGroundArt())
+			{
+				break;
+			}
+			if (cocos2d::Node* const Cells = view::cocos::ForestTileLayer::CreatePictured(MergeSettings, Material, Level->GetColumnCount(), Level->GetRowCount(), BuildGroundMask(Material)))
+			{
+				InPlayArea.addChild(Cells, view::cocos::GetZOrder(model::RenderLayer::Floor));
+			}
+		}
+		if (cocos2d::Node* const Trees = view::cocos::ForestTileLayer::CreateGround(MergeSettings, Level->GetColumnCount(), Level->GetRowCount(), ForestMask))
+		{
+			InPlayArea.addChild(Trees, view::cocos::GetZOrder(model::RenderLayer::Floor));
+		}
+	}
+
+	if (bMerge)
+	{
+		FloorMerge = CreateFloorMerge(MergeSettings, Seed);
+		InPlayArea.addChild(FloorMerge, view::cocos::GetZOrder(model::RenderLayer::Floor));
+	}
+}
+
+void LevelScenery::BuildStanding(cocos2d::Node& InWorld)
+{
+	// Leaves stand about a tile above the ground; their shadow is what the same light throws from there.
+	constexpr float CanopyHeightTiles = 1.0f;
+	DepthLook& Look = GameContext::Get<DepthLook>();
+	const model::Vec2f LeafFall = Look.GetSettings().GetScreenShadow(CanopyHeightTiles) * TileSize;
+	const cocos2d::Vec2 CanopyFall(LeafFall.X, LeafFall.Y);
+	const float CanopyShade = Look.IsShadowEnabled() ? Look.GetSettings().GetLight().GetShadowOpacity() * 0.8f : 0.0f;
+	if (FloorMerge)
+	{
+		cocos2d::Node* const CanopyLayer = cocos2d::Node::create();
+		InWorld.addChild(CanopyLayer, view::cocos::GetZOrder(model::RenderLayer::Canopy));
+		FloorMerge->SetCanopyShadow(CanopyFall, CanopyShade);
+		FloorMerge->SetCanopyParent(CanopyLayer);
+		FloorMerge->SetCanopyWalls(BuildWallMask());
+		AddForestSprites(MergeSettings, CanopyLayer, Seed);
+	}
+	if (bForestTiles)
+	{
+		// the square cells have no ragged rim to lap onto a wall: wall cells get no leaves at all
+		TArray<std::uint8_t> Open = ForestMask;
+		const TArray<std::uint8_t> Walls = BuildWallMask();
+		for (std::size_t Cell = 0; Cell < Open.Size() && Cell < Walls.Size(); ++Cell)
+		{
+			Open[Cell] = Walls[Cell] ? 0 : Open[Cell];
+		}
+		if (cocos2d::Node* const Leaves = view::cocos::ForestTileLayer::CreateCanopy(MergeSettings, Level->GetColumnCount(), Level->GetRowCount(), Open))
+		{
+			InWorld.addChild(Leaves, view::cocos::GetZOrder(model::RenderLayer::Canopy));
+		}
+		if (cocos2d::Node* const Shade = view::cocos::ForestTileLayer::CreateCanopy(MergeSettings, Level->GetColumnCount(), Level->GetRowCount(), Open); Shade && CanopyShade > 0.0f)
+		{
+			TintAsShadow(*Shade, CanopyShade);
+			Shade->setPosition(Shade->getPosition() + CanopyFall);
+			InWorld.addChild(Shade, view::cocos::GetZOrder(model::RenderLayer::Canopy, -1));
+		}
+	}
+	if (bMerge)
+	{
+		WallMerge = TileMergeView::Create(MergeSettings, Level->GetColumnCount(), Level->GetRowCount(), Seed, MergeSettings.GetSubdivision());
+		cocos2d::Node* const ShadowLayer = cocos2d::Node::create();
+		InWorld.addChild(ShadowLayer, view::cocos::GetZOrder(model::RenderLayer::WallShadows));
+		WallMerge->SetShadowParent(ShadowLayer);
+		cocos2d::Node* const Overhang = cocos2d::Node::create();
+		InWorld.addChild(Overhang, view::cocos::GetZOrder(model::RenderLayer::Canopy, -2));
+		WallMerge->SetOverhangParent(Overhang);
+		InWorld.addChild(WallMerge, view::cocos::GetZOrder(model::RenderLayer::Walls));
+		if (HeightShadowLayer* const Heights = HeightShadowLayer::Create(*WallMerge, *ShadowLayer))
+		{
+			InWorld.addChild(Heights, view::cocos::GetZOrder(model::RenderLayer::WallShadows));
+		}
+	}
+}
+
+model::TileMergeSettings LevelScenery::LoadSettings() const
+{
+	model::TileMergeSettings Settings;
+	if (const model::IConfigNode* const Node = config_refs::FindChild(ids::configs::TileMerge, "tile_merge"))
+	{
+		Settings.Load(*Node, Tileset);
+		PlayerProfile& Profile = GameContext::Get<ProfileManager>().Get();
+		if (Profile.GraphicsQualityLevel < 0)
+		{
+			Profile.GraphicsQualityLevel = static_cast<int>(model::PickGraphicsQuality(MeasureGraphics(Settings), Settings.GetPickBudgetMs()));
+			GameContext::Get<ProfileManager>().Save();
+		}
+		Settings.ApplyQuality(*Node, static_cast<model::GraphicsQuality>(std::clamp(Profile.GraphicsQualityLevel, 0, model::GraphicsQualityCount - 1)));
+	}
+	GameContext::Get<DepthLook>().GetSettings().ApplyToWalls(Settings);
+	const ArtStyleDef& Style = GetActiveArtStyle();
+	if (!Style.bWallMerge)
+	{
+		Settings.SetEnabled(false);
+	}
+	if (const model::IConfigNode* const Node = config_refs::FindChild(ids::configs::TileMerge, "tile_merge"); Node && !Style.bSmooth)
+	{
+		Settings.ApplyPixelArt(*Node);
+	}
+	if (!Style.bShadows)
+	{
+		Settings.SetShadowOpacity(0.0f);
+	}
+	Settings.SetWallView(Style.WallView);
+	return Settings;
+}
+
+model::TileMergeSettings& LevelScenery::EditSettings()
+{
+	if (!bTuneReady)
+	{
+		TuneSettings = LoadSettings();
+		bTuneReady = true;
+	}
+	return TuneSettings;
+}
+
+void LevelScenery::ApplyTuning()
+{
+	if (FloorMerge)
+	{
+		FloorMerge->ApplySettings(TuneSettings.ForFloor());
+	}
+	if (WallMerge)
+	{
+		WallMerge->ApplySettings(TuneSettings);
+	}
+}
+
+void LevelScenery::RefreshGraphicsQuality()
+{
+	const int Wanted = GameContext::Get<ProfileManager>().Get().GraphicsQualityLevel;
+	if (Wanted == AppliedQuality || !WallMerge)
+	{
+		return;
+	}
+	AppliedQuality = Wanted;
+	const model::TileMergeSettings Settings = LoadSettings();
+	if (!Settings.IsEnabled())
+	{
+		return;
+	}
+	TuneSettings = Settings;
+	for (TileMergeView* const View : { FloorMerge, WallMerge })
+	{
+		if (View)
+		{
+			View->Reconfigure(Settings);
+		}
+	}
+}
+
+TArray<std::uint8_t> LevelScenery::BuildGroundMask(const model::MergeMaterial InMaterial) const
+{
+	const int Columns = Level->GetColumnCount();
+	const int Rows = Level->GetRowCount();
+	const model::LevelLegend& Legend = GameContext::Get<LevelLegendManager>().Get();
+	TArray<std::uint8_t> Forest;
+	Forest.Resize(static_cast<std::size_t>(Columns) * static_cast<std::size_t>(Rows), 0);
+	for (int Row = 0; Row < Rows && Row < static_cast<int>(Level->Ground.Size()); ++Row)
+	{
+		for (int Column = 0; Column < Columns && Column < static_cast<int>(Level->Ground[Row].size()); ++Column)
+		{
+			const model::GroundEntry* const Entry = Legend.FindGround(Level->Ground[Row][Column]);
+			model::MergeMaterial Material = model::MergeMaterial::Water;
+			if (Entry && model::TileMergeSettings::FindMaterial(Entry->Merge, Material) && Material == InMaterial)
+			{
+				Forest[static_cast<std::size_t>(Row) * static_cast<std::size_t>(Columns) + static_cast<std::size_t>(Column)] = 1;
+			}
+		}
+	}
+	return Forest;
+}
+
+void LevelScenery::AddForestSprites(const model::TileMergeSettings& InSettings, cocos2d::Node* const InParent, const unsigned InSeed) const
+{
+	const int Columns = Level->GetColumnCount();
+	const int Rows = Level->GetRowCount();
+	const TArray<std::uint8_t> Forest = BuildGroundMask(model::MergeMaterial::Forest);
+	TArray<std::uint8_t> Blocked;
+	Blocked.Resize(Forest.Size(), 0);
+	for (int Row = 0; Row < Rows && Row < static_cast<int>(Level->Rows.Size()); ++Row)
+	{
+		for (int Column = 0; Column < Columns && Column < static_cast<int>(Level->Rows[Row].size()); ++Column)
+		{
+			Blocked[static_cast<std::size_t>(Row) * static_cast<std::size_t>(Columns) + static_cast<std::size_t>(Column)] = Level->Rows[Row][Column] != '.' ? 1 : 0;
+		}
+	}
+	if (cocos2d::Node* const Trees = ForestSpriteLayer::Create(InSettings, Columns, Rows, Forest, Blocked, InSeed + ForestSpriteSeedShift))
+	{
+		InParent->addChild(Trees);
+	}
+}
+
+TArray<std::uint8_t> LevelScenery::BuildWallMask() const
+{
+	const int Columns = Level->GetColumnCount();
+	const int Rows = Level->GetRowCount();
+	const model::LevelLegend& Legend = GameContext::Get<LevelLegendManager>().Get();
+	TArray<std::uint8_t> Walls;
+	Walls.Resize(static_cast<std::size_t>(Columns) * static_cast<std::size_t>(Rows), 0);
+	for (int Row = 0; Row < Rows && Row < static_cast<int>(Level->Rows.Size()); ++Row)
+	{
+		for (int Column = 0; Column < Columns && Column < static_cast<int>(Level->Rows[Row].size()); ++Column)
+		{
+			const model::LegendEntry* const Entry = Legend.Find(Level->Rows[Row][Column]);
+			Walls[static_cast<std::size_t>(Row) * static_cast<std::size_t>(Columns) + static_cast<std::size_t>(Column)] = Entry && Entry->Role == model::TileRole::Wall ? 1 : 0;
+		}
+	}
+	return Walls;
+}
+
+TileMergeView* LevelScenery::CreateFloorMerge(const model::TileMergeSettings& InSettings, const unsigned InSeed) const
+{
+	TileMergeView* const View = TileMergeView::Create(InSettings.ForFloor(), Level->GetColumnCount(), Level->GetRowCount(), InSeed + FloorSeedShift, 1);
+	const model::LevelLegend& Legend = GameContext::Get<LevelLegendManager>().Get();
+	for (int Row = 0; Row < Level->GetRowCount() && Row < static_cast<int>(Level->Ground.Size()); ++Row)
+	{
+		for (int Column = 0; Column < Level->GetColumnCount() && Column < static_cast<int>(Level->Ground[Row].size()); ++Column)
+		{
+			const model::GroundEntry* const Entry = Legend.FindGround(Level->Ground[Row][Column]);
+			model::MergeMaterial Material = model::MergeMaterial::Water;
+			if (Entry && model::TileMergeSettings::FindMaterial(Entry->Merge, Material))
+			{
+				View->SetCell(Column, Row, Material, 1.0f);
+			}
+		}
+	}
+	return View;
+}
+
+int LevelScenery::CountPendingBake() const
+{
+	return (FloorMerge ? FloorMerge->CountPending() : 0) + (WallMerge ? WallMerge->CountPending() : 0);
+}
+
+int LevelScenery::BakeStep(const bool bInAllNow)
+{
+	for (TileMergeView* const View : { FloorMerge, WallMerge })
+	{
+		if (!View)
+		{
+			continue;
+		}
+		if (bInAllNow)
+		{
+			View->Flush();
+		}
+		else
+		{
+			View->Advance();
+		}
+	}
+	return CountPendingBake();
+}
+} // namespace game::view::cocos
