@@ -37,6 +37,7 @@ bool CocosViewFactory::Attach(GameObjectState& InObject, const EObjectType InTyp
 		return false;
 	}
 	auto NodeVisual = MakeUnique<CocosObjectVisual>();
+	CocosObjectVisual& Visual = *NodeVisual;
 	NodeVisual->Attach(Node);
 	InObject.AdoptVisual(std::move(NodeVisual));
 	InObject.FitVisualToConfiguredSize(TileSize);
@@ -47,13 +48,13 @@ bool CocosViewFactory::Attach(GameObjectState& InObject, const EObjectType InTyp
 	{
 		ColorHeadlessNode(*Node, InType, InObject.GetTeam());
 	}
-	else if (Wall* const CreatedWall = ObjectCast<Wall>(&InObject))
+	else if (ObjectCast<game::Wall>(&InObject))
 	{
-		CreatedWall->BindView(Node);
+		Visual.BindWall(ReadWallLook(InData));
 	}
-	else if (Vehicle* const CreatedVehicle = ObjectCast<Vehicle>(&InObject))
+	else if (game::Vehicle* const CreatedVehicle = ObjectCast<game::Vehicle>(&InObject))
 	{
-		CreatedVehicle->BindView(Node);
+		Visual.BindTank(*CreatedVehicle);
 	}
 	DecorateNode(InType, InData, ParseNodeType(*NodeType), *Node);
 	return true;

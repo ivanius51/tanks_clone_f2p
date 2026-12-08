@@ -2,7 +2,10 @@
 
 #include "model/base/Scheduler.h"
 #include "ports/IObjectVisual.h"
+#include "templates/TUniquePtr.h"
 #include "view/cocos/VehicleView.h"
+#include "view/cocos/WallView.h"
+#include "view/cocos/fx/TankLook.h"
 
 namespace cocos2d
 {
@@ -22,6 +25,17 @@ public:
 
 	void Attach(cocos2d::Node* InNode);
 	cocos2d::Node* GetNode() const;
+	/** Draws InTank's look on the node; the tank must outlive the visual. */
+	void BindTank(game::Vehicle& InTank);
+	void BindWall(const WallLook& InLook);
+
+	void RefreshTankLook() override;
+	void PlayTankHit(const model::Vec2f& InShotDirection) override;
+	void PlayTankShot(const model::Vec2f& InMuzzle, const model::Vec2f& InDirection, const model::EffectStyle& InFlash) override;
+	void PlayTankDestroyed(ports::IObjectVisual* InWreck) override;
+	void DrawWall(const model::CellGrid& InMask, bool bInMerged, const TArray<model::CellCoord>& InBroken, const model::Vec2f& InHeading, std::uint32_t InOpenBelow) override;
+	void ThrowWallDebris() override;
+	bool ShowsOpenSides() const override;
 
 	void SetPosition(const model::Vec2f& InPosition) override;
 	model::Vec2f GetPosition() const override;
@@ -57,6 +71,9 @@ private:
 	bool bWantedVisible = true;
 	bool bCulled = false;
 	VehicleView Vehicle;
+	game::Vehicle* Tank = nullptr;
+	TUniquePtr<TankLook> Look;
+	TUniquePtr<WallView> Wall;
 	TFunction<void()> OnDetached;
 };
 } // namespace game::view::cocos

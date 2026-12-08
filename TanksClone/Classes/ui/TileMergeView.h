@@ -1,5 +1,6 @@
 #pragma once
 
+#include "ports/IMergedWalls.h"
 #include "cocos2d.h"
 
 #include "model/tilemerge/IMergeBaker.h"
@@ -20,16 +21,16 @@ namespace game::view::cocos
  * destroying a wall never stalls a frame, however many pixels a cell has. This is the Cocos side of the
  * merge; the field and the baker know no engine. Cell rows count from the top of the map, like the level rows.
  */
-class TileMergeView : public cocos2d::Node
+class TileMergeView : public cocos2d::Node, public ports::IMergedWalls
 {
 public:
 	static TileMergeView* Create(const model::TileMergeSettings& InSettings, int InColumns, int InRows, unsigned InSeed, int InSubdivision);
 	~TileMergeView() override;
 
-	int GetSubdivision() const { return Subdivision; }
+	int GetSubdivision() const override { return Subdivision; }
 	// Field cells are a tile divided into Subdivision x Subdivision; rows count from the top.
-	void SetCell(int InColumn, int InRow, model::MergeMaterial InMaterial, float InAmount);
-	bool ToCell(const cocos2d::Vec2& InPosition, int& OutColumn, int& OutRow) const;
+	void SetCell(int InColumn, int InRow, model::MergeMaterial InMaterial, float InAmount) override;
+	bool ToCell(const model::Vec2f& InPosition, int& OutColumn, int& OutRow) const override;
 	void BakeAll();
 	/** Bakes every dirty chunk now on this thread, for code that needs the finished picture at once. */
 	void Flush();

@@ -8,19 +8,13 @@
 #include "core/GameContext.h"
 #include "core/ObjectCast.h"
 #include "core/ResourceIds.h"
-#include "view/cocos/fx/Effects.h"
 #include "game/EventReport.h"
 #include "game/ObjectsFactory.h"
 #include "game/objects/Vehicle.h"
-#include "services/ArtStyle.h"
 #include "services/AudioManager.h"
 #include "services/DisplaySettings.h"
 #include "services/ProfileManager.h"
-#include "ui/TileMergeView.h"
 #include "templates/TContainers.h"
-#include "ui/CocosConvert.h"
-#include "ui/RenderOrder.h"
-#include "view/cocos/WallView.h"
 
 namespace game
 {
@@ -52,16 +46,8 @@ void Wall::Configure(const model::JsonValue::Object& InData)
 	DropTable = DataConverter::GetString(InData, "drop_table", "");
 	BlastRadius = DataConverter::GetFloat(InData, "blast_radius_tiles", 0.0f) * TileSize;
 	BlastDamage = DataConverter::GetInt(InData, "blast_damage", 0);
-	View.Look.DebrisSeconds = DataConverter::GetFloat(InData, "debris_seconds", View.Look.DebrisSeconds);
 	bBreakBlast = DataConverter::GetBool(InData, "break_blast", bBreakBlast);
 	BreakEffect = DataConverter::GetString(InData, "break_effect", "");
-	View.Look.bSideFace = DataConverter::GetBool(InData, "side_face", false) && GetActiveArtStyle().WallView != model::WallViewMode::TopDown;
-	View.Look.EdgeBleedOpacity = DataConverter::GetFloat(InData, "edge_bleed_opacity", View.Look.EdgeBleedOpacity);
-	View.Look.DebrisDistance = DataConverter::GetFloat(InData, "debris_distance_tiles", 0.4f) * TileSize;
-	View.Look.DebrisLingerSeconds = DataConverter::GetFloat(InData, "debris_linger_seconds", 0.35f);
-	View.Look.DebrisForwardShare = DataConverter::GetFloat(InData, "debris_forward_share", 0.7f);
-	View.Look.BigPieceChance = DataConverter::GetFloat(InData, "big_piece_chance", 0.2f);
-	View.Look.BigPieceStaySeconds = DataConverter::GetFloat(InData, "big_piece_stay_seconds", 4.0f);
 	const float Lifetime = DataConverter::GetFloat(InData, "lifetime_seconds", 0.0f);
 	if (Lifetime > 0.0f && IsInWorld())
 	{
@@ -91,11 +77,11 @@ bool Wall::IsBase() const
 	return bBase;
 }
 
-void Wall::SetMergeView(view::cocos::TileMergeView* const InView)
+void Wall::SetMergeView(ports::IMergedWalls* const InView)
 {
 	MergeView = InView;
 	if (!MergeView || !IsInWorld() || MergeView->GetSubdivision() % GetMask().GetCellsPerSide() != 0
-		|| !MergeView->ToCell(view::cocos::ToCocos(GetPosition()), MergeColumn, MergeRow))
+		|| !MergeView->ToCell(GetPosition(), MergeColumn, MergeRow))
 	{
 		MergeView = nullptr;
 		return;
@@ -242,22 +228,6 @@ void Wall::OnCarved(const model::CarveEvent& InEvent)
 	}
 }
 
-void Wall::BindView(cocos2d::Node* const InNode)
-{
-	View.Bind(InNode);
-}
-
-cocos2d::Node* Wall::GetViewNode() const
-{
-	return View.GetNode();
-}
-
-void Wall::OnVisualDetached()
-{
-	View.Bind(nullptr);
-	GameObjectState::OnVisualDetached();
-}
-
 void Wall::Redraw()
 {
 	if (MergeView)
@@ -266,7 +236,10 @@ void Wall::Redraw()
 	}
 	// Asked first: looking at a neighbour may create its body, which moves the grids a reference points at.
 	const std::uint32_t OpenBelow = FindOpenBelow();
-	View.Draw(GetMask(), MergeView != nullptr, BrokenCells, DebrisHeading, OpenBelow);
+	if (GetVisual())
+	{
+		GetVisual()->DrawWall(GetMask(), MergeView != nullptr, BrokenCells, DebrisHeading, OpenBelow);
+	}
 }
 
 Wall* Wall::FindNeighbour(const float InRows) const
@@ -289,7 +262,7 @@ Wall* Wall::FindNeighbour(const float InRows) const
 
 std::uint32_t Wall::FindOpenBelow() const
 {
-	if (MergeView || !View.Look.bSideFace || !IsInWorld())
+	if (MergeView || !GetVisual() || !GetVisual()->ShowsOpenSides())
 	{
 		return 0;
 	}
@@ -332,7 +305,7 @@ void Wall::OnKilled()
 	RedrawAbove();
 	if (GetVisual())
 	{
-		View.ThrowAllDebris();
+		GetVisual()->ThrowWallDebris();
 		if (!BreakEffect.empty())
 		{
 			PlayEffect(BreakEffect, GetPosition(), DebrisHeading);

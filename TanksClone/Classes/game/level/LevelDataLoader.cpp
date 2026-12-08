@@ -2,7 +2,6 @@
 
 #include <string>
 
-#include "cocos2d.h"
 
 #include "model/editor/LevelJsonWriter.h"
 #include "model/base/Log.h"

@@ -4,6 +4,7 @@
 
 #include "cocos2d.h"
 
+#include "model/base/JsonValue.h"
 #include "model/base/MathTypes.h"
 #include "model/physics/CellGrid.h"
 #include "templates/TContainers.h"
@@ -23,6 +24,9 @@ struct WallLook
 	/** Shows a front face where nothing stands below. */
 	bool bSideFace = false;
 };
+
+/** The look a wall's config asks for, in the active art style. */
+WallLook ReadWallLook(const model::JsonValue::Object& InData);
 
 class WallView
 {

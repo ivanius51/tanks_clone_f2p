@@ -8,8 +8,6 @@
 #include "core/GameConstants.h"
 #include "core/GameContext.h"
 #include "core/ObjectCast.h"
-#include "game/ObjectsFactory.h"
-#include "game/objects/Wall.h"
 #include "core/ResourceIds.h"
 #include "view/cocos/fx/Effects.h"
 #include "view/cocos/fx/GroundShadow.h"
@@ -182,9 +180,6 @@ TankLookSettings TankLookSettings::Load()
 	const model::IConfigNode& Sparks = config_refs::GetConfig(ids::configs::SideHitSparks);
 	Result.ImmobileEffect = Sparks.GetValueOr("immobile_effect", Result.ImmobileEffect);
 	Result.ImmobileInterval = std::max(0.02f, Sparks.GetValueOr("immobile_interval", Result.ImmobileInterval));
-	const model::IConfigNode& Corpse = config_refs::GetConfig(ids::configs::TankCorpse);
-	Result.Wreck.CorpseHealth = std::max(1, Corpse.GetValueOr("corpse_health", Result.Wreck.CorpseHealth));
-	Result.Wreck.OverkillShare = std::max(0.01f, Corpse.GetValueOr("overkill_share", Result.Wreck.OverkillShare));
 	Result.MaskAlphaThreshold = std::clamp(Root.GetValueOr("mask_alpha_threshold", Result.MaskAlphaThreshold), 0.0f, 1.0f);
 	if (const model::IConfigNode* const Wreck = Root.FindChild("wreck"))
 	{
@@ -375,22 +370,15 @@ void TankLook::PlayShotGlow(cocos2d::Node& InTankNode) const
 	Glow->runAction(cocos2d::Sequence::create(cocos2d::FadeOut::create(Settings.ShotGlowSeconds), cocos2d::RemoveSelf::create(), nullptr));
 }
 
-void TankLook::PlayDestroyed(Vehicle& InTank) const
+void TankLook::PlayDestroyed(Vehicle& InTank, cocos2d::Sprite* const InWreck) const
 {
 	auto* const TankSprite = CheckedCast<cocos2d::Sprite>(Bound);
-	cocos2d::Node* const Layer = TankSprite ? TankSprite->getParent() : nullptr;
-	if (!Layer || !TankSprite->getSpriteFrame())
+	if (!TankSprite || !TankSprite->getParent() || !TankSprite->getSpriteFrame())
 	{
 		return;
 	}
 	const WreckSettings& Wreck = Settings.Wreck;
-	const cocos2d::Vec2 Position = TankSprite->getPosition();
-	model::JsonValue::Object Overrides;
-	Overrides.InsertOrAssign("position", model::JsonValue(model::Vec2f{ Position.x, Position.y }));
-	Overrides.InsertOrAssign("cell_health", model::JsonValue(GetCorpseHealth(InTank)));
-	const FPersistentString Config = config_refs::ResolveId(ids::configs::TankWreck);
-	auto Corpse = GameContext::Get<ObjectsFactory>().CreateFromConfig<Wall>(Config.View(), Layer, Overrides);
-	auto* const Hull = Corpse ? CheckedCast<cocos2d::Sprite>(Corpse->GetViewNode()) : nullptr;
+	cocos2d::Sprite* const Hull = InWreck;
 	if (!Hull)
 	{
 		ThrowPieces(*TankSprite);
@@ -401,9 +389,6 @@ void TankLook::PlayDestroyed(Vehicle& InTank) const
 	Hull->setRotation(TankSprite->getRotation());
 	Hull->setScale(TankSprite->getScaleX(), TankSprite->getScaleY());
 	GroundShadow::Attach(*Hull, model::DepthCaster::Wreck);
-	// The wreck took the tank's frame and scale after it was attached: its collision follows what is shown.
-	Corpse->RefreshVisualMetrics();
-	Corpse->Redraw();
 	// Cells drawn after a hit are children: they take the burnt tint too.
 	Hull->setCascadeColorEnabled(true);
 	Hull->setColor(Wreck.FlashColor);
@@ -436,14 +421,6 @@ void TankLook::PlayDestroyed(Vehicle& InTank) const
 	Hull->runAction(cocos2d::TintTo::create(Wreck.BurnSeconds, Wreck.BurntColor));
 	ThrowPieces(*TankSprite);
 	ThrowTurret(*TankSprite);
-}
-
-int TankLook::GetCorpseHealth(const Vehicle& InTank) const
-{
-	const WreckSettings& Wreck = Settings.Wreck;
-	const float Limit = Wreck.OverkillShare * std::max(1, InTank.GetMaxHealth());
-	const float Left = 1.0f - std::min(1.0f, InTank.GetLastOverkill() / Limit);
-	return std::max(1, static_cast<int>(std::lround(Wreck.CorpseHealth * Left)));
 }
 
 void TankLook::ThrowTurret(cocos2d::Sprite& InTankSprite) const

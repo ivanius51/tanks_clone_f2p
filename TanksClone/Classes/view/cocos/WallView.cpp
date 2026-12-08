@@ -1,5 +1,9 @@
 #include "view/cocos/WallView.h"
 
+#include "core/DataConverter.h"
+#include "core/GameConstants.h"
+#include "services/ArtStyle.h"
+
 #include <algorithm>
 #include <iterator>
 
@@ -9,6 +13,20 @@
 
 namespace game::view::cocos
 {
+WallLook ReadWallLook(const model::JsonValue::Object& InData)
+{
+	WallLook Look;
+	Look.DebrisSeconds = DataConverter::GetFloat(InData, "debris_seconds", Look.DebrisSeconds);
+	Look.bSideFace = DataConverter::GetBool(InData, "side_face", false) && GetActiveArtStyle().WallView != model::WallViewMode::TopDown;
+	Look.EdgeBleedOpacity = DataConverter::GetFloat(InData, "edge_bleed_opacity", Look.EdgeBleedOpacity);
+	Look.DebrisDistance = DataConverter::GetFloat(InData, "debris_distance_tiles", 0.4f) * TileSize;
+	Look.DebrisLingerSeconds = DataConverter::GetFloat(InData, "debris_linger_seconds", 0.35f);
+	Look.DebrisForwardShare = DataConverter::GetFloat(InData, "debris_forward_share", 0.7f);
+	Look.BigPieceChance = DataConverter::GetFloat(InData, "big_piece_chance", 0.2f);
+	Look.BigPieceStaySeconds = DataConverter::GetFloat(InData, "big_piece_stay_seconds", 4.0f);
+	return Look;
+}
+
 namespace
 {
 	constexpr int CellSpriteTag = 7001;

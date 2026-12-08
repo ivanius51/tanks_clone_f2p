@@ -231,10 +231,10 @@ void TileMergeView::SetCell(const int InColumn, const int InRow, const model::Me
 	MarkDirty(InColumn, InRow);
 }
 
-bool TileMergeView::ToCell(const cocos2d::Vec2& InPosition, int& OutColumn, int& OutRow) const
+bool TileMergeView::ToCell(const model::Vec2f& InPosition, int& OutColumn, int& OutRow) const
 {
-	OutColumn = static_cast<int>(std::floor(InPosition.x / TileSize));
-	OutRow = Field.GetRows() / Subdivision - 1 - static_cast<int>(std::floor(InPosition.y / TileSize));
+	OutColumn = static_cast<int>(std::floor(InPosition.X / TileSize));
+	OutRow = Field.GetRows() / Subdivision - 1 - static_cast<int>(std::floor(InPosition.Y / TileSize));
 	return OutColumn >= 0 && OutRow >= 0 && OutColumn < Field.GetColumns() / Subdivision && OutRow < Field.GetRows() / Subdivision;
 }
 

@@ -20,6 +20,7 @@
 #include "game/control/PlayerInputController.h"
 #include "view/cocos/fx/GradeLayer.h"
 #include "view/cocos/fx/ParticleLayer.h"
+#include "ui/TileMergeView.h"
 #include "view/cocos/fx/ShockwaveLayer.h"
 #include "game/objects/Vehicle.h"
 #include "game/objects/Wall.h"

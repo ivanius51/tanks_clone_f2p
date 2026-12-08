@@ -71,8 +71,8 @@ Done (master a97e3efa):
 
 Next, in order:
 1. ✅ Node-level view code is out of `game/`: effects, layers, shadows and tank look are in `view/cocos/fx/` (`game::view::cocos`); `ObjectsFactory` keeps the model objects and talks to `ports::IViewFactory` (`CocosViewFactory`, which also does headless). Game objects still call into the view directly (`Vehicle` owns `TankLook`, the spawner calls `effects::SpawnFlash`); those go with steps 2-4.
-2. ⬜ Remove the "visual exists" checks from game logic (`PhysicsObject::GetCollisionRect`, `Wall::EnsureBody`, `Bullet::Update` return without a visual): the model keeps size and scale. ~0.5 day.
-3. ⬜ Physics on model types: `PhysicsObject`, `MovableObject`, `Bullet`, `Wall`, `Vehicle` use `model::RectF`/`Vec2f` instead of `cocos2d::Vec2`/`Rect` (done so far: `model::PhysicsObject`, `model::MovableObject` step math). ~1-2 days.
+2. ✅ Game logic asks `IsInWorld()`, not for a visual; a simulation without views can place objects itself. It still has to give them their sizes (today they come from the view).
+3. ✅ `game/` names no Cocos types: model vectors and rectangles, tank look and wall drawing behind `IObjectVisual`, merged walls behind `ports::IMergedWalls`, the tank wreck is made by `Vehicle`. Some services it uses still include the engine.
 4. ⬜ Fold the destroy and kill callbacks into model events (`model::GameEvents`). ~0.5 day.
 5. ⬜ Model level loop (`LevelSimulation`): owns the factory, physics, spawner, waves, drops and win/lose, advanced by a fixed step with no scene; `GameScene` only renders it; the bot and AI use it through the factory. Needs 1-3. ~1-2 days.
 6. ⬜ Small leftovers: a unit test for bullet reuse and other poolable types; decide whether headless becomes the default for batch runs (an option, never for the shipped game).

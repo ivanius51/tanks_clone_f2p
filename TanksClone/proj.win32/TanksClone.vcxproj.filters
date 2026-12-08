@@ -2090,6 +2090,9 @@
     <ClInclude Include="..\Classes\ports\IViewFactory.h">
       <Filter>Classes\ports</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\ports\IMergedWalls.h">
+      <Filter>Classes\ports</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\view\cocos\CocosViewFactory.h">
       <Filter>Classes\view\cocos</Filter>
     </ClInclude>

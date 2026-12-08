@@ -1,6 +1,9 @@
 #pragma once
 
 #include "model/base/MathTypes.h"
+#include "model/physics/CellGrid.h"
+#include "templates/TContainers.h"
+#include <cstdint>
 #include <string_view>
 
 #include "model/render/Attachment.h"
@@ -45,6 +48,19 @@ public:
 	/** Shows, updates or pulses a part fastened to the object; a visual may ignore kinds it cannot draw. */
 	virtual void ApplyAttachment(const model::Attachment& InAttachment, model::AttachmentSet::EChange InChange) = 0;
 	virtual void RemoveFromParentLater() = 0;
+
+	/** A tank's readable state: damage, lamp, smoke, dirt, tracks. Visuals that draw no tank ignore these. */
+	virtual void RefreshTankLook() {}
+	virtual void PlayTankHit(const model::Vec2f& InShotDirection) {}
+	virtual void PlayTankShot(const model::Vec2f& InMuzzle, const model::Vec2f& InDirection, const model::EffectStyle& InFlash) {}
+	/** The tank blows apart; InWreck shows the wreck it leaves, or is null when it leaves none. */
+	virtual void PlayTankDestroyed(IObjectVisual* InWreck) {}
+
+	/** Draws a wall's standing cells; InBroken fly off along InHeading. Bit N of InOpenBelow: nothing stands under column N. */
+	virtual void DrawWall(const model::CellGrid& InMask, bool bInMerged, const TArray<model::CellCoord>& InBroken, const model::Vec2f& InHeading, std::uint32_t InOpenBelow) {}
+	virtual void ThrowWallDebris() {}
+	/** The wall shows a front face where nothing stands below it, so it has to know what does. */
+	virtual bool ShowsOpenSides() const { return false; }
 	/** Runs InAction every InInterval seconds for as long as the visual lives; the key names the timer, a second call with it replaces the first. */
 	virtual void ScheduleRepeating(std::string_view, float, const TFunction<void()>&) {}
 	virtual void ScheduleUpdate(const TFunction<void(float)>& InUpdate) = 0;

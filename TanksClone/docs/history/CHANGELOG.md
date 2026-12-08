@@ -157,3 +157,4 @@ Screenshots of these features from the current build: [00_earlier-features](00_e
 - 2026-12-08 128 editor_scene_split: levels and drafts, map drawing, library tab and context menu moved to scenes/editor
 - 2026-12-08 129 particles_weather: weather per tileset (views/weather.json), debris, dust, sparks and scorch marks on hits, wall breaks and blasts by source
 - 2026-12-08 130 view_factory: game/fx moved to view/cocos/fx; ObjectsFactory makes views through ports::IViewFactory (CocosViewFactory)
+- 2026-12-08 131 game_off_cocos: game/ names no Cocos types or view code; objects work with IsInWorld, the visual port draws tank look and walls, Vehicle makes the wreck

@@ -8,11 +8,8 @@
 #include "core/ConfigReader.h"
 #include "core/GameContext.h"
 #include "core/ResourceIds.h"
-#include "view/cocos/fx/Effects.h"
 #include "game/EventReport.h"
 #include "game/ObjectsFactory.h"
-#include "view/cocos/fx/ShadowLayer.h"
-#include "view/cocos/fx/TankTilt.h"
 #include "model/combat/LobFlight.h"
 #include "model/combat/ShotSide.h"
 #include "model/tilemerge/TileMergeSettings.h"
@@ -20,14 +17,13 @@
 #include "services/AudioManager.h"
 #include "services/ConfigRefs.h"
 #include "services/DepthLook.h"
+#include "game/objects/Wall.h"
 #include "services/SpriteLight.h"
 #include "services/DisplaySettings.h"
 #include "services/GroundManager.h"
 #include "services/ProfileManager.h"
 #include "services/ResourceManager.h"
 #include "templates/TContainers.h"
-#include "ui/CocosConvert.h"
-#include "ui/RenderOrder.h"
 
 namespace game
 {
@@ -458,7 +454,7 @@ bool Vehicle::SpawnVolley(const WeaponDef& InWeapon)
 		Flash.Smoke = InWeapon.FlashSmoke;
 		Flash.Delay = InWeapon.FlashSmokeDelay;
 		const model::Vec2f FlashPoint = GetVisualScreenPoint(Muzzle);
-		GetLook().OnShot(*this, view::cocos::ToCocos(FlashPoint), view::cocos::ToCocos(CurrentDirection), Flash);
+		GetVisual()->PlayTankShot(FlashPoint, CurrentDirection, Flash);
 		GameContext::Get<AudioManager>().Play(InWeapon.FireSound);
 	}
 	return bSpawned;
@@ -762,7 +758,10 @@ void Vehicle::ApplyDamageFrom(const int InDamage, const ETeam InSource, const mo
 	ApplyDamage(static_cast<int>(std::round(InDamage * Scale)), InSource);
 	if (GetHealth() < HealthBefore)
 	{
-		GetLook().AddHit(*this, view::cocos::ToCocos(InShotDirection));
+		if (GetVisual())
+		{
+			GetVisual()->PlayTankHit(InShotDirection);
+		}
 		if (Side == model::ShotSide::Side)
 		{
 			SideHits.OnSideHit(HealthBefore - GetHealth(), GetMaxHealth());
@@ -889,7 +888,10 @@ void Vehicle::Update(const float InDelta)
 	UpdatePhases();
 	if (bFrozen)
 	{
-		GetLook().Update(*this);
+		if (GetVisual())
+		{
+			GetVisual()->RefreshTankLook();
+		}
 		return;
 	}
 	for (auto& CurrentAbility : Abilities)
@@ -913,30 +915,10 @@ void Vehicle::Update(const float InDelta)
 	{
 		BotBrain->Update(InDelta);
 	}
-	GetLook().Update(*this);
-}
-
-void Vehicle::BindView(cocos2d::Node* const InNode)
-{
-	GetLook().Bind(InNode);
-}
-
-void Vehicle::OnVisualDetached()
-{
-	if (Look)
+	if (GetVisual())
 	{
-		Look->Bind(nullptr);
+		GetVisual()->RefreshTankLook();
 	}
-	MovableObject::OnVisualDetached();
-}
-
-view::cocos::TankLook& Vehicle::GetLook()
-{
-	if (!Look)
-	{
-		Look = MakeUnique<view::cocos::TankLook>(view::cocos::TankLookSettings::Load());
-	}
-	return *Look;
 }
 
 void Vehicle::SetFriendlyFire(const bool bInFriendlyFire)
@@ -993,13 +975,34 @@ void Vehicle::OnBlocked()
 	}
 }
 
+void Vehicle::LeaveWreck()
+{
+	// The more the last hit overshot, the less of the wreck is left to shoot through.
+	const model::IConfigNode& Corpse = config_refs::GetConfig(ids::configs::TankCorpse);
+	const int FullHealth = std::max(1, Corpse.GetValueOr("corpse_health", 3));
+	const float Limit = std::max(0.01f, Corpse.GetValueOr("overkill_share", 1.0f)) * std::max(1, GetMaxHealth());
+	const float Left = 1.0f - std::min(1.0f, GetLastOverkill() / Limit);
+	model::JsonValue::Object Overrides;
+	Overrides.InsertOrAssign("position", model::JsonValue(GetPosition()));
+	Overrides.InsertOrAssign("cell_health", model::JsonValue(std::max(1, static_cast<int>(std::lround(FullHealth * Left)))));
+	const FPersistentString Config = config_refs::ResolveId(ids::configs::TankWreck);
+	const THandle<Wall> Wreck = GameContext::Get<ObjectsFactory>().CreateBeside<Wall>(Config.View(), *this, Overrides);
+	GetVisual()->PlayTankDestroyed(Wreck ? Wreck->GetVisual() : nullptr);
+	if (Wreck)
+	{
+		// The wreck's view took the tank's frame and scale after it was attached: its collision follows what is shown.
+		Wreck->RefreshVisualMetrics();
+		Wreck->Redraw();
+	}
+}
+
 void Vehicle::OnKilled()
 {
 	GetAttachments().SetActive("shadow", false);
 	if (GetVisual())
 	{
 		PlayEffect("explosion_tank", GetPosition());
-		GetLook().PlayDestroyed(*this);
+		LeaveWreck();
 	}
 	GameContext::Get<AudioManager>().Play(ExplodeSound);
 }

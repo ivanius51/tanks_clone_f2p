@@ -4,7 +4,6 @@
 
 #include <string_view>
 
-#include "view/cocos/fx/TankLook.h"
 #include "game/ai/PlayerBot.h"
 #include "game/ai/TankAi.h"
 #include "game/components/Ability.h"
@@ -39,8 +38,6 @@ public:
 	static FVehicleHandle Create();
 
 	~Vehicle() override;
-	/** The node the tank look draws on; the factory binds it right after attaching the visual. */
-	void BindView(cocos2d::Node* InNode);
 
 	void ApplyDef(const TankDef& InDef);
 
@@ -135,10 +132,10 @@ protected:
 	float FindFoeAhead() const;
 	void UpdateBurst(float InDelta);
 	void OnKilled() override;
-	void OnVisualDetached() override;
+	/** Puts the solid wreck where the tank stood. */
+	void LeaveWreck();
 
 private:
-	view::cocos::TankLook& GetLook();
 	Vehicle();
 
 	bool Build() override;
@@ -174,7 +171,6 @@ private:
 
 	TUniquePtr<TankAi> Ai;
 	TUniquePtr<PlayerBot> BotBrain;
-	TUniquePtr<view::cocos::TankLook> Look;
 	bool bOnMarklessGround = false;
 	float ConcealSightTiles = 0.0f;
 	float ConcealOpacity = 1.0f;

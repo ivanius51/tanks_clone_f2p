@@ -58,8 +58,6 @@ struct WreckSettings
 	int PieceCount = 4;
 	float PieceDistance = 0.8f;
 	float PieceSeconds = 0.6f;
-	int CorpseHealth = 4;
-	float OverkillShare = 0.5f;
 	float TurretFlyTiles = 0.7f;
 	float TurretFlySeconds = 0.7f;
 	float TurretStaySeconds = 2.0f;
@@ -123,7 +121,8 @@ public:
 	void AddHit(Vehicle& InTank, const cocos2d::Vec2& InShotDirection);
 	void OnShot(Vehicle& InTank, const cocos2d::Vec2& InMuzzle, const cocos2d::Vec2& InDirection, const effects::EffectStyle& InFlash) const;
 	void PlayShotGlow(cocos2d::Node& InTankNode) const;
-	void PlayDestroyed(Vehicle& InTank) const;
+	/** InWreck is the sprite of the wreck the tank left, or null. */
+	void PlayDestroyed(Vehicle& InTank, cocos2d::Sprite* InWreck) const;
 
 private:
 	cocos2d::Node& GetDamageLayer(cocos2d::Node& InTankNode) const;
@@ -141,7 +140,6 @@ private:
 	void ClearHoles();
 	void ThrowPieces(cocos2d::Sprite& InTankSprite) const;
 	void ThrowTurret(cocos2d::Sprite& InTankSprite) const;
-	int GetCorpseHealth(const Vehicle& InTank) const;
 
 	cocos2d::Node* Bound = nullptr;
 	TankLookSettings Settings;

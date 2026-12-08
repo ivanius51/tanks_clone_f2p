@@ -2,7 +2,6 @@
 
 #include <memory>
 
-#include "2d/CCSprite.h"
 #include "game/PhysicsManager.h"
 #include "game/objects/PhysicsObject.h"
 #include "model/tilemerge/TileMergeSettings.h"
@@ -10,12 +9,7 @@
 #include "templates/TContainers.h"
 #include "model/base/MathTypes.h"
 #include "model/base/Scheduler.h"
-#include "view/cocos/WallView.h"
-
-namespace game::view::cocos
-{
-class TileMergeView;
-}
+#include "ports/IMergedWalls.h"
 
 namespace game
 {
@@ -36,10 +30,7 @@ public:
 
 	bool HasMergeMaterial() const { return bHasMergeMaterial; }
 	model::MergeMaterial GetMergeMaterial() const { return MergeMaterial; }
-	void SetMergeView(view::cocos::TileMergeView* InView);
-	/** The node the wall draws its cells on; the factory binds it right after attaching the visual. */
-	void BindView(cocos2d::Node* InNode);
-	cocos2d::Node* GetViewNode() const;
+	void SetMergeView(ports::IMergedWalls* InView);
 
 	bool Blocks(const model::RectF& InRect) const override;
 	bool SweepHit(const model::Vec2f& InFrom, const model::Vec2f& InTo, const model::Vec2f& InHalf, float& OutFraction) const override;
@@ -55,7 +46,6 @@ public:
 
 protected:
 	void OnKilled() override;
-	void OnVisualDetached() override;
 
 
 private:
@@ -79,7 +69,7 @@ private:
 
 	model::GridBody Body{ 4, 1 };
 	mutable model::BodyId PhysicsBody;
-	view::cocos::TileMergeView* MergeView = nullptr;
+	ports::IMergedWalls* MergeView = nullptr;
 	model::MergeMaterial MergeMaterial = model::MergeMaterial::Brick;
 	bool bHasMergeMaterial = false;
 	int MergeColumn = 0;
@@ -94,6 +84,5 @@ private:
 	/** Effect of the wall falling apart; empty plays none. */
 	std::string BreakEffect;
 	model::Vec2f DebrisHeading;
-	view::cocos::WallView View;
 };
 } // namespace game

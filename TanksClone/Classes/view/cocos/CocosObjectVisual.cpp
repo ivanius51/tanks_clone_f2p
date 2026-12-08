@@ -47,6 +47,75 @@ void CocosObjectVisual::Attach(cocos2d::Node* const InNode)
 			} });
 }
 
+void CocosObjectVisual::BindTank(game::Vehicle& InTank)
+{
+	Tank = &InTank;
+	Look = MakeUnique<TankLook>(TankLookSettings::Load());
+	Look->Bind(Node);
+}
+
+void CocosObjectVisual::BindWall(const WallLook& InLook)
+{
+	Wall = MakeUnique<WallView>();
+	Wall->Look = InLook;
+	Wall->Bind(Node);
+}
+
+void CocosObjectVisual::RefreshTankLook()
+{
+	if (Look)
+	{
+		Look->Update(*Tank);
+	}
+}
+
+void CocosObjectVisual::PlayTankHit(const model::Vec2f& InShotDirection)
+{
+	if (Look)
+	{
+		Look->AddHit(*Tank, ToCocos(InShotDirection));
+	}
+}
+
+void CocosObjectVisual::PlayTankShot(const model::Vec2f& InMuzzle, const model::Vec2f& InDirection, const model::EffectStyle& InFlash)
+{
+	if (Look)
+	{
+		Look->OnShot(*Tank, ToCocos(InMuzzle), ToCocos(InDirection), InFlash);
+	}
+}
+
+void CocosObjectVisual::PlayTankDestroyed(ports::IObjectVisual* const InWreck)
+{
+	if (Look)
+	{
+		// every visual of this renderer is a CocosObjectVisual
+		auto* const Wreck = static_cast<CocosObjectVisual*>(InWreck);
+		Look->PlayDestroyed(*Tank, Wreck ? static_cast<cocos2d::Sprite*>(Wreck->GetNode()) : nullptr);
+	}
+}
+
+void CocosObjectVisual::DrawWall(const model::CellGrid& InMask, const bool bInMerged, const TArray<model::CellCoord>& InBroken, const model::Vec2f& InHeading, const std::uint32_t InOpenBelow)
+{
+	if (Wall)
+	{
+		Wall->Draw(InMask, bInMerged, InBroken, InHeading, InOpenBelow);
+	}
+}
+
+void CocosObjectVisual::ThrowWallDebris()
+{
+	if (Wall)
+	{
+		Wall->ThrowAllDebris();
+	}
+}
+
+bool CocosObjectVisual::ShowsOpenSides() const
+{
+	return Wall && Wall->Look.bSideFace;
+}
+
 cocos2d::Node* CocosObjectVisual::GetNode() const
 {
 	return Node;
@@ -322,6 +391,14 @@ void CocosObjectVisual::SetOnDetached(const TFunction<void()>& InOnDetached)
 
 void CocosObjectVisual::Release()
 {
+	if (Look)
+	{
+		Look->Bind(nullptr);
+	}
+	if (Wall)
+	{
+		Wall->Bind(nullptr);
+	}
 	UnscheduleUpdate();
 	if (!Node)
 	{
