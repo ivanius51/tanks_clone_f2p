@@ -1,5 +1,7 @@
 # tools
 
+The art and sound generators and the atlas packer (`art.ps1`, `gen_*.py`, `pack_atlases.py`, ...) live with their sources in `../../reference_assets/tools/`.
+
 Scripts for building, testing, packing and cleaning the project. Start with the menu:
 
 ```
@@ -53,6 +55,6 @@ elapsed time and the test counter fills in when the game flushes its report.
 
 - **After a code change:** `tools\build.ps1 -Configuration Test`, then `tools\test.ps1 -Mode unit` (or the mode that fits the change).
 - **Before an iteration is done:** `tools\build.ps1` (all three configurations), the fitting `tools\test.ps1` mode, then `tools\showcase.ps1 -Name <name> -Clip` and the notes in `docs\history`.
-- **After changing art:** `tools\art.ps1 -Action Art` (and `ArtHd`), `Pack`, `PackHd`, then `Check`.
+- **After changing art:** `reference_assets\tools\art.ps1 -Action Art` (and `ArtHd`), `Pack`, `PackHd`, then `Check`.
 - **A flaky test:** `tools\test.ps1 -Mode unit -Repeat 20`.
 - **The repository is big:** `tools\repo_clean.ps1 -Action Report`, then `Tracked` / `Untrack` for what is tracked now, and `Rewrite` (dry run first) for the history. After a rewrite every clone has to be cloned again.

@@ -22,10 +22,12 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pngio  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# the game project: where the finished resources go
+GAME = os.path.join(os.path.dirname(ROOT), "TanksClone")
 HD = "--hd" in sys.argv
 NORMALS = "--normals" in sys.argv
 ART = os.path.join(ROOT, ("art_hd" if HD else "art") + ("_n" if NORMALS else ""))
-OUTPUT = os.path.join(ROOT, "Resources", "textures_hd" if HD else "textures")
+OUTPUT = os.path.join(GAME, "Resources", "textures_hd" if HD else "textures")
 SKIPPED = {"app"}
 PREFIXED = {"tilesets"}
 REPEATING_PREFIXES = ("ground_", "floor_")

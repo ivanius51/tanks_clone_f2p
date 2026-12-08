@@ -18,6 +18,8 @@ from floor_art import FLOOR_KINDS, draw_floor
 
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# the game project: where the finished resources go
+GAME = os.path.join(os.path.dirname(ROOT), "TanksClone")
 ART = os.path.join(ROOT, "art")
 
 CLEAR = (0, 0, 0, 0)

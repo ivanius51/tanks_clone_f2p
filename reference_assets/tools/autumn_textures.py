@@ -17,9 +17,11 @@ from scipy import ndimage as ndi
 from PIL import Image, ImageDraw, ImageFilter
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# the game project: where the finished resources go
+GAME = os.path.join(os.path.dirname(ROOT), "TanksClone")
 REF = os.path.join(ROOT, "art_ref", "forest")
 SOURCE = {"dirt": "dirt", "field": "field", "snow": "snow", "desert": "desert", "city": "field"}  # city reuses the green set
-OUT = os.path.join(ROOT, "Resources", "textures", "merge")
+OUT = os.path.join(GAME, "Resources", "textures", "merge")
 
 
 def make_seamless(a, band=0.22):
@@ -52,8 +54,8 @@ TILESETS = ("dirt", "field", "snow", "desert", "city")
 
 def ground_frames(tileset):
     """The plain ground frames (ground_N) of the HD tileset atlas, read from its plist."""
-    sheet = Image.open(os.path.join(ROOT, "Resources", "textures_hd", "tilesets", tileset + ".png")).convert("RGB")
-    frames = plistlib.load(open(os.path.join(ROOT, "Resources", "textures_hd", "tilesets", tileset + ".plist"), "rb"))["frames"]
+    sheet = Image.open(os.path.join(GAME, "Resources", "textures_hd", "tilesets", tileset + ".png")).convert("RGB")
+    frames = plistlib.load(open(os.path.join(GAME, "Resources", "textures_hd", "tilesets", tileset + ".plist"), "rb"))["frames"]
     out = []
     for name, info in sorted(frames.items()):
         if "/ground_" in name or name.startswith("ground_"):

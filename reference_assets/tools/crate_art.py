@@ -75,7 +75,7 @@ def draw_crate(n):
 
 def splice():
     for folder, n in (("textures", 16), ("textures_hd", 32)):
-        base = os.path.join(art.ROOT, "Resources", folder, "common")
+        base = os.path.join(art.GAME, "Resources", folder, "common")
         m = re.search(r"<key>crate</key>\s*<dict>\s*<key>frame</key><string>\{\{(\d+),(\d+)\}", open(base + ".plist", encoding="utf-8").read())
         x, y = int(m.group(1)), int(m.group(2))
         sheet = Image.open(base + ".png").convert("RGBA")
@@ -88,7 +88,7 @@ def splice():
 
 
 def preview():
-    floor = Image.open(os.path.join(art.ROOT, "Resources", "textures_hd", "tilesets", "dirt.png")).convert("RGBA")
+    floor = Image.open(os.path.join(art.GAME, "Resources", "textures_hd", "tilesets", "dirt.png")).convert("RGBA")
     sheet = Image.new("RGBA", (32 * 3 * 4 + 16 * 3 * 4 + 12, 32 * 3 * 4 // 3 * 3), (60, 44, 30, 255))
     out = Image.new("RGBA", (400, 140), (70, 54, 36, 255))
     for i, n in enumerate((32, 16)):

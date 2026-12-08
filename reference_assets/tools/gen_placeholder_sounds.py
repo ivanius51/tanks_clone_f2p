@@ -10,7 +10,9 @@ import struct
 import wave
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUTPUT = os.path.join(ROOT, "Resources", "sounds")
+# the game project: where the finished resources go
+GAME = os.path.join(os.path.dirname(ROOT), "TanksClone")
+OUTPUT = os.path.join(GAME, "Resources", "sounds")
 RATE = 22050
 
 

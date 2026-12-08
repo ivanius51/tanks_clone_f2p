@@ -12,7 +12,7 @@ import os
 import struct
 import sys
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "reference_assets", "tools"))
 import pngio  # noqa: E402
 
 PALETTE_SIZE = 255  # index 255 stays unused

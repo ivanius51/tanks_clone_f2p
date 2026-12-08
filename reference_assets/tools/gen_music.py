@@ -15,7 +15,9 @@ import sys
 import wave
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUTPUT = os.path.join(ROOT, "Resources", "music")
+# the game project: where the finished resources go
+GAME = os.path.join(os.path.dirname(ROOT), "TanksClone")
+OUTPUT = os.path.join(GAME, "Resources", "music")
 RATE = 44100
 
 # Semitones from the key root for each chord of a progression (minor-ish, military-march feel).

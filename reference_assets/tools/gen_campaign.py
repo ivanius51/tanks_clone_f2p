@@ -16,7 +16,9 @@ from collections import deque
 
 SIZES = [(11,16),(14,20),(18,26),(24,34)]
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CONFIGS = os.path.join(ROOT, "Resources", "configs")
+# the game project: where the finished resources go
+GAME = os.path.join(os.path.dirname(ROOT), "TanksClone")
+CONFIGS = os.path.join(GAME, "Resources", "configs")
 
 
 

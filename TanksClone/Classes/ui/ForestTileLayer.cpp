@@ -10,7 +10,7 @@ namespace game::view::cocos
 {
 namespace
 {
-	// Borders of the textures that only repeat the other side (tools/autumn_textures.py), as parts of the used area.
+	// Borders of the textures that only repeat the other side (reference_assets/tools/autumn_textures.py), as parts of the used area.
 	constexpr float AtlasPadding = 4.0f / 2048.0f;
 	constexpr float CanopyPadding = 1.0f / 512.0f;
 

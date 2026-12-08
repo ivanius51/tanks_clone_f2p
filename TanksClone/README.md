@@ -103,10 +103,10 @@ WASD / arrows: move. Space: fire. Q / Tab: cannon / machine gun. E: ability (shi
 Classes/        game code (core, game, services, scenes, ui, tests)
 Resources/      everything the game reads at runtime (goes into the build)
   configs/      JSON: objects, enemies/, levels/, strings/, resources.json
-  textures/     atlases .plist + .png, generated from art/ (do not edit by hand); textures_hd/ for HD
+  textures/     atlases .plist + .png, generated from ../reference_assets/art/ (do not edit by hand); textures_hd/ for HD
   sounds/       .wav
   fonts/        fonts (OFL: Press Start 2P, PT Sans) and their licenses
-art/, art_hd/   source frames for the atlases (not shipped)
+../reference_assets/art/, art_hd/   source frames for the atlases (not shipped)
 tools/          Python/PowerShell scripts: art, atlases, icons, sounds, dist, release, clips
 docs/history/   screenshots and clips per version
 proj.win32/     Visual Studio project (maintained)
@@ -117,8 +117,8 @@ dist/           built copies of the game (not in git)
 
 ## Assets
 
-- New frame: PNG in `art/<atlas>/`, then `python tools/pack_atlases.py` (check with `--check`).
+- New frame: PNG in `reference_assets/art/<atlas>/`, then `python reference_assets/tools/pack_atlases.py` (check with `--check`).
   Frame names are unique across all atlases; tileset frames are prefixed (`desert/wall_brick`).
-- New enemy: `configs/enemies/<Id>.json` with `"atlas": "textures/enemies/<Id>.plist"` and frames in `art/enemies/<Id>/`.
-- New tileset: frames in `art/tilesets/<name>/`, entry in `configs/resources.json`.
-- Current art and sounds are generated placeholders (`tools/gen_placeholder_art.py`, `gen_placeholder_sounds.py`, `gen_app_icons.py`).
+- New enemy: `configs/enemies/<Id>.json` with `"atlas": "textures/enemies/<Id>.plist"` and frames in `reference_assets/art/enemies/<Id>/`.
+- New tileset: frames in `reference_assets/art/tilesets/<name>/`, entry in `configs/resources.json`.
+- Current art and sounds are generated placeholders (`reference_assets/tools/gen_placeholder_art.py`, `gen_placeholder_sounds.py`, `gen_app_icons.py`).

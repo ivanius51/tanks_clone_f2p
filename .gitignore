@@ -341,7 +341,16 @@ MigrationBackup/
 *.tlog
 
 # Borrowed assets and engine backups kept out of the repository (licence)
-/reference_assets/
+# local reference material stays private; only the art sources and their scripts are tracked
+/reference_assets/*
+!/reference_assets/README.md
+!/reference_assets/art/
+!/reference_assets/art_hd/
+!/reference_assets/art_fullhd/
+!/reference_assets/art_ref/
+!/reference_assets/assets_src/
+!/reference_assets/tools/
+__pycache__/
 
 # --- TanksClone: build and generated output ---
 # Visual Studio build output per configuration (exe, obj, pdb); rebuilt from source
@@ -366,8 +375,8 @@ TanksClone/build/
 /TanksClone/libs/
 
 # Normal map sources: regenerate with tools/gen_normal_maps.py
-TanksClone/art_n/
-TanksClone/art_hd_n/
+reference_assets/art_n/
+reference_assets/art_hd_n/
 
 # AI tuning runs (tools/tune_run.py)
 /TanksClone/tune_labs/

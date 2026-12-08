@@ -87,15 +87,15 @@ $categories = @(
 	@{
 		Key = '4'; Name = 'Art and sound'; Desc = 'placeholder art, sounds, icons, atlases (Python)'
 		Items = @(
-			@{ Key = '1'; Title = 'Generate art (SD)'; Desc = 'draws the placeholder pixel art into art\.'; Action = { & "$tools\art.ps1" -Action Art } }
-			@{ Key = '2'; Title = 'Generate art (HD)'; Desc = 'draws the HD placeholder art into art_hd\.'; Action = { & "$tools\art.ps1" -Action ArtHd } }
-			@{ Key = '3'; Title = 'Generate sounds'; Desc = 'synthesizes the placeholder sound effects into Resources\sounds\.'; Action = { & "$tools\art.ps1" -Action Sounds } }
-			@{ Key = 'm'; Title = 'Generate music'; Desc = 'synthesizes the calm and intense music loops into Resources\music\ (OGG with ffmpeg).'; Action = { & "$tools\art.ps1" -Action Music } }
-			@{ Key = 'u'; Title = 'Generate upgrade art'; Desc = 'draws the upgrade screen blueprints into art\ and art_hd\; pack the atlases after.'; Action = { & "$tools\art.ps1" -Action Upgrades } }
-			@{ Key = '4'; Title = 'Pack atlases'; Desc = 'packs art\ and art_hd\ into the sprite atlases the game loads.'; Action = { & "$tools\art.ps1" -Action Pack; & "$tools\art.ps1" -Action PackHd } }
-			@{ Key = '5'; Title = 'Write app icons'; Desc = 'writes the application icon into every platform project (generate the art first).'; Action = { & "$tools\art.ps1" -Action Icons } }
-			@{ Key = '6'; Title = 'Check atlases and tiles'; Desc = 'verifies the atlases are up to date and the ground tiles are seamless. Read-only.'; Action = { & "$tools\art.ps1" -Action Check } }
-			@{ Key = '7'; Title = 'Do everything'; Desc = 'art, HD art, upgrade art, sounds, music, atlases, icons, checks, in order. Overwrites generated files.'; Action = { if (Confirm-Action 'Regenerates all art, sounds, music and atlases. Continue?') { & "$tools\art.ps1" -Action All } } }
+			@{ Key = '1'; Title = 'Generate art (SD)'; Desc = 'draws the placeholder pixel art into art\.'; Action = { & "$script:Root\..\reference_assets\tools\art.ps1" -Action Art } }
+			@{ Key = '2'; Title = 'Generate art (HD)'; Desc = 'draws the HD placeholder art into art_hd\.'; Action = { & "$script:Root\..\reference_assets\tools\art.ps1" -Action ArtHd } }
+			@{ Key = '3'; Title = 'Generate sounds'; Desc = 'synthesizes the placeholder sound effects into Resources\sounds\.'; Action = { & "$script:Root\..\reference_assets\tools\art.ps1" -Action Sounds } }
+			@{ Key = 'm'; Title = 'Generate music'; Desc = 'synthesizes the calm and intense music loops into Resources\music\ (OGG with ffmpeg).'; Action = { & "$script:Root\..\reference_assets\tools\art.ps1" -Action Music } }
+			@{ Key = 'u'; Title = 'Generate upgrade art'; Desc = 'draws the upgrade screen blueprints into art\ and art_hd\; pack the atlases after.'; Action = { & "$script:Root\..\reference_assets\tools\art.ps1" -Action Upgrades } }
+			@{ Key = '4'; Title = 'Pack atlases'; Desc = 'packs art\ and art_hd\ into the sprite atlases the game loads.'; Action = { & "$script:Root\..\reference_assets\tools\art.ps1" -Action Pack; & "$script:Root\..\reference_assets\tools\art.ps1" -Action PackHd } }
+			@{ Key = '5'; Title = 'Write app icons'; Desc = 'writes the application icon into every platform project (generate the art first).'; Action = { & "$script:Root\..\reference_assets\tools\art.ps1" -Action Icons } }
+			@{ Key = '6'; Title = 'Check atlases and tiles'; Desc = 'verifies the atlases are up to date and the ground tiles are seamless. Read-only.'; Action = { & "$script:Root\..\reference_assets\tools\art.ps1" -Action Check } }
+			@{ Key = '7'; Title = 'Do everything'; Desc = 'art, HD art, upgrade art, sounds, music, atlases, icons, checks, in order. Overwrites generated files.'; Action = { if (Confirm-Action 'Regenerates all art, sounds, music and atlases. Continue?') { & "$script:Root\..\reference_assets\tools\art.ps1" -Action All } } }
 		)
 	}
 	@{

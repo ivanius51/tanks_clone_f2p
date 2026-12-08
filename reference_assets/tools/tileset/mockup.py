@@ -245,7 +245,7 @@ def export_tiles(srcs, lip):
 def main():
     import json
     cfg = json.load(open(os.path.join(BASE, "tools", "tileset", "tileset.json")))
-    atlas = Image.open(os.path.join(BASE, "Resources", "textures_hd", "tilesets", "field.png")).convert("RGBA")
+    atlas = Image.open(os.path.join(BASE, "..", "TanksClone", "Resources", "textures_hd", "tilesets", "field.png")).convert("RGBA")
     os.makedirs(OUT, exist_ok=True)
     sd = {"brightness": 0.62, "saturation": 0.8, "warmth": (255, 244, 236), "front": 0, "shadow_offset": (5, 7), "shadow_blur": 6,
           "shadow_strength": 0.6, "ao_blur": 10, "ao_strength": 0.45, "vignette": 0.25}
@@ -377,7 +377,7 @@ def cell_v5(roof_src, front_src, x, y, mask, lip):
 
 
 def player_tank():
-    return Image.open(os.path.join(BASE, "Resources", "textures_hd", "player.png")).convert("RGBA").crop((2, 2, 50, 60))
+    return Image.open(os.path.join(BASE, "..", "TanksClone", "Resources", "textures_hd", "player.png")).convert("RGBA").crop((2, 2, 50, 60))
 
 
 def render_v5(atlas, lip=24, fade=28, dx=6):
@@ -636,7 +636,7 @@ def scene_with_tanks(base_img, solid_cells):
     return img.convert("RGB")
 
 if __name__ == "__main__":
-    a = Image.open(os.path.join(BASE, "Resources", "textures_hd", "tilesets", "field.png")).convert("RGBA")
+    a = Image.open(os.path.join(BASE, "..", "TanksClone", "Resources", "textures_hd", "tilesets", "field.png")).convert("RGBA")
     out, s = render_v5(a, lip=32)
     out.save(os.path.join(OUT, "mockup_v5.png"))
     render_user(a, {"brick": 1.5, "stone": 1, "wood": 1}).save(os.path.join(OUT, "mockup_user.png"))

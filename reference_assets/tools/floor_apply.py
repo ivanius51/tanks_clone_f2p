@@ -34,7 +34,7 @@ def paste_wrapped(sheet, tile, left, top):
 def main():
     for folder, hd in (("textures", False), ("textures_hd", True)):
         for name, style in art.TILESETS.items():
-            base = os.path.join(art.ROOT, "Resources", folder, "tilesets", name)
+            base = os.path.join(art.GAME, "Resources", folder, "tilesets", name)
             plist = open(base + ".plist", encoding="utf-8").read()
             color, normal = Image.open(base + ".png").convert("RGBA"), Image.open(base + "_n.png").convert("RGBA")
             count = 0

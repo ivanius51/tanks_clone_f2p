@@ -16,7 +16,7 @@ OUT_SIZE = (512, 288)
 # The shots are at 200% map scale; halving a 1024x576 middle keeps about 8 by 4.5 tiles.
 CROP_FACTOR = 2
 JPEG_QUALITY = 88
-OUT_DIR = pathlib.Path(__file__).resolve().parent.parent / "Resources" / "images" / "previews"
+OUT_DIR = pathlib.Path(__file__).resolve().parent.parent.parent / "TanksClone" / "Resources" / "images" / "previews"
 
 
 def crop(path: pathlib.Path) -> Image.Image:

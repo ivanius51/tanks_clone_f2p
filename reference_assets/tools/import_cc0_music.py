@@ -12,7 +12,7 @@ import urllib.parse
 
 BASE = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 RAW = os.path.join(BASE, "..", "cc0_raw")
-OUT = os.path.join(BASE, "Resources", "music")
+OUT = os.path.join(BASE, "..", "TanksClone", "Resources", "music")
 MENU_FADE = 5.0
 
 # file name (url-decoded, no extension) -> (author, title, source page, license)
@@ -66,7 +66,7 @@ def main():
             convert(os.path.join(directory, name), slug, mood == "menu")
             result[mood].append(slug)
             credits.append({"id": "music." + slug, "title": info[1], "author": info[0], "source": info[2], "license": info[3]})
-    with open(os.path.join(BASE, "Resources", "configs", "credits.json"), "w", encoding="utf-8") as f:
+    with open(os.path.join(BASE, "..", "TanksClone", "Resources", "configs", "credits.json"), "w", encoding="utf-8") as f:
         json.dump({"credits": credits}, f, indent="\t", ensure_ascii=False)
         f.write("\n")
     for mood, slugs in result.items():

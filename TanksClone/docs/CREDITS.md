@@ -1,6 +1,6 @@
 # Credits
 
-Music tracks, all CC0 (public domain) unless noted, from OpenGameArt.org. Generated placeholder music and sounds are made by tools/gen_music.py.
+Music tracks, all CC0 (public domain) unless noted, from OpenGameArt.org. Generated placeholder music and sounds are made by reference_assets/tools/gen_music.py.
 
 | Track | Author | Source | License |
 |---|---|---|---|

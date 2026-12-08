@@ -13,6 +13,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pngio  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# the game project: where the finished resources go
+GAME = os.path.join(os.path.dirname(ROOT), "TanksClone")
 ICON = os.path.join(ROOT, "art", "app", "icon.png")
 BACKGROUND = (24, 30, 40, 255)
 ICO_SIZES = (16, 24, 32, 48, 64, 256)
@@ -74,24 +76,24 @@ def replace_with_background(path):
 
 def main():
     source = pngio.load(ICON)
-    write_ico(source, os.path.join(ROOT, "proj.win32", "res", "game.ico"))
+    write_ico(source, os.path.join(GAME, "proj.win32", "res", "game.ico"))
 
-    for folder, _, files in os.walk(os.path.join(ROOT, "proj.android", "app", "res")):
+    for folder, _, files in os.walk(os.path.join(GAME, "proj.android", "app", "res")):
         for name in files:
             if name == "ic_launcher.png":
                 replace_png(source, os.path.join(folder, name))
 
-    icon_set = os.path.join(ROOT, "proj.ios_mac", "ios", "Images.xcassets", "AppIcon.appiconset")
+    icon_set = os.path.join(GAME, "proj.ios_mac", "ios", "Images.xcassets", "AppIcon.appiconset")
     if os.path.isdir(icon_set):
         for name in os.listdir(icon_set):
             if name.endswith(".png"):
                 replace_png(source, os.path.join(icon_set, name))
 
-    icns = os.path.join(ROOT, "proj.ios_mac", "mac", "Icon.icns")
+    icns = os.path.join(GAME, "proj.ios_mac", "mac", "Icon.icns")
     if os.path.exists(icns):
         write_icns(source, icns)
 
-    launch = os.path.join(ROOT, "proj.ios_mac", "ios", "LaunchScreenBackground.png")
+    launch = os.path.join(GAME, "proj.ios_mac", "ios", "LaunchScreenBackground.png")
     if os.path.exists(launch):
         replace_with_background(launch)
     print("icons written")

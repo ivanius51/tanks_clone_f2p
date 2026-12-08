@@ -20,7 +20,9 @@ param(
 	[Parameter(Mandatory = $true)][ValidateSet('Art', 'ArtHd', 'Sounds', 'Music', 'Upgrades', 'Icons', 'Pack', 'PackHd', 'Check', 'All')][string]$Action
 )
 
-. "$PSScriptRoot\common.ps1"
+. "$PSScriptRoot\..\..\TanksClone\tools\common.ps1"
+$script:Root = Split-Path -Parent $PSScriptRoot   # reference_assets
+$script:Tools = $PSScriptRoot
 
 function Run-Action([string]$Name, [int]$Number, [int]$Count) {
 	Write-Step "[$Number/$Count] $Name"
@@ -43,7 +45,8 @@ function Run-Action([string]$Name, [int]$Number, [int]$Count) {
 	Write-Host ("    {0} finished in {1}" -f $Name, (Format-Duration $watch.Elapsed)) -ForegroundColor DarkGray
 }
 
-$actions = if ($Action -eq 'All') { @('Art', 'ArtHd', 'Upgrades', 'Sounds', 'Music', 'Pack', 'PackHd', 'Icons', 'Check') } else { @($Action) }
+# @( ): a single action would otherwise become a string and be walked letter by letter
+$actions = @(if ($Action -eq 'All') { @('Art', 'ArtHd', 'Upgrades', 'Sounds', 'Music', 'Pack', 'PackHd', 'Icons', 'Check') } else { @($Action) })
 $total = [Diagnostics.Stopwatch]::StartNew()
 for ($index = 0; $index -lt $actions.Count; $index++) { Run-Action $actions[$index] ($index + 1) $actions.Count }
 Write-Ok ('done in ' + (Format-Duration $total.Elapsed))

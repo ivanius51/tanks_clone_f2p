@@ -11,7 +11,9 @@ param(
 	[Parameter(Mandatory = $true)][ValidateSet('a', 'b', 'c', 'd')][string]$Style,
 	[switch]$Sheet
 )
-. "$PSScriptRoot\common.ps1"
+. "$PSScriptRoot\..\..\TanksClone\tools\common.ps1"
+$script:Root = Split-Path -Parent $PSScriptRoot   # reference_assets
+$script:Tools = $PSScriptRoot
 $env:TANKS_FLOOR_STYLE = $Style
 if ($Sheet) {
 	foreach ($set in 'dirt', 'snow', 'desert', 'city', 'field') { Invoke-ToolPython 'floor_compare.py' @($set) }
