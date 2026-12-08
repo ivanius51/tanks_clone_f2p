@@ -1112,36 +1112,6 @@
     <ClInclude Include="..\Classes\game\EventReport.h">
       <Filter>Classes\game</Filter>
     </ClInclude>
-    <ClInclude Include="..\Classes\view\cocos\fx\BattleLightLayer.h">
-      <Filter>Classes\view\cocos\fx</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\view\cocos\fx\Effects.h">
-      <Filter>Classes\view\cocos\fx</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\view\cocos\fx\GradeLayer.h">
-      <Filter>Classes\view\cocos\fx</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\view\cocos\fx\GroundShadow.h">
-      <Filter>Classes\view\cocos\fx</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\view\cocos\fx\HeightShadowLayer.h">
-      <Filter>Classes\view\cocos\fx</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\view\cocos\fx\ShadowLayer.h">
-      <Filter>Classes\view\cocos\fx</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\view\cocos\fx\ShockwaveLayer.h">
-      <Filter>Classes\view\cocos\fx</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\view\cocos\fx\ParticleLayer.h">
-      <Filter>Classes\view\cocos\fx</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\view\cocos\fx\TankLook.h">
-      <Filter>Classes\view\cocos\fx</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\view\cocos\fx\TankTilt.h">
-      <Filter>Classes\view\cocos\fx</Filter>
-    </ClInclude>
     <ClInclude Include="..\Classes\game\level\EnemyCatalog.h">
       <Filter>Classes\game\level</Filter>
     </ClInclude>
@@ -1361,6 +1331,9 @@
     <ClInclude Include="..\Classes\model\editor\EditorLibrary.h">
       <Filter>Classes\model\editor</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\model\editor\JsonNumberSheet.h">
+      <Filter>Classes\model\editor</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\model\editor\EditorPalette.h">
       <Filter>Classes\model\editor</Filter>
     </ClInclude>
@@ -1487,13 +1460,13 @@
     <ClInclude Include="..\Classes\model\render\MusicDirector.h">
       <Filter>Classes\model\render</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\model\render\Particles.h">
+      <Filter>Classes\model\render</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\model\render\PointLights.h">
       <Filter>Classes\model\render</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\model\render\RenderLayer.h">
-      <Filter>Classes\model\render</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\model\render\Particles.h">
       <Filter>Classes\model\render</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\model\render\RichText.h">
@@ -1628,10 +1601,16 @@
     <ClInclude Include="..\Classes\ports\ILogSink.h">
       <Filter>Classes\ports</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\ports\IMergedWalls.h">
+      <Filter>Classes\ports</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\ports\IObjectVisual.h">
       <Filter>Classes\ports</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\ports\IStorage.h">
+      <Filter>Classes\ports</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\ports\IViewFactory.h">
       <Filter>Classes\ports</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\scenes\battle\AiDebugOverlay.h">
@@ -1641,6 +1620,9 @@
       <Filter>Classes\scenes\battle</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\scenes\battle\BattleDirector.h">
+      <Filter>Classes\scenes\battle</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\scenes\battle\EffectsEditorPanel.h">
       <Filter>Classes\scenes\battle</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\scenes\battle\GhostTrails.h">
@@ -1653,6 +1635,12 @@
       <Filter>Classes\scenes\battle</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\scenes\battle\LightTuningPanel.h">
+      <Filter>Classes\scenes\battle</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\scenes\battle\PauseMenu.h">
+      <Filter>Classes\scenes\battle</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\scenes\battle\TileTuningPanel.h">
       <Filter>Classes\scenes\battle</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\scenes\editor\EditorCommon.h">
@@ -1669,12 +1657,6 @@
     </ClInclude>
     <ClInclude Include="..\Classes\scenes\editor\EditorWorkspace.h">
       <Filter>Classes\scenes\editor</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\scenes\battle\PauseMenu.h">
-      <Filter>Classes\scenes\battle</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\scenes\battle\TileTuningPanel.h">
-      <Filter>Classes\scenes\battle</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\scenes\EditorScene.h">
       <Filter>Classes\scenes</Filter>
@@ -2075,6 +2057,39 @@
     <ClInclude Include="..\Classes\view\cocos\CocosObjectVisual.h">
       <Filter>Classes\view\cocos</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\view\cocos\CocosViewFactory.h">
+      <Filter>Classes\view\cocos</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\view\cocos\fx\BattleLightLayer.h">
+      <Filter>Classes\view\cocos\fx</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\view\cocos\fx\Effects.h">
+      <Filter>Classes\view\cocos\fx</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\view\cocos\fx\GradeLayer.h">
+      <Filter>Classes\view\cocos\fx</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\view\cocos\fx\GroundShadow.h">
+      <Filter>Classes\view\cocos\fx</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\view\cocos\fx\HeightShadowLayer.h">
+      <Filter>Classes\view\cocos\fx</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\view\cocos\fx\ParticleLayer.h">
+      <Filter>Classes\view\cocos\fx</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\view\cocos\fx\ShadowLayer.h">
+      <Filter>Classes\view\cocos\fx</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\view\cocos\fx\ShockwaveLayer.h">
+      <Filter>Classes\view\cocos\fx</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\view\cocos\fx\TankLook.h">
+      <Filter>Classes\view\cocos\fx</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\view\cocos\fx\TankTilt.h">
+      <Filter>Classes\view\cocos\fx</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\view\cocos\HeadlessVisuals.h">
       <Filter>Classes\view\cocos</Filter>
     </ClInclude>
@@ -2085,15 +2100,6 @@
       <Filter>Classes\view\cocos</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\view\cocos\WallView.h">
-      <Filter>Classes\view\cocos</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\ports\IViewFactory.h">
-      <Filter>Classes\ports</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\ports\IMergedWalls.h">
-      <Filter>Classes\ports</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\view\cocos\CocosViewFactory.h">
       <Filter>Classes\view\cocos</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\viewmodel\EditorStyle.h">
@@ -2193,36 +2199,6 @@
     </ClCompile>
     <ClCompile Include="..\Classes\game\EventReport.cpp">
       <Filter>Classes\game</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\view\cocos\fx\BattleLightLayer.cpp">
-      <Filter>Classes\view\cocos\fx</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\view\cocos\fx\Effects.cpp">
-      <Filter>Classes\view\cocos\fx</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\view\cocos\fx\GradeLayer.cpp">
-      <Filter>Classes\view\cocos\fx</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\view\cocos\fx\GroundShadow.cpp">
-      <Filter>Classes\view\cocos\fx</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\view\cocos\fx\HeightShadowLayer.cpp">
-      <Filter>Classes\view\cocos\fx</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\view\cocos\fx\ShadowLayer.cpp">
-      <Filter>Classes\view\cocos\fx</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\view\cocos\fx\ShockwaveLayer.cpp">
-      <Filter>Classes\view\cocos\fx</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\view\cocos\fx\ParticleLayer.cpp">
-      <Filter>Classes\view\cocos\fx</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\view\cocos\fx\TankLook.cpp">
-      <Filter>Classes\view\cocos\fx</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\view\cocos\fx\TankTilt.cpp">
-      <Filter>Classes\view\cocos\fx</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\game\level\EnemyCatalog.cpp">
       <Filter>Classes\game\level</Filter>
@@ -2392,6 +2368,9 @@
     <ClCompile Include="..\Classes\model\editor\EditorLibrary.cpp">
       <Filter>Classes\model\editor</Filter>
     </ClCompile>
+    <ClCompile Include="..\Classes\model\editor\JsonNumberSheet.cpp">
+      <Filter>Classes\model\editor</Filter>
+    </ClCompile>
     <ClCompile Include="..\Classes\model\editor\EditorPalette.cpp">
       <Filter>Classes\model\editor</Filter>
     </ClCompile>
@@ -2476,13 +2455,13 @@
     <ClCompile Include="..\Classes\model\render\MusicDirector.cpp">
       <Filter>Classes\model\render</Filter>
     </ClCompile>
+    <ClCompile Include="..\Classes\model\render\Particles.cpp">
+      <Filter>Classes\model\render</Filter>
+    </ClCompile>
     <ClCompile Include="..\Classes\model\render\PointLights.cpp">
       <Filter>Classes\model\render</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\model\render\RenderLayer.cpp">
-      <Filter>Classes\model\render</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\render\Particles.cpp">
       <Filter>Classes\model\render</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\model\render\RichText.cpp">
@@ -2590,6 +2569,9 @@
     <ClCompile Include="..\Classes\scenes\battle\BattleDirector.cpp">
       <Filter>Classes\scenes\battle</Filter>
     </ClCompile>
+    <ClCompile Include="..\Classes\scenes\battle\EffectsEditorPanel.cpp">
+      <Filter>Classes\scenes\battle</Filter>
+    </ClCompile>
     <ClCompile Include="..\Classes\scenes\battle\GhostTrails.cpp">
       <Filter>Classes\scenes\battle</Filter>
     </ClCompile>
@@ -2600,6 +2582,12 @@
       <Filter>Classes\scenes\battle</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\scenes\battle\LightTuningPanel.cpp">
+      <Filter>Classes\scenes\battle</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\scenes\battle\PauseMenu.cpp">
+      <Filter>Classes\scenes\battle</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\scenes\battle\TileTuningPanel.cpp">
       <Filter>Classes\scenes\battle</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\scenes\editor\EditorContextMenu.cpp">
@@ -2613,12 +2601,6 @@
     </ClCompile>
     <ClCompile Include="..\Classes\scenes\editor\EditorWorkspace.cpp">
       <Filter>Classes\scenes\editor</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\scenes\battle\PauseMenu.cpp">
-      <Filter>Classes\scenes\battle</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\scenes\battle\TileTuningPanel.cpp">
-      <Filter>Classes\scenes\battle</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\scenes\EditorScene.cpp">
       <Filter>Classes\scenes</Filter>
@@ -2953,6 +2935,39 @@
     <ClCompile Include="..\Classes\view\cocos\CocosObjectVisual.cpp">
       <Filter>Classes\view\cocos</Filter>
     </ClCompile>
+    <ClCompile Include="..\Classes\view\cocos\CocosViewFactory.cpp">
+      <Filter>Classes\view\cocos</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\view\cocos\fx\BattleLightLayer.cpp">
+      <Filter>Classes\view\cocos\fx</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\view\cocos\fx\Effects.cpp">
+      <Filter>Classes\view\cocos\fx</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\view\cocos\fx\GradeLayer.cpp">
+      <Filter>Classes\view\cocos\fx</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\view\cocos\fx\GroundShadow.cpp">
+      <Filter>Classes\view\cocos\fx</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\view\cocos\fx\HeightShadowLayer.cpp">
+      <Filter>Classes\view\cocos\fx</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\view\cocos\fx\ParticleLayer.cpp">
+      <Filter>Classes\view\cocos\fx</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\view\cocos\fx\ShadowLayer.cpp">
+      <Filter>Classes\view\cocos\fx</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\view\cocos\fx\ShockwaveLayer.cpp">
+      <Filter>Classes\view\cocos\fx</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\view\cocos\fx\TankLook.cpp">
+      <Filter>Classes\view\cocos\fx</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\view\cocos\fx\TankTilt.cpp">
+      <Filter>Classes\view\cocos\fx</Filter>
+    </ClCompile>
     <ClCompile Include="..\Classes\view\cocos\NodeFactory.cpp">
       <Filter>Classes\view\cocos</Filter>
     </ClCompile>
@@ -2960,9 +2975,6 @@
       <Filter>Classes\view\cocos</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\view\cocos\WallView.cpp">
-      <Filter>Classes\view\cocos</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\view\cocos\CocosViewFactory.cpp">
       <Filter>Classes\view\cocos</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\viewmodel\EditorStyle.cpp">

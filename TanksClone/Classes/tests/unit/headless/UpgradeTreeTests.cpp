@@ -143,6 +143,7 @@
 #include "tests/editor/EditorLibraryTests.h"
 #include "tests/editor/EditorToolsTests.h"
 #include "tests/Showcase.h"
+#include "model/editor/JsonNumberSheet.h"
 #include "tests/TestSelection.h"
 
 namespace game::tests
@@ -150,6 +151,21 @@ namespace game::tests
 void AddUpgradeTreeTests(TestSuite& InSuite)
 {
 	using model::Vec2f;
+
+	InSuite.Add("Effects editor: the numbers of one effect are listed and rewritten in place", [](TestContext& InContext)
+		{
+			std::string Text = R"({ "a": { "count": 3 }, "b": { "frames": "x", "light": { "color": [1, 2], "life": 0.2 }, "particles": [{ "size": [0.5, 1] }] } })";
+			InContext.Expect(model::json_numbers::GetEntries(Text).Size() == 2, "both effects are listed");
+			const auto Numbers = model::json_numbers::Find(Text, "b");
+			InContext.Expect(Numbers.Size() == 5, "only the numbers of the effect asked for");
+			if (Numbers.Size() != 5)
+			{
+				return;
+			}
+			InContext.Expect(Numbers[1].Section == "light" && Numbers[1].Path == "color 2" && Numbers[1].Key == "color", "a number is named by its path");
+			InContext.Expect(Numbers[3].Section == "particles 1" && Numbers[3].Path == "size 1", "list items are their own sections");
+			model::json_numbers::Replace(Text, Numbers[2], 0.75f, false);
+			InContext.Expect(Text.find("\"life\": 0.75 }") != std::string::npos, "only that number changes"); });
 
 	InSuite.Add("Upgrade tree: a moved branch point rewrites only its numbers", [](TestContext& InContext)
 		{

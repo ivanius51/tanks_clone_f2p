@@ -1,0 +1,9 @@
+{
+	"interval_seconds": 1.2,
+	"default_max": 10,
+	"max": {
+		"count": 60, "color": 255, "colors": 255, "delay": 0.3, "scale": 6, "radius_tiles": 6, "width_tiles": 3,
+		"push_tiles": 1, "intensity": 3, "life": 8, "size": 1, "speed": 10, "rise": 8, "height": 2, "gravity": 20,
+		"drag": 8, "bounce": 1, "spread": 180, "grow": 4, "opacity": 1
+	}
+}

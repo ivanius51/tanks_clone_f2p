@@ -86,6 +86,7 @@ namespace configs
 	inline constexpr model::ResourceId TankLook{ "cfg.tank_look" };
 	inline constexpr model::ResourceId DepthLook{ "cfg.depth_look" };
 	inline constexpr model::ResourceId LightEditor{ "cfg.light_editor" };
+	inline constexpr model::ResourceId EffectEditor{ "cfg.effect_editor" };
 	inline constexpr model::ResourceId Effects{ "cfg.effects" };
 	inline constexpr model::ResourceId Weather{ "cfg.weather" };
 	inline constexpr model::ResourceId WallWood{ "cfg.wall_wood" };
@@ -134,11 +135,11 @@ namespace configs
 	inline constexpr model::ResourceId UpgradeTree{ "cfg.upgrade_tree" };
 	inline constexpr model::ResourceId BuffIcons{ "cfg.buff_icons" };
 
-	inline constexpr std::array<model::ResourceId, 62> All = {
+	inline constexpr std::array<model::ResourceId, 63> All = {
 		PlayerTank, Bullet, BonusAmmo, BonusRepair, Upgrades, Achievements, DeathPenalty, TileMerge, RenderLayers, Difficulty, Drops, WallBrick, WallStone, WallWood, WallBase, TankLook, Effects, Input, SideHits, Crate, FuelBarrel, TankWreck, LevelMine, LevelWreck, Music, LevelLegend, Campaign,
 		Buffs, Display, Background, Credits, TankAi, PlayerBot, BotShieldTank, PlayerBotUtility, PlayerBotMove, PlayerBotPickup, EnemyFire, EnemyReflex, PlayerBotTarget, PlayerBotEscape, EnemyMoveMod, EnemyTactics, PlayerBotAbility, PlayerBotWeapon, UtilityCatalog, EditorPalette, Languages,
 		LayoutWidgets, UiMenu, UiHud, UiEditor, UiSplash, Galleries, TankStates,
-		SideHitSparks, TankCorpse, MusicRules, UpgradeTree, BuffIcons, DepthLook, LightEditor
+		SideHitSparks, TankCorpse, MusicRules, UpgradeTree, BuffIcons, DepthLook, LightEditor, EffectEditor
 	};
 }
 

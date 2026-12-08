@@ -32,10 +32,11 @@ public:
 	void update(float InDelta) override;
 
 	/**
-	 * Debug builds: the layout editor (F2). Nodes and the squares where branches start are dragged with the mouse; a
-	 * branch's first node moves the whole line, a later one sets its spacing. Save writes configs/ui/menu.json.
+	 * Debug builds, opened from the widget editor: the same screen with the nodes and the squares where branches start
+	 * dragged by the mouse. A branch's first node moves the whole line, a later one sets its spacing. Save writes
+	 * configs/ui/menu.json; Back returns to the widget editor.
 	 */
-	void SetLayoutEditing(bool bInEditing);
+	static cocos2d::Scene* CreateLayoutEditor();
 
 	CREATE_FUNC(UpgradesScene);
 
@@ -55,6 +56,8 @@ private:
 	void BuildPanel();
 	void AddInput();
 	NodeView CreateNodeView(const std::string& InIcon, const std::string& InNameKey, const cocos2d::Vec2& InPosition);
+	/** A tap on a node or a weapon: focuses it, and confirms what is already focused. */
+	void Click(int InIndex);
 	void Refresh();
 	void RefreshNode(int InIndex);
 	void RefreshTab(int InTab);
@@ -78,7 +81,9 @@ private:
 		int Step = -1;
 	};
 
-	void BuildLayoutEditor(LayoutWidget& InButtons, const cocos2d::Size& InButtonSize);
+	void OpenLayoutEditor();
+	/** To the menu, or from the layout editor back to the widget editor. */
+	void Leave();
 	Handle FindHandle(const cocos2d::Vec2& InPoint) const;
 	void DragHandle(const cocos2d::Vec2& InPoint);
 	void ApplyBranches();
@@ -107,7 +112,13 @@ private:
 	/** The branches as the file has them, to write only what moved. */
 	TArray<model::UpgradeBranch> SavedBranches;
 	bool bEditingLayout = false;
+	/** Back was pressed with unsaved moves: the next one leaves. */
+	bool bDiscardAsked = false;
+	LayoutWidget* PanelButtons = nullptr;
 	Handle Dragged;
+	int Pressed = -1;
+	cocos2d::Vec2 PressPoint;
+	bool bDragging = false;
 	cocos2d::DrawNode* Handles = nullptr;
 	widgets::Button* Save = nullptr;
 	cocos2d::Label* EditMessage = nullptr;

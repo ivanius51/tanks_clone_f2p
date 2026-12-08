@@ -97,24 +97,29 @@ void Play(const std::string_view InEffectId, cocos2d::Node* const InParent, cons
 		return;
 	}
 
-	PlayFrames(*Definition, *InParent, InPosition, InShotDirection, InStyle);
-	if (const model::IConfigNode* const ParticlesNode = Definition->FindChild("particles"))
+	PlayDefinition(*Definition, *InParent, InPosition, InShotDirection, InStyle);
+}
+
+void PlayDefinition(const model::IConfigNode& InDefinition, cocos2d::Node& InParent, const cocos2d::Vec2& InPosition, const cocos2d::Vec2& InShotDirection, const EffectStyle& InStyle)
+{
+	PlayFrames(InDefinition, InParent, InPosition, InShotDirection, InStyle);
+	if (const model::IConfigNode* const ParticlesNode = InDefinition.FindChild("particles"))
 	{
 		ParticleLayer* const Particles = ParticleLayer::GetCurrent();
-		if (Particles && Particles->getParent() == InParent)
+		if (Particles && Particles->getParent() == &InParent)
 		{
 			Particles->Burst(*ParticlesNode, InPosition, InShotDirection);
 		}
 	}
-	if (const model::IConfigNode* const WaveNode = Definition->FindChild("shockwave"))
+	if (const model::IConfigNode* const WaveNode = InDefinition.FindChild("shockwave"))
 	{
 		ShockwaveLayer* const Waves = ShockwaveLayer::GetCurrent();
-		if (Waves && Waves->getParent() == InParent)
+		if (Waves && Waves->getParent() == &InParent)
 		{
 			Waves->Spawn(model::ShockwaveDef::FromNode(*WaveNode), InPosition);
 		}
 	}
-	if (const model::IConfigNode* const LightNode = Definition->FindChild("light"))
+	if (const model::IConfigNode* const LightNode = InDefinition.FindChild("light"))
 	{
 		model::PointLightDef Light = model::PointLightDef::FromNode(*LightNode);
 		Light.RadiusTiles *= InStyle.LightRadius;
@@ -123,7 +128,7 @@ void Play(const std::string_view InEffectId, cocos2d::Node* const InParent, cons
 		{
 			Light.Tint = InStyle.LightColor;
 		}
-		AddFlash(Light, *InParent, InPosition);
+		AddFlash(Light, InParent, InPosition);
 	}
 }
 

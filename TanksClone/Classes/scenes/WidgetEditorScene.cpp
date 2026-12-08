@@ -12,6 +12,7 @@
 #include "model/editor/EditorLibrary.h"
 #include "model/base/ResourceId.h"
 #include "scenes/MenuScene.h"
+#include "scenes/UpgradesScene.h"
 #include "scenes/SceneUtils.h"
 #include "services/UiStyle.h"
 #include "ui/LayoutWidget.h"
@@ -251,6 +252,12 @@ void WidgetEditorScene::ShowList()
 		{ SwitchScene(MenuScene::CreateScene()); });
 	Back->setPosition(Margin + 40.0f, DesignHeight - Margin - ButtonHeight / 2);
 	ListNode->addChild(Back);
+	// The upgrade tree is not a widget file: it is dragged on its own screen.
+	constexpr float TreeWidth = 240.0f;
+	auto* const Tree = widgets::Button::create("Upgrade tree (drag)", cocos2d::Size(TreeWidth, ButtonHeight), []()
+		{ SwitchScene(UpgradesScene::CreateLayoutEditor()); });
+	Tree->setPosition(DesignWidth - Margin - TreeWidth / 2, DesignHeight - Margin - ButtonHeight / 2);
+	ListNode->addChild(Tree);
 	Message = widgets::CreateLabel(Views.IsEmpty() ? "No views in configs/ui/views" : "", 14.0f);
 	Message->setPosition(DesignWidth / 2, Margin);
 	ListNode->addChild(Message);

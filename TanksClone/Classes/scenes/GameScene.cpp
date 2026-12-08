@@ -849,12 +849,42 @@ cocos2d::Scene* GameScene::CreateLightEditorScene(const int InSpawnIndex)
 		return nullptr;
 	}
 	const int Index = std::clamp(InSpawnIndex, 0, Spawns.GetCount() - 1);
-	const model::LightEditorMap Map = Spawns.BuildMap(Index);
+	GameScene* const NewScene = CreateEditorMap(Spawns.Get(Index).Caption, Spawns.GetTileset(), Spawns.BuildMap(Index));
+	if (NewScene)
+	{
+		NewScene->LightPanel.OpenEditor(Spawns, Index);
+	}
+	return NewScene;
+}
+
+cocos2d::Scene* GameScene::CreateEffectsEditorScene(const std::string& InEffect)
+{
+	// bare ground, wide enough for the biggest blast; the tank and the idle spawner stand in the corners
+	constexpr int Side = 11;
+	model::LightEditorMap Map;
+	for (int Row = 0; Row < Side; ++Row)
+	{
+		Map.Rows.PushBack(std::string(Side, '.'));
+	}
+	Map.Rows.Front().back() = model::LightEditorSpawns::EnemySpawnTile;
+	Map.Rows.Back().front() = model::LightEditorSpawns::PlayerTile;
+	GameScene* const NewScene = CreateEditorMap(std::string(), "field", Map);
+	if (NewScene)
+	{
+		constexpr float Middle = Side * TileSize / 2.0f;
+		NewScene->EffectsPanel.Open(*NewScene, *NewScene->World, cocos2d::Vec2(Middle, Middle));
+		NewScene->EffectsPanel.Select(InEffect);
+	}
+	return NewScene;
+}
+
+GameScene* GameScene::CreateEditorMap(const std::string& InName, const std::string& InTileset, const model::LightEditorMap& InMap)
+{
 	LevelData Data;
-	Data.Name = Spawns.Get(Index).Caption;
-	Data.Tileset = Spawns.GetTileset();
-	Data.Rows = Map.Rows;
-	Data.Ground = Map.Ground;
+	Data.Name = InName;
+	Data.Tileset = InTileset;
+	Data.Rows = InMap.Rows;
+	Data.Ground = InMap.Ground;
 	Data.TotalEnemies = 1;
 	Data.MaxAlive = 1;
 	Wave Idle;
@@ -868,7 +898,6 @@ cocos2d::Scene* GameScene::CreateLightEditorScene(const int InSpawnIndex)
 		return nullptr;
 	}
 	NewScene->SetFitMap(true);
-	NewScene->LightPanel.OpenEditor(Spawns, Index);
 	return NewScene;
 }
 

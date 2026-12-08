@@ -8,6 +8,7 @@
 
 namespace game::model
 {
+class IConfigNode;
 struct PointLightDef;
 }
 
@@ -22,6 +23,10 @@ using EffectStyle = model::EffectStyle;
 
 void Play(std::string_view InEffectId, cocos2d::Node* InParent, const cocos2d::Vec2& InPosition, const cocos2d::Vec2& InShotDirection = cocos2d::Vec2::ZERO,
 	const EffectStyle& InStyle = EffectStyle());
+
+/** Plays an effect as InDefinition describes it, whatever the config file says: the effects editor previews its edits. */
+void PlayDefinition(const model::IConfigNode& InDefinition, cocos2d::Node& InParent, const cocos2d::Vec2& InPosition,
+	const cocos2d::Vec2& InShotDirection = cocos2d::Vec2::ZERO, const EffectStyle& InStyle = EffectStyle());
 
 /** Lights the tanks, ground and walls around a point of InParent for a moment (the effect's "light" node). */
 void AddFlash(const model::PointLightDef& InDef, cocos2d::Node& InParent, const cocos2d::Vec2& InPosition);

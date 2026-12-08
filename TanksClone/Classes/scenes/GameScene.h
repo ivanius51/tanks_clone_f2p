@@ -25,6 +25,7 @@
 #include "scenes/battle/BattleDirector.h"
 #include "scenes/battle/GhostTrails.h"
 #include "scenes/battle/LevelScenery.h"
+#include "scenes/battle/EffectsEditorPanel.h"
 #include "scenes/battle/LightTuningPanel.h"
 #include "scenes/battle/PauseMenu.h"
 #include "scenes/battle/TileTuningPanel.h"
@@ -59,6 +60,8 @@ public:
 
 	/** The lighting editor: a 3x3 map with the chosen object in the middle and the light panels always shown. */
 	static cocos2d::Scene* CreateLightEditorScene(int InSpawnIndex);
+	/** The effects editor on a plain map; InEffect picks the one shown first. */
+	static cocos2d::Scene* CreateEffectsEditorScene(const std::string& InEffect = std::string());
 
 	static cocos2d::Scene* CreateForTest(const LevelData& InLevel, bool bInWithBot = true);
 
@@ -159,6 +162,9 @@ private:
 	PauseMenu Pause;
 	TileTuningPanel TilePanel;
 	LightTuningPanel LightPanel;
+	EffectsEditorPanel EffectsPanel;
+	/** A quiet level for a debug editor: no enemy ever comes. */
+	static GameScene* CreateEditorMap(const std::string& InName, const std::string& InTileset, const model::LightEditorMap& InMap);
 	AiDebugOverlay AiDebug;
 	GhostTrails Ghosts;
 	LevelData Level;

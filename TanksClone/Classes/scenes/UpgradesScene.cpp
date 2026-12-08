@@ -18,6 +18,7 @@
 #include "model/base/NodeNavigator.h"
 #include "scenes/MenuScene.h"
 #include "scenes/SceneUtils.h"
+#include "scenes/WidgetEditorScene.h"
 #include "services/AudioManager.h"
 #include "services/ConfigRefs.h"
 #include "services/ProfileManager.h"
@@ -41,6 +42,8 @@ namespace
 	constexpr int CircleSegments = 40;
 	constexpr uint8_t LockedOpacity = 110;
 	constexpr float DashLength = 8.0f;
+	/** The mouse moves this far before a press becomes a drag. */
+	constexpr float DragStart = 6.0f;
 	constexpr float DashGap = 6.0f;
 	constexpr float LockBodyWidth = 14.0f;
 	constexpr float LockBodyHeight = 10.0f;
@@ -115,11 +118,6 @@ namespace
 		const model::Color& Color = Layout().NodeReady;
 		InNode->drawCircle(Center + cocos2d::Vec2(0.0f, Half.y), LockShackleRadius, 0.0f, CircleSegments, false, ToFill(Color));
 		InNode->drawSolidRect(Center - Half, Center + Half, ToFill(Color));
-	}
-
-	void BackToMenu()
-	{
-		SwitchScene(MenuScene::CreateScene());
 	}
 }
 
@@ -284,14 +282,11 @@ void UpgradesScene::BuildPanel()
 
 	const cocos2d::Size ButtonSize = widgets::ScaleUi(cocos2d::Size(Layout().ButtonWidth, Layout().ButtonHeight));
 	Buy = widgets::Button::create(Text("UPGRADE_BUY"), ButtonSize, [this]() { Confirm(); });
-	auto Back = widgets::Button::create(Text("MENU_BACK"), ButtonSize, []() { BackToMenu(); });
+	auto Back = widgets::Button::create(Text("MENU_BACK"), ButtonSize, [this]() { Leave(); });
 	LayoutWidget* const Buttons = Panel->FindWidget("buttons");
 	Buttons->AppendNode(Buy);
 	Buttons->AppendNode(Back);
-	if constexpr (bHasDebugTools)
-	{
-		BuildLayoutEditor(*Buttons, ButtonSize);
-	}
+	PanelButtons = Buttons;
 }
 
 void UpgradesScene::AddInput()
@@ -319,65 +314,62 @@ void UpgradesScene::AddInput()
 				break;
 		}
 	});
-	widgets::AddBackKeyHandler(this, []() { BackToMenu(); });
+	widgets::AddBackKeyHandler(this, [this]() { Leave(); });
 
 	auto Touch = cocos2d::EventListenerTouchOneByOne::create();
 	Touch->onTouchBegan = [this](cocos2d::Touch* const InTouch, cocos2d::Event*)
 	{
-		if (bEditingLayout)
+		const cocos2d::Vec2 Point = convertToNodeSpace(InTouch->getLocation());
+		const int Index = FindNodeAt(Point);
+		if (!bEditingLayout)
 		{
-			Dragged = FindHandle(convertToNodeSpace(InTouch->getLocation()));
-			if (Dragged.Branch < 0)
-			{
-				return false;
-			}
-			const std::string Branch(Branches[Dragged.Branch].Id.View());
-			if (IsWeaponBranch(Branch) && Branch != SelectedWeapon)
-			{
-				SelectedWeapon = Branch;
-				ApplyBranches();
-			}
-			return true;
+			Click(Index);
+			return Index >= 0;
 		}
-		const int Index = FindNodeAt(convertToNodeSpace(InTouch->getLocation()));
-		if (Index < 0)
-		{
-			return false;
-		}
-		if (Index == Focused)
-		{
-			Confirm();
-		}
-		else
-		{
-			SetFocus(Index);
-			if (IsTab(Index))
-			{
-				SetWeaponsOpen(false);
-			}
-		}
-		return true;
+		// the layout editor: a drag moves what was pressed, a press without one clicks it as in the shop
+		Dragged = FindHandle(Point);
+		Pressed = Index;
+		PressPoint = Point;
+		bDragging = false;
+		return Index >= 0 || Dragged.Branch >= 0;
 	};
 	Touch->onTouchMoved = [this](cocos2d::Touch* const InTouch, cocos2d::Event*)
 	{
 		if (bEditingLayout)
 		{
-			DragHandle(convertToNodeSpace(InTouch->getLocation()));
+			const cocos2d::Vec2 Point = convertToNodeSpace(InTouch->getLocation());
+			bDragging = bDragging || Point.distance(PressPoint) > DragStart;
+			if (bDragging)
+			{
+				DragHandle(Point);
+			}
+		}
+	};
+	Touch->onTouchEnded = [this](cocos2d::Touch*, cocos2d::Event*)
+	{
+		if (bEditingLayout && !bDragging)
+		{
+			Click(Pressed);
 		}
 	};
 	getEventDispatcher()->addEventListenerWithSceneGraphPriority(Touch, this);
+}
 
-	if constexpr (bHasDebugTools)
+void UpgradesScene::Click(const int InIndex)
+{
+	if (InIndex < 0)
 	{
-		auto Keys = cocos2d::EventListenerKeyboard::create();
-		Keys->onKeyPressed = [this](const cocos2d::EventKeyboard::KeyCode InKey, cocos2d::Event*)
-		{
-			if (InKey == cocos2d::EventKeyboard::KeyCode::KEY_F2)
-			{
-				SetLayoutEditing(!bEditingLayout);
-			}
-		};
-		getEventDispatcher()->addEventListenerWithSceneGraphPriority(Keys, this);
+		return;
+	}
+	if (InIndex == Focused)
+	{
+		Confirm();
+		return;
+	}
+	SetFocus(InIndex);
+	if (IsTab(InIndex))
+	{
+		SetWeaponsOpen(false);
 	}
 }
 
@@ -591,7 +583,8 @@ void UpgradesScene::Confirm()
 		}
 		return;
 	}
-	if (Focused < 0 || Focused >= Tree.GetNodeCount() || !Shop().Buy(Upgrades[Focused]->Id.View()))
+	// the layout editor buys nothing
+	if (bEditingLayout || Focused < 0 || Focused >= Tree.GetNodeCount() || !Shop().Buy(Upgrades[Focused]->Id.View()))
 	{
 		return;
 	}
@@ -655,36 +648,52 @@ int UpgradesScene::FindNodeAt(const cocos2d::Vec2& InPoint) const
 	return -1;
 }
 
-void UpgradesScene::BuildLayoutEditor(LayoutWidget& InButtons, const cocos2d::Size& InButtonSize)
+cocos2d::Scene* UpgradesScene::CreateLayoutEditor()
 {
+	UpgradesScene* const Editor = UpgradesScene::create();
+	if (Editor)
+	{
+		Editor->OpenLayoutEditor();
+	}
+	return Editor;
+}
+
+void UpgradesScene::OpenLayoutEditor()
+{
+	bEditingLayout = true;
 	// A debug tool: its texts are not translated.
-	InButtons.AppendNode(widgets::Button::create("Edit layout (F2)", InButtonSize, [this]() { SetLayoutEditing(!bEditingLayout); }));
-	Save = widgets::Button::create("Save layout", InButtonSize, [this]() { SaveLayout(); });
-	Save->setVisible(false);
-	InButtons.AppendNode(Save);
+	Buy->setVisible(false);
+	PanelButtons->AppendNode(widgets::Button::create("Save layout", widgets::ScaleUi(cocos2d::Size(Layout().ButtonWidth, Layout().ButtonHeight)), [this]() { SaveLayout(); }));
 	Handles = cocos2d::DrawNode::create();
 	addChild(Handles, 5);
-	EditMessage = cocos2d::Label::createWithSystemFont("", "Arial", 18);
+	EditMessage = cocos2d::Label::createWithSystemFont("Click works as in the shop. Drag moves a node, a square or an open weapon.", "Arial", 18);
 	// above the control hints bar
 	EditMessage->setPosition(DesignWidth / 3, 76.0f);
 	addChild(EditMessage, 5);
+	ApplyBranches();
 }
 
-void UpgradesScene::SetLayoutEditing(const bool bInEditing)
+void UpgradesScene::Leave()
 {
-	if (!Handles)
+	if (!bEditingLayout)
 	{
+		SwitchScene(MenuScene::CreateScene());
 		return;
 	}
-	bEditingLayout = bInEditing;
-	Dragged = Handle();
-	Save->setVisible(bEditingLayout);
-	EditMessage->setString(bEditingLayout ? "Drag a node or a square. The first node moves its line, a later one the spacing." : "");
-	if (bWeaponsOpen)
+	bool bMoved = false;
+	for (std::size_t Index = 0; Index < Branches.Size(); ++Index)
 	{
-		SetWeaponsOpen(false);
+		const model::UpgradeBranch& Now = Branches[Index];
+		const model::UpgradeBranch& Before = SavedBranches[Index];
+		bMoved = bMoved || !(Now.Origin == Before.Origin) || !(Now.Anchor == Before.Anchor) || !(Now.Step == Before.Step);
 	}
-	ApplyBranches();
+	if (bMoved && !bDiscardAsked)
+	{
+		bDiscardAsked = true;
+		EditMessage->setString("Not saved. Press Back again to discard the moves.");
+		return;
+	}
+	SwitchScene(WidgetEditorScene::CreateScene());
 }
 
 UpgradesScene::Handle UpgradesScene::FindHandle(const cocos2d::Vec2& InPoint) const
@@ -710,7 +719,8 @@ UpgradesScene::Handle UpgradesScene::FindHandle(const cocos2d::Vec2& InPoint) co
 	}
 	for (int Index = 0; Index < static_cast<int>(Branches.Size()); ++Index)
 	{
-		if (!Branches[Index].bFromParent && InPoint.distance(ToCocos(Branches[Index].Origin)) <= Radius)
+		const bool bHiddenTab = !bWeaponsOpen && IsWeaponBranch(std::string(Branches[Index].Id.View()));
+		if (!Branches[Index].bFromParent && !bHiddenTab && InPoint.distance(ToCocos(Branches[Index].Origin)) <= Radius)
 		{
 			return { Index, -1 };
 		}
@@ -724,6 +734,7 @@ void UpgradesScene::DragHandle(const cocos2d::Vec2& InPoint)
 	{
 		return;
 	}
+	bDiscardAsked = false;
 	model::UpgradeBranch& Branch = Branches[Dragged.Branch];
 	const model::Vec2f Point(std::round(InPoint.x), std::round(InPoint.y));
 	if (Dragged.Step < 0)
@@ -762,9 +773,8 @@ void UpgradesScene::ApplyBranches()
 		}
 		cocos2d::Node* const Root = Tabs[Tab].Root;
 		Root->stopAllActions();
-		// while editing every tab stands at its place: it is the start of its weapon's branch
-		Root->setPosition(bEditingLayout ? TabHomes[Tab] : GetTabTarget(Tab));
-		Root->setScale(bEditingLayout || WeaponTabs[Tab].Branch == SelectedWeapon ? 1.0f : 0.0f);
+		Root->setPosition(GetTabTarget(Tab));
+		Root->setScale(bWeaponsOpen || WeaponTabs[Tab].Branch == SelectedWeapon ? 1.0f : 0.0f);
 	}
 	Refresh();
 }

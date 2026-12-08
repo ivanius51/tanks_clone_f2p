@@ -338,6 +338,8 @@ void MenuScene::ShowDebugMenu()
 			{ ShowGalleries(); } },
 		{ "widget_editor", []()
 			{ SwitchScene(WidgetEditorScene::CreateScene()); } },
+		{ "effects_editor", []()
+			{ SwitchScene(GameScene::CreateEffectsEditorScene()); } },
 		{ "light_editor", []()
 			{ SwitchScene(GameScene::CreateLightEditorScene(0)); } },
 		{ "back", []()
