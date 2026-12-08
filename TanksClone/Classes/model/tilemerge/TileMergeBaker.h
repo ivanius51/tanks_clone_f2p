@@ -67,6 +67,9 @@ private:
 	Rgb Brick(float InU, float InV, float InX, float InY, float InEdge) const;
 	Rgb Stone(float InU, float InV, float InX, float InY) const;
 	Rgb Wood(float InU, float InV) const;
+	Rgb WoodSide(float InU, float InV) const;
+	/** The front face InBelow texture units under the wall's top edge. */
+	Rgb FillSide(MergeMaterial InMaterial, float InX, float InY, float InBelow, float InEdge) const;
 	Rgb Water(float InX, float InY) const;
 	Rgb Forest(float InX, float InY) const;
 	Rgb Dirt(float InX, float InY) const;

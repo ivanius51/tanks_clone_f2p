@@ -18,13 +18,11 @@ constexpr float JitterRange = 0.9f;
 constexpr float CrownSize = 0.2f;
 constexpr int FaceSearchSteps = 5;
 constexpr float LipEnd = 0.06f;
-constexpr float LipShade = 1.35f;
-constexpr float CreaseEnd = 0.14f;
-constexpr float CreaseShade = 0.36f;
-constexpr float FaceTopShade = 0.66f;
-constexpr float FaceBottomShade = 0.46f;
+constexpr float LipShade = 1.2f;
+constexpr float FaceTopShade = 0.7f;
+constexpr float FaceBottomShade = 0.48f;
 constexpr float FaceFootStart = 0.9f;
-constexpr float FaceFootShade = 0.24f;
+constexpr float FaceFootShade = 0.26f;
 constexpr float WallTopShade = 1.1f;
 constexpr int ShadowTaps = 20;
 constexpr float EdgeLightPixels = 2.0f;
@@ -34,9 +32,8 @@ constexpr float RimDepth = 0.1f;
 constexpr float PlasterEdgeWeight = 0.5f;
 constexpr float PlasterNoiseWeight = 0.62f;
 constexpr float PlasterReach = 0.55f;
-constexpr float PlankLength = 56.0f;
-constexpr float PlankHeight = 16.0f;
-constexpr float PlankRadius = 5.0f;
+constexpr float LogWidth = 16.0f;
+constexpr float CourseHeight = 16.0f;
 constexpr float BrickWidth = 32.0f;
 constexpr float BrickHeight = 16.0f;
 
@@ -159,43 +156,39 @@ TileMergeBaker::Rgb TileMergeBaker::Stone(const float InU, const float InV, cons
 	return { Pebble.R + Grain, Pebble.G + Grain, Pebble.B + Grain };
 }
 
+// A palisade: round log ends on the top, the same logs standing on the front, column for column.
 TileMergeBaker::Rgb TileMergeBaker::Wood(const float InU, const float InV) const
 {
-	const int Row = FloorToInt(InV / PlankHeight);
-	const float InRow = InV - static_cast<float>(Row) * PlankHeight;
-	const float Offset = Hash(Row, 3) * PlankLength;
-	const int Index = FloorToInt((InU + Offset) / PlankLength);
-	const float InPlank = InU + Offset - static_cast<float>(Index) * PlankLength;
-	const float GapStart = 1.0f + Hash(Index, Row) * 3.0f;
-	const float GapEnd = 1.0f + Hash(Row, Index + 9) * 3.0f;
-	const float CenterX = std::clamp(InPlank, GapStart + PlankRadius, PlankLength - GapEnd - PlankRadius);
-	const float CenterY = std::clamp(InRow, 1.0f + PlankRadius, PlankHeight - 1.0f - PlankRadius);
-	if (std::hypot(InPlank - CenterX, InRow - CenterY) > PlankRadius)
+	const int Column = FloorToInt(InU / LogWidth);
+	const float Across = InU - static_cast<float>(Column) * LogWidth - LogWidth * 0.5f;
+	const float Down = InV - std::floor(InV / LogWidth) * LogWidth - LogWidth * 0.5f;
+	const float Tone = 0.82f + Hash(Column, 50) * 0.36f;
+	const float Distance = std::hypot(Across, Down);
+	if (Distance > 8.2f)
 	{
-		return { 82.0f, 48.0f, 24.0f };
+		return { 58.0f, 36.0f, 20.0f };
 	}
-	const float Tone = 0.8f + Hash(Index, Row + 50) * 0.4f;
-	const float Grain = std::sin(InRow * 0.95f + Noise(InU * 0.03f + static_cast<float>(Row) * 7.0f, InV * 0.2f) * 7.0f) * 0.5f + 0.5f;
-	float Shade = Tone * (0.9f + 0.12f * Grain);
-	if (InRow < 3.5f)
+	if (Distance > 6.4f)
 	{
-		Shade *= 1.14f;
+		return { 112.0f * Tone, 70.0f * Tone, 36.0f * Tone };
 	}
-	if (InRow > 12.5f)
+	const float Ring = Distance / 2.3f + Noise(InU * 0.2f, InV * 0.2f) * 0.3f;
+	const float Light = Tone * (Ring - std::floor(Ring) < 0.3f ? 0.8f : 1.0f);
+	return { 196.0f * Light, 140.0f * Light, 80.0f * Light };
+}
+
+TileMergeBaker::Rgb TileMergeBaker::WoodSide(const float InU, const float InV) const
+{
+	const int Column = FloorToInt(InU / LogWidth);
+	const float Across = InU - static_cast<float>(Column) * LogWidth - LogWidth * 0.5f;
+	if (std::fabs(Across) > 7.2f)
 	{
-		Shade *= 0.86f;
+		return { 52.0f, 32.0f, 18.0f };
 	}
-	const float KnotChance = Hash(Index, Row + 90);
-	const float KnotDistance = std::hypot((InPlank - (20.0f + Hash(Index, Row + 7) * 20.0f)) * 0.5f, InRow - 8.0f);
-	if (KnotChance > 0.7f && KnotDistance < 3.0f)
-	{
-		Shade *= 0.62f;
-	}
-	else if (KnotChance > 0.7f && KnotDistance < 4.6f)
-	{
-		Shade *= 0.8f;
-	}
-	return { 172.0f * Shade, 104.0f * Shade, 50.0f * Shade };
+	const float Round = std::sqrt(std::max(1.0f - Across * Across / 64.0f, 0.0f));
+	const float Streak = (Noise(InU * 0.7f, InV * 0.06f) - 0.5f) * 40.0f;
+	const float Light = (0.82f + Hash(Column, 50) * 0.36f) * (0.55f + 0.6f * Round);
+	return { (150.0f + Streak) * Light, (94.0f + Streak) * Light, (48.0f + Streak) * Light };
 }
 
 TileMergeBaker::Rgb TileMergeBaker::Water(const float InX, const float InY) const
@@ -284,6 +277,19 @@ TileMergeBaker::Rgb TileMergeBaker::Road(const float InX, const float InY, const
 		return { 214.0f + Grain, 214.0f + Grain, 208.0f + Grain };
 	}
 	return { Base, Base + 1.0f, Base + 2.0f };
+}
+
+// The side continues the top over the edge: same columns, and its first course is the course that ends at the lip.
+TileMergeBaker::Rgb TileMergeBaker::FillSide(const MergeMaterial InMaterial, const float InX, const float InY, const float InBelow, const float InEdge) const
+{
+	const float Lip = InY * TextureUnits - InBelow;
+	const float V = (std::floor((Lip + CourseHeight * 0.5f) / CourseHeight) - 1.0f) * CourseHeight + InBelow;
+	switch (InMaterial)
+	{
+	case MergeMaterial::Brick: return Brick(InX * TextureUnits, V, InX, (V + CourseHeight) / TextureUnits, InEdge);
+	case MergeMaterial::Wood: return WoodSide(InX * TextureUnits, V);
+	default: return Fill(InMaterial, InX, V / TextureUnits, InEdge);
+	}
 }
 
 TileMergeBaker::Rgb TileMergeBaker::Fill(const MergeMaterial InMaterial, const float InX, const float InY, const float InEdge) const
@@ -379,8 +385,7 @@ void TileMergeBaker::BakeWith(const TSampler& InField, const MergeChunk& InChunk
 				const float Position = FacePosition(InField, MapX, MapY);
 				if (Position >= LipEnd)
 				{
-					// the side has its own courses, laid by the height down the wall
-					Color = Fill(Sample.Material, TileX, Position * Settings.GetSideFacePx() / TextureUnits, 0.0f);
+					Color = FillSide(Sample.Material, TileX, TileY, Position * Settings.GetSideFacePx(), Edge);
 				}
 				const float Lit = Position >= 0.0f ? FaceShade(Position) : (Settings.IsSideView() ? WallTopShade : 1.0f);
 				const float Face = Lit * EdgeLightShade(InField, MapX, MapY);
@@ -459,20 +464,16 @@ float TileMergeBaker::FacePosition(const TSampler& InField, const float InX, con
 	return Clamp01(1.0f - (Near + Far) * 0.5f / Face);
 }
 
-// A lit lip, the shadow right under it, an evenly shaded side and a dark line where it meets the ground.
+// A lit lip, an evenly shaded side and a dark line where it meets the ground.
 float TileMergeBaker::FaceShade(const float InPosition)
 {
 	if (InPosition < LipEnd)
 	{
 		return LipShade;
 	}
-	if (InPosition < CreaseEnd)
-	{
-		return CreaseShade;
-	}
 	if (InPosition < FaceFootStart)
 	{
-		return FaceTopShade + (FaceBottomShade - FaceTopShade) * (InPosition - CreaseEnd) / (FaceFootStart - CreaseEnd);
+		return FaceTopShade + (FaceBottomShade - FaceTopShade) * (InPosition - LipEnd) / (FaceFootStart - LipEnd);
 	}
 	return FaceFootShade;
 }

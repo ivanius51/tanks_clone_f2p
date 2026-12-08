@@ -53,7 +53,7 @@ void Wall::Configure(const model::JsonValue::Object& InData)
 	BlastDamage = DataConverter::GetInt(InData, "blast_damage", 0);
 	View.Look.DebrisSeconds = DataConverter::GetFloat(InData, "debris_seconds", View.Look.DebrisSeconds);
 	bBreakBlast = DataConverter::GetBool(InData, "break_blast", bBreakBlast);
-	View.Look.SideTexture = GetArtStyleDef(GameContext::Get<ProfileManager>().Get().ArtStyle).bWallSides ? DataConverter::GetString(InData, "side_texture", "") : std::string();
+	View.Look.bSideFace = DataConverter::GetBool(InData, "side_face", false) && GetArtStyleDef(GameContext::Get<ProfileManager>().Get().ArtStyle).bWallSides;
 	View.Look.EdgeBleedOpacity = DataConverter::GetFloat(InData, "edge_bleed_opacity", View.Look.EdgeBleedOpacity);
 	View.Look.DebrisDistance = DataConverter::GetFloat(InData, "debris_distance_tiles", 0.4f) * TileSize;
 	View.Look.DebrisLingerSeconds = DataConverter::GetFloat(InData, "debris_linger_seconds", 0.35f);
@@ -297,7 +297,7 @@ Wall* Wall::FindNeighbour(const float InRows) const
 
 std::uint32_t Wall::FindOpenBelow() const
 {
-	if (MergeView || View.Look.SideTexture.empty() || !GetVisual())
+	if (MergeView || !View.Look.bSideFace || !GetVisual())
 	{
 		return 0;
 	}

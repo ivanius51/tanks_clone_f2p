@@ -1,0 +1,2 @@
+Wall fronts continue the top over the edge (same columns, same course). Wood is a log palisade.
+Pixel art is flat again. Sprite walls darken their own picture for the front.

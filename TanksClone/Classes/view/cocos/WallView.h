@@ -1,7 +1,6 @@
 #pragma once
 
 #include <cstdint>
-#include <string>
 
 #include "cocos2d.h"
 
@@ -21,8 +20,8 @@ struct WallLook
 	float DebrisForwardShare = 0.0f;
 	float BigPieceChance = 0.0f;
 	float BigPieceStaySeconds = 0.0f;
-	/** The picture of the front face; empty for walls without one. */
-	std::string SideTexture;
+	/** Shows a front face where nothing stands below. */
+	bool bSideFace = false;
 };
 
 class WallView

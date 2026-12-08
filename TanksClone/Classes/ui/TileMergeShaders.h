@@ -145,6 +145,10 @@ bool isFloor(int m)
 )GLSL";
 
 inline constexpr const char* TileMergeGlslMaterials = R"GLSL(
+// Set while a wall's front face is painted: the side of a log differs from its end, and plaster keeps its place.
+float g_onFace = 0.0;
+float g_faceLift = 0.0;
+
 vec3 brick(float u, float v, float x, float y, float edge)
 {
 	float row = floor(v / 16.0);
@@ -168,6 +172,7 @@ vec3 brick(float u, float v, float x, float y, float edge)
 		color = vec3((150.0 * tone + grain) * light, (72.0 * tone + grain * 0.5) * light, (50.0 * tone + grain * 0.4) * light);
 	}
 	float plaster = u_params2.y;
+	y += g_faceLift;
 	float patchValue = noise(vec2(x * 1.5 + 5.0, y * 1.5 + 2.0)) * 0.62 + edge * 0.5 + (noise(vec2(x, y) * 8.0) - 0.5) * 0.12;
 	float limit = 1.0 - plaster * 0.55;
 	if (patchValue <= limit)
@@ -217,43 +222,34 @@ vec3 stone(float u, float v, float x, float y)
 	return stoneColor + grain;
 }
 
+// A palisade: round log ends on the top, the same logs standing on the front, column for column.
 vec3 wood(float u, float v)
 {
-	float row = floor(v / 16.0);
-	float inRow = v - row * 16.0;
-	float offset = hash(vec2(row, 3.0)) * 56.0;
-	float index = floor((u + offset) / 56.0);
-	float inPlank = u + offset - index * 56.0;
-	float gapStart = 1.0 + hash(vec2(index, row)) * 3.0;
-	float gapEnd = 1.0 + hash(vec2(row, index + 9.0)) * 3.0;
-	float centerX = clamp(inPlank, gapStart + 5.0, 56.0 - gapEnd - 5.0);
-	float centerY = clamp(inRow, 6.0, 10.0);
-	if (length(vec2(inPlank - centerX, inRow - centerY)) > 5.0)
+	float column = floor(u / 16.0);
+	float across = u - column * 16.0 - 8.0;
+	float tone = 0.82 + hash(vec2(column, 50.0)) * 0.36;
+	if (g_onFace > 0.5)
 	{
-		return vec3(82.0, 48.0, 24.0);
+		if (abs(across) > 7.2)
+		{
+			return vec3(52.0, 32.0, 18.0);
+		}
+		float round_ = sqrt(max(1.0 - across * across / 64.0, 0.0));
+		float streak = (noise(vec2(u * 0.7, v * 0.06)) - 0.5) * 40.0;
+		return (vec3(150.0, 94.0, 48.0) + streak) * tone * (0.55 + 0.6 * round_);
 	}
-	float tone = 0.8 + hash(vec2(index, row + 50.0)) * 0.4;
-	float grain = sin(inRow * 0.95 + noise(vec2(u * 0.03 + row * 7.0, v * 0.2)) * 7.0) * 0.5 + 0.5;
-	float shade = tone * (0.9 + 0.12 * grain);
-	if (inRow < 3.5)
+	float down = mod(v, 16.0) - 8.0;
+	float dist = length(vec2(across, down));
+	if (dist > 8.2)
 	{
-		shade *= 1.14;
+		return vec3(58.0, 36.0, 20.0);
 	}
-	if (inRow > 12.5)
+	if (dist > 6.4)
 	{
-		shade *= 0.86;
+		return vec3(112.0, 70.0, 36.0) * tone;
 	}
-	float knotChance = hash(vec2(index, row + 90.0));
-	float knotDistance = length(vec2((inPlank - (20.0 + hash(vec2(index, row + 7.0)) * 20.0)) * 0.5, inRow - 8.0));
-	if (knotChance > 0.7 && knotDistance < 3.0)
-	{
-		shade *= 0.62;
-	}
-	else if (knotChance > 0.7 && knotDistance < 4.6)
-	{
-		shade *= 0.8;
-	}
-	return vec3(172.0, 104.0, 50.0) * shade;
+	float ring = fract(dist / 2.3 + noise(vec2(u, v) * 0.2) * 0.3) < 0.3 ? 0.8 : 1.0;
+	return vec3(196.0, 140.0, 80.0) * tone * ring;
 }
 
 vec3 water(float x, float y)
@@ -428,22 +424,18 @@ float facePosition(vec2 p)
 	return clamp(1.0 - (nearEnd + farEnd) * 0.5 / face, 0.0, 1.0);
 }
 
-// A lit lip, the shadow right under it, an evenly shaded side and a dark line where it meets the ground.
+// A lit lip, an evenly shaded side and a dark line where it meets the ground.
 float faceShade(float position)
 {
 	if (position < 0.06)
 	{
-		return 1.35;
-	}
-	if (position < 0.14)
-	{
-		return 0.36;
+		return 1.2;
 	}
 	if (position < 0.9)
 	{
-		return 0.66 - 0.2 * (position - 0.14) / 0.76;
+		return 0.7 - 0.22 * (position - 0.06) / 0.84;
 	}
-	return 0.24;
+	return 0.26;
 }
 
 void main()
@@ -582,8 +574,15 @@ void main()
 #ifndef CANOPY
 	if (side >= 0.06)
 	{
-		// the side has its own courses, laid by the height down the wall
-		color = fillMaterial(material, tile.x, side * u_params2.x * u_patternScale / TU, 0.0);
+		// The side continues the top over the edge: same columns, and its first course is the course that ends at the lip.
+		float below = side * u_params2.x * u_patternScale; // in texture units
+		float lip = tile.y * TU - below;
+		float course = (floor((lip + 8.0) / 16.0) - 1.0) * 16.0;
+		g_onFace = 1.0;
+		g_faceLift = 16.0 / TU;
+		color = fillMaterial(material, tile.x, (course + below) / TU, edge);
+		g_onFace = 0.0;
+		g_faceLift = 0.0;
 	}
 #endif
 	if (side >= 0.0)

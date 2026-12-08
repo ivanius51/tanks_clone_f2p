@@ -18,6 +18,7 @@ namespace
 	// The same height whatever size the break cells are.
 	constexpr float SideShare = 0.25f;
 	const cocos2d::Color3B DamagedCellColor(170, 160, 150);
+	const cocos2d::Color3B SideColor(130, 122, 118);
 }
 
 void WallView::Bind(cocos2d::Node* const InNode)
@@ -125,16 +126,15 @@ void WallView::Draw(const model::CellGrid& InMask, const bool bInMerged, const T
 
 void WallView::DrawSides(const model::CellGrid& InMask, const std::uint32_t InOpenBelow)
 {
-	if (Look.SideTexture.empty() || !cocos2d::FileUtils::getInstance()->isFileExist(Look.SideTexture))
+	if (!Look.bSideFace)
 	{
 		return;
 	}
-	cocos2d::Texture2D* const Texture = cocos2d::Director::getInstance()->getTextureCache()->addImage(Look.SideTexture);
 	auto* const Block = static_cast<cocos2d::Sprite*>(Bound);
-	const cocos2d::Size Size = Block->getTextureRect().size;
+	const cocos2d::Rect Frame = Block->getTextureRect();
+	const cocos2d::Size Size = Frame.size;
 	const int Side = InMask.GetCellsPerSide();
 	const cocos2d::Size Cell(Size.width / Side, Size.height / Side);
-	const cocos2d::Size Face = Texture->getContentSize();
 	for (int Column = 0; Column < Side; ++Column)
 	{
 		for (int Row = 0; Row < Side; ++Row)
@@ -144,7 +144,6 @@ void WallView::DrawSides(const model::CellGrid& InMask, const std::uint32_t InOp
 			{
 				continue;
 			}
-			cocos2d::Sprite* const Piece = cocos2d::Sprite::createWithTexture(Texture, cocos2d::Rect(Column * Face.width / Side, 0.0f, Face.width / Side, Face.height));
 			// never taller than what still stands above this edge
 			int Standing = 1;
 			while (Row + Standing < Side && InMask.GetCellHealth(Column, Row + Standing) > 0)
@@ -152,8 +151,12 @@ void WallView::DrawSides(const model::CellGrid& InMask, const std::uint32_t InOp
 				++Standing;
 			}
 			const float Height = std::min(Size.height * SideShare, Standing * Cell.height);
+			// The same pixels it covers (a texture rect runs downwards from the top), so the columns line up exactly.
+			const cocos2d::Rect Part(Frame.origin.x + Column * Cell.width, Frame.origin.y + Size.height - Row * Cell.height - Height, Cell.width, Height);
+			cocos2d::Sprite* const Piece = cocos2d::Sprite::createWithTexture(Block->getTexture(), Part);
+			Piece->setColor(SideColor);
 			Piece->setPosition((Column + 0.5f) * Cell.width, Row * Cell.height + Height * 0.5f);
-			Piece->setScale((Cell.width + 1.0f) / (Face.width / Side), Height / Face.height);
+			Piece->setScaleX((Cell.width + 1.0f) / Cell.width);
 			Block->addChild(Piece, SideZ, SideTag);
 		}
 	}

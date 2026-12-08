@@ -3,7 +3,7 @@
 	"merge": "stone",
 	"node_type": "Sprite",
 	"texture_path": "wall_stone",
-	"side_texture": "textures/walls/wall_stone_side.png",
+	"side_face": true,
 	"layer": "walls",
 	"size_tiles": 1.0,
 	"destroyable": false,
