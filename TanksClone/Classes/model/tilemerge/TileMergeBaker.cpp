@@ -11,6 +11,7 @@ namespace game::model
 namespace
 {
 constexpr float TextureUnits = 64.0f;
+constexpr float RebarSpacing = 32.0f;
 constexpr float EdgeBand = 0.35f;
 constexpr float SoftEdge = 0.03f;
 constexpr float JitterRange = 0.9f;
@@ -33,15 +34,11 @@ constexpr float RimDepth = 0.1f;
 constexpr float PlasterEdgeWeight = 0.5f;
 constexpr float PlasterNoiseWeight = 0.62f;
 constexpr float PlasterReach = 0.55f;
-constexpr float CrackWidth = 0.012f;
-constexpr float RustReach = 0.22f;
 constexpr float PlankLength = 56.0f;
 constexpr float PlankHeight = 16.0f;
 constexpr float PlankRadius = 5.0f;
 constexpr float BrickWidth = 32.0f;
 constexpr float BrickHeight = 16.0f;
-constexpr float SlabWidth = 64.0f;
-constexpr float SlabHeight = 32.0f;
 
 float Smooth(const float InT)
 {
@@ -126,37 +123,40 @@ TileMergeBaker::Rgb TileMergeBaker::Brick(const float InU, const float InV, cons
 	return { (206.0f + Speck) * Rim, (190.0f + Speck) * Rim, (168.0f + Speck) * Rim };
 }
 
-TileMergeBaker::Rgb TileMergeBaker::Stone(const float InU, const float InV, const float InX, const float InY) const
+// Old reinforced concrete, the same formulas as the GPU shader.
+TileMergeBaker::Rgb TileMergeBaker::Stone(const float InU, const float InV, const float, const float) const
 {
-	const int Row = FloorToInt(InV / SlabHeight);
-	const float Offset = static_cast<float>(Row & 1) * SlabWidth * 0.5f;
-	const int Column = FloorToInt((InU + Offset) / SlabWidth);
-	const float InColumn = InU + Offset - static_cast<float>(Column) * SlabWidth;
-	const float InRow = InV - static_cast<float>(Row) * SlabHeight;
-	if (InRow < 1.6f || InColumn < 1.6f)
+	const float Grain = (Hash(FloorToInt(InU), FloorToInt(InV)) - 0.5f) * 14.0f;
+	const float Stain = Noise(InU * 0.035f + 23.0f, InV * 0.035f + 41.0f);
+	const float Tone = 0.86f + Stain * 0.26f;
+	Rgb Color{ 166.0f * Tone + Grain, 164.0f * Tone + Grain, 156.0f * Tone + Grain };
+	if (Hash(FloorToInt(InU * 0.5f) + 7, FloorToInt(InV * 0.5f) + 3) > 0.955f)
 	{
-		return { 78.0f, 82.0f, 92.0f };
+		Color = { Color.R * 0.72f, Color.G * 0.72f, Color.B * 0.72f };
 	}
-	const float Tone = 0.9f + Hash(Column, Row) * 0.2f;
-	const float Grain = (Noise(InU * 0.04f, InV * 0.04f) - 0.5f) * 30.0f + (Hash(FloorToInt(InU), FloorToInt(InV)) - 0.5f) * 10.0f;
-	const float Light = InRow < 4.0f ? 1.08f : 1.0f;
-	Rgb Color{ (118.0f * Tone + Grain) * Light, (124.0f * Tone + Grain) * Light, (136.0f * Tone + Grain) * Light };
-	const float Cracks = Settings.GetCracks();
-	const float Line = std::fabs(Noise(InU * 0.05f + Hash(Column, Row) * 40.0f, InV * 0.05f + Hash(Row, Column) * 40.0f) - 0.5f);
-	const float Width = CrackWidth * Cracks * 2.0f;
-	if (Line < Width)
+	const float Du = std::fabs(InU - std::floor(InU / RebarSpacing) * RebarSpacing - RebarSpacing * 0.5f);
+	const float Dv = std::fabs(InV - std::floor(InV / RebarSpacing) * RebarSpacing - RebarSpacing * 0.5f);
+	const float Bar = std::min(Du, Dv);
+	const float Damage = Noise(InU * 0.045f, InV * 0.045f) + (Noise(InU * 0.22f, InV * 0.22f) - 0.5f) * 0.3f - (1.0f - 0.55f * Settings.GetCracks());
+	const float Reach = 3.0f + Noise(InU * 0.17f + 5.0f, InV * 0.17f + 9.0f) * 10.0f;
+	if (Damage <= 0.0f || Bar > Reach)
 	{
-		Color = { 58.0f, 62.0f, 72.0f };
+		const float Bleed = std::clamp(1.0f - Bar / 5.0f, 0.0f, 1.0f) * std::clamp(Damage * 6.0f + 0.8f, 0.0f, 1.0f) * 0.35f;
+		return { Color.R + (128.0f - Color.R) * Bleed, Color.G + (94.0f - Color.G) * Bleed, Color.B + (68.0f - Color.B) * Bleed };
 	}
-	else if (Line < Width * 1.7f)
+	if (Bar < 2.2f)
 	{
-		Color = { Color.R * 0.8f, Color.G * 0.8f, Color.B * 0.82f };
+		const float Light = Bar < 0.8f ? 1.35f : 1.0f;
+		return { (112.0f + Grain * 1.6f) * Light, (62.0f + Grain * 1.6f) * Light, (38.0f + Grain * 1.6f) * Light };
 	}
-	if (Line < Width * 3.0f && Noise(InX * TextureUnits * 0.28f, InY * TextureUnits * 0.28f) > 1.0f - RustReach * Cracks)
+	if (Damage < 0.025f || Reach - Bar < 1.2f)
 	{
-		Color = { 164.0f, 88.0f, 44.0f };
+		return { Color.R * 0.55f, Color.G * 0.55f, Color.B * 0.55f };
 	}
-	return Color;
+	const float Shift = (Noise(InU * 0.3f, InV * 0.3f) - 0.5f) * 3.0f;
+	const float Kind = Hash(FloorToInt((InU + Shift) / 4.0f) + 13, FloorToInt((InV + Shift) / 4.0f) + 29);
+	const Rgb Pebble = Kind < 0.35f ? Rgb{ 72.0f, 76.0f, 84.0f } : (Kind < 0.6f ? Rgb{ 104.0f, 102.0f, 98.0f } : (Kind < 0.68f ? Rgb{ 134.0f, 98.0f, 78.0f } : Rgb{ 128.0f, 122.0f, 110.0f }));
+	return { Pebble.R + Grain, Pebble.G + Grain, Pebble.B + Grain };
 }
 
 TileMergeBaker::Rgb TileMergeBaker::Wood(const float InU, const float InV) const

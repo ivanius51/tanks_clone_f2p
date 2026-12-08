@@ -179,37 +179,42 @@ vec3 brick(float u, float v, float x, float y, float edge)
 	return vec3(206.0 + speck, 190.0 + speck, 168.0 + speck) * rim;
 }
 
+// Old reinforced concrete: pale slabs, broken along a straight rebar mesh down to the pebbles and rusted steel.
 vec3 stone(float u, float v, float x, float y)
 {
-	float row = floor(v / 32.0);
-	float offset = mod(row, 2.0) * 32.0;
-	float column = floor((u + offset) / 64.0);
-	float inColumn = u + offset - column * 64.0;
-	float inRow = v - row * 32.0;
-	if (inRow < 1.6 || inColumn < 1.6)
+	float grain = (hash(vec2(floor(u), floor(v))) - 0.5) * 14.0;
+	float stain = noise(vec2(u, v) * 0.035 + vec2(23.0, 41.0));
+	vec3 color = vec3(166.0, 164.0, 156.0) * (0.86 + stain * 0.26) + grain;
+	if (hash(floor(vec2(u, v) * 0.5) + vec2(7.0, 3.0)) > 0.955)
 	{
-		return vec3(78.0, 82.0, 92.0);
+		color *= 0.72;
 	}
-	float tone = 0.9 + hash(vec2(column, row)) * 0.2;
-	float grain = (noise(vec2(u, v) * 0.04) - 0.5) * 30.0 + (hash(vec2(floor(u), floor(v))) - 0.5) * 10.0;
-	float light = inRow < 4.0 ? 1.08 : 1.0;
-	vec3 color = vec3((118.0 * tone + grain) * light, (124.0 * tone + grain) * light, (136.0 * tone + grain) * light);
 	float cracks = u_params2.z;
-	float line = abs(noise(vec2(u * 0.05 + hash(vec2(column, row)) * 40.0, v * 0.05 + hash(vec2(row, column)) * 40.0)) - 0.5);
-	float width = 0.012 * cracks * 2.0;
-	if (line < width)
+	// the bars run every half tile, dead straight
+	float du = abs(mod(u, 32.0) - 16.0);
+	float dv = abs(mod(v, 32.0) - 16.0);
+	float bar = min(du, dv);
+	float damage = noise(vec2(u, v) * 0.045) + (noise(vec2(u, v) * 0.22) - 0.5) * 0.3 - (1.0 - 0.55 * cracks);
+	float reach = 3.0 + noise(vec2(u, v) * 0.17 + vec2(5.0, 9.0)) * 10.0;
+	if (damage <= 0.0 || bar > reach)
 	{
-		color = vec3(58.0, 62.0, 72.0);
+		// a rust stain bleeds through where the concrete still holds
+		float bleed = clamp(1.0 - bar / 5.0, 0.0, 1.0) * clamp(damage * 6.0 + 0.8, 0.0, 1.0) * 0.35;
+		return mix(color, vec3(128.0, 94.0, 68.0), bleed);
 	}
-	else if (line < width * 1.7)
+	if (bar < 2.2)
 	{
-		color = color * vec3(0.8, 0.8, 0.82);
+		vec3 rust = vec3(112.0, 62.0, 38.0) + grain * 1.6;
+		return bar < 0.8 ? rust * 1.35 : rust;
 	}
-	if (line < width * 3.0 && noise(vec2(x, y) * TU * 0.28) > 1.0 - 0.22 * cracks)
+	if (damage < 0.025 || reach - bar < 1.2)
 	{
-		color = vec3(164.0, 88.0, 44.0);
+		return color * 0.55;
 	}
-	return color;
+	vec2 pebble = floor((vec2(u, v) + (noise(vec2(u, v) * 0.3) - 0.5) * 3.0) / 4.0);
+	float kind = hash(pebble + vec2(13.0, 29.0));
+	vec3 stoneColor = kind < 0.35 ? vec3(72.0, 76.0, 84.0) : (kind < 0.6 ? vec3(104.0, 102.0, 98.0) : (kind < 0.68 ? vec3(134.0, 98.0, 78.0) : vec3(128.0, 122.0, 110.0)));
+	return stoneColor + grain;
 }
 
 vec3 wood(float u, float v)

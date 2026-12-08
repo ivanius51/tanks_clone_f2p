@@ -18,6 +18,8 @@ namespace
 	const char* const TrackNames[] = { "track_left", "track_right" };
 	constexpr int WallZ = -2;
 	constexpr int TurretShadowZ = 9;
+	constexpr int TurretSideSteps = 2;
+	const char* const TurretSidePrefix = "tilt_turret_side_";
 	constexpr float DegreesToRadians = 3.14159265358979f / 180.0f;
 	constexpr float MinNodeScale = 0.01f;
 
@@ -101,6 +103,7 @@ void TankTilt::Update(cocos2d::Sprite& InHull, const model::DepthLookSettings& I
 	const float TurretHeight = Heights.GetCaster(model::DepthCaster::Turret);
 	const model::Vec2f Raise(0.0f, Camera.GetLift(TurretHeight));
 	UpdateTurret(InHull, ToHullSpace(Raise), ToHullSpace(Raise + InDepth.GetSpriteShadow(TurretHeight)), InDepth.GetLight());
+	UpdateTurretSide(InHull, ToHullSpace(Raise), ToHullSpace(model::Vec2f(0.0f, -Camera.GetSideHeight(TurretHeight))));
 }
 
 cocos2d::Vec2 TankTilt::ScreenMuzzle(const cocos2d::Sprite& InHull, const cocos2d::Vec2& InMuzzle, const model::DepthLookSettings& InDepth, const float InTileSize) const
@@ -125,6 +128,10 @@ void TankTilt::Clear(cocos2d::Sprite& InHull) const
 		Turret->setAdditionalTransform(nullptr);
 	}
 	InHull.removeChildByName(TurretShadowName);
+	for (int Step = 1; Step <= TurretSideSteps; ++Step)
+	{
+		InHull.removeChildByName(TurretSidePrefix + std::to_string(Step));
+	}
 	InHull.removeChildByName(std::string(WallPrefix) + HullPieceName);
 	for (const char* const TrackName : TrackNames)
 	{
@@ -190,6 +197,32 @@ void TankTilt::UpdateTurret(cocos2d::Sprite& InHull, const cocos2d::Vec2& InRais
 	Shadow->setSpriteFrame(Turret->getSpriteFrame());
 	Shadow->setRotation(Turret->getRotation());
 	Shadow->setPosition(Turret->getPosition() + InShadowDrop);
+}
+
+void TankTilt::UpdateTurretSide(cocos2d::Sprite& InHull, const cocos2d::Vec2& InRaise, const cocos2d::Vec2& InDown) const
+{
+	const cocos2d::Sprite* const Turret = static_cast<const cocos2d::Sprite*>(InHull.getChildByName(TurretName));
+	if (!Turret)
+	{
+		return;
+	}
+	for (int Step = 1; Step <= TurretSideSteps; ++Step)
+	{
+		const std::string Name = TurretSidePrefix + std::to_string(Step);
+		cocos2d::Sprite* Side = static_cast<cocos2d::Sprite*>(InHull.getChildByName(Name));
+		if (!Side)
+		{
+			Side = cocos2d::Sprite::create();
+			Side->setName(Name);
+			Side->setAnchorPoint(cocos2d::Vec2::ZERO);
+			Side->setColor(Settings.WallColor);
+			// above the turret's shadow and under the turret itself
+			InHull.addChild(Side, TurretShadowZ);
+		}
+		Side->setSpriteFrame(Turret->getSpriteFrame());
+		Side->setRotation(Turret->getRotation());
+		Side->setPosition(Turret->getPosition() + InRaise + InDown * (static_cast<float>(Step) / TurretSideSteps));
+	}
 }
 
 } // namespace game

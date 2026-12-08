@@ -38,6 +38,7 @@ public:
 private:
 	void UpdateWall(cocos2d::Sprite& InHull, const cocos2d::Vec2& InWallOffset) const;
 	void UpdateTurret(cocos2d::Sprite& InHull, const cocos2d::Vec2& InRaise, const cocos2d::Vec2& InShadowDrop, const model::SceneLight& InLight) const;
+	void UpdateTurretSide(cocos2d::Sprite& InHull, const cocos2d::Vec2& InRaise, const cocos2d::Vec2& InDown) const;
 	cocos2d::Sprite& EnsureWallPiece(cocos2d::Sprite& InHull, const std::string& InName) const;
 
 	TankTiltSettings Settings;
