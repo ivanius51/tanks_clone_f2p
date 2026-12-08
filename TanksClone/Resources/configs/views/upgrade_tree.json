@@ -1,4 +1,10 @@
 {
+	"editor_icons": [
+		"stat_ammo", "stat_armor", "stat_auto_fire", "stat_damage", "stat_engine", "stat_hp", "stat_reload", "stat_tracks",
+		"icon_speed", "icon_shield", "icon_armor", "icon_rapid_fire", "icon_cannon", "icon_machine_gun",
+		"weapon_cannon", "weapon_machine_gun", "weapon_shotgun", "weapon_ricochet", "weapon_flak", "weapon_heavy_cannon", "weapon_mine",
+		"bonus_ammo", "bonus_repair", "bonus_shield", "bonus_rapid_fire", "bonus_coin"
+	],
 	"nodes": {
 		"ammo_capacity": { "branch": "ammo", "step": 0, "icon": "stat_ammo" },
 		"ammo_belt": { "branch": "ammo", "step": 1, "icon": "stat_ammo" },
@@ -8,7 +14,7 @@
 		"max_hp": { "branch": "hull", "step": 1, "icon": "stat_hp" },
 		"shield": { "branch": "shield", "step": 0, "icon": "icon_shield" },
 		"shield_recharge": { "branch": "shield", "step": 1, "icon": "stat_reload" },
-		"slow_motion": { "branch": "chrono", "step": 0, "icon": "stat_engine" },
+		"slow_motion": { "branch": "chrono", "step": 0, "icon": "icon_speed" },
 		"slow_motion_recharge": { "branch": "chrono", "step": 1, "icon": "stat_reload" },
 		"cannon_reload": { "branch": "cannon", "step": 0, "icon": "stat_reload" },
 		"cannon_damage": { "branch": "cannon", "step": 1, "icon": "stat_damage" },

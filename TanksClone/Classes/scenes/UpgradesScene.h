@@ -89,6 +89,10 @@ private:
 	void ApplyBranches();
 	void DrawHandles();
 	void SaveLayout();
+	bool HasUnsavedEdits() const;
+	/** The layout editor's grid of icons for the focused upgrade; a pick or a press beside it closes it. */
+	void OpenIconPicker();
+	void PickIcon(const cocos2d::Vec2& InPoint);
 	std::string GetRequirementText(const UpgradeDef& InUpgrade) const;
 
 	model::UpgradeTree Tree;
@@ -119,6 +123,10 @@ private:
 	int Pressed = -1;
 	cocos2d::Vec2 PressPoint;
 	bool bDragging = false;
+	cocos2d::Node* IconPicker = nullptr;
+	TArray<std::pair<std::string, cocos2d::Vec2>> PickerIcons;
+	/** Node index and its new icon, not saved yet. */
+	TArray<std::pair<int, std::string>> NewIcons;
 	cocos2d::DrawNode* Handles = nullptr;
 	widgets::Button* Save = nullptr;
 	cocos2d::Label* EditMessage = nullptr;

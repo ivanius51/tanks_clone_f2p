@@ -62,6 +62,8 @@ public:
 	bool Buy(const std::string_view InId);
 
 	void ApplyTo(Vehicle& InTank) const;
+	/** The layout editor's new icon, so the shop shows it before a restart. */
+	void SetIcon(std::string_view InId, std::string_view InIcon);
 
 private:
 	const UpgradeDef* Find(std::string_view InId) const;

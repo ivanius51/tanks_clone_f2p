@@ -22,6 +22,7 @@
 #include "services/AudioManager.h"
 #include "services/ConfigRefs.h"
 #include "services/ProfileManager.h"
+#include "services/ResourceManager.h"
 #include "services/StringsManager.h"
 #include "services/UiStyle.h"
 #include "services/UpgradeManager.h"
@@ -44,6 +45,9 @@ namespace
 	constexpr float DashLength = 8.0f;
 	/** The mouse moves this far before a press becomes a drag. */
 	constexpr float DragStart = 6.0f;
+	constexpr int IconColumns = 6;
+	constexpr float IconCell = 84.0f;
+	constexpr float IconSize = 56.0f;
 	constexpr float DashGap = 6.0f;
 	constexpr float LockBodyWidth = 14.0f;
 	constexpr float LockBodyHeight = 10.0f;
@@ -320,6 +324,13 @@ void UpgradesScene::AddInput()
 	Touch->onTouchBegan = [this](cocos2d::Touch* const InTouch, cocos2d::Event*)
 	{
 		const cocos2d::Vec2 Point = convertToNodeSpace(InTouch->getLocation());
+		if (IconPicker)
+		{
+			PickIcon(Point);
+			Dragged = Handle();
+			Pressed = -1;
+			return true;
+		}
 		const int Index = FindNodeAt(Point);
 		if (!bEditingLayout)
 		{
@@ -663,7 +674,9 @@ void UpgradesScene::OpenLayoutEditor()
 	bEditingLayout = true;
 	// A debug tool: its texts are not translated.
 	Buy->setVisible(false);
-	PanelButtons->AppendNode(widgets::Button::create("Save layout", widgets::ScaleUi(cocos2d::Size(Layout().ButtonWidth, Layout().ButtonHeight)), [this]() { SaveLayout(); }));
+	const cocos2d::Size ButtonSize = widgets::ScaleUi(cocos2d::Size(Layout().ButtonWidth, Layout().ButtonHeight));
+	PanelButtons->AppendNode(widgets::Button::create("Change icon", ButtonSize, [this]() { OpenIconPicker(); }));
+	PanelButtons->AppendNode(widgets::Button::create("Save layout", ButtonSize, [this]() { SaveLayout(); }));
 	Handles = cocos2d::DrawNode::create();
 	addChild(Handles, 5);
 	EditMessage = cocos2d::Label::createWithSystemFont("Click works as in the shop. Drag moves a node, a square or an open weapon.", "Arial", 18);
@@ -680,17 +693,10 @@ void UpgradesScene::Leave()
 		SwitchScene(MenuScene::CreateScene());
 		return;
 	}
-	bool bMoved = false;
-	for (std::size_t Index = 0; Index < Branches.Size(); ++Index)
-	{
-		const model::UpgradeBranch& Now = Branches[Index];
-		const model::UpgradeBranch& Before = SavedBranches[Index];
-		bMoved = bMoved || !(Now.Origin == Before.Origin) || !(Now.Anchor == Before.Anchor) || !(Now.Step == Before.Step);
-	}
-	if (bMoved && !bDiscardAsked)
+	if (HasUnsavedEdits() && !bDiscardAsked)
 	{
 		bDiscardAsked = true;
-		EditMessage->setString("Not saved. Press Back again to discard the moves.");
+		EditMessage->setString("Not saved. Press Back again to discard the changes.");
 		return;
 	}
 	SwitchScene(WidgetEditorScene::CreateScene());
@@ -800,6 +806,74 @@ void UpgradesScene::DrawHandles()
 	}
 }
 
+bool UpgradesScene::HasUnsavedEdits() const
+{
+	bool bEdited = !NewIcons.IsEmpty();
+	for (std::size_t Index = 0; Index < Branches.Size(); ++Index)
+	{
+		const model::UpgradeBranch& Now = Branches[Index];
+		const model::UpgradeBranch& Before = SavedBranches[Index];
+		bEdited = bEdited || !(Now.Origin == Before.Origin) || !(Now.Anchor == Before.Anchor) || !(Now.Step == Before.Step);
+	}
+	return bEdited;
+}
+
+void UpgradesScene::OpenIconPicker()
+{
+	if (IconPicker)
+	{
+		return;
+	}
+	if (Focused < 0 || Focused >= Tree.GetNodeCount())
+	{
+		EditMessage->setString("Click an upgrade first (a weapon's own icon comes from the weapon).");
+		return;
+	}
+	const model::IConfigNode* const Icons = config_refs::GetConfig(ids::configs::UpgradeTree).FindChild("editor_icons");
+	const int Count = Icons ? static_cast<int>(Icons->GetItemCount()) : 0;
+	const int Rows = (Count + IconColumns - 1) / IconColumns;
+	const cocos2d::Vec2 TopLeft(Layout().PanelX / 2 - IconColumns * IconCell / 2, DesignHeight / 2 + Rows * IconCell / 2);
+	IconPicker = cocos2d::Node::create();
+	addChild(IconPicker, 20);
+	auto* const Back = cocos2d::DrawNode::create();
+	Back->drawSolidRect(TopLeft - cocos2d::Vec2(8.0f, Rows * IconCell + 8.0f), TopLeft + cocos2d::Vec2(IconColumns * IconCell + 8.0f, 8.0f), ToFill(Layout().NodeFill));
+	IconPicker->addChild(Back);
+	PickerIcons.Clear();
+	for (int Index = 0; Index < Count; ++Index)
+	{
+		const std::string Name = Icons->GetItem(static_cast<std::size_t>(Index))->ReadString().value_or(std::string());
+		cocos2d::SpriteFrame* const Frame = GameContext::Get<ResourceManager>().FindFrame(Name);
+		if (!Frame)
+		{
+			continue;
+		}
+		const cocos2d::Vec2 Center = TopLeft + cocos2d::Vec2((Index % IconColumns + 0.5f) * IconCell, -(Index / IconColumns + 0.5f) * IconCell);
+		auto* const Sprite = cocos2d::Sprite::createWithSpriteFrame(Frame);
+		Sprite->setScale(IconSize / std::max(1.0f, std::max(Sprite->getContentSize().width, Sprite->getContentSize().height)));
+		Sprite->setPosition(Center);
+		IconPicker->addChild(Sprite);
+		PickerIcons.PushBack({ Name, Center });
+	}
+}
+
+void UpgradesScene::PickIcon(const cocos2d::Vec2& InPoint)
+{
+	for (const auto& [Name, Center] : PickerIcons)
+	{
+		if (std::abs(InPoint.x - Center.x) <= IconCell / 2 && std::abs(InPoint.y - Center.y) <= IconCell / 2)
+		{
+			Views[Focused].Root->SetIconFrame("icon", Name);
+			Texts->SetIconFrame("icon", Name);
+			Shop().SetIcon(Upgrades[Focused]->Id.View(), Name);
+			NewIcons.PushBack({ Focused, Name });
+			bDiscardAsked = false;
+			break;
+		}
+	}
+	IconPicker->removeFromParent();
+	IconPicker = nullptr;
+}
+
 void UpgradesScene::SaveLayout()
 {
 	const std::string Root = GameContext::Get<UiStyle>().GetEditor().DevResourcesRoot;
@@ -808,37 +882,61 @@ void UpgradesScene::SaveLayout()
 		EditMessage->setString("No source folder (dev_resources_root): not saved");
 		return;
 	}
-	const std::string Path = model::JoinSourcePath(Root, config_refs::ResolveId(ids::configs::UiMenu).View());
-	std::ifstream In(Path, std::ios::binary);
-	std::stringstream Content;
-	Content << In.rdbuf();
-	std::string Written = Content.str();
-	In.close();
-	for (std::size_t Index = 0; Index < Branches.Size(); ++Index)
+	// rewrites one source config; false when a value to change is not found or the file cannot be written
+	const auto Rewrite = [&Root](const model::ResourceId& InConfig, const auto& InPatch)
 	{
-		const model::UpgradeBranch& Now = Branches[Index];
-		const model::UpgradeBranch& Before = SavedBranches[Index];
-		const std::pair<const char*, std::pair<model::Vec2f, model::Vec2f>> Points[] = {
-			{ "origin", { Now.Origin, Before.Origin } }, { "anchor", { Now.Anchor, Before.Anchor } }, { "step", { Now.Step, Before.Step } } };
-		for (const auto& [Key, Values] : Points)
+		const std::string Path = model::JoinSourcePath(Root, config_refs::ResolveId(InConfig).View());
+		std::ifstream In(Path, std::ios::binary);
+		std::stringstream Content;
+		Content << In.rdbuf();
+		std::string Written = Content.str();
+		In.close();
+		if (!InPatch(Written))
 		{
-			if (!(Values.first == Values.second) && !model::UpgradeTree::PatchBranchPoint(Written, Now.Id.View(), Key, Values.first))
+			return false;
+		}
+		std::ofstream Out(Path, std::ios::binary | std::ios::trunc);
+		Out << Written;
+		return Out.good();
+	};
+	const bool bBranches = Rewrite(ids::configs::UiMenu, [this](std::string& InOutText)
+	{
+		for (std::size_t Index = 0; Index < Branches.Size(); ++Index)
+		{
+			const model::UpgradeBranch& Now = Branches[Index];
+			const model::UpgradeBranch& Before = SavedBranches[Index];
+			const std::pair<const char*, std::pair<model::Vec2f, model::Vec2f>> Points[] = {
+				{ "origin", { Now.Origin, Before.Origin } }, { "anchor", { Now.Anchor, Before.Anchor } }, { "step", { Now.Step, Before.Step } } };
+			for (const auto& [Key, Values] : Points)
 			{
-				EditMessage->setString("Could not find " + std::string(Now.Id.View()) + " in " + Path);
-				return;
+				if (!(Values.first == Values.second) && !model::UpgradeTree::PatchBranchPoint(InOutText, Now.Id.View(), Key, Values.first))
+				{
+					return false;
+				}
 			}
 		}
-	}
-	std::ofstream Out(Path, std::ios::binary | std::ios::trunc);
-	Out << Written;
-	if (!Out.good())
+		return true;
+	});
+	const bool bIcons = NewIcons.IsEmpty() || Rewrite(ids::configs::UpgradeTree, [this](std::string& InOutText)
 	{
-		EditMessage->setString("Could not write " + Path);
+		for (const auto& [Index, Name] : NewIcons)
+		{
+			if (!model::UpgradeTree::PatchNodeIcon(InOutText, Upgrades[Index]->Id.View(), Name))
+			{
+				return false;
+			}
+		}
+		return true;
+	});
+	if (!bBranches || !bIcons)
+	{
+		EditMessage->setString("Not saved: could not rewrite the config");
 		return;
 	}
 	SavedBranches = Branches;
+	NewIcons.Clear();
 	GameContext::Get<UiStyle>().SetUpgradeBranches(Branches);
-	EditMessage->setString("Saved " + Path);
+	EditMessage->setString("Saved");
 }
 
 std::string UpgradesScene::GetRequirementText(const UpgradeDef& InUpgrade) const

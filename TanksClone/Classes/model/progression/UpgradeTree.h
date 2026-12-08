@@ -37,6 +37,9 @@ public:
 	/** Rewrites one point (origin, anchor, step) of a branch in the config text, leaving the rest as written. */
 	static bool PatchBranchPoint(std::string& InOutText, std::string_view InBranch, std::string_view InKey, const Vec2f& InValue);
 
+	/** Rewrites the icon of a node in the tree config text. */
+	static bool PatchNodeIcon(std::string& InOutText, std::string_view InNode, std::string_view InIcon);
+
 	void SetBranches(const TArray<UpgradeBranch>& InBranches);
 	TArray<FPersistentString> Build(const TArray<UpgradeTreeNode>& InNodes);
 

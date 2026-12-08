@@ -31,6 +31,7 @@
 #include "scenes/MenuScene.h"
 #include "scenes/SettingsScene.h"
 #include "scenes/UpgradesScene.h"
+#include "scenes/SceneUtils.h"
 #include "scenes/WidgetEditorScene.h"
 #include "services/DisplaySettings.h"
 #include "services/ProfileManager.h"
@@ -572,6 +573,31 @@ namespace
 		if (InPart == "loading")
 		{
 			GShow.Shots.PushBack({ []() { cocos2d::Director::getInstance()->replaceScene(view::cocos::LoadingScene::CreateForLevel(BossLevelIndex, LoadingHoldSeconds)); }, LoadingShotSeconds, "loading.png" });
+			return;
+		}
+		if (InPart == "widget-views")
+		{
+			for (const char* const View : { "upgrade_blueprint", "upgrades", "main_menu", "upgrade_blueprint", "settings", "pause", "editor_library", "hud_health", "debug", "upgrade_blueprint" })
+			{
+				GShow.Shots.PushBack({ [View]()
+					{
+						auto* const Editor = view::cocos::WidgetEditorScene::create();
+						Editor->ShowView(View);
+						cocos2d::Director::getInstance()->replaceScene(Editor);
+					}, 0.5f, std::string("view_") + View + ".png" });
+			}
+			return;
+		}
+		if (InPart == "widget-loop")
+		{
+			for (int Round = 0; Round < 8; ++Round)
+			{
+				GShow.Shots.PushBack({ []() { view::cocos::SwitchScene(view::cocos::WidgetEditorScene::CreateScene()); }, 0.8f, "loop_widgets.png" });
+				GShow.Shots.PushBack({ []() { view::cocos::SwitchScene(view::cocos::UpgradesScene::CreateLayoutEditor()); }, 0.8f, "loop_tree.png" });
+				GShow.Shots.PushBack({ []() { view::cocos::SwitchScene(view::cocos::WidgetEditorScene::CreateScene()); }, 0.8f, "loop_widgets.png" });
+				GShow.Shots.PushBack({ []() { view::cocos::SwitchScene(view::cocos::GameScene::CreateEffectsEditorScene("explosion_tank")); }, 1.5f, "loop_effects.png" });
+				GShow.Shots.PushBack({ []() { view::cocos::SwitchScene(view::cocos::MenuScene::CreateScene()); }, 0.8f, "loop_menu.png" });
+			}
 			return;
 		}
 		if (InPart == "widget-editor")

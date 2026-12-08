@@ -167,6 +167,12 @@ void AddUpgradeTreeTests(TestSuite& InSuite)
 			model::json_numbers::Replace(Text, Numbers[2], 0.75f, false);
 			InContext.Expect(Text.find("\"life\": 0.75 }") != std::string::npos, "only that number changes"); });
 
+	InSuite.Add("Upgrade tree: a new icon rewrites only that node's icon", [](TestContext& InContext)
+		{
+			std::string Text = R"({ "nodes": { "a": { "icon": "x" }, "a_more": { "icon": "y" } } })";
+			InContext.Expect(model::UpgradeTree::PatchNodeIcon(Text, "a", "flash"), "the node is found");
+			InContext.Expect(Text == R"({ "nodes": { "a": { "icon": "flash" }, "a_more": { "icon": "y" } } })", "only its icon changes"); });
+
 	InSuite.Add("Upgrade tree: a moved branch point rewrites only its numbers", [](TestContext& InContext)
 		{
 			std::string Text = R"({ "branches": [ { "id": "a", "anchor": [ 1, 2 ] }, { "id": "b", "anchor": [ 3, -4 ] } ] })";

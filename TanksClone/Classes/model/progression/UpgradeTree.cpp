@@ -51,6 +51,25 @@ bool UpgradeTree::PatchBranchPoint(std::string& InOutText, const std::string_vie
 	return true;
 }
 
+bool UpgradeTree::PatchNodeIcon(std::string& InOutText, const std::string_view InNode, const std::string_view InIcon)
+{
+	const std::size_t List = InOutText.find("\"nodes\"");
+	const std::size_t Node = List == std::string::npos ? List : InOutText.find("\"" + std::string(InNode) + "\"", List);
+	if (Node == std::string::npos)
+	{
+		return false;
+	}
+	const std::size_t End = InOutText.find('}', Node);
+	const std::size_t Key = InOutText.find("\"icon\"", Node);
+	if (Key == std::string::npos || Key > End)
+	{
+		return false;
+	}
+	const std::size_t From = InOutText.find('"', InOutText.find(':', Key)) + 1;
+	InOutText.replace(From, InOutText.find('"', From) - From, InIcon);
+	return true;
+}
+
 void UpgradeTree::SetBranches(const TArray<UpgradeBranch>& InBranches)
 {
 	Branches = InBranches;

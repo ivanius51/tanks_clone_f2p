@@ -139,6 +139,14 @@ bool UpgradeManager::Buy(const std::string_view InId)
 	return true;
 }
 
+void UpgradeManager::SetIcon(const std::string_view InId, const std::string_view InIcon)
+{
+	if (const UpgradeDef* const Found = Find(InId))
+	{
+		const_cast<UpgradeDef*>(Found)->Icon = FPersistentString{ InIcon };
+	}
+}
+
 void UpgradeManager::ApplyTo(Vehicle& InTank) const
 {
 	for (const auto& Upgrade : Upgrades.GetAll())
