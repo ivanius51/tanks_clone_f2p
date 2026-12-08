@@ -936,6 +936,7 @@ void GameScene::ShowBanner(const std::string& InText)
 	auto BannerLabel = widgets::CreateLabel(InText, HudStyle.BannerFontSize, widgets::colors::Accent(), true);
 	BannerLabel->setPosition(Playfield.getMidX(), BottomHudHeight + Playfield.getMidY() + TileSize * 2);
 	BannerLabel->setOpacity(0);
+	BannerLabel->setName("banner");
 	addChild(BannerLabel, ZOverlay - 1);
 	BannerLabel->runAction(cocos2d::Sequence::create(
 		cocos2d::FadeIn::create(HudStyle.BannerFadeIn), cocos2d::DelayTime::create(HudStyle.BannerHold), cocos2d::FadeOut::create(HudStyle.BannerFadeOut), cocos2d::RemoveSelf::create(), nullptr));

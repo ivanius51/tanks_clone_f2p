@@ -10,6 +10,7 @@ param(
 
 $ErrorActionPreference = "Stop"
 $ProjectDir = Split-Path -Parent $PSScriptRoot
+& "$PSScriptRoot\clean_runs.ps1"
 Push-Location $ProjectDir
 
 try

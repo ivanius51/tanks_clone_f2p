@@ -4,11 +4,11 @@ A roguelike take on the classic top-down tank shooter, written in C++ on Cocos2d
 The player fights through a campaign of levels (maps of any size, with a camera that follows the tank),
 destroys waves of enemy tanks, collects coins and buys upgrades between levels.
 
-![Level 1](docs/history/2026-11-20_07_window-position-hd/level_1.png)
+![Level 1](docs/history/2026-11-20_07_window-position-hd/level_1.webp)
 
 | Boss fight | Editor | Settings |
 |---|---|---|
-| ![Boss](docs/history/2026-11-20_07_window-position-hd/boss.png) | ![Editor](docs/history/00_earlier-features/editor.png) | ![Settings](docs/history/2026-11-20_07_window-position-hd/settings.png) |
+| ![Boss](docs/history/2026-11-20_07_window-position-hd/boss.webp) | ![Editor](docs/history/00_earlier-features/editor.webp) | ![Settings](docs/history/2026-11-20_07_window-position-hd/settings.webp) |
 
 More screenshots and short clips per version: [`docs/history/`](docs/history/).
 
@@ -16,9 +16,9 @@ More screenshots and short clips per version: [`docs/history/`](docs/history/).
 
 Each tileset is its own season, with its own forest, water, mud and road.
 
-![Tilesets](docs/history/2026-12-07_112_floor-seasons/seasons.png)
+![Tilesets](docs/history/2026-12-07_112_floor-seasons/seasons.webp)
 
-Graphics presets and the pixel art style: [field](docs/history/2026-12-07_112_floor-seasons/presets_field.png), [dirt](docs/history/2026-12-07_112_floor-seasons/presets_dirt.png), [city](docs/history/2026-12-07_112_floor-seasons/presets_city.png), [snow](docs/history/2026-12-07_112_floor-seasons/presets_snow.png), [desert](docs/history/2026-12-07_112_floor-seasons/presets_desert.png).
+Graphics presets and the pixel art style: [field](docs/history/2026-12-07_112_floor-seasons/presets_field.webp), [dirt](docs/history/2026-12-07_112_floor-seasons/presets_dirt.webp), [city](docs/history/2026-12-07_112_floor-seasons/presets_city.webp), [snow](docs/history/2026-12-07_112_floor-seasons/presets_snow.webp), [desert](docs/history/2026-12-07_112_floor-seasons/presets_desert.webp).
 
 ## Features
 

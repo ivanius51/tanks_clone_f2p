@@ -28,6 +28,7 @@ param(
 )
 
 . "$PSScriptRoot\common.ps1"
+& "$PSScriptRoot\clean_runs.ps1"
 
 if ($Configuration -like 'CMake*') {
 	$cmakeConfigurations = switch ($Configuration) {

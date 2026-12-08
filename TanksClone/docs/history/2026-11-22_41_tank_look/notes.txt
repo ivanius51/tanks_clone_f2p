@@ -5,5 +5,5 @@ Tank look with no numbers (TankLook, configs/tank_look.json):
 - smoke from the engine: light below 50% health, dark below 25%
 - dirt while slowed on tracks and front, lowest overlay
 - every overlay jittered (rotation, scale, mirror)
-Look gallery test level: --look-gallery, screenshot via --showcase <dir> --look (tank_look.png).
+Look gallery test level: --look-gallery, screenshot via --showcase <dir> --look (tank_look.webp).
 Unit test: hit face. Builds Test/Debug/Release, --test all passed. NOT hand-played.

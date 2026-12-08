@@ -21,6 +21,7 @@ public:
 	void Attach(cocos2d::Node& InHost, cocos2d::Node& InWorld);
 	void Toggle() { bShown = !bShown; }
 	void Show() { bShown = true; }
+	void Hide() { bShown = false; }
 	void Update(PlayerBot* InBot, const Vehicle* InPlayer);
 
 private:

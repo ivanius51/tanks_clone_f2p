@@ -46,6 +46,13 @@ namespace game::view::cocos
 class GameScene : public TypedScene<SceneKind::Game>
 {
 public:
+	/** Clean pictures of a test run (the showcase): no bot overlay and no title over the field. */
+	void HideForPicture()
+	{
+		AiDebug.Hide();
+		removeChildByName("banner");
+	}
+
 	enum class Origin
 	{
 		Menu,
