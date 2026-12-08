@@ -11,6 +11,21 @@ float g_below = 0.0;
 float g_lip = 0.0;
 float g_nearLip = 0.0;
 
+// A row of bricks on a wall's top. Rows are counted back from the front edge of each tile, so a one-tile wall starts with
+// a whole row at its edge and shows u_view.w of them; the last row of a tile takes what is left over.
+void topBrickRow(float v, out float row, out float inRow)
+{
+	float period = TU * u_patternScale / u_view.x;
+	float depth = TU / u_view.w;
+	float count = max(floor(period / depth + 0.5), 1.0);
+	float tiles = ceil(v / period);
+	float back = tiles * period - v;
+	float fromEdge = min(floor(back / depth), count - 1.0);
+	float farEnd = fromEdge > count - 1.5 ? period : (fromEdge + 1.0) * depth;
+	row = tiles * count - 1.0 - fromEdge;
+	inRow = farEnd - back;
+}
+
 // Stretchers laid along the wall: on the top in rows across its depth, on the front in five courses; the first course is
 // the side of the front row of the top, so joints and tone run over the edge.
 vec3 brick(float u, float v, float x, float y, float edge)
@@ -18,15 +33,17 @@ vec3 brick(float u, float v, float x, float y, float edge)
 	float pu = floor(u);
 	float pv = floor(v);
 	float width = 32.0;
-	float depth = rowDepth(32.0);
-	float row = floor(v / depth);
-	float inRow = v - row * depth;
+	float row;
+	float inRow;
+	topBrickRow(v, row, inRow);
 	float offset = mod(row, 2.0) * 16.0;
 	if (g_onFace > 0.5)
 	{
 		float course = floor(g_below / 10.25);
+		float lipRow;
+		float unused;
+		topBrickRow(g_lip - 1.0, lipRow, unused);
 		inRow = g_below - course * 10.25;
-		float lipRow = floor(g_lip / depth + 0.5) - 1.0;
 		offset = mod(lipRow + course, 2.0) * 16.0;
 		row = lipRow + course * 7.0;
 	}

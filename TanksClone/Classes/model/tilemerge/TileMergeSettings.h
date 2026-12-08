@@ -133,6 +133,9 @@ public:
 	void SetPlaster(float InPlaster);
 	float GetCracks() const { return Cracks; }
 	void SetCracks(float InCracks);
+	/** Brick rows seen across the top of a wall one tile deep. */
+	float GetBrickTopRows() const { return BrickTopRows; }
+	void SetBrickTopRows(float InRows);
 	const MergeMaterialSettings& GetMaterial(MergeMaterial InMaterial) const;
 	bool IsEnabled() const { return bEnabled; }
 	void SetEnabled(const bool bInEnabled) { bEnabled = bInEnabled; }
@@ -190,6 +193,7 @@ private:
 	bool bEnabled = true;
 	WallViewMode WallView = WallViewMode::InTile;
 	WallProjection Projection;
+	float BrickTopRows = 2.5f;
 	int Subdivision = 4;
 	int BakeBudget = 4;
 	float PickBudgetMs = 10.0f;

@@ -41,6 +41,7 @@ public:
 private:
 	/** The rows of a wall's top in pattern units: close to the wanted depth, a whole number of them to a tile on screen. */
 	float RowDepth(float InWanted) const;
+	void FindTopBrickRow(float InV, int& OutRow, float& OutInRow) const;
 	MergeColor Brick(float InU, float InV, float InX, float InY, float InEdge, const FacePoint& InFace) const;
 	MergeColor Stone(float InU, float InV) const;
 	MergeColor Wood(float InU, float InV, const FacePoint& InFace) const;

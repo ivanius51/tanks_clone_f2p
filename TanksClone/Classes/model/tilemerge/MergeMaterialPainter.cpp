@@ -15,7 +15,6 @@ constexpr float PlasterNoiseWeight = 0.62f;
 constexpr float PlasterReach = 0.55f;
 constexpr float LogWidth = 16.0f;
 constexpr float BrickWidth = 32.0f;
-constexpr float BrickDepth = 32.0f;
 constexpr float FrontCourse = 10.25f;
 constexpr float RopeHeight = 27.0f;
 
@@ -66,19 +65,35 @@ float MergeMaterialPainter::RowDepth(const float InWanted) const
 	return Period / std::max(std::floor(Period / InWanted + 0.5f), 1.0f);
 }
 
-// Stretchers laid along the wall, five courses on the front, joints running over the edge (as the GPU).
+// Rows are counted back from the front edge of each tile; the last row of a tile takes what is left over (as the GPU).
+void MergeMaterialPainter::FindTopBrickRow(const float InV, int& OutRow, float& OutInRow) const
+{
+	const float Period = TextureUnits / Settings.GetTopSquash();
+	const float Depth = TextureUnits / Settings.GetBrickTopRows();
+	const int Count = std::max(FloorToInt(Period / Depth + 0.5f), 1);
+	const float Tiles = std::ceil(InV / Period);
+	const float Back = Tiles * Period - InV;
+	const int FromEdge = std::min(FloorToInt(Back / Depth), Count - 1);
+	const float FarEnd = FromEdge == Count - 1 ? Period : static_cast<float>(FromEdge + 1) * Depth;
+	OutRow = static_cast<int>(Tiles) * Count - 1 - FromEdge;
+	OutInRow = FarEnd - Back;
+}
+
+// Stretchers laid along the wall, five courses on the front, joints running over the edge.
 MergeColor MergeMaterialPainter::Brick(const float InU, const float InV, const float InX, const float InY, const float InEdge, const FacePoint& InFace) const
 {
 	const float Width = BrickWidth;
-	const float Depth = RowDepth(BrickDepth);
-	int Row = FloorToInt(InV / Depth);
-	float InRow = InV - static_cast<float>(Row) * Depth;
+	int Row = 0;
+	float InRow = 0.0f;
+	FindTopBrickRow(InV, Row, InRow);
 	float Offset = static_cast<float>(Row & 1) * BrickWidth * 0.5f;
 	if (InFace.bOnFace)
 	{
 		const int Course = FloorToInt(InFace.Below / FrontCourse);
+		int LipRow = 0;
+		float Unused = 0.0f;
+		FindTopBrickRow(InFace.Lip - 1.0f, LipRow, Unused);
 		InRow = InFace.Below - static_cast<float>(Course) * FrontCourse;
-		const int LipRow = FloorToInt(InFace.Lip / Depth + 0.5f) - 1;
 		Offset = static_cast<float>((LipRow + Course) & 1) * BrickWidth * 0.5f;
 		Row = LipRow + Course * 7;
 	}

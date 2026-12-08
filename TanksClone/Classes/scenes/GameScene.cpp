@@ -1113,6 +1113,9 @@ void GameScene::BuildTileDebugPanel()
 		{ "cracks", 0.0f, 1.0f, [](const model::TileMergeSettings& S)
 			{ return S.GetCracks(); }, [](model::TileMergeSettings& S, const float V)
 			{ S.SetCracks(V); } },
+		{ "brick top rows", 1.0f, 6.0f, [](const model::TileMergeSettings& S)
+			{ return S.GetBrickTopRows(); }, [](model::TileMergeSettings& S, const float V)
+			{ S.SetBrickTopRows(V); } },
 		{ "wall corners", 0.0f, 1.0f, [](const model::TileMergeSettings& S)
 			{ return S.GetMaterial(model::MergeMaterial::Brick).CornerSharpness; }, [](model::TileMergeSettings& S, const float V)
 			{

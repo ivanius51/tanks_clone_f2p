@@ -42,6 +42,7 @@ void TileMergeSettings::Load(const IConfigNode& InNode, const std::string_view I
 	SetEdgeDark(InNode.GetValueOr("edge_dark", EdgeDark));
 	Plaster = std::clamp(InNode.GetValueOr("plaster", Plaster), 0.0f, 1.0f);
 	Cracks = std::clamp(InNode.GetValueOr("cracks", Cracks), 0.0f, 1.0f);
+	SetBrickTopRows(InNode.GetValueOr("brick_top_rows", BrickTopRows));
 	for (int Index = 0; Index < MergeMaterialCount; ++Index)
 	{
 		const IConfigNode* const Child = InNode.FindChild(GetMaterialKey(static_cast<MergeMaterial>(Index)));
@@ -343,6 +344,11 @@ void TileMergeSettings::SetCornerSharpness(const MergeMaterial InMaterial, const
 void TileMergeSettings::SetHardBorder(const float InHardBorder)
 {
 	HardBorder = std::clamp(InHardBorder, 0.0f, 1.0f);
+}
+
+void TileMergeSettings::SetBrickTopRows(const float InRows)
+{
+	BrickTopRows = std::clamp(InRows, 1.0f, 6.0f);
 }
 
 void TileMergeSettings::SetPlaster(const float InPlaster)

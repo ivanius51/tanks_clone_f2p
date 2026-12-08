@@ -150,3 +150,4 @@ Screenshots of these features from the current build: [00_earlier-features](00_e
 - **121 Log pile and cap bricks** ([folder](2026-12-08_121_logpile-capbricks/), 2026-12-08): wood walls are a tied log pile; brick walls have a cross-laid cap and foreshortened front courses.
 - 2026-12-08 122 wall_projection: true tilted view for walls (39 deg), rise and hiding in 3D look, Classic inside the tile, Pixel art flat
 - 2026-12-08 123 style_split: ArtStyle, WallProjection and MergeMaterialPainter split out, GPU layers share one helper; same picture
+- 2026-12-08 124 brick_rows: one-tile wall tops show 2.5 brick rows; brick_top_rows in tile_merge.json and a slider in the F5 panel

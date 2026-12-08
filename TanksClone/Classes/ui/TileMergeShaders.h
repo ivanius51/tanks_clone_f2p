@@ -45,8 +45,8 @@ uniform sampler2D u_canopy;
 uniform float u_canopyTiles;
 uniform float u_groundArt;
 uniform sampler2D u_walls;
-// top squash, front squash, rise of the walls above their tiles in texture units
-uniform vec3 u_view;
+// top squash, front squash, rise of the walls above their tiles in texture units, brick rows across a one-tile top
+uniform vec4 u_view;
 
 const float TU = 64.0;
 
