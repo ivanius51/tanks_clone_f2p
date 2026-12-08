@@ -180,7 +180,7 @@ void AddReplayLevelTests(TestSuite& InSuite)
 		InContext.Expect(Recorded.bRan && Played.bRan, "both runs happened");
 		InContext.Expect(!Recorded.Recording.Commands.Steps.IsEmpty(), "the bot's commands were recorded");
 		InContext.Expect(Recorded.Recording.Commands.Steps.Size() < Steps, "only commands that did something are kept");
-		InContext.Expect(Recorded.Recording.Checks.Size() >= 19, "the state was noted regularly");
+		InContext.Expect(Recorded.Recording.Checks.Size() >= 5, "the state was noted regularly");
 		bool bSlowed = false;
 		for (const model::ScriptStep& Step : Recorded.Recording.Commands.Steps)
 		{

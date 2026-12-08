@@ -26,6 +26,8 @@ public:
 	void SetShadowParent(cocos2d::Node* InParent);
 	/** Draws the forest leaf net (settings canopy_texture) into this parent, above the tanks; null or no texture removes it. */
 	void SetCanopyParent(cocos2d::Node* InParent);
+	/** Where the leaves' shadow falls and how dark it is; takes effect at the next SetCanopyParent. */
+	void SetCanopyShadow(const cocos2d::Vec2& InOffset, float InOpacity);
 	/** Wall cells (one byte per field cell, row 0 on top) the leaf net stays off, except for a ragged rim. */
 	void SetCanopyWalls(const TArray<std::uint8_t>& InWalls);
 	void ApplySettings(const model::TileMergeSettings& InSettings);
@@ -52,6 +54,10 @@ private:
 	cocos2d::Texture2D* Walls = nullptr;
 	cocos2d::Sprite* CanopyQuad = nullptr;
 	cocos2d::GLProgramState* CanopyState = nullptr;
+	cocos2d::GLProgramState* CanopyShadowState = nullptr;
+	cocos2d::Sprite* CanopyShadowQuad = nullptr;
+	cocos2d::Vec2 CanopyShadowOffset;
+	float CanopyShadowOpacity = 0.0f;
 	cocos2d::Sprite* ColorQuad = nullptr;
 	cocos2d::Sprite* ShadowQuad = nullptr;
 	cocos2d::GLProgramState* ColorState = nullptr;

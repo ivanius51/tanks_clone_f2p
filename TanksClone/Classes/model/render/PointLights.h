@@ -1,6 +1,8 @@
 #pragma once
 
+#include <algorithm>
 #include <array>
+#include <cmath>
 
 #include "model/base/ConfigNode.h"
 #include "model/base/MathTypes.h"
@@ -43,6 +45,24 @@ public:
 	int GetCount() const { return Count; }
 	const FLight& Get(const int InIndex) const { return Lights[static_cast<size_t>(InIndex)]; }
 	float GetStrength(int InIndex) const;
+	/** Away from the flashes that reach this point; longer the nearer and stronger they are, at most about 1.5. */
+	Vec2f GetShadowPush(const Vec2f& InAt) const
+	{
+		Vec2f Result(0.0f, 0.0f);
+		for (int Index = 0; Index < Count; ++Index)
+		{
+			const FLight& Light = Get(Index);
+			const float X = InAt.X - Light.Position.X;
+			const float Y = InAt.Y - Light.Position.Y;
+			const float Distance = std::hypot(X, Y);
+			if (Distance > 1.0f && Distance < Light.RadiusPx)
+			{
+				const float Weight = std::min(1.5f, GetStrength(Index)) * (1.0f - Distance / Light.RadiusPx) / Distance;
+				Result = Vec2f(Result.X + X * Weight, Result.Y + Y * Weight);
+			}
+		}
+		return Result;
+	}
 
 private:
 	int FindWeakest() const;

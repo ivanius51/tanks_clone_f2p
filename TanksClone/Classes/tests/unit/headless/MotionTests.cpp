@@ -4,7 +4,9 @@
 
 #include "model/render/BulletTrail.h"
 #include "model/render/HullMotion.h"
+#include "model/render/PointLights.h"
 #include "model/render/ShadowCast.h"
+#include "model/render/Shockwaves.h"
 #include "model/replay/GhostTrack.h"
 #include "model/render/ScreenShake.h"
 #include "tests/framework/TestFramework.h"
@@ -82,6 +84,33 @@ void AddMotionTests(TestSuite& InSuite)
 		InContext.Expect(std::abs(Trail.GetPoints()[3].X - 75.0f) < 0.001f, "cut at the length");
 		Trail.Add(model::Vec2f(500.0f, 0.0f), 25.0f, 50.0f);
 		InContext.Expect(Trail.GetPoints().Size() == 1, "a reused bullet starts over"); });
+
+	InSuite.Add("Shockwaves: a ring spreads, weakens and goes", [](TestContext& InContext)
+		{
+		model::Shockwaves Waves;
+		model::ShockwaveDef Def;
+		Def.RadiusTiles = 2.0f;
+		for (int Index = 0; Index < model::Shockwaves::MaxWaves + 2; ++Index)
+		{
+			Waves.Spawn(Def, model::Vec2f(0.0f, 0.0f));
+		}
+		InContext.Expect(Waves.GetCount() == model::Shockwaves::MaxWaves, "no more than the slots");
+		Waves.Tick(Def.Life * 0.5f);
+		InContext.Expect(Waves.Get(0).GetRadiusTiles() > 1.0f && Waves.Get(0).GetPushTiles() < Def.PushTiles, "wider and weaker");
+		Waves.Tick(Def.Life);
+		InContext.Expect(Waves.GetCount() == 0, "gone"); });
+
+	InSuite.Add("PointLights: a flash pushes shadows away from itself", [](TestContext& InContext)
+		{
+		model::PointLights Lights;
+		model::PointLightDef Def;
+		Def.RadiusTiles = 2.0f;
+		Def.Intensity = 1.0f;
+		Def.Life = 1.0f;
+		Lights.Spawn(Def, model::Vec2f(0.0f, 0.0f), 100.0f);
+		InContext.Expect(Lights.GetShadowPush(model::Vec2f(20.0f, 0.0f)).X > Lights.GetShadowPush(model::Vec2f(80.0f, 0.0f)).X, "stronger nearby");
+		InContext.Expect(Lights.GetShadowPush(model::Vec2f(0.0f, -20.0f)).Y < 0.0f, "away from the flash");
+		InContext.Expect(Lights.GetShadowPush(model::Vec2f(200.0f, 0.0f)).X == 0.0f, "not past its reach"); });
 
 	InSuite.Add("GhostTrack: finds the place at a time and nothing outside the attempt", [](TestContext& InContext)
 		{

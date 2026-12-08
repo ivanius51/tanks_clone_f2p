@@ -151,6 +151,7 @@ void TileMergeView::Reconfigure(const model::TileMergeSettings& InSettings)
 	if (Gpu)
 	{
 		Gpu->SetShadowParent(ShadowParent);
+		Gpu->SetCanopyShadow(CanopyShadowOffset, CanopyShadowOpacity);
 		Gpu->SetCanopyParent(CanopyParent);
 		Gpu->SetCanopyWalls(CanopyWalls);
 	}
@@ -250,6 +251,16 @@ void TileMergeView::SetCanopyParent(cocos2d::Node* const InParent)
 	if (Gpu)
 	{
 		Gpu->SetCanopyParent(InParent);
+	}
+}
+
+void TileMergeView::SetCanopyShadow(const cocos2d::Vec2& InOffset, const float InOpacity)
+{
+	CanopyShadowOffset = InOffset;
+	CanopyShadowOpacity = InOpacity;
+	if (Gpu)
+	{
+		Gpu->SetCanopyShadow(InOffset, InOpacity);
 	}
 }
 

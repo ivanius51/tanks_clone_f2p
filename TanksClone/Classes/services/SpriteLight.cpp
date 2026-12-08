@@ -72,10 +72,11 @@ void main()
 	float Bump = dot(Away.rgb - Toward.rgb, Luma) * Toward.a * Away.a;
 	vec3 Lit = mix(Texel.rgb * u_ambient, u_highlight.rgb * Texel.a, Rim * u_highlight.a);
 	float Shaping = 1.0 - Dark * u_edge.x;
+	vec3 SurfaceNormal = vec3(0.0, 0.0, 1.0);
 	if (u_normalMode.z > 0.5)
 	{
-		vec3 Normal = texture2D(u_normals, v_texCoord).rgb * 2.0 - 1.0;
-		Shaping += (dot(Normal, u_light) - u_light.z) * u_edge.y;
+		SurfaceNormal = texture2D(u_normals, v_texCoord).rgb * 2.0 - 1.0;
+		Shaping += (dot(SurfaceNormal, u_light) - u_light.z) * u_edge.y;
 	}
 	else
 	{
@@ -87,7 +88,15 @@ void main()
 	{
 		vec4 Flash = u_flashes[Index];
 		float Fall = clamp(1.0 - distance(v_worldPos, Flash.xy) / max(Flash.z, 1.0), 0.0, 1.0);
-		Glow += u_flashColors[Index] * (Fall * Fall * Flash.w);
+		float Relief = 1.0;
+		if (u_normalMode.x > 0.5 && u_normalMode.z > 0.5)
+		{
+			// The ground is never turned, so the way to the flash is the same in the texture, with v pointing down.
+			vec2 To = Flash.xy - v_worldPos;
+			vec3 Ray = normalize(vec3(To.x, -To.y, max(Flash.z, 1.0) * 0.25));
+			Relief = clamp(1.0 + (dot(SurfaceNormal, Ray) - Ray.z) * 2.0, 0.0, 2.5);
+		}
+		Glow += u_flashColors[Index] * (Fall * Fall * Flash.w * Relief);
 	}
 	Lit += Texel.rgb * Glow * u_flashOn;
 	gl_FragColor = v_fragmentColor * vec4(Lit, Texel.a);
@@ -326,7 +335,7 @@ void SpriteLight::SetUniforms(const FLitState& InLit) const
 	const float Elevation = Light.GetElevationDeg() * DegToRad;
 	InLit.State->setUniformVec3("u_light", cocos2d::Vec3(Direction.X * std::cos(Elevation), Direction.Y * std::cos(Elevation), std::sin(Elevation)));
 	const bool bUseNormals = InLit.NormalTexture && (Features.bNormalMap || (InLit.Class == model::LitClass::Floor && Features.bBump && Features.bTileNormals));
-	InLit.State->setUniformVec3("u_normalMode", cocos2d::Vec3(0.0f, 0.0f, bUseNormals ? 1.0f : 0.0f));
+	InLit.State->setUniformVec3("u_normalMode", cocos2d::Vec3(InLit.Class == model::LitClass::Floor ? 1.0f : 0.0f, 0.0f, bUseNormals ? 1.0f : 0.0f));
 }
 
 void SpriteLight::RefreshIfChanged()

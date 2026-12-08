@@ -1,3 +1,7 @@
+#include "game/fx/Effects.h"
+#include "game/fx/ShockwaveLayer.h"
+#include "services/DepthLook.h"
+#include "ui/CocosConvert.h"
 #include "tests/Showcase.h"
 
 #include <algorithm>
@@ -397,6 +401,34 @@ namespace
 	// Builds the shots of one part. Unknown names add nothing (the run then ends at once).
 	void BuildPartShots(const std::string_view InPart)
 	{
+		if (InPart == "light")
+		{
+			// A forest map with the sun high and low, then a blast beside the player.
+			for (const float Elevation : { 53.0f, 14.0f })
+			{
+				GShow.Shots.PushBack({ [Elevation]()
+				{
+					GameContext::Get<DepthLook>().EditSettings().GetLight().SetElevationDeg(Elevation);
+					GameContext::Get<DepthLook>().PinTuning();
+					cocos2d::Director::getInstance()->replaceScene(view::cocos::GameScene::CreateForTest(BuiltinLevel(7), false));
+				}, 4.0f, Elevation > 30.0f ? "sun_high.png" : "sun_low.png" });
+			}
+			GShow.Shots.PushBack({ []()
+			{
+				GameContext::Get<ObjectsFactory>().ForEachObject<Vehicle>([](Vehicle& InTank)
+				{
+					if (InTank.GetTeam() == ETeam::Player && InTank.GetVisual())
+					{
+						const cocos2d::Vec2 At = view::cocos::ToCocos(InTank.GetPosition()) + cocos2d::Vec2(TileSize * 1.5f, TileSize * 1.5f);
+						if (ShockwaveLayer* const Waves = ShockwaveLayer::GetCurrent())
+						{
+							effects::Explosion(Waves->getParent(), At, true);
+						}
+					}
+				});
+			}, 0.12f, "blast.png" });
+			return;
+		}
 		if (InPart == "effects")
 		{
 			// Trails, lights with shadows and slow motion in a running battle; the player's own profile stays as it is.

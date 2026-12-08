@@ -43,6 +43,9 @@ public:
 	/** A flash of light at a point of the scene (world pixels), from an effect such as a muzzle flash or an explosion. */
 	void AddFlash(const model::PointLightDef& InDef, const model::Vec2f& InWorldPosition, float InWorldRadiusPx);
 	const model::PointLights& GetFlashes() const { return Flashes; }
+	/** Ages the flashes once per frame, however often it is called. */
+	void UpdateFlashes();
+	void ClearFlashes() { Flashes.Clear(); }
 
 	static int GetDirectionBucket(float InRotationDeg);
 	static constexpr int DirectionBuckets = 16;
@@ -62,7 +65,6 @@ private:
 	void Reset();
 	bool PrepareRut();
 	void RefreshIfChanged();
-	void UpdateFlashes();
 	void SetFlashUniforms(cocos2d::GLProgramState& InState) const;
 
 	cocos2d::GLProgram* Program = nullptr;

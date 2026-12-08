@@ -1,6 +1,6 @@
 {
-	"explosion_small": { "frames": "boom%d", "count": 3, "delay": 0.05, "scale": 2.0, "light": { "color": [255, 170, 90], "radius_tiles": 2.0, "intensity": 1.0, "life": 0.2 } },
-	"explosion_big": { "frames": "boom%d", "count": 5, "delay": 0.05, "scale": 3.0, "light": { "color": [255, 150, 70], "radius_tiles": 3.5, "intensity": 1.4, "life": 0.35 } },
+	"explosion_small": { "shockwave": { "radius_tiles": 1.4, "width_tiles": 0.6, "push_tiles": 0.1, "life": 0.3 }, "frames": "boom%d", "count": 3, "delay": 0.05, "scale": 2.0, "light": { "color": [255, 170, 90], "radius_tiles": 2.0, "intensity": 1.0, "life": 0.2 } },
+	"explosion_big": { "shockwave": { "radius_tiles": 3.0, "width_tiles": 0.9, "push_tiles": 0.22, "life": 0.5 }, "frames": "boom%d", "count": 5, "delay": 0.05, "scale": 3.0, "light": { "color": [255, 150, 70], "radius_tiles": 3.5, "intensity": 1.4, "life": 0.35 } },
 	"hit_brick": { "frames": "hit_brick_%d", "count": 3, "delay": 0.04, "scale": 3.0, "face_shot": true },
 	"hit_stone": { "frames": "hit_stone_%d", "count": 3, "delay": 0.04, "scale": 3.0, "face_shot": true },
 	"hit_wood": { "frames": "hit_wood_%d", "count": 3, "delay": 0.045, "scale": 3.0, "face_shot": true },

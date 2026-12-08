@@ -58,6 +58,7 @@ void BattleLightLayer::Attach(cocos2d::Node& InWorld)
 {
 	Settings = BattleLightSettings::Load();
 	World = &InWorld;
+	GameContext::Get<SpriteLight>().ClearFlashes();
 	Pools.Clear();
 	Trails.Clear();
 	Lights = cocos2d::Node::create();
@@ -73,6 +74,7 @@ void BattleLightLayer::Update(const float InWorldTimeScale)
 	{
 		return;
 	}
+	GameContext::Get<SpriteLight>().UpdateFlashes();
 	TArray<FSource> Sources;
 	UpdateTrails(InWorldTimeScale, Sources);
 	UpdateLights(Sources);

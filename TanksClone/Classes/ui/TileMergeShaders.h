@@ -530,6 +530,15 @@ void main()
 			treeAlpha = smoothstep(0.2, 0.6, rim) * forestAlpha(tile.x, tile.y);
 			trees = withTexture(vec3(0.0), 1.0, tile.x, tile.y);
 		}
+		if (u_floorLight.z > 0.0 && total > 0.0)
+		{
+			// the painted floors take the same bump as the others, from the brightness of the dominant picture
+			float slot = blend.x >= max(blend.y, blend.z) ? 0.0 : (blend.y >= blend.z ? 2.0 : 3.0);
+			vec2 slope = u_edge.xy * (1.5 / TU);
+			float away = dot(withTexture(vec3(0.0), slot, tile.x - slope.x, tile.y - slope.y), vec3(0.299, 0.587, 0.114));
+			float toward = dot(withTexture(vec3(0.0), slot, tile.x + slope.x, tile.y + slope.y), vec3(0.299, 0.587, 0.114));
+			ground *= clamp(1.0 + (away - toward) / 255.0 * u_floorLight.z, 0.0, 2.0);
+		}
 		float alpha = treeAlpha + groundAlpha * (1.0 - treeAlpha);
 		vec3 mixedColor = (trees * treeAlpha + ground * groundAlpha * (1.0 - treeAlpha)) / max(alpha, 0.001);
 		gl_FragColor = vec4(clamp(mixedColor, 0.0, 255.0) / 255.0, alpha);
@@ -639,7 +648,11 @@ void main()
 		alpha *= mix(1.0, forestAlpha(tile.x, tile.y), u_texture.x);
 	}
 #endif
+#ifdef CANOPY_SHADOW
+	gl_FragColor = vec4(0.0, 0.0, 0.0, alpha * u_shadow.w);
+#else
 	gl_FragColor = vec4(clamp(color, 0.0, 255.0) / 255.0, alpha);
+#endif
 }
 )GLSL";
 
@@ -652,9 +665,9 @@ void main()
 	float soft = u_shadow.z;
 	float footprint = clamp((coverage(p, roundness) - (threshold - soft)) / (2.0 * soft), 0.0, 1.0);
 	float strongest = 0.0;
-	for (int tap = 0; tap <= 6; ++tap)
+	for (int tap = 0; tap <= 20; ++tap)
 	{
-		float along = float(tap) / 6.0;
+		float along = float(tap) / 20.0;
 		float cover = coverage(p - u_shadow.xy * along, roundness);
 		strongest = max(strongest, clamp((cover - (threshold - soft)) / (2.0 * soft), 0.0, 1.0));
 	}

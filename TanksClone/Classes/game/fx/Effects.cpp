@@ -10,6 +10,7 @@
 #include "model/base/ConfigNode.h"
 #include "model/base/Log.h"
 #include "game/fx/BattleLightLayer.h"
+#include "game/fx/ShockwaveLayer.h"
 #include "model/render/PointLights.h"
 #include "services/ResourceManager.h"
 #include "services/SpriteLight.h"
@@ -83,6 +84,14 @@ void Play(const std::string_view InEffectId, cocos2d::Node* const InParent, cons
 	else
 	{
 		CurrentSprite->runAction(cocos2d::Sequence::create(cocos2d::Animate::create(CurrentAnimation), cocos2d::RemoveSelf::create(), nullptr));
+	}
+	if (const model::IConfigNode* const WaveNode = Definition->FindChild("shockwave"))
+	{
+		ShockwaveLayer* const Waves = ShockwaveLayer::GetCurrent();
+		if (Waves && Waves->getParent() == InParent)
+		{
+			Waves->Spawn(model::ShockwaveDef::FromNode(*WaveNode), InPosition);
+		}
 	}
 	if (const model::IConfigNode* const LightNode = Definition->FindChild("light"))
 	{

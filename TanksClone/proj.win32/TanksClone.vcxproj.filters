@@ -1121,6 +1121,9 @@
     <ClInclude Include="..\Classes\game\fx\ShadowLayer.h">
       <Filter>Classes\game\fx</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\game\fx\ShockwaveLayer.h">
+      <Filter>Classes\game\fx</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\game\fx\TankLook.h">
       <Filter>Classes\game\fx</Filter>
     </ClInclude>
@@ -1497,6 +1500,9 @@
       <Filter>Classes\model\render</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\model\render\ShadowShape.h">
+      <Filter>Classes\model\render</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\render\Shockwaves.h">
       <Filter>Classes\model\render</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\model\render\TextSize.h">
@@ -2123,6 +2129,9 @@
       <Filter>Classes\game\fx</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\game\fx\ShadowLayer.cpp">
+      <Filter>Classes\game\fx</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\game\fx\ShockwaveLayer.cpp">
       <Filter>Classes\game\fx</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\game\fx\TankLook.cpp">

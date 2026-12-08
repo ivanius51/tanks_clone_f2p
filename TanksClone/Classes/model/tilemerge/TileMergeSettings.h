@@ -86,8 +86,8 @@ public:
 	bool IsShadowEnabled() const { return ShadowOpacity > 0.0f; }
 	float GetShadowOpacity() const { return ShadowOpacity; }
 	void SetShadowOpacity(float InOpacity);
-	static constexpr float MaxShadowOffsetPx = 64.0f;
-	static constexpr float MaxShadowLengthPx = 64.0f;
+	static constexpr float MaxShadowOffsetPx = 256.0f;
+	static constexpr float MaxShadowLengthPx = 256.0f;
 	static constexpr float TexturePixelsPerTile = 64.0f;
 	static constexpr float MaxBump = 8.0f;
 	static constexpr float MinEdgeLightPx = 0.5f;

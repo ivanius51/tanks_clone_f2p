@@ -1,0 +1,3 @@
+Shadows stretch from the object at a low sun instead of sliding away, and swing away from explosions.
+Shockwave ripple around explosions. Leaf canopies cast shadows. Stronger ground relief.
+Boxes and the base tilt as a lid with a front face. An intact unmerged wall is one sprite.

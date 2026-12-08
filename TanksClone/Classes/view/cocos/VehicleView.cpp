@@ -4,7 +4,9 @@
 
 #include "core/GameConstants.h"
 #include "core/GameContext.h"
+#include "game/fx/GroundShadow.h"
 #include "game/fx/ShadowLayer.h"
+#include "model/render/ShadowShape.h"
 #include "game/fx/TankTilt.h"
 #include "model/base/ConfigNode.h"
 #include "model/base/SimulationClock.h"
@@ -96,18 +98,25 @@ void VehicleView::UpdateBodyShadow(cocos2d::Node* const InNode, const cocos2d::V
 	Layer.Register(Shadow, *Visual);
 	Shadow.setOpacity(ShadowLayerOpacity);
 	const model::DepthHeights& Heights = Settings.GetHeights();
-	const model::Vec2f Fall = Settings.GetScreenShadow(Heights.GetCaster(model::DepthCaster::Hull) + Heights.GetCaster(model::DepthCaster::Turret)) * TileSize;
-	Shadow.setPosition(InPosition + cocos2d::Vec2(Fall.X, Fall.Y));
+	const float Height = Heights.GetCaster(model::DepthCaster::Hull) + Heights.GetCaster(model::DepthCaster::Turret);
+	const model::Vec2f Fall = Settings.GetScreenShadow(Height) * TileSize + GroundShadow::GetFlashPush(*Visual, Height);
+	Shadow.setPosition(InPosition);
 	Shadow.setRotation(Visual->getRotation());
 	Shadow.setScale(Visual->getScaleX(), Visual->getScaleY());
+	const float Squash = Depth.IsTiltEnabled() ? Settings.GetCamera().GetSquash() : 1.0f;
+	// The fall in the hull's own space: unsquashed, turned back and unscaled.
+	const cocos2d::Vec2 Local = cocos2d::Vec2(Fall.X, Fall.Y / Squash).rotateByAngle(cocos2d::Vec2::ZERO, CC_DEGREES_TO_RADIANS(Visual->getRotation()))
+		/ std::max(0.01f, Visual->getScaleX());
+	const cocos2d::Size Content = Shadow.getContentSize();
+	const model::ShadowShape Shape = model::ShadowShape::Compute(model::Vec2f(Local.x, Local.y), model::Vec2f(Content.width, Content.height));
+	cocos2d::Mat4 Move;
+	cocos2d::Mat4::createTranslation(Shape.Offset.X, Shape.Offset.Y, 0.0f, &Move);
+	cocos2d::Mat4 Transform = Move * GroundShadow::MakeStretch(Shape, Content);
 	if (Depth.IsTiltEnabled())
 	{
-		Shadow.setAdditionalTransform(TankTilt::MakeSquash(Shadow.getContentSize(), Shadow.getRotation(), Settings.GetCamera().GetSquash()));
+		Transform = TankTilt::MakeSquash(Content, Shadow.getRotation(), Squash) * Transform;
 	}
-	else
-	{
-		Shadow.setAdditionalTransform(nullptr);
-	}
+	Shadow.setAdditionalTransform(&Transform);
 	Shadow.setVisible(false);
 }
 

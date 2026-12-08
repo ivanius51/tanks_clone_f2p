@@ -12,6 +12,7 @@ namespace game::view::cocos
 namespace
 {
 	constexpr int CellSpriteTag = 7001;
+	constexpr int BleedTag = 7002;
 	const cocos2d::Color3B DamagedCellColor(170, 160, 150);
 }
 
@@ -36,9 +37,34 @@ void WallView::Draw(const model::CellGrid& InMask, const bool bInMerged, const T
 
 	CurrentSprite->setCascadeOpacityEnabled(false);
 	CurrentSprite->setOpacity(0);
-	while (cocos2d::Node* Old = CurrentSprite->getChildByTag(CellSpriteTag))
+	for (const int Tag : { CellSpriteTag, BleedTag })
 	{
-		Old->removeFromParent();
+		while (cocos2d::Node* Old = CurrentSprite->getChildByTag(Tag))
+		{
+			Old->removeFromParent();
+		}
+	}
+	bool bIntact = !bInMerged && InBroken.IsEmpty();
+	for (int Row = 0; Row < CurrentSize && bIntact; ++Row)
+	{
+		for (int Column = 0; Column < CurrentSize && bIntact; ++Column)
+		{
+			bIntact = InMask.GetCellHealth(Column, Row) >= InMask.GetFullCellHealth();
+		}
+	}
+	// An untouched block is drawn whole: no seams to hide and one sprite instead of one per cell.
+	if (bIntact)
+	{
+		CurrentSprite->setOpacity(255);
+		if (Look.EdgeBleedOpacity > 0.0f)
+		{
+			auto Bleed = cocos2d::Sprite::createWithTexture(CurrentSprite->getTexture(), CurrentFrame);
+			Bleed->setPosition(CurrentFrame.size.width * 0.5f, CurrentFrame.size.height * 0.5f);
+			Bleed->setScale((CurrentFrame.size.width + 2.0f) / CurrentFrame.size.width, (CurrentFrame.size.height + 2.0f) / CurrentFrame.size.height);
+			Bleed->setOpacity(static_cast<uint8_t>(Look.EdgeBleedOpacity * 255.0f));
+			CurrentSprite->addChild(Bleed, -1, BleedTag);
+		}
+		return;
 	}
 	for (int Row = 0; Row < CurrentSize; ++Row)
 	{
@@ -163,6 +189,11 @@ void WallView::ThrowBigPiece(cocos2d::Sprite& InCell, const cocos2d::Vec2& InPos
 
 void WallView::ThrowAllDebris()
 {
+	// A block destroyed while still whole has no cells to throw: it just goes.
+	if (Bound)
+	{
+		Bound->removeChildByTag(BleedTag);
+	}
 	while (Bound)
 	{
 		auto* const Cell = static_cast<cocos2d::Sprite*>(Bound->getChildByTag(CellSpriteTag));

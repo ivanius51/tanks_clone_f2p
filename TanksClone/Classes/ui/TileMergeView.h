@@ -45,6 +45,7 @@ public:
 	void SetShadowParent(cocos2d::Node* InParent);
 	/** Where the GPU backend draws the forest leaf net: a node above the tanks. */
 	void SetCanopyParent(cocos2d::Node* InParent);
+	void SetCanopyShadow(const cocos2d::Vec2& InOffset, float InOpacity);
 	void SetCanopyWalls(const TArray<std::uint8_t>& InWalls);
 
 	void update(float InDelta) override;
@@ -106,6 +107,8 @@ private:
 
 	cocos2d::Node* ShadowParent = nullptr;
 	cocos2d::Node* CanopyParent = nullptr;
+	cocos2d::Vec2 CanopyShadowOffset;
+	float CanopyShadowOpacity = 0.0f;
 	TArray<std::uint8_t> CanopyWalls;
 	model::TileMergeSettings Settings;
 	model::TileMergeField Field;

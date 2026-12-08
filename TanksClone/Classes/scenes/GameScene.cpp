@@ -1,3 +1,4 @@
+#include "game/fx/ShockwaveLayer.h"
 #include "scenes/GameScene.h"
 #include "ui/CocosConvert.h"
 
@@ -152,6 +153,20 @@ namespace
 	constexpr float AiBotPanelY = 0.45f;
 	constexpr float CullMarginTiles = 2.0f;
 	constexpr int ZHud = 50;
+
+	// Turns a copy of a drawing into its own shadow.
+	void TintAsShadow(cocos2d::Node& InNode, const float InOpacity)
+	{
+		if (cocos2d::Sprite* const Sprite = dynamic_cast<cocos2d::Sprite*>(&InNode))
+		{
+			Sprite->setColor(cocos2d::Color3B::BLACK);
+			Sprite->setOpacity(static_cast<GLubyte>(Sprite->getOpacity() * InOpacity));
+		}
+		for (cocos2d::Node* const Child : InNode.getChildren())
+		{
+			TintAsShadow(*Child, InOpacity);
+		}
+	}
 	constexpr int ZOverlay = 100;
 
 	std::string Text(const std::string& InId)
@@ -401,10 +416,17 @@ bool GameScene::init(const int InLevelIndex, const Origin InOrigin, const LevelD
 
 	World = Node::create();
 	PlayArea->addChild(World, 1);
+	// Leaves stand about a tile above the ground; their shadow is what the same light throws from there.
+	constexpr float CanopyHeightTiles = 1.0f;
+	DepthLook& Look = GameContext::Get<DepthLook>();
+	const model::Vec2f LeafFall = Look.GetSettings().GetScreenShadow(CanopyHeightTiles) * TileSize;
+	const cocos2d::Vec2 CanopyFall(LeafFall.X, LeafFall.Y);
+	const float CanopyShade = Look.IsShadowEnabled() ? Look.GetSettings().GetLight().GetShadowOpacity() * 0.8f : 0.0f;
 	if (FloorMerge)
 	{
 		cocos2d::Node* const CanopyLayer = Node::create();
 		World->addChild(CanopyLayer, view::cocos::GetZOrder(model::RenderLayer::Canopy));
+		FloorMerge->SetCanopyShadow(CanopyFall, CanopyShade);
 		FloorMerge->SetCanopyParent(CanopyLayer);
 		FloorMerge->SetCanopyWalls(BuildWallMask());
 		AddForestSprites(MergeSettings, CanopyLayer, MergeSeed);
@@ -422,6 +444,12 @@ bool GameScene::init(const int InLevelIndex, const Origin InOrigin, const LevelD
 		{
 			World->addChild(Leaves, view::cocos::GetZOrder(model::RenderLayer::Canopy));
 		}
+		if (cocos2d::Node* const Shade = view::cocos::ForestTileLayer::CreateCanopy(MergeSettings, Level.GetColumnCount(), Level.GetRowCount(), Open); Shade && CanopyShade > 0.0f)
+		{
+			TintAsShadow(*Shade, CanopyShade);
+			Shade->setPosition(Shade->getPosition() + CanopyFall);
+			World->addChild(Shade, view::cocos::GetZOrder(model::RenderLayer::Canopy, -1));
+		}
 	}
 	if (bMerge)
 	{
@@ -433,6 +461,7 @@ bool GameScene::init(const int InLevelIndex, const Origin InOrigin, const LevelD
 	}
 	World->addChild(GradeLayer::Create(*PlayClip, Playfield.size), view::cocos::GetZOrder(model::RenderLayer::Grade));
 	BattleLights.Attach(*World);
+	World->addChild(ShockwaveLayer::Create(), view::cocos::GetZOrder(model::RenderLayer::Grade, 1));
 	GameContext::Get<model::GameEvents>().Clear();
 	GameContext::Get<model::Scheduler>().Clear();
 	FTransientString::ClearTransientStrings();

@@ -9,6 +9,7 @@
 #include "game/fx/TankTilt.h"
 #include "model/render/ShadowShape.h"
 #include "services/DepthLook.h"
+#include "services/SpriteLight.h"
 
 namespace game
 {
@@ -16,6 +17,8 @@ namespace game
 namespace
 {
 	constexpr int ShadowZ = -10;
+	// How many times its height an object's shadow swings away from a full-strength flash right next to it.
+	constexpr float FlashShadowTiles = 3.0f;
 	constexpr float DegreesToRadians = 3.14159265358979f / 180.0f;
 	constexpr float MinNodeScale = 0.01f;
 	// How many tiles up a caster drawn this much larger than its ground scale is (scale 1.5x = half a tile up).
@@ -82,8 +85,7 @@ void GroundShadow::Refresh(cocos2d::Sprite& InShadow, const model::DepthCaster I
 	const float CasterScale = std::max(Caster->getScaleX(), MinNodeScale);
 	const float AirTiles = std::max(0.0f, CasterScale / InGroundScale - 1.0f) * AirTilesPerScale;
 	model::Vec2f Fall = Settings.GetScreenShadow(Settings.GetHeights().GetCaster(InKind) + AirTiles) * TileSize;
-	// A low sun throws a shadow far away; a sprite shadow cut loose from its tank looks wrong, so it is shortened.
-	Fall = Fall * LengthShare;
+	Fall = Fall + GetFlashPush(*Caster, Settings.GetHeights().GetCaster(InKind));
 	const cocos2d::Vec2 Local = ToCasterSpace(*Caster, cocos2d::Vec2(Fall.X, Fall.Y), Squash, CasterScale);
 	const float ShadowScale = Settings.GetHeights().GetShadowScale(InKind) * InGroundScale / CasterScale;
 	const cocos2d::Size Content = InShadow.getContentSize();
@@ -93,24 +95,40 @@ void GroundShadow::Refresh(cocos2d::Sprite& InShadow, const model::DepthCaster I
 	InShadow.setScale(ShadowScale);
 	if (Shape.Stretch > 1.0f)
 	{
-		const float Angle = std::atan2(Shape.Axis.Y, Shape.Axis.X);
-		cocos2d::Mat4 ToCenter;
-		cocos2d::Mat4::createTranslation(Content.width * 0.5f, Content.height * 0.5f, 0.0f, &ToCenter);
-		cocos2d::Mat4 Turn;
-		cocos2d::Mat4::createRotationZ(Angle, &Turn);
-		cocos2d::Mat4 Stretch;
-		cocos2d::Mat4::createScale(Shape.Stretch, 1.0f, 1.0f, &Stretch);
-		cocos2d::Mat4 TurnBack;
-		cocos2d::Mat4::createRotationZ(-Angle, &TurnBack);
-		cocos2d::Mat4 FromCenter;
-		cocos2d::Mat4::createTranslation(-Content.width * 0.5f, -Content.height * 0.5f, 0.0f, &FromCenter);
-		const cocos2d::Mat4 Transform = ToCenter * Turn * Stretch * TurnBack * FromCenter;
+		const cocos2d::Mat4 Transform = MakeStretch(Shape, Content);
 		InShadow.setAdditionalTransform(&Transform);
 	}
 	else
 	{
 		InShadow.setAdditionalTransform(nullptr);
 	}
+}
+
+cocos2d::Mat4 GroundShadow::MakeStretch(const model::ShadowShape& InShape, const cocos2d::Size& InContent)
+{
+	const float Angle = std::atan2(InShape.Axis.Y, InShape.Axis.X);
+	cocos2d::Mat4 ToCenter;
+	cocos2d::Mat4::createTranslation(InContent.width * 0.5f, InContent.height * 0.5f, 0.0f, &ToCenter);
+	cocos2d::Mat4 Turn;
+	cocos2d::Mat4::createRotationZ(Angle, &Turn);
+	cocos2d::Mat4 Stretch;
+	cocos2d::Mat4::createScale(InShape.Stretch, 1.0f, 1.0f, &Stretch);
+	cocos2d::Mat4 TurnBack;
+	cocos2d::Mat4::createRotationZ(-Angle, &TurnBack);
+	cocos2d::Mat4 FromCenter;
+	cocos2d::Mat4::createTranslation(-InContent.width * 0.5f, -InContent.height * 0.5f, 0.0f, &FromCenter);
+	return ToCenter * Turn * Stretch * TurnBack * FromCenter;
+}
+
+model::Vec2f GroundShadow::GetFlashPush(const cocos2d::Node& InCaster, const float InHeight)
+{
+	SpriteLight& Light = GameContext::Get<SpriteLight>();
+	if (!Light.IsEnabled() || !InCaster.getParent())
+	{
+		return model::Vec2f(0.0f, 0.0f);
+	}
+	const cocos2d::Vec2 At = InCaster.getParent()->convertToWorldSpace(InCaster.getPosition());
+	return Light.GetFlashes().GetShadowPush(model::Vec2f(At.x, At.y)) * (InHeight * TileSize * FlashShadowTiles);
 }
 
 float GroundShadow::UpdateTilt(cocos2d::Sprite& InCaster, const model::DepthCaster InKind)
@@ -128,7 +146,16 @@ float GroundShadow::UpdateTilt(cocos2d::Sprite& InCaster, const model::DepthCast
 		return 1.0f;
 	}
 	const float Squash = Settings.GetCamera().GetSquash();
-	InCaster.setAdditionalTransform(TankTilt::MakeSquash(InCaster.getContentSize(), InCaster.getRotation(), Squash));
+	const bool bBox = InKind == model::DepthCaster::Crate || InKind == model::DepthCaster::Base;
+	cocos2d::Mat4 Tilt = TankTilt::MakeSquash(InCaster.getContentSize(), InCaster.getRotation(), Squash);
+	if (bBox)
+	{
+		// The lid moves up so that it and the front face below it fill exactly the cell the box stands on.
+		cocos2d::Mat4 Raise;
+		cocos2d::Mat4::createTranslation(0.0f, InCaster.getContentSize().height * (1.0f - Squash) * 0.5f, 0.0f, &Raise);
+		Tilt = Raise * Tilt;
+	}
+	InCaster.setAdditionalTransform(Tilt);
 	if (!Side)
 	{
 		Side = cocos2d::Sprite::create();
@@ -142,6 +169,14 @@ float GroundShadow::UpdateTilt(cocos2d::Sprite& InCaster, const model::DepthCast
 	}
 	Side->setVisible(true);
 	Side->setColor(GTilt.WallColor);
+	if (bBox)
+	{
+		// In the caster's own space the lid starts at its bottom edge; the face hangs from there, as tall as the lid was squashed.
+		Side->setAnchorPoint(cocos2d::Vec2(0.5f, 1.0f));
+		Side->setScale(1.0f, (1.0f - Squash) / Squash);
+		Side->setPosition(InCaster.getContentSize().width * 0.5f, 0.0f);
+		return Squash;
+	}
 	const float CasterScale = std::max(InCaster.getScaleX(), MinNodeScale);
 	const float SideHeight = Settings.GetCamera().GetSideHeight(Settings.GetHeights().GetCaster(InKind)) * TileSize;
 	const cocos2d::Vec2 Center(InCaster.getContentSize().width * 0.5f, InCaster.getContentSize().height * 0.5f);

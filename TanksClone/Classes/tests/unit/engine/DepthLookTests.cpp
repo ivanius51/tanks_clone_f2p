@@ -244,6 +244,7 @@ void AddDepthLookTests(TestSuite& InSuite)
 						int& ArtStyle = GameContext::Get<ProfileManager>().Get().ArtStyle;
 						const int SavedStyle = ArtStyle;
 						ArtStyle = static_cast<int>(EArtStyle::Look3D);
+						GameContext::Get<SpriteLight>().ClearFlashes();
 						Vehicle* const CurrentTank = CreateTankAt(InContext, PlayerTankPath(), cocos2d::Vec2(TileSize * 4.5f, TileSize * 4.5f));
 						Advance(0.05f);
 						ArtStyle = SavedStyle;
@@ -266,8 +267,10 @@ void AddDepthLookTests(TestSuite& InSuite)
 							return;
 						}
 						const model::DepthLookSettings& Settings = GameContext::Get<DepthLook>().GetSettings();
-						const model::Vec2f Expected = Settings.GetScreenShadow(Settings.GetHeights().GetCaster(model::DepthCaster::Hull) + Settings.GetHeights().GetCaster(model::DepthCaster::Turret)) * TileSize;
-						const cocos2d::Vec2 Fall = Shadow->getPosition() - Hull->getPosition();
+						// The silhouette is stretched from the tank to where the shadow ends, so its middle is half way there.
+						const model::Vec2f Expected = Settings.GetScreenShadow(Settings.GetHeights().GetCaster(model::DepthCaster::Hull) + Settings.GetHeights().GetCaster(model::DepthCaster::Turret)) * (TileSize * 0.5f);
+						const cocos2d::Vec2 Middle(Shadow->getContentSize().width * 0.5f, Shadow->getContentSize().height * 0.5f);
+						const cocos2d::Vec2 Fall = Hull->getParent()->convertToNodeSpace(Shadow->convertToWorldSpace(Middle)) - Hull->getPosition();
 						InContext.Expect(std::abs(Fall.x - Expected.X) < 0.05f && std::abs(Fall.y - Expected.Y) < 0.05f, "it falls away from the light by the hull and turret height");
 						InContext.Expect(Expected.X > 0.0f && Expected.Y < 0.0f, "with the default light it falls down and to the right, like the walls");
 						InContext.Expect(Shadow->getChildByName("track_left") != nullptr, "the tracks are part of the silhouette"); });
@@ -277,6 +280,7 @@ void AddDepthLookTests(TestSuite& InSuite)
 						int& ArtStyle = GameContext::Get<ProfileManager>().Get().ArtStyle;
 						const int SavedStyle = ArtStyle;
 						ArtStyle = static_cast<int>(EArtStyle::Look3D);
+						GameContext::Get<SpriteLight>().ClearFlashes();
 						Vehicle* const CurrentTank = CreateTankAt(InContext, PlayerTankPath(), cocos2d::Vec2(TileSize * 4.5f, TileSize * 4.5f));
 						if (!CurrentTank)
 						{
@@ -303,12 +307,12 @@ void AddDepthLookTests(TestSuite& InSuite)
 						InContext.Expect(Shadow != nullptr && (Shadow->isVisible() || (Layer && Layer->IsRegistered(*Shadow))), "the caster gets a ground shadow, drawn by itself or by the shadow layer");
 						if (Shadow)
 						{
-							const model::Vec2f Expected = Settings.GetScreenShadow(Height) * (TileSize * GroundShadow::LengthShare * 0.5f); // the stretched shadow is centred half way
+							const model::Vec2f Expected = Settings.GetScreenShadow(Height) * (TileSize * 0.5f); // the stretched shadow is centred half way
 							const cocos2d::Vec2 Fall = FallOf();
 							InContext.Expect(std::abs(Fall.x - Expected.X) < 0.05f && std::abs(Fall.y - Expected.Y) < 0.05f, "a turned caster's shadow still falls away from the light");
 							Caster->setScale(GroundScale * 1.5f);
 							Advance(0.05f);
-							const model::Vec2f Higher = Settings.GetScreenShadow(Height + 0.5f) * (TileSize * GroundShadow::LengthShare * 0.5f); // the stretched shadow is centred half way
+							const model::Vec2f Higher = Settings.GetScreenShadow(Height + 0.5f) * (TileSize * 0.5f); // the stretched shadow is centred half way
 							const cocos2d::Vec2 Raised = FallOf();
 							InContext.Expect(std::abs(Raised.x - Higher.X) < 0.05f && std::abs(Raised.y - Higher.Y) < 0.05f, "drawn half again as large, it is half a tile up and its shadow falls further");
 							InContext.ExpectNear(Shadow->getScale() * Caster->getScale(), GroundScale * Settings.GetHeights().GetShadowScale(model::DepthCaster::Pickup), 0.001f, "the shadow keeps its ground size");
