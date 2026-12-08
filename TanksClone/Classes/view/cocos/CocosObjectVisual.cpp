@@ -95,6 +95,15 @@ void CocosObjectVisual::PlayTankDestroyed(ports::IObjectVisual* const InWreck)
 	}
 }
 
+void CocosObjectVisual::PlayHeating(const float InSeconds)
+{
+	if (Wall && Node && !bPlainNode)
+	{
+		Node->setCascadeColorEnabled(true);
+		Node->runAction(cocos2d::TintTo::create(InSeconds, Wall->Look.HeatColor));
+	}
+}
+
 void CocosObjectVisual::DrawWall(const model::CellGrid& InMask, const bool bInMerged, const TArray<model::CellCoord>& InBroken, const model::Vec2f& InHeading, const std::uint32_t InOpenBelow)
 {
 	if (Wall)

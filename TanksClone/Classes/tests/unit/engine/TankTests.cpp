@@ -248,8 +248,17 @@ void AddTankTests(TestSuite& InSuite)
 						auto& Scheduler = GameContext::Get<model::Scheduler>();
 						auto& Clock = GameContext::Get<model::SimulationClock>();
 						InContext.Expect(CountWrecks() == 1, "the wreck is there");
-						Clock.Tick(21000.0f, std::chrono::microseconds::max());
-						Scheduler.Tick(21000.0f, std::chrono::microseconds::max());
+						const auto Pass = [&Clock, &Scheduler](const float InSeconds)
+							{
+								for (float Passed = 0.0f; Passed < InSeconds; Passed += 0.1f)
+								{
+									Clock.Tick(100.0f, std::chrono::microseconds::max());
+									Scheduler.Tick(100.0f, std::chrono::microseconds::max());
+								}
+							};
+						Pass(18.0f);
+						InContext.Expect(CountWrecks() == 1, "it only heats up before its time");
+						Pass(4.0f);
 						InContext.Expect(CountWrecks() == 0, "it is gone after its lifetime");
 						InContext.Expect(Neighbour->GetHealth() < Health, "and its blast hurts what stood beside it"); });
 

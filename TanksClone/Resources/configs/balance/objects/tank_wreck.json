@@ -1,6 +1,7 @@
 {
 	"cell_health": 4,
 	"lifetime_seconds": 20.0,
+	"warning_seconds": 4.0,
 	"expiry_blast_radius_tiles": 1.6,
 	"expiry_blast_damage": 4
 }

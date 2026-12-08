@@ -159,3 +159,4 @@ Screenshots of these features from the current build: [00_earlier-features](00_e
 - 2026-12-08 130 view_factory: game/fx moved to view/cocos/fx; ObjectsFactory makes views through ports::IViewFactory (CocosViewFactory)
 - 2026-12-08 131 game_off_cocos: game/ names no Cocos types or view code; objects work with IsInWorld, the visual port draws tank look and walls, Vehicle makes the wreck
 - 2026-12-08 132 wreck_expiry: tank wrecks nobody breaks blow up after 20 s (the lifetime timer never started before)
+- 2026-12-08 133 wreck_warning: a wreck heats red and smokes for its last 4 s before it blows up

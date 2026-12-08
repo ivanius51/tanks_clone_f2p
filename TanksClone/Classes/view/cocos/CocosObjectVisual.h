@@ -35,6 +35,7 @@ public:
 	void PlayTankDestroyed(ports::IObjectVisual* InWreck) override;
 	void DrawWall(const model::CellGrid& InMask, bool bInMerged, const TArray<model::CellCoord>& InBroken, const model::Vec2f& InHeading, std::uint32_t InOpenBelow) override;
 	void ThrowWallDebris() override;
+	void PlayHeating(float InSeconds) override;
 	bool ShowsOpenSides() const override;
 
 	void SetPosition(const model::Vec2f& InPosition) override;

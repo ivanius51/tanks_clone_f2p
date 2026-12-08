@@ -53,6 +53,8 @@ private:
 	~Wall() override;
 
 	void OnCarved(const model::CarveEvent& InEvent) override;
+	/** One beat of the warning before the lifetime ends: smoke, and the end after the last one. */
+	void Warn();
 	/** The configured lifetime ran out. */
 	void Expire();
 	bool EnsureBody() const;
@@ -83,6 +85,11 @@ private:
 	int BlastDamage = 0;
 	float ExpiryBlastRadius = 0.0f;
 	int ExpiryBlastDamage = 0;
+	float WarningSeconds = 0.0f;
+	float WarningInterval = 0.25f;
+	int WarningBeats = 0;
+	/** Effect repeated while the wall is about to blow up. */
+	std::string WarningEffect;
 	TArray<model::CellCoord> BrokenCells;
 	bool bBreakBlast = true;
 	/** Effect of the wall falling apart; empty plays none. */

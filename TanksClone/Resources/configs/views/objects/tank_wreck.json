@@ -1,5 +1,7 @@
 {
 	"hit_effect": "hit_armor",
+	"warning_effect": "wreck_heat",
+	"heat_color": [210, 75, 50],
 	"debris_seconds": 0.3,
 	"debris_distance_tiles": 0.6
 }

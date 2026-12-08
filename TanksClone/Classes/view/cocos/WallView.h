@@ -23,6 +23,8 @@ struct WallLook
 	float BigPieceStaySeconds = 0.0f;
 	/** Shows a front face where nothing stands below. */
 	bool bSideFace = false;
+	/** The tint a wall about to blow up heats to. */
+	cocos2d::Color3B HeatColor{ 210, 75, 50 };
 };
 
 /** The look a wall's config asks for, in the active art style. */

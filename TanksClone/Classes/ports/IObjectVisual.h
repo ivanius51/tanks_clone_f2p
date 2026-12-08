@@ -59,6 +59,8 @@ public:
 	/** Draws a wall's standing cells; InBroken fly off along InHeading. Bit N of InOpenBelow: nothing stands under column N. */
 	virtual void DrawWall(const model::CellGrid& InMask, bool bInMerged, const TArray<model::CellCoord>& InBroken, const model::Vec2f& InHeading, std::uint32_t InOpenBelow) {}
 	virtual void ThrowWallDebris() {}
+	/** The wall is about to blow up: it glows hotter over InSeconds. */
+	virtual void PlayHeating(float InSeconds) {}
 	/** The wall shows a front face where nothing stands below it, so it has to know what does. */
 	virtual bool ShowsOpenSides() const { return false; }
 	/** Runs InAction every InInterval seconds for as long as the visual lives; the key names the timer, a second call with it replaces the first. */

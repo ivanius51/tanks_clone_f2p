@@ -24,6 +24,10 @@ WallLook ReadWallLook(const model::JsonValue::Object& InData)
 	Look.DebrisForwardShare = DataConverter::GetFloat(InData, "debris_forward_share", 0.7f);
 	Look.BigPieceChance = DataConverter::GetFloat(InData, "big_piece_chance", 0.2f);
 	Look.BigPieceStaySeconds = DataConverter::GetFloat(InData, "big_piece_stay_seconds", 4.0f);
+	if (const model::JsonValue* const Heat = InData.Find("heat_color"))
+	{
+		Look.HeatColor = DataConverter::ValueToColor3B(*Heat);
+	}
 	return Look;
 }
 

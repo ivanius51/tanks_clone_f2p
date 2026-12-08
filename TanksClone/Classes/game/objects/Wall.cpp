@@ -51,11 +51,15 @@ void Wall::Configure(const model::JsonValue::Object& InData)
 	const float Lifetime = DataConverter::GetFloat(InData, "lifetime_seconds", 0.0f);
 	ExpiryBlastRadius = DataConverter::GetFloat(InData, "expiry_blast_radius_tiles", 0.0f) * TileSize;
 	ExpiryBlastDamage = DataConverter::GetInt(InData, "expiry_blast_damage", 0);
+	WarningEffect = DataConverter::GetString(InData, "warning_effect", "");
+	WarningInterval = std::max(0.05f, DataConverter::GetFloat(InData, "warning_interval_seconds", WarningInterval));
+	WarningSeconds = std::clamp(DataConverter::GetFloat(InData, "warning_seconds", 0.0f), 0.0f, std::max(0.0f, Lifetime));
+	WarningBeats = static_cast<int>(WarningSeconds / WarningInterval);
 	// The wall is not placed yet: the timer starts now and finds out when it fires.
 	if (Lifetime > 0.0f)
 	{
-		LifetimeHandle = GameContext::Get<model::Scheduler>().After(Lifetime, [this]()
-			{ Expire(); });
+		LifetimeHandle = GameContext::Get<model::Scheduler>().After(Lifetime - WarningBeats * WarningInterval, [this]()
+			{ Warn(); });
 	}
 	Redraw();
 }
@@ -63,6 +67,33 @@ void Wall::Configure(const model::JsonValue::Object& InData)
 const std::string& Wall::GetContents() const
 {
 	return Contents;
+}
+
+void Wall::Warn()
+{
+	if (IsDestroying())
+	{
+		return;
+	}
+	if (WarningBeats <= 0)
+	{
+		Expire();
+		return;
+	}
+	if (GetVisual())
+	{
+		if (WarningBeats == static_cast<int>(WarningSeconds / WarningInterval))
+		{
+			GetVisual()->PlayHeating(WarningSeconds);
+		}
+		if (!WarningEffect.empty())
+		{
+			PlayEffect(WarningEffect, GetPosition(), model::Vec2f());
+		}
+	}
+	--WarningBeats;
+	LifetimeHandle = GameContext::Get<model::Scheduler>().After(WarningInterval, [this]()
+		{ Warn(); });
 }
 
 void Wall::Expire()
