@@ -172,3 +172,4 @@ Screenshots of these features from the current build: [00_earlier-features](00_e
 - 2026-12-08 143 cleanup_docs_previews: old run logs, traces and dumps are removed by build and verify; history pictures are WebP; settings previews retaken without debug drawing
 - 2026-12-08 144 ultra_walls: ultra drew every wall pattern at half size (pattern_scale 2); it now has the same layout as high at double resolution
 - 2026-12-08 145 core_off_cocos: core/ and game/ name no engine types; shipped files are read through ports::IFileSource; verify.ps1 fails if an engine-free layer names the engine
+146. 2026-12-08: Ultra uses the single shadow pass (wall and caster heights), so walls shade tanks. The pass now draws with the main traversal transforms; on a wide window it had moved walls and tanks aside.

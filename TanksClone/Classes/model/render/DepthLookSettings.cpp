@@ -75,6 +75,8 @@ void DepthLookSettings::ApplyQuality(const IConfigNode& InNode, const GraphicsQu
 	}
 	ShadowLayerScale = std::clamp(Level->GetValueOr("shadow_layer_scale", ShadowLayerScale), MinShadowLayerScale, 1.0f);
 	bLightShader = Level->GetValueOr("light_shader", bLightShader);
+	// one pass for every shadow, from wall and caster heights, so walls shade tanks
+	Light.SetHeightPass(Level->GetValueOr("height_pass", false));
 	GroundSubdivision = std::clamp(Level->GetValueOr("ground_subdivision", GroundSubdivision), 1, MaxGroundSubdivision);
 	if (const IConfigNode* const Features = Level->FindChild("features"))
 	{

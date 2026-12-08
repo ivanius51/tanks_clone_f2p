@@ -141,16 +141,17 @@ void HeightShadowLayer::visit(cocos2d::Renderer* const InRenderer, const cocos2d
 	};
 	InRenderer->addCommand(&ClipOffCommand);
 	const cocos2d::Mat4 World = getParent()->getNodeToWorldTransform();
+	// The main traversal's transforms, not the nodes' world ones: they differ on a wide window, and a node visited twice in a frame
+	// is drawn where the last visit put it.
+	const cocos2d::Mat4 FromWorld = InParentTransform * World.getInversed();
 	WallHeights->beginWithClear(0.0f, 0.0f, 0.0f, 0.0f);
-	Walls->visit(InRenderer, World, FLAGS_TRANSFORM_DIRTY);
+	Walls->visit(InRenderer, InParentTransform, FLAGS_TRANSFORM_DIRTY);
 	WallHeights->end();
 	CasterHeights->beginWithClear(0.0f, 0.0f, 0.0f, 0.0f);
 	if (Casters)
 	{
-		Casters->ForEachCaster([InRenderer](cocos2d::Node& InCaster)
-		{
-			InCaster.visit(InRenderer, InCaster.getParent()->getNodeToWorldTransform(), FLAGS_TRANSFORM_DIRTY);
-		});
+		Casters->ForEachCaster([InRenderer, &FromWorld](cocos2d::Node& InCaster)
+			{ InCaster.visit(InRenderer, FromWorld * InCaster.getParent()->getNodeToWorldTransform(), FLAGS_TRANSFORM_DIRTY); });
 	}
 	CasterHeights->end();
 	ClipRestoreCommand.init(getGlobalZOrder());
@@ -173,10 +174,8 @@ void HeightShadowLayer::visit(cocos2d::Renderer* const InRenderer, const cocos2d
 	const float Caster = Heights.GetCaster(model::DepthCaster::Hull) + Heights.GetCaster(model::DepthCaster::Turret);
 	State->setUniformVec2("u_reach", cocos2d::Vec2(-Fall.X / Window.width, -Fall.Y / Window.height));
 	State->setUniformVec3("u_heights", cocos2d::Vec3(Heights.GetWall(model::MergeMaterial::Brick), Caster, Opacity));
-	const cocos2d::Scene* const Scene = getScene();
-	cocos2d::Mat4 DisplayTransform;
-	cocos2d::Mat4::createTranslation(Scene ? Scene->getPositionX() * 2.0f : 0.0f, Scene ? Scene->getPositionY() * 2.0f : 0.0f, 0.0f, &DisplayTransform);
-	Display->visit(InRenderer, DisplayTransform, FLAGS_TRANSFORM_DIRTY);
+	// The texture holds the window; the same step puts its quad over the window.
+	Display->visit(InRenderer, FromWorld, FLAGS_TRANSFORM_DIRTY);
 }
 
 } // namespace game::view::cocos
