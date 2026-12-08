@@ -1023,6 +1023,9 @@
     <Filter Include="Classes\scenes\battle">
       <UniqueIdentifier>{bb91484b-070f-4a43-8e88-929fc9db2c71}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Classes\scenes\editor">
+      <UniqueIdentifier>{7c1d3a52-9b0e-4f6a-8d21-5e4b90c7a1f3}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\Classes\AppDelegate.h">
@@ -1645,6 +1648,21 @@
     </ClInclude>
     <ClInclude Include="..\Classes\scenes\battle\LightTuningPanel.h">
       <Filter>Classes\scenes\battle</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\scenes\editor\EditorCommon.h">
+      <Filter>Classes\scenes\editor</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\scenes\editor\EditorContextMenu.h">
+      <Filter>Classes\scenes\editor</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\scenes\editor\EditorLibraryPanel.h">
+      <Filter>Classes\scenes\editor</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\scenes\editor\EditorMapView.h">
+      <Filter>Classes\scenes\editor</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\scenes\editor\EditorWorkspace.h">
+      <Filter>Classes\scenes\editor</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\scenes\battle\PauseMenu.h">
       <Filter>Classes\scenes\battle</Filter>
@@ -2562,6 +2580,18 @@
     </ClCompile>
     <ClCompile Include="..\Classes\scenes\battle\LightTuningPanel.cpp">
       <Filter>Classes\scenes\battle</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\scenes\editor\EditorContextMenu.cpp">
+      <Filter>Classes\scenes\editor</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\scenes\editor\EditorLibraryPanel.cpp">
+      <Filter>Classes\scenes\editor</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\scenes\editor\EditorMapView.cpp">
+      <Filter>Classes\scenes\editor</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\scenes\editor\EditorWorkspace.cpp">
+      <Filter>Classes\scenes\editor</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\scenes\battle\PauseMenu.cpp">
       <Filter>Classes\scenes\battle</Filter>

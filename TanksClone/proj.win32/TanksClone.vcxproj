@@ -709,6 +709,11 @@
     <ClInclude Include="..\Classes\scenes\battle\LevelResult.h" />
     <ClInclude Include="..\Classes\scenes\battle\LevelScenery.h" />
     <ClInclude Include="..\Classes\scenes\battle\LightTuningPanel.h" />
+    <ClInclude Include="..\Classes\scenes\editor\EditorCommon.h" />
+    <ClInclude Include="..\Classes\scenes\editor\EditorContextMenu.h" />
+    <ClInclude Include="..\Classes\scenes\editor\EditorLibraryPanel.h" />
+    <ClInclude Include="..\Classes\scenes\editor\EditorMapView.h" />
+    <ClInclude Include="..\Classes\scenes\editor\EditorWorkspace.h" />
     <ClInclude Include="..\Classes\scenes\battle\PauseMenu.h" />
     <ClInclude Include="..\Classes\scenes\battle\TileTuningPanel.h" />
     <ClInclude Include="..\Classes\scenes\EditorScene.h" />
@@ -981,6 +986,10 @@
     <ClCompile Include="..\Classes\scenes\battle\LevelResult.cpp" />
     <ClCompile Include="..\Classes\scenes\battle\LevelScenery.cpp" />
     <ClCompile Include="..\Classes\scenes\battle\LightTuningPanel.cpp" />
+    <ClCompile Include="..\Classes\scenes\editor\EditorContextMenu.cpp" />
+    <ClCompile Include="..\Classes\scenes\editor\EditorLibraryPanel.cpp" />
+    <ClCompile Include="..\Classes\scenes\editor\EditorMapView.cpp" />
+    <ClCompile Include="..\Classes\scenes\editor\EditorWorkspace.cpp" />
     <ClCompile Include="..\Classes\scenes\battle\PauseMenu.cpp" />
     <ClCompile Include="..\Classes\scenes\battle\TileTuningPanel.cpp" />
     <ClCompile Include="..\Classes\services\ArtStyle.cpp" />

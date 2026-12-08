@@ -154,3 +154,4 @@ Screenshots of these features from the current build: [00_earlier-features](00_e
 - 2026-12-08 125 game_scene_split: scenery, enemies and loot, pause, result, ghosts, AI overlay and tuning panels moved to scenes/battle
 - 2026-12-08 126 brick_rows_275: smaller bricks on wall tops, brick_top_rows 2.75
 - 2026-12-08 127 brick_even_rows: wall tops have equal brick rows, no short strip where tiles meet
+- 2026-12-08 128 editor_scene_split: levels and drafts, map drawing, library tab and context menu moved to scenes/editor

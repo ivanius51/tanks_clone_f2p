@@ -3,25 +3,23 @@
 #include <array>
 #include "templates/TContainers.h"
 #include "templates/TFunction.h"
-#include <map>
-#include <memory>
 #include <string>
-#include <unordered_map>
 #include <utility>
 
 #include "cocos2d.h"
 
 #include "game/level/LevelLoader.h"
-#include "model/editor/CustomLibrary.h"
 #include "model/editor/EditorDocument.h"
 #include "model/editor/EditorHistory.h"
 #include "model/editor/EditorLayout.h"
-#include "model/editor/EditorLibrary.h"
 #include "model/editor/EditorPalette.h"
 #include "model/editor/EditorTools.h"
 #include "model/render/MapViewport.h"
+#include "scenes/editor/EditorContextMenu.h"
+#include "scenes/editor/EditorLibraryPanel.h"
+#include "scenes/editor/EditorMapView.h"
+#include "scenes/editor/EditorWorkspace.h"
 #include "scenes/TypedScene.h"
-#include "services/ResourceHolder.h"
 #include "templates/TUniquePtr.h"
 #include "ui/LayoutWidget.h"
 #include "ui/Widgets.h"
@@ -46,11 +44,11 @@ public:
 	std::size_t GetVisibleItemCount() const { return TabEntries.Size(); }
 	const model::EditorPalette& GetPalette() const { return Palette; }
 	char GetSelectedTile() const;
-	const model::EditorDocument& GetDocument() const { return Document; }
-	const model::EditorHistory& GetHistory() const { return History; }
-	const LevelData& GetLevelData() const { return Level; }
+	const model::EditorDocument& GetDocument() const { return Workspace.GetDocument(); }
+	const model::EditorHistory& GetHistory() const { return Workspace.GetHistory(); }
+	const LevelData& GetLevelData() const { return Workspace.GetLevel(); }
 	model::PaletteLayer GetActiveLayer() const;
-	const model::MapViewport& GetViewport() const { return Viewport; }
+	const model::MapViewport& GetViewport() const { return Map.GetViewport(); }
 	const model::EditorLayoutResult& GetLayout() const { return Layout; }
 
 	void SelectTab(std::size_t InTab);
@@ -59,7 +57,7 @@ public:
 	void ScrollMap(const model::Vec2f& InDelta);
 	model::EditorTool GetTool() const { return Tools.GetTool(); }
 	void SetTool(model::EditorTool InTool);
-	bool IsMenuOpen() const { return MenuLayer != nullptr && MenuLayer->getChildrenCount() > 0; }
+	bool IsMenuOpen() const { return Menu.IsOpen(); }
 	void Undo();
 	void Redo();
 	void JumpToStep(std::size_t InStep);
@@ -79,25 +77,25 @@ public:
 	cocos2d::Vec2 GetWorldCentre(const cocos2d::Node* InNode) const;
 	LayoutWidget* GetDockHandle(const int InDock) const { return DockHandles[InDock]; }
 	LayoutWidget* GetDockTab(int InDock, std::size_t InIndex) const;
-	LayoutWidget* GetMenuLine(model::EditorMenuAction InAction) const;
+	LayoutWidget* GetMenuLine(const model::EditorMenuAction InAction) const { return Menu.GetLine(InAction); }
 	LayoutWidget* GetHistoryRow(std::size_t InStep) const;
-	LayoutWidget* GetCampaignAddRow(std::size_t InIndex) const { return InIndex < CampaignAddRows.Size() ? CampaignAddRows[InIndex] : nullptr; }
-	const std::string& GetLibraryGroup() const { return LibraryGroup; }
-	LayoutWidget* GetLibraryRow(std::size_t InIndex) const;
+	LayoutWidget* GetCampaignAddRow(std::size_t InIndex) const { return LibraryPanel.GetAddRow(InIndex); }
+	const std::string& GetLibraryGroup() const { return LibraryPanel.GetGroup(); }
+	LayoutWidget* GetLibraryRow(const std::size_t InIndex) const { return LibraryPanel.GetLevelRow(InIndex); }
 	bool IsDockCollapsed(int InDock) const;
 	std::size_t GetRightTab() const { return RightTab; }
-	bool HasOpenedLevel() const { return bHasCurrent; }
-	const model::LibraryEntry& GetOpenedEntry() const { return Current; }
-	const model::CustomLibrary& GetCustomLibrary() const { return Library; }
+	bool HasOpenedLevel() const { return Workspace.HasCurrent(); }
+	const model::LibraryEntry& GetOpenedEntry() const { return Workspace.GetCurrent(); }
+	const model::CustomLibrary& GetCustomLibrary() const { return Workspace.GetLibrary(); }
 	int GetEnemyCount() const;
 	float GetTileSize() const;
-	float GetZoom() const { return Zoom; }
+	float GetZoom() const { return Map.GetZoom(); }
 	void SetZoom(float InZoom);
 	void FitMap();
-	bool IsAutoZoom() const { return bAutoZoom; }
-	std::size_t GetNewDraftCount() const;
+	bool IsAutoZoom() const { return Map.IsAutoZoom(); }
+	std::size_t GetNewDraftCount() const { return Workspace.GetNewDraftCount(); }
 	LayoutWidget* GetEnemyStepperButton(bool bInPlus) const;
-	model::Vec2f GetMapScroll() const { return Viewport.GetScroll(); }
+	model::Vec2f GetMapScroll() const { return Map.GetViewport().GetScroll(); }
 
 	static constexpr std::size_t LibraryTab = 0;
 	static constexpr int LeftDock = 0;
@@ -105,78 +103,6 @@ public:
 	static constexpr int BottomDock = 2;
 
 private:
-	void LoadPalette();
-	void BuildMap();
-	void BuildDocks();
-	LayoutWidget* CreateDock(int InDock, const model::RectF& InRect, bool bInCollapsed, const TArray<std::string>& InTabKeys, std::size_t InActiveTab,
-		const TFunction<void(std::size_t), UiCallbackInlineSize>& InOnTab);
-	void FillLeftBody(LayoutWidget* InDock);
-	void FillBottomBody(LayoutWidget* InDock);
-	void FillRightBody(LayoutWidget* InDock);
-	void ApplyLayout();
-	float ComputeFitZoom() const;
-	const model::RectF& GetDockRect(int InDock) const;
-	model::RectF GetLocalBox(const cocos2d::Node* InNode) const;
-
-	cocos2d::Node* CreateTileNode(char InTile) const;
-	std::string GetEntryFrame(const model::EditorPaletteEntry& InEntry) const;
-
-	void UpdateVisibleCells();
-	void RefreshCell(const model::EditorCell& InCell);
-	void SyncCells();
-	void RedrawMapChrome();
-	void RedrawMinimapTiles();
-	void ApplyScroll();
-
-	bool OnTouchBegan(const model::Vec2f& InPoint);
-	void OnTouchMoved(const model::Vec2f& InPoint);
-	void OnTouchEnded();
-	model::Vec2f ToLayoutSpace(const cocos2d::Vec2& InWorldPoint) const;
-	void ClickAt(const model::Vec2f& InPoint);
-	bool FindCellAt(const model::Vec2f& InPoint, model::EditorCell& OutCell) const;
-	void UpdateSelectionMark();
-	void JumpToPaletteTile(char InTile);
-	void RebuildLater();
-	void AfterHistoryChange();
-	void OpenMenu(const model::Vec2f& InPoint);
-	void CloseMenu();
-	void RunMenuAction(model::EditorMenuAction InAction, const model::EditorCell& InCell);
-
-	void Execute(TUniquePtr<model::EditorCommand> InCommand);
-	void ChangeEnemyCount(int InDelta);
-	void UpdateEnemyLabel();
-	void ResetMap();
-	bool CheckLevel();
-	void SyncLevelFromDocument();
-	void Save();
-	void SaveToSourceFile();
-	void SaveCustomCopy();
-	std::string CollectUniqueTiles() const;
-	void ApplyLevel(LevelData InLevel);
-	void NewLevel();
-	std::string GetCurrentKey() const;
-	void StashCurrentDraft();
-	bool RestoreDraft(const std::string& InKey);
-	void OpenNewDraft(const std::string& InKey);
-	bool HasDraft(const model::LibraryEntry& InEntry) const;
-	TArray<model::LibraryEntry> GetLibraryEntries() const;
-	void OpenEntry(const model::LibraryEntry& InEntry);
-	bool LoadEntry(const model::LibraryEntry& InEntry, LevelData& OutLevel) const;
-	bool CanWriteSource() const;
-	void FillLibraryBody(LayoutWidget* InBody, float InWidth);
-	void FillCampaignTools(LayoutWidget* InPanel);
-	void BindZoomSlider(LayoutWidget* InRow);
-	void FillLevelGroup(LayoutWidget* InLevel);
-	void FillPaletteOptions(LayoutWidget* InOptions);
-	void FillPaletteTile(LayoutWidget* InTile, const model::EditorPaletteEntry& InEntry);
-	void BindLayoutStepper(LayoutWidget* InOwner, std::string_view InId, const std::string& InValue, int InKind);
-	void FillHistory(LayoutWidget* InPanel);
-	bool IsGroupEditable() const;
-	model::LibrarySource GetLibrarySource() const;
-	void ChangeCampaign(const TFunction<void(model::CustomLibrary&), UiCallbackInlineSize>& InChange);
-	void Test();
-	void ShowMessage(const std::string& InText, bool bInGood);
-
 	enum class DragMode
 	{
 		None,
@@ -186,70 +112,65 @@ private:
 		Minimap
 	};
 
-	ResourceHolder Atlases;
-	std::string Tileset;
-	void ChangeTileset(int InStep);
-	void ResizeMap(int InColumnsDelta, int InRowsDelta);
-	void RedrawAllCells();
-	void StepLayoutValue(int InKind, int InStep);
+	void LoadPalette();
+	void BuildDocks();
+	LayoutWidget* CreateDock(int InDock, const model::RectF& InRect, bool bInCollapsed, const TArray<std::string>& InTabKeys, std::size_t InActiveTab,
+		const TFunction<void(std::size_t), UiCallbackInlineSize>& InOnTab);
+	void FillLeftBody(LayoutWidget* InDock);
+	void FillBottomBody(LayoutWidget* InDock);
+	void FillRightBody(LayoutWidget* InDock);
+	void FillHistory(LayoutWidget* InPanel);
+	void FillLevelGroup(LayoutWidget* InLevel);
+	void FillPaletteOptions(LayoutWidget* InOptions);
+	void FillPaletteTile(LayoutWidget* InTile, const model::EditorPaletteEntry& InEntry);
+	void BindZoomSlider(LayoutWidget* InRow);
+	void BindLayoutStepper(LayoutWidget* InOwner, std::string_view InId, const std::string& InValue, int InKind);
+	void ApplyLayout();
+	void RebuildLater();
+	const model::RectF& GetDockRect(int InDock) const;
+	model::RectF GetLocalBox(const cocos2d::Node* InNode) const;
+
+	bool OnTouchBegan(const model::Vec2f& InPoint);
+	void OnTouchMoved(const model::Vec2f& InPoint);
+	void OnTouchEnded();
+	model::Vec2f ToLayoutSpace(const cocos2d::Vec2& InWorldPoint) const;
+	void ClickAt(const model::Vec2f& InPoint);
 	void ClickPoint(const model::EditorCell& InCell);
-	void DrawPointMarkers();
 	void ClickFloor(const model::EditorCell& InCell);
 	void SetFloorCell(const model::EditorCell& InCell, char InFloor);
-	void DrawFloorTint();
-	void LoadDocumentFromLevel();
+	void OpenMenu(const model::Vec2f& InPoint);
+	void RunMenuAction(model::EditorMenuAction InAction, const model::EditorCell& InCell);
+
+	void Execute(TUniquePtr<model::EditorCommand> InCommand);
+	void AfterHistoryChange();
+	void ChangeEnemyCount(int InDelta);
+	void UpdateEnemyLabel();
+	void ChangeTileset(int InStep);
+	void ResizeMap(int InColumnsDelta, int InRowsDelta);
+	void StepLayoutValue(int InKind, int InStep);
+	void JumpToPaletteTile(char InTile);
 	bool HasLayerItemAt(const model::EditorCell& InCell) const;
 	void RemoveLayerItemAt(const model::EditorCell& InCell);
 	char GetSelectedFloor() const;
 	std::string GetSelectedPoint() const;
 	void SelectLayerEntry(const model::EditorCell& InCell);
-	void SyncTileset();
-	LevelData Level;
-	model::CustomLibrary Library;
+	void Test();
+	void ShowMessage(const std::string& InText, bool bInGood);
 
-	/** Unsaved edits of a level the user left; coming back restores the map and its undo history. */
-	struct Draft
-	{
-		LevelData Level;
-		model::EditorDocument Document;
-		model::EditorHistory History;
-	};
-	TMap<FPersistentString, Draft> Drafts;
-	std::string NewKey = "new:1";
-	int NewCounter = 1;
-	std::string LibraryGroup = "main";
-	std::size_t LibraryPage = 0;
-	float Zoom = 1.0f;
-	bool bAutoZoom = true;
-	TArray<LayoutWidget*> CampaignAddRows;
-	std::size_t CampaignLevel = 0;
-	bool bHasCurrent = false;
-	model::LibraryEntry Current;
+	EditorWorkspace Workspace;
 	model::EditorPalette Palette;
-	model::EditorDocument Document;
-	model::EditorHistory History;
-	model::MapViewport Viewport;
+	model::EditorToolController Tools;
 	model::EditorLayoutResult Layout;
 	model::EditorDockState Docks;
-	TArray<std::string> ShownRows;
+	EditorMapView Map{ Workspace.GetDocument(), Palette, Tools, Layout };
+	EditorLibraryPanel LibraryPanel{ Workspace };
+	EditorContextMenu Menu;
 
-	cocos2d::ClippingRectangleNode* MapClip = nullptr;
-	cocos2d::Node* MapContent = nullptr;
-	cocos2d::DrawNode* MapGround = nullptr;
-	cocos2d::DrawNode* MapChrome = nullptr;
-	cocos2d::DrawNode* MinimapTiles = nullptr;
 	cocos2d::Node* DocksLayer = nullptr;
-	cocos2d::Node* MenuLayer = nullptr;
-	cocos2d::DrawNode* SelectionMark = nullptr;
-	model::EditorToolController Tools;
-	TMap<long long, cocos2d::Node*> CellNodes;
 	LayoutWidget* EnemyStepper = nullptr;
 	std::array<LayoutWidget*, 3> DockHandles{};
 	std::array<TArray<LayoutWidget*>, 3> DockTabs;
-	TArray<std::pair<model::EditorMenuAction, LayoutWidget*>> MenuLines;
 	TArray<LayoutWidget*> HistoryRows;
-	TArray<LayoutWidget*> LibraryRows;
-
 	TArray<LayoutWidget*> PaletteTiles;
 	std::size_t LeftTab = 0;
 	bool bRebuildPending = false;
