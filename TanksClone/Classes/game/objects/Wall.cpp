@@ -63,7 +63,7 @@ void Wall::Configure(const model::JsonValue::Object& InData)
 	View.Look.BigPieceChance = DataConverter::GetFloat(InData, "big_piece_chance", 0.2f);
 	View.Look.BigPieceStaySeconds = DataConverter::GetFloat(InData, "big_piece_stay_seconds", 4.0f);
 	const float Lifetime = DataConverter::GetFloat(InData, "lifetime_seconds", 0.0f);
-	if (Lifetime > 0.0f && GetVisual())
+	if (Lifetime > 0.0f && IsInWorld())
 	{
 		LifetimeHandle = GameContext::Get<model::Scheduler>().After(Lifetime, [this]()
 			{ Destroy(); });
@@ -94,7 +94,7 @@ bool Wall::IsBase() const
 void Wall::SetMergeView(view::cocos::TileMergeView* const InView)
 {
 	MergeView = InView;
-	if (!MergeView || !GetVisual() || MergeView->GetSubdivision() % GetMask().GetCellsPerSide() != 0
+	if (!MergeView || !IsInWorld() || MergeView->GetSubdivision() % GetMask().GetCellsPerSide() != 0
 		|| !MergeView->ToCell(view::cocos::ToCocos(GetPosition()), MergeColumn, MergeRow))
 	{
 		MergeView = nullptr;
@@ -148,7 +148,7 @@ bool Wall::EnsureBody() const
 	{
 		return true;
 	}
-	if (!GetVisual())
+	if (!IsInWorld())
 	{
 		return false;
 	}
@@ -275,7 +275,7 @@ Wall* Wall::FindNeighbour(const float InRows) const
 	Wall* Found = nullptr;
 	GameContext::Get<ObjectsFactory>().ForEachObject<Wall>([&](Wall& InOther)
 		{
-		if (&InOther == this || InOther.IsDestroying() || !InOther.GetVisual())
+		if (&InOther == this || InOther.IsDestroying() || !InOther.IsInWorld())
 		{
 			return;
 		}
@@ -289,7 +289,7 @@ Wall* Wall::FindNeighbour(const float InRows) const
 
 std::uint32_t Wall::FindOpenBelow() const
 {
-	if (MergeView || !View.Look.bSideFace || !GetVisual())
+	if (MergeView || !View.Look.bSideFace || !IsInWorld())
 	{
 		return 0;
 	}
@@ -314,7 +314,7 @@ std::uint32_t Wall::FindOpenBelow() const
 void Wall::RedrawAbove()
 {
 	// What stands higher up may now show (or lose) its front face.
-	if (!MergeView && GetVisual())
+	if (!MergeView && IsInWorld())
 	{
 		if (Wall* const Above = FindNeighbour(1.0f))
 		{
@@ -342,13 +342,13 @@ void Wall::OnKilled()
 			PlayExplosion(GetPosition(), IsExplosive());
 		}
 	}
-	if (GetVisual() && IsExplosive())
+	if (IsInWorld() && IsExplosive())
 	{
 		const model::Vec2f Center = GetPosition();
 		TArray<Vehicle*> Victims;
 		GameContext::Get<ObjectsFactory>().ForEachObject<Vehicle>([&](Vehicle& InTank)
 			{
-			if (!InTank.IsDestroying() && InTank.GetVisual() && InTank.GetPosition().DistanceTo(Center) <= BlastRadius)
+			if (!InTank.IsDestroying() && InTank.IsInWorld() && InTank.GetPosition().DistanceTo(Center) <= BlastRadius)
 			{
 				Victims.PushBack(&InTank);
 			} });

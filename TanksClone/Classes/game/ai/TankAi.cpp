@@ -59,7 +59,7 @@ void TankAi::Update(const float InDelta)
 {
 	ThinkTimer -= InDelta;
 	const Vehicle* const Player = AiQueries::FindVisiblePlayer(Owner);
-	if (HasFeature(model::AiFeature::AntiCamp) && Player && Player->GetVisual())
+	if (HasFeature(model::AiFeature::AntiCamp) && Player && Player->IsInWorld())
 	{
 		Camp.Update(Player->GetPosition(), InDelta);
 	}
@@ -123,9 +123,9 @@ void TankAi::ChooseDirection()
 	Tactic = model::AiTactic::Wander;
 
 	const Vehicle* Player = AiQueries::FindVisiblePlayer(Owner);
-	const bool bCanFocus = Settings.GetFocusOnPlayerChance() > 0.0f && Player && Player->GetVisual() && Owner.GetVisual();
+	const bool bCanFocus = Settings.GetFocusOnPlayerChance() > 0.0f && Player && Player->IsInWorld() && Owner.IsInWorld();
 	const ECommandType GuardMove = HasFeature(model::AiFeature::GuardDrops) ? GuardDropMove() : ECommandType::Undefined;
-	const Wall* const ForcedBase = bLockedToBase && Owner.GetVisual() ? AiQueries::FindBase() : nullptr;
+	const Wall* const ForcedBase = bLockedToBase && Owner.IsInWorld() ? AiQueries::FindBase() : nullptr;
 
 	// The facts the tactic table scores; the rolls are made only where the tactic could still be reached, as before.
 	model::UtilityInputs Inputs;
@@ -134,7 +134,7 @@ void TankAi::ChooseDirection()
 	Inputs.Set("retreat_feature", HasFeature(model::AiFeature::Retreat) ? 1.0f : 0.0f);
 	Inputs.Set("should_retreat", model::AiTactics::ShouldRetreat(GetHealthShare(), Settings.GetRetreatHealth()) ? 1.0f : 0.0f);
 	Inputs.Set("guard_move", GuardMove != ECommandType::Undefined ? 1.0f : 0.0f);
-	const Wall* const Base = !ForcedBase && GuardMove == ECommandType::Undefined && HasFeature(model::AiFeature::AttackBase) && !IsPlayerCamping() && Owner.GetVisual()
+	const Wall* const Base = !ForcedBase && GuardMove == ECommandType::Undefined && HasFeature(model::AiFeature::AttackBase) && !IsPlayerCamping() && Owner.IsInWorld()
 									 && RollChance(Settings.GetBaseFocusChance())
 								 ? AiQueries::FindBase()
 								 : nullptr;
@@ -248,7 +248,7 @@ ECommandType TankAi::GuardDropMove() const
 	float NearestDistance = Settings.GetGuardRange();
 	GameContext::Get<ObjectsFactory>().ForEachObject<Pickup>([&](Pickup& InPickup)
 		{
-		if (!InPickup.IsDestroying() && InPickup.GetVisual())
+		if (!InPickup.IsDestroying() && InPickup.IsInWorld())
 		{
 			const float Distance = InPickup.GetPosition().DistanceTo(Position);
 			if (Distance < NearestDistance)
@@ -270,7 +270,7 @@ bool TankAi::IsGroupPinner(const model::Vec2f& InPlayerPosition) const
 	TArray<float> Others;
 	GameContext::Get<ObjectsFactory>().ForEachObject<Vehicle>([&](Vehicle& InTank)
 		{
-		if (&InTank != &Owner && !InTank.IsDestroying() && InTank.GetTeam() == Owner.GetTeam() && InTank.GetVisual()
+		if (&InTank != &Owner && !InTank.IsDestroying() && InTank.GetTeam() == Owner.GetTeam() && InTank.IsInWorld()
 			&& InTank.GetAi() && InTank.GetAi()->HasFeature(model::AiFeature::Group))
 		{
 			Others.EmplaceBack(InTank.GetPosition().DistanceTo(InPlayerPosition));
@@ -335,7 +335,7 @@ void TankAi::ForceCommand(const ECommandType InCommand)
 void TankAi::React(const float InDelta)
 {
 	DodgeTimer -= InDelta;
-	if (!Owner.GetVisual())
+	if (!Owner.IsInWorld())
 	{
 		return;
 	}
@@ -348,7 +348,7 @@ void TankAi::React(const float InDelta)
 		const float Radius = Owner.GetCollisionRect().Size.X * 0.5f + TileSize * 0.25f;
 		GameContext::Get<ObjectsFactory>().ForEachObject<Bullet>([&](Bullet& InBullet)
 			{
-			if (!Threat && !InBullet.IsDestroying() && InBullet.GetTeam() != Owner.GetTeam() && InBullet.GetVisual()
+			if (!Threat && !InBullet.IsDestroying() && InBullet.GetTeam() != Owner.GetTeam() && InBullet.IsInWorld()
 				&& model::AiTactics::IsThreat(Position, Radius, InBullet.GetPosition(), InBullet.GetVelocity(), Settings.GetDodgeLookahead()))
 			{
 				Threat = &InBullet;
@@ -360,7 +360,7 @@ void TankAi::React(const float InDelta)
 		}
 	}
 	const Vehicle* const Player = AiQueries::FindVisiblePlayer(Owner);
-	const bool bSeen = Player && Player->GetVisual();
+	const bool bSeen = Player && Player->IsInWorld();
 	const bool bCoverReady = HasFeature(model::AiFeature::Cover) && DodgeTimer <= 0.0f && bSeen;
 	model::UtilityInputs Inputs;
 	Inputs.Set("dodge_ready", bDodgeReady ? 1.0f : 0.0f);
@@ -395,7 +395,7 @@ bool TankAi::IsMovingVertically() const
 
 bool TankAi::IsNearCellCenter(const float InDelta) const
 {
-	const bool bAttached = Owner.GetVisual() != nullptr;
+	const bool bAttached = Owner.IsInWorld();
 	if (!bAttached || !Owner.HasBounds())
 	{
 		return true;
@@ -429,7 +429,7 @@ void TankAi::ApplyPendingCommand(const float InDelta)
 
 void TankAi::TryToShoot(const float InDelta)
 {
-	if (!Owner.GetVisual())
+	if (!Owner.IsInWorld())
 	{
 		return;
 	}
@@ -450,7 +450,7 @@ void TankAi::TryToShoot(const float InDelta)
 	bool bBaseAligned = false;
 	bool bBaseClear = false;
 	const Vehicle* const Player = AiQueries::FindVisiblePlayer(Owner);
-	if (Player && Player->GetVisual())
+	if (Player && Player->IsInWorld())
 	{
 		const model::Vec2f PlayerPoint = AimPoint(*Player);
 		bPlayerAligned = IsInLineOfFire(PlayerPoint);

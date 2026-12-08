@@ -35,6 +35,7 @@ void GameObjectState::Reinit()
 	OnKilledCallback = nullptr;
 	bDestroyOnDetach = false;
 	bUpdating = false;
+	bInWorld = false;
 	LastUpdateTime = 0.0f;
 	Build();
 }
@@ -249,6 +250,7 @@ void GameObjectState::SetVisual(ports::IObjectVisual* const InVisual)
 			Visual->Release();
 		}
 		Visual = InVisual;
+		bInWorld = InVisual != nullptr;
 	}
 	if (Visual)
 	{
@@ -426,7 +428,7 @@ model::Vec2f GameObjectState::GetVisualSize() const
 
 model::Vec2f GameObjectState::GetVisualScale() const
 {
-	return Visual ? Model.GetScale() : model::Vec2f();
+	return Model.GetScale();
 }
 
 void GameObjectState::OnVisualDetached()
@@ -445,6 +447,7 @@ void GameObjectState::OnVisualDetached()
 
 	ports::IObjectVisual* const DetachedVisual = Visual;
 	Visual = nullptr;
+	bInWorld = false;
 	DetachedVisual->UnscheduleUpdate();
 	DetachedVisual->Release();
 	if (IsDestroying())

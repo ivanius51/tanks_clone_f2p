@@ -48,12 +48,12 @@ bool PhysicsObject::HasBounds() const
 
 model::RectF PhysicsObject::GetCollisionRect() const
 {
-	return GetVisual() ? GetCollisionRectAt(GetPosition()) : model::RectF();
+	return IsInWorld() ? GetCollisionRectAt(GetPosition()) : model::RectF();
 }
 
 model::RectF PhysicsObject::GetCollisionRectAt(const model::Vec2f& InPosition) const
 {
-	if (!GetVisual())
+	if (!IsInWorld())
 	{
 		return model::RectF();
 	}
@@ -63,7 +63,7 @@ model::RectF PhysicsObject::GetCollisionRectAt(const model::Vec2f& InPosition) c
 bool PhysicsObject::IsCollidedTo(const GameObjectState* const InOther) const
 {
 	auto Other = ObjectCast<PhysicsObject>(InOther);
-	if (!Other || !GetVisual() || !Other->GetVisual())
+	if (!Other || !IsInWorld() || !Other->IsInWorld())
 	{
 		return false;
 	}
@@ -126,7 +126,7 @@ model::CollisionChannel PhysicsObject::GetCollisionChannel() const
 
 bool PhysicsObject::EnsureBody() const
 {
-	if (!GetVisual())
+	if (!IsInWorld())
 	{
 		return false;
 	}
@@ -179,7 +179,7 @@ PhysicsObject* PhysicsObject::FindBlocker(const model::RectF& InRect) const
 			return false;
 		}
 		auto Other = ObjectCast<PhysicsObject>(&InObject);
-		return Other && Other->GetVisual() && Other->Blocks(InRect); });
+		return Other && Other->IsInWorld() && Other->Blocks(InRect); });
 	return Found.Get();
 }
 
@@ -192,7 +192,7 @@ PhysicsObject* PhysicsObject::FindBlocker(const model::RectF& InRect, const mode
 			return false;
 		}
 		auto Other = ObjectCast<PhysicsObject>(&InObject);
-		if (!Other || !Other->GetVisual() || !Other->Blocks(InRect))
+		if (!Other || !Other->IsInWorld() || !Other->Blocks(InRect))
 		{
 			return false;
 		}

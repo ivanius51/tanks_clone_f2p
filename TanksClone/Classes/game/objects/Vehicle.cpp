@@ -368,7 +368,7 @@ bool Vehicle::CanAutoFire() const
 
 bool Vehicle::Fire()
 {
-	if (!GetVisual() || !HasVisualParent() || IsDestroying() || Weapons.IsEmpty() || ReloadTimers[ActiveWeapon] > 0.0f
+	if (!IsInWorld() || IsDestroying() || Weapons.IsEmpty() || ReloadTimers[ActiveWeapon] > 0.0f
 		|| !CanFireActiveWeapon())
 	{
 		return false;
@@ -466,7 +466,7 @@ bool Vehicle::SpawnVolley(const WeaponDef& InWeapon)
 
 bool Vehicle::FireExtra(const WeaponDef& InWeapon)
 {
-	if (IsDestroying() || !GetVisual() || !HasVisualParent())
+	if (IsDestroying() || !IsInWorld())
 	{
 		return false;
 	}
@@ -480,7 +480,7 @@ float Vehicle::FindFoeAhead() const
 	float Nearest = 0.0f;
 	GameContext::Get<ObjectsFactory>().ForEachObject<Vehicle>([&](Vehicle& InOther)
 	{
-		if (&InOther == this || InOther.IsDestroying() || !InOther.GetVisual()
+		if (&InOther == this || InOther.IsDestroying() || !InOther.IsInWorld()
 			|| InOther.GetTeam() == GetTeam() || InOther.GetTeam() == ETeam::Neutral)
 		{
 			return;
@@ -506,7 +506,7 @@ void Vehicle::UpdateBurst(const float InDelta)
 	{
 		return;
 	}
-	if (BurstWeapon != ActiveWeapon || IsDestroying() || !GetVisual() || !HasVisualParent())
+	if (BurstWeapon != ActiveWeapon || IsDestroying() || !IsInWorld())
 	{
 		BurstLeft = 0;
 		return;
@@ -832,13 +832,13 @@ bool Vehicle::IsBlockedByGround(const model::Vec2f& InPosition) const
 		const model::GroundEffect Effect = Ground.GetEffectAt(InX, InY);
 		return Effect.bBlocksMovement && !Buffs.Has(Effect.PassBuff.View());
 	};
-	const model::Vec2f Current = GetVisual() ? GetPosition() : InPosition;
+	const model::Vec2f Current = IsInWorld() ? GetPosition() : InPosition;
 	return IsBlockedAt(InPosition.X, InPosition.Y) && !IsBlockedAt(Current.X, Current.Y);
 }
 
 void Vehicle::UpdateGround()
 {
-	const model::Vec2f Position = GetVisual() ? GetPosition() : model::Vec2f();
+	const model::Vec2f Position = IsInWorld() ? GetPosition() : model::Vec2f();
 	const model::GroundEffect Effect = GameContext::Get<GroundManager>().GetEffectAt(Position.X, Position.Y);
 	bOnMarklessGround = !Effect.bLeavesMarks;
 	if (Effect.SpeedScale != GroundSpeedScale)
@@ -855,7 +855,7 @@ void Vehicle::UpdateConcealment(const float InDelta)
 {
 	RevealTimer = std::max(0.0f, RevealTimer - InDelta);
 	const bool bConceal = IsConcealed();
-	if (bConceal == bConcealApplied || !GetVisual())
+	if (bConceal == bConcealApplied || !IsInWorld())
 	{
 		return;
 	}

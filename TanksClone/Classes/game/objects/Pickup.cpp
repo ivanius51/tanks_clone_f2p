@@ -80,7 +80,7 @@ void Pickup::SetOnPicked(const TFunction<void()>& InOnPicked)
 
 void Pickup::Update(const float InDelta)
 {
-	if (!GetVisual() || IsDestroying())
+	if (!IsInWorld() || IsDestroying())
 	{
 		return;
 	}

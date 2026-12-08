@@ -196,7 +196,7 @@ bool MovableObject::SlideAroundCorner(const float InStep)
 
 void MovableObject::SeparateFromOthers(const float InDelta)
 {
-	if (!GetVisual())
+	if (!IsInWorld())
 	{
 		return;
 	}
@@ -207,7 +207,7 @@ void MovableObject::SeparateFromOthers(const float InDelta)
 		{
 		const MovableObject* Movable = ObjectCast<MovableObject>(InObject.Get());
 		if (!Other && Movable && Movable != this && !Movable->IsDestroying() && !Movable->IsPassable()
-			&& Movable->GetVisual() && model::collision::OverlapArea(Self, Movable->GetCollisionRect()) > 0.0f)
+			&& Movable->IsInWorld() && model::collision::OverlapArea(Self, Movable->GetCollisionRect()) > 0.0f)
 		{
 			Other = Movable;
 		} });
@@ -239,7 +239,7 @@ void MovableObject::Update(const float InDelta)
 {
 	SeparateFromOthers(InDelta);
 
-	if (!GetVisual())
+	if (!IsInWorld())
 	{
 		return;
 	}
@@ -293,7 +293,7 @@ void MovableObject::Update(const float InDelta)
 
 void MovableObject::Move()
 {
-	if (!GetVisual())
+	if (!IsInWorld())
 	{
 		return;
 	}
@@ -321,7 +321,7 @@ void MovableObject::Stop()
 	bIsRunning = false;
 	bIsBlocked = false;
 
-	if (GetVisual() && !Turn.IsTurning())
+	if (IsInWorld() && !Turn.IsTurning())
 	{
 		SetAnimationSpeed(0.0f);
 	}
@@ -335,7 +335,7 @@ bool MovableObject::TurnOn(const float InAngle)
 
 bool MovableObject::TurnTo(const float InAngle)
 {
-	if (!GetVisual())
+	if (!IsInWorld())
 	{
 		return false;
 	}
@@ -381,7 +381,7 @@ bool MovableObject::TurnTo(const float InAngle)
 
 float MovableObject::GetFacing() const
 {
-	return GetVisual() ? model::TurnState::Normalize(GetRotation()) : 0.0f;
+	return IsInWorld() ? model::TurnState::Normalize(GetRotation()) : 0.0f;
 }
 
 void MovableObject::StartArc(const float InAngle)
@@ -486,7 +486,7 @@ void MovableObject::FinishTurn()
 
 void MovableObject::SetAnimationSpeed(const float InSpeed)
 {
-	if (!GetVisual())
+	if (!IsInWorld())
 	{
 		return;
 	}
@@ -497,7 +497,7 @@ void MovableObject::SetAnimationSpeed(const float InSpeed)
 
 void MovableObject::SetTrackSpeeds(const float InLeft, const float InRight)
 {
-	if (!GetVisual())
+	if (!IsInWorld())
 	{
 		return;
 	}

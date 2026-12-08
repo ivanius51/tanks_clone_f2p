@@ -111,7 +111,7 @@ bool Bullet::Build()
 
 model::Vec2f Bullet::GetVelocity() const
 {
-	if (bLobbed || !GetVisual())
+	if (bLobbed || !IsInWorld())
 	{
 		return model::Vec2f();
 	}
@@ -213,7 +213,7 @@ void Bullet::OnDestroying()
 
 void Bullet::Update(const float InDelta)
 {
-	if (!GetVisual())
+	if (!IsInWorld())
 	{
 		return;
 	}
@@ -365,7 +365,7 @@ bool Bullet::ResolveClashes(const model::Vec2f& InStart, const model::Vec2f& InE
 			return false;
 		}
 		const Bullet* const OtherBullet = ObjectCast<Bullet>(Found);
-		return !OtherBullet->IsDestroying() && !OtherBullet->bLobbed && OtherBullet->GetTeam() != GetTeam() && (bClash || OtherBullet->bClash) && OtherBullet->GetVisual(); }, Bodies);
+		return !OtherBullet->IsDestroying() && !OtherBullet->bLobbed && OtherBullet->GetTeam() != GetTeam() && (bClash || OtherBullet->bClash) && OtherBullet->IsInWorld(); }, Bodies);
 	TArray<Bullet*> Met;
 	for (const model::BodyId Body : Bodies)
 	{

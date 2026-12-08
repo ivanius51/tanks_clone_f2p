@@ -34,6 +34,12 @@ public:
 	void Destroy();
 	bool IsDestroying() const;
 	bool IsUpdating() const noexcept { return bUpdating; }
+	/**
+	 * Stands in the level and takes part in it. A view being attached places the object and its removal takes it out;
+	 * a simulation without views places objects itself.
+	 */
+	bool IsInWorld() const noexcept { return bInWorld; }
+	void SetInWorld(const bool bInPlaced) noexcept { bInWorld = bInPlaced; }
 
 	virtual void Configure(const model::JsonValue::Object& InData);
 	/** Puts a destroyed object back into the state Build left it in (no visual, callbacks or model changes), so a factory can reuse it. */
@@ -137,6 +143,7 @@ private:
 	TFunction<void(GameObjectState&)> OnKilledCallback;
 	bool bDestroyOnDetach = false;
 	bool bUpdating = false;
+	bool bInWorld = false;
 	float LastUpdateTime = 0.0f;
 };
 } // namespace game::viewmodel

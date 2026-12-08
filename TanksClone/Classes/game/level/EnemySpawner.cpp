@@ -245,7 +245,7 @@ bool EnemySpawner::IsFree(const model::Vec2f& InPoint) const
 	const model::RectF Area(InPoint.X - Side / 2, InPoint.Y - Side / 2, Side, Side);
 	return !GameContext::Get<ObjectsFactory>().FindObjectIf<PhysicsObject>([&Area](PhysicsObject& InObject)
 		{ 
-			return !InObject.IsPassable() && InObject.GetVisual()
+			return !InObject.IsPassable() && InObject.IsInWorld()
 				 && Area.Intersects(InObject.GetCollisionRect()); 
 		});
 }

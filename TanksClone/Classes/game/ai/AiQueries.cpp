@@ -37,7 +37,7 @@ namespace
 Wall* AiQueries::FindSolidAhead(const Vehicle& InOwner, const float InRange, float& OutDistance)
 {
 	OutDistance = InRange;
-	if (!InOwner.GetVisual())
+	if (!InOwner.IsInWorld())
 	{
 		return nullptr;
 	}
@@ -47,7 +47,7 @@ Wall* AiQueries::FindSolidAhead(const Vehicle& InOwner, const float InRange, flo
 	Wall* Nearest = nullptr;
 	GameContext::Get<ObjectsFactory>().ForEachObject<Wall>([&](Wall& InWall)
 		{
-		if (!InWall.GetVisual() || InWall.IsDestroying() || InWall.IsPassable())
+		if (!InWall.IsInWorld() || InWall.IsDestroying() || InWall.IsPassable())
 		{
 			return;
 		}
@@ -79,7 +79,7 @@ bool AiQueries::IsShieldedAhead(const Vehicle& InOwner, const float InDistance)
 
 bool AiQueries::IsAllyAhead(const Vehicle& InOwner, const float InRange, const float InTolerance)
 {
-	if (!InOwner.GetVisual())
+	if (!InOwner.IsInWorld())
 	{
 		return false;
 	}
@@ -90,7 +90,7 @@ bool AiQueries::IsAllyAhead(const Vehicle& InOwner, const float InRange, const f
 	bool bFound = false;
 	GameContext::Get<ObjectsFactory>().ForEachObject<Vehicle>([&](Vehicle& InTank)
 		{
-		if (bFound || &InTank == &InOwner || InTank.IsDestroying() || !InTank.GetVisual() || InTank.GetTeam() != InOwner.GetTeam())
+		if (bFound || &InTank == &InOwner || InTank.IsDestroying() || !InTank.IsInWorld() || InTank.GetTeam() != InOwner.GetTeam())
 		{
 			return;
 		}
@@ -102,7 +102,7 @@ bool AiQueries::IsAllyAhead(const Vehicle& InOwner, const float InRange, const f
 
 GameObjectState* AiQueries::FindBreakableAhead(const Vehicle& InOwner, const float InRange)
 {
-	if (!InOwner.GetVisual())
+	if (!InOwner.IsInWorld())
 	{
 		return nullptr;
 	}
@@ -113,7 +113,7 @@ GameObjectState* AiQueries::FindBreakableAhead(const Vehicle& InOwner, const flo
 	float NearestDistance = InRange;
 	GameContext::Get<ObjectsFactory>().FindObjectIf([&](const FGameObjectHandle& InObject)
 		{
-		if (!InObject->GetVisual() || InObject->IsDestroying() || InObject->GetType() == EObjectType::Vehicle || InObject->GetTeam() == ETeam::Enemy)
+		if (!InObject->IsInWorld() || InObject->IsDestroying() || InObject->GetType() == EObjectType::Vehicle || InObject->GetTeam() == ETeam::Enemy)
 		{
 			return false;
 		}
@@ -165,7 +165,7 @@ model::GridPath AiQueries::BuildPathGrid(const Vehicle& InOwner)
 	model::GridPath Grid(static_cast<int>(Bounds.Size.X / TileSize), static_cast<int>(Bounds.Size.Y / TileSize));
 	GameContext::Get<ObjectsFactory>().ForEachObject<Wall>([&Grid](Wall& InObject)
 		{
-		if (!InObject.GetVisual() || InObject.IsDestroying() || InObject.IsPassable())
+		if (!InObject.IsInWorld() || InObject.IsDestroying() || InObject.IsPassable())
 		{
 			return;
 		}
@@ -190,7 +190,7 @@ model::GridPath AiQueries::BuildPathGrid(const Vehicle& InOwner)
 
 TArray<model::GridCell> AiQueries::FindPath(const Vehicle& InOwner, const model::Vec2f& InTarget, const int InBreakCost)
 {
-	if (!InOwner.GetVisual())
+	if (!InOwner.IsInWorld())
 	{
 		return {};
 	}
@@ -237,7 +237,7 @@ Vehicle* AiQueries::FindPlayer()
 Vehicle* AiQueries::FindVisiblePlayer(const Vehicle& InObserver)
 {
 	Vehicle* const Player = FindPlayer();
-	if (!Player || !Player->IsConcealed() || !Player->GetVisual() || !InObserver.GetVisual())
+	if (!Player || !Player->IsConcealed() || !Player->IsInWorld() || !InObserver.IsInWorld())
 	{
 		return Player;
 	}
@@ -249,7 +249,7 @@ Wall* AiQueries::FindBase()
 {
 	FWallHandle Found = GameContext::Get<ObjectsFactory>().FindObjectIf<Wall>([](Wall& InObject)
 		{
-		if (InObject.IsDestroying() || !InObject.GetVisual() || !InObject.IsBase())
+		if (InObject.IsDestroying() || !InObject.IsInWorld() || !InObject.IsBase())
 		{
 			return false;
 		}
@@ -267,7 +267,7 @@ Vehicle* AiQueries::FindNearestEnemy(const model::Vec2f& InFrom, const Vehicle* 
 	float BestDistance = 0.0f;
 	GameContext::Get<ObjectsFactory>().ForEachObject<Vehicle>([&](Vehicle& InTank)
 		{
-		if (InTank.GetTeam() != ETeam::Enemy || InTank.IsDestroying() || !InTank.GetVisual())
+		if (InTank.GetTeam() != ETeam::Enemy || InTank.IsDestroying() || !InTank.IsInWorld())
 		{
 			return;
 		}

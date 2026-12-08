@@ -64,7 +64,7 @@ void SceneScript::Update(const float InDelta)
 	if (!FocusActor.empty())
 	{
 		const Vehicle* const Followed = FocusActor == PlayerActor ? (PlayerSource ? PlayerSource() : nullptr) : FindActor(FocusActor);
-		if (Followed && Followed->GetVisual())
+		if (Followed && Followed->IsInWorld())
 		{
 			const model::Vec2f Position = Followed->GetPosition();
 			Camera.SetFocusPoint(model::Vec2f(Position.X, Position.Y));
@@ -97,7 +97,7 @@ void SceneScript::CameraFocus(const std::string& InActor, const float InSeconds)
 {
 	FocusActor = InActor;
 	const Vehicle* const Followed = InActor == PlayerActor ? (PlayerSource ? PlayerSource() : nullptr) : FindActor(InActor);
-	if (!Followed || !Followed->GetVisual())
+	if (!Followed || !Followed->IsInWorld())
 	{
 		return;
 	}
@@ -133,7 +133,7 @@ Vehicle* SceneScript::FindActor(const std::string_view InActor) const
 	Vehicle* Alive = nullptr;
 	GameContext::Get<ObjectsFactory>().ForEachObject<Vehicle>([&](Vehicle& InTank)
 		{
-		if (&InTank == *Found && !InTank.IsDestroying() && InTank.GetVisual())
+		if (&InTank == *Found && !InTank.IsDestroying() && InTank.IsInWorld())
 		{
 			Alive = &InTank;
 		} });
@@ -324,7 +324,7 @@ int SceneScript::GetCounter(const std::string& InName) const
 bool SceneScript::IsPlayerInArea(const model::Vec2f& InOrigin, const model::Vec2f& InSize) const
 {
 	const Vehicle* const PlayerTank = PlayerSource ? PlayerSource() : nullptr;
-	if (!PlayerTank || !PlayerTank->GetVisual())
+	if (!PlayerTank || !PlayerTank->IsInWorld())
 	{
 		return false;
 	}

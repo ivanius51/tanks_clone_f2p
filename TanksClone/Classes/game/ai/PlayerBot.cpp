@@ -42,7 +42,7 @@ namespace
 	Vehicle* FindDrivablePlayer()
 	{
 		Vehicle* Player = AiQueries::FindPlayer();
-		return Player && Player->GetVisual() ? Player : nullptr;
+		return Player && Player->IsInWorld() ? Player : nullptr;
 	}
 
 	// Current speed over base speed: below 1 while a debuff (a side hit, mud) slows the tank.
@@ -210,7 +210,7 @@ void PlayerBot::UpdateSituation(const Vehicle& InPlayer, const float InDelta)
 	const Vehicle* Nearest = nullptr;
 	GameContext::Get<ObjectsFactory>().ForEachObject<Vehicle>([&](Vehicle& InTank)
 		{
-		if (InTank.GetTeam() == InPlayer.GetTeam() || InTank.GetTeam() == ETeam::Neutral || InTank.IsDestroying() || !InTank.GetVisual())
+		if (InTank.GetTeam() == InPlayer.GetTeam() || InTank.GetTeam() == ETeam::Neutral || InTank.IsDestroying() || !InTank.IsInWorld())
 		{
 			return;
 		}
@@ -232,7 +232,7 @@ void PlayerBot::UpdateSituation(const Vehicle& InPlayer, const float InDelta)
 	bool bThreat = false;
 	GameContext::Get<ObjectsFactory>().ForEachObject<Bullet>([&](Bullet& InBullet)
 		{
-		if (!bThreat && !InBullet.IsDestroying() && InBullet.GetTeam() != InPlayer.GetTeam() && InBullet.GetVisual()
+		if (!bThreat && !InBullet.IsDestroying() && InBullet.GetTeam() != InPlayer.GetTeam() && InBullet.IsInWorld()
 			&& model::AiTactics::IsThreat(Position, Radius, InBullet.GetPosition(), InBullet.GetVelocity(), ThreatLookahead))
 		{
 			bThreat = true;
@@ -310,7 +310,7 @@ const Vehicle* PlayerBot::FindTarget(const Vehicle& InPlayer) const
 	const model::Vec2f& Direction = InPlayer.GetDirection();
 	GameContext::Get<ObjectsFactory>().ForEachObject<Vehicle>([&](Vehicle& InTank)
 		{
-		if (InTank.GetTeam() == InPlayer.GetTeam() || InTank.GetTeam() == ETeam::Neutral || InTank.IsDestroying() || !InTank.GetVisual())
+		if (InTank.GetTeam() == InPlayer.GetTeam() || InTank.GetTeam() == ETeam::Neutral || InTank.IsDestroying() || !InTank.IsInWorld())
 		{
 			return;
 		}
@@ -492,7 +492,7 @@ const Pickup* PlayerBot::ChoosePickup(const Vehicle& InPlayer, const Vehicle* co
 	model::UtilityInputs BestInputs;
 	GameContext::Get<ObjectsFactory>().ForEachObject<Pickup>([&](Pickup& InPickup)
 		{
-		if (InPickup.IsDestroying() || !InPickup.GetVisual())
+		if (InPickup.IsDestroying() || !InPickup.IsInWorld())
 		{
 			return;
 		}

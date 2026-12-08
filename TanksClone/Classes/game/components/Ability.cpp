@@ -241,13 +241,13 @@ namespace
 
 		static bool IsFoe(const Vehicle& InOwner, const Vehicle& InOther)
 		{
-			return &InOther != &InOwner && !InOther.IsDestroying() && InOther.GetVisual()
+			return &InOther != &InOwner && !InOther.IsDestroying() && InOther.IsInWorld()
 				   && InOther.GetTeam() != InOwner.GetTeam() && InOther.GetTeam() != ETeam::Neutral;
 		}
 
 		bool HasTargetAhead(const Vehicle& InOwner) const
 		{
-			if (!InOwner.GetVisual() || InOwner.IsTurning())
+			if (!InOwner.IsInWorld() || InOwner.IsTurning())
 			{
 				return false;
 			}
@@ -326,7 +326,7 @@ namespace
 
 		bool Activate(Vehicle& InOwner) override
 		{
-			if (!Timer.IsReady(Now()) || !InOwner.GetVisual() || InOwner.IsDestroying())
+			if (!Timer.IsReady(Now()) || !InOwner.IsInWorld() || InOwner.IsDestroying())
 			{
 				return false;
 			}
@@ -335,7 +335,7 @@ namespace
 			TArray<model::RepairCandidate> Candidates;
 			GameContext::Get<ObjectsFactory>().ForEachObject<Vehicle>([&](Vehicle& InOther)
 				{
-			if (&InOther != &InOwner && !InOther.IsDestroying() && InOther.GetVisual() && InOther.GetTeam() == InOwner.GetTeam())
+			if (&InOther != &InOwner && !InOther.IsDestroying() && InOther.IsInWorld() && InOther.GetTeam() == InOwner.GetTeam())
 			{
 				Allies.PushBack(&InOther);
 				Candidates.PushBack({ InOther.GetHealth(), InOther.GetMaxHealth(), InOther.GetPosition().DistanceTo(Origin) });
@@ -448,7 +448,7 @@ namespace
 
 		void Update(Vehicle& InOwner, const float InDelta) override
 		{
-			if (!InOwner.GetVisual())
+			if (!InOwner.IsInWorld())
 			{
 				return;
 			}

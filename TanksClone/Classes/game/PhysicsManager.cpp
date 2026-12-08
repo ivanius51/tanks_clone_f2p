@@ -50,7 +50,7 @@ void PhysicsManager::SyncBodies()
 	SyncedFrame = Frame;
 	GameContext::Get<ObjectsFactory>().ForEachObject<PhysicsObject>([](PhysicsObject& InObject)
 		{
-		if (!InObject.IsDestroying() && InObject.GetVisual())
+		if (!InObject.IsDestroying() && InObject.IsInWorld())
 		{
 			InObject.SyncBody();
 		} });
