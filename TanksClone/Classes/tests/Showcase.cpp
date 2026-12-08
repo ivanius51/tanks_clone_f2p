@@ -1,4 +1,5 @@
 #include "game/fx/Effects.h"
+#include "game/fx/ParticleLayer.h"
 #include "game/fx/ShockwaveLayer.h"
 #include "services/ArtStyle.h"
 #include "services/DepthLook.h"
@@ -428,6 +429,38 @@ namespace
 					}
 				});
 			}, 0.12f, "blast.png" });
+			return;
+		}
+		if (InPart == "weather")
+		{
+			// One map under the weather of every tileset, then the blasts and wall breaks next to each other.
+			for (const char* const Tileset : { "snow", "desert", "field", "dirt", "city" })
+			{
+				GShow.Shots.PushBack({ [Tileset]()
+				{
+					LevelData CurrentLevel = BuiltinLevel(7);
+					CurrentLevel.Tileset = Tileset;
+					cocos2d::Director::getInstance()->replaceScene(view::cocos::GameScene::CreateForTest(CurrentLevel, false));
+				}, 3.0f, cocos2d::StringUtils::format("weather_%s.png", Tileset) });
+			}
+			for (const float Wait : { 0.15f, 0.45f })
+			{
+				GShow.Shots.PushBack({ []()
+				{
+					ParticleLayer* const Particles = ParticleLayer::GetCurrent();
+					if (!Particles)
+					{
+						return;
+					}
+					int Column = 0;
+					for (const char* const Effect : { "break_brick", "break_stone", "break_wood", "explosion_shell", "explosion_mine", "explosion_mortar", "explosion_tank" })
+					{
+						const cocos2d::Vec2 At(TileSize * (1.5f + 3.0f * static_cast<float>(Column % 4)), TileSize * (Column < 4 ? 8.0f : 3.0f));
+						effects::Play(Effect, Particles->getParent(), At);
+						++Column;
+					}
+				}, Wait, Wait < 0.3f ? "blasts_early.png" : "blasts_late.png" });
+			}
 			return;
 		}
 		if (InPart == "effects")

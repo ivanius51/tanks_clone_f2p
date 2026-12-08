@@ -138,6 +138,7 @@ void Bullet::Reinit()
 	Range = 0.0f;
 	EdgeEffect.clear();
 	FadeEffect.clear();
+	BlastEffect.clear();
 	Travelled = 0.0f;
 	BouncesLeft = 0;
 	Lifetime = 0.0f;
@@ -177,6 +178,7 @@ void Bullet::Configure(const model::JsonValue::Object& InData)
 	Range = DataConverter::GetFloat(InData, "range_tiles", 0.0f) * TileSize;
 	EdgeEffect = DataConverter::GetString(InData, "edge_effect", EdgeEffect);
 	FadeEffect = DataConverter::GetString(InData, "fade_effect", FadeEffect);
+	BlastEffect = DataConverter::GetString(InData, "blast_effect", BlastEffect);
 	BouncesLeft = DataConverter::GetInt(InData, "bounces", 0);
 	Lifetime = DataConverter::GetFloat(InData, "lifetime", 0.0f);
 	if (const model::JsonValue* const OriginValue = InData.Find("origin"))
@@ -415,7 +417,14 @@ void Bullet::Land(const cocos2d::Vec2& InDirection)
 {
 	SetVisualScale(BaseScale);
 	const cocos2d::Vec2 Center = view::cocos::ToCocos(GetPosition());
-	PlayExplosion(view::cocos::FromCocos(Center), true);
+	if (BlastEffect.empty())
+	{
+		PlayExplosion(view::cocos::FromCocos(Center), true);
+	}
+	else
+	{
+		PlayEffect(BlastEffect, view::cocos::FromCocos(Center));
+	}
 	GameContext::Get<AudioManager>().Play(ids::sounds::HitWall);
 	PhysicsManager& Physics = GameContext::Get<PhysicsManager>();
 	GameContext::Get<PhysicsManager>().SyncBodies();
@@ -471,7 +480,14 @@ void Bullet::Hit(PhysicsObject* const InTarget, const cocos2d::Vec2& InDirection
 {
 	if (bExplodesOnHit)
 	{
-		PlayExplosion(GetPosition(), false);
+		if (BlastEffect.empty())
+		{
+			PlayExplosion(GetPosition(), false);
+		}
+		else
+		{
+			PlayEffect(BlastEffect, GetPosition(), view::cocos::FromCocos(InDirection));
+		}
 	}
 
 	const bool bWall = InTarget->GetType() == EObjectType::Wall;

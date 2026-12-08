@@ -87,6 +87,7 @@ namespace configs
 	inline constexpr model::ResourceId DepthLook{ "cfg.depth_look" };
 	inline constexpr model::ResourceId LightEditor{ "cfg.light_editor" };
 	inline constexpr model::ResourceId Effects{ "cfg.effects" };
+	inline constexpr model::ResourceId Weather{ "cfg.weather" };
 	inline constexpr model::ResourceId WallWood{ "cfg.wall_wood" };
 	inline constexpr model::ResourceId Input{ "cfg.input" };
 	inline constexpr model::ResourceId SideHits{ "cfg.side_hits" };

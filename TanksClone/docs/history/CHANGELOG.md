@@ -155,3 +155,4 @@ Screenshots of these features from the current build: [00_earlier-features](00_e
 - 2026-12-08 126 brick_rows_275: smaller bricks on wall tops, brick_top_rows 2.75
 - 2026-12-08 127 brick_even_rows: wall tops have equal brick rows, no short strip where tiles meet
 - 2026-12-08 128 editor_scene_split: levels and drafts, map drawing, library tab and context menu moved to scenes/editor
+- 2026-12-08 129 particles_weather: weather per tileset (views/weather.json), debris, dust, sparks and scorch marks on hits, wall breaks and blasts by source

@@ -55,6 +55,7 @@ private:
 	float Range = 0.0f;
 	std::string EdgeEffect;
 	std::string FadeEffect;
+	std::string BlastEffect;
 	float Travelled = 0.0f;
 	int BouncesLeft = 0;
 	float Lifetime = 0.0f;

@@ -19,6 +19,7 @@
 #include "game/control/CommandsManager.h"
 #include "game/control/PlayerInputController.h"
 #include "game/fx/GradeLayer.h"
+#include "game/fx/ParticleLayer.h"
 #include "game/fx/ShockwaveLayer.h"
 #include "game/objects/Vehicle.h"
 #include "game/objects/Wall.h"
@@ -302,6 +303,7 @@ bool GameScene::init(const int InLevelIndex, const Origin InOrigin, const LevelD
 	World->addChild(GradeLayer::Create(*PlayClip, Playfield.size), view::cocos::GetZOrder(model::RenderLayer::Grade));
 	BattleLights.Attach(*World);
 	World->addChild(ShockwaveLayer::Create(), view::cocos::GetZOrder(model::RenderLayer::Grade, 1));
+	ParticleLayer::Create(*World, Playfield.size, Tileset);
 	GameContext::Get<model::GameEvents>().Clear();
 	GameContext::Get<model::Scheduler>().Clear();
 	FTransientString::ClearTransientStrings();

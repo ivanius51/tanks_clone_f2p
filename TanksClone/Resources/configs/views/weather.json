@@ -1,0 +1,19 @@
+{
+	"snow": [
+		{"shape": "dot", "count": 1, "colors": [[240, 246, 255], [210, 226, 248]], "size": [0.02, 0.045], "life": [5.0, 7.0], "height": [1.5, 3.5], "rise": [-0.75, -0.45], "opacity": 0.85, "per_tile": 0.22, "wind_x": 0.12, "wind_y": -0.05, "sway": 0.22, "linger": 0.8}
+	],
+	"desert": [
+		{"shape": "streak", "count": 1, "colors": [[250, 224, 168], [226, 192, 134]], "size": [0.04, 0.065], "life": [0.5, 1.1], "height": [0.1, 0.8], "rise": [-0.1, 0.0], "opacity": 0.8, "per_tile": 0.4, "wind_x": 4.5, "wind_y": -0.5, "sway": 0.3, "linger": 0.1},
+		{"shape": "puff", "count": 1, "colors": [[214, 180, 126]], "size": [0.3, 0.6], "life": [2.5, 4.0], "height": [0.2, 0.7], "rise": [0.0, 0.0], "opacity": 0.18, "per_tile": 0.03, "wind_x": 1.1, "wind_y": -0.1, "sway": 0.2, "linger": 0.2}
+	],
+	"field": [
+		{"shape": "shard", "count": 1, "colors": [[132, 160, 62], [176, 148, 52], [104, 138, 54]], "size": [0.045, 0.075], "life": [4.0, 6.0], "height": [1.2, 2.8], "rise": [-0.6, -0.35], "opacity": 0.9, "per_tile": 0.012, "wind_x": 0.45, "wind_y": -0.1, "sway": 0.5, "linger": 1.4},
+		{"shape": "dot", "count": 1, "colors": [[250, 240, 190]], "size": [0.012, 0.022], "life": [3.0, 6.0], "height": [0.3, 1.5], "rise": [-0.05, 0.05], "opacity": 0.5, "per_tile": 0.04, "wind_x": 0.18, "wind_y": 0.04, "sway": 0.25, "linger": 0.3}
+	],
+	"dirt": [
+		{"shape": "dot", "count": 1, "colors": [[168, 138, 100], [132, 108, 78]], "size": [0.022, 0.042], "life": [2.0, 4.0], "height": [0.2, 1.4], "rise": [-0.25, 0.05], "opacity": 0.6, "per_tile": 0.16, "wind_x": 0.8, "wind_y": -0.1, "sway": 0.2, "linger": 0.2}
+	],
+	"city": [
+		{"shape": "streak", "count": 1, "colors": [[170, 192, 220]], "size": [0.022, 0.032], "life": [0.9, 1.2], "height": [2.0, 3.5], "rise": [-7.0, -5.5], "opacity": 0.65, "per_tile": 0.8, "wind_x": 0.7, "wind_y": 0.0, "linger": 0.08}
+	]
+}

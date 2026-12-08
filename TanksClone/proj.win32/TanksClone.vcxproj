@@ -537,6 +537,7 @@
     <ClInclude Include="..\Classes\game\fx\HeightShadowLayer.h" />
     <ClInclude Include="..\Classes\game\fx\ShadowLayer.h" />
     <ClInclude Include="..\Classes\game\fx\ShockwaveLayer.h" />
+    <ClInclude Include="..\Classes\game\fx\ParticleLayer.h" />
     <ClInclude Include="..\Classes\game\fx\TankLook.h" />
     <ClInclude Include="..\Classes\game\fx\TankTilt.h" />
     <ClInclude Include="..\Classes\game\level\EnemyCatalog.h" />
@@ -656,6 +657,7 @@
     <ClInclude Include="..\Classes\model\render\MusicDirector.h" />
     <ClInclude Include="..\Classes\model\render\PointLights.h" />
     <ClInclude Include="..\Classes\model\render\RenderLayer.h" />
+    <ClInclude Include="..\Classes\model\render\Particles.h" />
     <ClInclude Include="..\Classes\model\render\RichText.h" />
     <ClInclude Include="..\Classes\model\render\SceneLight.h" />
     <ClInclude Include="..\Classes\model\render\ScreenLayout.h" />
@@ -877,6 +879,7 @@
     <ClCompile Include="..\Classes\game\fx\HeightShadowLayer.cpp" />
     <ClCompile Include="..\Classes\game\fx\ShadowLayer.cpp" />
     <ClCompile Include="..\Classes\game\fx\ShockwaveLayer.cpp" />
+    <ClCompile Include="..\Classes\game\fx\ParticleLayer.cpp" />
     <ClCompile Include="..\Classes\game\fx\TankLook.cpp" />
     <ClCompile Include="..\Classes\game\fx\TankTilt.cpp" />
     <ClCompile Include="..\Classes\game\level\EnemyCatalog.cpp" />
@@ -960,6 +963,7 @@
     <ClCompile Include="..\Classes\model\render\MusicDirector.cpp" />
     <ClCompile Include="..\Classes\model\render\PointLights.cpp" />
     <ClCompile Include="..\Classes\model\render\RenderLayer.cpp" />
+    <ClCompile Include="..\Classes\model\render\Particles.cpp" />
     <ClCompile Include="..\Classes\model\render\RichText.cpp" />
     <ClCompile Include="..\Classes\model\render\SceneLight.cpp" />
     <ClCompile Include="..\Classes\model\render\ScreenLayout.cpp" />

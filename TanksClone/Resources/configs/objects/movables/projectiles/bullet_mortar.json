@@ -1,5 +1,6 @@
 {
 	"object_type": "Bullet",
+	"blast_effect": "explosion_mortar",
 	"edge_effect": "hit_edge", "fade_effect": "bullet_fizzle",
 	"node_type": "Sprite",
 	"shadow_caster": "bullet",

@@ -1133,6 +1133,9 @@
     <ClInclude Include="..\Classes\game\fx\ShockwaveLayer.h">
       <Filter>Classes\game\fx</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\game\fx\ParticleLayer.h">
+      <Filter>Classes\game\fx</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\game\fx\TankLook.h">
       <Filter>Classes\game\fx</Filter>
     </ClInclude>
@@ -1488,6 +1491,9 @@
       <Filter>Classes\model\render</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\model\render\RenderLayer.h">
+      <Filter>Classes\model\render</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\render\Particles.h">
       <Filter>Classes\model\render</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\model\render\RichText.h">
@@ -2200,6 +2206,9 @@
     <ClCompile Include="..\Classes\game\fx\ShockwaveLayer.cpp">
       <Filter>Classes\game\fx</Filter>
     </ClCompile>
+    <ClCompile Include="..\Classes\game\fx\ParticleLayer.cpp">
+      <Filter>Classes\game\fx</Filter>
+    </ClCompile>
     <ClCompile Include="..\Classes\game\fx\TankLook.cpp">
       <Filter>Classes\game\fx</Filter>
     </ClCompile>
@@ -2462,6 +2471,9 @@
       <Filter>Classes\model\render</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\model\render\RenderLayer.cpp">
+      <Filter>Classes\model\render</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\render\Particles.cpp">
       <Filter>Classes\model\render</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\model\render\RichText.cpp">

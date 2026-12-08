@@ -93,6 +93,8 @@ private:
 	int BlastDamage = 0;
 	TArray<model::CellCoord> BrokenCells;
 	bool bBreakBlast = true;
+	/** Effect of the wall falling apart; empty plays none. */
+	std::string BreakEffect;
 	model::Vec2f DebrisHeading;
 	view::cocos::WallView View;
 };

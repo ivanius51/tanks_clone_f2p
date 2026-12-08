@@ -10,6 +10,7 @@
 #include "model/base/ConfigNode.h"
 #include "model/base/Log.h"
 #include "game/fx/BattleLightLayer.h"
+#include "game/fx/ParticleLayer.h"
 #include "game/fx/ShockwaveLayer.h"
 #include "model/render/PointLights.h"
 #include "services/ResourceManager.h"
@@ -30,6 +31,55 @@ namespace
 	constexpr std::string_view BigExplosionId = "explosion_big";
 	constexpr std::string_view SmallExplosionId = "explosion_small";
 	const char* const LightPoolFrame = "lamp_glow";
+
+	/** The sprite animation of an effect, if it has one; some effects are particles alone. */
+	void PlayFrames(const model::IConfigNode& Definition, cocos2d::Node& InParent, const cocos2d::Vec2& InPosition, const cocos2d::Vec2& InShotDirection,
+		const EffectStyle& InStyle)
+	{
+		if (!Definition.Has("frames"))
+		{
+			return;
+		}
+		ResourceManager& Resources = GameContext::Get<ResourceManager>();
+		const std::string FramePattern = Definition.GetValueOr("frames", std::string());
+		const int FrameCount = Definition.GetValueOr("count", DefaultFrameCount);
+		auto CurrentAnimation = cocos2d::Animation::create();
+		for (int Index = 1; Index <= FrameCount; ++Index)
+		{
+			if (cocos2d::SpriteFrame* const CurrentFrame = Resources.FindFrame(cocos2d::StringUtils::format(FramePattern.c_str(), Index)))
+			{
+				CurrentAnimation->addSpriteFrame(CurrentFrame);
+			}
+		}
+		if (CurrentAnimation->getFrames().empty())
+		{
+			return;
+		}
+		CurrentAnimation->setDelayPerUnit(Definition.GetValueOr("delay", DefaultFrameDelay) / std::max(0.05f, InStyle.Speed));
+
+		auto CurrentSprite = cocos2d::Sprite::createWithSpriteFrame(CurrentAnimation->getFrames().front()->getSpriteFrame());
+		CurrentSprite->setPosition(InPosition);
+		const float Scale = Definition.GetValueOr("scale", EffectScale);
+		CurrentSprite->setScale(Scale * InStyle.Width, Scale * InStyle.Length);
+		CurrentSprite->setColor(view::cocos::ToCocos3B(InStyle.Tint));
+		if (Definition.GetValueOr("face_shot", false) && !InShotDirection.isZero())
+		{
+			// The frame flies up; Cocos rotation is clockwise from up, so it turns to fly back against the shot.
+			const cocos2d::Vec2 Back = -InShotDirection;
+			CurrentSprite->setRotation(CC_RADIANS_TO_DEGREES(std::atan2(Back.x, Back.y)));
+			CurrentSprite->setAnchorPoint(cocos2d::Vec2(0.5f, 0.15f));
+		}
+		InParent.addChild(CurrentSprite, view::cocos::GetZOrder(model::RenderLayer::Effects));
+		if (InStyle.Delay > 0.0f)
+		{
+			CurrentSprite->setVisible(false);
+			CurrentSprite->runAction(cocos2d::Sequence::create(cocos2d::DelayTime::create(InStyle.Delay), cocos2d::Show::create(), cocos2d::Animate::create(CurrentAnimation), cocos2d::RemoveSelf::create(), nullptr));
+		}
+		else
+		{
+			CurrentSprite->runAction(cocos2d::Sequence::create(cocos2d::Animate::create(CurrentAnimation), cocos2d::RemoveSelf::create(), nullptr));
+		}
+	}
 }
 
 void Play(const std::string_view InEffectId, cocos2d::Node* const InParent, const cocos2d::Vec2& InPosition, const cocos2d::Vec2& InShotDirection, const EffectStyle& InStyle)
@@ -47,43 +97,14 @@ void Play(const std::string_view InEffectId, cocos2d::Node* const InParent, cons
 		return;
 	}
 
-	const std::string FramePattern = Definition->GetValueOr("frames", std::string());
-	const int FrameCount = Definition->GetValueOr("count", DefaultFrameCount);
-	auto CurrentAnimation = cocos2d::Animation::create();
-	for (int Index = 1; Index <= FrameCount; ++Index)
+	PlayFrames(*Definition, *InParent, InPosition, InShotDirection, InStyle);
+	if (const model::IConfigNode* const ParticlesNode = Definition->FindChild("particles"))
 	{
-		if (cocos2d::SpriteFrame* const CurrentFrame = Resources.FindFrame(cocos2d::StringUtils::format(FramePattern.c_str(), Index)))
+		ParticleLayer* const Particles = ParticleLayer::GetCurrent();
+		if (Particles && Particles->getParent() == InParent)
 		{
-			CurrentAnimation->addSpriteFrame(CurrentFrame);
+			Particles->Burst(*ParticlesNode, InPosition, InShotDirection);
 		}
-	}
-	if (CurrentAnimation->getFrames().empty())
-	{
-		return;
-	}
-	CurrentAnimation->setDelayPerUnit(Definition->GetValueOr("delay", DefaultFrameDelay) / std::max(0.05f, InStyle.Speed));
-
-	auto CurrentSprite = cocos2d::Sprite::createWithSpriteFrame(CurrentAnimation->getFrames().front()->getSpriteFrame());
-	CurrentSprite->setPosition(InPosition);
-	const float Scale = Definition->GetValueOr("scale", EffectScale);
-	CurrentSprite->setScale(Scale * InStyle.Width, Scale * InStyle.Length);
-	CurrentSprite->setColor(view::cocos::ToCocos3B(InStyle.Tint));
-	if (Definition->GetValueOr("face_shot", false) && !InShotDirection.isZero())
-	{
-		// The frame flies up; Cocos rotation is clockwise from up, so it turns to fly back against the shot.
-		const cocos2d::Vec2 Back = -InShotDirection;
-		CurrentSprite->setRotation(CC_RADIANS_TO_DEGREES(std::atan2(Back.x, Back.y)));
-		CurrentSprite->setAnchorPoint(cocos2d::Vec2(0.5f, 0.15f));
-	}
-	InParent->addChild(CurrentSprite, view::cocos::GetZOrder(model::RenderLayer::Effects));
-	if (InStyle.Delay > 0.0f)
-	{
-		CurrentSprite->setVisible(false);
-		CurrentSprite->runAction(cocos2d::Sequence::create(cocos2d::DelayTime::create(InStyle.Delay), cocos2d::Show::create(), cocos2d::Animate::create(CurrentAnimation), cocos2d::RemoveSelf::create(), nullptr));
-	}
-	else
-	{
-		CurrentSprite->runAction(cocos2d::Sequence::create(cocos2d::Animate::create(CurrentAnimation), cocos2d::RemoveSelf::create(), nullptr));
 	}
 	if (const model::IConfigNode* const WaveNode = Definition->FindChild("shockwave"))
 	{

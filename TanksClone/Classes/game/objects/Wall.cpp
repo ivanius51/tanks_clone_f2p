@@ -54,6 +54,7 @@ void Wall::Configure(const model::JsonValue::Object& InData)
 	BlastDamage = DataConverter::GetInt(InData, "blast_damage", 0);
 	View.Look.DebrisSeconds = DataConverter::GetFloat(InData, "debris_seconds", View.Look.DebrisSeconds);
 	bBreakBlast = DataConverter::GetBool(InData, "break_blast", bBreakBlast);
+	BreakEffect = DataConverter::GetString(InData, "break_effect", "");
 	View.Look.bSideFace = DataConverter::GetBool(InData, "side_face", false) && GetActiveArtStyle().WallView != model::WallViewMode::TopDown;
 	View.Look.EdgeBleedOpacity = DataConverter::GetFloat(InData, "edge_bleed_opacity", View.Look.EdgeBleedOpacity);
 	View.Look.DebrisDistance = DataConverter::GetFloat(InData, "debris_distance_tiles", 0.4f) * TileSize;
@@ -342,6 +343,10 @@ void Wall::OnKilled()
 	if (GetVisual())
 	{
 		View.ThrowAllDebris();
+		if (!BreakEffect.empty())
+		{
+			PlayEffect(BreakEffect, GetPosition(), DebrisHeading);
+		}
 		if (bBreakBlast || IsExplosive())
 		{
 			PlayExplosion(GetPosition(), IsExplosive());

@@ -998,7 +998,7 @@ void Vehicle::OnKilled()
 	GetAttachments().SetActive("shadow", false);
 	if (GetVisual())
 	{
-		PlayExplosion(GetPosition(), true);
+		PlayEffect("explosion_tank", GetPosition());
 		GetLook().PlayDestroyed(*this);
 	}
 	GameContext::Get<AudioManager>().Play(ExplodeSound);

@@ -1,5 +1,6 @@
 {
 	"object_type": "Bullet",
+	"blast_effect": "explosion_mine",
 	"node_type": "Sprite",
 	"shadow_caster": "mine",
 	"texture_path": "textures/props/mine.png",

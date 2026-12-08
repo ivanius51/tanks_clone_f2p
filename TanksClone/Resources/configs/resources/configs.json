@@ -19,6 +19,7 @@
 		"cfg.depth_look": "configs/views/depth_look.json",
 		"cfg.light_editor": "configs/views/light_editor.json",
 		"cfg.effects": "configs/views/effects.json",
+		"cfg.weather": "configs/views/weather.json",
 		"cfg.side_hits": "configs/balance/side_hits.json",
 		"cfg.crate": "configs/objects/spawnables/props/crate.json",
 		"cfg.fuel_barrel": "configs/objects/spawnables/props/fuel_barrel.json",
