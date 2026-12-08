@@ -53,6 +53,8 @@ private:
 	~Wall() override;
 
 	void OnCarved(const model::CarveEvent& InEvent) override;
+	/** The configured lifetime ran out. */
+	void Expire();
 	bool EnsureBody() const;
 	void SyncBody() const override;
 	void OnDestroying() override;
@@ -79,6 +81,8 @@ private:
 	std::string DropTable;
 	float BlastRadius = 0.0f;
 	int BlastDamage = 0;
+	float ExpiryBlastRadius = 0.0f;
+	int ExpiryBlastDamage = 0;
 	TArray<model::CellCoord> BrokenCells;
 	bool bBreakBlast = true;
 	/** Effect of the wall falling apart; empty plays none. */

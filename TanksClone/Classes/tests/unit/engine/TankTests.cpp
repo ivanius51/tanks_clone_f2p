@@ -222,6 +222,37 @@ void AddTankTests(TestSuite& InSuite)
 						Wreck->Chip(Box, model::HitSide::Bottom, 1, 2, false);
 						InContext.Expect(FindWreck() == nullptr, "the second hit breaks it"); });
 
+	InSuite.Add("Tank: a wreck nobody breaks blows up when its time runs out", [](TestContext& InContext)
+		{
+						Vehicle* const Victim = CreateTank(InContext, "configs/objects/movables/tanks/enemies/Basic.json");
+						if (!Victim)
+						{
+							return;
+						}
+						const model::Vec2f Spot = Victim->GetPosition();
+						Victim->ApplyDamage(Victim->GetHealth(), ETeam::Player);
+						Vehicle* const Neighbour = CreateTank(InContext, "configs/objects/movables/tanks/enemies/Basic.json");
+						const auto CountWrecks = [Spot]()
+							{
+								int Count = 0;
+								GameContext::Get<ObjectsFactory>().ForEachObject<Wall>([&Count, Spot](Wall& InWall)
+									{ Count += !InWall.IsDestroying() && InWall.GetPosition().DistanceTo(Spot) < 1.0f ? 1 : 0; });
+								return Count;
+							};
+						if (!Neighbour)
+						{
+							return;
+						}
+						Neighbour->SetPosition(Spot + model::Vec2f(TileSize, 0.0f));
+						const int Health = Neighbour->GetHealth();
+						auto& Scheduler = GameContext::Get<model::Scheduler>();
+						auto& Clock = GameContext::Get<model::SimulationClock>();
+						InContext.Expect(CountWrecks() == 1, "the wreck is there");
+						Clock.Tick(21000.0f, std::chrono::microseconds::max());
+						Scheduler.Tick(21000.0f, std::chrono::microseconds::max());
+						InContext.Expect(CountWrecks() == 0, "it is gone after its lifetime");
+						InContext.Expect(Neighbour->GetHealth() < Health, "and its blast hurts what stood beside it"); });
+
 	InSuite.Add("Tank tilt: a body offset moves the drawn tank that way on screen in every facing", [](TestContext& InContext)
 		{
 			const view::cocos::TankTilt Tilt{ view::cocos::TankTiltSettings() };

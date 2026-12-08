@@ -49,10 +49,13 @@ void Wall::Configure(const model::JsonValue::Object& InData)
 	bBreakBlast = DataConverter::GetBool(InData, "break_blast", bBreakBlast);
 	BreakEffect = DataConverter::GetString(InData, "break_effect", "");
 	const float Lifetime = DataConverter::GetFloat(InData, "lifetime_seconds", 0.0f);
-	if (Lifetime > 0.0f && IsInWorld())
+	ExpiryBlastRadius = DataConverter::GetFloat(InData, "expiry_blast_radius_tiles", 0.0f) * TileSize;
+	ExpiryBlastDamage = DataConverter::GetInt(InData, "expiry_blast_damage", 0);
+	// The wall is not placed yet: the timer starts now and finds out when it fires.
+	if (Lifetime > 0.0f)
 	{
 		LifetimeHandle = GameContext::Get<model::Scheduler>().After(Lifetime, [this]()
-			{ Destroy(); });
+			{ Expire(); });
 	}
 	Redraw();
 }
@@ -60,6 +63,23 @@ void Wall::Configure(const model::JsonValue::Object& InData)
 const std::string& Wall::GetContents() const
 {
 	return Contents;
+}
+
+void Wall::Expire()
+{
+	if (IsDestroying())
+	{
+		return;
+	}
+	if (ExpiryBlastRadius <= 0.0f || ExpiryBlastDamage <= 0)
+	{
+		Destroy();
+		return;
+	}
+	// Left alone to the end it goes off like a barrel; shot apart before that, it only breaks.
+	BlastRadius = ExpiryBlastRadius;
+	BlastDamage = ExpiryBlastDamage;
+	Kill();
 }
 
 bool Wall::IsExplosive() const
