@@ -413,6 +413,17 @@ namespace
 					cocos2d::Director::getInstance()->replaceScene(view::cocos::GameScene::CreateForTest(BuiltinLevel(7), false));
 				}, 4.0f, Elevation > 30.0f ? "sun_high.png" : "sun_low.png" });
 			}
+			// the same two suns through the height pass
+			for (const float Elevation : { 53.0f, 14.0f })
+			{
+				GShow.Shots.PushBack({ [Elevation]()
+				{
+					GameContext::Get<DepthLook>().EditSettings().GetLight().SetElevationDeg(Elevation);
+					GameContext::Get<DepthLook>().EditSettings().GetLight().SetHeightPass(true);
+					GameContext::Get<DepthLook>().PinTuning();
+					cocos2d::Director::getInstance()->replaceScene(view::cocos::GameScene::CreateForTest(BuiltinLevel(7), false));
+				}, 4.0f, Elevation > 30.0f ? "height_high.png" : "height_low.png" });
+			}
 			GShow.Shots.PushBack({ []()
 			{
 				GameContext::Get<ObjectsFactory>().ForEachObject<Vehicle>([](Vehicle& InTank)

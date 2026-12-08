@@ -144,3 +144,4 @@ Screenshots of these features from the current build: [00_earlier-features](00_e
 - **115 Long shadows and shockwave** ([folder](2026-12-08_115_long-shadows-shockwave/), 2026-12-08): shadows stretch at a low sun and swing from explosions; blast ripple; canopy shadows; stronger ground relief; boxed tilt for crates and base.
 - **116 Wall faces and tank shadow** ([folder](2026-12-08_116_wall-faces-tank-shadow/), 2026-12-08): walls have real side faces; tank shadow attached under the tank, turret shadow on the hull; sprite shadow length setting.
 - **117 Concrete walls and turret side** ([folder](2026-12-08_117_concrete-turret-side/), 2026-12-08): stone walls are reinforced concrete with a rusted rebar mesh; the turret has a side face.
+- **118 Height shadow pass** ([folder](2026-12-08_118_height-shadow-pass/), 2026-12-08): optional single shadow rule from wall and caster heights, so walls shade tanks.

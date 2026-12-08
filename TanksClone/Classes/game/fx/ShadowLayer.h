@@ -27,6 +27,20 @@ public:
 	bool IsRegistered(const cocos2d::Sprite& InShadow) const;
 	ssize_t GetShadowCount() const { return Shadows.size(); }
 
+	/** Every visible caster that still stands in the running scene. */
+	template <typename Function>
+	void ForEachCaster(const Function& InFunction)
+	{
+		DropOrphans();
+		for (cocos2d::Node* const Owner : Owners)
+		{
+			if (Owner->isVisible() && Owner->getParent())
+			{
+				InFunction(*Owner);
+			}
+		}
+	}
+
 	void visit(cocos2d::Renderer* InRenderer, const cocos2d::Mat4& InParentTransform, uint32_t InParentFlags) override;
 	void onEnter() override;
 	void onExit() override;

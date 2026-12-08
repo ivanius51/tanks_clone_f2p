@@ -11,6 +11,7 @@
 		"shadow_opacity": 0.5,
 		"shadow_soft": 0.25,
 		"sprite_shadow_length": 0.5,
+		"height_pass": false,
 		"ambient": [255, 255, 255],
 		"highlight": [255, 250, 235],
 		"highlight_strength": 0.3,

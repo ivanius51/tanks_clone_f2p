@@ -29,6 +29,9 @@ public:
 	float GetShadowSoft() const { return ShadowSoft; }
 	/** A sprite shadow falls this share of the light's full length: a low sun would cut it loose from its caster. */
 	float GetSpriteShadowLength() const { return SpriteShadowLength; }
+	/** Shadows come from one height pass over the screen instead of each object's own. */
+	bool IsHeightPass() const { return bHeightPass; }
+	void SetHeightPass(bool bInOn) { bHeightPass = bInOn; }
 	void SetShadowOpacity(float InOpacity);
 	void SetAmbient(const Color& InColor) { Ambient = InColor; }
 	Color GetAmbient() const { return Ambient; }
@@ -55,6 +58,7 @@ private:
 	float ShadowOpacity = 0.5f;
 	float ShadowSoft = 0.25f;
 	float SpriteShadowLength = 0.5f;
+	bool bHeightPass = false;
 	Color Ambient{ 255, 255, 255 };
 	Color Highlight{ 255, 250, 235 };
 	float HighlightStrength = 0.3f;

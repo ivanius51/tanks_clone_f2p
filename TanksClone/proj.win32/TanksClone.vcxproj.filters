@@ -1118,6 +1118,9 @@
     <ClInclude Include="..\Classes\game\fx\GroundShadow.h">
       <Filter>Classes\game\fx</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\game\fx\HeightShadowLayer.h">
+      <Filter>Classes\game\fx</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\game\fx\ShadowLayer.h">
       <Filter>Classes\game\fx</Filter>
     </ClInclude>
@@ -2126,6 +2129,9 @@
       <Filter>Classes\game\fx</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\game\fx\GroundShadow.cpp">
+      <Filter>Classes\game\fx</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\game\fx\HeightShadowLayer.cpp">
       <Filter>Classes\game\fx</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\game\fx\ShadowLayer.cpp">

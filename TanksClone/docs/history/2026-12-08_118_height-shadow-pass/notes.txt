@@ -1,0 +1,1 @@
+One height pass for all shadows (light.height_pass in configs/views/depth_look.json, off by default).

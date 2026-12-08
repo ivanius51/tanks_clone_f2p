@@ -534,6 +534,7 @@
     <ClInclude Include="..\Classes\game\fx\Effects.h" />
     <ClInclude Include="..\Classes\game\fx\GradeLayer.h" />
     <ClInclude Include="..\Classes\game\fx\GroundShadow.h" />
+    <ClInclude Include="..\Classes\game\fx\HeightShadowLayer.h" />
     <ClInclude Include="..\Classes\game\fx\ShadowLayer.h" />
     <ClInclude Include="..\Classes\game\fx\ShockwaveLayer.h" />
     <ClInclude Include="..\Classes\game\fx\TankLook.h" />
@@ -855,6 +856,7 @@
     <ClCompile Include="..\Classes\game\fx\Effects.cpp" />
     <ClCompile Include="..\Classes\game\fx\GradeLayer.cpp" />
     <ClCompile Include="..\Classes\game\fx\GroundShadow.cpp" />
+    <ClCompile Include="..\Classes\game\fx\HeightShadowLayer.cpp" />
     <ClCompile Include="..\Classes\game\fx\ShadowLayer.cpp" />
     <ClCompile Include="..\Classes\game\fx\ShockwaveLayer.cpp" />
     <ClCompile Include="..\Classes\game\fx\TankLook.cpp" />

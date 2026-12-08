@@ -1,3 +1,4 @@
+#include "game/fx/HeightShadowLayer.h"
 #include "game/fx/ShockwaveLayer.h"
 #include "scenes/GameScene.h"
 #include "ui/CocosConvert.h"
@@ -458,6 +459,10 @@ bool GameScene::init(const int InLevelIndex, const Origin InOrigin, const LevelD
 		World->addChild(ShadowLayer, view::cocos::GetZOrder(model::RenderLayer::WallShadows));
 		WallMerge->SetShadowParent(ShadowLayer);
 		World->addChild(WallMerge, view::cocos::GetZOrder(model::RenderLayer::Walls));
+		if (HeightShadowLayer* const Heights = HeightShadowLayer::Create(*WallMerge, *ShadowLayer))
+		{
+			World->addChild(Heights, view::cocos::GetZOrder(model::RenderLayer::WallShadows));
+		}
 	}
 	World->addChild(GradeLayer::Create(*PlayClip, Playfield.size), view::cocos::GetZOrder(model::RenderLayer::Grade));
 	BattleLights.Attach(*World);
