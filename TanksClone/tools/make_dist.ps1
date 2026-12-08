@@ -87,6 +87,9 @@ if ($Configuration -eq 'Release') {
 	if ($packer.ExitCode -ne 0) { throw "packing the configs failed with code $($packer.ExitCode)" }
 	$configs = Join-Path $distResources 'configs'
 	Get-ChildItem $configs -Recurse -File -Filter *.json | Where-Object { $_.Directory.Name -ne 'strings' } | Remove-Item -Force
+	# Smaller pictures and music in the shipping copy only; Resources\ keeps the originals.
+	python (Join-Path $PSScriptRoot 'pack_media.py') $distResources
+	if ($LASTEXITCODE -ne 0) { throw "packing the pictures and music failed (needs python with Pillow, and ffmpeg)" }
 }
 
 Get-ChildItem $dist -File | Where-Object { $wanted -notcontains $_.Name } | Remove-Item -Force
