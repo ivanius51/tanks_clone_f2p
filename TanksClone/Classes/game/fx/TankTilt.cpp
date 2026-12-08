@@ -100,7 +100,7 @@ void TankTilt::Update(cocos2d::Sprite& InHull, const model::DepthLookSettings& I
 	// its shadow is the drawn turret moved away from the light, so it stays attached instead of under the unlifted base.
 	const float TurretHeight = Heights.GetCaster(model::DepthCaster::Turret);
 	const model::Vec2f Raise(0.0f, Camera.GetLift(TurretHeight));
-	UpdateTurret(InHull, ToHullSpace(Raise), ToHullSpace(Raise + InDepth.GetScreenShadow(TurretHeight)), InDepth.GetLight());
+	UpdateTurret(InHull, ToHullSpace(Raise), ToHullSpace(Raise + InDepth.GetSpriteShadow(TurretHeight)), InDepth.GetLight());
 }
 
 cocos2d::Vec2 TankTilt::ScreenMuzzle(const cocos2d::Sprite& InHull, const cocos2d::Vec2& InMuzzle, const model::DepthLookSettings& InDepth, const float InTileSize) const

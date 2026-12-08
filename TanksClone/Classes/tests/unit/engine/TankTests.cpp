@@ -279,7 +279,7 @@ void AddTankTests(TestSuite& InSuite)
 							if (Shadow)
 							{
 								const cocos2d::Vec2 Fall = Shadow->convertToWorldSpace(cocos2d::Vec2(8.0f, 8.0f)) - Hull->convertToWorldSpace(Turret->getPosition() + cocos2d::Vec2(8.0f, 8.0f));
-								const model::Vec2f Expected = Depth.GetScreenShadow(0.2f) * TestTileSize + model::Vec2f(0.0f, ExpectedLift);
+								const model::Vec2f Expected = Depth.GetSpriteShadow(0.2f) * TestTileSize + model::Vec2f(0.0f, ExpectedLift);
 								InContext.Expect(std::abs(Fall.x - Expected.X) < 0.05f && std::abs(Fall.y - Expected.Y) < 0.05f, "the turret shadow is the drawn turret moved away from the light, the same in every facing");
 							}
 							InContext.Expect(Shadow != nullptr, "the turret has a shadow");

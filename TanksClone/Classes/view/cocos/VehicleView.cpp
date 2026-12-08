@@ -6,7 +6,6 @@
 #include "core/GameContext.h"
 #include "game/fx/GroundShadow.h"
 #include "game/fx/ShadowLayer.h"
-#include "model/render/ShadowShape.h"
 #include "game/fx/TankTilt.h"
 #include "model/base/ConfigNode.h"
 #include "model/base/SimulationClock.h"
@@ -31,6 +30,7 @@ namespace
 	}
 	constexpr GLubyte ShadowLayerOpacity = 255;
 	const char* const TrackLayerNames[] = { "track_left", "track_right" };
+	constexpr int SweepSteps = 3;
 	constexpr float ShieldRadius = 25.0f; // in sprite pixels (the sprite is 32x32)
 	constexpr float ShieldHitTime = 0.25f;
 	constexpr float ShieldHitScale = 1.3f;
@@ -97,27 +97,57 @@ void VehicleView::UpdateBodyShadow(cocos2d::Node* const InNode, const cocos2d::V
 	ShadowLayer& Layer = ShadowLayer::Ensure(*Visual->getParent());
 	Layer.Register(Shadow, *Visual);
 	Shadow.setOpacity(ShadowLayerOpacity);
-	const model::DepthHeights& Heights = Settings.GetHeights();
-	const float Height = Heights.GetCaster(model::DepthCaster::Hull) + Heights.GetCaster(model::DepthCaster::Turret);
-	const model::Vec2f Fall = Settings.GetScreenShadow(Height) * TileSize + GroundShadow::GetFlashPush(*Visual, Height);
+	const float Height = Settings.GetHeights().GetCaster(model::DepthCaster::Hull);
+	const model::Vec2f Fall = Settings.GetSpriteShadow(Height) * TileSize + GroundShadow::GetFlashPush(*Visual, Height) * Settings.GetLight().GetSpriteShadowLength();
 	Shadow.setPosition(InPosition);
 	Shadow.setRotation(Visual->getRotation());
 	Shadow.setScale(Visual->getScaleX(), Visual->getScaleY());
-	const float Squash = Depth.IsTiltEnabled() ? Settings.GetCamera().GetSquash() : 1.0f;
+	const bool bTilt = Depth.IsTiltEnabled();
+	const float Squash = bTilt ? Settings.GetCamera().GetSquash() : 1.0f;
+	// The tilted hull stands on its front face, so its shadow starts that much lower.
+	const float Foot = bTilt ? Settings.GetCamera().GetSideHeight(Height) * TileSize : 0.0f;
 	// The fall in the hull's own space: unsquashed, turned back and unscaled.
-	const cocos2d::Vec2 Local = cocos2d::Vec2(Fall.X, Fall.Y / Squash).rotateByAngle(cocos2d::Vec2::ZERO, CC_DEGREES_TO_RADIANS(Visual->getRotation()))
+	const cocos2d::Vec2 Local = cocos2d::Vec2(Fall.X, (Fall.Y - Foot) / Squash).rotateByAngle(cocos2d::Vec2::ZERO, CC_DEGREES_TO_RADIANS(Visual->getRotation()))
 		/ std::max(0.01f, Visual->getScaleX());
-	const cocos2d::Size Content = Shadow.getContentSize();
-	const model::ShadowShape Shape = model::ShadowShape::Compute(model::Vec2f(Local.x, Local.y), model::Vec2f(Content.width, Content.height));
-	cocos2d::Mat4 Move;
-	cocos2d::Mat4::createTranslation(Shape.Offset.X, Shape.Offset.Y, 0.0f, &Move);
-	cocos2d::Mat4 Transform = Move * GroundShadow::MakeStretch(Shape, Content);
-	if (Depth.IsTiltEnabled())
+	SweepShadow(Hull, Shadow, Local);
+	if (bTilt)
 	{
-		Transform = TankTilt::MakeSquash(Content, Shadow.getRotation(), Squash) * Transform;
+		Shadow.setAdditionalTransform(TankTilt::MakeSquash(Shadow.getContentSize(), Shadow.getRotation(), Squash));
 	}
-	Shadow.setAdditionalTransform(&Transform);
+	else
+	{
+		Shadow.setAdditionalTransform(nullptr);
+	}
 	Shadow.setVisible(false);
+}
+
+void VehicleView::SweepShadow(const cocos2d::Sprite& InHull, cocos2d::Sprite& OutShadow, const cocos2d::Vec2& InReach)
+{
+	// Copies from under the hull to the far end join into one solid shape; the shadow layer keeps overlaps from darkening.
+	for (int Step = 1; Step <= SweepSteps; ++Step)
+	{
+		const std::string Name = "sweep_" + std::to_string(Step);
+		cocos2d::Sprite* Copy = static_cast<cocos2d::Sprite*>(OutShadow.getChildByName(Name));
+		if (!Copy)
+		{
+			Copy = cocos2d::Sprite::create();
+			Copy->setName(Name);
+			Copy->setAnchorPoint(cocos2d::Vec2::ZERO);
+			Copy->setCascadeOpacityEnabled(true);
+			Copy->setCascadeColorEnabled(true);
+			for (const char* const TrackName : TrackLayerNames)
+			{
+				cocos2d::Sprite* const Piece = cocos2d::Sprite::create();
+				Piece->setName(TrackName);
+				Piece->setAnchorPoint(cocos2d::Vec2::ZERO);
+				Copy->addChild(Piece);
+			}
+			OutShadow.addChild(Copy);
+		}
+		CopyShadowSilhouette(InHull, *Copy);
+		Copy->setAnchorPoint(cocos2d::Vec2::ZERO);
+		Copy->setPosition(InReach * (static_cast<float>(Step) / SweepSteps));
+	}
 }
 
 void VehicleView::CopyShadowSilhouette(const cocos2d::Sprite& InHull, cocos2d::Sprite& OutShadow)

@@ -34,6 +34,7 @@ void SceneLight::Load(const IConfigNode& InNode)
 	ShadowColor = ReadColor(InNode, "shadow_color", ShadowColor);
 	ShadowOpacity = std::clamp(InNode.GetValueOr("shadow_opacity", ShadowOpacity), 0.0f, 1.0f);
 	ShadowSoft = std::clamp(InNode.GetValueOr("shadow_soft", ShadowSoft), 0.02f, 0.5f);
+	SpriteShadowLength = std::clamp(InNode.GetValueOr("sprite_shadow_length", SpriteShadowLength), 0.0f, 1.0f);
 	Ambient = ReadColor(InNode, "ambient", Ambient);
 	Highlight = ReadColor(InNode, "highlight", Highlight);
 	HighlightStrength = std::clamp(InNode.GetValueOr("highlight_strength", HighlightStrength), 0.0f, 1.0f);

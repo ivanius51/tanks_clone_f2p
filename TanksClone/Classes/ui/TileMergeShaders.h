@@ -392,18 +392,19 @@ float edgeLightShade(vec2 p, float light, float dark)
 	return coverage(p - toLight, u_params1.x) < u_params0.z ? 1.0 - dark : 1.0;
 }
 
-float faceShade(vec2 p)
+// How far down the wall's front face this point is (0 at the cap, 1 at the ground); -1 on the top.
+float facePosition(vec2 p)
 {
 	if (u_params2.x <= 0.0)
 	{
-		return 1.0;
+		return -1.0;
 	}
 	float roundness = u_params1.x;
 	float threshold = u_params0.z;
 	float face = u_params2.x / TU * u_params0.y;
 	if (coverage(vec2(p.x, p.y + face), roundness) >= threshold)
 	{
-		return 1.0;
+		return -1.0;
 	}
 	float nearEnd = 0.0;
 	float farEnd = face;
@@ -419,20 +420,25 @@ float faceShade(vec2 p)
 			farEnd = middle;
 		}
 	}
-	float position = clamp(1.0 - (nearEnd + farEnd) * 0.5 / face, 0.0, 1.0);
-	if (position < 0.03)
+	return clamp(1.0 - (nearEnd + farEnd) * 0.5 / face, 0.0, 1.0);
+}
+
+// A lit lip, the shadow right under it, an evenly shaded side and a dark line where it meets the ground.
+float faceShade(float position)
+{
+	if (position < 0.06)
 	{
-		return 1.25;
+		return 1.35;
 	}
-	if (position < 0.07)
+	if (position < 0.14)
 	{
-		return 0.4;
+		return 0.36;
 	}
-	if (position < 0.77)
+	if (position < 0.9)
 	{
-		return 0.85 + (0.35 - 0.85) * (position - 0.07) / (0.77 - 0.07);
+		return 0.66 - 0.2 * (position - 0.14) / 0.76;
 	}
-	return 0.2 + (0.16 - 0.2) * (position - 0.77) / (1.0 - 0.77);
+	return 0.24;
 }
 
 void main()
@@ -567,16 +573,28 @@ void main()
 	bool ownLook = (material == 4 && u_texture.x > 0.0) || pictured;
 #endif
 	vec3 surfaceLight = floorTile ? u_floorLight.xyz : vec3(u_params1.w, u_edge.z, u_edge.w);
-	if (!floorTile)
+	float side = floorTile ? -1.0 : facePosition(p);
+#ifndef CANOPY
+	if (side >= 0.06)
 	{
-		color *= faceShade(p);
+		// the side has its own courses, laid by the height down the wall
+		color = fillMaterial(material, tile.x, side * u_params2.x * u_patternScale / TU, 0.0);
+	}
+#endif
+	if (side >= 0.0)
+	{
+		color *= faceShade(side);
+	}
+	else if (!floorTile)
+	{
+		color *= 1.1; // the top catches more light than the side
 	}
 	if (!leafy && !pictured)
 	{
 		color *= edgeLightShade(p, surfaceLight.x, surfaceLight.y);
 	}
 #ifndef CANOPY
-	if (surfaceLight.z > 0.0)
+	if (surfaceLight.z > 0.0 && side < 0.0)
 	{
 		vec2 slope = u_edge.xy * (1.5 / TU);
 		float away = dot(fillMaterial(material, tile.x - slope.x, tile.y - slope.y, edge), vec3(0.299, 0.587, 0.114));

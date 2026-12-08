@@ -28,6 +28,8 @@ public:
 	void UpdateLight(cocos2d::Sprite& InHull) const;
 
 private:
+	/** Copies of the silhouette from the shadow towards InReach (its own space). */
+	static void SweepShadow(const cocos2d::Sprite& InHull, cocos2d::Sprite& OutShadow, const cocos2d::Vec2& InReach);
 	static void CopyShadowSilhouette(const cocos2d::Sprite& InHull, cocos2d::Sprite& OutShadow);
 
 	static const model::HullMotionSettings& LoadMotion();

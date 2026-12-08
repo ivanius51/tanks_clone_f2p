@@ -27,6 +27,8 @@ public:
 	Color GetShadowColor() const { return ShadowColor; }
 	float GetShadowOpacity() const { return ShadowOpacity; }
 	float GetShadowSoft() const { return ShadowSoft; }
+	/** A sprite shadow falls this share of the light's full length: a low sun would cut it loose from its caster. */
+	float GetSpriteShadowLength() const { return SpriteShadowLength; }
 	void SetShadowOpacity(float InOpacity);
 	void SetAmbient(const Color& InColor) { Ambient = InColor; }
 	Color GetAmbient() const { return Ambient; }
@@ -52,6 +54,7 @@ private:
 	Color ShadowColor{ 0, 0, 0 };
 	float ShadowOpacity = 0.5f;
 	float ShadowSoft = 0.25f;
+	float SpriteShadowLength = 0.5f;
 	Color Ambient{ 255, 255, 255 };
 	Color Highlight{ 255, 250, 235 };
 	float HighlightStrength = 0.3f;

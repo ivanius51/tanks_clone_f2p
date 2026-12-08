@@ -38,6 +38,8 @@ public:
 	Color GetWorldGrade() const { return WorldGrade::Multiply(Light.GetAmbient(), TilesetGrade); }
 
 	Vec2f GetScreenShadow(float InHeight) const;
+	/** The same for a moving sprite, shortened by the light's sprite shadow length. */
+	Vec2f GetSpriteShadow(float InHeight) const { return GetScreenShadow(InHeight) * Light.GetSpriteShadowLength(); }
 	/** Points the merged walls' shadow and side faces at this camera and light (the walls share one height: brick's). */
 	void ApplyToWalls(TileMergeSettings& OutWalls) const;
 

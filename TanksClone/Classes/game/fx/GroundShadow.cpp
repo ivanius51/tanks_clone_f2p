@@ -84,8 +84,8 @@ void GroundShadow::Refresh(cocos2d::Sprite& InShadow, const model::DepthCaster I
 
 	const float CasterScale = std::max(Caster->getScaleX(), MinNodeScale);
 	const float AirTiles = std::max(0.0f, CasterScale / InGroundScale - 1.0f) * AirTilesPerScale;
-	model::Vec2f Fall = Settings.GetScreenShadow(Settings.GetHeights().GetCaster(InKind) + AirTiles) * TileSize;
-	Fall = Fall + GetFlashPush(*Caster, Settings.GetHeights().GetCaster(InKind));
+	model::Vec2f Fall = Settings.GetSpriteShadow(Settings.GetHeights().GetCaster(InKind) + AirTiles) * TileSize;
+	Fall = Fall + GetFlashPush(*Caster, Settings.GetHeights().GetCaster(InKind)) * Settings.GetLight().GetSpriteShadowLength();
 	const cocos2d::Vec2 Local = ToCasterSpace(*Caster, cocos2d::Vec2(Fall.X, Fall.Y), Squash, CasterScale);
 	const float ShadowScale = Settings.GetHeights().GetShadowScale(InKind) * InGroundScale / CasterScale;
 	const cocos2d::Size Content = InShadow.getContentSize();

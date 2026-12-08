@@ -1,0 +1,3 @@
+Merged walls have their own side faces (courses, lit lip, ground line).
+The tank shadow is attached under the tank; the turret shadow lies on the hull.
+light.sprite_shadow_length (0.5) shortens sprite shadows again.
