@@ -20,7 +20,7 @@
 		"hard_border": 0.5,
 		"plaster": 0.95,
 		"cracks": 0.7,
-		"brick_top_rows": 2.5,
+		"brick_top_rows": 2.75,
 		"roundness": 0.2,
 		"floor_hard_border": 0.0,
 		"side_face_px": 32,

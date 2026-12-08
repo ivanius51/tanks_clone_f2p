@@ -193,7 +193,7 @@ private:
 	bool bEnabled = true;
 	WallViewMode WallView = WallViewMode::InTile;
 	WallProjection Projection;
-	float BrickTopRows = 2.5f;
+	float BrickTopRows = 2.75f;
 	int Subdivision = 4;
 	int BakeBudget = 4;
 	float PickBudgetMs = 10.0f;
