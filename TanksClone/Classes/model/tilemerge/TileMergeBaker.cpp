@@ -34,8 +34,9 @@ constexpr float PlasterNoiseWeight = 0.62f;
 constexpr float PlasterReach = 0.55f;
 constexpr float LogWidth = 16.0f;
 constexpr float CourseHeight = 16.0f;
-constexpr float BrickWidth = 32.0f;
-constexpr float BrickHeight = 16.0f;
+constexpr float CapBrickWidth = 16.0f;
+constexpr float BrickDepth = 32.0f;
+constexpr float FrontCourse = 11.0f;
 
 float Smooth(const float InT)
 {
@@ -86,17 +87,34 @@ float TileMergeBaker::Noise(const float InX, const float InY) const
 	return Top * (1.0f - FractionY) + Bottom * FractionY;
 }
 
-TileMergeBaker::Rgb TileMergeBaker::Brick(const float InU, const float InV, const float InX, const float InY, const float InEdge) const
+// The wall's cap is laid across it; the front, seen at a slant, has thinner courses on the same joints (as the GPU).
+TileMergeBaker::Rgb TileMergeBaker::Brick(const float InU, const float InV, const float InX, const float InY, const float InEdge, const FacePoint& InFace) const
 {
-	const int Row = FloorToInt(InV / BrickHeight);
-	const float InRow = InV - static_cast<float>(Row) * BrickHeight;
-	const float Offset = static_cast<float>(Row & 1) * BrickWidth * 0.5f;
-	const int Column = FloorToInt((InU + Offset) / BrickWidth);
-	const float InColumn = InU + Offset - static_cast<float>(Column) * BrickWidth;
+	float Offset = 0.0f;
+	float Width = CapBrickWidth;
+	int Row = FloorToInt(InV / BrickDepth);
+	float InRow = InV - static_cast<float>(Row) * BrickDepth;
+	if (InFace.bOnFace)
+	{
+		const int Course = FloorToInt(InFace.Below / FrontCourse);
+		InRow = InFace.Below - static_cast<float>(Course) * FrontCourse;
+		if (Course < 1)
+		{
+			Row = FloorToInt(InFace.Lip / BrickDepth - 0.5f);
+		}
+		else
+		{
+			Width = BrickDepth;
+			Offset = static_cast<float>(Course & 1) * CapBrickWidth;
+			Row = FloorToInt(InFace.Lip / BrickDepth) + Course * 7;
+		}
+	}
+	const int Column = FloorToInt((InU + Offset) / Width);
+	const float InColumn = InU + Offset - static_cast<float>(Column) * Width;
 	const int PixelU = FloorToInt(InU);
 	const int PixelV = FloorToInt(InV);
 	Rgb Color;
-	if (InRow < 2.0f || InColumn < 2.0f)
+	if (InRow < 1.6f || InColumn < 1.6f)
 	{
 		const float Grain = (Hash(PixelU, PixelV) - 0.5f) * 14.0f;
 		Color = { 178.0f + Grain, 170.0f + Grain, 154.0f + Grain };
@@ -105,7 +123,7 @@ TileMergeBaker::Rgb TileMergeBaker::Brick(const float InU, const float InV, cons
 	{
 		const float Tone = 0.82f + Hash(Column, Row) * 0.34f;
 		const float Grain = (Hash(PixelU, PixelV) - 0.5f) * 18.0f + (Noise(InU * 0.15f, InV * 0.15f) - 0.5f) * 16.0f;
-		const float Light = InRow < 4.0f ? 1.12f : 1.0f;
+		const float Light = InRow < 3.4f || InColumn < 3.2f ? 1.12f : (InColumn > Width - 2.0f ? 0.86f : 1.0f);
 		Color = { (150.0f * Tone + Grain) * Light, (72.0f * Tone + Grain * 0.5f) * Light, (50.0f * Tone + Grain * 0.4f) * Light };
 	}
 	const float Plaster = Settings.GetPlaster();
@@ -156,39 +174,89 @@ TileMergeBaker::Rgb TileMergeBaker::Stone(const float InU, const float InV, cons
 	return { Pebble.R + Grain, Pebble.G + Grain, Pebble.B + Grain };
 }
 
-// A palisade: round log ends on the top, the same logs standing on the front, column for column.
-TileMergeBaker::Rgb TileMergeBaker::Wood(const float InU, const float InV) const
+// A trunk seen from its side: round across, with bark grooves.
+TileMergeBaker::Rgb TileMergeBaker::Bark(const float InU, const float InV, const float InAcross, const float InRadius, const float InTone) const
 {
-	const int Column = FloorToInt(InU / LogWidth);
-	const float Across = InU - static_cast<float>(Column) * LogWidth - LogWidth * 0.5f;
-	const float Down = InV - std::floor(InV / LogWidth) * LogWidth - LogWidth * 0.5f;
-	const float Tone = 0.82f + Hash(Column, 50) * 0.36f;
-	const float Distance = std::hypot(Across, Down);
-	if (Distance > 8.2f)
-	{
-		return { 58.0f, 36.0f, 20.0f };
-	}
-	if (Distance > 6.4f)
-	{
-		return { 112.0f * Tone, 70.0f * Tone, 36.0f * Tone };
-	}
-	const float Ring = Distance / 2.3f + Noise(InU * 0.2f, InV * 0.2f) * 0.3f;
-	const float Light = Tone * (Ring - std::floor(Ring) < 0.3f ? 0.8f : 1.0f);
-	return { 196.0f * Light, 140.0f * Light, 80.0f * Light };
+	const float Round = std::sqrt(std::max(1.0f - InAcross * InAcross / (InRadius * InRadius), 0.0f));
+	const float Streak = (Noise(InU * 0.9f, InV * 0.07f) - 0.5f) * 46.0f;
+	const float Light = InTone * (0.5f + 0.55f * Round - 0.12f * InAcross / InRadius);
+	return { (128.0f + Streak) * Light, (82.0f + Streak) * Light, (46.0f + Streak) * Light };
 }
 
-TileMergeBaker::Rgb TileMergeBaker::WoodSide(const float InU, const float InV) const
+// The sawn end of a log: rings, a split, bark around, bulging towards the light from the upper left.
+TileMergeBaker::Rgb TileMergeBaker::LogEnd(const float InAcross, const float InDown, const float InRadius, const int InColumn, const int InRow) const
+{
+	const float Distance = std::hypot(InAcross, InDown);
+	const float Tone = 0.84f + Hash(InColumn + 3, InRow + 50) * 0.32f;
+	const float Outer = std::clamp((Distance / InRadius - 0.35f) / 0.65f, 0.0f, 1.0f);
+	const float Bump = 1.0f + (InAcross * -0.6f + InDown * -0.8f) / InRadius * Outer * Outer * (3.0f - 2.0f * Outer) * 0.42f;
+	if (Distance > InRadius - 1.4f)
+	{
+		const float Light = Tone * Bump;
+		return { 108.0f * Light, 68.0f * Light, 36.0f * Light };
+	}
+	const float Ring = Distance / 2.1f + Noise(InAcross * 0.35f + static_cast<float>(InColumn), InDown * 0.35f + static_cast<float>(InRow)) * 0.35f;
+	const bool bSplit = std::fabs(std::sin((std::atan2(InDown, InAcross + 0.001f) - Hash(InColumn, InRow) * 6.28f) * 0.5f)) < 0.07f && Distance > 1.0f;
+	const float Light = Tone * Bump * (Ring - std::floor(Ring) < 0.3f ? 0.82f : 1.0f) * (bSplit ? 0.62f : 1.0f);
+	return { 204.0f * Light, 150.0f * Light, 90.0f * Light };
+}
+
+// Stacked logs: big ends with small ones in the gaps on top, the front row's trunks down the face under a nailed rope.
+TileMergeBaker::Rgb TileMergeBaker::Wood(const float InU, const float InV, const FacePoint& InFace) const
 {
 	const int Column = FloorToInt(InU / LogWidth);
 	const float Across = InU - static_cast<float>(Column) * LogWidth - LogWidth * 0.5f;
-	if (std::fabs(Across) > 7.2f)
+	const int GapColumn = FloorToInt((InU + 8.0f) / LogWidth);
+	const float GapAcross = InU + 8.0f - static_cast<float>(GapColumn) * LogWidth - LogWidth * 0.5f;
+	const auto Radius = [this](const int InColumn, const int InRow) { return 6.5f + Hash(InColumn + 21, InRow + 4) * 1.4f; };
+	const auto Small = [this](const int InColumn, const int InRow) { return 2.8f + Hash(InColumn + 7, InRow + 91) * 1.8f; };
+	if (InFace.bOnFace)
 	{
-		return { 52.0f, 32.0f, 18.0f };
+		const int LipRow = FloorToInt(InFace.Lip / LogWidth + 0.5f) - 1;
+		const float Trunk = Radius(Column, LipRow);
+		const float Tone = 0.84f + Hash(Column + 3, LipRow + 50) * 0.32f;
+		const float Filler = Small(GapColumn, LipRow);
+		Rgb Color{ 46.0f, 28.0f, 16.0f };
+		if (std::fabs(Across) < Trunk)
+		{
+			Color = Bark(InU, InV, Across, Trunk, Tone);
+		}
+		else if (std::fabs(GapAcross) < Filler)
+		{
+			Color = Bark(InU, InV, GapAcross, Filler, Tone * 0.72f);
+		}
+		const float Rope = InFace.Below - 14.0f - 2.5f * std::sqrt(std::max(1.0f - Across * Across / 64.0f, 0.0f));
+		if (std::fabs(Rope) < 3.0f)
+		{
+			const float Phase = (InU + InFace.Below * 1.6f) / 4.5f;
+			const float Light = (Phase - std::floor(Phase) < 0.38f ? 0.7f : 1.0f) * (1.0f - 0.35f * (Rope + 3.0f) / 6.0f);
+			Color = { 190.0f * Light, 164.0f * Light, 112.0f * Light };
+			if ((Column & 1) == 0 && std::hypot(Across, Rope) < 2.0f)
+			{
+				Color = Rope + Across < 0.0f ? Rgb{ 196.0f, 198.0f, 205.0f } : Rgb{ 92.0f, 94.0f, 104.0f };
+			}
+		}
+		return Color;
 	}
-	const float Round = std::sqrt(std::max(1.0f - Across * Across / 64.0f, 0.0f));
-	const float Streak = (Noise(InU * 0.7f, InV * 0.06f) - 0.5f) * 40.0f;
-	const float Light = (0.82f + Hash(Column, 50) * 0.36f) * (0.55f + 0.6f * Round);
-	return { (150.0f + Streak) * Light, (94.0f + Streak) * Light, (48.0f + Streak) * Light };
+	const int Row = FloorToInt(InV / LogWidth);
+	const float Down = InV - static_cast<float>(Row) * LogWidth - LogWidth * 0.5f;
+	const float Trunk = Radius(Column, Row);
+	if (std::hypot(Across, Down) < Trunk)
+	{
+		return LogEnd(Across, Down, Trunk, Column, Row);
+	}
+	if (InFace.bNearLip && Down > 0.0f && std::fabs(Across) < Trunk)
+	{
+		return Bark(InU, InV, Across, Trunk, (0.84f + Hash(Column + 3, Row + 50) * 0.32f) * 0.72f);
+	}
+	const int GapRow = FloorToInt((InV + 8.0f) / LogWidth);
+	const float GapDown = InV + 8.0f - static_cast<float>(GapRow) * LogWidth - LogWidth * 0.5f;
+	const float Filler = Small(GapColumn, GapRow);
+	if (!InFace.bNearLip && std::hypot(GapAcross, GapDown) < Filler)
+	{
+		return LogEnd(GapAcross, GapDown, Filler, GapColumn + 40, GapRow + 17);
+	}
+	return { 52.0f, 32.0f, 18.0f };
 }
 
 TileMergeBaker::Rgb TileMergeBaker::Water(const float InX, const float InY) const
@@ -279,28 +347,15 @@ TileMergeBaker::Rgb TileMergeBaker::Road(const float InX, const float InY, const
 	return { Base, Base + 1.0f, Base + 2.0f };
 }
 
-// The side continues the top over the edge: same columns, and its first course is the course that ends at the lip.
-TileMergeBaker::Rgb TileMergeBaker::FillSide(const MergeMaterial InMaterial, const float InX, const float InY, const float InBelow, const float InEdge) const
-{
-	const float Lip = InY * TextureUnits - InBelow;
-	const float V = (std::floor((Lip + CourseHeight * 0.5f) / CourseHeight) - 1.0f) * CourseHeight + InBelow;
-	switch (InMaterial)
-	{
-	case MergeMaterial::Brick: return Brick(InX * TextureUnits, V, InX, (V + CourseHeight) / TextureUnits, InEdge);
-	case MergeMaterial::Wood: return WoodSide(InX * TextureUnits, V);
-	default: return Fill(InMaterial, InX, V / TextureUnits, InEdge);
-	}
-}
-
-TileMergeBaker::Rgb TileMergeBaker::Fill(const MergeMaterial InMaterial, const float InX, const float InY, const float InEdge) const
+TileMergeBaker::Rgb TileMergeBaker::Fill(const MergeMaterial InMaterial, const float InX, const float InY, const float InEdge, const FacePoint& InFace) const
 {
 	const float U = InX * TextureUnits;
 	const float V = InY * TextureUnits;
 	switch (InMaterial)
 	{
-	case MergeMaterial::Brick: return Brick(U, V, InX, InY, InEdge);
+	case MergeMaterial::Brick: return Brick(U, V, InX, InY, InEdge, InFace);
 	case MergeMaterial::Stone: return Stone(U, V, InX, InY);
-	case MergeMaterial::Wood: return Wood(U, V);
+	case MergeMaterial::Wood: return Wood(U, V, InFace);
 	case MergeMaterial::Water: return Water(InX, InY);
 	case MergeMaterial::Forest: return Forest(InX, InY);
 	case MergeMaterial::Dirt: return Dirt(InX, InY);
@@ -383,11 +438,27 @@ void TileMergeBaker::BakeWith(const TSampler& InField, const MergeChunk& InChunk
 			if (!IsFloorMaterial(Sample.Material))
 			{
 				const float Position = FacePosition(InField, MapX, MapY);
-				if (Position >= LipEnd)
+				const bool bLogs = Sample.Material == MergeMaterial::Wood;
+				if (Position >= LipEnd || (bLogs && Position >= 0.0f))
 				{
-					Color = FillSide(Sample.Material, TileX, TileY, Position * Settings.GetSideFacePx(), Edge);
+					// the side continues the top over the edge on the same columns
+					FacePoint Point;
+					Point.bOnFace = true;
+					Point.Below = Position * Settings.GetSideFacePx();
+					Point.Lip = TileY * TextureUnits - Point.Below;
+					const float Course = Sample.Material == MergeMaterial::Stone
+						? (std::floor((Point.Lip + CourseHeight * 0.5f) / CourseHeight) - 1.0f) * CourseHeight + Point.Below
+						: TileY * TextureUnits;
+					Color = Fill(Sample.Material, TileX, Course / TextureUnits, Edge, Point);
 				}
-				const float Lit = Position >= 0.0f ? FaceShade(Position) : (Settings.IsSideView() ? WallTopShade : 1.0f);
+				else if (bLogs && Settings.IsSideView()
+					&& InField.GetCoverage(MapX, MapY + (Settings.GetSideFacePx() + LogWidth * 0.5f) / TextureUnits * static_cast<float>(Subdivision), Settings.GetRoundness()) < CoverageThreshold)
+				{
+					FacePoint Point;
+					Point.bNearLip = true;
+					Color = Fill(Sample.Material, TileX, TileY, Edge, Point);
+				}
+				const float Lit = Position >= 0.0f ? FaceShade(bLogs ? std::max(Position, LipEnd) : Position) : (Settings.IsSideView() ? WallTopShade : 1.0f);
 				const float Face = Lit * EdgeLightShade(InField, MapX, MapY);
 				Color = { Color.R * Face, Color.G * Face, Color.B * Face };
 			}

@@ -145,21 +145,42 @@ bool isFloor(int m)
 )GLSL";
 
 inline constexpr const char* TileMergeGlslMaterials = R"GLSL(
-// Set while a wall's front face is painted: the side of a log differs from its end, and plaster keeps its place.
+// Where on a wall the pixel being painted is: on the front face (g_below texture units under the top edge, which lies at
+// pattern line g_lip), or on the top within half a log of that edge.
 float g_onFace = 0.0;
-float g_faceLift = 0.0;
+float g_below = 0.0;
+float g_lip = 0.0;
+float g_nearLip = 0.0;
 
+// The wall's cap is laid across it: narrow bricks running away from the viewer. The front is seen at a slant, so its
+// courses look thinner: first the ends of the cap bricks, then stretchers, all on the same joints.
 vec3 brick(float u, float v, float x, float y, float edge)
 {
-	float row = floor(v / 16.0);
-	float inRow = v - row * 16.0;
-	float offset = mod(row, 2.0) * 16.0;
-	float column = floor((u + offset) / 32.0);
-	float inColumn = u + offset - column * 32.0;
 	float pu = floor(u);
 	float pv = floor(v);
+	float offset = 0.0;
+	float width = 16.0;
+	float row = floor(v / 32.0);
+	float inRow = v - row * 32.0;
+	if (g_onFace > 0.5)
+	{
+		float course = floor(g_below / 11.0);
+		inRow = g_below - course * 11.0;
+		if (course < 0.5)
+		{
+			row = floor(g_lip / 32.0 - 0.5);
+		}
+		else
+		{
+			width = 32.0;
+			offset = mod(course, 2.0) * 16.0;
+			row = floor(g_lip / 32.0) + course * 7.0;
+		}
+	}
+	float column = floor((u + offset) / width);
+	float inColumn = u + offset - column * width;
 	vec3 color;
-	if (inRow < 2.0 || inColumn < 2.0)
+	if (inRow < 1.6 || inColumn < 1.6)
 	{
 		float grain = (hash(vec2(pu, pv)) - 0.5) * 14.0;
 		color = vec3(178.0, 170.0, 154.0) + grain;
@@ -168,11 +189,11 @@ vec3 brick(float u, float v, float x, float y, float edge)
 	{
 		float tone = 0.82 + hash(vec2(column, row)) * 0.34;
 		float grain = (hash(vec2(pu, pv)) - 0.5) * 18.0 + (noise(vec2(u, v) * 0.15) - 0.5) * 16.0;
-		float light = inRow < 4.0 ? 1.12 : 1.0;
+		// each brick is a little rounded: lit along its upper and left side, shaded on the others
+		float light = inRow < 3.4 || inColumn < 3.2 ? 1.12 : (inColumn > width - 2.0 ? 0.86 : 1.0);
 		color = vec3((150.0 * tone + grain) * light, (72.0 * tone + grain * 0.5) * light, (50.0 * tone + grain * 0.4) * light);
 	}
 	float plaster = u_params2.y;
-	y += g_faceLift;
 	float patchValue = noise(vec2(x * 1.5 + 5.0, y * 1.5 + 2.0)) * 0.62 + edge * 0.5 + (noise(vec2(x, y) * 8.0) - 0.5) * 0.12;
 	float limit = 1.0 - plaster * 0.55;
 	if (patchValue <= limit)
@@ -222,34 +243,91 @@ vec3 stone(float u, float v, float x, float y)
 	return stoneColor + grain;
 }
 
-// A palisade: round log ends on the top, the same logs standing on the front, column for column.
+// A trunk seen from its side: round across, with bark grooves.
+vec3 bark(float u, float v, float across, float radius, float tone)
+{
+	float round_ = sqrt(max(1.0 - across * across / (radius * radius), 0.0));
+	float streak = (noise(vec2(u * 0.9, v * 0.07)) - 0.5) * 46.0;
+	float lit = 0.5 + 0.55 * round_ - 0.12 * across / radius;
+	return (vec3(128.0, 82.0, 46.0) + streak) * tone * lit;
+}
+
+// The sawn end of a log: rings, a split, bark around, bulging towards the light from the upper left.
+vec3 logEnd(vec2 off, float radius, vec2 id)
+{
+	float dist = length(off);
+	float tone = 0.84 + hash(id + vec2(3.0, 50.0)) * 0.32;
+	vec2 n = off / radius;
+	float bump = 1.0 + dot(n, vec2(-0.6, -0.8)) * smoothstep(0.35, 1.0, dist / radius) * 0.42;
+	if (dist > radius - 1.4)
+	{
+		return vec3(108.0, 68.0, 36.0) * tone * bump;
+	}
+	float ring = fract(dist / 2.1 + noise(off * 0.35 + id) * 0.35) < 0.3 ? 0.82 : 1.0;
+	float split = abs(sin((atan(off.y, off.x + 0.001) - hash(id) * 6.28) * 0.5)) < 0.07 && dist > 1.0 ? 0.62 : 1.0;
+	return vec3(204.0, 150.0, 90.0) * tone * ring * split * bump;
+}
+
+float logRadius(vec2 id)
+{
+	return 6.5 + hash(id + vec2(21.0, 4.0)) * 1.4;
+}
+
+// Stacked logs: big ends with small ones filling the gaps on top; the front row's trunks hang down the face, tied with
+// a nailed rope.
 vec3 wood(float u, float v)
 {
 	float column = floor(u / 16.0);
 	float across = u - column * 16.0 - 8.0;
-	float tone = 0.82 + hash(vec2(column, 50.0)) * 0.36;
+	float gapColumn = floor((u + 8.0) / 16.0);
+	float gapAcross = u + 8.0 - gapColumn * 16.0 - 8.0;
 	if (g_onFace > 0.5)
 	{
-		if (abs(across) > 7.2)
+		float lipRow = floor(g_lip / 16.0 + 0.5) - 1.0;
+		float radius = logRadius(vec2(column, lipRow));
+		float tone = 0.84 + hash(vec2(column, lipRow) + vec2(3.0, 50.0)) * 0.32;
+		float small = 2.8 + hash(vec2(gapColumn, lipRow) + vec2(7.0, 91.0)) * 1.8;
+		vec3 color = vec3(46.0, 28.0, 16.0);
+		if (abs(across) < radius)
 		{
-			return vec3(52.0, 32.0, 18.0);
+			color = bark(u, v, across, radius, tone);
 		}
-		float round_ = sqrt(max(1.0 - across * across / 64.0, 0.0));
-		float streak = (noise(vec2(u * 0.7, v * 0.06)) - 0.5) * 40.0;
-		return (vec3(150.0, 94.0, 48.0) + streak) * tone * (0.55 + 0.6 * round_);
+		else if (abs(gapAcross) < small)
+		{
+			color = bark(u, v, gapAcross, small, tone * 0.72);
+		}
+		float rope = g_below - 14.0 - 2.5 * sqrt(max(1.0 - across * across / 64.0, 0.0));
+		if (abs(rope) < 3.0)
+		{
+			float twist = fract((u + g_below * 1.6) / 4.5) < 0.38 ? 0.7 : 1.0;
+			color = vec3(190.0, 164.0, 112.0) * twist * (1.0 - 0.35 * (rope + 3.0) / 6.0);
+			if (mod(column, 2.0) < 0.5 && length(vec2(across, rope)) < 2.0)
+			{
+				color = rope + across < 0.0 ? vec3(196.0, 198.0, 205.0) : vec3(92.0, 94.0, 104.0);
+			}
+		}
+		return color;
 	}
-	float down = mod(v, 16.0) - 8.0;
-	float dist = length(vec2(across, down));
-	if (dist > 8.2)
+	vec2 id = vec2(column, floor(v / 16.0));
+	vec2 off = vec2(across, v - id.y * 16.0 - 8.0);
+	float radius = logRadius(id);
+	if (length(off) < radius)
 	{
-		return vec3(58.0, 36.0, 20.0);
+		return logEnd(off, radius, id);
 	}
-	if (dist > 6.4)
+	if (g_nearLip > 0.5 && off.y > 0.0 && abs(across) < radius)
 	{
-		return vec3(112.0, 70.0, 36.0) * tone;
+		// under the front row's ends their trunks already show
+		return bark(u, v, across, radius, 0.84 + hash(id + vec2(3.0, 50.0)) * 0.32) * 0.72;
 	}
-	float ring = fract(dist / 2.3 + noise(vec2(u, v) * 0.2) * 0.3) < 0.3 ? 0.8 : 1.0;
-	return vec3(196.0, 140.0, 80.0) * tone * ring;
+	vec2 corner = vec2(gapColumn, floor((v + 8.0) / 16.0));
+	vec2 cornerOff = vec2(gapAcross, v + 8.0 - corner.y * 16.0 - 8.0);
+	float small = 2.8 + hash(corner + vec2(7.0, 91.0)) * 1.8;
+	if (g_nearLip < 0.5 && length(cornerOff) < small)
+	{
+		return logEnd(cornerOff, small, corner + vec2(40.0, 17.0));
+	}
+	return vec3(52.0, 32.0, 18.0);
 }
 
 vec3 water(float x, float y)
@@ -572,22 +650,29 @@ void main()
 	vec3 surfaceLight = floorTile ? u_floorLight.xyz : vec3(u_params1.w, u_edge.z, u_edge.w);
 	float side = floorTile ? -1.0 : facePosition(p);
 #ifndef CANOPY
-	if (side >= 0.06)
+	if (side >= 0.06 || (material == 2 && side >= 0.0))
 	{
-		// The side continues the top over the edge: same columns, and its first course is the course that ends at the lip.
+		// The side continues the top over the edge on the same columns; below is how far under the edge it is.
 		float below = side * u_params2.x * u_patternScale; // in texture units
 		float lip = tile.y * TU - below;
-		float course = (floor((lip + 8.0) / 16.0) - 1.0) * 16.0;
 		g_onFace = 1.0;
-		g_faceLift = 16.0 / TU;
-		color = fillMaterial(material, tile.x, (course + below) / TU, edge);
+		g_below = below;
+		g_lip = lip;
+		float course = material == 1 ? (floor((lip + 8.0) / 16.0) - 1.0) * 16.0 + below : tile.y * TU;
+		color = fillMaterial(material, tile.x, course / TU, edge);
 		g_onFace = 0.0;
-		g_faceLift = 0.0;
+	}
+	else if (material == 2 && side < 0.0 && u_params2.x > 0.0
+		&& coverage(vec2(p.x, p.y + (u_params2.x + 8.0 / u_patternScale) / TU * u_params0.y), roundness) < u_params0.z)
+	{
+		g_nearLip = 1.0;
+		color = fillMaterial(material, tile.x, tile.y, edge);
+		g_nearLip = 0.0;
 	}
 #endif
 	if (side >= 0.0)
 	{
-		color *= faceShade(side);
+		color *= faceShade(material == 2 ? max(side, 0.06) : side);
 	}
 	else if (!floorTile)
 	{

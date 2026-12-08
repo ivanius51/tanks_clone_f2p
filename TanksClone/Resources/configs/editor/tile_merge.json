@@ -50,7 +50,7 @@
 			},
 		"brick": { "corner_sharpness": 1.0, "hard_border": true },
 		"stone": { "corner_sharpness": 1.0, "hard_border": true },
-		"wood": { "corner_sharpness": 1.0, "hard_border": true },
+		"wood": { "corner_sharpness": 0.35, "hard_border": true },
 		"water": { "corner_sharpness": 0.0, "hard_border": false },
 		"forest": { "corner_sharpness": 0.15, "hard_border": false },
 		"dirt": { "corner_sharpness": 0.3, "hard_border": false },

@@ -23,6 +23,15 @@ struct MergeChunk
 	size_t GetByteCount() const { return static_cast<size_t>(GetWidth()) * static_cast<size_t>(GetHeight()) * 4; }
 };
 
+/** Where on a wall a pixel is: on the front face (Below texture units under the top edge at line Lip) or just above it. */
+struct FacePoint
+{
+	bool bOnFace = false;
+	bool bNearLip = false;
+	float Below = 0.0f;
+	float Lip = 0.0f;
+};
+
 /**
  * Paints the merged shape of a TileMergeField into RGBA pixels, chunk by chunk. Every material is generated per pixel
  * from a seeded noise (brick with mortar and plaster, stone with cracks and rust, wood planks, water, forest), so there
@@ -64,17 +73,16 @@ private:
 
 	float Hash(int InX, int InY) const;
 	float Noise(float InX, float InY) const;
-	Rgb Brick(float InU, float InV, float InX, float InY, float InEdge) const;
+	Rgb Brick(float InU, float InV, float InX, float InY, float InEdge, const FacePoint& InFace) const;
 	Rgb Stone(float InU, float InV, float InX, float InY) const;
-	Rgb Wood(float InU, float InV) const;
-	Rgb WoodSide(float InU, float InV) const;
-	/** The front face InBelow texture units under the wall's top edge. */
-	Rgb FillSide(MergeMaterial InMaterial, float InX, float InY, float InBelow, float InEdge) const;
+	Rgb Wood(float InU, float InV, const FacePoint& InFace) const;
+	Rgb Bark(float InU, float InV, float InAcross, float InRadius, float InTone) const;
+	Rgb LogEnd(float InAcross, float InDown, float InRadius, int InColumn, int InRow) const;
 	Rgb Water(float InX, float InY) const;
 	Rgb Forest(float InX, float InY) const;
 	Rgb Dirt(float InX, float InY) const;
 	Rgb Road(float InX, float InY, float InEdge) const;
-	Rgb Fill(MergeMaterial InMaterial, float InX, float InY, float InEdge) const;
+	Rgb Fill(MergeMaterial InMaterial, float InX, float InY, float InEdge, const FacePoint& InFace = FacePoint()) const;
 	template <typename TSampler>
 	float EdgeLightShade(const TSampler& InField, float InX, float InY) const;
 	template <typename TSampler>
