@@ -65,18 +65,13 @@ float MergeMaterialPainter::RowDepth(const float InWanted) const
 	return Period / std::max(std::floor(Period / InWanted + 0.5f), 1.0f);
 }
 
-// Rows are counted back from the front edge of each tile; the last row of a tile takes what is left over (as the GPU).
+// A whole number of equal rows per tile (as the GPU).
 void MergeMaterialPainter::FindTopBrickRow(const float InV, int& OutRow, float& OutInRow) const
 {
 	const float Period = TextureUnits / Settings.GetTopSquash();
-	const float Depth = TextureUnits / Settings.GetBrickTopRows();
-	const int Count = std::max(FloorToInt(Period / Depth + 0.5f), 1);
-	const float Tiles = std::ceil(InV / Period);
-	const float Back = Tiles * Period - InV;
-	const int FromEdge = std::min(FloorToInt(Back / Depth), Count - 1);
-	const float FarEnd = FromEdge == Count - 1 ? Period : static_cast<float>(FromEdge + 1) * Depth;
-	OutRow = static_cast<int>(Tiles) * Count - 1 - FromEdge;
-	OutInRow = FarEnd - Back;
+	const float Depth = Period / std::max(std::floor(Period * Settings.GetBrickTopRows() / TextureUnits + 0.5f), 1.0f);
+	OutRow = FloorToInt(InV / Depth);
+	OutInRow = InV - static_cast<float>(OutRow) * Depth;
 }
 
 // Stretchers laid along the wall, five courses on the front, joints running over the edge.

@@ -11,19 +11,14 @@ float g_below = 0.0;
 float g_lip = 0.0;
 float g_nearLip = 0.0;
 
-// A row of bricks on a wall's top. Rows are counted back from the front edge of each tile, so a one-tile wall starts with
-// a whole row at its edge and shows u_view.w of them; the last row of a tile takes what is left over.
+// A row of bricks on a wall's top. A whole number of equal rows fills each tile (the nearest to the u_view.w size), so a
+// wall starts with a whole row at its front edge and no row is cut short where tiles meet.
 void topBrickRow(float v, out float row, out float inRow)
 {
 	float period = TU * u_patternScale / u_view.x;
-	float depth = TU / u_view.w;
-	float count = max(floor(period / depth + 0.5), 1.0);
-	float tiles = ceil(v / period);
-	float back = tiles * period - v;
-	float fromEdge = min(floor(back / depth), count - 1.0);
-	float farEnd = fromEdge > count - 1.5 ? period : (fromEdge + 1.0) * depth;
-	row = tiles * count - 1.0 - fromEdge;
-	inRow = farEnd - back;
+	float depth = period / max(floor(period * u_view.w / TU + 0.5), 1.0);
+	row = floor(v / depth);
+	inRow = v - row * depth;
 }
 
 // Stretchers laid along the wall: on the top in rows across its depth, on the front in five courses; the first course is
