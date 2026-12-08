@@ -2,14 +2,19 @@
 
 #include <algorithm>
 #include <cmath>
+#include <filesystem>
+#include <fstream>
+#include <sstream>
 #include <string>
 
+#include "core/BuildInfo.h"
 #include "core/ConfigReader.h"
 #include "core/GameConstants.h"
 #include "core/GameContext.h"
 #include "core/ResourceIds.h"
 #include "game/objects/TankLoader.h"
 #include "model/base/Log.h"
+#include "model/editor/EditorLibrary.h"
 #include "model/base/NodeNavigator.h"
 #include "scenes/MenuScene.h"
 #include "scenes/SceneUtils.h"
@@ -129,6 +134,8 @@ bool UpgradesScene::init()
 	{
 		return false;
 	}
+	Branches = Layout().Branches;
+	SavedBranches = Branches;
 	BuildWeaponTabs();
 	SelectedWeapon = WeaponTabs.IsEmpty() ? std::string() : WeaponTabs.Front().Branch;
 	BuildBlueprint();
@@ -168,12 +175,11 @@ UpgradesScene::NodeView UpgradesScene::CreateNodeView(const std::string& InIcon,
 
 void UpgradesScene::BuildTree()
 {
-	TArray<model::UpgradeTreeNode> Placed;
 	for (const UpgradeDef& Upgrade : Shop().GetUpgrades())
 	{
 		Placed.PushBack({ Upgrade.Id, Upgrade.Branch, Upgrade.Step, Upgrade.Requires });
 	}
-	Tree.SetBranches(Layout().Branches);
+	Tree.SetBranches(Branches);
 	for (const FPersistentString Id : Tree.Build(Placed))
 	{
 		model::Log::Info("Upgrades: %s has no branch on the tree screen", std::string(Id.View()).c_str());
@@ -282,6 +288,10 @@ void UpgradesScene::BuildPanel()
 	LayoutWidget* const Buttons = Panel->FindWidget("buttons");
 	Buttons->AppendNode(Buy);
 	Buttons->AppendNode(Back);
+	if constexpr (bHasDebugTools)
+	{
+		BuildLayoutEditor(*Buttons, ButtonSize);
+	}
 }
 
 void UpgradesScene::AddInput()
@@ -314,6 +324,21 @@ void UpgradesScene::AddInput()
 	auto Touch = cocos2d::EventListenerTouchOneByOne::create();
 	Touch->onTouchBegan = [this](cocos2d::Touch* const InTouch, cocos2d::Event*)
 	{
+		if (bEditingLayout)
+		{
+			Dragged = FindHandle(convertToNodeSpace(InTouch->getLocation()));
+			if (Dragged.Branch < 0)
+			{
+				return false;
+			}
+			const std::string Branch(Branches[Dragged.Branch].Id.View());
+			if (IsWeaponBranch(Branch) && Branch != SelectedWeapon)
+			{
+				SelectedWeapon = Branch;
+				ApplyBranches();
+			}
+			return true;
+		}
 		const int Index = FindNodeAt(convertToNodeSpace(InTouch->getLocation()));
 		if (Index < 0)
 		{
@@ -333,7 +358,27 @@ void UpgradesScene::AddInput()
 		}
 		return true;
 	};
+	Touch->onTouchMoved = [this](cocos2d::Touch* const InTouch, cocos2d::Event*)
+	{
+		if (bEditingLayout)
+		{
+			DragHandle(convertToNodeSpace(InTouch->getLocation()));
+		}
+	};
 	getEventDispatcher()->addEventListenerWithSceneGraphPriority(Touch, this);
+
+	if constexpr (bHasDebugTools)
+	{
+		auto Keys = cocos2d::EventListenerKeyboard::create();
+		Keys->onKeyPressed = [this](const cocos2d::EventKeyboard::KeyCode InKey, cocos2d::Event*)
+		{
+			if (InKey == cocos2d::EventKeyboard::KeyCode::KEY_F2)
+			{
+				SetLayoutEditing(!bEditingLayout);
+			}
+		};
+		getEventDispatcher()->addEventListenerWithSceneGraphPriority(Keys, this);
+	}
 }
 
 void UpgradesScene::Refresh()
@@ -357,6 +402,7 @@ void UpgradesScene::Refresh()
 	}
 	Texts->SetText("coins", Text("UPGRADES_COINS") + ": " + std::to_string(GameContext::Get<ProfileManager>().Get().Coins));
 	SetFocus(Focused);
+	DrawHandles();
 }
 
 void UpgradesScene::RefreshNode(const int InIndex)
@@ -560,7 +606,7 @@ bool UpgradesScene::IsShown(const int InIndex) const
 		return bWeaponsOpen || WeaponTabs[InIndex - Tree.GetNodeCount()].Branch == SelectedWeapon;
 	}
 	const std::string Branch(Upgrades[InIndex]->Branch.View());
-	return !Shop().IsHidden(Upgrades[InIndex]->Id.View()) && (!IsWeaponBranch(Branch) || Branch == SelectedWeapon);
+	return (bEditingLayout || !Shop().IsHidden(Upgrades[InIndex]->Id.View())) && (!IsWeaponBranch(Branch) || Branch == SelectedWeapon);
 }
 
 bool UpgradesScene::IsTab(const int InIndex) const
@@ -607,6 +653,182 @@ int UpgradesScene::FindNodeAt(const cocos2d::Vec2& InPoint) const
 		}
 	}
 	return -1;
+}
+
+void UpgradesScene::BuildLayoutEditor(LayoutWidget& InButtons, const cocos2d::Size& InButtonSize)
+{
+	// A debug tool: its texts are not translated.
+	InButtons.AppendNode(widgets::Button::create("Edit layout (F2)", InButtonSize, [this]() { SetLayoutEditing(!bEditingLayout); }));
+	Save = widgets::Button::create("Save layout", InButtonSize, [this]() { SaveLayout(); });
+	Save->setVisible(false);
+	InButtons.AppendNode(Save);
+	Handles = cocos2d::DrawNode::create();
+	addChild(Handles, 5);
+	EditMessage = cocos2d::Label::createWithSystemFont("", "Arial", 18);
+	// above the control hints bar
+	EditMessage->setPosition(DesignWidth / 3, 76.0f);
+	addChild(EditMessage, 5);
+}
+
+void UpgradesScene::SetLayoutEditing(const bool bInEditing)
+{
+	if (!Handles)
+	{
+		return;
+	}
+	bEditingLayout = bInEditing;
+	Dragged = Handle();
+	Save->setVisible(bEditingLayout);
+	EditMessage->setString(bEditingLayout ? "Drag a node or a square. The first node moves its line, a later one the spacing." : "");
+	if (bWeaponsOpen)
+	{
+		SetWeaponsOpen(false);
+	}
+	ApplyBranches();
+}
+
+UpgradesScene::Handle UpgradesScene::FindHandle(const cocos2d::Vec2& InPoint) const
+{
+	const float Radius = Layout().NodeSize / 2;
+	const auto FindBranch = [this](const std::string_view InId)
+	{
+		for (int Index = 0; Index < static_cast<int>(Branches.Size()); ++Index)
+		{
+			if (Branches[Index].Id == InId)
+			{
+				return Index;
+			}
+		}
+		return -1;
+	};
+	for (int Index = 0; Index < Tree.GetNodeCount(); ++Index)
+	{
+		if (IsShown(Index) && InPoint.distance(Views[Index].Root->getPosition()) <= Radius)
+		{
+			return { FindBranch(Upgrades[Index]->Branch.View()), Upgrades[Index]->Step };
+		}
+	}
+	for (int Index = 0; Index < static_cast<int>(Branches.Size()); ++Index)
+	{
+		if (!Branches[Index].bFromParent && InPoint.distance(ToCocos(Branches[Index].Origin)) <= Radius)
+		{
+			return { Index, -1 };
+		}
+	}
+	return {};
+}
+
+void UpgradesScene::DragHandle(const cocos2d::Vec2& InPoint)
+{
+	if (Dragged.Branch < 0)
+	{
+		return;
+	}
+	model::UpgradeBranch& Branch = Branches[Dragged.Branch];
+	const model::Vec2f Point(std::round(InPoint.x), std::round(InPoint.y));
+	if (Dragged.Step < 0)
+	{
+		Branch.Origin = Point;
+	}
+	else if (Dragged.Step == 0)
+	{
+		Branch.Anchor = Point;
+	}
+	else
+	{
+		const float Steps = static_cast<float>(Dragged.Step);
+		Branch.Step = model::Vec2f(std::round((Point.X - Branch.Anchor.X) / Steps), std::round((Point.Y - Branch.Anchor.Y) / Steps));
+	}
+	ApplyBranches();
+}
+
+void UpgradesScene::ApplyBranches()
+{
+	// the same upgrades in the same order, so the node views still match by index
+	Tree.SetBranches(Branches);
+	Tree.Build(Placed);
+	for (int Index = 0; Index < Tree.GetNodeCount(); ++Index)
+	{
+		Views[Index].Root->setPosition(ToCocos(Tree.GetPosition(Index)));
+	}
+	for (int Tab = 0; Tab < static_cast<int>(Tabs.Size()); ++Tab)
+	{
+		for (const model::UpgradeBranch& Branch : Branches)
+		{
+			if (Branch.Id == WeaponTabs[Tab].Branch)
+			{
+				TabHomes[Tab] = ToCocos(Branch.Origin);
+			}
+		}
+		cocos2d::Node* const Root = Tabs[Tab].Root;
+		Root->stopAllActions();
+		// while editing every tab stands at its place: it is the start of its weapon's branch
+		Root->setPosition(bEditingLayout ? TabHomes[Tab] : GetTabTarget(Tab));
+		Root->setScale(bEditingLayout || WeaponTabs[Tab].Branch == SelectedWeapon ? 1.0f : 0.0f);
+	}
+	Refresh();
+}
+
+void UpgradesScene::DrawHandles()
+{
+	if (!Handles)
+	{
+		return;
+	}
+	Handles->clear();
+	if (!bEditingLayout)
+	{
+		return;
+	}
+	const cocos2d::Vec2 Half(7.0f, 7.0f);
+	for (const model::UpgradeBranch& Branch : Branches)
+	{
+		if (!Branch.bFromParent && !IsWeaponBranch(std::string(Branch.Id.View())))
+		{
+			Handles->drawSolidRect(ToCocos(Branch.Origin) - Half, ToCocos(Branch.Origin) + Half, ToFill(Layout().FocusColor));
+		}
+	}
+}
+
+void UpgradesScene::SaveLayout()
+{
+	const std::string Root = GameContext::Get<UiStyle>().GetEditor().DevResourcesRoot;
+	if (Root.empty() || !std::filesystem::is_directory(Root))
+	{
+		EditMessage->setString("No source folder (dev_resources_root): not saved");
+		return;
+	}
+	const std::string Path = model::JoinSourcePath(Root, config_refs::ResolveId(ids::configs::UiMenu).View());
+	std::ifstream In(Path, std::ios::binary);
+	std::stringstream Content;
+	Content << In.rdbuf();
+	std::string Written = Content.str();
+	In.close();
+	for (std::size_t Index = 0; Index < Branches.Size(); ++Index)
+	{
+		const model::UpgradeBranch& Now = Branches[Index];
+		const model::UpgradeBranch& Before = SavedBranches[Index];
+		const std::pair<const char*, std::pair<model::Vec2f, model::Vec2f>> Points[] = {
+			{ "origin", { Now.Origin, Before.Origin } }, { "anchor", { Now.Anchor, Before.Anchor } }, { "step", { Now.Step, Before.Step } } };
+		for (const auto& [Key, Values] : Points)
+		{
+			if (!(Values.first == Values.second) && !model::UpgradeTree::PatchBranchPoint(Written, Now.Id.View(), Key, Values.first))
+			{
+				EditMessage->setString("Could not find " + std::string(Now.Id.View()) + " in " + Path);
+				return;
+			}
+		}
+	}
+	std::ofstream Out(Path, std::ios::binary | std::ios::trunc);
+	Out << Written;
+	if (!Out.good())
+	{
+		EditMessage->setString("Could not write " + Path);
+		return;
+	}
+	SavedBranches = Branches;
+	GameContext::Get<UiStyle>().SetUpgradeBranches(Branches);
+	EditMessage->setString("Saved " + Path);
 }
 
 std::string UpgradesScene::GetRequirementText(const UpgradeDef& InUpgrade) const

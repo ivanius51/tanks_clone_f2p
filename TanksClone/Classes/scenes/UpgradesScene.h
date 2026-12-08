@@ -31,6 +31,12 @@ public:
 	bool init() override;
 	void update(float InDelta) override;
 
+	/**
+	 * Debug builds: the layout editor (F2). Nodes and the squares where branches start are dragged with the mouse; a
+	 * branch's first node moves the whole line, a later one sets its spacing. Save writes configs/ui/menu.json.
+	 */
+	void SetLayoutEditing(bool bInEditing);
+
 	CREATE_FUNC(UpgradesScene);
 
 private:
@@ -65,6 +71,19 @@ private:
 	int GetFocusCount() const;
 	cocos2d::Vec2 GetFocusPosition(int InIndex) const;
 	int FindNodeAt(const cocos2d::Vec2& InPoint) const;
+	/** What a drag moves: a branch's origin, or its node on step Step (0 is the anchor). */
+	struct Handle
+	{
+		int Branch = -1;
+		int Step = -1;
+	};
+
+	void BuildLayoutEditor(LayoutWidget& InButtons, const cocos2d::Size& InButtonSize);
+	Handle FindHandle(const cocos2d::Vec2& InPoint) const;
+	void DragHandle(const cocos2d::Vec2& InPoint);
+	void ApplyBranches();
+	void DrawHandles();
+	void SaveLayout();
 	std::string GetRequirementText(const UpgradeDef& InUpgrade) const;
 
 	model::UpgradeTree Tree;
@@ -83,5 +102,14 @@ private:
 	LayoutWidget* Texts = nullptr;
 	widgets::Button* Buy = nullptr;
 	int Focused = 0;
+	TArray<model::UpgradeTreeNode> Placed;
+	TArray<model::UpgradeBranch> Branches;
+	/** The branches as the file has them, to write only what moved. */
+	TArray<model::UpgradeBranch> SavedBranches;
+	bool bEditingLayout = false;
+	Handle Dragged;
+	cocos2d::DrawNode* Handles = nullptr;
+	widgets::Button* Save = nullptr;
+	cocos2d::Label* EditMessage = nullptr;
 };
 } // namespace game::view::cocos

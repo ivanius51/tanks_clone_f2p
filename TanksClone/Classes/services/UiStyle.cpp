@@ -85,6 +85,11 @@ const TMap<FPersistentString, viewmodel::MenuDef>& UiStyle::GetMenus() const
 	return MenuDefs;
 }
 
+void UiStyle::SetUpgradeBranches(const TArray<model::UpgradeBranch>& InBranches)
+{
+	Menu.Upgrades.Branches = InBranches;
+}
+
 void UiStyle::ReplaceMenu(const viewmodel::MenuDef& InDef)
 {
 	MenuDefs[InDef.Id] = InDef;

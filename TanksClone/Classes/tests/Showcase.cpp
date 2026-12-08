@@ -544,6 +544,10 @@ namespace
 		if (InPart == "upgrades")
 		{
 			GShow.Shots.PushBack({ []() { cocos2d::Director::getInstance()->replaceScene(view::cocos::UpgradesScene::CreateScene()); }, ScreenSettleSeconds, "upgrades.png" });
+			GShow.Shots.PushBack({ []()
+				{
+					static_cast<view::cocos::UpgradesScene*>(cocos2d::Director::getInstance()->getRunningScene())->SetLayoutEditing(true);
+				}, ScreenSettleSeconds, "upgrades_edit.png" });
 			return;
 		}
 		if (InPart == "editor")

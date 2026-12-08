@@ -39,6 +39,8 @@ public:
 	const viewmodel::MenuDef* FindMenu(std::string_view InId) const;
 	const TMap<FPersistentString, viewmodel::MenuDef>& GetMenus() const;
 	void ReplaceMenu(const viewmodel::MenuDef& InDef);
+	/** The layout editor's moved branches, so the screen keeps them until the game restarts. */
+	void SetUpgradeBranches(const TArray<model::UpgradeBranch>& InBranches);
 	void SetWidgetVariant(std::string_view InVariant);
 	void ReloadWidgets();
 	void ReplaceWidget(const viewmodel::WidgetDef& InDef);

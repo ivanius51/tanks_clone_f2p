@@ -119,6 +119,7 @@
 		"cfg.view.pause": "configs/ui/views/pause.json",
 		"cfg.view.settings": "configs/ui/views/settings.json",
 		"cfg.view.upgrades": "configs/ui/views/upgrades.json",
+		"cfg.view.upgrade_blueprint": "configs/ui/views/upgrade_blueprint.json",
 		"cfg.view.editor_dock": "configs/ui/views/editor_dock.json",
 		"cfg.view.editor_stepper": "configs/ui/views/editor_stepper.json",
 		"cfg.view.editor_library": "configs/ui/views/editor_library.json",

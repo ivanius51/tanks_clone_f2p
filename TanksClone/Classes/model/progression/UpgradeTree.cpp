@@ -1,6 +1,8 @@
 #include "model/progression/UpgradeTree.h"
 #include "templates/TContainers.h"
 
+#include <cmath>
+
 namespace game::model
 {
 
@@ -15,6 +17,38 @@ bool UpgradeTree::ReadBranch(const IConfigNode& InNode, UpgradeBranch& OutBranch
 	OutBranch.bFromParent = InNode.GetValueOr("from_parent", false);
 	return InNode.TryRead("origin", OutBranch.Origin) && InNode.TryRead("anchor", OutBranch.Anchor)
 		&& InNode.TryRead("step", OutBranch.Step);
+}
+
+bool UpgradeTree::PatchBranchPoint(std::string& InOutText, const std::string_view InBranch, const std::string_view InKey, const Vec2f& InValue)
+{
+	const std::size_t List = InOutText.find("\"branches\"");
+	const std::size_t Id = List == std::string::npos ? List : InOutText.find("\"" + std::string(InBranch) + "\"", List);
+	if (Id == std::string::npos)
+	{
+		return false;
+	}
+	// a branch is a flat object: its braces enclose all its keys
+	const std::size_t Begin = InOutText.rfind('{', Id);
+	const std::size_t End = InOutText.find('}', Id);
+	const std::size_t Key = InOutText.find("\"" + std::string(InKey) + "\"", Begin);
+	if (Key == std::string::npos || Key > End)
+	{
+		return false;
+	}
+	std::size_t From = InOutText.find('[', Key);
+	for (const float Number : { InValue.X, InValue.Y })
+	{
+		From = InOutText.find_first_of("-0123456789", From);
+		if (From == std::string::npos)
+		{
+			return false;
+		}
+		const std::size_t To = InOutText.find_first_not_of("-.0123456789", From);
+		const std::string Written = std::to_string(std::lround(Number));
+		InOutText.replace(From, To - From, Written);
+		From += Written.size();
+	}
+	return true;
 }
 
 void UpgradeTree::SetBranches(const TArray<UpgradeBranch>& InBranches)

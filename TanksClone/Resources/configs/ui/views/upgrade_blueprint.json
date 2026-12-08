@@ -1,0 +1,7 @@
+{
+	"title": "Upgrades blueprint",
+	"root": "upgrade_blueprint",
+	"texts": {
+		"box_title/text": "Cannon"
+	}
+}

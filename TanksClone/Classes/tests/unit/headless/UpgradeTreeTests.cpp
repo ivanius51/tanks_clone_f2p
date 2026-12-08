@@ -151,6 +151,13 @@ void AddUpgradeTreeTests(TestSuite& InSuite)
 {
 	using model::Vec2f;
 
+	InSuite.Add("Upgrade tree: a moved branch point rewrites only its numbers", [](TestContext& InContext)
+		{
+			std::string Text = R"({ "branches": [ { "id": "a", "anchor": [ 1, 2 ] }, { "id": "b", "anchor": [ 3, -4 ] } ] })";
+			InContext.Expect(model::UpgradeTree::PatchBranchPoint(Text, "b", "anchor", model::Vec2f(120.0f, -7.0f)), "the point is found");
+			InContext.Expect(Text == R"({ "branches": [ { "id": "a", "anchor": [ 1, 2 ] }, { "id": "b", "anchor": [ 120, -7 ] } ] })", "only its two numbers change");
+			InContext.Expect(!model::UpgradeTree::PatchBranchPoint(Text, "a", "step", model::Vec2f()), "a key the branch does not have is not taken from the next"); });
+
 	InSuite.Add("Upgrade tree: nodes sit on their branch steps and link to the parent or the tank part", [](TestContext& InContext)
 		{
 						model::UpgradeTree Tree;
