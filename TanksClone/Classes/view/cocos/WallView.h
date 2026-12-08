@@ -1,5 +1,8 @@
 #pragma once
 
+#include <cstdint>
+#include <string>
+
 #include "cocos2d.h"
 
 #include "model/base/MathTypes.h"
@@ -18,6 +21,8 @@ struct WallLook
 	float DebrisForwardShare = 0.0f;
 	float BigPieceChance = 0.0f;
 	float BigPieceStaySeconds = 0.0f;
+	/** The picture of the front face; empty for walls without one. */
+	std::string SideTexture;
 };
 
 class WallView
@@ -29,11 +34,14 @@ public:
 	void Bind(cocos2d::Node* InNode);
 	cocos2d::Node* GetNode() const { return Bound; }
 	/** Rebuilds the cell sprites from the mask; cells in InBroken fly away from InHeading. */
-	void Draw(const model::CellGrid& InMask, bool bInMerged, const TArray<model::CellCoord>& InBroken, const model::Vec2f& InHeading);
+	/** Bit N of InOpenBelow is set when nothing stands under cell column N of the block, so its front face shows. */
+	void Draw(const model::CellGrid& InMask, bool bInMerged, const TArray<model::CellCoord>& InBroken, const model::Vec2f& InHeading, std::uint32_t InOpenBelow);
 	/** Throws every remaining cell of the wall as debris. */
 	void ThrowAllDebris();
 
 private:
+	/** Covers the lowest standing cell of every open side with its slice of the front face. */
+	void DrawSides(const model::CellGrid& InMask, std::uint32_t InOpenBelow);
 	void ThrowDebris(cocos2d::Sprite& InCell);
 	void ThrowBigPiece(cocos2d::Sprite& InCell, const cocos2d::Vec2& InPosition, const cocos2d::Vec2& InHeading);
 

@@ -17,15 +17,15 @@ constexpr float SoftEdge = 0.03f;
 constexpr float JitterRange = 0.9f;
 constexpr float CrownSize = 0.2f;
 constexpr int FaceSearchSteps = 5;
-constexpr float LightLineEnd = 0.03f;
-constexpr float LightLineShade = 1.25f;
-constexpr float CreaseEnd = 0.07f;
-constexpr float CreaseShade = 0.4f;
-constexpr float FaceTopShade = 0.85f;
-constexpr float FaceMidShade = 0.35f;
-constexpr float FaceMidEnd = 0.77f;
-constexpr float FaceFootTopShade = 0.2f;
-constexpr float FaceFootBottomShade = 0.16f;
+constexpr float LipEnd = 0.06f;
+constexpr float LipShade = 1.35f;
+constexpr float CreaseEnd = 0.14f;
+constexpr float CreaseShade = 0.36f;
+constexpr float FaceTopShade = 0.66f;
+constexpr float FaceBottomShade = 0.46f;
+constexpr float FaceFootStart = 0.9f;
+constexpr float FaceFootShade = 0.24f;
+constexpr float WallTopShade = 1.1f;
 constexpr int ShadowTaps = 20;
 constexpr float EdgeLightPixels = 2.0f;
 constexpr float JitterFrequency = 3.1f;
@@ -376,7 +376,14 @@ void TileMergeBaker::BakeWith(const TSampler& InField, const MergeChunk& InChunk
 			Rgb Color = Fill(Sample.Material, TileX, TileY, Edge);
 			if (!IsFloorMaterial(Sample.Material))
 			{
-				const float Face = FaceShade(InField, MapX, MapY) * EdgeLightShade(InField, MapX, MapY);
+				const float Position = FacePosition(InField, MapX, MapY);
+				if (Position >= LipEnd)
+				{
+					// the side has its own courses, laid by the height down the wall
+					Color = Fill(Sample.Material, TileX, Position * Settings.GetSideFacePx() / TextureUnits, 0.0f);
+				}
+				const float Lit = Position >= 0.0f ? FaceShade(Position) : (Settings.IsSideView() ? WallTopShade : 1.0f);
+				const float Face = Lit * EdgeLightShade(InField, MapX, MapY);
 				Color = { Color.R * Face, Color.G * Face, Color.B * Face };
 			}
 			const float Rim = 1.0f - RimShade + RimShade * Clamp01(Depth / RimDepth);
@@ -422,18 +429,18 @@ float TileMergeBaker::EdgeLightShade(const TSampler& InField, const float InX, c
 }
 
 template <typename TSampler>
-float TileMergeBaker::FaceShade(const TSampler& InField, const float InX, const float InY) const
+float TileMergeBaker::FacePosition(const TSampler& InField, const float InX, const float InY) const
 {
 	if (!Settings.IsSideView())
 	{
-		return 1.0f;
+		return -1.0f;
 	}
 	const float Threshold = CoverageThreshold;
 	const float Round = Settings.GetRoundness();
 	const float Face = Settings.GetSideFacePx() / TextureUnits * static_cast<float>(Subdivision);
 	if (InField.GetCoverage(InX, InY + Face, Round) >= Threshold)
 	{
-		return 1.0f;
+		return -1.0f;
 	}
 	float Near = 0.0f;
 	float Far = Face;
@@ -449,20 +456,25 @@ float TileMergeBaker::FaceShade(const TSampler& InField, const float InX, const 
 			Far = Middle;
 		}
 	}
-	const float Position = Clamp01(1.0f - (Near + Far) * 0.5f / Face);
-	if (Position < LightLineEnd)
+	return Clamp01(1.0f - (Near + Far) * 0.5f / Face);
+}
+
+// A lit lip, the shadow right under it, an evenly shaded side and a dark line where it meets the ground.
+float TileMergeBaker::FaceShade(const float InPosition)
+{
+	if (InPosition < LipEnd)
 	{
-		return LightLineShade;
+		return LipShade;
 	}
-	if (Position < CreaseEnd)
+	if (InPosition < CreaseEnd)
 	{
 		return CreaseShade;
 	}
-	if (Position < FaceMidEnd)
+	if (InPosition < FaceFootStart)
 	{
-		return FaceTopShade + (FaceMidShade - FaceTopShade) * (Position - CreaseEnd) / (FaceMidEnd - CreaseEnd);
+		return FaceTopShade + (FaceBottomShade - FaceTopShade) * (InPosition - CreaseEnd) / (FaceFootStart - CreaseEnd);
 	}
-	return FaceFootTopShade + (FaceFootBottomShade - FaceFootTopShade) * (Position - FaceMidEnd) / (1.0f - FaceMidEnd);
+	return FaceFootShade;
 }
 
 template <typename TSampler>

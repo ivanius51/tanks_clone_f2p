@@ -75,7 +75,9 @@ private:
 	template <typename TSampler>
 	float EdgeLightShade(const TSampler& InField, float InX, float InY) const;
 	template <typename TSampler>
-	float FaceShade(const TSampler& InField, float InX, float InY) const;
+	float FacePosition(const TSampler& InField, float InX, float InY) const;
+	/** The light on a front face at this share of its height. */
+	static float FaceShade(float InPosition);
 	void AddOverlay(Rgb& InOut, float InX, float InY, int InPixelX, int InPixelY, float InEdge) const;
 
 	const TileMergeSettings& Settings;

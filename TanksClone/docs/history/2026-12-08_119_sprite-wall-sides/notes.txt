@@ -1,0 +1,2 @@
+Walls have a separate front face in the CPU baker and in sprite (unmerged) walls.
+Sprite faces are textures/walls/wall_<material>_side.png (made by tools/wall_side_art.py, repaint freely).

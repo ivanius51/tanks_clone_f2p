@@ -13,6 +13,8 @@
 #include "game/ObjectsFactory.h"
 #include "game/objects/Vehicle.h"
 #include "services/AudioManager.h"
+#include "services/DisplaySettings.h"
+#include "services/ProfileManager.h"
 #include "ui/CocosConvert.h"
 #include "ui/TileMergeView.h"
 #include "templates/TContainers.h"
@@ -51,6 +53,7 @@ void Wall::Configure(const model::JsonValue::Object& InData)
 	BlastDamage = DataConverter::GetInt(InData, "blast_damage", 0);
 	View.Look.DebrisSeconds = DataConverter::GetFloat(InData, "debris_seconds", View.Look.DebrisSeconds);
 	bBreakBlast = DataConverter::GetBool(InData, "break_blast", bBreakBlast);
+	View.Look.SideTexture = GetArtStyleDef(GameContext::Get<ProfileManager>().Get().ArtStyle).bWallSides ? DataConverter::GetString(InData, "side_texture", "") : std::string();
 	View.Look.EdgeBleedOpacity = DataConverter::GetFloat(InData, "edge_bleed_opacity", View.Look.EdgeBleedOpacity);
 	View.Look.DebrisDistance = DataConverter::GetFloat(InData, "debris_distance_tiles", 0.4f) * TileSize;
 	View.Look.DebrisLingerSeconds = DataConverter::GetFloat(InData, "debris_linger_seconds", 0.35f);
@@ -239,6 +242,7 @@ void Wall::OnCarved(const model::CarveEvent& InEvent)
 	BrokenCells = InEvent.Result.BrokenCells;
 	Redraw();
 	BrokenCells.Clear();
+	RedrawAbove();
 	if (InEvent.bEmptied)
 	{
 		events::Report("wall.destroyed");
@@ -268,7 +272,63 @@ void Wall::Redraw()
 	{
 		UpdateMergeView();
 	}
-	View.Draw(GetMask(), MergeView != nullptr, BrokenCells, DebrisHeading);
+	// Asked first: looking at a neighbour may create its body, which moves the grids a reference points at.
+	const std::uint32_t OpenBelow = FindOpenBelow();
+	View.Draw(GetMask(), MergeView != nullptr, BrokenCells, DebrisHeading, OpenBelow);
+}
+
+Wall* Wall::FindNeighbour(const float InRows) const
+{
+	const model::RectF Box = GetCollisionRect();
+	Wall* Found = nullptr;
+	GameContext::Get<ObjectsFactory>().ForEachObject<Wall>([&](Wall& InOther)
+		{
+		if (&InOther == this || InOther.IsDestroying() || !InOther.GetVisual())
+		{
+			return;
+		}
+		const model::RectF Other = InOther.GetCollisionRect();
+		if (std::abs(Other.Origin.X - Box.Origin.X) < 1.0f && std::abs(Other.Origin.Y - (Box.Origin.Y + InRows * Box.Size.Y)) < 1.0f)
+		{
+			Found = &InOther;
+		} });
+	return Found;
+}
+
+std::uint32_t Wall::FindOpenBelow() const
+{
+	if (MergeView || View.Look.SideTexture.empty() || !GetVisual())
+	{
+		return 0;
+	}
+	std::uint32_t Open = ~0u;
+	if (const Wall* const Below = FindNeighbour(-1.0f))
+	{
+		const int Mine = GetMask().GetCellsPerSide();
+		// the neighbour's grid is taken after ours, so nothing moves it while it is read
+		const model::CellGrid& Mask = Below->GetMask();
+		const int Theirs = Mask.GetCellsPerSide();
+		for (int Column = 0; Column < Mine; ++Column)
+		{
+			if (Mask.GetCellHealth(Column * Theirs / Mine, Theirs - 1) > 0)
+			{
+				Open &= ~(1u << Column);
+			}
+		}
+	}
+	return Open;
+}
+
+void Wall::RedrawAbove()
+{
+	// What stands higher up may now show (or lose) its front face.
+	if (!MergeView && GetVisual())
+	{
+		if (Wall* const Above = FindNeighbour(1.0f))
+		{
+			Above->Redraw();
+		}
+	}
 }
 
 void Wall::OnKilled()
@@ -277,6 +337,7 @@ void Wall::OnKilled()
 	{
 		UpdateMergeView();
 	}
+	RedrawAbove();
 	if (GetVisual())
 	{
 		View.ThrowAllDebris();

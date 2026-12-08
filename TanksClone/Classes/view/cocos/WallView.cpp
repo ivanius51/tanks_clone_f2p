@@ -13,6 +13,10 @@ namespace
 {
 	constexpr int CellSpriteTag = 7001;
 	constexpr int BleedTag = 7002;
+	constexpr int SideTag = 7003;
+	constexpr int SideZ = 1;
+	// The same height whatever size the break cells are.
+	constexpr float SideShare = 0.25f;
 	const cocos2d::Color3B DamagedCellColor(170, 160, 150);
 }
 
@@ -21,7 +25,7 @@ void WallView::Bind(cocos2d::Node* const InNode)
 	Bound = InNode;
 }
 
-void WallView::Draw(const model::CellGrid& InMask, const bool bInMerged, const TArray<model::CellCoord>& InBroken, const model::Vec2f& InHeading)
+void WallView::Draw(const model::CellGrid& InMask, const bool bInMerged, const TArray<model::CellCoord>& InBroken, const model::Vec2f& InHeading, const std::uint32_t InOpenBelow)
 {
 	Heading = cocos2d::Vec2(InHeading.X, InHeading.Y);
 	auto CurrentSprite = CheckedCast<cocos2d::Sprite>(Bound);
@@ -37,7 +41,7 @@ void WallView::Draw(const model::CellGrid& InMask, const bool bInMerged, const T
 
 	CurrentSprite->setCascadeOpacityEnabled(false);
 	CurrentSprite->setOpacity(0);
-	for (const int Tag : { CellSpriteTag, BleedTag })
+	for (const int Tag : { CellSpriteTag, BleedTag, SideTag })
 	{
 		while (cocos2d::Node* Old = CurrentSprite->getChildByTag(Tag))
 		{
@@ -64,6 +68,7 @@ void WallView::Draw(const model::CellGrid& InMask, const bool bInMerged, const T
 			Bleed->setOpacity(static_cast<uint8_t>(Look.EdgeBleedOpacity * 255.0f));
 			CurrentSprite->addChild(Bleed, -1, BleedTag);
 		}
+		DrawSides(InMask, InOpenBelow);
 		return;
 	}
 	for (int Row = 0; Row < CurrentSize; ++Row)
@@ -110,6 +115,46 @@ void WallView::Draw(const model::CellGrid& InMask, const bool bInMerged, const T
 				CellSprite->setColor(DamagedCellColor);
 			}
 			CurrentSprite->addChild(CellSprite, 0, CellSpriteTag);
+		}
+	}
+	if (!bInMerged)
+	{
+		DrawSides(InMask, InOpenBelow);
+	}
+}
+
+void WallView::DrawSides(const model::CellGrid& InMask, const std::uint32_t InOpenBelow)
+{
+	if (Look.SideTexture.empty() || !cocos2d::FileUtils::getInstance()->isFileExist(Look.SideTexture))
+	{
+		return;
+	}
+	cocos2d::Texture2D* const Texture = cocos2d::Director::getInstance()->getTextureCache()->addImage(Look.SideTexture);
+	auto* const Block = static_cast<cocos2d::Sprite*>(Bound);
+	const cocos2d::Size Size = Block->getTextureRect().size;
+	const int Side = InMask.GetCellsPerSide();
+	const cocos2d::Size Cell(Size.width / Side, Size.height / Side);
+	const cocos2d::Size Face = Texture->getContentSize();
+	for (int Column = 0; Column < Side; ++Column)
+	{
+		for (int Row = 0; Row < Side; ++Row)
+		{
+			const bool bOpen = Row == 0 ? (InOpenBelow & (1u << Column)) != 0 : InMask.GetCellHealth(Column, Row - 1) <= 0;
+			if (!bOpen || InMask.GetCellHealth(Column, Row) <= 0)
+			{
+				continue;
+			}
+			cocos2d::Sprite* const Piece = cocos2d::Sprite::createWithTexture(Texture, cocos2d::Rect(Column * Face.width / Side, 0.0f, Face.width / Side, Face.height));
+			// never taller than what still stands above this edge
+			int Standing = 1;
+			while (Row + Standing < Side && InMask.GetCellHealth(Column, Row + Standing) > 0)
+			{
+				++Standing;
+			}
+			const float Height = std::min(Size.height * SideShare, Standing * Cell.height);
+			Piece->setPosition((Column + 0.5f) * Cell.width, Row * Cell.height + Height * 0.5f);
+			Piece->setScale((Cell.width + 1.0f) / (Face.width / Side), Height / Face.height);
+			Block->addChild(Piece, SideZ, SideTag);
 		}
 	}
 }
@@ -193,6 +238,10 @@ void WallView::ThrowAllDebris()
 	if (Bound)
 	{
 		Bound->removeChildByTag(BleedTag);
+		while (cocos2d::Node* const Face = Bound->getChildByTag(SideTag))
+		{
+			Face->removeFromParent();
+		}
 	}
 	while (Bound)
 	{

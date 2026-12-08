@@ -74,6 +74,10 @@ private:
 	bool Build() override;
 
 	void UpdateMergeView();
+	/** The wall InRows blocks up (negative: down), or nullptr. */
+	Wall* FindNeighbour(float InRows) const;
+	std::uint32_t FindOpenBelow() const;
+	void RedrawAbove();
 
 	model::GridBody Body{ 4, 1 };
 	mutable model::BodyId PhysicsBody;

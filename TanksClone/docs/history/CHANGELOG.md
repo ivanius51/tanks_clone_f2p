@@ -145,3 +145,4 @@ Screenshots of these features from the current build: [00_earlier-features](00_e
 - **116 Wall faces and tank shadow** ([folder](2026-12-08_116_wall-faces-tank-shadow/), 2026-12-08): walls have real side faces; tank shadow attached under the tank, turret shadow on the hull; sprite shadow length setting.
 - **117 Concrete walls and turret side** ([folder](2026-12-08_117_concrete-turret-side/), 2026-12-08): stone walls are reinforced concrete with a rusted rebar mesh; the turret has a side face.
 - **118 Height shadow pass** ([folder](2026-12-08_118_height-shadow-pass/), 2026-12-08): optional single shadow rule from wall and caster heights, so walls shade tanks.
+- **119 Sprite and CPU wall sides** ([folder](2026-12-08_119_sprite-wall-sides/), 2026-12-08): separate front faces in the CPU baker and in sprite walls, including the pixel art style.

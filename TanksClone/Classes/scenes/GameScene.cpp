@@ -492,6 +492,9 @@ bool GameScene::init(const int InLevelIndex, const Origin InOrigin, const LevelD
 
 void GameScene::FinishInit()
 {
+	// Every wall stands now, so each can tell whether its front face shows.
+	GameContext::Get<ObjectsFactory>().ForEachObject<Wall>([](Wall& InWall)
+		{ InWall.Redraw(); });
 	if (Replay)
 	{
 		// From zero before anything is scheduled, and still until the level is entered, so every run starts alike.

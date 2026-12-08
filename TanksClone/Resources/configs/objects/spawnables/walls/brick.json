@@ -3,6 +3,7 @@
 	"merge": "brick",
 	"node_type": "Sprite",
 	"texture_path": "wall_brick",
+	"side_texture": "textures/walls/wall_brick_side.png",
 	"layer": "walls",
 	"size_tiles": 1.0,
 	"destroyable": true,
