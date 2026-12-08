@@ -127,7 +127,7 @@ void TileMergeView::ClearBackend()
 	Workers.Clear();
 	for (Chunk& Current : Chunks)
 	{
-		for (cocos2d::Sprite* const Image : { Current.Image, Current.ShadowImage })
+		for (cocos2d::Sprite* const Image : { Current.Image, Current.ShadowImage, Current.OverhangImage })
 		{
 			if (Image)
 			{
@@ -151,6 +151,7 @@ void TileMergeView::Reconfigure(const model::TileMergeSettings& InSettings)
 	if (Gpu)
 	{
 		Gpu->SetShadowParent(ShadowParent);
+		Gpu->SetOverhangParent(OverhangParent);
 		Gpu->SetCanopyShadow(CanopyShadowOffset, CanopyShadowOpacity);
 		Gpu->SetCanopyParent(CanopyParent);
 		Gpu->SetCanopyWalls(CanopyWalls);
@@ -166,7 +167,7 @@ const char* TileMergeView::GetBackendName() const
 
 int TileMergeView::ComputeReach() const
 {
-	float Pixels = std::max(Settings.GetSideFacePx(), EdgeLightPixels);
+	float Pixels = std::max({ Settings.GetSideFacePx(), Settings.GetRisePx(), EdgeLightPixels });
 	if (ShadowParent && Settings.IsShadowEnabled())
 	{
 		Pixels = std::max({ Pixels, std::fabs(Settings.GetShadowOffsetPx()), std::fabs(Settings.GetShadowLengthPx()) });
@@ -283,6 +284,15 @@ void TileMergeView::SetShadowParent(cocos2d::Node* const InParent)
 	ReachCells = ComputeReach();
 }
 
+void TileMergeView::SetOverhangParent(cocos2d::Node* const InParent)
+{
+	OverhangParent = InParent;
+	if (Gpu)
+	{
+		Gpu->SetOverhangParent(InParent);
+	}
+}
+
 void TileMergeView::ApplySettings(const model::TileMergeSettings& InSettings)
 {
 	DrainWorkers();
@@ -336,7 +346,7 @@ void TileMergeView::RefreshFilter()
 	bSmooth = bWanted;
 	for (const Chunk& Current : Chunks)
 	{
-		for (cocos2d::Texture2D* const Texture : { Current.Texture, Current.ShadowTexture })
+		for (cocos2d::Texture2D* const Texture : { Current.Texture, Current.ShadowTexture, Current.OverhangTexture })
 		{
 			if (Texture)
 			{
@@ -395,6 +405,11 @@ TileMergeView::BakeResult TileMergeView::BakeRegion(const model::TileMergeField&
 	{
 		const model::ProfileScope Scope("TileMerge.BakeColor");
 		Baker->Bake(InField, Area, Result.Color.GetData());
+	}
+	if (OverhangParent && Settings.GetRisePx() > 0.0f)
+	{
+		Result.Overhang = Result.Color;
+		Baker->MaskOverhang(InField, Area, Result.Overhang.GetData());
 	}
 	if (bInShadow)
 	{
@@ -463,6 +478,10 @@ void TileMergeView::Upload(Chunk& InChunk, const BakeResult& InResult)
 {
 	const model::ProfileScope Scope("TileMerge.Upload");
 	UploadLayer(InChunk, InResult.Region, InResult.Color, ChunkPadPixels, this, InChunk.Texture, InChunk.Image);
+	if (!InResult.Overhang.IsEmpty() && OverhangParent)
+	{
+		UploadLayer(InChunk, InResult.Region, InResult.Overhang, ChunkPadPixels, OverhangParent, InChunk.OverhangTexture, InChunk.OverhangImage);
+	}
 	if (InResult.Shadow.IsEmpty() || !ShadowParent)
 	{
 		return;

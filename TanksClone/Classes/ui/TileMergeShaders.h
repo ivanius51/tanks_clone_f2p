@@ -43,6 +43,8 @@ uniform sampler2D u_canopy;
 uniform float u_canopyTiles;
 uniform float u_groundArt;
 uniform sampler2D u_walls;
+// top squash, front squash, rise of the walls above their tiles in texture units
+uniform vec3 u_view;
 
 const float TU = 64.0;
 
@@ -142,6 +144,13 @@ bool isFloor(int m)
 {
 	return m >= 3;
 }
+
+// The rows of a wall's top in pattern units: close to the wanted depth, a whole number of them to a tile on screen.
+float rowDepth(float wanted)
+{
+	float period = TU * u_patternScale / u_view.x;
+	return period / max(floor(period / wanted + 0.5), 1.0);
+}
 )GLSL";
 
 inline constexpr const char* TileMergeGlslMaterials = R"GLSL(
@@ -152,30 +161,24 @@ float g_below = 0.0;
 float g_lip = 0.0;
 float g_nearLip = 0.0;
 
-// The wall's cap is laid across it: narrow bricks running away from the viewer. The front is seen at a slant, so its
-// courses look thinner: first the ends of the cap bricks, then stretchers, all on the same joints.
+// Stretchers laid along the wall: on the top in rows across its depth, on the front in five courses; the first course is
+// the side of the front row of the top, so joints and tone run over the edge.
 vec3 brick(float u, float v, float x, float y, float edge)
 {
 	float pu = floor(u);
 	float pv = floor(v);
-	float offset = 0.0;
-	float width = 16.0;
-	float row = floor(v / 32.0);
-	float inRow = v - row * 32.0;
+	float width = 32.0;
+	float depth = rowDepth(32.0);
+	float row = floor(v / depth);
+	float inRow = v - row * depth;
+	float offset = mod(row, 2.0) * 16.0;
 	if (g_onFace > 0.5)
 	{
-		float course = floor(g_below / 11.0);
-		inRow = g_below - course * 11.0;
-		if (course < 0.5)
-		{
-			row = floor(g_lip / 32.0 - 0.5);
-		}
-		else
-		{
-			width = 32.0;
-			offset = mod(course, 2.0) * 16.0;
-			row = floor(g_lip / 32.0) + course * 7.0;
-		}
+		float course = floor(g_below / 10.25);
+		inRow = g_below - course * 10.25;
+		float lipRow = floor(g_lip / depth + 0.5) - 1.0;
+		offset = mod(lipRow + course, 2.0) * 16.0;
+		row = lipRow + course * 7.0;
 	}
 	float column = floor((u + offset) / width);
 	float inColumn = u + offset - column * width;
@@ -283,7 +286,7 @@ vec3 wood(float u, float v)
 	float gapAcross = u + 8.0 - gapColumn * 16.0 - 8.0;
 	if (g_onFace > 0.5)
 	{
-		float lipRow = floor(g_lip / 16.0 + 0.5) - 1.0;
+		float lipRow = floor(g_lip / rowDepth(16.0) + 0.5) - 1.0;
 		float radius = logRadius(vec2(column, lipRow));
 		float tone = 0.84 + hash(vec2(column, lipRow) + vec2(3.0, 50.0)) * 0.32;
 		float small = 2.8 + hash(vec2(gapColumn, lipRow) + vec2(7.0, 91.0)) * 1.8;
@@ -296,7 +299,7 @@ vec3 wood(float u, float v)
 		{
 			color = bark(u, v, gapAcross, small, tone * 0.72);
 		}
-		float rope = g_below - 14.0 - 2.5 * sqrt(max(1.0 - across * across / 64.0, 0.0));
+		float rope = g_below - 27.0 - 2.5 * sqrt(max(1.0 - across * across / 64.0, 0.0));
 		if (abs(rope) < 3.0)
 		{
 			float twist = fract((u + g_below * 1.6) / 4.5) < 0.38 ? 0.7 : 1.0;
@@ -308,8 +311,9 @@ vec3 wood(float u, float v)
 		}
 		return color;
 	}
-	vec2 id = vec2(column, floor(v / 16.0));
-	vec2 off = vec2(across, v - id.y * 16.0 - 8.0);
+	float depth = rowDepth(16.0);
+	vec2 id = vec2(column, floor(v / depth));
+	vec2 off = vec2(across, v - (id.y + 0.5) * depth);
 	float radius = logRadius(id);
 	if (length(off) < radius)
 	{
@@ -320,8 +324,8 @@ vec3 wood(float u, float v)
 		// under the front row's ends their trunks already show
 		return bark(u, v, across, radius, 0.84 + hash(id + vec2(3.0, 50.0)) * 0.32) * 0.72;
 	}
-	vec2 corner = vec2(gapColumn, floor((v + 8.0) / 16.0));
-	vec2 cornerOff = vec2(gapAcross, v + 8.0 - corner.y * 16.0 - 8.0);
+	vec2 corner = vec2(gapColumn, floor(v / depth + 0.5));
+	vec2 cornerOff = vec2(gapAcross, v - corner.y * depth);
 	float small = 2.8 + hash(corner + vec2(7.0, 91.0)) * 1.8;
 	if (g_nearLip < 0.5 && length(cornerOff) < small)
 	{
@@ -519,9 +523,26 @@ float faceShade(float position)
 void main()
 {
 	const float ForestReach = 0.55;
-	vec2 p = v_texCoord * u_cells;
+	vec2 screen = v_texCoord * u_cells;
+	vec2 p = screen;
 	float roundness = u_params1.x;
 	float thresholdSample = u_params0.w;
+	if (u_view.z > 0.0)
+	{
+#ifdef OVERHANG
+		if (coverage(screen, roundness) >= u_params0.z)
+		{
+			gl_FragColor = vec4(0.0);
+			return;
+		}
+#endif
+		// a wall pixel above its tile is painted from the tile it stands on
+		vec2 foot = screen + vec2(0.0, u_view.z / TU * u_params0.y);
+		if (coverage(foot, roundness) > coverage(screen, roundness) + 0.001)
+		{
+			p = foot;
+		}
+	}
 	vec2 uv = p - 0.5;
 	vec2 c = floor(uv);
 	vec2 f = uv - c;
@@ -581,7 +602,7 @@ void main()
 	}
 	float depth = cover - u_params0.z;
 	float edge = clamp(1.0 - depth / 0.35, 0.0, 1.0);
-	vec2 tile = p / u_params0.y * u_patternScale;
+	vec2 tile = screen / u_params0.y * u_patternScale;
 #ifndef CANOPY
 	// Tilesets with ground pictures: the floors are not cut at a cell side but dissolved into each other, the trees on top.
 	if (u_groundArt > 0.5 && u_texture.x > 0.0 && isFloor(material))
@@ -628,7 +649,7 @@ void main()
 #endif
 	if (!isFloor(material) && u_params2.x > 0.0)
 	{
-		tile.y += u_params2.x * u_patternScale / TU;
+		tile.y = (tile.y + u_params2.x * u_patternScale / TU) / u_view.x;
 	}
 #ifdef CANOPY
 	if (material != 4)
@@ -648,13 +669,14 @@ void main()
 	bool ownLook = (material == 4 && u_texture.x > 0.0) || pictured;
 #endif
 	vec3 surfaceLight = floorTile ? u_floorLight.xyz : vec3(u_params1.w, u_edge.z, u_edge.w);
-	float side = floorTile ? -1.0 : facePosition(p);
+	float side = floorTile ? -1.0 : facePosition(screen);
 #ifndef CANOPY
 	if (side >= 0.06 || (material == 2 && side >= 0.0))
 	{
 		// The side continues the top over the edge on the same columns; below is how far under the edge it is.
-		float below = side * u_params2.x * u_patternScale; // in texture units
-		float lip = tile.y * TU - below;
+		float onScreen = side * u_params2.x * u_patternScale;
+		float below = onScreen / u_view.y; // height on the wall, in texture units
+		float lip = tile.y * TU - onScreen / u_view.x;
 		g_onFace = 1.0;
 		g_below = below;
 		g_lip = lip;
@@ -663,7 +685,7 @@ void main()
 		g_onFace = 0.0;
 	}
 	else if (material == 2 && side < 0.0 && u_params2.x > 0.0
-		&& coverage(vec2(p.x, p.y + (u_params2.x + 8.0 / u_patternScale) / TU * u_params0.y), roundness) < u_params0.z)
+		&& coverage(vec2(screen.x, screen.y + (u_params2.x + 8.0 * u_view.x / u_patternScale) / TU * u_params0.y), roundness) < u_params0.z)
 	{
 		g_nearLip = 1.0;
 		color = fillMaterial(material, tile.x, tile.y, edge);
@@ -720,7 +742,7 @@ void main()
 			float wobble = 0.7 + 0.6 * noise(tile * 4.0 + vec2(11.0, 3.0));
 			for (int probe = 1; probe <= 6; ++probe)
 			{
-				float below = coverage(vec2(p.x, p.y + 0.09 * float(probe) * wobble * u_params0.y), u_params1.x);
+				float below = coverage(vec2(screen.x, screen.y + 0.09 * float(probe) * wobble * u_params0.y), u_params1.x);
 				foot += clamp((u_params0.z + 0.2 - below) / 0.4, 0.0, 1.0) / 6.0;
 			}
 		}
@@ -770,7 +792,9 @@ void main()
 	float roundness = u_params1.x;
 	float threshold = u_params0.z;
 	float soft = u_shadow.z;
-	float footprint = clamp((coverage(p, roundness) - (threshold - soft)) / (2.0 * soft), 0.0, 1.0);
+	// the shadow stays off the wall itself, also off the part standing above its tile
+	float own = max(coverage(p, roundness), coverage(p + vec2(0.0, u_view.z / TU * u_params0.y), roundness));
+	float footprint = clamp((own - (threshold - soft)) / (2.0 * soft), 0.0, 1.0);
 	float strongest = 0.0;
 	for (int tap = 0; tap <= 20; ++tap)
 	{

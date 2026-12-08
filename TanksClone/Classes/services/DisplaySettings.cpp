@@ -626,6 +626,7 @@ const ArtStyleDef& GetArtStyleDef(const int InStyle)
 				Style.bTilt = Entry.GetValueOr("tilt", Style.bTilt);
 				Style.bShadows = Entry.GetValueOr("shadows", Style.bShadows);
 				Style.bWallSides = Entry.GetValueOr("wall_sides", Style.bWallSides);
+				Style.bWallRise = Entry.GetValueOr("wall_rise", Style.bWallRise);
 				Result.PushBack(Style);
 			}
 		}

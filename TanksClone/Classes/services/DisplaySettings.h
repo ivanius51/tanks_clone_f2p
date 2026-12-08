@@ -72,6 +72,8 @@ struct ArtStyleDef
 	bool bTilt = false;
 	bool bShadows = false;
 	bool bWallSides = false;
+	/** Walls stand out above their tiles and hide what is behind them. */
+	bool bWallRise = false;
 };
 
 /** The definition of a profile art style; an out of range value is clamped. */

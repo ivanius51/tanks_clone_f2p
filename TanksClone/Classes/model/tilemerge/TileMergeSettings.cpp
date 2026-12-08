@@ -258,6 +258,37 @@ void TileMergeSettings::SetFloorHardBorder(const float InHardBorder)
 	FloorHardBorder = std::clamp(InHardBorder, 0.0f, 1.0f);
 }
 
+void TileMergeSettings::SetSidesAllowed(const bool bInAllowed)
+{
+	bSidesAllowed = bInAllowed;
+	if (!bSidesAllowed)
+	{
+		SideFacePx = 0.0f;
+		SetViewSquash(1.0f, 1.0f);
+		RisePx = 0.0f;
+	}
+}
+
+void TileMergeSettings::SetViewSquash(const float InTop, const float InFront)
+{
+	TopSquash = std::clamp(InTop, 0.2f, 1.0f);
+	FrontSquash = std::clamp(InFront, 0.2f, 1.0f);
+}
+
+void TileMergeSettings::SetRiseAllowed(const bool bInAllowed)
+{
+	bRiseAllowed = bInAllowed;
+	if (!bRiseAllowed)
+	{
+		RisePx = 0.0f;
+	}
+}
+
+void TileMergeSettings::SetRisePx(const float InPixels)
+{
+	RisePx = std::clamp(InPixels, 0.0f, 64.0f);
+}
+
 void TileMergeSettings::SetSideFacePx(const float InPixels)
 {
 	SideFacePx = std::clamp(InPixels, 0.0f, 64.0f);

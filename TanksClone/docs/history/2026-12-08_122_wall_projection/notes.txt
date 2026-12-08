@@ -1,0 +1,4 @@
+Walls follow one camera tilt (39 deg from vertical, from views/depth_look.json).
+The top is shortened by cos, the front by sin; bricks are stretchers on both with joints running over the edge; log ends are ovals.
+3D look: walls rise above their tile and hide what is behind them. Classic: same view, walls stay in their tiles. Pixel art: flat.
+Collision and cast shadows still use the tile. Unmerged sprite walls do not rise.

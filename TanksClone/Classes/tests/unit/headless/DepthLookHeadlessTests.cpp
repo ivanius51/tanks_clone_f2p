@@ -329,6 +329,11 @@ void AddDepthLookHeadlessTests(TestSuite& InSuite)
 						InContext.ExpectNear(Walls.GetShadowOffsetPx(), -Height * Pixels, 0.01f, "light from the right: the wall shadow falls left");
 						InContext.ExpectNear(Walls.GetShadowLengthPx(), 0.0f, 0.01f, "light from the right: no vertical reach");
 						InContext.ExpectNear(Walls.GetSideFacePx(), Depth.GetCamera().GetSideHeight(Height) * Pixels, 0.01f, "the side face is the wall height seen by the camera");
+						InContext.ExpectNear(Walls.GetRisePx(), Walls.GetSideFacePx() + (Walls.GetTopSquash() - 1.0f) * Pixels, 0.01f, "a wall rises by what its front and shortened top need beyond the tile");
+						model::TileMergeSettings Level;
+						Level.SetRiseAllowed(false);
+						Depth.ApplyToWalls(Level);
+						InContext.Expect(Level.IsSideView() && Level.GetRisePx() == 0.0f, "walls kept in their tiles still show a front");
 						InContext.Expect(std::abs(Walls.GetEdgeLightDirX() - 1.0f) < 0.001f && std::abs(Walls.GetEdgeLightDirY()) < 0.001f, "light from the right: the right wall edges are lit");
 						Depth.GetLight().SetAzimuthDeg(270.0f);
 						Depth.ApplyToWalls(Walls);

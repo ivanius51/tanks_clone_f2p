@@ -458,6 +458,9 @@ bool GameScene::init(const int InLevelIndex, const Origin InOrigin, const LevelD
 		cocos2d::Node* const ShadowLayer = Node::create();
 		World->addChild(ShadowLayer, view::cocos::GetZOrder(model::RenderLayer::WallShadows));
 		WallMerge->SetShadowParent(ShadowLayer);
+		cocos2d::Node* const Overhang = Node::create();
+		World->addChild(Overhang, view::cocos::GetZOrder(model::RenderLayer::Canopy, -2));
+		WallMerge->SetOverhangParent(Overhang);
 		World->addChild(WallMerge, view::cocos::GetZOrder(model::RenderLayer::Walls));
 		if (HeightShadowLayer* const Heights = HeightShadowLayer::Create(*WallMerge, *ShadowLayer))
 		{
@@ -1068,7 +1071,9 @@ void GameScene::ApplyTuning()
 {
 	if (FloorMerge)
 	{
-		FloorMerge->ApplySettings(TuneSettings);
+		model::TileMergeSettings FlatTune = TuneSettings;
+		FlatTune.SetRisePx(0.0f);
+		FloorMerge->ApplySettings(FlatTune);
 	}
 	if (WallMerge)
 	{
@@ -1504,7 +1509,10 @@ model::TileMergeSettings GameScene::LoadTileMergeSettings() const
 	if (!Style.bWallSides)
 	{
 		Settings.SetSidesAllowed(false);
-		Settings.SetSideFacePx(0.0f);
+	}
+	if (!Style.bWallRise)
+	{
+		Settings.SetRiseAllowed(false);
 	}
 	return Settings;
 }
@@ -1594,7 +1602,10 @@ TArray<std::uint8_t> GameScene::BuildWallMask() const
 
 TileMergeView* GameScene::CreateFloorMerge(const model::TileMergeSettings& InSettings, const unsigned InSeed) const
 {
-	TileMergeView* const View = TileMergeView::Create(InSettings, Level.GetColumnCount(), Level.GetRowCount(), InSeed + FloorSeedShift, 1);
+	// the floor lies flat: nothing of it stands up
+	model::TileMergeSettings Flat = InSettings;
+	Flat.SetRisePx(0.0f);
+	TileMergeView* const View = TileMergeView::Create(Flat, Level.GetColumnCount(), Level.GetRowCount(), InSeed + FloorSeedShift, 1);
 	const model::LevelLegend& Legend = GameContext::Get<LevelLegendManager>().Get();
 	for (int Row = 0; Row < Level.GetRowCount() && Row < static_cast<int>(Level.Ground.Size()); ++Row)
 	{

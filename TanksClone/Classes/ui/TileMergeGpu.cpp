@@ -132,11 +132,15 @@ TileMergeGpu::~TileMergeGpu()
 	{
 		CanopyQuad->removeFromParent();
 	}
+	if (OverhangQuad)
+	{
+		OverhangQuad->removeFromParent();
+	}
 	if (CanopyShadowQuad)
 	{
 		CanopyShadowQuad->removeFromParent();
 	}
-	for (cocos2d::GLProgramState* const State : { ColorState, ShadowState, CanopyState, CanopyShadowState })
+	for (cocos2d::GLProgramState* const State : { ColorState, ShadowState, CanopyState, CanopyShadowState, OverhangState })
 	{
 		if (State)
 		{
@@ -200,6 +204,7 @@ void TileMergeGpu::SetCommonUniforms(cocos2d::GLProgramState* const InState, con
 {
 	InState->setUniformVec3("u_texture", cocos2d::Vec3(Materials ? InSettings.GetTextureMix() : 0.0f, InSettings.GetTextureTiles(), InSettings.GetForestTextureTiles()));
 	const float SeedPart = static_cast<float>(Seed % SeedPeriod) * SeedScale;
+	InState->setUniformVec3("u_view", cocos2d::Vec3(InSettings.GetTopSquash(), InSettings.GetFrontSquash(), InSettings.GetRisePx()));
 	InState->setUniformFloat("u_groundArt", InSettings.HasGroundArt() ? 1.0f : 0.0f);
 	InState->setUniformFloat("u_canopyTiles", InSettings.GetCanopyTextureTiles());
 	InState->setUniformFloat("u_patternScale", InSettings.GetPatternScale());
@@ -257,6 +262,33 @@ void TileMergeGpu::SetShadowParent(cocos2d::Node* const InParent)
 	SetCommonUniforms(ShadowState, Settings);
 	ApplyShadowSettings(Settings);
 	ShadowQuad = MakeQuad(InParent, ShadowState);
+}
+
+void TileMergeGpu::SetOverhangParent(cocos2d::Node* const InParent)
+{
+	if (OverhangQuad)
+	{
+		OverhangQuad->removeFromParent();
+		OverhangQuad = nullptr;
+	}
+	if (!InParent || Settings.GetRisePx() <= 0.0f)
+	{
+		return;
+	}
+	if (!OverhangState)
+	{
+		OverhangState = MakeState(std::string("#define OVERHANG 1\n") + TileMergeGlslHeader + TileMergeGlslMaterials + TileMergeGlslColorMain);
+	}
+	if (!OverhangState)
+	{
+		return;
+	}
+	OverhangState->setUniformTexture("u_field0", FieldA);
+	OverhangState->setUniformTexture("u_field1", FieldB);
+	OverhangState->setUniformTexture("u_materials", Materials ? Materials : White);
+	OverhangState->setUniformTexture("u_canopy", White);
+	SetCommonUniforms(OverhangState, Settings);
+	OverhangQuad = MakeQuad(InParent, OverhangState);
 }
 
 void TileMergeGpu::SetCanopyShadow(const cocos2d::Vec2& InOffset, const float InOpacity)
@@ -374,6 +406,10 @@ void TileMergeGpu::ApplySettings(const model::TileMergeSettings& InSettings)
 {
 	Settings = InSettings;
 	SetCommonUniforms(ColorState, Settings);
+	if (OverhangState)
+	{
+		SetCommonUniforms(OverhangState, Settings);
+	}
 	if (CanopyState)
 	{
 		SetCommonUniforms(CanopyState, Settings);

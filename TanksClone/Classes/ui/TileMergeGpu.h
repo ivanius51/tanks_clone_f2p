@@ -24,6 +24,8 @@ public:
 	static float MeasureFrameMs(const model::TileMergeSettings& InSettings);
 
 	void SetShadowParent(cocos2d::Node* InParent);
+	/** Draws the wall parts standing above their tiles into this parent, above the tanks; nothing when walls do not rise. */
+	void SetOverhangParent(cocos2d::Node* InParent);
 	/** Draws the forest leaf net (settings canopy_texture) into this parent, above the tanks; null or no texture removes it. */
 	void SetCanopyParent(cocos2d::Node* InParent);
 	/** Where the leaves' shadow falls and how dark it is; takes effect at the next SetCanopyParent. */
@@ -60,6 +62,8 @@ private:
 	float CanopyShadowOpacity = 0.0f;
 	cocos2d::Sprite* ColorQuad = nullptr;
 	cocos2d::Sprite* ShadowQuad = nullptr;
+	cocos2d::Sprite* OverhangQuad = nullptr;
+	cocos2d::GLProgramState* OverhangState = nullptr;
 	cocos2d::GLProgramState* ColorState = nullptr;
 	cocos2d::GLProgramState* ShadowState = nullptr;
 	model::TileMergeSettings Settings;

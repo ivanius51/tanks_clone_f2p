@@ -43,6 +43,8 @@ public:
 	/** Switches to other settings that may change the backend or the pixel density, keeping the cells; the picture is baked again. */
 	void Reconfigure(const model::TileMergeSettings& InSettings);
 	void SetShadowParent(cocos2d::Node* InParent);
+	/** A node above the tanks for the wall parts that stand above their tiles. */
+	void SetOverhangParent(cocos2d::Node* InParent);
 	/** Where the GPU backend draws the forest leaf net: a node above the tanks. */
 	void SetCanopyParent(cocos2d::Node* InParent);
 	void SetCanopyShadow(const cocos2d::Vec2& InOffset, float InOpacity);
@@ -75,6 +77,8 @@ private:
 		cocos2d::Sprite* Image = nullptr;
 		cocos2d::Texture2D* ShadowTexture = nullptr;
 		cocos2d::Sprite* ShadowImage = nullptr;
+		cocos2d::Texture2D* OverhangTexture = nullptr;
+		cocos2d::Sprite* OverhangImage = nullptr;
 		/** Cells to re-bake; the whole chunk until its texture exists. */
 		CellRect Dirty;
 		bool bInFlight = false;
@@ -86,6 +90,7 @@ private:
 		CellRect Region;
 		TArray<std::uint8_t> Color;
 		TArray<std::uint8_t> Shadow;
+		TArray<std::uint8_t> Overhang;
 	};
 
 	TileMergeView(const model::TileMergeSettings& InSettings, int InColumns, int InRows, unsigned InSeed, int InSubdivision);
@@ -106,6 +111,7 @@ private:
 	Chunk* FindChunk(int InColumn, int InRow);
 
 	cocos2d::Node* ShadowParent = nullptr;
+	cocos2d::Node* OverhangParent = nullptr;
 	cocos2d::Node* CanopyParent = nullptr;
 	cocos2d::Vec2 CanopyShadowOffset;
 	float CanopyShadowOpacity = 0.0f;

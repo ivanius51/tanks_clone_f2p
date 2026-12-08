@@ -148,3 +148,4 @@ Screenshots of these features from the current build: [00_earlier-features](00_e
 - **119 Sprite and CPU wall sides** ([folder](2026-12-08_119_sprite-wall-sides/), 2026-12-08): separate front faces in the CPU baker and in sprite walls, including the pixel art style.
 - **120 Wall corners and palisade** ([folder](2026-12-08_120_wall-corners-palisade/), 2026-12-08): brick joints meet at the top edge; wood walls are a log palisade; pixel art flat again.
 - **121 Log pile and cap bricks** ([folder](2026-12-08_121_logpile-capbricks/), 2026-12-08): wood walls are a tied log pile; brick walls have a cross-laid cap and foreshortened front courses.
+- 2026-12-08 122 wall_projection: true tilted view for walls (39 deg), rise and hiding in 3D look, Classic inside the tile, Pixel art flat

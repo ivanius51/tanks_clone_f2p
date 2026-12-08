@@ -47,6 +47,7 @@ public:
 	void SetSeed(std::uint32_t InSeed) override;
 	void Bake(const TileMergeField& InField, const MergeChunk& InChunk, std::uint8_t* OutRgba) const override;
 	void BakeShadow(const TileMergeField& InField, const MergeChunk& InChunk, std::uint8_t* OutRgba) const override;
+	void MaskOverhang(const TileMergeField& InField, const MergeChunk& InChunk, std::uint8_t* InOutRgba) const override;
 	const char* GetName() const override { return "reference"; }
 
 protected:
@@ -72,6 +73,8 @@ private:
 	};
 
 	float Hash(int InX, int InY) const;
+	/** The rows of a wall's top in pattern units: close to the wanted depth, a whole number of them to a tile on screen. */
+	float RowDepth(float InWanted) const;
 	float Noise(float InX, float InY) const;
 	Rgb Brick(float InU, float InV, float InX, float InY, float InEdge, const FacePoint& InFace) const;
 	Rgb Stone(float InU, float InV, float InX, float InY) const;
