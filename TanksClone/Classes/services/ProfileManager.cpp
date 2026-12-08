@@ -1,8 +1,6 @@
 #include "services/ArtStyle.h"
 #include "services/ProfileManager.h"
 
-#include "scenes/TypedScene.h"
-
 #include "core/GameContext.h"
 #include "core/JsonConfigNode.h"
 #include "model/base/Log.h"
@@ -132,10 +130,7 @@ void ProfileManager::ApplySettings() const
 void ProfileManager::ApplyTextureSettings() const
 {
 	// Sprites made before a swap keep the old frame offsets, so the set never changes while a level or the editor is open.
-	const cocos2d::Scene* const Running = cocos2d::Director::getInstance()->getRunningScene();
-	using view::cocos::SceneKind;
-	if (Running && (Running->getTag() == view::cocos::TypedScene<SceneKind::Game>::SceneTag(SceneKind::Game)
-		|| Running->getTag() == view::cocos::TypedScene<SceneKind::Editor>::SceneTag(SceneKind::Editor)))
+	if (TexturesInUse && TexturesInUse())
 	{
 		return;
 	}
@@ -150,14 +145,13 @@ void ProfileManager::ApplyWindowSettings() const
 void ProfileManager::RememberWindowMoves()
 {
 	WatchWindowMoves([this](const PixelPoint InPosition)
-	{
+		{
 		if (Profile.CurrentWindowMode != EWindowMode::Windowed)
 		{
 			return;
 		}
 		Profile.WindowPosition = InPosition;
-		Save();
-	});
+		Save(); });
 }
 
 PlayerProfile::PlayerProfile()

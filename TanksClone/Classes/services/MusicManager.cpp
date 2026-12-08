@@ -5,8 +5,6 @@
 #include <optional>
 #include <string_view>
 
-#include "cocos2d.h"
-
 #include "core/ConfigReader.h"
 #include "core/GameContext.h"
 #include "core/ResourceIds.h"
@@ -19,8 +17,6 @@ namespace game
 
 namespace
 {
-	const char* const UpdateKey = "MUSIC_UPDATE";
-
 	TArray<std::string> ReadList(const model::IConfigNode& InNode, const std::string_view InKey)
 	{
 		TArray<std::string> Result;
@@ -40,7 +36,6 @@ namespace
 
 MusicManager::~MusicManager()
 {
-	cocos2d::Director::getInstance()->getScheduler()->unschedule(UpdateKey, this);
 	StopAll();
 }
 
@@ -61,7 +56,6 @@ void MusicManager::Init()
 	PausedVolume = Rules.GetFloat("paused_volume");
 	MenuVolume = Rules.GetFloat("menu_volume");
 	Director = MakeUnique<model::MusicDirector>(Settings);
-	cocos2d::Director::getInstance()->getScheduler()->schedule([this](const float InDelta) { Update(InDelta); }, this, 0.0f, false, UpdateKey);
 }
 
 void MusicManager::Request(const model::MusicMood InMood, const bool bInNewTrack)
@@ -123,14 +117,14 @@ void MusicManager::Update(const float InDelta)
 	const model::MusicVoice& Current = Director->GetCurrent();
 	const model::MusicVoice& Previous = Director->GetPrevious();
 	Tracks.Erase(std::remove_if(Tracks.begin(), Tracks.end(), [&](const Playing& InPlaying)
-	{
+					 {
 		const bool bWanted = InPlaying.Track == Current.Track || InPlaying.Track == Previous.Track;
 		if (!bWanted)
 		{
 			GameContext::Get().GetAudioOutput().StopLoop(InPlaying.Id);
 		}
-		return !bWanted;
-	}), Tracks.end());
+		return !bWanted; }),
+		Tracks.end());
 	Sync(Current, Master);
 	Sync(Previous, Master);
 }
@@ -150,7 +144,8 @@ void MusicManager::Sync(const model::MusicVoice& InVoice, const float InMaster)
 	ports::IAudioOutput& Output = GameContext::Get().GetAudioOutput();
 	const bool bMenuTrack = std::find(MenuTracks.begin(), MenuTracks.end(), InVoice.Track) != MenuTracks.end();
 	const float Loudness = InVoice.Volume * InMaster * (bMenuTrack ? MenuVolume : 1.0f);
-	const auto Found = std::find_if(Tracks.begin(), Tracks.end(), [&](const Playing& InPlaying) { return InPlaying.Track == InVoice.Track; });
+	const auto Found = std::find_if(Tracks.begin(), Tracks.end(), [&](const Playing& InPlaying)
+		{ return InPlaying.Track == InVoice.Track; });
 	if (Found != Tracks.end())
 	{
 		Output.SetLoopVolume(Found->Id, Loudness);

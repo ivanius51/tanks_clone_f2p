@@ -13,7 +13,7 @@
 #include "core/ResourceIds.h"
 #include "model/render/DepthHeights.h"
 #include "services/DepthLook.h"
-#include "services/SpriteLight.h"
+#include "view/cocos/fx/SpriteLight.h"
 #include "ui/RenderOrder.h"
 
 namespace game::view::cocos
@@ -108,7 +108,7 @@ void VehicleView::UpdateBodyShadow(cocos2d::Node* const InNode, const cocos2d::V
 	const float Foot = bTilt ? Settings.GetCamera().GetSideHeight(Height) * TileSize : 0.0f;
 	// The fall in the hull's own space: unsquashed, turned back and unscaled.
 	const cocos2d::Vec2 Local = cocos2d::Vec2(Fall.X, (Fall.Y - Foot) / Squash).rotateByAngle(cocos2d::Vec2::ZERO, CC_DEGREES_TO_RADIANS(Visual->getRotation()))
-		/ std::max(0.01f, Visual->getScaleX());
+								/ std::max(0.01f, Visual->getScaleX());
 	SweepShadow(Hull, Shadow, Local);
 	if (bTilt)
 	{

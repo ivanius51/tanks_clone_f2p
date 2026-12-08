@@ -69,7 +69,7 @@
 #include "model/editor/LightEditorSpawns.h"
 #include "model/editor/LitClassesWriter.h"
 #include "services/DepthLook.h"
-#include "services/SpriteLight.h"
+#include "view/cocos/fx/SpriteLight.h"
 #include "model/render/PointLights.h"
 #include "model/render/GraphicsQuality.h"
 #include "model/physics/GridPath.h"
@@ -174,20 +174,6 @@ namespace game::tests
 {
 void AddWidgetLayoutTests(TestSuite& InSuite)
 {
-	
-
-	
-
-	
-
-	
-
-	
-
-	
-
-	
-
 	InSuite.Add("UiWidget: show_if flags, repeated list items, texts of inner widgets and click handlers", [](TestContext& InContext)
 		{
 						const auto Root = JsonConfigNode::Parse(R"({"layout":"column","gap":4,"main_align":"start","cross_align":"start","children":[
@@ -295,7 +281,6 @@ void AddWidgetLayoutTests(TestSuite& InSuite)
 							InContext.Expect(Node->FindWidget("caption")->getPositionY() > 0.0f && Node->FindWidget("badge")->getPositionY() < 0.0f, "the name sits in the top of the disc and the cost in the bottom");
 						} });
 
-	
 
 	InSuite.Add("LayoutWidget: widget files load, and the layout follows the text", [](TestContext& InContext)
 		{
@@ -421,9 +406,6 @@ void AddWidgetLayoutTests(TestSuite& InSuite)
 						InContext.Expect(Long->getString().size() > 3 && Long->getString().substr(Long->getString().size() - 3) == "...", "and is cut with an ellipsis");
 						InContext.Expect(Node->FindWidget("caption")->GetText("text") == Long->getString(), "GetText returns what is shown"); });
 
-	
-
-	
 
 	InSuite.Add("UiWidget: visible, rotation, scale and z come from the widget file", [](TestContext& InContext)
 		{
@@ -443,7 +425,6 @@ void AddWidgetLayoutTests(TestSuite& InSuite)
 						InContext.Expect(!Widget->FindPart("b")->isVisible(), "a hidden child");
 						InContext.Expect(Def.ToConfig().Get("children").GetArray()[0].Get("rotation").AsInt() == 45, "all of it is saved"); });
 
-	
 
 	InSuite.Add("BarMeter: the first value jumps, a rise eases, a drop leaves a trail that drains after its delay", [](TestContext& InContext)
 		{
@@ -465,7 +446,6 @@ void AddWidgetLayoutTests(TestSuite& InSuite)
 						Eased.Advance(0.5f);
 						InContext.Expect(Eased.GetShown() < 0.5f, "an ease-in is slower than linear at first"); });
 
-	
 
 	InSuite.Add("Animation: easing ends are fixed, sequence steps follow each other, loop and ping-pong repeat, from falls back to the previous end", [](TestContext& InContext)
 		{
@@ -534,13 +514,6 @@ void AddWidgetLayoutTests(TestSuite& InSuite)
 						Widget->SetText("price", "{icon:weapon_cannon}");
 						InContext.Expect(Widget->FindWidget("price") != nullptr && Widget->getContentSize().width < RichWidth, "and back to pieces"); });
 
-	
-
-	
-
-	
-
-	
 
 	InSuite.Add("WidgetEditorScene: every view opens, also one after another in the same scene", [](TestContext& InContext)
 		{

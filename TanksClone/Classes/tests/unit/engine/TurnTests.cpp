@@ -70,7 +70,7 @@
 #include "model/editor/LightEditorSpawns.h"
 #include "model/editor/LitClassesWriter.h"
 #include "services/DepthLook.h"
-#include "services/SpriteLight.h"
+#include "view/cocos/fx/SpriteLight.h"
 #include "model/render/PointLights.h"
 #include "model/render/GraphicsQuality.h"
 #include "model/physics/GridPath.h"
@@ -177,13 +177,6 @@ void AddTurnTests(TestSuite& InSuite)
 {
 	using model::TurnState;
 
-	
-
-	
-
-	
-
-	
 
 	InSuite.Add("Turning: the tank cannot fire mid-turn; the shot is queued and fires after the turn", [](TestContext& InContext)
 		{
@@ -264,9 +257,6 @@ void AddTurnTests(TestSuite& InSuite)
 						InContext.ExpectNear(model::TurnState::Normalize(CurrentTank->GetRotation()), 90.0f, 0.5f, "facing right");
 						InContext.Expect(view::cocos::ToCocos(CurrentTank->GetPosition()).x > Start.x + TileSize, "kept driving right"); });
 
-	
-
-	
 
 	InSuite.Add("Base: the base tile builds a wall marked as the base and falling ends the level", [](TestContext& InContext)
 		{
@@ -289,25 +279,6 @@ void AddTurnTests(TestSuite& InSuite)
 						InContext.Expect(model::AiFeatureSet::FromName("attack_base") == model::AiFeature::AttackBase
 							&& model::AiFeatureSet::FromName("anti_camp") == model::AiFeature::AntiCamp, "feature names"); });
 
-	
-
-	
-
-	
-
-	
-
-	
-
-	
-
-	
-
-	
-
-	
-
-	
 
 	InSuite.Add("Side hits: stacks slow the tank, clear after a quiet spell, a big side loss stops it", [](TestContext& InContext)
 		{
@@ -337,9 +308,6 @@ void AddTurnTests(TestSuite& InSuite)
 						State.OnSideHit(1, 10);
 						InContext.Expect(!State.IsImmobilized(), "the side loss starts over after a stop"); });
 
-	
-
-	
 
 	InSuite.Add("AI features: a Hunter gets its profile behaviours and a config can switch them off", [](TestContext& InContext)
 		{
@@ -355,9 +323,6 @@ void AddTurnTests(TestSuite& InSuite)
 						Hunter->GetAi()->ApplyFeatures({ { "lead_shots", false },{ "dodge", false } });
 						InContext.Expect(!Hunter->GetAi()->HasFeature(model::AiFeature::LeadShots) && !Hunter->GetAi()->HasFeature(model::AiFeature::Dodge), "switched off"); });
 
-	
-
-	
 
 	InSuite.Add("Difficulty: the mode scales enemy ability cooldowns and AI reaction", [](TestContext& InContext)
 		{
@@ -406,7 +371,6 @@ void AddTurnTests(TestSuite& InSuite)
 						InContext.Expect(Ally->GetHealth() < AllyHealth || Ally->IsDestroying(), "the ally ahead is hit");
 						InContext.ExpectEqual(Shooter->GetHealth(), ShooterHealth, "the shooter is not"); });
 
-	
 
 	InSuite.Add("Difficulty: enemy reload and bullet speed follow the mode", [](TestContext& InContext)
 		{
@@ -430,9 +394,6 @@ void AddTurnTests(TestSuite& InSuite)
 						Quick->UseAbility(0);
 						InContext.ExpectNear(Quick->GetReloadRemaining(), Enemy->GetReloadRemaining() * 0.5f, 0.01f, "half the reload"); });
 
-	
-
-	
 
 	InSuite.Add("Boss phases: the boss gains abilities and calls escorts below half health", [](TestContext& InContext)
 		{
@@ -456,7 +417,6 @@ void AddTurnTests(TestSuite& InSuite)
 						Advance(2.0f / 60.0f);
 						InContext.ExpectEqual(Calls, 1, "not again"); });
 
-	
 
 	InSuite.Add("Cloaker: the tank turns nearly invisible, and a hit shows it", [](TestContext& InContext)
 		{
@@ -471,9 +431,6 @@ void AddTurnTests(TestSuite& InSuite)
 						Advance(2.0f / 60.0f);
 						InContext.ExpectEqual(static_cast<int>(tests::NodeOf(*Cloaker)->getOpacity()), 255, "seen after a hit"); });
 
-	
-
-	
 
 	InSuite.Add("Cooldown: ends at a timestamp, readiness runs 0 to 1, nothing is ticked", [](TestContext& InContext)
 		{
@@ -488,19 +445,6 @@ void AddTurnTests(TestSuite& InSuite)
 						Clock.Advance(5.0f);
 						InContext.Expect(Wait.IsReady(Clock.GetNow()) && Wait.GetRemaining(Clock.GetNow()) == 0.0f, "stays ready after the end"); });
 
-	
-
-	
-
-	
-
-	
-
-	
-
-	
-
-	
 
 	InSuite.Add("GameObjectState: detaching a visual preserves model state", [](TestContext& InContext)
 		{
@@ -552,11 +496,6 @@ void ApplyAttachment(const model::Attachment&, model::AttachmentSet::EChange) ov
 						InContext.Expect(!State.IsDestroying(), "detaching does not destroy the entity");
 						InContext.ExpectEqual(State.GetHealth(), 4, "model state survives visual detachment"); });
 
-	
-
-	
-
-	
 
 	InSuite.Add("GameObject: names live in the transient pool and are dropped by a level flush", [](TestContext& InContext)
 		{
@@ -572,50 +511,6 @@ void ApplyAttachment(const model::Attachment&, model::AttachmentSet::EChange) ov
 						FTransientString::ClearTransientStrings();
 						InContext.ExpectEqual(FTransientString::GetStringCount(), static_cast<size_t>(0), "the level flush forgets object names"); });
 
-	
-
-	
-
-	
-
-	
-
-	
-
-	
-
-	
-
-	
-
-	
-
-	
-	
-
-	
-
-	
-
-	
-
-	
-
-	
-
-	
-
-	
-
-	
-
-	
-
-	
-
-	
-
-	
 
 	InSuite.Add("Minelayer: a driving minelayer leaves still mines of its team behind it", [](TestContext& InContext)
 		{
@@ -639,7 +534,6 @@ void ApplyAttachment(const model::Attachment&, model::AttachmentSet::EChange) ov
 							InContext.Expect(view::cocos::ToCocos(Mine->GetPosition()) == Laid, "lying still");
 						} });
 
-	
 
 	InSuite.Add("Engineer: an engineer heals a damaged ally nearby by itself", [](TestContext& InContext)
 		{
@@ -774,7 +668,6 @@ void ApplyAttachment(const model::Attachment&, model::AttachmentSet::EChange) ov
 						InContext.Expect(Shots > 3, "several shots were fired");
 						InContext.ExpectEqual(Standing, 0, "no bullet stood still between two frames"); });
 
-	
 
 	InSuite.Add("Shield: the shield bearer ignores shots at its front and takes double at its back", [](TestContext& InContext)
 		{
@@ -793,7 +686,6 @@ void ApplyAttachment(const model::Attachment&, model::AttachmentSet::EChange) ov
 						Bearer->ApplyDamageFrom(1, ETeam::Player, model::Vec2f(Ahead.X, Ahead.Y));
 						InContext.Expect(Bearer->GetHealth() == StartHealth - 3, "a shot at the back hurts twice as much"); });
 
-	
 
 	InSuite.Add("Ram: charges a tank in line ahead, hurts it on contact and stands stunned", [](TestContext& InContext)
 		{

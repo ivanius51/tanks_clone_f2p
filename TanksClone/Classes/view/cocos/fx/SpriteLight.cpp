@@ -1,4 +1,4 @@
-#include "services/SpriteLight.h"
+#include "view/cocos/fx/SpriteLight.h"
 
 #include <algorithm>
 #include <array>

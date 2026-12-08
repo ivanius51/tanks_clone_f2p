@@ -279,8 +279,8 @@
     <ClCompile Include="..\Classes\services\GlyphCoverage.cpp">
       <Filter>Classes\services</Filter>
     </ClCompile>
-    <ClCompile Include="..\Classes\services\HoverManager.cpp">
-      <Filter>Classes\services</Filter>
+    <ClCompile Include="..\Classes\ui\HoverManager.cpp">
+      <Filter>Classes\ui</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\services\InputManager.cpp">
       <Filter>Classes\services</Filter>
@@ -309,8 +309,8 @@
     <ClCompile Include="..\Classes\services\SoundResource.cpp">
       <Filter>Classes\services</Filter>
     </ClCompile>
-    <ClCompile Include="..\Classes\services\SpriteLight.cpp">
-      <Filter>Classes\services</Filter>
+    <ClCompile Include="..\Classes\view\cocos\fx\SpriteLight.cpp">
+      <Filter>Classes\view\cocos\fx</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\services\StringsManager.cpp">
       <Filter>Classes\services</Filter>
@@ -659,8 +659,8 @@
     <ClInclude Include="..\Classes\services\GroundManager.h">
       <Filter>Classes\services</Filter>
     </ClInclude>
-    <ClInclude Include="..\Classes\services\HoverManager.h">
-      <Filter>Classes\services</Filter>
+    <ClInclude Include="..\Classes\ui\HoverManager.h">
+      <Filter>Classes\ui</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\services\InputManager.h">
       <Filter>Classes\services</Filter>
@@ -692,8 +692,8 @@
     <ClInclude Include="..\Classes\services\SoundResource.h">
       <Filter>Classes\services</Filter>
     </ClInclude>
-    <ClInclude Include="..\Classes\services\SpriteLight.h">
-      <Filter>Classes\services</Filter>
+    <ClInclude Include="..\Classes\view\cocos\fx\SpriteLight.h">
+      <Filter>Classes\view\cocos\fx</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\services\StringsManager.h">
       <Filter>Classes\services</Filter>
@@ -1736,8 +1736,8 @@
     <ClInclude Include="..\Classes\services\GroundManager.h">
       <Filter>Classes\services</Filter>
     </ClInclude>
-    <ClInclude Include="..\Classes\services\HoverManager.h">
-      <Filter>Classes\services</Filter>
+    <ClInclude Include="..\Classes\ui\HoverManager.h">
+      <Filter>Classes\ui</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\services\InputManager.h">
       <Filter>Classes\services</Filter>
@@ -1769,8 +1769,8 @@
     <ClInclude Include="..\Classes\services\SoundResource.h">
       <Filter>Classes\services</Filter>
     </ClInclude>
-    <ClInclude Include="..\Classes\services\SpriteLight.h">
-      <Filter>Classes\services</Filter>
+    <ClInclude Include="..\Classes\view\cocos\fx\SpriteLight.h">
+      <Filter>Classes\view\cocos\fx</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\services\StringsManager.h">
       <Filter>Classes\services</Filter>
@@ -2692,8 +2692,8 @@
     <ClCompile Include="..\Classes\services\GlyphCoverage.cpp">
       <Filter>Classes\services</Filter>
     </ClCompile>
-    <ClCompile Include="..\Classes\services\HoverManager.cpp">
-      <Filter>Classes\services</Filter>
+    <ClCompile Include="..\Classes\ui\HoverManager.cpp">
+      <Filter>Classes\ui</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\services\InputManager.cpp">
       <Filter>Classes\services</Filter>
@@ -2722,8 +2722,8 @@
     <ClCompile Include="..\Classes\services\SoundResource.cpp">
       <Filter>Classes\services</Filter>
     </ClCompile>
-    <ClCompile Include="..\Classes\services\SpriteLight.cpp">
-      <Filter>Classes\services</Filter>
+    <ClCompile Include="..\Classes\view\cocos\fx\SpriteLight.cpp">
+      <Filter>Classes\view\cocos\fx</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\services\StringsManager.cpp">
       <Filter>Classes\services</Filter>

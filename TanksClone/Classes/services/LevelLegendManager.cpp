@@ -2,7 +2,6 @@
 #include "model/base/Log.h"
 #include "services/LevelLegendManager.h"
 
-#include "cocos2d.h"
 
 #include "core/ConfigReader.h"
 #include "core/GameContext.h"

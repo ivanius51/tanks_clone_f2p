@@ -6,7 +6,7 @@
 #include "game/objects/Vehicle.h"
 #include "scenes/battle/BattleCommon.h"
 #include "services/AudioManager.h"
-#include "services/HoverManager.h"
+#include "ui/HoverManager.h"
 #include "services/MusicManager.h"
 #include "templates/TStoredString.h"
 #include "ui/MenuBuilder.h"

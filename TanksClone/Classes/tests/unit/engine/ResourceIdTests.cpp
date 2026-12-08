@@ -69,7 +69,7 @@
 #include "model/editor/LightEditorSpawns.h"
 #include "model/editor/LitClassesWriter.h"
 #include "services/DepthLook.h"
-#include "services/SpriteLight.h"
+#include "view/cocos/fx/SpriteLight.h"
 #include "model/render/PointLights.h"
 #include "model/render/GraphicsQuality.h"
 #include "model/physics/GridPath.h"
@@ -174,10 +174,6 @@ namespace game::tests
 {
 void AddResourceIdTests(TestSuite& InSuite)
 {
-	
-
-	
-
 	InSuite.Add("ResourceLoadJob: loads a set step by step and holds it until taken", [](TestContext& InContext)
 		{
 						ResourceManager& Manager = GameContext::Get<ResourceManager>();
@@ -223,11 +219,6 @@ void AddResourceIdTests(TestSuite& InSuite)
 						InContext.Expect(!Contains(WithSounds.Sounds, "sfx.boss_explode"), "no boss sound in level 1");
 						InContext.Expect(Manifest.GetLevelResources(First, false).Sounds.IsEmpty(), "no sounds when the sound is off"); });
 
-	
-
-	
-
-	
 
 	InSuite.Add("ResourceManager: a file is read on the loader thread", [](TestContext& InContext)
 		{
@@ -297,11 +288,6 @@ void AddResourceIdTests(TestSuite& InSuite)
 						}
 						InContext.Expect(!Manager.AcquireAtlas("atlas.no_such_atlas"), "an unknown atlas gives an empty handle"); });
 
-	
-
-	
-
-	
 
 	InSuite.Add("Object configs: look and balance parts are merged into the object values", [](TestContext& InContext)
 		{
@@ -355,7 +341,6 @@ void AddResourceIdTests(TestSuite& InSuite)
 							CheckValue(Reader.GetConfig(Path), Path);
 						} });
 
-	
 
 	InSuite.Add("ResourceManager: every id in code resolves, every file exists and none is unused", [](TestContext& InContext)
 		{
@@ -426,7 +411,6 @@ void AddResourceIdTests(TestSuite& InSuite)
 						InContext.Expect(Manager.ResolvePath(ids::sounds::PlayerShot, model::ResourceKind::Font).IsEmpty(), "wrong kind");
 						InContext.Expect(Manager.GetStatus().IsMissing("fonts", "sfx.player_shot"), "recorded missing"); });
 
-	
 
 	InSuite.Add("ResourceManager: asked before the configs are read, it does not stick with an empty table (startup order)", [](TestContext& InContext)
 		{
@@ -453,8 +437,6 @@ void AddResourceIdTests(TestSuite& InSuite)
 						InContext.Expect(Manager.GetStatus().IsMissing("atlases", "atlas.no_such_atlas"), "recorded missing");
 						InContext.Expect(static_cast<bool>(Manager.AcquireAtlas("atlas.enemy_boss")), "a known atlas loads");
 						InContext.Expect(Manager.GetStatus().Get("atlases", "atlas.enemy_boss") == model::ResourceState::Ok, "recorded ok"); });
-
-	
 }
 
 

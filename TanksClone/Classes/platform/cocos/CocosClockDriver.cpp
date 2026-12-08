@@ -10,6 +10,7 @@
 #include "game/control/CommandsManager.h"
 #include "model/base/Scheduler.h"
 #include "model/base/SimulationClock.h"
+#include "services/MusicManager.h"
 #include "services/ResourceManager.h"
 
 namespace game::view::cocos
@@ -33,6 +34,8 @@ void CocosClockDriver::update(const float InDelta)
 		TickBudget = std::chrono::microseconds(static_cast<long long>(std::max(0.5f, BudgetMilliseconds) * 1000.0f));
 		bBudgetRead = true;
 	}
+	// Music fades by the engine's frames, not by game time: a replay that owns the frame still hears it.
+	GameContext::Get<MusicManager>().Update(InDelta);
 	const std::chrono::microseconds Budget = bUnlimitedBudget ? std::chrono::microseconds::max() : TickBudget;
 	if (Owner)
 	{

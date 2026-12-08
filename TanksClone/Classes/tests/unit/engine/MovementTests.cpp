@@ -69,7 +69,7 @@
 #include "model/editor/LightEditorSpawns.h"
 #include "model/editor/LitClassesWriter.h"
 #include "services/DepthLook.h"
-#include "services/SpriteLight.h"
+#include "view/cocos/fx/SpriteLight.h"
 #include "model/render/PointLights.h"
 #include "model/render/GraphicsQuality.h"
 #include "model/physics/GridPath.h"
@@ -191,7 +191,6 @@ void AddMovementTests(TestSuite& InSuite)
 						InContext.Expect(CurrentTank->EnableAutoFire("cannon") && CurrentTank->CanAutoFire(), "the upgrade turns auto-fire on");
 						InContext.Expect(!CurrentTank->EnableAutoFire("no_such_gun"), "an unknown weapon is reported"); });
 
-	
 
 	InSuite.Add("Weapons: a held trigger keeps an auto-fire gun firing each time it is ready, until released", [](TestContext& InContext)
 		{
@@ -325,15 +324,6 @@ void AddMovementTests(TestSuite& InSuite)
 						// Spawn flashes still running would call the spawner after this test.
 						GetSandbox(InContext)->stopAllActions(); });
 
-	
-
-	
-
-	
-
-	
-
-	
 
 	InSuite.Add("Display: HD textures map to their folder", [](TestContext& InContext)
 		{
@@ -375,7 +365,6 @@ void AddMovementTests(TestSuite& InSuite)
 						}
 						ApplyHdTextures(bWasHd); });
 
-	
 
 	InSuite.Add("Display: SD textures are enlarged to the content scale with the same size in points", [](TestContext& InContext)
 		{

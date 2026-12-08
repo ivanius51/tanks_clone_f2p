@@ -69,7 +69,7 @@
 #include "model/editor/LightEditorSpawns.h"
 #include "model/editor/LitClassesWriter.h"
 #include "services/DepthLook.h"
-#include "services/SpriteLight.h"
+#include "view/cocos/fx/SpriteLight.h"
 #include "model/render/PointLights.h"
 #include "model/render/GraphicsQuality.h"
 #include "model/physics/GridPath.h"
@@ -174,10 +174,6 @@ namespace game::tests
 {
 void AddDataTests(TestSuite& InSuite)
 {
-	
-
-	
-
 	InSuite.Add("Tanks: a tank def is read from its config", [](TestContext& InContext)
 		{
 						const auto Full = JsonConfigNode::Parse(R"({
@@ -255,7 +251,6 @@ void AddDataTests(TestSuite& InSuite)
 						const auto NoRows = JsonConfigNode::Parse(R"({"name": "broken"})", "test");
 						InContext.Expect(!LevelDataLoader::ReadLevel(*NoRows, Level), "a level without rows is rejected"); });
 
-	
 
 	InSuite.Add("Levels: the validator accepts a good level and rejects bad ones", [](TestContext& InContext)
 		{
@@ -337,7 +332,6 @@ void AddDataTests(TestSuite& InSuite)
 						Music.Request(model::MusicMood::Calm, true);
 						InContext.Expect(Music.GetCurrent().Track != "level", "a new level releases it"); });
 
-	
 
 	InSuite.Add("Levels: a wave may only use spawners that are on the map", [](TestContext& InContext)
 		{
@@ -459,14 +453,5 @@ void AddDataTests(TestSuite& InSuite)
 								InContext.Expect(Buff.empty() || GameContext::Get<BuffCatalog>().Find(Buff) != nullptr, std::string(Enemy.Id.View()) + ": buff " + Buff + " exists");
 							}
 						} });
-
-	
-
-	
-
-	
-	
-
-	
 }
 } // namespace game::tests

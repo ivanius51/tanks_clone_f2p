@@ -71,7 +71,7 @@
 #include "model/editor/LitClassesWriter.h"
 #include "services/ArtStyle.h"
 #include "services/DepthLook.h"
-#include "services/SpriteLight.h"
+#include "view/cocos/fx/SpriteLight.h"
 #include "model/render/PointLights.h"
 #include "model/render/GraphicsQuality.h"
 #include "model/physics/GridPath.h"
@@ -176,14 +176,6 @@ namespace game::tests
 {
 void AddDepthLookTests(TestSuite& InSuite)
 {
-	
-
-	
-
-	
-
-	
-
 	InSuite.Add("Depth look: the sprite light follows the sprite's turn into its texture, in shared direction steps", [](TestContext& InContext)
 		{
 						model::SceneLight Light;
@@ -197,7 +189,6 @@ void AddDepthLookTests(TestSuite& InSuite)
 						InContext.ExpectEqual(SpriteLight::GetDirectionBucket(360.0f), 0, "a full turn wraps");
 						InContext.ExpectEqual(SpriteLight::GetDirectionBucket(-360.0f / SpriteLight::DirectionBuckets), SpriteLight::DirectionBuckets - 1, "negative turns wrap"); });
 
-	
 
 	InSuite.Add("Scene light: the debug sliders keep every value in range", [](TestContext& InContext)
 		{
@@ -212,9 +203,6 @@ void AddDepthLookTests(TestSuite& InSuite)
 						InContext.Expect(Light.GetRimPx() <= 8.0f && Light.GetBumpStrength() <= 8.0f, "rim and bump stay capped");
 						InContext.ExpectNear(Light.GetEdgeDark(), 1.0f, 0.001f, "edge dark tops at 1"); });
 
-	
-
-	
 
 	InSuite.Add("Light editor: the map has the object in the middle and a player and a spawner", [](TestContext& InContext)
 		{
@@ -230,15 +218,6 @@ void AddDepthLookTests(TestSuite& InSuite)
 						const model::LightEditorMap Road = Spawns.BuildMap(2);
 						InContext.Expect(Road.Ground.Size() == 3 && Road.Ground[1] == "===", "a floor fills the ground rows"); });
 
-	
-
-	
-
-	
-
-	
-
-	
 
 	InSuite.Add("Depth look: the tank's ground shadow is its silhouette, moved away from the light by the tank height", [](TestContext& InContext)
 		{
@@ -370,7 +349,5 @@ void AddDepthLookTests(TestSuite& InSuite)
 						Caster->removeFromParent();
 						Layer->visit(Renderer, cocos2d::Mat4::IDENTITY, 0);
 						InContext.Expect(Layer->GetShadowCount() == Before - 1, "a removed caster's shadow leaves the layer"); });
-
-	
 }
 } // namespace game::tests

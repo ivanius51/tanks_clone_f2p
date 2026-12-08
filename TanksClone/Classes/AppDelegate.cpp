@@ -3,6 +3,8 @@
 #include <array>
 #include <string>
 
+#include "scenes/TypedScene.h"
+#include "services/ProfileManager.h"
 #include "core/BuildInfo.h"
 #include "core/GameConstants.h"
 #include "core/GameContext.h"
@@ -25,55 +27,54 @@
 
 namespace
 {
-	const cocos2d::Size DesignResolutionSize(game::DesignWidth, game::DesignHeight);
+const cocos2d::Size DesignResolutionSize(game::DesignWidth, game::DesignHeight);
 
-	constexpr const char* WindowTitle = "TanksClone";
-	constexpr const char* ResourcesFolder = "Resources";
-	constexpr unsigned TimerResolutionMs = 1;
+constexpr const char* WindowTitle = "TanksClone";
+constexpr const char* ResourcesFolder = "Resources";
+constexpr unsigned TimerResolutionMs = 1;
 
 #if (CC_TARGET_PLATFORM == CC_PLATFORM_WIN32)
-	std::string GetExecutableFolder()
-	{
-		std::array<wchar_t, MAX_PATH> ModulePath = {};
-		const DWORD Length = GetModuleFileNameW(nullptr, ModulePath.data(), MAX_PATH);
-		std::wstring Folder(ModulePath.data(), Length);
-		Folder = Folder.substr(0, Folder.find_last_of(L"\\/") + 1);
+std::string GetExecutableFolder()
+{
+	std::array<wchar_t, MAX_PATH> ModulePath = {};
+	const DWORD Length = GetModuleFileNameW(nullptr, ModulePath.data(), MAX_PATH);
+	std::wstring Folder(ModulePath.data(), Length);
+	Folder = Folder.substr(0, Folder.find_last_of(L"\\/") + 1);
 
-		// FileUtils works with UTF-8 paths; the folder may contain non-ASCII characters.
-		const int ByteCount = WideCharToMultiByte(CP_UTF8, 0, Folder.c_str(), -1, nullptr, 0, nullptr, nullptr);
-		std::string Result(ByteCount > 0 ? ByteCount - 1 : 0, '\0');
-		WideCharToMultiByte(CP_UTF8, 0, Folder.c_str(), -1, &Result[0], ByteCount, nullptr, nullptr);
-		return Result;
-	}
+	// FileUtils works with UTF-8 paths; the folder may contain non-ASCII characters.
+	const int ByteCount = WideCharToMultiByte(CP_UTF8, 0, Folder.c_str(), -1, nullptr, 0, nullptr, nullptr);
+	std::string Result(ByteCount > 0 ? ByteCount - 1 : 0, '\0');
+	WideCharToMultiByte(CP_UTF8, 0, Folder.c_str(), -1, &Result[0], ByteCount, nullptr, nullptr);
+	return Result;
+}
 #endif
 
 #if (CC_TARGET_PLATFORM == CC_PLATFORM_WIN32)
-	HWND GPreviousForegroundWindow = nullptr;
+HWND GPreviousForegroundWindow = nullptr;
 
-	// Not minimized: a minimized window stops the engine's main loop, and the tests need it running.
-	void SendWindowToBackground(cocos2d::GLView* const InView)
+// Not minimized: a minimized window stops the engine's main loop, and the tests need it running.
+void SendWindowToBackground(cocos2d::GLView* const InView)
+{
+	const HWND GameWindow = InView->getWin32Window();
+	SetWindowPos(GameWindow, HWND_BOTTOM, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+	if (GPreviousForegroundWindow && GPreviousForegroundWindow != GameWindow)
 	{
-		const HWND GameWindow = InView->getWin32Window();
-		SetWindowPos(GameWindow, HWND_BOTTOM, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
-		if (GPreviousForegroundWindow && GPreviousForegroundWindow != GameWindow)
-		{
-			// Allowed only while this process owns the foreground, i.e. right after the window was created.
-			SetForegroundWindow(GPreviousForegroundWindow);
-		}
+		// Allowed only while this process owns the foreground, i.e. right after the window was created.
+		SetForegroundWindow(GPreviousForegroundWindow);
 	}
+}
 #endif
 
-	void AddDebugStatsToggle()
-	{
-		game::GameContext::Get<game::InputManager>().AddListener([](const game::model::InputEvent& InEvent)
+void AddDebugStatsToggle()
+{
+	game::GameContext::Get<game::InputManager>().AddListener([](const game::model::InputEvent& InEvent)
 		{
 			if (InEvent.bPressed && InEvent.Action == game::model::InputAction::ToggleStats)
 			{
 				auto DirectorInstance = cocos2d::Director::getInstance();
 				DirectorInstance->setDisplayStats(!DirectorInstance->isDisplayStats());
-			}
-		});
-	}
+			} });
+}
 }
 
 AppDelegate::AppDelegate()
@@ -106,6 +107,12 @@ bool AppDelegate::applicationDidFinishLaunching()
 {
 	auto DirectorInstance = cocos2d::Director::getInstance();
 	game::GameContext::Get().Initialize();
+	game::GameContext::Get<game::ProfileManager>().SetTexturesInUseCheck([]()
+		{
+		using game::view::cocos::SceneKind;
+		const cocos2d::Scene* const Running = cocos2d::Director::getInstance()->getRunningScene();
+		return Running && (Running->getTag() == game::view::cocos::TypedScene<SceneKind::Game>::SceneTag(SceneKind::Game)
+			|| Running->getTag() == game::view::cocos::TypedScene<SceneKind::Editor>::SceneTag(SceneKind::Editor)); });
 	// In test runs the level cases switch it on themselves; the unit tests inspect sprites.
 	if (game::bHasDebugTools && !game::tests::IsTestMode() && game::tests::HasCommandLineArgument("--headless-visuals"))
 	{
@@ -113,9 +120,7 @@ bool AppDelegate::applicationDidFinishLaunching()
 	}
 	// Sent before the Director clears its scheduler and listeners: managers still unhook from a live engine.
 	DirectorInstance->getEventDispatcher()->addCustomEventListener(cocos2d::Director::EVENT_RESET, [](cocos2d::EventCustom*)
-	{
-		game::GameContext::Get().Shutdown();
-	});
+		{ game::GameContext::Get().Shutdown(); });
 	std::string ShowcaseFolder;
 	const bool bShowcase = game::tests::IsShowcaseMode(ShowcaseFolder);
 	// A normal start opens a small splash; the automatic runs need the full window from the first frame.
@@ -137,7 +142,8 @@ bool AppDelegate::applicationDidFinishLaunching()
 		const game::viewmodel::SplashStyle& SplashLook = game::GameContext::Get<game::UiStyle>().GetSplash();
 		game::HideGameWindowUntilPlaced(true, SplashLook.MinShowTime);
 		Splash.Open(game::GetSplashSize(SplashLook.Width), true, SplashLook);
-		DirectorInstance->getEventDispatcher()->addCustomEventListener(game::GameWindowShownEvent, [this](cocos2d::EventCustom*) { Splash.Close(); });
+		DirectorInstance->getEventDispatcher()->addCustomEventListener(game::GameWindowShownEvent, [this](cocos2d::EventCustom*)
+			{ Splash.Close(); });
 	}
 #if (CC_TARGET_PLATFORM == CC_PLATFORM_WIN32)
 	if (game::tests::IsBackgroundMode())

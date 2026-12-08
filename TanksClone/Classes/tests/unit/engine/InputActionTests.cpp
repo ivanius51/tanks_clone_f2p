@@ -69,7 +69,7 @@
 #include "model/editor/LightEditorSpawns.h"
 #include "model/editor/LitClassesWriter.h"
 #include "services/DepthLook.h"
-#include "services/SpriteLight.h"
+#include "view/cocos/fx/SpriteLight.h"
 #include "model/render/PointLights.h"
 #include "model/render/GraphicsQuality.h"
 #include "model/physics/GridPath.h"
@@ -178,7 +178,6 @@ void AddInputActionTests(TestSuite& InSuite)
 	using model::InputContext;
 	using model::Key;
 
-	
 
 	InSuite.Add("Input: Enter, keypad Enter and Space confirm in menus (shipped config)", [](TestContext& InContext)
 		{
@@ -217,11 +216,6 @@ void AddInputActionTests(TestSuite& InSuite)
 						Stack.OnButton(KeyButton(model::Key::Space), true);
 						InContext.ExpectEqual(Confirms, 3, "and so does Space"); });
 
-	
-
-	
-
-	
 
 	InSuite.Add("Input: contexts are removed by id in any order; key names round-trip", [](TestContext& InContext)
 		{
@@ -237,7 +231,5 @@ void AddInputActionTests(TestSuite& InSuite)
 
 						InContext.Expect(model::FindKey("keypad_enter") == Key::KeypadEnter && model::FindKey("F12") == Key::F12, "names, any case");
 						InContext.Expect(model::GetButtonLabel(KeyButton(Key::Space)) == "SPACE", "HUD label"); });
-
-	
 }
 } // namespace game::tests

@@ -4,6 +4,7 @@
 #include <optional>
 #include <string>
 
+#include "templates/TFunction.h"
 #include "Structs/PixelPoint.h"
 #include "services/StringsManager.h"
 #include "templates/TContainers.h"
@@ -12,11 +13,11 @@
 namespace game
 {
 // Forward declarations
-	enum class EWindowMode;	
-	namespace model
-	{
-		enum class ETextSize;
-	}
+enum class EWindowMode;
+namespace model
+{
+	enum class ETextSize;
+}
 /** Everything that is remembered between runs. */
 struct PlayerProfile
 {
@@ -79,10 +80,13 @@ public:
 
 	void ApplySettings() const;
 	void ApplyTextureSettings() const;
+	/** Asks the view whether sprites on screen still use the current textures; they are not swapped then. */
+	void SetTexturesInUseCheck(const TFunction<bool()>& InCheck) { TexturesInUse = InCheck; }
 	void ApplyWindowSettings() const;
 	void RememberWindowMoves();
 
 private:
+	TFunction<bool()> TexturesInUse;
 	PlayerProfile Profile;
 	PlayerProfile Own;
 	int Overrides = 0;

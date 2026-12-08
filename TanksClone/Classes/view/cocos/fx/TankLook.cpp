@@ -22,7 +22,7 @@
 #include "services/DisplaySettings.h"
 #include "services/ProfileManager.h"
 #include "services/GroundManager.h"
-#include "services/SpriteLight.h"
+#include "view/cocos/fx/SpriteLight.h"
 #include "services/ResourceManager.h"
 #include "templates/TContainers.h"
 #include "ui/RenderOrder.h"
@@ -228,7 +228,7 @@ float TankLook::GetOverlayScale(const cocos2d::Node& InTankNode) const
 void TankLook::Jitter(cocos2d::Sprite& InOverlay, const float InBaseScale, const bool bInFullTurn) const
 {
 	const float Rotation = bInFullTurn ? model::VisualRandom().Float(0.0f, FullTurn)
-		: model::VisualRandom().Float(-Settings.JitterRotation, Settings.JitterRotation);
+									   : model::VisualRandom().Float(-Settings.JitterRotation, Settings.JitterRotation);
 	InOverlay.setRotation(Rotation);
 	InOverlay.setScale(InBaseScale * model::VisualRandom().Float(1.0f - Settings.JitterScale, 1.0f + Settings.JitterScale));
 	InOverlay.setFlippedX(Settings.bJitterMirror && model::VisualRandom().Int(0, 1) == 1);
@@ -400,7 +400,7 @@ void TankLook::PlayDestroyed(Vehicle& InTank, cocos2d::Sprite* const InWreck) co
 	const cocos2d::Color3B SmokeColor = Wreck.SmokeColor;
 	// The callback holds no TankLook: it runs after the tank and its look are gone.
 	auto Smoke = cocos2d::CallFunc::create([Hull, SmokeRise, SmokeTime, SmokeColor, SmokeFrame, SmokeScale]()
-	{
+		{
 		cocos2d::Sprite* const Puff = cocos2d::Sprite::createWithSpriteFrameName(SmokeFrame);
 		if (!Puff || !Hull->getParent())
 		{
@@ -414,8 +414,7 @@ void TankLook::PlayDestroyed(Vehicle& InTank, cocos2d::Sprite* const InWreck) co
 		Puff->runAction(cocos2d::Sequence::create(
 			cocos2d::Spawn::create(cocos2d::MoveBy::create(SmokeTime, cocos2d::Vec2(0.0f, SmokeRise)),
 				cocos2d::ScaleBy::create(SmokeTime, 2.0f), cocos2d::FadeOut::create(SmokeTime), nullptr),
-			cocos2d::RemoveSelf::create(), nullptr));
-	});
+			cocos2d::RemoveSelf::create(), nullptr)); });
 	const int Puffs = std::max(1, static_cast<int>((Wreck.BurnSeconds + Wreck.SmokeSeconds) / Wreck.SmokeInterval));
 	Hull->runAction(cocos2d::Repeat::create(cocos2d::Sequence::create(Smoke, cocos2d::DelayTime::create(Wreck.SmokeInterval), nullptr), Puffs));
 	Hull->runAction(cocos2d::TintTo::create(Wreck.BurnSeconds, Wreck.BurntColor));
@@ -672,10 +671,18 @@ void TankLook::AddHit(Vehicle& InTank, const cocos2d::Vec2& InShotDirection)
 	cocos2d::Vec2 Normal(0.0f, 1.0f);
 	switch (Face)
 	{
-		case model::HitFace::Front: Normal = cocos2d::Vec2(0.0f, 1.0f); break;
-		case model::HitFace::Back: Normal = cocos2d::Vec2(0.0f, -1.0f); break;
-		case model::HitFace::Left: Normal = cocos2d::Vec2(-1.0f, 0.0f); break;
-		case model::HitFace::Right: Normal = cocos2d::Vec2(1.0f, 0.0f); break;
+	case model::HitFace::Front:
+		Normal = cocos2d::Vec2(0.0f, 1.0f);
+		break;
+	case model::HitFace::Back:
+		Normal = cocos2d::Vec2(0.0f, -1.0f);
+		break;
+	case model::HitFace::Left:
+		Normal = cocos2d::Vec2(-1.0f, 0.0f);
+		break;
+	case model::HitFace::Right:
+		Normal = cocos2d::Vec2(1.0f, 0.0f);
+		break;
 	}
 	const float Along = model::VisualRandom().Float(-Settings.HoleSpread, Settings.HoleSpread);
 	const cocos2d::Vec2 Local(TankSize.width * (0.5f + Normal.x * Settings.HoleEdge + Normal.y * Along),

@@ -5,7 +5,7 @@
 #include "core/ResourceIds.h"
 #include "scenes/editor/EditorCommon.h"
 #include "ui/ScreenFit.h"
-#include "services/HoverManager.h"
+#include "ui/HoverManager.h"
 #include "ui/WidgetFactory.h"
 #include "ui/Widgets.h"
 

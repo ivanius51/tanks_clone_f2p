@@ -9,7 +9,7 @@
 #include "model/render/WidgetLayout.h"
 #include "services/ResourceManager.h"
 #include "model/render/RichText.h"
-#include "services/HoverManager.h"
+#include "ui/HoverManager.h"
 #include "services/StringsManager.h"
 #include "services/UiStyle.h"
 #include "ui/CocosConvert.h"
@@ -20,52 +20,53 @@
 
 namespace
 {
-	constexpr std::size_t MaxTilesPerAxis = 128;
+constexpr std::size_t MaxTilesPerAxis = 128;
 
-	float ScaleXOf(const game::viewmodel::WidgetChildDef& InDef)
+float ScaleXOf(const game::viewmodel::WidgetChildDef& InDef)
+{
+	return InDef.ScaleX >= 0.0f ? InDef.ScaleX : InDef.Scale;
+}
+
+float ScaleYOf(const game::viewmodel::WidgetChildDef& InDef)
+{
+	return InDef.ScaleY >= 0.0f ? InDef.ScaleY : InDef.Scale;
+}
+
+constexpr float GlyphHalfShare = 0.22f;
+constexpr float ChevronHeightRatio = 1.6f;
+
+constexpr GLubyte DisabledOpacity = 115;
+
+size_t ByteOffsetOfCharacter(const std::string& InText, const size_t InCharacters)
+{
+	size_t Offset = 0;
+	size_t Count = 0;
+	while (Offset < InText.size() && Count < InCharacters)
 	{
-		return InDef.ScaleX >= 0.0f ? InDef.ScaleX : InDef.Scale;
-	}
-
-	float ScaleYOf(const game::viewmodel::WidgetChildDef& InDef)
-	{
-		return InDef.ScaleY >= 0.0f ? InDef.ScaleY : InDef.Scale;
-	}
-
-	constexpr float GlyphHalfShare = 0.22f;
-	constexpr float ChevronHeightRatio = 1.6f;
-
-	constexpr GLubyte DisabledOpacity = 115;
-
-	size_t ByteOffsetOfCharacter(const std::string& InText, const size_t InCharacters)
-	{
-		size_t Offset = 0;
-		size_t Count = 0;
-		while (Offset < InText.size() && Count < InCharacters)
+		++Offset;
+		while (Offset < InText.size() && (static_cast<unsigned char>(InText[Offset]) & 0xC0) == 0x80)
 		{
 			++Offset;
-			while (Offset < InText.size() && (static_cast<unsigned char>(InText[Offset]) & 0xC0) == 0x80)
-			{
-				++Offset;
-			}
-			++Count;
 		}
-		return Offset;
+		++Count;
 	}
+	return Offset;
+}
 
-	size_t CountCharacters(const std::string& InText)
-	{
-		return static_cast<size_t>(std::count_if(InText.begin(), InText.end(), [](const char InByte) { return (static_cast<unsigned char>(InByte) & 0xC0) != 0x80; }));
-	}
+size_t CountCharacters(const std::string& InText)
+{
+	return static_cast<size_t>(std::count_if(InText.begin(), InText.end(), [](const char InByte)
+		{ return (static_cast<unsigned char>(InByte) & 0xC0) != 0x80; }));
+}
 
-	std::string CutWithEllipsis(const std::string& InText, const size_t InCharacters)
+std::string CutWithEllipsis(const std::string& InText, const size_t InCharacters)
+{
+	if (CountCharacters(InText) <= InCharacters)
 	{
-		if (CountCharacters(InText) <= InCharacters)
-		{
-			return InText;
-		}
-		return InText.substr(0, ByteOffsetOfCharacter(InText, InCharacters)) + "...";
+		return InText;
 	}
+	return InText.substr(0, ByteOffsetOfCharacter(InText, InCharacters)) + "...";
+}
 }
 
 namespace game::view::cocos
@@ -76,7 +77,8 @@ namespace
 	bool HasIconMarkup(const std::string& InText)
 	{
 		const TArray<model::TextRun> Runs = model::SplitIconMarkup(InText);
-		return std::any_of(Runs.begin(), Runs.end(), [](const model::TextRun& InRun) { return InRun.bIcon; });
+		return std::any_of(Runs.begin(), Runs.end(), [](const model::TextRun& InRun)
+			{ return InRun.bIcon; });
 	}
 
 	const viewmodel::WidgetColors& Palette()
@@ -241,12 +243,11 @@ bool LayoutWidget::init(const viewmodel::WidgetDef& InDef)
 	if (Def.bScreen)
 	{
 		OnScreenLayoutChanged(this, [this](const model::ScreenLayout& InLayout)
-		{
+			{
 			const model::RectF Visible = InLayout.GetVisibleRect();
 			FixedOverride = cocos2d::Size(Visible.Size.X, Visible.Size.Y);
 			setPosition(Visible.Origin.X + Visible.Size.X / 2.0f, Visible.Origin.Y + Visible.Size.Y / 2.0f);
-			Arrange();
-		});
+			Arrange(); });
 	}
 	return true;
 }
@@ -283,60 +284,60 @@ void LayoutWidget::BuildPart(const viewmodel::WidgetChildDef& InDef)
 	NewPart.Def = InDef;
 	switch (InDef.Part)
 	{
-		case viewmodel::WidgetPart::Label:
+	case viewmodel::WidgetPart::Label:
+	{
+		const std::string Text = !InDef.TextKey.empty() ? GameContext::Get<StringsManager>().GetString(InDef.TextKey) : InDef.Text;
+		NewPart.FullText = Text;
+		NewPart.Sub = HasIconMarkup(Text) ? CreateRichRow(InDef, Text) : nullptr;
+		if (NewPart.Sub)
 		{
-			const std::string Text = !InDef.TextKey.empty() ? GameContext::Get<StringsManager>().GetString(InDef.TextKey) : InDef.Text;
-			NewPart.FullText = Text;
-			NewPart.Sub = HasIconMarkup(Text) ? CreateRichRow(InDef, Text) : nullptr;
-			if (NewPart.Sub)
-			{
-				NewPart.Node = NewPart.Sub;
-				break;
-			}
-			NewPart.TextLabel = widgets::CreateLabel(InDef.MaxChars > 0 ? CutWithEllipsis(Text, static_cast<size_t>(InDef.MaxChars)) : Text, InDef.FontSize, TextColorOf(InDef.TextColor), InDef.bDecorative);
-			NewPart.Node = NewPart.TextLabel;
+			NewPart.Node = NewPart.Sub;
 			break;
 		}
-		case viewmodel::WidgetPart::Icon:
-			NewPart.Picture = InDef.Frame.empty() ? cocos2d::Sprite::create() : widgets::CreateFrameSprite(InDef.Frame);
-			if (InDef.bTiled && NewPart.Picture && NewPart.Picture->getSpriteFrame())
-			{
-				NewPart.TileFrame = NewPart.Picture->getSpriteFrame();
-				NewPart.Picture = nullptr;
-				NewPart.Node = cocos2d::Node::create();
-				break;
-			}
-			if (NewPart.Picture && InDef.IconCrop > 0.0f)
-			{
-				const cocos2d::Rect Source = NewPart.Picture->getTextureRect();
-				const float Crop = InDef.IconCrop;
-				NewPart.Picture->setTextureRect(cocos2d::Rect(Source.origin.x + Crop, Source.origin.y + Crop, Source.size.width - 2 * Crop, Source.size.height - 2 * Crop), NewPart.Picture->isTextureRectRotated(), cocos2d::Size(Source.size.width - 2 * Crop, Source.size.height - 2 * Crop));
-			}
-			NewPart.Node = NewPart.Picture ? static_cast<cocos2d::Node*>(NewPart.Picture) : cocos2d::Node::create();
-			break;
-		case viewmodel::WidgetPart::Image:
+		NewPart.TextLabel = widgets::CreateLabel(InDef.MaxChars > 0 ? CutWithEllipsis(Text, static_cast<size_t>(InDef.MaxChars)) : Text, InDef.FontSize, TextColorOf(InDef.TextColor), InDef.bDecorative);
+		NewPart.Node = NewPart.TextLabel;
+		break;
+	}
+	case viewmodel::WidgetPart::Icon:
+		NewPart.Picture = InDef.Frame.empty() ? cocos2d::Sprite::create() : widgets::CreateFrameSprite(InDef.Frame);
+		if (InDef.bTiled && NewPart.Picture && NewPart.Picture->getSpriteFrame())
 		{
-			auto& Resources = GameContext::Get<ResourceManager>();
-			const FPersistentString Path = Resources.ResolvePath(Resources.FindId(InDef.Image, model::ResourceKind::Image), model::ResourceKind::Image);
-			NewPart.Picture = Path.IsValid() ? cocos2d::Sprite::create(std::string(Path.View())) : nullptr;
-			NewPart.Node = NewPart.Picture ? static_cast<cocos2d::Node*>(NewPart.Picture) : cocos2d::Node::create();
-			break;
-		}
-		case viewmodel::WidgetPart::Rect:
-		case viewmodel::WidgetPart::Ring:
-		case viewmodel::WidgetPart::Bar:
-		case viewmodel::WidgetPart::Glyph:
-			NewPart.Meter = model::BarMeter(InDef.AnimTime, InDef.TrailDelay, InDef.AnimEase);
-			NewPart.Drawing = cocos2d::DrawNode::create();
-			NewPart.Node = NewPart.Drawing;
-			break;
-		case viewmodel::WidgetPart::Widget:
-			NewPart.Sub = Create(InDef.Widget);
-			NewPart.Node = NewPart.Sub ? static_cast<cocos2d::Node*>(NewPart.Sub) : cocos2d::Node::create();
-			break;
-		default:
+			NewPart.TileFrame = NewPart.Picture->getSpriteFrame();
+			NewPart.Picture = nullptr;
 			NewPart.Node = cocos2d::Node::create();
 			break;
+		}
+		if (NewPart.Picture && InDef.IconCrop > 0.0f)
+		{
+			const cocos2d::Rect Source = NewPart.Picture->getTextureRect();
+			const float Crop = InDef.IconCrop;
+			NewPart.Picture->setTextureRect(cocos2d::Rect(Source.origin.x + Crop, Source.origin.y + Crop, Source.size.width - 2 * Crop, Source.size.height - 2 * Crop), NewPart.Picture->isTextureRectRotated(), cocos2d::Size(Source.size.width - 2 * Crop, Source.size.height - 2 * Crop));
+		}
+		NewPart.Node = NewPart.Picture ? static_cast<cocos2d::Node*>(NewPart.Picture) : cocos2d::Node::create();
+		break;
+	case viewmodel::WidgetPart::Image:
+	{
+		auto& Resources = GameContext::Get<ResourceManager>();
+		const FPersistentString Path = Resources.ResolvePath(Resources.FindId(InDef.Image, model::ResourceKind::Image), model::ResourceKind::Image);
+		NewPart.Picture = Path.IsValid() ? cocos2d::Sprite::create(std::string(Path.View())) : nullptr;
+		NewPart.Node = NewPart.Picture ? static_cast<cocos2d::Node*>(NewPart.Picture) : cocos2d::Node::create();
+		break;
+	}
+	case viewmodel::WidgetPart::Rect:
+	case viewmodel::WidgetPart::Ring:
+	case viewmodel::WidgetPart::Bar:
+	case viewmodel::WidgetPart::Glyph:
+		NewPart.Meter = model::BarMeter(InDef.AnimTime, InDef.TrailDelay, InDef.AnimEase);
+		NewPart.Drawing = cocos2d::DrawNode::create();
+		NewPart.Node = NewPart.Drawing;
+		break;
+	case viewmodel::WidgetPart::Widget:
+		NewPart.Sub = Create(InDef.Widget);
+		NewPart.Node = NewPart.Sub ? static_cast<cocos2d::Node*>(NewPart.Sub) : cocos2d::Node::create();
+		break;
+	default:
+		NewPart.Node = cocos2d::Node::create();
+		break;
 	}
 	if (NewPart.Sub)
 	{
@@ -490,7 +491,8 @@ void LayoutWidget::SetClickHandler(const ClickAction& InAction)
 		SetPressed(bHit);
 		return IsShownInScene() && IsInsideTouch(InTouch);
 	};
-	Listener->onTouchCancelled = [this](cocos2d::Touch*, cocos2d::Event*) { SetPressed(false); };
+	Listener->onTouchCancelled = [this](cocos2d::Touch*, cocos2d::Event*)
+	{ SetPressed(false); };
 	Listener->onTouchEnded = [this](cocos2d::Touch* const InTouch, cocos2d::Event*)
 	{
 		SetPressed(false);
@@ -596,7 +598,8 @@ bool LayoutWidget::IsHoverable() const
 	{
 		return true;
 	}
-	return std::any_of(Parts.begin(), Parts.end(), [](const Part& InPart) { return InPart.Def.HoverFill.IsSet() || InPart.Def.HoverBorder.IsSet() || InPart.Def.HoverOpacity >= 0.0f; });
+	return std::any_of(Parts.begin(), Parts.end(), [](const Part& InPart)
+		{ return InPart.Def.HoverFill.IsSet() || InPart.Def.HoverBorder.IsSet() || InPart.Def.HoverOpacity >= 0.0f; });
 }
 
 void LayoutWidget::SetHovered(const bool bInHovered)
@@ -670,7 +673,8 @@ void LayoutWidget::onExit()
 
 LayoutWidget::Part* LayoutWidget::FindEntry(const std::string_view InChild)
 {
-	const auto Found = std::find_if(Parts.begin(), Parts.end(), [InChild](const Part& InPart) { return InPart.Def.Id == InChild; });
+	const auto Found = std::find_if(Parts.begin(), Parts.end(), [InChild](const Part& InPart)
+		{ return InPart.Def.Id == InChild; });
 	return Found == Parts.end() ? nullptr : &*Found;
 }
 
@@ -944,7 +948,9 @@ void LayoutWidget::RemoveAppendedNodes()
 		Current->removeFromParent();
 	}
 	Appended.clear();
-	Parts.Erase(std::remove_if(Parts.begin(), Parts.end(), [](const Part& InPart) { return InPart.bAppended; }), Parts.end());
+	Parts.Erase(std::remove_if(Parts.begin(), Parts.end(), [](const Part& InPart)
+					{ return InPart.bAppended; }),
+		Parts.end());
 	Relayout();
 }
 
@@ -1190,21 +1196,21 @@ void LayoutWidget::DrawGlyph(Part& InOutPart)
 	};
 	switch (InOutPart.Def.Glyph)
 	{
-		case viewmodel::WidgetGlyph::ChevronLeft:
-		case viewmodel::WidgetGlyph::ChevronRight:
-		{
-			const float Side = InOutPart.Def.Glyph == viewmodel::WidgetGlyph::ChevronLeft ? -1.0f : 1.0f;
-			Line(cocos2d::Vec2(-Side * Half, Half * ChevronHeightRatio), cocos2d::Vec2(Side * Half, 0.0f));
-			Line(cocos2d::Vec2(Side * Half, 0.0f), cocos2d::Vec2(-Side * Half, -Half * ChevronHeightRatio));
-			break;
-		}
-		case viewmodel::WidgetGlyph::Plus:
-			Line(cocos2d::Vec2(0.0f, -Half), cocos2d::Vec2(0.0f, Half));
-			Line(cocos2d::Vec2(-Half, 0.0f), cocos2d::Vec2(Half, 0.0f));
-			break;
-		case viewmodel::WidgetGlyph::Minus:
-			Line(cocos2d::Vec2(-Half, 0.0f), cocos2d::Vec2(Half, 0.0f));
-			break;
+	case viewmodel::WidgetGlyph::ChevronLeft:
+	case viewmodel::WidgetGlyph::ChevronRight:
+	{
+		const float Side = InOutPart.Def.Glyph == viewmodel::WidgetGlyph::ChevronLeft ? -1.0f : 1.0f;
+		Line(cocos2d::Vec2(-Side * Half, Half * ChevronHeightRatio), cocos2d::Vec2(Side * Half, 0.0f));
+		Line(cocos2d::Vec2(Side * Half, 0.0f), cocos2d::Vec2(-Side * Half, -Half * ChevronHeightRatio));
+		break;
+	}
+	case viewmodel::WidgetGlyph::Plus:
+		Line(cocos2d::Vec2(0.0f, -Half), cocos2d::Vec2(0.0f, Half));
+		Line(cocos2d::Vec2(-Half, 0.0f), cocos2d::Vec2(Half, 0.0f));
+		break;
+	case viewmodel::WidgetGlyph::Minus:
+		Line(cocos2d::Vec2(-Half, 0.0f), cocos2d::Vec2(Half, 0.0f));
+		break;
 	}
 }
 
@@ -1287,7 +1293,8 @@ void LayoutWidget::SetSliderHandler(const ValueAction& InAction)
 		}
 		return bDraggingSlider;
 	};
-	Listener->onTouchMoved = [this](cocos2d::Touch* const InTouch, cocos2d::Event*) { DragSlider(InTouch); };
+	Listener->onTouchMoved = [this](cocos2d::Touch* const InTouch, cocos2d::Event*)
+	{ DragSlider(InTouch); };
 	Listener->onTouchEnded = [this](cocos2d::Touch* const InTouch, cocos2d::Event*)
 	{
 		DragSlider(InTouch);
@@ -1316,7 +1323,8 @@ void LayoutWidget::visit(cocos2d::Renderer* const InRenderer, const cocos2d::Mat
 	InRenderer->addCommand(&ClipBegin);
 	Node::visit(InRenderer, InParentTransform, InParentFlags);
 	ClipEnd.init(_globalZOrder);
-	ClipEnd.func = []() { glDisable(GL_SCISSOR_TEST); };
+	ClipEnd.func = []()
+	{ glDisable(GL_SCISSOR_TEST); };
 	InRenderer->addCommand(&ClipEnd);
 }
 
@@ -1374,18 +1382,18 @@ void LayoutWidget::Resize(Part& InOutPart, const cocos2d::Size& InSize)
 	{
 		switch (InOutPart.Def.Part)
 		{
-			case viewmodel::WidgetPart::Ring:
-				DrawRing(InOutPart);
-				break;
-			case viewmodel::WidgetPart::Bar:
-				DrawBar(InOutPart);
-				break;
-			case viewmodel::WidgetPart::Glyph:
-				DrawGlyph(InOutPart);
-				break;
-			default:
-				DrawRect(InOutPart);
-				break;
+		case viewmodel::WidgetPart::Ring:
+			DrawRing(InOutPart);
+			break;
+		case viewmodel::WidgetPart::Bar:
+			DrawBar(InOutPart);
+			break;
+		case viewmodel::WidgetPart::Glyph:
+			DrawGlyph(InOutPart);
+			break;
+		default:
+			DrawRect(InOutPart);
+			break;
 		}
 	}
 	else if (InOutPart.Def.Part == viewmodel::WidgetPart::Image)

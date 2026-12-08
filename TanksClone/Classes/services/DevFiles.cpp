@@ -3,9 +3,9 @@
 #include <filesystem>
 #include <fstream>
 
-#include "cocos2d.h"
-
+#include "core/GameContext.h"
 #include "model/editor/EditorLibrary.h"
+#include "ports/IFileSource.h"
 
 namespace game::dev_files
 {
@@ -27,7 +27,7 @@ bool Write(const std::string_view InRoot, const std::string_view InPath, const s
 	{
 		return false;
 	}
-	const std::string Running = cocos2d::FileUtils::getInstance()->fullPathForFilename(std::string(InPath));
+	const std::string Running = GameContext::Get().GetFileSource().Locate(std::string(InPath));
 	std::error_code Error;
 	if (!Running.empty() && !std::filesystem::equivalent(Running, Source, Error))
 	{

@@ -12,7 +12,7 @@
 #include "model/base/Log.h"
 #include "services/ConfigRefs.h"
 #include "services/DepthLook.h"
-#include "services/SpriteLight.h"
+#include "view/cocos/fx/SpriteLight.h"
 #include "game/ResourceManifest.h"
 #include "ui/Widgets.h"
 #include "templates/TContainers.h"

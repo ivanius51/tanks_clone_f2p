@@ -2,7 +2,6 @@
 
 #include <string>
 
-#include "cocos2d.h"
 
 #include "core/ConfigReader.h"
 #include "core/GameConstants.h"

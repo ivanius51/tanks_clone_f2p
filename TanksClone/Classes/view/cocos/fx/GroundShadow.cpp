@@ -9,7 +9,7 @@
 #include "view/cocos/fx/TankTilt.h"
 #include "model/render/ShadowShape.h"
 #include "services/DepthLook.h"
-#include "services/SpriteLight.h"
+#include "view/cocos/fx/SpriteLight.h"
 
 namespace game::view::cocos
 {
@@ -46,9 +46,7 @@ void GroundShadow::Attach(cocos2d::Sprite& InCaster, const model::DepthCaster In
 	const float GroundScale = std::max(InCaster.getScaleX(), MinNodeScale);
 	Refresh(*Shadow, InKind, GroundScale);
 	Shadow->schedule([Shadow, InKind, GroundScale](float)
-	{
-		Refresh(*Shadow, InKind, GroundScale);
-	}, RefreshKey);
+		{ Refresh(*Shadow, InKind, GroundScale); }, RefreshKey);
 }
 
 cocos2d::Sprite* GroundShadow::Find(const cocos2d::Node& InCaster)

@@ -1,8 +1,6 @@
 #include "services/InputManager.h"
 
 
-#include "cocos2d.h"
-
 #include "core/BuildInfo.h"
 #include "core/ConfigReader.h"
 #include "core/GameContext.h"
@@ -33,15 +31,15 @@ namespace
 InputManager::InputManager()
 	: Contexts(Bindings, model::InputContext::Menu)
 {
-	Contexts.SetSink([this](const model::InputEvent& InEvent) { Dispatch(InEvent); });
+	Contexts.SetSink([this](const model::InputEvent& InEvent)
+		{ Dispatch(InEvent); });
 	GameContext::Get().GetInputSource().SetButtonHandler([this](const model::ButtonEvent& InEvent)
-	{
+		{
 		if (InEvent.bPressed)
 		{
 			LastDevice = InEvent.Button.Device;
 		}
-		Contexts.OnButton(InEvent.Button, InEvent.bPressed);
-	});
+		Contexts.OnButton(InEvent.Button, InEvent.bPressed); });
 }
 
 void InputManager::ReleaseAll()

@@ -35,6 +35,11 @@ std::optional<std::string> CocosFileSource::Read(const std::string& InPath) cons
 	return std::string(reinterpret_cast<const char*>(Bytes.getBytes()), static_cast<std::size_t>(Bytes.getSize()));
 }
 
+std::string CocosFileSource::Locate(const std::string& InPath) const
+{
+	return cocos2d::FileUtils::getInstance()->fullPathForFilename(InPath);
+}
+
 TArray<std::string> CocosFileSource::List(const std::string& InFolder) const
 {
 	auto* const Files = cocos2d::FileUtils::getInstance();

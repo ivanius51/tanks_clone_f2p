@@ -13,7 +13,7 @@
 #include "core/ResourceIds.h"
 #include "services/DepthLook.h"
 #include "services/ResourceManager.h"
-#include "services/SpriteLight.h"
+#include "view/cocos/fx/SpriteLight.h"
 #include "ui/RenderOrder.h"
 
 namespace game::view::cocos
@@ -108,7 +108,9 @@ void BattleLightLayer::UpdateTrails(const float InWorldTimeScale, TArray<FSource
 		}
 		Found->bSeen = true;
 		Found->Trail.Add(InObject->GetPosition(), Settings.TrailTiles * TileSize, TileSize * 2.0f); });
-	Trails.Erase(std::remove_if(Trails.begin(), Trails.end(), [](const FTrail& InEntry) { return !InEntry.bSeen; }), Trails.end());
+	Trails.Erase(std::remove_if(Trails.begin(), Trails.end(), [](const FTrail& InEntry)
+					 { return !InEntry.bSeen; }),
+		Trails.end());
 
 	TrailDraw->clear();
 	const float Boost = InWorldTimeScale < 1.0f ? Settings.TrailSlowBoost : 1.0f;

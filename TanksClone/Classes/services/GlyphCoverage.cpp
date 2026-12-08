@@ -3,25 +3,49 @@
 #include "model/base/Log.h"
 #include "templates/TContainers.h"
 
-#include "cocos2d.h"
 #include "ft2build.h"
 #include FT_FREETYPE_H
 
 #include "core/GameContext.h"
 #include "core/ResourceIds.h"
 #include "model/base/ResourceId.h"
+#include "ports/IFileSource.h"
 #include "services/ResourceManager.h"
 #include "services/StringsManager.h"
 
 namespace game
 {
 
+namespace
+{
+	/** The letter InText starts with and the bytes it takes; a broken byte stands for itself. */
+	char32_t DecodeUtf8(const std::string_view InText, size_t& OutLength)
+	{
+		const unsigned char First = static_cast<unsigned char>(InText.front());
+		const size_t Length = First >= 0xF0 ? 4 : First >= 0xE0 ? 3
+											  : First >= 0xC0	? 2
+																: 1;
+		OutLength = 1;
+		if (Length == 1 || Length > InText.size())
+		{
+			return First;
+		}
+		char32_t Letter = First & (0x7F >> Length);
+		for (size_t Index = 1; Index < Length; ++Index)
+		{
+			Letter = (Letter << 6) | (static_cast<unsigned char>(InText[Index]) & 0x3F);
+		}
+		OutLength = Length;
+		return Letter;
+	}
+}
+
 TArray<std::string> GlyphCoverage::FindMissing(const std::string_view InLanguageId, const std::string_view InFontId)
 {
 	TArray<std::string> Missing;
 	const FPersistentString Path = GameContext::Get<ResourceManager>().ResolvePath(model::ResourceId(InFontId), model::ResourceKind::Font);
-	const cocos2d::Data FontData = Path.IsEmpty() ? cocos2d::Data() : cocos2d::FileUtils::getInstance()->getDataFromFile(std::string(Path.View()));
-	if (FontData.isNull())
+	const std::string FontData = Path.IsEmpty() ? std::string() : GameContext::Get().GetFileSource().Read(std::string(Path.View())).value_or(std::string());
+	if (FontData.empty())
 	{
 		return Missing;
 	}
@@ -33,21 +57,20 @@ TArray<std::string> GlyphCoverage::FindMissing(const std::string_view InLanguage
 		return Missing;
 	}
 	// The face reads straight from the loaded bytes, which outlive it.
-	if (FT_New_Memory_Face(Library, FontData.getBytes(), static_cast<FT_Long>(FontData.getSize()), 0, &Face) == 0)
+	if (FT_New_Memory_Face(Library, reinterpret_cast<const FT_Byte*>(FontData.data()), static_cast<FT_Long>(FontData.size()), 0, &Face) == 0)
 	{
 		TSet<char32_t> Seen;
 		for (const std::string& Text : GameContext::Get<StringsManager>().GetAllTexts(InLanguageId))
 		{
-			std::u32string Letters;
-			cocos2d::StringUtils::UTF8ToUTF32(Text, Letters);
-			for (const char32_t Letter : Letters)
+			for (size_t Start = 0; Start < Text.size();)
 			{
+				size_t Length = 0;
+				const char32_t Letter = DecodeUtf8(std::string_view(Text).substr(Start), Length);
 				if (Letter > U' ' && Seen.Insert(Letter) && FT_Get_Char_Index(Face, static_cast<FT_ULong>(Letter)) == 0)
 				{
-					std::string Utf8;
-					cocos2d::StringUtils::UTF32ToUTF8(std::u32string(1, Letter), Utf8);
-					Missing.PushBack(Utf8);
+					Missing.PushBack(Text.substr(Start, Length));
 				}
+				Start += Length;
 			}
 		}
 		FT_Done_Face(Face);

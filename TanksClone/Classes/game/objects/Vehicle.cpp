@@ -18,7 +18,7 @@
 #include "services/ConfigRefs.h"
 #include "services/DepthLook.h"
 #include "game/objects/Wall.h"
-#include "services/SpriteLight.h"
+#include "view/cocos/fx/SpriteLight.h"
 #include "services/DisplaySettings.h"
 #include "services/GroundManager.h"
 #include "services/ProfileManager.h"
@@ -475,7 +475,7 @@ float Vehicle::FindFoeAhead() const
 	const auto Ahead = GetDirection();
 	float Nearest = 0.0f;
 	GameContext::Get<ObjectsFactory>().ForEachObject<Vehicle>([&](Vehicle& InOther)
-	{
+		{
 		if (&InOther == this || InOther.IsDestroying() || !InOther.IsInWorld()
 			|| InOther.GetTeam() == GetTeam() || InOther.GetTeam() == ETeam::Neutral)
 		{
@@ -486,8 +486,7 @@ float Vehicle::FindFoeAhead() const
 		if (Along > 0.0f && std::fabs(Offset.Cross(Ahead)) <= TileSize && (Nearest <= 0.0f || Along < Nearest))
 		{
 			Nearest = Along;
-		} 
-	});
+		} });
 	return Nearest;
 }
 
