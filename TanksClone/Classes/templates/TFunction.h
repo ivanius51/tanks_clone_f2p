@@ -8,8 +8,9 @@
 #include <utility>
 
 
-constexpr std::size_t DefaultFunctionInlineSize = 64;
-constexpr std::size_t UiCallbackInlineSize = 128;
+// Counted in pointers: captures are mostly pointers and handles, so they grow with the platform (64/128 bytes on 32-bit).
+constexpr std::size_t DefaultFunctionInlineSize = 16 * sizeof(void*);
+constexpr std::size_t UiCallbackInlineSize = 32 * sizeof(void*);
 
 template <typename TSignature, std::size_t InlineSize = DefaultFunctionInlineSize>
 class TFunction;

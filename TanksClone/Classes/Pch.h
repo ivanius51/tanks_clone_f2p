@@ -26,6 +26,8 @@
 #include <utility>
 #include <vector>
 
+#include "templates/TTemplateHelper.h"
+
 #include "cocos2d.h"
 #include "2d/CCFontAtlas.h"
 #include "2d/CCFontAtlasCache.h"

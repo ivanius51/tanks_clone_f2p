@@ -137,7 +137,51 @@ namespace
 		return Result + Line.data();
 	}
 
-	// StackWalk64 needs its own copy of the context: it updates the registers while it walks (32-bit build).
+#if defined(_M_X64)
+	constexpr DWORD StackMachine = IMAGE_FILE_MACHINE_AMD64;
+	DWORD64 InstructionPointer(const CONTEXT& InContext)
+	{
+		return InContext.Rip;
+	}
+	DWORD64 FramePointer(const CONTEXT& InContext)
+	{
+		return InContext.Rbp;
+	}
+	DWORD64 StackPointer(const CONTEXT& InContext)
+	{
+		return InContext.Rsp;
+	}
+#elif defined(_M_ARM64)
+	constexpr DWORD StackMachine = IMAGE_FILE_MACHINE_ARM64;
+	DWORD64 InstructionPointer(const CONTEXT& InContext)
+	{
+		return InContext.Pc;
+	}
+	DWORD64 FramePointer(const CONTEXT& InContext)
+	{
+		return InContext.Fp;
+	}
+	DWORD64 StackPointer(const CONTEXT& InContext)
+	{
+		return InContext.Sp;
+	}
+#else
+	constexpr DWORD StackMachine = IMAGE_FILE_MACHINE_I386;
+	DWORD64 InstructionPointer(const CONTEXT& InContext)
+	{
+		return InContext.Eip;
+	}
+	DWORD64 FramePointer(const CONTEXT& InContext)
+	{
+		return InContext.Ebp;
+	}
+	DWORD64 StackPointer(const CONTEXT& InContext)
+	{
+		return InContext.Esp;
+	}
+#endif
+
+	// StackWalk64 needs its own copy of the context: it updates the registers while it walks.
 	std::string DescribeStack(const CONTEXT& InContext, const int InSkipFrames = 0)
 	{
 		const HANDLE Process = GetCurrentProcess();
@@ -145,15 +189,15 @@ namespace
 
 		CONTEXT Context = InContext;
 		STACKFRAME64 Frame = {};
-		Frame.AddrPC.Offset = Context.Eip;
-		Frame.AddrFrame.Offset = Context.Ebp;
-		Frame.AddrStack.Offset = Context.Esp;
+		Frame.AddrPC.Offset = InstructionPointer(Context);
+		Frame.AddrFrame.Offset = FramePointer(Context);
+		Frame.AddrStack.Offset = StackPointer(Context);
 		Frame.AddrPC.Mode = Frame.AddrFrame.Mode = Frame.AddrStack.Mode = AddrModeFlat;
 
 		std::string Result;
 		for (int Index = 0; Index < MaxFrames; ++Index)
 		{
-			if (!StackWalk64(IMAGE_FILE_MACHINE_I386, Process, GetCurrentThread(), &Frame, &Context, nullptr,
+			if (!StackWalk64(StackMachine, Process, GetCurrentThread(), &Frame, &Context, nullptr,
 					SymFunctionTableAccess64, SymGetModuleBase64, nullptr)
 				|| Frame.AddrPC.Offset == 0)
 			{
@@ -232,7 +276,7 @@ namespace
 		RtlCaptureContext(&Context);
 		EXCEPTION_RECORD Record = {};
 		Record.ExceptionCode = STATUS_FATAL_APP_EXIT;
-		Record.ExceptionAddress = reinterpret_cast<PVOID>(Context.Eip);
+		Record.ExceptionAddress = reinterpret_cast<PVOID>(static_cast<ULONG_PTR>(InstructionPointer(Context)));
 		EXCEPTION_POINTERS Pointers = { &Record, &Context };
 		ReportAndExit(InReason, &Pointers);
 	}
