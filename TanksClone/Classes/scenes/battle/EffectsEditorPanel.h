@@ -12,7 +12,7 @@ namespace game::view::cocos
 class LayoutWidget;
 
 /**
- * The effects editor (debug builds): picks an effect of configs/views/effects.json, replays it in the middle of the map
+ * The effects editor (debug builds): picks an effect of configs/looks/effects.json, replays it in the middle of the map
  * and moves its numbers with sliders. Save writes the file back into the source tree; the running game reads it again
  * only after a restart. It shows the numbers the effect already has; a new key is added in the file.
  */

@@ -4,7 +4,7 @@
 
 namespace game::model
 {
-/** The kinds of object the light is applied to; each has its own profile (configs/views/depth_look.json, "lit_classes"). */
+/** The kinds of object the light is applied to; each has its own profile (configs/looks/depth_look.json, "lit_classes"). */
 enum class LitClass
 {
 	Tank,

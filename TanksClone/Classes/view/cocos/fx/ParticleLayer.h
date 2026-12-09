@@ -10,7 +10,7 @@ namespace game::view::cocos
 {
 /**
  * Draws the particles of a battle: debris and sparks of hits and blasts, scorch marks, and the weather of the level's
- * tileset falling from above (configs/views/weather.json). Marks lie under the tanks, everything else flies over them.
+ * tileset falling from above (configs/looks/weather.json). Marks lie under the tanks, everything else flies over them.
  */
 class ParticleLayer : public cocos2d::Node
 {

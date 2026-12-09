@@ -147,7 +147,7 @@ Finished work moved out of ROADMAP.md (2026-11-24). History, not needed at sessi
 
 ## Fake 3D rework: done steps 1-20 (2026-11-28..29)
 
-Goal was one camera, one light and heights for every fake-3D effect. Model (`model/ViewCamera`, `SceneLight`, `DepthHeights`, `DepthLookSettings`, `configs/views/depth_look.json`) and the `services/DepthLook` manager (revision counter instead of a delegate) are done with unit tests; defaults reproduce the old look (tank squash 0.78, wall shadow 14/28 px, wall side 32 px per 64 px tile).
+Goal was one camera, one light and heights for every fake-3D effect. Model (`model/ViewCamera`, `SceneLight`, `DepthHeights`, `DepthLookSettings`, `configs/looks/depth_look.json`) and the `services/DepthLook` manager (revision counter instead of a delegate) are done with unit tests; defaults reproduce the old look (tank squash 0.78, wall shadow 14/28 px, wall side 32 px per 64 px tile).
 
 - Steps 7-12 (consumers): `TankTilt` takes squash, hull side and turret lift from the camera and heights (in tiles, same on every texture set); turret and hull shadows fall away from the light by their heights with the light's color and opacity (`tilt.*`, `tank_shadow` keys removed); `DepthLookSettings::ApplyToWalls` sets the merged walls' shadow vector (any direction; CPU, cached and GPU) and side face; wall edge light follows the light (`u_edge`, `edge_dark` 0.15); `game/GroundShadow` for bullets, bonuses, wrecks, base and the flying turret (`"shadow_caster"` in object config). Showcase crash fixed (GameObject retains its node and updates only while the node is running).
 - Step 13: `game/ShadowLayer`: one render texture for all dynamic casters, composited once (`shadow_layer_scale`).

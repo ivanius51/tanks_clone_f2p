@@ -63,7 +63,7 @@ struct WreckSettings
 	float TurretStaySeconds = 2.0f;
 };
 
-/** Numbers and colours of TankLook, from configs/views/tank_look.json. */
+/** Numbers and colours of TankLook, from configs/looks/tank_look.json. */
 struct TankLookSettings
 {
 	cocos2d::Vec2 LampOffset{ 0.5f, 0.3f };

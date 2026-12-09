@@ -136,7 +136,7 @@ Today: 8-tile palette, mouse drawing, enemy counter, saving, testing; writes onl
 
 ## 🔧 Fake 3D rework: open items (steps 1-20 done, see archive)
 
-One camera, one light and heights drive every fake-3D effect (`model/ViewCamera`, `SceneLight`, `DepthHeights`, `configs/views/depth_look.json`, manager `services/DepthLook`).
+One camera, one light and heights drive every fake-3D effect (`model/ViewCamera`, `SceneLight`, `DepthHeights`, `configs/looks/depth_look.json`, manager `services/DepthLook`).
 
 - ⬜ `SetLevelLight` is not called by the level loader (per-level light: night, noon, sunset).
 - ⬜ Shadow layer softness is not applied yet; flash facing term (normal maps) not done.

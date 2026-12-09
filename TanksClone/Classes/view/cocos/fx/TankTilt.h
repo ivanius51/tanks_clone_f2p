@@ -9,7 +9,7 @@
 namespace game::view::cocos
 {
 
-/** What the tilted tank adds to the shared camera and light ("tilt" in configs/views/tank_look.json): the color of the hull side. */
+/** What the tilted tank adds to the shared camera and light ("tilt" in configs/looks/tank_look.json): the color of the hull side. */
 struct TankTiltSettings
 {
 	bool bEnabled = true;

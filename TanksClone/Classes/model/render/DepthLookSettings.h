@@ -14,7 +14,7 @@
 namespace game::model
 {
 /**
- * Everything the fake 3D look is drawn from (configs/views/depth_look.json): the camera, the light, the heights and
+ * Everything the fake 3D look is drawn from (configs/looks/depth_look.json): the camera, the light, the heights and
  * the per-quality options. A level may override the light.
  */
 class DepthLookSettings

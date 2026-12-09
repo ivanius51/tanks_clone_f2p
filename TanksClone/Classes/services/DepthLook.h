@@ -13,7 +13,7 @@ namespace game
 struct ArtStyleDef;
 
 /**
- * The one place the fake 3D look is read from: camera, light, heights and quality options (configs/views/depth_look.json),
+ * The one place the fake 3D look is read from: camera, light, heights and quality options (configs/looks/depth_look.json),
  * the level's own light, and the art-style switches. Every change bumps the revision, so the tilt, the shadows and the
  * wall bakers can tell when to redraw.
  */

@@ -7,7 +7,7 @@
 
 namespace game::model
 {
-/** Tunables of the camera shake ("shake" in configs/views/tank_look.json). */
+/** Tunables of the camera shake ("shake" in configs/looks/tank_look.json). */
 struct ScreenShakeSettings
 {
 	float MaxPixels = 6.0f;

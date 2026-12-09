@@ -12,7 +12,7 @@ namespace game
 class Vehicle;
 namespace model
 {
-class IConfigNode;
+	class IConfigNode;
 }
 
 /** An effect a state replays on its tank every Interval seconds, hitting the tank from Shot (a direction; zero for none). */
@@ -35,7 +35,7 @@ struct TankState
 };
 
 /**
- * Vehicle looks written in data (configs/views/tank_states.json): named states and the damage stages that pick one by health
+ * Vehicle looks written in data (configs/looks/tank_states.json): named states and the damage stages that pick one by health
  * share. A state node may name another with "state" and then override its fields. The debug galleries and the menu
  * garage show tanks through Apply, so a look is made once and used in both.
  */

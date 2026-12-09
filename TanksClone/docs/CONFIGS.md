@@ -28,13 +28,13 @@ An id is the path without `.json` (`objects/spawnables/walls/brick`).
 | `progression/` | upgrades, achievements | `UpgradeManager`, `AchievementManager` |
 | `ai/` | enemy profiles, bot settings and presets, utility tables | `AiSettingsLoader`, tools/tune_*.py |
 | `levels/` (also) | background variant weights | level builder |
-| `views/` | looks and effects: effects, tank_look, tank_wreck, level_wreck, buff_looks, render_layers | `Effects`, `TankLook`, view code |
+| `looks/` | looks and effects: effects, tank_look, tank_wreck, level_wreck, buff_looks, render_layers | `Effects`, `TankLook`, view code |
 | `ui/`, `input/`, `strings/`, `editor/` | layout, key bindings, texts; editor palette, light/effect editor, AI catalog, `editor/dev` (dev_resources_root, upgrade icon picker) (descriptions of utility inputs) | `UiStyle`, `InputManager`, `StringsManager`, `EditorScene` |
 | `audio/`, `platform/` | music lists, display and window defaults | `MusicManager`, `DisplaySettings` |
 | `test/` | fixtures and galleries used by tests only | tests |
 
 Rules:
-- One file = one concern. An object file holds its schema (`object_type`, `node_type`, `texture_path`, `zorder`) and a `look` id; numbers go to `balance/`, frames, colours and effects to `views/`.
+- One file = one concern. An object file holds its schema (`object_type`, `node_type`, `texture_path`, `zorder`) and a `look` id; numbers go to `balance/`, frames, colours and effects to `looks/`.
 - A file that is not an enemy never sits under the enemy scan folder (`spawned/` is not spawnable).
 - Documentation lives here and in `docs/`, not in README files next to the configs.
 
@@ -51,15 +51,15 @@ Rules:
 
 | Subject | Schema / list | Balance (numbers) | Look |
 |---|---|---|---|
-| Walls and props (brick, stone, wood, base, crate, fuel_barrel, level_wreck, tank_wreck) | `objects/spawnables/...`: `object_type`, `node_type`, `texture_path`, `tileset_frame`, `zorder`, `scale`, `destroyable`, `cells`, `base`, plus `look` and `balance` ids | `balance/objects/<name>`: `cell_health`, `drop_table`, `blast_*`, `lifetime_seconds` | `views/objects/<name>`: `hit_effect`, `debris_*`, `edge_bleed_opacity`, `break_blast`, `color` |
-| Tanks, projectiles, weapons, pickups, level_mine | `objects/...`: schema (`object_type`, `texture_path`, `atlas`, `layer`, collision, `scale`, `ai`, `abilities`, `weapons`, `bullet`, `bonus_type`, `buff`) plus `look` and `balance` ids | `balance/objects/<tanks|projectiles|weapons|pickups|props>/<name>`: health, damage, armor, speed, turn times, reload, score, coins, drop_table, ranges, chips, amounts | `views/objects/<same>/<name>`: effects, sounds, muzzle_flash, icon, move_animation |
-| Tank look | - | `balance/tank_corpse`: `corpse_health`, `overkill_share` | `views/tank_look` (lamp, cracks, smoke, wreck colours and pieces) |
-| Side hits | - | `balance/buffs` (side_hit_slow, side_hit_stop) | `views/buff_looks`: `side_hit_stop` `effect`, `effect_interval` (sparks while stopped) |
+| Walls and props (brick, stone, wood, base, crate, fuel_barrel, level_wreck, tank_wreck) | `objects/spawnables/...`: `object_type`, `node_type`, `texture_path`, `tileset_frame`, `zorder`, `scale`, `destroyable`, `cells`, `base`, plus `look` and `balance` ids | `balance/objects/<name>`: `cell_health`, `drop_table`, `blast_*`, `lifetime_seconds` | `looks/objects/<name>`: `hit_effect`, `debris_*`, `edge_bleed_opacity`, `break_blast`, `color` |
+| Tanks, projectiles, weapons, pickups, level_mine | `objects/...`: schema (`object_type`, `texture_path`, `atlas`, `layer`, collision, `scale`, `ai`, `abilities`, `weapons`, `bullet`, `bonus_type`, `buff`) plus `look` and `balance` ids | `balance/objects/<tanks|projectiles|weapons|pickups|props>/<name>`: health, damage, armor, speed, turn times, reload, score, coins, drop_table, ranges, chips, amounts | `looks/objects/<same>/<name>`: effects, sounds, muzzle_flash, icon, move_animation |
+| Tank look | - | `balance/tank_corpse`: `corpse_health`, `overkill_share` | `looks/tank_look` (lamp, cracks, smoke, wreck colours and pieces) |
+| Side hits | - | `balance/buffs` (side_hit_slow, side_hit_stop) | `looks/buff_looks`: `side_hit_stop` `effect`, `effect_interval` (sparks while stopped) |
 | Music | `audio/music`: track lists | `audio/music_rules`: fades, intense rules, volumes | - |
-| Upgrades | `progression/upgrades`: id, cost, modifiers, requires | same | `views/upgrade_tree`: per upgrade `branch`, `step`, `icon` |
-| Buffs | `balance/buffs`: id, duration, modifiers | same | `views/buff_looks`: per buff `icon`, `icon_color`, optional `effect` |
+| Upgrades | `progression/upgrades`: id, cost, modifiers, requires | same | `looks/upgrade_tree`: per upgrade `branch`, `step`, `icon` |
+| Buffs | `balance/buffs`: id, duration, modifiers | same | `looks/buff_looks`: per buff `icon`, `icon_color`, optional `effect` |
 
-Tank files: `move_animation` is `"vfx.<id>"` (like `sound_armor`: `"sfx.hit_armor"`); the definition (`frames`, `count`, `delay`) is that id in `views/effects`. Effect ids (`hit_effect`, `edge_effect`, `fade_effect`, `pickup_effect`) were already ids into `views/effects`.
+Tank files: `move_animation` is `"vfx.<id>"` (like `sound_armor`: `"sfx.hit_armor"`); the definition (`frames`, `count`, `delay`) is that id in `looks/effects`. Effect ids (`hit_effect`, `edge_effect`, `fade_effect`, `pickup_effect`) were already ids into `looks/effects`.
 
 `ConfigReader` merges the `look` and `balance` parts and an `extends` base object into every config it loads into an object's values (keys in the object file win). A missing upgrade tree node or buff look is logged. Loader and tick time budgets are in `platform/loading.json`; `resources.json` is only the index of the resource tables.
 

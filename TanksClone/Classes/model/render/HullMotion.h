@@ -7,7 +7,7 @@
 
 namespace game::model
 {
-/** Tunables of the tank body's motion ("motion" in configs/views/tank_look.json). Distances are in tiles. */
+/** Tunables of the tank body's motion ("motion" in configs/looks/tank_look.json). Distances are in tiles. */
 struct HullMotionSettings
 {
 	float RecoilTiles = 0.09f;

@@ -9,7 +9,7 @@
 
 namespace game::view::cocos
 {
-/** Tunables of bullet trails and moving lights ("trail" and "dynamic_light" in configs/views/depth_look.json). */
+/** Tunables of bullet trails and moving lights ("trail" and "dynamic_light" in configs/looks/depth_look.json). */
 struct BattleLightSettings
 {
 	float TrailTiles = 1.3f;
