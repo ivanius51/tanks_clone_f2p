@@ -13,6 +13,7 @@
 #include "cocos2d.h"
 
 #include "core/GameSession.h"
+#include "model/combat/LevelOutcome.h"
 #include "game/ai/PlayerBot.h"
 #include "game/level/EnemySpawner.h"
 #include "game/level/LevelLoader.h"
@@ -198,9 +199,7 @@ private:
 	int BakeTotal = 1;
 	TMap<char, TArray<model::Vec2f>> EnemySpawns;
 
-	bool bFinished = false;
-	std::string LoseReasonKey = "RESULT_TANK_LOST";
-	bool bWon = false;
+	model::LevelOutcome Outcome;
 	float Elapsed = 0.0f;
 	TUniquePtr<PlayerBot> Bot;
 	bool bTestRun = false;

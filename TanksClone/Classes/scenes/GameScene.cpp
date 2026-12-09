@@ -136,12 +136,12 @@ void GameScene::AddPauseButton(const std::string& InTitle, const TFunction<void(
 
 bool GameScene::IsFinished() const
 {
-	return bFinished;
+	return Outcome.IsFinished();
 }
 
 bool GameScene::WasWon() const
 {
-	return bWon;
+	return Outcome.WasWon();
 }
 
 float GameScene::GetElapsed() const
@@ -331,7 +331,7 @@ bool GameScene::init(const int InLevelIndex, const Origin InOrigin, const LevelD
 
 void GameScene::InitParts()
 {
-	Director.Init({ World, &Playfield, &Session, &Level, &Spawner, &Script, &bFinished, bTestRun, IsCustom() });
+	Director.Init({ World, &Playfield, &Session, &Level, &Spawner, &Script, Outcome.GetFinishedFlag(), bTestRun, IsCustom() });
 	LightPanel.Init(*this, Scenery);
 	PauseContext Menu;
 	Menu.Host = this;
@@ -410,7 +410,7 @@ void GameScene::FinishInit()
 
 	AddActionHandler(this, [this](const model::InputAction InAction)
 		{
-				if (bFinished)
+				if (Outcome.IsFinished())
 				{
 					if (InAction == model::InputAction::Pause || InAction == model::InputAction::UiBack)
 					{
@@ -557,7 +557,7 @@ void GameScene::onEnter()
 
 void GameScene::RunFrame(const float InDelta, const std::chrono::microseconds InBudget)
 {
-	if (InDelta <= 0.0f || bFinished)
+	if (InDelta <= 0.0f || Outcome.IsFinished())
 	{
 		GameContext::Get().Tick(InDelta * 1000.0f, InBudget);
 		GameContext::Get<CommandsManager>().ForceSend();
@@ -575,7 +575,7 @@ void GameScene::RunFrame(const float InDelta, const std::chrono::microseconds In
 	constexpr int MaxFramesPerPicture = 16;
 	GameContext::Get<PlayerInputController>().SetLocked(true);
 	PlaybackBacklog += InDelta;
-	for (int Count = 0; Count < MaxFramesPerPicture && !bFinished; ++Count)
+	for (int Count = 0; Count < MaxFramesPerPicture && !Outcome.IsFinished(); ++Count)
 	{
 		const model::ReplayFrame* const Frame = Replay->PeekFrame();
 		if (!Frame)
@@ -583,7 +583,7 @@ void GameScene::RunFrame(const float InDelta, const std::chrono::microseconds In
 			// A recording that stops mid-level (left or crashed) ends here.
 			if (!bTestRun)
 			{
-				Finish(bWon, 0.0f);
+				Finish(Outcome.WasWon(), 0.0f);
 			}
 			break;
 		}
@@ -616,12 +616,12 @@ void GameScene::AdvanceGame(const float InDelta, const std::chrono::microseconds
 		Replay->RecordDueEvents(GameContext::Get<model::Scheduler>().GetLastRunCount());
 	}
 	GameContext::Get<CommandsManager>().ForceSend();
-	if (bFinished)
+	if (Outcome.IsFinished())
 	{
 		return;
 	}
 	Simulate(InDelta);
-	if (Replay->IsCheckStep() && !bFinished)
+	if (Replay->IsCheckStep() && !Outcome.IsFinished())
 	{
 		Replay->Check(ComputeStateHash());
 	}
@@ -751,7 +751,7 @@ bool GameScene::BuildStep()
 		{
 			Wall->SetOnKilledCallback([this](GameObjectState&)
 				{
-							LoseReasonKey = "RESULT_BASE_LOST";
+							Outcome.SetLoseReason("RESULT_BASE_LOST");
 							Finish(false, ResultDelayLose); });
 		}
 		break;
@@ -953,7 +953,7 @@ void GameScene::update(const float InDelta)
 {
 	// A frame with no time passing (the test runner steps by hand and leaves the engine's own frames at time scale 0) must not run the game: enemy rolls would draw random numbers per drawn frame and make runs differ.
 	// A recorded or replayed level is stepped by the clock driver instead.
-	if (bFinished || InDelta <= 0.0f || Replay)
+	if (Outcome.IsFinished() || InDelta <= 0.0f || Replay)
 	{
 		return;
 	}
@@ -1093,12 +1093,10 @@ void GameScene::OnPlayerKilled()
 
 void GameScene::Finish(const bool bInWon, const float InDelay)
 {
-	if (bFinished)
+	if (!Outcome.Finish(bInWon))
 	{
 		return;
 	}
-	bFinished = true;
-	bWon = bInWon;
 	if (Replay)
 	{
 		Ghosts.Store(Replay.Get());
@@ -1136,7 +1134,7 @@ void GameScene::ShowResult(const bool bInWon)
 	Result.bPlayerHurt = bPlayerHurt;
 	Result.CampaignId = Campaign.Id;
 	Result.CampaignPosition = Campaign.Position;
-	Result.LoseReasonKey = LoseReasonKey;
+	Result.LoseReasonKey = Outcome.GetLoseReason();
 	Result.Restart = [this]()
 	{ Restart(); };
 	Result.Leave = [this]()
@@ -1154,7 +1152,7 @@ void GameScene::SkipResultDelay()
 	if (getActionByTag(ResultActionTag))
 	{
 		stopActionByTag(ResultActionTag);
-		ShowResult(bWon);
+		ShowResult(Outcome.WasWon());
 	}
 }
 
