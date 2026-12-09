@@ -131,7 +131,7 @@ void DecorLayer::Build(const model::DecorSettings& InSettings, const TArray<mode
 			const float Weights[4] = { 0.5f, 0.3f, 0.18f, 0.1f };
 			for (int Step = 0; Step < 4; ++Step)
 			{
-				Silhouette(true, Item.ContactWidth, bBaked ? Ground.Squash : Ground.ContactHeight * 1.1f * Ground.Squash, 0.0f, SpriteHeight * Ground.Squash * (0.06f - 0.035f * static_cast<float>(Step)), Ground.Contact * Item.ContactScale * Weights[Step], 1, 0.0f);
+				Silhouette(true, Item.ContactWidth, (bBaked ? Ground.Squash : Ground.ContactHeight * 1.1f * Ground.Squash) * Item.ContactSquash, 0.0f, SpriteHeight * Ground.Squash * (0.06f + Item.ContactLift - 0.035f * static_cast<float>(Step)), Ground.Contact * Item.ContactScale * Weights[Step], 1, 0.0f);
 			}
 		}
 		if (!bDecal && bBig && Item.Bed > 0.0f)

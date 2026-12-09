@@ -80,6 +80,8 @@
 					"cast_shift": 0.06,
 					"contact_scale": 1.8,
 					"contact_width": 1.1,
+					"contact_squash": 2.2,
+					"contact_lift": 0.06,
 					"sink": 0.03
 				},
 				{
@@ -94,6 +96,8 @@
 					"cast_shift": 0.03,
 					"contact_scale": 1.8,
 					"contact_width": 1.2,
+					"contact_squash": 1.8,
+					"contact_lift": 0.1,
 					"bed": 0.3
 				},
 				{
@@ -274,6 +278,8 @@
 					"cast_shift": 0.06,
 					"contact_scale": 1.8,
 					"contact_width": 1.1,
+					"contact_squash": 2.2,
+					"contact_lift": 0.06,
 					"sink": 0.03
 				},
 				{
@@ -288,6 +294,8 @@
 					"cast_shift": 0.03,
 					"contact_scale": 1.8,
 					"contact_width": 1.2,
+					"contact_squash": 1.8,
+					"contact_lift": 0.1,
 					"bed": 0.3
 				},
 				{
@@ -551,6 +559,8 @@
 					"cast_shift": 0.06,
 					"contact_scale": 1.8,
 					"contact_width": 1.1,
+					"contact_squash": 2.2,
+					"contact_lift": 0.06,
 					"sink": 0.03
 				},
 				{
@@ -565,6 +575,8 @@
 					"cast_shift": 0.03,
 					"contact_scale": 1.8,
 					"contact_width": 1.2,
+					"contact_squash": 1.8,
+					"contact_lift": 0.1,
 					"bed": 0.3
 				},
 				{
@@ -648,6 +660,8 @@
 					"cast_shift": 0.06,
 					"contact_scale": 1.8,
 					"contact_width": 1.1,
+					"contact_squash": 2.2,
+					"contact_lift": 0.06,
 					"sink": 0.03
 				},
 				{
@@ -662,6 +676,8 @@
 					"cast_shift": 0.03,
 					"contact_scale": 1.8,
 					"contact_width": 1.2,
+					"contact_squash": 1.8,
+					"contact_lift": 0.1,
 					"bed": 0.3
 				},
 				{
@@ -822,6 +838,8 @@
 					"cast_shift": 0.06,
 					"contact_scale": 1.8,
 					"contact_width": 1.1,
+					"contact_squash": 2.2,
+					"contact_lift": 0.06,
 					"sink": 0.03
 				},
 				{
@@ -836,6 +854,8 @@
 					"cast_shift": 0.03,
 					"contact_scale": 1.8,
 					"contact_width": 1.2,
+					"contact_squash": 1.8,
+					"contact_lift": 0.1,
 					"bed": 0.3
 				},
 				{
@@ -919,6 +939,8 @@
 					"cast_shift": 0.06,
 					"contact_scale": 1.8,
 					"contact_width": 1.1,
+					"contact_squash": 2.2,
+					"contact_lift": 0.06,
 					"sink": 0.03
 				},
 				{
@@ -933,6 +955,8 @@
 					"cast_shift": 0.03,
 					"contact_scale": 1.8,
 					"contact_width": 1.2,
+					"contact_squash": 1.8,
+					"contact_lift": 0.1,
 					"bed": 0.3
 				},
 				{
@@ -1084,6 +1108,8 @@
 					"cast_shift": 0.06,
 					"contact_scale": 1.8,
 					"contact_width": 1.1,
+					"contact_squash": 2.2,
+					"contact_lift": 0.06,
 					"sink": 0.03
 				},
 				{
@@ -1098,6 +1124,8 @@
 					"cast_shift": 0.03,
 					"contact_scale": 1.8,
 					"contact_width": 1.2,
+					"contact_squash": 1.8,
+					"contact_lift": 0.1,
 					"bed": 0.3
 				},
 				{
@@ -1181,6 +1209,8 @@
 					"cast_shift": 0.06,
 					"contact_scale": 1.8,
 					"contact_width": 1.1,
+					"contact_squash": 2.2,
+					"contact_lift": 0.06,
 					"sink": 0.03
 				},
 				{
@@ -1195,6 +1225,8 @@
 					"cast_shift": 0.03,
 					"contact_scale": 1.8,
 					"contact_width": 1.2,
+					"contact_squash": 1.8,
+					"contact_lift": 0.1,
 					"bed": 0.3
 				},
 				{

@@ -42,8 +42,8 @@ SMALL_SCALE = 0.45  # sizes in the tables are for the tile-baked look; the world
 
 
 CONTACT = {"field": 0.45, "dirt": 0.45, "city": 0.45, "desert": 0.42, "snow": 0.5}  # opacity of the contact shadow: lighter on sand and snow
-LOG_SHADOW = {"cast_squash": 0.9, "cast_shift": 0.06, "contact_scale": 1.8, "contact_width": 1.1, "sink": 0.03}
-PILE_SHADOW = {"cast_squash": 0.3, "cast_shift": 0.03, "contact_scale": 1.8, "contact_width": 1.2, "bed": 0.3}
+LOG_SHADOW = {"cast_squash": 0.9, "cast_shift": 0.06, "contact_scale": 1.8, "contact_width": 1.1, "contact_squash": 2.2, "contact_lift": 0.06, "sink": 0.03}
+PILE_SHADOW = {"cast_squash": 0.3, "cast_shift": 0.03, "contact_scale": 1.8, "contact_width": 1.2, "contact_squash": 1.8, "contact_lift": 0.1, "bed": 0.3}
 AIRY_SHADOW = {"contact_scale": 0.5, "cast_scale": 0.9, "bed": 0.2, "shadow_color": [110, 84, 58]}
 SHADOW_COLOR = {"snow": [62, 76, 104], "desert": [100, 74, 48]}  # cool slate on snow, muted taupe on sand; dark brown elsewhere
 

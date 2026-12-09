@@ -33,6 +33,8 @@ struct DecorItemDef
 	float CastScale = 1.0f;  // its cast shadow opacity, times the tileset's
 	float ContactScale = 1.0f; // its contact shadow opacity, times the tileset's
 	float ContactWidth = 1.04f; // width of its contact shadow, in widths of the object
+	float ContactSquash = 1.0f; // taller contact shadow for shapes that lie diagonally or have gaps (logs, piles)
+	float ContactLift = 0.0f;   // raises it into the object, as a share of its height
 	float Bed = 0.0f;        // opacity of a wide, very soft dark bed right under the foot (airy piles of twigs)
 	float Sink = 0.0f;       // how far the object sinks into the ground, as a share of its height
 	std::uint8_t ShadowColor[3]{ 0, 0, 0 }; // own shadow colour when bShadowColor
