@@ -107,8 +107,8 @@ def render(frame, tileset, grounding, item, ground_image):
               grounding.get("contact", 0.45) * item.get("contact_scale", 1.0) * weight * 1.4)
     if item.get("bed", 0) > 0:
         ellipse = np.zeros((64, 64), np.uint8)
-        cv2.ellipse(ellipse, (32, 32), (31, 31), 0, 0, 360, 255, -1)
-        ellipse = cv2.GaussianBlur(ellipse, (0, 0), 9)
+        cv2.ellipse(ellipse, (32, 32), (20, 20), 0, 0, 360, 255, -1)
+        ellipse = cv2.GaussianBlur(ellipse, (0, 0), 6)
         bed_width = w * scale * 1.15
         mat = np.array([[bed_width / 64, 0, foot[0] - bed_width / 2], [0, bed_width * 0.3 / 64, foot[1] - bed_width * 0.3 / 2 - bed_width * 0.03]], dtype=np.float64)
         blend(canvas, cv2.warpAffine(ellipse, mat, size, borderValue=0), color, item["bed"])
