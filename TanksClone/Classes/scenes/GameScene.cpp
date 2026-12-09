@@ -90,7 +90,6 @@ namespace
 	}
 
 	constexpr float ResultDelayWin = 15.0f; // time left to pick up the bonuses still on the map
-	constexpr int ResultActionTag = 0x7e5;
 	constexpr float ResultDelayLose = 1.4f;
 	constexpr float CullMarginTiles = 2.0f;
 
@@ -561,6 +560,7 @@ void GameScene::RunFrame(const float InDelta, const std::chrono::microseconds In
 	{
 		GameContext::Get().Tick(InDelta * 1000.0f, InBudget);
 		GameContext::Get<CommandsManager>().ForceSend();
+		TickResult(InDelta);
 		return;
 	}
 	if (!IsPlayback())
@@ -953,7 +953,15 @@ void GameScene::update(const float InDelta)
 {
 	// A frame with no time passing (the test runner steps by hand and leaves the engine's own frames at time scale 0) must not run the game: enemy rolls would draw random numbers per drawn frame and make runs differ.
 	// A recorded or replayed level is stepped by the clock driver instead.
-	if (Outcome.IsFinished() || InDelta <= 0.0f || Replay)
+	if (Outcome.IsFinished())
+	{
+		if (!Replay)
+		{
+			TickResult(InDelta);
+		}
+		return;
+	}
+	if (InDelta <= 0.0f || Replay)
 	{
 		return;
 	}
@@ -1105,13 +1113,7 @@ void GameScene::Finish(const bool bInWon, const float InDelay)
 		return;
 	}
 
-	cocos2d::Action* const Delayed = cocos2d::Sequence::create(
-		cocos2d::DelayTime::create(InDelay),
-		cocos2d::CallFunc::create([this, bInWon]()
-			{ ShowResult(bInWon); }),
-		nullptr);
-	Delayed->setTag(ResultActionTag);
-	runAction(Delayed);
+	Outcome.StartResultTimer(InDelay);
 }
 
 void GameScene::ShowResult(const bool bInWon)
@@ -1139,11 +1141,18 @@ void GameScene::ShowResult(const bool bInWon)
 	ShowLevelResult(Result, bInWon);
 }
 
+void GameScene::TickResult(const float InDelta)
+{
+	if (Outcome.UpdateResultTimer(InDelta))
+	{
+		ShowResult(Outcome.WasWon());
+	}
+}
+
 void GameScene::SkipResultDelay()
 {
-	if (getActionByTag(ResultActionTag))
+	if (Outcome.SkipResultTimer())
 	{
-		stopActionByTag(ResultActionTag);
 		ShowResult(Outcome.WasWon());
 	}
 }

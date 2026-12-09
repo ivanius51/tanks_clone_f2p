@@ -144,7 +144,7 @@ float GroundShadow::UpdateTilt(cocos2d::Sprite& InCaster, const model::DepthCast
 		return 1.0f;
 	}
 	const float Squash = Settings.GetCamera().GetSquash();
-	const bool bBox = InKind == model::DepthCaster::Crate || InKind == model::DepthCaster::Base;
+	const bool bBox = InKind == model::DepthCaster::Crate || InKind == model::DepthCaster::Base || InKind == model::DepthCaster::Building;
 	cocos2d::Mat4 Tilt = TankTilt::MakeSquash(InCaster.getContentSize(), InCaster.getRotation(), Squash);
 	if (bBox)
 	{

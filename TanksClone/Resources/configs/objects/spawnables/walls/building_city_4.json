@@ -3,7 +3,7 @@
 	"node_type": "Sprite",
 	"texture_path": "textures/buildings/city_4_walls.png",
 	"tileset_frame": false,
-	"shadow_caster": "base",
+	"shadow_caster": "building",
 	"layer": "walls",
 	"size_tiles": 4.0,
 	"destroyable": true,

@@ -7,8 +7,8 @@ namespace game::model
 namespace
 {
 	constexpr float DefaultWall = 0.8f;
-	constexpr std::array<float, DepthCasterCount> DefaultCasters{ 0.12f, 0.16f, 0.1f, 0.2f, 0.05f, 0.8f, 0.06f, 0.35f };
-	constexpr std::array<std::string_view, DepthCasterCount> CasterKeys{ "hull", "turret", "wreck", "bullet", "bonus", "base", "mine", "crate" };
+	constexpr std::array<float, DepthCasterCount> DefaultCasters{ 0.12f, 0.16f, 0.1f, 0.2f, 0.05f, 0.8f, 0.06f, 0.35f, 1.4f };
+	constexpr std::array<std::string_view, DepthCasterCount> CasterKeys{ "hull", "turret", "wreck", "bullet", "bonus", "base", "mine", "crate", "building" };
 }
 
 DepthHeights::DepthHeights()
