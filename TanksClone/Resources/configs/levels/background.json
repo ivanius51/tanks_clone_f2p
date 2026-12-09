@@ -1,5 +1,6 @@
 {
 	"ground_variant_weights": [55, 25, 15, 5],
+	"rotating_variants": { "dirt": 16 },
 	"tileset_variant_weights": {
 		"snow": [10, 9, 8, 8, 7, 7, 6, 6, 5, 5, 5, 4, 4, 3, 2, 1],
 		"city": [10, 9, 8, 8, 7, 7, 6, 6, 5, 5, 5, 4, 4, 3, 2, 1],
