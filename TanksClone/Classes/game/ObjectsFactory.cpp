@@ -66,41 +66,9 @@ void ObjectsFactory::ResolveMoveAnimation(model::JsonValue::Object& InOutValues)
 
 model::JsonValue::Object ObjectsFactory::ReadValues(const std::string_view InConfigId) const
 {
-	const ConfigReader& Reader = GameContext::Get<ConfigReader>();
-	const model::JsonValue& Config = Reader.GetObjectData(InConfigId).Values;
+	// The look, balance and extends parts are already merged in by ConfigReader.
+	const model::JsonValue& Config = GameContext::Get<ConfigReader>().GetObjectData(InConfigId).Values;
 	model::JsonValue::Object Result = Config.IsObject() ? Config.GetMembers() : model::JsonValue::Object();
-	for (const char* const PartKey : { "look", "balance" })
-	{
-		const model::JsonValue* const Part = Result.Find(PartKey);
-		if (!Part || !Part->IsString())
-		{
-			continue;
-		}
-		const FPersistentString PartPath = config_refs::ResolveName(Part->AsString());
-		for (const auto& Entry : Reader.GetObjectData(PartPath).Values.GetMembers())
-		{
-			if (!Result.Find(Entry.Key.View()))
-			{
-				Result.InsertOrAssign(Entry.Key, Entry.Value);
-			}
-		}
-	}
-	// "extends": another object config this one copies; its own keys win.
-	const model::JsonValue* const Base = Result.Find("extends");
-	if (Base && Base->IsString())
-	{
-		const FPersistentString BasePath = config_refs::ResolveName(Base->AsString());
-		if (BasePath.View() != InConfigId)
-		{
-			for (const auto& Entry : ReadValues(BasePath.View()))
-			{
-				if (!Result.Find(Entry.Key.View()))
-				{
-					Result.InsertOrAssign(Entry.Key, Entry.Value);
-				}
-			}
-		}
-	}
 	ResolveMoveAnimation(Result);
 	return Result;
 }

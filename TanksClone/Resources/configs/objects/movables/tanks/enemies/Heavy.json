@@ -1,31 +1,21 @@
 {
 	"object_type": "Vehicle",
-	"hit_effect": "hit_armor",
 	"node_type": "Sprite",
 	"type": "Tank",
 	"team": "Enemy",
 	"name": "ENEMY_HEAVY",
 	"enemy_type": "Heavy",
-	"score": 250,
-	"coins": 25,
-	"drop_table": "rich",
 	"texture_path": "enemy_heavy",
 	"atlas": "atlas.enemy_heavy",
 	"layer": "tanks",
-	"collision_width_tiles": 0.76562, "collision_height_tiles": 0.82031,
+	"collision_width_tiles": 0.76562,
+	"collision_height_tiles": 0.82031,
 	"scale": 1.75,
-
-	"muzzle_flash": { "width": 1.8, "light": { "radius": 1.3, "intensity": 1.2 } },
 	"ai": "Hunter",
-	"health": 14,
-	"damage": 4,
-	"armor": 1,
-	"speed": 70,
-	"turn_time": 0.49, "counter_turn_time": 0.16, "turn_ease": 2.0, "turn_anim_speed": 1.5,
-	"max_ammo": -1,
-	"reload_time": 1.4,
-	"sound_hit": "sfx.hit_wall", "sound_armor": "sfx.hit_armor", "sound_explode": "sfx.enemy_explode",
-	"abilities": [ { "type": "Shoot" }, { "type": "Buff", "buff": "armor_up", "cooldown": 14 } ],
-
-	"move_animation": "vfx.enemy_heavy_default"
+	"abilities": [
+		{"type": "Shoot"},
+		{"type": "Buff", "buff": "armor_up", "cooldown": 14}
+	],
+	"look": "cfg.look.tank_heavy",
+	"balance": "cfg.balance.tank_heavy"
 }

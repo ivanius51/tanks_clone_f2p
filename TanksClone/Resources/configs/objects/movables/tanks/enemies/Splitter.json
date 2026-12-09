@@ -1,32 +1,21 @@
 {
 	"object_type": "Vehicle",
-	"hit_effect": "hit_armor",
 	"node_type": "Sprite",
 	"type": "Tank",
 	"team": "Enemy",
 	"name": "ENEMY_SPLITTER",
 	"enemy_type": "Medium",
-	"score": 100,
-	"coins": 8,
-	"drop_table": "common",
-	"split_into": "cfg.spawned.splitter_small", "split_count": 2, "split_spacing_tiles": 0.6,
+	"split_into": "cfg.spawned.splitter_small",
 	"texture_path": "enemy_splitter",
 	"atlas": "atlas.enemy_splitter",
 	"layer": "tanks",
-	"collision_width_tiles": 0.65625, "collision_height_tiles": 0.76562,
+	"collision_width_tiles": 0.65625,
+	"collision_height_tiles": 0.76562,
 	"scale": 1.75,
-
-	"muzzle_flash": { "width": 1.8 },
 	"ai": "Hunter",
-	"health": 8,
-	"damage": 2,
-	"armor": 0,
-	"speed": 95,
-	"turn_time": 0.26, "counter_turn_time": 0.09, "turn_ease": 2.0, "turn_anim_speed": 1.5,
-	"max_ammo": -1,
-	"reload_time": 1.2,
-	"sound_hit": "sfx.hit_wall", "sound_armor": "sfx.hit_armor", "sound_explode": "sfx.enemy_explode",
-	"abilities": [ { "type": "Shoot" } ],
-
-	"move_animation": "vfx.enemy_splitter_default"
+	"abilities": [
+		{"type": "Shoot"}
+	],
+	"look": "cfg.look.tank_splitter",
+	"balance": "cfg.balance.tank_splitter"
 }

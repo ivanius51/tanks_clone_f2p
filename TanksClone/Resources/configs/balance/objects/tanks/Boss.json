@@ -1,0 +1,14 @@
+{
+	"score": 600,
+	"coins": 60,
+	"drop_table": "boss",
+	"health": 30,
+	"damage": 5,
+	"armor": 2,
+	"speed": 65,
+	"turn_time": 0.72,
+	"counter_turn_time": 0.25,
+	"turn_ease": 2.0,
+	"max_ammo": -1,
+	"reload_time": 0.9
+}

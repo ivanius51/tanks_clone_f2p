@@ -13,6 +13,7 @@
 #include "services/AudioManager.h"
 #include "services/InputManager.h"
 #include "services/ProfileManager.h"
+#include "services/ConfigRefs.h"
 #include "services/ResourceManager.h"
 #include "services/GlyphCoverage.h"
 #include "services/StringsManager.h"
@@ -27,6 +28,8 @@ namespace game
 void LoadGameData(const bool bInTestMode)
 {
 	GameContext::Get<ConfigReader>().ReadObjectConfigs(ConfigsFolder.ToString());
+	GameContext::Get<ConfigReader>().SetNameResolver([](const std::string_view InName)
+		{ return config_refs::ResolveName(InName); });
 	GameContext::Get<StringsManager>().Init();
 	GlyphCoverage::ReportAll();
 	GameContext::Get<BuffCatalog>().Init();

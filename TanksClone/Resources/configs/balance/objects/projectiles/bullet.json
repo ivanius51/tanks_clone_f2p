@@ -1,0 +1,10 @@
+{
+	"speed": 520,
+	"range_tiles": 10,
+	"damage": 2,
+	"bullet_health": 2,
+	"explosion_on_hit": false,
+	"chip_width": 64,
+	"chip_depth": 2,
+	"chip_damage": 2
+}

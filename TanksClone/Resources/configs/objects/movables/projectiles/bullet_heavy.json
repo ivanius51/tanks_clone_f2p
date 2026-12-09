@@ -1,18 +1,12 @@
 {
 	"object_type": "Bullet",
-	"blast_effect": "explosion_shell",
-	"edge_effect": "hit_edge", "fade_effect": "bullet_fizzle",
 	"node_type": "Sprite",
 	"shadow_caster": "bullet",
 	"texture_path": "bullet",
 	"layer": "bullets",
-	"collision_width_tiles": 0.28125, "collision_height_tiles": 0.375,
+	"collision_width_tiles": 0.28125,
+	"collision_height_tiles": 0.375,
 	"scale": 3.0,
-	"speed": 360,
-	"damage": 5, "bullet_health": 4,
-	"chip_width": 96,
-	"chip_depth": 4,
-	"chip_damage": 4,
-	"breaks_stone": true,
-	"explosion_on_hit": true
+	"look": "cfg.look.projectile_bullet_heavy",
+	"balance": "cfg.balance.projectile_bullet_heavy"
 }

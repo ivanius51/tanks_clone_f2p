@@ -1,0 +1,14 @@
+{
+	"score": 120,
+	"coins": 12,
+	"drop_table": "common",
+	"health": 4,
+	"damage": 2,
+	"armor": 0,
+	"speed": 150,
+	"turn_time": 0.26,
+	"counter_turn_time": 0.09,
+	"turn_ease": 2.0,
+	"max_ammo": -1,
+	"reload_time": 1.2
+}

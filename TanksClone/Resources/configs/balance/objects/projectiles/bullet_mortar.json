@@ -1,0 +1,8 @@
+{
+	"speed": 260,
+	"damage": 3,
+	"blast_radius_tiles": 1.2,
+	"chip_width": 64,
+	"chip_depth": 2,
+	"chip_damage": 2
+}

@@ -103,8 +103,73 @@ bool ConfigReader::LoadConfigText(const std::string& InText, const std::string& 
 	{
 		return false;
 	}
-	ConfigsData.InsertOrAssign(FPersistentString{ InId }, std::move(Config));
+	const FPersistentString Id{ InId };
+	ConfigsData.InsertOrAssign(Id, std::move(Config));
+	MergeParts(Id, 0);
 	return true;
+}
+
+void ConfigReader::SetNameResolver(NameResolver InResolver)
+{
+	Resolver = std::move(InResolver);
+	MergeAllParts();
+}
+
+void ConfigReader::MergeAllParts()
+{
+	TArray<FPersistentString> Ids;
+	for (const auto& Config : ConfigsData)
+	{
+		Ids.PushBack(Config.Key);
+	}
+	for (const FPersistentString Id : Ids)
+	{
+		MergeParts(Id, 0);
+	}
+}
+
+void ConfigReader::MergeParts(const FPersistentString InId, const int InDepth)
+{
+	constexpr int MaxDepth = 4;
+	ObjectConfig* const Config = ConfigsData.Find(InId.View());
+	if (!Resolver || !Config || !Config->Values.IsObject() || InDepth > MaxDepth)
+	{
+		return;
+	}
+	model::JsonValue::Object Members = Config->Values.GetMembers();
+	bool bChanged = false;
+	for (const char* const PartKey : { "look", "balance", "extends" })
+	{
+		const model::JsonValue* const Part = Members.Find(PartKey);
+		if (!Part || !Part->IsString())
+		{
+			continue;
+		}
+		const FPersistentString PartPath = Resolver(Part->AsString());
+		if (PartPath.IsEmpty() || PartPath == InId)
+		{
+			continue;
+		}
+		MergeParts(PartPath, InDepth + 1);
+		const ObjectConfig* const PartConfig = ConfigsData.Find(PartPath.View());
+		if (!PartConfig || !PartConfig->Values.IsObject())
+		{
+			continue;
+		}
+		for (const auto& Entry : PartConfig->Values.GetMembers())
+		{
+			if (!Members.Find(Entry.Key.View()))
+			{
+				Members.InsertOrAssign(Entry.Key, Entry.Value);
+				bChanged = true;
+			}
+		}
+	}
+	if (bChanged)
+	{
+		Config->Values = model::JsonValue(std::move(Members));
+		Config->Node = MakeHandle<JsonConfigNode>(Config->Values, std::string(InId.View()));
+	}
 }
 
 void ConfigReader::ReadObjectConfigs(const std::string& InFolderPath)
@@ -124,6 +189,7 @@ void ConfigReader::ReadObjectConfigs(const std::string& InFolderPath)
 	ReadPack(InFolderPath);
 	if (ConfigsData.Size() != Before)
 	{
+		MergeAllParts();
 		model::Log::Info("ConfigReader: %d configs in %d ms", static_cast<int>(ConfigsData.Size() - Before),
 			static_cast<int>(std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - Start).count()));
 	}

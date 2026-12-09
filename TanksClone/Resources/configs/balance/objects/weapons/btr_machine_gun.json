@@ -1,0 +1,6 @@
+{
+	"burst": 4,
+	"burst_interval": 0.09,
+	"reload_time": 1.5,
+	"damage": 1
+}

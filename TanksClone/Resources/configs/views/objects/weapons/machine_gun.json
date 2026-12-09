@@ -1,0 +1,5 @@
+{
+	"icon": "weapon_machine_gun",
+	"muzzle_flash": {"effect": "muzzle_mg", "width": 0.55, "length": 0.6, "speed": 1.8, "tint": [255, 250, 190]},
+	"sound": "sfx.player_shot"
+}

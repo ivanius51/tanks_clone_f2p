@@ -1,0 +1,5 @@
+{
+	"pickup_effect": "pickup_sparkle",
+	"blink_time": 3.0,
+	"blink_period": 0.15
+}

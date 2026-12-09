@@ -1,8 +1,6 @@
 {
-	"icon": "weapon_mine",
 	"bullet": "cfg.mine",
 	"drops_behind": true,
-	"reload_time": 2.0,
-	"damage": 6,
-	"muzzle_flash": { "effect": "mine_smoke", "flare": false }
+	"look": "cfg.look.weapon_mine",
+	"balance": "cfg.balance.weapon_mine"
 }

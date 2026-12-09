@@ -1,0 +1,9 @@
+{
+	"speed": 560,
+	"damage": 2,
+	"bullet_health": 2,
+	"chip_width": 48,
+	"chip_depth": 2,
+	"chip_damage": 2,
+	"bounces": 1
+}

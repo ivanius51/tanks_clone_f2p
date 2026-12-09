@@ -1,16 +1,12 @@
 {
 	"object_type": "Bullet",
-	"edge_effect": "hit_edge", "fade_effect": "bullet_fizzle",
 	"node_type": "Sprite",
 	"shadow_caster": "bullet",
 	"texture_path": "bullet",
 	"layer": "bullets",
-	"collision_width_tiles": 0.1875, "collision_height_tiles": 0.25,
+	"collision_width_tiles": 0.1875,
+	"collision_height_tiles": 0.25,
 	"scale": 2.0,
-	"speed": 560,
-	"damage": 2, "bullet_health": 2,
-	"chip_width": 48,
-	"chip_depth": 2,
-	"chip_damage": 2,
-	"bounces": 1
+	"look": "cfg.look.projectile_bullet_ricochet",
+	"balance": "cfg.balance.projectile_bullet_ricochet"
 }

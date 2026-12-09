@@ -1,0 +1,16 @@
+{
+	"score": 180,
+	"coins": 18,
+	"drop_table": "common",
+	"health": 6,
+	"damage": 2,
+	"armor": 0,
+	"frontal_shield": true,
+	"rear_damage_scale": 2.0,
+	"speed": 70,
+	"turn_time": 0.39,
+	"counter_turn_time": 0.14,
+	"turn_ease": 2.0,
+	"max_ammo": -1,
+	"reload_time": 1.8
+}

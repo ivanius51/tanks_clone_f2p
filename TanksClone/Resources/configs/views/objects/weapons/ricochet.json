@@ -1,0 +1,5 @@
+{
+	"icon": "weapon_ricochet",
+	"muzzle_flash": {"effect": "muzzle_ricochet", "width": 0.8, "tint": [170, 220, 255]},
+	"sound": "sfx.player_shot"
+}

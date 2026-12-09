@@ -1,16 +1,12 @@
 {
 	"object_type": "Bullet",
-	"blast_effect": "explosion_mine",
 	"node_type": "Sprite",
 	"shadow_caster": "mine",
 	"texture_path": "textures/props/mine.png",
 	"layer": "pickups",
-	"collision_width_tiles": 0.28125, "collision_height_tiles": 0.375,
+	"collision_width_tiles": 0.28125,
+	"collision_height_tiles": 0.375,
 	"scale": 0.55,
-	"speed": 0,
-	"damage": 6,
-	"chip_width": 96,
-	"chip_depth": 3,
-	"chip_damage": 3,
-	"explosion_on_hit": true
+	"look": "cfg.look.projectile_mine",
+	"balance": "cfg.balance.projectile_mine"
 }

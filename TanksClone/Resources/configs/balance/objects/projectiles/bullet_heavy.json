@@ -1,0 +1,10 @@
+{
+	"speed": 360,
+	"damage": 5,
+	"bullet_health": 4,
+	"chip_width": 96,
+	"chip_depth": 4,
+	"chip_damage": 4,
+	"breaks_stone": true,
+	"explosion_on_hit": true
+}

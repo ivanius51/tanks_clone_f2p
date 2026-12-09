@@ -1,5 +1,6 @@
 #pragma once
 
+#include <functional>
 #include <map>
 #include <string>
 #include <string_view>
@@ -44,8 +45,20 @@ public:
 	/** Reads the loose .json files of the folder, then whatever else the folder's pack holds (configs.pak of a shipping copy). */
 	void ReadObjectConfigs(const std::string& InFolderPath);
 
+	/** Turns a config name ("cfg.x") into its path; set once the resource table can be read. */
+	using NameResolver = std::function<FPersistentString(std::string_view)>;
+	/**
+	 * From now on every loaded config gets its "look", "balance" and "extends" parts merged in
+	 * (its own keys win), so every reader sees one object. Merges what is loaded already.
+	 */
+	void SetNameResolver(NameResolver InResolver);
+
 private:
 	void ReadPack(const std::string& InFolderPath);
+	void MergeAllParts();
+	void MergeParts(FPersistentString InId, int InDepth);
+
+	NameResolver Resolver;
 
 	TMap<FPersistentString, ObjectConfig> ConfigsData;
 };

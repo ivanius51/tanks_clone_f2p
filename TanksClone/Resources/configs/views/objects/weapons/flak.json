@@ -1,0 +1,5 @@
+{
+	"icon": "weapon_flak",
+	"muzzle_flash": {"effect": "muzzle_flak", "width": 0.7, "length": 0.7, "speed": 1.6},
+	"sound": "sfx.player_shot"
+}

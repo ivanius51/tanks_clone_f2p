@@ -1,32 +1,22 @@
 {
 	"object_type": "Vehicle",
-	"hit_effect": "hit_armor",
 	"node_type": "Sprite",
 	"type": "Tank",
 	"team": "Enemy",
 	"name": "ENEMY_BTR",
 	"enemy_type": "Light",
-	"score": 140,
-	"coins": 14,
-	"drop_table": "common",
 	"texture_path": "enemy_btr",
 	"atlas": "atlas.enemy_btr",
 	"layer": "tanks",
-	"collision_width_tiles": 0.60156, "collision_height_tiles": 0.82031,
+	"collision_width_tiles": 0.60156,
+	"collision_height_tiles": 0.82031,
 	"scale": 1.75,
-
 	"ai": "Wander",
-	"health": 5,
-	"damage": 1,
-	"armor": 0,
-	"speed": 190,
-	"movement": "wheels", "turn_radius_tiles": 0.75,
-	"turn_time": 0.91, "counter_turn_time": 0.3, "turn_ease": 1.5, "turn_anim_speed": 1.0,
-	"max_ammo": -1,
-	"reload_time": 1.5,
-	"weapons": [ "btr_machine_gun" ],
-	"sound_hit": "sfx.hit_wall", "sound_armor": "sfx.hit_armor", "sound_explode": "sfx.enemy_explode",
-	"abilities": [ { "type": "Shoot" } ],
-
-	"move_animation": "vfx.enemy_btr_default"
+	"movement": "wheels",
+	"weapons": ["btr_machine_gun"],
+	"abilities": [
+		{"type": "Shoot"}
+	],
+	"look": "cfg.look.tank_btr",
+	"balance": "cfg.balance.tank_btr"
 }

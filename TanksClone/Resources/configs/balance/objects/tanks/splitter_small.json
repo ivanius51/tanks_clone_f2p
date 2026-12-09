@@ -1,0 +1,13 @@
+{
+	"score": 40,
+	"coins": 4,
+	"health": 2,
+	"damage": 2,
+	"armor": 0,
+	"speed": 165,
+	"turn_time": 0.2,
+	"counter_turn_time": 0.09,
+	"turn_ease": 2.0,
+	"max_ammo": -1,
+	"reload_time": 1.2
+}

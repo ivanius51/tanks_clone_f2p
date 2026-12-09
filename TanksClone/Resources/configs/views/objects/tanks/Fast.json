@@ -1,0 +1,9 @@
+{
+	"hit_effect": "hit_armor",
+	"muzzle_flash": {"width": 0.8, "length": 0.8, "speed": 1.4},
+	"turn_anim_speed": 1.5,
+	"sound_hit": "sfx.hit_wall",
+	"sound_armor": "sfx.hit_armor",
+	"sound_explode": "sfx.enemy_explode",
+	"move_animation": "vfx.enemy_fast_default"
+}

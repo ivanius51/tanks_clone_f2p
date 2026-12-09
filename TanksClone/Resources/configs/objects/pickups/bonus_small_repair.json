@@ -1,15 +1,13 @@
 {
-	"pickup_effect": "pickup_sparkle",
 	"object_type": "Pickup",
 	"node_type": "Sprite",
 	"shadow_caster": "bonus",
 	"texture_path": "bonus_repair",
 	"layer": "pickups",
-	"collision_width_tiles": 0.45, "collision_height_tiles": 0.45,
+	"collision_width_tiles": 0.45,
+	"collision_height_tiles": 0.45,
 	"scale": 1.8,
 	"bonus_type": "Repair",
-	"amount": 3,
-	"lifetime": 12.0,
-	"blink_time": 3.0,
-	"blink_period": 0.15
+	"look": "cfg.look.pickup_bonus_small_repair",
+	"balance": "cfg.balance.pickup_bonus_small_repair"
 }

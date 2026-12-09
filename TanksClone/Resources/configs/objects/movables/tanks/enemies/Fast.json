@@ -1,31 +1,20 @@
 {
 	"object_type": "Vehicle",
-	"hit_effect": "hit_armor",
 	"node_type": "Sprite",
 	"type": "Tank",
 	"team": "Enemy",
 	"name": "ENEMY_FAST",
 	"enemy_type": "Light",
-	"score": 120,
-	"coins": 12,
-	"drop_table": "common",
 	"texture_path": "enemy_fast",
 	"atlas": "atlas.enemy_fast",
 	"layer": "tanks",
-	"collision_width_tiles": 0.60156, "collision_height_tiles": 0.73828,
+	"collision_width_tiles": 0.60156,
+	"collision_height_tiles": 0.73828,
 	"scale": 1.75,
-
-	"muzzle_flash": { "width": 0.8, "length": 0.8, "speed": 1.4 },
 	"ai": "Wander",
-	"health": 4,
-	"damage": 2,
-	"armor": 0,
-	"speed": 150,
-	"turn_time": 0.26, "counter_turn_time": 0.09, "turn_ease": 2.0, "turn_anim_speed": 1.5,
-	"max_ammo": -1,
-	"reload_time": 1.2,
-	"sound_hit": "sfx.hit_wall", "sound_armor": "sfx.hit_armor", "sound_explode": "sfx.enemy_explode",
-	"abilities": [ { "type": "Shoot" } ],
-
-	"move_animation": "vfx.enemy_fast_default"
+	"abilities": [
+		{"type": "Shoot"}
+	],
+	"look": "cfg.look.tank_fast",
+	"balance": "cfg.balance.tank_fast"
 }

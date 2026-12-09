@@ -1,30 +1,20 @@
 {
 	"object_type": "Vehicle",
-	"hit_effect": "hit_armor",
 	"node_type": "Sprite",
 	"type": "Tank",
 	"team": "Enemy",
 	"name": "ENEMY_BASIC",
 	"enemy_type": "Light",
-	"score": 100,
-	"coins": 10,
-	"drop_table": "common",
 	"texture_path": "enemy_basic",
 	"atlas": "atlas.enemy_basic",
 	"layer": "tanks",
-	"collision_width_tiles": 0.65625, "collision_height_tiles": 0.79297,
+	"collision_width_tiles": 0.65625,
+	"collision_height_tiles": 0.79297,
 	"scale": 1.75,
-
 	"ai": "Wander",
-	"health": 6,
-	"damage": 3,
-	"armor": 0,
-	"speed": 90,
-	"turn_time": 0.36, "counter_turn_time": 0.12, "turn_ease": 2.0, "turn_anim_speed": 1.5,
-	"max_ammo": -1,
-	"reload_time": 1.6,
-	"sound_hit": "sfx.hit_wall", "sound_armor": "sfx.hit_armor", "sound_explode": "sfx.enemy_explode",
-	"abilities": [ { "type": "Shoot" } ],
-
-	"move_animation": "vfx.enemy_basic_default"
+	"abilities": [
+		{"type": "Shoot"}
+	],
+	"look": "cfg.look.tank_basic",
+	"balance": "cfg.balance.tank_basic"
 }

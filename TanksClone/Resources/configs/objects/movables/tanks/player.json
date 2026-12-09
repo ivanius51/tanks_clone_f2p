@@ -1,26 +1,28 @@
 {
 	"object_type": "Vehicle",
-	"hit_effect": "hit_armor",
 	"node_type": "Sprite",
 	"type": "Tank",
 	"name": "PLAYER",
 	"team": "Player",
 	"texture_path": "player_tank",
 	"layer": "tanks",
-	"collision_width_tiles": 0.75, "collision_height_tiles": 0.90625,
+	"collision_width_tiles": 0.75,
+	"collision_height_tiles": 0.90625,
 	"scale": 2.0,
-
-	"health": 12,
-	"damage": 2,
-	"speed": 150,
-	"turn_time": 0.5, "counter_turn_time": 0.2, "turn_ease": 2.0, "turn_anim_speed": 1.5,
-	"corner_assist": 21,
-	"max_ammo": 20,
-	"armor": 0,
-	"reload_time": 0.45,
-	"weapons": [ "cannon", "machine_gun", { "id": "shotgun", "locked": true }, { "id": "heavy_cannon", "locked": true }, { "id": "ricochet", "locked": true }, { "id": "flak", "locked": true }, { "id": "mine", "locked": true } ],
-	"sound_hit": "sfx.hit_wall", "sound_armor": "sfx.hit_armor", "sound_explode": "sfx.player_explode",
-	"abilities": [ { "type": "Shoot" }, { "type": "Buff", "buff": "shield", "cooldown": 50, "locked": true }, { "type": "Buff", "buff": "slow_motion", "cooldown": 30, "button": "slow_motion", "locked": true } ],
-
-	"move_animation": "vfx.player_tank_default"
+	"weapons": [
+		"cannon",
+		"machine_gun",
+		{"id": "shotgun", "locked": true},
+		{"id": "heavy_cannon", "locked": true},
+		{"id": "ricochet", "locked": true},
+		{"id": "flak", "locked": true},
+		{"id": "mine", "locked": true}
+	],
+	"abilities": [
+		{"type": "Shoot"},
+		{"type": "Buff", "buff": "shield", "cooldown": 50, "locked": true},
+		{"type": "Buff", "buff": "slow_motion", "cooldown": 30, "button": "slow_motion", "locked": true}
+	],
+	"look": "cfg.look.tank_player",
+	"balance": "cfg.balance.tank_player"
 }

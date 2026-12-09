@@ -1,34 +1,20 @@
 {
 	"object_type": "Vehicle",
-	"hit_effect": "hit_armor",
 	"node_type": "Sprite",
 	"type": "Tank",
 	"team": "Enemy",
 	"name": "ENEMY_SHIELD_BEARER",
 	"enemy_type": "Medium",
-	"score": 180,
-	"coins": 18,
-	"drop_table": "common",
 	"texture_path": "enemy_shield_bearer",
 	"atlas": "atlas.enemy_shield_bearer",
 	"layer": "tanks",
-	"collision_width_tiles": 0.71094, "collision_height_tiles": 0.76562,
+	"collision_width_tiles": 0.71094,
+	"collision_height_tiles": 0.76562,
 	"scale": 1.75,
-
 	"ai": "Hunter",
-	"health": 6,
-	"damage": 2,
-	"armor": 0,
-	"frontal_shield": true,
-	"rear_damage_scale": 2.0,
-	"speed": 70,
-	"turn_time": 0.39, "counter_turn_time": 0.14, "turn_ease": 2.0, "turn_anim_speed": 1.5,
-	"max_ammo": -1,
-	"reload_time": 1.8,
-	"sound_hit": "sfx.hit_wall", "sound_armor": "sfx.hit_armor", "sound_explode": "sfx.enemy_explode",
 	"abilities": [
-		{ "type": "Shoot" }
+		{"type": "Shoot"}
 	],
-
-	"move_animation": "vfx.enemy_shield_bearer_default"
+	"look": "cfg.look.tank_shieldbearer",
+	"balance": "cfg.balance.tank_shieldbearer"
 }

@@ -52,6 +52,7 @@ Rules:
 | Subject | Schema / list | Balance (numbers) | Look |
 |---|---|---|---|
 | Walls and props (brick, stone, wood, base, crate, fuel_barrel, level_wreck, tank_wreck) | `objects/spawnables/...`: `object_type`, `node_type`, `texture_path`, `tileset_frame`, `zorder`, `scale`, `destroyable`, `cells`, `base`, plus `look` and `balance` ids | `balance/objects/<name>`: `cell_health`, `drop_table`, `blast_*`, `lifetime_seconds` | `views/objects/<name>`: `hit_effect`, `debris_*`, `edge_bleed_opacity`, `break_blast`, `color` |
+| Tanks, projectiles, weapons, pickups, level_mine | `objects/...`: schema (`object_type`, `texture_path`, `atlas`, `layer`, collision, `scale`, `ai`, `abilities`, `weapons`, `bullet`, `bonus_type`, `buff`) plus `look` and `balance` ids | `balance/objects/<tanks|projectiles|weapons|pickups|props>/<name>`: health, damage, armor, speed, turn times, reload, score, coins, drop_table, ranges, chips, amounts | `views/objects/<same>/<name>`: effects, sounds, muzzle_flash, icon, move_animation |
 | Tank look | - | `balance/tank_corpse`: `corpse_health`, `overkill_share` | `views/tank_look` (lamp, cracks, smoke, wreck colours and pieces) |
 | Side hits | - | `balance/buffs` (side_hit_slow, side_hit_stop) | `views/buff_looks`: `side_hit_stop` `effect`, `effect_interval` (sparks while stopped) |
 | Music | `audio/music`: track lists | `audio/music_rules`: fades, intense rules, volumes | - |
@@ -60,7 +61,7 @@ Rules:
 
 Tank files: `move_animation` is `"vfx.<id>"` (like `sound_armor`: `"sfx.hit_armor"`); the definition (`frames`, `count`, `delay`) is that id in `views/effects`. Effect ids (`hit_effect`, `edge_effect`, `fade_effect`, `pickup_effect`) were already ids into `views/effects`.
 
-`ObjectsFactory::ReadValues(id)` merges the `look` and `balance` parts and an `extends` base object into an object's values (keys in the object file win). A missing upgrade tree node or buff look is logged. Loader and tick time budgets are in `platform/loading.json`; `resources.json` is only the index of the resource tables.
+`ConfigReader` merges the `look` and `balance` parts and an `extends` base object into every config it loads into an object's values (keys in the object file win). A missing upgrade tree node or buff look is logged. Loader and tick time budgets are in `platform/loading.json`; `resources.json` is only the index of the resource tables.
 
 ## Widget files (`ui/widgets/<name>.json`, 2026-11-23)
 

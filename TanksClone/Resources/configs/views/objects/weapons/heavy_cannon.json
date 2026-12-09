@@ -1,0 +1,5 @@
+{
+	"icon": "weapon_heavy_cannon",
+	"muzzle_flash": {"effect": "muzzle_cannon", "width": 1.3, "length": 1.4, "speed": 0.8, "tint": [255, 190, 150]},
+	"sound": "sfx.player_shot"
+}

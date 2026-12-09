@@ -1,0 +1,5 @@
+{
+	"icon": "icon_machine_gun",
+	"muzzle_flash": {"effect": "muzzle_mg"},
+	"sound": "sfx.player_shot"
+}

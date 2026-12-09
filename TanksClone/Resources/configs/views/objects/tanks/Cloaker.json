@@ -1,0 +1,8 @@
+{
+	"hit_effect": "hit_armor",
+	"turn_anim_speed": 1.5,
+	"sound_hit": "sfx.hit_wall",
+	"sound_armor": "sfx.hit_armor",
+	"sound_explode": "sfx.enemy_explode",
+	"move_animation": "vfx.enemy_cloaker_default"
+}

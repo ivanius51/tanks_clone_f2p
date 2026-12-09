@@ -4,13 +4,8 @@
 	"texture_path": "bullet",
 	"team": "Neutral",
 	"layer": "ground",
-	"collision_width_tiles": 0.28125, "collision_height_tiles": 0.375,
+	"collision_width_tiles": 0.28125,
+	"collision_height_tiles": 0.375,
 	"scale": 3.0,
-	"speed": 0,
-	"damage": 6,
-	"chip_width": 96,
-	"chip_depth": 3,
-	"chip_damage": 3,
-	"lifetime": 0,
-	"explosion_on_hit": true
+	"balance": "cfg.balance.prop_level_mine"
 }

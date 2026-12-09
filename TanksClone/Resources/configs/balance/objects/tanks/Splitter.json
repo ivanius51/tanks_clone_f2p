@@ -1,0 +1,16 @@
+{
+	"score": 100,
+	"coins": 8,
+	"drop_table": "common",
+	"split_count": 2,
+	"split_spacing_tiles": 0.6,
+	"health": 8,
+	"damage": 2,
+	"armor": 0,
+	"speed": 95,
+	"turn_time": 0.26,
+	"counter_turn_time": 0.09,
+	"turn_ease": 2.0,
+	"max_ammo": -1,
+	"reload_time": 1.2
+}
