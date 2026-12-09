@@ -626,6 +626,10 @@ namespace tests
 				{
 					const auto Load = [Look]()
 					{
+						if (GShow.SizeWidth > 0)
+						{
+							SetVirtualFrame(GShow.SizeWidth, GShow.SizeHeight);
+						}
 						LevelData CurrentLevel = BuiltinLevel(0);
 						CurrentLevel.Tileset = Look.Tileset;
 						for (std::string& Row : CurrentLevel.Rows)
@@ -660,16 +664,16 @@ namespace tests
 						}
 					};
 					const std::string Name = Look.Tileset;
-					GShow.Shots.PushBack({ Load, 3.0f, "building_" + Name + "_whole.png" });
+					GShow.Shots.PushBack({ Load, 3.0f, "building_" + Name + "_whole.png", GShow.SizeWidth, GShow.SizeHeight });
 					GShow.Shots.PushBack({ [Hurt]()
 						{ Hurt(3); },
-						1.0f, "building_" + Name + "_worn.png" });
+						1.0f, "building_" + Name + "_worn.png", GShow.SizeWidth, GShow.SizeHeight });
 					GShow.Shots.PushBack({ [Hurt]()
 						{ Hurt(1); },
-						1.2f, "building_" + Name + "_worn2.png" });
+						1.2f, "building_" + Name + "_worn2.png", GShow.SizeWidth, GShow.SizeHeight });
 					GShow.Shots.PushBack({ [Hurt]()
 						{ Hurt(20); },
-						0.5f, "building_" + Name + "_fallen.png" });
+						0.5f, "building_" + Name + "_fallen.png", GShow.SizeWidth, GShow.SizeHeight });
 				}
 				return;
 			}

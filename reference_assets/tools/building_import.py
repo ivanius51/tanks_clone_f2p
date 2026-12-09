@@ -1,7 +1,7 @@
 """Turns a generated building picture (white or magenta background, footprint inset) into a game layer.
 
 py -3 reference_assets/tools/building_import.py <layer> <input> <style> <size> [dest dir]
-layer: sheet (2x2 sheet: roof, walls / interior, front, all four at once), interior (kept whole), walls (white or magenta and the dark middle become transparent), roof (white transparent, cropped to the
+layer: sheet (2x2 sheet: roof, walls / interior, front, all four at once), interior (kept whole), walls (white or magenta become transparent; the dark middle stays so the shadow is solid), roof (white transparent, cropped to the
 roof body), front (white transparent, cropped). Output: art_hd/buildings/<style>_<size>_<layer>.png and the same in
 TanksClone/Resources/textures/buildings/. Footprint is scaled to the whole canvas so all layers line up.
 """
@@ -64,8 +64,8 @@ def layer_image(layer, img, size, crop_interior=False):
     if layer == "interior" and not crop_interior:
         return img.resize((side, side), Image.LANCZOS)
     img = key_white(img)
-    if layer == "walls":
-        img = clear_middle(img)
+    # The dark middle of the wall ring stays opaque: the game draws only the ring cells, and the ground shadow is cut from
+    # this picture's silhouette, which must be a solid square (the roof covers the whole footprint).
     left, _, right, _ = img.getchannel("A").getbbox()
     if layer == "roof":
         top, bottom = body_rows(img)
