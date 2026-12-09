@@ -4,6 +4,8 @@
 #include "core/DataConverter.h"
 #include "core/GameConstants.h"
 #include "services/ArtStyle.h"
+#include "services/DepthLook.h"
+#include "core/GameContext.h"
 
 #include <algorithm>
 #include <iterator>
@@ -31,6 +33,7 @@ WallLook ReadWallLook(const model::JsonValue::Object& InData)
 	}
 	Look.RoofTexture = DataConverter::GetString(InData, "roof_texture", "");
 	Look.InteriorTexture = DataConverter::GetString(InData, "interior_texture", "");
+	Look.BuildingHeight = DataConverter::GetFloat(InData, "building_height", Look.BuildingHeight);
 	if (GetActiveArtStyle().WallView != model::WallViewMode::TopDown)
 	{
 		Look.FrontTexture = DataConverter::GetString(InData, "front_texture", "");
@@ -177,12 +180,25 @@ void WallView::DrawBuilding(const float InHealthShare, const int InSeed)
 		}
 	}
 	const cocos2d::Size Size = Block->getTextureRect().size;
+	// In the tilted looks the building is drawn as the camera sees it: the front face at the bottom of its tile, the roof
+	// squashed into what is left above it. Straight down, the roof fills the whole tile.
+	float FaceShare = FrontShare;
+	float RoofShare = 1.0f;
+	if (!Look.FrontTexture.empty())
+	{
+		const float WidthTiles = std::max(0.5f, Size.width * Block->getScaleX() / TileSize);
+		const float Face = GameContext::Get<DepthLook>().GetSettings().GetCamera().GetSideHeight(Look.BuildingHeight);
+		FaceShare = std::clamp(Face / WidthTiles, 0.05f, 0.45f);
+		RoofShare = 1.0f - FaceShare;
+	}
+	const float RoofBase = Look.FrontTexture.empty() ? 0.0f : FaceShare * Size.height;
+	const float RoofHeight = Size.height * RoofShare;
 	if (!Look.InteriorTexture.empty())
 	{
 		if (auto* const Inside = cocos2d::Sprite::create(Look.InteriorTexture))
 		{
-			Inside->setPosition(Size.width * 0.5f, Size.height * 0.5f);
-			Inside->setScale(Size.width / Inside->getContentSize().width, Size.height / Inside->getContentSize().height);
+			Inside->setPosition(Size.width * 0.5f, RoofBase + RoofHeight * 0.5f);
+			Inside->setScale(Size.width / Inside->getContentSize().width, RoofHeight / Inside->getContentSize().height);
 			Block->addChild(Inside, -2, InteriorTag);
 		}
 	}
@@ -190,7 +206,7 @@ void WallView::DrawBuilding(const float InHealthShare, const int InSeed)
 	{
 		if (auto* const Front = cocos2d::Sprite::create(Look.FrontTexture))
 		{
-			const float Height = Size.height * FrontShare;
+			const float Height = Size.height * FaceShare;
 			Front->setAnchorPoint(cocos2d::Vec2(0.5f, 0.0f));
 			Front->setPosition(Size.width * 0.5f, 0.0f);
 			Front->setScale(Size.width / Front->getContentSize().width, Height / Front->getContentSize().height);
@@ -219,8 +235,8 @@ void WallView::DrawBuilding(const float InHealthShare, const int InSeed)
 			}
 			const cocos2d::Rect Part(Frame.origin.x + Column * CellW, Frame.origin.y + (RoofCells - 1 - Row) * CellH, CellW, CellH);
 			auto* const Piece = cocos2d::Sprite::createWithTexture(Whole->getTexture(), Part);
-			Piece->setPosition((Column + 0.5f) * Size.width / RoofCells, (Row + 0.5f) * Size.height / RoofCells);
-			Piece->setScale((Size.width / RoofCells + 1.0f) / CellW, (Size.height / RoofCells + 1.0f) / CellH);
+			Piece->setPosition((Column + 0.5f) * Size.width / RoofCells, RoofBase + (Row + 0.5f) * RoofHeight / RoofCells);
+			Piece->setScale((Size.width / RoofCells + 1.0f) / CellW, (RoofHeight / RoofCells + 1.0f) / CellH);
 			Block->addChild(Piece, 2, RoofTag);
 		}
 	}

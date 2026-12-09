@@ -5,5 +5,6 @@
 	"part_effect": "break_brick_part",
 	"roof_texture": "textures/buildings/field_4_roof.png",
 	"interior_texture": "textures/buildings/field_4_interior.png",
-	"front_texture": "textures/buildings/field_4_front.png"
+	"front_texture": "textures/buildings/field_4_front.png",
+	"building_height": 1.6
 }

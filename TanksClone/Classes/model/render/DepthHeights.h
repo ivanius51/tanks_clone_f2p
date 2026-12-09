@@ -18,10 +18,11 @@ enum class DepthCaster
 	Pickup,
 	Base,
 	Mine,
-	Crate
+	Crate,
+	Building
 };
 
-inline constexpr int DepthCasterCount = 8;
+inline constexpr int DepthCasterCount = 9;
 
 /** How tall everything is, in tiles: walls by merge material and the other casters; the turret is its height above the hull. */
 class DepthHeights
@@ -52,6 +53,6 @@ private:
 	std::array<float, MergeMaterialCount> Walls{};
 	std::array<float, DepthCasterCount> Casters{};
 	std::array<bool, DepthCasterCount> Tilted{};
-	std::array<float, DepthCasterCount> ShadowScales{ 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f };
+	std::array<float, DepthCasterCount> ShadowScales{ 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f };
 };
 } // namespace game::model

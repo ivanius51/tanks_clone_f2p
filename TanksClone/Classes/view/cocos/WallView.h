@@ -30,6 +30,8 @@ struct WallLook
 	std::string InteriorTexture;
 	/** The front of the building, drawn along its lower edge when the camera is tilted. */
 	std::string FrontTexture;
+	/** How tall the building stands, in tiles: the front face on screen is this times the camera's cos(pitch). */
+	float BuildingHeight = 1.0f;
 	/** The tint a wall about to blow up heats to. */
 	cocos2d::Color3B HeatColor{ 210, 75, 50 };
 };
