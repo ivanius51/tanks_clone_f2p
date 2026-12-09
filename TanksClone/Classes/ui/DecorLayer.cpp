@@ -10,7 +10,7 @@ namespace
 {
 	constexpr float StandingAnchorY = 0.1f;
 	constexpr GLubyte PatchOpacity = 170;
-	constexpr float ObjectHeightShare = 0.5f; // object height in tiles, as a share of its width
+	constexpr float ObjectHeightShare = 0.3f; // object height in tiles, as a share of its width
 }
 
 DecorLayer* DecorLayer::Create(const model::DecorSettings& InSettings, const TArray<model::DecorSprite>& InSprites, const int InRows, const cocos2d::Vec2& InShadowPerTile, const float InShadowOpacity)
@@ -65,14 +65,25 @@ void DecorLayer::Build(const model::DecorSettings& InSettings, const TArray<mode
 			// The contact shadow is its own sprite: it works the same on snow and on dark soil.
 			if (cocos2d::Sprite* const Shadow = cocos2d::Sprite::createWithSpriteFrameName(Item.Frame))
 			{
-				// the same light as for tanks and walls: the shadow falls as far as the object is high (about half of its size)
+				// The same light as for tanks and walls, but the object is low: a standing tuft casts a short, flat shadow that starts at its
+				// foot (squashed along the ground), a flat stone a thin rim; nothing floats away from the object.
 				const cocos2d::Vec2 Fall = InShadowPerTile * (Item.SizeTiles * Placed.Scale * ObjectHeightShare);
 				Shadow->setColor(cocos2d::Color3B::BLACK);
 				Shadow->setOpacity(static_cast<GLubyte>(std::clamp(InShadowOpacity, 0.0f, 1.0f) * 255.0f));
-				Shadow->setAnchorPoint(Anchor);
-				Shadow->setScale(Placed.bFlip ? -Scale : Scale, Scale);
-				Shadow->setRotation(Placed.Rotation);
-				Shadow->setPosition(Position + Fall);
+				if (bStanding)
+				{
+					Shadow->setAnchorPoint(cocos2d::Vec2(0.5f, StandingAnchorY));
+					Shadow->setScale((Placed.bFlip ? -Scale : Scale) * 0.9f, Scale * 0.35f);
+					Shadow->setSkewX(Fall.x != 0.0f ? -Fall.x / std::max(1.0f, std::abs(Fall.y)) * 20.0f : 0.0f);
+					Shadow->setPosition(Position + Fall * 0.5f);
+				}
+				else
+				{
+					Shadow->setAnchorPoint(Anchor);
+					Shadow->setScale(Placed.bFlip ? -Scale : Scale, Scale);
+					Shadow->setRotation(Placed.Rotation);
+					Shadow->setPosition(Position + Fall * 0.5f);
+				}
 				addChild(Shadow, -static_cast<int>(Y) * 2 - 1);
 			}
 		}
@@ -88,7 +99,7 @@ void DecorLayer::Build(const model::DecorSettings& InSettings, const TArray<mode
 			continue;
 		}
 		Sprite->setAnchorPoint(Anchor);
-		Sprite->setSkewX(bStanding ? Placed.Rotation * 0.6f : 0.0f);
+		Sprite->setSkewX(bStanding ? Placed.Rotation * 0.3f : 0.0f);
 		Sprite->setScale(Placed.bFlip ? -Scale : Scale, Scale);
 		Sprite->setRotation(Placed.Rotation);
 		Sprite->setPosition(Position);
