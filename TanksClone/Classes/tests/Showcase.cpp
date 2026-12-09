@@ -410,6 +410,7 @@ namespace tests
 			bool bCast = false;
 			bool bOverlap = false;
 			bool bTint = false;
+			bool bTuned = false; // row k: the opacities asked for
 		};
 
 		// A soft ellipse (alpha falls off toward the rim): the contact and the cast shadow are drawn with it.
@@ -427,6 +428,7 @@ namespace tests
 					const float T = std::clamp((1.0f - R) / (1.0f - InCore), 0.0f, 1.0f);
 					const float Alpha = T * T * (3.0f - 2.0f * T);
 					const std::size_t Index = static_cast<std::size_t>(Y * Size + X) * 4;
+					Pixels[Index] = Pixels[Index + 1] = Pixels[Index + 2] = 255; // white, so a colour set on the sprite is the colour shown
 					Pixels[Index + 3] = static_cast<std::uint8_t>(Alpha * 255.0f);
 				}
 			}
@@ -513,6 +515,7 @@ namespace tests
 				{ "h g + ground overlap", false, 1.0f, 0.0f, false, true, true, true },
 				{ "i g + tileset light", false, 1.0f, 0.0f, false, true, true, false, true },
 				{ "j b + c(0.85) + g + h", true, 0.85f, 0.0f, false, true, true, true },
+				{ "k tuned: b + c(0.85) + g", true, 0.85f, 0.0f, false, true, true, false, false, true },
 			};
 			constexpr int RowCount = static_cast<int>(sizeof(Rows) / sizeof(Rows[0]));
 			cocos2d::Texture2D* const Contact = MakeSoftEllipse(0.35f);
@@ -556,7 +559,7 @@ namespace tests
 				const TuningRow& Row = Rows[Index];
 				const float GroundY = Canvas.height - HeaderHeight - (static_cast<float>(Index) + 0.36f) * RowHeight;
 				Text(Row.Label, 10.0f, GroundY, true);
-				const auto DrawObject = [&](const std::string& InFrame, const float InX, const float InZoom, const float InFallback, const float InStrength)
+				const auto DrawObject = [&](const std::string& InFrame, const float InX, const float InZoom, const float InFallback, const bool bBig, const bool bRooted)
 				{
 					cocos2d::Sprite* const Sprite = cocos2d::Sprite::createWithSpriteFrameName(InFrame);
 					if (!Sprite)
@@ -578,70 +581,91 @@ namespace tests
 					{
 						Sprite->setColor(cocos2d::Color3B(255, 244, 226));
 					}
+					// the shadows are the sprite's own silhouette, pinned to its bottom centre; layers of slightly growing copies stand for the blur
+					const auto Silhouette = [&](const float InScaleX, const float InScaleY, const float InSkew, const float InOffsetY, const float InOpacity, const int InLayers, const float InGrow, const int InZ)
+					{
+						for (int Layer = 0; Layer < InLayers; ++Layer)
+						{
+							cocos2d::Sprite* const Copy = cocos2d::Sprite::createWithSpriteFrameName(InFrame);
+							const float Grow = 1.0f + InGrow * static_cast<float>(Layer);
+							Copy->setColor(cocos2d::Color3B(24, 14, 8));
+							Copy->setOpacity(static_cast<GLubyte>(255.0f * InOpacity / static_cast<float>(InLayers) * (1.4f - 0.4f * static_cast<float>(Layer) / static_cast<float>(std::max(1, InLayers - 1)))));
+							Copy->setAnchorPoint(cocos2d::Vec2(0.5f, 0.0f));
+							Copy->setScale(Scale * InScaleX * Grow, Scale * InScaleY * Grow * (InScaleY < 0.0f ? 1.0f : 1.0f));
+							Copy->setSkewX(InSkew);
+							Copy->setPosition(InX, BottomY + InOffsetY);
+							Scene->addChild(Copy, InZ);
+						}
+					};
 					if (Row.bLegacyShadow)
 					{
 						if (cocos2d::Sprite* const Old = cocos2d::Sprite::createWithSpriteFrameName(InFrame))
 						{
 							Old->setColor(cocos2d::Color3B::BLACK);
-							Old->setOpacity(static_cast<GLubyte>(90.0f * InStrength));
+							Old->setOpacity(bBig ? 90 : 60);
 							Old->setScale(Scale, Scale);
 							Old->setPosition(InX + Width * 0.1f, GroundY - Width * 0.1f);
 							Scene->addChild(Old, 1);
 						}
 					}
-					if (Row.bCast)
+					if (!bBig)
 					{
-						// wide, soft, squashed and skewed along the light (from the upper left); its top edge is the object's bottom edge
-						if (cocos2d::Sprite* const Shade = cocos2d::Sprite::createWithTexture(Cast))
+						// small scatter: no cast shadow, no overlap, a faint soft darkening right behind its silhouette
+						if (Row.bContact || Row.bCast)
 						{
-							const float ShadeWidth = Width * 1.15f;
-							const float ShadeHeight = Width * 0.42f;
-							Shade->setColor(cocos2d::Color3B::BLACK);
-							Shade->setOpacity(static_cast<GLubyte>((Row.bTint ? 130.0f : 110.0f) * InStrength));
-							Shade->setScale(ShadeWidth / 64.0f, ShadeHeight / 64.0f);
-							Shade->setSkewX(-22.0f);
-							Shade->setPosition(InX + Width * 0.22f, BottomY - ShadeHeight * 0.5f + 1.0f);
-							Scene->addChild(Shade, 1);
+							Silhouette(1.12f, 1.12f * Row.Squash, 0.0f, -1.0f, 0.13f, 2, 0.08f, 1);
 						}
 					}
-					if (Row.bContact)
+					else
 					{
-						// tight and dark right at the seam, half of it hidden under the object
-						if (cocos2d::Sprite* const Seam = cocos2d::Sprite::createWithTexture(Contact))
+						const bool bSand = InTileset == "desert" || InTileset == "snow";
+						if (Row.bCast)
 						{
-							const float SeamWidth = Width * 0.96f;
-							const float SeamHeight = std::max(4.0f, Width * 0.17f);
-							Seam->setColor(cocos2d::Color3B::BLACK);
-							Seam->setOpacity(static_cast<GLubyte>(200.0f * InStrength));
-							Seam->setScale(SeamWidth / 64.0f, SeamHeight / 64.0f);
-							Seam->setPosition(InX, BottomY + Height * 0.05f);
-							Scene->addChild(Seam, 2);
+							// a squashed copy of the sprite on the same bottom-centre pivot, leaning down-right along the light: it overlaps the object, so there is no gap
+							Silhouette(1.0f, 0.5f * Row.Squash, 18.0f, -Height * 0.2f, Row.bTuned ? 0.23f : 0.30f, 3, 0.05f, 1);
+						}
+						if (Row.bContact)
+						{
+							// tight: the bottom 15% of the footprint, a little below the base line and wider than the object, hidden behind it
+							Silhouette(1.06f, 0.2f * Row.Squash, 0.0f, -Height * 0.03f, Row.bTuned ? (bSand ? 0.38f : 0.45f) : 0.45f, 3, 0.04f, 2);
 						}
 					}
 					Scene->addChild(Sprite, 3);
-					if (Row.bOverlap)
+					if (Row.bOverlap && bBig && bRooted)
 					{
-						// a few ground tufts drawn over the bottom edge: the object sits in the grass, not on it
-						for (int Blade = 0; Blade < 5; ++Blade)
+						// the ground rises over the foot of a rooted object: grass tufts on field, a soft lip of the ground's own colour elsewhere
+						if (InTileset == "field")
 						{
-							if (cocos2d::Sprite* const Tuft_ = cocos2d::Sprite::createWithSpriteFrameName(Tuft))
+							for (int Blade = 0; Blade < 5; ++Blade)
 							{
-								const float BladeWidth = TileSize * 0.14f * InZoom * (0.8f + 0.1f * static_cast<float>(Blade % 3));
-								Tuft_->setScale(BladeWidth / Tuft_->getContentSize().width);
-								Tuft_->setAnchorPoint(cocos2d::Vec2(0.5f, 0.2f));
-								Tuft_->setPosition(InX + (static_cast<float>(Blade) - 2.0f) * Width * 0.22f, BottomY + 1.0f);
-								Scene->addChild(Tuft_, 4);
+								if (cocos2d::Sprite* const Tuft_ = cocos2d::Sprite::createWithSpriteFrameName("field/decor_small00"))
+								{
+									const float BladeWidth = TileSize * 0.16f * InZoom * (0.8f + 0.1f * static_cast<float>(Blade % 3));
+									Tuft_->setScale(BladeWidth / Tuft_->getContentSize().width);
+									Tuft_->setAnchorPoint(cocos2d::Vec2(0.5f, 0.2f));
+									Tuft_->setPosition(InX + (static_cast<float>(Blade) - 2.0f) * Width * 0.22f, BottomY + 1.0f);
+									Scene->addChild(Tuft_, 4);
+								}
 							}
+						}
+						else if (cocos2d::Sprite* const Lip = cocos2d::Sprite::createWithTexture(Cast))
+						{
+							const cocos2d::Color3B Ground = InTileset == "desert" ? cocos2d::Color3B(218, 188, 140) : (InTileset == "snow" ? cocos2d::Color3B(236, 244, 250) : (InTileset == "dirt" ? cocos2d::Color3B(78, 56, 40) : cocos2d::Color3B(120, 116, 112)));
+							Lip->setColor(Ground);
+							Lip->setOpacity(200);
+							Lip->setScale(Width * 0.9f / 64.0f, Width * 0.09f / 64.0f);
+							Lip->setPosition(InX, BottomY + Width * 0.045f);
+							Scene->addChild(Lip, 4);
 						}
 					}
 				};
 				for (std::size_t Column = 0; Column < Bigs.Size(); ++Column)
 				{
-					DrawObject(Bigs[Column], LabelWidth + (static_cast<float>(Column) + 0.5f) * BigCell, BigZoom, 1.4f, 1.0f);
+					DrawObject(Bigs[Column], LabelWidth + (static_cast<float>(Column) + 0.5f) * BigCell, BigZoom, 1.4f, true, Column == 0 || Column == 1 || Column == 4);
 				}
 				for (std::size_t Column = 0; Column < Smalls.Size(); ++Column)
 				{
-					DrawObject(Smalls[Column], SmallStart + (static_cast<float>(Column) + 0.5f) * SmallCell, SmallZoom, 0.25f, 0.7f);
+					DrawObject(Smalls[Column], SmallStart + (static_cast<float>(Column) + 0.5f) * SmallCell, SmallZoom, 0.25f, false, false);
 				}
 			}
 			return Scene;

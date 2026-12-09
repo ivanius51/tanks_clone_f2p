@@ -96,6 +96,16 @@ bool DecorSettings::Load(const IConfigNode& InNode, const std::string& InTileset
 	Entry->TryRead("patch_per_cell", PatchPerCell);
 	Entry->TryRead("mood_amount", MoodAmount);
 	Entry->TryRead("big_spacing", BigSpacing);
+	if (const IConfigNode* const Ground = Entry->FindChild("grounding"))
+	{
+		Ground->TryRead("squash", Grounding.Squash);
+		Ground->TryRead("contact", Grounding.Contact);
+		Ground->TryRead("contact_height", Grounding.ContactHeight);
+		Ground->TryRead("cast", Grounding.Cast);
+		Ground->TryRead("cast_squash", Grounding.CastSquash);
+		Ground->TryRead("cast_skew", Grounding.CastSkew);
+		Ground->TryRead("small_darken", Grounding.SmallDarken);
+	}
 	TArray<int> Channels;
 	if (Entry->TryRead("tint", Channels) && Channels.Size() == 3)
 	{

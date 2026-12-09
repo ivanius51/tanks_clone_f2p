@@ -33,6 +33,18 @@ struct DecorItemDef
 	bool bTinted = true;   // takes the tileset tint (the neutral sprites of the shared atlas)
 };
 
+/** How decor objects are grounded (background.json, "grounding" of a tileset): a squashed, bottom-anchored sprite with a contact and a cast shadow cut from its own silhouette. */
+struct DecorGrounding
+{
+	float Squash = 0.85f;      // vertical squash of big objects (their foot is the anchor)
+	float Contact = 0.45f;     // opacity of the tight shadow hugging the foot
+	float ContactHeight = 0.2f; // its height as a share of the object's height
+	float Cast = 0.23f;        // opacity of the shadow leaning down-right
+	float CastSquash = 0.5f;   // its vertical squash
+	float CastSkew = 18.0f;    // its lean, degrees (toward the lower right, like the walls' shadows)
+	float SmallDarken = 0.13f; // the faint soft darkening behind small objects (they get no cast shadow)
+};
+
 /** The decor of one tileset (configs/levels/background.json, "decor"): the sprites, how many of them, and the tint. */
 class DecorSettings
 {
@@ -53,6 +65,7 @@ public:
 	float GetMoodAmount() const { return MoodAmount; }
 	/** Open cells around a big object that stay free of other big objects. */
 	int GetBigSpacing() const { return BigSpacing; }
+	const DecorGrounding& GetGrounding() const { return Grounding; }
 	/** The tileset tint, 0..255 per channel. */
 	const std::uint8_t* GetTint() const { return Tint; }
 	bool IsEmpty() const { return Items.IsEmpty(); }
@@ -65,6 +78,7 @@ private:
 	float PatchPerCell = 0.0f;
 	float MoodAmount = 0.0f;
 	int BigSpacing = 4;
+	DecorGrounding Grounding;
 	std::uint8_t Tint[3]{ 255, 255, 255 };
 };
 

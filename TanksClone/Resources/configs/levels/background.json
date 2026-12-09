@@ -23,6 +23,15 @@
 			"patch_per_cell": 0.03,
 			"mood_amount": 0.14,
 			"big_spacing": 3,
+			"grounding": {
+				"squash": 0.85,
+				"contact": 0.45,
+				"contact_height": 0.2,
+				"cast": 0.23,
+				"cast_squash": 0.5,
+				"cast_skew": 18.0,
+				"small_darken": 0.13
+			},
 			"items": [
 				{ "frame": "c_dirt_small07", "group": "ground", "size": 0.16, "weight": 2, "upright": false, "tinted": true },
 				{ "frame": "c_dirt_small08", "group": "ground", "size": 0.16, "weight": 2, "upright": false, "tinted": true },
@@ -197,6 +206,15 @@
 			"patch_per_cell": 0.03,
 			"mood_amount": 0.14,
 			"big_spacing": 3,
+			"grounding": {
+				"squash": 0.85,
+				"contact": 0.45,
+				"contact_height": 0.2,
+				"cast": 0.23,
+				"cast_squash": 0.5,
+				"cast_skew": 18.0,
+				"small_darken": 0.13
+			},
 			"items": [
 				{ "frame": "c_dirt_small07", "group": "ground", "size": 0.16, "weight": 2, "upright": false, "tinted": true },
 				{ "frame": "c_dirt_small08", "group": "ground", "size": 0.16, "weight": 2, "upright": false, "tinted": true },
@@ -541,6 +559,15 @@
 			"patch_per_cell": 0.03,
 			"mood_amount": 0.1,
 			"big_spacing": 3,
+			"grounding": {
+				"squash": 0.85,
+				"contact": 0.38,
+				"contact_height": 0.2,
+				"cast": 0.23,
+				"cast_squash": 0.5,
+				"cast_skew": 18.0,
+				"small_darken": 0.13
+			},
 			"items": [
 				{ "frame": "c_dirt_small07", "group": "ground", "size": 0.16, "weight": 2, "upright": false, "tinted": true },
 				{ "frame": "c_dirt_small08", "group": "ground", "size": 0.16, "weight": 2, "upright": false, "tinted": true },
@@ -774,6 +801,15 @@
 			"patch_per_cell": 0.03,
 			"mood_amount": 0.07,
 			"big_spacing": 3,
+			"grounding": {
+				"squash": 0.85,
+				"contact": 0.35,
+				"contact_height": 0.2,
+				"cast": 0.23,
+				"cast_squash": 0.5,
+				"cast_skew": 18.0,
+				"small_darken": 0.13
+			},
 			"items": [
 				{ "frame": "c_dirt_small07", "group": "ground", "size": 0.16, "weight": 2, "upright": false, "tinted": true },
 				{ "frame": "c_dirt_small08", "group": "ground", "size": 0.16, "weight": 2, "upright": false, "tinted": true },
@@ -1004,6 +1040,15 @@
 			"patch_per_cell": 0.03,
 			"mood_amount": 0.12,
 			"big_spacing": 3,
+			"grounding": {
+				"squash": 0.85,
+				"contact": 0.45,
+				"contact_height": 0.2,
+				"cast": 0.23,
+				"cast_squash": 0.5,
+				"cast_skew": 18.0,
+				"small_darken": 0.13
+			},
 			"items": [
 				{ "frame": "c_dirt_small07", "group": "ground", "size": 0.16, "weight": 2, "upright": false, "tinted": true },
 				{ "frame": "c_dirt_small08", "group": "ground", "size": 0.16, "weight": 2, "upright": false, "tinted": true },

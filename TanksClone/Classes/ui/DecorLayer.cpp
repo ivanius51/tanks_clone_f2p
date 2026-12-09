@@ -61,33 +61,43 @@ void DecorLayer::Build(const model::DecorSettings& InSettings, const TArray<mode
 			}
 		}
 		const bool bDecal = Item.Group == model::DecorGroup::Patch || Item.Group == model::DecorGroup::Prep;
-		if (!bDecal)
+		const bool bBig = Item.Group == model::DecorGroup::Big;
+		const model::DecorGrounding& Ground = InSettings.GetGrounding();
+		const int ShadowZ = -static_cast<int>(Y) * 2 - 1;
+		const float SpriteHeight = Sprite->getContentSize().height * Scale;
+		cocos2d::Vec2 FootPosition = Position;
+		if (bBig)
 		{
-			// The contact shadow is its own sprite: it works the same on snow and on dark soil.
-			if (cocos2d::Sprite* const Shadow = cocos2d::Sprite::createWithSpriteFrameName(Item.Frame))
+			// bottom centre of the visible pixels (the frames are cropped to them) is the pivot; the visual centre stays where it was
+			FootPosition.y = Position.y - SpriteHeight * (bStanding ? StandingAnchorY : 0.5f);
+		}
+		// A shadow is a dark copy of the sprite's own silhouette on the same bottom-centre pivot, layered slightly larger for softness: it overlaps the object, so no strip of bright ground shows between them.
+		const auto Silhouette = [&](const float InScaleX, const float InScaleY, const float InSkew, const float InOffsetY, const float InOpacity, const int InLayers, const float InGrow)
+		{
+			for (int Layer = 0; Layer < InLayers; ++Layer)
 			{
-				// The same light as for tanks and walls, but the object is low: a standing tuft casts a short, flat shadow that starts at its
-				// foot (squashed along the ground), a flat stone a thin rim; nothing floats away from the object.
-				const cocos2d::Vec2 Fall = InShadowPerTile * (Item.SizeTiles * Placed.Scale * ObjectHeightShare);
-				Shadow->setColor(cocos2d::Color3B::BLACK);
-				Shadow->setOpacity(static_cast<GLubyte>(std::clamp(InShadowOpacity, 0.0f, 1.0f) * 255.0f));
-				if (bStanding)
+				if (cocos2d::Sprite* const Copy = cocos2d::Sprite::createWithSpriteFrameName(Item.Frame))
 				{
-					Shadow->setAnchorPoint(cocos2d::Vec2(0.5f, StandingAnchorY));
-					Shadow->setScale((Placed.bFlip ? -Scale : Scale) * 1.05f, Scale * 0.5f);
-					Shadow->setOpacity(static_cast<GLubyte>(std::clamp(InShadowOpacity * 0.75f, 0.0f, 1.0f) * 255.0f));
-					Shadow->setSkewX(Fall.x != 0.0f ? -Fall.x / std::max(1.0f, std::abs(Fall.y)) * 20.0f : 0.0f);
-					Shadow->setPosition(Position + Fall * 0.5f);
+					const float Grow = 1.0f + InGrow * static_cast<float>(Layer);
+					const float Fade = 1.4f - 0.4f * static_cast<float>(Layer) / static_cast<float>(std::max(1, InLayers - 1));
+					Copy->setColor(cocos2d::Color3B(24, 14, 8));
+					Copy->setOpacity(static_cast<GLubyte>(std::clamp(255.0f * InOpacity / static_cast<float>(InLayers) * Fade, 0.0f, 255.0f)));
+					Copy->setAnchorPoint(cocos2d::Vec2(0.5f, 0.0f));
+					Copy->setScale((Placed.bFlip ? -Scale : Scale) * InScaleX * Grow, Scale * InScaleY * Grow);
+					Copy->setSkewX(InSkew);
+					Copy->setPosition(FootPosition.x, FootPosition.y + InOffsetY);
+					addChild(Copy, ShadowZ);
 				}
-				else
-				{
-					Shadow->setAnchorPoint(Anchor);
-					Shadow->setScale(Placed.bFlip ? -Scale : Scale, Scale);
-					Shadow->setRotation(Placed.Rotation);
-					Shadow->setPosition(Position + Fall * 0.5f);
-				}
-				addChild(Shadow, -static_cast<int>(Y) * 2 - 1);
 			}
+		};
+		if (!bDecal && bBig)
+		{
+			Silhouette(1.0f, Ground.CastSquash * Ground.Squash, Ground.CastSkew, -SpriteHeight * Ground.Squash * 0.2f, Ground.Cast, 3, 0.05f);
+			Silhouette(1.06f, Ground.ContactHeight * Ground.Squash, 0.0f, -SpriteHeight * Ground.Squash * 0.03f, Ground.Contact, 3, 0.04f);
+		}
+		else if (!bDecal && Ground.SmallDarken > 0.0f)
+		{
+			Silhouette(1.12f, 1.12f, 0.0f, -1.0f, Ground.SmallDarken, 2, 0.08f);
 		}
 		if (bDecal)
 		{
@@ -98,6 +108,14 @@ void DecorLayer::Build(const model::DecorSettings& InSettings, const TArray<mode
 			Sprite->setRotation(Placed.Rotation);
 			Sprite->setPosition(Position);
 			addChild(Sprite, Item.Group == model::DecorGroup::Prep ? -999000 : -1000000);
+			continue;
+		}
+		if (bBig)
+		{
+			Sprite->setAnchorPoint(cocos2d::Vec2(0.5f, 0.0f));
+			Sprite->setScale(Placed.bFlip ? -Scale : Scale, Scale * Ground.Squash);
+			Sprite->setPosition(FootPosition);
+			addChild(Sprite, -static_cast<int>(Y) * 2);
 			continue;
 		}
 		Sprite->setAnchorPoint(Anchor);

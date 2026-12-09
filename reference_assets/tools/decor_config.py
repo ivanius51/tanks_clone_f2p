@@ -41,6 +41,7 @@ BIG_SIZE = 1.4
 SMALL_SCALE = 0.45  # sizes in the tables are for the tile-baked look; the world sprites are drawn larger
 
 
+CONTACT = {"field": 0.45, "dirt": 0.45, "city": 0.45, "desert": 0.38, "snow": 0.35}  # opacity of the contact shadow: lighter on sand and snow
 FLAT_GRASS = {("field", 14): "flatgrass", ("city", 12): "flatgrass", ("city", 11): "flatgrass"}
 UNDER = {"field": "field/decor_small00"}  # grass a flower head grows from
 
@@ -87,7 +88,7 @@ def build(tileset):
     items.append(entry("%s/decor_bare" % tileset, "prep", 1.9, 1, False, False))
     items = [item for item in items if item["weight"] > 0]
     ground, feet, big, spacing = DENSITY[tileset]
-    return {"tint": TINT[tileset], "ground_per_cell": ground, "feet_per_wall": feet, "big_per_cell": big, "patch_per_cell": 0.03, "mood_amount": MOOD[tileset], "big_spacing": spacing, "items": items}
+    return {"tint": TINT[tileset], "ground_per_cell": ground, "feet_per_wall": feet, "big_per_cell": big, "patch_per_cell": 0.03, "mood_amount": MOOD[tileset], "big_spacing": spacing, "grounding": {"squash": 0.85, "contact": CONTACT[tileset], "contact_height": 0.2, "cast": 0.23, "cast_squash": 0.5, "cast_skew": 18.0, "small_darken": 0.13}, "items": items}
 
 
 def collapse(match):
