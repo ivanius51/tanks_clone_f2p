@@ -1,0 +1,84 @@
+#pragma once
+
+#include <cstdint>
+#include <string>
+
+#include "model/base/ConfigNode.h"
+#include "templates/TContainers.h"
+
+namespace game::model
+{
+/** Where a decor sprite belongs: scattered on open ground, at the foot of a wall (drawn over its base), or a big object. */
+enum class DecorGroup
+{
+	Ground,
+	Feet,
+	Big
+};
+
+/** One kind of decor sprite: the frame, how often it is picked, how wide it is drawn and how it may be turned. */
+struct DecorItemDef
+{
+	std::string Frame;
+	DecorGroup Group = DecorGroup::Ground;
+	float Weight = 1.0f;
+	float SizeTiles = 0.3f;
+	bool bUpright = false; // stands (mushrooms, grass): mirrored and slightly leaned, never turned over
+	bool bTinted = true;   // takes the tileset tint (the neutral sprites of the shared atlas)
+};
+
+/** The decor of one tileset (configs/levels/background.json, "decor"): the sprites, how many of them, and the tint. */
+class DecorSettings
+{
+public:
+	/** Reads the entry of `InTileset` under `InNode` ("decor"); false (and no items) when the tileset has none. */
+	bool Load(const IConfigNode& InNode, const std::string& InTileset);
+
+	const TArray<DecorItemDef>& GetItems() const { return Items; }
+	/** Clusters of small objects per open cell. */
+	float GetGroundPerCell() const { return GroundPerCell; }
+	/** Chance that a wall cell with open ground to its south gets tufts at its foot. */
+	float GetFeetPerWall() const { return FeetPerWall; }
+	/** Big objects per open cell. */
+	float GetBigPerCell() const { return BigPerCell; }
+	/** Open cells around a big object that stay free of other big objects. */
+	int GetBigSpacing() const { return BigSpacing; }
+	/** The tileset tint, 0..255 per channel. */
+	const std::uint8_t* GetTint() const { return Tint; }
+	bool IsEmpty() const { return Items.IsEmpty(); }
+
+private:
+	TArray<DecorItemDef> Items;
+	float GroundPerCell = 0.0f;
+	float FeetPerWall = 0.0f;
+	float BigPerCell = 0.0f;
+	int BigSpacing = 4;
+	std::uint8_t Tint[3]{ 255, 255, 255 };
+};
+
+/** One placed decor sprite. `Column` and `Row` are the base point in tiles (rows count from the top). */
+struct DecorSprite
+{
+	float Column = 0.0f;
+	float Row = 0.0f;
+	int Item = 0; // index into DecorSettings::GetItems()
+	float Rotation = 0.0f;
+	float Scale = 1.0f;
+	bool bFlip = false;
+};
+
+/**
+ * Decides where decor stands: groups of small objects on open ground (an anchor with a few companions close by), tufts at the
+ * foot of walls, and a few big objects. It keeps off walls, other objects and the floor materials (water, mud, road, forest).
+ * The same seed gives the same decor.
+ */
+class DecorPlacement
+{
+public:
+	/**
+	 * `InBlocked` (walls, spawns, other objects), `InWalls` and `InFloor` (a material other than the plain ground) hold one byte per
+	 * cell, InColumns x InRows from the top; `InWalls` and `InFloor` may be empty.
+	 */
+	static TArray<DecorSprite> Place(int InColumns, int InRows, const TArray<std::uint8_t>& InBlocked, const TArray<std::uint8_t>& InWalls, const TArray<std::uint8_t>& InFloor, unsigned InSeed, const DecorSettings& InSettings);
+};
+} // namespace game::model

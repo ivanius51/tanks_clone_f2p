@@ -1,0 +1,95 @@
+"""Writes the "decor" section of configs/levels/background.json: which decor sprites each tileset uses, how often, how big.
+
+Frames come from decor_atlas.py: neutral ones in the shared atlas (c_<set>_<kind><NN>, tinted per tileset) and the seasonal ones
+in the tileset atlas (<tileset>/decor_<kind><NN>). Edit the tables below and run: py -3 decor_config.py
+"""
+import json
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from decor_atlas import COMMON, SETS  # noqa: E402
+from ground_from_ref import SETS as CLASSES  # noqa: E402
+
+CONFIG = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "TanksClone", "Resources", "configs", "levels", "background.json")
+
+TINT = {"dirt": [225, 205, 185], "field": [230, 240, 225], "desert": [255, 235, 200], "snow": [235, 245, 255], "city": [255, 255, 255]}
+DENSITY = {  # ground clusters per open cell, wall feet chance, big per open cell, big spacing in cells
+    "dirt": (0.08, 0.6, 0.025, 4), "field": (0.09, 0.7, 0.025, 4), "desert": (0.06, 0.4, 0.02, 5),
+    "snow": (0.07, 0.4, 0.025, 4), "city": (0.08, 0.5, 0.025, 4),
+}
+# small kind -> (size in tiles, weight, upright, also at wall feet)
+SMALL = {
+    "leaf": (0.30, 3, False, False), "twig": (0.36, 2, False, False), "nut": (0.20, 2, False, False), "shroom": (0.20, 2, True, False),
+    "grass": (0.32, 4, True, True), "flower": (0.20, 3, True, True), "stone": (0.30, 3, False, False), "mud": (0.32, 1, False, False),
+    "decal": (0.38, 1, False, False), "cone": (0.26, 1, False, False), "bone": (0.30, 1, False, False), "cactus": (0.30, 1, True, False),
+    "icicle": (0.28, 1, False, False), "scrap": (0.30, 1, False, False), "glass": (0.26, 1, False, False), "bark": (0.32, 1, False, False),
+}
+# the shared atlas: indices that suit every tileset, with a size in tiles and a weight (low outside the city)
+OUTDOOR_SMALL = {("dirt", 7): (0.36, 2), ("dirt", 8): (0.36, 2), ("dirt", 9): (0.32, 1), ("dirt", 10): (0.30, 3), ("dirt", 11): (0.30, 3), ("dirt", 12): (0.30, 2), ("dirt", 19): (0.32, 1)}
+OUTDOOR_BIG = {("dirt", 0): (1.0, 2), ("dirt", 2): (1.15, 2), ("dirt", 3): (1.2, 1), ("dirt", 9): (1.3, 1), ("dirt", 10): (1.1, 1), ("dirt", 11): (0.9, 1)}
+CITY_SMALL = {i: 0.3 for i in (0, 1, 2, 3, 7, 8, 9, 14, 15, 16, 19)}
+CITY_SMALL.update({4: 0.15, 5: 0.15, 6: 0.17, 17: 0.2, 18: 0.28})
+CITY_BIG = {0: 1.0, 1: 1.2, 2: 1.1, 3: 1.2, 6: 1.1, 7: 1.2, 9: 0.9, 10: 1.0, 11: 1.1}
+CITY_ELSEWHERE_SMALL = (14, 15, 16)
+CITY_ELSEWHERE_BIG = (6, 7)
+# seasonal big objects: (size, weight, upright) by tileset and cut index; everything not listed is a rock or a pile (free turning)
+BIG_UPRIGHT = {"dirt": (4, 5, 6, 7, 8), "field": (4, 5, 6, 7, 8), "desert": (4, 5, 6, 7, 8), "snow": (4, 5, 6, 7), "city": (4, 5)}
+BIG_SIZE = 1.4
+SMALL_SCALE = 1.5  # sizes in the tables are for the tile-baked look; the world sprites are drawn larger
+
+
+def entry(frame, group, size, weight, upright, tinted):
+    return {"frame": frame, "group": group, "size": round(size, 2), "weight": weight, "upright": upright, "tinted": tinted}
+
+
+def build(tileset):
+    items = []
+    for (src, index), (size, weight) in OUTDOOR_SMALL.items():
+        items.append(entry("c_%s_small%02d" % (src, index), "ground", size * SMALL_SCALE, weight, False, True))
+    for (src, index), (size, weight) in OUTDOOR_BIG.items():
+        items.append(entry("c_%s_big%02d" % (src, index), "big", size, weight, False, True))
+    for index, size in CITY_SMALL.items():
+        if tileset == "city" or index in CITY_ELSEWHERE_SMALL:
+            items.append(entry("c_city_small%02d" % index, "ground", size * SMALL_SCALE, 3 if tileset == "city" else 1, False, True))
+    for index, size in CITY_BIG.items():
+        if tileset == "city" or index in CITY_ELSEWHERE_BIG:
+            items.append(entry("c_city_big%02d" % index, "big", size, 2 if tileset == "city" else 1, False, True))
+    table = CLASSES[tileset][0]
+    for index in range(20):
+        if (tileset, "small", index) in COMMON or index not in table:
+            continue
+        kind = table[index][0]
+        size, weight, upright, feet = SMALL[kind]
+        size *= SMALL_SCALE
+        frame = "%s/decor_small%02d" % (tileset, index)
+        items.append(entry(frame, "ground", size, weight, upright, False))
+        if feet:
+            items.append(entry(frame, "feet", size * 0.9, weight, upright, False))
+    for index in range(12):
+        if (tileset, "big", index) in COMMON:
+            continue
+        items.append(entry("%s/decor_big%02d" % (tileset, index), "big", BIG_SIZE, 2, index in BIG_UPRIGHT[tileset], False))
+    ground, feet, big, spacing = DENSITY[tileset]
+    return {"tint": TINT[tileset], "ground_per_cell": ground, "feet_per_wall": feet, "big_per_cell": big, "big_spacing": spacing, "items": items}
+
+
+def collapse(match):
+    return "[" + ", ".join(v.strip() for v in match.group(1).split(",") if v.strip()) + "]"
+
+
+def main():
+    data = json.load(open(CONFIG, encoding="utf-8"))
+    data["decor"] = {tileset: build(tileset) for tileset in SETS}
+    text = json.dumps(data, indent="\t")
+    # one line per decor item keeps the file readable
+    import re
+    text = re.sub(r"\{\s+\"frame\": (.*?),\s+\"group\": (.*?),\s+\"size\": (.*?),\s+\"weight\": (.*?),\s+\"upright\": (.*?),\s+\"tinted\": (.*?)\s+\}",
+                  r'{ "frame": \1, "group": \2, "size": \3, "weight": \4, "upright": \5, "tinted": \6 }', text)
+    text = re.sub(r"\"tint\": \[\s+(\d+),\s+(\d+),\s+(\d+)\s+\]", r'"tint": [\1, \2, \3]', text)
+    text = re.sub(r"\[\s*([\d.,\s]+?)\s*\]", collapse, text)
+    open(CONFIG, "w", encoding="utf-8", newline="\n").write(text + "\n")
+    print({tileset: len(data["decor"][tileset]["items"]) for tileset in SETS})
+
+
+main()

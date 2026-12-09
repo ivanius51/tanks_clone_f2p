@@ -1,6 +1,7 @@
 {
 	"atlases": {
 		"atlas.common": "textures/common.plist",
+		"atlas.decor_common": "textures/decor_common.plist",
 		"atlas.player": "textures/player.plist",
 		"atlas.abilities": "textures/abilities.plist",
 		"atlas.tileset_field": "textures/tilesets/field.plist",
@@ -22,7 +23,7 @@
 		"atlas.enemy_sniper": "textures/enemies/Sniper.plist",
 		"atlas.enemy_boss": "textures/enemies/Boss.plist"
 	},
-	"global_atlases": [ "atlas.common", "atlas.player", "atlas.abilities" ],
+	"global_atlases": [ "atlas.common", "atlas.player", "atlas.abilities", "atlas.decor_common" ],
 	"default_tileset": "field",
 	"tilesets": {
 		"field": "atlas.tileset_field",

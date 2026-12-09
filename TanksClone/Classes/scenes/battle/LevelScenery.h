@@ -39,6 +39,8 @@ private:
 	TileMergeView* CreateFloorMerge(const model::TileMergeSettings& InSettings, unsigned InSeed) const;
 	/** Stands tree clumps along the edge of the forest floor, above the tanks. */
 	void AddForestSprites(const model::TileMergeSettings& InSettings, cocos2d::Node* InParent, unsigned InSeed) const;
+	/** Decor of the tileset (stones, tufts, big objects): on the ground and at the foot of walls. */
+	void AddDecor(cocos2d::Node& InWorld) const;
 	TArray<std::uint8_t> BuildWallMask() const;
 	TArray<std::uint8_t> BuildGroundMask(model::MergeMaterial InMaterial) const;
 
