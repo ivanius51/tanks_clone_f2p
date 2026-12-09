@@ -22,7 +22,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from tune_lab import Lab
 
 ROOT = Path(__file__).resolve().parent.parent
-AI = ROOT / "Resources/configs/balance/ai"  # catalog only; the tables come from the lab
+AI = ROOT / "Resources/configs/ai"  # catalog only; the tables come from the lab
 LAB_NAME = ""
 GOAL = ""
 MORE = False
@@ -186,7 +186,7 @@ def build_prompt(target, guards, results, history, number=1, total=1):
     manual = (ROOT / "docs/AI_BOT_MANUAL.md").read_text(encoding="utf-8")
     if ENEMY:
         manual += chr(10) + "NOTE: in this lab the tables drive an ENEMY tank; the HIT and DEATH lines are about the PLAYER bot being hit: they show what worked for the enemy (hits on the player are good)." + chr(10)
-    catalog = json.loads((AI / "utility_catalog.json").read_text(encoding="utf-8"))
+    catalog = json.loads((ROOT / "Resources/configs/editor/ai_catalog.json").read_text(encoding="utf-8"))
     tables = ""
     for name, table in read_tables().items():
         tables += f"### {name}\n{json.dumps(table, separators=(',', ':'))}\ncatalog: {json.dumps(catalog.get(name, {}), separators=(',', ':'))}\n\n"

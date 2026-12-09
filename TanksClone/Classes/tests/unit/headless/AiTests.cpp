@@ -12,7 +12,7 @@ namespace game::tests
 {
 void AddAiTests(TestSuite& InSuite)
 {
-	InSuite.Add("AI: tank AI profiles come from configs/balance/ai/tank_ai.json", [](TestContext& InContext)
+	InSuite.Add("AI: tank AI profiles come from configs/ai/tank_ai.json", [](TestContext& InContext)
 		{
 			const TankAiSettings Wander = AiSettingsLoader::LoadTankAi(EAiType::Wander);
 			const TankAiSettings Hunter = AiSettingsLoader::LoadTankAi(EAiType::Hunter);
@@ -25,7 +25,7 @@ void AddAiTests(TestSuite& InSuite)
 			InContext.Expect(Hunter.GetRandomFireRate() > 0.0f && Hunter.GetMaxTurnWait() > 0.0f && Hunter.GetCellCenterTolerance() > 0.0f,
 				"every key of the profile is read"); });
 
-	InSuite.Add("AI: player bot settings come from configs/balance/ai/player_bot.json", [](TestContext& InContext)
+	InSuite.Add("AI: player bot settings come from configs/ai/player_bot.json", [](TestContext& InContext)
 		{
 			const PlayerBotSettings Settings = AiSettingsLoader::LoadPlayerBot();
 			InContext.ExpectNear(Settings.GetThinkInterval(), 0.25f, 0.001f, "think interval");

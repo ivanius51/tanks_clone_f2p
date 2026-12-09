@@ -4,7 +4,7 @@ Goal: make the player bot win more campaign levels, faster, by editing the **dec
 The tuner is honest: it changes weights, biases, curves and gates in the tables, nothing else.
 
 ## What you may change
-Only files in `Resources/configs/balance/ai/` whose name starts with `player_bot_` (the bot's tables):
+Only files in `Resources/configs/ai/` whose name starts with `player_bot_` (the bot's tables):
 
 | File | Decides |
 |---|---|
@@ -19,7 +19,7 @@ Score = bias + sum(weight * curve((input-min)/(max-min))). A `gate` consideratio
 Exact rules: the input is normalized `n = clamp((input - min) / (max - min), 0, 1)` (min default 0, max default 1; `max == min` gives 0). Curves: `linear` n, `inverse` 1-n, `square` n*n, `step` 1 if n > 0 else 0, `logistic` 1/(1+e^(-slope*(n-mid))) (a smooth step; `mid` 0..1 default 0.5, `slope` default 10). Any curve value is then raised to `exponent` (default 1). A gate passes when its curve value is above 0 (so `blocked` with `inverse` passes only while blocked is 0; `step` with default min 0/max 1 passes when the input is above 0). Inputs beyond `max` simply count as 1. Ties: the action listed first wins. Stickiness: the action chosen last time gets a bonus, by default +0.15 in the move table and +0.2 in the fire table; a table may set its own `stickiness` (0-1) at the top level. An action may set `"combine": "multiply"`: then its score is bias times, per consideration, `1 - weight * (1 - curve value)` clamped to 0..1 (weight 1 = that input can veto the action fully). `min`, `max` and gate thresholds are free to change (the 0-5 / 0-3 limits are for `weight` and `bias`).
 `hold` has bias 2 on purpose: when it is allowed (lined up, in range, facing the enemy) the bot stands and shoots.
 
-`Resources/configs/balance/ai/utility_catalog.json` lists every action id and input name the game knows (with a description). Use only those names: an unknown action is never used, an unknown input always reads 0. You may not add new inputs or actions (that needs code: ask).
+`Resources/configs/editor/ai_catalog.json` lists every action id and input name the game knows (with a description). Use only those names: an unknown action is never used, an unknown input always reads 0. You may not add new inputs or actions (that needs code: ask).
 
 ## Honest rules (no cheating)
 - Do not edit C++ code, level files, enemy tables (`tank_ai.json`, `enemy_*.json`), tank/weapon/bullet stats, the test runner, time limits, seeds or `player_bot.json` settings.

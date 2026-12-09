@@ -1,4 +1,4 @@
-"""Editor for the utility decision tables (Resources/configs/balance/ai/*.json).
+"""Editor for the utility decision tables (Resources/configs/ai/*.json).
 
 Left: file picker, actions and their considerations. Middle: fields and the curve of the selected consideration.
 Right: test inputs (sliders) and a live bar chart of every action's score; the winner is highlighted.
@@ -11,7 +11,7 @@ import tkinter as tk
 from pathlib import Path
 from tkinter import messagebox, ttk
 
-AI_DIR = Path(__file__).resolve().parent.parent / "Resources/configs/balance/ai"
+AI_DIR = Path(__file__).resolve().parent.parent / "Resources/configs/ai"
 DEFAULT = AI_DIR / "player_bot_utility.json"
 CURVES = ["linear", "inverse", "square", "step", "logistic"]
 
@@ -172,7 +172,7 @@ class Editor(tk.Tk):
         data = json.loads(path.read_text(encoding="utf-8"))
         self.path, self.data, self.sel, self.dirty = path, data, None, False
         try:
-            self.catalog = json.loads((AI_DIR / "utility_catalog.json").read_text(encoding="utf-8")).get(path.name, {})
+            self.catalog = json.loads((AI_DIR.parent / "editor" / "ai_catalog.json").read_text(encoding="utf-8")).get(path.name, {})
         except OSError:
             self.catalog = {}
         self.filebox.set(path.name)

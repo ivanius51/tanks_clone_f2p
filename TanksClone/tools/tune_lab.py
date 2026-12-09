@@ -14,7 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 LABS = ROOT / "tune_labs"
 SOURCE_GAME = ROOT / "build/cmake-clang-test/bin/TanksClone"
-SOURCE_AI = ROOT / "Resources/configs/balance/ai"
+SOURCE_AI = ROOT / "Resources/configs/ai"
 
 
 class Lab:
@@ -72,7 +72,7 @@ def create_enemy(name, player_tables, enemy_type="Basic"):
     lab = Lab(name)
     shutil.copytree(player_tables, lab.player_ai)
     preset_name = "bot_shield_tank.json"  # an existing registered preset id; the lab's copy of the file is replaced by the composed tables
-    preset = json.loads((lab.game / "Resources/configs/balance/ai" / preset_name).read_text(encoding="utf-8"))
+    preset = json.loads((lab.game / "Resources/configs/ai" / preset_name).read_text(encoding="utf-8"))
     for file, key in PRESET_KEYS.items():
         (lab.ai / file).write_text(json.dumps(preset.get(key, {"actions": []}), indent="\t") + "\n", encoding="utf-8")
     tank = lab.game / "Resources/configs/objects/movables/tanks/enemies" / f"{enemy_type}.json"

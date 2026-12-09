@@ -12,7 +12,7 @@ namespace game
 class Vehicle;
 
 /**
- * One thing the player can buy several times, defined in configs/balance/upgrades.json.
+ * One thing the player can buy several times, defined in configs/progression/upgrades.json.
  * Each bought level applies "modifiers" once more, as a permanent buff on the player's tank.
  */
 struct UpgradeDef

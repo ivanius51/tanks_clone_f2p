@@ -27,7 +27,7 @@ Path steps first centre the tank in its cell (8 px to start, 2.5 px to finish), 
 Leading a moving enemy (move one tile ahead, turn, shoot), waiting instead of turning for 4-5 s, shooting walls for cover only when something can hit the bot's back.
 
 ## Utility table (first slice)
-`model::UtilityTable` (`Classes/model/ai/UtilityTable.*`, pure model) scores actions from named inputs: score = bias + sum(weight * curve(input)); a `gate` consideration removes the action when its share is 0; the best allowed action wins, the current one gets a stickiness bonus. It is edited as JSON (`Resources/configs/balance/ai/player_bot_utility.json`) and saved with `ToJson`.
+`model::UtilityTable` (`Classes/model/ai/UtilityTable.*`, pure model) scores actions from named inputs: score = bias + sum(weight * curve(input)); a `gate` consideration removes the action when its share is 0; the best allowed action wins, the current one gets a stickiness bonus. It is edited as JSON (`Resources/configs/ai/player_bot_utility.json`) and saved with `ToJson`.
 Used so far: the bot's "shoot the wall or wait" choice (inputs `wall_ahead`, `not_shielded`, `enemy_tiles`, `blocked_seconds`). Next: move choice, hold/approach, enemy tactics.
 
 ## Tables in use

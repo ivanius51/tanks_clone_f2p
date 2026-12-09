@@ -23,9 +23,12 @@ An id is the path without `.json` (`objects/spawnables/walls/brick`).
 | `objects/movables/` | `tanks/` (player, `enemies/`, `spawned/`), `projectiles/` (bullets, mine) | `ObjectsFactory`, `EnemyCatalog` |
 | `objects/weapons/` | one file per weapon (`cfg.weapon.<id>`): bullet, reload, burst, icon, muzzle flash, sound. A tank lists ids: `"weapons": ["cannon", { "id": "shotgun", "locked": true }]`; the name key is `WEAPON_<ID>` unless the file has `name` | `TankLoader` |
 | `objects/pickups/` | bonuses (`bonus_*`), the contents of crates and drops | `ObjectsFactory` |
-| `balance/` | numbers: drops, difficulty, death_penalty, upgrades, buffs (incl. side-hit debuffs), achievements, `ai/` | managers, `model` books |
-| `views/` | looks and effects: effects, tank_look, tank_wreck, level_wreck, side-hit sparks, background, render_layers | `Effects`, `TankLook`, view code |
-| `ui/`, `input/`, `strings/`, `editor/` | layout, key bindings, texts, palette | `UiStyle`, `InputManager`, `StringsManager`, `EditorScene` |
+| `balance/` | numbers: drops, difficulty, death_penalty, buffs (incl. side-hit debuffs), tank_corpse, `objects/` | managers, `model` books |
+| `progression/` | upgrades, achievements | `UpgradeManager`, `AchievementManager` |
+| `ai/` | enemy profiles, bot settings and presets, utility tables | `AiSettingsLoader`, tools/tune_*.py |
+| `levels/` (also) | background variant weights | level builder |
+| `views/` | looks and effects: effects, tank_look, tank_wreck, level_wreck, side-hit sparks, render_layers | `Effects`, `TankLook`, view code |
+| `ui/`, `input/`, `strings/`, `editor/` | layout, key bindings, texts; editor palette, light/effect editor, AI catalog (descriptions of utility inputs) | `UiStyle`, `InputManager`, `StringsManager`, `EditorScene` |
 | `audio/`, `platform/` | music lists, display and window defaults | `MusicManager`, `DisplaySettings` |
 | `test/` | fixtures and galleries used by tests only | tests |
 
@@ -51,7 +54,7 @@ Rules:
 | Tank look | - | `balance/tank_corpse`: `corpse_health`, `overkill_share` | `views/tank_look` (lamp, cracks, smoke, wreck colours and pieces); `views/side_hit_sparks`: `immobile_effect`, `immobile_interval` |
 | Side hits | - | `balance/buffs` (side_hit_slow, side_hit_stop) | `views/side_hit_sparks` |
 | Music | `audio/music`: track lists | `audio/music_rules`: fades, intense rules, volumes | - |
-| Upgrades | `balance/upgrades`: id, cost, modifiers, requires | same | `views/upgrade_tree`: per upgrade `branch`, `step`, `icon` |
+| Upgrades | `progression/upgrades`: id, cost, modifiers, requires | same | `views/upgrade_tree`: per upgrade `branch`, `step`, `icon` |
 | Buffs | `balance/buffs`: id, duration, modifiers | same | `views/buff_icons`: per buff `icon`, `icon_color` |
 
 Tank files: `move_animation` is `"vfx.<id>"` (like `sound_armor`: `"sfx.hit_armor"`); the definition (`frames`, `count`, `delay`) is that id in `views/effects`. Effect ids (`hit_effect`, `edge_effect`, `fade_effect`, `pickup_effect`) were already ids into `views/effects`.

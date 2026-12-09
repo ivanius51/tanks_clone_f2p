@@ -18,13 +18,13 @@ public:
 	/** One table (utility, move, ability, weapon, escape, target) of a saved bot preset, a file that holds all of them. */
 	static model::UtilityTable LoadBotPresetTable(const model::ResourceId& InPreset, std::string_view InKey);
 	static PlayerBotSettings LoadPlayerBot();
-	/** The scored decision table of the bot (configs/balance/ai/player_bot_utility.json). */
+	/** The scored decision table of the bot (configs/ai/player_bot_utility.json). */
 	static model::UtilityTable LoadPlayerBotTable();
-	/** The bot's move choice table (configs/balance/ai/player_bot_move.json). */
+	/** The bot's move choice table (configs/ai/player_bot_move.json). */
 	static model::UtilityTable LoadPlayerBotMoveTable();
 	static model::UtilityTable LoadPlayerBotAbilityTable();
 	static model::UtilityTable LoadPlayerBotWeaponTable();
-	/** The enemy tactic table (configs/balance/ai/enemy_tactics.json): which tactic wins, by priority and conditions. */
+	/** The enemy tactic table (configs/ai/enemy_tactics.json): which tactic wins, by priority and conditions. */
 	static model::UtilityTable LoadEnemyTacticTable();
 	static model::UtilityTable LoadEnemyFireTable();
 	static model::UtilityTable LoadEnemyReflexTable();

@@ -31,7 +31,7 @@ SHOTS = re.compile(r"bot fired (\d+) shots, ([\d.]+) per kill")
 def sync_tables(lab):
     """The game reads Resources from a copy next to the exe: copy the AI tables there, or edits would not be seen."""
     source = lab.ai
-    target = lab.game / "Resources/configs/balance/ai"
+    target = lab.game / "Resources/configs/ai"
     if lab.compose_preset:
         # An enemy lab: the player bot keeps its fixed tables, the lab's tables become the enemy brain preset.
         from tune_lab import PRESET_KEYS

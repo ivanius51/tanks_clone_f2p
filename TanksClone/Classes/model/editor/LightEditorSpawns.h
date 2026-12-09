@@ -22,7 +22,7 @@ struct LightEditorMap
 	TArray<std::string> Ground;
 };
 
-/** The list of objects the lighting editor can spawn (configs/views/light_editor.json) and the map built for one of them. */
+/** The list of objects the lighting editor can spawn (configs/editor/light_editor.json) and the map built for one of them. */
 class LightEditorSpawns
 {
 public:
