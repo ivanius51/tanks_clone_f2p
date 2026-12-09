@@ -24,8 +24,8 @@ DEFAULTS = {
     "elevation": 66.0,      # degrees above the ground
     "tilt": 39.0,           # camera tilt of the game
     "blur": 0.012,          # share of the sprite width
-    "cast": 0.75,           # cast shadow opacity
-    "ao": 0.6,              # contact occlusion strength
+    "cast": 0.5,            # cast shadow opacity
+    "ao": 0.35,             # contact occlusion strength
     "ao_radius": 0.03,      # share of the sprite width
     "ao_height": 0.18,      # pixels lower than this share of the peak height are occluded
     "sink": 0.0,            # share of the sprite height the object sinks into the ground
@@ -44,6 +44,8 @@ PROFILE_BY_INDEX = {9: "cylinder", 10: "low", 11: "low", 7: "tuft"}
 
 def profile_for(index, tileset=None):
     profile = PROFILE_BY_INDEX.get(index, "dome")
+    if tileset == "snow" and index == 6:
+        profile = "billboard"  # the fir
     if tileset == "city" and index in (6, 7):
         profile = "cylinder"
     return profile
@@ -63,6 +65,11 @@ def height_map(alpha, params):
         unit = np.clip(dist / np.maximum(ridge, 1.0), 0, 1)
         return scale * np.sqrt(1.0 - (1.0 - unit) ** 2) * (ridge / peak)
     unit = np.clip(dist / peak, 0, 1)
+    if kind == "billboard":
+        # a tall thing (a tree): the height of a pixel is how far it is above the base row, the base-middle to top-middle line of the sprite
+        rows = np.arange(mask.shape[0], dtype=np.float32)[:, None]
+        base = np.nonzero(mask.any(1))[0].max() if mask.any() else 0
+        return np.where(mask > 0, np.maximum(base - rows, 0) * params["height"] * 0.4, 0.0).astype(np.float32)
     if kind == "box":
         return np.where(mask > 0, scale, 0.0).astype(np.float32)
     if kind == "low":
@@ -90,6 +97,8 @@ def bake(rgba, overrides=None):
     sink = params["sink"] * h
     foot_x = xs + 0.0
     foot_y = ys + hs * math.cos(tilt) + sink
+    if params["profile"] == "billboard":
+        foot_y = np.full(ys.shape, float(ys.max())) + sink  # everything of a tree stands on its base row
     shadow_x = foot_x + hs * reach * math.cos(azimuth)
     shadow_y = foot_y - hs * reach * math.sin(azimuth) * math.sin(tilt)
     cast = np.zeros((out_h, out_w), np.float32)

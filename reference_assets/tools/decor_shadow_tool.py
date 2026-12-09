@@ -83,7 +83,42 @@ def composite(canvas, picture, x, y, tint=None, opacity=1.0):
     region[:] = region * (1 - alpha) + color * alpha
 
 
-def render_scene(tileset, frame, size, params, zoom=1, with_wall=True, squash=SQUASH):
+def draw_overlay(canvas, small, left, bottom):
+    """Diagnostic view: bounding box (dashed), base-middle to top-middle height line (red), weighted ground centre (yellow), contact points (cyan)."""
+    h, w = small.shape[:2]
+    top = bottom - h
+    for x in range(left, left + w, 6):
+        cv2.line(canvas, (x, top), (min(x + 3, left + w), top), (255, 255, 255), 1)
+        cv2.line(canvas, (x, bottom), (min(x + 3, left + w), bottom), (255, 255, 255), 1)
+    for y in range(top, bottom, 6):
+        cv2.line(canvas, (left, y), (left, min(y + 3, bottom)), (255, 255, 255), 1)
+        cv2.line(canvas, (left + w, y), (left + w, min(y + 3, bottom)), (255, 255, 255), 1)
+    alpha = small[..., 3] > 96
+    cx = left + w // 2
+    cv2.line(canvas, (cx, bottom), (cx, top), (255, 60, 60), 2)
+    weights = np.zeros(alpha.shape, np.float32)
+    for column in range(w):
+        rows = np.nonzero(alpha[:, column])[0]
+        if rows.size:
+            lowest = rows[-1]
+            band = rows[rows >= lowest - max(2, int(rows.size * 0.3))]
+            weights[band, column] = small[band, column, 3] / 255.0
+    if weights.sum() > 0:
+        ys, xs = np.mgrid[0:h, 0:w]
+        gx, gy = (xs * weights).sum() / weights.sum(), (ys * weights).sum() / weights.sum()
+        cv2.circle(canvas, (int(left + gx), int(top + gy)), 5, (255, 220, 0), -1)
+    points = []
+    for column in range(0, w, max(1, w // 8)):
+        rows = np.nonzero(alpha[:, column])[0]
+        if rows.size:
+            points.append((left + column, top + int(rows[-1])))
+    for a, b in zip(points, points[1:]):
+        cv2.line(canvas, a, b, (255, 60, 60), 2)
+    for point in points:
+        cv2.circle(canvas, point, 4, (0, 230, 230), -1)
+
+
+def render_scene(tileset, frame, size, params, zoom=1, with_wall=True, squash=SQUASH, overlay=False):
     """Returns a PIL-ready RGB array: the object with its projected shadow on the ground, and a wall block beside it."""
     sprite = load_rgba(sprite_path(frame))
     h, w = sprite.shape[:2]
@@ -119,7 +154,10 @@ def render_scene(tileset, frame, size, params, zoom=1, with_wall=True, squash=SQ
         wall_bottom = base_y
         composite(canvas, wall_shadow, wx - wall_pad_x + wall_pad_x - wall_pad_x, wall_bottom - (wall_shadow.shape[0] - wall_pad_bottom), color, 1.0)
         composite(canvas, wall, wx, wall_bottom - wall.shape[0])
-    return np.clip(canvas, 0, 255).astype(np.uint8)
+    result = np.clip(canvas, 0, 255).astype(np.uint8)
+    if overlay:
+        draw_overlay(result, small, sprite_left, sprite_bottom)
+    return result
 
 
 def load_all():
@@ -147,6 +185,7 @@ def run_gui():
     profile_var = tk.StringVar(value="dome")
     zoom_var = tk.IntVar(value=1)
     wall_var = tk.BooleanVar(value=True)
+    overlay_var = tk.BooleanVar(value=False)
     status = tk.StringVar(value="")
 
     left = ttk.Frame(root)
@@ -178,7 +217,7 @@ def run_gui():
         if not state["frame"]:
             return
         tileset = tileset_box.get()
-        image = render_scene(tileset, state["frame"], state["size"], dict(sp.DEFAULTS, **current_params()), zoom_var.get(), wall_var.get())
+        image = render_scene(tileset, state["frame"], state["size"], dict(sp.DEFAULTS, **current_params()), zoom_var.get(), wall_var.get(), overlay=overlay_var.get())
         state["photo"] = ImageTk.PhotoImage(Image.fromarray(image))
         picture.config(image=state["photo"])
 
@@ -208,7 +247,7 @@ def run_gui():
         redraw()
 
     ttk.Label(right, text="Profile").pack(anchor="w")
-    profile_box = ttk.Combobox(right, textvariable=profile_var, values=["dome", "cylinder", "low", "tuft"], state="readonly")
+    profile_box = ttk.Combobox(right, textvariable=profile_var, values=["dome", "cylinder", "low", "tuft", "billboard"], state="readonly")
     profile_box.pack(anchor="w")
     profile_box.bind("<<ComboboxSelected>>", schedule)
     for key, label, low, high, step in SLIDERS:
@@ -219,6 +258,7 @@ def run_gui():
     for z in (1, 2, 4):
         ttk.Radiobutton(zoom_row, text="%dx" % z, value=z, variable=zoom_var, command=redraw).pack(side="left")
     ttk.Checkbutton(zoom_row, text="wall", variable=wall_var, command=redraw).pack(side="left", padx=8)
+    ttk.Checkbutton(zoom_row, text="overlay", variable=overlay_var, command=redraw).pack(side="left")
 
     def save_params():
         saved[state["frame"]] = current_params()
@@ -256,12 +296,13 @@ def run_headless(folder):
     config = json.load(open(CONFIG, encoding="utf-8"))["decor"]
     os.makedirs(folder, exist_ok=True)
     saved = load_all()
-    for tileset, wanted in (("field", ("log", "branch pile")), ("snow", ("snow rock", "snow grass")), ("desert", ("thorny bush",))):
+    for tileset, wanted in (("field", ("log", "branch pile")), ("snow", ("snow rock", "snow grass", "fir")), ("desert", ("thorny bush",))):
         for name, frame, size in big_items(config, tileset):
             if name in wanted:
                 params = dict(defaults_for(frame, tileset), **saved.get(frame, {}))
-                image = render_scene(tileset, frame, size, params, 2)
-                cv2.imwrite(os.path.join(folder, "tool_%s_%s.png" % (tileset, name.replace(" ", "_"))), cv2.cvtColor(image, cv2.COLOR_RGB2BGR))
+                for tag, flag in (("", False), ("_overlay", True)):
+                    image = render_scene(tileset, frame, size, params, 2, True, overlay=flag)
+                    cv2.imwrite(os.path.join(folder, "tool_%s_%s%s.png" % (tileset, name.replace(" ", "_"), tag)), cv2.cvtColor(image, cv2.COLOR_RGB2BGR))
 
 
 if __name__ == "__main__":

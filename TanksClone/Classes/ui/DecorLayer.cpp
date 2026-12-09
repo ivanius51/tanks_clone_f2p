@@ -131,7 +131,7 @@ void DecorLayer::Build(const model::DecorSettings& InSettings, const TArray<mode
 			constexpr float PadBottom = 0.25f; // must match shadow_project.py: the base row of the sprite sits this share of its height above the bottom of the frame
 			constexpr float PadTop = 0.10f;
 			Projected->setColor(cocos2d::Color3B(ShadowColor[0], ShadowColor[1], ShadowColor[2]));
-			Projected->setOpacity(static_cast<GLubyte>(std::clamp(255.0f * Item.CastScale, 0.0f, 255.0f)));
+			Projected->setOpacity(static_cast<GLubyte>(std::clamp(215.0f * Item.CastScale, 0.0f, 255.0f)));
 			Projected->setAnchorPoint(cocos2d::Vec2(0.5f, PadBottom / (1.0f + PadTop + PadBottom)));
 			Projected->setScale(Scale, Scale * Ground.Squash);
 			Projected->setPosition(FootPosition);
