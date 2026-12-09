@@ -11,7 +11,7 @@ import sys
 
 LAYERS = ("model", "viewmodel", "ports", "core", "game", "services")
 # services that still use the engine; remove each one here as it moves off
-PENDING = {"AtlasResource", "ResourceManager"}
+PENDING = {"ResourceManager"}
 ENGINE = re.compile(r'cocos2d\b|#include\s+["<](2d|base|math|renderer|audio|extensions|ui/UI|platform/CC)')
 COMMENT = re.compile(r'//[^\n]*|/\*.*?\*/', re.S)
 

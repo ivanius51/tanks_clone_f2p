@@ -1,4 +1,4 @@
-#include "AtlasResource.h"
+#include "services/AtlasResource.h"
 
 #include <fstream>
 #include <iterator>
@@ -263,7 +263,12 @@ void AtlasResource::CreateAsync(FPersistentString InName, FPersistentString InSd
 				if (cocos2d::Texture2D* const Texture = cocos2d::Director::getInstance()->getTextureCache()->addImage(InDecoded->Image, TextureStr))
 				{
 					Result = FAtlasHandle(new AtlasResource(InName, InSdPath, InRegistry));
-					Result->Attach(PathId, Texture, InDecoded->PlistText);
+					if (InRegistry)
+					{
+						ApplyFilteringTo(Texture, InRegistry->bSmoothPixels);
+					}
+					cocos2d::SpriteFrameCache::getInstance()->addSpriteFramesWithFileContent(InDecoded->PlistText, Texture);
+					Result->Bind(PathId);
 				}
 			}
 
@@ -316,25 +321,12 @@ FPersistentString AtlasResource::GetLoadedPath() const
 	return LoadedPath;
 }
 
-void AtlasResource::Attach(FPersistentString InPath, cocos2d::Texture2D* const InTexture)
+void AtlasResource::Bind(const FPersistentString& InPath)
 {
 	if (Registry)
 	{
-		ApplyFilteringTo(InTexture, Registry->bSmoothPixels);
 		Registry->Loaded.InsertOrAssign(Name, this);
 	}
-	cocos2d::SpriteFrameCache::getInstance()->addSpriteFramesWithFile(std::string(InPath.View()), InTexture);
-	LoadedPath = InPath;
-}
-
-void AtlasResource::Attach(FPersistentString InPath, cocos2d::Texture2D* const InTexture, const std::string& InPlistText)
-{
-	if (Registry)
-	{
-		ApplyFilteringTo(InTexture, Registry->bSmoothPixels);
-		Registry->Loaded.InsertOrAssign(Name, this);
-	}
-	cocos2d::SpriteFrameCache::getInstance()->addSpriteFramesWithFileContent(InPlistText, InTexture);
 	LoadedPath = InPath;
 }
 
@@ -355,7 +347,12 @@ void AtlasResource::Load()
 			LoadedPath = FPersistentString();
 			return;
 		}
-		Attach(FPersistentString(Path), Scaled, Decoded->PlistText);
+		if (Registry)
+			{
+				ApplyFilteringTo(Scaled, Registry->bSmoothPixels);
+			}
+			cocos2d::SpriteFrameCache::getInstance()->addSpriteFramesWithFileContent(Decoded->PlistText, Scaled);
+			Bind(FPersistentString(Path));
 		return;
 	}
 	cocos2d::Texture2D* const Texture = cocos2d::Director::getInstance()->getTextureCache()->addImage(TexturePath(Path));
@@ -365,7 +362,12 @@ void AtlasResource::Load()
 		LoadedPath = FPersistentString();
 		return;
 	}
-	Attach(FPersistentString(Path), Texture);
+	if (Registry)
+		{
+			ApplyFilteringTo(Texture, Registry->bSmoothPixels);
+		}
+		cocos2d::SpriteFrameCache::getInstance()->addSpriteFramesWithFile(Path, Texture);
+		Bind(FPersistentString(Path));
 }
 
 void AtlasResource::Unload()

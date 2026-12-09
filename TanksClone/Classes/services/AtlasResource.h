@@ -7,12 +7,6 @@
 #include "templates/TContainers.h"
 #include "templates/TStoredString.h"
 
-namespace cocos2d
-{
-class Texture2D;
-class Image;
-}
-
 namespace game
 {
 class AtlasResource;
@@ -51,8 +45,8 @@ private:
 	AtlasResource(FPersistentString InName, FPersistentString InSdPath, const FAtlasRegistryHandle& InRegistry);
 	~AtlasResource() override;
 
-	void Attach(FPersistentString InPath, cocos2d::Texture2D* InTexture);
-	void Attach(FPersistentString InPath, cocos2d::Texture2D* InTexture, const std::string& InPlistText);
+	/** Registers this atlas as loaded from the path, once the engine side has its texture and frames. */
+	void Bind(const FPersistentString& InPath);
 
 	FPersistentString SdPath;
 	FPersistentString LoadedPath;
