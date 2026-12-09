@@ -239,7 +239,7 @@ void AddTurnTests(TestSuite& InSuite)
 	InSuite.Add("Wheels: a wheeled vehicle never turns on the spot in the open", [](TestContext& InContext)
 		{
 						const cocos2d::Vec2 Start(TileSize * 4.5f, TileSize * 4.5f);
-						Vehicle* CurrentTank = CreateTankAt(InContext, "configs/test/wheeled_vehicle.json", Start);
+						Vehicle* CurrentTank = CreateTankAt(InContext, "configs/test/vehicles/wheeled_vehicle.json", Start);
 						if (!CurrentTank)
 						{
 							return;
@@ -390,7 +390,7 @@ void AddTurnTests(TestSuite& InSuite)
 
 	InSuite.Add("Cloaker: the tank turns nearly invisible, and a hit shows it", [](TestContext& InContext)
 		{
-						Vehicle* Cloaker = CreateTankAt(InContext, "configs/test/cloaker_vehicle.json", cocos2d::Vec2(TileSize * 4.5f, TileSize * 3.5f));
+						Vehicle* Cloaker = CreateTankAt(InContext, "configs/test/vehicles/cloaker_vehicle.json", cocos2d::Vec2(TileSize * 4.5f, TileSize * 3.5f));
 						if (!Cloaker)
 						{
 							return;
@@ -484,7 +484,7 @@ void ApplyAttachment(const model::Attachment&, model::AttachmentSet::EChange) ov
 
 	InSuite.Add("Minelayer: a driving minelayer leaves still mines of its team behind it", [](TestContext& InContext)
 		{
-						Vehicle* Layer = CreateTankAt(InContext, "configs/test/minelayer_vehicle.json", cocos2d::Vec2(TileSize * 4.5f, TileSize * 2.5f));
+						Vehicle* Layer = CreateTankAt(InContext, "configs/test/vehicles/minelayer_vehicle.json", cocos2d::Vec2(TileSize * 4.5f, TileSize * 2.5f));
 						if (!Layer)
 						{
 							return;
@@ -507,8 +507,8 @@ void ApplyAttachment(const model::Attachment&, model::AttachmentSet::EChange) ov
 
 	InSuite.Add("Engineer: an engineer heals a damaged ally nearby by itself", [](TestContext& InContext)
 		{
-						Vehicle* Engineer = CreateTankAt(InContext, "configs/test/engineer_vehicle.json", cocos2d::Vec2(TileSize * 4.5f, TileSize * 3.5f));
-						Vehicle* Ally = CreateTankAt(InContext, "configs/test/engineer_vehicle.json", cocos2d::Vec2(TileSize * 6.5f, TileSize * 3.5f));
+						Vehicle* Engineer = CreateTankAt(InContext, "configs/test/vehicles/engineer_vehicle.json", cocos2d::Vec2(TileSize * 4.5f, TileSize * 3.5f));
+						Vehicle* Ally = CreateTankAt(InContext, "configs/test/vehicles/engineer_vehicle.json", cocos2d::Vec2(TileSize * 6.5f, TileSize * 3.5f));
 						if (!Engineer || !Ally)
 						{
 							return;
@@ -534,7 +534,7 @@ void ApplyAttachment(const model::Attachment&, model::AttachmentSet::EChange) ov
 	InSuite.Add("Mortar: the shell lands on a tank ahead and hurts it with the blast", [](TestContext& InContext)
 		{
 						Vehicle* Target = CreateTankAt(InContext, PlayerTankPath(), cocos2d::Vec2(TileSize * 4.5f, TileSize * 8.5f));
-						Vehicle* Mortar = CreateTankAt(InContext, "configs/test/mortar_vehicle.json", cocos2d::Vec2(TileSize * 4.5f, TileSize * 3.5f));
+						Vehicle* Mortar = CreateTankAt(InContext, "configs/test/vehicles/mortar_vehicle.json", cocos2d::Vec2(TileSize * 4.5f, TileSize * 3.5f));
 						if (!Target || !Mortar)
 						{
 							return;
@@ -549,8 +549,8 @@ void ApplyAttachment(const model::Attachment&, model::AttachmentSet::EChange) ov
 
 	InSuite.Add("Collision size: a config can fix the box in tiles, whatever the sprite frame size is", [](TestContext& InContext)
 		{
-						Vehicle* Plain = CreateTankAt(InContext, "configs/test/engineer_vehicle.json", cocos2d::Vec2(TileSize * 2.5f, TileSize * 3.5f));
-						Vehicle* Small = CreateTankAt(InContext, "configs/test/small_collision_vehicle.json", cocos2d::Vec2(TileSize * 6.5f, TileSize * 3.5f));
+						Vehicle* Plain = CreateTankAt(InContext, "configs/test/vehicles/engineer_vehicle.json", cocos2d::Vec2(TileSize * 2.5f, TileSize * 3.5f));
+						Vehicle* Small = CreateTankAt(InContext, "configs/test/vehicles/small_collision_vehicle.json", cocos2d::Vec2(TileSize * 6.5f, TileSize * 3.5f));
 						if (!Plain || !Small)
 						{
 							return;
@@ -660,7 +660,7 @@ void ApplyAttachment(const model::Attachment&, model::AttachmentSet::EChange) ov
 	InSuite.Add("Ram: charges a tank in line ahead, hurts it on contact and stands stunned", [](TestContext& InContext)
 		{
 						Vehicle* Target = CreateTankAt(InContext, PlayerTankPath(), cocos2d::Vec2(TileSize * 4.5f, TileSize * 7.5f));
-						Vehicle* Ram = CreateTankAt(InContext, "configs/test/ram_vehicle.json", cocos2d::Vec2(TileSize * 4.5f, TileSize * 3.5f));
+						Vehicle* Ram = CreateTankAt(InContext, "configs/test/vehicles/ram_vehicle.json", cocos2d::Vec2(TileSize * 4.5f, TileSize * 3.5f));
 						if (!Target || !Ram)
 						{
 							return;

@@ -1,0 +1,7 @@
+{
+	"extends": "cfg.enemy.Btr",
+	"team": "Player",
+	"scale": 2.0,
+	"ai": "None",
+	"turn_time": 0.7
+}

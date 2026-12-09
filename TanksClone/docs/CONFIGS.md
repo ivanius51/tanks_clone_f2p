@@ -19,6 +19,7 @@ An id is the path without `.json` (`objects/spawnables/walls/brick`).
 |---|---|---|
 | `resources/` | id -> file registry (atlases, sounds, fonts, configs) | `ResourceManager` |
 | `levels/` | `campaign/level_N.json`, `test/` fields | `LevelLoader` |
+| `test/` | `galleries/` (showcase scenes), `vehicles/` (test tanks: `"extends": "cfg.enemy.X"` plus the keys the test changes) | tests, `--showcase` |
 | `objects/spawnables/` | things a level map or editor places: `walls/` (brick, stone, wood, base), `props/` (crate, fuel_barrel, level_mine, level_wreck) | `ObjectsFactory` |
 | `objects/movables/` | `tanks/` (player, `enemies/`, `spawned/`), `projectiles/` (bullets, mine) | `ObjectsFactory`, `EnemyCatalog` |
 | `objects/weapons/` | one file per weapon (`cfg.weapon.<id>`): bullet, reload, burst, icon, muzzle flash, sound. A tank lists ids: `"weapons": ["cannon", { "id": "shotgun", "locked": true }]`; the name key is `WEAPON_<ID>` unless the file has `name` | `TankLoader` |
@@ -59,7 +60,7 @@ Rules:
 
 Tank files: `move_animation` is `"vfx.<id>"` (like `sound_armor`: `"sfx.hit_armor"`); the definition (`frames`, `count`, `delay`) is that id in `views/effects`. Effect ids (`hit_effect`, `edge_effect`, `fade_effect`, `pickup_effect`) were already ids into `views/effects`.
 
-`ObjectsFactory::ReadValues(id)` merges the `look` and `balance` parts into an object's values (keys in the object file win). A missing upgrade tree node or buff look is logged. Loader and tick time budgets are in `platform/loading.json`; `resources.json` is only the index of the resource tables.
+`ObjectsFactory::ReadValues(id)` merges the `look` and `balance` parts and an `extends` base object into an object's values (keys in the object file win). A missing upgrade tree node or buff look is logged. Loader and tick time budgets are in `platform/loading.json`; `resources.json` is only the index of the resource tables.
 
 ## Widget files (`ui/widgets/<name>.json`, 2026-11-23)
 

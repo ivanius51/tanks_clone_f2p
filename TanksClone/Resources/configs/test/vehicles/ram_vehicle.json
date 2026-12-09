@@ -1,0 +1,6 @@
+{
+	"extends": "cfg.enemy.Ram",
+	"scale": 2.0,
+	"ai": "None",
+	"turn_time": 0.3
+}

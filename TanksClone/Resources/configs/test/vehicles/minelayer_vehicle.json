@@ -1,0 +1,7 @@
+{
+	"extends": "cfg.enemy.Minelayer",
+	"scale": 2.0,
+	"ai": "None",
+	"turn_time": 0.35,
+	"abilities": [{"type": "Shoot"}, {"type": "LayMine", "bullet": "cfg.mine", "damage": 4, "cooldown": 0.3, "sound": "sfx.player_shot"}]
+}

@@ -1,0 +1,7 @@
+{
+	"extends": "cfg.enemy.Cloaker",
+	"scale": 2.0,
+	"ai": "None",
+	"turn_time": 0.35,
+	"abilities": [{"type": "Shoot"}, {"type": "Cloak", "duration": 3.5, "cooldown": 0.5, "fade_time": 0.2, "hidden_opacity": 0.08, "sound": "sfx.pause"}]
+}

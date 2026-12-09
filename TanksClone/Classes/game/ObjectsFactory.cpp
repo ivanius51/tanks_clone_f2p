@@ -8,6 +8,7 @@
 #include "model/base/Log.h"
 
 #include "core/ConfigReader.h"
+#include "core/JsonConfigNode.h"
 #include "core/DataConverter.h"
 #include "core/GameConstants.h"
 #include "core/GameContext.h"
@@ -84,6 +85,22 @@ model::JsonValue::Object ObjectsFactory::ReadValues(const std::string_view InCon
 			}
 		}
 	}
+	// "extends": another object config this one copies; its own keys win.
+	const model::JsonValue* const Base = Result.Find("extends");
+	if (Base && Base->IsString())
+	{
+		const FPersistentString BasePath = config_refs::ResolveName(Base->AsString());
+		if (BasePath.View() != InConfigId)
+		{
+			for (const auto& Entry : ReadValues(BasePath.View()))
+			{
+				if (!Result.Find(Entry.Key.View()))
+				{
+					Result.InsertOrAssign(Entry.Key, Entry.Value);
+				}
+			}
+		}
+	}
 	ResolveMoveAnimation(Result);
 	return Result;
 }
@@ -110,7 +127,9 @@ FGameObjectHandle ObjectsFactory::CreateFromConfig(const std::string_view InConf
 	FGameObjectHandle Result = Create(ParseObjectType(*Type), ConfigData, InLayer);
 	if (Vehicle* const CreatedTank = ObjectCast<Vehicle>(Result.Get()))
 	{
-		CreatedTank->ApplyDef(TankLoader::ReadTank(GameContext::Get<ConfigReader>().GetConfig(InConfigId)));
+		// The merged values, so a tank that "extends" another gets its weapons and abilities too.
+		const model::JsonValue Merged(ConfigData);
+		CreatedTank->ApplyDef(TankLoader::ReadTank(JsonConfigNode(Merged, InConfigId)));
 	}
 	return Result;
 }

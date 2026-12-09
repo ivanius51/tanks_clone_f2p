@@ -1,0 +1,7 @@
+{
+	"extends": "cfg.enemy.Engineer",
+	"scale": 2.0,
+	"ai": "None",
+	"turn_time": 0.35,
+	"abilities": [{"type": "Shoot"}, {"type": "Repair", "cooldown": 0.5, "range_tiles": 3.5, "heal": 2, "max_targets": 2, "sound": "sfx.bonus_pickup"}]
+}
