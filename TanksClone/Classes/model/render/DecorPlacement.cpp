@@ -1,0 +1,218 @@
+#include "model/render/DecorPlacement.h"
+
+#include <algorithm>
+#include <cmath>
+
+namespace game::model
+{
+namespace
+{
+	constexpr float PlaceJitter = 0.35f;
+	constexpr int MaxCompanions = 3;
+	constexpr float LeanDegrees = 18.0f;
+	constexpr float ScaleSpread = 0.18f;
+
+	/** A small deterministic generator (SplitMix32): the same seed gives the same decor on every platform. */
+	class FDecorRandom
+	{
+	public:
+		explicit FDecorRandom(const std::uint32_t InSeed)
+			: State(InSeed)
+		{
+		}
+
+		std::uint32_t Next()
+		{
+			State += 0x9E3779B9u;
+			std::uint32_t Value = State;
+			Value = (Value ^ (Value >> 16)) * 0x85EBCA6Bu;
+			Value = (Value ^ (Value >> 13)) * 0xC2B2AE35u;
+			return Value ^ (Value >> 16);
+		}
+
+		float Unit() { return static_cast<float>(Next() & 0xFFFFFFu) / 16777216.0f; }
+		float Range(const float InLow, const float InHigh) { return InLow + (InHigh - InLow) * Unit(); }
+
+	private:
+		std::uint32_t State;
+	};
+
+	/** Picks an item of the group by weight; -1 when the group has none. */
+	int PickItem(const TArray<DecorItemDef>& InItems, const DecorGroup InGroup, FDecorRandom& InRandom)
+	{
+		float Total = 0.0f;
+		for (const DecorItemDef& Item : InItems)
+		{
+			Total += Item.Group == InGroup ? std::max(0.0f, Item.Weight) : 0.0f;
+		}
+		if (Total <= 0.0f)
+		{
+			return -1;
+		}
+		float Roll = InRandom.Unit() * Total;
+		for (std::size_t Index = 0; Index < InItems.Size(); ++Index)
+		{
+			if (InItems[Index].Group != InGroup)
+			{
+				continue;
+			}
+			Roll -= std::max(0.0f, InItems[Index].Weight);
+			if (Roll <= 0.0f)
+			{
+				return static_cast<int>(Index);
+			}
+		}
+		return -1;
+	}
+
+	DecorSprite MakeSprite(const TArray<DecorItemDef>& InItems, const int InItem, const float InColumn, const float InRow, FDecorRandom& InRandom)
+	{
+		// kept inside the map: a sprite that crossed the border would hang over the frame
+		DecorSprite Sprite;
+		Sprite.Item = InItem;
+		Sprite.Column = InColumn;
+		Sprite.Row = InRow;
+		Sprite.bFlip = (InRandom.Next() & 1u) != 0;
+		Sprite.Rotation = InItems[static_cast<std::size_t>(InItem)].bUpright ? InRandom.Range(-LeanDegrees, LeanDegrees) : InRandom.Range(0.0f, 360.0f);
+		Sprite.Scale = 1.0f + InRandom.Range(-ScaleSpread, ScaleSpread);
+		return Sprite;
+	}
+}
+
+bool DecorSettings::Load(const IConfigNode& InNode, const std::string& InTileset)
+{
+	Items.Clear();
+	const IConfigNode* const Entry = InNode.FindChild(InTileset);
+	if (!Entry)
+	{
+		return false;
+	}
+	Entry->TryRead("ground_per_cell", GroundPerCell);
+	Entry->TryRead("feet_per_wall", FeetPerWall);
+	Entry->TryRead("big_per_cell", BigPerCell);
+	Entry->TryRead("big_spacing", BigSpacing);
+	TArray<int> Channels;
+	if (Entry->TryRead("tint", Channels) && Channels.Size() == 3)
+	{
+		for (std::size_t Channel = 0; Channel < 3; ++Channel)
+		{
+			Tint[Channel] = static_cast<std::uint8_t>(std::clamp(Channels[Channel], 0, 255));
+		}
+	}
+	if (const IConfigNode* const List = Entry->FindChild("items"))
+	{
+		for (std::size_t Index = 0; Index < List->GetItemCount(); ++Index)
+		{
+			const IConfigNode* const Node = List->GetItem(Index);
+			DecorItemDef Item;
+			std::string Group;
+			if (!Node->TryRead("frame", Item.Frame) || Item.Frame.empty())
+			{
+				continue;
+			}
+			Node->TryRead("group", Group);
+			Item.Group = Group == "feet" ? DecorGroup::Feet : Group == "big" ? DecorGroup::Big : DecorGroup::Ground;
+			Node->TryRead("weight", Item.Weight);
+			Node->TryRead("size", Item.SizeTiles);
+			Node->TryRead("upright", Item.bUpright);
+			Node->TryRead("tinted", Item.bTinted);
+			Items.PushBack(std::move(Item));
+		}
+	}
+	return !Items.IsEmpty();
+}
+
+TArray<DecorSprite> DecorPlacement::Place(const int InColumns, const int InRows, const TArray<std::uint8_t>& InBlocked, const TArray<std::uint8_t>& InWalls, const TArray<std::uint8_t>& InFloor, const unsigned InSeed, const DecorSettings& InSettings)
+{
+	TArray<DecorSprite> Sprites;
+	const std::size_t CellCount = static_cast<std::size_t>(InColumns) * static_cast<std::size_t>(InRows);
+	if (InColumns <= 0 || InRows <= 0 || InSettings.IsEmpty())
+	{
+		return Sprites;
+	}
+	const TArray<DecorItemDef>& Items = InSettings.GetItems();
+	const auto Inside = [&](const int InColumn, const int InRow)
+	{
+		return InColumn >= 0 && InRow >= 0 && InColumn < InColumns && InRow < InRows;
+	};
+	const auto Flag = [&](const TArray<std::uint8_t>& InMask, const int InColumn, const int InRow)
+	{
+		return InMask.Size() >= CellCount && Inside(InColumn, InRow) && InMask[static_cast<std::size_t>(InRow) * static_cast<std::size_t>(InColumns) + static_cast<std::size_t>(InColumn)] != 0;
+	};
+	const auto IsOpen = [&](const int InColumn, const int InRow)
+	{
+		return Inside(InColumn, InRow) && !Flag(InBlocked, InColumn, InRow) && !Flag(InWalls, InColumn, InRow) && !Flag(InFloor, InColumn, InRow);
+	};
+
+	FDecorRandom Random(InSeed * 2654435761u + 17u);
+	TArray<std::uint8_t> BigTaken;
+	BigTaken.Resize(CellCount, 0);
+	const int Spacing = std::max(1, InSettings.GetBigSpacing());
+
+	for (int Row = 0; Row < InRows; ++Row)
+	{
+		for (int Column = 0; Column < InColumns; ++Column)
+		{
+			if (Flag(InWalls, Column, Row) && Inside(Column, Row + 1) && IsOpen(Column, Row + 1) && Random.Unit() < InSettings.GetFeetPerWall())
+			{
+				// Tufts at the foot of the wall: their base is the wall's lower edge, so they lap over the wall base.
+				const int Count = 1 + static_cast<int>(Random.Next() % 2u);
+				for (int Tuft = 0; Tuft < Count; ++Tuft)
+				{
+					const int Item = PickItem(Items, DecorGroup::Feet, Random);
+					if (Item >= 0)
+					{
+						Sprites.PushBack(MakeSprite(Items, Item, static_cast<float>(Column) + Random.Range(0.1f, 0.9f), static_cast<float>(Row + 1) + Random.Range(-0.05f, 0.12f), Random));
+					}
+				}
+			}
+			if (!IsOpen(Column, Row))
+			{
+				continue;
+			}
+			if (Random.Unit() < InSettings.GetGroundPerCell())
+			{
+				// A group: an anchor and a few companions close by, so the objects stand in places and are not sprinkled evenly.
+				const int Anchor = PickItem(Items, DecorGroup::Ground, Random);
+				if (Anchor >= 0)
+				{
+					const float CenterColumn = static_cast<float>(Column) + Random.Range(0.15f, 0.85f);
+					const float CenterRow = static_cast<float>(Row) + Random.Range(0.25f, 0.95f);
+					Sprites.PushBack(MakeSprite(Items, Anchor, CenterColumn, CenterRow, Random));
+					const int Companions = static_cast<int>(Random.Next() % static_cast<std::uint32_t>(MaxCompanions + 1));
+					for (int Companion = 0; Companion < Companions; ++Companion)
+					{
+						const int Item = PickItem(Items, DecorGroup::Ground, Random);
+						if (Item >= 0)
+						{
+							Sprites.PushBack(MakeSprite(Items, Item, CenterColumn + Random.Range(-PlaceJitter, PlaceJitter), CenterRow + Random.Range(-PlaceJitter, PlaceJitter), Random));
+						}
+					}
+				}
+			}
+			if (Random.Unit() < InSettings.GetBigPerCell() && IsOpen(Column + 1, Row) && IsOpen(Column - 1, Row) && IsOpen(Column, Row + 1) && IsOpen(Column, Row - 1))
+			{
+				bool bClear = true;
+				for (int NearRow = Row - Spacing; NearRow <= Row + Spacing && bClear; ++NearRow)
+				{
+					for (int NearColumn = Column - Spacing; NearColumn <= Column + Spacing; ++NearColumn)
+					{
+						bClear = !Flag(BigTaken, NearColumn, NearRow);
+						if (!bClear)
+						{
+							break;
+						}
+					}
+				}
+				const int Item = bClear ? PickItem(Items, DecorGroup::Big, Random) : -1;
+				if (Item >= 0)
+				{
+					BigTaken[static_cast<std::size_t>(Row) * static_cast<std::size_t>(InColumns) + static_cast<std::size_t>(Column)] = 1;
+					Sprites.PushBack(MakeSprite(Items, Item, static_cast<float>(Column) + 0.5f, static_cast<float>(Row) + 0.8f, Random));
+				}
+			}
+		}
+	}
+	return Sprites;
+}
+} // namespace game::model

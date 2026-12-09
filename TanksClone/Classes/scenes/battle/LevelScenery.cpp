@@ -7,6 +7,7 @@
 #include "core/ResourceIds.h"
 #include "view/cocos/fx/HeightShadowLayer.h"
 #include "model/base/ConfigNode.h"
+#include "model/render/DecorPlacement.h"
 #include "scenes/battle/BattleCommon.h"
 #include "services/ArtStyle.h"
 #include "services/ConfigRefs.h"
@@ -14,6 +15,7 @@
 #include "services/LevelLegendManager.h"
 #include "services/ProfileManager.h"
 #include "ui/Background.h"
+#include "ui/DecorLayer.h"
 #include "ui/ForestSpriteLayer.h"
 #include "ui/ForestTileLayer.h"
 #include "ui/GraphicsBenchmark.h"
@@ -27,6 +29,7 @@ namespace
 {
 	constexpr unsigned FloorSeedShift = 101;
 	constexpr unsigned ForestSpriteSeedShift = 211;
+	constexpr unsigned DecorSeedShift = 307;
 
 	// Turns a copy of a drawing into its own shadow.
 	void TintAsShadow(cocos2d::Node& InNode, const float InOpacity)
@@ -133,6 +136,7 @@ void LevelScenery::BuildStanding(cocos2d::Node& InWorld)
 			InWorld.addChild(Heights, view::cocos::GetZOrder(model::RenderLayer::WallShadows));
 		}
 	}
+	AddDecor(InWorld);
 }
 
 model::TileMergeSettings LevelScenery::LoadSettings() const
@@ -251,6 +255,47 @@ void LevelScenery::AddForestSprites(const model::TileMergeSettings& InSettings, 
 	if (cocos2d::Node* const Trees = ForestSpriteLayer::Create(InSettings, Columns, Rows, Forest, Blocked, InSeed + ForestSpriteSeedShift))
 	{
 		InParent->addChild(Trees);
+	}
+}
+
+void LevelScenery::AddDecor(cocos2d::Node& InWorld) const
+{
+	const model::IConfigNode* const Config = config_refs::FindChild(ids::configs::Background, "decor");
+	model::DecorSettings Settings;
+	if (view::cocos::AreVisualsHeadless() || !Config || !Settings.Load(*Config, Tileset))
+	{
+		return;
+	}
+	const int Columns = Level->GetColumnCount();
+	const int Rows = Level->GetRowCount();
+	TArray<std::uint8_t> Blocked;
+	Blocked.Resize(static_cast<std::size_t>(Columns) * static_cast<std::size_t>(Rows), 0);
+	for (int Row = 0; Row < Rows && Row < static_cast<int>(Level->Rows.Size()); ++Row)
+	{
+		for (int Column = 0; Column < Columns && Column < static_cast<int>(Level->Rows[Row].size()); ++Column)
+		{
+			Blocked[static_cast<std::size_t>(Row) * static_cast<std::size_t>(Columns) + static_cast<std::size_t>(Column)] = Level->Rows[Row][Column] != '.' ? 1 : 0;
+		}
+	}
+	// Any floor material (water, mud, road, forest) keeps the decor off: it belongs to the plain ground.
+	TArray<std::uint8_t> Floor;
+	Floor.Resize(Blocked.Size(), 0);
+	for (const model::MergeMaterial Material : { model::MergeMaterial::Water, model::MergeMaterial::Dirt, model::MergeMaterial::Road, model::MergeMaterial::Forest })
+	{
+		const TArray<std::uint8_t> Mask = BuildGroundMask(Material);
+		for (std::size_t Cell = 0; Cell < Floor.Size() && Cell < Mask.Size(); ++Cell)
+		{
+			Floor[Cell] = Floor[Cell] || Mask[Cell] ? 1 : 0;
+		}
+	}
+	const TArray<model::DecorSprite> Placed = model::DecorPlacement::Place(Columns, Rows, Blocked, BuildWallMask(), Floor, Seed + DecorSeedShift, Settings);
+	if (cocos2d::Node* const Ground = view::cocos::DecorLayer::Create(Settings, Placed, Rows, false))
+	{
+		InWorld.addChild(Ground, view::cocos::GetZOrder(model::RenderLayer::Ground, 1));
+	}
+	if (cocos2d::Node* const Feet = view::cocos::DecorLayer::Create(Settings, Placed, Rows, true))
+	{
+		InWorld.addChild(Feet, view::cocos::GetZOrder(model::RenderLayer::Walls, 1));
 	}
 }
 
