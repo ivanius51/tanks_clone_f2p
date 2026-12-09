@@ -119,6 +119,8 @@ namespace tests
 			int CheckedLabels = 0;
 			int CheckedSprites = 0;
 			Clock::time_point RunStart;
+			int SizeWidth = 0; // --size=<w>x<h>: parts that support it draw offscreen at this size, with no window involved
+			int SizeHeight = 0;
 		};
 
 		ShowcaseRun GShow;
@@ -197,6 +199,21 @@ namespace tests
 			}
 			const std::size_t ValueStart = Start + Key.size();
 			return std::string(InCommandLine.substr(ValueStart, InCommandLine.find(' ', ValueStart) - ValueStart));
+		}
+
+		// --size=<width>x<height> (for example --size=2560x1440 or 7680x4320): offscreen capture size of the parts that take it. 0 x 0 when absent.
+		std::pair<int, int> ParseShowcaseSize(std::string_view InCommandLine)
+		{
+			constexpr std::string_view Key = "--size=";
+			const std::size_t Start = InCommandLine.find(Key);
+			if (Start == std::string_view::npos)
+			{
+				return { 0, 0 };
+			}
+			int Width = 0;
+			int Height = 0;
+			std::sscanf(std::string(InCommandLine.substr(Start + Key.size(), 16)).c_str(), "%dx%d", &Width, &Height);
+			return { Width, Height };
 		}
 
 		// --art-style=<0..2> (pixel art, classic, 3D look); the profile default when absent.
@@ -507,11 +524,15 @@ namespace tests
 				{
 					GShow.Shots.PushBack({ [Tileset]()
 						{
+							if (GShow.SizeWidth > 0)
+							{
+								SetVirtualFrame(GShow.SizeWidth, GShow.SizeHeight);
+							}
 							LevelData CurrentLevel = BuiltinLevel(7);
 							CurrentLevel.Tileset = Tileset;
 							cocos2d::Director::getInstance()->replaceScene(view::cocos::GameScene::CreateForTest(CurrentLevel, false));
 						},
-						3.0f, cocos2d::StringUtils::format("weather_%s.png", Tileset) });
+						3.0f, cocos2d::StringUtils::format("weather_%s.png", Tileset), GShow.SizeWidth, GShow.SizeHeight });
 				}
 				for (const float Wait : { 0.15f, 0.45f })
 				{
@@ -845,6 +866,10 @@ namespace tests
 								cocos2d::Director::getInstance()->resume();
 							}
 							CurrentProfile.GraphicsQualityLevel = model::GraphicsQualityCount - 1;
+							if (GShow.SizeWidth > 0)
+							{
+								SetVirtualFrame(GShow.SizeWidth, GShow.SizeHeight);
+							}
 							CurrentProfile.MapScale = WallMapScale;
 							GameContext::Get<ProfileManager>().ApplySettings();
 							GameContext::Get<DepthLook>().EditSettings().GetLight().SetElevationDeg(WallSunDeg);
@@ -901,7 +926,7 @@ namespace tests
 								{ cocos2d::Director::getInstance()->pause(); },
 								cocos2d::Director::getInstance(), PreviewFreezeSeconds, 0, PreviewFreezeSeconds, false, "walls_freeze");
 						},
-						PreviewShotSeconds, std::string(bBricks ? "bricks_" : "walls_") + Tileset + ".png" });
+						PreviewShotSeconds, std::string(bBricks ? "bricks_" : "walls_") + Tileset + ".png", GShow.SizeWidth, GShow.SizeHeight });
 				}
 				return;
 			}
@@ -969,6 +994,7 @@ namespace tests
 		void BuildShots()
 		{
 			const std::string Part = ParseShowcasePart(GetCommandLineA());
+			std::tie(GShow.SizeWidth, GShow.SizeHeight) = ParseShowcaseSize(GetCommandLineA());
 			if (!Part.empty())
 			{
 				BuildPartShots(Part);
