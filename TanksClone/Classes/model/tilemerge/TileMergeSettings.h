@@ -130,6 +130,11 @@ public:
 	float GetHardBorder() const { return HardBorder; }
 	void SetHardBorder(float InHardBorder);
 	float GetPlaster() const { return Plaster; }
+	/** Clay detail multiplied into each brick (grey 128 = no change); empty = none. GPU merge only, as the floor pictures. */
+	const std::string& GetBrickSurfacePath() const { return BrickSurfacePath; }
+	float GetBrickSurfaceMix() const { return BrickSurfaceMix; }
+	/** Where plaster stays on bricks, a 4x4 tile picture read at two scales; empty = the shader's noise. GPU merge only. */
+	const std::string& GetPlasterMaskPath() const { return PlasterMaskPath; }
 	void SetPlaster(float InPlaster);
 	float GetCracks() const { return Cracks; }
 	void SetCracks(float InCracks);
@@ -241,6 +246,9 @@ private:
 	float EdgeLightDirY = -0.7071f;
 	float Roundness = 0.6f;
 	float Plaster = 0.45f;
+	std::string BrickSurfacePath;
+	float BrickSurfaceMix = 1.0f;
+	std::string PlasterMaskPath;
 	float Cracks = 0.5f;
 	std::array<MergeMaterialSettings, MergeMaterialCount> Materials{
 		MergeMaterialSettings{ 1.0f, true }, MergeMaterialSettings{ 1.0f, true }, MergeMaterialSettings{ 1.0f, true },
