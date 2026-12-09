@@ -2,6 +2,8 @@
 
 #include <cstdint>
 
+#include <string>
+
 #include "cocos2d.h"
 
 #include "model/base/JsonValue.h"
@@ -23,6 +25,9 @@ struct WallLook
 	float BigPieceStaySeconds = 0.0f;
 	/** Shows a front face where nothing stands below. */
 	bool bSideFace = false;
+	/** A building's layers under and over the walls (same size as the wall texture); empty = none. */
+	std::string RoofTexture;
+	std::string InteriorTexture;
 	/** The tint a wall about to blow up heats to. */
 	cocos2d::Color3B HeatColor{ 210, 75, 50 };
 };
@@ -41,6 +46,8 @@ public:
 	/** Rebuilds the cell sprites from the mask; cells in InBroken fly away from InHeading. */
 	/** Bit N of InOpenBelow is set when nothing stands under cell column N of the block, so its front face shows. */
 	void Draw(const model::CellGrid& InMask, bool bInMerged, const TArray<model::CellCoord>& InBroken, const model::Vec2f& InHeading, std::uint32_t InOpenBelow);
+	/** Draws the inside and the roof; the roof loses pieces as InHealthShare drops, so the inside shows through. */
+	void DrawBuilding(float InHealthShare, int InSeed);
 	/** Throws every remaining cell of the wall as debris. */
 	void ThrowAllDebris();
 

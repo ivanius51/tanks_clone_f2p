@@ -29,6 +29,8 @@ public:
 	int GetCellHealth(int InColumn, int InRow) const;
 	int GetFullCellHealth() const;
 	int CountSolid() const;
+	/** Clears every cell farther than InWallCells from the edge: a ring that is hollow inside. */
+	void Hollow(int InWallCells);
 	bool IsEmpty() const;
 
 	int Chip(HitSide InSide, float InFrom, float InTo, int InDepth, int InDamage, TArray<CellCoord>* OutBroken = nullptr);

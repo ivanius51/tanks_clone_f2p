@@ -37,6 +37,7 @@ public:
 	void ThrowWallDebris() override;
 	void PlayHeating(float InSeconds) override;
 	bool ShowsOpenSides() const override;
+	void DrawBuilding(float InHealthShare, int InSeed) override;
 
 	void SetPosition(const model::Vec2f& InPosition) override;
 	model::Vec2f GetPosition() const override;

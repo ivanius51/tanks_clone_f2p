@@ -39,10 +39,13 @@ public:
 	/** Takes charge of a new enemy: difficulty, callbacks and what its death gives. */
 	void SetUpEnemy(Vehicle& InEnemy, bool bInCountsForWin);
 	void SpawnCrate(const cocos2d::Vec2& InPosition, std::string_view InContents);
+	/** A building falls apart at once; when it does, what is inside (its contents, or a roll of its drop table) lies where it stood. */
+	void SpawnBuilding(std::string_view InConfigPath, const cocos2d::Vec2& InCenter);
 	/** Launches the waiting parts of dead carriers. */
 	void Update(float InDelta);
 
 private:
+	void SpawnContainer(std::string_view InConfigPath, const cocos2d::Vec2& InPosition, std::string_view InContents);
 	/** A dead carrier's bay: it launches its parts one after another from behind the wreck, the next only when the previous has driven clear. */
 	struct DroneBay
 	{

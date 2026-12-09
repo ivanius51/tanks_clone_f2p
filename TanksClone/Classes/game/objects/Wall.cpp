@@ -45,6 +45,11 @@ void Wall::Configure(const model::JsonValue::Object& InData)
 {
 	PhysicsObject::Configure(InData);
 	Body = model::GridBody(DataConverter::GetInt(InData, "cells", 4), DataConverter::GetInt(InData, "cell_health", 1));
+	WallCells = DataConverter::GetInt(InData, "wall_cells", 0);
+	Body.GetMask().Hollow(WallCells);
+	MaxHealth = std::max(0, DataConverter::GetInt(InData, "building_health", 0));
+	Health = MaxHealth;
+	CollapseDamage = DataConverter::GetInt(InData, "collapse_damage", 0);
 	bBase = DataConverter::GetBool(InData, "base", false);
 	bHasMergeMaterial = model::TileMergeSettings::FindMaterial(DataConverter::GetString(InData, "merge", ""), MergeMaterial);
 	Contents = DataConverter::GetString(InData, "contents", "");
@@ -205,6 +210,7 @@ bool Wall::EnsureBody() const
 	Definition.BodyShape.Anchor = model::Vec2f(0.0f, 0.0f);
 	Definition.BodyShape.GridCellsPerSide = Body.GetMask().GetCellsPerSide();
 	Definition.BodyShape.GridCellHealth = Body.GetMask().GetFullCellHealth();
+	Definition.BodyShape.GridWallCells = WallCells;
 	Definition.Profile.ObjectType = model::CollisionChannel::WorldStatic;
 	Definition.Position = Box.Origin;
 	Definition.Group = static_cast<unsigned>(GetTeam()) + 1;
@@ -243,7 +249,7 @@ bool Wall::SweepHit(const model::Vec2f& InFrom, const model::Vec2f& InTo, const 
 	return GameContext::Get<PhysicsManager>().GetWorld().SweepBody(PhysicsBody, InFrom, InTo, InHalf, OutFraction);
 }
 
-int Wall::Chip(const model::RectF& InArea, const model::HitSide InSide, const float InDepth, const int InDamage, const bool bInBreaksStone)
+int Wall::Chip(const model::RectF& InArea, const model::HitSide InSide, const float InDepth, const int InDamage, const bool bInBreaksStone, const int InBulletDamage)
 {
 	if (IsDestroying() || (!IsDestroyable() && !bInBreaksStone))
 	{
@@ -268,6 +274,19 @@ int Wall::Chip(const model::RectF& InArea, const model::HitSide InSide, const fl
 	{
 		return 0;
 	}
+	if (IsBuilding())
+	{
+		// Every side wears the same pool, whoever shoots and from wherever (inside included).
+		Health -= std::max(std::max(InBulletDamage, InDamage), 1);
+		if (Health <= 0)
+		{
+			const int Standing = GetMask().CountSolid();
+			Collapse();
+			return Standing;
+		}
+		// The roof tears open as the pool drains, whether or not a cell fell.
+		Redraw();
+	}
 	PhysicsManager& Physics = GameContext::Get<PhysicsManager>();
 	const model::GridCarveResult Result = Physics.GetWorld().Carve(PhysicsBody, Area, InSide, Depth, Damage);
 	Physics.Pump();
@@ -277,6 +296,17 @@ int Wall::Chip(const model::RectF& InArea, const model::HitSide InSide, const fl
 		events::Report("wall.chipped");
 	}
 	return Removed;
+}
+
+void Wall::Collapse()
+{
+	if (IsDestroying())
+	{
+		return;
+	}
+	Health = 0;
+	events::Report("building.collapsed");
+	Kill();
 }
 
 void Wall::OnCarved(const model::CarveEvent& InEvent)
@@ -308,6 +338,10 @@ void Wall::OnCarved(const model::CarveEvent& InEvent)
 
 void Wall::Redraw()
 {
+	if (IsBuilding() && GetVisual())
+	{
+		GetVisual()->DrawBuilding(static_cast<float>(Health) / static_cast<float>(MaxHealth), static_cast<int>(GetCollisionRect().Origin.X * 7.0f + GetCollisionRect().Origin.Y * 13.0f));
+	}
 	if (MergeView)
 	{
 		UpdateMergeView();
@@ -409,6 +443,22 @@ void Wall::OnKilled()
 		if (bBreakBlast || IsExplosive())
 		{
 			PlayExplosion(GetPosition(), IsExplosive());
+		}
+	}
+	if (IsInWorld() && CollapseDamage > 0)
+	{
+		const model::RectF Inside = GetCollisionRect();
+		TArray<Vehicle*> Trapped;
+		GameContext::Get<ObjectsFactory>().ForEachObject<Vehicle>([&](Vehicle& InTank)
+			{
+			const model::Vec2f At = InTank.GetPosition();
+			if (!InTank.IsDestroying() && InTank.IsInWorld() && At.X >= Inside.Origin.X && At.X <= Inside.Origin.X + Inside.Size.X && At.Y >= Inside.Origin.Y && At.Y <= Inside.Origin.Y + Inside.Size.Y)
+			{
+				Trapped.PushBack(&InTank);
+			} });
+		for (Vehicle* const Victim : Trapped)
+		{
+			Victim->ApplyDamage(CollapseDamage, GetLastDamageSource());
 		}
 	}
 	if (IsInWorld() && IsExplosive())

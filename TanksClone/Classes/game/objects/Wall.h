@@ -35,7 +35,12 @@ public:
 	bool Blocks(const model::RectF& InRect) const override;
 	bool SweepHit(const model::Vec2f& InFrom, const model::Vec2f& InTo, const model::Vec2f& InHalf, float& OutFraction) const override;
 
-	int Chip(const model::RectF& InArea, model::HitSide InSide, float InDepth, int InDamage, bool bInBreaksStone);
+	/** InBulletDamage is what the shot would do to a tank; a building wears down by that (or the cell damage, if more). */
+	int Chip(const model::RectF& InArea, model::HitSide InSide, float InDepth, int InDamage, bool bInBreaksStone, int InBulletDamage = 0);
+	/** Buildings: damage points left, and the full amount (0 = not a building). */
+	int GetHealth() const { return Health; }
+	int GetMaxHealth() const { return MaxHealth; }
+	bool IsBuilding() const { return MaxHealth > 0; }
 
 	const model::CellGrid& GetMask() const;
 	bool IsBase() const;
@@ -79,6 +84,13 @@ private:
 	int MergeColumn = 0;
 	int MergeRow = 0;
 	bool bBase = false;
+	/** A building is a ring of wall cells around an empty inside, worn down as a whole and falling at once at zero. */
+	int MaxHealth = 0;
+	int Health = 0;
+	int WallCells = 0;
+	int CollapseDamage = 0;
+	/** The building falls: the whole ring goes at once and whatever stands inside is hurt. */
+	void Collapse();
 	std::string Contents;
 	std::string DropTable;
 	float BlastRadius = 0.0f;

@@ -63,6 +63,8 @@ public:
 	virtual void PlayHeating(float InSeconds) {}
 	/** The wall shows a front face where nothing stands below it, so it has to know what does. */
 	virtual bool ShowsOpenSides() const { return false; }
+	/** A building shows its roof and inside: the roof tears open as the health share drops. */
+	virtual void DrawBuilding(float InHealthShare, int InSeed) {}
 	/** Runs InAction every InInterval seconds for as long as the visual lives; the key names the timer, a second call with it replaces the first. */
 	virtual void ScheduleRepeating(std::string_view, float, const TFunction<void()>&) {}
 	virtual void ScheduleUpdate(const TFunction<void(float)>& InUpdate) = 0;

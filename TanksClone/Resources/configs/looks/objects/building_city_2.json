@@ -1,0 +1,8 @@
+{
+	"hit_effect": "hit_brick",
+	"debris_seconds": 0.5,
+	"break_effect": "break_building",
+	"part_effect": "break_brick_part",
+	"roof_texture": "textures/buildings/city_2_roof.png",
+	"interior_texture": "textures/buildings/city_2_interior.png"
+}

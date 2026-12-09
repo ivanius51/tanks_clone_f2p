@@ -16,6 +16,7 @@ enum class TileRole
 	Prop,
 	Pickup,
 	Crate,
+	Building,
 	Player,
 	Spawner
 };
@@ -28,6 +29,8 @@ struct LegendEntry
 	std::string Config;
 	std::string Frame;
 	float MapScale = 1.0f;
+	// A building: its side in tiles. The tile marks its top left cell.
+	int SizeTiles = 1;
 	CellPass Pass = CellPass::Open;
 	bool bUnique = false;
 	bool bIsBase = false;

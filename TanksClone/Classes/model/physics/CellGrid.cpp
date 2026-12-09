@@ -58,6 +58,21 @@ CellGrid::CellGrid(const int InCellsPerSide, const int InCellHealth)
 {
 }
 
+void CellGrid::Hollow(const int InWallCells)
+{
+	if (InWallCells <= 0)
+	{
+		return;
+	}
+	for (int Row = InWallCells; Row < GridSize - InWallCells; ++Row)
+	{
+		for (int Column = InWallCells; Column < GridSize - InWallCells; ++Column)
+		{
+			Health[Index(Column, Row)] = 0;
+		}
+	}
+}
+
 int CellGrid::GetCellsPerSide() const
 {
 	return GridSize;

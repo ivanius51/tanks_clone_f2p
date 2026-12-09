@@ -120,6 +120,14 @@ void CocosObjectVisual::ThrowWallDebris()
 	}
 }
 
+void CocosObjectVisual::DrawBuilding(const float InHealthShare, const int InSeed)
+{
+	if (Wall)
+	{
+		Wall->DrawBuilding(InHealthShare, InSeed);
+	}
+}
+
 bool CocosObjectVisual::ShowsOpenSides() const
 {
 	return Wall && Wall->Look.bSideFace;
