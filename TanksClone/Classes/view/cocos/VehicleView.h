@@ -16,6 +16,7 @@ public:
 	void SetShield(cocos2d::Node* InNode, bool bInOn);
 	void UpdateBodyShadow(cocos2d::Node* InNode, const cocos2d::Vec2& InPosition);
 	void RemoveBodyShadow();
+	void UpdateContactShadow(const cocos2d::Sprite& InHull, const cocos2d::Vec2& InPosition);
 	/** Swaps the turret sprite to the one of the weapon ("<texture>_turret_<weapon>"), or the default turret. */
 	void ShowWeaponTurret(cocos2d::Node* InNode, std::string_view InTexturePath, std::string_view InWeaponId);
 	/** Tilts the hull in the depth look (or restores it when the look is flat). */
@@ -37,6 +38,8 @@ private:
 	model::Vec2f UpdateMotion(const cocos2d::Vec2& InPosition);
 
 	cocos2d::Node* BodyShadowNode = nullptr;
+	/** The dark ellipse right under the hull, where it meets the ground. */
+	cocos2d::Node* ContactShadowNode = nullptr;
 	model::HullMotion Motion{ LoadMotion() };
 	cocos2d::Vec2 LastPosition;
 	double LastTime = -1.0;

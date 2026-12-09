@@ -1,4 +1,5 @@
 #include "view/cocos/WallView.h"
+#include "view/cocos/fx/GroundShadow.h"
 
 #include "view/cocos/ConfigColor.h"
 #include "core/DataConverter.h"
@@ -45,6 +46,9 @@ namespace
 {
 	constexpr int CellSpriteTag = 7001;
 	constexpr int BleedTag = 7002;
+	// The share of a building's width and height that counts as its corner, and how much of the roof there stays as rubble.
+	constexpr float RubbleCornerShare = 0.22f;
+	constexpr float RubbleKeepChance = 0.6f;
 	constexpr int SideTag = 7003;
 	constexpr int InteriorTag = 7004;
 	constexpr int RoofTag = 7005;
@@ -358,6 +362,7 @@ void WallView::ThrowAllDebris()
 	// A block destroyed while still whole has no cells to throw: it just goes.
 	if (Bound)
 	{
+		GroundShadow::Release(*Bound);
 		Bound->removeChildByTag(BleedTag);
 		while (cocos2d::Node* const Face = Bound->getChildByTag(SideTag))
 		{
@@ -387,8 +392,38 @@ void WallView::ThrowAllDebris()
 			break;
 		}
 		Cell->setTag(cocos2d::Node::INVALID_TAG);
+		const cocos2d::Size Size = static_cast<cocos2d::Sprite*>(Bound)->getTextureRect().size;
+		const cocos2d::Vec2 At = Cell->getPosition();
+		const float NearX = std::min(At.x, Size.width - At.x) / std::max(1.0f, Size.width);
+		const float NearY = std::min(At.y, Size.height - At.y) / std::max(1.0f, Size.height);
+		const bool bCorner = Look.RoofTexture.empty() ? false : (NearX < RubbleCornerShare && NearY < RubbleCornerShare);
+		if (bCorner && model::VisualRandom().Float(0.0f, 1.0f) < RubbleKeepChance)
+		{
+			LeaveRubble(*Cell);
+			continue;
+		}
 		ThrowDebris(*Cell);
 	}
+}
+
+void WallView::LeaveRubble(cocos2d::Sprite& InCell)
+{
+	cocos2d::Node* const Owner = InCell.getParent();
+	cocos2d::Node* const Layer = Owner ? Owner->getParent() : nullptr;
+	if (!Layer)
+	{
+		InCell.removeFromParent();
+		return;
+	}
+	const cocos2d::Vec2 Position = Layer->convertToNodeSpace(Owner->convertToWorldSpace(InCell.getPosition()));
+	InCell.retain();
+	InCell.removeFromParent();
+	InCell.setPosition(Position);
+	Layer->addChild(&InCell, view::cocos::GetZOrder(model::RenderLayer::Debris));
+	InCell.release();
+	InCell.setColor(cocos2d::Color3B(110, 100, 92));
+	InCell.setRotation(model::VisualRandom().Float(-25.0f, 25.0f));
+	InCell.setScale(InCell.getScale() * model::VisualRandom().Float(0.7f, 1.0f));
 }
 
 } // namespace game::view::cocos

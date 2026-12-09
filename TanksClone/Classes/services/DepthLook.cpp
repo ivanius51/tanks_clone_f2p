@@ -94,6 +94,11 @@ bool DepthLook::IsShadowEnabled() const
 	return GetArtStyle().bShadows;
 }
 
+bool DepthLook::IsTankShadowEnabled() const
+{
+	return GetArtStyle().bShadows || GetArtStyle().bTankShadow;
+}
+
 void DepthLook::EnsureLoaded()
 {
 	if (!bLoaded)

@@ -1,6 +1,9 @@
 #include "view/cocos/VehicleView.h"
 
+#include <algorithm>
+#include <cmath>
 #include <string>
+#include <vector>
 
 #include "core/GameConstants.h"
 #include "core/GameContext.h"
@@ -34,6 +37,45 @@ namespace
 	constexpr float ShieldRadius = 25.0f; // in sprite pixels (the sprite is 32x32)
 	constexpr float ShieldHitTime = 0.25f;
 	constexpr float ShieldHitScale = 1.3f;
+	// The contact ellipse: how much larger than the hull it is drawn, and how dark its seam is next to the light's shadow opacity.
+	constexpr float ContactSizeFactor = 1.2f;
+	constexpr float ContactStrength = 1.3f;
+	constexpr int ContactTextureSize = 64;
+	constexpr float ContactRingRadius = 0.77f;
+
+	float SmoothStep(const float InFrom, const float InTo, const float InValue)
+	{
+		const float T = std::clamp((InValue - InFrom) / (InTo - InFrom), 0.0f, 1.0f);
+		return T * T * (3.0f - 2.0f * T);
+	}
+
+	/** A black ellipse whose alpha peaks in a thin ring (the seam under the hull's rim) and falls off fast outside it. */
+	cocos2d::Texture2D* MakeContactTexture()
+	{
+		const std::string Key = "contact_shadow_ellipse";
+		cocos2d::Texture2D* Cached = cocos2d::Director::getInstance()->getTextureCache()->getTextureForKey(Key);
+		if (Cached)
+		{
+			return Cached;
+		}
+		std::vector<unsigned char> Pixels(static_cast<size_t>(ContactTextureSize) * ContactTextureSize * 4, 0);
+		for (int Y = 0; Y < ContactTextureSize; ++Y)
+		{
+			for (int X = 0; X < ContactTextureSize; ++X)
+			{
+				const float Dx = (static_cast<float>(X) + 0.5f) / ContactTextureSize * 2.0f - 1.0f;
+				const float Dy = (static_cast<float>(Y) + 0.5f) / ContactTextureSize * 2.0f - 1.0f;
+				const float R = std::sqrt(Dx * Dx + Dy * Dy);
+				const float Alpha = SmoothStep(0.3f, ContactRingRadius, R) * (1.0f - SmoothStep(ContactRingRadius, 1.0f, R));
+				Pixels[(static_cast<size_t>(Y) * ContactTextureSize + X) * 4 + 3] = static_cast<unsigned char>(Alpha * 255.0f);
+			}
+		}
+		auto* const Image = new cocos2d::Image();
+		Image->initWithRawData(Pixels.data(), static_cast<ssize_t>(Pixels.size()), ContactTextureSize, ContactTextureSize, 8);
+		cocos2d::Texture2D* const Texture = cocos2d::Director::getInstance()->getTextureCache()->addImage(Image, Key);
+		Image->release();
+		return Texture;
+	}
 }
 
 void VehicleView::PlayShieldHit(cocos2d::Node* const InNode)
@@ -65,13 +107,9 @@ void VehicleView::UpdateBodyShadow(cocos2d::Node* const InNode, const cocos2d::V
 	}
 	DepthLook& Depth = GameContext::Get<DepthLook>();
 	const model::DepthLookSettings& Settings = Depth.GetSettings();
-	if (!Depth.IsShadowEnabled() || Settings.GetLight().GetShadowOpacity() <= 0.0f)
+	if (!Depth.IsTankShadowEnabled() || Settings.GetLight().GetShadowOpacity() <= 0.0f)
 	{
-		if (BodyShadowNode)
-		{
-			BodyShadowNode->removeFromParent();
-			BodyShadowNode = nullptr;
-		}
+		RemoveBodyShadow();
 		return;
 	}
 	cocos2d::Sprite& Hull = *static_cast<cocos2d::Sprite*>(Visual);
@@ -96,9 +134,12 @@ void VehicleView::UpdateBodyShadow(cocos2d::Node* const InNode, const cocos2d::V
 	Shadow.setColor(cocos2d::Color3B(ShadowColor.R, ShadowColor.G, ShadowColor.B));
 	view::cocos::ShadowLayer& Layer = view::cocos::ShadowLayer::Ensure(*Visual->getParent());
 	Layer.Register(Shadow, *Visual);
-	Shadow.setOpacity(ShadowLayerOpacity);
+	// A tank still fading in casts a shadow of the same strength.
+	Shadow.setOpacity(Hull.getDisplayedOpacity());
+	const bool bTiltLook = Depth.IsTiltEnabled();
 	const float Height = Settings.GetHeights().GetCaster(model::DepthCaster::Hull);
-	const model::Vec2f Fall = Settings.GetSpriteShadow(Height) * TileSize + view::cocos::GroundShadow::GetFlashPush(*Visual, Height) * Settings.GetLight().GetSpriteShadowLength();
+	// Without the tilted look the shadow falls as far as a wall's does; with it the sprite shadow is the shorter one.
+	const model::Vec2f Fall = (bTiltLook ? Settings.GetSpriteShadow(Height) : Settings.GetScreenShadow(Settings.GetHeights().GetWall(model::MergeMaterial::Brick))) * TileSize + view::cocos::GroundShadow::GetFlashPush(*Visual, Height) * Settings.GetLight().GetSpriteShadowLength();
 	Shadow.setPosition(InPosition);
 	Shadow.setRotation(Visual->getRotation());
 	Shadow.setScale(Visual->getScaleX(), Visual->getScaleY());
@@ -119,6 +160,15 @@ void VehicleView::UpdateBodyShadow(cocos2d::Node* const InNode, const cocos2d::V
 		Shadow.setAdditionalTransform(nullptr);
 	}
 	Shadow.setVisible(false);
+	if (!Depth.IsShadowEnabled())
+	{
+		UpdateContactShadow(Hull, InPosition);
+	}
+	else if (ContactShadowNode)
+	{
+		ContactShadowNode->removeFromParent();
+		ContactShadowNode = nullptr;
+	}
 }
 
 void VehicleView::SweepShadow(const cocos2d::Sprite& InHull, cocos2d::Sprite& OutShadow, const cocos2d::Vec2& InReach)
@@ -207,8 +257,33 @@ void VehicleView::SetShield(cocos2d::Node* const InNode, const bool bInOn)
 	}
 }
 
+void VehicleView::UpdateContactShadow(const cocos2d::Sprite& InHull, const cocos2d::Vec2& InPosition)
+{
+	if (!ContactShadowNode)
+	{
+		cocos2d::Sprite* const Contact = cocos2d::Sprite::createWithTexture(MakeContactTexture());
+		Contact->setBlendFunc(cocos2d::BlendFunc::ALPHA_NON_PREMULTIPLIED);
+		const_cast<cocos2d::Node*>(InHull.getParent())->addChild(Contact, view::cocos::GetZOrder(model::RenderLayer::GroundShadow) + 1);
+		ContactShadowNode = Contact;
+	}
+	auto* const Contact = static_cast<cocos2d::Sprite*>(ContactShadowNode);
+	// The ellipse is a little larger than the hull so that its darkest ring comes out right at the hull's rim.
+	const cocos2d::Size Hull = InHull.getContentSize();
+	const cocos2d::Size Texture = Contact->getContentSize();
+	Contact->setPosition(InPosition);
+	Contact->setRotation(InHull.getRotation());
+	Contact->setScale(Hull.width * InHull.getScaleX() * ContactSizeFactor / Texture.width, Hull.height * InHull.getScaleY() * ContactSizeFactor / Texture.height);
+	Contact->setOpacity(static_cast<GLubyte>(std::min(1.0f, GameContext::Get<DepthLook>().GetSettings().GetLight().GetShadowOpacity() * ContactStrength) * static_cast<float>(InHull.getDisplayedOpacity())));
+	Contact->setVisible(InHull.isVisible());
+}
+
 void VehicleView::RemoveBodyShadow()
 {
+	if (ContactShadowNode)
+	{
+		ContactShadowNode->removeFromParent();
+		ContactShadowNode = nullptr;
+	}
 	if (BodyShadowNode)
 	{
 		BodyShadowNode->removeFromParent();

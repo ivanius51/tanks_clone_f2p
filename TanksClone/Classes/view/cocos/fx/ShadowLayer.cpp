@@ -144,7 +144,7 @@ void ShadowLayer::visit(cocos2d::Renderer* const InRenderer, const cocos2d::Mat4
 	DropOrphans();
 	DepthLook& Depth = GameContext::Get<DepthLook>();
 	const float Opacity = Depth.GetSettings().GetLight().GetShadowOpacity();
-	if (Shadows.empty() || !isVisible() || !Depth.IsShadowEnabled() || Opacity <= 0.0f)
+	if (Shadows.empty() || !isVisible() || !Depth.IsTankShadowEnabled() || Opacity <= 0.0f)
 	{
 		return;
 	}
