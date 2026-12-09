@@ -45,6 +45,8 @@ public:
 	float GetBigPerCell() const { return BigPerCell; }
 	/** Patch decals per open cell. */
 	float GetPatchPerCell() const { return PatchPerCell; }
+	/** How strongly the soft light and dark drifts over the ground show (0 = off). */
+	float GetMoodAmount() const { return MoodAmount; }
 	/** Open cells around a big object that stay free of other big objects. */
 	int GetBigSpacing() const { return BigSpacing; }
 	/** The tileset tint, 0..255 per channel. */
@@ -57,6 +59,7 @@ private:
 	float FeetPerWall = 0.0f;
 	float BigPerCell = 0.0f;
 	float PatchPerCell = 0.0f;
+	float MoodAmount = 0.0f;
 	int BigSpacing = 4;
 	std::uint8_t Tint[3]{ 255, 255, 255 };
 };

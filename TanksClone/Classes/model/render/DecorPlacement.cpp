@@ -94,6 +94,7 @@ bool DecorSettings::Load(const IConfigNode& InNode, const std::string& InTileset
 	Entry->TryRead("feet_per_wall", FeetPerWall);
 	Entry->TryRead("big_per_cell", BigPerCell);
 	Entry->TryRead("patch_per_cell", PatchPerCell);
+	Entry->TryRead("mood_amount", MoodAmount);
 	Entry->TryRead("big_spacing", BigSpacing);
 	TArray<int> Channels;
 	if (Entry->TryRead("tint", Channels) && Channels.Size() == 3)

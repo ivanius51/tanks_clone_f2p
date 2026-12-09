@@ -21,6 +21,7 @@
 			"feet_per_wall": 0.8,
 			"big_per_cell": 0.0,
 			"patch_per_cell": 0.03,
+			"mood_amount": 0.14,
 			"big_spacing": 4,
 			"items": [
 				{ "frame": "c_dirt_small07", "group": "ground", "size": 0.16, "weight": 2, "upright": false, "tinted": true },
@@ -69,6 +70,7 @@
 			"feet_per_wall": 0.9,
 			"big_per_cell": 0.0,
 			"patch_per_cell": 0.03,
+			"mood_amount": 0.14,
 			"big_spacing": 4,
 			"items": [
 				{ "frame": "c_dirt_small07", "group": "ground", "size": 0.16, "weight": 2, "upright": false, "tinted": true },
@@ -220,6 +222,7 @@
 			"feet_per_wall": 0.5,
 			"big_per_cell": 0.0,
 			"patch_per_cell": 0.03,
+			"mood_amount": 0.1,
 			"big_spacing": 5,
 			"items": [
 				{ "frame": "c_dirt_small07", "group": "ground", "size": 0.16, "weight": 2, "upright": false, "tinted": true },
@@ -283,6 +286,7 @@
 			"feet_per_wall": 0.5,
 			"big_per_cell": 0.0,
 			"patch_per_cell": 0.03,
+			"mood_amount": 0.07,
 			"big_spacing": 4,
 			"items": [
 				{ "frame": "c_dirt_small07", "group": "ground", "size": 0.16, "weight": 2, "upright": false, "tinted": true },
@@ -349,6 +353,7 @@
 			"feet_per_wall": 0.6,
 			"big_per_cell": 0.0,
 			"patch_per_cell": 0.03,
+			"mood_amount": 0.12,
 			"big_spacing": 4,
 			"items": [
 				{ "frame": "c_dirt_small07", "group": "ground", "size": 0.16, "weight": 2, "upright": false, "tinted": true },

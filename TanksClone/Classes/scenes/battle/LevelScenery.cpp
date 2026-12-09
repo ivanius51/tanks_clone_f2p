@@ -7,6 +7,7 @@
 #include "core/ResourceIds.h"
 #include "view/cocos/fx/HeightShadowLayer.h"
 #include "model/base/ConfigNode.h"
+#include "model/render/DecorMood.h"
 #include "model/render/DecorPlacement.h"
 #include "scenes/battle/BattleCommon.h"
 #include "services/ArtStyle.h"
@@ -289,6 +290,27 @@ void LevelScenery::AddDecor(cocos2d::Node& InWorld) const
 		}
 	}
 	const TArray<model::DecorSprite> Placed = model::DecorPlacement::Place(Columns, Rows, Blocked, BuildWallMask(), Floor, Seed + DecorSeedShift, Settings);
+	if (Settings.GetMoodAmount() > 0.0f)
+	{
+		// Soft light and dark drifts multiplied over the floor: the ground tiles no longer repeat when seen from far away.
+		constexpr int SamplesPerTile = 2;
+		const int Width = Columns * SamplesPerTile;
+		const int Height = Rows * SamplesPerTile;
+		TArray<std::uint8_t> Pixels = model::DecorMood::Generate(Width, Height, Seed + DecorSeedShift, Settings.GetMoodAmount(), 5.0f * SamplesPerTile, Settings.GetTint());
+		cocos2d::Texture2D* const Texture = new cocos2d::Texture2D();
+		if (Texture->initWithData(Pixels.GetData(), static_cast<ssize_t>(Pixels.Size()), cocos2d::Texture2D::PixelFormat::RGBA8888, Width, Height, cocos2d::Size(static_cast<float>(Width), static_cast<float>(Height))))
+		{
+			if (cocos2d::Sprite* const Mood = cocos2d::Sprite::createWithTexture(Texture))
+			{
+				Mood->setAnchorPoint(cocos2d::Vec2::ZERO);
+				Mood->setPosition(cocos2d::Vec2::ZERO);
+				Mood->setScale(static_cast<float>(Columns) * TileSize / static_cast<float>(Width), static_cast<float>(Rows) * TileSize / static_cast<float>(Height));
+				Mood->setBlendFunc({ GL_DST_COLOR, GL_SRC_COLOR });
+				InWorld.addChild(Mood, view::cocos::GetZOrder(model::RenderLayer::Floor, 1));
+			}
+		}
+		Texture->release();
+	}
 	DepthLook& Look = GameContext::Get<DepthLook>();
 	const model::Vec2f UnitFall = Look.GetSettings().GetScreenShadow(1.0f) * TileSize;
 	const cocos2d::Vec2 ShadowFall(UnitFall.X, UnitFall.Y);

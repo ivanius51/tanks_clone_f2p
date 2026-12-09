@@ -13,6 +13,7 @@ from ground_from_ref import SETS as CLASSES  # noqa: E402
 
 CONFIG = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "TanksClone", "Resources", "configs", "levels", "background.json")
 
+MOOD = {"dirt": 0.14, "field": 0.14, "desert": 0.10, "snow": 0.07, "city": 0.12}
 TINT = {"dirt": [225, 205, 185], "field": [230, 240, 225], "desert": [255, 235, 200], "snow": [235, 245, 255], "city": [255, 255, 255]}
 DENSITY = {  # ground clusters per open cell, wall feet chance, big per open cell, big spacing in cells
     "dirt": (0.4, 0.8, 0.0, 4), "field": (0.45, 0.9, 0.0, 4), "desert": (0.3, 0.5, 0.0, 5),
@@ -79,7 +80,7 @@ def build(tileset):
             continue
         items.append(entry("%s/decor_big%02d" % (tileset, index), "big", BIG_SIZE, 2, index in BIG_UPRIGHT[tileset], False))
     ground, feet, big, spacing = DENSITY[tileset]
-    return {"tint": TINT[tileset], "ground_per_cell": ground, "feet_per_wall": feet, "big_per_cell": big, "patch_per_cell": 0.03, "big_spacing": spacing, "items": items}
+    return {"tint": TINT[tileset], "ground_per_cell": ground, "feet_per_wall": feet, "big_per_cell": big, "patch_per_cell": 0.03, "mood_amount": MOOD[tileset], "big_spacing": spacing, "items": items}
 
 
 def collapse(match):
