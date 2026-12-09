@@ -158,6 +158,39 @@ def read_bytes(path):
         return file.read()
 
 
+def same_text(old, new):
+    """Text equal up to line endings: git checks the plists out with CRLF (core.autocrlf), the packer writes LF."""
+    return old is not None and old.replace(b"\r\n", b"\n") == new.replace(b"\r\n", b"\n")
+
+
+def same_frames(old_png, new_png, plist):
+    """Every frame's pixels are equal (colour under full transparency ignored).
+
+    The padding around frames may differ: floor_apply.py writes floor frames straight into the atlas with its own
+    wrap-around padding, so a byte or whole-sheet compare reports a fresh atlas as stale.
+    """
+    if old_png is None:
+        return False
+    import io
+    import re
+    from PIL import Image
+
+    def visible(image):
+        clear = Image.new("RGBA", image.size, (0, 0, 0, 0))
+        return Image.composite(image, clear, image.getchannel("A"))
+
+    old = Image.open(io.BytesIO(old_png)).convert("RGBA")
+    new = Image.open(io.BytesIO(new_png)).convert("RGBA")
+    if old.size != new.size:
+        return False
+    for frame in re.findall(r"<key>frame</key><string>\{\{(\d+),(\d+)\},\{(\d+),(\d+)\}\}</string>\s*<key>offset</key><string>[^<]*</string>\s*<key>rotated</key><(true|false)/>", plist):
+        x, y, w, h = (int(value) for value in frame[:4])
+        box = (x, y, x + h, y + w) if frame[4] == "true" else (x, y, x + w, y + h)
+        if visible(old.crop(box)).tobytes() != visible(new.crop(box)).tobytes():
+            return False
+    return True
+
+
 def main():
     check_only = "--check" in sys.argv
     stale = []
@@ -175,7 +208,9 @@ def main():
         target, png, plist = build(relative, folder)
         suffix = "_n" if NORMALS else ""
         plist_bytes = None if NORMALS else plist.encode("utf-8")
-        if read_bytes(target + suffix + ".png") == png and (NORMALS or read_bytes(target + ".plist") == plist_bytes):
+        current_png = read_bytes(target + suffix + ".png")
+        plist_same = NORMALS or same_text(read_bytes(target + ".plist"), plist_bytes)
+        if plist_same and (current_png == png or (check_only and not NORMALS and same_frames(current_png, png, plist))):
             continue
         if check_only:
             stale.append(relative)
