@@ -828,6 +828,78 @@ namespace tests
 				}
 				return;
 			}
+			if (InPart == "walls")
+			{
+				// Close-ups of the merged walls (brick, stone, wood blocks) per tileset at Ultra and a high sun, as references for the wall art.
+				static constexpr int WallMapScale = 130;
+				static constexpr float WallSunDeg = 85.0f;
+				for (const char* const Tileset : { "city", "field", "dirt", "desert", "snow" })
+				{
+					GShow.Shots.PushBack({ [Tileset]()
+						{
+							PlayerProfile& CurrentProfile = GameContext::Get<ProfileManager>().Get();
+							if (cocos2d::Director::getInstance()->isPaused())
+							{
+								cocos2d::Director::getInstance()->resume();
+							}
+							CurrentProfile.GraphicsQualityLevel = model::GraphicsQualityCount - 1;
+							CurrentProfile.MapScale = WallMapScale;
+							GameContext::Get<ProfileManager>().ApplySettings();
+							GameContext::Get<DepthLook>().EditSettings().GetLight().SetElevationDeg(WallSunDeg);
+							GameContext::Get<DepthLook>().PinTuning();
+							LevelData CurrentLevel = BuiltinLevel(0);
+							CurrentLevel.Tileset = Tileset;
+							for (std::string& Row : CurrentLevel.Rows)
+							{
+								std::replace_if(Row.begin(), Row.end(), [](const char InTile)
+									{ return InTile != 'P' && InTile != 'E' && !(InTile >= '1' && InTile <= '9'); }, '.');
+							}
+							// three 2x2 blocks side by side just above the player, where the camera looks
+							int PlayerX = 0;
+							int PlayerY = 0;
+							for (int Y = 0; Y < static_cast<int>(CurrentLevel.Rows.Size()); ++Y)
+							{
+								const std::size_t Found = CurrentLevel.Rows[Y].find('P');
+								if (Found != std::string::npos)
+								{
+									PlayerX = static_cast<int>(Found);
+									PlayerY = Y;
+								}
+							}
+							for (int Block = 0; Block < 3; ++Block)
+							{
+								for (int Y = PlayerY - 3; Y < PlayerY - 1; ++Y)
+								{
+									if (Y < 0)
+									{
+										continue;
+									}
+									std::string& Row = CurrentLevel.Rows[Y];
+									for (int X = PlayerX - 4 + Block * 3; X < PlayerX - 2 + Block * 3; ++X)
+									{
+										if (X >= 0 && X < static_cast<int>(Row.size()) && Row[X] == '.')
+										{
+											Row[X] = "#SW"[Block];
+										}
+									}
+								}
+							}
+							PlayLevel(CurrentLevel);
+							cocos2d::Director::getInstance()->getScheduler()->schedule([](float)
+								{
+								if (auto* const Game = dynamic_cast<view::cocos::GameScene*>(cocos2d::Director::getInstance()->getRunningScene()))
+								{
+									Game->HideForPicture();
+								} },
+								cocos2d::Director::getInstance(), PreviewCleanSeconds, 0, PreviewCleanSeconds, false, "walls_clean");
+							cocos2d::Director::getInstance()->getScheduler()->schedule([](float)
+								{ cocos2d::Director::getInstance()->pause(); },
+								cocos2d::Director::getInstance(), PreviewFreezeSeconds, 0, PreviewFreezeSeconds, false, "walls_freeze");
+						},
+						PreviewShotSeconds, std::string("walls_") + Tileset + ".png" });
+				}
+				return;
+			}
 			if (InPart == "boss")
 			{
 				GShow.Shots.PushBack({ []()
