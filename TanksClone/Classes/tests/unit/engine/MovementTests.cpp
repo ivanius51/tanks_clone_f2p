@@ -90,6 +90,7 @@
 #include "model/combat/Cooldown.h"
 #include "model/combat/Countdown.h"
 #include "model/combat/GameEvents.h"
+#include "model/combat/LevelOutcome.h"
 #include "model/combat/GameObject.h"
 #include "model/physics/PhysicsObject.h"
 #include "model/base/Scheduler.h"
@@ -231,6 +232,16 @@ void AddMovementTests(TestSuite& InSuite)
 						InContext.Expect(Mine == 1 && Any == 2, "its own death reaches both");
 						Events.Unlisten(MineId);
 						Events.Unlisten(AnyId); });
+
+	InSuite.Add("LevelOutcome: the first ending counts, later ones are ignored", [](TestContext& InContext)
+		{
+						model::LevelOutcome Outcome;
+						InContext.Expect(!Outcome.IsFinished() && Outcome.GetLoseReason() == "RESULT_TANK_LOST", "a new level is running, the default reason is the tank");
+						Outcome.SetLoseReason("RESULT_BASE_LOST");
+						InContext.Expect(Outcome.Finish(false), "the first ending is taken");
+						InContext.Expect(!Outcome.Finish(true), "a second one is not");
+						InContext.Expect(Outcome.IsFinished() && !Outcome.WasWon() && Outcome.GetLoseReason() == "RESULT_BASE_LOST", "the level stays lost with its reason");
+						InContext.Expect(*Outcome.GetFinishedFlag(), "the shared flag follows"); });
 
 	InSuite.Add("Movement: a frozen tank (the garage preview) ignores move orders and stands still", [](TestContext& InContext)
 		{

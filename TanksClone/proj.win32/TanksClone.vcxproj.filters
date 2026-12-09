@@ -1298,6 +1298,9 @@
     <ClInclude Include="..\Classes\model\combat\GameObject.h">
       <Filter>Classes\model\combat</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\model\combat\LevelOutcome.h">
+      <Filter>Classes\model\combat</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\model\combat\LobFlight.h">
       <Filter>Classes\model\combat</Filter>
     </ClInclude>
@@ -1434,6 +1437,12 @@
       <Filter>Classes\model\render</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\model\render\BulletTrail.h">
+      <Filter>Classes\model\render</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\render\DecorMood.h">
+      <Filter>Classes\model\render</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\render\DecorPlacement.h">
       <Filter>Classes\model\render</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\model\render\DepthHeights.h">
@@ -2021,6 +2030,9 @@
     <ClInclude Include="..\Classes\ui\CocosConvert.h">
       <Filter>Classes\ui</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\ui\DecorLayer.h">
+      <Filter>Classes\ui</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\ui\FontAtlasHold.h">
       <Filter>Classes\ui</Filter>
     </ClInclude>
@@ -2368,6 +2380,9 @@
     <ClCompile Include="..\Classes\model\combat\GameObject.cpp">
       <Filter>Classes\model\combat</Filter>
     </ClCompile>
+    <ClCompile Include="..\Classes\model\combat\LevelOutcome.cpp">
+      <Filter>Classes\model\combat</Filter>
+    </ClCompile>
     <ClCompile Include="..\Classes\model\combat\LobFlight.cpp">
       <Filter>Classes\model\combat</Filter>
     </ClCompile>
@@ -2471,6 +2486,12 @@
       <Filter>Classes\model\render</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\model\render\BarMeter.cpp">
+      <Filter>Classes\model\render</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\render\DecorMood.cpp">
+      <Filter>Classes\model\render</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\render\DecorPlacement.cpp">
       <Filter>Classes\model\render</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\model\render\DepthHeights.cpp">
@@ -2927,6 +2948,9 @@
       <Filter>Classes\ui</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\ui\Background.cpp">
+      <Filter>Classes\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\ui\DecorLayer.cpp">
       <Filter>Classes\ui</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\ui\FontAtlasHold.cpp">

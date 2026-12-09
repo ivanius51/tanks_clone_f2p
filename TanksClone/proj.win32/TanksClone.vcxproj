@@ -592,6 +592,7 @@
     <ClInclude Include="..\Classes\model\combat\DropTimer.h" />
     <ClInclude Include="..\Classes\model\combat\GameEvents.h" />
     <ClInclude Include="..\Classes\model\combat\GameObject.h" />
+    <ClInclude Include="..\Classes\model\combat\LevelOutcome.h" />
     <ClInclude Include="..\Classes\model\combat\LobFlight.h" />
     <ClInclude Include="..\Classes\model\combat\MovableObject.h" />
     <ClInclude Include="..\Classes\model\combat\PhaseTracker.h" />
@@ -638,6 +639,8 @@
     <ClInclude Include="..\Classes\model\render\Attachment.h" />
     <ClInclude Include="..\Classes\model\render\BarMeter.h" />
     <ClInclude Include="..\Classes\model\render\BulletTrail.h" />
+    <ClInclude Include="..\Classes\model\render\DecorMood.h" />
+    <ClInclude Include="..\Classes\model\render\DecorPlacement.h" />
     <ClInclude Include="..\Classes\model\render\DepthHeights.h" />
     <ClInclude Include="..\Classes\model\render\DepthLookSettings.h" />
     <ClInclude Include="..\Classes\model\render\DisplayTypes.h" />
@@ -833,6 +836,7 @@
     <ClInclude Include="..\Classes\ui\ActionListener.h" />
     <ClInclude Include="..\Classes\ui\Background.h" />
     <ClInclude Include="..\Classes\ui\CocosConvert.h" />
+    <ClInclude Include="..\Classes\ui\DecorLayer.h" />
     <ClInclude Include="..\Classes\ui\FontAtlasHold.h" />
     <ClInclude Include="..\Classes\ui\ForestSpriteLayer.h" />
     <ClInclude Include="..\Classes\ui\ForestTileLayer.h" />
@@ -924,6 +928,7 @@
     <ClCompile Include="..\Classes\model\combat\DropTimer.cpp" />
     <ClCompile Include="..\Classes\model\combat\GameEvents.cpp" />
     <ClCompile Include="..\Classes\model\combat\GameObject.cpp" />
+    <ClCompile Include="..\Classes\model\combat\LevelOutcome.cpp" />
     <ClCompile Include="..\Classes\model\combat\LobFlight.cpp" />
     <ClCompile Include="..\Classes\model\combat\MovableObject.cpp">
       <ObjectFileName>$(IntDir)model_MovableObject.obj</ObjectFileName>
@@ -963,6 +968,8 @@
     <ClCompile Include="..\Classes\model\progression\UpgradeTree.cpp" />
     <ClCompile Include="..\Classes\model\render\Animation.cpp" />
     <ClCompile Include="..\Classes\model\render\BarMeter.cpp" />
+    <ClCompile Include="..\Classes\model\render\DecorMood.cpp" />
+    <ClCompile Include="..\Classes\model\render\DecorPlacement.cpp" />
     <ClCompile Include="..\Classes\model\render\DepthHeights.cpp" />
     <ClCompile Include="..\Classes\model\render\DepthLookSettings.cpp" />
     <ClCompile Include="..\Classes\model\render\GraphicsQuality.cpp" />
@@ -1063,6 +1070,7 @@
     <ClCompile Include="..\Classes\tests\world\CollisionTests.cpp" />
     <ClCompile Include="..\Classes\tests\world\TileMergeBenchmark.cpp" />
     <ClCompile Include="..\Classes\tests\world\TileMergeTests.cpp" />
+    <ClCompile Include="..\Classes\ui\DecorLayer.cpp" />
     <ClCompile Include="..\Classes\ui\ForestSpriteLayer.cpp" />
     <ClCompile Include="..\Classes\ui\ForestTileLayer.cpp" />
     <ClCompile Include="..\Classes\view\cocos\CocosViewFactory.cpp" />
