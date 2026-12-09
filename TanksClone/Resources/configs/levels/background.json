@@ -27,7 +27,7 @@
 				"squash": 0.85,
 				"contact": 0.45,
 				"contact_height": 0.2,
-				"cast": 0.23,
+				"cast": 0.2,
 				"cast_squash": 0.5,
 				"cast_skew": 18.0,
 				"small_darken": 0.13
@@ -210,7 +210,7 @@
 				"squash": 0.85,
 				"contact": 0.45,
 				"contact_height": 0.2,
-				"cast": 0.23,
+				"cast": 0.2,
 				"cast_squash": 0.5,
 				"cast_skew": 18.0,
 				"small_darken": 0.13
@@ -563,7 +563,7 @@
 				"squash": 0.85,
 				"contact": 0.38,
 				"contact_height": 0.2,
-				"cast": 0.23,
+				"cast": 0.2,
 				"cast_squash": 0.5,
 				"cast_skew": 18.0,
 				"small_darken": 0.13
@@ -805,7 +805,7 @@
 				"squash": 0.85,
 				"contact": 0.35,
 				"contact_height": 0.2,
-				"cast": 0.23,
+				"cast": 0.2,
 				"cast_squash": 0.5,
 				"cast_skew": 18.0,
 				"small_darken": 0.13
@@ -1044,7 +1044,7 @@
 				"squash": 0.85,
 				"contact": 0.45,
 				"contact_height": 0.2,
-				"cast": 0.23,
+				"cast": 0.2,
 				"cast_squash": 0.5,
 				"cast_skew": 18.0,
 				"small_darken": 0.13

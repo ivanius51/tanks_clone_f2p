@@ -14,7 +14,7 @@
 		</dict>
 		<key>desert/decor_big00</key>
 		<dict>
-			<key>frame</key><string>{{551,2},{80,74}}</string>
+			<key>frame</key><string>{{550,2},{80,74}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{80,74}}</string>
@@ -22,7 +22,7 @@
 		</dict>
 		<key>desert/decor_big01</key>
 		<dict>
-			<key>frame</key><string>{{887,2},{80,66}}</string>
+			<key>frame</key><string>{{886,2},{80,66}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{80,66}}</string>
@@ -30,7 +30,7 @@
 		</dict>
 		<key>desert/decor_big02</key>
 		<dict>
-			<key>frame</key><string>{{719,2},{80,70}}</string>
+			<key>frame</key><string>{{718,2},{80,70}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{80,70}}</string>
@@ -46,7 +46,7 @@
 		</dict>
 		<key>desert/decor_big04</key>
 		<dict>
-			<key>frame</key><string>{{803,2},{80,69}}</string>
+			<key>frame</key><string>{{802,2},{80,69}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{80,69}}</string>
@@ -54,7 +54,7 @@
 		</dict>
 		<key>desert/decor_big05</key>
 		<dict>
-			<key>frame</key><string>{{635,2},{80,74}}</string>
+			<key>frame</key><string>{{634,2},{80,74}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{80,74}}</string>
@@ -62,7 +62,7 @@
 		</dict>
 		<key>desert/decor_big06</key>
 		<dict>
-			<key>frame</key><string>{{383,2},{80,79}}</string>
+			<key>frame</key><string>{{382,2},{80,79}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{80,79}}</string>
@@ -70,15 +70,15 @@
 		</dict>
 		<key>desert/decor_big07</key>
 		<dict>
-			<key>frame</key><string>{{302,2},{77,80}}</string>
+			<key>frame</key><string>{{302,2},{76,80}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{77,80}}</string>
-			<key>sourceSize</key><string>{77,80}</string>
+			<key>sourceColorRect</key><string>{{0,0},{76,80}}</string>
+			<key>sourceSize</key><string>{76,80}</string>
 		</dict>
 		<key>desert/decor_big08</key>
 		<dict>
-			<key>frame</key><string>{{467,2},{80,75}}</string>
+			<key>frame</key><string>{{466,2},{80,75}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{80,75}}</string>

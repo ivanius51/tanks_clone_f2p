@@ -183,6 +183,10 @@ def main():
                 if not os.path.exists(path):
                     break
                 sprite = cv2.imread(path, cv2.IMREAD_UNCHANGED)
+                if kind == "big" and index == 7 and sprite.shape[2] == 4:
+                    # tall grass clumps carry a pink seed halo: the magenta tips go, the green and straw blades stay
+                    b, g, r = (sprite[..., c].astype(np.int16) for c in range(3))
+                    sprite[..., 3][(r - g > 10) & (b - g > -12)] = 0
                 if (tileset, kind, index) in COMMON:
                     name = "c_%s_%s%02d" % (tileset, kind, index)
                     save(sprite, name, os.path.join(ROOT, "art_hd", "decor_common"), os.path.join(ROOT, "art", "decor_common"), side)

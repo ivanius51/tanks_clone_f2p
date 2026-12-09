@@ -38,7 +38,7 @@
 		</dict>
 		<key>dirt/decor_big06</key>
 		<dict>
-			<key>frame</key><string>{{754,2},{160,141}}</string>
+			<key>frame</key><string>{{750,2},{160,141}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{160,141}}</string>
@@ -46,11 +46,11 @@
 		</dict>
 		<key>dirt/decor_big07</key>
 		<dict>
-			<key>frame</key><string>{{590,2},{160,151}}</string>
+			<key>frame</key><string>{{590,2},{156,160}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{160,151}}</string>
-			<key>sourceSize</key><string>{160,151}</string>
+			<key>sourceColorRect</key><string>{{0,0},{156,160}}</string>
+			<key>sourceSize</key><string>{156,160}</string>
 		</dict>
 		<key>dirt/decor_big08</key>
 		<dict>

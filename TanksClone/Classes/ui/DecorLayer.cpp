@@ -92,8 +92,14 @@ void DecorLayer::Build(const model::DecorSettings& InSettings, const TArray<mode
 		};
 		if (!bDecal && bBig)
 		{
-			Silhouette(1.0f, Ground.CastSquash * Ground.Squash, Ground.CastSkew, -SpriteHeight * Ground.Squash * 0.2f, Ground.Cast, 3, 0.05f);
-			Silhouette(1.06f, Ground.ContactHeight * Ground.Squash, 0.0f, -SpriteHeight * Ground.Squash * 0.03f, Ground.Contact, 3, 0.04f);
+			// the cast shadow is pinned to the lowest visible row, squashed and skewed: it leans out to the lower right and nothing sticks out on the left
+			Silhouette(1.0f, Ground.CastSquash * Ground.Squash, Ground.CastSkew, -SpriteHeight * Ground.Squash * 0.07f, Ground.Cast, 3, 0.03f);
+			// the contact shadow is darkest right at the lowest pixel row and fades downward only
+			const float Weights[4] = { 0.5f, 0.3f, 0.18f, 0.1f };
+			for (int Step = 0; Step < 4; ++Step)
+			{
+				Silhouette(1.04f, Ground.ContactHeight * 1.1f * Ground.Squash, 0.0f, SpriteHeight * Ground.Squash * (0.06f - 0.035f * static_cast<float>(Step)), Ground.Contact * Weights[Step], 1, 0.0f);
+			}
 		}
 		else if (!bDecal && Ground.SmallDarken > 0.0f)
 		{

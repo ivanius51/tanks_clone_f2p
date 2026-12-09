@@ -30,7 +30,7 @@
 		</dict>
 		<key>c_city_big03</key>
 		<dict>
-			<key>frame</key><string>{{330,2},{160,138}}</string>
+			<key>frame</key><string>{{166,2},{160,138}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{160,138}}</string>
@@ -46,11 +46,11 @@
 		</dict>
 		<key>c_city_big07</key>
 		<dict>
-			<key>frame</key><string>{{166,2},{160,139}}</string>
+			<key>frame</key><string>{{330,2},{160,138}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{160,139}}</string>
-			<key>sourceSize</key><string>{160,139}</string>
+			<key>sourceColorRect</key><string>{{0,0},{160,138}}</string>
+			<key>sourceSize</key><string>{160,138}</string>
 		</dict>
 		<key>c_city_big09</key>
 		<dict>

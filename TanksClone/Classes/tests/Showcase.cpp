@@ -502,18 +502,9 @@ namespace tests
 			}
 			const std::string Tuft = (InTileset == "field" || InTileset == "dirt") ? InTileset + "/decor_small00" : "c_dirt_small12";
 			const TuningRow Rows[] = {
-				{ "a current", false, 1.0f, 0.0f, true },
-				{ "b bottom anchor", true },
-				{ "c1 squash 0.90", false, 0.90f },
-				{ "c2 squash 0.85", false, 0.85f },
-				{ "c3 squash 0.80", false, 0.80f },
-				{ "c4 squash 0.75", false, 0.75f },
-				{ "d skew to 39deg camera", false, 1.0f, 6.0f },
-				{ "e contact shadow", false, 1.0f, 0.0f, false, true },
-				{ "f cast shadow", false, 1.0f, 0.0f, false, false, true },
+				{ "a current (ref)", false, 1.0f, 0.0f, true },
 				{ "g contact + cast", false, 1.0f, 0.0f, false, true, true },
-				{ "h g + ground overlap", false, 1.0f, 0.0f, false, true, true, true },
-				{ "i g + tileset light", false, 1.0f, 0.0f, false, true, true, false, true },
+				{ "h g + ragged overlap", false, 1.0f, 0.0f, false, true, true, true },
 				{ "j b + c(0.85) + g + h", true, 0.85f, 0.0f, false, true, true, true },
 				{ "k tuned: b + c(0.85) + g", true, 0.85f, 0.0f, false, true, true, false, false, true },
 			};
@@ -621,41 +612,37 @@ namespace tests
 						const bool bSand = InTileset == "desert" || InTileset == "snow";
 						if (Row.bCast)
 						{
-							// a squashed copy of the sprite on the same bottom-centre pivot, leaning down-right along the light: it overlaps the object, so there is no gap
-							Silhouette(1.0f, 0.5f * Row.Squash, 18.0f, -Height * 0.2f, Row.bTuned ? 0.23f : 0.30f, 3, 0.05f, 1);
+							// squashed, pinned to the lowest visible row and skewed: it leans out to the lower right and nothing sticks out on the left
+							Silhouette(1.0f, 0.5f * Row.Squash, 20.0f, -Height * 0.07f, Row.bTuned ? 0.20f : 0.24f, 3, 0.03f, 1);
 						}
 						if (Row.bContact)
 						{
-							// tight: the bottom 15% of the footprint, a little below the base line and wider than the object, hidden behind it
-							Silhouette(1.06f, 0.2f * Row.Squash, 0.0f, -Height * 0.03f, Row.bTuned ? (bSand ? 0.38f : 0.45f) : 0.45f, 3, 0.04f, 2);
+							// darkest right at the lowest pixel row (the top of the shadow is above it), fading downward only
+							const float Contact = Row.bTuned ? (bSand ? 0.38f : 0.45f) : 0.45f;
+							const float Weights[4] = { 0.5f, 0.3f, 0.18f, 0.1f };
+							for (int Step = 0; Step < 4; ++Step)
+							{
+								Silhouette(1.04f, 0.22f * Row.Squash, 0.0f, Height * 0.06f - static_cast<float>(Step) * Height * 0.035f, Contact * Weights[Step], 1, 0.0f, 2);
+							}
 						}
 					}
 					Scene->addChild(Sprite, 3);
-					if (Row.bOverlap && bBig && bRooted)
+					if (Row.bOverlap && bBig && bRooted && InTileset == "field")
 					{
-						// the ground rises over the foot of a rooted object: grass tufts on field, a soft lip of the ground's own colour elsewhere
-						if (InTileset == "field")
+						// a few tufts of different size and height over part of the foot (about half its width), fading out toward the ends
+						const float Offsets[4] = { -0.17f, -0.03f, 0.08f, 0.2f };
+						const float Sizes[4] = { 0.7f, 1.1f, 0.85f, 0.6f };
+						for (int Blade = 0; Blade < 4; ++Blade)
 						{
-							for (int Blade = 0; Blade < 5; ++Blade)
+							if (cocos2d::Sprite* const Tuft_ = cocos2d::Sprite::createWithSpriteFrameName("field/decor_small00"))
 							{
-								if (cocos2d::Sprite* const Tuft_ = cocos2d::Sprite::createWithSpriteFrameName("field/decor_small00"))
-								{
-									const float BladeWidth = TileSize * 0.16f * InZoom * (0.8f + 0.1f * static_cast<float>(Blade % 3));
-									Tuft_->setScale(BladeWidth / Tuft_->getContentSize().width);
-									Tuft_->setAnchorPoint(cocos2d::Vec2(0.5f, 0.2f));
-									Tuft_->setPosition(InX + (static_cast<float>(Blade) - 2.0f) * Width * 0.22f, BottomY + 1.0f);
-									Scene->addChild(Tuft_, 4);
-								}
+								const float BladeWidth = TileSize * 0.17f * InZoom * Sizes[Blade];
+								Tuft_->setScale(BladeWidth / Tuft_->getContentSize().width);
+								Tuft_->setAnchorPoint(cocos2d::Vec2(0.5f, 0.15f));
+								Tuft_->setOpacity(static_cast<GLubyte>(150 + 25 * (Blade % 3)));
+								Tuft_->setPosition(InX + Offsets[Blade] * Width, BottomY - 1.0f + 2.0f * static_cast<float>(Blade % 2));
+								Scene->addChild(Tuft_, 4);
 							}
-						}
-						else if (cocos2d::Sprite* const Lip = cocos2d::Sprite::createWithTexture(Cast))
-						{
-							const cocos2d::Color3B Ground = InTileset == "desert" ? cocos2d::Color3B(218, 188, 140) : (InTileset == "snow" ? cocos2d::Color3B(236, 244, 250) : (InTileset == "dirt" ? cocos2d::Color3B(78, 56, 40) : cocos2d::Color3B(120, 116, 112)));
-							Lip->setColor(Ground);
-							Lip->setOpacity(200);
-							Lip->setScale(Width * 0.9f / 64.0f, Width * 0.09f / 64.0f);
-							Lip->setPosition(InX, BottomY + Width * 0.045f);
-							Scene->addChild(Lip, 4);
 						}
 					}
 				};
