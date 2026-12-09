@@ -43,19 +43,47 @@ def seamless(tile):
     return (tile * weight + shifted * (1 - weight)).astype(np.float32)
 
 
-def joined(tile, border):
-    """Matches the low frequencies of the tile edge to the shared border (so neighbours join without a seam), keeping the tile's own detail."""
-    delta = border.astype(np.float32) - tile.astype(np.float32)
-    n = delta.shape[0]
-    low = cv2.GaussianBlur(np.tile(delta, (3, 3, 1)), (0, 0), 5.0 * K)[n:2 * n, n:2 * n]
-    return np.clip(tile.astype(np.float32) + low * (1 - keep_of(tile.shape[0])), 0, 255)
+def edge_profile(border):
+    """One palindromic colour line shared by all four edges of every tile: any turn or mirror of a tile still joins its neighbours exactly."""
+    line = border[border.shape[0] // 2].astype(np.float32)
+    line = cv2.GaussianBlur(line[None], (0, 0), 1.2 * K)[0]
+    return (line + line[::-1]) * 0.5
 
 
-def keep_of(size):
-    dist = np.minimum(np.arange(size), np.arange(size)[::-1]).astype(np.float32)
-    edge = np.minimum(dist[:, None], dist[None, :])
-    ramp = np.clip(edge / (14.0 * K), 0, 1)
-    return (ramp * ramp * (3 - 2 * ramp))[..., None]
+def joined(tile, profile):
+    """Pulls the tile edge exactly onto the shared profile; the correction fades out inward, so the tile keeps its own detail."""
+    n = tile.shape[0]
+    t = tile.astype(np.float32)
+    idx = np.arange(n, dtype=np.float32)
+
+    def fade(distance):
+        x = np.clip(distance / (14.0 * K), 0, 1)
+        return 1 - x * x * (3 - 2 * x)
+
+    top = (profile - t[0])[None, :, :]       # per column
+    bottom = (profile - t[n - 1])[None, :, :]
+    left = (profile - t[:, 0])[:, None, :]   # per row
+    right = (profile - t[:, n - 1])[:, None, :]
+    def near(distance):  # inverse-distance weight: the nearest edge wins completely on the edge itself
+        return 1.0 / (distance + 1e-3) ** 2
+
+    d_top, d_bottom = idx[:, None, None], idx[::-1][:, None, None]
+    d_left, d_right = idx[None, :, None], idx[::-1][None, :, None]
+    w_top, w_bottom, w_left, w_right = near(d_top), near(d_bottom), near(d_left), near(d_right)
+    def smooth(line):  # the part of the correction that reaches inward is only the slow colour drift, not the per-pixel detail
+        flat = cv2.GaussianBlur(np.ascontiguousarray(line.reshape(-1, 1, 3) if line.shape[0] != 1 else line.reshape(1, -1, 3)), (0, 0), 6.0 * K)
+        return flat.reshape(line.shape)
+
+    def blend(full, slow, distance):  # full detail only on the last 2 px, slow drift beyond
+        ring = np.clip(1 - distance / (2.0 * K), 0, 1)
+        return slow + (full - slow) * ring
+
+    top_b, bottom_b = blend(top, smooth(top), d_top), blend(bottom, smooth(bottom), d_bottom)
+    left_b, right_b = blend(left, smooth(left), d_left), blend(right, smooth(right), d_right)
+    total = w_top * top_b + w_bottom * bottom_b + w_left * left_b + w_right * right_b
+    weight = w_top + w_bottom + w_left + w_right
+    nearest = np.minimum(np.minimum(d_top, d_bottom), np.minimum(d_left, d_right))
+    return np.clip(t + total / weight * fade(nearest), 0, 255)
 
 
 def key_sheet(img):
@@ -232,6 +260,7 @@ def main():
 
     # All tiles share the border of one seamless tile, so any two neighbours join without a visible seam.
     border = seamless(random_tile())
+    profile = edge_profile(border)
     dist = np.minimum(np.arange(HD), np.arange(HD)[::-1]).astype(np.float32)
     edge = np.minimum(dist[:, None], dist[None, :])
     keep = np.clip((edge - 1) / 9.0, 0, 1)
@@ -240,7 +269,7 @@ def main():
     info = []  # per tile: kind and object boxes, for the later placement of big objects
     scatter = list(table)
     for n in range(1, 33):
-        tile = joined(random_tile(), border).astype(np.uint8)
+        tile = joined(random_tile(), profile).astype(np.uint8)
         boxes = []
         if n <= 16:
             kind = "clear"
@@ -268,7 +297,7 @@ def main():
         inner = cv2.resize(other[y:y + CROP, x:x + CROP], (HD, HD), interpolation=cv2.INTER_AREA).astype(np.float32)
         inner = np.clip(inner * np.array(mult, np.float32), 0, 255)
         mask = patch_mask(rng)
-        tile = joined(random_tile(), border)
+        tile = joined(random_tile(), profile)
         inner = inner * 0.7 + tile * 0.3  # keeps a trace of the base grain, so the patch is a variation, not a sticker
         tile = (tile * (1 - mask) + inner * mask).astype(np.uint8)
         info.append({"frame": "ground_%d" % n, "kind": "patch", "objects": [], "source": source})
