@@ -20,7 +20,7 @@ STYLES = {
     "c": dict(grid=32, tones=3, outline=True, dither=False),
     "d": dict(grid=64, tones=5, outline=False, dither=True),
 }
-DEFAULT_STYLE = "a"
+DEFAULT_STYLE = "b"  # the style the shipped desert/dirt/field/snow floors were made with
 
 # Material colours; each tileset pulls them a little towards its own ground so a road in the snow looks snowy.
 MATERIALS = {
