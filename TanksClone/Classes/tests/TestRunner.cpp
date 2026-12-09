@@ -17,6 +17,7 @@
 #include <string_view>
 #include <thread>
 
+#include "services/ProfileManager.h"
 #include "core/BuildInfo.h"
 #include "core/GameConstants.h"
 #include "core/GameContext.h"
@@ -356,6 +357,20 @@ namespace tests
 			{
 				return;
 			}
+			// --quality=<0-3> and --art-style=<0-2> pick what the crowd is drawn with, to compare frame times.
+			PlayerProfile& Profile = GameContext::Get<ProfileManager>().Get();
+			for (int Value = 0; Value < 4; ++Value)
+			{
+				if (HasFlag("--quality=" + std::to_string(Value)))
+				{
+					Profile.GraphicsQualityLevel = Value;
+				}
+				if (HasFlag("--art-style=" + std::to_string(Value)))
+				{
+					Profile.ArtStyle = Value;
+				}
+			}
+			GameContext::Get<ProfileManager>().ApplySettings();
 			LevelCase Crowd;
 			Crowd.Name = "A crowd of enemies for 40 s: tanks never stay inside each other";
 			Crowd.Level = CrowdedLevel();
