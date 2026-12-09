@@ -18,6 +18,8 @@ class GroundShadow
 {
 public:
 	static void Attach(cocos2d::Sprite& InCaster, model::DepthCaster InKind);
+	/** The caster was resized to its configured size: its shadow takes the new scale as the ground scale (no-op without a shadow). */
+	static void Rebase(cocos2d::Node& InCaster);
 	/** Stretches a sprite's content along the shadow's fall, about its centre. */
 	static cocos2d::Mat4 MakeStretch(const model::ShadowShape& InShape, const cocos2d::Size& InContent);
 	/** How the flashes of explosions and shots push the shadow of something InHeight tiles tall standing here. */

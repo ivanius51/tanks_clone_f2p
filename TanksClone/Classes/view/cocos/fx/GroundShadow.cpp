@@ -42,11 +42,21 @@ void GroundShadow::Attach(cocos2d::Sprite& InCaster, const model::DepthCaster In
 	InCaster.removeChildByName(NodeName);
 	cocos2d::Sprite* const Shadow = cocos2d::Sprite::create();
 	Shadow->setName(NodeName);
+	Shadow->setTag(static_cast<int>(InKind));
 	InCaster.addChild(Shadow, ShadowZ);
 	const float GroundScale = std::max(InCaster.getScaleX(), MinNodeScale);
 	Refresh(*Shadow, InKind, GroundScale);
 	Shadow->schedule([Shadow, InKind, GroundScale](float)
 		{ Refresh(*Shadow, InKind, GroundScale); }, RefreshKey);
+}
+
+void GroundShadow::Rebase(cocos2d::Node& InCaster)
+{
+	auto* const Caster = dynamic_cast<cocos2d::Sprite*>(&InCaster);
+	if (cocos2d::Sprite* const Shadow = Caster ? Find(InCaster) : nullptr)
+	{
+		Attach(*Caster, static_cast<model::DepthCaster>(Shadow->getTag()));
+	}
 }
 
 cocos2d::Sprite* GroundShadow::Find(const cocos2d::Node& InCaster)

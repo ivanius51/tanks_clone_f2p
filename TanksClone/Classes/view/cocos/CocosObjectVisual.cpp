@@ -6,6 +6,7 @@
 
 #include "core/ObjectCast.h"
 #include "view/cocos/fx/Effects.h"
+#include "view/cocos/fx/GroundShadow.h"
 #include "ui/CocosConvert.h"
 #include "view/cocos/VehicleView.h"
 
@@ -246,6 +247,7 @@ void CocosObjectVisual::SetScaleXY(const model::Vec2f& InScale)
 	if (Node)
 	{
 		Node->setScale(InScale.X, InScale.Y);
+		GroundShadow::Rebase(*Node);
 	}
 }
 
