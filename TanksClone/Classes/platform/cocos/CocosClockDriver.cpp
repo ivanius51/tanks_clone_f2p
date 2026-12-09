@@ -36,7 +36,7 @@ void CocosClockDriver::update(const float InDelta)
 	}
 	// Music fades by the engine's frames, not by game time: a replay that owns the frame still hears it.
 	GameContext::Get<MusicManager>().Update(InDelta);
-	// EXP GameContext::Get<ResourceManager>().Pump();
+	GameContext::Get<ResourceManager>().Pump();
 	const std::chrono::microseconds Budget = bUnlimitedBudget ? std::chrono::microseconds::max() : TickBudget;
 	if (Owner)
 	{
