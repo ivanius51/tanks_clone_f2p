@@ -780,6 +780,10 @@ void Vehicle::OnCommandReceived(const GameCommand& InCommand)
 
 bool Vehicle::Control(const ECommandType InCommand)
 {
+	if (bFrozen)
+	{
+		return false; // a frozen tank (the garage preview) takes no orders
+	}
 	bool bDidSomething = false;
 	// A shot asked for while turning only queues: nothing is fired, yet the recording needs it.
 	const bool bWasQueued = bShotQueued;
@@ -937,6 +941,10 @@ bool Vehicle::IsImmobilized() const
 void Vehicle::SetFrozen(const bool bInFrozen)
 {
 	bFrozen = bInFrozen;
+	if (bFrozen)
+	{
+		MovableObject::OnCommandReceived(GameCommand(ECommandType::Stop));
+	}
 }
 
 void Vehicle::SetAiSuspended(const bool bInSuspended)

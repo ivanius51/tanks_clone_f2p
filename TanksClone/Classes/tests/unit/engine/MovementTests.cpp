@@ -1,4 +1,4 @@
-﻿#include "tests/unit/engine/MovementTests.h"
+#include "tests/unit/engine/MovementTests.h"
 #include "tests/unit/engine/UnitTestHelpers.h"
 
 #include "ports/ILogSink.h"
@@ -212,6 +212,21 @@ void AddMovementTests(TestSuite& InSuite)
 						const int AfterRelease = CurrentTank->GetAmmo();
 						Advance(Reload * 2.5f);
 						InContext.Expect(!CurrentTank->IsTriggerHeld() && CurrentTank->GetAmmo() == AfterRelease, "no more shots after the release"); });
+
+	InSuite.Add("Movement: a frozen tank (the garage preview) ignores move orders and stands still", [](TestContext& InContext)
+		{
+						Vehicle* CurrentTank = CreateTankAt(InContext, PlayerTankPath(), cocos2d::Vec2(TileSize * 4.5f, TileSize * 4.5f));
+						if (!CurrentTank)
+						{
+							return;
+						}
+						CurrentTank->Control(ECommandType::MoveForward);
+						CurrentTank->SetFrozen(true);
+						CurrentTank->Control(ECommandType::MoveLeft);
+						const model::Vec2f Start = CurrentTank->GetPosition();
+						Advance(0.5f);
+						const model::Vec2f End = CurrentTank->GetPosition();
+						InContext.Expect(std::fabs(End.X - Start.X) < 0.01f && std::fabs(End.Y - Start.Y) < 0.01f, "it did not move"); });
 
 	InSuite.Add("Movement: two tanks stuck inside each other can drive apart, but not deeper in", [](TestContext& InContext)
 		{
