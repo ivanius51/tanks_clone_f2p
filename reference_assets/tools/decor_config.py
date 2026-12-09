@@ -16,14 +16,15 @@ CONFIG = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.ab
 MOOD = {"dirt": 0.14, "field": 0.14, "desert": 0.10, "snow": 0.07, "city": 0.12}
 TINT = {"dirt": [225, 205, 185], "field": [230, 240, 225], "desert": [255, 235, 200], "snow": [235, 245, 255], "city": [255, 255, 255]}
 DENSITY = {  # ground clusters per open cell, wall feet chance, big per open cell, big spacing in cells
-    "dirt": (0.4, 0.8, 0.0, 4), "field": (0.45, 0.9, 0.0, 4), "desert": (0.3, 0.5, 0.0, 5),
-    "snow": (0.35, 0.5, 0.0, 4), "city": (0.35, 0.6, 0.0, 4),
+    "dirt": (0.5, 0.9, 0.0, 4), "field": (0.6, 1.0, 0.0, 4), "desert": (0.35, 0.5, 0.0, 5),
+    "snow": (0.4, 0.5, 0.0, 4), "city": (0.4, 0.6, 0.0, 4),
 }
 # small kind -> (size in tiles, weight, upright, also at wall feet)
 SMALL = {
+    "flatgrass": (0.32, 8, False, False),  # rosettes seen from above: lie on the ground like a decal, turned freely
     "leaf": (0.15, 1, False, False), "twig": (0.20, 1, False, False), "nut": (0.10, 1, False, False), "shroom": (0.13, 1, True, False),
-    "grass": (0.30, 14, True, True), "flower": (0.11, 4, True, True), "stone": (0.12, 5, False, False), "mud": (0.45, 2, False, False),
-    "decal": (0.42, 2, False, False), "cone": (0.14, 1, False, False), "bone": (0.18, 1, False, False), "cactus": (0.30, 2, True, False),
+    "grass": (0.30, 26, True, True), "flower": (0.11, 4, True, True), "stone": (0.12, 5, False, False), "mud": (0.45, 0, False, False),
+    "decal": (0.42, 0, False, False), "cone": (0.14, 1, False, False), "bone": (0.18, 1, False, False), "cactus": (0.30, 2, True, False),
     "icicle": (0.20, 1, False, False), "scrap": (0.16, 1, False, False), "glass": (0.12, 1, False, False), "bark": (0.2, 1, False, False),
 }
 # the shared atlas: indices that suit every tileset, with a size in tiles and a weight (low outside the city)
@@ -40,6 +41,7 @@ BIG_SIZE = 1.4
 SMALL_SCALE = 0.45  # sizes in the tables are for the tile-baked look; the world sprites are drawn larger
 
 
+FLAT_GRASS = {("field", 14): "flatgrass", ("city", 12): "flatgrass", ("city", 11): "flatgrass"}
 UNDER = {"field": "field/decor_small00"}  # grass a flower head grows from
 
 
@@ -66,19 +68,20 @@ def build(tileset):
     for index in range(20):
         if (tileset, "small", index) in COMMON or index not in table:
             continue
-        kind = table[index][0]
+        kind = FLAT_GRASS.get((tileset, index), table[index][0])
         size, weight, upright, feet = SMALL[kind]
         frame = "%s/decor_small%02d" % (tileset, index)
         under = UNDER.get(tileset) if kind == "flower" else None
         items.append(entry(frame, "ground", size, weight, upright, False, under))
-        if kind in ("mud", "decal"):
-            items.append(entry(frame, "patch", 1.8, 2, False, False))
         if feet:
             items.append(entry(frame, "feet", size * 0.9, weight, upright, False, under))
     for index in range(12):
         if (tileset, "big", index) in COMMON:
             continue
         items.append(entry("%s/decor_big%02d" % (tileset, index), "big", BIG_SIZE, 2, index in BIG_UPRIGHT[tileset], False))
+    for index in range(3):
+        items.append(entry("%s/decor_patch%02d" % (tileset, index), "patch", 2.2, 1, False, False))
+    items = [item for item in items if item["weight"] > 0]
     ground, feet, big, spacing = DENSITY[tileset]
     return {"tint": TINT[tileset], "ground_per_cell": ground, "feet_per_wall": feet, "big_per_cell": big, "patch_per_cell": 0.03, "mood_amount": MOOD[tileset], "big_spacing": spacing, "items": items}
 

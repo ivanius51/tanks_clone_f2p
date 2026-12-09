@@ -9,7 +9,7 @@ namespace
 {
 	constexpr float PlaceJitter = 0.3f;
 	constexpr int MaxCompanions = 4;
-	constexpr float LeanDegrees = 30.0f;
+	constexpr float LeanDegrees = 9.0f;
 	constexpr float ScaleSpread = 0.18f;
 
 	/** A small deterministic generator (SplitMix32): the same seed gives the same decor on every platform. */
