@@ -45,6 +45,9 @@ uniform sampler2D u_canopy;
 uniform float u_canopyTiles;
 uniform float u_groundArt;
 uniform sampler2D u_walls;
+// detail of fired clay inside each brick (grey 128 = no change), and how much of it is used (0 = off)
+uniform sampler2D u_brickSurface;
+uniform float u_brickSurfaceMix;
 // top squash, front squash, rise of the walls above their tiles in texture units, brick rows across a one-tile top
 uniform vec4 u_view;
 

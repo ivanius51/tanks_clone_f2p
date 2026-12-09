@@ -1,6 +1,7 @@
 #include "ui/TileMergeGpu.h"
 
 #include <algorithm>
+#include <cstdlib>
 #include <array>
 #include <chrono>
 #include <memory>
@@ -14,6 +15,7 @@ namespace game::view::cocos
 {
 namespace
 {
+	constexpr const char* BrickSurfacePath = "textures/merge/brick_surface.png";
 	constexpr unsigned SeedPeriod = 1009;
 	constexpr float SeedScale = 0.37f;
 	constexpr float SeedSecondScale = 0.61f;
@@ -131,7 +133,7 @@ TileMergeGpu::~TileMergeGpu()
 			Current.State->release();
 		}
 	}
-	for (cocos2d::Texture2D* const Texture : { FieldA, FieldB, White, Materials, Canopy, Walls })
+	for (cocos2d::Texture2D* const Texture : { FieldA, FieldB, White, Materials, Canopy, Walls, BrickSurface })
 	{
 		if (Texture)
 		{
@@ -156,6 +158,17 @@ bool TileMergeGpu::Build(const model::TileMergeSettings& InSettings, cocos2d::No
 			Materials->setTexParameters({ GL_LINEAR, GL_LINEAR, GL_CLAMP_TO_EDGE, GL_CLAMP_TO_EDGE });
 		}
 	}
+	// test: clay detail inside the bricks when the picture is there (TANKS_BRICK_SURFACE=0 turns it off for a before shot)
+	const char* const BrickSurfaceSwitch = std::getenv("TANKS_BRICK_SURFACE");
+	if (!(BrickSurfaceSwitch && BrickSurfaceSwitch[0] == '0') && cocos2d::FileUtils::getInstance()->isFileExist(BrickSurfacePath))
+	{
+		BrickSurface = cocos2d::Director::getInstance()->getTextureCache()->addImage(BrickSurfacePath);
+		if (BrickSurface)
+		{
+			BrickSurface->retain();
+			BrickSurface->setTexParameters({ GL_LINEAR, GL_LINEAR, GL_REPEAT, GL_REPEAT });
+		}
+	}
 	return ShowLayer(ELayer::Color, std::string(TileMergeGlslHeader) + TileMergeGlslMaterials + TileMergeGlslColorMain, InColorParent);
 }
 
@@ -178,6 +191,8 @@ bool TileMergeGpu::ShowLayer(const ELayer InLayer, const std::string& InFragment
 	{
 		Target.State->setUniformTexture("u_materials", Materials && !bCanopy ? Materials : White);
 		Target.State->setUniformTexture("u_canopy", bCanopy ? Canopy : White);
+		Target.State->setUniformTexture("u_brickSurface", BrickSurface && !bCanopy ? BrickSurface : White);
+		Target.State->setUniformFloat("u_brickSurfaceMix", BrickSurface && !bCanopy ? BrickSurfaceMix : 0.0f);
 	}
 	if (bCanopy)
 	{

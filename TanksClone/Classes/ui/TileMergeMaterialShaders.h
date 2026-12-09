@@ -57,6 +57,13 @@ vec3 brick(float u, float v, float x, float y, float edge)
 		// each brick is a little rounded: lit along its upper and left side, shaded on the others
 		float light = inRow < 3.4 || inColumn < 3.2 ? 1.12 : (inColumn > width - 2.0 ? 0.86 : 1.0);
 		color = vec3((150.0 * tone + grain) * light, (72.0 * tone + grain * 0.5) * light, (50.0 * tone + grain * 0.4) * light);
+		if (u_brickSurfaceMix > 0.0)
+		{
+			// the clay's own detail, from a different spot of the picture for every brick
+			vec2 spot = vec2(hash(vec2(column, row)), hash(vec2(row, column) + vec2(3.0, 11.0)));
+			vec3 clay = texture2D(u_brickSurface, fract(vec2(inColumn, inRow) / 128.0 + spot)).rgb * 2.0;
+			color *= mix(vec3(1.0), clay, u_brickSurfaceMix);
+		}
 	}
 	float plaster = u_params2.y;
 	float patchValue = noise(vec2(x * 1.5 + 5.0, y * 1.5 + 2.0)) * 0.62 + edge * 0.5 + (noise(vec2(x, y) * 8.0) - 0.5) * 0.12;
