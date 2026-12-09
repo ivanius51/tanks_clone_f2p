@@ -94,7 +94,10 @@ void GroundShadow::Refresh(cocos2d::Sprite& InShadow, const model::DepthCaster I
 	const float AirTiles = std::max(0.0f, CasterScale / InGroundScale - 1.0f) * AirTilesPerScale;
 	model::Vec2f Fall = Settings.GetSpriteShadow(Settings.GetHeights().GetCaster(InKind) + AirTiles) * TileSize;
 	Fall = Fall + GetFlashPush(*Caster, Settings.GetHeights().GetCaster(InKind)) * Settings.GetLight().GetSpriteShadowLength();
-	const cocos2d::Vec2 Local = ToCasterSpace(*Caster, cocos2d::Vec2(Fall.X, Fall.Y), Squash, CasterScale);
+	// A box caster is raised so that its lid sits on the face; the shadow is its child and would ride up with it, so it starts that much lower.
+	const bool bBox = Squash < 1.0f && (InKind == model::DepthCaster::Crate || InKind == model::DepthCaster::Base || InKind == model::DepthCaster::Building);
+	const float Lowered = bBox ? Caster->getContentSize().height * CasterScale * (1.0f - Squash) * 0.5f : 0.0f;
+	const cocos2d::Vec2 Local = ToCasterSpace(*Caster, cocos2d::Vec2(Fall.X, Fall.Y - Lowered), Squash, CasterScale);
 	const float ShadowScale = Settings.GetHeights().GetShadowScale(InKind) * InGroundScale / CasterScale;
 	const cocos2d::Size Content = InShadow.getContentSize();
 	// The silhouette is stretched along the fall like a wall's shadow: its near end stays under the object, the far end reaches where the copy used to float.

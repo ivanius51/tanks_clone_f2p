@@ -59,6 +59,8 @@ private:
 	/** Covers the lowest standing cell of every open side with its slice of the front face. */
 	void DrawSides(const model::CellGrid& InMask, std::uint32_t InOpenBelow);
 	void ThrowDebris(cocos2d::Sprite& InCell);
+	/** A fallen building's piece stays where it lay, darkened and turned, as the wreck at its corners. */
+	void LeaveRubble(cocos2d::Sprite& InCell);
 	void ThrowBigPiece(cocos2d::Sprite& InCell, const cocos2d::Vec2& InPosition, const cocos2d::Vec2& InHeading);
 
 	cocos2d::Vec2 Heading;
