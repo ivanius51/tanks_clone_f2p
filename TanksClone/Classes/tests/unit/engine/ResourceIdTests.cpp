@@ -220,6 +220,19 @@ void AddResourceIdTests(TestSuite& InSuite)
 						InContext.Expect(Manifest.GetLevelResources(First, false).Sounds.IsEmpty(), "no sounds when the sound is off"); });
 
 
+	InSuite.Add("ResourceManager: queued loads finish by themselves as frames run (the clock driver pumps the queue)", [](TestContext& InContext)
+		{
+						ResourceManager& Manager = GameContext::Get<ResourceManager>();
+						bool bDone = false;
+						Manager.ReadFileAsync(PathOf(ids::configs::PlayerTank, model::ResourceKind::Config), [&bDone](TArray<unsigned char>) { bDone = true; });
+						const auto Until = std::chrono::steady_clock::now() + std::chrono::seconds(5);
+						while (!bDone && std::chrono::steady_clock::now() < Until)
+						{
+							Advance(0.05f);
+							std::this_thread::sleep_for(std::chrono::milliseconds(1));
+						}
+						InContext.Expect(bDone, "the load completes with no manual pumping"); });
+
 	InSuite.Add("ResourceManager: a file is read on the loader thread", [](TestContext& InContext)
 		{
 						ResourceManager& Manager = GameContext::Get<ResourceManager>();
