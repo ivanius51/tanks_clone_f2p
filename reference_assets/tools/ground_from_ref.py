@@ -80,29 +80,34 @@ def cut_sprites(sheet_path, prefix, out_dir, min_area):
     return sprites
 
 
-# Dirt sprite classes (indices of small_NN): size in HD pixels, grounded (stands on the soil, gets AO) or flat (lies on it),
-# upright (never rotated more than a lean: mushrooms, grass) or free (any angle).
-DIRT = {
-    0: ("leaf", 13), 1: ("leaf", 13), 2: ("leaf", 12), 3: ("leaf", 12),
-    4: ("nut", 9), 5: ("nut", 9), 6: ("nut", 8),
-    7: ("twig", 17), 8: ("twig", 17), 9: ("bark", 13),
-    10: ("stone", 17), 11: ("stone", 17), 12: ("stone", 16),
-    13: ("shroom", 11), 14: ("shroom", 11), 15: ("shroom", 11),
-    16: ("grass", 13), 17: ("cone", 11), 18: ("nut", 10), 19: ("mud", 14),
-}
-FLAT = ("leaf", "twig", "bark")
+# Per tileset: small_NN index -> (class, size in HD pixels), and the special places (index groups, first = the anchor).
+# Classes: flat (lies on the soil: leaves, twigs), decal (a mark: no shadow), upright (stands: mushrooms, grass; only leans),
+# everything else is a grounded object with ambient occlusion and any angle.
+FLAT = ("leaf", "twig", "bark", "bone", "scrap", "glass")
+DECAL = ("decal",)
 UPRIGHT = ("shroom", "grass")
-# Special places: sprite groups drawn in order (first = the anchor), placed close together.
-DIRT_PLACES = [
-    (11, 13, 14, 1),    # mushrooms by a flat stone, a leaf on top
-    (10, 15, 0),        # stone, small mushrooms, maple leaf
-    (4, 5, 1, 7),       # acorn and cap under an oak leaf, a twig
-    (12, 16, 2),        # pebbles with a grass tuft and a birch leaf
-    (17, 8, 9),         # pine cone with a branch and bark
-    (18, 3, 19),        # chestnut, dry leaf, mud
-    (19, 15, 2, 6),     # mud with mushrooms, a leaf and a hazelnut
-    (11, 16, 13, 0),    # stone, grass tuft, mushroom, leaf
-]
+SETS = {
+    "dirt": ({0: ("leaf", 13), 1: ("leaf", 13), 2: ("leaf", 12), 3: ("leaf", 12), 4: ("nut", 9), 5: ("nut", 9), 6: ("nut", 8),
+              7: ("twig", 17), 8: ("twig", 17), 9: ("bark", 13), 10: ("stone", 17), 11: ("stone", 17), 12: ("stone", 16),
+              13: ("shroom", 11), 14: ("shroom", 11), 15: ("shroom", 11), 16: ("grass", 13), 17: ("cone", 11), 18: ("nut", 10), 19: ("mud", 14)},
+             [(11, 13, 14, 1), (10, 15, 0), (4, 5, 1, 7), (12, 16, 2), (17, 8, 9), (18, 3, 19), (19, 15, 2, 6), (11, 16, 13, 0)]),
+    "field": ({0: ("grass", 13), 1: ("grass", 15), 2: ("decal", 12), 3: ("flower", 9), 4: ("flower", 9), 5: ("flower", 9), 6: ("flower", 9),
+               7: ("flower", 9), 8: ("stone", 14), 9: ("stone", 16), 10: ("stone", 15), 11: ("twig", 17), 12: ("twig", 17), 13: ("leaf", 12),
+               14: ("grass", 12), 15: ("mud", 13), 16: ("nut", 9), 17: ("nut", 9), 18: ("shroom", 11), 19: ("decal", 11)},
+              [(9, 18, 13), (8, 0, 3), (10, 1, 6), (2, 19, 4), (17, 13, 11), (16, 0, 7), (15, 18, 12), (9, 5, 0)]),
+    "desert": ({0: ("stone", 13), 1: ("stone", 15), 2: ("stone", 15), 3: ("twig", 17), 4: ("twig", 16), 5: ("bone", 15), 6: ("bone", 13),
+                7: ("grass", 13), 8: ("cactus", 12), 9: ("cactus", 13), 10: ("nut", 10), 11: ("nut", 10), 12: ("mud", 15), 13: ("decal", 15),
+                14: ("twig", 15), 15: ("leaf", 13), 16: ("nut", 10), 17: ("twig", 14), 18: ("twig", 17), 19: ("stone", 12)},
+               [(1, 8, 7), (0, 5, 6), (11, 10, 12), (19, 4, 15), (13, 14, 3), (2, 9, 16), (18, 17, 5), (12, 7, 10)]),
+    "snow": ({0: ("stone", 14), 1: ("stone", 14), 2: ("mud", 14), 3: ("nut", 12), 4: ("twig", 16), 5: ("twig", 16), 6: ("stone", 14),
+              7: ("stone", 15), 8: ("leaf", 13), 9: ("grass", 13), 10: ("icicle", 12), 11: ("decal", 15), 12: ("cone", 11), 13: ("scrap", 13),
+              14: ("decal", 15), 15: ("stone", 15), 16: ("bark", 14), 17: ("mud", 15), 18: ("decal", 14), 19: ("leaf", 11)},
+             [(6, 9, 8), (0, 1, 11), (12, 5, 16), (13, 19, 2), (7, 17, 4), (15, 10, 3), (14, 18, 8), (0, 17, 9)]),
+    "city": ({0: ("stone", 14), 1: ("stone", 15), 2: ("stone", 12), 3: ("stone", 15), 4: ("nut", 9), 5: ("nut", 9), 6: ("nut", 9),
+              7: ("scrap", 14), 8: ("scrap", 16), 9: ("scrap", 16), 10: ("glass", 13), 11: ("grass", 13), 12: ("grass", 13), 13: ("decal", 15),
+              14: ("stone", 12), 15: ("stone", 14), 16: ("twig", 15), 17: ("nut", 12), 18: ("scrap", 14), 19: ("mud", 14)},
+             [(1, 11, 4), (0, 3, 12), (14, 15, 16), (7, 8, 5), (10, 2, 13), (9, 18, 6), (15, 11, 19), (1, 16, 17)]),
+}
 
 
 def shade_object(tile, sprite_rgba, x0, y0, flat):
@@ -113,14 +118,19 @@ def shade_object(tile, sprite_rgba, x0, y0, flat):
     soft = cv2.GaussianBlur(alpha, (0, 0), 1.0 if flat else 1.8)
     soft = np.roll(soft, (1, 1) if flat else (2, 1), axis=(0, 1))
     tight = cv2.GaussianBlur(alpha, (0, 0), 0.7)
-    dark = np.clip(soft * (0.30 if flat else 0.5) + tight * (0.12 if flat else 0.3), 0, 0.65) * (1 - alpha)
+    bright = float(tile.mean()) / 255.0
+    gain = 1.0 if bright < 0.55 else 0.45  # on snow a full shadow reads as a black blot
+    dark = np.clip(soft * (0.30 if flat else 0.5) + tight * (0.12 if flat else 0.3), 0, 0.65) * gain * (1 - alpha)
     tile[...] = (tile * (1 - dark[..., None])).astype(np.uint8)
 
 
-def paste(tile, sprite, cx, cy, size, flip, angle, flat):
+def paste(tile, sprite, cx, cy, size, flip, angle, flat, decal=False):
     h, w = sprite.shape[:2]
     scale = size / max(w, h)
-    sp = cv2.resize(sprite, (max(1, round(w * scale)), max(1, round(h * scale))), interpolation=cv2.INTER_AREA)
+    # premultiplied alpha while resizing and turning, so see-through pixels do not drag dark colour into the rim
+    pre = sprite.astype(np.float32)
+    pre[..., :3] *= pre[..., 3:4] / 255.0
+    sp = cv2.resize(pre, (max(1, round(w * scale)), max(1, round(h * scale))), interpolation=cv2.INTER_AREA)
     if flip:
         sp = cv2.flip(sp, 1)
     if angle:
@@ -130,7 +140,9 @@ def paste(tile, sprite, cx, cy, size, flip, angle, flat):
         sp = cv2.warpAffine(sp, m, (sp.shape[1], sp.shape[0]), flags=cv2.INTER_LINEAR, borderValue=(0, 0, 0, 0))
         ys, xs = np.nonzero(sp[..., 3] > 8)
         sp = sp[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
-    if not flat:  # grounded: a little darker at the foot, as if lit from above
+    sp[..., :3] = sp[..., :3] / np.maximum(sp[..., 3:4], 1.0) * 255.0
+    sp = np.clip(sp, 0, 255).astype(np.uint8)
+    if not flat and not decal:  # grounded: a little darker at the foot, as if lit from above
         grad = np.linspace(1.0, 0.82, sp.shape[0], dtype=np.float32)[:, None, None]
         sp = sp.copy()
         sp[..., :3] = (sp[..., :3] * grad).astype(np.uint8)
@@ -138,18 +150,19 @@ def paste(tile, sprite, cx, cy, size, flip, angle, flat):
     th, tw = tile.shape[:2]
     x0 = int(np.clip(cx - sw // 2, MARGIN, tw - sw - MARGIN))
     y0 = int(np.clip(cy - sh // 2, MARGIN, th - sh - MARGIN))
-    shade_object(tile, sp, x0, y0, flat)
+    if not decal:
+        shade_object(tile, sp, x0, y0, flat)
     a = sp[..., 3:4].astype(np.float32) / 255.0
     region = tile[y0:y0 + sh, x0:x0 + sw].astype(np.float32)
     tile[y0:y0 + sh, x0:x0 + sw] = (region * (1 - a) + sp[..., :3] * a).astype(np.uint8)
     return (x0, y0, sw, sh)
 
 
-def place(tile, sprites, index, cx, cy, rng):
-    kind, size = DIRT[index]
+def place(tile, sprites, table, index, cx, cy, rng):
+    kind, size = table[index]
     size = size * float(rng.uniform(0.85, 1.15))
     angle = float(rng.integers(-18, 19)) if kind in UPRIGHT else float(rng.integers(0, 360))
-    return paste(tile, sprites[index], cx, cy, int(round(size)), bool(rng.integers(0, 2)), angle, kind in FLAT)
+    return paste(tile, sprites[index], cx, cy, int(round(size)), bool(rng.integers(0, 2)), angle, kind in FLAT, kind in DECAL)
 
 
 MARGIN = 6
@@ -165,6 +178,7 @@ def main():
 
     ground = cv2.imread(os.path.join(REF, s + "_ground.png"), cv2.IMREAD_COLOR)
     ground = remove_leaves(ground, rng) if s == "dirt" else ground
+    table, places = SETS[s]
     cv2.imwrite(os.path.join(REF, s + "_ground_clean.png"), ground)
 
     cut = os.path.join(REF, "cut", s)
@@ -187,7 +201,7 @@ def main():
     keep = (keep * keep * (3 - 2 * keep))[..., None]
 
     info = []  # per tile: kind and object boxes, for the later placement of big objects
-    scatter = [i for i in DIRT if i != 12]
+    scatter = list(table)
     for n in range(1, 33):
         tile = np.clip(random_tile() * keep + border * (1 - keep), 0, 255).astype(np.uint8)
         boxes = []
@@ -197,15 +211,15 @@ def main():
             kind = "random"
             for k in range(int(rng.integers(1, 3))):
                 cx, cy = int(rng.integers(14, HD - 14)), int(rng.integers(14, HD - 14))
-                boxes.append(place(tile, small, int(rng.choice(scatter)), cx, cy, rng) + (k,))
+                boxes.append(place(tile, small, table, int(rng.choice(scatter)), cx, cy, rng) + (k,))
         else:
             kind = "place"
-            group = DIRT_PLACES[n - 25]
+            group = places[n - 25]
             cx, cy = int(rng.integers(24, HD - 24)), int(rng.integers(24, HD - 24))
             for k, index in enumerate(group):
                 ang = float(rng.uniform(0, 2 * np.pi))
                 r = 0 if k == 0 else float(rng.uniform(7, 12))
-                boxes.append(place(tile, small, index, int(cx + r * np.cos(ang)), int(cy + r * np.sin(ang)), rng) + (index,))
+                boxes.append(place(tile, small, table, index, int(cx + r * np.cos(ang)), int(cy + r * np.sin(ang)), rng) + (index,))
         info.append({"frame": "ground_%d" % n, "kind": kind, "objects": [list(map(int, b)) for b in boxes]})
         cv2.imwrite(os.path.join(out_hd, "ground_%d.png" % n), tile)
         cv2.imwrite(os.path.join(out_sd, "ground_%d.png" % n), cv2.resize(tile, (SD, SD), interpolation=cv2.INTER_AREA))
