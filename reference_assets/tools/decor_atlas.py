@@ -52,6 +52,27 @@ def save(sprite, name, folder_hd, folder_sd, long_side):
     cv2.imwrite(os.path.join(folder_sd, name + ".png"), fit(sprite, long_side // 2))
 
 
+def patch_sprites(tileset):
+    """Big soft decals of another ground (bare soil, drier or darker turf) cut from the painted ground pictures, so they stay sharp when laid over the floor."""
+    import ground_from_ref as g
+    rng = np.random.default_rng(7 + sum(map(ord, tileset)))
+    result = []
+    for source, mult in g.PATCHES[tileset][:3]:
+        image = cv2.imread(os.path.join(g.REF, source + ".png"), cv2.IMREAD_COLOR)
+        if source == "dirt_ground":
+            image = g.remove_leaves(image, rng)
+        x, y = int(rng.integers(0, image.shape[1] - 320)), int(rng.integers(0, image.shape[0] - 320))
+        inner = cv2.resize(image[y:y + 320, x:x + 320], (192, 192), interpolation=cv2.INTER_AREA).astype(np.float32)
+        inner = np.clip(inner * np.array(mult, np.float32), 0, 255)
+        yy, xx = np.mgrid[0:192, 0:192].astype(np.float32)
+        noise = cv2.resize(rng.random((6, 6)).astype(np.float32), (192, 192), interpolation=cv2.INTER_CUBIC) - 0.5
+        fine = cv2.resize(rng.random((16, 16)).astype(np.float32), (192, 192), interpolation=cv2.INTER_CUBIC) - 0.5
+        radius = 62.0 + noise * 44.0 + fine * 14.0
+        alpha = np.clip((radius - np.sqrt((xx - 96) ** 2 + (yy - 96) ** 2)) / 26.0, 0, 1) ** 1.3
+        result.append(np.dstack([inner, alpha * 235.0]).astype(np.uint8))
+    return result
+
+
 def main():
     for folder in ("art_hd/decor_common", "art/decor_common"):
         full = os.path.join(ROOT, folder)
@@ -83,6 +104,12 @@ def main():
                     save(sprite, name, os.path.join(ROOT, "art_hd", "tilesets", tileset), os.path.join(ROOT, "art", "tilesets", tileset), side)
                     names["sets"][tileset].append(name)
                 index += 1
+    for tileset in SETS:
+        for index, sprite in enumerate(patch_sprites(tileset)):
+            hd = os.path.join(ROOT, "art_hd", "tilesets", tileset)
+            sd = os.path.join(ROOT, "art", "tilesets", tileset)
+            cv2.imwrite(os.path.join(hd, "decor_patch%02d.png" % index), sprite)
+            cv2.imwrite(os.path.join(sd, "decor_patch%02d.png" % index), cv2.resize(sprite, (96, 96), interpolation=cv2.INTER_AREA))
     print("common:", len(names["common"]))
     for tileset in SETS:
         print(tileset, len(names["sets"][tileset]))
