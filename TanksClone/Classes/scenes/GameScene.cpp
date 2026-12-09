@@ -981,16 +981,16 @@ void GameScene::Simulate(const float InDelta)
 {
 	Elapsed += InDelta;
 	Scenery.RefreshGraphicsQuality();
-	GameContext::Get<PhysicsManager>().BeginFrame();
+	Sim.BeginFrame();
 	// While recording, the bot decides before the tanks move: that is when a playback sends the same commands.
 	if (Replay)
 	{
 		UpdateBot(InDelta);
 	}
-	const float WorldScale = GameContext::Get<ObjectsFactory>().GetWorldTimeScale();
+	const float WorldScale = Sim.GetWorldScale();
 	UpdateSlowMotion(WorldScale);
 	const float WorldDelta = InDelta * WorldScale;
-	GameContext::Get<ObjectsFactory>().UpdateAll(InDelta);
+	Sim.UpdateObjects(InDelta);
 	UpdateCamera(InDelta);
 	if (Player)
 	{
@@ -1001,17 +1001,9 @@ void GameScene::Simulate(const float InDelta)
 	{
 		UpdateBot(InDelta);
 	}
-	if (Spawner)
+	if (Sim.UpdateRules(WorldDelta))
 	{
-		Spawner->Update(WorldDelta);
-		if (Spawner->IsDone())
-		{
-			Finish(true, ResultDelayWin);
-		}
-	}
-	if (Script)
-	{
-		Script->Update(WorldDelta);
+		Finish(true, ResultDelayWin);
 	}
 	Director.Update(WorldDelta);
 	AiDebug.Update(Bot.Get(), Player);

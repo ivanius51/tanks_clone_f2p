@@ -13,6 +13,7 @@
 #include "cocos2d.h"
 
 #include "core/GameSession.h"
+#include "game/level/LevelSimulation.h"
 #include "model/combat/LevelOutcome.h"
 #include "game/ai/PlayerBot.h"
 #include "game/level/EnemySpawner.h"
@@ -200,6 +201,7 @@ private:
 	TMap<char, TArray<model::Vec2f>> EnemySpawns;
 
 	model::LevelOutcome Outcome;
+	LevelSimulation Sim{ Spawner, Script, Outcome };
 	float Elapsed = 0.0f;
 	TUniquePtr<PlayerBot> Bot;
 	bool bTestRun = false;
