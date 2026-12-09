@@ -167,6 +167,27 @@ def place(tile, sprites, table, index, cx, cy, rng):
 
 MARGIN = 6
 
+# Patch tiles (ground_33..36): mostly the base, with a soft-edged patch of another ground in the middle (about 30 percent).
+# (source image in art_ref/ground, BGR multiplier). The patch stays inside the tile, so the shared border is untouched.
+PATCHES = {
+    "field": [("dirt_ground", (1.1, 1.15, 1.25)), ("dirt_ground", (0.85, 0.9, 0.95)), ("city_ground", (1.35, 1.4, 1.45)), ("field_ground", (0.75, 0.85, 0.8))],
+    "dirt": [("field_ground", (0.9, 1.0, 0.9)), ("field_ground", (0.75, 0.9, 0.8)), ("city_ground", (0.9, 1.1, 1.3)), ("dirt_ground", (1.3, 1.35, 1.45))],
+    "desert": [("dirt_ground", (0.8, 1.0, 1.45)), ("dirt_ground", (0.7, 0.9, 1.3)), ("city_ground", (1.1, 1.4, 1.8)), ("desert_ground", (0.8, 0.85, 0.9))],
+    "snow": [("dirt_ground", (0.9, 0.95, 1.0)), ("dirt_ground", (0.65, 0.7, 0.75)), ("city_ground", (1.5, 1.5, 1.45)), ("snow_ground", (1.0, 0.93, 0.85))],
+    "city": [("dirt_ground", (1.0, 1.05, 1.15)), ("field_ground", (0.8, 0.95, 0.85)), ("dirt_ground", (1.3, 1.35, 1.45)), ("city_ground", (1.4, 1.4, 1.45))],
+}
+
+
+def patch_mask(rng):
+    """A soft blob of about 30 percent of the tile, kept clear of the border."""
+    yy, xx = np.mgrid[0:HD, 0:HD].astype(np.float32)
+    cx, cy = float(rng.uniform(26, HD - 26)), float(rng.uniform(26, HD - 26))
+    noise = cv2.resize(rng.random((5, 5)).astype(np.float32), (HD, HD), interpolation=cv2.INTER_CUBIC) - 0.5
+    fine = cv2.resize(rng.random((12, 12)).astype(np.float32), (HD, HD), interpolation=cv2.INTER_CUBIC) - 0.5
+    radius = 19.0 + noise * 18.0 + fine * 6.0
+    dist = np.sqrt((xx - cx) ** 2 + (yy - cy) ** 2)
+    return (np.clip((radius - dist) / 10.0, 0, 1) * 0.8)[..., None]
+
 
 def main():
     ap = argparse.ArgumentParser()
@@ -223,9 +244,23 @@ def main():
         info.append({"frame": "ground_%d" % n, "kind": kind, "objects": [list(map(int, b)) for b in boxes]})
         cv2.imwrite(os.path.join(out_hd, "ground_%d.png" % n), tile)
         cv2.imwrite(os.path.join(out_sd, "ground_%d.png" % n), cv2.resize(tile, (SD, SD), interpolation=cv2.INTER_AREA))
+    for n, (source, mult) in enumerate(PATCHES.get(s, []), start=33):
+        other = cv2.imread(os.path.join(REF, source + ".png"), cv2.IMREAD_COLOR)
+        other = remove_leaves(other, rng) if source == "dirt_ground" else other
+        x = int(rng.integers(0, other.shape[1] - CROP))
+        y = int(rng.integers(0, other.shape[0] - CROP))
+        inner = cv2.resize(other[y:y + CROP, x:x + CROP], (HD, HD), interpolation=cv2.INTER_AREA).astype(np.float32)
+        inner = np.clip(inner * np.array(mult, np.float32), 0, 255)
+        mask = patch_mask(rng)
+        tile = np.clip(random_tile() * keep + border * (1 - keep), 0, 255)
+        inner = inner * 0.7 + tile * 0.3  # keeps a trace of the base grain, so the patch is a variation, not a sticker
+        tile = (tile * (1 - mask) + inner * mask).astype(np.uint8)
+        info.append({"frame": "ground_%d" % n, "kind": "patch", "objects": [], "source": source})
+        cv2.imwrite(os.path.join(out_hd, "ground_%d.png" % n), tile)
+        cv2.imwrite(os.path.join(out_sd, "ground_%d.png" % n), cv2.resize(tile, (SD, SD), interpolation=cv2.INTER_AREA))
     import json
     json.dump(info, open(os.path.join(cut, "tiles.json"), "w"), indent=1)
-    print("wrote ground_1..32 for", s)
+    print("wrote ground tiles for", s)
 
 
 if __name__ == "__main__":

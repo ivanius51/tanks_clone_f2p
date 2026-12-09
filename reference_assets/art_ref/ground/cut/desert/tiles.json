@@ -433,5 +433,29 @@
     10
    ]
   ]
+ },
+ {
+  "frame": "ground_33",
+  "kind": "patch",
+  "objects": [],
+  "source": "dirt_ground"
+ },
+ {
+  "frame": "ground_34",
+  "kind": "patch",
+  "objects": [],
+  "source": "dirt_ground"
+ },
+ {
+  "frame": "ground_35",
+  "kind": "patch",
+  "objects": [],
+  "source": "city_ground"
+ },
+ {
+  "frame": "ground_36",
+  "kind": "patch",
+  "objects": [],
+  "source": "desert_ground"
  }
 ]

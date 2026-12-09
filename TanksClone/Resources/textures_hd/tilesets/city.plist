@@ -276,7 +276,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
 			<key>sourceSize</key><string>{64,64}</string>
 		</dict>
-		<key>city/ground_4</key>
+		<key>city/ground_33</key>
 		<dict>
 			<key>frame</key><string>{{410,274},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -284,7 +284,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
 			<key>sourceSize</key><string>{64,64}</string>
 		</dict>
-		<key>city/ground_5</key>
+		<key>city/ground_34</key>
 		<dict>
 			<key>frame</key><string>{{2,342},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -292,7 +292,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
 			<key>sourceSize</key><string>{64,64}</string>
 		</dict>
-		<key>city/ground_6</key>
+		<key>city/ground_35</key>
 		<dict>
 			<key>frame</key><string>{{70,342},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -300,7 +300,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
 			<key>sourceSize</key><string>{64,64}</string>
 		</dict>
-		<key>city/ground_7</key>
+		<key>city/ground_36</key>
 		<dict>
 			<key>frame</key><string>{{138,342},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -308,7 +308,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
 			<key>sourceSize</key><string>{64,64}</string>
 		</dict>
-		<key>city/ground_8</key>
+		<key>city/ground_4</key>
 		<dict>
 			<key>frame</key><string>{{206,342},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -316,7 +316,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
 			<key>sourceSize</key><string>{64,64}</string>
 		</dict>
-		<key>city/ground_9</key>
+		<key>city/ground_5</key>
 		<dict>
 			<key>frame</key><string>{{274,342},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -324,7 +324,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
 			<key>sourceSize</key><string>{64,64}</string>
 		</dict>
-		<key>city/wall_base</key>
+		<key>city/ground_6</key>
 		<dict>
 			<key>frame</key><string>{{342,342},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -332,7 +332,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
 			<key>sourceSize</key><string>{64,64}</string>
 		</dict>
-		<key>city/wall_brick</key>
+		<key>city/ground_7</key>
 		<dict>
 			<key>frame</key><string>{{410,342},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -340,7 +340,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
 			<key>sourceSize</key><string>{64,64}</string>
 		</dict>
-		<key>city/wall_stone</key>
+		<key>city/ground_8</key>
 		<dict>
 			<key>frame</key><string>{{2,410},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -348,9 +348,41 @@
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
 			<key>sourceSize</key><string>{64,64}</string>
 		</dict>
-		<key>city/wall_wood</key>
+		<key>city/ground_9</key>
 		<dict>
 			<key>frame</key><string>{{70,410},{64,64}}</string>
+			<key>offset</key><string>{0,0}</string>
+			<key>rotated</key><false/>
+			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
+			<key>sourceSize</key><string>{64,64}</string>
+		</dict>
+		<key>city/wall_base</key>
+		<dict>
+			<key>frame</key><string>{{138,410},{64,64}}</string>
+			<key>offset</key><string>{0,0}</string>
+			<key>rotated</key><false/>
+			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
+			<key>sourceSize</key><string>{64,64}</string>
+		</dict>
+		<key>city/wall_brick</key>
+		<dict>
+			<key>frame</key><string>{{206,410},{64,64}}</string>
+			<key>offset</key><string>{0,0}</string>
+			<key>rotated</key><false/>
+			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
+			<key>sourceSize</key><string>{64,64}</string>
+		</dict>
+		<key>city/wall_stone</key>
+		<dict>
+			<key>frame</key><string>{{274,410},{64,64}}</string>
+			<key>offset</key><string>{0,0}</string>
+			<key>rotated</key><false/>
+			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
+			<key>sourceSize</key><string>{64,64}</string>
+		</dict>
+		<key>city/wall_wood</key>
+		<dict>
+			<key>frame</key><string>{{342,410},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
