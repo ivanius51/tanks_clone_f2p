@@ -41,7 +41,7 @@
 #include "services/AudioManager.h"
 #include "services/ConfigRefs.h"
 #include "services/DepthLook.h"
-#include "services/DisplaySettings.h"
+#include "platform/DisplaySettings.h"
 #include "services/GroundManager.h"
 #include "services/LevelLegendManager.h"
 #include "services/MusicManager.h"

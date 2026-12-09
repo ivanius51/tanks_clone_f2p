@@ -12,7 +12,6 @@
 #include "game/ObjectsFactory.h"
 #include "game/objects/Vehicle.h"
 #include "services/AudioManager.h"
-#include "services/DisplaySettings.h"
 #include "services/ProfileManager.h"
 #include "templates/TContainers.h"
 

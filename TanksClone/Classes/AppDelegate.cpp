@@ -12,7 +12,7 @@
 #include "game/ObjectsFactory.h"
 #include "scenes/LoadingScene.h"
 #include "services/AudioManager.h"
-#include "services/DisplaySettings.h"
+#include "platform/DisplaySettings.h"
 #include "services/InputManager.h"
 #include "services/UiStyle.h"
 #include "tests/CrashTests.h"

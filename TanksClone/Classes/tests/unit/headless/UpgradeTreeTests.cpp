@@ -126,7 +126,7 @@
 #include "model/render/TextSize.h"
 #include "model/physics/CellGrid.h"
 #include "model/base/WorkQueue.h"
-#include "services/DisplaySettings.h"
+#include "platform/DisplaySettings.h"
 #include "viewmodel/MenuEditSession.h"
 #include "viewmodel/ViewDef.h"
 #include "viewmodel/WidgetDef.h"

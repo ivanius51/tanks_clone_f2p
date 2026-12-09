@@ -12,7 +12,7 @@
 
 #include "model/base/Log.h"
 #include "model/base/RefCounted.h"
-#include "services/DisplaySettings.h"
+#include "platform/DisplaySettings.h"
 #include "templates/TStoredString.h"
 #include "templates/TContainers.h"
 
@@ -242,7 +242,8 @@ void AtlasResource::CreateAsync(FPersistentString InName, FPersistentString InSd
 	const FPersistentString TextureId(ResolvedTexture);
 
 	InQueue.Submit<THandle<DecodedAtlas>>(
-		[ResolvedTexture, ResolvedPlist, Upscale]() { return DecodeAtlas(ResolvedTexture, ResolvedPlist, Upscale); },
+		[ResolvedTexture, ResolvedPlist, Upscale]()
+		{ return DecodeAtlas(ResolvedTexture, ResolvedPlist, Upscale); },
 		[InName, InSdPath, PathId, TextureId, InRegistry](THandle<DecodedAtlas> InDecoded)
 		{
 			const std::string PathIdStr(PathId.View());

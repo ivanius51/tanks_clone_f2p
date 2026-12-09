@@ -123,7 +123,7 @@
 #include "model/render/TextSize.h"
 #include "model/physics/CellGrid.h"
 #include "model/base/WorkQueue.h"
-#include "services/DisplaySettings.h"
+#include "platform/DisplaySettings.h"
 #include "viewmodel/MenuEditSession.h"
 #include "viewmodel/ViewDef.h"
 #include "viewmodel/WidgetDef.h"
@@ -211,7 +211,6 @@ void AddDepthLookHeadlessTests(TestSuite& InSuite)
 						Flashes.Spawn(Def, { 0.0f, 0.0f }, 128.0f);
 						InContext.ExpectEqual(Flashes.GetCount(), 0, "a flash without a life is not spawned"); });
 
-	
 
 	InSuite.Add("Depth look: settings read the camera, light, heights, quality and a level light", [](TestContext& InContext)
 		{
@@ -239,7 +238,6 @@ void AddDepthLookHeadlessTests(TestSuite& InSuite)
 						InContext.Expect(Settings.GetScreenShadow(1.0f).Y > 1.0f, "a low level light from below throws long shadows up");
 						InContext.ExpectNear(Settings.GetLight().GetShadowOpacity(), 0.4f, 0.001f, "the level light keeps what it does not set"); });
 
-	
 
 	InSuite.Add("Light features: per-class scales multiply, and a switched-off term gives zero", [](TestContext& InContext)
 		{
@@ -268,7 +266,6 @@ void AddDepthLookHeadlessTests(TestSuite& InSuite)
 						std::string Missing = "{}";
 						InContext.Expect(!model::LitClassesWriter::Replace(Missing, "x"), "no block, no change"); });
 
-	
 
 	InSuite.Add("Depth look: turning bump mapping off in the menu removes bump and normals from every class", [](TestContext& InContext)
 		{
@@ -344,11 +341,6 @@ void AddDepthLookHeadlessTests(TestSuite& InSuite)
 						Depth.ApplyToWalls(Flat);
 						InContext.Expect(!Flat.IsSideView(), "the straight-down view has no side faces, whatever the camera"); });
 
-	
-
-	
-
-	
 
 	InSuite.Add("Depth look: the game config loads and every change bumps the manager's revision", [](TestContext& InContext)
 		{

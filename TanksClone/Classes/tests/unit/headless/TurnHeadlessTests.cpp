@@ -123,7 +123,7 @@
 #include "model/render/TextSize.h"
 #include "model/physics/CellGrid.h"
 #include "model/base/WorkQueue.h"
-#include "services/DisplaySettings.h"
+#include "platform/DisplaySettings.h"
 #include "viewmodel/MenuEditSession.h"
 #include "viewmodel/ViewDef.h"
 #include "viewmodel/WidgetDef.h"
@@ -191,15 +191,6 @@ void AddTurnHeadlessTests(TestSuite& InSuite)
 						InContext.ExpectNear(Turn.GetAngle(), 0.0f, 0.001f, "back on the old facing");
 						InContext.Expect(!Turn.Reverse(0.2f), "nothing to reverse after the turn"); });
 
-	
-
-	
-
-	
-
-	
-
-	
 
 	InSuite.Add("AI features: profile, enemy, difficulty and level switches apply in order, the last one winning", [](TestContext& InContext)
 		{
@@ -227,7 +218,6 @@ void AddTurnHeadlessTests(TestSuite& InSuite)
 						Watch.Update({ 30.0f, 0.0f }, 0.5f);
 						InContext.Expect(!Watch.IsCamping() && Watch.GetStillTime() == 0.0f, "leaving the circle starts over"); });
 
-	
 
 	InSuite.Add("AI tactics: in the player's row or column while reloading, step out of it, away from the player", [](TestContext& InContext)
 		{
@@ -479,7 +469,6 @@ void AddTurnHeadlessTests(TestSuite& InSuite)
 						Player.Update(0.1f, World);
 						InContext.Expect(!Player.IsRunning(), "the event ends the script"); });
 
-	
 
 	InSuite.Add("Hit face: a shot is placed on the face it hits", [](TestContext& InContext)
 		{
@@ -496,7 +485,6 @@ void AddTurnHeadlessTests(TestSuite& InSuite)
 						InContext.Expect(!model::AiTactics::IsClosest(250.0f, { 200.0f, 300.0f }), "the others flank");
 						InContext.Expect(model::AiTactics::IsClosest(100.0f, {}), "alone it pins"); });
 
-	
 
 	InSuite.Add("AI tactics: a shot is led to where a moving target will be", [](TestContext& InContext)
 		{
@@ -516,9 +504,6 @@ void AddTurnHeadlessTests(TestSuite& InSuite)
 						InContext.Expect(Step == model::Vec2f(-1.0f, 0.0f), "steps away from the side the bullet is on");
 						InContext.Expect(model::AiTactics::ShouldRetreat(0.2f, 0.25f) && !model::AiTactics::ShouldRetreat(0.5f, 0.25f), "falls back only when hurt"); });
 
-	
-
-	
 
 	InSuite.Add("Difficulty: spawn counts scale, round and never drop below one", [](TestContext& InContext)
 		{
@@ -526,7 +511,6 @@ void AddTurnHeadlessTests(TestSuite& InSuite)
 						InContext.ExpectEqual(model::DifficultyBook::ScaleCount(5, 0.8f), 4, "easy removes some");
 						InContext.ExpectEqual(model::DifficultyBook::ScaleCount(1, 0.1f), 1, "never zero"); });
 
-	
 
 	InSuite.Add("Boss phases: each threshold starts its phase once and in order", [](TestContext& InContext)
 		{
@@ -545,7 +529,6 @@ void AddTurnHeadlessTests(TestSuite& InSuite)
 						const TArray<int> Started = Tracker.Update(0.1f);
 						InContext.Expect(Started.Size() == 2 && Started[0] == 0 && Started[1] == 1, "both, in order"); });
 
-	
 
 	InSuite.Add("Cloaker: fades out, stays hidden, fades back in; a reveal shows it at once", [](TestContext& InContext)
 		{
@@ -563,7 +546,6 @@ void AddTurnHeadlessTests(TestSuite& InSuite)
 						Cycle.Reveal();
 						InContext.Expect(!Cycle.IsHidden() && Cycle.GetOpacity() == 1.0f, "a reveal shows it fully at once"); });
 
-	
 
 	InSuite.Add("ConfigCatalog: find by id, a repeated id replaces the entry and keeps its place", [](TestContext& InContext)
 		{
@@ -595,7 +577,6 @@ void AddTurnHeadlessTests(TestSuite& InSuite)
 						}
 						InContext.Expect(Rare > 800 && Rare < 1200, "rare is about a quarter"); });
 
-	
 
 	InSuite.Add("GameEvents: events are counted and logged with their time, Clear starts over", [](TestContext& InContext)
 		{
@@ -725,7 +706,6 @@ void AddTurnHeadlessTests(TestSuite& InSuite)
 						InContext.Expect(Object.BeginDestroy(), "destruction begins once");
 						InContext.Expect(Object.ApplyDamage(1, ETeam::Enemy) == model::GameObject::EDamageResult::Ignored, "destroying objects reject damage"); });
 
-	
 
 	InSuite.Add("GameObjectState: position and rotation live in the model and mirror to the visual", [](TestContext& InContext)
 		{
@@ -833,7 +813,7 @@ void ApplyAttachment(const model::Attachment&, model::AttachmentSet::EChange) ov
 						InContext.ExpectEqual(State.GetModel().GetScale().X, 3.0f, "scaling updates the model");
 						InContext.ExpectEqual(Visual.Scale.X, 3.0f, "scaling reaches the visual"); });
 
-	InSuite.Add("Model PhysicsObject: collision box comes from the configured size or the sprite",[](TestContext& InContext)
+	InSuite.Add("Model PhysicsObject: collision box comes from the configured size or the sprite", [](TestContext& InContext)
 		{
 						model::PhysicsObject Object;
 						const model::RectF Box = Object.GetCollisionRectAt(model::Vec2f(100.0f, 50.0f), model::Vec2f(40.0f, 20.0f), model::Vec2f(1.0f, 1.0f), 0.0f, EObjectType::Wall);
@@ -877,7 +857,6 @@ void ApplyAttachment(const model::Attachment&, model::AttachmentSet::EChange) ov
 						Object.ResetBody();
 						InContext.Expect(!Object.HasBody(), "no body after reset"); });
 
-	
 
 	InSuite.Add("TUniquePtr: owns one object, moves, converts to a base and frees once", [](TestContext& InContext)
 		{
@@ -1269,7 +1248,6 @@ void ApplyAttachment(const model::Attachment&, model::AttachmentSet::EChange) ov
 						InContext.Expect(Timer.Update(0.5f, true), "due after a second of driving");
 						InContext.Expect(Timer.GetReadiness() < 0.01f, "the next one starts over"); });
 
-	
 
 	InSuite.Add("Engineer: repairs the most hurt allies within reach, never the healthy or the far", [](TestContext& InContext)
 		{
@@ -1285,19 +1263,6 @@ void ApplyAttachment(const model::Attachment&, model::AttachmentSet::EChange) ov
 						InContext.ExpectEqual(static_cast<int>(model::RepairPicker::Pick(Candidates, 100.0f, 10).Size()), 3, "all damaged ones in reach");
 						InContext.Expect(model::RepairPicker::Pick(Candidates, 5.0f, 2).IsEmpty(), "nobody in reach"); });
 
-	
-
-	
-
-	
-
-	
-
-	
-
-	
-
-	
 
 	InSuite.Add("Shield: a shot against the facing hits the front, along it the back, across it the side", [](TestContext& InContext)
 		{
@@ -1309,7 +1274,6 @@ void ApplyAttachment(const model::Attachment&, model::AttachmentSet::EChange) ov
 						InContext.Expect(ShotSideClassifier::Classify({ 1.0f, 0.0f }, { -3.0f, 0.0f }) == ShotSide::Front, "facing right, a shot flying left hits the front");
 						InContext.Expect(ShotSideClassifier::Classify({ 1.0f, 0.0f }, { 0.0f, 0.0f }) == ShotSide::Side, "no direction counts as the side"); });
 
-	
 
 	InSuite.Add("Ram: a charge ends in a stun, then a cooldown, then it is ready again", [](TestContext& InContext)
 		{
@@ -1329,9 +1293,5 @@ void ApplyAttachment(const model::Attachment&, model::AttachmentSet::EChange) ov
 						InContext.Expect(State.IsStunned(), "a charge that runs out of time stuns too");
 						State.Hit();
 						InContext.Expect(State.IsStunned() && State.GetRemaining() > 0.49f, "a hit while stunned changes nothing"); });
-
-	
-
-	
 }
 } // namespace game::tests

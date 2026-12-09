@@ -10,7 +10,7 @@
 #include "model/tilemerge/TileMergeBaker.h"
 #include "model/tilemerge/TileMergeBakerCached.h"
 #include "services/ArtStyle.h"
-#include "services/DisplaySettings.h"
+#include "platform/DisplaySettings.h"
 #include "services/ProfileManager.h"
 
 namespace game::view::cocos

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "services/DisplaySettings.h"
+#include "platform/DisplaySettings.h"
 #include "viewmodel/SplashStyle.h"
 
 struct HWND__;

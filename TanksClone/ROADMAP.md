@@ -100,7 +100,7 @@ Mostly done (callbacks, stored strings, containers, pools, smart pointers, alloc
 - ⬜ Find unused files and frames; placeholder for missing configs.
 - ⬜ Resource manager: binary configs through `WorkQueue`; streaming map chunks.
 - ✅ `model/`, `viewmodel/`, `ports/`, `core/` and `game/` name no engine types (`tools/check_engine_free.py`, run by verify.ps1); shipped files are read through `ports::IFileSource`.
-- ⬜ Still on the engine: `services/` atlas loading, resource loading and display settings; `GameScene`/editor/test-runner keyboard listeners.
+- ⬜ Still on the engine: `services/` atlas loading and resource loading; `GameScene`/editor/test-runner keyboard listeners.
 
 ## ⬜ Base defense
 

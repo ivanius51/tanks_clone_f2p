@@ -147,7 +147,7 @@
 #include "services/ResourceHolder.h"
 #include "services/ResourceLoadJob.h"
 #include "services/AudioManager.h"
-#include "services/DisplaySettings.h"
+#include "platform/DisplaySettings.h"
 #include "services/ResourceManager.h"
 #include "ui/LayoutWidget.h"
 #include "ui/WidgetFactory.h"

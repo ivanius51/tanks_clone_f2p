@@ -6,7 +6,7 @@
 #include "core/GameContext.h"
 #include "core/ResourceIds.h"
 #include "services/ConfigRefs.h"
-#include "services/DisplaySettings.h"
+#include "model/render/DisplayTypes.h"
 #include "services/ProfileManager.h"
 
 namespace game

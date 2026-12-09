@@ -10,7 +10,7 @@
 #include "services/ProfileSerializer.h"
 #include "services/ResourceManager.h"
 #include "model/render/TextSize.h"
-#include "services/DisplaySettings.h"
+#include "ports/IDisplay.h"
 
 namespace game
 {
@@ -122,7 +122,7 @@ void ProfileManager::ApplySettings() const
 	GameContext::Get<AudioManager>().SetVolume(Profile.EffectsVolume / 100.0f);
 	GameContext::Get<AudioManager>().SetDevice(Profile.AudioDevice);
 	GameContext::Get<MusicManager>().SetVolume(Profile.MusicVolume / 100.0f);
-	SetVerticalSyncEnabled(Profile.bVerticalSync);
+	GameContext::Get().GetDisplay().SetVerticalSync(Profile.bVerticalSync);
 	GameContext::Get<ResourceManager>().SetSmoothPixels(GetArtStyleDef(Profile.ArtStyle).bSmooth);
 	ApplyTextureSettings();
 }
@@ -134,17 +134,17 @@ void ProfileManager::ApplyTextureSettings() const
 	{
 		return;
 	}
-	ApplyTextureQualitySetting(static_cast<int>(GetArtStyleDef(Profile.ArtStyle).Textures));
+	GameContext::Get().GetDisplay().ApplyTextureQuality(static_cast<int>(GetArtStyleDef(Profile.ArtStyle).Textures));
 }
 
 void ProfileManager::ApplyWindowSettings() const
 {
-	ApplyWindowMode(Profile.CurrentWindowMode, Profile.WindowPosition);
+	GameContext::Get().GetDisplay().ApplyWindowMode(Profile.CurrentWindowMode, Profile.WindowPosition);
 }
 
 void ProfileManager::RememberWindowMoves()
 {
-	WatchWindowMoves([this](const PixelPoint InPosition)
+	GameContext::Get().GetDisplay().WatchWindowMoves([this](const PixelPoint InPosition)
 		{
 		if (Profile.CurrentWindowMode != EWindowMode::Windowed)
 		{

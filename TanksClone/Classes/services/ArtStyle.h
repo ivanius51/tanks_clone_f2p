@@ -1,7 +1,7 @@
 #pragma once
 
 #include "model/tilemerge/WallProjection.h"
-#include "services/DisplaySettings.h"
+#include "model/render/DisplayTypes.h"
 
 namespace game
 {

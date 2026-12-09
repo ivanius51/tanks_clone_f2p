@@ -12,6 +12,7 @@
 #include "platform/cocos/CocosClockDriver.h"
 #include "platform/cocos/CocosKeyboardInput.h"
 #include "platform/cocos/CocosStorage.h"
+#include "platform/cocos/CocosDisplay.h"
 #include "platform/cocos/CocosFileSource.h"
 #include "game/ObjectsFactory.h"
 #include "game/PhysicsManager.h"
@@ -106,6 +107,11 @@ bool GameContext::IsInitialized() const
 ports::IFileSource& GameContext::GetFileSource() const
 {
 	return Adapters.Get<view::cocos::CocosFileSource>();
+}
+
+ports::IDisplay& GameContext::GetDisplay() const
+{
+	return Adapters.Get<view::cocos::CocosDisplay>();
 }
 
 ports::IStorage& GameContext::GetStorage() const

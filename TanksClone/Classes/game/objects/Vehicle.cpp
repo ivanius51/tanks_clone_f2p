@@ -19,7 +19,6 @@
 #include "services/DepthLook.h"
 #include "game/objects/Wall.h"
 #include "view/cocos/fx/SpriteLight.h"
-#include "services/DisplaySettings.h"
 #include "services/GroundManager.h"
 #include "services/ProfileManager.h"
 #include "services/ResourceManager.h"

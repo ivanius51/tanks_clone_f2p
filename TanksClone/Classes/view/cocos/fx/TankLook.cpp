@@ -19,7 +19,7 @@
 #include "services/ArtStyle.h"
 #include "services/ConfigRefs.h"
 #include "services/DepthLook.h"
-#include "services/DisplaySettings.h"
+#include "platform/DisplaySettings.h"
 #include "services/ProfileManager.h"
 #include "services/GroundManager.h"
 #include "view/cocos/fx/SpriteLight.h"

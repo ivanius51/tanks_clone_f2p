@@ -125,7 +125,7 @@
 #include "model/render/TextSize.h"
 #include "model/physics/CellGrid.h"
 #include "model/base/WorkQueue.h"
-#include "services/DisplaySettings.h"
+#include "platform/DisplaySettings.h"
 #include "viewmodel/MenuEditSession.h"
 #include "viewmodel/ViewDef.h"
 #include "viewmodel/WidgetDef.h"
@@ -148,8 +148,6 @@ namespace game::tests
 {
 void AddMovementHeadlessTests(TestSuite& InSuite)
 {
-	
-
 	InSuite.Add("Weapons: the auto-fire upgrade reaches the tank from the shop", [](TestContext& InContext)
 		{
 						const auto& Upgrades = GameContext::Get<UpgradeManager>().GetUpgrades();
@@ -159,17 +157,6 @@ void AddMovementHeadlessTests(TestSuite& InSuite)
 							});
 						InContext.Expect(bHasCannonUpgrade, "auto_fire_cannon is a one-level upgrade for the cannon"); });
 
-	
-
-	
-
-	
-
-	
-
-	
-
-	
 
 	InSuite.Add("Display: map scale options and the window size for a screen", [](TestContext& InContext)
 		{
@@ -295,9 +282,6 @@ void AddMovementHeadlessTests(TestSuite& InSuite)
 						const PixelPoint Huge = KeepWindowInArea({ 400, 300 }, { 2500, 1200 }, Work);
 						InContext.Expect(Huge.X == 0 && Huge.Y == 0, "a window bigger than the screen keeps its corner on it"); });
 
-	
-
-	
 
 	InSuite.Add("Display: art styles come from the config: pixel art is SD and sharp, 3D look tilts and casts shadows", [](TestContext& InContext)
 		{
@@ -308,13 +292,5 @@ void AddMovementHeadlessTests(TestSuite& InSuite)
 						InContext.Expect(Classic.Textures == ETextureQuality::Hd && Classic.bSmooth && !Classic.bTilt && Classic.WallView == model::WallViewMode::InTile, "classic shows wall fronts inside the tiles");
 						InContext.Expect(Look3D.Textures == ETextureQuality::Hd && Look3D.bWallMerge && Look3D.bTilt && Look3D.bShadows && Look3D.WallView == model::WallViewMode::Raised && !Look3D.bTurnRuts, "3D look");
 						InContext.Expect(&GetArtStyleDef(99) == &Look3D && &GetArtStyleDef(-1) == &Pixel, "out of range values are clamped"); });
-
-	
-
-	
-
-	
-
-	
 }
 } // namespace game::tests

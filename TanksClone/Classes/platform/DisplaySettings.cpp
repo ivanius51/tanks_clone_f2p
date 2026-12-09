@@ -1,4 +1,4 @@
-#include "services/DisplaySettings.h"
+#include "platform/DisplaySettings.h"
 
 #include <algorithm>
 #include <cmath>

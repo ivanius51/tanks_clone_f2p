@@ -123,7 +123,7 @@
 #include "model/render/TextSize.h"
 #include "model/physics/CellGrid.h"
 #include "model/base/WorkQueue.h"
-#include "services/DisplaySettings.h"
+#include "platform/DisplaySettings.h"
 #include "viewmodel/MenuEditSession.h"
 #include "viewmodel/ViewDef.h"
 #include "viewmodel/WidgetDef.h"
@@ -174,11 +174,6 @@ void AddDataHeadlessTests(TestSuite& InSuite)
 						InContext.Expect(Plain.Atlas.IsEmpty(), "no atlas");
 						InContext.Expect(Plain.Kind == EEnemyType::Medium, "unknown class keeps the default"); });
 
-	
-
-	
-
-	
 
 	InSuite.Add("Enemies: every enemy config gives a catalog entry", [](TestContext& InContext)
 		{
@@ -189,9 +184,6 @@ void AddDataHeadlessTests(TestSuite& InSuite)
 							InContext.Expect(!Def.Id.IsEmpty() && Def.ConfigId.View().find(Def.Id.View()) != std::string_view::npos, "id comes from the file name: " + std::string(Def.ConfigId.View()));
 						} });
 
-	
-
-	
 
 	InSuite.Add("Path: goes around stone, through a wall only when that is much shorter", [](TestContext& InContext)
 		{
@@ -213,17 +205,6 @@ void AddDataHeadlessTests(TestSuite& InSuite)
 						}
 						InContext.Expect(!Grid.IsReachable({ 0, 0 }, { 4, 0 }), "a stone line shuts the way"); });
 
-	
-
-	
-
-	
-
-	
-
-	
-
-	
 
 	InSuite.Add("Data: upgrades are complete and affordable in order", [](TestContext& InContext)
 		{

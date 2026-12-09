@@ -27,7 +27,7 @@
 #include "scenes/UpgradesScene.h"
 #include "services/ResourceManager.h"
 #include "services/AudioManager.h"
-#include "services/DisplaySettings.h"
+#include "platform/DisplaySettings.h"
 #include "services/ProfileManager.h"
 #include "services/StringsManager.h"
 #include "services/UpgradeManager.h"

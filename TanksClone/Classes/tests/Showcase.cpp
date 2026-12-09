@@ -33,7 +33,7 @@
 #include "scenes/UpgradesScene.h"
 #include "scenes/SceneUtils.h"
 #include "scenes/WidgetEditorScene.h"
-#include "services/DisplaySettings.h"
+#include "platform/DisplaySettings.h"
 #include "services/ProfileManager.h"
 #include "services/UpgradeManager.h"
 #include "templates/TContainers.h"

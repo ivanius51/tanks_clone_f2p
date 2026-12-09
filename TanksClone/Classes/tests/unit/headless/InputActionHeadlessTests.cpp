@@ -123,7 +123,7 @@
 #include "model/render/TextSize.h"
 #include "model/physics/CellGrid.h"
 #include "model/base/WorkQueue.h"
-#include "services/DisplaySettings.h"
+#include "platform/DisplaySettings.h"
 #include "viewmodel/MenuEditSession.h"
 #include "viewmodel/ViewDef.h"
 #include "viewmodel/WidgetDef.h"
@@ -161,9 +161,6 @@ void AddInputActionHeadlessTests(TestSuite& InSuite)
 						InContext.Expect(Bindings.HasContext(InputContext::Debug), "debug section read with debug tools");
 						InContext.Expect(!model::InputBindings::FromConfig(*Root, false).HasContext(InputContext::Debug), "and ignored without them"); });
 
-	
-
-	
 
 	InSuite.Add("Input: only the active context gets buttons; a button may raise several actions", [](TestContext& InContext)
 		{
@@ -235,7 +232,6 @@ void AddInputActionHeadlessTests(TestSuite& InSuite)
 						InContext.Expect(Stack.GetActive() == InputContext::Gameplay && Events.Back().Action == InputAction::Pause && Events.Back().bPressed,
 							"after the pop Esc pauses again; nothing stays stuck"); });
 
-	
 
 	InSuite.Add("Input: hints take the button of the last device, with the config's pad label", [](TestContext& InContext)
 		{

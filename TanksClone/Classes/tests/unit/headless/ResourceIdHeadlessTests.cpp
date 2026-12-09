@@ -123,7 +123,7 @@
 #include "model/render/TextSize.h"
 #include "model/physics/CellGrid.h"
 #include "model/base/WorkQueue.h"
-#include "services/DisplaySettings.h"
+#include "platform/DisplaySettings.h"
 #include "viewmodel/MenuEditSession.h"
 #include "viewmodel/ViewDef.h"
 #include "viewmodel/WidgetDef.h"
@@ -177,9 +177,6 @@ void AddResourceIdHeadlessTests(TestSuite& InSuite)
 						First.Reset();
 						InContext.ExpectEqual(Destroyed, 1, "freed when the last handle is released"); });
 
-	
-
-	
 
 	InSuite.Add("WorkQueue: work runs on another thread, results come back in order on Pump()", [](TestContext& InContext)
 		{
@@ -259,11 +256,6 @@ void AddResourceIdHeadlessTests(TestSuite& InSuite)
 						Queue.Pump();
 						InContext.ExpectEqual(Delivered, 5, "the queue works as before after a cancel"); });
 
-	
-
-	
-
-	
 
 	InSuite.Add("ResourceTable: ids map to paths, overrides replace them", [](TestContext& InContext)
 		{
@@ -308,9 +300,6 @@ void AddResourceIdHeadlessTests(TestSuite& InSuite)
 						InContext.Expect(Values.Get("nested").GetString("name", "") == "config", "nested objects remain readable");
 						InContext.Expect(!Reader.LoadConfigText("[]", "not_object"), "a non-object root is rejected"); });
 
-	
-
-	
 
 	InSuite.Add("Config groups: enemies skip non-enemy files, levels come sorted", [](TestContext& InContext)
 		{
@@ -324,13 +313,6 @@ void AddResourceIdHeadlessTests(TestSuite& InSuite)
 						InContext.Expect(Levels.Size() >= 7 && Levels.Front().find("level_1.") != std::string::npos && Levels[5].find("level_6.") != std::string::npos, "levels in order");
 						InContext.Expect(config_refs::ResolveName("").IsEmpty(), "an empty name gives no path"); });
 
-	
-
-	
-
-	
-
-	
 
 	InSuite.Add("ResourceStatusBook: unchecked, ok and missing; a missing one is reported once and forgotten on demand", [](TestContext& InContext)
 		{
@@ -345,9 +327,6 @@ void AddResourceIdHeadlessTests(TestSuite& InSuite)
 						InContext.Expect(Book.Get("frame", "b") == model::ResourceState::Unchecked && Book.Get("atlas", "a") == model::ResourceState::Ok, "missing forgotten, ok kept");
 						InContext.Expect(Book.MarkMissing("frame", "b"), "reported again after forgetting"); });
 
-	
-
-	
 
 	InSuite.Add("ResourceManifest: global atlases and tilesets come from the referenced file", [](TestContext& InContext)
 		{

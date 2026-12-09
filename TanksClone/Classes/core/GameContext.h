@@ -11,6 +11,7 @@ namespace game
 namespace ports
 {
 	class IAudioOutput;
+	class IDisplay;
 	class IFileSource;
 	class IInputSource;
 	class IStorage;
@@ -20,6 +21,7 @@ namespace view::cocos
 {
 	class CocosAudioOutput;
 	class CocosClockDriver;
+	class CocosDisplay;
 	class CocosFileSource;
 	class CocosKeyboardInput;
 	class CocosStorage;
@@ -61,7 +63,7 @@ class ResourceManifest;
 class Vehicle;
 
 using PortAdapters = TTypeList<view::cocos::CocosStorage, view::cocos::CocosAudioOutput, view::cocos::CocosKeyboardInput,
-	view::cocos::CocosViewFactory, view::cocos::CocosFileSource>;
+	view::cocos::CocosViewFactory, view::cocos::CocosFileSource, view::cocos::CocosDisplay>;
 
 using GameManagers = TTypeList<
 	model::SimulationClock, model::Scheduler, model::TimerManager, model::GameEvents,
@@ -106,6 +108,7 @@ public:
 
 	ports::IStorage& GetStorage() const;
 	ports::IFileSource& GetFileSource() const;
+	ports::IDisplay& GetDisplay() const;
 	ports::IAudioOutput& GetAudioOutput() const;
 	ports::IInputSource& GetInputSource() const;
 

@@ -123,7 +123,7 @@
 #include "model/render/TextSize.h"
 #include "model/physics/CellGrid.h"
 #include "model/base/WorkQueue.h"
-#include "services/DisplaySettings.h"
+#include "platform/DisplaySettings.h"
 #include "viewmodel/MenuEditSession.h"
 #include "viewmodel/ViewDef.h"
 #include "viewmodel/WidgetDef.h"
@@ -146,28 +146,6 @@ namespace game::tests
 {
 void AddTankHeadlessTests(TestSuite& InSuite)
 {
-	
-
-	
-
-	
-
-	
-
-	
-
-	
-
-	
-
-	
-
-	
-
-	
-
-	
-
 	InSuite.Add("Drops: every miss raises the chance by the pity step, a drop resets it", [](TestContext& InContext)
 		{
 						model::DropRoller Roller;
@@ -307,7 +285,5 @@ void AddTankHeadlessTests(TestSuite& InSuite)
 						const PlayerProfile Loaded = ProfileSerializer::FromJson(*Root);
 						InContext.ExpectEqual(Loaded.Counters.Find("kills") != nullptr ? *Loaded.Counters.Find("kills") : 0, 7, "the kill counter");
 						InContext.Expect(Loaded.Achievements.Contains("first_blood"), "the achievement"); });
-
-	
 }
 } // namespace game::tests

@@ -123,7 +123,7 @@
 #include "model/render/TextSize.h"
 #include "model/physics/CellGrid.h"
 #include "model/base/WorkQueue.h"
-#include "services/DisplaySettings.h"
+#include "platform/DisplaySettings.h"
 #include "viewmodel/MenuEditSession.h"
 #include "viewmodel/ViewDef.h"
 #include "viewmodel/WidgetDef.h"
@@ -336,11 +336,6 @@ void AddWidgetLayoutHeadlessTests(TestSuite& InSuite)
 						InContext.ExpectNear(Pair[0].Size.X, 45.0f, 0.001f, "two equal children split the width after the gap");
 						InContext.ExpectNear(Pair[1].Size.X, 45.0f, 0.001f, "whatever their own width"); });
 
-	
-
-	
-
-	
 
 	InSuite.Add("WidgetDef: a widget file is read into rules, children and colors", [](TestContext& InContext)
 		{
@@ -359,13 +354,6 @@ void AddWidgetLayoutHeadlessTests(TestSuite& InSuite)
 						const viewmodel::WidgetColors Colors;
 						InContext.Expect(Colors.Find("button_border") && !Colors.Find("nope"), "shared colors are found by name"); });
 
-	
-
-	
-
-	
-
-	
 
 	InSuite.Add("UiWidget: every widget file survives a save: ToConfig, text, parse and read again gives the same widget", [](TestContext& InContext)
 		{
@@ -406,7 +394,6 @@ void AddWidgetLayoutHeadlessTests(TestSuite& InSuite)
 						InContext.ExpectNear(Unknown.Rules.Gap, 10.0f, 0.001f, "an unknown variant changes nothing");
 						InContext.Expect(Compact.ToConfig().Get("variants").Has("compact"), "a save keeps the variants block"); });
 
-	
 
 	InSuite.Add("RichText: {icon:name} markers split a text into text and icon runs, broken markers stay text", [](TestContext& InContext)
 		{
@@ -417,7 +404,6 @@ void AddWidgetLayoutHeadlessTests(TestSuite& InSuite)
 						InContext.Expect(Broken.Size() == 1 && !Broken[0].bIcon && Broken[0].Value == "a {icon:} b {icon:c", "empty and unfinished markers stay text");
 						InContext.Expect(model::SplitIconMarkup("").IsEmpty(), "empty text has no runs"); });
 
-	
 
 	InSuite.Add("HoverBook: the highest layer under the pointer wins, a modal layer hides the rest, inactive entries are skipped", [](TestContext& InContext)
 		{
@@ -438,11 +424,6 @@ void AddWidgetLayoutHeadlessTests(TestSuite& InSuite)
 						InContext.Expect(Book.MovePointer(model::Vec2f(80.0f, 80.0f)) && Book.GetHovered() == Low, "moving onto an entry reports a change");
 						InContext.Expect(!Book.MovePointer(model::Vec2f(81.0f, 80.0f)), "staying on it reports none"); });
 
-	
-
-	
-
-	
 
 	InSuite.Add("WidgetEditSession: numbers step within their range, undo and redo restore them, only fitting numbers apply, dirty follows the saved text", [](TestContext& InContext)
 		{
@@ -574,15 +555,5 @@ void AddWidgetLayoutHeadlessTests(TestSuite& InSuite)
 						InContext.Expect(Reread.Items[static_cast<size_t>(Session.GetSelected())].Options.Size() == Found->Options.Size() + 1, "an added option is saved");
 						Session.RemoveLastOption();
 						InContext.Expect(!Session.IsDirty(), "removing it gives the file back"); });
-
-	
-
-	
-
-	
-
-	
-
-	
 }
 } // namespace game::tests

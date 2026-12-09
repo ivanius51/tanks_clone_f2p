@@ -6,7 +6,7 @@
 #include "model/render/GraphicsQuality.h"
 #include "model/base/JsonValue.h"
 #include "model/render/TextSize.h"
-#include "services/DisplaySettings.h"
+#include "model/render/DisplayTypes.h"
 
 namespace game
 {

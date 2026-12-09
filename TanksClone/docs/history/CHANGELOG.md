@@ -175,3 +175,4 @@ Screenshots of these features from the current build: [00_earlier-features](00_e
 146. 2026-12-08: Ultra uses the single shadow pass (wall and caster heights), so walls shade tanks. The pass now draws with the main traversal transforms; on a wide window it had moved walls and tanks aside.
 147. 2026-12-08: Most of services/ is off the engine (input, level legend, profile, UI style, music, dev saves, glyph check); hover tracking moved to ui/, sprite lighting to view/. The engine guard now covers services/ except atlas loading, resource loading and display settings.
 148. 2026-12-09: The crowd benchmark takes --quality=<0-3> and --art-style=<0-2> to compare frame times.
+149. 2026-12-09: Window, vsync and texture-set settings reach the screen through a display port (IDisplay); the window code moved from services/ to platform/. Only atlas and resource loading are left on the engine in services/.

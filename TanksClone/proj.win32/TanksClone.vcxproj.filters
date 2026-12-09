@@ -273,8 +273,8 @@
     <ClCompile Include="..\Classes\services\DifficultyManager.cpp">
       <Filter>Classes\services</Filter>
     </ClCompile>
-    <ClCompile Include="..\Classes\services\DisplaySettings.cpp">
-      <Filter>Classes\services</Filter>
+    <ClCompile Include="..\Classes\platform\DisplaySettings.cpp">
+      <Filter>Classes\platform</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\services\GlyphCoverage.cpp">
       <Filter>Classes\services</Filter>
@@ -650,8 +650,8 @@
     <ClInclude Include="..\Classes\services\DifficultyManager.h">
       <Filter>Classes\services</Filter>
     </ClInclude>
-    <ClInclude Include="..\Classes\services\DisplaySettings.h">
-      <Filter>Classes\services</Filter>
+    <ClInclude Include="..\Classes\platform\DisplaySettings.h">
+      <Filter>Classes\platform</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\services\GlyphCoverage.h">
       <Filter>Classes\services</Filter>
@@ -1445,6 +1445,9 @@
     <ClInclude Include="..\Classes\model\render\DepthLookSettings.h">
       <Filter>Classes\model\render</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\model\render\DisplayTypes.h">
+      <Filter>Classes\model\render</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\model\render\EffectStyle.h">
       <Filter>Classes\model\render</Filter>
     </ClInclude>
@@ -1562,6 +1565,9 @@
     <ClInclude Include="..\Classes\platform\cocos\CocosClockDriver.h">
       <Filter>Classes\platform\cocos</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\platform\cocos\CocosDisplay.h">
+      <Filter>Classes\platform\cocos</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\platform\cocos\CocosFileSource.h">
       <Filter>Classes\platform\cocos</Filter>
     </ClInclude>
@@ -1578,6 +1584,9 @@
       <Filter>Classes\platform\cocos</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\platform\CrashReporter.h">
+      <Filter>Classes\platform</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\platform\DisplaySettings.h">
       <Filter>Classes\platform</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\platform\FfmpegFrameSink.h">
@@ -1599,6 +1608,9 @@
       <Filter>Classes\ports</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\ports\ICompressor.h">
+      <Filter>Classes\ports</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\ports\IDisplay.h">
       <Filter>Classes\ports</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\ports\IFileSource.h">
@@ -1727,17 +1739,11 @@
     <ClInclude Include="..\Classes\services\DifficultyManager.h">
       <Filter>Classes\services</Filter>
     </ClInclude>
-    <ClInclude Include="..\Classes\services\DisplaySettings.h">
-      <Filter>Classes\services</Filter>
-    </ClInclude>
     <ClInclude Include="..\Classes\services\GlyphCoverage.h">
       <Filter>Classes\services</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\services\GroundManager.h">
       <Filter>Classes\services</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\ui\HoverManager.h">
-      <Filter>Classes\ui</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\services\InputManager.h">
       <Filter>Classes\services</Filter>
@@ -1768,9 +1774,6 @@
     </ClInclude>
     <ClInclude Include="..\Classes\services\SoundResource.h">
       <Filter>Classes\services</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\view\cocos\fx\SpriteLight.h">
-      <Filter>Classes\view\cocos\fx</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\services\StringsManager.h">
       <Filter>Classes\services</Filter>
@@ -2036,6 +2039,9 @@
     <ClInclude Include="..\Classes\ui\GraphicsBenchmark.h">
       <Filter>Classes\ui</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\ui\HoverManager.h">
+      <Filter>Classes\ui</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\ui\Hud.h">
       <Filter>Classes\ui</Filter>
     </ClInclude>
@@ -2103,6 +2109,9 @@
       <Filter>Classes\view\cocos\fx</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\view\cocos\fx\ShockwaveLayer.h">
+      <Filter>Classes\view\cocos\fx</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\view\cocos\fx\SpriteLight.h">
       <Filter>Classes\view\cocos\fx</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\view\cocos\fx\TankLook.h">
@@ -2560,6 +2569,9 @@
     <ClCompile Include="..\Classes\platform\cocos\CocosClockDriver.cpp">
       <Filter>Classes\platform\cocos</Filter>
     </ClCompile>
+    <ClCompile Include="..\Classes\platform\cocos\CocosDisplay.cpp">
+      <Filter>Classes\platform\cocos</Filter>
+    </ClCompile>
     <ClCompile Include="..\Classes\platform\cocos\CocosFileSource.cpp">
       <Filter>Classes\platform\cocos</Filter>
     </ClCompile>
@@ -2576,6 +2588,9 @@
       <Filter>Classes\platform\cocos</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\platform\CrashReporter.cpp">
+      <Filter>Classes\platform</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\platform\DisplaySettings.cpp">
       <Filter>Classes\platform</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\platform\FfmpegFrameSink.cpp">
@@ -2686,14 +2701,8 @@
     <ClCompile Include="..\Classes\services\DifficultyManager.cpp">
       <Filter>Classes\services</Filter>
     </ClCompile>
-    <ClCompile Include="..\Classes\services\DisplaySettings.cpp">
-      <Filter>Classes\services</Filter>
-    </ClCompile>
     <ClCompile Include="..\Classes\services\GlyphCoverage.cpp">
       <Filter>Classes\services</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\ui\HoverManager.cpp">
-      <Filter>Classes\ui</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\services\InputManager.cpp">
       <Filter>Classes\services</Filter>
@@ -2721,9 +2730,6 @@
     </ClCompile>
     <ClCompile Include="..\Classes\services\SoundResource.cpp">
       <Filter>Classes\services</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\view\cocos\fx\SpriteLight.cpp">
-      <Filter>Classes\view\cocos\fx</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\services\StringsManager.cpp">
       <Filter>Classes\services</Filter>
@@ -2938,6 +2944,9 @@
     <ClCompile Include="..\Classes\ui\GraphicsBenchmark.cpp">
       <Filter>Classes\ui</Filter>
     </ClCompile>
+    <ClCompile Include="..\Classes\ui\HoverManager.cpp">
+      <Filter>Classes\ui</Filter>
+    </ClCompile>
     <ClCompile Include="..\Classes\ui\Hud.cpp">
       <Filter>Classes\ui</Filter>
     </ClCompile>
@@ -2996,6 +3005,9 @@
       <Filter>Classes\view\cocos\fx</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\view\cocos\fx\ShockwaveLayer.cpp">
+      <Filter>Classes\view\cocos\fx</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\view\cocos\fx\SpriteLight.cpp">
       <Filter>Classes\view\cocos\fx</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\view\cocos\fx\TankLook.cpp">
