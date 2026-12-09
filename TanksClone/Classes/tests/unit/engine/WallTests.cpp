@@ -55,6 +55,8 @@
 #include "game/objects/Vehicle.h"
 #include "game/objects/TankLoader.h"
 #include "game/objects/Wall.h"
+#include "game/objects/Pickup.h"
+#include "scenes/battle/BattleDirector.h"
 #include "game/ObjectsFactory.h"
 #include "game/ResourceManifest.h"
 #include "game/control/PlayerControls.h"
@@ -228,6 +230,53 @@ void AddWallTests(TestSuite& InSuite)
 						const model::RectF Deeper(Box.GetMinX(), Box.GetMinY() + TileSize / 2 - 2.0f, TileSize, 3.0f);
 						CurrentWall->Chip(Deeper, model::HitSide::Bottom, 2, 2, false);
 						InContext.Expect(CurrentWall->GetMask().IsEmpty() && CurrentWall->IsDestroying(), "the second shell destroys it"); });
+
+	InSuite.Add("Buildings: damage from any side wears one pool, the building falls at once and leaves a pickup", [](TestContext& InContext)
+		{
+						const std::string Config = "configs/objects/spawnables/walls/building_city_2.json";
+						model::GameSession Session;
+						bool bFinished = false;
+						view::cocos::BattleDirector Director;
+						view::cocos::BattleContext Battle;
+						Battle.World = GetSandbox(InContext);
+						Battle.Session = &Session;
+						Battle.bFinished = &bFinished;
+						Battle.bTestRun = true;
+						Director.Init(Battle);
+						Director.LoadDrops();
+						const cocos2d::Vec2 Center(TileSize * 2.0f, TileSize * 2.0f);
+						Director.SpawnBuilding(Config, Center);
+						Wall* Building = nullptr;
+						GameContext::Get<ObjectsFactory>().ForEachObject<Wall>([&Building](Wall& InWall)
+							{ Building = &InWall; });
+						InContext.Expect(Building != nullptr, "the building is created");
+						if (!Building)
+						{
+							return;
+						}
+						const model::RectF Box = Building->GetCollisionRect();
+						InContext.ExpectNear(Box.Size.X, TileSize * 2.0f, 0.5f, "a small building is two tiles wide");
+						InContext.Expect(Building->IsBuilding() && Building->GetHealth() == Building->GetMaxHealth(), "it starts at full health");
+						InContext.Expect(!Building->Blocks(model::RectF(Box.GetMinX() + TileSize * 0.8f, Box.GetMinY() + TileSize * 0.8f, TileSize * 0.4f, TileSize * 0.4f)), "a tank fits inside: it is hollow");
+						InContext.Expect(Building->Blocks(model::RectF(Box.GetMinX(), Box.GetMinY() + TileSize * 0.8f, TileSize * 0.1f, TileSize * 0.4f)), "the wall ring blocks");
+
+						int PickupsBefore = 0;
+						GameContext::Get<ObjectsFactory>().ForEachObject<Pickup>([&PickupsBefore](Pickup&)
+							{ ++PickupsBefore; });
+						const int Full = Building->GetMaxHealth();
+						const model::RectF FromBelow(Box.GetMinX() + TileSize * 0.9f, Box.GetMinY() - 2.0f, 4.0f, 3.0f);
+						const model::RectF FromAbove(Box.GetMinX() + TileSize * 0.9f, Box.GetMaxY() - 1.0f, 4.0f, 3.0f);
+						Building->Chip(FromBelow, model::HitSide::Bottom, 2, 1, false, 10);
+						Building->Chip(FromAbove, model::HitSide::Top, 2, 1, false, 10);
+						InContext.Expect(Building->GetHealth() == Full - 20, "hits from opposite sides take from the same pool");
+						InContext.Expect(Full == 30, "a small building takes three 10 damage shots");
+						InContext.Expect(!Building->IsDestroying(), "it still stands");
+						Building->Chip(FromBelow, model::HitSide::Bottom, 2, 1, false, 10);
+						InContext.Expect(Building->IsDestroying(), "the last damage makes it fall");
+						int PickupsAfter = 0;
+						GameContext::Get<ObjectsFactory>().ForEachObject<Pickup>([&PickupsAfter](Pickup&)
+							{ ++PickupsAfter; });
+						InContext.Expect(PickupsAfter == PickupsBefore + 1, "a bonus pickup lies where it stood"); });
 
 	InSuite.Add("Walls: a shot landing near the last crumbs of a worn brick wall takes them all", [](TestContext& InContext)
 		{

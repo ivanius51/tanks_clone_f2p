@@ -469,7 +469,7 @@ bool Bullet::ChipWalls(const model::Vec2f& InDirection, const float InReach)
 	int Removed = 0;
 	for (Wall* CurrentWall : Walls)
 	{
-		Removed += CurrentWall->Chip(Area, Side, ChipDepth, ChipDamage, bBreaksStone);
+		Removed += CurrentWall->Chip(Area, Side, ChipDepth, ChipDamage, bBreaksStone, GetDamage());
 	}
 	return Removed > 0;
 }

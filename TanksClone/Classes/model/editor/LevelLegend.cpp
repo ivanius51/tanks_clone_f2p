@@ -16,7 +16,7 @@ namespace
 
 	constexpr RoleName RoleNames[] = {
 		{ "empty", TileRole::Empty }, { "wall", TileRole::Wall }, { "prop", TileRole::Prop }, { "pickup", TileRole::Pickup },
-		{ "crate", TileRole::Crate }, { "player", TileRole::Player }, { "spawner", TileRole::Spawner } };
+		{ "crate", TileRole::Crate }, { "building", TileRole::Building }, { "player", TileRole::Player }, { "spawner", TileRole::Spawner } };
 
 	bool ReadPass(const std::string& InName, CellPass& OutPass)
 	{
@@ -160,11 +160,12 @@ bool LevelLegend::ReadRole(const IConfigNode& InNode, const std::string& InTiles
 	InNode.TryRead("config", OutEntry.Config);
 	InNode.TryRead("frame", OutEntry.Frame);
 	OutEntry.MapScale = InNode.GetValueOr("scale", 1.0f);
+	OutEntry.SizeTiles = std::max(1, InNode.GetValueOr("size", 1));
 	OutEntry.bUnique = InNode.GetValueOr("unique", false);
 	OutEntry.bIsBase = InNode.GetValueOr("is_base", false);
 	OutEntry.bDefaultSpawner = InNode.GetValueOr("default", false);
 
-	const bool bNeedsConfig = OutEntry.Role == TileRole::Wall || OutEntry.Role == TileRole::Prop || OutEntry.Role == TileRole::Pickup;
+	const bool bNeedsConfig = OutEntry.Role == TileRole::Wall || OutEntry.Role == TileRole::Prop || OutEntry.Role == TileRole::Pickup || OutEntry.Role == TileRole::Building;
 	if (bNeedsConfig && OutEntry.Config.empty())
 	{
 		Errors.PushBack("'" + InTiles + "' needs a config");

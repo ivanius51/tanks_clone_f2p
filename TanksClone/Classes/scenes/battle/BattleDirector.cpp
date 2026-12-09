@@ -214,12 +214,22 @@ void BattleDirector::DropPickup(const Vehicle& InEnemy)
 
 void BattleDirector::SpawnCrate(const cocos2d::Vec2& InPosition, const std::string_view InContents)
 {
+	SpawnContainer(ConfigPath(ids::configs::Crate), InPosition, InContents);
+}
+
+void BattleDirector::SpawnBuilding(const std::string_view InConfigPath, const cocos2d::Vec2& InCenter)
+{
+	SpawnContainer(InConfigPath, InCenter, "");
+}
+
+void BattleDirector::SpawnContainer(const std::string_view InConfigPath, const cocos2d::Vec2& InPosition, const std::string_view InContents)
+{
 	model::JsonValue::Object Overrides = PositionOverride(InPosition);
 	if (!InContents.empty())
 	{
 		Overrides.InsertOrAssign("contents", model::JsonValue(std::string(InContents)));
 	}
-	auto Crate = GameContext::Get<ObjectsFactory>().CreateFromConfig<GameObjectState>(ConfigPath(ids::configs::Crate), Context.World, Overrides);
+	auto Crate = GameContext::Get<ObjectsFactory>().CreateFromConfig<GameObjectState>(InConfigPath, Context.World, Overrides);
 	if (!Crate)
 	{
 		return;

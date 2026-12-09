@@ -762,6 +762,13 @@ bool GameScene::BuildStep()
 	case model::TileRole::Crate:
 		Director.SpawnCrate(Position, "");
 		break;
+	case model::TileRole::Building:
+	{
+		// The tile marks the top left cell; the building stands on the cells it covers.
+		const float Shift = (static_cast<float>(Entry->SizeTiles) - 1.0f) * 0.5f * TileSize;
+		Director.SpawnBuilding(ConfigPath(Config), cocos2d::Vec2(Position.x + Shift, Position.y - Shift));
+		break;
+	}
 	case model::TileRole::Prop:
 		GameContext::Get<ObjectsFactory>().CreateFromConfig(ConfigPath(Config), World, PositionOverride(Position));
 		break;

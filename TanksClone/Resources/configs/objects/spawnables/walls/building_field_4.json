@@ -1,0 +1,14 @@
+{
+	"object_type": "Wall",
+	"node_type": "Sprite",
+	"texture_path": "textures/buildings/field_4_walls.png",
+	"tileset_frame": false,
+	"shadow_caster": "base",
+	"layer": "walls",
+	"size_tiles": 4.0,
+	"destroyable": true,
+	"cells": 32,
+	"wall_cells": 2,
+	"look": "cfg.look.building_field_4",
+	"balance": "cfg.balance.building_4"
+}

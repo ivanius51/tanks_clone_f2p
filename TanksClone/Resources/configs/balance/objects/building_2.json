@@ -1,0 +1,7 @@
+{
+	"cell_health": 3,
+	"building_health": 30,
+	"collapse_damage": 10,
+	"drop_table": "crate",
+	"break_blast": false
+}

@@ -29,6 +29,8 @@ WallLook ReadWallLook(const model::JsonValue::Object& InData)
 	{
 		Look.HeatColor = ToColor3B(*Heat);
 	}
+	Look.RoofTexture = DataConverter::GetString(InData, "roof_texture", "");
+	Look.InteriorTexture = DataConverter::GetString(InData, "interior_texture", "");
 	return Look;
 }
 
@@ -37,6 +39,12 @@ namespace
 	constexpr int CellSpriteTag = 7001;
 	constexpr int BleedTag = 7002;
 	constexpr int SideTag = 7003;
+	constexpr int InteriorTag = 7004;
+	constexpr int RoofTag = 7005;
+	constexpr int RoofCells = 16;
+	// The roof is intact down to this share of health, then tears open until about this share of it is gone.
+	constexpr float RoofIntactShare = 0.9f;
+	constexpr float RoofMaxHoles = 0.75f;
 	constexpr int SideZ = 1;
 	// The same height whatever size the break cells are.
 	constexpr float SideShare = 0.25f;
@@ -144,6 +152,59 @@ void WallView::Draw(const model::CellGrid& InMask, const bool bInMerged, const T
 	if (!bInMerged)
 	{
 		DrawSides(InMask, InOpenBelow);
+	}
+}
+
+void WallView::DrawBuilding(const float InHealthShare, const int InSeed)
+{
+	auto* const Block = static_cast<cocos2d::Sprite*>(Bound);
+	if (!Block || Look.RoofTexture.empty())
+	{
+		return;
+	}
+	for (const int Tag : { InteriorTag, RoofTag })
+	{
+		while (cocos2d::Node* Old = Block->getChildByTag(Tag))
+		{
+			Old->removeFromParent();
+		}
+	}
+	const cocos2d::Size Size = Block->getTextureRect().size;
+	if (!Look.InteriorTexture.empty())
+	{
+		if (auto* const Inside = cocos2d::Sprite::create(Look.InteriorTexture))
+		{
+			Inside->setPosition(Size.width * 0.5f, Size.height * 0.5f);
+			Inside->setScale(Size.width / Inside->getContentSize().width, Size.height / Inside->getContentSize().height);
+			Block->addChild(Inside, -2, InteriorTag);
+		}
+	}
+	auto* const Whole = cocos2d::Sprite::create(Look.RoofTexture);
+	if (!Whole || !Whole->getTexture())
+	{
+		return;
+	}
+	const cocos2d::Rect Frame = Whole->getTextureRect();
+	const float CellW = Frame.size.width / RoofCells;
+	const float CellH = Frame.size.height / RoofCells;
+	const float HoleShare = std::clamp((RoofIntactShare - InHealthShare) / RoofIntactShare, 0.0f, 1.0f) * RoofMaxHoles;
+	for (int Row = 0; Row < RoofCells; ++Row)
+	{
+		for (int Column = 0; Column < RoofCells; ++Column)
+		{
+			// Holes grow in blobs: a cell is more likely gone when its neighbours are, so the roof tears instead of speckling.
+			const unsigned Hash = static_cast<unsigned>((Column / 2) * 73856093 ^ (Row / 2) * 19349663 ^ InSeed * 83492791);
+			const float Roll = static_cast<float>((Hash >> 8) % 1000) / 1000.0f;
+			if (Roll < HoleShare)
+			{
+				continue;
+			}
+			const cocos2d::Rect Part(Frame.origin.x + Column * CellW, Frame.origin.y + (RoofCells - 1 - Row) * CellH, CellW, CellH);
+			auto* const Piece = cocos2d::Sprite::createWithTexture(Whole->getTexture(), Part);
+			Piece->setPosition((Column + 0.5f) * Size.width / RoofCells, (Row + 0.5f) * Size.height / RoofCells);
+			Piece->setScale((Size.width / RoofCells + 1.0f) / CellW, (Size.height / RoofCells + 1.0f) / CellH);
+			Block->addChild(Piece, 2, RoofTag);
+		}
 	}
 }
 
@@ -268,6 +329,20 @@ void WallView::ThrowAllDebris()
 		{
 			Face->removeFromParent();
 		}
+	}
+	// The roof goes down with the walls: its pieces fly like the cells.
+	while (Bound)
+	{
+		cocos2d::Node* const Piece = Bound->getChildByTag(RoofTag);
+		if (!Piece)
+		{
+			break;
+		}
+		Piece->setTag(CellSpriteTag);
+	}
+	if (Bound)
+	{
+		Bound->removeChildByTag(InteriorTag);
 	}
 	while (Bound)
 	{

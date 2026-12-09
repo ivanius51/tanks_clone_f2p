@@ -43,6 +43,8 @@ struct Shape
 	Vec2f Anchor = Vec2f(0.5f, 0.5f);
 	int GridCellsPerSide = 0;
 	int GridCellHealth = 1;
+	// A grid shape with this many cells of wall around an empty inside (0 = solid).
+	int GridWallCells = 0;
 };
 
 /** The kind of object a body is, as other bodies see it (the object type of an Unreal collision profile). */
