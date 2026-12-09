@@ -131,6 +131,7 @@ void Bullet::Reinit()
 	bExplodesOnHit = false;
 	ChipWidth = 64.0f;
 	ChipDepth = 2.0f;
+	NearChipReach = 0.0f;
 	ChipDamage = 2;
 	bBreaksStone = false;
 	Range = 0.0f;
@@ -171,6 +172,7 @@ void Bullet::Configure(const model::JsonValue::Object& InData)
 	ClashHealth = DataConverter::GetInt(InData, "bullet_health", ClashHealth);
 	ChipWidth = DataConverter::GetFloat(InData, "chip_width", ChipWidth);
 	ChipDepth = DataConverter::GetFloat(InData, "chip_depth", ChipDepth);
+	NearChipReach = DataConverter::GetFloat(InData, "near_chip_tiles", 0.0f) * TileSize;
 	ChipDamage = DataConverter::GetInt(InData, "chip_damage", ChipDamage);
 	bBreaksStone = DataConverter::GetBool(InData, "breaks_stone", bBreaksStone);
 	Range = DataConverter::GetFloat(InData, "range_tiles", 0.0f) * TileSize;
@@ -284,6 +286,10 @@ void Bullet::Update(const float InDelta)
 	}
 	else if (Range > 0.0f && Travelled >= Range)
 	{
+		if (NearChipReach > 0.0f && ChipWalls(CurrentDirection, NearChipReach))
+		{
+			events::Report("bullet.near_chip");
+		}
 		PlayEffect(FadeEffect, End);
 		Destroy();
 	}
@@ -444,12 +450,12 @@ void Bullet::Land(const model::Vec2f& InDirection)
 	Destroy();
 }
 
-bool Bullet::ChipWalls(const model::Vec2f& InDirection)
+bool Bullet::ChipWalls(const model::Vec2f& InDirection, const float InReach)
 {
 	const auto Self = GetCollisionRect();
 	const float HalfAlong = std::fabs(InDirection.X) * Self.Size.X / 2 + std::fabs(InDirection.Y) * Self.Size.Y / 2;
 	const model::Vec2f Contact = GetPosition() + InDirection * HalfAlong;
-	const model::RectF Area = BlastArea(Contact, InDirection, ChipWidth, ChipDepth * ChipDepthUnit);
+	const model::RectF Area = BlastArea(Contact, InDirection, ChipWidth, ChipDepth * ChipDepthUnit + InReach);
 	const model::HitSide Side = SideFacing(InDirection);
 
 	TArray<Wall*> Walls;

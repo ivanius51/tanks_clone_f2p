@@ -40,7 +40,8 @@ private:
 	model::BodyId EnsureFlightBody(const model::Vec2f& InHalf, bool bInPassesThrough = false);
 	void Hit(PhysicsObject* InTarget, const model::Vec2f& InDirection);
 	model::Vec2f GetImpactPoint(const model::Vec2f& InDirection) const;
-	bool ChipWalls(const model::Vec2f& InDirection);
+	/** InReach extends the chipped area ahead of the shot (a near miss at the end of its range still bites the wall it almost reached). */
+	bool ChipWalls(const model::Vec2f& InDirection, float InReach = 0.0f);
 	void UpdateMine(const model::Vec2f& InDirection);
 	void UpdateLob(float InDelta, const model::Vec2f& InDirection);
 	bool ResolveClashes(const model::Vec2f& InStart, const model::Vec2f& InEnd, const model::Vec2f& InHalf);
@@ -50,6 +51,7 @@ private:
 	bool bExplodesOnHit = false;
 	float ChipWidth = 64.0f;
 	float ChipDepth = 2.0f;
+	float NearChipReach = 0.0f;
 	int ChipDamage = 2;
 	bool bBreaksStone = false;
 	float Range = 0.0f;

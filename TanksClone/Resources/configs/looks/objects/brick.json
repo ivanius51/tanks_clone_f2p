@@ -6,5 +6,5 @@
 	"break_effect": "break_brick",
 	"part_effect": "break_brick_part",
 	"crumble_cells": 8,
-	"crumble_margin_tiles": 0.15
+	"crumble_margin_tiles": 0.4
 }

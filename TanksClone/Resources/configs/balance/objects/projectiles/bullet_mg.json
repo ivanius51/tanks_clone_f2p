@@ -4,6 +4,7 @@
 	"damage": 1,
 	"bullet_health": 1,
 	"chip_width": 16,
-	"chip_depth": 1.5,
+	"chip_depth": 2,
+	"near_chip_tiles": 0.5,
 	"chip_damage": 1
 }
