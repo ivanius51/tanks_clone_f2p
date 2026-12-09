@@ -1127,6 +1127,9 @@
     <ClInclude Include="..\Classes\game\level\LevelLoader.h">
       <Filter>Classes\game\level</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\game\level\LevelSimulation.h">
+      <Filter>Classes\game\level</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\game\level\SceneScript.h">
       <Filter>Classes\game\level</Filter>
     </ClInclude>
@@ -2258,6 +2261,9 @@
       <Filter>Classes\game\level</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\game\level\LevelLoader.cpp">
+      <Filter>Classes\game\level</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\game\level\LevelSimulation.cpp">
       <Filter>Classes\game\level</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\game\level\SceneScript.cpp">
