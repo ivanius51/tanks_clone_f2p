@@ -21,6 +21,8 @@
 #include "core/GameData.h"
 #include "core/ObjectCast.h"
 #include "game/level/LevelLoader.h"
+#include "game/ResourceManifest.h"
+#include "services/ResourceManager.h"
 #include "game/ObjectsFactory.h"
 #include "game/objects/Vehicle.h"
 #include "game/objects/Wall.h"
@@ -237,6 +239,101 @@ namespace tests
 		{
 			GShow.Shots.PushBack({ [InIndex]()
 				{ PlayLevel(BuiltinLevel(InIndex)); }, LevelPlaySeconds, cocos2d::StringUtils::format("level_%d.png", InIndex + 1) });
+		}
+
+		TArray<AtlasHandle> GDecorAtlases; // keeps the atlases of the decor sheet loaded while its shot is taken
+
+		// Every decor sprite of one tileset in rows on plain ground, each with its frame name: the sheet to pick which sprites stay.
+		cocos2d::Scene* CreateDecorSheet(const std::string& InTileset)
+		{
+			GDecorAtlases.Clear();
+			const std::string TilesetAtlas = GameContext::Get<ResourceManifest>().GetTilesetAtlas(InTileset);
+			GDecorAtlases.PushBack(GameContext::Get<ResourceManager>().AcquireAtlas(TilesetAtlas));
+			GDecorAtlases.PushBack(GameContext::Get<ResourceManager>().AcquireAtlas("atlas.decor_common"));
+			cocos2d::Scene* const Scene = cocos2d::Scene::create();
+			const cocos2d::Size Canvas = cocos2d::Director::getInstance()->getVisibleSize();
+			constexpr int GroundTileSize = 64;
+			for (int Row = 0; Row * GroundTileSize < static_cast<int>(Canvas.height); ++Row)
+			{
+				for (int Column = 0; Column * GroundTileSize < static_cast<int>(Canvas.width); ++Column)
+				{
+					cocos2d::Sprite* const Ground = cocos2d::Sprite::createWithSpriteFrameName(cocos2d::StringUtils::format("%s/ground_%d", InTileset.c_str(), 1 + (Row * 7 + Column * 3) % 16));
+					if (Ground)
+					{
+						Ground->setAnchorPoint(cocos2d::Vec2::ZERO);
+						Ground->setScale(static_cast<float>(GroundTileSize) / Ground->getContentSize().width);
+						Ground->setPosition(static_cast<float>(Column * GroundTileSize), static_cast<float>(Row * GroundTileSize));
+						Scene->addChild(Ground);
+					}
+				}
+			}
+			TArray<std::string> Frames;
+			const auto Add = [&](const std::string& InName)
+			{
+				if (cocos2d::SpriteFrameCache::getInstance()->getSpriteFrameByName(InName))
+				{
+					Frames.PushBack(InName);
+				}
+			};
+			for (const char* const Source : { "dirt", "city" })
+			{
+				for (int Index = 0; Index < 20; ++Index)
+				{
+					Add(cocos2d::StringUtils::format("c_%s_small%02d", Source, Index));
+				}
+				for (int Index = 0; Index < 12; ++Index)
+				{
+					Add(cocos2d::StringUtils::format("c_%s_big%02d", Source, Index));
+				}
+			}
+			for (int Index = 0; Index < 20; ++Index)
+			{
+				Add(cocos2d::StringUtils::format("%s/decor_small%02d", InTileset.c_str(), Index));
+			}
+			for (int Index = 0; Index < 12; ++Index)
+			{
+				Add(cocos2d::StringUtils::format("%s/decor_big%02d", InTileset.c_str(), Index));
+			}
+			for (int Index = 0; Index < 3; ++Index)
+			{
+				Add(cocos2d::StringUtils::format("%s/decor_patch%02d", InTileset.c_str(), Index));
+			}
+			Add(InTileset + "/decor_lush");
+			Add(InTileset + "/decor_bare");
+			constexpr int Columns = 14;
+			const int Rows = (static_cast<int>(Frames.Size()) + Columns - 1) / Columns;
+			const float CellWidth = Canvas.width / static_cast<float>(Columns);
+			const float CellHeight = Canvas.height / static_cast<float>(std::max(Rows, 1));
+			const float MaxSide = std::min(CellWidth, CellHeight) * 0.62f;
+			for (int Index = 0; Index < static_cast<int>(Frames.Size()); ++Index)
+			{
+				const float CenterX = (static_cast<float>(Index % Columns) + 0.5f) * CellWidth;
+				const float CenterY = Canvas.height - (static_cast<float>(Index / Columns) + 0.5f) * CellHeight;
+				if (cocos2d::Sprite* const Sprite = cocos2d::Sprite::createWithSpriteFrameName(Frames[static_cast<size_t>(Index)]))
+				{
+					const cocos2d::Size Size = Sprite->getContentSize();
+					Sprite->setScale(MaxSide / std::max(Size.width, Size.height));
+					Sprite->setPosition(CenterX, CenterY + CellHeight * 0.08f);
+					Scene->addChild(Sprite, 1);
+				}
+				std::string Name = Frames[static_cast<size_t>(Index)];
+				if (const size_t Slash = Name.find('/'); Slash != std::string::npos)
+				{
+					Name = Name.substr(Slash + 1);
+				}
+				if (Name.rfind("decor_", 0) == 0 || Name.rfind("c_", 0) == 0)
+				{
+					Name = Name.substr(Name[0] == 'c' ? 2 : 6);
+				}
+				if (cocos2d::Label* const Text = cocos2d::Label::createWithTTF(Name, "fonts/PressStart2P-Regular.ttf", 8))
+				{
+					Text->setPosition(CenterX, CenterY - CellHeight * 0.36f);
+					Text->setColor(cocos2d::Color3B::WHITE);
+					Text->enableOutline(cocos2d::Color4B::BLACK, 1);
+					Scene->addChild(Text, 2);
+				}
+			}
+			return Scene;
 		}
 
 		// Gives the layout a frame of this size without touching the window: the matrix is then drawn offscreen at any size.
@@ -549,6 +646,23 @@ namespace tests
 							cocos2d::Director::getInstance()->replaceScene(view::cocos::GameScene::CreateForTest(CurrentLevel, false));
 						},
 						3.0f, cocos2d::StringUtils::format("floors_%s.png", Tileset), GShow.SizeWidth, GShow.SizeHeight });
+				}
+				return;
+			}
+			if (InPart == "decor")
+			{
+				// Every decor sprite of each tileset (shared, small, big, patch, prepared ground) with its frame name, on plain ground.
+				for (const char* const Tileset : { "field", "dirt", "desert", "snow", "city" })
+				{
+					GShow.Shots.PushBack({ [Tileset]()
+						{
+							if (GShow.SizeWidth > 0)
+							{
+								SetVirtualFrame(GShow.SizeWidth, GShow.SizeHeight);
+							}
+							cocos2d::Director::getInstance()->replaceScene(CreateDecorSheet(Tileset));
+						},
+						1.5f, cocos2d::StringUtils::format("decor_%s.png", Tileset), GShow.SizeWidth, GShow.SizeHeight });
 				}
 				return;
 			}

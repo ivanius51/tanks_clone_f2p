@@ -16,14 +16,14 @@ CONFIG = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.ab
 MOOD = {"dirt": 0.14, "field": 0.14, "desert": 0.10, "snow": 0.07, "city": 0.12}
 TINT = {"dirt": [225, 205, 185], "field": [230, 240, 225], "desert": [255, 235, 200], "snow": [235, 245, 255], "city": [255, 255, 255]}
 DENSITY = {  # ground clusters per open cell, wall feet chance, big per open cell, big spacing in cells
-    "dirt": (0.35, 0.9, 0.0, 4), "field": (0.4, 1.0, 0.0, 4), "desert": (0.35, 0.5, 0.0, 5),
-    "snow": (0.4, 0.5, 0.0, 4), "city": (0.4, 0.6, 0.0, 4),
+    "dirt": (0.35, 0.9, 0.2, 3), "field": (0.4, 1.0, 0.2, 3), "desert": (0.35, 0.5, 0.2, 3),
+    "snow": (0.4, 0.5, 0.2, 3), "city": (0.4, 0.6, 0.2, 3),
 }
 # small kind -> (size in tiles, weight, upright, also at wall feet)
 SMALL = {
     "flatgrass": (0.5, 6, False, False),  # rosettes seen from above: lie on the ground like a decal, turned freely
     "leaf": (0.15, 1, False, False), "twig": (0.20, 1, False, False), "nut": (0.10, 1, False, False), "shroom": (0.13, 1, True, False),
-    "grass": (0.55, 20, True, True), "flower": (0.11, 4, True, True), "stone": (0.12, 5, False, False), "mud": (0.45, 0, False, False),
+    "grass": (0.55, 20, True, True), "flower": (0.11, 9, True, True), "stone": (0.12, 5, False, False), "mud": (0.45, 0, False, False),
     "decal": (0.42, 0, False, False), "cone": (0.14, 1, False, False), "bone": (0.18, 1, False, False), "cactus": (0.30, 2, True, False),
     "icicle": (0.20, 1, False, False), "scrap": (0.16, 1, False, False), "glass": (0.12, 1, False, False), "bark": (0.2, 1, False, False),
 }
@@ -45,10 +45,11 @@ FLAT_GRASS = {("field", 14): "flatgrass", ("city", 12): "flatgrass", ("city", 11
 UNDER = {"field": "field/decor_small00"}  # grass a flower head grows from
 
 
-def entry(frame, group, size, weight, upright, tinted, under=None):
+def entry(frame, group, size, weight, upright, tinted, under=None, **extra):
     result = {"frame": frame, "group": group, "size": round(size, 2), "weight": weight, "upright": upright, "tinted": tinted}
     if under:
         result["under"] = under
+    result.update({key: value for key, value in extra.items() if value})
     return result
 
 
@@ -57,13 +58,13 @@ def build(tileset):
     for (src, index), (size, weight) in OUTDOOR_SMALL.items():
         items.append(entry("c_%s_small%02d" % (src, index), "ground", size * SMALL_SCALE, weight, False, True))
     for (src, index), (size, weight) in OUTDOOR_BIG.items():
-        items.append(entry("c_%s_big%02d" % (src, index), "big", size, weight, False, True))
+        items.append(entry("c_%s_big%02d" % (src, index), "big", size, weight, False, True, prep="%s/decor_bare" % tileset))
     for index, size in CITY_SMALL.items():
         if tileset == "city" or index in CITY_ELSEWHERE_SMALL:
             items.append(entry("c_city_small%02d" % index, "ground", size * SMALL_SCALE, 3 if tileset == "city" else 1, False, True))
     for index, size in CITY_BIG.items():
         if tileset == "city" or index in CITY_ELSEWHERE_BIG:
-            items.append(entry("c_city_big%02d" % index, "big", size, 2 if tileset == "city" else 1, False, True))
+            items.append(entry("c_city_big%02d" % index, "big", size, 2 if tileset == "city" else 1, False, True, prep="%s/decor_bare" % tileset))
     table = CLASSES[tileset][0]
     for index in range(20):
         if (tileset, "small", index) in COMMON or index not in table:
@@ -72,15 +73,18 @@ def build(tileset):
         size, weight, upright, feet = SMALL[kind]
         frame = "%s/decor_small%02d" % (tileset, index)
         under = UNDER.get(tileset) if kind == "flower" else None
-        items.append(entry(frame, "ground", size, weight, upright, False, under))
+        lush = "%s/decor_lush" % tileset if kind in ("grass", "flatgrass", "flower") else None
+        items.append(entry(frame, "ground", size, weight, upright, False, under, prep=lush, companion=kind == "flower"))
         if feet:
             items.append(entry(frame, "feet", size * 0.9, weight, upright, False, under))
     for index in range(12):
         if (tileset, "big", index) in COMMON:
             continue
-        items.append(entry("%s/decor_big%02d" % (tileset, index), "big", BIG_SIZE, 2, index in BIG_UPRIGHT[tileset], False))
+        items.append(entry("%s/decor_big%02d" % (tileset, index), "big", BIG_SIZE, 2, index in BIG_UPRIGHT[tileset], False, prep="%s/decor_bare" % tileset))
     for index in range(3):
         items.append(entry("%s/decor_patch%02d" % (tileset, index), "patch", 2.2, 1, False, False))
+    items.append(entry("%s/decor_lush" % tileset, "prep", 1.0, 1, False, False))
+    items.append(entry("%s/decor_bare" % tileset, "prep", 1.9, 1, False, False))
     items = [item for item in items if item["weight"] > 0]
     ground, feet, big, spacing = DENSITY[tileset]
     return {"tint": TINT[tileset], "ground_per_cell": ground, "feet_per_wall": feet, "big_per_cell": big, "patch_per_cell": 0.03, "mood_amount": MOOD[tileset], "big_spacing": spacing, "items": items}

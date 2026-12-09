@@ -13,6 +13,8 @@ import os
 import cv2
 import numpy as np
 
+from ground_from_ref import SETS as CLASSES  # noqa: E402
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..")
 CUT = os.path.join(ROOT, "art_ref", "ground", "cut")
@@ -62,9 +64,49 @@ def desoil(sprite):
     return out
 
 
-def save(sprite, name, folder_hd, folder_sd, long_side):
+def desoil_grass(sprite):
+    """A grass tuft of any colour (dry, reddish, pale) was painted in a patch of dark brown earth: fade the dark brown part at the foot out."""
+    rgb = sprite[..., :3].astype(np.float32)
+    alpha = sprite[..., 3].astype(np.float32)
+    b, g, r = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    seen = alpha > 40
+    if seen.sum() == 0:
+        return sprite
+    ys = np.nonzero(seen.any(axis=1))[0]
+    top, bottom = ys[0], ys[-1]
+    band = np.clip((np.arange(sprite.shape[0]) - (top + (bottom - top) * 0.35)) / max(1.0, (bottom - top) * 0.25), 0, 1)[:, None]
+    value = rgb.max(axis=2)
+    brown = np.clip((r - b - 6) / 20.0, 0, 1)       # earth is warm: red above blue
+    dark = np.clip((150.0 - value) / 45.0, 0, 1)    # and darker than any blade
+    warm = np.clip((r - g + 8) / 16.0, 0, 1)         # and not green: a dark blade has more green than red
+    soil = brown * warm * dark * band
+    soil = cv2.GaussianBlur(soil, (0, 0), 1.2)
+    out = sprite.copy()
+    out[..., 3] = np.clip(alpha * (1.0 - soil), 0, 255).astype(np.uint8)
+    return out
+
+
+def clean_edge(sprite):
+    """The painted sheet had a magenta matte: its pink bleeds into the rim. The rim colour is replaced by the colour of the solid pixels next to it,
+    and the outermost pixel row is dropped."""
+    rgb = sprite[..., :3].astype(np.float32)
+    alpha = sprite[..., 3]
+    solid = (alpha >= 235).astype(np.uint8)
+    solid = cv2.erode(solid, np.ones((3, 3), np.uint8)).astype(np.float32)
+    num = cv2.GaussianBlur(rgb * solid[..., None], (0, 0), 2.5)
+    den = cv2.GaussianBlur(solid, (0, 0), 2.5)[..., None]
+    fill = num / np.maximum(den, 1e-3)
+    rim = (alpha < 250)[..., None] & (den > 0.02)
+    out = sprite.copy()
+    out[..., :3] = np.where(rim, fill, rgb).clip(0, 255).astype(np.uint8)
+    out[..., 3] = np.minimum(alpha, cv2.erode(alpha, np.ones((3, 3), np.uint8)))
+    return out
+
+
+def save(sprite, name, folder_hd, folder_sd, long_side, soil=False):
     if sprite.shape[2] == 4:
-        sprite = desoil(sprite)
+        sprite = clean_edge(sprite)
+        sprite = desoil_grass(sprite) if soil else desoil(sprite)
     os.makedirs(folder_hd, exist_ok=True)
     os.makedirs(folder_sd, exist_ok=True)
     hd = fit(sprite, long_side)
@@ -90,6 +132,29 @@ def patch_sprites(tileset):
         radius = 62.0 + noise * 44.0 + fine * 14.0
         alpha = np.clip((radius - np.sqrt((xx - 96) ** 2 + (yy - 96) ** 2)) / 26.0, 0, 1) ** 1.3
         result.append(np.dstack([inner, alpha * 235.0]).astype(np.uint8))
+    return result
+
+
+PREP_COLORS = {  # (lush turf under grass and flowers, bare trampled soil under big objects): BGR
+    "field": ((26, 66, 38), (56, 84, 110)), "dirt": ((28, 50, 60), (40, 62, 84)), "desert": ((78, 118, 150), (96, 140, 176)),
+    "snow": ((200, 182, 165), (170, 160, 150)), "city": ((40, 72, 52), (88, 100, 110)),
+}
+
+
+def prep_sprites(tileset):
+    """Soft blobs that change the ground a little under decor: darker turf under grass and flowers, bare soil under bushes and rocks."""
+    rng = np.random.default_rng(31 + sum(map(ord, tileset)))
+    result = {}
+    for name, color, peak, radius in (("decor_lush", PREP_COLORS[tileset][0], 120.0, 46.0), ("decor_bare", PREP_COLORS[tileset][1], 150.0, 50.0)):
+        size = 128
+        yy, xx = np.mgrid[0:size, 0:size].astype(np.float32)
+        noise = cv2.resize(rng.random((5, 5)).astype(np.float32), (size, size), interpolation=cv2.INTER_CUBIC) - 0.5
+        fine = cv2.resize(rng.random((14, 14)).astype(np.float32), (size, size), interpolation=cv2.INTER_CUBIC) - 0.5
+        reach = radius + noise * 26.0 + fine * 8.0
+        alpha = np.clip((reach - np.sqrt((xx - 64) ** 2 + (yy - 64) ** 2)) / 30.0, 0, 1) ** 1.5 * peak
+        grain = 1.0 + fine * 0.5
+        rgb = np.clip(np.array(color, np.float32)[None, None, :] * grain[..., None], 0, 255)
+        result[name] = np.dstack([rgb, alpha]).astype(np.uint8)
     return result
 
 
@@ -121,7 +186,8 @@ def main():
                     names["common"].append(name)
                 else:
                     name = "decor_%s%02d" % (kind, index)
-                    save(sprite, name, os.path.join(ROOT, "art_hd", "tilesets", tileset), os.path.join(ROOT, "art", "tilesets", tileset), side)
+                    soil_kind = CLASSES[tileset][0].get(index, ("",))[0] if kind == "small" else ""
+                    save(sprite, name, os.path.join(ROOT, "art_hd", "tilesets", tileset), os.path.join(ROOT, "art", "tilesets", tileset), side, soil_kind == "grass")
                     names["sets"][tileset].append(name)
                 index += 1
     for tileset in SETS:
@@ -130,6 +196,12 @@ def main():
             sd = os.path.join(ROOT, "art", "tilesets", tileset)
             cv2.imwrite(os.path.join(hd, "decor_patch%02d.png" % index), sprite)
             cv2.imwrite(os.path.join(sd, "decor_patch%02d.png" % index), cv2.resize(sprite, (96, 96), interpolation=cv2.INTER_AREA))
+    for tileset in SETS:
+        for name, sprite in prep_sprites(tileset).items():
+            hd = os.path.join(ROOT, "art_hd", "tilesets", tileset)
+            sd = os.path.join(ROOT, "art", "tilesets", tileset)
+            cv2.imwrite(os.path.join(hd, name + ".png"), sprite)
+            cv2.imwrite(os.path.join(sd, name + ".png"), cv2.resize(sprite, (64, 64), interpolation=cv2.INTER_AREA))
     print("common:", len(names["common"]))
     for tileset in SETS:
         print(tileset, len(names["sets"][tileset]))
