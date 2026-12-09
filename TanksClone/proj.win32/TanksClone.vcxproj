@@ -261,7 +261,6 @@
     <ClCompile Include="..\Classes\scenes\UpgradesScene.cpp" />
     <ClCompile Include="..\Classes\scenes\WidgetEditorScene.cpp" />
     <ClCompile Include="..\Classes\services\AchievementManager.cpp" />
-    <ClCompile Include="..\Classes\services\AtlasResource.cpp" />
     <ClCompile Include="..\Classes\services\AudioManager.cpp" />
     <ClCompile Include="..\Classes\services\ConfigRefs.cpp" />
     <ClCompile Include="..\Classes\services\DepthLook.cpp" />
@@ -641,6 +640,7 @@
     <ClInclude Include="..\Classes\model\render\BulletTrail.h" />
     <ClInclude Include="..\Classes\model\render\DepthHeights.h" />
     <ClInclude Include="..\Classes\model\render\DepthLookSettings.h" />
+    <ClInclude Include="..\Classes\model\render\DisplayTypes.h" />
     <ClInclude Include="..\Classes\model\render\EffectStyle.h" />
     <ClInclude Include="..\Classes\model\render\Gradient.h" />
     <ClInclude Include="..\Classes\model\render\GraphicsQuality.h" />
@@ -660,7 +660,6 @@
     <ClInclude Include="..\Classes\model\render\ShadowShape.h" />
     <ClInclude Include="..\Classes\model\render\Shockwaves.h" />
     <ClInclude Include="..\Classes\model\render\TextSize.h" />
-    <ClInclude Include="..\Classes\model\render\DisplayTypes.h" />
     <ClInclude Include="..\Classes\model\render\ViewCamera.h" />
     <ClInclude Include="..\Classes\model\render\VisibilityMap.h" />
     <ClInclude Include="..\Classes\model\render\WidgetLayout.h" />
@@ -681,13 +680,14 @@
     <ClInclude Include="..\Classes\platform\AllocationCounter.h" />
     <ClInclude Include="..\Classes\platform\cocos\CocosAudioOutput.h" />
     <ClInclude Include="..\Classes\platform\cocos\CocosClockDriver.h" />
-    <ClInclude Include="..\Classes\platform\cocos\CocosFileSource.h" />
     <ClInclude Include="..\Classes\platform\cocos\CocosDisplay.h" />
+    <ClInclude Include="..\Classes\platform\cocos\CocosFileSource.h" />
     <ClInclude Include="..\Classes\platform\cocos\CocosFrameCapture.h" />
     <ClInclude Include="..\Classes\platform\cocos\CocosKeyboardInput.h" />
     <ClInclude Include="..\Classes\platform\cocos\CocosStorage.h" />
     <ClInclude Include="..\Classes\platform\cocos\LegacyProfile.h" />
     <ClInclude Include="..\Classes\platform\CrashReporter.h" />
+    <ClInclude Include="..\Classes\platform\DisplaySettings.h" />
     <ClInclude Include="..\Classes\platform\FfmpegFrameSink.h" />
     <ClInclude Include="..\Classes\platform\FileLogSink.h" />
     <ClInclude Include="..\Classes\platform\SplashWindow.h" />
@@ -695,8 +695,8 @@
     <ClInclude Include="..\Classes\platform\ZlibCompressor.h" />
     <ClInclude Include="..\Classes\ports\IAudioOutput.h" />
     <ClInclude Include="..\Classes\ports\ICompressor.h" />
-    <ClInclude Include="..\Classes\ports\IFileSource.h" />
     <ClInclude Include="..\Classes\ports\IDisplay.h" />
+    <ClInclude Include="..\Classes\ports\IFileSource.h" />
     <ClInclude Include="..\Classes\ports\IFrameSink.h" />
     <ClInclude Include="..\Classes\ports\IInputSource.h" />
     <ClInclude Include="..\Classes\ports\ILogSink.h" />
@@ -738,10 +738,8 @@
     <ClInclude Include="..\Classes\services\DepthLook.h" />
     <ClInclude Include="..\Classes\services\DevFiles.h" />
     <ClInclude Include="..\Classes\services\DifficultyManager.h" />
-    <ClInclude Include="..\Classes\platform\DisplaySettings.h" />
     <ClInclude Include="..\Classes\services\GlyphCoverage.h" />
     <ClInclude Include="..\Classes\services\GroundManager.h" />
-    <ClInclude Include="..\Classes\ui\HoverManager.h" />
     <ClInclude Include="..\Classes\services\InputManager.h" />
     <ClInclude Include="..\Classes\services\LevelLegendManager.h" />
     <ClInclude Include="..\Classes\services\MusicManager.h" />
@@ -752,7 +750,6 @@
     <ClInclude Include="..\Classes\services\ResourceManager.h" />
     <ClInclude Include="..\Classes\services\ResourceSet.h" />
     <ClInclude Include="..\Classes\services\SoundResource.h" />
-    <ClInclude Include="..\Classes\view\cocos\fx\SpriteLight.h" />
     <ClInclude Include="..\Classes\services\StringsManager.h" />
     <ClInclude Include="..\Classes\services\TankCondition.h" />
     <ClInclude Include="..\Classes\services\UiStyle.h" />
@@ -841,6 +838,7 @@
     <ClInclude Include="..\Classes\ui\ForestTileLayer.h" />
     <ClInclude Include="..\Classes\ui\GradientDraw.h" />
     <ClInclude Include="..\Classes\ui\GraphicsBenchmark.h" />
+    <ClInclude Include="..\Classes\ui\HoverManager.h" />
     <ClInclude Include="..\Classes\ui\Hud.h" />
     <ClInclude Include="..\Classes\ui\LayoutWidget.h" />
     <ClInclude Include="..\Classes\ui\MenuBuilder.h" />
@@ -864,6 +862,7 @@
     <ClInclude Include="..\Classes\view\cocos\fx\ParticleLayer.h" />
     <ClInclude Include="..\Classes\view\cocos\fx\ShadowLayer.h" />
     <ClInclude Include="..\Classes\view\cocos\fx\ShockwaveLayer.h" />
+    <ClInclude Include="..\Classes\view\cocos\fx\SpriteLight.h" />
     <ClInclude Include="..\Classes\view\cocos\fx\TankLook.h" />
     <ClInclude Include="..\Classes\view\cocos\fx\TankTilt.h" />
     <ClInclude Include="..\Classes\view\cocos\HeadlessVisuals.h" />
@@ -991,8 +990,9 @@
     <ClCompile Include="..\Classes\model\tilemerge\TileMergeBakerCached.cpp" />
     <ClCompile Include="..\Classes\model\tilemerge\TileMergeField.cpp" />
     <ClCompile Include="..\Classes\model\tilemerge\TileMergeSettings.cpp" />
-    <ClCompile Include="..\Classes\platform\cocos\CocosFileSource.cpp" />
+    <ClCompile Include="..\Classes\platform\cocos\CocosAtlasResource.cpp" />
     <ClCompile Include="..\Classes\platform\cocos\CocosDisplay.cpp" />
+    <ClCompile Include="..\Classes\platform\cocos\CocosFileSource.cpp" />
     <ClCompile Include="..\Classes\platform\ZlibCompressor.cpp" />
     <ClCompile Include="..\Classes\scenes\battle\AiDebugOverlay.cpp" />
     <ClCompile Include="..\Classes\scenes\battle\BattleDirector.cpp" />

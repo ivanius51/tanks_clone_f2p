@@ -258,9 +258,6 @@
     <ClCompile Include="..\Classes\services\AchievementManager.cpp">
       <Filter>Classes\services</Filter>
     </ClCompile>
-    <ClCompile Include="..\Classes\services\AtlasResource.cpp">
-      <Filter>Classes\services</Filter>
-    </ClCompile>
     <ClCompile Include="..\Classes\services\AudioManager.cpp">
       <Filter>Classes\services</Filter>
     </ClCompile>
@@ -2563,6 +2560,9 @@
     <ClCompile Include="..\Classes\platform\AllocationCounter.cpp">
       <Filter>Classes\platform</Filter>
     </ClCompile>
+    <ClCompile Include="..\Classes\platform\cocos\CocosAtlasResource.cpp">
+      <Filter>Classes\platform\cocos</Filter>
+    </ClCompile>
     <ClCompile Include="..\Classes\platform\cocos\CocosAudioOutput.cpp">
       <Filter>Classes\platform\cocos</Filter>
     </ClCompile>
@@ -2678,9 +2678,6 @@
       <Filter>Classes\services</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\services\ArtStyle.cpp">
-      <Filter>Classes\services</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\services\AtlasResource.cpp">
       <Filter>Classes\services</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\services\AudioManager.cpp">
