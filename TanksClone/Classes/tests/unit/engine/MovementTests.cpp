@@ -243,6 +243,18 @@ void AddMovementTests(TestSuite& InSuite)
 						InContext.Expect(Outcome.IsFinished() && !Outcome.WasWon() && Outcome.GetLoseReason() == "RESULT_BASE_LOST", "the level stays lost with its reason");
 						InContext.Expect(*Outcome.GetFinishedFlag(), "the shared flag follows"); });
 
+	InSuite.Add("LevelOutcome: the result becomes due once after its delay, or at once when skipped", [](TestContext& InContext)
+		{
+						model::LevelOutcome Outcome;
+						Outcome.Finish(true);
+						Outcome.StartResultTimer(1.0f);
+						InContext.Expect(!Outcome.UpdateResultTimer(0.4f) && Outcome.IsResultPending(), "not yet");
+						InContext.Expect(Outcome.UpdateResultTimer(0.7f) && !Outcome.IsResultPending(), "due after the delay");
+						InContext.Expect(!Outcome.UpdateResultTimer(5.0f), "due only once");
+						Outcome.StartResultTimer(10.0f);
+						InContext.Expect(Outcome.SkipResultTimer() && !Outcome.UpdateResultTimer(20.0f), "skipping takes it out of the timer");
+						InContext.Expect(!Outcome.SkipResultTimer(), "nothing left to skip"); });
+
 	InSuite.Add("Movement: a frozen tank (the garage preview) ignores move orders and stands still", [](TestContext& InContext)
 		{
 						Vehicle* CurrentTank = CreateTankAt(InContext, PlayerTankPath(), cocos2d::Vec2(TileSize * 4.5f, TileSize * 4.5f));

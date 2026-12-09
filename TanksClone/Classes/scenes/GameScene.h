@@ -129,6 +129,8 @@ private:
 	void CullObjects(const model::RectF& InView);
 
 	void SkipResultDelay();
+	/** Counts the delay before the result screen; shows it when due. */
+	void TickResult(float InDelta);
 	void SetUpEnemy(Vehicle& InEnemy, bool bInCountsForWin);
 	void OnPlayerKilled();
 	void UpdateCamera(float InDelta);
