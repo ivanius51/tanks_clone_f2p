@@ -21,6 +21,7 @@ DENSITY = {  # ground clusters per open cell, wall feet chance, big per open cel
 }
 # small kind -> (size in tiles, weight, upright, also at wall feet)
 SMALL = {
+    "flatgrass": (0.32, 8, False, False),  # rosettes seen from above: lie on the ground like a decal, turned freely
     "leaf": (0.15, 1, False, False), "twig": (0.20, 1, False, False), "nut": (0.10, 1, False, False), "shroom": (0.13, 1, True, False),
     "grass": (0.30, 26, True, True), "flower": (0.11, 4, True, True), "stone": (0.12, 5, False, False), "mud": (0.45, 0, False, False),
     "decal": (0.42, 0, False, False), "cone": (0.14, 1, False, False), "bone": (0.18, 1, False, False), "cactus": (0.30, 2, True, False),
@@ -40,6 +41,7 @@ BIG_SIZE = 1.4
 SMALL_SCALE = 0.45  # sizes in the tables are for the tile-baked look; the world sprites are drawn larger
 
 
+FLAT_GRASS = {("field", 14): "flatgrass", ("city", 12): "flatgrass", ("city", 11): "flatgrass"}
 UNDER = {"field": "field/decor_small00"}  # grass a flower head grows from
 
 
@@ -66,7 +68,7 @@ def build(tileset):
     for index in range(20):
         if (tileset, "small", index) in COMMON or index not in table:
             continue
-        kind = table[index][0]
+        kind = FLAT_GRASS.get((tileset, index), table[index][0])
         size, weight, upright, feet = SMALL[kind]
         frame = "%s/decor_small%02d" % (tileset, index)
         under = UNDER.get(tileset) if kind == "flower" else None
