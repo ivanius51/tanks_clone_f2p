@@ -153,6 +153,12 @@ def render_scene(tileset, frame, size, params, zoom=1, with_wall=True, squash=SQ
     result = np.clip(canvas, 0, 255).astype(np.uint8)
     if overlay:
         draw_overlay(result, small, sprite_left, sprite_bottom)
+        contours, _ = cv2.findContours((shadow[..., 3] > 70).astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+        cv2.drawContours(result, contours, -1, (180, 90, 255), 1, offset=(sx, sprite_bottom - (shadow.shape[0] - int(round(h * sp.PAD_BOTTOM * scale * squash)))))
+        az = np.radians(params["azimuth"])
+        start = (sprite_left + small.shape[1] // 2, sprite_bottom - small.shape[0] // 2)
+        end = (int(start[0] + np.cos(az) * 60 * zoom), int(start[1] - np.sin(az) * np.sin(np.radians(params["tilt"])) * 60 * zoom))
+        cv2.arrowedLine(result, start, end, (255, 255, 255), 2, tipLength=0.3)
     return result
 
 

@@ -19,13 +19,13 @@ PAD_BOTTOM = 0.25  # extra height below (the base row sits here), share of the s
 
 DEFAULTS = {
     "profile": "dome",      # dome | cylinder | low | tuft
-    "height": 1.7,          # peak height, share of the half thickness of the object (a hemisphere = 1)
-    "azimuth": -30.0,       # degrees, 0 = light shines to the right on screen; negative = shadow falls toward the viewer (down on screen)
+    "height": 2.0,          # peak height, share of the half thickness of the object (a hemisphere = 1)
+    "azimuth": -58.0,       # degrees, 0 = light shines to the right on screen; negative = shadow falls toward the viewer (down on screen)
     "elevation": 66.0,      # degrees above the ground
     "tilt": 39.0,           # camera tilt of the game
     "blur": 0.012,          # share of the sprite width
-    "cast": 0.5,            # cast shadow opacity
-    "ao": 0.35,             # contact occlusion strength
+    "cast": 0.55,           # cast shadow opacity
+    "ao": 0.45,             # contact occlusion strength
     "ao_radius": 0.03,      # share of the sprite width
     "ao_height": 0.18,      # pixels lower than this share of the peak height are occluded
     "sink": 0.0,            # share of the sprite height the object sinks into the ground
@@ -82,7 +82,9 @@ def height_map(alpha, params):
     if kind == "box":
         return np.where(mask > 0, scale, 0.0).astype(np.float32)
     if kind == "low":
-        return scale * 0.35 * np.minimum(unit * 4.0, 1.0)
+        # a pile of twigs is thin everywhere: its height comes from how dense it is (blurred coverage), highest in the core bundle
+        density = cv2.GaussianBlur(mask.astype(np.float32), (0, 0), max(2.0, width * 0.06))
+        return scale * 0.5 * np.clip(density / max(density.max(), 1e-3), 0, 1) ** 1.5 * (mask > 0)
     if kind == "tuft":
         return scale * unit ** 0.6
     return scale * np.sqrt(1.0 - (1.0 - unit) ** 2)
@@ -106,6 +108,7 @@ def bake(rgba, overrides=None):
     sink = params["sink"] * h
     foot_x = xs + 0.0
     foot_y = ys + hs * math.cos(tilt) + sink
+    foot_y = np.minimum(foot_y, column_base((alpha > 96).astype(np.uint8))[ys, xs] + 2 + sink)  # a footprint never lies below the lowest opaque pixel of its column
     if params["profile"] == "billboard":
         foot_y = column_base((alpha > 96).astype(np.uint8))[ys, xs] + sink  # every column stands on its own lowest opaque pixel
     shadow_x = foot_x + hs * reach * math.cos(azimuth)
@@ -119,13 +122,17 @@ def bake(rgba, overrides=None):
         np.maximum.at(cast, (iy[keep] + dy, ix[keep] + dx), 1.0)
     cast = cv2.morphologyEx(cast, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5)))
     # the ground right under the object: footprints of the low pixels, blurred
-    low = hs <= params["ao_height"] * max(height.max(), 1.0)
+    low = hs <= (params["ao_height"] if params["profile"] != "low" else 1.0) * max(height.max(), 1.0)
     contact = np.zeros_like(cast)
     fx = np.rint(foot_x[low]).astype(int) + offset_x
     fy = np.rint(foot_y[low]).astype(int) + offset_y
     ok = (fx >= 0) & (fx < out_w) & (fy >= 0) & (fy < out_h)
     contact[fy[ok], fx[ok]] = 1.0
     contact = cv2.dilate(contact, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3)))
+    if params["profile"] == "low":
+        # an airy pile: a wide soft bed over the whole hull of its low pixels, so the gaps between twigs lie on darkened ground
+        size = int(w * 0.14) | 1
+        contact = cv2.morphologyEx(contact, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (size, size)))
     radius = max(1.0, params["ao_radius"] * w)
     contact = np.clip(cv2.GaussianBlur(contact, (0, 0), radius) * 2.2, 0, 1)
     sigma = max(0.8, params["blur"] * w)
