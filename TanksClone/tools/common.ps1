@@ -54,8 +54,12 @@ function Find-MSBuild {
 	throw 'MSBuild was not found: install Visual Studio 2022 (Desktop C++) or open a Developer PowerShell'
 }
 
+# Stops only the game built in this checkout: other worktrees and sessions may be running theirs.
 function Stop-Game {
-	Get-Process TanksClone -ErrorAction SilentlyContinue | Stop-Process -Force
+	$ownRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
+	Get-Process TanksClone -ErrorAction SilentlyContinue |
+		Where-Object { $_.Path -and $_.Path.StartsWith($ownRoot, [System.StringComparison]::OrdinalIgnoreCase) } |
+		Stop-Process -Force
 }
 
 # The root of the git repository (the folder above TanksClone).

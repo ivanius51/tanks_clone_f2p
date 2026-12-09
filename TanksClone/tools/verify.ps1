@@ -18,7 +18,12 @@ Push-Location $ProjectDir
 try
 {
     # 1. Stop running game instance so linker isn't locked
-    Get-Process -Name "TanksClone" -ErrorAction SilentlyContinue | Stop-Process -Force
+    # Only this checkout's own game: other worktrees and sessions run theirs at the same time, and killing them by
+    # name ended their test runs with exit -1 (it looked like a crash) and closed the game the user was playing.
+    $ownRoot = (Resolve-Path $ProjectDir).Path
+    Get-Process -Name "TanksClone" -ErrorAction SilentlyContinue |
+        Where-Object { $_.Path -and $_.Path.StartsWith($ownRoot, [System.StringComparison]::OrdinalIgnoreCase) } |
+        Stop-Process -Force
 
     # Native commands write progress/warnings to stderr; check $LASTEXITCODE instead of terminating on stderr
     $ErrorActionPreference = "Continue"
