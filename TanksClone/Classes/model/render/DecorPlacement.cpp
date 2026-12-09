@@ -38,12 +38,12 @@ namespace
 	};
 
 	/** Picks an item of the group by weight; -1 when the group has none. */
-	int PickItem(const TArray<DecorItemDef>& InItems, const DecorGroup InGroup, FDecorRandom& InRandom)
+	int PickItem(const TArray<DecorItemDef>& InItems, const DecorGroup InGroup, FDecorRandom& InRandom, const bool bInAnchor = false)
 	{
 		float Total = 0.0f;
 		for (const DecorItemDef& Item : InItems)
 		{
-			Total += Item.Group == InGroup ? std::max(0.0f, Item.Weight) : 0.0f;
+			Total += Item.Group == InGroup && !(bInAnchor && Item.bCompanion) ? std::max(0.0f, Item.Weight) : 0.0f;
 		}
 		if (Total <= 0.0f)
 		{
@@ -52,7 +52,7 @@ namespace
 		float Roll = InRandom.Unit() * Total;
 		for (std::size_t Index = 0; Index < InItems.Size(); ++Index)
 		{
-			if (InItems[Index].Group != InGroup)
+			if (InItems[Index].Group != InGroup || (bInAnchor && InItems[Index].bCompanion))
 			{
 				continue;
 			}
@@ -116,13 +116,25 @@ bool DecorSettings::Load(const IConfigNode& InNode, const std::string& InTileset
 				continue;
 			}
 			Node->TryRead("group", Group);
-			Item.Group = Group == "feet" ? DecorGroup::Feet : Group == "big" ? DecorGroup::Big : Group == "patch" ? DecorGroup::Patch : DecorGroup::Ground;
+			Item.Group = Group == "feet" ? DecorGroup::Feet : Group == "big" ? DecorGroup::Big : Group == "patch" ? DecorGroup::Patch : Group == "prep" ? DecorGroup::Prep : DecorGroup::Ground;
 			Node->TryRead("weight", Item.Weight);
 			Node->TryRead("size", Item.SizeTiles);
 			Node->TryRead("upright", Item.bUpright);
 			Node->TryRead("tinted", Item.bTinted);
 			Node->TryRead("under", Item.Under);
+			Node->TryRead("prep", Item.Prep);
+			Node->TryRead("companion", Item.bCompanion);
 			Items.PushBack(std::move(Item));
+		}
+	}
+	for (DecorItemDef& Item : Items)
+	{
+		for (std::size_t Index = 0; Index < Items.Size() && !Item.Prep.empty(); ++Index)
+		{
+			if (Items[Index].Group == DecorGroup::Prep && Items[Index].Frame == Item.Prep)
+			{
+				Item.PrepItem = static_cast<int>(Index);
+			}
 		}
 	}
 	return !Items.IsEmpty();
@@ -179,9 +191,10 @@ TArray<DecorSprite> DecorPlacement::Place(const int InColumns, const int InRows,
 			if (Random.Unit() < InSettings.GetGroundPerCell())
 			{
 				// A group: an anchor and a few companions close by, so the objects stand in places and are not sprinkled evenly.
-				const int Anchor = PickItem(Items, DecorGroup::Ground, Random);
+				const int Anchor = PickItem(Items, DecorGroup::Ground, Random, true);
 				if (Anchor >= 0)
 				{
+					int PrepItem = Items[static_cast<std::size_t>(Anchor)].PrepItem;
 					const float CenterColumn = static_cast<float>(Column) + Random.Range(0.15f, 0.85f);
 					const float CenterRow = static_cast<float>(Row) + Random.Range(0.25f, 0.95f);
 					Sprites.PushBack(MakeSprite(Items, Anchor, CenterColumn, CenterRow, Random));
@@ -192,7 +205,15 @@ TArray<DecorSprite> DecorPlacement::Place(const int InColumns, const int InRows,
 						if (Item >= 0)
 						{
 							Sprites.PushBack(MakeSprite(Items, Item, CenterColumn + Random.Range(-PlaceJitter, PlaceJitter), CenterRow + Random.Range(-PlaceJitter, PlaceJitter), Random));
+							PrepItem = PrepItem >= 0 ? PrepItem : Items[static_cast<std::size_t>(Item)].PrepItem;
 						}
+					}
+					if (PrepItem >= 0)
+					{
+						// the ground under the cluster is a little changed: darker turf under grass and flowers
+						DecorSprite Prepared = MakeSprite(Items, PrepItem, CenterColumn, CenterRow, Random);
+						Prepared.Scale = Random.Range(0.85f, 1.25f);
+						Sprites.PushBack(Prepared);
 					}
 				}
 			}
@@ -224,11 +245,42 @@ TArray<DecorSprite> DecorPlacement::Place(const int InColumns, const int InRows,
 				if (Item >= 0)
 				{
 					BigTaken[static_cast<std::size_t>(Row) * static_cast<std::size_t>(InColumns) + static_cast<std::size_t>(Column)] = 1;
-					Sprites.PushBack(MakeSprite(Items, Item, static_cast<float>(Column) + 0.5f, static_cast<float>(Row) + 0.8f, Random));
+					const DecorItemDef& Def = Items[static_cast<std::size_t>(Item)];
+					const float BaseRow = static_cast<float>(Row) + (Def.bUpright ? 0.8f : 0.55f);
+					if (Def.PrepItem >= 0)
+					{
+						// bare, trampled soil under a bush or a rock
+						DecorSprite Prepared = MakeSprite(Items, Def.PrepItem, static_cast<float>(Column) + 0.5f, static_cast<float>(Row) + 0.6f, Random);
+						Prepared.Scale = Random.Range(0.9f, 1.2f);
+						Sprites.PushBack(Prepared);
+					}
+					Sprites.PushBack(MakeSprite(Items, Item, static_cast<float>(Column) + 0.5f, BaseRow, Random));
 				}
 			}
 		}
 	}
-	return Sprites;
+	// Big objects stand on their own: nothing small lies on or right next to them (their prepared soil stays).
+	TArray<DecorSprite> Result;
+	for (const DecorSprite& Sprite : Sprites)
+	{
+		bool bNearBig = false;
+		const DecorGroup Group = Items[static_cast<std::size_t>(Sprite.Item)].Group;
+		if (Group == DecorGroup::Ground || Group == DecorGroup::Feet)
+		{
+			for (const DecorSprite& Other : Sprites)
+			{
+				if (Items[static_cast<std::size_t>(Other.Item)].Group == DecorGroup::Big && std::abs(Other.Column - Sprite.Column) < 1.3f && std::abs(Other.Row - Sprite.Row) < 1.3f)
+				{
+					bNearBig = true;
+					break;
+				}
+			}
+		}
+		if (!bNearBig)
+		{
+			Result.PushBack(Sprite);
+		}
+	}
+	return Result;
 }
 } // namespace game::model

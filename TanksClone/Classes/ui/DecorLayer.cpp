@@ -40,7 +40,7 @@ void DecorLayer::Build(const model::DecorSettings& InSettings, const TArray<mode
 			continue;
 		}
 		const float Scale = Item.SizeTiles * Placed.Scale * TileSize / Sprite->getContentSize().width;
-		const bool bStanding = Item.bUpright || Item.Group != model::DecorGroup::Ground;
+		const bool bStanding = Item.bUpright;
 		const float Y = (static_cast<float>(InRows) - Placed.Row) * TileSize;
 		const cocos2d::Vec2 Anchor(0.5f, bStanding ? StandingAnchorY : 0.5f);
 		const cocos2d::Vec2 Position(Placed.Column * TileSize, Y);
@@ -60,7 +60,8 @@ void DecorLayer::Build(const model::DecorSettings& InSettings, const TArray<mode
 				addChild(Base, -static_cast<int>(Y) * 2 - 1);
 			}
 		}
-		if (Item.Group != model::DecorGroup::Patch)
+		const bool bDecal = Item.Group == model::DecorGroup::Patch || Item.Group == model::DecorGroup::Prep;
+		if (!bDecal)
 		{
 			// The contact shadow is its own sprite: it works the same on snow and on dark soil.
 			if (cocos2d::Sprite* const Shadow = cocos2d::Sprite::createWithSpriteFrameName(Item.Frame))
@@ -88,15 +89,15 @@ void DecorLayer::Build(const model::DecorSettings& InSettings, const TArray<mode
 				addChild(Shadow, -static_cast<int>(Y) * 2 - 1);
 			}
 		}
-		if (Item.Group == model::DecorGroup::Patch)
+		if (bDecal)
 		{
-			// a decal: no shadow, soft, below every other decor sprite
-			Sprite->setOpacity(PatchOpacity);
+			// a decal: no shadow, soft, below every other decor sprite (the prepared ground above the big patches)
+			Sprite->setOpacity(Item.Group == model::DecorGroup::Prep ? 255 : PatchOpacity);
 			Sprite->setAnchorPoint(cocos2d::Vec2(0.5f, 0.5f));
 			Sprite->setScale(Placed.bFlip ? -Scale : Scale, Scale);
 			Sprite->setRotation(Placed.Rotation);
 			Sprite->setPosition(Position);
-			addChild(Sprite, -1000000);
+			addChild(Sprite, Item.Group == model::DecorGroup::Prep ? -999000 : -1000000);
 			continue;
 		}
 		Sprite->setAnchorPoint(Anchor);

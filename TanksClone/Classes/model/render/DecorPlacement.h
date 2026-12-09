@@ -14,7 +14,8 @@ enum class DecorGroup
 	Ground,
 	Feet,
 	Big,
-	Patch // a big soft decal (dirt, trampled grass) laid across tile borders
+	Patch, // a big soft decal (dirt, trampled grass) laid across tile borders
+	Prep   // soft ground prepared under a cluster or a big object (darker lush turf, bare soil); never picked on its own
 };
 
 /** One kind of decor sprite: the frame, how often it is picked, how wide it is drawn and how it may be turned. */
@@ -25,6 +26,9 @@ struct DecorItemDef
 	float Weight = 1.0f;
 	float SizeTiles = 0.3f;
 	bool bUpright = false; // stands (mushrooms, grass): mirrored and slightly leaned, never turned over
+	std::string Prep;      // frame of the Prep item laid under the group this item belongs to
+	int PrepItem = -1;     // index of that Prep item (resolved on load)
+	bool bCompanion = false; // only stands next to other objects (flowers), never as the anchor of a group
 	std::string Under;     // a frame drawn first at the same spot (the grass a flower head grows from)
 	bool bTinted = true;   // takes the tileset tint (the neutral sprites of the shared atlas)
 };
