@@ -517,6 +517,41 @@ namespace tests
 				}
 				return;
 			}
+			if (InPart == "floors")
+			{
+				// One map per tileset with a lake, a mud patch, a road crossing and a forest patch: the floor materials and their blended edges.
+				for (const char* const Tileset : { "field", "dirt", "desert", "snow", "city" })
+				{
+					GShow.Shots.PushBack({ [Tileset]()
+						{
+							LevelData CurrentLevel = BuiltinLevel(7);
+							CurrentLevel.Tileset = Tileset;
+							if (GShow.SizeWidth > 0)
+							{
+								SetVirtualFrame(GShow.SizeWidth, GShow.SizeHeight);
+							}
+							const int RowCount = CurrentLevel.GetRowCount();
+							const int ColumnCount = CurrentLevel.GetColumnCount();
+							CurrentLevel.Ground.Clear();
+							for (int Row = 0; Row < RowCount; ++Row)
+							{
+								std::string Line(static_cast<size_t>(ColumnCount), '.');
+								for (int Column = 0; Column < ColumnCount; ++Column)
+								{
+									const bool bLake = Row >= 1 && Row <= RowCount / 3 && Column >= 1 && Column <= ColumnCount / 3;
+									const bool bMud = Row >= 1 && Row <= RowCount / 3 && Column >= ColumnCount * 2 / 3 && Column < ColumnCount - 1;
+									const bool bRoad = Row == RowCount / 2 || Column == ColumnCount / 2;
+									const bool bForest = Row >= RowCount * 2 / 3 && Row < RowCount - 1 && Column >= 1 && Column <= ColumnCount / 3;
+									Line[static_cast<size_t>(Column)] = bRoad ? '=' : bLake ? 'w' : bMud ? '~' : bForest ? 'f' : '.';
+								}
+								CurrentLevel.Ground.PushBack(Line);
+							}
+							cocos2d::Director::getInstance()->replaceScene(view::cocos::GameScene::CreateForTest(CurrentLevel, false));
+						},
+						3.0f, cocos2d::StringUtils::format("floors_%s.png", Tileset), GShow.SizeWidth, GShow.SizeHeight });
+				}
+				return;
+			}
 			if (InPart == "weather")
 			{
 				// One map under the weather of every tileset, then the blasts and wall breaks next to each other.

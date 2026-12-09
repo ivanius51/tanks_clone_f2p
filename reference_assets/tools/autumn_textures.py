@@ -109,7 +109,10 @@ FINE_ROADS = ("field", "city")  # detail that is already small enough in the sou
 DARK_ROADS = ("city",)  # asphalt needs no toning down
 
 
-WATER_LOOK = {"city": ((0.92, 1.1, 1.22), 1.5)}  # colour gain, ripple contrast: grey water would read as asphalt
+WATER_LOOK = {"city": ((0.92, 1.1, 1.22), 1.5), "dirt": ((1.0, 1.5, 1.8), 1.8)}  # colour gain, ripple contrast: grey water would read as asphalt
+
+
+MUD_LOOK = {"dirt": (0.72, 1.4)}  # (gain, detail contrast): the mud must read darker and wetter than the dry soil around it
 
 
 def ground_art(tileset, kind):
@@ -129,6 +132,9 @@ def ground_art(tileset, kind):
             a = a * 0.78
     else:
         a = (a * 0.8 + a.mean(axis=2, keepdims=True) * 0.2) * 0.92
+        if tileset in MUD_LOOK:
+            gain, detail = MUD_LOOK[tileset]
+            a = np.clip(ndi.gaussian_filter(a, (45, 45, 0), mode="reflect") * gain + (a - ndi.gaussian_filter(a, (45, 45, 0), mode="reflect")) * detail, 0, 255)
         if tileset == "snow":  # its white patches repeat too visibly: pull the highlights towards the mud
             lum = a.mean(axis=2, keepdims=True)
             a = a * np.minimum(1.0, (np.median(lum) + np.maximum(lum - np.median(lum), 0) * 0.45) / np.maximum(lum, 1))

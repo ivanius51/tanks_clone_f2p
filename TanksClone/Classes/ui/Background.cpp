@@ -54,6 +54,42 @@ namespace
 		return Read;
 	}
 
+	/** The highest variant that may be turned and mirrored per tile ("rotating_variants" per tileset; 0 = never): the clear tiles, whose light is even. */
+	int RotatingVariants(const std::string& InTileset)
+	{
+		const model::IConfigNode& Config = GameContext::Get<ConfigReader>().GetConfig(BackgroundConfig());
+		const model::IConfigNode* const PerTileset = Config.FindChild("rotating_variants");
+		int Count = 0;
+		if (PerTileset)
+		{
+			PerTileset->TryRead(InTileset, Count);
+		}
+		return Count;
+	}
+
+	/** Grid of the variants already placed, to keep the same tile (an object, a place) from repeating close by. */
+	struct FPlacedGround
+	{
+		int Width = 0;
+		TArray<int> Variants;
+
+		bool IsNear(const int InRow, const int InColumn, const int InVariant, const int Radius) const
+		{
+			const int Height = Width > 0 ? static_cast<int>(Variants.Size()) / Width : 0;
+			for (int Row = std::max(0, InRow - Radius); Row <= std::min(Height - 1, InRow + Radius); ++Row)
+			{
+				for (int Column = std::max(0, InColumn - Radius); Column <= std::min(Width - 1, InColumn + Radius); ++Column)
+				{
+					if (Variants[Row * Width + Column] == InVariant)
+					{
+						return true;
+					}
+				}
+			}
+			return false;
+		}
+	};
+
 	int PickGroundVariant(std::mt19937& InRandom, const TArray<int>& Weights)
 	{
 		int Roll = static_cast<int>(InRandom() % static_cast<unsigned>(std::max(1, std::accumulate(Weights.begin(), Weights.end(), 0))));
@@ -70,12 +106,30 @@ namespace
 		return 1;
 	}
 
-	cocos2d::Node* CreateGroundTile(const std::string& InTileset, const int InRow, const int InColumn, const int InSubdivision, const int InSubRow, const int InSubColumn, std::mt19937& InRandom, const TArray<int>& InWeights, const model::GroundEntry* const InGround, const bool bInMergedFloor, const std::string_view InCovered)
+	cocos2d::Node* CreateGroundTile(const std::string& InTileset, const int InRow, const int InColumn, const int InSubdivision, const int InSubRow, const int InSubColumn, std::mt19937& InRandom, const TArray<int>& InWeights, FPlacedGround& InPlaced, const int InRotating, const model::GroundEntry* const InGround, const bool bInMergedFloor, const std::string_view InCovered)
 	{
 		const bool bIsMerged = InGround && !InGround->Merge.empty() && (bInMergedFloor || InCovered.find(InGround->Merge) != std::string_view::npos);
 		const bool bHasFloorFrame = InGround && !InGround->Frame.empty() && !bIsMerged;
+		int GroundVariant = 0;
+		if (!bHasFloorFrame)
+		{
+			const int GridRow = InRow * InSubdivision + InSubRow;
+			const int GridColumn = InColumn * InSubdivision + InSubColumn;
+			constexpr int Attempts = 8;
+			for (int Attempt = 0; Attempt < Attempts; ++Attempt)
+			{
+				GroundVariant = PickGroundVariant(InRandom, InWeights);
+				// Common tiles only avoid their direct neighbours; rare ones (objects, places) keep a few tiles apart.
+				const bool bRare = GroundVariant <= static_cast<int>(InWeights.Size()) && InWeights[GroundVariant - 1] < 3;
+				if (!InPlaced.IsNear(GridRow, GridColumn, GroundVariant, bRare ? 3 : 1))
+				{
+					break;
+				}
+			}
+			InPlaced.Variants[GridRow * InPlaced.Width + GridColumn] = GroundVariant;
+		}
 		const std::string CurrentFrame = bHasFloorFrame ? InGround->Frame + "_" + std::to_string(1 + static_cast<int>(InRandom() % FloorVariants))
-														: "ground_" + std::to_string(PickGroundVariant(InRandom, InWeights));
+														: "ground_" + std::to_string(GroundVariant);
 		auto CurrentSprite = widgets::CreateFrameSprite(ResourceManifest::GetTilesetFrame(InTileset, CurrentFrame));
 		if (!CurrentSprite)
 		{
@@ -83,6 +137,11 @@ namespace
 			Plain->drawSolidRect(cocos2d::Vec2::ZERO, cocos2d::Vec2(TileSize, TileSize), (InRow + InColumn) % 2 ? FloorA : FloorB);
 			Plain->setPosition(InColumn * TileSize, InRow * TileSize);
 			return Plain;
+		}
+		if (GroundVariant > 0 && GroundVariant <= InRotating)
+		{
+			CurrentSprite->setRotation(90.0f * static_cast<float>(InRandom() % 4));
+			CurrentSprite->setFlippedX((InRandom() & 1u) != 0);
 		}
 		CurrentSprite->setScale((TileSize / InSubdivision) / CurrentSprite->getContentSize().width);
 		if (InGround && !bHasFloorFrame && !bIsMerged)
@@ -101,6 +160,10 @@ cocos2d::Node* CreateBackground(const unsigned InSeed, const std::string& InTile
 	std::mt19937 Random(InSeed);
 	const TArray<int> Weights = GroundVariantWeights(InTileset);
 	const int Subdivision = GameContext::Get<DepthLook>().GetSettings().GetGroundSubdivision();
+	const int Rotating = RotatingVariants(InTileset);
+	FPlacedGround Placed;
+	Placed.Width = InColumns * Subdivision;
+	Placed.Variants.Resize(static_cast<size_t>(Placed.Width) * static_cast<size_t>(InRows * Subdivision), 0);
 
 	for (int Row = 0; Row < InRows; ++Row)
 	{
@@ -116,7 +179,7 @@ cocos2d::Node* CreateBackground(const unsigned InSeed, const std::string& InTile
 			{
 				for (int SubColumn = 0; SubColumn < Subdivision; ++SubColumn)
 				{
-					CurrentRoot->addChild(CreateGroundTile(InTileset, Row, Column, Subdivision, SubRow, SubColumn, Random, Weights, Ground, bInMergedFloor, InCovered));
+					CurrentRoot->addChild(CreateGroundTile(InTileset, Row, Column, Subdivision, SubRow, SubColumn, Random, Weights, Placed, Rotating, Ground, bInMergedFloor, InCovered));
 				}
 			}
 		}

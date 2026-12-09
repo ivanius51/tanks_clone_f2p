@@ -1,0 +1,461 @@
+[
+ {
+  "frame": "ground_1",
+  "kind": "clear",
+  "objects": []
+ },
+ {
+  "frame": "ground_2",
+  "kind": "clear",
+  "objects": []
+ },
+ {
+  "frame": "ground_3",
+  "kind": "clear",
+  "objects": []
+ },
+ {
+  "frame": "ground_4",
+  "kind": "clear",
+  "objects": []
+ },
+ {
+  "frame": "ground_5",
+  "kind": "clear",
+  "objects": []
+ },
+ {
+  "frame": "ground_6",
+  "kind": "clear",
+  "objects": []
+ },
+ {
+  "frame": "ground_7",
+  "kind": "clear",
+  "objects": []
+ },
+ {
+  "frame": "ground_8",
+  "kind": "clear",
+  "objects": []
+ },
+ {
+  "frame": "ground_9",
+  "kind": "clear",
+  "objects": []
+ },
+ {
+  "frame": "ground_10",
+  "kind": "clear",
+  "objects": []
+ },
+ {
+  "frame": "ground_11",
+  "kind": "clear",
+  "objects": []
+ },
+ {
+  "frame": "ground_12",
+  "kind": "clear",
+  "objects": []
+ },
+ {
+  "frame": "ground_13",
+  "kind": "clear",
+  "objects": []
+ },
+ {
+  "frame": "ground_14",
+  "kind": "clear",
+  "objects": []
+ },
+ {
+  "frame": "ground_15",
+  "kind": "clear",
+  "objects": []
+ },
+ {
+  "frame": "ground_16",
+  "kind": "clear",
+  "objects": []
+ },
+ {
+  "frame": "ground_17",
+  "kind": "random",
+  "objects": [
+   [
+    15,
+    23,
+    13,
+    19,
+    0
+   ],
+   [
+    24,
+    25,
+    15,
+    13,
+    1
+   ]
+  ]
+ },
+ {
+  "frame": "ground_18",
+  "kind": "random",
+  "objects": [
+   [
+    40,
+    16,
+    15,
+    15,
+    0
+   ],
+   [
+    25,
+    18,
+    14,
+    12,
+    1
+   ]
+  ]
+ },
+ {
+  "frame": "ground_19",
+  "kind": "random",
+  "objects": [
+   [
+    41,
+    23,
+    13,
+    13,
+    0
+   ],
+   [
+    21,
+    10,
+    12,
+    12,
+    1
+   ]
+  ]
+ },
+ {
+  "frame": "ground_20",
+  "kind": "random",
+  "objects": [
+   [
+    20,
+    38,
+    13,
+    12,
+    0
+   ]
+  ]
+ },
+ {
+  "frame": "ground_21",
+  "kind": "random",
+  "objects": [
+   [
+    24,
+    37,
+    18,
+    12,
+    0
+   ]
+  ]
+ },
+ {
+  "frame": "ground_22",
+  "kind": "random",
+  "objects": [
+   [
+    20,
+    14,
+    13,
+    13,
+    0
+   ],
+   [
+    39,
+    39,
+    12,
+    11,
+    1
+   ]
+  ]
+ },
+ {
+  "frame": "ground_23",
+  "kind": "random",
+  "objects": [
+   [
+    30,
+    18,
+    15,
+    11,
+    0
+   ],
+   [
+    22,
+    16,
+    16,
+    11,
+    1
+   ]
+  ]
+ },
+ {
+  "frame": "ground_24",
+  "kind": "random",
+  "objects": [
+   [
+    9,
+    26,
+    12,
+    11,
+    0
+   ]
+  ]
+ },
+ {
+  "frame": "ground_25",
+  "kind": "place",
+  "objects": [
+   [
+    19,
+    25,
+    10,
+    13,
+    6
+   ],
+   [
+    13,
+    18,
+    13,
+    12,
+    9
+   ],
+   [
+    21,
+    17,
+    12,
+    14,
+    8
+   ]
+  ]
+ },
+ {
+  "frame": "ground_26",
+  "kind": "place",
+  "objects": [
+   [
+    24,
+    30,
+    12,
+    12,
+    0
+   ],
+   [
+    33,
+    28,
+    11,
+    17,
+    1
+   ],
+   [
+    16,
+    21,
+    16,
+    16,
+    11
+   ]
+  ]
+ },
+ {
+  "frame": "ground_27",
+  "kind": "place",
+  "objects": [
+   [
+    24,
+    33,
+    13,
+    10,
+    12
+   ],
+   [
+    12,
+    29,
+    21,
+    12,
+    5
+   ],
+   [
+    23,
+    39,
+    12,
+    12,
+    16
+   ]
+  ]
+ },
+ {
+  "frame": "ground_28",
+  "kind": "place",
+  "objects": [
+   [
+    30,
+    29,
+    10,
+    14,
+    13
+   ],
+   [
+    18,
+    34,
+    14,
+    9,
+    19
+   ],
+   [
+    23,
+    36,
+    11,
+    12,
+    2
+   ]
+  ]
+ },
+ {
+  "frame": "ground_29",
+  "kind": "place",
+  "objects": [
+   [
+    22,
+    24,
+    11,
+    13,
+    7
+   ],
+   [
+    30,
+    23,
+    14,
+    10,
+    17
+   ],
+   [
+    9,
+    16,
+    17,
+    15,
+    4
+   ]
+  ]
+ },
+ {
+  "frame": "ground_30",
+  "kind": "place",
+  "objects": [
+   [
+    19,
+    21,
+    13,
+    9,
+    15
+   ],
+   [
+    21,
+    10,
+    11,
+    12,
+    10
+   ],
+   [
+    26,
+    28,
+    12,
+    12,
+    3
+   ]
+  ]
+ },
+ {
+  "frame": "ground_31",
+  "kind": "place",
+  "objects": [
+   [
+    31,
+    30,
+    13,
+    13,
+    14
+   ],
+   [
+    31,
+    39,
+    14,
+    16,
+    18
+   ],
+   [
+    24,
+    22,
+    11,
+    13,
+    8
+   ]
+  ]
+ },
+ {
+  "frame": "ground_32",
+  "kind": "place",
+  "objects": [
+   [
+    23,
+    28,
+    15,
+    14,
+    0
+   ],
+   [
+    19,
+    36,
+    8,
+    13,
+    17
+   ],
+   [
+    17,
+    28,
+    11,
+    12,
+    9
+   ]
+  ]
+ },
+ {
+  "frame": "ground_33",
+  "kind": "patch",
+  "objects": [],
+  "source": "dirt_ground"
+ },
+ {
+  "frame": "ground_34",
+  "kind": "patch",
+  "objects": [],
+  "source": "dirt_ground"
+ },
+ {
+  "frame": "ground_35",
+  "kind": "patch",
+  "objects": [],
+  "source": "city_ground"
+ },
+ {
+  "frame": "ground_36",
+  "kind": "patch",
+  "objects": [],
+  "source": "snow_ground"
+ }
+]
