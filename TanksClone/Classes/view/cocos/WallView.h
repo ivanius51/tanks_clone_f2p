@@ -28,6 +28,8 @@ struct WallLook
 	/** A building's layers under and over the walls (same size as the wall texture); empty = none. */
 	std::string RoofTexture;
 	std::string InteriorTexture;
+	/** The front of the building, drawn along its lower edge when the camera is tilted. */
+	std::string FrontTexture;
 	/** The tint a wall about to blow up heats to. */
 	cocos2d::Color3B HeatColor{ 210, 75, 50 };
 };

@@ -10,5 +10,6 @@
 	"cells": 32,
 	"wall_cells": 2,
 	"look": "cfg.look.building_field_4",
-	"balance": "cfg.balance.building_4"
+	"balance": "cfg.balance.building_4",
+	"door_cells": 8
 }

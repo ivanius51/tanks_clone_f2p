@@ -4,5 +4,6 @@
 	"break_effect": "break_building",
 	"part_effect": "break_brick_part",
 	"roof_texture": "textures/buildings/dirt_4_roof.png",
-	"interior_texture": "textures/buildings/dirt_4_interior.png"
+	"interior_texture": "textures/buildings/dirt_4_interior.png",
+	"front_texture": "textures/buildings/dirt_4_front.png"
 }

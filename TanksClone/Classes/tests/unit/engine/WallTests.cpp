@@ -259,6 +259,8 @@ void AddWallTests(TestSuite& InSuite)
 						InContext.Expect(Building->IsBuilding() && Building->GetHealth() == Building->GetMaxHealth(), "it starts at full health");
 						InContext.Expect(!Building->Blocks(model::RectF(Box.GetMinX() + TileSize * 0.8f, Box.GetMinY() + TileSize * 0.8f, TileSize * 0.4f, TileSize * 0.4f)), "a tank fits inside: it is hollow");
 						InContext.Expect(Building->Blocks(model::RectF(Box.GetMinX(), Box.GetMinY() + TileSize * 0.8f, TileSize * 0.1f, TileSize * 0.4f)), "the wall ring blocks");
+						InContext.Expect(!Building->Blocks(model::RectF(Box.GetMinX() + TileSize * 0.6f, Box.GetMinY() + 0.5f, TileSize * 0.8f, TileSize * 0.3f)), "a tank-wide doorway is open in the bottom wall");
+						InContext.Expect(Building->Blocks(model::RectF(Box.GetMinX() + TileSize * 1.5f, Box.GetMinY() + 0.5f, TileSize * 0.4f, TileSize * 0.3f)), "but the bottom wall beside the door blocks");
 
 						int PickupsBefore = 0;
 						GameContext::Get<ObjectsFactory>().ForEachObject<Pickup>([&PickupsBefore](Pickup&)

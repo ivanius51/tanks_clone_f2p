@@ -31,6 +31,8 @@ public:
 	int CountSolid() const;
 	/** Clears every cell farther than InWallCells from the edge: a ring that is hollow inside. */
 	void Hollow(int InWallCells);
+	/** Opens a doorway of InDoorCells in the middle of the bottom wall, InWallCells deep. */
+	void Door(int InWallCells, int InDoorCells);
 	bool IsEmpty() const;
 
 	int Chip(HitSide InSide, float InFrom, float InTo, int InDepth, int InDamage, TArray<CellCoord>* OutBroken = nullptr);

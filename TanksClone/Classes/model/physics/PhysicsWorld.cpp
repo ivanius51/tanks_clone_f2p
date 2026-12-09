@@ -45,6 +45,7 @@ BodyId PhysicsWorld::CreateBody(const BodyDef& InDefinition)
 	{
 		NewBody.Grid.emplace(std::max(1, InDefinition.BodyShape.GridCellsPerSide), std::max(1, InDefinition.BodyShape.GridCellHealth));
 		NewBody.Grid->GetMask().Hollow(InDefinition.BodyShape.GridWallCells);
+		NewBody.Grid->GetMask().Door(InDefinition.BodyShape.GridWallCells, InDefinition.BodyShape.GridDoorCells);
 	}
 	if (!FreeSlots.IsEmpty())
 	{

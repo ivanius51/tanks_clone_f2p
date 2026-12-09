@@ -31,6 +31,10 @@ WallLook ReadWallLook(const model::JsonValue::Object& InData)
 	}
 	Look.RoofTexture = DataConverter::GetString(InData, "roof_texture", "");
 	Look.InteriorTexture = DataConverter::GetString(InData, "interior_texture", "");
+	if (GetActiveArtStyle().WallView != model::WallViewMode::TopDown)
+	{
+		Look.FrontTexture = DataConverter::GetString(InData, "front_texture", "");
+	}
 	return Look;
 }
 
@@ -41,7 +45,10 @@ namespace
 	constexpr int SideTag = 7003;
 	constexpr int InteriorTag = 7004;
 	constexpr int RoofTag = 7005;
+	constexpr int FrontTag = 7006;
 	constexpr int RoofCells = 16;
+	// The front face takes this share of the building height (same as a wall's side face).
+	constexpr float FrontShare = 0.25f;
 	// The roof is intact down to this share of health, then tears open until about this share of it is gone.
 	constexpr float RoofIntactShare = 0.9f;
 	constexpr float RoofMaxHoles = 0.75f;
@@ -162,7 +169,7 @@ void WallView::DrawBuilding(const float InHealthShare, const int InSeed)
 	{
 		return;
 	}
-	for (const int Tag : { InteriorTag, RoofTag })
+	for (const int Tag : { InteriorTag, RoofTag, FrontTag })
 	{
 		while (cocos2d::Node* Old = Block->getChildByTag(Tag))
 		{
@@ -177,6 +184,17 @@ void WallView::DrawBuilding(const float InHealthShare, const int InSeed)
 			Inside->setPosition(Size.width * 0.5f, Size.height * 0.5f);
 			Inside->setScale(Size.width / Inside->getContentSize().width, Size.height / Inside->getContentSize().height);
 			Block->addChild(Inside, -2, InteriorTag);
+		}
+	}
+	if (!Look.FrontTexture.empty())
+	{
+		if (auto* const Front = cocos2d::Sprite::create(Look.FrontTexture))
+		{
+			const float Height = Size.height * FrontShare;
+			Front->setAnchorPoint(cocos2d::Vec2(0.5f, 0.0f));
+			Front->setPosition(Size.width * 0.5f, 0.0f);
+			Front->setScale(Size.width / Front->getContentSize().width, Height / Front->getContentSize().height);
+			Block->addChild(Front, 3, FrontTag);
 		}
 	}
 	auto* const Whole = cocos2d::Sprite::create(Look.RoofTexture);
@@ -343,6 +361,7 @@ void WallView::ThrowAllDebris()
 	if (Bound)
 	{
 		Bound->removeChildByTag(InteriorTag);
+		Bound->removeChildByTag(FrontTag);
 	}
 	while (Bound)
 	{

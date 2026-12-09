@@ -45,6 +45,8 @@ struct Shape
 	int GridCellHealth = 1;
 	// A grid shape with this many cells of wall around an empty inside (0 = solid).
 	int GridWallCells = 0;
+	// ... with a doorway of this many cells in the bottom wall (0 = none).
+	int GridDoorCells = 0;
 };
 
 /** The kind of object a body is, as other bodies see it (the object type of an Unreal collision profile). */
