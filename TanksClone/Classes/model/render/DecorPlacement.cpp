@@ -150,6 +150,7 @@ bool DecorSettings::Load(const IConfigNode& InNode, const std::string& InTileset
 			Node->TryRead("contact_scale", Item.ContactScale);
 			Node->TryRead("contact_width", Item.ContactWidth);
 			Node->TryRead("bed", Item.Bed);
+			Node->TryRead("name", Item.Name);
 			Node->TryRead("contact_squash", Item.ContactSquash);
 			Node->TryRead("contact_lift", Item.ContactLift);
 			Node->TryRead("sink", Item.Sink);

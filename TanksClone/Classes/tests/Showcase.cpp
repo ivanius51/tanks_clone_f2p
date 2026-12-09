@@ -709,7 +709,7 @@ namespace tests
 				Sprite.Column = (static_cast<float>(Count % ColumnsPerRow) + 0.5f) * 2.1f;
 				Sprite.Row = 1.3f + static_cast<float>(Count / ColumnsPerRow) * 2.3f;
 				Placed.PushBack(Sprite);
-				if (cocos2d::Label* const Text = cocos2d::Label::createWithTTF(Item.Frame, "fonts/PressStart2P-Regular.ttf", 7))
+				if (cocos2d::Label* const Text = cocos2d::Label::createWithTTF(Item.Name.empty() ? Item.Frame : Item.Name + " " + Item.Frame.substr(Item.Frame.size() - 5), "fonts/PressStart2P-Regular.ttf", 7))
 				{
 					Text->setPosition(Sprite.Column * TileSize, Canvas.height - (Sprite.Row + 0.7f) * TileSize);
 					Text->enableOutline(cocos2d::Color4B::BLACK, 1);

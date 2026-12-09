@@ -29,6 +29,7 @@ DEFAULTS = {
     "ao_radius": 0.03,      # share of the sprite width
     "ao_height": 0.18,      # pixels lower than this share of the peak height are occluded
     "sink": 0.0,            # share of the sprite height the object sinks into the ground
+    "close": 0.0,           # fills gaps between twigs before projecting (share of the sprite width): an airy bush then casts one blob below it
 }
 
 PARAMS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "decor_shadow_params.json")
@@ -95,6 +96,9 @@ def bake(rgba, overrides=None):
     params.update(overrides or {})
     h, w = rgba.shape[:2]
     alpha = rgba[..., 3]
+    if params["close"] > 0:
+        size = int(w * params["close"]) | 1
+        alpha = cv2.morphologyEx(alpha, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (size, size)))
     out_w = int(round(w * (1 + 2 * PAD_X)))
     out_h = int(round(h * (1 + PAD_TOP + PAD_BOTTOM)))
     offset_x = (out_w - w) // 2
