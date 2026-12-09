@@ -84,18 +84,14 @@ def composite(canvas, picture, x, y, tint=None, opacity=1.0):
 
 
 def draw_overlay(canvas, small, left, bottom):
-    """Diagnostic view: bounding box (dashed), base-middle to top-middle height line (red), weighted ground centre (yellow), contact points (cyan)."""
+    """Diagnostic view: yellow line = height of the opaque pixels in the middle, yellow dot = ground centre, cyan dots/red line = where the object touches the ground."""
     h, w = small.shape[:2]
     top = bottom - h
-    for x in range(left, left + w, 6):
-        cv2.line(canvas, (x, top), (min(x + 3, left + w), top), (255, 255, 255), 1)
-        cv2.line(canvas, (x, bottom), (min(x + 3, left + w), bottom), (255, 255, 255), 1)
-    for y in range(top, bottom, 6):
-        cv2.line(canvas, (left, y), (left, min(y + 3, bottom)), (255, 255, 255), 1)
-        cv2.line(canvas, (left + w, y), (left + w, min(y + 3, bottom)), (255, 255, 255), 1)
     alpha = small[..., 3] > 96
     cx = left + w // 2
-    cv2.line(canvas, (cx, bottom), (cx, top), (255, 60, 60), 2)
+    column = np.nonzero(alpha[:, w // 2])[0]  # the height is measured on opaque pixels: lowest to highest in the middle column
+    if column.size:
+        cv2.line(canvas, (cx, top + int(column[-1])), (cx, top + int(column[0])), (255, 200, 0), 3)
     weights = np.zeros(alpha.shape, np.float32)
     for column in range(w):
         rows = np.nonzero(alpha[:, column])[0]

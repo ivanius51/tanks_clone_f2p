@@ -39,16 +39,27 @@ def load_params():
 
 
 # the profile of each kind of object, by its number in the sheets (see decor_config.NAME_BY_FRAME)
-PROFILE_BY_INDEX = {9: "cylinder", 10: "low", 11: "low", 7: "tuft"}
+PROFILE_BY_INDEX = {9: "billboard", 10: "low", 11: "low", 7: "tuft"}
 
 
 def profile_for(index, tileset=None):
     profile = PROFILE_BY_INDEX.get(index, "dome")
-    if tileset == "snow" and index == 6:
+    if tileset == "snow" and index in (5, 6):
         profile = "billboard"  # the fir
     if tileset == "city" and index in (6, 7):
         profile = "cylinder"
     return profile
+
+
+def column_base(mask):
+    """For every pixel, the row of the lowest opaque pixel in its column."""
+    rows = np.arange(mask.shape[0], dtype=np.float32)[:, None]
+    lowest = np.where(mask > 0, rows, -1).max(axis=0)
+    return np.broadcast_to(lowest[None, :], mask.shape).astype(np.float32)
+
+
+def column_height(mask):
+    return np.where(mask > 0, np.maximum(column_base(mask) - np.arange(mask.shape[0], dtype=np.float32)[:, None], 0), 0.0).astype(np.float32)
 
 
 def height_map(alpha, params):
@@ -66,10 +77,8 @@ def height_map(alpha, params):
         return scale * np.sqrt(1.0 - (1.0 - unit) ** 2) * (ridge / peak)
     unit = np.clip(dist / peak, 0, 1)
     if kind == "billboard":
-        # a tall thing (a tree): the height of a pixel is how far it is above the base row, the base-middle to top-middle line of the sprite
-        rows = np.arange(mask.shape[0], dtype=np.float32)[:, None]
-        base = np.nonzero(mask.any(1))[0].max() if mask.any() else 0
-        return np.where(mask > 0, np.maximum(base - rows, 0) * params["height"] * 0.4, 0.0).astype(np.float32)
+        # height of a pixel = how far it is above the lowest opaque pixel of its own column (opaque pixels only, not the bounding box)
+        return column_height(mask) * params["height"] * 0.4
     if kind == "box":
         return np.where(mask > 0, scale, 0.0).astype(np.float32)
     if kind == "low":
@@ -98,7 +107,7 @@ def bake(rgba, overrides=None):
     foot_x = xs + 0.0
     foot_y = ys + hs * math.cos(tilt) + sink
     if params["profile"] == "billboard":
-        foot_y = np.full(ys.shape, float(ys.max())) + sink  # everything of a tree stands on its base row
+        foot_y = column_base((alpha > 96).astype(np.uint8))[ys, xs] + sink  # every column stands on its own lowest opaque pixel
     shadow_x = foot_x + hs * reach * math.cos(azimuth)
     shadow_y = foot_y - hs * reach * math.sin(azimuth) * math.sin(tilt)
     cast = np.zeros((out_h, out_w), np.float32)
