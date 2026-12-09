@@ -21,6 +21,15 @@ void topBrickRow(float v, out float row, out float inRow)
 	inRow = v - row * depth;
 }
 
+// Plaster shapes from the mask picture, read twice at scales whose periods do not line up (about 4 and 5.9 tiles), so the
+// same patch does not come back on the next wall; the mix is sharpened again to keep the ragged edges, and lowered a little.
+float plasterMask(float x, float y)
+{
+	float first = texture2D(u_plasterMask, fract(vec2(x, y) * 0.25)).r;
+	float second = texture2D(u_plasterMask, fract(vec2(y, x) * 0.17 + vec2(0.37, 0.61))).r;
+	return clamp((first * 0.55 + second * 0.45 - 0.5) * 1.5 + 0.47, 0.0, 1.0);
+}
+
 // Stretchers laid along the wall: on the top in rows across its depth, on the front in five courses; the first course is
 // the side of the front row of the top, so joints and tone run over the edge.
 vec3 brick(float u, float v, float x, float y, float edge)
@@ -66,7 +75,7 @@ vec3 brick(float u, float v, float x, float y, float edge)
 		}
 	}
 	float plaster = u_params2.y;
-	float patchShape = u_plasterMaskOn > 0.5 ? texture2D(u_plasterMask, fract(vec2(x, y) * 0.25)).r : noise(vec2(x * 1.5 + 5.0, y * 1.5 + 2.0));
+	float patchShape = u_plasterMaskOn > 0.5 ? plasterMask(x, y) : noise(vec2(x * 1.5 + 5.0, y * 1.5 + 2.0));
 	float patchValue = patchShape * 0.62 + edge * 0.5 + (noise(vec2(x, y) * 8.0) - 0.5) * 0.12;
 	float limit = 1.0 - plaster * 0.55;
 	if (patchValue <= limit)
