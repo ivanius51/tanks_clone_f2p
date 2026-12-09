@@ -1,148 +1,44 @@
-# Building prompts (complete, ready to paste)
+# Building prompts: one sheet per building
 
-Save each result as `art_ref/buildings/<style>_<size>_<layer>.png`, then import it:
-`py -3 reference_assets	oolsuilding_import.py <layer> <image> <style> <size>`
+One prompt makes all four layers of a building at once, so footprints and style match. Generate a 2048x2048 sheet,
+save it as `art_ref/buildings/<style>_<size>_sheet.png`, then import it (cuts the 4 cells, removes the magenta, fits
+every layer to the same footprint, writes the files the game uses):
 
-Layers: `interior` (opaque, floor only), `walls` (ring), `roof`, `front` (3D look facade). Sizes: `2` = 2x2 tiles, `4` = 4x4 tiles.
-Generate the four layers of one building in one session from the same base image if the tool allows, so footprints match.
-All layers fill the image edge to edge (no inset margin); the game stacks interior, walls, roof and cuts holes by transparency.
-
-Negative prompt (if the tool has one): `perspective on top-down layers, tilted camera, horizon, cast shadows on the ground, ground texture, grass around, trees, vehicles, people, frame, border, text, watermark, vignette, door gap in the wall ring, dormers, overhang, inset margin`
-
-## city (spring, brick house)
-
-### city 2x2
-`city_2_interior.png`
-```text
-small single house, about 2 tiles square, 2 windows, interior floor seen from above: worn wooden plank floor, a few scattered crates, a table and a rolled carpet, dust and small rubble, dim neutral light, floor only, no walls, no windows, floor planks running right to every edge of the image, opaque square image filling the whole canvas, straight top-down view, 90 degrees, no perspective, flat even lighting, no cast shadows, no border, no vignette, no text, painterly hand-painted game art, consistent small detail scale (about 30 meters), 512x512
+```powershell
+py -3 reference_assets	oolsuilding_import.py sheet art_refuildings\<style>_<size>_sheet.png <style> <size>
 ```
 
-`city_2_walls.png`
+Sheet layout (equal 1024 cells): top-left roof, top-right wall ring, bottom-left interior floor, bottom-right front facade (upper half of its cell).
+Size `2` = 2x2 tiles (small house), `4` = 4x4 tiles (large building). Check that the four footprints line up before importing; if one cell drifts, regenerate.
+
+Negative prompt (if the tool has one): `labels, text, watermark, perspective on top-down cells, tilted camera, horizon, cast shadows on the ground, ground texture, grass around, trees, vehicles, people, door gap in the wall ring, dormers, overhang, 3D render`
+
+## `city_2_sheet.png` (red brick city house, 2x2)
 ```text
-small single house, about 2 tiles square, 2 windows, wall ring of the building seen from above: red brick walls with mortar joints and a darker inner edge band, centre filled with flat dark grey #222222, closed ring with no door gap, the ring touches all four edges of the image with no inset margin, plain flat magenta #FF00FF background, straight top-down view, 90 degrees, no perspective, flat even lighting, no cast shadows, no border, no vignette, no text, painterly hand-painted game art, consistent small detail scale (about 30 meters), 512x512
+texture sheet for a 2D top-down game, exactly 2x2 equal square cells separated by thin straight 8 px magenta #FF00FF lines, no labels, no text, the same building in every cell, painterly hand-painted game art, flat even lighting, no cast shadows, consistent small detail scale. Building: red brick city house, small single house, about 2 tiles square, two windows on the facade, one chimney. Top-left cell: the roof seen straight from above, dark red clay tiles in rows, a central ridge line, roof body touching all four edges of the cell, no dormers, no overhang. Top-right cell: the wall ring of the same building seen straight from above, red brick walls with mortar joints with a darker inner edge band, closed ring with no door gap, ring touching all four edges of the cell, centre filled with flat dark grey #222222. Bottom-left cell: the interior floor of the same building seen from above, worn wooden plank floor, a few crates, a table and a rolled carpet, dust and small rubble, floor only, no walls, no windows, planks or ground running to every edge. Bottom-right cell: the front facade of the same building, straight-on orthographic view, brick courses with mortar, dark framed windows with glass reflections, a wooden door, a stone sill and base course, flat top edge, filling the upper half of the cell, the lower half flat magenta #FF00FF. Roof, wall ring and interior have identical square footprints and sizes. Plain flat magenta #FF00FF background outside the buildings, 2048x2048
 ```
 
-`city_2_roof.png`
+## `city_4_sheet.png` (red brick city house, 4x4)
 ```text
-small single house, about 2 tiles square, 2 windows, gabled roof of dark red clay tiles in rows, a clear central ridge line, a brick chimney with a dark flue, a small skylight seen straight from above, the roof body touches all four edges of the image, no dormers, no canopy, no overhang, plain flat magenta #FF00FF background, straight top-down view, 90 degrees, no perspective, flat even lighting, no cast shadows, no border, no vignette, no text, painterly hand-painted game art, consistent small detail scale (about 30 meters), 512x512
+texture sheet for a 2D top-down game, exactly 2x2 equal square cells separated by thin straight 8 px magenta #FF00FF lines, no labels, no text, the same building in every cell, painterly hand-painted game art, flat even lighting, no cast shadows, consistent small detail scale. Building: red brick city house, large building, about 4 tiles square, five or six windows on the facade, two chimneys. Top-left cell: the roof seen straight from above, dark red clay tiles in rows, a central ridge line, roof body touching all four edges of the cell, no dormers, no overhang. Top-right cell: the wall ring of the same building seen straight from above, red brick walls with mortar joints with a darker inner edge band, closed ring with no door gap, ring touching all four edges of the cell, centre filled with flat dark grey #222222. Bottom-left cell: the interior floor of the same building seen from above, worn wooden plank floor, a few crates, a table and a rolled carpet, dust and small rubble, floor only, no walls, no windows, planks or ground running to every edge. Bottom-right cell: the front facade of the same building, straight-on orthographic view, brick courses with mortar, dark framed windows with glass reflections, a wooden door, a stone sill and base course, flat top edge, filling the upper half of the cell, the lower half flat magenta #FF00FF. Roof, wall ring and interior have identical square footprints and sizes. Plain flat magenta #FF00FF background outside the buildings, 2048x2048
 ```
 
-`city_2_front.png`
+## `field_2_sheet.png` (timber-framed thatched farmhouse, 2x2)
 ```text
-small single house, about 2 tiles square, 2 windows, front facade of a red brick house: brick courses with mortar, dark framed windows with glass reflections, a wooden door in the centre, a stone sill and base course, flat top edge, the facade touches the left, right and top edges of the image, plain flat magenta #FF00FF background, straight-on facade view, orthographic, no perspective, flat even lighting, no cast shadows, no ground, no border, no text, painterly hand-painted game art, same detail scale as the top-down layers, 512x256
+texture sheet for a 2D top-down game, exactly 2x2 equal square cells separated by thin straight 8 px magenta #FF00FF lines, no labels, no text, the same building in every cell, painterly hand-painted game art, flat even lighting, no cast shadows, consistent small detail scale. Building: timber-framed thatched farmhouse, small single house, about 2 tiles square, two windows on the facade, one chimney. Top-left cell: the roof seen straight from above, golden straw thatch layers with visible bundles, four slopes meeting at a ridge, roof body touching all four edges of the cell, no dormers, no overhang. Top-right cell: the wall ring of the same building seen straight from above, whitewashed plaster walls between dark oak beams with a darker inner edge band, closed ring with no door gap, ring touching all four edges of the cell, centre filled with flat dark grey #222222. Bottom-left cell: the interior floor of the same building seen from above, packed earth and worn plank floor, straw bundles, a barrel, a wooden bench, floor only, no walls, no windows, planks or ground running to every edge. Bottom-right cell: the front facade of the same building, straight-on orthographic view, whitewashed plaster, dark oak beams, small shuttered windows with flower boxes, a wooden plank door, a low stone base, flat top edge, filling the upper half of the cell, the lower half flat magenta #FF00FF. Roof, wall ring and interior have identical square footprints and sizes. Plain flat magenta #FF00FF background outside the buildings, 2048x2048
 ```
 
-
-### city 4x4
-`city_4_interior.png`
+## `field_4_sheet.png` (timber-framed thatched farmhouse, 4x4)
 ```text
-large building, about 4 tiles square, 6 windows, two chimneys, interior floor seen from above: worn wooden plank floor, a few scattered crates, a table and a rolled carpet, dust and small rubble, dim neutral light, floor only, no walls, no windows, floor planks running right to every edge of the image, opaque square image filling the whole canvas, straight top-down view, 90 degrees, no perspective, flat even lighting, no cast shadows, no border, no vignette, no text, painterly hand-painted game art, consistent small detail scale (about 30 meters), 1024x1024
+texture sheet for a 2D top-down game, exactly 2x2 equal square cells separated by thin straight 8 px magenta #FF00FF lines, no labels, no text, the same building in every cell, painterly hand-painted game art, flat even lighting, no cast shadows, consistent small detail scale. Building: timber-framed thatched farmhouse, large building, about 4 tiles square, five or six windows on the facade, two chimneys. Top-left cell: the roof seen straight from above, golden straw thatch layers with visible bundles, four slopes meeting at a ridge, roof body touching all four edges of the cell, no dormers, no overhang. Top-right cell: the wall ring of the same building seen straight from above, whitewashed plaster walls between dark oak beams with a darker inner edge band, closed ring with no door gap, ring touching all four edges of the cell, centre filled with flat dark grey #222222. Bottom-left cell: the interior floor of the same building seen from above, packed earth and worn plank floor, straw bundles, a barrel, a wooden bench, floor only, no walls, no windows, planks or ground running to every edge. Bottom-right cell: the front facade of the same building, straight-on orthographic view, whitewashed plaster, dark oak beams, small shuttered windows with flower boxes, a wooden plank door, a low stone base, flat top edge, filling the upper half of the cell, the lower half flat magenta #FF00FF. Roof, wall ring and interior have identical square footprints and sizes. Plain flat magenta #FF00FF background outside the buildings, 2048x2048
 ```
 
-`city_4_walls.png`
+## `dirt_2_sheet.png` (mud-brick hut with a lean-to penthouse roof, 2x2)
 ```text
-large building, about 4 tiles square, 6 windows, two chimneys, wall ring of the building seen from above: red brick walls with mortar joints and a darker inner edge band, centre filled with flat dark grey #222222, closed ring with no door gap, the ring touches all four edges of the image with no inset margin, plain flat magenta #FF00FF background, straight top-down view, 90 degrees, no perspective, flat even lighting, no cast shadows, no border, no vignette, no text, painterly hand-painted game art, consistent small detail scale (about 30 meters), 1024x1024
+texture sheet for a 2D top-down game, exactly 2x2 equal square cells separated by thin straight 8 px magenta #FF00FF lines, no labels, no text, the same building in every cell, painterly hand-painted game art, flat even lighting, no cast shadows, consistent small detail scale. Building: mud-brick hut with a lean-to penthouse roof, small single house, about 2 tiles square, two windows on the facade, one chimney. Top-left cell: the roof seen straight from above, weathered grey-brown planks and patched tar paper running down a single slope, a higher ridge edge on one side, a few orange fallen leaves, roof body touching all four edges of the cell, no dormers, no overhang. Top-right cell: the wall ring of the same building seen straight from above, rough mud-brick clay walls with straw bits and hairline cracks with a darker inner edge band, closed ring with no door gap, ring touching all four edges of the cell, centre filled with flat dark grey #222222. Bottom-left cell: the interior floor of the same building seen from above, trodden dark soil floor, a pile of firewood, a broken cart wheel, a few sacks, a few orange autumn leaves, floor only, no walls, no windows, planks or ground running to every edge. Bottom-right cell: the front facade of the same building, straight-on orthographic view, rough clay wall, a crooked wooden door, small windows with wooden shutters, a stone foundation, flat top edge, filling the upper half of the cell, the lower half flat magenta #FF00FF. Roof, wall ring and interior have identical square footprints and sizes. Plain flat magenta #FF00FF background outside the buildings, 2048x2048
 ```
 
-`city_4_roof.png`
+## `dirt_4_sheet.png` (mud-brick hut with a lean-to penthouse roof, 4x4)
 ```text
-large building, about 4 tiles square, 6 windows, two chimneys, gabled roof of dark red clay tiles in rows, a clear central ridge line, a brick chimney with a dark flue, a small skylight seen straight from above, the roof body touches all four edges of the image, no dormers, no canopy, no overhang, plain flat magenta #FF00FF background, straight top-down view, 90 degrees, no perspective, flat even lighting, no cast shadows, no border, no vignette, no text, painterly hand-painted game art, consistent small detail scale (about 30 meters), 1024x1024
+texture sheet for a 2D top-down game, exactly 2x2 equal square cells separated by thin straight 8 px magenta #FF00FF lines, no labels, no text, the same building in every cell, painterly hand-painted game art, flat even lighting, no cast shadows, consistent small detail scale. Building: mud-brick hut with a lean-to penthouse roof, large building, about 4 tiles square, five or six windows on the facade, two chimneys. Top-left cell: the roof seen straight from above, weathered grey-brown planks and patched tar paper running down a single slope, a higher ridge edge on one side, a few orange fallen leaves, roof body touching all four edges of the cell, no dormers, no overhang. Top-right cell: the wall ring of the same building seen straight from above, rough mud-brick clay walls with straw bits and hairline cracks with a darker inner edge band, closed ring with no door gap, ring touching all four edges of the cell, centre filled with flat dark grey #222222. Bottom-left cell: the interior floor of the same building seen from above, trodden dark soil floor, a pile of firewood, a broken cart wheel, a few sacks, a few orange autumn leaves, floor only, no walls, no windows, planks or ground running to every edge. Bottom-right cell: the front facade of the same building, straight-on orthographic view, rough clay wall, a crooked wooden door, small windows with wooden shutters, a stone foundation, flat top edge, filling the upper half of the cell, the lower half flat magenta #FF00FF. Roof, wall ring and interior have identical square footprints and sizes. Plain flat magenta #FF00FF background outside the buildings, 2048x2048
 ```
-
-`city_4_front.png`
-```text
-large building, about 4 tiles square, 6 windows, two chimneys, front facade of a red brick house: brick courses with mortar, dark framed windows with glass reflections, a wooden door in the centre, a stone sill and base course, flat top edge, the facade touches the left, right and top edges of the image, plain flat magenta #FF00FF background, straight-on facade view, orthographic, no perspective, flat even lighting, no cast shadows, no ground, no border, no text, painterly hand-painted game art, same detail scale as the top-down layers, 1024x512
-```
-
-
-## field (summer, thatched farmhouse)
-
-### field 2x2
-`field_2_interior.png`
-```text
-small single house, about 2 tiles square, 2 windows, interior floor seen from above: packed earth and worn plank floor, straw bundles, a barrel, a wooden bench, warm light, floor only, no walls, no windows, floor planks running right to every edge of the image, opaque square image filling the whole canvas, straight top-down view, 90 degrees, no perspective, flat even lighting, no cast shadows, no border, no vignette, no text, painterly hand-painted game art, consistent small detail scale (about 30 meters), 512x512
-```
-
-`field_2_walls.png`
-```text
-small single house, about 2 tiles square, 2 windows, wall ring of the building seen from above: whitewashed plaster walls between dark oak beams with a darker inner edge band, centre filled with flat dark brown #2a1f16, closed ring with no door gap, the ring touches all four edges of the image with no inset margin, plain flat magenta #FF00FF background, straight top-down view, 90 degrees, no perspective, flat even lighting, no cast shadows, no border, no vignette, no text, painterly hand-painted game art, consistent small detail scale (about 30 meters), 512x512
-```
-
-`field_2_roof.png`
-```text
-small single house, about 2 tiles square, 2 windows, hipped thatched roof of golden straw layers with visible bundles, four slopes meeting at a ridge, a small stone chimney, a bit of moss seen straight from above, the roof body touches all four edges of the image, no dormers, no canopy, no overhang, plain flat magenta #FF00FF background, straight top-down view, 90 degrees, no perspective, flat even lighting, no cast shadows, no border, no vignette, no text, painterly hand-painted game art, consistent small detail scale (about 30 meters), 512x512
-```
-
-`field_2_front.png`
-```text
-small single house, about 2 tiles square, 2 windows, front facade of a timber-framed farmhouse: whitewashed plaster, dark oak beams, small shuttered windows with flower boxes, a wooden plank door, a low stone base, flat top edge, the facade touches the left, right and top edges of the image, plain flat magenta #FF00FF background, straight-on facade view, orthographic, no perspective, flat even lighting, no cast shadows, no ground, no border, no text, painterly hand-painted game art, same detail scale as the top-down layers, 512x256
-```
-
-
-### field 4x4
-`field_4_interior.png`
-```text
-large building, about 4 tiles square, 6 windows, two chimneys, interior floor seen from above: packed earth and worn plank floor, straw bundles, a barrel, a wooden bench, warm light, floor only, no walls, no windows, floor planks running right to every edge of the image, opaque square image filling the whole canvas, straight top-down view, 90 degrees, no perspective, flat even lighting, no cast shadows, no border, no vignette, no text, painterly hand-painted game art, consistent small detail scale (about 30 meters), 1024x1024
-```
-
-`field_4_walls.png`
-```text
-large building, about 4 tiles square, 6 windows, two chimneys, wall ring of the building seen from above: whitewashed plaster walls between dark oak beams with a darker inner edge band, centre filled with flat dark brown #2a1f16, closed ring with no door gap, the ring touches all four edges of the image with no inset margin, plain flat magenta #FF00FF background, straight top-down view, 90 degrees, no perspective, flat even lighting, no cast shadows, no border, no vignette, no text, painterly hand-painted game art, consistent small detail scale (about 30 meters), 1024x1024
-```
-
-`field_4_roof.png`
-```text
-large building, about 4 tiles square, 6 windows, two chimneys, hipped thatched roof of golden straw layers with visible bundles, four slopes meeting at a ridge, a small stone chimney, a bit of moss seen straight from above, the roof body touches all four edges of the image, no dormers, no canopy, no overhang, plain flat magenta #FF00FF background, straight top-down view, 90 degrees, no perspective, flat even lighting, no cast shadows, no border, no vignette, no text, painterly hand-painted game art, consistent small detail scale (about 30 meters), 1024x1024
-```
-
-`field_4_front.png`
-```text
-large building, about 4 tiles square, 6 windows, two chimneys, front facade of a timber-framed farmhouse: whitewashed plaster, dark oak beams, small shuttered windows with flower boxes, a wooden plank door, a low stone base, flat top edge, the facade touches the left, right and top edges of the image, plain flat magenta #FF00FF background, straight-on facade view, orthographic, no perspective, flat even lighting, no cast shadows, no ground, no border, no text, painterly hand-painted game art, same detail scale as the top-down layers, 1024x512
-```
-
-
-## dirt (autumn, penthouse shed and mud hut)
-
-### dirt 2x2
-`dirt_2_interior.png`
-```text
-small single house, about 2 tiles square, 2 windows, interior floor seen from above: trodden dark soil floor, a pile of firewood, a broken cart wheel, a few sacks, a few fallen orange autumn leaves, floor only, no walls, no windows, floor planks running right to every edge of the image, opaque square image filling the whole canvas, straight top-down view, 90 degrees, no perspective, flat even lighting, no cast shadows, no border, no vignette, no text, painterly hand-painted game art, consistent small detail scale (about 30 meters), 512x512
-```
-
-`dirt_2_walls.png`
-```text
-small single house, about 2 tiles square, 2 windows, wall ring of the building seen from above: rough mud-brick clay walls with straw bits and hairline cracks and a darker inner edge band, centre filled with flat dark brown #2a1f16, closed ring with no door gap, the ring touches all four edges of the image with no inset margin, plain flat magenta #FF00FF background, straight top-down view, 90 degrees, no perspective, flat even lighting, no cast shadows, no border, no vignette, no text, painterly hand-painted game art, consistent small detail scale (about 30 meters), 512x512
-```
-
-`dirt_2_roof.png`
-```text
-small single house, about 2 tiles square, 2 windows, single-slope penthouse lean-to roof of weathered grey-brown planks and patched tar paper, parallel planks running down the slope, a higher ridge edge on one side, a few orange fallen leaves and moss, a small stovepipe seen straight from above, the roof body touches all four edges of the image, no dormers, no canopy, no overhang, plain flat magenta #FF00FF background, straight top-down view, 90 degrees, no perspective, flat even lighting, no cast shadows, no border, no vignette, no text, painterly hand-painted game art, consistent small detail scale (about 30 meters), 512x512
-```
-
-`dirt_2_front.png`
-```text
-small single house, about 2 tiles square, 2 windows, front facade of a mud-brick hut with a lean-to roof edge: rough clay wall, a crooked wooden door, one small window with a wooden shutter, a stone foundation, flat top edge, the facade touches the left, right and top edges of the image, plain flat magenta #FF00FF background, straight-on facade view, orthographic, no perspective, flat even lighting, no cast shadows, no ground, no border, no text, painterly hand-painted game art, same detail scale as the top-down layers, 512x256
-```
-
-
-### dirt 4x4
-`dirt_4_interior.png`
-```text
-large building, about 4 tiles square, 6 windows, two chimneys, interior floor seen from above: trodden dark soil floor, a pile of firewood, a broken cart wheel, a few sacks, a few fallen orange autumn leaves, floor only, no walls, no windows, floor planks running right to every edge of the image, opaque square image filling the whole canvas, straight top-down view, 90 degrees, no perspective, flat even lighting, no cast shadows, no border, no vignette, no text, painterly hand-painted game art, consistent small detail scale (about 30 meters), 1024x1024
-```
-
-`dirt_4_walls.png`
-```text
-large building, about 4 tiles square, 6 windows, two chimneys, wall ring of the building seen from above: rough mud-brick clay walls with straw bits and hairline cracks and a darker inner edge band, centre filled with flat dark brown #2a1f16, closed ring with no door gap, the ring touches all four edges of the image with no inset margin, plain flat magenta #FF00FF background, straight top-down view, 90 degrees, no perspective, flat even lighting, no cast shadows, no border, no vignette, no text, painterly hand-painted game art, consistent small detail scale (about 30 meters), 1024x1024
-```
-
-`dirt_4_roof.png`
-```text
-large building, about 4 tiles square, 6 windows, two chimneys, single-slope penthouse lean-to roof of weathered grey-brown planks and patched tar paper, parallel planks running down the slope, a higher ridge edge on one side, a few orange fallen leaves and moss, a small stovepipe seen straight from above, the roof body touches all four edges of the image, no dormers, no canopy, no overhang, plain flat magenta #FF00FF background, straight top-down view, 90 degrees, no perspective, flat even lighting, no cast shadows, no border, no vignette, no text, painterly hand-painted game art, consistent small detail scale (about 30 meters), 1024x1024
-```
-
-`dirt_4_front.png`
-```text
-large building, about 4 tiles square, 6 windows, two chimneys, front facade of a mud-brick hut with a lean-to roof edge: rough clay wall, a crooked wooden door, one small window with a wooden shutter, a stone foundation, flat top edge, the facade touches the left, right and top edges of the image, plain flat magenta #FF00FF background, straight-on facade view, orthographic, no perspective, flat even lighting, no cast shadows, no ground, no border, no text, painterly hand-painted game art, same detail scale as the top-down layers, 1024x512
-```
-
