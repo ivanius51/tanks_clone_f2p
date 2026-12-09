@@ -102,7 +102,7 @@ void DecorLayer::Build(const model::DecorSettings& InSettings, const TArray<mode
 		const std::string BakedShadow = Item.Frame + "_sh";
 		const std::string BakedContact = Item.Frame + "_sc"; // the soft silhouette baked into the atlas: no hairlines when squashed or sheared
 		const bool bBaked = bBig && cocos2d::SpriteFrameCache::getInstance()->getSpriteFrameByName(BakedShadow) != nullptr;
-		const auto Silhouette = [&](const bool bContactShape, const float InScaleX, const float InScaleY, const float InSkew, const float InOffsetY, const float InOpacity, const int InLayers, const float InGrow, const float InOffsetX = 0.0f)
+		const auto Silhouette = [&](const bool bContactShape, const float InScaleX, const float InScaleY, const float InSkew, const float InOffsetY, const float InOpacity, const int InLayers, const float InGrow, const float InOffsetX = 0.0f, const float InRotation = 0.0f)
 		{
 			for (int Layer = 0; Layer < InLayers; ++Layer)
 			{
@@ -117,6 +117,7 @@ void DecorLayer::Build(const model::DecorSettings& InSettings, const TArray<mode
 					Copy->setAnchorPoint(cocos2d::Vec2(0.5f, BottomMargin / Copy->getContentSize().height));
 					Copy->setScale((Placed.bFlip ? -Scale : Scale) * InScaleX * Grow, Scale * InScaleY * Grow);
 					Copy->setSkewX(InSkew);
+					Copy->setRotation(-InRotation);
 					Copy->setPosition(FootPosition.x + InOffsetX, FootPosition.y + InOffsetY);
 					addChild(Copy, ShadowZ);
 				}
@@ -126,7 +127,7 @@ void DecorLayer::Build(const model::DecorSettings& InSettings, const TArray<mode
 		{
 			// the cast shadow is pinned to the lowest visible row, squashed and skewed: it leans out to the lower right and nothing sticks out on the left
 			const float CastSquash = Item.CastSquash > 0.0f ? Item.CastSquash : Ground.CastSquash;
-			Silhouette(false, 1.0f, CastSquash * Ground.Squash, Ground.CastSkew, -SpriteHeight * Ground.Squash * 0.07f, Ground.Cast * Item.CastScale * (bBaked ? 1.5f : 1.0f), bBaked ? 1 : 3, 0.03f, Item.CastShift * Sprite->getContentSize().width * Scale / Scale);
+			Silhouette(false, 1.0f, CastSquash * Ground.Squash, Ground.CastSkew, SpriteHeight * Ground.Squash * (Item.CastLift - 0.07f), Ground.Cast * Item.CastScale * (bBaked ? 1.5f : 1.0f), bBaked ? 1 : 3, 0.03f, Item.CastShift * Sprite->getContentSize().width * Scale / Scale, Item.CastRotation);
 			// the contact shadow is darkest right at the lowest pixel row and fades downward only
 			const float Weights[4] = { 0.5f, 0.3f, 0.18f, 0.1f };
 			for (int Step = 0; Step < 4; ++Step)

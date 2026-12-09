@@ -145,6 +145,8 @@ bool DecorSettings::Load(const IConfigNode& InNode, const std::string& InTileset
 			Node->TryRead("cast_squash", Item.CastSquash);
 			Node->TryRead("cast_shift", Item.CastShift);
 			Node->TryRead("cast_scale", Item.CastScale);
+			Node->TryRead("cast_rotation", Item.CastRotation);
+			Node->TryRead("cast_lift", Item.CastLift);
 			Node->TryRead("contact_scale", Item.ContactScale);
 			Node->TryRead("contact_width", Item.ContactWidth);
 			Node->TryRead("bed", Item.Bed);

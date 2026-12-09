@@ -252,8 +252,8 @@ def main():
                 if not os.path.exists(path):
                     break
                 sprite = cv2.imread(path, cv2.IMREAD_UNCHANGED)
-                if tileset == "snow" and kind == "big" and index in (0, 7) and sprite.shape[2] == 4:
-                    sprite = fade_snow_base(sprite) if index == 0 else fade_snow_base(sprite, 0.3, 0.55, 150)
+                if tileset == "snow" and kind == "big" and index in (0, 7, 10) and sprite.shape[2] == 4:
+                    sprite = fade_snow_base(sprite, 0.16, 0.45, 150) if index == 0 else (fade_snow_base(sprite, 0.2, 0.5, 135) if index == 7 else fade_snow_base(sprite, 0.1, 0.4, 150))
                 if kind == "big" and index == 7 and sprite.shape[2] == 4:
                     # tall grass clumps carry a pink seed halo: the magenta tips go, the green and straw blades stay
                     b, g, r = (sprite[..., c].astype(np.int16) for c in range(3))

@@ -30,6 +30,8 @@ struct DecorItemDef
 	int PrepItem = -1;     // index of that Prep item (resolved on load)
 	float CastSquash = 0.0f; // > 0: this object's own cast-shadow squash (a diagonal log), else the tileset's
 	float CastShift = 0.0f;  // sideways shift of its cast shadow, in widths
+	float CastRotation = 0.0f; // turns its cast shadow counterclockwise about the foot, degrees
+	float CastLift = 0.0f;     // raises its cast shadow into the object, as a share of the height
 	float CastScale = 1.0f;  // its cast shadow opacity, times the tileset's
 	float ContactScale = 1.0f; // its contact shadow opacity, times the tileset's
 	float ContactWidth = 1.04f; // width of its contact shadow, in widths of the object
