@@ -466,7 +466,7 @@ namespace tests
 					char Small;
 					char Large;
 				};
-				for (const Style& Look : { Style{ "city", 'K', 'L' }, Style{ "field", 'O', 'Q' }, Style{ "dirt", 'U', 'V' } })
+				for (const Style& Look : { Style{ "city", 'K', 'L' }, Style{ "field", 'O', 'Q' }, Style{ "dirt", 'U', 'V' }, Style{ "snow", 'K', 'L' }, Style{ "desert", 'U', 'V' } })
 				{
 					const auto Load = [Look]()
 					{
