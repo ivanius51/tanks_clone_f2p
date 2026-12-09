@@ -259,6 +259,28 @@ TArray<DecorSprite> DecorPlacement::Place(const int InColumns, const int InRows,
 			}
 		}
 	}
-	return Sprites;
+	// Big objects stand on their own: nothing small lies on or right next to them (their prepared soil stays).
+	TArray<DecorSprite> Result;
+	for (const DecorSprite& Sprite : Sprites)
+	{
+		bool bNearBig = false;
+		const DecorGroup Group = Items[static_cast<std::size_t>(Sprite.Item)].Group;
+		if (Group == DecorGroup::Ground || Group == DecorGroup::Feet)
+		{
+			for (const DecorSprite& Other : Sprites)
+			{
+				if (Items[static_cast<std::size_t>(Other.Item)].Group == DecorGroup::Big && std::abs(Other.Column - Sprite.Column) < 1.3f && std::abs(Other.Row - Sprite.Row) < 1.3f)
+				{
+					bNearBig = true;
+					break;
+				}
+			}
+		}
+		if (!bNearBig)
+		{
+			Result.PushBack(Sprite);
+		}
+	}
+	return Result;
 }
 } // namespace game::model
