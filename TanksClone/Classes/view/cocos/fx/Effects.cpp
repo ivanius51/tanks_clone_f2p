@@ -46,10 +46,13 @@ namespace effects
 			auto CurrentAnimation = cocos2d::Animation::create();
 			for (int Index = 1; Index <= FrameCount; ++Index)
 			{
-				if (cocos2d::SpriteFrame* const CurrentFrame = Resources.FindFrame(cocos2d::StringUtils::format(FramePattern.c_str(), Index)))
+				cocos2d::SpriteFrame* const CurrentFrame = Resources.FindFrame(cocos2d::StringUtils::format(FramePattern.c_str(), Index));
+				// A frame past the last one the art has: the effect ends there instead of flashing the missing-picture texture.
+				if (!CurrentFrame || Resources.IsPlaceholder(CurrentFrame))
 				{
-					CurrentAnimation->addSpriteFrame(CurrentFrame);
+					break;
 				}
+				CurrentAnimation->addSpriteFrame(CurrentFrame);
 			}
 			if (CurrentAnimation->getFrames().empty())
 			{

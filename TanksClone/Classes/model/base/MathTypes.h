@@ -12,20 +12,39 @@ struct Vec2f
 	float Y = 0.0f;
 
 	constexpr Vec2f() = default;
-	constexpr Vec2f(const float InX, const float InY) : X(InX), Y(InY) {}
+	constexpr Vec2f(const float InX, const float InY)
+		: X(InX)
+		, Y(InY)
+	{
+	}
 
 	constexpr Vec2f operator+(const Vec2f& InOther) const { return { X + InOther.X, Y + InOther.Y }; }
 	constexpr Vec2f operator-(const Vec2f& InOther) const { return { X - InOther.X, Y - InOther.Y }; }
 	constexpr Vec2f operator*(const float InScale) const { return { X * InScale, Y * InScale }; }
 	constexpr Vec2f operator/(const float InScale) const { return { X / InScale, Y / InScale }; }
 	constexpr Vec2f operator-() const { return { -X, -Y }; }
-	constexpr Vec2f& operator+=(const Vec2f& InOther) { X += InOther.X; Y += InOther.Y; return *this; }
-	constexpr Vec2f& operator-=(const Vec2f& InOther) { X -= InOther.X; Y -= InOther.Y; return *this; }
-	constexpr Vec2f& operator*=(const float InScale) { X *= InScale; Y *= InScale; return *this; }
+	constexpr Vec2f& operator+=(const Vec2f& InOther)
+	{
+		X += InOther.X;
+		Y += InOther.Y;
+		return *this;
+	}
+	constexpr Vec2f& operator-=(const Vec2f& InOther)
+	{
+		X -= InOther.X;
+		Y -= InOther.Y;
+		return *this;
+	}
+	constexpr Vec2f& operator*=(const float InScale)
+	{
+		X *= InScale;
+		Y *= InScale;
+		return *this;
+	}
 	constexpr bool operator==(const Vec2f& InOther) const { return X == InOther.X && Y == InOther.Y; }
 	constexpr bool operator!=(const Vec2f& InOther) const { return !(*this == InOther); }
 
-	constexpr float Cross(const Vec2f& InOther) const { return X*InOther.Y - Y*InOther.X; }
+	constexpr float Cross(const Vec2f& InOther) const { return X * InOther.Y - Y * InOther.X; }
 	constexpr float Dot(const Vec2f& InOther) const { return X * InOther.X + Y * InOther.Y; }
 	constexpr float LengthSquared() const { return Dot(*this); }
 	constexpr bool IsZero() const { return X == 0.0f && Y == 0.0f; }
@@ -45,8 +64,14 @@ struct Vec2f
 };
 
 constexpr float DegreesInHalfTurn = 180.0f;
-constexpr float ToRadians(const float InDegrees) { return InDegrees * (3.14159265358979323846f / DegreesInHalfTurn); }
-constexpr float ToDegrees(const float InRadians) { return InRadians * (DegreesInHalfTurn / 3.14159265358979323846f); }
+constexpr float ToRadians(const float InDegrees)
+{
+	return InDegrees * (3.14159265358979323846f / DegreesInHalfTurn);
+}
+constexpr float ToDegrees(const float InRadians)
+{
+	return InRadians * (DegreesInHalfTurn / 3.14159265358979323846f);
+}
 
 constexpr Vec2f operator*(const float InScale, const Vec2f& InVector)
 {
@@ -60,9 +85,16 @@ struct RectF
 	Vec2f Size;
 
 	constexpr RectF() = default;
-	constexpr RectF(const Vec2f& InOrigin, const Vec2f& InSize) : Origin(InOrigin), Size(InSize) {}
+	constexpr RectF(const Vec2f& InOrigin, const Vec2f& InSize)
+		: Origin(InOrigin)
+		, Size(InSize)
+	{
+	}
 	constexpr RectF(const float InX, const float InY, const float InWidth, const float InHeight)
-		: Origin(InX, InY), Size(InWidth, InHeight) {}
+		: Origin(InX, InY)
+		, Size(InWidth, InHeight)
+	{
+	}
 
 	static constexpr RectF FromCenter(const Vec2f& InCenter, const Vec2f& InSize)
 	{
@@ -74,6 +106,8 @@ struct RectF
 	constexpr float GetMaxX() const { return Origin.X + Size.X; }
 	constexpr float GetMaxY() const { return Origin.Y + Size.Y; }
 	constexpr Vec2f GetCenter() const { return Origin + Size / 2.0f; }
+	/** The same rectangle grown by InMargin on every side. */
+	constexpr RectF Inflated(const float InMargin) const { return { Origin.X - InMargin, Origin.Y - InMargin, Size.X + 2.0f * InMargin, Size.Y + 2.0f * InMargin }; }
 
 	constexpr bool Contains(const Vec2f& InPoint) const
 	{
@@ -83,7 +117,7 @@ struct RectF
 	constexpr bool Intersects(const RectF& InOther) const
 	{
 		return GetMinX() < InOther.GetMaxX() && InOther.GetMinX() < GetMaxX()
-			&& GetMinY() < InOther.GetMaxY() && InOther.GetMinY() < GetMaxY();
+			   && GetMinY() < InOther.GetMaxY() && InOther.GetMinY() < GetMaxY();
 	}
 
 	constexpr bool operator==(const RectF& InOther) const { return Origin == InOther.Origin && Size == InOther.Size; }
@@ -100,7 +134,12 @@ struct Color
 
 	constexpr Color() = default;
 	constexpr Color(const std::uint8_t InR, const std::uint8_t InG, const std::uint8_t InB, const std::uint8_t InA = 255)
-		: R(InR), G(InG), B(InB), A(InA) {}
+		: R(InR)
+		, G(InG)
+		, B(InB)
+		, A(InA)
+	{
+	}
 
 	constexpr bool operator==(const Color& InOther) const
 	{

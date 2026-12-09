@@ -230,6 +230,22 @@ void AddWallTests(TestSuite& InSuite)
 						CurrentWall->Chip(Deeper, model::HitSide::Bottom, 2, 2, false);
 						InContext.Expect(CurrentWall->GetMask().IsEmpty() && CurrentWall->IsDestroying(), "the second shell destroys it"); });
 
+	InSuite.Add("Walls: a shot landing near the last crumbs of a worn brick wall takes them all", [](TestContext& InContext)
+		{
+						const ResourceHolder CurrentTileset({ GameContext::Get<ResourceManifest>().GetTilesetAtlas("field") });
+						Wall* CurrentWall = CreateWall(InContext, "configs/objects/spawnables/walls/brick.json", cocos2d::Vec2(TileSize / 2, TileSize / 2));
+						if (!CurrentWall)
+						{
+							return;
+						}
+						const model::RectF Box = CurrentWall->GetCollisionRect();
+						CurrentWall->Chip(model::RectF(Box.GetMinX(), Box.GetMinY() - 2.0f, TileSize, 3.0f), model::HitSide::Bottom, 3.5f, 2, false);
+						InContext.Expect(!CurrentWall->IsDestroying() && CurrentWall->GetMask().CountSolid() > 0, "one row of crumbs is left");
+						// a hand's width below the wall: it hits nothing, yet it is close enough
+						const float Gap = TileSize * 0.1f;
+						CurrentWall->Chip(model::RectF(Box.GetMinX(), Box.GetMinY() - Gap - 3.0f, TileSize, 3.0f), model::HitSide::Bottom, 2, 2, false);
+						InContext.Expect(CurrentWall->GetMask().IsEmpty() && CurrentWall->IsDestroying(), "the crumbs went with it"); });
+
 	InSuite.Add("Walls: without the merger a chipped wall draws each standing cell inside the tile (SD and HD)", [](TestContext& InContext)
 		{
 						const ETextureQuality Before = GetTextureQuality();

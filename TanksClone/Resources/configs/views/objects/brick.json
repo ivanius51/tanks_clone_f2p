@@ -3,5 +3,8 @@
 	"debris_seconds": 0.22,
 	"edge_bleed_opacity": 0.5,
 	"break_blast": false,
-	"break_effect": "break_brick"
+	"break_effect": "break_brick",
+	"part_effect": "break_brick_part",
+	"crumble_cells": 8,
+	"crumble_margin_tiles": 0.15
 }

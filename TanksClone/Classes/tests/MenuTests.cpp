@@ -158,7 +158,7 @@ namespace tests
 			{
 				return Found;
 			}
-			for (const char* const Tab : { "SETTINGS_SECTION_GENERAL", "SETTINGS_SECTION_AUDIO", "SETTINGS_SECTION_DISPLAY" })
+			for (const char* const Tab : { "SETTINGS_SECTION_GENERAL", "SETTINGS_SECTION_AUDIO", "SETTINGS_SECTION_DISPLAY", "SETTINGS_SECTION_GRAPHICS" })
 			{
 				if (auto TabButton = FindButton(Text(Tab)))
 				{

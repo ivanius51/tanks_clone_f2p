@@ -123,7 +123,7 @@
 			"action": "art_style",
 			"id": "art_style",
 			"description": "SETTINGS_DESC_ART_STYLE",
-			"section": "SETTINGS_SECTION_DISPLAY",
+			"section": "SETTINGS_SECTION_GRAPHICS",
 			"kind": "choice",
 			"options": [
 				"ART_STYLE_PIXEL",
@@ -183,7 +183,7 @@
 			"action": "quality",
 			"id": "quality",
 			"description": "SETTINGS_DESC_QUALITY",
-			"section": "SETTINGS_SECTION_DISPLAY",
+			"section": "SETTINGS_SECTION_GRAPHICS",
 			"kind": "choice",
 			"options": [
 				"QUALITY_LOW",
@@ -199,7 +199,7 @@
 			"action": "bump_mapping",
 			"id": "bump_mapping",
 			"description": "SETTINGS_DESC_BUMP",
-			"section": "SETTINGS_SECTION_DISPLAY",
+			"section": "SETTINGS_SECTION_GRAPHICS",
 			"kind": "toggle",
 			"checked_when": "bump_on",
 			"sample": "On",

@@ -17,6 +17,12 @@
 
 namespace game
 {
+namespace
+{
+	/** The depth of a carve that goes through the whole tile (a tile is four quarters). */
+	constexpr float WholeTileQuarters = 4.0f;
+}
+
 
 namespace
 {
@@ -47,6 +53,9 @@ void Wall::Configure(const model::JsonValue::Object& InData)
 	BlastDamage = DataConverter::GetInt(InData, "blast_damage", 0);
 	bBreakBlast = DataConverter::GetBool(InData, "break_blast", bBreakBlast);
 	BreakEffect = DataConverter::GetString(InData, "break_effect", "");
+	PartEffect = DataConverter::GetString(InData, "part_effect", "");
+	CrumbleCells = DataConverter::GetInt(InData, "crumble_cells", 0);
+	CrumbleMargin = DataConverter::GetFloat(InData, "crumble_margin_tiles", 0.0f) * TileSize;
 	const float Lifetime = DataConverter::GetFloat(InData, "lifetime_seconds", 0.0f);
 	ExpiryBlastRadius = DataConverter::GetFloat(InData, "expiry_blast_radius_tiles", 0.0f) * TileSize;
 	ExpiryBlastDamage = DataConverter::GetInt(InData, "expiry_blast_damage", 0);
@@ -241,7 +250,17 @@ int Wall::Chip(const model::RectF& InArea, const model::HitSide InSide, const fl
 		return 0;
 	}
 	const model::RectF Box = GetCollisionRect();
-	if (!InArea.Intersects(Box))
+	// What is left of a worn wall is a few crumbs a small bullet would take many shots to find: a shot that lands close takes them all.
+	model::RectF Area = InArea;
+	float Depth = InDepth;
+	int Damage = InDamage;
+	if (CrumbleCells > 0 && GetMask().CountSolid() <= CrumbleCells && Area.Inflated(CrumbleMargin).Intersects(Box))
+	{
+		Area = Area.Inflated(CrumbleMargin);
+		Depth = WholeTileQuarters;
+		Damage = std::max(Damage, GetMask().GetFullCellHealth());
+	}
+	if (!Area.Intersects(Box))
 	{
 		return 0;
 	}
@@ -250,7 +269,7 @@ int Wall::Chip(const model::RectF& InArea, const model::HitSide InSide, const fl
 		return 0;
 	}
 	PhysicsManager& Physics = GameContext::Get<PhysicsManager>();
-	const model::GridCarveResult Result = Physics.GetWorld().Carve(PhysicsBody, InArea, InSide, InDepth, InDamage);
+	const model::GridCarveResult Result = Physics.GetWorld().Carve(PhysicsBody, Area, InSide, Depth, Damage);
 	Physics.Pump();
 	const int Removed = Result.Removed;
 	if (Removed > 0)
@@ -269,13 +288,22 @@ void Wall::OnCarved(const model::CarveEvent& InEvent)
 	DebrisHeading = InEvent.Result.Heading;
 	BrokenCells = InEvent.Result.BrokenCells;
 	Redraw();
-	BrokenCells.Clear();
 	RedrawAbove();
+	if (!BrokenCells.IsEmpty())
+	{
+		LastPartSpot = GetCellsCenter(BrokenCells);
+	}
 	if (InEvent.bEmptied)
 	{
 		events::Report("wall.destroyed");
 		Kill();
 	}
+	else if (GetVisual() && !PartEffect.empty() && !BrokenCells.IsEmpty())
+	{
+		PlayEffect(PartEffect, LastPartSpot, DebrisHeading);
+	}
+	bChipped = true;
+	BrokenCells.Clear();
 }
 
 void Wall::Redraw()
@@ -346,6 +374,18 @@ void Wall::RedrawAbove()
 	}
 }
 
+model::Vec2f Wall::GetCellsCenter(const TArray<model::CellCoord>& InCells) const
+{
+	const model::RectF Box = GetCollisionRect();
+	const float Cell = GetCellSize();
+	model::Vec2f Sum;
+	for (const model::CellCoord& Coord : InCells)
+	{
+		Sum += model::Vec2f(Box.Origin.X + (static_cast<float>(Coord.Column) + 0.5f) * Cell, Box.Origin.Y + (static_cast<float>(Coord.Row) + 0.5f) * Cell);
+	}
+	return InCells.IsEmpty() ? GetPosition() : Sum / static_cast<float>(InCells.Size());
+}
+
 void Wall::OnKilled()
 {
 	if (MergeView)
@@ -356,7 +396,13 @@ void Wall::OnKilled()
 	if (GetVisual())
 	{
 		GetVisual()->ThrowWallDebris();
-		if (!BreakEffect.empty())
+		// The block going all at once gets the big effect where it stood; one finished off after being worn down only
+		// shows its last cells falling.
+		if (bChipped && !PartEffect.empty())
+		{
+			PlayEffect(PartEffect, LastPartSpot, DebrisHeading);
+		}
+		else if (!BreakEffect.empty())
 		{
 			PlayEffect(BreakEffect, GetPosition(), DebrisHeading);
 		}

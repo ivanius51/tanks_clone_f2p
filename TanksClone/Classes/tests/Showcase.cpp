@@ -552,7 +552,7 @@ namespace tests
 					{ cocos2d::Director::getInstance()->replaceScene(view::cocos::SettingsScene::CreateScene()); }, ScreenSettleSeconds, "settings.png" });
 				GShow.Shots.PushBack({ []()
 					{
-						view::cocos::SettingsPanel::OpenOnTab("SETTINGS_SECTION_DISPLAY");
+						view::cocos::SettingsPanel::OpenOnTab("SETTINGS_SECTION_GRAPHICS");
 						cocos2d::Director::getInstance()->replaceScene(view::cocos::SettingsScene::CreateScene());
 					},
 					ScreenSettleSeconds, "settings_display.png" });

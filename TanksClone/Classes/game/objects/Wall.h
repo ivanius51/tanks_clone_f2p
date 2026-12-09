@@ -95,5 +95,16 @@ private:
 	/** Effect of the wall falling apart; empty plays none. */
 	std::string BreakEffect;
 	model::Vec2f DebrisHeading;
+	/** Effect of a few cells falling off, with dust; empty plays none. */
+	std::string PartEffect;
+	/** A wall with this many cells or fewer left crumbles whole when a shot lands within CrumbleMargin of it (0 = never). */
+	int CrumbleCells = 0;
+	float CrumbleMargin = 0.0f;
+	/** Some cell fell before; the final break is then no longer the whole block going at once. */
+	bool bChipped = false;
+	/** Where the last cells fell, for the effect of a wall finished off piece by piece. */
+	model::Vec2f LastPartSpot;
+	/** The centre of the cells just broken, in world units. */
+	model::Vec2f GetCellsCenter(const TArray<model::CellCoord>& InCells) const;
 };
 } // namespace game

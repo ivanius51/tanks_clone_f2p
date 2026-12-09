@@ -9,6 +9,6 @@
 		{ "id": "background", "type": "rect", "fill_parent": true, "fill": "panel", "border": "button_border", "border_width": 2 },
 		{ "id": "title", "type": "label", "font_size": 16, "text_color": "accent" },
 		{ "id": "sections", "type": "widget", "widget": "editor_list", "item": "effect_button", "stretch": true },
-		{ "id": "rows", "type": "widget", "widget": "editor_list", "item": "editor_slider", "stretch": true }
+		{ "id": "rows", "type": "widget", "widget": "editor_list", "item": "effect_slider", "stretch": true }
 	]
 }
