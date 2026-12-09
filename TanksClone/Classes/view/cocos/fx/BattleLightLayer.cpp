@@ -13,6 +13,7 @@
 #include "core/ResourceIds.h"
 #include "services/DepthLook.h"
 #include "services/ResourceManager.h"
+#include "view/cocos/FrameLookup.h"
 #include "view/cocos/fx/SpriteLight.h"
 #include "ui/RenderOrder.h"
 
@@ -207,7 +208,7 @@ void BattleLightLayer::UpdateLights(TArray<FSource>& InOutSources)
 
 bool BattleLightLayer::AddPool()
 {
-	cocos2d::SpriteFrame* const Frame = GameContext::Get<ResourceManager>().FindFrame(PoolFrame);
+	cocos2d::SpriteFrame* const Frame = view::cocos::FindFrame(PoolFrame);
 	if (!Frame || Frame->getOriginalSize().width <= 0.0f)
 	{
 		return false;

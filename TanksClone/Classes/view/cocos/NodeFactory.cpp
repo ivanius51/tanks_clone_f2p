@@ -26,6 +26,7 @@
 #include "model/base/JsonValue.h"
 #include "services/ConfigRefs.h"
 #include "services/ResourceManager.h"
+#include "view/cocos/FrameLookup.h"
 #include "templates/TContainers.h"
 #include "ui/RenderOrder.h"
 
@@ -246,7 +247,7 @@ namespace
 		cocos2d::SpriteFrame* CurrentSpriteFrame = cocos2d::SpriteFrameCache::getInstance()->getSpriteFrameByName(Path);
 		if (!CurrentSpriteFrame && !cocos2d::FileUtils::getInstance()->isFileExist(Path))
 		{
-			CurrentSpriteFrame = GameContext::Get<ResourceManager>().FindFrame(Path);
+			CurrentSpriteFrame = view::cocos::FindFrame(Path);
 		}
 
 		if (AreVisualsHeadless() && InNodeType == ENodeType::Sprite)
@@ -343,7 +344,7 @@ namespace
 		TArray<cocos2d::SpriteFrame*> Frames;
 		for (int Index = 1; Index <= CurrentCount; ++Index)
 		{
-			if (cocos2d::SpriteFrame* const CurrentFrame = Resources.FindFrame(cocos2d::StringUtils::format(Pattern.c_str(), Index)))
+			if (cocos2d::SpriteFrame* const CurrentFrame = view::cocos::FindFrame(cocos2d::StringUtils::format(Pattern.c_str(), Index)))
 			{
 				Frames.PushBack(CurrentFrame);
 			}

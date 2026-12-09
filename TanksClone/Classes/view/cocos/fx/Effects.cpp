@@ -14,6 +14,7 @@
 #include "view/cocos/fx/ShockwaveLayer.h"
 #include "model/render/PointLights.h"
 #include "services/ResourceManager.h"
+#include "view/cocos/FrameLookup.h"
 #include "view/cocos/fx/SpriteLight.h"
 #include "ui/CocosConvert.h"
 #include "ui/RenderOrder.h"
@@ -46,9 +47,9 @@ namespace effects
 			auto CurrentAnimation = cocos2d::Animation::create();
 			for (int Index = 1; Index <= FrameCount; ++Index)
 			{
-				cocos2d::SpriteFrame* const CurrentFrame = Resources.FindFrame(cocos2d::StringUtils::format(FramePattern.c_str(), Index));
+				cocos2d::SpriteFrame* const CurrentFrame = view::cocos::FindFrame(cocos2d::StringUtils::format(FramePattern.c_str(), Index));
 				// A frame past the last one the art has: the effect ends there instead of flashing the missing-picture texture.
-				if (!CurrentFrame || Resources.IsPlaceholder(CurrentFrame))
+				if (!CurrentFrame || view::cocos::IsPlaceholder(CurrentFrame))
 				{
 					break;
 				}
@@ -154,7 +155,7 @@ namespace effects
 
 	void AddLightPool(const model::PointLightDef& InDef, cocos2d::Node& InParent, const cocos2d::Vec2& InPosition, const float InRadius)
 	{
-		cocos2d::SpriteFrame* const Frame = GameContext::Get<ResourceManager>().FindFrame(LightPoolFrame);
+		cocos2d::SpriteFrame* const Frame = view::cocos::FindFrame(LightPoolFrame);
 		if (!Frame || Frame->getOriginalSize().width <= 0.0f)
 		{
 			return;
@@ -203,7 +204,7 @@ namespace effects
 			return;
 		}
 
-		cocos2d::SpriteFrame* const CurrentFrame = GameContext::Get<ResourceManager>().FindFrame("spawn_marker");
+		cocos2d::SpriteFrame* const CurrentFrame = view::cocos::FindFrame("spawn_marker");
 		if (!CurrentFrame)
 		{
 			return;

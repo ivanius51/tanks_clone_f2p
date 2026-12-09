@@ -8,6 +8,7 @@
 #include "core/GameContext.h"
 #include "model/render/WidgetLayout.h"
 #include "services/ResourceManager.h"
+#include "view/cocos/FrameLookup.h"
 #include "model/render/RichText.h"
 #include "ui/HoverManager.h"
 #include "services/StringsManager.h"
@@ -783,7 +784,7 @@ void LayoutWidget::SetIconFrame(const std::string_view InChild, const std::strin
 	{
 		return;
 	}
-	cocos2d::SpriteFrame* const Frame = GameContext::Get<ResourceManager>().FindFrame(InFrame);
+	cocos2d::SpriteFrame* const Frame = view::cocos::FindFrame(InFrame);
 	if (Frame)
 	{
 		Entry->Picture->setSpriteFrame(Frame);

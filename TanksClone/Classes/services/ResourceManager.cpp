@@ -7,7 +7,7 @@
 #include "templates/TFunction.h"
 #include <iterator>
 
-#include "cocos2d.h"
+#include "ports/IFileSource.h"
 
 #include "core/ConfigReader.h"
 #include "core/GameConstants.h"
@@ -20,9 +20,6 @@ namespace game
 
 namespace
 {
-	constexpr const char* PumpKey = "RESOURCE_QUEUE_PUMP";
-	constexpr int PlaceholderSide = 16;
-	constexpr int PlaceholderCell = 4;
 
 	model::ResourceTable::ConfigResolver Resolver(const ConfigReader& InReader)
 	{
@@ -30,34 +27,6 @@ namespace
 		{ return InReader.HasConfig(InPath) ? &InReader.GetConfig(InPath) : nullptr; };
 	}
 
-	// Magenta and black checker: impossible to mistake for real art.
-	cocos2d::SpriteFrame* CreatePlaceholderFrame()
-	{
-		std::array<unsigned char, PlaceholderSide * PlaceholderSide * 4> Pixels = {};
-		for (int Y = 0; Y < PlaceholderSide; ++Y)
-		{
-			for (int X = 0; X < PlaceholderSide; ++X)
-			{
-				const bool bMagenta = ((X / PlaceholderCell) + (Y / PlaceholderCell)) % 2 == 0;
-				unsigned char* const Pixel = &Pixels[(Y * PlaceholderSide + X) * 4];
-				Pixel[0] = bMagenta ? 255 : 0;
-				Pixel[1] = 0;
-				Pixel[2] = bMagenta ? 255 : 0;
-				Pixel[3] = 255;
-			}
-		}
-		cocos2d::Texture2D* const Texture = new (std::nothrow) cocos2d::Texture2D();
-		if (!Texture)
-		{
-			return nullptr;
-		}
-		const cocos2d::Size Side(static_cast<float>(PlaceholderSide), static_cast<float>(PlaceholderSide));
-		Texture->initWithData(Pixels.data(), static_cast<ssize_t>(Pixels.size()), cocos2d::Texture2D::PixelFormat::RGBA8888, PlaceholderSide, PlaceholderSide, Side);
-		Texture->setAliasTexParameters();
-		cocos2d::SpriteFrame* const Frame = cocos2d::SpriteFrame::createWithTexture(Texture, cocos2d::Rect(cocos2d::Vec2::ZERO, Side));
-		Texture->release();
-		return Frame;
-	}
 }
 
 ResourceManager::ResourceManager()
@@ -69,21 +38,14 @@ ResourceManager::~ResourceManager()
 {
 	Sounds->Audio = nullptr;
 	Queue.CancelAll();
-	if (bPumping)
-	{
-		cocos2d::Director::getInstance()->getScheduler()->unschedule(PumpKey, this);
-	}
 }
 
-void ResourceManager::EnsurePumping()
+void ResourceManager::Pump()
 {
 	if (bPumping)
 	{
-		return;
+		Queue.Pump(PumpBudget);
 	}
-	bPumping = true;
-	cocos2d::Director::getInstance()->getScheduler()->schedule([this](float)
-		{ Queue.Pump(PumpBudget); }, this, 0.0f, CC_REPEAT_FOREVER, 0.0f, false, PumpKey);
 }
 
 void ResourceManager::CancelPendingLoads()
@@ -95,13 +57,13 @@ void ResourceManager::CancelPendingLoads()
 model::WorkQueue& ResourceManager::GetQueue()
 {
 	EnsureLoaded();
-	EnsurePumping();
+	bPumping = true;
 	return Queue;
 }
 
 void ResourceManager::ReadFileAsync(const std::string& InPath, const TFunction<void(TArray<unsigned char>)>& InDone)
 {
-	const std::string FullPath = cocos2d::FileUtils::getInstance()->fullPathForFilename(InPath);
+	const std::string FullPath = GameContext::Get().GetFileSource().Locate(InPath);
 	GetQueue().Submit<TArray<unsigned char>>(
 		[FullPath]()
 		{
@@ -296,7 +258,7 @@ void ResourceManager::AcquireSoundAsync(const std::string_view InName, const TFu
 	SoundResource::CreateAsync(NameId, PathId, Sounds, [this, NameId, PathId, Pending](SoundHandle InHandle)
 		{
 				// With the sound off the engine refuses every load; only a missing file is a missing sound.
-				if (InHandle || !cocos2d::FileUtils::getInstance()->isFileExist(std::string(PathId.View())))
+				if (InHandle || !GameContext::Get().GetFileSource().Exists(std::string(PathId.View())))
 				{
 					Record(model::ResourceKind::Sound, NameId.View(), InHandle);
 				}
@@ -357,31 +319,6 @@ void ResourceManager::SetSmoothPixels(const bool bInSmooth)
 bool ResourceManager::IsSmoothPixels() const
 {
 	return Atlases->bSmoothPixels;
-}
-
-cocos2d::SpriteFrame* ResourceManager::GetPlaceholderFrame()
-{
-	if (!Placeholder)
-	{
-		Placeholder = CreatePlaceholderFrame();
-	}
-	return Placeholder.get();
-}
-
-bool ResourceManager::IsPlaceholder(const cocos2d::SpriteFrame* const InFrame) const
-{
-	return InFrame && InFrame == Placeholder.get();
-}
-
-cocos2d::SpriteFrame* ResourceManager::FindFrame(const std::string& InName)
-{
-	if (cocos2d::SpriteFrame* const Frame = cocos2d::SpriteFrameCache::getInstance()->getSpriteFrameByName(InName))
-	{
-		ReportOk(FrameKind, InName);
-		return Frame;
-	}
-	ReportMissing(FrameKind, InName, "no atlas holds it");
-	return GetPlaceholderFrame();
 }
 
 FPersistentString ResourceManager::ResolvePath(const model::ResourceId& InId, const model::ResourceKind InKind)

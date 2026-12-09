@@ -6,8 +6,6 @@
 #include <string>
 #include <string_view>
 
-#include "2d/CCSpriteFrame.h"
-#include "base/CCRefPtr.h"
 
 #include "model/base/RefCounted.h"
 #include "model/base/ResourceId.h"
@@ -54,6 +52,8 @@ public:
 	void AcquireSoundAsync(std::string_view InName, const TFunction<void(SoundHandle), UiCallbackInlineSize>& InDone);
 	void ReadFileAsync(const std::string& InPath, const TFunction<void(TArray<unsigned char>)>& InDone);
 	void CancelPendingLoads();
+	/** Runs the queued loads for a share of a frame; the clock driver calls it every frame. */
+	void Pump();
 	model::WorkQueue& GetQueue();
 	SoundHandle AcquireSound(std::string_view InName);
 	bool IsSoundLoaded(std::string_view InName) const;
@@ -69,9 +69,6 @@ public:
 	bool IsTableLoaded() const;
 	void SetConfigReader(const ConfigReader* InReader);
 
-	cocos2d::SpriteFrame* FindFrame(const std::string& InName);
-	cocos2d::SpriteFrame* GetPlaceholderFrame();
-	bool IsPlaceholder(const cocos2d::SpriteFrame* InFrame) const;
 	void ReportOk(std::string_view InKind, std::string_view InName);
 	void ReportMissing(std::string_view InKind, std::string_view InName, std::string_view InDetail);
 	const model::ResourceStatusBook& GetStatus() const;
@@ -81,7 +78,6 @@ public:
 
 private:
 	void EnsureLoaded();
-	void EnsurePumping();
 	const ConfigReader& GetReader() const;
 	static std::string_view KindName(model::ResourceKind InKind);
 	template <typename THandle>
@@ -89,14 +85,13 @@ private:
 
 	model::ResourceTable Table;
 	model::WorkQueue Queue;
-	bool bPumping = false;
+	bool bPumping = false; // set once something is queued
 	std::chrono::microseconds PumpBudget{ 4000 };
-	FAtlasRegistryHandle Atlases { FAtlasRegistryHandle::Create<AtlasRegistry>() };
-	FSoundRegistryHandle Sounds { FSoundRegistryHandle::Create<SoundRegistry>() };
+	FAtlasRegistryHandle Atlases{ FAtlasRegistryHandle::Create<AtlasRegistry>() };
+	FSoundRegistryHandle Sounds{ FSoundRegistryHandle::Create<SoundRegistry>() };
 	TArray<AtlasHandle> KeptAtlases;
 	bool bLoaded = false;
 	const ConfigReader* Reader = nullptr;
 	model::ResourceStatusBook Status;
-	cocos2d::RefPtr<cocos2d::SpriteFrame> Placeholder;
 };
 } // namespace game

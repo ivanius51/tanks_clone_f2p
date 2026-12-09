@@ -854,6 +854,7 @@
     <ClInclude Include="..\Classes\view\cocos\CocosObjectVisual.h" />
     <ClInclude Include="..\Classes\view\cocos\CocosViewFactory.h" />
     <ClInclude Include="..\Classes\view\cocos\ConfigColor.h" />
+    <ClInclude Include="..\Classes\view\cocos\FrameLookup.h" />
     <ClInclude Include="..\Classes\view\cocos\fx\BattleLightLayer.h" />
     <ClInclude Include="..\Classes\view\cocos\fx\Effects.h" />
     <ClInclude Include="..\Classes\view\cocos\fx\GradeLayer.h" />
@@ -1065,6 +1066,7 @@
     <ClCompile Include="..\Classes\ui\ForestSpriteLayer.cpp" />
     <ClCompile Include="..\Classes\ui\ForestTileLayer.cpp" />
     <ClCompile Include="..\Classes\view\cocos\CocosViewFactory.cpp" />
+    <ClCompile Include="..\Classes\view\cocos\FrameLookup.cpp" />
     <ClCompile Include="..\Classes\view\cocos\fx\BattleLightLayer.cpp" />
     <ClCompile Include="..\Classes\view\cocos\fx\Effects.cpp" />
     <ClCompile Include="..\Classes\view\cocos\fx\GradeLayer.cpp" />

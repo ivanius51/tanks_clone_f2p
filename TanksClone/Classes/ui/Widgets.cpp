@@ -12,6 +12,7 @@
 #include "services/InputManager.h"
 #include "services/ProfileManager.h"
 #include "services/ResourceManager.h"
+#include "view/cocos/FrameLookup.h"
 #include "services/StringsManager.h"
 #include "services/UiStyle.h"
 #include "ui/ActionListener.h"
@@ -195,7 +196,7 @@ namespace widgets
 
 	cocos2d::Sprite* CreateFrameSprite(const std::string& InFrame)
 	{
-		cocos2d::SpriteFrame* const CurrentFrame = GameContext::Get<ResourceManager>().FindFrame(InFrame);
+		cocos2d::SpriteFrame* const CurrentFrame = view::cocos::FindFrame(InFrame);
 		return CurrentFrame ? cocos2d::Sprite::createWithSpriteFrame(CurrentFrame) : nullptr;
 	}
 

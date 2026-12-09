@@ -1,4 +1,4 @@
-﻿#include "tests/unit/engine/ResourceIdTests.h"
+#include "tests/unit/engine/ResourceIdTests.h"
 #include "tests/unit/engine/UnitTestHelpers.h"
 
 #include "ports/ILogSink.h"
@@ -147,6 +147,7 @@
 #include "services/AudioManager.h"
 #include "platform/DisplaySettings.h"
 #include "services/ResourceManager.h"
+#include "view/cocos/FrameLookup.h"
 #include "ui/LayoutWidget.h"
 #include "ui/WidgetFactory.h"
 #include "viewmodel/MenuEditSession.h"
@@ -427,12 +428,12 @@ void AddResourceIdTests(TestSuite& InSuite)
 	InSuite.Add("ResourceManager: a missing frame gives the placeholder, recorded once; a missing atlas is not tried again", [](TestContext& InContext)
 		{
 						ResourceManager Manager;
-						cocos2d::SpriteFrame* const Missing = Manager.FindFrame("no_such_frame");
-						InContext.Expect(Missing && Manager.IsPlaceholder(Missing), "placeholder instead of nullptr");
-						InContext.Expect(Manager.FindFrame("no_such_frame") == Missing, "the same placeholder");
-						InContext.Expect(Manager.GetStatus().IsMissing(ResourceManager::FrameKind, "no_such_frame"), "recorded missing");
-						InContext.Expect(!Manager.IsPlaceholder(Manager.FindFrame("bonus_ammo")), "a real frame is returned as is");
-						InContext.Expect(Manager.GetStatus().Get(ResourceManager::FrameKind, "bonus_ammo") == model::ResourceState::Ok, "recorded ok");
+						cocos2d::SpriteFrame* const Missing = view::cocos::FindFrame("no_such_frame");
+						InContext.Expect(Missing && view::cocos::IsPlaceholder(Missing), "placeholder instead of nullptr");
+						InContext.Expect(view::cocos::FindFrame("no_such_frame") == Missing, "the same placeholder");
+						InContext.Expect(GameContext::Get<ResourceManager>().GetStatus().IsMissing(ResourceManager::FrameKind, "no_such_frame"), "recorded missing");
+						InContext.Expect(!view::cocos::IsPlaceholder(view::cocos::FindFrame("bonus_ammo")), "a real frame is returned as is");
+						InContext.Expect(GameContext::Get<ResourceManager>().GetStatus().Get(ResourceManager::FrameKind, "bonus_ammo") == model::ResourceState::Ok, "recorded ok");
 						InContext.Expect(!static_cast<bool>(Manager.AcquireAtlas("atlas.no_such_atlas")), "unknown atlas");
 						InContext.Expect(Manager.GetStatus().IsMissing("atlases", "atlas.no_such_atlas"), "recorded missing");
 						InContext.Expect(static_cast<bool>(Manager.AcquireAtlas("atlas.enemy_boss")), "a known atlas loads");

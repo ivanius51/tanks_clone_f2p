@@ -2084,6 +2084,9 @@
     <ClInclude Include="..\Classes\view\cocos\ConfigColor.h">
       <Filter>Classes\view\cocos</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\view\cocos\FrameLookup.h">
+      <Filter>Classes\view\cocos</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\view\cocos\fx\BattleLightLayer.h">
       <Filter>Classes\view\cocos\fx</Filter>
     </ClInclude>
@@ -2978,6 +2981,9 @@
       <Filter>Classes\view\cocos</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\view\cocos\CocosViewFactory.cpp">
+      <Filter>Classes\view\cocos</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\view\cocos\FrameLookup.cpp">
       <Filter>Classes\view\cocos</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\view\cocos\fx\BattleLightLayer.cpp">

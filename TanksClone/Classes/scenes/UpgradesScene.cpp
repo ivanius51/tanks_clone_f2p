@@ -24,6 +24,7 @@
 #include "services/ConfigRefs.h"
 #include "services/ProfileManager.h"
 #include "services/ResourceManager.h"
+#include "view/cocos/FrameLookup.h"
 #include "services/StringsManager.h"
 #include "services/UiStyle.h"
 #include "services/UpgradeManager.h"
@@ -849,7 +850,7 @@ void UpgradesScene::OpenIconPicker()
 	for (int Index = 0; Index < Count; ++Index)
 	{
 		const std::string Name = Icons->GetItem(static_cast<std::size_t>(Index))->ReadString().value_or(std::string());
-		cocos2d::SpriteFrame* const Frame = GameContext::Get<ResourceManager>().FindFrame(Name);
+		cocos2d::SpriteFrame* const Frame = view::cocos::FindFrame(Name);
 		if (!Frame)
 		{
 			continue;
