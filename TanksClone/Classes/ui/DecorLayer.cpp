@@ -10,14 +10,13 @@ namespace
 {
 	constexpr float StandingAnchorY = 0.1f;
 	constexpr GLubyte PatchOpacity = 170;
-	constexpr GLubyte ShadowOpacity = 150;
-	constexpr float ShadowOffsetShare = 0.22f; // of the sprite height, down and to the right
+	constexpr float ObjectHeightShare = 0.5f; // object height in tiles, as a share of its width
 }
 
-DecorLayer* DecorLayer::Create(const model::DecorSettings& InSettings, const TArray<model::DecorSprite>& InSprites, const int InRows)
+DecorLayer* DecorLayer::Create(const model::DecorSettings& InSettings, const TArray<model::DecorSprite>& InSprites, const int InRows, const cocos2d::Vec2& InShadowPerTile, const float InShadowOpacity)
 {
 	DecorLayer* const Layer = new DecorLayer();
-	Layer->Build(InSettings, InSprites, InRows);
+	Layer->Build(InSettings, InSprites, InRows, InShadowPerTile, InShadowOpacity);
 	if (Layer->getChildrenCount() == 0)
 	{
 		delete Layer;
@@ -27,7 +26,7 @@ DecorLayer* DecorLayer::Create(const model::DecorSettings& InSettings, const TAr
 	return Layer;
 }
 
-void DecorLayer::Build(const model::DecorSettings& InSettings, const TArray<model::DecorSprite>& InSprites, const int InRows)
+void DecorLayer::Build(const model::DecorSettings& InSettings, const TArray<model::DecorSprite>& InSprites, const int InRows, const cocos2d::Vec2& InShadowPerTile, const float InShadowOpacity)
 {
 	init();
 	const TArray<model::DecorItemDef>& Items = InSettings.GetItems();
@@ -66,13 +65,14 @@ void DecorLayer::Build(const model::DecorSettings& InSettings, const TArray<mode
 			// The contact shadow is its own sprite: it works the same on snow and on dark soil.
 			if (cocos2d::Sprite* const Shadow = cocos2d::Sprite::createWithSpriteFrameName(Item.Frame))
 			{
-				const float Offset = std::max(2.5f, Shadow->getContentSize().height * Scale * ShadowOffsetShare);
+				// the same light as for tanks and walls: the shadow falls as far as the object is high (about half of its size)
+				const cocos2d::Vec2 Fall = InShadowPerTile * (Item.SizeTiles * Placed.Scale * ObjectHeightShare);
 				Shadow->setColor(cocos2d::Color3B::BLACK);
-				Shadow->setOpacity(ShadowOpacity);
+				Shadow->setOpacity(static_cast<GLubyte>(std::clamp(InShadowOpacity, 0.0f, 1.0f) * 255.0f));
 				Shadow->setAnchorPoint(Anchor);
 				Shadow->setScale(Placed.bFlip ? -Scale : Scale, Scale);
 				Shadow->setRotation(Placed.Rotation);
-				Shadow->setPosition(Position + cocos2d::Vec2(Offset, -Offset));
+				Shadow->setPosition(Position + Fall);
 				addChild(Shadow, -static_cast<int>(Y) * 2 - 1);
 			}
 		}

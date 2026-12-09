@@ -289,8 +289,12 @@ void LevelScenery::AddDecor(cocos2d::Node& InWorld) const
 		}
 	}
 	const TArray<model::DecorSprite> Placed = model::DecorPlacement::Place(Columns, Rows, Blocked, BuildWallMask(), Floor, Seed + DecorSeedShift, Settings);
+	DepthLook& Look = GameContext::Get<DepthLook>();
+	const model::Vec2f UnitFall = Look.GetSettings().GetScreenShadow(1.0f) * TileSize;
+	const cocos2d::Vec2 ShadowFall(UnitFall.X, UnitFall.Y);
+	const float ShadowOpacity = Look.IsShadowEnabled() ? std::min(1.0f, Look.GetSettings().GetLight().GetShadowOpacity() * 1.2f) : 0.0f;
 	// One layer below the ground shadows: the wall shadow then darkens the tufts at a wall foot completely.
-	if (cocos2d::Node* const Layer = view::cocos::DecorLayer::Create(Settings, Placed, Rows))
+	if (cocos2d::Node* const Layer = view::cocos::DecorLayer::Create(Settings, Placed, Rows, ShadowFall, ShadowOpacity))
 	{
 		InWorld.addChild(Layer, view::cocos::GetZOrder(model::RenderLayer::Ground, 1));
 	}
