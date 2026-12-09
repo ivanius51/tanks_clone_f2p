@@ -30,7 +30,7 @@
 		</dict>
 		<key>field/decor_big03</key>
 		<dict>
-			<key>frame</key><string>{{822,162},{160,112}}</string>
+			<key>frame</key><string>{{2,961},{160,112}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{160,112}}</string>
@@ -78,7 +78,7 @@
 		</dict>
 		<key>field/decor_big09</key>
 		<dict>
-			<key>frame</key><string>{{330,162},{160,123}}</string>
+			<key>frame</key><string>{{398,829},{160,123}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{160,123}}</string>
@@ -86,7 +86,7 @@
 		</dict>
 		<key>field/decor_big10</key>
 		<dict>
-			<key>frame</key><string>{{494,162},{160,123}}</string>
+			<key>frame</key><string>{{562,829},{160,123}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{160,123}}</string>
@@ -94,7 +94,7 @@
 		</dict>
 		<key>field/decor_big11</key>
 		<dict>
-			<key>frame</key><string>{{658,162},{160,123}}</string>
+			<key>frame</key><string>{{726,829},{160,123}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{160,123}}</string>
@@ -102,7 +102,7 @@
 		</dict>
 		<key>field/decor_small00</key>
 		<dict>
-			<key>frame</key><string>{{764,505},{48,43}}</string>
+			<key>frame</key><string>{{560,1077},{48,43}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{48,43}}</string>
@@ -110,7 +110,7 @@
 		</dict>
 		<key>field/decor_small01</key>
 		<dict>
-			<key>frame</key><string>{{206,505},{47,48}}</string>
+			<key>frame</key><string>{{2,1077},{47,48}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{47,48}}</string>
@@ -118,7 +118,7 @@
 		</dict>
 		<key>field/decor_small02</key>
 		<dict>
-			<key>frame</key><string>{{920,505},{48,41}}</string>
+			<key>frame</key><string>{{716,1077},{48,41}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{48,41}}</string>
@@ -126,7 +126,7 @@
 		</dict>
 		<key>field/decor_small03</key>
 		<dict>
-			<key>frame</key><string>{{257,505},{48,48}}</string>
+			<key>frame</key><string>{{53,1077},{48,48}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{48,48}}</string>
@@ -134,7 +134,7 @@
 		</dict>
 		<key>field/decor_small04</key>
 		<dict>
-			<key>frame</key><string>{{504,505},{48,47}}</string>
+			<key>frame</key><string>{{300,1077},{48,47}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{48,47}}</string>
@@ -142,7 +142,7 @@
 		</dict>
 		<key>field/decor_small05</key>
 		<dict>
-			<key>frame</key><string>{{556,505},{48,47}}</string>
+			<key>frame</key><string>{{352,1077},{48,47}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{48,47}}</string>
@@ -150,7 +150,7 @@
 		</dict>
 		<key>field/decor_small06</key>
 		<dict>
-			<key>frame</key><string>{{660,505},{48,46}}</string>
+			<key>frame</key><string>{{456,1077},{48,46}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{48,46}}</string>
@@ -158,7 +158,7 @@
 		</dict>
 		<key>field/decor_small07</key>
 		<dict>
-			<key>frame</key><string>{{608,505},{48,47}}</string>
+			<key>frame</key><string>{{404,1077},{48,47}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{48,47}}</string>
@@ -166,7 +166,7 @@
 		</dict>
 		<key>field/decor_small08</key>
 		<dict>
-			<key>frame</key><string>{{972,505},{48,40}}</string>
+			<key>frame</key><string>{{768,1077},{48,40}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{48,40}}</string>
@@ -174,7 +174,7 @@
 		</dict>
 		<key>field/decor_small09</key>
 		<dict>
-			<key>frame</key><string>{{106,573},{48,37}}</string>
+			<key>frame</key><string>{{924,1077},{48,37}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{48,37}}</string>
@@ -182,7 +182,7 @@
 		</dict>
 		<key>field/decor_small10</key>
 		<dict>
-			<key>frame</key><string>{{54,573},{48,38}}</string>
+			<key>frame</key><string>{{872,1077},{48,38}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{48,38}}</string>
@@ -190,7 +190,7 @@
 		</dict>
 		<key>field/decor_small11</key>
 		<dict>
-			<key>frame</key><string>{{868,505},{48,42}}</string>
+			<key>frame</key><string>{{664,1077},{48,42}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{48,42}}</string>
@@ -198,7 +198,7 @@
 		</dict>
 		<key>field/decor_small12</key>
 		<dict>
-			<key>frame</key><string>{{712,505},{48,44}}</string>
+			<key>frame</key><string>{{508,1077},{48,44}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{48,44}}</string>
@@ -206,7 +206,7 @@
 		</dict>
 		<key>field/decor_small13</key>
 		<dict>
-			<key>frame</key><string>{{309,505},{47,48}}</string>
+			<key>frame</key><string>{{105,1077},{47,48}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{47,48}}</string>
@@ -214,7 +214,7 @@
 		</dict>
 		<key>field/decor_small14</key>
 		<dict>
-			<key>frame</key><string>{{816,505},{48,43}}</string>
+			<key>frame</key><string>{{612,1077},{48,43}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{48,43}}</string>
@@ -222,7 +222,7 @@
 		</dict>
 		<key>field/decor_small15</key>
 		<dict>
-			<key>frame</key><string>{{158,573},{48,35}}</string>
+			<key>frame</key><string>{{2,1129},{48,35}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{48,35}}</string>
@@ -230,7 +230,7 @@
 		</dict>
 		<key>field/decor_small16</key>
 		<dict>
-			<key>frame</key><string>{{2,573},{48,40}}</string>
+			<key>frame</key><string>{{820,1077},{48,40}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{48,40}}</string>
@@ -238,7 +238,7 @@
 		</dict>
 		<key>field/decor_small17</key>
 		<dict>
-			<key>frame</key><string>{{360,505},{45,48}}</string>
+			<key>frame</key><string>{{156,1077},{45,48}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{45,48}}</string>
@@ -246,7 +246,7 @@
 		</dict>
 		<key>field/decor_small18</key>
 		<dict>
-			<key>frame</key><string>{{409,505},{44,48}}</string>
+			<key>frame</key><string>{{205,1077},{44,48}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{44,48}}</string>
@@ -254,7 +254,7 @@
 		</dict>
 		<key>field/decor_small19</key>
 		<dict>
-			<key>frame</key><string>{{457,505},{43,48}}</string>
+			<key>frame</key><string>{{253,1077},{43,48}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{43,48}}</string>
@@ -262,7 +262,7 @@
 		</dict>
 		<key>field/floor_forest_1</key>
 		<dict>
-			<key>frame</key><string>{{2,301},{64,64}}</string>
+			<key>frame</key><string>{{166,961},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
@@ -270,7 +270,7 @@
 		</dict>
 		<key>field/floor_forest_2</key>
 		<dict>
-			<key>frame</key><string>{{70,301},{64,64}}</string>
+			<key>frame</key><string>{{234,961},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
@@ -278,7 +278,7 @@
 		</dict>
 		<key>field/floor_mud_1</key>
 		<dict>
-			<key>frame</key><string>{{138,301},{64,64}}</string>
+			<key>frame</key><string>{{302,961},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
@@ -286,7 +286,7 @@
 		</dict>
 		<key>field/floor_mud_2</key>
 		<dict>
-			<key>frame</key><string>{{206,301},{64,64}}</string>
+			<key>frame</key><string>{{370,961},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
@@ -294,7 +294,7 @@
 		</dict>
 		<key>field/floor_road_1</key>
 		<dict>
-			<key>frame</key><string>{{274,301},{64,64}}</string>
+			<key>frame</key><string>{{438,961},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
@@ -302,7 +302,7 @@
 		</dict>
 		<key>field/floor_road_2</key>
 		<dict>
-			<key>frame</key><string>{{342,301},{64,64}}</string>
+			<key>frame</key><string>{{506,961},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
@@ -310,7 +310,7 @@
 		</dict>
 		<key>field/floor_water_1</key>
 		<dict>
-			<key>frame</key><string>{{410,301},{64,64}}</string>
+			<key>frame</key><string>{{574,961},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
@@ -318,7 +318,7 @@
 		</dict>
 		<key>field/floor_water_2</key>
 		<dict>
-			<key>frame</key><string>{{478,301},{64,64}}</string>
+			<key>frame</key><string>{{642,961},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
@@ -326,295 +326,295 @@
 		</dict>
 		<key>field/ground_1</key>
 		<dict>
-			<key>frame</key><string>{{546,301},{64,64}}</string>
+			<key>frame</key><string>{{330,162},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
-			<key>sourceSize</key><string>{64,64}</string>
+			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
+			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
 		<key>field/ground_10</key>
 		<dict>
-			<key>frame</key><string>{{614,301},{64,64}}</string>
+			<key>frame</key><string>{{462,162},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
-			<key>sourceSize</key><string>{64,64}</string>
+			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
+			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
 		<key>field/ground_11</key>
 		<dict>
-			<key>frame</key><string>{{682,301},{64,64}}</string>
+			<key>frame</key><string>{{594,162},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
-			<key>sourceSize</key><string>{64,64}</string>
+			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
+			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
 		<key>field/ground_12</key>
 		<dict>
-			<key>frame</key><string>{{750,301},{64,64}}</string>
+			<key>frame</key><string>{{726,162},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
-			<key>sourceSize</key><string>{64,64}</string>
+			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
+			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
 		<key>field/ground_13</key>
 		<dict>
-			<key>frame</key><string>{{818,301},{64,64}}</string>
+			<key>frame</key><string>{{858,162},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
-			<key>sourceSize</key><string>{64,64}</string>
+			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
+			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
 		<key>field/ground_14</key>
 		<dict>
-			<key>frame</key><string>{{886,301},{64,64}}</string>
+			<key>frame</key><string>{{2,301},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
-			<key>sourceSize</key><string>{64,64}</string>
+			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
+			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
 		<key>field/ground_15</key>
 		<dict>
-			<key>frame</key><string>{{954,301},{64,64}}</string>
+			<key>frame</key><string>{{134,301},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
-			<key>sourceSize</key><string>{64,64}</string>
+			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
+			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
 		<key>field/ground_16</key>
 		<dict>
-			<key>frame</key><string>{{2,369},{64,64}}</string>
+			<key>frame</key><string>{{266,301},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
-			<key>sourceSize</key><string>{64,64}</string>
+			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
+			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
 		<key>field/ground_17</key>
 		<dict>
-			<key>frame</key><string>{{70,369},{64,64}}</string>
+			<key>frame</key><string>{{398,301},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
-			<key>sourceSize</key><string>{64,64}</string>
+			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
+			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
 		<key>field/ground_18</key>
 		<dict>
-			<key>frame</key><string>{{138,369},{64,64}}</string>
+			<key>frame</key><string>{{530,301},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
-			<key>sourceSize</key><string>{64,64}</string>
+			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
+			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
 		<key>field/ground_19</key>
 		<dict>
-			<key>frame</key><string>{{206,369},{64,64}}</string>
+			<key>frame</key><string>{{662,301},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
-			<key>sourceSize</key><string>{64,64}</string>
+			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
+			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
 		<key>field/ground_2</key>
 		<dict>
-			<key>frame</key><string>{{274,369},{64,64}}</string>
+			<key>frame</key><string>{{794,301},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
-			<key>sourceSize</key><string>{64,64}</string>
+			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
+			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
 		<key>field/ground_20</key>
 		<dict>
-			<key>frame</key><string>{{342,369},{64,64}}</string>
+			<key>frame</key><string>{{2,433},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
-			<key>sourceSize</key><string>{64,64}</string>
+			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
+			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
 		<key>field/ground_21</key>
 		<dict>
-			<key>frame</key><string>{{410,369},{64,64}}</string>
+			<key>frame</key><string>{{134,433},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
-			<key>sourceSize</key><string>{64,64}</string>
+			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
+			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
 		<key>field/ground_22</key>
 		<dict>
-			<key>frame</key><string>{{478,369},{64,64}}</string>
+			<key>frame</key><string>{{266,433},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
-			<key>sourceSize</key><string>{64,64}</string>
+			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
+			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
 		<key>field/ground_23</key>
 		<dict>
-			<key>frame</key><string>{{546,369},{64,64}}</string>
+			<key>frame</key><string>{{398,433},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
-			<key>sourceSize</key><string>{64,64}</string>
+			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
+			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
 		<key>field/ground_24</key>
 		<dict>
-			<key>frame</key><string>{{614,369},{64,64}}</string>
+			<key>frame</key><string>{{530,433},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
-			<key>sourceSize</key><string>{64,64}</string>
+			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
+			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
 		<key>field/ground_25</key>
 		<dict>
-			<key>frame</key><string>{{682,369},{64,64}}</string>
+			<key>frame</key><string>{{662,433},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
-			<key>sourceSize</key><string>{64,64}</string>
+			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
+			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
 		<key>field/ground_26</key>
 		<dict>
-			<key>frame</key><string>{{750,369},{64,64}}</string>
+			<key>frame</key><string>{{794,433},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
-			<key>sourceSize</key><string>{64,64}</string>
+			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
+			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
 		<key>field/ground_27</key>
 		<dict>
-			<key>frame</key><string>{{818,369},{64,64}}</string>
+			<key>frame</key><string>{{2,565},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
-			<key>sourceSize</key><string>{64,64}</string>
+			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
+			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
 		<key>field/ground_28</key>
 		<dict>
-			<key>frame</key><string>{{886,369},{64,64}}</string>
+			<key>frame</key><string>{{134,565},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
-			<key>sourceSize</key><string>{64,64}</string>
+			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
+			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
 		<key>field/ground_29</key>
 		<dict>
-			<key>frame</key><string>{{954,369},{64,64}}</string>
+			<key>frame</key><string>{{266,565},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
-			<key>sourceSize</key><string>{64,64}</string>
+			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
+			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
 		<key>field/ground_3</key>
 		<dict>
-			<key>frame</key><string>{{2,437},{64,64}}</string>
+			<key>frame</key><string>{{398,565},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
-			<key>sourceSize</key><string>{64,64}</string>
+			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
+			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
 		<key>field/ground_30</key>
 		<dict>
-			<key>frame</key><string>{{70,437},{64,64}}</string>
+			<key>frame</key><string>{{530,565},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
-			<key>sourceSize</key><string>{64,64}</string>
+			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
+			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
 		<key>field/ground_31</key>
 		<dict>
-			<key>frame</key><string>{{138,437},{64,64}}</string>
+			<key>frame</key><string>{{662,565},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
-			<key>sourceSize</key><string>{64,64}</string>
+			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
+			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
 		<key>field/ground_32</key>
 		<dict>
-			<key>frame</key><string>{{206,437},{64,64}}</string>
+			<key>frame</key><string>{{794,565},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
-			<key>sourceSize</key><string>{64,64}</string>
+			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
+			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
 		<key>field/ground_33</key>
 		<dict>
-			<key>frame</key><string>{{274,437},{64,64}}</string>
+			<key>frame</key><string>{{2,697},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
-			<key>sourceSize</key><string>{64,64}</string>
+			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
+			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
 		<key>field/ground_34</key>
 		<dict>
-			<key>frame</key><string>{{342,437},{64,64}}</string>
+			<key>frame</key><string>{{134,697},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
-			<key>sourceSize</key><string>{64,64}</string>
+			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
+			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
 		<key>field/ground_35</key>
 		<dict>
-			<key>frame</key><string>{{410,437},{64,64}}</string>
+			<key>frame</key><string>{{266,697},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
-			<key>sourceSize</key><string>{64,64}</string>
+			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
+			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
 		<key>field/ground_36</key>
 		<dict>
-			<key>frame</key><string>{{478,437},{64,64}}</string>
+			<key>frame</key><string>{{398,697},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
-			<key>sourceSize</key><string>{64,64}</string>
+			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
+			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
 		<key>field/ground_4</key>
 		<dict>
-			<key>frame</key><string>{{546,437},{64,64}}</string>
+			<key>frame</key><string>{{530,697},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
-			<key>sourceSize</key><string>{64,64}</string>
+			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
+			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
 		<key>field/ground_5</key>
 		<dict>
-			<key>frame</key><string>{{614,437},{64,64}}</string>
+			<key>frame</key><string>{{662,697},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
-			<key>sourceSize</key><string>{64,64}</string>
+			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
+			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
 		<key>field/ground_6</key>
 		<dict>
-			<key>frame</key><string>{{682,437},{64,64}}</string>
+			<key>frame</key><string>{{794,697},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
-			<key>sourceSize</key><string>{64,64}</string>
+			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
+			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
 		<key>field/ground_7</key>
 		<dict>
-			<key>frame</key><string>{{750,437},{64,64}}</string>
+			<key>frame</key><string>{{2,829},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
-			<key>sourceSize</key><string>{64,64}</string>
+			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
+			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
 		<key>field/ground_8</key>
 		<dict>
-			<key>frame</key><string>{{818,437},{64,64}}</string>
+			<key>frame</key><string>{{134,829},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
-			<key>sourceSize</key><string>{64,64}</string>
+			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
+			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
 		<key>field/ground_9</key>
 		<dict>
-			<key>frame</key><string>{{886,437},{64,64}}</string>
+			<key>frame</key><string>{{266,829},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
-			<key>sourceSize</key><string>{64,64}</string>
+			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
+			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
 		<key>field/wall_base</key>
 		<dict>
-			<key>frame</key><string>{{954,437},{64,64}}</string>
+			<key>frame</key><string>{{710,961},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
@@ -622,7 +622,7 @@
 		</dict>
 		<key>field/wall_brick</key>
 		<dict>
-			<key>frame</key><string>{{2,505},{64,64}}</string>
+			<key>frame</key><string>{{778,961},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
@@ -630,7 +630,7 @@
 		</dict>
 		<key>field/wall_stone</key>
 		<dict>
-			<key>frame</key><string>{{70,505},{64,64}}</string>
+			<key>frame</key><string>{{846,961},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
@@ -638,7 +638,7 @@
 		</dict>
 		<key>field/wall_wood</key>
 		<dict>
-			<key>frame</key><string>{{138,505},{64,64}}</string>
+			<key>frame</key><string>{{914,961},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
@@ -649,7 +649,7 @@
 	<dict>
 		<key>format</key><integer>2</integer>
 		<key>realTextureFileName</key><string>field.png</string>
-		<key>size</key><string>{1024,1024}</string>
+		<key>size</key><string>{1024,2048}</string>
 		<key>textureFileName</key><string>field.png</string>
 	</dict>
 </dict>

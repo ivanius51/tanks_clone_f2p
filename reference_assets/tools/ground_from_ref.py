@@ -19,7 +19,8 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REF = os.path.join(HERE, "..", "art_ref", "ground")
-HD, SD = 64, 32
+HD, SD = 128, 64
+K = HD / 64.0  # pixel constants below were tuned for 64 px tiles
 CROP = 192  # source pixels per HD tile (1024 px reference -> about 5 x 5 tiles of detail)
 
 
@@ -40,6 +41,21 @@ def seamless(tile):
     weight = (ramp[:, None] * ramp[None, :])[..., None]
     shifted = np.roll(tile, (size // 2, size // 2), axis=(0, 1))
     return (tile * weight + shifted * (1 - weight)).astype(np.float32)
+
+
+def joined(tile, border):
+    """Matches the low frequencies of the tile edge to the shared border (so neighbours join without a seam), keeping the tile's own detail."""
+    delta = border.astype(np.float32) - tile.astype(np.float32)
+    n = delta.shape[0]
+    low = cv2.GaussianBlur(np.tile(delta, (3, 3, 1)), (0, 0), 5.0 * K)[n:2 * n, n:2 * n]
+    return np.clip(tile.astype(np.float32) + low * (1 - keep_of(tile.shape[0])), 0, 255)
+
+
+def keep_of(size):
+    dist = np.minimum(np.arange(size), np.arange(size)[::-1]).astype(np.float32)
+    edge = np.minimum(dist[:, None], dist[None, :])
+    ramp = np.clip(edge / (14.0 * K), 0, 1)
+    return (ramp * ramp * (3 - 2 * ramp))[..., None]
 
 
 def key_sheet(img):
@@ -115,9 +131,9 @@ def shade_object(tile, sprite_rgba, x0, y0, flat):
     h, w = sprite_rgba.shape[:2]
     alpha = np.zeros(tile.shape[:2], np.float32)
     alpha[y0:y0 + h, x0:x0 + w] = sprite_rgba[..., 3] / 255.0
-    soft = cv2.GaussianBlur(alpha, (0, 0), 1.0 if flat else 1.8)
-    soft = np.roll(soft, (1, 1) if flat else (2, 1), axis=(0, 1))
-    tight = cv2.GaussianBlur(alpha, (0, 0), 0.7)
+    soft = cv2.GaussianBlur(alpha, (0, 0), (1.0 if flat else 1.8) * K)
+    soft = np.roll(soft, tuple(int(round(v * K)) for v in ((1, 1) if flat else (2, 1))), axis=(0, 1))
+    tight = cv2.GaussianBlur(alpha, (0, 0), 0.7 * K)
     bright = float(tile.mean()) / 255.0
     gain = 1.0 if bright < 0.55 else 0.45  # on snow a full shadow reads as a black blot
     dark = np.clip(soft * (0.30 if flat else 0.5) + tight * (0.12 if flat else 0.3), 0, 0.65) * gain * (1 - alpha)
@@ -162,10 +178,10 @@ def place(tile, sprites, table, index, cx, cy, rng):
     kind, size = table[index]
     size = size * float(rng.uniform(0.85, 1.15))
     angle = float(rng.integers(-18, 19)) if kind in UPRIGHT else float(rng.integers(0, 360))
-    return paste(tile, sprites[index], cx, cy, int(round(size)), bool(rng.integers(0, 2)), angle, kind in FLAT, kind in DECAL)
+    return paste(tile, sprites[index], cx, cy, int(round(size * K)), bool(rng.integers(0, 2)), angle, kind in FLAT, kind in DECAL)
 
 
-MARGIN = 6
+MARGIN = int(6 * K)
 
 # Patch tiles (ground_33..36): mostly the base, with a soft-edged patch of another ground in the middle (about 30 percent).
 # (source image in art_ref/ground, BGR multiplier). The patch stays inside the tile, so the shared border is untouched.
@@ -181,12 +197,12 @@ PATCHES = {
 def patch_mask(rng):
     """A soft blob of about 30 percent of the tile, kept clear of the border."""
     yy, xx = np.mgrid[0:HD, 0:HD].astype(np.float32)
-    cx, cy = float(rng.uniform(26, HD - 26)), float(rng.uniform(26, HD - 26))
+    cx, cy = float(rng.uniform(26 * K, HD - 26 * K)), float(rng.uniform(26 * K, HD - 26 * K))
     noise = cv2.resize(rng.random((5, 5)).astype(np.float32), (HD, HD), interpolation=cv2.INTER_CUBIC) - 0.5
     fine = cv2.resize(rng.random((12, 12)).astype(np.float32), (HD, HD), interpolation=cv2.INTER_CUBIC) - 0.5
-    radius = 19.0 + noise * 18.0 + fine * 6.0
+    radius = (19.0 + noise * 18.0 + fine * 6.0) * K
     dist = np.sqrt((xx - cx) ** 2 + (yy - cy) ** 2)
-    return (np.clip((radius - dist) / 10.0, 0, 1) * 0.8)[..., None]
+    return (np.clip((radius - dist) / (10.0 * K), 0, 1) * 0.8)[..., None]
 
 
 def main():
@@ -224,22 +240,22 @@ def main():
     info = []  # per tile: kind and object boxes, for the later placement of big objects
     scatter = list(table)
     for n in range(1, 33):
-        tile = np.clip(random_tile() * keep + border * (1 - keep), 0, 255).astype(np.uint8)
+        tile = joined(random_tile(), border).astype(np.uint8)
         boxes = []
         if n <= 16:
             kind = "clear"
         elif n <= 24:
             kind = "random"
             for k in range(int(rng.integers(1, 3))):
-                cx, cy = int(rng.integers(14, HD - 14)), int(rng.integers(14, HD - 14))
+                cx, cy = int(rng.integers(int(14 * K), HD - int(14 * K))), int(rng.integers(int(14 * K), HD - int(14 * K)))
                 boxes.append(place(tile, small, table, int(rng.choice(scatter)), cx, cy, rng) + (k,))
         else:
             kind = "place"
             group = places[n - 25]
-            cx, cy = int(rng.integers(24, HD - 24)), int(rng.integers(24, HD - 24))
+            cx, cy = int(rng.integers(int(24 * K), HD - int(24 * K))), int(rng.integers(int(24 * K), HD - int(24 * K)))
             for k, index in enumerate(group):
                 ang = float(rng.uniform(0, 2 * np.pi))
-                r = 0 if k == 0 else float(rng.uniform(7, 12))
+                r = 0 if k == 0 else float(rng.uniform(7 * K, 12 * K))
                 boxes.append(place(tile, small, table, index, int(cx + r * np.cos(ang)), int(cy + r * np.sin(ang)), rng) + (index,))
         info.append({"frame": "ground_%d" % n, "kind": kind, "objects": [list(map(int, b)) for b in boxes]})
         cv2.imwrite(os.path.join(out_hd, "ground_%d.png" % n), tile)
@@ -252,7 +268,7 @@ def main():
         inner = cv2.resize(other[y:y + CROP, x:x + CROP], (HD, HD), interpolation=cv2.INTER_AREA).astype(np.float32)
         inner = np.clip(inner * np.array(mult, np.float32), 0, 255)
         mask = patch_mask(rng)
-        tile = np.clip(random_tile() * keep + border * (1 - keep), 0, 255)
+        tile = joined(random_tile(), border)
         inner = inner * 0.7 + tile * 0.3  # keeps a trace of the base grain, so the patch is a variation, not a sticker
         tile = (tile * (1 - mask) + inner * mask).astype(np.uint8)
         info.append({"frame": "ground_%d" % n, "kind": "patch", "objects": [], "source": source})
