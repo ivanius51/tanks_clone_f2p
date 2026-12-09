@@ -48,7 +48,8 @@
 					"weight": 2,
 					"upright": false,
 					"tinted": true,
-					"prep": "dirt/decor_bare"
+					"prep": "dirt/decor_bare",
+					"name": "rock"
 				},
 				{
 					"frame": "c_dirt_big02",
@@ -57,7 +58,8 @@
 					"weight": 2,
 					"upright": false,
 					"tinted": true,
-					"prep": "dirt/decor_bare"
+					"prep": "dirt/decor_bare",
+					"name": "rocks"
 				},
 				{
 					"frame": "c_dirt_big03",
@@ -66,7 +68,8 @@
 					"weight": 1,
 					"upright": false,
 					"tinted": true,
-					"prep": "dirt/decor_bare"
+					"prep": "dirt/decor_bare",
+					"name": "rock slab"
 				},
 				{
 					"frame": "c_dirt_big09",
@@ -76,6 +79,7 @@
 					"upright": false,
 					"tinted": true,
 					"prep": "dirt/decor_bare",
+					"name": "log",
 					"cast_squash": 0.9,
 					"cast_shift": -0.1,
 					"cast_rotation": 10.0,
@@ -94,6 +98,7 @@
 					"upright": false,
 					"tinted": true,
 					"prep": "dirt/decor_bare",
+					"name": "branch pile",
 					"cast_squash": 0.6,
 					"cast_shift": -0.05,
 					"cast_lift": 0.12,
@@ -111,7 +116,8 @@
 					"weight": 1,
 					"upright": false,
 					"tinted": true,
-					"prep": "dirt/decor_bare"
+					"prep": "dirt/decor_bare",
+					"name": "brick pile"
 				},
 				{ "frame": "c_city_small14", "group": "ground", "size": 0.14, "weight": 1, "upright": false, "tinted": true },
 				{ "frame": "c_city_small15", "group": "ground", "size": 0.14, "weight": 1, "upright": false, "tinted": true },
@@ -163,7 +169,8 @@
 					"weight": 2,
 					"upright": false,
 					"tinted": false,
-					"prep": "dirt/decor_bare"
+					"prep": "dirt/decor_bare",
+					"name": "mossy rock"
 				},
 				{
 					"frame": "dirt/decor_big04",
@@ -172,7 +179,8 @@
 					"weight": 2,
 					"upright": true,
 					"tinted": false,
-					"prep": "dirt/decor_bare"
+					"prep": "dirt/decor_bare",
+					"name": "orange bush"
 				},
 				{
 					"frame": "dirt/decor_big05",
@@ -181,7 +189,8 @@
 					"weight": 2,
 					"upright": true,
 					"tinted": false,
-					"prep": "dirt/decor_bare"
+					"prep": "dirt/decor_bare",
+					"name": "red bush"
 				},
 				{
 					"frame": "dirt/decor_big06",
@@ -190,7 +199,8 @@
 					"weight": 2,
 					"upright": true,
 					"tinted": false,
-					"prep": "dirt/decor_bare"
+					"prep": "dirt/decor_bare",
+					"name": "yellow bush"
 				},
 				{
 					"frame": "dirt/decor_big07",
@@ -199,7 +209,8 @@
 					"weight": 2,
 					"upright": true,
 					"tinted": false,
-					"prep": "dirt/decor_bare"
+					"prep": "dirt/decor_bare",
+					"name": "dry grass"
 				},
 				{
 					"frame": "dirt/decor_big08",
@@ -208,7 +219,8 @@
 					"weight": 2,
 					"upright": true,
 					"tinted": false,
-					"prep": "dirt/decor_bare"
+					"prep": "dirt/decor_bare",
+					"name": "fern"
 				},
 				{ "frame": "dirt/decor_patch00", "group": "patch", "size": 2.2, "weight": 1, "upright": false, "tinted": false },
 				{ "frame": "dirt/decor_patch01", "group": "patch", "size": 2.2, "weight": 1, "upright": false, "tinted": false },
@@ -250,7 +262,8 @@
 					"weight": 2,
 					"upright": false,
 					"tinted": true,
-					"prep": "field/decor_bare"
+					"prep": "field/decor_bare",
+					"name": "rock"
 				},
 				{
 					"frame": "c_dirt_big02",
@@ -259,7 +272,8 @@
 					"weight": 2,
 					"upright": false,
 					"tinted": true,
-					"prep": "field/decor_bare"
+					"prep": "field/decor_bare",
+					"name": "rocks"
 				},
 				{
 					"frame": "c_dirt_big03",
@@ -268,7 +282,8 @@
 					"weight": 1,
 					"upright": false,
 					"tinted": true,
-					"prep": "field/decor_bare"
+					"prep": "field/decor_bare",
+					"name": "rock slab"
 				},
 				{
 					"frame": "c_dirt_big09",
@@ -278,6 +293,7 @@
 					"upright": false,
 					"tinted": true,
 					"prep": "field/decor_bare",
+					"name": "log",
 					"cast_squash": 0.9,
 					"cast_shift": -0.1,
 					"cast_rotation": 10.0,
@@ -296,6 +312,7 @@
 					"upright": false,
 					"tinted": true,
 					"prep": "field/decor_bare",
+					"name": "branch pile",
 					"cast_squash": 0.6,
 					"cast_shift": -0.05,
 					"cast_lift": 0.12,
@@ -313,7 +330,8 @@
 					"weight": 1,
 					"upright": false,
 					"tinted": true,
-					"prep": "field/decor_bare"
+					"prep": "field/decor_bare",
+					"name": "brick pile"
 				},
 				{ "frame": "c_city_small14", "group": "ground", "size": 0.14, "weight": 1, "upright": false, "tinted": true },
 				{ "frame": "c_city_small15", "group": "ground", "size": 0.14, "weight": 1, "upright": false, "tinted": true },
@@ -481,7 +499,8 @@
 					"weight": 2,
 					"upright": false,
 					"tinted": false,
-					"prep": "field/decor_bare"
+					"prep": "field/decor_bare",
+					"name": "rock"
 				},
 				{
 					"frame": "field/decor_big01",
@@ -490,7 +509,8 @@
 					"weight": 2,
 					"upright": false,
 					"tinted": false,
-					"prep": "field/decor_bare"
+					"prep": "field/decor_bare",
+					"name": "mossy rock"
 				},
 				{
 					"frame": "field/decor_big02",
@@ -499,7 +519,8 @@
 					"weight": 2,
 					"upright": false,
 					"tinted": false,
-					"prep": "field/decor_bare"
+					"prep": "field/decor_bare",
+					"name": "rocks"
 				},
 				{
 					"frame": "field/decor_big03",
@@ -508,7 +529,8 @@
 					"weight": 2,
 					"upright": false,
 					"tinted": false,
-					"prep": "field/decor_bare"
+					"prep": "field/decor_bare",
+					"name": "rock slab"
 				},
 				{
 					"frame": "field/decor_big04",
@@ -517,7 +539,8 @@
 					"weight": 2,
 					"upright": true,
 					"tinted": false,
-					"prep": "field/decor_bare"
+					"prep": "field/decor_bare",
+					"name": "bush"
 				},
 				{
 					"frame": "field/decor_big05",
@@ -526,7 +549,8 @@
 					"weight": 2,
 					"upright": true,
 					"tinted": false,
-					"prep": "field/decor_bare"
+					"prep": "field/decor_bare",
+					"name": "flowering bush"
 				},
 				{
 					"frame": "field/decor_big06",
@@ -535,7 +559,8 @@
 					"weight": 2,
 					"upright": true,
 					"tinted": false,
-					"prep": "field/decor_bare"
+					"prep": "field/decor_bare",
+					"name": "round bush"
 				},
 				{
 					"frame": "field/decor_big07",
@@ -544,7 +569,8 @@
 					"weight": 2,
 					"upright": true,
 					"tinted": false,
-					"prep": "field/decor_bare"
+					"prep": "field/decor_bare",
+					"name": "tall grass"
 				},
 				{
 					"frame": "field/decor_big08",
@@ -553,7 +579,8 @@
 					"weight": 2,
 					"upright": true,
 					"tinted": false,
-					"prep": "field/decor_bare"
+					"prep": "field/decor_bare",
+					"name": "fern"
 				},
 				{
 					"frame": "field/decor_big09",
@@ -563,6 +590,7 @@
 					"upright": false,
 					"tinted": false,
 					"prep": "field/decor_bare",
+					"name": "log",
 					"cast_squash": 0.9,
 					"cast_shift": -0.1,
 					"cast_rotation": 10.0,
@@ -581,6 +609,7 @@
 					"upright": false,
 					"tinted": false,
 					"prep": "field/decor_bare",
+					"name": "branch pile",
 					"cast_squash": 0.6,
 					"cast_shift": -0.05,
 					"cast_lift": 0.12,
@@ -598,7 +627,8 @@
 					"weight": 2,
 					"upright": false,
 					"tinted": false,
-					"prep": "field/decor_bare"
+					"prep": "field/decor_bare",
+					"name": "brick pile"
 				},
 				{ "frame": "field/decor_patch00", "group": "patch", "size": 2.2, "weight": 1, "upright": false, "tinted": false },
 				{ "frame": "field/decor_patch01", "group": "patch", "size": 2.2, "weight": 1, "upright": false, "tinted": false },
@@ -640,7 +670,8 @@
 					"weight": 2,
 					"upright": false,
 					"tinted": true,
-					"prep": "desert/decor_bare"
+					"prep": "desert/decor_bare",
+					"name": "rock"
 				},
 				{
 					"frame": "c_dirt_big02",
@@ -649,7 +680,8 @@
 					"weight": 2,
 					"upright": false,
 					"tinted": true,
-					"prep": "desert/decor_bare"
+					"prep": "desert/decor_bare",
+					"name": "rocks"
 				},
 				{
 					"frame": "c_dirt_big03",
@@ -658,7 +690,8 @@
 					"weight": 1,
 					"upright": false,
 					"tinted": true,
-					"prep": "desert/decor_bare"
+					"prep": "desert/decor_bare",
+					"name": "rock slab"
 				},
 				{
 					"frame": "c_dirt_big09",
@@ -668,6 +701,7 @@
 					"upright": false,
 					"tinted": true,
 					"prep": "desert/decor_bare",
+					"name": "log",
 					"cast_squash": 0.9,
 					"cast_shift": -0.1,
 					"cast_rotation": 10.0,
@@ -686,6 +720,7 @@
 					"upright": false,
 					"tinted": true,
 					"prep": "desert/decor_bare",
+					"name": "branch pile",
 					"cast_squash": 0.6,
 					"cast_shift": -0.05,
 					"cast_lift": 0.12,
@@ -703,7 +738,8 @@
 					"weight": 1,
 					"upright": false,
 					"tinted": true,
-					"prep": "desert/decor_bare"
+					"prep": "desert/decor_bare",
+					"name": "brick pile"
 				},
 				{ "frame": "c_city_small14", "group": "ground", "size": 0.14, "weight": 1, "upright": false, "tinted": true },
 				{ "frame": "c_city_small15", "group": "ground", "size": 0.14, "weight": 1, "upright": false, "tinted": true },
@@ -760,7 +796,8 @@
 					"weight": 2,
 					"upright": false,
 					"tinted": false,
-					"prep": "desert/decor_bare"
+					"prep": "desert/decor_bare",
+					"name": "boulder"
 				},
 				{
 					"frame": "desert/decor_big01",
@@ -769,7 +806,8 @@
 					"weight": 2,
 					"upright": false,
 					"tinted": false,
-					"prep": "desert/decor_bare"
+					"prep": "desert/decor_bare",
+					"name": "layered rock"
 				},
 				{
 					"frame": "desert/decor_big02",
@@ -778,7 +816,8 @@
 					"weight": 2,
 					"upright": false,
 					"tinted": false,
-					"prep": "desert/decor_bare"
+					"prep": "desert/decor_bare",
+					"name": "rocks"
 				},
 				{
 					"frame": "desert/decor_big03",
@@ -787,7 +826,8 @@
 					"weight": 2,
 					"upright": false,
 					"tinted": false,
-					"prep": "desert/decor_bare"
+					"prep": "desert/decor_bare",
+					"name": "rock slab"
 				},
 				{
 					"frame": "desert/decor_big04",
@@ -797,6 +837,7 @@
 					"upright": true,
 					"tinted": false,
 					"prep": "desert/decor_bare",
+					"name": "thorny bush",
 					"contact_scale": 0.5,
 					"cast_scale": 0.9,
 					"bed": 0.2,
@@ -810,6 +851,7 @@
 					"upright": true,
 					"tinted": false,
 					"prep": "desert/decor_bare",
+					"name": "tumbleweed",
 					"contact_scale": 0.5,
 					"cast_scale": 0.9,
 					"bed": 0.2,
@@ -822,7 +864,8 @@
 					"weight": 2,
 					"upright": true,
 					"tinted": false,
-					"prep": "desert/decor_bare"
+					"prep": "desert/decor_bare",
+					"name": "yucca"
 				},
 				{
 					"frame": "desert/decor_big07",
@@ -831,7 +874,8 @@
 					"weight": 2,
 					"upright": true,
 					"tinted": false,
-					"prep": "desert/decor_bare"
+					"prep": "desert/decor_bare",
+					"name": "dry grass"
 				},
 				{
 					"frame": "desert/decor_big08",
@@ -840,7 +884,8 @@
 					"weight": 2,
 					"upright": true,
 					"tinted": false,
-					"prep": "desert/decor_bare"
+					"prep": "desert/decor_bare",
+					"name": "cactus"
 				},
 				{
 					"frame": "desert/decor_big09",
@@ -850,6 +895,7 @@
 					"upright": false,
 					"tinted": false,
 					"prep": "desert/decor_bare",
+					"name": "log",
 					"cast_squash": 0.9,
 					"cast_shift": -0.1,
 					"cast_rotation": 10.0,
@@ -868,6 +914,7 @@
 					"upright": false,
 					"tinted": false,
 					"prep": "desert/decor_bare",
+					"name": "branch pile",
 					"cast_squash": 0.6,
 					"cast_shift": -0.05,
 					"cast_lift": 0.12,
@@ -885,7 +932,8 @@
 					"weight": 2,
 					"upright": false,
 					"tinted": false,
-					"prep": "desert/decor_bare"
+					"prep": "desert/decor_bare",
+					"name": "brick pile"
 				},
 				{ "frame": "desert/decor_patch00", "group": "patch", "size": 2.2, "weight": 1, "upright": false, "tinted": false },
 				{ "frame": "desert/decor_patch01", "group": "patch", "size": 2.2, "weight": 1, "upright": false, "tinted": false },
@@ -927,7 +975,8 @@
 					"weight": 2,
 					"upright": false,
 					"tinted": true,
-					"prep": "snow/decor_bare"
+					"prep": "snow/decor_bare",
+					"name": "rock"
 				},
 				{
 					"frame": "c_dirt_big02",
@@ -936,7 +985,8 @@
 					"weight": 2,
 					"upright": false,
 					"tinted": true,
-					"prep": "snow/decor_bare"
+					"prep": "snow/decor_bare",
+					"name": "rocks"
 				},
 				{
 					"frame": "c_dirt_big03",
@@ -945,7 +995,8 @@
 					"weight": 1,
 					"upright": false,
 					"tinted": true,
-					"prep": "snow/decor_bare"
+					"prep": "snow/decor_bare",
+					"name": "rock slab"
 				},
 				{
 					"frame": "c_dirt_big09",
@@ -955,6 +1006,7 @@
 					"upright": false,
 					"tinted": true,
 					"prep": "snow/decor_bare",
+					"name": "log",
 					"cast_squash": 0.9,
 					"cast_shift": -0.1,
 					"cast_rotation": 10.0,
@@ -973,6 +1025,7 @@
 					"upright": false,
 					"tinted": true,
 					"prep": "snow/decor_bare",
+					"name": "branch pile",
 					"cast_squash": 0.6,
 					"cast_shift": -0.05,
 					"cast_lift": 0.12,
@@ -990,7 +1043,8 @@
 					"weight": 1,
 					"upright": false,
 					"tinted": true,
-					"prep": "snow/decor_bare"
+					"prep": "snow/decor_bare",
+					"name": "brick pile"
 				},
 				{ "frame": "c_city_small14", "group": "ground", "size": 0.14, "weight": 1, "upright": false, "tinted": true },
 				{ "frame": "c_city_small15", "group": "ground", "size": 0.14, "weight": 1, "upright": false, "tinted": true },
@@ -1045,6 +1099,7 @@
 					"upright": false,
 					"tinted": false,
 					"prep": "snow/decor_bare",
+					"name": "snow rock",
 					"contact_scale": 1.3
 				},
 				{
@@ -1054,7 +1109,8 @@
 					"weight": 2,
 					"upright": false,
 					"tinted": false,
-					"prep": "snow/decor_bare"
+					"prep": "snow/decor_bare",
+					"name": "ice block"
 				},
 				{
 					"frame": "snow/decor_big02",
@@ -1063,7 +1119,8 @@
 					"weight": 2,
 					"upright": false,
 					"tinted": false,
-					"prep": "snow/decor_bare"
+					"prep": "snow/decor_bare",
+					"name": "snowy rocks"
 				},
 				{
 					"frame": "snow/decor_big03",
@@ -1072,7 +1129,8 @@
 					"weight": 2,
 					"upright": false,
 					"tinted": false,
-					"prep": "snow/decor_bare"
+					"prep": "snow/decor_bare",
+					"name": "snow slab"
 				},
 				{
 					"frame": "snow/decor_big04",
@@ -1081,7 +1139,8 @@
 					"weight": 2,
 					"upright": true,
 					"tinted": false,
-					"prep": "snow/decor_bare"
+					"prep": "snow/decor_bare",
+					"name": "snowy bush"
 				},
 				{
 					"frame": "snow/decor_big05",
@@ -1090,7 +1149,8 @@
 					"weight": 2,
 					"upright": true,
 					"tinted": false,
-					"prep": "snow/decor_bare"
+					"prep": "snow/decor_bare",
+					"name": "bare bush"
 				},
 				{
 					"frame": "snow/decor_big06",
@@ -1099,7 +1159,8 @@
 					"weight": 2,
 					"upright": true,
 					"tinted": false,
-					"prep": "snow/decor_bare"
+					"prep": "snow/decor_bare",
+					"name": "fir"
 				},
 				{
 					"frame": "snow/decor_big07",
@@ -1109,6 +1170,7 @@
 					"upright": true,
 					"tinted": false,
 					"prep": "snow/decor_bare",
+					"name": "dry grass",
 					"contact_scale": 1.3
 				},
 				{
@@ -1118,7 +1180,8 @@
 					"weight": 2,
 					"upright": false,
 					"tinted": false,
-					"prep": "snow/decor_bare"
+					"prep": "snow/decor_bare",
+					"name": "snow mound"
 				},
 				{
 					"frame": "snow/decor_big09",
@@ -1128,6 +1191,7 @@
 					"upright": false,
 					"tinted": false,
 					"prep": "snow/decor_bare",
+					"name": "log",
 					"cast_squash": 0.9,
 					"cast_shift": -0.1,
 					"cast_rotation": 10.0,
@@ -1146,6 +1210,7 @@
 					"upright": false,
 					"tinted": false,
 					"prep": "snow/decor_bare",
+					"name": "branch pile",
 					"cast_squash": 0.6,
 					"cast_shift": -0.05,
 					"cast_lift": 0.12,
@@ -1163,7 +1228,8 @@
 					"weight": 2,
 					"upright": false,
 					"tinted": false,
-					"prep": "snow/decor_bare"
+					"prep": "snow/decor_bare",
+					"name": "brick pile"
 				},
 				{ "frame": "snow/decor_patch00", "group": "patch", "size": 2.2, "weight": 1, "upright": false, "tinted": false },
 				{ "frame": "snow/decor_patch01", "group": "patch", "size": 2.2, "weight": 1, "upright": false, "tinted": false },
@@ -1205,7 +1271,8 @@
 					"weight": 2,
 					"upright": false,
 					"tinted": true,
-					"prep": "city/decor_bare"
+					"prep": "city/decor_bare",
+					"name": "rock"
 				},
 				{
 					"frame": "c_dirt_big02",
@@ -1214,7 +1281,8 @@
 					"weight": 2,
 					"upright": false,
 					"tinted": true,
-					"prep": "city/decor_bare"
+					"prep": "city/decor_bare",
+					"name": "rocks"
 				},
 				{
 					"frame": "c_dirt_big03",
@@ -1223,7 +1291,8 @@
 					"weight": 1,
 					"upright": false,
 					"tinted": true,
-					"prep": "city/decor_bare"
+					"prep": "city/decor_bare",
+					"name": "rock slab"
 				},
 				{
 					"frame": "c_dirt_big09",
@@ -1233,6 +1302,7 @@
 					"upright": false,
 					"tinted": true,
 					"prep": "city/decor_bare",
+					"name": "log",
 					"cast_squash": 0.9,
 					"cast_shift": -0.1,
 					"cast_rotation": 10.0,
@@ -1251,6 +1321,7 @@
 					"upright": false,
 					"tinted": true,
 					"prep": "city/decor_bare",
+					"name": "branch pile",
 					"cast_squash": 0.6,
 					"cast_shift": -0.05,
 					"cast_lift": 0.12,
@@ -1268,7 +1339,8 @@
 					"weight": 1,
 					"upright": false,
 					"tinted": true,
-					"prep": "city/decor_bare"
+					"prep": "city/decor_bare",
+					"name": "brick pile"
 				},
 				{ "frame": "c_city_small00", "group": "ground", "size": 0.14, "weight": 3, "upright": false, "tinted": true },
 				{ "frame": "c_city_small01", "group": "ground", "size": 0.14, "weight": 3, "upright": false, "tinted": true },
@@ -1393,7 +1465,8 @@
 					"weight": 2,
 					"upright": true,
 					"tinted": false,
-					"prep": "city/decor_bare"
+					"prep": "city/decor_bare",
+					"name": "weeds"
 				},
 				{
 					"frame": "city/decor_big05",
@@ -1402,7 +1475,8 @@
 					"weight": 2,
 					"upright": true,
 					"tinted": false,
-					"prep": "city/decor_bare"
+					"prep": "city/decor_bare",
+					"name": "weeds"
 				},
 				{
 					"frame": "city/decor_big08",
@@ -1411,7 +1485,8 @@
 					"weight": 2,
 					"upright": false,
 					"tinted": false,
-					"prep": "city/decor_bare"
+					"prep": "city/decor_bare",
+					"name": "brick pile"
 				},
 				{ "frame": "city/decor_patch00", "group": "patch", "size": 2.2, "weight": 1, "upright": false, "tinted": false },
 				{ "frame": "city/decor_patch01", "group": "patch", "size": 2.2, "weight": 1, "upright": false, "tinted": false },

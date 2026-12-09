@@ -48,6 +48,18 @@ AIRY_SHADOW = {"contact_scale": 0.5, "cast_scale": 0.9, "bed": 0.2, "shadow_colo
 SHADOW_COLOR = {"snow": [62, 76, 104], "desert": [100, 74, 48]}  # cool slate on snow, muted taupe on sand; dark brown elsewhere
 
 
+# readable names of the big objects, written into the JSON as "name" (the frame names only say dirt_big09)
+BIG_NAMES = {
+    "common": {("dirt", 0): "rock", ("dirt", 2): "rocks", ("dirt", 3): "rock slab", ("dirt", 9): "log", ("dirt", 10): "branch pile", ("dirt", 11): "brick pile",
+               ("city", 6): "plank stack", ("city", 7): "beam"},
+    "field": ["rock", "mossy rock", "rocks", "rock slab", "bush", "flowering bush", "round bush", "tall grass", "fern", "log", "branch pile", "brick pile"],
+    "dirt": ["rock", "mossy rock", "rocks", "rock slab", "orange bush", "red bush", "yellow bush", "dry grass", "fern", "log", "branch pile", "brick pile"],
+    "desert": ["boulder", "layered rock", "rocks", "rock slab", "thorny bush", "tumbleweed", "yucca", "dry grass", "cactus", "log", "branch pile", "brick pile"],
+    "snow": ["snow rock", "ice block", "snowy rocks", "snow slab", "snowy bush", "bare bush", "fir", "dry grass", "snow mound", "log", "branch pile", "brick pile"],
+    "city": ["rubble block", "rubble heap", "slab", "concrete chunk", "weeds", "weeds", "plank stack", "beam", "brick pile", "brick scrap", "wire pile", "stone curb"],
+}
+
+
 def grounding_extra(tileset, index, common=False):
     """Per-shape grounding of a big object: logs and piles of twigs need other shadows than a boulder."""
     if index == 9 and (not common or tileset == "dirt"):
@@ -77,7 +89,7 @@ def build(tileset):
     for (src, index), (size, weight) in OUTDOOR_SMALL.items():
         items.append(entry("c_%s_small%02d" % (src, index), "ground", size * SMALL_SCALE, weight, False, True))
     for (src, index), (size, weight) in OUTDOOR_BIG.items():
-        items.append(entry("c_%s_big%02d" % (src, index), "big", size, weight, False, True, prep="%s/decor_bare" % tileset, **grounding_extra(src, index, True)))
+        items.append(entry("c_%s_big%02d" % (src, index), "big", size, weight, False, True, prep="%s/decor_bare" % tileset, name=BIG_NAMES["common"].get((src, index), BIG_NAMES[src][index] if src in BIG_NAMES and index < len(BIG_NAMES[src]) else ""), **grounding_extra(src, index, True)))
     for index, size in CITY_SMALL.items():
         if tileset == "city" or index in CITY_ELSEWHERE_SMALL:
             items.append(entry("c_city_small%02d" % index, "ground", size * SMALL_SCALE, 3 if tileset == "city" else 1, False, True))
@@ -99,7 +111,7 @@ def build(tileset):
     for index in range(12):
         if (tileset, "big", index) in COMMON:
             continue
-        items.append(entry("%s/decor_big%02d" % (tileset, index), "big", BIG_SIZE, 2, index in BIG_UPRIGHT[tileset], False, prep="%s/decor_bare" % tileset, **grounding_extra(tileset, index)))
+        items.append(entry("%s/decor_big%02d" % (tileset, index), "big", BIG_SIZE, 2, index in BIG_UPRIGHT[tileset], False, prep="%s/decor_bare" % tileset, name=BIG_NAMES[tileset][index] if index < len(BIG_NAMES[tileset]) else "", **grounding_extra(tileset, index)))
     for index in range(3):
         items.append(entry("%s/decor_patch%02d" % (tileset, index), "patch", 2.2, 1, False, False))
     items.append(entry("%s/decor_lush" % tileset, "prep", 1.0, 1, False, False))
