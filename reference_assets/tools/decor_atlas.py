@@ -103,8 +103,72 @@ def clean_edge(sprite):
     return out
 
 
-def save(sprite, name, folder_hd, folder_sd, long_side, soil=False):
+def fix_pink_rim(sprite):
+    """Edge pixels with the pink matte of the cut sheet take the colour of the nearest non-pink solid pixels; sprites that are pink inside (flowers) are left alone."""
+    b, g, r = (sprite[..., i].astype(np.int16) for i in range(3))
+    pink = (r - g > 12) & (b - g > 4) & (b > r * 0.55)
+    alpha = sprite[..., 3]
+    solid = cv2.erode((alpha > 200).astype(np.uint8), np.ones((3, 3), np.uint8)).astype(bool)
+    edge = (alpha > 0) & ~cv2.erode((alpha > 200).astype(np.uint8), np.ones((5, 5), np.uint8)).astype(bool)
+    if solid.sum() == 0 or pink[solid].mean() > 0.12:
+        return sprite
+    bad = edge & pink
+    if not bad.any():
+        return sprite
+    good = (solid & ~pink).astype(np.float32)
+    rgb = sprite[..., :3].astype(np.float32)
+    num = cv2.GaussianBlur(rgb * good[..., None], (0, 0), 3.0)
+    den = cv2.GaussianBlur(good, (0, 0), 3.0)[..., None]
+    fill = num / np.maximum(den, 1e-3)
+    out = sprite.copy()
+    out[..., :3][bad] = np.clip(fill[bad], 0, 255).astype(np.uint8)
+    return out
+
+
+def fade_snow_base(sprite, reach=0.28, lower=0.5, floor=185):
+    """The white snow patches that stick out at the foot of a snow rock or grass clump read as pasted cut-outs: the near-white, low-saturation pixels of the lower part, away from the middle, fade out (a soft mask, like desoil)."""
+    ys, xs = np.where(sprite[..., 3] > 24)
+    if not len(ys):
+        return sprite
+    x0, x1, y0, y1 = xs.min(), xs.max(), ys.min(), ys.max()
+    h, w = y1 - y0 + 1, x1 - x0 + 1
+    yy, xx = np.mgrid[0:sprite.shape[0], 0:sprite.shape[1]]
+    low = np.clip((yy - (y0 + h * lower)) / (h * 0.2), 0, 1)
+    side = np.clip((np.abs(xx - (x0 + x1) / 2.0) - w * reach) / (w * 0.1), 0, 1)
+    rgb = sprite[..., :3].astype(np.float32)
+    white = np.clip((rgb.min(axis=2) - floor) / 30.0, 0, 1) * np.clip((55 - (rgb.max(axis=2) - rgb.min(axis=2))) / 20.0, 0, 1)
+    gone = cv2.GaussianBlur(low * side * white, (0, 0), 1.5)
+    out = sprite.copy()
+    out[..., 3] = (sprite[..., 3].astype(np.float32) * (1.0 - gone)).astype(np.uint8)
+    return out
+
+
+def shadow_of(sprite):
+    """A soft black silhouette of a big sprite on the same canvas: twigs and gaps closed, then blurred, so a squashed or sheared copy has no hairline streaks."""
+    pad = int(sprite.shape[1] * 0.12)  # room around the shape: the blur must not be cut off by the canvas edge (the run time pins the frame by this margin)
+    sprite = np.pad(sprite, ((pad, pad), (pad, pad), (0, 0)))
+    alpha = sprite[..., 3]
+    w = sprite.shape[1] - 2 * pad
+    k = max(3, int(w * 0.07)) | 1
+    closed = cv2.morphologyEx(alpha, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k)))
+    soft = cv2.GaussianBlur(closed, (0, 0), max(1.0, w * 0.025))
+    out = np.zeros(sprite.shape[:2] + (4,), np.uint8)
+    out[..., 3] = soft
+    return out
+
+
+def contact_of(sprite):
+    """The contact shadow, already squashed to a fifth of the height with area filtering: squashing it at run time would alias into hairlines."""
+    soft = shadow_of(sprite)
+    h = max(3, int(sprite.shape[0] * 0.22))
+    out = cv2.resize(soft, (sprite.shape[1], h), interpolation=cv2.INTER_AREA)
+    out[..., 3] = cv2.GaussianBlur(out[..., 3], (0, 0), max(0.8, sprite.shape[1] * 0.012))
+    return out
+
+
+def save(sprite, name, folder_hd, folder_sd, long_side, soil=False, shadow=False):
     if sprite.shape[2] == 4:
+        sprite = fix_pink_rim(sprite)
         sprite = clean_edge(sprite)
         sprite = desoil_grass(sprite) if soil else desoil(sprite)
         ys, xs = np.where(sprite[..., 3] > 24)  # empty margins out: the foot of the sprite is its bottom edge, whatever shadow or anchor is put on it
@@ -115,6 +179,11 @@ def save(sprite, name, folder_hd, folder_sd, long_side, soil=False):
     hd = fit(sprite, long_side)
     cv2.imwrite(os.path.join(folder_hd, name + ".png"), hd)
     cv2.imwrite(os.path.join(folder_sd, name + ".png"), fit(sprite, long_side // 2))
+    if shadow:
+        cv2.imwrite(os.path.join(folder_hd, name + "_sh.png"), shadow_of(hd))
+        cv2.imwrite(os.path.join(folder_sd, name + "_sh.png"), shadow_of(fit(sprite, long_side // 2)))
+        cv2.imwrite(os.path.join(folder_hd, name + "_sc.png"), contact_of(hd))
+        cv2.imwrite(os.path.join(folder_sd, name + "_sc.png"), contact_of(fit(sprite, long_side // 2)))
 
 
 def patch_sprites(tileset):
@@ -183,18 +252,20 @@ def main():
                 if not os.path.exists(path):
                     break
                 sprite = cv2.imread(path, cv2.IMREAD_UNCHANGED)
+                if tileset == "snow" and kind == "big" and index in (0, 7) and sprite.shape[2] == 4:
+                    sprite = fade_snow_base(sprite) if index == 0 else fade_snow_base(sprite, 0.3, 0.55, 150)
                 if kind == "big" and index == 7 and sprite.shape[2] == 4:
                     # tall grass clumps carry a pink seed halo: the magenta tips go, the green and straw blades stay
                     b, g, r = (sprite[..., c].astype(np.int16) for c in range(3))
                     sprite[..., 3][(r - g > 10) & (b - g > -12)] = 0
                 if (tileset, kind, index) in COMMON:
                     name = "c_%s_%s%02d" % (tileset, kind, index)
-                    save(sprite, name, os.path.join(ROOT, "art_hd", "decor_common"), os.path.join(ROOT, "art", "decor_common"), side)
+                    save(sprite, name, os.path.join(ROOT, "art_hd", "decor_common"), os.path.join(ROOT, "art", "decor_common"), side, shadow=(kind == "big"))
                     names["common"].append(name)
                 else:
                     name = "decor_%s%02d" % (kind, index)
                     soil_kind = CLASSES[tileset][0].get(index, ("",))[0] if kind == "small" else ""
-                    save(sprite, name, os.path.join(ROOT, "art_hd", "tilesets", tileset), os.path.join(ROOT, "art", "tilesets", tileset), side, soil_kind == "grass")
+                    save(sprite, name, os.path.join(ROOT, "art_hd", "tilesets", tileset), os.path.join(ROOT, "art", "tilesets", tileset), side, soil_kind == "grass", shadow=(kind == "big"))
                     names["sets"][tileset].append(name)
                 index += 1
     for tileset in SETS:

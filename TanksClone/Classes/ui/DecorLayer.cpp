@@ -1,6 +1,8 @@
 #include "ui/DecorLayer.h"
 
 #include <algorithm>
+#include <cmath>
+#include <vector>
 
 #include "core/GameConstants.h"
 
@@ -8,6 +10,30 @@ namespace game::view::cocos
 {
 namespace
 {
+	// A wide soft ellipse (white, alpha falling off toward the rim): the soft dark bed under airy piles is drawn with it.
+	cocos2d::Texture2D* GetSoftEllipse()
+	{
+		static cocos2d::Texture2D* Texture = nullptr;
+		if (!Texture)
+		{
+			constexpr int Size = 64;
+			std::vector<std::uint8_t> Pixels(static_cast<std::size_t>(Size * Size * 4), 255);
+			for (int Y = 0; Y < Size; ++Y)
+			{
+				for (int X = 0; X < Size; ++X)
+				{
+					const float Dx = (static_cast<float>(X) + 0.5f) / Size * 2.0f - 1.0f;
+					const float Dy = (static_cast<float>(Y) + 0.5f) / Size * 2.0f - 1.0f;
+					const float T = std::clamp(1.0f - std::sqrt(Dx * Dx + Dy * Dy), 0.0f, 1.0f);
+					Pixels[static_cast<std::size_t>(Y * Size + X) * 4 + 3] = static_cast<std::uint8_t>(T * T * (3.0f - 2.0f * T) * 255.0f);
+				}
+			}
+			Texture = new cocos2d::Texture2D();
+			Texture->initWithData(Pixels.data(), static_cast<ssize_t>(Pixels.size()), cocos2d::Texture2D::PixelFormat::RGBA8888, Size, Size, cocos2d::Size(static_cast<float>(Size), static_cast<float>(Size)));
+		}
+		return Texture;
+	}
+
 	constexpr float StandingAnchorY = 0.1f;
 	constexpr GLubyte PatchOpacity = 170;
 	constexpr float ObjectHeightShare = 0.3f; // object height in tiles, as a share of its width
@@ -65,27 +91,33 @@ void DecorLayer::Build(const model::DecorSettings& InSettings, const TArray<mode
 		const model::DecorGrounding& Ground = InSettings.GetGrounding();
 		const int ShadowZ = -static_cast<int>(Y) * 2 - 1;
 		const float SpriteHeight = Sprite->getContentSize().height * Scale;
+		const std::uint8_t* const ShadowColor = Item.bShadowColor ? Item.ShadowColor : Ground.ShadowColor;
 		cocos2d::Vec2 FootPosition = Position;
 		if (bBig)
 		{
 			// bottom centre of the visible pixels (the frames are cropped to them) is the pivot; the visual centre stays where it was
-			FootPosition.y = Position.y - SpriteHeight * (bStanding ? StandingAnchorY : 0.5f);
+			FootPosition.y = Position.y - SpriteHeight * (bStanding ? StandingAnchorY : 0.5f) - SpriteHeight * Item.Sink;
 		}
 		// A shadow is a dark copy of the sprite's own silhouette on the same bottom-centre pivot, layered slightly larger for softness: it overlaps the object, so no strip of bright ground shows between them.
-		const auto Silhouette = [&](const float InScaleX, const float InScaleY, const float InSkew, const float InOffsetY, const float InOpacity, const int InLayers, const float InGrow)
+		const std::string BakedShadow = Item.Frame + "_sh";
+		const std::string BakedContact = Item.Frame + "_sc"; // the soft silhouette baked into the atlas: no hairlines when squashed or sheared
+		const bool bBaked = bBig && cocos2d::SpriteFrameCache::getInstance()->getSpriteFrameByName(BakedShadow) != nullptr;
+		const auto Silhouette = [&](const bool bContactShape, const float InScaleX, const float InScaleY, const float InSkew, const float InOffsetY, const float InOpacity, const int InLayers, const float InGrow, const float InOffsetX = 0.0f)
 		{
 			for (int Layer = 0; Layer < InLayers; ++Layer)
 			{
-				if (cocos2d::Sprite* const Copy = cocos2d::Sprite::createWithSpriteFrameName(Item.Frame))
+				if (cocos2d::Sprite* const Copy = cocos2d::Sprite::createWithSpriteFrameName(bBaked ? (bContactShape ? BakedContact : BakedShadow) : Item.Frame))
 				{
 					const float Grow = 1.0f + InGrow * static_cast<float>(Layer);
 					const float Fade = 1.4f - 0.4f * static_cast<float>(Layer) / static_cast<float>(std::max(1, InLayers - 1));
-					Copy->setColor(cocos2d::Color3B(24, 14, 8));
+					Copy->setColor(cocos2d::Color3B(ShadowColor[0], ShadowColor[1], ShadowColor[2]));
 					Copy->setOpacity(static_cast<GLubyte>(std::clamp(255.0f * InOpacity / static_cast<float>(InLayers) * Fade, 0.0f, 255.0f)));
-					Copy->setAnchorPoint(cocos2d::Vec2(0.5f, 0.0f));
+					// a baked shadow frame has a margin around the shape; its foot line is that margin up from the bottom (the contact frame is squashed to 0.22 with it)
+					const float BottomMargin = bBaked ? (Copy->getContentSize().width - Sprite->getContentSize().width) * 0.5f * (bContactShape ? 0.22f : 1.0f) : 0.0f;
+					Copy->setAnchorPoint(cocos2d::Vec2(0.5f, BottomMargin / Copy->getContentSize().height));
 					Copy->setScale((Placed.bFlip ? -Scale : Scale) * InScaleX * Grow, Scale * InScaleY * Grow);
 					Copy->setSkewX(InSkew);
-					Copy->setPosition(FootPosition.x, FootPosition.y + InOffsetY);
+					Copy->setPosition(FootPosition.x + InOffsetX, FootPosition.y + InOffsetY);
 					addChild(Copy, ShadowZ);
 				}
 			}
@@ -93,17 +125,31 @@ void DecorLayer::Build(const model::DecorSettings& InSettings, const TArray<mode
 		if (!bDecal && bBig)
 		{
 			// the cast shadow is pinned to the lowest visible row, squashed and skewed: it leans out to the lower right and nothing sticks out on the left
-			Silhouette(1.0f, Ground.CastSquash * Ground.Squash, Ground.CastSkew, -SpriteHeight * Ground.Squash * 0.07f, Ground.Cast, 3, 0.03f);
+			const float CastSquash = Item.CastSquash > 0.0f ? Item.CastSquash : Ground.CastSquash;
+			Silhouette(false, 1.0f, CastSquash * Ground.Squash, Ground.CastSkew, -SpriteHeight * Ground.Squash * 0.07f, Ground.Cast * Item.CastScale * (bBaked ? 1.5f : 1.0f), bBaked ? 1 : 3, 0.03f, Item.CastShift * Sprite->getContentSize().width * Scale / Scale);
 			// the contact shadow is darkest right at the lowest pixel row and fades downward only
 			const float Weights[4] = { 0.5f, 0.3f, 0.18f, 0.1f };
 			for (int Step = 0; Step < 4; ++Step)
 			{
-				Silhouette(1.04f, Ground.ContactHeight * 1.1f * Ground.Squash, 0.0f, SpriteHeight * Ground.Squash * (0.06f - 0.035f * static_cast<float>(Step)), Ground.Contact * Weights[Step], 1, 0.0f);
+				Silhouette(true, Item.ContactWidth, bBaked ? Ground.Squash : Ground.ContactHeight * 1.1f * Ground.Squash, 0.0f, SpriteHeight * Ground.Squash * (0.06f - 0.035f * static_cast<float>(Step)), Ground.Contact * Item.ContactScale * Weights[Step], 1, 0.0f);
 			}
 		}
-		else if (!bDecal && Ground.SmallDarken > 0.0f)
+		if (!bDecal && bBig && Item.Bed > 0.0f)
 		{
-			Silhouette(1.12f, 1.12f, 0.0f, -1.0f, Ground.SmallDarken, 2, 0.08f);
+			// a wide, very soft dark bed right under an airy pile: its outer twigs then lie over darkened ground
+			if (cocos2d::Sprite* const Bed = cocos2d::Sprite::createWithTexture(GetSoftEllipse()))
+			{
+				const float BedWidth = Sprite->getContentSize().width * Scale * 1.15f;
+				Bed->setColor(cocos2d::Color3B(ShadowColor[0], ShadowColor[1], ShadowColor[2]));
+				Bed->setOpacity(static_cast<GLubyte>(std::clamp(Item.Bed, 0.0f, 1.0f) * 255.0f));
+				Bed->setScale(BedWidth / 64.0f, BedWidth * 0.3f / 64.0f);
+				Bed->setPosition(FootPosition.x, FootPosition.y + BedWidth * 0.03f);
+				addChild(Bed, ShadowZ);
+			}
+		}
+		else if (!bDecal && !bBig && Ground.SmallDarken > 0.0f)
+		{
+			Silhouette(false, 1.12f, 1.12f, 0.0f, -1.0f, Ground.SmallDarken, 2, 0.08f);
 		}
 		if (bDecal)
 		{

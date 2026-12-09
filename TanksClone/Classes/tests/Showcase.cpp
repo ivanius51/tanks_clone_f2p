@@ -4,6 +4,7 @@
 #include "services/ArtStyle.h"
 #include "services/DepthLook.h"
 #include "ui/CocosConvert.h"
+#include "ui/DecorLayer.h"
 #include "tests/Showcase.h"
 
 #include <algorithm>
@@ -505,8 +506,8 @@ namespace tests
 				{ "a current (ref)", false, 1.0f, 0.0f, true },
 				{ "g contact + cast", false, 1.0f, 0.0f, false, true, true },
 				{ "h g + ragged overlap", false, 1.0f, 0.0f, false, true, true, true },
-				{ "j b + c(0.85) + g + h", true, 0.85f, 0.0f, false, true, true, true },
-				{ "k tuned: b + c(0.85) + g", true, 0.85f, 0.0f, false, true, true, false, false, true },
+				{ "j b + c(0.80) + g + h", true, 0.8f, 0.0f, false, true, true, true },
+				{ "k tuned: b + c(0.80) + g", true, 0.8f, 0.0f, false, true, true, false, false, true },
 			};
 			constexpr int RowCount = static_cast<int>(sizeof(Rows) / sizeof(Rows[0]));
 			cocos2d::Texture2D* const Contact = MakeSoftEllipse(0.35f);
@@ -573,18 +574,20 @@ namespace tests
 						Sprite->setColor(cocos2d::Color3B(255, 244, 226));
 					}
 					// the shadows are the sprite's own silhouette, pinned to its bottom centre; layers of slightly growing copies stand for the blur
-					const auto Silhouette = [&](const float InScaleX, const float InScaleY, const float InSkew, const float InOffsetY, const float InOpacity, const int InLayers, const float InGrow, const int InZ)
+					const bool bBaked = bBig && cocos2d::SpriteFrameCache::getInstance()->getSpriteFrameByName(InFrame + "_sh") != nullptr;
+					const auto Silhouette = [&](const float InScaleX, const float InScaleY, const float InSkew, const float InOffsetY, const float InOpacity, const int InLayers, const float InGrow, const int InZ, const float InOffsetX = 0.0f, const bool bContactShape = false)
 					{
 						for (int Layer = 0; Layer < InLayers; ++Layer)
 						{
-							cocos2d::Sprite* const Copy = cocos2d::Sprite::createWithSpriteFrameName(InFrame);
+							cocos2d::Sprite* const Copy = cocos2d::Sprite::createWithSpriteFrameName(bBaked ? InFrame + (bContactShape ? "_sc" : "_sh") : InFrame);
 							const float Grow = 1.0f + InGrow * static_cast<float>(Layer);
 							Copy->setColor(cocos2d::Color3B(24, 14, 8));
 							Copy->setOpacity(static_cast<GLubyte>(255.0f * InOpacity / static_cast<float>(InLayers) * (1.4f - 0.4f * static_cast<float>(Layer) / static_cast<float>(std::max(1, InLayers - 1)))));
-							Copy->setAnchorPoint(cocos2d::Vec2(0.5f, 0.0f));
+							const float BottomMargin = bBaked ? (Copy->getContentSize().width - Sprite->getContentSize().width) * 0.5f * (bContactShape ? 0.22f : 1.0f) : 0.0f;
+							Copy->setAnchorPoint(cocos2d::Vec2(0.5f, BottomMargin / Copy->getContentSize().height));
 							Copy->setScale(Scale * InScaleX * Grow, Scale * InScaleY * Grow * (InScaleY < 0.0f ? 1.0f : 1.0f));
 							Copy->setSkewX(InSkew);
-							Copy->setPosition(InX, BottomY + InOffsetY);
+							Copy->setPosition(InX + InOffsetX, BottomY + InOffsetY);
 							Scene->addChild(Copy, InZ);
 						}
 					};
@@ -610,19 +613,20 @@ namespace tests
 					else
 					{
 						const bool bSand = InTileset == "desert" || InTileset == "snow";
+						const bool bLog = InFrame.size() > 5 && InFrame.compare(InFrame.size() - 5, 5, "big09") == 0;
 						if (Row.bCast)
 						{
 							// squashed, pinned to the lowest visible row and skewed: it leans out to the lower right and nothing sticks out on the left
-							Silhouette(1.0f, 0.5f * Row.Squash, 20.0f, -Height * 0.07f, Row.bTuned ? 0.20f : 0.24f, 3, 0.03f, 1);
+							Silhouette(1.0f, (bLog ? 0.9f : 0.5f) * Row.Squash, 20.0f, -Height * 0.07f + 0.0f, (Row.bTuned ? 0.20f : 0.24f) * (bBaked ? 1.5f : 1.0f), bBaked ? 1 : 3, 0.03f, 1, bLog ? Width * 0.1f : 0.0f);
 						}
 						if (Row.bContact)
 						{
 							// darkest right at the lowest pixel row (the top of the shadow is above it), fading downward only
-							const float Contact = Row.bTuned ? (bSand ? 0.38f : 0.45f) : 0.45f;
+							const float Contact = Row.bTuned ? (InTileset == "snow" ? 0.5f : (InTileset == "desert" ? 0.42f : 0.45f)) : 0.45f;
 							const float Weights[4] = { 0.5f, 0.3f, 0.18f, 0.1f };
 							for (int Step = 0; Step < 4; ++Step)
 							{
-								Silhouette(1.04f, 0.22f * Row.Squash, 0.0f, Height * 0.06f - static_cast<float>(Step) * Height * 0.035f, Contact * Weights[Step], 1, 0.0f, 2);
+								Silhouette(1.04f, (bBaked ? 1.0f : 0.22f) * Row.Squash, 0.0f, Height * 0.06f - static_cast<float>(Step) * Height * 0.035f, Contact * Weights[Step], 1, 0.0f, 2, 0.0f, true);
 							}
 						}
 					}
@@ -654,6 +658,70 @@ namespace tests
 				{
 					DrawObject(Smalls[Column], SmallStart + (static_cast<float>(Column) + 0.5f) * SmallCell, SmallZoom, 0.25f, false, false);
 				}
+			}
+			return Scene;
+		}
+
+		// Every big object of a tileset (own and shared) through the real DecorLayer (grounding as in the game), on plain ground, with its frame name.
+		cocos2d::Scene* CreateGridSheet(const std::string& InTileset)
+		{
+			GDecorAtlases.Clear();
+			for (const char* const Name : { "field", "dirt", "desert", "snow", "city" })
+			{
+				GDecorAtlases.PushBack(GameContext::Get<ResourceManager>().AcquireAtlas(GameContext::Get<ResourceManifest>().GetTilesetAtlas(Name)));
+			}
+			GDecorAtlases.PushBack(GameContext::Get<ResourceManager>().AcquireAtlas("atlas.decor_common"));
+			cocos2d::Scene* const Scene = cocos2d::Scene::create();
+			const cocos2d::Size Canvas = cocos2d::Director::getInstance()->getVisibleSize();
+			constexpr int GroundTileSize = 64;
+			for (int Row = 0; Row * GroundTileSize < static_cast<int>(Canvas.height); ++Row)
+			{
+				for (int Column = 0; Column * GroundTileSize < static_cast<int>(Canvas.width); ++Column)
+				{
+					if (cocos2d::Sprite* const Ground = cocos2d::Sprite::createWithSpriteFrameName(cocos2d::StringUtils::format("%s/ground_%d", InTileset.c_str(), 1 + (Row * 7 + Column * 3) % 16)))
+					{
+						Ground->setAnchorPoint(cocos2d::Vec2::ZERO);
+						Ground->setScale(static_cast<float>(GroundTileSize) / Ground->getContentSize().width);
+						Ground->setPosition(static_cast<float>(Column * GroundTileSize), static_cast<float>(Row * GroundTileSize));
+						Scene->addChild(Ground);
+					}
+				}
+			}
+			const model::IConfigNode* const Config = config_refs::FindChild(ids::configs::Background, "decor");
+			model::DecorSettings Settings;
+			if (!Config || !Settings.Load(*Config, InTileset))
+			{
+				return Scene;
+			}
+			const int ColumnsPerRow = static_cast<int>(Canvas.width / (2.1f * TileSize));
+			TArray<model::DecorSprite> Placed;
+			std::vector<std::string> Names;
+			int Count = 0;
+			for (std::size_t Index = 0; Index < Settings.GetItems().Size(); ++Index)
+			{
+				const model::DecorItemDef& Item = Settings.GetItems()[Index];
+				if (Item.Group != model::DecorGroup::Big)
+				{
+					continue;
+				}
+				model::DecorSprite Sprite;
+				Sprite.Item = static_cast<int>(Index);
+				Sprite.Column = (static_cast<float>(Count % ColumnsPerRow) + 0.5f) * 2.1f;
+				Sprite.Row = 1.3f + static_cast<float>(Count / ColumnsPerRow) * 2.3f;
+				Placed.PushBack(Sprite);
+				if (cocos2d::Label* const Text = cocos2d::Label::createWithTTF(Item.Frame, "fonts/PressStart2P-Regular.ttf", 7))
+				{
+					Text->setPosition(Sprite.Column * TileSize, Canvas.height - (Sprite.Row + 0.7f) * TileSize);
+					Text->enableOutline(cocos2d::Color4B::BLACK, 1);
+					Scene->addChild(Text, 100);
+				}
+				++Count;
+			}
+			const int Rows = static_cast<int>(Canvas.height / TileSize);
+			if (cocos2d::Node* const Layer = view::cocos::DecorLayer::Create(Settings, Placed, Rows, cocos2d::Vec2(0.0f, 0.0f), 0.0f))
+			{
+				Layer->setPositionY(Canvas.height - static_cast<float>(Rows) * TileSize);
+				Scene->addChild(Layer, 10);
 			}
 			return Scene;
 		}
@@ -996,6 +1064,22 @@ namespace tests
 					AddSheet(Tileset, "big");
 				}
 				AddSheet("field", "all");
+				return;
+			}
+			if (InPart == "decor_grid")
+			{
+				for (const char* const Tileset : { "field", "dirt", "desert", "snow", "city" })
+				{
+					GShow.Shots.PushBack({ [Tileset]()
+						{
+							if (GShow.SizeWidth > 0)
+							{
+								SetVirtualFrame(GShow.SizeWidth, GShow.SizeHeight);
+							}
+							cocos2d::Director::getInstance()->replaceScene(CreateGridSheet(Tileset));
+						},
+						1.5f, cocos2d::StringUtils::format("grid_%s.png", Tileset), GShow.SizeWidth, GShow.SizeHeight });
+				}
 				return;
 			}
 			if (InPart == "decor_tuning")

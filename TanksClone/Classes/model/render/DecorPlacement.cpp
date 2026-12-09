@@ -105,6 +105,14 @@ bool DecorSettings::Load(const IConfigNode& InNode, const std::string& InTileset
 		Ground->TryRead("cast_squash", Grounding.CastSquash);
 		Ground->TryRead("cast_skew", Grounding.CastSkew);
 		Ground->TryRead("small_darken", Grounding.SmallDarken);
+		TArray<int> Color;
+		if (Ground->TryRead("shadow_color", Color) && Color.Size() == 3)
+		{
+			for (std::size_t Channel = 0; Channel < 3; ++Channel)
+			{
+				Grounding.ShadowColor[Channel] = static_cast<std::uint8_t>(std::clamp(Color[Channel], 0, 255));
+			}
+		}
 	}
 	TArray<int> Channels;
 	if (Entry->TryRead("tint", Channels) && Channels.Size() == 3)
@@ -134,6 +142,22 @@ bool DecorSettings::Load(const IConfigNode& InNode, const std::string& InTileset
 			Node->TryRead("under", Item.Under);
 			Node->TryRead("prep", Item.Prep);
 			Node->TryRead("companion", Item.bCompanion);
+			Node->TryRead("cast_squash", Item.CastSquash);
+			Node->TryRead("cast_shift", Item.CastShift);
+			Node->TryRead("cast_scale", Item.CastScale);
+			Node->TryRead("contact_scale", Item.ContactScale);
+			Node->TryRead("contact_width", Item.ContactWidth);
+			Node->TryRead("bed", Item.Bed);
+			Node->TryRead("sink", Item.Sink);
+			TArray<int> OwnColor;
+			if (Node->TryRead("shadow_color", OwnColor) && OwnColor.Size() == 3)
+			{
+				for (std::size_t Channel = 0; Channel < 3; ++Channel)
+				{
+					Item.ShadowColor[Channel] = static_cast<std::uint8_t>(std::clamp(OwnColor[Channel], 0, 255));
+				}
+				Item.bShadowColor = true;
+			}
 			Items.PushBack(std::move(Item));
 		}
 	}

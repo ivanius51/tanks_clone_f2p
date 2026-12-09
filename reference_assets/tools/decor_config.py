@@ -41,7 +41,25 @@ BIG_SIZE = 1.4
 SMALL_SCALE = 0.45  # sizes in the tables are for the tile-baked look; the world sprites are drawn larger
 
 
-CONTACT = {"field": 0.45, "dirt": 0.45, "city": 0.45, "desert": 0.38, "snow": 0.35}  # opacity of the contact shadow: lighter on sand and snow
+CONTACT = {"field": 0.45, "dirt": 0.45, "city": 0.45, "desert": 0.42, "snow": 0.5}  # opacity of the contact shadow: lighter on sand and snow
+LOG_SHADOW = {"cast_squash": 0.9, "cast_shift": 0.06, "contact_scale": 1.8, "contact_width": 1.1, "sink": 0.03}
+PILE_SHADOW = {"cast_squash": 0.3, "cast_shift": 0.03, "contact_scale": 1.8, "contact_width": 1.2, "bed": 0.3}
+AIRY_SHADOW = {"contact_scale": 0.5, "cast_scale": 0.9, "bed": 0.2, "shadow_color": [110, 84, 58]}
+SHADOW_COLOR = {"snow": [62, 76, 104], "desert": [100, 74, 48]}  # cool slate on snow, muted taupe on sand; dark brown elsewhere
+
+
+def grounding_extra(tileset, index, common=False):
+    """Per-shape grounding of a big object: logs and piles of twigs need other shadows than a boulder."""
+    if index == 9 and (not common or tileset == "dirt"):
+        return LOG_SHADOW
+    if index == 10 and (not common or tileset == "dirt"):
+        return PILE_SHADOW
+    if not common and tileset == "desert" and index in (4, 5):
+        return AIRY_SHADOW
+    if not common and tileset == "snow" and index in (0, 7):
+        return {"contact_scale": 1.3}
+    return {}
+  # a log lies along a diagonal: its shadow is the same shape, shifted down-right, not a flat strip
 FLAT_GRASS = {("field", 14): "flatgrass", ("city", 12): "flatgrass", ("city", 11): "flatgrass"}
 UNDER = {"field": "field/decor_small00"}  # grass a flower head grows from
 
@@ -59,7 +77,7 @@ def build(tileset):
     for (src, index), (size, weight) in OUTDOOR_SMALL.items():
         items.append(entry("c_%s_small%02d" % (src, index), "ground", size * SMALL_SCALE, weight, False, True))
     for (src, index), (size, weight) in OUTDOOR_BIG.items():
-        items.append(entry("c_%s_big%02d" % (src, index), "big", size, weight, False, True, prep="%s/decor_bare" % tileset))
+        items.append(entry("c_%s_big%02d" % (src, index), "big", size, weight, False, True, prep="%s/decor_bare" % tileset, **grounding_extra(src, index, True)))
     for index, size in CITY_SMALL.items():
         if tileset == "city" or index in CITY_ELSEWHERE_SMALL:
             items.append(entry("c_city_small%02d" % index, "ground", size * SMALL_SCALE, 3 if tileset == "city" else 1, False, True))
@@ -81,14 +99,14 @@ def build(tileset):
     for index in range(12):
         if (tileset, "big", index) in COMMON:
             continue
-        items.append(entry("%s/decor_big%02d" % (tileset, index), "big", BIG_SIZE, 2, index in BIG_UPRIGHT[tileset], False, prep="%s/decor_bare" % tileset))
+        items.append(entry("%s/decor_big%02d" % (tileset, index), "big", BIG_SIZE, 2, index in BIG_UPRIGHT[tileset], False, prep="%s/decor_bare" % tileset, **grounding_extra(tileset, index)))
     for index in range(3):
         items.append(entry("%s/decor_patch%02d" % (tileset, index), "patch", 2.2, 1, False, False))
     items.append(entry("%s/decor_lush" % tileset, "prep", 1.0, 1, False, False))
     items.append(entry("%s/decor_bare" % tileset, "prep", 1.9, 1, False, False))
     items = [item for item in items if item["weight"] > 0]
     ground, feet, big, spacing = DENSITY[tileset]
-    return {"tint": TINT[tileset], "ground_per_cell": ground, "feet_per_wall": feet, "big_per_cell": big, "patch_per_cell": 0.03, "mood_amount": MOOD[tileset], "big_spacing": spacing, "grounding": {"squash": 0.85, "contact": CONTACT[tileset], "contact_height": 0.2, "cast": 0.20, "cast_squash": 0.5, "cast_skew": 18.0, "small_darken": 0.13}, "items": items}
+    return {"tint": TINT[tileset], "ground_per_cell": ground, "feet_per_wall": feet, "big_per_cell": big, "patch_per_cell": 0.03, "mood_amount": MOOD[tileset], "big_spacing": spacing, "grounding": {"squash": 0.8, "shadow_color": SHADOW_COLOR.get(tileset, [24, 14, 8]), "contact": CONTACT[tileset], "contact_height": 0.2, "cast": 0.20, "cast_squash": 0.5, "cast_skew": 18.0, "small_darken": 0.13}, "items": items}
 
 
 def collapse(match):
