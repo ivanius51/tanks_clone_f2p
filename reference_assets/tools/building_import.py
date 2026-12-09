@@ -1,7 +1,7 @@
-"""Turns a generated building picture (white background, footprint inset) into a game layer.
+"""Turns a generated building picture (white or magenta background, footprint inset) into a game layer.
 
 py -3 reference_assets/tools/building_import.py <layer> <input> <style> <size>
-layer: interior (kept whole), walls (white and the dark middle become transparent), roof (white transparent, cropped to the
+layer: interior (kept whole), walls (white or magenta and the dark middle become transparent), roof (white transparent, cropped to the
 roof body), front (white transparent, cropped). Output: art_hd/buildings/<style>_<size>_<layer>.png and the same in
 TanksClone/Resources/textures/buildings/. Footprint is scaled to the whole canvas so all layers line up.
 """
@@ -9,7 +9,7 @@ import os
 import shutil
 import sys
 
-from PIL import Image
+from PIL import Image, ImageFilter
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 OUT_SRC = os.path.join(ROOT, "reference_assets", "art_hd", "buildings")
@@ -22,8 +22,11 @@ def key_white(img, limit=238):
     for y in range(img.height):
         for x in range(img.width):
             r, g, b, a = px[x, y]
-            if r > limit and g > limit and b > limit:
+            magenta = r > 150 and b > 150 and g < 110 and (r + b) / 2 - g > 110
+            if magenta or (r > limit and g > limit and b > limit):
                 px[x, y] = (r, g, b, 0)
+    # Eat the pink antialiased rim the keying leaves.
+    img.putalpha(img.getchannel("A").filter(ImageFilter.MinFilter(5)))
     return img
 
 
