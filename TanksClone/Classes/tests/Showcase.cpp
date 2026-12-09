@@ -13,6 +13,8 @@
 #include <fstream>
 #include <sstream>
 #include <typeinfo>
+#include <cmath>
+#include <vector>
 
 #include "base/ccUtils.h"
 
@@ -395,6 +397,256 @@ namespace tests
 			return Scene;
 		}
 
+
+		// One row of the decor grounding gallery: how a decor object is anchored, squashed, shadowed and blended into the ground.
+		struct TuningRow
+		{
+			const char* Label = "";
+			bool bBottomAnchor = false;
+			float Squash = 1.0f;
+			float SkewDegrees = 0.0f;
+			bool bLegacyShadow = false;
+			bool bContact = false;
+			bool bCast = false;
+			bool bOverlap = false;
+			bool bTint = false;
+		};
+
+		// A soft ellipse (alpha falls off toward the rim): the contact and the cast shadow are drawn with it.
+		cocos2d::Texture2D* MakeSoftEllipse(const float InCore)
+		{
+			constexpr int Size = 64;
+			std::vector<std::uint8_t> Pixels(static_cast<std::size_t>(Size * Size * 4), 0);
+			for (int Y = 0; Y < Size; ++Y)
+			{
+				for (int X = 0; X < Size; ++X)
+				{
+					const float Dx = (static_cast<float>(X) + 0.5f) / Size * 2.0f - 1.0f;
+					const float Dy = (static_cast<float>(Y) + 0.5f) / Size * 2.0f - 1.0f;
+					const float R = std::sqrt(Dx * Dx + Dy * Dy);
+					const float T = std::clamp((1.0f - R) / (1.0f - InCore), 0.0f, 1.0f);
+					const float Alpha = T * T * (3.0f - 2.0f * T);
+					const std::size_t Index = static_cast<std::size_t>(Y * Size + X) * 4;
+					Pixels[Index + 3] = static_cast<std::uint8_t>(Alpha * 255.0f);
+				}
+			}
+			cocos2d::Texture2D* const Texture = new cocos2d::Texture2D();
+			Texture->initWithData(Pixels.data(), static_cast<ssize_t>(Pixels.size()), cocos2d::Texture2D::PixelFormat::RGBA8888, Size, Size, cocos2d::Size(static_cast<float>(Size), static_cast<float>(Size)));
+			Texture->autorelease();
+			return Texture;
+		}
+
+		cocos2d::Scene* CreateTuningSheet(const std::string& InTileset)
+		{
+			GDecorAtlases.Clear();
+			for (const char* const Name : { "field", "dirt", "desert", "snow", "city" })
+			{
+				GDecorAtlases.PushBack(GameContext::Get<ResourceManager>().AcquireAtlas(GameContext::Get<ResourceManifest>().GetTilesetAtlas(Name)));
+			}
+			GDecorAtlases.PushBack(GameContext::Get<ResourceManager>().AcquireAtlas("atlas.decor_common"));
+			GDecorAtlases.PushBack(GameContext::Get<ResourceManager>().AcquireAtlas("atlas.player"));
+			cocos2d::Scene* const Scene = cocos2d::Scene::create();
+			const cocos2d::Size Canvas = cocos2d::Director::getInstance()->getVisibleSize();
+			constexpr int GroundTileSize = 64;
+			for (int Row = 0; Row * GroundTileSize < static_cast<int>(Canvas.height); ++Row)
+			{
+				for (int Column = 0; Column * GroundTileSize < static_cast<int>(Canvas.width); ++Column)
+				{
+					if (cocos2d::Sprite* const Ground = cocos2d::Sprite::createWithSpriteFrameName(cocos2d::StringUtils::format("%s/ground_%d", InTileset.c_str(), 1 + (Row * 7 + Column * 3) % 16)))
+					{
+						Ground->setAnchorPoint(cocos2d::Vec2::ZERO);
+						Ground->setScale(static_cast<float>(GroundTileSize) / Ground->getContentSize().width);
+						Ground->setPosition(static_cast<float>(Column * GroundTileSize), static_cast<float>(Row * GroundTileSize));
+						Scene->addChild(Ground);
+					}
+				}
+			}
+			std::map<std::string, float> Sizes;
+			if (const model::IConfigNode* const Config = config_refs::FindChild(ids::configs::Background, "decor"))
+			{
+				model::DecorSettings Settings;
+				if (Settings.Load(*Config, InTileset))
+				{
+					for (const model::DecorItemDef& Item : Settings.GetItems())
+					{
+						Sizes[Item.Frame] = Item.SizeTiles;
+					}
+				}
+			}
+			const auto Exists = [](const std::string& InName) { return cocos2d::SpriteFrameCache::getInstance()->getSpriteFrameByName(InName) != nullptr; };
+			// five big objects: rock, bush, log, branch pile, tall grass; ten small ones: grass, flowers, stones
+			TArray<std::string> Bigs;
+			const std::vector<std::vector<int>> BigPicks = { { 0, 1, 2 }, { 4, 5, 6 }, { 9 }, { 10 }, { 7, 8 } };
+			for (const std::vector<int>& Candidates : BigPicks)
+			{
+				for (const int Index : Candidates)
+				{
+					const std::string Name = cocos2d::StringUtils::format("%s/decor_big%02d", InTileset.c_str(), Index);
+					if (Exists(Name))
+					{
+						Bigs.PushBack(Name);
+						break;
+					}
+				}
+			}
+			TArray<std::string> Smalls;
+			for (const int Index : { 0, 1, 14, 3, 4, 6, 7, 8, 9, 10, 2, 5, 11, 12, 13 })
+			{
+				const std::string Name = cocos2d::StringUtils::format("%s/decor_small%02d", InTileset.c_str(), Index);
+				if (Smalls.Size() < 10 && Exists(Name))
+				{
+					Smalls.PushBack(Name);
+				}
+			}
+			const std::string Tuft = (InTileset == "field" || InTileset == "dirt") ? InTileset + "/decor_small00" : "c_dirt_small12";
+			const TuningRow Rows[] = {
+				{ "a current", false, 1.0f, 0.0f, true },
+				{ "b bottom anchor", true },
+				{ "c1 squash 0.90", false, 0.90f },
+				{ "c2 squash 0.85", false, 0.85f },
+				{ "c3 squash 0.80", false, 0.80f },
+				{ "c4 squash 0.75", false, 0.75f },
+				{ "d skew to 39deg camera", false, 1.0f, 6.0f },
+				{ "e contact shadow", false, 1.0f, 0.0f, false, true },
+				{ "f cast shadow", false, 1.0f, 0.0f, false, false, true },
+				{ "g contact + cast", false, 1.0f, 0.0f, false, true, true },
+				{ "h g + ground overlap", false, 1.0f, 0.0f, false, true, true, true },
+				{ "i g + tileset light", false, 1.0f, 0.0f, false, true, true, false, true },
+				{ "j b + c(0.85) + g + h", true, 0.85f, 0.0f, false, true, true, true },
+			};
+			constexpr int RowCount = static_cast<int>(sizeof(Rows) / sizeof(Rows[0]));
+			cocos2d::Texture2D* const Contact = MakeSoftEllipse(0.35f);
+			cocos2d::Texture2D* const Cast = MakeSoftEllipse(0.55f);
+			constexpr float HeaderHeight = 120.0f;
+			const float RowHeight = (Canvas.height - HeaderHeight) / RowCount;
+			constexpr float LabelWidth = 260.0f;
+			constexpr float BigZoom = 0.62f;
+			constexpr float SmallZoom = 2.2f;
+			constexpr float BigCell = 120.0f;
+			constexpr float SmallCell = 56.0f;
+			const auto Text = [&](const std::string& InText, const float InX, const float InY, const bool bLeft)
+			{
+				if (cocos2d::Label* const Label = cocos2d::Label::createWithTTF(InText, "fonts/PressStart2P-Regular.ttf", 9))
+				{
+					Label->setAnchorPoint(cocos2d::Vec2(bLeft ? 0.0f : 0.5f, 0.5f));
+					Label->setPosition(InX, InY);
+					Label->enableOutline(cocos2d::Color4B::BLACK, 1);
+					Scene->addChild(Label, 10);
+				}
+			};
+			// scale reference: a tank and a wall tile at the big-object zoom
+			if (cocos2d::Sprite* const Tank = cocos2d::Sprite::createWithSpriteFrameName("player_tank"))
+			{
+				const float Side = TileSize * 0.85f * BigZoom;
+				Tank->setScale(Side / Tank->getContentSize().width);
+				Tank->setPosition(60.0f, Canvas.height - 55.0f);
+				Scene->addChild(Tank, 5);
+			}
+			if (cocos2d::Sprite* const Wall = cocos2d::Sprite::createWithSpriteFrameName(InTileset + "/wall_brick"))
+			{
+				const float Side = TileSize * BigZoom;
+				Wall->setScale(Side / Wall->getContentSize().width);
+				Wall->setPosition(150.0f, Canvas.height - 55.0f);
+				Scene->addChild(Wall, 5);
+			}
+			Text(InTileset + " tuning, big x" + std::to_string(BigZoom).substr(0, 4) + ", small x" + std::to_string(SmallZoom).substr(0, 3), 220.0f, Canvas.height - 55.0f, true);
+			const float SmallStart = LabelWidth + static_cast<float>(Bigs.Size()) * BigCell + 40.0f;
+			for (int Index = 0; Index < RowCount; ++Index)
+			{
+				const TuningRow& Row = Rows[Index];
+				const float GroundY = Canvas.height - HeaderHeight - (static_cast<float>(Index) + 0.36f) * RowHeight;
+				Text(Row.Label, 10.0f, GroundY, true);
+				const auto DrawObject = [&](const std::string& InFrame, const float InX, const float InZoom, const float InFallback, const float InStrength)
+				{
+					cocos2d::Sprite* const Sprite = cocos2d::Sprite::createWithSpriteFrameName(InFrame);
+					if (!Sprite)
+					{
+						return;
+					}
+					const auto Found = Sizes.find(InFrame);
+					const float Width = (Found != Sizes.end() ? Found->second : InFallback) * TileSize * InZoom;
+					const float Scale = Width / Sprite->getContentSize().width;
+					const float FullHeight = Sprite->getContentSize().height * Scale;
+					const float Height = FullHeight * Row.Squash;
+					const float BaseY = GroundY - FullHeight * 0.5f; // the ground line of the object: the same in every row
+					const float BottomY = Row.bBottomAnchor ? BaseY : GroundY - Height * 0.5f;
+					Sprite->setAnchorPoint(cocos2d::Vec2(0.5f, Row.bBottomAnchor ? 0.0f : 0.5f));
+					Sprite->setScale(Scale, Scale * Row.Squash);
+					Sprite->setSkewX(Row.SkewDegrees);
+					Sprite->setPosition(InX, Row.bBottomAnchor ? BaseY : GroundY);
+					if (Row.bTint)
+					{
+						Sprite->setColor(cocos2d::Color3B(255, 244, 226));
+					}
+					if (Row.bLegacyShadow)
+					{
+						if (cocos2d::Sprite* const Old = cocos2d::Sprite::createWithSpriteFrameName(InFrame))
+						{
+							Old->setColor(cocos2d::Color3B::BLACK);
+							Old->setOpacity(static_cast<GLubyte>(90.0f * InStrength));
+							Old->setScale(Scale, Scale);
+							Old->setPosition(InX + Width * 0.1f, GroundY - Width * 0.1f);
+							Scene->addChild(Old, 1);
+						}
+					}
+					if (Row.bCast)
+					{
+						// wide, soft, squashed and skewed along the light (from the upper left); its top edge is the object's bottom edge
+						if (cocos2d::Sprite* const Shade = cocos2d::Sprite::createWithTexture(Cast))
+						{
+							const float ShadeWidth = Width * 1.15f;
+							const float ShadeHeight = Width * 0.42f;
+							Shade->setColor(cocos2d::Color3B::BLACK);
+							Shade->setOpacity(static_cast<GLubyte>((Row.bTint ? 130.0f : 110.0f) * InStrength));
+							Shade->setScale(ShadeWidth / 64.0f, ShadeHeight / 64.0f);
+							Shade->setSkewX(-22.0f);
+							Shade->setPosition(InX + Width * 0.22f, BottomY - ShadeHeight * 0.5f + 1.0f);
+							Scene->addChild(Shade, 1);
+						}
+					}
+					if (Row.bContact)
+					{
+						// tight and dark right at the seam, half of it hidden under the object
+						if (cocos2d::Sprite* const Seam = cocos2d::Sprite::createWithTexture(Contact))
+						{
+							const float SeamWidth = Width * 0.96f;
+							const float SeamHeight = std::max(4.0f, Width * 0.17f);
+							Seam->setColor(cocos2d::Color3B::BLACK);
+							Seam->setOpacity(static_cast<GLubyte>(200.0f * InStrength));
+							Seam->setScale(SeamWidth / 64.0f, SeamHeight / 64.0f);
+							Seam->setPosition(InX, BottomY + Height * 0.05f);
+							Scene->addChild(Seam, 2);
+						}
+					}
+					Scene->addChild(Sprite, 3);
+					if (Row.bOverlap)
+					{
+						// a few ground tufts drawn over the bottom edge: the object sits in the grass, not on it
+						for (int Blade = 0; Blade < 5; ++Blade)
+						{
+							if (cocos2d::Sprite* const Tuft_ = cocos2d::Sprite::createWithSpriteFrameName(Tuft))
+							{
+								const float BladeWidth = TileSize * 0.14f * InZoom * (0.8f + 0.1f * static_cast<float>(Blade % 3));
+								Tuft_->setScale(BladeWidth / Tuft_->getContentSize().width);
+								Tuft_->setAnchorPoint(cocos2d::Vec2(0.5f, 0.2f));
+								Tuft_->setPosition(InX + (static_cast<float>(Blade) - 2.0f) * Width * 0.22f, BottomY + 1.0f);
+								Scene->addChild(Tuft_, 4);
+							}
+						}
+					}
+				};
+				for (std::size_t Column = 0; Column < Bigs.Size(); ++Column)
+				{
+					DrawObject(Bigs[Column], LabelWidth + (static_cast<float>(Column) + 0.5f) * BigCell, BigZoom, 1.4f, 1.0f);
+				}
+				for (std::size_t Column = 0; Column < Smalls.Size(); ++Column)
+				{
+					DrawObject(Smalls[Column], SmallStart + (static_cast<float>(Column) + 0.5f) * SmallCell, SmallZoom, 0.25f, 0.7f);
+				}
+			}
+			return Scene;
+		}
+
 		// Gives the layout a frame of this size without touching the window: the matrix is then drawn offscreen at any size.
 		void SetVirtualFrame(const int InWidth, const int InHeight)
 		{
@@ -733,6 +985,22 @@ namespace tests
 					AddSheet(Tileset, "big");
 				}
 				AddSheet("field", "all");
+				return;
+			}
+			if (InPart == "decor_tuning")
+			{
+				for (const char* const Tileset : { "field", "dirt", "desert", "snow", "city" })
+				{
+					GShow.Shots.PushBack({ [Tileset]()
+						{
+							if (GShow.SizeWidth > 0)
+							{
+								SetVirtualFrame(GShow.SizeWidth, GShow.SizeHeight);
+							}
+							cocos2d::Director::getInstance()->replaceScene(CreateTuningSheet(Tileset));
+						},
+						1.5f, cocos2d::StringUtils::format("tuning_%s.png", Tileset), GShow.SizeWidth, GShow.SizeHeight });
+				}
 				return;
 			}
 			if (InPart == "weather")
