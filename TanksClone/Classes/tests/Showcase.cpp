@@ -23,6 +23,7 @@
 #include "game/level/LevelLoader.h"
 #include "game/ObjectsFactory.h"
 #include "game/objects/Vehicle.h"
+#include "game/objects/Wall.h"
 #include "model/render/GraphicsQuality.h"
 #include "platform/cocos/CocosFrameCapture.h"
 #include "scenes/EditorScene.h"
@@ -437,6 +438,66 @@ namespace tests
 					} });
 					},
 					0.12f, "blast.png" });
+				return;
+			}
+			if (InPart == "buildings")
+			{
+				// Each tileset with its two buildings: whole, then worn down (roof torn open), then fallen.
+				struct Style
+				{
+					const char* Tileset;
+					char Small;
+					char Large;
+				};
+				for (const Style& Look : { Style{ "city", 'K', 'L' }, Style{ "field", 'O', 'Q' }, Style{ "dirt", 'U', 'V' } })
+				{
+					const auto Load = [Look]()
+					{
+						LevelData CurrentLevel = BuiltinLevel(0);
+						CurrentLevel.Tileset = Look.Tileset;
+						for (std::string& Row : CurrentLevel.Rows)
+						{
+							// Walls and props go; the player and the spawners stay so the level does not end at once.
+							std::replace_if(Row.begin(), Row.end(), [](const char InTile)
+								{ return InTile != 'P' && InTile != 'E' && !(InTile >= '1' && InTile <= '9'); }, '.');
+						}
+						CurrentLevel.Rows[1][1] = Look.Small;
+						CurrentLevel.Rows[1][5] = Look.Large;
+						CurrentLevel.Rows[6][2] = Look.Small;
+						CurrentLevel.Rows[6][9] = Look.Large;
+												cocos2d::Director::getInstance()->replaceScene(view::cocos::GameScene::CreateForTest(CurrentLevel, false));
+					};
+					const auto Hurt = [](const int InHits)
+					{
+						TArray<Wall*> Found;
+						GameContext::Get<ObjectsFactory>().ForEachObject<Wall>([&Found](Wall& InWall)
+							{
+								if (InWall.IsBuilding())
+								{
+									Found.PushBack(&InWall);
+								} });
+						for (Wall* const Building : Found)
+						{
+							const model::RectF Box = Building->GetCollisionRect();
+							for (int Hit = 0; Hit < InHits; ++Hit)
+							{
+								const float X = Box.GetMinX() + Box.Size.X * (0.2f + 0.15f * static_cast<float>(Hit));
+								Building->Chip(model::RectF(X, Box.GetMinY() - 2.0f, 4.0f, 3.0f), model::HitSide::Bottom, 2, 1, false, 7);
+							}
+						}
+					};
+					const std::string Name = Look.Tileset;
+					GShow.Shots.PushBack({ Load, 3.0f, "building_" + Name + "_whole.png" });
+					GShow.Shots.PushBack({ [Hurt]()
+						{ Hurt(3); },
+						1.0f, "building_" + Name + "_worn.png" });
+					GShow.Shots.PushBack({ [Hurt]()
+						{ Hurt(1); },
+						1.2f, "building_" + Name + "_worn2.png" });
+					GShow.Shots.PushBack({ [Hurt]()
+						{ Hurt(20); },
+						0.5f, "building_" + Name + "_fallen.png" });
+				}
 				return;
 			}
 			if (InPart == "weather")

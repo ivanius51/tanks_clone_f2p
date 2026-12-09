@@ -284,6 +284,8 @@ int Wall::Chip(const model::RectF& InArea, const model::HitSide InSide, const fl
 			Collapse();
 			return Standing;
 		}
+		// The roof tears open as the pool drains, whether or not a cell fell.
+		Redraw();
 	}
 	PhysicsManager& Physics = GameContext::Get<PhysicsManager>();
 	const model::GridCarveResult Result = Physics.GetWorld().Carve(PhysicsBody, Area, InSide, Depth, Damage);
