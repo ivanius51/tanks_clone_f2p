@@ -66,7 +66,8 @@ vec3 brick(float u, float v, float x, float y, float edge)
 		}
 	}
 	float plaster = u_params2.y;
-	float patchValue = noise(vec2(x * 1.5 + 5.0, y * 1.5 + 2.0)) * 0.62 + edge * 0.5 + (noise(vec2(x, y) * 8.0) - 0.5) * 0.12;
+	float patchShape = u_plasterMaskOn > 0.5 ? texture2D(u_plasterMask, fract(vec2(x, y) * 0.25)).r : noise(vec2(x * 1.5 + 5.0, y * 1.5 + 2.0));
+	float patchValue = patchShape * 0.62 + edge * 0.5 + (noise(vec2(x, y) * 8.0) - 0.5) * 0.12;
 	float limit = 1.0 - plaster * 0.55;
 	if (patchValue <= limit)
 	{

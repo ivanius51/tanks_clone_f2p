@@ -16,6 +16,7 @@ namespace game::view::cocos
 namespace
 {
 	constexpr const char* BrickSurfacePath = "textures/merge/brick_surface.png";
+	constexpr const char* PlasterMaskPath = "textures/merge/plaster_mask.png";
 	constexpr unsigned SeedPeriod = 1009;
 	constexpr float SeedScale = 0.37f;
 	constexpr float SeedSecondScale = 0.61f;
@@ -133,7 +134,7 @@ TileMergeGpu::~TileMergeGpu()
 			Current.State->release();
 		}
 	}
-	for (cocos2d::Texture2D* const Texture : { FieldA, FieldB, White, Materials, Canopy, Walls, BrickSurface })
+	for (cocos2d::Texture2D* const Texture : { FieldA, FieldB, White, Materials, Canopy, Walls, BrickSurface, PlasterMask })
 	{
 		if (Texture)
 		{
@@ -169,6 +170,17 @@ bool TileMergeGpu::Build(const model::TileMergeSettings& InSettings, cocos2d::No
 			BrickSurface->setTexParameters({ GL_LINEAR, GL_LINEAR, GL_REPEAT, GL_REPEAT });
 		}
 	}
+	// test: plaster patch shapes from a picture (TANKS_PLASTER_MASK=0 keeps the noise)
+	const char* const PlasterSwitch = std::getenv("TANKS_PLASTER_MASK");
+	if (!(PlasterSwitch && PlasterSwitch[0] == '0') && cocos2d::FileUtils::getInstance()->isFileExist(PlasterMaskPath))
+	{
+		PlasterMask = cocos2d::Director::getInstance()->getTextureCache()->addImage(PlasterMaskPath);
+		if (PlasterMask)
+		{
+			PlasterMask->retain();
+			PlasterMask->setTexParameters({ GL_LINEAR, GL_LINEAR, GL_REPEAT, GL_REPEAT });
+		}
+	}
 	return ShowLayer(ELayer::Color, std::string(TileMergeGlslHeader) + TileMergeGlslMaterials + TileMergeGlslColorMain, InColorParent);
 }
 
@@ -193,6 +205,8 @@ bool TileMergeGpu::ShowLayer(const ELayer InLayer, const std::string& InFragment
 		Target.State->setUniformTexture("u_canopy", bCanopy ? Canopy : White);
 		Target.State->setUniformTexture("u_brickSurface", BrickSurface && !bCanopy ? BrickSurface : White);
 		Target.State->setUniformFloat("u_brickSurfaceMix", BrickSurface && !bCanopy ? BrickSurfaceMix : 0.0f);
+		Target.State->setUniformTexture("u_plasterMask", PlasterMask && !bCanopy ? PlasterMask : White);
+		Target.State->setUniformFloat("u_plasterMaskOn", PlasterMask && !bCanopy ? 1.0f : 0.0f);
 	}
 	if (bCanopy)
 	{

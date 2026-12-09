@@ -828,14 +828,16 @@ namespace tests
 				}
 				return;
 			}
-			if (InPart == "walls")
+			if (InPart == "walls" || InPart == "bricks")
 			{
 				// Close-ups of the merged walls (brick, stone, wood blocks) per tileset at Ultra and a high sun, as references for the wall art.
-				static constexpr int WallMapScale = 130;
+				// "bricks": eight brick blocks, two rows of four, to see how the walls vary
+				const bool bBricks = InPart == "bricks";
+				const int WallMapScale = bBricks ? 80 : 130;
 				static constexpr float WallSunDeg = 85.0f;
 				for (const char* const Tileset : { "city", "field", "dirt", "desert", "snow" })
 				{
-					GShow.Shots.PushBack({ [Tileset]()
+					GShow.Shots.PushBack({ [Tileset, bBricks, WallMapScale]()
 						{
 							PlayerProfile& CurrentProfile = GameContext::Get<ProfileManager>().Get();
 							if (cocos2d::Director::getInstance()->isPaused())
@@ -866,20 +868,23 @@ namespace tests
 									PlayerY = Y;
 								}
 							}
-							for (int Block = 0; Block < 3; ++Block)
+							const int Blocks = bBricks ? 8 : 3;
+							for (int Block = 0; Block < Blocks; ++Block)
 							{
-								for (int Y = PlayerY - 3; Y < PlayerY - 1; ++Y)
+								const int Left = bBricks ? PlayerX - 6 + (Block % 4) * 3 : PlayerX - 4 + Block * 3;
+								const int Bottom = bBricks ? PlayerY - 1 - (Block / 4) * 3 : PlayerY - 1;
+								for (int Y = Bottom - 2; Y < Bottom; ++Y)
 								{
 									if (Y < 0)
 									{
 										continue;
 									}
 									std::string& Row = CurrentLevel.Rows[Y];
-									for (int X = PlayerX - 4 + Block * 3; X < PlayerX - 2 + Block * 3; ++X)
+									for (int X = Left; X < Left + 2; ++X)
 									{
 										if (X >= 0 && X < static_cast<int>(Row.size()) && Row[X] == '.')
 										{
-											Row[X] = "#SW"[Block];
+											Row[X] = bBricks ? '#' : "#SW"[Block];
 										}
 									}
 								}
@@ -896,7 +901,7 @@ namespace tests
 								{ cocos2d::Director::getInstance()->pause(); },
 								cocos2d::Director::getInstance(), PreviewFreezeSeconds, 0, PreviewFreezeSeconds, false, "walls_freeze");
 						},
-						PreviewShotSeconds, std::string("walls_") + Tileset + ".png" });
+						PreviewShotSeconds, std::string(bBricks ? "bricks_" : "walls_") + Tileset + ".png" });
 				}
 				return;
 			}

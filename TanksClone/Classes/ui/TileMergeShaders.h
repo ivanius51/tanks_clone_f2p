@@ -48,6 +48,9 @@ uniform sampler2D u_walls;
 // detail of fired clay inside each brick (grey 128 = no change), and how much of it is used (0 = off)
 uniform sampler2D u_brickSurface;
 uniform float u_brickSurfaceMix;
+// where plaster stays on the bricks (a 4x4 tile picture, 0..1 like the noise it replaces); 0 in u_plasterMaskOn = the noise
+uniform sampler2D u_plasterMask;
+uniform float u_plasterMaskOn;
 // top squash, front squash, rise of the walls above their tiles in texture units, brick rows across a one-tile top
 uniform vec4 u_view;
 

@@ -79,6 +79,8 @@ private:
 	/** Clay detail inside the bricks (test: textures/merge/brick_surface.png when it exists). */
 	cocos2d::Texture2D* BrickSurface = nullptr;
 	float BrickSurfaceMix = 1.0f;
+	/** Plaster patch shapes on bricks (test: textures/merge/plaster_mask.png when it exists). */
+	cocos2d::Texture2D* PlasterMask = nullptr;
 	cocos2d::Texture2D* Walls = nullptr;
 	cocos2d::Vec2 CanopyShadowOffset;
 	float CanopyShadowOpacity = 0.0f;
