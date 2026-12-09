@@ -48,16 +48,30 @@ AIRY_SHADOW = {"contact_scale": 0.5, "cast_scale": 0.9, "bed": 0.2, "shadow_colo
 SHADOW_COLOR = {"snow": [62, 76, 104], "desert": [100, 74, 48]}  # cool slate on snow, muted taupe on sand; dark brown elsewhere
 
 
-# readable names of the big objects, written into the JSON as "name" (the frame names only say dirt_big09)
-BIG_NAMES = {
-    "common": {("dirt", 0): "rock", ("dirt", 2): "rocks", ("dirt", 3): "rock slab", ("dirt", 9): "log", ("dirt", 10): "branch pile", ("dirt", 11): "brick pile",
-               ("city", 6): "plank stack", ("city", 7): "beam"},
-    "field": ["rock", "mossy rock", "rocks", "rock slab", "bush", "flowering bush", "round bush", "tall grass", "fern", "log", "branch pile", "brick pile"],
-    "dirt": ["rock", "mossy rock", "rocks", "rock slab", "orange bush", "red bush", "yellow bush", "dry grass", "fern", "log", "branch pile", "brick pile"],
-    "desert": ["boulder", "layered rock", "rocks", "rock slab", "thorny bush", "tumbleweed", "yucca", "dry grass", "cactus", "log", "branch pile", "brick pile"],
-    "snow": ["snow rock", "ice block", "snowy rocks", "snow slab", "snowy bush", "bare bush", "fir", "dry grass", "snow mound", "log", "branch pile", "brick pile"],
-    "city": ["rubble block", "rubble heap", "slab", "concrete chunk", "weeds", "weeds", "plank stack", "beam", "brick pile", "brick scrap", "wire pile", "stone curb"],
+# readable names of the big objects, written into the JSON as "name" (checked against the --part=decor_grid sheets)
+NAME_BY_FRAME = {
+    "c_dirt_big00": "rock", "c_dirt_big02": "rocks", "c_dirt_big03": "rock slab", "c_dirt_big09": "log", "c_dirt_big10": "branch pile", "c_dirt_big11": "brick pile",
+    "c_city_big00": "concrete chunk", "c_city_big01": "concrete rubble", "c_city_big02": "concrete slab", "c_city_big03": "broken concrete",
+    "c_city_big06": "plank stack", "c_city_big07": "beam", "c_city_big09": "brick scrap", "c_city_big10": "wire tangle", "c_city_big11": "stone curb",
+    "field/decor_big00": "grey boulder", "field/decor_big01": "mossy boulder", "field/decor_big02": "rocks", "field/decor_big03": "rock slab",
+    "field/decor_big04": "bush", "field/decor_big05": "flowering bush", "field/decor_big06": "round bush", "field/decor_big07": "tall grass", "field/decor_big08": "fern",
+    "dirt/decor_big01": "mossy boulder", "dirt/decor_big04": "orange bush", "dirt/decor_big05": "red bush", "dirt/decor_big06": "yellow bush", "dirt/decor_big07": "dry grass", "dirt/decor_big08": "fern",
+    "desert/decor_big00": "sandstone boulder", "desert/decor_big01": "layered rock", "desert/decor_big02": "sandstone rocks", "desert/decor_big03": "sandstone slab",
+    "desert/decor_big04": "thorny bush", "desert/decor_big05": "tumbleweed", "desert/decor_big06": "agave", "desert/decor_big07": "dry grass", "desert/decor_big08": "cactus",
+    "snow/decor_big00": "snow rock", "snow/decor_big01": "ice block", "snow/decor_big02": "snowy rocks", "snow/decor_big03": "snow slab",
+    "snow/decor_big04": "snowy bush", "snow/decor_big05": "bare bush", "snow/decor_big06": "fir", "snow/decor_big07": "snow grass", "snow/decor_big08": "snow mound",
+    "city/decor_big04": "weedy bush", "city/decor_big05": "grass clump", "city/decor_big08": "brick pile",
 }
+for _tileset in ("field", "dirt", "desert", "snow", "city"):
+    for _index, _name in ((9, "log"), (10, "branch pile"), (11, "brick pile")):
+        NAME_BY_FRAME.setdefault("%s/decor_big%02d" % (_tileset, _index), _name)
+
+# hand tuned grounding per object name, edited by decor_shadow_tool.py; wins over the defaults below
+OVERRIDES_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "decor_shadow_overrides.json")
+
+
+def load_overrides():
+    return json.load(open(OVERRIDES_FILE, encoding="utf-8")) if os.path.exists(OVERRIDES_FILE) else {}
 
 
 def grounding_extra(tileset, index, common=False):
@@ -80,6 +94,9 @@ def entry(frame, group, size, weight, upright, tinted, under=None, **extra):
     result = {"frame": frame, "group": group, "size": round(size, 2), "weight": weight, "upright": upright, "tinted": tinted}
     if under:
         result["under"] = under
+    if group == "big" and frame in NAME_BY_FRAME:
+        result["name"] = NAME_BY_FRAME[frame]
+        extra = dict(extra, **load_overrides().get(NAME_BY_FRAME[frame], {}))
     result.update({key: value for key, value in extra.items() if value})
     return result
 
@@ -89,7 +106,7 @@ def build(tileset):
     for (src, index), (size, weight) in OUTDOOR_SMALL.items():
         items.append(entry("c_%s_small%02d" % (src, index), "ground", size * SMALL_SCALE, weight, False, True))
     for (src, index), (size, weight) in OUTDOOR_BIG.items():
-        items.append(entry("c_%s_big%02d" % (src, index), "big", size, weight, False, True, prep="%s/decor_bare" % tileset, name=BIG_NAMES["common"].get((src, index), BIG_NAMES[src][index] if src in BIG_NAMES and index < len(BIG_NAMES[src]) else ""), **grounding_extra(src, index, True)))
+        items.append(entry("c_%s_big%02d" % (src, index), "big", size, weight, False, True, prep="%s/decor_bare" % tileset, **grounding_extra(src, index, True)))
     for index, size in CITY_SMALL.items():
         if tileset == "city" or index in CITY_ELSEWHERE_SMALL:
             items.append(entry("c_city_small%02d" % index, "ground", size * SMALL_SCALE, 3 if tileset == "city" else 1, False, True))
@@ -111,7 +128,7 @@ def build(tileset):
     for index in range(12):
         if (tileset, "big", index) in COMMON:
             continue
-        items.append(entry("%s/decor_big%02d" % (tileset, index), "big", BIG_SIZE, 2, index in BIG_UPRIGHT[tileset], False, prep="%s/decor_bare" % tileset, name=BIG_NAMES[tileset][index] if index < len(BIG_NAMES[tileset]) else "", **grounding_extra(tileset, index)))
+        items.append(entry("%s/decor_big%02d" % (tileset, index), "big", BIG_SIZE, 2, index in BIG_UPRIGHT[tileset], False, prep="%s/decor_bare" % tileset, **grounding_extra(tileset, index)))
     for index in range(3):
         items.append(entry("%s/decor_patch%02d" % (tileset, index), "patch", 2.2, 1, False, False))
     items.append(entry("%s/decor_lush" % tileset, "prep", 1.0, 1, False, False))
