@@ -44,7 +44,27 @@ def fit(sprite, long_side):
     return np.clip(out, 0, 255).astype(np.uint8)
 
 
+def desoil(sprite):
+    """Grass tufts were painted standing in a patch of brown earth; in the game that patch reads as a flower pot, so it fades out.
+    Only sprites that are mostly green: a mushroom or an acorn keeps its brown."""
+    rgb = sprite[..., :3].astype(np.float32)
+    alpha = sprite[..., 3].astype(np.float32)
+    b, g, r = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    seen = alpha > 40
+    if seen.sum() == 0 or (g[seen] > r[seen] + 6).mean() < 0.45:
+        return sprite
+    ys = np.nonzero(seen.any(axis=1))[0]
+    top, bottom = ys[0], ys[-1]
+    band = np.clip((np.arange(sprite.shape[0]) - (top + (bottom - top) * 0.55)) / max(1.0, (bottom - top) * 0.2), 0, 1)[:, None]
+    soil = np.clip((r - g + 4) / 24.0, 0, 1) * band
+    out = sprite.copy()
+    out[..., 3] = np.clip(alpha * (1.0 - soil), 0, 255).astype(np.uint8)
+    return out
+
+
 def save(sprite, name, folder_hd, folder_sd, long_side):
+    if sprite.shape[2] == 4:
+        sprite = desoil(sprite)
     os.makedirs(folder_hd, exist_ok=True)
     os.makedirs(folder_sd, exist_ok=True)
     hd = fit(sprite, long_side)
