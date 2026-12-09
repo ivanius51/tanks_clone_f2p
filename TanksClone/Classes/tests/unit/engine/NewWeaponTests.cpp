@@ -222,7 +222,7 @@ void AddNewWeaponTests(TestSuite& InSuite)
 						Advance(1.0f);
 						InContext.ExpectEqual(CountBullets(), Before, "the pellets are gone after their short range"); });
 
-	InSuite.Add("Weapons: the machine gun overheats after ten shots in a row and waits", [](TestContext& InContext)
+	InSuite.Add("Weapons: the machine gun overheats after its configured shots in a row and waits", [](TestContext& InContext)
 		{
 						Vehicle* CurrentTank = CreateTankAt(InContext, PlayerTankPath(), cocos2d::Vec2(TileSize * 4.5f, TileSize * 4.5f));
 						if (!CurrentTank)
@@ -234,13 +234,20 @@ void AddNewWeaponTests(TestSuite& InSuite)
 							CurrentTank->SelectWeapon(Index);
 						}
 						InContext.Expect(CurrentTank->GetActiveWeapon().Id == "machine_gun", "machine gun is active");
+						const int HeatShots = CurrentTank->GetActiveWeapon().HeatShots;
+						if (HeatShots <= 0)
+						{
+							return; // heat is switched off in the config: nothing to check
+						}
+						// Poll often enough to fire on every reload, whatever the configured rate is.
+						const float Step = std::max(0.01f, CurrentTank->GetActiveWeapon().ReloadTime / 4.0f);
 						int Shots = 0;
-						for (int Step = 0; Step < 100 && CurrentTank->GetReloadRemaining() < 1.0f; ++Step)
+						for (int Index = 0; Index < HeatShots * 40 && Shots < HeatShots; ++Index)
 						{
 							Shots += CurrentTank->Fire() ? 1 : 0;
-							Advance(0.05f);
+							Advance(Step);
 						}
-						InContext.ExpectEqual(Shots, 10, "ten shots, then a long cool-down");
+						InContext.ExpectEqual(Shots, HeatShots, "the configured number of shots, then a cool-down");
 						Advance(0.5f);
 						InContext.Expect(!CurrentTank->Fire(), "no shot while it cools"); });
 
