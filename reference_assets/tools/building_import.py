@@ -1,7 +1,7 @@
 """Turns a generated building picture (white or magenta background, footprint inset) into a game layer.
 
-py -3 reference_assets/tools/building_import.py <layer> <input> <style> <size>
-layer: interior (kept whole), walls (white or magenta and the dark middle become transparent), roof (white transparent, cropped to the
+py -3 reference_assets/tools/building_import.py <layer> <input> <style> <size> [dest dir]
+layer: sheet (2x2 sheet: roof, walls / interior, front, all four at once), interior (kept whole), walls (white or magenta and the dark middle become transparent), roof (white transparent, cropped to the
 roof body), front (white transparent, cropped). Output: art_hd/buildings/<style>_<size>_<layer>.png and the same in
 TanksClone/Resources/textures/buildings/. Footprint is scaled to the whole canvas so all layers line up.
 """
@@ -58,30 +58,52 @@ def body_rows(img):
     return rows[0], rows[-1] + 1
 
 
-def main(layer, path, style, size):
-    size = int(size)
+def layer_image(layer, img, size, crop_interior=False):
     side = 256 * size
-    img = Image.open(path).convert("RGBA")
-    if layer == "interior":
-        out = img.resize((side, side), Image.LANCZOS)
+    img = img.convert("RGBA")
+    if layer == "interior" and not crop_interior:
+        return img.resize((side, side), Image.LANCZOS)
+    img = key_white(img)
+    if layer == "walls":
+        img = clear_middle(img)
+    left, _, right, _ = img.getchannel("A").getbbox()
+    if layer == "roof":
+        top, bottom = body_rows(img)
+        img = img.crop((left, top, right, bottom))
     else:
-        img = key_white(img)
-        if layer == "walls":
-            img = clear_middle(img)
-        left, _, right, _ = img.getchannel("A").getbbox()
-        if layer == "roof":
-            top, bottom = body_rows(img)
-            img = img.crop((left, top, right, bottom))
-        else:
-            img = img.crop(img.getchannel("A").getbbox())
-        out = img.resize((side, side // 2 if layer == "front" else side), Image.LANCZOS)
+        img = img.crop(img.getchannel("A").getbbox())
+    out = img.resize((side, side // 2 if layer == "front" else side), Image.LANCZOS)
+    if layer == "interior":
+        out.putalpha(255)
+    return out
+
+
+def save(out, style, size, layer, dest=None):
+    name = "%s_%d_%s.png" % (style, size, layer)
+    if dest:
+        os.makedirs(dest, exist_ok=True)
+        out.save(os.path.join(dest, name))
+        return
     os.makedirs(OUT_SRC, exist_ok=True)
     os.makedirs(OUT_RES, exist_ok=True)
-    name = "%s_%d_%s.png" % (style, size, layer)
     out.save(os.path.join(OUT_SRC, name))
     shutil.copyfile(os.path.join(OUT_SRC, name), os.path.join(OUT_RES, name))
     print(name, out.size)
 
 
+def main(layer, path, style, size, dest=None):
+    size = int(size)
+    img = Image.open(path)
+    if layer == "sheet":
+        # 2x2 sheet: roof | walls over interior | front, cells of equal size.
+        w, h = img.size
+        cells = {"roof": (0, 0), "walls": (1, 0), "interior": (0, 1), "front": (1, 1)}
+        for name, (cx, cy) in cells.items():
+            cell = img.crop((cx * w // 2, cy * h // 2, (cx + 1) * w // 2, (cy + 1) * h // 2))
+            save(layer_image(name, cell, size, crop_interior=True), style, size, name, dest)
+        return
+    save(layer_image(layer, img, size), style, size, layer, dest)
+
+
 if __name__ == "__main__":
-    main(*sys.argv[1:5])
+    main(*sys.argv[1:6])
