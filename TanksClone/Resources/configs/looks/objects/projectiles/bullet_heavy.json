@@ -1,5 +1,5 @@
 {
 	"blast_effect": "explosion_shell",
 	"edge_effect": "hit_edge",
-	"fade_effect": "bullet_fizzle"
+	"fade_effect": "bullet_ground"
 }
