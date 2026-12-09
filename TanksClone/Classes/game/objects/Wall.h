@@ -88,6 +88,7 @@ private:
 	int MaxHealth = 0;
 	int Health = 0;
 	int WallCells = 0;
+	int DoorCells = 0;
 	int CollapseDamage = 0;
 	/** The building falls: the whole ring goes at once and whatever stands inside is hurt. */
 	void Collapse();

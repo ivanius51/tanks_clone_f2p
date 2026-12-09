@@ -1,5 +1,7 @@
 #pragma once
 
+#include "model/combat/GameEvents.h"
+
 #include <string>
 #include <string_view>
 
@@ -144,6 +146,8 @@ private:
 
 	TFunction<void(GameObjectState*)> OnDestroyCallback;
 	TFunction<void(GameObjectState&)> OnKilledCallback;
+	model::GameEvents::ListenerId KilledListener = 0;
+	void StopListeningForKill();
 	bool bDestroyOnDetach = false;
 	/** "Type name" for the creation and removal lines of the log. */
 	std::string LifeLabel;

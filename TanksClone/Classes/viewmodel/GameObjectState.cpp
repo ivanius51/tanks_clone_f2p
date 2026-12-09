@@ -46,6 +46,7 @@ void GameObjectState::Reinit()
 	Model = model::GameObject();
 	Attachments = model::AttachmentSet();
 	OnDestroyCallback = nullptr;
+	StopListeningForKill();
 	OnKilledCallback = nullptr;
 	bDestroyOnDetach = false;
 	bUpdating = false;
@@ -475,6 +476,7 @@ void GameObjectState::OnVisualDetached()
 
 GameObjectState::~GameObjectState()
 {
+	StopListeningForKill();
 	StopUpdating();
 	if (Visual)
 	{
@@ -506,17 +508,29 @@ void GameObjectState::SetOnDestroyCallback(const TFunction<void(GameObjectState*
 
 void GameObjectState::SetOnKilledCallback(const TFunction<void(GameObjectState&)>& InOnKilledCallback)
 {
+	// The reaction rides on the level's events; it is dropped when the object is reused or gone.
+	StopListeningForKill();
 	OnKilledCallback = InOnKilledCallback;
+	if (OnKilledCallback)
+	{
+		KilledListener = GameContext::Get<model::GameEvents>().Listen("object.killed", [this](const model::GameEvent&)
+			{ OnKilledCallback(*this); }, GetEventSubject());
+	}
+}
+
+void GameObjectState::StopListeningForKill()
+{
+	if (KilledListener != 0 && GameContext::Get().IsInitialized())
+	{
+		GameContext::Get<model::GameEvents>().Unlisten(KilledListener);
+	}
+	KilledListener = 0;
 }
 
 void GameObjectState::NotifyKilled()
 {
 	// Anyone may react to it through the level's events, the subject being this object (see GetEventSubject).
 	GameContext::Get<model::GameEvents>().Emit("object.killed", GameContext::Get<model::SimulationClock>().GetNow(), GetEventSubject());
-	if (OnKilledCallback)
-	{
-		OnKilledCallback(*this);
-	}
 }
 
 void GameObjectState::OnDestroying()
