@@ -73,7 +73,8 @@ void DecorLayer::Build(const model::DecorSettings& InSettings, const TArray<mode
 				if (bStanding)
 				{
 					Shadow->setAnchorPoint(cocos2d::Vec2(0.5f, StandingAnchorY));
-					Shadow->setScale((Placed.bFlip ? -Scale : Scale) * 0.9f, Scale * 0.35f);
+					Shadow->setScale((Placed.bFlip ? -Scale : Scale) * 1.05f, Scale * 0.5f);
+					Shadow->setOpacity(static_cast<GLubyte>(std::clamp(InShadowOpacity * 0.75f, 0.0f, 1.0f) * 255.0f));
 					Shadow->setSkewX(Fall.x != 0.0f ? -Fall.x / std::max(1.0f, std::abs(Fall.y)) * 20.0f : 0.0f);
 					Shadow->setPosition(Position + Fall * 0.5f);
 				}
