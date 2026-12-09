@@ -345,6 +345,12 @@ void main()
 		}
 		float alpha = treeAlpha + groundAlpha * (1.0 - treeAlpha);
 		vec3 mixedColor = (trees * treeAlpha + ground * groundAlpha * (1.0 - treeAlpha)) / max(alpha, 0.001);
+		// A shore at the rim of water, mud and road: a band of sand, wet soil or dust in the colour of the neighbouring ground, so the
+		// floor does not end in a hard cut but wears off over a short stretch (the band is ragged by the same noise).
+		float shore = smoothstep(0.42, 0.98, edge + (broad - 0.5) * 0.35 + (fine - 0.5) * 0.2) * (1.0 - treeAlpha);
+		vec3 shoreColor = material == 3 ? vec3(198.0, 178.0, 128.0) : (material == 5 ? vec3(70.0, 52.0, 36.0) : vec3(176.0, 160.0, 134.0));
+		float shoreAmount = material == 3 ? 0.5 : (material == 5 ? 0.4 : 0.3);
+		mixedColor = mix(mixedColor, shoreColor * (0.75 + 0.5 * fine), shore * shoreAmount);
 		gl_FragColor = vec4(clamp(mixedColor, 0.0, 255.0) / 255.0, alpha);
 		return;
 	}

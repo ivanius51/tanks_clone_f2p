@@ -24,7 +24,7 @@
 		"wall_detail_mix": 1.0,
 		"cracks": 0.7,
 		"brick_top_rows": 2.75,
-		"roundness": 0.2,
+		"roundness": 0.12,
 		"floor_hard_border": 0.0,
 		"side_face_px": 32,
 		"global_shadow": {
