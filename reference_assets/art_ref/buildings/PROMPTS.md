@@ -5,7 +5,7 @@ save it as `art_ref/buildings/<style>_<size>_sheet.png`, then import it (cuts th
 every layer to the same footprint, writes the files the game uses):
 
 ```powershell
-py -3 reference_assets	oolsuilding_import.py sheet reference_assetsrt_refuildings\<style>_<size>_sheet.png <style> <size>
+py -3 reference_assets\tools\building_import.py sheet reference_assets\art_ref\buildings\<style>_<size>_sheet.png <style> <size>
 ```
 
 Sheet layout (equal 1024 cells): top-left roof, top-right wall ring, bottom-left interior floor, bottom-right front facade (upper half of its cell).
