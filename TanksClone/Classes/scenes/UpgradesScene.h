@@ -10,11 +10,17 @@
 #include "viewmodel/MenuLayout.h"
 #include "templates/TContainers.h"
 
-namespace game { struct UpgradeDef; }
+namespace game
+{
+struct UpgradeDef;
+}
 
 namespace game::view::cocos
 {
-namespace widgets { class Button; }
+namespace widgets
+{
+	class Button;
+}
 
 class LayoutWidget;
 
@@ -34,7 +40,7 @@ public:
 	/**
 	 * Debug builds, opened from the widget editor: the same screen with the nodes and the squares where branches start
 	 * dragged by the mouse. A branch's first node moves the whole line, a later one sets its spacing. Save writes
-	 * configs/ui/menu.json; Back returns to the widget editor.
+	 * configs/ui/screen_layout.json; Back returns to the widget editor.
 	 */
 	static cocos2d::Scene* CreateLayoutEditor();
 

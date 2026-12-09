@@ -122,23 +122,23 @@ namespace configs
 	inline constexpr model::ResourceId EditorPalette{ "cfg.editor_palette" };
 	inline constexpr model::ResourceId Languages{ "cfg.languages" };
 	inline constexpr model::ResourceId LayoutWidgets{ "cfg.ui.widgets" };
-	inline constexpr model::ResourceId UiMenu{ "cfg.ui.menu" };
+	inline constexpr model::ResourceId UiScreenLayout{ "cfg.ui.screen_layout" };
 	inline constexpr model::ResourceId UiHud{ "cfg.ui.hud" };
 	inline constexpr model::ResourceId UiEditor{ "cfg.ui.editor" };
 	inline constexpr model::ResourceId UiSplash{ "cfg.ui.splash" };
 	inline constexpr model::ResourceId Galleries{ "cfg.test.galleries" };
 	inline constexpr model::ResourceId TankStates{ "cfg.tank_states" };
-	inline constexpr model::ResourceId SideHitSparks{ "cfg.side_hit_sparks" };
+	inline constexpr model::ResourceId EditorDev{ "cfg.editor_dev" };
 	inline constexpr model::ResourceId TankCorpse{ "cfg.tank_corpse" };
 	inline constexpr model::ResourceId MusicRules{ "cfg.music_rules" };
 	inline constexpr model::ResourceId UpgradeTree{ "cfg.upgrade_tree" };
-	inline constexpr model::ResourceId BuffIcons{ "cfg.buff_icons" };
+	inline constexpr model::ResourceId BuffLooks{ "cfg.buff_looks" };
 
 	inline constexpr std::array<model::ResourceId, 62> All = {
 		PlayerTank, Bullet, BonusAmmo, BonusRepair, Upgrades, Achievements, DeathPenalty, TileMerge, RenderLayers, Difficulty, Drops, WallBrick, WallStone, WallWood, WallBase, TankLook, Effects, Input, Crate, FuelBarrel, TankWreck, LevelMine, LevelWreck, Music, LevelLegend, Campaign,
 		Buffs, Display, Background, Credits, TankAi, PlayerBot, BotShieldTank, PlayerBotUtility, PlayerBotMove, PlayerBotPickup, EnemyFire, EnemyReflex, PlayerBotTarget, PlayerBotEscape, EnemyMoveMod, EnemyTactics, PlayerBotAbility, PlayerBotWeapon, UtilityCatalog, EditorPalette, Languages,
-		LayoutWidgets, UiMenu, UiHud, UiEditor, UiSplash, Galleries, TankStates,
-		SideHitSparks, TankCorpse, MusicRules, UpgradeTree, BuffIcons, DepthLook, LightEditor, EffectEditor
+		LayoutWidgets, UiScreenLayout, UiHud, UiEditor, UiSplash, Galleries, TankStates,
+		EditorDev, TankCorpse, MusicRules, UpgradeTree, BuffLooks, DepthLook, LightEditor, EffectEditor
 	};
 }
 

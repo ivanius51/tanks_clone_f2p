@@ -23,6 +23,7 @@
 		"atlas.enemy_boss": "textures/enemies/Boss.plist"
 	},
 	"global_atlases": [ "atlas.common", "atlas.player", "atlas.abilities" ],
+	"default_tileset": "field",
 	"tilesets": {
 		"field": "atlas.tileset_field",
 		"desert": "atlas.tileset_desert",

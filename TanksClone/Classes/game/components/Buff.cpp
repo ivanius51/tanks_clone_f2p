@@ -25,7 +25,7 @@ void BuffCatalog::Init()
 		return;
 	}
 
-	const model::IConfigNode* const IconList = config_refs::FindChild(ids::configs::BuffIcons, "buffs");
+	const model::IConfigNode* const IconList = config_refs::FindChild(ids::configs::BuffLooks, "buffs");
 
 	for (std::size_t Index = 0; Index < List->GetItemCount(); ++Index)
 	{

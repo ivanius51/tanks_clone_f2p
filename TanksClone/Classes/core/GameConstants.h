@@ -22,10 +22,12 @@ namespace game
 constexpr const char* SPlayerName = "PLAYER";
 
 constexpr const char* SResourcesConfig = "configs/resources.json";
+constexpr const char* SLoadingConfig = "configs/platform/loading.json";
 constexpr const char* SConfigsFolder = "configs/";
 
 inline const FPersistentString PlayerName(SPlayerName);
 inline const FPersistentString ResourcesConfig(SResourcesConfig);
+inline const FPersistentString LoadingConfig(SLoadingConfig);
 inline const FPersistentString ConfigsFolder(SConfigsFolder);
 
 constexpr float TileSize = 64.0f;

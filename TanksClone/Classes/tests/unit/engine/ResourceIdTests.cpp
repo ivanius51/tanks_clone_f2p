@@ -311,7 +311,7 @@ void AddResourceIdTests(TestSuite& InSuite)
 						for (const FPersistentString ConfigId : Reader.GetConfigIds("configs/"))
 						{
 							const std::string Path{ ConfigId.View() };
-							const bool bRegistry = Path.compare(0, 18, "configs/resources/") == 0 || Path == ResourcesConfig.View();
+							const bool bRegistry = Path.compare(0, 18, "configs/resources/") == 0 || Path == ResourcesConfig.View() || Path == LoadingConfig.View();
 							InContext.Expect(bRegistry || std::find(RegisteredPaths.begin(), RegisteredPaths.end(), Path) != RegisteredPaths.end(), "config file is registered: " + Path);
 							InContext.Expect(Path.find('/', 8) != std::string::npos || Path == ResourcesConfig.View(), "config file sits in a folder: " + Path);
 						}

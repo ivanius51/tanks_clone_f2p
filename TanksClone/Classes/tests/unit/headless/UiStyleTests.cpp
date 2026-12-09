@@ -175,7 +175,7 @@ void AddUiStyleTests(TestSuite& InSuite)
 								InContext.Expect(Missing.IsEmpty(), InId + (Missing.IsEmpty() ? "" : " misses " + Missing.Front()));
 							};
 						Check("configs/ui/widgets.json", &viewmodel::WidgetStyle::FromConfig);
-						Check("configs/ui/menu.json", &viewmodel::MenuLayout::FromConfig);
+						Check("configs/ui/screen_layout.json", &viewmodel::MenuLayout::FromConfig);
 						Check("configs/ui/hud.json", &viewmodel::HudLayout::FromConfig);
 						Check("configs/ui/editor.json", &viewmodel::EditorStyle::FromConfig);
 						Check("configs/ui/splash.json", &viewmodel::SplashStyle::FromConfig); });

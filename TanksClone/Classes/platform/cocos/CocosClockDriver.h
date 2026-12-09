@@ -44,7 +44,7 @@ public:
 	}
 
 private:
-	/** Wall-time limit of one GameContext::Tick, from tick_budget_ms of resources.json (read once the config is loaded). */
+	/** Wall-time limit of one GameContext::Tick, from tick_budget_ms of platform/loading.json (read once the config is loaded). */
 	std::chrono::microseconds TickBudget = std::chrono::microseconds::max();
 	bool bBudgetRead = false;
 	const void* OwnerKey = nullptr;

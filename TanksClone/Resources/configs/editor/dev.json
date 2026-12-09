@@ -1,0 +1,9 @@
+{
+	"dev_resources_root": "../../Resources",
+	"upgrade_icons": [
+		"stat_ammo", "stat_armor", "stat_auto_fire", "stat_damage", "stat_engine", "stat_hp", "stat_reload", "stat_tracks",
+		"icon_speed", "icon_shield", "icon_armor", "icon_rapid_fire", "icon_cannon", "icon_machine_gun",
+		"weapon_cannon", "weapon_machine_gun", "weapon_shotgun", "weapon_ricochet", "weapon_flak", "weapon_heavy_cannon", "weapon_mine",
+		"bonus_ammo", "bonus_repair", "bonus_shield", "bonus_rapid_fire", "bonus_coin"
+	]
+}

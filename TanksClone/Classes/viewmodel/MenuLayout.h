@@ -78,7 +78,7 @@ struct LoadingLayout
 };
 
 /**
- * Layout of the menu screens (configs/ui/menu.json): main menu, settings, upgrades, loading screen.
+ * Layout of the menu screens (configs/ui/screen_layout.json): main menu, settings, upgrades, loading screen.
  * The initial values are the fallbacks for missing keys.
  */
 struct MenuLayout

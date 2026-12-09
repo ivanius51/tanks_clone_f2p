@@ -177,9 +177,15 @@ TankLookSettings TankLookSettings::Load()
 	Result.DustEffect = Root.GetValueOr("dust_effect", Result.DustEffect);
 	Result.DustInterval = std::max(0.02f, Root.GetValueOr("dust_interval", Result.DustInterval));
 	Result.DustOffset = Root.GetValueOr("dust_offset", Result.DustOffset);
-	const model::IConfigNode& Sparks = config_refs::GetConfig(ids::configs::SideHitSparks);
-	Result.ImmobileEffect = Sparks.GetValueOr("immobile_effect", Result.ImmobileEffect);
-	Result.ImmobileInterval = std::max(0.02f, Sparks.GetValueOr("immobile_interval", Result.ImmobileInterval));
+	// The stopped-by-side-hits sparks are the look of the side_hit_stop debuff.
+	if (const model::IConfigNode* const StopLook = config_refs::GetConfig(ids::configs::BuffLooks).FindChild("buffs"))
+	{
+		if (const model::IConfigNode* const Stop = StopLook->FindChild("side_hit_stop"))
+		{
+			Result.ImmobileEffect = Stop->GetValueOr("effect", Result.ImmobileEffect);
+			Result.ImmobileInterval = std::max(0.02f, Stop->GetValueOr("effect_interval", Result.ImmobileInterval));
+		}
+	}
 	Result.MaskAlphaThreshold = std::clamp(Root.GetValueOr("mask_alpha_threshold", Result.MaskAlphaThreshold), 0.0f, 1.0f);
 	if (const model::IConfigNode* const Wreck = Root.FindChild("wreck"))
 	{

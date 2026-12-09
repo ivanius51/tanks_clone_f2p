@@ -95,7 +95,7 @@
 		"cfg.strings.ukrainian": "configs/strings/ukrainian.json",
 		"cfg.ui.editor": "configs/ui/editor.json",
 		"cfg.ui.hud": "configs/ui/hud.json",
-		"cfg.ui.menu": "configs/ui/menu.json",
+		"cfg.ui.screen_layout": "configs/ui/screen_layout.json",
 		"cfg.ui.splash": "configs/ui/splash.json",
 		"cfg.ui.widgets": "configs/ui/widgets.json",
 		"cfg.anim.pulse": "configs/ui/animations/pulse.json",
@@ -264,10 +264,10 @@
 		"cfg.balance.level_wreck": "configs/balance/objects/level_wreck.json",
 		"cfg.look.tank_wreck": "configs/views/objects/tank_wreck.json",
 		"cfg.balance.tank_wreck": "configs/balance/objects/tank_wreck.json",
-		"cfg.side_hit_sparks": "configs/views/side_hit_sparks.json",
+		"cfg.editor_dev": "configs/editor/dev.json",
 		"cfg.tank_corpse": "configs/balance/tank_corpse.json",
 		"cfg.music_rules": "configs/audio/music_rules.json",
 		"cfg.upgrade_tree": "configs/views/upgrade_tree.json",
-		"cfg.buff_icons": "configs/views/buff_icons.json"
+		"cfg.buff_looks": "configs/views/buff_looks.json"
 	}
 }

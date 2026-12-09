@@ -35,9 +35,10 @@ UiStyle::UiStyle()
 	ConfigReader& Reader = GameContext::Get<ConfigReader>();
 	Reader.ReadObjectConfigs(ConfigsFolder.ToString());
 	Widgets = Load<viewmodel::WidgetStyle>(Reader, ids::configs::LayoutWidgets);
-	Menu = Load<viewmodel::MenuLayout>(Reader, ids::configs::UiMenu);
+	Menu = Load<viewmodel::MenuLayout>(Reader, ids::configs::UiScreenLayout);
 	Hud = Load<viewmodel::HudLayout>(Reader, ids::configs::UiHud);
 	Editor = Load<viewmodel::EditorStyle>(Reader, ids::configs::UiEditor);
+	Editor.DevResourcesRoot = config_refs::GetConfig(ids::configs::EditorDev).GetValueOr("dev_resources_root", std::string());
 	Splash = Load<viewmodel::SplashStyle>(Reader, ids::configs::UiSplash);
 	LoadWidgets(Reader);
 	LoadAnimations(Reader);

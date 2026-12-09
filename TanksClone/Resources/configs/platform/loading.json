@@ -1,0 +1,5 @@
+{
+	"pump_budget_ms": 4,
+	"load_budget_ms": 8,
+	"tick_budget_ms": 12
+}

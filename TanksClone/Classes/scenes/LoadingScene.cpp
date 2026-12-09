@@ -167,7 +167,7 @@ void LoadingScene::update(const float InDelta)
 				return;
 			}
 			Pending->retain();
-			const float BudgetMilliseconds = ConfigReader::GetResourcesConfig().GetValueOr("load_budget_ms", 8.0f);
+			const float BudgetMilliseconds = ConfigReader::GetLoadingConfig().GetValueOr("load_budget_ms", 8.0f);
 			LoadTask = GameContext::Get<model::TimerManager>().RunSliced(std::chrono::microseconds(static_cast<long long>(std::max(0.5f, BudgetMilliseconds) * 1000.0f)), [this]()
 				{ return Pending->LoadStep(); }, [this]()
 				{ bLevelReady = true; });

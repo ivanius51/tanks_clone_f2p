@@ -127,7 +127,12 @@ ResourceManifest::ResourceManifest()
 			}
 		}
 	}
-	DefaultTileset = FPersistentString(ConfigData.GetValueOr("default_tileset", ""));
+	std::string DefaultName;
+	if (const model::IConfigNode* const Default = FindField(ConfigData, "default_tileset"))
+	{
+		Default->ReadSelf(DefaultName);
+	}
+	DefaultTileset = FPersistentString(DefaultName);
 }
 
 const TArray<std::string>& ResourceManifest::GetGlobalAtlases() const

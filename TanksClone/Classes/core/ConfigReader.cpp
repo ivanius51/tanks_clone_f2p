@@ -66,6 +66,11 @@ const model::IConfigNode& ConfigReader::GetResourcesConfig()
 	return GameContext::Get<ConfigReader>().GetConfig(ResourcesConfig);
 }
 
+const model::IConfigNode& ConfigReader::GetLoadingConfig()
+{
+	return GameContext::Get<ConfigReader>().GetConfig(LoadingConfig);
+}
+
 bool ConfigReader::HasConfig(const std::string_view InId) const
 {
 	return ConfigsData.Find(InId) != nullptr;

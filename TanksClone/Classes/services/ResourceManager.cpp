@@ -103,7 +103,7 @@ void ResourceManager::EnsureLoaded()
 		return;
 	}
 	bLoaded = true;
-	const float BudgetMilliseconds = Configs.GetConfig(ResourcesConfig).GetValueOr("pump_budget_ms", 4.0f);
+	const float BudgetMilliseconds = Configs.GetConfig(LoadingConfig).GetValueOr("pump_budget_ms", 4.0f);
 	PumpBudget = std::chrono::microseconds(static_cast<long long>(std::max(0.0f, BudgetMilliseconds) * 1000.0f));
 	if (!Table.FromConfig(Configs.GetConfig(ResourcesConfig), Resolver(Configs)))
 	{

@@ -37,7 +37,6 @@ EditorStyle EditorStyle::FromConfig(const model::IConfigNode* const InNode, TArr
 	Limits.Read("max_enemies", Result.MaxEnemies);
 	Limits.Read("max_alive", Result.MaxAlive);
 	Limits.Read("library_rows", Result.LibraryRows);
-	Root.Read("dev_resources_root", Result.DevResourcesRoot);
 	const model::ConfigFields Zoom = Root.Child("zoom");
 	Zoom.Read("min", Result.MinZoom);
 	Zoom.Read("max", Result.MaxZoom);

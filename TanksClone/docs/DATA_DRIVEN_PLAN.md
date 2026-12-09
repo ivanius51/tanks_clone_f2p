@@ -209,7 +209,7 @@ private:
 }
 ```
 
-`configs/ui/menu.json` (`MenuLayout`): main menu, settings panel, upgrades, loading screen.
+`configs/ui/screen_layout.json` (`MenuLayout`): main menu, settings panel, upgrades, loading screen.
 
 ```json
 {

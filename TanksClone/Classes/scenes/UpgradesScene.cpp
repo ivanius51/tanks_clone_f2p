@@ -837,7 +837,7 @@ void UpgradesScene::OpenIconPicker()
 		EditMessage->setString("Click an upgrade first (a weapon's own icon comes from the weapon).");
 		return;
 	}
-	const model::IConfigNode* const Icons = config_refs::GetConfig(ids::configs::UpgradeTree).FindChild("editor_icons");
+	const model::IConfigNode* const Icons = config_refs::GetConfig(ids::configs::EditorDev).FindChild("upgrade_icons");
 	const int Count = Icons ? static_cast<int>(Icons->GetItemCount()) : 0;
 	const int Rows = (Count + IconColumns - 1) / IconColumns;
 	const cocos2d::Vec2 TopLeft(Layout().PanelX / 2 - IconColumns * IconCell / 2, DesignHeight / 2 + Rows * IconCell / 2);
@@ -905,7 +905,7 @@ void UpgradesScene::SaveLayout()
 		}
 		return dev_files::Write(Root, config_refs::ResolveId(InConfig).View(), Written);
 	};
-	const bool bBranches = Rewrite(ids::configs::UiMenu, [this](std::string& InOutText)
+	const bool bBranches = Rewrite(ids::configs::UiScreenLayout, [this](std::string& InOutText)
 		{
 		for (std::size_t Index = 0; Index < Branches.Size(); ++Index)
 		{
