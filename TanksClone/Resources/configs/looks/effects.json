@@ -24,6 +24,7 @@
 	"muzzle_mortar": { "frames": "muzzle_mortar_%d", "count": 3, "delay": 0.08, "scale": 2.4, "face_shot": true, "light": { "color": [255, 160, 80], "radius_tiles": 1.8, "intensity": 1.0, "life": 0.15 } },
 	"mine_smoke": { "frames": "mine_smoke_%d", "count": 4, "delay": 0.12, "scale": 2.0 },
 	"bullet_fizzle": { "frames": "bullet_fizzle_%d", "count": 3, "delay": 0.05, "scale": 2.0 },
+	"bullet_mg_ground": { "drop": { "frame": "bullet_mg", "scale": 2.0, "seconds": 0.08, "slide_tiles": 0.15, "end_scale": 0.45 }, "decal": { "frame": "damage_hole", "scale": 1.2, "opacity": 190, "seconds": 8.0 }, "frames": "bullet_fizzle_%d", "count": 3, "delay": 0.05, "scale": 1.6 },
 	"dust_puff": { "frames": "dust_puff_%d", "count": 3, "delay": 0.151, "scale": 3.535 },
 	"pickup_sparkle": { "frames": "pickup_sparkle_%d", "count": 4, "delay": 0.06, "scale": 2.0 },
 	"player_tank_default": { "frames": "player_tank_anim_%d", "count": 3, "delay": 0.08 },

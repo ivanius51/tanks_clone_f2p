@@ -290,7 +290,7 @@ void Bullet::Update(const float InDelta)
 		{
 			events::Report("bullet.near_chip");
 		}
-		PlayEffect(FadeEffect, End);
+		PlayEffect(FadeEffect, End, CurrentDirection);
 		Destroy();
 	}
 }

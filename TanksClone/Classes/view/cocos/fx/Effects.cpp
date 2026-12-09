@@ -84,6 +84,48 @@ namespace effects
 				CurrentSprite->runAction(cocos2d::Sequence::create(cocos2d::Animate::create(CurrentAnimation), cocos2d::RemoveSelf::create(), nullptr));
 			}
 		}
+		/** "drop": the spent shot sinks to the ground (shrinks along its flight) before the hit plays. */
+		void PlayDrop(const model::IConfigNode& InNode, cocos2d::Node& InParent, const cocos2d::Vec2& InPosition, const cocos2d::Vec2& InShotDirection)
+		{
+			cocos2d::SpriteFrame* const Frame = view::cocos::FindFrame(InNode.GetValueOr("frame", std::string()));
+			if (!Frame || view::cocos::IsPlaceholder(Frame))
+			{
+				return;
+			}
+			auto* const Shot = cocos2d::Sprite::createWithSpriteFrame(Frame);
+			const float Scale = InNode.GetValueOr("scale", 2.0f);
+			const float Seconds = InNode.GetValueOr("seconds", 0.1f);
+			const float Slide = InNode.GetValueOr("slide_tiles", 0.15f) * TileSize;
+			Shot->setPosition(InPosition - InShotDirection * Slide);
+			Shot->setScale(Scale);
+			if (!InShotDirection.isZero())
+			{
+				Shot->setRotation(CC_RADIANS_TO_DEGREES(std::atan2(InShotDirection.x, InShotDirection.y)));
+			}
+			InParent.addChild(Shot, view::cocos::GetZOrder(model::RenderLayer::Bullets));
+			Shot->runAction(cocos2d::Sequence::create(
+				cocos2d::Spawn::create(cocos2d::MoveTo::create(Seconds, InPosition), cocos2d::ScaleTo::create(Seconds, Scale * InNode.GetValueOr("end_scale", 0.5f)), cocos2d::TintTo::create(Seconds, 90, 80, 70), nullptr),
+				cocos2d::RemoveSelf::create(), nullptr));
+		}
+
+		/** "decal": a mark left on the ground (random turn), fading out over its seconds. */
+		void PlayDecal(const model::IConfigNode& InNode, cocos2d::Node& InParent, const cocos2d::Vec2& InPosition, const float InDelay)
+		{
+			cocos2d::SpriteFrame* const Frame = view::cocos::FindFrame(InNode.GetValueOr("frame", std::string()));
+			if (!Frame || view::cocos::IsPlaceholder(Frame))
+			{
+				return;
+			}
+			auto* const Mark = cocos2d::Sprite::createWithSpriteFrame(Frame);
+			Mark->setPosition(InPosition);
+			Mark->setScale(InNode.GetValueOr("scale", 1.0f));
+			Mark->setRotation(cocos2d::RandomHelper::random_real(0.0f, 360.0f));
+			const int Opacity = InNode.GetValueOr("opacity", 200);
+			Mark->setOpacity(0);
+			InParent.addChild(Mark, view::cocos::GetZOrder(model::RenderLayer::Debris));
+			Mark->runAction(cocos2d::Sequence::create(cocos2d::DelayTime::create(InDelay), cocos2d::FadeTo::create(0.05f, static_cast<GLubyte>(Opacity)),
+				cocos2d::DelayTime::create(InNode.GetValueOr("seconds", 8.0f)), cocos2d::FadeOut::create(1.0f), cocos2d::RemoveSelf::create(), nullptr));
+		}
 	}
 
 	void Play(const std::string_view InEffectId, cocos2d::Node* const InParent, const cocos2d::Vec2& InPosition, const cocos2d::Vec2& InShotDirection, const EffectStyle& InStyle)
@@ -106,7 +148,19 @@ namespace effects
 
 	void PlayDefinition(const model::IConfigNode& InDefinition, cocos2d::Node& InParent, const cocos2d::Vec2& InPosition, const cocos2d::Vec2& InShotDirection, const EffectStyle& InStyle)
 	{
-		PlayFrames(InDefinition, InParent, InPosition, InShotDirection, InStyle);
+		float DropSeconds = 0.0f;
+		if (const model::IConfigNode* const DropNode = InDefinition.FindChild("drop"))
+		{
+			PlayDrop(*DropNode, InParent, InPosition, InShotDirection);
+			DropSeconds = DropNode->GetValueOr("seconds", 0.1f);
+		}
+		if (const model::IConfigNode* const DecalNode = InDefinition.FindChild("decal"))
+		{
+			PlayDecal(*DecalNode, InParent, InPosition, DropSeconds);
+		}
+		EffectStyle Style = InStyle;
+		Style.Delay += DropSeconds;
+		PlayFrames(InDefinition, InParent, InPosition, InShotDirection, Style);
 		if (const model::IConfigNode* const ParticlesNode = InDefinition.FindChild("particles"))
 		{
 			ParticleLayer* const Particles = ParticleLayer::GetCurrent();
