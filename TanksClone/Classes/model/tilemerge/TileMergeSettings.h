@@ -130,11 +130,12 @@ public:
 	float GetHardBorder() const { return HardBorder; }
 	void SetHardBorder(float InHardBorder);
 	float GetPlaster() const { return Plaster; }
-	/** Clay detail multiplied into each brick (grey 128 = no change); empty = none. GPU merge only, as the floor pictures. */
-	const std::string& GetBrickSurfacePath() const { return BrickSurfacePath; }
-	float GetBrickSurfaceMix() const { return BrickSurfaceMix; }
-	/** Where plaster stays on bricks, a 4x4 tile picture read at two scales; empty = the shader's noise. GPU merge only. */
-	const std::string& GetPlasterMaskPath() const { return PlasterMaskPath; }
+	/** Surface detail multiplied into the walls, grey 128 = no change (r brick, g concrete, b wood); empty = none.
+	 *  GPU merge only, as the floor pictures. */
+	const std::string& GetWallDetailPath() const { return WallDetailPath; }
+	float GetWallDetailMix() const { return WallDetailMix; }
+	/** Shape masks over 4x4 tiles, read at two scales (r plaster on bricks, g broken concrete); empty = the shader's noise. */
+	const std::string& GetWallMasksPath() const { return WallMasksPath; }
 	void SetPlaster(float InPlaster);
 	float GetCracks() const { return Cracks; }
 	void SetCracks(float InCracks);
@@ -246,9 +247,9 @@ private:
 	float EdgeLightDirY = -0.7071f;
 	float Roundness = 0.6f;
 	float Plaster = 0.45f;
-	std::string BrickSurfacePath;
-	float BrickSurfaceMix = 1.0f;
-	std::string PlasterMaskPath;
+	std::string WallDetailPath;
+	float WallDetailMix = 1.0f;
+	std::string WallMasksPath;
 	float Cracks = 0.5f;
 	std::array<MergeMaterialSettings, MergeMaterialCount> Materials{
 		MergeMaterialSettings{ 1.0f, true }, MergeMaterialSettings{ 1.0f, true }, MergeMaterialSettings{ 1.0f, true },

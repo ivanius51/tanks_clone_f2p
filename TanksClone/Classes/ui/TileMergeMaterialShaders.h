@@ -25,9 +25,25 @@ void topBrickRow(float v, out float row, out float inRow)
 // same patch does not come back on the next wall; the mix is sharpened again to keep the ragged edges, and lowered a little.
 float plasterMask(float x, float y)
 {
-	float first = texture2D(u_plasterMask, fract(vec2(x, y) * 0.25)).r;
-	float second = texture2D(u_plasterMask, fract(vec2(y, x) * 0.17 + vec2(0.37, 0.61))).r;
+	float first = texture2D(u_wallMasks, fract(vec2(x, y) * 0.25)).r;
+	float second = texture2D(u_wallMasks, fract(vec2(y, x) * 0.17 + vec2(0.37, 0.61))).r;
 	return clamp((first * 0.55 + second * 0.45 - 0.5) * 1.5 + 0.47, 0.0, 1.0);
+}
+
+// Where old concrete has broken off, read the same two-scale way so neighbouring walls differ.
+float concreteMask(float x, float y)
+{
+	float first = texture2D(u_wallMasks, fract(vec2(x, y) * 0.25 + vec2(0.11, 0.53))).g;
+	float second = texture2D(u_wallMasks, fract(vec2(y, x) * 0.19 + vec2(0.71, 0.29))).g;
+	return clamp((first * 0.55 + second * 0.45 - 0.5) * 1.5 + 0.5, 0.0, 1.0);
+}
+
+// A wall's surface detail at a point in texture units (channel: 0 brick, 1 concrete, 2 wood), as a multiplier around 1.
+float wallDetail(vec2 at, int channel)
+{
+	vec4 texel = texture2D(u_wallDetail, fract(at / 128.0));
+	float value = channel == 0 ? texel.r : (channel == 1 ? texel.g : texel.b);
+	return mix(1.0, value * 2.0, u_wallDetailMix);
 }
 
 // Stretchers laid along the wall: on the top in rows across its depth, on the front in five courses; the first course is
@@ -66,16 +82,15 @@ vec3 brick(float u, float v, float x, float y, float edge)
 		// each brick is a little rounded: lit along its upper and left side, shaded on the others
 		float light = inRow < 3.4 || inColumn < 3.2 ? 1.12 : (inColumn > width - 2.0 ? 0.86 : 1.0);
 		color = vec3((150.0 * tone + grain) * light, (72.0 * tone + grain * 0.5) * light, (50.0 * tone + grain * 0.4) * light);
-		if (u_brickSurfaceMix > 0.0)
+		if (u_wallDetailMix > 0.0)
 		{
 			// the clay's own detail, from a different spot of the picture for every brick
-			vec2 spot = vec2(hash(vec2(column, row)), hash(vec2(row, column) + vec2(3.0, 11.0)));
-			vec3 clay = texture2D(u_brickSurface, fract(vec2(inColumn, inRow) / 128.0 + spot)).rgb * 2.0;
-			color *= mix(vec3(1.0), clay, u_brickSurfaceMix);
+			vec2 spot = vec2(hash(vec2(column, row)), hash(vec2(row, column) + vec2(3.0, 11.0))) * 128.0;
+			color *= wallDetail(vec2(inColumn, inRow) + spot, 0);
 		}
 	}
 	float plaster = u_params2.y;
-	float patchShape = u_plasterMaskOn > 0.5 ? plasterMask(x, y) : noise(vec2(x * 1.5 + 5.0, y * 1.5 + 2.0));
+	float patchShape = u_wallMasksOn > 0.5 ? plasterMask(x, y) : noise(vec2(x * 1.5 + 5.0, y * 1.5 + 2.0));
 	float patchValue = patchShape * 0.62 + edge * 0.5 + (noise(vec2(x, y) * 8.0) - 0.5) * 0.12;
 	float limit = 1.0 - plaster * 0.55;
 	if (patchValue <= limit)
@@ -93,6 +108,10 @@ vec3 stone(float u, float v, float x, float y)
 	float grain = (hash(vec2(floor(u), floor(v))) - 0.5) * 14.0;
 	float stain = noise(vec2(u, v) * 0.035 + vec2(23.0, 41.0));
 	vec3 color = vec3(166.0, 164.0, 156.0) * (0.86 + stain * 0.26) + grain;
+	if (u_wallDetailMix > 0.0)
+	{
+		color *= wallDetail(vec2(u, v), 1);
+	}
 	if (hash(floor(vec2(u, v) * 0.5) + vec2(7.0, 3.0)) > 0.955)
 	{
 		color *= 0.72;
@@ -102,7 +121,8 @@ vec3 stone(float u, float v, float x, float y)
 	float du = abs(mod(u, 32.0) - 16.0);
 	float dv = abs(mod(v, 32.0) - 16.0);
 	float bar = min(du, dv);
-	float damage = noise(vec2(u, v) * 0.045) + (noise(vec2(u, v) * 0.22) - 0.5) * 0.3 - (1.0 - 0.55 * cracks);
+	float broken = u_wallMasksOn > 0.5 ? concreteMask(x, y) : noise(vec2(u, v) * 0.045);
+	float damage = broken + (noise(vec2(u, v) * 0.22) - 0.5) * 0.3 - (1.0 - 0.55 * cracks);
 	float reach = 3.0 + noise(vec2(u, v) * 0.17 + vec2(5.0, 9.0)) * 10.0;
 	if (damage <= 0.0 || bar > reach)
 	{
@@ -131,7 +151,13 @@ vec3 bark(float u, float v, float across, float radius, float tone)
 	float round_ = sqrt(max(1.0 - across * across / (radius * radius), 0.0));
 	float streak = (noise(vec2(u * 0.9, v * 0.07)) - 0.5) * 46.0;
 	float lit = 0.5 + 0.55 * round_ - 0.12 * across / radius;
-	return (vec3(128.0, 82.0, 46.0) + streak) * tone * lit;
+	vec3 color = (vec3(128.0, 82.0, 46.0) + streak) * tone * lit;
+	if (u_wallDetailMix > 0.0)
+	{
+		// fibres run down the trunk
+		color *= wallDetail(vec2(u * 2.0, g_below + v * 0.1), 2);
+	}
+	return color;
 }
 
 // The sawn end of a log: rings, a split, bark around, bulging towards the light from the upper left.
@@ -147,7 +173,14 @@ vec3 logEnd(vec2 off, float radius, vec2 id)
 	}
 	float ring = fract(dist / 2.1 + noise(off * 0.35 + id) * 0.35) < 0.3 ? 0.82 : 1.0;
 	float split = abs(sin((atan(off.y, off.x + 0.001) - hash(id) * 6.28) * 0.5)) < 0.07 && dist > 1.0 ? 0.62 : 1.0;
-	return vec3(204.0, 150.0, 90.0) * tone * ring * split * bump;
+	vec3 color = vec3(204.0, 150.0, 90.0) * tone * ring * split * bump;
+	if (u_wallDetailMix > 0.0)
+	{
+		// sawn grain read around the centre, so its fibres and checks run out from the pith; a different spot for every log
+		vec2 polar = vec2((atan(off.y, off.x + 0.001) / 6.2832 + 0.5) * 128.0, dist * 6.0);
+		color *= mix(1.0, wallDetail(polar + id * 37.0, 2), 0.6);
+	}
+	return color;
 }
 
 float logRadius(vec2 id)

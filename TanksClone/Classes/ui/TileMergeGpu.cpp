@@ -147,7 +147,7 @@ TileMergeGpu::~TileMergeGpu()
 			Current.State->release();
 		}
 	}
-	for (cocos2d::Texture2D* const Texture : { FieldA, FieldB, White, Materials, Canopy, Walls, BrickSurface, PlasterMask })
+	for (cocos2d::Texture2D* const Texture : { FieldA, FieldB, White, Materials, Canopy, Walls, WallDetail, WallMasks })
 	{
 		if (Texture)
 		{
@@ -172,8 +172,8 @@ bool TileMergeGpu::Build(const model::TileMergeSettings& InSettings, cocos2d::No
 			Materials->setTexParameters({ GL_LINEAR, GL_LINEAR, GL_CLAMP_TO_EDGE, GL_CLAMP_TO_EDGE });
 		}
 	}
-	BrickSurface = LoadRepeating(Settings.GetBrickSurfacePath());
-	PlasterMask = LoadRepeating(Settings.GetPlasterMaskPath());
+	WallDetail = LoadRepeating(Settings.GetWallDetailPath());
+	WallMasks = LoadRepeating(Settings.GetWallMasksPath());
 	return ShowLayer(ELayer::Color, std::string(TileMergeGlslHeader) + TileMergeGlslMaterials + TileMergeGlslColorMain, InColorParent);
 }
 
@@ -196,10 +196,10 @@ bool TileMergeGpu::ShowLayer(const ELayer InLayer, const std::string& InFragment
 	{
 		Target.State->setUniformTexture("u_materials", Materials && !bCanopy ? Materials : White);
 		Target.State->setUniformTexture("u_canopy", bCanopy ? Canopy : White);
-		Target.State->setUniformTexture("u_brickSurface", BrickSurface && !bCanopy ? BrickSurface : White);
-		Target.State->setUniformFloat("u_brickSurfaceMix", BrickSurface && !bCanopy ? Settings.GetBrickSurfaceMix() : 0.0f);
-		Target.State->setUniformTexture("u_plasterMask", PlasterMask && !bCanopy ? PlasterMask : White);
-		Target.State->setUniformFloat("u_plasterMaskOn", PlasterMask && !bCanopy ? 1.0f : 0.0f);
+		Target.State->setUniformTexture("u_wallDetail", WallDetail && !bCanopy ? WallDetail : White);
+		Target.State->setUniformFloat("u_wallDetailMix", WallDetail && !bCanopy ? Settings.GetWallDetailMix() : 0.0f);
+		Target.State->setUniformTexture("u_wallMasks", WallMasks && !bCanopy ? WallMasks : White);
+		Target.State->setUniformFloat("u_wallMasksOn", WallMasks && !bCanopy ? 1.0f : 0.0f);
 	}
 	if (bCanopy)
 	{

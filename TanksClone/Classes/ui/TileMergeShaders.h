@@ -45,12 +45,13 @@ uniform sampler2D u_canopy;
 uniform float u_canopyTiles;
 uniform float u_groundArt;
 uniform sampler2D u_walls;
-// detail of fired clay inside each brick (grey 128 = no change), and how much of it is used (0 = off)
-uniform sampler2D u_brickSurface;
-uniform float u_brickSurfaceMix;
-// where plaster stays on the bricks (a 4x4 tile picture, 0..1 like the noise it replaces); 0 in u_plasterMaskOn = the noise
-uniform sampler2D u_plasterMask;
-uniform float u_plasterMaskOn;
+// surface detail of the walls, grey 128 = no change: r brick clay, g concrete, b wood grain; u_wallDetailMix 0 = off
+uniform sampler2D u_wallDetail;
+uniform float u_wallDetailMix;
+// 4x4 tile shape masks, 0..1 like the noise they replace: r where plaster stays on bricks, g where concrete breaks;
+// u_wallMasksOn 0 = the noise
+uniform sampler2D u_wallMasks;
+uniform float u_wallMasksOn;
 // top squash, front squash, rise of the walls above their tiles in texture units, brick rows across a one-tile top
 uniform vec4 u_view;
 

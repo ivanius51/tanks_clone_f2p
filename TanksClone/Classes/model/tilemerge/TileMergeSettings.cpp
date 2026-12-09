@@ -42,9 +42,9 @@ void TileMergeSettings::Load(const IConfigNode& InNode, const std::string_view I
 	SetEdgeDark(InNode.GetValueOr("edge_dark", EdgeDark));
 	Plaster = std::clamp(InNode.GetValueOr("plaster", Plaster), 0.0f, 1.0f);
 	Cracks = std::clamp(InNode.GetValueOr("cracks", Cracks), 0.0f, 1.0f);
-	BrickSurfacePath = InNode.GetValueOr("brick_surface", BrickSurfacePath);
-	BrickSurfaceMix = std::clamp(InNode.GetValueOr("brick_surface_mix", BrickSurfaceMix), 0.0f, 1.0f);
-	PlasterMaskPath = InNode.GetValueOr("plaster_mask", PlasterMaskPath);
+	WallDetailPath = InNode.GetValueOr("wall_detail", WallDetailPath);
+	WallDetailMix = std::clamp(InNode.GetValueOr("wall_detail_mix", WallDetailMix), 0.0f, 1.0f);
+	WallMasksPath = InNode.GetValueOr("wall_masks", WallMasksPath);
 	SetBrickTopRows(InNode.GetValueOr("brick_top_rows", BrickTopRows));
 	for (int Index = 0; Index < MergeMaterialCount; ++Index)
 	{
