@@ -6,6 +6,7 @@
 
 #include "core/GameContext.h"
 #include "model/base/Scheduler.h"
+#include "model/combat/GameEvents.h"
 #include "model/base/SimulationClock.h"
 
 namespace game::viewmodel
@@ -510,6 +511,8 @@ void GameObjectState::SetOnKilledCallback(const TFunction<void(GameObjectState&)
 
 void GameObjectState::NotifyKilled()
 {
+	// Anyone may react to it through the level's events, the subject being this object (see GetEventSubject).
+	GameContext::Get<model::GameEvents>().Emit("object.killed", GameContext::Get<model::SimulationClock>().GetNow(), GetEventSubject());
 	if (OnKilledCallback)
 	{
 		OnKilledCallback(*this);

@@ -1,10 +1,12 @@
 #pragma once
 
+#include <cstdint>
 #include <map>
 #include <string>
 #include <string_view>
 
 #include "templates/TContainers.h"
+#include "templates/TFunction.h"
 #include "templates/TStoredString.h"
 
 namespace game::model
@@ -14,6 +16,8 @@ struct GameEvent
 {
 	FTransientString Name;
 	double Time = 0.0;
+	/** Who it happened to (an object id of the level), 0 when it belongs to no one. */
+	std::uint64_t Subject = 0;
 };
 
 /**
@@ -23,7 +27,13 @@ struct GameEvent
 class GameEvents
 {
 public:
-	void Emit(std::string_view InName, double InTime);
+	using Listener = TFunction<void(const GameEvent&)>;
+	using ListenerId = std::uint32_t;
+
+	void Emit(std::string_view InName, double InTime, std::uint64_t InSubject = 0);
+	/** Calls the listener for every later event of that name (and, with a subject, only for that subject's). */
+	ListenerId Listen(std::string_view InName, Listener InListener, std::uint64_t InSubject = 0);
+	void Unlisten(ListenerId InId);
 	void Clear();
 
 	bool Has(std::string_view InName) const;
@@ -31,7 +41,17 @@ public:
 	const TArray<GameEvent>& GetLog() const;
 
 private:
+	struct Subscription
+	{
+		ListenerId Id = 0;
+		FTransientString Name;
+		std::uint64_t Subject = 0;
+		Listener Call;
+	};
+
 	TArray<GameEvent> Log;
+	TArray<Subscription> Subscriptions;
+	ListenerId NextId = 1;
 	TMap<FTransientString, int> Counts;
 };
 } // namespace game::model

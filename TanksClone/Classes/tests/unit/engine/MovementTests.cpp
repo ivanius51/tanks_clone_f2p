@@ -212,6 +212,26 @@ void AddMovementTests(TestSuite& InSuite)
 						Advance(Reload * 2.5f);
 						InContext.Expect(!CurrentTank->IsTriggerHeld() && CurrentTank->GetAmmo() == AfterRelease, "no more shots after the release"); });
 
+	InSuite.Add("GameEvents: a killed object emits object.killed for its own subject, and listeners can be removed", [](TestContext& InContext)
+		{
+						Vehicle* Victim = CreateTankAt(InContext, "configs/objects/movables/tanks/enemies/Basic.json", cocos2d::Vec2(TileSize * 4.5f, TileSize * 4.5f));
+						Vehicle* Other = CreateTankAt(InContext, "configs/objects/movables/tanks/enemies/Basic.json", cocos2d::Vec2(TileSize * 6.5f, TileSize * 4.5f));
+						if (!Victim || !Other)
+						{
+							return;
+						}
+						model::GameEvents& Events = GameContext::Get<model::GameEvents>();
+						int Mine = 0;
+						int Any = 0;
+						const model::GameEvents::ListenerId MineId = Events.Listen("object.killed", [&Mine](const model::GameEvent&) { ++Mine; }, Victim->GetEventSubject());
+						const model::GameEvents::ListenerId AnyId = Events.Listen("object.killed", [&Any](const model::GameEvent&) { ++Any; });
+						Other->ApplyDamage(100000, ETeam::Player);
+						InContext.Expect(Mine == 0 && Any == 1, "another object's death reaches only the open listener");
+						Victim->ApplyDamage(100000, ETeam::Player);
+						InContext.Expect(Mine == 1 && Any == 2, "its own death reaches both");
+						Events.Unlisten(MineId);
+						Events.Unlisten(AnyId); });
+
 	InSuite.Add("Movement: a frozen tank (the garage preview) ignores move orders and stands still", [](TestContext& InContext)
 		{
 						Vehicle* CurrentTank = CreateTankAt(InContext, PlayerTankPath(), cocos2d::Vec2(TileSize * 4.5f, TileSize * 4.5f));

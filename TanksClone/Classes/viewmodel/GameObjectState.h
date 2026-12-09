@@ -48,6 +48,8 @@ public:
 
 	/** Called once when the object is gone; the factory keeps its lists by it. */
 	void SetOnDestroyCallback(const TFunction<void(GameObjectState*)>& InOnDestroyCallback);
+	/** The id this object has in the level's events (GameEvent::Subject): never 0, new again when the object is reused. */
+	std::uint64_t GetEventSubject() const { return reinterpret_cast<std::uintptr_t>(this); }
 	void SetOnKilledCallback(const TFunction<void(GameObjectState&)>& InOnKilledCallback);
 	/** A gameplay object dies with its visual; a bare state (a model alone) lives on. */
 	void SetDestroyOnDetach(bool bInDestroy) { bDestroyOnDetach = bInDestroy; }
