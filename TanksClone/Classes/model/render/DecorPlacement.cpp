@@ -7,9 +7,9 @@ namespace game::model
 {
 namespace
 {
-	constexpr float PlaceJitter = 0.35f;
-	constexpr int MaxCompanions = 3;
-	constexpr float LeanDegrees = 18.0f;
+	constexpr float PlaceJitter = 0.3f;
+	constexpr int MaxCompanions = 4;
+	constexpr float LeanDegrees = 30.0f;
 	constexpr float ScaleSpread = 0.18f;
 
 	/** A small deterministic generator (SplitMix32): the same seed gives the same decor on every platform. */
@@ -72,8 +72,11 @@ namespace
 		Sprite.Item = InItem;
 		Sprite.Column = InColumn;
 		Sprite.Row = InRow;
-		Sprite.bFlip = (InRandom.Next() & 1u) != 0;
-		Sprite.Rotation = InItems[static_cast<std::size_t>(InItem)].bUpright ? InRandom.Range(-LeanDegrees, LeanDegrees) : InRandom.Range(0.0f, 360.0f);
+		const DecorItemDef& Def = InItems[static_cast<std::size_t>(InItem)];
+		// Big objects have their light and shadow painted in: they are neither turned nor mirrored.
+		const bool bFixed = Def.Group == DecorGroup::Big;
+		Sprite.bFlip = !bFixed && (InRandom.Next() & 1u) != 0;
+		Sprite.Rotation = bFixed ? 0.0f : (Def.bUpright ? InRandom.Range(-LeanDegrees, LeanDegrees) : InRandom.Range(0.0f, 360.0f));
 		Sprite.Scale = 1.0f + InRandom.Range(-ScaleSpread, ScaleSpread);
 		return Sprite;
 	}
@@ -90,6 +93,7 @@ bool DecorSettings::Load(const IConfigNode& InNode, const std::string& InTileset
 	Entry->TryRead("ground_per_cell", GroundPerCell);
 	Entry->TryRead("feet_per_wall", FeetPerWall);
 	Entry->TryRead("big_per_cell", BigPerCell);
+	Entry->TryRead("patch_per_cell", PatchPerCell);
 	Entry->TryRead("big_spacing", BigSpacing);
 	TArray<int> Channels;
 	if (Entry->TryRead("tint", Channels) && Channels.Size() == 3)
@@ -111,11 +115,12 @@ bool DecorSettings::Load(const IConfigNode& InNode, const std::string& InTileset
 				continue;
 			}
 			Node->TryRead("group", Group);
-			Item.Group = Group == "feet" ? DecorGroup::Feet : Group == "big" ? DecorGroup::Big : DecorGroup::Ground;
+			Item.Group = Group == "feet" ? DecorGroup::Feet : Group == "big" ? DecorGroup::Big : Group == "patch" ? DecorGroup::Patch : DecorGroup::Ground;
 			Node->TryRead("weight", Item.Weight);
 			Node->TryRead("size", Item.SizeTiles);
 			Node->TryRead("upright", Item.bUpright);
 			Node->TryRead("tinted", Item.bTinted);
+			Node->TryRead("under", Item.Under);
 			Items.PushBack(std::move(Item));
 		}
 	}
@@ -162,7 +167,7 @@ TArray<DecorSprite> DecorPlacement::Place(const int InColumns, const int InRows,
 					const int Item = PickItem(Items, DecorGroup::Feet, Random);
 					if (Item >= 0)
 					{
-						Sprites.PushBack(MakeSprite(Items, Item, static_cast<float>(Column) + Random.Range(0.1f, 0.9f), static_cast<float>(Row + 1) + Random.Range(-0.05f, 0.12f), Random));
+						Sprites.PushBack(MakeSprite(Items, Item, static_cast<float>(Column) + Random.Range(0.1f, 0.9f), static_cast<float>(Row + 1) + Random.Range(0.12f, 0.45f), Random));
 					}
 				}
 			}
@@ -188,6 +193,16 @@ TArray<DecorSprite> DecorPlacement::Place(const int InColumns, const int InRows,
 							Sprites.PushBack(MakeSprite(Items, Item, CenterColumn + Random.Range(-PlaceJitter, PlaceJitter), CenterRow + Random.Range(-PlaceJitter, PlaceJitter), Random));
 						}
 					}
+				}
+			}
+			if (Random.Unit() < InSettings.GetPatchPerCell())
+			{
+				const int Item = PickItem(Items, DecorGroup::Patch, Random);
+				if (Item >= 0)
+				{
+					DecorSprite Patch = MakeSprite(Items, Item, static_cast<float>(Column) + Random.Range(0.0f, 1.0f), static_cast<float>(Row) + Random.Range(0.0f, 1.0f), Random);
+					Patch.Scale = Random.Range(0.8f, 1.5f);
+					Sprites.PushBack(Patch);
 				}
 			}
 			if (Random.Unit() < InSettings.GetBigPerCell() && IsOpen(Column + 1, Row) && IsOpen(Column - 1, Row) && IsOpen(Column, Row + 1) && IsOpen(Column, Row - 1))

@@ -289,13 +289,10 @@ void LevelScenery::AddDecor(cocos2d::Node& InWorld) const
 		}
 	}
 	const TArray<model::DecorSprite> Placed = model::DecorPlacement::Place(Columns, Rows, Blocked, BuildWallMask(), Floor, Seed + DecorSeedShift, Settings);
-	if (cocos2d::Node* const Ground = view::cocos::DecorLayer::Create(Settings, Placed, Rows, false))
+	// One layer below the ground shadows: the wall shadow then darkens the tufts at a wall foot completely.
+	if (cocos2d::Node* const Layer = view::cocos::DecorLayer::Create(Settings, Placed, Rows))
 	{
-		InWorld.addChild(Ground, view::cocos::GetZOrder(model::RenderLayer::Ground, 1));
-	}
-	if (cocos2d::Node* const Feet = view::cocos::DecorLayer::Create(Settings, Placed, Rows, true))
-	{
-		InWorld.addChild(Feet, view::cocos::GetZOrder(model::RenderLayer::Walls, 1));
+		InWorld.addChild(Layer, view::cocos::GetZOrder(model::RenderLayer::Ground, 1));
 	}
 }
 

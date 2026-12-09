@@ -13,7 +13,8 @@ enum class DecorGroup
 {
 	Ground,
 	Feet,
-	Big
+	Big,
+	Patch // a big soft decal (dirt, trampled grass) laid across tile borders
 };
 
 /** One kind of decor sprite: the frame, how often it is picked, how wide it is drawn and how it may be turned. */
@@ -24,6 +25,7 @@ struct DecorItemDef
 	float Weight = 1.0f;
 	float SizeTiles = 0.3f;
 	bool bUpright = false; // stands (mushrooms, grass): mirrored and slightly leaned, never turned over
+	std::string Under;     // a frame drawn first at the same spot (the grass a flower head grows from)
 	bool bTinted = true;   // takes the tileset tint (the neutral sprites of the shared atlas)
 };
 
@@ -41,6 +43,8 @@ public:
 	float GetFeetPerWall() const { return FeetPerWall; }
 	/** Big objects per open cell. */
 	float GetBigPerCell() const { return BigPerCell; }
+	/** Patch decals per open cell. */
+	float GetPatchPerCell() const { return PatchPerCell; }
 	/** Open cells around a big object that stay free of other big objects. */
 	int GetBigSpacing() const { return BigSpacing; }
 	/** The tileset tint, 0..255 per channel. */
@@ -52,6 +56,7 @@ private:
 	float GroundPerCell = 0.0f;
 	float FeetPerWall = 0.0f;
 	float BigPerCell = 0.0f;
+	float PatchPerCell = 0.0f;
 	int BigSpacing = 4;
 	std::uint8_t Tint[3]{ 255, 255, 255 };
 };

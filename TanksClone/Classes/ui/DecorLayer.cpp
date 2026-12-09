@@ -9,14 +9,15 @@ namespace game::view::cocos
 namespace
 {
 	constexpr float StandingAnchorY = 0.1f;
-	constexpr GLubyte ShadowOpacity = 80;
-	constexpr float ShadowOffsetShare = 0.06f; // of the sprite height, down and to the right
+	constexpr GLubyte PatchOpacity = 170;
+	constexpr GLubyte ShadowOpacity = 150;
+	constexpr float ShadowOffsetShare = 0.22f; // of the sprite height, down and to the right
 }
 
-DecorLayer* DecorLayer::Create(const model::DecorSettings& InSettings, const TArray<model::DecorSprite>& InSprites, const int InRows, const bool bInOverWalls)
+DecorLayer* DecorLayer::Create(const model::DecorSettings& InSettings, const TArray<model::DecorSprite>& InSprites, const int InRows)
 {
 	DecorLayer* const Layer = new DecorLayer();
-	Layer->Build(InSettings, InSprites, InRows, bInOverWalls);
+	Layer->Build(InSettings, InSprites, InRows);
 	if (Layer->getChildrenCount() == 0)
 	{
 		delete Layer;
@@ -26,7 +27,7 @@ DecorLayer* DecorLayer::Create(const model::DecorSettings& InSettings, const TAr
 	return Layer;
 }
 
-void DecorLayer::Build(const model::DecorSettings& InSettings, const TArray<model::DecorSprite>& InSprites, const int InRows, const bool bInOverWalls)
+void DecorLayer::Build(const model::DecorSettings& InSettings, const TArray<model::DecorSprite>& InSprites, const int InRows)
 {
 	init();
 	const TArray<model::DecorItemDef>& Items = InSettings.GetItems();
@@ -34,10 +35,6 @@ void DecorLayer::Build(const model::DecorSettings& InSettings, const TArray<mode
 	for (const model::DecorSprite& Placed : InSprites)
 	{
 		const model::DecorItemDef& Item = Items[static_cast<std::size_t>(Placed.Item)];
-		if ((Item.Group == model::DecorGroup::Feet) != bInOverWalls)
-		{
-			continue;
-		}
 		cocos2d::Sprite* const Sprite = cocos2d::Sprite::createWithSpriteFrameName(Item.Frame);
 		if (!Sprite)
 		{
@@ -52,12 +49,24 @@ void DecorLayer::Build(const model::DecorSettings& InSettings, const TArray<mode
 		{
 			Sprite->setColor(cocos2d::Color3B(Tint[0], Tint[1], Tint[2]));
 		}
-		if (Item.Group != model::DecorGroup::Feet)
+		if (!Item.Under.empty())
+		{
+			// the stalk and leaves a flower head grows from: drawn first, a little wider than the head
+			if (cocos2d::Sprite* const Base = cocos2d::Sprite::createWithSpriteFrameName(Item.Under))
+			{
+				const float BaseScale = Item.SizeTiles * Placed.Scale * 2.6f * TileSize / Base->getContentSize().width;
+				Base->setAnchorPoint(cocos2d::Vec2(0.5f, StandingAnchorY));
+				Base->setScale(Placed.bFlip ? -BaseScale : BaseScale, BaseScale);
+				Base->setPosition(Position);
+				addChild(Base, -static_cast<int>(Y) * 2 - 1);
+			}
+		}
+		if (Item.Group != model::DecorGroup::Patch)
 		{
 			// The contact shadow is its own sprite: it works the same on snow and on dark soil.
 			if (cocos2d::Sprite* const Shadow = cocos2d::Sprite::createWithSpriteFrameName(Item.Frame))
 			{
-				const float Offset = Shadow->getContentSize().height * Scale * ShadowOffsetShare;
+				const float Offset = std::max(2.5f, Shadow->getContentSize().height * Scale * ShadowOffsetShare);
 				Shadow->setColor(cocos2d::Color3B::BLACK);
 				Shadow->setOpacity(ShadowOpacity);
 				Shadow->setAnchorPoint(Anchor);
@@ -67,7 +76,19 @@ void DecorLayer::Build(const model::DecorSettings& InSettings, const TArray<mode
 				addChild(Shadow, -static_cast<int>(Y) * 2 - 1);
 			}
 		}
+		if (Item.Group == model::DecorGroup::Patch)
+		{
+			// a decal: no shadow, soft, below every other decor sprite
+			Sprite->setOpacity(PatchOpacity);
+			Sprite->setAnchorPoint(cocos2d::Vec2(0.5f, 0.5f));
+			Sprite->setScale(Placed.bFlip ? -Scale : Scale, Scale);
+			Sprite->setRotation(Placed.Rotation);
+			Sprite->setPosition(Position);
+			addChild(Sprite, -1000000);
+			continue;
+		}
 		Sprite->setAnchorPoint(Anchor);
+		Sprite->setSkewX(bStanding ? Placed.Rotation * 0.6f : 0.0f);
 		Sprite->setScale(Placed.bFlip ? -Scale : Scale, Scale);
 		Sprite->setRotation(Placed.Rotation);
 		Sprite->setPosition(Position);

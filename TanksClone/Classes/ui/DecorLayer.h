@@ -16,9 +16,9 @@ class DecorLayer : public cocos2d::Node
 {
 public:
 	/** Null when no sprite of the requested kind exists. `InRows` is the map height in tiles. */
-	static DecorLayer* Create(const model::DecorSettings& InSettings, const TArray<model::DecorSprite>& InSprites, int InRows, bool bInOverWalls);
+	static DecorLayer* Create(const model::DecorSettings& InSettings, const TArray<model::DecorSprite>& InSprites, int InRows);
 
 private:
-	void Build(const model::DecorSettings& InSettings, const TArray<model::DecorSprite>& InSprites, int InRows, bool bInOverWalls);
+	void Build(const model::DecorSettings& InSettings, const TArray<model::DecorSprite>& InSprites, int InRows);
 };
 } // namespace game::view::cocos

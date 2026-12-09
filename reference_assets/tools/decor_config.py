@@ -15,15 +15,15 @@ CONFIG = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.ab
 
 TINT = {"dirt": [225, 205, 185], "field": [230, 240, 225], "desert": [255, 235, 200], "snow": [235, 245, 255], "city": [255, 255, 255]}
 DENSITY = {  # ground clusters per open cell, wall feet chance, big per open cell, big spacing in cells
-    "dirt": (0.08, 0.6, 0.025, 4), "field": (0.09, 0.7, 0.025, 4), "desert": (0.06, 0.4, 0.02, 5),
-    "snow": (0.07, 0.4, 0.025, 4), "city": (0.08, 0.5, 0.025, 4),
+    "dirt": (0.4, 0.8, 0.0, 4), "field": (0.45, 0.9, 0.0, 4), "desert": (0.3, 0.5, 0.0, 5),
+    "snow": (0.35, 0.5, 0.0, 4), "city": (0.35, 0.6, 0.0, 4),
 }
 # small kind -> (size in tiles, weight, upright, also at wall feet)
 SMALL = {
-    "leaf": (0.30, 3, False, False), "twig": (0.36, 2, False, False), "nut": (0.20, 2, False, False), "shroom": (0.20, 2, True, False),
-    "grass": (0.32, 4, True, True), "flower": (0.20, 3, True, True), "stone": (0.30, 3, False, False), "mud": (0.32, 1, False, False),
-    "decal": (0.38, 1, False, False), "cone": (0.26, 1, False, False), "bone": (0.30, 1, False, False), "cactus": (0.30, 1, True, False),
-    "icicle": (0.28, 1, False, False), "scrap": (0.30, 1, False, False), "glass": (0.26, 1, False, False), "bark": (0.32, 1, False, False),
+    "leaf": (0.15, 1, False, False), "twig": (0.20, 1, False, False), "nut": (0.10, 1, False, False), "shroom": (0.13, 1, True, False),
+    "grass": (0.30, 14, True, True), "flower": (0.11, 4, True, True), "stone": (0.12, 5, False, False), "mud": (0.45, 2, False, False),
+    "decal": (0.42, 2, False, False), "cone": (0.14, 1, False, False), "bone": (0.18, 1, False, False), "cactus": (0.30, 2, True, False),
+    "icicle": (0.20, 1, False, False), "scrap": (0.16, 1, False, False), "glass": (0.12, 1, False, False), "bark": (0.2, 1, False, False),
 }
 # the shared atlas: indices that suit every tileset, with a size in tiles and a weight (low outside the city)
 OUTDOOR_SMALL = {("dirt", 7): (0.36, 2), ("dirt", 8): (0.36, 2), ("dirt", 9): (0.32, 1), ("dirt", 10): (0.30, 3), ("dirt", 11): (0.30, 3), ("dirt", 12): (0.30, 2), ("dirt", 19): (0.32, 1)}
@@ -36,11 +36,17 @@ CITY_ELSEWHERE_BIG = (6, 7)
 # seasonal big objects: (size, weight, upright) by tileset and cut index; everything not listed is a rock or a pile (free turning)
 BIG_UPRIGHT = {"dirt": (4, 5, 6, 7, 8), "field": (4, 5, 6, 7, 8), "desert": (4, 5, 6, 7, 8), "snow": (4, 5, 6, 7), "city": (4, 5)}
 BIG_SIZE = 1.4
-SMALL_SCALE = 1.5  # sizes in the tables are for the tile-baked look; the world sprites are drawn larger
+SMALL_SCALE = 0.45  # sizes in the tables are for the tile-baked look; the world sprites are drawn larger
 
 
-def entry(frame, group, size, weight, upright, tinted):
-    return {"frame": frame, "group": group, "size": round(size, 2), "weight": weight, "upright": upright, "tinted": tinted}
+UNDER = {"field": "field/decor_small00"}  # grass a flower head grows from
+
+
+def entry(frame, group, size, weight, upright, tinted, under=None):
+    result = {"frame": frame, "group": group, "size": round(size, 2), "weight": weight, "upright": upright, "tinted": tinted}
+    if under:
+        result["under"] = under
+    return result
 
 
 def build(tileset):
@@ -61,17 +67,19 @@ def build(tileset):
             continue
         kind = table[index][0]
         size, weight, upright, feet = SMALL[kind]
-        size *= SMALL_SCALE
         frame = "%s/decor_small%02d" % (tileset, index)
-        items.append(entry(frame, "ground", size, weight, upright, False))
+        under = UNDER.get(tileset) if kind == "flower" else None
+        items.append(entry(frame, "ground", size, weight, upright, False, under))
+        if kind in ("mud", "decal"):
+            items.append(entry(frame, "patch", 1.8, 2, False, False))
         if feet:
-            items.append(entry(frame, "feet", size * 0.9, weight, upright, False))
+            items.append(entry(frame, "feet", size * 0.9, weight, upright, False, under))
     for index in range(12):
         if (tileset, "big", index) in COMMON:
             continue
         items.append(entry("%s/decor_big%02d" % (tileset, index), "big", BIG_SIZE, 2, index in BIG_UPRIGHT[tileset], False))
     ground, feet, big, spacing = DENSITY[tileset]
-    return {"tint": TINT[tileset], "ground_per_cell": ground, "feet_per_wall": feet, "big_per_cell": big, "big_spacing": spacing, "items": items}
+    return {"tint": TINT[tileset], "ground_per_cell": ground, "feet_per_wall": feet, "big_per_cell": big, "patch_per_cell": 0.03, "big_spacing": spacing, "items": items}
 
 
 def collapse(match):
