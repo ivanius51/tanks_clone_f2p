@@ -107,6 +107,9 @@ def save(sprite, name, folder_hd, folder_sd, long_side, soil=False):
     if sprite.shape[2] == 4:
         sprite = clean_edge(sprite)
         sprite = desoil_grass(sprite) if soil else desoil(sprite)
+        ys, xs = np.where(sprite[..., 3] > 24)  # empty margins out: the foot of the sprite is its bottom edge, whatever shadow or anchor is put on it
+        if len(ys):
+            sprite = sprite[max(0, ys.min() - 1):ys.max() + 2, max(0, xs.min() - 1):xs.max() + 2]
     os.makedirs(folder_hd, exist_ok=True)
     os.makedirs(folder_sd, exist_ok=True)
     hd = fit(sprite, long_side)
