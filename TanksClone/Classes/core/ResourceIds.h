@@ -91,7 +91,6 @@ namespace configs
 	inline constexpr model::ResourceId Weather{ "cfg.weather" };
 	inline constexpr model::ResourceId WallWood{ "cfg.wall_wood" };
 	inline constexpr model::ResourceId Input{ "cfg.input" };
-	inline constexpr model::ResourceId SideHits{ "cfg.side_hits" };
 	inline constexpr model::ResourceId Crate{ "cfg.crate" };
 	inline constexpr model::ResourceId FuelBarrel{ "cfg.fuel_barrel" };
 	inline constexpr model::ResourceId TankWreck{ "cfg.tank_wreck" };
@@ -135,8 +134,8 @@ namespace configs
 	inline constexpr model::ResourceId UpgradeTree{ "cfg.upgrade_tree" };
 	inline constexpr model::ResourceId BuffIcons{ "cfg.buff_icons" };
 
-	inline constexpr std::array<model::ResourceId, 63> All = {
-		PlayerTank, Bullet, BonusAmmo, BonusRepair, Upgrades, Achievements, DeathPenalty, TileMerge, RenderLayers, Difficulty, Drops, WallBrick, WallStone, WallWood, WallBase, TankLook, Effects, Input, SideHits, Crate, FuelBarrel, TankWreck, LevelMine, LevelWreck, Music, LevelLegend, Campaign,
+	inline constexpr std::array<model::ResourceId, 62> All = {
+		PlayerTank, Bullet, BonusAmmo, BonusRepair, Upgrades, Achievements, DeathPenalty, TileMerge, RenderLayers, Difficulty, Drops, WallBrick, WallStone, WallWood, WallBase, TankLook, Effects, Input, Crate, FuelBarrel, TankWreck, LevelMine, LevelWreck, Music, LevelLegend, Campaign,
 		Buffs, Display, Background, Credits, TankAi, PlayerBot, BotShieldTank, PlayerBotUtility, PlayerBotMove, PlayerBotPickup, EnemyFire, EnemyReflex, PlayerBotTarget, PlayerBotEscape, EnemyMoveMod, EnemyTactics, PlayerBotAbility, PlayerBotWeapon, UtilityCatalog, EditorPalette, Languages,
 		LayoutWidgets, UiMenu, UiHud, UiEditor, UiSplash, Galleries, TankStates,
 		SideHitSparks, TankCorpse, MusicRules, UpgradeTree, BuffIcons, DepthLook, LightEditor, EffectEditor

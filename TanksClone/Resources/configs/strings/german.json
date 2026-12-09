@@ -312,6 +312,8 @@
 	"ENEMY_RAM": "Rammbock",
 	"BUFF_CHARGE": "Ansturm",
 	"BUFF_STUNNED": "Betäubt",
+	"BUFF_SIDE_HIT_SLOW": "Flanken-Verlangsamung",
+	"BUFF_SIDE_HIT_STOP": "Flanken-Stopp",
 	"ABILITY_CHARGE": "Rammangriff",
 	"ENEMY_CLOAKER": "Tarner",
 	"ABILITY_CLOAK": "Tarnung",

@@ -586,7 +586,6 @@
     <ClInclude Include="..\Classes\model\combat\CommandType.h" />
     <ClInclude Include="..\Classes\model\combat\Cooldown.h" />
     <ClInclude Include="..\Classes\model\combat\Countdown.h" />
-    <ClInclude Include="..\Classes\model\combat\DamageState.h" />
     <ClInclude Include="..\Classes\model\combat\DeathPenalty.h" />
     <ClInclude Include="..\Classes\model\combat\DropRoller.h" />
     <ClInclude Include="..\Classes\model\combat\DropTimer.h" />
@@ -918,7 +917,6 @@
     <ClCompile Include="..\Classes\model\combat\ArcTurn.cpp" />
     <ClCompile Include="..\Classes\model\combat\BulletClash.cpp" />
     <ClCompile Include="..\Classes\model\combat\ChargeState.cpp" />
-    <ClCompile Include="..\Classes\model\combat\DamageState.cpp" />
     <ClCompile Include="..\Classes\model\combat\DeathPenalty.cpp" />
     <ClCompile Include="..\Classes\model\combat\DropRoller.cpp" />
     <ClCompile Include="..\Classes\model\combat\DropTimer.cpp" />

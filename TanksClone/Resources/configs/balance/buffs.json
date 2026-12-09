@@ -6,6 +6,8 @@
 		{ "id": "speed_boost", "name": "BUFF_SPEED", "duration": 6, "modifiers": [ { "stat": "Speed", "mul": 1.6 } ] },
 		{ "id": "charge", "name": "BUFF_CHARGE", "duration": 3, "modifiers": [ { "stat": "Speed", "mul": 2.6 } ] },
 		{ "id": "stunned", "name": "BUFF_STUNNED", "duration": 1.6, "modifiers": [ { "stat": "Speed", "mul": 0.0 }, { "stat": "TurnSpeed", "mul": 0.1 } ] },
-		{ "id": "armor_up", "name": "BUFF_ARMOR", "duration": 8, "modifiers": [ { "stat": "Armor", "add": 2 } ] }
+		{ "id": "armor_up", "name": "BUFF_ARMOR", "duration": 8, "modifiers": [ { "stat": "Armor", "add": 2 } ] },
+		{ "id": "side_hit_slow", "name": "BUFF_SIDE_HIT_SLOW", "duration": 3, "max_stacks": 5, "modifiers": [ { "stat": "Speed", "mul": 0.88 } ] },
+		{ "id": "side_hit_stop", "name": "BUFF_SIDE_HIT_STOP", "duration": 2, "stop_loss_share": 0.5, "modifiers": [ { "stat": "Speed", "mul": 0.0 } ] }
 	]
 }

@@ -7,7 +7,7 @@
 
 namespace game::model
 {
-/** Named draw layers of the play field, from the back to the front. The order values are data (configs/balance/render_layers.json). */
+/** Named draw layers of the play field, from the back to the front. The order values are data (configs/views/render_layers.json). */
 enum class RenderLayer
 {
 	Floor,

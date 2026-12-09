@@ -312,6 +312,8 @@
 	"ENEMY_RAM": "Battering ram",
 	"BUFF_CHARGE": "Charge",
 	"BUFF_STUNNED": "Stunned",
+	"BUFF_SIDE_HIT_SLOW": "Side-hit slow",
+	"BUFF_SIDE_HIT_STOP": "Side-hit stop",
 	"ABILITY_CHARGE": "Ram charge",
 	"ENEMY_CLOAKER": "Cloaker",
 	"ABILITY_CLOAK": "Cloak",

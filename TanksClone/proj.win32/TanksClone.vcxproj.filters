@@ -1280,9 +1280,6 @@
     <ClInclude Include="..\Classes\model\combat\Countdown.h">
       <Filter>Classes\model\combat</Filter>
     </ClInclude>
-    <ClInclude Include="..\Classes\model\combat\DamageState.h">
-      <Filter>Classes\model\combat</Filter>
-    </ClInclude>
     <ClInclude Include="..\Classes\model\combat\DeathPenalty.h">
       <Filter>Classes\model\combat</Filter>
     </ClInclude>
@@ -2348,9 +2345,6 @@
       <Filter>Classes\model\combat</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\model\combat\ChargeState.cpp">
-      <Filter>Classes\model\combat</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\model\combat\DamageState.cpp">
       <Filter>Classes\model\combat</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\model\combat\DeathPenalty.cpp">

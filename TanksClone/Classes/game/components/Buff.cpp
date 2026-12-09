@@ -36,6 +36,8 @@ void BuffCatalog::Init()
 		CurrentDef.NameKey = FPersistentString{ Item.GetValueOr("name", std::string(CurrentDef.Id.View())) };
 		CurrentDef.Duration = Item.GetValueOr("duration", -1.0f);
 		CurrentDef.bInvulnerable = Item.GetValueOr("invulnerable", false);
+		CurrentDef.MaxStacks = std::max(1, Item.GetValueOr("max_stacks", 1));
+		CurrentDef.StopLossShare = Item.GetValueOr("stop_loss_share", 0.0f);
 		CurrentDef.WorldTimeScale = std::clamp(Item.GetValueOr("world_time_scale", 1.0f), 0.05f, 1.0f);
 		const model::IConfigNode* const IconNode = IconList ? IconList->FindChild(CurrentDef.Id.View()) : nullptr;
 		if (!IconNode)
@@ -77,16 +79,19 @@ void BuffSet::Add(const BuffDef& InDef)
 		{
 			CurrentActive.Def = InDef;
 			CurrentActive.Remaining = InDef.Duration;
+			CurrentActive.Stacks = std::min(CurrentActive.Stacks + 1, InDef.MaxStacks);
 			return;
 		}
 	}
-	ActiveBuffs.PushBack({ InDef, InDef.Duration });
+	ActiveBuffs.PushBack({ InDef, InDef.Duration, 1 });
 }
 
 void BuffSet::Remove(std::string_view InId)
 {
 	ActiveBuffs.Erase(std::remove_if(ActiveBuffs.begin(), ActiveBuffs.end(),
-		[&InId](const Active& InActive) { return InActive.Def.Id == InId; }), ActiveBuffs.end());
+						  [&InId](const Active& InActive)
+						  { return InActive.Def.Id == InId; }),
+		ActiveBuffs.end());
 }
 
 bool BuffSet::Update(const float InDelta)
@@ -103,7 +108,9 @@ bool BuffSet::Update(const float InDelta)
 	if (bExpired)
 	{
 		ActiveBuffs.Erase(std::remove_if(ActiveBuffs.begin(), ActiveBuffs.end(),
-			[](const Active& InActive) { return InActive.Def.Duration >= 0.0f && InActive.Remaining <= 0.0f; }), ActiveBuffs.end());
+							  [](const Active& InActive)
+							  { return InActive.Def.Duration >= 0.0f && InActive.Remaining <= 0.0f; }),
+			ActiveBuffs.end());
 	}
 	return bExpired;
 }
@@ -113,14 +120,18 @@ TArray<StatModifier> BuffSet::CollectModifiers() const
 	TArray<StatModifier> Result;
 	for (const auto& CurrentActive : ActiveBuffs)
 	{
-		Result.Insert(Result.end(), CurrentActive.Def.Modifiers.begin(), CurrentActive.Def.Modifiers.end());
+		for (int Stack = 0; Stack < CurrentActive.Stacks; ++Stack)
+		{
+			Result.Insert(Result.end(), CurrentActive.Def.Modifiers.begin(), CurrentActive.Def.Modifiers.end());
+		}
 	}
 	return Result;
 }
 
 bool BuffSet::IsInvulnerable() const
 {
-	return std::any_of(ActiveBuffs.begin(), ActiveBuffs.end(), [](const Active& InActive) { return InActive.Def.bInvulnerable; });
+	return std::any_of(ActiveBuffs.begin(), ActiveBuffs.end(), [](const Active& InActive)
+		{ return InActive.Def.bInvulnerable; });
 }
 
 float BuffSet::GetWorldTimeScale() const
@@ -135,7 +146,8 @@ float BuffSet::GetWorldTimeScale() const
 
 bool BuffSet::Has(const std::string_view InId) const
 {
-	return std::any_of(ActiveBuffs.begin(), ActiveBuffs.end(), [InId](const Active& InActive) { return InActive.Def.Id.View() == InId; });
+	return std::any_of(ActiveBuffs.begin(), ActiveBuffs.end(), [InId](const Active& InActive)
+		{ return InActive.Def.Id.View() == InId; });
 }
 
 const TArray<BuffSet::Active>& BuffSet::GetActive() const

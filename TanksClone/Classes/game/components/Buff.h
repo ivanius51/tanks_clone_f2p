@@ -23,6 +23,10 @@ struct BuffDef
 	bool bInvulnerable = false;
 	/** Below 1 the holder keeps its own speed while everything else runs this much slower. */
 	float WorldTimeScale = 1.0f;
+	/** A repeated hit stacks the buff up to this many times (each stack applies the modifiers again). */
+	int MaxStacks = 1;
+	/** Above 0 the buff is a debuff that damage triggers: losing more than this share of max health to side hits applies it. */
+	float StopLossShare = 0.0f;
 	FPersistentString Icon;
 	model::Color IconColor;
 	TArray<StatModifier> Modifiers;
@@ -52,6 +56,7 @@ public:
 	{
 		BuffDef Def;
 		float Remaining;
+		int Stacks = 1;
 	};
 
 	void Add(const BuffDef& InDef);

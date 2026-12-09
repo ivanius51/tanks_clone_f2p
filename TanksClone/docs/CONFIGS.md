@@ -23,8 +23,8 @@ An id is the path without `.json` (`objects/spawnables/walls/brick`).
 | `objects/movables/` | `tanks/` (player, `enemies/`, `spawned/`), `projectiles/` (bullets, mine) | `ObjectsFactory`, `EnemyCatalog` |
 | `objects/weapons/` | one file per weapon (`cfg.weapon.<id>`): bullet, reload, burst, icon, muzzle flash, sound. A tank lists ids: `"weapons": ["cannon", { "id": "shotgun", "locked": true }]`; the name key is `WEAPON_<ID>` unless the file has `name` | `TankLoader` |
 | `objects/pickups/` | bonuses (`bonus_*`), the contents of crates and drops | `ObjectsFactory` |
-| `balance/` | numbers: drops, difficulty, death_penalty, upgrades, buffs, side_hits, achievements, `ai/` | managers, `model` books |
-| `views/` | looks and effects: effects, tank_look, tank_wreck, level_wreck, side-hit sparks, background | `Effects`, `TankLook`, view code |
+| `balance/` | numbers: drops, difficulty, death_penalty, upgrades, buffs (incl. side-hit debuffs), achievements, `ai/` | managers, `model` books |
+| `views/` | looks and effects: effects, tank_look, tank_wreck, level_wreck, side-hit sparks, background, render_layers | `Effects`, `TankLook`, view code |
 | `ui/`, `input/`, `strings/`, `editor/` | layout, key bindings, texts, palette | `UiStyle`, `InputManager`, `StringsManager`, `EditorScene` |
 | `audio/`, `platform/` | music lists, display and window defaults | `MusicManager`, `DisplaySettings` |
 | `test/` | fixtures and galleries used by tests only | tests |
@@ -49,8 +49,8 @@ Rules:
 |---|---|---|---|
 | Walls and props (brick, stone, wood, base, crate, fuel_barrel, level_wreck, tank_wreck) | `objects/spawnables/...`: `object_type`, `node_type`, `texture_path`, `tileset_frame`, `zorder`, `scale`, `destroyable`, `cells`, `base`, plus `look` and `balance` ids | `balance/objects/<name>`: `cell_health`, `drop_table`, `blast_*`, `lifetime_seconds` | `views/objects/<name>`: `hit_effect`, `debris_*`, `edge_bleed_opacity`, `break_blast`, `color` |
 | Tank look | - | `balance/tank_corpse`: `corpse_health`, `overkill_share` | `views/tank_look` (lamp, cracks, smoke, wreck colours and pieces); `views/side_hit_sparks`: `immobile_effect`, `immobile_interval` |
-| Side hits | - | `balance/side_hits` | `views/side_hit_sparks` |
-| Music | `audio/music`: track lists | `balance/music_rules`: fades, intense rules, volumes | - |
+| Side hits | - | `balance/buffs` (side_hit_slow, side_hit_stop) | `views/side_hit_sparks` |
+| Music | `audio/music`: track lists | `audio/music_rules`: fades, intense rules, volumes | - |
 | Upgrades | `balance/upgrades`: id, cost, modifiers, requires | same | `views/upgrade_tree`: per upgrade `branch`, `step`, `icon` |
 | Buffs | `balance/buffs`: id, duration, modifiers | same | `views/buff_icons`: per buff `icon`, `icon_color` |
 

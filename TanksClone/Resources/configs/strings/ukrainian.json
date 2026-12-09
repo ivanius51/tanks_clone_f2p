@@ -312,6 +312,8 @@
 	"ENEMY_RAM": "Таран",
 	"BUFF_CHARGE": "Ривок",
 	"BUFF_STUNNED": "Оглушений",
+	"BUFF_SIDE_HIT_SLOW": "Сповільнення (бік)",
+	"BUFF_SIDE_HIT_STOP": "Зупинка (бік)",
 	"ABILITY_CHARGE": "Таранний ривок",
 	"ENEMY_CLOAKER": "Невидимка",
 	"ABILITY_CLOAK": "Маскування",

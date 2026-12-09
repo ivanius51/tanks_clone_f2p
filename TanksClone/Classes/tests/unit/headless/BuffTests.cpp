@@ -50,7 +50,6 @@
 #include "model/ai/CloakCycle.h"
 #include "model/progression/CampaignList.h"
 #include "model/editor/CustomLibrary.h"
-#include "model/combat/DamageState.h"
 #include "model/render/DepthLookSettings.h"
 #include "model/editor/LightControlRules.h"
 #include "model/editor/LightEditorSpawns.h"
@@ -173,6 +172,18 @@ void AddBuffTests(TestSuite& InSuite)
 						CurrentBuffs.Add(MakeBuff("a", 1.0f));
 						InContext.ExpectEqual(CurrentBuffs.GetActive().Size(), static_cast<size_t>(1), "still one buff");
 						InContext.Expect(!CurrentBuffs.Update(0.5f), "alive: the timer was restarted"); });
+
+	InSuite.Add("Buffs: a stacking buff applies its modifiers once per stack up to MaxStacks", [](TestContext& InContext)
+		{
+						BuffDef Slow = MakeBuff("slow", 3.0f);
+						Slow.MaxStacks = 2;
+						Slow.Modifiers.PushBack(StatModifier{});
+						BuffSet CurrentBuffs;
+						CurrentBuffs.Add(Slow);
+						CurrentBuffs.Add(Slow);
+						CurrentBuffs.Add(Slow);
+						InContext.ExpectEqual(CurrentBuffs.GetActive().Size(), static_cast<size_t>(1), "still one buff");
+						InContext.ExpectEqual(CurrentBuffs.CollectModifiers().Size(), static_cast<size_t>(2), "two stacks, capped"); });
 
 	InSuite.Add("Buffs: a permanent buff never runs out", [](TestContext& InContext)
 		{

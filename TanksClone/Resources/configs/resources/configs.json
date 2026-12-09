@@ -8,7 +8,7 @@
 		"cfg.achievements": "configs/balance/achievements.json",
 		"cfg.death_penalty": "configs/balance/death_penalty.json",
 		"cfg.tile_merge": "configs/editor/tile_merge.json",
-		"cfg.render_layers": "configs/balance/render_layers.json",
+		"cfg.render_layers": "configs/views/render_layers.json",
 		"cfg.difficulty": "configs/balance/difficulty.json",
 		"cfg.music": "configs/audio/music.json",
 		"cfg.drops": "configs/balance/drops.json",
@@ -21,7 +21,6 @@
 		"cfg.effect_editor": "configs/views/effect_editor.json",
 		"cfg.effects": "configs/views/effects.json",
 		"cfg.weather": "configs/views/weather.json",
-		"cfg.side_hits": "configs/balance/side_hits.json",
 		"cfg.crate": "configs/objects/spawnables/props/crate.json",
 		"cfg.fuel_barrel": "configs/objects/spawnables/props/fuel_barrel.json",
 		"cfg.tank_wreck": "configs/objects/spawnables/props/tank_wreck.json",
@@ -267,7 +266,7 @@
 		"cfg.balance.tank_wreck": "configs/balance/objects/tank_wreck.json",
 		"cfg.side_hit_sparks": "configs/views/side_hit_sparks.json",
 		"cfg.tank_corpse": "configs/balance/tank_corpse.json",
-		"cfg.music_rules": "configs/balance/music_rules.json",
+		"cfg.music_rules": "configs/audio/music_rules.json",
 		"cfg.upgrade_tree": "configs/views/upgrade_tree.json",
 		"cfg.buff_icons": "configs/views/buff_icons.json"
 	}

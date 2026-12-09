@@ -312,6 +312,8 @@
 	"ENEMY_RAM": "Ariete",
 	"BUFF_CHARGE": "Embestida",
 	"BUFF_STUNNED": "Aturdido",
+	"BUFF_SIDE_HIT_SLOW": "Lentitud (lateral)",
+	"BUFF_SIDE_HIT_STOP": "Parada (lateral)",
 	"ABILITY_CHARGE": "Embestida de ariete",
 	"ENEMY_CLOAKER": "Encubierto",
 	"ABILITY_CLOAK": "Camuflaje",

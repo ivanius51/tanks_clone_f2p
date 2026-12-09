@@ -6,6 +6,8 @@
 		"speed_boost": { "icon": "icon_speed" },
 		"charge": { "icon": "icon_speed" },
 		"stunned": { "icon": "icon_armor" },
+		"side_hit_slow": { "icon": "icon_speed", "icon_color": [ 200, 120, 120 ] },
+		"side_hit_stop": { "icon": "icon_armor", "icon_color": [ 200, 120, 120 ] },
 		"armor_up": { "icon": "icon_armor" }
 	}
 }

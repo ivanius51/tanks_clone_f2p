@@ -12,7 +12,6 @@
 #include "game/components/Weapon.h"
 #include "game/objects/MovableObject.h"
 #include "game/objects/TankDef.h"
-#include "model/combat/DamageState.h"
 #include "model/progression/DifficultyBook.h"
 #include "model/combat/PhaseTracker.h"
 #include "templates/TFunction.h"
@@ -179,7 +178,8 @@ private:
 	bool bConcealApplied = false;
 	void UpdateConcealment(float InDelta);
 	void UpdateGround();
-	model::DamageState SideHits;
+	int SideLoss = 0;
+	void OnSideHit(int InHealthLost);
 	bool bFrozen = false;
 	bool bAiSuspended = false;
 	EEnemyType EnemyKind = EEnemyType::Medium;

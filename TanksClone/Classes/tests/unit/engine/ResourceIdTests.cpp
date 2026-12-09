@@ -63,7 +63,6 @@
 #include "model/ai/CloakCycle.h"
 #include "model/progression/CampaignList.h"
 #include "model/editor/CustomLibrary.h"
-#include "model/combat/DamageState.h"
 #include "model/render/DepthLookSettings.h"
 #include "model/editor/LightControlRules.h"
 #include "model/editor/LightEditorSpawns.h"

@@ -312,6 +312,8 @@
 	"ENEMY_RAM": "Taran",
 	"BUFF_CHARGE": "Szarża",
 	"BUFF_STUNNED": "Ogłuszony",
+	"BUFF_SIDE_HIT_SLOW": "Spowolnienie (bok)",
+	"BUFF_SIDE_HIT_STOP": "Zatrzymanie (bok)",
 	"ABILITY_CHARGE": "Szarża taranem",
 	"ENEMY_CLOAKER": "Maskujący",
 	"ABILITY_CLOAK": "Kamuflaż",

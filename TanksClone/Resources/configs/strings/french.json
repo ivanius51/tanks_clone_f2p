@@ -312,6 +312,8 @@
 	"ENEMY_RAM": "Bélier",
 	"BUFF_CHARGE": "Charge",
 	"BUFF_STUNNED": "Étourdi",
+	"BUFF_SIDE_HIT_SLOW": "Ralenti (flanc)",
+	"BUFF_SIDE_HIT_STOP": "Arrêt (flanc)",
 	"ABILITY_CHARGE": "Charge du bélier",
 	"ENEMY_CLOAKER": "Furtif",
 	"ABILITY_CLOAK": "Camouflage",

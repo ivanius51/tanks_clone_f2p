@@ -64,7 +64,6 @@
 #include "model/ai/CloakCycle.h"
 #include "model/progression/CampaignList.h"
 #include "model/editor/CustomLibrary.h"
-#include "model/combat/DamageState.h"
 #include "model/render/DepthLookSettings.h"
 #include "model/editor/LightControlRules.h"
 #include "model/editor/LightEditorSpawns.h"
@@ -278,35 +277,6 @@ void AddTurnTests(TestSuite& InSuite)
 						InContext.Expect(bLost, "the killed callback fires when the last cell falls");
 						InContext.Expect(model::AiFeatureSet::FromName("attack_base") == model::AiFeature::AttackBase
 							&& model::AiFeatureSet::FromName("anti_camp") == model::AiFeature::AntiCamp, "feature names"); });
-
-
-	InSuite.Add("Side hits: stacks slow the tank, clear after a quiet spell, a big side loss stops it", [](TestContext& InContext)
-		{
-						model::SideHitSettings Settings;
-						Settings.SlowPerHit = 0.1f;
-						Settings.MaxSlow = 0.25f;
-						Settings.SlowTime = 1.0f;
-						Settings.StopShare = 0.5f;
-						Settings.StopTime = 2.0f;
-						model::SimulationClock Clock;
-						model::DamageState State(Settings, Clock);
-						State.OnSideHit(1, 10);
-						InContext.ExpectNear(State.GetSpeedScale(), 0.9f, 0.001f, "one side hit slows by 10%");
-						State.OnSideHit(1, 10);
-						State.OnSideHit(1, 10);
-						InContext.ExpectNear(State.GetSpeedScale(), 0.75f, 0.001f, "the slow is capped");
-						InContext.Expect(!State.IsImmobilized(), "3 of 10 health is not enough to stop");
-						Clock.Advance(1.1f);
-						InContext.Expect(State.Update(), "a quiet spell changes the speed");
-						InContext.ExpectNear(State.GetSpeedScale(), 1.0f, 0.001f, "stacks clear after slow_time");
-						State.OnSideHit(3, 10);
-						InContext.Expect(State.IsImmobilized(), "side losses over half of max health stop the tank");
-						InContext.ExpectNear(State.GetSpeedScale(), 0.0f, 0.001f, "a stopped tank has no speed");
-						Clock.Advance(2.1f);
-						State.Update();
-						InContext.Expect(!State.IsImmobilized(), "it moves again after stop_time");
-						State.OnSideHit(1, 10);
-						InContext.Expect(!State.IsImmobilized(), "the side loss starts over after a stop"); });
 
 
 	InSuite.Add("AI features: a Hunter gets its profile behaviours and a config can switch them off", [](TestContext& InContext)

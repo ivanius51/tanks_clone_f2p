@@ -115,7 +115,6 @@ void Vehicle::ApplyDef(const TankDef& InDef)
 	SplitSpacingTiles = InDef.SplitSpacingTiles;
 	bFrontalShield = InDef.bFrontalShield;
 	RearDamageScale = InDef.RearDamageScale;
-	SideHits = model::DamageState(model::SideHitSettings::FromConfig(config_refs::GetConfig(ids::configs::SideHits)), GameContext::Get<model::SimulationClock>());
 	// "Bot" tanks are driven by the player bot's logic with a saved table preset; the others by the enemy AI.
 	const bool bBot = InDef.Ai == EAiType::Bot && InDef.BotPreset.IsValid();
 	BotBrain.Reset(bBot ? new PlayerBot(*this, InDef.BotPreset) : nullptr);
@@ -238,7 +237,7 @@ void Vehicle::RefreshStats()
 {
 	Stats.ApplyModifiers(Buffs.CollectModifiers());
 
-	SetSpeed(Stats.Get(StatType::Speed) * SideHits.GetSpeedScale() * GroundSpeedScale);
+	SetSpeed(Stats.Get(StatType::Speed) * GroundSpeedScale);
 	SetTurnSpeed(Stats.Get(StatType::TurnSpeed));
 	RescaleMaxHealth(Stats.GetInt(StatType::MaxHealth));
 	if (!bUnlimitedAmmo)
@@ -762,7 +761,7 @@ void Vehicle::ApplyDamageFrom(const int InDamage, const ETeam InSource, const mo
 		}
 		if (Side == model::ShotSide::Side)
 		{
-			SideHits.OnSideHit(HealthBefore - GetHealth(), GetMaxHealth());
+			OnSideHit(HealthBefore - GetHealth());
 			RefreshStats();
 		}
 	}
@@ -904,8 +903,7 @@ void Vehicle::Update(const float InDelta)
 	{
 		Shoot();
 	}
-	const bool bSideHitsChanged = SideHits.Update();
-	if (Buffs.Update(InDelta) || bSideHitsChanged)
+	if (Buffs.Update(InDelta))
 	{
 		RefreshStats();
 	}
@@ -933,9 +931,25 @@ void Vehicle::SetBulletClash(const bool bInClash)
 	bBulletClash = bInClash;
 }
 
+void Vehicle::OnSideHit(const int InHealthLost)
+{
+	const BuffCatalog& Catalog = GameContext::Get<BuffCatalog>();
+	if (const BuffDef* const Slow = Catalog.Find("side_hit_slow"))
+	{
+		Buffs.Add(*Slow);
+	}
+	const BuffDef* const Stop = Catalog.Find("side_hit_stop");
+	SideLoss += std::max(0, InHealthLost);
+	if (Stop && GetMaxHealth() > 0 && SideLoss > Stop->StopLossShare * GetMaxHealth())
+	{
+		Buffs.Add(*Stop);
+		SideLoss = 0;
+	}
+}
+
 bool Vehicle::IsImmobilized() const
 {
-	return SideHits.IsImmobilized();
+	return Buffs.Has("side_hit_stop");
 }
 
 void Vehicle::SetFrozen(const bool bInFrozen)
