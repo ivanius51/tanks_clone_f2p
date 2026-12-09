@@ -73,6 +73,23 @@ void CellGrid::Hollow(const int InWallCells)
 	}
 }
 
+void CellGrid::Door(const int InWallCells, const int InDoorCells)
+{
+	if (InWallCells <= 0 || InDoorCells <= 0)
+	{
+		return;
+	}
+	const int First = std::max(0, (GridSize - InDoorCells) / 2);
+	const int Last = std::min(GridSize, First + InDoorCells);
+	for (int Row = 0; Row < std::min(InWallCells, GridSize); ++Row)
+	{
+		for (int Column = First; Column < Last; ++Column)
+		{
+			Health[Index(Column, Row)] = 0;
+		}
+	}
+}
+
 int CellGrid::GetCellsPerSide() const
 {
 	return GridSize;

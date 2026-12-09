@@ -46,7 +46,9 @@ void Wall::Configure(const model::JsonValue::Object& InData)
 	PhysicsObject::Configure(InData);
 	Body = model::GridBody(DataConverter::GetInt(InData, "cells", 4), DataConverter::GetInt(InData, "cell_health", 1));
 	WallCells = DataConverter::GetInt(InData, "wall_cells", 0);
+	DoorCells = DataConverter::GetInt(InData, "door_cells", 0);
 	Body.GetMask().Hollow(WallCells);
+	Body.GetMask().Door(WallCells, DoorCells);
 	MaxHealth = std::max(0, DataConverter::GetInt(InData, "building_health", 0));
 	Health = MaxHealth;
 	CollapseDamage = DataConverter::GetInt(InData, "collapse_damage", 0);
@@ -211,6 +213,7 @@ bool Wall::EnsureBody() const
 	Definition.BodyShape.GridCellsPerSide = Body.GetMask().GetCellsPerSide();
 	Definition.BodyShape.GridCellHealth = Body.GetMask().GetFullCellHealth();
 	Definition.BodyShape.GridWallCells = WallCells;
+	Definition.BodyShape.GridDoorCells = DoorCells;
 	Definition.Profile.ObjectType = model::CollisionChannel::WorldStatic;
 	Definition.Position = Box.Origin;
 	Definition.Group = static_cast<unsigned>(GetTeam()) + 1;
