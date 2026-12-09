@@ -123,7 +123,21 @@ void DecorLayer::Build(const model::DecorSettings& InSettings, const TArray<mode
 				}
 			}
 		};
-		if (!bDecal && bBig)
+		// a projected shadow (shadow_project.py: the 2.5D height field of the sprite thrown on the ground along the light) replaces the cast and contact copies
+		const std::string BakedProjection = Item.Frame + "_pj";
+		cocos2d::Sprite* const Projected = (!bDecal && bBig) ? cocos2d::Sprite::createWithSpriteFrameName(BakedProjection) : nullptr;
+		if (Projected)
+		{
+			constexpr float PadBottom = 0.25f; // must match shadow_project.py: the base row of the sprite sits this share of its height above the bottom of the frame
+			constexpr float PadTop = 0.10f;
+			Projected->setColor(cocos2d::Color3B(ShadowColor[0], ShadowColor[1], ShadowColor[2]));
+			Projected->setOpacity(static_cast<GLubyte>(std::clamp(255.0f * Item.CastScale, 0.0f, 255.0f)));
+			Projected->setAnchorPoint(cocos2d::Vec2(0.5f, PadBottom / (1.0f + PadTop + PadBottom)));
+			Projected->setScale(Scale, Scale * Ground.Squash);
+			Projected->setPosition(FootPosition);
+			addChild(Projected, ShadowZ);
+		}
+		else if (!bDecal && bBig)
 		{
 			// the cast shadow is pinned to the lowest visible row, squashed and skewed: it leans out to the lower right and nothing sticks out on the left
 			const float CastSquash = Item.CastSquash > 0.0f ? Item.CastSquash : Ground.CastSquash;
@@ -135,7 +149,7 @@ void DecorLayer::Build(const model::DecorSettings& InSettings, const TArray<mode
 				Silhouette(true, Item.ContactWidth, (bBaked ? Ground.Squash : Ground.ContactHeight * 1.1f * Ground.Squash) * Item.ContactSquash, 0.0f, SpriteHeight * Ground.Squash * (0.06f + Item.ContactLift - 0.035f * static_cast<float>(Step)), Ground.Contact * Item.ContactScale * Weights[Step], 1, 0.0f);
 			}
 		}
-		if (!bDecal && bBig && Item.Bed > 0.0f)
+		if (!Projected && !bDecal && bBig && Item.Bed > 0.0f)
 		{
 			// a wide, very soft dark bed right under an airy pile: its outer twigs then lie over darkened ground
 			if (cocos2d::Sprite* const Bed = cocos2d::Sprite::createWithTexture(GetSoftEllipse()))

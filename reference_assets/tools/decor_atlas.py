@@ -13,6 +13,8 @@ import os
 import cv2
 import numpy as np
 
+import shadow_project
+
 from ground_from_ref import SETS as CLASSES  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -166,10 +168,23 @@ def contact_of(sprite):
     return out
 
 
-def save(sprite, name, folder_hd, folder_sd, long_side, soil=False, shadow=False):
+def drop_specks(sprite):
+    """Removes loose specks: small alpha islands (under 4% of the main body) left over from the cut-out."""
+    count, labels, stats, _ = cv2.connectedComponentsWithStats((sprite[..., 3] > 24).astype(np.uint8), connectivity=8)
+    if count <= 2:
+        return sprite
+    biggest = stats[1:, cv2.CC_STAT_AREA].max()
+    for index in range(1, count):
+        if stats[index, cv2.CC_STAT_AREA] < max(12, biggest * 0.04):
+            sprite[..., 3][labels == index] = 0
+    return sprite
+
+
+def save(sprite, name, folder_hd, folder_sd, long_side, soil=False, shadow=False, projection=None):
     if sprite.shape[2] == 4:
         sprite = fix_pink_rim(sprite)
         sprite = clean_edge(sprite)
+        sprite = drop_specks(sprite)
         sprite = desoil_grass(sprite) if soil else desoil(sprite)
         ys, xs = np.where(sprite[..., 3] > 24)  # empty margins out: the foot of the sprite is its bottom edge, whatever shadow or anchor is put on it
         if len(ys):
@@ -184,6 +199,14 @@ def save(sprite, name, folder_hd, folder_sd, long_side, soil=False, shadow=False
         cv2.imwrite(os.path.join(folder_sd, name + "_sh.png"), shadow_of(fit(sprite, long_side // 2)))
         cv2.imwrite(os.path.join(folder_hd, name + "_sc.png"), contact_of(hd))
         cv2.imwrite(os.path.join(folder_sd, name + "_sc.png"), contact_of(fit(sprite, long_side // 2)))
+        if projection:
+            # the 2.5D projected shadow (shadow_project.py), params from decor_shadow_params.json by frame key
+            key, profile = projection
+            params = dict(shadow_project.load_params().get(key, {}))
+            params.setdefault("profile", profile)
+            small = fit(sprite, long_side // 2)
+            cv2.imwrite(os.path.join(folder_hd, name + "_pj.png"), shadow_project.bake(cv2.cvtColor(hd, cv2.COLOR_BGRA2RGBA), params))
+            cv2.imwrite(os.path.join(folder_sd, name + "_pj.png"), shadow_project.bake(cv2.cvtColor(small, cv2.COLOR_BGRA2RGBA), params))
 
 
 def patch_sprites(tileset):
@@ -260,12 +283,12 @@ def main():
                     sprite[..., 3][(r - g > 10) & (b - g > -12)] = 0
                 if (tileset, kind, index) in COMMON:
                     name = "c_%s_%s%02d" % (tileset, kind, index)
-                    save(sprite, name, os.path.join(ROOT, "art_hd", "decor_common"), os.path.join(ROOT, "art", "decor_common"), side, shadow=(kind == "big"))
+                    save(sprite, name, os.path.join(ROOT, "art_hd", "decor_common"), os.path.join(ROOT, "art", "decor_common"), side, shadow=(kind == "big"), projection=(name, shadow_project.profile_for(index, tileset)))
                     names["common"].append(name)
                 else:
                     name = "decor_%s%02d" % (kind, index)
                     soil_kind = CLASSES[tileset][0].get(index, ("",))[0] if kind == "small" else ""
-                    save(sprite, name, os.path.join(ROOT, "art_hd", "tilesets", tileset), os.path.join(ROOT, "art", "tilesets", tileset), side, soil_kind == "grass", shadow=(kind == "big"))
+                    save(sprite, name, os.path.join(ROOT, "art_hd", "tilesets", tileset), os.path.join(ROOT, "art", "tilesets", tileset), side, soil_kind == "grass", shadow=(kind == "big"), projection=("%s/%s" % (tileset, name), shadow_project.profile_for(index, tileset)))
                     names["sets"][tileset].append(name)
                 index += 1
     for tileset in SETS:
