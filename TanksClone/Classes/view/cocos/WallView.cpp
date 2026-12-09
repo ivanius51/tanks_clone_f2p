@@ -1,4 +1,5 @@
 #include "view/cocos/WallView.h"
+#include "view/cocos/fx/GroundShadow.h"
 
 #include "view/cocos/ConfigColor.h"
 #include "core/DataConverter.h"
@@ -361,6 +362,7 @@ void WallView::ThrowAllDebris()
 	// A block destroyed while still whole has no cells to throw: it just goes.
 	if (Bound)
 	{
+		GroundShadow::Release(*Bound);
 		Bound->removeChildByTag(BleedTag);
 		while (cocos2d::Node* const Face = Bound->getChildByTag(SideTag))
 		{

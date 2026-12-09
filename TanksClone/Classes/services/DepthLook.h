@@ -37,6 +37,8 @@ public:
 	const ArtStyleDef& GetArtStyle() const;
 	bool IsTiltEnabled() const;
 	bool IsShadowEnabled() const;
+	/** The tanks cast a shadow: with the full shadow pass, or alone in the classic look. */
+	bool IsTankShadowEnabled() const;
 
 private:
 	void EnsureLoaded();

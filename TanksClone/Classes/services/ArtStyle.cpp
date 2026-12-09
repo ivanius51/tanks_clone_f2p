@@ -30,6 +30,7 @@ const ArtStyleDef& GetArtStyleDef(const int InStyle)
 				Style.bWallMerge = Entry.GetValueOr("wall_merge", Style.bWallMerge);
 				Style.bTilt = Entry.GetValueOr("tilt", Style.bTilt);
 				Style.bShadows = Entry.GetValueOr("shadows", Style.bShadows);
+				Style.bTankShadow = Entry.GetValueOr("tank_shadow", Style.bTankShadow);
 				Style.bTurnRuts = Entry.GetValueOr("turn_ruts", Style.bTurnRuts);
 				Style.WallView = model::ParseWallViewMode(Entry.GetValueOr("wall_view", "top_down"));
 				Result.PushBack(Style);

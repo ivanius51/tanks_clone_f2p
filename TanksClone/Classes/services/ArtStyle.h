@@ -22,6 +22,8 @@ struct ArtStyleDef
 	bool bWallMerge = true;
 	bool bTilt = false;
 	bool bShadows = false;
+	/** The tanks alone get a contact shadow and a cast shadow (the look without the full shadow pass). */
+	bool bTankShadow = false;
 	/** Ruts left by a tank turning on the spot. */
 	bool bTurnRuts = true;
 	model::WallViewMode WallView = model::WallViewMode::TopDown;

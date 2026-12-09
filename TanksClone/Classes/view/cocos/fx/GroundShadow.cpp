@@ -27,6 +27,7 @@ namespace
 	const char* const RefreshKey = "ground_shadow_refresh";
 	const char* const SideName = "ground_side";
 	constexpr int SideZ = -5;
+	constexpr float ReleaseFadeSeconds = 0.3f;
 
 	/** The screen offset turned into the caster's own space: back by its rotation (cocos turns clockwise), unscaled, unsquashed. */
 	cocos2d::Vec2 ToCasterSpace(const cocos2d::Sprite& InCaster, const cocos2d::Vec2& InScreen, const float InSquash, const float InCasterScale)
@@ -57,6 +58,17 @@ void GroundShadow::Rebase(cocos2d::Node& InCaster)
 	{
 		Attach(*Caster, static_cast<model::DepthCaster>(Shadow->getTag()));
 	}
+}
+
+void GroundShadow::Release(cocos2d::Node& InCaster)
+{
+	cocos2d::Sprite* const Shadow = Find(InCaster);
+	if (!Shadow)
+	{
+		return;
+	}
+	Shadow->unschedule(RefreshKey);
+	Shadow->runAction(cocos2d::Sequence::create(cocos2d::FadeOut::create(ReleaseFadeSeconds), cocos2d::RemoveSelf::create(), nullptr));
 }
 
 cocos2d::Sprite* GroundShadow::Find(const cocos2d::Node& InCaster)
