@@ -147,6 +147,8 @@ private:
 	float GetScale() const;
 
 	viewmodel::WidgetDef Def;
+	/** Made by id (a screen, menu or view): its creation and removal go to the log. */
+	bool bLogLifecycle = false;
 	TArray<Part> Parts;
 	TMap<FPersistentString, std::string> Texts;
 	LayoutWidget* Outer = nullptr;

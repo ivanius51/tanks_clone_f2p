@@ -1,5 +1,7 @@
 #include "game/replay/ReplaySession.h"
 
+#include "core/CrashAttachments.h"
+
 #include <algorithm>
 #include <chrono>
 #include <iterator>
@@ -133,6 +135,7 @@ TUniquePtr<ReplaySession> ReplaySession::Create(ReplayRequest InRequest, model::
 		const std::string Name = MakeStamp() + ".replay";
 		Result->PartPath = InFolder / (Name + ".part");
 		Result->Part.open(Result->PartPath, std::ios::binary | std::ios::trunc);
+		CrashAttachments::Set("replay.part", Result->PartPath.string());
 		Live = Result->Part ? &Result->Part : nullptr;
 		if (Result->SavePath.empty())
 		{
@@ -261,6 +264,7 @@ void ReplaySession::Finish()
 	}
 	if (!PartPath.empty())
 	{
+		CrashAttachments::Set("replay.part", {});
 		std::error_code Error;
 		std::filesystem::remove(PartPath, Error);
 		RemoveOldReplays(PartPath.parent_path());

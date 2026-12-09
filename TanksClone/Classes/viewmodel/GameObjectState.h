@@ -1,5 +1,6 @@
 #pragma once
 
+#include <string>
 #include <string_view>
 
 #include "game/control/GameCommand.h"
@@ -142,6 +143,8 @@ private:
 	TFunction<void(GameObjectState*)> OnDestroyCallback;
 	TFunction<void(GameObjectState&)> OnKilledCallback;
 	bool bDestroyOnDetach = false;
+	/** "Type name" for the creation and removal lines of the log. */
+	std::string LifeLabel;
 	bool bUpdating = false;
 	bool bInWorld = false;
 	float LastUpdateTime = 0.0f;

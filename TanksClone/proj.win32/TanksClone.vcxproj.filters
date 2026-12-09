@@ -1034,6 +1034,9 @@
     <ClInclude Include="..\Classes\core\ConfigReader.h">
       <Filter>Classes\core</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\core\CrashAttachments.h">
+      <Filter>Classes\core</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\core\DataConverter.h">
       <Filter>Classes\core</Filter>
     </ClInclude>
@@ -2168,6 +2171,9 @@
       <Filter>Classes</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\core\ConfigReader.cpp">
+      <Filter>Classes\core</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\core\CrashAttachments.cpp">
       <Filter>Classes\core</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\core\DataConverter.cpp">

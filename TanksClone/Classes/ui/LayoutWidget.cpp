@@ -1,5 +1,7 @@
 #include "ui/LayoutWidget.h"
 
+#include "model/base/Log.h"
+
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -191,6 +193,10 @@ namespace
 
 LayoutWidget::~LayoutWidget()
 {
+	if (bLogLifecycle)
+	{
+		model::Log::Info("life - widget %s", Def.Id.c_str());
+	}
 	GLiveRoots.Erase(std::remove(GLiveRoots.begin(), GLiveRoots.end(), this), GLiveRoots.end());
 }
 
@@ -216,7 +222,14 @@ void LayoutWidget::ReloadAll()
 LayoutWidget* LayoutWidget::Create(const std::string_view InId)
 {
 	const viewmodel::WidgetDef* const Found = GameContext::Get<UiStyle>().FindWidget(InId);
-	return Found ? Create(*Found) : nullptr;
+	LayoutWidget* const Result = Found ? Create(*Found) : nullptr;
+	if (Result)
+	{
+		// Widgets made by id are the screens, menus and views (their parts are built from the def directly).
+		Result->bLogLifecycle = true;
+		model::Log::Info("life + widget %s", Result->Def.Id.c_str());
+	}
+	return Result;
 }
 
 LayoutWidget* LayoutWidget::Create(const viewmodel::WidgetDef& InDef)

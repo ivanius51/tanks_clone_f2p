@@ -145,6 +145,7 @@ namespace tests
 
 			std::string Report;
 			std::uintmax_t DumpSize = 0;
+			bool bZip = false;
 			for (const auto& Entry : std::filesystem::directory_iterator(Folder, Error))
 			{
 				if (Entry.path().extension() == ".txt")
@@ -155,6 +156,14 @@ namespace tests
 				{
 					DumpSize = Entry.file_size(Error);
 				}
+				else if (Entry.path().extension() == ".zip")
+				{
+					bZip = Entry.file_size(Error) > 0;
+				}
+			}
+			if (!bZip)
+			{
+				Fail("no crash .zip (report + dump + attachments)");
 			}
 			if (Report.find("CRASH:") == std::string::npos)
 			{

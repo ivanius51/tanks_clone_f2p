@@ -5,6 +5,7 @@
 #include "cocos2d.h"
 #include "core/GameContext.h"
 #include "model/base/Log.h"
+#include "core/CrashAttachments.h"
 #include "platform/CrashReporter.h"
 #include "platform/FileLogSink.h"
 #include "services/ConfigPacker.h"
@@ -31,6 +32,7 @@ int WINAPI _tWinMain([[maybe_unused]] HINSTANCE hInstance, HINSTANCE hPrevInstan
 	game::CrashReporter::Install(game::tests::GetCrashFolderArgument(), !bAutomatic);
 
 	game::FileLogSink LogSink(game::CrashReporter::GetFolder() + "game.log");
+	game::CrashAttachments::Set("game.log", game::CrashReporter::GetFolder() + "game.log");
 	game::model::Log::SetSink(&LogSink);
 
 	// Declared first, so the managers outlive the application object.

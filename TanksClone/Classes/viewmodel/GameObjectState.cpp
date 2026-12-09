@@ -1,5 +1,9 @@
 #include "viewmodel/GameObjectState.h"
 
+#include <string>
+
+#include "model/base/Log.h"
+
 #include "core/GameContext.h"
 #include "model/base/Scheduler.h"
 #include "model/base/SimulationClock.h"
@@ -20,6 +24,15 @@ const model::GameObject& GameObjectState::GetModel() const
 void GameObjectState::Configure(const model::JsonValue::Object& InData)
 {
 	Model.Configure(InData);
+	// "Vehicle ENEMY_RAM": the type and the config's name (or texture), kept for the matching removal line.
+	const auto Text = [&InData](const char* const InKey)
+	{
+		const model::JsonValue* const Value = InData.Find(InKey);
+		return Value && Value->IsString() ? Value->AsString() : std::string();
+	};
+	const std::string Name = Text("name");
+	LifeLabel = Text("object_type") + " " + (Name.empty() ? Text("texture_path") : Name);
+	model::Log::Info("life + object %s %p", LifeLabel.c_str(), static_cast<const void*>(this));
 }
 
 void GameObjectState::Reinit()
@@ -266,8 +279,7 @@ void GameObjectState::SetVisual(ports::IObjectVisual* const InVisual)
 				if (Visual)
 				{
 					Visual->ApplyAttachment(InAttachment, InChange);
-				}
-			});
+				} });
 		for (const model::Attachment& Item : Attachments.GetAll())
 		{
 			Visual->ApplyAttachment(Item, model::AttachmentSet::EChange::Added);
@@ -510,6 +522,7 @@ void GameObjectState::OnDestroying()
 
 void GameObjectState::OnDestroy()
 {
+	model::Log::Info("life - object %s %p", LifeLabel.c_str(), static_cast<const void*>(this));
 	if (Visual)
 	{
 		Visual->UnscheduleUpdate();

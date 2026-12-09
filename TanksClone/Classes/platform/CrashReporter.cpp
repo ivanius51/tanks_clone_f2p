@@ -1,9 +1,15 @@
 #include "platform/CrashReporter.h"
 
+#include "core/CrashAttachments.h"
+
 #include <array>
 #include <cstdio>
 #include <exception>
+#include <cstdint>
 #include <fstream>
+#include <iterator>
+#include <utility>
+#include <vector>
 
 #if defined(_WIN32)
 #include <windows.h>
@@ -237,6 +243,100 @@ namespace
 		return Name.data();
 	}
 
+	// A plain (stored, uncompressed) zip: no library needed while the process is going down.
+	std::uint32_t Crc32(const std::string& InData)
+	{
+		std::uint32_t Crc = 0xFFFFFFFFu;
+		for (const unsigned char Byte : InData)
+		{
+			Crc ^= Byte;
+			for (int Bit = 0; Bit < 8; ++Bit)
+			{
+				Crc = (Crc >> 1) ^ (0xEDB88320u & (0u - (Crc & 1u)));
+			}
+		}
+		return ~Crc;
+	}
+
+	void PutLe(std::string& OutBytes, const std::uint32_t InValue, const int InSize)
+	{
+		for (int Index = 0; Index < InSize; ++Index)
+		{
+			OutBytes.push_back(static_cast<char>((InValue >> (8 * Index)) & 0xFFu));
+		}
+	}
+
+	std::string ReadWhole(const std::string& InPath)
+	{
+		std::ifstream File(ToWide(InPath), std::ios::binary);
+		return std::string(std::istreambuf_iterator<char>(File), std::istreambuf_iterator<char>());
+	}
+
+	/** Packs the report, the dump and the attachments (log, replay) into "<base>.zip" next to them. */
+	void WriteCrashZip(const std::string& InBasePath)
+	{
+		std::vector<std::pair<std::string, std::string>> Files = { { "report.txt", InBasePath + ".txt" }, { "crash.dmp", InBasePath + ".dmp" } };
+		for (const CrashAttachments::Entry& Attachment : CrashAttachments::GetAll())
+		{
+			Files.emplace_back(Attachment.Name, Attachment.Path);
+		}
+		std::string Archive;
+		std::string Directory;
+		std::uint32_t Count = 0;
+		for (const auto& [Name, Path] : Files)
+		{
+			const std::string Data = ReadWhole(Path);
+			if (Data.empty())
+			{
+				continue;
+			}
+			const std::uint32_t Crc = Crc32(Data);
+			const std::uint32_t Size = static_cast<std::uint32_t>(Data.size());
+			const std::uint32_t Offset = static_cast<std::uint32_t>(Archive.size());
+			PutLe(Archive, 0x04034b50u, 4);
+			PutLe(Archive, 20, 2);
+			PutLe(Archive, 0, 2);
+			PutLe(Archive, 0, 2);
+			PutLe(Archive, 0, 4);
+			PutLe(Archive, Crc, 4);
+			PutLe(Archive, Size, 4);
+			PutLe(Archive, Size, 4);
+			PutLe(Archive, static_cast<std::uint32_t>(Name.size()), 2);
+			PutLe(Archive, 0, 2);
+			Archive += Name;
+			Archive += Data;
+			PutLe(Directory, 0x02014b50u, 4);
+			PutLe(Directory, 20, 2);
+			PutLe(Directory, 20, 2);
+			PutLe(Directory, 0, 2);
+			PutLe(Directory, 0, 2);
+			PutLe(Directory, 0, 4);
+			PutLe(Directory, Crc, 4);
+			PutLe(Directory, Size, 4);
+			PutLe(Directory, Size, 4);
+			PutLe(Directory, static_cast<std::uint32_t>(Name.size()), 2);
+			PutLe(Directory, 0, 2);
+			PutLe(Directory, 0, 2);
+			PutLe(Directory, 0, 2);
+			PutLe(Directory, 0, 2);
+			PutLe(Directory, 0, 4);
+			PutLe(Directory, Offset, 4);
+			Directory += Name;
+			++Count;
+		}
+		const std::uint32_t DirectoryOffset = static_cast<std::uint32_t>(Archive.size());
+		Archive += Directory;
+		PutLe(Archive, 0x06054b50u, 4);
+		PutLe(Archive, 0, 2);
+		PutLe(Archive, 0, 2);
+		PutLe(Archive, Count, 2);
+		PutLe(Archive, Count, 2);
+		PutLe(Archive, static_cast<std::uint32_t>(Directory.size()), 4);
+		PutLe(Archive, DirectoryOffset, 4);
+		PutLe(Archive, 0, 2);
+		std::ofstream(ToWide(InBasePath + ".zip"), std::ios::binary) << Archive;
+	}
+
 	[[noreturn]] void ReportAndExit(const std::string& InReason, EXCEPTION_POINTERS* const InException)
 	{
 		if (GState.bReporting)
@@ -253,6 +353,7 @@ namespace
 		const std::string BasePath = GState.Folder + MakeBaseName();
 		std::ofstream(ToWide(BasePath + ".txt")) << Report;
 		WriteMinidump(BasePath + ".dmp", InException);
+		WriteCrashZip(BasePath);
 		if (!GState.ExtraReportFile.empty())
 		{
 			std::ofstream(GState.ExtraReportFile) << (GState.PrefixText ? *GState.PrefixText : std::string()) << Report << "\nTOTAL: FAILED (crash)\n";

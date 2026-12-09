@@ -4,6 +4,8 @@
 
 #include "cocos2d.h"
 
+#include "model/base/Log.h"
+
 #include "ui/CocosConvert.h"
 #include "ui/ScreenFit.h"
 
@@ -19,6 +21,28 @@ enum class SceneKind
 	Settings,
 	WidgetEditor
 };
+
+constexpr const char* SceneKindName(const SceneKind InKind)
+{
+	switch (InKind)
+	{
+	case SceneKind::Loading:
+		return "Loading";
+	case SceneKind::Menu:
+		return "Menu";
+	case SceneKind::Game:
+		return "Game";
+	case SceneKind::Upgrades:
+		return "Upgrades";
+	case SceneKind::Editor:
+		return "Editor";
+	case SceneKind::Settings:
+		return "Settings";
+	case SceneKind::WidgetEditor:
+		return "WidgetEditor";
+	}
+	return "?";
+}
 
 template <SceneKind TKind>
 class TypedScene : public cocos2d::Scene
@@ -37,6 +61,12 @@ protected:
 	{
 		setTag(SceneTag(TKind));
 		CenterOnScreen(this);
+		model::Log::Info("life + scene %s", SceneKindName(TKind));
+	}
+
+	~TypedScene() override
+	{
+		model::Log::Info("life - scene %s", SceneKindName(TKind));
 	}
 
 public:
