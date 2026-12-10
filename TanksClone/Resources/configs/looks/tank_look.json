@@ -192,9 +192,9 @@
 		"smoke_interval": 0.45,
 		"piece_grid": 3,
 		"piece_count": 4,
-		"piece_distance_tiles": 0.8,
+		"piece_distance_tiles": 0.45,
 		"piece_seconds": 0.6,
-		"turret_fly_tiles": 0.7,
+		"turret_fly_tiles": 0.5,
 		"turret_fly_seconds": 0.7,
 		"turret_stay_seconds": 2.0
 	}

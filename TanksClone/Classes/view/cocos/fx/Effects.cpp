@@ -16,6 +16,7 @@
 #include "view/cocos/fx/ShockwaveLayer.h"
 #include "model/render/PointLights.h"
 #include "services/ResourceManager.h"
+#include "services/DepthLook.h"
 #include "view/cocos/FrameLookup.h"
 #include "view/cocos/fx/SpriteLight.h"
 #include "ui/CocosConvert.h"
@@ -159,6 +160,159 @@ namespace effects
 			return Texture;
 		}
 
+		/** The shallow crater's rim: a soft dark ring, thickest on the sun side (top left), open at the far side. */
+		cocos2d::Texture2D* MakeCraterRimTexture()
+		{
+			const std::string Key = "crater_rim";
+			cocos2d::TextureCache* const Cache = cocos2d::Director::getInstance()->getTextureCache();
+			if (cocos2d::Texture2D* const Cached = Cache->getTextureForKey(Key))
+			{
+				return Cached;
+			}
+			std::vector<unsigned char> Pixels(static_cast<size_t>(ScorchTextureSize) * ScorchTextureSize * 4, 0);
+			constexpr float Soft = 0.07f;
+			for (int Y = 0; Y < ScorchTextureSize; ++Y)
+			{
+				for (int X = 0; X < ScorchTextureSize; ++X)
+				{
+					const float U = (static_cast<float>(X) + 0.5f) / ScorchTextureSize - 0.5f;
+					const float V = (static_cast<float>(Y) + 0.5f) / ScorchTextureSize - 0.5f; // down
+					const float Outer = 1.0f - SmoothStep(0.30f - Soft, 0.30f + Soft, std::sqrt(U * U + V * V));
+					const float InnerU = (U - 0.013f) / 0.273f;
+					const float InnerV = (V - 0.05f) / 0.27f;
+					const float Inner = 1.0f - SmoothStep(1.0f - Soft * 3.0f, 1.0f + Soft * 3.0f, std::sqrt(InnerU * InnerU + InnerV * InnerV));
+					unsigned char* const Pixel = &Pixels[(static_cast<size_t>(Y) * ScorchTextureSize + X) * 4];
+					Pixel[0] = 0;
+					Pixel[1] = 0;
+					Pixel[2] = 0;
+					Pixel[3] = static_cast<unsigned char>(std::clamp(Outer * (1.0f - Inner) * 150.0f, 0.0f, 255.0f));
+				}
+			}
+			auto* const Image = new cocos2d::Image();
+			Image->initWithRawData(Pixels.data(), static_cast<ssize_t>(Pixels.size()), ScorchTextureSize, ScorchTextureSize, 8);
+			cocos2d::Texture2D* const Texture = Cache->addImage(Image, Key);
+			Image->release();
+			return Texture;
+		}
+
+		// ---- scorch marks: a crater of the tileset's own ground patches with a few pieces lying in it ----
+		constexpr int MaxScorchGroups = 40;
+		const char* const ScorchGroupName = "scorch_group";
+
+		struct ScorchStyle
+		{
+			cocos2d::Color3B Ground;
+		};
+
+		ScorchStyle GetScorchStyle(const std::string& InTileset)
+		{
+			if (InTileset == "snow")
+			{
+				return { cocos2d::Color3B(176, 190, 214) };
+			}
+			if (InTileset == "city")
+			{
+				return { cocos2d::Color3B(104, 104, 108) };
+			}
+			if (InTileset == "dirt")
+			{
+				return { cocos2d::Color3B(122, 100, 74) };
+			}
+			if (InTileset == "desert")
+			{
+				return { cocos2d::Color3B(176, 146, 104) };
+			}
+			return { cocos2d::Color3B(104, 116, 68) };
+		}
+
+		cocos2d::Color3B Mix(const cocos2d::Color3B& InColor, const cocos2d::Color3B& InToward, const float InShare, const float InDark)
+		{
+			const auto Channel = [InShare, InDark](const int InA, const int InB)
+			{ return static_cast<GLubyte>(std::clamp((static_cast<float>(InA) * (1.0f - InShare) + static_cast<float>(InB) * InShare) * InDark, 0.0f, 255.0f)); };
+			return cocos2d::Color3B(Channel(InColor.r, InToward.r), Channel(InColor.g, InToward.g), Channel(InColor.b, InToward.b));
+		}
+
+		/** "scorch": the crater (the tileset's patches, darkened, with a soft bowl) and, with "pieces", a few bits of debris lying in it. */
+		void PlayScorch(const model::IConfigNode& InNode, cocos2d::Node& InParent, const cocos2d::Vec2& InPosition, const float InDelay)
+		{
+			DepthLook& Depth = GameContext::Get<DepthLook>();
+			std::string Tileset = Depth.GetLevelTileset();
+			ScorchStyle Style = GetScorchStyle(Tileset);
+			const float Diameter = InNode.GetValueOr("diameter_tiles", 1.35f) * TileSize * 1.4f;
+			// the oldest marks go first when there are too many
+			int Count = 0;
+			for (cocos2d::Node* const Child : InParent.getChildren())
+			{
+				Count += Child->getName() == ScorchGroupName ? 1 : 0;
+			}
+			for (cocos2d::Node* const Child : InParent.getChildren())
+			{
+				if (Count <= MaxScorchGroups)
+				{
+					break;
+				}
+				if (Child->getName() == ScorchGroupName && Child->getTag() == 0)
+				{
+					Child->setTag(1);
+					Child->stopAllActions();
+					Child->runAction(cocos2d::Sequence::create(cocos2d::FadeOut::create(2.0f), cocos2d::RemoveSelf::create(), nullptr));
+					--Count;
+				}
+			}
+			auto* const Group = cocos2d::Node::create();
+			Group->setName(ScorchGroupName);
+			Group->setPosition(InPosition);
+			Group->setCascadeOpacityEnabled(true);
+			Group->setOpacity(0);
+			InParent.addChild(Group, view::cocos::GetZOrder(model::RenderLayer::Debris));
+			// the shallow crater: a darkened ground patch, a soft rim darkest on the sun side, a lighter muted bowl tinted with the ground
+			const GLubyte Strength = static_cast<GLubyte>(InNode.GetValueOr("opacity", 190));
+			const float Unit = Diameter / (1.35f * TileSize);
+			const bool bSnow = Tileset == "snow";
+			const std::string PatchBase = Tileset.empty() ? "field" : Tileset;
+			const auto AddPatch = [&](const float InTiles, const cocos2d::Color3B& InColor, const float InOpacity, const int InZ)
+			{
+				cocos2d::SpriteFrame* const Frame = cocos2d::SpriteFrameCache::getInstance()->getSpriteFrameByName(PatchBase + "/decor_patch0" + std::to_string(cocos2d::RandomHelper::random_int(0, 2)));
+				if (!Frame)
+				{
+					return;
+				}
+				auto* const Patch = cocos2d::Sprite::createWithSpriteFrame(Frame);
+				Patch->setScale(InTiles * Unit * TileSize / Patch->getContentSize().width);
+				Patch->setRotation(cocos2d::RandomHelper::random_real(0.0f, 360.0f));
+				Patch->setColor(InColor);
+				Patch->setOpacity(static_cast<GLubyte>(InOpacity * static_cast<float>(Strength) / 190.0f * 255.0f));
+				Group->addChild(Patch, InZ);
+			};
+			// the flat soft body of the crater under the textured patch: the shape stays round and soft at any size
+			auto* const Body = cocos2d::Sprite::createWithTexture(MakeScorchTexture(cocos2d::RandomHelper::random_int(0, ScorchVariants - 1)));
+			Body->setBlendFunc(cocos2d::BlendFunc::ALPHA_NON_PREMULTIPLIED);
+			Body->setScale(1.6f * Unit * TileSize / ScorchTextureSize);
+			Body->setRotation(cocos2d::RandomHelper::random_real(0.0f, 360.0f));
+			Body->setColor(bSnow ? cocos2d::Color3B(92, 106, 134) : cocos2d::Color3B(84, 60, 38));
+			Body->setOpacity(static_cast<GLubyte>(std::min(255.0f, 75.0f * static_cast<float>(Strength) / 190.0f)));
+			Group->addChild(Body, 0);
+			AddPatch(1.9f, bSnow ? cocos2d::Color3B(112, 126, 152) : Mix(cocos2d::Color3B(118, 86, 56), Style.Ground, 0.15f, 1.0f), 0.45f, 0);
+			auto* const Rim = cocos2d::Sprite::createWithTexture(MakeCraterRimTexture());
+			Rim->setBlendFunc(cocos2d::BlendFunc::ALPHA_NON_PREMULTIPLIED);
+			Rim->setScale(1.95f * Unit * TileSize / ScorchTextureSize);
+			Rim->setOpacity(static_cast<GLubyte>(255.0f * static_cast<float>(Strength) / 190.0f > 255.0f ? 255.0f : 255.0f * static_cast<float>(Strength) / 190.0f));
+			Group->addChild(Rim, 1);
+			// the lighter, muted bowl inside the rim, in the ground's own colour
+			auto* const Floor = cocos2d::Sprite::createWithTexture(MakeScorchTexture(cocos2d::RandomHelper::random_int(0, ScorchVariants - 1)));
+			Floor->setBlendFunc(cocos2d::BlendFunc::ALPHA_NON_PREMULTIPLIED);
+			Floor->setScale(1.25f * Unit * TileSize / ScorchTextureSize);
+			Floor->setRotation(cocos2d::RandomHelper::random_real(0.0f, 360.0f));
+			Floor->setPosition(cocos2d::Vec2(Diameter * 0.02f, -Diameter * 0.03f));
+			Floor->setColor(bSnow ? cocos2d::Color3B(142, 156, 182) : Mix(cocos2d::Color3B(140, 112, 78), Style.Ground, 0.3f, 1.0f));
+			Floor->setOpacity(static_cast<GLubyte>(std::min(255.0f, 190.0f * static_cast<float>(Strength) / 190.0f)));
+			Group->addChild(Floor, 2);
+			const float Hold = InNode.GetValueOr("seconds", 25.0f);
+			const float Fade = cocos2d::RandomHelper::random_real(InNode.GetValueOr("fade_min", 30.0f), InNode.GetValueOr("fade_max", 70.0f));
+			Group->runAction(cocos2d::Sequence::create(cocos2d::DelayTime::create(InDelay), cocos2d::FadeIn::create(0.05f),
+				cocos2d::DelayTime::create(Hold), cocos2d::FadeOut::create(Fade), cocos2d::RemoveSelf::create(), nullptr));
+		}
+
 		/** "decal": a mark left on the ground (random turn), fading out over its seconds. */
 		void PlayDecal(const model::IConfigNode& InNode, cocos2d::Node& InParent, const cocos2d::Vec2& InPosition, const float InDelay)
 		{
@@ -167,9 +321,8 @@ namespace effects
 			cocos2d::Sprite* Mark = nullptr;
 			if (FrameName == "scorch")
 			{
-				Mark = cocos2d::Sprite::createWithTexture(MakeScorchTexture(cocos2d::RandomHelper::random_int(0, ScorchVariants - 1)));
-				Mark->setBlendFunc(cocos2d::BlendFunc::ALPHA_NON_PREMULTIPLIED);
-				Mark->setScale(InNode.GetValueOr("diameter_tiles", 1.3f) * TileSize / ScorchTextureSize);
+				PlayScorch(InNode, InParent, InPosition, InDelay);
+				return;
 			}
 			else
 			{
@@ -289,6 +442,36 @@ namespace effects
 		Pool->setColor(cocos2d::Color3B(Channel(InDef.Tint.R), Channel(InDef.Tint.G), Channel(InDef.Tint.B)));
 		InParent.addChild(Pool, view::cocos::GetZOrder(model::RenderLayer::Debris));
 		Pool->runAction(cocos2d::Sequence::create(cocos2d::TintTo::create(InDef.Life, cocos2d::Color3B::BLACK), cocos2d::RemoveSelf::create(), nullptr));
+	}
+
+	void SettleWreckPart(cocos2d::Sprite& InPart, const float InHoldSeconds)
+	{
+		const std::string Tileset = GameContext::Get<DepthLook>().GetLevelTileset();
+		const cocos2d::Color3B Ground = GetScorchStyle(Tileset).Ground;
+		const float Width = InPart.getContentSize().width * std::abs(InPart.getScaleX());
+		// charred: a strong dark multiply with the colour pulled toward the ground, so it reads as a dark part lying in the hole
+		InPart.setColor(Mix(cocos2d::Color3B(70, 64, 60), Ground, 0.3f, 0.7f));
+		InPart.setOpacity(235);
+		InPart.setCascadeOpacityEnabled(true);
+		InPart.setLocalZOrder(view::cocos::GetZOrder(model::RenderLayer::Debris));
+		// a soft contact shadow under it, and a veil of the bowl's own colour over its lower edge: it sits partly sunk
+		const cocos2d::Size Content = InPart.getContentSize();
+		auto* const Shade = cocos2d::Sprite::createWithTexture(MakeScorchTexture(0));
+		Shade->setBlendFunc(cocos2d::BlendFunc::ALPHA_NON_PREMULTIPLIED);
+		Shade->setPosition(Content.width * 0.55f, Content.height * 0.42f);
+		Shade->setScale(Content.width * 1.5f / ScorchTextureSize, Content.height * 1.5f / ScorchTextureSize);
+		Shade->setOpacity(70);
+		InPart.addChild(Shade, -1);
+		auto* const Sunk = cocos2d::Sprite::createWithTexture(MakeScorchTexture(1));
+		Sunk->setBlendFunc(cocos2d::BlendFunc::ALPHA_NON_PREMULTIPLIED);
+		Sunk->setColor(Tileset == "snow" ? cocos2d::Color3B(142, 156, 182) : Mix(cocos2d::Color3B(140, 112, 78), Ground, 0.3f, 1.0f));
+		Sunk->setPosition(Content.width * 0.5f, Content.height * 0.05f);
+		Sunk->setScale(Content.width * 1.4f / ScorchTextureSize, Content.height * 0.75f / ScorchTextureSize);
+		Sunk->setOpacity(150);
+		InPart.addChild(Sunk, 1);
+		(void)Width;
+		const float Fade = cocos2d::RandomHelper::random_real(30.0f, 70.0f);
+		InPart.runAction(cocos2d::Sequence::create(cocos2d::DelayTime::create(InHoldSeconds), cocos2d::FadeOut::create(Fade), cocos2d::RemoveSelf::create(), nullptr));
 	}
 
 	void Explosion(cocos2d::Node* const InParent, const cocos2d::Vec2& InPosition, const bool bInBig)

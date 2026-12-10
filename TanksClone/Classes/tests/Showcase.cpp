@@ -989,15 +989,21 @@ namespace tests
 							}
 							cocos2d::Director::getInstance()->replaceScene(view::cocos::GameScene::CreateForTest(CurrentLevel, false));
 						},
-						2.5f, std::string("scorch_") + Tileset + "_0.png", GShow.SizeWidth, GShow.SizeHeight });
+						9.0f, std::string("scorch_") + Tileset + "_0.png", GShow.SizeWidth, GShow.SizeHeight });
 					GShow.Shots.PushBack({ []()
 						{
-							if (view::cocos::ShockwaveLayer* const Waves = view::cocos::ShockwaveLayer::GetCurrent())
+							TArray<Vehicle*> Enemies;
+							GameContext::Get<ObjectsFactory>().ForEachObject<Vehicle>([&Enemies](Vehicle& InTank)
+								{
+									if (InTank.GetTeam() == ETeam::Enemy && !InTank.IsDestroying())
+									{
+										Enemies.PushBack(&InTank);
+									} });
+							for (Vehicle* const Enemy : Enemies)
 							{
-								const cocos2d::Vec2 Center = cocos2d::Director::getInstance()->getWinSize() * 0.5f;
-								view::cocos::effects::Play("explosion_tank", Waves->getParent(), Waves->getParent()->convertToNodeSpace(Center));
+								Enemy->ApplyDamage(DropKillDamage, ETeam::Player);
 							} },
-						3.0f, std::string("scorch_") + Tileset + "_1.png", GShow.SizeWidth, GShow.SizeHeight });
+						4.0f, std::string("scorch_") + Tileset + "_1.png", GShow.SizeWidth, GShow.SizeHeight });
 				}
 				return;
 			}
