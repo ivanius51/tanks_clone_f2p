@@ -79,6 +79,7 @@ namespace
 		Sprite.bFlip = !bFixed && (InRandom.Next() & 1u) != 0;
 		Sprite.Rotation = bFixed ? 0.0f : (Def.bUpright ? InRandom.Range(-LeanDegrees, LeanDegrees) : InRandom.Range(-MaxTurnDegrees, MaxTurnDegrees));
 		Sprite.Scale = 1.0f + InRandom.Range(-ScaleSpread, ScaleSpread);
+		Sprite.Squash = bFixed ? 1.0f + InRandom.Range(-0.07f, 0.07f) : InRandom.Range(0.7f, 0.85f);
 		return Sprite;
 	}
 }
