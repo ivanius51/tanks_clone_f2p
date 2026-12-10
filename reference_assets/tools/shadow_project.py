@@ -235,7 +235,9 @@ def _lying(a, thick):
     mask = unit > 0.1
     ys, xs = np.nonzero(mask)
     hh, ww = np.ptp(ys) + 1, np.ptp(xs) + 1
-    d = max(2.0, thick * min(hh, ww) if thick > 0.05 else 0.05 * max(hh, ww))
+    # thickness from the silhouette itself (twice the deepest inside distance), not the bounding box: a diagonal beam has a tall box but is thin
+    depth = 2.0 * float(cv2.distanceTransform(mask.astype(np.uint8), cv2.DIST_L2, 5).max())
+    d = max(2.0, thick * 2.0 * depth if thick > 0.05 else 0.05 * max(hh, ww))
     s = _smear(unit, d * 1.27 * ux * SHADOW_LEN, d * 1.27 * uy * SHADOW_LEN)
     return np.maximum(cv2.GaussianBlur(s, (0, 0), 0.8 + d * 0.25) * 0.65, cv2.GaussianBlur(unit, (0, 0), d * 0.5) * 0.55)
 
@@ -294,3 +296,21 @@ def bake_flip(rgba, kind):
     result = np.full((out_h, out_w, 4), 255, np.uint8)
     result[..., 3] = np.clip(shadow * 255.0, 0, 255).astype(np.uint8)
     return result
+
+
+KIND_BY_WORD = (  # first match wins, checked against the object's name (decor_config.NAME_BY_FRAME)
+    ("log", "lying"), ("branch", "lying"), ("wire", "lying"),
+    ("grass", "tuft"),
+    ("bush", "stand"), ("fern", "stand"), ("agave", "stand"), ("cactus", "stand"), ("fir", "stand"), ("tumbleweed", "stand"),
+    ("plank", "stone"), ("beam", "stone"), ("boulder", "stone"), ("rock", "stone"), ("slab", "stone"), ("concrete", "stone"), ("brick", "stone"), ("curb", "stone"), ("ice", "stone"), ("mound", "stone"),
+)
+
+
+def kind_by_frame(frame, index, tileset=None):
+    import decor_config
+    name = decor_config.NAME_BY_FRAME.get(frame)
+    if name:
+        for word, kind in KIND_BY_WORD:
+            if word in name:
+                return kind
+    return kind_for(index, tileset)
