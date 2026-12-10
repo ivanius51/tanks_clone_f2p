@@ -37,6 +37,7 @@ public:
 	TileMergeBaker(const TileMergeSettings& InSettings, std::uint32_t InSeed, int InSubdivision = 1);
 
 	void SetSeed(std::uint32_t InSeed) override;
+	void SetWallImages(const MergeImage* InDetail, const MergeImage* InMasks) override { Painter.SetWallImages(InDetail, InMasks); }
 	void Bake(const TileMergeField& InField, const MergeChunk& InChunk, std::uint8_t* OutRgba) const override;
 	void BakeShadow(const TileMergeField& InField, const MergeChunk& InChunk, std::uint8_t* OutRgba) const override;
 	void MaskOverhang(const TileMergeField& InField, const MergeChunk& InChunk, std::uint8_t* InOutRgba) const override;

@@ -120,6 +120,9 @@ private:
 	model::TileMergeSettings Settings;
 	model::TileMergeField Field;
 	TUniquePtr<model::IMergeBaker> Baker;
+	/** The wall detail and mask pictures for the CPU bakers, the same files the GPU path samples. */
+	model::MergeImage WallDetailImage;
+	model::MergeImage WallMasksImage;
 	/** Set when the GPU path draws the shapes; then there are no chunks, baker or workers. */
 	TUniquePtr<TileMergeGpu> Gpu;
 	bool bGpuDirty = false;

@@ -74,6 +74,48 @@ void MergeMaterialPainter::FindTopBrickRow(const float InV, int& OutRow, float& 
 	OutInRow = InV - static_cast<float>(OutRow) * Depth;
 }
 
+float MergeImage::Sample(const float InU, const float InV, const int InChannel) const
+{
+	const float X = (InU - std::floor(InU)) * static_cast<float>(Width) - 0.5f;
+	const float Y = (InV - std::floor(InV)) * static_cast<float>(Height) - 0.5f;
+	const int X0 = FloorToInt(X);
+	const int Y0 = FloorToInt(Y);
+	const float Fx = X - static_cast<float>(X0);
+	const float Fy = Y - static_cast<float>(Y0);
+	const auto At = [this, InChannel](const int InX, const int InY)
+	{
+		const int Px = ((InX % Width) + Width) % Width;
+		const int Py = ((InY % Height) + Height) % Height;
+		return static_cast<float>(Rgba[(static_cast<size_t>(Py) * static_cast<size_t>(Width) + static_cast<size_t>(Px)) * 4 + static_cast<size_t>(InChannel)]);
+	};
+	const float Top = At(X0, Y0) + (At(X0 + 1, Y0) - At(X0, Y0)) * Fx;
+	const float Bottom = At(X0, Y0 + 1) + (At(X0 + 1, Y0 + 1) - At(X0, Y0 + 1)) * Fx;
+	return (Top + (Bottom - Top) * Fy) / 255.0f;
+}
+
+void MergeMaterialPainter::SetWallImages(const MergeImage* InDetail, const MergeImage* InMasks)
+{
+	Detail = InDetail && !InDetail->IsEmpty() ? InDetail : nullptr;
+	Masks = InMasks && !InMasks->IsEmpty() ? InMasks : nullptr;
+}
+
+float MergeMaterialPainter::WallDetail(const float InU, const float InV, const int InChannel) const
+{
+	const float Mix = Settings.GetWallDetailMix();
+	if (!Detail || Mix <= 0.0f)
+	{
+		return 1.0f;
+	}
+	return 1.0f + (Detail->Sample(InU / 128.0f, InV / 128.0f, InChannel) * 2.0f - 1.0f) * Mix;
+}
+
+float MergeMaterialPainter::WallMask(const float InX, const float InY, const int InChannel, const float InSecondScale, const float InFirstShiftU, const float InFirstShiftV, const float InSecondShiftU, const float InSecondShiftV) const
+{
+	const float First = Masks->Sample(InX * 0.25f + InFirstShiftU, InY * 0.25f + InFirstShiftV, InChannel);
+	const float Second = Masks->Sample(InY * InSecondScale + InSecondShiftU, InX * InSecondScale + InSecondShiftV, InChannel);
+	return First * 0.55f + Second * 0.45f - 0.5f;
+}
+
 // Stretchers laid along the wall, five courses on the front, joints running over the edge.
 MergeColor MergeMaterialPainter::Brick(const float InU, const float InV, const float InX, const float InY, const float InEdge, const FacePoint& InFace) const
 {
@@ -108,9 +150,13 @@ MergeColor MergeMaterialPainter::Brick(const float InU, const float InV, const f
 		const float Grain = (Hash(PixelU, PixelV) - 0.5f) * 18.0f + (Noise(InU * 0.15f, InV * 0.15f) - 0.5f) * 16.0f;
 		const float Light = InRow < 3.4f || InColumn < 3.2f ? 1.12f : (InColumn > Width - 2.0f ? 0.86f : 1.0f);
 		Color = { (150.0f * Tone + Grain) * Light, (72.0f * Tone + Grain * 0.5f) * Light, (50.0f * Tone + Grain * 0.4f) * Light };
+		// the clay's own detail, from a different spot of the picture for every brick
+		const float Clay = WallDetail(InColumn + Hash(Column, Row) * 128.0f, InRow + Hash(Row + 3, Column + 11) * 128.0f, 0);
+		Color = { Color.R * Clay, Color.G * Clay, Color.B * Clay };
 	}
 	const float Plaster = Settings.GetPlaster();
-	const float Patch = Noise(InX * 1.5f + 5.0f, InY * 1.5f + 2.0f) * PlasterNoiseWeight + InEdge * PlasterEdgeWeight + (Noise(InX * 8.0f, InY * 8.0f) - 0.5f) * 0.12f;
+	const float Shape = Masks ? std::clamp(WallMask(InX, InY, 0, 0.17f, 0.0f, 0.0f, 0.37f, 0.61f) * 1.5f + 0.47f, 0.0f, 1.0f) : Noise(InX * 1.5f + 5.0f, InY * 1.5f + 2.0f);
+	const float Patch = Shape * PlasterNoiseWeight + InEdge * PlasterEdgeWeight + (Noise(InX * 8.0f, InY * 8.0f) - 0.5f) * 0.12f;
 	const float Limit = 1.0f - Plaster * PlasterReach;
 	if (Patch <= Limit)
 	{
@@ -122,12 +168,13 @@ MergeColor MergeMaterialPainter::Brick(const float InU, const float InV, const f
 }
 
 // Old reinforced concrete, the same formulas as the GPU shader.
-MergeColor MergeMaterialPainter::Stone(const float InU, const float InV) const
+MergeColor MergeMaterialPainter::Stone(const float InU, const float InV, const float InX, const float InY) const
 {
 	const float Grain = (Hash(FloorToInt(InU), FloorToInt(InV)) - 0.5f) * 14.0f;
 	const float Stain = Noise(InU * 0.035f + 23.0f, InV * 0.035f + 41.0f);
 	const float Tone = 0.86f + Stain * 0.26f;
-	MergeColor Color{ 166.0f * Tone + Grain, 164.0f * Tone + Grain, 156.0f * Tone + Grain };
+	const float Surface = WallDetail(InU, InV, 1);
+	MergeColor Color{ (166.0f * Tone + Grain) * Surface, (164.0f * Tone + Grain) * Surface, (156.0f * Tone + Grain) * Surface };
 	if (Hash(FloorToInt(InU * 0.5f) + 7, FloorToInt(InV * 0.5f) + 3) > 0.955f)
 	{
 		Color = { Color.R * 0.72f, Color.G * 0.72f, Color.B * 0.72f };
@@ -135,7 +182,8 @@ MergeColor MergeMaterialPainter::Stone(const float InU, const float InV) const
 	const float Du = std::fabs(InU - std::floor(InU / RebarSpacing) * RebarSpacing - RebarSpacing * 0.5f);
 	const float Dv = std::fabs(InV - std::floor(InV / RebarSpacing) * RebarSpacing - RebarSpacing * 0.5f);
 	const float Bar = std::min(Du, Dv);
-	const float Damage = Noise(InU * 0.045f, InV * 0.045f) + (Noise(InU * 0.22f, InV * 0.22f) - 0.5f) * 0.3f - (1.0f - 0.55f * Settings.GetCracks());
+	const float Broken = Masks ? std::clamp(WallMask(InX, InY, 1, 0.19f, 0.11f, 0.53f, 0.71f, 0.29f) * 1.5f + 0.5f, 0.0f, 1.0f) : Noise(InU * 0.045f, InV * 0.045f);
+	const float Damage = Broken + (Noise(InU * 0.22f, InV * 0.22f) - 0.5f) * 0.3f - (1.0f - 0.55f * Settings.GetCracks());
 	const float Reach = 3.0f + Noise(InU * 0.17f + 5.0f, InV * 0.17f + 9.0f) * 10.0f;
 	if (Damage <= 0.0f || Bar > Reach)
 	{
@@ -162,7 +210,8 @@ MergeColor MergeMaterialPainter::Bark(const float InU, const float InV, const fl
 {
 	const float Round = std::sqrt(std::max(1.0f - InAcross * InAcross / (InRadius * InRadius), 0.0f));
 	const float Streak = (Noise(InU * 0.9f, InV * 0.07f) - 0.5f) * 46.0f;
-	const float Light = InTone * (0.5f + 0.55f * Round - 0.12f * InAcross / InRadius);
+	// fibres run down the trunk
+	const float Light = InTone * (0.5f + 0.55f * Round - 0.12f * InAcross / InRadius) * WallDetail(InU * 2.0f, InV * 0.1f, 2);
 	return { (128.0f + Streak) * Light, (82.0f + Streak) * Light, (46.0f + Streak) * Light };
 }
 
@@ -180,7 +229,10 @@ MergeColor MergeMaterialPainter::LogEnd(const float InAcross, const float InDown
 	}
 	const float Ring = Distance / 2.1f + Noise(InAcross * 0.35f + static_cast<float>(InColumn), InDown * 0.35f + static_cast<float>(InRow)) * 0.35f;
 	const bool bSplit = std::fabs(std::sin((std::atan2(InDown, InAcross + 0.001f) - Hash(InColumn, InRow) * 6.28f) * 0.5f)) < 0.07f && Distance > 1.0f;
-	const float Light = Tone * Bump * (Ring - std::floor(Ring) < 0.3f ? 0.82f : 1.0f) * (bSplit ? 0.62f : 1.0f);
+	// sawn grain read around the centre, so its fibres and checks run out from the pith; a different spot for every log
+	const float Around = (std::atan2(InDown, InAcross + 0.001f) / 6.2832f + 0.5f) * 128.0f;
+	const float Grain = 1.0f + (WallDetail(Around + static_cast<float>(InColumn) * 37.0f, Distance * 6.0f + static_cast<float>(InRow) * 37.0f, 2) - 1.0f) * 0.6f;
+	const float Light = Tone * Bump * (Ring - std::floor(Ring) < 0.3f ? 0.82f : 1.0f) * (bSplit ? 0.62f : 1.0f) * Grain;
 	return { 204.0f * Light, 150.0f * Light, 90.0f * Light };
 }
 
@@ -338,7 +390,7 @@ MergeColor MergeMaterialPainter::Fill(const MergeMaterial InMaterial, const floa
 	switch (InMaterial)
 	{
 	case MergeMaterial::Brick: return Brick(U, V, InX, InY, InEdge, InFace);
-	case MergeMaterial::Stone: return Stone(U, V);
+	case MergeMaterial::Stone: return Stone(U, V, InX, InY);
 	case MergeMaterial::Wood: return Wood(U, V, InFace);
 	case MergeMaterial::Water: return Water(InX, InY);
 	case MergeMaterial::Forest: return Forest(InX, InY);

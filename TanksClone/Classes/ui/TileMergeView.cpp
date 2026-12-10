@@ -23,6 +23,43 @@ namespace
 	constexpr float EdgeLightPixels = 2.0f;
 	// Jitter of the merged outline and the rounding of corners reach about a cell beyond the changed one.
 	constexpr int ReachMarginCells = 2;
+
+	// Reads a picture into RGBA bytes for the engine-free painter; an empty image when the path is empty or does not load.
+	model::MergeImage LoadMergeImage(const std::string& InPath)
+	{
+		model::MergeImage Result;
+		if (InPath.empty())
+		{
+			return Result;
+		}
+		cocos2d::Image Picture;
+		const std::string FullPath = cocos2d::FileUtils::getInstance()->fullPathForFilename(InPath);
+		if (FullPath.empty() || !Picture.initWithImageFile(FullPath))
+		{
+			return Result;
+		}
+		const int Width = Picture.getWidth();
+		const int Height = Picture.getHeight();
+		const size_t Pixels = static_cast<size_t>(Width) * static_cast<size_t>(Height);
+		const unsigned char* const Data = Picture.getData();
+		const size_t Stride = Picture.getRenderFormat() == cocos2d::Texture2D::PixelFormat::RGBA8888 ? 4 : (Picture.getRenderFormat() == cocos2d::Texture2D::PixelFormat::RGB888 ? 3 : 0);
+		if (Stride == 0 || Picture.getDataLen() < static_cast<ssize_t>(Pixels * Stride))
+		{
+			return Result;
+		}
+		Result.Width = Width;
+		Result.Height = Height;
+		Result.Rgba.Reserve(Pixels * 4);
+		for (size_t Index = 0; Index < Pixels; ++Index)
+		{
+			for (size_t Channel = 0; Channel < 3; ++Channel)
+			{
+				Result.Rgba.PushBack(Data[Index * Stride + Channel]);
+			}
+			Result.Rgba.PushBack(Stride == 4 ? Data[Index * Stride + 3] : static_cast<unsigned char>(255));
+		}
+		return Result;
+	}
 	constexpr int MaxWorkers = 4;
 	constexpr std::chrono::microseconds UploadBudget{ 4000 };
 }
@@ -91,6 +128,9 @@ void TileMergeView::BuildBackend()
 	{
 		Baker = MakeUnique<model::TileMergeBakerCached>(Settings, Seed, Subdivision);
 	}
+	WallDetailImage = LoadMergeImage(Settings.GetWallDetailPath());
+	WallMasksImage = LoadMergeImage(Settings.GetWallMasksPath());
+	Baker->SetWallImages(&WallDetailImage, &WallMasksImage);
 	ReachCells = ComputeReach();
 	const int ChunkCells = Settings.GetChunkCells() * Subdivision;
 	ChunkColumns = (FieldColumns + ChunkCells - 1) / ChunkCells;
