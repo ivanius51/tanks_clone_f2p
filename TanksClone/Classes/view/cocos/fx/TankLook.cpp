@@ -419,12 +419,9 @@ void TankLook::PlayDestroyed(Vehicle& InTank, cocos2d::Sprite* const InWreck) co
 		}
 		Chunk->setPosition(Hull->getPosition() + cocos2d::Vec2(model::VisualRandom().Float(-0.3f, 0.3f), model::VisualRandom().Float(-0.3f, 0.3f)) * TileSize);
 		Chunk->setRotation(model::VisualRandom().Float(0.0f, 360.0f));
-		Chunk->setScale(Hull->getScaleX() * 0.6f);
+		Chunk->setScale(Hull->getScaleX() * 0.5f);
 		Hull->getParent()->addChild(Chunk, view::cocos::GetZOrder(model::RenderLayer::Debris));
-		effects::TearWreckHull(*Chunk);
-		Chunk->setOpacity(0);
-		Chunk->runAction(cocos2d::Sequence::create(cocos2d::DelayTime::create(0.5f), cocos2d::FadeTo::create(0.2f, 235), cocos2d::DelayTime::create(ScorchHoldSeconds),
-			cocos2d::FadeOut::create(model::VisualRandom().Float(30.0f, 70.0f)), cocos2d::RemoveSelf::create(), nullptr));
+		effects::SettleWreckPart(*Chunk, ScorchHoldSeconds);
 	}
 
 	const float SmokeRise = Wreck.SmokeRise;
