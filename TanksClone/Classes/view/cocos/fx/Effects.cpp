@@ -341,9 +341,9 @@ namespace effects
 				Patch->setOpacity(static_cast<GLubyte>(InOpacity * static_cast<float>(Strength) / 190.0f * 255.0f));
 				Group->addChild(Patch, InZ);
 			};
-			const cocos2d::Color3B Bowl = bSnow ? cocos2d::Color3B(140, 154, 182) : Mix(cocos2d::Color3B(86, 64, 40), Style.Ground, 0.6f, 0.62f);
-			const cocos2d::Color3B RimColor = bSnow ? cocos2d::Color3B(62, 72, 96) : Mix(cocos2d::Color3B(44, 32, 22), Style.Ground, 0.15f, 1.0f);
-			auto* const Crater = cocos2d::Sprite::createWithTexture(MakeCraterTexture(PatchBase, cocos2d::RandomHelper::random_int(0, 3), Bowl, RimColor, bSnow ? 0.6f : 0.68f));
+			const cocos2d::Color3B Bowl = bSnow ? cocos2d::Color3B(104, 118, 148) : Mix(cocos2d::Color3B(86, 64, 40), Style.Ground, 0.6f, 0.48f);
+			const cocos2d::Color3B RimColor = bSnow ? cocos2d::Color3B(48, 58, 84) : Mix(cocos2d::Color3B(44, 32, 22), Style.Ground, 0.15f, 1.0f);
+			auto* const Crater = cocos2d::Sprite::createWithTexture(MakeCraterTexture(PatchBase, cocos2d::RandomHelper::random_int(0, 3), Bowl, RimColor, bSnow ? 0.62f : 0.78f));
 			Crater->setBlendFunc(cocos2d::BlendFunc::ALPHA_NON_PREMULTIPLIED);
 			Crater->setScale(1.45f * Unit * TileSize / 256.0f);
 			Crater->setRotation(cocos2d::RandomHelper::random_real(0.0f, 360.0f));
