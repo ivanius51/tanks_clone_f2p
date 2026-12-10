@@ -1,6 +1,7 @@
 #include "scenes/battle/LevelScenery.h"
 
 #include <algorithm>
+#include <cmath>
 
 #include "core/GameConstants.h"
 #include "core/GameContext.h"
@@ -9,6 +10,7 @@
 #include "model/base/ConfigNode.h"
 #include "model/render/DecorMood.h"
 #include "model/render/DecorPlacement.h"
+#include "model/render/SceneLight.h"
 #include "scenes/battle/BattleCommon.h"
 #include "services/ArtStyle.h"
 #include "services/ConfigRefs.h"
@@ -315,8 +317,13 @@ void LevelScenery::AddDecor(cocos2d::Node& InWorld) const
 	const model::Vec2f UnitFall = Look.GetSettings().GetScreenShadow(1.0f) * TileSize;
 	const cocos2d::Vec2 ShadowFall(UnitFall.X, UnitFall.Y);
 	const float ShadowOpacity = Look.IsShadowEnabled() ? std::min(1.0f, Look.GetSettings().GetLight().GetShadowOpacity() * 1.2f) : 0.0f;
+	// the baked decor shadows follow the sun by turning and stretching: compared to the default light that they were baked for
+	const model::Vec2f BakedOffset = model::SceneLight().GetShadowOffset(1.0f);
+	const model::Vec2f SunOffset = Look.GetSettings().GetLight().GetShadowOffset(1.0f);
+	const float SunTurnDeg = (std::atan2(SunOffset.Y, SunOffset.X) - std::atan2(BakedOffset.Y, BakedOffset.X)) * 57.29578f;
+	const float SunLength = std::clamp(std::hypot(SunOffset.X, SunOffset.Y) / std::max(0.001f, std::hypot(BakedOffset.X, BakedOffset.Y)), 0.6f, 1.8f);
 	// One layer below the ground shadows: the wall shadow then darkens the tufts at a wall foot completely.
-	if (cocos2d::Node* const Layer = view::cocos::DecorLayer::Create(Settings, Placed, Rows, ShadowFall, ShadowOpacity))
+	if (cocos2d::Node* const Layer = view::cocos::DecorLayer::Create(Settings, Placed, Rows, ShadowFall, ShadowOpacity, SunTurnDeg, SunLength))
 	{
 		InWorld.addChild(Layer, view::cocos::GetZOrder(model::RenderLayer::Ground, 1));
 	}
