@@ -232,6 +232,48 @@ namespace effects
 			return cocos2d::Color3B(Channel(InColor.r, InToward.r), Channel(InColor.g, InToward.g), Channel(InColor.b, InToward.b));
 		}
 
+		/**
+		 * The whole shallow crater in one texture (option 5): a smooth lighter bowl in the ground's colour and one soft dark rim,
+		 * darkest on the sun side, with a soft round edge. No rings, no dark centre.
+		 */
+		cocos2d::Texture2D* MakeCraterTexture(const std::string& InKey, const cocos2d::Color3B& InBowl, const cocos2d::Color3B& InRim, const float InBowlAlpha)
+		{
+			const std::string Key = "crater_tex_" + InKey;
+			if (cocos2d::Texture2D* const Cached = cocos2d::Director::getInstance()->getTextureCache()->getTextureForKey(Key))
+			{
+				return Cached;
+			}
+			constexpr int Size = 256;
+			std::vector<unsigned char> Pixels(Size * Size * 4);
+			for (int Y = 0; Y < Size; ++Y)
+			{
+				for (int X = 0; X < Size; ++X)
+				{
+					const float Dx = (static_cast<float>(X) + 0.5f) / Size * 2.0f - 1.0f;
+					const float Dy = (static_cast<float>(Y) + 0.5f) / Size * 2.0f - 1.0f;
+					const float R = std::sqrt(Dx * Dx + Dy * Dy);
+					const float Sun = 0.5f + 0.5f * (-Dx * 0.6f + Dy * 0.8f) / std::max(R, 0.001f); // darkest at the upper left
+					const float Edge = 1.0f - SmoothStep(0.88f, 1.0f, R);
+					const float BowlA = InBowlAlpha * (1.0f - SmoothStep(0.55f, 0.9f, R) * 0.35f) * Edge;
+					const float RimShape = std::exp(-std::pow((R - 0.82f) / 0.14f, 2.0f));
+					const float RimA = RimShape * (0.35f + 0.5f * Sun) * Edge;
+					const float A = std::max(BowlA, RimA);
+					const float T = RimA / std::max(A, 0.001f);
+					const unsigned char Alpha = static_cast<unsigned char>(std::clamp(A, 0.0f, 1.0f) * 255.0f);
+					unsigned char* const Out = &Pixels[(Y * Size + X) * 4];
+					Out[0] = static_cast<unsigned char>(InBowl.r * (1.0f - T) + InRim.r * T);
+					Out[1] = static_cast<unsigned char>(InBowl.g * (1.0f - T) + InRim.g * T);
+					Out[2] = static_cast<unsigned char>(InBowl.b * (1.0f - T) + InRim.b * T);
+					Out[3] = Alpha;
+				}
+			}
+			auto* const Img = new cocos2d::Image();
+			Img->initWithRawData(Pixels.data(), Pixels.size(), Size, Size, 8);
+			cocos2d::Texture2D* const Texture = cocos2d::Director::getInstance()->getTextureCache()->addImage(Img, Key);
+			Img->release();
+			return Texture;
+		}
+
 		/** "scorch": the crater (the tileset's patches, darkened, with a soft bowl) and, with "pieces", a few bits of debris lying in it. */
 		void PlayScorch(const model::IConfigNode& InNode, cocos2d::Node& InParent, const cocos2d::Vec2& InPosition, const float InDelay)
 		{
@@ -284,29 +326,13 @@ namespace effects
 				Patch->setOpacity(static_cast<GLubyte>(InOpacity * static_cast<float>(Strength) / 190.0f * 255.0f));
 				Group->addChild(Patch, InZ);
 			};
-			// the flat soft body of the crater under the textured patch: the shape stays round and soft at any size
-			auto* const Body = cocos2d::Sprite::createWithTexture(MakeScorchTexture(cocos2d::RandomHelper::random_int(0, ScorchVariants - 1)));
-			Body->setBlendFunc(cocos2d::BlendFunc::ALPHA_NON_PREMULTIPLIED);
-			Body->setScale(1.6f * Unit * TileSize / ScorchTextureSize);
-			Body->setRotation(cocos2d::RandomHelper::random_real(0.0f, 360.0f));
-			Body->setColor(bSnow ? cocos2d::Color3B(126, 140, 168) : cocos2d::Color3B(84, 60, 38));
-			Body->setOpacity(static_cast<GLubyte>(std::min(255.0f, (bSnow ? 75.0f : 95.0f) * static_cast<float>(Strength) / 190.0f)));
-			Group->addChild(Body, 0);
-			AddPatch(1.9f, bSnow ? cocos2d::Color3B(146, 158, 184) : Mix(cocos2d::Color3B(118, 86, 56), Style.Ground, 0.15f, 1.0f), 0.45f, 0);
-			auto* const Rim = cocos2d::Sprite::createWithTexture(MakeCraterRimTexture());
-			Rim->setBlendFunc(cocos2d::BlendFunc::ALPHA_NON_PREMULTIPLIED);
-			Rim->setScale(1.95f * Unit * TileSize / ScorchTextureSize);
-			Rim->setOpacity(static_cast<GLubyte>(255.0f * static_cast<float>(Strength) / 190.0f > 255.0f ? 255.0f : 255.0f * static_cast<float>(Strength) / 190.0f));
-			Group->addChild(Rim, 1);
-			// the lighter, muted bowl inside the rim, in the ground's own colour
-			auto* const Floor = cocos2d::Sprite::createWithTexture(MakeScorchTexture(cocos2d::RandomHelper::random_int(0, ScorchVariants - 1)));
-			Floor->setBlendFunc(cocos2d::BlendFunc::ALPHA_NON_PREMULTIPLIED);
-			Floor->setScale(1.55f * Unit * TileSize / ScorchTextureSize);
-			Floor->setRotation(cocos2d::RandomHelper::random_real(0.0f, 360.0f));
-			Floor->setPosition(cocos2d::Vec2(Diameter * 0.02f, -Diameter * 0.03f));
-			Floor->setColor(bSnow ? cocos2d::Color3B(172, 186, 210) : Mix(cocos2d::Color3B(112, 86, 58), Style.Ground, 0.3f, 1.0f));
-			Floor->setOpacity(static_cast<GLubyte>(std::min(255.0f, 235.0f * static_cast<float>(Strength) / 190.0f)));
-			Group->addChild(Floor, 2);
+			const cocos2d::Color3B Bowl = bSnow ? cocos2d::Color3B(150, 164, 190) : Mix(cocos2d::Color3B(112, 88, 58), Style.Ground, 0.3f, 1.0f);
+			const cocos2d::Color3B RimColor = bSnow ? cocos2d::Color3B(62, 72, 96) : Mix(cocos2d::Color3B(44, 32, 22), Style.Ground, 0.15f, 1.0f);
+			auto* const Crater = cocos2d::Sprite::createWithTexture(MakeCraterTexture(PatchBase, Bowl, RimColor, bSnow ? 0.7f : 0.82f));
+			Crater->setBlendFunc(cocos2d::BlendFunc::ALPHA_NON_PREMULTIPLIED);
+			Crater->setScale(2.1f * Unit * TileSize / 256.0f);
+			Crater->setOpacity(static_cast<GLubyte>(std::min(255.0f, 255.0f * static_cast<float>(Strength) / 190.0f)));
+			Group->addChild(Crater, 1);
 			const float Hold = InNode.GetValueOr("seconds", 25.0f);
 			const float Fade = cocos2d::RandomHelper::random_real(InNode.GetValueOr("fade_min", 30.0f), InNode.GetValueOr("fade_max", 70.0f));
 			Group->runAction(cocos2d::Sequence::create(cocos2d::DelayTime::create(InDelay), cocos2d::FadeIn::create(0.05f),
@@ -456,12 +482,25 @@ varying vec2 v_texCoord;
 uniform vec4 u_rect;     // the part's rectangle in the texture
 uniform vec3 u_ground;   // the ground colour it is pulled toward
 uniform float u_feather; // 1 softens the cut edges
+float hash(vec2 p)
+{
+	return fract(sin(dot(p + u_ground.xy, vec2(127.1, 311.7))) * 43758.5453);
+}
+float noise(vec2 p)
+{
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
+}
 void main()
 {
 	vec4 c = texture2D(CC_Texture0, v_texCoord);
 	vec2 l = (v_texCoord - u_rect.xy) / u_rect.zw;
 	float edge = min(min(l.x, 1.0 - l.x), min(l.y, 1.0 - l.y));
-	float a = c.a * mix(1.0, smoothstep(0.0, 0.22, edge), u_feather) * v_fragmentColor.a;
+	float e = edge + (noise(l * 6.0) - 0.5) * 0.7;        // a ragged, torn outline
+	float sunk = smoothstep(0.0, 0.45, l.y);                // the lower edge fades into the bowl
+	float a = smoothstep(0.4, 0.7, c.a) * mix(1.0, smoothstep(0.1, 0.24, e) * sunk, u_feather) * v_fragmentColor.a;
 	vec3 rgb = c.rgb / max(c.a, 0.01);
 	float g = dot(rgb, vec3(0.3, 0.59, 0.11));
 	vec3 col = mix(rgb, vec3(g), 0.7);   // desaturated
@@ -489,12 +528,20 @@ void main()
 			{
 				return;
 			}
-			const cocos2d::Rect Rect = InPart.getTextureRect();
+			const cocos2d::SpriteFrame* const Frame = InPart.getSpriteFrame();
+			if (!Frame)
+			{
+				return;
+			}
+			cocos2d::Rect Rect = Frame->getRectInPixels();
+			if (Frame->isRotated())
+			{
+				std::swap(Rect.size.width, Rect.size.height);
+			}
 			const float Wide = static_cast<float>(Texture->getPixelsWide());
 			const float High = static_cast<float>(Texture->getPixelsHigh());
-			const float Scale = cocos2d::Director::getInstance()->getContentScaleFactor();
-			// a frame stored rotated in the atlas is not a plain rectangle there: its edges stay hard
-			const bool bPlain = !InPart.isTextureRectRotated();
+			const float Scale = 1.0f;
+			const bool bPlain = true;
 			auto* const State = cocos2d::GLProgramState::create(Program);
 			State->setUniformVec4("u_rect", cocos2d::Vec4(Rect.origin.x * Scale / Wide, Rect.origin.y * Scale / High, Rect.size.width * Scale / Wide, Rect.size.height * Scale / High));
 			State->setUniformVec3("u_ground", cocos2d::Vec3(InGround.r / 255.0f, InGround.g / 255.0f, InGround.b / 255.0f));
@@ -533,9 +580,12 @@ void main()
 	vec2 l = (v_texCoord - u_rect.xy) / u_rect.zw;
 	float edge = min(min(l.x, 1.0 - l.x), min(l.y, 1.0 - l.y));
 	float n = noise(l * 7.0) * 0.65 + noise(l * 17.0) * 0.35;
-	float e = edge + (n - 0.5) * 0.5;               // the outline wobbles with the noise: no straight cuts
-	float hole = step(0.7, noise(l * 9.0 + 3.7));
-	float a = c.a * smoothstep(0.10, 0.2, e) * (1.0 - hole * 0.95) * v_fragmentColor.a;
+	float big = noise(l * 3.5 + 1.3);
+	float e = edge + (n - 0.5) * 0.5 + (big - 0.5) * 0.7;     // the outline wobbles strongly: no straight cuts
+	float crack = 1.0 - smoothstep(0.0, 0.05, abs(noise(l * 4.0 + 8.1) - 0.5));  // cracks split the hull into pieces
+	float hole = step(0.72, noise(l * 9.0 + 3.7));
+	float lump = smoothstep(0.30, 0.38, noise(l * 2.6 + u_seed) * 0.7 + noise(l * 6.0) * 0.3);  // large chunks broken away
+	float a = c.a * smoothstep(0.12, 0.2, e) * lump * (1.0 - crack) * (1.0 - hole * 0.95) * v_fragmentColor.a;
 	vec3 rgb = c.rgb / max(c.a, 0.01);
 	float g = dot(rgb, vec3(0.3, 0.59, 0.11));
 	vec3 col = mix(rgb, vec3(g), 0.88);
@@ -558,14 +608,19 @@ void main()
 			cocos2d::GLProgramCache::getInstance()->addGLProgram(Program, TearKey);
 		}
 		cocos2d::Texture2D* const Texture = InHull.getTexture();
-		if (!Texture || InHull.isTextureRectRotated())
+		const cocos2d::SpriteFrame* const Frame = InHull.getSpriteFrame();
+		if (!Texture || !Frame)
 		{
 			return;
 		}
-		const cocos2d::Rect Rect = InHull.getTextureRect();
+		cocos2d::Rect Rect = Frame->getRectInPixels();
+		if (Frame->isRotated())
+		{
+			std::swap(Rect.size.width, Rect.size.height);
+		}
 		const float Wide = static_cast<float>(Texture->getPixelsWide());
 		const float High = static_cast<float>(Texture->getPixelsHigh());
-		const float Scale = cocos2d::Director::getInstance()->getContentScaleFactor();
+		const float Scale = 1.0f;
 		const cocos2d::Color3B Ground = GetScorchStyle(GameContext::Get<DepthLook>().GetLevelTileset()).Ground;
 		auto* const State = cocos2d::GLProgramState::create(Program);
 		State->setUniformVec4("u_rect", cocos2d::Vec4(Rect.origin.x * Scale / Wide, Rect.origin.y * Scale / High, Rect.size.width * Scale / Wide, Rect.size.height * Scale / High));
@@ -586,21 +641,6 @@ void main()
 		InPart.setOpacity(235);
 		InPart.setCascadeOpacityEnabled(true);
 		InPart.setLocalZOrder(view::cocos::GetZOrder(model::RenderLayer::Debris));
-		// a soft contact shadow under it, and a veil of the bowl's own colour over its lower edge: it sits partly sunk
-		const cocos2d::Size Content = InPart.getContentSize();
-		auto* const Shade = cocos2d::Sprite::createWithTexture(MakeScorchTexture(0));
-		Shade->setBlendFunc(cocos2d::BlendFunc::ALPHA_NON_PREMULTIPLIED);
-		Shade->setPosition(Content.width * 0.55f, Content.height * 0.42f);
-		Shade->setScale(Content.width * 1.5f / ScorchTextureSize, Content.height * 1.5f / ScorchTextureSize);
-		Shade->setOpacity(70);
-		InPart.addChild(Shade, -1);
-		auto* const Sunk = cocos2d::Sprite::createWithTexture(MakeScorchTexture(1));
-		Sunk->setBlendFunc(cocos2d::BlendFunc::ALPHA_NON_PREMULTIPLIED);
-		Sunk->setColor(Tileset == "snow" ? cocos2d::Color3B(166, 180, 204) : Mix(cocos2d::Color3B(140, 112, 78), Ground, 0.3f, 1.0f));
-		Sunk->setPosition(Content.width * 0.5f, Content.height * 0.05f);
-		Sunk->setScale(Content.width * 1.4f / ScorchTextureSize, Content.height * 0.75f / ScorchTextureSize);
-		Sunk->setOpacity(150);
-		InPart.addChild(Sunk, 1);
 		(void)Width;
 		const float Fade = cocos2d::RandomHelper::random_real(30.0f, 70.0f);
 		InPart.runAction(cocos2d::Sequence::create(cocos2d::DelayTime::create(InHoldSeconds), cocos2d::FadeOut::create(Fade), cocos2d::RemoveSelf::create(), nullptr));

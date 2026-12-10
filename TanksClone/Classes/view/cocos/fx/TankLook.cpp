@@ -398,7 +398,11 @@ void TankLook::PlayDestroyed(Vehicle& InTank, cocos2d::Sprite* const InWreck) co
 	// Cells drawn after a hit are children: they take the burnt tint too.
 	Hull->setCascadeColorEnabled(true);
 	Hull->setColor(Wreck.FlashColor);
-	effects::TearWreckHull(*Hull);
+	// The whole hull is no solid block: its blocky sprite and shadow give way to a few torn, charred hull pieces lying in the crater
+	// (the wreck object itself stays, invisible, for collisions and its timer).
+	GroundShadow::Release(*Hull);
+	Hull->setVisible(false);
+	ThrowPieces(*TankSprite);
 
 	const float SmokeRise = Wreck.SmokeRise;
 	const float SmokeTime = Wreck.SmokeTime;
@@ -489,17 +493,21 @@ void TankLook::ThrowPieces(cocos2d::Sprite& InTankSprite) const
 	const cocos2d::Rect Whole = Frame->getRect();
 	const cocos2d::Size Content = InTankSprite.getContentSize();
 	const int Grid = Wreck.PieceGrid;
-	TArray<int> Cells(Grid * Grid);
+	// the middle cell is the turret dome: the turret is thrown on its own
+	TArray<int> Cells;
 	for (int Index = 0; Index < Grid * Grid; ++Index)
 	{
-		Cells[Index] = Index;
+		if (Grid % 2 == 0 || Index != Grid * Grid / 2)
+		{
+			Cells.PushBack(Index);
+		}
 	}
-	for (int Index = Grid * Grid - 1; Index > 0; --Index)
+	for (int Index = static_cast<int>(Cells.Size()) - 1; Index > 0; --Index)
 	{
 		std::swap(Cells[Index], Cells[model::VisualRandom().Int(0, Index)]);
 	}
 	const cocos2d::Vec2 Center = InTankSprite.getPosition();
-	for (int Index = 0; Index < std::min({ Wreck.PieceCount, Grid * Grid, 5 }); ++Index)
+	for (int Index = 0; Index < std::min({ Wreck.PieceCount, static_cast<int>(Cells.Size()), 5 }); ++Index)
 	{
 		const int Column = Cells[Index] % Grid;
 		const int Row = Cells[Index] / Grid;
