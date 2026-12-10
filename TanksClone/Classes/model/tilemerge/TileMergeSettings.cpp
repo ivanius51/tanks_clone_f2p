@@ -40,14 +40,21 @@ void TileMergeSettings::Load(const IConfigNode& InNode, const std::string_view I
 		Shore.Soft = std::clamp(Read("soft", Shore.Soft), 0.01f, 0.2f);
 		Shore.HaloWidth = std::clamp(Read("halo_width", Shore.HaloWidth), 0.1f, 3.0f);
 		Shore.HaloCrisp = std::clamp(Read("halo_crisp", Shore.HaloCrisp), 0.0f, 1.0f);
-		TArray<float> Color;
-		if ((Own && Own->TryRead("halo_color", Color)) || ShoreNode->TryRead("halo_color", Color))
+		Shore.Sand = std::clamp(Read("sand", Shore.Sand), 0.0f, 1.0f);
+		const auto ReadColor = [&](const char* const InKey, float* const OutColor)
 		{
-			for (std::size_t Index = 0; Index < 3 && Index < Color.Size(); ++Index)
+			TArray<float> Color;
+			if ((Own && Own->TryRead(InKey, Color)) || ShoreNode->TryRead(InKey, Color))
 			{
-				Shore.HaloColor[Index] = Color[Index];
+				for (std::size_t Index = 0; Index < 3 && Index < Color.Size(); ++Index)
+				{
+					OutColor[Index] = Color[Index];
+				}
 			}
-		}
+		};
+		ReadColor("halo_color", Shore.HaloColor);
+		ReadColor("foam_color", Shore.FoamColor);
+		ReadColor("sand_color", Shore.SandColor);
 	}
 	bEnabled = InNode.GetValueOr("enabled", bEnabled);
 	CellPixels = std::clamp(InNode.GetValueOr("cell_pixels", CellPixels), 8, 128);
