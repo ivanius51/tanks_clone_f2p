@@ -64,15 +64,15 @@ def road():
     """Interlocking concrete pavers (the usual city 'zig-zag' bricks): rows offset by half a paver, the corners of every paver cut out
     where the neighbouring row's paver reaches in."""
     rng = np.random.default_rng(5)
-    rows, per_row = 6, 4
+    rows, per_row = 12, 8
     H, W = N / rows, N / per_row
-    amp = 0.14 * H  # depth of the interlock
+    amp = 0.17 * H  # depth of the interlock
     yy, xx = np.mgrid[0:N, 0:N].astype(float)
     offsets = np.array([(r % 2) * W / 2 for r in range(rows)])
 
     def middle(x, r):  # the paver of row r reaches out at its two ends (+1) and has a waist in the middle (-1), with chamfered steps
         local = (x - offsets[r % rows]) % W
-        return np.clip((0.27 * W - np.abs(local - W / 2)) / (0.05 * W), -1.0, 1.0)
+        return np.clip((np.abs(local - W / 2) - 0.21 * W) / (0.05 * W), -1.0, 1.0)
 
     r0 = np.floor(yy / H).astype(int)
     take_next = yy + amp * middle(xx, (r0 + 1) % rows) >= (r0 + 1) * H
