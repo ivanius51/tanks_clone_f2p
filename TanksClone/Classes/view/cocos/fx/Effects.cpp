@@ -289,10 +289,10 @@ namespace effects
 			Body->setBlendFunc(cocos2d::BlendFunc::ALPHA_NON_PREMULTIPLIED);
 			Body->setScale(1.6f * Unit * TileSize / ScorchTextureSize);
 			Body->setRotation(cocos2d::RandomHelper::random_real(0.0f, 360.0f));
-			Body->setColor(bSnow ? cocos2d::Color3B(92, 106, 134) : cocos2d::Color3B(84, 60, 38));
+			Body->setColor(bSnow ? cocos2d::Color3B(126, 140, 168) : cocos2d::Color3B(84, 60, 38));
 			Body->setOpacity(static_cast<GLubyte>(std::min(255.0f, 75.0f * static_cast<float>(Strength) / 190.0f)));
 			Group->addChild(Body, 0);
-			AddPatch(1.9f, bSnow ? cocos2d::Color3B(112, 126, 152) : Mix(cocos2d::Color3B(118, 86, 56), Style.Ground, 0.15f, 1.0f), 0.45f, 0);
+			AddPatch(1.9f, bSnow ? cocos2d::Color3B(146, 158, 184) : Mix(cocos2d::Color3B(118, 86, 56), Style.Ground, 0.15f, 1.0f), 0.45f, 0);
 			auto* const Rim = cocos2d::Sprite::createWithTexture(MakeCraterRimTexture());
 			Rim->setBlendFunc(cocos2d::BlendFunc::ALPHA_NON_PREMULTIPLIED);
 			Rim->setScale(1.95f * Unit * TileSize / ScorchTextureSize);
@@ -304,7 +304,7 @@ namespace effects
 			Floor->setScale(1.25f * Unit * TileSize / ScorchTextureSize);
 			Floor->setRotation(cocos2d::RandomHelper::random_real(0.0f, 360.0f));
 			Floor->setPosition(cocos2d::Vec2(Diameter * 0.02f, -Diameter * 0.03f));
-			Floor->setColor(bSnow ? cocos2d::Color3B(142, 156, 182) : Mix(cocos2d::Color3B(140, 112, 78), Style.Ground, 0.3f, 1.0f));
+			Floor->setColor(bSnow ? cocos2d::Color3B(172, 186, 210) : Mix(cocos2d::Color3B(140, 112, 78), Style.Ground, 0.3f, 1.0f));
 			Floor->setOpacity(static_cast<GLubyte>(std::min(255.0f, 190.0f * static_cast<float>(Strength) / 190.0f)));
 			Group->addChild(Floor, 2);
 			const float Hold = InNode.GetValueOr("seconds", 25.0f);
@@ -444,13 +444,74 @@ namespace effects
 		Pool->runAction(cocos2d::Sequence::create(cocos2d::TintTo::create(InDef.Life, cocos2d::Color3B::BLACK), cocos2d::RemoveSelf::create(), nullptr));
 	}
 
+	namespace
+	{
+		const char* const CharKey = "wreck_char";
+		const char* const CharFragment = R"GLSL(
+#ifdef GL_ES
+precision mediump float;
+#endif
+varying vec4 v_fragmentColor;
+varying vec2 v_texCoord;
+uniform vec4 u_rect;     // the part's rectangle in the texture
+uniform vec3 u_ground;   // the ground colour it is pulled toward
+uniform float u_feather; // 1 softens the cut edges
+void main()
+{
+	vec4 c = texture2D(CC_Texture0, v_texCoord);
+	vec2 l = (v_texCoord - u_rect.xy) / u_rect.zw;
+	float edge = min(min(l.x, 1.0 - l.x), min(l.y, 1.0 - l.y));
+	float a = c.a * mix(1.0, smoothstep(0.0, 0.22, edge), u_feather) * v_fragmentColor.a;
+	vec3 rgb = c.rgb / max(c.a, 0.01);
+	float g = dot(rgb, vec3(0.3, 0.59, 0.11));
+	vec3 col = mix(rgb, vec3(g), 0.7);   // desaturated
+	col = mix(col, u_ground, 0.3);       // toward the ground
+	col *= 0.4;                          // burnt
+	gl_FragColor = vec4(col * a, a);
+}
+)GLSL";
+
+		/** The part drawn charred and with soft edges: desaturated, blended toward the ground, at about 40% brightness. */
+		void CharPart(cocos2d::Sprite& InPart, const cocos2d::Color3B& InGround)
+		{
+			cocos2d::GLProgram* Program = cocos2d::GLProgramCache::getInstance()->getGLProgram(CharKey);
+			if (!Program)
+			{
+				Program = cocos2d::GLProgram::createWithByteArrays(cocos2d::ccPositionTextureColor_vert, CharFragment);
+				if (!Program)
+				{
+					return;
+				}
+				cocos2d::GLProgramCache::getInstance()->addGLProgram(Program, CharKey);
+			}
+			cocos2d::Texture2D* const Texture = InPart.getTexture();
+			if (!Texture)
+			{
+				return;
+			}
+			const cocos2d::Rect Rect = InPart.getTextureRect();
+			const float Wide = static_cast<float>(Texture->getPixelsWide());
+			const float High = static_cast<float>(Texture->getPixelsHigh());
+			const float Scale = cocos2d::Director::getInstance()->getContentScaleFactor();
+			// a frame stored rotated in the atlas is not a plain rectangle there: its edges stay hard
+			const bool bPlain = !InPart.isTextureRectRotated();
+			auto* const State = cocos2d::GLProgramState::create(Program);
+			State->setUniformVec4("u_rect", cocos2d::Vec4(Rect.origin.x * Scale / Wide, Rect.origin.y * Scale / High, Rect.size.width * Scale / Wide, Rect.size.height * Scale / High));
+			State->setUniformVec3("u_ground", cocos2d::Vec3(InGround.r / 255.0f, InGround.g / 255.0f, InGround.b / 255.0f));
+			State->setUniformFloat("u_feather", bPlain ? 1.0f : 0.0f);
+			InPart.setBlendFunc(cocos2d::BlendFunc::ALPHA_PREMULTIPLIED);
+			InPart.setGLProgramState(State);
+		}
+	}
+
 	void SettleWreckPart(cocos2d::Sprite& InPart, const float InHoldSeconds)
 	{
 		const std::string Tileset = GameContext::Get<DepthLook>().GetLevelTileset();
 		const cocos2d::Color3B Ground = GetScorchStyle(Tileset).Ground;
 		const float Width = InPart.getContentSize().width * std::abs(InPart.getScaleX());
 		// charred: a strong dark multiply with the colour pulled toward the ground, so it reads as a dark part lying in the hole
-		InPart.setColor(Mix(cocos2d::Color3B(70, 64, 60), Ground, 0.3f, 0.7f));
+		InPart.setColor(cocos2d::Color3B::WHITE);
+		CharPart(InPart, Ground);
 		InPart.setOpacity(235);
 		InPart.setCascadeOpacityEnabled(true);
 		InPart.setLocalZOrder(view::cocos::GetZOrder(model::RenderLayer::Debris));
@@ -464,7 +525,7 @@ namespace effects
 		InPart.addChild(Shade, -1);
 		auto* const Sunk = cocos2d::Sprite::createWithTexture(MakeScorchTexture(1));
 		Sunk->setBlendFunc(cocos2d::BlendFunc::ALPHA_NON_PREMULTIPLIED);
-		Sunk->setColor(Tileset == "snow" ? cocos2d::Color3B(142, 156, 182) : Mix(cocos2d::Color3B(140, 112, 78), Ground, 0.3f, 1.0f));
+		Sunk->setColor(Tileset == "snow" ? cocos2d::Color3B(166, 180, 204) : Mix(cocos2d::Color3B(140, 112, 78), Ground, 0.3f, 1.0f));
 		Sunk->setPosition(Content.width * 0.5f, Content.height * 0.05f);
 		Sunk->setScale(Content.width * 1.4f / ScorchTextureSize, Content.height * 0.75f / ScorchTextureSize);
 		Sunk->setOpacity(150);

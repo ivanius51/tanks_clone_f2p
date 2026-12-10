@@ -988,6 +988,7 @@ namespace tests
 									{ return InTile != 'P' && InTile != 'E' && !(InTile >= '1' && InTile <= '9'); }, '.');
 							}
 							cocos2d::Director::getInstance()->replaceScene(view::cocos::GameScene::CreateForTest(CurrentLevel, false));
+							HideBotOverlayLater(2.0f);
 						},
 						9.0f, std::string("scorch_") + Tileset + "_0.png", GShow.SizeWidth, GShow.SizeHeight });
 					GShow.Shots.PushBack({ []()
@@ -1002,7 +1003,8 @@ namespace tests
 							for (Vehicle* const Enemy : Enemies)
 							{
 								Enemy->ApplyDamage(DropKillDamage, ETeam::Player);
-							} },
+							}
+							HideBotOverlayLater(0.3f); },
 						4.0f, std::string("scorch_") + Tileset + "_1.png", GShow.SizeWidth, GShow.SizeHeight });
 				}
 				return;
