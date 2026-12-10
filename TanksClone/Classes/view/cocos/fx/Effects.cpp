@@ -341,9 +341,9 @@ namespace effects
 				Patch->setOpacity(static_cast<GLubyte>(InOpacity * static_cast<float>(Strength) / 190.0f * 255.0f));
 				Group->addChild(Patch, InZ);
 			};
-			const cocos2d::Color3B Bowl = bSnow ? cocos2d::Color3B(140, 154, 182) : Mix(cocos2d::Color3B(86, 64, 40), Style.Ground, 0.3f, 0.85f);
+			const cocos2d::Color3B Bowl = bSnow ? cocos2d::Color3B(140, 154, 182) : Mix(cocos2d::Color3B(86, 64, 40), Style.Ground, 0.6f, 0.62f);
 			const cocos2d::Color3B RimColor = bSnow ? cocos2d::Color3B(62, 72, 96) : Mix(cocos2d::Color3B(44, 32, 22), Style.Ground, 0.15f, 1.0f);
-			auto* const Crater = cocos2d::Sprite::createWithTexture(MakeCraterTexture(PatchBase, cocos2d::RandomHelper::random_int(0, 3), Bowl, RimColor, bSnow ? 0.6f : 0.55f));
+			auto* const Crater = cocos2d::Sprite::createWithTexture(MakeCraterTexture(PatchBase, cocos2d::RandomHelper::random_int(0, 3), Bowl, RimColor, bSnow ? 0.6f : 0.68f));
 			Crater->setBlendFunc(cocos2d::BlendFunc::ALPHA_NON_PREMULTIPLIED);
 			Crater->setScale(1.45f * Unit * TileSize / 256.0f);
 			Crater->setRotation(cocos2d::RandomHelper::random_real(0.0f, 360.0f));
@@ -516,7 +516,7 @@ void main()
 	float edge = min(min(l.x, 1.0 - l.x), min(l.y, 1.0 - l.y));
 	float e = edge + (noise(l * 6.0) - 0.5) * 0.7;        // a ragged, torn outline
 	float sunk = smoothstep(0.0, 0.45, l.y);                // the lower edge fades into the bowl
-	float a = smoothstep(0.4, 0.7, c.a) * mix(1.0, smoothstep(0.1, 0.24, e) * sunk, u_feather) * v_fragmentColor.a;
+	float a = smoothstep(0.75, 0.95, c.a) * mix(1.0, smoothstep(0.1, 0.24, e) * sunk, u_feather) * v_fragmentColor.a;
 	vec3 rgb = c.rgb / max(c.a, 0.01);
 	float g = dot(rgb, vec3(0.3, 0.59, 0.11));
 	vec3 col = mix(rgb, vec3(g), 0.7);   // desaturated
