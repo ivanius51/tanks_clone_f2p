@@ -81,7 +81,8 @@ def side_key(tileset):
 
 
 FOREST_GAIN = {"city": 1.0, "field": 0.72}  # brightness of the lower layer of the forest per tileset (the green side view melts into a green ground: darker, the trunks and gaps show)
-CLEARING_AT = 0.52  # share of the noise above which a glade opens (higher: fewer glades)
+TRAIL_WIDTH = 0.025  # half width of a trail in noise units
+CLEARING_AT = 0.5  # share of the noise above which a glade opens (higher: fewer glades)
 FOREST_UNDER = {"city": 0.45, "field": 0.5}
 BRANCH_LIFT = {"city": 3.0, "field": 3.0}
 FOREST_SHADE = {"city": 0.6, "field": 0.75}  # how dark the floor under the crowns gets (default 0.45)
@@ -99,6 +100,10 @@ def forest_slot(o, tileset):
     field = ndi.zoom(hrng.rand(5, 5), n / 5, order=3, mode="grid-wrap")[:n, :n]
     field = (field - field.min()) / (field.max() - field.min())
     hole = np.clip((field - CLEARING_AT) / 0.06, 0, 1)  # glades: smooth patches without trees, the lawn shows through
+    trail_field = ndi.zoom(np.random.RandomState(23).rand(7, 7), n / 7, order=3, mode="grid-wrap")[:n, :n]
+    trail_field = (trail_field - trail_field.min()) / (trail_field.max() - trail_field.min())
+    for centre in (0.38, 0.62):  # two sets of winding lines where the noise crosses a level: trails of bare ground between the trees
+        hole = np.maximum(hole, 1 - np.clip((np.abs(trail_field - centre) - TRAIL_WIDTH) / 0.02, 0, 1))
     ta = ta * (1 - hole)
     trees = Image.fromarray(np.dstack([t, ta * 255]).astype(np.uint8), "RGBA").resize((SLOT, SLOT), Image.LANCZOS)
     a = np.asarray(trees)[..., 3].astype(np.float32) / 255
