@@ -77,10 +77,11 @@ def ground_background(tileset, cells, size):
 
 def side_key(tileset):
     """(low, span) of the black key of the side view: the winter trees are so dark that the usual key leaves only their snow."""
-    return (14, 22) if SOURCE[tileset] == "snow" else (35, 45)
+    return (14, 22) if SOURCE[tileset] in ("snow", "field") else (35, 45)
 
 
 FOREST_GAIN = {"city": 1.0, "field": 0.72}  # brightness of the lower layer of the forest per tileset (the green side view melts into a green ground: darker, the trunks and gaps show)
+BRANCH_LIFT = {"city": 3.0, "field": 3.0}
 FOREST_SHADE = {"city": 0.6, "field": 0.75}  # how dark the floor under the crowns gets (default 0.45)
 
 
@@ -97,6 +98,9 @@ def forest_slot(o, tileset):
     shadow = np.asarray(Image.fromarray((shadow * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(SLOT / 60)), dtype=np.float32) / 255
     rgb = np.asarray(trees)[..., :3].astype(np.float32)
     rgb = np.clip(rgb * FOREST_GAIN.get(tileset, 1.0), 0, 255)  # the side view is dark: on a grey ground it reads as black blots
+    if tileset in BRANCH_LIFT:  # dark branches and trunks under the crowns: lifted to a light bark so they read on a dark floor
+        dark = np.clip(1 - rgb.max(axis=2) / 90.0, 0, 1)[..., None]
+        rgb = rgb * (1 - dark) + np.maximum(rgb * BRANCH_LIFT[tileset], np.array([118, 100, 78], dtype=np.float32)) * dark
     shade = shadow * FOREST_SHADE.get(tileset, 0.45) * (1 - a)       # transparent layer: the tileset's own ground shows through, shaded below the crowns
     total = a + shade
     color = rgb * (a / np.maximum(total, 1e-4))[..., None]
