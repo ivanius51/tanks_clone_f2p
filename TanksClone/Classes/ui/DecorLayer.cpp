@@ -96,6 +96,11 @@ void DecorLayer::Build(const model::DecorSettings& InSettings, const TArray<mode
 		const float SpriteHeight = Sprite->getContentSize().height * Scale;
 		const std::uint8_t* const ShadowColor = Item.bShadowColor ? Item.ShadowColor : Ground.ShadowColor;
 		cocos2d::Vec2 FootPosition = Position;
+		if (!bBig)
+		{
+			// a small object's shadow stands on its lowest pixel row too (not on its centre: that lifted the shadow under the sprite and the object floated)
+			FootPosition.y = Position.y - SpriteHeight * (bStanding ? StandingAnchorY : 0.5f);
+		}
 		if (bBig)
 		{
 			// bottom centre of the visible pixels (the frames are cropped to them) is the pivot; the visual centre stays where it was
@@ -211,7 +216,9 @@ void DecorLayer::Build(const model::DecorSettings& InSettings, const TArray<mode
 		}
 		else if (!bDecal && !bBig && Ground.SmallDarken > 0.0f)
 		{
-			Silhouette(false, 1.12f, 1.12f, 0.0f, -1.0f, Ground.SmallDarken, 2, 0.08f);
+			// a flat soft contact shadow squashed on the ground under the object, plus the faint halo
+			Silhouette(false, 1.1f, 0.35f, 0.0f, -0.5f, std::min(1.0f, Ground.SmallDarken * 2.2f), 2, 0.06f);
+			Silhouette(false, 1.12f, 1.12f, 0.0f, -1.0f, Ground.SmallDarken * 0.6f, 2, 0.08f);
 		}
 		if (bDecal)
 		{
