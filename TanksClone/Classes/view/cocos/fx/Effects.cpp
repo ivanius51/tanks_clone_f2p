@@ -1,6 +1,8 @@
 #include "view/cocos/fx/Effects.h"
 
 #include <algorithm>
+#include <cmath>
+#include <vector>
 #include <string>
 
 #include "core/ConfigReader.h"
@@ -108,17 +110,78 @@ namespace effects
 				cocos2d::RemoveSelf::create(), nullptr));
 		}
 
+		constexpr int ScorchTextureSize = 128;
+		constexpr int ScorchVariants = 4;
+		constexpr float TwoPi = 6.28318530718f;
+
+		float SmoothStep(const float InFrom, const float InTo, const float InValue)
+		{
+			const float T = std::clamp((InValue - InFrom) / (InTo - InFrom), 0.0f, 1.0f);
+			return T * T * (3.0f - 2.0f * T);
+		}
+
+		/** A scorch mark: a dark, irregular round blot, solid in the middle and fading out to nothing before its rim (no square edge). */
+		cocos2d::Texture2D* MakeScorchTexture(const int InVariant)
+		{
+			const std::string Key = "scorch_mark_" + std::to_string(InVariant);
+			cocos2d::TextureCache* const Cache = cocos2d::Director::getInstance()->getTextureCache();
+			if (cocos2d::Texture2D* const Cached = Cache->getTextureForKey(Key))
+			{
+				return Cached;
+			}
+			const float PhaseA = static_cast<float>(InVariant) * 1.7f + 0.3f;
+			const float PhaseB = static_cast<float>(InVariant) * 2.9f + 1.1f;
+			const float PhaseC = static_cast<float>(InVariant) * 4.3f + 2.2f;
+			std::vector<unsigned char> Pixels(static_cast<size_t>(ScorchTextureSize) * ScorchTextureSize * 4, 0);
+			for (int Y = 0; Y < ScorchTextureSize; ++Y)
+			{
+				for (int X = 0; X < ScorchTextureSize; ++X)
+				{
+					const float Dx = (static_cast<float>(X) + 0.5f) / ScorchTextureSize * 2.0f - 1.0f;
+					const float Dy = (static_cast<float>(Y) + 0.5f) / ScorchTextureSize * 2.0f - 1.0f;
+					const float Angle = std::atan2(Dy, Dx);
+					// The rim wobbles with the angle so the blot is lumpy, never a circle.
+					const float Rim = 0.74f + 0.11f * std::sin(2.0f * Angle + PhaseA) + 0.08f * std::sin(3.0f * Angle + PhaseB) + 0.05f * std::sin(5.0f * Angle + PhaseC);
+					const float T = std::sqrt(Dx * Dx + Dy * Dy) / Rim;
+					const float Fall = 1.0f - SmoothStep(0.0f, 1.0f, T);
+					const float Alpha = Fall * Fall * 0.85f;
+					unsigned char* const Pixel = &Pixels[(static_cast<size_t>(Y) * ScorchTextureSize + X) * 4];
+					Pixel[0] = 18;
+					Pixel[1] = 14;
+					Pixel[2] = 11;
+					Pixel[3] = static_cast<unsigned char>(Alpha * 255.0f);
+				}
+			}
+			auto* const Image = new cocos2d::Image();
+			Image->initWithRawData(Pixels.data(), static_cast<ssize_t>(Pixels.size()), ScorchTextureSize, ScorchTextureSize, 8);
+			cocos2d::Texture2D* const Texture = Cache->addImage(Image, Key);
+			Image->release();
+			return Texture;
+		}
+
 		/** "decal": a mark left on the ground (random turn), fading out over its seconds. */
 		void PlayDecal(const model::IConfigNode& InNode, cocos2d::Node& InParent, const cocos2d::Vec2& InPosition, const float InDelay)
 		{
-			cocos2d::SpriteFrame* const Frame = view::cocos::FindFrame(InNode.GetValueOr("frame", std::string()));
-			if (!Frame || view::cocos::IsPlaceholder(Frame))
+			// "scorch" is drawn here: one soft round blot per mark, "diameter_tiles" across.
+			const std::string FrameName = InNode.GetValueOr("frame", std::string());
+			cocos2d::Sprite* Mark = nullptr;
+			if (FrameName == "scorch")
 			{
-				return;
+				Mark = cocos2d::Sprite::createWithTexture(MakeScorchTexture(cocos2d::RandomHelper::random_int(0, ScorchVariants - 1)));
+				Mark->setBlendFunc(cocos2d::BlendFunc::ALPHA_NON_PREMULTIPLIED);
+				Mark->setScale(InNode.GetValueOr("diameter_tiles", 1.3f) * TileSize / ScorchTextureSize);
 			}
-			auto* const Mark = cocos2d::Sprite::createWithSpriteFrame(Frame);
+			else
+			{
+				cocos2d::SpriteFrame* const Frame = view::cocos::FindFrame(FrameName);
+				if (!Frame || view::cocos::IsPlaceholder(Frame))
+				{
+					return;
+				}
+				Mark = cocos2d::Sprite::createWithSpriteFrame(Frame);
+				Mark->setScale(InNode.GetValueOr("scale", 1.0f));
+			}
 			Mark->setPosition(InPosition);
-			Mark->setScale(InNode.GetValueOr("scale", 1.0f));
 			Mark->setRotation(cocos2d::RandomHelper::random_real(0.0f, 360.0f));
 			const int Opacity = InNode.GetValueOr("opacity", 200);
 			Mark->setOpacity(0);

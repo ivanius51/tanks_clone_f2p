@@ -23,7 +23,7 @@ namespace
 	constexpr float StreakSeconds = 0.045f;
 	/** A long stutter must not drop a wall of snow at once. */
 	constexpr float MaxStep = 0.1f;
-	constexpr unsigned PuffSegments = 10;
+	constexpr unsigned PuffSegments = 24;
 
 	ParticleLayer* GCurrent = nullptr;
 
@@ -174,8 +174,10 @@ void ParticleLayer::Redraw()
 			break;
 		}
 		case model::EParticleShape::Puff:
-			Node.drawSolidCircle(At, Size, Item.Angle, PuffSegments, cocos2d::Color4F(Color.r, Color.g, Color.b, Color.a * 0.5f));
-			Node.drawSolidCircle(At, Size * 0.6f, Item.Angle, PuffSegments, cocos2d::Color4F(Color.r, Color.g, Color.b, Color.a * 0.5f));
+			// nested discs of growing strength: a soft falloff, no hard rim
+			Node.drawSolidCircle(At, Size, Item.Angle, PuffSegments, cocos2d::Color4F(Color.r, Color.g, Color.b, Color.a * 0.22f));
+			Node.drawSolidCircle(At, Size * 0.75f, Item.Angle, PuffSegments, cocos2d::Color4F(Color.r, Color.g, Color.b, Color.a * 0.22f));
+			Node.drawSolidCircle(At, Size * 0.5f, Item.Angle, PuffSegments, cocos2d::Color4F(Color.r, Color.g, Color.b, Color.a * 0.22f));
 			break;
 		case model::EParticleShape::Dot:
 			Node.drawDot(At, Size, Color);
