@@ -10,6 +10,7 @@ namespace
 	constexpr float PlaceJitter = 0.3f;
 	constexpr int MaxCompanions = 4;
 	constexpr float LeanDegrees = 9.0f;
+	constexpr float MaxTurnDegrees = 50.0f; // a lying object never turns more than this to either side: nothing lies upside down or fully sideways
 	constexpr float ScaleSpread = 0.18f;
 
 	/** A small deterministic generator (SplitMix32): the same seed gives the same decor on every platform. */
@@ -76,7 +77,7 @@ namespace
 		// Big objects have their light and shadow painted in: they are neither turned nor mirrored.
 		const bool bFixed = Def.Group == DecorGroup::Big;
 		Sprite.bFlip = !bFixed && (InRandom.Next() & 1u) != 0;
-		Sprite.Rotation = bFixed ? 0.0f : (Def.bUpright ? InRandom.Range(-LeanDegrees, LeanDegrees) : InRandom.Range(0.0f, 360.0f));
+		Sprite.Rotation = bFixed ? 0.0f : (Def.bUpright ? InRandom.Range(-LeanDegrees, LeanDegrees) : InRandom.Range(-MaxTurnDegrees, MaxTurnDegrees));
 		Sprite.Scale = 1.0f + InRandom.Range(-ScaleSpread, ScaleSpread);
 		return Sprite;
 	}

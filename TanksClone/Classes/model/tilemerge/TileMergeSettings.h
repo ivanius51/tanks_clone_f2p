@@ -188,6 +188,7 @@ public:
 		float PatchTiles = 9.0f;   // size of a patch, in tiles
 		float Sharp = 0.1f;        // softness of the border between two grounds
 		float Detail = 0.5f;       // how much the brightness of the pictures shapes the border (ragged, natural)
+		float Bump = 0.0f;         // relief: the brightness of the ground is read as height and lit from the sun side (0 = flat)
 		float Coverage[3]{ 0.3f, 0.15f, 0.0f }; // share of the map that picture 2, 3 and 4 take
 		bool IsEnabled() const { return !Texture.empty() && Count >= 2; }
 	};
