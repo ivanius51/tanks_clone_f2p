@@ -109,7 +109,7 @@ FINE_ROADS = ("field", "city")  # detail that is already small enough in the sou
 DARK_ROADS = ("city",)  # asphalt needs no toning down
 
 
-WATER_LOOK = {"city": ((0.92, 1.1, 1.22), 1.5), "dirt": ((1.0, 1.5, 1.8), 1.8)}  # colour gain, ripple contrast: grey water would read as asphalt
+WATER_LOOK = {"city": ((0.95, 1.05, 1.0), 0.8), "dirt": ((1.0, 1.5, 1.8), 1.8)}  # colour gain, ripple contrast: grey water would read as asphalt
 
 
 MUD_LOOK = {"dirt": (0.72, 1.4)}  # (gain, detail contrast): the mud must read darker and wetter than the dry soil around it
