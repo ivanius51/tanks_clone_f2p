@@ -142,7 +142,7 @@
 		</dict>
 		<key>dirt/decor_small00</key>
 		<dict>
-			<key>frame</key><string>{{1788,657},{48,45}}</string>
+			<key>frame</key><string>{{1787,657},{48,45}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{48,45}}</string>
@@ -166,7 +166,7 @@
 		</dict>
 		<key>dirt/decor_small03</key>
 		<dict>
-			<key>frame</key><string>{{1736,657},{48,46}}</string>
+			<key>frame</key><string>{{1735,657},{48,46}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{48,46}}</string>
@@ -190,7 +190,7 @@
 		</dict>
 		<key>dirt/decor_small06</key>
 		<dict>
-			<key>frame</key><string>{{1632,657},{48,47}}</string>
+			<key>frame</key><string>{{1631,657},{48,47}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{48,47}}</string>
@@ -222,15 +222,15 @@
 		</dict>
 		<key>dirt/decor_small16</key>
 		<dict>
-			<key>frame</key><string>{{1534,657},{48,48}}</string>
+			<key>frame</key><string>{{1534,657},{47,48}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{48,48}}</string>
-			<key>sourceSize</key><string>{48,48}</string>
+			<key>sourceColorRect</key><string>{{0,0},{47,48}}</string>
+			<key>sourceSize</key><string>{47,48}</string>
 		</dict>
 		<key>dirt/decor_small17</key>
 		<dict>
-			<key>frame</key><string>{{1586,657},{42,48}}</string>
+			<key>frame</key><string>{{1585,657},{42,48}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{42,48}}</string>
@@ -238,7 +238,7 @@
 		</dict>
 		<key>dirt/decor_small18</key>
 		<dict>
-			<key>frame</key><string>{{1684,657},{48,47}}</string>
+			<key>frame</key><string>{{1683,657},{48,47}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{48,47}}</string>
