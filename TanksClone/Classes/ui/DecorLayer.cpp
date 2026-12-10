@@ -218,11 +218,48 @@ void DecorLayer::Build(const model::DecorSettings& InSettings, const TArray<mode
 		else if (!bDecal && !bBig && Ground.SmallDarken > 0.0f)
 		{
 			// a flat soft contact shadow squashed on the ground under the object, plus the faint halo
-			if (!bStanding && InShadowOpacity > 0.0f)
+			if (!bStanding && InShadowOpacity > 0.0f && Sprite->getContentSize().width > 0.0f)
 			{
-				// stones and sticks lie on the ground: their own silhouette is thrown a little way along the light, so a clear shadow edge shows beside them and they stop floating
-				const float Reach = Item.SizeTiles * Placed.Scale * 0.3f;
-				Silhouette(false, 1.0f, 1.0f, 0.0f, InShadowPerTile.y * Reach, std::min(1.0f, InShadowOpacity * 0.9f), 3, 0.05f, InShadowPerTile.x * Reach, -Placed.Rotation); // turned with the sprite: a stick shadow must lie under the stick
+				// A lying object (stone, stick, bone) casts the shadow of its own silhouette by the same rules as a big one: turned to the sun and stretched
+				// along the shadow direction from its back, only here the silhouette is the turned sprite itself, so a stick's shadow follows the stick.
+				float TurnDeg = 0.0f;
+				float AxisDeg = 0.0f;
+				float Length = 1.0f;
+				const cocos2d::Vec2 Baked(InBakedFall.x, InBakedFall.y);
+				const cocos2d::Vec2 Sun(InSunFall.x, InSunFall.y);
+				if (Baked.getLength() > 0.0001f && Sun.getLength() > 0.0001f)
+				{
+					AxisDeg = CC_RADIANS_TO_DEGREES(std::atan2(Baked.y, Baked.x));
+					TurnDeg = CC_RADIANS_TO_DEGREES(std::atan2(Sun.y, Sun.x)) - AxisDeg;
+					Length = std::clamp(Sun.getLength() / Baked.getLength(), 0.6f, 3.0f);
+				}
+				const float HalfSize = std::max(Sprite->getContentSize().width, Sprite->getContentSize().height) * Scale * 0.5f;
+				const float Reach = 1.0f + 0.45f * std::min(Length, 2.0f); // a low object: its shadow is a little longer than itself, not a long streak
+				cocos2d::Node* const Ground2D = cocos2d::Node::create();
+				Ground2D->setPosition(Position);
+				cocos2d::Node* const Turn = cocos2d::Node::create();
+				Turn->setRotation(-TurnDeg);
+				Ground2D->addChild(Turn);
+				cocos2d::Node* const Stretch = cocos2d::Node::create();
+				const cocos2d::Vec2 Axis(std::cos(CC_DEGREES_TO_RADIANS(AxisDeg)), std::sin(CC_DEGREES_TO_RADIANS(AxisDeg)));
+				Stretch->setRotation(-AxisDeg);
+				Stretch->setScaleX(Reach);
+				Stretch->setPosition(-Axis * HalfSize);
+				Turn->addChild(Stretch);
+				for (int Layer = 0; Layer < 2; ++Layer)
+				{
+					if (cocos2d::Sprite* const Copy = cocos2d::Sprite::createWithSpriteFrameName(Item.Frame))
+					{
+						Copy->setColor(cocos2d::Color3B(ShadowColor[0], ShadowColor[1], ShadowColor[2]));
+						Copy->setOpacity(static_cast<GLubyte>(std::clamp(255.0f * InShadowOpacity * (Layer == 0 ? 0.55f : 0.3f), 0.0f, 255.0f)));
+						Copy->setAnchorPoint(cocos2d::Vec2(0.5f, 0.5f));
+						Copy->setScale((Placed.bFlip ? -Scale : Scale) * (1.0f + 0.06f * static_cast<float>(Layer)), Scale * (1.0f + 0.06f * static_cast<float>(Layer)));
+						Copy->setRotation(Placed.Rotation + TurnDeg + AxisDeg);
+						Copy->setPosition(HalfSize, -1.0f);
+						Stretch->addChild(Copy);
+					}
+				}
+				addChild(Ground2D, ShadowZ);
 			}
 			Silhouette(false, 1.1f, bStanding ? 0.35f : 1.0f, 0.0f, bStanding ? -0.5f : -1.0f, std::min(1.0f, Ground.SmallDarken * (bStanding ? 2.2f : 1.0f)), 2, 0.06f, 0.0f, bStanding ? 0.0f : -Placed.Rotation);
 			Silhouette(false, 1.12f, 1.12f, 0.0f, -1.0f, Ground.SmallDarken * 0.6f, 2, 0.08f);
