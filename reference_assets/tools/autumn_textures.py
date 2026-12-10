@@ -80,7 +80,8 @@ def side_key(tileset):
     return (14, 22) if SOURCE[tileset] == "snow" else (35, 45)
 
 
-FOREST_GAIN = {"city": 1.5}  # brighter lower layer of the forest per tileset
+FOREST_GAIN = {"city": 1.0, "field": 0.72}  # brightness of the lower layer of the forest per tileset (the green side view melts into a green ground: darker, the trunks and gaps show)
+FOREST_SHADE = {"city": 0.6, "field": 0.75}  # how dark the floor under the crowns gets (default 0.45)
 
 
 def forest_slot(o, tileset):
@@ -96,7 +97,7 @@ def forest_slot(o, tileset):
     shadow = np.asarray(Image.fromarray((shadow * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(SLOT / 60)), dtype=np.float32) / 255
     rgb = np.asarray(trees)[..., :3].astype(np.float32)
     rgb = np.clip(rgb * FOREST_GAIN.get(tileset, 1.0), 0, 255)  # the side view is dark: on a grey ground it reads as black blots
-    shade = shadow * 0.45 * (1 - a)       # transparent layer: the tileset's own ground shows through, shaded below the crowns
+    shade = shadow * FOREST_SHADE.get(tileset, 0.45) * (1 - a)       # transparent layer: the tileset's own ground shows through, shaded below the crowns
     total = a + shade
     color = rgb * (a / np.maximum(total, 1e-4))[..., None]
     out = np.dstack([color, total * 255])
