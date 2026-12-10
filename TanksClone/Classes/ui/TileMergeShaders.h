@@ -333,7 +333,7 @@ void main()
 		vec3 ground = vec3(0.0);
 		float groundAlpha = 0.0;
 		// two scales of noise move the border itself: a wide swell (it differs from pool to pool, by the seed) and a short ragged edge
-		float rag = ((swell(tile * 0.9 + u_seedOffset) - 0.5) * 0.38 + (swell(tile * 3.3 + vec2(17.0, 3.0)) - 0.5) * 0.2) * u_shore0.y;
+		float rag = ((swell(tile * 0.9 + u_seedOffset) - 0.5) * 0.38 + (swell(tile * 3.3 + vec2(17.0, 3.0)) - 0.5) * 0.2 + (swell(tile * 1.7 + vec2(5.0, 41.0)) - 0.5) * 0.34) * u_shore0.y;
 		float rimArg = share.x + share.y + share.z + floorShare.y + ((broad - 0.5) * 0.3 + (fine - 0.5) * 0.12) * u_shore0.y + rag;
 		if (total > 0.0)
 		{
@@ -530,7 +530,7 @@ void main()
 	}
 	if (leafy)
 	{
-		float ragged = (isFloor(material) ? floorShare.y : smoothCover) + (noise(tile * 3.0) - 0.5) * 0.35 + (noise(tile * 9.0) - 0.5) * 0.2;
+		float ragged = (isFloor(material) ? floorShare.y : smoothCover) + (noise(tile * 3.0) - 0.5) * 0.35 + (noise(tile * 9.0) - 0.5) * 0.2 + (noise(tile * 1.6 + vec2(7.0, 19.0)) - 0.5) * 0.45;
 #ifdef CANOPY
 		alpha = smoothstep(0.08, 0.42, ragged);
 #else
