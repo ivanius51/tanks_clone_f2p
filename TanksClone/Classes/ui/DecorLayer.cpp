@@ -140,13 +140,13 @@ void DecorLayer::Build(const model::DecorSettings& InSettings, const TArray<mode
 			constexpr float PadBottom = 0.25f; // must match shadow_project.py: the base row of the sprite sits this share of its height above the bottom of the frame
 			constexpr float PadTop = 0.10f;
 			Projected->setColor(cocos2d::Color3B(ShadowColor[0], ShadowColor[1], ShadowColor[2]));
-			Projected->setOpacity(static_cast<GLubyte>(std::clamp(215.0f * Item.CastScale, 0.0f, 255.0f)));
+			Projected->setOpacity(static_cast<GLubyte>(std::clamp(160.0f * Item.CastScale, 0.0f, 255.0f)));
 			Projected->setAnchorPoint(cocos2d::Vec2(0.5f, PadBottom / (1.0f + PadTop + PadBottom)));
 			const float ProjectedSquash = Placed.Squash; // the frame already carries the camera tilt: another squash would bend the shadow off the wall shadow direction
 			// the ground squash goes on a parent so that the turn happens on the ground plane, before the squash
 			cocos2d::Node* const Ground2D = cocos2d::Node::create();
 			Ground2D->setScaleY(ProjectedSquash);
-			Ground2D->setPosition(FootPosition);
+			Ground2D->setPosition(FootPosition.x, FootPosition.y + SpriteHeight * 0.03f); // tucked a little under the object
 			// on the ground plane (before the squash) the shadow is stretched only along its own direction, and the whole frame turned to the sun
 			const cocos2d::Vec2 Baked(InBakedFall.x, InBakedFall.y / ProjectedSquash);
 			const cocos2d::Vec2 Sun(InSunFall.x, InSunFall.y / ProjectedSquash);
@@ -204,16 +204,16 @@ void DecorLayer::Build(const model::DecorSettings& InSettings, const TArray<mode
 		}
 		if (!bDecal && (bBig || !bStanding))
 		{
-			// Ambient occlusion: a soft dark ring of ground around the foot, wider than the object, so it sits in the ground instead of on it.
-			if (cocos2d::Sprite* const Ring = cocos2d::Sprite::createWithTexture(GetSoftEllipse()))
+			// Contact shadow: a small, almost black oval right under the object, pushed a little under its base, so it sits in the ground.
+			if (cocos2d::Sprite* const Oval = cocos2d::Sprite::createWithTexture(GetSoftEllipse()))
 			{
-				const float RingWidth = Sprite->getContentSize().width * Scale * (bBig ? 1.8f : 1.9f);
-				const float RingHeight = RingWidth * 0.2f * Placed.Squash * (bBig ? Ground.Squash : 1.0f); // low: it must not show above the object, the light comes from behind on the left
-				Ring->setColor(cocos2d::Color3B(ShadowColor[0], ShadowColor[1], ShadowColor[2]));
-				Ring->setOpacity(static_cast<GLubyte>(bBig ? 110 : 110));
-				Ring->setScale(RingWidth / 64.0f, RingHeight * 1.6f / 64.0f);
-				Ring->setPosition(FootPosition.x + RingWidth * 0.04f, FootPosition.y + (bBig ? 0.0f : SpriteHeight * 0.5f) - RingHeight * 0.25f);
-				addChild(Ring, ShadowZ - 1);
+				const float OvalWidth = Sprite->getContentSize().width * Scale * (bBig ? 0.62f : 0.8f);
+				const float OvalHeight = OvalWidth * 0.22f * Placed.Squash;
+				Oval->setColor(cocos2d::Color3B(ShadowColor[0] / 2, ShadowColor[1] / 2, ShadowColor[2] / 2));
+				Oval->setOpacity(static_cast<GLubyte>(bBig ? 215 : 150));
+				Oval->setScale(OvalWidth / 64.0f, OvalHeight / 64.0f);
+				Oval->setPosition(FootPosition.x, FootPosition.y + (bBig ? 0.0f : SpriteHeight * 0.5f) + OvalHeight * 0.25f);
+				addChild(Oval, ShadowZ);
 			}
 		}
 		if (!Projected && !bDecal && bBig && Item.Bed > 0.0f)
@@ -300,16 +300,6 @@ void DecorLayer::Build(const model::DecorSettings& InSettings, const TArray<mode
 			Sprite->setScale(Placed.bFlip ? -Scale : Scale, Scale * Ground.Squash * Placed.Squash);
 			Sprite->setPosition(FootPosition.x, FootPosition.y - SpriteHeight * 0.03f); // sunk a little into the ground
 			addChild(Sprite, -static_cast<int>(Y) * 2);
-			// sunk into the ground: a soft dark lip over the lowest edge of the sprite
-			if (cocos2d::Sprite* const Lip = cocos2d::Sprite::createWithTexture(GetSoftEllipse()))
-			{
-				const float LipWidth = Sprite->getContentSize().width * Scale * 0.95f;
-				Lip->setColor(cocos2d::Color3B(ShadowColor[0], ShadowColor[1], ShadowColor[2]));
-				Lip->setOpacity(45);
-				Lip->setScale(LipWidth / 64.0f, LipWidth * 0.2f / 64.0f);
-				Lip->setPosition(FootPosition.x, FootPosition.y + LipWidth * 0.02f);
-				addChild(Lip, -static_cast<int>(Y) * 2 + 1);
-			}
 			continue;
 		}
 		Sprite->setAnchorPoint(Anchor);
