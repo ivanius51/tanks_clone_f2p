@@ -37,7 +37,8 @@ CITY_ELSEWHERE_SMALL = (14, 15, 16)
 CITY_ELSEWHERE_BIG = (6, 7)
 # seasonal big objects: (size, weight, upright) by tileset and cut index; everything not listed is a rock or a pile (free turning)
 BIG_UPRIGHT = {"dirt": (4, 5, 6, 7, 8), "field": (4, 5, 6, 7, 8), "desert": (4, 5, 6, 7, 8), "snow": (4, 5, 6, 7), "city": (4, 5)}
-BIG_SIZE = 1.4
+BIG_SCALE = 0.67  # big objects were about 2.4 tanks wide on the map; a tank is 0.75 tile
+BIG_SIZE = 1.4 * BIG_SCALE
 SMALL_SCALE = 0.45  # sizes in the tables are for the tile-baked look; the world sprites are drawn larger
 
 
@@ -94,6 +95,7 @@ def entry(frame, group, size, weight, upright, tinted, under=None, **extra):
     result = {"frame": frame, "group": group, "size": round(size, 2), "weight": weight, "upright": upright, "tinted": tinted}
     if under:
         result["under"] = under
+        result["lift"] = 0.14  # a flower head stands up on its stalk instead of lying on the leaves
     if group == "big" and frame in NAME_BY_FRAME:
         result["name"] = NAME_BY_FRAME[frame]
         extra = dict(extra, **load_overrides().get(NAME_BY_FRAME[frame], {}))
@@ -106,7 +108,7 @@ def build(tileset):
     for (src, index), (size, weight) in OUTDOOR_SMALL.items():
         items.append(entry("c_%s_small%02d" % (src, index), "ground", size * SMALL_SCALE, weight, False, True))
     for (src, index), (size, weight) in OUTDOOR_BIG.items():
-        items.append(entry("c_%s_big%02d" % (src, index), "big", size, weight, False, True, prep="%s/decor_bare" % tileset, **grounding_extra(src, index, True)))
+        items.append(entry("c_%s_big%02d" % (src, index), "big", size * BIG_SCALE, weight, False, True, prep="%s/decor_bare" % tileset, **grounding_extra(src, index, True)))
     for index, size in CITY_SMALL.items():
         if tileset == "city" or index in CITY_ELSEWHERE_SMALL:
             items.append(entry("c_city_small%02d" % index, "ground", size * SMALL_SCALE, 3 if tileset == "city" else 1, False, True))

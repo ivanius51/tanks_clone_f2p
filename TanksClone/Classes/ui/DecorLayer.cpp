@@ -39,10 +39,10 @@ namespace
 	constexpr float ObjectHeightShare = 0.3f; // object height in tiles, as a share of its width
 }
 
-DecorLayer* DecorLayer::Create(const model::DecorSettings& InSettings, const TArray<model::DecorSprite>& InSprites, const int InRows, const cocos2d::Vec2& InShadowPerTile, const float InShadowOpacity)
+DecorLayer* DecorLayer::Create(const model::DecorSettings& InSettings, const TArray<model::DecorSprite>& InSprites, const int InRows, const cocos2d::Vec2& InShadowPerTile, const float InShadowOpacity, const float InSunTurnDeg, const float InSunLength)
 {
 	DecorLayer* const Layer = new DecorLayer();
-	Layer->Build(InSettings, InSprites, InRows, InShadowPerTile, InShadowOpacity);
+	Layer->Build(InSettings, InSprites, InRows, InShadowPerTile, InShadowOpacity, InSunTurnDeg, InSunLength);
 	if (Layer->getChildrenCount() == 0)
 	{
 		delete Layer;
@@ -52,7 +52,7 @@ DecorLayer* DecorLayer::Create(const model::DecorSettings& InSettings, const TAr
 	return Layer;
 }
 
-void DecorLayer::Build(const model::DecorSettings& InSettings, const TArray<model::DecorSprite>& InSprites, const int InRows, const cocos2d::Vec2& InShadowPerTile, const float InShadowOpacity)
+void DecorLayer::Build(const model::DecorSettings& InSettings, const TArray<model::DecorSprite>& InSprites, const int InRows, const cocos2d::Vec2& InShadowPerTile, const float InShadowOpacity, const float InSunTurnDeg, const float InSunLength)
 {
 	init();
 	const TArray<model::DecorItemDef>& Items = InSettings.GetItems();
@@ -69,7 +69,7 @@ void DecorLayer::Build(const model::DecorSettings& InSettings, const TArray<mode
 		const bool bStanding = Item.bUpright;
 		const float Y = (static_cast<float>(InRows) - Placed.Row) * TileSize;
 		const cocos2d::Vec2 Anchor(0.5f, bStanding ? StandingAnchorY : 0.5f);
-		const cocos2d::Vec2 Position(Placed.Column * TileSize, Y);
+		const cocos2d::Vec2 Position(Placed.Column * TileSize, Y + Item.Lift * TileSize);
 		if (Item.bTinted)
 		{
 			Sprite->setColor(cocos2d::Color3B(Tint[0], Tint[1], Tint[2]));
@@ -82,7 +82,7 @@ void DecorLayer::Build(const model::DecorSettings& InSettings, const TArray<mode
 				const float BaseScale = Item.SizeTiles * Placed.Scale * 2.6f * TileSize / Base->getContentSize().width;
 				Base->setAnchorPoint(cocos2d::Vec2(0.5f, StandingAnchorY));
 				Base->setScale(Placed.bFlip ? -BaseScale : BaseScale, BaseScale);
-				Base->setPosition(Position);
+				Base->setPosition(Position.x, Position.y - Item.Lift * TileSize); // the leaves stay on the ground, the head stands up
 				addChild(Base, -static_cast<int>(Y) * 2 - 1);
 			}
 		}
@@ -133,9 +133,15 @@ void DecorLayer::Build(const model::DecorSettings& InSettings, const TArray<mode
 			Projected->setColor(cocos2d::Color3B(ShadowColor[0], ShadowColor[1], ShadowColor[2]));
 			Projected->setOpacity(static_cast<GLubyte>(std::clamp(215.0f * Item.CastScale, 0.0f, 255.0f)));
 			Projected->setAnchorPoint(cocos2d::Vec2(0.5f, PadBottom / (1.0f + PadTop + PadBottom)));
-			Projected->setScale(Scale, Scale * Ground.Squash);
-			Projected->setPosition(FootPosition);
-			addChild(Projected, ShadowZ);
+			// the ground squash goes on a parent so that the turn happens on the ground plane, before the squash
+			cocos2d::Node* const Ground2D = cocos2d::Node::create();
+			Ground2D->setScaleY(Ground.Squash);
+			Ground2D->setPosition(FootPosition);
+			Projected->setScale(Scale * InSunLength);
+			Projected->setRotation(-InSunTurnDeg);
+			Projected->setPosition(cocos2d::Vec2::ZERO);
+			Ground2D->addChild(Projected);
+			addChild(Ground2D, ShadowZ);
 		}
 		else if (!bDecal && bBig)
 		{

@@ -43,6 +43,7 @@ struct DecorItemDef
 	std::uint8_t ShadowColor[3]{ 0, 0, 0 }; // own shadow colour when bShadowColor
 	bool bShadowColor = false;
 	bool bCompanion = false; // only stands next to other objects (flowers), never as the anchor of a group
+	float Lift = 0.0f;     // raises the head above its Under frame, in tiles: a flower stands up on its stalk
 	std::string Under;     // a frame drawn first at the same spot (the grass a flower head grows from)
 	bool bTinted = true;   // takes the tileset tint (the neutral sprites of the shared atlas)
 };

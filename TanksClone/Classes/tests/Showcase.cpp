@@ -662,8 +662,8 @@ namespace tests
 			return Scene;
 		}
 
-		// Every big object of a tileset (own and shared) through the real DecorLayer (grounding as in the game), on plain ground, with its frame name.
-		cocos2d::Scene* CreateGridSheet(const std::string& InTileset)
+		// Every big object of a tileset (own and shared) through the real DecorLayer (grounding as in the game), on plain ground, with its frame name; the sun turn and length move the baked shadows.
+		cocos2d::Scene* CreateGridSheet(const std::string& InTileset, const float InSunTurnDeg = 0.0f, const float InSunLength = 1.0f)
 		{
 			GDecorAtlases.Clear();
 			for (const char* const Name : { "field", "dirt", "desert", "snow", "city" })
@@ -718,7 +718,7 @@ namespace tests
 				++Count;
 			}
 			const int Rows = static_cast<int>(Canvas.height / TileSize);
-			if (cocos2d::Node* const Layer = view::cocos::DecorLayer::Create(Settings, Placed, Rows, cocos2d::Vec2(0.0f, 0.0f), 0.0f))
+			if (cocos2d::Node* const Layer = view::cocos::DecorLayer::Create(Settings, Placed, Rows, cocos2d::Vec2(0.0f, 0.0f), 0.0f, InSunTurnDeg, InSunLength))
 			{
 				Layer->setPositionY(Canvas.height - static_cast<float>(Rows) * TileSize);
 				Scene->addChild(Layer, 10);
@@ -1064,6 +1064,22 @@ namespace tests
 					AddSheet(Tileset, "big");
 				}
 				AddSheet("field", "all");
+				return;
+			}
+			if (InPart == "decor_sun")
+			{
+				for (const auto& [Turn, Length] : { std::pair{ 60.0f, 1.5f }, std::pair{ -70.0f, 0.8f } })
+				{
+					GShow.Shots.PushBack({ [Turn, Length]()
+						{
+							if (GShow.SizeWidth > 0)
+							{
+								SetVirtualFrame(GShow.SizeWidth, GShow.SizeHeight);
+							}
+							cocos2d::Director::getInstance()->replaceScene(CreateGridSheet("field", Turn, Length));
+						},
+						1.5f, cocos2d::StringUtils::format("sun_%d.png", static_cast<int>(Turn)), GShow.SizeWidth, GShow.SizeHeight });
+				}
 				return;
 			}
 			if (InPart == "decor_grid")

@@ -195,10 +195,6 @@ def save(sprite, name, folder_hd, folder_sd, long_side, soil=False, shadow=False
     cv2.imwrite(os.path.join(folder_hd, name + ".png"), hd)
     cv2.imwrite(os.path.join(folder_sd, name + ".png"), fit(sprite, long_side // 2))
     if shadow:
-        cv2.imwrite(os.path.join(folder_hd, name + "_sh.png"), shadow_of(hd))
-        cv2.imwrite(os.path.join(folder_sd, name + "_sh.png"), shadow_of(fit(sprite, long_side // 2)))
-        cv2.imwrite(os.path.join(folder_hd, name + "_sc.png"), contact_of(hd))
-        cv2.imwrite(os.path.join(folder_sd, name + "_sc.png"), contact_of(fit(sprite, long_side // 2)))
         if projection:
             # the 2.5D projected shadow (shadow_project.py), params from decor_shadow_params.json by frame key
             key, profile = projection
