@@ -193,6 +193,8 @@ namespace
 
 		TArray<unsigned char> Pixels;
 		Pixels.Resize(static_cast<size_t>(Width) * static_cast<size_t>(Height) * 4, 255);
+		TArray<float> Height2D;
+		Height2D.Resize(static_cast<size_t>(Width) * static_cast<size_t>(Height), 0.0f);
 		const float PatchScale = 1.0f / InSplat.PatchTiles;
 		for (int Y = 0; Y < Height; ++Y)
 		{
@@ -227,6 +229,25 @@ namespace
 				for (int Channel = 0; Channel < 3; ++Channel)
 				{
 					Out[Channel] = static_cast<unsigned char>(std::clamp(Color[Channel], 0.0f, 255.0f));
+				}
+				Height2D[static_cast<size_t>(Y) * static_cast<size_t>(Width) + static_cast<size_t>(X)] = Brightness;
+			}
+		}
+		if (InSplat.Bump > 0.0f)
+		{
+			// relief: the brightness of the ground is its height; a slope facing the sun (up-left on screen) is lit, the far side darkened
+			const auto HeightAt = [&](const int InX, const int InY) { return Height2D[static_cast<size_t>(std::clamp(InY, 0, Height - 1)) * static_cast<size_t>(Width) + static_cast<size_t>(std::clamp(InX, 0, Width - 1))]; };
+			for (int Y = 0; Y < Height; ++Y)
+			{
+				for (int X = 0; X < Width; ++X)
+				{
+					const float Lit = HeightAt(X + 1, Y + 1) - HeightAt(X - 1, Y - 1);
+					const float Gain = std::clamp(1.0f + Lit * InSplat.Bump * 2.5f, 0.6f, 1.5f);
+					unsigned char* const Out = &Pixels[(static_cast<size_t>(Y) * static_cast<size_t>(Width) + static_cast<size_t>(X)) * 4];
+					for (int Channel = 0; Channel < 3; ++Channel)
+					{
+						Out[Channel] = static_cast<unsigned char>(std::clamp(static_cast<float>(Out[Channel]) * Gain, 0.0f, 255.0f));
+					}
 				}
 			}
 		}

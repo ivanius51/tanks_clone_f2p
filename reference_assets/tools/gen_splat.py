@@ -18,6 +18,10 @@ SIZE = 512
 # tileset: [(source image in art_ref/ground, BGR-free RGB gain)] first = base
 STRIPS = {
     "city": [("city_concrete", (1.0, 1.0, 1.0)), ("city_ground", (1.05, 1.05, 1.08)), ("city_dirt", (1.7, 1.55, 1.35))],
+    "dirt": [("dirt_ground", (1.0, 1.0, 1.0)), ("dirt_ground", (1.45, 1.3, 1.15)), ("dirt_dirt", (1.5, 1.4, 1.3))],
+    "field": [("field_ground", (1.0, 1.0, 1.0)), ("field_ground", (1.18, 1.12, 0.8)), ("field_dirt", (1.35, 1.3, 1.25))],
+    "desert": [("desert_ground", (1.0, 1.0, 1.0)), ("desert_ground", (0.86, 0.82, 0.76)), ("desert_dirt", (1.1, 1.1, 1.1))],
+    "snow": [("snow_ground", (1.0, 1.0, 1.0)), ("snow_ground", (0.9, 0.94, 1.04)), ("snow_dirt", (1.25, 1.25, 1.25))],
 }
 
 

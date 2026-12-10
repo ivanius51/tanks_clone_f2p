@@ -13,7 +13,11 @@
 				"city": { "road_bump": 0.0, "ragged": 0.12, "soft": 0.02, "halo_width": 0.3, "halo": 0.45, "foam_color": [118, 120, 124] }
 			} },
 		"splat": { "tilesets": {
-			"city": { "texture": "textures/merge/splat_city.png", "count": 3, "texture_tiles": 4.0, "patch_tiles": 9.0, "sharp": 0.1, "detail": 0.6, "coverage": [0.3, 0.08] }
+			"city": { "texture": "textures/merge/splat_city.png", "count": 3, "texture_tiles": 4.0, "patch_tiles": 9.0, "sharp": 0.1, "detail": 0.6, "coverage": [0.3, 0.08], "bump": 1.0 },
+			"dirt": { "texture": "textures/merge/splat_dirt.png", "count": 3, "texture_tiles": 4.0, "patch_tiles": 9.0, "sharp": 0.1, "detail": 0.6, "coverage": [0.3, 0.1], "bump": 1.0 },
+			"field": { "texture": "textures/merge/splat_field.png", "count": 3, "texture_tiles": 4.0, "patch_tiles": 9.0, "sharp": 0.1, "detail": 0.5, "coverage": [0.3, 0.03], "bump": 1.0 },
+			"desert": { "texture": "textures/merge/splat_desert.png", "count": 3, "texture_tiles": 4.0, "patch_tiles": 9.0, "sharp": 0.1, "detail": 0.5, "coverage": [0.3, 0.05], "bump": 1.0 },
+			"snow": { "texture": "textures/merge/splat_snow.png", "count": 3, "texture_tiles": 4.0, "patch_tiles": 9.0, "sharp": 0.1, "detail": 0.5, "coverage": [0.3, 0.05], "bump": 1.0 }
 		} },
 		"ground_art": ["desert", "dirt", "field", "city", "snow"],
 		"pixel_art": { "floor_texture": "textures/merge/materials_forest_{tileset}_px.png", "canopy_texture": "textures/merge/canopy_{tileset}_px.png", "floor_texture_tiles": 4.0, "forest_texture_tiles": 13.0 },
