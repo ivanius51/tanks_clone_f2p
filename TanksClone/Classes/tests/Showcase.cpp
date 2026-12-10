@@ -662,8 +662,8 @@ namespace tests
 			return Scene;
 		}
 
-		// Every big object of a tileset (own and shared) through the real DecorLayer (grounding as in the game), on plain ground, with its frame name; the sun turn and length move the baked shadows.
-		cocos2d::Scene* CreateGridSheet(const std::string& InTileset, const float InSunTurnDeg = 0.0f, const float InSunLength = 1.0f)
+		// Every big object of a tileset (own and shared) through the real DecorLayer (grounding as in the game), on plain ground, with its frame name; the sun fall (against a baked 10,-10) moves the baked shadows.
+		cocos2d::Scene* CreateGridSheet(const std::string& InTileset, const cocos2d::Vec2& InSunFall = cocos2d::Vec2::ZERO)
 		{
 			GDecorAtlases.Clear();
 			for (const char* const Name : { "field", "dirt", "desert", "snow", "city" })
@@ -718,7 +718,7 @@ namespace tests
 				++Count;
 			}
 			const int Rows = static_cast<int>(Canvas.height / TileSize);
-			if (cocos2d::Node* const Layer = view::cocos::DecorLayer::Create(Settings, Placed, Rows, cocos2d::Vec2(0.0f, 0.0f), 0.0f, InSunTurnDeg, InSunLength))
+			if (cocos2d::Node* const Layer = view::cocos::DecorLayer::Create(Settings, Placed, Rows, cocos2d::Vec2(0.0f, 0.0f), 0.0f, cocos2d::Vec2(1.0f, -1.0f) * 10.0f, InSunFall))
 			{
 				Layer->setPositionY(Canvas.height - static_cast<float>(Rows) * TileSize);
 				Scene->addChild(Layer, 10);
@@ -924,9 +924,13 @@ namespace tests
 						{
 							GameContext::Get<DepthLook>().EditSettings().GetLight().SetElevationDeg(Elevation);
 							GameContext::Get<DepthLook>().PinTuning();
+							if (GShow.SizeWidth > 0)
+							{
+								SetVirtualFrame(GShow.SizeWidth, GShow.SizeHeight);
+							}
 							cocos2d::Director::getInstance()->replaceScene(view::cocos::GameScene::CreateForTest(BuiltinLevel(7), false));
 						},
-						4.0f, Elevation > 30.0f ? "sun_high.png" : "sun_low.png" });
+						4.0f, Elevation > 30.0f ? "sun_high.png" : "sun_low.png", GShow.SizeWidth, GShow.SizeHeight });
 				}
 				GShow.Shots.PushBack({ []()
 					{
@@ -1068,17 +1072,17 @@ namespace tests
 			}
 			if (InPart == "decor_sun")
 			{
-				for (const auto& [Turn, Length] : { std::pair{ 60.0f, 1.5f }, std::pair{ -70.0f, 0.8f } })
+				for (const auto& [Name, Fall] : { std::pair{ "sun_low", cocos2d::Vec2(-30.0f, -10.0f) }, std::pair{ "sun_turn", cocos2d::Vec2(-8.0f, -8.0f) } })
 				{
-					GShow.Shots.PushBack({ [Turn, Length]()
+					GShow.Shots.PushBack({ [Fall]()
 						{
 							if (GShow.SizeWidth > 0)
 							{
 								SetVirtualFrame(GShow.SizeWidth, GShow.SizeHeight);
 							}
-							cocos2d::Director::getInstance()->replaceScene(CreateGridSheet("field", Turn, Length));
+							cocos2d::Director::getInstance()->replaceScene(CreateGridSheet("field", Fall));
 						},
-						1.5f, cocos2d::StringUtils::format("sun_%d.png", static_cast<int>(Turn)), GShow.SizeWidth, GShow.SizeHeight });
+						1.5f, std::string(Name) + ".png", GShow.SizeWidth, GShow.SizeHeight });
 				}
 				return;
 			}

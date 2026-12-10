@@ -39,10 +39,10 @@ namespace
 	constexpr float ObjectHeightShare = 0.3f; // object height in tiles, as a share of its width
 }
 
-DecorLayer* DecorLayer::Create(const model::DecorSettings& InSettings, const TArray<model::DecorSprite>& InSprites, const int InRows, const cocos2d::Vec2& InShadowPerTile, const float InShadowOpacity, const float InSunTurnDeg, const float InSunLength)
+DecorLayer* DecorLayer::Create(const model::DecorSettings& InSettings, const TArray<model::DecorSprite>& InSprites, const int InRows, const cocos2d::Vec2& InShadowPerTile, const float InShadowOpacity, const cocos2d::Vec2& InBakedFall, const cocos2d::Vec2& InSunFall)
 {
 	DecorLayer* const Layer = new DecorLayer();
-	Layer->Build(InSettings, InSprites, InRows, InShadowPerTile, InShadowOpacity, InSunTurnDeg, InSunLength);
+	Layer->Build(InSettings, InSprites, InRows, InShadowPerTile, InShadowOpacity, InBakedFall, InSunFall);
 	if (Layer->getChildrenCount() == 0)
 	{
 		delete Layer;
@@ -52,7 +52,7 @@ DecorLayer* DecorLayer::Create(const model::DecorSettings& InSettings, const TAr
 	return Layer;
 }
 
-void DecorLayer::Build(const model::DecorSettings& InSettings, const TArray<model::DecorSprite>& InSprites, const int InRows, const cocos2d::Vec2& InShadowPerTile, const float InShadowOpacity, const float InSunTurnDeg, const float InSunLength)
+void DecorLayer::Build(const model::DecorSettings& InSettings, const TArray<model::DecorSprite>& InSprites, const int InRows, const cocos2d::Vec2& InShadowPerTile, const float InShadowOpacity, const cocos2d::Vec2& InBakedFall, const cocos2d::Vec2& InSunFall)
 {
 	init();
 	const TArray<model::DecorItemDef>& Items = InSettings.GetItems();
@@ -137,10 +137,47 @@ void DecorLayer::Build(const model::DecorSettings& InSettings, const TArray<mode
 			cocos2d::Node* const Ground2D = cocos2d::Node::create();
 			Ground2D->setScaleY(Ground.Squash);
 			Ground2D->setPosition(FootPosition);
-			Projected->setScale(Scale * InSunLength);
-			Projected->setRotation(-InSunTurnDeg);
-			Projected->setPosition(cocos2d::Vec2::ZERO);
-			Ground2D->addChild(Projected);
+			// on the ground plane (before the squash) the shadow is stretched only along its own direction, and the whole frame turned to the sun
+			const cocos2d::Vec2 Baked(InBakedFall.x, InBakedFall.y / Ground.Squash);
+			const cocos2d::Vec2 Sun(InSunFall.x, InSunFall.y / Ground.Squash);
+			float TurnDeg = 0.0f;
+			float AxisDeg = 0.0f;
+			float Length = 1.0f;
+			if (Baked.getLength() > 0.0001f && Sun.getLength() > 0.0001f)
+			{
+				AxisDeg = CC_RADIANS_TO_DEGREES(std::atan2(Baked.y, Baked.x));
+				TurnDeg = CC_RADIANS_TO_DEGREES(std::atan2(Sun.y, Sun.x)) - AxisDeg;
+				Length = std::clamp(Sun.getLength() / Baked.getLength(), 0.6f, 3.0f);
+			}
+			cocos2d::Node* const Turn = cocos2d::Node::create();
+			Turn->setRotation(-TurnDeg);
+			Ground2D->addChild(Turn);
+			cocos2d::Node* const Stretch = cocos2d::Node::create();
+			// the stretch pivots at the back of the shadow (about the object's own half width behind the foot), so it grows forward only and nothing spreads behind the object
+			const float Back = 0.5f * Projected->getContentSize().width * Scale / 1.7f;
+			const cocos2d::Vec2 Axis(std::cos(CC_DEGREES_TO_RADIANS(AxisDeg)), std::sin(CC_DEGREES_TO_RADIANS(AxisDeg)));
+			Stretch->setRotation(-AxisDeg);
+			Stretch->setScaleX(Length);
+			Stretch->setPosition(-Axis * Back);
+			Turn->addChild(Stretch);
+			Projected->setScale(Scale);
+			Projected->setRotation(AxisDeg);
+			Projected->setPosition(Back, 0.0f);
+			Stretch->addChild(Projected);
+			if (Length > 1.05f)
+			{
+				// a longer shadow keeps the tight contact of the short one at the foot
+				const GLubyte Full = Projected->getOpacity();
+				Projected->setOpacity(static_cast<GLubyte>(Full * 0.65f));
+				if (cocos2d::Sprite* const Contact = cocos2d::Sprite::createWithSpriteFrameName(BakedProjection))
+				{
+					Contact->setColor(Projected->getColor());
+					Contact->setOpacity(static_cast<GLubyte>(Full * 0.5f));
+					Contact->setAnchorPoint(Projected->getAnchorPoint());
+					Contact->setScale(Scale);
+					Turn->addChild(Contact);
+				}
+			}
 			addChild(Ground2D, ShadowZ);
 		}
 		else if (!bDecal && bBig)

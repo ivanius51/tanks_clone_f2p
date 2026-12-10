@@ -16,12 +16,12 @@ class DecorLayer : public cocos2d::Node
 {
 public:
 	/**
-	 * The projected shadow frames are baked for the default light; InSunTurnDeg (counterclockwise) turns them around the foot and
-	 * InSunLength stretches them, so a moved or lowered sun needs no extra frames.
+	 * The projected shadow frames are baked for the default light; InBakedFall is the screen shadow of one unit height for that light and InSunFall the same for the light of the scene: the
+	 * frame is turned around its foot and stretched along the shadow only (a contact copy stays), so a moved or lowered sun needs no extra frames.
 	 * Null when no sprite of the requested kind exists. `InRows` is the map height in tiles. */
-	static DecorLayer* Create(const model::DecorSettings& InSettings, const TArray<model::DecorSprite>& InSprites, int InRows, const cocos2d::Vec2& InShadowPerTile, float InShadowOpacity, float InSunTurnDeg = 0.0f, float InSunLength = 1.0f);
+	static DecorLayer* Create(const model::DecorSettings& InSettings, const TArray<model::DecorSprite>& InSprites, int InRows, const cocos2d::Vec2& InShadowPerTile, float InShadowOpacity, const cocos2d::Vec2& InBakedFall = cocos2d::Vec2::ZERO, const cocos2d::Vec2& InSunFall = cocos2d::Vec2::ZERO);
 
 private:
-	void Build(const model::DecorSettings& InSettings, const TArray<model::DecorSprite>& InSprites, int InRows, const cocos2d::Vec2& InShadowPerTile, float InShadowOpacity, float InSunTurnDeg, float InSunLength);
+	void Build(const model::DecorSettings& InSettings, const TArray<model::DecorSprite>& InSprites, int InRows, const cocos2d::Vec2& InShadowPerTile, float InShadowOpacity, const cocos2d::Vec2& InBakedFall, const cocos2d::Vec2& InSunFall);
 };
 } // namespace game::view::cocos

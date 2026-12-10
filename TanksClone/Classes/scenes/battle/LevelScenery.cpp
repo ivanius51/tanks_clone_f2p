@@ -318,12 +318,11 @@ void LevelScenery::AddDecor(cocos2d::Node& InWorld) const
 	const cocos2d::Vec2 ShadowFall(UnitFall.X, UnitFall.Y);
 	const float ShadowOpacity = Look.IsShadowEnabled() ? std::min(1.0f, Look.GetSettings().GetLight().GetShadowOpacity() * 1.2f) : 0.0f;
 	// the baked decor shadows follow the sun by turning and stretching: compared to the default light that they were baked for
-	const model::Vec2f BakedOffset = model::SceneLight().GetShadowOffset(1.0f);
-	const model::Vec2f SunOffset = Look.GetSettings().GetLight().GetShadowOffset(1.0f);
-	const float SunTurnDeg = (std::atan2(SunOffset.Y, SunOffset.X) - std::atan2(BakedOffset.Y, BakedOffset.X)) * 57.29578f;
-	const float SunLength = std::clamp(std::hypot(SunOffset.X, SunOffset.Y) / std::max(0.001f, std::hypot(BakedOffset.X, BakedOffset.Y)), 0.6f, 1.8f);
+	const model::Vec2f BakedScreen = Look.GetSettings().GetCamera().ProjectGround(model::SceneLight().GetShadowOffset(1.0f));
+	const cocos2d::Vec2 BakedFall(BakedScreen.X, BakedScreen.Y);
+	const cocos2d::Vec2 SunFall(UnitFall.X / TileSize, UnitFall.Y / TileSize);
 	// One layer below the ground shadows: the wall shadow then darkens the tufts at a wall foot completely.
-	if (cocos2d::Node* const Layer = view::cocos::DecorLayer::Create(Settings, Placed, Rows, ShadowFall, ShadowOpacity, SunTurnDeg, SunLength))
+	if (cocos2d::Node* const Layer = view::cocos::DecorLayer::Create(Settings, Placed, Rows, ShadowFall, ShadowOpacity, BakedFall, SunFall))
 	{
 		InWorld.addChild(Layer, view::cocos::GetZOrder(model::RenderLayer::Ground, 1));
 	}
