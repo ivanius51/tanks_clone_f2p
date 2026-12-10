@@ -428,6 +428,12 @@ void TankLook::PlayDestroyed(Vehicle& InTank, cocos2d::Sprite* const InWreck) co
 	ThrowTurret(*TankSprite);
 }
 
+namespace
+{
+	// how long the parts of a wreck lie in their crater at full strength before the long fade
+	constexpr float ScorchHoldSeconds = 25.0f;
+}
+
 void TankLook::ThrowTurret(cocos2d::Sprite& InTankSprite) const
 {
 	auto* const Turret = static_cast<cocos2d::Sprite*>(InTankSprite.getChildByName("turret"));
@@ -459,9 +465,12 @@ void TankLook::ThrowTurret(cocos2d::Sprite& InTankSprite) const
 				cocos2d::EaseIn::create(cocos2d::ScaleTo::create(Half, Scale), 2.0f), nullptr),
 			cocos2d::TintTo::create(Wreck.TurretFlySeconds, Wreck.BurntColor),
 			nullptr),
-		cocos2d::DelayTime::create(Wreck.TurretStaySeconds),
-		cocos2d::FadeOut::create(Wreck.PieceSeconds),
-		cocos2d::RemoveSelf::create(),
+		cocos2d::CallFunc::create([Flying]()
+			{
+				// the turret stays where it landed, in the crater, charred
+				GroundShadow::Release(*Flying);
+				effects::SettleWreckPart(*Flying, ScorchHoldSeconds);
+			}),
 		nullptr));
 }
 
@@ -471,7 +480,7 @@ void TankLook::ThrowPieces(cocos2d::Sprite& InTankSprite) const
 	cocos2d::SpriteFrame* const Frame = InTankSprite.getSpriteFrame();
 	cocos2d::Node* const Layer = InTankSprite.getParent();
 	// A frame stored rotated in the atlas can't be cut by plain sub-rects.
-	if (Frame->isRotated() || Wreck.PieceCount <= 0)
+	if (Frame->isRotated() || Wreck.PieceCount <= 0 /* at most five parts lie in the crater */)
 	{
 		return;
 	}
@@ -488,7 +497,7 @@ void TankLook::ThrowPieces(cocos2d::Sprite& InTankSprite) const
 		std::swap(Cells[Index], Cells[model::VisualRandom().Int(0, Index)]);
 	}
 	const cocos2d::Vec2 Center = InTankSprite.getPosition();
-	for (int Index = 0; Index < std::min(Wreck.PieceCount, Grid * Grid); ++Index)
+	for (int Index = 0; Index < std::min({ Wreck.PieceCount, Grid * Grid, 5 }); ++Index)
 	{
 		const int Column = Cells[Index] % Grid;
 		const int Row = Cells[Index] / Grid;
@@ -510,10 +519,10 @@ void TankLook::ThrowPieces(cocos2d::Sprite& InTankSprite) const
 			cocos2d::Spawn::create(
 				cocos2d::EaseOut::create(cocos2d::MoveBy::create(Wreck.PieceSeconds, Outward * Distance), 2.0f),
 				cocos2d::RotateBy::create(Wreck.PieceSeconds, model::VisualRandom().Float(-270.0f, 270.0f)),
-				cocos2d::ScaleBy::create(Wreck.PieceSeconds, 0.4f),
-				cocos2d::FadeOut::create(Wreck.PieceSeconds),
+				cocos2d::ScaleBy::create(Wreck.PieceSeconds, 0.85f),
 				nullptr),
-			cocos2d::RemoveSelf::create(),
+			cocos2d::CallFunc::create([Piece]()
+				{ effects::SettleWreckPart(*Piece, ScorchHoldSeconds); }),
 			nullptr));
 	}
 }

@@ -34,6 +34,9 @@ public:
 	/** The grade the world layer is multiplied by now (neutral outside the 3D look). */
 	model::Color GetWorldGrade();
 
+	/** The tileset of the level on screen (empty before a level). */
+	const std::string& GetLevelTileset() const { return LevelTileset; }
+
 	const ArtStyleDef& GetArtStyle() const;
 	bool IsTiltEnabled() const;
 	bool IsShadowEnabled() const;

@@ -18,6 +18,11 @@ namespace game::view::cocos
 namespace effects
 {
 void Explosion(cocos2d::Node* InParent, const cocos2d::Vec2& InPosition, bool bInBig);
+/**
+ * A part of a destroyed tank has landed in its crater: it turns dark and charred (tinted toward the ground), sinks a little into the
+ * bowl and lies there for InHoldSeconds, then fades out over a random 30-70 s like the crater.
+ */
+void SettleWreckPart(cocos2d::Sprite& InPart, float InHoldSeconds);
 
 using EffectStyle = model::EffectStyle;
 
