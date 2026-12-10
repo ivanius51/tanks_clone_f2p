@@ -314,3 +314,57 @@ def kind_by_frame(frame, index, tileset=None):
             if word in name:
                 return kind
     return kind_for(index, tileset)
+
+
+# ---- live shadows: the game projects the sprite itself from the current sun; it needs where the object stands and a soft silhouette ----
+SOFT_PAD = 0.15  # the soft silhouette frame (_ss) is this share of the sprite size larger on every side
+
+
+def soft_silhouette(rgba):
+    """White picture, alpha = the sprite's silhouette slightly blurred, SOFT_PAD larger on every side (the game tints and projects it)."""
+    h, w = rgba.shape[:2]
+    px, py = int(round(w * SOFT_PAD)), int(round(h * SOFT_PAD))
+    alpha = np.zeros((h + 2 * py, w + 2 * px), np.float32)
+    alpha[py:py + h, px:px + w] = rgba[..., 3] / 255.0
+    alpha = cv2.GaussianBlur(alpha, (0, 0), max(0.6, w * 0.008))
+    out = np.full(alpha.shape + (4,), 255, np.uint8)
+    out[..., 3] = np.clip(alpha * 255, 0, 255).astype(np.uint8)
+    return out
+
+
+def shadow_meta(rgba, kind):
+    """Where the object stands, in shares of the sprite picture (x from the left, y from the bottom)."""
+    a = rgba[..., 3]
+    h, w = a.shape
+    mask = a > 30
+    ys, xs = np.nonzero(mask)
+    weight = a[ys, xs].astype(np.float64)
+    px = float((xs * weight).sum() / weight.sum())
+    cy = float((ys * weight).sum() / weight.sum())
+    cols = np.nonzero(mask.sum(0) > 3)[0]
+    bot = np.array([np.nonzero(mask[:, c])[0].max() for c in cols], np.float32)
+    step = max(1, len(cols) // 8)
+    cs, bs = cols[::step].astype(np.float32), bot[::step]
+    sl, c0 = np.polyfit(cs, bs, 1)
+    for _ in range(3):
+        keep = bs >= c0 + sl * cs - h * 0.04
+        if keep.sum() >= 2:
+            sl, c0 = np.polyfit(cs[keep], bs[keep], 1)
+    py = float(c0 + float(np.clip(sl, -0.8, 0.8)) * px)
+    near = np.abs(cols - px) < (np.ptp(xs) + 1) * 0.2
+    foot = float(np.median(bot[near])) if near.any() else py
+    lift = 0.15 if kind == "tuft" else 0.5
+    ground = py - (py - cy) * lift
+    hh, ww = np.ptp(ys) + 1, np.ptp(xs) + 1
+    depth = 2.0 * float(cv2.distanceTransform(mask.astype(np.uint8), cv2.DIST_L2, 5).max())
+    return {
+        "kind": kind,
+        "x": round(px / w, 4),
+        "ground": round(1.0 - (ground + 0.5) / h, 4),
+        "foot": round(1.0 - (foot + 0.5) / h, 4),
+        "width": round(ww / w, 4),
+        "flat": 0.45 if ww > 1.25 * hh else 1.0,  # a low wide object: what shows is mostly its top
+        "tall": round(float(np.clip(0.6 + 0.9 * (hh / ww - 0.5), 0.6, 1.6)), 4),
+        "thick": round(depth / w, 4),
+        "reach": round(0.05 * max(hh, ww) / w, 4),
+    }

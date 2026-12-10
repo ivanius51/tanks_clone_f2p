@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <tuple>
 #include <vector>
 
 #include "core/GameConstants.h"
@@ -54,6 +55,8 @@ DecorLayer* DecorLayer::Create(const model::DecorSettings& InSettings, const TAr
 void DecorLayer::Build(const model::DecorSettings& InSettings, const TArray<model::DecorSprite>& InSprites, const int InRows, const cocos2d::Vec2& InShadowPerTile, const float InShadowOpacity, const cocos2d::Vec2& InBakedFall, const cocos2d::Vec2& InSunFall, const DecorPass InPass)
 {
 	init();
+	BakedFall = InBakedFall;
+	SunFall = InSunFall;
 	const TArray<model::DecorItemDef>& Items = InSettings.GetItems();
 	const std::uint8_t* const Tint = InSettings.GetTint();
 	for (const model::DecorSprite& Placed : InSprites)
@@ -133,8 +136,27 @@ void DecorLayer::Build(const model::DecorSettings& InSettings, const TArray<mode
 			}
 		};
 		// a projected shadow (shadow_project.py: the 2.5D height field of the sprite thrown on the ground along the light) replaces the cast and contact copies
+		// the live shadow: the object's own soft silhouette projected from the current sun (it carries its contact oval too)
+		const std::string SoftFrame = Item.Frame + "_ss";
+		const bool bLive = !bDecal && bBig && Item.Shadow.Kind != model::DecorShadowKind::None && cocos2d::SpriteFrameCache::getInstance()->getSpriteFrameByName(SoftFrame) != nullptr;
+		if (bLive)
+		{
+			LiveShadow Live;
+			Live.Holder = cocos2d::Node::create();
+			Live.Holder->setPosition(FootPosition.x, FootPosition.y - SpriteHeight * 0.03f); // the sprite's own (sunk) bottom row
+			addChild(Live.Holder, ShadowZ);
+			Live.Shape = Item.Shadow;
+			Live.SoftFrame = SoftFrame;
+			Live.PictureSize = Sprite->getContentSize();
+			Live.Scale = Scale;
+			Live.Squash = Ground.Squash * Placed.Squash;
+			Live.Color = cocos2d::Color3B(ShadowColor[0], ShadowColor[1], ShadowColor[2]);
+			Live.Strength = Item.CastScale;
+			BuildLive(Live);
+			LiveShadows.PushBack(Live);
+		}
 		const std::string BakedProjection = Item.Frame + "_pj";
-		cocos2d::Sprite* const Projected = (!bDecal && bBig) ? cocos2d::Sprite::createWithSpriteFrameName(BakedProjection) : nullptr;
+		cocos2d::Sprite* const Projected = (!bDecal && bBig && !bLive) ? cocos2d::Sprite::createWithSpriteFrameName(BakedProjection) : nullptr;
 		if (Projected)
 		{
 			constexpr float PadBottom = 0.7f; // must match shadow_project.py NEW_PAD_*: the base row of the sprite sits this share of its height above the bottom of the frame
@@ -191,7 +213,7 @@ void DecorLayer::Build(const model::DecorSettings& InSettings, const TArray<mode
 			}
 			addChild(Ground2D, ShadowZ);
 		}
-		else if (!bDecal && bBig)
+		else if (!bDecal && bBig && !bLive)
 		{
 			// the cast shadow is pinned to the lowest visible row, squashed and skewed: it leans out to the lower right and nothing sticks out on the left
 			const float CastSquash = Item.CastSquash > 0.0f ? Item.CastSquash : Ground.CastSquash;
@@ -203,7 +225,7 @@ void DecorLayer::Build(const model::DecorSettings& InSettings, const TArray<mode
 				Silhouette(true, Item.ContactWidth, (bBaked ? Ground.Squash : Ground.ContactHeight * 1.1f * Ground.Squash) * Item.ContactSquash, 0.0f, SpriteHeight * Ground.Squash * (0.06f + Item.ContactLift - 0.035f * static_cast<float>(Step)), Ground.Contact * Item.ContactScale * Weights[Step], 1, 0.0f);
 			}
 		}
-		if (!bDecal && !Projected && (bBig || !bStanding))
+		if (!bDecal && !Projected && !bLive && (bBig || !bStanding))
 		{
 			// Contact shadow: a small, almost black oval right under the object, pushed a little under its base, so it sits in the ground.
 			if (cocos2d::Sprite* const Oval = cocos2d::Sprite::createWithTexture(GetSoftEllipse()))
@@ -217,7 +239,7 @@ void DecorLayer::Build(const model::DecorSettings& InSettings, const TArray<mode
 				addChild(Oval, ShadowZ);
 			}
 		}
-		if (!Projected && !bDecal && bBig && Item.Bed > 0.0f)
+		if (!Projected && !bLive && !bDecal && bBig && Item.Bed > 0.0f)
 		{
 			// a wide, very soft dark bed right under an airy pile: its outer twigs then lie over darkened ground
 			if (cocos2d::Sprite* const Bed = cocos2d::Sprite::createWithTexture(GetSoftEllipse()))
@@ -309,6 +331,109 @@ void DecorLayer::Build(const model::DecorSettings& InSettings, const TArray<mode
 		Sprite->setRotation(Placed.Rotation);
 		Sprite->setPosition(Position);
 		addChild(Sprite, -static_cast<int>(Y) * 2);
+	}
+}
+void DecorLayer::SetSunFall(const cocos2d::Vec2& InSunFall)
+{
+	SunFall = InSunFall;
+	for (const LiveShadow& Live : LiveShadows)
+	{
+		Live.Holder->removeAllChildren();
+		BuildLive(Live);
+	}
+}
+
+void DecorLayer::BuildLive(const LiveShadow& InShadow) const
+{
+	// Everything is built in the sprite's own unsquashed picture space (y up from its bottom row, x from its centre), then squashed with it.
+	constexpr float SoftPad = 0.15f; // must match shadow_project.py SOFT_PAD
+	const model::DecorShadowShape& Shape = InShadow.Shape;
+	const float Width = InShadow.PictureSize.width * InShadow.Scale;
+	const float Height = InShadow.PictureSize.height * InShadow.Scale;
+	// the light: direction of the shadow on screen (y down) and its length against the default light the look was tuned for
+	const cocos2d::Vec2 Fall = SunFall.getLength() > 0.0001f ? SunFall : BakedFall;
+	const float Length = BakedFall.getLength() > 0.0001f && Fall.getLength() > 0.0001f ? Fall.getLength() / BakedFall.getLength() : 1.0f;
+	const cocos2d::Vec2 Dir = Fall.getLength() > 0.0001f ? cocos2d::Vec2(Fall.x, -Fall.y).getNormalized() : cocos2d::Vec2(0.53f, 0.85f);
+	const float UpBoost = 1.0f + 0.9f * std::max(0.0f, -Dir.y); // a shadow going up hides half behind the object: longer
+	cocos2d::Node* const Ground2D = cocos2d::Node::create();
+	Ground2D->setScaleY(InShadow.Squash);
+	InShadow.Holder->addChild(Ground2D);
+	const auto Copy = [&](cocos2d::Node* const InParent, const cocos2d::Vec2& InAnchor, const cocos2d::Vec2& InPosition, const float InOpacity)
+	{
+		if (cocos2d::Sprite* const Silhouette = cocos2d::Sprite::createWithSpriteFrameName(InShadow.SoftFrame))
+		{
+			Silhouette->setColor(InShadow.Color);
+			Silhouette->setOpacity(static_cast<GLubyte>(std::clamp(255.0f * InOpacity * InShadow.Strength, 0.0f, 255.0f)));
+			Silhouette->setAnchorPoint(InAnchor);
+			Silhouette->setScale(InShadow.Scale);
+			Silhouette->setPosition(InPosition);
+			InParent->addChild(Silhouette);
+		}
+	};
+	// the anchor of the soft frame that lands on a point of the picture (shares, y from the bottom)
+	const auto SoftAnchor = [&](const float InX, const float InY)
+	{ return cocos2d::Vec2((SoftPad + InX) / (1.0f + 2.0f * SoftPad), (SoftPad + InY) / (1.0f + 2.0f * SoftPad)); };
+	// a run of copies dragged from the object along the light: one soft shadow that stays attached however long it is
+	const auto Drag = [&](const float InReach, const int InSteps, const float InTotal)
+	{
+		const float Each = 1.0f - std::pow(1.0f - InTotal, 1.0f / static_cast<float>(InSteps));
+		for (int Step = 0; Step < InSteps; ++Step)
+		{
+			const float T = static_cast<float>(Step) / static_cast<float>(InSteps - 1);
+			Copy(Ground2D, SoftAnchor(0.5f, 0.0f), cocos2d::Vec2(Dir.x, -Dir.y) * InReach * T, Each);
+		}
+	};
+	switch (Shape.Kind)
+	{
+	case model::DecorShadowKind::Stand:
+	case model::DecorShadowKind::Tuft:
+	{
+		// a point at height h over the ground line lands at x + Kx h, ground - Ky h: the silhouette flipped down and leaned along the light
+		const float Kx = 0.806f * Dir.x * Length * UpBoost * Shape.Flat;
+		const float Ky = (0.806f * Dir.y * Length * UpBoost + 0.22f * (1.0f - std::abs(Dir.y)) * Length) * Shape.Flat;
+		cocos2d::Node* const Flip = cocos2d::Node::create();
+		Flip->setPosition((Shape.X - 0.5f) * Width, Shape.Ground * Height);
+		Flip->setScaleY(-Ky);
+		Ground2D->addChild(Flip);
+		cocos2d::Node* const Lean = cocos2d::Node::create();
+		Lean->setSkewX(CC_RADIANS_TO_DEGREES(std::atan(Kx))); // x += tan(skew) * y
+		Flip->addChild(Lean);
+		Copy(Lean, SoftAnchor(Shape.X, Shape.Ground), cocos2d::Vec2::ZERO, 0.6f);
+		break;
+	}
+	case model::DecorShadowKind::Lying:
+	{
+		const float Step = std::max(2.0f, 0.24f * Shape.Thick * Width);
+		Copy(Ground2D, SoftAnchor(0.5f, 0.0f), cocos2d::Vec2::ZERO, 0.55f); // dark right under it
+		Drag(Step * 1.27f * Length, 10, 0.65f);
+		break;
+	}
+	case model::DecorShadowKind::Stone:
+	{
+		const float Step = std::max(2.0f, Shape.Reach * Width);
+		Copy(Ground2D, SoftAnchor(0.5f, 0.0f), cocos2d::Vec2(Dir.x, -Dir.y) * Step * 0.85f, 0.75f);
+		Drag(Step * 2.7f * Length * Shape.Tall * UpBoost, 12, 0.55f);
+		break;
+	}
+	default:
+		break;
+	}
+	if (Shape.Kind == model::DecorShadowKind::Stand || Shape.Kind == model::DecorShadowKind::Tuft)
+	{
+		// contact: a soft dark oval with an almost black core right at the lowest edge under the centre
+		const float Opaque = Shape.Width * Width;
+		const cocos2d::Vec2 At((Shape.X - 0.5f) * Width, Shape.Foot * Height + Opaque * 0.04f);
+		for (const auto& [OvalWidth, OvalHeight, Opacity] : { std::tuple{ 0.95f, 0.26f, 0.85f }, std::tuple{ 0.56f, 0.14f, 0.97f } })
+		{
+			if (cocos2d::Sprite* const Oval = cocos2d::Sprite::createWithTexture(GetSoftEllipse()))
+			{
+				Oval->setColor(InShadow.Color);
+				Oval->setOpacity(static_cast<GLubyte>(std::clamp(255.0f * Opacity, 0.0f, 255.0f)));
+				Oval->setScale(Opaque * OvalWidth / 64.0f, Opaque * OvalHeight / 64.0f);
+				Oval->setPosition(At);
+				Ground2D->addChild(Oval);
+			}
+		}
 	}
 }
 } // namespace game::view::cocos

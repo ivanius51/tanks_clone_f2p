@@ -476,7 +476,8 @@ namespace tests
 					}
 				}
 			}
-			const auto Exists = [](const std::string& InName) { return cocos2d::SpriteFrameCache::getInstance()->getSpriteFrameByName(InName) != nullptr; };
+			const auto Exists = [](const std::string& InName)
+			{ return cocos2d::SpriteFrameCache::getInstance()->getSpriteFrameByName(InName) != nullptr; };
 			// five big objects: rock, bush, log, branch pile, tall grass; ten small ones: grass, flowers, stones
 			TArray<std::string> Bigs;
 			const std::vector<std::vector<int>> BigPicks = { { 0, 1, 2 }, { 4, 5, 6 }, { 9 }, { 10 }, { 7, 8 } };
@@ -920,8 +921,7 @@ namespace tests
 					if (auto* const Game = dynamic_cast<view::cocos::GameScene*>(cocos2d::Director::getInstance()->getRunningScene()))
 					{
 						Game->HideForPicture();
-					}
-				},
+					} },
 				cocos2d::Director::getInstance(), InSeconds, 0, InSeconds, false, "bot_overlay_clean");
 		}
 
@@ -1025,71 +1025,71 @@ namespace tests
 				};
 				const bool bLight = InPart == "buildings_light";
 				for (const int Quality : { 2, 3 })
-				for (const float Elevation : { 53.0f, 14.0f })
-				for (const Style& Look : { Style{ "city", 'K', 'L' }, Style{ "field", 'O', 'Q' }, Style{ "dirt", 'U', 'V' }, Style{ "snow", 'K', 'L' }, Style{ "desert", 'U', 'V' } })
-				{
-					if (!bLight ? (Quality != 2 || Elevation != 53.0f) : (std::string_view(Look.Tileset) != "city" && std::string_view(Look.Tileset) != "field"))
-					{
-						continue;
-					}
-					const auto Load = [Look, Quality, Elevation, bLight]()
-					{
-						if (bLight)
+					for (const float Elevation : { 53.0f, 14.0f })
+						for (const Style& Look : { Style{ "city", 'K', 'L' }, Style{ "field", 'O', 'Q' }, Style{ "dirt", 'U', 'V' }, Style{ "snow", 'K', 'L' }, Style{ "desert", 'U', 'V' } })
 						{
-							GameContext::Get<ProfileManager>().Get().GraphicsQualityLevel = Quality;
-							GameContext::Get<ProfileManager>().ApplySettings();
-							GameContext::Get<DepthLook>().EditSettings().GetLight().SetElevationDeg(Elevation);
-							GameContext::Get<DepthLook>().PinTuning();
-						}
-						if (GShow.SizeWidth > 0)
-						{
-							SetVirtualFrame(GShow.SizeWidth, GShow.SizeHeight);
-						}
-						LevelData CurrentLevel = BuiltinLevel(0);
-						CurrentLevel.Tileset = Look.Tileset;
-						for (std::string& Row : CurrentLevel.Rows)
-						{
-							// Walls and props go; the player and the spawners stay so the level does not end at once.
-							std::replace_if(Row.begin(), Row.end(), [](const char InTile)
-								{ return InTile != 'P' && InTile != 'E' && !(InTile >= '1' && InTile <= '9'); }, '.');
-						}
-						CurrentLevel.Rows[1][1] = Look.Small;
-						CurrentLevel.Rows[1][5] = Look.Large;
-						CurrentLevel.Rows[6][2] = Look.Small;
-						CurrentLevel.Rows[6][9] = Look.Large;
-												cocos2d::Director::getInstance()->replaceScene(view::cocos::GameScene::CreateForTest(CurrentLevel, false));
-					};
-					const auto Hurt = [](const int InHits)
-					{
-						TArray<Wall*> Found;
-						GameContext::Get<ObjectsFactory>().ForEachObject<Wall>([&Found](Wall& InWall)
+							if (!bLight ? (Quality != 2 || Elevation != 53.0f) : (std::string_view(Look.Tileset) != "city" && std::string_view(Look.Tileset) != "field"))
 							{
+								continue;
+							}
+							const auto Load = [Look, Quality, Elevation, bLight]()
+							{
+								if (bLight)
+								{
+									GameContext::Get<ProfileManager>().Get().GraphicsQualityLevel = Quality;
+									GameContext::Get<ProfileManager>().ApplySettings();
+									GameContext::Get<DepthLook>().EditSettings().GetLight().SetElevationDeg(Elevation);
+									GameContext::Get<DepthLook>().PinTuning();
+								}
+								if (GShow.SizeWidth > 0)
+								{
+									SetVirtualFrame(GShow.SizeWidth, GShow.SizeHeight);
+								}
+								LevelData CurrentLevel = BuiltinLevel(0);
+								CurrentLevel.Tileset = Look.Tileset;
+								for (std::string& Row : CurrentLevel.Rows)
+								{
+									// Walls and props go; the player and the spawners stay so the level does not end at once.
+									std::replace_if(Row.begin(), Row.end(), [](const char InTile)
+										{ return InTile != 'P' && InTile != 'E' && !(InTile >= '1' && InTile <= '9'); }, '.');
+								}
+								CurrentLevel.Rows[1][1] = Look.Small;
+								CurrentLevel.Rows[1][5] = Look.Large;
+								CurrentLevel.Rows[6][2] = Look.Small;
+								CurrentLevel.Rows[6][9] = Look.Large;
+								cocos2d::Director::getInstance()->replaceScene(view::cocos::GameScene::CreateForTest(CurrentLevel, false));
+							};
+							const auto Hurt = [](const int InHits)
+							{
+								TArray<Wall*> Found;
+								GameContext::Get<ObjectsFactory>().ForEachObject<Wall>([&Found](Wall& InWall)
+									{
 								if (InWall.IsBuilding())
 								{
 									Found.PushBack(&InWall);
 								} });
-						for (Wall* const Building : Found)
-						{
-							const model::RectF Box = Building->GetCollisionRect();
-							for (int Hit = 0; Hit < InHits; ++Hit)
-							{
-								const float X = Box.GetMinX() + Box.Size.X * (0.2f + 0.15f * static_cast<float>(Hit));
-								Building->Chip(model::RectF(X, Box.GetMinY() - 2.0f, 4.0f, 3.0f), model::HitSide::Bottom, 2, 1, false, 7);
-							}
+								for (Wall* const Building : Found)
+								{
+									const model::RectF Box = Building->GetCollisionRect();
+									for (int Hit = 0; Hit < InHits; ++Hit)
+									{
+										const float X = Box.GetMinX() + Box.Size.X * (0.2f + 0.15f * static_cast<float>(Hit));
+										Building->Chip(model::RectF(X, Box.GetMinY() - 2.0f, 4.0f, 3.0f), model::HitSide::Bottom, 2, 1, false, 7);
+									}
+								}
+							};
+							const std::string Name = std::string(Look.Tileset) + (bLight ? cocos2d::StringUtils::format("_q%d_%s", Quality, Elevation > 30.0f ? "high" : "low") : std::string());
+							GShow.Shots.PushBack({ Load, 3.0f, "building_" + Name + "_whole.png", GShow.SizeWidth, GShow.SizeHeight });
+							GShow.Shots.PushBack({ [Hurt]()
+								{ Hurt(3); },
+								1.0f, "building_" + Name + "_worn.png", GShow.SizeWidth, GShow.SizeHeight });
+							GShow.Shots.PushBack({ [Hurt]()
+								{ Hurt(1); },
+								1.2f, "building_" + Name + "_worn2.png", GShow.SizeWidth, GShow.SizeHeight });
+							GShow.Shots.PushBack({ [Hurt]()
+								{ Hurt(20); },
+								0.5f, "building_" + Name + "_fallen.png", GShow.SizeWidth, GShow.SizeHeight });
 						}
-					};
-					const std::string Name = std::string(Look.Tileset) + (bLight ? cocos2d::StringUtils::format("_q%d_%s", Quality, Elevation > 30.0f ? "high" : "low") : std::string());
-					GShow.Shots.PushBack({ Load, 3.0f, "building_" + Name + "_whole.png", GShow.SizeWidth, GShow.SizeHeight });
-					GShow.Shots.PushBack({ [Hurt]()
-						{ Hurt(3); },
-						1.0f, "building_" + Name + "_worn.png", GShow.SizeWidth, GShow.SizeHeight });
-					GShow.Shots.PushBack({ [Hurt]()
-						{ Hurt(1); },
-						1.2f, "building_" + Name + "_worn2.png", GShow.SizeWidth, GShow.SizeHeight });
-					GShow.Shots.PushBack({ [Hurt]()
-						{ Hurt(20); },
-						0.5f, "building_" + Name + "_fallen.png", GShow.SizeWidth, GShow.SizeHeight });
-				}
 				return;
 			}
 			if (InPart == "floors")
@@ -1117,7 +1117,10 @@ namespace tests
 									const bool bMud = Row >= 1 && Row <= RowCount / 3 && Column >= ColumnCount * 2 / 3 && Column < ColumnCount - 1;
 									const bool bRoad = Row == RowCount / 2 || Column == ColumnCount / 2;
 									const bool bForest = Row >= RowCount * 2 / 3 && Row < RowCount - 1 && Column >= 1 && Column <= ColumnCount / 3;
-									Line[static_cast<size_t>(Column)] = bRoad ? '=' : bLake ? 'w' : bMud ? '~' : bForest ? 'f' : '.';
+									Line[static_cast<size_t>(Column)] = bRoad ? '=' : bLake ? 'w'
+																				  : bMud	? '~'
+																				  : bForest ? 'f'
+																							: '.';
 								}
 								CurrentLevel.Ground.PushBack(Line);
 							}
@@ -1149,6 +1152,37 @@ namespace tests
 					AddSheet(Tileset, "big");
 				}
 				AddSheet("field", "all");
+				return;
+			}
+			if (InPart == "decor_light")
+			{
+				// the first map in the game under several suns (turned, low) and camera pitches: the baked decor shadows must follow
+				struct LightCase
+				{
+					const char* Name;
+					float TurnDeg;
+					float ElevationDeg;
+					float PitchDeg;
+				};
+				for (const LightCase& Case : { LightCase{ "default", 0.0f, 0.0f, 0.0f }, LightCase{ "low", 0.0f, 20.0f, 0.0f }, LightCase{ "turn_p90", 90.0f, 0.0f, 0.0f }, LightCase{ "turn_m90", -90.0f, 0.0f, 0.0f }, LightCase{ "turn_180", 180.0f, 0.0f, 0.0f }, LightCase{ "pitch_75", 0.0f, 0.0f, 75.0f }, LightCase{ "pitch_35", 0.0f, 0.0f, 35.0f } })
+				{
+					GShow.Shots.PushBack({ [Case]()
+						{
+							if (GShow.SizeWidth > 0)
+							{
+								SetVirtualFrame(GShow.SizeWidth, GShow.SizeHeight);
+							}
+							model::DepthLookSettings& Settings = GameContext::Get<DepthLook>().EditSettings();
+							const model::SceneLight Default;
+							Settings.GetLight().SetAzimuthDeg(Default.GetAzimuthDeg() + Case.TurnDeg);
+							Settings.GetLight().SetElevationDeg(Case.ElevationDeg > 0.0f ? Case.ElevationDeg : Default.GetElevationDeg());
+							Settings.GetCamera().SetPitchDeg(Case.PitchDeg > 0.0f ? Case.PitchDeg : model::ViewCamera(51.26f).GetPitchDeg());
+							GameContext::Get<DepthLook>().PinTuning();
+							cocos2d::Director::getInstance()->replaceScene(view::cocos::GameScene::CreateForTest(BuiltinLevel(0), false));
+							HideBotOverlayLater();
+						},
+						4.0f, std::string("light_") + Case.Name + ".png", GShow.SizeWidth, GShow.SizeHeight });
+				}
 				return;
 			}
 			if (InPart == "decor_sun")

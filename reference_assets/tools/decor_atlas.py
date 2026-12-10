@@ -1,3 +1,4 @@
+import json
 """Builds the decor sprites (small and big ground objects) from the cut sheets of art_ref/ground/cut/<set>/.
 
 * art_hd/decor_common/c_<set>_<kind><NN>.png   neutral objects shared by every tileset (bricks, planks, rebar, stones, logs, ...),
@@ -180,6 +181,10 @@ def drop_specks(sprite):
     return sprite
 
 
+SHADOW_META = {}
+META_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "decor_shadow_meta.json")  # read by decor_config.py into background.json
+
+
 def save(sprite, name, folder_hd, folder_sd, long_side, soil=False, shadow=False, projection=None):
     if sprite.shape[2] == 4:
         sprite = fix_pink_rim(sprite)
@@ -208,6 +213,9 @@ def save(sprite, name, folder_hd, folder_sd, long_side, soil=False, shadow=False
                 small = shadow_project.self_shade(small)
                 cv2.imwrite(os.path.join(folder_hd, name + ".png"), hd)
                 cv2.imwrite(os.path.join(folder_sd, name + ".png"), small)
+            cv2.imwrite(os.path.join(folder_hd, name + "_ss.png"), shadow_project.soft_silhouette(hd))
+            cv2.imwrite(os.path.join(folder_sd, name + "_ss.png"), shadow_project.soft_silhouette(small))
+            SHADOW_META[key] = shadow_project.shadow_meta(hd, kind)
             cv2.imwrite(os.path.join(folder_hd, name + "_pj.png"), shadow_project.bake_flip(hd, kind))
             cv2.imwrite(os.path.join(folder_sd, name + "_pj.png"), shadow_project.bake_flip(small, kind))
 
@@ -313,3 +321,6 @@ def main():
 
 if __name__ == "__main__":
     main()
+    with open(META_FILE, "w", encoding="utf-8", newline="\n") as out:
+        json.dump(SHADOW_META, out, indent="\t", sort_keys=True)
+        out.write("\n")

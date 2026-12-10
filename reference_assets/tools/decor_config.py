@@ -74,6 +74,10 @@ for _tileset in ("field", "dirt", "desert", "snow", "city"):
 OVERRIDES_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "decor_shadow_overrides.json")
 
 
+META_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "decor_shadow_meta.json")
+SHADOW_META = json.load(open(META_FILE, encoding="utf-8")) if os.path.exists(META_FILE) else {}
+
+
 def load_overrides():
     return json.load(open(OVERRIDES_FILE, encoding="utf-8")) if os.path.exists(OVERRIDES_FILE) else {}
 
@@ -99,6 +103,10 @@ def entry(frame, group, size, weight, upright, tinted, under=None, **extra):
     if under:
         result["under"] = under
         result["lift"] = 0.14  # a flower head stands up on its stalk instead of lying on the leaves
+    if group == "big" and frame in SHADOW_META:
+        # where the object stands, measured from its sprite by decor_atlas.py: the game projects the live shadow from it
+        meta = SHADOW_META[frame]
+        result["shadow"] = {key: meta[key] for key in sorted(meta)}
     if group == "big" and frame in NAME_BY_FRAME:
         result["name"] = NAME_BY_FRAME[frame]
         extra = dict(extra, **load_overrides().get(NAME_BY_FRAME[frame], {}))

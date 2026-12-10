@@ -11,6 +11,8 @@
 
 namespace game::view::cocos
 {
+class DecorLayer;
+
 class TileMergeView;
 
 /** The painted map under and over the objects: ground, merged floor and walls, forest and leaves, and their look settings. */
@@ -55,6 +57,7 @@ private:
 	bool bTuneReady = false;
 	int AppliedQuality = -1;
 	TileMergeView* WallMerge = nullptr;
+	mutable view::cocos::DecorLayer* BigDecor = nullptr; // its live shadows follow the sun when the light is tuned
 	TileMergeView* FloorMerge = nullptr;
 };
 } // namespace game::view::cocos

@@ -145,7 +145,10 @@ bool DecorSettings::Load(const IConfigNode& InNode, const std::string& InTileset
 				continue;
 			}
 			Node->TryRead("group", Group);
-			Item.Group = Group == "feet" ? DecorGroup::Feet : Group == "big" ? DecorGroup::Big : Group == "patch" ? DecorGroup::Patch : Group == "prep" ? DecorGroup::Prep : DecorGroup::Ground;
+			Item.Group = Group == "feet" ? DecorGroup::Feet : Group == "big" ? DecorGroup::Big
+														  : Group == "patch" ? DecorGroup::Patch
+														  : Group == "prep"	 ? DecorGroup::Prep
+																			 : DecorGroup::Ground;
 			Node->TryRead("weight", Item.Weight);
 			Node->TryRead("size", Item.SizeTiles);
 			Node->TryRead("upright", Item.bUpright);
@@ -166,6 +169,23 @@ bool DecorSettings::Load(const IConfigNode& InNode, const std::string& InTileset
 			Node->TryRead("contact_squash", Item.ContactSquash);
 			Node->TryRead("contact_lift", Item.ContactLift);
 			Node->TryRead("sink", Item.Sink);
+			if (const IConfigNode* const Shadow = Node->FindChild("shadow"))
+			{
+				std::string Kind;
+				Shadow->TryRead("kind", Kind);
+				Item.Shadow.Kind = Kind == "stand" ? DecorShadowKind::Stand : Kind == "tuft" ? DecorShadowKind::Tuft
+																		  : Kind == "stone"	 ? DecorShadowKind::Stone
+																		  : Kind == "lying"	 ? DecorShadowKind::Lying
+																							 : DecorShadowKind::None;
+				Shadow->TryRead("x", Item.Shadow.X);
+				Shadow->TryRead("ground", Item.Shadow.Ground);
+				Shadow->TryRead("foot", Item.Shadow.Foot);
+				Shadow->TryRead("width", Item.Shadow.Width);
+				Shadow->TryRead("flat", Item.Shadow.Flat);
+				Shadow->TryRead("tall", Item.Shadow.Tall);
+				Shadow->TryRead("thick", Item.Shadow.Thick);
+				Shadow->TryRead("reach", Item.Shadow.Reach);
+			}
 			TArray<int> OwnColor;
 			if (Node->TryRead("shadow_color", OwnColor) && OwnColor.Size() == 3)
 			{

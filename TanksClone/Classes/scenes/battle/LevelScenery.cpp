@@ -194,6 +194,12 @@ void LevelScenery::ApplyTuning()
 	{
 		WallMerge->ApplySettings(TuneSettings);
 	}
+	if (BigDecor)
+	{
+		// the decor shadows are projected from the sun: a moved sun projects them anew
+		const model::Vec2f UnitFall = GameContext::Get<DepthLook>().GetSettings().GetScreenShadow(1.0f);
+		BigDecor->SetSunFall(cocos2d::Vec2(UnitFall.X, UnitFall.Y));
+	}
 }
 
 void LevelScenery::RefreshGraphicsQuality()
@@ -327,9 +333,10 @@ void LevelScenery::AddDecor(cocos2d::Node& InWorld) const
 		InWorld.addChild(Layer, view::cocos::GetZOrder(model::RenderLayer::Ground, 1));
 	}
 	// The big objects stand over the tanks: a tank drives under a boulder or a bush like under a canopy.
-	if (cocos2d::Node* const Layer = view::cocos::DecorLayer::Create(Settings, Placed, Rows, ShadowFall, ShadowOpacity, BakedFall, SunFall, view::cocos::DecorPass::Big))
+	if (view::cocos::DecorLayer* const Layer = view::cocos::DecorLayer::Create(Settings, Placed, Rows, ShadowFall, ShadowOpacity, BakedFall, SunFall, view::cocos::DecorPass::Big))
 	{
 		InWorld.addChild(Layer, view::cocos::GetZOrder(model::RenderLayer::Tanks, 1));
+		BigDecor = Layer;
 	}
 }
 

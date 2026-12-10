@@ -50,6 +50,17 @@
 					"weight": 2,
 					"upright": false,
 					"tinted": true,
+					"shadow": {
+						"flat": 1.0,
+						"foot": 0.0393,
+						"ground": 0.2701,
+						"kind": "stone",
+						"reach": 0.0494,
+						"tall": 0.9361,
+						"thick": 0.7939,
+						"width": 0.9875,
+						"x": 0.5021
+					},
 					"name": "rock",
 					"prep": "dirt/decor_bare"
 				},
@@ -60,6 +71,17 @@
 					"weight": 2,
 					"upright": false,
 					"tinted": true,
+					"shadow": {
+						"flat": 1.0,
+						"foot": 0.0485,
+						"ground": 0.264,
+						"kind": "stone",
+						"reach": 0.0497,
+						"tall": 0.8972,
+						"thick": 0.6218,
+						"width": 0.9938,
+						"x": 0.4779
+					},
 					"name": "rocks",
 					"prep": "dirt/decor_bare"
 				},
@@ -70,6 +92,17 @@
 					"weight": 1,
 					"upright": false,
 					"tinted": true,
+					"shadow": {
+						"flat": 0.45,
+						"foot": 0.0602,
+						"ground": 0.2791,
+						"kind": "stone",
+						"reach": 0.0497,
+						"tall": 0.7557,
+						"thick": 0.625,
+						"width": 0.9938,
+						"x": 0.5068
+					},
 					"name": "rock slab",
 					"prep": "dirt/decor_bare"
 				},
@@ -80,6 +113,17 @@
 					"weight": 1,
 					"upright": false,
 					"tinted": true,
+					"shadow": {
+						"flat": 0.45,
+						"foot": 0.2778,
+						"ground": 0.3446,
+						"kind": "lying",
+						"reach": 0.0494,
+						"tall": 0.8051,
+						"thick": 0.3099,
+						"width": 0.9875,
+						"x": 0.4965
+					},
 					"name": "log",
 					"prep": "dirt/decor_bare",
 					"cast_squash": 0.9,
@@ -99,6 +143,17 @@
 					"weight": 1,
 					"upright": false,
 					"tinted": true,
+					"shadow": {
+						"flat": 0.45,
+						"foot": 0.1229,
+						"ground": 0.2731,
+						"kind": "lying",
+						"reach": 0.0494,
+						"tall": 0.8108,
+						"thick": 0.4047,
+						"width": 0.9875,
+						"x": 0.497
+					},
 					"name": "branch pile",
 					"prep": "dirt/decor_bare",
 					"cast_squash": 0.6,
@@ -118,6 +173,17 @@
 					"weight": 1,
 					"upright": false,
 					"tinted": true,
+					"shadow": {
+						"flat": 0.45,
+						"foot": 0.0921,
+						"ground": 0.2895,
+						"kind": "stone",
+						"reach": 0.0494,
+						"tall": 0.788,
+						"thick": 0.5295,
+						"width": 0.9875,
+						"x": 0.499
+					},
 					"name": "brick pile",
 					"prep": "dirt/decor_bare"
 				},
@@ -131,6 +197,17 @@
 					"weight": 1,
 					"upright": false,
 					"tinted": true,
+					"shadow": {
+						"flat": 1.0,
+						"foot": 0.062,
+						"ground": 0.2976,
+						"kind": "stone",
+						"reach": 0.0494,
+						"tall": 0.919,
+						"thick": 0.5942,
+						"width": 0.9875,
+						"x": 0.5001
+					},
 					"name": "plank stack",
 					"prep": "dirt/decor_bare"
 				},
@@ -141,6 +218,17 @@
 					"weight": 1,
 					"upright": false,
 					"tinted": true,
+					"shadow": {
+						"flat": 1.0,
+						"foot": 0.2357,
+						"ground": 0.3656,
+						"kind": "stone",
+						"reach": 0.0494,
+						"tall": 0.9361,
+						"thick": 0.342,
+						"width": 0.9875,
+						"x": 0.4656
+					},
 					"name": "beam",
 					"prep": "dirt/decor_bare"
 				},
@@ -173,6 +261,17 @@
 					"weight": 2,
 					"upright": false,
 					"tinted": false,
+					"shadow": {
+						"flat": 1.0,
+						"foot": 0.041,
+						"ground": 0.268,
+						"kind": "stone",
+						"reach": 0.0494,
+						"tall": 0.9019,
+						"thick": 0.772,
+						"width": 0.9875,
+						"x": 0.5014
+					},
 					"name": "mossy boulder",
 					"prep": "dirt/decor_bare"
 				},
@@ -183,6 +282,17 @@
 					"weight": 2,
 					"upright": true,
 					"tinted": false,
+					"shadow": {
+						"flat": 1.0,
+						"foot": 0.0679,
+						"ground": 0.2712,
+						"kind": "stand",
+						"reach": 0.0494,
+						"tall": 0.9361,
+						"thick": 0.6273,
+						"width": 0.9875,
+						"x": 0.4958
+					},
 					"name": "orange bush",
 					"prep": "dirt/decor_bare"
 				},
@@ -193,6 +303,17 @@
 					"weight": 2,
 					"upright": true,
 					"tinted": false,
+					"shadow": {
+						"flat": 1.0,
+						"foot": 0.062,
+						"ground": 0.2645,
+						"kind": "stand",
+						"reach": 0.0497,
+						"tall": 0.9198,
+						"thick": 0.5996,
+						"width": 0.9938,
+						"x": 0.4898
+					},
 					"name": "red bush",
 					"prep": "dirt/decor_bare"
 				},
@@ -203,6 +324,17 @@
 					"weight": 2,
 					"upright": true,
 					"tinted": false,
+					"shadow": {
+						"flat": 1.0,
+						"foot": 0.0461,
+						"ground": 0.2494,
+						"kind": "stand",
+						"reach": 0.0494,
+						"tall": 0.9418,
+						"thick": 0.6949,
+						"width": 0.9875,
+						"x": 0.4925
+					},
 					"name": "yellow bush",
 					"prep": "dirt/decor_bare"
 				},
@@ -213,6 +345,17 @@
 					"weight": 2,
 					"upright": true,
 					"tinted": false,
+					"shadow": {
+						"flat": 1.0,
+						"foot": 0.07,
+						"ground": 0.137,
+						"kind": "tuft",
+						"reach": 0.0488,
+						"tall": 1.0038,
+						"thick": 0.5697,
+						"width": 0.975,
+						"x": 0.5008
+					},
 					"name": "dry grass",
 					"prep": "dirt/decor_bare"
 				},
@@ -223,6 +366,17 @@
 					"weight": 2,
 					"upright": true,
 					"tinted": false,
+					"shadow": {
+						"flat": 1.0,
+						"foot": 0.1403,
+						"ground": 0.3118,
+						"kind": "stand",
+						"reach": 0.0494,
+						"tall": 0.9304,
+						"thick": 0.5097,
+						"width": 0.9875,
+						"x": 0.4876
+					},
 					"name": "fern",
 					"prep": "dirt/decor_bare"
 				},
@@ -268,6 +422,17 @@
 					"weight": 2,
 					"upright": false,
 					"tinted": true,
+					"shadow": {
+						"flat": 1.0,
+						"foot": 0.0393,
+						"ground": 0.2701,
+						"kind": "stone",
+						"reach": 0.0494,
+						"tall": 0.9361,
+						"thick": 0.7939,
+						"width": 0.9875,
+						"x": 0.5021
+					},
 					"name": "rock",
 					"prep": "field/decor_bare"
 				},
@@ -278,6 +443,17 @@
 					"weight": 2,
 					"upright": false,
 					"tinted": true,
+					"shadow": {
+						"flat": 1.0,
+						"foot": 0.0485,
+						"ground": 0.264,
+						"kind": "stone",
+						"reach": 0.0497,
+						"tall": 0.8972,
+						"thick": 0.6218,
+						"width": 0.9938,
+						"x": 0.4779
+					},
 					"name": "rocks",
 					"prep": "field/decor_bare"
 				},
@@ -288,6 +464,17 @@
 					"weight": 1,
 					"upright": false,
 					"tinted": true,
+					"shadow": {
+						"flat": 0.45,
+						"foot": 0.0602,
+						"ground": 0.2791,
+						"kind": "stone",
+						"reach": 0.0497,
+						"tall": 0.7557,
+						"thick": 0.625,
+						"width": 0.9938,
+						"x": 0.5068
+					},
 					"name": "rock slab",
 					"prep": "field/decor_bare"
 				},
@@ -298,6 +485,17 @@
 					"weight": 1,
 					"upright": false,
 					"tinted": true,
+					"shadow": {
+						"flat": 0.45,
+						"foot": 0.2778,
+						"ground": 0.3446,
+						"kind": "lying",
+						"reach": 0.0494,
+						"tall": 0.8051,
+						"thick": 0.3099,
+						"width": 0.9875,
+						"x": 0.4965
+					},
 					"name": "log",
 					"prep": "field/decor_bare",
 					"cast_squash": 0.9,
@@ -317,6 +515,17 @@
 					"weight": 1,
 					"upright": false,
 					"tinted": true,
+					"shadow": {
+						"flat": 0.45,
+						"foot": 0.1229,
+						"ground": 0.2731,
+						"kind": "lying",
+						"reach": 0.0494,
+						"tall": 0.8108,
+						"thick": 0.4047,
+						"width": 0.9875,
+						"x": 0.497
+					},
 					"name": "branch pile",
 					"prep": "field/decor_bare",
 					"cast_squash": 0.6,
@@ -336,6 +545,17 @@
 					"weight": 1,
 					"upright": false,
 					"tinted": true,
+					"shadow": {
+						"flat": 0.45,
+						"foot": 0.0921,
+						"ground": 0.2895,
+						"kind": "stone",
+						"reach": 0.0494,
+						"tall": 0.788,
+						"thick": 0.5295,
+						"width": 0.9875,
+						"x": 0.499
+					},
 					"name": "brick pile",
 					"prep": "field/decor_bare"
 				},
@@ -349,6 +569,17 @@
 					"weight": 1,
 					"upright": false,
 					"tinted": true,
+					"shadow": {
+						"flat": 1.0,
+						"foot": 0.062,
+						"ground": 0.2976,
+						"kind": "stone",
+						"reach": 0.0494,
+						"tall": 0.919,
+						"thick": 0.5942,
+						"width": 0.9875,
+						"x": 0.5001
+					},
 					"name": "plank stack",
 					"prep": "field/decor_bare"
 				},
@@ -359,6 +590,17 @@
 					"weight": 1,
 					"upright": false,
 					"tinted": true,
+					"shadow": {
+						"flat": 1.0,
+						"foot": 0.2357,
+						"ground": 0.3656,
+						"kind": "stone",
+						"reach": 0.0494,
+						"tall": 0.9361,
+						"thick": 0.342,
+						"width": 0.9875,
+						"x": 0.4656
+					},
 					"name": "beam",
 					"prep": "field/decor_bare"
 				},
@@ -517,6 +759,17 @@
 					"weight": 2,
 					"upright": false,
 					"tinted": false,
+					"shadow": {
+						"flat": 1.0,
+						"foot": 0.0336,
+						"ground": 0.2639,
+						"kind": "stone",
+						"reach": 0.0494,
+						"tall": 0.9076,
+						"thick": 0.7746,
+						"width": 0.9875,
+						"x": 0.5041
+					},
 					"name": "grey boulder",
 					"prep": "field/decor_bare"
 				},
@@ -527,6 +780,17 @@
 					"weight": 2,
 					"upright": false,
 					"tinted": false,
+					"shadow": {
+						"flat": 1.0,
+						"foot": 0.0401,
+						"ground": 0.265,
+						"kind": "stone",
+						"reach": 0.05,
+						"tall": 0.9094,
+						"thick": 0.7648,
+						"width": 1.0,
+						"x": 0.5077
+					},
 					"name": "mossy boulder",
 					"prep": "field/decor_bare"
 				},
@@ -537,6 +801,17 @@
 					"weight": 2,
 					"upright": false,
 					"tinted": false,
+					"shadow": {
+						"flat": 1.0,
+						"foot": 0.0492,
+						"ground": 0.2642,
+						"kind": "stone",
+						"reach": 0.0494,
+						"tall": 0.8905,
+						"thick": 0.6293,
+						"width": 0.9875,
+						"x": 0.4777
+					},
 					"name": "rocks",
 					"prep": "field/decor_bare"
 				},
@@ -547,6 +822,17 @@
 					"weight": 2,
 					"upright": false,
 					"tinted": false,
+					"shadow": {
+						"flat": 0.45,
+						"foot": 0.0413,
+						"ground": 0.2595,
+						"kind": "stone",
+						"reach": 0.0494,
+						"tall": 0.7595,
+						"thick": 0.617,
+						"width": 0.9875,
+						"x": 0.506
+					},
 					"name": "rock slab",
 					"prep": "field/decor_bare"
 				},
@@ -557,6 +843,17 @@
 					"weight": 2,
 					"upright": true,
 					"tinted": false,
+					"shadow": {
+						"flat": 1.0,
+						"foot": 0.0341,
+						"ground": 0.2552,
+						"kind": "stand",
+						"reach": 0.0494,
+						"tall": 0.8962,
+						"thick": 0.6146,
+						"width": 0.9875,
+						"x": 0.4802
+					},
 					"name": "bush",
 					"prep": "field/decor_bare"
 				},
@@ -567,6 +864,17 @@
 					"weight": 2,
 					"upright": true,
 					"tinted": false,
+					"shadow": {
+						"flat": 1.0,
+						"foot": 0.0543,
+						"ground": 0.2758,
+						"kind": "stand",
+						"reach": 0.0494,
+						"tall": 0.9304,
+						"thick": 0.5797,
+						"width": 0.9875,
+						"x": 0.4968
+					},
 					"name": "flowering bush",
 					"prep": "field/decor_bare"
 				},
@@ -577,6 +885,17 @@
 					"weight": 2,
 					"upright": true,
 					"tinted": false,
+					"shadow": {
+						"flat": 1.0,
+						"foot": 0.0379,
+						"ground": 0.2611,
+						"kind": "stand",
+						"reach": 0.0494,
+						"tall": 0.9646,
+						"thick": 0.7996,
+						"width": 0.9875,
+						"x": 0.5027
+					},
 					"name": "round bush",
 					"prep": "field/decor_bare"
 				},
@@ -587,6 +906,17 @@
 					"weight": 2,
 					"upright": true,
 					"tinted": false,
+					"shadow": {
+						"flat": 1.0,
+						"foot": 0.0545,
+						"ground": 0.1134,
+						"kind": "tuft",
+						"reach": 0.0494,
+						"tall": 1.0215,
+						"thick": 0.5797,
+						"width": 0.9875,
+						"x": 0.5027
+					},
 					"name": "tall grass",
 					"prep": "field/decor_bare"
 				},
@@ -597,6 +927,17 @@
 					"weight": 2,
 					"upright": true,
 					"tinted": false,
+					"shadow": {
+						"flat": 1.0,
+						"foot": 0.153,
+						"ground": 0.2887,
+						"kind": "stand",
+						"reach": 0.0494,
+						"tall": 0.9019,
+						"thick": 0.4748,
+						"width": 0.9875,
+						"x": 0.5011
+					},
 					"name": "fern",
 					"prep": "field/decor_bare"
 				},
@@ -607,6 +948,17 @@
 					"weight": 2,
 					"upright": false,
 					"tinted": false,
+					"shadow": {
+						"flat": 0.45,
+						"foot": 0.2857,
+						"ground": 0.3442,
+						"kind": "lying",
+						"reach": 0.0494,
+						"tall": 0.8222,
+						"thick": 0.2972,
+						"width": 0.9875,
+						"x": 0.4967
+					},
 					"name": "log",
 					"prep": "field/decor_bare",
 					"cast_squash": 0.9,
@@ -626,6 +978,17 @@
 					"weight": 2,
 					"upright": false,
 					"tinted": false,
+					"shadow": {
+						"flat": 0.45,
+						"foot": 0.1042,
+						"ground": 0.2487,
+						"kind": "lying",
+						"reach": 0.0494,
+						"tall": 0.8278,
+						"thick": 0.3875,
+						"width": 0.9875,
+						"x": 0.4977
+					},
 					"name": "branch pile",
 					"prep": "field/decor_bare",
 					"cast_squash": 0.6,
@@ -645,6 +1008,17 @@
 					"weight": 2,
 					"upright": false,
 					"tinted": false,
+					"shadow": {
+						"flat": 0.45,
+						"foot": 0.1154,
+						"ground": 0.2836,
+						"kind": "stone",
+						"reach": 0.0497,
+						"tall": 0.8066,
+						"thick": 0.5274,
+						"width": 0.9938,
+						"x": 0.4997
+					},
 					"name": "brick pile",
 					"prep": "field/decor_bare"
 				},
@@ -690,6 +1064,17 @@
 					"weight": 2,
 					"upright": false,
 					"tinted": true,
+					"shadow": {
+						"flat": 1.0,
+						"foot": 0.0393,
+						"ground": 0.2701,
+						"kind": "stone",
+						"reach": 0.0494,
+						"tall": 0.9361,
+						"thick": 0.7939,
+						"width": 0.9875,
+						"x": 0.5021
+					},
 					"name": "rock",
 					"prep": "desert/decor_bare"
 				},
@@ -700,6 +1085,17 @@
 					"weight": 2,
 					"upright": false,
 					"tinted": true,
+					"shadow": {
+						"flat": 1.0,
+						"foot": 0.0485,
+						"ground": 0.264,
+						"kind": "stone",
+						"reach": 0.0497,
+						"tall": 0.8972,
+						"thick": 0.6218,
+						"width": 0.9938,
+						"x": 0.4779
+					},
 					"name": "rocks",
 					"prep": "desert/decor_bare"
 				},
@@ -710,6 +1106,17 @@
 					"weight": 1,
 					"upright": false,
 					"tinted": true,
+					"shadow": {
+						"flat": 0.45,
+						"foot": 0.0602,
+						"ground": 0.2791,
+						"kind": "stone",
+						"reach": 0.0497,
+						"tall": 0.7557,
+						"thick": 0.625,
+						"width": 0.9938,
+						"x": 0.5068
+					},
 					"name": "rock slab",
 					"prep": "desert/decor_bare"
 				},
@@ -720,6 +1127,17 @@
 					"weight": 1,
 					"upright": false,
 					"tinted": true,
+					"shadow": {
+						"flat": 0.45,
+						"foot": 0.2778,
+						"ground": 0.3446,
+						"kind": "lying",
+						"reach": 0.0494,
+						"tall": 0.8051,
+						"thick": 0.3099,
+						"width": 0.9875,
+						"x": 0.4965
+					},
 					"name": "log",
 					"prep": "desert/decor_bare",
 					"cast_squash": 0.9,
@@ -739,6 +1157,17 @@
 					"weight": 1,
 					"upright": false,
 					"tinted": true,
+					"shadow": {
+						"flat": 0.45,
+						"foot": 0.1229,
+						"ground": 0.2731,
+						"kind": "lying",
+						"reach": 0.0494,
+						"tall": 0.8108,
+						"thick": 0.4047,
+						"width": 0.9875,
+						"x": 0.497
+					},
 					"name": "branch pile",
 					"prep": "desert/decor_bare",
 					"cast_squash": 0.6,
@@ -758,6 +1187,17 @@
 					"weight": 1,
 					"upright": false,
 					"tinted": true,
+					"shadow": {
+						"flat": 0.45,
+						"foot": 0.0921,
+						"ground": 0.2895,
+						"kind": "stone",
+						"reach": 0.0494,
+						"tall": 0.788,
+						"thick": 0.5295,
+						"width": 0.9875,
+						"x": 0.499
+					},
 					"name": "brick pile",
 					"prep": "desert/decor_bare"
 				},
@@ -771,6 +1211,17 @@
 					"weight": 1,
 					"upright": false,
 					"tinted": true,
+					"shadow": {
+						"flat": 1.0,
+						"foot": 0.062,
+						"ground": 0.2976,
+						"kind": "stone",
+						"reach": 0.0494,
+						"tall": 0.919,
+						"thick": 0.5942,
+						"width": 0.9875,
+						"x": 0.5001
+					},
 					"name": "plank stack",
 					"prep": "desert/decor_bare"
 				},
@@ -781,6 +1232,17 @@
 					"weight": 1,
 					"upright": false,
 					"tinted": true,
+					"shadow": {
+						"flat": 1.0,
+						"foot": 0.2357,
+						"ground": 0.3656,
+						"kind": "stone",
+						"reach": 0.0494,
+						"tall": 0.9361,
+						"thick": 0.342,
+						"width": 0.9875,
+						"x": 0.4656
+					},
 					"name": "beam",
 					"prep": "desert/decor_bare"
 				},
@@ -818,6 +1280,17 @@
 					"weight": 2,
 					"upright": false,
 					"tinted": false,
+					"shadow": {
+						"flat": 1.0,
+						"foot": 0.0372,
+						"ground": 0.2662,
+						"kind": "stone",
+						"reach": 0.0497,
+						"tall": 0.9764,
+						"thick": 0.8144,
+						"width": 0.9938,
+						"x": 0.5106
+					},
 					"name": "sandstone boulder",
 					"prep": "desert/decor_bare"
 				},
@@ -828,6 +1301,17 @@
 					"weight": 2,
 					"upright": false,
 					"tinted": false,
+					"shadow": {
+						"flat": 1.0,
+						"foot": 0.0644,
+						"ground": 0.2666,
+						"kind": "stone",
+						"reach": 0.0497,
+						"tall": 0.8858,
+						"thick": 0.7365,
+						"width": 0.9938,
+						"x": 0.5066
+					},
 					"name": "layered rock",
 					"prep": "desert/decor_bare"
 				},
@@ -838,6 +1322,17 @@
 					"weight": 2,
 					"upright": false,
 					"tinted": false,
+					"shadow": {
+						"flat": 1.0,
+						"foot": 0.0468,
+						"ground": 0.2586,
+						"kind": "stone",
+						"reach": 0.0497,
+						"tall": 0.9255,
+						"thick": 0.6645,
+						"width": 0.9938,
+						"x": 0.4927
+					},
 					"name": "sandstone rocks",
 					"prep": "desert/decor_bare"
 				},
@@ -848,6 +1343,17 @@
 					"weight": 2,
 					"upright": false,
 					"tinted": false,
+					"shadow": {
+						"flat": 0.45,
+						"foot": 0.0234,
+						"ground": 0.2538,
+						"kind": "stone",
+						"reach": 0.0497,
+						"tall": 0.75,
+						"thick": 0.6218,
+						"width": 0.9938,
+						"x": 0.5144
+					},
 					"name": "sandstone slab",
 					"prep": "desert/decor_bare"
 				},
@@ -858,6 +1364,17 @@
 					"weight": 2,
 					"upright": true,
 					"tinted": false,
+					"shadow": {
+						"flat": 1.0,
+						"foot": 0.1174,
+						"ground": 0.3042,
+						"kind": "stand",
+						"reach": 0.0488,
+						"tall": 0.9692,
+						"thick": 0.6367,
+						"width": 0.975,
+						"x": 0.5015
+					},
 					"name": "thorny bush",
 					"prep": "desert/decor_bare",
 					"contact_scale": 0.5,
@@ -872,6 +1389,17 @@
 					"weight": 2,
 					"upright": true,
 					"tinted": false,
+					"shadow": {
+						"flat": 1.0,
+						"foot": 0.0367,
+						"ground": 0.2583,
+						"kind": "stand",
+						"reach": 0.0494,
+						"tall": 0.993,
+						"thick": 0.7291,
+						"width": 0.9875,
+						"x": 0.4939
+					},
 					"name": "tumbleweed",
 					"prep": "desert/decor_bare",
 					"contact_scale": 0.5,
@@ -886,6 +1414,17 @@
 					"weight": 2,
 					"upright": true,
 					"tinted": false,
+					"shadow": {
+						"flat": 1.0,
+						"foot": 0.1226,
+						"ground": 0.2933,
+						"kind": "stand",
+						"reach": 0.0494,
+						"tall": 1.0443,
+						"thick": 0.6168,
+						"width": 0.9875,
+						"x": 0.5005
+					},
 					"name": "agave",
 					"prep": "desert/decor_bare"
 				},
@@ -896,6 +1435,17 @@
 					"weight": 2,
 					"upright": true,
 					"tinted": false,
+					"shadow": {
+						"flat": 1.0,
+						"foot": 0.0469,
+						"ground": 0.1155,
+						"kind": "tuft",
+						"reach": 0.0497,
+						"tall": 1.0737,
+						"thick": 0.6641,
+						"width": 0.9682,
+						"x": 0.4982
+					},
 					"name": "dry grass",
 					"prep": "desert/decor_bare"
 				},
@@ -906,6 +1456,17 @@
 					"weight": 2,
 					"upright": true,
 					"tinted": false,
+					"shadow": {
+						"flat": 1.0,
+						"foot": 0.0822,
+						"ground": 0.2751,
+						"kind": "stand",
+						"reach": 0.0494,
+						"tall": 0.9987,
+						"thick": 0.5695,
+						"width": 0.9875,
+						"x": 0.5067
+					},
 					"name": "cactus",
 					"prep": "desert/decor_bare"
 				},
@@ -916,6 +1477,17 @@
 					"weight": 2,
 					"upright": false,
 					"tinted": false,
+					"shadow": {
+						"flat": 1.0,
+						"foot": 0.2939,
+						"ground": 0.3272,
+						"kind": "lying",
+						"reach": 0.0494,
+						"tall": 0.8905,
+						"thick": 0.2574,
+						"width": 0.9875,
+						"x": 0.4978
+					},
 					"name": "log",
 					"prep": "desert/decor_bare",
 					"cast_squash": 0.9,
@@ -935,6 +1507,17 @@
 					"weight": 2,
 					"upright": false,
 					"tinted": false,
+					"shadow": {
+						"flat": 1.0,
+						"foot": 0.1107,
+						"ground": 0.2911,
+						"kind": "lying",
+						"reach": 0.0497,
+						"tall": 0.8858,
+						"thick": 0.3598,
+						"width": 0.9938,
+						"x": 0.4876
+					},
 					"name": "branch pile",
 					"prep": "desert/decor_bare",
 					"cast_squash": 0.6,
@@ -954,6 +1537,17 @@
 					"weight": 2,
 					"upright": false,
 					"tinted": false,
+					"shadow": {
+						"flat": 0.45,
+						"foot": 0.116,
+						"ground": 0.3033,
+						"kind": "stone",
+						"reach": 0.0497,
+						"tall": 0.8519,
+						"thick": 0.5818,
+						"width": 0.9938,
+						"x": 0.487
+					},
 					"name": "brick pile",
 					"prep": "desert/decor_bare"
 				},
@@ -999,6 +1593,17 @@
 					"weight": 2,
 					"upright": false,
 					"tinted": true,
+					"shadow": {
+						"flat": 1.0,
+						"foot": 0.0393,
+						"ground": 0.2701,
+						"kind": "stone",
+						"reach": 0.0494,
+						"tall": 0.9361,
+						"thick": 0.7939,
+						"width": 0.9875,
+						"x": 0.5021
+					},
 					"name": "rock",
 					"prep": "snow/decor_bare"
 				},
@@ -1009,6 +1614,17 @@
 					"weight": 2,
 					"upright": false,
 					"tinted": true,
+					"shadow": {
+						"flat": 1.0,
+						"foot": 0.0485,
+						"ground": 0.264,
+						"kind": "stone",
+						"reach": 0.0497,
+						"tall": 0.8972,
+						"thick": 0.6218,
+						"width": 0.9938,
+						"x": 0.4779
+					},
 					"name": "rocks",
 					"prep": "snow/decor_bare"
 				},
@@ -1019,6 +1635,17 @@
 					"weight": 1,
 					"upright": false,
 					"tinted": true,
+					"shadow": {
+						"flat": 0.45,
+						"foot": 0.0602,
+						"ground": 0.2791,
+						"kind": "stone",
+						"reach": 0.0497,
+						"tall": 0.7557,
+						"thick": 0.625,
+						"width": 0.9938,
+						"x": 0.5068
+					},
 					"name": "rock slab",
 					"prep": "snow/decor_bare"
 				},
@@ -1029,6 +1656,17 @@
 					"weight": 1,
 					"upright": false,
 					"tinted": true,
+					"shadow": {
+						"flat": 0.45,
+						"foot": 0.2778,
+						"ground": 0.3446,
+						"kind": "lying",
+						"reach": 0.0494,
+						"tall": 0.8051,
+						"thick": 0.3099,
+						"width": 0.9875,
+						"x": 0.4965
+					},
 					"name": "log",
 					"prep": "snow/decor_bare",
 					"cast_squash": 0.9,
@@ -1048,6 +1686,17 @@
 					"weight": 1,
 					"upright": false,
 					"tinted": true,
+					"shadow": {
+						"flat": 0.45,
+						"foot": 0.1229,
+						"ground": 0.2731,
+						"kind": "lying",
+						"reach": 0.0494,
+						"tall": 0.8108,
+						"thick": 0.4047,
+						"width": 0.9875,
+						"x": 0.497
+					},
 					"name": "branch pile",
 					"prep": "snow/decor_bare",
 					"cast_squash": 0.6,
@@ -1067,6 +1716,17 @@
 					"weight": 1,
 					"upright": false,
 					"tinted": true,
+					"shadow": {
+						"flat": 0.45,
+						"foot": 0.0921,
+						"ground": 0.2895,
+						"kind": "stone",
+						"reach": 0.0494,
+						"tall": 0.788,
+						"thick": 0.5295,
+						"width": 0.9875,
+						"x": 0.499
+					},
 					"name": "brick pile",
 					"prep": "snow/decor_bare"
 				},
@@ -1080,6 +1740,17 @@
 					"weight": 1,
 					"upright": false,
 					"tinted": true,
+					"shadow": {
+						"flat": 1.0,
+						"foot": 0.062,
+						"ground": 0.2976,
+						"kind": "stone",
+						"reach": 0.0494,
+						"tall": 0.919,
+						"thick": 0.5942,
+						"width": 0.9875,
+						"x": 0.5001
+					},
 					"name": "plank stack",
 					"prep": "snow/decor_bare"
 				},
@@ -1090,6 +1761,17 @@
 					"weight": 1,
 					"upright": false,
 					"tinted": true,
+					"shadow": {
+						"flat": 1.0,
+						"foot": 0.2357,
+						"ground": 0.3656,
+						"kind": "stone",
+						"reach": 0.0494,
+						"tall": 0.9361,
+						"thick": 0.342,
+						"width": 0.9875,
+						"x": 0.4656
+					},
 					"name": "beam",
 					"prep": "snow/decor_bare"
 				},
@@ -1124,6 +1806,17 @@
 					"weight": 2,
 					"upright": false,
 					"tinted": false,
+					"shadow": {
+						"flat": 1.0,
+						"foot": 0.0265,
+						"ground": 0.2519,
+						"kind": "stone",
+						"reach": 0.0497,
+						"tall": 0.8915,
+						"thick": 0.7697,
+						"width": 0.9938,
+						"x": 0.4984
+					},
 					"name": "snow rock",
 					"prep": "snow/decor_bare",
 					"contact_scale": 1.3
@@ -1135,6 +1828,17 @@
 					"weight": 2,
 					"upright": false,
 					"tinted": false,
+					"shadow": {
+						"flat": 0.45,
+						"foot": 0.036,
+						"ground": 0.2479,
+						"kind": "stone",
+						"reach": 0.0497,
+						"tall": 0.8462,
+						"thick": 0.7097,
+						"width": 0.9938,
+						"x": 0.5042
+					},
 					"name": "ice block",
 					"prep": "snow/decor_bare"
 				},
@@ -1145,6 +1849,17 @@
 					"weight": 2,
 					"upright": false,
 					"tinted": false,
+					"shadow": {
+						"flat": 0.45,
+						"foot": 0.036,
+						"ground": 0.2508,
+						"kind": "stone",
+						"reach": 0.0497,
+						"tall": 0.8519,
+						"thick": 0.6443,
+						"width": 0.9938,
+						"x": 0.4996
+					},
 					"name": "snowy rocks",
 					"prep": "snow/decor_bare"
 				},
@@ -1155,6 +1870,17 @@
 					"weight": 2,
 					"upright": false,
 					"tinted": false,
+					"shadow": {
+						"flat": 0.45,
+						"foot": 0.0327,
+						"ground": 0.2611,
+						"kind": "stone",
+						"reach": 0.0494,
+						"tall": 0.7481,
+						"thick": 0.6291,
+						"width": 0.9875,
+						"x": 0.5128
+					},
 					"name": "snow slab",
 					"prep": "snow/decor_bare"
 				},
@@ -1165,6 +1891,17 @@
 					"weight": 2,
 					"upright": true,
 					"tinted": false,
+					"shadow": {
+						"flat": 1.0,
+						"foot": 0.0586,
+						"ground": 0.2753,
+						"kind": "stand",
+						"reach": 0.0494,
+						"tall": 0.8734,
+						"thick": 0.672,
+						"width": 0.9875,
+						"x": 0.5008
+					},
 					"name": "snowy bush",
 					"prep": "snow/decor_bare"
 				},
@@ -1175,6 +1912,17 @@
 					"weight": 2,
 					"upright": true,
 					"tinted": false,
+					"shadow": {
+						"flat": 1.0,
+						"foot": 0.0577,
+						"ground": 0.225,
+						"kind": "stand",
+						"reach": 0.0491,
+						"tall": 0.8838,
+						"thick": 0.2674,
+						"width": 0.9812,
+						"x": 0.4933
+					},
 					"name": "bare bush",
 					"prep": "snow/decor_bare"
 				},
@@ -1185,6 +1933,17 @@
 					"weight": 2,
 					"upright": true,
 					"tinted": false,
+					"shadow": {
+						"flat": 1.0,
+						"foot": 0.0563,
+						"ground": 0.2076,
+						"kind": "stand",
+						"reach": 0.0581,
+						"tall": 1.2112,
+						"thick": 0.5353,
+						"width": 0.9853,
+						"x": 0.4882
+					},
 					"name": "fir",
 					"prep": "snow/decor_bare"
 				},
@@ -1195,6 +1954,17 @@
 					"weight": 2,
 					"upright": true,
 					"tinted": false,
+					"shadow": {
+						"flat": 0.45,
+						"foot": 0.0464,
+						"ground": 0.124,
+						"kind": "tuft",
+						"reach": 0.0488,
+						"tall": 0.7038,
+						"thick": 0.2822,
+						"width": 0.975,
+						"x": 0.4967
+					},
 					"name": "snow grass",
 					"prep": "snow/decor_bare",
 					"contact_scale": 1.3
@@ -1206,6 +1976,17 @@
 					"weight": 2,
 					"upright": false,
 					"tinted": false,
+					"shadow": {
+						"flat": 0.45,
+						"foot": 0.0402,
+						"ground": 0.2636,
+						"kind": "stone",
+						"reach": 0.0497,
+						"tall": 0.7726,
+						"thick": 0.6421,
+						"width": 0.9938,
+						"x": 0.502
+					},
 					"name": "snow mound",
 					"prep": "snow/decor_bare"
 				},
@@ -1216,6 +1997,17 @@
 					"weight": 2,
 					"upright": false,
 					"tinted": false,
+					"shadow": {
+						"flat": 0.45,
+						"foot": 0.2899,
+						"ground": 0.3666,
+						"kind": "lying",
+						"reach": 0.0497,
+						"tall": 0.8179,
+						"thick": 0.3072,
+						"width": 0.9938,
+						"x": 0.5044
+					},
 					"name": "log",
 					"prep": "snow/decor_bare",
 					"cast_squash": 0.9,
@@ -1235,6 +2027,17 @@
 					"weight": 2,
 					"upright": false,
 					"tinted": false,
+					"shadow": {
+						"flat": 0.45,
+						"foot": 0.0546,
+						"ground": 0.25,
+						"kind": "lying",
+						"reach": 0.0494,
+						"tall": 0.8165,
+						"thick": 0.4748,
+						"width": 0.9875,
+						"x": 0.5133
+					},
 					"name": "branch pile",
 					"prep": "snow/decor_bare",
 					"cast_squash": 0.6,
@@ -1254,6 +2057,17 @@
 					"weight": 2,
 					"upright": false,
 					"tinted": false,
+					"shadow": {
+						"flat": 0.45,
+						"foot": 0.0565,
+						"ground": 0.2627,
+						"kind": "stone",
+						"reach": 0.0494,
+						"tall": 0.7994,
+						"thick": 0.5842,
+						"width": 0.9875,
+						"x": 0.5072
+					},
 					"name": "brick pile",
 					"prep": "snow/decor_bare"
 				},
@@ -1299,6 +2113,17 @@
 					"weight": 2,
 					"upright": false,
 					"tinted": true,
+					"shadow": {
+						"flat": 1.0,
+						"foot": 0.0393,
+						"ground": 0.2701,
+						"kind": "stone",
+						"reach": 0.0494,
+						"tall": 0.9361,
+						"thick": 0.7939,
+						"width": 0.9875,
+						"x": 0.5021
+					},
 					"name": "rock",
 					"prep": "city/decor_bare"
 				},
@@ -1309,6 +2134,17 @@
 					"weight": 2,
 					"upright": false,
 					"tinted": true,
+					"shadow": {
+						"flat": 1.0,
+						"foot": 0.0485,
+						"ground": 0.264,
+						"kind": "stone",
+						"reach": 0.0497,
+						"tall": 0.8972,
+						"thick": 0.6218,
+						"width": 0.9938,
+						"x": 0.4779
+					},
 					"name": "rocks",
 					"prep": "city/decor_bare"
 				},
@@ -1319,6 +2155,17 @@
 					"weight": 1,
 					"upright": false,
 					"tinted": true,
+					"shadow": {
+						"flat": 0.45,
+						"foot": 0.0602,
+						"ground": 0.2791,
+						"kind": "stone",
+						"reach": 0.0497,
+						"tall": 0.7557,
+						"thick": 0.625,
+						"width": 0.9938,
+						"x": 0.5068
+					},
 					"name": "rock slab",
 					"prep": "city/decor_bare"
 				},
@@ -1329,6 +2176,17 @@
 					"weight": 1,
 					"upright": false,
 					"tinted": true,
+					"shadow": {
+						"flat": 0.45,
+						"foot": 0.2778,
+						"ground": 0.3446,
+						"kind": "lying",
+						"reach": 0.0494,
+						"tall": 0.8051,
+						"thick": 0.3099,
+						"width": 0.9875,
+						"x": 0.4965
+					},
 					"name": "log",
 					"prep": "city/decor_bare",
 					"cast_squash": 0.9,
@@ -1348,6 +2206,17 @@
 					"weight": 1,
 					"upright": false,
 					"tinted": true,
+					"shadow": {
+						"flat": 0.45,
+						"foot": 0.1229,
+						"ground": 0.2731,
+						"kind": "lying",
+						"reach": 0.0494,
+						"tall": 0.8108,
+						"thick": 0.4047,
+						"width": 0.9875,
+						"x": 0.497
+					},
 					"name": "branch pile",
 					"prep": "city/decor_bare",
 					"cast_squash": 0.6,
@@ -1367,6 +2236,17 @@
 					"weight": 1,
 					"upright": false,
 					"tinted": true,
+					"shadow": {
+						"flat": 0.45,
+						"foot": 0.0921,
+						"ground": 0.2895,
+						"kind": "stone",
+						"reach": 0.0494,
+						"tall": 0.788,
+						"thick": 0.5295,
+						"width": 0.9875,
+						"x": 0.499
+					},
 					"name": "brick pile",
 					"prep": "city/decor_bare"
 				},
@@ -1393,6 +2273,17 @@
 					"weight": 2,
 					"upright": false,
 					"tinted": true,
+					"shadow": {
+						"flat": 0.45,
+						"foot": 0.0805,
+						"ground": 0.3,
+						"kind": "stone",
+						"reach": 0.0497,
+						"tall": 0.8066,
+						"thick": 0.5443,
+						"width": 0.9938,
+						"x": 0.4909
+					},
 					"name": "concrete chunk",
 					"prep": "city/decor_bare"
 				},
@@ -1403,6 +2294,17 @@
 					"weight": 2,
 					"upright": false,
 					"tinted": true,
+					"shadow": {
+						"flat": 1.0,
+						"foot": 0.0625,
+						"ground": 0.28,
+						"kind": "stone",
+						"reach": 0.05,
+						"tall": 0.9038,
+						"thick": 0.4698,
+						"width": 1.0,
+						"x": 0.5107
+					},
 					"name": "concrete rubble",
 					"prep": "city/decor_bare"
 				},
@@ -1413,6 +2315,17 @@
 					"weight": 2,
 					"upright": false,
 					"tinted": true,
+					"shadow": {
+						"flat": 0.45,
+						"foot": 0.0121,
+						"ground": 0.2493,
+						"kind": "stone",
+						"reach": 0.0497,
+						"tall": 0.8406,
+						"thick": 0.7625,
+						"width": 0.9938,
+						"x": 0.4976
+					},
 					"name": "concrete slab",
 					"prep": "city/decor_bare"
 				},
@@ -1423,6 +2336,17 @@
 					"weight": 2,
 					"upright": false,
 					"tinted": true,
+					"shadow": {
+						"flat": 1.0,
+						"foot": 0.0399,
+						"ground": 0.2655,
+						"kind": "stone",
+						"reach": 0.0494,
+						"tall": 0.9247,
+						"thick": 0.7541,
+						"width": 0.9875,
+						"x": 0.4963
+					},
 					"name": "broken concrete",
 					"prep": "city/decor_bare"
 				},
@@ -1433,6 +2357,17 @@
 					"weight": 2,
 					"upright": false,
 					"tinted": true,
+					"shadow": {
+						"flat": 1.0,
+						"foot": 0.062,
+						"ground": 0.2976,
+						"kind": "stone",
+						"reach": 0.0494,
+						"tall": 0.919,
+						"thick": 0.5942,
+						"width": 0.9875,
+						"x": 0.5001
+					},
 					"name": "plank stack",
 					"prep": "city/decor_bare"
 				},
@@ -1443,6 +2378,17 @@
 					"weight": 2,
 					"upright": false,
 					"tinted": true,
+					"shadow": {
+						"flat": 1.0,
+						"foot": 0.2357,
+						"ground": 0.3656,
+						"kind": "stone",
+						"reach": 0.0494,
+						"tall": 0.9361,
+						"thick": 0.342,
+						"width": 0.9875,
+						"x": 0.4656
+					},
 					"name": "beam",
 					"prep": "city/decor_bare"
 				},
@@ -1453,6 +2399,17 @@
 					"weight": 2,
 					"upright": false,
 					"tinted": true,
+					"shadow": {
+						"flat": 0.45,
+						"foot": 0.0417,
+						"ground": 0.2876,
+						"kind": "stone",
+						"reach": 0.0494,
+						"tall": 0.7595,
+						"thick": 0.5595,
+						"width": 0.9875,
+						"x": 0.4964
+					},
 					"name": "brick scrap",
 					"prep": "city/decor_bare"
 				},
@@ -1463,6 +2420,17 @@
 					"weight": 2,
 					"upright": false,
 					"tinted": true,
+					"shadow": {
+						"flat": 0.45,
+						"foot": 0.1653,
+						"ground": 0.3196,
+						"kind": "lying",
+						"reach": 0.0494,
+						"tall": 0.8506,
+						"thick": 0.2574,
+						"width": 0.9875,
+						"x": 0.5022
+					},
 					"name": "wire tangle",
 					"prep": "city/decor_bare"
 				},
@@ -1473,6 +2441,17 @@
 					"weight": 2,
 					"upright": false,
 					"tinted": true,
+					"shadow": {
+						"flat": 1.0,
+						"foot": 0.2537,
+						"ground": 0.3759,
+						"kind": "stone",
+						"reach": 0.0494,
+						"tall": 0.9133,
+						"thick": 0.3772,
+						"width": 0.9875,
+						"x": 0.4875
+					},
 					"name": "stone curb",
 					"prep": "city/decor_bare"
 				},
@@ -1502,6 +2481,17 @@
 					"weight": 2,
 					"upright": true,
 					"tinted": false,
+					"shadow": {
+						"flat": 1.0,
+						"foot": 0.0599,
+						"ground": 0.252,
+						"kind": "stand",
+						"reach": 0.0494,
+						"tall": 0.9475,
+						"thick": 0.6343,
+						"width": 0.9875,
+						"x": 0.5065
+					},
 					"name": "weedy bush",
 					"prep": "city/decor_bare"
 				},
@@ -1512,6 +2502,17 @@
 					"weight": 2,
 					"upright": true,
 					"tinted": false,
+					"shadow": {
+						"flat": 1.0,
+						"foot": 0.049,
+						"ground": 0.1338,
+						"kind": "tuft",
+						"reach": 0.0494,
+						"tall": 0.9475,
+						"thick": 0.6621,
+						"width": 0.9875,
+						"x": 0.4975
+					},
 					"name": "grass clump",
 					"prep": "city/decor_bare"
 				},
@@ -1522,6 +2523,17 @@
 					"weight": 2,
 					"upright": false,
 					"tinted": false,
+					"shadow": {
+						"flat": 0.45,
+						"foot": 0.1,
+						"ground": 0.2856,
+						"kind": "stone",
+						"reach": 0.0494,
+						"tall": 0.8506,
+						"thick": 0.6068,
+						"width": 0.9875,
+						"x": 0.4896
+					},
 					"name": "brick pile",
 					"prep": "city/decor_bare"
 				},

@@ -29,7 +29,29 @@ public:
 	 * Null when no sprite of the requested kind exists. `InRows` is the map height in tiles. */
 	static DecorLayer* Create(const model::DecorSettings& InSettings, const TArray<model::DecorSprite>& InSprites, int InRows, const cocos2d::Vec2& InShadowPerTile, float InShadowOpacity, const cocos2d::Vec2& InBakedFall = cocos2d::Vec2::ZERO, const cocos2d::Vec2& InSunFall = cocos2d::Vec2::ZERO, DecorPass InPass = DecorPass::All);
 
+	/** Rebuilds the live shadows of the big objects for another sun (same units as InSunFall of Create). */
+	void SetSunFall(const cocos2d::Vec2& InSunFall);
+
 private:
+	/** A big object whose shadow is projected live from its own silhouette (see model::DecorShadowShape). */
+	struct LiveShadow
+	{
+		cocos2d::Node* Holder = nullptr; // the shadow nodes of this object, rebuilt when the sun moves
+		model::DecorShadowShape Shape;
+		std::string SoftFrame;	   // the soft silhouette (_ss), SoftPad larger on every side
+		cocos2d::Size PictureSize; // the sprite picture, in points
+		float Scale = 1.0f;
+		float Squash = 1.0f; // the sprite's own vertical squash
+		cocos2d::Color3B Color;
+		float Strength = 1.0f;
+	};
+
+	void BuildLive(const LiveShadow& InShadow) const;
+
+	TArray<LiveShadow> LiveShadows;
+	cocos2d::Vec2 BakedFall;
+	cocos2d::Vec2 SunFall;
+
 	void Build(const model::DecorSettings& InSettings, const TArray<model::DecorSprite>& InSprites, int InRows, const cocos2d::Vec2& InShadowPerTile, float InShadowOpacity, const cocos2d::Vec2& InBakedFall, const cocos2d::Vec2& InSunFall, DecorPass InPass);
 };
 } // namespace game::view::cocos
