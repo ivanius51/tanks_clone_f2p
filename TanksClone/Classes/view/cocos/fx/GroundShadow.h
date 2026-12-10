@@ -27,10 +27,19 @@ public:
 	/** How the flashes of explosions and shots push the shadow of something InHeight tiles tall standing here. */
 	static model::Vec2f GetFlashPush(const cocos2d::Node& InCaster, float InHeight);
 	static cocos2d::Sprite* Find(const cocos2d::Node& InCaster);
+	/** The kind a caster's shadow was attached with; false when it has none. */
+	static bool GetKind(const cocos2d::Node& InCaster, model::DepthCaster& OutKind);
+	/** A building's standing height as a share of its full height (0..1): a worn building throws a shorter shadow. */
+	static void SetBuildingShare(cocos2d::Node& InCaster, float InShare);
+	/** A solid stand-in for a building, hidden in the main pass: the height pass draws it with its height share in red. */
+	static cocos2d::Sprite* FindHeightProxy(const cocos2d::Node& InCaster);
 	static constexpr const char* NodeName = "ground_shadow";
+	static constexpr const char* HeightProxyName = "ground_shadow_height";
 
 private:
 	static void Refresh(cocos2d::Sprite& InShadow, model::DepthCaster InKind, float InGroundScale);
+	/** A building's shadow is the sweep of its footprint along the fall of its height, like a wall's, drawn as one polygon. */
+	static void RefreshBuilding(cocos2d::Sprite& InShadow, cocos2d::Sprite& InCaster);
 	/** Returns the squash applied to the caster (1 when not tilted). */
 	static float UpdateTilt(cocos2d::Sprite& InCaster, model::DepthCaster InKind);
 };

@@ -969,7 +969,7 @@ namespace tests
 					0.12f, "blast.png" });
 				return;
 			}
-			if (InPart == "buildings")
+			if (InPart == "buildings" || InPart == "buildings_light")
 			{
 				// Each tileset with its two buildings: whole, then worn down (roof torn open), then fallen.
 				struct Style
@@ -978,10 +978,24 @@ namespace tests
 					char Small;
 					char Large;
 				};
+				const bool bLight = InPart == "buildings_light";
+				for (const int Quality : { 2, 3 })
+				for (const float Elevation : { 53.0f, 14.0f })
 				for (const Style& Look : { Style{ "city", 'K', 'L' }, Style{ "field", 'O', 'Q' }, Style{ "dirt", 'U', 'V' }, Style{ "snow", 'K', 'L' }, Style{ "desert", 'U', 'V' } })
 				{
-					const auto Load = [Look]()
+					if (!bLight ? (Quality != 2 || Elevation != 53.0f) : (std::string_view(Look.Tileset) != "city" && std::string_view(Look.Tileset) != "field"))
 					{
+						continue;
+					}
+					const auto Load = [Look, Quality, Elevation, bLight]()
+					{
+						if (bLight)
+						{
+							GameContext::Get<ProfileManager>().Get().GraphicsQualityLevel = Quality;
+							GameContext::Get<ProfileManager>().ApplySettings();
+							GameContext::Get<DepthLook>().EditSettings().GetLight().SetElevationDeg(Elevation);
+							GameContext::Get<DepthLook>().PinTuning();
+						}
 						if (GShow.SizeWidth > 0)
 						{
 							SetVirtualFrame(GShow.SizeWidth, GShow.SizeHeight);
@@ -1019,7 +1033,7 @@ namespace tests
 							}
 						}
 					};
-					const std::string Name = Look.Tileset;
+					const std::string Name = std::string(Look.Tileset) + (bLight ? cocos2d::StringUtils::format("_q%d_%s", Quality, Elevation > 30.0f ? "high" : "low") : std::string());
 					GShow.Shots.PushBack({ Load, 3.0f, "building_" + Name + "_whole.png", GShow.SizeWidth, GShow.SizeHeight });
 					GShow.Shots.PushBack({ [Hurt]()
 						{ Hurt(3); },
