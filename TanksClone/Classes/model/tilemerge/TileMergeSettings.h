@@ -175,6 +175,22 @@ public:
 		float Sand = 0.0f;      // how much of the mud is covered by sand (0 = none)
 		float Soft = 0.05f;     // softness of the border itself (half width of its fade, in coverage)
 	};
+	/**
+	 * The base ground as a blend of a few big seamless pictures (the "splat" look): at the start of a level one picture of the whole map is
+	 * mixed from them by smooth noise, so a patch of another ground can be many tiles wide. Off unless the tileset names a texture.
+	 */
+	struct SplatLook
+	{
+		std::string Texture;      // a strip of Count square pictures side by side; the first is the base, the others lie over it in patches
+		int Count = 0;
+		float TextureTiles = 4.0f; // tiles one picture covers before it repeats
+		float PatchTiles = 9.0f;   // size of a patch, in tiles
+		float Sharp = 0.1f;        // softness of the border between two grounds
+		float Detail = 0.5f;       // how much the brightness of the pictures shapes the border (ragged, natural)
+		float Coverage[3]{ 0.3f, 0.15f, 0.0f }; // share of the map that picture 2, 3 and 4 take
+		bool IsEnabled() const { return !Texture.empty() && Count >= 2; }
+	};
+	const SplatLook& GetSplat() const { return Splat; }
 	const ShoreLook& GetShore() const { return Shore; }
 	/** Width of the ragged rim of the unmerged forest cells, in pixels of a 32 px tile. */
 	float GetForestEdgePx() const { return ForestEdgePx; }
@@ -239,6 +255,7 @@ private:
 	bool bGroundArt = false;
 	float ForestEdgePx = 8.0f;
 	ShoreLook Shore;
+	SplatLook Splat;
 	MergeBakeBackend BakeBackend = MergeBakeBackend::Auto;
 	std::array<std::uint8_t, 3> OverlayColor{ 236, 236, 240 };
 	int CellPixels = 32;
