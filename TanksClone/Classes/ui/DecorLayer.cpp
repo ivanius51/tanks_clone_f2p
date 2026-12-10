@@ -425,14 +425,14 @@ void DecorLayer::BuildLive(const LiveShadow& InShadow) const
 	{
 		// contact: a soft dark oval with an almost black core right at the lowest edge under the centre
 		const float Opaque = Shape.Width * Width;
-		const cocos2d::Vec2 At((Shape.X - 0.5f) * Width, Shape.Foot * Height + Opaque * 0.04f);
-		for (const auto& [OvalWidth, OvalHeight, Opacity] : { std::tuple{ 0.95f, 0.26f, 0.85f }, std::tuple{ 0.56f, 0.14f, 0.97f } })
+		const cocos2d::Vec2 At((Shape.X - 0.5f) * Width, Shape.Foot * Height - Opaque * 0.06f); // its dense middle peeks out under the base, the soft rim alone would hide
+		for (const auto& [OvalWidth, OvalHeight, Opacity] : { std::tuple{ 1.19f, 0.42f, 1.0f }, std::tuple{ 0.7f, 0.24f, 1.0f } })
 		{
 			if (cocos2d::Sprite* const Oval = cocos2d::Sprite::createWithTexture(GetSoftEllipse()))
 			{
-				Oval->setColor(InShadow.Color);
+				Oval->setColor(cocos2d::Color3B(InShadow.Color.r / 2, InShadow.Color.g / 2, InShadow.Color.b / 2)); // almost black
 				Oval->setOpacity(static_cast<GLubyte>(std::clamp(255.0f * Opacity, 0.0f, 255.0f)));
-				Oval->setScale(Opaque * OvalWidth / 64.0f, Opaque * OvalHeight / 64.0f);
+				Oval->setScale(Opaque * OvalWidth / Oval->getContentSize().width, Opaque * OvalHeight / Oval->getContentSize().height); // the texture is 64 pixels, not 64 points
 				Oval->setPosition(At);
 				Ground2D->addChild(Oval);
 			}
