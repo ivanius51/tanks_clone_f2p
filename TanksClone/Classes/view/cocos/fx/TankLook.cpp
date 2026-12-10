@@ -404,25 +404,10 @@ void TankLook::PlayDestroyed(Vehicle& InTank, cocos2d::Sprite* const InWreck) co
 	// Cells drawn after a hit are children: they take the burnt tint too.
 	Hull->setCascadeColorEnabled(true);
 	Hull->setColor(Wreck.FlashColor);
-	// The whole hull is no solid block: its blocky sprite and shadow give way to a few torn, charred hull pieces lying in the crater
+	// The whole hull is no solid block: its blocky sprite and shadow give way to the charred pieces it breaks into (ThrowPieces) lying in the crater
 	// (the wreck object itself stays, invisible, for collisions and its timer).
 	GroundShadow::Release(*Hull);
 	Hull->setVisible(false);
-	ThrowPieces(*TankSprite);
-	// two broken bits of the hull itself (torn, charred) lie in the crater
-	for (int Bit = 0; Bit < 3; ++Bit)
-	{
-		cocos2d::Sprite* const Chunk = cocos2d::Sprite::createWithSpriteFrame(TankSprite->getSpriteFrame());
-		if (!Chunk || !Hull->getParent())
-		{
-			break;
-		}
-		Chunk->setPosition(Hull->getPosition() + cocos2d::Vec2(Bit == 0 ? -0.32f : (Bit == 1 ? 0.3f : 0.0f), Bit == 2 ? -0.3f : model::VisualRandom().Float(-0.25f, 0.25f)) * TileSize);
-		Chunk->setRotation(model::VisualRandom().Float(0.0f, 360.0f));
-		Chunk->setScale(Hull->getScaleX() * 0.7f);
-		Hull->getParent()->addChild(Chunk, view::cocos::GetZOrder(model::RenderLayer::Debris));
-		effects::SettleWreckPart(*Chunk, ScorchHoldSeconds, true);
-	}
 
 	const float SmokeRise = Wreck.SmokeRise;
 	const float SmokeTime = Wreck.SmokeTime;
@@ -499,8 +484,7 @@ void TankLook::ThrowPieces(cocos2d::Sprite& InTankSprite) const
 	const WreckSettings& Wreck = Settings.Wreck;
 	cocos2d::SpriteFrame* const Frame = InTankSprite.getSpriteFrame();
 	cocos2d::Node* const Layer = InTankSprite.getParent();
-	// A frame stored rotated in the atlas can't be cut by plain sub-rects.
-	if (Frame->isRotated() || Wreck.PieceCount <= 0 /* at most five parts lie in the crater */)
+	if (Wreck.PieceCount <= 0)
 	{
 		return;
 	}
@@ -521,13 +505,19 @@ void TankLook::ThrowPieces(cocos2d::Sprite& InTankSprite) const
 		std::swap(Cells[Index], Cells[model::VisualRandom().Int(0, Index)]);
 	}
 	const cocos2d::Vec2 Center = InTankSprite.getPosition();
-	for (int Index = 0; Index < std::min({ Wreck.PieceCount, static_cast<int>(Cells.Size()), 5 }); ++Index)
+	for (int Index = 0; Index < std::min(Wreck.PieceCount, static_cast<int>(Cells.Size())); ++Index)
 	{
 		const int Column = Cells[Index] % Grid;
 		const int Row = Cells[Index] / Grid;
-		const cocos2d::Rect Part(Whole.origin.x + Column * Whole.size.width / Grid, Whole.origin.y + Row * Whole.size.height / Grid,
-			Whole.size.width / Grid, Whole.size.height / Grid);
-		cocos2d::Sprite* const Piece = cocos2d::Sprite::createWithTexture(Frame->getTexture(), Part);
+		const float CellWide = Whole.size.width / Grid;
+		const float CellHigh = Whole.size.height / Grid;
+		// a frame stored rotated in the atlas has its x axis along the atlas y and its y axis (up) along the atlas x
+		const float FromBottom = Whole.size.height - (Row + 1) * CellHigh;
+		const cocos2d::Rect Part = Frame->isRotated() ? cocos2d::Rect(Whole.origin.x + FromBottom, Whole.origin.y + Column * CellWide, CellWide, CellHigh)
+		                                              : cocos2d::Rect(Whole.origin.x + Column * CellWide, Whole.origin.y + Row * CellHigh, CellWide, CellHigh);
+		// each piece is a frame of its own, so the charring can cut and tint it like the turret
+		cocos2d::SpriteFrame* const PieceFrame = cocos2d::SpriteFrame::createWithTexture(Frame->getTexture(), Part, Frame->isRotated(), cocos2d::Vec2::ZERO, Part.size);
+		cocos2d::Sprite* const Piece = cocos2d::Sprite::createWithSpriteFrame(PieceFrame);
 		const cocos2d::Vec2 Local((Column + 0.5f) * Content.width / Grid, (Grid - Row - 0.5f) * Content.height / Grid);
 		const cocos2d::Vec2 Position = Layer->convertToNodeSpace(InTankSprite.convertToWorldSpace(Local));
 		Piece->setPosition(Position);
@@ -546,7 +536,7 @@ void TankLook::ThrowPieces(cocos2d::Sprite& InTankSprite) const
 				cocos2d::ScaleBy::create(Wreck.PieceSeconds, 0.85f),
 				nullptr),
 			cocos2d::CallFunc::create([Piece]()
-				{ effects::SettleWreckPart(*Piece, ScorchHoldSeconds); }),
+				{ effects::SettleWreckPart(*Piece, ScorchHoldSeconds, true); }),
 			nullptr));
 	}
 }
