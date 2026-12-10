@@ -69,7 +69,7 @@ void DecorLayer::Build(const model::DecorSettings& InSettings, const TArray<mode
 		const bool bStanding = Item.bUpright;
 		const float Y = (static_cast<float>(InRows) - Placed.Row) * TileSize;
 		const cocos2d::Vec2 Anchor(0.5f, bStanding ? StandingAnchorY : 0.5f);
-		const cocos2d::Vec2 Position(Placed.Column * TileSize, Y);
+		const cocos2d::Vec2 Position(Placed.Column * TileSize, Y + Item.Lift * TileSize);
 		if (Item.bTinted)
 		{
 			Sprite->setColor(cocos2d::Color3B(Tint[0], Tint[1], Tint[2]));
@@ -82,7 +82,7 @@ void DecorLayer::Build(const model::DecorSettings& InSettings, const TArray<mode
 				const float BaseScale = Item.SizeTiles * Placed.Scale * 2.6f * TileSize / Base->getContentSize().width;
 				Base->setAnchorPoint(cocos2d::Vec2(0.5f, StandingAnchorY));
 				Base->setScale(Placed.bFlip ? -BaseScale : BaseScale, BaseScale);
-				Base->setPosition(Position);
+				Base->setPosition(Position.x, Position.y - Item.Lift * TileSize); // the leaves stay on the ground, the head stands up
 				addChild(Base, -static_cast<int>(Y) * 2 - 1);
 			}
 		}

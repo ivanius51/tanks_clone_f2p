@@ -95,6 +95,7 @@ def entry(frame, group, size, weight, upright, tinted, under=None, **extra):
     result = {"frame": frame, "group": group, "size": round(size, 2), "weight": weight, "upright": upright, "tinted": tinted}
     if under:
         result["under"] = under
+        result["lift"] = 0.14  # a flower head stands up on its stalk instead of lying on the leaves
     if group == "big" and frame in NAME_BY_FRAME:
         result["name"] = NAME_BY_FRAME[frame]
         extra = dict(extra, **load_overrides().get(NAME_BY_FRAME[frame], {}))
