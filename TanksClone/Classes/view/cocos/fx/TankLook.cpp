@@ -376,6 +376,12 @@ void TankLook::PlayShotGlow(cocos2d::Node& InTankNode) const
 	Glow->runAction(cocos2d::Sequence::create(cocos2d::FadeOut::create(Settings.ShotGlowSeconds), cocos2d::RemoveSelf::create(), nullptr));
 }
 
+namespace
+{
+// how long the parts of a wreck lie in their crater at full strength before the long fade
+constexpr float ScorchHoldSeconds = 25.0f;
+}
+
 void TankLook::PlayDestroyed(Vehicle& InTank, cocos2d::Sprite* const InWreck) const
 {
 	auto* const TankSprite = CheckedCast<cocos2d::Sprite>(Bound);
@@ -403,6 +409,23 @@ void TankLook::PlayDestroyed(Vehicle& InTank, cocos2d::Sprite* const InWreck) co
 	GroundShadow::Release(*Hull);
 	Hull->setVisible(false);
 	ThrowPieces(*TankSprite);
+	// two broken bits of the hull itself (torn, charred) lie in the crater
+	for (int Bit = 0; Bit < 2; ++Bit)
+	{
+		cocos2d::Sprite* const Chunk = cocos2d::Sprite::createWithSpriteFrame(Hull->getSpriteFrame());
+		if (!Chunk || !Hull->getParent())
+		{
+			break;
+		}
+		Chunk->setPosition(Hull->getPosition() + cocos2d::Vec2(model::VisualRandom().Float(-0.3f, 0.3f), model::VisualRandom().Float(-0.3f, 0.3f)) * TileSize);
+		Chunk->setRotation(model::VisualRandom().Float(0.0f, 360.0f));
+		Chunk->setScale(Hull->getScaleX() * 0.6f);
+		Hull->getParent()->addChild(Chunk, view::cocos::GetZOrder(model::RenderLayer::Debris));
+		effects::TearWreckHull(*Chunk);
+		Chunk->setOpacity(0);
+		Chunk->runAction(cocos2d::Sequence::create(cocos2d::DelayTime::create(0.5f), cocos2d::FadeTo::create(0.2f, 235), cocos2d::DelayTime::create(ScorchHoldSeconds),
+			cocos2d::FadeOut::create(model::VisualRandom().Float(30.0f, 70.0f)), cocos2d::RemoveSelf::create(), nullptr));
+	}
 
 	const float SmokeRise = Wreck.SmokeRise;
 	const float SmokeTime = Wreck.SmokeTime;
@@ -432,12 +455,6 @@ void TankLook::PlayDestroyed(Vehicle& InTank, cocos2d::Sprite* const InWreck) co
 	Hull->runAction(cocos2d::TintTo::create(Wreck.BurnSeconds, Wreck.BurntColor));
 	ThrowPieces(*TankSprite);
 	ThrowTurret(*TankSprite);
-}
-
-namespace
-{
-	// how long the parts of a wreck lie in their crater at full strength before the long fade
-	constexpr float ScorchHoldSeconds = 25.0f;
 }
 
 void TankLook::ThrowTurret(cocos2d::Sprite& InTankSprite) const

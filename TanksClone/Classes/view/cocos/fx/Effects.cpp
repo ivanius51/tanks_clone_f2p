@@ -236,9 +236,9 @@ namespace effects
 		 * The whole shallow crater in one texture (option 5): a smooth lighter bowl in the ground's colour and one soft dark rim,
 		 * darkest on the sun side, with a soft round edge. No rings, no dark centre.
 		 */
-		cocos2d::Texture2D* MakeCraterTexture(const std::string& InKey, const cocos2d::Color3B& InBowl, const cocos2d::Color3B& InRim, const float InBowlAlpha)
+		cocos2d::Texture2D* MakeCraterTexture(const std::string& InKey, const int InVariant, const cocos2d::Color3B& InBowl, const cocos2d::Color3B& InRim, const float InBowlAlpha)
 		{
-			const std::string Key = "crater_tex_" + InKey;
+			const std::string Key = "crater_tex_" + InKey + std::to_string(InVariant);
 			if (cocos2d::Texture2D* const Cached = cocos2d::Director::getInstance()->getTextureCache()->getTextureForKey(Key))
 			{
 				return Cached;
@@ -251,12 +251,27 @@ namespace effects
 				{
 					const float Dx = (static_cast<float>(X) + 0.5f) / Size * 2.0f - 1.0f;
 					const float Dy = (static_cast<float>(Y) + 0.5f) / Size * 2.0f - 1.0f;
-					const float R = std::sqrt(Dx * Dx + Dy * Dy);
+					// low-frequency noise bends the outline (about +-25%); a second one makes the rim uneven and broken in places
+					const auto Noise = [InVariant](const float InX, const float InY, const float InSeed)
+					{
+						const auto Hash = [InVariant, InSeed](const int InI, const int InJ)
+						{ return std::fmod(std::sin(static_cast<float>(InI) * 127.1f + static_cast<float>(InJ) * 311.7f + InSeed + static_cast<float>(InVariant) * 17.3f) * 43758.5453f, 1.0f) * 0.5f + 0.5f; };
+						const int I = static_cast<int>(std::floor(InX));
+						const int J = static_cast<int>(std::floor(InY));
+						const float Fx = SmoothStep(0.0f, 1.0f, InX - static_cast<float>(I));
+						const float Fy = SmoothStep(0.0f, 1.0f, InY - static_cast<float>(J));
+						const float Top = Hash(I, J) * (1.0f - Fx) + Hash(I + 1, J) * Fx;
+						const float Bottom = Hash(I, J + 1) * (1.0f - Fx) + Hash(I + 1, J + 1) * Fx;
+						return Top * (1.0f - Fy) + Bottom * Fy;
+					};
+					const float Stretch = 1.0f + 0.18f * (static_cast<float>(InVariant % 3) - 1.0f);
+					const float R = std::sqrt(Dx * Dx * Stretch + Dy * Dy / Stretch) / (0.78f + 0.5f * Noise(Dx * 1.7f + 4.0f, Dy * 1.7f + 4.0f, 1.0f));
+					const float RimBreak = 0.35f + 0.65f * Noise(Dx * 3.2f + 9.0f, Dy * 3.2f + 9.0f, 7.0f);
 					const float Sun = 0.5f + 0.5f * (-Dx * 0.6f + Dy * 0.8f) / std::max(R, 0.001f); // darkest at the upper left
-					const float Edge = 1.0f - SmoothStep(0.88f, 1.0f, R);
+					const float Edge = (1.0f - SmoothStep(0.88f, 1.0f, R)) * (1.0f - SmoothStep(0.8f, 1.0f, std::sqrt(Dx * Dx + Dy * Dy)));
 					const float BowlA = InBowlAlpha * (1.0f - SmoothStep(0.55f, 0.9f, R) * 0.35f) * Edge;
 					const float RimShape = std::exp(-std::pow((R - 0.82f) / 0.14f, 2.0f));
-					const float RimA = RimShape * (0.35f + 0.5f * Sun) * Edge;
+					const float RimA = RimShape * (0.35f + 0.5f * Sun) * RimBreak * 1.25f * Edge;
 					const float A = std::max(BowlA, RimA);
 					const float T = RimA / std::max(A, 0.001f);
 					const unsigned char Alpha = static_cast<unsigned char>(std::clamp(A, 0.0f, 1.0f) * 255.0f);
@@ -326,11 +341,12 @@ namespace effects
 				Patch->setOpacity(static_cast<GLubyte>(InOpacity * static_cast<float>(Strength) / 190.0f * 255.0f));
 				Group->addChild(Patch, InZ);
 			};
-			const cocos2d::Color3B Bowl = bSnow ? cocos2d::Color3B(150, 164, 190) : Mix(cocos2d::Color3B(112, 88, 58), Style.Ground, 0.3f, 1.0f);
+			const cocos2d::Color3B Bowl = bSnow ? cocos2d::Color3B(140, 154, 182) : Mix(cocos2d::Color3B(86, 64, 40), Style.Ground, 0.3f, 0.85f);
 			const cocos2d::Color3B RimColor = bSnow ? cocos2d::Color3B(62, 72, 96) : Mix(cocos2d::Color3B(44, 32, 22), Style.Ground, 0.15f, 1.0f);
-			auto* const Crater = cocos2d::Sprite::createWithTexture(MakeCraterTexture(PatchBase, Bowl, RimColor, bSnow ? 0.7f : 0.82f));
+			auto* const Crater = cocos2d::Sprite::createWithTexture(MakeCraterTexture(PatchBase, cocos2d::RandomHelper::random_int(0, 3), Bowl, RimColor, bSnow ? 0.6f : 0.55f));
 			Crater->setBlendFunc(cocos2d::BlendFunc::ALPHA_NON_PREMULTIPLIED);
-			Crater->setScale(2.1f * Unit * TileSize / 256.0f);
+			Crater->setScale(1.45f * Unit * TileSize / 256.0f);
+			Crater->setRotation(cocos2d::RandomHelper::random_real(0.0f, 360.0f));
 			Crater->setOpacity(static_cast<GLubyte>(std::min(255.0f, 255.0f * static_cast<float>(Strength) / 190.0f)));
 			Group->addChild(Crater, 1);
 			const float Hold = InNode.GetValueOr("seconds", 25.0f);
@@ -505,7 +521,7 @@ void main()
 	float g = dot(rgb, vec3(0.3, 0.59, 0.11));
 	vec3 col = mix(rgb, vec3(g), 0.7);   // desaturated
 	col = mix(col, u_ground, 0.3);       // toward the ground
-	col *= 0.4;                          // burnt
+	col = mix(col, vec3(0.04), 0.5) * 0.5; // burnt, flat dark
 	gl_FragColor = vec4(col * a, a);
 }
 )GLSL";
@@ -584,8 +600,8 @@ void main()
 	float e = edge + (n - 0.5) * 0.5 + (big - 0.5) * 0.7;     // the outline wobbles strongly: no straight cuts
 	float crack = 1.0 - smoothstep(0.0, 0.05, abs(noise(l * 4.0 + 8.1) - 0.5));  // cracks split the hull into pieces
 	float hole = step(0.72, noise(l * 9.0 + 3.7));
-	float lump = smoothstep(0.30, 0.38, noise(l * 2.6 + u_seed) * 0.7 + noise(l * 6.0) * 0.3);  // large chunks broken away
-	float a = c.a * smoothstep(0.12, 0.2, e) * lump * (1.0 - crack) * (1.0 - hole * 0.95) * v_fragmentColor.a;
+	float lump = smoothstep(0.12, 0.22, noise(l * 2.6 + u_seed) * 0.7 + noise(l * 6.0) * 0.3);  // large chunks broken away
+	float a = c.a * smoothstep(0.12, 0.2, e) * lump * (1.0 - crack * 0.9) * v_fragmentColor.a;
 	vec3 rgb = c.rgb / max(c.a, 0.01);
 	float g = dot(rgb, vec3(0.3, 0.59, 0.11));
 	vec3 col = mix(rgb, vec3(g), 0.88);
