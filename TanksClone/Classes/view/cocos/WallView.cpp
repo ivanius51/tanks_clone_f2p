@@ -176,6 +176,7 @@ void WallView::DrawBuilding(const float InHealthShare, const int InSeed)
 	{
 		return;
 	}
+	GroundShadow::SetBuildingShare(*Block, InHealthShare);
 	for (const int Tag : { InteriorTag, RoofTag, FrontTag })
 	{
 		while (cocos2d::Node* Old = Block->getChildByTag(Tag))
@@ -424,6 +425,7 @@ void WallView::LeaveRubble(cocos2d::Sprite& InCell)
 	InCell.setColor(cocos2d::Color3B(110, 100, 92));
 	InCell.setRotation(model::VisualRandom().Float(-25.0f, 25.0f));
 	InCell.setScale(InCell.getScale() * model::VisualRandom().Float(0.7f, 1.0f));
+	GroundShadow::Attach(InCell, model::DepthCaster::Wreck);
 }
 
 } // namespace game::view::cocos

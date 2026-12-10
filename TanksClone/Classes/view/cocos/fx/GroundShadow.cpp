@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <vector>
 
 #include "core/GameConstants.h"
 #include "core/GameContext.h"
@@ -37,14 +38,68 @@ namespace
 	}
 }
 
+namespace
+{
+	class ShareBox : public cocos2d::Ref
+	{
+	public:
+		float Value = 1.0f;
+	};
+	const char* const PolyName = "building_poly";
+	constexpr float WornHeightShare = 0.3f;
+
+	float CrossOf(const cocos2d::Vec2& InO, const cocos2d::Vec2& InA, const cocos2d::Vec2& InB)
+	{
+		return (InA.x - InO.x) * (InB.y - InO.y) - (InA.y - InO.y) * (InB.x - InO.x);
+	}
+
+	/** Convex hull (monotone chain), counter-clockwise. */
+	std::vector<cocos2d::Vec2> HullOf(std::vector<cocos2d::Vec2> InPoints)
+	{
+		std::sort(InPoints.begin(), InPoints.end(), [](const cocos2d::Vec2& InA, const cocos2d::Vec2& InB)
+			{ return InA.x < InB.x || (InA.x == InB.x && InA.y < InB.y); });
+		std::vector<cocos2d::Vec2> Hull(InPoints.size() * 2);
+		size_t Count = 0;
+		for (size_t Index = 0; Index < InPoints.size(); ++Index)
+		{
+			while (Count >= 2 && CrossOf(Hull[Count - 2], Hull[Count - 1], InPoints[Index]) <= 0.0f)
+			{
+				--Count;
+			}
+			Hull[Count++] = InPoints[Index];
+		}
+		for (size_t Index = InPoints.size() - 1, Floor = Count + 1; Index > 0; --Index)
+		{
+			while (Count >= Floor && CrossOf(Hull[Count - 2], Hull[Count - 1], InPoints[Index - 1]) <= 0.0f)
+			{
+				--Count;
+			}
+			Hull[Count++] = InPoints[Index - 1];
+		}
+		Hull.resize(Count > 1 ? Count - 1 : Count);
+		return Hull;
+	}
+}
+
 void GroundShadow::Attach(cocos2d::Sprite& InCaster, const model::DepthCaster InKind)
 {
 	// Attaching again takes the caster's current scale as its ground scale (e.g. after it was sized to its tank).
 	InCaster.removeChildByName(NodeName);
+	InCaster.removeChildByName(HeightProxyName);
 	cocos2d::Sprite* const Shadow = cocos2d::Sprite::create();
 	Shadow->setName(NodeName);
 	Shadow->setTag(static_cast<int>(InKind));
 	InCaster.addChild(Shadow, ShadowZ);
+	if (InKind == model::DepthCaster::Building)
+	{
+		cocos2d::Sprite* const Proxy = cocos2d::Sprite::create();
+		Proxy->setName(HeightProxyName);
+		Proxy->setAnchorPoint(cocos2d::Vec2::ZERO);
+		Proxy->setPosition(cocos2d::Vec2::ZERO);
+		Proxy->setBlendFunc(cocos2d::BlendFunc::DISABLE);
+		Proxy->setVisible(false);
+		InCaster.addChild(Proxy, ShadowZ);
+	}
 	const float GroundScale = std::max(InCaster.getScaleX(), MinNodeScale);
 	Refresh(*Shadow, InKind, GroundScale);
 	Shadow->schedule([Shadow, InKind, GroundScale](float)
@@ -71,6 +126,39 @@ void GroundShadow::Release(cocos2d::Node& InCaster)
 	Shadow->runAction(cocos2d::Sequence::create(cocos2d::FadeOut::create(ReleaseFadeSeconds), cocos2d::RemoveSelf::create(), nullptr));
 }
 
+bool GroundShadow::GetKind(const cocos2d::Node& InCaster, model::DepthCaster& OutKind)
+{
+	const cocos2d::Sprite* const Shadow = Find(InCaster);
+	if (!Shadow)
+	{
+		return false;
+	}
+	OutKind = static_cast<model::DepthCaster>(Shadow->getTag());
+	return true;
+}
+
+void GroundShadow::SetBuildingShare(cocos2d::Node& InCaster, const float InShare)
+{
+	cocos2d::Sprite* const Shadow = Find(InCaster);
+	if (!Shadow)
+	{
+		return;
+	}
+	auto* Box = dynamic_cast<ShareBox*>(Shadow->getUserObject());
+	if (!Box)
+	{
+		Box = new ShareBox();
+		Shadow->setUserObject(Box);
+		Box->release();
+	}
+	Box->Value = WornHeightShare + (1.0f - WornHeightShare) * std::clamp(InShare, 0.0f, 1.0f);
+}
+
+cocos2d::Sprite* GroundShadow::FindHeightProxy(const cocos2d::Node& InCaster)
+{
+	return static_cast<cocos2d::Sprite*>(InCaster.getChildByName(HeightProxyName));
+}
+
 cocos2d::Sprite* GroundShadow::Find(const cocos2d::Node& InCaster)
 {
 	return static_cast<cocos2d::Sprite*>(InCaster.getChildByName(NodeName));
@@ -93,6 +181,11 @@ void GroundShadow::Refresh(cocos2d::Sprite& InShadow, const model::DepthCaster I
 	if (Layer)
 	{
 		Layer->Register(InShadow, *Caster);
+	}
+	if (InKind == model::DepthCaster::Building)
+	{
+		RefreshBuilding(InShadow, *Caster);
+		return;
 	}
 	if (InShadow.getSpriteFrame() != Caster->getSpriteFrame())
 	{
@@ -124,6 +217,56 @@ void GroundShadow::Refresh(cocos2d::Sprite& InShadow, const model::DepthCaster I
 	else
 	{
 		InShadow.setAdditionalTransform(nullptr);
+	}
+}
+
+void GroundShadow::RefreshBuilding(cocos2d::Sprite& InShadow, cocos2d::Sprite& InCaster)
+{
+	DepthLook& Depth = GameContext::Get<DepthLook>();
+	const model::DepthLookSettings& Settings = Depth.GetSettings();
+	const model::SceneLight& Light = Settings.GetLight();
+	const auto* const Box = dynamic_cast<ShareBox*>(InShadow.getUserObject());
+	const float Share = Box ? Box->Value : 1.0f;
+	const cocos2d::Size Content = InCaster.getContentSize();
+	if (cocos2d::Sprite* const Proxy = FindHeightProxy(InCaster))
+	{
+		const cocos2d::Rect Rect(0.0f, 0.0f, Content.width, Content.height);
+		if (!Proxy->getTextureRect().equals(Rect))
+		{
+			Proxy->setTextureRect(Rect);
+		}
+		const GLubyte Red = static_cast<GLubyte>(Share * 255.0f);
+		Proxy->setColor(cocos2d::Color3B(Red, Red, Red));
+	}
+	// The same fall a wall of that height has (the wall shadows' direction), in the caster's own space.
+	const float FullHeight = Settings.GetHeights().GetCaster(model::DepthCaster::Building);
+	const model::Vec2f Fall = Settings.GetScreenShadow(FullHeight * Share) * TileSize;
+	const float CasterScale = std::max(InCaster.getScaleX(), MinNodeScale);
+	const cocos2d::Vec2 Local = ToCasterSpace(InCaster, cocos2d::Vec2(Fall.X, Fall.Y), 1.0f, CasterScale);
+	InShadow.setPosition(cocos2d::Vec2::ZERO);
+	InShadow.setScale(1.0f);
+	InShadow.setAdditionalTransform(nullptr);
+	auto* Poly = static_cast<cocos2d::DrawNode*>(InShadow.getChildByName(PolyName));
+	if (!Poly)
+	{
+		Poly = cocos2d::DrawNode::create();
+		Poly->setName(PolyName);
+		InShadow.addChild(Poly);
+	}
+	std::vector<cocos2d::Vec2> Corners;
+	for (const cocos2d::Vec2& Corner : { cocos2d::Vec2(0.0f, 0.0f), cocos2d::Vec2(Content.width, 0.0f), cocos2d::Vec2(Content.width, Content.height), cocos2d::Vec2(0.0f, Content.height) })
+	{
+		Corners.push_back(Corner);
+		Corners.push_back(Corner + Local);
+	}
+	const std::vector<cocos2d::Vec2> Hull = HullOf(Corners);
+	const model::Color ShadowColor = Light.GetShadowColor();
+	const bool bLayer = ShadowLayer::GetCurrent() != nullptr;
+	const float Alpha = bLayer ? 1.0f : Light.GetShadowOpacity();
+	Poly->clear();
+	if (Hull.size() >= 3)
+	{
+		Poly->drawSolidPoly(Hull.data(), static_cast<unsigned>(Hull.size()), cocos2d::Color4F(ShadowColor.R / 255.0f * Alpha, ShadowColor.G / 255.0f * Alpha, ShadowColor.B / 255.0f * Alpha, Alpha));
 	}
 }
 

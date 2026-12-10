@@ -4,6 +4,7 @@
 #include "view/cocos/fx/ShadowLayer.h"
 #include "core/GameConstants.h"
 #include "services/DepthLook.h"
+#include "view/cocos/fx/GroundShadow.h"
 
 namespace game::view::cocos
 {
@@ -18,6 +19,8 @@ precision mediump float;
 #endif
 varying vec2 v_texCoord;
 uniform sampler2D u_casters;
+uniform sampler2D u_buildings;
+uniform vec2 u_building; // building height (tiles), the tallest height of all
 uniform vec2 u_reach;      // texture offset towards the sun per tile of height
 uniform vec3 u_heights;    // wall height, caster height (tiles), shadow opacity
 
@@ -25,16 +28,18 @@ float heightAt(vec2 uv)
 {
 	float wall = step(0.5, texture2D(CC_Texture0, uv).a) * u_heights.x;
 	float caster = step(0.5, texture2D(u_casters, uv).a) * u_heights.y;
-	return max(wall, caster);
+	vec4 block = texture2D(u_buildings, uv);
+	float building = step(0.5, block.a) * block.r * u_building.x;
+	return max(max(wall, caster), building);
 }
 
 void main()
 {
 	float own = heightAt(v_texCoord);
 	float shade = 0.0;
-	for (int step_ = 1; step_ <= 40; ++step_)
+	for (int step_ = 1; step_ <= 56; ++step_)
 	{
-		float rise = u_heights.x * float(step_) / 40.0;
+		float rise = u_building.y * float(step_) / 56.0;
 		if (heightAt(v_texCoord + u_reach * rise) >= own + rise - 0.01)
 		{
 			shade = u_heights.z;
@@ -71,6 +76,7 @@ HeightShadowLayer::~HeightShadowLayer()
 {
 	CC_SAFE_RELEASE(WallHeights);
 	CC_SAFE_RELEASE(CasterHeights);
+	CC_SAFE_RELEASE(BuildingHeights);
 	CC_SAFE_RELEASE(Display);
 }
 
@@ -120,6 +126,7 @@ void HeightShadowLayer::visit(cocos2d::Renderer* const InRenderer, const cocos2d
 		}
 		WallHeights = MakeTarget(Window);
 		CasterHeights = MakeTarget(Window);
+		BuildingHeights = MakeTarget(Window);
 		Display = cocos2d::Sprite::createWithTexture(WallHeights->getSprite()->getTexture());
 		Display->retain();
 		Display->setFlippedY(true);
@@ -127,6 +134,7 @@ void HeightShadowLayer::visit(cocos2d::Renderer* const InRenderer, const cocos2d
 		Display->setBlendFunc(cocos2d::BlendFunc::ALPHA_NON_PREMULTIPLIED);
 		State = cocos2d::GLProgramState::create(Program);
 		State->setUniformTexture("u_casters", CasterHeights->getSprite()->getTexture());
+		State->setUniformTexture("u_buildings", BuildingHeights->getSprite()->getTexture());
 		Display->setGLProgramState(State);
 	}
 
@@ -147,13 +155,36 @@ void HeightShadowLayer::visit(cocos2d::Renderer* const InRenderer, const cocos2d
 	WallHeights->beginWithClear(0.0f, 0.0f, 0.0f, 0.0f);
 	Walls->visit(InRenderer, InParentTransform, FLAGS_TRANSFORM_DIRTY);
 	WallHeights->end();
+	const auto IsBuilding = [](const cocos2d::Node& InCaster)
+	{
+		model::DepthCaster Kind = model::DepthCaster::Bullet;
+		return GroundShadow::GetKind(InCaster, Kind) && Kind == model::DepthCaster::Building;
+	};
 	CasterHeights->beginWithClear(0.0f, 0.0f, 0.0f, 0.0f);
 	if (Casters)
 	{
-		Casters->ForEachCaster([InRenderer, &FromWorld](cocos2d::Node& InCaster)
-			{ InCaster.visit(InRenderer, FromWorld * InCaster.getParent()->getNodeToWorldTransform(), FLAGS_TRANSFORM_DIRTY); });
+		Casters->ForEachCaster([InRenderer, &FromWorld, &IsBuilding](cocos2d::Node& InCaster)
+			{
+				if (!IsBuilding(InCaster))
+				{
+					InCaster.visit(InRenderer, FromWorld * InCaster.getParent()->getNodeToWorldTransform(), FLAGS_TRANSFORM_DIRTY);
+				} });
 	}
 	CasterHeights->end();
+	BuildingHeights->beginWithClear(0.0f, 0.0f, 0.0f, 0.0f);
+	if (Casters)
+	{
+		Casters->ForEachCaster([InRenderer, &FromWorld, &IsBuilding](cocos2d::Node& InCaster)
+			{
+				cocos2d::Sprite* const Proxy = IsBuilding(InCaster) ? GroundShadow::FindHeightProxy(InCaster) : nullptr;
+				if (Proxy)
+				{
+					Proxy->setVisible(true);
+					Proxy->visit(InRenderer, FromWorld * InCaster.getNodeToWorldTransform(), FLAGS_TRANSFORM_DIRTY);
+					Proxy->setVisible(false);
+				} });
+	}
+	BuildingHeights->end();
 	ClipRestoreCommand.init(getGlobalZOrder());
 	ClipRestoreCommand.func = [this]()
 	{
@@ -173,6 +204,8 @@ void HeightShadowLayer::visit(cocos2d::Renderer* const InRenderer, const cocos2d
 	const model::DepthHeights& Heights = Settings.GetHeights();
 	const float Caster = Heights.GetCaster(model::DepthCaster::Hull) + Heights.GetCaster(model::DepthCaster::Turret);
 	State->setUniformVec2("u_reach", cocos2d::Vec2(-Fall.X / Window.width, -Fall.Y / Window.height));
+	const float Building = Heights.GetCaster(model::DepthCaster::Building);
+	State->setUniformVec2("u_building", cocos2d::Vec2(Building, std::max(Building, Heights.GetWall(model::MergeMaterial::Brick))));
 	State->setUniformVec3("u_heights", cocos2d::Vec3(Heights.GetWall(model::MergeMaterial::Brick), Caster, Opacity));
 	// The texture holds the window; the same step puts its quad over the window.
 	Display->visit(InRenderer, FromWorld, FLAGS_TRANSFORM_DIRTY);
