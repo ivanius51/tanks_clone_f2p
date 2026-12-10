@@ -122,11 +122,12 @@ void DecorLayer::Build(const model::DecorSettings& InSettings, const TArray<mode
 					Copy->setOpacity(static_cast<GLubyte>(std::clamp(255.0f * InOpacity / static_cast<float>(InLayers) * Fade, 0.0f, 255.0f)));
 					// a baked shadow frame has a margin around the shape; its foot line is that margin up from the bottom (the contact frame is squashed to 0.22 with it)
 					const float BottomMargin = bBaked ? (Copy->getContentSize().width - Sprite->getContentSize().width) * 0.5f * (bContactShape ? 0.22f : 1.0f) : 0.0f;
-					Copy->setAnchorPoint(cocos2d::Vec2(0.5f, BottomMargin / Copy->getContentSize().height));
+					const bool bLying = !bBig && !bStanding; // a lying object turns about its centre, so does its shadow
+					Copy->setAnchorPoint(bLying ? cocos2d::Vec2(0.5f, 0.5f) : cocos2d::Vec2(0.5f, BottomMargin / Copy->getContentSize().height));
 					Copy->setScale((Placed.bFlip ? -Scale : Scale) * InScaleX * Grow, Scale * InScaleY * Grow);
 					Copy->setSkewX(InSkew);
 					Copy->setRotation(-InRotation);
-					Copy->setPosition(FootPosition.x + InOffsetX, FootPosition.y + InOffsetY);
+					Copy->setPosition((bLying ? Position.x : FootPosition.x) + InOffsetX, (bLying ? Position.y : FootPosition.y) + InOffsetY);
 					addChild(Copy, ShadowZ);
 				}
 			}
@@ -220,10 +221,10 @@ void DecorLayer::Build(const model::DecorSettings& InSettings, const TArray<mode
 			if (!bStanding && InShadowOpacity > 0.0f)
 			{
 				// stones and sticks lie on the ground: their own silhouette is thrown a little way along the light, so a clear shadow edge shows beside them and they stop floating
-				const float Reach = Item.SizeTiles * Placed.Scale * 0.6f;
-				Silhouette(false, 1.0f, 1.0f, 0.0f, InShadowPerTile.y * Reach, std::min(1.0f, InShadowOpacity * 1.1f), 3, 0.06f, InShadowPerTile.x * Reach);
+				const float Reach = Item.SizeTiles * Placed.Scale * 0.3f;
+				Silhouette(false, 1.0f, 1.0f, 0.0f, InShadowPerTile.y * Reach, std::min(1.0f, InShadowOpacity * 0.9f), 3, 0.05f, InShadowPerTile.x * Reach, -Placed.Rotation); // turned with the sprite: a stick shadow must lie under the stick
 			}
-			Silhouette(false, 1.1f, 0.35f, 0.0f, -0.5f, std::min(1.0f, Ground.SmallDarken * 2.2f), 2, 0.06f);
+			Silhouette(false, 1.1f, bStanding ? 0.35f : 1.0f, 0.0f, bStanding ? -0.5f : -1.0f, std::min(1.0f, Ground.SmallDarken * (bStanding ? 2.2f : 1.0f)), 2, 0.06f, 0.0f, bStanding ? 0.0f : -Placed.Rotation);
 			Silhouette(false, 1.12f, 1.12f, 0.0f, -1.0f, Ground.SmallDarken * 0.6f, 2, 0.08f);
 		}
 		if (bDecal)
