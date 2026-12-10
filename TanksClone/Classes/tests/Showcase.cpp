@@ -969,6 +969,38 @@ namespace tests
 					0.12f, "blast.png" });
 				return;
 			}
+			if (InPart == "scorch")
+			{
+				// A tank blast on grass and on snow, then the mark left after the flash is over.
+				for (const char* const Tileset : { "field", "snow" })
+				{
+					GShow.Shots.PushBack({ [Tileset]()
+						{
+							if (GShow.SizeWidth > 0)
+							{
+								SetVirtualFrame(GShow.SizeWidth, GShow.SizeHeight);
+							}
+							LevelData CurrentLevel = BuiltinLevel(0);
+							CurrentLevel.Tileset = Tileset;
+							for (std::string& Row : CurrentLevel.Rows)
+							{
+								std::replace_if(Row.begin(), Row.end(), [](const char InTile)
+									{ return InTile != 'P' && InTile != 'E' && !(InTile >= '1' && InTile <= '9'); }, '.');
+							}
+							cocos2d::Director::getInstance()->replaceScene(view::cocos::GameScene::CreateForTest(CurrentLevel, false));
+						},
+						2.5f, std::string("scorch_") + Tileset + "_0.png", GShow.SizeWidth, GShow.SizeHeight });
+					GShow.Shots.PushBack({ []()
+						{
+							if (view::cocos::ShockwaveLayer* const Waves = view::cocos::ShockwaveLayer::GetCurrent())
+							{
+								const cocos2d::Vec2 Center = cocos2d::Director::getInstance()->getWinSize() * 0.5f;
+								view::cocos::effects::Play("explosion_tank", Waves->getParent(), Waves->getParent()->convertToNodeSpace(Center));
+							} },
+						3.0f, std::string("scorch_") + Tileset + "_1.png", GShow.SizeWidth, GShow.SizeHeight });
+				}
+				return;
+			}
 			if (InPart == "buildings" || InPart == "buildings_light")
 			{
 				// Each tileset with its two buildings: whole, then worn down (roof torn open), then fallen.
