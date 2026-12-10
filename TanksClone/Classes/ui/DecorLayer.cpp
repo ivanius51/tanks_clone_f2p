@@ -234,7 +234,7 @@ void DecorLayer::Build(const model::DecorSettings& InSettings, const TArray<mode
 					Length = std::clamp(Sun.getLength() / Baked.getLength(), 0.6f, 3.0f);
 				}
 				const float HalfSize = std::max(Sprite->getContentSize().width, Sprite->getContentSize().height) * Scale * 0.5f;
-				const float Reach = 1.0f + 0.45f * std::min(Length, 2.0f); // a low object: its shadow is a little longer than itself, not a long streak
+				const float Reach = 1.0f + 0.12f * std::min(Length, 2.0f); // a low object: its shadow lies right under it, only slightly longer
 				cocos2d::Node* const Ground2D = cocos2d::Node::create();
 				Ground2D->setPosition(Position);
 				cocos2d::Node* const Turn = cocos2d::Node::create();
@@ -255,7 +255,7 @@ void DecorLayer::Build(const model::DecorSettings& InSettings, const TArray<mode
 						Copy->setAnchorPoint(cocos2d::Vec2(0.5f, 0.5f));
 						Copy->setScale((Placed.bFlip ? -Scale : Scale) * (1.0f + 0.06f * static_cast<float>(Layer)), Scale * (1.0f + 0.06f * static_cast<float>(Layer)));
 						Copy->setRotation(Placed.Rotation + TurnDeg + AxisDeg);
-						Copy->setPosition(HalfSize, -1.0f);
+						Copy->setPosition(HalfSize, 0.5f);
 						Stretch->addChild(Copy);
 					}
 				}
