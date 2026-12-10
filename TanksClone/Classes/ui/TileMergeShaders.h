@@ -24,7 +24,8 @@ uniform vec4 u_params2;
 // shores of water, mud and road: width, ragged, wet, halo / foam, lip, puddles, splatter (tile_merge.json "shore")
 uniform vec4 u_shore0;
 uniform vec4 u_shore1;
-uniform vec4 u_shore2; // x softness of the border, y colour of the wet ground outside (0 = dark soil, 1 = sand)
+uniform vec4 u_shore2; // softness of the border, width of the wet ground outside, crispness (slush lumps), 1 = own colour
+uniform vec3 u_shore3; // own colour of the wet ground
 uniform vec3 u_overlayColor;
 uniform vec3 u_seasonMul0;
 uniform vec3 u_seasonMul1;
@@ -391,9 +392,14 @@ void main()
 			vec3 shoreInside = waterColor * waterW + mudColor * mudW + roadColor * roadW;
 			// outside the border: the wet ground, a halo that darkens the neighbour over a noisy width, and splatter
 			float outside = 1.0 - inside;
-			float halo = smoothstep(-0.17 * width, -0.01, dist) * outside * u_shore0.w * (0.6 + 0.8 * swell(tile * 4.0 + vec2(21.0, 5.0)));
-			float splat = smoothstep(0.76, 0.86, swell(tile * 24.0 + vec2(13.0, 29.0))) * smoothstep(-0.26 * width, -0.05, dist) * outside * mudW * u_shore1.w;
+			float haloShape = smoothstep(-0.17 * u_shore2.y, -0.01, dist);
+			// crisp: the soft gradient becomes lumps with a hard edge (crusted slush)
+			float lumps = smoothstep(0.42, 0.56, swell(tile * 11.0 + vec2(21.0, 5.0)));
+			haloShape = mix(haloShape, smoothstep(0.2, 0.34, haloShape) * lumps, u_shore2.z);
+			float halo = haloShape * outside * u_shore0.w * (0.6 + 0.8 * swell(tile * 4.0 + vec2(21.0, 5.0)));
+			float splat = smoothstep(0.76, 0.86, swell(tile * 24.0 + vec2(13.0, 29.0))) * smoothstep(-0.26 * u_shore2.y, -0.05, dist) * outside * mudW * u_shore1.w;
 			vec3 haloColor = (vec3(34.0, 30.0, 18.0) * waterW + vec3(30.0, 22.0, 14.0) * mudW + vec3(70.0, 62.0, 52.0) * roadW) * (0.8 + 0.4 * fine);
+			haloColor = mix(haloColor, u_shore3 * (0.85 + 0.3 * fine), u_shore2.w);
 			float haloAlpha = clamp(max(halo * (0.35 + 0.8 * wetAmount), splat * 0.85), 0.0, 0.85) * (1.0 - treeAlpha);
 			vec3 inner = mix(mixedColor, shoreInside, inside);
 			float full = max(alpha, haloAlpha);

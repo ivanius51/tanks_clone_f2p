@@ -35,7 +35,6 @@ namespace
 	}
 
 	constexpr float StandingAnchorY = 0.1f;
-	constexpr GLubyte PatchOpacity = 170;
 	constexpr float ObjectHeightShare = 0.3f; // object height in tiles, as a share of its width
 }
 
@@ -213,7 +212,11 @@ void DecorLayer::Build(const model::DecorSettings& InSettings, const TArray<mode
 		if (bDecal)
 		{
 			// a decal: no shadow, soft, below every other decor sprite (the prepared ground above the big patches)
-			Sprite->setOpacity(Item.Group == model::DecorGroup::Prep ? 255 : PatchOpacity);
+			Sprite->setOpacity(Item.Group == model::DecorGroup::Prep ? 255 : static_cast<GLubyte>(std::clamp(Ground.PatchOpacity, 0.0f, 1.0f) * 255.0f));
+			if (Item.Group != model::DecorGroup::Prep)
+			{
+				Sprite->setColor(cocos2d::Color3B(Ground.PatchColor[0], Ground.PatchColor[1], Ground.PatchColor[2]));
+			}
 			Sprite->setAnchorPoint(cocos2d::Vec2(0.5f, 0.5f));
 			Sprite->setScale(Placed.bFlip ? -Scale : Scale, Scale);
 			Sprite->setRotation(Placed.Rotation);

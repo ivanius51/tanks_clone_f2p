@@ -23,15 +23,31 @@ void TileMergeSettings::Load(const IConfigNode& InNode, const std::string_view I
 	ForestEdgePx = std::clamp(InNode.GetValueOr("forest_edge_px", ForestEdgePx), 0.0f, 16.0f);
 	if (const IConfigNode* const ShoreNode = InNode.FindChild("shore"))
 	{
-		Shore.Width = std::clamp(ShoreNode->GetValueOr("width", Shore.Width), 0.2f, 3.0f);
-		Shore.Ragged = std::clamp(ShoreNode->GetValueOr("ragged", Shore.Ragged), 0.0f, 2.0f);
-		Shore.Wet = std::clamp(ShoreNode->GetValueOr("wet", Shore.Wet), 0.0f, 1.5f);
-		Shore.Halo = std::clamp(ShoreNode->GetValueOr("halo", Shore.Halo), 0.0f, 1.5f);
-		Shore.Foam = std::clamp(ShoreNode->GetValueOr("foam", Shore.Foam), 0.0f, 1.5f);
-		Shore.Lip = std::clamp(ShoreNode->GetValueOr("lip", Shore.Lip), 0.0f, 1.5f);
-		Shore.Puddles = std::clamp(ShoreNode->GetValueOr("puddles", Shore.Puddles), 0.0f, 1.5f);
-		Shore.Splatter = std::clamp(ShoreNode->GetValueOr("splatter", Shore.Splatter), 0.0f, 1.5f);
-		Shore.Soft = std::clamp(ShoreNode->GetValueOr("soft", Shore.Soft), 0.01f, 0.2f);
+		// the shared values first, then the entry of this tileset (snow: a narrow cool slush band, desert: a narrow warm one)
+		const IConfigNode* const Own = ShoreNode->FindChild("tilesets") ? ShoreNode->FindChild("tilesets")->FindChild(Tileset) : nullptr;
+		const auto Read = [&](const char* const InKey, const float InValue)
+		{
+			return Own && Own->Has(InKey) ? Own->GetValueOr(InKey, InValue) : ShoreNode->GetValueOr(InKey, InValue);
+		};
+		Shore.Width = std::clamp(Read("width", Shore.Width), 0.2f, 3.0f);
+		Shore.Ragged = std::clamp(Read("ragged", Shore.Ragged), 0.0f, 2.0f);
+		Shore.Wet = std::clamp(Read("wet", Shore.Wet), 0.0f, 1.5f);
+		Shore.Halo = std::clamp(Read("halo", Shore.Halo), 0.0f, 1.5f);
+		Shore.Foam = std::clamp(Read("foam", Shore.Foam), 0.0f, 1.5f);
+		Shore.Lip = std::clamp(Read("lip", Shore.Lip), 0.0f, 1.5f);
+		Shore.Puddles = std::clamp(Read("puddles", Shore.Puddles), 0.0f, 1.5f);
+		Shore.Splatter = std::clamp(Read("splatter", Shore.Splatter), 0.0f, 1.5f);
+		Shore.Soft = std::clamp(Read("soft", Shore.Soft), 0.01f, 0.2f);
+		Shore.HaloWidth = std::clamp(Read("halo_width", Shore.HaloWidth), 0.1f, 3.0f);
+		Shore.HaloCrisp = std::clamp(Read("halo_crisp", Shore.HaloCrisp), 0.0f, 1.0f);
+		TArray<float> Color;
+		if ((Own && Own->TryRead("halo_color", Color)) || ShoreNode->TryRead("halo_color", Color))
+		{
+			for (std::size_t Index = 0; Index < 3 && Index < Color.Size(); ++Index)
+			{
+				Shore.HaloColor[Index] = Color[Index];
+			}
+		}
 	}
 	bEnabled = InNode.GetValueOr("enabled", bEnabled);
 	CellPixels = std::clamp(InNode.GetValueOr("cell_pixels", CellPixels), 8, 128);

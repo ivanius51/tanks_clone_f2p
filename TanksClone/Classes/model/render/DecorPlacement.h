@@ -57,6 +57,8 @@ struct DecorGrounding
 	float Cast = 0.23f;        // opacity of the shadow leaning down-right
 	float CastSquash = 0.5f;   // its vertical squash
 	float CastSkew = 18.0f;    // its lean, degrees (toward the lower right, like the walls' shadows)
+	float PatchOpacity = 0.67f; // the ground patches (smudges of the tileset): how strong they show
+	std::uint8_t PatchColor[3]{ 255, 255, 255 }; // multiplies the patch picture (snow: a cool light tint)
 	float SmallDarken = 0.13f; // the faint soft darkening behind small objects (they get no cast shadow)
 	std::uint8_t ShadowColor[3]{ 24, 14, 8 }; // the colour of the shadows: dark brown, a cool slate on snow, a muted taupe on sand
 };
