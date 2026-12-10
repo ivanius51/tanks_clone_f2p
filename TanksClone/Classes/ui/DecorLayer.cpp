@@ -217,6 +217,12 @@ void DecorLayer::Build(const model::DecorSettings& InSettings, const TArray<mode
 		else if (!bDecal && !bBig && Ground.SmallDarken > 0.0f)
 		{
 			// a flat soft contact shadow squashed on the ground under the object, plus the faint halo
+			if (!bStanding && InShadowOpacity > 0.0f)
+			{
+				// stones and sticks lie on the ground: their own silhouette is thrown a little way along the light, so a clear shadow edge shows beside them and they stop floating
+				const float Reach = Item.SizeTiles * Placed.Scale * 0.6f;
+				Silhouette(false, 1.0f, 1.0f, 0.0f, InShadowPerTile.y * Reach, std::min(1.0f, InShadowOpacity * 1.1f), 3, 0.06f, InShadowPerTile.x * Reach);
+			}
 			Silhouette(false, 1.1f, 0.35f, 0.0f, -0.5f, std::min(1.0f, Ground.SmallDarken * 2.2f), 2, 0.06f);
 			Silhouette(false, 1.12f, 1.12f, 0.0f, -1.0f, Ground.SmallDarken * 0.6f, 2, 0.08f);
 		}
