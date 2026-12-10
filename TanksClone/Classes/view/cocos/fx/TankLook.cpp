@@ -410,18 +410,18 @@ void TankLook::PlayDestroyed(Vehicle& InTank, cocos2d::Sprite* const InWreck) co
 	Hull->setVisible(false);
 	ThrowPieces(*TankSprite);
 	// two broken bits of the hull itself (torn, charred) lie in the crater
-	for (int Bit = 0; Bit < 2; ++Bit)
+	for (int Bit = 0; Bit < 3; ++Bit)
 	{
 		cocos2d::Sprite* const Chunk = cocos2d::Sprite::createWithSpriteFrame(TankSprite->getSpriteFrame());
 		if (!Chunk || !Hull->getParent())
 		{
 			break;
 		}
-		Chunk->setPosition(Hull->getPosition() + cocos2d::Vec2(Bit == 0 ? -0.32f : 0.3f, model::VisualRandom().Float(-0.25f, 0.25f)) * TileSize);
+		Chunk->setPosition(Hull->getPosition() + cocos2d::Vec2(Bit == 0 ? -0.32f : (Bit == 1 ? 0.3f : 0.0f), Bit == 2 ? -0.3f : model::VisualRandom().Float(-0.25f, 0.25f)) * TileSize);
 		Chunk->setRotation(model::VisualRandom().Float(0.0f, 360.0f));
-		Chunk->setScale(Hull->getScaleX() * 0.42f);
+		Chunk->setScale(Hull->getScaleX() * 0.7f);
 		Hull->getParent()->addChild(Chunk, view::cocos::GetZOrder(model::RenderLayer::Debris));
-		effects::SettleWreckPart(*Chunk, ScorchHoldSeconds);
+		effects::SettleWreckPart(*Chunk, ScorchHoldSeconds, true);
 	}
 
 	const float SmokeRise = Wreck.SmokeRise;
