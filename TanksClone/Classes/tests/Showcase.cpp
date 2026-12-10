@@ -969,11 +969,16 @@ namespace tests
 					0.12f, "blast.png" });
 				return;
 			}
-			if (InPart == "scorch")
+			if (InPart == "scorch" || InPart == "wrecks")
 			{
-				// A tank blast on grass and on snow, then the mark left after the flash is over.
-				for (const char* const Tileset : { "field", "snow" })
+				// A tank blast on grass and on snow, then the mark left after the flash is over. "wrecks": the same on every ground, shot once the wrecks have settled.
+				const bool bWrecks = InPart == "wrecks";
+				for (const char* const Tileset : { "field", "snow", "dirt", "desert" })
 				{
+					if (!bWrecks && std::string_view(Tileset) != "field" && std::string_view(Tileset) != "snow")
+					{
+						continue;
+					}
 					GShow.Shots.PushBack({ [Tileset]()
 						{
 							if (GShow.SizeWidth > 0)
@@ -1005,7 +1010,7 @@ namespace tests
 								Enemy->ApplyDamage(DropKillDamage, ETeam::Player);
 							}
 							HideBotOverlayLater(0.3f); },
-						4.0f, std::string("scorch_") + Tileset + "_1.png", GShow.SizeWidth, GShow.SizeHeight });
+						bWrecks ? 10.0f : 4.0f, std::string(bWrecks ? "wrecks_" : "scorch_") + Tileset + "_1.png", GShow.SizeWidth, GShow.SizeHeight });
 				}
 				return;
 			}
