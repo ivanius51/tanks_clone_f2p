@@ -81,6 +81,8 @@ def side_key(tileset):
 
 
 FOREST_GAIN = {"city": 1.0, "field": 0.72}  # brightness of the lower layer of the forest per tileset (the green side view melts into a green ground: darker, the trunks and gaps show)
+CLEARING_AT = 0.52  # share of the noise above which a glade opens (higher: fewer glades)
+FOREST_UNDER = {"city": 0.45, "field": 0.5}
 BRANCH_LIFT = {"city": 3.0, "field": 3.0}
 FOREST_SHADE = {"city": 0.6, "field": 0.75}  # how dark the floor under the crowns gets (default 0.45)
 
@@ -92,6 +94,12 @@ def forest_slot(o, tileset):
     t = make_seamless(t)
     low, span = side_key(tileset)
     ta = np.clip((t.max(axis=2) - low) / span, 0, 1)
+    n = ta.shape[0]
+    hrng = np.random.RandomState(11)
+    field = ndi.zoom(hrng.rand(5, 5), n / 5, order=3, mode="grid-wrap")[:n, :n]
+    field = (field - field.min()) / (field.max() - field.min())
+    hole = np.clip((field - CLEARING_AT) / 0.06, 0, 1)  # glades: smooth patches without trees, the lawn shows through
+    ta = ta * (1 - hole)
     trees = Image.fromarray(np.dstack([t, ta * 255]).astype(np.uint8), "RGBA").resize((SLOT, SLOT), Image.LANCZOS)
     a = np.asarray(trees)[..., 3].astype(np.float32) / 255
     shadow = np.roll(a, (SLOT // 24, SLOT // 60), axis=(0, 1))
@@ -101,7 +109,9 @@ def forest_slot(o, tileset):
     if tileset in BRANCH_LIFT:  # dark branches and trunks under the crowns: lifted to a light bark so they read on a dark floor
         dark = np.clip(1 - rgb.max(axis=2) / 90.0, 0, 1)[..., None]
         rgb = rgb * (1 - dark) + np.maximum(rgb * BRANCH_LIFT[tileset], np.array([118, 100, 78], dtype=np.float32)) * dark
-    shade = shadow * FOREST_SHADE.get(tileset, 0.45) * (1 - a)       # transparent layer: the tileset's own ground shows through, shaded below the crowns
+    hole_s = np.asarray(Image.fromarray((hole * 255).astype(np.uint8)).resize((SLOT, SLOT), Image.LANCZOS), dtype=np.float32) / 255
+    under = FOREST_UNDER.get(tileset, 0.4) * (1 - hole_s)  # the ground between the trees: dark earth, only outside the glades
+    shade = np.maximum(shadow * FOREST_SHADE.get(tileset, 0.45), under) * (1 - a)       # transparent layer: the tileset's own ground shows through, shaded below the crowns
     total = a + shade
     color = rgb * (a / np.maximum(total, 1e-4))[..., None]
     out = np.dstack([color, total * 255])
