@@ -81,6 +81,7 @@ def side_key(tileset):
 
 
 FOREST_GAIN = {"city": 1.0, "field": 0.72}  # brightness of the lower layer of the forest per tileset (the green side view melts into a green ground: darker, the trunks and gaps show)
+SOFT_KEY = ("field", "desert")  # canopies keyed softly (the shaded sides of the crowns stay) and joined with a narrow seam band
 TRAIL_WIDTH = 0.025  # half width of a trail in noise units
 CLEARING_AT = 0.5  # share of the noise above which a glade opens (higher: fewer glades)
 FOREST_UNDER = {"city": 0.45, "field": 0.5}
@@ -302,9 +303,9 @@ def main():
             gain = (side[side.max(axis=2) > 70].mean(axis=0) / top[top.max(axis=2) > 70].mean(axis=0)) ** 0.7
             top = np.clip(top * gain, 0, 255)
         winter = tileset == "snow"  # dark needles: the usual key would leave only the snow, and its crowns read small
-        low, high = (26, 58) if (winter or SOURCE[tileset] == "field") else (o.key_low, o.key_high)  # the green crowns have dark shaded sides: the usual key ate them and left airy blotches
+        low, high = (26, 58) if (winter or SOURCE[tileset] in SOFT_KEY) else (o.key_low, o.key_high)  # the green crowns have dark shaded sides: the usual key ate them and left airy blotches
         c = crop_zoom(Image.fromarray(top.astype(np.uint8)), o.canopy_zoom * (1.35 if winter else 1.0), 0.3, 0.3)
-        c = make_seamless(np.asarray(c, dtype=np.float32), 0.09 if SOURCE[tileset] == "field" else 0.22)  # a cropped part never wraps: a narrow band hides the seam with little ghosting
+        c = make_seamless(np.asarray(c, dtype=np.float32), 0.09 if SOURCE[tileset] in SOFT_KEY else 0.22)  # a cropped part never wraps: a narrow band hides the seam with little ghosting
         # the shader insets the canopy by 1 texel (1/512): the visible 510 texels must be exactly one period, plus a wrap border
         c = np.asarray(Image.fromarray(np.clip(c, 0, 255).astype(np.uint8)).resize((510, 510), Image.LANCZOS), dtype=np.float32)
         c = np.pad(c, ((1, 1), (1, 1), (0, 0)), mode="wrap")
