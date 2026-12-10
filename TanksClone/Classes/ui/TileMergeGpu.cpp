@@ -242,6 +242,9 @@ void TileMergeGpu::SetCommonUniforms(cocos2d::GLProgramState* const InState, con
 	InState->setUniformVec4("u_params1", cocos2d::Vec4(InSettings.GetRoundness(), InSettings.GetFloorHardBorder(), InSettings.GetHardBorder(), InSettings.GetEdgeLight()));
 	InState->setUniformVec4("u_edge", cocos2d::Vec4(InSettings.GetEdgeLightDirX(), InSettings.GetEdgeLightDirY(), InSettings.GetEdgeDark(), InSettings.GetWallBump()));
 	InState->setUniformVec4("u_floorLight", cocos2d::Vec4(InSettings.GetFloorEdgeLight(), InSettings.GetFloorEdgeDark(), InSettings.GetFloorBump(), InSettings.GetEdgeLightPx()));
+	const model::TileMergeSettings::ShoreLook& Shore = InSettings.GetShore();
+	InState->setUniformVec4("u_shore0", cocos2d::Vec4(Shore.Width, Shore.Ragged, Shore.Wet, Shore.Halo));
+	InState->setUniformVec4("u_shore1", cocos2d::Vec4(Shore.Foam, Shore.Lip, Shore.Puddles, Shore.Splatter));
 	InState->setUniformVec4("u_params2", cocos2d::Vec4(InSettings.GetSideFacePx(), InSettings.GetPlaster(), InSettings.GetCracks(), InSettings.GetOverlayAmount()));
 	const std::array<std::uint8_t, 3>& Overlay = InSettings.GetOverlayColor();
 	for (int Slot = 0; Slot < 4; ++Slot)

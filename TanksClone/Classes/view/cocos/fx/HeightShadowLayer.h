@@ -29,6 +29,7 @@ private:
 	/** Buildings: a solid stand-in per building, its height share in red. */
 	cocos2d::RenderTexture* BuildingHeights = nullptr;
 	cocos2d::Sprite* Display = nullptr;
+	cocos2d::Size TargetSize;
 	cocos2d::GLProgramState* State = nullptr;
 	cocos2d::CustomCommand ClipOffCommand;
 	cocos2d::CustomCommand ClipRestoreCommand;

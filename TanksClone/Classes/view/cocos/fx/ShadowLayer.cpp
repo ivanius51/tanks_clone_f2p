@@ -160,6 +160,8 @@ void ShadowLayer::visit(cocos2d::Renderer* const InRenderer, const cocos2d::Mat4
 		glDisable(GL_STENCIL_TEST);
 	};
 	InRenderer->addCommand(&ClipOffCommand);
+	// The main traversal's transforms, not the nodes' world ones: they differ on a wide or large window (the same fix as HeightShadowLayer).
+	const cocos2d::Mat4 FromWorld = getParent() ? InParentTransform * getParent()->getNodeToWorldTransform().getInversed() : cocos2d::Mat4::IDENTITY;
 	Target->beginWithClear(0.0f, 0.0f, 0.0f, 0.0f);
 	for (ssize_t Index = 0; Index < Shadows.size(); ++Index)
 	{
@@ -169,7 +171,7 @@ void ShadowLayer::visit(cocos2d::Renderer* const InRenderer, const cocos2d::Mat4
 			continue;
 		}
 		Shadow->setVisible(true);
-		Shadow->visit(InRenderer, Shadow->getParent()->getNodeToWorldTransform(), FLAGS_TRANSFORM_DIRTY);
+		Shadow->visit(InRenderer, FromWorld * Shadow->getParent()->getNodeToWorldTransform(), FLAGS_TRANSFORM_DIRTY);
 		Shadow->setVisible(false);
 	}
 	Target->end();
@@ -188,9 +190,8 @@ void ShadowLayer::visit(cocos2d::Renderer* const InRenderer, const cocos2d::Mat4
 	InRenderer->addCommand(&ClipRestoreCommand);
 
 	Display->setOpacity(static_cast<GLubyte>(Opacity * 255.0f));
-	cocos2d::Mat4 DisplayTransform;
-	cocos2d::Mat4::createTranslation(getScene() ? getScene()->getPositionX() * 2.0f : 0.0f, getScene() ? getScene()->getPositionY() * 2.0f : 0.0f, 0.0f, &DisplayTransform);
-	Display->visit(InRenderer, DisplayTransform, FLAGS_TRANSFORM_DIRTY);
+	// The texture holds the window; the same step puts its quad over the window.
+	Display->visit(InRenderer, FromWorld, FLAGS_TRANSFORM_DIRTY);
 }
 
 } // namespace game
