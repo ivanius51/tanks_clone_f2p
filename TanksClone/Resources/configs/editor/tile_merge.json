@@ -10,8 +10,11 @@
 				"snow": { "halo_width": 0.3, "halo_crisp": 0.85, "halo_color": [112, 128, 148], "halo": 0.55, "wet": 0.4, "splatter": 0.3 },
 				"desert": { "halo_width": 0.4, "halo_color": [96, 70, 44], "halo": 0.6, "sand": 0.6, "sand_color": [212, 168, 100] },
 				"dirt": { "halo_width": 0.7, "halo": 0.6, "foam_color": [168, 152, 118] },
-				"city": { "halo_width": 1.0, "halo": 0.6, "foam_color": [118, 120, 124] }
+				"city": { "road_bump": 0.0, "ragged": 0.12, "soft": 0.02, "halo_width": 0.3, "halo": 0.45, "foam_color": [118, 120, 124] }
 			} },
+		"splat": { "tilesets": {
+			"city": { "texture": "textures/merge/splat_city.png", "count": 3, "texture_tiles": 4.0, "patch_tiles": 9.0, "sharp": 0.1, "detail": 0.6, "coverage": [0.3, 0.08] }
+		} },
 		"ground_art": ["desert", "dirt", "field", "city", "snow"],
 		"pixel_art": { "floor_texture": "textures/merge/materials_forest_{tileset}_px.png", "canopy_texture": "textures/merge/canopy_{tileset}_px.png", "floor_texture_tiles": 4.0, "forest_texture_tiles": 13.0 },
 		"quality": {

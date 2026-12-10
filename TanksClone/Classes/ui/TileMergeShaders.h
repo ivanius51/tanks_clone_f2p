@@ -26,7 +26,7 @@ uniform vec4 u_shore0;
 uniform vec4 u_shore1;
 uniform vec4 u_shore2; // softness of the border, width of the wet ground outside, crispness (slush lumps), 1 = own colour
 uniform vec3 u_shore3; // own colour of the wet ground
-uniform vec3 u_shore4; // foam colour
+uniform vec4 u_shore4; // foam colour, how much of the floor relief the road keeps
 uniform vec4 u_shore5; // sand colour, amount of sand over the mud
 uniform vec3 u_overlayColor;
 uniform vec3 u_seasonMul0;
@@ -334,7 +334,7 @@ void main()
 		float groundAlpha = 0.0;
 		// two scales of noise move the border itself: a wide swell (it differs from pool to pool, by the seed) and a short ragged edge
 		float rag = ((swell(tile * 0.9 + u_seedOffset) - 0.5) * 0.38 + (swell(tile * 3.3 + vec2(17.0, 3.0)) - 0.5) * 0.2) * u_shore0.y;
-		float rimArg = share.x + share.y + share.z + floorShare.y + (broad - 0.5) * 0.3 + (fine - 0.5) * 0.12 + rag;
+		float rimArg = share.x + share.y + share.z + floorShare.y + ((broad - 0.5) * 0.3 + (fine - 0.5) * 0.12) * u_shore0.y + rag;
 		if (total > 0.0)
 		{
 			ground = (withTexture(vec3(0.0), 0.0, tile.x, tile.y) * blend.x + withTexture(vec3(0.0), 2.0, tile.x, tile.y) * blend.y
@@ -356,7 +356,8 @@ void main()
 			vec2 slope = u_edge.xy * (1.5 / TU);
 			float away = dot(withTexture(vec3(0.0), slot, tile.x - slope.x, tile.y - slope.y), vec3(0.299, 0.587, 0.114));
 			float toward = dot(withTexture(vec3(0.0), slot, tile.x + slope.x, tile.y + slope.y), vec3(0.299, 0.587, 0.114));
-			ground *= clamp(1.0 + (away - toward) / 255.0 * u_floorLight.z, 0.0, 2.0);
+			// the pictures of the road carry sharp joints: the relief of every joint would draw a light line next to the dark one
+			ground *= clamp(1.0 + (away - toward) / 255.0 * u_floorLight.z * (slot == 3.0 ? u_shore4.w : 1.0), 0.0, 2.0);
 		}
 		float alpha = treeAlpha + groundAlpha * (1.0 - treeAlpha);
 		vec3 mixedColor = (trees * treeAlpha + ground * groundAlpha * (1.0 - treeAlpha)) / max(alpha, 0.001);
@@ -379,7 +380,7 @@ void main()
 			vec3 waterColor = mix(vec3(luma), mixedColor, 1.0 + 0.4 * submerged * wetAmount) * (1.0 - 0.3 * submerged * wetAmount);
 			float foamLine = smoothstep(-0.01, 0.03, dist) * (1.0 - smoothstep(0.03 * width, 0.08 * width, dist));
 			float ripple = max(0.0, 1.0 - abs(dist - 0.17 * width) / (0.025 * width)) * smoothstep(0.45, 0.75, noise(tile * 7.0 + vec2(5.0, 9.0)));
-			waterColor = mix(waterColor, u_shore4, clamp(foamLine * (0.45 + 0.55 * smoothstep(0.3, 0.7, fineB)) + ripple * 0.3, 0.0, 1.0) * u_shore1.x);
+			waterColor = mix(waterColor, u_shore4.rgb, clamp(foamLine * (0.45 + 0.55 * smoothstep(0.3, 0.7, fineB)) + ripple * 0.3, 0.0, 1.0) * u_shore1.x);
 			// mud: a lip along the border, a groove behind it, wet glints, puddles
 			float lip = smoothstep(0.0, 0.025, dist) * (1.0 - smoothstep(0.05 * width, 0.11 * width, dist));
 			float groove = smoothstep(0.1 * width, 0.16 * width, dist) * (1.0 - smoothstep(0.17 * width, 0.3 * width, dist));

@@ -41,6 +41,7 @@ void TileMergeSettings::Load(const IConfigNode& InNode, const std::string_view I
 		Shore.HaloWidth = std::clamp(Read("halo_width", Shore.HaloWidth), 0.1f, 3.0f);
 		Shore.HaloCrisp = std::clamp(Read("halo_crisp", Shore.HaloCrisp), 0.0f, 1.0f);
 		Shore.Sand = std::clamp(Read("sand", Shore.Sand), 0.0f, 1.0f);
+		Shore.RoadBump = std::clamp(Read("road_bump", Shore.RoadBump), 0.0f, 1.0f);
 		const auto ReadColor = [&](const char* const InKey, float* const OutColor)
 		{
 			TArray<float> Color;
@@ -55,6 +56,26 @@ void TileMergeSettings::Load(const IConfigNode& InNode, const std::string_view I
 		ReadColor("halo_color", Shore.HaloColor);
 		ReadColor("foam_color", Shore.FoamColor);
 		ReadColor("sand_color", Shore.SandColor);
+	}
+	if (const IConfigNode* const SplatNode = InNode.FindChild("splat"))
+	{
+		if (const IConfigNode* const Own = SplatNode->FindChild("tilesets") ? SplatNode->FindChild("tilesets")->FindChild(Tileset) : nullptr)
+		{
+			Splat.Texture = Own->GetValueOr("texture", std::string());
+			Splat.Count = std::clamp(Own->GetValueOr("count", 0), 0, 4);
+			Splat.TextureTiles = std::clamp(Own->GetValueOr("texture_tiles", Splat.TextureTiles), 1.0f, 16.0f);
+			Splat.PatchTiles = std::clamp(Own->GetValueOr("patch_tiles", Splat.PatchTiles), 2.0f, 64.0f);
+			Splat.Sharp = std::clamp(Own->GetValueOr("sharp", Splat.Sharp), 0.01f, 0.5f);
+			Splat.Detail = std::clamp(Own->GetValueOr("detail", Splat.Detail), 0.0f, 2.0f);
+			TArray<float> Coverage;
+			if (Own->TryRead("coverage", Coverage))
+			{
+				for (std::size_t Index = 0; Index < 3 && Index < Coverage.Size(); ++Index)
+				{
+					Splat.Coverage[Index] = std::clamp(Coverage[Index], 0.0f, 1.0f);
+				}
+			}
+		}
 	}
 	bEnabled = InNode.GetValueOr("enabled", bEnabled);
 	CellPixels = std::clamp(InNode.GetValueOr("cell_pixels", CellPixels), 8, 128);

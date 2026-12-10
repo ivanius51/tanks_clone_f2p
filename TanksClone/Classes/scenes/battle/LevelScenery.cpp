@@ -59,7 +59,7 @@ void LevelScenery::BuildGround(const LevelData& InLevel, const std::string& InTi
 	bMerge = MergeSettings.IsEnabled() && !view::cocos::AreVisualsHeadless();
 	bForestTiles = !MergeSettings.IsEnabled() && !view::cocos::AreVisualsHeadless() && !MergeSettings.GetTexturePath().empty();
 	AppliedQuality = GameContext::Get<ProfileManager>().Get().GraphicsQualityLevel;
-	InPlayArea.addChild(CreateBackground(Seed, Tileset, Level->GetColumnCount(), Level->GetRowCount(), Level->Ground, GameContext::Get<LevelLegendManager>().Get(), bMerge, !bForestTiles ? "" : (MergeSettings.HasGroundArt() ? "forest water dirt road" : "forest")), view::cocos::GetZOrder(model::RenderLayer::Floor));
+	InPlayArea.addChild(CreateBackground(Seed, Tileset, Level->GetColumnCount(), Level->GetRowCount(), Level->Ground, GameContext::Get<LevelLegendManager>().Get(), bMerge, !bForestTiles ? "" : (MergeSettings.HasGroundArt() ? "forest water dirt road" : "forest"), &MergeSettings.GetSplat()), view::cocos::GetZOrder(model::RenderLayer::Floor));
 	ForestMask = BuildGroundMask(model::MergeMaterial::Forest);
 	if (bForestTiles)
 	{

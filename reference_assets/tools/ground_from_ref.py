@@ -218,7 +218,7 @@ PATCHES = {
     "dirt": [("field_ground", (0.9, 1.0, 0.9)), ("field_ground", (0.75, 0.9, 0.8)), ("city_ground", (0.9, 1.1, 1.3)), ("dirt_ground", (1.3, 1.35, 1.45))],
     "desert": [("dirt_ground", (0.8, 1.0, 1.45)), ("dirt_ground", (0.7, 0.9, 1.3)), ("city_ground", (1.1, 1.4, 1.8)), ("desert_ground", (0.8, 0.85, 0.9))],
     "snow": [("dirt_ground", (0.9, 0.95, 1.0)), ("dirt_ground", (0.65, 0.7, 0.75)), ("city_ground", (1.5, 1.5, 1.45)), ("snow_ground", (1.0, 0.93, 0.85))],
-    "city": [("dirt_ground", (1.0, 1.05, 1.15)), ("field_ground", (0.8, 0.95, 0.85)), ("dirt_ground", (1.3, 1.35, 1.45)), ("city_ground", (1.4, 1.4, 1.45))],
+    "city": [("city_ground", (1.0, 1.0, 1.0)), ("city_ground", (0.8, 0.8, 0.82)), ("city_ground", (1.15, 1.15, 1.18)), ("city_ground", (0.9, 0.9, 0.92))],
 }
 
 
@@ -241,7 +241,7 @@ def main():
     rng = np.random.default_rng(o.seed)
     s = o.tileset
 
-    ground = cv2.imread(os.path.join(REF, s + "_ground.png"), cv2.IMREAD_COLOR)
+    ground = cv2.imread(os.path.join(REF, ("city_concrete" if s == "city" else s + "_ground") + ".png"), cv2.IMREAD_COLOR)  # city: light weathered concrete; its asphalt (city_ground) lies in patches
     ground = remove_leaves(ground, rng) if s == "dirt" else ground
     table, places = SETS[s]
     cv2.imwrite(os.path.join(REF, s + "_ground_clean.png"), ground)
