@@ -390,7 +390,10 @@ void DecorLayer::BuildLive(const LiveShadow& InShadow) const
 	{
 		// a point at height h over the ground line lands at x + Kx h, ground - Ky h: the silhouette flipped down and leaned along the light
 		const float Kx = 0.806f * Dir.x * Length * UpBoost * Shape.Flat;
-		const float Ky = (0.806f * Dir.y * Length * UpBoost + 0.22f * (1.0f - std::abs(Dir.y)) * Length) * Shape.Flat;
+		// a sun from the side still leaves the shadow some depth away from zero, on its own side: never a flat line
+		const float Base = 0.806f * Dir.y * Length * UpBoost;
+		const float Depth = 0.35f * (1.0f - std::abs(Dir.y)) * Length;
+		const float Ky = (Base >= 0.0f ? Base + Depth : Base - Depth) * Shape.Flat;
 		cocos2d::Node* const Flip = cocos2d::Node::create();
 		Flip->setPosition((Shape.X - 0.5f) * Width, Shape.Ground * Height);
 		Flip->setScaleY(-Ky);
