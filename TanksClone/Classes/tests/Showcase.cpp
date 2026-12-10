@@ -718,7 +718,15 @@ namespace tests
 				++Count;
 			}
 			const int Rows = static_cast<int>(Canvas.height / TileSize);
-			if (cocos2d::Node* const Layer = view::cocos::DecorLayer::Create(Settings, Placed, Rows, cocos2d::Vec2(0.0f, 0.0f), 0.0f, cocos2d::Vec2(1.0f, -1.0f) * 10.0f, InSunFall))
+			// the light of the game, as LevelScenery builds it, so the preview shows the shadows a level shows (a given InSunFall overrides the sun)
+			DepthLook& Look = GameContext::Get<DepthLook>();
+			const model::Vec2f UnitFall = Look.GetSettings().GetScreenShadow(1.0f) * TileSize;
+			const cocos2d::Vec2 ShadowFall(UnitFall.X, UnitFall.Y);
+			const float ShadowOpacity = Look.IsShadowEnabled() ? std::min(1.0f, Look.GetSettings().GetLight().GetShadowOpacity() * 1.2f) : 0.5f;
+			const model::Vec2f BakedScreen = Look.GetSettings().GetCamera().ProjectGround(model::SceneLight().GetShadowOffset(1.0f));
+			const cocos2d::Vec2 BakedFall(BakedScreen.X, BakedScreen.Y);
+			const cocos2d::Vec2 SunFall = InSunFall.getLength() > 0.0f ? InSunFall : cocos2d::Vec2(UnitFall.X / TileSize, UnitFall.Y / TileSize);
+			if (cocos2d::Node* const Layer = view::cocos::DecorLayer::Create(Settings, Placed, Rows, ShadowFall, ShadowOpacity, BakedFall, SunFall))
 			{
 				Layer->setPositionY(Canvas.height - static_cast<float>(Rows) * TileSize);
 				Scene->addChild(Layer, 10);
