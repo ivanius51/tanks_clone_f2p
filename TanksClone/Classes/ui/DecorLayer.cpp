@@ -207,10 +207,10 @@ void DecorLayer::Build(const model::DecorSettings& InSettings, const TArray<mode
 			// Ambient occlusion: a soft dark ring of ground around the foot, wider than the object, so it sits in the ground instead of on it.
 			if (cocos2d::Sprite* const Ring = cocos2d::Sprite::createWithTexture(GetSoftEllipse()))
 			{
-				const float RingWidth = Sprite->getContentSize().width * Scale * (bBig ? 1.55f : 1.7f);
+				const float RingWidth = Sprite->getContentSize().width * Scale * (bBig ? 1.8f : 1.9f);
 				const float RingHeight = std::max(Sprite->getContentSize().height * Scale * 0.55f, RingWidth * 0.18f) * Placed.Squash * (bBig ? Ground.Squash : 1.0f);
 				Ring->setColor(cocos2d::Color3B(ShadowColor[0], ShadowColor[1], ShadowColor[2]));
-				Ring->setOpacity(static_cast<GLubyte>(bBig ? 165 : 120));
+				Ring->setOpacity(static_cast<GLubyte>(bBig ? 215 : 150));
 				Ring->setScale(RingWidth / 64.0f, RingHeight * 1.6f / 64.0f);
 				Ring->setPosition(FootPosition.x, FootPosition.y + (bBig ? 0.0f : SpriteHeight * 0.5f) + RingHeight * 0.1f);
 				addChild(Ring, ShadowZ - 1);
@@ -298,8 +298,18 @@ void DecorLayer::Build(const model::DecorSettings& InSettings, const TArray<mode
 		{
 			Sprite->setAnchorPoint(cocos2d::Vec2(0.5f, 0.0f));
 			Sprite->setScale(Placed.bFlip ? -Scale : Scale, Scale * Ground.Squash * Placed.Squash);
-			Sprite->setPosition(FootPosition);
+			Sprite->setPosition(FootPosition.x, FootPosition.y - SpriteHeight * 0.03f); // sunk a little into the ground
 			addChild(Sprite, -static_cast<int>(Y) * 2);
+			// sunk into the ground: a soft dark lip over the lowest edge of the sprite
+			if (cocos2d::Sprite* const Lip = cocos2d::Sprite::createWithTexture(GetSoftEllipse()))
+			{
+				const float LipWidth = Sprite->getContentSize().width * Scale * 0.95f;
+				Lip->setColor(cocos2d::Color3B(ShadowColor[0], ShadowColor[1], ShadowColor[2]));
+				Lip->setOpacity(110);
+				Lip->setScale(LipWidth / 64.0f, LipWidth * 0.2f / 64.0f);
+				Lip->setPosition(FootPosition.x, FootPosition.y + LipWidth * 0.02f);
+				addChild(Lip, -static_cast<int>(Y) * 2 + 1);
+			}
 			continue;
 		}
 		Sprite->setAnchorPoint(Anchor);
