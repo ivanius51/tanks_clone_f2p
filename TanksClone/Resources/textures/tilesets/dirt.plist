@@ -6,7 +6,7 @@
 	<dict>
 		<key>dirt/decor_bare</key>
 		<dict>
-			<key>frame</key><string>{{646,111},{64,64}}</string>
+			<key>frame</key><string>{{646,107},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
@@ -14,7 +14,7 @@
 		</dict>
 		<key>dirt/decor_big01</key>
 		<dict>
-			<key>frame</key><string>{{562,111},{80,67}}</string>
+			<key>frame</key><string>{{562,107},{80,67}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{80,67}}</string>
@@ -22,7 +22,7 @@
 		</dict>
 		<key>dirt/decor_big01_pj</key>
 		<dict>
-			<key>frame</key><string>{{2,111},{136,90}}</string>
+			<key>frame</key><string>{{2,107},{136,90}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{136,90}}</string>
@@ -30,39 +30,39 @@
 		</dict>
 		<key>dirt/decor_big04</key>
 		<dict>
-			<key>frame</key><string>{{226,111},{80,72}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{80,72}}</string>
-			<key>sourceSize</key><string>{80,72}</string>
-		</dict>
-		<key>dirt/decor_big04_pj</key>
-		<dict>
-			<key>frame</key><string>{{142,2},{136,97}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{136,97}}</string>
-			<key>sourceSize</key><string>{136,97}</string>
-		</dict>
-		<key>dirt/decor_big05</key>
-		<dict>
-			<key>frame</key><string>{{310,111},{80,70}}</string>
+			<key>frame</key><string>{{226,107},{80,70}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{80,70}}</string>
 			<key>sourceSize</key><string>{80,70}</string>
 		</dict>
-		<key>dirt/decor_big05_pj</key>
+		<key>dirt/decor_big04_pj</key>
 		<dict>
-			<key>frame</key><string>{{582,2},{136,94}}</string>
+			<key>frame</key><string>{{442,2},{136,94}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{136,94}}</string>
 			<key>sourceSize</key><string>{136,94}</string>
 		</dict>
+		<key>dirt/decor_big05</key>
+		<dict>
+			<key>frame</key><string>{{478,107},{80,68}}</string>
+			<key>offset</key><string>{0,0}</string>
+			<key>rotated</key><false/>
+			<key>sourceColorRect</key><string>{{0,0},{80,68}}</string>
+			<key>sourceSize</key><string>{80,68}</string>
+		</dict>
+		<key>dirt/decor_big05_pj</key>
+		<dict>
+			<key>frame</key><string>{{862,2},{136,92}}</string>
+			<key>offset</key><string>{0,0}</string>
+			<key>rotated</key><false/>
+			<key>sourceColorRect</key><string>{{0,0},{136,92}}</string>
+			<key>sourceSize</key><string>{136,92}</string>
+		</dict>
 		<key>dirt/decor_big06</key>
 		<dict>
-			<key>frame</key><string>{{394,111},{80,70}}</string>
+			<key>frame</key><string>{{310,107},{80,70}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{80,70}}</string>
@@ -70,7 +70,7 @@
 		</dict>
 		<key>dirt/decor_big06_pj</key>
 		<dict>
-			<key>frame</key><string>{{722,2},{136,94}}</string>
+			<key>frame</key><string>{{582,2},{136,94}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{136,94}}</string>
@@ -78,39 +78,39 @@
 		</dict>
 		<key>dirt/decor_big07</key>
 		<dict>
-			<key>frame</key><string>{{142,111},{80,78}}</string>
+			<key>frame</key><string>{{142,107},{80,75}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{80,78}}</string>
-			<key>sourceSize</key><string>{80,78}</string>
+			<key>sourceColorRect</key><string>{{0,0},{80,75}}</string>
+			<key>sourceSize</key><string>{80,75}</string>
 		</dict>
 		<key>dirt/decor_big07_pj</key>
 		<dict>
-			<key>frame</key><string>{{2,2},{136,105}}</string>
+			<key>frame</key><string>{{2,2},{136,101}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{136,105}}</string>
-			<key>sourceSize</key><string>{136,105}</string>
+			<key>sourceColorRect</key><string>{{0,0},{136,101}}</string>
+			<key>sourceSize</key><string>{136,101}</string>
 		</dict>
 		<key>dirt/decor_big08</key>
 		<dict>
-			<key>frame</key><string>{{478,111},{80,70}}</string>
+			<key>frame</key><string>{{394,107},{80,69}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{80,70}}</string>
-			<key>sourceSize</key><string>{80,70}</string>
+			<key>sourceColorRect</key><string>{{0,0},{80,69}}</string>
+			<key>sourceSize</key><string>{80,69}</string>
 		</dict>
 		<key>dirt/decor_big08_pj</key>
 		<dict>
-			<key>frame</key><string>{{862,2},{136,94}}</string>
+			<key>frame</key><string>{{722,2},{136,93}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{136,94}}</string>
-			<key>sourceSize</key><string>{136,94}</string>
+			<key>sourceColorRect</key><string>{{0,0},{136,93}}</string>
+			<key>sourceSize</key><string>{136,93}</string>
 		</dict>
 		<key>dirt/decor_lush</key>
 		<dict>
-			<key>frame</key><string>{{714,111},{64,64}}</string>
+			<key>frame</key><string>{{714,107},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
@@ -118,7 +118,7 @@
 		</dict>
 		<key>dirt/decor_patch00</key>
 		<dict>
-			<key>frame</key><string>{{282,2},{96,96}}</string>
+			<key>frame</key><string>{{142,2},{96,96}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{96,96}}</string>
@@ -126,7 +126,7 @@
 		</dict>
 		<key>dirt/decor_patch01</key>
 		<dict>
-			<key>frame</key><string>{{382,2},{96,96}}</string>
+			<key>frame</key><string>{{242,2},{96,96}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{96,96}}</string>
@@ -134,7 +134,7 @@
 		</dict>
 		<key>dirt/decor_patch02</key>
 		<dict>
-			<key>frame</key><string>{{482,2},{96,96}}</string>
+			<key>frame</key><string>{{342,2},{96,96}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{96,96}}</string>
@@ -142,15 +142,15 @@
 		</dict>
 		<key>dirt/decor_small00</key>
 		<dict>
-			<key>frame</key><string>{{922,341},{24,20}}</string>
+			<key>frame</key><string>{{949,337},{24,22}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{24,20}}</string>
-			<key>sourceSize</key><string>{24,20}</string>
+			<key>sourceColorRect</key><string>{{0,0},{24,22}}</string>
+			<key>sourceSize</key><string>{24,22}</string>
 		</dict>
 		<key>dirt/decor_small01</key>
 		<dict>
-			<key>frame</key><string>{{638,341},{22,24}}</string>
+			<key>frame</key><string>{{638,337},{22,24}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{22,24}}</string>
@@ -158,23 +158,23 @@
 		</dict>
 		<key>dirt/decor_small02</key>
 		<dict>
-			<key>frame</key><string>{{664,341},{21,24}}</string>
+			<key>frame</key><string>{{664,337},{18,24}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{21,24}}</string>
-			<key>sourceSize</key><string>{21,24}</string>
+			<key>sourceColorRect</key><string>{{0,0},{18,24}}</string>
+			<key>sourceSize</key><string>{18,24}</string>
 		</dict>
 		<key>dirt/decor_small03</key>
 		<dict>
-			<key>frame</key><string>{{950,341},{24,20}}</string>
+			<key>frame</key><string>{{865,337},{24,23}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{24,20}}</string>
-			<key>sourceSize</key><string>{24,20}</string>
+			<key>sourceColorRect</key><string>{{0,0},{24,23}}</string>
+			<key>sourceSize</key><string>{24,23}</string>
 		</dict>
 		<key>dirt/decor_small04</key>
 		<dict>
-			<key>frame</key><string>{{689,341},{22,24}}</string>
+			<key>frame</key><string>{{686,337},{22,24}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{22,24}}</string>
@@ -182,7 +182,7 @@
 		</dict>
 		<key>dirt/decor_small05</key>
 		<dict>
-			<key>frame</key><string>{{715,341},{24,24}}</string>
+			<key>frame</key><string>{{712,337},{24,24}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{24,24}}</string>
@@ -190,15 +190,15 @@
 		</dict>
 		<key>dirt/decor_small06</key>
 		<dict>
-			<key>frame</key><string>{{743,341},{24,24}}</string>
+			<key>frame</key><string>{{893,337},{24,23}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{24,24}}</string>
-			<key>sourceSize</key><string>{24,24}</string>
+			<key>sourceColorRect</key><string>{{0,0},{24,23}}</string>
+			<key>sourceSize</key><string>{24,23}</string>
 		</dict>
 		<key>dirt/decor_small13</key>
 		<dict>
-			<key>frame</key><string>{{771,341},{21,24}}</string>
+			<key>frame</key><string>{{740,337},{21,24}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{21,24}}</string>
@@ -206,7 +206,7 @@
 		</dict>
 		<key>dirt/decor_small14</key>
 		<dict>
-			<key>frame</key><string>{{796,341},{20,24}}</string>
+			<key>frame</key><string>{{765,337},{20,24}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{20,24}}</string>
@@ -214,7 +214,7 @@
 		</dict>
 		<key>dirt/decor_small15</key>
 		<dict>
-			<key>frame</key><string>{{820,341},{19,24}}</string>
+			<key>frame</key><string>{{789,337},{19,24}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{19,24}}</string>
@@ -222,15 +222,15 @@
 		</dict>
 		<key>dirt/decor_small16</key>
 		<dict>
-			<key>frame</key><string>{{843,341},{22,24}}</string>
+			<key>frame</key><string>{{812,337},{24,24}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{22,24}}</string>
-			<key>sourceSize</key><string>{22,24}</string>
+			<key>sourceColorRect</key><string>{{0,0},{24,24}}</string>
+			<key>sourceSize</key><string>{24,24}</string>
 		</dict>
 		<key>dirt/decor_small17</key>
 		<dict>
-			<key>frame</key><string>{{869,341},{21,24}}</string>
+			<key>frame</key><string>{{840,337},{21,24}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{21,24}}</string>
@@ -238,15 +238,15 @@
 		</dict>
 		<key>dirt/decor_small18</key>
 		<dict>
-			<key>frame</key><string>{{894,341},{24,24}}</string>
+			<key>frame</key><string>{{921,337},{24,23}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{24,24}}</string>
-			<key>sourceSize</key><string>{24,24}</string>
+			<key>sourceColorRect</key><string>{{0,0},{24,23}}</string>
+			<key>sourceSize</key><string>{24,23}</string>
 		</dict>
 		<key>dirt/floor_forest_1</key>
 		<dict>
-			<key>frame</key><string>{{206,341},{32,32}}</string>
+			<key>frame</key><string>{{206,337},{32,32}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{32,32}}</string>
@@ -254,7 +254,7 @@
 		</dict>
 		<key>dirt/floor_forest_2</key>
 		<dict>
-			<key>frame</key><string>{{242,341},{32,32}}</string>
+			<key>frame</key><string>{{242,337},{32,32}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{32,32}}</string>
@@ -262,7 +262,7 @@
 		</dict>
 		<key>dirt/floor_mud_1</key>
 		<dict>
-			<key>frame</key><string>{{278,341},{32,32}}</string>
+			<key>frame</key><string>{{278,337},{32,32}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{32,32}}</string>
@@ -270,7 +270,7 @@
 		</dict>
 		<key>dirt/floor_mud_2</key>
 		<dict>
-			<key>frame</key><string>{{314,341},{32,32}}</string>
+			<key>frame</key><string>{{314,337},{32,32}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{32,32}}</string>
@@ -278,7 +278,7 @@
 		</dict>
 		<key>dirt/floor_road_1</key>
 		<dict>
-			<key>frame</key><string>{{350,341},{32,32}}</string>
+			<key>frame</key><string>{{350,337},{32,32}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{32,32}}</string>
@@ -286,7 +286,7 @@
 		</dict>
 		<key>dirt/floor_road_2</key>
 		<dict>
-			<key>frame</key><string>{{386,341},{32,32}}</string>
+			<key>frame</key><string>{{386,337},{32,32}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{32,32}}</string>
@@ -294,7 +294,7 @@
 		</dict>
 		<key>dirt/floor_water_1</key>
 		<dict>
-			<key>frame</key><string>{{422,341},{32,32}}</string>
+			<key>frame</key><string>{{422,337},{32,32}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{32,32}}</string>
@@ -302,7 +302,7 @@
 		</dict>
 		<key>dirt/floor_water_2</key>
 		<dict>
-			<key>frame</key><string>{{458,341},{32,32}}</string>
+			<key>frame</key><string>{{458,337},{32,32}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{32,32}}</string>
@@ -310,7 +310,7 @@
 		</dict>
 		<key>dirt/ground_1</key>
 		<dict>
-			<key>frame</key><string>{{782,111},{64,64}}</string>
+			<key>frame</key><string>{{782,107},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
@@ -318,7 +318,7 @@
 		</dict>
 		<key>dirt/ground_10</key>
 		<dict>
-			<key>frame</key><string>{{850,111},{64,64}}</string>
+			<key>frame</key><string>{{850,107},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
@@ -326,7 +326,7 @@
 		</dict>
 		<key>dirt/ground_11</key>
 		<dict>
-			<key>frame</key><string>{{918,111},{64,64}}</string>
+			<key>frame</key><string>{{918,107},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
@@ -334,7 +334,7 @@
 		</dict>
 		<key>dirt/ground_12</key>
 		<dict>
-			<key>frame</key><string>{{2,205},{64,64}}</string>
+			<key>frame</key><string>{{2,201},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
@@ -342,7 +342,7 @@
 		</dict>
 		<key>dirt/ground_13</key>
 		<dict>
-			<key>frame</key><string>{{70,205},{64,64}}</string>
+			<key>frame</key><string>{{70,201},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
@@ -350,7 +350,7 @@
 		</dict>
 		<key>dirt/ground_14</key>
 		<dict>
-			<key>frame</key><string>{{138,205},{64,64}}</string>
+			<key>frame</key><string>{{138,201},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
@@ -358,7 +358,7 @@
 		</dict>
 		<key>dirt/ground_15</key>
 		<dict>
-			<key>frame</key><string>{{206,205},{64,64}}</string>
+			<key>frame</key><string>{{206,201},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
@@ -366,7 +366,7 @@
 		</dict>
 		<key>dirt/ground_16</key>
 		<dict>
-			<key>frame</key><string>{{274,205},{64,64}}</string>
+			<key>frame</key><string>{{274,201},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
@@ -374,7 +374,7 @@
 		</dict>
 		<key>dirt/ground_17</key>
 		<dict>
-			<key>frame</key><string>{{342,205},{64,64}}</string>
+			<key>frame</key><string>{{342,201},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
@@ -382,7 +382,7 @@
 		</dict>
 		<key>dirt/ground_18</key>
 		<dict>
-			<key>frame</key><string>{{410,205},{64,64}}</string>
+			<key>frame</key><string>{{410,201},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
@@ -390,7 +390,7 @@
 		</dict>
 		<key>dirt/ground_19</key>
 		<dict>
-			<key>frame</key><string>{{478,205},{64,64}}</string>
+			<key>frame</key><string>{{478,201},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
@@ -398,7 +398,7 @@
 		</dict>
 		<key>dirt/ground_2</key>
 		<dict>
-			<key>frame</key><string>{{546,205},{64,64}}</string>
+			<key>frame</key><string>{{546,201},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
@@ -406,7 +406,7 @@
 		</dict>
 		<key>dirt/ground_20</key>
 		<dict>
-			<key>frame</key><string>{{614,205},{64,64}}</string>
+			<key>frame</key><string>{{614,201},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
@@ -414,7 +414,7 @@
 		</dict>
 		<key>dirt/ground_21</key>
 		<dict>
-			<key>frame</key><string>{{682,205},{64,64}}</string>
+			<key>frame</key><string>{{682,201},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
@@ -422,7 +422,7 @@
 		</dict>
 		<key>dirt/ground_22</key>
 		<dict>
-			<key>frame</key><string>{{750,205},{64,64}}</string>
+			<key>frame</key><string>{{750,201},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
@@ -430,7 +430,7 @@
 		</dict>
 		<key>dirt/ground_23</key>
 		<dict>
-			<key>frame</key><string>{{818,205},{64,64}}</string>
+			<key>frame</key><string>{{818,201},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
@@ -438,7 +438,7 @@
 		</dict>
 		<key>dirt/ground_24</key>
 		<dict>
-			<key>frame</key><string>{{886,205},{64,64}}</string>
+			<key>frame</key><string>{{886,201},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
@@ -446,7 +446,7 @@
 		</dict>
 		<key>dirt/ground_25</key>
 		<dict>
-			<key>frame</key><string>{{954,205},{64,64}}</string>
+			<key>frame</key><string>{{954,201},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
@@ -454,7 +454,7 @@
 		</dict>
 		<key>dirt/ground_26</key>
 		<dict>
-			<key>frame</key><string>{{2,273},{64,64}}</string>
+			<key>frame</key><string>{{2,269},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
@@ -462,7 +462,7 @@
 		</dict>
 		<key>dirt/ground_27</key>
 		<dict>
-			<key>frame</key><string>{{70,273},{64,64}}</string>
+			<key>frame</key><string>{{70,269},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
@@ -470,7 +470,7 @@
 		</dict>
 		<key>dirt/ground_28</key>
 		<dict>
-			<key>frame</key><string>{{138,273},{64,64}}</string>
+			<key>frame</key><string>{{138,269},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
@@ -478,7 +478,7 @@
 		</dict>
 		<key>dirt/ground_29</key>
 		<dict>
-			<key>frame</key><string>{{206,273},{64,64}}</string>
+			<key>frame</key><string>{{206,269},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
@@ -486,7 +486,7 @@
 		</dict>
 		<key>dirt/ground_3</key>
 		<dict>
-			<key>frame</key><string>{{274,273},{64,64}}</string>
+			<key>frame</key><string>{{274,269},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
@@ -494,7 +494,7 @@
 		</dict>
 		<key>dirt/ground_30</key>
 		<dict>
-			<key>frame</key><string>{{342,273},{64,64}}</string>
+			<key>frame</key><string>{{342,269},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
@@ -502,7 +502,7 @@
 		</dict>
 		<key>dirt/ground_31</key>
 		<dict>
-			<key>frame</key><string>{{410,273},{64,64}}</string>
+			<key>frame</key><string>{{410,269},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
@@ -510,7 +510,7 @@
 		</dict>
 		<key>dirt/ground_32</key>
 		<dict>
-			<key>frame</key><string>{{478,273},{64,64}}</string>
+			<key>frame</key><string>{{478,269},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
@@ -518,7 +518,7 @@
 		</dict>
 		<key>dirt/ground_33</key>
 		<dict>
-			<key>frame</key><string>{{546,273},{64,64}}</string>
+			<key>frame</key><string>{{546,269},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
@@ -526,7 +526,7 @@
 		</dict>
 		<key>dirt/ground_34</key>
 		<dict>
-			<key>frame</key><string>{{614,273},{64,64}}</string>
+			<key>frame</key><string>{{614,269},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
@@ -534,7 +534,7 @@
 		</dict>
 		<key>dirt/ground_35</key>
 		<dict>
-			<key>frame</key><string>{{682,273},{64,64}}</string>
+			<key>frame</key><string>{{682,269},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
@@ -542,7 +542,7 @@
 		</dict>
 		<key>dirt/ground_36</key>
 		<dict>
-			<key>frame</key><string>{{750,273},{64,64}}</string>
+			<key>frame</key><string>{{750,269},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
@@ -550,7 +550,7 @@
 		</dict>
 		<key>dirt/ground_4</key>
 		<dict>
-			<key>frame</key><string>{{818,273},{64,64}}</string>
+			<key>frame</key><string>{{818,269},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
@@ -558,7 +558,7 @@
 		</dict>
 		<key>dirt/ground_5</key>
 		<dict>
-			<key>frame</key><string>{{886,273},{64,64}}</string>
+			<key>frame</key><string>{{886,269},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
@@ -566,7 +566,7 @@
 		</dict>
 		<key>dirt/ground_6</key>
 		<dict>
-			<key>frame</key><string>{{954,273},{64,64}}</string>
+			<key>frame</key><string>{{954,269},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
@@ -574,7 +574,7 @@
 		</dict>
 		<key>dirt/ground_7</key>
 		<dict>
-			<key>frame</key><string>{{2,341},{64,64}}</string>
+			<key>frame</key><string>{{2,337},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
@@ -582,7 +582,7 @@
 		</dict>
 		<key>dirt/ground_8</key>
 		<dict>
-			<key>frame</key><string>{{70,341},{64,64}}</string>
+			<key>frame</key><string>{{70,337},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
@@ -590,7 +590,7 @@
 		</dict>
 		<key>dirt/ground_9</key>
 		<dict>
-			<key>frame</key><string>{{138,341},{64,64}}</string>
+			<key>frame</key><string>{{138,337},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
@@ -598,7 +598,7 @@
 		</dict>
 		<key>dirt/wall_base</key>
 		<dict>
-			<key>frame</key><string>{{494,341},{32,32}}</string>
+			<key>frame</key><string>{{494,337},{32,32}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{32,32}}</string>
@@ -606,7 +606,7 @@
 		</dict>
 		<key>dirt/wall_brick</key>
 		<dict>
-			<key>frame</key><string>{{530,341},{32,32}}</string>
+			<key>frame</key><string>{{530,337},{32,32}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{32,32}}</string>
@@ -614,7 +614,7 @@
 		</dict>
 		<key>dirt/wall_stone</key>
 		<dict>
-			<key>frame</key><string>{{566,341},{32,32}}</string>
+			<key>frame</key><string>{{566,337},{32,32}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{32,32}}</string>
@@ -622,7 +622,7 @@
 		</dict>
 		<key>dirt/wall_wood</key>
 		<dict>
-			<key>frame</key><string>{{602,341},{32,32}}</string>
+			<key>frame</key><string>{{602,337},{32,32}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{32,32}}</string>

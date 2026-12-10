@@ -16,7 +16,8 @@ from scipy import ndimage as ndi
 
 SPILL_FREE = 5.0    # pink above green that is still left alone
 SPILL_GAIN = 1.0
-RIM_BAND = 9.0  # px from the sprite edge where strong pink is cut away
+RECOLOUR_REACH = 16.0  # px from the sprite edge
+RECOLOUR_FREE = 6.0  # pink above green that is left as it is
 
 
 def matte_colour(cell):
@@ -45,6 +46,7 @@ def cut(cell, solid_dist=70.0, matte_dist=28.0):
     saturated_pink = (np.minimum(cell[..., 0], cell[..., 2]) - cell[..., 1]) > 95  # the matte's own glow, not a pale pink petal
     interior = ndi.binary_erosion(region & (dist > solid_dist) & ~saturated_pink, iterations=4) & ~saturated_pink
     solid = clean | interior
+    clean_src = clean & region  # the pink-free colours the recolouring borrows from
     if solid.sum() == 0:
         solid = (dist > solid_dist) & region
     # texture colour for every pixel: itself when solid, else the nearest solid pixel
@@ -65,15 +67,18 @@ def cut(cell, solid_dist=70.0, matte_dist=28.0):
     seg_len = np.maximum((seg * seg).sum(axis=2), 1e-3)
     alpha = np.clip(((cell - bg) * seg).sum(axis=2) / seg_len, 0.0, 1.0)
     alpha = np.where(solid, 1.0, alpha)
-    # a rim pixel that still reads pink is the matte's glow, not the object: it goes transparent instead of being recoloured
-    glow = np.clip((np.minimum(cell[..., 0], cell[..., 2]) - cell[..., 1] - 10.0) / 50.0, 0.0, 1.0)
-    alpha = np.where(solid, alpha, alpha * (1.0 - glow))
-    # the same for saturated pink inside the rim band of the sprite (seed tips, fringes): only the strong pink, a pale petal stays
-    to_edge = ndi.distance_transform_edt(alpha > 0.5)
-    strong = np.clip((np.minimum(cell[..., 0], cell[..., 2]) - cell[..., 1] - 40.0) / 40.0, 0.0, 1.0)
-    alpha = np.where(to_edge < RIM_BAND, alpha * (1.0 - strong), alpha)
-    alpha = np.where(region | ndi.binary_dilation(region, iterations=3), alpha, 0.0)
     alpha = np.clip((alpha - 0.12) / 0.78, 0.0, 1.0)  # drops the faint JPEG halo of the matte
+    # every pink pixel that is left (rim or inside) takes the colour of the sprite's own clean pixels around it, in proportion to its pinkness
+    red_over_green = np.clip((colour[..., 0] - colour[..., 1] - 18.0) / 40.0, 0.0, 1.0)
+    blue_not_under = np.clip((colour[..., 2] - (colour[..., 1] - 18.0)) / 18.0, 0.0, 1.0)  # straw and bark have blue clearly under green
+    pink = np.maximum(red_over_green * blue_not_under, np.clip((np.minimum(colour[..., 0], colour[..., 2]) - colour[..., 1] - RECOLOUR_FREE) / 35.0, 0.0, 1.0))
+    edge_dist = ndi.distance_transform_edt(alpha > 0.5)  # pink well inside a sprite is a flower, not a halo: only the outer band is recoloured
+    for sigma in (3.0, 7.0):
+        weight = ndi.gaussian_filter(clean_src.astype(np.float32), sigma)
+        near = np.dstack([ndi.gaussian_filter(cell[..., c] * clean_src, sigma) for c in range(3)]) / np.maximum(weight, 1e-4)[..., None]
+        use = (weight > 0.04) & (pink > 0) & (edge_dist < RECOLOUR_REACH)
+        colour = np.where(use[..., None], colour * (1 - pink[..., None]) + near * pink[..., None], colour)
+        pink = np.where(use, 0.0, pink)
     return np.dstack([colour, alpha * 255.0])
 
 
