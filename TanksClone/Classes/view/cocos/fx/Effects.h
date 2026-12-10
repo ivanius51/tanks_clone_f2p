@@ -23,6 +23,8 @@ void Explosion(cocos2d::Node* InParent, const cocos2d::Vec2& InPosition, bool bI
  * bowl and lies there for InHoldSeconds, then fades out over a random 30-70 s like the crater.
  */
 void SettleWreckPart(cocos2d::Sprite& InPart, float InHoldSeconds);
+/** The burnt hull of a wreck: its outline torn and ragged (no rectangle), a few holes, charred. Keeps the sprite's tint animation. */
+void TearWreckHull(cocos2d::Sprite& InHull);
 
 using EffectStyle = model::EffectStyle;
 

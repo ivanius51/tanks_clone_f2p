@@ -398,6 +398,7 @@ void TankLook::PlayDestroyed(Vehicle& InTank, cocos2d::Sprite* const InWreck) co
 	// Cells drawn after a hit are children: they take the burnt tint too.
 	Hull->setCascadeColorEnabled(true);
 	Hull->setColor(Wreck.FlashColor);
+	effects::TearWreckHull(*Hull);
 
 	const float SmokeRise = Wreck.SmokeRise;
 	const float SmokeTime = Wreck.SmokeTime;
@@ -415,6 +416,7 @@ void TankLook::PlayDestroyed(Vehicle& InTank, cocos2d::Sprite* const InWreck) co
 		Puff->setPosition(Hull->getPosition());
 		Puff->setRotation(model::VisualRandom().Float(0.0f, FullTurn));
 		Puff->setColor(SmokeColor);
+		Puff->setOpacity(110);
 		Puff->setScale(SmokeScale);
 		Hull->getParent()->addChild(Puff, view::cocos::GetZOrder(model::RenderLayer::Effects));
 		Puff->runAction(cocos2d::Sequence::create(

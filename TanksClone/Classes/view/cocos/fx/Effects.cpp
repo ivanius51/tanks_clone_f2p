@@ -185,7 +185,7 @@ namespace effects
 					Pixel[0] = 0;
 					Pixel[1] = 0;
 					Pixel[2] = 0;
-					Pixel[3] = static_cast<unsigned char>(std::clamp(Outer * (1.0f - Inner) * 150.0f, 0.0f, 255.0f));
+					Pixel[3] = static_cast<unsigned char>(std::clamp(Outer * (1.0f - Inner) * 200.0f, 0.0f, 255.0f));
 				}
 			}
 			auto* const Image = new cocos2d::Image();
@@ -267,8 +267,8 @@ namespace effects
 			InParent.addChild(Group, view::cocos::GetZOrder(model::RenderLayer::Debris));
 			// the shallow crater: a darkened ground patch, a soft rim darkest on the sun side, a lighter muted bowl tinted with the ground
 			const GLubyte Strength = static_cast<GLubyte>(InNode.GetValueOr("opacity", 190));
-			const float Unit = Diameter / (1.35f * TileSize);
 			const bool bSnow = Tileset == "snow";
+			const float Unit = Diameter / (1.35f * TileSize) * (bSnow ? 0.85f : 1.0f);
 			const std::string PatchBase = Tileset.empty() ? "field" : Tileset;
 			const auto AddPatch = [&](const float InTiles, const cocos2d::Color3B& InColor, const float InOpacity, const int InZ)
 			{
@@ -290,7 +290,7 @@ namespace effects
 			Body->setScale(1.6f * Unit * TileSize / ScorchTextureSize);
 			Body->setRotation(cocos2d::RandomHelper::random_real(0.0f, 360.0f));
 			Body->setColor(bSnow ? cocos2d::Color3B(126, 140, 168) : cocos2d::Color3B(84, 60, 38));
-			Body->setOpacity(static_cast<GLubyte>(std::min(255.0f, 75.0f * static_cast<float>(Strength) / 190.0f)));
+			Body->setOpacity(static_cast<GLubyte>(std::min(255.0f, (bSnow ? 75.0f : 150.0f) * static_cast<float>(Strength) / 190.0f)));
 			Group->addChild(Body, 0);
 			AddPatch(1.9f, bSnow ? cocos2d::Color3B(146, 158, 184) : Mix(cocos2d::Color3B(118, 86, 56), Style.Ground, 0.15f, 1.0f), 0.45f, 0);
 			auto* const Rim = cocos2d::Sprite::createWithTexture(MakeCraterRimTexture());
@@ -304,7 +304,7 @@ namespace effects
 			Floor->setScale(1.25f * Unit * TileSize / ScorchTextureSize);
 			Floor->setRotation(cocos2d::RandomHelper::random_real(0.0f, 360.0f));
 			Floor->setPosition(cocos2d::Vec2(Diameter * 0.02f, -Diameter * 0.03f));
-			Floor->setColor(bSnow ? cocos2d::Color3B(172, 186, 210) : Mix(cocos2d::Color3B(140, 112, 78), Style.Ground, 0.3f, 1.0f));
+			Floor->setColor(bSnow ? cocos2d::Color3B(172, 186, 210) : Mix(cocos2d::Color3B(112, 86, 58), Style.Ground, 0.3f, 1.0f));
 			Floor->setOpacity(static_cast<GLubyte>(std::min(255.0f, 190.0f * static_cast<float>(Strength) / 190.0f)));
 			Group->addChild(Floor, 2);
 			const float Hold = InNode.GetValueOr("seconds", 25.0f);
@@ -502,6 +502,77 @@ void main()
 			InPart.setBlendFunc(cocos2d::BlendFunc::ALPHA_PREMULTIPLIED);
 			InPart.setGLProgramState(State);
 		}
+	}
+
+	namespace
+	{
+		const char* const TearKey = "wreck_hull_torn";
+		const char* const TearFragment = R"GLSL(
+#ifdef GL_ES
+precision mediump float;
+#endif
+varying vec4 v_fragmentColor;
+varying vec2 v_texCoord;
+uniform vec4 u_rect;
+uniform vec3 u_ground;
+uniform float u_seed;
+float hash(vec2 p)
+{
+	return fract(sin(dot(p + u_seed, vec2(127.1, 311.7))) * 43758.5453);
+}
+float noise(vec2 p)
+{
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+void main()
+{
+	vec4 c = texture2D(CC_Texture0, v_texCoord);
+	vec2 l = (v_texCoord - u_rect.xy) / u_rect.zw;
+	float edge = min(min(l.x, 1.0 - l.x), min(l.y, 1.0 - l.y));
+	float n = noise(l * 7.0) * 0.65 + noise(l * 17.0) * 0.35;
+	float t = 0.08 + 0.42 * n;                  // the torn outline: eaten deeper where the noise is high
+	float hole = step(0.68, noise(l * 9.0 + 3.7)); // a few holes through the hull
+	float a = c.a * smoothstep(t, t + 0.05, edge) * (1.0 - hole * 0.95) * v_fragmentColor.a;
+	vec3 rgb = c.rgb / max(c.a, 0.01);
+	float g = dot(rgb, vec3(0.3, 0.59, 0.11));
+	vec3 col = mix(rgb, vec3(g), 0.5) * v_fragmentColor.rgb;
+	col = mix(col, u_ground * 0.5, 0.2) * 0.62;
+	gl_FragColor = vec4(col * a, a);
+}
+)GLSL";
+	}
+
+	void TearWreckHull(cocos2d::Sprite& InHull)
+	{
+		cocos2d::GLProgram* Program = cocos2d::GLProgramCache::getInstance()->getGLProgram(TearKey);
+		if (!Program)
+		{
+			Program = cocos2d::GLProgram::createWithByteArrays(cocos2d::ccPositionTextureColor_vert, TearFragment);
+			if (!Program)
+			{
+				return;
+			}
+			cocos2d::GLProgramCache::getInstance()->addGLProgram(Program, TearKey);
+		}
+		cocos2d::Texture2D* const Texture = InHull.getTexture();
+		if (!Texture || InHull.isTextureRectRotated())
+		{
+			return;
+		}
+		const cocos2d::Rect Rect = InHull.getTextureRect();
+		const float Wide = static_cast<float>(Texture->getPixelsWide());
+		const float High = static_cast<float>(Texture->getPixelsHigh());
+		const float Scale = cocos2d::Director::getInstance()->getContentScaleFactor();
+		const cocos2d::Color3B Ground = GetScorchStyle(GameContext::Get<DepthLook>().GetLevelTileset()).Ground;
+		auto* const State = cocos2d::GLProgramState::create(Program);
+		State->setUniformVec4("u_rect", cocos2d::Vec4(Rect.origin.x * Scale / Wide, Rect.origin.y * Scale / High, Rect.size.width * Scale / Wide, Rect.size.height * Scale / High));
+		State->setUniformVec3("u_ground", cocos2d::Vec3(Ground.r / 255.0f, Ground.g / 255.0f, Ground.b / 255.0f));
+		State->setUniformFloat("u_seed", cocos2d::RandomHelper::random_real(0.0f, 50.0f));
+		InHull.setBlendFunc(cocos2d::BlendFunc::ALPHA_PREMULTIPLIED);
+		InHull.setGLProgramState(State);
 	}
 
 	void SettleWreckPart(cocos2d::Sprite& InPart, const float InHoldSeconds)
