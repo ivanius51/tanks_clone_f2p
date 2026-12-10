@@ -156,6 +156,19 @@ public:
 	void ApplyQuality(const IConfigNode& InNode, GraphicsQuality InQuality);
 	/** The pixel art style has its own forest textures ("pixel_art"); without the entry the forest keeps the tileset's pixel tiles. */
 	void ApplyPixelArt(const IConfigNode& InNode);
+	/** The look of the shores of water, mud and road ("shore" in tile_merge.json); all are multipliers, 0 turns an effect off. */
+	struct ShoreLook
+	{
+		float Width = 1.0f;     // band width
+		float Ragged = 1.0f;    // how far the two-scale noise moves the border
+		float Wet = 0.6f;       // wet darkening, submerged edge
+		float Halo = 0.6f;      // wet ground outside the border
+		float Foam = 0.7f;      // thin foam and ripple line at the waterline
+		float Lip = 0.6f;       // raised lip and glints of the mud
+		float Puddles = 0.6f;   // puddles inside the mud
+		float Splatter = 0.6f;  // mud specks outside the border
+	};
+	const ShoreLook& GetShore() const { return Shore; }
 	/** Width of the ragged rim of the unmerged forest cells, in pixels of a 32 px tile. */
 	float GetForestEdgePx() const { return ForestEdgePx; }
 	/** True when the tileset's atlas holds its own water, dirt and road pictures ("ground_art"): drawn untinted, with a ragged edge. */
@@ -218,6 +231,7 @@ private:
 	float ForestScale = 1.0f;
 	bool bGroundArt = false;
 	float ForestEdgePx = 8.0f;
+	ShoreLook Shore;
 	MergeBakeBackend BakeBackend = MergeBakeBackend::Auto;
 	std::array<std::uint8_t, 3> OverlayColor{ 236, 236, 240 };
 	int CellPixels = 32;

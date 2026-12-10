@@ -21,6 +21,17 @@ void TileMergeSettings::Load(const IConfigNode& InNode, const std::string_view I
 	InNode.TryRead("ground_art", ArtTilesets);
 	bGroundArt = std::find(ArtTilesets.begin(), ArtTilesets.end(), Tileset) != ArtTilesets.end();
 	ForestEdgePx = std::clamp(InNode.GetValueOr("forest_edge_px", ForestEdgePx), 0.0f, 16.0f);
+	if (const IConfigNode* const ShoreNode = InNode.FindChild("shore"))
+	{
+		Shore.Width = std::clamp(ShoreNode->GetValueOr("width", Shore.Width), 0.2f, 3.0f);
+		Shore.Ragged = std::clamp(ShoreNode->GetValueOr("ragged", Shore.Ragged), 0.0f, 2.0f);
+		Shore.Wet = std::clamp(ShoreNode->GetValueOr("wet", Shore.Wet), 0.0f, 1.5f);
+		Shore.Halo = std::clamp(ShoreNode->GetValueOr("halo", Shore.Halo), 0.0f, 1.5f);
+		Shore.Foam = std::clamp(ShoreNode->GetValueOr("foam", Shore.Foam), 0.0f, 1.5f);
+		Shore.Lip = std::clamp(ShoreNode->GetValueOr("lip", Shore.Lip), 0.0f, 1.5f);
+		Shore.Puddles = std::clamp(ShoreNode->GetValueOr("puddles", Shore.Puddles), 0.0f, 1.5f);
+		Shore.Splatter = std::clamp(ShoreNode->GetValueOr("splatter", Shore.Splatter), 0.0f, 1.5f);
+	}
 	bEnabled = InNode.GetValueOr("enabled", bEnabled);
 	CellPixels = std::clamp(InNode.GetValueOr("cell_pixels", CellPixels), 8, 128);
 	ChunkCells = std::clamp(InNode.GetValueOr("chunk_cells", ChunkCells), 2, 32);
