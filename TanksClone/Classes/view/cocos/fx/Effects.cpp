@@ -272,13 +272,17 @@ namespace effects
 					const float BowlA = InBowlAlpha * (1.0f - SmoothStep(0.55f, 0.9f, R) * 0.35f) * Edge;
 					const float RimShape = std::exp(-std::pow((R - 0.82f) / 0.14f, 2.0f));
 					const float RimA = RimShape * (0.35f + 0.5f * Sun) * RimBreak * 1.25f * Edge;
-					const float A = std::max(BowlA, RimA);
+					// the inner wall: the sun-side wall lies in shadow (dark), the far wall catches light, the floor is level - it reads as a hole
+					const float Wall = SmoothStep(0.3f, 0.85f, R) * (1.0f - SmoothStep(0.85f, 1.0f, R));
+					const float Shade = 1.0f - Wall * (Sun * 0.9f - 0.35f);
+					const float A = std::max(BowlA * (1.0f + Wall * Sun * 0.5f), RimA);
 					const float T = RimA / std::max(A, 0.001f);
 					const unsigned char Alpha = static_cast<unsigned char>(std::clamp(A, 0.0f, 1.0f) * 255.0f);
 					unsigned char* const Out = &Pixels[(Y * Size + X) * 4];
-					Out[0] = static_cast<unsigned char>(InBowl.r * (1.0f - T) + InRim.r * T);
-					Out[1] = static_cast<unsigned char>(InBowl.g * (1.0f - T) + InRim.g * T);
-					Out[2] = static_cast<unsigned char>(InBowl.b * (1.0f - T) + InRim.b * T);
+					const float Lit = std::clamp(Shade, 0.0f, 1.3f);
+					Out[0] = static_cast<unsigned char>(std::min(255.0f, (InBowl.r * (1.0f - T) + InRim.r * T) * (T > 0.5f ? 1.0f : Lit)));
+					Out[1] = static_cast<unsigned char>(std::min(255.0f, (InBowl.g * (1.0f - T) + InRim.g * T) * (T > 0.5f ? 1.0f : Lit)));
+					Out[2] = static_cast<unsigned char>(std::min(255.0f, (InBowl.b * (1.0f - T) + InRim.b * T) * (T > 0.5f ? 1.0f : Lit)));
 					Out[3] = Alpha;
 				}
 			}
@@ -498,9 +502,10 @@ varying vec2 v_texCoord;
 uniform vec4 u_rect;     // the part's rectangle in the texture
 uniform vec3 u_ground;   // the ground colour it is pulled toward
 uniform float u_feather; // 1 softens the cut edges
+uniform float u_broken;  // above 0: large chunks are broken away, leaving an irregular fragment
 float hash(vec2 p)
 {
-	return fract(sin(dot(p + u_ground.xy, vec2(127.1, 311.7))) * 43758.5453);
+	return fract(sin(dot(p + u_ground.xy + u_broken, vec2(127.1, 311.7))) * 43758.5453);
 }
 float noise(vec2 p)
 {
@@ -515,7 +520,8 @@ void main()
 	vec2 l = (v_texCoord - u_rect.xy) / u_rect.zw;
 	float edge = min(min(l.x, 1.0 - l.x), min(l.y, 1.0 - l.y));
 	float e = edge + (noise(l * 6.0) - 0.5) * 0.7;        // a ragged, torn outline
-	float sunk = smoothstep(0.0, 0.45, l.y);                // the lower edge fades into the bowl
+	float lump = mix(1.0, smoothstep(0.46, 0.54, noise(l * 2.4 + 5.0) * 0.75 + noise(l * 5.0) * 0.25), u_broken);
+	float sunk = smoothstep(0.0, 0.45, l.y) * lump;                // the lower edge fades into the bowl
 	float a = smoothstep(0.75, 0.95, c.a) * mix(1.0, smoothstep(0.1, 0.24, e) * sunk, u_feather) * v_fragmentColor.a;
 	vec3 rgb = c.rgb / max(c.a, 0.01);
 	float g = dot(rgb, vec3(0.3, 0.59, 0.11));
@@ -527,7 +533,7 @@ void main()
 )GLSL";
 
 		/** The part drawn charred and with soft edges: desaturated, blended toward the ground, at about 40% brightness. */
-		void CharPart(cocos2d::Sprite& InPart, const cocos2d::Color3B& InGround)
+		void CharPart(cocos2d::Sprite& InPart, const cocos2d::Color3B& InGround, const bool bInBroken)
 		{
 			cocos2d::GLProgram* Program = cocos2d::GLProgramCache::getInstance()->getGLProgram(CharKey);
 			if (!Program)
@@ -562,6 +568,7 @@ void main()
 			State->setUniformVec4("u_rect", cocos2d::Vec4(Rect.origin.x * Scale / Wide, Rect.origin.y * Scale / High, Rect.size.width * Scale / Wide, Rect.size.height * Scale / High));
 			State->setUniformVec3("u_ground", cocos2d::Vec3(InGround.r / 255.0f, InGround.g / 255.0f, InGround.b / 255.0f));
 			State->setUniformFloat("u_feather", bPlain ? 1.0f : 0.0f);
+			State->setUniformFloat("u_broken", bInBroken ? 1.0f : 0.0f);
 			InPart.setBlendFunc(cocos2d::BlendFunc::ALPHA_PREMULTIPLIED);
 			InPart.setGLProgramState(State);
 		}
@@ -646,14 +653,14 @@ void main()
 		InHull.setGLProgramState(State);
 	}
 
-	void SettleWreckPart(cocos2d::Sprite& InPart, const float InHoldSeconds)
+	void SettleWreckPart(cocos2d::Sprite& InPart, const float InHoldSeconds, const bool bInBroken)
 	{
 		const std::string Tileset = GameContext::Get<DepthLook>().GetLevelTileset();
 		const cocos2d::Color3B Ground = GetScorchStyle(Tileset).Ground;
 		const float Width = InPart.getContentSize().width * std::abs(InPart.getScaleX());
 		// charred: a strong dark multiply with the colour pulled toward the ground, so it reads as a dark part lying in the hole
 		InPart.setColor(cocos2d::Color3B::WHITE);
-		CharPart(InPart, Ground);
+		CharPart(InPart, Ground, bInBroken);
 		InPart.setOpacity(235);
 		InPart.setCascadeOpacityEnabled(true);
 		InPart.setLocalZOrder(view::cocos::GetZOrder(model::RenderLayer::Debris));
