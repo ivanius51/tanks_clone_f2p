@@ -308,7 +308,7 @@ namespace effects
 		/** A tileset patch (its soft blotchy shape) coloured so that it ends up close to InColor. */
 		cocos2d::Sprite* MakeScorchPatch(const std::string& InTileset, const int InIndex, const cocos2d::Color3B& InColor)
 		{
-			cocos2d::SpriteFrame* const Frame = view::cocos::FindFrame(InTileset + "/decor_patch0" + std::to_string(InIndex));
+			cocos2d::SpriteFrame* const Frame = cocos2d::SpriteFrameCache::getInstance()->getSpriteFrameByName(InTileset + "/decor_patch0" + std::to_string(InIndex)); // not FindFrame: a missing patch just means no tint patch
 			if (!Frame)
 			{
 				return nullptr;
