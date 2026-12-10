@@ -290,7 +290,7 @@ namespace effects
 			Body->setScale(1.6f * Unit * TileSize / ScorchTextureSize);
 			Body->setRotation(cocos2d::RandomHelper::random_real(0.0f, 360.0f));
 			Body->setColor(bSnow ? cocos2d::Color3B(126, 140, 168) : cocos2d::Color3B(84, 60, 38));
-			Body->setOpacity(static_cast<GLubyte>(std::min(255.0f, (bSnow ? 75.0f : 150.0f) * static_cast<float>(Strength) / 190.0f)));
+			Body->setOpacity(static_cast<GLubyte>(std::min(255.0f, (bSnow ? 75.0f : 95.0f) * static_cast<float>(Strength) / 190.0f)));
 			Group->addChild(Body, 0);
 			AddPatch(1.9f, bSnow ? cocos2d::Color3B(146, 158, 184) : Mix(cocos2d::Color3B(118, 86, 56), Style.Ground, 0.15f, 1.0f), 0.45f, 0);
 			auto* const Rim = cocos2d::Sprite::createWithTexture(MakeCraterRimTexture());
@@ -301,11 +301,11 @@ namespace effects
 			// the lighter, muted bowl inside the rim, in the ground's own colour
 			auto* const Floor = cocos2d::Sprite::createWithTexture(MakeScorchTexture(cocos2d::RandomHelper::random_int(0, ScorchVariants - 1)));
 			Floor->setBlendFunc(cocos2d::BlendFunc::ALPHA_NON_PREMULTIPLIED);
-			Floor->setScale(1.25f * Unit * TileSize / ScorchTextureSize);
+			Floor->setScale(1.55f * Unit * TileSize / ScorchTextureSize);
 			Floor->setRotation(cocos2d::RandomHelper::random_real(0.0f, 360.0f));
 			Floor->setPosition(cocos2d::Vec2(Diameter * 0.02f, -Diameter * 0.03f));
 			Floor->setColor(bSnow ? cocos2d::Color3B(172, 186, 210) : Mix(cocos2d::Color3B(112, 86, 58), Style.Ground, 0.3f, 1.0f));
-			Floor->setOpacity(static_cast<GLubyte>(std::min(255.0f, 190.0f * static_cast<float>(Strength) / 190.0f)));
+			Floor->setOpacity(static_cast<GLubyte>(std::min(255.0f, 235.0f * static_cast<float>(Strength) / 190.0f)));
 			Group->addChild(Floor, 2);
 			const float Hold = InNode.GetValueOr("seconds", 25.0f);
 			const float Fade = cocos2d::RandomHelper::random_real(InNode.GetValueOr("fade_min", 30.0f), InNode.GetValueOr("fade_max", 70.0f));
@@ -533,13 +533,13 @@ void main()
 	vec2 l = (v_texCoord - u_rect.xy) / u_rect.zw;
 	float edge = min(min(l.x, 1.0 - l.x), min(l.y, 1.0 - l.y));
 	float n = noise(l * 7.0) * 0.65 + noise(l * 17.0) * 0.35;
-	float t = 0.08 + 0.42 * n;                  // the torn outline: eaten deeper where the noise is high
-	float hole = step(0.68, noise(l * 9.0 + 3.7)); // a few holes through the hull
-	float a = c.a * smoothstep(t, t + 0.05, edge) * (1.0 - hole * 0.95) * v_fragmentColor.a;
+	float e = edge + (n - 0.5) * 0.5;               // the outline wobbles with the noise: no straight cuts
+	float hole = step(0.7, noise(l * 9.0 + 3.7));
+	float a = c.a * smoothstep(0.10, 0.2, e) * (1.0 - hole * 0.95) * v_fragmentColor.a;
 	vec3 rgb = c.rgb / max(c.a, 0.01);
 	float g = dot(rgb, vec3(0.3, 0.59, 0.11));
-	vec3 col = mix(rgb, vec3(g), 0.5) * v_fragmentColor.rgb;
-	col = mix(col, u_ground * 0.5, 0.2) * 0.62;
+	vec3 col = mix(rgb, vec3(g), 0.88);
+	col = mix(col, u_ground * 0.5, 0.25) * 0.45;
 	gl_FragColor = vec4(col * a, a);
 }
 )GLSL";
