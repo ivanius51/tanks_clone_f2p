@@ -20,7 +20,7 @@ PAD_BOTTOM = 0.25  # extra height below (the base row sits here), share of the s
 DEFAULTS = {
     "profile": "dome",      # dome | cylinder | low | tuft
     "height": 2.0,          # peak height, share of the half thickness of the object (a hemisphere = 1)
-    "azimuth": -58.0,       # degrees, 0 = light shines to the right on screen; negative = shadow falls toward the viewer (down on screen)
+    "azimuth": -68.7,       # ground azimuth of the shadow, degrees = the default SceneLight (111.3 toward the light); on screen, after the tilt squash, it points -58 like the wall shadows
     "elevation": 66.0,      # degrees above the ground
     "tilt": 39.0,           # camera tilt of the game
     "blur": 0.012,          # share of the sprite width

@@ -133,13 +133,14 @@ void DecorLayer::Build(const model::DecorSettings& InSettings, const TArray<mode
 			Projected->setColor(cocos2d::Color3B(ShadowColor[0], ShadowColor[1], ShadowColor[2]));
 			Projected->setOpacity(static_cast<GLubyte>(std::clamp(215.0f * Item.CastScale, 0.0f, 255.0f)));
 			Projected->setAnchorPoint(cocos2d::Vec2(0.5f, PadBottom / (1.0f + PadTop + PadBottom)));
+			constexpr float ProjectedSquash = 1.0f; // the frame already carries the camera tilt: another squash would bend the shadow off the wall shadow direction
 			// the ground squash goes on a parent so that the turn happens on the ground plane, before the squash
 			cocos2d::Node* const Ground2D = cocos2d::Node::create();
-			Ground2D->setScaleY(Ground.Squash);
+			Ground2D->setScaleY(ProjectedSquash);
 			Ground2D->setPosition(FootPosition);
 			// on the ground plane (before the squash) the shadow is stretched only along its own direction, and the whole frame turned to the sun
-			const cocos2d::Vec2 Baked(InBakedFall.x, InBakedFall.y / Ground.Squash);
-			const cocos2d::Vec2 Sun(InSunFall.x, InSunFall.y / Ground.Squash);
+			const cocos2d::Vec2 Baked(InBakedFall.x, InBakedFall.y / ProjectedSquash);
+			const cocos2d::Vec2 Sun(InSunFall.x, InSunFall.y / ProjectedSquash);
 			float TurnDeg = 0.0f;
 			float AxisDeg = 0.0f;
 			float Length = 1.0f;
