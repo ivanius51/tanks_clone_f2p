@@ -1,7 +1,9 @@
 #include "view/cocos/fx/Effects.h"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
+#include <map>
 #include <vector>
 #include <string>
 
@@ -232,65 +234,91 @@ namespace effects
 			return cocos2d::Color3B(Channel(InColor.r, InToward.r), Channel(InColor.g, InToward.g), Channel(InColor.b, InToward.b));
 		}
 
-		/**
-		 * The whole shallow crater in one texture (option 5): a smooth lighter bowl in the ground's colour and one soft dark rim,
-		 * darkest on the sun side, with a soft round edge. No rings, no dark centre.
-		 */
-		cocos2d::Texture2D* MakeCraterTexture(const std::string& InKey, const int InVariant, const cocos2d::Color3B& InBowl, const cocos2d::Color3B& InRim, const float InBowlAlpha)
+		/** The soft shadow ring of option 5: a blurred dark disc with a lower-right offset hole, so only the upper-left (sun side) rim stays dark. */
+		cocos2d::Texture2D* MakeDipTexture()
 		{
-			const std::string Key = "crater_tex_" + InKey + std::to_string(InVariant);
+			const char* const Key = "crater_dip";
 			if (cocos2d::Texture2D* const Cached = cocos2d::Director::getInstance()->getTextureCache()->getTextureForKey(Key))
 			{
 				return Cached;
 			}
-			constexpr int Size = 256;
-			std::vector<unsigned char> Pixels(Size * Size * 4);
+			constexpr int Size = 300; // one pixel is 1/150 of a tile at the mockup scale (the texture is two tiles wide)
+			std::vector<float> Alpha(Size * Size, 0.0f);
+			const auto Inside = [](const int InX, const int InY, const float InCx, const float InCy, const float InRx, const float InRy)
+			{
+				const float Dx = (static_cast<float>(InX) + 0.5f - InCx) / InRx;
+				const float Dy = (static_cast<float>(InY) + 0.5f - InCy) / InRy;
+				return Dx * Dx + Dy * Dy <= 1.0f;
+			};
 			for (int Y = 0; Y < Size; ++Y)
 			{
 				for (int X = 0; X < Size; ++X)
 				{
-					const float Dx = (static_cast<float>(X) + 0.5f) / Size * 2.0f - 1.0f;
-					const float Dy = (static_cast<float>(Y) + 0.5f) / Size * 2.0f - 1.0f;
-					// low-frequency noise bends the outline (about +-25%); a second one makes the rim uneven and broken in places
-					const auto Noise = [InVariant](const float InX, const float InY, const float InSeed)
-					{
-						const auto Hash = [InVariant, InSeed](const int InI, const int InJ)
-						{ return std::fmod(std::sin(static_cast<float>(InI) * 127.1f + static_cast<float>(InJ) * 311.7f + InSeed + static_cast<float>(InVariant) * 17.3f) * 43758.5453f, 1.0f) * 0.5f + 0.5f; };
-						const int I = static_cast<int>(std::floor(InX));
-						const int J = static_cast<int>(std::floor(InY));
-						const float Fx = SmoothStep(0.0f, 1.0f, InX - static_cast<float>(I));
-						const float Fy = SmoothStep(0.0f, 1.0f, InY - static_cast<float>(J));
-						const float Top = Hash(I, J) * (1.0f - Fx) + Hash(I + 1, J) * Fx;
-						const float Bottom = Hash(I, J + 1) * (1.0f - Fx) + Hash(I + 1, J + 1) * Fx;
-						return Top * (1.0f - Fy) + Bottom * Fy;
-					};
-					const float Stretch = 1.0f + 0.18f * (static_cast<float>(InVariant % 3) - 1.0f);
-					const float R = std::sqrt(Dx * Dx * Stretch + Dy * Dy / Stretch) / (0.78f + 0.5f * Noise(Dx * 1.7f + 4.0f, Dy * 1.7f + 4.0f, 1.0f));
-					const float RimBreak = 0.35f + 0.65f * Noise(Dx * 3.2f + 9.0f, Dy * 3.2f + 9.0f, 7.0f);
-					const float Sun = 0.5f + 0.5f * (-Dx * 0.6f + Dy * 0.8f) / std::max(R, 0.001f); // darkest at the upper left
-					const float Edge = (1.0f - SmoothStep(0.88f, 1.0f, R)) * (1.0f - SmoothStep(0.8f, 1.0f, std::sqrt(Dx * Dx + Dy * Dy)));
-					const float BowlA = InBowlAlpha * (1.0f - SmoothStep(0.55f, 0.9f, R) * 0.35f) * Edge;
-					const float RimShape = std::exp(-std::pow((R - 0.82f) / 0.14f, 2.0f));
-					const float RimA = RimShape * (0.35f + 0.5f * Sun) * RimBreak * 1.25f * Edge;
-					// the inner wall: the sun-side wall lies in shadow (dark), the far wall catches light, the floor is level - it reads as a hole
-					const float Wall = SmoothStep(0.3f, 0.85f, R) * (1.0f - SmoothStep(0.85f, 1.0f, R));
-					const float Shade = 1.0f - Wall * (Sun * 0.9f - 0.35f);
-					const float A = std::max(BowlA * (1.0f + Wall * Sun * 0.5f), RimA);
-					const float T = RimA / std::max(A, 0.001f);
-					const unsigned char Alpha = static_cast<unsigned char>(std::clamp(A, 0.0f, 1.0f) * 255.0f);
-					unsigned char* const Out = &Pixels[(Y * Size + X) * 4];
-					const float Lit = std::clamp(Shade, 0.0f, 1.3f);
-					Out[0] = static_cast<unsigned char>(std::min(255.0f, (InBowl.r * (1.0f - T) + InRim.r * T) * (T > 0.5f ? 1.0f : Lit)));
-					Out[1] = static_cast<unsigned char>(std::min(255.0f, (InBowl.g * (1.0f - T) + InRim.g * T) * (T > 0.5f ? 1.0f : Lit)));
-					Out[2] = static_cast<unsigned char>(std::min(255.0f, (InBowl.b * (1.0f - T) + InRim.b * T) * (T > 0.5f ? 1.0f : Lit)));
-					Out[3] = Alpha;
+					// a thin ring that is thicker on the upper-left: the hole sits a little lower and to the right
+					Alpha[Y * Size + X] = Inside(X, Y, 150.0f, 150.0f, 90.0f, 90.0f) && !Inside(X, Y, 154.0f, 165.0f, 82.0f, 81.0f) ? 150.0f / 255.0f : 0.0f;
 				}
+			}
+			// the mockup blurred it with a gaussian of about 9 px: three box passes of 17 px come close
+			std::vector<float> Tmp(Alpha.size());
+			constexpr int Half = 8;
+			for (int Pass = 0; Pass < 6; ++Pass)
+			{
+				const bool bHorizontal = Pass % 2 == 0;
+				for (int Y = 0; Y < Size; ++Y)
+				{
+					for (int X = 0; X < Size; ++X)
+					{
+						float Sum = 0.0f;
+						for (int K = -Half; K <= Half; ++K)
+						{
+							const int Sx = bHorizontal ? std::clamp(X + K, 0, Size - 1) : X;
+							const int Sy = bHorizontal ? Y : std::clamp(Y + K, 0, Size - 1);
+							Sum += Alpha[Sy * Size + Sx];
+						}
+						Tmp[Y * Size + X] = Sum / static_cast<float>(2 * Half + 1);
+					}
+				}
+				Alpha.swap(Tmp);
+			}
+			std::vector<unsigned char> Pixels(Size * Size * 4, 0);
+			for (int I = 0; I < Size * Size; ++I)
+			{
+				Pixels[I * 4 + 3] = static_cast<unsigned char>(std::clamp(Alpha[I], 0.0f, 1.0f) * 255.0f);
 			}
 			auto* const Img = new cocos2d::Image();
 			Img->initWithRawData(Pixels.data(), Pixels.size(), Size, Size, 8);
 			cocos2d::Texture2D* const Texture = cocos2d::Director::getInstance()->getTextureCache()->addImage(Img, Key);
 			Img->release();
 			return Texture;
+		}
+
+		/** The average colour of a tileset's decor patch (they differ: brown on field and snow, green on dirt), to tint it to a given colour by multiplying. */
+		cocos2d::Color3B GetPatchAverage(const std::string& InTileset, const int InIndex)
+		{
+			static const std::map<std::string, std::array<cocos2d::Color3B, 3>> Averages = {
+				{ "field", { cocos2d::Color3B(90, 64, 46), cocos2d::Color3B(70, 51, 36), cocos2d::Color3B(117, 112, 101) } },
+				{ "snow", { cocos2d::Color3B(72, 53, 37), cocos2d::Color3B(53, 38, 27), cocos2d::Color3B(116, 120, 113) } },
+				{ "dirt", { cocos2d::Color3B(99, 125, 55), cocos2d::Color3B(89, 112, 47), cocos2d::Color3B(103, 86, 66) } },
+				{ "desert", { cocos2d::Color3B(104, 56, 33), cocos2d::Color3B(95, 50, 29), cocos2d::Color3B(144, 112, 82) } },
+			};
+			const auto Found = Averages.find(InTileset);
+			return Found == Averages.end() ? cocos2d::Color3B(90, 64, 46) : Found->second[static_cast<size_t>(std::clamp(InIndex, 0, 2))];
+		}
+
+		/** A tileset patch (its soft blotchy shape) coloured so that it ends up close to InColor. */
+		cocos2d::Sprite* MakeScorchPatch(const std::string& InTileset, const int InIndex, const cocos2d::Color3B& InColor)
+		{
+			cocos2d::SpriteFrame* const Frame = view::cocos::FindFrame(InTileset + "/decor_patch0" + std::to_string(InIndex));
+			if (!Frame)
+			{
+				return nullptr;
+			}
+			auto* const Patch = cocos2d::Sprite::createWithSpriteFrame(Frame);
+			const cocos2d::Color3B Average = GetPatchAverage(InTileset, InIndex);
+			const auto Channel = [](const int InWanted, const int InHave)
+			{ return static_cast<GLubyte>(std::clamp(InWanted * 255 / std::max(InHave, 1), 0, 255)); };
+			Patch->setColor(cocos2d::Color3B(Channel(InColor.r, Average.r), Channel(InColor.g, Average.g), Channel(InColor.b, Average.b)));
+			return Patch;
 		}
 
 		/** "scorch": the crater (the tileset's patches, darkened, with a soft bowl) and, with "pieces", a few bits of debris lying in it. */
@@ -326,33 +354,33 @@ namespace effects
 			Group->setCascadeOpacityEnabled(true);
 			Group->setOpacity(0);
 			InParent.addChild(Group, view::cocos::GetZOrder(model::RenderLayer::Debris));
-			// the shallow crater: a darkened ground patch, a soft rim darkest on the sun side, a lighter muted bowl tinted with the ground
+			// option 5, the shallow crater: a big darkened tileset patch, a soft shadow ring darkest on the sun side, a smaller lighter patch in the bowl
 			const GLubyte Strength = static_cast<GLubyte>(InNode.GetValueOr("opacity", 190));
 			const bool bSnow = Tileset == "snow";
-			const float Unit = Diameter / (1.35f * TileSize) * (bSnow ? 0.85f : 1.0f);
+			const float Unit = Diameter / (1.35f * TileSize);
 			const std::string PatchBase = Tileset.empty() ? "field" : Tileset;
-			const auto AddPatch = [&](const float InTiles, const cocos2d::Color3B& InColor, const float InOpacity, const int InZ)
+			const float Gain = static_cast<float>(Strength) / 190.0f;
+			const auto Place = [&](cocos2d::Sprite* const InSprite, const float InTiles, const float InOpacity, const cocos2d::Vec2& InShift, const int InZ)
 			{
-				cocos2d::SpriteFrame* const Frame = cocos2d::SpriteFrameCache::getInstance()->getSpriteFrameByName(PatchBase + "/decor_patch0" + std::to_string(cocos2d::RandomHelper::random_int(0, 2)));
-				if (!Frame)
+				if (!InSprite)
 				{
 					return;
 				}
-				auto* const Patch = cocos2d::Sprite::createWithSpriteFrame(Frame);
-				Patch->setScale(InTiles * Unit * TileSize / Patch->getContentSize().width);
-				Patch->setRotation(cocos2d::RandomHelper::random_real(0.0f, 360.0f));
-				Patch->setColor(InColor);
-				Patch->setOpacity(static_cast<GLubyte>(InOpacity * static_cast<float>(Strength) / 190.0f * 255.0f));
-				Group->addChild(Patch, InZ);
+				InSprite->setScale(InTiles * Unit * TileSize / InSprite->getContentSize().width);
+				InSprite->setRotation(cocos2d::RandomHelper::random_real(0.0f, 360.0f));
+				InSprite->setPosition(InShift * Unit * TileSize);
+				InSprite->setOpacity(static_cast<GLubyte>(std::min(255.0f, InOpacity * Gain * 255.0f)));
+				Group->addChild(InSprite, InZ);
 			};
-			const cocos2d::Color3B Bowl = bSnow ? cocos2d::Color3B(104, 118, 148) : Mix(cocos2d::Color3B(86, 64, 40), Style.Ground, 0.6f, 0.48f);
-			const cocos2d::Color3B RimColor = bSnow ? cocos2d::Color3B(48, 58, 84) : Mix(cocos2d::Color3B(44, 32, 22), Style.Ground, 0.15f, 1.0f);
-			auto* const Crater = cocos2d::Sprite::createWithTexture(MakeCraterTexture(PatchBase, cocos2d::RandomHelper::random_int(0, 3), Bowl, RimColor, bSnow ? 0.62f : 0.78f));
-			Crater->setBlendFunc(cocos2d::BlendFunc::ALPHA_NON_PREMULTIPLIED);
-			Crater->setScale(1.45f * Unit * TileSize / 256.0f);
-			Crater->setRotation(cocos2d::RandomHelper::random_real(0.0f, 360.0f));
-			Crater->setOpacity(static_cast<GLubyte>(std::min(255.0f, 255.0f * static_cast<float>(Strength) / 190.0f)));
-			Group->addChild(Crater, 1);
+			const cocos2d::Color3B Dark = bSnow ? cocos2d::Color3B(61, 63, 72) : Mix(cocos2d::Color3B(47, 33, 21), Style.Ground, 0.2f, 1.0f);
+			const cocos2d::Color3B Light = bSnow ? cocos2d::Color3B(85, 89, 98) : Mix(cocos2d::Color3B(63, 48, 32), Style.Ground, 0.2f, 1.0f);
+			Place(MakeScorchPatch(PatchBase, 0, Dark), 1.9f, 0.6f, {}, 1);
+			auto* const Dip = cocos2d::Sprite::createWithTexture(MakeDipTexture());
+			Dip->setBlendFunc(cocos2d::BlendFunc::ALPHA_NON_PREMULTIPLIED);
+			Dip->setColor(cocos2d::Color3B::BLACK);
+			Place(Dip, 2.0f, 1.0f, {}, 2);
+			Dip->setRotation(cocos2d::RandomHelper::random_real(-25.0f, 25.0f));
+			Place(MakeScorchPatch(PatchBase, 1, Light), 1.1f, 0.55f, { 0.04f, -0.05f }, 3);
 			const float Hold = InNode.GetValueOr("seconds", 25.0f);
 			const float Fade = cocos2d::RandomHelper::random_real(InNode.GetValueOr("fade_min", 30.0f), InNode.GetValueOr("fade_max", 70.0f));
 			Group->runAction(cocos2d::Sequence::create(cocos2d::DelayTime::create(InDelay), cocos2d::FadeIn::create(0.05f),
