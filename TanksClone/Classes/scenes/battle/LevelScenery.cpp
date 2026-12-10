@@ -322,9 +322,14 @@ void LevelScenery::AddDecor(cocos2d::Node& InWorld) const
 	const cocos2d::Vec2 BakedFall(BakedScreen.X, BakedScreen.Y);
 	const cocos2d::Vec2 SunFall(UnitFall.X / TileSize, UnitFall.Y / TileSize);
 	// One layer below the ground shadows: the wall shadow then darkens the tufts at a wall foot completely.
-	if (cocos2d::Node* const Layer = view::cocos::DecorLayer::Create(Settings, Placed, Rows, ShadowFall, ShadowOpacity, BakedFall, SunFall))
+	if (cocos2d::Node* const Layer = view::cocos::DecorLayer::Create(Settings, Placed, Rows, ShadowFall, ShadowOpacity, BakedFall, SunFall, view::cocos::DecorPass::Small))
 	{
 		InWorld.addChild(Layer, view::cocos::GetZOrder(model::RenderLayer::Ground, 1));
+	}
+	// The big objects stand over the tanks: a tank drives under a boulder or a bush like under a canopy.
+	if (cocos2d::Node* const Layer = view::cocos::DecorLayer::Create(Settings, Placed, Rows, ShadowFall, ShadowOpacity, BakedFall, SunFall, view::cocos::DecorPass::Big))
+	{
+		InWorld.addChild(Layer, view::cocos::GetZOrder(model::RenderLayer::Tanks, 1));
 	}
 }
 

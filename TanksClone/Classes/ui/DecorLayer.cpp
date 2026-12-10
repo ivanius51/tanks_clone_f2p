@@ -38,10 +38,10 @@ namespace
 	constexpr float ObjectHeightShare = 0.3f; // object height in tiles, as a share of its width
 }
 
-DecorLayer* DecorLayer::Create(const model::DecorSettings& InSettings, const TArray<model::DecorSprite>& InSprites, const int InRows, const cocos2d::Vec2& InShadowPerTile, const float InShadowOpacity, const cocos2d::Vec2& InBakedFall, const cocos2d::Vec2& InSunFall)
+DecorLayer* DecorLayer::Create(const model::DecorSettings& InSettings, const TArray<model::DecorSprite>& InSprites, const int InRows, const cocos2d::Vec2& InShadowPerTile, const float InShadowOpacity, const cocos2d::Vec2& InBakedFall, const cocos2d::Vec2& InSunFall, const DecorPass InPass)
 {
 	DecorLayer* const Layer = new DecorLayer();
-	Layer->Build(InSettings, InSprites, InRows, InShadowPerTile, InShadowOpacity, InBakedFall, InSunFall);
+	Layer->Build(InSettings, InSprites, InRows, InShadowPerTile, InShadowOpacity, InBakedFall, InSunFall, InPass);
 	if (Layer->getChildrenCount() == 0)
 	{
 		delete Layer;
@@ -51,7 +51,7 @@ DecorLayer* DecorLayer::Create(const model::DecorSettings& InSettings, const TAr
 	return Layer;
 }
 
-void DecorLayer::Build(const model::DecorSettings& InSettings, const TArray<model::DecorSprite>& InSprites, const int InRows, const cocos2d::Vec2& InShadowPerTile, const float InShadowOpacity, const cocos2d::Vec2& InBakedFall, const cocos2d::Vec2& InSunFall)
+void DecorLayer::Build(const model::DecorSettings& InSettings, const TArray<model::DecorSprite>& InSprites, const int InRows, const cocos2d::Vec2& InShadowPerTile, const float InShadowOpacity, const cocos2d::Vec2& InBakedFall, const cocos2d::Vec2& InSunFall, const DecorPass InPass)
 {
 	init();
 	const TArray<model::DecorItemDef>& Items = InSettings.GetItems();
@@ -59,6 +59,10 @@ void DecorLayer::Build(const model::DecorSettings& InSettings, const TArray<mode
 	for (const model::DecorSprite& Placed : InSprites)
 	{
 		const model::DecorItemDef& Item = Items[static_cast<std::size_t>(Placed.Item)];
+		if ((InPass == DecorPass::Big && Item.Group != model::DecorGroup::Big) || (InPass == DecorPass::Small && Item.Group == model::DecorGroup::Big))
+		{
+			continue;
+		}
 		cocos2d::Sprite* const Sprite = cocos2d::Sprite::createWithSpriteFrameName(Item.Frame);
 		if (!Sprite)
 		{
