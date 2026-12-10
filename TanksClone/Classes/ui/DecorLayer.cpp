@@ -157,7 +157,7 @@ void DecorLayer::Build(const model::DecorSettings& InSettings, const TArray<mode
 			{
 				AxisDeg = CC_RADIANS_TO_DEGREES(std::atan2(Baked.y, Baked.x));
 				TurnDeg = CC_RADIANS_TO_DEGREES(std::atan2(Sun.y, Sun.x)) - AxisDeg;
-				Length = std::clamp(Sun.getLength() / Baked.getLength(), 0.6f, 3.0f);
+				Length = std::clamp(Sun.getLength() / Baked.getLength(), 0.6f, 3.0f) * 0.85f; // a little shorter: the long shadow looked too long
 			}
 			cocos2d::Node* const Turn = cocos2d::Node::create();
 			Turn->setRotation(-TurnDeg);
@@ -188,7 +188,12 @@ void DecorLayer::Build(const model::DecorSettings& InSettings, const TArray<mode
 					Turn->addChild(Contact);
 				}
 			}
-			addChild(Ground2D, ShadowZ);
+			// the light comes from behind on the left: a shadow never shows above the foot of its object, only below and beside it
+			const float ReachX = Sprite->getContentSize().width * Scale * 8.0f;
+			const float ReachY = SpriteHeight * 10.0f;
+			cocos2d::ClippingRectangleNode* const Clip = cocos2d::ClippingRectangleNode::create(cocos2d::Rect(FootPosition.x - ReachX, FootPosition.y - ReachY, ReachX * 2.0f, ReachY + SpriteHeight * 0.1f));
+			Clip->addChild(Ground2D);
+			addChild(Clip, ShadowZ);
 		}
 		else if (!bDecal && bBig)
 		{
@@ -208,11 +213,11 @@ void DecorLayer::Build(const model::DecorSettings& InSettings, const TArray<mode
 			if (cocos2d::Sprite* const Ring = cocos2d::Sprite::createWithTexture(GetSoftEllipse()))
 			{
 				const float RingWidth = Sprite->getContentSize().width * Scale * (bBig ? 1.8f : 1.9f);
-				const float RingHeight = std::max(Sprite->getContentSize().height * Scale * 0.55f, RingWidth * 0.18f) * Placed.Squash * (bBig ? Ground.Squash : 1.0f);
+				const float RingHeight = RingWidth * 0.2f * Placed.Squash * (bBig ? Ground.Squash : 1.0f); // low: it must not show above the object, the light comes from behind on the left
 				Ring->setColor(cocos2d::Color3B(ShadowColor[0], ShadowColor[1], ShadowColor[2]));
 				Ring->setOpacity(static_cast<GLubyte>(bBig ? 215 : 150));
 				Ring->setScale(RingWidth / 64.0f, RingHeight * 1.6f / 64.0f);
-				Ring->setPosition(FootPosition.x, FootPosition.y + (bBig ? 0.0f : SpriteHeight * 0.5f) + RingHeight * 0.1f);
+				Ring->setPosition(FootPosition.x + RingWidth * 0.04f, FootPosition.y + (bBig ? 0.0f : SpriteHeight * 0.5f) - RingHeight * 0.25f);
 				addChild(Ring, ShadowZ - 1);
 			}
 		}
@@ -305,7 +310,7 @@ void DecorLayer::Build(const model::DecorSettings& InSettings, const TArray<mode
 			{
 				const float LipWidth = Sprite->getContentSize().width * Scale * 0.95f;
 				Lip->setColor(cocos2d::Color3B(ShadowColor[0], ShadowColor[1], ShadowColor[2]));
-				Lip->setOpacity(110);
+				Lip->setOpacity(80);
 				Lip->setScale(LipWidth / 64.0f, LipWidth * 0.2f / 64.0f);
 				Lip->setPosition(FootPosition.x, FootPosition.y + LipWidth * 0.02f);
 				addChild(Lip, -static_cast<int>(Y) * 2 + 1);

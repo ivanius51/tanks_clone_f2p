@@ -725,7 +725,7 @@ namespace tests
 			const float ShadowOpacity = Look.IsShadowEnabled() ? std::min(1.0f, Look.GetSettings().GetLight().GetShadowOpacity() * 1.2f) : 0.5f;
 			const model::Vec2f BakedScreen = Look.GetSettings().GetCamera().ProjectGround(model::SceneLight().GetShadowOffset(1.0f));
 			const cocos2d::Vec2 BakedFall(BakedScreen.X, BakedScreen.Y);
-			const cocos2d::Vec2 SunFall = InSunFall.getLength() > 0.0f ? InSunFall : cocos2d::Vec2(UnitFall.X / TileSize, UnitFall.Y / TileSize);
+			const cocos2d::Vec2 SunFall = InSunFall.getLength() > 0.0f ? InSunFall : BakedFall * 2.2f; // the baked light with a lower sun: the shadow falls to the lower right, away from the objects
 			if (cocos2d::Node* const Layer = view::cocos::DecorLayer::Create(Settings, Placed, Rows, ShadowFall, ShadowOpacity, BakedFall, SunFall))
 			{
 				Layer->setPositionY(Canvas.height - static_cast<float>(Rows) * TileSize);
