@@ -31,6 +31,7 @@ void TileMergeSettings::Load(const IConfigNode& InNode, const std::string_view I
 		Shore.Lip = std::clamp(ShoreNode->GetValueOr("lip", Shore.Lip), 0.0f, 1.5f);
 		Shore.Puddles = std::clamp(ShoreNode->GetValueOr("puddles", Shore.Puddles), 0.0f, 1.5f);
 		Shore.Splatter = std::clamp(ShoreNode->GetValueOr("splatter", Shore.Splatter), 0.0f, 1.5f);
+		Shore.Soft = std::clamp(ShoreNode->GetValueOr("soft", Shore.Soft), 0.01f, 0.2f);
 	}
 	bEnabled = InNode.GetValueOr("enabled", bEnabled);
 	CellPixels = std::clamp(InNode.GetValueOr("cell_pixels", CellPixels), 8, 128);

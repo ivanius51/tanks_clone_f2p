@@ -912,6 +912,19 @@ namespace tests
 			}
 		}
 
+		// A showcase level is a test run, which draws the bot's debug overlay (labels, markers): hidden for a clean picture.
+		void HideBotOverlayLater(const float InSeconds = 1.5f)
+		{
+			cocos2d::Director::getInstance()->getScheduler()->schedule([](float)
+				{
+					if (auto* const Game = dynamic_cast<view::cocos::GameScene*>(cocos2d::Director::getInstance()->getRunningScene()))
+					{
+						Game->HideForPicture();
+					}
+				},
+				cocos2d::Director::getInstance(), InSeconds, 0, InSeconds, false, "bot_overlay_clean");
+		}
+
 		// Builds the shots of one part. Unknown names add nothing (the run then ends at once).
 		void BuildPartShots(const std::string_view InPart)
 		{
@@ -935,6 +948,7 @@ namespace tests
 								GameContext::Get<DepthLook>().EditSettings().GetLight().SetElevationDeg(Elevation);
 								GameContext::Get<DepthLook>().PinTuning();
 								cocos2d::Director::getInstance()->replaceScene(view::cocos::GameScene::CreateForTest(BuiltinLevel(7), false));
+								HideBotOverlayLater();
 							},
 							4.0f, cocos2d::StringUtils::format("sun_%s_q%d.png", Elevation > 30.0f ? "high" : "low", Quality), GShow.SizeWidth, GShow.SizeHeight });
 					}
@@ -1049,6 +1063,7 @@ namespace tests
 								CurrentLevel.Ground.PushBack(Line);
 							}
 							cocos2d::Director::getInstance()->replaceScene(view::cocos::GameScene::CreateForTest(CurrentLevel, false));
+							HideBotOverlayLater();
 						},
 						3.0f, cocos2d::StringUtils::format("floors_%s.png", Tileset), GShow.SizeWidth, GShow.SizeHeight });
 				}

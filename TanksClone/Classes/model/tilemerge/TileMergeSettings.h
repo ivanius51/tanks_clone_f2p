@@ -167,6 +167,7 @@ public:
 		float Lip = 0.6f;       // raised lip and glints of the mud
 		float Puddles = 0.6f;   // puddles inside the mud
 		float Splatter = 0.6f;  // mud specks outside the border
+		float Soft = 0.05f;     // softness of the border itself (half width of its fade, in coverage)
 	};
 	const ShoreLook& GetShore() const { return Shore; }
 	/** Width of the ragged rim of the unmerged forest cells, in pixels of a 32 px tile. */
