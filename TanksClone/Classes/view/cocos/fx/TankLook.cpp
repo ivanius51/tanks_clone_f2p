@@ -482,63 +482,14 @@ void TankLook::ThrowTurret(cocos2d::Sprite& InTankSprite) const
 void TankLook::ThrowPieces(cocos2d::Sprite& InTankSprite) const
 {
 	const WreckSettings& Wreck = Settings.Wreck;
-	cocos2d::SpriteFrame* const Frame = InTankSprite.getSpriteFrame();
-	cocos2d::Node* const Layer = InTankSprite.getParent();
-	if (Wreck.PieceCount <= 0)
-	{
-		return;
-	}
-	const cocos2d::Rect Whole = Frame->getRect();
-	const cocos2d::Size Content = InTankSprite.getContentSize();
-	const int Grid = Wreck.PieceGrid;
-	// the middle cell is the turret dome: the turret is thrown on its own
-	TArray<int> Cells;
-	for (int Index = 0; Index < Grid * Grid; ++Index)
-	{
-		if (Grid % 2 == 0 || Index != Grid * Grid / 2)
-		{
-			Cells.PushBack(Index);
-		}
-	}
-	for (int Index = static_cast<int>(Cells.Size()) - 1; Index > 0; --Index)
-	{
-		std::swap(Cells[Index], Cells[model::VisualRandom().Int(0, Index)]);
-	}
-	const cocos2d::Vec2 Center = InTankSprite.getPosition();
-	for (int Index = 0; Index < std::min(Wreck.PieceCount, static_cast<int>(Cells.Size())); ++Index)
-	{
-		const int Column = Cells[Index] % Grid;
-		const int Row = Cells[Index] / Grid;
-		const float CellWide = Whole.size.width / Grid;
-		const float CellHigh = Whole.size.height / Grid;
-		// a frame stored rotated in the atlas has its x axis along the atlas y and its y axis (up) along the atlas x
-		const float FromBottom = Whole.size.height - (Row + 1) * CellHigh;
-		const cocos2d::Rect Part = Frame->isRotated() ? cocos2d::Rect(Whole.origin.x + FromBottom, Whole.origin.y + Column * CellWide, CellWide, CellHigh)
-		                                              : cocos2d::Rect(Whole.origin.x + Column * CellWide, Whole.origin.y + Row * CellHigh, CellWide, CellHigh);
-		// each piece is a frame of its own, so the charring can cut and tint it like the turret
-		cocos2d::SpriteFrame* const PieceFrame = cocos2d::SpriteFrame::createWithTexture(Frame->getTexture(), Part, Frame->isRotated(), cocos2d::Vec2::ZERO, Part.size);
-		cocos2d::Sprite* const Piece = cocos2d::Sprite::createWithSpriteFrame(PieceFrame);
-		const cocos2d::Vec2 Local((Column + 0.5f) * Content.width / Grid, (Grid - Row - 0.5f) * Content.height / Grid);
-		const cocos2d::Vec2 Position = Layer->convertToNodeSpace(InTankSprite.convertToWorldSpace(Local));
-		Piece->setPosition(Position);
-		Piece->setRotation(InTankSprite.getRotation());
-		Piece->setScale(InTankSprite.getScaleX());
-		Piece->setColor(Wreck.BurntColor);
-		Layer->addChild(Piece, view::cocos::GetZOrder(model::RenderLayer::Effects));
-		cocos2d::Vec2 Outward = Position - Center;
-		Outward = Outward.isZero() ? cocos2d::Vec2(0.0f, 1.0f) : Outward.getNormalized();
-		Outward.rotate(cocos2d::Vec2::ZERO, model::VisualRandom().Float(-0.5f, 0.5f));
-		const float Distance = Wreck.PieceDistance * TileSize * model::VisualRandom().Float(0.6f, 1.0f);
-		Piece->runAction(cocos2d::Sequence::create(
-			cocos2d::Spawn::create(
-				cocos2d::EaseOut::create(cocos2d::MoveBy::create(Wreck.PieceSeconds, Outward * Distance), 2.0f),
-				cocos2d::RotateBy::create(Wreck.PieceSeconds, model::VisualRandom().Float(-270.0f, 270.0f)),
-				cocos2d::ScaleBy::create(Wreck.PieceSeconds, 0.85f),
-				nullptr),
-			cocos2d::CallFunc::create([Piece]()
-				{ effects::SettleWreckPart(*Piece, ScorchHoldSeconds, true); }),
-			nullptr));
-	}
+	effects::HullPieces Pieces;
+	Pieces.Grid = Wreck.PieceGrid;
+	Pieces.Count = Wreck.PieceCount;
+	Pieces.Distance = Wreck.PieceDistance * TileSize;
+	Pieces.Seconds = Wreck.PieceSeconds;
+	Pieces.HoldSeconds = ScorchHoldSeconds;
+	Pieces.Tint = Wreck.BurntColor;
+	effects::ThrowHullPieces(InTankSprite, Pieces);
 }
 
 void TankLook::UpdateGroundMarks(Vehicle& InTank, cocos2d::Node& InTankNode)

@@ -1019,6 +1019,20 @@ namespace tests
 							}
 							HideBotOverlayLater(0.3f); },
 						bWrecks ? 10.0f : 4.0f, std::string(bWrecks ? "wrecks_" : "scorch_") + Tileset + "_1.png", GShow.SizeWidth, GShow.SizeHeight });
+					if (bWrecks)
+					{
+						// the level has no walls of its own: what stands now are the wrecks, and shooting them breaks them into very dark pieces
+						GShow.Shots.PushBack({ []()
+							{
+								TArray<Wall*> Wrecks;
+								GameContext::Get<ObjectsFactory>().ForEachObject<Wall>([&Wrecks](Wall& InWall)
+									{ Wrecks.PushBack(&InWall); });
+								for (Wall* const Wreck : Wrecks)
+								{
+									Wreck->ApplyDamage(DropKillDamage, ETeam::Player);
+								} },
+							3.0f, std::string("wrecks_") + Tileset + "_2.png", GShow.SizeWidth, GShow.SizeHeight });
+					}
 				}
 				return;
 			}

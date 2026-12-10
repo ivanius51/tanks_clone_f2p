@@ -13,6 +13,7 @@
 #include "core/ResourceIds.h"
 #include "model/base/ConfigNode.h"
 #include "model/base/Log.h"
+#include "model/base/Random.h"
 #include "view/cocos/fx/BattleLightLayer.h"
 #include "view/cocos/fx/ParticleLayer.h"
 #include "view/cocos/fx/ShockwaveLayer.h"
@@ -599,7 +600,70 @@ void main()
 		}
 	}
 
-	void SettleWreckPart(cocos2d::Sprite& InPart, const float InHoldSeconds, const bool bInPiece)
+	void ThrowHullPieces(cocos2d::Sprite& InSource, const HullPieces& InPieces)
+	{
+		cocos2d::SpriteFrame* const Frame = InSource.getSpriteFrame();
+		cocos2d::Node* const Layer = InSource.getParent();
+		if (!Frame || !Layer || InPieces.Count <= 0)
+		{
+			return;
+		}
+		const cocos2d::Rect Whole = Frame->getRect();
+		const cocos2d::Size Content = InSource.getContentSize();
+		const int Grid = std::max(1, InPieces.Grid);
+		// an odd grid skips its middle cell: that is the turret dome, thrown on its own
+		std::vector<int> Cells;
+		for (int Index = 0; Index < Grid * Grid; ++Index)
+		{
+			if (Grid % 2 == 0 || Index != Grid * Grid / 2)
+			{
+				Cells.push_back(Index);
+			}
+		}
+		for (int Index = static_cast<int>(Cells.size()) - 1; Index > 0; --Index)
+		{
+			std::swap(Cells[Index], Cells[model::VisualRandom().Int(0, Index)]);
+		}
+		const cocos2d::Vec2 Center = InSource.getPosition();
+		for (int Index = 0; Index < std::min(InPieces.Count, static_cast<int>(Cells.size())); ++Index)
+		{
+			const int Column = Cells[Index] % Grid;
+			const int Row = Cells[Index] / Grid;
+			const float CellWide = Whole.size.width / Grid;
+			const float CellHigh = Whole.size.height / Grid;
+			// a frame stored rotated in the atlas has its x axis along the atlas y and its y axis (up) along the atlas x
+			const float FromBottom = Whole.size.height - (Row + 1) * CellHigh;
+			const cocos2d::Rect Part = Frame->isRotated() ? cocos2d::Rect(Whole.origin.x + FromBottom, Whole.origin.y + Column * CellWide, CellWide, CellHigh)
+			                                              : cocos2d::Rect(Whole.origin.x + Column * CellWide, Whole.origin.y + Row * CellHigh, CellWide, CellHigh);
+			cocos2d::SpriteFrame* const PieceFrame = cocos2d::SpriteFrame::createWithTexture(Frame->getTexture(), Part, Frame->isRotated(), cocos2d::Vec2::ZERO, Part.size);
+			cocos2d::Sprite* const Piece = cocos2d::Sprite::createWithSpriteFrame(PieceFrame);
+			const cocos2d::Vec2 Local((Column + 0.5f) * Content.width / Grid, (Grid - Row - 0.5f) * Content.height / Grid);
+			const cocos2d::Vec2 Position = Layer->convertToNodeSpace(InSource.convertToWorldSpace(Local));
+			Piece->setPosition(Position);
+			Piece->setRotation(InSource.getRotation());
+			Piece->setScale(InSource.getScaleX());
+			Piece->setColor(InPieces.Tint);
+			Layer->addChild(Piece, view::cocos::GetZOrder(model::RenderLayer::Effects));
+			cocos2d::Vec2 Outward = Position - Center;
+			Outward = Outward.isZero() ? cocos2d::Vec2(0.0f, 1.0f) : Outward.getNormalized();
+			Outward.rotate(cocos2d::Vec2::ZERO, model::VisualRandom().Float(-0.5f, 0.5f));
+			const float Distance = InPieces.Distance * model::VisualRandom().Float(0.6f, 1.0f);
+			const float Seconds = InPieces.Seconds;
+			const float Hold = InPieces.HoldSeconds;
+			const float Brightness = InPieces.Brightness;
+			Piece->runAction(cocos2d::Sequence::create(
+				cocos2d::Spawn::create(
+					cocos2d::EaseOut::create(cocos2d::MoveBy::create(Seconds, Outward * Distance), 2.0f),
+					cocos2d::RotateBy::create(Seconds, model::VisualRandom().Float(-270.0f, 270.0f)),
+					cocos2d::ScaleBy::create(Seconds, 0.85f),
+					nullptr),
+				cocos2d::CallFunc::create([Piece, Hold, Brightness]()
+					{ SettleWreckPart(*Piece, Hold, true, Brightness); }),
+				nullptr));
+		}
+	}
+
+	void SettleWreckPart(cocos2d::Sprite& InPart, const float InHoldSeconds, const bool bInPiece, const float InBrightness)
 	{
 		const std::string Tileset = GameContext::Get<DepthLook>().GetLevelTileset();
 		const cocos2d::Color3B Ground = GetScorchStyle(Tileset).Ground;
@@ -610,7 +674,8 @@ void main()
 		{
 			// a cut piece of the hull: a flat charred brick (the soft-edged charring shader loses these tiny cells)
 			const float Shade = cocos2d::RandomHelper::random_real(0.8f, 1.15f);
-			InPart.setColor(cocos2d::Color3B(static_cast<GLubyte>(72 * Shade), static_cast<GLubyte>(62 * Shade), static_cast<GLubyte>(54 * Shade)));
+			const float Gain = Shade * InBrightness;
+			InPart.setColor(cocos2d::Color3B(static_cast<GLubyte>(72 * Gain), static_cast<GLubyte>(62 * Gain), static_cast<GLubyte>(54 * Gain)));
 		}
 		else
 		{

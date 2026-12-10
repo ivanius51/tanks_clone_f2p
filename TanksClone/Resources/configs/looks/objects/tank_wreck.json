@@ -3,5 +3,8 @@
 	"warning_effect": "wreck_heat",
 	"heat_color": [210, 75, 50],
 	"debris_seconds": 0.3,
-	"debris_distance_tiles": 0.6
+	"debris_distance_tiles": 0.6,
+	"break_pieces": 8,
+	"break_pieces_brightness": 0.35,
+	"big_piece_stay_seconds": 25
 }
