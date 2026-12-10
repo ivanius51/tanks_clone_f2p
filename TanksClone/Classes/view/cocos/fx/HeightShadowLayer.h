@@ -27,6 +27,7 @@ private:
 	cocos2d::RenderTexture* WallHeights = nullptr;
 	cocos2d::RenderTexture* CasterHeights = nullptr;
 	cocos2d::Sprite* Display = nullptr;
+	cocos2d::Size TargetSize;
 	cocos2d::GLProgramState* State = nullptr;
 	cocos2d::CustomCommand ClipOffCommand;
 	cocos2d::CustomCommand ClipRestoreCommand;

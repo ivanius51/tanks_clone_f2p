@@ -106,6 +106,13 @@ void HeightShadowLayer::visit(cocos2d::Renderer* const InRenderer, const cocos2d
 		return;
 	}
 	const cocos2d::Size Window = cocos2d::Director::getInstance()->getWinSize();
+	if (Display && !TargetSize.equals(Window))
+	{
+		// the window changed size (a resize, a bigger offscreen frame): the height textures must cover the new one
+		CC_SAFE_RELEASE_NULL(WallHeights);
+		CC_SAFE_RELEASE_NULL(CasterHeights);
+		CC_SAFE_RELEASE_NULL(Display);
+	}
 	if (!Display)
 	{
 		cocos2d::GLProgram* Program = cocos2d::GLProgramCache::getInstance()->getGLProgram(ProgramKey);
@@ -118,6 +125,7 @@ void HeightShadowLayer::visit(cocos2d::Renderer* const InRenderer, const cocos2d
 			}
 			cocos2d::GLProgramCache::getInstance()->addGLProgram(Program, ProgramKey);
 		}
+		TargetSize = Window;
 		WallHeights = MakeTarget(Window);
 		CasterHeights = MakeTarget(Window);
 		Display = cocos2d::Sprite::createWithTexture(WallHeights->getSprite()->getTexture());
