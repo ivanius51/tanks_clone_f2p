@@ -918,19 +918,26 @@ namespace tests
 			if (InPart == "light")
 			{
 				// A forest map with the sun high and low, then a blast beside the player.
-				for (const float Elevation : { 53.0f, 14.0f })
+				// the sun high and low on each shadow path: high quality (a shadow per object) and ultra (one height pass over the screen)
+				for (const int Quality : { 2, 3 })
 				{
-					GShow.Shots.PushBack({ [Elevation]()
-						{
-							GameContext::Get<DepthLook>().EditSettings().GetLight().SetElevationDeg(Elevation);
-							GameContext::Get<DepthLook>().PinTuning();
-							if (GShow.SizeWidth > 0)
+					for (const float Elevation : { 53.0f, 14.0f })
+					{
+						GShow.Shots.PushBack({ [Elevation, Quality]()
 							{
-								SetVirtualFrame(GShow.SizeWidth, GShow.SizeHeight);
-							}
-							cocos2d::Director::getInstance()->replaceScene(view::cocos::GameScene::CreateForTest(BuiltinLevel(7), false));
-						},
-						4.0f, Elevation > 30.0f ? "sun_high.png" : "sun_low.png", GShow.SizeWidth, GShow.SizeHeight });
+								PlayerProfile& CurrentProfile = GameContext::Get<ProfileManager>().Get();
+								CurrentProfile.GraphicsQualityLevel = Quality;
+								if (GShow.SizeWidth > 0)
+								{
+									SetVirtualFrame(GShow.SizeWidth, GShow.SizeHeight);
+								}
+								GameContext::Get<ProfileManager>().ApplySettings();
+								GameContext::Get<DepthLook>().EditSettings().GetLight().SetElevationDeg(Elevation);
+								GameContext::Get<DepthLook>().PinTuning();
+								cocos2d::Director::getInstance()->replaceScene(view::cocos::GameScene::CreateForTest(BuiltinLevel(7), false));
+							},
+							4.0f, cocos2d::StringUtils::format("sun_%s_q%d.png", Elevation > 30.0f ? "high" : "low", Quality), GShow.SizeWidth, GShow.SizeHeight });
+					}
 				}
 				GShow.Shots.PushBack({ []()
 					{
