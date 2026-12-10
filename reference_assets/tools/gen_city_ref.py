@@ -61,44 +61,43 @@ def water():
 
 
 def road():
+    """Interlocking concrete pavers (the usual city 'zig-zag' bricks): rows offset by half a paver, the corners of every paver cut out
+    where the neighbouring row's paver reaches in."""
     rng = np.random.default_rng(5)
-    # slabs laid in rows of different heights, every row cut into slabs of different widths that add up to exactly N (so it wraps)
-    heights = [128, 192, 160, 224, 128, 192]  # sums to 1024
-    ident = np.zeros((N, N), int)
+    rows, per_row = 6, 4
+    H, W = N / rows, N / per_row
+    amp = 0.14 * H  # depth of the interlock
+    yy, xx = np.mgrid[0:N, 0:N].astype(float)
+    offsets = np.array([(r % 2) * W / 2 for r in range(rows)])
+
+    def middle(x, r):  # the paver of row r reaches out at its two ends (+1) and has a waist in the middle (-1), with chamfered steps
+        local = (x - offsets[r % rows]) % W
+        return np.clip((0.27 * W - np.abs(local - W / 2)) / (0.05 * W), -1.0, 1.0)
+
+    r0 = np.floor(yy / H).astype(int)
+    take_next = yy + amp * middle(xx, (r0 + 1) % rows) >= (r0 + 1) * H
+    row = np.where(take_next, r0 + 1, r0)
+    stay = yy + amp * middle(xx, row % rows) >= row * H
+    row = np.where(stay, row, row - 1)
+    rowm = row % rows
+    local = (xx - offsets[rowm]) % W
+    col = np.floor((xx - offsets[rowm]) / W).astype(int) % per_row
+    ident = rowm * per_row + col
+    # joints: where the neighbour pixel belongs to another paver
     joint = np.ones((N, N))
-    gx = np.arange(N)[None, :]
-    k = 0
-    y0 = 0
-    for h in heights:
-        count = int(rng.integers(3, 6))
-        cuts = np.sort(rng.uniform(0.6, 1.4, count)); cuts = np.cumsum(cuts / cuts.sum() * N)
-        cuts = np.round(cuts).astype(int); cuts[-1] = N
-        shift = int(rng.integers(0, N))
-        x0 = 0
-        for c in cuts:
-            xs = (np.arange(x0, c) + shift) % N
-            ident[y0:y0 + h, xs] = k
-            k += 1
-            x0 = c
-        row = np.ones((h, N))
-        edge = np.zeros(N)
-        for c in cuts:
-            edge[(c + shift) % N] = 1
-        dist = np.minimum.reduce([np.abs(((np.arange(N) - ((c + shift) % N) + N // 2) % N) - N // 2) for c in cuts])
-        row *= np.clip(dist[None, :] / 2.0, 0, 1)
-        yy = np.minimum(np.arange(h), h - 1 - np.arange(h))[:, None]
-        row = np.minimum(row, np.clip(yy / 2.0, 0, 1))
-        joint[y0:y0 + h] = row
-        y0 += h
-    shade = rng.uniform(-14, 14, k)[ident]
-    base = 152 + shade + noise(rng, 70) * 5
-    grit = noise(rng, 1.4) * 5 + noise(rng, 6) * 3
-    stain = np.clip(noise(rng, 35) - 0.6, 0, None) * 14
-    crack_n = 1.0 - np.abs(warp(noise(rng, 18), rng, 25, 40))
-    cracks = np.clip((crack_n - 0.975) / 0.025, 0, 1) * np.clip(noise(rng, 120) + 0.3, 0, 1)
-    v = base + grit - stain
-    v = v * (0.5 + 0.5 * joint)
-    img = np.dstack([v, v, v * 1.02])
+    for dy, dx in ((1, 0), (0, 1), (-1, 0), (0, -1), (2, 0), (0, 2), (-2, 0), (0, -2)):
+        joint = np.minimum(joint, (np.roll(ident, (dy, dx), (0, 1)) == ident).astype(float) * 0.0 + (np.roll(ident, (dy, dx), (0, 1)) == ident))
+    joint = ndi.gaussian_filter(joint, 0.8, mode="wrap")
+    shade = rng.uniform(-9, 9, rows * per_row)[ident]
+    base = 128 + shade + noise(rng, 60) * 4
+    grit = noise(rng, 1.3) * 4.5 + noise(rng, 5) * 2.5
+    wear = noise(rng, 18) * 3
+    v = base + grit + wear
+    # a rounded edge: lighter on the upper-left side, darker lower-right
+    dist = ndi.distance_transform_edt(ident == np.roll(ident, 1, 0)) * 0 + 0
+    lit = np.clip(np.roll(joint, (4, 4), (0, 1)) - joint, 0, 1) * 14 - np.clip(np.roll(joint, (-4, -4), (0, 1)) - joint, 0, 1) * 10
+    v = (v + lit) * (0.5 + 0.5 * joint)
+    img = np.dstack([v, v, v * 1.03])
     return np.clip(img, 0, 255).astype(np.uint8)
 
 
