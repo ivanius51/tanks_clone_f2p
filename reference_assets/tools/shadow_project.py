@@ -145,3 +145,152 @@ def bake(rgba, overrides=None):
     result = np.full((out_h, out_w, 4), 255, np.uint8)  # white: the game tints it with the shadow colour
     result[..., 3] = np.clip(shadow * 255.0, 0, 255).astype(np.uint8)
     return result
+
+
+# ---- flipped-silhouette shadows (the approved prototype): the picture itself is thrown on the ground, no height field ----
+# Kinds: "stand" (bush, grass, fern: silhouette flipped down from its ground line and sheared along the light),
+# "tuft" (thin grass: same, ground line kept at its foot), "stone" (contact rim under the lower half + the far half of the
+# silhouette smeared along the light, self-shaded sprite), "lying" (log, twig pile: its own silhouette smeared a little along the light).
+SHADOW_DIR = 58.0    # screen direction of the baked shadow, degrees below the right (matches the default light the game turns from)
+SHADOW_LEN = 1.0
+SHADOW_OPACITY = 0.6
+NEW_PAD_X = 0.6
+NEW_PAD_TOP = 0.3
+NEW_PAD_BOTTOM = 0.7
+
+
+def kind_for(index, tileset=None):
+    if tileset == "snow" and index in (5, 6):
+        return "stand"  # the fir
+    if index in (0, 1, 2, 3, 11):
+        return "stone"
+    if index in (9, 10):
+        return "lying"
+    if index == 7:
+        return "tuft"
+    return "stand"
+
+
+def _unit():
+    return math.cos(math.radians(SHADOW_DIR)), math.sin(math.radians(SHADOW_DIR))
+
+
+def _ao(shape, px, foot, ow):
+    oval = np.zeros(shape, np.float32)
+    cv2.ellipse(oval, (int(px), int(foot - ow * 0.04)), (int(ow * 0.42), max(1, int(ow * 0.11))), 0, 0, 360, 1, -1)
+    oval = cv2.GaussianBlur(oval, (0, 0), max(0.5, ow * 0.025)) * 0.85
+    core = np.zeros(shape, np.float32)
+    cv2.ellipse(core, (int(px), int(foot - ow * 0.04)), (int(ow * 0.25), max(1, int(ow * 0.06))), 0, 0, 360, 1, -1)
+    return np.maximum(oval, cv2.GaussianBlur(core, (0, 0), max(0.5, ow * 0.012)) * 0.97)  # almost black in the middle
+
+
+def _stand(a, lift):
+    ux, uy = _unit()
+    h, w = a.shape
+    kx, ky = 0.806 * ux * SHADOW_LEN, 0.806 * uy * SHADOW_LEN
+    ky += 0.22 * (1 - abs(uy)) * SHADOW_LEN
+    mask = a > 30
+    cols = np.nonzero(mask.sum(0) > 3)[0]
+    bot = np.array([np.nonzero(mask[:, c])[0].max() for c in cols], np.float32)
+    step = max(1, len(cols) // 8)
+    cs, bs = cols[::step].astype(np.float32), bot[::step]
+    sl, c0 = np.polyfit(cs, bs, 1)
+    for _ in range(3):  # pull the ground line down onto the contour
+        keep = bs >= c0 + sl * cs - h * 0.04
+        if keep.sum() >= 2:
+            sl, c0 = np.polyfit(cs[keep], bs[keep], 1)
+    ys, xs = np.nonzero(mask)
+    weight = a[ys, xs].astype(np.float64)
+    px = float((xs * weight).sum() / weight.sum())
+    cy = float((ys * weight).sum() / weight.sum())
+    sl = float(np.clip(sl, -0.8, 0.8))
+    c0 = float(c0)
+    py = c0 + sl * px
+    near = np.abs(cols - px) < (np.ptp(xs) + 1) * 0.2
+    foot = float(np.median(bot[near])) if near.any() else py
+    rise = (py - cy) * lift  # ground line moved up toward the weight centre
+    c0 -= rise
+    tall, wide = mask.any(1).sum(), mask.any(0).sum()
+    k = 0.45 if wide > 1.25 * tall else 1.0
+    kx, ky = kx * k, ky * k
+    unit = a.astype(np.float32) / 255.0
+    m = np.float32([[1 + kx * sl, -kx, kx * c0], [(1 + ky) * sl, -ky, (1 + ky) * c0]])
+    s = cv2.warpAffine(unit, m, (w, h))
+    below = np.arange(h)[:, None] >= c0 + sl * np.arange(w)[None, :]
+    s = np.maximum(s, np.where(below, unit, 0))  # what is below the ground line already lies on the ground
+    s = cv2.GaussianBlur(s, (0, 0), max(0.5, wide * 0.0065)) * SHADOW_OPACITY
+    return np.maximum(s, _ao(a.shape, px, foot, float(wide)))
+
+
+def _smear(mask, dx, dy, steps=10):
+    out = np.zeros_like(mask)
+    for t in np.linspace(0.0, 1.0, steps):
+        out = np.maximum(out, cv2.warpAffine(mask, np.float32([[1, 0, dx * t], [0, 1, dy * t]]), mask.shape[::-1]))
+    return out
+
+
+def _lying(a, thick):
+    ux, uy = _unit()
+    unit = a.astype(np.float32) / 255.0
+    mask = unit > 0.1
+    ys, xs = np.nonzero(mask)
+    hh, ww = np.ptp(ys) + 1, np.ptp(xs) + 1
+    d = max(2.0, thick * min(hh, ww) if thick > 0.05 else 0.05 * max(hh, ww))
+    s = _smear(unit, d * 1.27 * ux * SHADOW_LEN, d * 1.27 * uy * SHADOW_LEN)
+    return np.maximum(cv2.GaussianBlur(s, (0, 0), 0.8 + d * 0.25) * 0.65, cv2.GaussianBlur(unit, (0, 0), d * 0.5) * 0.55)
+
+
+def _stone(a):
+    ux, uy = _unit()
+    unit = a.astype(np.float32) / 255.0
+    mask = unit > 0.1
+    ys, xs = np.nonzero(mask)
+    cx, cy = xs.mean(), ys.mean()
+    hh, ww = np.ptp(ys) + 1, np.ptp(xs) + 1
+    d = max(2.0, 0.05 * max(hh, ww))
+    yy, xx = np.mgrid[0:a.shape[0], 0:a.shape[1]]
+    rel = (np.degrees(np.arctan2(xx - cx, cy - yy)) - np.degrees(np.arctan2(ux, -uy)) + 360) % 360  # 0 = along the shadow
+    tall = float(np.clip(0.6 + 0.9 * (hh / ww - 0.5), 0.6, 1.6))  # a standing stone throws a longer shadow than a flat one
+    lower = unit * ((rel <= 90) | (rel >= 270))
+    ring = cv2.GaussianBlur(cv2.warpAffine(lower, np.float32([[1, 0, d * 0.85 * ux], [0, 1, d * 0.85 * uy]]), lower.shape[::-1]), (0, 0), d * 0.35) * 0.75
+    half = unit * ((rel >= 285) | (rel <= 135))  # the far half of the silhouette (60..270 degrees for the default light)
+    reach = d * 2.7 * SHADOW_LEN * tall
+    cast = cv2.GaussianBlur(_smear(half, reach * ux, reach * uy, 12), (0, 0), d * 0.4) * 0.55
+    return np.maximum(ring, cast)
+
+
+def self_shade(rgba):
+    """A stone darkens toward the side away from the light: a standing one more than a flat one. rgba or bgra, alpha last."""
+    mask = rgba[..., 3] > 25
+    ys, xs = np.nonzero(mask)
+    if not len(ys):
+        return rgba
+    ux, uy = _unit()
+    h, w = np.ptp(ys) + 1, np.ptp(xs) + 1
+    strength = float(np.clip(0.2 + 0.35 * (h / w - 0.5), 0.15, 0.5))
+    yy, xx = np.mgrid[0:rgba.shape[0], 0:rgba.shape[1]]
+    t = ((xx - xs.min()) / w - 0.5) * ux + ((yy - ys.min()) / h - 0.5) * uy + 0.5
+    k = 1 - strength * np.clip((t - 0.35) / 0.65, 0, 1) ** 1.3
+    out = rgba.copy()
+    out[..., :3] = np.clip(rgba[..., :3] * k[..., None], 0, 255).astype(rgba.dtype)
+    return out
+
+
+def bake_flip(rgba, kind):
+    """White picture whose alpha is the shadow; the sprite's bottom row sits NEW_PAD_BOTTOM of its height above the frame bottom, centred."""
+    h, w = rgba.shape[:2]
+    out_w = int(round(w * (1 + 2 * NEW_PAD_X)))
+    out_h = int(round(h * (1 + NEW_PAD_TOP + NEW_PAD_BOTTOM)))
+    offset_x = (out_w - w) // 2
+    offset_y = int(round(h * NEW_PAD_TOP))
+    alpha = np.zeros((out_h, out_w), np.uint8)
+    alpha[offset_y:offset_y + h, offset_x:offset_x + w] = rgba[..., 3]
+    if kind == "stone":
+        shadow = _stone(alpha)
+    elif kind == "lying":
+        shadow = _lying(alpha, 0.12)
+    else:
+        shadow = _stand(alpha, 0.15 if kind == "tuft" else 0.5)
+    result = np.full((out_h, out_w, 4), 255, np.uint8)
+    result[..., 3] = np.clip(shadow * 255.0, 0, 255).astype(np.uint8)
+    return result

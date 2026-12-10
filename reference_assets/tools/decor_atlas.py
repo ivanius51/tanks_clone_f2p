@@ -201,8 +201,15 @@ def save(sprite, name, folder_hd, folder_sd, long_side, soil=False, shadow=False
             params = dict(shadow_project.load_params().get(key, {}))
             params.setdefault("profile", profile)
             small = fit(sprite, long_side // 2)
-            cv2.imwrite(os.path.join(folder_hd, name + "_pj.png"), shadow_project.bake(cv2.cvtColor(hd, cv2.COLOR_BGRA2RGBA), params))
-            cv2.imwrite(os.path.join(folder_sd, name + "_pj.png"), shadow_project.bake(cv2.cvtColor(small, cv2.COLOR_BGRA2RGBA), params))
+            kind = params.get("kind", profile)
+            if kind == "stone":
+                # the stone darkens away from the light: baked into the sprite itself
+                hd = shadow_project.self_shade(hd)
+                small = shadow_project.self_shade(small)
+                cv2.imwrite(os.path.join(folder_hd, name + ".png"), hd)
+                cv2.imwrite(os.path.join(folder_sd, name + ".png"), small)
+            cv2.imwrite(os.path.join(folder_hd, name + "_pj.png"), shadow_project.bake_flip(hd, kind))
+            cv2.imwrite(os.path.join(folder_sd, name + "_pj.png"), shadow_project.bake_flip(small, kind))
 
 
 def patch_sprites(tileset):
@@ -279,12 +286,12 @@ def main():
                     sprite[..., 3][(r - g > 10) & (b - g > -12)] = 0
                 if (tileset, kind, index) in COMMON:
                     name = "c_%s_%s%02d" % (tileset, kind, index)
-                    save(sprite, name, os.path.join(ROOT, "art_hd", "decor_common"), os.path.join(ROOT, "art", "decor_common"), side, shadow=(kind == "big"), projection=(name, shadow_project.profile_for(index, tileset)))
+                    save(sprite, name, os.path.join(ROOT, "art_hd", "decor_common"), os.path.join(ROOT, "art", "decor_common"), side, shadow=(kind == "big"), projection=(name, shadow_project.kind_for(index, tileset)))
                     names["common"].append(name)
                 else:
                     name = "decor_%s%02d" % (kind, index)
                     soil_kind = CLASSES[tileset][0].get(index, ("",))[0] if kind == "small" else ""
-                    save(sprite, name, os.path.join(ROOT, "art_hd", "tilesets", tileset), os.path.join(ROOT, "art", "tilesets", tileset), side, soil_kind == "grass", shadow=(kind == "big"), projection=("%s/%s" % (tileset, name), shadow_project.profile_for(index, tileset)))
+                    save(sprite, name, os.path.join(ROOT, "art_hd", "tilesets", tileset), os.path.join(ROOT, "art", "tilesets", tileset), side, soil_kind == "grass", shadow=(kind == "big"), projection=("%s/%s" % (tileset, name), shadow_project.kind_for(index, tileset)))
                     names["sets"][tileset].append(name)
                 index += 1
     for tileset in SETS:

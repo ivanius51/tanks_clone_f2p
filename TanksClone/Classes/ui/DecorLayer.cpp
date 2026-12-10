@@ -137,16 +137,17 @@ void DecorLayer::Build(const model::DecorSettings& InSettings, const TArray<mode
 		cocos2d::Sprite* const Projected = (!bDecal && bBig) ? cocos2d::Sprite::createWithSpriteFrameName(BakedProjection) : nullptr;
 		if (Projected)
 		{
-			constexpr float PadBottom = 0.25f; // must match shadow_project.py: the base row of the sprite sits this share of its height above the bottom of the frame
-			constexpr float PadTop = 0.10f;
+			constexpr float PadBottom = 0.7f; // must match shadow_project.py NEW_PAD_*: the base row of the sprite sits this share of its height above the bottom of the frame
+			constexpr float PadTop = 0.3f;
+			constexpr float PadX = 0.6f;
 			Projected->setColor(cocos2d::Color3B(ShadowColor[0], ShadowColor[1], ShadowColor[2]));
-			Projected->setOpacity(static_cast<GLubyte>(std::clamp(160.0f * Item.CastScale, 0.0f, 255.0f)));
+			Projected->setOpacity(static_cast<GLubyte>(std::clamp(255.0f * Item.CastScale, 0.0f, 255.0f))); // the frame carries its own strength and the dark contact oval
 			Projected->setAnchorPoint(cocos2d::Vec2(0.5f, PadBottom / (1.0f + PadTop + PadBottom)));
-			const float ProjectedSquash = Placed.Squash; // the frame already carries the camera tilt: another squash would bend the shadow off the wall shadow direction
+			const float ProjectedSquash = Ground.Squash * Placed.Squash; // exactly the sprite's own squash: the frame is drawn in the sprite's picture space, so both must shrink alike
 			// the ground squash goes on a parent so that the turn happens on the ground plane, before the squash
 			cocos2d::Node* const Ground2D = cocos2d::Node::create();
 			Ground2D->setScaleY(ProjectedSquash);
-			Ground2D->setPosition(FootPosition.x, FootPosition.y + SpriteHeight * 0.03f); // tucked a little under the object
+			Ground2D->setPosition(FootPosition.x, FootPosition.y - SpriteHeight * 0.03f); // on the sprite's own (sunk) bottom row
 			// on the ground plane (before the squash) the shadow is stretched only along its own direction, and the whole frame turned to the sun
 			const cocos2d::Vec2 Baked(InBakedFall.x, InBakedFall.y / ProjectedSquash);
 			const cocos2d::Vec2 Sun(InSunFall.x, InSunFall.y / ProjectedSquash);
@@ -157,14 +158,14 @@ void DecorLayer::Build(const model::DecorSettings& InSettings, const TArray<mode
 			{
 				AxisDeg = CC_RADIANS_TO_DEGREES(std::atan2(Baked.y, Baked.x));
 				TurnDeg = CC_RADIANS_TO_DEGREES(std::atan2(Sun.y, Sun.x)) - AxisDeg;
-				Length = std::clamp(Sun.getLength() / Baked.getLength(), 0.6f, 3.0f) * 0.85f; // a little shorter: the long shadow looked too long
+				Length = std::clamp(Sun.getLength() / Baked.getLength(), 0.6f, 3.0f);
 			}
 			cocos2d::Node* const Turn = cocos2d::Node::create();
 			Turn->setRotation(-TurnDeg);
 			Ground2D->addChild(Turn);
 			cocos2d::Node* const Stretch = cocos2d::Node::create();
 			// the stretch pivots at the back of the shadow (about the object's own half width behind the foot), so it grows forward only and nothing spreads behind the object
-			const float Back = 0.5f * Projected->getContentSize().width * Scale / 1.7f;
+			const float Back = 0.5f * Projected->getContentSize().width * Scale / (1.0f + 2.0f * PadX);
 			const cocos2d::Vec2 Axis(std::cos(CC_DEGREES_TO_RADIANS(AxisDeg)), std::sin(CC_DEGREES_TO_RADIANS(AxisDeg)));
 			Stretch->setRotation(-AxisDeg);
 			Stretch->setScaleX(Length);
@@ -202,7 +203,7 @@ void DecorLayer::Build(const model::DecorSettings& InSettings, const TArray<mode
 				Silhouette(true, Item.ContactWidth, (bBaked ? Ground.Squash : Ground.ContactHeight * 1.1f * Ground.Squash) * Item.ContactSquash, 0.0f, SpriteHeight * Ground.Squash * (0.06f + Item.ContactLift - 0.035f * static_cast<float>(Step)), Ground.Contact * Item.ContactScale * Weights[Step], 1, 0.0f);
 			}
 		}
-		if (!bDecal && (bBig || !bStanding))
+		if (!bDecal && !Projected && (bBig || !bStanding))
 		{
 			// Contact shadow: a small, almost black oval right under the object, pushed a little under its base, so it sits in the ground.
 			if (cocos2d::Sprite* const Oval = cocos2d::Sprite::createWithTexture(GetSoftEllipse()))
