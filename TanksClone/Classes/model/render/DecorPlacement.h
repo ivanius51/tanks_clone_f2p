@@ -108,6 +108,7 @@ struct DecorSprite
 	int Item = 0; // index into DecorSettings::GetItems()
 	float Rotation = 0.0f;
 	float Scale = 1.0f;
+	float Squash = 1.0f; // vertical squash of this one sprite: small objects 0.7..0.85, big ones a little around 1 (the tileset's squash is applied on top)
 	bool bFlip = false;
 };
 

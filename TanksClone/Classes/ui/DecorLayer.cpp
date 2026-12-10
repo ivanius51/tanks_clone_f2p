@@ -282,14 +282,14 @@ void DecorLayer::Build(const model::DecorSettings& InSettings, const TArray<mode
 		if (bBig)
 		{
 			Sprite->setAnchorPoint(cocos2d::Vec2(0.5f, 0.0f));
-			Sprite->setScale(Placed.bFlip ? -Scale : Scale, Scale * Ground.Squash);
+			Sprite->setScale(Placed.bFlip ? -Scale : Scale, Scale * Ground.Squash * Placed.Squash);
 			Sprite->setPosition(FootPosition);
 			addChild(Sprite, -static_cast<int>(Y) * 2);
 			continue;
 		}
 		Sprite->setAnchorPoint(Anchor);
 		Sprite->setSkewX(bStanding ? Placed.Rotation * 0.3f : 0.0f);
-		Sprite->setScale(Placed.bFlip ? -Scale : Scale, Scale);
+		Sprite->setScale(Placed.bFlip ? -Scale : Scale, Scale * Placed.Squash);
 		Sprite->setRotation(Placed.Rotation);
 		Sprite->setPosition(Position);
 		addChild(Sprite, -static_cast<int>(Y) * 2);
