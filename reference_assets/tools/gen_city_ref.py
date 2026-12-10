@@ -96,7 +96,7 @@ def road():
     # a rounded edge: lighter on the upper-left side, darker lower-right
     dist = ndi.distance_transform_edt(ident == np.roll(ident, 1, 0)) * 0 + 0
     lit = np.clip(np.roll(joint, (4, 4), (0, 1)) - joint, 0, 1) * 6 - np.clip(np.roll(joint, (-4, -4), (0, 1)) - joint, 0, 1) * 4
-    v = (v + lit) * (0.74 + 0.26 * joint)
+    v = (v + lit) * (0.58 + 0.42 * joint)
     img = np.dstack([v, v, v * 1.03])
     return np.clip(img, 0, 255).astype(np.uint8)
 

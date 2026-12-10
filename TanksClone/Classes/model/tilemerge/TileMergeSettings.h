@@ -172,6 +172,7 @@ public:
 		float HaloColor[3]{ -1.0f, -1.0f, -1.0f }; // wet ground colour; negative = by material
 		float FoamColor[3]{ 236.0f, 246.0f, 246.0f }; // foam of the waterline (dirtier on mud, grey on asphalt)
 		float SandColor[3]{ 0.0f, 0.0f, 0.0f };      // sand that fills the dark hollows of the mud
+		float RoadBump = 1.0f;  // share of the floor relief the road keeps (0 = flat: a road of pavers with sharp joints)
 		float Sand = 0.0f;      // how much of the mud is covered by sand (0 = none)
 		float Soft = 0.05f;     // softness of the border itself (half width of its fade, in coverage)
 	};

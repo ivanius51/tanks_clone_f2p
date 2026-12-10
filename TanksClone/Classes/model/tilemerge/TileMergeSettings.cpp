@@ -41,6 +41,7 @@ void TileMergeSettings::Load(const IConfigNode& InNode, const std::string_view I
 		Shore.HaloWidth = std::clamp(Read("halo_width", Shore.HaloWidth), 0.1f, 3.0f);
 		Shore.HaloCrisp = std::clamp(Read("halo_crisp", Shore.HaloCrisp), 0.0f, 1.0f);
 		Shore.Sand = std::clamp(Read("sand", Shore.Sand), 0.0f, 1.0f);
+		Shore.RoadBump = std::clamp(Read("road_bump", Shore.RoadBump), 0.0f, 1.0f);
 		const auto ReadColor = [&](const char* const InKey, float* const OutColor)
 		{
 			TArray<float> Color;
