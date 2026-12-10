@@ -124,7 +124,7 @@ void DecorLayer::Build(const model::DecorSettings& InSettings, const TArray<mode
 					const float BottomMargin = bBaked ? (Copy->getContentSize().width - Sprite->getContentSize().width) * 0.5f * (bContactShape ? 0.22f : 1.0f) : 0.0f;
 					const bool bLying = !bBig && !bStanding; // a lying object turns about its centre, so does its shadow
 					Copy->setAnchorPoint(bLying ? cocos2d::Vec2(0.5f, 0.5f) : cocos2d::Vec2(0.5f, BottomMargin / Copy->getContentSize().height));
-					Copy->setScale((Placed.bFlip ? -Scale : Scale) * InScaleX * Grow, Scale * InScaleY * Grow);
+					Copy->setScale((Placed.bFlip ? -Scale : Scale) * InScaleX * Grow, Scale * InScaleY * Grow * Placed.Squash);
 					Copy->setSkewX(InSkew);
 					Copy->setRotation(-InRotation);
 					Copy->setPosition((bLying ? Position.x : FootPosition.x) + InOffsetX, (bLying ? Position.y : FootPosition.y) + InOffsetY);
@@ -142,7 +142,7 @@ void DecorLayer::Build(const model::DecorSettings& InSettings, const TArray<mode
 			Projected->setColor(cocos2d::Color3B(ShadowColor[0], ShadowColor[1], ShadowColor[2]));
 			Projected->setOpacity(static_cast<GLubyte>(std::clamp(215.0f * Item.CastScale, 0.0f, 255.0f)));
 			Projected->setAnchorPoint(cocos2d::Vec2(0.5f, PadBottom / (1.0f + PadTop + PadBottom)));
-			constexpr float ProjectedSquash = 1.0f; // the frame already carries the camera tilt: another squash would bend the shadow off the wall shadow direction
+			const float ProjectedSquash = Placed.Squash; // the frame already carries the camera tilt: another squash would bend the shadow off the wall shadow direction
 			// the ground squash goes on a parent so that the turn happens on the ground plane, before the squash
 			cocos2d::Node* const Ground2D = cocos2d::Node::create();
 			Ground2D->setScaleY(ProjectedSquash);
@@ -202,6 +202,20 @@ void DecorLayer::Build(const model::DecorSettings& InSettings, const TArray<mode
 				Silhouette(true, Item.ContactWidth, (bBaked ? Ground.Squash : Ground.ContactHeight * 1.1f * Ground.Squash) * Item.ContactSquash, 0.0f, SpriteHeight * Ground.Squash * (0.06f + Item.ContactLift - 0.035f * static_cast<float>(Step)), Ground.Contact * Item.ContactScale * Weights[Step], 1, 0.0f);
 			}
 		}
+		if (!bDecal && (bBig || !bStanding))
+		{
+			// Ambient occlusion: a soft dark ring of ground around the foot, wider than the object, so it sits in the ground instead of on it.
+			if (cocos2d::Sprite* const Ring = cocos2d::Sprite::createWithTexture(GetSoftEllipse()))
+			{
+				const float RingWidth = Sprite->getContentSize().width * Scale * (bBig ? 1.55f : 1.7f);
+				const float RingHeight = std::max(Sprite->getContentSize().height * Scale * 0.55f, RingWidth * 0.18f) * Placed.Squash * (bBig ? Ground.Squash : 1.0f);
+				Ring->setColor(cocos2d::Color3B(ShadowColor[0], ShadowColor[1], ShadowColor[2]));
+				Ring->setOpacity(static_cast<GLubyte>(bBig ? 165 : 120));
+				Ring->setScale(RingWidth / 64.0f, RingHeight * 1.6f / 64.0f);
+				Ring->setPosition(FootPosition.x, FootPosition.y + (bBig ? 0.0f : SpriteHeight * 0.5f) + RingHeight * 0.1f);
+				addChild(Ring, ShadowZ - 1);
+			}
+		}
 		if (!Projected && !bDecal && bBig && Item.Bed > 0.0f)
 		{
 			// a wide, very soft dark bed right under an airy pile: its outer twigs then lie over darkened ground
@@ -236,6 +250,7 @@ void DecorLayer::Build(const model::DecorSettings& InSettings, const TArray<mode
 				const float HalfSize = std::max(Sprite->getContentSize().width, Sprite->getContentSize().height) * Scale * 0.5f;
 				const float Reach = 1.0f + 0.12f * std::min(Length, 2.0f); // a low object: its shadow lies right under it, only slightly longer
 				cocos2d::Node* const Ground2D = cocos2d::Node::create();
+				Ground2D->setScaleY(Placed.Squash);
 				Ground2D->setPosition(Position);
 				cocos2d::Node* const Turn = cocos2d::Node::create();
 				Turn->setRotation(-TurnDeg);
