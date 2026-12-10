@@ -31,7 +31,9 @@
 				"cast": 0.2,
 				"cast_squash": 0.5,
 				"cast_skew": 18.0,
-				"small_darken": 0.13
+				"small_darken": 0.13,
+				"patch_opacity": 0.67,
+				"patch_color": [255, 255, 255]
 			},
 			"items": [
 				{ "frame": "c_dirt_small07", "group": "ground", "size": 0.16, "weight": 2, "upright": false, "tinted": true },
@@ -247,7 +249,9 @@
 				"cast": 0.2,
 				"cast_squash": 0.5,
 				"cast_skew": 18.0,
-				"small_darken": 0.13
+				"small_darken": 0.13,
+				"patch_opacity": 0.67,
+				"patch_color": [255, 255, 255]
 			},
 			"items": [
 				{ "frame": "c_dirt_small07", "group": "ground", "size": 0.16, "weight": 2, "upright": false, "tinted": true },
@@ -667,7 +671,9 @@
 				"cast": 0.2,
 				"cast_squash": 0.5,
 				"cast_skew": 18.0,
-				"small_darken": 0.13
+				"small_darken": 0.13,
+				"patch_opacity": 0.55,
+				"patch_color": [255, 255, 255]
 			},
 			"items": [
 				{ "frame": "c_dirt_small07", "group": "ground", "size": 0.16, "weight": 2, "upright": false, "tinted": true },
@@ -974,7 +980,9 @@
 				"cast": 0.2,
 				"cast_squash": 0.5,
 				"cast_skew": 18.0,
-				"small_darken": 0.13
+				"small_darken": 0.13,
+				"patch_opacity": 0.38,
+				"patch_color": [170, 190, 225]
 			},
 			"items": [
 				{ "frame": "c_dirt_small07", "group": "ground", "size": 0.16, "weight": 2, "upright": false, "tinted": true },
@@ -1272,7 +1280,9 @@
 				"cast": 0.2,
 				"cast_squash": 0.5,
 				"cast_skew": 18.0,
-				"small_darken": 0.13
+				"small_darken": 0.13,
+				"patch_opacity": 0.67,
+				"patch_color": [255, 255, 255]
 			},
 			"items": [
 				{ "frame": "c_dirt_small07", "group": "ground", "size": 0.16, "weight": 2, "upright": false, "tinted": true },

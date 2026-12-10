@@ -46,6 +46,9 @@ CONTACT = {"field": 0.45, "dirt": 0.45, "city": 0.45, "desert": 0.42, "snow": 0.
 LOG_SHADOW = {"cast_squash": 0.9, "cast_shift": -0.1, "cast_rotation": 10.0, "cast_scale": 1.4, "contact_scale": 2.2, "contact_width": 1.1, "contact_squash": 2.2, "contact_lift": 0.06, "sink": 0.03}
 PILE_SHADOW = {"cast_squash": 0.6, "cast_shift": -0.05, "cast_lift": 0.12, "cast_scale": 1.3, "contact_scale": 2.0, "contact_width": 1.35, "contact_squash": 2.4, "contact_lift": 0.12, "bed": 0.4}
 AIRY_SHADOW = {"contact_scale": 0.5, "cast_scale": 0.9, "bed": 0.2, "shadow_color": [110, 84, 58]}
+# how strongly the ground patches (smudges) show and the tint they get: on snow they read as dirty smoke at full strength
+PATCH_OPACITY = {"snow": 0.38, "desert": 0.55}
+PATCH_COLOR = {"snow": [170, 190, 225]}
 SHADOW_COLOR = {"snow": [62, 76, 104], "desert": [100, 74, 48]}  # cool slate on snow, muted taupe on sand; dark brown elsewhere
 
 
@@ -138,7 +141,7 @@ def build(tileset):
     dropped = set(load_overrides().get("_drop", []))  # frames the review page marked as drop
     items = [item for item in items if item["weight"] > 0 and item["frame"] not in dropped]
     ground, feet, big, spacing = DENSITY[tileset]
-    return {"tint": TINT[tileset], "ground_per_cell": ground, "feet_per_wall": feet, "big_per_cell": big, "patch_per_cell": 0.03, "mood_amount": MOOD[tileset], "big_spacing": spacing, "grounding": {"squash": 0.8, "shadow_color": SHADOW_COLOR.get(tileset, [24, 14, 8]), "contact": CONTACT[tileset], "contact_height": 0.2, "cast": 0.20, "cast_squash": 0.5, "cast_skew": 18.0, "small_darken": 0.13}, "items": items}
+    return {"tint": TINT[tileset], "ground_per_cell": ground, "feet_per_wall": feet, "big_per_cell": big, "patch_per_cell": 0.03, "mood_amount": MOOD[tileset], "big_spacing": spacing, "grounding": {"squash": 0.8, "shadow_color": SHADOW_COLOR.get(tileset, [24, 14, 8]), "contact": CONTACT[tileset], "contact_height": 0.2, "cast": 0.20, "cast_squash": 0.5, "cast_skew": 18.0, "small_darken": 0.13, "patch_opacity": PATCH_OPACITY.get(tileset, 0.67), "patch_color": PATCH_COLOR.get(tileset, [255, 255, 255])}, "items": items}
 
 
 def collapse(match):

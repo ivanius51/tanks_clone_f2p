@@ -3,7 +3,15 @@
 		"enabled": true,
 		"pick_budget_ms": 10.0,
 		"forest_edge_px": 8.0,
-		"shore": { "width": 1.0, "ragged": 1.0, "wet": 0.6, "halo": 0.6, "foam": 0.7, "lip": 0.6, "puddles": 0.6, "splatter": 0.6 },
+		"shore": { "width": 1.0, "ragged": 1.0, "wet": 0.6, "halo": 0.85, "foam": 0.7, "lip": 0.6, "puddles": 0.6, "splatter": 0.6, "soft": 0.08, "halo_width": 1.4, "halo_crisp": 0.0,
+			"foam_color": [236, 246, 246],
+			"tilesets": {
+				"field": { "foam_color": [200, 204, 182] },
+				"snow": { "halo_width": 0.3, "halo_crisp": 0.85, "halo_color": [112, 128, 148], "halo": 0.55, "wet": 0.4, "splatter": 0.3 },
+				"desert": { "halo_width": 0.4, "halo_color": [96, 70, 44], "halo": 0.6, "sand": 0.6, "sand_color": [212, 168, 100] },
+				"dirt": { "halo_width": 0.7, "halo": 0.6, "foam_color": [168, 152, 118] },
+				"city": { "halo_width": 1.0, "halo": 0.6, "foam_color": [118, 120, 124] }
+			} },
 		"ground_art": ["desert", "dirt", "field", "city", "snow"],
 		"pixel_art": { "floor_texture": "textures/merge/materials_forest_{tileset}_px.png", "canopy_texture": "textures/merge/canopy_{tileset}_px.png", "floor_texture_tiles": 4.0, "forest_texture_tiles": 13.0 },
 		"quality": {

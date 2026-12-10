@@ -24,6 +24,10 @@ uniform vec4 u_params2;
 // shores of water, mud and road: width, ragged, wet, halo / foam, lip, puddles, splatter (tile_merge.json "shore")
 uniform vec4 u_shore0;
 uniform vec4 u_shore1;
+uniform vec4 u_shore2; // softness of the border, width of the wet ground outside, crispness (slush lumps), 1 = own colour
+uniform vec3 u_shore3; // own colour of the wet ground
+uniform vec3 u_shore4; // foam colour
+uniform vec4 u_shore5; // sand colour, amount of sand over the mud
 uniform vec3 u_overlayColor;
 uniform vec3 u_seasonMul0;
 uniform vec3 u_seasonMul1;
@@ -335,7 +339,7 @@ void main()
 		{
 			ground = (withTexture(vec3(0.0), 0.0, tile.x, tile.y) * blend.x + withTexture(vec3(0.0), 2.0, tile.x, tile.y) * blend.y
 				+ withTexture(vec3(0.0), 3.0, tile.x, tile.y) * blend.z) / total;
-			groundAlpha = smoothstep(0.38, 0.52, rimArg) * smoothstep(0.0, 0.2, share.x + share.y + share.z);
+			groundAlpha = smoothstep(0.45 - u_shore2.x, 0.45 + u_shore2.x, rimArg) * smoothstep(0.0, 0.2, share.x + share.y + share.z);
 		}
 		float treeAlpha = 0.0;
 		vec3 trees = vec3(0.0);
@@ -375,25 +379,34 @@ void main()
 			vec3 waterColor = mix(vec3(luma), mixedColor, 1.0 + 0.4 * submerged * wetAmount) * (1.0 - 0.3 * submerged * wetAmount);
 			float foamLine = smoothstep(-0.01, 0.03, dist) * (1.0 - smoothstep(0.03 * width, 0.08 * width, dist));
 			float ripple = max(0.0, 1.0 - abs(dist - 0.17 * width) / (0.025 * width)) * smoothstep(0.45, 0.75, noise(tile * 7.0 + vec2(5.0, 9.0)));
-			waterColor = mix(waterColor, vec3(236.0, 246.0, 246.0), clamp(foamLine * (0.45 + 0.55 * smoothstep(0.3, 0.7, fineB)) + ripple * 0.3, 0.0, 1.0) * u_shore1.x);
+			waterColor = mix(waterColor, u_shore4, clamp(foamLine * (0.45 + 0.55 * smoothstep(0.3, 0.7, fineB)) + ripple * 0.3, 0.0, 1.0) * u_shore1.x);
 			// mud: a lip along the border, a groove behind it, wet glints, puddles
 			float lip = smoothstep(0.0, 0.025, dist) * (1.0 - smoothstep(0.05 * width, 0.11 * width, dist));
 			float groove = smoothstep(0.1 * width, 0.16 * width, dist) * (1.0 - smoothstep(0.17 * width, 0.3 * width, dist));
 			float glint = smoothstep(0.72, 0.9, noise(tile * 17.0 + vec2(7.0, 2.0))) * (1.0 - smoothstep(0.0, 0.3 * width, dist));
 			float puddle = smoothstep(0.57, 0.64, swell(tile * 2.6 + vec2(11.0, 4.0))) * smoothstep(0.08, 0.3 * width, dist);
-			vec3 mudColor = mixedColor * (1.0 - 0.3 * groove * u_shore1.y) + vec3(64.0, 50.0, 36.0) * lip * u_shore1.y * (0.5 + 0.8 * fine);
+			vec3 mudColor = mixedColor * (1.0 - 0.3 * groove * u_shore1.y) + vec3(30.0, 24.0, 16.0) * lip * u_shore1.y * (0.5 + 0.8 * fine);
 			mudColor += vec3(52.0, 58.0, 68.0) * glint * u_shore1.y;
-			mudColor = mix(mudColor, vec3(38.0, 40.0, 46.0), puddle * 0.6 * u_shore1.z);
+			// sand drifts into the dark hollows and lies in patches, in the colour of the ground around
+				float sandPatch = smoothstep(0.5, 0.7, swell(tile * 3.1 + vec2(4.0, 19.0)));
+				float sandHollow = 1.0 - smoothstep(40.0, 105.0, luma);
+				mudColor = mix(mudColor, u_shore5.rgb * (0.8 + 0.35 * fine), clamp(sandHollow * 0.75 + sandPatch * 0.45, 0.0, 0.9) * u_shore5.w);
+				mudColor = mix(mudColor, vec3(38.0, 40.0, 46.0), puddle * 0.6 * u_shore1.z);
 			mudColor += vec3(66.0, 72.0, 84.0) * puddle * smoothstep(0.62, 0.9, swell(tile * 6.0 + vec2(1.0, 8.0))) * u_shore1.z;
 			// road: dust only
 			vec3 roadColor = mix(mixedColor, vec3(176.0, 160.0, 134.0) * (0.8 + 0.4 * fine), (1.0 - smoothstep(0.0, 0.2 * width, dist)) * 0.25 * wetAmount);
 			vec3 shoreInside = waterColor * waterW + mudColor * mudW + roadColor * roadW;
 			// outside the border: the wet ground, a halo that darkens the neighbour over a noisy width, and splatter
 			float outside = 1.0 - inside;
-			float halo = smoothstep(-0.36 * width, -0.02, dist) * outside * u_shore0.w * (0.6 + 0.8 * swell(tile * 4.0 + vec2(21.0, 5.0)));
-			float splat = step(0.8, noise(tile * 26.0 + vec2(13.0, 29.0))) * smoothstep(-0.32 * width, -0.06, dist) * outside * mudW * u_shore1.w;
-			vec3 haloColor = (vec3(98.0, 84.0, 58.0) * waterW + vec3(44.0, 32.0, 22.0) * mudW + vec3(110.0, 100.0, 88.0) * roadW) * (0.85 + 0.3 * fine);
-			float haloAlpha = clamp(max(halo * (0.5 + 0.9 * wetAmount), splat * 0.85), 0.0, 0.9) * (1.0 - treeAlpha);
+			float haloShape = smoothstep(-0.17 * u_shore2.y, -0.01, dist);
+			// crisp: the soft gradient becomes lumps with a hard edge (crusted slush)
+			float lumps = smoothstep(0.42, 0.56, swell(tile * 11.0 + vec2(21.0, 5.0)));
+			haloShape = mix(haloShape, smoothstep(0.2, 0.34, haloShape) * lumps, u_shore2.z);
+			float halo = haloShape * outside * u_shore0.w * (0.6 + 0.8 * swell(tile * 4.0 + vec2(21.0, 5.0)));
+			float splat = smoothstep(0.76, 0.86, swell(tile * 24.0 + vec2(13.0, 29.0))) * smoothstep(-0.26 * u_shore2.y, -0.05, dist) * outside * mudW * u_shore1.w;
+			vec3 haloColor = (vec3(34.0, 30.0, 18.0) * waterW + vec3(30.0, 22.0, 14.0) * mudW + vec3(70.0, 62.0, 52.0) * roadW) * (0.8 + 0.4 * fine);
+			haloColor = mix(haloColor, u_shore3 * (0.85 + 0.3 * fine), u_shore2.w);
+			float haloAlpha = clamp(max(halo * (0.35 + 0.8 * wetAmount), splat * 0.85), 0.0, 0.85) * (1.0 - treeAlpha);
 			vec3 inner = mix(mixedColor, shoreInside, inside);
 			float full = max(alpha, haloAlpha);
 			mixedColor = mix(haloColor, inner, alpha / max(full, 0.001));

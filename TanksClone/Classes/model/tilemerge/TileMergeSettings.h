@@ -167,6 +167,13 @@ public:
 		float Lip = 0.6f;       // raised lip and glints of the mud
 		float Puddles = 0.6f;   // puddles inside the mud
 		float Splatter = 0.6f;  // mud specks outside the border
+		float HaloWidth = 1.0f;   // width of the wet ground outside
+		float HaloCrisp = 0.0f;   // 0 = a soft gradient, 1 = crisp lumps (slush)
+		float HaloColor[3]{ -1.0f, -1.0f, -1.0f }; // wet ground colour; negative = by material
+		float FoamColor[3]{ 236.0f, 246.0f, 246.0f }; // foam of the waterline (dirtier on mud, grey on asphalt)
+		float SandColor[3]{ 0.0f, 0.0f, 0.0f };      // sand that fills the dark hollows of the mud
+		float Sand = 0.0f;      // how much of the mud is covered by sand (0 = none)
+		float Soft = 0.05f;     // softness of the border itself (half width of its fade, in coverage)
 	};
 	const ShoreLook& GetShore() const { return Shore; }
 	/** Width of the ragged rim of the unmerged forest cells, in pixels of a 32 px tile. */

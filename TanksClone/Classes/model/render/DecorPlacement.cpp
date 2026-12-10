@@ -105,6 +105,15 @@ bool DecorSettings::Load(const IConfigNode& InNode, const std::string& InTileset
 		Ground->TryRead("cast_squash", Grounding.CastSquash);
 		Ground->TryRead("cast_skew", Grounding.CastSkew);
 		Ground->TryRead("small_darken", Grounding.SmallDarken);
+		Ground->TryRead("patch_opacity", Grounding.PatchOpacity);
+		TArray<int> PatchTint;
+		if (Ground->TryRead("patch_color", PatchTint) && PatchTint.Size() == 3)
+		{
+			for (std::size_t Channel = 0; Channel < 3; ++Channel)
+			{
+				Grounding.PatchColor[Channel] = static_cast<std::uint8_t>(std::clamp(PatchTint[Channel], 0, 255));
+			}
+		}
 		TArray<int> Color;
 		if (Ground->TryRead("shadow_color", Color) && Color.Size() == 3)
 		{
