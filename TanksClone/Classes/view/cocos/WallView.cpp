@@ -364,6 +364,10 @@ void WallView::ThrowAllDebris()
 	if (Bound)
 	{
 		GroundShadow::Release(*Bound);
+		if (!Look.RoofTexture.empty())
+		{
+			GroundShadow::LeaveRuin(*Bound, Look.BigPieceStaySeconds + Look.DebrisSeconds * 2.0f);
+		}
 		Bound->removeChildByTag(BleedTag);
 		while (cocos2d::Node* const Face = Bound->getChildByTag(SideTag))
 		{

@@ -31,6 +31,11 @@ public:
 	static bool GetKind(const cocos2d::Node& InCaster, model::DepthCaster& OutKind);
 	/** A building's standing height as a share of its full height (0..1): a worn building throws a shorter shadow. */
 	static void SetBuildingShare(cocos2d::Node& InCaster, float InShare);
+	/**
+	 * The building fell: where it stood a low ring of broken wall is left, throwing its own short shadow across the open
+	 * floor inside and out, until InSeconds are over. The block's own shadow is released separately.
+	 */
+	static void LeaveRuin(cocos2d::Node& InBlock, float InSeconds);
 	/** A solid stand-in for a building, hidden in the main pass: the height pass draws it with its height share in red. */
 	static cocos2d::Sprite* FindHeightProxy(const cocos2d::Node& InCaster);
 	static constexpr const char* NodeName = "ground_shadow";

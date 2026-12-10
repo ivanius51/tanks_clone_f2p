@@ -44,9 +44,15 @@ namespace
 	{
 	public:
 		float Value = 1.0f;
+		bool bRuin = false;
 	};
 	const char* const PolyName = "building_poly";
 	constexpr float WornHeightShare = 0.3f;
+	// A fallen building's broken ring: how tall it stands next to the whole building, and how thick it is of the side.
+	constexpr float RuinHeightShare = 0.22f;
+	constexpr float RuinRingShare = 0.125f;
+	const char* const RuinStripName = "ruin_strip";
+	constexpr int RuinStrips = 4;
 
 	float CrossOf(const cocos2d::Vec2& InO, const cocos2d::Vec2& InA, const cocos2d::Vec2& InB)
 	{
@@ -154,6 +160,31 @@ void GroundShadow::SetBuildingShare(cocos2d::Node& InCaster, const float InShare
 	Box->Value = WornHeightShare + (1.0f - WornHeightShare) * std::clamp(InShare, 0.0f, 1.0f);
 }
 
+void GroundShadow::LeaveRuin(cocos2d::Node& InBlock, const float InSeconds)
+{
+	cocos2d::Node* const Layer = InBlock.getParent();
+	if (!Layer || !GameContext::Get<DepthLook>().IsShadowEnabled())
+	{
+		return;
+	}
+	cocos2d::Sprite* const Ruin = cocos2d::Sprite::create();
+	Ruin->setContentSize(InBlock.getContentSize());
+	Ruin->setAnchorPoint(InBlock.getAnchorPoint());
+	Ruin->setPosition(InBlock.getPosition());
+	Ruin->setScale(InBlock.getScaleX(), InBlock.getScaleY());
+	Layer->addChild(Ruin, InBlock.getLocalZOrder());
+	Attach(*Ruin, model::DepthCaster::Building);
+	if (cocos2d::Sprite* const Shadow = Find(*Ruin))
+	{
+		auto* const Box = new ShareBox();
+		Box->Value = RuinHeightShare;
+		Box->bRuin = true;
+		Shadow->setUserObject(Box);
+		Box->release();
+	}
+	Ruin->runAction(cocos2d::Sequence::create(cocos2d::DelayTime::create(std::max(InSeconds, 0.1f)), cocos2d::RemoveSelf::create(), nullptr));
+}
+
 cocos2d::Sprite* GroundShadow::FindHeightProxy(const cocos2d::Node& InCaster)
 {
 	return static_cast<cocos2d::Sprite*>(InCaster.getChildByName(HeightProxyName));
@@ -171,7 +202,7 @@ void GroundShadow::Refresh(cocos2d::Sprite& InShadow, const model::DepthCaster I
 	const model::DepthLookSettings& Settings = Depth.GetSettings();
 	const model::SceneLight& Light = Settings.GetLight();
 	const float Squash = Caster ? UpdateTilt(*Caster, InKind) : 1.0f;
-	if (!Caster || !Caster->getSpriteFrame() || !Depth.IsShadowEnabled() || Light.GetShadowOpacity() <= 0.0f)
+	if (!Caster || (!Caster->getSpriteFrame() && InKind != model::DepthCaster::Building) || !Depth.IsShadowEnabled() || Light.GetShadowOpacity() <= 0.0f)
 	{
 		InShadow.setVisible(false);
 		return;
@@ -227,16 +258,36 @@ void GroundShadow::RefreshBuilding(cocos2d::Sprite& InShadow, cocos2d::Sprite& I
 	const model::SceneLight& Light = Settings.GetLight();
 	const auto* const Box = dynamic_cast<ShareBox*>(InShadow.getUserObject());
 	const float Share = Box ? Box->Value : 1.0f;
+	const bool bRuin = Box && Box->bRuin;
 	const cocos2d::Size Content = InCaster.getContentSize();
+	// The ring of a fallen building: four strips along its sides.
+	const float Thick = Content.width * RuinRingShare;
+	const cocos2d::Rect Strips[RuinStrips] = { cocos2d::Rect(0.0f, 0.0f, Content.width, Thick), cocos2d::Rect(0.0f, Content.height - Thick, Content.width, Thick),
+		cocos2d::Rect(0.0f, 0.0f, Thick, Content.height), cocos2d::Rect(Content.width - Thick, 0.0f, Thick, Content.height) };
 	if (cocos2d::Sprite* const Proxy = FindHeightProxy(InCaster))
 	{
-		const cocos2d::Rect Rect(0.0f, 0.0f, Content.width, Content.height);
+		const GLubyte Red = static_cast<GLubyte>(Share * 255.0f);
+		const cocos2d::Rect Rect = bRuin ? cocos2d::Rect(0.0f, 0.0f, 1.0f, 1.0f) : cocos2d::Rect(0.0f, 0.0f, Content.width, Content.height);
 		if (!Proxy->getTextureRect().equals(Rect))
 		{
 			Proxy->setTextureRect(Rect);
 		}
-		const GLubyte Red = static_cast<GLubyte>(Share * 255.0f);
 		Proxy->setColor(cocos2d::Color3B(Red, Red, Red));
+		Proxy->setOpacity(bRuin ? 0 : 255);
+		for (int Index = 0; bRuin && Index < RuinStrips; ++Index)
+		{
+			auto* Strip = static_cast<cocos2d::Sprite*>(Proxy->getChildByTag(Index + 1));
+			if (!Strip)
+			{
+				Strip = cocos2d::Sprite::create();
+				Strip->setAnchorPoint(cocos2d::Vec2::ZERO);
+				Strip->setBlendFunc(cocos2d::BlendFunc::DISABLE);
+				Proxy->addChild(Strip, 0, Index + 1);
+			}
+			Strip->setPosition(Strips[Index].origin);
+			Strip->setTextureRect(cocos2d::Rect(0.0f, 0.0f, Strips[Index].size.width, Strips[Index].size.height));
+			Strip->setColor(cocos2d::Color3B(Red, Red, Red));
+		}
 	}
 	// The same fall a wall of that height has (the wall shadows' direction), in the caster's own space.
 	const float FullHeight = Settings.GetHeights().GetCaster(model::DepthCaster::Building);
@@ -253,20 +304,28 @@ void GroundShadow::RefreshBuilding(cocos2d::Sprite& InShadow, cocos2d::Sprite& I
 		Poly->setName(PolyName);
 		InShadow.addChild(Poly);
 	}
-	std::vector<cocos2d::Vec2> Corners;
-	for (const cocos2d::Vec2& Corner : { cocos2d::Vec2(0.0f, 0.0f), cocos2d::Vec2(Content.width, 0.0f), cocos2d::Vec2(Content.width, Content.height), cocos2d::Vec2(0.0f, Content.height) })
+	const auto SweepOf = [&Local](const cocos2d::Rect& InRect)
 	{
-		Corners.push_back(Corner);
-		Corners.push_back(Corner + Local);
-	}
-	const std::vector<cocos2d::Vec2> Hull = HullOf(Corners);
+		std::vector<cocos2d::Vec2> Corners;
+		for (const cocos2d::Vec2& Corner : { cocos2d::Vec2(InRect.getMinX(), InRect.getMinY()), cocos2d::Vec2(InRect.getMaxX(), InRect.getMinY()), cocos2d::Vec2(InRect.getMaxX(), InRect.getMaxY()), cocos2d::Vec2(InRect.getMinX(), InRect.getMaxY()) })
+		{
+			Corners.push_back(Corner);
+			Corners.push_back(Corner + Local);
+		}
+		return HullOf(Corners);
+	};
 	const model::Color ShadowColor = Light.GetShadowColor();
 	const bool bLayer = ShadowLayer::GetCurrent() != nullptr;
 	const float Alpha = bLayer ? 1.0f : Light.GetShadowOpacity();
 	Poly->clear();
-	if (Hull.size() >= 3)
+	const cocos2d::Color4F Fill(ShadowColor.R / 255.0f * Alpha, ShadowColor.G / 255.0f * Alpha, ShadowColor.B / 255.0f * Alpha, Alpha);
+	for (int Index = 0; Index < (bRuin ? RuinStrips : 1); ++Index)
 	{
-		Poly->drawSolidPoly(Hull.data(), static_cast<unsigned>(Hull.size()), cocos2d::Color4F(ShadowColor.R / 255.0f * Alpha, ShadowColor.G / 255.0f * Alpha, ShadowColor.B / 255.0f * Alpha, Alpha));
+		const std::vector<cocos2d::Vec2> Hull = SweepOf(bRuin ? Strips[Index] : cocos2d::Rect(0.0f, 0.0f, Content.width, Content.height));
+		if (Hull.size() >= 3)
+		{
+			Poly->drawSolidPoly(Hull.data(), static_cast<unsigned>(Hull.size()), Fill);
+		}
 	}
 }
 
