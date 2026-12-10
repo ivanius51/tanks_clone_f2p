@@ -14,6 +14,11 @@ from PIL import Image
 from scipy import ndimage as ndi
 
 
+SPILL_FREE = 5.0    # pink above green that is still left alone
+SPILL_GAIN = 1.0
+RIM_BAND = 9.0  # px from the sprite edge where strong pink is cut away
+
+
 def matte_colour(cell):
     """The matte colour of a cell: median of its border pixels (the sprite never touches the cell border)."""
     border = np.concatenate([cell[:6].reshape(-1, 3), cell[-6:].reshape(-1, 3), cell[:, :6].reshape(-1, 3), cell[:, -6:].reshape(-1, 3)])
@@ -36,7 +41,10 @@ def cut(cell, solid_dist=70.0, matte_dist=28.0):
     # clean pixels: far from the matte and with no pink in them. The matte is magenta (blue and red high, green low), so a pixel mixed with it has
     # blue above green; the straw, leaf and stone colours of the sprites have blue at or under green.
     clean = (dist > 45) & (cell[..., 2] <= cell[..., 1] - 16) & (cell[..., 0] >= cell[..., 1] - 6) & ((cell[..., 1] - cell[..., 2]) > 0.4 * np.maximum(cell[..., 0] - cell[..., 2], 1.0)) & region
-    solid = clean
+    # the interior of a thick sprite keeps its own colours (flowers, red stones): only the rim band is rebuilt from them
+    saturated_pink = (np.minimum(cell[..., 0], cell[..., 2]) - cell[..., 1]) > 95  # the matte's own glow, not a pale pink petal
+    interior = ndi.binary_erosion(region & (dist > solid_dist) & ~saturated_pink, iterations=4) & ~saturated_pink
+    solid = clean | interior
     if solid.sum() == 0:
         solid = (dist > solid_dist) & region
     # texture colour for every pixel: itself when solid, else the nearest solid pixel
@@ -47,11 +55,23 @@ def cut(cell, solid_dist=70.0, matte_dist=28.0):
     soft = np.dstack([ndi.gaussian_filter(cell[..., c] * solid, 2.5) for c in range(3)]) / np.maximum(weight, 1e-4)[..., None]
     texture = np.where((weight > 0.02)[..., None], soft, texture)
     colour = np.where(solid[..., None], cell, texture)
+    # despill: whatever pink is left (red AND blue above green) is pulled back, inside the sprite too; a red or a blue colour alone is untouched
+    excess = np.clip(np.minimum(colour[..., 0], colour[..., 2]) - colour[..., 1] - SPILL_FREE, 0, 255)
+    colour = colour.copy()
+    colour[..., 0] -= excess * SPILL_GAIN
+    colour[..., 2] -= excess * SPILL_GAIN
     # alpha: share of the texture in the original pixel, from the segment matte -> texture
     seg = texture - bg
     seg_len = np.maximum((seg * seg).sum(axis=2), 1e-3)
     alpha = np.clip(((cell - bg) * seg).sum(axis=2) / seg_len, 0.0, 1.0)
     alpha = np.where(solid, 1.0, alpha)
+    # a rim pixel that still reads pink is the matte's glow, not the object: it goes transparent instead of being recoloured
+    glow = np.clip((np.minimum(cell[..., 0], cell[..., 2]) - cell[..., 1] - 10.0) / 50.0, 0.0, 1.0)
+    alpha = np.where(solid, alpha, alpha * (1.0 - glow))
+    # the same for saturated pink inside the rim band of the sprite (seed tips, fringes): only the strong pink, a pale petal stays
+    to_edge = ndi.distance_transform_edt(alpha > 0.5)
+    strong = np.clip((np.minimum(cell[..., 0], cell[..., 2]) - cell[..., 1] - 40.0) / 40.0, 0.0, 1.0)
+    alpha = np.where(to_edge < RIM_BAND, alpha * (1.0 - strong), alpha)
     alpha = np.where(region | ndi.binary_dilation(region, iterations=3), alpha, 0.0)
     alpha = np.clip((alpha - 0.12) / 0.78, 0.0, 1.0)  # drops the faint JPEG halo of the matte
     return np.dstack([colour, alpha * 255.0])

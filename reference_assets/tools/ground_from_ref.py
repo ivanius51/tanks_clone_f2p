@@ -87,19 +87,10 @@ def joined(tile, profile):
 
 
 def key_sheet(img):
-    """Magenta -> alpha. Returns BGRA."""
-    f = img.astype(np.float32)
-    dist = np.sqrt((f[..., 0] - 255) ** 2 + f[..., 1] ** 2 + (f[..., 2] - 255) ** 2)  # BGR: magenta = (255, 0, 255)
-    alpha = np.clip((dist - 70) / 70, 0, 1)
-    alpha = cv2.erode(alpha, np.ones((3, 3), np.uint8))
-    out = np.dstack([img, (alpha * 255).astype(np.uint8)])
-    # despill: pull magenta out of the semi-transparent rim
-    spill = np.clip(np.minimum(f[..., 0], f[..., 2]) - f[..., 1], 0, 255) * (alpha < 1)
-    out[..., 0] = np.clip(out[..., 0] - spill * 0.8, 0, 255)
-    out[..., 2] = np.clip(out[..., 2] - spill * 0.8, 0, 255)
-    rim = (np.minimum(out[..., 0], out[..., 2]).astype(np.float32) > out[..., 1].astype(np.float32) + 25)
-    out[..., 0] = np.where(rim, out[..., 1], out[..., 0])
-    out[..., 2] = np.where(rim, out[..., 1], out[..., 2])
+    """Magenta matte -> alpha (BGR in, BGRA out). The pink-tinted rim is rebuilt from the sprite's own colours before the alpha is taken: see cut_sheet.py."""
+    import cut_sheet
+    rgba = cut_sheet.cut(cv2.cvtColor(img, cv2.COLOR_BGR2RGB).astype(np.float32))
+    out = np.dstack([cv2.cvtColor(np.clip(rgba[..., :3], 0, 255).astype(np.uint8), cv2.COLOR_RGB2BGR), np.clip(rgba[..., 3], 0, 255).astype(np.uint8)])
     return out
 
 

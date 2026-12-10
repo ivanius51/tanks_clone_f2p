@@ -30,35 +30,35 @@
 		</dict>
 		<key>city/decor_big05</key>
 		<dict>
+			<key>frame</key><string>{{330,1031},{160,121}}</string>
+			<key>offset</key><string>{0,0}</string>
+			<key>rotated</key><false/>
+			<key>sourceColorRect</key><string>{{0,0},{160,121}}</string>
+			<key>sourceSize</key><string>{160,121}</string>
+		</dict>
+		<key>city/decor_big05_pj</key>
+		<dict>
+			<key>frame</key><string>{{278,198},{272,163}}</string>
+			<key>offset</key><string>{0,0}</string>
+			<key>rotated</key><false/>
+			<key>sourceColorRect</key><string>{{0,0},{272,163}}</string>
+			<key>sourceSize</key><string>{272,163}</string>
+		</dict>
+		<key>city/decor_big08</key>
+		<dict>
 			<key>frame</key><string>{{166,1031},{160,125}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{160,125}}</string>
 			<key>sourceSize</key><string>{160,125}</string>
 		</dict>
-		<key>city/decor_big05_pj</key>
+		<key>city/decor_big08_pj</key>
 		<dict>
 			<key>frame</key><string>{{2,198},{272,169}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{272,169}}</string>
 			<key>sourceSize</key><string>{272,169}</string>
-		</dict>
-		<key>city/decor_big08</key>
-		<dict>
-			<key>frame</key><string>{{330,1031},{160,124}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{160,124}}</string>
-			<key>sourceSize</key><string>{160,124}</string>
-		</dict>
-		<key>city/decor_big08_pj</key>
-		<dict>
-			<key>frame</key><string>{{278,198},{272,167}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{272,167}}</string>
-			<key>sourceSize</key><string>{272,167}</string>
 		</dict>
 		<key>city/decor_lush</key>
 		<dict>
@@ -94,7 +94,7 @@
 		</dict>
 		<key>city/decor_small10</key>
 		<dict>
-			<key>frame</key><string>{{446,1160},{48,38}}</string>
+			<key>frame</key><string>{{392,1160},{48,38}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{48,38}}</string>
@@ -102,23 +102,23 @@
 		</dict>
 		<key>city/decor_small11</key>
 		<dict>
-			<key>frame</key><string>{{342,1160},{48,47}}</string>
+			<key>frame</key><string>{{342,1160},{46,48}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{48,47}}</string>
-			<key>sourceSize</key><string>{48,47}</string>
+			<key>sourceColorRect</key><string>{{0,0},{46,48}}</string>
+			<key>sourceSize</key><string>{46,48}</string>
 		</dict>
 		<key>city/decor_small12</key>
 		<dict>
-			<key>frame</key><string>{{394,1160},{48,39}}</string>
+			<key>frame</key><string>{{444,1160},{48,38}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{48,39}}</string>
-			<key>sourceSize</key><string>{48,39}</string>
+			<key>sourceColorRect</key><string>{{0,0},{48,38}}</string>
+			<key>sourceSize</key><string>{48,38}</string>
 		</dict>
 		<key>city/decor_small13</key>
 		<dict>
-			<key>frame</key><string>{{498,1160},{48,27}}</string>
+			<key>frame</key><string>{{496,1160},{48,27}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{48,27}}</string>
