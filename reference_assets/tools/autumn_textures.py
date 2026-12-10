@@ -138,7 +138,9 @@ def ground_art(tileset, kind):
         if tileset == "snow":  # its white patches repeat too visibly: pull the highlights towards the mud
             lum = a.mean(axis=2, keepdims=True)
             a = a * np.minimum(1.0, (np.median(lum) + np.maximum(lum - np.median(lum), 0) * 0.45) / np.maximum(lum, 1))
-    a = np.clip(make_seamless(a, 0.1), 0, 255).astype(np.uint8)
+    if not (tileset == "city" and kind in ("water", "road")):  # the procedural ones (gen_city_ref.py) already wrap: a half-shifted cross-fade would ghost them
+        a = make_seamless(a, 0.1)
+    a = np.clip(a, 0, 255).astype(np.uint8)
     period = np.asarray(Image.fromarray(a).resize((SLOT - 2 * PAD, SLOT - 2 * PAD), Image.LANCZOS))
     return Image.fromarray(np.pad(period, ((PAD, PAD), (PAD, PAD), (0, 0)), mode="wrap")).convert("RGBA")
 

@@ -11,7 +11,7 @@ import numpy as np
 from scipy import ndimage as ndi
 from PIL import Image
 
-N = 1024
+N = 1016  # = the atlas slot (1024) without its two 4 px wrap borders, so the baker takes it 1:1 (no resampling, no blur)
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "art_ref", "ground")
 
 
@@ -85,9 +85,9 @@ def road():
     ident = rowm * per_row + col
     # joints: where the neighbour pixel belongs to another paver
     joint = np.ones((N, N))
-    for dy, dx in ((1, 0), (0, 1), (-1, 0), (0, -1)):
+    for dy, dx in ((1, 0), (0, 1), (-1, 0), (0, -1), (2, 0), (0, 2), (-2, 0), (0, -2)):
         joint = np.minimum(joint, (np.roll(ident, (dy, dx), (0, 1)) == ident).astype(float) * 0.0 + (np.roll(ident, (dy, dx), (0, 1)) == ident))
-    joint = ndi.gaussian_filter(joint, 0.8, mode="wrap")
+    joint = ndi.gaussian_filter(joint, 0.5, mode="wrap")
     shade = rng.uniform(-9, 9, rows * per_row)[ident]
     base = 128 + shade + noise(rng, 60) * 4
     grit = noise(rng, 1.3) * 4.5 + noise(rng, 5) * 2.5
@@ -96,7 +96,7 @@ def road():
     # a rounded edge: lighter on the upper-left side, darker lower-right
     dist = ndi.distance_transform_edt(ident == np.roll(ident, 1, 0)) * 0 + 0
     lit = np.clip(np.roll(joint, (4, 4), (0, 1)) - joint, 0, 1) * 6 - np.clip(np.roll(joint, (-4, -4), (0, 1)) - joint, 0, 1) * 4
-    v = (v + lit) * (0.55 + 0.45 * joint)
+    v = (v + lit) * (0.74 + 0.26 * joint)
     img = np.dstack([v, v, v * 1.03])
     return np.clip(img, 0, 255).astype(np.uint8)
 
