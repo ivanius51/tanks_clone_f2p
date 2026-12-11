@@ -481,8 +481,16 @@ void DecorLayer::BuildLive(const LiveShadow& InShadow) const
 		{
 			// a stone's pit follows its own outline: its silhouette, a little bigger, peeks out dark on the sun side and lit on the far side
 			const float Edge = std::max(0.5f, 0.017f * Shape.Width * Width); // a thin rim: only a little sunk
-			Copy(Ground2D, SoftAnchor(0.5f, 0.0f), Along * Edge, 0.45f, 1.017f, &Lit, -2);
-			Copy(Ground2D, SoftAnchor(0.5f, 0.0f), Along * -Edge, 0.8f, 1.02f, &Dark, -1);
+			if (Shape.Flat >= 1.0f)
+			{
+				// a tall stone or a plank stack: the top of its picture is its top, not ground; only its base sinks, dark on the lower side
+				Copy(Ground2D, SoftAnchor(0.5f, 0.0f), (Along + cocos2d::Vec2(0.0f, -1.0f)) * Edge, 0.8f, 1.02f, &Dark, -1);
+			}
+			else
+			{
+				Copy(Ground2D, SoftAnchor(0.5f, 0.0f), Along * Edge, 0.45f, 1.017f, &Lit, -2);
+				Copy(Ground2D, SoftAnchor(0.5f, 0.0f), Along * -Edge, 0.8f, 1.02f, &Dark, -1);
+			}
 		}
 		else
 		{
