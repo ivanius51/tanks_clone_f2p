@@ -27,8 +27,20 @@
 #include <vector>
 
 #include "templates/TTemplateHelper.h"
+#include "templates/TContainers.h"
+#include "templates/TFunction.h"
 
 #include "cocos2d.h"
 #include "2d/CCFontAtlas.h"
 #include "2d/CCFontAtlasCache.h"
 #include "base/CCRefPtr.h"
+
+// Game headers that most files include and that change rarely (an edit here rebuilds every file).
+#include "core/GameContext.h"
+#include "core/ConfigReader.h"
+#include "core/JsonConfigNode.h"
+#include "core/ObjectCast.h"
+#include "services/ConfigRefs.h"
+#include "services/ResourceManager.h"
+#include "services/StringsManager.h"
+#include "services/UiStyle.h"
