@@ -831,6 +831,12 @@ bool Vehicle::Control(const ECommandType InCommand)
 	return bDidSomething;
 }
 
+bool Vehicle::CannotCrossGroundAt(const model::Vec2f& InPosition) const
+{
+	const model::GroundEffect Effect = GameContext::Get<GroundManager>().GetEffectAt(InPosition.X, InPosition.Y);
+	return Effect.bBlocksMovement && !Buffs.Has(Effect.PassBuff.View());
+}
+
 bool Vehicle::IsBlockedByGround(const model::Vec2f& InPosition) const
 {
 	const GroundManager& Ground = GameContext::Get<GroundManager>();

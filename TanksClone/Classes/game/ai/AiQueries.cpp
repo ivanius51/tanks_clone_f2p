@@ -163,6 +163,17 @@ model::GridPath AiQueries::BuildPathGrid(const Vehicle& InOwner)
 {
 	const model::RectF Bounds = InOwner.GetBounds();
 	model::GridPath Grid(static_cast<int>(Bounds.Size.X / TileSize), static_cast<int>(Bounds.Size.Y / TileSize));
+	// Water and other floors the tank cannot enter stop it as hard as a wall, so the path must not cross them.
+	for (int Y = 0; Y < Grid.GetHeight(); ++Y)
+	{
+		for (int X = 0; X < Grid.GetWidth(); ++X)
+		{
+			if (InOwner.CannotCrossGroundAt(model::Vec2f((X + 0.5f) * TileSize, (Y + 0.5f) * TileSize)))
+			{
+				Grid.Set(model::GridCell{ X, Y }, model::CellPass::Blocked);
+			}
+		}
+	}
 	GameContext::Get<ObjectsFactory>().ForEachObject<Wall>([&Grid](Wall& InObject)
 		{
 		if (!InObject.IsInWorld() || InObject.IsDestroying() || InObject.IsPassable())

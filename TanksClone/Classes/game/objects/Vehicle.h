@@ -124,6 +124,7 @@ public:
 	void ApplyDamage(int InDamage, ETeam InSource) override;
 	void ApplyDamageFrom(int InDamage, ETeam InSource, const model::Vec2f& InShotDirection);
 	bool HasFrontalShield() const;
+	bool CannotCrossGroundAt(const model::Vec2f& InPosition) const;
 	void OnCommandReceived(const GameCommand& InCommand) override;
 
 protected:
