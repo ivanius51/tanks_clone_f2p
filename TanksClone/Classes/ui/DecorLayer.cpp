@@ -470,7 +470,13 @@ void DecorLayer::BuildLive(const LiveShadow& InShadow) const
 				Ground2D->addChild(Oval);
 			}
 		}
-		// the far side of the dip: a dark crescent around the foot on the sun side, open toward the shadow
+	}
+	if (Shape.Kind != model::DecorShadowKind::Lying)
+	{
+		// the object sits a little in the ground, like in a shallow pit: a dark crescent around the foot on the sun side, open toward the shadow
+		const float Opaque = Shape.Width * Width;
+		const cocos2d::Vec2 At((Shape.X - 0.5f) * Width, Shape.Foot * Height + Opaque * 0.05f);
+		const float Size = Shape.Kind == model::DecorShadowKind::Stone ? 1.15f : 1.4f; // a stone's rim hugs its own edge
 		if (cocos2d::Sprite* const Rim = cocos2d::Sprite::createWithTexture(GetPitRim()))
 		{
 			cocos2d::Node* const Flat = cocos2d::Node::create();
@@ -479,7 +485,7 @@ void DecorLayer::BuildLive(const LiveShadow& InShadow) const
 			Ground2D->addChild(Flat);
 			Rim->setColor(cocos2d::Color3B(InShadow.Color.r / 2, InShadow.Color.g / 2, InShadow.Color.b / 2));
 			Rim->setOpacity(170);
-			Rim->setScale(Opaque * 1.4f / Rim->getContentSize().width);
+			Rim->setScale(Opaque * Size / Rim->getContentSize().width);
 			Rim->setRotation(-CC_RADIANS_TO_DEGREES(std::atan2(-Dir.y, Dir.x)));
 			Flat->addChild(Rim);
 		}
