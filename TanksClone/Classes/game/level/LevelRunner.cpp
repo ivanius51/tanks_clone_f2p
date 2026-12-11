@@ -131,67 +131,60 @@ std::string LevelRunner::DescribeMap() const
 {
 	const int Rows = Level.GetRowCount();
 	const int Columns = Level.GetColumnCount();
-	TArray<std::string> Grid;
-	for (const std::string& Row : Level.Rows)
-	{
-		Grid.PushBack(Row);
-	}
-	const auto Put = [&Grid, Rows, Columns](const model::Vec2f& InPosition, const char InMark)
+	// Each cell lists everything in it, so a tank on a pickup or a bullet in a doorway both show: "1o" is enemy 1 and a bullet.
+	TArray<std::string> Cells;
+	Cells.Resize(static_cast<size_t>(Rows * Columns));
+	const auto Put = [&Cells, Rows, Columns](const model::Vec2f& InPosition, const std::string& InMark)
 	{
 		const int Column = static_cast<int>(InPosition.X / TileSize);
 		const int Row = Rows - 1 - static_cast<int>(InPosition.Y / TileSize);
 		if (Column >= 0 && Column < Columns && Row >= 0 && Row < Rows)
 		{
-			Grid[static_cast<size_t>(Row)][static_cast<size_t>(Column)] = InMark;
+			Cells[static_cast<size_t>(Row * Columns + Column)] += InMark;
 		}
 	};
-	// The tiles say what was built; what still stands is drawn over them, so a broken wall shows as the empty cell it left.
-	for (std::string& Row : Grid)
-	{
-		for (char& Cell : Row)
-		{
-			Cell = '.';
-		}
-	}
 	const ObjectsFactory& Factory = GameContext::Get<ObjectsFactory>();
-	Factory.ForEachObject(EObjectType::Wall, [&Put](const FGameObjectHandle& InObject)
-		{ Put(InObject->GetPosition(), '#'); });
-	Factory.ForEachObject(EObjectType::Pickup, [&Put](const FGameObjectHandle& InObject)
-		{ Put(InObject->GetPosition(), '+'); });
-	Factory.ForEachObject(EObjectType::Bullet, [&Put](const FGameObjectHandle& InObject)
-		{ Put(InObject->GetPosition(), 'o'); });
-	// Where enemies come in, so an empty map still shows where they will appear.
 	if (Builder)
 	{
 		for (const auto& Spawn : Builder->GetEnemySpawns())
 		{
 			for (const model::Vec2f& Point : Spawn.Value)
 			{
-				Put(Point, 's');
+				Put(Point, "s");
 			}
 		}
 	}
-	// Enemies are numbered (the legend below names them); the player is P.
+	Factory.ForEachObject(EObjectType::Wall, [&Put](const FGameObjectHandle& InObject)
+		{ Put(InObject->GetPosition(), "#"); });
+	Factory.ForEachObject(EObjectType::Pickup, [&Put](const FGameObjectHandle& InObject)
+		{ Put(InObject->GetPosition(), "+"); });
+	Factory.ForEachObject(EObjectType::Bullet, [&Put](const FGameObjectHandle& InObject)
+		{ Put(InObject->GetPosition(), "o"); });
 	std::string Legend;
 	int EnemyNumber = 0;
 	Factory.ForEachObject(EObjectType::Vehicle, [&](const FGameObjectHandle& InObject)
 		{
 			if (InObject->GetTeam() == ETeam::Player)
 			{
-				Put(InObject->GetPosition(), 'P');
+				Put(InObject->GetPosition(), "P");
 				return;
 			}
 			++EnemyNumber;
-			Put(InObject->GetPosition(), EnemyNumber <= 9 ? static_cast<char>('0' + EnemyNumber) : 'E');
+			Put(InObject->GetPosition(), std::to_string(EnemyNumber));
 			Legend += std::to_string(EnemyNumber) + " " + std::string(InObject->GetName().View()) + " hp " + std::to_string(InObject->GetHealth()) + " at " + std::to_string(static_cast<int>(InObject->GetPosition().X / TileSize)) + "," + std::to_string(Rows - 1 - static_cast<int>(InObject->GetPosition().Y / TileSize)) + "\n";
 		});
 
 	std::string Text = "map " + std::to_string(Columns) + "x" + std::to_string(Rows) + " at " + std::to_string(static_cast<int>(Elapsed)) + " s, kills "
-					   + std::to_string(Session.Kills) + "/" + std::to_string(Session.TotalEnemies) + ", player " + (Player ? "hp " + std::to_string(Player->GetHealth()) : std::string("gone")) + "\n";
-	for (const std::string& Row : Grid)
+		+ std::to_string(Session.Kills) + "/" + std::to_string(Session.TotalEnemies) + ", player " + (Player ? "hp " + std::to_string(Player->GetHealth()) : std::string("gone")) + "\n";
+	for (int Row = 0; Row < Rows; ++Row)
 	{
-		Text += Row + "\n";
+		for (int Column = 0; Column < Columns; ++Column)
+		{
+			const std::string& Cell = Cells[static_cast<size_t>(Row * Columns + Column)];
+			Text += (Column > 0 ? "," : "") + (Cell.empty() ? std::string(".") : Cell);
+		}
+		Text += "\n";
 	}
-	return Text + Legend + "s = enemy spawn, # wall, o bullet, + pickup, digits enemies, P player" + "\n";
+	return Text + Legend + "csv: . empty, s enemy spawn, # wall, o bullet, + pickup, digits enemies (see the list), P player; several in one cell are joined, e.g. 2o" + "\n";
 }
 } // namespace game

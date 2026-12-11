@@ -32,8 +32,10 @@ void GameObjectState::Configure(const model::JsonValue::Object& InData)
 		return Value && Value->IsString() ? Value->AsString() : std::string();
 	};
 	const std::string Name = Text("name");
+#ifdef TANKS_LIFE_LOG
 	LifeLabel = Text("object_type") + " " + (Name.empty() ? Text("texture_path") : Name);
-	model::Log::Info("life + object %s %p", LifeLabel.c_str(), static_cast<const void*>(this));
+	LIFE_LOG("life + object %s %p", LifeLabel.c_str(), static_cast<const void*>(this));
+#endif
 }
 
 void GameObjectState::Reinit()
@@ -539,7 +541,7 @@ void GameObjectState::OnDestroying()
 
 void GameObjectState::OnDestroy()
 {
-	model::Log::Info("life - object %s %p", LifeLabel.c_str(), static_cast<const void*>(this));
+	LIFE_LOG("life - object %s %p", LifeLabel.c_str(), static_cast<const void*>(this));
 	if (Visual)
 	{
 		Visual->UnscheduleUpdate();

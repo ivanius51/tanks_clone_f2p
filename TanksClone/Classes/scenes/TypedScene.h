@@ -61,12 +61,12 @@ protected:
 	{
 		setTag(SceneTag(TKind));
 		CenterOnScreen(this);
-		model::Log::Info("life + scene %s", SceneKindName(TKind));
+		LIFE_LOG("life + scene %s", SceneKindName(TKind));
 	}
 
 	~TypedScene() override
 	{
-		model::Log::Info("life - scene %s", SceneKindName(TKind));
+		LIFE_LOG("life - scene %s", SceneKindName(TKind));
 	}
 
 public:

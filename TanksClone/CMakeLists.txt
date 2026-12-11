@@ -74,6 +74,11 @@ include_directories(
         ${COCOS2DX_ROOT_PATH}/cocos/audio/include/
 )
 # add cross-platforms source files and header files 
+option(TANKS_LIFE_LOG "log the creation and destruction of objects, widgets and scenes (life +/-)" OFF)
+if(TANKS_LIFE_LOG)
+    add_compile_definitions(TANKS_LIFE_LOG)
+endif()
+
 file(GLOB_RECURSE GAME_CLASSES_SOURCE CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/Classes/*.cpp")
 file(GLOB_RECURSE GAME_CLASSES_HEADER CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/Classes/*.h")
 source_group(TREE "${CMAKE_CURRENT_SOURCE_DIR}/Classes" PREFIX "Classes"
