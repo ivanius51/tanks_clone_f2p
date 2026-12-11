@@ -67,6 +67,11 @@ void TileMergeSettings::Load(const IConfigNode& InNode, const std::string_view I
 			Splat.PatchTiles = std::clamp(Own->GetValueOr("patch_tiles", Splat.PatchTiles), 2.0f, 64.0f);
 			Splat.Sharp = std::clamp(Own->GetValueOr("sharp", Splat.Sharp), 0.01f, 0.5f);
 			Splat.Detail = std::clamp(Own->GetValueOr("detail", Splat.Detail), 0.0f, 2.0f);
+			Splat.BladeColumns = std::clamp(Own->GetValueOr("blade_columns", Splat.BladeColumns), 1.0f, 128.0f);
+			Splat.BladeRows = std::clamp(Own->GetValueOr("blade_rows", Splat.BladeRows), 0.5f, 64.0f);
+			Splat.BladeLean = std::clamp(Own->GetValueOr("blade_lean", Splat.BladeLean), 0.0f, 3.0f);
+			Splat.BladeLength = std::clamp(Own->GetValueOr("blade_length", Splat.BladeLength), 0.1f, 1.0f);
+			Splat.BladeStrength = std::clamp(Own->GetValueOr("blade_strength", Splat.BladeStrength), 0.0f, 8.0f);
 			Splat.Bump = std::clamp(Own->GetValueOr("bump", Splat.Bump), 0.0f, 4.0f);
 			TArray<float> Coverage;
 			if (Own->TryRead("coverage", Coverage))
