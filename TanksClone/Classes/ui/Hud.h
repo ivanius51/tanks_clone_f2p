@@ -2,6 +2,7 @@
 
 #include <string>
 
+#include "model/input/PromptIcons.h"
 #include "cocos2d.h"
 
 #include "model/input/InputTypes.h"
@@ -66,6 +67,7 @@ private:
 		LayoutWidget* Reload = nullptr;
 		cocos2d::Node* Keys = nullptr;
 		model::InputDevice ShownDevice = model::InputDevice::Keyboard;
+		model::PadFamily ShownFamily = model::PadFamily::Xbox;
 		int ShownHealthValue = -1;
 		int ShownMaxHealth = -1;
 		int ShownAmmoValue = -1;
@@ -118,6 +120,7 @@ private:
 	TArray<Slot> Slots;
 	bool bSlotsBuilt = false;
 	model::InputDevice SlotsDevice = model::InputDevice::Keyboard;
+	model::PadFamily SlotsFamily = model::PadFamily::Xbox;
 
 	std::string ShownHealth;
 	std::string ShownAmmo;

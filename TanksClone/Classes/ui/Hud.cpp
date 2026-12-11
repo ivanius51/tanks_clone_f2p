@@ -318,6 +318,7 @@ void Hud::BuildSecondKeys(Vehicle& InSecond)
 	Second.Keys = Node::create();
 	Second.Root->addChild(Second.Keys, 2);
 	Second.ShownDevice = GameContext::Get<InputManager>().GetLastDevice(SecondSlot);
+	Second.ShownFamily = GameContext::Get<InputManager>().GetPadFamily();
 
 	// The abilities of this player with the key of each on this player's own device: [icon][key] pairs, no words.
 	const InputManager& Input = GameContext::Get<InputManager>();
@@ -330,7 +331,7 @@ void Hud::BuildSecondKeys(Vehicle& InSecond)
 		auto Icon = CreateAbilityIcon(*CurrentAbility, GetSecondLook().KeyIconSize);
 		Icon->setPosition(X + 13.0f, Y);
 		Second.Keys->addChild(Icon);
-		if (auto Keycap = WidgetFactory::CreateKeycap(Input.GetButtonLabel(model::InputContext::Gameplay, Action, SecondSlot)))
+		if (auto Keycap = WidgetFactory::CreateKeycap(Input.GetButtonLabel(model::InputContext::Gameplay, Action, SecondSlot), Input.GetButtonIcon(model::InputContext::Gameplay, Action, SecondSlot)))
 		{
 			Keycap->setPosition(X + 30.0f + Keycap->getContentSize().width / 2, Y);
 			Second.Keys->addChild(Keycap);
@@ -352,7 +353,7 @@ void Hud::UpdateSecondPanel(Vehicle* const InSecond)
 		}
 		return;
 	}
-	if (!Second.Keys || GameContext::Get<InputManager>().GetLastDevice(SecondSlot) != Second.ShownDevice)
+	if (!Second.Keys || GameContext::Get<InputManager>().GetLastDevice(SecondSlot) != Second.ShownDevice || GameContext::Get<InputManager>().GetPadFamily() != Second.ShownFamily)
 	{
 		BuildSecondKeys(*InSecond);
 	}
@@ -571,7 +572,8 @@ void Hud::UpdatePanel(Vehicle* const InPlayer)
 void Hud::UpdateSlots(Vehicle* const InPlayer)
 {
 	const model::InputDevice Device = GameContext::Get<InputManager>().GetLastDevice();
-	if (bSlotsBuilt && Device != SlotsDevice)
+	const model::PadFamily Family = GameContext::Get<InputManager>().GetPadFamily();
+	if (bSlotsBuilt && (Device != SlotsDevice || Family != SlotsFamily))
 	{
 		SlotsRoot->removeAllChildren();
 		Slots.Clear();
@@ -580,6 +582,7 @@ void Hud::UpdateSlots(Vehicle* const InPlayer)
 	if (InPlayer && !bSlotsBuilt)
 	{
 		SlotsDevice = Device;
+		SlotsFamily = Family;
 		BuildSlots(*InPlayer);
 	}
 
