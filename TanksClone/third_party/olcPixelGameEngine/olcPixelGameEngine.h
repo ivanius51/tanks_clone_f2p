@@ -4932,7 +4932,8 @@ namespace olc
 		{
 			nLastFPS = nFrameCount;
 			fFrameTimer -= 1.0f;
-			std::string sTitle = "OneLoneCoder.com - Pixel Game Engine - " + sAppName + " - FPS: " + std::to_string(nFrameCount);
+			// TanksClone patch: the title is the application name only (it had the engine's name and the frame rate).
+			std::string sTitle = sAppName;
 			platform->SetWindowTitle(sTitle);
 			nFrameCount = 0;
 		}

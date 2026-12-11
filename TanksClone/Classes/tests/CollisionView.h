@@ -49,10 +49,24 @@ struct CollisionFrame
 	std::vector<CollisionShape> Shapes;
 };
 
+/** The keys the window reports: the arrows and WASD for driving, space for the shot. */
+enum class CollisionKey
+{
+	Up,
+	Down,
+	Left,
+	Right,
+	W,
+	A,
+	S,
+	D,
+	Space
+};
+
 /**
  * A window (olcPixelGameEngine, kept in its own source file) that draws the collision boxes of a running level, circles for
  * shells and tanks, the picture's size as a dark outline and a cross on each position. Calls Next with the real seconds since
  * the last screen, on the window's thread, until it returns false or the window is closed.
  */
-void ShowCollisions(int InWidth, int InHeight, const std::function<bool(float InSeconds, CollisionFrame& OutFrame)>& InNext);
+void ShowCollisions(int InWidth, int InHeight, const std::function<bool(float InSeconds, CollisionFrame& OutFrame)>& InNext, const std::function<void(CollisionKey, bool bPressed)>& InOnKey = nullptr);
 } // namespace game::tests

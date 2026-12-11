@@ -22,6 +22,7 @@
 #include "game/objects/Wall.h"
 #include "game/ResourceManifest.h"
 #include "game/components/Buff.h"
+#include "game/headless/ManualInput.h"
 #include "game/headless/NullView.h"
 #include "game/level/EnemyCatalog.h"
 #include "game/level/LevelLoader.h"
@@ -198,6 +199,20 @@ namespace
 		}
 		float Owed = 0.0f;
 		float Seconds = 0.0f;
+		// Without the bot the keys of the window drive the player, through the same bindings as the game's keyboard.
+		headless::ManualInputSource Keys;
+		model::InputContextStack::ContextId Context = 0;
+		if (!bInBot)
+		{
+			GameContext::Get().SetInputSource(&Keys);
+			GameContext::Get<InputManager>().AttachSource();
+			Context = GameContext::Get<InputManager>().PushContext(model::InputContext::Gameplay);
+		}
+		const auto OnKey = [&Keys](const CollisionKey InKey, const bool bInPressed)
+		{
+			static const model::Key Mapped[] = { model::Key::Up, model::Key::Down, model::Key::Left, model::Key::Right, model::Key::W, model::Key::A, model::Key::S, model::Key::D, model::Key::Space };
+			Keys.Send(Mapped[static_cast<int>(InKey)], bInPressed);
+		};
 		ShowCollisions(1000, 800, [&](const float InReal, CollisionFrame& OutFrame)
 			{
 				Owed += InReal * InSpeed;
@@ -271,7 +286,14 @@ namespace
 							Shape.bTurning = Tank->IsTurning();
 						}
 						OutFrame.Shapes.push_back(Shape); });
-				return true; });
+				return true; },
+			bInBot ? std::function<void(CollisionKey, bool)>() : std::function<void(CollisionKey, bool)>(OnKey));
+		if (!bInBot)
+		{
+			GameContext::Get<InputManager>().RemoveContext(Context);
+			GameContext::Get().SetInputSource(nullptr);
+			GameContext::Get<InputManager>().AttachSource();
+		}
 		DestroyAllObjects();
 		return 0;
 	}

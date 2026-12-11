@@ -11,6 +11,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <utility>
 #include <cstdint>
 #include <cstdio>
 #include <vector>
@@ -22,7 +23,7 @@ namespace
 class CollisionApp : public olc::PixelGameEngine
 {
 public:
-	explicit CollisionApp(const std::function<bool(float, CollisionFrame&)>& InNext) : Next(InNext)
+	CollisionApp(const std::function<bool(float, CollisionFrame&)>& InNext, const std::function<void(CollisionKey, bool)>& InOnKey) : Next(InNext), OnKey(InOnKey)
 	{
 		sAppName = "TanksClone - collision view";
 	}
@@ -31,14 +32,26 @@ public:
 
 	bool OnUserUpdate(const float InSeconds) override
 	{
+		if (OnKey)
+		{
+			const std::pair<olc::Key, CollisionKey> Keys[] = { { olc::Key::UP, CollisionKey::Up }, { olc::Key::DOWN, CollisionKey::Down }, { olc::Key::LEFT, CollisionKey::Left }, { olc::Key::RIGHT, CollisionKey::Right },
+				{ olc::Key::W, CollisionKey::W }, { olc::Key::A, CollisionKey::A }, { olc::Key::S, CollisionKey::S }, { olc::Key::D, CollisionKey::D }, { olc::Key::SPACE, CollisionKey::Space } };
+			for (const auto& [Pressed, Mapped] : Keys)
+			{
+				const olc::HWButton State = GetKey(Pressed);
+				if (State.bPressed)
+				{
+					OnKey(Mapped, true);
+				}
+				if (State.bReleased)
+				{
+					OnKey(Mapped, false);
+				}
+			}
+		}
 		if (GetKey(olc::Key::ESCAPE).bPressed || !Next(std::min(InSeconds, 0.1f), Frame))
 		{
 			return false;
-		}
-		// The engine writes its own name and the frame rate into the title once a second; this is the title.
-		if (const HWND Window = FindWindowA("OLC_PIXEL_GAME_ENGINE", nullptr))
-		{
-			SetWindowTextA(Window, "TanksClone - collision view");
 		}
 		Clear(olc::Pixel(24, 24, 28));
 		const float Scale = std::min(static_cast<float>(ScreenWidth()) / Frame.FieldWidth, static_cast<float>(ScreenHeight()) / Frame.FieldHeight);
@@ -168,14 +181,15 @@ private:
 	}
 
 	std::function<bool(float, CollisionFrame&)> Next;
+	std::function<void(CollisionKey, bool)> OnKey;
 	CollisionFrame Frame;
 	int Counter = 0;
 };
 } // namespace
 
-void ShowCollisions(const int InWidth, const int InHeight, const std::function<bool(float, CollisionFrame&)>& InNext)
+void ShowCollisions(const int InWidth, const int InHeight, const std::function<bool(float, CollisionFrame&)>& InNext, const std::function<void(CollisionKey, bool)>& InOnKey)
 {
-	CollisionApp App(InNext);
+	CollisionApp App(InNext, InOnKey);
 	if (App.Construct(InWidth, InHeight, 1, 1))
 	{
 		App.Start();

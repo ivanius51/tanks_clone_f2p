@@ -33,6 +33,11 @@ InputManager::InputManager()
 {
 	Contexts.SetSink([this](const model::InputEvent& InEvent)
 		{ Dispatch(InEvent); });
+	AttachSource();
+}
+
+void InputManager::AttachSource()
+{
 	GameContext::Get().GetInputSource().SetButtonHandler([this](const model::ButtonEvent& InEvent)
 		{
 		if (InEvent.bPressed)
