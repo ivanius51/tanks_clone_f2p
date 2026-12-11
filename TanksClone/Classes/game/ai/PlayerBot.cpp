@@ -694,8 +694,8 @@ void PlayerBot::RecordThought(const Vehicle& InPlayer, const model::Vec2f* const
 const TArray<model::GridCell>& PlayerBot::FollowedPath(const Vehicle& InPlayer, const model::Vec2f& InTarget)
 {
 	// A fresh path every think flips between two routes of about the same cost as the tank moves; keep the one being followed while it still leads to the target.
-	const model::GridCell Here{ static_cast<int>(std::floor(InPlayer.GetPosition().X / TileSize)), static_cast<int>(std::floor(InPlayer.GetPosition().Y / TileSize)) };
-	const model::GridCell Goal{ static_cast<int>(std::floor(InTarget.X / TileSize)), static_cast<int>(std::floor(InTarget.Y / TileSize)) };
+	const model::GridCell Here = AiQueries::CellAt(InPlayer, InPlayer.GetPosition());
+	const model::GridCell Goal = AiQueries::CellAt(InPlayer, InTarget);
 	bool bKept = false;
 	if (!Followed.IsEmpty() && Clock - FollowedSince < MaxFollowSeconds)
 	{

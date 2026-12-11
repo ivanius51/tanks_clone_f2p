@@ -41,8 +41,11 @@ Wall* AiQueries::FindSolidAhead(const Vehicle& InOwner, const float InRange, flo
 	{
 		return nullptr;
 	}
-	const model::Vec2f From = InOwner.GetPosition();
-	const model::Vec2f Direction = InOwner.GetDirection();
+	return FindSolidFrom(InOwner.GetPosition(), InOwner.GetDirection(), OutDistance);
+}
+
+Wall* AiQueries::FindSolidFrom(const model::Vec2f& From, const model::Vec2f& Direction, float& OutDistance)
+{
 	const float Half = TileSize * 0.12f;
 	Wall* Nearest = nullptr;
 	GameContext::Get<ObjectsFactory>().ForEachObject<Wall>([&](Wall& InWall)
@@ -147,9 +150,15 @@ GameObjectState* AiQueries::FindBreakableAhead(const Vehicle& InOwner, const flo
 
 namespace
 {
-	model::GridCell CellOf(const model::Vec2f& InPoint)
+	// Cells count from the playfield's corner, so a playfield that does not start at the world origin still lines up.
+	model::GridCell CellOf(const model::Vec2f& InPoint, const model::Vec2f& InOrigin)
 	{
-		return model::GridCell{ static_cast<int>(std::floor(InPoint.X / TileSize)), static_cast<int>(std::floor(InPoint.Y / TileSize)) };
+		return model::GridCell{ static_cast<int>(std::floor((InPoint.X - InOrigin.X) / TileSize)), static_cast<int>(std::floor((InPoint.Y - InOrigin.Y) / TileSize)) };
+	}
+
+	model::Vec2f CentreOf(const model::GridCell& InCell, const model::Vec2f& InOrigin)
+	{
+		return model::Vec2f(InOrigin.X + (InCell.X + 0.5f) * TileSize, InOrigin.Y + (InCell.Y + 0.5f) * TileSize);
 	}
 
 	// The wall's solid cells that stand inside a grid cell, away from its edges (touching an edge is not blocking).
@@ -159,22 +168,28 @@ namespace
 	constexpr float PathCentredTolerance = 2.5f;
 }
 
+model::GridCell AiQueries::CellAt(const Vehicle& InOwner, const model::Vec2f& InPoint)
+{
+	return CellOf(InPoint, InOwner.GetBounds().Origin);
+}
+
 model::GridPath AiQueries::BuildPathGrid(const Vehicle& InOwner)
 {
 	const model::RectF Bounds = InOwner.GetBounds();
+	const model::Vec2f Origin = Bounds.Origin;
 	model::GridPath Grid(static_cast<int>(Bounds.Size.X / TileSize), static_cast<int>(Bounds.Size.Y / TileSize));
 	// Water and other floors the tank cannot enter stop it as hard as a wall, so the path must not cross them.
 	for (int Y = 0; Y < Grid.GetHeight(); ++Y)
 	{
 		for (int X = 0; X < Grid.GetWidth(); ++X)
 		{
-			if (InOwner.CannotCrossGroundAt(model::Vec2f((X + 0.5f) * TileSize, (Y + 0.5f) * TileSize)))
+			if (InOwner.CannotCrossGroundAt(CentreOf(model::GridCell{ X, Y }, Bounds.Origin)))
 			{
 				Grid.Set(model::GridCell{ X, Y }, model::CellPass::Blocked);
 			}
 		}
 	}
-	GameContext::Get<ObjectsFactory>().ForEachObject<Wall>([&Grid](Wall& InObject)
+	GameContext::Get<ObjectsFactory>().ForEachObject<Wall>([&Grid, &Origin](Wall& InObject)
 		{
 		if (!InObject.IsInWorld() || InObject.IsDestroying() || InObject.IsPassable())
 		{
@@ -182,14 +197,14 @@ model::GridPath AiQueries::BuildPathGrid(const Vehicle& InOwner)
 		}
 		const model::CellPass Pass = InObject.IsDestroyable() ? model::CellPass::Breakable : model::CellPass::Blocked;
 		const model::RectF Box = InObject.GetCollisionRect();
-		const model::GridCell Low = CellOf(Box.Origin);
-		const model::GridCell High = CellOf(Box.Origin + Box.Size);
+		const model::GridCell Low = CellOf(Box.Origin, Origin);
+		const model::GridCell High = CellOf(Box.Origin + Box.Size, Origin);
 		for (int Y = Low.Y; Y <= High.Y; ++Y)
 		{
 			for (int X = Low.X; X <= High.X; ++X)
 			{
 				const model::GridCell Cell{ X, Y };
-				const model::RectF Inner(X * TileSize + CellInset, Y * TileSize + CellInset, TileSize - CellInset * 2.0f, TileSize - CellInset * 2.0f);
+				const model::RectF Inner(Origin.X + X * TileSize + CellInset, Origin.Y + Y * TileSize + CellInset, TileSize - CellInset * 2.0f, TileSize - CellInset * 2.0f);
 				if (Grid.Contains(Cell) && InObject.Blocks(Inner) && Grid.Get(Cell) != model::CellPass::Blocked)
 				{
 					Grid.Set(Cell, Pass);
@@ -205,12 +220,45 @@ TArray<model::GridCell> AiQueries::FindPath(const Vehicle& InOwner, const model:
 	{
 		return {};
 	}
-	return BuildPathGrid(InOwner).Find(CellOf(InOwner.GetPosition()), CellOf(InTarget), InBreakCost);
+	const model::Vec2f Origin = InOwner.GetBounds().Origin;
+	return BuildPathGrid(InOwner).Find(CellOf(InOwner.GetPosition(), Origin), CellOf(InTarget, Origin), InBreakCost);
 }
 
 ECommandType AiQueries::MoveAlongPath(const Vehicle& InOwner, const model::Vec2f& InTarget, const int InBreakCost, const bool bInCentre, const ECommandType InPrevious)
 {
 	return StepAlongPath(InOwner, FindPath(InOwner, InTarget, InBreakCost), bInCentre, InPrevious);
+}
+
+float AiQueries::ClearingLane(const Vehicle& InOwner, const model::Vec2f& InStep)
+{
+	// The tank is a circle as wide as its hull, a shot cuts a strip of a quarter tile: once the centre shot has cut its channel, the lanes beside it clear what is left of the gap.
+	constexpr float LaneWidth = TileSize * 0.25f;
+	const model::RectF Hull = InOwner.GetCollisionRect();
+	const int Lanes = static_cast<int>(std::min(Hull.Size.X, Hull.Size.Y) * 0.5f / LaneWidth);
+	const model::Vec2f Centre = CentreOf(CellAt(InOwner, InOwner.GetPosition()), InOwner.GetBounds().Origin);
+	const model::Vec2f Side(-InStep.Y, InStep.X);
+	const auto CutsAt = [&](const int InLane)
+	{
+		float Distance = TileSize * 1.25f;
+		const Wall* const Solid = FindSolidFrom(Centre + Side * (InLane * LaneWidth), InStep, Distance);
+		return Solid && Solid->IsDestroyable();
+	};
+	if (CutsAt(0))
+	{
+		return 0.0f;
+	}
+	for (int Lane = 1; Lane <= Lanes; ++Lane)
+	{
+		if (CutsAt(-Lane))
+		{
+			return -Lane * LaneWidth;
+		}
+		if (CutsAt(Lane))
+		{
+			return Lane * LaneWidth;
+		}
+	}
+	return 0.0f;
 }
 
 ECommandType AiQueries::StepAlongPath(const Vehicle& InOwner, const TArray<model::GridCell>& Path, const bool bInCentre, const ECommandType InPrevious)
@@ -219,11 +267,13 @@ ECommandType AiQueries::StepAlongPath(const Vehicle& InOwner, const TArray<model
 	{
 		return ECommandType::Undefined;
 	}
-	const model::GridCell From = CellOf(InOwner.GetPosition());
+	const model::GridCell From = CellAt(InOwner, InOwner.GetPosition());
 	const model::Vec2f Step(static_cast<float>(Path.Front().X - From.X), static_cast<float>(Path.Front().Y - From.Y));
 	// The path is cells, the tank is a body: centre it in its cell across the step first, or its side catches the corner of the next cell's wall.
-	const model::Vec2f Centre((From.X + 0.5f) * TileSize, (From.Y + 0.5f) * TileSize);
-	const model::Vec2f Off = InOwner.GetPosition() - Centre;
+	const model::Vec2f Centre = CentreOf(From, InOwner.GetBounds().Origin);
+	// A breakable wall in the step is cut in lanes the width of the hull, then the tank centres again and drives through.
+	const float Lane = bInCentre ? ClearingLane(InOwner, Step) : 0.0f;
+	const model::Vec2f Off = InOwner.GetPosition() - Centre - model::Vec2f(-Step.Y, Step.X) * Lane;
 	// Once centring, go on until close; starting it needs a larger miss. Otherwise the tank flips between centring and stepping.
 	const bool bStepsSideways = std::fabs(Step.X) > std::fabs(Step.Y);
 	const bool bCentring = bStepsSideways ? (InPrevious == ECommandType::MoveForward || InPrevious == ECommandType::MoveBack)
