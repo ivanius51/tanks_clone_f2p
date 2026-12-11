@@ -13,6 +13,7 @@
 #include "game/objects/Wall.h"
 #include "model/base/Log.h"
 #include "model/base/Random.h"
+#include "model/base/Scheduler.h"
 #include "model/base/SimulationClock.h"
 #include "model/replay/Replay.h"
 #include "viewmodel/GameObjectState.h"
@@ -26,6 +27,22 @@ namespace game
 LevelRunner::LevelRunner()
 	: Sim(Spawner, Script, Outcome)
 {
+}
+
+void LevelRunner::StartRecording()
+{
+	model::ReplayPreconditions Before;
+	Before.Level = "-1";
+	Before.LevelIndex = -1;
+	Before.Build = __DATE__ " " __TIME__;
+	ReplayRequest Request;
+	Request.bRecord = true;
+	Replay = ReplaySession::Create(std::move(Request), std::move(Before), std::filesystem::path());
+	if (Replay)
+	{
+		// The same seed and preconditions: cooldowns, spawns and enemy choices repeat.
+		model::GameRandom().SetSeed(Replay->GetSeed());
+	}
 }
 
 bool LevelRunner::Start(const LevelData& InLevel, const std::string& InTileset, const ports::FViewLayer InWorld, const bool bInWithBot)
@@ -57,6 +74,11 @@ bool LevelRunner::Start(const LevelData& InLevel, const std::string& InTileset, 
 	if (!Player)
 	{
 		return false;
+	}
+	if (Replay)
+	{
+		Player->SetControlListener([this](const ECommandType InCommand)
+			{ Replay->Record(InCommand); });
 	}
 	Player->SetOnKilledCallback([this](GameObjectState&)
 		{
@@ -96,7 +118,15 @@ void LevelRunner::Step(const float InRawDelta)
 	// What the engine's clock driver does before the scene's frame: loads, then the clock, scheduler and timers, then the queued commands.
 	headless::NullObjectVisual::RunPendingDetaches();
 	GameContext::Get<ResourceManager>().Pump();
+	if (Replay)
+	{
+		Replay->RecordFrame(static_cast<std::uint32_t>(std::lround(InDelta * 1000000.0f)));
+	}
 	GameContext::Get().Tick(InDelta * 1000.0f);
+	if (Replay)
+	{
+		Replay->RecordDueEvents(GameContext::Get<model::Scheduler>().GetLastRunCount());
+	}
 	GameContext::Get<CommandsManager>().ForceSend();
 	Sim.BeginFrame();
 	const float WorldDelta = InDelta * Sim.GetWorldScale();
@@ -118,6 +148,10 @@ void LevelRunner::Step(const float InRawDelta)
 		Finish(true);
 	}
 	Director.Update(WorldDelta);
+	if (Replay && Replay->IsCheckStep() && !Outcome.IsFinished())
+	{
+		Replay->Check(ComputeStateHash());
+	}
 	// The end of the frame: what the log kept back goes out.
 	model::Log::Flush();
 }
@@ -134,7 +168,10 @@ float LevelRunner::RunUntilFinished(const float InFrame, const float InLimit)
 
 void LevelRunner::Finish(const bool bInWon)
 {
-	Outcome.Finish(bInWon);
+	if (Outcome.Finish(bInWon) && Replay)
+	{
+		Replay->Finish();
+	}
 }
 } // namespace game
 
@@ -215,6 +252,11 @@ std::uint64_t LevelRunner::ComputeStateHash()
 	{
 		GameContext::Get<ObjectsFactory>().ForEachObject(Type, [&Hash](const FGameObjectHandle& InObject)
 			{
+				// Being removed: a view that has no engine to take the node off leaves a frame earlier or later, which is no part of the game.
+				if (InObject->IsDestroying())
+				{
+					return;
+				}
 				Hash.AddFloat(InObject->GetPosition().X);
 				Hash.AddFloat(InObject->GetPosition().Y);
 				Hash.Add(static_cast<std::uint64_t>(InObject->GetHealth())); });

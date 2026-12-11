@@ -308,6 +308,59 @@ void AddReplayLevelTests(TestSuite& InSuite)
 		InContext.Expect(FirstDifferent < 0, "level " + std::to_string(LevelNumber + 1) + " first parts at frame " + std::to_string(FirstDifferent) + " (second " + std::to_string(FirstSecond) + ")" + " (" + Why + ")" + Detail + Table);
 		} });
 
+	InSuite.Add("LevelRunner recording: a run with no engine plays back in the real scene without a difference", [](TestContext& InContext)
+		{
+		LevelData Level;
+		InContext.Expect(LevelLoader::Load(LevelLoader::BuiltinId(0), Level), "loads");
+		model::Replay Recording;
+		std::uint64_t EndHash = 0;
+		headless::NullViewFactory NullViews(TileSize);
+		GameContext::Get<ObjectsFactory>().SetViewFactory(NullViews);
+		{
+			LevelRunner Runner;
+			Runner.StartRecording();
+			const ResourceManifest Manifest;
+			const bool bStarted = Runner.Start(Level, Manifest.GetTilesetName(Level.Tileset), NullViews.GetLayer(), true);
+			InContext.Expect(bStarted, "starts");
+			for (std::uint32_t Frame = 0; bStarted && Frame < Steps; ++Frame)
+			{
+				Runner.Step(1.0f / 60.0f);
+			}
+			EndHash = LevelRunner::ComputeStateHash();
+			if (const model::Replay* const Made = Runner.GetRecording())
+			{
+				Recording = *Made;
+			}
+			TArray<FGameObjectHandle> Left;
+			GameContext::Get<ObjectsFactory>().FindObjectIf([&Left](const FGameObjectHandle& InObject)
+				{
+					Left.PushBack(InObject);
+					return false; });
+			for (FGameObjectHandle& Object : Left)
+			{
+				if (Object)
+				{
+					Object->Destroy();
+				}
+			}
+			headless::NullObjectVisual::FlushPendingDetaches();
+		}
+		GameContext::Get<ObjectsFactory>().ClearPool();
+		GameContext::Get<ObjectsFactory>().SetViewFactory(GameContext::Get<view::cocos::CocosViewFactory>());
+		InContext.Expect(!Recording.Frames.IsEmpty(), "frames were recorded");
+
+		const bool bWasHeadless = view::cocos::AreVisualsHeadless();
+		view::cocos::SetHeadlessVisuals(true);
+		ReplayRequest Playback;
+		Playback.Playback.Set(Recording);
+		ReplaySession::SetRequest(Playback);
+		const RunResult Played = RunLevel(Level, false, 1.0f / 60.0f);
+		ReplaySession::SetRequest(ReplayRequest());
+		view::cocos::SetHeadlessVisuals(bWasHeadless);
+		InContext.Expect(Played.bRan, "the scene plays it");
+		InContext.ExpectEqual(Played.Mismatch, 0u, "no step differs");
+		InContext.Expect(Played.Hash == EndHash, "the same final state as the run that made it"); });
+
 	InSuite.Add("LevelRunner: a level runs to its end with no window, no atlases and a bot, on views that draw nothing", [](TestContext& InContext)
 		{
 		LevelData Level;

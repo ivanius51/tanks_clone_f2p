@@ -9,6 +9,7 @@
 #include "game/level/LevelBuilder.h"
 #include "game/level/LevelLoader.h"
 #include "game/level/LevelSimulation.h"
+#include "game/replay/ReplaySession.h"
 #include "game/objects/GameObjectFwd.h"
 #include "model/combat/LevelOutcome.h"
 #include "ports/IViewFactory.h"
@@ -25,6 +26,14 @@ class LevelRunner
 {
 public:
 	LevelRunner();
+
+	/**
+	 * Records the run (call before Start): the seed, every frame's length and the player's commands, as the scene does, so the
+	 * file plays back in the real game. A test-run recording: the level is not stored, the player gives it again.
+	 */
+	void StartRecording();
+	/** The recording so far, or null when the run is not recorded. */
+	const model::Replay* GetRecording() const { return Replay ? &Replay->GetRecording() : nullptr; }
 
 	/** Builds the whole level and starts it; false when the level does not build. */
 	bool Start(const LevelData& InLevel, const std::string& InTileset, ports::FViewLayer InWorld, bool bInWithBot);
@@ -67,6 +76,7 @@ private:
 	BattleDirector Director;
 	TUniquePtr<LevelBuilder> Builder;
 	TUniquePtr<PlayerBot> Bot;
+	TUniquePtr<ReplaySession> Replay;
 	ports::FViewLayer World;
 	Vehicle* Player = nullptr;
 	float Elapsed = 0.0f;
