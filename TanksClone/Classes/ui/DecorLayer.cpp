@@ -389,16 +389,16 @@ void DecorLayer::BuildLive(const LiveShadow& InShadow) const
 	cocos2d::Node* const Ground2D = cocos2d::Node::create();
 	Ground2D->setScaleY(InShadow.Squash);
 	InShadow.Holder->addChild(Ground2D);
-	const auto Copy = [&](cocos2d::Node* const InParent, const cocos2d::Vec2& InAnchor, const cocos2d::Vec2& InPosition, const float InOpacity, const float InGrow = 1.0f)
+	const auto Copy = [&](cocos2d::Node* const InParent, const cocos2d::Vec2& InAnchor, const cocos2d::Vec2& InPosition, const float InOpacity, const float InGrow = 1.0f, const cocos2d::Color3B* const InColor = nullptr, const int InZ = 0)
 	{
 		if (cocos2d::Sprite* const Silhouette = cocos2d::Sprite::createWithSpriteFrameName(InShadow.SoftFrame))
 		{
-			Silhouette->setColor(InShadow.Color);
+			Silhouette->setColor(InColor ? *InColor : InShadow.Color);
 			Silhouette->setOpacity(static_cast<GLubyte>(std::clamp(255.0f * InOpacity * InShadow.Strength, 0.0f, 255.0f)));
 			Silhouette->setAnchorPoint(InAnchor);
 			Silhouette->setScale(InShadow.Scale * InGrow); // a grown copy spreads its edge: softer
 			Silhouette->setPosition(InPosition);
-			InParent->addChild(Silhouette);
+			InParent->addChild(Silhouette, InZ);
 		}
 	};
 	// the anchor of the soft frame that lands on a point of the picture (shares, y from the bottom)
@@ -473,22 +473,39 @@ void DecorLayer::BuildLive(const LiveShadow& InShadow) const
 	}
 	if (Shape.Kind != model::DecorShadowKind::Lying)
 	{
-		// the object sits a little in the ground, like in a shallow pit: a dark crescent around the foot on the sun side, open toward the shadow
+		// the object sits a little in the ground, like in a shallow pit: the wall on the sun side is in shade, the far wall catches the light
 		const bool bStone = Shape.Kind == model::DecorShadowKind::Stone;
-		const float Opaque = Shape.Width * Width;
-		const cocos2d::Vec2 At((Shape.X - 0.5f) * Width, Shape.Foot * Height + Opaque * (bStone ? 0.16f : 0.05f)); // a stone's base reaches higher up its picture
-		const float Size = bStone ? 1.15f : 0.95f;																   // a plant's rim stays close to its foot
-		if (cocos2d::Sprite* const Rim = cocos2d::Sprite::createWithTexture(GetPitRim()))
+		const cocos2d::Color3B Dark(InShadow.Color.r / 2, InShadow.Color.g / 2, InShadow.Color.b / 2);
+		const cocos2d::Color3B Lit(255, 246, 225);
+		const cocos2d::Vec2 Along(Dir.x, -Dir.y);
+		if (bStone)
 		{
+			// a stone's pit follows its own outline: its silhouette, a little bigger, peeks out dark on the sun side and lit on the far side
+			const float Edge = std::max(1.5f, 0.05f * Shape.Width * Width);
+			Copy(Ground2D, SoftAnchor(0.5f, 0.0f), Along * Edge, 0.45f, 1.05f, &Lit, -2);
+			Copy(Ground2D, SoftAnchor(0.5f, 0.0f), Along * -Edge, 0.8f, 1.06f, &Dark, -1);
+		}
+		else
+		{
+			const float Opaque = Shape.Width * Width;
+			const cocos2d::Vec2 At((Shape.X - 0.5f) * Width, Shape.Foot * Height + Opaque * 0.05f);
+			const float Turn = -CC_RADIANS_TO_DEGREES(std::atan2(-Dir.y, Dir.x));
 			cocos2d::Node* const Flat = cocos2d::Node::create();
 			Flat->setPosition(At);
 			Flat->setScaleY(0.35f);
-			Ground2D->addChild(Flat);
-			Rim->setColor(cocos2d::Color3B(InShadow.Color.r / 2, InShadow.Color.g / 2, InShadow.Color.b / 2));
-			Rim->setOpacity(bStone ? 170 : 110);
-			Rim->setScale(Opaque * Size / Rim->getContentSize().width);
-			Rim->setRotation(-CC_RADIANS_TO_DEGREES(std::atan2(-Dir.y, Dir.x)));
-			Flat->addChild(Rim);
+			Ground2D->addChild(Flat, -1);
+			// the dark crescent opens toward the shadow; the lit one, the same ring turned round, opens toward the sun
+			for (const auto& [Color, Opacity, Rotation] : { std::tuple{ Dark, 110, Turn }, std::tuple{ Lit, 90, Turn + 180.0f } })
+			{
+				if (cocos2d::Sprite* const Rim = cocos2d::Sprite::createWithTexture(GetPitRim()))
+				{
+					Rim->setColor(Color);
+					Rim->setOpacity(static_cast<GLubyte>(Opacity));
+					Rim->setScale(Opaque * 0.95f / Rim->getContentSize().width);
+					Rim->setRotation(Rotation);
+					Flat->addChild(Rim);
+				}
+			}
 		}
 	}
 }
