@@ -5,6 +5,7 @@
 
 #include "core/ConfigReader.h"
 #include "game/control/CommandsManager.h"
+#include "model/player/PlayerSlots.h"
 #include "game/components/Buff.h"
 #include "game/level/EnemyCatalog.h"
 #include "game/control/PlayerInputController.h"
@@ -69,6 +70,29 @@ GameContext& GameContext::Get()
 Vehicle* GameContext::GetPlayer()
 {
 	return GameContext::Get<ObjectsFactory>().FindObject<Vehicle>(PlayerName.View()).Get();
+}
+
+Vehicle* GameContext::GetPlayer(const std::size_t InSlot)
+{
+	if (InSlot == 0)
+	{
+		return GetPlayer();
+	}
+	const std::string_view Name = model::PlayerNameFor(InSlot);
+	return Name.empty() ? nullptr : GameContext::Get<ObjectsFactory>().FindObject<Vehicle>(Name).Get();
+}
+
+TArray<Vehicle*> GameContext::GetPlayers()
+{
+	TArray<Vehicle*> Players;
+	for (std::size_t Slot = 0; Slot < model::MaxPlayerSlots; ++Slot)
+	{
+		if (Vehicle* const Tank = GetPlayer(Slot))
+		{
+			Players.PushBack(Tank);
+		}
+	}
+	return Players;
 }
 
 void GameContext::Tick(const float InDeltaMs, const std::chrono::microseconds InBudget)
