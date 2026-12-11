@@ -57,6 +57,9 @@ def run_levels(levels):
         wait_gpu_idle()  # only the window runner uses the GPU; the engine-free runner has no timing to protect
     out = subprocess.run([sys.executable, str(ROOT / "tools/tune_run.py"), "--levels", ",".join(levels), "--max-time", "400", "--lab", LAB_NAME], capture_output=True, text=True, cwd=ROOT).stdout
     data = json.loads(out)
+    if data.get("merged"):
+        # Every level over several seeds: wins/seeds, the means, and the files of the worst seed.
+        return data["merged"]
     return {r["level"]: r for r in data["runs"]}
 
 
@@ -66,7 +69,7 @@ def score(run):
         lost = run.get("outcome") == "LOST"
         return (1 if lost else 0, run.get("player_damage", 0), -run.get("kills", 0), -run.get("game_seconds", 0) if lost else 0)
     won = run.get("outcome") == "WON"
-    return (1 if won else 0, run.get("kills", 0), -run.get("game_seconds", 0) if won else 0)
+    return (run.get("wins", 1 if won else 0), run.get("kills", 0), -run.get("game_seconds", 0) if won else 0)
 
 
 def score_set(results):
@@ -74,8 +77,9 @@ def score_set(results):
     if ENEMY:
         lost = [r for r in results.values() if r.get("outcome") == "LOST"]
         return (len(lost), sum(r.get("player_damage", 0) for r in results.values()), -sum(r.get("kills", 0) for r in results.values() if r.get("outcome") != "LOST"), -sum(r.get("game_seconds", 0) for r in lost))
-    won = [r for r in results.values() if r.get("outcome") == "WON"]
-    return (len(won), sum(r.get("kills", 0) for r in results.values() if r.get("outcome") != "WON"), -sum(r.get("game_seconds", 0) for r in won))
+    # Wins are counted per game (level x seed), so a change that wins 5 of 12 seeds beats one that wins 4.
+    wins = sum(r.get("wins", 1 if r.get("outcome") == "WON" else 0) for r in results.values())
+    return (wins, round(sum(r.get("kills", 0) for r in results.values())), -round(sum(r.get("game_seconds", 0) for r in results.values() if r.get("outcome") == "WON")))
 
 
 def worst(results):
@@ -91,6 +95,8 @@ def worst(results):
 
 def brief(run):
     text = f'{run.get("outcome")} {run.get("kills")}/{run.get("total")} in {run.get("game_seconds")} s'
+    if "wins" in run:
+        text = f'{run.get("wins")}/{run.get("seeds")} seeds won, kills {run.get("kills")}/{run.get("total")}, {run.get("game_seconds")} s'
     if ENEMY:
         text += f', player took {run.get("player_damage", 0)} damage in {run.get("player_hits", 0)} hits'
     return text

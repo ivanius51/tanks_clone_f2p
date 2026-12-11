@@ -17,6 +17,9 @@ SOURCE_GAME = ROOT / "build/cmake-clang-test/bin/TanksClone"
 SOURCE_AI = ROOT / "Resources/configs/ai"
 
 
+DEFAULT_SEEDS = [1000 + 7919 * i for i in range(16)]
+
+
 class Lab:
     def __init__(self, name):
         self.root = LABS / name if name else ROOT
@@ -36,6 +39,9 @@ class Lab:
         self.objective = config.get("objective", "player")
         self.compose_preset = config.get("compose_preset", "")
         self.player_ai = self.root / "player_ai"
+        # The seeds every level is played with (a level is won or lost differently per seed): seeds.json of the lab, else the default list.
+        seeds_file = self.root / "seeds.json"
+        self.seeds = json.loads(seeds_file.read_text(encoding="utf-8-sig"))["seeds"] if name and seeds_file.exists() else DEFAULT_SEEDS
         # "igpu" runs the game on the integrated GPU (keeps the RTX free for the local model), "rtx" on the discrete one, "" leaves Windows to choose.
         self.gpu = os.environ.get("TUNE_GPU") or config.get("gpu", "")
 
@@ -90,6 +96,14 @@ def merge(name):
     print("tables of", name, "copied into Resources")
 
 
+def reseed(name, count=16):
+    """New random seeds for the lab (swap them now and then, so the tables do not learn 16 particular games). Old results do not compare with the new ones."""
+    import random
+    seeds = random.sample(range(1000, 10 ** 6), int(count))
+    (Lab(name).root / "seeds.json").write_text(json.dumps({"seeds": seeds}), encoding="utf-8")
+    print("seeds of", name, ":", seeds)
+
+
 def refresh(name):
     """Brings the lab's game copy up to the current build (exe, data, engine files) and keeps its own tables, traces and history."""
     lab = Lab(name)
@@ -106,4 +120,4 @@ def refresh(name):
 
 
 if __name__ == "__main__":
-    {"create": create, "merge": merge, "create_enemy": create_enemy, "refresh": refresh}[sys.argv[1]](*sys.argv[2:])
+    {"create": create, "merge": merge, "create_enemy": create_enemy, "refresh": refresh, "reseed": reseed}[sys.argv[1]](*sys.argv[2:])

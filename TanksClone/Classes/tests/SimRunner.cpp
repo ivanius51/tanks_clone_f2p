@@ -371,6 +371,8 @@ int RunSimulationNoWindow()
 	const std::string GdiSpeedText = ArgumentValue("--sim-gdi");
 	const float GdiSpeed = GdiSpeedText.empty() ? 1.0f : std::max(0.1f, static_cast<float>(std::atof(GdiSpeedText.c_str())));
 	const bool bBot = std::strstr(GetCommandLineA(), "--sim-nobot") == nullptr;
+	// --sim-debug: the bot writes its decision trace (bot_*.jsonl) and log (bot_*.log) for the tuner; off it is faster.
+	const bool bDebug = std::strstr(GetCommandLineA(), "--sim-debug") != nullptr;
 	const std::string SeedText = ArgumentValue("--sim-seed");
 	const std::uint64_t SeedBase = SeedText.empty() ? 1000 : static_cast<std::uint64_t>(std::atoll(SeedText.c_str()));
 	const int Count = LevelLoader::GetBuiltinCount();
@@ -416,6 +418,10 @@ int RunSimulationNoWindow()
 			if (bMaps)
 			{
 				Say(Runner.DescribeMap('\t'));
+			}
+			if (bDebug)
+			{
+				Runner.SetBotDebug(true);
 			}
 			// A line of status every simulated 10 seconds, so a long run shows it is alive.
 			while (!Runner.IsFinished() && Seconds < Limit)
