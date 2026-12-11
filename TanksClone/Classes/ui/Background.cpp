@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdlib>
 #include <new>
 #include <numeric>
 #include <random>
@@ -141,6 +142,161 @@ namespace
 		return T * T * (3.0f - 2.0f * T);
 	}
 
+
+	// ---- the same splat ground drawn by a fragment shader: no wait at the start of a level, sharp at any zoom ----
+	// The value noise uses a float hash (GLSL ES 2.0 has no integer wrap-around), so the patches differ from the CPU picture, the look is the same.
+	constexpr const char* SplatFragment = R"GLSL(
+#ifdef GL_ES
+precision highp float;
+#endif
+varying vec2 v_texCoord;
+varying vec4 v_fragmentColor;
+uniform sampler2D u_strip;
+uniform vec4 u_map;    // columns, rows, number of pictures, pixels per tile of the relief step
+uniform vec4 u_strip2; // strip width in pixels, picture size in pixels, tiles one picture covers, tiles of one patch
+uniform vec4 u_look;   // sharp, detail, bump
+uniform vec3 u_cover;  // share of the map that pictures 2, 3 and 4 take
+uniform vec3 u_seed;   // noise seeds of pictures 2, 3 and 4
+
+float hash(vec2 p, float seed)
+{
+	return fract(sin(dot(p, vec2(127.1, 311.7)) + seed * 17.13) * 43758.5453);
+}
+float noise(vec2 p, float seed)
+{
+	vec2 cell = floor(p);
+	vec2 f = p - cell;
+	f = f * f * (3.0 - 2.0 * f);
+	float top = mix(hash(cell, seed), hash(cell + vec2(1.0, 0.0), seed), f.x);
+	float bottom = mix(hash(cell + vec2(0.0, 1.0), seed), hash(cell + vec2(1.0, 1.0), seed), f.x);
+	return mix(top, bottom, f.y);
+}
+float field(vec2 p, float seed)
+{
+	return noise(p, seed) * 0.6 + noise(p * 2.1 + vec2(5.2, 1.3), seed + 1.0) * 0.28 + noise(p * 4.3 + vec2(9.1, 7.7), seed + 2.0) * 0.12;
+}
+vec3 texel(float index, vec2 p)
+{
+	p = mod(p, u_strip2.y);
+	return texture2D(u_strip, vec2((p.x + index * u_strip2.y + 0.5) / u_strip2.x, (p.y + 0.5) / u_strip2.y)).rgb;
+}
+vec3 picture(float index, vec2 tile)
+{
+	vec2 uv = tile / u_strip2.z;
+	uv = (uv - floor(uv)) * u_strip2.y - 0.5;
+	vec2 p0 = floor(uv);
+	vec2 f = uv - p0;
+	vec3 upper = mix(texel(index, p0), texel(index, p0 + vec2(1.0, 0.0)), f.x);
+	vec3 lower = mix(texel(index, p0 + vec2(0.0, 1.0)), texel(index, p0 + vec2(1.0, 1.0)), f.x);
+	return mix(upper, lower, f.y);
+}
+float luma(vec3 c)
+{
+	return dot(c, vec3(0.299, 0.587, 0.114));
+}
+void lay(float index, float cover, float seed, vec2 tile, inout vec3 color, inout float brightness)
+{
+	if (cover <= 0.0 || index >= u_map.z)
+	{
+		return;
+	}
+	vec3 other = picture(index, tile);
+	float otherBrightness = luma(other);
+	float threshold = 0.5 - (cover - 0.5) * 0.4;
+	float value = field(tile / u_strip2.w + vec2(31.0 * index, 17.0 * index), seed) + (otherBrightness - brightness) * u_look.y * 0.5;
+	float t = clamp((value - (threshold - u_look.x)) / max(2.0 * u_look.x, 0.0001), 0.0, 1.0);
+	float mixed = t * t * (3.0 - 2.0 * t);
+	color += (other - color) * mixed;
+	brightness += (otherBrightness - brightness) * mixed;
+}
+vec4 ground(vec2 tile)
+{
+	vec3 color = picture(0.0, tile);
+	float brightness = luma(color);
+	lay(1.0, u_cover.x, u_seed.x, tile, color, brightness);
+	lay(2.0, u_cover.y, u_seed.y, tile, color, brightness);
+	lay(3.0, u_cover.z, u_seed.z, tile, color, brightness);
+	return vec4(color, brightness);
+}
+void main()
+{
+	vec2 tile = vec2(v_texCoord.x * u_map.x, (1.0 - v_texCoord.y) * u_map.y);
+	vec4 g = ground(tile);
+	float gain = 1.0;
+	if (u_look.z > 0.0)
+	{
+		// the brightness is the height; a slope facing the sun (up-left on screen) is lit, the far side darkened
+		vec2 step = vec2(1.0, -1.0) / u_map.w;
+		float lit = ground(tile + step).w - ground(tile - step).w;
+		gain = clamp(1.0 + lit * u_look.z * 2.5, 0.6, 1.5);
+	}
+	gl_FragColor = vec4(clamp(g.rgb * gain, 0.0, 1.0), 1.0) * v_fragmentColor;
+}
+)GLSL";
+
+	cocos2d::Sprite* CreateSplatSpriteGpu(const unsigned InSeed, const int InColumns, const int InRows, const model::TileMergeSettings::SplatLook& InSplat)
+	{
+		const std::string FullPath = cocos2d::FileUtils::getInstance()->fullPathForFilename(InSplat.Texture);
+		if (FullPath.empty() || InColumns <= 0 || InRows <= 0)
+		{
+			return nullptr;
+		}
+		cocos2d::Texture2D* const Strip = cocos2d::Director::getInstance()->getTextureCache()->addImage(FullPath);
+		if (!Strip || Strip->getPixelsHigh() <= 0)
+		{
+			return nullptr;
+		}
+		const int Size = Strip->getPixelsHigh();
+		const int Count = std::min(InSplat.Count, Strip->getPixelsWide() / Size);
+		if (Count < 2)
+		{
+			return nullptr;
+		}
+		Strip->setTexParameters({ GL_NEAREST, GL_NEAREST, GL_CLAMP_TO_EDGE, GL_CLAMP_TO_EDGE });
+		static cocos2d::GLProgram* Program = nullptr;
+		if (!Program)
+		{
+			Program = cocos2d::GLProgram::createWithByteArrays(cocos2d::ccPositionTextureColor_noMVP_vert, SplatFragment);
+			if (!Program)
+			{
+				return nullptr;
+			}
+			GLint Linked = GL_FALSE;
+			glGetProgramiv(Program->getProgram(), GL_LINK_STATUS, &Linked);
+			if (Linked != GL_TRUE)
+			{
+				cocos2d::log("SPLAT shader failed: %s | %s", Program->getFragmentShaderLog().c_str(), Program->getProgramLog().c_str());
+				Program->release();
+				Program = nullptr;
+				return nullptr;
+			}
+			Program->retain();
+		}
+		cocos2d::GLProgramState* const State = cocos2d::GLProgramState::create(Program);
+		const int PixelsPerTile = std::max(8, std::min({ 64, 4096 / InColumns, 4096 / InRows }));
+		State->setUniformTexture("u_strip", Strip);
+		State->setUniformVec4("u_map", cocos2d::Vec4(static_cast<float>(InColumns), static_cast<float>(InRows), static_cast<float>(Count), static_cast<float>(PixelsPerTile)));
+		State->setUniformVec4("u_strip2", cocos2d::Vec4(static_cast<float>(Strip->getPixelsWide()), static_cast<float>(Size), InSplat.TextureTiles, InSplat.PatchTiles));
+		State->setUniformVec4("u_look", cocos2d::Vec4(InSplat.Sharp, InSplat.Detail, InSplat.Bump, 0.0f));
+		State->setUniformVec3("u_cover", cocos2d::Vec3(InSplat.Coverage[0], InSplat.Coverage[1], InSplat.Coverage[2]));
+		const auto SeedOf = [InSeed](const unsigned InLayer)
+		{ return static_cast<float>((InSeed * 7u + InLayer) % 1009u); };
+		State->setUniformVec3("u_seed", cocos2d::Vec3(SeedOf(1), SeedOf(2), SeedOf(3)));
+		cocos2d::Sprite* const Splat = cocos2d::Sprite::createWithTexture(Strip);
+		if (!Splat)
+		{
+			return nullptr;
+		}
+		Splat->setGLProgramState(State);
+		Splat->setAnchorPoint(cocos2d::Vec2::ZERO);
+		Splat->setPosition(cocos2d::Vec2::ZERO);
+		Splat->setBlendFunc(cocos2d::BlendFunc::DISABLE);
+		Splat->setScale(static_cast<float>(InColumns) * TileSize / Splat->getContentSize().width, static_cast<float>(InRows) * TileSize / Splat->getContentSize().height);
+		const model::Color Grade = GameContext::Get<DepthLook>().GetSettings().GetWorldGrade();
+		Splat->setColor(cocos2d::Color3B(static_cast<GLubyte>(std::clamp<int>(Grade.R, 0, 255)), static_cast<GLubyte>(std::clamp<int>(Grade.G, 0, 255)), static_cast<GLubyte>(std::clamp<int>(Grade.B, 0, 255))));
+		return Splat;
+	}
+
 	cocos2d::Sprite* CreateSplatSprite(const unsigned InSeed, const int InColumns, const int InRows, const model::TileMergeSettings::SplatLook& InSplat)
 	{
 		cocos2d::Image Strip;
@@ -236,7 +392,8 @@ namespace
 		if (InSplat.Bump > 0.0f)
 		{
 			// relief: the brightness of the ground is its height; a slope facing the sun (up-left on screen) is lit, the far side darkened
-			const auto HeightAt = [&](const int InX, const int InY) { return Height2D[static_cast<size_t>(std::clamp(InY, 0, Height - 1)) * static_cast<size_t>(Width) + static_cast<size_t>(std::clamp(InX, 0, Width - 1))]; };
+			const auto HeightAt = [&](const int InX, const int InY)
+			{ return Height2D[static_cast<size_t>(std::clamp(InY, 0, Height - 1)) * static_cast<size_t>(Width) + static_cast<size_t>(std::clamp(InX, 0, Width - 1))]; };
 			for (int Y = 0; Y < Height; ++Y)
 			{
 				for (int X = 0; X < Width; ++X)
@@ -335,7 +492,13 @@ cocos2d::Node* CreateBackground(const unsigned InSeed, const std::string& InTile
 	bool bSplat = false;
 	if (InSplat && InSplat->IsEnabled())
 	{
-		if (cocos2d::Sprite* const Splat = CreateSplatSprite(InSeed, InColumns, InRows, *InSplat))
+		// the shader draws the ground; the picture mixed on the processor stays as the fallback (and with TANKS_SPLAT_CPU set)
+		cocos2d::Sprite* Splat = std::getenv("TANKS_SPLAT_CPU") ? nullptr : CreateSplatSpriteGpu(InSeed, InColumns, InRows, *InSplat);
+		if (!Splat)
+		{
+			Splat = CreateSplatSprite(InSeed, InColumns, InRows, *InSplat);
+		}
+		if (Splat)
 		{
 			CurrentRoot->addChild(Splat);
 			bSplat = true;
