@@ -102,7 +102,7 @@ def entry(frame, group, size, weight, upright, tinted, under=None, **extra):
     result = {"frame": frame, "group": group, "size": round(size, 2), "weight": weight, "upright": upright, "tinted": tinted}
     if under:
         result["under"] = under
-        result["lift"] = 0.06  # a flower head stands up on its stalk instead of lying on the leaves
+        result["lift"] = 0.10  # a flower head stands up on its stalk instead of lying on the leaves
     if group == "big" and frame in SHADOW_META:
         # where the object stands, measured from its sprite by decor_atlas.py: the game projects the live shadow from it
         meta = SHADOW_META[frame]
