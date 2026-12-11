@@ -1,6 +1,14 @@
 {
 	"atlases": {
 		"atlas.common": "textures/common.plist",
+		"atlas.input_xbox": "textures/input/input_xbox.plist",
+		"atlas.input_playstation": "textures/input/input_playstation.plist",
+		"atlas.input_switch": "textures/input/input_switch.plist",
+		"atlas.input_switch2": "textures/input/input_switch2.plist",
+		"atlas.input_steamdeck": "textures/input/input_steamdeck.plist",
+		"atlas.input_steamcontroller": "textures/input/input_steamcontroller.plist",
+		"atlas.input_generic": "textures/input/input_generic.plist",
+		"atlas.input_keyboard": "textures/input/input_keyboard.plist",
 		"atlas.decor_common": "textures/decor_common.plist",
 		"atlas.player": "textures/player.plist",
 		"atlas.abilities": "textures/abilities.plist",
