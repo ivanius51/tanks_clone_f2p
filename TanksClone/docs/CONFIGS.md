@@ -1,11 +1,11 @@
 # Configs
 
-All game data lives in `Resources/configs/` as JSON (rule: no hard-coded data in game code, see `.claude/rules/code-style.md`). Keys are `snake_case`. Level format: `docs/LEVEL_FORMAT.md`.
+All game data lives in `Resources/configs/` as JSON (rule: no hard-coded data in game code, see `.agents/rules/code-style.md`). Keys are `snake_case`. Level format: `docs/LEVEL_FORMAT.md`.
 
 ## How configs are found
 
-- `ConfigReader::ReadObjectConfigs("configs/")` loads every file recursively at start. The id of a file is its path relative to `Resources/` (`configs/enemies/Basic.json`).
-- `configs/resources/configs.json` maps short ids (`cfg.wall_brick`) to paths; code asks `ResourceManager::ResolvePath(id, ResourceKind::Config)` with a constant from `core/ResourceIds.h` (`ids::configs::*`). Other sections: `atlases.json`, `sounds.json`, `fonts.json`.
+- `ConfigReader::ReadObjectConfigs("configs/")` loads every file recursively at start. The id of a file is its path relative to `Resources/` (`configs/objects/movables/tanks/enemies/Basic.json`).
+- `configs/resources/configs.json` maps short ids (`cfg.wall_brick`) to paths; code asks `ResourceManager::ResolvePath(id, ResourceKind::Config)` with a constant from `core/ResourceIds.h` (`ids::configs::*`). Other sections: `atlases.json` (also `default_tileset`), `images.json`, `sounds.json`, `fonts.json`; `configs/resources.json` is only the index of these tables.
 - Rule (done, 2026-11-23): code and JSON refer to a config by id, never by a raw path. Ids written inside JSON (`pickup`, weapon/ability `bullet`, `summon`, `split_into`, gallery `config`/`level`, palette/legend `config`) are resolved with `config_refs::ResolveName` (`services/ConfigRefs.h`). Moving a file only edits its registry line.
 - Groups are registry prefixes, not folder scans: `cfg.enemy.*` (`EnemyCatalog`; the enemy id is the file name, so it is unique; `cfg.spawned.*` is not an enemy), `cfg.level.N` (campaign levels; the play order is the explicit list `levels/campaign.json`, `cfg.campaign`), `cfg.ui.*`, `cfg.strings.*`, `cfg.test.*`, `cfg.test_level.*`. A new enemy or level = a file + one registry line.
 - Checks: unit tests (every registered file exists, every config file is registered, every `cfg.` string inside JSON resolves, every `ids::configs::All` id resolves) and `python tools/clang_check.py` (no quoted `"configs/` literal in `Classes/` outside `ResourceIds.h`, `GameConstants.h` and `tests/`).
@@ -17,8 +17,8 @@ An id is the path without `.json` (`objects/spawnables/walls/brick`).
 
 | Folder | Holds | Read by |
 |---|---|---|
-| `resources/` | id -> file registry (atlases, sounds, fonts, configs) | `ResourceManager` |
-| `levels/` | `campaign/level_N.json`, `test/` fields | `LevelLoader` |
+| `resources/` | id -> file registry (atlases, images, sounds, fonts, configs) | `ResourceManager` |
+| `levels/` | `campaign/level_N.json`, `generated/`, `test/` fields; `campaign.json` (play order), `legend.json` (map characters), `background.json` (background variant weights) | `LevelLoader`, level builder |
 | `test/` | `galleries/` (showcase scenes), `vehicles/` (test tanks: `"extends": "cfg.enemy.X"` plus the keys the test changes) | tests, `--showcase` |
 | `objects/spawnables/` | things a level map or editor places: `walls/` (brick, stone, wood, base), `props/` (crate, fuel_barrel, level_mine, level_wreck) | `ObjectsFactory` |
 | `objects/movables/` | `tanks/` (player, `enemies/`, `spawned/`), `projectiles/` (bullets, mine) | `ObjectsFactory`, `EnemyCatalog` |
@@ -27,11 +27,12 @@ An id is the path without `.json` (`objects/spawnables/walls/brick`).
 | `balance/` | numbers: drops, difficulty, death_penalty, buffs (incl. side-hit debuffs), tank_corpse, `objects/` | managers, `model` books |
 | `progression/` | upgrades, achievements | `UpgradeManager`, `AchievementManager` |
 | `ai/` | enemy profiles, bot settings and presets, utility tables | `AiSettingsLoader`, tools/tune_*.py |
-| `levels/` (also) | background variant weights | level builder |
-| `looks/` | looks and effects: effects, tank_look, tank_wreck, level_wreck, buff_looks, render_layers | `Effects`, `TankLook`, view code |
-| `ui/`, `input/`, `strings/`, `editor/` | layout, key bindings, texts; editor palette, light/effect editor, AI catalog, `editor/dev` (dev_resources_root, upgrade icon picker) (descriptions of utility inputs) | `UiStyle`, `InputManager`, `StringsManager`, `EditorScene` |
-| `audio/`, `platform/` | music lists, display and window defaults | `MusicManager`, `DisplaySettings` |
-| `test/` | fixtures and galleries used by tests only | tests |
+| `looks/` | looks and effects: effects, tank_look, tank_states, depth_look, weather, buff_looks (buff icons, side-hit sparks), upgrade_tree, render_layers, `objects/` | `Effects`, `TankLook`, view code |
+| `ui/` | `hud`, `screen_layout`, `splash`, `editor`, `widgets` (shared colors); `menus/`, `views/`, `widgets/`, `animations/` | `UiStyle`, `LayoutWidget` |
+| `input/`, `strings/` | key bindings; texts and `languages.json` | `InputManager`, `StringsManager` |
+| `editor/` | palette, tile_merge, light/effect editor, `ai_catalog` (descriptions of utility inputs), `dev` (dev_resources_root, upgrade icon picker) | `EditorScene`, editors |
+| `audio/` | `music` (track lists), `music_rules` (fades, volumes), `credits` | `MusicManager`, credits |
+| `platform/` | `display` (window defaults), `frame_sizes`, `loading` (loader and tick time budgets) | `DisplaySettings`, `ConfigReader::GetLoadingConfig` |
 
 Rules:
 - One file = one concern. An object file holds its schema (`object_type`, `node_type`, `texture_path`, `zorder`) and a `look` id; numbers go to `balance/`, frames, colours and effects to `looks/`.

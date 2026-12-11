@@ -232,7 +232,34 @@ void AddMovementHeadlessTests(TestSuite& InSuite)
 						const Vec2f Far = MapCamera::ComputeOffset({ 1000.0f, 800.0f }, 1.0f, Map, View);
 						InContext.Expect(Far.X == -500.0f && Far.Y == -400.0f, "and at the bottom-right edge");
 						const model::RectF Seen = MapCamera::ComputeWorldView({ -250.0f, -200.0f }, 2.0f, { 400.0f, 300.0f });
-						InContext.Expect(Seen.Origin.X == 125.0f && Seen.Origin.Y == 100.0f && Seen.Size.X == 200.0f && Seen.Size.Y == 150.0f, "the view of a zoomed camera is the map part that lands inside the screen, so the rest is not drawn"); });
+						InContext.Expect(Seen.Origin.X == 125.0f && Seen.Origin.Y == 100.0f && Seen.Size.X == 200.0f && Seen.Size.Y == 150.0f, "the view of a zoomed camera is the map part that lands inside the screen, so the rest is not drawn");
+
+						// Local co-op: the camera looks between the players and zooms out only as far as they need.
+						TArray<Vec2f> One;
+						One.PushBack({ 300.0f, 200.0f });
+						const MapCamera::GroupView Alone = MapCamera::ComputeGroupView(One, 1.0f, 0.5f, 64.0f, { 1000.0f, 800.0f });
+						InContext.Expect(Alone.Focus.X == 300.0f && Alone.Focus.Y == 200.0f && Alone.Scale == 1.0f, "one player: the camera follows them at the normal scale");
+						TArray<Vec2f> Near;
+						Near.PushBack({ 300.0f, 200.0f });
+						Near.PushBack({ 500.0f, 400.0f });
+						const MapCamera::GroupView Close = MapCamera::ComputeGroupView(Near, 1.0f, 0.5f, 64.0f, { 1000.0f, 800.0f });
+						InContext.Expect(Close.Focus.X == 400.0f && Close.Focus.Y == 300.0f && Close.Scale == 1.0f, "players close together: the middle, no zoom out");
+						TArray<Vec2f> Apart;
+						Apart.PushBack({ 100.0f, 100.0f });
+						Apart.PushBack({ 1900.0f, 300.0f });
+						const MapCamera::GroupView Spread = MapCamera::ComputeGroupView(Apart, 1.0f, 0.2f, 100.0f, { 1000.0f, 800.0f });
+						InContext.ExpectNear(Spread.Scale, 800.0f / 1800.0f, 0.0001f, "players far apart: zoomed out until the box fits the view minus the margins");
+						const MapCamera::GroupView Floor = MapCamera::ComputeGroupView(Apart, 1.0f, 0.6f, 100.0f, { 1000.0f, 800.0f });
+						InContext.ExpectNear(Floor.Scale, 0.6f, 0.0001f, "the zoom out stops at the scale that still covers the view with map");
+						TArray<Vec2f> Tall;
+						Tall.PushBack({ -200.0f, -300.0f });
+						Tall.PushBack({ 100.0f, 1100.0f });
+						Tall.PushBack({ 0.0f, 400.0f });
+						const MapCamera::GroupView Vertical = MapCamera::ComputeGroupView(Tall, 1.0f, 0.2f, 100.0f, { 1000.0f, 800.0f });
+						InContext.ExpectNear(Vertical.Scale, 600.0f / 1400.0f, 0.0001f, "the taller axis sets the zoom, negative coordinates and three players included");
+						InContext.ExpectNear(Vertical.Focus.Y, 400.0f, 0.0001f, "the middle of the box, not of the players");
+						InContext.ExpectNear(MapCamera::ComputeGroupView(Apart, 1.0f, 0.3f, 600.0f, { 1000.0f, 800.0f }).Scale, 0.3f, 0.0001f, "a view smaller than its margins goes to the floor");
+						InContext.Expect(MapCamera::ComputeGroupView(TArray<Vec2f>(), 0.8f, 0.5f, 64.0f, { 1000.0f, 800.0f }).Scale == 0.8f, "no players: the scale is left alone"); });
 
 	InSuite.Add("Display: the display settings survive saving and loading the profile", [](TestContext& InContext)
 		{

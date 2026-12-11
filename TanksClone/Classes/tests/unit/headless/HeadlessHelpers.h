@@ -35,7 +35,7 @@ public:
 	}
 };
 
-// The example of docs/DATA_DRIVEN_PLAN.md, section 3.2, plus the error cases.
+// An input config like Resources/configs/input/input.json, plus the error cases.
 constexpr const char* TestInputConfig = R"({
 	"contexts": {
 		"menu": { "ui_up": [ { "key": "w" } ], "ui_back": [ { "key": "escape" } ], "ui_confirm": [ { "key": "space" } ] },
