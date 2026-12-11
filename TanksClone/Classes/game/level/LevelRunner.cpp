@@ -89,6 +89,11 @@ bool LevelRunner::Start(const LevelData& InLevel, const std::string& InTileset, 
 			Player = nullptr;
 			Finish(false); });
 
+	if (Level.bAlly)
+	{
+		Sim.SpawnAlly(World, Playfield, PlayerSpawn + model::Vec2f(TileSize, 0.0f));
+	}
+
 	LevelSimulation::StartInfo Info;
 	Info.World = World;
 	Info.Playfield = Playfield;

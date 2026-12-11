@@ -1,6 +1,7 @@
 {
 	"name": "LEVEL_5",
 	"tileset": "desert",
+	"ally": true,
 	"rows": [
 		"E..S..#..#..S..E",
 		"...S..#..#..S...",

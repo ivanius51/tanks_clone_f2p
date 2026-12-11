@@ -1,6 +1,7 @@
 {
 	"configs": {
 		"cfg.player_tank": "configs/objects/movables/tanks/player.json",
+		"cfg.ally_tank": "configs/objects/movables/tanks/ally.json",
 		"cfg.bullet": "configs/objects/movables/projectiles/bullet.json",
 		"cfg.bonus_ammo": "configs/objects/pickups/bonus_ammo.json",
 		"cfg.bonus_repair": "configs/objects/pickups/bonus_repair.json",

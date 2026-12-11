@@ -1,0 +1,24 @@
+{
+	"object_type": "Vehicle",
+	"node_type": "Sprite",
+	"type": "Tank",
+	"name": "ALLY",
+	"team": "Player",
+	"texture_path": "player_tank",
+	"layer": "tanks",
+	"collision_width_tiles": 0.75,
+	"collision_height_tiles": 0.90625,
+	"scale": 2.0,
+	"ai": "Bot",
+	"bot_preset": "cfg.ai.bot_shield_tank",
+	"weapons": [
+		"cannon",
+		"machine_gun"
+	],
+	"abilities": [
+		{"type": "Shoot"},
+		{"type": "Buff", "buff": "shield", "cooldown": 50}
+	],
+	"look": "cfg.look.tank_player",
+	"balance": "cfg.balance.tank_player"
+}

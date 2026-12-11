@@ -54,6 +54,8 @@ public:
 	 * (a level lost before wears the tank down). Null when the tank could not be made. The caller reacts to its death.
 	 */
 	Vehicle* SpawnPlayer(ports::FViewLayer InWorld, const model::RectF& InBounds, const model::Vec2f& InPosition, float InHealthShare, float InAmmoShare);
+	/** The computer-driven friend of the player: a tank of the player's team whose own bot brain drives it. */
+	Vehicle* SpawnAlly(ports::FViewLayer InWorld, const model::RectF& InBounds, const model::Vec2f& InPosition);
 
 	/** Starts the physics frame. */
 	void BeginFrame();

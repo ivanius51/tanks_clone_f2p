@@ -379,6 +379,10 @@ void GameScene::FinishInit()
 	}
 	const model::Vec2f PlayerSpawn = Builder->GetPlayerSpawn();
 	SpawnPlayer(cocos2d::Vec2(PlayerSpawn.X, PlayerSpawn.Y));
+	if (Level.bAlly)
+	{
+		Sim.SpawnAlly(World, PlayfieldModel, PlayerSpawn + model::Vec2f(TileSize, 0.0f));
+	}
 	CameraFocus = PlayerSpawn;
 	UpdateCamera(0.0f);
 	if (!bTestRun)
