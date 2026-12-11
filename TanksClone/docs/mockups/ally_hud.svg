@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="1500" viewBox="0 0 1280 1500" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <!-- one player panel: 724 x 112, portrait 88, bars, 3 ability slots (sizes from ui/hud.json). Accent colour per slot. -->
+    <g id="panel-body">
+      <rect x="0" y="0" width="724" height="112" rx="6" fill="#12141c" stroke="#566680" stroke-width="2"/>
+      <rect x="16" y="12" width="88" height="88" fill="#1a1c26" stroke="var(--accent)" stroke-width="2"/>
+      <rect x="40" y="36" width="40" height="40" fill="var(--accent)" opacity="0.85"/>
+      <!-- health -->
+      <rect x="124" y="14" width="300" height="16" fill="#1a1c26"/><rect x="124" y="14" width="228" height="16" fill="#4dcc4d"/>
+      <!-- ammo -->
+      <rect x="124" y="42" width="300" height="12" fill="#1a1c26"/><rect x="124" y="42" width="180" height="12" fill="#f2b333"/>
+      <!-- reload + stats -->
+      <rect x="124" y="64" width="300" height="6" fill="#1a1c26"/><rect x="124" y="64" width="120" height="6" fill="#8c98b0"/>
+      <text x="124" y="95" fill="#c8d0e0" font-size="17">HP 12/16   AMMO 24   x3</text>
+      <!-- ability slots -->
+      <g stroke="#8c8ca6" stroke-width="2" fill="#1a1c26">
+        <rect x="506" y="20" width="72" height="72"/><rect x="594" y="20" width="72" height="72" stroke="#f2cc4d"/><rect x="682" y="20" width="0" height="0"/>
+      </g>
+    </g>
+  </defs>
+
+  <!-- background -->
+  <rect width="1280" height="1500" fill="#2a2f2a"/>
+
+  <!-- ===== Option A ===== -->
+  <text x="20" y="34" fill="#fff" font-size="26" font-weight="bold">Option A - ally panel on the LEFT, stacked above the player panel</text>
+  <rect x="0" y="48" width="1280" height="720" fill="#3b4a36"/>
+  <text x="640" y="400" fill="#ffffff55" font-size="30" text-anchor="middle">battlefield</text>
+
+  <!-- ally panel (compact, red) -->
+  <g transform="translate(16,520)" style="--accent:#e0443c">
+    <rect x="0" y="0" width="520" height="84" rx="6" fill="#12141c" stroke="#e0443c" stroke-width="2"/>
+    <rect x="12" y="10" width="64" height="64" fill="#1a1c26" stroke="#e0443c" stroke-width="2"/>
+    <rect x="30" y="28" width="28" height="28" fill="#e0443c" opacity="0.85"/>
+    <rect x="92" y="14" width="300" height="14" fill="#1a1c26"/><rect x="92" y="14" width="240" height="14" fill="#4dcc4d"/>
+    <rect x="92" y="38" width="300" height="10" fill="#1a1c26"/><rect x="92" y="38" width="150" height="10" fill="#f2b333"/>
+    <text x="92" y="68" fill="#e0a8a4" font-size="15">ALLY (AI)  HP 9/12</text>
+    <rect x="420" y="12" width="60" height="60" fill="#1a1c26" stroke="#8c8ca6" stroke-width="2"/>
+  </g>
+  <!-- separator -->
+  <line x1="16" y1="616" x2="740" y2="616" stroke="#8c98b0" stroke-width="2" stroke-dasharray="8 6"/>
+  <!-- player panel (existing, green) -->
+  <g transform="translate(16,628)" style="--accent:#4dcc4d"><use href="#panel-body"/></g>
+  <text x="740" y="752" fill="#c8d0e0" font-size="16">existing player HUD</text>
+
+  <!-- ===== Option B ===== -->
+  <text x="20" y="822" fill="#fff" font-size="26" font-weight="bold">Option B - ally panel MIRRORED on the opposite (right) side, bars grow right-to-left</text>
+  <rect x="0" y="836" width="1280" height="620" fill="#3b4a36"/>
+  <text x="640" y="1100" fill="#ffffff55" font-size="30" text-anchor="middle">battlefield</text>
+
+  <g transform="translate(16,1328)" style="--accent:#4dcc4d"><use href="#panel-body"/></g>
+  <!-- mirrored ally panel: flip around the panel centre, text kept readable -->
+  <g transform="translate(1264,1328) scale(-1,1)" style="--accent:#e0443c">
+    <rect x="0" y="0" width="724" height="112" rx="6" fill="#12141c" stroke="#e0443c" stroke-width="2"/>
+    <rect x="16" y="12" width="88" height="88" fill="#1a1c26" stroke="#e0443c" stroke-width="2"/>
+    <rect x="40" y="36" width="40" height="40" fill="#e0443c" opacity="0.85"/>
+    <rect x="124" y="14" width="300" height="16" fill="#1a1c26"/><rect x="124" y="14" width="228" height="16" fill="#4dcc4d"/>
+    <rect x="124" y="42" width="300" height="12" fill="#1a1c26"/><rect x="124" y="42" width="180" height="12" fill="#f2b333"/>
+    <rect x="124" y="64" width="300" height="6" fill="#1a1c26"/><rect x="124" y="64" width="120" height="6" fill="#8c98b0"/>
+    <g stroke="#8c8ca6" stroke-width="2" fill="#1a1c26"><rect x="506" y="20" width="72" height="72"/><rect x="594" y="20" width="72" height="72"/></g>
+  </g>
+  <text x="1000" y="1320" fill="#e0a8a4" font-size="17">ALLY (AI)  HP 9/12</text>
+  <text x="20" y="1480" fill="#ffffffaa" font-size="16">Colours and sizes are from ui/hud.json; the accent (portrait frame, icon) is the slot colour: player green, ally red by default.</text>
+</svg>

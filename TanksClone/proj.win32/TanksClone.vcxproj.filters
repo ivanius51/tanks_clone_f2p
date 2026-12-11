@@ -2123,6 +2123,9 @@
     <ClInclude Include="..\Classes\ui\SettingsPanel.h">
       <Filter>Classes\ui</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\ui\SquadHud.h">
+      <Filter>Classes\ui</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\ui\TileMergeGpu.h">
       <Filter>Classes\ui</Filter>
     </ClInclude>
@@ -3089,6 +3092,9 @@
       <Filter>Classes\ui</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\ui\SettingsPanel.cpp">
+      <Filter>Classes\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\ui\SquadHud.cpp">
       <Filter>Classes\ui</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\ui\TileMergeGpu.cpp">

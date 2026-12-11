@@ -135,6 +135,21 @@
 			"value": "art_style"
 		},
 		{
+			"action": "squad_hud",
+			"id": "squad_hud",
+			"description": "SETTINGS_DESC_SQUAD_HUD",
+			"section": "SETTINGS_SECTION_GRAPHICS",
+			"kind": "choice",
+			"options": [
+				"SQUAD_HUD_BARS",
+				"SQUAD_HUD_CHIPS",
+				"SQUAD_HUD_OFF"
+			],
+			"sample": "Bars under tanks",
+			"text": "SETTINGS_SQUAD_HUD",
+			"value": "squad_hud"
+		},
+		{
 			"action": "vsync",
 			"id": "vsync",
 			"description": "SETTINGS_DESC_VSYNC",

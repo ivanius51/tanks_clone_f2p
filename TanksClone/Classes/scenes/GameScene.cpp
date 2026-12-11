@@ -53,6 +53,7 @@
 #include "ui/ActionListener.h"
 #include "ui/CocosConvert.h"
 #include "ui/Hud.h"
+#include "ui/SquadHud.h"
 #include "ui/RenderOrder.h"
 #include "ui/Widgets.h"
 
@@ -312,6 +313,7 @@ bool GameScene::init(const int InLevelIndex, const Origin InOrigin, const LevelD
 	FTransientString::ClearTransientStrings();
 
 	addChild(Hud::create(&Session), ZHud);
+	addChild(SquadHud::create(World), ZHud);
 	Builder.Reset(new LevelBuilder(Level, Tileset, World, Director));
 	Builder->OnWallBuilt = [this](Wall& InWall)
 	{

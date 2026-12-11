@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1320" height="520" viewBox="0 0 1320 520" font-family="Bahnschrift SemiCondensed, 'Arial Narrow', Arial, sans-serif">
+  <defs>
+    <pattern id="grass" width="64" height="64" patternUnits="userSpaceOnUse"><rect width="64" height="64" fill="#3b4a36"/><rect width="32" height="32" fill="#3f4f3a"/><rect x="32" y="32" width="32" height="32" fill="#3f4f3a"/></pattern>
+    <g id="tank">
+      <rect x="-20" y="-24" width="9" height="48" fill="#6f6650"/><rect x="11" y="-24" width="9" height="48" fill="#6f6650"/>
+      <rect x="-13" y="-20" width="26" height="40" fill="#b3a67c"/><rect x="-9" y="-9" width="18" height="18" fill="currentColor"/><rect x="-2.5" y="-30" width="5" height="22" fill="currentColor"/>
+    </g>
+    <!-- small bar block that rides under a tank: hp over ammo, slot colour pip -->
+    <g id="under">
+      <rect x="-26" y="0" width="52" height="7" fill="#12141c" stroke="#12141c" stroke-width="2"/><rect x="-26" y="0" width="38" height="7" fill="#4dcc4d"/>
+      <rect x="-26" y="9" width="52" height="3" fill="#12141c"/><rect x="-26" y="9" width="30" height="3" fill="#f2b333"/>
+      <rect x="-34" y="0" width="6" height="12" fill="currentColor"/>
+    </g>
+    <clipPath id="c"><rect width="420" height="400"/></clipPath>
+  </defs>
+  <rect width="1320" height="520" fill="#1b1d24"/>
+
+  <!-- ===== Option 1: bars under the tank (recommended), togglable ===== -->
+  <g transform="translate(20,70)">
+    <rect width="420" height="400" fill="url(#grass)"/>
+    <rect x="260" y="60" width="64" height="64" fill="#7a5a44" stroke="#4a3626" stroke-width="2"/>
+    <g color="#e0443c"><g transform="translate(150,200)"><use xlink:href="#tank"/></g><g transform="translate(150,236)"><use xlink:href="#under"/></g>
+      <text x="150" y="266" fill="#fff" font-size="13" text-anchor="middle" stroke="#12141c" stroke-width="3" paint-order="stroke">P2</text></g>
+    <g color="#4dcc4d"><g transform="translate(290,290)"><use xlink:href="#tank"/></g><g transform="translate(290,326)"><use xlink:href="#under"/></g>
+      <text x="290" y="356" fill="#fff" font-size="13" text-anchor="middle" stroke="#12141c" stroke-width="3" paint-order="stroke">P1</text></g>
+    <g color="#c0392b"><g transform="translate(320,150) rotate(180)"><use xlink:href="#tank"/></g></g>
+    <!-- toggle chip -->
+    <rect x="296" y="10" width="112" height="26" fill="#12141c" stroke="#566680" stroke-width="2"/>
+    <text x="304" y="28" fill="#c8d0e0" font-size="14">Tab  Squad bars</text>
+    <rect x="392" y="17" width="12" height="12" fill="#4dcc4d"/>
+  </g>
+  <text x="20" y="40" fill="#fff" font-size="22" font-weight="bold">1  Bars under each tank  (recommended)</text>
+  <text x="20" y="60" fill="#8c98b0" font-size="14">Nothing added to the screen edge; Tab toggles. Shown only when hurt, or for 2 s after a hit, if you prefer less noise.</text>
+
+  <!-- ===== Option 2: tiny edge chips ===== -->
+  <g transform="translate(450,70)">
+    <rect width="420" height="400" fill="url(#grass)"/>
+    <rect x="200" y="60" width="64" height="64" fill="#7a5a44" stroke="#4a3626" stroke-width="2"/>
+    <g color="#e0443c"><g transform="translate(220,220)"><use xlink:href="#tank"/></g></g>
+    <g color="#4dcc4d"><g transform="translate(300,300)"><use xlink:href="#tank"/></g></g>
+    <g transform="translate(8,8)" color="#e0443c">
+      <rect width="92" height="34" fill="#12141c" stroke="currentColor" stroke-width="2"/>
+      <rect x="4" y="4" width="26" height="26" fill="#1a1c26" stroke="currentColor"/><g transform="translate(17,17) scale(0.5)"><use xlink:href="#tank"/></g>
+      <rect x="36" y="9" width="50" height="7" fill="#1a1c26"/><rect x="36" y="9" width="36" height="7" fill="#4dcc4d"/>
+      <rect x="36" y="20" width="50" height="4" fill="#1a1c26"/><rect x="36" y="20" width="30" height="4" fill="#f2b333"/>
+    </g>
+    <g transform="translate(8,46)" color="#4aa3e6" opacity="0.7"><rect width="92" height="34" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="5 4"/><text x="46" y="22" fill="currentColor" font-size="13" text-anchor="middle">open</text></g>
+  </g>
+  <text x="450" y="40" fill="#fff" font-size="22" font-weight="bold">2  Mini chips in the corner</text>
+  <text x="450" y="60" fill="#8c98b0" font-size="14">92 x 34 px each; up to 3 allies stack down the left edge.</text>
+
+  <!-- ===== Option 3: off-screen arrows + under-tank ===== -->
+  <g transform="translate(880,70)">
+    <rect width="420" height="400" fill="url(#grass)"/>
+    <g color="#4dcc4d"><g transform="translate(220,200)"><use xlink:href="#tank"/></g><g transform="translate(220,236)"><use xlink:href="#under"/></g></g>
+    <!-- arrow to an ally who is off the screen -->
+    <g transform="translate(396,120)" color="#e0443c">
+      <path d="M-34,-18 L-6,-18 L6,0 L-6,18 L-34,18 Z" fill="#12141c" stroke="currentColor" stroke-width="2"/>
+      <rect x="-30" y="-6" width="16" height="12" fill="currentColor"/><text x="-12" y="5" fill="#fff" font-size="13">P2  9 tiles</text>
+    </g>
+    <g transform="translate(24,330)" color="#4aa3e6"><path d="M34,-18 L6,-18 L-6,0 L6,18 L34,18 Z" fill="#12141c" stroke="currentColor" stroke-width="2" transform="translate(6,0)"/><text x="12" y="5" fill="#fff" font-size="13">P3  14</text></g>
+  </g>
+  <text x="880" y="40" fill="#fff" font-size="22" font-weight="bold">3  Edge arrows for off-screen allies</text>
+  <text x="880" y="60" fill="#8c98b0" font-size="14">Only appear when the ally leaves the view; pairs with option 1.</text>
+</svg>
