@@ -425,7 +425,7 @@ void DecorLayer::BuildLive(const LiveShadow& InShadow) const
 	{
 		// contact: a soft dark oval with an almost black core right at the lowest edge under the centre
 		const float Opaque = Shape.Width * Width;
-		const cocos2d::Vec2 At((Shape.X - 0.5f) * Width, Shape.Foot * Height - Opaque * 0.06f); // its dense middle peeks out under the base, the soft rim alone would hide
+		const cocos2d::Vec2 At((Shape.X - 0.5f) * Width, Shape.Foot * Height + Opaque * 0.05f); // a little above the lowest edge: right under the anchor, so the object sits in it
 		for (const auto& [OvalWidth, OvalHeight, Opacity] : { std::tuple{ 1.19f, 0.42f, 1.0f }, std::tuple{ 0.7f, 0.24f, 1.0f } })
 		{
 			if (cocos2d::Sprite* const Oval = cocos2d::Sprite::createWithTexture(GetSoftEllipse()))
