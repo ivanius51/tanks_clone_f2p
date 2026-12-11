@@ -11,6 +11,37 @@ namespace game::view::cocos
 {
 namespace
 {
+	// The rim of a shallow pit (like the blast crater rim in Effects.cpp): a soft dark ring, open toward +x.
+	// Turned so the open side looks along the shadow, it darkens the ground on the sun side of a bush: the bush sits in a dip.
+	cocos2d::Texture2D* GetPitRim()
+	{
+		static cocos2d::Texture2D* Texture = nullptr;
+		if (!Texture)
+		{
+			constexpr int Size = 128;
+			std::vector<std::uint8_t> Pixels(static_cast<std::size_t>(Size * Size * 4), 255);
+			const auto Smooth = [](const float InEdge0, const float InEdge1, const float InX)
+			{
+				const float T = std::clamp((InX - InEdge0) / (InEdge1 - InEdge0), 0.0f, 1.0f);
+				return T * T * (3.0f - 2.0f * T);
+			};
+			for (int Y = 0; Y < Size; ++Y)
+			{
+				for (int X = 0; X < Size; ++X)
+				{
+					const float U = (static_cast<float>(X) + 0.5f) / Size - 0.5f;
+					const float V = (static_cast<float>(Y) + 0.5f) / Size - 0.5f;
+					const float Outer = 1.0f - Smooth(0.36f, 0.5f, std::sqrt(U * U + V * V));
+					const float Inner = 1.0f - Smooth(0.24f, 0.4f, std::sqrt((U - 0.1f) * (U - 0.1f) + V * V));
+					Pixels[static_cast<std::size_t>(Y * Size + X) * 4 + 3] = static_cast<std::uint8_t>(std::clamp(Outer * (1.0f - Inner), 0.0f, 1.0f) * 255.0f);
+				}
+			}
+			Texture = new cocos2d::Texture2D();
+			Texture->initWithData(Pixels.data(), static_cast<ssize_t>(Pixels.size()), cocos2d::Texture2D::PixelFormat::RGBA8888, Size, Size, cocos2d::Size(static_cast<float>(Size), static_cast<float>(Size)));
+		}
+		return Texture;
+	}
+
 	// A wide soft ellipse (white, alpha falling off toward the rim): the soft dark bed under airy piles is drawn with it.
 	cocos2d::Texture2D* GetSoftEllipse()
 	{
@@ -358,14 +389,14 @@ void DecorLayer::BuildLive(const LiveShadow& InShadow) const
 	cocos2d::Node* const Ground2D = cocos2d::Node::create();
 	Ground2D->setScaleY(InShadow.Squash);
 	InShadow.Holder->addChild(Ground2D);
-	const auto Copy = [&](cocos2d::Node* const InParent, const cocos2d::Vec2& InAnchor, const cocos2d::Vec2& InPosition, const float InOpacity)
+	const auto Copy = [&](cocos2d::Node* const InParent, const cocos2d::Vec2& InAnchor, const cocos2d::Vec2& InPosition, const float InOpacity, const float InGrow = 1.0f)
 	{
 		if (cocos2d::Sprite* const Silhouette = cocos2d::Sprite::createWithSpriteFrameName(InShadow.SoftFrame))
 		{
 			Silhouette->setColor(InShadow.Color);
 			Silhouette->setOpacity(static_cast<GLubyte>(std::clamp(255.0f * InOpacity * InShadow.Strength, 0.0f, 255.0f)));
 			Silhouette->setAnchorPoint(InAnchor);
-			Silhouette->setScale(InShadow.Scale);
+			Silhouette->setScale(InShadow.Scale * InGrow); // a grown copy spreads its edge: softer
 			Silhouette->setPosition(InPosition);
 			InParent->addChild(Silhouette);
 		}
@@ -374,13 +405,13 @@ void DecorLayer::BuildLive(const LiveShadow& InShadow) const
 	const auto SoftAnchor = [&](const float InX, const float InY)
 	{ return cocos2d::Vec2((SoftPad + InX) / (1.0f + 2.0f * SoftPad), (SoftPad + InY) / (1.0f + 2.0f * SoftPad)); };
 	// a run of copies dragged from the object along the light: one soft shadow that stays attached however long it is
-	const auto Drag = [&](const float InReach, const int InSteps, const float InTotal)
+	const auto Drag = [&](const float InReach, const int InSteps, const float InTotal, const float InGrow = 1.0f)
 	{
 		const float Each = 1.0f - std::pow(1.0f - InTotal, 1.0f / static_cast<float>(InSteps));
 		for (int Step = 0; Step < InSteps; ++Step)
 		{
 			const float T = static_cast<float>(Step) / static_cast<float>(InSteps - 1);
-			Copy(Ground2D, SoftAnchor(0.5f, 0.0f), cocos2d::Vec2(Dir.x, -Dir.y) * InReach * T, Each);
+			Copy(Ground2D, SoftAnchor(0.5f, 0.0f), cocos2d::Vec2(Dir.x, -Dir.y) * InReach * T, Each, 1.0f + (InGrow - 1.0f) * T);
 		}
 	};
 	switch (Shape.Kind)
@@ -414,8 +445,10 @@ void DecorLayer::BuildLive(const LiveShadow& InShadow) const
 	case model::DecorShadowKind::Stone:
 	{
 		const float Step = std::max(2.0f, Shape.Reach * Width);
-		Copy(Ground2D, SoftAnchor(0.5f, 0.0f), cocos2d::Vec2(Dir.x, -Dir.y) * Step * 0.85f, 0.75f);
-		Drag(Step * 2.7f * Length * Shape.Tall * UpBoost, 12, 0.55f);
+		const float Reach = Step * 2.7f * Length * Shape.Tall * UpBoost;
+		Drag(Reach * 1.8f, 14, 0.35f, 1.1f); // a softer, longer shadow under it
+		Copy(Ground2D, SoftAnchor(0.5f, 0.0f), cocos2d::Vec2(Dir.x, -Dir.y) * Step * 0.85f, 0.9f);
+		Drag(Reach, 12, 0.85f); // the near shadow filled dark, like the contact occlusion
 		break;
 	}
 	default:
@@ -436,6 +469,19 @@ void DecorLayer::BuildLive(const LiveShadow& InShadow) const
 				Oval->setPosition(At);
 				Ground2D->addChild(Oval);
 			}
+		}
+		// the far side of the dip: a dark crescent around the foot on the sun side, open toward the shadow
+		if (cocos2d::Sprite* const Rim = cocos2d::Sprite::createWithTexture(GetPitRim()))
+		{
+			cocos2d::Node* const Flat = cocos2d::Node::create();
+			Flat->setPosition(At);
+			Flat->setScaleY(0.35f);
+			Ground2D->addChild(Flat);
+			Rim->setColor(cocos2d::Color3B(InShadow.Color.r / 2, InShadow.Color.g / 2, InShadow.Color.b / 2));
+			Rim->setOpacity(170);
+			Rim->setScale(Opaque * 1.4f / Rim->getContentSize().width);
+			Rim->setRotation(-CC_RADIANS_TO_DEGREES(std::atan2(-Dir.y, Dir.x)));
+			Flat->addChild(Rim);
 		}
 	}
 }
