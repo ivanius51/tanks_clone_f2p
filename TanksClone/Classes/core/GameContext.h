@@ -1,7 +1,9 @@
 #pragma once
 
 #include <chrono>
+#include <cstddef>
 
+#include "templates/TContainers.h"
 #include "templates/TManagerSet.h"
 #include "templates/TTypeList.h"
 #include "templates/TTemplateHelper.h"
@@ -92,7 +94,12 @@ public:
 	~GameContext();
 
 	static GameContext& Get();
+	/** The main player (slot 0). */
 	static Vehicle* GetPlayer();
+	/** The tank of a slot, or null when the slot is empty or dead and gone. */
+	static Vehicle* GetPlayer(std::size_t InSlot);
+	/** The tanks of all filled slots, slot order. */
+	static TArray<Vehicle*> GetPlayers();
 
 	/**
 	 * The model's own frame update, engine free: advances the simulation clock, runs the scheduled events that are due

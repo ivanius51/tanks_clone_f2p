@@ -1026,6 +1026,9 @@
     <Filter Include="Classes\game\headless">
       <UniqueIdentifier>{a4234182-21f2-4533-8831-d4926ffe31f2}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Classes\model\player">
+      <UniqueIdentifier>{d95bdf66-df0b-43d0-b207-de4b8cb43827}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\Classes\AppDelegate.h">
@@ -1436,6 +1439,9 @@
     <ClInclude Include="..\Classes\model\physics\PhysicsWorld.h">
       <Filter>Classes\model\physics</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\model\player\PlayerSlots.h">
+      <Filter>Classes\model\player</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\model\progression\AchievementBook.h">
       <Filter>Classes\model\progression</Filter>
     </ClInclude>
@@ -1490,9 +1496,6 @@
     <ClInclude Include="..\Classes\model\render\HullMotion.h">
       <Filter>Classes\model\render</Filter>
     </ClInclude>
-    <ClInclude Include="..\Classes\model\render\TankColors.h">
-      <Filter>Classes\model\render</Filter>
-    </ClInclude>
     <ClInclude Include="..\Classes\model\render\MapCamera.h">
       <Filter>Classes\model\render</Filter>
     </ClInclude>
@@ -1533,6 +1536,9 @@
       <Filter>Classes\model\render</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\model\render\Shockwaves.h">
+      <Filter>Classes\model\render</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\render\TankColors.h">
       <Filter>Classes\model\render</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\model\render\TextSize.h">

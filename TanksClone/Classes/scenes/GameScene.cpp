@@ -426,6 +426,15 @@ void GameScene::FinishInit()
 					cocos2d::Director::getInstance()->getScheduler()->setTimeScale(Speed);
 					ShowBanner(Text("REPLAY_SPEED") + (Speed < 1.0f ? " x0.5" : (Speed > 1.0f ? " x2" : " x1")));
 				}
+				else if (InAction == model::InputAction::ToggleSquadHud)
+				{
+					// Bars under the tanks, corner chips, off; the profile keeps the choice, as the settings do.
+					static constexpr const char* Modes[] = { "SQUAD_HUD_BARS", "SQUAD_HUD_CHIPS", "SQUAD_HUD_OFF" };
+					PlayerProfile& Profile = GameContext::Get<ProfileManager>().Get();
+					Profile.SquadHudMode = (Profile.SquadHudMode + 1) % static_cast<int>(std::size(Modes));
+					GameContext::Get<ProfileManager>().Save();
+					ShowBanner(Text("SETTINGS_SQUAD_HUD") + ": " + Text(Modes[Profile.SquadHudMode]));
+				}
 				else if (InAction == model::InputAction::Pause)
 				{
 					Pause.SetPaused(true);

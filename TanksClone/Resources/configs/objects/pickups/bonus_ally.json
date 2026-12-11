@@ -1,0 +1,13 @@
+{
+	"object_type": "Pickup",
+	"node_type": "Sprite",
+	"shadow_caster": "bonus",
+	"texture_path": "player_tank",
+	"layer": "pickups",
+	"collision_width_tiles": 0.625,
+	"collision_height_tiles": 0.625,
+	"scale": 1.2,
+	"bonus_type": "Ally",
+	"look": "cfg.look.pickup_bonus_ally",
+	"balance": "cfg.balance.pickup_bonus_ally"
+}

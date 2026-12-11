@@ -6,6 +6,7 @@
 #include "core/GameConstants.h"
 #include "core/ResourceIds.h"
 #include "model/base/Log.h"
+#include "model/combat/GameEvents.h"
 #include "services/ConfigRefs.h"
 #include "game/ObjectsFactory.h"
 #include "game/PhysicsManager.h"
@@ -21,6 +22,8 @@ namespace game
 void LevelSimulation::Start(StartInfo InInfo)
 {
 	Info = std::move(InInfo);
+	// Calls made before this level (the log lives as long as the process in headless runs) are not this level's.
+	AllyCallsSeen = GameContext::Get<model::GameEvents>().GetCount("ally.called");
 	Info.Director->LoadDrops();
 	Spawner.Reset(new EnemySpawner(Info.World, Info.Playfield, *Info.Level, *Info.EnemySpawns));
 	Spawner->OnSpawned = [this](Vehicle& InEnemy)
@@ -113,8 +116,42 @@ void LevelSimulation::UpdateObjects(const float InDelta)
 	GameContext::Get<ObjectsFactory>().UpdateAll(InDelta);
 }
 
+void LevelSimulation::UpdateAllyCalls()
+{
+	const int Calls = GameContext::Get<model::GameEvents>().GetCount("ally.called");
+	if (Calls <= AllyCallsSeen)
+	{
+		return;
+	}
+	// An ally who fights already is the answer to the call; a dying one is not.
+	Vehicle* const Existing = GameContext::Get<ObjectsFactory>().FindObject<Vehicle>(AllyName.View()).Get();
+	if (Existing && !Existing->IsDestroying())
+	{
+		AllyCallsSeen = Calls;
+		return;
+	}
+	// With no player, or no free tile beside the player, the call waits for the next frame.
+	const Vehicle* const Player = Info.GetPlayer ? Info.GetPlayer() : nullptr;
+	if (!Player)
+	{
+		return;
+	}
+	for (const model::Vec2f Step : { model::Vec2f(1.0f, 0.0f), model::Vec2f(-1.0f, 0.0f), model::Vec2f(0.0f, 1.0f), model::Vec2f(0.0f, -1.0f), model::Vec2f(1.0f, 1.0f), model::Vec2f(-1.0f, 1.0f), model::Vec2f(1.0f, -1.0f), model::Vec2f(-1.0f, -1.0f) })
+	{
+		const model::Vec2f Point = Player->GetPosition() + Step * TileSize;
+		if (Info.Playfield.Contains(Point) && EnemySpawner::IsPointFree(Point))
+		{
+			GameContext::Get<ObjectsFactory>().PlaySpawnFlash(Info.World, Point);
+			SpawnAlly(Info.World, Info.Playfield, Point);
+			AllyCallsSeen = Calls;
+			return;
+		}
+	}
+}
+
 bool LevelSimulation::UpdateRules(const float InWorldDelta)
 {
+	UpdateAllyCalls();
 	bool bWon = false;
 	if (Spawner)
 	{

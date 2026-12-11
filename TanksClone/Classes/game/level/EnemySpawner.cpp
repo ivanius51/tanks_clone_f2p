@@ -181,7 +181,7 @@ void EnemySpawner::TrySpawnNext()
 	Shuffle(CurrentPoints);
 	for (const auto& Point : CurrentPoints)
 	{
-		if (IsReserved(Point) || !IsFree(Point))
+		if (IsReserved(Point) || !IsPointFree(Point))
 		{
 			continue;
 		}
@@ -209,7 +209,7 @@ void EnemySpawner::FinishSpawn(const model::Vec2f& InPoint, std::string_view InE
 	Reserved.Erase(std::remove(Reserved.begin(), Reserved.end(), InPoint), Reserved.end());
 
 	// Something drove onto the point during the flash: this enemy comes later instead.
-	if (!IsFree(InPoint))
+	if (!IsPointFree(InPoint))
 	{
 		Queue.PushBack(InSpawner);
 		return;
@@ -239,15 +239,13 @@ int EnemySpawner::CountAliveEnemies() const
 	return CurrentCount;
 }
 
-bool EnemySpawner::IsFree(const model::Vec2f& InPoint) const
+bool EnemySpawner::IsPointFree(const model::Vec2f& InPoint)
 {
 	const float Side = TileSize - 2 * FreeAreaMargin;
 	const model::RectF Area(InPoint.X - Side / 2, InPoint.Y - Side / 2, Side, Side);
 	return !GameContext::Get<ObjectsFactory>().FindObjectIf<PhysicsObject>([&Area](PhysicsObject& InObject)
-		{ 
-			return !InObject.IsPassable() && InObject.IsInWorld()
-				 && Area.Intersects(InObject.GetCollisionRect()); 
-		});
+		{ return !InObject.IsPassable() && InObject.IsInWorld()
+				 && Area.Intersects(InObject.GetCollisionRect()); });
 }
 
 void EnemySpawner::SpawnAt(const model::Vec2f& InPoint, std::string_view InEnemyId)

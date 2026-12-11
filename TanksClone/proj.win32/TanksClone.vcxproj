@@ -625,6 +625,7 @@
     <ClInclude Include="..\Classes\model\input\InputBindings.h" />
     <ClInclude Include="..\Classes\model\input\InputContextStack.h" />
     <ClInclude Include="..\Classes\model\input\InputTypes.h" />
+    <ClInclude Include="..\Classes\model\player\PlayerSlots.h" />
     <ClInclude Include="..\Classes\model\physics\CellGrid.h" />
     <ClInclude Include="..\Classes\model\physics\Collision.h" />
     <ClInclude Include="..\Classes\model\physics\CornerSlide.h" />

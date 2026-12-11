@@ -29,6 +29,8 @@ public:
 		const TMap<char, TArray<model::Vec2f>>& InPoints);
 
 	void Update(float InDelta);
+	/** True when no solid object stands on the tile at the point: a tank may be put there. */
+	static bool IsPointFree(const model::Vec2f& InPoint);
 
 	bool IsFinished() const;
 	int GetTotal() const;
@@ -50,7 +52,6 @@ private:
 	};
 
 	int CountAliveEnemies() const;
-	bool IsFree(const model::Vec2f& InPoint) const;
 	bool IsReserved(const model::Vec2f& InPoint) const;
 	void FinishSpawn(const model::Vec2f& InPoint, std::string_view InEnemyId, char InSpawner);
 	void StartWave();
