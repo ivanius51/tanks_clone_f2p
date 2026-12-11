@@ -841,6 +841,7 @@
     <ClInclude Include="..\Classes\tests\unit\headless\ReplayLevelHeadlessTests.h" />
     <ClInclude Include="..\Classes\tests\unit\headless\ReplayTests.h" />
     <ClInclude Include="..\Classes\tests\unit\headless\ResourceIdHeadlessTests.h" />
+    <ClInclude Include="..\Classes\tests\unit\headless\SdlPadHeadlessTests.h" />
     <ClInclude Include="..\Classes\tests\unit\headless\StatsTests.h" />
     <ClInclude Include="..\Classes\tests\unit\headless\TankHeadlessTests.h" />
     <ClInclude Include="..\Classes\tests\unit\headless\TankObjectHeadlessTests.h" />
@@ -1100,6 +1101,7 @@
     <ClCompile Include="..\Classes\tests\unit\headless\ReplayLevelHeadlessTests.cpp" />
     <ClCompile Include="..\Classes\tests\unit\headless\ReplayTests.cpp" />
     <ClCompile Include="..\Classes\tests\unit\headless\ResourceIdHeadlessTests.cpp" />
+    <ClCompile Include="..\Classes\tests\unit\headless\SdlPadHeadlessTests.cpp" />
     <ClCompile Include="..\Classes\tests\unit\headless\StatsTests.cpp" />
     <ClCompile Include="..\Classes\tests\unit\headless\TankHeadlessTests.cpp" />
     <ClCompile Include="..\Classes\tests\unit\headless\TankObjectHeadlessTests.cpp" />

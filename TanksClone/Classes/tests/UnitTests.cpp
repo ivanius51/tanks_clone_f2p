@@ -26,6 +26,7 @@
 #include "tests/unit/headless/DataHeadlessTests.h"
 #include "tests/unit/headless/InputActionHeadlessTests.h"
 #include "tests/unit/headless/DeviceRoutingHeadlessTests.h"
+#include "tests/unit/headless/SdlPadHeadlessTests.h"
 #include "tests/unit/headless/DepthLookHeadlessTests.h"
 #include "tests/unit/headless/ResourceIdHeadlessTests.h"
 #include "tests/unit/headless/TankHeadlessTests.h"
@@ -95,6 +96,7 @@ namespace tests
 		AddDataHeadlessTests(Suite);
 		AddInputActionHeadlessTests(Suite);
 		AddDeviceRoutingHeadlessTests(Suite);
+		AddSdlPadHeadlessTests(Suite);
 		AddDepthLookHeadlessTests(Suite);
 		AddResourceIdHeadlessTests(Suite);
 		AddTankHeadlessTests(Suite);
