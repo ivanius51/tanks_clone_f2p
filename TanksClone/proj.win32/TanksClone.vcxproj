@@ -704,6 +704,7 @@
     <ClInclude Include="..\Classes\platform\DisplaySettings.h" />
     <ClInclude Include="..\Classes\platform\FfmpegFrameSink.h" />
     <ClInclude Include="..\Classes\platform\FileLogSink.h" />
+    <ClInclude Include="..\Classes\platform\sdl\SdlGamepadHub.h" />
     <ClInclude Include="..\Classes\platform\SplashWindow.h" />
     <ClInclude Include="..\Classes\platform\win32\XInputGamepad.h" />
     <ClInclude Include="..\Classes\platform\ZlibCompressor.h" />
@@ -712,6 +713,7 @@
     <ClInclude Include="..\Classes\ports\IDisplay.h" />
     <ClInclude Include="..\Classes\ports\IFileSource.h" />
     <ClInclude Include="..\Classes\ports\IFrameSink.h" />
+    <ClInclude Include="..\Classes\ports\IGamepadHub.h" />
     <ClInclude Include="..\Classes\ports\IInputSource.h" />
     <ClInclude Include="..\Classes\ports\ILogSink.h" />
     <ClInclude Include="..\Classes\ports\IMergedWalls.h" />
@@ -1032,6 +1034,7 @@
     <ClCompile Include="..\Classes\platform\cocos\CocosAtlasResource.cpp" />
     <ClCompile Include="..\Classes\platform\cocos\CocosDisplay.cpp" />
     <ClCompile Include="..\Classes\platform\cocos\CocosFileSource.cpp" />
+    <ClCompile Include="..\Classes\platform\sdl\SdlGamepadHub.cpp" />
     <ClCompile Include="..\Classes\platform\ZlibCompressor.cpp" />
     <ClCompile Include="..\Classes\scenes\battle\AiDebugOverlay.cpp" />
     <ClCompile Include="..\Classes\scenes\battle\EffectsEditorPanel.cpp" />

@@ -29,13 +29,13 @@ int main()
 	int Frame = 0;
 	int Virtual = -1;
 	SDL_GameController* Open = nullptr;
-	for (; Frame < 60; ++Frame)
+	for (; Frame < 300; ++Frame)
 	{
 		glfwPollEvents();
 		if (Frame == 5) { Virtual = SDL_JoystickAttachVirtualEx(&Desc); std::printf("attach virtual -> %d\n", Virtual); }
 		if (Frame == 20 && Open) { SDL_JoystickSetVirtualButton(SDL_GameControllerGetJoystick(Open), SDL_CONTROLLER_BUTTON_A, 1); }
 		if (Frame == 25 && Open) { SDL_JoystickSetVirtualAxis(SDL_GameControllerGetJoystick(Open), SDL_CONTROLLER_AXIS_TRIGGERLEFT, 30000); }
-		if (Frame == 40) { SDL_JoystickDetachVirtual(Virtual); }
+		if (Frame == 280) { SDL_JoystickDetachVirtual(Virtual); }
 		SDL_Event E;
 		while (SDL_PollEvent(&E))
 		{

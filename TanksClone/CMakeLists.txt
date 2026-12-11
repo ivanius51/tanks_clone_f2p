@@ -172,6 +172,17 @@ if(WINDOWS)
     target_compile_definitions(${APP_NAME} PRIVATE UNICODE _UNICODE)
 endif()
 
+# Gamepads through SDL (joystick + gamecontroller only, no SDL window): Windows now; Linux and Android use their own SDL build later.
+option(TANKS_SDL_INPUT "Read gamepads through SDL2 instead of XInput" ON)
+if(WINDOWS AND TANKS_SDL_INPUT)
+    set(TANKS_SDL_DIR ${CMAKE_CURRENT_SOURCE_DIR}/third_party/SDL2)
+    target_compile_definitions(${APP_NAME} PRIVATE TANKS_SDL_INPUT=1)
+    target_include_directories(${APP_NAME} PRIVATE ${TANKS_SDL_DIR}/include)
+    target_link_libraries(${APP_NAME} ${TANKS_SDL_DIR}/lib/x86/SDL2.lib)
+    add_custom_command(TARGET ${APP_NAME} POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different ${TANKS_SDL_DIR}/lib/x86/SDL2.dll $<TARGET_FILE_DIR:${APP_NAME}>)
+endif()
+
 if(TANKS_ENABLE_DEBUG_TOOLS)
     target_compile_definitions(${APP_NAME} PRIVATE TANKS_DEBUG_TOOLS)
 endif()

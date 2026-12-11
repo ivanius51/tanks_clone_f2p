@@ -55,19 +55,25 @@ void InputManager::AttachSource()
 
 void InputManager::OnButton(const model::ButtonEvent& InEvent)
 {
+	// The bindings are the same for every pad: the pad number only picks the player's slot.
+	model::InputButton Bound = InEvent.Button;
+	if (Bound.Device == model::InputDevice::Gamepad)
+	{
+		Bound.Player = 1;
+	}
 	if (!InEvent.bPressed)
 	{
 		// The slot may have changed since the press: every stack ignores a release it does not hold.
 		for (const TUniquePtr<model::InputContextStack>& Stack : Stacks)
 		{
-			Stack->OnButton(InEvent.Button, false);
+			Stack->OnButton(Bound, false);
 		}
 		return;
 	}
 	const int Slot = Router.RoutePress(InEvent.Button, Stacks[0]->GetActive() == model::InputContext::Gameplay);
 	if (Slot >= 0)
 	{
-		Stacks[static_cast<std::size_t>(Slot)]->OnButton(InEvent.Button, true);
+		Stacks[static_cast<std::size_t>(Slot)]->OnButton(Bound, true);
 	}
 }
 
