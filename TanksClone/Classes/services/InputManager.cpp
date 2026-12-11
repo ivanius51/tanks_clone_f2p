@@ -259,15 +259,32 @@ const model::InputBindings& InputManager::GetBindings() const
 	return Bindings;
 }
 
+const model::InputButton* InputManager::FindSlotButton(const model::InputContext InContext, const model::InputAction InAction, const std::size_t InSlot) const
+{
+	const model::InputDevice Device = GetLastDevice(InSlot);
+	if (Device == model::InputDevice::Keyboard && Router.GetMode() == model::PlayMode::Local && InSlot < model::MaxPlayerSlots)
+	{
+		const model::DeviceId SlotDevice = Router.GetDeviceOfSlot(InSlot);
+		for (const model::InputButton& Button : Bindings.GetButtons(InContext, InAction))
+		{
+			if (Button.Device == model::InputDevice::Keyboard && model::InputRouter::DeviceOf(Button) == SlotDevice)
+			{
+				return &Button;
+			}
+		}
+	}
+	return Bindings.FindButton(InContext, InAction, Device);
+}
+
 std::string InputManager::GetButtonLabel(const model::InputContext InContext, const model::InputAction InAction, const std::size_t InSlot) const
 {
-	const model::InputButton* const Button = Bindings.FindButton(InContext, InAction, GetLastDevice(InSlot));
+	const model::InputButton* const Button = FindSlotButton(InContext, InAction, InSlot);
 	return Button ? Bindings.GetLabel(*Button) : std::string();
 }
 
 std::string InputManager::GetButtonIcon(const model::InputContext InContext, const model::InputAction InAction, const std::size_t InSlot) const
 {
-	const model::InputButton* const Button = Bindings.FindButton(InContext, InAction, GetLastDevice(InSlot));
+	const model::InputButton* const Button = FindSlotButton(InContext, InAction, InSlot);
 	return Button ? model::GetPromptFrame(*Button, PadFamilyValue) : std::string();
 }
 

@@ -628,6 +628,7 @@
     <ClInclude Include="..\Classes\model\input\InputContextStack.h" />
     <ClInclude Include="..\Classes\model\input\InputRouter.h" />
     <ClInclude Include="..\Classes\model\input\InputTypes.h" />
+    <ClInclude Include="..\Classes\model\input\PromptIcons.h" />
     <ClInclude Include="..\Classes\model\physics\CellGrid.h" />
     <ClInclude Include="..\Classes\model\physics\Collision.h" />
     <ClInclude Include="..\Classes\model\physics\CornerSlide.h" />
@@ -988,6 +989,7 @@
     <ClCompile Include="..\Classes\model\input\InputContextStack.cpp" />
     <ClCompile Include="..\Classes\model\input\InputRouter.cpp" />
     <ClCompile Include="..\Classes\model\input\InputTypes.cpp" />
+    <ClCompile Include="..\Classes\model\input\PromptIcons.cpp" />
     <ClCompile Include="..\Classes\model\physics\CellGrid.cpp" />
     <ClCompile Include="..\Classes\model\physics\Collision.cpp" />
     <ClCompile Include="..\Classes\model\physics\CornerSlide.cpp" />
