@@ -270,6 +270,7 @@ bool GameScene::init(const int InLevelIndex, const Origin InOrigin, const LevelD
 	ApplyLevelLook(Level, Tileset);
 
 	Playfield = cocos2d::Rect(0, 0, Level.GetColumnCount() * TileSize, Level.GetRowCount() * TileSize);
+	PlayfieldModel = view::cocos::FromCocos(Playfield);
 	if (!bTestRun)
 	{
 		for (Wave& CurrentWave : Level.Waves)
@@ -330,7 +331,7 @@ bool GameScene::init(const int InLevelIndex, const Origin InOrigin, const LevelD
 
 void GameScene::InitParts()
 {
-	Director.Init({ World, &Playfield, &Session, &Level, &Spawner, &Script, Outcome.GetFinishedFlag(), bTestRun, IsCustom() });
+	Director.Init({ World, &PlayfieldModel, &Session, &Level, &Spawner, &Script, Outcome.GetFinishedFlag(), bTestRun, IsCustom() });
 	LightPanel.Init(*this, Scenery);
 	PauseContext Menu;
 	Menu.Host = this;
@@ -757,16 +758,16 @@ bool GameScene::BuildStep()
 		break;
 	}
 	case model::TileRole::Pickup:
-		Director.SpawnCrate(Position, ConfigPath(Config));
+		Director.SpawnCrate(model::Vec2f{ Position.x, Position.y }, ConfigPath(Config));
 		break;
 	case model::TileRole::Crate:
-		Director.SpawnCrate(Position, "");
+		Director.SpawnCrate(model::Vec2f{ Position.x, Position.y }, "");
 		break;
 	case model::TileRole::Building:
 	{
 		// The tile marks the top left cell; the building stands on the cells it covers.
 		const float Shift = (static_cast<float>(Entry->SizeTiles) - 1.0f) * 0.5f * TileSize;
-		Director.SpawnBuilding(ConfigPath(Config), cocos2d::Vec2(Position.x + Shift, Position.y - Shift));
+		Director.SpawnBuilding(ConfigPath(Config), model::Vec2f{ Position.x + Shift, Position.y - Shift });
 		break;
 	}
 	case model::TileRole::Prop:

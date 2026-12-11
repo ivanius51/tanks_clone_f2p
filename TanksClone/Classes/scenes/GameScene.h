@@ -24,7 +24,7 @@
 #include "model/base/ResourceId.h"
 #include "scenes/TypedScene.h"
 #include "scenes/battle/AiDebugOverlay.h"
-#include "scenes/battle/BattleDirector.h"
+#include "game/level/BattleDirector.h"
 #include "scenes/battle/GhostTrails.h"
 #include "scenes/battle/LevelScenery.h"
 #include "scenes/battle/EffectsEditorPanel.h"
@@ -183,6 +183,7 @@ private:
 	std::string Tileset;
 	model::GameSession Session;
 	cocos2d::Rect Playfield;
+	model::RectF PlayfieldModel;
 
 	cocos2d::Node* World = nullptr;
 	cocos2d::ClippingRectangleNode* PlayClip = nullptr;
