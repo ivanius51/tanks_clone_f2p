@@ -39,7 +39,11 @@ struct SlotChange
  *  - Listening: StartJoin() (the pause-menu button, or OnLevelStart with "PLAYERS: 2"). It has no timeout. The next press
  *    of a device that is not bound takes the next free slot, whatever button it is, so the joining device can never
  *    cancel itself. It ends only by joining or by CancelJoin() (the button again, mouse, touch) or by the main player's
- *    device pressing Escape or pad B. Other presses of the main device pass on to the menu, a secondary player's are ignored.
+ *    device pressing Escape or pad B (with a keyboard main player Escape cancels from either keyboard half). Other presses
+ *    of the main device pass on to the menu, a secondary player's are ignored. With a keyboard main player the other
+ *    half joins only with its movement keys (arrows or W A S D): Enter, Tab and the like are shared menu keys.
+ *    When a level starts with PLAYERS 2 and no main device is known yet, the first device that presses becomes the
+ *    main player's (slot 0), the next unbound one joins.
  *  - During play: an unbound pad pressing Start, or the keyboard half the main player never used pressing Enter (arrows)
  *    or Tab (WASD), joins at once, if "join during play" is on and the main player has played already.
  * The press that joins or cancels is consumed (RoutePress returns ConsumedPress).
@@ -96,6 +100,8 @@ private:
 	bool TryJoinDuringPlay(DeviceId InDevice, const InputButton& InButton);
 	/** Gives the next free slot to the device; false when none is free. */
 	bool Join(DeviceId InDevice);
+	void StartJoinListening(bool bInDeferMain);
+	static bool IsKeyboardDevice(DeviceId InDevice);
 	bool IsMainUsed(DeviceId InDevice) const;
 	DeviceId MainDeviceForJoin() const;
 	void Free(std::size_t InSlot);
@@ -117,6 +123,8 @@ private:
 	TArray<DeviceId> MainUsed;
 	DeviceId MainDevice = 0;
 	bool bJoinDuringPlay = true;
+	/** Listening started before the main device was known: the first press takes slot 0. */
+	bool bMainPending = false;
 	std::size_t PlayersAtStart = 1;
 };
 } // namespace game::model

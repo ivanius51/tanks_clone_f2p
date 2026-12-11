@@ -219,7 +219,7 @@ void AddDeviceRoutingHeadlessTests(TestSuite& InSuite)
 			Router.RoutePress(InputButton::FromPad(PadButton::A, 2), false);
 			InContext.Expect(Router.GetMode() == PlayMode::Local, "listening from the pause menu still joins"); });
 
-	InSuite.Add("Router: PLAYERS 2 opens the level already listening; PLAYERS 1 and Local do not", [](TestContext& InContext)
+	InSuite.Add("Router: PLAYERS 2 opens the level listening; the first device that presses is the main player", [](TestContext& InContext)
 		{
 			InputRouter Router;
 			Router.OnLevelStart();
@@ -228,11 +228,50 @@ void AddDeviceRoutingHeadlessTests(TestSuite& InSuite)
 			InContext.ExpectEqual(Router.GetPlayersAtStart(), std::size_t(2), "stored");
 			Router.OnLevelStart();
 			InContext.Expect(Router.IsJoining(), "two players: listening from the first frame");
-			Router.RoutePress(InputButton::FromPad(PadButton::A, 1), false);
-			InContext.Expect(Router.GetMode() == PlayMode::Local, "a device joined");
+			InContext.ExpectEqual(Router.RoutePress(InputButton::FromKey(Key::Up), false), 0, "the first press (arrows) is the main player's, not a join");
+			InContext.ExpectEqual(Router.GetDeviceOfSlot(0), KeyboardArrowsDevice, "slot 0 is the arrows");
+			InContext.Expect(Router.IsJoining() && Router.GetMode() == PlayMode::Solo, "still listening, still Solo");
+			InContext.ExpectEqual(Router.RoutePress(InputButton::FromPad(PadButton::A, 2), false), InputRouter::ConsumedPress, "the next unbound device joins");
+			InContext.Expect(Router.GetMode() == PlayMode::Local, "Local");
 			Router.OnLevelStart();
 			InContext.Expect(!Router.IsJoining(), "a restart in Local keeps the devices and does not listen again");
 			InContext.ExpectEqual(Router.GetPlayerCount(), std::size_t(2), "both players stay"); });
+
+	InSuite.Add("Router: with a keyboard main player Escape cancels from either half, and the other half joins by movement keys only", [](TestContext& InContext)
+		{
+			InputRouter Arrows;
+			Arrows.RoutePress(InputButton::FromKey(Key::Up), true);
+			Arrows.StartJoin();
+			InContext.ExpectEqual(Arrows.RoutePress(InputButton::FromKey(Key::Escape), false), InputRouter::ConsumedPress, "Escape belongs to the WASD half but the arrows player cancels with it");
+			InContext.Expect(!Arrows.IsJoining() && Arrows.GetMode() == PlayMode::Solo, "cancelled, nobody joined");
+			InputRouter Wasd;
+			Wasd.RoutePress(InputButton::FromKey(Key::W), true);
+			Wasd.StartJoin();
+			InContext.ExpectEqual(Wasd.RoutePress(InputButton::FromKey(Key::Enter), false), 0, "Enter is a shared menu key: the main player confirms, nobody joins");
+			InContext.Expect(Wasd.IsJoining(), "still listening");
+			InContext.ExpectEqual(Wasd.RoutePress(InputButton::FromKey(Key::Left), false), InputRouter::ConsumedPress, "an arrow key joins");
+			InContext.ExpectEqual(Wasd.GetDeviceOfSlot(1), KeyboardArrowsDevice, "as the arrows"); });
+
+	InSuite.Add("Router: a fifth device does not join and its press is not consumed; leaving forgets a device as a main device", [](TestContext& InContext)
+		{
+			InputRouter Router;
+			Router.RoutePress(InputButton::FromKey(Key::W), true);
+			for (int Pad = 1; Pad <= 3; ++Pad)
+			{
+				Router.StartJoin();
+				Router.RoutePress(InputButton::FromPad(PadButton::A, Pad), false);
+			}
+			Router.StartJoin();
+			InContext.ExpectEqual(Router.RoutePress(InputButton::FromPad(PadButton::A, 4), false), InputRouter::IgnoredPress, "no free slot: ignored, not consumed");
+			Router.Unbind(3);
+			Router.RoutePress(InputButton::FromPad(PadButton::A, 3), true);
+			Router.SetSolo();
+			InputRouter Fresh;
+			Fresh.RoutePress(InputButton::FromKey(Key::W), true);
+			Fresh.StartJoin();
+			Fresh.RoutePress(InputButton::FromPad(PadButton::A, 1), false);
+			Fresh.Unbind(1);
+			InContext.ExpectEqual(Fresh.RoutePress(InputButton::FromPad(PadButton::Start, 1), true), InputRouter::ConsumedPress, "the device that left can join again with Start (it was not a main device)"); });
 
 	InSuite.Add("Router: joining stops without a free slot; SetSolo frees all secondary slots", [](TestContext& InContext)
 		{

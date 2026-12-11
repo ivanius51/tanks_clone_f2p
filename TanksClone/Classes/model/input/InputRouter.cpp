@@ -54,15 +54,28 @@ DeviceId InputRouter::GetDeviceOfSlot(const std::size_t InSlot) const
 
 void InputRouter::StartJoin()
 {
+	StartJoinListening(false);
+}
+
+void InputRouter::StartJoinListening(const bool bInDeferMain)
+{
 	if (Slots.IsSuspended(0))
 	{
 		// The main pad was lost: the device that is playing now takes the main slot.
 		Slots.ReleaseSlot(0);
 	}
+	bMainPending = false;
 	if (!Slots.IsTaken(0))
 	{
-		const DeviceId Main = MainDeviceForJoin();
-		Slots.Claim(Main, IdentityOf(Main));
+		if (bInDeferMain && MainDevice == 0)
+		{
+			bMainPending = true;
+		}
+		else
+		{
+			const DeviceId Main = MainDeviceForJoin();
+			Slots.Claim(Main, IdentityOf(Main));
+		}
 	}
 	bJoining = true;
 }
@@ -70,6 +83,12 @@ void InputRouter::StartJoin()
 void InputRouter::CancelJoin()
 {
 	bJoining = false;
+	bMainPending = false;
+}
+
+bool InputRouter::IsKeyboardDevice(const DeviceId InDevice)
+{
+	return InDevice == KeyboardWasdDevice || InDevice == KeyboardArrowsDevice;
 }
 
 void InputRouter::ToggleJoin()
@@ -108,7 +127,7 @@ void InputRouter::OnLevelStart()
 {
 	if (PlayersAtStart > 1 && Mode == PlayMode::Solo)
 	{
-		StartJoin();
+		StartJoinListening(true);
 	}
 }
 
@@ -145,6 +164,14 @@ void InputRouter::Free(const std::size_t InSlot)
 	}
 	const DeviceId Device = Slots.BoundDeviceOf(InSlot);
 	Slots.ReleaseSlot(InSlot);
+	for (std::size_t Index = 0; Index < MainUsed.Size(); ++Index)
+	{
+		if (MainUsed[Index] == Device)
+		{
+			MainUsed.RemoveAt(Index);
+			break;
+		}
+	}
 	Emit(InSlot, Device, SlotEvent::Left);
 }
 
@@ -234,13 +261,47 @@ bool InputRouter::Join(const DeviceId InDevice)
 
 int InputRouter::RouteJoinPress(const DeviceId InDevice, const InputButton& InButton)
 {
+	if (bMainPending)
+	{
+		// Nobody has played yet: the first device that presses is the main player's, listening goes on.
+		bMainPending = false;
+		Slots.Claim(InDevice, IdentityOf(InDevice));
+		return 0;
+	}
+	const DeviceId MainBound = Slots.BoundDeviceOf(0);
+	const bool bKeyboardButton = InButton.Device == InputDevice::Keyboard;
+	if (bKeyboardButton && IsKeyboardDevice(MainBound))
+	{
+		// One physical keyboard: Escape of either half is the main player's cancel; the other half joins with its movement keys only.
+		if (InButton.Code == static_cast<int>(Key::Escape))
+		{
+			CancelJoin();
+			return ConsumedPress;
+		}
+		if (InDevice == MainBound)
+		{
+			return 0;
+		}
+		if (Slots.SlotOf(InDevice) > 0)
+		{
+			return IgnoredPress;
+		}
+		const Key Code = static_cast<Key>(InButton.Code);
+		const bool bMovement = Code == Key::Up || Code == Key::Down || Code == Key::Left || Code == Key::Right
+			|| Code == Key::W || Code == Key::A || Code == Key::S || Code == Key::D;
+		if (!bMovement)
+		{
+			return 0;
+		}
+		CancelJoin();
+		return Join(InDevice) ? ConsumedPress : IgnoredPress;
+	}
 	const int Bound = Slots.SlotOf(InDevice);
 	if (Bound == 0)
 	{
-		const bool bCancel = InButton.Device == InputDevice::Gamepad ? InButton.Code == static_cast<int>(PadButton::B) : InButton.Code == static_cast<int>(Key::Escape);
-		if (bCancel)
+		if (InButton.Device == InputDevice::Gamepad && InButton.Code == static_cast<int>(PadButton::B))
 		{
-			bJoining = false;
+			CancelJoin();
 			return ConsumedPress;
 		}
 		return 0;
@@ -250,9 +311,8 @@ int InputRouter::RouteJoinPress(const DeviceId InDevice, const InputButton& InBu
 		return IgnoredPress;
 	}
 	// Any press of a device that is not bound joins, so the joining device's own Escape or B cannot cancel its join.
-	bJoining = false;
-	Join(InDevice);
-	return ConsumedPress;
+	CancelJoin();
+	return Join(InDevice) ? ConsumedPress : IgnoredPress;
 }
 
 bool InputRouter::TryJoinDuringPlay(const DeviceId InDevice, const InputButton& InButton)
@@ -271,10 +331,12 @@ bool InputRouter::TryJoinDuringPlay(const DeviceId InDevice, const InputButton& 
 	if (!Slots.IsTaken(0))
 	{
 		const DeviceId Main = MainDeviceForJoin();
-		Slots.Claim(Main, IdentityOf(Main));
+		if (Slots.Claim(Main, IdentityOf(Main)) != 0)
+		{
+			return false;
+		}
 	}
-	Join(InDevice);
-	return true;
+	return Join(InDevice);
 }
 
 int InputRouter::RoutePress(const InputButton& InButton, const bool bInGameplay)
