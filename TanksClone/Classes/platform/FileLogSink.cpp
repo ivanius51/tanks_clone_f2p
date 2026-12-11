@@ -11,18 +11,18 @@ namespace game
 
 namespace
 {
-const char* LevelPrefix(const model::ELogLevel InLevel)
-{
-	switch (InLevel)
+	const char* LevelPrefix(const model::ELogLevel InLevel)
 	{
+		switch (InLevel)
+		{
 		case model::ELogLevel::Warning:
 			return "[warning] ";
 		case model::ELogLevel::Error:
 			return "[error] ";
 		default:
 			return "";
+		}
 	}
-}
 } // namespace
 
 FileLogSink::FileLogSink(const std::string& InFilePath)
@@ -34,13 +34,25 @@ void FileLogSink::Write(const model::ELogLevel InLevel, const std::string_view I
 {
 	const std::string Line = std::string(LevelPrefix(InLevel)) + std::string(InText) + "\n";
 	std::fputs(Line.c_str(), stdout);
-	std::fflush(stdout);
 #ifdef _WIN32
 	OutputDebugStringA(Line.c_str());
 #endif
 	if (File.is_open())
 	{
 		File << Line;
+	}
+	// Info waits for the end of the frame; what is wrong must survive a crash right away.
+	if (InLevel != model::ELogLevel::Info)
+	{
+		Flush();
+	}
+}
+
+void FileLogSink::Flush()
+{
+	std::fflush(stdout);
+	if (File.is_open())
+	{
 		File.flush();
 	}
 }

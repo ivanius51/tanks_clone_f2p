@@ -7,6 +7,8 @@
 #include "game/control/PlayerInputController.h"
 #include "game/objects/Vehicle.h"
 #include "game/objects/Wall.h"
+#include "model/base/Log.h"
+#include "viewmodel/GameObjectState.h"
 #include "model/tilemerge/GroundMap.h"
 #include "services/GroundManager.h"
 #include "services/LevelLegendManager.h"
@@ -103,6 +105,8 @@ void LevelRunner::Step(const float InDelta)
 		Finish(true);
 	}
 	Director.Update(WorldDelta);
+	// The end of the frame: what the log kept back goes out.
+	model::Log::Flush();
 }
 
 float LevelRunner::RunUntilFinished(const float InFrame, const float InLimit)
@@ -118,5 +122,53 @@ float LevelRunner::RunUntilFinished(const float InFrame, const float InLimit)
 void LevelRunner::Finish(const bool bInWon)
 {
 	Outcome.Finish(bInWon);
+}
+} // namespace game
+
+namespace game
+{
+std::string LevelRunner::DescribeMap() const
+{
+	const int Rows = Level.GetRowCount();
+	const int Columns = Level.GetColumnCount();
+	TArray<std::string> Grid;
+	for (const std::string& Row : Level.Rows)
+	{
+		Grid.PushBack(Row);
+	}
+	const auto Put = [&Grid, Rows, Columns](const model::Vec2f& InPosition, const char InMark)
+	{
+		const int Column = static_cast<int>(InPosition.X / TileSize);
+		const int Row = Rows - 1 - static_cast<int>(InPosition.Y / TileSize);
+		if (Column >= 0 && Column < Columns && Row >= 0 && Row < Rows)
+		{
+			Grid[static_cast<size_t>(Row)][static_cast<size_t>(Column)] = InMark;
+		}
+	};
+	// The tiles say what was built; what still stands is drawn over them, so a broken wall shows as the empty cell it left.
+	for (std::string& Row : Grid)
+	{
+		for (char& Cell : Row)
+		{
+			Cell = '.';
+		}
+	}
+	const ObjectsFactory& Factory = GameContext::Get<ObjectsFactory>();
+	Factory.ForEachObject(EObjectType::Wall, [&Put](const FGameObjectHandle& InObject)
+		{ Put(InObject->GetPosition(), '#'); });
+	Factory.ForEachObject(EObjectType::Pickup, [&Put](const FGameObjectHandle& InObject)
+		{ Put(InObject->GetPosition(), '+'); });
+	Factory.ForEachObject(EObjectType::Bullet, [&Put](const FGameObjectHandle& InObject)
+		{ Put(InObject->GetPosition(), 'o'); });
+	Factory.ForEachObject(EObjectType::Vehicle, [&Put](const FGameObjectHandle& InObject)
+		{ Put(InObject->GetPosition(), InObject->GetTeam() == ETeam::Player ? 'P' : 'E'); });
+
+	std::string Text = "map " + std::to_string(Columns) + "x" + std::to_string(Rows) + " at " + std::to_string(static_cast<int>(Elapsed)) + " s, kills "
+					   + std::to_string(Session.Kills) + "/" + std::to_string(Session.TotalEnemies) + ", player " + (Player ? "hp " + std::to_string(Player->GetHealth()) : std::string("gone")) + "\n";
+	for (const std::string& Row : Grid)
+	{
+		Text += Row + "\n";
+	}
+	return Text;
 }
 } // namespace game

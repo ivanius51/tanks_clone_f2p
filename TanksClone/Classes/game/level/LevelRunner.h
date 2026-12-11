@@ -34,6 +34,12 @@ public:
 	/** Steps by InFrame until the level ends or InLimit seconds pass; returns the seconds run. */
 	float RunUntilFinished(float InFrame, float InLimit);
 
+	/**
+	 * The level as text, one character per tile, top row first: what stands there now (# wall, P the player, E an enemy, o a bullet,
+	 * + a pickup) over the tile the level was built from (. is empty). A header line gives the time, kills and health.
+	 */
+	std::string DescribeMap() const;
+
 	bool IsFinished() const { return Outcome.IsFinished(); }
 	bool WasWon() const { return Outcome.WasWon(); }
 	float GetElapsed() const { return Elapsed; }

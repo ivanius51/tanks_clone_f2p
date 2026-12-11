@@ -1,6 +1,7 @@
 #include "platform/CrashReporter.h"
 
 #include "core/CrashAttachments.h"
+#include "model/base/Log.h"
 
 #include <array>
 #include <cstdio>
@@ -339,6 +340,7 @@ namespace
 
 	[[noreturn]] void ReportAndExit(const std::string& InReason, EXCEPTION_POINTERS* const InException)
 	{
+		model::Log::Flush();
 		if (GState.bReporting)
 		{
 			TerminateProcess(GetCurrentProcess(), CrashReporter::CrashExitCode);

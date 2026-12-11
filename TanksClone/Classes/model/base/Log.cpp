@@ -11,12 +11,20 @@ namespace game::model
 
 namespace
 {
-ports::ILogSink* GSink{ nullptr };
+	ports::ILogSink* GSink{ nullptr };
 }
 
 void Log::SetSink(ports::ILogSink* const InSink)
 {
 	GSink = InSink;
+}
+
+void Log::Flush()
+{
+	if (GSink)
+	{
+		GSink->Flush();
+	}
 }
 
 void Log::Write(const ELogLevel InLevel, const char* const InFormat, ...)

@@ -10,7 +10,7 @@ namespace game
 
 /**
  * Log sink for desktop builds: every line goes to stdout, the debugger output (Windows) and a log file that is
- * restarted on each run and flushed per line, so it survives a crash and sits next to the crash reports.
+ * restarted on each run and flushed at the end of each frame (warnings and errors at once, and before a crash report), so it survives a crash and sits next to the crash reports.
  */
 class FileLogSink : public ports::ILogSink
 {
@@ -18,6 +18,7 @@ public:
 	explicit FileLogSink(const std::string& InFilePath);
 
 	void Write(model::ELogLevel InLevel, std::string_view InText) override;
+	void Flush() override;
 
 private:
 	std::ofstream File;

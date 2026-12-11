@@ -128,6 +128,7 @@ int RunSimulationNoWindow()
 	const std::string Which = ArgumentValue("--sim");
 	const std::string SecondsText = ArgumentValue("--sim-seconds");
 	const float Limit = SecondsText.empty() ? 120.0f : static_cast<float>(std::atof(SecondsText.c_str()));
+	const bool bMaps = std::strstr(GetCommandLineA(), "--sim-map") != nullptr;
 	const bool bBot = std::strstr(GetCommandLineA(), "--sim-nobot") == nullptr;
 	const int Count = LevelLoader::GetBuiltinCount();
 	const int First = Which.empty() ? 0 : std::max(0, std::atoi(Which.c_str()) - 1);
@@ -160,6 +161,10 @@ int RunSimulationNoWindow()
 				DestroyAllObjects();
 				continue;
 			}
+			if (bMaps)
+			{
+				Say(Runner.DescribeMap());
+			}
 			// A line of status every simulated 10 seconds, so a long run shows it is alive.
 			while (!Runner.IsFinished() && Seconds < Limit)
 			{
@@ -167,6 +172,10 @@ int RunSimulationNoWindow()
 				const double Wall = std::chrono::duration<double>(std::chrono::steady_clock::now() - Begin).count();
 				std::printf("\r  level %d: %5.0f s played, %d kills of %d, %.0fx real time   ", Index + 1, Seconds, Runner.GetSession().Kills, Runner.GetSession().TotalEnemies, Wall > 0.0 ? Seconds / Wall : 0.0);
 				std::fflush(stdout);
+			}
+			if (bMaps)
+			{
+				Say(Runner.DescribeMap());
 			}
 			bFinished = Runner.IsFinished();
 			bWon = Runner.WasWon();

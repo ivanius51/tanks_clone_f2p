@@ -24,6 +24,9 @@ class Log
 public:
 	static void SetSink(ports::ILogSink* InSink);
 
+	/** Writes out what the sink kept back: lines are buffered until the end of the frame (warnings and errors go out at once). */
+	static void Flush();
+
 	static void Write(ELogLevel InLevel, const char* InFormat, ...);
 
 	template <typename... TArgs>
