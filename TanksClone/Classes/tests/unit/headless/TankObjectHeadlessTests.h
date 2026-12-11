@@ -1,8 +1,8 @@
-﻿#pragma once
+#pragma once
 
 namespace game::tests
 {
 class TestSuite;
 
-void AddWeaponTests(TestSuite& InSuite);
+void AddTankObjectHeadlessTests(TestSuite& InSuite);
 } // namespace game::tests

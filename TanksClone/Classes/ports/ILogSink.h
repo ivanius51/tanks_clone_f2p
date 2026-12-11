@@ -16,5 +16,7 @@ public:
 	virtual ~ILogSink() = default;
 
 	virtual void Write(model::ELogLevel InLevel, std::string_view InText) = 0;
+	/** Pushes what the sink holds back to its destination; called at the end of a frame and before a crash report. */
+	virtual void Flush() {}
 };
 } // namespace game::ports

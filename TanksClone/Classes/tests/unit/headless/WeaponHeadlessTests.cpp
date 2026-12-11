@@ -1,24 +1,11 @@
-#include "tests/unit/engine/WeaponTests.h"
-#include "tests/unit/engine/UnitTestHelpers.h"
+﻿#include "tests/unit/headless/HeadlessOnly.h"
+#include "tests/unit/headless/WeaponHeadlessTests.h"
+
+#include <algorithm>
+#include <cmath>
+#include <string>
 
 #include "ports/ILogSink.h"
-#include <algorithm>
-#include <fstream>
-#include <atomic>
-#include <chrono>
-#include <cmath>
-#include <cstdint>
-#include <filesystem>
-#include <map>
-#include <optional>
-#include <set>
-#include <string>
-#include <string_view>
-#include <tuple>
-#include <thread>
-#include "2d/CCFontAtlas.h"
-#include "2d/CCFontAtlasCache.h"
-#include "ui/CocosConvert.h"
 #include "core/ConfigReader.h"
 #include "core/DataConverter.h"
 #include "core/GameConstants.h"
@@ -37,8 +24,6 @@
 #include "core/ObjectCast.h"
 #include "core/ResourceIds.h"
 #include "templates/TTypeList.h"
-#include "view/cocos/fx/GroundShadow.h"
-#include "view/cocos/fx/ShadowLayer.h"
 #include "game/ai/AiQueries.h"
 #include "game/ai/AiSettings.h"
 #include "game/ai/AiSettingsLoader.h"
@@ -58,7 +43,6 @@
 #include "game/ObjectsFactory.h"
 #include "game/ResourceManifest.h"
 #include "game/control/PlayerControls.h"
-#include "view/cocos/fx/TankTilt.h"
 #include "model/input/InputBindings.h"
 #include "model/ai/CloakCycle.h"
 #include "model/progression/CampaignList.h"
@@ -67,8 +51,6 @@
 #include "model/editor/LightControlRules.h"
 #include "model/editor/LightEditorSpawns.h"
 #include "model/editor/LitClassesWriter.h"
-#include "services/DepthLook.h"
-#include "view/cocos/fx/SpriteLight.h"
 #include "model/render/PointLights.h"
 #include "model/render/GraphicsQuality.h"
 #include "model/physics/GridPath.h"
@@ -105,9 +87,6 @@
 #include "model/ai/RepairPicker.h"
 #include "model/combat/ShotSide.h"
 #include "model/input/InputContextStack.h"
-#include "platform/cocos/CocosKeyboardInput.h"
-#include "platform/cocos/LegacyProfile.h"
-#include "platform/SplashWindow.h"
 #include "ports/IAudioOutput.h"
 #include "ports/IStorage.h"
 #include "services/ProfileSerializer.h"
@@ -130,7 +109,6 @@
 #include "model/progression/DifficultyBook.h"
 #include "model/combat/DropRoller.h"
 #include "model/base/RefCounted.h"
-#include "platform/AllocationCounter.h"
 #include "model/base/ResourceStatus.h"
 #include "model/base/ResourceTable.h"
 #include "model/render/ScreenLayout.h"
@@ -138,44 +116,23 @@
 #include "model/render/TextSize.h"
 #include "model/physics/CellGrid.h"
 #include "model/base/WorkQueue.h"
-#include "scenes/WidgetEditorScene.h"
-#include "scenes/MenuScene.h"
-#include "scenes/SettingsScene.h"
-#include "services/ResourceHolder.h"
 #include "services/ResourceLoadJob.h"
-#include "services/AudioManager.h"
-#include "platform/DisplaySettings.h"
 #include "services/ResourceManager.h"
-#include "ui/LayoutWidget.h"
-#include "ui/WidgetFactory.h"
-#include "viewmodel/MenuEditSession.h"
-#include "viewmodel/ViewDef.h"
-#include "viewmodel/WidgetDef.h"
-#include "viewmodel/WidgetEditSession.h"
-#include "services/GlyphCoverage.h"
 #include "services/ProfileManager.h"
-#include "ui/RenderOrder.h"
 #include "services/StringsManager.h"
-#include "services/UiStyle.h"
 #include "services/UpgradeManager.h"
 #include "services/AchievementManager.h"
-#include "tests/editor/EditorHistoryTests.h"
-#include "tests/world/CollisionTests.h"
-#include "tests/world/TileMergeTests.h"
-#include "tests/editor/EditorLayoutTests.h"
-#include "tests/editor/EditorLibraryTests.h"
-#include "tests/editor/EditorToolsTests.h"
-#include "tests/Showcase.h"
-#include "tests/TestSelection.h"
-#include "ui/Widgets.h"
+#include "tests/framework/TestFramework.h"
+#include "tests/unit/headless/HeadlessWorld.h"
 
 namespace game::tests
 {
-void AddWeaponTests(TestSuite& InSuite)
+void AddWeaponHeadlessTests(TestSuite& InSuite)
 {
 	InSuite.Add("Weapons: the player switches between the cannon and the machine gun", [](TestContext& InContext)
 		{
-						Vehicle* CurrentTank = CreateTank(InContext, PlayerTankPath());
+		HeadlessWorld World;
+						Vehicle* CurrentTank = World.CreateTank(InContext, HeadlessWorld::PlayerTankPath());
 						if (!CurrentTank)
 						{
 							return;
@@ -189,7 +146,8 @@ void AddWeaponTests(TestSuite& InSuite)
 
 	InSuite.Add("Weapons: the machine gun fires without shells, weaker and faster", [](TestContext& InContext)
 		{
-						Vehicle* CurrentTank = CreateTank(InContext, PlayerTankPath());
+		HeadlessWorld World;
+						Vehicle* CurrentTank = World.CreateTank(InContext, HeadlessWorld::PlayerTankPath());
 						if (!CurrentTank)
 						{
 							return;
@@ -213,7 +171,8 @@ void AddWeaponTests(TestSuite& InSuite)
 
 	InSuite.Add("Weapons: an enemy without a weapons list has one cannon", [](TestContext& InContext)
 		{
-						Vehicle* CurrentTank = CreateTank(InContext, "configs/objects/movables/tanks/enemies/Basic.json");
+		HeadlessWorld World;
+						Vehicle* CurrentTank = World.CreateTank(InContext, "configs/objects/movables/tanks/enemies/Basic.json");
 						if (CurrentTank)
 						{
 							InContext.ExpectEqual(CurrentTank->GetWeaponCount(), size_t(1), "one weapon");

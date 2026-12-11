@@ -27,6 +27,8 @@ public:
 	InputManager& operator=(const InputManager&) = delete;
 
 	void Init();
+	/** Listens to the context's current input source (again, after it was changed). */
+	void AttachSource();
 
 	ListenerId AddListener(const ActionHandler& InHandler);
 	void RemoveListener(ListenerId InId);

@@ -126,6 +126,10 @@ ports::IAudioOutput& GameContext::GetAudioOutput() const
 
 ports::IInputSource& GameContext::GetInputSource() const
 {
+	if (InputOverride)
+	{
+		return *InputOverride;
+	}
 	return Adapters.Get<view::cocos::CocosKeyboardInput>();
 }
 

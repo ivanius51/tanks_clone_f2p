@@ -1,12 +1,20 @@
 #include "game/level/LevelSimulation.h"
 
+#include <cmath>
+
 #include "core/GameContext.h"
+#include "core/GameConstants.h"
+#include "core/ResourceIds.h"
+#include "model/base/Log.h"
+#include "services/ConfigRefs.h"
 #include "game/ObjectsFactory.h"
 #include "game/PhysicsManager.h"
 #include "game/control/PlayerInputController.h"
 #include "game/objects/Vehicle.h"
 #include "services/MusicManager.h"
+#include "services/ResourceManager.h"
 #include "services/StringsManager.h"
+#include "services/UpgradeManager.h"
 
 namespace game
 {
@@ -49,6 +57,30 @@ void LevelSimulation::Start(StartInfo InInfo)
 			Info.ShowBanner(GameContext::Get<StringsManager>().GetString("WAVE_WORD") + " " + std::to_string(InWave) + "/" + std::to_string(InWaveCount));
 		}
 	};
+}
+
+Vehicle* LevelSimulation::SpawnPlayer(const ports::FViewLayer InWorld, const model::RectF& InBounds, const model::Vec2f& InPosition, const float InHealthShare, const float InAmmoShare)
+{
+	model::JsonValue::Object Overrides;
+	Overrides.InsertOrAssign("position", model::JsonValue(InPosition));
+	const std::string_view Path = GameContext::Get<ResourceManager>().ResolvePath(ids::configs::PlayerTank, model::ResourceKind::Config).View();
+	auto NewPlayer = GameContext::Get<ObjectsFactory>().CreateFromConfig<Vehicle>(Path, InWorld, Overrides);
+	if (!NewPlayer)
+	{
+		model::Log::Error("LevelSimulation: could not create the player tank");
+		return nullptr;
+	}
+	NewPlayer->SetBounds(InBounds);
+	GameContext::Get<UpgradeManager>().ApplyTo(*NewPlayer);
+	if (InHealthShare < 1.0f)
+	{
+		NewPlayer->SetHealth(static_cast<int>(std::ceil(NewPlayer->GetMaxHealth() * InHealthShare)));
+	}
+	if (InAmmoShare < 1.0f && !NewPlayer->HasUnlimitedAmmo())
+	{
+		NewPlayer->SetAmmo(static_cast<int>(std::ceil(NewPlayer->GetMaxAmmo() * InAmmoShare)));
+	}
+	return NewPlayer.Get();
 }
 
 void LevelSimulation::BeginFrame()

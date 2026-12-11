@@ -1,4 +1,5 @@
 #include "AppDelegate.h"
+#include "model/base/Log.h"
 
 #include <array>
 #include <string>
@@ -118,6 +119,9 @@ bool AppDelegate::applicationDidFinishLaunching()
 	{
 		game::view::cocos::SetHeadlessVisuals(true);
 	}
+	// Lines the log kept back go out at the end of every frame, even while the Director is paused.
+	DirectorInstance->getEventDispatcher()->addCustomEventListener(cocos2d::Director::EVENT_AFTER_DRAW, [](cocos2d::EventCustom*)
+		{ game::model::Log::Flush(); });
 	// Sent before the Director clears its scheduler and listeners: managers still unhook from a live engine.
 	DirectorInstance->getEventDispatcher()->addCustomEventListener(cocos2d::Director::EVENT_RESET, [](cocos2d::EventCustom*)
 		{ game::GameContext::Get().Shutdown(); });

@@ -18,7 +18,7 @@
 #include "tests/unit/headless/AttachmentTests.h"
 #include "tests/unit/headless/TimeTests.h"
 #include "tests/unit/engine/ObjectCastTests.h"
-#include "tests/unit/engine/ObjectsFactoryTests.h"
+#include "tests/unit/headless/ObjectsFactoryTests.h"
 #include "tests/unit/engine/ReplayLevelTests.h"
 #include "tests/unit/headless/StatsTests.h"
 #include "tests/unit/headless/BuffTests.h"
@@ -29,13 +29,21 @@
 #include "tests/unit/headless/ResourceIdHeadlessTests.h"
 #include "tests/unit/headless/TankHeadlessTests.h"
 #include "tests/unit/headless/TurnHeadlessTests.h"
+#include "tests/unit/headless/ObjectCastHeadlessTests.h"
+#include "tests/unit/headless/EditorHeadlessTests.h"
+#include "tests/unit/headless/NewWeaponHeadlessTests.h"
+#include "tests/unit/headless/TankObjectHeadlessTests.h"
+#include "tests/unit/headless/WeaponHeadlessTests.h"
+#include "tests/unit/headless/WallHeadlessTests.h"
+#include "tests/unit/headless/TurnTankHeadlessTests.h"
+#include "tests/unit/headless/MovementTankHeadlessTests.h"
+#include "tests/unit/headless/ReplayLevelHeadlessTests.h"
 #include "tests/unit/headless/WidgetLayoutHeadlessTests.h"
 #include "tests/unit/engine/DataTests.h"
 #include "tests/unit/engine/TankTests.h"
 #include "tests/unit/headless/ContainerTests.h"
 #include "tests/unit/engine/ResourceTests.h"
 #include "tests/unit/engine/WallTests.h"
-#include "tests/unit/engine/WeaponTests.h"
 #include "tests/unit/headless/UpgradeTreeTests.h"
 #include "tests/unit/engine/TurnTests.h"
 #include "tests/unit/engine/DepthLookTests.h"
@@ -90,6 +98,16 @@ namespace tests
 		AddTankHeadlessTests(Suite);
 		AddTurnHeadlessTests(Suite);
 		AddWidgetLayoutHeadlessTests(Suite);
+		AddReplayLevelHeadlessTests(Suite);
+		AddMovementTankHeadlessTests(Suite);
+		AddObjectCastHeadlessTests(Suite);
+		AddObjectsFactoryTests(Suite);
+		AddEditorHeadlessTests(Suite);
+		AddNewWeaponHeadlessTests(Suite);
+		AddTankObjectHeadlessTests(Suite);
+		AddWeaponHeadlessTests(Suite);
+		AddWallHeadlessTests(Suite);
+		AddTurnTankHeadlessTests(Suite);
 
 		return Suite;
 	}
@@ -103,7 +121,6 @@ namespace tests
 
 		AddTankTests(Suite);
 		AddWallTests(Suite);
-		AddWeaponTests(Suite);
 		AddMovementTests(Suite);
 		AddTurnTests(Suite);
 
@@ -112,7 +129,6 @@ namespace tests
 
 		AddCocosConvertTests(Suite);
 		AddObjectCastTests(Suite);
-		AddObjectsFactoryTests(Suite);
 		AddReplayLevelTests(Suite);
 
 		AddInputActionTests(Suite);

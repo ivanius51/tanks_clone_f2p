@@ -112,7 +112,7 @@ TUniquePtr<ReplaySession> ReplaySession::Create(ReplayRequest InRequest, model::
 	}
 	Result = MakeUnique<ReplaySession>();
 	Result->bRecording = true;
-	Result->Seed = model::MakeTimeSeed();
+	Result->Seed = InRequest.Seed.Has() ? InRequest.Seed.Get() : model::MakeTimeSeed();
 	Result->SavePath = InRequest.RecordPath;
 	std::ostream* Live = nullptr;
 	if (!InFolder.empty())

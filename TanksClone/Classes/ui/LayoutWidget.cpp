@@ -195,7 +195,7 @@ LayoutWidget::~LayoutWidget()
 {
 	if (bLogLifecycle)
 	{
-		model::Log::Info("life - widget %s", Def.Id.c_str());
+		LIFE_LOG("life - widget %s", Def.Id.c_str());
 	}
 	GLiveRoots.Erase(std::remove(GLiveRoots.begin(), GLiveRoots.end(), this), GLiveRoots.end());
 }
@@ -227,7 +227,7 @@ LayoutWidget* LayoutWidget::Create(const std::string_view InId)
 	{
 		// Widgets made by id are the screens, menus and views (their parts are built from the def directly).
 		Result->bLogLifecycle = true;
-		model::Log::Info("life + widget %s", Result->Def.Id.c_str());
+		LIFE_LOG("life + widget %s", Result->Def.Id.c_str());
 	}
 	return Result;
 }

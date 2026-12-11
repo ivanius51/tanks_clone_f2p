@@ -1,6 +1,8 @@
 #include "tests/world/CollisionTests.h"
 
+#include "model/physics/CellGrid.h"
 #include "model/physics/Collision.h"
+#include "model/physics/CornerSlide.h"
 #include "model/physics/PhysicsEvents.h"
 #include "model/physics/PhysicsWorld.h"
 #include "model/render/RenderLayer.h"
@@ -13,7 +15,7 @@ namespace tests
 
 void AddCollisionTests(TestSuite& InSuite)
 {
-	InSuite.Add("Collision: a vehicle box is squared and a quarter turn swaps the sides", [](TestContext& InContext)
+	InSuite.Add("Collision: a vehicle box is squared to its short side and a quarter turn swaps the sides", [](TestContext& InContext)
 	{
 		const model::RectF Plain = model::collision::MakeBodyRect({ 10.0f, 10.0f }, { 20.0f, 40.0f }, { 1.0f, 1.0f }, 0.0f, false);
 		InContext.ExpectNear(Plain.Size.X, 20.0f, 0.001f, "plain width");
@@ -21,8 +23,43 @@ void AddCollisionTests(TestSuite& InSuite)
 		const model::RectF Turned = model::collision::MakeBodyRect({ 10.0f, 10.0f }, { 20.0f, 40.0f }, { 1.0f, 1.0f }, 90.0f, false);
 		InContext.ExpectNear(Turned.Size.X, 40.0f, 0.001f, "turned width");
 		const model::RectF Vehicle = model::collision::MakeBodyRect({ 10.0f, 10.0f }, { 20.0f, 40.0f }, { 1.0f, 1.0f }, 0.0f, true);
-		InContext.ExpectNear(Vehicle.Size.X, 40.0f, 0.001f, "vehicle width is the larger side");
+		InContext.ExpectNear(Vehicle.Size.X, 20.0f, 0.001f, "vehicle width is the hull width, the shorter side");
 		InContext.ExpectNear(Vehicle.GetCenter().X, 10.0f, 0.001f, "the center stays put");
+	});
+
+	InSuite.Add("Collision: a circle misses the corner of a box its square would hit", [](TestContext& InContext)
+	{
+		const model::RectF Box(0.0f, 0.0f, 10.0f, 10.0f);
+		InContext.Expect(model::collision::CircleIntersectsRect({ 5.0f, 5.0f }, 1.0f, Box), "inside");
+		InContext.Expect(model::collision::CircleIntersectsRect({ 12.0f, 5.0f }, 3.0f, Box), "reaching the side");
+		InContext.Expect(!model::collision::CircleIntersectsRect({ 12.0f, 5.0f }, 2.0f, Box), "touching the side is not a hit");
+		// The square around this circle would overlap the box by 0.5 on both axes; the circle itself is 1.41 away from the corner.
+		InContext.Expect(!model::collision::CircleIntersectsRect({ 11.5f, 11.5f }, 2.0f, Box), "the corner is cut");
+		InContext.Expect(model::collision::CircleIntersectsRect({ 10.5f, 10.5f }, 2.0f, Box), "close to the corner it hits");
+	});
+
+	InSuite.Add("Collision: a circle touches only the cells that stand", [](TestContext& InContext)
+	{
+		// A full 4x4 grid: a circle inside it hits, one outside does not, one grazing the outer corner is cut by its roundness.
+		model::CellGrid Grid(4, 1);
+		InContext.Expect(Grid.OverlapsCircle(2.0f, 2.0f, 0.5f), "inside a standing cell");
+		InContext.Expect(!Grid.OverlapsCircle(-5.0f, 2.0f, 1.0f), "far outside");
+		InContext.Expect(Grid.OverlapsCircle(-0.5f, 2.0f, 1.0f), "reaching the side");
+		InContext.Expect(!Grid.OverlapsCircle(-1.0f, -1.0f, 1.2f), "the corner is cut: 1.41 away");
+		InContext.Expect(Grid.OverlapsCircle(-0.8f, -0.8f, 1.2f), "close to the corner it hits");
+	});
+
+	InSuite.Add("Corner slide: the nearest shift sideways that frees the way, a step at a time", [](TestContext& InContext)
+	{
+		// A wall ahead of x = 10 except a gap at y 3..5; a body at y = 2 going right needs 1..3 up to get in.
+		const auto CanMove = [](const model::Vec2f& InPosition)
+		{ return InPosition.X < 10.0f || (InPosition.Y >= 3.0f && InPosition.Y <= 5.0f); };
+		model::Vec2f Out;
+		InContext.Expect(model::collision::FindCornerSlide({ 9.5f, 2.0f }, { 1.0f, 0.0f }, 1.0f, 3.0f, 1.0f, CanMove, Out), "slides");
+		InContext.ExpectNear(Out.X, 9.5f, 0.001f, "it only moves sideways");
+		InContext.ExpectNear(Out.Y, 3.0f, 0.001f, "a step (1) towards the gap");
+		InContext.Expect(!model::collision::FindCornerSlide({ 9.5f, 0.0f }, { 1.0f, 0.0f }, 1.0f, 2.0f, 1.0f, CanMove, Out), "the gap is farther than the assist");
+		InContext.Expect(!model::collision::FindCornerSlide({ 9.5f, 2.0f }, { 1.0f, 0.0f }, 1.0f, 0.0f, 1.0f, CanMove, Out), "no assist, no slide");
 	});
 
 	InSuite.Add("Collision: overlap area and bounds", [](TestContext& InContext)

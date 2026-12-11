@@ -9,6 +9,7 @@
 #include "templates/TContainers.h"
 #include "tests/framework/EngineSandbox.h"
 #include "tests/unit/headless/HeadlessHelpers.h"
+#include "tests/unit/headless/HeadlessWorld.h"
 
 namespace game
 {
@@ -30,18 +31,14 @@ class Rect;
 namespace game::tests
 {
 
-inline constexpr float FrameTime = 1.0f / 60.0f;
 
 std::string PathOf(const model::ResourceId& InId, model::ResourceKind InKind);
 std::string PlayerTankPath();
 Vehicle* CreateTank(TestContext& InContext, const std::string& InConfig);
 Vehicle* CreateTankAt(TestContext& InContext, const std::string& InConfig, const cocos2d::Vec2& InPosition);
 Wall* CreateWall(TestContext& InContext, const std::string& InConfig, const cocos2d::Vec2& InPosition);
-model::RectF CellsRect(const Wall& InWall, const float InLeft, const float InBottom, const float InRight, const float InTop);
-float OverlapArea(const Vehicle& InFirst, const Vehicle& InSecond);
 void CheckChippedWallCells(TestContext& InContext);
 void Advance(float InSeconds);
-int CountBullets();
 Vehicle* CreateArmedPlayer(TestContext& InContext, std::string_view InWeaponId);
 
 

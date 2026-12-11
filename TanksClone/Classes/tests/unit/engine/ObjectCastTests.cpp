@@ -28,32 +28,6 @@ namespace game::tests
 {
 void AddObjectCastTests(TestSuite& InSuite)
 {
-	InSuite.Add("ObjectCast: casts by the object type, without dynamic_cast", [](TestContext& InContext)
-		{
-			const ResourceHolder CurrentTileset({ GameContext::Get<ResourceManifest>().GetTilesetAtlas("field") });
-			Vehicle* Player = CreateTank(InContext, PlayerTankPath());
-			Wall* Brick = CreateWall(InContext, "configs/objects/spawnables/walls/brick.json", cocos2d::Vec2(TileSize / 2, TileSize / 2));
-			if (!Player || !Brick)
-			{
-				return;
-			}
-			GameObjectState* PlayerObject = Player;
-			GameObjectState* WallObject = Brick;
-			const GameObjectState* ConstWallObject = Brick;
-			InContext.Expect(ObjectCast<Vehicle>(PlayerObject) == Player, "a tank is a tank");
-			InContext.Expect(ObjectCast<MovableObject>(PlayerObject) != nullptr, "a tank is movable");
-			InContext.Expect(ObjectCast<PhysicsObject>(WallObject) != nullptr, "a wall is a physics object");
-			InContext.Expect(ObjectCast<Vehicle>(WallObject) == nullptr, "a wall is not a tank");
-			InContext.Expect(ObjectCast<MovableObject>(ConstWallObject) == nullptr, "a wall is not movable (const)");
-			InContext.Expect(ObjectCast<Wall>(static_cast<GameObjectState*>(nullptr)) == nullptr, "nullptr stays nullptr");
-
-			const THandle<GameObjectState> PlayerHandle(Player);
-			const THandle<GameObjectState> WallHandle(Brick);
-			const THandle<Vehicle> PlayerTankHandle = ObjectCast<Vehicle>(PlayerHandle);
-			const THandle<Vehicle> WallTankHandle = ObjectCast<Vehicle>(WallHandle);
-			InContext.Expect(PlayerTankHandle.Get() == Player, "a tank handle casts to a tank handle");
-			InContext.Expect(WallTankHandle == nullptr, "a wall handle does not cast to a tank handle"); });
-
 	InSuite.Add("SceneCast: casts the running scene by its kind tag", [](TestContext& InContext)
 		{
 			cocos2d::Scene* Settings = view::cocos::SettingsScene::create();
@@ -70,19 +44,6 @@ void AddObjectCastTests(TestSuite& InSuite)
 			InContext.Expect(view::cocos::widgets::Button::FromNode(CurrentButton) == CurrentButton, "a button is found");
 			InContext.Expect(view::cocos::widgets::Button::FromNode(PlainNode) == nullptr, "a plain node is not a button");
 			InContext.Expect(view::cocos::widgets::Button::FromNode(nullptr) == nullptr, "nullptr stays nullptr"); });
-
-	InSuite.Add("ObjectsFactory: typed search looks only at the type asked for", [](TestContext& InContext)
-		{
-			Vehicle* Player = CreateTank(InContext, PlayerTankPath());
-			if (!Player)
-			{
-				return;
-			}
-			InContext.Expect(GameContext::Get<ObjectsFactory>().FindObject<Vehicle>(PlayerName.View()) != nullptr, "the player is found as a tank");
-			InContext.Expect(GameContext::Get<ObjectsFactory>().FindObject<Wall>(PlayerName.View()) == nullptr, "the player is not found as a wall");
-			int TankCount = 0;
-			GameContext::Get<ObjectsFactory>().ForEachObject<Vehicle>([&TankCount](Vehicle&) { ++TankCount; });
-			InContext.Expect(TankCount >= 1, "ForEachObject<Tank> visits the tank"); });
 
 	InSuite.Add("GameObjectState: visual mirrors position, rotation and visibility", [](TestContext& InContext)
 		{

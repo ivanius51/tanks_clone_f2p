@@ -49,6 +49,12 @@ public:
 	/** Scales the waves by the difficulty, then makes the spawner and the script and wires them to the session and the director. */
 	void Start(StartInfo InInfo);
 
+	/**
+	 * Creates the player's tank at the position: upgrades applied, health and ammo cut to the given shares of the maximum
+	 * (a level lost before wears the tank down). Null when the tank could not be made. The caller reacts to its death.
+	 */
+	Vehicle* SpawnPlayer(ports::FViewLayer InWorld, const model::RectF& InBounds, const model::Vec2f& InPosition, float InHealthShare, float InAmmoShare);
+
 	/** Starts the physics frame. */
 	void BeginFrame();
 	/** How fast the world runs now (slow motion). */

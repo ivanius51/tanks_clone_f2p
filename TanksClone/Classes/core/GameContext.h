@@ -111,6 +111,8 @@ public:
 	ports::IDisplay& GetDisplay() const;
 	ports::IAudioOutput& GetAudioOutput() const;
 	ports::IInputSource& GetInputSource() const;
+	/** Uses this source for input instead of the engine's keyboard (a run with no window); null goes back. The caller keeps it alive and re-attaches the input manager. */
+	void SetInputSource(ports::IInputSource* InSource) { InputOverride = InSource; }
 
 	template <typename TManager>
 	static TManager& Get()
@@ -137,6 +139,7 @@ public:
 
 private:
 	TManagerSet<PortAdapters> Adapters;
+	ports::IInputSource* InputOverride = nullptr;
 	TManagerSet<GameManagers> Managers;
 };
 } // namespace game

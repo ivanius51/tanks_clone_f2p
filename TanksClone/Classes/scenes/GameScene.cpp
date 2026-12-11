@@ -16,6 +16,7 @@
 #include "game/PhysicsManager.h"
 #include "game/ResourceManifest.h"
 #include "game/ai/PlayerBot.h"
+#include "game/level/LevelRunner.h"
 #include "game/control/CommandsManager.h"
 #include "game/control/PlayerInputController.h"
 #include "view/cocos/fx/GradeLayer.h"
@@ -230,10 +231,6 @@ bool GameScene::init(const int InLevelIndex, const Origin InOrigin, const LevelD
 		}
 		bTestRun = true;
 		AiDebug.Show(); // test runs keep the bot log (bot_*.log) and show the decisions
-		if (bInWithBot)
-		{
-			Bot.Reset(new PlayerBot());
-		}
 	}
 	else if (IsCampaignLevel())
 	{
@@ -248,6 +245,11 @@ bool GameScene::init(const int InLevelIndex, const Origin InOrigin, const LevelD
 		return false;
 	}
 	StartReplay(std::move(Request));
+	if (InProvided && bInWithBot)
+	{
+		// After the seed is set: the bot draws its choices from the run's seed, so the same seed plays the same game.
+		Bot.Reset(new PlayerBot());
+	}
 	const ResourceManifest Manifest;
 	if (InPreloaded)
 	{
@@ -649,17 +651,7 @@ void GameScene::WatchReplay(const std::filesystem::path& InPath)
 
 std::uint64_t GameScene::ComputeStateHash() const
 {
-	model::StateHash Hash;
-	for (const EObjectType Type : { EObjectType::Vehicle, EObjectType::Bullet, EObjectType::Wall, EObjectType::Pickup })
-	{
-		GameContext::Get<ObjectsFactory>().ForEachObject(Type, [&Hash](const FGameObjectHandle& InObject)
-			{
-			Hash.AddFloat(InObject->GetPosition().X);
-			Hash.AddFloat(InObject->GetPosition().Y);
-			Hash.Add(static_cast<std::uint64_t>(InObject->GetHealth())); });
-	}
-	Hash.Add(model::GameRandom().GetState());
-	return Hash.Get();
+	return LevelRunner::ComputeStateHash();
 }
 
 int GameScene::CountPendingBake() const
@@ -807,31 +799,26 @@ GameScene* GameScene::CreateEditorMap(const std::string& InName, const std::stri
 
 void GameScene::SpawnPlayer(const cocos2d::Vec2& InPosition)
 {
-	auto NewPlayer = GameContext::Get<ObjectsFactory>().CreateFromConfig<Vehicle>(ConfigPath(ids::configs::PlayerTank), World, PositionOverride(InPosition));
-	if (!NewPlayer)
-	{
-		model::Log::Error("GameScene: could not create the player tank");
-		return;
-	}
-
-	NewPlayer->SetBounds(view::cocos::FromCocos(Playfield));
-	GameContext::Get<UpgradeManager>().ApplyTo(*NewPlayer);
+	float HealthShare = 1.0f;
+	float AmmoShare = 1.0f;
 	if (!IsCustom())
 	{
 		const int Deaths = GetLevelDeaths(LevelIndex);
 		const model::DeathPenalty Penalty = LoadDeathPenalty();
-		NewPlayer->SetHealth(static_cast<int>(std::ceil(NewPlayer->GetMaxHealth() * Penalty.GetHealthShare(Deaths))));
-		if (!NewPlayer->HasUnlimitedAmmo())
-		{
-			NewPlayer->SetAmmo(static_cast<int>(std::ceil(NewPlayer->GetMaxAmmo() * Penalty.GetAmmoShare(Deaths))));
-		}
+		HealthShare = Penalty.GetHealthShare(Deaths);
+		AmmoShare = Penalty.GetAmmoShare(Deaths);
+	}
+	Vehicle* const NewPlayer = Sim.SpawnPlayer(World, PlayfieldModel, model::Vec2f{ InPosition.x, InPosition.y }, HealthShare, AmmoShare);
+	if (!NewPlayer)
+	{
+		return;
 	}
 	PlayerHealth = NewPlayer->GetHealth();
 	NewPlayer->SetOnKilledCallback([this](GameObjectState&)
 		{
 				Player = nullptr;
 				OnPlayerKilled(); });
-	Player = NewPlayer.Get();
+	Player = NewPlayer;
 }
 
 void GameScene::ShowBanner(const std::string& InText)

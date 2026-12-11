@@ -13,6 +13,8 @@ $ProjectDir = Split-Path -Parent $PSScriptRoot
 & "$PSScriptRoot\clean_runs.ps1"
 python "$PSScriptRoot\check_engine_free.py"
 if ($LASTEXITCODE -ne 0) { throw "an engine independent layer names the engine" }
+python "$PSScriptRoot\gen_frame_sizes.py" --check
+if ($LASTEXITCODE -ne 0) { throw "frame_sizes.json is out of date" }
 Push-Location $ProjectDir
 
 try

@@ -21,7 +21,8 @@ RectF MakeBodyRect(const Vec2f& InCenter, const Vec2f& InSize, const Vec2f& InSc
 	float Height = InSize.Y * InScale.Y;
 	if (bInVehicle)
 	{
-		Width = Height = std::max(Width, Height);
+		// A tank is as wide as its hull: the length of the barrel and tracks may touch a wall, so it fits any gap its hull fits.
+		Width = Height = std::min(Width, Height);
 	}
 	const float Angle = std::fabs(std::fmod(InRotationDegrees, HalfTurnDegrees));
 	if (Angle > QuarterTurnLow && Angle < QuarterTurnHigh)
@@ -29,6 +30,15 @@ RectF MakeBodyRect(const Vec2f& InCenter, const Vec2f& InSize, const Vec2f& InSc
 		std::swap(Width, Height);
 	}
 	return RectF(InCenter.X - Width / 2.0f, InCenter.Y - Height / 2.0f, Width, Height);
+}
+
+bool CircleIntersectsRect(const Vec2f& InCenter, const float InRadius, const RectF& InRect)
+{
+	const float NearestX = std::clamp(InCenter.X, InRect.GetMinX(), InRect.GetMaxX());
+	const float NearestY = std::clamp(InCenter.Y, InRect.GetMinY(), InRect.GetMaxY());
+	const float DeltaX = InCenter.X - NearestX;
+	const float DeltaY = InCenter.Y - NearestY;
+	return DeltaX * DeltaX + DeltaY * DeltaY < InRadius * InRadius;
 }
 
 float OverlapArea(const RectF& InFirst, const RectF& InSecond)

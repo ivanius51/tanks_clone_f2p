@@ -243,6 +243,11 @@ bool Wall::Blocks(const model::RectF& InRect) const
 	return EnsureBody() ? GameContext::Get<PhysicsManager>().GetWorld().TestOverlap(PhysicsBody, InRect) : Body.Blocks(GetCollisionRect(), InRect);
 }
 
+bool Wall::BlocksCircle(const model::Vec2f& InCenter, const float InRadius) const
+{
+	return EnsureBody() ? GameContext::Get<PhysicsManager>().GetWorld().TestOverlapCircle(PhysicsBody, InCenter, InRadius) : PhysicsObject::BlocksCircle(InCenter, InRadius);
+}
+
 bool Wall::SweepHit(const model::Vec2f& InFrom, const model::Vec2f& InTo, const model::Vec2f& InHalf, float& OutFraction) const
 {
 	if (!EnsureBody())
