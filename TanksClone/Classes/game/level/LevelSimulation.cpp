@@ -83,6 +83,21 @@ Vehicle* LevelSimulation::SpawnPlayer(const ports::FViewLayer InWorld, const mod
 	return NewPlayer.Get();
 }
 
+Vehicle* LevelSimulation::SpawnAlly(const ports::FViewLayer InWorld, const model::RectF& InBounds, const model::Vec2f& InPosition)
+{
+	model::JsonValue::Object Overrides;
+	Overrides.InsertOrAssign("position", model::JsonValue(InPosition));
+	const std::string_view Path = GameContext::Get<ResourceManager>().ResolvePath(ids::configs::AllyTank, model::ResourceKind::Config).View();
+	auto NewAlly = GameContext::Get<ObjectsFactory>().CreateFromConfig<Vehicle>(Path, InWorld, Overrides);
+	if (!NewAlly)
+	{
+		model::Log::Error("LevelSimulation: could not create the ally tank");
+		return nullptr;
+	}
+	NewAlly->SetBounds(InBounds);
+	return NewAlly.Get();
+}
+
 void LevelSimulation::BeginFrame()
 {
 	GameContext::Get<PhysicsManager>().BeginFrame();

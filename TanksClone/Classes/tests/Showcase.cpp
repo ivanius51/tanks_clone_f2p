@@ -1321,6 +1321,24 @@ namespace tests
 				}
 				return;
 			}
+			if (InPart == "squad")
+			{
+				// Level 5 has an AI ally: the squad display as bars under the tanks, then as chips in the corner.
+				for (const int Mode : { 0, 1 })
+				{
+					GShow.Shots.PushBack({ [Mode]()
+						{
+							if (GShow.SizeWidth > 0)
+							{
+								SetVirtualFrame(GShow.SizeWidth, GShow.SizeHeight);
+							}
+							GameContext::Get<ProfileManager>().Get().SquadHudMode = Mode;
+							cocos2d::Director::getInstance()->replaceScene(view::cocos::GameScene::CreateForTest(BuiltinLevel(4), false));
+						},
+						2.5f, Mode == 0 ? "squad_bars.png" : "squad_chips.png", GShow.SizeWidth, GShow.SizeHeight });
+				}
+				return;
+			}
 			if (InPart == "effects")
 			{
 				// Trails, lights with shadows and slow motion in a running battle; the player's own profile stays as it is.

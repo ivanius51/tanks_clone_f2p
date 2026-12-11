@@ -100,6 +100,7 @@ void ProfileManager::ResetProgress()
 	Fresh.bVerticalSync = Profile.bVerticalSync;
 	Fresh.CurrentWindowMode = Profile.CurrentWindowMode;
 	Fresh.MapScale = Profile.MapScale;
+	Fresh.SquadHudMode = Profile.SquadHudMode;
 	Fresh.ArtStyle = Profile.ArtStyle;
 	Fresh.GraphicsQualityLevel = Profile.GraphicsQualityLevel;
 	Fresh.bBumpMapping = Profile.bBumpMapping;
@@ -176,6 +177,7 @@ void PlayerProfile::ResetToDefaults()
 	bVerticalSync = true;
 	CurrentWindowMode = EWindowMode::Windowed;
 	MapScale = 100;
+	SquadHudMode = 0;
 	WindowPosition.Reset();
 	ArtStyle = static_cast<int32>(EArtStyle::Look3D);
 	GraphicsQualityLevel = -1;

@@ -77,12 +77,14 @@ struct LevelData
 	std::string Name;
 	std::string Music;
 	std::string Tileset;
+	/** A computer-driven friend fights beside the player on this level. */
+	bool bAlly = false;
 	/** Seeds the generated look of the level (tile variants); empty = the run seed plus the level number. */
 	std::optional<unsigned> Seed;
 	/** Replaces the tileset's world grade (a night level); keys the loader does not know stay in Extra. */
 	std::optional<model::Color> Grade;
 	TArray<std::string> Rows;
-	TArray<std::string> Ground;    // optional floor rows (roads), same size as Rows; empty = plain ground
+	TArray<std::string> Ground; // optional floor rows (roads), same size as Rows; empty = plain ground
 
 	int GetRowCount() const { return static_cast<int>(Rows.Size()); }
 	int GetColumnCount() const { return Rows.IsEmpty() ? 0 : static_cast<int>(Rows.Front().size()); }
@@ -96,7 +98,7 @@ struct LevelData
 	TArray<Wave> Waves;
 
 	model::AiSwitches AiFeatures;
-	model::LevelLayers Layers;    // optional objects and named points above the ground rows
+	model::LevelLayers Layers; // optional objects and named points above the ground rows
 	model::Script Script;
 	FogOfWar Fog;
 

@@ -23,6 +23,7 @@ std::string ProfileSerializer::ToJson(const PlayerProfile& InProfile)
 	Root.InsertOrAssign("vsync", model::JsonValue(InProfile.bVerticalSync));
 	Root.InsertOrAssign("window_mode", model::JsonValue(static_cast<int>(InProfile.CurrentWindowMode)));
 	Root.InsertOrAssign("map_scale", model::JsonValue(InProfile.MapScale));
+	Root.InsertOrAssign("squad_hud", model::JsonValue(InProfile.SquadHudMode));
 	Root.InsertOrAssign("art_style", model::JsonValue(InProfile.ArtStyle));
 	Root.InsertOrAssign("quality", model::JsonValue(InProfile.GraphicsQualityLevel));
 	Root.InsertOrAssign("bump_mapping", model::JsonValue(InProfile.bBumpMapping));
@@ -85,6 +86,7 @@ PlayerProfile ProfileSerializer::FromJson(const model::IConfigNode& InNode)
 	const int WindowMode = InNode.GetValueOr("window_mode", 0);
 	Profile.CurrentWindowMode = WindowMode > 0 && WindowMode < static_cast<int>(EWindowMode::Count) ? static_cast<EWindowMode>(WindowMode) : EWindowMode::Windowed;
 	Profile.MapScale = InNode.GetValueOr("map_scale", Profile.MapScale);
+	Profile.SquadHudMode = std::clamp(InNode.GetValueOr("squad_hud", Profile.SquadHudMode), 0, 2);
 	if (InNode.Has("graphics_quality") && !InNode.Has("quality"))
 	{
 		// The old list started with Very Low, which is gone.
