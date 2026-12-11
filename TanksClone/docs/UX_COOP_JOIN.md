@@ -1,6 +1,6 @@
 # Local co-op: join and leave flow
 
-One button in the pause menu and one global play mode. No lobby screen. Mockup: `docs/mockups/coop_pause_flow.svg`.
+One button in the pause menu, two quicker ways to join, and one global play mode. No lobby screen. Mockup: `docs/mockups/coop_pause_flow.svg`.
 
 ## Play mode (model, global)
 `PlayMode { Solo, Local, Online, ... }`, kept in one place (the model) and read by the pause menu, the HUD and the game rules.
@@ -10,19 +10,25 @@ Only `Solo` and `Local` exist in the UI now; `Online` and the rest are declared 
 | Mode | Button text | Press does |
 |---|---|---|
 | Solo | `ADD PLAYER 2` | start listening |
-| Solo, listening | `PRESS A BUTTON ON PLAYER 2'S DEVICE...` (15 s) | cancel |
+| Solo, listening | `PRESS A BUTTON ON PLAYER 2'S DEVICE...` (no timeout) | cancel |
 | Local, bound | `PLAYER 2: PAD 1  -  REMOVE` | unbind, back to Solo |
 | Local, device lost | `PLAYER 2: PAD LOST  -  REMOVE` | unbind, back to Solo |
 
 The same button never changes place, so the pause menu keeps its order and its focus.
 
+## Where a player can join
+1. **Pause menu button** (above): listens until a device answers or the main player cancels.
+2. **During play, no menu:** an unbound gamepad that presses Start joins at once (the Solo player's Start still pauses, because that pad is bound). Works from the first frame of a level and while the level runs; the tank appears at the player's side with a short spawn flash. A keyboard set joins by pressing Enter (arrows set) or Tab (WASD set) the same way, when the main player does not use that set.
+3. **Main menu:** a `PLAYERS: 1 / 2` toggle before Start Game; with 2, the level opens already listening (the same state as the button).
+Joining outside the pause menu can be switched off (`Settings > Gameplay > Join during play`, default on), so a stray pad cannot add a tank by accident.
+
 ## Flow
 ```
  play --Esc/Start--> PAUSE
                        |
-                       +-- [ADD PLAYER 2] --> LISTENING (15 s, pause stays)
+                       +-- [ADD PLAYER 2] --> LISTENING (until answered or cancelled)
                        |                         |  |  |
-                       |            device press-+  |  +-- cancel (main player's device, mouse, touch) / timeout
+                       |            device press-+  |  +-- cancel: Esc / main pad B / mouse / touch
                        |                  |         |             |
                        |                  v         |             v
                        |   BOUND: slot 2 takes the device,   back to PAUSE, mode Solo
@@ -39,7 +45,7 @@ The same button never changes place, so the pause menu keeps its order and its f
 ## Rules
 1. **Who may join:** any device that is not bound yet and is not the main player's. A press from a bound device while listening is ignored.
 2. **Keyboard:** the main player owns WASD and the arrows until a second keyboard player joins. Pressing the arrows (or WASD) while listening takes that set; the main player keeps the other.
-3. **Cancel while listening** must not be a button the joiner is about to press: it comes only from the main player's device, the mouse or touch, plus the 15 s timeout.
+3. **Cancel while listening:** no timeout, because the second player may need time to find a pad. It ends only by joining or by an explicit cancel from the main player's device (Esc or B), the mouse or touch, or by pressing the co-op button again. Never from the device that is trying to join, so its own B/Esc cannot cancel the join it is making.
 4. **Leaving:** the tank is **handed to the auto AI** (the ally from the ally pickup), not destroyed. It keeps its health and slot colour, so leaving is never a punishment and the level goes on. Destroying it is not offered.
 5. **Rejoin:** Add Player 2 again turns the AI tank back into a human one (same tank, same slot), no respawn.
 6. **Solo again:** with no second human the camera, game-over rule and HUD behave exactly as in single play (the Solo path is unchanged).
@@ -49,7 +55,7 @@ The same button never changes place, so the pause menu keeps its order and its f
 | Screen | Question it answers | Content |
 |---|---|---|
 | Pause menu | What can I do now? | the existing buttons plus the co-op button |
-| Listening | Which device is player 2? | the same pause menu, the co-op row highlighted and counting down; no new window |
+| Listening | Which device is player 2? | the same pause menu, the co-op row highlighted with a slow pulse (no countdown); no new window |
 | Banner | Did it work? | one line, 2 s: `Player 2 joined (pad 1)` / `Player 2 left, AI takes over` |
 
 ## Edge cases
