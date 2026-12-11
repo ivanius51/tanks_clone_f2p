@@ -1955,9 +1955,6 @@
     <ClInclude Include="..\Classes\tests\unit\engine\WallTests.h">
       <Filter>Classes\tests\unit\engine</Filter>
     </ClInclude>
-    <ClInclude Include="..\Classes\tests\unit\engine\WeaponTests.h">
-      <Filter>Classes\tests\unit\engine</Filter>
-    </ClInclude>
     <ClInclude Include="..\Classes\tests\unit\engine\WidgetLayoutTests.h">
       <Filter>Classes\tests\unit\engine</Filter>
     </ClInclude>
@@ -1991,6 +1988,9 @@
     <ClInclude Include="..\Classes\tests\unit\headless\HeadlessOnly.h">
       <Filter>Classes\tests\unit\headless</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\tests\unit\headless\HeadlessWorld.h">
+      <Filter>Classes\tests\unit\headless</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\tests\unit\headless\InputActionHeadlessTests.h">
       <Filter>Classes\tests\unit\headless</Filter>
     </ClInclude>
@@ -2003,7 +2003,16 @@
     <ClInclude Include="..\Classes\tests\unit\headless\MovementHeadlessTests.h">
       <Filter>Classes\tests\unit\headless</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\tests\unit\headless\MovementTankHeadlessTests.h">
+      <Filter>Classes\tests\unit\headless</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\tests\unit\headless\NewWeaponHeadlessTests.h">
+      <Filter>Classes\tests\unit\headless</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\tests\unit\headless\OverlapTests.h">
+      <Filter>Classes\tests\unit\headless</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\tests\unit\headless\ReplayLevelHeadlessTests.h">
       <Filter>Classes\tests\unit\headless</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\tests\unit\headless\ReplayTests.h">
@@ -2018,10 +2027,16 @@
     <ClInclude Include="..\Classes\tests\unit\headless\TankHeadlessTests.h">
       <Filter>Classes\tests\unit\headless</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\tests\unit\headless\TankObjectHeadlessTests.h">
+      <Filter>Classes\tests\unit\headless</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\tests\unit\headless\TimeTests.h">
       <Filter>Classes\tests\unit\headless</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\tests\unit\headless\TurnHeadlessTests.h">
+      <Filter>Classes\tests\unit\headless</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\tests\unit\headless\TurnTankHeadlessTests.h">
       <Filter>Classes\tests\unit\headless</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\tests\unit\headless\UiStyleTests.h">
@@ -2031,6 +2046,12 @@
       <Filter>Classes\tests\unit\headless</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\tests\unit\headless\UtilityTableTests.h">
+      <Filter>Classes\tests\unit\headless</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\tests\unit\headless\WallHeadlessTests.h">
+      <Filter>Classes\tests\unit\headless</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\tests\unit\headless\WeaponHeadlessTests.h">
       <Filter>Classes\tests\unit\headless</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\tests\unit\headless\WidgetLayoutHeadlessTests.h">
@@ -2902,9 +2923,6 @@
     <ClCompile Include="..\Classes\tests\unit\engine\WallTests.cpp">
       <Filter>Classes\tests\unit\engine</Filter>
     </ClCompile>
-    <ClCompile Include="..\Classes\tests\unit\engine\WeaponTests.cpp">
-      <Filter>Classes\tests\unit\engine</Filter>
-    </ClCompile>
     <ClCompile Include="..\Classes\tests\unit\engine\WidgetLayoutTests.cpp">
       <Filter>Classes\tests\unit\engine</Filter>
     </ClCompile>
@@ -2935,6 +2953,9 @@
     <ClCompile Include="..\Classes\tests\unit\headless\HeadlessHelpers.cpp">
       <Filter>Classes\tests\unit\headless</Filter>
     </ClCompile>
+    <ClCompile Include="..\Classes\tests\unit\headless\HeadlessWorld.cpp">
+      <Filter>Classes\tests\unit\headless</Filter>
+    </ClCompile>
     <ClCompile Include="..\Classes\tests\unit\headless\InputActionHeadlessTests.cpp">
       <Filter>Classes\tests\unit\headless</Filter>
     </ClCompile>
@@ -2947,7 +2968,16 @@
     <ClCompile Include="..\Classes\tests\unit\headless\MovementHeadlessTests.cpp">
       <Filter>Classes\tests\unit\headless</Filter>
     </ClCompile>
+    <ClCompile Include="..\Classes\tests\unit\headless\MovementTankHeadlessTests.cpp">
+      <Filter>Classes\tests\unit\headless</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\tests\unit\headless\NewWeaponHeadlessTests.cpp">
+      <Filter>Classes\tests\unit\headless</Filter>
+    </ClCompile>
     <ClCompile Include="..\Classes\tests\unit\headless\OverlapTests.cpp">
+      <Filter>Classes\tests\unit\headless</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\tests\unit\headless\ReplayLevelHeadlessTests.cpp">
       <Filter>Classes\tests\unit\headless</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\tests\unit\headless\ReplayTests.cpp">
@@ -2962,10 +2992,16 @@
     <ClCompile Include="..\Classes\tests\unit\headless\TankHeadlessTests.cpp">
       <Filter>Classes\tests\unit\headless</Filter>
     </ClCompile>
+    <ClCompile Include="..\Classes\tests\unit\headless\TankObjectHeadlessTests.cpp">
+      <Filter>Classes\tests\unit\headless</Filter>
+    </ClCompile>
     <ClCompile Include="..\Classes\tests\unit\headless\TimeTests.cpp">
       <Filter>Classes\tests\unit\headless</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\tests\unit\headless\TurnHeadlessTests.cpp">
+      <Filter>Classes\tests\unit\headless</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\tests\unit\headless\TurnTankHeadlessTests.cpp">
       <Filter>Classes\tests\unit\headless</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\tests\unit\headless\UiStyleTests.cpp">
@@ -2975,6 +3011,12 @@
       <Filter>Classes\tests\unit\headless</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\tests\unit\headless\UtilityTableTests.cpp">
+      <Filter>Classes\tests\unit\headless</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\tests\unit\headless\WallHeadlessTests.cpp">
+      <Filter>Classes\tests\unit\headless</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\tests\unit\headless\WeaponHeadlessTests.cpp">
       <Filter>Classes\tests\unit\headless</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\tests\unit\headless\WidgetLayoutHeadlessTests.cpp">

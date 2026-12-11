@@ -29,6 +29,11 @@
 #include "tests/unit/headless/ResourceIdHeadlessTests.h"
 #include "tests/unit/headless/TankHeadlessTests.h"
 #include "tests/unit/headless/TurnHeadlessTests.h"
+#include "tests/unit/headless/NewWeaponHeadlessTests.h"
+#include "tests/unit/headless/TankObjectHeadlessTests.h"
+#include "tests/unit/headless/WeaponHeadlessTests.h"
+#include "tests/unit/headless/WallHeadlessTests.h"
+#include "tests/unit/headless/TurnTankHeadlessTests.h"
 #include "tests/unit/headless/MovementTankHeadlessTests.h"
 #include "tests/unit/headless/ReplayLevelHeadlessTests.h"
 #include "tests/unit/headless/WidgetLayoutHeadlessTests.h"
@@ -37,7 +42,6 @@
 #include "tests/unit/headless/ContainerTests.h"
 #include "tests/unit/engine/ResourceTests.h"
 #include "tests/unit/engine/WallTests.h"
-#include "tests/unit/engine/WeaponTests.h"
 #include "tests/unit/headless/UpgradeTreeTests.h"
 #include "tests/unit/engine/TurnTests.h"
 #include "tests/unit/engine/DepthLookTests.h"
@@ -94,6 +98,11 @@ namespace tests
 		AddWidgetLayoutHeadlessTests(Suite);
 		AddReplayLevelHeadlessTests(Suite);
 		AddMovementTankHeadlessTests(Suite);
+		AddNewWeaponHeadlessTests(Suite);
+		AddTankObjectHeadlessTests(Suite);
+		AddWeaponHeadlessTests(Suite);
+		AddWallHeadlessTests(Suite);
+		AddTurnTankHeadlessTests(Suite);
 
 		return Suite;
 	}
@@ -107,7 +116,6 @@ namespace tests
 
 		AddTankTests(Suite);
 		AddWallTests(Suite);
-		AddWeaponTests(Suite);
 		AddMovementTests(Suite);
 		AddTurnTests(Suite);
 
