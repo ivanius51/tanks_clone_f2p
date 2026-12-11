@@ -9,6 +9,7 @@
 #include "game/objects/Wall.h"
 #include "game/ObjectsFactory.h"
 #include "game/control/PlayerControls.h"
+#include "model/player/PlayerSlots.h"
 #include "services/ResourceLoadJob.h"
 #include "services/ResourceManager.h"
 #include "tests/unit/headless/HeadlessWorld.h"
@@ -170,6 +171,19 @@ void AddDataHeadlessTests(TestSuite& InSuite)
 						InContext.Expect(ParseObjectType(model::JsonValue("Wall")) == EObjectType::Wall, "object type");
 						InContext.Expect(ParseBonusType(model::JsonValue("Buff")) == EBonusType::Buff, "bonus type");
 						InContext.Expect(ParseBonusType(model::JsonValue("Ally")) == EBonusType::Ally, "the ally bonus type"); });
+
+	InSuite.Add("Player slots: slot 0 keeps the name PLAYER, the others count up, and a name maps back to its slot", [](TestContext& InContext)
+		{
+						InContext.ExpectEqual(model::PlayerNameFor(0), std::string_view("PLAYER"), "slot 0 keeps the old name");
+						InContext.ExpectEqual(model::PlayerNameFor(1), std::string_view("PLAYER2"), "slot 1");
+						InContext.ExpectEqual(model::PlayerNameFor(3), std::string_view("PLAYER4"), "slot 3");
+						InContext.Expect(model::PlayerNameFor(model::MaxPlayerSlots).empty(), "no slot past the last");
+						InContext.ExpectEqual(model::SlotOfPlayerName("PLAYER3"), std::size_t(2), "name to slot");
+						InContext.ExpectEqual(model::SlotOfPlayerName("PLAYER"), std::size_t(0), "the main player is slot 0");
+						InContext.ExpectEqual(model::SlotOfPlayerName("PLAYER1"), model::MaxPlayerSlots, "PLAYER1 is not a name");
+						InContext.ExpectEqual(model::SlotOfPlayerName(""), model::MaxPlayerSlots, "an empty name is no slot");
+						InContext.ExpectEqual(model::SlotOfPlayerName("ALLY"), model::MaxPlayerSlots, "an ally is no player slot");
+						InContext.ExpectEqual(game::GameContext::GetPlayers().Size(), std::size_t(0), "no tanks, no players"); });
 
 	InSuite.Add("Enemies: an enemy def is read from its config", [](TestContext& InContext)
 		{
