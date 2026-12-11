@@ -41,6 +41,8 @@ public:
 	bool IsHeld(model::InputAction InAction, std::size_t InSlot = 0) const;
 	/** Solo: every device drives player 1. Local: each bound device drives its own slot (see model::InputRouter). */
 	model::PlayMode GetPlayMode() const;
+	/** A device holds the slot (also while it is lost); slot 0 is always taken. */
+	bool IsSlotTaken(std::size_t InSlot) const;
 	/** Waits for another player's device: the next device that is not bound takes the next free slot; a bound device is unbound. */
 	void StartJoin();
 	void CancelJoin();

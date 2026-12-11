@@ -66,6 +66,8 @@ public:
 	/** How many slots are bound to a device (1 in Solo). */
 	std::size_t GetPlayerCount() const;
 	DeviceId GetDeviceOfSlot(std::size_t InSlot) const;
+	/** A device holds the slot, also while it is suspended (a lost pad). */
+	bool IsSlotTaken(std::size_t InSlot) const { return Slots.IsTaken(InSlot); }
 
 	/** Starts listening for another player's device. Slot 0 is bound to the main player's device. */
 	void StartJoin();

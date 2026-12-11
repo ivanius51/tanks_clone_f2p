@@ -122,6 +122,25 @@ void LevelSimulation::UpdateObjects(const float InDelta)
 	GameContext::Get<ObjectsFactory>().UpdateAll(InDelta);
 }
 
+bool LevelSimulation::FindSpotBesidePlayer(model::Vec2f& OutPoint) const
+{
+	const Vehicle* const Player = Info.GetPlayer ? Info.GetPlayer() : nullptr;
+	if (!Player)
+	{
+		return false;
+	}
+	for (const model::Vec2f Step : { model::Vec2f(1.0f, 0.0f), model::Vec2f(-1.0f, 0.0f), model::Vec2f(0.0f, 1.0f), model::Vec2f(0.0f, -1.0f), model::Vec2f(1.0f, 1.0f), model::Vec2f(-1.0f, 1.0f), model::Vec2f(1.0f, -1.0f), model::Vec2f(-1.0f, -1.0f) })
+	{
+		const model::Vec2f Point = Player->GetPosition() + Step * TileSize;
+		if (Info.Playfield.Contains(Point) && EnemySpawner::IsPointFree(Point))
+		{
+			OutPoint = Point;
+			return true;
+		}
+	}
+	return false;
+}
+
 void LevelSimulation::UpdateAllyCalls()
 {
 	const int Calls = GameContext::Get<model::GameEvents>().GetCount("ally.called");
@@ -137,26 +156,81 @@ void LevelSimulation::UpdateAllyCalls()
 		return;
 	}
 	// With no player, or no free tile beside the player, the call waits for the next frame.
-	const Vehicle* const Player = Info.GetPlayer ? Info.GetPlayer() : nullptr;
-	if (!Player)
+	model::Vec2f Point;
+	if (FindSpotBesidePlayer(Point))
 	{
-		return;
+		GameContext::Get<ObjectsFactory>().PlaySpawnFlash(Info.World, Point);
+		SpawnAlly(Info.World, Info.Playfield, Point);
+		AllyCallsSeen = Calls;
 	}
-	for (const model::Vec2f Step : { model::Vec2f(1.0f, 0.0f), model::Vec2f(-1.0f, 0.0f), model::Vec2f(0.0f, 1.0f), model::Vec2f(0.0f, -1.0f), model::Vec2f(1.0f, 1.0f), model::Vec2f(-1.0f, 1.0f), model::Vec2f(1.0f, -1.0f), model::Vec2f(-1.0f, -1.0f) })
+}
+
+void LevelSimulation::UpdateSlotTanks()
+{
+	InputManager& Input = GameContext::Get<InputManager>();
+	for (std::size_t Slot = 1; Slot < model::MaxPlayerSlots; ++Slot)
 	{
-		const model::Vec2f Point = Player->GetPosition() + Step * TileSize;
-		if (Info.Playfield.Contains(Point) && EnemySpawner::IsPointFree(Point))
+		Vehicle* const Tank = GameContext::GetPlayer(Slot);
+		const bool bLive = Tank && !Tank->IsDestroying();
+		if (Input.IsSlotTaken(Slot))
 		{
-			GameContext::Get<ObjectsFactory>().PlaySpawnFlash(Info.World, Point);
-			SpawnAlly(Info.World, Info.Playfield, Point);
-			AllyCallsSeen = Calls;
-			return;
+			if (!SlotControllers[Slot])
+			{
+				SlotControllers[Slot].Reset(new PlayerInputController(Slot));
+			}
+			SlotControllers[Slot]->SetLocked(GameContext::Get<PlayerInputController>().IsLocked());
+			if (bLive)
+			{
+				// The player came back: the tank is theirs again.
+				if (Tank->IsBotDriven())
+				{
+					Tank->SetBotDriven(model::ResourceId());
+				}
+				bSlotSpawned[Slot] = true;
+			}
+			else if (!bSlotSpawned[Slot])
+			{
+				model::Vec2f Point;
+				if (FindSpotBesidePlayer(Point))
+				{
+					GameContext::Get<ObjectsFactory>().PlaySpawnFlash(Info.World, Point);
+					model::JsonValue::Object Overrides;
+					Overrides.InsertOrAssign("position", model::JsonValue(Point));
+					Overrides.InsertOrAssign("name", model::JsonValue(std::string(model::PlayerNameFor(Slot))));
+					const std::string_view Path = GameContext::Get<ResourceManager>().ResolvePath(ids::configs::PlayerTank, model::ResourceKind::Config).View();
+					if (auto Created = GameContext::Get<ObjectsFactory>().CreateFromConfig<Vehicle>(Path, Info.World, Overrides))
+					{
+						Created->SetBounds(Info.Playfield);
+						Created->SetColorSlot(static_cast<int>(Slot));
+						bSlotSpawned[Slot] = true;
+					}
+				}
+			}
+		}
+		else
+		{
+			// The slot was given up: a living tank goes on under the AI, and a new binding makes a new tank.
+			if (SlotControllers[Slot])
+			{
+				SlotControllers[Slot]->SetLocked(true);
+			}
+			if (bLive && !Tank->IsBotDriven())
+			{
+				// The ally's own bot preset is what a leaving player's tank is driven by.
+				std::string PresetName;
+				if (config_refs::GetConfig(ids::configs::AllyTank).TryRead("bot_preset", PresetName))
+				{
+					Tank->SetBotDriven(GameContext::Get<ResourceManager>().FindId(PresetName, model::ResourceKind::Config));
+				}
+			}
+			bSlotSpawned[Slot] = false;
 		}
 	}
 }
 
 bool LevelSimulation::UpdateRules(const float InWorldDelta)
 {
+	UpdateSlotTanks();
 	UpdateAllyCalls();
 	bool bWon = false;
 	if (Spawner)

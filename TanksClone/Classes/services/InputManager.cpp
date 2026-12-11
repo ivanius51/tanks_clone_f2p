@@ -111,6 +111,11 @@ model::PlayMode InputManager::GetPlayMode() const
 	return Router.GetMode();
 }
 
+bool InputManager::IsSlotTaken(const std::size_t InSlot) const
+{
+	return InSlot == 0 || Router.IsSlotTaken(InSlot);
+}
+
 void InputManager::StartJoin()
 {
 	Router.StartJoin();
