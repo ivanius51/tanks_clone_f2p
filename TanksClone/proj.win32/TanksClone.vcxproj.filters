@@ -1976,6 +1976,9 @@
     <ClInclude Include="..\Classes\tests\unit\headless\DepthLookHeadlessTests.h">
       <Filter>Classes\tests\unit\headless</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\tests\unit\headless\EditorHeadlessTests.h">
+      <Filter>Classes\tests\unit\headless</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\tests\unit\headless\ForestPlacementTests.h">
       <Filter>Classes\tests\unit\headless</Filter>
     </ClInclude>
@@ -2942,6 +2945,9 @@
       <Filter>Classes\tests\unit\headless</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\tests\unit\headless\DepthLookHeadlessTests.cpp">
+      <Filter>Classes\tests\unit\headless</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\tests\unit\headless\EditorHeadlessTests.cpp">
       <Filter>Classes\tests\unit\headless</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\tests\unit\headless\ForestPlacementTests.cpp">

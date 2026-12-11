@@ -251,55 +251,6 @@ void AddDataTests(TestSuite& InSuite)
 						InContext.Expect(!LevelDataLoader::ReadLevel(*NoRows, Level), "a level without rows is rejected"); });
 
 
-	InSuite.Add("Levels: the validator accepts a good level and rejects bad ones", [](TestContext& InContext)
-		{
-						InContext.Expect(LevelLoader::Validate(ValidLevel()).empty(), "a level with P and E is valid");
-
-						LevelData NoPlayer = ValidLevel();
-						NoPlayer.Rows[GridRows - 1][2] = tiles::Empty;
-						InContext.ExpectEqual(LevelLoader::Validate(NoPlayer), std::string("LEVEL_ERROR_PLAYER"), "no player");
-
-						LevelData NoEnemies = ValidLevel();
-						NoEnemies.Rows[0][0] = tiles::Empty;
-						InContext.ExpectEqual(LevelLoader::Validate(NoEnemies), std::string("LEVEL_ERROR_ENEMY"), "no spawner");
-
-						LevelData BadTile = ValidLevel();
-						BadTile.Rows[3][3] = 'x';
-						InContext.ExpectEqual(LevelLoader::Validate(BadTile), std::string("LEVEL_ERROR_TILE"), "unknown tile");
-
-						LevelData BadSize = ValidLevel();
-						BadSize.Rows[2] = "...";
-						InContext.ExpectEqual(LevelLoader::Validate(BadSize), std::string("LEVEL_ERROR_SIZE"), "wrong row width");
-
-						LevelData Wide = ValidLevel();
-						for (std::string& Row : Wide.Rows)
-						{
-							Row += Row;
-						}
-						Wide.Rows.PushBack(Wide.Rows.Front());
-						for (std::string& Row : Wide.Rows)
-						{
-							std::replace(Row.begin() + static_cast<std::ptrdiff_t>(Row.size() / 2), Row.end(), tiles::PlayerSpawn, tiles::Empty);
-						}
-						InContext.ExpectEqual(LevelLoader::Validate(Wide), std::string(), "a bigger map than 16x11 is valid");
-						InContext.ExpectEqual(Wide.GetColumnCount(), GridColumns * 2, "columns come from the row length");
-						InContext.ExpectEqual(Wide.GetRowCount(), GridRows + 1, "rows come from the row count");
-
-						LevelData Tiny = ValidLevel();
-						Tiny.Rows.Resize(2);
-						InContext.ExpectEqual(LevelLoader::Validate(Tiny), std::string("LEVEL_ERROR_SIZE"), "too small a map");
-
-						LevelData TwoPlayers = ValidLevel();
-						TwoPlayers.Rows[5][5] = tiles::PlayerSpawn;
-						InContext.ExpectEqual(LevelLoader::Validate(TwoPlayers), std::string("LEVEL_ERROR_PLAYER"), "two players");
-
-						LevelData Walled = ValidLevel();
-						Walled.Rows[0][1] = tiles::Stone;
-						Walled.Rows[1][0] = tiles::Brick;
-						InContext.Expect(LevelLoader::Validate(Walled).empty(), "brick can be shot through");
-						Walled.Rows[1][0] = tiles::Stone;
-						InContext.ExpectEqual(LevelLoader::Validate(Walled), std::string("LEVEL_ERROR_BLOCKED"), "a spawner shut in by stone"); });
-
 	InSuite.Add("Music: crossfades, rotates tracks, holds intense for the minimum time", [](TestContext& InContext)
 		{
 						model::MusicSettings Settings;
@@ -332,64 +283,6 @@ void AddDataTests(TestSuite& InSuite)
 						InContext.Expect(Music.GetCurrent().Track != "level", "a new level releases it"); });
 
 
-	InSuite.Add("Levels: a wave may only use spawners that are on the map", [](TestContext& InContext)
-		{
-						LevelData CurrentLevel = ValidLevel();
-						Wave CurrentWave;
-						CurrentWave.Entries.PushBack({ '3', 2 });
-						CurrentLevel.Waves.PushBack(CurrentWave);
-						InContext.ExpectEqual(LevelLoader::Validate(CurrentLevel), std::string("LEVEL_ERROR_ENEMY"), "spawner 3 is not on the map");
-
-						CurrentLevel.Rows[1][1] = '3';
-						InContext.Expect(LevelLoader::Validate(CurrentLevel).empty(), "valid once the spawner 3 is placed");
-						InContext.ExpectEqual(LevelLoader::GetTotalEnemies(CurrentLevel), 2, "total enemies of the waves"); });
-
-	InSuite.Add("Levels: spawner pools follow classes, names and restrictions", [](TestContext& InContext)
-		{
-						const auto& Catalog = GameContext::Get<EnemyCatalog>();
-						InContext.Expect(Catalog.GetAll().Size() >= 3, "the catalog has enemies");
-
-						SpawnRule Anyone;
-						InContext.ExpectEqual(LevelLoader::ResolvePool(Anyone).Size(), Catalog.GetAll().Size(), "an empty rule allows everyone");
-
-						SpawnRule LightOnly;
-						LightOnly.Types = { EEnemyType::Light };
-						const auto Light = LevelLoader::ResolvePool(LightOnly);
-						InContext.ExpectEqual(Light.Size(), Catalog.GetByType(EEnemyType::Light).Size(), "only the Light class");
-						for (const auto& CurrentId : Light)
-						{
-							InContext.Expect(Catalog.Find(CurrentId) && Catalog.Find(CurrentId)->Kind == EEnemyType::Light, CurrentId + " is Light");
-						}
-
-						SpawnRule BossOnly;
-						BossOnly.Enemies = { FPersistentString{ "Boss" } };
-						const auto Boss = LevelLoader::ResolvePool(BossOnly);
-						InContext.Expect(Boss.Size() == 1 && Boss[0] == "Boss", "a particular enemy");
-
-						SpawnRule Restricted;
-						Restricted.Types = { EEnemyType::Light, EEnemyType::Medium };
-						Restricted.ExcludeEnemies = { FPersistentString{ "Basic" } };
-						const auto Pool = LevelLoader::ResolvePool(Restricted);
-						InContext.Expect(std::find(Pool.begin(), Pool.end(), "Basic") == Pool.end(), "an excluded enemy is not sent");
-						InContext.Expect(std::find(Pool.begin(), Pool.end(), "Fast") != Pool.end(), "other enemies of the class stay");
-
-						SpawnRule NoHeavy;
-						NoHeavy.ExcludeTypes = { EEnemyType::Heavy, EEnemyType::Boss };
-						for (const auto& CurrentId : LevelLoader::ResolvePool(NoHeavy))
-						{
-							const EEnemyType CurrentType = Catalog.Find(CurrentId)->Kind;
-							InContext.Expect(CurrentType != EEnemyType::Heavy && CurrentType != EEnemyType::Boss, CurrentId + " is not an excluded class");
-						} });
-
-	InSuite.Add("Levels: the editor format lists the level and its enemies", [](TestContext& InContext)
-		{
-						LevelData CurrentLevel = ValidLevel();
-						CurrentLevel.TotalEnemies = 9;
-						const std::string Json = LevelLoader::ToJson(CurrentLevel);
-						InContext.Expect(Json.find("\"total\": 9") != std::string::npos, "total enemies written");
-						InContext.Expect(Json.find("\"Basic\"") != std::string::npos, "enemy ids written");
-						InContext.Expect(Json.find('P') != std::string::npos, "the map is written"); });
-
 	InSuite.Add("CampaignList: order is kept, repeats and empty ids dropped; the shipped list names every campaign level", [](TestContext& InContext)
 		{
 						const auto Root = JsonConfigNode::Parse(R"({"levels":["cfg.level.2","cfg.level.1","","cfg.level.2","cfg.level.10"]})", "test");
@@ -407,25 +300,6 @@ void AddDataTests(TestSuite& InSuite)
 						}
 						InContext.Expect(!Listed.IsEmpty() && Listed == config_refs::ListGroup(ids::config_groups::Levels), "the shipped list has every cfg.level.N in natural order");
 						InContext.ExpectEqual(LevelLoader::GetBuiltinCount(), static_cast<int>(Listed.Size()), "the loader follows the list"); });
-
-	InSuite.Add("Data: every built-in level loads and every spawner can send someone", [](TestContext& InContext)
-		{
-						const int CurrentCount = LevelLoader::GetBuiltinCount();
-						InContext.Expect(CurrentCount >= 1, "there are built-in levels");
-						for (int Index = 0; Index < CurrentCount; ++Index)
-						{
-							LevelData CurrentLevel;
-							const std::string CurrentId = LevelLoader::BuiltinId(Index);
-							InContext.Expect(LevelLoader::Load(CurrentId, CurrentLevel), CurrentId + " loads");
-							for (const auto& CurrentWave : CurrentLevel.Waves)
-							{
-								for (const auto& CurrentEntry : CurrentWave.Entries)
-								{
-									const auto Pool = LevelLoader::ResolvePool(LevelLoader::GetRule(CurrentLevel, CurrentEntry.Spawner));
-									InContext.Expect(!Pool.IsEmpty(), CurrentId + ": spawner " + std::string(1, CurrentEntry.Spawner) + " has a non-empty pool");
-								}
-							}
-						} });
 
 	InSuite.Add("Data: every enemy config is complete and consistent", [](TestContext& InContext)
 		{

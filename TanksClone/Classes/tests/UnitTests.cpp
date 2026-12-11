@@ -29,6 +29,7 @@
 #include "tests/unit/headless/ResourceIdHeadlessTests.h"
 #include "tests/unit/headless/TankHeadlessTests.h"
 #include "tests/unit/headless/TurnHeadlessTests.h"
+#include "tests/unit/headless/EditorHeadlessTests.h"
 #include "tests/unit/headless/NewWeaponHeadlessTests.h"
 #include "tests/unit/headless/TankObjectHeadlessTests.h"
 #include "tests/unit/headless/WeaponHeadlessTests.h"
@@ -98,6 +99,7 @@ namespace tests
 		AddWidgetLayoutHeadlessTests(Suite);
 		AddReplayLevelHeadlessTests(Suite);
 		AddMovementTankHeadlessTests(Suite);
+		AddEditorHeadlessTests(Suite);
 		AddNewWeaponHeadlessTests(Suite);
 		AddTankObjectHeadlessTests(Suite);
 		AddWeaponHeadlessTests(Suite);

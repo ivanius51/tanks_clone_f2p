@@ -817,6 +817,7 @@
     <ClInclude Include="..\Classes\tests\unit\headless\ContainerTests.h" />
     <ClInclude Include="..\Classes\tests\unit\headless\DataHeadlessTests.h" />
     <ClInclude Include="..\Classes\tests\unit\headless\DepthLookHeadlessTests.h" />
+    <ClInclude Include="..\Classes\tests\unit\headless\EditorHeadlessTests.h" />
     <ClInclude Include="..\Classes\tests\unit\headless\ForestPlacementTests.h" />
     <ClInclude Include="..\Classes\tests\unit\headless\GameContextTests.h" />
     <ClInclude Include="..\Classes\tests\unit\headless\HeadlessHelpers.h" />
@@ -1070,6 +1071,7 @@
     <ClCompile Include="..\Classes\tests\unit\headless\ContainerTests.cpp" />
     <ClCompile Include="..\Classes\tests\unit\headless\DataHeadlessTests.cpp" />
     <ClCompile Include="..\Classes\tests\unit\headless\DepthLookHeadlessTests.cpp" />
+    <ClCompile Include="..\Classes\tests\unit\headless\EditorHeadlessTests.cpp" />
     <ClCompile Include="..\Classes\tests\unit\headless\ForestPlacementTests.cpp" />
     <ClCompile Include="..\Classes\tests\unit\headless\GameContextTests.cpp" />
     <ClCompile Include="..\Classes\tests\unit\headless\HeadlessHelpers.cpp" />
