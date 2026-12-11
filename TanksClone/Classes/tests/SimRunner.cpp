@@ -29,6 +29,7 @@
 #include "game/level/LevelLoader.h"
 #include "game/level/LevelRunner.h"
 #include "model/base/Log.h"
+#include "model/base/Random.h"
 #include "services/ConfigRefs.h"
 #include "services/AudioManager.h"
 #include "services/DifficultyManager.h"
@@ -138,6 +139,12 @@ namespace
 
 	void OpenConsole()
 	{
+		// Started with its output piped to a file or a tool (the tuner): keep that pipe, a console would swallow the text.
+		const DWORD OutType = GetFileType(GetStdHandle(STD_OUTPUT_HANDLE));
+		if (OutType == FILE_TYPE_PIPE || OutType == FILE_TYPE_DISK)
+		{
+			return;
+		}
 		if (AllocConsole() || GetConsoleWindow())
 		{
 			FILE* Unused = nullptr;
@@ -364,6 +371,8 @@ int RunSimulationNoWindow()
 	const std::string GdiSpeedText = ArgumentValue("--sim-gdi");
 	const float GdiSpeed = GdiSpeedText.empty() ? 1.0f : std::max(0.1f, static_cast<float>(std::atof(GdiSpeedText.c_str())));
 	const bool bBot = std::strstr(GetCommandLineA(), "--sim-nobot") == nullptr;
+	const std::string SeedText = ArgumentValue("--sim-seed");
+	const std::uint64_t SeedBase = SeedText.empty() ? 1000 : static_cast<std::uint64_t>(std::atoll(SeedText.c_str()));
 	const int Count = LevelLoader::GetBuiltinCount();
 	const int First = Which.empty() ? 0 : std::max(0, std::atoi(Which.c_str()) - 1);
 	const int Last = Which.empty() ? Count : std::min(Count, First + 1);
@@ -389,7 +398,12 @@ int RunSimulationNoWindow()
 		bool bWon = false;
 		int Kills = 0;
 		int Total = 0;
+		int Shots = 0;
+		int Damage = 0;
+		int Hits = 0;
 		{
+			// A fixed seed per level (--sim-seed=N changes it): the same tables play the same game, so a change in the tables is the only thing that moves the result.
+			model::GameRandom().SetSeed(SeedBase + static_cast<std::uint64_t>(Index + 1));
 			LevelRunner Runner;
 			const ResourceManifest Manifest;
 			if (!Runner.Start(Level, Manifest.GetTilesetName(Level.Tileset), Views.GetLayer(), bBot))
@@ -433,12 +447,21 @@ int RunSimulationNoWindow()
 			bWon = Runner.WasWon();
 			Kills = Runner.GetSession().Kills;
 			Total = Runner.GetSession().TotalEnemies;
+			if (Runner.GetBot())
+			{
+				Shots = Runner.GetBot()->GetShotsFired();
+				Damage = Runner.GetBot()->GetDamageTaken();
+				Hits = Runner.GetBot()->GetHitsTaken();
+			}
 			DestroyAllObjects();
 		}
 		const double Wall = std::chrono::duration<double>(std::chrono::steady_clock::now() - Begin).count();
 		char Line[256];
 		std::snprintf(Line, sizeof(Line), "level %d: %s after %.0f s of play (%.2f s real, %.0fx), kills %d of %d", Index + 1, bFinished ? (bWon ? "won" : "lost") : "not finished", Seconds, Wall, Wall > 0.0 ? Seconds / Wall : 0.0, Kills, Total);
 		std::printf("\r%-100s\n", "");
+		Say(Line);
+		// The tuner reads this line too.
+		std::snprintf(Line, sizeof(Line), "level %d: player took %d damage in %d hits, bot fired %d shots, %.1f per kill", Index + 1, Damage, Hits, Shots, Kills > 0 ? static_cast<float>(Shots) / Kills : 0.0f);
 		Say(Line);
 	}
 	if (bLive)
