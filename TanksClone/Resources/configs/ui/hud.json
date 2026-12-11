@@ -47,5 +47,25 @@
 		"timer_font_size": 26,
 		"timer_min_seconds": 0.05
 	},
+	"squad": {
+		"max": 3,
+		"slot_1": [224, 68, 60],
+		"slot_2": [74, 163, 230],
+		"slot_3": [242, 179, 51],
+		"bar_width": 52,
+		"bar_health_height": 7,
+		"bar_ammo_height": 3,
+		"under_offset_tiles": 0.8,
+		"tag_font_size": 13,
+		"chip_width": 150,
+		"chip_height": 40,
+		"chip_gap": 8,
+		"chip_x": 16,
+		"chip_top": 72,
+		"chip_font_size": 14,
+		"arrow_size": 16,
+		"arrow_margin": 28,
+		"arrow_font_size": 14
+	},
 	"banner": { "font_size": 48, "fade_in": 0.3, "hold": 1.4, "fade_out": 0.5 }
 }

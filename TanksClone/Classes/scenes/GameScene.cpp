@@ -53,6 +53,7 @@
 #include "ui/ActionListener.h"
 #include "ui/CocosConvert.h"
 #include "ui/Hud.h"
+#include "ui/SquadHud.h"
 #include "ui/RenderOrder.h"
 #include "ui/Widgets.h"
 
@@ -312,6 +313,7 @@ bool GameScene::init(const int InLevelIndex, const Origin InOrigin, const LevelD
 	FTransientString::ClearTransientStrings();
 
 	addChild(Hud::create(&Session), ZHud);
+	addChild(SquadHud::create(World), ZHud);
 	Builder.Reset(new LevelBuilder(Level, Tileset, World, Director));
 	Builder->OnWallBuilt = [this](Wall& InWall)
 	{
@@ -379,6 +381,10 @@ void GameScene::FinishInit()
 	}
 	const model::Vec2f PlayerSpawn = Builder->GetPlayerSpawn();
 	SpawnPlayer(cocos2d::Vec2(PlayerSpawn.X, PlayerSpawn.Y));
+	if (Level.bAlly)
+	{
+		Sim.SpawnAlly(World, PlayfieldModel, PlayerSpawn + model::Vec2f(TileSize, 0.0f));
+	}
 	CameraFocus = PlayerSpawn;
 	UpdateCamera(0.0f);
 	if (!bTestRun)

@@ -1199,6 +1199,42 @@ namespace tests
 				}
 				return;
 			}
+			if (InPart == "tank_slots")
+			{
+				// four player tanks side by side, one per colour slot of configs/looks/tank_look.json ("color_slot" in the tank config)
+				GShow.Shots.PushBack({ []()
+					{
+						if (GShow.SizeWidth > 0)
+						{
+							SetVirtualFrame(GShow.SizeWidth, GShow.SizeHeight);
+						}
+						cocos2d::Director::getInstance()->replaceScene(view::cocos::GameScene::CreateForTest(BuiltinLevel(0), false));
+						HideBotOverlayLater();
+						cocos2d::Director::getInstance()->getScheduler()->schedule([](float)
+							{
+								Vehicle* Player = nullptr;
+								GameContext::Get<ObjectsFactory>().ForEachObject<Vehicle>([&Player](Vehicle& InTank)
+									{
+										if (InTank.GetTeam() == ETeam::Player)
+										{
+											Player = &InTank;
+										} });
+								if (!Player)
+								{
+									return;
+								}
+								const std::string_view Config = GameContext::Get<ResourceManager>().ResolvePath(ids::configs::PlayerTank, model::ResourceKind::Config).View();
+								for (int Slot = 0; Slot < 4; ++Slot)
+								{
+									model::JsonValue::Object Overrides;
+									Overrides.InsertOrAssign("position", model::JsonValue(model::Vec2f{ (4.0f + 2.0f * Slot) * 64.0f, 9.0f * 64.0f }));
+									Overrides.InsertOrAssign("color_slot", model::JsonValue(static_cast<double>(Slot)));
+									GameContext::Get<ObjectsFactory>().CreateBeside<Vehicle>(Config, *Player, Overrides);
+								} }, &GShow, 0.0f, 0, 0.5f, false, "showcase_tank_slots");
+					},
+					2.5f, "tank_slots.png", GShow.SizeWidth, GShow.SizeHeight });
+				return;
+			}
 			if (InPart == "decor_sun")
 			{
 				for (const auto& [Name, Fall] : { std::pair{ "sun_low", cocos2d::Vec2(-30.0f, -10.0f) }, std::pair{ "sun_turn", cocos2d::Vec2(-8.0f, -8.0f) } })
@@ -1282,6 +1318,24 @@ namespace tests
 							}
 						},
 						Wait, Wait < 0.3f ? "blasts_early.png" : "blasts_late.png" });
+				}
+				return;
+			}
+			if (InPart == "squad")
+			{
+				// Level 5 has an AI ally: the squad display as bars under the tanks, then as chips in the corner.
+				for (const int Mode : { 0, 1 })
+				{
+					GShow.Shots.PushBack({ [Mode]()
+						{
+							if (GShow.SizeWidth > 0)
+							{
+								SetVirtualFrame(GShow.SizeWidth, GShow.SizeHeight);
+							}
+							GameContext::Get<ProfileManager>().Get().SquadHudMode = Mode;
+							cocos2d::Director::getInstance()->replaceScene(view::cocos::GameScene::CreateForTest(BuiltinLevel(4), false));
+						},
+						2.5f, Mode == 0 ? "squad_bars.png" : "squad_chips.png", GShow.SizeWidth, GShow.SizeHeight });
 				}
 				return;
 			}

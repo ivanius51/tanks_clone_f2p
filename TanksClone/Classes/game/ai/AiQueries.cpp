@@ -236,13 +236,38 @@ Vehicle* AiQueries::FindPlayer()
 
 Vehicle* AiQueries::FindVisiblePlayer(const Vehicle& InObserver)
 {
-	Vehicle* const Player = FindPlayer();
-	if (!Player || !Player->IsConcealed() || !Player->IsInWorld() || !InObserver.IsInWorld())
+	Vehicle* const Main = FindPlayer();
+	// The main player as seen alone: what the enemies hunted before there were allies.
+	Vehicle* Seen = Main;
+	if (Main && Main->IsConcealed() && Main->IsInWorld() && InObserver.IsInWorld())
 	{
-		return Player;
+		const float Distance = Main->GetPosition().DistanceTo(InObserver.GetPosition());
+		Seen = Distance <= Main->GetConcealSightTiles() * TileSize ? Main : nullptr;
 	}
-	const float Distance = Player->GetPosition().DistanceTo(InObserver.GetPosition());
-	return Distance <= Player->GetConcealSightTiles() * TileSize ? Player : nullptr;
+	if (!InObserver.IsInWorld())
+	{
+		return Seen;
+	}
+	// An ally of the player's team that the observer can see may be nearer than the main player.
+	Vehicle* Nearest = Seen;
+	float BestDistance = Seen ? Seen->GetPosition().DistanceTo(InObserver.GetPosition()) : 0.0f;
+	GameContext::Get<ObjectsFactory>().ForEachObject<Vehicle>([&](Vehicle& InTank)
+		{
+		if (&InTank == Main || InTank.GetTeam() != ETeam::Player || InTank.IsDestroying() || !InTank.IsInWorld())
+		{
+			return;
+		}
+		const float Distance = InTank.GetPosition().DistanceTo(InObserver.GetPosition());
+		if (InTank.IsConcealed() && Distance > InTank.GetConcealSightTiles() * TileSize)
+		{
+			return;
+		}
+		if (!Nearest || Distance < BestDistance)
+		{
+			Nearest = &InTank;
+			BestDistance = Distance;
+		} });
+	return Nearest;
 }
 
 Wall* AiQueries::FindBase()

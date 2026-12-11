@@ -189,6 +189,12 @@ public:
 		float Sharp = 0.1f;        // softness of the border between two grounds
 		float Detail = 0.5f;       // how much the brightness of the pictures shapes the border (ragged, natural)
 		float Bump = 0.0f;         // relief: the brightness of the ground is read as height and lit from the sun side (0 = flat)
+		// grass blades of the relief (columns and rows of blade cells per tile, lean towards the tip, share of a cell a blade fills, strength; strength 0 = none)
+		float BladeColumns = 12.0f;
+		float BladeRows = 3.0f;
+		float BladeLean = 1.4f;
+		float BladeLength = 0.7f;
+		float BladeStrength = 2.0f;
 		float Coverage[3]{ 0.3f, 0.15f, 0.0f }; // share of the map that picture 2, 3 and 4 take
 		bool IsEnabled() const { return !Texture.empty() && Count >= 2; }
 	};

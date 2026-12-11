@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1280" height="720" viewBox="0 0 1280 720" font-family="Bahnschrift SemiCondensed, 'Arial Narrow', Arial, sans-serif">
+  <defs>
+    <pattern id="hazard" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="16" height="16" fill="#12141c"/><rect width="8" height="16" fill="#566680"/>
+    </pattern>
+    <pattern id="grass" width="64" height="64" patternUnits="userSpaceOnUse">
+      <rect width="64" height="64" fill="#3b4a36"/><rect width="32" height="32" fill="#3f4f3a"/><rect x="32" y="32" width="32" height="32" fill="#3f4f3a"/>
+    </pattern>
+
+    <!-- A small top-down tank: sand hull, turret in the slot colour (currentColor). -->
+    <g id="tank">
+      <rect x="-20" y="-24" width="9" height="48" fill="#6f6650"/><rect x="11" y="-24" width="9" height="48" fill="#6f6650"/>
+      <rect x="-13" y="-20" width="26" height="40" fill="#b3a67c"/>
+      <rect x="-9" y="-9" width="18" height="18" fill="currentColor"/>
+      <rect x="-2.5" y="-30" width="5" height="22" fill="currentColor"/>
+    </g>
+
+    <!-- One ally card, 212 x 150, mirrored: portrait on the right, bars drain right to left. -->
+    <g id="ally-card">
+      <rect width="212" height="150" fill="#12141c" stroke="#566680" stroke-width="2"/>
+      <rect x="0" y="0" width="212" height="24" fill="currentColor" opacity="0.9"/>
+      <rect x="206" y="0" width="6" height="150" fill="currentColor"/>
+      <text x="10" y="17" fill="#12141c" font-size="15" font-weight="bold" letter-spacing="1">P2  Ally</text>
+      <text x="196" y="17" fill="#12141c" font-size="13" text-anchor="end">AI</text>
+
+      <!-- portrait -->
+      <rect x="132" y="34" width="64" height="64" fill="#1a1c26" stroke="currentColor" stroke-width="2"/>
+      <g transform="translate(164,66) scale(1.05)"><use xlink:href="#tank"/></g>
+
+      <!-- bars, filled from the right -->
+      <rect x="12" y="36" width="112" height="16" fill="#1a1c26"/><rect x="40" y="36" width="84" height="16" fill="#4dcc4d"/>
+      <rect x="12" y="58" width="112" height="10" fill="#1a1c26"/><rect x="62" y="58" width="62" height="10" fill="#f2b333"/>
+      <rect x="12" y="74" width="112" height="5" fill="#1a1c26"/><rect x="70" y="74" width="54" height="5" fill="#8c98b0"/>
+      <text x="124" y="95" fill="#c8d0e0" font-size="15" text-anchor="end">9 / 12 hp    24 shells</text>
+
+      <!-- ability slots -->
+      <g fill="#1a1c26" stroke="#8c8ca6" stroke-width="2">
+        <rect x="12" y="108" width="32" height="32"/><rect x="50" y="108" width="32" height="32" stroke="#f2cc4d"/><rect x="88" y="108" width="32" height="32"/>
+      </g>
+      <rect x="89" y="109" width="30" height="20" fill="#000" opacity="0.68"/>
+      <text x="97" y="134" fill="#c8d0e0" font-size="12">E</text>
+      <text x="103" y="124" fill="#fff" font-size="13" text-anchor="middle" dx="12">8s</text>
+    </g>
+
+    <!-- An open slot: reserved for the next player. -->
+    <g id="open-card">
+      <rect width="212" height="150" fill="#12141c" fill-opacity="0.55" stroke="currentColor" stroke-width="2" stroke-dasharray="7 6"/>
+      <text x="106" y="70" fill="currentColor" font-size="16" text-anchor="middle" font-weight="bold">Slot open</text>
+      <text x="106" y="92" fill="#8c98b0" font-size="13" text-anchor="middle">Press a button to join</text>
+    </g>
+  </defs>
+
+  <!-- ===== battlefield ===== -->
+  <rect width="1280" height="720" fill="url(#grass)"/>
+  <g fill="#7a5a44" stroke="#4a3626" stroke-width="2">
+    <rect x="480" y="120" width="64" height="64"/><rect x="544" y="120" width="64" height="64"/><rect x="800" y="300" width="64" height="128"/><rect x="928" y="150" width="128" height="64"/>
+  </g>
+  <rect x="640" y="360" width="64" height="64" fill="#8c8c8c" stroke="#55555a" stroke-width="2"/>
+  <g color="#c0392b"><g transform="translate(736,214)"><use xlink:href="#tank"/></g><g transform="translate(1060,480) rotate(90)"><use xlink:href="#tank"/></g></g>
+  <g color="#e0443c"><g transform="translate(420,350)"><use xlink:href="#tank"/></g></g>
+  <g color="#4dcc4d"><g transform="translate(560,470)"><use xlink:href="#tank"/></g></g>
+  <circle cx="560" cy="418" r="4" fill="#f2cc4d"/><circle cx="420" cy="296" r="4" fill="#f2cc4d"/>
+
+  <!-- ===== top band (existing, for scale) ===== -->
+  <rect x="16" y="16" width="640" height="40" fill="#12141c" stroke="#566680" stroke-width="2"/>
+  <text x="32" y="43" fill="#c8d0e0" font-size="20">Wave 2 / 4         Enemies 6</text>
+
+  <!-- ===== squad rail (new): allies on the left edge ===== -->
+  <g transform="translate(16,100)" color="#e0443c"><use xlink:href="#ally-card"/></g>
+  <g transform="translate(16,262)" color="#4aa3e6"><use xlink:href="#open-card"/></g>
+  <g transform="translate(16,424)" color="#f2b333"><use xlink:href="#open-card"/></g>
+
+  <!-- separator between the squad rail and the player's panel -->
+  <rect x="16" y="582" width="724" height="10" fill="url(#hazard)" stroke="#566680" stroke-width="1"/>
+  <rect x="16" y="577" width="84" height="20" fill="#12141c" stroke="#e0443c" stroke-width="2"/>
+  <text x="58" y="592" fill="#e0443c" font-size="14" text-anchor="middle" font-weight="bold">Squad</text>
+
+  <!-- ===== the player's panel (existing, unchanged), bottom-left ===== -->
+  <g transform="translate(16,600)" color="#4dcc4d">
+    <rect width="724" height="104" fill="#12141c" stroke="#566680" stroke-width="2"/>
+    <rect x="12" y="8" width="88" height="88" fill="#1a1c26" stroke="currentColor" stroke-width="2"/>
+    <g transform="translate(56,52) scale(1.4)"><use xlink:href="#tank"/></g>
+    <rect x="124" y="14" width="300" height="16" fill="#1a1c26"/><rect x="124" y="14" width="228" height="16" fill="#4dcc4d"/>
+    <rect x="124" y="40" width="300" height="12" fill="#1a1c26"/><rect x="124" y="40" width="180" height="12" fill="#f2b333"/>
+    <rect x="124" y="60" width="300" height="6" fill="#1a1c26"/><rect x="124" y="60" width="120" height="6" fill="#8c98b0"/>
+    <text x="124" y="88" fill="#c8d0e0" font-size="17">12 / 16 hp    24 shells</text>
+    <g fill="#1a1c26" stroke="#8c8ca6" stroke-width="2"><rect x="490" y="16" width="72" height="72"/><rect x="578" y="16" width="72" height="72" stroke="#f2cc4d"/><rect x="666" y="16" width="0" height="0"/></g>
+  </g>
+</svg>

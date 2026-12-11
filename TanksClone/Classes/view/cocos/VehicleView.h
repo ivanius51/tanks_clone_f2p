@@ -5,6 +5,7 @@
 #include "cocos2d.h"
 
 #include "model/render/HullMotion.h"
+#include "model/render/TankColors.h"
 
 namespace game::view::cocos
 {
@@ -25,8 +26,8 @@ public:
 	void Kick(const model::Vec2f& InShotDirection);
 	/** Where a muzzle point appears on screen after the tilt. */
 	cocos2d::Vec2 TiltMuzzle(cocos2d::Sprite& InHull, const cocos2d::Vec2& InMuzzle) const;
-	/** Lights the hull and its turret. */
-	void UpdateLight(cocos2d::Sprite& InHull) const;
+	/** Lights the hull and its turret, painted in the colours of the player slot. */
+	void UpdateLight(cocos2d::Sprite& InHull, int InColorSlot) const;
 
 private:
 	/** Copies of the silhouette from the shadow towards InReach (its own space). */
@@ -34,6 +35,7 @@ private:
 	static void CopyShadowSilhouette(const cocos2d::Sprite& InHull, cocos2d::Sprite& OutShadow);
 
 	static const model::HullMotionSettings& LoadMotion();
+	static const model::TankColorSettings& LoadColors();
 	/** How far the body is drawn off its place this frame, in tiles. */
 	model::Vec2f UpdateMotion(const cocos2d::Vec2& InPosition);
 

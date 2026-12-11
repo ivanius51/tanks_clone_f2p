@@ -149,6 +149,7 @@ bool LevelDataLoader::ReadLevel(const model::IConfigNode& InNode, LevelData& Out
 	CurrentLevel.Name = InNode.GetValueOr("name", "");
 	CurrentLevel.Tileset = InNode.GetValueOr("tileset", "");
 	CurrentLevel.Music = InNode.GetValueOr("music", "");
+	CurrentLevel.bAlly = InNode.GetValueOr("ally", false);
 	if (const int SeedValue = InNode.GetValueOr("seed", -1); SeedValue >= 0)
 	{
 		CurrentLevel.Seed = static_cast<unsigned>(SeedValue);
@@ -293,6 +294,10 @@ std::string LevelDataLoader::WriteLevel(const LevelData& InLevel)
 	if (!InLevel.Tileset.empty())
 	{
 		Root.InsertOrAssign("tileset", model::JsonValue(InLevel.Tileset));
+	}
+	if (InLevel.bAlly)
+	{
+		Root.InsertOrAssign("ally", model::JsonValue(true));
 	}
 	if (!(InLevel.Fog == FogOfWar()))
 	{
