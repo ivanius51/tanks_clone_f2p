@@ -149,10 +149,18 @@ void PlayerBot::Update(const float InDelta)
 	}
 	EscapeInputs.Set("wander_seconds", Clock - AnchorSince);
 	const std::string Unstick = EscapeSeconds <= 0.0f ? EscapeTable.Choose(EscapeInputs) : std::string();
-	if (Unstick == "switch_target" && Target)
+	if (Unstick == "switch_target" && (Target || PickupGoal))
 	{
-		BannedTarget = Target;
-		BannedUntil = Clock + BanSeconds;
+		if (PickupGoal)
+		{
+			BannedPickup = PickupGoal;
+			BannedPickupUntil = Clock + BanSeconds;
+		}
+		else
+		{
+			BannedTarget = Target;
+			BannedUntil = Clock + BanSeconds;
+		}
 		AnchorSince = Clock;
 		bFollowingPath = false;
 		Followed.Clear();
@@ -490,9 +498,16 @@ const Pickup* PlayerBot::ChoosePickup(const Vehicle& InPlayer, const Vehicle* co
 	const Pickup* Best = nullptr;
 	float BestScore = 0.0f;
 	model::UtilityInputs BestInputs;
+	const model::GridPath Grid = AiQueries::BuildPathGrid(InPlayer);
 	GameContext::Get<ObjectsFactory>().ForEachObject<Pickup>([&](Pickup& InPickup)
 		{
 		if (InPickup.IsDestroying() || !InPickup.IsInWorld())
+		{
+			return;
+		}
+		// Under unbreakable stone or water, or a bonus the bot just got stuck on: nothing to drive to.
+		const bool bBanned = &InPickup == BannedPickup && Clock < BannedPickupUntil;
+		if (bBanned || Grid.Get(AiQueries::CellAt(InPlayer, InPickup.GetPosition())) == model::CellPass::Blocked)
 		{
 			return;
 		}
