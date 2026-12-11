@@ -1,4 +1,5 @@
 #include "game/level/LevelRunner.h"
+#include "services/ProfileManager.h"
 
 #include <algorithm>
 #include <cmath>
@@ -29,23 +30,19 @@ LevelRunner::LevelRunner()
 {
 }
 
-void LevelRunner::StartRecording(const std::uint64_t InSeed)
+void LevelRunner::StartRecording(const std::uint64_t InSeed, const std::filesystem::path& InFolder)
 {
-	model::ReplayPreconditions Before;
-	Before.Level = "-1";
-	Before.LevelIndex = -1;
-	Before.Build = __DATE__ " " __TIME__;
-	ReplayRequest Request;
-	Request.bRecord = true;
-	if (InSeed != 0)
-	{
-		Request.Seed.Set(InSeed);
-	}
-	Replay = ReplaySession::Create(std::move(Request), std::move(Before), std::filesystem::path());
+	// The session is made in Start, when the level is known: its preconditions carry the level, so the game can play the file alone.
+	bRecordWanted = true;
+	RecordSeed = InSeed;
+	RecordFolder = InFolder;
+}
+
+void LevelRunner::StopRecording()
+{
 	if (Replay)
 	{
-		// The same seed and preconditions: cooldowns, spawns and enemy choices repeat.
-		model::GameRandom().SetSeed(Replay->GetSeed());
+		Replay->Finish();
 	}
 }
 
@@ -53,6 +50,32 @@ bool LevelRunner::Start(const LevelData& InLevel, const std::string& InTileset, 
 {
 	Level = InLevel;
 	World = InWorld;
+	if (bRecordWanted)
+	{
+		ProfileManager& Profiles = GameContext::Get<ProfileManager>();
+		model::ReplayPreconditions Before;
+		Before.Level = std::to_string(LevelIndex);
+		Before.LevelData = LevelLoader::ToJson(Level);
+		Before.LevelIndex = LevelIndex;
+		Before.Difficulty = Profiles.Get().Difficulty;
+		for (const auto& Upgrade : Profiles.Get().Upgrades)
+		{
+			Before.Upgrades.PushBack({ std::string(Upgrade.Key.View()), Upgrade.Value });
+		}
+		Before.Build = __DATE__ " " __TIME__;
+		ReplayRequest Request;
+		Request.bRecord = true;
+		if (RecordSeed != 0)
+		{
+			Request.Seed.Set(RecordSeed);
+		}
+		Replay = ReplaySession::Create(std::move(Request), std::move(Before), RecordFolder);
+		if (Replay)
+		{
+			// The same seed and preconditions: cooldowns, spawns and enemy choices repeat.
+			model::GameRandom().SetSeed(Replay->GetSeed());
+		}
+	}
 	// Every run counts its game time from zero, so timers fall due on the same frames as in a recorded level.
 	GameContext::Get<model::SimulationClock>().ResetGameplay();
 	Playfield = model::RectF{ { 0.0f, 0.0f }, { Level.GetColumnCount() * TileSize, Level.GetRowCount() * TileSize } };

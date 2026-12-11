@@ -2,6 +2,7 @@
 
 #include <chrono>
 #include <deque>
+#include <filesystem>
 #include <thread>
 #include <cstdio>
 #include <cstdlib>
@@ -191,6 +192,14 @@ namespace
 		}
 		LevelRunner Runner;
 		const ResourceManifest Manifest;
+		// A level played by hand is recorded in the game's own folder: the game lists it and plays it back (a bot's run only with --sim-record).
+		const bool bRecord = !bInBot || std::strstr(GetCommandLineA(), "--sim-record") != nullptr;
+		if (bRecord)
+		{
+			const std::string Writable = cocos2d::FileUtils::getInstance()->getWritablePath() + "replays";
+			Runner.SetLevelIndex(InLevelIndex);
+			Runner.StartRecording(0, std::filesystem::path(reinterpret_cast<const char8_t*>(Writable.c_str())));
+		}
 		if (!Runner.Start(Level, Manifest.GetTilesetName(Level.Tileset), InViews.GetLayer(), bInBot))
 		{
 			Say("level " + std::to_string(InLevelIndex + 1) + ": does not start");
@@ -226,7 +235,7 @@ namespace
 				OutFrame.FieldWidth = Runner.GetPlayfield().Size.X;
 				OutFrame.FieldHeight = Runner.GetPlayfield().Size.Y;
 				char Title[200];
-				std::snprintf(Title, sizeof(Title), "level %d  %.1f s  kills %d of %d  %s  (dark outline: picture, box: collision)", InLevelIndex + 1, Seconds, Runner.GetSession().Kills, Runner.GetSession().TotalEnemies, Runner.IsFinished() ? (Runner.WasWon() ? "WON" : "LOST") : "");
+				std::snprintf(Title, sizeof(Title), "level %d  %.1f s  kills %d of %d  %s  (dark outline: picture, box: collision)%s", InLevelIndex + 1, Seconds, Runner.GetSession().Kills, Runner.GetSession().TotalEnemies, Runner.IsFinished() ? (Runner.WasWon() ? "WON" : "LOST") : "", bRecord ? "  REC" : "");
 				OutFrame.Title = Title;
 				OutFrame.Shapes.clear();
 				GameContext::Get<ObjectsFactory>().ForEachObject(EObjectType::Undefined, [&](const FGameObjectHandle& InObject)
@@ -289,6 +298,14 @@ namespace
 						OutFrame.Shapes.push_back(Shape); });
 				return true; },
 			bInBot ? std::function<void(CollisionKey, bool)>() : std::function<void(CollisionKey, bool)>(OnKey));
+		if (bRecord)
+		{
+			if (!Runner.IsFinished())
+			{
+				Runner.StopRecording();
+			}
+			Say(Runner.GetRecordingPath().empty() ? std::string("the recording was not saved") : "recording saved: " + Runner.GetRecordingPath().string());
+		}
 		if (!bInBot)
 		{
 			GameContext::Get<InputManager>().RemoveContext(Context);
