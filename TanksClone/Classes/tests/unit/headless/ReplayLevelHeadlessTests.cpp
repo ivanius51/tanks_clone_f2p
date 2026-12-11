@@ -5,6 +5,8 @@
 #include <system_error>
 
 #include "core/GameContext.h"
+#include "core/GameConstants.h"
+#include "game/EventReport.h"
 #include "game/ObjectsFactory.h"
 #include "game/ResourceManifest.h"
 #include "game/level/LevelLoader.h"
@@ -70,6 +72,46 @@ void AddReplayLevelHeadlessTests(TestSuite& InSuite)
 			InContext.Expect(Seconds > 1.0f, "time passes");
 			InContext.Expect(Runner.GetSession().Kills > 0 || Runner.IsFinished(), "enemies fall or the level ends");
 			// Leave nothing of this run behind for the tests after it.
+			HeadlessWorld::DestroyAll();
+		} });
+	InSuite.Add("LevelRunner: an ally pickup call puts one AI ally of the player's team beside the player, and a second call adds no more", [](TestContext& InContext)
+		{
+		LevelData Level;
+		InContext.Expect(LevelLoader::Load(LevelLoader::BuiltinId(4), Level), "level 5 loads");
+		HeadlessWorld World;
+		{
+			LevelRunner Runner;
+			const ResourceManifest Manifest;
+			const bool bStarted = Runner.Start(Level, Manifest.GetTilesetName(Level.Tileset), World.GetLayer(), false);
+			InContext.Expect(bStarted, "starts");
+			const auto CountAllies = []()
+			{
+				int Count = 0;
+				GameContext::Get<ObjectsFactory>().ForEachObject<Vehicle>([&Count](Vehicle& InTank)
+					{
+						Count += InTank.GetTeam() == ETeam::Player && InTank.GetName() == AllyName.View() && !InTank.IsDestroying() ? 1 : 0; });
+				return Count;
+			};
+			InContext.ExpectEqual(CountAllies(), 0, "no ally before the pickup");
+			events::Report("ally.called");
+			Runner.Step(1.0f / 30.0f);
+			InContext.ExpectEqual(CountAllies(), 1, "the call brings the ally");
+			events::Report("ally.called");
+			Runner.Step(1.0f / 30.0f);
+			InContext.ExpectEqual(CountAllies(), 1, "a second call adds no second ally");
+			HeadlessWorld::DestroyAll();
+		}
+		// A call made in the level before is not the next level's.
+		{
+			LevelRunner Next;
+			const ResourceManifest Manifest;
+			const bool bStarted = Next.Start(Level, Manifest.GetTilesetName(Level.Tileset), World.GetLayer(), false);
+			InContext.Expect(bStarted, "the next level starts");
+			Next.Step(1.0f / 30.0f);
+			int Count = 0;
+			GameContext::Get<ObjectsFactory>().ForEachObject<Vehicle>([&Count](Vehicle& InTank)
+				{ Count += InTank.GetName() == AllyName.View() ? 1 : 0; });
+			InContext.ExpectEqual(Count, 0, "an old call does not bring an ally into the next level");
 			HeadlessWorld::DestroyAll();
 		} });
 }

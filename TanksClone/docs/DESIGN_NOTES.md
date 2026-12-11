@@ -52,7 +52,7 @@ Engine-free already: `model/` (MathTypes, Random, ConfigNode, JsonValue, CellGri
 
 ## Input stack for multiplayer (research, 2026-12-11)
 
-Scope: Phase 2 local co-op (up to 4 players) needs per-device input; Phase 3 lockstep reuses the same command layer. Research only, nothing implemented. Facts about the repo were read from code; facts about SDL/Steam/GameInput/Android come from general knowledge and are marked *unverified* until a spike builds them.
+Scope: the multiplayer-prep plan's phase 2 (local co-op, up to 4 players; "Multiple players (local co-op)" in `ROADMAP.md`) needs per-device input, and its phase 3 (online lockstep; "Network multiplayer" in `ROADMAP.md`) reuses the same command layer. Research only, nothing implemented. Facts about the repo were read from code. **Every external fact below is *unverified* until a spike builds it**: the Cocos 3.17.2 controller internals (GLFW joystick, mapping table, `getDeviceId()` reuse, Android forwarding), SDL API names and behaviour, size and licence figures, and how Steam Input and GameInput behave.
 
 ### Today
 - `ports::IInputSource` has one method, `SetButtonHandler`; it emits `model::ButtonEvent{InputButton{Device, Code, Player}, bPressed}`. `Player` is already a field of `InputButton` (pad player 1-4), but there is no device id and no connect/disconnect event.
@@ -69,7 +69,7 @@ Scope: Phase 2 local co-op (up to 4 players) needs per-device input; Phase 3 loc
 | Steam Input | Steam builds on Win/Linux | via Steam | no | `ISteamInput` connect | `InputHandle_t` | optional overlay only (needs steamworks SDK, action-set model) |
 
 ### SDL and the Cocos GL view
-Cocos desktop owns the window through GLFW. SDL does not have to create a window: initialising only the joystick/gamecontroller subsystems (plus `SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS`) does not touch GLFW's context, so coexisting on Windows/Linux is expected to work; pump with `SDL_GameControllerUpdate`/`SDL_PollEvent` from a scheduled per-frame callback on the main thread. Never init `SDL_INIT_VIDEO` or `SDL_INIT_EVENTS`-driven windowing (two window systems, two message pumps). Android is the risk: SDL joystick needs its Java side (`HIDDeviceManager`/`SDLControllerManager`) and JNI registration inside Cocos2dxActivity; doable but must be proven in a spike. *Unverified: I did not build this.*
+Cocos desktop owns the window through GLFW. SDL does not have to create a window: initialising only the joystick/gamecontroller subsystems (plus `SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS`) does not touch GLFW's context (*unverified*), so coexisting on Windows/Linux is expected to work; pump with `SDL_GameControllerUpdate`/`SDL_PollEvent` from a scheduled per-frame callback on the main thread. Never init `SDL_INIT_VIDEO` or `SDL_INIT_EVENTS`-driven windowing (two window systems, two message pumps). Android is the risk: SDL joystick needs its Java side (`HIDDeviceManager`/`SDLControllerManager`) and JNI registration inside Cocos2dxActivity; doable but must be proven in a spike. *Unverified: I did not build this.*
 
 ### Recommendation
 1. Add a second port, not a bigger `IInputSource`: `ports::IGamepadHub` (adapter-side registry), and keep `IInputSource` as the button stream. Fallback adapter = **SDL2 gamepad subsystem on Windows, Linux and Android** (`SdlGamepadHub`), because it is the only option with uniform mapping, hot-plug events and a GUID for stable ids on all three.
@@ -101,18 +101,18 @@ public:
 };
 }
 ```
-`model::InputButton` gets `DeviceId Device = 0` (replacing the meaning of `Player` for pads); keyboards are two fixed virtual devices (ids 1 = WASD+Space, 2 = arrows+Enter) produced by `CocosKeyboardInput`, which splits one physical keyboard by key set. Adapter ids: SDL instance id (+1000), Cocos controller id, XInput slot; the hub keeps `Guid -> last PlayerSlot` so a replugged pad returns to its slot.
+`model::InputButton` gets `DeviceId Device = 0` (replacing the meaning of `Player` for pads); keyboards are two fixed virtual devices (ids 1 = WASD+Space, 2 = arrows+Enter) produced by `CocosKeyboardInput`, which splits one physical keyboard by key set. Adapter ids: SDL instance id (+1000), Cocos controller id, XInput slot; the hub keeps `Guid -> last PlayerSlot` so a replugged pad returns to its slot. A GUID is per model, not per pad: two identical pads share one, so a tie is broken by connection order and the rule is only best effort.
 
 ### Per-device routing to player slots (sketch)
 - New model type `PlayerSlotMap` (pure C++, in `model/input/`): `Assign(DeviceId) -> slot 0..3`, `Release(DeviceId)`, `SlotOf(DeviceId)`; join rule: a device claims the first free slot on its first "start/fire" press in the lobby; disconnect marks the slot *suspended* (tank idles, game pauses in co-op) and keeps the Guid reservation.
 - `InputManager`: one binding set per device KIND (data-driven in `configs/input/input.json`: `keyboard_wasd`, `keyboard_arrows`, `gamepad`), `Dispatch` resolves `ButtonEvent -> (slot, InputEvent)`; `InputEvent` and `IsHeld(action, slot)` gain a `Slot`; `AttachSource` accepts several sources (list instead of one pointer; `GameContext::SetInputSource` stays for tests/replay injection and overrides all).
-- `PlayerInputController` is instantiated once per slot and sends commands under `PlayerName(slot)` ("PLAYER", "PLAYER2".. or slot-indexed) instead of the constant; slot 0 keeps "PLAYER" so existing replays and the level `PLAYER` marker stay valid. Replay/lockstep records `(tick, slot, command)`, never device ids, so Phase 3 does not depend on local hardware.
+- `PlayerInputController` is instantiated once per slot and sends commands under a new function `PlayerNameFor(slot)` (not `PlayerName`, which is the existing constant in `GameConstants.h`) ("PLAYER", "PLAYER2"..) instead of the constant; slot 0 keeps "PLAYER", which is expected to keep existing replays and level markers valid (not checked against the replay format). Replay/lockstep records `(tick, slot, command)`, never device ids, so Phase 3 does not depend on local hardware.
 - UI menus keep reading slot 0 plus any-device "confirm"; the last-device hint (`GetLastDevice`) becomes per slot.
 
 ### Trade-offs / risks
-- SDL adds a third-party lib to all three builds (size ~1-2 MB, license zlib) and an Android JNI spike; Cocos controller needs no dependency but its Linux/Windows mapping table is outdated and ids are reused.
+- SDL adds a third-party lib to all three builds (size ~1-2 MB, license zlib: *unverified*) and an Android JNI spike; Cocos controller needs no dependency but its Linux/Windows mapping table is outdated and ids are reused.
 - Two-keyboard-players share one physical keyboard: ghosting is hardware-limited, so recommend gamepads for 3-4 players.
-- Steam Input remaps pads into XInput-like virtual pads, so SDL still sees them when Steam is running; the overlay is only needed for Steam's own configurator/glyphs.
+- Steam Input remaps pads into XInput-like virtual pads (*unverified*), so SDL still sees them when Steam is running; the overlay is only needed for Steam's own configurator/glyphs.
 
 ### Next steps
 1. Spike (1 day): link SDL2 joystick-only into the Windows build next to Cocos, log add/remove events; then the Android JNI check.

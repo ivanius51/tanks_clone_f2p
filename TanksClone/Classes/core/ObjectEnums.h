@@ -72,6 +72,8 @@ enum class EBonusType
 	Repair,
 	Buff,
 	Coins,
+	/** Calls the AI ally to the player (see LevelSimulation::UpdateAllyCalls). */
+	Ally,
 	Count
 };
 
