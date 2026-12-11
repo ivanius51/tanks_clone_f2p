@@ -111,6 +111,7 @@ void HeadlessWorld::Advance(const float InSeconds)
 	for (float Time = 0.0f; Time < InSeconds; Time += FrameTime)
 	{
 		headless::NullObjectVisual::RunPendingDetaches();
+		GameContext::Get().Tick(FrameTime * 1000.0f);
 		GameContext::Get<PhysicsManager>().BeginFrame();
 		GameContext::Get<ObjectsFactory>().UpdateAll(FrameTime);
 	}

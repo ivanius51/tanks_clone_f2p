@@ -29,6 +29,7 @@
 #include "tests/unit/headless/ResourceIdHeadlessTests.h"
 #include "tests/unit/headless/TankHeadlessTests.h"
 #include "tests/unit/headless/TurnHeadlessTests.h"
+#include "tests/unit/headless/MovementTankHeadlessTests.h"
 #include "tests/unit/headless/ReplayLevelHeadlessTests.h"
 #include "tests/unit/headless/WidgetLayoutHeadlessTests.h"
 #include "tests/unit/engine/DataTests.h"
@@ -92,6 +93,7 @@ namespace tests
 		AddTurnHeadlessTests(Suite);
 		AddWidgetLayoutHeadlessTests(Suite);
 		AddReplayLevelHeadlessTests(Suite);
+		AddMovementTankHeadlessTests(Suite);
 
 		return Suite;
 	}
