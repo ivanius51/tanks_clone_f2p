@@ -1115,6 +1115,9 @@
     <ClInclude Include="..\Classes\game\EventReport.h">
       <Filter>Classes\game</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\game\headless\ManualInput.h">
+      <Filter>Classes\game\headless</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\game\headless\NullView.h">
       <Filter>Classes\game\headless</Filter>
     </ClInclude>
@@ -1401,6 +1404,9 @@
       <Filter>Classes\model\physics</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\model\physics\Collision.h">
+      <Filter>Classes\model\physics</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\physics\CornerSlide.h">
       <Filter>Classes\model\physics</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\model\physics\GridBody.h">
@@ -1853,6 +1859,9 @@
     <ClInclude Include="..\Classes\tests\AudioTests.h">
       <Filter>Classes\tests</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\tests\CollisionView.h">
+      <Filter>Classes\tests</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\tests\CrashTests.h">
       <Filter>Classes\tests</Filter>
     </ClInclude>
@@ -1884,9 +1893,6 @@
       <Filter>Classes\tests</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\tests\Showcase.h">
-      <Filter>Classes\tests</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\tests\CollisionView.h">
       <Filter>Classes\tests</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\tests\SimRunner.h">
@@ -2488,6 +2494,9 @@
     <ClCompile Include="..\Classes\model\physics\Collision.cpp">
       <Filter>Classes\model\physics</Filter>
     </ClCompile>
+    <ClCompile Include="..\Classes\model\physics\CornerSlide.cpp">
+      <Filter>Classes\model\physics</Filter>
+    </ClCompile>
     <ClCompile Include="..\Classes\model\physics\GridBody.cpp">
       <Filter>Classes\model\physics</Filter>
     </ClCompile>
@@ -2800,6 +2809,9 @@
     <ClCompile Include="..\Classes\tests\AudioTests.cpp">
       <Filter>Classes\tests</Filter>
     </ClCompile>
+    <ClCompile Include="..\Classes\tests\CollisionView.cpp">
+      <Filter>Classes\tests</Filter>
+    </ClCompile>
     <ClCompile Include="..\Classes\tests\CrashTests.cpp">
       <Filter>Classes\tests</Filter>
     </ClCompile>
@@ -2828,9 +2840,6 @@
       <Filter>Classes\tests</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\tests\Showcase.cpp">
-      <Filter>Classes\tests</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\tests\CollisionView.cpp">
       <Filter>Classes\tests</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\tests\SimRunner.cpp">

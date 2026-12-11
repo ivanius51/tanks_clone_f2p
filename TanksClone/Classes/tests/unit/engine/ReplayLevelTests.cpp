@@ -132,6 +132,8 @@ namespace
 		int Walls = 0;
 		int WallHealth = 0;
 		std::string WallSpots;
+		// The level is over: the scene keeps ticking its clock after that (a spawn that was under way still lands), the runner stops.
+		bool bFinished = false;
 	};
 
 	Snapshot TakeSnapshot(const model::GameSession& InSession)
@@ -209,6 +211,7 @@ namespace
 		{
 			Driver.update(1.0f / 60.0f);
 			OutSnapshots.PushBack(TakeSnapshot(Scene->GetSession()));
+			OutSnapshots.Back().bFinished = Scene->IsFinished();
 		}
 		Scene->onExit();
 		Scene->cleanup();
@@ -251,6 +254,7 @@ void AddReplayLevelTests(TestSuite& InSuite)
 				{
 					Runner.Step(1.0f / 60.0f);
 					Fast.PushBack(TakeSnapshot(Runner.GetSession()));
+					Fast.Back().bFinished = Runner.IsFinished();
 				}
 			}
 			TArray<FGameObjectHandle> Left;
@@ -278,6 +282,15 @@ void AddReplayLevelTests(TestSuite& InSuite)
 		{
 			const Snapshot& A = Real[Second];
 			const Snapshot& B = Fast[Second];
+			if (Second > 0 && Real[Second - 1].bFinished && Fast[Second - 1].bFinished)
+			{
+				break;
+			}
+			if (FirstDifferent < 0 && A.bFinished != B.bFinished)
+			{
+				FirstDifferent = static_cast<int>(Second);
+				Why = "one of them finished and the other did not";
+			}
 			if (FirstDifferent < 0 && A.Hash != B.Hash)
 			{
 				FirstDifferent = static_cast<int>(Second);
@@ -305,7 +318,7 @@ void AddReplayLevelTests(TestSuite& InSuite)
 			Detail += " || scene: " + Real[static_cast<size_t>(FirstDifferent)].Detail + " || fast: " + Fast[static_cast<size_t>(FirstDifferent)].Detail;
 		}
 		// Nothing may differ: a frame, a shot or a wall that goes one step apart means the runner plays another game than the scene.
-		InContext.Expect(FirstDifferent < 0, "level " + std::to_string(LevelNumber + 1) + " first parts at frame " + std::to_string(FirstDifferent) + " (second " + std::to_string(FirstSecond) + ")" + " (" + Why + ")" + Detail + Table);
+		InContext.Expect(FirstDifferent < 0, "level " + std::to_string(LevelNumber + 1) + " seed " + std::to_string(Seed) + " first parts at frame " + std::to_string(FirstDifferent) + " (second " + std::to_string(FirstSecond) + ")" + " (" + Why + ")" + Detail + Table);
 		} });
 
 	InSuite.Add("LevelRunner recording: a run with no engine plays back in the real scene without a difference", [](TestContext& InContext)
