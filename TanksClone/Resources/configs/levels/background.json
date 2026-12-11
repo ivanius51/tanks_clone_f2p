@@ -632,7 +632,7 @@
 					"upright": true,
 					"tinted": false,
 					"under": "field/decor_small00",
-					"lift": 0.14,
+					"lift": 0.06,
 					"prep": "field/decor_lush",
 					"companion": true
 				},
@@ -644,7 +644,7 @@
 					"upright": true,
 					"tinted": false,
 					"under": "field/decor_small00",
-					"lift": 0.14
+					"lift": 0.06
 				},
 				{
 					"frame": "field/decor_small04",
@@ -654,7 +654,7 @@
 					"upright": true,
 					"tinted": false,
 					"under": "field/decor_small00",
-					"lift": 0.14,
+					"lift": 0.06,
 					"prep": "field/decor_lush",
 					"companion": true
 				},
@@ -666,7 +666,7 @@
 					"upright": true,
 					"tinted": false,
 					"under": "field/decor_small00",
-					"lift": 0.14
+					"lift": 0.06
 				},
 				{
 					"frame": "field/decor_small05",
@@ -676,7 +676,7 @@
 					"upright": true,
 					"tinted": false,
 					"under": "field/decor_small00",
-					"lift": 0.14,
+					"lift": 0.06,
 					"prep": "field/decor_lush",
 					"companion": true
 				},
@@ -688,7 +688,7 @@
 					"upright": true,
 					"tinted": false,
 					"under": "field/decor_small00",
-					"lift": 0.14
+					"lift": 0.06
 				},
 				{
 					"frame": "field/decor_small06",
@@ -698,7 +698,7 @@
 					"upright": true,
 					"tinted": false,
 					"under": "field/decor_small00",
-					"lift": 0.14,
+					"lift": 0.06,
 					"prep": "field/decor_lush",
 					"companion": true
 				},
@@ -710,7 +710,7 @@
 					"upright": true,
 					"tinted": false,
 					"under": "field/decor_small00",
-					"lift": 0.14
+					"lift": 0.06
 				},
 				{
 					"frame": "field/decor_small07",
@@ -720,7 +720,7 @@
 					"upright": true,
 					"tinted": false,
 					"under": "field/decor_small00",
-					"lift": 0.14,
+					"lift": 0.06,
 					"prep": "field/decor_lush",
 					"companion": true
 				},
@@ -732,7 +732,7 @@
 					"upright": true,
 					"tinted": false,
 					"under": "field/decor_small00",
-					"lift": 0.14
+					"lift": 0.06
 				},
 				{ "frame": "field/decor_small08", "group": "ground", "size": 0.12, "weight": 5, "upright": false, "tinted": false },
 				{ "frame": "field/decor_small09", "group": "ground", "size": 0.12, "weight": 5, "upright": false, "tinted": false },
