@@ -18,7 +18,8 @@ Run this single script after changes (never edit `.vcxproj` / `.vcxproj.filters`
 Before every commit that will be pushed, after your own tests pass:
 1. Start a new independent local session (`start_session`, `context: "fresh"`, model Haiku or Sonnet, never your own session) as a fast **reviewer** of the change. Brief it with the diff range (`git diff` / commit range), the intent in 2-3 sentences, and `code-style.md` + `architecture.md`; ask for a read-only review (correctness, layer boundaries, missing tests), with no edits.
 2. Read its report, fix the real findings (re-run `verify.ps1`), and say in your final report what it found and what you changed.
-3. Only then commit and push. Do not skip it for "small" changes; if the reviewer cannot be started, tell the user instead of pushing silently.
+3. Then `git fetch` and merge `origin/master` into the working branch **before** the push. If it brought changes, re-run `verify.ps1` (and check the merged result builds and passes), and have the reviewer look at the merge if it touched your files. Fast-forward `master` only after that.
+4. Only then commit and push. Do not skip it for "small" changes; if the reviewer cannot be started, tell the user instead of pushing silently.
 
 ## Before Done
 1. **Self-review:** Check naming/comments (`code-style.md`), no new singletons, MVVM layer boundaries respected, and `/** */` doc comment on every new main class.
