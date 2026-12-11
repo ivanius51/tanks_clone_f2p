@@ -5,6 +5,8 @@
 
 #include "model/input/InputBindings.h"
 #include "model/input/InputContextStack.h"
+#include "model/input/InputRouter.h"
+#include "templates/TUniquePtr.h"
 #include "templates/TContainers.h"
 #include "templates/TFunction.h"
 
@@ -36,7 +38,19 @@ public:
 	model::InputContextStack::ContextId PushContext(model::InputContext InContext);
 	void RemoveContext(model::InputContextStack::ContextId InId);
 	model::InputContext GetActiveContext() const;
-	bool IsHeld(model::InputAction InAction) const;
+	bool IsHeld(model::InputAction InAction, std::size_t InSlot = 0) const;
+	/** Solo: every device drives player 1. Local: each bound device drives its own slot (see model::InputRouter). */
+	model::PlayMode GetPlayMode() const;
+	/** Waits for another player's device: the next device that is not bound takes the next free slot; a bound device is unbound. */
+	void StartJoin();
+	void CancelJoin();
+	bool IsJoining() const;
+	/** Frees a secondary slot (Solo when none is left), or all of them. */
+	void UnbindSlot(std::size_t InSlot);
+	void SetSolo();
+	/** A device took a slot or lost it: the game creates or removes that player's tank (a freed slot's held actions are released first). */
+	using SlotHandler = TFunction<void(const model::SlotChange&)>;
+	void SetSlotHandler(const SlotHandler& InHandler);
 	void ReleaseAll();
 
 	const model::InputBindings& GetBindings() const;
@@ -44,10 +58,16 @@ public:
 	model::InputDevice GetLastDevice() const;
 
 private:
+	void OnButton(const model::ButtonEvent& InEvent);
 	void Dispatch(const model::InputEvent& InEvent);
 
 	model::InputBindings Bindings;
-	model::InputContextStack Contexts;
+	/** One stack per player slot: each holds its own pressed buttons, all share the pushed contexts. */
+	TArray<TUniquePtr<model::InputContextStack>> Stacks;
+	model::InputRouter Router;
+	/** The slot that took each pressed button, so its release goes to the same stack. */
+	TMap<model::InputButton, std::size_t> PressSlots;
+	SlotHandler OnSlot;
 	TMap<ListenerId, ActionHandler> Listeners;
 	ListenerId NextListenerId = 1;
 	model::InputDevice LastDevice = model::InputDevice::Keyboard;

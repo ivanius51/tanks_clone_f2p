@@ -4,46 +4,48 @@
 #include "model/editor/EditorLayout.h"
 #include "model/render/MapViewport.h"
 #include "templates/TContainers.h"
+#include "model/editor/EditorDocument.h"
+#include "tests/framework/TestFramework.h"
 
 namespace game
 {
 namespace tests
 {
 
-namespace
-{
-	bool IsInside(const model::RectF& InOuter, const model::RectF& InInner)
+	namespace
 	{
-		return InInner.GetMinX() >= InOuter.GetMinX() - 0.001f && InInner.GetMinY() >= InOuter.GetMinY() - 0.001f
-			&& InInner.GetMaxX() <= InOuter.GetMaxX() + 0.001f && InInner.GetMaxY() <= InOuter.GetMaxY() + 0.001f;
-	}
-
-	bool HasOverlap(const TArray<model::RectF>& InRects)
-	{
-		for (std::size_t First = 0; First < InRects.Size(); ++First)
+		bool IsInside(const model::RectF& InOuter, const model::RectF& InInner)
 		{
-			for (std::size_t Second = First + 1; Second < InRects.Size(); ++Second)
+			return InInner.GetMinX() >= InOuter.GetMinX() - 0.001f && InInner.GetMinY() >= InOuter.GetMinY() - 0.001f
+				   && InInner.GetMaxX() <= InOuter.GetMaxX() + 0.001f && InInner.GetMaxY() <= InOuter.GetMaxY() + 0.001f;
+		}
+
+		bool HasOverlap(const TArray<model::RectF>& InRects)
+		{
+			for (std::size_t First = 0; First < InRects.Size(); ++First)
 			{
-				if (InRects[First].Intersects(InRects[Second]))
+				for (std::size_t Second = First + 1; Second < InRects.Size(); ++Second)
 				{
-					return true;
+					if (InRects[First].Intersects(InRects[Second]))
+					{
+						return true;
+					}
 				}
 			}
+			return false;
 		}
-		return false;
 	}
-}
 
-void AddEditorLayoutTests(TestSuite& InSuite)
-{
-	using model::EditorDockState;
-	using model::EditorLayout;
-	using model::EditorLayoutResult;
-	using model::RectF;
-	using model::Vec2f;
-
-	InSuite.Add("EditorLayout: docks, map and bars never overlap at any screen size or collapse state", [](TestContext& InContext)
+	void AddEditorLayoutTests(TestSuite& InSuite)
 	{
+		using model::EditorDockState;
+		using model::EditorLayout;
+		using model::EditorLayoutResult;
+		using model::RectF;
+		using model::Vec2f;
+
+		InSuite.Add("EditorLayout: docks, map and bars never overlap at any screen size or collapse state", [](TestContext& InContext)
+			{
 		const TArray<RectF> Screens = { RectF(0, 0, 1024, 576), RectF(0, 0, 1920, 1080), RectF(-80, 0, 1184, 864), RectF(0, 0, 640, 360), RectF(0, 0, 1280, 800) };
 		for (const RectF& Bounds : Screens)
 		{
@@ -64,11 +66,10 @@ void AddEditorLayoutTests(TestSuite& InSuite)
 				InContext.Expect(IsInside(Layout.MapView, Layout.Minimap), "minimap over the map, " + Where);
 				InContext.Expect(Layout.MapView.Size.X > 0.0f && Layout.MapView.Size.Y > 0.0f, "the map keeps room, " + Where);
 			}
-		}
-	});
+		} });
 
-	InSuite.Add("EditorLayout: a collapsed dock keeps a strip and a narrow window collapses the side docks", [](TestContext& InContext)
-	{
+		InSuite.Add("EditorLayout: a collapsed dock keeps a strip and a narrow window collapses the side docks", [](TestContext& InContext)
+			{
 		const model::EditorLayoutSettings Settings;
 		const RectF Wide(0, 0, 1920, 1080);
 		EditorDockState State;
@@ -86,11 +87,10 @@ void AddEditorLayoutTests(TestSuite& InSuite)
 		const EditorLayoutResult Open700 = EditorLayout().Compute(RectF(0, 0, 700, 400), Kept);
 		InContext.Expect(!Open700.bLeftCollapsed && !Open700.bRightCollapsed, "with auto collapse off a narrow window keeps the docks open");
 		Kept.bLeftCollapsed = true;
-		InContext.Expect(EditorLayout().Compute(RectF(0, 0, 700, 400), Kept).bLeftCollapsed, "and an explicit collapse still wins");
-	});
+		InContext.Expect(EditorLayout().Compute(RectF(0, 0, 700, 400), Kept).bLeftCollapsed, "and an explicit collapse still wins"); });
 
-	InSuite.Add("MapViewport: scroll is clamped and a small map is centred", [](TestContext& InContext)
-	{
+		InSuite.Add("MapViewport: scroll is clamped and a small map is centred", [](TestContext& InContext)
+			{
 		model::MapViewport View;
 		View.SetViewSize(Vec2f(400, 300));
 		View.SetContentSize(Vec2f(1000, 2000));
@@ -102,11 +102,10 @@ void AddEditorLayoutTests(TestSuite& InSuite)
 		InContext.Expect(View.GetScroll() == Vec2f(-100, -100), "a small map is centred in the view");
 		InContext.Expect(!View.CanScrollX() && !View.CanScrollY(), "nothing to scroll");
 		View.CenterOn(Vec2f(1000, 1000));
-		InContext.Expect(View.GetScroll() == Vec2f(-100, -100), "centring a small map does not move it");
-	});
+		InContext.Expect(View.GetScroll() == Vec2f(-100, -100), "centring a small map does not move it"); });
 
-	InSuite.Add("MapViewport: cells map to content points and back, row 0 is the top", [](TestContext& InContext)
-	{
+		InSuite.Add("MapViewport: cells map to content points and back, row 0 is the top", [](TestContext& InContext)
+			{
 		model::MapViewport View;
 		View.SetViewSize(Vec2f(200, 200));
 		View.SetContentSize(Vec2f(64 * 10, 64 * 5));
@@ -117,11 +116,10 @@ void AddEditorLayoutTests(TestSuite& InSuite)
 		const Vec2f Centre = View.CellCenter(model::EditorCell{ 0, 2 }, 64);
 		InContext.Expect(Centre == Vec2f(160, 288), "cell centre");
 		View.CenterOnCell(model::EditorCell{ 4, 9 }, 64);
-		InContext.Expect(View.GetScroll() == Vec2f(440, 0), "centring at the corner clamps");
-	});
+		InContext.Expect(View.GetScroll() == Vec2f(440, 0), "centring at the corner clamps"); });
 
-	InSuite.Add("MapViewport: scrollbar thumbs and the minimap follow the scroll", [](TestContext& InContext)
-	{
+		InSuite.Add("MapViewport: scrollbar thumbs and the minimap follow the scroll", [](TestContext& InContext)
+			{
 		model::MapViewport View;
 		View.SetViewSize(Vec2f(400, 400));
 		View.SetContentSize(Vec2f(1600, 800));
@@ -147,9 +145,8 @@ void AddEditorLayoutTests(TestSuite& InSuite)
 		InContext.ExpectNear(Shown.Size.X, 25.0f, 0.01f, "minimap view width");
 		InContext.ExpectNear(Shown.Size.Y, 25.0f, 0.01f, "minimap view height");
 		const Vec2f Point = View.MinimapToContent(Minimap, Minimap.GetCenter());
-		InContext.Expect(Point == Vec2f(800, 400), "the minimap centre is the content centre");
-	});
-}
+		InContext.Expect(Point == Vec2f(800, 400), "the minimap centre is the content centre"); });
+	}
 
 } // namespace tests
 } // namespace game

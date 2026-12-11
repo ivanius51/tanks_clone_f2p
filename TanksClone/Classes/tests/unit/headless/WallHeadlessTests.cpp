@@ -127,6 +127,10 @@
 #include "services/DepthLook.h"
 #include "tests/framework/TestFramework.h"
 #include "tests/unit/headless/HeadlessWorld.h"
+#include "model/base/ConfigNode.h"
+#include "model/base/ResourceId.h"
+#include "core/GameSession.h"
+#include "ports/IMergedWalls.h"
 
 namespace game::tests
 {

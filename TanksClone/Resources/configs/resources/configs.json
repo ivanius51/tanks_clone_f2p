@@ -28,6 +28,7 @@
 		"cfg.tank_wreck": "configs/objects/spawnables/props/tank_wreck.json",
 		"cfg.level_mine": "configs/objects/spawnables/props/level_mine.json",
 		"cfg.level_wreck": "configs/objects/spawnables/props/level_wreck.json",
+		"cfg.decor_block": "configs/objects/spawnables/props/decor_block.json",
 		"cfg.wall_wood": "configs/objects/spawnables/walls/wood.json",
 		"cfg.building_city_2": "configs/objects/spawnables/walls/building_city_2.json",
 		"cfg.look.building_city_2": "configs/looks/objects/building_city_2.json",

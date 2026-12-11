@@ -13,7 +13,11 @@ PlayerInputController::PlayerInputController(const std::size_t InSlot)
 		  { GameContext::Get<CommandsManager>().AddCommand(InCommand, model::PlayerNameFor(InSlot)); })
 {
 	Listener = GameContext::Get<InputManager>().AddListener([this](const model::InputEvent& InEvent)
-		{ Controls.OnAction(InEvent); });
+		{
+		if (InEvent.Slot == Slot)
+		{
+			Controls.OnAction(InEvent);
+		} });
 }
 
 PlayerInputController::~PlayerInputController()

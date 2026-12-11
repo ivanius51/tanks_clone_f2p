@@ -4,9 +4,13 @@
 
 #include "cocos2d.h"
 
-#include "core/GameSession.h"
 #include "model/combat/DeathPenalty.h"
 #include "templates/TFunction.h"
+
+namespace game::model
+{
+struct GameSession;
+}
 
 namespace game::view::cocos
 {

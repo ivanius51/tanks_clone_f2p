@@ -2,6 +2,8 @@
 
 #include "model/editor/EditorLibrary.h"
 #include "templates/TContainers.h"
+#include "model/editor/CustomLibrary.h"
+#include "tests/framework/TestFramework.h"
 
 namespace game
 {

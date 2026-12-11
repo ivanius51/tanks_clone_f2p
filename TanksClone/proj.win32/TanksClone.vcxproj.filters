@@ -1029,6 +1029,9 @@
     <Filter Include="Classes\model\player">
       <UniqueIdentifier>{d95bdf66-df0b-43d0-b207-de4b8cb43827}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Classes\platform\sdl">
+      <UniqueIdentifier>{aa9c7aa2-a778-41ae-befe-8d32307ca4ca}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\Classes\AppDelegate.h">
@@ -1140,6 +1143,9 @@
       <Filter>Classes\game\level</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\game\level\LevelDataLoader.h">
+      <Filter>Classes\game\level</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\game\level\LevelDecor.h">
       <Filter>Classes\game\level</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\game\level\LevelLoader.h">
@@ -1394,10 +1400,16 @@
     <ClInclude Include="..\Classes\model\editor\LitClassesWriter.h">
       <Filter>Classes\model\editor</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\model\input\DeviceRegistry.h">
+      <Filter>Classes\model\input</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\model\input\InputBindings.h">
       <Filter>Classes\model\input</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\model\input\InputContextStack.h">
+      <Filter>Classes\model\input</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\input\InputRouter.h">
       <Filter>Classes\model\input</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\model\input\InputTypes.h">
@@ -1440,6 +1452,9 @@
       <Filter>Classes\model\physics</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\model\player\PlayerSlots.h">
+      <Filter>Classes\model\player</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\player\PlayMode.h">
       <Filter>Classes\model\player</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\model\progression\AchievementBook.h">
@@ -1634,6 +1649,9 @@
     <ClInclude Include="..\Classes\platform\FileLogSink.h">
       <Filter>Classes\platform</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\platform\sdl\SdlGamepadHub.h">
+      <Filter>Classes\platform\sdl</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\platform\SplashWindow.h">
       <Filter>Classes\platform</Filter>
     </ClInclude>
@@ -1656,6 +1674,9 @@
       <Filter>Classes\ports</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\ports\IFrameSink.h">
+      <Filter>Classes\ports</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\ports\IGamepadHub.h">
       <Filter>Classes\ports</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\ports\IInputSource.h">
@@ -1982,6 +2003,9 @@
     <ClInclude Include="..\Classes\tests\unit\headless\DepthLookHeadlessTests.h">
       <Filter>Classes\tests\unit\headless</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\tests\unit\headless\DeviceRoutingHeadlessTests.h">
+      <Filter>Classes\tests\unit\headless</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\tests\unit\headless\EditorHeadlessTests.h">
       <Filter>Classes\tests\unit\headless</Filter>
     </ClInclude>
@@ -2034,6 +2058,9 @@
       <Filter>Classes\tests\unit\headless</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\tests\unit\headless\ResourceIdHeadlessTests.h">
+      <Filter>Classes\tests\unit\headless</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\tests\unit\headless\SdlPadHeadlessTests.h">
       <Filter>Classes\tests\unit\headless</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\tests\unit\headless\StatsTests.h">
@@ -2332,6 +2359,9 @@
     <ClCompile Include="..\Classes\game\level\LevelDataLoader.cpp">
       <Filter>Classes\game\level</Filter>
     </ClCompile>
+    <ClCompile Include="..\Classes\game\level\LevelDecor.cpp">
+      <Filter>Classes\game\level</Filter>
+    </ClCompile>
     <ClCompile Include="..\Classes\game\level\LevelLoader.cpp">
       <Filter>Classes\game\level</Filter>
     </ClCompile>
@@ -2518,10 +2548,16 @@
     <ClCompile Include="..\Classes\model\editor\LevelLegend.cpp">
       <Filter>Classes\model\editor</Filter>
     </ClCompile>
+    <ClCompile Include="..\Classes\model\input\DeviceRegistry.cpp">
+      <Filter>Classes\model\input</Filter>
+    </ClCompile>
     <ClCompile Include="..\Classes\model\input\InputBindings.cpp">
       <Filter>Classes\model\input</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\model\input\InputContextStack.cpp">
+      <Filter>Classes\model\input</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\input\InputRouter.cpp">
       <Filter>Classes\model\input</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\model\input\InputTypes.cpp">
@@ -2706,6 +2742,9 @@
     </ClCompile>
     <ClCompile Include="..\Classes\platform\FileLogSink.cpp">
       <Filter>Classes\platform</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\platform\sdl\SdlGamepadHub.cpp">
+      <Filter>Classes\platform\sdl</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\platform\SplashWindow.cpp">
       <Filter>Classes\platform</Filter>
@@ -2959,6 +2998,9 @@
     <ClCompile Include="..\Classes\tests\unit\headless\DepthLookHeadlessTests.cpp">
       <Filter>Classes\tests\unit\headless</Filter>
     </ClCompile>
+    <ClCompile Include="..\Classes\tests\unit\headless\DeviceRoutingHeadlessTests.cpp">
+      <Filter>Classes\tests\unit\headless</Filter>
+    </ClCompile>
     <ClCompile Include="..\Classes\tests\unit\headless\EditorHeadlessTests.cpp">
       <Filter>Classes\tests\unit\headless</Filter>
     </ClCompile>
@@ -3008,6 +3050,9 @@
       <Filter>Classes\tests\unit\headless</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\tests\unit\headless\ResourceIdHeadlessTests.cpp">
+      <Filter>Classes\tests\unit\headless</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\tests\unit\headless\SdlPadHeadlessTests.cpp">
       <Filter>Classes\tests\unit\headless</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\tests\unit\headless\StatsTests.cpp">

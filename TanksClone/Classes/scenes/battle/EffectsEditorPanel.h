@@ -4,8 +4,12 @@
 
 #include "cocos2d.h"
 
-#include "model/editor/JsonNumberSheet.h"
 #include "templates/TContainers.h"
+
+namespace game::model
+{
+struct JsonNumber;
+}
 
 namespace game::view::cocos
 {

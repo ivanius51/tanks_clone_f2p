@@ -1,6 +1,7 @@
 #pragma once
 
 
+#include "model/input/DeviceRegistry.h"
 #include "model/input/InputTypes.h"
 #include "templates/TFunction.h"
 
@@ -15,9 +16,12 @@ class IInputSource
 {
 public:
 	using ButtonHandler = TFunction<void(const model::ButtonEvent&)>;
+	using DeviceHandler = TFunction<void(const model::DeviceChange&)>;
 
 	virtual ~IInputSource() = default;
 
 	virtual void SetButtonHandler(const ButtonHandler& InHandler) = 0;
+	/** Gamepads coming and going; sources without hot-plug leave it as it is. */
+	virtual void SetDeviceHandler(const DeviceHandler& InHandler) { (void)InHandler; }
 };
 } // namespace game::ports

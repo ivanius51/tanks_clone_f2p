@@ -3,6 +3,7 @@
 #include "cocos2d.h"
 
 #include "model/base/JsonValue.h"
+#include "ports/IStorage.h"
 
 namespace game::view::cocos
 {
@@ -16,33 +17,38 @@ namespace
 	{
 		switch (InValue.getType())
 		{
-			case cocos2d::Value::Type::BOOLEAN: return model::JsonValue(InValue.asBool());
-			case cocos2d::Value::Type::INTEGER: return model::JsonValue(InValue.asInt());
-			case cocos2d::Value::Type::FLOAT:
-			case cocos2d::Value::Type::DOUBLE: return model::JsonValue(InValue.asDouble());
-			case cocos2d::Value::Type::STRING: return model::JsonValue(InValue.asString());
-			case cocos2d::Value::Type::VECTOR:
+		case cocos2d::Value::Type::BOOLEAN:
+			return model::JsonValue(InValue.asBool());
+		case cocos2d::Value::Type::INTEGER:
+			return model::JsonValue(InValue.asInt());
+		case cocos2d::Value::Type::FLOAT:
+		case cocos2d::Value::Type::DOUBLE:
+			return model::JsonValue(InValue.asDouble());
+		case cocos2d::Value::Type::STRING:
+			return model::JsonValue(InValue.asString());
+		case cocos2d::Value::Type::VECTOR:
+		{
+			model::JsonValue::Array Items;
+			const auto& LegacyItems = InValue.asValueVector();
+			Items.Reserve(LegacyItems.size());
+			for (const cocos2d::Value& Item : LegacyItems)
 			{
-				model::JsonValue::Array Items;
-				const auto& LegacyItems = InValue.asValueVector();
-				Items.Reserve(LegacyItems.size());
-				for (const cocos2d::Value& Item : LegacyItems)
-				{
-					Items.PushBack(ToJson(Item));
-				}
-				return model::JsonValue(std::move(Items));
+				Items.PushBack(ToJson(Item));
 			}
-			case cocos2d::Value::Type::MAP:
+			return model::JsonValue(std::move(Items));
+		}
+		case cocos2d::Value::Type::MAP:
+		{
+			model::JsonValue::Object Members;
+			const auto& LegacyMembers = InValue.asValueMap();
+			for (const auto& Member : LegacyMembers)
 			{
-				model::JsonValue::Object Members;
-				const auto& LegacyMembers = InValue.asValueMap();
-				for (const auto& Member : LegacyMembers)
-				{
-					Members.InsertOrAssign(Member.first, ToJson(Member.second));
-				}
-				return model::JsonValue(std::move(Members));
+				Members.InsertOrAssign(Member.first, ToJson(Member.second));
 			}
-			default: return model::JsonValue();
+			return model::JsonValue(std::move(Members));
+		}
+		default:
+			return model::JsonValue();
 		}
 	}
 }

@@ -56,6 +56,15 @@
 #include "ui/SquadHud.h"
 #include "ui/RenderOrder.h"
 #include "ui/Widgets.h"
+#include "game/level/LevelLoader.h"
+#include "model/base/ResourceId.h"
+#include "model/progression/DifficultyBook.h"
+#include "ports/IMergedWalls.h"
+#include "ports/IStorage.h"
+#include "model/editor/EditorDocument.h"
+#include "core/GameSession.h"
+#include "ports/IAudioOutput.h"
+#include "model/render/ScreenLayout.h"
 
 namespace game::view::cocos
 {

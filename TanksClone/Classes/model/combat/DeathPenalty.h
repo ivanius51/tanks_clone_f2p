@@ -1,6 +1,9 @@
 #pragma once
 
-#include "model/base/ConfigNode.h"
+namespace game::model
+{
+class IConfigNode;
+}
 
 namespace game::model
 {

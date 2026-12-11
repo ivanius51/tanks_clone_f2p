@@ -2,10 +2,14 @@
 
 #include <string>
 
-#include "model/base/ConfigNode.h"
 #include "model/base/MathTypes.h"
 #include "templates/TContainers.h"
 #include "templates/TStoredString.h"
+
+namespace game::model
+{
+class IConfigNode;
+}
 
 namespace game::model
 {

@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include "model/base/ConfigNode.h"
 
 namespace game::model
 {
@@ -48,8 +49,7 @@ bool EnumFromName(const std::string_view InName, Easing& OutEasing)
 		std::string_view Name;
 		Easing Value;
 	};
-	static constexpr std::array<Named, 14> Names{ {
-		{ "linear", Easing::Linear }, { "in", Easing::In }, { "out", Easing::Out }, { "in_out", Easing::InOut },
+	static constexpr std::array<Named, 14> Names{ { { "linear", Easing::Linear }, { "in", Easing::In }, { "out", Easing::Out }, { "in_out", Easing::InOut },
 		{ "back_in", Easing::BackIn }, { "back_out", Easing::BackOut }, { "back_in_out", Easing::BackInOut },
 		{ "sine_in", Easing::SineIn }, { "sine_out", Easing::SineOut }, { "sine_in_out", Easing::SineInOut },
 		{ "bounce_in", Easing::BounceIn }, { "bounce_out", Easing::BounceOut }, { "bounce_in_out", Easing::BounceInOut },
@@ -67,13 +67,41 @@ bool EnumFromName(const std::string_view InName, Easing& OutEasing)
 
 bool EnumFromName(const std::string_view InName, AnimProperty& OutProperty)
 {
-	if (InName == "alpha") { OutProperty = AnimProperty::Alpha; return true; }
-	if (InName == "scale") { OutProperty = AnimProperty::Scale; return true; }
-	if (InName == "scale_x") { OutProperty = AnimProperty::ScaleX; return true; }
-	if (InName == "scale_y") { OutProperty = AnimProperty::ScaleY; return true; }
-	if (InName == "rotation") { OutProperty = AnimProperty::Rotation; return true; }
-	if (InName == "move_x") { OutProperty = AnimProperty::MoveX; return true; }
-	if (InName == "move_y") { OutProperty = AnimProperty::MoveY; return true; }
+	if (InName == "alpha")
+	{
+		OutProperty = AnimProperty::Alpha;
+		return true;
+	}
+	if (InName == "scale")
+	{
+		OutProperty = AnimProperty::Scale;
+		return true;
+	}
+	if (InName == "scale_x")
+	{
+		OutProperty = AnimProperty::ScaleX;
+		return true;
+	}
+	if (InName == "scale_y")
+	{
+		OutProperty = AnimProperty::ScaleY;
+		return true;
+	}
+	if (InName == "rotation")
+	{
+		OutProperty = AnimProperty::Rotation;
+		return true;
+	}
+	if (InName == "move_x")
+	{
+		OutProperty = AnimProperty::MoveX;
+		return true;
+	}
+	if (InName == "move_y")
+	{
+		OutProperty = AnimProperty::MoveY;
+		return true;
+	}
 	return false;
 }
 
@@ -91,38 +119,49 @@ float ApplyEasing(const Easing InEasing, const float InTime)
 	constexpr float InOutOvershoot = BackOvershoot * 1.525f;
 	switch (InEasing)
 	{
-		case Easing::In: return T * T;
-		case Easing::Out: return 1.0f - (1.0f - T) * (1.0f - T);
-		case Easing::InOut: return T < 0.5f ? 2.0f * T * T : 1.0f - 2.0f * (1.0f - T) * (1.0f - T);
-		case Easing::BackIn: return (BackOvershoot + 1.0f) * T * T * T - BackOvershoot * T * T;
-		case Easing::BackOut:
+	case Easing::In:
+		return T * T;
+	case Easing::Out:
+		return 1.0f - (1.0f - T) * (1.0f - T);
+	case Easing::InOut:
+		return T < 0.5f ? 2.0f * T * T : 1.0f - 2.0f * (1.0f - T) * (1.0f - T);
+	case Easing::BackIn:
+		return (BackOvershoot + 1.0f) * T * T * T - BackOvershoot * T * T;
+	case Easing::BackOut:
+	{
+		const float U = T - 1.0f;
+		return 1.0f + (BackOvershoot + 1.0f) * U * U * U + BackOvershoot * U * U;
+	}
+	case Easing::BackInOut:
+	{
+		if (T < 0.5f)
 		{
-			const float U = T - 1.0f;
-			return 1.0f + (BackOvershoot + 1.0f) * U * U * U + BackOvershoot * U * U;
+			const float U = 2.0f * T;
+			return (U * U * ((InOutOvershoot + 1.0f) * U - InOutOvershoot)) / 2.0f;
 		}
-		case Easing::BackInOut:
+		const float U = 2.0f * T - 2.0f;
+		return (U * U * ((InOutOvershoot + 1.0f) * U + InOutOvershoot) + 2.0f) / 2.0f;
+	}
+	case Easing::SineIn:
+		return 1.0f - std::cos(T * Pi / 2.0f);
+	case Easing::SineOut:
+		return std::sin(T * Pi / 2.0f);
+	case Easing::SineInOut:
+		return -(std::cos(Pi * T) - 1.0f) / 2.0f;
+	case Easing::BounceIn:
+		return 1.0f - BounceOut(1.0f - T);
+	case Easing::BounceOut:
+		return BounceOut(T);
+	case Easing::BounceInOut:
+		return T < 0.5f ? (1.0f - BounceOut(1.0f - 2.0f * T)) / 2.0f : (1.0f + BounceOut(2.0f * T - 1.0f)) / 2.0f;
+	case Easing::ElasticOut:
+		if (T <= 0.0f || T >= 1.0f)
 		{
-			if (T < 0.5f)
-			{
-				const float U = 2.0f * T;
-				return (U * U * ((InOutOvershoot + 1.0f) * U - InOutOvershoot)) / 2.0f;
-			}
-			const float U = 2.0f * T - 2.0f;
-			return (U * U * ((InOutOvershoot + 1.0f) * U + InOutOvershoot) + 2.0f) / 2.0f;
+			return T;
 		}
-		case Easing::SineIn: return 1.0f - std::cos(T * Pi / 2.0f);
-		case Easing::SineOut: return std::sin(T * Pi / 2.0f);
-		case Easing::SineInOut: return -(std::cos(Pi * T) - 1.0f) / 2.0f;
-		case Easing::BounceIn: return 1.0f - BounceOut(1.0f - T);
-		case Easing::BounceOut: return BounceOut(T);
-		case Easing::BounceInOut: return T < 0.5f ? (1.0f - BounceOut(1.0f - 2.0f * T)) / 2.0f : (1.0f + BounceOut(2.0f * T - 1.0f)) / 2.0f;
-		case Easing::ElasticOut:
-			if (T <= 0.0f || T >= 1.0f)
-			{
-				return T;
-			}
-			return std::pow(2.0f, -10.0f * T) * std::sin((T * 10.0f - 0.75f) * (2.0f * Pi / 3.0f)) + 1.0f;
-		default: return T;
+		return std::pow(2.0f, -10.0f * T) * std::sin((T * 10.0f - 0.75f) * (2.0f * Pi / 3.0f)) + 1.0f;
+	default:
+		return T;
 	}
 }
 
@@ -239,13 +278,27 @@ void AnimationPlayer::Apply(AnimationValues& OutValues, const AnimProperty InPro
 {
 	switch (InProperty)
 	{
-		case AnimProperty::Alpha: OutValues.Alpha = InValue; break;
-		case AnimProperty::Scale: OutValues.ScaleX = OutValues.ScaleY = InValue; break;
-		case AnimProperty::ScaleX: OutValues.ScaleX = InValue; break;
-		case AnimProperty::ScaleY: OutValues.ScaleY = InValue; break;
-		case AnimProperty::Rotation: OutValues.Rotation = InValue; break;
-		case AnimProperty::MoveX: OutValues.MoveX = InValue; break;
-		case AnimProperty::MoveY: OutValues.MoveY = InValue; break;
+	case AnimProperty::Alpha:
+		OutValues.Alpha = InValue;
+		break;
+	case AnimProperty::Scale:
+		OutValues.ScaleX = OutValues.ScaleY = InValue;
+		break;
+	case AnimProperty::ScaleX:
+		OutValues.ScaleX = InValue;
+		break;
+	case AnimProperty::ScaleY:
+		OutValues.ScaleY = InValue;
+		break;
+	case AnimProperty::Rotation:
+		OutValues.Rotation = InValue;
+		break;
+	case AnimProperty::MoveX:
+		OutValues.MoveX = InValue;
+		break;
+	case AnimProperty::MoveY:
+		OutValues.MoveY = InValue;
+		break;
 	}
 }
 

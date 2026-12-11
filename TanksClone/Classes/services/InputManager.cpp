@@ -29,10 +29,26 @@ namespace
 }
 
 InputManager::InputManager()
-	: Contexts(Bindings, model::InputContext::Menu)
 {
-	Contexts.SetSink([this](const model::InputEvent& InEvent)
-		{ Dispatch(InEvent); });
+	for (std::size_t Slot = 0; Slot < model::MaxPlayerSlots; ++Slot)
+	{
+		Stacks.PushBack(MakeUnique<model::InputContextStack>(Bindings, model::InputContext::Menu));
+		Stacks.Back()->SetSink([this, Slot](const model::InputEvent& InEvent)
+			{
+			model::InputEvent Tagged = InEvent;
+			Tagged.Slot = Slot;
+			Dispatch(Tagged); });
+	}
+	Router.SetSlotSink([this](const model::SlotChange& InChange)
+		{
+		if ((InChange.Event == model::SlotEvent::Left || InChange.Event == model::SlotEvent::Suspended) && InChange.Slot < Stacks.Size())
+		{
+			Stacks[InChange.Slot]->ReleaseAll();
+		}
+		if (OnSlot)
+		{
+			OnSlot(InChange);
+		} });
 	AttachSource();
 }
 
@@ -44,23 +60,105 @@ void InputManager::AttachSource()
 		{
 			LastDevice = InEvent.Button.Device;
 		}
-		Contexts.OnButton(InEvent.Button, InEvent.bPressed); });
+		OnButton(InEvent); });
+	GameContext::Get().GetInputSource().SetDeviceHandler([this](const model::DeviceChange& InChange)
+		{ Router.OnDeviceChanged(InChange); });
+}
+
+void InputManager::OnButton(const model::ButtonEvent& InEvent)
+{
+	// The bindings are the same for every pad: the pad number only picks the player's slot.
+	model::InputButton Bound = InEvent.Button;
+	if (Bound.Device == model::InputDevice::Gamepad)
+	{
+		Bound.Player = 1;
+	}
+	if (!InEvent.bPressed)
+	{
+		// The release goes to the slot that took the press, so another device's release never drops this one's held button.
+		const std::size_t* const Slot = PressSlots.Find(InEvent.Button);
+		if (Slot)
+		{
+			Stacks[*Slot]->OnButton(Bound, false);
+			PressSlots.Remove(InEvent.Button);
+		}
+		return;
+	}
+	const bool bWasJoining = Router.IsJoining();
+	const int Slot = Router.RoutePress(InEvent.Button, Stacks[0]->GetActive() == model::InputContext::Gameplay);
+	if (Slot < 0 && !bWasJoining)
+	{
+		// A device that drives no slot (a lost pad, a spare keyboard half) can still pause the game.
+		for (const model::InputAction Action : Bindings.Find(model::InputContext::Gameplay, Bound))
+		{
+			if (Action == model::InputAction::Pause)
+			{
+				PressSlots.InsertOrAssign(InEvent.Button, std::size_t(0));
+				Stacks[0]->OnButton(Bound, true);
+				return;
+			}
+		}
+	}
+	if (Slot >= 0)
+	{
+		PressSlots.InsertOrAssign(InEvent.Button, static_cast<std::size_t>(Slot));
+		Stacks[static_cast<std::size_t>(Slot)]->OnButton(Bound, true);
+	}
+}
+
+model::PlayMode InputManager::GetPlayMode() const
+{
+	return Router.GetMode();
+}
+
+void InputManager::StartJoin()
+{
+	Router.StartJoin();
+}
+
+void InputManager::CancelJoin()
+{
+	Router.CancelJoin();
+}
+
+bool InputManager::IsJoining() const
+{
+	return Router.IsJoining();
+}
+
+void InputManager::UnbindSlot(const std::size_t InSlot)
+{
+	Router.Unbind(InSlot);
+}
+
+void InputManager::SetSolo()
+{
+	Router.SetSolo();
+}
+
+void InputManager::SetSlotHandler(const SlotHandler& InHandler)
+{
+	OnSlot = InHandler;
 }
 
 void InputManager::ReleaseAll()
 {
-	Contexts.ReleaseAll();
+	for (const TUniquePtr<model::InputContextStack>& Stack : Stacks)
+	{
+		Stack->ReleaseAll();
+	}
 }
 
 void InputManager::Init()
 {
-	Contexts.ReleaseAll();
+	ReleaseAll();
 	Bindings = LoadBindings();
 }
 
 InputManager::~InputManager()
 {
 	GameContext::Get().GetInputSource().SetButtonHandler(nullptr);
+	GameContext::Get().GetInputSource().SetDeviceHandler(nullptr);
 }
 
 InputManager::ListenerId InputManager::AddListener(const ActionHandler& InHandler)
@@ -76,22 +174,30 @@ void InputManager::RemoveListener(const ListenerId InId)
 
 model::InputContextStack::ContextId InputManager::PushContext(const model::InputContext InContext)
 {
-	return Contexts.Push(InContext);
+	model::InputContextStack::ContextId Id = 0;
+	for (const TUniquePtr<model::InputContextStack>& Stack : Stacks)
+	{
+		Id = Stack->Push(InContext);
+	}
+	return Id;
 }
 
 void InputManager::RemoveContext(const model::InputContextStack::ContextId InId)
 {
-	Contexts.Remove(InId);
+	for (const TUniquePtr<model::InputContextStack>& Stack : Stacks)
+	{
+		Stack->Remove(InId);
+	}
 }
 
 model::InputContext InputManager::GetActiveContext() const
 {
-	return Contexts.GetActive();
+	return Stacks[0]->GetActive();
 }
 
-bool InputManager::IsHeld(const model::InputAction InAction) const
+bool InputManager::IsHeld(const model::InputAction InAction, const std::size_t InSlot) const
 {
-	return Contexts.IsHeld(InAction);
+	return InSlot < Stacks.Size() && Stacks[InSlot]->IsHeld(InAction);
 }
 
 const model::InputBindings& InputManager::GetBindings() const

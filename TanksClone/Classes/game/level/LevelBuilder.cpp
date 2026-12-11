@@ -5,12 +5,18 @@
 #include "core/ConfigReader.h"
 #include "core/GameConstants.h"
 #include "core/GameContext.h"
+#include "core/ResourceIds.h"
 #include "game/ObjectsFactory.h"
+#include "game/level/LevelDecor.h"
 #include "game/objects/Wall.h"
 #include "model/base/ConfigNode.h"
 #include "services/LevelLegendManager.h"
 #include "services/ResourceManager.h"
 #include "game/ResourceManifest.h"
+#include "game/level/LevelLoader.h"
+#include "game/level/BattleDirector.h"
+#include "model/base/ResourceId.h"
+#include "ports/IMergedWalls.h"
 
 namespace game
 {
@@ -20,6 +26,8 @@ namespace
 	{
 		return GameContext::Get<ResourceManager>().ResolvePath(InConfig, model::ResourceKind::Config).View();
 	}
+
+	constexpr float DecorBlockSize = 24.0f; // the foot of a big decor object, in pixels
 
 	model::JsonValue::Object PositionOverride(const model::Vec2f& InPosition)
 	{
@@ -46,6 +54,29 @@ GameObjectState* LevelBuilder::SpawnWall(const model::ResourceId& InConfig, cons
 	return Created;
 }
 
+void LevelBuilder::PlaceDecorBlockers()
+{
+	model::DecorSettings Settings;
+	TArray<model::DecorSprite> Placed;
+	if (!LevelDecor::Place(Level, Tileset, Settings, Placed))
+	{
+		return;
+	}
+	const std::string_view Path = ConfigPath(ids::configs::DecorBlock);
+	const int Rows = Level.GetRowCount();
+	for (const model::DecorSprite& Sprite : Placed)
+	{
+		const TArray<model::DecorItemDef>& Items = Settings.GetItems();
+		if (Sprite.Item < 0 || static_cast<std::size_t>(Sprite.Item) >= Items.Size() || Items[static_cast<std::size_t>(Sprite.Item)].Group != model::DecorGroup::Big)
+		{
+			continue;
+		}
+		// The block sits on the object's foot: its bottom edge is the ground line the picture stands on.
+		const model::Vec2f Position{ Sprite.Column * TileSize, (static_cast<float>(Rows) - Sprite.Row) * TileSize + DecorBlockSize * 0.5f };
+		GameContext::Get<ObjectsFactory>().CreateFromConfig(Path, World, PositionOverride(Position));
+	}
+}
+
 bool LevelBuilder::Step()
 {
 	const model::LevelLegend& Legend = GameContext::Get<LevelLegendManager>().Get();
@@ -57,6 +88,11 @@ bool LevelBuilder::Step()
 		const std::size_t ObjectIndex = static_cast<std::size_t>(BuildIndex - Rows * Columns);
 		if (ObjectIndex >= Objects.Size())
 		{
+			if (!bDecorBlocked)
+			{
+				bDecorBlocked = true;
+				PlaceDecorBlockers();
+			}
 			return false;
 		}
 		const model::LevelObject& Object = Objects[ObjectIndex];

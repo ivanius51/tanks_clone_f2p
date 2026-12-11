@@ -156,6 +156,14 @@ setup_cocos_app_config(${APP_NAME})
 set(APP_RES_DIR "$<TARGET_FILE_DIR:${APP_NAME}>/Resources")
 target_compile_features(${APP_NAME} PRIVATE cxx_std_20)
 
+# Same precompiled header as the MSBuild project; the files marked NotUsing in TanksClone.vcxproj skip it here too.
+if(MSVC)
+    target_precompile_headers(${APP_NAME} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/Classes/Pch.h")
+    set(TANKS_NO_PCH_SOURCES ${GAME_CLASSES_SOURCE})
+    list(FILTER TANKS_NO_PCH_SOURCES INCLUDE REGEX "/Classes/viewmodel/(EditorStyle|HudLayout|MenuDef|MenuEditSession|MenuLayout|SplashStyle|ViewDef|WidgetDef|WidgetEditSession|WidgetStyle)\\.cpp$")
+    set_source_files_properties(${TANKS_NO_PCH_SOURCES} PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
+endif()
+
 if (WIN32)
     if (CMAKE_CXX_COMPILER_ID MATCHES "Clang")
         target_compile_options(${APP_NAME} PRIVATE /Oy-)
@@ -170,6 +178,17 @@ endif()
 
 if(WINDOWS)
     target_compile_definitions(${APP_NAME} PRIVATE UNICODE _UNICODE)
+endif()
+
+# Gamepads through SDL (joystick + gamecontroller only, no SDL window): Windows now; Linux and Android use their own SDL build later.
+option(TANKS_SDL_INPUT "Read gamepads through SDL2 instead of XInput" ON)
+if(WINDOWS AND TANKS_SDL_INPUT)
+    set(TANKS_SDL_DIR ${CMAKE_CURRENT_SOURCE_DIR}/third_party/SDL2)
+    target_compile_definitions(${APP_NAME} PRIVATE TANKS_SDL_INPUT=1)
+    target_include_directories(${APP_NAME} PRIVATE ${TANKS_SDL_DIR}/include)
+    target_link_libraries(${APP_NAME} ${TANKS_SDL_DIR}/lib/x86/SDL2.lib)
+    add_custom_command(TARGET ${APP_NAME} POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different ${TANKS_SDL_DIR}/lib/x86/SDL2.dll $<TARGET_FILE_DIR:${APP_NAME}>)
 endif()
 
 if(TANKS_ENABLE_DEBUG_TOOLS)
@@ -197,5 +216,11 @@ elseif(WINDOWS)
 endif()
 
 if(LINUX OR WINDOWS)
-    cocos_copy_target_res(${APP_NAME} COPY_TO ${APP_RES_DIR} FOLDERS ${GAME_RES_FOLDER})
+    # One process syncs the whole folder; cocos_copy_target_res starts two cmake.exe per file (~45 s per link on Windows).
+    if(CMAKE_VERSION VERSION_GREATER_EQUAL 3.26)
+        add_custom_command(TARGET ${APP_NAME} POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_directory_if_different ${GAME_RES_FOLDER} ${APP_RES_DIR})
+    else()
+        cocos_copy_target_res(${APP_NAME} COPY_TO ${APP_RES_DIR} FOLDERS ${GAME_RES_FOLDER})
+    endif()
 endif()

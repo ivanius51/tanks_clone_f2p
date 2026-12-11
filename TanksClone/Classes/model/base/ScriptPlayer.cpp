@@ -9,6 +9,7 @@
 #include <utility>
 
 #include "model/editor/LevelJsonWriter.h"
+#include "model/base/ConfigNode.h"
 
 namespace game::model
 {
@@ -385,7 +386,7 @@ bool ScriptPlayer::RunStep(const ScriptStep& InStep, const float InDelta, IScrip
 {
 	StepTime += InDelta;
 	const bool bNeedsActor = InStep.Kind == ScriptStepKind::MoveTo || InStep.Kind == ScriptStepKind::Face || InStep.Kind == ScriptStepKind::Shoot
-		|| InStep.Kind == ScriptStepKind::SetHealth || InStep.Kind == ScriptStepKind::Buff || InStep.Kind == ScriptStepKind::Tactic || InStep.Kind == ScriptStepKind::Command;
+							 || InStep.Kind == ScriptStepKind::SetHealth || InStep.Kind == ScriptStepKind::Buff || InStep.Kind == ScriptStepKind::Tactic || InStep.Kind == ScriptStepKind::Command;
 	if (bNeedsActor && !InWorld.HasActor(InStep.Actor))
 	{
 		const bool bGaveUp = InWorld.IsGone(InStep.Actor) || StepTime >= ActorWaitTime;
@@ -419,7 +420,7 @@ bool ScriptPlayer::RunStep(const ScriptStep& InStep, const float InDelta, IScrip
 				const Vec2f Mate = InWorld.GetCell(InStep.LineUpWith);
 				const bool bSameColumn = std::abs(From.X - Mate.X) < SameLineCells;
 				MoveTarget = bSameColumn ? Vec2f(Mate.X, Mate.Y + (From.Y < Mate.Y ? -InStep.Gap : InStep.Gap))
-					: Vec2f(Mate.X + (From.X < Mate.X ? -InStep.Gap : InStep.Gap), Mate.Y);
+										 : Vec2f(Mate.X + (From.X < Mate.X ? -InStep.Gap : InStep.Gap), Mate.Y);
 			}
 			bMoveTargetSet = true;
 		}

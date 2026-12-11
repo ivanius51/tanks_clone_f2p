@@ -3,10 +3,14 @@
 #include <cstddef>
 #include <string>
 
-#include "model/base/ConfigNode.h"
 #include "model/editor/LevelLegend.h"
 #include "templates/TFunction.h"
 #include "templates/TContainers.h"
+
+namespace game::model
+{
+class IConfigNode;
+}
 
 namespace game::model
 {

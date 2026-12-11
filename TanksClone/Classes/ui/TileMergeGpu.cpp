@@ -9,6 +9,7 @@
 
 #include "core/GameConstants.h"
 #include "ui/TileMergeShaders.h"
+#include "model/tilemerge/TileMergeField.h"
 
 namespace game::view::cocos
 {

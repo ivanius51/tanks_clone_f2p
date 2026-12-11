@@ -1,6 +1,6 @@
 # Resource and Content Rework Plan
 
-Status: Phase 1 (plan), updated with user answers. See also `ART_GUIDE.md`. Date: 2026-11-20.
+Status (2026-12-11): written as a plan on 2026-11-20 and NOT re-audited since; the config registry (`cfg.*`), `look`/`balance`/`extends` merging, grouped config folders and the loaders listed in section 6 exist (see `docs/CONFIGS.md`, `docs/DESIGN_NOTES.md`), the asset inventory (section 1) and the content backlog (section 5) are out of date. Original text: Phase 1 (plan), updated with user answers. See also `ART_GUIDE.md`. Date: 2026-11-20.
 
 Phases, in order:
 1. **Plan** (this doc).

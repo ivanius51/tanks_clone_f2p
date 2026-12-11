@@ -4,7 +4,11 @@
 #include <string_view>
 
 #include "game/level/EnemyCatalog.h"
-#include "model/base/ConfigNode.h"
+
+namespace game::model
+{
+class IConfigNode;
+}
 
 namespace game
 {

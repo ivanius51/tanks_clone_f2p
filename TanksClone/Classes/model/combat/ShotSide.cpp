@@ -1,14 +1,15 @@
 #include "model/combat/ShotSide.h"
 
 #include <cmath>
+#include "model/base/MathTypes.h"
 
 namespace game::model
 {
 
 namespace
 {
-// cos(45 degrees): a shot within 45 degrees of the facing axis hits the front or the back.
-constexpr float GAxisCone = 0.7071f;
+	// cos(45 degrees): a shot within 45 degrees of the facing axis hits the front or the back.
+	constexpr float GAxisCone = 0.7071f;
 }
 
 ShotSide ShotSideClassifier::Classify(const Vec2f& InFacing, const Vec2f& InShotDirection)

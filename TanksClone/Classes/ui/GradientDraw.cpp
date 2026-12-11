@@ -4,6 +4,7 @@
 #include <cmath>
 
 #include "ui/CocosConvert.h"
+#include "model/render/Gradient.h"
 
 namespace game::view::cocos
 {

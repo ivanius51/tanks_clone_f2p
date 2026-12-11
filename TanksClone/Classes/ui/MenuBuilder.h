@@ -6,7 +6,12 @@
 #include <string>
 #include <utility>
 
-#include "viewmodel/MenuDef.h"
+namespace game::viewmodel
+{
+struct MenuDef;
+struct MenuItemDef;
+struct MenuTextDef;
+}
 
 namespace game::view::cocos
 {

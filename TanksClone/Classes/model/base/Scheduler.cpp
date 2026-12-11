@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <utility>
+#include "model/base/SimulationClock.h"
 
 namespace game::model
 {

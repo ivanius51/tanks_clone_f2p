@@ -9,7 +9,11 @@
 #include "templates/TContainers.h"
 #include "model/base/MathTypes.h"
 #include "model/base/Scheduler.h"
-#include "ports/IMergedWalls.h"
+
+namespace game::ports
+{
+class IMergedWalls;
+}
 
 namespace game
 {
@@ -52,7 +56,6 @@ public:
 
 protected:
 	void OnKilled() override;
-
 
 private:
 	Wall() = default;

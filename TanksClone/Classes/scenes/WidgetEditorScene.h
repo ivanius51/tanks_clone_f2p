@@ -11,10 +11,14 @@
 #include "templates/TContainers.h"
 #include "templates/TFunction.h"
 #include "templates/TUniquePtr.h"
-#include "viewmodel/MenuDef.h"
 #include "viewmodel/MenuEditSession.h"
 #include "viewmodel/ViewDef.h"
 #include "viewmodel/WidgetEditSession.h"
+
+namespace game::viewmodel
+{
+struct MenuDef;
+}
 
 namespace game::view::cocos
 {

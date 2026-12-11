@@ -5,8 +5,12 @@
 
 #include "model/base/ConfigNode.h"
 #include "model/base/MathTypes.h"
-#include "model/base/Random.h"
 #include "templates/TContainers.h"
+
+namespace game::model
+{
+class Random;
+}
 
 namespace game::model
 {

@@ -12,11 +12,15 @@
 #include "game/components/Weapon.h"
 #include "game/objects/MovableObject.h"
 #include "game/objects/TankDef.h"
-#include "model/progression/DifficultyBook.h"
 #include "model/combat/PhaseTracker.h"
 #include "templates/TFunction.h"
 #include "templates/TUniquePtr.h"
 #include "templates/TContainers.h"
+
+namespace game::model
+{
+struct DifficultyDef;
+}
 
 namespace game
 {

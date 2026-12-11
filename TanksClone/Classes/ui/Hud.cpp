@@ -15,6 +15,9 @@
 #include "ui/ScreenFit.h"
 #include "ui/WidgetFactory.h"
 #include "ui/Widgets.h"
+#include "model/progression/DifficultyBook.h"
+#include "core/GameSession.h"
+#include "model/render/ScreenLayout.h"
 
 namespace game::view::cocos
 {
@@ -270,7 +273,8 @@ void Hud::BuildSlots(Vehicle& InPlayer)
 		CurrentRoot->addChild(CurrentSlot.Cooldown, 2);
 
 		// Slot 0 is the primary ability (fire), the rest are used with the ability action.
-		const std::string& HotkeyText = Index == 0 ? FireKey : InPlayer.GetAbilityButton(Index) == "slow_motion" ? SlowKey : AbilityKey;
+		const std::string& HotkeyText = Index == 0 ? FireKey : InPlayer.GetAbilityButton(Index) == "slow_motion" ? SlowKey
+																												 : AbilityKey;
 		if (auto Hotkey = WidgetFactory::CreateKeycap(HotkeyText))
 		{
 			Hotkey->setPosition(0, -Layout().SlotSize / 2 + Layout().KeyInsetY + Hotkey->getContentSize().height / 2);

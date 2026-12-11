@@ -6,7 +6,7 @@ Dated decisions that still hold. Read when working on the named area. Plans and 
 - (2026-11-20) No raw resource paths in code: resources are referenced by id (`model::ResourceId`); paths live in `configs/resources/*.json` (overridable per platform/mod). `ResourceManager` shares atlases through ref-counted handles. Level preload runs in `LoadingScene` on the `model::WorkQueue`, drained once per frame; binary configs will use the same queue.
 - (2026-11-23) Configs are reached only by registry id (`cfg.*` in `configs/resources/configs.json`, constants in `core/ResourceIds.h`); no `"configs/` literal in `Classes/` (checked by `tools/clang_check.py`). Key map: `docs/CONFIGS.md`.
 - (2026-11-23, 12-09) Configs split by concern: `look`/`balance`/`extends` parts are merged by `ConfigReader` into every loaded config (tanks, projectiles, weapons, pickups, walls); folders `ai/`, `progression/`, `editor/`, `looks/`, `test/`. Side hits are the `side_hit_slow`/`side_hit_stop` debuffs.
-- (2026-11-23) Level legend is data: `configs/level_legend.json` -> `model::LevelLegend`; a new map object is a legend entry (+ palette entry), no code. Languages are data too (`configs/strings/languages.json`; new language = 3 config edits).
+- (2026-11-23) Level legend is data: `configs/levels/legend.json` -> `model::LevelLegend`; a new map object is a legend entry (+ palette entry), no code. Languages are data too (`configs/strings/languages.json`; new language = 3 config edits).
 - (2026-11-23) Level saving is lossless (`LevelDataLoader::WriteLevel`, `LevelData::Extra` keeps unknown keys); a unit test keeps shipped level files equal to the writer's output, so regenerate them after changing the writer. Format: `docs/LEVEL_FORMAT.md`.
 - Only self-made art ships; `reference_assets` is reference only (`docs/ART_GUIDE.md`).
 
@@ -50,7 +50,7 @@ Scope: the multiplayer-prep plan's phase 2 (local co-op, up to 4 players; "Multi
 | Steam Input | Steam builds on Win/Linux | via Steam | no | `ISteamInput` connect | `InputHandle_t` | optional overlay only (needs steamworks SDK, action-set model) |
 
 ### SDL and the Cocos GL view
-Cocos desktop owns the window through GLFW. SDL does not have to create a window: initialising only the joystick/gamecontroller subsystems (plus `SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS`) does not touch GLFW's context (*unverified*), so coexisting on Windows/Linux is expected to work; pump with `SDL_GameControllerUpdate`/`SDL_PollEvent` from a scheduled per-frame callback on the main thread. Never init `SDL_INIT_VIDEO` or `SDL_INIT_EVENTS`-driven windowing (two window systems, two message pumps). Android is the risk: SDL joystick needs its Java side (`HIDDeviceManager`/`SDLControllerManager`) and JNI registration inside Cocos2dxActivity; doable but must be proven in a spike. *Unverified: I did not build this.*
+Cocos desktop owns the window through GLFW. SDL does not have to create a window: initialising only the joystick/gamecontroller subsystems (plus `SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS`) does not touch GLFW's context (verified on Windows by the spike below, with a virtual pad), so coexisting on Windows/Linux is expected to work; pump with `SDL_GameControllerUpdate`/`SDL_PollEvent` from a scheduled per-frame callback on the main thread. Never init `SDL_INIT_VIDEO` or `SDL_INIT_EVENTS`-driven windowing (two window systems, two message pumps). Android is the risk: SDL joystick needs its Java side (`HIDDeviceManager`/`SDLControllerManager`) and JNI registration inside Cocos2dxActivity; doable but must be proven in a spike. *Unverified: I did not build this.*
 
 ### Recommendation
 1. Add a second port, not a bigger `IInputSource`: `ports::IGamepadHub` (adapter-side registry), and keep `IInputSource` as the button stream. Fallback adapter = **SDL2 gamepad subsystem on Windows, Linux and Android** (`SdlGamepadHub`), because it is the only option with uniform mapping, hot-plug events and a GUID for stable ids on all three.
@@ -58,31 +58,51 @@ Cocos desktop owns the window through GLFW. SDL does not have to create a window
 3. Windows XInput (`XInputGamepad`) stays only as a no-dependency Windows fallback while SDL is not linked; remove it once SDL ships.
 4. Steam Input and GameInput are optional overlays: compile-time flags (`TANKS_STEAM_INPUT`, `TANKS_GAMEINPUT`), extra `IGamepadHub` implementations that are registered ahead of SDL when present; Linux/Android builds never include them.
 
-### Adapter per device (sketch)
+### SDL spike result (2026-12-11, `tools/spikes/sdl_pad_spike.cpp`, throwaway)
+SDL 2.32.10 with only `SDL_INIT_JOYSTICK | SDL_INIT_GAMECONTROLLER` next to a live GLFW window (the cocos GLFW 3 import lib), a virtual pad (`SDL_JoystickAttachVirtualEx`) standing in for hardware: `SDL_WasInit(SDL_INIT_VIDEO)` stays 0, GLFW keeps running, `SDL_CONTROLLERDEVICEADDED/REMOVED`, button and axis events arrive from one `SDL_PollEvent` loop, the GUID string and player index are readable, and on removal SDL itself sends button-up/axis-zero first. Real hardware (same day): the paired 8BitDo Ultimate 2C was reported by SDL (GUID `0300f57bc82d...`, name in parentheses) and by the game itself through `SdlGamepadHub` (registry id 3, buttons arrive as pad 1); Windows also lists an "Xbox 360 Controller for Windows" and Steam/Nefarius virtual-gamepad drivers, so duplicates are real. Not covered: a second pad at once, the Pro Controller, Android. The game is a 32-bit build, so the x86 SDL import library is the right one (`third_party/SDL2`, option `TANKS_SDL_INPUT`, Windows only; Linux/Android keep XInput-free builds until their SDL is set up); `SDL_MAIN_HANDLED` avoids `SDL2main`.
+
+### Adapter per device (sketch, revised: several backends at once)
+Hubs from different backends (SDL, XInput, Cocos controller, Steam Input, GameInput) run at the same time, so a hub cannot hand out `DeviceId`s: native ids collide (XInput slot 1 vs SDL instance 1) and one physical pad can be seen twice (a Steam-virtualised pad shows up as XInput and SDL). A model-side `DeviceRegistry` owns the ids.
 ```cpp
 namespace game::ports {
-using DeviceId = int;                       // session-unique, never reused until restart
+struct DeviceKey {                           // what a backend knows
+	FPersistentString Backend;               // "sdl", "xinput", "cocos", "steam", "gameinput"
+	long long Native = 0;                    // SDL instance id, XInput slot, controller id, ...
+};
 enum class DeviceKind { KeyboardWasd, KeyboardArrows, Gamepad };
 
-struct DeviceInfo {
-	DeviceId Id;
+struct HubDevice {                           // reported by a hub, no game id yet
+	DeviceKey Key;
 	DeviceKind Kind;
-	FPersistentString Guid;                 // model identity for "same pad came back"; empty for keyboards
 	FPersistentString Name;
+	FPersistentString Identity;              // stable hint (SDL GUID + serial, Steam id), empty if the backend has none
+	bool bVirtual = false;                   // an OS/Steam emulated pad
+	int VendorId = 0, ProductId = 0;
 };
 
-struct DeviceEvent { DeviceInfo Info; bool bConnected; };
-
-class IGamepadHub {                         // adapters: SdlGamepadHub, CocosControllerHub, XInputHub, SteamInputHub...
+class IGamepadHub {                          // SdlGamepadHub, CocosControllerHub, XInputHub, SteamInputHub...
 public:
-	using DeviceHandler = TFunction<void(const DeviceEvent&)>;
+	struct Event { HubDevice Device; bool bConnected; };
+	struct Button { DeviceKey Key; model::PadButton Code; bool bPressed; };
 	virtual ~IGamepadHub() = default;
-	virtual void SetDeviceHandler(const DeviceHandler&) = 0;   // connect/disconnect
-	virtual void SetButtonHandler(const IInputSource::ButtonHandler&) = 0; // events carry DeviceId
+	virtual void SetDeviceHandler(const TFunction<void(const Event&)>&) = 0;
+	virtual void SetButtonHandler(const TFunction<void(const Button&)>&) = 0;
+	virtual void Pump() = 0;                 // polled once per frame from the main thread
+};
+}
+namespace game::model {
+using DeviceId = int;                        // session-unique, never reused until restart; 1 = WASD keyboard, 2 = arrows
+class DeviceRegistry {                       // pure C++, unit-tested with fake hubs
+public:
+	DeviceId Connect(const ports::HubDevice&, int InBackendPriority);   // new id, or parks the device behind a duplicate
+	void Disconnect(const ports::DeviceKey&);                          // promotes a parked duplicate if the winner leaves
+	DeviceId Resolve(const ports::DeviceKey&) const;                   // 0 if parked or unknown
 };
 }
 ```
-`model::InputButton` gets `DeviceId Device = 0` (replacing the meaning of `Player` for pads); keyboards are two fixed virtual devices (ids 1 = WASD+Space, 2 = arrows+Enter) produced by `CocosKeyboardInput`, which splits one physical keyboard by key set. Adapter ids: SDL instance id (+1000), Cocos controller id, XInput slot; the hub keeps `Guid -> last PlayerSlot` so a replugged pad returns to its slot. A GUID is per model, not per pad: two identical pads share one, so a tie is broken by connection order and the rule is only best effort.
+- **Dedupe rule:** two hub devices are the same pad when `Identity` is equal, or when both have the same vendor/product and one is `bVirtual` and they connected within the same frame batch. The higher-priority backend stays active (steam > gameinput > sdl > cocos > xinput); the other is parked, not dropped, and takes over if the active one disconnects. Settings can switch a backend off (`ignore_backends`) when the heuristic guesses wrong. Not verified on hardware: how SDL reports a Steam-virtualised pad.
+- **Slot memory:** `PlayerSlotMap` keys a reservation by `Identity` when it exists, otherwise by `Backend + Native`.
+- **Hubs stay dumb:** the registry turns `DeviceKey` into `DeviceId`; `model::InputButton` gets `DeviceId Device = 0` (replacing the meaning of `Player` for pads). Keyboards are two fixed virtual devices (ids 1 = WASD+Space, 2 = arrows+Enter) produced by `CocosKeyboardInput`, which splits one physical keyboard by key set. Adapter keys: SDL instance id, Cocos controller id, XInput slot.
 
 ### Per-device routing to player slots (sketch)
 - New model type `PlayerSlotMap` (pure C++, in `model/input/`): `Assign(DeviceId) -> slot 0..3`, `Release(DeviceId)`, `SlotOf(DeviceId)`; join rule: a device claims the first free slot on its first "start/fire" press in the lobby; disconnect marks the slot *suspended* (tank idles, game pauses in co-op) and keeps the Guid reservation.
@@ -96,6 +116,6 @@ public:
 - Steam Input remaps pads into XInput-like virtual pads (*unverified*), so SDL still sees them when Steam is running; the overlay is only needed for Steam's own configurator/glyphs.
 
 ### Next steps
-1. Spike (1 day): link SDL2 joystick-only into the Windows build next to Cocos, log add/remove events; then the Android JNI check.
-2. Implement `PlayerSlotMap` + per-slot `InputManager` with a fake hub in unit tests (`--test=unit`), no hardware needed.
+1. Done: Windows spike (above). Still open: SDL linked into the real x64 game exe, a real pad, Android JNI.
+2. Implement `DeviceRegistry`, `PlayerSlotMap` and per-slot `InputManager` with a fake hub in unit tests (`--test=unit`), no hardware needed.
 3. Only then write `SdlGamepadHub` / fallback `CocosControllerHub`.

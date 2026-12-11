@@ -1,7 +1,11 @@
 #pragma once
 
-#include "model/editor/EditorDocument.h"
 #include "model/base/MathTypes.h"
+
+namespace game::model
+{
+struct EditorCell;
+}
 
 namespace game::model
 {

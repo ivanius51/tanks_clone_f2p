@@ -538,6 +538,7 @@
     <ClInclude Include="..\Classes\game\level\EnemySpawner.h" />
     <ClInclude Include="..\Classes\game\level\LevelBuilder.h" />
     <ClInclude Include="..\Classes\game\level\LevelDataLoader.h" />
+    <ClInclude Include="..\Classes\game\level\LevelDecor.h" />
     <ClInclude Include="..\Classes\game\level\LevelLoader.h" />
     <ClInclude Include="..\Classes\game\level\LevelRunner.h" />
     <ClInclude Include="..\Classes\game\level\LevelSimulation.h" />
@@ -622,10 +623,11 @@
     <ClInclude Include="..\Classes\model\editor\LightFeatures.h" />
     <ClInclude Include="..\Classes\model\editor\LightFeatureTable.h" />
     <ClInclude Include="..\Classes\model\editor\LitClassesWriter.h" />
+    <ClInclude Include="..\Classes\model\input\DeviceRegistry.h" />
     <ClInclude Include="..\Classes\model\input\InputBindings.h" />
     <ClInclude Include="..\Classes\model\input\InputContextStack.h" />
+    <ClInclude Include="..\Classes\model\input\InputRouter.h" />
     <ClInclude Include="..\Classes\model\input\InputTypes.h" />
-    <ClInclude Include="..\Classes\model\player\PlayerSlots.h" />
     <ClInclude Include="..\Classes\model\physics\CellGrid.h" />
     <ClInclude Include="..\Classes\model\physics\Collision.h" />
     <ClInclude Include="..\Classes\model\physics\CornerSlide.h" />
@@ -638,6 +640,8 @@
     <ClInclude Include="..\Classes\model\physics\PhysicsObject.h" />
     <ClInclude Include="..\Classes\model\physics\PhysicsTypes.h" />
     <ClInclude Include="..\Classes\model\physics\PhysicsWorld.h" />
+    <ClInclude Include="..\Classes\model\player\PlayerSlots.h" />
+    <ClInclude Include="..\Classes\model\player\PlayMode.h" />
     <ClInclude Include="..\Classes\model\progression\AchievementBook.h" />
     <ClInclude Include="..\Classes\model\progression\CampaignList.h" />
     <ClInclude Include="..\Classes\model\progression\DifficultyBook.h" />
@@ -656,7 +660,6 @@
     <ClInclude Include="..\Classes\model\render\Gradient.h" />
     <ClInclude Include="..\Classes\model\render\GraphicsQuality.h" />
     <ClInclude Include="..\Classes\model\render\HullMotion.h" />
-    <ClInclude Include="..\Classes\model\render\TankColors.h" />
     <ClInclude Include="..\Classes\model\render\MapCamera.h" />
     <ClInclude Include="..\Classes\model\render\MapViewport.h" />
     <ClInclude Include="..\Classes\model\render\MusicDirector.h" />
@@ -671,6 +674,7 @@
     <ClInclude Include="..\Classes\model\render\ShadowCast.h" />
     <ClInclude Include="..\Classes\model\render\ShadowShape.h" />
     <ClInclude Include="..\Classes\model\render\Shockwaves.h" />
+    <ClInclude Include="..\Classes\model\render\TankColors.h" />
     <ClInclude Include="..\Classes\model\render\TextSize.h" />
     <ClInclude Include="..\Classes\model\render\ViewCamera.h" />
     <ClInclude Include="..\Classes\model\render\VisibilityMap.h" />
@@ -702,6 +706,7 @@
     <ClInclude Include="..\Classes\platform\DisplaySettings.h" />
     <ClInclude Include="..\Classes\platform\FfmpegFrameSink.h" />
     <ClInclude Include="..\Classes\platform\FileLogSink.h" />
+    <ClInclude Include="..\Classes\platform\sdl\SdlGamepadHub.h" />
     <ClInclude Include="..\Classes\platform\SplashWindow.h" />
     <ClInclude Include="..\Classes\platform\win32\XInputGamepad.h" />
     <ClInclude Include="..\Classes\platform\ZlibCompressor.h" />
@@ -710,6 +715,7 @@
     <ClInclude Include="..\Classes\ports\IDisplay.h" />
     <ClInclude Include="..\Classes\ports\IFileSource.h" />
     <ClInclude Include="..\Classes\ports\IFrameSink.h" />
+    <ClInclude Include="..\Classes\ports\IGamepadHub.h" />
     <ClInclude Include="..\Classes\ports\IInputSource.h" />
     <ClInclude Include="..\Classes\ports\ILogSink.h" />
     <ClInclude Include="..\Classes\ports\IMergedWalls.h" />
@@ -818,6 +824,7 @@
     <ClInclude Include="..\Classes\tests\unit\headless\ContainerTests.h" />
     <ClInclude Include="..\Classes\tests\unit\headless\DataHeadlessTests.h" />
     <ClInclude Include="..\Classes\tests\unit\headless\DepthLookHeadlessTests.h" />
+    <ClInclude Include="..\Classes\tests\unit\headless\DeviceRoutingHeadlessTests.h" />
     <ClInclude Include="..\Classes\tests\unit\headless\EditorHeadlessTests.h" />
     <ClInclude Include="..\Classes\tests\unit\headless\ForestPlacementTests.h" />
     <ClInclude Include="..\Classes\tests\unit\headless\GameContextTests.h" />
@@ -836,6 +843,7 @@
     <ClInclude Include="..\Classes\tests\unit\headless\ReplayLevelHeadlessTests.h" />
     <ClInclude Include="..\Classes\tests\unit\headless\ReplayTests.h" />
     <ClInclude Include="..\Classes\tests\unit\headless\ResourceIdHeadlessTests.h" />
+    <ClInclude Include="..\Classes\tests\unit\headless\SdlPadHeadlessTests.h" />
     <ClInclude Include="..\Classes\tests\unit\headless\StatsTests.h" />
     <ClInclude Include="..\Classes\tests\unit\headless\TankHeadlessTests.h" />
     <ClInclude Include="..\Classes\tests\unit\headless\TankObjectHeadlessTests.h" />
@@ -919,6 +927,7 @@
     <ClCompile Include="..\Classes\game\level\EnemySpawner.cpp" />
     <ClCompile Include="..\Classes\game\level\LevelBuilder.cpp" />
     <ClCompile Include="..\Classes\game\level\LevelDataLoader.cpp" />
+    <ClCompile Include="..\Classes\game\level\LevelDecor.cpp" />
     <ClCompile Include="..\Classes\game\level\LevelLoader.cpp" />
     <ClCompile Include="..\Classes\game\level\LevelRunner.cpp" />
     <ClCompile Include="..\Classes\game\level\LevelSimulation.cpp" />
@@ -974,8 +983,10 @@
     <ClCompile Include="..\Classes\model\editor\LevelJsonWriter.cpp" />
     <ClCompile Include="..\Classes\model\editor\LevelLayers.cpp" />
     <ClCompile Include="..\Classes\model\editor\LevelLegend.cpp" />
+    <ClCompile Include="..\Classes\model\input\DeviceRegistry.cpp" />
     <ClCompile Include="..\Classes\model\input\InputBindings.cpp" />
     <ClCompile Include="..\Classes\model\input\InputContextStack.cpp" />
+    <ClCompile Include="..\Classes\model\input\InputRouter.cpp" />
     <ClCompile Include="..\Classes\model\input\InputTypes.cpp" />
     <ClCompile Include="..\Classes\model\physics\CellGrid.cpp" />
     <ClCompile Include="..\Classes\model\physics\Collision.cpp" />
@@ -1027,6 +1038,7 @@
     <ClCompile Include="..\Classes\platform\cocos\CocosAtlasResource.cpp" />
     <ClCompile Include="..\Classes\platform\cocos\CocosDisplay.cpp" />
     <ClCompile Include="..\Classes\platform\cocos\CocosFileSource.cpp" />
+    <ClCompile Include="..\Classes\platform\sdl\SdlGamepadHub.cpp" />
     <ClCompile Include="..\Classes\platform\ZlibCompressor.cpp" />
     <ClCompile Include="..\Classes\scenes\battle\AiDebugOverlay.cpp" />
     <ClCompile Include="..\Classes\scenes\battle\EffectsEditorPanel.cpp" />
@@ -1074,6 +1086,7 @@
     <ClCompile Include="..\Classes\tests\unit\headless\ContainerTests.cpp" />
     <ClCompile Include="..\Classes\tests\unit\headless\DataHeadlessTests.cpp" />
     <ClCompile Include="..\Classes\tests\unit\headless\DepthLookHeadlessTests.cpp" />
+    <ClCompile Include="..\Classes\tests\unit\headless\DeviceRoutingHeadlessTests.cpp" />
     <ClCompile Include="..\Classes\tests\unit\headless\EditorHeadlessTests.cpp" />
     <ClCompile Include="..\Classes\tests\unit\headless\ForestPlacementTests.cpp" />
     <ClCompile Include="..\Classes\tests\unit\headless\GameContextTests.cpp" />
@@ -1091,6 +1104,7 @@
     <ClCompile Include="..\Classes\tests\unit\headless\ReplayLevelHeadlessTests.cpp" />
     <ClCompile Include="..\Classes\tests\unit\headless\ReplayTests.cpp" />
     <ClCompile Include="..\Classes\tests\unit\headless\ResourceIdHeadlessTests.cpp" />
+    <ClCompile Include="..\Classes\tests\unit\headless\SdlPadHeadlessTests.cpp" />
     <ClCompile Include="..\Classes\tests\unit\headless\StatsTests.cpp" />
     <ClCompile Include="..\Classes\tests\unit\headless\TankHeadlessTests.cpp" />
     <ClCompile Include="..\Classes\tests\unit\headless\TankObjectHeadlessTests.cpp" />
