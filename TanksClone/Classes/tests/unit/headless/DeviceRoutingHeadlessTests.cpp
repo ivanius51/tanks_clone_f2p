@@ -129,7 +129,7 @@ void AddDeviceRoutingHeadlessTests(TestSuite& InSuite)
 			Router.RoutePress(InputButton::FromKey(Key::W), false);
 			Router.StartJoin();
 			InContext.Expect(Router.IsJoining(), "listening");
-			InContext.ExpectEqual(Router.RoutePress(InputButton::FromKey(Key::Up), false), -1, "the joining press is consumed");
+			InContext.ExpectEqual(Router.RoutePress(InputButton::FromKey(Key::Up), false), InputRouter::ConsumedPress, "the joining press is consumed");
 			InContext.Expect(!Router.IsJoining(), "listening ends");
 			InContext.Expect(Router.GetMode() == PlayMode::Local, "Local");
 			InContext.ExpectEqual(Changes.Size(), std::size_t(1), "one slot change");
@@ -140,40 +140,99 @@ void AddDeviceRoutingHeadlessTests(TestSuite& InSuite)
 			InContext.ExpectEqual(Router.RoutePress(InputButton::FromPad(PadButton::A, 1), true), -1, "a device that is not bound is ignored in Local gameplay");
 			InContext.ExpectEqual(Router.RoutePress(InputButton::FromPad(PadButton::A, 1), false), 0, "menus still take any device as slot 0"); });
 
-	InSuite.Add("Router: a bound device pressing while listening is unbound and the game is Solo again", [](TestContext& InContext)
+	InSuite.Add("Router: listening has no timeout and only the main device's Escape or B, or CancelJoin, ends it", [](TestContext& InContext)
+		{
+			InputRouter Router;
+			Router.RoutePress(InputButton::FromKey(Key::W), false);
+			Router.StartJoin();
+			for (int Press = 0; Press < 100; ++Press)
+			{
+				InContext.ExpectEqual(Router.RoutePress(InputButton::FromKey(Key::S), false), 0, "the main device's other presses pass on to the menu");
+			}
+			InContext.Expect(Router.IsJoining(), "still listening after many presses, nothing times out");
+			Router.RoutePress(InputButton::FromKey(Key::Escape), false);
+			InContext.Expect(!Router.IsJoining(), "Escape of the main device cancels");
+			Router.StartJoin();
+			Router.CancelJoin();
+			InContext.Expect(!Router.IsJoining(), "CancelJoin (mouse, touch) cancels");
+			Router.ToggleJoin();
+			InContext.Expect(Router.IsJoining(), "the co-op button listens");
+			Router.ToggleJoin();
+			InContext.Expect(!Router.IsJoining(), "and cancels when pressed again");
+			InContext.Expect(Router.GetMode() == PlayMode::Solo, "Solo all along"); });
+
+	InSuite.Add("Router: a pad's B cancels only for the main pad; the joining device's own Escape or B joins", [](TestContext& InContext)
+		{
+			InputRouter Router;
+			Router.RoutePress(InputButton::FromPad(PadButton::A, 1), false);
+			Router.StartJoin();
+			InContext.ExpectEqual(Router.RoutePress(InputButton::FromKey(Key::Escape), false), InputRouter::ConsumedPress, "an unbound keyboard pressing Escape joins");
+			InContext.Expect(!Router.IsJoining() && Router.GetMode() == PlayMode::Local, "it joined, it did not cancel");
+			Router.StartJoin();
+			InContext.ExpectEqual(Router.RoutePress(InputButton::FromKey(Key::Escape), false), InputRouter::IgnoredPress, "a secondary player's press (even Escape) is ignored while listening");
+			InContext.Expect(Router.IsJoining(), "and does not end it");
+			Router.RoutePress(InputButton::FromPad(PadButton::B, 1), false);
+			InContext.Expect(!Router.IsJoining(), "B of the main pad cancels");
+			InContext.ExpectEqual(Router.GetPlayerCount(), std::size_t(2), "nobody changed"); });
+
+	InSuite.Add("Router: during play an unbound pad's Start joins; the main pad's Start does not", [](TestContext& InContext)
 		{
 			InputRouter Router;
 			TArray<SlotChange> Changes;
 			Router.SetSlotSink([&Changes](const SlotChange& InChange)
 				{ Changes.PushBack(InChange); });
-			Router.RoutePress(InputButton::FromKey(Key::W), false);
-			Router.StartJoin();
-			Router.RoutePress(InputButton::FromPad(PadButton::A, 1), false);
-			InContext.ExpectEqual(Router.GetPlayerCount(), std::size_t(2), "two players");
-			Router.StartJoin();
-			InContext.ExpectEqual(Router.RoutePress(InputButton::FromPad(PadButton::B, 1), false), -1, "the bound pad presses: consumed");
-			InContext.Expect(Router.GetMode() == PlayMode::Solo, "back to Solo");
-			InContext.Expect(!Router.IsJoining(), "listening ends");
-			InContext.Expect(Changes.Size() == 2 && Changes[1].Event == SlotEvent::Left && Changes[1].Slot == 1, "slot 1 was freed");
-			InContext.ExpectEqual(Router.RoutePress(InputButton::FromPad(PadButton::A, 1), true), 0, "Solo again: the pad drives slot 0"); });
+			InContext.ExpectEqual(Router.RoutePress(InputButton::FromPad(PadButton::Start, 1), true), 0, "the very first press is the main player's (it pauses, nobody joins)");
+			InContext.ExpectEqual(Router.RoutePress(InputButton::FromPad(PadButton::Start, 1), true), 0, "the main pad's Start still pauses");
+			InContext.ExpectEqual(Router.RoutePress(InputButton::FromPad(PadButton::A, 3), true), 0, "a pad that plays in Solo drives player 1, so it is a main device now");
+			InContext.ExpectEqual(Router.RoutePress(InputButton::FromPad(PadButton::Start, 3), true), 0, "and its Start does not join");
+			InContext.ExpectEqual(Router.RoutePress(InputButton::FromPad(PadButton::Start, 2), true), InputRouter::ConsumedPress, "a pad nobody used before joins at once with Start");
+			InContext.Expect(Router.GetMode() == PlayMode::Local && Router.GetPlayerCount() == 2, "Local with two players");
+			InContext.Expect(Changes.Size() == 1 && Changes[0].Event == SlotEvent::Joined && Changes[0].Slot == 1, "slot 1 joined");
+			InContext.ExpectEqual(Router.GetDeviceOfSlot(0), FirstPadDevice + 2, "slot 0 went to the main device used last (pad 3)");
+			InContext.ExpectEqual(Router.RoutePress(InputButton::FromPad(PadButton::Start, 2), true), 1, "now bound, its Start is its own"); });
 
-	InSuite.Add("Router: with three players unbinding one keeps Local; slot 0 pressing only cancels listening", [](TestContext& InContext)
+	InSuite.Add("Router: during play the keyboard half the main player does not use joins with Enter or Tab", [](TestContext& InContext)
 		{
 			InputRouter Router;
-			Router.RoutePress(InputButton::FromKey(Key::W), false);
+			Router.RoutePress(InputButton::FromKey(Key::W), true);
+			InContext.ExpectEqual(Router.RoutePress(InputButton::FromKey(Key::Tab), true), 0, "Tab is the main player's own key (WASD set)");
+			InContext.ExpectEqual(Router.RoutePress(InputButton::FromKey(Key::Enter), true), InputRouter::ConsumedPress, "Enter on the unused arrows set joins");
+			InContext.ExpectEqual(Router.GetDeviceOfSlot(1), KeyboardArrowsDevice, "as arrows");
+			InputRouter Other;
+			Other.RoutePress(InputButton::FromKey(Key::Up), true);
+			InContext.ExpectEqual(Other.RoutePress(InputButton::FromKey(Key::Tab), true), InputRouter::ConsumedPress, "when the main player uses the arrows, Tab (WASD set) joins");
+			InContext.ExpectEqual(Other.GetDeviceOfSlot(1), KeyboardWasdDevice, "as WASD");
+			InputRouter Both;
+			Both.RoutePress(InputButton::FromKey(Key::Up), true);
+			Both.RoutePress(InputButton::FromKey(Key::Space), true);
+			InContext.ExpectEqual(Both.RoutePress(InputButton::FromKey(Key::Enter), true), 0, "a main player who used both halves joins nobody with Enter"); });
+
+	InSuite.Add("Router: join during play can be switched off; the menu button still works", [](TestContext& InContext)
+		{
+			InputRouter Router;
+			InContext.Expect(Router.IsJoinDuringPlay(), "on by default");
+			Router.SetJoinDuringPlay(false);
+			Router.RoutePress(InputButton::FromKey(Key::W), true);
+			InContext.ExpectEqual(Router.RoutePress(InputButton::FromPad(PadButton::Start, 1), true), 0, "a stray pad's Start joins nobody");
+			InContext.Expect(Router.GetMode() == PlayMode::Solo, "Solo");
 			Router.StartJoin();
-			Router.RoutePress(InputButton::FromKey(Key::Up), false);
-			Router.StartJoin();
+			Router.RoutePress(InputButton::FromPad(PadButton::A, 2), false);
+			InContext.Expect(Router.GetMode() == PlayMode::Local, "listening from the pause menu still joins"); });
+
+	InSuite.Add("Router: PLAYERS 2 opens the level already listening; PLAYERS 1 and Local do not", [](TestContext& InContext)
+		{
+			InputRouter Router;
+			Router.OnLevelStart();
+			InContext.Expect(!Router.IsJoining(), "one player: not listening");
+			Router.SetPlayersAtStart(2);
+			InContext.ExpectEqual(Router.GetPlayersAtStart(), std::size_t(2), "stored");
+			Router.OnLevelStart();
+			InContext.Expect(Router.IsJoining(), "two players: listening from the first frame");
 			Router.RoutePress(InputButton::FromPad(PadButton::A, 1), false);
-			InContext.ExpectEqual(Router.GetPlayerCount(), std::size_t(3), "three players");
-			Router.StartJoin();
-			Router.RoutePress(InputButton::FromKey(Key::Left), false);
-			InContext.Expect(Router.GetMode() == PlayMode::Local, "arrows unbound, the pad remains: still Local");
-			InContext.ExpectEqual(Router.GetPlayerCount(), std::size_t(2), "two players");
-			Router.StartJoin();
-			Router.RoutePress(InputButton::FromKey(Key::W), false);
-			InContext.Expect(!Router.IsJoining(), "the main device cancels listening");
-			InContext.ExpectEqual(Router.GetPlayerCount(), std::size_t(2), "and nobody changes"); });
+			InContext.Expect(Router.GetMode() == PlayMode::Local, "a device joined");
+			Router.OnLevelStart();
+			InContext.Expect(!Router.IsJoining(), "a restart in Local keeps the devices and does not listen again");
+			InContext.ExpectEqual(Router.GetPlayerCount(), std::size_t(2), "both players stay"); });
 
 	InSuite.Add("Router: joining stops without a free slot; SetSolo frees all secondary slots", [](TestContext& InContext)
 		{
@@ -245,7 +304,8 @@ void AddDeviceRoutingHeadlessTests(TestSuite& InSuite)
 			Router.StartJoin();
 			InContext.ExpectEqual(Router.GetDeviceOfSlot(0), KeyboardWasdDevice, "slot 0 moved to the device that pressed last");
 			Router.RoutePress(InputButton::FromKey(Key::S), false);
-			InContext.Expect(!Router.IsJoining(), "that same device pressing only cancels listening"); });
+			InContext.ExpectEqual(Router.RoutePress(InputButton::FromKey(Key::Escape), false), InputRouter::ConsumedPress, "its Escape cancels");
+			InContext.Expect(!Router.IsJoining(), "listening ends"); });
 
 	InSuite.Add("Devices: a keyboard half reported twice stays one device with its fixed id", [](TestContext& InContext)
 		{

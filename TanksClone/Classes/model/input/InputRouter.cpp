@@ -61,7 +61,8 @@ void InputRouter::StartJoin()
 	}
 	if (!Slots.IsTaken(0))
 	{
-		Slots.Claim(LastDevice, IdentityOf(LastDevice));
+		const DeviceId Main = MainDeviceForJoin();
+		Slots.Claim(Main, IdentityOf(Main));
 	}
 	bJoining = true;
 }
@@ -69,6 +70,63 @@ void InputRouter::StartJoin()
 void InputRouter::CancelJoin()
 {
 	bJoining = false;
+}
+
+void InputRouter::ToggleJoin()
+{
+	if (bJoining)
+	{
+		CancelJoin();
+	}
+	else
+	{
+		StartJoin();
+	}
+}
+
+void InputRouter::SetJoinDuringPlay(const bool bInEnabled)
+{
+	bJoinDuringPlay = bInEnabled;
+}
+
+bool InputRouter::IsJoinDuringPlay() const
+{
+	return bJoinDuringPlay;
+}
+
+void InputRouter::SetPlayersAtStart(const std::size_t InCount)
+{
+	PlayersAtStart = InCount < 1 ? 1 : (InCount > MaxPlayerSlots ? MaxPlayerSlots : InCount);
+}
+
+std::size_t InputRouter::GetPlayersAtStart() const
+{
+	return PlayersAtStart;
+}
+
+void InputRouter::OnLevelStart()
+{
+	if (PlayersAtStart > 1 && Mode == PlayMode::Solo)
+	{
+		StartJoin();
+	}
+}
+
+DeviceId InputRouter::MainDeviceForJoin() const
+{
+	return MainDevice != 0 ? MainDevice : LastDevice;
+}
+
+bool InputRouter::IsMainUsed(const DeviceId InDevice) const
+{
+	for (const DeviceId Used : MainUsed)
+	{
+		if (Used == InDevice)
+		{
+			return true;
+		}
+	}
+	return false;
 }
 
 void InputRouter::Emit(const std::size_t InSlot, const DeviceId InDevice, const SlotEvent InEvent) const
@@ -162,28 +220,61 @@ void InputRouter::OnDeviceChanged(const DeviceChange& InChange)
 	}
 }
 
-int InputRouter::RouteJoinPress(const DeviceId InDevice)
+bool InputRouter::Join(const DeviceId InDevice)
+{
+	const int Slot = Slots.Claim(InDevice, IdentityOf(InDevice));
+	if (Slot <= 0)
+	{
+		return false;
+	}
+	Mode = PlayMode::Local;
+	Emit(static_cast<std::size_t>(Slot), InDevice, SlotEvent::Joined);
+	return true;
+}
+
+int InputRouter::RouteJoinPress(const DeviceId InDevice, const InputButton& InButton)
 {
 	const int Bound = Slots.SlotOf(InDevice);
 	if (Bound == 0)
 	{
-		bJoining = false;
-		return -1;
+		const bool bCancel = InButton.Device == InputDevice::Gamepad ? InButton.Code == static_cast<int>(PadButton::B) : InButton.Code == static_cast<int>(Key::Escape);
+		if (bCancel)
+		{
+			bJoining = false;
+			return ConsumedPress;
+		}
+		return 0;
 	}
 	if (Bound > 0)
 	{
-		bJoining = false;
-		Unbind(static_cast<std::size_t>(Bound));
-		return -1;
+		return IgnoredPress;
 	}
-	const int Slot = Slots.Claim(InDevice, IdentityOf(InDevice));
+	// Any press of a device that is not bound joins, so the joining device's own Escape or B cannot cancel its join.
 	bJoining = false;
-	if (Slot > 0)
+	Join(InDevice);
+	return ConsumedPress;
+}
+
+bool InputRouter::TryJoinDuringPlay(const DeviceId InDevice, const InputButton& InButton)
+{
+	if (!bJoinDuringPlay || MainUsed.IsEmpty() || Slots.SlotOf(InDevice) >= 0 || IsMainUsed(InDevice))
 	{
-		Mode = PlayMode::Local;
-		Emit(static_cast<std::size_t>(Slot), InDevice, SlotEvent::Joined);
+		return false;
 	}
-	return -1;
+	const bool bJoinButton = InButton.Device == InputDevice::Gamepad
+		? InButton.Code == static_cast<int>(PadButton::Start)
+		: (InDevice == KeyboardArrowsDevice ? InButton.Code == static_cast<int>(Key::Enter) : InButton.Code == static_cast<int>(Key::Tab));
+	if (!bJoinButton)
+	{
+		return false;
+	}
+	if (!Slots.IsTaken(0))
+	{
+		const DeviceId Main = MainDeviceForJoin();
+		Slots.Claim(Main, IdentityOf(Main));
+	}
+	Join(InDevice);
+	return true;
 }
 
 int InputRouter::RoutePress(const InputButton& InButton, const bool bInGameplay)
@@ -192,7 +283,22 @@ int InputRouter::RoutePress(const InputButton& InButton, const bool bInGameplay)
 	LastDevice = Device;
 	if (bJoining)
 	{
-		return RouteJoinPress(Device);
+		return RouteJoinPress(Device, InButton);
+	}
+	if (bInGameplay)
+	{
+		if (TryJoinDuringPlay(Device, InButton))
+		{
+			return ConsumedPress;
+		}
+		if (Mode == PlayMode::Solo || Slots.SlotOf(Device) == 0)
+		{
+			MainDevice = Device;
+			if (!IsMainUsed(Device))
+			{
+				MainUsed.PushBack(Device);
+			}
+		}
 	}
 	if (Mode == PlayMode::Solo || !bInGameplay)
 	{
@@ -207,7 +313,8 @@ int InputRouter::RoutePress(const InputButton& InButton, const bool bInGameplay)
 	if (Resumed >= 0)
 	{
 		Emit(static_cast<std::size_t>(Resumed), Device, SlotEvent::Resumed);
+		return Resumed;
 	}
-	return Resumed;
+	return IgnoredPress;
 }
 } // namespace game::model

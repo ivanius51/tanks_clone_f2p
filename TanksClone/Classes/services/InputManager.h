@@ -44,6 +44,15 @@ public:
 	/** Waits for another player's device: the next device that is not bound takes the next free slot; a bound device is unbound. */
 	void StartJoin();
 	void CancelJoin();
+	/** The co-op button: listens, or cancels when it already listens. */
+	void ToggleJoin();
+	/** Setting "Join during play" (default on): an unbound pad's Start, or the unused keyboard half's Enter/Tab, joins at once. */
+	void SetJoinDuringPlay(bool bInEnabled);
+	bool IsJoinDuringPlay() const;
+	/** The main menu's "PLAYERS: 1 / 2"; call OnLevelStart() when a level starts or restarts: with 2 it opens listening. */
+	void SetPlayersAtStart(std::size_t InCount);
+	std::size_t GetPlayersAtStart() const;
+	void OnLevelStart();
 	bool IsJoining() const;
 	/** Frees a secondary slot (Solo when none is left), or all of them. */
 	void UnbindSlot(std::size_t InSlot);

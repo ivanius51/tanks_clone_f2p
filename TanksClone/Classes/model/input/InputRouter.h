@@ -33,14 +33,26 @@ struct SlotChange
  * other key the WASD device) and a pad is the device of its pad number.
  *
  * Solo (the default): every device drives slot 0. Local: each bound device drives its own slot; a device that is not
- * bound is ignored in gameplay. Joining: StartJoin() makes the router listen, the next press of a device that is not
- * bound takes the next free slot (the mode becomes Local); the press of a bound device instead unbinds it (a secondary
- * slot is freed, and with no secondary slot left the mode is Solo again). Presses are consumed while listening.
+ * bound is ignored in gameplay (except that it can still pause).
+ *
+ * Joining, two ways (docs/UX_COOP_JOIN.md):
+ *  - Listening: StartJoin() (the pause-menu button, or OnLevelStart with "PLAYERS: 2"). It has no timeout. The next press
+ *    of a device that is not bound takes the next free slot, whatever button it is, so the joining device can never
+ *    cancel itself. It ends only by joining or by CancelJoin() (the button again, mouse, touch) or by the main player's
+ *    device pressing Escape or pad B. Other presses of the main device pass on to the menu, a secondary player's are ignored.
+ *  - During play: an unbound pad pressing Start, or the keyboard half the main player never used pressing Enter (arrows)
+ *    or Tab (WASD), joins at once, if "join during play" is on and the main player has played already.
+ * The press that joins or cancels is consumed (RoutePress returns ConsumedPress).
  */
 class InputRouter
 {
 public:
 	using SlotSink = TFunction<void(const SlotChange&)>;
+
+	/** RoutePress result: nobody gets the press (not a slot number). */
+	static constexpr int IgnoredPress = -1;
+	/** RoutePress result: the press joined or cancelled; the menu and the game must not see it. */
+	static constexpr int ConsumedPress = -2;
 
 	static DeviceId DeviceOf(const InputButton& InButton);
 
@@ -51,9 +63,19 @@ public:
 	std::size_t GetPlayerCount() const;
 	DeviceId GetDeviceOfSlot(std::size_t InSlot) const;
 
-	/** Starts listening for another player's device. Slot 0 is bound to the device that pressed last. */
+	/** Starts listening for another player's device. Slot 0 is bound to the main player's device. */
 	void StartJoin();
 	void CancelJoin();
+	/** The co-op button: listens, or cancels when it already listens. */
+	void ToggleJoin();
+	/** "Join during play" setting, on by default. */
+	void SetJoinDuringPlay(bool bInEnabled);
+	bool IsJoinDuringPlay() const;
+	/** The main menu's "PLAYERS: 1 / 2": with 2, OnLevelStart() opens the level already listening. */
+	void SetPlayersAtStart(std::size_t InCount);
+	std::size_t GetPlayersAtStart() const;
+	/** A level starts or restarts: listens when two players were asked for and the mode is Solo. */
+	void OnLevelStart();
 	/** Frees a secondary slot; with none left the mode goes back to Solo. */
 	void Unbind(std::size_t InSlot);
 	/** Back to Solo: every secondary slot is freed. */
@@ -63,13 +85,19 @@ public:
 	void OnDeviceChanged(const DeviceChange& InChange);
 	/**
 	 * The slot of a button press: the main slot outside gameplay and in Solo, the device's slot in Local gameplay.
-	 * -1 means nobody gets the press (a consumed join press, an unbound device in Local, no free slot).
+	 * IgnoredPress: nobody gets it (an unbound device in Local, a secondary player while listening);
+	 * ConsumedPress: it joined, cancelled or opened a slot.
 	 */
 	int RoutePress(const InputButton& InButton, bool bInGameplay);
 
 private:
 	FPersistentString IdentityOf(DeviceId InDevice) const;
-	int RouteJoinPress(DeviceId InDevice);
+	int RouteJoinPress(DeviceId InDevice, const InputButton& InButton);
+	bool TryJoinDuringPlay(DeviceId InDevice, const InputButton& InButton);
+	/** Gives the next free slot to the device; false when none is free. */
+	bool Join(DeviceId InDevice);
+	bool IsMainUsed(DeviceId InDevice) const;
+	DeviceId MainDeviceForJoin() const;
 	void Free(std::size_t InSlot);
 	void Emit(std::size_t InSlot, DeviceId InDevice, SlotEvent InEvent) const;
 
@@ -85,5 +113,10 @@ private:
 	PlayMode Mode = PlayMode::Solo;
 	bool bJoining = false;
 	DeviceId LastDevice = KeyboardWasdDevice;
+	/** The devices the main player has played with, and the one used last (0 until the first gameplay press). */
+	TArray<DeviceId> MainUsed;
+	DeviceId MainDevice = 0;
+	bool bJoinDuringPlay = true;
+	std::size_t PlayersAtStart = 1;
 };
 } // namespace game::model
