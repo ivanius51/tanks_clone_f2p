@@ -90,5 +90,20 @@ def merge(name):
     print("tables of", name, "copied into Resources")
 
 
+def refresh(name):
+    """Brings the lab's game copy up to the current build (exe, data, engine files) and keeps its own tables, traces and history."""
+    lab = Lab(name)
+    resources = lab.game / "Resources"
+    if resources.exists():
+        shutil.rmtree(resources)
+    shutil.copytree(SOURCE_GAME, lab.game, dirs_exist_ok=True, ignore=shutil.ignore_patterns("bot_2*", "crashes", "active_test.txt"))
+    if lab.compose_preset:
+        tank = lab.game / "Resources/configs/objects/movables/tanks/enemies" / "Basic.json"
+        text = tank.read_text(encoding="utf-8")
+        text = text.replace('"ai": "Wander"', '"ai": "Bot", "bot_preset": "cfg.ai.bot_shield_tank"').replace('"ai": "Hunter"', '"ai": "Bot", "bot_preset": "cfg.ai.bot_shield_tank"')
+        tank.write_text(text, encoding="utf-8")
+    print("game copy of", name, "refreshed from the current build")
+
+
 if __name__ == "__main__":
-    {"create": create, "merge": merge, "create_enemy": create_enemy}[sys.argv[1]](*sys.argv[2:])
+    {"create": create, "merge": merge, "create_enemy": create_enemy, "refresh": refresh}[sys.argv[1]](*sys.argv[2:])

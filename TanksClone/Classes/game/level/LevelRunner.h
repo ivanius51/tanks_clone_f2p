@@ -63,6 +63,7 @@ public:
 
 	/** Makes the bot write its decisions to its log file, as a test run of the scene does. */
 	void SetBotDebug(bool bInOn) { if (Bot) { Bot->SetDebug(bInOn); } }
+	const PlayerBot* GetBot() const { return Bot.Get(); }
 
 	bool IsFinished() const { return Outcome.IsFinished(); }
 	bool WasWon() const { return Outcome.WasWon(); }

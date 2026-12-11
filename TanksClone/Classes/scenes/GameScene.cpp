@@ -94,6 +94,8 @@ namespace
 	constexpr float ResultDelayWin = 15.0f; // time left to pick up the bonuses still on the map
 	constexpr float ResultDelayLose = 1.4f;
 	constexpr float CullMarginTiles = 2.0f;
+	/** Space kept between the players and the edge of the view when the co-op camera zooms out. */
+	constexpr float GroupCameraMarginTiles = 3.0f;
 
 }
 
@@ -425,6 +427,15 @@ void GameScene::FinishInit()
 					const float Speed = InAction == model::InputAction::SelectItem1 ? 0.5f : (InAction == model::InputAction::SelectItem2 ? 1.0f : 2.0f);
 					cocos2d::Director::getInstance()->getScheduler()->setTimeScale(Speed);
 					ShowBanner(Text("REPLAY_SPEED") + (Speed < 1.0f ? " x0.5" : (Speed > 1.0f ? " x2" : " x1")));
+				}
+				else if (InAction == model::InputAction::ToggleSquadHud)
+				{
+					// Bars under the tanks, corner chips, off; the profile keeps the choice, as the settings do.
+					static constexpr const char* Modes[] = { "SQUAD_HUD_BARS", "SQUAD_HUD_CHIPS", "SQUAD_HUD_OFF" };
+					PlayerProfile& Profile = GameContext::Get<ProfileManager>().Get();
+					Profile.SquadHudMode = (Profile.SquadHudMode + 1) % static_cast<int>(std::size(Modes));
+					GameContext::Get<ProfileManager>().Save();
+					ShowBanner(Text("SETTINGS_SQUAD_HUD") + ": " + Text(Modes[Profile.SquadHudMode]));
 				}
 				else if (InAction == model::InputAction::Pause)
 				{
@@ -924,6 +935,21 @@ void GameScene::UpdateCamera(const float InDelta)
 	const float ViewLeft = std::min(Visible.Origin.X, 0.0f);
 	float Scale = bFitMap ? model::MapCamera::ComputeFitScale(MapSize, ViewSize)
 						  : model::MapCamera::ComputeScale(GameContext::Get<ProfileManager>().Get().MapScale, MapSize, ViewSize);
+	// Local co-op: with several player tanks the camera looks between them and zooms out to keep them in view.
+	TArray<model::Vec2f> Group;
+	for (const Vehicle* const Tank : GameContext::GetPlayers())
+	{
+		if (Tank && !Tank->IsDestroying() && Tank->GetVisual())
+		{
+			Group.PushBack(Tank->GetPosition());
+		}
+	}
+	if (Group.Size() > 1)
+	{
+		const model::MapCamera::GroupView Together = model::MapCamera::ComputeGroupView(Group, Scale, model::MapCamera::ComputeScale(0, MapSize, ViewSize), TileSize * GroupCameraMarginTiles, ViewSize);
+		CameraFocus = { Together.Focus.X, Together.Focus.Y };
+		Scale = Together.Scale;
+	}
 	if (Script)
 	{
 		model::ScriptCamera& ScriptView = Script->GetCamera();

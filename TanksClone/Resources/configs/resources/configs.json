@@ -295,6 +295,7 @@
 		"cfg.balance.tank_splitter": "configs/balance/objects/tanks/Splitter.json",
 		"cfg.look.tank_player": "configs/looks/objects/tanks/player.json",
 		"cfg.balance.tank_player": "configs/balance/objects/tanks/player.json",
+		"cfg.balance.tank_ally": "configs/balance/objects/tanks/ally.json",
 		"cfg.look.tank_splitter_small": "configs/looks/objects/tanks/splitter_small.json",
 		"cfg.balance.tank_splitter_small": "configs/balance/objects/tanks/splitter_small.json",
 		"cfg.look.projectile_bullet": "configs/looks/objects/projectiles/bullet.json",

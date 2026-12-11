@@ -4,6 +4,7 @@
 #include <cstdlib>
 #include <filesystem>
 #include <utility>
+#include <tuple>
 #include <vector>
 #include <string>
 
@@ -240,15 +241,16 @@ void AddReplayLevelTests(TestSuite& InSuite)
 		// always by the player's command coming a different frame (or the opposite way) in the scene. The bot's own timers are the same in both; the cause is not found
 		// (a timed event kept inside a frame budget was one: the runner now follows the scene's counts, the timer manager no longer budgets its timed events).
 		// Replay one with TANKS_PARITY_SEED=<seed> TANKS_PARITY_LEVEL=2.
-		// TANKS_PARITY_SEED=<seed> (and TANKS_PARITY_LEVEL=<1-based>) runs just that one.
-		std::vector<std::pair<int, std::uint64_t>> Runs = { { 0, 1001 }, { 1, 1002 }, { 0, 1003 }, { 1, 1004 },
-			{ 1, 970232583332400ull }, { 1, 970581797860900ull }, { 1, 970814875774400ull } };
+		// TANKS_PARITY_SEED=<seed> (and TANKS_PARITY_LEVEL=<1-based>, TANKS_PARITY_ALLY=1 for an ally) runs just that one.
+		// The last two are levels 1 and 2 with the AI ally put in from the start (its bot runs inside its own tank, so both paths must play it alike).
+		std::vector<std::tuple<int, std::uint64_t, bool>> Runs = { { 0, 1001, false }, { 1, 1002, false }, { 0, 1003, false }, { 1, 1004, false },
+			{ 1, 970232583332400ull, false }, { 1, 970581797860900ull, false }, { 1, 970814875774400ull, false }, { 0, 1005, true }, { 1, 1006, true } };
 		if (const char* const Own = std::getenv("TANKS_PARITY_SEED"))
 		{
 			const char* const OwnLevel = std::getenv("TANKS_PARITY_LEVEL");
-			Runs = { { OwnLevel ? std::max(0, std::atoi(OwnLevel) - 1) : 0, std::strtoull(Own, nullptr, 10) } };
+			Runs = { { OwnLevel ? std::max(0, std::atoi(OwnLevel) - 1) : 0, std::strtoull(Own, nullptr, 10), std::getenv("TANKS_PARITY_ALLY") != nullptr && std::string_view(std::getenv("TANKS_PARITY_ALLY")) != "0" } };
 		}
-		for (const auto& [LevelNumber, FixedSeed] : Runs)
+		for (const auto& [LevelNumber, FixedSeed, bWithAlly] : Runs)
 		{
 		const bool bWasHeadless = view::cocos::AreVisualsHeadless();
 		view::cocos::SetHeadlessVisuals(true);
@@ -258,6 +260,7 @@ void AddReplayLevelTests(TestSuite& InSuite)
 		ReplaySession::SetRequest(Record);
 		LevelData Level;
 		InContext.Expect(LevelLoader::Load(LevelLoader::BuiltinId(LevelNumber), Level), "loads");
+		Level.bAlly = bWithAlly;
 		TArray<Snapshot> Real;
 		model::Replay SceneRecording;
 		model::Replay FastRecording;
