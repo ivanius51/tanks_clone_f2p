@@ -15,7 +15,7 @@
 		"splat": { "tilesets": {
 			"city": { "texture": "textures/merge/splat_city.png", "count": 3, "texture_tiles": 4.0, "patch_tiles": 9.0, "sharp": 0.1, "detail": 0.6, "coverage": [0.3, 0.08], "bump": 1.0 },
 			"dirt": { "texture": "textures/merge/splat_dirt.png", "count": 3, "texture_tiles": 4.0, "patch_tiles": 4.5, "sharp": 0.28, "detail": 0.6, "coverage": [0.3, 0.1], "bump": 1.0 },
-			"field": { "texture": "textures/merge/splat_field.png", "count": 3, "texture_tiles": 4.0, "patch_tiles": 4.5, "sharp": 0.28, "detail": 0.5, "coverage": [0.3, 0.02], "bump": 1.0 },
+			"field": { "texture": "textures/merge/splat_field.png", "count": 3, "texture_tiles": 4.0, "patch_tiles": 2.5, "sharp": 0.16, "detail": 0.3, "coverage": [0.3, 0.012], "bump": 0.6 },
 			"desert": { "texture": "textures/merge/splat_desert.png", "count": 3, "texture_tiles": 4.0, "patch_tiles": 4.5, "sharp": 0.28, "detail": 0.5, "coverage": [0.3, 0.05], "bump": 1.0 },
 			"snow": { "texture": "textures/merge/splat_snow.png", "count": 3, "texture_tiles": 4.0, "patch_tiles": 4.5, "sharp": 0.28, "detail": 0.5, "coverage": [0.3, 0.05], "bump": 1.0 }
 		} },
