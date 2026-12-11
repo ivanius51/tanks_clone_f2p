@@ -17,7 +17,7 @@ Dated decisions and findings. Read when working on the named area.
 ## MVVM migration status (compacted 2026-12-11)
 
 Steps 1-7 are DONE (checked in code 2026-12-11): own types (`model::Vec2f/RectF/Color/Random`, converters in `ui/CocosConvert.h`); JSON through `model::IConfigNode` (`ValueMap` remains only in `platform/cocos/LegacyProfile.cpp`); components/AI/entities on model types (no `cocos2d::` in `model/`, `game/`, `core/`, `services/`, `viewmodel/`); `viewmodel/` and `ports/` exist (audio, storage, input, display, frame sink, view factory, ...); `GameContext` owns all managers (no `GetInstance()`).
-`cocos2d::` is confined to `view/cocos`, `platform/cocos`, `scenes/`, `ui/` and `tests/`. Still open (not re-verified): step 8 split into libraries with a window-less `TanksTests`; step 9 console View as proof.
+`cocos2d::` is confined to `view/cocos`, `platform/cocos`, `scenes/`, `ui/` and `tests/`. Steps 8 (split into libraries, window-less `TanksTests`) and 9 (console View as proof) are owned by the Refactoring session and tracked in `ROADMAP.md` "Engine-independent core"; not tracked here.
 
 - 2026-11-21: Keep the plan file C:/Users/Ivan/.claude/plans/after-rework-is-done-structured-hearth.md updated (mark items DONE / DONE(NOT Tested) with status lines) after each finished item; follow its phase order 1 -> 2 -> 4 -> 5.
 - 2026-11-21: Order set by user: Phase 4 (new enemies) -> Phase 5 (difficulty rest + AI rework) -> only then playtest, fixes and art (Phase 3). Coin pack art done (481e8cf).
