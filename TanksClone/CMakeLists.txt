@@ -181,7 +181,13 @@ if(WINDOWS)
 endif()
 
 # Gamepads through SDL (joystick + gamecontroller only, no SDL window): Windows now; Linux and Android use their own SDL build later.
-option(TANKS_SDL_INPUT "Read gamepads through SDL2 instead of XInput" ON)
+# The import library and DLL are not in the repo (third_party/SDL2/lib/x86, see docs/DESIGN_NOTES.md): without them the build keeps XInput.
+if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/third_party/SDL2/lib/x86/SDL2.lib)
+    set(TANKS_SDL_DEFAULT ON)
+else()
+    set(TANKS_SDL_DEFAULT OFF)
+endif()
+option(TANKS_SDL_INPUT "Read gamepads through SDL2 instead of XInput" ${TANKS_SDL_DEFAULT})
 if(WINDOWS AND TANKS_SDL_INPUT)
     set(TANKS_SDL_DIR ${CMAKE_CURRENT_SOURCE_DIR}/third_party/SDL2)
     target_compile_definitions(${APP_NAME} PRIVATE TANKS_SDL_INPUT=1)
