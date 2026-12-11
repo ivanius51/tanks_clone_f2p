@@ -6,6 +6,7 @@ Read at session start. Keep short: one fact per line, update/delete stale items.
 - Working copy: `F:\tanks_clone_f2p-master\TanksClone` (git root: `F:\tanks_clone_f2p-master`).
 - Small local commits per step; push only when asked.
 - Parallel threads: stage only own files by path; never run `git stash`, `reset`, or `checkout`.
+- Before every commit+push: a fresh Haiku/Sonnet reviewer session reviews the change (see `workflow.md`, "Review Before Commit").
 - Audit/review tasks: report findings and ask before reworking.
 - Never bypass permission blocks without explicit confirmation.
 - All docs and rules files MUST be in English.

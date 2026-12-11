@@ -157,6 +157,9 @@ uniform vec4 u_strip2; // strip width in pixels, picture size in pixels, tiles o
 uniform vec4 u_look;   // sharp, detail, bump
 uniform vec3 u_cover;  // share of the map that pictures 2, 3 and 4 take
 uniform vec3 u_seed;   // noise seeds of pictures 2, 3 and 4
+uniform vec4 u_blade; // grass blades: columns and rows per tile, lean, strength
+uniform float u_bladeLength; // share of a blade cell a blade fills
+uniform vec3 u_sun;    // unit direction the shadows fall (tile space), relief strength
 
 float hash(vec2 p, float seed)
 {
@@ -189,6 +192,20 @@ vec3 picture(float index, vec2 tile)
 	vec3 upper = mix(texel(index, p0), texel(index, p0 + vec2(1.0, 0.0)), f.x);
 	vec3 lower = mix(texel(index, p0 + vec2(0.0, 1.0)), texel(index, p0 + vec2(1.0, 1.0)), f.x);
 	return mix(upper, lower, f.y);
+}
+// One grass blade per cell: it tapers to a tip, leans by a random amount that grows towards the tip and rises from the base to the tip.
+float bladeHeight(vec2 tile)
+{
+	vec2 g = vec2(tile.x * u_blade.x, tile.y * u_blade.y);
+	vec2 cell = floor(g);
+	vec2 f = g - cell;
+	float r1 = hash(cell, 3.0);
+	float r2 = hash(cell, 5.0);
+	float along = clamp((1.0 - f.y) / u_bladeLength, 0.0, 1.0);
+	float center = 0.5 + (r1 - 0.5) * 0.45 + (r2 - 0.5) * u_blade.z * along;
+	float halfWidth = mix(0.3, 0.05, along) * (0.7 + 0.6 * r2);
+	float ridge = clamp(1.0 - abs(f.x - center) / halfWidth, 0.0, 1.0);
+	return ridge * (0.3 + 0.7 * along) * step(0.25, r1) * step(1.0 - f.y, u_bladeLength);
 }
 float luma(vec3 c)
 {
@@ -225,10 +242,20 @@ void main()
 	float gain = 1.0;
 	if (u_look.z > 0.0)
 	{
-		// the brightness is the height; a slope facing the sun (up-left on screen) is lit, the far side darkened
-		vec2 step = vec2(1.0, -1.0) / u_map.w;
+		// the brightness is the height; u_sun is the direction shadows fall (tile space, y down).
+		// A slope rising along it faces the sun and is lit, the far side is darkened; a low sun relieves more.
+		vec2 step = u_sun.xy * 7.0 / u_map.w;
 		float lit = ground(tile + step).w - ground(tile - step).w;
-		gain = clamp(1.0 + lit * u_look.z * 2.5, 0.6, 1.5);
+		// grass: thin upright blades, a noise stretched along y and lit from the sun side (only where the ground is green)
+		float grass = clamp((g.g - g.r) * 6.0, 0.0, 1.0);
+		vec2 bladeStep = u_sun.xy * 0.7 / u_blade.xy;
+		float blade = (bladeHeight(tile + bladeStep) - bladeHeight(tile - bladeStep)) * u_blade.w;
+		gain = clamp(1.0 + lit * u_look.z * 3.0 * u_sun.z + blade * grass * u_look.z * u_sun.z, 0.5, 1.7);
+	}
+	if (u_look.w > 0.5)
+	{
+		gl_FragColor = vec4(vec3(clamp((gain - 1.0) * 0.8 + 0.5, 0.0, 1.0)), 1.0);
+		return;
 	}
 	gl_FragColor = vec4(clamp(g.rgb * gain, 0.0, 1.0), 1.0) * v_fragmentColor;
 }
@@ -277,11 +304,18 @@ void main()
 		State->setUniformTexture("u_strip", Strip);
 		State->setUniformVec4("u_map", cocos2d::Vec4(static_cast<float>(InColumns), static_cast<float>(InRows), static_cast<float>(Count), static_cast<float>(PixelsPerTile)));
 		State->setUniformVec4("u_strip2", cocos2d::Vec4(static_cast<float>(Strip->getPixelsWide()), static_cast<float>(Size), InSplat.TextureTiles, InSplat.PatchTiles));
-		State->setUniformVec4("u_look", cocos2d::Vec4(InSplat.Sharp, InSplat.Detail, InSplat.Bump, 0.0f));
+		State->setUniformVec4("u_look", cocos2d::Vec4(InSplat.Sharp, InSplat.Detail, InSplat.Bump, std::getenv("TANKS_SPLAT_BUMP_DEBUG") ? 1.0f : 0.0f));
 		State->setUniformVec3("u_cover", cocos2d::Vec3(InSplat.Coverage[0], InSplat.Coverage[1], InSplat.Coverage[2]));
 		const auto SeedOf = [InSeed](const unsigned InLayer)
 		{ return static_cast<float>((InSeed * 7u + InLayer) % 1009u); };
+		State->setUniformVec4("u_blade", cocos2d::Vec4(InSplat.BladeColumns, InSplat.BladeRows, InSplat.BladeLean, InSplat.BladeStrength));
+		State->setUniformFloat("u_bladeLength", InSplat.BladeLength);
 		State->setUniformVec3("u_seed", cocos2d::Vec3(SeedOf(1), SeedOf(2), SeedOf(3)));
+		// relief follows the current sun: shadows fall along Fall, so slopes rising along it are lit
+		const model::Vec2f Fall = GameContext::Get<DepthLook>().GetSettings().GetScreenShadow(1.0f);
+		const float FallLength = std::sqrt(Fall.X * Fall.X + Fall.Y * Fall.Y);
+		const cocos2d::Vec3 Sun = FallLength > 0.001f ? cocos2d::Vec3(Fall.X / FallLength, -Fall.Y / FallLength, std::clamp(FallLength, 0.4f, 1.6f)) : cocos2d::Vec3(1.0f, -1.0f, 1.0f) * 0.7071f;
+		State->setUniformVec3("u_sun", Sun);
 		cocos2d::Sprite* const Splat = cocos2d::Sprite::createWithTexture(Strip);
 		if (!Splat)
 		{
