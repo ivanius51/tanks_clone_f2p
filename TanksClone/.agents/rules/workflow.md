@@ -11,6 +11,9 @@ Run this single script after changes (never edit `.vcxproj` / `.vcxproj.filters`
 - **Big task sign-off:** `powershell -NoProfile -ExecutionPolicy Bypass -File tools\verify.ps1 -FullCheck -TestMode short` (builds MSVC `Debug`/`Test`/`Release` + `clang_check.py`).
 - **Clean rebuild:** Only after changing `CMakePresets.json` / `CMakeLists.txt`.
 
+## Commits
+- No `Co-Authored-By: Claude ...` trailer and no "Generated with Claude Code" line in commit messages or PR descriptions (also off in `.claude/settings.json`).
+
 ## Before Done
 1. **Self-review:** Check naming/comments (`code-style.md`), no new singletons, MVVM layer boundaries respected, and `/** */` doc comment on every new main class.
 2. **Verify:** Run `tools\verify.ps1` above and confirm `[4/4] Tests ... PASSED`.

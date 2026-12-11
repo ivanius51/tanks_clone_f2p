@@ -24,6 +24,7 @@ public:
 
 	/** Set once, before the first object; it must outlive the factory. */
 	void SetViewFactory(ports::IViewFactory& InViews) { Views = &InViews; }
+	ports::IViewFactory* GetViewFactory() const { return Views; }
 
 	void PlaySpawnFlash(const ports::FViewLayer InLayer, const model::Vec2f& InPosition) const { Views->PlaySpawnFlash(InLayer, InPosition); }
 

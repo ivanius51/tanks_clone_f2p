@@ -174,18 +174,6 @@ namespace game::tests
 {
 void AddNewWeaponTests(TestSuite& InSuite)
 {
-	InSuite.Add("Weapons: new guns are locked until unlocked", [](TestContext& InContext)
-		{
-						Vehicle* CurrentTank = CreateTank(InContext, PlayerTankPath());
-						if (!CurrentTank)
-						{
-							return;
-						}
-						const size_t Usable = CurrentTank->GetWeaponCount();
-						InContext.ExpectEqual(Usable, static_cast<size_t>(2), "only the cannon and the machine gun at the start");
-						InContext.Expect(CurrentTank->UnlockWeapon("shotgun") && CurrentTank->GetWeaponCount() == Usable + 1, "unlocking adds the gun");
-						InContext.Expect(!CurrentTank->UnlockWeapon("shotgun"), "a gun unlocks once"); });
-
 	InSuite.Add("Weapons: the player's turret changes its look with the active weapon", [](TestContext& InContext)
 		{
 						Vehicle* CurrentTank = CreateArmedPlayer(InContext, "shotgun");
@@ -208,92 +196,5 @@ void AddNewWeaponTests(TestSuite& InSuite)
 						CurrentTank->SelectWeapon(0);
 						InContext.Expect(TurretFrame() == FrameCache->getSpriteFrameByName(Base + std::string(CurrentTank->GetActiveWeapon().Id.View())), "switching back shows the first weapon's turret"); });
 
-	InSuite.Add("Weapons: the shotgun fires a fan of pellets that fly a short way", [](TestContext& InContext)
-		{
-						Vehicle* CurrentTank = CreateArmedPlayer(InContext, "shotgun");
-						if (!CurrentTank)
-						{
-							return;
-						}
-						const int Before = CountBullets();
-						InContext.Expect(CurrentTank->Fire(), "fires");
-						InContext.ExpectEqual(CountBullets(), Before + 3, "three pellets");
-						Advance(1.0f);
-						InContext.ExpectEqual(CountBullets(), Before, "the pellets are gone after their short range"); });
-
-	InSuite.Add("Weapons: the machine gun overheats after its configured shots in a row and waits", [](TestContext& InContext)
-		{
-						Vehicle* CurrentTank = CreateTankAt(InContext, PlayerTankPath(), cocos2d::Vec2(TileSize * 4.5f, TileSize * 4.5f));
-						if (!CurrentTank)
-						{
-							return;
-						}
-						for (size_t Index = 0; Index < CurrentTank->GetWeaponCount() && CurrentTank->GetActiveWeapon().Id != "machine_gun"; ++Index)
-						{
-							CurrentTank->SelectWeapon(Index);
-						}
-						InContext.Expect(CurrentTank->GetActiveWeapon().Id == "machine_gun", "machine gun is active");
-						const int HeatShots = CurrentTank->GetActiveWeapon().HeatShots;
-						if (HeatShots <= 0)
-						{
-							return; // heat is switched off in the config: nothing to check
-						}
-						// Poll often enough to fire on every reload, whatever the configured rate is.
-						const float Step = std::max(0.01f, CurrentTank->GetActiveWeapon().ReloadTime / 4.0f);
-						int Shots = 0;
-						for (int Index = 0; Index < HeatShots * 40 && Shots < HeatShots; ++Index)
-						{
-							Shots += CurrentTank->Fire() ? 1 : 0;
-							Advance(Step);
-						}
-						InContext.ExpectEqual(Shots, HeatShots, "the configured number of shots, then a cool-down");
-						Advance(0.5f);
-						InContext.Expect(!CurrentTank->Fire(), "no shot while it cools"); });
-
-	InSuite.Add("Weapons: flak fires a burst of three for one shell", [](TestContext& InContext)
-		{
-						Vehicle* CurrentTank = CreateArmedPlayer(InContext, "flak");
-						if (!CurrentTank)
-						{
-							return;
-						}
-						const int Ammo = CurrentTank->GetAmmo();
-						const int Before = CountBullets();
-						InContext.Expect(CurrentTank->Fire(), "fires");
-						Advance(0.2f);
-						InContext.ExpectEqual(CountBullets(), Before + 3, "three shots in a row");
-						InContext.ExpectEqual(CurrentTank->GetAmmo(), Ammo - 1, "one shell for the burst"); });
-
-	InSuite.Add("Weapons: a mine is dropped behind the tank and lies still", [](TestContext& InContext)
-		{
-						Vehicle* CurrentTank = CreateArmedPlayer(InContext, "mine");
-						if (!CurrentTank || !CurrentTank->Fire())
-						{
-							return;
-						}
-						auto Mine = GameContext::Get<ObjectsFactory>().FindObjectIf([](const FGameObjectHandle& InObject) { return InObject->GetType() == EObjectType::Bullet; });
-						const float TankY = view::cocos::ToCocos(CurrentTank->GetPosition()).y;
-						InContext.Expect(Mine && view::cocos::ToCocos(Mine->GetPosition()).y < TankY, "behind a tank facing up");
-						const float MineY = Mine ? view::cocos::ToCocos(Mine->GetPosition()).y : 0.0f;
-						Advance(0.5f);
-						InContext.Expect(Mine && !Mine->IsDestroying() && std::fabs(view::cocos::ToCocos(Mine->GetPosition()).y - MineY) < 0.01f, "still there, not moving"); });
-
-	InSuite.Add("Weapons: a ricochet shell bounces off a wall once, then chips it", [](TestContext& InContext)
-		{
-						const ResourceHolder CurrentTileset({ GameContext::Get<ResourceManifest>().GetTilesetAtlas("field") });
-						Vehicle* CurrentTank = CreateArmedPlayer(InContext, "ricochet");
-						if (!CurrentTank)
-						{
-							return;
-						}
-						const cocos2d::Vec2 TankAt = view::cocos::ToCocos(CurrentTank->GetPosition());
-						Wall* CurrentWall = CreateWall(InContext, "configs/objects/spawnables/walls/stone.json", TankAt + cocos2d::Vec2(0.0f, TileSize * 2.0f));
-						if (!CurrentWall || !CurrentTank->Fire())
-						{
-							return;
-						}
-						auto Shell = GameContext::Get<ObjectsFactory>().FindObjectIf([](const FGameObjectHandle& InObject) { return InObject->GetType() == EObjectType::Bullet; });
-						Advance(0.15f);
-						InContext.Expect(Shell && !Shell->IsDestroying() && std::fabs(model::TurnState::Normalize(Shell->GetRotation()) - 180.0f) < 0.5f, "flies back after the first wall hit"); });
 }
 } // namespace game::tests

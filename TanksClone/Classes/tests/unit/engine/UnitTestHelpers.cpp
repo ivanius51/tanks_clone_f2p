@@ -80,23 +80,6 @@ Wall* CreateWall(TestContext& InContext, const std::string& InConfig, const coco
 	return CurrentWall.Get();
 }
 
-// Rect of a box in a wall's cells: column/row 0 is the wall's bottom-left cell.
-model::RectF CellsRect(const Wall& InWall, const float InLeft, const float InBottom, const float InRight, const float InTop)
-{
-	const model::RectF Box = InWall.GetCollisionRect();
-	const float Cell = Box.Size.X / InWall.GetMask().GetCellsPerSide();
-	return model::RectF(Box.GetMinX() + InLeft * Cell, Box.GetMinY() + InBottom * Cell, (InRight - InLeft) * Cell, (InTop - InBottom) * Cell);
-}
-
-float OverlapArea(const Vehicle& InFirst, const Vehicle& InSecond)
-{
-	const model::RectF A = InFirst.GetCollisionRect();
-	const model::RectF B = InSecond.GetCollisionRect();
-	const float CurrentWidth = std::min(A.GetMaxX(), B.GetMaxX()) - std::max(A.GetMinX(), B.GetMinX());
-	const float CurrentHeight = std::min(A.GetMaxY(), B.GetMaxY()) - std::max(A.GetMinY(), B.GetMinY());
-	return CurrentWidth > 0.0f && CurrentHeight > 0.0f ? CurrentWidth * CurrentHeight : 0.0f;
-}
-
 void CheckChippedWallCells(TestContext& InContext)
 {
 	const ResourceHolder CurrentTileset({ GameContext::Get<ResourceManifest>().GetTilesetAtlas("field") });
@@ -156,14 +139,6 @@ void Advance(const float InSeconds)
 		Scheduler->update(FrameTime);
 	}
 	Scheduler->setTimeScale(SavedScale);
-}
-
-int CountBullets()
-{
-	int Count = 0;
-	GameContext::Get<ObjectsFactory>().ForEachObject<Bullet>([&Count](Bullet&)
-		{ ++Count; });
-	return Count;
 }
 
 bool HasFrame(const std::string& InFrame)

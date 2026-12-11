@@ -32,11 +32,17 @@ public:
 	 * Records the run (call before Start): the seed, every frame's length and the player's commands, as the scene does, so the
 	 * file plays back in the real game. InSeed 0 takes the time as the seed. A test-run recording: the level is not stored, the player gives it again.
 	 */
-	void StartRecording(std::uint64_t InSeed = 0);
+	void StartRecording(std::uint64_t InSeed = 0, const std::filesystem::path& InFolder = std::filesystem::path());
+	/** Ends a recording that was not finished by the level (the window was closed); it is saved like one that was. */
+	void StopRecording();
+	/** Where the finished recording went; empty until it was saved (or without a folder). */
+	std::filesystem::path GetRecordingPath() const { return Replay ? Replay->GetSavedPath() : std::filesystem::path(); }
 	/** The recording so far, or null when the run is not recorded. */
 	const model::Replay* GetRecording() const { return Replay ? &Replay->GetRecording() : nullptr; }
 
 	/** Builds the whole level and starts it; false when the level does not build. */
+	/** InLevelIndex is the built-in level the recording names (-1: none), so the game can list it. */
+	void SetLevelIndex(const int InIndex) { LevelIndex = InIndex; }
 	bool Start(const LevelData& InLevel, const std::string& InTileset, ports::FViewLayer InWorld, bool bInWithBot);
 
 	/** One frame: objects, bot, waves and script, loot. Does nothing once the level has ended. */
@@ -84,6 +90,10 @@ private:
 	TUniquePtr<LevelBuilder> Builder;
 	TUniquePtr<PlayerBot> Bot;
 	TUniquePtr<ReplaySession> Replay;
+	bool bRecordWanted = false;
+	std::uint64_t RecordSeed = 0;
+	std::filesystem::path RecordFolder;
+	int LevelIndex = -1;
 	ports::FViewLayer World;
 	Vehicle* Player = nullptr;
 	float Elapsed = 0.0f;
