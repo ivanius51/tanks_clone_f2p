@@ -158,6 +158,24 @@ bool PlayerSlotMap::IsSuspended(const std::size_t InSlot) const
 	return InSlot < MaxPlayerSlots && Slots[InSlot].bTaken && Slots[InSlot].bSuspended;
 }
 
+bool PlayerSlotMap::IsTaken(const std::size_t InSlot) const
+{
+	return InSlot < MaxPlayerSlots && Slots[InSlot].bTaken;
+}
+
+DeviceId PlayerSlotMap::BoundDeviceOf(const std::size_t InSlot) const
+{
+	return IsTaken(InSlot) ? Slots[InSlot].Device : 0;
+}
+
+void PlayerSlotMap::ReleaseSlot(const std::size_t InSlot)
+{
+	if (InSlot < MaxPlayerSlots)
+	{
+		Slots[InSlot] = Slot();
+	}
+}
+
 int PlayerSlotMap::Claim(const DeviceId InDevice, const FPersistentString& InIdentity)
 {
 	const int Existing = SlotOf(InDevice);

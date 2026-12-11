@@ -42,7 +42,7 @@ std::size_t InputRouter::GetPlayerCount() const
 	std::size_t Count = 0;
 	for (std::size_t Slot = 0; Slot < MaxPlayerSlots; ++Slot)
 	{
-		Count += Slots.DeviceOf(Slot) != 0 ? 1 : 0;
+		Count += Slots.IsTaken(Slot) ? 1 : 0;
 	}
 	return Mode == PlayMode::Solo ? 1 : Count;
 }
@@ -54,7 +54,12 @@ DeviceId InputRouter::GetDeviceOfSlot(const std::size_t InSlot) const
 
 void InputRouter::StartJoin()
 {
-	if (Slots.DeviceOf(0) == 0)
+	if (Slots.IsSuspended(0))
+	{
+		// The main pad was lost: the device that is playing now takes the main slot.
+		Slots.ReleaseSlot(0);
+	}
+	if (!Slots.IsTaken(0))
 	{
 		Slots.Claim(LastDevice, IdentityOf(LastDevice));
 	}
@@ -66,18 +71,23 @@ void InputRouter::CancelJoin()
 	bJoining = false;
 }
 
+void InputRouter::Emit(const std::size_t InSlot, const DeviceId InDevice, const SlotEvent InEvent) const
+{
+	if (Sink)
+	{
+		Sink(SlotChange{ InSlot, InDevice, InEvent });
+	}
+}
+
 void InputRouter::Free(const std::size_t InSlot)
 {
-	const DeviceId Device = Slots.DeviceOf(InSlot);
-	if (Device == 0)
+	if (!Slots.IsTaken(InSlot))
 	{
 		return;
 	}
-	Slots.Release(Device);
-	if (Sink)
-	{
-		Sink(SlotChange{ InSlot, Device, false });
-	}
+	const DeviceId Device = Slots.BoundDeviceOf(InSlot);
+	Slots.ReleaseSlot(InSlot);
+	Emit(InSlot, Device, SlotEvent::Left);
 }
 
 void InputRouter::Unbind(const std::size_t InSlot)
@@ -90,7 +100,7 @@ void InputRouter::Unbind(const std::size_t InSlot)
 	bool bAnySecondary = false;
 	for (std::size_t Slot = 1; Slot < MaxPlayerSlots; ++Slot)
 	{
-		bAnySecondary = bAnySecondary || Slots.DeviceOf(Slot) != 0;
+		bAnySecondary = bAnySecondary || Slots.IsTaken(Slot);
 	}
 	if (!bAnySecondary)
 	{
@@ -105,7 +115,7 @@ void InputRouter::SetSolo()
 	{
 		Free(Slot);
 	}
-	Slots.Release(Slots.DeviceOf(0));
+	Slots.ReleaseSlot(0);
 	Mode = PlayMode::Solo;
 }
 
@@ -125,10 +135,23 @@ void InputRouter::OnDeviceChanged(const DeviceChange& InChange)
 {
 	if (InChange.bConnected)
 	{
+		for (KnownDevice& Entry : Known)
+		{
+			if (Entry.Id == InChange.Id)
+			{
+				Entry.Identity = InChange.Identity;
+				return;
+			}
+		}
 		Known.PushBack({ InChange.Id, InChange.Identity });
 		return;
 	}
+	const int LostSlot = Slots.SlotOf(InChange.Id);
 	Slots.Suspend(InChange.Id);
+	if (LostSlot >= 0)
+	{
+		Emit(static_cast<std::size_t>(LostSlot), InChange.Id, SlotEvent::Suspended);
+	}
 	for (std::size_t Index = 0; Index < Known.Size(); ++Index)
 	{
 		if (Known[Index].Id == InChange.Id)
@@ -158,10 +181,7 @@ int InputRouter::RouteJoinPress(const DeviceId InDevice)
 	if (Slot > 0)
 	{
 		Mode = PlayMode::Local;
-		if (Sink)
-		{
-			Sink(SlotChange{ static_cast<std::size_t>(Slot), InDevice, true });
-		}
+		Emit(static_cast<std::size_t>(Slot), InDevice, SlotEvent::Joined);
 	}
 	return -1;
 }
@@ -179,6 +199,15 @@ int InputRouter::RoutePress(const InputButton& InButton, const bool bInGameplay)
 		return 0;
 	}
 	const int Existing = Slots.SlotOf(Device);
-	return Existing >= 0 ? Existing : Slots.TryResume(Device, IdentityOf(Device));
+	if (Existing >= 0)
+	{
+		return Existing;
+	}
+	const int Resumed = Slots.TryResume(Device, IdentityOf(Device));
+	if (Resumed >= 0)
+	{
+		Emit(static_cast<std::size_t>(Resumed), Device, SlotEvent::Resumed);
+	}
+	return Resumed;
 }
 } // namespace game::model

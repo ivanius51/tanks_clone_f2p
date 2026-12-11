@@ -8,12 +8,23 @@
 
 namespace game::model
 {
-/** A device took a player slot (bJoined) or lost it. Slot 0 is the main player and never changes. */
+/** What happened to a player slot. Slot 0 is the main player and is never Joined or Left. */
+enum class SlotEvent
+{
+	Joined,
+	/** Unbound for good: the game removes that player's tank (or hands it to the AI). */
+	Left,
+	/** The device was lost (a pad unplugged): the tank waits, its held actions are released. */
+	Suspended,
+	/** The same device came back and took the slot again. */
+	Resumed
+};
+
 struct SlotChange
 {
 	std::size_t Slot = 0;
 	DeviceId Device = 0;
-	bool bJoined = false;
+	SlotEvent Event = SlotEvent::Joined;
 };
 
 /**
@@ -60,6 +71,7 @@ private:
 	FPersistentString IdentityOf(DeviceId InDevice) const;
 	int RouteJoinPress(DeviceId InDevice);
 	void Free(std::size_t InSlot);
+	void Emit(std::size_t InSlot, DeviceId InDevice, SlotEvent InEvent) const;
 
 	struct KnownDevice
 	{

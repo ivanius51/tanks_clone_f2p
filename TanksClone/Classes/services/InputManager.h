@@ -65,6 +65,8 @@ private:
 	/** One stack per player slot: each holds its own pressed buttons, all share the pushed contexts. */
 	TArray<TUniquePtr<model::InputContextStack>> Stacks;
 	model::InputRouter Router;
+	/** The slot that took each pressed button, so its release goes to the same stack. */
+	TMap<model::InputButton, std::size_t> PressSlots;
 	SlotHandler OnSlot;
 	TMap<ListenerId, ActionHandler> Listeners;
 	ListenerId NextListenerId = 1;

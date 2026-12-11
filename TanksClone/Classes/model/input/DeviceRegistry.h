@@ -121,6 +121,11 @@ public:
 	int TryResume(DeviceId InDevice, const FPersistentString& InIdentity);
 	DeviceId DeviceOf(std::size_t InSlot) const;
 	bool IsSuspended(std::size_t InSlot) const;
+	/** Taken by a device, also while it is suspended (a lost pad). */
+	bool IsTaken(std::size_t InSlot) const;
+	/** The device of a taken slot, also while it is suspended; 0 for a free slot. */
+	DeviceId BoundDeviceOf(std::size_t InSlot) const;
+	void ReleaseSlot(std::size_t InSlot);
 	/** The pad went away: its slot waits for it. */
 	void Suspend(DeviceId InDevice);
 	/** Gives the slot up for good. */

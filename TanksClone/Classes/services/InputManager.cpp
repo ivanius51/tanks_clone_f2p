@@ -41,7 +41,7 @@ InputManager::InputManager()
 	}
 	Router.SetSlotSink([this](const model::SlotChange& InChange)
 		{
-		if (!InChange.bJoined && InChange.Slot < Stacks.Size())
+		if ((InChange.Event == model::SlotEvent::Left || InChange.Event == model::SlotEvent::Suspended) && InChange.Slot < Stacks.Size())
 		{
 			Stacks[InChange.Slot]->ReleaseAll();
 		}
@@ -75,10 +75,12 @@ void InputManager::OnButton(const model::ButtonEvent& InEvent)
 	}
 	if (!InEvent.bPressed)
 	{
-		// The slot may have changed since the press: every stack ignores a release it does not hold.
-		for (const TUniquePtr<model::InputContextStack>& Stack : Stacks)
+		// The release goes to the slot that took the press, so another device's release never drops this one's held button.
+		const std::size_t* const Slot = PressSlots.Find(InEvent.Button);
+		if (Slot)
 		{
-			Stack->OnButton(Bound, false);
+			Stacks[*Slot]->OnButton(Bound, false);
+			PressSlots.Remove(InEvent.Button);
 		}
 		return;
 	}
@@ -91,6 +93,7 @@ void InputManager::OnButton(const model::ButtonEvent& InEvent)
 		{
 			if (Action == model::InputAction::Pause)
 			{
+				PressSlots.InsertOrAssign(InEvent.Button, std::size_t(0));
 				Stacks[0]->OnButton(Bound, true);
 				return;
 			}
@@ -98,6 +101,7 @@ void InputManager::OnButton(const model::ButtonEvent& InEvent)
 	}
 	if (Slot >= 0)
 	{
+		PressSlots.InsertOrAssign(InEvent.Button, static_cast<std::size_t>(Slot));
 		Stacks[static_cast<std::size_t>(Slot)]->OnButton(Bound, true);
 	}
 }
