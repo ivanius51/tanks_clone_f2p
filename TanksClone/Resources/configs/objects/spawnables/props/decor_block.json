@@ -1,0 +1,10 @@
+{
+	"object_type": "Wall",
+	"node_type": "Sprite",
+	"tileset_frame": false,
+	"collision_width_tiles": 0.375, "collision_height_tiles": 0.375,
+	"layer": "walls",
+	"destroyable": false,
+	"cells": 1,
+	"cell_health": 1
+}

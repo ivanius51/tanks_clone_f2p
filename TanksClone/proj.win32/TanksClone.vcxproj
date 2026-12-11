@@ -538,6 +538,7 @@
     <ClInclude Include="..\Classes\game\level\EnemySpawner.h" />
     <ClInclude Include="..\Classes\game\level\LevelBuilder.h" />
     <ClInclude Include="..\Classes\game\level\LevelDataLoader.h" />
+    <ClInclude Include="..\Classes\game\level\LevelDecor.h" />
     <ClInclude Include="..\Classes\game\level\LevelLoader.h" />
     <ClInclude Include="..\Classes\game\level\LevelRunner.h" />
     <ClInclude Include="..\Classes\game\level\LevelSimulation.h" />
@@ -625,7 +626,6 @@
     <ClInclude Include="..\Classes\model\input\InputBindings.h" />
     <ClInclude Include="..\Classes\model\input\InputContextStack.h" />
     <ClInclude Include="..\Classes\model\input\InputTypes.h" />
-    <ClInclude Include="..\Classes\model\player\PlayerSlots.h" />
     <ClInclude Include="..\Classes\model\physics\CellGrid.h" />
     <ClInclude Include="..\Classes\model\physics\Collision.h" />
     <ClInclude Include="..\Classes\model\physics\CornerSlide.h" />
@@ -638,6 +638,7 @@
     <ClInclude Include="..\Classes\model\physics\PhysicsObject.h" />
     <ClInclude Include="..\Classes\model\physics\PhysicsTypes.h" />
     <ClInclude Include="..\Classes\model\physics\PhysicsWorld.h" />
+    <ClInclude Include="..\Classes\model\player\PlayerSlots.h" />
     <ClInclude Include="..\Classes\model\progression\AchievementBook.h" />
     <ClInclude Include="..\Classes\model\progression\CampaignList.h" />
     <ClInclude Include="..\Classes\model\progression\DifficultyBook.h" />
@@ -656,7 +657,6 @@
     <ClInclude Include="..\Classes\model\render\Gradient.h" />
     <ClInclude Include="..\Classes\model\render\GraphicsQuality.h" />
     <ClInclude Include="..\Classes\model\render\HullMotion.h" />
-    <ClInclude Include="..\Classes\model\render\TankColors.h" />
     <ClInclude Include="..\Classes\model\render\MapCamera.h" />
     <ClInclude Include="..\Classes\model\render\MapViewport.h" />
     <ClInclude Include="..\Classes\model\render\MusicDirector.h" />
@@ -671,6 +671,7 @@
     <ClInclude Include="..\Classes\model\render\ShadowCast.h" />
     <ClInclude Include="..\Classes\model\render\ShadowShape.h" />
     <ClInclude Include="..\Classes\model\render\Shockwaves.h" />
+    <ClInclude Include="..\Classes\model\render\TankColors.h" />
     <ClInclude Include="..\Classes\model\render\TextSize.h" />
     <ClInclude Include="..\Classes\model\render\ViewCamera.h" />
     <ClInclude Include="..\Classes\model\render\VisibilityMap.h" />
@@ -919,6 +920,7 @@
     <ClCompile Include="..\Classes\game\level\EnemySpawner.cpp" />
     <ClCompile Include="..\Classes\game\level\LevelBuilder.cpp" />
     <ClCompile Include="..\Classes\game\level\LevelDataLoader.cpp" />
+    <ClCompile Include="..\Classes\game\level\LevelDecor.cpp" />
     <ClCompile Include="..\Classes\game\level\LevelLoader.cpp" />
     <ClCompile Include="..\Classes\game\level\LevelRunner.cpp" />
     <ClCompile Include="..\Classes\game\level\LevelSimulation.cpp" />

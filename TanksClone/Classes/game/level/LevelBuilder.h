@@ -43,6 +43,8 @@ public:
 	const TMap<char, TArray<model::Vec2f>>& GetEnemySpawns() const { return EnemySpawns; }
 
 private:
+	/** Unbreakable blocks under the big decor objects (rocks, bushes), so tanks and bullets cannot pass through their feet. */
+	void PlaceDecorBlockers();
 	GameObjectState* SpawnWall(const model::ResourceId& InConfig, const model::Vec2f& InPosition);
 
 	const LevelData& Level;
@@ -50,6 +52,7 @@ private:
 	ports::FViewLayer World;
 	BattleDirector& Director;
 	int BuildIndex = 0;
+	bool bDecorBlocked = false;
 	model::Vec2f PlayerSpawn;
 	TMap<char, TArray<model::Vec2f>> EnemySpawns;
 };

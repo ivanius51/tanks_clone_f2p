@@ -97,6 +97,7 @@ namespace configs
 	inline constexpr model::ResourceId TankWreck{ "cfg.tank_wreck" };
 	inline constexpr model::ResourceId LevelMine{ "cfg.level_mine" };
 	inline constexpr model::ResourceId LevelWreck{ "cfg.level_wreck" };
+	inline constexpr model::ResourceId DecorBlock{ "cfg.decor_block" };
 	inline constexpr model::ResourceId Music{ "cfg.music" };
 	inline constexpr model::ResourceId LevelLegend{ "cfg.level_legend" };
 	inline constexpr model::ResourceId Campaign{ "cfg.campaign" };
