@@ -4,7 +4,7 @@
 	"shadow_caster": "wreck",
 	"texture_path": "fuel_barrel",
 	"collision_width_tiles": 0.25, "collision_height_tiles": 0.25,
-	"layer": "walls",
+	"layer": "pickups",
 	"destroyable": true,
 	"cells": 1,
 	"look": "cfg.look.tank_wreck",

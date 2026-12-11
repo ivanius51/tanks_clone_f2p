@@ -7,16 +7,18 @@
 #include "model/physics/PhysicsWorld.h"
 #include "model/render/RenderLayer.h"
 #include "model/physics/GridBody.h"
+#include "model/base/MathTypes.h"
+#include "tests/framework/TestFramework.h"
 
 namespace game
 {
 namespace tests
 {
 
-void AddCollisionTests(TestSuite& InSuite)
-{
-	InSuite.Add("Collision: a vehicle box is squared to its short side and a quarter turn swaps the sides", [](TestContext& InContext)
+	void AddCollisionTests(TestSuite& InSuite)
 	{
+		InSuite.Add("Collision: a vehicle box is squared to its short side and a quarter turn swaps the sides", [](TestContext& InContext)
+			{
 		const model::RectF Plain = model::collision::MakeBodyRect({ 10.0f, 10.0f }, { 20.0f, 40.0f }, { 1.0f, 1.0f }, 0.0f, false);
 		InContext.ExpectNear(Plain.Size.X, 20.0f, 0.001f, "plain width");
 		InContext.ExpectNear(Plain.Size.Y, 40.0f, 0.001f, "plain height");
@@ -24,33 +26,30 @@ void AddCollisionTests(TestSuite& InSuite)
 		InContext.ExpectNear(Turned.Size.X, 40.0f, 0.001f, "turned width");
 		const model::RectF Vehicle = model::collision::MakeBodyRect({ 10.0f, 10.0f }, { 20.0f, 40.0f }, { 1.0f, 1.0f }, 0.0f, true);
 		InContext.ExpectNear(Vehicle.Size.X, 20.0f, 0.001f, "vehicle width is the hull width, the shorter side");
-		InContext.ExpectNear(Vehicle.GetCenter().X, 10.0f, 0.001f, "the center stays put");
-	});
+		InContext.ExpectNear(Vehicle.GetCenter().X, 10.0f, 0.001f, "the center stays put"); });
 
-	InSuite.Add("Collision: a circle misses the corner of a box its square would hit", [](TestContext& InContext)
-	{
+		InSuite.Add("Collision: a circle misses the corner of a box its square would hit", [](TestContext& InContext)
+			{
 		const model::RectF Box(0.0f, 0.0f, 10.0f, 10.0f);
 		InContext.Expect(model::collision::CircleIntersectsRect({ 5.0f, 5.0f }, 1.0f, Box), "inside");
 		InContext.Expect(model::collision::CircleIntersectsRect({ 12.0f, 5.0f }, 3.0f, Box), "reaching the side");
 		InContext.Expect(!model::collision::CircleIntersectsRect({ 12.0f, 5.0f }, 2.0f, Box), "touching the side is not a hit");
 		// The square around this circle would overlap the box by 0.5 on both axes; the circle itself is 1.41 away from the corner.
 		InContext.Expect(!model::collision::CircleIntersectsRect({ 11.5f, 11.5f }, 2.0f, Box), "the corner is cut");
-		InContext.Expect(model::collision::CircleIntersectsRect({ 10.5f, 10.5f }, 2.0f, Box), "close to the corner it hits");
-	});
+		InContext.Expect(model::collision::CircleIntersectsRect({ 10.5f, 10.5f }, 2.0f, Box), "close to the corner it hits"); });
 
-	InSuite.Add("Collision: a circle touches only the cells that stand", [](TestContext& InContext)
-	{
+		InSuite.Add("Collision: a circle touches only the cells that stand", [](TestContext& InContext)
+			{
 		// A full 4x4 grid: a circle inside it hits, one outside does not, one grazing the outer corner is cut by its roundness.
 		model::CellGrid Grid(4, 1);
 		InContext.Expect(Grid.OverlapsCircle(2.0f, 2.0f, 0.5f), "inside a standing cell");
 		InContext.Expect(!Grid.OverlapsCircle(-5.0f, 2.0f, 1.0f), "far outside");
 		InContext.Expect(Grid.OverlapsCircle(-0.5f, 2.0f, 1.0f), "reaching the side");
 		InContext.Expect(!Grid.OverlapsCircle(-1.0f, -1.0f, 1.2f), "the corner is cut: 1.41 away");
-		InContext.Expect(Grid.OverlapsCircle(-0.8f, -0.8f, 1.2f), "close to the corner it hits");
-	});
+		InContext.Expect(Grid.OverlapsCircle(-0.8f, -0.8f, 1.2f), "close to the corner it hits"); });
 
-	InSuite.Add("Corner slide: the nearest shift sideways that frees the way, a step at a time", [](TestContext& InContext)
-	{
+		InSuite.Add("Corner slide: the nearest shift sideways that frees the way, a step at a time", [](TestContext& InContext)
+			{
 		// A wall ahead of x = 10 except a gap at y 3..5; a body at y = 2 going right needs 1..3 up to get in.
 		const auto CanMove = [](const model::Vec2f& InPosition)
 		{ return InPosition.X < 10.0f || (InPosition.Y >= 3.0f && InPosition.Y <= 5.0f); };
@@ -59,29 +58,26 @@ void AddCollisionTests(TestSuite& InSuite)
 		InContext.ExpectNear(Out.X, 9.5f, 0.001f, "it only moves sideways");
 		InContext.ExpectNear(Out.Y, 3.0f, 0.001f, "a step (1) towards the gap");
 		InContext.Expect(!model::collision::FindCornerSlide({ 9.5f, 0.0f }, { 1.0f, 0.0f }, 1.0f, 2.0f, 1.0f, CanMove, Out), "the gap is farther than the assist");
-		InContext.Expect(!model::collision::FindCornerSlide({ 9.5f, 2.0f }, { 1.0f, 0.0f }, 1.0f, 0.0f, 1.0f, CanMove, Out), "no assist, no slide");
-	});
+		InContext.Expect(!model::collision::FindCornerSlide({ 9.5f, 2.0f }, { 1.0f, 0.0f }, 1.0f, 0.0f, 1.0f, CanMove, Out), "no assist, no slide"); });
 
-	InSuite.Add("Collision: overlap area and bounds", [](TestContext& InContext)
-	{
+		InSuite.Add("Collision: overlap area and bounds", [](TestContext& InContext)
+			{
 		const model::RectF First(0.0f, 0.0f, 10.0f, 10.0f);
 		InContext.ExpectNear(model::collision::OverlapArea(First, model::RectF(5.0f, 5.0f, 10.0f, 10.0f)), 25.0f, 0.001f, "quarter overlap");
 		InContext.ExpectNear(model::collision::OverlapArea(First, model::RectF(10.0f, 0.0f, 5.0f, 5.0f)), 0.0f, 0.001f, "touching sides do not overlap");
 		InContext.Expect(model::collision::IsInside(First, model::RectF(1.0f, 1.0f, 8.0f, 8.0f)), "inside");
-		InContext.Expect(!model::collision::IsInside(First, model::RectF(5.0f, 5.0f, 8.0f, 8.0f)), "sticking out");
-	});
+		InContext.Expect(!model::collision::IsInside(First, model::RectF(5.0f, 5.0f, 8.0f, 8.0f)), "sticking out"); });
 
-	InSuite.Add("Collision: a sweep stops at the box", [](TestContext& InContext)
-	{
+		InSuite.Add("Collision: a sweep stops at the box", [](TestContext& InContext)
+			{
 		const model::RectF Box(10.0f, 0.0f, 10.0f, 10.0f);
 		float Fraction = 0.0f;
 		InContext.Expect(model::collision::SweepBox(Box, { 0.0f, 5.0f }, { 20.0f, 5.0f }, { 1.0f, 1.0f }, Fraction), "the sweep hits");
 		InContext.ExpectNear(Fraction, 0.45f, 0.001f, "it enters at x = 9");
-		InContext.Expect(!model::collision::SweepBox(Box, { 0.0f, 50.0f }, { 20.0f, 50.0f }, { 1.0f, 1.0f }, Fraction), "a parallel sweep apart misses");
-	});
+		InContext.Expect(!model::collision::SweepBox(Box, { 0.0f, 50.0f }, { 20.0f, 50.0f }, { 1.0f, 1.0f }, Fraction), "a parallel sweep apart misses"); });
 
-	InSuite.Add("RenderLayers: the default order runs back to front and keys find their layer", [](TestContext& InContext)
-	{
+		InSuite.Add("RenderLayers: the default order runs back to front and keys find their layer", [](TestContext& InContext)
+			{
 		const model::RenderLayers Layers;
 		for (int Index = 1; Index < model::RenderLayerCount; ++Index)
 		{
@@ -92,11 +88,10 @@ void AddCollisionTests(TestSuite& InSuite)
 		InContext.Expect(!model::FindRenderLayer("nonsense", Found), "an unknown key is refused");
 			InContext.Expect(model::FindRenderLayer("canopy", Found) && Found == model::RenderLayer::Canopy, "the canopy key");
 			InContext.Expect(Layers.GetOrder(model::RenderLayer::Canopy) > Layers.GetOrder(model::RenderLayer::Tanks) && Layers.GetOrder(model::RenderLayer::Canopy) < Layers.GetOrder(model::RenderLayer::Effects), "the canopy covers tanks and bullets but not effects");
-		InContext.Expect(Layers.GetOrder(model::RenderLayer::Debris) < Layers.GetOrder(model::RenderLayer::Tanks) && Layers.GetOrder(model::RenderLayer::Walls) < Layers.GetOrder(model::RenderLayer::Debris), "debris lies above walls and under tanks");
-	});
+		InContext.Expect(Layers.GetOrder(model::RenderLayer::Debris) < Layers.GetOrder(model::RenderLayer::Tanks) && Layers.GetOrder(model::RenderLayer::Walls) < Layers.GetOrder(model::RenderLayer::Debris), "debris lies above walls and under tanks"); });
 
-	InSuite.Add("Physics world: a reported contact and a filtered sweep", [](TestContext& InContext)
-	{
+		InSuite.Add("Physics world: a reported contact and a filtered sweep", [](TestContext& InContext)
+			{
 		model::PhysicsWorld World;
 		model::BodyDef Definition;
 		Definition.Type = model::BodyType::Kinematic;
@@ -124,11 +119,10 @@ void AddCollisionTests(TestSuite& InSuite)
 		World.ReportContact(Contact);
 		Counter Sink;
 		World.DrainEvents(Sink);
-		InContext.ExpectEqual(Sink.Contacts, 1, "a reported contact is delivered");
-	});
+		InContext.ExpectEqual(Sink.Contacts, 1, "a reported contact is delivered"); });
 
-	InSuite.Add("Physics world: a sweep from the shooter meets a touching wall at its surface", [](TestContext& InContext)
-	{
+		InSuite.Add("Physics world: a sweep from the shooter meets a touching wall at its surface", [](TestContext& InContext)
+			{
 		model::PhysicsWorld World;
 		model::BodyDef Definition;
 		Definition.Type = model::BodyType::Static;
@@ -142,11 +136,10 @@ void AddCollisionTests(TestSuite& InSuite)
 		const model::Vec2f Half(3.0f, 3.0f);
 		const bool bFromShooter = World.SweepFiltered(model::Vec2f(70.0f, 32.0f), model::Vec2f(102.0f, 32.0f), Half, [](model::BodyId) { return true; }, Hit);
 		InContext.Expect(bFromShooter, "the wall is hit");
-		InContext.ExpectNear(Hit.Location.X, 97.0f, 0.1f, "the shell stops with its front edge on the wall surface");
-	});
+		InContext.ExpectNear(Hit.Location.X, 97.0f, 0.1f, "the shell stops with its front edge on the wall surface"); });
 
-	InSuite.Add("Physics world: a stepped projectile respects groups, the ignore point, disabling and slot reuse", [](TestContext& InContext)
-	{
+		InSuite.Add("Physics world: a stepped projectile respects groups, the ignore point, disabling and slot reuse", [](TestContext& InContext)
+			{
 		model::PhysicsWorld World;
 		model::BodyDef Wall;
 		Wall.Type = model::BodyType::Static;
@@ -185,11 +178,10 @@ void AddCollisionTests(TestSuite& InSuite)
 
 		World.DestroyBody(Target);
 		const model::BodyId Reused = World.CreateBody(Wall);
-		InContext.Expect(Reused == Target, "a destroyed slot is reused");
-	});
+		InContext.Expect(Reused == Target, "a destroyed slot is reused"); });
 
-	InSuite.Add("Physics world: a sliding body keeps moving along a wall and a plain one stops", [](TestContext& InContext)
-	{
+		InSuite.Add("Physics world: a sliding body keeps moving along a wall and a plain one stops", [](TestContext& InContext)
+			{
 		model::PhysicsWorld World;
 		model::BodyDef Wall;
 		Wall.Type = model::BodyType::Static;
@@ -215,11 +207,10 @@ void AddCollisionTests(TestSuite& InSuite)
 		InContext.ExpectNear(World.GetPosition(Plain).X, 95.0f, 0.1f, "a plain body stops at the wall");
 		InContext.ExpectNear(World.GetPosition(Plain).Y, 15.0f, 0.1f, "a plain body is stopped on both axes");
 		InContext.ExpectNear(World.GetPosition(Slider).X, 95.0f, 0.1f, "a sliding body stays at the wall");
-		InContext.ExpectNear(World.GetPosition(Slider).Y, 50.0f, 0.1f, "a sliding body carries on along the wall");
-	});
+		InContext.ExpectNear(World.GetPosition(Slider).Y, 50.0f, 0.1f, "a sliding body carries on along the wall"); });
 
-	InSuite.Add("Physics world: overlap events begin and end as bodies touch and part", [](TestContext& InContext)
-	{
+		InSuite.Add("Physics world: overlap events begin and end as bodies touch and part", [](TestContext& InContext)
+			{
 		struct Sink final : model::IPhysicsEventSink
 		{
 			int Begins = 0;
@@ -263,11 +254,10 @@ void AddCollisionTests(TestSuite& InSuite)
 		World.SetPosition(Id, model::Vec2f(0.0f, 0.0f));
 		World.Step(0.1f);
 		World.DrainEvents(Events);
-		InContext.ExpectEqual(Events.Ends, 1, "one end when they part");
-	});
+		InContext.ExpectEqual(Events.Ends, 1, "one end when they part"); });
 
-	InSuite.Add("Physics world: sweep-all and radius queries list the accepted bodies", [](TestContext& InContext)
-	{
+		InSuite.Add("Physics world: sweep-all and radius queries list the accepted bodies", [](TestContext& InContext)
+			{
 		model::PhysicsWorld World;
 		model::BodyDef Definition;
 		Definition.Type = model::BodyType::Kinematic;
@@ -286,11 +276,10 @@ void AddCollisionTests(TestSuite& InSuite)
 		InContext.Expect(Found.Size() == 1 && Found[0] == B, "the filter narrows the list");
 		Found.Clear();
 		World.QueryRadius(model::Vec2f(105.0f, 5.0f), 20.0f, [](model::BodyId) { return true; }, Found);
-		InContext.Expect(Found.Size() == 1 && Found[0] == A, "only the body inside the blast radius is listed");
-	});
+		InContext.Expect(Found.Size() == 1 && Found[0] == A, "only the body inside the blast radius is listed"); });
 
-	InSuite.Add("Physics events: a chip reports the broken cells and heading, the queue replays in order", [](TestContext& InContext)
-	{
+		InSuite.Add("Physics events: a chip reports the broken cells and heading, the queue replays in order", [](TestContext& InContext)
+			{
 		model::GridBody Body(4, 1);
 		const model::RectF Box(0.0f, 0.0f, 64.0f, 64.0f);
 		model::GridCarveResult Result;
@@ -313,11 +302,10 @@ void AddCollisionTests(TestSuite& InSuite)
 		Recorder Sink;
 		Queue.Drain(Sink);
 		InContext.Expect(Sink.ContactAt == 0 && Sink.CarveAt == 1, "events come back in the order they were queued");
-		InContext.Expect(Queue.IsEmpty(), "the queue is empty after a drain");
-	});
+		InContext.Expect(Queue.IsEmpty(), "the queue is empty after a drain"); });
 
-	InSuite.Add("PhysicsWorld: a dynamic body stops at a static wall and reports a hit with a normal", [](TestContext& InContext)
-	{
+		InSuite.Add("PhysicsWorld: a dynamic body stops at a static wall and reports a hit with a normal", [](TestContext& InContext)
+			{
 		model::PhysicsWorld World;
 		model::BodyDef Wall;
 		Wall.Type = model::BodyType::Static;
@@ -351,11 +339,10 @@ void AddCollisionTests(TestSuite& InSuite)
 		InContext.ExpectEqual(Sink.Hits, 1, "one hit event");
 		InContext.ExpectEqual(static_cast<int>(Sink.Last.OtherTag), 7, "the wall tag comes back");
 		InContext.ExpectNear(Sink.Last.Hit.Normal.X, -1.0f, 0.001f, "the wall's surface faces back");
-		InContext.ExpectNear(Sink.Last.Hit.ImpactPoint.X, 100.0f, 0.01f, "the impact is on the wall face");
-	});
+		InContext.ExpectNear(Sink.Last.Hit.ImpactPoint.X, 100.0f, 0.01f, "the impact is on the wall face"); });
 
-	InSuite.Add("PhysicsWorld: collision responses decide what blocks, and a carved grid lets a body through", [](TestContext& InContext)
-	{
+		InSuite.Add("PhysicsWorld: collision responses decide what blocks, and a carved grid lets a body through", [](TestContext& InContext)
+			{
 		model::PhysicsWorld World;
 		model::BodyDef Wall;
 		Wall.BodyShape.Kind = model::ShapeKind::Grid;
@@ -378,11 +365,10 @@ void AddCollisionTests(TestSuite& InSuite)
 
 		const model::GridCarveResult Carved = World.Carve(WallId, model::RectF(100.0f, 0.0f, 16.0f, 64.0f), model::HitSide::Left, 16, 1);
 		InContext.Expect(Carved.Removed > 0, "the carve removed cells");
-		InContext.Expect(!World.SweepSingle({ 0.0f, 30.0f }, { 200.0f, 30.0f }, Dot, Solid, Hit), "a fully carved wall no longer blocks");
-	});
+		InContext.Expect(!World.SweepSingle({ 0.0f, 30.0f }, { 200.0f, 30.0f }, Dot, Solid, Hit), "a fully carved wall no longer blocks"); });
 
-	InSuite.Add("GridBody: blocks only where cells stand and chips from the hit side", [](TestContext& InContext)
-	{
+		InSuite.Add("GridBody: blocks only where cells stand and chips from the hit side", [](TestContext& InContext)
+			{
 		model::GridBody Body(4, 1);
 		const model::RectF Box(0.0f, 0.0f, 64.0f, 64.0f);
 		InContext.Expect(Body.Blocks(Box, model::RectF(60.0f, 30.0f, 8.0f, 8.0f)), "a full wall blocks at its edge");
@@ -390,9 +376,8 @@ void AddCollisionTests(TestSuite& InSuite)
 		InContext.Expect(Removed > 0, "a hit from the right chips cells");
 		InContext.Expect(!Body.Blocks(Box, model::RectF(60.0f, 30.0f, 8.0f, 8.0f)), "the chipped edge no longer blocks");
 		InContext.Expect(Body.Blocks(Box, model::RectF(2.0f, 30.0f, 8.0f, 8.0f)), "the far side still blocks");
-		InContext.Expect(Body.Chip(Box, model::RectF(200.0f, 0.0f, 10.0f, 10.0f), model::HitSide::Right, 1, 1) == 0, "a hit away from the box chips nothing");
-	});
-}
+		InContext.Expect(Body.Chip(Box, model::RectF(200.0f, 0.0f, 10.0f, 10.0f), model::HitSide::Right, 1, 1) == 0, "a hit away from the box chips nothing"); });
+	}
 
 } // namespace tests
 } // namespace game

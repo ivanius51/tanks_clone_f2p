@@ -7,6 +7,7 @@
 #include "core/ResourceIds.h"
 #include "services/ResourceManager.h"
 #include "templates/TContainers.h"
+#include "ports/IAudioOutput.h"
 
 namespace game
 {
@@ -19,7 +20,8 @@ namespace
 	}
 }
 
-AudioManager::AudioManager() : Output(&GameContext::Get().GetAudioOutput())
+AudioManager::AudioManager()
+	: Output(&GameContext::Get().GetAudioOutput())
 {
 }
 

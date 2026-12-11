@@ -1,10 +1,13 @@
 #pragma once
 
-
 #include "model/base/ResourceId.h"
-#include "ports/IAudioOutput.h"
 #include "services/ResourceManager.h"
 #include "templates/TContainers.h"
+
+namespace game::ports
+{
+class IAudioOutput;
+}
 
 namespace game
 {

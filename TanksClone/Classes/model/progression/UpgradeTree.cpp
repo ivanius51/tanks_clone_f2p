@@ -2,6 +2,7 @@
 #include "templates/TContainers.h"
 
 #include <cmath>
+#include "model/base/ConfigNode.h"
 
 namespace game::model
 {
@@ -16,7 +17,7 @@ bool UpgradeTree::ReadBranch(const IConfigNode& InNode, UpgradeBranch& OutBranch
 	OutBranch.Id = FPersistentString{ IdText };
 	OutBranch.bFromParent = InNode.GetValueOr("from_parent", false);
 	return InNode.TryRead("origin", OutBranch.Origin) && InNode.TryRead("anchor", OutBranch.Anchor)
-		&& InNode.TryRead("step", OutBranch.Step);
+		   && InNode.TryRead("step", OutBranch.Step);
 }
 
 bool UpgradeTree::PatchBranchPoint(std::string& InOutText, const std::string_view InBranch, const std::string_view InKey, const Vec2f& InValue)

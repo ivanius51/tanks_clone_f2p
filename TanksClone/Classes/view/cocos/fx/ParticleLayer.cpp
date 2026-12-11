@@ -10,6 +10,7 @@
 #include "services/ResourceManager.h"
 #include "ui/CocosConvert.h"
 #include "ui/RenderOrder.h"
+#include "model/base/Random.h"
 
 namespace game::view::cocos
 {

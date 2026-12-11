@@ -19,6 +19,10 @@
 #include "game/ResourceManifest.h"
 #include "ui/Widgets.h"
 #include "templates/TContainers.h"
+#include "game/level/LevelLoader.h"
+#include "model/base/ResourceId.h"
+#include "model/editor/LevelLegend.h"
+#include "model/base/MathTypes.h"
 
 namespace game::view::cocos
 {

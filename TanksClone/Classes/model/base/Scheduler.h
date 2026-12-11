@@ -5,10 +5,14 @@
 #include <cstdint>
 #include <memory_resource>
 
-#include "model/base/SimulationClock.h"
 #include "templates/TContainers.h"
 #include "templates/TFunction.h"
 #include "templates/TTemplateHelper.h"
+
+namespace game::model
+{
+class SimulationClock;
+}
 
 namespace game::model
 {

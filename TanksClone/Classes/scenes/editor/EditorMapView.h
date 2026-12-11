@@ -4,14 +4,20 @@
 
 #include "cocos2d.h"
 
-#include "model/editor/EditorDocument.h"
-#include "model/editor/EditorLayout.h"
-#include "model/editor/EditorPalette.h"
-#include "model/editor/EditorTools.h"
 #include "model/render/MapViewport.h"
 #include "services/ResourceHolder.h"
 #include "templates/TContainers.h"
 #include "templates/TFunction.h"
+
+namespace game::model
+{
+class EditorDocument;
+class EditorPalette;
+class EditorToolController;
+struct EditorCell;
+struct EditorLayoutResult;
+struct EditorPaletteEntry;
+}
 
 namespace game::view::cocos
 {

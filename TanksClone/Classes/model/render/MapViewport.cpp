@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include "model/editor/EditorDocument.h"
 
 namespace game::model
 {

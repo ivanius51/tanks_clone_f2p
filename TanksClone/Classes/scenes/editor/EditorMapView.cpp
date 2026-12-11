@@ -10,6 +10,11 @@
 #include "services/LevelLegendManager.h"
 #include "ui/WidgetFactory.h"
 #include "ui/Widgets.h"
+#include "game/level/LevelLoader.h"
+#include "model/editor/EditorDocument.h"
+#include "model/editor/EditorLayout.h"
+#include "model/editor/EditorPalette.h"
+#include "model/editor/EditorTools.h"
 
 namespace game::view::cocos
 {
@@ -61,7 +66,10 @@ namespace
 
 EditorMapView::EditorMapView(const model::EditorDocument& InDocument, const model::EditorPalette& InPalette, const model::EditorToolController& InTools,
 	const model::EditorLayoutResult& InLayout)
-	: Document(InDocument), Palette(InPalette), Tools(InTools), Layout(InLayout)
+	: Document(InDocument)
+	, Palette(InPalette)
+	, Tools(InTools)
+	, Layout(InLayout)
 {
 	const ResourceManifest Manifest;
 	Tileset = Manifest.GetTilesetName("");

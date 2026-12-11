@@ -2,10 +2,14 @@
 
 #include <string>
 
-#include "model/base/ConfigNode.h"
 #include "model/editor/EditorLayout.h"
 #include "model/base/MathTypes.h"
 #include "templates/TContainers.h"
+
+namespace game::model
+{
+class IConfigNode;
+}
 
 namespace game::viewmodel
 {

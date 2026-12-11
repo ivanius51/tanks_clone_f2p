@@ -4,43 +4,44 @@
 
 #include "model/tilemerge/TileMergeBaker.h"
 #include "model/tilemerge/TileMergeField.h"
+#include "tests/framework/TestFramework.h"
 
 namespace game
 {
 namespace tests
 {
 
-namespace
-{
-	constexpr float Sample = 0.02f;
-
-	// Width in cells of the shape along a horizontal line through the middle of the row.
-	float MeasureWidth(const model::TileMergeField& InField, const model::TileMergeSettings& InSettings, const float InY)
+	namespace
 	{
-		int Inside = 0;
-		const int Steps = static_cast<int>(static_cast<float>(InField.GetColumns()) / Sample);
-		for (int Step = 0; Step < Steps; ++Step)
+		constexpr float Sample = 0.02f;
+
+		// Width in cells of the shape along a horizontal line through the middle of the row.
+		float MeasureWidth(const model::TileMergeField& InField, const model::TileMergeSettings& InSettings, const float InY)
 		{
-			if (InField.Sample(static_cast<float>(Step) * Sample, InY, 0.0f, 0.0f, InSettings).bInside)
+			int Inside = 0;
+			const int Steps = static_cast<int>(static_cast<float>(InField.GetColumns()) / Sample);
+			for (int Step = 0; Step < Steps; ++Step)
 			{
-				++Inside;
+				if (InField.Sample(static_cast<float>(Step) * Sample, InY, 0.0f, 0.0f, InSettings).bInside)
+				{
+					++Inside;
+				}
 			}
+			return static_cast<float>(Inside) * Sample;
 		}
-		return static_cast<float>(Inside) * Sample;
+
+		model::TileMergeField MakeField(const int InColumns, const int InRows)
+		{
+			model::TileMergeField Field;
+			Field.Resize(InColumns, InRows);
+			return Field;
+		}
 	}
 
-	model::TileMergeField MakeField(const int InColumns, const int InRows)
+	void AddTileMergeTests(TestSuite& InSuite)
 	{
-		model::TileMergeField Field;
-		Field.Resize(InColumns, InRows);
-		return Field;
-	}
-}
-
-void AddTileMergeTests(TestSuite& InSuite)
-{
-	InSuite.Add("GraphicsQuality: the benchmark picks the highest level that fits the budget", [](TestContext& InContext)
-	{
+		InSuite.Add("GraphicsQuality: the benchmark picks the highest level that fits the budget", [](TestContext& InContext)
+			{
 		model::GraphicsMeasure Slow;
 		Slow.CpuRegionMs32 = 40.0f;
 		InContext.Expect(model::PickGraphicsQuality(Slow, 10.0f) == model::GraphicsQuality::Low, "a slow CPU without a GPU gets the old walls");
@@ -56,21 +57,19 @@ void AddTileMergeTests(TestSuite& InSuite)
 		Gpu.GpuFrameMs = 2.0f;
 		InContext.Expect(model::PickGraphicsQuality(Gpu, 10.0f) == model::GraphicsQuality::Ultra, "a fast GPU shader gets Ultra");
 		Gpu.GpuFrameMs = 30.0f;
-		InContext.Expect(model::PickGraphicsQuality(Gpu, 10.0f) == model::GraphicsQuality::High, "a slow GPU frame stays at High");
-	});
+		InContext.Expect(model::PickGraphicsQuality(Gpu, 10.0f) == model::GraphicsQuality::High, "a slow GPU frame stays at High"); });
 
-	InSuite.Add("TileMerge: an isolated tile is about the configured share of its cell", [](TestContext& InContext)
-	{
+		InSuite.Add("TileMerge: an isolated tile is about the configured share of its cell", [](TestContext& InContext)
+			{
 		model::TileMergeSettings Settings;
 		Settings.SetSize(0.8f);
 		model::TileMergeField Field = MakeField(5, 5);
 		Field.SetCellInstant(2, 2, model::MergeMaterial::Water);
 		const float Width = MeasureWidth(Field, Settings, 2.5f);
-		InContext.ExpectNear(Width, 0.8f, 0.1f, "the width in the middle row is the size setting");
-	});
+		InContext.ExpectNear(Width, 0.8f, 0.1f, "the width in the middle row is the size setting"); });
 
-	InSuite.Add("TileMerge: neighbours of one type merge, a flat edge stays straight", [](TestContext& InContext)
-	{
+		InSuite.Add("TileMerge: neighbours of one type merge, a flat edge stays straight", [](TestContext& InContext)
+			{
 		model::TileMergeSettings Settings;
 		Settings.SetSize(0.8f);
 		model::TileMergeField Field = MakeField(6, 5);
@@ -84,11 +83,10 @@ void AddTileMergeTests(TestSuite& InSuite)
 		const float Middle = Field.Sample(2.0f, 2.1f, 0.0f, 0.0f, Settings).bInside ? 1.0f : 0.0f;
 		const float Next = Field.Sample(3.0f, 2.1f, 0.0f, 0.0f, Settings).bInside ? 1.0f : 0.0f;
 		bFlatTop = Middle == Next;
-		InContext.Expect(bFlatTop, "the top edge is at the same height over every cell of the bar");
-	});
+		InContext.Expect(bFlatTop, "the top edge is at the same height over every cell of the bar"); });
 
-	InSuite.Add("TileMerge: a square-cornered material keeps outer corners squarer than a round one", [](TestContext& InContext)
-	{
+		InSuite.Add("TileMerge: a square-cornered material keeps outer corners squarer than a round one", [](TestContext& InContext)
+			{
 		model::TileMergeSettings Settings;
 		Settings.SetSize(0.8f);
 		model::TileMergeField Field = MakeField(3, 3);
@@ -97,11 +95,10 @@ void AddTileMergeTests(TestSuite& InSuite)
 		Field.SetCellInstant(1, 1, model::MergeMaterial::Water);
 		const bool bWaterCorner = Field.Sample(1.12f, 1.12f, 0.0f, 0.0f, Settings).bInside;
 		InContext.Expect(bBrickCorner, "a brick corner point near the cell corner is filled");
-		InContext.Expect(!bWaterCorner, "the same point of a water tile is cut off by the rounding");
-	});
+		InContext.Expect(!bWaterCorner, "the same point of a water tile is cut off by the rounding"); });
 
-	InSuite.Add("TileMerge: two touching types share one border without a gap", [](TestContext& InContext)
-	{
+		InSuite.Add("TileMerge: two touching types share one border without a gap", [](TestContext& InContext)
+			{
 		model::TileMergeSettings Settings;
 		model::TileMergeField Field = MakeField(4, 3);
 		Field.SetCellInstant(1, 1, model::MergeMaterial::Brick);
@@ -109,11 +106,10 @@ void AddTileMergeTests(TestSuite& InSuite)
 		const model::MergeSample Left = Field.Sample(1.9f, 1.5f, 0.0f, 0.0f, Settings);
 		const model::MergeSample Right = Field.Sample(2.1f, 1.5f, 0.0f, 0.0f, Settings);
 		InContext.Expect(Left.bInside && Right.bInside, "both sides of the border are filled");
-		InContext.Expect(Left.Material == model::MergeMaterial::Brick && Right.Material == model::MergeMaterial::Stone, "each side keeps its own material");
-	});
+		InContext.Expect(Left.Material == model::MergeMaterial::Brick && Right.Material == model::MergeMaterial::Stone, "each side keeps its own material"); });
 
-	InSuite.Add("TileMerge: a removed cell fades out over the fade time and lists the cells that moved", [](TestContext& InContext)
-	{
+		InSuite.Add("TileMerge: a removed cell fades out over the fade time and lists the cells that moved", [](TestContext& InContext)
+			{
 		model::TileMergeSettings Settings;
 		model::TileMergeField Field = MakeField(3, 3);
 		Field.SetCellInstant(1, 1, model::MergeMaterial::Brick);
@@ -127,11 +123,10 @@ void AddTileMergeTests(TestSuite& InSuite)
 			++Guard;
 		}
 		InContext.Expect(Guard < 100, "it settles");
-		InContext.Expect(!Field.Sample(1.5f, 1.5f, 0.0f, 0.0f, Settings).bInside, "nothing is left of the tile");
-	});
+		InContext.Expect(!Field.Sample(1.5f, 1.5f, 0.0f, 0.0f, Settings).bInside, "nothing is left of the tile"); });
 
-	InSuite.Add("TileMerge baker: pixels repeat for a seed, chunks join seamlessly, empty cells stay transparent", [](TestContext& InContext)
-	{
+		InSuite.Add("TileMerge baker: pixels repeat for a seed, chunks join seamlessly, empty cells stay transparent", [](TestContext& InContext)
+			{
 		model::TileMergeSettings Settings;
 		model::TileMergeField Field = MakeField(4, 2);
 		Field.SetCellInstant(0, 0, model::MergeMaterial::Brick);
@@ -162,11 +157,10 @@ void AddTileMergeTests(TestSuite& InSuite)
 		const size_t Empty = (static_cast<size_t>(24) * static_cast<size_t>(Whole.GetWidth()) + 56) * 4;
 		InContext.ExpectEqual(static_cast<int>(First[Empty + 3]), 0, "a cell with no tile is transparent");
 		const size_t Solid = (static_cast<size_t>(8) * static_cast<size_t>(Whole.GetWidth()) + 8) * 4;
-		InContext.ExpectEqual(static_cast<int>(First[Solid + 3]), 255, "the middle of a tile is opaque");
-	});
+		InContext.ExpectEqual(static_cast<int>(First[Solid + 3]), 255, "the middle of a tile is opaque"); });
 
-	InSuite.Add("TileMerge baker: the overlay covers a fifth to two fifths of a tile at the default amount", [](TestContext& InContext)
-	{
+		InSuite.Add("TileMerge baker: the overlay covers a fifth to two fifths of a tile at the default amount", [](TestContext& InContext)
+			{
 		model::TileMergeSettings Settings;
 		model::TileMergeSettings Plain;
 		Plain.SetOverlayAmount(0.0f);
@@ -195,11 +189,10 @@ void AddTileMergeTests(TestSuite& InSuite)
 			Changed += With[Index] != Without[Index] ? 1 : 0;
 		}
 		const float Share = static_cast<float>(Changed) / static_cast<float>(Opaque);
-		InContext.Expect(Share >= 0.2f && Share <= 0.4f, "the speckled share of the surface is 20-40%");
-	});
+		InContext.Expect(Share >= 0.2f && Share <= 0.4f, "the speckled share of the surface is 20-40%"); });
 
-	InSuite.Add("TileMerge: settings are clamped to their valid range", [](TestContext& InContext)
-	{
+		InSuite.Add("TileMerge: settings are clamped to their valid range", [](TestContext& InContext)
+			{
 		model::TileMergeSettings Settings;
 		Settings.SetSize(5.0f);
 		InContext.ExpectNear(Settings.GetSize(), 1.0f, 0.0001f, "size tops out at the full cell");
@@ -209,9 +202,8 @@ void AddTileMergeTests(TestSuite& InSuite)
 		InContext.ExpectNear(Settings.GetOverlayAmount(), 0.6f, 0.0001f, "overlay has a ceiling");
 		Settings.SetSizeRange(1.2f, 0.7f);
 		const float Resolved = Settings.ResolveSize(7u);
-		InContext.Expect(Resolved >= 0.7f - 0.0001f && Resolved <= 1.0f + 0.0001f, "size range is ordered and clamped");
-	});
-}
+		InContext.Expect(Resolved >= 0.7f - 0.0001f && Resolved <= 1.0f + 0.0001f, "size range is ordered and clamped"); });
+	}
 
 } // namespace tests
 } // namespace game

@@ -1,10 +1,14 @@
 #pragma once
 
-#include "model/base/Random.h"
 #include "core/ObjectEnums.h"
 #include "game/objects/GameObjectFwd.h"
 #include "model/physics/GridPath.h"
 #include "templates/TContainers.h"
+
+namespace game::model
+{
+class Random;
+}
 
 namespace game
 {

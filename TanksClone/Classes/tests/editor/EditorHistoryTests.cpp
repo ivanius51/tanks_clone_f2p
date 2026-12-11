@@ -1,38 +1,38 @@
 #include "tests/editor/EditorHistoryTests.h"
 
 
-
 #include "model/editor/EditorHistory.h"
 #include "model/editor/EditorTools.h"
 #include "templates/TUniquePtr.h"
+#include "tests/framework/TestFramework.h"
 
 namespace game
 {
 namespace tests
 {
 
-namespace
-{
-	model::EditorDocument MakeDocument()
+	namespace
 	{
-		return model::EditorDocument({ "....", "....", "...." }, "P");
-	}
-
-	std::string Join(const model::EditorDocument& InDocument)
-	{
-		std::string Result;
-		for (const std::string& Row : InDocument.GetRows())
+		model::EditorDocument MakeDocument()
 		{
-			Result += Row + "/";
+			return model::EditorDocument({ "....", "....", "...." }, "P");
 		}
-		return Result;
-	}
-}
 
-void AddEditorHistoryTests(TestSuite& InSuite)
-{
-	InSuite.Add("EditorHistory: add, remove, undo and redo restore the map", [](TestContext& InContext)
+		std::string Join(const model::EditorDocument& InDocument)
+		{
+			std::string Result;
+			for (const std::string& Row : InDocument.GetRows())
+			{
+				Result += Row + "/";
+			}
+			return Result;
+		}
+	}
+
+	void AddEditorHistoryTests(TestSuite& InSuite)
 	{
+		InSuite.Add("EditorHistory: add, remove, undo and redo restore the map", [](TestContext& InContext)
+			{
 		model::EditorDocument Document = MakeDocument();
 		model::EditorHistory History;
 		History.Execute(Document, MakeUnique<model::AddTileCommand>(model::EditorCell{ 0, 1 }, '#'));
@@ -46,11 +46,10 @@ void AddEditorHistoryTests(TestSuite& InSuite)
 		InContext.Expect(!History.Undo(Document) && !History.CanUndo(), "nothing left to undo");
 		InContext.Expect(History.Redo(Document) && History.Redo(Document) && History.Redo(Document), "redo three");
 		InContext.ExpectEqual(Join(Document), std::string("..../..../..../"), "redo gives the same result");
-		InContext.Expect(!History.Redo(Document), "nothing left to redo");
-	});
+		InContext.Expect(!History.Redo(Document), "nothing left to redo"); });
 
-	InSuite.Add("EditorHistory: a new command clears redo, jump goes to any step", [](TestContext& InContext)
-	{
+		InSuite.Add("EditorHistory: a new command clears redo, jump goes to any step", [](TestContext& InContext)
+			{
 		model::EditorDocument Document = MakeDocument();
 		model::EditorHistory History;
 		for (int Column = 0; Column < 4; ++Column)
@@ -65,11 +64,10 @@ void AddEditorHistoryTests(TestSuite& InSuite)
 		History.JumpTo(Document, 2);
 		History.Execute(Document, MakeUnique<model::AddTileCommand>(model::EditorCell{ 2, 0 }, 'W'));
 		InContext.Expect(!History.CanRedo() && History.GetSize() == 3 && History.GetStep() == 3, "new command drops the redo part");
-		InContext.ExpectEqual(Join(Document), std::string("..../##../W.../"), "state after the new command");
-	});
+		InContext.ExpectEqual(Join(Document), std::string("..../##../W.../"), "state after the new command"); });
 
-	InSuite.Add("EditorHistory: move is one undo step and keeps what it covered", [](TestContext& InContext)
-	{
+		InSuite.Add("EditorHistory: move is one undo step and keeps what it covered", [](TestContext& InContext)
+			{
 		model::EditorDocument Document = MakeDocument();
 		model::EditorHistory History;
 		History.Execute(Document, MakeUnique<model::AddTileCommand>(model::EditorCell{ 0, 0 }, 'E'));
@@ -83,11 +81,10 @@ void AddEditorHistoryTests(TestSuite& InSuite)
 		InContext.ExpectEqual(Join(Document), std::string("..../..../...E/"), "redo moves again");
 		History.Execute(Document, MakeUnique<model::MoveTileCommand>(model::EditorCell{ 2, 3 }, model::EditorCell{ 2, 3 }));
 		History.Undo(Document);
-		InContext.ExpectEqual(Join(Document), std::string("..../..../...E/"), "moving onto itself changes nothing");
-	});
+		InContext.ExpectEqual(Join(Document), std::string("..../..../...E/"), "moving onto itself changes nothing"); });
 
-	InSuite.Add("EditorHistory: a unique tile leaves its old cell and comes back on undo", [](TestContext& InContext)
-	{
+		InSuite.Add("EditorHistory: a unique tile leaves its old cell and comes back on undo", [](TestContext& InContext)
+			{
 		model::EditorDocument Document = MakeDocument();
 		model::EditorHistory History;
 		History.Execute(Document, MakeUnique<model::AddTileCommand>(model::EditorCell{ 2, 0 }, 'P'));
@@ -98,11 +95,10 @@ void AddEditorHistoryTests(TestSuite& InSuite)
 		History.Redo(Document);
 		InContext.ExpectEqual(Join(Document), std::string("...P/..../..../"), "and moves again");
 		History.Execute(Document, MakeUnique<model::AddTileCommand>(model::EditorCell{ 9, 9 }, '#'));
-		InContext.ExpectEqual(Join(Document), std::string("...P/..../..../"), "outside the map changes nothing");
-	});
+		InContext.ExpectEqual(Join(Document), std::string("...P/..../..../"), "outside the map changes nothing"); });
 
-	InSuite.Add("EditorHistory: resizing grows or cuts from the anchor, and undo brings the cut tiles back", [](TestContext& InContext)
-	{
+		InSuite.Add("EditorHistory: resizing grows or cuts from the anchor, and undo brings the cut tiles back", [](TestContext& InContext)
+			{
 		model::EditorDocument Document({ "P.#", "...", "..#" }, "P");
 		model::EditorHistory History;
 		History.Execute(Document, MakeUnique<model::ResizeMapCommand>(4, 5, model::ResizeAnchor::TopLeft));
@@ -117,11 +113,10 @@ void AddEditorHistoryTests(TestSuite& InSuite)
 		InContext.Expect(Document.GetRowCount() == 4 && Document.GetTile({ 0, 2 }) == '#', "undo restores the first grown map");
 		History.Undo(Document);
 		InContext.Expect(Document.GetRowCount() == 3 && Document.GetColumnCount() == 3 && Document.GetTile({ 2, 2 }) == '#', "and the original");
-		InContext.ExpectEqual(History.GetCommand(0).GetDetail(), std::string("5x4"), "detail shows columns x rows");
-	});
+		InContext.ExpectEqual(History.GetCommand(0).GetDetail(), std::string("5x4"), "detail shows columns x rows"); });
 
-	InSuite.Add("EditorHistory: floor paint undoes and redoes, and an empty floor is dropped", [](TestContext& InContext)
-	{
+		InSuite.Add("EditorHistory: floor paint undoes and redoes, and an empty floor is dropped", [](TestContext& InContext)
+			{
 		model::EditorDocument Document = MakeDocument();
 		model::EditorHistory History;
 		History.Execute(Document, MakeUnique<model::SetFloorCommand>(model::EditorCell{ 1, 2 }, 'w'));
@@ -134,11 +129,10 @@ void AddEditorHistoryTests(TestSuite& InSuite)
 		InContext.Expect(Document.GetFloor().IsEmpty(), "undo of the first paint leaves no floor");
 		History.Redo(Document);
 		InContext.Expect(Document.GetFloorTile({ 1, 2 }) == 'w', "redo paints again");
-		InContext.ExpectEqual(std::string(model::GetHistoryTextKey(History.GetCommand(0).GetKind())), std::string("EDITOR_HISTORY_FLOOR"), "has its own history text");
-	});
+		InContext.ExpectEqual(std::string(model::GetHistoryTextKey(History.GetCommand(0).GetKind())), std::string("EDITOR_HISTORY_FLOOR"), "has its own history text"); });
 
-	InSuite.Add("EditorHistory: points place, move, remove and undo; a resize keeps floor and points", [](TestContext& InContext)
-	{
+		InSuite.Add("EditorHistory: points place, move, remove and undo; a resize keeps floor and points", [](TestContext& InContext)
+			{
 		model::EditorDocument Document = MakeDocument();
 		model::EditorHistory History;
 		History.Execute(Document, MakeUnique<model::SetPointCommand>(model::EditorCell{ 0, 1 }, "spawn_a"));
@@ -154,11 +148,10 @@ void AddEditorHistoryTests(TestSuite& InSuite)
 		InContext.Expect(Document.GetLayers().FindPoint("spawn_a") == nullptr && Document.GetFloorTile({ 0, 0 }) == 'f' && Document.GetFloor()[0].size() == 3, "the cut drops the point outside and the floor follows the size");
 		History.Undo(Document);
 		InContext.Expect(Document.GetLayers().FindPoint("spawn_a") != nullptr && Document.GetFloor()[0].size() == 4, "undo of the resize restores both");
-		InContext.ExpectEqual(std::string(model::GetHistoryTextKey(History.GetCommand(0).GetKind())), std::string("EDITOR_HISTORY_POINT"), "has its own history text");
-	});
+		InContext.ExpectEqual(std::string(model::GetHistoryTextKey(History.GetCommand(0).GetKind())), std::string("EDITOR_HISTORY_POINT"), "has its own history text"); });
 
-	InSuite.Add("EditorHistory: properties and script snapshots undo as one entry each", [](TestContext& InContext)
-	{
+		InSuite.Add("EditorHistory: properties and script snapshots undo as one entry each", [](TestContext& InContext)
+			{
 		model::EditorDocument Document = MakeDocument();
 		model::EditorHistory History;
 		History.Execute(Document, MakeUnique<model::SetPropertyCommand>("name", "Dunes"));
@@ -173,9 +166,8 @@ void AddEditorHistoryTests(TestSuite& InSuite)
 		History.Undo(Document);
 		InContext.ExpectEqual(Document.GetProperty("name"), std::string("Dunes"), "property restored");
 		InContext.Expect(History.GetCommand(0).GetKind() == model::EditorCommandKind::Property && History.GetCommand(2).GetKind() == model::EditorCommandKind::Script, "kinds for the history list");
-		InContext.ExpectEqual(History.GetCommand(0).GetDetail(), std::string("name"), "detail names the property");
-	});
-}
+		InContext.ExpectEqual(History.GetCommand(0).GetDetail(), std::string("name"), "detail names the property"); });
+	}
 
 } // namespace tests
 } // namespace game

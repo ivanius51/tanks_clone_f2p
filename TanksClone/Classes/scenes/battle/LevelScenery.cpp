@@ -6,6 +6,7 @@
 #include "core/GameConstants.h"
 #include "core/GameContext.h"
 #include "core/ResourceIds.h"
+#include "game/level/LevelDecor.h"
 #include "view/cocos/fx/HeightShadowLayer.h"
 #include "model/base/ConfigNode.h"
 #include "model/render/DecorMood.h"
@@ -25,6 +26,10 @@
 #include "ui/RenderOrder.h"
 #include "ui/TileMergeView.h"
 #include "view/cocos/HeadlessVisuals.h"
+#include "model/base/ResourceId.h"
+#include "game/level/LevelLoader.h"
+#include "model/editor/LevelLegend.h"
+#include "model/tilemerge/TileMergeSettings.h"
 
 namespace game::view::cocos
 {
@@ -32,7 +37,6 @@ namespace
 {
 	constexpr unsigned FloorSeedShift = 101;
 	constexpr unsigned ForestSpriteSeedShift = 211;
-	constexpr unsigned DecorSeedShift = 307;
 
 	// Turns a copy of a drawing into its own shadow.
 	void TintAsShadow(cocos2d::Node& InNode, const float InOpacity)
@@ -269,42 +273,21 @@ void LevelScenery::AddForestSprites(const model::TileMergeSettings& InSettings, 
 
 void LevelScenery::AddDecor(cocos2d::Node& InWorld) const
 {
-	const model::IConfigNode* const Config = config_refs::FindChild(ids::configs::Background, "decor");
 	model::DecorSettings Settings;
-	if (view::cocos::AreVisualsHeadless() || !Config || !Settings.Load(*Config, Tileset))
+	TArray<model::DecorSprite> Placed;
+	if (view::cocos::AreVisualsHeadless() || !LevelDecor::Place(*Level, Tileset, Settings, Placed))
 	{
 		return;
 	}
 	const int Columns = Level->GetColumnCount();
 	const int Rows = Level->GetRowCount();
-	TArray<std::uint8_t> Blocked;
-	Blocked.Resize(static_cast<std::size_t>(Columns) * static_cast<std::size_t>(Rows), 0);
-	for (int Row = 0; Row < Rows && Row < static_cast<int>(Level->Rows.Size()); ++Row)
-	{
-		for (int Column = 0; Column < Columns && Column < static_cast<int>(Level->Rows[Row].size()); ++Column)
-		{
-			Blocked[static_cast<std::size_t>(Row) * static_cast<std::size_t>(Columns) + static_cast<std::size_t>(Column)] = Level->Rows[Row][Column] != '.' ? 1 : 0;
-		}
-	}
-	// Any floor material (water, mud, road, forest) keeps the decor off: it belongs to the plain ground.
-	TArray<std::uint8_t> Floor;
-	Floor.Resize(Blocked.Size(), 0);
-	for (const model::MergeMaterial Material : { model::MergeMaterial::Water, model::MergeMaterial::Dirt, model::MergeMaterial::Road, model::MergeMaterial::Forest })
-	{
-		const TArray<std::uint8_t> Mask = BuildGroundMask(Material);
-		for (std::size_t Cell = 0; Cell < Floor.Size() && Cell < Mask.Size(); ++Cell)
-		{
-			Floor[Cell] = Floor[Cell] || Mask[Cell] ? 1 : 0;
-		}
-	}
-	const TArray<model::DecorSprite> Placed = model::DecorPlacement::Place(Columns, Rows, Blocked, BuildWallMask(), Floor, Seed + DecorSeedShift, Settings);
 	if (Settings.GetMoodAmount() > 0.0f)
 	{
 		// Soft light and dark drifts multiplied over the floor: the ground tiles no longer repeat when seen from far away.
 		constexpr int SamplesPerTile = 2;
 		const int Width = Columns * SamplesPerTile;
 		const int Height = Rows * SamplesPerTile;
-		TArray<std::uint8_t> Pixels = model::DecorMood::Generate(Width, Height, Seed + DecorSeedShift, Settings.GetMoodAmount(), 5.0f * SamplesPerTile, Settings.GetTint());
+		TArray<std::uint8_t> Pixels = model::DecorMood::Generate(Width, Height, LevelDecor::GetSeed(*Level), Settings.GetMoodAmount(), 5.0f * SamplesPerTile, Settings.GetTint());
 		cocos2d::Texture2D* const Texture = new cocos2d::Texture2D();
 		if (Texture->initWithData(Pixels.GetData(), static_cast<ssize_t>(Pixels.Size()), cocos2d::Texture2D::PixelFormat::RGBA8888, Width, Height, cocos2d::Size(static_cast<float>(Width), static_cast<float>(Height))))
 		{

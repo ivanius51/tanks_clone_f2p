@@ -2,9 +2,13 @@
 
 #include <string_view>
 
-#include "model/base/JsonValue.h"
 #include "model/combat/CommandType.h"
 #include "templates/TContainers.h"
+
+namespace game::model
+{
+class JsonValue;
+}
 
 namespace game
 {

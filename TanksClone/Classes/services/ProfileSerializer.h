@@ -2,8 +2,12 @@
 
 #include <string>
 
-#include "model/base/ConfigNode.h"
 #include "services/ProfileManager.h"
+
+namespace game::model
+{
+class IConfigNode;
+}
 
 namespace game
 {

@@ -3,16 +3,24 @@
 #include <string>
 #include <string_view>
 
-#include "core/GameSession.h"
 #include "game/level/EnemySpawner.h"
 #include "model/base/MathTypes.h"
 #include "ports/IViewFactory.h"
-#include "game/level/LevelLoader.h"
 #include "game/level/SceneScript.h"
 #include "game/objects/GameObjectFwd.h"
 #include "model/combat/DropRoller.h"
 #include "templates/TContainers.h"
 #include "templates/TUniquePtr.h"
+
+namespace game
+{
+struct LevelData;
+}
+
+namespace game::model
+{
+struct GameSession;
+}
 
 namespace game
 {

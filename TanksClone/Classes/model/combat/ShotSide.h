@@ -1,6 +1,9 @@
 #pragma once
 
-#include "model/base/MathTypes.h"
+namespace game::model
+{
+struct Vec2f;
+}
 
 namespace game::model
 {

@@ -14,6 +14,9 @@
 #include "services/AudioManager.h"
 #include "services/ProfileManager.h"
 #include "templates/TContainers.h"
+#include "model/progression/DifficultyBook.h"
+#include "ports/IMergedWalls.h"
+#include "ports/IAudioOutput.h"
 
 namespace game
 {

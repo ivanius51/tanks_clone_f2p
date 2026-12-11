@@ -5,7 +5,11 @@
 #include "cocos2d.h"
 
 #include "model/render/HullMotion.h"
-#include "model/render/TankColors.h"
+
+namespace game::model
+{
+class TankColorSettings;
+}
 
 namespace game::view::cocos
 {

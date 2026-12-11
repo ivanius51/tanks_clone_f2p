@@ -3,8 +3,13 @@
 #include <string>
 #include <string_view>
 
-#include "model/editor/CustomLibrary.h"
 #include "templates/TContainers.h"
+
+namespace game::model
+{
+class CustomLibrary;
+struct CampaignDef;
+}
 
 namespace game::model
 {
