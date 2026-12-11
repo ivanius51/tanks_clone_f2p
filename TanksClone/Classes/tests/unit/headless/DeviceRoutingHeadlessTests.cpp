@@ -3,6 +3,7 @@
 #include "tests/unit/headless/DeviceRoutingHeadlessTests.h"
 
 #include "model/input/DeviceRegistry.h"
+#include "model/input/InputRouter.h"
 
 namespace game::tests
 {
@@ -98,5 +99,32 @@ void AddDeviceRoutingHeadlessTests(TestSuite& InSuite)
 			Map.Release(5);
 			InContext.ExpectEqual(Map.Claim(7, "c"), 0, "released slot is free again");
 			InContext.ExpectEqual(Map.DeviceOf(5), 0, "no device past the limit"); });
+
+	InSuite.Add("Router: one player sends every button to slot 0", [](TestContext& InContext)
+		{
+			InputRouter Router;
+			InContext.ExpectEqual(Router.RoutePress(InputButton::FromKey(Key::W), true), 0, "wasd");
+			InContext.ExpectEqual(Router.RoutePress(InputButton::FromKey(Key::Up), true), 0, "arrows");
+			InContext.ExpectEqual(Router.RoutePress(InputButton::FromPad(PadButton::A, 2), true), 0, "pad 2"); });
+
+	InSuite.Add("Router: fixed devices split the keyboard in two and pads by number", [](TestContext& InContext)
+		{
+			InContext.ExpectEqual(InputRouter::DeviceOf(InputButton::FromKey(Key::W)), KeyboardWasdDevice, "w");
+			InContext.ExpectEqual(InputRouter::DeviceOf(InputButton::FromKey(Key::Space)), KeyboardWasdDevice, "space");
+			InContext.ExpectEqual(InputRouter::DeviceOf(InputButton::FromKey(Key::Left)), KeyboardArrowsDevice, "left");
+			InContext.ExpectEqual(InputRouter::DeviceOf(InputButton::FromKey(Key::Enter)), KeyboardArrowsDevice, "enter");
+			InContext.ExpectEqual(InputRouter::DeviceOf(InputButton::FromPad(PadButton::A, 1)), FirstPadDevice, "pad 1");
+			InContext.ExpectEqual(InputRouter::DeviceOf(InputButton::FromPad(PadButton::A, 3)), FirstPadDevice + 2, "pad 3"); });
+
+	InSuite.Add("Router: with several players a device claims a slot on its first gameplay press; menus use slot 0", [](TestContext& InContext)
+		{
+			InputRouter Router;
+			Router.SetPlayerCount(3);
+			InContext.ExpectEqual(Router.RoutePress(InputButton::FromKey(Key::Up), true), 0, "arrows claim slot 0 first");
+			InContext.ExpectEqual(Router.RoutePress(InputButton::FromKey(Key::Down), true), 0, "same device, same slot");
+			InContext.ExpectEqual(Router.RoutePress(InputButton::FromKey(Key::W), true), 1, "wasd is the second device");
+			InContext.ExpectEqual(Router.RoutePress(InputButton::FromPad(PadButton::A, 1), true), 2, "pad is the third");
+			InContext.ExpectEqual(Router.RoutePress(InputButton::FromPad(PadButton::A, 2), true), -1, "no fourth slot: ignored");
+			InContext.ExpectEqual(Router.RoutePress(InputButton::FromPad(PadButton::A, 2), false), 0, "a menu takes any device as slot 0"); });
 }
 } // namespace game::tests

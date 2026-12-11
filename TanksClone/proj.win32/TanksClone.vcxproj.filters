@@ -1403,6 +1403,9 @@
     <ClInclude Include="..\Classes\model\input\InputContextStack.h">
       <Filter>Classes\model\input</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\model\input\InputRouter.h">
+      <Filter>Classes\model\input</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\model\input\InputTypes.h">
       <Filter>Classes\model\input</Filter>
     </ClInclude>
@@ -2531,6 +2534,9 @@
       <Filter>Classes\model\input</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\model\input\InputContextStack.cpp">
+      <Filter>Classes\model\input</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\input\InputRouter.cpp">
       <Filter>Classes\model\input</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\model\input\InputTypes.cpp">

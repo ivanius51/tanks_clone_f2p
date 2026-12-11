@@ -5,6 +5,8 @@
 
 #include "model/input/InputBindings.h"
 #include "model/input/InputContextStack.h"
+#include "model/input/InputRouter.h"
+#include "templates/TUniquePtr.h"
 #include "templates/TContainers.h"
 #include "templates/TFunction.h"
 
@@ -36,7 +38,9 @@ public:
 	model::InputContextStack::ContextId PushContext(model::InputContext InContext);
 	void RemoveContext(model::InputContextStack::ContextId InId);
 	model::InputContext GetActiveContext() const;
-	bool IsHeld(model::InputAction InAction) const;
+	bool IsHeld(model::InputAction InAction, std::size_t InSlot = 0) const;
+	/** How many players share the input: with more than one, gameplay buttons go to the slot of their device. */
+	void SetPlayerCount(std::size_t InCount);
 	void ReleaseAll();
 
 	const model::InputBindings& GetBindings() const;
@@ -44,10 +48,13 @@ public:
 	model::InputDevice GetLastDevice() const;
 
 private:
+	void OnButton(const model::ButtonEvent& InEvent);
 	void Dispatch(const model::InputEvent& InEvent);
 
 	model::InputBindings Bindings;
-	model::InputContextStack Contexts;
+	/** One stack per player slot: each holds its own pressed buttons, all share the pushed contexts. */
+	TArray<TUniquePtr<model::InputContextStack>> Stacks;
+	model::InputRouter Router;
 	TMap<ListenerId, ActionHandler> Listeners;
 	ListenerId NextListenerId = 1;
 	model::InputDevice LastDevice = model::InputDevice::Keyboard;

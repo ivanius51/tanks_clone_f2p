@@ -68,6 +68,8 @@ struct InputEvent
 {
 	InputAction Action = InputAction::UiConfirm;
 	bool bPressed = false;
+	/** The player slot whose input raised it (0 when one player, and for every menu). */
+	std::size_t Slot = 0;
 };
 
 std::string GetContextName(InputContext InContext);
