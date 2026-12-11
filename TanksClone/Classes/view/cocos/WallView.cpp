@@ -1,5 +1,6 @@
 #include "view/cocos/WallView.h"
 #include "view/cocos/fx/GroundShadow.h"
+#include "view/cocos/fx/Effects.h"
 
 #include "view/cocos/ConfigColor.h"
 #include "core/DataConverter.h"
@@ -28,6 +29,8 @@ WallLook ReadWallLook(const model::JsonValue::Object& InData)
 	Look.DebrisForwardShare = DataConverter::GetFloat(InData, "debris_forward_share", 0.7f);
 	Look.BigPieceChance = DataConverter::GetFloat(InData, "big_piece_chance", 0.2f);
 	Look.BigPieceStaySeconds = DataConverter::GetFloat(InData, "big_piece_stay_seconds", 4.0f);
+	Look.BreakPieces = static_cast<int>(DataConverter::GetFloat(InData, "break_pieces", 0.0f));
+	Look.BreakPiecesBrightness = DataConverter::GetFloat(InData, "break_pieces_brightness", Look.BreakPiecesBrightness);
 	if (const model::JsonValue* const Heat = InData.Find("heat_color"))
 	{
 		Look.HeatColor = ToColor3B(*Heat);
@@ -373,6 +376,27 @@ void WallView::ThrowAllDebris()
 		{
 			Face->removeFromParent();
 		}
+	}
+	if (Look.BreakPieces > 0 && Bound)
+	{
+		// a tank wreck going: it breaks into the same pieces the tank did, but very dark
+		if (auto* const Hull = dynamic_cast<cocos2d::Sprite*>(Bound))
+		{
+			effects::HullPieces Pieces;
+			Pieces.Grid = 3;
+			Pieces.Count = Look.BreakPieces;
+			Pieces.Distance = Look.DebrisDistance;
+			Pieces.Seconds = Look.DebrisSeconds;
+			Pieces.HoldSeconds = Look.BigPieceStaySeconds;
+			Pieces.Tint = cocos2d::Color3B(40, 36, 32);
+			Pieces.Brightness = Look.BreakPiecesBrightness;
+			effects::ThrowHullPieces(*Hull, Pieces);
+		}
+		while (cocos2d::Node* const Cell = Bound->getChildByTag(CellSpriteTag))
+		{
+			Cell->removeFromParent();
+		}
+		return;
 	}
 	// The roof goes down with the walls: its pieces fly like the cells.
 	while (Bound)

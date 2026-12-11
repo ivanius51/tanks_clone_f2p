@@ -1,0 +1,113 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Building mockup v3: layered art</title>
+<style>
+body{background:#2b2f26;color:#ddd;font:14px sans-serif;margin:20px}
+h2{margin:24px 0 6px}
+.row{display:flex;gap:24px;align-items:flex-end;flex-wrap:wrap}
+figure{margin:0;text-align:center}
+figcaption{margin-top:6px;font-size:12px;color:#aaa;max-width:200px}
+svg{background:#4a5a3a}
+code{background:#0004;padding:1px 4px}
+</style></head><body>
+<h1>Building v3: layered art with transparency holes</h1>
+<p>Damage punches holes in the <b>alpha</b> of the upper layers, so what is below shows through. Same layers, two camera views.</p>
+
+<svg width="0" height="0"><defs>
+<!-- hole masks: white = keep, black = hole -->
+<mask id="m1"><rect width="200" height="200" fill="#fff"/><polygon points="40,50 62,42 70,62 52,74" fill="#000"/><polygon points="120,110 138,104 144,124 126,130" fill="#000"/></mask>
+<mask id="m2"><rect width="200" height="200" fill="#fff"/><polygon points="30,40 80,30 92,70 60,96 28,80" fill="#000"/><polygon points="110,100 160,90 170,140 130,150" fill="#000"/><polygon points="120,30 140,28 142,50 122,52" fill="#000"/></mask>
+<mask id="m3"><rect width="200" height="200" fill="#fff"/><polygon points="20,30 100,20 110,90 80,130 24,110" fill="#000"/><polygon points="100,90 180,80 184,160 120,170" fill="#000"/><polygon points="110,20 170,26 176,60 116,58" fill="#000"/></mask>
+<pattern id="brick" width="20" height="10" patternUnits="userSpaceOnUse"><rect width="20" height="10" fill="#8a4030"/><path d="M0 9.5H20M10 0V9.5" stroke="#5e2a1f" stroke-width="1"/></pattern>
+<pattern id="roof" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill="#6a3b34"/><path d="M0 13H14" stroke="#4a2722" stroke-width="2"/></pattern>
+<pattern id="floor" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="#9c8a6c"/><path d="M0 0H20V20" stroke="#7b6a50" fill="none"/></pattern>
+
+<!-- reusable layers, 200x200 top-down -->
+<g id="interior">
+ <rect width="200" height="200" fill="url(#floor)"/>
+ <rect x="12" y="12" width="176" height="6" fill="#00000030"/><rect x="12" y="12" width="6" height="176" fill="#00000030"/>
+ <rect x="120" y="120" width="44" height="30" fill="#6b4a2a" stroke="#3a2812"/><circle cx="60" cy="140" r="14" fill="#7a5a34" stroke="#3a2812"/>
+ <rect x="130" y="40" width="40" height="22" fill="#d9b43a" stroke="#6b5416" stroke-dasharray="4 3"/><text x="150" y="56" font-size="14" fill="#6b5416" text-anchor="middle">?</text>
+</g>
+<g id="walls2d"><!-- inner wall thickness ring, middle layer -->
+ <rect x="0" y="0" width="200" height="200" fill="url(#brick)" stroke="#2c140e" stroke-width="3"/>
+ <rect x="14" y="14" width="172" height="172" fill="none"/>
+</g>
+<g id="roofTop"><!-- top layer: roof with readable details -->
+ <rect x="8" y="8" width="184" height="184" fill="url(#roof)" stroke="#2c140e" stroke-width="3"/>
+ <rect x="8" y="94" width="184" height="12" fill="#4a2722"/><!-- ridge -->
+ <rect x="150" y="20" width="22" height="22" fill="#8a8078" stroke="#2c140e" stroke-width="2"/><rect x="156" y="26" width="10" height="10" fill="#222"/><!-- chimney -->
+ <rect x="30" y="124" width="26" height="22" fill="#9ec4d8" stroke="#2c140e" stroke-width="2"/><path d="M43 124V146M30 135H56" stroke="#2c140e"/><!-- skylight -->
+ <rect x="82" y="170" width="36" height="22" fill="#3a2d22" stroke="#2c140e" stroke-width="2"/><!-- door canopy -->
+</g>
+</defs></svg>
+
+<h2>1. Layers (bottom to top), top-down 2D view</h2>
+<div class="row">
+<figure><svg width="160" height="160" viewBox="0 0 200 200"><use href="#interior"/></svg>
+<figcaption><b>L0 Interior</b>: floor, furniture, hidden bonus. Always drawn, only visible through holes. Never damaged.</figcaption></figure>
+<figure><svg width="160" height="160" viewBox="0 0 200 200"><use href="#walls2d"/><rect x="14" y="14" width="172" height="172" fill="#9c8a6c"/></svg>
+<figcaption><b>L1 Walls</b>: wall ring (brick). Alpha holes per wall cell where it is shot out; interior shows behind.</figcaption></figure>
+<figure><svg width="160" height="160" viewBox="0 0 200 200"><use href="#roofTop"/></svg>
+<figcaption><b>L2 Roof</b>: ridge, chimney, skylight, door canopy so a top-down view still reads as a house. Alpha holes where it is hit.</figcaption></figure>
+<figure><svg width="160" height="160" viewBox="0 0 200 200"><use href="#interior"/><use href="#walls2d" mask="url(#m1)" opacity="0"/><g><use href="#walls2d"/><rect x="14" y="14" width="172" height="172" fill="#0000"/></g><use href="#roofTop"/></svg>
+<figcaption><b>Composed</b>: intact, interior fully hidden</figcaption></figure>
+</div>
+
+<h2>2. Damage stages: holes cut by transparency (top-down)</h2>
+<div class="row">
+<figure><svg width="170" height="170" viewBox="0 0 200 200"><use href="#interior"/><g mask="url(#m1)"><use href="#walls2d"/><rect x="14" y="14" width="172" height="172" fill="#0000"/><use href="#roofTop"/></g></svg><figcaption>HP 75%: small holes and cracks in the roof layer</figcaption></figure>
+<figure><svg width="170" height="170" viewBox="0 0 200 200"><use href="#interior"/><g mask="url(#m2)"><use href="#walls2d"/><use href="#roofTop"/></g></svg><figcaption>HP 40%: roof torn open, furniture and the bonus start to show</figcaption></figure>
+<figure><svg width="170" height="170" viewBox="0 0 200 200"><use href="#interior"/><g mask="url(#m3)"><use href="#walls2d"/><use href="#roofTop"/></g></svg><figcaption>HP 10%: mostly open, ready to fall</figcaption></figure>
+</div>
+<p style="font-size:12px;color:#aaa">Hole shape comes from the same carve cells used by <code>Wall::Chip</code>/<code>OnCarved</code>: each hit marks cells in the alpha mask of L1 and L2 (a few cells wider on the roof so it breaks up before the walls do). Interior L0 is a plain sprite.</p>
+
+<h2>3. Two camera views from the same layers</h2>
+<div class="row">
+<figure><svg width="200" height="200" viewBox="0 0 200 200"><use href="#interior"/><g mask="url(#m2)"><use href="#walls2d"/><use href="#roofTop"/></g></svg>
+<figcaption><b>2D top-down</b>: layers stacked flat. Roof carries the identity (ridge, chimney, skylight, door canopy), not just a plain slab.</figcaption></figure>
+
+<figure>
+<svg width="220" height="210" viewBox="0 0 220 210">
+<!-- 39 degree view: roof foreshortened on top, front wall face below -->
+<rect x="10" y="108" width="200" height="90" fill="url(#brick)" stroke="#2c140e" stroke-width="3"/>
+<g fill="#25364a" stroke="#1a2430"><rect x="28" y="124" width="30" height="34"/><rect x="95" y="124" width="30" height="34"/><rect x="162" y="124" width="30" height="34"/></g>
+<rect x="95" y="160" width="30" height="38" fill="#3a2d22" stroke="#1a1008" stroke-width="2"/>
+<g transform="translate(10,16) scale(1,0.46)"><rect x="0" y="0" width="200" height="200" fill="#8a4030" opacity="0"/></g>
+<polygon points="10,108 40,22 180,22 210,108" fill="url(#roof)" stroke="#2c140e" stroke-width="3"/>
+<rect x="125" y="30" width="22" height="30" fill="#8a8078" stroke="#2c140e" stroke-width="2"/>
+<polygon points="60,70 110,70 116,96 54,96" fill="#9ec4d8" stroke="#2c140e" stroke-width="2"/>
+</svg>
+<figcaption><b>3D look (about 39 deg)</b>: roof foreshortened, plus a front face with windows and door. This is the side art that must read as a building.</figcaption></figure>
+
+<figure>
+<svg width="220" height="210" viewBox="0 0 220 210">
+<defs><mask id="mf"><rect width="220" height="210" fill="#fff"/><polygon points="20,125 70,118 82,160 38,170" fill="#000"/><polygon points="130,150 190,140 196,184 140,190" fill="#000"/></mask>
+<mask id="mr"><rect width="220" height="210" fill="#fff"/><polygon points="70,34 120,30 126,70 76,76" fill="#000"/><polygon points="130,60 168,58 172,90 134,92" fill="#000"/></mask></defs>
+<rect x="10" y="22" width="200" height="176" fill="url(#floor)"/>
+<rect x="150" y="60" width="38" height="20" fill="#d9b43a" stroke="#6b5416" stroke-dasharray="4 3"/>
+<rect x="70" y="80" width="40" height="22" fill="#6b4a2a" stroke="#3a2812"/>
+<g mask="url(#mf)"><rect x="10" y="108" width="200" height="90" fill="url(#brick)" stroke="#2c140e" stroke-width="3"/>
+<g fill="#25364a"><rect x="28" y="124" width="30" height="34"/><rect x="95" y="124" width="30" height="34"/><rect x="162" y="124" width="30" height="34"/></g></g>
+<g mask="url(#mr)"><polygon points="10,108 40,22 180,22 210,108" fill="url(#roof)" stroke="#2c140e" stroke-width="3"/><rect x="125" y="30" width="22" height="30" fill="#8a8078" stroke="#2c140e" stroke-width="2"/></g>
+</svg>
+<figcaption><b>3D look, damaged</b>: both the roof layer and the front-face layer get holes; the interior floor and bonus are visible through them</figcaption></figure>
+</div>
+
+<h2>4. Art asset list per building (per style set)</h2>
+<table border="1" cellpadding="5" style="border-collapse:collapse;border-color:#555;font-size:13px">
+<tr><th>File</th><th>Layer</th><th>Used by</th><th>Alpha holes</th></tr>
+<tr><td><code>bld_&lt;style&gt;_&lt;size&gt;_interior</code></td><td>L0 floor + props</td><td>both views</td><td>no</td></tr>
+<tr><td><code>bld_..._walls</code></td><td>L1 wall ring (top-down) / front face (3D)</td><td>both views</td><td>yes (carve mask)</td></tr>
+<tr><td><code>bld_..._roof</code></td><td>L2 roof with details</td><td>both views</td><td>yes (carve mask, wider)</td></tr>
+<tr><td><code>bld_..._side</code></td><td>side face for 39 deg (windows, door)</td><td>3D only</td><td>yes</td></tr>
+</table>
+<p>Styles: city (brick, flat or gabled roof), field (thatched farmhouse), dirt (penthouse shed, mud hut). Sizes 2x2 and 4x4 share the layout, 4x4 just repeats windows and adds a second chimney.</p>
+
+<h2>Decisions encoded</h2>
+<ul>
+<li>3 layers (interior / walls / roof) plus a 3D side face; holes are alpha cuts, interior is never cut.</li>
+<li>Roof is the first to break up, so the inside is visible before collapse.</li>
+<li>2D top-down roof art carries identity details (ridge, chimney, skylight, door canopy), not a flat slab.</li>
+<li>Damage rules from v2 unchanged: HP in damage points, tank inside takes 10 on collapse, bonus placed inside, rubble drivable.</li>
+</ul>
+</body></html>

@@ -23,6 +23,9 @@ struct WallLook
 	float DebrisForwardShare = 0.0f;
 	float BigPieceChance = 0.0f;
 	float BigPieceStaySeconds = 0.0f;
+	/** Above 0: the block breaks into this many pieces cut from its frame (a tank wreck going), very dark, instead of flying cells. */
+	int BreakPieces = 0;
+	float BreakPiecesBrightness = 0.35f;
 	/** Shows a front face where nothing stands below. */
 	bool bSideFace = false;
 	/** A building's layers under and over the walls (same size as the wall texture); empty = none. */

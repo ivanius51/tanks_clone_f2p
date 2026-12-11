@@ -1,0 +1,51 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Building mockup</title>
+<style>
+body{background:#2b2f26;color:#ddd;font:14px sans-serif;margin:20px}
+h2{margin:18px 0 6px}
+.row{display:flex;gap:28px;align-items:flex-end;flex-wrap:wrap}
+figure{margin:0;text-align:center}
+figcaption{margin-top:6px;font-size:12px;color:#aaa;max-width:200px}
+svg{background:#4a5a3a;background-image:linear-gradient(#0002 1px,transparent 1px),linear-gradient(90deg,#0002 1px,transparent 1px);background-size:32px 32px}
+</style></head><body>
+<h1>Building: wall-like object, 2x2 and 4x4 tiles (1 tile = 32px here)</h1>
+<p>Hit from any side wears it down (cracks, missing cells). Hollow inside: when hit points run out it collapses all at once and drops a random bonus.</p>
+
+<h2>Sizes</h2>
+<div class="row">
+<figure>
+<svg width="64" height="64" viewBox="0 0 64 64">
+<rect x="1" y="1" width="62" height="62" fill="#8a7d6e" stroke="#3b342c" stroke-width="2"/>
+<rect x="6" y="6" width="52" height="52" fill="#5d5348" stroke="#3b342c"/>
+<rect x="14" y="14" width="14" height="14" fill="#2c3a4a"/><rect x="36" y="14" width="14" height="14" fill="#2c3a4a"/>
+<rect x="24" y="40" width="16" height="18" fill="#3a2d22"/>
+</svg><figcaption>Small: 2x2 tiles, ~6 hits</figcaption></figure>
+<figure>
+<svg width="128" height="128" viewBox="0 0 128 128">
+<rect x="1" y="1" width="126" height="126" fill="#8a7d6e" stroke="#3b342c" stroke-width="2"/>
+<rect x="8" y="8" width="112" height="112" fill="#5d5348" stroke="#3b342c"/>
+<g fill="#2c3a4a"><rect x="18" y="18" width="18" height="18"/><rect x="55" y="18" width="18" height="18"/><rect x="92" y="18" width="18" height="18"/>
+<rect x="18" y="55" width="18" height="18"/><rect x="92" y="55" width="18" height="18"/></g>
+<rect x="52" y="88" width="24" height="32" fill="#3a2d22"/>
+</svg><figcaption>Large: 4x4 tiles, ~14 hits</figcaption></figure>
+</div>
+
+<h2>Life cycle (small building)</h2>
+<div class="row">
+<figure><svg width="64" height="64" viewBox="0 0 64 64"><rect x="1" y="1" width="62" height="62" fill="#8a7d6e" stroke="#3b342c" stroke-width="2"/><rect x="6" y="6" width="52" height="52" fill="#5d5348"/><rect x="14" y="14" width="14" height="14" fill="#2c3a4a"/><rect x="36" y="14" width="14" height="14" fill="#2c3a4a"/><rect x="24" y="40" width="16" height="18" fill="#3a2d22"/></svg><figcaption>1. Intact</figcaption></figure>
+<figure><svg width="64" height="64" viewBox="0 0 64 64"><rect x="1" y="1" width="62" height="62" fill="#8a7d6e" stroke="#3b342c" stroke-width="2"/><rect x="6" y="6" width="52" height="52" fill="#5d5348"/><rect x="14" y="14" width="14" height="14" fill="#2c3a4a"/><rect x="36" y="14" width="14" height="14" fill="#2c3a4a"/><rect x="24" y="40" width="16" height="18" fill="#3a2d22"/><path d="M40 2 L34 20 L44 30 L38 50" stroke="#222" stroke-width="2" fill="none"/></svg><figcaption>2. Cracked (hit from any side)</figcaption></figure>
+<figure><svg width="64" height="64" viewBox="0 0 64 64"><rect x="1" y="1" width="62" height="62" fill="#8a7d6e" stroke="#3b342c" stroke-width="2"/><rect x="6" y="6" width="52" height="52" fill="#5d5348"/><rect x="14" y="14" width="14" height="14" fill="#2c3a4a"/><rect x="36" y="14" width="14" height="14" fill="#2c3a4a"/><rect x="24" y="40" width="16" height="18" fill="#3a2d22"/><path d="M40 2 L34 20 L44 30 L38 50 M10 30 L26 36 L20 56" stroke="#222" stroke-width="2" fill="none"/><rect x="48" y="0" width="16" height="22" fill="#4a5a3a"/><rect x="0" y="48" width="14" height="16" fill="#4a5a3a"/></svg><figcaption>3. Worn: cells missing, hollow shows</figcaption></figure>
+<figure><svg width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="34" r="26" fill="#b9a88f" opacity=".55"/><g fill="#8a7d6e" stroke="#3b342c"><rect x="4" y="8" width="12" height="9" transform="rotate(20 10 12)"/><rect x="44" y="6" width="10" height="12" transform="rotate(-30 49 12)"/><rect x="2" y="44" width="14" height="8" transform="rotate(-15 9 48)"/><rect x="46" y="46" width="12" height="10" transform="rotate(35 52 51)"/><rect x="24" y="26" width="12" height="10"/></g></svg><figcaption>4. Collapse: all cells at once, dust cloud + debris</figcaption></figure>
+<figure><svg width="64" height="64" viewBox="0 0 64 64"><path d="M6 60 L58 60 L50 52 L14 52Z" fill="#7a6e60"/><rect x="22" y="22" width="20" height="20" rx="4" fill="#d9b43a" stroke="#6b5416" stroke-width="2"/><text x="32" y="37" font-size="14" text-anchor="middle" fill="#6b5416">?</text></svg><figcaption>5. Rubble + random bonus pickup (from drops.json)</figcaption></figure>
+</div>
+
+<h2>Level editor palette</h2>
+<div class="row">
+<figure><svg width="140" height="70" viewBox="0 0 140 70"><rect width="140" height="70" fill="#222"/><rect x="6" y="10" width="40" height="40" fill="#5d5348" stroke="#fc0" stroke-width="2"/><text x="26" y="62" font-size="10" fill="#ddd" text-anchor="middle">Building 2x2</text><rect x="62" y="6" width="64" height="48" fill="#5d5348" stroke="#888"/><text x="94" y="66" font-size="10" fill="#ddd" text-anchor="middle">Building 4x4</text></svg><figcaption>Two new entries next to brick/stone/wood; placed on tile grid, snapped to its size</figcaption></figure>
+</div>
+
+<h2>Open questions for you</h2>
+<ul><li>Hit counts (6 / 14) fine? Stone-proof (only collapses by hits, not bullet-pass-through)?</li>
+<li>Bonus: any bonus from drops.json equally likely, or weighted?</li>
+<li>Can the tank drive through the rubble after collapse? (mockup assumes yes)</li></ul>
+</body></html>

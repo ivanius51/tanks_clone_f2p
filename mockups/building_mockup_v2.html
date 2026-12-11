@@ -1,0 +1,100 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Building mockup v2</title>
+<style>
+body{background:#2b2f26;color:#ddd;font:14px sans-serif;margin:20px}
+h2{margin:22px 0 6px}
+.row{display:flex;gap:26px;align-items:flex-end;flex-wrap:wrap}
+figure{margin:0;text-align:center}
+figcaption{margin-top:6px;font-size:12px;color:#aaa;max-width:190px}
+svg{background:#4a5a3a;background-image:linear-gradient(#0002 1px,transparent 1px),linear-gradient(90deg,#0002 1px,transparent 1px);background-size:32px 32px}
+.hp{font-size:11px;fill:#fff}
+</style></head><body>
+<h1>Building v2: damage-based, style sets, bonus already inside</h1>
+<p>Top-down view, 1 tile = 32px. Health is damage points (not hit count). Damage from any side adds up on the same pool.</p>
+
+<h2>1. Style sets: same object, different look per level style</h2>
+<div class="row">
+<figure>
+<svg width="128" height="128"><rect x="1" y="1" width="126" height="126" fill="#9a4f38" stroke="#3b1f16" stroke-width="2"/>
+<g stroke="#6e3524"><path d="M1 22H127M1 44H127M1 66H127M1 88H127M1 110H127"/></g>
+<rect x="10" y="10" width="108" height="108" fill="#7a3a2a" stroke="#3b1f16"/>
+<g fill="#25364a"><rect x="20" y="20" width="18" height="18"/><rect x="55" y="20" width="18" height="18"/><rect x="90" y="20" width="18" height="18"/><rect x="20" y="62" width="18" height="18"/><rect x="90" y="62" width="18" height="18"/></g>
+<rect x="52" y="90" width="24" height="28" fill="#3a2d22"/></svg>
+<figcaption>City: brick house, flat roof with windows (4x4, HP 60). 2x2 version: HP 30</figcaption></figure>
+
+<figure>
+<svg width="128" height="128"><rect x="1" y="1" width="126" height="126" fill="#b08a4a" stroke="#4a3515" stroke-width="2"/>
+<polygon points="64,6 122,64 64,64" fill="#c9a35c"/><polygon points="64,6 6,64 64,64" fill="#a8823f"/>
+<polygon points="6,64 64,64 64,122 6,122" fill="#9c7638" opacity=".0"/>
+<path d="M64 6V122M6 64H122" stroke="#5a4218" stroke-width="2"/>
+<polygon points="64,122 122,64 64,64" fill="#9d7a38"/><polygon points="64,122 6,64 64,64" fill="#b8924d"/>
+<circle cx="64" cy="64" r="6" fill="#5a4218"/></svg>
+<figcaption>Field: thatched farmhouse, hip roof (4x4, HP 40). 2x2: HP 20</figcaption></figure>
+
+<figure>
+<svg width="64" height="64"><rect x="1" y="1" width="62" height="62" fill="#7b6a58" stroke="#33291f" stroke-width="2"/>
+<polygon points="2,2 62,2 62,38 2,62" fill="#8d7a66"/><path d="M2 14H62M2 26H62M2 38H62M2 50H40" stroke="#5c4d3e"/>
+<rect x="26" y="40" width="12" height="18" fill="#2c2218"/></svg>
+<figcaption>Dirt: penthouse (lean-to shed), one-slope roof, small house (2x2, HP 20)</figcaption></figure>
+
+<figure>
+<svg width="64" height="64"><rect x="1" y="1" width="62" height="62" fill="#a89478" stroke="#3b3022" stroke-width="2"/>
+<polygon points="32,3 61,32 32,32" fill="#c0ab8b"/><polygon points="32,3 3,32 32,32" fill="#9a8668"/>
+<polygon points="32,61 61,32 32,32" fill="#9a8668"/><polygon points="32,61 3,32 32,32" fill="#b5a082"/>
+<rect x="26" y="44" width="12" height="16" fill="#3a2d22"/></svg>
+<figcaption>Dirt: mud-brick hut (2x2, HP 20)</figcaption></figure>
+</div>
+<p style="font-size:12px;color:#aaa">Style is picked from the level's style set; the config only names a look, balance (HP) is shared per size.</p>
+
+<h2>2. Damage from any side adds up (4x4 city house, HP 60 shown as bar)</h2>
+<div class="row">
+<figure><svg width="170" height="150"><rect x="21" y="21" width="128" height="128" fill="#7a3a2a" stroke="#3b1f16" stroke-width="2"/>
+<rect x="21" y="6" width="128" height="8" fill="#222"/><rect x="21" y="6" width="128" height="8" fill="#6c6"/><text class="hp" x="85" y="14" text-anchor="middle">60/60</text>
+<text x="85" y="90" text-anchor="middle" fill="#fff" font-size="12">intact</text></svg><figcaption>Intact</figcaption></figure>
+
+<figure><svg width="170" height="150"><rect x="21" y="21" width="128" height="128" fill="#7a3a2a" stroke="#3b1f16" stroke-width="2"/>
+<rect x="21" y="6" width="128" height="8" fill="#222"/><rect x="21" y="6" width="90" height="8" fill="#cc6"/><text class="hp" x="85" y="14" text-anchor="middle">42/60</text>
+<path d="M60 21L52 50L66 66" stroke="#111" stroke-width="2" fill="none"/>
+<text x="85" y="4" fill="#fc0" font-size="11" text-anchor="middle"></text>
+<path d="M85 0V16" stroke="#f55" stroke-width="2" marker-end="url(#a)"/><text x="130" y="90" fill="#f99" font-size="12">-9</text><text x="85" y="95" fill="#f99" font-size="12" text-anchor="middle">-9</text></svg><figcaption>Two shots from the top, 9 each</figcaption></figure>
+
+<figure><svg width="170" height="150"><rect x="21" y="21" width="128" height="128" fill="#7a3a2a" stroke="#3b1f16" stroke-width="2"/>
+<rect x="21" y="6" width="128" height="8" fill="#222"/><rect x="21" y="6" width="40" height="8" fill="#c66"/><text class="hp" x="85" y="14" text-anchor="middle">19/60</text>
+<path d="M60 21L52 50L66 66L50 100M110 30L120 80L100 120" stroke="#111" stroke-width="2" fill="none"/>
+<text x="85" y="90" fill="#f99" font-size="12" text-anchor="middle">shots from top, bottom, side,<tspan x="85" dy="14">or a tank already inside</tspan></text></svg><figcaption>Any combination: up+up, up+down (second tank), from inside</figcaption></figure>
+</div>
+
+<h2>3. Tank inside, bonus inside, collapse (2x2, HP 20)</h2>
+<div class="row">
+<figure><svg width="64" height="64"><rect x="1" y="1" width="62" height="62" fill="#7a3a2a" stroke="#3b1f16" stroke-width="2" opacity=".55"/>
+<rect x="8" y="12" width="20" height="30" rx="3" fill="#5a8a3a" stroke="#223" /><rect x="14" y="4" width="8" height="18" fill="#2f5a1c"/>
+<rect x="38" y="36" width="16" height="16" rx="3" fill="#d9b43a" stroke="#6b5416" stroke-dasharray="3 2"/><text x="46" y="48" font-size="11" text-anchor="middle" fill="#6b5416">?</text></svg>
+<figcaption>Hollow inside: roof drawn see-through; a tank can be in it. Bonus (dashed) is already placed inside, hidden from play until collapse</figcaption></figure>
+
+<figure><svg width="64" height="64"><circle cx="32" cy="34" r="28" fill="#b9a88f" opacity=".6"/>
+<g fill="#8a7d6e" stroke="#3b342c"><rect x="3" y="6" width="12" height="9" transform="rotate(20 9 10)"/><rect x="46" y="5" width="10" height="12" transform="rotate(-30 51 11)"/><rect x="2" y="46" width="14" height="8" transform="rotate(-15 9 50)"/><rect x="48" y="48" width="12" height="10" transform="rotate(35 54 53)"/></g>
+<rect x="8" y="12" width="20" height="30" rx="3" fill="#5a8a3a" stroke="#223"/><text x="18" y="58" class="hp" fill="#f66" style="fill:#f66">-10 HP</text></svg>
+<figcaption>Collapse: dust and debris; a tank inside takes 10 damage</figcaption></figure>
+
+<figure><svg width="64" height="64"><path d="M4 60 L60 60 L52 52 L12 52Z" fill="#7a6e60"/><rect x="8" y="12" width="20" height="30" rx="3" fill="#5a8a3a" stroke="#223"/>
+<rect x="38" y="36" width="16" height="16" rx="3" fill="#d9b43a" stroke="#6b5416" stroke-width="2"/><text x="46" y="48" font-size="11" text-anchor="middle" fill="#6b5416">?</text></svg>
+<figcaption>Rubble is flat floor: tanks drive over it. The bonus (any type for now) is now pickable</figcaption></figure>
+</div>
+
+<h2>4. Level editor</h2>
+<div class="row"><figure><svg width="300" height="96"><rect width="300" height="96" fill="#222"/>
+<g font-size="10" fill="#ddd" text-anchor="middle">
+<rect x="8" y="8" width="40" height="40" fill="#7a3a2a" stroke="#fc0" stroke-width="2"/><text x="28" y="62">House 2x2</text>
+<rect x="64" y="4" width="56" height="48" fill="#7a3a2a" stroke="#888"/><text x="92" y="62">House 4x4</text>
+<rect x="140" y="8" width="40" height="40" fill="#222" stroke="#d9b43a" stroke-dasharray="3 2"/><text x="160" y="32" fill="#d9b43a">?</text><text x="160" y="62">Inside: bonus</text>
+</g><text x="8" y="86" fill="#aaa" font-size="10">Look follows the level style set; bonus inside is a toggle (random by default)</text></svg>
+<figcaption>Two palette entries, plus a flag to place the hidden bonus inside</figcaption></figure></div>
+
+<h2>Decisions encoded</h2>
+<ul>
+<li>HP is damage points; collapse when HP hits 0 from any side, any mix of sources, including a tank inside.</li>
+<li>Collapse: dust + debris effect, tank inside takes 10 damage, rubble is drivable.</li>
+<li>Bonus is placed inside at level load, any type for now, released on collapse.</li>
+<li>One object config per size; looks per style set (city brick, field farmhouse, dirt penthouse/hut).</li>
+</ul>
+</body></html>

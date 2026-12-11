@@ -13,6 +13,7 @@
 #include "core/ResourceIds.h"
 #include "model/base/ConfigNode.h"
 #include "model/base/Log.h"
+#include "model/base/Random.h"
 #include "view/cocos/fx/BattleLightLayer.h"
 #include "view/cocos/fx/ParticleLayer.h"
 #include "view/cocos/fx/ShockwaveLayer.h"
@@ -530,10 +531,9 @@ varying vec2 v_texCoord;
 uniform vec4 u_rect;     // the part's rectangle in the texture
 uniform vec3 u_ground;   // the ground colour it is pulled toward
 uniform float u_feather; // 1 softens the cut edges
-uniform float u_broken;  // above 0: large chunks are broken away, leaving an irregular fragment
 float hash(vec2 p)
 {
-	return fract(sin(dot(p + u_ground.xy + u_broken, vec2(127.1, 311.7))) * 43758.5453);
+	return fract(sin(dot(p + u_ground.xy, vec2(127.1, 311.7))) * 43758.5453);
 }
 float noise(vec2 p)
 {
@@ -548,8 +548,7 @@ void main()
 	vec2 l = (v_texCoord - u_rect.xy) / u_rect.zw;
 	float edge = min(min(l.x, 1.0 - l.x), min(l.y, 1.0 - l.y));
 	float e = edge + (noise(l * 6.0) - 0.5) * 0.7;        // a ragged, torn outline
-	float lump = mix(1.0, smoothstep(0.46, 0.54, noise(l * 2.4 + 5.0) * 0.75 + noise(l * 5.0) * 0.25), u_broken);
-	float sunk = smoothstep(0.0, 0.45, l.y) * lump;                // the lower edge fades into the bowl
+		float sunk = smoothstep(0.0, 0.45, l.y);                // the lower edge fades into the bowl
 	float a = smoothstep(0.75, 0.95, c.a) * mix(1.0, smoothstep(0.1, 0.24, e) * sunk, u_feather) * v_fragmentColor.a;
 	vec3 rgb = c.rgb / max(c.a, 0.01);
 	float g = dot(rgb, vec3(0.3, 0.59, 0.11));
@@ -561,7 +560,7 @@ void main()
 )GLSL";
 
 		/** The part drawn charred and with soft edges: desaturated, blended toward the ground, at about 40% brightness. */
-		void CharPart(cocos2d::Sprite& InPart, const cocos2d::Color3B& InGround, const bool bInBroken)
+		void CharPart(cocos2d::Sprite& InPart, const cocos2d::Color3B& InGround)
 		{
 			cocos2d::GLProgram* Program = cocos2d::GLProgramCache::getInstance()->getGLProgram(CharKey);
 			if (!Program)
@@ -596,99 +595,92 @@ void main()
 			State->setUniformVec4("u_rect", cocos2d::Vec4(Rect.origin.x * Scale / Wide, Rect.origin.y * Scale / High, Rect.size.width * Scale / Wide, Rect.size.height * Scale / High));
 			State->setUniformVec3("u_ground", cocos2d::Vec3(InGround.r / 255.0f, InGround.g / 255.0f, InGround.b / 255.0f));
 			State->setUniformFloat("u_feather", bPlain ? 1.0f : 0.0f);
-			State->setUniformFloat("u_broken", bInBroken ? 1.0f : 0.0f);
 			InPart.setBlendFunc(cocos2d::BlendFunc::ALPHA_PREMULTIPLIED);
 			InPart.setGLProgramState(State);
 		}
 	}
 
-	namespace
+	void ThrowHullPieces(cocos2d::Sprite& InSource, const HullPieces& InPieces)
 	{
-		const char* const TearKey = "wreck_hull_torn";
-		const char* const TearFragment = R"GLSL(
-#ifdef GL_ES
-precision mediump float;
-#endif
-varying vec4 v_fragmentColor;
-varying vec2 v_texCoord;
-uniform vec4 u_rect;
-uniform vec3 u_ground;
-uniform float u_seed;
-float hash(vec2 p)
-{
-	return fract(sin(dot(p + u_seed, vec2(127.1, 311.7))) * 43758.5453);
-}
-float noise(vec2 p)
-{
-	vec2 i = floor(p);
-	vec2 f = fract(p);
-	f = f * f * (3.0 - 2.0 * f);
-	return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
-}
-void main()
-{
-	vec4 c = texture2D(CC_Texture0, v_texCoord);
-	vec2 l = (v_texCoord - u_rect.xy) / u_rect.zw;
-	float edge = min(min(l.x, 1.0 - l.x), min(l.y, 1.0 - l.y));
-	float n = noise(l * 7.0) * 0.65 + noise(l * 17.0) * 0.35;
-	float big = noise(l * 3.5 + 1.3);
-	float e = edge + (n - 0.5) * 0.5 + (big - 0.5) * 0.7;     // the outline wobbles strongly: no straight cuts
-	float crack = 1.0 - smoothstep(0.0, 0.05, abs(noise(l * 4.0 + 8.1) - 0.5));  // cracks split the hull into pieces
-	float hole = step(0.72, noise(l * 9.0 + 3.7));
-	float lump = smoothstep(0.12, 0.22, noise(l * 2.6 + u_seed) * 0.7 + noise(l * 6.0) * 0.3);  // large chunks broken away
-	float a = c.a * smoothstep(0.12, 0.2, e) * lump * (1.0 - crack * 0.9) * v_fragmentColor.a;
-	vec3 rgb = c.rgb / max(c.a, 0.01);
-	float g = dot(rgb, vec3(0.3, 0.59, 0.11));
-	vec3 col = mix(rgb, vec3(g), 0.88);
-	col = mix(col, u_ground * 0.5, 0.25) * 0.45;
-	gl_FragColor = vec4(col * a, a);
-}
-)GLSL";
-	}
-
-	void TearWreckHull(cocos2d::Sprite& InHull)
-	{
-		cocos2d::GLProgram* Program = cocos2d::GLProgramCache::getInstance()->getGLProgram(TearKey);
-		if (!Program)
-		{
-			Program = cocos2d::GLProgram::createWithByteArrays(cocos2d::ccPositionTextureColor_vert, TearFragment);
-			if (!Program)
-			{
-				return;
-			}
-			cocos2d::GLProgramCache::getInstance()->addGLProgram(Program, TearKey);
-		}
-		cocos2d::Texture2D* const Texture = InHull.getTexture();
-		const cocos2d::SpriteFrame* const Frame = InHull.getSpriteFrame();
-		if (!Texture || !Frame)
+		cocos2d::SpriteFrame* const Frame = InSource.getSpriteFrame();
+		cocos2d::Node* const Layer = InSource.getParent();
+		if (!Frame || !Layer || InPieces.Count <= 0)
 		{
 			return;
 		}
-		cocos2d::Rect Rect = Frame->getRectInPixels();
-		if (Frame->isRotated())
+		const cocos2d::Rect Whole = Frame->getRect();
+		const cocos2d::Size Content = InSource.getContentSize();
+		const int Grid = std::max(1, InPieces.Grid);
+		// an odd grid skips its middle cell: that is the turret dome, thrown on its own
+		std::vector<int> Cells;
+		for (int Index = 0; Index < Grid * Grid; ++Index)
 		{
-			std::swap(Rect.size.width, Rect.size.height);
+			if (Grid % 2 == 0 || Index != Grid * Grid / 2)
+			{
+				Cells.push_back(Index);
+			}
 		}
-		const float Wide = static_cast<float>(Texture->getPixelsWide());
-		const float High = static_cast<float>(Texture->getPixelsHigh());
-		const float Scale = 1.0f;
-		const cocos2d::Color3B Ground = GetScorchStyle(GameContext::Get<DepthLook>().GetLevelTileset()).Ground;
-		auto* const State = cocos2d::GLProgramState::create(Program);
-		State->setUniformVec4("u_rect", cocos2d::Vec4(Rect.origin.x * Scale / Wide, Rect.origin.y * Scale / High, Rect.size.width * Scale / Wide, Rect.size.height * Scale / High));
-		State->setUniformVec3("u_ground", cocos2d::Vec3(Ground.r / 255.0f, Ground.g / 255.0f, Ground.b / 255.0f));
-		State->setUniformFloat("u_seed", cocos2d::RandomHelper::random_real(0.0f, 50.0f));
-		InHull.setBlendFunc(cocos2d::BlendFunc::ALPHA_PREMULTIPLIED);
-		InHull.setGLProgramState(State);
+		for (int Index = static_cast<int>(Cells.size()) - 1; Index > 0; --Index)
+		{
+			std::swap(Cells[Index], Cells[model::VisualRandom().Int(0, Index)]);
+		}
+		const cocos2d::Vec2 Center = InSource.getPosition();
+		for (int Index = 0; Index < std::min(InPieces.Count, static_cast<int>(Cells.size())); ++Index)
+		{
+			const int Column = Cells[Index] % Grid;
+			const int Row = Cells[Index] / Grid;
+			const float CellWide = Whole.size.width / Grid;
+			const float CellHigh = Whole.size.height / Grid;
+			// a frame stored rotated in the atlas has its x axis along the atlas y and its y axis (up) along the atlas x
+			const float FromBottom = Whole.size.height - (Row + 1) * CellHigh;
+			const cocos2d::Rect Part = Frame->isRotated() ? cocos2d::Rect(Whole.origin.x + FromBottom, Whole.origin.y + Column * CellWide, CellWide, CellHigh)
+			                                              : cocos2d::Rect(Whole.origin.x + Column * CellWide, Whole.origin.y + Row * CellHigh, CellWide, CellHigh);
+			cocos2d::SpriteFrame* const PieceFrame = cocos2d::SpriteFrame::createWithTexture(Frame->getTexture(), Part, Frame->isRotated(), cocos2d::Vec2::ZERO, Part.size);
+			cocos2d::Sprite* const Piece = cocos2d::Sprite::createWithSpriteFrame(PieceFrame);
+			const cocos2d::Vec2 Local((Column + 0.5f) * Content.width / Grid, (Grid - Row - 0.5f) * Content.height / Grid);
+			const cocos2d::Vec2 Position = Layer->convertToNodeSpace(InSource.convertToWorldSpace(Local));
+			Piece->setPosition(Position);
+			Piece->setRotation(InSource.getRotation());
+			Piece->setScale(InSource.getScaleX());
+			Piece->setColor(InPieces.Tint);
+			Layer->addChild(Piece, view::cocos::GetZOrder(model::RenderLayer::Effects));
+			cocos2d::Vec2 Outward = Position - Center;
+			Outward = Outward.isZero() ? cocos2d::Vec2(0.0f, 1.0f) : Outward.getNormalized();
+			Outward.rotate(cocos2d::Vec2::ZERO, model::VisualRandom().Float(-0.5f, 0.5f));
+			const float Distance = InPieces.Distance * model::VisualRandom().Float(0.6f, 1.0f);
+			const float Seconds = InPieces.Seconds;
+			const float Hold = InPieces.HoldSeconds;
+			const float Brightness = InPieces.Brightness;
+			Piece->runAction(cocos2d::Sequence::create(
+				cocos2d::Spawn::create(
+					cocos2d::EaseOut::create(cocos2d::MoveBy::create(Seconds, Outward * Distance), 2.0f),
+					cocos2d::RotateBy::create(Seconds, model::VisualRandom().Float(-270.0f, 270.0f)),
+					cocos2d::ScaleBy::create(Seconds, 0.85f),
+					nullptr),
+				cocos2d::CallFunc::create([Piece, Hold, Brightness]()
+					{ SettleWreckPart(*Piece, Hold, true, Brightness); }),
+				nullptr));
+		}
 	}
 
-	void SettleWreckPart(cocos2d::Sprite& InPart, const float InHoldSeconds, const bool bInBroken)
+	void SettleWreckPart(cocos2d::Sprite& InPart, const float InHoldSeconds, const bool bInPiece, const float InBrightness)
 	{
 		const std::string Tileset = GameContext::Get<DepthLook>().GetLevelTileset();
 		const cocos2d::Color3B Ground = GetScorchStyle(Tileset).Ground;
 		const float Width = InPart.getContentSize().width * std::abs(InPart.getScaleX());
 		// charred: a strong dark multiply with the colour pulled toward the ground, so it reads as a dark part lying in the hole
 		InPart.setColor(cocos2d::Color3B::WHITE);
-		CharPart(InPart, Ground, bInBroken);
+		if (bInPiece)
+		{
+			// a cut piece of the hull: a flat charred brick (the soft-edged charring shader loses these tiny cells)
+			const float Shade = cocos2d::RandomHelper::random_real(0.8f, 1.15f);
+			const float Gain = Shade * InBrightness;
+			InPart.setColor(cocos2d::Color3B(static_cast<GLubyte>(72 * Gain), static_cast<GLubyte>(62 * Gain), static_cast<GLubyte>(54 * Gain)));
+		}
+		else
+		{
+			CharPart(InPart, Ground);
+		}
 		InPart.setOpacity(235);
 		InPart.setCascadeOpacityEnabled(true);
 		InPart.setLocalZOrder(view::cocos::GetZOrder(model::RenderLayer::Debris));
