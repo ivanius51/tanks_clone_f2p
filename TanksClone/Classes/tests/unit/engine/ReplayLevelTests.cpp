@@ -8,13 +8,20 @@
 #include "core/GameContext.h"
 #include "game/control/CommandsManager.h"
 #include "core/ObjectCast.h"
+#include "game/ObjectsFactory.h"
+#include "game/ResourceManifest.h"
+#include "game/headless/NullView.h"
 #include "game/level/LevelLoader.h"
+#include "game/level/LevelRunner.h"
+#include "core/GameConstants.h"
+#include "view/cocos/CocosViewFactory.h"
 #include "game/objects/Vehicle.h"
 #include "game/replay/ReplaySession.h"
 #include "platform/cocos/CocosClockDriver.h"
 #include "scenes/GameScene.h"
 #include "scenes/SceneUtils.h"
 #include "tests/framework/TestFramework.h"
+#include "tests/unit/engine/UnitTestHelpers.h"
 #include "view/cocos/HeadlessVisuals.h"
 
 namespace game::tests
@@ -112,6 +119,38 @@ namespace
 
 void AddReplayLevelTests(TestSuite& InSuite)
 {
+	InSuite.Add("LevelRunner: a level runs to its end with no window, no atlases and a bot, on views that draw nothing", [](TestContext& InContext)
+		{
+		LevelData Level;
+		InContext.Expect(LevelLoader::Load(LevelLoader::BuiltinId(0), Level), "loads");
+		headless::NullViewFactory NullViews(TileSize);
+		GameContext::Get<ObjectsFactory>().SetViewFactory(NullViews);
+		{
+			LevelRunner Runner;
+			const ResourceManifest Manifest;
+			const bool bStarted = Runner.Start(Level, Manifest.GetTilesetName(Level.Tileset), NullViews.GetLayer(), true);
+			InContext.Expect(bStarted, "starts");
+			InContext.Expect(bStarted && Runner.GetPlayer() != nullptr, "the player's tank stands");
+			const float Seconds = bStarted ? Runner.RunUntilFinished(1.0f / 30.0f, 60.0f) : 0.0f;
+			InContext.Expect(Seconds > 1.0f, "time passes");
+			InContext.Expect(Runner.GetSession().Kills > 0 || Runner.IsFinished(), "enemies fall or the level ends");
+			// Leave nothing of this run behind for the tests after it.
+			TArray<FGameObjectHandle> Left;
+			GameContext::Get<ObjectsFactory>().FindObjectIf([&Left](const FGameObjectHandle& InObject)
+				{
+					Left.PushBack(InObject);
+					return false; });
+			for (FGameObjectHandle& Object : Left)
+			{
+				if (Object)
+				{
+					Object->Destroy();
+				}
+			}
+		}
+		GameContext::Get<ObjectsFactory>().SetViewFactory(GameContext::Get<view::cocos::CocosViewFactory>()); });
+
+
 	InSuite.Add("Replay: a real level records itself and plays back from the file, whatever level is opened", [](TestContext& InContext)
 		{
 		const bool bWasHeadless = view::cocos::AreVisualsHeadless();

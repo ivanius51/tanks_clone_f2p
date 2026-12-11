@@ -1,0 +1,60 @@
+#pragma once
+
+#include <string>
+
+#include "core/GameSession.h"
+#include "game/ai/PlayerBot.h"
+#include "game/level/BattleDirector.h"
+#include "game/level/LevelBuilder.h"
+#include "game/level/LevelLoader.h"
+#include "game/level/LevelSimulation.h"
+#include "game/objects/GameObjectFwd.h"
+#include "model/combat/LevelOutcome.h"
+#include "ports/IViewFactory.h"
+#include "templates/TUniquePtr.h"
+
+namespace game
+{
+/**
+ * A level that runs with no scene: it builds the map, puts the player's tank in, starts the waves and the script, and steps
+ * them with a plain loop. The caller sets the object factory's view factory first (the null one for a run with no engine at
+ * all) and gives the layer the views go in. A bot can drive the player. Engine free.
+ */
+class LevelRunner
+{
+public:
+	LevelRunner();
+
+	/** Builds the whole level and starts it; false when the level does not build. */
+	bool Start(const LevelData& InLevel, const std::string& InTileset, ports::FViewLayer InWorld, bool bInWithBot);
+
+	/** One frame: objects, bot, waves and script, loot. Does nothing once the level has ended. */
+	void Step(float InDelta);
+
+	/** Steps by InFrame until the level ends or InLimit seconds pass; returns the seconds run. */
+	float RunUntilFinished(float InFrame, float InLimit);
+
+	bool IsFinished() const { return Outcome.IsFinished(); }
+	bool WasWon() const { return Outcome.WasWon(); }
+	float GetElapsed() const { return Elapsed; }
+	const model::GameSession& GetSession() const { return Session; }
+	const Vehicle* GetPlayer() const { return Player; }
+
+private:
+	void Finish(bool bInWon);
+
+	LevelData Level;
+	model::RectF Playfield;
+	model::GameSession Session;
+	model::LevelOutcome Outcome;
+	TUniquePtr<EnemySpawner> Spawner;
+	TUniquePtr<SceneScript> Script;
+	LevelSimulation Sim;
+	BattleDirector Director;
+	TUniquePtr<LevelBuilder> Builder;
+	TUniquePtr<PlayerBot> Bot;
+	ports::FViewLayer World;
+	Vehicle* Player = nullptr;
+	float Elapsed = 0.0f;
+};
+} // namespace game

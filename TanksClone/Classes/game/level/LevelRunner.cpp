@@ -1,0 +1,122 @@
+#include "game/level/LevelRunner.h"
+
+#include "core/GameConstants.h"
+#include "core/GameContext.h"
+#include "game/ObjectsFactory.h"
+#include "game/control/CommandsManager.h"
+#include "game/control/PlayerInputController.h"
+#include "game/objects/Vehicle.h"
+#include "game/objects/Wall.h"
+#include "model/tilemerge/GroundMap.h"
+#include "services/GroundManager.h"
+#include "services/LevelLegendManager.h"
+#include "services/ResourceManager.h"
+
+namespace game
+{
+LevelRunner::LevelRunner()
+	: Sim(Spawner, Script, Outcome)
+{
+}
+
+bool LevelRunner::Start(const LevelData& InLevel, const std::string& InTileset, const ports::FViewLayer InWorld, const bool bInWithBot)
+{
+	Level = InLevel;
+	World = InWorld;
+	Playfield = model::RectF{ { 0.0f, 0.0f }, { Level.GetColumnCount() * TileSize, Level.GetRowCount() * TileSize } };
+	Session.TotalEnemies = LevelLoader::GetTotalEnemies(Level);
+
+	model::GroundMap Floor;
+	Floor.Build(Level.Ground, GameContext::Get<LevelLegendManager>().Get(), Level.GetColumnCount(), Level.GetRowCount());
+	GameContext::Get<GroundManager>().Set(std::move(Floor), TileSize);
+
+	Director.Init({ World, &Playfield, &Session, &Level, &Spawner, &Script, Outcome.GetFinishedFlag(), true, false });
+	Builder.Reset(new LevelBuilder(Level, InTileset, World, Director));
+	Builder->OnBaseLost = [this]()
+	{
+		Outcome.SetLoseReason("RESULT_BASE_LOST");
+		Finish(false);
+	};
+	while (Builder->Step())
+	{
+	}
+
+	const model::Vec2f PlayerSpawn = Builder->GetPlayerSpawn();
+	Player = Sim.SpawnPlayer(World, Playfield, PlayerSpawn, 1.0f, 1.0f);
+	if (!Player)
+	{
+		return false;
+	}
+	Player->SetOnKilledCallback([this](GameObjectState&)
+		{
+			Player = nullptr;
+			Finish(false); });
+
+	LevelSimulation::StartInfo Info;
+	Info.World = World;
+	Info.Playfield = Playfield;
+	Info.Level = &Level;
+	Info.EnemySpawns = &Builder->GetEnemySpawns();
+	Info.Session = &Session;
+	Info.Director = &Director;
+	Info.ShowBanner = [](const std::string&) {};
+	Info.GetPlayer = [this]() -> const Vehicle*
+	{ return Player; };
+	Info.EndLevel = [this](const bool bInWon)
+	{ Finish(bInWon); };
+	Sim.Start(std::move(Info));
+
+	if (bInWithBot)
+	{
+		Bot.Reset(new PlayerBot());
+	}
+	return true;
+}
+
+void LevelRunner::Step(const float InDelta)
+{
+	if (Outcome.IsFinished() || InDelta <= 0.0f)
+	{
+		return;
+	}
+	Elapsed += InDelta;
+	// What the engine's clock driver does before the scene's frame: loads, then the clock, scheduler and timers, then the queued commands.
+	GameContext::Get<ResourceManager>().Pump();
+	GameContext::Get().Tick(InDelta * 1000.0f);
+	GameContext::Get<CommandsManager>().ForceSend();
+	Sim.BeginFrame();
+	const float WorldDelta = InDelta * Sim.GetWorldScale();
+	Sim.UpdateObjects(InDelta);
+	if (Bot)
+	{
+		if (GameContext::Get<PlayerInputController>().IsLocked())
+		{
+			Bot->Halt();
+		}
+		else
+		{
+			Bot->Update(InDelta);
+		}
+	}
+	if (Sim.UpdateRules(WorldDelta))
+	{
+		Finish(true);
+	}
+	Director.Update(WorldDelta);
+}
+
+float LevelRunner::RunUntilFinished(const float InFrame, const float InLimit)
+{
+	const float Begin = Elapsed;
+	while (!Outcome.IsFinished() && Elapsed - Begin < InLimit)
+	{
+		Step(InFrame);
+	}
+	return Elapsed - Begin;
+}
+
+void LevelRunner::Finish(const bool bInWon)
+{
+	Outcome.Finish(bInWon);
+}
+} // namespace game

@@ -1023,6 +1023,9 @@
     <Filter Include="Classes\scenes\editor">
       <UniqueIdentifier>{7c1d3a52-9b0e-4f6a-8d21-5e4b90c7a1f3}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Classes\game\headless">
+      <UniqueIdentifier>{a4234182-21f2-4533-8831-d4926ffe31f2}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\Classes\AppDelegate.h">
@@ -1112,6 +1115,9 @@
     <ClInclude Include="..\Classes\game\EventReport.h">
       <Filter>Classes\game</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\game\headless\NullView.h">
+      <Filter>Classes\game\headless</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\game\level\BattleDirector.h">
       <Filter>Classes\game\level</Filter>
     </ClInclude>
@@ -1131,6 +1137,9 @@
       <Filter>Classes\game\level</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\game\level\LevelLoader.h">
+      <Filter>Classes\game\level</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\game\level\LevelRunner.h">
       <Filter>Classes\game\level</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\game\level\LevelSimulation.h">
@@ -2251,6 +2260,9 @@
     <ClCompile Include="..\Classes\game\EventReport.cpp">
       <Filter>Classes\game</Filter>
     </ClCompile>
+    <ClCompile Include="..\Classes\game\headless\NullView.cpp">
+      <Filter>Classes\game\headless</Filter>
+    </ClCompile>
     <ClCompile Include="..\Classes\game\level\BattleDirector.cpp">
       <Filter>Classes\game\level</Filter>
     </ClCompile>
@@ -2270,6 +2282,9 @@
       <Filter>Classes\game\level</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\game\level\LevelLoader.cpp">
+      <Filter>Classes\game\level</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\game\level\LevelRunner.cpp">
       <Filter>Classes\game\level</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\game\level\LevelSimulation.cpp">
