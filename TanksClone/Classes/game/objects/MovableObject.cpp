@@ -9,6 +9,7 @@
 #include "core/GameContext.h"
 #include "game/ObjectsFactory.h"
 #include "model/physics/Collision.h"
+#include "model/physics/CornerSlide.h"
 #include "model/combat/TurnState.h"
 
 namespace game
@@ -155,6 +156,12 @@ void MovableObject::UpdateDirection(const float InAngle)
 bool MovableObject::CanMoveTo(const model::Vec2f& InPosition) const
 {
 	const model::RectF CurrentRect = GetCollisionRectAt(InPosition);
+	if (UsesRoundBody())
+	{
+		// The circle inside the box: its corners do not catch on a wall edge, and it fits a gap its width fits.
+		const float Radius = std::min(CurrentRect.Size.X, CurrentRect.Size.Y) * 0.5f;
+		return IsInsideBounds(CurrentRect) && !FindCircleBlocker(InPosition, Radius, GetPosition()) && !IsBlockedByGround(InPosition);
+	}
 	return IsInsideBounds(CurrentRect) && !FindBlocker(CurrentRect, GetCollisionRect()) && !IsBlockedByGround(InPosition);
 }
 
@@ -165,33 +172,15 @@ bool MovableObject::IsBlockedByGround(const model::Vec2f&) const
 
 bool MovableObject::SlideAroundCorner(const float InStep)
 {
-	if (CornerAssist <= 0.0f)
+	// The rule itself lives in the model; here only "does the body fit there" is answered.
+	model::Vec2f Slide;
+	if (!model::collision::FindCornerSlide(GetPosition(), Direction, InStep, CornerAssist, CornerProbeStep,
+			[this](const model::Vec2f& InPosition) { return CanMoveTo(InPosition); }, Slide))
 	{
 		return false;
 	}
-
-	// The nearest sideways shift (up to the assist distance) after which the way ahead is free.
-	const model::Vec2f Position = GetPosition();
-	const model::Vec2f Side(std::fabs(Direction.Y), std::fabs(Direction.X));
-	for (float Shift = CornerProbeStep; Shift <= CornerAssist; Shift += CornerProbeStep)
-	{
-		for (float Sign : { 1.0f, -1.0f })
-		{
-			const model::Vec2f Shifted = Position + Side * (Sign * Shift);
-			if (!CanMoveTo(Shifted) || !CanMoveTo(Shifted + Direction * InStep))
-			{
-				continue;
-			}
-			const model::Vec2f Slide = Position + Side * (Sign * std::min(Shift, InStep));
-			if (!CanMoveTo(Slide))
-			{
-				return false;
-			}
-			SetPosition(model::Vec2f(Slide.X, Slide.Y));
-			return true;
-		}
-	}
-	return false;
+	SetPosition(Slide);
+	return true;
 }
 
 void MovableObject::SeparateFromOthers(const float InDelta)

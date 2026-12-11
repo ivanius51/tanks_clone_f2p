@@ -33,6 +33,7 @@ public:
 	void SetMergeView(ports::IMergedWalls* InView);
 
 	bool Blocks(const model::RectF& InRect) const override;
+	bool BlocksCircle(const model::Vec2f& InCenter, float InRadius) const override;
 	bool SweepHit(const model::Vec2f& InFrom, const model::Vec2f& InTo, const model::Vec2f& InHalf, float& OutFraction) const override;
 
 	/** InBulletDamage is what the shot would do to a tank; a building wears down by that (or the cell damage, if more). */

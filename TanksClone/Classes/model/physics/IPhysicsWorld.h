@@ -50,6 +50,9 @@ public:
 	/** Whether a box touches a standing part of a body. */
 	virtual bool TestOverlap(BodyId InBody, const RectF& InArea) const = 0;
 
+	/** Whether a circle touches a standing part of a body. */
+	virtual bool TestOverlapCircle(BodyId InBody, const Vec2f& InCenter, float InRadius) const = 0;
+
 	/** Sweeps a box with the given half size against one body; true with the entry fraction (0-1) on a hit. */
 	virtual bool SweepBody(BodyId InBody, const Vec2f& InStart, const Vec2f& InEnd, const Vec2f& InHalf, float& OutTime) const = 0;
 

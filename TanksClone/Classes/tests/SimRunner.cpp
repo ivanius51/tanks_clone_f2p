@@ -19,6 +19,7 @@
 #include "game/objects/PhysicsObject.h"
 #include "tests/CollisionView.h"
 #include "game/objects/Vehicle.h"
+#include "game/objects/Wall.h"
 #include "game/ResourceManifest.h"
 #include "game/components/Buff.h"
 #include "game/headless/NullView.h"
@@ -248,6 +249,18 @@ namespace
 						{
 							Shape.PictureWidth = Body->GetVisual()->GetSize().X * std::abs(Body->GetVisual()->GetScale().X);
 							Shape.PictureHeight = Body->GetVisual()->GetSize().Y * std::abs(Body->GetVisual()->GetScale().Y);
+						}
+						if (const auto Standing = ObjectCast<Wall>(InObject))
+						{
+							const model::CellGrid& Mask = Standing->GetMask();
+							Shape.CellsPerSide = Mask.GetCellsPerSide();
+							for (int Row = 0; Row < Shape.CellsPerSide; ++Row)
+							{
+								for (int Column = 0; Column < Shape.CellsPerSide; ++Column)
+								{
+									Shape.Cells.push_back(Mask.IsSolid(Column, Row) ? 1 : 0);
+								}
+							}
 						}
 						if (const auto Tank = ObjectCast<Vehicle>(InObject))
 						{

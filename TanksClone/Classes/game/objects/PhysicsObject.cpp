@@ -80,6 +80,18 @@ bool PhysicsObject::Blocks(const model::RectF& InRect) const
 	return InRect.Intersects(GetCollisionRect());
 }
 
+bool PhysicsObject::BlocksCircle(const model::Vec2f& InCenter, const float InRadius) const
+{
+	const model::RectF Box = GetCollisionRect();
+	if (UsesRoundBody())
+	{
+		const float Reach = InRadius + std::min(Box.Size.X, Box.Size.Y) * 0.5f;
+		const model::Vec2f Between = InCenter - Box.GetCenter();
+		return Between.X * Between.X + Between.Y * Between.Y < Reach * Reach;
+	}
+	return model::collision::CircleIntersectsRect(InCenter, InRadius, Box);
+}
+
 PhysicsObject::~PhysicsObject()
 {
 	if (Physics.HasBody())
@@ -202,6 +214,31 @@ PhysicsObject* PhysicsObject::FindBlocker(const model::RectF& InRect, const mode
 		}
 		const model::RectF Box = Other->GetCollisionRect();
 		return model::collision::OverlapArea(InRect, Box) > model::collision::OverlapArea(InCurrent, Box) + OverlapEpsilon; });
+	return Found.Get();
+}
+
+PhysicsObject* PhysicsObject::FindCircleBlocker(const model::Vec2f& InCenter, const float InRadius, const model::Vec2f& InCurrent) const
+{
+	const model::RectF Wanted(InCenter.X - InRadius, InCenter.Y - InRadius, InRadius * 2.0f, InRadius * 2.0f);
+	const model::RectF Now(InCurrent.X - InRadius, InCurrent.Y - InRadius, InRadius * 2.0f, InRadius * 2.0f);
+	FPhysicsHandle Found = GameContext::Get<ObjectsFactory>().FindObjectIf<PhysicsObject>([this, &InCenter, InRadius, &InCurrent, &Wanted, &Now](PhysicsObject& InObject)
+		{
+		if (&InObject == this || InObject.IsDestroying() || InObject.IsPassable())
+		{
+			return false;
+		}
+		auto Other = ObjectCast<PhysicsObject>(&InObject);
+		if (!Other || !Other->IsInWorld() || !Other->BlocksCircle(InCenter, InRadius))
+		{
+			return false;
+		}
+		if (!Other->BlocksCircle(InCurrent, InRadius))
+		{
+			return true;
+		}
+		// Already touching it: a step is allowed only when it does not go deeper.
+		const model::RectF Box = Other->GetCollisionRect();
+		return model::collision::OverlapArea(Wanted, Box) > model::collision::OverlapArea(Now, Box) + OverlapEpsilon; });
 	return Found.Get();
 }
 

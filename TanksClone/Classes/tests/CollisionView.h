@@ -33,6 +33,9 @@ struct CollisionShape
 	// The way it faces (a unit vector), 0 when it has none.
 	float FacingX = 0.0f;
 	float FacingY = 0.0f;
+	// A wall: how many cells it has per side and which still stand (row by row from the bottom), 1 for standing.
+	int CellsPerSide = 0;
+	std::vector<unsigned char> Cells;
 	// Turning: it cannot shoot; its facing line is drawn in white.
 	bool bTurning = false;
 };

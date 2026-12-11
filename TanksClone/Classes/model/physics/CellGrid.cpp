@@ -180,6 +180,31 @@ int CellGrid::Chip(const HitSide InSide, const float InFrom, const float InTo, c
 	return Removed;
 }
 
+bool CellGrid::OverlapsCircle(const float InCenterX, const float InCenterY, const float InRadius) const
+{
+	const int FirstColumn = std::max(0, static_cast<int>(std::floor(InCenterX - InRadius)));
+	const int LastColumn = std::min(GridSize - 1, static_cast<int>(std::ceil(InCenterX + InRadius)) - 1);
+	const int FirstRow = std::max(0, static_cast<int>(std::floor(InCenterY - InRadius)));
+	const int LastRow = std::min(GridSize - 1, static_cast<int>(std::ceil(InCenterY + InRadius)) - 1);
+	for (int Row = FirstRow; Row <= LastRow; ++Row)
+	{
+		for (int Column = FirstColumn; Column <= LastColumn; ++Column)
+		{
+			if (!IsSolid(Column, Row))
+			{
+				continue;
+			}
+			const float DeltaX = InCenterX - std::clamp(InCenterX, static_cast<float>(Column), static_cast<float>(Column + 1));
+			const float DeltaY = InCenterY - std::clamp(InCenterY, static_cast<float>(Row), static_cast<float>(Row + 1));
+			if (DeltaX * DeltaX + DeltaY * DeltaY < InRadius * InRadius)
+			{
+				return true;
+			}
+		}
+	}
+	return false;
+}
+
 bool CellGrid::Overlaps(const float InLeft, const float InBottom, const float InRight, const float InTop) const
 {
 	const int FirstColumn = std::max(0, static_cast<int>(std::floor(InLeft)));

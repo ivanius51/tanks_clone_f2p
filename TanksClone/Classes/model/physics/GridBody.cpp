@@ -31,6 +31,16 @@ bool GridBody::Blocks(const RectF& InBox, const RectF& InRect) const
 		(InRect.GetMaxX() - InBox.GetMinX()) / Cell, (InRect.GetMaxY() - InBox.GetMinY()) / Cell);
 }
 
+bool GridBody::BlocksCircle(const RectF& InBox, const Vec2f& InCenter, const float InRadius) const
+{
+	const float Cell = GetCellSize(InBox);
+	if (Cell <= 0.0f)
+	{
+		return false;
+	}
+	return Mask.OverlapsCircle((InCenter.X - InBox.GetMinX()) / Cell, (InCenter.Y - InBox.GetMinY()) / Cell, InRadius / Cell);
+}
+
 bool GridBody::SweepHit(const RectF& InBox, const Vec2f& InFrom, const Vec2f& InTo, const Vec2f& InHalf, float& OutFraction) const
 {
 	const float Cell = GetCellSize(InBox);

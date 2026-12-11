@@ -33,6 +33,7 @@ public:
 	void QueryRadius(const Vec2f& InCenter, float InRadius, TFunctionRef<bool(BodyId)> InAccept, TArray<BodyId>& OutBodies) const override;
 	const CellGrid* GetGrid(BodyId InBody) const override;
 	bool TestOverlap(BodyId InBody, const RectF& InArea) const override;
+	bool TestOverlapCircle(BodyId InBody, const Vec2f& InCenter, float InRadius) const override;
 	bool SweepBody(BodyId InBody, const Vec2f& InStart, const Vec2f& InEnd, const Vec2f& InHalf, float& OutTime) const override;
 	GridCarveResult Carve(BodyId InBody, const RectF& InArea, HitSide InSide, float InDepthQuarters, int InDamage) override;
 	void Step(float InDeltaSeconds) override;

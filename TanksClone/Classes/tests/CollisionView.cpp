@@ -24,7 +24,7 @@ class CollisionApp : public olc::PixelGameEngine
 public:
 	explicit CollisionApp(const std::function<bool(float, CollisionFrame&)>& InNext) : Next(InNext)
 	{
-		sAppName = "collision view";
+		sAppName = "TanksClone - collision view";
 	}
 
 	bool OnUserCreate() override { return true; }
@@ -34,6 +34,11 @@ public:
 		if (GetKey(olc::Key::ESCAPE).bPressed || !Next(std::min(InSeconds, 0.1f), Frame))
 		{
 			return false;
+		}
+		// The engine writes its own name and the frame rate into the title once a second; this is the title.
+		if (const HWND Window = FindWindowA("OLC_PIXEL_GAME_ENGINE", nullptr))
+		{
+			SetWindowTextA(Window, "TanksClone - collision view");
 		}
 		Clear(olc::Pixel(24, 24, 28));
 		const float Scale = std::min(static_cast<float>(ScreenWidth()) / Frame.FieldWidth, static_cast<float>(ScreenHeight()) / Frame.FieldHeight);
@@ -73,6 +78,24 @@ public:
 				{
 					DrawRect(ToX(Shape.CenterX - Shape.PictureWidth * 0.5f), ToY(Shape.CenterY + Shape.PictureHeight * 0.5f),
 						std::max(1, ToX(Shape.PictureWidth)), std::max(1, ToX(Shape.PictureHeight)), olc::Pixel(150, 150, 200));
+				}
+				// A wall is drawn by its standing cells: what is shot away is gone for the physics too.
+				if (Shape.CellsPerSide > 0)
+				{
+					const float Cell = Shape.Width / static_cast<float>(Shape.CellsPerSide);
+					for (int Row = 0; Row < Shape.CellsPerSide; ++Row)
+					{
+						for (int Column = 0; Column < Shape.CellsPerSide; ++Column)
+						{
+							if (Shape.Cells[static_cast<size_t>(Row * Shape.CellsPerSide + Column)] != 0)
+							{
+								const int CellLeft = ToX(Shape.X + Column * Cell);
+								const int CellTop = ToY(Shape.Y + (Row + 1) * Cell);
+								DrawRect(CellLeft, CellTop, std::max(1, ToX((Column + 1) * Cell) - ToX(Column * Cell) - 1), std::max(1, ToX((Row + 1) * Cell) - ToX(Row * Cell) - 1), Color);
+							}
+						}
+					}
+					continue;
 				}
 				const int Left = ToX(Shape.X);
 				const int Top = ToY(Shape.Y + Shape.Height);

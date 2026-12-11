@@ -125,6 +125,7 @@ public:
 protected:
 	void Update(float InDelta) override;
 	bool IsBlockedByGround(const model::Vec2f& InPosition) const override;
+	bool UsesRoundBody() const override { return true; }
 	void OnBlocked() override;
 	void OnTurnFinished() override;
 	bool SpawnVolley(const WeaponDef& InWeapon);

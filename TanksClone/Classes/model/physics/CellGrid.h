@@ -37,6 +37,9 @@ public:
 
 	int Chip(HitSide InSide, float InFrom, float InTo, int InDepth, int InDamage, TArray<CellCoord>* OutBroken = nullptr);
 
+	/** Whether a circle (in cell units) touches a standing cell: a tank with round corners fits where its box would not. */
+	bool OverlapsCircle(float InCenterX, float InCenterY, float InRadius) const;
+
 	bool Overlaps(float InLeft, float InBottom, float InRight, float InTop) const;
 
 	bool Sweep(float InFromX, float InFromY, float InToX, float InToY, float InHalf, float& OutFraction) const;

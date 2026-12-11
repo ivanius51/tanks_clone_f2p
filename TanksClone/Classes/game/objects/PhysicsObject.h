@@ -35,6 +35,10 @@ public:
 	bool IsAreaFree(const model::RectF& InRect) const;
 
 	virtual bool Blocks(const model::RectF& InRect) const;
+	/** Whether a round body of this size at this center would touch it (what a tank fits through is judged by its circle). */
+	virtual bool BlocksCircle(const model::Vec2f& InCenter, float InRadius) const;
+	/** A body that collides as a circle (its box is the square around it); tanks do, so a corner does not catch them. */
+	virtual bool UsesRoundBody() const { return false; }
 	virtual bool SweepHit(const model::Vec2f& InFrom, const model::Vec2f& InTo, const model::Vec2f& InHalf, float& OutFraction) const;
 
 protected:
@@ -43,6 +47,8 @@ protected:
 	model::BodyId GetBodyId() const;
 	PhysicsObject* FindBlocker(const model::RectF& InRect) const;
 	PhysicsObject* FindBlocker(const model::RectF& InRect, const model::RectF& InCurrent) const;
+	/** The circle version: blocked at InCenter and not already (or more) at InCurrent. */
+	PhysicsObject* FindCircleBlocker(const model::Vec2f& InCenter, float InRadius, const model::Vec2f& InCurrent) const;
 	bool IsInsideBounds(const model::RectF& InRect) const;
 
 	model::CollisionChannel GetCollisionChannel() const;

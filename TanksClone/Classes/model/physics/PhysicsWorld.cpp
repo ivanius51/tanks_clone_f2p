@@ -272,6 +272,16 @@ bool PhysicsWorld::TestOverlap(const BodyId InBody, const RectF& InArea) const
 	return Found->Grid ? Found->Grid->Blocks(GetBox(*Found), InArea) : GetBox(*Found).Intersects(InArea);
 }
 
+bool PhysicsWorld::TestOverlapCircle(const BodyId InBody, const Vec2f& InCenter, const float InRadius) const
+{
+	const Body* const Found = Find(InBody);
+	if (!Found)
+	{
+		return false;
+	}
+	return Found->Grid ? Found->Grid->BlocksCircle(GetBox(*Found), InCenter, InRadius) : collision::CircleIntersectsRect(InCenter, InRadius, GetBox(*Found));
+}
+
 bool PhysicsWorld::SweepBody(const BodyId InBody, const Vec2f& InStart, const Vec2f& InEnd, const Vec2f& InHalf, float& OutTime) const
 {
 	const Body* const Found = Find(InBody);

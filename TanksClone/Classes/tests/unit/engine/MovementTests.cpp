@@ -341,9 +341,9 @@ void AddMovementTests(TestSuite& InSuite)
 						const float Y = GapTest(InContext, 14.0f);
 						InContext.Expect(Y > TileSize * 7.5f, "it got through the one-tile gap (y " + std::to_string(static_cast<int>(Y)) + ")"); });
 
-	InSuite.Add("Movement: a tank mostly against a wall does not slide, it stops", [GapTest](TestContext& InContext)
+	InSuite.Add("Movement: a tank mostly against a wall (its round side past the corner) does not slide, it stops", [GapTest](TestContext& InContext)
 		{
-						const float Y = GapTest(InContext, 30.0f);
+						const float Y = GapTest(InContext, 52.0f);
 						InContext.Expect(Y < TileSize * 6.0f, "it stopped below the wall (y " + std::to_string(static_cast<int>(Y)) + ")"); });
 
 	InSuite.Add("Spawning: an enemy never appears inside another one", [](TestContext& InContext)
