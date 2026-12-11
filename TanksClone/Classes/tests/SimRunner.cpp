@@ -1,6 +1,8 @@
 #include "tests/SimRunner.h"
 
 #include <chrono>
+#include <deque>
+#include <thread>
 #include <cstdio>
 #include <cstdlib>
 #include <string>
@@ -30,6 +32,8 @@
 #include "services/ProfileManager.h"
 #include "services/StringsManager.h"
 #include "services/UpgradeManager.h"
+#include "platform/FileLogSink.h"
+#include "ports/ILogSink.h"
 #include "tests/TestRunner.h"
 
 namespace game::tests
@@ -53,10 +57,77 @@ namespace
 		return Line.substr(ValueAt + 1, End == std::string::npos ? std::string::npos : End - ValueAt - 1);
 	}
 
+	bool GbLive = false;
+
+	/** Keeps the last log lines for the live screen and passes every line on to the real sink. */
+	class RecentLogSink : public ports::ILogSink
+	{
+	public:
+		explicit RecentLogSink(ports::ILogSink* const InNext) : Next(InNext) {}
+
+		void Write(const model::ELogLevel InLevel, const std::string_view InText) override
+		{
+			Recent.emplace_back(InText);
+			if (Recent.size() > MaxLines)
+			{
+				Recent.pop_front();
+			}
+			if (Next)
+			{
+				Next->Write(InLevel, InText);
+			}
+		}
+
+		void Flush() override
+		{
+			if (Next)
+			{
+				Next->Flush();
+			}
+		}
+
+		ports::ILogSink* GetNext() const { return Next; }
+		const std::deque<std::string>& GetRecent() const { return Recent; }
+
+	private:
+		static constexpr size_t MaxLines = 14;
+		ports::ILogSink* Next;
+		std::deque<std::string> Recent;
+	};
+
+	/** One screen: home, the map with its legend, then the latest log lines, and clear what is left of the old one. */
+	void DrawLiveScreen(const LevelRunner& InRunner, const RecentLogSink& InLog, const int InLevel, const double InWall, const float InSeconds)
+	{
+		std::string Screen = "\x1b[H";
+		char Header[160];
+		std::snprintf(Header, sizeof(Header), "level %d  %.0f s played  %.1fx real time", InLevel, InSeconds, InWall > 0.0 ? InSeconds / InWall : 0.0);
+		Screen += std::string(Header) + "\n" + InRunner.DescribeMap(' ', 3) + "\n--- log ---\n";
+		for (const std::string& Line : InLog.GetRecent())
+		{
+			Screen += Line.substr(0, 150) + "\n";
+		}
+		// Every line clears what the previous screen left behind its end, then everything below.
+		std::string Cleared;
+		for (const char Letter : Screen)
+		{
+			if (Letter == '\n')
+			{
+				Cleared += "\x1b[K";
+			}
+			Cleared += Letter;
+		}
+		Cleared += "\x1b[J";
+		std::fputs(Cleared.c_str(), stdout);
+		std::fflush(stdout);
+	}
+
 	void Say(const std::string& InLine)
 	{
-		std::printf("%s\n", InLine.c_str());
-		std::fflush(stdout);
+		if (!GbLive)
+		{
+			std::printf("%s" "\n", InLine.c_str());
+			std::fflush(stdout);
+		}
 		model::Log::Info("sim: %s", InLine.c_str());
 	}
 
@@ -129,6 +200,24 @@ int RunSimulationNoWindow()
 	const std::string SecondsText = ArgumentValue("--sim-seconds");
 	const float Limit = SecondsText.empty() ? 120.0f : static_cast<float>(std::atof(SecondsText.c_str()));
 	const bool bMaps = std::strstr(GetCommandLineA(), "--sim-map") != nullptr;
+	const std::string SpeedText = ArgumentValue("--sim-live");
+	const bool bLive = std::strstr(GetCommandLineA(), "--sim-live") != nullptr;
+	const float Speed = SpeedText.empty() ? 1.0f : std::max(0.1f, static_cast<float>(std::atof(SpeedText.c_str())));
+	RecentLogSink Recent(model::Log::GetSink());
+	if (bLive)
+	{
+		// The console shows one screen that is redrawn; the log goes to the file and to the screen's lower part.
+		GbLive = true;
+		FileLogSink::SetEchoToConsole(false);
+		model::Log::SetSink(&Recent);
+		const HANDLE Out = GetStdHandle(STD_OUTPUT_HANDLE);
+		DWORD Mode = 0;
+		if (GetConsoleMode(Out, &Mode))
+		{
+			SetConsoleMode(Out, Mode | ENABLE_VIRTUAL_TERMINAL_PROCESSING);
+		}
+		std::fputs("\x1b[2J", stdout);
+	}
 	const bool bBot = std::strstr(GetCommandLineA(), "--sim-nobot") == nullptr;
 	const int Count = LevelLoader::GetBuiltinCount();
 	const int First = Which.empty() ? 0 : std::max(0, std::atoi(Which.c_str()) - 1);
@@ -163,11 +252,25 @@ int RunSimulationNoWindow()
 			}
 			if (bMaps)
 			{
-				Say(Runner.DescribeMap());
+				Say(Runner.DescribeMap('\t'));
 			}
 			// A line of status every simulated 10 seconds, so a long run shows it is alive.
 			while (!Runner.IsFinished() && Seconds < Limit)
 			{
+				if (bLive)
+				{
+					// About 30 screens a second; the steps per screen follow the speed (1 is real time).
+					const auto FrameStart = std::chrono::steady_clock::now();
+					const int Steps = std::max(1, static_cast<int>(std::lround(2.0f * Speed)));
+					for (int Step = 0; Step < Steps && !Runner.IsFinished(); ++Step)
+					{
+						Runner.Step(1.0f / 60.0f);
+						Seconds += 1.0f / 60.0f;
+					}
+					DrawLiveScreen(Runner, Recent, Index + 1, std::chrono::duration<double>(std::chrono::steady_clock::now() - Begin).count(), Seconds);
+					std::this_thread::sleep_until(FrameStart + std::chrono::milliseconds(33));
+					continue;
+				}
 				Seconds += Runner.RunUntilFinished(1.0f / 60.0f, 10.0f);
 				const double Wall = std::chrono::duration<double>(std::chrono::steady_clock::now() - Begin).count();
 				std::printf("\r  level %d: %5.0f s played, %d kills of %d, %.0fx real time   ", Index + 1, Seconds, Runner.GetSession().Kills, Runner.GetSession().TotalEnemies, Wall > 0.0 ? Seconds / Wall : 0.0);
@@ -175,7 +278,7 @@ int RunSimulationNoWindow()
 			}
 			if (bMaps)
 			{
-				Say(Runner.DescribeMap());
+				Say(Runner.DescribeMap('\t'));
 			}
 			bFinished = Runner.IsFinished();
 			bWon = Runner.WasWon();
@@ -188,6 +291,12 @@ int RunSimulationNoWindow()
 		std::snprintf(Line, sizeof(Line), "level %d: %s after %.0f s of play (%.2f s real, %.0fx), kills %d of %d", Index + 1, bFinished ? (bWon ? "won" : "lost") : "not finished", Seconds, Wall, Wall > 0.0 ? Seconds / Wall : 0.0, Kills, Total);
 		std::printf("\r%-100s\n", "");
 		Say(Line);
+	}
+	if (bLive)
+	{
+		model::Log::SetSink(Recent.GetNext());
+		GbLive = false;
+		FileLogSink::SetEchoToConsole(true);
 	}
 	Say(Failed == 0 ? "done" : "done with problems: " + std::to_string(Failed));
 	return Failed == 0 ? 0 : 1;

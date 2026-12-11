@@ -37,8 +37,9 @@ public:
 	/**
 	 * The level as text, one character per tile, top row first: what stands there now (# wall, P the player, E an enemy, o a bullet,
 	 * + a pickup) over the tile the level was built from (. is empty). A header line gives the time, kills and health.
+	 * Cells are separated by InDelimiter (a tab pastes into a spreadsheet) and padded to InCellWidth when it is set (for a console).
 	 */
-	std::string DescribeMap() const;
+	std::string DescribeMap(char InDelimiter = ',', int InCellWidth = 0) const;
 
 	bool IsFinished() const { return Outcome.IsFinished(); }
 	bool WasWon() const { return Outcome.WasWon(); }

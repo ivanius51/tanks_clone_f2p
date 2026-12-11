@@ -20,6 +20,9 @@ public:
 	void Write(model::ELogLevel InLevel, std::string_view InText) override;
 	void Flush() override;
 
+	/** Off: lines stay out of stdout (a run that draws its own console screen). The file still gets them. */
+	static void SetEchoToConsole(bool bInEcho);
+
 private:
 	std::ofstream File;
 };

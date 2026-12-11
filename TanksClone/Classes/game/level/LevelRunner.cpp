@@ -127,7 +127,7 @@ void LevelRunner::Finish(const bool bInWon)
 
 namespace game
 {
-std::string LevelRunner::DescribeMap() const
+std::string LevelRunner::DescribeMap(const char InDelimiter, const int InCellWidth) const
 {
 	const int Rows = Level.GetRowCount();
 	const int Columns = Level.GetColumnCount();
@@ -181,10 +181,15 @@ std::string LevelRunner::DescribeMap() const
 		for (int Column = 0; Column < Columns; ++Column)
 		{
 			const std::string& Cell = Cells[static_cast<size_t>(Row * Columns + Column)];
-			Text += (Column > 0 ? "," : "") + (Cell.empty() ? std::string(".") : Cell);
+			std::string Shown = Cell.empty() ? std::string(".") : Cell;
+			if (static_cast<int>(Shown.size()) < InCellWidth)
+			{
+				Shown.append(static_cast<size_t>(InCellWidth) - Shown.size(), ' ');
+			}
+			Text += (Column > 0 ? std::string(1, InDelimiter) : std::string()) + Shown;
 		}
 		Text += "\n";
 	}
-	return Text + Legend + "csv: . empty, s enemy spawn, # wall, o bullet, + pickup, digits enemies (see the list), P player; several in one cell are joined, e.g. 2o" + "\n";
+	return Text + Legend + "cells: . empty, s enemy spawn, # wall, o bullet, + pickup, digits enemies (see the list), P player; several in one cell are joined, e.g. 2o" + "\n";
 }
 } // namespace game

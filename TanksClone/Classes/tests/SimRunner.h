@@ -3,7 +3,7 @@
 namespace game::tests
 {
 /**
- * "TanksClone.exe --sim[=<levels>] [--sim-seconds=<n>] [--sim-nobot] [--sim-map]": plays built-in levels with a plain loop and the bot, with no window
+ * "TanksClone.exe --sim[=<levels>] [--sim-seconds=<n>] [--sim-nobot] [--sim-map] [--sim-live[=<speed>]]": plays built-in levels with a plain loop and the bot, with no window
  * and no atlases (views draw nothing). A console window shows each level as it runs and the result; the same lines go to game.log.
  * Returns the exit code (0: every level ran). The game context must exist; the engine's director is not started.
  */

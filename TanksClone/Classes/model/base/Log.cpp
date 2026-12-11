@@ -19,6 +19,11 @@ void Log::SetSink(ports::ILogSink* const InSink)
 	GSink = InSink;
 }
 
+ports::ILogSink* Log::GetSink()
+{
+	return GSink;
+}
+
 void Log::Flush()
 {
 	if (GSink)

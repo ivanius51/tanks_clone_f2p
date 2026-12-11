@@ -23,6 +23,8 @@ class Log
 {
 public:
 	static void SetSink(ports::ILogSink* InSink);
+	/** The installed sink, or null; a sink that wraps another one forwards to it. */
+	static ports::ILogSink* GetSink();
 
 	/** Writes out what the sink kept back: lines are buffered until the end of the frame (warnings and errors go out at once). */
 	static void Flush();
