@@ -10,6 +10,7 @@
 #include "platform/FileLogSink.h"
 #include "services/ConfigPacker.h"
 #include "tests/CrashTests.h"
+#include "tests/SimRunner.h"
 #include "tests/TestRunner.h"
 
 USING_NS_CC;
@@ -37,6 +38,11 @@ int WINAPI _tWinMain([[maybe_unused]] HINSTANCE hInstance, HINSTANCE hPrevInstan
 
 	// Declared first, so the managers outlive the application object.
 	game::GameContext Context;
+	// Plays levels with a plain loop: no window, no engine start (--sim).
+	if (game::tests::IsSimulationMode())
+	{
+		return game::tests::RunSimulationNoWindow();
+	}
 	AppDelegate app;
 	return Application::getInstance()->run();
 }

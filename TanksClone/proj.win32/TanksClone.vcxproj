@@ -787,6 +787,7 @@
     <ClInclude Include="..\Classes\tests\MenuTests.h" />
     <ClInclude Include="..\Classes\tests\NodeOf.h" />
     <ClInclude Include="..\Classes\tests\Showcase.h" />
+    <ClInclude Include="..\Classes\tests\SimRunner.h" />
     <ClInclude Include="..\Classes\tests\TestRunner.h" />
     <ClInclude Include="..\Classes\tests\TestSelection.h" />
     <ClInclude Include="..\Classes\tests\unit\engine\CocosConvertTests.h" />
@@ -1032,6 +1033,7 @@
     <ClCompile Include="..\Classes\tests\editor\EditorToolsTests.cpp" />
     <ClCompile Include="..\Classes\tests\framework\EngineSandbox.cpp" />
     <ClCompile Include="..\Classes\tests\framework\TestFramework.cpp" />
+    <ClCompile Include="..\Classes\tests\SimRunner.cpp" />
     <ClCompile Include="..\Classes\tests\unit\engine\CocosConvertTests.cpp" />
     <ClCompile Include="..\Classes\tests\unit\engine\DataTests.cpp" />
     <ClCompile Include="..\Classes\tests\unit\engine\DepthLookTests.cpp" />

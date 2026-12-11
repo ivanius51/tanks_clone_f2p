@@ -1886,6 +1886,9 @@
     <ClInclude Include="..\Classes\tests\Showcase.h">
       <Filter>Classes\tests</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\tests\SimRunner.h">
+      <Filter>Classes\tests</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\tests\TestRunner.h">
       <Filter>Classes\tests</Filter>
     </ClInclude>
@@ -2822,6 +2825,9 @@
       <Filter>Classes\tests</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\tests\Showcase.cpp">
+      <Filter>Classes\tests</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\tests\SimRunner.cpp">
       <Filter>Classes\tests</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\tests\TestRunner.cpp">
