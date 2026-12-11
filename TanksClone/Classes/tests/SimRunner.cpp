@@ -23,6 +23,7 @@
 #include "game/level/LevelRunner.h"
 #include "model/base/Log.h"
 #include "services/ConfigRefs.h"
+#include "services/AudioManager.h"
 #include "services/DifficultyManager.h"
 #include "services/InputManager.h"
 #include "services/LevelLegendManager.h"
@@ -82,6 +83,9 @@ namespace
 		GameContext::Get<UpgradeManager>().Init();
 		GameContext::Get<InputManager>().Init();
 		GameContext::Get<ProfileManager>().Get() = PlayerProfile();
+		// No window and no speakers: nothing may start a sound.
+		GameContext::Get<ProfileManager>().Get().bSoundEnabled = false;
+		GameContext::Get<AudioManager>().SetEnabled(false);
 	}
 
 	void DestroyAllObjects()
