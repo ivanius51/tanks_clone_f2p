@@ -6,12 +6,14 @@
 #include "core/GameConstants.h"
 #include "core/GameContext.h"
 #include "game/ObjectsFactory.h"
+#include "game/headless/NullView.h"
 #include "game/control/CommandsManager.h"
 #include "game/control/PlayerInputController.h"
 #include "game/objects/Vehicle.h"
 #include "game/objects/Wall.h"
 #include "model/base/Log.h"
 #include "model/base/Random.h"
+#include "model/base/SimulationClock.h"
 #include "model/replay/Replay.h"
 #include "viewmodel/GameObjectState.h"
 #include "model/tilemerge/GroundMap.h"
@@ -30,6 +32,8 @@ bool LevelRunner::Start(const LevelData& InLevel, const std::string& InTileset, 
 {
 	Level = InLevel;
 	World = InWorld;
+	// Every run counts its game time from zero, so timers fall due on the same frames as in a recorded level.
+	GameContext::Get<model::SimulationClock>().ResetGameplay();
 	Playfield = model::RectF{ { 0.0f, 0.0f }, { Level.GetColumnCount() * TileSize, Level.GetRowCount() * TileSize } };
 	Session.TotalEnemies = LevelLoader::GetTotalEnemies(Level);
 
@@ -90,6 +94,7 @@ void LevelRunner::Step(const float InRawDelta)
 	const float InDelta = static_cast<float>(std::max(1.0f, std::round(InRawDelta * 1000000.0f))) * 0.000001f;
 	Elapsed += InDelta;
 	// What the engine's clock driver does before the scene's frame: loads, then the clock, scheduler and timers, then the queued commands.
+	headless::NullObjectVisual::RunPendingDetaches();
 	GameContext::Get<ResourceManager>().Pump();
 	GameContext::Get().Tick(InDelta * 1000.0f);
 	GameContext::Get<CommandsManager>().ForceSend();

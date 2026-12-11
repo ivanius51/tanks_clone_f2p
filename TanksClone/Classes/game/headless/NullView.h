@@ -13,7 +13,14 @@ namespace game::headless
 class NullObjectVisual final : public ports::IObjectVisual
 {
 public:
-	explicit NullObjectVisual(float InSize);
+	explicit NullObjectVisual(const model::Vec2f& InSize);
+	~NullObjectVisual() override;
+
+	/**
+	 * The engine takes a node off its parent at the start of the next frame, and only then does the object finish dying. A run with
+	 * no engine does the same: removals wait here, and the loop calls this once at the start of each frame.
+	 */
+	static void RunPendingDetaches();
 
 	void SetPosition(const model::Vec2f& InPosition) override { Position = InPosition; }
 	model::Vec2f GetPosition() const override { return Position; }
@@ -33,8 +40,7 @@ public:
 	void PlayExplosion(const model::Vec2f&, bool) override {}
 	void PlayRepairPulse(const model::Vec2f&) override {}
 	void ApplyAttachment(const model::Attachment&, model::AttachmentSet::EChange) override {}
-	/** There is no parent to wait for: from now on the visual is not running, which makes the object finish its detach itself. */
-	void RemoveFromParentLater() override { bDetached = true; }
+	void RemoveFromParentLater() override;
 	void ScheduleUpdate(const TFunction<void(float)>&) override {}
 	void UnscheduleUpdate() override {}
 	void SetOnDetached(const TFunction<void()>& InOnDetached) override { OnDetached = InOnDetached; }
@@ -44,9 +50,12 @@ private:
 	model::Vec2f Position;
 	float Rotation = 0.0f;
 	model::Vec2f Size;
-	model::Vec2f Scale { 1.0f, 1.0f };
+	model::Vec2f Scale{ 1.0f, 1.0f };
 	bool bVisible = true;
+	void Detach();
+
 	bool bDetached = false;
+	bool bQueued = false;
 	TFunction<void()> OnDetached;
 };
 
@@ -54,7 +63,8 @@ private:
 class NullViewFactory final : public ports::IViewFactory, public FNonCopyableNonMovable
 {
 public:
-	explicit NullViewFactory(float InTileSize) : TileSize(InTileSize) {}
+	/** Reads the sprite sizes of configs/platform/frame_sizes.json (made by tools/gen_frame_sizes.py) once. */
+	explicit NullViewFactory(float InTileSize);
 
 	bool Attach(GameObjectState& InObject, EObjectType InType, const model::JsonValue::Object& InData, ports::FViewLayer InLayer) override;
 	void Release(const GameObjectState&, bool) override {}
@@ -66,7 +76,10 @@ public:
 	ports::FViewLayer GetLayer() const { return ports::FViewLayer(const_cast<char*>(&LayerToken)); }
 
 private:
+	model::Vec2f FindSpriteSize(const model::JsonValue::Object& InData) const;
+
 	float TileSize;
+	TMap<FPersistentString, model::Vec2f> FrameSizes;
 	char LayerToken = 0;
 };
 } // namespace game::headless

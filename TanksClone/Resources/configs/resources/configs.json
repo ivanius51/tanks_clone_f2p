@@ -58,6 +58,7 @@
 		"cfg.mine": "configs/objects/movables/projectiles/mine.json",
 		"cfg.background": "configs/levels/background.json",
 		"cfg.display": "configs/platform/display.json",
+		"cfg.frame_sizes": "configs/platform/frame_sizes.json",
 		"cfg.buffs": "configs/balance/buffs.json",
 		"cfg.credits": "configs/audio/credits.json",
 		"cfg.ai.tank_ai": "configs/ai/tank_ai.json",
