@@ -1,6 +1,6 @@
 # Art Guide: budgets and rules for SD (pixel art) and HD
 
-Status: draft for review, 2026-11-20. Companion to `RESOURCE_REWORK_PLAN.md`.
+Status: draft for review, 2026-11-20; checked against the code 2026-12-11. Companion to `RESOURCE_REWORK_PLAN.md`.
 
 ## 0. Principles
 
@@ -34,12 +34,12 @@ Status: draft for review, 2026-11-20. Companion to `RESOURCE_REWORK_PLAN.md`.
 ## 2. Palettes
 
 **SD**
-- One master palette of **32 colours** (`art_src/palettes/sd_master.gpl`). Each sprite should use 4 to 12 colours from it, with no gradients and no anti-aliasing against transparency.
+- One master palette of **32 colours** (planned: `art_src/palettes/sd_master.gpl`; `art_src/` does not exist yet). Each sprite should use 4 to 12 colours from it, with no gradients and no anti-aliasing against transparency.
 - ETeam colours are swapped through 4 **ramp slots** (dark, mid, light, highlight), and a player style only defines those 4 colours. This lets one tank sprite serve 6 or more player styles with no new art.
 - Ground tiles have low contrast, using mid to dark values. Blocks have medium contrast, and tanks, bullets and pickups have high contrast. That order keeps gameplay objects popping out from the background.
 
 **HD**
-- Free colour, but every tileset keeps a **mood palette** of 5 to 8 key colours (`art_src/palettes/<tileset>.json`) that HD art must respect.
+- Free colour, but every tileset keeps a **mood palette** of 5 to 8 key colours (planned: `art_src/palettes/<tileset>.json`) that HD art must respect.
 - ETeam colour is a separate **mask layer**, `<id>_mask.png`, tinted at runtime, so styles need no repaint.
 - Ground saturation should stay at 60% or less of the saturation of units.
 
@@ -47,7 +47,7 @@ Status: draft for review, 2026-11-20. Companion to `RESOURCE_REWORK_PLAN.md`.
 - Every ground tile must tile: opposite edges continue each other. Build tone from wraparound noise (period = tile size) and draw details on a padded layer folded back with wraparound (`wrap_noise`, `stamp_wrapped` in `reference_assets/tools/gen_placeholder_art.py`), so nothing is clipped at an edge.
 - Spread details over a jittered grid (`scattered_points`), never pure random: clumps read as a repeating stamp.
 - Each tileset ships at least **4 ground variants** with different detail density; the game picks one per cell.
-- Check before packing: `python reference_assets/tools/check_tileable.py` (exit code 0). It fails a tile whose tone jump across a wrapped edge exceeds 1.25 times the 90th percentile of jumps across interior lines.
+- Check before packing: `python reference_assets/tools/check_tileable.py` (exit code 0, run from the repo root). It fails a tile whose tone jump across a wrapped edge exceeds 1.25 times the 90th percentile of jumps across interior lines.
 
 ## 3. Animation budgets
 
@@ -110,10 +110,26 @@ In SD mode, an emitter must look acceptable at 25% of its count, because a low q
 
 1. Write the brief: describe the asset in `brief.md`, using the sizes, frames and palette above.
 2. Draw or generate it: SD in Aseprite against the master palette, HD painted or generated and then cleaned by hand.
-3. Run `tools/build_atlases.py`, which builds both modes and fails if any budget is exceeded.
-4. Run `validate_content` as part of `--test`. It checks that every config id has frames in both modes and that the frame counts match the fx configs.
+3. Pack the atlases with `reference_assets/tools/pack_atlases.py`. (Planned: a `tools/build_atlases.py` that builds both modes and fails if a budget is exceeded.)
+4. Planned: `validate_content` as part of `--test`. It should check that every config id has frames in both modes and that the frame counts match the fx configs.
 5. Capture screenshots for `docs/history`.
 
 ## 8. Placeholders
 
 The current generated placeholder atlases stay in place until each id has a final asset in both modes. After that, the placeholder for that id can be removed. A missing HD asset falls back to the SD asset, upscaled with nearest-neighbour filtering, and the fallback is logged once.
+
+## 9. Ground relief (splat shader)
+
+The field ground is lit by the sun in the shader (`Classes/ui/Background.cpp`), so art for it follows these rules:
+
+- **Picture brightness is height.** A brighter ground pixel is treated as higher. Keep ground tones soft and avoid single-pixel bright or dark grain, because it turns into noisy relief.
+- **Sun direction** comes from the screen shadow of `configs/looks/depth_look.json`, read once when the level is built.
+- **Grass blades** are drawn by the shader, not painted: keep painted grass tiles free of baked blade lines. Tune them with `blade_columns`, `blade_rows`, `blade_lean`, `blade_length`, `blade_strength` (and `bump`) in the field splat entry of `configs/editor/tile_merge.json`.
+- The CPU fallback ground has no sun relief and no blades.
+- To inspect the relief only, start the game with the environment variable `TANKS_SPLAT_BUMP_DEBUG` set; it shows a grey bump map.
+
+## 10. Tank colours (slots)
+
+- Tank art is painted **green**; the game repaints the green parts at runtime and keeps their brightness, so shading survives. Do not use other greens on a tank hull or turret except the paintable areas. Tracks are not repainted.
+- `configs/looks/tank_look.json`, key `slots`, defines per slot a turret colour (the player colour) and a hull colour (a real-world tank colour). Slot 0 is empty and keeps the art as drawn. Up to 4 slots; a tank picks one with `"color_slot": N` in its config.
+- Recolouring works only with lighting on. The plain shader fallback and the HUD portrait keep the original green.
