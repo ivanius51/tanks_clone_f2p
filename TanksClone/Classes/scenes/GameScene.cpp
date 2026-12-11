@@ -372,41 +372,20 @@ void GameScene::FinishInit()
 			CurrentWave.Interval *= CurrentDifficulty().SpawnInterval;
 		}
 	}
-	Director.LoadDrops();
-	Spawner.Reset(new EnemySpawner(World, FromCocos(Playfield), Level, EnemySpawns));
-	Spawner->OnSpawned = [this](Vehicle& InEnemy)
-	{
-		Director.SetUpEnemy(InEnemy, true);
-	};
-	if (!Level.Script.IsEmpty())
-	{
-		Script = MakeUnique<SceneScript>(Level.Script, Level.GetRowCount(), [this](const std::string& InText)
-			{ ShowBanner(Text(InText)); });
-		Script->SetCounterSource([this](const std::string& InName)
-			{
-					const TMap<FPersistentString, int> Counters = { { "kills", Session.Kills },{ "defeated", Session.Defeated },{ "pickups", Session.DropsPicked },{ "wave", Session.WaveNumber } };
-					auto* const Found = Counters.Find(InName);
-					return Found ? *Found : 0; });
-		Script->SetInputLockHandler([](const bool bInLocked)
-			{ GameContext::Get<PlayerInputController>().SetLocked(bInLocked); });
-		Script->SetPlayerSource([this]() -> const Vehicle*
-			{ return Player; });
-		Script->SetEndLevelHandler([this](const bool bInWon)
-			{ Finish(bInWon, bInWon ? ResultDelayWin : ResultDelayLose); });
-	}
-	Spawner->OnWaveStarted = [this](const int InWave, const int InWaveCount)
-	{
-		Session.WaveNumber = InWave;
-		Session.WaveCount = InWaveCount;
-		if (InWaveCount > 1 && InWave == InWaveCount)
-		{
-			GameContext::Get<MusicManager>().Request(model::MusicMood::Intense);
-		}
-		if (InWaveCount > 1)
-		{
-			ShowBanner(Text("WAVE_WORD") + " " + std::to_string(InWave) + "/" + std::to_string(InWaveCount));
-		}
-	};
+	LevelSimulation::StartInfo Info;
+	Info.World = World;
+	Info.Playfield = PlayfieldModel;
+	Info.Level = &Level;
+	Info.EnemySpawns = &EnemySpawns;
+	Info.Session = &Session;
+	Info.Director = &Director;
+	Info.ShowBanner = [this](const std::string& InText)
+	{ ShowBanner(InText); };
+	Info.GetPlayer = [this]() -> const Vehicle*
+	{ return Player; };
+	Info.EndLevel = [this](const bool bInWon)
+	{ Finish(bInWon, bInWon ? ResultDelayWin : ResultDelayLose); };
+	Sim.Start(std::move(Info));
 
 	AddActionHandler(this, [this](const model::InputAction InAction)
 		{
