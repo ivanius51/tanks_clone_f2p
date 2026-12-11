@@ -210,7 +210,8 @@ namespace
 		}
 		const auto OnKey = [&Keys](const CollisionKey InKey, const bool bInPressed)
 		{
-			static const model::Key Mapped[] = { model::Key::Up, model::Key::Down, model::Key::Left, model::Key::Right, model::Key::W, model::Key::A, model::Key::S, model::Key::D, model::Key::Space };
+			static const model::Key Mapped[] = { model::Key::Up, model::Key::Down, model::Key::Left, model::Key::Right, model::Key::W, model::Key::A, model::Key::S, model::Key::D, model::Key::Space,
+				model::Key::Q, model::Key::E, model::Key::Tab, model::Key::Shift, model::Key::Digit1, model::Key::Digit2, model::Key::Digit3 };
 			Keys.Send(Mapped[static_cast<int>(InKey)], bInPressed);
 		};
 		ShowCollisions(1000, 800, [&](const float InReal, CollisionFrame& OutFrame)

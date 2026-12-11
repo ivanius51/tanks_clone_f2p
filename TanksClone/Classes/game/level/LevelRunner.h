@@ -29,9 +29,9 @@ public:
 
 	/**
 	 * Records the run (call before Start): the seed, every frame's length and the player's commands, as the scene does, so the
-	 * file plays back in the real game. A test-run recording: the level is not stored, the player gives it again.
+	 * file plays back in the real game. InSeed 0 takes the time as the seed. A test-run recording: the level is not stored, the player gives it again.
 	 */
-	void StartRecording();
+	void StartRecording(std::uint64_t InSeed = 0);
 	/** The recording so far, or null when the run is not recorded. */
 	const model::Replay* GetRecording() const { return Replay ? &Replay->GetRecording() : nullptr; }
 

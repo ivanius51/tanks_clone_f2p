@@ -35,7 +35,9 @@ public:
 		if (OnKey)
 		{
 			const std::pair<olc::Key, CollisionKey> Keys[] = { { olc::Key::UP, CollisionKey::Up }, { olc::Key::DOWN, CollisionKey::Down }, { olc::Key::LEFT, CollisionKey::Left }, { olc::Key::RIGHT, CollisionKey::Right },
-				{ olc::Key::W, CollisionKey::W }, { olc::Key::A, CollisionKey::A }, { olc::Key::S, CollisionKey::S }, { olc::Key::D, CollisionKey::D }, { olc::Key::SPACE, CollisionKey::Space } };
+				{ olc::Key::W, CollisionKey::W }, { olc::Key::A, CollisionKey::A }, { olc::Key::S, CollisionKey::S }, { olc::Key::D, CollisionKey::D }, { olc::Key::SPACE, CollisionKey::Space },
+				{ olc::Key::Q, CollisionKey::Q }, { olc::Key::E, CollisionKey::E }, { olc::Key::TAB, CollisionKey::Tab }, { olc::Key::SHIFT, CollisionKey::Shift },
+				{ olc::Key::K1, CollisionKey::One }, { olc::Key::K2, CollisionKey::Two }, { olc::Key::K3, CollisionKey::Three } };
 			for (const auto& [Pressed, Mapped] : Keys)
 			{
 				const olc::HWButton State = GetKey(Pressed);

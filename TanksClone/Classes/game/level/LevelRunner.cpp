@@ -29,7 +29,7 @@ LevelRunner::LevelRunner()
 {
 }
 
-void LevelRunner::StartRecording()
+void LevelRunner::StartRecording(const std::uint64_t InSeed)
 {
 	model::ReplayPreconditions Before;
 	Before.Level = "-1";
@@ -37,6 +37,10 @@ void LevelRunner::StartRecording()
 	Before.Build = __DATE__ " " __TIME__;
 	ReplayRequest Request;
 	Request.bRecord = true;
+	if (InSeed != 0)
+	{
+		Request.Seed.Set(InSeed);
+	}
 	Replay = ReplaySession::Create(std::move(Request), std::move(Before), std::filesystem::path());
 	if (Replay)
 	{

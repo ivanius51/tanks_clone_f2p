@@ -18,6 +18,8 @@ struct ReplayRequest
 	/** Where a recording is saved; empty uses the replay folder (or memory only without one). */
 	std::filesystem::path RecordPath;
 	TOptional<model::Replay> Playback;
+	/** A recording takes this seed instead of the time (to play a given run again). */
+	TOptional<std::uint64_t> Seed;
 };
 
 /**

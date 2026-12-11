@@ -60,7 +60,14 @@ enum class CollisionKey
 	A,
 	S,
 	D,
-	Space
+	Space,
+	Q,
+	E,
+	Tab,
+	Shift,
+	One,
+	Two,
+	Three
 };
 
 /**
