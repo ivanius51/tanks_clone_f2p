@@ -501,8 +501,8 @@ void DecorLayer::BuildLive(const LiveShadow& InShadow) const
 			Flat->setPosition(At);
 			Flat->setScaleY(0.35f);
 			Ground2D->addChild(Flat, -1);
-			// the dark crescent opens toward the shadow; the lit one, the same ring turned round, opens toward the sun
-			for (const auto& [Color, Opacity, Rotation] : { std::tuple{ Dark, 140, Turn }, std::tuple{ Lit, 50, Turn + 180.0f } })
+			// the dark crescent opens toward the shadow (a lit far wall looked like dirt around a bush, so the dark wall alone)
+			for (const auto& [Color, Opacity, Rotation] : { std::tuple{ Dark, 150, Turn } })
 			{
 				if (cocos2d::Sprite* const Rim = cocos2d::Sprite::createWithTexture(GetPitRim()))
 				{
