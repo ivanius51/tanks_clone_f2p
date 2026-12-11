@@ -20,6 +20,8 @@ namespace
 		return 1u << static_cast<unsigned int>(InButton);
 	}
 
+	int HubCount = 0;
+
 	constexpr int StickDeadZone = 12000;
 	constexpr int TriggerThreshold = 12000;
 
@@ -73,6 +75,11 @@ namespace
 
 SdlGamepadHub::SdlGamepadHub()
 {
+	// SDL has one global event queue: a second hub would take events from the first.
+	if (++HubCount > 1)
+	{
+		model::Log::Info("More than one SdlGamepadHub: they share SDL's event queue and miss each other's devices");
+	}
 	SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "1");
 	bReady = SDL_InitSubSystem(SDL_INIT_JOYSTICK | SDL_INIT_GAMECONTROLLER) == 0;
 	if (!bReady)
@@ -83,6 +90,7 @@ SdlGamepadHub::SdlGamepadHub()
 
 SdlGamepadHub::~SdlGamepadHub()
 {
+	--HubCount;
 	for (Pad& Entry : Pads)
 	{
 		SDL_GameControllerClose(static_cast<SDL_GameController*>(Entry.Controller));
@@ -124,8 +132,8 @@ void SdlGamepadHub::OnAdded(const int InIndex)
 	Event.Device.Key = { model::InputBackend::Sdl, Added.InstanceId };
 	Event.Device.Kind = model::DeviceKind::Gamepad;
 	const char* const Name = SDL_GameControllerName(Controller);
-	Event.Device.Name = Name ? Name : "";
-	Event.Device.Identity = std::string(Guid) + (Serial ? std::string("/") + Serial : std::string());
+	Event.Device.Name = FPersistentString(Name ? Name : "");
+	Event.Device.Identity = FPersistentString(std::string(Guid) + (Serial ? std::string("/") + Serial : std::string()));
 	Event.Device.VendorId = SDL_GameControllerGetVendor(Controller);
 	Event.Device.ProductId = SDL_GameControllerGetProduct(Controller);
 	Event.Device.bVirtual = SDL_JoystickIsVirtual(InIndex) == SDL_TRUE;

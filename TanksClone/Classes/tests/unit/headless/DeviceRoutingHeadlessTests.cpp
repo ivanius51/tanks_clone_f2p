@@ -13,7 +13,7 @@ namespace
 	{
 		model::HubDevice Result;
 		Result.Key = { InBackend, InNative };
-		Result.Identity = InIdentity;
+		Result.Identity = FPersistentString(InIdentity);
 		Result.bVirtual = bInVirtual;
 		Result.VendorId = InVendor;
 		Result.ProductId = InVendor ? 1 : 0;
@@ -76,16 +76,16 @@ void AddDeviceRoutingHeadlessTests(TestSuite& InSuite)
 	InSuite.Add("Slots: devices claim free slots in order; a returning pad gets its slot back", [](TestContext& InContext)
 		{
 			PlayerSlotMap Map;
-			InContext.ExpectEqual(Map.Claim(KeyboardWasdDevice, ""), 0, "first claim is slot 0");
-			InContext.ExpectEqual(Map.Claim(KeyboardWasdDevice, ""), 0, "claiming again keeps the slot");
-			InContext.ExpectEqual(Map.Claim(10, "guid-a"), 1, "pad takes slot 1");
-			InContext.ExpectEqual(Map.Claim(KeyboardArrowsDevice, ""), 2, "arrows take slot 2");
+			InContext.ExpectEqual(Map.Claim(KeyboardWasdDevice, FPersistentString("")), 0, "first claim is slot 0");
+			InContext.ExpectEqual(Map.Claim(KeyboardWasdDevice, FPersistentString("")), 0, "claiming again keeps the slot");
+			InContext.ExpectEqual(Map.Claim(10, FPersistentString("guid-a")), 1, "pad takes slot 1");
+			InContext.ExpectEqual(Map.Claim(KeyboardArrowsDevice, FPersistentString("")), 2, "arrows take slot 2");
 			Map.Suspend(10);
 			InContext.Expect(Map.IsSuspended(1), "slot waits for its pad");
 			InContext.ExpectEqual(Map.SlotOf(10), -1, "a suspended device routes nowhere");
-			InContext.ExpectEqual(Map.Claim(11, "guid-b"), 3, "another pad takes the next free slot, not the reserved one");
-			InContext.ExpectEqual(Map.Claim(12, "guid-c"), -1, "all four slots are taken");
-			InContext.ExpectEqual(Map.Claim(20, "guid-a"), 1, "the pad returns by identity (new device id) and gets slot 1");
+			InContext.ExpectEqual(Map.Claim(11, FPersistentString("guid-b")), 3, "another pad takes the next free slot, not the reserved one");
+			InContext.ExpectEqual(Map.Claim(12, FPersistentString("guid-c")), -1, "all four slots are taken");
+			InContext.ExpectEqual(Map.Claim(20, FPersistentString("guid-a")), 1, "the pad returns by identity (new device id) and gets slot 1");
 			InContext.Expect(!Map.IsSuspended(1), "slot resumes");
 			InContext.ExpectEqual(Map.DeviceOf(1), 20, "slot 1 is driven by the new id"); });
 
@@ -93,11 +93,11 @@ void AddDeviceRoutingHeadlessTests(TestSuite& InSuite)
 		{
 			PlayerSlotMap Map;
 			Map.SetMaxSlots(2);
-			Map.Claim(5, "a");
-			Map.Claim(6, "b");
-			InContext.ExpectEqual(Map.Claim(7, "c"), -1, "two slots only");
+			Map.Claim(5, FPersistentString("a"));
+			Map.Claim(6, FPersistentString("b"));
+			InContext.ExpectEqual(Map.Claim(7, FPersistentString("c")), -1, "two slots only");
 			Map.Release(5);
-			InContext.ExpectEqual(Map.Claim(7, "c"), 0, "released slot is free again");
+			InContext.ExpectEqual(Map.Claim(7, FPersistentString("c")), 0, "released slot is free again");
 			InContext.ExpectEqual(Map.DeviceOf(5), 0, "no device past the limit"); });
 
 	InSuite.Add("Router: one player sends every button to slot 0", [](TestContext& InContext)
@@ -141,16 +141,31 @@ void AddDeviceRoutingHeadlessTests(TestSuite& InSuite)
 			InputRouter Router;
 			Router.SetPlayerCount(2);
 			const DeviceId First = FirstPadDevice;
-			Router.OnDeviceChanged({ First, true, "guid-a" });
-			const InputButton PadA = InputButton::FromPad(PadButton::A, First - FirstPadDevice + 1);
+			Router.OnDeviceChanged({ First, true, FPersistentString("guid-a") });
+			const InputButton PadA = InputButton::FromPad(PadButton::A, PadNumberOfDevice(First));
 			InContext.ExpectEqual(Router.RoutePress(InputButton::FromKey(Key::W), true, true), 0, "wasd is player 1");
 			InContext.ExpectEqual(Router.RoutePress(PadA, true, true), 1, "the pad is player 2");
-			Router.OnDeviceChanged({ First, false, std::string() });
+			Router.OnDeviceChanged({ First, false, FPersistentString() });
 			const DeviceId Again = FirstPadDevice + 1;
-			Router.OnDeviceChanged({ Again, true, "guid-a" });
-			InContext.ExpectEqual(Router.RoutePress(InputButton::FromPad(PadButton::A, Again - FirstPadDevice + 1), true, true), 1, "the replugged pad (new id, same identity) gets slot 1 back");
-			Router.OnDeviceChanged({ Again, false, std::string() });
-			Router.OnDeviceChanged({ FirstPadDevice + 2, true, "guid-b" });
+			Router.OnDeviceChanged({ Again, true, FPersistentString("guid-a") });
+			InContext.ExpectEqual(Router.RoutePress(InputButton::FromPad(PadButton::A, PadNumberOfDevice(Again)), true, true), 1, "the replugged pad (new id, same identity) gets slot 1 back");
+			Router.OnDeviceChanged({ Again, false, FPersistentString() });
+			Router.OnDeviceChanged({ FirstPadDevice + 2, true, FPersistentString("guid-b") });
 			InContext.ExpectEqual(Router.RoutePress(InputButton::FromPad(PadButton::A, 3), true, true), -1, "another pad cannot take the slot that waits for the first one"); });
+
+	InSuite.Add("Devices: a keyboard half reported twice stays one device with its fixed id", [](TestContext& InContext)
+		{
+			DeviceRegistry Registry;
+			HubDevice Keys;
+			Keys.Kind = DeviceKind::KeyboardWasd;
+			Keys.Key = { InputBackend::Keyboard, 0 };
+			HubDevice Other = Keys;
+			Other.Key = { InputBackend::Sdl, 5 };
+			InContext.ExpectEqual(Registry.Connect(Keys), KeyboardWasdDevice, "fixed id");
+			InContext.ExpectEqual(Registry.Connect(Other), KeyboardWasdDevice, "a second report joins it");
+			InContext.ExpectEqual(Registry.GetDeviceCount(), std::size_t(1), "one device");
+			Registry.Disconnect(Keys.Key);
+			InContext.ExpectEqual(Registry.GetDeviceCount(), std::size_t(1), "still there while one report remains");
+			InContext.ExpectEqual(DeviceOfPadNumber(PadNumberOfDevice(FirstPadDevice + 4)), FirstPadDevice + 4, "pad number and device id convert both ways"); });
 }
 } // namespace game::tests

@@ -49,7 +49,7 @@ CocosKeyboardInput::CocosKeyboardInput()
 		{
 			if (OnDevice)
 			{
-				OnDevice(model::DeviceChange{ InId, false, std::string() });
+				OnDevice(model::DeviceChange{ InId, false, FPersistentString() });
 			}
 		});
 	Hub = MakeUnique<platform::sdl::SdlGamepadHub>();
@@ -58,7 +58,7 @@ CocosKeyboardInput::CocosKeyboardInput()
 		{
 			if (InEvent.bConnected)
 			{
-				model::Log::Info("Gamepad connected: %s (id %d)", InEvent.Device.Name.c_str(), Devices.Connect(InEvent.Device));
+				model::Log::Info("Gamepad connected: %s (id %d)", std::string(InEvent.Device.Name.View()).c_str(), Devices.Connect(InEvent.Device));
 			}
 			else
 			{
@@ -70,7 +70,7 @@ CocosKeyboardInput::CocosKeyboardInput()
 			const model::DeviceId Id = Devices.Resolve(InEvent.Key);
 			if (Handler && Id != 0)
 			{
-				Handler(model::ButtonEvent{ model::InputButton::FromPad(InEvent.Button, Id - model::FirstPadDevice + 1), InEvent.bPressed });
+				Handler(model::ButtonEvent{ model::InputButton::FromPad(InEvent.Button, model::PadNumberOfDevice(Id)), InEvent.bPressed });
 			}
 		});
 #endif

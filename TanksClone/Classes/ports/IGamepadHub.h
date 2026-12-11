@@ -9,7 +9,8 @@ namespace game::ports
 /**
  * Port: one backend's gamepads (SDL, XInput, Steam Input, ...). It reports devices coming and going and their
  * buttons under the backend's own device key; the DeviceRegistry turns keys into game device ids, so several hubs can
- * run side by side. Pump() is called once per frame on the main thread.
+ * run side by side. Pump() is called once per frame on the main thread. A backend with a global event queue (SDL)
+ * allows one hub per process.
  */
 class IGamepadHub
 {

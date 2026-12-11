@@ -1,10 +1,10 @@
 #pragma once
 
-#include <string>
 
 #include "model/player/PlayerSlots.h"
 #include "templates/TContainers.h"
 #include "templates/TFunction.h"
+#include "templates/TStoredString.h"
 
 namespace game::model
 {
@@ -15,6 +15,10 @@ using DeviceId = int;
 constexpr DeviceId KeyboardWasdDevice = 1;
 constexpr DeviceId KeyboardArrowsDevice = 2;
 constexpr DeviceId FirstPadDevice = 3;
+
+/** The pad number a pad's buttons carry (InputButton::Player, 1-based) for a device id, and back. */
+constexpr int PadNumberOfDevice(const DeviceId InDevice) { return InDevice - FirstPadDevice + 1; }
+constexpr DeviceId DeviceOfPadNumber(const int InPadNumber) { return FirstPadDevice + (InPadNumber > 1 ? InPadNumber - 1 : 0); }
 
 /** Who reports a device. The order is the priority: a later backend wins when two see the same pad. */
 enum class InputBackend
@@ -48,9 +52,9 @@ struct HubDevice
 {
 	DeviceKey Key;
 	DeviceKind Kind = DeviceKind::Gamepad;
-	std::string Name;
+	FPersistentString Name;
 	/** A stable hint across plugs and backends (SDL GUID + serial, Steam id); empty when the backend has none. */
-	std::string Identity;
+	FPersistentString Identity;
 	/** An emulated pad (Steam Input, a driver layer) that mirrors a real one. */
 	bool bVirtual = false;
 	int VendorId = 0;
@@ -62,7 +66,7 @@ struct DeviceChange
 {
 	DeviceId Id = 0;
 	bool bConnected = false;
-	std::string Identity;
+	FPersistentString Identity;
 };
 
 /**
@@ -111,7 +115,7 @@ class PlayerSlotMap
 {
 public:
 	/** The slot of the device, claiming one when it has none; -1 when all slots are taken. */
-	int Claim(DeviceId InDevice, const std::string& InIdentity);
+	int Claim(DeviceId InDevice, const FPersistentString& InIdentity);
 	int SlotOf(DeviceId InDevice) const;
 	DeviceId DeviceOf(std::size_t InSlot) const;
 	bool IsSuspended(std::size_t InSlot) const;
@@ -125,7 +129,7 @@ private:
 	struct Slot
 	{
 		DeviceId Device = 0;
-		std::string Identity;
+		FPersistentString Identity;
 		bool bTaken = false;
 		bool bSuspended = false;
 	};

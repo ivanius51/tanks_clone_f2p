@@ -6,7 +6,7 @@ DeviceId InputRouter::DeviceOf(const InputButton& InButton)
 {
 	if (InButton.Device == InputDevice::Gamepad)
 	{
-		return FirstPadDevice + (InButton.Player > 1 ? InButton.Player - 1 : 0);
+		return DeviceOfPadNumber(InButton.Player);
 	}
 	switch (static_cast<Key>(InButton.Code))
 	{
@@ -33,7 +33,7 @@ std::size_t InputRouter::GetPlayerCount() const
 	return PlayerCount;
 }
 
-std::string InputRouter::IdentityOf(const DeviceId InDevice) const
+FPersistentString InputRouter::IdentityOf(const DeviceId InDevice) const
 {
 	for (const KnownDevice& Entry : Known)
 	{
@@ -42,7 +42,7 @@ std::string InputRouter::IdentityOf(const DeviceId InDevice) const
 			return Entry.Identity;
 		}
 	}
-	return std::string();
+	return FPersistentString();
 }
 
 void InputRouter::OnDeviceChanged(const DeviceChange& InChange)

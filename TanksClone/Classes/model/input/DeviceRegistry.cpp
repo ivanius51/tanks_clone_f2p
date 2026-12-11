@@ -14,7 +14,7 @@ bool DeviceRegistry::IsSamePad(const HubDevice& InA, const HubDevice& InB)
 	{
 		return false;
 	}
-	if (!InA.Identity.empty() && InA.Identity == InB.Identity)
+	if (!InA.Identity.IsEmpty() && InA.Identity == InB.Identity)
 	{
 		return true;
 	}
@@ -50,6 +50,15 @@ DeviceId DeviceRegistry::Connect(const HubDevice& InDevice)
 	if (InDevice.Kind != DeviceKind::Gamepad)
 	{
 		const DeviceId Fixed = InDevice.Kind == DeviceKind::KeyboardWasd ? KeyboardWasdDevice : KeyboardArrowsDevice;
+		for (Device& Existing : Devices)
+		{
+			if (Existing.Id == Fixed)
+			{
+				Existing.Reports.PushBack(InDevice);
+				Existing.Active = BestReport(Existing);
+				return Fixed;
+			}
+		}
 		Device Keyboard;
 		Keyboard.Id = Fixed;
 		Keyboard.Reports.PushBack(InDevice);
@@ -154,7 +163,7 @@ bool PlayerSlotMap::IsSuspended(const std::size_t InSlot) const
 	return InSlot < MaxSlots && Slots[InSlot].bTaken && Slots[InSlot].bSuspended;
 }
 
-int PlayerSlotMap::Claim(const DeviceId InDevice, const std::string& InIdentity)
+int PlayerSlotMap::Claim(const DeviceId InDevice, const FPersistentString& InIdentity)
 {
 	const int Existing = SlotOf(InDevice);
 	if (Existing >= 0)
@@ -163,7 +172,7 @@ int PlayerSlotMap::Claim(const DeviceId InDevice, const std::string& InIdentity)
 	}
 	for (std::size_t Slot = 0; Slot < MaxSlots; ++Slot)
 	{
-		if (Slots[Slot].bTaken && Slots[Slot].bSuspended && !InIdentity.empty() && Slots[Slot].Identity == InIdentity)
+		if (Slots[Slot].bTaken && Slots[Slot].bSuspended && !InIdentity.IsEmpty() && Slots[Slot].Identity == InIdentity)
 		{
 			Slots[Slot].Device = InDevice;
 			Slots[Slot].bSuspended = false;

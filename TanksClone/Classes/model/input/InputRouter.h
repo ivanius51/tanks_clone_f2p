@@ -27,12 +27,12 @@ public:
 	int RoutePress(const InputButton& InButton, bool bInGameplay, bool bInJoins);
 
 private:
-	std::string IdentityOf(DeviceId InDevice) const;
+	FPersistentString IdentityOf(DeviceId InDevice) const;
 
 	struct KnownDevice
 	{
 		DeviceId Id = 0;
-		std::string Identity;
+		FPersistentString Identity;
 	};
 
 	PlayerSlotMap Slots;
