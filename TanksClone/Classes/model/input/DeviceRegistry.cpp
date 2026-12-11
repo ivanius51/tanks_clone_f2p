@@ -136,14 +136,9 @@ std::size_t DeviceRegistry::GetDeviceCount() const
 	return Devices.Size();
 }
 
-void PlayerSlotMap::SetMaxSlots(const std::size_t InCount)
-{
-	MaxSlots = InCount < MaxPlayerSlots ? InCount : MaxPlayerSlots;
-}
-
 int PlayerSlotMap::SlotOf(const DeviceId InDevice) const
 {
-	for (std::size_t Slot = 0; Slot < MaxSlots; ++Slot)
+	for (std::size_t Slot = 0; Slot < MaxPlayerSlots; ++Slot)
 	{
 		if (Slots[Slot].bTaken && !Slots[Slot].bSuspended && Slots[Slot].Device == InDevice)
 		{
@@ -155,12 +150,12 @@ int PlayerSlotMap::SlotOf(const DeviceId InDevice) const
 
 DeviceId PlayerSlotMap::DeviceOf(const std::size_t InSlot) const
 {
-	return InSlot < MaxSlots && Slots[InSlot].bTaken && !Slots[InSlot].bSuspended ? Slots[InSlot].Device : 0;
+	return InSlot < MaxPlayerSlots && Slots[InSlot].bTaken && !Slots[InSlot].bSuspended ? Slots[InSlot].Device : 0;
 }
 
 bool PlayerSlotMap::IsSuspended(const std::size_t InSlot) const
 {
-	return InSlot < MaxSlots && Slots[InSlot].bTaken && Slots[InSlot].bSuspended;
+	return InSlot < MaxPlayerSlots && Slots[InSlot].bTaken && Slots[InSlot].bSuspended;
 }
 
 int PlayerSlotMap::Claim(const DeviceId InDevice, const FPersistentString& InIdentity)
@@ -170,20 +165,34 @@ int PlayerSlotMap::Claim(const DeviceId InDevice, const FPersistentString& InIde
 	{
 		return Existing;
 	}
-	for (std::size_t Slot = 0; Slot < MaxSlots; ++Slot)
+	const int Resumed = TryResume(InDevice, InIdentity);
+	if (Resumed >= 0)
 	{
-		if (Slots[Slot].bTaken && Slots[Slot].bSuspended && !InIdentity.IsEmpty() && Slots[Slot].Identity == InIdentity)
-		{
-			Slots[Slot].Device = InDevice;
-			Slots[Slot].bSuspended = false;
-			return static_cast<int>(Slot);
-		}
+		return Resumed;
 	}
-	for (std::size_t Slot = 0; Slot < MaxSlots; ++Slot)
+	for (std::size_t Slot = 0; Slot < MaxPlayerSlots; ++Slot)
 	{
 		if (!Slots[Slot].bTaken)
 		{
 			Slots[Slot] = { InDevice, InIdentity, true, false };
+			return static_cast<int>(Slot);
+		}
+	}
+	return -1;
+}
+
+int PlayerSlotMap::TryResume(const DeviceId InDevice, const FPersistentString& InIdentity)
+{
+	if (InIdentity.IsEmpty())
+	{
+		return -1;
+	}
+	for (std::size_t Slot = 0; Slot < MaxPlayerSlots; ++Slot)
+	{
+		if (Slots[Slot].bTaken && Slots[Slot].bSuspended && Slots[Slot].Identity == InIdentity)
+		{
+			Slots[Slot].Device = InDevice;
+			Slots[Slot].bSuspended = false;
 			return static_cast<int>(Slot);
 		}
 	}

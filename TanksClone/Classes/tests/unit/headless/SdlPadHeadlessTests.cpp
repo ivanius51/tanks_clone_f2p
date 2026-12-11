@@ -195,11 +195,13 @@ void AddSdlPadHeadlessTests(TestSuite& InSuite)
 			const model::DeviceId IdB = Registry.Connect(Virtuals[1]);
 			InContext.Expect(IdA != IdB && IdA >= model::FirstPadDevice, "two pads of one backend are two devices, never merged");
 			model::InputRouter Router;
-			Router.SetPlayerCount(2);
-			const int SlotA = Router.RoutePress(model::InputButton::FromPad(PadButton::A, model::PadNumberOfDevice(IdA)), true, true);
-			const int SlotB = Router.RoutePress(model::InputButton::FromPad(PadButton::A, model::PadNumberOfDevice(IdB)), true, true);
-			InContext.ExpectEqual(SlotA, 0, "first pad is player 1");
-			InContext.ExpectEqual(SlotB, 1, "second pad is player 2"); });
+			Router.RoutePress(model::InputButton::FromKey(model::Key::W), false);
+			Router.StartJoin();
+			Router.RoutePress(model::InputButton::FromPad(PadButton::A, model::PadNumberOfDevice(IdA)), false);
+			InContext.ExpectEqual(Router.GetDeviceOfSlot(1), IdA, "the first virtual pad joins as player 2");
+			Router.StartJoin();
+			Router.RoutePress(model::InputButton::FromPad(PadButton::A, model::PadNumberOfDevice(IdB)), false);
+			InContext.ExpectEqual(Router.GetDeviceOfSlot(2), IdB, "the second one as player 3"); });
 }
 } // namespace game::tests
 

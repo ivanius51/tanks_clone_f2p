@@ -89,23 +89,27 @@ void AddDeviceRoutingHeadlessTests(TestSuite& InSuite)
 			InContext.Expect(!Map.IsSuspended(1), "slot resumes");
 			InContext.ExpectEqual(Map.DeviceOf(1), 20, "slot 1 is driven by the new id"); });
 
-	InSuite.Add("Slots: release frees a slot for others; max slots limits claims", [](TestContext& InContext)
+	InSuite.Add("Slots: release frees a slot for others; a resume needs the identity", [](TestContext& InContext)
 		{
 			PlayerSlotMap Map;
-			Map.SetMaxSlots(2);
-			Map.Claim(5, FPersistentString("a"));
-			Map.Claim(6, FPersistentString("b"));
-			InContext.ExpectEqual(Map.Claim(7, FPersistentString("c")), -1, "two slots only");
-			Map.Release(5);
-			InContext.ExpectEqual(Map.Claim(7, FPersistentString("c")), 0, "released slot is free again");
-			InContext.ExpectEqual(Map.DeviceOf(5), 0, "no device past the limit"); });
+			for (int Device = 5; Device < 9; ++Device)
+			{
+				Map.Claim(Device, FPersistentString("pad"));
+			}
+			InContext.ExpectEqual(Map.Claim(9, FPersistentString("e")), -1, "four slots only");
+			Map.Release(6);
+			InContext.ExpectEqual(Map.Claim(9, FPersistentString("e")), 1, "a released slot is free again");
+			InContext.ExpectEqual(Map.DeviceOf(7), 0, "no device past the last slot");
+			InContext.ExpectEqual(Map.TryResume(10, FPersistentString("e")), -1, "nothing is suspended, nothing to resume"); });
 
-	InSuite.Add("Router: one player sends every button to slot 0", [](TestContext& InContext)
+	InSuite.Add("Router: Solo sends every device to slot 0, in menus and in gameplay", [](TestContext& InContext)
 		{
 			InputRouter Router;
-			InContext.ExpectEqual(Router.RoutePress(InputButton::FromKey(Key::W), true, true), 0, "wasd");
-			InContext.ExpectEqual(Router.RoutePress(InputButton::FromKey(Key::Up), true, true), 0, "arrows");
-			InContext.ExpectEqual(Router.RoutePress(InputButton::FromPad(PadButton::A, 2), true, true), 0, "pad 2"); });
+			InContext.Expect(Router.GetMode() == PlayMode::Solo, "Solo by default");
+			InContext.ExpectEqual(Router.RoutePress(InputButton::FromKey(Key::W), true), 0, "wasd");
+			InContext.ExpectEqual(Router.RoutePress(InputButton::FromKey(Key::Up), true), 0, "arrows");
+			InContext.ExpectEqual(Router.RoutePress(InputButton::FromPad(PadButton::A, 2), true), 0, "pad 2");
+			InContext.ExpectEqual(Router.GetPlayerCount(), std::size_t(1), "one player"); });
 
 	InSuite.Add("Router: fixed devices split the keyboard in two and pads by number", [](TestContext& InContext)
 		{
@@ -116,42 +120,97 @@ void AddDeviceRoutingHeadlessTests(TestSuite& InSuite)
 			InContext.ExpectEqual(InputRouter::DeviceOf(InputButton::FromPad(PadButton::A, 1)), FirstPadDevice, "pad 1");
 			InContext.ExpectEqual(InputRouter::DeviceOf(InputButton::FromPad(PadButton::A, 3)), FirstPadDevice + 2, "pad 3"); });
 
-	InSuite.Add("Router: with several players a device claims a slot on its first gameplay press; menus use slot 0", [](TestContext& InContext)
+	InSuite.Add("Router: joining takes the next unbound device and makes the mode Local; the join press is consumed", [](TestContext& InContext)
 		{
 			InputRouter Router;
-			Router.SetPlayerCount(3);
-			InContext.ExpectEqual(Router.RoutePress(InputButton::FromKey(Key::Up), true, true), 0, "arrows claim slot 0 first");
-			InContext.ExpectEqual(Router.RoutePress(InputButton::FromKey(Key::Down), true, true), 0, "same device, same slot");
-			InContext.ExpectEqual(Router.RoutePress(InputButton::FromKey(Key::W), true, true), 1, "wasd is the second device");
-			InContext.ExpectEqual(Router.RoutePress(InputButton::FromPad(PadButton::A, 1), true, true), 2, "pad is the third");
-			InContext.ExpectEqual(Router.RoutePress(InputButton::FromPad(PadButton::A, 2), true, true), -1, "no fourth slot: ignored");
-			InContext.ExpectEqual(Router.RoutePress(InputButton::FromPad(PadButton::A, 2), false, true), 0, "a menu takes any device as slot 0"); });
+			TArray<SlotChange> Changes;
+			Router.SetSlotSink([&Changes](const SlotChange& InChange)
+				{ Changes.PushBack(InChange); });
+			Router.RoutePress(InputButton::FromKey(Key::W), false);
+			Router.StartJoin();
+			InContext.Expect(Router.IsJoining(), "listening");
+			InContext.ExpectEqual(Router.RoutePress(InputButton::FromKey(Key::Up), false), -1, "the joining press is consumed");
+			InContext.Expect(!Router.IsJoining(), "listening ends");
+			InContext.Expect(Router.GetMode() == PlayMode::Local, "Local");
+			InContext.ExpectEqual(Changes.Size(), std::size_t(1), "one slot change");
+			InContext.Expect(Changes.Size() == 1 && Changes[0].bJoined && Changes[0].Slot == 1 && Changes[0].Device == KeyboardArrowsDevice, "arrows took slot 1");
+			InContext.ExpectEqual(Router.GetDeviceOfSlot(0), KeyboardWasdDevice, "slot 0 stays with the device that pressed last before");
+			InContext.ExpectEqual(Router.RoutePress(InputButton::FromKey(Key::W), true), 0, "wasd drives slot 0");
+			InContext.ExpectEqual(Router.RoutePress(InputButton::FromKey(Key::Down), true), 1, "arrows drive slot 1");
+			InContext.ExpectEqual(Router.RoutePress(InputButton::FromPad(PadButton::A, 1), true), -1, "a device that is not bound is ignored in Local gameplay");
+			InContext.ExpectEqual(Router.RoutePress(InputButton::FromPad(PadButton::A, 1), false), 0, "menus still take any device as slot 0"); });
 
-	InSuite.Add("Router: a key no action joins with does not claim a slot", [](TestContext& InContext)
+	InSuite.Add("Router: a bound device pressing while listening is unbound and the game is Solo again", [](TestContext& InContext)
 		{
 			InputRouter Router;
-			Router.SetPlayerCount(2);
-			InContext.ExpectEqual(Router.RoutePress(InputButton::FromKey(Key::H), true, false), 0, "an unbound or non-joining key goes to slot 0");
-			InContext.ExpectEqual(Router.RoutePress(InputButton::FromKey(Key::W), true, true), 0, "the first joining press still gets slot 0");
-			InContext.ExpectEqual(Router.RoutePress(InputButton::FromKey(Key::Up), true, false), 0, "arrows pressing Esc-like keys claim nothing");
-			InContext.ExpectEqual(Router.RoutePress(InputButton::FromKey(Key::Up), true, true), 1, "so the arrows player can still join with slot 1"); });
+			TArray<SlotChange> Changes;
+			Router.SetSlotSink([&Changes](const SlotChange& InChange)
+				{ Changes.PushBack(InChange); });
+			Router.RoutePress(InputButton::FromKey(Key::W), false);
+			Router.StartJoin();
+			Router.RoutePress(InputButton::FromPad(PadButton::A, 1), false);
+			InContext.ExpectEqual(Router.GetPlayerCount(), std::size_t(2), "two players");
+			Router.StartJoin();
+			InContext.ExpectEqual(Router.RoutePress(InputButton::FromPad(PadButton::B, 1), false), -1, "the bound pad presses: consumed");
+			InContext.Expect(Router.GetMode() == PlayMode::Solo, "back to Solo");
+			InContext.Expect(!Router.IsJoining(), "listening ends");
+			InContext.Expect(Changes.Size() == 2 && !Changes[1].bJoined && Changes[1].Slot == 1, "slot 1 was freed");
+			InContext.ExpectEqual(Router.RoutePress(InputButton::FromPad(PadButton::A, 1), true), 0, "Solo again: the pad drives slot 0"); });
+
+	InSuite.Add("Router: with three players unbinding one keeps Local; slot 0 pressing only cancels listening", [](TestContext& InContext)
+		{
+			InputRouter Router;
+			Router.RoutePress(InputButton::FromKey(Key::W), false);
+			Router.StartJoin();
+			Router.RoutePress(InputButton::FromKey(Key::Up), false);
+			Router.StartJoin();
+			Router.RoutePress(InputButton::FromPad(PadButton::A, 1), false);
+			InContext.ExpectEqual(Router.GetPlayerCount(), std::size_t(3), "three players");
+			Router.StartJoin();
+			Router.RoutePress(InputButton::FromKey(Key::Left), false);
+			InContext.Expect(Router.GetMode() == PlayMode::Local, "arrows unbound, the pad remains: still Local");
+			InContext.ExpectEqual(Router.GetPlayerCount(), std::size_t(2), "two players");
+			Router.StartJoin();
+			Router.RoutePress(InputButton::FromKey(Key::W), false);
+			InContext.Expect(!Router.IsJoining(), "the main device cancels listening");
+			InContext.ExpectEqual(Router.GetPlayerCount(), std::size_t(2), "and nobody changes"); });
+
+	InSuite.Add("Router: joining stops without a free slot; SetSolo frees all secondary slots", [](TestContext& InContext)
+		{
+			InputRouter Router;
+			Router.RoutePress(InputButton::FromKey(Key::W), false);
+			for (int Pad = 1; Pad <= 3; ++Pad)
+			{
+				Router.StartJoin();
+				Router.RoutePress(InputButton::FromPad(PadButton::A, Pad), false);
+			}
+			InContext.ExpectEqual(Router.GetPlayerCount(), std::size_t(4), "four players");
+			Router.StartJoin();
+			Router.RoutePress(InputButton::FromPad(PadButton::A, 4), false);
+			InContext.ExpectEqual(Router.GetPlayerCount(), std::size_t(4), "a fifth device does not fit");
+			InContext.Expect(!Router.IsJoining(), "and listening ends");
+			Router.SetSolo();
+			InContext.Expect(Router.GetMode() == PlayMode::Solo, "Solo");
+			InContext.ExpectEqual(Router.GetPlayerCount(), std::size_t(1), "one player");
+			InContext.ExpectEqual(Router.GetDeviceOfSlot(2), 0, "secondary slots are free"); });
 
 	InSuite.Add("Router: a lost pad suspends its slot and the same pad returns to it", [](TestContext& InContext)
 		{
 			InputRouter Router;
-			Router.SetPlayerCount(2);
 			const DeviceId First = FirstPadDevice;
 			Router.OnDeviceChanged({ First, true, FPersistentString("guid-a") });
-			const InputButton PadA = InputButton::FromPad(PadButton::A, PadNumberOfDevice(First));
-			InContext.ExpectEqual(Router.RoutePress(InputButton::FromKey(Key::W), true, true), 0, "wasd is player 1");
-			InContext.ExpectEqual(Router.RoutePress(PadA, true, true), 1, "the pad is player 2");
+			Router.RoutePress(InputButton::FromKey(Key::W), false);
+			Router.StartJoin();
+			Router.RoutePress(InputButton::FromPad(PadButton::A, PadNumberOfDevice(First)), false);
+			InContext.ExpectEqual(Router.GetDeviceOfSlot(1), First, "the pad is player 2");
 			Router.OnDeviceChanged({ First, false, FPersistentString() });
+			InContext.ExpectEqual(Router.GetDeviceOfSlot(1), 0, "its slot waits");
 			const DeviceId Again = FirstPadDevice + 1;
 			Router.OnDeviceChanged({ Again, true, FPersistentString("guid-a") });
-			InContext.ExpectEqual(Router.RoutePress(InputButton::FromPad(PadButton::A, PadNumberOfDevice(Again)), true, true), 1, "the replugged pad (new id, same identity) gets slot 1 back");
+			InContext.ExpectEqual(Router.RoutePress(InputButton::FromPad(PadButton::A, PadNumberOfDevice(Again)), true), 1, "the replugged pad (new id, same identity) gets slot 1 back");
 			Router.OnDeviceChanged({ Again, false, FPersistentString() });
 			Router.OnDeviceChanged({ FirstPadDevice + 2, true, FPersistentString("guid-b") });
-			InContext.ExpectEqual(Router.RoutePress(InputButton::FromPad(PadButton::A, 3), true, true), -1, "another pad cannot take the slot that waits for the first one"); });
+			InContext.ExpectEqual(Router.RoutePress(InputButton::FromPad(PadButton::A, 3), true), -1, "another pad cannot take the slot that waits for the first one"); });
 
 	InSuite.Add("Devices: a keyboard half reported twice stays one device with its fixed id", [](TestContext& InContext)
 		{

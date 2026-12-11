@@ -39,8 +39,18 @@ public:
 	void RemoveContext(model::InputContextStack::ContextId InId);
 	model::InputContext GetActiveContext() const;
 	bool IsHeld(model::InputAction InAction, std::size_t InSlot = 0) const;
-	/** How many players share the input: with more than one, gameplay buttons go to the slot of their device. */
-	void SetPlayerCount(std::size_t InCount);
+	/** Solo: every device drives player 1. Local: each bound device drives its own slot (see model::InputRouter). */
+	model::PlayMode GetPlayMode() const;
+	/** Waits for another player's device: the next device that is not bound takes the next free slot; a bound device is unbound. */
+	void StartJoin();
+	void CancelJoin();
+	bool IsJoining() const;
+	/** Frees a secondary slot (Solo when none is left), or all of them. */
+	void UnbindSlot(std::size_t InSlot);
+	void SetSolo();
+	/** A device took a slot or lost it: the game creates or removes that player's tank (a freed slot's held actions are released first). */
+	using SlotHandler = TFunction<void(const model::SlotChange&)>;
+	void SetSlotHandler(const SlotHandler& InHandler);
 	void ReleaseAll();
 
 	const model::InputBindings& GetBindings() const;
@@ -55,6 +65,7 @@ private:
 	/** One stack per player slot: each holds its own pressed buttons, all share the pushed contexts. */
 	TArray<TUniquePtr<model::InputContextStack>> Stacks;
 	model::InputRouter Router;
+	SlotHandler OnSlot;
 	TMap<ListenerId, ActionHandler> Listeners;
 	ListenerId NextListenerId = 1;
 	model::InputDevice LastDevice = model::InputDevice::Keyboard;

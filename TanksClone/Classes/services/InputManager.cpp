@@ -39,6 +39,16 @@ InputManager::InputManager()
 			Tagged.Slot = Slot;
 			Dispatch(Tagged); });
 	}
+	Router.SetSlotSink([this](const model::SlotChange& InChange)
+		{
+		if (!InChange.bJoined && InChange.Slot < Stacks.Size())
+		{
+			Stacks[InChange.Slot]->ReleaseAll();
+		}
+		if (OnSlot)
+		{
+			OnSlot(InChange);
+		} });
 	AttachSource();
 }
 
@@ -72,22 +82,59 @@ void InputManager::OnButton(const model::ButtonEvent& InEvent)
 		}
 		return;
 	}
-	bool bJoins = false;
-	for (const model::InputAction Action : Bindings.Find(model::InputContext::Gameplay, Bound))
+	const bool bWasJoining = Router.IsJoining();
+	const int Slot = Router.RoutePress(InEvent.Button, Stacks[0]->GetActive() == model::InputContext::Gameplay);
+	if (Slot < 0 && !bWasJoining)
 	{
-		bJoins = bJoins || Action == model::InputAction::Fire || (Action >= model::InputAction::MoveUp && Action <= model::InputAction::MoveRight);
+		// A device that drives no slot (a lost pad, a spare keyboard half) can still pause the game.
+		for (const model::InputAction Action : Bindings.Find(model::InputContext::Gameplay, Bound))
+		{
+			if (Action == model::InputAction::Pause)
+			{
+				Stacks[0]->OnButton(Bound, true);
+				return;
+			}
+		}
 	}
-	const int Slot = Router.RoutePress(InEvent.Button, Stacks[0]->GetActive() == model::InputContext::Gameplay, bJoins);
 	if (Slot >= 0)
 	{
 		Stacks[static_cast<std::size_t>(Slot)]->OnButton(Bound, true);
 	}
 }
 
-void InputManager::SetPlayerCount(const std::size_t InCount)
+model::PlayMode InputManager::GetPlayMode() const
 {
-	ReleaseAll();
-	Router.SetPlayerCount(InCount);
+	return Router.GetMode();
+}
+
+void InputManager::StartJoin()
+{
+	Router.StartJoin();
+}
+
+void InputManager::CancelJoin()
+{
+	Router.CancelJoin();
+}
+
+bool InputManager::IsJoining() const
+{
+	return Router.IsJoining();
+}
+
+void InputManager::UnbindSlot(const std::size_t InSlot)
+{
+	Router.Unbind(InSlot);
+}
+
+void InputManager::SetSolo()
+{
+	Router.SetSolo();
+}
+
+void InputManager::SetSlotHandler(const SlotHandler& InHandler)
+{
+	OnSlot = InHandler;
 }
 
 void InputManager::ReleaseAll()

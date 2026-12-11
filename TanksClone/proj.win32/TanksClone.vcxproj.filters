@@ -1454,6 +1454,9 @@
     <ClInclude Include="..\Classes\model\player\PlayerSlots.h">
       <Filter>Classes\model\player</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\model\player\PlayMode.h">
+      <Filter>Classes\model\player</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\model\progression\AchievementBook.h">
       <Filter>Classes\model\progression</Filter>
     </ClInclude>

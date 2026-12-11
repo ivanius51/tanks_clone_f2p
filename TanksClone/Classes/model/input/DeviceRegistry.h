@@ -117,13 +117,14 @@ public:
 	/** The slot of the device, claiming one when it has none; -1 when all slots are taken. */
 	int Claim(DeviceId InDevice, const FPersistentString& InIdentity);
 	int SlotOf(DeviceId InDevice) const;
+	/** A device with the identity of a suspended slot takes it back (-1 when there is none). */
+	int TryResume(DeviceId InDevice, const FPersistentString& InIdentity);
 	DeviceId DeviceOf(std::size_t InSlot) const;
 	bool IsSuspended(std::size_t InSlot) const;
 	/** The pad went away: its slot waits for it. */
 	void Suspend(DeviceId InDevice);
 	/** Gives the slot up for good. */
 	void Release(DeviceId InDevice);
-	void SetMaxSlots(std::size_t InCount);
 
 private:
 	struct Slot
@@ -135,6 +136,5 @@ private:
 	};
 
 	Slot Slots[MaxPlayerSlots];
-	std::size_t MaxSlots = MaxPlayerSlots;
 };
 } // namespace game::model
