@@ -18,7 +18,7 @@
 #include "tests/unit/headless/AttachmentTests.h"
 #include "tests/unit/headless/TimeTests.h"
 #include "tests/unit/engine/ObjectCastTests.h"
-#include "tests/unit/engine/ObjectsFactoryTests.h"
+#include "tests/unit/headless/ObjectsFactoryTests.h"
 #include "tests/unit/engine/ReplayLevelTests.h"
 #include "tests/unit/headless/StatsTests.h"
 #include "tests/unit/headless/BuffTests.h"
@@ -29,6 +29,7 @@
 #include "tests/unit/headless/ResourceIdHeadlessTests.h"
 #include "tests/unit/headless/TankHeadlessTests.h"
 #include "tests/unit/headless/TurnHeadlessTests.h"
+#include "tests/unit/headless/ObjectCastHeadlessTests.h"
 #include "tests/unit/headless/EditorHeadlessTests.h"
 #include "tests/unit/headless/NewWeaponHeadlessTests.h"
 #include "tests/unit/headless/TankObjectHeadlessTests.h"
@@ -99,6 +100,8 @@ namespace tests
 		AddWidgetLayoutHeadlessTests(Suite);
 		AddReplayLevelHeadlessTests(Suite);
 		AddMovementTankHeadlessTests(Suite);
+		AddObjectCastHeadlessTests(Suite);
+		AddObjectsFactoryTests(Suite);
 		AddEditorHeadlessTests(Suite);
 		AddNewWeaponHeadlessTests(Suite);
 		AddTankObjectHeadlessTests(Suite);
@@ -126,7 +129,6 @@ namespace tests
 
 		AddCocosConvertTests(Suite);
 		AddObjectCastTests(Suite);
-		AddObjectsFactoryTests(Suite);
 		AddReplayLevelTests(Suite);
 
 		AddInputActionTests(Suite);

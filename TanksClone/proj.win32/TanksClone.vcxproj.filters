@@ -1928,9 +1928,6 @@
     <ClInclude Include="..\Classes\tests\unit\engine\ObjectCastTests.h">
       <Filter>Classes\tests\unit\engine</Filter>
     </ClInclude>
-    <ClInclude Include="..\Classes\tests\unit\engine\ObjectsFactoryTests.h">
-      <Filter>Classes\tests\unit\engine</Filter>
-    </ClInclude>
     <ClInclude Include="..\Classes\tests\unit\engine\PortTests.h">
       <Filter>Classes\tests\unit\engine</Filter>
     </ClInclude>
@@ -2010,6 +2007,12 @@
       <Filter>Classes\tests\unit\headless</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\tests\unit\headless\NewWeaponHeadlessTests.h">
+      <Filter>Classes\tests\unit\headless</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\tests\unit\headless\ObjectCastHeadlessTests.h">
+      <Filter>Classes\tests\unit\headless</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\tests\unit\headless\ObjectsFactoryTests.h">
       <Filter>Classes\tests\unit\headless</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\tests\unit\headless\OverlapTests.h">
@@ -2899,9 +2902,6 @@
     <ClCompile Include="..\Classes\tests\unit\engine\ObjectCastTests.cpp">
       <Filter>Classes\tests\unit\engine</Filter>
     </ClCompile>
-    <ClCompile Include="..\Classes\tests\unit\engine\ObjectsFactoryTests.cpp">
-      <Filter>Classes\tests\unit\engine</Filter>
-    </ClCompile>
     <ClCompile Include="..\Classes\tests\unit\engine\PortTests.cpp">
       <Filter>Classes\tests\unit\engine</Filter>
     </ClCompile>
@@ -2978,6 +2978,12 @@
       <Filter>Classes\tests\unit\headless</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\tests\unit\headless\NewWeaponHeadlessTests.cpp">
+      <Filter>Classes\tests\unit\headless</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\tests\unit\headless\ObjectCastHeadlessTests.cpp">
+      <Filter>Classes\tests\unit\headless</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\tests\unit\headless\ObjectsFactoryTests.cpp">
       <Filter>Classes\tests\unit\headless</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\tests\unit\headless\OverlapTests.cpp">

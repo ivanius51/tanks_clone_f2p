@@ -1,4 +1,5 @@
-#include "tests/unit/engine/ObjectsFactoryTests.h"
+#include "tests/unit/headless/HeadlessOnly.h"
+#include "tests/unit/headless/ObjectsFactoryTests.h"
 
 #include <functional>
 

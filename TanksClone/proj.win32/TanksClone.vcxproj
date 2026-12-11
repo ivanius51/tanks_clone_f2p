@@ -801,7 +801,6 @@
     <ClInclude Include="..\Classes\tests\unit\engine\MovementTests.h" />
     <ClInclude Include="..\Classes\tests\unit\engine\NewWeaponTests.h" />
     <ClInclude Include="..\Classes\tests\unit\engine\ObjectCastTests.h" />
-    <ClInclude Include="..\Classes\tests\unit\engine\ObjectsFactoryTests.h" />
     <ClInclude Include="..\Classes\tests\unit\engine\PortTests.h" />
     <ClInclude Include="..\Classes\tests\unit\engine\ReplayLevelTests.h" />
     <ClInclude Include="..\Classes\tests\unit\engine\ResourceIdTests.h" />
@@ -829,6 +828,8 @@
     <ClInclude Include="..\Classes\tests\unit\headless\MovementHeadlessTests.h" />
     <ClInclude Include="..\Classes\tests\unit\headless\MovementTankHeadlessTests.h" />
     <ClInclude Include="..\Classes\tests\unit\headless\NewWeaponHeadlessTests.h" />
+    <ClInclude Include="..\Classes\tests\unit\headless\ObjectCastHeadlessTests.h" />
+    <ClInclude Include="..\Classes\tests\unit\headless\ObjectsFactoryTests.h" />
     <ClInclude Include="..\Classes\tests\unit\headless\OverlapTests.h" />
     <ClInclude Include="..\Classes\tests\unit\headless\ReplayLevelHeadlessTests.h" />
     <ClInclude Include="..\Classes\tests\unit\headless\ReplayTests.h" />
@@ -1055,7 +1056,6 @@
     <ClCompile Include="..\Classes\tests\unit\engine\MovementTests.cpp" />
     <ClCompile Include="..\Classes\tests\unit\engine\NewWeaponTests.cpp" />
     <ClCompile Include="..\Classes\tests\unit\engine\ObjectCastTests.cpp" />
-    <ClCompile Include="..\Classes\tests\unit\engine\ObjectsFactoryTests.cpp" />
     <ClCompile Include="..\Classes\tests\unit\engine\PortTests.cpp" />
     <ClCompile Include="..\Classes\tests\unit\engine\ReplayLevelTests.cpp" />
     <ClCompile Include="..\Classes\tests\unit\engine\ResourceIdTests.cpp" />
@@ -1082,6 +1082,8 @@
     <ClCompile Include="..\Classes\tests\unit\headless\MovementHeadlessTests.cpp" />
     <ClCompile Include="..\Classes\tests\unit\headless\MovementTankHeadlessTests.cpp" />
     <ClCompile Include="..\Classes\tests\unit\headless\NewWeaponHeadlessTests.cpp" />
+    <ClCompile Include="..\Classes\tests\unit\headless\ObjectCastHeadlessTests.cpp" />
+    <ClCompile Include="..\Classes\tests\unit\headless\ObjectsFactoryTests.cpp" />
     <ClCompile Include="..\Classes\tests\unit\headless\OverlapTests.cpp" />
     <ClCompile Include="..\Classes\tests\unit\headless\ReplayLevelHeadlessTests.cpp" />
     <ClCompile Include="..\Classes\tests\unit\headless\ReplayTests.cpp" />
