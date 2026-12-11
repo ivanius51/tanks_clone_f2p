@@ -45,7 +45,7 @@ Goal: logic that works with any renderer (Cocos, web, Android, other). Do this b
 5. 🔧 Dependency injection: `GameContext` owns all managers; `model/` never calls `GameContext::Get()` (done). ⬜ `game/` (28 files) and `viewmodel/` (`GameObjectState`) still do; pass managers in when a class is touched.
 6. ✅ Tests and bots run against the Model without a window: `LevelRunner` (null views, seeded, recording and replay), `--sim`, the `--sim-gdi` collision viewer, and `tests/unit/headless` (283 of 431 unit tests).
 7. ⬜ **Library split:** the sources are still one executable (`CMakeLists.txt`); a window-less `TanksTests` target (core + model + game + headless tests, no Cocos) is not started. The headless tests already compile with `cocos2d` poisoned, so the split is mostly CMake work.
-8. ⬜ **Console View as proof:** not started. A text view could sit behind `IViewFactory` like `NullViewFactory`; the PGE collision window (`tests/CollisionView`) is a first non-Cocos view of the model.
+8. ⬜ **Console View as proof:** not started. A text view could sit behind `IViewFactory` like `NullViewFactory`; the PGE collision window (`tests/CollisionView.cpp`) is a first non-Cocos view of the model.
 - ✅ Loaders → plain structs: AI settings, enemies and stats, levels (`LevelDataLoader`), object factory configure.
 
 ### Simulation into the model (plan, 2026-11-24)
