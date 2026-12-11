@@ -357,9 +357,11 @@ void DecorLayer::Build(const model::DecorSettings& InSettings, const TArray<mode
 			continue;
 		}
 		Sprite->setAnchorPoint(Anchor);
-		Sprite->setSkewX(bStanding ? Placed.Rotation * 0.3f : 0.0f);
+		// a flower head grows from a stalk drawn separately and not turned: turning the head alone tore the petals off the stalk
+		const bool bOnStalk = !Item.Under.empty();
+		Sprite->setSkewX(bStanding && !bOnStalk ? Placed.Rotation * 0.3f : 0.0f);
 		Sprite->setScale(Placed.bFlip ? -Scale : Scale, Scale * Placed.Squash);
-		Sprite->setRotation(Placed.Rotation);
+		Sprite->setRotation(bOnStalk ? 0.0f : Placed.Rotation);
 		Sprite->setPosition(Position);
 		addChild(Sprite, -static_cast<int>(Y) * 2);
 	}
