@@ -72,7 +72,7 @@ public:
 				if (Shape.PictureWidth > 0.0f)
 				{
 					DrawRect(ToX(Shape.CenterX - Shape.PictureWidth * 0.5f), ToY(Shape.CenterY + Shape.PictureHeight * 0.5f),
-						std::max(1, ToX(Shape.PictureWidth)), std::max(1, ToX(Shape.PictureHeight)), olc::Pixel(90, 90, 120));
+						std::max(1, ToX(Shape.PictureWidth)), std::max(1, ToX(Shape.PictureHeight)), olc::Pixel(150, 150, 200));
 				}
 				const int Left = ToX(Shape.X);
 				const int Top = ToY(Shape.Y + Shape.Height);
@@ -90,7 +90,11 @@ public:
 				if (Shape.FacingX != 0.0f || Shape.FacingY != 0.0f)
 				{
 					const float Reach = Shape.Width * 0.7f;
-					DrawLine(CenterX, CenterY, ToX(Shape.CenterX + Shape.FacingX * Reach), ToY(Shape.CenterY + Shape.FacingY * Reach), Color);
+					DrawLine(CenterX, CenterY, ToX(Shape.CenterX + Shape.FacingX * Reach), ToY(Shape.CenterY + Shape.FacingY * Reach), Shape.bTurning ? olc::WHITE : Color);
+					if (Shape.bTurning)
+					{
+						DrawString(Left, Top - 10, "turn", olc::WHITE);
+					}
 				}
 			}
 		}

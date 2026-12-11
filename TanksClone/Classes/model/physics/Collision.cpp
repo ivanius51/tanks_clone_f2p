@@ -21,7 +21,8 @@ RectF MakeBodyRect(const Vec2f& InCenter, const Vec2f& InSize, const Vec2f& InSc
 	float Height = InSize.Y * InScale.Y;
 	if (bInVehicle)
 	{
-		Width = Height = std::max(Width, Height);
+		// A tank is as wide as its hull: the length of the barrel and tracks may touch a wall, so it fits any gap its hull fits.
+		Width = Height = std::min(Width, Height);
 	}
 	const float Angle = std::fabs(std::fmod(InRotationDegrees, HalfTurnDegrees));
 	if (Angle > QuarterTurnLow && Angle < QuarterTurnHigh)

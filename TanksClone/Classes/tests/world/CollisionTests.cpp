@@ -13,7 +13,7 @@ namespace tests
 
 void AddCollisionTests(TestSuite& InSuite)
 {
-	InSuite.Add("Collision: a vehicle box is squared and a quarter turn swaps the sides", [](TestContext& InContext)
+	InSuite.Add("Collision: a vehicle box is squared to its short side and a quarter turn swaps the sides", [](TestContext& InContext)
 	{
 		const model::RectF Plain = model::collision::MakeBodyRect({ 10.0f, 10.0f }, { 20.0f, 40.0f }, { 1.0f, 1.0f }, 0.0f, false);
 		InContext.ExpectNear(Plain.Size.X, 20.0f, 0.001f, "plain width");
@@ -21,7 +21,7 @@ void AddCollisionTests(TestSuite& InSuite)
 		const model::RectF Turned = model::collision::MakeBodyRect({ 10.0f, 10.0f }, { 20.0f, 40.0f }, { 1.0f, 1.0f }, 90.0f, false);
 		InContext.ExpectNear(Turned.Size.X, 40.0f, 0.001f, "turned width");
 		const model::RectF Vehicle = model::collision::MakeBodyRect({ 10.0f, 10.0f }, { 20.0f, 40.0f }, { 1.0f, 1.0f }, 0.0f, true);
-		InContext.ExpectNear(Vehicle.Size.X, 40.0f, 0.001f, "vehicle width is the larger side");
+		InContext.ExpectNear(Vehicle.Size.X, 20.0f, 0.001f, "vehicle width is the hull width, the shorter side");
 		InContext.ExpectNear(Vehicle.GetCenter().X, 10.0f, 0.001f, "the center stays put");
 	});
 

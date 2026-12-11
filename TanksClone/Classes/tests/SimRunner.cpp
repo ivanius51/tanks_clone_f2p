@@ -251,8 +251,11 @@ namespace
 						}
 						if (const auto Tank = ObjectCast<Vehicle>(InObject))
 						{
-							Shape.FacingX = Tank->GetDirection().X;
-							Shape.FacingY = Tank->GetDirection().Y;
+							// The turn as the picture shows it, rounded to 15 degrees: the way it faces now, not the way it will.
+							const float Angle = std::round(Tank->GetRotation() / 15.0f) * 15.0f * 3.14159265f / 180.0f;
+							Shape.FacingX = std::sin(Angle);
+							Shape.FacingY = std::cos(Angle);
+							Shape.bTurning = Tank->IsTurning();
 						}
 						OutFrame.Shapes.push_back(Shape); });
 				return true; });

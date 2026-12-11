@@ -33,6 +33,8 @@ struct CollisionShape
 	// The way it faces (a unit vector), 0 when it has none.
 	float FacingX = 0.0f;
 	float FacingY = 0.0f;
+	// Turning: it cannot shoot; its facing line is drawn in white.
+	bool bTurning = false;
 };
 
 /** What one screen shows. */

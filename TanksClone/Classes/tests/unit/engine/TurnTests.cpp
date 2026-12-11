@@ -572,7 +572,7 @@ void ApplyAttachment(const model::Attachment&, model::AttachmentSet::EChange) ov
 								continue;
 							}
 							const cocos2d::Size Frame = Sprite->getSpriteFrame()->getRect().size;
-							const float Side = std::max(Frame.width * Sprite->getScaleX(), Frame.height * Sprite->getScaleY());
+							const float Side = std::min(Frame.width * Sprite->getScaleX(), Frame.height * Sprite->getScaleY());
 							InContext.ExpectNear(CurrentTank->GetCollisionRect().Size.X, Side, 0.5f, std::string(Path) + ": width");
 							InContext.ExpectNear(CurrentTank->GetCollisionRect().Size.Y, Side, 0.5f, std::string(Path) + ": height");
 						} });

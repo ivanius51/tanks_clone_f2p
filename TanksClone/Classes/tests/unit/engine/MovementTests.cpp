@@ -284,7 +284,7 @@ void AddMovementTests(TestSuite& InSuite)
 						InContext.Expect(!First->CanMoveTo(view::cocos::FromCocos(Center + cocos2d::Vec2(8.0f, 0.0f))), "a step deeper into it is not");
 
 						Vehicle* Third = CreateTankAt(InContext, "configs/objects/movables/tanks/enemies/Basic.json", Center - cocos2d::Vec2(TileSize, 0.0f));
-						InContext.Expect(Third && !Third->CanMoveTo(view::cocos::FromCocos(Center - cocos2d::Vec2(TileSize - 16.0f, 0.0f))), "a free tank still cannot drive into another"); });
+						InContext.Expect(Third && !Third->CanMoveTo(view::cocos::FromCocos(Center - cocos2d::Vec2(TileSize - 24.0f, 0.0f))), "a free tank still cannot drive into another"); });
 
 	InSuite.Add("Movement: tanks inside each other separate by themselves, but not into a wall", [](TestContext& InContext)
 		{
