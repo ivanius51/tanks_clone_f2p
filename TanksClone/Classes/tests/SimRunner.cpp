@@ -16,6 +16,8 @@
 #include "core/GameContext.h"
 #include "game/ObjectsFactory.h"
 #include "game/objects/GameObject.h"
+#include "game/objects/PhysicsObject.h"
+#include "tests/CollisionView.h"
 #include "game/objects/Vehicle.h"
 #include "game/ResourceManifest.h"
 #include "game/components/Buff.h"
@@ -175,6 +177,88 @@ namespace
 		}
 		headless::NullObjectVisual::FlushPendingDetaches();
 	}
+
+	/** Plays one level under the collision window; the steps run on the window's thread, one real-time share at a time. */
+	int ShowLevelCollisions(headless::NullViewFactory& InViews, const int InLevelIndex, const float InSpeed, const bool bInBot)
+	{
+		LevelData Level;
+		if (!LevelLoader::Load(LevelLoader::BuiltinId(InLevelIndex), Level))
+		{
+			Say("level " + std::to_string(InLevelIndex + 1) + ": does not load");
+			return 1;
+		}
+		LevelRunner Runner;
+		const ResourceManifest Manifest;
+		if (!Runner.Start(Level, Manifest.GetTilesetName(Level.Tileset), InViews.GetLayer(), bInBot))
+		{
+			Say("level " + std::to_string(InLevelIndex + 1) + ": does not start");
+			DestroyAllObjects();
+			return 1;
+		}
+		float Owed = 0.0f;
+		float Seconds = 0.0f;
+		ShowCollisions(1000, 800, [&](const float InReal, CollisionFrame& OutFrame)
+			{
+				Owed += InReal * InSpeed;
+				while (Owed >= 1.0f / 60.0f && !Runner.IsFinished())
+				{
+					Runner.Step(1.0f / 60.0f);
+					Owed -= 1.0f / 60.0f;
+					Seconds += 1.0f / 60.0f;
+				}
+				OutFrame.FieldWidth = Runner.GetPlayfield().Size.X;
+				OutFrame.FieldHeight = Runner.GetPlayfield().Size.Y;
+				char Title[200];
+				std::snprintf(Title, sizeof(Title), "level %d  %.1f s  kills %d of %d  %s  (dark outline: picture, box: collision)", InLevelIndex + 1, Seconds, Runner.GetSession().Kills, Runner.GetSession().TotalEnemies, Runner.IsFinished() ? (Runner.WasWon() ? "WON" : "LOST") : "");
+				OutFrame.Title = Title;
+				OutFrame.Shapes.clear();
+				GameContext::Get<ObjectsFactory>().ForEachObject(EObjectType::Undefined, [&](const FGameObjectHandle& InObject)
+					{
+						const auto Body = ObjectCast<PhysicsObject>(InObject);
+						if (!Body || Body->IsDestroying())
+						{
+							return;
+						}
+						CollisionShape Shape;
+						switch (Body->GetType())
+						{
+						case EObjectType::Wall:
+							Shape.Type = CollisionShape::Kind::Wall;
+							break;
+						case EObjectType::Pickup:
+							Shape.Type = CollisionShape::Kind::Pickup;
+							break;
+						case EObjectType::Bullet:
+							Shape.Type = CollisionShape::Kind::Shell;
+							break;
+						case EObjectType::Vehicle:
+							Shape.Type = Body->GetTeam() == ETeam::Player ? CollisionShape::Kind::Player : CollisionShape::Kind::Enemy;
+							break;
+						default:
+							return;
+						}
+						const model::RectF Box = Body->GetCollisionRect();
+						Shape.X = Box.Origin.X;
+						Shape.Y = Box.Origin.Y;
+						Shape.Width = Box.Size.X;
+						Shape.Height = Box.Size.Y;
+						Shape.CenterX = Body->GetPosition().X;
+						Shape.CenterY = Body->GetPosition().Y;
+						if (Body->GetVisual())
+						{
+							Shape.PictureWidth = Body->GetVisual()->GetSize().X * std::abs(Body->GetVisual()->GetScale().X);
+							Shape.PictureHeight = Body->GetVisual()->GetSize().Y * std::abs(Body->GetVisual()->GetScale().Y);
+						}
+						if (const auto Tank = ObjectCast<Vehicle>(InObject))
+						{
+							Shape.FacingX = Tank->GetDirection().X;
+							Shape.FacingY = Tank->GetDirection().Y;
+						}
+						OutFrame.Shapes.push_back(Shape); });
+				return true; });
+		DestroyAllObjects();
+		return 0;
+	}
 } // namespace
 
 bool IsSimulationMode()
@@ -219,11 +303,19 @@ int RunSimulationNoWindow()
 		}
 		std::fputs("\x1b[2J", stdout);
 	}
+	// "--sim-gdi[=speed]": a window with the collision boxes and circles, redrawn as the level plays.
+	const bool bGdi = std::strstr(GetCommandLineA(), "--sim-gdi") != nullptr;
+	const std::string GdiSpeedText = ArgumentValue("--sim-gdi");
+	const float GdiSpeed = GdiSpeedText.empty() ? 1.0f : std::max(0.1f, static_cast<float>(std::atof(GdiSpeedText.c_str())));
 	const bool bBot = std::strstr(GetCommandLineA(), "--sim-nobot") == nullptr;
 	const int Count = LevelLoader::GetBuiltinCount();
 	const int First = Which.empty() ? 0 : std::max(0, std::atoi(Which.c_str()) - 1);
 	const int Last = Which.empty() ? Count : std::min(Count, First + 1);
 
+	if (bGdi)
+	{
+		return ShowLevelCollisions(Views, Which.empty() ? 0 : std::max(0, std::atoi(Which.c_str()) - 1), GdiSpeed, bBot);
+	}
 	Say("simulation with no window: levels " + std::to_string(First + 1) + ".." + std::to_string(Last) + ", up to " + std::to_string(static_cast<int>(Limit)) + " s each, bot " + (bBot ? "on" : "off"));
 	int Failed = 0;
 	for (int Index = First; Index < Last; ++Index)

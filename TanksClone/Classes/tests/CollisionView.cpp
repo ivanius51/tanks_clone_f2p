@@ -1,0 +1,157 @@
+// The only file that includes olcPixelGameEngine: its header brings in windows.h and OpenGL, which stay out of the rest of the game.
+#define OLC_PGE_APPLICATION
+#include "../../third_party/olcPixelGameEngine/olcPixelGameEngine.h"
+
+#pragma comment(lib, "gdiplus.lib")
+#pragma comment(lib, "Shlwapi.lib")
+#pragma comment(lib, "dwmapi.lib")
+#pragma comment(lib, "opengl32.lib")
+
+#include "tests/CollisionView.h"
+
+#include <algorithm>
+#include <cmath>
+#include <cstdint>
+#include <cstdio>
+#include <vector>
+
+namespace game::tests
+{
+namespace
+{
+class CollisionApp : public olc::PixelGameEngine
+{
+public:
+	explicit CollisionApp(const std::function<bool(float, CollisionFrame&)>& InNext) : Next(InNext)
+	{
+		sAppName = "collision view";
+	}
+
+	bool OnUserCreate() override { return true; }
+
+	bool OnUserUpdate(const float InSeconds) override
+	{
+		if (GetKey(olc::Key::ESCAPE).bPressed || !Next(std::min(InSeconds, 0.1f), Frame))
+		{
+			return false;
+		}
+		Clear(olc::Pixel(24, 24, 28));
+		const float Scale = std::min(static_cast<float>(ScreenWidth()) / Frame.FieldWidth, static_cast<float>(ScreenHeight()) / Frame.FieldHeight);
+		const auto ToX = [Scale](const float InX) { return static_cast<int>(std::lround(InX * Scale)); };
+		const int Bottom = ScreenHeight();
+		const auto ToY = [Scale, Bottom](const float InY) { return Bottom - static_cast<int>(std::lround(InY * Scale)); };
+
+		// Walls first, so tanks and shells show on top.
+		for (const CollisionShape::Kind Order : { CollisionShape::Kind::Wall, CollisionShape::Kind::Pickup, CollisionShape::Kind::Enemy, CollisionShape::Kind::Player, CollisionShape::Kind::Shell })
+		{
+			for (const CollisionShape& Shape : Frame.Shapes)
+			{
+				if (Shape.Type != Order)
+				{
+					continue;
+				}
+				olc::Pixel Color = olc::Pixel(150, 150, 150);
+				switch (Shape.Type)
+				{
+				case CollisionShape::Kind::Player:
+					Color = olc::Pixel(80, 220, 80);
+					break;
+				case CollisionShape::Kind::Enemy:
+					Color = olc::Pixel(230, 70, 70);
+					break;
+				case CollisionShape::Kind::Shell:
+					Color = olc::Pixel(255, 220, 60);
+					break;
+				case CollisionShape::Kind::Pickup:
+					Color = olc::Pixel(80, 160, 255);
+					break;
+				default:
+					break;
+				}
+				// The picture's size, dark: the box should wrap what the player sees.
+				if (Shape.PictureWidth > 0.0f)
+				{
+					DrawRect(ToX(Shape.CenterX - Shape.PictureWidth * 0.5f), ToY(Shape.CenterY + Shape.PictureHeight * 0.5f),
+						std::max(1, ToX(Shape.PictureWidth)), std::max(1, ToX(Shape.PictureHeight)), olc::Pixel(90, 90, 120));
+				}
+				const int Left = ToX(Shape.X);
+				const int Top = ToY(Shape.Y + Shape.Height);
+				const int Width = std::max(1, ToX(Shape.Width));
+				const int Height = std::max(1, ToX(Shape.Height));
+				DrawRect(Left, Top, Width, Height, Color);
+				const int CenterX = ToX(Shape.CenterX);
+				const int CenterY = ToY(Shape.CenterY);
+				if (Shape.Type == CollisionShape::Kind::Shell || Shape.Type == CollisionShape::Kind::Player || Shape.Type == CollisionShape::Kind::Enemy)
+				{
+					DrawCircle(CenterX, CenterY, std::max(1, std::min(Width, Height) / 2), Color);
+				}
+				DrawLine(CenterX - 2, CenterY, CenterX + 2, CenterY, Color);
+				DrawLine(CenterX, CenterY - 2, CenterX, CenterY + 2, Color);
+				if (Shape.FacingX != 0.0f || Shape.FacingY != 0.0f)
+				{
+					const float Reach = Shape.Width * 0.7f;
+					DrawLine(CenterX, CenterY, ToX(Shape.CenterX + Shape.FacingX * Reach), ToY(Shape.CenterY + Shape.FacingY * Reach), Color);
+				}
+			}
+		}
+		DrawString(6, 4, Frame.Title, olc::WHITE);
+		if (GetKey(olc::Key::F12).bPressed || ++Counter == 150)
+		{
+			SaveBitmap(Counter == 150 ? "collision_view.bmp" : "collision_view_f12.bmp");
+		}
+		return true;
+	}
+
+private:
+	/** Writes the screen as a 24-bit BMP: a picture to keep or to compare, whatever the window shows. */
+	void SaveBitmap(const char* InPath)
+	{
+		const olc::Sprite* const Screen = GetDrawTarget();
+		const int Width = Screen->width;
+		const int Height = Screen->height;
+		const int Row = (Width * 3 + 3) & ~3;
+		const std::uint32_t Size = static_cast<std::uint32_t>(54 + Row * Height);
+		std::vector<unsigned char> Data(Size, 0);
+		Data[0] = 'B';
+		Data[1] = 'M';
+		const auto Put = [&Data](const int InAt, const std::uint32_t InValue) { for (int Byte = 0; Byte < 4; ++Byte) { Data[InAt + Byte] = static_cast<unsigned char>((InValue >> (8 * Byte)) & 0xFF); } };
+		Put(2, Size);
+		Put(10, 54);
+		Put(14, 40);
+		Put(18, static_cast<std::uint32_t>(Width));
+		Put(22, static_cast<std::uint32_t>(Height));
+		Data[26] = 1;
+		Data[28] = 24;
+		for (int Y = 0; Y < Height; ++Y)
+		{
+			for (int X = 0; X < Width; ++X)
+			{
+				const olc::Pixel P = Screen->GetPixel(X, Height - 1 - Y);
+				unsigned char* const At = &Data[54 + Y * Row + X * 3];
+				At[0] = P.b;
+				At[1] = P.g;
+				At[2] = P.r;
+			}
+		}
+		if (FILE* Out = std::fopen(InPath, "wb"))
+		{
+			std::fwrite(Data.data(), 1, Data.size(), Out);
+			std::fclose(Out);
+		}
+	}
+
+	std::function<bool(float, CollisionFrame&)> Next;
+	CollisionFrame Frame;
+	int Counter = 0;
+};
+} // namespace
+
+void ShowCollisions(const int InWidth, const int InHeight, const std::function<bool(float, CollisionFrame&)>& InNext)
+{
+	CollisionApp App(InNext);
+	if (App.Construct(InWidth, InHeight, 1, 1))
+	{
+		App.Start();
+	}
+}
+} // namespace game::tests

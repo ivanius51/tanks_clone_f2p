@@ -59,6 +59,7 @@ public:
 
 	bool IsFinished() const { return Outcome.IsFinished(); }
 	bool WasWon() const { return Outcome.WasWon(); }
+	const model::RectF& GetPlayfield() const { return Playfield; }
 	float GetElapsed() const { return Elapsed; }
 	const model::GameSession& GetSession() const { return Session; }
 	const Vehicle* GetPlayer() const { return Player; }
