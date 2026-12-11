@@ -9,6 +9,7 @@
 #include "game/objects/Wall.h"
 #include "game/ObjectsFactory.h"
 #include "game/control/PlayerControls.h"
+#include "game/control/PlayerInputController.h"
 #include "model/player/PlayerSlots.h"
 #include "services/ResourceLoadJob.h"
 #include "services/ResourceManager.h"
@@ -184,6 +185,12 @@ void AddDataHeadlessTests(TestSuite& InSuite)
 						InContext.ExpectEqual(model::SlotOfPlayerName(""), model::MaxPlayerSlots, "an empty name is no slot");
 						InContext.ExpectEqual(model::SlotOfPlayerName("ALLY"), model::MaxPlayerSlots, "an ally is no player slot");
 						InContext.ExpectEqual(game::GameContext::GetPlayers().Size(), std::size_t(0), "no tanks, no players"); });
+
+	InSuite.Add("Player input: a controller knows its slot, and the context's is the main player's", [](TestContext& InContext)
+		{
+						InContext.ExpectEqual(GameContext::Get<PlayerInputController>().GetSlot(), std::size_t(0), "the context's controller is the main player's");
+						const PlayerInputController Second(1);
+						InContext.ExpectEqual(Second.GetSlot(), std::size_t(1), "a second controller has its own slot"); });
 
 	InSuite.Add("Enemies: an enemy def is read from its config", [](TestContext& InContext)
 		{
