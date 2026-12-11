@@ -4,6 +4,7 @@
 	"type": "Tank",
 	"name": "ALLY",
 	"team": "Player",
+	"color_slot": 1,
 	"texture_path": "player_tank",
 	"layer": "tanks",
 	"collision_width_tiles": 0.75,
