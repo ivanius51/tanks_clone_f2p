@@ -114,6 +114,19 @@ void SquadHud::LoadLook()
 			Settings.SlotColors[Index] = cocos2d::Color4F(ToCocos(Slot));
 		}
 	}
+	// A slot's colour is its tank's turret colour, so the display and the tank always agree; the HUD config colours are the fallback.
+	if (const model::IConfigNode* const Slots = config_refs::GetConfig(ids::configs::TankLook).FindChild("slots"); Slots && Slots->GetItemCount() > 0)
+	{
+		for (int Index = 0; Index < MaxSlots; ++Index)
+		{
+			model::Color Turret;
+			const model::IConfigNode* const Entry = Slots->GetItem(static_cast<std::size_t>(Index + 1) % Slots->GetItemCount());
+			if (Entry && Entry->TryRead("turret", Turret))
+			{
+				Settings.SlotColors[Index] = cocos2d::Color4F(ToCocos(Turret));
+			}
+		}
+	}
 	Settings.BarWidth = Node->GetValueOr("bar_width", Settings.BarWidth);
 	Settings.BarHealthHeight = Node->GetValueOr("bar_health_height", Settings.BarHealthHeight);
 	Settings.BarAmmoHeight = Node->GetValueOr("bar_ammo_height", Settings.BarAmmoHeight);
