@@ -8,6 +8,7 @@
 #include "core/ResourceIds.h"
 #include "game/objects/Vehicle.h"
 #include "game/ObjectsFactory.h"
+#include "services/ConfigRefs.h"
 #include "services/InputManager.h"
 #include "services/StringsManager.h"
 #include "services/UiStyle.h"
@@ -42,6 +43,59 @@ namespace
 	std::string Text(const std::string& InId)
 	{
 		return GameContext::Get<StringsManager>().GetString(InId);
+	}
+
+	/** The slot the second panel shows. */
+	constexpr std::size_t SecondSlot = 1;
+
+	/** Player 2's block ("second_panel" in ui/hud.json): how wide it is and where its parts sit. */
+	struct SecondLook
+	{
+		float Width = 290.0f;
+		float BarWidth = 180.0f;
+		float BarsX = 96.0f;
+		float PortraitSize = 64.0f;
+		float HealthY = 74.0f;
+		float AmmoY = 54.0f;
+		float ReloadY = 44.0f;
+		float KeysY = 20.0f;
+		float KeyIconSize = 26.0f;
+	};
+
+	const SecondLook& GetSecondLook()
+	{
+		static const SecondLook Look = []()
+		{
+			SecondLook Result;
+			if (const model::IConfigNode* const Node = config_refs::GetConfig(ids::configs::UiHud).FindChild("second_panel"))
+			{
+				Result.Width = Node->GetValueOr("width", Result.Width);
+				Result.BarWidth = Node->GetValueOr("bar_width", Result.BarWidth);
+				Result.BarsX = Node->GetValueOr("bars_x", Result.BarsX);
+				Result.PortraitSize = Node->GetValueOr("portrait_size", Result.PortraitSize);
+				Result.HealthY = Node->GetValueOr("health_y", Result.HealthY);
+				Result.AmmoY = Node->GetValueOr("ammo_y", Result.AmmoY);
+				Result.ReloadY = Node->GetValueOr("reload_y", Result.ReloadY);
+				Result.KeysY = Node->GetValueOr("keys_y", Result.KeysY);
+				Result.KeyIconSize = Node->GetValueOr("key_icon_size", Result.KeyIconSize);
+			}
+			return Result;
+		}();
+		return Look;
+	}
+
+	/** The colour of a player slot: its tank's turret colour, so the panel and the tank agree (red when the look config has none). */
+	cocos2d::Color3B SlotColor(const std::size_t InSlot)
+	{
+		model::Color Turret(224, 68, 60);
+		if (const model::IConfigNode* const Slots = config_refs::GetConfig(ids::configs::TankLook).FindChild("slots"); Slots && Slots->GetItemCount() > InSlot)
+		{
+			if (const model::IConfigNode* const Entry = Slots->GetItem(InSlot))
+			{
+				Entry->TryRead("turret", Turret);
+			}
+		}
+		return ToCocos3B(Turret);
 	}
 
 	void DrawSlotFrame(cocos2d::DrawNode* const InNode, const float InSize, const cocos2d::Color4F& InBorder)
@@ -210,6 +264,142 @@ void Hud::BuildPlayerPanel()
 
 	SlotsRoot = Node::create();
 	Panel->addChild(SlotsRoot);
+	BuildSecondPanel();
+}
+
+void Hud::BuildSecondPanel()
+{
+	const cocos2d::Color3B Color = SlotColor(SecondSlot);
+	const cocos2d::Color4F Edge(Color.r / 255.0f, Color.g / 255.0f, Color.b / 255.0f, 1.0f);
+	const float Height = BottomHudHeight - Layout().BandBorder;
+	Second.Root = Node::create();
+	Second.Root->setVisible(false);
+	Panel->addChild(Second.Root, 2);
+
+	// The block covers the band behind it and starts with an edge in the player's colour: the separator from player 1's panel.
+	auto Back = cocos2d::DrawNode::create();
+	Back->drawSolidRect(cocos2d::Vec2(0, 0), cocos2d::Vec2(GetSecondLook().Width, Height), Paint(Layout().Colors.PanelFill));
+	Back->drawSolidRect(cocos2d::Vec2(0, 0), cocos2d::Vec2(4.0f, Height), Edge);
+	Second.Root->addChild(Back);
+
+	const float PortraitSize = GetSecondLook().PortraitSize;
+	const cocos2d::Vec2 PortraitCenter(20.0f + PortraitSize / 2, Height / 2);
+	auto Frame = cocos2d::DrawNode::create();
+	Frame->setPosition(PortraitCenter);
+	DrawSlotFrame(Frame, PortraitSize, Edge);
+	Second.Root->addChild(Frame);
+	auto Portrait = CreateIcon("player_tank", cocos2d::Color3B::WHITE, PortraitSize - 14.0f);
+	Portrait->setPosition(PortraitCenter);
+	Second.Root->addChild(Portrait, 1);
+	auto Tag = AddLabel(Second.Root, cocos2d::Vec2(PortraitCenter.x, Height - 8.0f), 15.0f, cocos2d::Vec2(0.5f, 1.0f));
+	Tag->setString("P2");
+	Tag->setColor(Color);
+
+	const auto AddBar = [this](const std::string_view InWidget, const float InBottom) -> LayoutWidget*
+	{
+		LayoutWidget* const NewBar = WidgetFactory::Create(InWidget);
+		const float Scale = GetSecondLook().BarWidth / std::max(1.0f, NewBar->getContentSize().width);
+		NewBar->setScale(Scale);
+		NewBar->setPosition(GetSecondLook().BarsX + GetSecondLook().BarWidth / 2, InBottom + NewBar->getContentSize().height * Scale / 2);
+		Second.Root->addChild(NewBar, 1);
+		return NewBar;
+	};
+	Second.Health = AddBar(ids::widgets::HudHealthBar, GetSecondLook().HealthY);
+	Second.Ammo = AddBar(ids::widgets::HudAmmoBar, GetSecondLook().AmmoY);
+	Second.Reload = AddBar(ids::widgets::HudReloadBar, GetSecondLook().ReloadY);
+}
+
+void Hud::BuildSecondKeys(Vehicle& InSecond)
+{
+	if (Second.Keys)
+	{
+		Second.Keys->removeFromParent();
+	}
+	Second.Keys = Node::create();
+	Second.Root->addChild(Second.Keys, 2);
+	Second.ShownDevice = GameContext::Get<InputManager>().GetLastDevice(SecondSlot);
+
+	// The abilities of this player with the key of each on this player's own device: [icon][key] pairs, no words.
+	const InputManager& Input = GameContext::Get<InputManager>();
+	const float Y = GetSecondLook().KeysY;
+	float X = GetSecondLook().BarsX;
+	for (size_t Index = 0; Index < std::min<size_t>(InSecond.GetAbilityCount(), 3); ++Index)
+	{
+		const Ability* const CurrentAbility = InSecond.GetAbility(Index);
+		const model::InputAction Action = Index == 0 ? model::InputAction::Fire : (InSecond.GetAbilityButton(Index) == "slow_motion" ? model::InputAction::SlowMotion : model::InputAction::Ability1);
+		auto Icon = CreateAbilityIcon(*CurrentAbility, GetSecondLook().KeyIconSize);
+		Icon->setPosition(X + 13.0f, Y);
+		Second.Keys->addChild(Icon);
+		if (auto Keycap = WidgetFactory::CreateKeycap(Input.GetButtonLabel(model::InputContext::Gameplay, Action, SecondSlot)))
+		{
+			Keycap->setPosition(X + 30.0f + Keycap->getContentSize().width / 2, Y);
+			Second.Keys->addChild(Keycap);
+			X += 30.0f + Keycap->getContentSize().width + 14.0f;
+		}
+	}
+}
+
+void Hud::UpdateSecondPanel(Vehicle* const InSecond)
+{
+	Second.Root->setVisible(InSecond != nullptr);
+	if (!InSecond)
+	{
+		Second.ShownDevice = model::InputDevice::Keyboard;
+		if (Second.Keys)
+		{
+			Second.Keys->removeFromParent();
+			Second.Keys = nullptr;
+		}
+		return;
+	}
+	if (!Second.Keys || GameContext::Get<InputManager>().GetLastDevice(SecondSlot) != Second.ShownDevice)
+	{
+		BuildSecondKeys(*InSecond);
+	}
+
+	const int Health = InSecond->GetHealth();
+	const int MaxHealth = std::max(1, InSecond->GetMaxHealth());
+	if (Health != Second.ShownHealthValue || MaxHealth != Second.ShownMaxHealth)
+	{
+		Second.ShownHealthValue = Health;
+		Second.ShownMaxHealth = MaxHealth;
+		Second.Health->SetText("text", Text("HUD_HEALTH") + "  " + std::to_string(Health) + " / " + std::to_string(MaxHealth));
+	}
+	const int HealthPercent = 100 * Health / MaxHealth;
+	if (HealthPercent != Second.ShownHealthPercent)
+	{
+		Second.ShownHealthPercent = HealthPercent;
+		Second.Health->SetPartFraction("bar", HealthPercent / 100.0f);
+		Second.Health->SetPartFillColor("bar", HealthPercent <= Layout().HealthLowPercent ? Layout().Colors.HealthLowColor : Layout().Colors.HealthColor);
+	}
+
+	const bool bFreeWeapon = !InSecond->GetActiveWeapon().bUsesAmmo;
+	const bool bUnlimited = InSecond->HasUnlimitedAmmo() || bFreeWeapon;
+	const int Ammo = InSecond->GetAmmo();
+	const int MaxAmmo = InSecond->GetMaxAmmo();
+	const std::string AmmoTitle = bFreeWeapon ? Text(std::string(InSecond->GetActiveWeapon().NameKey.View())) : Text("HUD_AMMO");
+	if (Ammo != Second.ShownAmmoValue || MaxAmmo != Second.ShownMaxAmmo || bUnlimited != Second.bShownUnlimited || AmmoTitle != Second.ShownAmmoTitle)
+	{
+		Second.ShownAmmoValue = Ammo;
+		Second.ShownMaxAmmo = MaxAmmo;
+		Second.bShownUnlimited = bUnlimited;
+		Second.ShownAmmoTitle = AmmoTitle;
+		Second.Ammo->SetText("text", AmmoTitle + "  " + (bUnlimited ? std::string("INF") : std::to_string(Ammo) + " / " + std::to_string(MaxAmmo)));
+	}
+	const int AmmoPercent = bUnlimited ? 100 : (MaxAmmo > 0 ? 100 * Ammo / MaxAmmo : 0);
+	if (AmmoPercent != Second.ShownAmmoPercent)
+	{
+		Second.ShownAmmoPercent = AmmoPercent;
+		Second.Ammo->SetPartFraction("bar", AmmoPercent / 100.0f);
+		Second.Ammo->SetPartFillColor("bar", Ammo == 0 && !bUnlimited ? Layout().Colors.AmmoEmptyColor : Layout().Colors.AmmoColor);
+	}
+
+	const int Reload = static_cast<int>(InSecond->GetReloadProgress() * 100);
+	if (Reload != Second.ShownReloadPercent)
+	{
+		Second.ShownReloadPercent = Reload;
+		Second.Reload->SetPartFraction("bar", Reload / 100.0f);
+	}
 }
 
 void Hud::DrawBand(cocos2d::DrawNode* const InNode, const float InWidth, const float InHeight)
@@ -229,6 +419,7 @@ void Hud::Relayout(const model::ScreenLayout& InLayout)
 	Panel->setPosition(ToCocos(InLayout.GetAnchor(Layout().PanelAnchor)));
 	DrawBand(PanelBackground, Width, BottomHudHeight);
 	SlotsRoot->setPositionX(InLayout.GetDesignOffset().X);
+	Second.Root->setPosition(Width - GetSecondLook().Width, 0.0f);
 }
 
 void Hud::BuildSlots(Vehicle& InPlayer)
@@ -435,6 +626,8 @@ void Hud::update(float /*InDelta*/)
 	UpdateTopBar();
 	UpdatePanel(Player);
 	UpdateSlots(Player);
+	Vehicle* const SecondPlayer = GameContext::GetPlayer(SecondSlot);
+	UpdateSecondPanel(SecondPlayer && !SecondPlayer->IsDestroying() ? SecondPlayer : nullptr);
 }
 
 } // namespace game::view::cocos

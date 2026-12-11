@@ -47,6 +47,17 @@
 		"timer_font_size": 26,
 		"timer_min_seconds": 0.05
 	},
+	"second_panel": {
+		"width": 290,
+		"bar_width": 180,
+		"bars_x": 96,
+		"portrait_size": 64,
+		"health_y": 74,
+		"ammo_y": 54,
+		"reload_y": 44,
+		"keys_y": 20,
+		"key_icon_size": 26
+	},
 	"squad": {
 		"max": 3,
 		"slot_1": [224, 68, 60],

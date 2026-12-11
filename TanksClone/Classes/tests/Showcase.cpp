@@ -1,6 +1,8 @@
 #include "view/cocos/fx/Effects.h"
 #include "view/cocos/fx/ParticleLayer.h"
 #include "view/cocos/fx/ShockwaveLayer.h"
+#include "ports/IInputSource.h"
+#include "services/InputManager.h"
 #include "services/ArtStyle.h"
 #include "services/DepthLook.h"
 #include "ui/CocosConvert.h"
@@ -1319,6 +1321,33 @@ namespace tests
 						},
 						Wait, Wait < 0.3f ? "blasts_early.png" : "blasts_late.png" });
 				}
+				return;
+			}
+			if (InPart == "coop")
+			{
+				// Local co-op: a pad joins through the real input path, so the second tank, its panel and its pad hints are the real ones.
+				GShow.Shots.PushBack({ []()
+					{
+						struct JoinSource : ports::IInputSource
+						{
+							ButtonHandler Handler;
+							void SetButtonHandler(const ButtonHandler& InHandler) override { Handler = InHandler; }
+						};
+						static JoinSource Source;
+						if (GShow.SizeWidth > 0)
+						{
+							SetVirtualFrame(GShow.SizeWidth, GShow.SizeHeight);
+						}
+						GameContext::Get().SetInputSource(&Source);
+						GameContext::Get<InputManager>().AttachSource();
+						GameContext::Get<InputManager>().StartJoin();
+						model::ButtonEvent Press;
+						Press.Button = model::InputButton::FromPad(model::PadButton::A, 2);
+						Press.bPressed = true;
+						Source.Handler(Press);
+						cocos2d::Director::getInstance()->replaceScene(view::cocos::GameScene::CreateForTest(BuiltinLevel(0), false));
+					},
+					2.5f, "coop.png", GShow.SizeWidth, GShow.SizeHeight });
 				return;
 			}
 			if (InPart == "squad")

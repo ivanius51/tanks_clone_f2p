@@ -148,6 +148,9 @@ void AddReplayLevelHeadlessTests(TestSuite& InSuite)
 			InContext.Expect(Second != nullptr && Second->GetTeam() == ETeam::Player, "a second tank of the players' team stands beside the first");
 			InContext.Expect(Second != nullptr && !Second->IsBotDriven(), "and a human drives it");
 			InContext.ExpectEqual(GameContext::GetPlayers().Size(), std::size_t(2), "two players");
+			InContext.Expect(GameContext::Get<InputManager>().GetLastDevice(1) == model::InputDevice::Gamepad, "player 2's hints are for the pad they joined with");
+			InContext.Expect(GameContext::Get<InputManager>().GetLastDevice(0) == model::InputDevice::Keyboard, "player 1's hints stay on the keyboard");
+			InContext.Expect(GameContext::Get<InputManager>().GetButtonLabel(model::InputContext::Gameplay, model::InputAction::Fire, 1) != GameContext::Get<InputManager>().GetButtonLabel(model::InputContext::Gameplay, model::InputAction::Fire, 0), "each player's fire key is shown for their own device");
 
 			GameContext::Get<InputManager>().UnbindSlot(1);
 			Runner.Step(1.0f / 30.0f);

@@ -41,6 +41,11 @@ InputManager::InputManager()
 	}
 	Router.SetSlotSink([this](const model::SlotChange& InChange)
 		{
+		if ((InChange.Event == model::SlotEvent::Joined || InChange.Event == model::SlotEvent::Resumed) && InChange.Slot < model::MaxPlayerSlots)
+		{
+			// The hints of a player who just joined already show their own device.
+			SlotDevices[InChange.Slot] = InChange.Device >= model::FirstPadDevice ? model::InputDevice::Gamepad : model::InputDevice::Keyboard;
+		}
 		if ((InChange.Event == model::SlotEvent::Left || InChange.Event == model::SlotEvent::Suspended) && InChange.Slot < Stacks.Size())
 		{
 			Stacks[InChange.Slot]->ReleaseAll();
@@ -102,6 +107,7 @@ void InputManager::OnButton(const model::ButtonEvent& InEvent)
 	if (Slot >= 0)
 	{
 		PressSlots.InsertOrAssign(InEvent.Button, static_cast<std::size_t>(Slot));
+		SlotDevices[static_cast<std::size_t>(Slot)] = InEvent.Button.Device;
 		Stacks[static_cast<std::size_t>(Slot)]->OnButton(Bound, true);
 	}
 }
@@ -240,14 +246,19 @@ const model::InputBindings& InputManager::GetBindings() const
 	return Bindings;
 }
 
-std::string InputManager::GetButtonLabel(const model::InputContext InContext, const model::InputAction InAction) const
+std::string InputManager::GetButtonLabel(const model::InputContext InContext, const model::InputAction InAction, const std::size_t InSlot) const
 {
-	const model::InputButton* const Button = Bindings.FindButton(InContext, InAction, LastDevice);
+	const model::InputButton* const Button = Bindings.FindButton(InContext, InAction, GetLastDevice(InSlot));
 	return Button ? Bindings.GetLabel(*Button) : std::string();
 }
 
-model::InputDevice InputManager::GetLastDevice() const
+model::InputDevice InputManager::GetLastDevice(const std::size_t InSlot) const
 {
+	// Alone, every device drives the one player, so the last one pressed counts; with two players each has their own.
+	if (Router.GetMode() == model::PlayMode::Local && InSlot < model::MaxPlayerSlots)
+	{
+		return SlotDevices[InSlot];
+	}
 	return LastDevice;
 }
 

@@ -6,6 +6,7 @@
 #include "model/input/InputBindings.h"
 #include "model/input/InputContextStack.h"
 #include "model/input/InputRouter.h"
+#include "model/player/PlayerSlots.h"
 #include "templates/TUniquePtr.h"
 #include "templates/TContainers.h"
 #include "templates/TFunction.h"
@@ -65,8 +66,10 @@ public:
 	void ReleaseAll();
 
 	const model::InputBindings& GetBindings() const;
-	std::string GetButtonLabel(model::InputContext InContext, model::InputAction InAction) const;
-	model::InputDevice GetLastDevice() const;
+	/** The label of the action's button on the device the player of the slot uses (the key hints of each player). */
+	std::string GetButtonLabel(model::InputContext InContext, model::InputAction InAction, std::size_t InSlot = 0) const;
+	/** Solo: the device pressed last. Local: the device that slot's player pressed last, so each player's hints follow their own device. */
+	model::InputDevice GetLastDevice(std::size_t InSlot = 0) const;
 
 private:
 	void OnButton(const model::ButtonEvent& InEvent);
@@ -82,5 +85,6 @@ private:
 	TMap<ListenerId, ActionHandler> Listeners;
 	ListenerId NextListenerId = 1;
 	model::InputDevice LastDevice = model::InputDevice::Keyboard;
+	model::InputDevice SlotDevices[model::MaxPlayerSlots] = {};
 };
 } // namespace game
