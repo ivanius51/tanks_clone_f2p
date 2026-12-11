@@ -57,6 +57,26 @@ private:
 		int ShownSeconds = -1;
 	};
 
+	/** The compact panel of player 2 (local co-op) on the right of the bottom band: portrait and edge in the slot colour, health, ammo, reload and the keys of that player's device. */
+	struct SecondPanel
+	{
+		cocos2d::Node* Root = nullptr;
+		LayoutWidget* Health = nullptr;
+		LayoutWidget* Ammo = nullptr;
+		LayoutWidget* Reload = nullptr;
+		cocos2d::Node* Keys = nullptr;
+		model::InputDevice ShownDevice = model::InputDevice::Keyboard;
+		int ShownHealthValue = -1;
+		int ShownMaxHealth = -1;
+		int ShownAmmoValue = -1;
+		int ShownMaxAmmo = -1;
+		bool bShownUnlimited = false;
+		std::string ShownAmmoTitle;
+		int ShownHealthPercent = -1;
+		int ShownAmmoPercent = -1;
+		int ShownReloadPercent = -1;
+	};
+
 	bool init(const model::GameSession* InSession);
 	void BuildTopBar();
 	void BuildPlayerPanel();
@@ -68,6 +88,9 @@ private:
 	void UpdateTopBar();
 	void UpdatePanel(Vehicle* InPlayer);
 	void UpdateSlots(Vehicle* InPlayer);
+	void BuildSecondPanel();
+	void BuildSecondKeys(Vehicle& InSecond);
+	void UpdateSecondPanel(Vehicle* InSecond);
 
 	cocos2d::Label* AddLabel(cocos2d::Node* InParent, const cocos2d::Vec2& InPosition, float InFontSize,
 		const cocos2d::Vec2& InAnchor = cocos2d::Vec2(0.0f, 0.5f));
@@ -91,6 +114,7 @@ private:
 	LayoutWidget* ReloadBar = nullptr;
 	cocos2d::Label* StatsLabel = nullptr;
 	cocos2d::Node* SlotsRoot = nullptr;
+	SecondPanel Second;
 	TArray<Slot> Slots;
 	bool bSlotsBuilt = false;
 	model::InputDevice SlotsDevice = model::InputDevice::Keyboard;

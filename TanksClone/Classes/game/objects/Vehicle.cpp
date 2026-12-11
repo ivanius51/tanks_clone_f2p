@@ -974,6 +974,11 @@ void Vehicle::SetFrozen(const bool bInFrozen)
 	}
 }
 
+void Vehicle::SetBotDriven(const model::ResourceId& InPreset)
+{
+	BotBrain.Reset(InPreset.IsValid() ? new PlayerBot(*this, InPreset) : nullptr);
+}
+
 void Vehicle::SetAiSuspended(const bool bInSuspended)
 {
 	bAiSuspended = bInSuspended;

@@ -2,9 +2,12 @@
 
 #include <string>
 
+#include "core/GameConstants.h"
+#include "game/control/PlayerInputController.h"
 #include "game/level/EnemySpawner.h"
 #include "game/objects/GameObjectFwd.h"
 #include "game/level/SceneScript.h"
+#include "model/player/PlayerSlots.h"
 #include "templates/TContainers.h"
 #include "templates/TFunction.h"
 #include "templates/TUniquePtr.h"
@@ -73,11 +76,22 @@ public:
 	void UpdateObjects(float InDelta);
 	/** Waves and the script, by world time; the level is won when the spawner has nothing left. Returns true when this call won it. */
 	bool UpdateRules(float InWorldDelta);
+	/**
+	 * Makes the player tanks match the input routing (local co-op): a slot that took a device gets a tank beside the main player
+	 * (a second human, drawn in the slot colour); a slot given up hands its tank to the AI; a slot that comes back takes it again.
+	 */
+	void UpdateSlotTanks();
 	/** Puts the ally beside the player when an ally pickup was collected since the last call, if no ally fights already. */
 	void UpdateAllyCalls();
 
 private:
+	/** The first free tile around the main player; false when there is none (or no player). */
+	bool FindSpotBesidePlayer(model::Vec2f& OutPoint) const;
+
 	StartInfo Info;
+	/** A controller per secondary slot, made when the slot is first taken, and whether its tank was made for this binding. */
+	TUniquePtr<PlayerInputController> SlotControllers[model::MaxPlayerSlots];
+	bool bSlotSpawned[model::MaxPlayerSlots] = {};
 	int AllyCallsSeen = 0;
 	TUniquePtr<EnemySpawner>& Spawner;
 	TUniquePtr<SceneScript>& Script;

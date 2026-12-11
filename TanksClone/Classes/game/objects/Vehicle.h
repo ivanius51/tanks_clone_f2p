@@ -68,6 +68,9 @@ public:
 	void SetBulletClash(bool bInClash);
 	void SetFriendlyFire(bool bInFriendlyFire);
 	void SetAiSuspended(bool bInSuspended);
+	/** A player who leaves hands the tank to a bot with the preset; an invalid preset gives it back to a human. */
+	void SetBotDriven(const model::ResourceId& InPreset);
+	bool IsBotDriven() const { return BotBrain != nullptr; }
 	bool IsAiSuspended() const;
 	bool UseSecondaryAbility();
 	bool Shoot();

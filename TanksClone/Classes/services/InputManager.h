@@ -7,6 +7,7 @@
 #include "model/input/InputContextStack.h"
 #include "model/input/InputRouter.h"
 #include "model/input/PromptIcons.h"
+#include "model/player/PlayerSlots.h"
 #include "templates/TUniquePtr.h"
 #include "templates/TContainers.h"
 #include "templates/TFunction.h"
@@ -42,6 +43,8 @@ public:
 	bool IsHeld(model::InputAction InAction, std::size_t InSlot = 0) const;
 	/** Solo: every device drives player 1. Local: each bound device drives its own slot (see model::InputRouter). */
 	model::PlayMode GetPlayMode() const;
+	/** A device holds the slot (also while it is lost); slot 0 is always taken. */
+	bool IsSlotTaken(std::size_t InSlot) const;
 	/** Waits for another player's device: the next device that is not bound takes the next free slot; a bound device is unbound. */
 	void StartJoin();
 	void CancelJoin();
@@ -64,12 +67,14 @@ public:
 	void ReleaseAll();
 
 	const model::InputBindings& GetBindings() const;
-	std::string GetButtonLabel(model::InputContext InContext, model::InputAction InAction) const;
-	/** Sprite name of the prompt picture for the action's button; empty when there is none (show GetButtonLabel then). */
-	std::string GetButtonIcon(model::InputContext InContext, model::InputAction InAction) const;
+	/** The label of the action's button on the device the player of the slot uses (the key hints of each player). */
+	std::string GetButtonLabel(model::InputContext InContext, model::InputAction InAction, std::size_t InSlot = 0) const;
+	/** Sprite name of the prompt picture for that button; empty when there is none (show GetButtonLabel then). */
+	std::string GetButtonIcon(model::InputContext InContext, model::InputAction InAction, std::size_t InSlot = 0) const;
 	void SetPadFamily(model::PadFamily InFamily);
 	model::PadFamily GetPadFamily() const;
-	model::InputDevice GetLastDevice() const;
+	/** Solo: the device pressed last. Local: the device that slot's player pressed last, so each player's hints follow their own device. */
+	model::InputDevice GetLastDevice(std::size_t InSlot = 0) const;
 
 private:
 	void OnButton(const model::ButtonEvent& InEvent);
@@ -86,5 +91,6 @@ private:
 	ListenerId NextListenerId = 1;
 	model::InputDevice LastDevice = model::InputDevice::Keyboard;
 	model::PadFamily PadFamilyValue = model::PadFamily::Xbox;
+	model::InputDevice SlotDevices[model::MaxPlayerSlots] = {};
 };
 } // namespace game

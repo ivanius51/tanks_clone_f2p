@@ -10,7 +10,9 @@
 #include "game/ObjectsFactory.h"
 #include "game/ResourceManifest.h"
 #include "game/level/LevelLoader.h"
+#include "ports/IInputSource.h"
 #include "game/level/LevelRunner.h"
+#include "services/InputManager.h"
 #include "game/objects/Vehicle.h"
 #include "game/replay/ReplaySession.h"
 #include "model/replay/Replay.h"
@@ -114,5 +116,50 @@ void AddReplayLevelHeadlessTests(TestSuite& InSuite)
 			InContext.ExpectEqual(Count, 0, "an old call does not bring an ally into the next level");
 			HeadlessWorld::DestroyAll();
 		} });
+
+	InSuite.Add("LevelRunner: a second device joining makes a second human tank, and leaving hands it to the AI", [](TestContext& InContext)
+		{
+		struct FakeSource : ports::IInputSource
+		{
+			ButtonHandler Handler;
+			void SetButtonHandler(const ButtonHandler& InHandler) override { Handler = InHandler; }
+		};
+		FakeSource Source;
+		GameContext::Get<InputManager>().SetSolo();
+		GameContext::Get().SetInputSource(&Source);
+		GameContext::Get<InputManager>().AttachSource();
+		LevelData Level;
+		InContext.Expect(LevelLoader::Load(LevelLoader::BuiltinId(0), Level), "level 1 loads");
+		HeadlessWorld World;
+		{
+			LevelRunner Runner;
+			const ResourceManifest Manifest;
+			InContext.Expect(Runner.Start(Level, Manifest.GetTilesetName(Level.Tileset), World.GetLayer(), false), "starts");
+			Runner.Step(1.0f / 30.0f);
+			InContext.Expect(GameContext::GetPlayer(1) == nullptr, "alone: no second tank");
+
+			GameContext::Get<InputManager>().StartJoin();
+			model::ButtonEvent Press;
+			Press.Button = model::InputButton::FromPad(model::PadButton::A, 2);
+			Press.bPressed = true;
+			Source.Handler(Press);
+			Runner.Step(1.0f / 30.0f);
+			Vehicle* const Second = GameContext::GetPlayer(1);
+			InContext.Expect(Second != nullptr && Second->GetTeam() == ETeam::Player, "a second tank of the players' team stands beside the first");
+			InContext.Expect(Second != nullptr && !Second->IsBotDriven(), "and a human drives it");
+			InContext.ExpectEqual(GameContext::GetPlayers().Size(), std::size_t(2), "two players");
+			InContext.Expect(GameContext::Get<InputManager>().GetLastDevice(1) == model::InputDevice::Gamepad, "player 2's hints are for the pad they joined with");
+			InContext.Expect(GameContext::Get<InputManager>().GetLastDevice(0) == model::InputDevice::Keyboard, "player 1's hints stay on the keyboard");
+			InContext.Expect(GameContext::Get<InputManager>().GetButtonLabel(model::InputContext::Gameplay, model::InputAction::Fire, 1) != GameContext::Get<InputManager>().GetButtonLabel(model::InputContext::Gameplay, model::InputAction::Fire, 0), "each player's fire key is shown for their own device");
+
+			GameContext::Get<InputManager>().UnbindSlot(1);
+			Runner.Step(1.0f / 30.0f);
+			Vehicle* const Left = GameContext::GetPlayer(1);
+			InContext.Expect(Left != nullptr && Left->IsBotDriven(), "a player who leaves hands the tank to the AI");
+			HeadlessWorld::DestroyAll();
+		}
+		GameContext::Get<InputManager>().SetSolo();
+		GameContext::Get().SetInputSource(nullptr);
+		GameContext::Get<InputManager>().AttachSource(); });
 }
 } // namespace game::tests

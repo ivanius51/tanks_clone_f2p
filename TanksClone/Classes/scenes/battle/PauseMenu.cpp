@@ -6,6 +6,8 @@
 #include "game/objects/Vehicle.h"
 #include "scenes/battle/BattleCommon.h"
 #include "services/AudioManager.h"
+#include "services/InputManager.h"
+#include "services/StringsManager.h"
 #include "ui/HoverManager.h"
 #include "services/MusicManager.h"
 #include "templates/TStoredString.h"
@@ -19,6 +21,7 @@ void PauseMenu::Reset()
 {
 	if (bPaused)
 	{
+		GameContext::Get<InputManager>().SetSlotHandler(nullptr);
 		cocos2d::Director::getInstance()->resume();
 		bPaused = false;
 		GameContext::Get<MusicManager>().SetPaused(false);
@@ -42,11 +45,19 @@ void PauseMenu::SetPaused(const bool bInPaused)
 
 	if (bPaused)
 	{
+		// A device that joins or is lost while the menu is open changes the co-op button at once.
+		GameContext::Get<InputManager>().SetSlotHandler([this](const model::SlotChange&)
+			{
+				if (bPaused && PauseOverlay)
+				{
+					ShowPauseMenu();
+				} });
 		ShowPauseMenu();
 		cocos2d::Director::getInstance()->pause();
 	}
 	else
 	{
+		GameContext::Get<InputManager>().SetSlotHandler(nullptr);
 		cocos2d::Director::getInstance()->resume();
 		HideLayers();
 	}
@@ -129,6 +140,23 @@ void PauseMenu::ShowPauseMenu()
 		}
 	}
 	Bindings.Slots["extra_pause"] = Extra;
+	// The co-op button (docs/UX_COOP_JOIN.md): adds player 2, waits for their device, or removes them. Its text follows the state.
+	InputManager& Input = GameContext::Get<InputManager>();
+	const StringsManager& Strings = GameContext::Get<StringsManager>();
+	const bool bHasSecond = Input.IsSlotTaken(1);
+	TArray<std::pair<std::string, TFunction<void(), UiCallbackInlineSize>>> Coop;
+	Coop.EmplaceBack(Strings.GetString(bHasSecond ? "COOP_REMOVE" : (Input.IsJoining() ? "COOP_LISTENING" : "COOP_ADD")), [this, bHasSecond]()
+		{
+			InputManager& Manager = GameContext::Get<InputManager>();
+			if (bHasSecond)
+			{
+				// Freeing the slot tells the slot handler, which draws the menu again.
+				Manager.UnbindSlot(1);
+				return;
+			}
+			Manager.ToggleJoin();
+			ShowPauseMenu(); });
+	Bindings.Slots["coop_pause"] = Coop;
 	PauseOverlay = widgets::Overlay::CreateFromMenu(ids::menus::Pause, Bindings);
 	Context.Host->addChild(PauseOverlay, ZOverlay);
 	GameContext::Get<HoverManager>().PushModal(PauseOverlay);
