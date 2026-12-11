@@ -471,19 +471,18 @@ void DecorLayer::BuildLive(const LiveShadow& InShadow) const
 			}
 		}
 	}
-	if (Shape.Kind != model::DecorShadowKind::Lying)
 	{
 		// the object sits a little in the ground, like in a shallow pit: the wall on the sun side is in shade, the far wall catches the light
-		const bool bStone = Shape.Kind == model::DecorShadowKind::Stone;
+		const bool bStone = Shape.Kind == model::DecorShadowKind::Stone || Shape.Kind == model::DecorShadowKind::Lying; // a lying thing is pressed in the same way
 		const cocos2d::Color3B Dark(InShadow.Color.r / 2, InShadow.Color.g / 2, InShadow.Color.b / 2);
 		const cocos2d::Color3B Lit(255, 246, 225);
 		const cocos2d::Vec2 Along(Dir.x, -Dir.y);
 		if (bStone)
 		{
 			// a stone's pit follows its own outline: its silhouette, a little bigger, peeks out dark on the sun side and lit on the far side
-			const float Edge = std::max(1.5f, 0.05f * Shape.Width * Width);
-			Copy(Ground2D, SoftAnchor(0.5f, 0.0f), Along * Edge, 0.45f, 1.05f, &Lit, -2);
-			Copy(Ground2D, SoftAnchor(0.5f, 0.0f), Along * -Edge, 0.8f, 1.06f, &Dark, -1);
+			const float Edge = std::max(0.5f, 0.017f * Shape.Width * Width); // a thin rim: only a little sunk
+			Copy(Ground2D, SoftAnchor(0.5f, 0.0f), Along * Edge, 0.45f, 1.017f, &Lit, -2);
+			Copy(Ground2D, SoftAnchor(0.5f, 0.0f), Along * -Edge, 0.8f, 1.02f, &Dark, -1);
 		}
 		else
 		{
@@ -495,7 +494,7 @@ void DecorLayer::BuildLive(const LiveShadow& InShadow) const
 			Flat->setScaleY(0.35f);
 			Ground2D->addChild(Flat, -1);
 			// the dark crescent opens toward the shadow; the lit one, the same ring turned round, opens toward the sun
-			for (const auto& [Color, Opacity, Rotation] : { std::tuple{ Dark, 110, Turn }, std::tuple{ Lit, 90, Turn + 180.0f } })
+			for (const auto& [Color, Opacity, Rotation] : { std::tuple{ Dark, 140, Turn }, std::tuple{ Lit, 50, Turn + 180.0f } })
 			{
 				if (cocos2d::Sprite* const Rim = cocos2d::Sprite::createWithTexture(GetPitRim()))
 				{
