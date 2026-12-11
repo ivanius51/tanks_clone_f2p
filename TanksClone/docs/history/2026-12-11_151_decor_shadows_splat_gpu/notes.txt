@@ -1,0 +1,7 @@
+Decor shadows and the splat ground on the GPU (2026-12-11).
+
+- Big decor (bushes, grass, stones, planks, concrete, logs) casts its shadow from the current sun, built when the level loads and again whenever the light is tuned: suns turned, low or the camera pitched all keep the shadows right. The per-object shape (ground line, foot, width) is measured by reference_assets/tools/decor_atlas.py into decor_shadow_meta.json and reaches the game through decor_config.py -> background.json ("shadow").
+- Plants sit in a shallow pit: a soft almost black contact oval and a dark crescent on the sun side. Stones, planks and concrete sink a thin rim along their own outline (tall ones only at the base, dark on the lower side). Logs and branches are pressed in the same way.
+- A flower head is no longer turned apart from its stalk; its lift on the stalk is 0.09 tile.
+- The splat ground (Background.cpp) is drawn by a fragment shader: no wait at the start of a level, sharp at any zoom. The picture mixed on the processor stays as the fallback (and with TANKS_SPLAT_CPU set). The patches differ a little from the processor picture: the shader's noise hash is a float hash.
+- Pictures: suns.webp (sun turned and low, camera pitch), plants_pit.webp, stones_pit.webp, splat_cpu_vs_gpu.webp (left processor, right shader), level_1.webp.
