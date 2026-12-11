@@ -160,8 +160,31 @@ std::string LevelRunner::DescribeMap() const
 		{ Put(InObject->GetPosition(), '+'); });
 	Factory.ForEachObject(EObjectType::Bullet, [&Put](const FGameObjectHandle& InObject)
 		{ Put(InObject->GetPosition(), 'o'); });
-	Factory.ForEachObject(EObjectType::Vehicle, [&Put](const FGameObjectHandle& InObject)
-		{ Put(InObject->GetPosition(), InObject->GetTeam() == ETeam::Player ? 'P' : 'E'); });
+	// Where enemies come in, so an empty map still shows where they will appear.
+	if (Builder)
+	{
+		for (const auto& Spawn : Builder->GetEnemySpawns())
+		{
+			for (const model::Vec2f& Point : Spawn.Value)
+			{
+				Put(Point, 's');
+			}
+		}
+	}
+	// Enemies are numbered (the legend below names them); the player is P.
+	std::string Legend;
+	int EnemyNumber = 0;
+	Factory.ForEachObject(EObjectType::Vehicle, [&](const FGameObjectHandle& InObject)
+		{
+			if (InObject->GetTeam() == ETeam::Player)
+			{
+				Put(InObject->GetPosition(), 'P');
+				return;
+			}
+			++EnemyNumber;
+			Put(InObject->GetPosition(), EnemyNumber <= 9 ? static_cast<char>('0' + EnemyNumber) : 'E');
+			Legend += std::to_string(EnemyNumber) + " " + std::string(InObject->GetName().View()) + " hp " + std::to_string(InObject->GetHealth()) + " at " + std::to_string(static_cast<int>(InObject->GetPosition().X / TileSize)) + "," + std::to_string(Rows - 1 - static_cast<int>(InObject->GetPosition().Y / TileSize)) + "\n";
+		});
 
 	std::string Text = "map " + std::to_string(Columns) + "x" + std::to_string(Rows) + " at " + std::to_string(static_cast<int>(Elapsed)) + " s, kills "
 					   + std::to_string(Session.Kills) + "/" + std::to_string(Session.TotalEnemies) + ", player " + (Player ? "hp " + std::to_string(Player->GetHealth()) : std::string("gone")) + "\n";
@@ -169,6 +192,6 @@ std::string LevelRunner::DescribeMap() const
 	{
 		Text += Row + "\n";
 	}
-	return Text;
+	return Text + Legend + "s = enemy spawn, # wall, o bullet, + pickup, digits enemies, P player" + "\n";
 }
 } // namespace game
