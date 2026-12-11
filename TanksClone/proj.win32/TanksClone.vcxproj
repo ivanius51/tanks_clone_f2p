@@ -534,6 +534,7 @@
     <ClInclude Include="..\Classes\game\level\EnemyCatalog.h" />
     <ClInclude Include="..\Classes\game\level\EnemyCatalogLoader.h" />
     <ClInclude Include="..\Classes\game\level\EnemySpawner.h" />
+    <ClInclude Include="..\Classes\game\level\LevelBuilder.h" />
     <ClInclude Include="..\Classes\game\level\LevelDataLoader.h" />
     <ClInclude Include="..\Classes\game\level\LevelLoader.h" />
     <ClInclude Include="..\Classes\game\level\LevelSimulation.h" />
@@ -897,6 +898,7 @@
     <ClCompile Include="..\Classes\game\level\EnemyCatalog.cpp" />
     <ClCompile Include="..\Classes\game\level\EnemyCatalogLoader.cpp" />
     <ClCompile Include="..\Classes\game\level\EnemySpawner.cpp" />
+    <ClCompile Include="..\Classes\game\level\LevelBuilder.cpp" />
     <ClCompile Include="..\Classes\game\level\LevelDataLoader.cpp" />
     <ClCompile Include="..\Classes\game\level\LevelLoader.cpp" />
     <ClCompile Include="..\Classes\game\level\LevelSimulation.cpp" />

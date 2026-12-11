@@ -25,6 +25,7 @@
 #include "scenes/TypedScene.h"
 #include "scenes/battle/AiDebugOverlay.h"
 #include "game/level/BattleDirector.h"
+#include "game/level/LevelBuilder.h"
 #include "scenes/battle/GhostTrails.h"
 #include "scenes/battle/LevelScenery.h"
 #include "scenes/battle/EffectsEditorPanel.h"
@@ -116,13 +117,9 @@ private:
 		const CampaignRef* InCampaign = nullptr);
 	bool init(int InLevelIndex, Origin InOrigin, const LevelData* InProvided, bool bInWithBot, ResourceHolder* InPreloaded, const CampaignRef* InCampaign);
 
-	/** Builds one tile (or one level object) of the map; false once everything is built. */
-	bool BuildStep();
 	/** Hands the scene's state to its parts. */
 	void InitParts();
 	void FinishInit();
-	void SpawnObject(const model::ResourceId& InConfig, const cocos2d::Vec2& InPosition, int InZOrder);
-	GameObjectState* SpawnWall(const model::ResourceId& InConfig, const cocos2d::Vec2& InPosition);
 	void SpawnPlayer(const cocos2d::Vec2& InPosition);
 	void ShowBanner(const std::string& InText);
 
@@ -191,7 +188,7 @@ private:
 	model::Vec2f CameraFocus;
 	TUniquePtr<EnemySpawner> Spawner;
 	TUniquePtr<SceneScript> Script;
-	cocos2d::Vec2 PlayerSpawn;
+	TUniquePtr<LevelBuilder> Builder;
 	enum class LoadPhaseKind
 	{
 		Build,
@@ -199,9 +196,7 @@ private:
 		Done
 	};
 	LoadPhaseKind LoadPhase = LoadPhaseKind::Build;
-	int BuildIndex = 0;
 	int BakeTotal = 1;
-	TMap<char, TArray<model::Vec2f>> EnemySpawns;
 
 	model::LevelOutcome Outcome;
 	LevelSimulation Sim{ Spawner, Script, Outcome };

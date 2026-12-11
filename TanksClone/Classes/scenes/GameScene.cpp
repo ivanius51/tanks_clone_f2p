@@ -310,6 +310,19 @@ bool GameScene::init(const int InLevelIndex, const Origin InOrigin, const LevelD
 	FTransientString::ClearTransientStrings();
 
 	addChild(Hud::create(&Session), ZHud);
+	Builder.Reset(new LevelBuilder(Level, Tileset, World, Director));
+	Builder->OnWallBuilt = [this](Wall& InWall)
+	{
+		if (InWall.HasMergeMaterial() && Scenery.GetWallMerge())
+		{
+			InWall.SetMergeView(Scenery.GetWallMerge());
+		}
+	};
+	Builder->OnBaseLost = [this]()
+	{
+		Outcome.SetLoseReason("RESULT_BASE_LOST");
+		Finish(false, ResultDelayLose);
+	};
 	InitParts();
 
 	model::GroundMap Floor;
@@ -320,7 +333,7 @@ bool GameScene::init(const int InLevelIndex, const Origin InOrigin, const LevelD
 	{
 		return true;
 	}
-	while (BuildStep())
+	while (Builder->Step())
 	{
 	}
 	FinishInit();
@@ -362,8 +375,9 @@ void GameScene::FinishInit()
 		GameContext::Get<model::SimulationClock>().ResetGameplay();
 		GameContext::Get<model::SimulationClock>().SetTimeScale(0.0f);
 	}
-	SpawnPlayer(PlayerSpawn);
-	CameraFocus = { PlayerSpawn.x, PlayerSpawn.y };
+	const model::Vec2f PlayerSpawn = Builder->GetPlayerSpawn();
+	SpawnPlayer(cocos2d::Vec2(PlayerSpawn.X, PlayerSpawn.Y));
+	CameraFocus = PlayerSpawn;
 	UpdateCamera(0.0f);
 	if (!bTestRun)
 	{
@@ -376,7 +390,7 @@ void GameScene::FinishInit()
 	Info.World = World;
 	Info.Playfield = PlayfieldModel;
 	Info.Level = &Level;
-	Info.EnemySpawns = &EnemySpawns;
+	Info.EnemySpawns = &Builder->GetEnemySpawns();
 	Info.Session = &Session;
 	Info.Director = &Director;
 	Info.ShowBanner = [this](const std::string& InText)
@@ -691,84 +705,11 @@ void GameScene::onExit()
 	Scene::onExit();
 }
 
-bool GameScene::BuildStep()
-{
-	const model::LevelLegend& Legend = GameContext::Get<LevelLegendManager>().Get();
-	const int Rows = Level.GetRowCount();
-	const int Columns = Level.GetColumnCount();
-	const TArray<model::LevelObject>& Objects = Level.Layers.GetObjects();
-	if (BuildIndex >= Rows * Columns)
-	{
-		const std::size_t ObjectIndex = static_cast<std::size_t>(BuildIndex - Rows * Columns);
-		if (ObjectIndex >= Objects.Size())
-		{
-			return false;
-		}
-		const model::LevelObject& Object = Objects[ObjectIndex];
-		const cocos2d::Vec2 Position((Object.Column + 0.5f) * TileSize, (Rows - Object.Row - 0.5f) * TileSize);
-		SpawnObject(model::ResourceId(Object.Config), Position, 0);
-		++BuildIndex;
-		return true;
-	}
-	const int Row = BuildIndex / Columns;
-	const int Column = BuildIndex % Columns;
-	++BuildIndex;
-	const float Y = (Rows - Row - 0.5f) * TileSize;
-	const cocos2d::Vec2 Position((Column + 0.5f) * TileSize, Y);
-	const char Tile = Level.Rows[Row][Column];
-	const model::LegendEntry* const Entry = Legend.Find(Tile);
-	if (!Entry)
-	{
-		return true;
-	}
-	const model::ResourceId Config(Entry->Config);
-	switch (Entry->Role)
-	{
-	case model::TileRole::Wall:
-	{
-		GameObjectState* const Wall = SpawnWall(Config, Position);
-		if (Wall && Entry->bIsBase)
-		{
-			Wall->SetOnKilledCallback([this](GameObjectState&)
-				{
-							Outcome.SetLoseReason("RESULT_BASE_LOST");
-							Finish(false, ResultDelayLose); });
-		}
-		break;
-	}
-	case model::TileRole::Pickup:
-		Director.SpawnCrate(model::Vec2f{ Position.x, Position.y }, ConfigPath(Config));
-		break;
-	case model::TileRole::Crate:
-		Director.SpawnCrate(model::Vec2f{ Position.x, Position.y }, "");
-		break;
-	case model::TileRole::Building:
-	{
-		// The tile marks the top left cell; the building stands on the cells it covers.
-		const float Shift = (static_cast<float>(Entry->SizeTiles) - 1.0f) * 0.5f * TileSize;
-		Director.SpawnBuilding(ConfigPath(Config), model::Vec2f{ Position.x + Shift, Position.y - Shift });
-		break;
-	}
-	case model::TileRole::Prop:
-		GameContext::Get<ObjectsFactory>().CreateFromConfig(ConfigPath(Config), World, PositionOverride(Position));
-		break;
-	case model::TileRole::Player:
-		PlayerSpawn = Position;
-		break;
-	case model::TileRole::Spawner:
-		EnemySpawns[Tile].PushBack(FromCocos(Position));
-		break;
-	case model::TileRole::Empty:
-		break;
-	}
-	return true;
-}
-
 bool GameScene::LoadStep()
 {
 	if (LoadPhase == LoadPhaseKind::Build)
 	{
-		if (BuildStep())
+		if (Builder->Step())
 		{
 			return true;
 		}
@@ -795,31 +736,7 @@ float GameScene::GetLoadProgress() const
 	{
 		return 0.5f + 0.5f * (1.0f - static_cast<float>(CountPendingBake()) / static_cast<float>(BakeTotal));
 	}
-	const int Total = std::max(1, Level.GetRowCount() * Level.GetColumnCount() + static_cast<int>(Level.Layers.GetObjects().Size()));
-	return 0.5f * static_cast<float>(BuildIndex) / static_cast<float>(Total);
-}
-
-void GameScene::SpawnObject(const model::ResourceId& InConfig, const cocos2d::Vec2& InPosition, int /*InZOrder*/)
-{
-	GameContext::Get<ObjectsFactory>().CreateFromConfig(ConfigPath(InConfig), World, PositionOverride(InPosition));
-}
-
-GameObjectState* GameScene::SpawnWall(const model::ResourceId& InConfig, const cocos2d::Vec2& InPosition)
-{
-	const std::string_view Path = ConfigPath(InConfig);
-	const model::IConfigNode& ConfigData = GameContext::Get<ConfigReader>().GetConfig(Path);
-	model::JsonValue::Object Overrides = PositionOverride(InPosition);
-	if (ConfigData.GetValueOr("tileset_frame", true))
-	{
-		Overrides.InsertOrAssign("texture_path", model::JsonValue(ResourceManifest::GetTilesetFrame(Tileset, ConfigData.GetValueOr("texture_path", ""))));
-	}
-	GameObjectState* const Created = GameContext::Get<ObjectsFactory>().CreateFromConfig(Path, World, Overrides).Get();
-	Wall* const CreatedWall = ObjectCast<Wall>(Created);
-	if (CreatedWall && CreatedWall->HasMergeMaterial() && Scenery.GetWallMerge())
-	{
-		CreatedWall->SetMergeView(Scenery.GetWallMerge());
-	}
-	return Created;
+	return 0.5f * Builder->GetProgress();
 }
 
 namespace
