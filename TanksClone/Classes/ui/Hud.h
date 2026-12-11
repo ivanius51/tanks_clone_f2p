@@ -4,10 +4,14 @@
 
 #include "cocos2d.h"
 
-#include "core/GameSession.h"
 #include "model/input/InputTypes.h"
-#include "model/render/ScreenLayout.h"
 #include "templates/TContainers.h"
+
+namespace game::model
+{
+class ScreenLayout;
+struct GameSession;
+}
 
 namespace game
 {
@@ -17,7 +21,10 @@ class Vehicle;
 
 namespace game::view::cocos
 {
-namespace widgets { class Button; }
+namespace widgets
+{
+	class Button;
+}
 
 class LayoutWidget;
 

@@ -4,11 +4,15 @@
 
 #include "cocos2d.h"
 
-#include "model/base/MathTypes.h"
 #include "model/progression/UpgradeTree.h"
 #include "scenes/TypedScene.h"
 #include "viewmodel/MenuLayout.h"
 #include "templates/TContainers.h"
+
+namespace game::model
+{
+struct Vec2f;
+}
 
 namespace game
 {

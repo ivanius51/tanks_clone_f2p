@@ -1,13 +1,21 @@
 #pragma once
 
-#include "game/level/BattleDirector.h"
 #include "game/level/LevelLoader.h"
 #include "game/objects/GameObjectFwd.h"
 #include "model/base/MathTypes.h"
-#include "model/base/ResourceId.h"
 #include "ports/IViewFactory.h"
 #include "templates/TContainers.h"
 #include "templates/TFunction.h"
+
+namespace game
+{
+class BattleDirector;
+}
+
+namespace game::model
+{
+class ResourceId;
+}
 
 namespace game
 {

@@ -15,6 +15,9 @@
 #include "services/DevFiles.h"
 #include "services/ConfigRefs.h"
 #include "services/LevelLegendManager.h"
+#include "model/base/ConfigNode.h"
+#include "model/base/ResourceId.h"
+#include "ports/IStorage.h"
 
 namespace game::view::cocos
 {

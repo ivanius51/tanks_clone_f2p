@@ -143,6 +143,9 @@
 #include "tests/editor/EditorToolsTests.h"
 #include "tests/Showcase.h"
 #include "tests/TestSelection.h"
+#include "model/base/ConfigNode.h"
+#include "model/base/ResourceId.h"
+#include "tests/framework/TestFramework.h"
 
 namespace game::tests
 {

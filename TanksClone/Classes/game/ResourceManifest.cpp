@@ -11,6 +11,7 @@
 #include "model/base/ConfigNode.h"
 #include "services/ResourceManager.h"
 #include "templates/TContainers.h"
+#include "game/level/LevelLoader.h"
 
 namespace game
 {

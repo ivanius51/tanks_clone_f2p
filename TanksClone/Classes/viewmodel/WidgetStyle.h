@@ -3,13 +3,15 @@
 #include <string>
 #include <string_view>
 
-#include "model/base/ConfigNode.h"
 #include "model/render/Gradient.h"
 #include "model/render/TextSize.h"
 #include "model/base/MathTypes.h"
 #include "templates/TContainers.h"
 
-
+namespace game::model
+{
+class IConfigNode;
+}
 
 namespace game::viewmodel
 {

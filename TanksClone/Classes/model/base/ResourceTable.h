@@ -4,12 +4,16 @@
 #include <string>
 #include <string_view>
 
-#include "model/base/ConfigNode.h"
 #include "model/base/ResourceId.h"
 #include "templates/TContainers.h"
 #include "templates/TFunction.h"
 #include "templates/TStoredString.h"
 #include "templates/TTemplateHelper.h"
+
+namespace game::model
+{
+class IConfigNode;
+}
 
 namespace game::model
 {

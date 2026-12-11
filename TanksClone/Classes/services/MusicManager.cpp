@@ -11,6 +11,9 @@
 #include "services/AudioManager.h"
 #include "services/ResourceManager.h"
 #include "templates/TContainers.h"
+#include "ports/IAudioOutput.h"
+#include "model/base/ConfigNode.h"
+#include "model/base/ResourceId.h"
 
 namespace game
 {

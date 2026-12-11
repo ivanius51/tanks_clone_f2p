@@ -1,10 +1,12 @@
 #include "model/editor/LevelJsonWriter.h"
+#include <optional>
 #include "templates/TContainers.h"
 
 #include <algorithm>
 #include <charconv>
 #include <cmath>
 #include <cstdio>
+#include "model/base/ConfigNode.h"
 
 namespace game::model
 {

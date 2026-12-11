@@ -3,8 +3,12 @@
 #include <string>
 #include <string_view>
 
-#include "model/base/ConfigNode.h"
 #include "templates/TContainers.h"
+
+namespace game::model
+{
+class IConfigNode;
+}
 
 namespace game::model
 {

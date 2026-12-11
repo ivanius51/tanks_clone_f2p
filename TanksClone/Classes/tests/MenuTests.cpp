@@ -35,6 +35,10 @@
 #include "ui/ScreenFit.h"
 #include "ui/Widgets.h"
 #include "templates/TContainers.h"
+#include "model/progression/DifficultyBook.h"
+#include "ports/IStorage.h"
+#include "model/editor/EditorDocument.h"
+#include "ports/IAudioOutput.h"
 
 namespace game
 {

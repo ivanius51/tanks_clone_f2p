@@ -2,15 +2,23 @@
 
 #include <string>
 
-#include "core/GameSession.h"
-#include "game/level/BattleDirector.h"
 #include "game/level/EnemySpawner.h"
 #include "game/objects/GameObjectFwd.h"
 #include "game/level/SceneScript.h"
-#include "model/combat/LevelOutcome.h"
 #include "templates/TContainers.h"
 #include "templates/TFunction.h"
 #include "templates/TUniquePtr.h"
+
+namespace game
+{
+class BattleDirector;
+}
+
+namespace game::model
+{
+class LevelOutcome;
+struct GameSession;
+}
 
 namespace game
 {

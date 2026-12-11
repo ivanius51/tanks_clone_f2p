@@ -24,6 +24,12 @@
 #include "services/ProfileManager.h"
 #include "services/ResourceManager.h"
 #include "templates/TContainers.h"
+#include "model/progression/DifficultyBook.h"
+#include "ports/IMergedWalls.h"
+#include "model/base/MathTypes.h"
+#include "ports/IAudioOutput.h"
+#include "model/base/ConfigNode.h"
+#include "model/base/ResourceId.h"
 
 namespace game
 {

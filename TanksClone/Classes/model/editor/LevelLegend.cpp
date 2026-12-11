@@ -2,6 +2,7 @@
 #include "templates/TContainers.h"
 
 #include <algorithm>
+#include "model/base/ConfigNode.h"
 
 namespace game::model
 {
@@ -16,7 +17,8 @@ namespace
 
 	constexpr RoleName RoleNames[] = {
 		{ "empty", TileRole::Empty }, { "wall", TileRole::Wall }, { "prop", TileRole::Prop }, { "pickup", TileRole::Pickup },
-		{ "crate", TileRole::Crate }, { "building", TileRole::Building }, { "player", TileRole::Player }, { "spawner", TileRole::Spawner } };
+		{ "crate", TileRole::Crate }, { "building", TileRole::Building }, { "player", TileRole::Player }, { "spawner", TileRole::Spawner }
+	};
 
 	bool ReadPass(const std::string& InName, CellPass& OutPass)
 	{
@@ -142,7 +144,8 @@ bool LevelLegend::ReadEntries(const IConfigNode& InNode)
 bool LevelLegend::ReadRole(const IConfigNode& InNode, const std::string& InTiles, LegendEntry& OutEntry)
 {
 	const std::string RoleText = InNode.GetValueOr("role", "");
-	const auto* const Found = std::find_if(std::begin(RoleNames), std::end(RoleNames), [&RoleText](const RoleName& InName) { return RoleText == InName.Name; });
+	const auto* const Found = std::find_if(std::begin(RoleNames), std::end(RoleNames), [&RoleText](const RoleName& InName)
+		{ return RoleText == InName.Name; });
 	if (Found == std::end(RoleNames))
 	{
 		Errors.PushBack("'" + InTiles + "' has an unknown role '" + RoleText + "'");

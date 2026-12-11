@@ -1,6 +1,7 @@
 #include "model/render/WorldGrade.h"
 
 #include <string>
+#include "model/base/ConfigNode.h"
 
 namespace game::model
 {

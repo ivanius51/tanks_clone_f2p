@@ -18,6 +18,10 @@
 #include "services/DepthLook.h"
 #include "view/cocos/fx/SpriteLight.h"
 #include "ui/RenderOrder.h"
+#include "model/base/ResourceId.h"
+#include "model/render/TankColors.h"
+#include "model/render/ShadowShape.h"
+#include "model/base/MathTypes.h"
 
 namespace game::view::cocos
 {

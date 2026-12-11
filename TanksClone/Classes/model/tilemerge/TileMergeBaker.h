@@ -5,7 +5,11 @@
 
 #include "model/tilemerge/IMergeBaker.h"
 #include "model/tilemerge/MergeMaterialPainter.h"
-#include "model/tilemerge/TileMergeField.h"
+
+namespace game::model
+{
+class TileMergeField;
+}
 
 namespace game::model
 {

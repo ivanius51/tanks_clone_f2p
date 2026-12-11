@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 #include <string>
+#include "model/base/Random.h"
 
 namespace game::model
 {
@@ -27,8 +28,8 @@ namespace
 	EParticleShape ParseShape(const std::string& InName)
 	{
 		return InName == "shard" ? EParticleShape::Shard : InName == "streak" ? EParticleShape::Streak
-			: InName == "puff"                                                 ? EParticleShape::Puff
-																			   : EParticleShape::Dot;
+													   : InName == "puff"	  ? EParticleShape::Puff
+																			  : EParticleShape::Dot;
 	}
 }
 

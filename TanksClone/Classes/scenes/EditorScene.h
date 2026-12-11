@@ -8,8 +8,6 @@
 
 #include "cocos2d.h"
 
-#include "game/level/LevelLoader.h"
-#include "model/editor/EditorDocument.h"
 #include "model/editor/EditorHistory.h"
 #include "model/editor/EditorLayout.h"
 #include "model/editor/EditorPalette.h"
@@ -23,6 +21,17 @@
 #include "templates/TUniquePtr.h"
 #include "ui/LayoutWidget.h"
 #include "ui/Widgets.h"
+
+namespace game
+{
+struct LevelData;
+}
+
+namespace game::model
+{
+class EditorDocument;
+struct EditorCell;
+}
 
 namespace game::view::cocos
 {

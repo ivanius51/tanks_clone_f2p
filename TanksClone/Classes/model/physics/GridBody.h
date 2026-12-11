@@ -1,7 +1,12 @@
 #pragma once
 
-#include "model/base/MathTypes.h"
 #include "model/physics/CellGrid.h"
+
+namespace game::model
+{
+struct RectF;
+struct Vec2f;
+}
 
 namespace game::model
 {

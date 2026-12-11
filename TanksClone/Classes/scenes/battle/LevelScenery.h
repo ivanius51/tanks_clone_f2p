@@ -5,9 +5,13 @@
 
 #include "cocos2d.h"
 
-#include "game/level/LevelLoader.h"
 #include "model/tilemerge/TileMergeSettings.h"
 #include "templates/TContainers.h"
+
+namespace game
+{
+struct LevelData;
+}
 
 namespace game::view::cocos
 {

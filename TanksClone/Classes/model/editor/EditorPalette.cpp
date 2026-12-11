@@ -1,5 +1,7 @@
 #include "model/editor/EditorPalette.h"
+#include <optional>
 #include "templates/TContainers.h"
+#include "model/base/ConfigNode.h"
 
 namespace game::model
 {
@@ -35,7 +37,8 @@ bool EditorPalette::FromConfig(const IConfigNode& InNode, const LevelLegend& InL
 			}
 			Tab.NameKey = TabNode->GetValueOr("name", Tab.Id.c_str());
 			const std::string LayerName = TabNode->GetValueOr("layer", "");
-			Tab.Layer = LayerName == FloorLayerName ? PaletteLayer::Floor : LayerName == PointsLayerName ? PaletteLayer::Points : PaletteLayer::Ground;
+			Tab.Layer = LayerName == FloorLayerName ? PaletteLayer::Floor : LayerName == PointsLayerName ? PaletteLayer::Points
+																										 : PaletteLayer::Ground;
 			Tabs.PushBack(Tab);
 		}
 	}

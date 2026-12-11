@@ -4,6 +4,7 @@
 
 #include "model/base/WeightedTable.h"
 #include "templates/TContainers.h"
+#include "model/base/ConfigNode.h"
 
 namespace game::model
 {
@@ -18,7 +19,7 @@ void DropRoller::Load(const IConfigNode& InNode)
 		return;
 	}
 	Tables.ReadList(*List, [](const IConfigNode& Item, DropTable& Table)
-	{
+		{
 		if (!Item.TryRead("id", Table.Id))
 		{
 			return false;
@@ -36,8 +37,7 @@ void DropRoller::Load(const IConfigNode& InNode)
 				Table.Entries.PushBack(Entry);
 			}
 		}
-		return true;
-	});
+		return true; });
 }
 
 void DropRoller::SetTables(const TArray<DropTable>& InTables)

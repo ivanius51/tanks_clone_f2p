@@ -6,10 +6,15 @@
 #include "math/Vec3.h"
 #include "math/Vec4.h"
 
-#include "model/base/MathTypes.h"
 #include "model/editor/LightFeatures.h"
 #include "model/render/PointLights.h"
 #include "templates/TContainers.h"
+
+namespace game::model
+{
+struct Color;
+struct Vec2f;
+}
 
 namespace cocos2d
 {
