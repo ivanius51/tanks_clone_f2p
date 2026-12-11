@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstdint>
 #include <string>
 
 #include "core/GameSession.h"
@@ -40,6 +41,9 @@ public:
 	 * Cells are separated by InDelimiter (a tab pastes into a spreadsheet) and padded to InCellWidth when it is set (for a console).
 	 */
 	std::string DescribeMap(char InDelimiter = ',', int InCellWidth = 0) const;
+
+	/** The same fingerprint the scene makes of a frame: every tank, bullet, wall and pickup (place and health) and the random state. */
+	static std::uint64_t ComputeStateHash();
 
 	bool IsFinished() const { return Outcome.IsFinished(); }
 	bool WasWon() const { return Outcome.WasWon(); }

@@ -6,6 +6,8 @@
 
 #include "core/ConfigReader.h"
 #include "core/GameContext.h"
+#include "model/base/Log.h"
+#include "model/base/Random.h"
 #include "game/control/CommandsManager.h"
 #include "core/ObjectCast.h"
 #include "game/ObjectsFactory.h"
@@ -115,10 +117,159 @@ namespace
 		Scene->release();
 		return Result;
 	}
+
+	/** What a frame looks like from outside: enough to see where two runs of one level part. */
+	struct Snapshot
+	{
+		int Kills = 0;
+		int Tanks = 0;
+		float PlayerX = 0.0f;
+		float PlayerY = 0.0f;
+		std::uint64_t Hash = 0;
+		std::string Detail;
+		std::uint64_t RandomState = 0;
+		int Walls = 0;
+		int WallHealth = 0;
+	};
+
+	Snapshot TakeSnapshot(const model::GameSession& InSession)
+	{
+		Snapshot Result;
+		Result.Kills = InSession.Kills;
+		GameContext::Get<ObjectsFactory>().ForEachObject<Vehicle>([&Result](Vehicle& InTank)
+			{
+				++Result.Tanks;
+				if (InTank.GetTeam() == ETeam::Player)
+				{
+					Result.PlayerX = InTank.GetPosition().X;
+					Result.PlayerY = InTank.GetPosition().Y;
+				} });
+		Result.Hash = LevelRunner::ComputeStateHash();
+		Result.RandomState = model::GameRandom().GetState();
+		GameContext::Get<ObjectsFactory>().ForEachObject(EObjectType::Wall, [&Result](const FGameObjectHandle& InObject)
+			{
+				++Result.Walls;
+				Result.WallHealth += InObject->GetHealth(); });
+		for (const EObjectType Type : { EObjectType::Vehicle, EObjectType::Bullet, EObjectType::Pickup })
+		{
+			GameContext::Get<ObjectsFactory>().ForEachObject(Type, [&Result](const FGameObjectHandle& InObject)
+				{ Result.Detail += std::string(InObject->GetName().View()) + "@" + std::to_string(InObject->GetPosition().X) + "," + std::to_string(InObject->GetPosition().Y) + " hp" + std::to_string(InObject->GetHealth()) + "; "; });
+		}
+		return Result;
+	}
+
+	constexpr int ParitySeconds = 20;
+
+	/** The level in the real scene with plain (size-only) visuals, a snapshot every second; returns the seed the scene took. */
+	std::uint64_t RunSceneForParity(const LevelData& InLevel, TArray<Snapshot>& OutSnapshots)
+	{
+		std::uint64_t Seed = 0;
+		auto* const Scene = CheckedCast<view::cocos::GameScene>(view::cocos::GameScene::CreateForTest(InLevel, true));
+		if (!Scene)
+		{
+			return Seed;
+		}
+		Scene->retain();
+		Scene->onEnter();
+		view::cocos::CocosClockDriver& Driver = GameContext::Get<view::cocos::CocosClockDriver>();
+		if (const ReplaySession* const Session = Scene->GetReplaySession())
+		{
+			Seed = Session->GetSeed();
+		}
+		OutSnapshots.PushBack(TakeSnapshot(Scene->GetSession()));
+		for (int Frame = 1; Frame <= ParitySeconds * 60; ++Frame)
+		{
+			Driver.update(1.0f / 60.0f);
+			if (Frame % 60 == 0)
+			{
+				OutSnapshots.PushBack(TakeSnapshot(Scene->GetSession()));
+			}
+		}
+		Scene->onExit();
+		Scene->cleanup();
+		Scene->release();
+		return Seed;
+	}
 }
 
 void AddReplayLevelTests(TestSuite& InSuite)
 {
+	InSuite.Add("LevelRunner parity: the same level and seed play out like the real scene for the first seconds", [](TestContext& InContext)
+		{
+		const bool bWasHeadless = view::cocos::AreVisualsHeadless();
+		view::cocos::SetHeadlessVisuals(true);
+		ReplayRequest Record;
+		Record.bRecord = true;
+		ReplaySession::SetRequest(Record);
+		LevelData Level;
+		InContext.Expect(LevelLoader::Load(LevelLoader::BuiltinId(0), Level), "loads");
+		TArray<Snapshot> Real;
+		const std::uint64_t Seed = RunSceneForParity(Level, Real);
+		view::cocos::SetHeadlessVisuals(bWasHeadless);
+
+		TArray<Snapshot> Fast;
+		headless::NullViewFactory NullViews(TileSize);
+		GameContext::Get<ObjectsFactory>().SetViewFactory(NullViews);
+		{
+			model::GameRandom().SetSeed(Seed);
+			LevelRunner Runner;
+			const ResourceManifest Manifest;
+			const bool bStarted = Runner.Start(Level, Manifest.GetTilesetName(Level.Tileset), NullViews.GetLayer(), true);
+			InContext.Expect(bStarted, "the runner starts");
+			if (bStarted)
+			{
+				Fast.PushBack(TakeSnapshot(Runner.GetSession()));
+				for (int Frame = 1; Frame <= ParitySeconds * 60; ++Frame)
+				{
+					Runner.Step(1.0f / 60.0f);
+					if (Frame % 60 == 0)
+					{
+						Fast.PushBack(TakeSnapshot(Runner.GetSession()));
+					}
+				}
+			}
+			TArray<FGameObjectHandle> Left;
+			GameContext::Get<ObjectsFactory>().FindObjectIf([&Left](const FGameObjectHandle& InObject)
+				{
+					Left.PushBack(InObject);
+					return false; });
+			for (FGameObjectHandle& Object : Left)
+			{
+				if (Object)
+				{
+					Object->Destroy();
+				}
+			}
+		}
+		GameContext::Get<ObjectsFactory>().SetViewFactory(GameContext::Get<view::cocos::CocosViewFactory>());
+
+		// Report the first second where they differ, and what differs.
+		std::string Table;
+		int FirstDifferent = -1;
+		std::string Why;
+		for (size_t Second = 0; Second < Real.Size() && Second < Fast.Size(); ++Second)
+		{
+			const Snapshot& A = Real[Second];
+			const Snapshot& B = Fast[Second];
+			if (FirstDifferent < 0 && A.Hash != B.Hash)
+			{
+				FirstDifferent = static_cast<int>(Second);
+				Why = std::string(A.RandomState != B.RandomState ? "random state " : "") + (A.Walls != B.Walls ? "wall count " + std::to_string(A.Walls) + "/" + std::to_string(B.Walls) + " " : "") + (A.WallHealth != B.WallHealth ? "wall health " + std::to_string(A.WallHealth) + "/" + std::to_string(B.WallHealth) + " " : "");
+			}
+			if (Second < 6 || Second % 5 == 0)
+			{
+				Table += " | " + std::to_string(Second) + "s scene kills " + std::to_string(A.Kills) + " tanks " + std::to_string(A.Tanks) + " p " + std::to_string(static_cast<int>(A.PlayerX)) + "," + std::to_string(static_cast<int>(A.PlayerY))
+					+ " fast kills " + std::to_string(B.Kills) + " tanks " + std::to_string(B.Tanks) + " p " + std::to_string(static_cast<int>(B.PlayerX)) + "," + std::to_string(static_cast<int>(B.PlayerY));
+			}
+		}
+		std::string Detail;
+		if (FirstDifferent >= 0)
+		{
+			Detail = " || scene: " + Real[static_cast<size_t>(FirstDifferent)].Detail + " || fast: " + Fast[static_cast<size_t>(FirstDifferent)].Detail;
+		}
+		// Until the null visuals have the sprites' real sizes the two part when something depends on a size (an enemy's first shot, about 9 s in on level 1); an earlier parting is a bug in the runner.
+		InContext.Expect(FirstDifferent < 0 || FirstDifferent >= 8, "first parts at second " + std::to_string(FirstDifferent) + " (" + Why + ")" + Detail + Table); });
+
 	InSuite.Add("LevelRunner: a level runs to its end with no window, no atlases and a bot, on views that draw nothing", [](TestContext& InContext)
 		{
 		LevelData Level;

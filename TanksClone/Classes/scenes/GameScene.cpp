@@ -16,6 +16,7 @@
 #include "game/PhysicsManager.h"
 #include "game/ResourceManifest.h"
 #include "game/ai/PlayerBot.h"
+#include "game/level/LevelRunner.h"
 #include "game/control/CommandsManager.h"
 #include "game/control/PlayerInputController.h"
 #include "view/cocos/fx/GradeLayer.h"
@@ -649,17 +650,7 @@ void GameScene::WatchReplay(const std::filesystem::path& InPath)
 
 std::uint64_t GameScene::ComputeStateHash() const
 {
-	model::StateHash Hash;
-	for (const EObjectType Type : { EObjectType::Vehicle, EObjectType::Bullet, EObjectType::Wall, EObjectType::Pickup })
-	{
-		GameContext::Get<ObjectsFactory>().ForEachObject(Type, [&Hash](const FGameObjectHandle& InObject)
-			{
-			Hash.AddFloat(InObject->GetPosition().X);
-			Hash.AddFloat(InObject->GetPosition().Y);
-			Hash.Add(static_cast<std::uint64_t>(InObject->GetHealth())); });
-	}
-	Hash.Add(model::GameRandom().GetState());
-	return Hash.Get();
+	return LevelRunner::ComputeStateHash();
 }
 
 int GameScene::CountPendingBake() const

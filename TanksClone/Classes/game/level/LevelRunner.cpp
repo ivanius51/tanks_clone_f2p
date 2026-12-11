@@ -1,5 +1,8 @@
 #include "game/level/LevelRunner.h"
 
+#include <algorithm>
+#include <cmath>
+
 #include "core/GameConstants.h"
 #include "core/GameContext.h"
 #include "game/ObjectsFactory.h"
@@ -8,6 +11,8 @@
 #include "game/objects/Vehicle.h"
 #include "game/objects/Wall.h"
 #include "model/base/Log.h"
+#include "model/base/Random.h"
+#include "model/replay/Replay.h"
 #include "viewmodel/GameObjectState.h"
 #include "model/tilemerge/GroundMap.h"
 #include "services/GroundManager.h"
@@ -75,12 +80,14 @@ bool LevelRunner::Start(const LevelData& InLevel, const std::string& InTileset, 
 	return true;
 }
 
-void LevelRunner::Step(const float InDelta)
+void LevelRunner::Step(const float InRawDelta)
 {
-	if (Outcome.IsFinished() || InDelta <= 0.0f)
+	if (Outcome.IsFinished() || InRawDelta <= 0.0f)
 	{
 		return;
 	}
+	// Whole microseconds, as a recorded level gets its frames: a timer that falls due at exactly one second fires on the same frame.
+	const float InDelta = static_cast<float>(std::max(1.0f, std::round(InRawDelta * 1000000.0f))) * 0.000001f;
 	Elapsed += InDelta;
 	// What the engine's clock driver does before the scene's frame: loads, then the clock, scheduler and timers, then the queued commands.
 	GameContext::Get<ResourceManager>().Pump();
@@ -88,7 +95,7 @@ void LevelRunner::Step(const float InDelta)
 	GameContext::Get<CommandsManager>().ForceSend();
 	Sim.BeginFrame();
 	const float WorldDelta = InDelta * Sim.GetWorldScale();
-	Sim.UpdateObjects(InDelta);
+	// The bot decides before the tanks move, as in a recorded level: that is when a playback sends the same commands.
 	if (Bot)
 	{
 		if (GameContext::Get<PlayerInputController>().IsLocked())
@@ -100,6 +107,7 @@ void LevelRunner::Step(const float InDelta)
 			Bot->Update(InDelta);
 		}
 	}
+	Sim.UpdateObjects(InDelta);
 	if (Sim.UpdateRules(WorldDelta))
 	{
 		Finish(true);
@@ -171,11 +179,10 @@ std::string LevelRunner::DescribeMap(const char InDelimiter, const int InCellWid
 			}
 			++EnemyNumber;
 			Put(InObject->GetPosition(), std::to_string(EnemyNumber));
-			Legend += std::to_string(EnemyNumber) + " " + std::string(InObject->GetName().View()) + " hp " + std::to_string(InObject->GetHealth()) + " at " + std::to_string(static_cast<int>(InObject->GetPosition().X / TileSize)) + "," + std::to_string(Rows - 1 - static_cast<int>(InObject->GetPosition().Y / TileSize)) + "\n";
-		});
+			Legend += std::to_string(EnemyNumber) + " " + std::string(InObject->GetName().View()) + " hp " + std::to_string(InObject->GetHealth()) + " at " + std::to_string(static_cast<int>(InObject->GetPosition().X / TileSize)) + "," + std::to_string(Rows - 1 - static_cast<int>(InObject->GetPosition().Y / TileSize)) + "\n"; });
 
 	std::string Text = "map " + std::to_string(Columns) + "x" + std::to_string(Rows) + " at " + std::to_string(static_cast<int>(Elapsed)) + " s, kills "
-		+ std::to_string(Session.Kills) + "/" + std::to_string(Session.TotalEnemies) + ", player " + (Player ? "hp " + std::to_string(Player->GetHealth()) : std::string("gone")) + "\n";
+					   + std::to_string(Session.Kills) + "/" + std::to_string(Session.TotalEnemies) + ", player " + (Player ? "hp " + std::to_string(Player->GetHealth()) : std::string("gone")) + "\n";
 	for (int Row = 0; Row < Rows; ++Row)
 	{
 		for (int Column = 0; Column < Columns; ++Column)
@@ -191,5 +198,23 @@ std::string LevelRunner::DescribeMap(const char InDelimiter, const int InCellWid
 		Text += "\n";
 	}
 	return Text + Legend + "cells: . empty, s enemy spawn, # wall, o bullet, + pickup, digits enemies (see the list), P player; several in one cell are joined, e.g. 2o" + "\n";
+}
+} // namespace game
+
+namespace game
+{
+std::uint64_t LevelRunner::ComputeStateHash()
+{
+	model::StateHash Hash;
+	for (const EObjectType Type : { EObjectType::Vehicle, EObjectType::Bullet, EObjectType::Wall, EObjectType::Pickup })
+	{
+		GameContext::Get<ObjectsFactory>().ForEachObject(Type, [&Hash](const FGameObjectHandle& InObject)
+			{
+				Hash.AddFloat(InObject->GetPosition().X);
+				Hash.AddFloat(InObject->GetPosition().Y);
+				Hash.Add(static_cast<std::uint64_t>(InObject->GetHealth())); });
+	}
+	Hash.Add(model::GameRandom().GetState());
+	return Hash.Get();
 }
 } // namespace game
