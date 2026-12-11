@@ -51,6 +51,14 @@ void NullObjectVisual::Detach()
 	}
 }
 
+void NullObjectVisual::FlushPendingDetaches()
+{
+	while (!PendingDetaches().empty())
+	{
+		RunPendingDetaches();
+	}
+}
+
 void NullObjectVisual::RunPendingDetaches()
 {
 	// A detach can destroy more objects, which wait for the next frame, as in the engine.

@@ -21,6 +21,8 @@ public:
 	 * no engine does the same: removals wait here, and the loop calls this once at the start of each frame.
 	 */
 	static void RunPendingDetaches();
+	/** Runs the removals until none is left: the end of a run, when no more frames come to do it. */
+	static void FlushPendingDetaches();
 
 	void SetPosition(const model::Vec2f& InPosition) override { Position = InPosition; }
 	model::Vec2f GetPosition() const override { return Position; }

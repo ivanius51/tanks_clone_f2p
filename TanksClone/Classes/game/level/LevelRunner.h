@@ -45,6 +45,9 @@ public:
 	/** The same fingerprint the scene makes of a frame: every tank, bullet, wall and pickup (place and health) and the random state. */
 	static std::uint64_t ComputeStateHash();
 
+	/** Makes the bot write its decisions to its log file, as a test run of the scene does. */
+	void SetBotDebug(bool bInOn) { if (Bot) { Bot->SetDebug(bInOn); } }
+
 	bool IsFinished() const { return Outcome.IsFinished(); }
 	bool WasWon() const { return Outcome.WasWon(); }
 	float GetElapsed() const { return Elapsed; }

@@ -231,10 +231,6 @@ bool GameScene::init(const int InLevelIndex, const Origin InOrigin, const LevelD
 		}
 		bTestRun = true;
 		AiDebug.Show(); // test runs keep the bot log (bot_*.log) and show the decisions
-		if (bInWithBot)
-		{
-			Bot.Reset(new PlayerBot());
-		}
 	}
 	else if (IsCampaignLevel())
 	{
@@ -249,6 +245,11 @@ bool GameScene::init(const int InLevelIndex, const Origin InOrigin, const LevelD
 		return false;
 	}
 	StartReplay(std::move(Request));
+	if (InProvided && bInWithBot)
+	{
+		// After the seed is set: the bot draws its choices from the run's seed, so the same seed plays the same game.
+		Bot.Reset(new PlayerBot());
+	}
 	const ResourceManifest Manifest;
 	if (InPreloaded)
 	{

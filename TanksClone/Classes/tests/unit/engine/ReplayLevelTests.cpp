@@ -219,7 +219,9 @@ namespace
 
 void AddReplayLevelTests(TestSuite& InSuite)
 {
-	InSuite.Add("LevelRunner parity: the same level and seed play out like the real scene for the first seconds", [](TestContext& InContext)
+	InSuite.Add("LevelRunner parity: the same level and seed play out like the real scene for the whole 20 seconds", [](TestContext& InContext)
+		{
+		for (const int LevelNumber : { 0, 1 })
 		{
 		const bool bWasHeadless = view::cocos::AreVisualsHeadless();
 		view::cocos::SetHeadlessVisuals(true);
@@ -227,7 +229,7 @@ void AddReplayLevelTests(TestSuite& InSuite)
 		Record.bRecord = true;
 		ReplaySession::SetRequest(Record);
 		LevelData Level;
-		InContext.Expect(LevelLoader::Load(LevelLoader::BuiltinId(0), Level), "loads");
+		InContext.Expect(LevelLoader::Load(LevelLoader::BuiltinId(LevelNumber), Level), "loads");
 		TArray<Snapshot> Real;
 		const std::uint64_t Seed = RunSceneForParity(Level, Real);
 		view::cocos::SetHeadlessVisuals(bWasHeadless);
@@ -243,6 +245,7 @@ void AddReplayLevelTests(TestSuite& InSuite)
 			InContext.Expect(bStarted, "the runner starts");
 			if (bStarted)
 			{
+				Runner.SetBotDebug(true);
 				Fast.PushBack(TakeSnapshot(Runner.GetSession()));
 				for (int Frame = 1; Frame <= ParitySeconds * 60; ++Frame)
 				{
@@ -262,6 +265,7 @@ void AddReplayLevelTests(TestSuite& InSuite)
 					Object->Destroy();
 				}
 			}
+			headless::NullObjectVisual::FlushPendingDetaches();
 		}
 		GameContext::Get<ObjectsFactory>().SetViewFactory(GameContext::Get<view::cocos::CocosViewFactory>());
 
@@ -293,11 +297,16 @@ void AddReplayLevelTests(TestSuite& InSuite)
 		std::string Detail;
 		if (FirstDifferent >= 0)
 		{
+			for (size_t Extra = 1; Extra <= 4 && static_cast<size_t>(FirstDifferent) + Extra < Real.Size() && static_cast<size_t>(FirstDifferent) + Extra < Fast.Size(); ++Extra)
+			{
+				Detail += " || +" + std::to_string(Extra) + " scene: " + Real[static_cast<size_t>(FirstDifferent) + Extra].Detail + " fast: " + Fast[static_cast<size_t>(FirstDifferent) + Extra].Detail;
+			}
 			Detail += " || scene before: " + Real[static_cast<size_t>(FirstDifferent - 1)].Detail + " || fast before: " + Fast[static_cast<size_t>(FirstDifferent - 1)].Detail;
 			Detail += " || scene: " + Real[static_cast<size_t>(FirstDifferent)].Detail + " || fast: " + Fast[static_cast<size_t>(FirstDifferent)].Detail;
 		}
-		// Known: about 11.6 s in (level 1) a wall the player shoots dies one frame apart in the two runs; an earlier parting is a bug in the runner. Tighten this when that is found.
-		InContext.Expect(FirstDifferent < 0 || FirstDifferent >= 600, "first parts at frame " + std::to_string(FirstDifferent) + " (second " + std::to_string(FirstSecond) + ")" + " (" + Why + ")" + Detail + Table); });
+		// Nothing may differ: a frame, a shot or a wall that goes one step apart means the runner plays another game than the scene.
+		InContext.Expect(FirstDifferent < 0, "level " + std::to_string(LevelNumber + 1) + " first parts at frame " + std::to_string(FirstDifferent) + " (second " + std::to_string(FirstSecond) + ")" + " (" + Why + ")" + Detail + Table);
+		} });
 
 	InSuite.Add("LevelRunner: a level runs to its end with no window, no atlases and a bot, on views that draw nothing", [](TestContext& InContext)
 		{
@@ -327,6 +336,7 @@ void AddReplayLevelTests(TestSuite& InSuite)
 					Object->Destroy();
 				}
 			}
+			headless::NullObjectVisual::FlushPendingDetaches();
 		}
 		GameContext::Get<ObjectsFactory>().SetViewFactory(GameContext::Get<view::cocos::CocosViewFactory>()); });
 

@@ -173,6 +173,7 @@ namespace
 				Object->Destroy();
 			}
 		}
+		headless::NullObjectVisual::FlushPendingDetaches();
 	}
 } // namespace
 
