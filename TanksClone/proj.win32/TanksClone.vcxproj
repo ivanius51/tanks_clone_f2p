@@ -530,9 +530,11 @@
     <ClInclude Include="..\Classes\game\control\PlayerControls.h" />
     <ClInclude Include="..\Classes\game\control\PlayerInputController.h" />
     <ClInclude Include="..\Classes\game\EventReport.h" />
+    <ClInclude Include="..\Classes\game\level\BattleDirector.h" />
     <ClInclude Include="..\Classes\game\level\EnemyCatalog.h" />
     <ClInclude Include="..\Classes\game\level\EnemyCatalogLoader.h" />
     <ClInclude Include="..\Classes\game\level\EnemySpawner.h" />
+    <ClInclude Include="..\Classes\game\level\LevelBuilder.h" />
     <ClInclude Include="..\Classes\game\level\LevelDataLoader.h" />
     <ClInclude Include="..\Classes\game\level\LevelLoader.h" />
     <ClInclude Include="..\Classes\game\level\LevelSimulation.h" />
@@ -710,7 +712,6 @@
     <ClInclude Include="..\Classes\ports\IViewFactory.h" />
     <ClInclude Include="..\Classes\scenes\battle\AiDebugOverlay.h" />
     <ClInclude Include="..\Classes\scenes\battle\BattleCommon.h" />
-    <ClInclude Include="..\Classes\scenes\battle\BattleDirector.h" />
     <ClInclude Include="..\Classes\scenes\battle\EffectsEditorPanel.h" />
     <ClInclude Include="..\Classes\scenes\battle\GhostTrails.h" />
     <ClInclude Include="..\Classes\scenes\battle\LevelResult.h" />
@@ -893,9 +894,11 @@
     <ClCompile Include="..\Classes\game\control\GameCommand.cpp" />
     <ClCompile Include="..\Classes\game\control\PlayerControls.cpp" />
     <ClCompile Include="..\Classes\game\control\PlayerInputController.cpp" />
+    <ClCompile Include="..\Classes\game\level\BattleDirector.cpp" />
     <ClCompile Include="..\Classes\game\level\EnemyCatalog.cpp" />
     <ClCompile Include="..\Classes\game\level\EnemyCatalogLoader.cpp" />
     <ClCompile Include="..\Classes\game\level\EnemySpawner.cpp" />
+    <ClCompile Include="..\Classes\game\level\LevelBuilder.cpp" />
     <ClCompile Include="..\Classes\game\level\LevelDataLoader.cpp" />
     <ClCompile Include="..\Classes\game\level\LevelLoader.cpp" />
     <ClCompile Include="..\Classes\game\level\LevelSimulation.cpp" />
@@ -1005,7 +1008,6 @@
     <ClCompile Include="..\Classes\platform\cocos\CocosFileSource.cpp" />
     <ClCompile Include="..\Classes\platform\ZlibCompressor.cpp" />
     <ClCompile Include="..\Classes\scenes\battle\AiDebugOverlay.cpp" />
-    <ClCompile Include="..\Classes\scenes\battle\BattleDirector.cpp" />
     <ClCompile Include="..\Classes\scenes\battle\EffectsEditorPanel.cpp" />
     <ClCompile Include="..\Classes\scenes\battle\GhostTrails.cpp" />
     <ClCompile Include="..\Classes\scenes\battle\LevelResult.cpp" />

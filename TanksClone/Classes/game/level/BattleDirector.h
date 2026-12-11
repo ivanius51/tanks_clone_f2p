@@ -3,10 +3,10 @@
 #include <string>
 #include <string_view>
 
-#include "cocos2d.h"
-
 #include "core/GameSession.h"
 #include "game/level/EnemySpawner.h"
+#include "model/base/MathTypes.h"
+#include "ports/IViewFactory.h"
 #include "game/level/LevelLoader.h"
 #include "game/level/SceneScript.h"
 #include "game/objects/GameObjectFwd.h"
@@ -14,13 +14,13 @@
 #include "templates/TContainers.h"
 #include "templates/TUniquePtr.h"
 
-namespace game::view::cocos
+namespace game
 {
 /** What the director works on; everything belongs to the game scene. */
 struct BattleContext
 {
-	cocos2d::Node* World = nullptr;
-	const cocos2d::Rect* Playfield = nullptr;
+	ports::FViewLayer World;
+	const model::RectF* Playfield = nullptr;
 	model::GameSession* Session = nullptr;
 	const LevelData* Level = nullptr;
 	TUniquePtr<EnemySpawner>* Spawner = nullptr;
@@ -38,20 +38,20 @@ public:
 	void LoadDrops();
 	/** Takes charge of a new enemy: difficulty, callbacks and what its death gives. */
 	void SetUpEnemy(Vehicle& InEnemy, bool bInCountsForWin);
-	void SpawnCrate(const cocos2d::Vec2& InPosition, std::string_view InContents);
+	void SpawnCrate(const model::Vec2f& InPosition, std::string_view InContents);
 	/** A building falls apart at once; when it does, what is inside (its contents, or a roll of its drop table) lies where it stood. */
-	void SpawnBuilding(std::string_view InConfigPath, const cocos2d::Vec2& InCenter);
+	void SpawnBuilding(std::string_view InConfigPath, const model::Vec2f& InCenter);
 	/** Launches the waiting parts of dead carriers. */
 	void Update(float InDelta);
 
 private:
-	void SpawnContainer(std::string_view InConfigPath, const cocos2d::Vec2& InPosition, std::string_view InContents);
+	void SpawnContainer(std::string_view InConfigPath, const model::Vec2f& InPosition, std::string_view InContents);
 	/** A dead carrier's bay: it launches its parts one after another from behind the wreck, the next only when the previous has driven clear. */
 	struct DroneBay
 	{
 		std::string Config;
-		cocos2d::Vec2 Position;
-		cocos2d::Vec2 Back;
+		model::Vec2f Position;
+		model::Vec2f Back;
 		int Remaining = 0;
 		float Waited = 0.0f;
 		THandle<Vehicle> Last;
@@ -59,7 +59,7 @@ private:
 
 	void OnEnemyKilled(GameObjectState& InEnemy, bool bInCountsForWin);
 	void DropPickup(const Vehicle& InEnemy);
-	void SpawnPickup(std::string_view InConfig, const cocos2d::Vec2& InPosition);
+	void SpawnPickup(std::string_view InConfig, const model::Vec2f& InPosition);
 	void SpawnSplitParts(const Vehicle& InEnemy);
 	void SpawnBeside(const Vehicle& InEnemy, std::string_view InConfig, int InCount, float InSpacingTiles);
 
@@ -67,4 +67,4 @@ private:
 	model::DropRoller Drops;
 	TArray<DroneBay> DroneBays;
 };
-} // namespace game::view::cocos
+} // namespace game

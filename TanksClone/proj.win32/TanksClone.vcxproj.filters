@@ -1112,6 +1112,9 @@
     <ClInclude Include="..\Classes\game\EventReport.h">
       <Filter>Classes\game</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\game\level\BattleDirector.h">
+      <Filter>Classes\game\level</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\game\level\EnemyCatalog.h">
       <Filter>Classes\game\level</Filter>
     </ClInclude>
@@ -1119,6 +1122,9 @@
       <Filter>Classes\game\level</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\game\level\EnemySpawner.h">
+      <Filter>Classes\game\level</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\game\level\LevelBuilder.h">
       <Filter>Classes\game\level</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\game\level\LevelDataLoader.h">
@@ -1650,9 +1656,6 @@
       <Filter>Classes\scenes\battle</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\scenes\battle\BattleCommon.h">
-      <Filter>Classes\scenes\battle</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\scenes\battle\BattleDirector.h">
       <Filter>Classes\scenes\battle</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\scenes\battle\EffectsEditorPanel.h">
@@ -2248,6 +2251,9 @@
     <ClCompile Include="..\Classes\game\EventReport.cpp">
       <Filter>Classes\game</Filter>
     </ClCompile>
+    <ClCompile Include="..\Classes\game\level\BattleDirector.cpp">
+      <Filter>Classes\game\level</Filter>
+    </ClCompile>
     <ClCompile Include="..\Classes\game\level\EnemyCatalog.cpp">
       <Filter>Classes\game\level</Filter>
     </ClCompile>
@@ -2255,6 +2261,9 @@
       <Filter>Classes\game\level</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\game\level\EnemySpawner.cpp">
+      <Filter>Classes\game\level</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\game\level\LevelBuilder.cpp">
       <Filter>Classes\game\level</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\game\level\LevelDataLoader.cpp">
@@ -2639,9 +2648,6 @@
       <Filter>Classes\platform</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\scenes\battle\AiDebugOverlay.cpp">
-      <Filter>Classes\scenes\battle</Filter>
-    </ClCompile>
-    <ClCompile Include="..\Classes\scenes\battle\BattleDirector.cpp">
       <Filter>Classes\scenes\battle</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\scenes\battle\EffectsEditorPanel.cpp">

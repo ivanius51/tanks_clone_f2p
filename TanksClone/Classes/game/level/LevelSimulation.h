@@ -1,8 +1,15 @@
 #pragma once
 
+#include <string>
+
+#include "core/GameSession.h"
+#include "game/level/BattleDirector.h"
 #include "game/level/EnemySpawner.h"
+#include "game/objects/GameObjectFwd.h"
 #include "game/level/SceneScript.h"
 #include "model/combat/LevelOutcome.h"
+#include "templates/TContainers.h"
+#include "templates/TFunction.h"
 #include "templates/TUniquePtr.h"
 
 namespace game
@@ -22,6 +29,26 @@ public:
 	{
 	}
 
+	/** What the level needs from outside to start: where it is, who watches it, and what the view does for it. */
+	struct StartInfo
+	{
+		ports::FViewLayer World;
+		model::RectF Playfield;
+		const LevelData* Level = nullptr;
+		const TMap<char, TArray<model::Vec2f>>* EnemySpawns = nullptr;
+		model::GameSession* Session = nullptr;
+		BattleDirector* Director = nullptr;
+		/** Shows a line of text to the player (level name, waves, script captions); the text is already translated. */
+		TFunction<void(const std::string&)> ShowBanner;
+		/** The player's tank, or null. */
+		TFunction<const Vehicle*()> GetPlayer;
+		/** The level script ended the level: won or lost. */
+		TFunction<void(bool)> EndLevel;
+	};
+
+	/** Scales the waves by the difficulty, then makes the spawner and the script and wires them to the session and the director. */
+	void Start(StartInfo InInfo);
+
 	/** Starts the physics frame. */
 	void BeginFrame();
 	/** How fast the world runs now (slow motion). */
@@ -32,6 +59,7 @@ public:
 	bool UpdateRules(float InWorldDelta);
 
 private:
+	StartInfo Info;
 	TUniquePtr<EnemySpawner>& Spawner;
 	TUniquePtr<SceneScript>& Script;
 	model::LevelOutcome& Outcome;

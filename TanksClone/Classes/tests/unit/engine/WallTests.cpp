@@ -56,7 +56,7 @@
 #include "game/objects/TankLoader.h"
 #include "game/objects/Wall.h"
 #include "game/objects/Pickup.h"
-#include "scenes/battle/BattleDirector.h"
+#include "game/level/BattleDirector.h"
 #include "game/ObjectsFactory.h"
 #include "game/ResourceManifest.h"
 #include "game/control/PlayerControls.h"
@@ -236,15 +236,15 @@ void AddWallTests(TestSuite& InSuite)
 						const std::string Config = "configs/objects/spawnables/walls/building_city_2.json";
 						model::GameSession Session;
 						bool bFinished = false;
-						view::cocos::BattleDirector Director;
-						view::cocos::BattleContext Battle;
+						BattleDirector Director;
+						BattleContext Battle;
 						Battle.World = GetSandbox(InContext);
 						Battle.Session = &Session;
 						Battle.bFinished = &bFinished;
 						Battle.bTestRun = true;
 						Director.Init(Battle);
 						Director.LoadDrops();
-						const cocos2d::Vec2 Center(TileSize * 2.0f, TileSize * 2.0f);
+						const model::Vec2f Center{ TileSize * 2.0f, TileSize * 2.0f };
 						Director.SpawnBuilding(Config, Center);
 						Wall* Building = nullptr;
 						GameContext::Get<ObjectsFactory>().ForEachObject<Wall>([&Building](Wall& InWall)
