@@ -38,13 +38,15 @@ Depends on the engine-independent core (MVVM) and deterministic fixed-step simul
 
 Goal: logic that works with any renderer (Cocos, web, Android, other). Do this before scrolling: separating logical entities from nodes is also needed for virtualization.
 
-1. **Model:** pure C++ without `cocos2d` (entities, stats, buffs, abilities, AI, spawners, waves, level rules), own vector/rectangle types, fixed-step simulation with deterministic randomness.
-2. **Ports:** rendering, input, audio, storage, config source, clock (Cocos implements them in the View). Audio, storage and input are done.
-3. **ViewModel:** HUD values, progress, events; the View only displays them.
-4. Replace `cocos2d::Value` in configs with a neutral representation; replace the engine scheduler with a custom tick.
-5. Dependency injection: `GameContext` exists; ⬜ the Model takes managers explicitly; ⬜ engine managers behind ports.
-6. Tests and bots run against the Model without a window, at maximum speed, with a random seed.
-- 🔧 Loaders → plain structs: ✅ AI settings; ⬜ enemies and stats; ⬜ levels; ⬜ object factory / `Configure`.
+1. ✅ **Model:** pure C++ without `cocos2d` (`model/`, `viewmodel/`, `ports/`, `core/`, `services/`, `game/` are checked by `tools/check_engine_free.py`); own vector/rectangle types, seeded `model::Random`, fixed-step `LevelSimulation`.
+2. ✅ **Ports** (`ports/`): audio, storage, input, display, file source, frame sink, log sink, view factory and object visual (render side), merged walls. Cocos adapters are in `platform/cocos` and `view/cocos`. The clock is `model::SimulationClock` driven by `CocosClockDriver`; there is no separate `IClock` port and none is wanted (the model owns time, the engine only ticks it).
+3. 🔧 **ViewModel:** `viewmodel/` holds the object state, HUD, menu and widget definitions; ⬜ more HUD values and events are still computed in the View.
+4. ✅ `cocos2d::Value`/`ValueMap` is gone from `game/` and `model/` (only `platform/cocos/LegacyProfile.cpp` keeps it, on purpose); the scheduler is the model `Scheduler`.
+5. 🔧 Dependency injection: `GameContext` owns all managers; `model/` never calls `GameContext::Get()` (done). ⬜ `game/` (28 files) and `viewmodel/` (`GameObjectState`) still do; pass managers in when a class is touched.
+6. ✅ Tests and bots run against the Model without a window: `LevelRunner` (null views, seeded, recording and replay), `--sim`, the `--sim-gdi` collision viewer, and `tests/unit/headless` (283 of 431 unit tests).
+7. ⬜ **Library split:** the sources are still one executable (`CMakeLists.txt`); a window-less `TanksTests` target (core + model + game + headless tests, no Cocos) is not started. The headless tests already compile with `cocos2d` poisoned, so the split is mostly CMake work.
+8. ⬜ **Console View as proof:** not started. A text view could sit behind `IViewFactory` like `NullViewFactory`; the PGE collision window (`tests/CollisionView`) is a first non-Cocos view of the model.
+- ✅ Loaders → plain structs: AI settings, enemies and stats, levels (`LevelDataLoader`), object factory configure.
 
 ### Simulation into the model (plan, 2026-11-24)
 
@@ -74,7 +76,7 @@ Next, in order:
 2. ✅ Game logic asks `IsInWorld()`, not for a visual; a simulation without views can place objects itself. It still has to give them their sizes (today they come from the view).
 3. ✅ `game/` names no Cocos types: model vectors and rectangles, tank look and wall drawing behind `IObjectVisual`, merged walls behind `ports::IMergedWalls`, the tank wreck is made by `Vehicle`. Some services it uses still include the engine.
 4. ⬜ Fold the destroy and kill callbacks into model events (`model::GameEvents`). ~0.5 day.
-5. ⬜ Model level loop (`LevelSimulation`): owns the factory, physics, spawner, waves, drops and win/lose, advanced by a fixed step with no scene; `GameScene` only renders it; the bot and AI use it through the factory. Needs 1-3. ~1-2 days.
+5. ✅ Model level loop: `LevelSimulation` (physics frame, objects, spawner, script, win/lose) driven by the scene or by `LevelRunner` with no window. ⬜ The runner lacks the scene's difficulty scaling, death penalty and result handling; campaign and custom levels are not in `--sim` yet.
 6. ⬜ Small leftovers: a unit test for bullet reuse and other poolable types; decide whether headless becomes the default for batch runs (an option, never for the shipped game).
 
 ### Own base library (`Classes/templates/`)
