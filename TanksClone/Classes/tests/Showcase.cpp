@@ -1323,7 +1323,16 @@ namespace tests
 			}
 			if (InPart == "squad")
 			{
-				// Level 5 has an AI ally: the squad display as bars under the tanks, then as chips in the corner.
+				// Level 5 lies with an ally pickup in it; then the squad display (an ally forced in) as bars under the tanks and as chips in the corner.
+				GShow.Shots.PushBack({ []()
+					{
+						if (GShow.SizeWidth > 0)
+						{
+							SetVirtualFrame(GShow.SizeWidth, GShow.SizeHeight);
+						}
+						cocos2d::Director::getInstance()->replaceScene(view::cocos::GameScene::CreateForTest(BuiltinLevel(4), false));
+					},
+					1.0f, "ally_pickup.png", GShow.SizeWidth, GShow.SizeHeight });
 				for (const int Mode : { 0, 1 })
 				{
 					GShow.Shots.PushBack({ [Mode]()
@@ -1333,7 +1342,9 @@ namespace tests
 								SetVirtualFrame(GShow.SizeWidth, GShow.SizeHeight);
 							}
 							GameContext::Get<ProfileManager>().Get().SquadHudMode = Mode;
-							cocos2d::Director::getInstance()->replaceScene(view::cocos::GameScene::CreateForTest(BuiltinLevel(4), false));
+							LevelData WithAlly = BuiltinLevel(4);
+							WithAlly.bAlly = true;
+							cocos2d::Director::getInstance()->replaceScene(view::cocos::GameScene::CreateForTest(WithAlly, false));
 						},
 						2.5f, Mode == 0 ? "squad_bars.png" : "squad_chips.png", GShow.SizeWidth, GShow.SizeHeight });
 				}

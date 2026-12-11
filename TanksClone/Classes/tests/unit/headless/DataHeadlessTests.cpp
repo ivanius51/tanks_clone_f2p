@@ -168,7 +168,8 @@ void AddDataHeadlessTests(TestSuite& InSuite)
 						InContext.Expect(!EnumFromName("None", Ai), "None is not a configurable ai");
 						InContext.Expect(ParseTeam(model::JsonValue("Enemy")) == ETeam::Enemy, "team");
 						InContext.Expect(ParseObjectType(model::JsonValue("Wall")) == EObjectType::Wall, "object type");
-						InContext.Expect(ParseBonusType(model::JsonValue("Buff")) == EBonusType::Buff, "bonus type"); });
+						InContext.Expect(ParseBonusType(model::JsonValue("Buff")) == EBonusType::Buff, "bonus type");
+						InContext.Expect(ParseBonusType(model::JsonValue("Ally")) == EBonusType::Ally, "the ally bonus type"); });
 
 	InSuite.Add("Enemies: an enemy def is read from its config", [](TestContext& InContext)
 		{
@@ -457,6 +458,5 @@ void AddDataHeadlessTests(TestSuite& InSuite)
 								}
 							}
 						} });
-
 }
 } // namespace game::tests

@@ -13,6 +13,7 @@
 		{ "tile": "F", "role": "prop", "config": "cfg.fuel_barrel", "pass": "breakable" },
 		{ "tile": "A", "role": "pickup", "config": "cfg.bonus_ammo" },
 		{ "tile": "R", "role": "pickup", "config": "cfg.bonus_repair" },
+		{ "tile": "Y", "role": "pickup", "config": "cfg.bonus_ally" },
 		{ "tile": "C", "role": "crate", "config": "cfg.crate", "pass": "breakable" },
 		{ "tile": "K", "role": "building", "config": "cfg.building_city_2", "size": 2, "pass": "breakable" },
 		{ "tile": "L", "role": "building", "config": "cfg.building_city_4", "size": 4, "pass": "breakable" },

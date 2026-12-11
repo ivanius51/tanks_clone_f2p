@@ -6,6 +6,7 @@
 #include "core/GameConstants.h"
 #include "core/GameContext.h"
 #include "core/ResourceIds.h"
+#include "game/EventReport.h"
 #include "game/objects/Vehicle.h"
 #include "game/ObjectsFactory.h"
 #include "services/AudioManager.h"
@@ -103,8 +104,7 @@ void Pickup::Update(const float InDelta)
 			{
 				Inside.PushBack(reinterpret_cast<std::uintptr_t>(&InVehicle));
 				Touching.PushBack(&InVehicle);
-			}
-		});
+			} });
 	TArray<std::uint64_t> Entered;
 	TArray<std::uint64_t> Exited;
 	Overlaps.Update(Inside, Entered, Exited);
@@ -139,6 +139,10 @@ void Pickup::Collect(Vehicle& InCollector)
 			Player->GetBuffs().Add(*Buff);
 			Player->RefreshStats();
 		}
+		break;
+	case EBonusType::Ally:
+		// The level simulation sees the event and puts the ally beside the player.
+		events::Report("ally.called");
 		break;
 	case EBonusType::Coins:
 		if (OnCoins)
