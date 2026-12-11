@@ -38,6 +38,7 @@ public:
 
 	~Vehicle() override;
 
+	void Configure(const model::JsonValue::Object& InData) override;
 	void ApplyDef(const TankDef& InDef);
 
 	const StatSet& GetStats() const;
@@ -48,6 +49,9 @@ public:
 	void SetCheatInvulnerable(bool bInOn);
 	bool IsCheatInvulnerable() const;
 	bool IsOnMarklessGround() const { return bOnMarklessGround; }
+	/** The player slot whose colours the tank is drawn in ("color_slot", from 0; see "slots" in configs/looks/tank_look.json). */
+	int GetColorSlot() const { return ColorSlot; }
+	void SetColorSlot(const int InSlot) { ColorSlot = InSlot < 0 ? 0 : InSlot; }
 	bool IsConcealed() const { return ConcealSightTiles > 0.0f && RevealTimer <= 0.0f; }
 	float GetConcealSightTiles() const { return ConcealSightTiles; }
 	void RestoreFull();
@@ -171,6 +175,7 @@ private:
 	TUniquePtr<TankAi> Ai;
 	TUniquePtr<PlayerBot> BotBrain;
 	bool bOnMarklessGround = false;
+	int ColorSlot = 0;
 	float ConcealSightTiles = 0.0f;
 	float ConcealOpacity = 1.0f;
 	float ConcealRevealTime = 0.0f;

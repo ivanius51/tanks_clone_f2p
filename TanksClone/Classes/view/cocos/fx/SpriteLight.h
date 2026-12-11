@@ -6,6 +6,7 @@
 #include "math/Vec3.h"
 #include "math/Vec4.h"
 
+#include "model/base/MathTypes.h"
 #include "model/editor/LightFeatures.h"
 #include "model/render/PointLights.h"
 #include "templates/TContainers.h"
@@ -31,8 +32,11 @@ class SpriteLight
 public:
 	~SpriteLight();
 
-	/** Lights the sprite drawn at InWorldRotationDeg (clockwise), or restores the plain shader when lighting is off. */
-	void Apply(cocos2d::Sprite& InSprite, float InWorldRotationDeg, model::LitClass InClass = model::LitClass::Tank);
+	/**
+	 * Lights the sprite drawn at InWorldRotationDeg (clockwise), or restores the plain shader when lighting is off.
+	 * InRecolor turns the green of the art into that colour, keeping its shading (the player slot colours of a tank).
+	 */
+	void Apply(cocos2d::Sprite& InSprite, float InWorldRotationDeg, model::LitClass InClass = model::LitClass::Tank, const model::Color* InRecolor = nullptr);
 	void Clear(cocos2d::Sprite& InSprite);
 	/**
 	 * A tank track mark drawn as two ruts pressed into the ground: each is a groove whose two slopes are lit and shaded
@@ -58,9 +62,10 @@ private:
 		cocos2d::GLProgramState* State = nullptr;
 		int Bucket = 0;
 		model::LitClass Class = model::LitClass::Tank;
+		cocos2d::Vec4 Recolor;
 	};
 
-	cocos2d::GLProgramState* FindOrMake(cocos2d::Texture2D& InTexture, int InBucket, model::LitClass InClass);
+	cocos2d::GLProgramState* FindOrMake(cocos2d::Texture2D& InTexture, int InBucket, model::LitClass InClass, const model::Color* InRecolor);
 	void SetUniforms(const FLitState& InLit) const;
 	void Reset();
 	bool PrepareRut();

@@ -1,0 +1,80 @@
+#pragma once
+
+#include <algorithm>
+#include <cstddef>
+#include <cstdint>
+#include <optional>
+#include <string_view>
+
+#include "model/base/ConfigNode.h"
+#include "model/base/MathTypes.h"
+#include "templates/TContainers.h"
+
+namespace game::model
+{
+/** The colours of one player slot: the turret carries the player colour, the hull a real-world tank colour. An unset part keeps the art as drawn. */
+struct TankSlotColors
+{
+	bool bTurret = false;
+	bool bHull = false;
+	Color Turret;
+	Color Hull;
+};
+
+/** The colours per player slot ("slots" in configs/looks/tank_look.json): [{"turret": [r, g, b], "hull": [r, g, b]}, ...], slot 0 is the first player. */
+class TankColorSettings
+{
+public:
+	static TankColorSettings FromNode(const IConfigNode& InSlots)
+	{
+		TankColorSettings Result;
+		for (std::size_t Index = 0; Index < InSlots.GetItemCount(); ++Index)
+		{
+			const IConfigNode* const Item = InSlots.GetItem(Index);
+			Result.Slots.PushBack(Item ? ReadSlot(*Item) : TankSlotColors{});
+		}
+		return Result;
+	}
+
+	/** Slots past the configured ones repeat from the first; no slots at all leaves the art alone. */
+	const TankSlotColors& GetSlot(const int InSlot) const
+	{
+		static const TankSlotColors Plain;
+		if (Slots.IsEmpty() || InSlot < 0)
+		{
+			return Plain;
+		}
+		return Slots[static_cast<std::size_t>(InSlot) % Slots.Size()];
+	}
+
+	int GetSlotCount() const { return static_cast<int>(Slots.Size()); }
+
+private:
+	static bool ReadColor(const IConfigNode& InParent, const std::string_view InKey, Color& OutColor)
+	{
+		const IConfigNode* const Node = InParent.FindChild(InKey);
+		if (!Node || Node->GetItemCount() < 3)
+		{
+			return false;
+		}
+		const auto Channel = [Node](const std::size_t InIndex)
+		{
+			const IConfigNode* const Item = Node->GetItem(InIndex);
+			const std::optional<double> Value = Item ? Item->ReadNumber() : std::nullopt;
+			return static_cast<std::uint8_t>(Value ? std::clamp(*Value, 0.0, 255.0) : 0.0);
+		};
+		OutColor = Color(Channel(0), Channel(1), Channel(2));
+		return true;
+	}
+
+	static TankSlotColors ReadSlot(const IConfigNode& InItem)
+	{
+		TankSlotColors Result;
+		Result.bTurret = ReadColor(InItem, "turret", Result.Turret);
+		Result.bHull = ReadColor(InItem, "hull", Result.Hull);
+		return Result;
+	}
+
+	TArray<TankSlotColors> Slots;
+};
+} // namespace game::model

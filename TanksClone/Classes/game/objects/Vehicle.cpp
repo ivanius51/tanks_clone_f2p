@@ -4,6 +4,7 @@
 #include <cmath>
 #include <string>
 
+#include "core/DataConverter.h"
 #include "core/GameConstants.h"
 #include "core/ConfigReader.h"
 #include "core/GameContext.h"
@@ -38,6 +39,12 @@ namespace
 }
 
 Vehicle::Vehicle() = default;
+
+void Vehicle::Configure(const model::JsonValue::Object& InData)
+{
+	MovableObject::Configure(InData);
+	SetColorSlot(DataConverter::GetInt(InData, "color_slot", ColorSlot));
+}
 Vehicle::~Vehicle() = default;
 
 FVehicleHandle Vehicle::Create()

@@ -5,6 +5,7 @@
 #include <string>
 
 #include "core/ObjectCast.h"
+#include "game/objects/Vehicle.h"
 #include "view/cocos/fx/Effects.h"
 #include "view/cocos/fx/GroundShadow.h"
 #include "ui/CocosConvert.h"
@@ -351,7 +352,7 @@ void CocosObjectVisual::ApplyAttachment(const model::Attachment& InAttachment, c
 		{
 			if (auto* const Hull = dynamic_cast<cocos2d::Sprite*>(Node))
 			{
-				View.UpdateLight(*Hull);
+				View.UpdateLight(*Hull, Tank ? Tank->GetColorSlot() : 0);
 			}
 		}
 	}
