@@ -91,6 +91,8 @@ private:
 	ListenerId NextListenerId = 1;
 	model::InputDevice LastDevice = model::InputDevice::Keyboard;
 	model::PadFamily PadFamilyValue = model::PadFamily::Xbox;
+	/** The look of each connected pad, so the prompts match the one in the player's hands. */
+	TMap<model::DeviceId, model::PadFamily> PadFamilies;
 	model::InputDevice SlotDevices[model::MaxPlayerSlots] = {};
 };
 } // namespace game

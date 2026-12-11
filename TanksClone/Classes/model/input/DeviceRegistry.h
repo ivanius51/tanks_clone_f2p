@@ -1,6 +1,7 @@
 #pragma once
 
 
+#include "model/input/PromptIcons.h"
 #include "model/player/PlayerSlots.h"
 #include "templates/TContainers.h"
 #include "templates/TFunction.h"
@@ -67,6 +68,7 @@ struct DeviceChange
 	DeviceId Id = 0;
 	bool bConnected = false;
 	FPersistentString Identity;
+	PadFamily Family = PadFamily::Xbox;
 };
 
 /**

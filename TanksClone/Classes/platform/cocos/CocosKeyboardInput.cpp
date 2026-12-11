@@ -42,7 +42,7 @@ CocosKeyboardInput::CocosKeyboardInput()
 		{
 			if (OnDevice)
 			{
-				OnDevice(model::DeviceChange{ InId, true, InDevice.Identity });
+				OnDevice(model::DeviceChange{ InId, true, InDevice.Identity, model::PadFamilyFromName(InDevice.Name.View()) });
 			}
 		},
 		[this](const model::DeviceId InId)

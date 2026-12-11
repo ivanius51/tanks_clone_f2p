@@ -1,5 +1,7 @@
 #include "model/input/PromptIcons.h"
 
+#include <cctype>
+
 namespace game::model
 {
 namespace
@@ -143,6 +145,35 @@ namespace
 		}
 	}
 } // namespace
+
+PadFamily PadFamilyFromName(const std::string_view InName)
+{
+	std::string Lower(InName);
+	for (char& Letter : Lower)
+	{
+		Letter = static_cast<char>(std::tolower(static_cast<unsigned char>(Letter)));
+	}
+	const auto Has = [&Lower](const char* const InPart)
+	{ return Lower.find(InPart) != std::string::npos; };
+	// SDL names a DualShock 4 just "Wireless Controller"; other pads that end in it are matched by their brand first.
+	if (Has("xbox") || Has("xinput") || Has("microsoft"))
+	{
+		return PadFamily::Xbox;
+	}
+	if (Has("steam deck") || Has("steam controller") || Has("steam virtual"))
+	{
+		return PadFamily::SteamDeck;
+	}
+	if (Has("dualshock") || Has("dualsense") || Has("playstation") || Has("ps3") || Has("ps4") || Has("ps5") || Lower == "wireless controller")
+	{
+		return PadFamily::PlayStation;
+	}
+	if (Has("nintendo") || Has("joy-con") || Has("joycon") || Has("switch") || Has("pro controller"))
+	{
+		return PadFamily::Switch;
+	}
+	return PadFamily::Xbox;
+}
 
 std::string GetPromptFrame(const InputButton& InButton, const PadFamily InFamily)
 {

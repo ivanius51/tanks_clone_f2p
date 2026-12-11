@@ -67,7 +67,12 @@ void InputManager::AttachSource()
 		}
 		OnButton(InEvent); });
 	GameContext::Get().GetInputSource().SetDeviceHandler([this](const model::DeviceChange& InChange)
-		{ Router.OnDeviceChanged(InChange); });
+		{
+			if (InChange.bConnected)
+			{
+				PadFamilies.InsertOrAssign(InChange.Id, InChange.Family);
+			}
+			Router.OnDeviceChanged(InChange); });
 }
 
 void InputManager::OnButton(const model::ButtonEvent& InEvent)
@@ -88,6 +93,14 @@ void InputManager::OnButton(const model::ButtonEvent& InEvent)
 			PressSlots.Remove(InEvent.Button);
 		}
 		return;
+	}
+	if (Bound.Device == model::InputDevice::Gamepad)
+	{
+		// The prompts follow the pad pressed last: a PlayStation pad gets cross and circle, an Xbox pad A and B.
+		if (const model::PadFamily* const Family = PadFamilies.Find(model::DeviceOfPadNumber(InEvent.Button.Player)))
+		{
+			PadFamilyValue = *Family;
+		}
 	}
 	const bool bWasJoining = Router.IsJoining();
 	const int Slot = Router.RoutePress(InEvent.Button, Stacks[0]->GetActive() == model::InputContext::Gameplay);

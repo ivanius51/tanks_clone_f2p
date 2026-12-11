@@ -20,7 +20,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>steamdeck_button_a_outline</key>
+		<key>steamdeck_button_b</key>
 		<dict>
 			<key>frame</key><string>{{256,0},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -28,7 +28,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>steamdeck_button_b</key>
+		<key>steamdeck_button_guide</key>
 		<dict>
 			<key>frame</key><string>{{384,0},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -36,7 +36,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>steamdeck_button_b_outline</key>
+		<key>steamdeck_button_l1</key>
 		<dict>
 			<key>frame</key><string>{{512,0},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -44,7 +44,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>steamdeck_button_guide</key>
+		<key>steamdeck_button_l2</key>
 		<dict>
 			<key>frame</key><string>{{640,0},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -52,7 +52,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>steamdeck_button_guide_outline</key>
+		<key>steamdeck_button_l4</key>
 		<dict>
 			<key>frame</key><string>{{768,0},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -60,7 +60,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>steamdeck_button_l1</key>
+		<key>steamdeck_button_l5</key>
 		<dict>
 			<key>frame</key><string>{{896,0},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -68,31 +68,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>steamdeck_button_l1_outline</key>
-		<dict>
-			<key>frame</key><string>{{1024,0},{128,128}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
-			<key>sourceSize</key><string>{128,128}</string>
-		</dict>
-		<key>steamdeck_button_l2</key>
-		<dict>
-			<key>frame</key><string>{{1152,0},{128,128}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
-			<key>sourceSize</key><string>{128,128}</string>
-		</dict>
-		<key>steamdeck_button_l2_outline</key>
-		<dict>
-			<key>frame</key><string>{{1280,0},{128,128}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
-			<key>sourceSize</key><string>{128,128}</string>
-		</dict>
-		<key>steamdeck_button_l4</key>
+		<key>steamdeck_button_options</key>
 		<dict>
 			<key>frame</key><string>{{0,128},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -100,7 +76,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>steamdeck_button_l4_outline</key>
+		<key>steamdeck_button_quickaccess</key>
 		<dict>
 			<key>frame</key><string>{{128,128},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -108,7 +84,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>steamdeck_button_l5</key>
+		<key>steamdeck_button_r1</key>
 		<dict>
 			<key>frame</key><string>{{256,128},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -116,7 +92,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>steamdeck_button_l5_outline</key>
+		<key>steamdeck_button_r2</key>
 		<dict>
 			<key>frame</key><string>{{384,128},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -124,7 +100,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>steamdeck_button_options</key>
+		<key>steamdeck_button_r4</key>
 		<dict>
 			<key>frame</key><string>{{512,128},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -132,7 +108,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>steamdeck_button_options_outline</key>
+		<key>steamdeck_button_r5</key>
 		<dict>
 			<key>frame</key><string>{{640,128},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -140,7 +116,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>steamdeck_button_quickaccess</key>
+		<key>steamdeck_button_view</key>
 		<dict>
 			<key>frame</key><string>{{768,128},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -148,7 +124,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>steamdeck_button_quickaccess_outline</key>
+		<key>steamdeck_button_x</key>
 		<dict>
 			<key>frame</key><string>{{896,128},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -156,31 +132,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>steamdeck_button_r1</key>
-		<dict>
-			<key>frame</key><string>{{1024,128},{128,128}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
-			<key>sourceSize</key><string>{128,128}</string>
-		</dict>
-		<key>steamdeck_button_r1_outline</key>
-		<dict>
-			<key>frame</key><string>{{1152,128},{128,128}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
-			<key>sourceSize</key><string>{128,128}</string>
-		</dict>
-		<key>steamdeck_button_r2</key>
-		<dict>
-			<key>frame</key><string>{{1280,128},{128,128}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
-			<key>sourceSize</key><string>{128,128}</string>
-		</dict>
-		<key>steamdeck_button_r2_outline</key>
+		<key>steamdeck_button_y</key>
 		<dict>
 			<key>frame</key><string>{{0,256},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -188,7 +140,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>steamdeck_button_r4</key>
+		<key>steamdeck_dpad</key>
 		<dict>
 			<key>frame</key><string>{{128,256},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -196,7 +148,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>steamdeck_button_r4_outline</key>
+		<key>steamdeck_dpad_all</key>
 		<dict>
 			<key>frame</key><string>{{256,256},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -204,7 +156,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>steamdeck_button_r5</key>
+		<key>steamdeck_dpad_down</key>
 		<dict>
 			<key>frame</key><string>{{384,256},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -212,7 +164,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>steamdeck_button_r5_outline</key>
+		<key>steamdeck_dpad_horizontal</key>
 		<dict>
 			<key>frame</key><string>{{512,256},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -220,7 +172,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>steamdeck_button_view</key>
+		<key>steamdeck_dpad_left</key>
 		<dict>
 			<key>frame</key><string>{{640,256},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -228,7 +180,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>steamdeck_button_view_outline</key>
+		<key>steamdeck_dpad_none</key>
 		<dict>
 			<key>frame</key><string>{{768,256},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -236,7 +188,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>steamdeck_button_x</key>
+		<key>steamdeck_dpad_right</key>
 		<dict>
 			<key>frame</key><string>{{896,256},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -244,31 +196,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>steamdeck_button_x_outline</key>
-		<dict>
-			<key>frame</key><string>{{1024,256},{128,128}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
-			<key>sourceSize</key><string>{128,128}</string>
-		</dict>
-		<key>steamdeck_button_y</key>
-		<dict>
-			<key>frame</key><string>{{1152,256},{128,128}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
-			<key>sourceSize</key><string>{128,128}</string>
-		</dict>
-		<key>steamdeck_button_y_outline</key>
-		<dict>
-			<key>frame</key><string>{{1280,256},{128,128}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
-			<key>sourceSize</key><string>{128,128}</string>
-		</dict>
-		<key>steamdeck_dpad</key>
+		<key>steamdeck_dpad_up</key>
 		<dict>
 			<key>frame</key><string>{{0,384},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -276,7 +204,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>steamdeck_dpad_all</key>
+		<key>steamdeck_dpad_vertical</key>
 		<dict>
 			<key>frame</key><string>{{128,384},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -284,7 +212,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>steamdeck_dpad_down</key>
+		<key>steamdeck_stick_l</key>
 		<dict>
 			<key>frame</key><string>{{256,384},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -292,7 +220,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>steamdeck_dpad_down_outline</key>
+		<key>steamdeck_stick_l_down</key>
 		<dict>
 			<key>frame</key><string>{{384,384},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -300,7 +228,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>steamdeck_dpad_horizontal</key>
+		<key>steamdeck_stick_l_horizontal</key>
 		<dict>
 			<key>frame</key><string>{{512,384},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -308,7 +236,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>steamdeck_dpad_horizontal_outline</key>
+		<key>steamdeck_stick_l_left</key>
 		<dict>
 			<key>frame</key><string>{{640,384},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -316,7 +244,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>steamdeck_dpad_left</key>
+		<key>steamdeck_stick_l_press</key>
 		<dict>
 			<key>frame</key><string>{{768,384},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -324,7 +252,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>steamdeck_dpad_left_outline</key>
+		<key>steamdeck_stick_l_right</key>
 		<dict>
 			<key>frame</key><string>{{896,384},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -332,31 +260,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>steamdeck_dpad_none</key>
-		<dict>
-			<key>frame</key><string>{{1024,384},{128,128}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
-			<key>sourceSize</key><string>{128,128}</string>
-		</dict>
-		<key>steamdeck_dpad_right</key>
-		<dict>
-			<key>frame</key><string>{{1152,384},{128,128}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
-			<key>sourceSize</key><string>{128,128}</string>
-		</dict>
-		<key>steamdeck_dpad_right_outline</key>
-		<dict>
-			<key>frame</key><string>{{1280,384},{128,128}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
-			<key>sourceSize</key><string>{128,128}</string>
-		</dict>
-		<key>steamdeck_dpad_up</key>
+		<key>steamdeck_stick_l_up</key>
 		<dict>
 			<key>frame</key><string>{{0,512},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -364,7 +268,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>steamdeck_dpad_up_outline</key>
+		<key>steamdeck_stick_l_vertical</key>
 		<dict>
 			<key>frame</key><string>{{128,512},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -372,7 +276,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>steamdeck_dpad_vertical</key>
+		<key>steamdeck_stick_r</key>
 		<dict>
 			<key>frame</key><string>{{256,512},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -380,7 +284,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>steamdeck_dpad_vertical_outline</key>
+		<key>steamdeck_stick_r_down</key>
 		<dict>
 			<key>frame</key><string>{{384,512},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -388,7 +292,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>steamdeck_stick_l</key>
+		<key>steamdeck_stick_r_horizontal</key>
 		<dict>
 			<key>frame</key><string>{{512,512},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -396,7 +300,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>steamdeck_stick_l_down</key>
+		<key>steamdeck_stick_r_left</key>
 		<dict>
 			<key>frame</key><string>{{640,512},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -404,7 +308,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>steamdeck_stick_l_horizontal</key>
+		<key>steamdeck_stick_r_press</key>
 		<dict>
 			<key>frame</key><string>{{768,512},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -412,7 +316,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>steamdeck_stick_l_left</key>
+		<key>steamdeck_stick_r_right</key>
 		<dict>
 			<key>frame</key><string>{{896,512},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -420,31 +324,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>steamdeck_stick_l_press</key>
-		<dict>
-			<key>frame</key><string>{{1024,512},{128,128}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
-			<key>sourceSize</key><string>{128,128}</string>
-		</dict>
-		<key>steamdeck_stick_l_right</key>
-		<dict>
-			<key>frame</key><string>{{1152,512},{128,128}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
-			<key>sourceSize</key><string>{128,128}</string>
-		</dict>
-		<key>steamdeck_stick_l_up</key>
-		<dict>
-			<key>frame</key><string>{{1280,512},{128,128}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
-			<key>sourceSize</key><string>{128,128}</string>
-		</dict>
-		<key>steamdeck_stick_l_vertical</key>
+		<key>steamdeck_stick_r_up</key>
 		<dict>
 			<key>frame</key><string>{{0,640},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -452,7 +332,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>steamdeck_stick_r</key>
+		<key>steamdeck_stick_r_vertical</key>
 		<dict>
 			<key>frame</key><string>{{128,640},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -460,7 +340,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>steamdeck_stick_r_down</key>
+		<key>steamdeck_stick_side_l</key>
 		<dict>
 			<key>frame</key><string>{{256,640},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -468,7 +348,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>steamdeck_stick_r_horizontal</key>
+		<key>steamdeck_stick_side_r</key>
 		<dict>
 			<key>frame</key><string>{{384,640},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -476,7 +356,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>steamdeck_stick_r_left</key>
+		<key>steamdeck_stick_top_l</key>
 		<dict>
 			<key>frame</key><string>{{512,640},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -484,7 +364,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>steamdeck_stick_r_press</key>
+		<key>steamdeck_stick_top_r</key>
 		<dict>
 			<key>frame</key><string>{{640,640},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -492,7 +372,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>steamdeck_stick_r_right</key>
+		<key>steamdeck_trackpad</key>
 		<dict>
 			<key>frame</key><string>{{768,640},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -500,7 +380,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>steamdeck_stick_r_up</key>
+		<key>steamdeck_trackpad_all</key>
 		<dict>
 			<key>frame</key><string>{{896,640},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -508,31 +388,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>steamdeck_stick_r_vertical</key>
-		<dict>
-			<key>frame</key><string>{{1024,640},{128,128}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
-			<key>sourceSize</key><string>{128,128}</string>
-		</dict>
-		<key>steamdeck_stick_side_l</key>
-		<dict>
-			<key>frame</key><string>{{1152,640},{128,128}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
-			<key>sourceSize</key><string>{128,128}</string>
-		</dict>
-		<key>steamdeck_stick_side_r</key>
-		<dict>
-			<key>frame</key><string>{{1280,640},{128,128}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
-			<key>sourceSize</key><string>{128,128}</string>
-		</dict>
-		<key>steamdeck_stick_top_l</key>
+		<key>steamdeck_trackpad_down</key>
 		<dict>
 			<key>frame</key><string>{{0,768},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -540,7 +396,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>steamdeck_stick_top_r</key>
+		<key>steamdeck_trackpad_horizontal</key>
 		<dict>
 			<key>frame</key><string>{{128,768},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -548,7 +404,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>steamdeck_trackpad</key>
+		<key>steamdeck_trackpad_l</key>
 		<dict>
 			<key>frame</key><string>{{256,768},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -556,7 +412,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>steamdeck_trackpad_all</key>
+		<key>steamdeck_trackpad_l_all</key>
 		<dict>
 			<key>frame</key><string>{{384,768},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -564,7 +420,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>steamdeck_trackpad_all_outline</key>
+		<key>steamdeck_trackpad_l_down</key>
 		<dict>
 			<key>frame</key><string>{{512,768},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -572,7 +428,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>steamdeck_trackpad_down</key>
+		<key>steamdeck_trackpad_l_horizontal</key>
 		<dict>
 			<key>frame</key><string>{{640,768},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -580,7 +436,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>steamdeck_trackpad_down_outline</key>
+		<key>steamdeck_trackpad_l_left</key>
 		<dict>
 			<key>frame</key><string>{{768,768},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -588,7 +444,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>steamdeck_trackpad_horizontal</key>
+		<key>steamdeck_trackpad_l_right</key>
 		<dict>
 			<key>frame</key><string>{{896,768},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -596,31 +452,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>steamdeck_trackpad_horizontal_outline</key>
-		<dict>
-			<key>frame</key><string>{{1024,768},{128,128}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
-			<key>sourceSize</key><string>{128,128}</string>
-		</dict>
-		<key>steamdeck_trackpad_l</key>
-		<dict>
-			<key>frame</key><string>{{1152,768},{128,128}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
-			<key>sourceSize</key><string>{128,128}</string>
-		</dict>
-		<key>steamdeck_trackpad_l_all</key>
-		<dict>
-			<key>frame</key><string>{{1280,768},{128,128}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
-			<key>sourceSize</key><string>{128,128}</string>
-		</dict>
-		<key>steamdeck_trackpad_l_all_outline</key>
+		<key>steamdeck_trackpad_l_up</key>
 		<dict>
 			<key>frame</key><string>{{0,896},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -628,7 +460,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>steamdeck_trackpad_l_down</key>
+		<key>steamdeck_trackpad_l_vertical</key>
 		<dict>
 			<key>frame</key><string>{{128,896},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -636,7 +468,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>steamdeck_trackpad_l_down_outline</key>
+		<key>steamdeck_trackpad_left</key>
 		<dict>
 			<key>frame</key><string>{{256,896},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -644,7 +476,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>steamdeck_trackpad_l_horizontal</key>
+		<key>steamdeck_trackpad_r</key>
 		<dict>
 			<key>frame</key><string>{{384,896},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -652,7 +484,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>steamdeck_trackpad_l_horizontal_outline</key>
+		<key>steamdeck_trackpad_r_all</key>
 		<dict>
 			<key>frame</key><string>{{512,896},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -660,7 +492,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>steamdeck_trackpad_l_left</key>
+		<key>steamdeck_trackpad_r_down</key>
 		<dict>
 			<key>frame</key><string>{{640,896},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -668,7 +500,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>steamdeck_trackpad_l_left_outline</key>
+		<key>steamdeck_trackpad_r_horizontal</key>
 		<dict>
 			<key>frame</key><string>{{768,896},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -676,7 +508,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>steamdeck_trackpad_l_outline</key>
+		<key>steamdeck_trackpad_r_left</key>
 		<dict>
 			<key>frame</key><string>{{896,896},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -684,31 +516,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>steamdeck_trackpad_l_right</key>
-		<dict>
-			<key>frame</key><string>{{1024,896},{128,128}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
-			<key>sourceSize</key><string>{128,128}</string>
-		</dict>
-		<key>steamdeck_trackpad_l_right_outline</key>
-		<dict>
-			<key>frame</key><string>{{1152,896},{128,128}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
-			<key>sourceSize</key><string>{128,128}</string>
-		</dict>
-		<key>steamdeck_trackpad_l_up</key>
-		<dict>
-			<key>frame</key><string>{{1280,896},{128,128}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
-			<key>sourceSize</key><string>{128,128}</string>
-		</dict>
-		<key>steamdeck_trackpad_l_up_outline</key>
+		<key>steamdeck_trackpad_r_right</key>
 		<dict>
 			<key>frame</key><string>{{0,1024},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -716,7 +524,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>steamdeck_trackpad_l_vertical</key>
+		<key>steamdeck_trackpad_r_up</key>
 		<dict>
 			<key>frame</key><string>{{128,1024},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -724,7 +532,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>steamdeck_trackpad_l_vertical_outline</key>
+		<key>steamdeck_trackpad_r_vertical</key>
 		<dict>
 			<key>frame</key><string>{{256,1024},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -732,7 +540,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>steamdeck_trackpad_left</key>
+		<key>steamdeck_trackpad_right</key>
 		<dict>
 			<key>frame</key><string>{{384,1024},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -740,7 +548,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>steamdeck_trackpad_left_outline</key>
+		<key>steamdeck_trackpad_up</key>
 		<dict>
 			<key>frame</key><string>{{512,1024},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -748,185 +556,9 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>steamdeck_trackpad_outline</key>
-		<dict>
-			<key>frame</key><string>{{640,1024},{128,128}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
-			<key>sourceSize</key><string>{128,128}</string>
-		</dict>
-		<key>steamdeck_trackpad_r</key>
-		<dict>
-			<key>frame</key><string>{{768,1024},{128,128}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
-			<key>sourceSize</key><string>{128,128}</string>
-		</dict>
-		<key>steamdeck_trackpad_r_all</key>
-		<dict>
-			<key>frame</key><string>{{896,1024},{128,128}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
-			<key>sourceSize</key><string>{128,128}</string>
-		</dict>
-		<key>steamdeck_trackpad_r_all_outline</key>
-		<dict>
-			<key>frame</key><string>{{1024,1024},{128,128}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
-			<key>sourceSize</key><string>{128,128}</string>
-		</dict>
-		<key>steamdeck_trackpad_r_down</key>
-		<dict>
-			<key>frame</key><string>{{1152,1024},{128,128}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
-			<key>sourceSize</key><string>{128,128}</string>
-		</dict>
-		<key>steamdeck_trackpad_r_down_outline</key>
-		<dict>
-			<key>frame</key><string>{{1280,1024},{128,128}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
-			<key>sourceSize</key><string>{128,128}</string>
-		</dict>
-		<key>steamdeck_trackpad_r_horizontal</key>
-		<dict>
-			<key>frame</key><string>{{0,1152},{128,128}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
-			<key>sourceSize</key><string>{128,128}</string>
-		</dict>
-		<key>steamdeck_trackpad_r_horizontal_outline</key>
-		<dict>
-			<key>frame</key><string>{{128,1152},{128,128}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
-			<key>sourceSize</key><string>{128,128}</string>
-		</dict>
-		<key>steamdeck_trackpad_r_left</key>
-		<dict>
-			<key>frame</key><string>{{256,1152},{128,128}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
-			<key>sourceSize</key><string>{128,128}</string>
-		</dict>
-		<key>steamdeck_trackpad_r_left_outline</key>
-		<dict>
-			<key>frame</key><string>{{384,1152},{128,128}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
-			<key>sourceSize</key><string>{128,128}</string>
-		</dict>
-		<key>steamdeck_trackpad_r_outline</key>
-		<dict>
-			<key>frame</key><string>{{512,1152},{128,128}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
-			<key>sourceSize</key><string>{128,128}</string>
-		</dict>
-		<key>steamdeck_trackpad_r_right</key>
-		<dict>
-			<key>frame</key><string>{{640,1152},{128,128}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
-			<key>sourceSize</key><string>{128,128}</string>
-		</dict>
-		<key>steamdeck_trackpad_r_right_outline</key>
-		<dict>
-			<key>frame</key><string>{{768,1152},{128,128}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
-			<key>sourceSize</key><string>{128,128}</string>
-		</dict>
-		<key>steamdeck_trackpad_r_up</key>
-		<dict>
-			<key>frame</key><string>{{896,1152},{128,128}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
-			<key>sourceSize</key><string>{128,128}</string>
-		</dict>
-		<key>steamdeck_trackpad_r_up_outline</key>
-		<dict>
-			<key>frame</key><string>{{1024,1152},{128,128}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
-			<key>sourceSize</key><string>{128,128}</string>
-		</dict>
-		<key>steamdeck_trackpad_r_vertical</key>
-		<dict>
-			<key>frame</key><string>{{1152,1152},{128,128}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
-			<key>sourceSize</key><string>{128,128}</string>
-		</dict>
-		<key>steamdeck_trackpad_r_vertical_outline</key>
-		<dict>
-			<key>frame</key><string>{{1280,1152},{128,128}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
-			<key>sourceSize</key><string>{128,128}</string>
-		</dict>
-		<key>steamdeck_trackpad_right</key>
-		<dict>
-			<key>frame</key><string>{{0,1280},{128,128}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
-			<key>sourceSize</key><string>{128,128}</string>
-		</dict>
-		<key>steamdeck_trackpad_right_outline</key>
-		<dict>
-			<key>frame</key><string>{{128,1280},{128,128}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
-			<key>sourceSize</key><string>{128,128}</string>
-		</dict>
-		<key>steamdeck_trackpad_up</key>
-		<dict>
-			<key>frame</key><string>{{256,1280},{128,128}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
-			<key>sourceSize</key><string>{128,128}</string>
-		</dict>
-		<key>steamdeck_trackpad_up_outline</key>
-		<dict>
-			<key>frame</key><string>{{384,1280},{128,128}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
-			<key>sourceSize</key><string>{128,128}</string>
-		</dict>
 		<key>steamdeck_trackpad_vertical</key>
 		<dict>
-			<key>frame</key><string>{{512,1280},{128,128}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
-			<key>sourceSize</key><string>{128,128}</string>
-		</dict>
-		<key>steamdeck_trackpad_vertical_outline</key>
-		<dict>
-			<key>frame</key><string>{{640,1280},{128,128}}</string>
+			<key>frame</key><string>{{640,1024},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
@@ -937,7 +569,7 @@
 	<dict>
 		<key>format</key><integer>2</integer>
 		<key>realTextureFileName</key><string>input_steamdeck.png</string>
-		<key>size</key><string>{1408,1408}</string>
+		<key>size</key><string>{1024,1152}</string>
 		<key>textureFileName</key><string>input_steamdeck.png</string>
 	</dict>
 </dict>

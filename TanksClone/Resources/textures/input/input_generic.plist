@@ -28,7 +28,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
 			<key>sourceSize</key><string>{64,64}</string>
 		</dict>
-		<key>generic_button_circle_outline</key>
+		<key>generic_button_finger</key>
 		<dict>
 			<key>frame</key><string>{{192,0},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -36,7 +36,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
 			<key>sourceSize</key><string>{64,64}</string>
 		</dict>
-		<key>generic_button_finger</key>
+		<key>generic_button_finger_pressed</key>
 		<dict>
 			<key>frame</key><string>{{256,0},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -44,7 +44,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
 			<key>sourceSize</key><string>{64,64}</string>
 		</dict>
-		<key>generic_button_finger_pressed</key>
+		<key>generic_button_pressed</key>
 		<dict>
 			<key>frame</key><string>{{320,0},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -52,17 +52,9 @@
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
 			<key>sourceSize</key><string>{64,64}</string>
 		</dict>
-		<key>generic_button_pressed</key>
-		<dict>
-			<key>frame</key><string>{{0,64},{64,64}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
-			<key>sourceSize</key><string>{64,64}</string>
-		</dict>
 		<key>generic_button_square</key>
 		<dict>
-			<key>frame</key><string>{{64,64},{64,64}}</string>
+			<key>frame</key><string>{{384,0},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
@@ -70,15 +62,7 @@
 		</dict>
 		<key>generic_button_square_fill</key>
 		<dict>
-			<key>frame</key><string>{{128,64},{64,64}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
-			<key>sourceSize</key><string>{64,64}</string>
-		</dict>
-		<key>generic_button_square_outline</key>
-		<dict>
-			<key>frame</key><string>{{192,64},{64,64}}</string>
+			<key>frame</key><string>{{448,0},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
@@ -86,7 +70,7 @@
 		</dict>
 		<key>generic_button_trigger_a</key>
 		<dict>
-			<key>frame</key><string>{{256,64},{64,64}}</string>
+			<key>frame</key><string>{{512,0},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
@@ -94,15 +78,7 @@
 		</dict>
 		<key>generic_button_trigger_a_fill</key>
 		<dict>
-			<key>frame</key><string>{{320,64},{64,64}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
-			<key>sourceSize</key><string>{64,64}</string>
-		</dict>
-		<key>generic_button_trigger_a_outline</key>
-		<dict>
-			<key>frame</key><string>{{0,128},{64,64}}</string>
+			<key>frame</key><string>{{576,0},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
@@ -110,7 +86,7 @@
 		</dict>
 		<key>generic_button_trigger_b</key>
 		<dict>
-			<key>frame</key><string>{{64,128},{64,64}}</string>
+			<key>frame</key><string>{{640,0},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
@@ -118,15 +94,7 @@
 		</dict>
 		<key>generic_button_trigger_b_fill</key>
 		<dict>
-			<key>frame</key><string>{{128,128},{64,64}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
-			<key>sourceSize</key><string>{64,64}</string>
-		</dict>
-		<key>generic_button_trigger_b_outline</key>
-		<dict>
-			<key>frame</key><string>{{192,128},{64,64}}</string>
+			<key>frame</key><string>{{704,0},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
@@ -134,7 +102,7 @@
 		</dict>
 		<key>generic_button_trigger_c</key>
 		<dict>
-			<key>frame</key><string>{{256,128},{64,64}}</string>
+			<key>frame</key><string>{{768,0},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
@@ -142,15 +110,7 @@
 		</dict>
 		<key>generic_button_trigger_c_fill</key>
 		<dict>
-			<key>frame</key><string>{{320,128},{64,64}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
-			<key>sourceSize</key><string>{64,64}</string>
-		</dict>
-		<key>generic_button_trigger_c_outline</key>
-		<dict>
-			<key>frame</key><string>{{0,192},{64,64}}</string>
+			<key>frame</key><string>{{832,0},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
@@ -158,7 +118,7 @@
 		</dict>
 		<key>generic_joystick</key>
 		<dict>
-			<key>frame</key><string>{{64,192},{64,64}}</string>
+			<key>frame</key><string>{{896,0},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
@@ -166,7 +126,7 @@
 		</dict>
 		<key>generic_joystick_horizontal</key>
 		<dict>
-			<key>frame</key><string>{{128,192},{64,64}}</string>
+			<key>frame</key><string>{{960,0},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
@@ -174,7 +134,7 @@
 		</dict>
 		<key>generic_joystick_left</key>
 		<dict>
-			<key>frame</key><string>{{192,192},{64,64}}</string>
+			<key>frame</key><string>{{0,64},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
@@ -182,7 +142,7 @@
 		</dict>
 		<key>generic_joystick_red</key>
 		<dict>
-			<key>frame</key><string>{{256,192},{64,64}}</string>
+			<key>frame</key><string>{{64,64},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
@@ -190,7 +150,7 @@
 		</dict>
 		<key>generic_joystick_red_horizontal</key>
 		<dict>
-			<key>frame</key><string>{{320,192},{64,64}}</string>
+			<key>frame</key><string>{{128,64},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
@@ -198,7 +158,7 @@
 		</dict>
 		<key>generic_joystick_red_left</key>
 		<dict>
-			<key>frame</key><string>{{0,256},{64,64}}</string>
+			<key>frame</key><string>{{192,64},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
@@ -206,7 +166,7 @@
 		</dict>
 		<key>generic_joystick_red_right</key>
 		<dict>
-			<key>frame</key><string>{{64,256},{64,64}}</string>
+			<key>frame</key><string>{{256,64},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
@@ -214,7 +174,7 @@
 		</dict>
 		<key>generic_joystick_right</key>
 		<dict>
-			<key>frame</key><string>{{128,256},{64,64}}</string>
+			<key>frame</key><string>{{320,64},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
@@ -222,7 +182,7 @@
 		</dict>
 		<key>generic_stick</key>
 		<dict>
-			<key>frame</key><string>{{192,256},{64,64}}</string>
+			<key>frame</key><string>{{384,64},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
@@ -230,7 +190,7 @@
 		</dict>
 		<key>generic_stick_down</key>
 		<dict>
-			<key>frame</key><string>{{256,256},{64,64}}</string>
+			<key>frame</key><string>{{448,64},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
@@ -238,7 +198,7 @@
 		</dict>
 		<key>generic_stick_horizontal</key>
 		<dict>
-			<key>frame</key><string>{{320,256},{64,64}}</string>
+			<key>frame</key><string>{{512,64},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
@@ -246,7 +206,7 @@
 		</dict>
 		<key>generic_stick_left</key>
 		<dict>
-			<key>frame</key><string>{{0,320},{64,64}}</string>
+			<key>frame</key><string>{{576,64},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
@@ -254,7 +214,7 @@
 		</dict>
 		<key>generic_stick_press</key>
 		<dict>
-			<key>frame</key><string>{{64,320},{64,64}}</string>
+			<key>frame</key><string>{{640,64},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
@@ -262,7 +222,7 @@
 		</dict>
 		<key>generic_stick_right</key>
 		<dict>
-			<key>frame</key><string>{{128,320},{64,64}}</string>
+			<key>frame</key><string>{{704,64},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
@@ -270,7 +230,7 @@
 		</dict>
 		<key>generic_stick_up</key>
 		<dict>
-			<key>frame</key><string>{{192,320},{64,64}}</string>
+			<key>frame</key><string>{{768,64},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
@@ -278,7 +238,7 @@
 		</dict>
 		<key>generic_stick_vertical</key>
 		<dict>
-			<key>frame</key><string>{{256,320},{64,64}}</string>
+			<key>frame</key><string>{{832,64},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
@@ -286,7 +246,7 @@
 		</dict>
 		<key>switch_stick_side</key>
 		<dict>
-			<key>frame</key><string>{{320,320},{64,64}}</string>
+			<key>frame</key><string>{{896,64},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
@@ -297,7 +257,7 @@
 	<dict>
 		<key>format</key><integer>2</integer>
 		<key>realTextureFileName</key><string>input_generic.png</string>
-		<key>size</key><string>{384,384}</string>
+		<key>size</key><string>{1024,128}</string>
 		<key>textureFileName</key><string>input_generic.png</string>
 	</dict>
 </dict>

@@ -44,7 +44,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>switch_button_a_outline</key>
+		<key>switch_button_b</key>
 		<dict>
 			<key>frame</key><string>{{640,0},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -52,7 +52,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>switch_button_b</key>
+		<key>switch_button_home</key>
 		<dict>
 			<key>frame</key><string>{{768,0},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -60,7 +60,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>switch_button_b_outline</key>
+		<key>switch_button_l</key>
 		<dict>
 			<key>frame</key><string>{{896,0},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -68,31 +68,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>switch_button_home</key>
-		<dict>
-			<key>frame</key><string>{{1024,0},{128,128}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
-			<key>sourceSize</key><string>{128,128}</string>
-		</dict>
-		<key>switch_button_home_outline</key>
-		<dict>
-			<key>frame</key><string>{{1152,0},{128,128}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
-			<key>sourceSize</key><string>{128,128}</string>
-		</dict>
-		<key>switch_button_l</key>
-		<dict>
-			<key>frame</key><string>{{1280,0},{128,128}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
-			<key>sourceSize</key><string>{128,128}</string>
-		</dict>
-		<key>switch_button_l_outline</key>
+		<key>switch_button_minus</key>
 		<dict>
 			<key>frame</key><string>{{0,128},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -100,7 +76,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>switch_button_minus</key>
+		<key>switch_button_plus</key>
 		<dict>
 			<key>frame</key><string>{{128,128},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -108,7 +84,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>switch_button_minus_outline</key>
+		<key>switch_button_r</key>
 		<dict>
 			<key>frame</key><string>{{256,128},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -116,7 +92,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>switch_button_plus</key>
+		<key>switch_button_sl</key>
 		<dict>
 			<key>frame</key><string>{{384,128},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -124,7 +100,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>switch_button_plus_outline</key>
+		<key>switch_button_sr</key>
 		<dict>
 			<key>frame</key><string>{{512,128},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -132,7 +108,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>switch_button_r</key>
+		<key>switch_button_sync</key>
 		<dict>
 			<key>frame</key><string>{{640,128},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -140,7 +116,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>switch_button_r_outline</key>
+		<key>switch_button_x</key>
 		<dict>
 			<key>frame</key><string>{{768,128},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -148,7 +124,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>switch_button_sl</key>
+		<key>switch_button_y</key>
 		<dict>
 			<key>frame</key><string>{{896,128},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -156,31 +132,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>switch_button_sl_outline</key>
-		<dict>
-			<key>frame</key><string>{{1024,128},{128,128}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
-			<key>sourceSize</key><string>{128,128}</string>
-		</dict>
-		<key>switch_button_sr</key>
-		<dict>
-			<key>frame</key><string>{{1152,128},{128,128}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
-			<key>sourceSize</key><string>{128,128}</string>
-		</dict>
-		<key>switch_button_sr_outline</key>
-		<dict>
-			<key>frame</key><string>{{1280,128},{128,128}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
-			<key>sourceSize</key><string>{128,128}</string>
-		</dict>
-		<key>switch_button_sync</key>
+		<key>switch_button_zl</key>
 		<dict>
 			<key>frame</key><string>{{0,256},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -188,7 +140,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>switch_button_sync_outline</key>
+		<key>switch_button_zr</key>
 		<dict>
 			<key>frame</key><string>{{128,256},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -196,7 +148,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>switch_button_x</key>
+		<key>switch_buttons</key>
 		<dict>
 			<key>frame</key><string>{{256,256},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -204,7 +156,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>switch_button_x_outline</key>
+		<key>switch_buttons_all</key>
 		<dict>
 			<key>frame</key><string>{{384,256},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -212,7 +164,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>switch_button_y</key>
+		<key>switch_buttons_down</key>
 		<dict>
 			<key>frame</key><string>{{512,256},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -220,7 +172,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>switch_button_y_outline</key>
+		<key>switch_buttons_horizontal</key>
 		<dict>
 			<key>frame</key><string>{{640,256},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -228,7 +180,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>switch_button_zl</key>
+		<key>switch_buttons_left</key>
 		<dict>
 			<key>frame</key><string>{{768,256},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -236,7 +188,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>switch_button_zl_outline</key>
+		<key>switch_buttons_none</key>
 		<dict>
 			<key>frame</key><string>{{896,256},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -244,31 +196,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>switch_button_zr</key>
-		<dict>
-			<key>frame</key><string>{{1024,256},{128,128}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
-			<key>sourceSize</key><string>{128,128}</string>
-		</dict>
-		<key>switch_button_zr_outline</key>
-		<dict>
-			<key>frame</key><string>{{1152,256},{128,128}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
-			<key>sourceSize</key><string>{128,128}</string>
-		</dict>
-		<key>switch_buttons</key>
-		<dict>
-			<key>frame</key><string>{{1280,256},{128,128}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
-			<key>sourceSize</key><string>{128,128}</string>
-		</dict>
-		<key>switch_buttons_all</key>
+		<key>switch_buttons_right</key>
 		<dict>
 			<key>frame</key><string>{{0,384},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -276,7 +204,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>switch_buttons_down</key>
+		<key>switch_buttons_up</key>
 		<dict>
 			<key>frame</key><string>{{128,384},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -284,7 +212,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>switch_buttons_down_outline</key>
+		<key>switch_buttons_vertical</key>
 		<dict>
 			<key>frame</key><string>{{256,384},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -292,7 +220,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>switch_buttons_horizontal</key>
+		<key>switch_down</key>
 		<dict>
 			<key>frame</key><string>{{384,384},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -300,7 +228,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>switch_buttons_horizontal_outline</key>
+		<key>switch_dpad</key>
 		<dict>
 			<key>frame</key><string>{{512,384},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -308,7 +236,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>switch_buttons_left</key>
+		<key>switch_dpad_all</key>
 		<dict>
 			<key>frame</key><string>{{640,384},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -316,7 +244,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>switch_buttons_left_outline</key>
+		<key>switch_dpad_down</key>
 		<dict>
 			<key>frame</key><string>{{768,384},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -324,7 +252,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>switch_buttons_none</key>
+		<key>switch_dpad_horizontal</key>
 		<dict>
 			<key>frame</key><string>{{896,384},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -332,31 +260,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>switch_buttons_right</key>
-		<dict>
-			<key>frame</key><string>{{1024,384},{128,128}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
-			<key>sourceSize</key><string>{128,128}</string>
-		</dict>
-		<key>switch_buttons_right_outline</key>
-		<dict>
-			<key>frame</key><string>{{1152,384},{128,128}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
-			<key>sourceSize</key><string>{128,128}</string>
-		</dict>
-		<key>switch_buttons_up</key>
-		<dict>
-			<key>frame</key><string>{{1280,384},{128,128}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
-			<key>sourceSize</key><string>{128,128}</string>
-		</dict>
-		<key>switch_buttons_up_outline</key>
+		<key>switch_dpad_left</key>
 		<dict>
 			<key>frame</key><string>{{0,512},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -364,7 +268,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>switch_buttons_vertical</key>
+		<key>switch_dpad_none</key>
 		<dict>
 			<key>frame</key><string>{{128,512},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -372,7 +276,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>switch_buttons_vertical_outline</key>
+		<key>switch_dpad_right</key>
 		<dict>
 			<key>frame</key><string>{{256,512},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -380,7 +284,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>switch_down</key>
+		<key>switch_dpad_up</key>
 		<dict>
 			<key>frame</key><string>{{384,512},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -388,7 +292,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>switch_down_outline</key>
+		<key>switch_dpad_vertical</key>
 		<dict>
 			<key>frame</key><string>{{512,512},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -396,7 +300,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>switch_dpad</key>
+		<key>switch_joycon</key>
 		<dict>
 			<key>frame</key><string>{{640,512},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -404,7 +308,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>switch_dpad_all</key>
+		<key>switch_joycon_left</key>
 		<dict>
 			<key>frame</key><string>{{768,512},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -412,7 +316,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>switch_dpad_down</key>
+		<key>switch_joycon_left_diagonal</key>
 		<dict>
 			<key>frame</key><string>{{896,512},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -420,31 +324,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>switch_dpad_down_outline</key>
-		<dict>
-			<key>frame</key><string>{{1024,512},{128,128}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
-			<key>sourceSize</key><string>{128,128}</string>
-		</dict>
-		<key>switch_dpad_horizontal</key>
-		<dict>
-			<key>frame</key><string>{{1152,512},{128,128}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
-			<key>sourceSize</key><string>{128,128}</string>
-		</dict>
-		<key>switch_dpad_horizontal_outline</key>
-		<dict>
-			<key>frame</key><string>{{1280,512},{128,128}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
-			<key>sourceSize</key><string>{128,128}</string>
-		</dict>
-		<key>switch_dpad_left</key>
+		<key>switch_joycon_left_horizontal</key>
 		<dict>
 			<key>frame</key><string>{{0,640},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -452,7 +332,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>switch_dpad_left_outline</key>
+		<key>switch_joycon_left_rotate</key>
 		<dict>
 			<key>frame</key><string>{{128,640},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -460,7 +340,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>switch_dpad_none</key>
+		<key>switch_joycon_left_vertical</key>
 		<dict>
 			<key>frame</key><string>{{256,640},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -468,7 +348,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>switch_dpad_right</key>
+		<key>switch_joycon_right</key>
 		<dict>
 			<key>frame</key><string>{{384,640},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -476,7 +356,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>switch_dpad_right_outline</key>
+		<key>switch_joycon_right_diagonal</key>
 		<dict>
 			<key>frame</key><string>{{512,640},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -484,7 +364,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>switch_dpad_up</key>
+		<key>switch_joycon_right_horizontal</key>
 		<dict>
 			<key>frame</key><string>{{640,640},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -492,7 +372,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>switch_dpad_up_outline</key>
+		<key>switch_joycon_right_rotate</key>
 		<dict>
 			<key>frame</key><string>{{768,640},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -500,7 +380,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>switch_dpad_vertical</key>
+		<key>switch_joycon_right_vertical</key>
 		<dict>
 			<key>frame</key><string>{{896,640},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -508,31 +388,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>switch_dpad_vertical_outline</key>
-		<dict>
-			<key>frame</key><string>{{1024,640},{128,128}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
-			<key>sourceSize</key><string>{128,128}</string>
-		</dict>
-		<key>switch_joycon</key>
-		<dict>
-			<key>frame</key><string>{{1152,640},{128,128}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
-			<key>sourceSize</key><string>{128,128}</string>
-		</dict>
-		<key>switch_joycon_left</key>
-		<dict>
-			<key>frame</key><string>{{1280,640},{128,128}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
-			<key>sourceSize</key><string>{128,128}</string>
-		</dict>
-		<key>switch_joycon_left_diagonal</key>
+		<key>switch_left</key>
 		<dict>
 			<key>frame</key><string>{{0,768},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -540,7 +396,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>switch_joycon_left_diagonal_outline</key>
+		<key>switch_right</key>
 		<dict>
 			<key>frame</key><string>{{128,768},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -548,7 +404,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>switch_joycon_left_horizontal</key>
+		<key>switch_stick_l</key>
 		<dict>
 			<key>frame</key><string>{{256,768},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -556,7 +412,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>switch_joycon_left_horizontal_outline</key>
+		<key>switch_stick_l_down</key>
 		<dict>
 			<key>frame</key><string>{{384,768},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -564,7 +420,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>switch_joycon_left_outline</key>
+		<key>switch_stick_l_horizontal</key>
 		<dict>
 			<key>frame</key><string>{{512,768},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -572,7 +428,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>switch_joycon_left_rotate</key>
+		<key>switch_stick_l_left</key>
 		<dict>
 			<key>frame</key><string>{{640,768},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -580,7 +436,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>switch_joycon_left_rotate_outline</key>
+		<key>switch_stick_l_press</key>
 		<dict>
 			<key>frame</key><string>{{768,768},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -588,7 +444,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>switch_joycon_left_vertical</key>
+		<key>switch_stick_l_right</key>
 		<dict>
 			<key>frame</key><string>{{896,768},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -596,31 +452,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>switch_joycon_left_vertical_outline</key>
-		<dict>
-			<key>frame</key><string>{{1024,768},{128,128}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
-			<key>sourceSize</key><string>{128,128}</string>
-		</dict>
-		<key>switch_joycon_outline</key>
-		<dict>
-			<key>frame</key><string>{{1152,768},{128,128}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
-			<key>sourceSize</key><string>{128,128}</string>
-		</dict>
-		<key>switch_joycon_right</key>
-		<dict>
-			<key>frame</key><string>{{1280,768},{128,128}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
-			<key>sourceSize</key><string>{128,128}</string>
-		</dict>
-		<key>switch_joycon_right_diagonal</key>
+		<key>switch_stick_l_up</key>
 		<dict>
 			<key>frame</key><string>{{0,896},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -628,7 +460,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>switch_joycon_right_diagonal_outline</key>
+		<key>switch_stick_l_vertical</key>
 		<dict>
 			<key>frame</key><string>{{128,896},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -636,7 +468,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>switch_joycon_right_horizontal</key>
+		<key>switch_stick_r</key>
 		<dict>
 			<key>frame</key><string>{{256,896},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -644,7 +476,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>switch_joycon_right_horizontal_outline</key>
+		<key>switch_stick_r_down</key>
 		<dict>
 			<key>frame</key><string>{{384,896},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -652,7 +484,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>switch_joycon_right_outline</key>
+		<key>switch_stick_r_horizontal</key>
 		<dict>
 			<key>frame</key><string>{{512,896},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -660,7 +492,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>switch_joycon_right_rotate</key>
+		<key>switch_stick_r_left</key>
 		<dict>
 			<key>frame</key><string>{{640,896},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -668,7 +500,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>switch_joycon_right_rotate_outline</key>
+		<key>switch_stick_r_press</key>
 		<dict>
 			<key>frame</key><string>{{768,896},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -676,7 +508,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>switch_joycon_right_vertical</key>
+		<key>switch_stick_r_right</key>
 		<dict>
 			<key>frame</key><string>{{896,896},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -684,31 +516,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>switch_joycon_right_vertical_outline</key>
-		<dict>
-			<key>frame</key><string>{{1024,896},{128,128}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
-			<key>sourceSize</key><string>{128,128}</string>
-		</dict>
-		<key>switch_left</key>
-		<dict>
-			<key>frame</key><string>{{1152,896},{128,128}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
-			<key>sourceSize</key><string>{128,128}</string>
-		</dict>
-		<key>switch_left_outline</key>
-		<dict>
-			<key>frame</key><string>{{1280,896},{128,128}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
-			<key>sourceSize</key><string>{128,128}</string>
-		</dict>
-		<key>switch_right</key>
+		<key>switch_stick_r_up</key>
 		<dict>
 			<key>frame</key><string>{{0,1024},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -716,7 +524,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>switch_right_outline</key>
+		<key>switch_stick_r_vertical</key>
 		<dict>
 			<key>frame</key><string>{{128,1024},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -724,7 +532,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>switch_stick_l</key>
+		<key>switch_stick_side_l</key>
 		<dict>
 			<key>frame</key><string>{{256,1024},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -732,7 +540,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>switch_stick_l_down</key>
+		<key>switch_stick_side_r</key>
 		<dict>
 			<key>frame</key><string>{{384,1024},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -740,7 +548,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>switch_stick_l_horizontal</key>
+		<key>switch_stick_top_l</key>
 		<dict>
 			<key>frame</key><string>{{512,1024},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -748,7 +556,7 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>switch_stick_l_left</key>
+		<key>switch_stick_top_r</key>
 		<dict>
 			<key>frame</key><string>{{640,1024},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
@@ -756,145 +564,9 @@
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
 			<key>sourceSize</key><string>{128,128}</string>
 		</dict>
-		<key>switch_stick_l_press</key>
-		<dict>
-			<key>frame</key><string>{{768,1024},{128,128}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
-			<key>sourceSize</key><string>{128,128}</string>
-		</dict>
-		<key>switch_stick_l_right</key>
-		<dict>
-			<key>frame</key><string>{{896,1024},{128,128}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
-			<key>sourceSize</key><string>{128,128}</string>
-		</dict>
-		<key>switch_stick_l_up</key>
-		<dict>
-			<key>frame</key><string>{{1024,1024},{128,128}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
-			<key>sourceSize</key><string>{128,128}</string>
-		</dict>
-		<key>switch_stick_l_vertical</key>
-		<dict>
-			<key>frame</key><string>{{1152,1024},{128,128}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
-			<key>sourceSize</key><string>{128,128}</string>
-		</dict>
-		<key>switch_stick_r</key>
-		<dict>
-			<key>frame</key><string>{{1280,1024},{128,128}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
-			<key>sourceSize</key><string>{128,128}</string>
-		</dict>
-		<key>switch_stick_r_down</key>
-		<dict>
-			<key>frame</key><string>{{0,1152},{128,128}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
-			<key>sourceSize</key><string>{128,128}</string>
-		</dict>
-		<key>switch_stick_r_horizontal</key>
-		<dict>
-			<key>frame</key><string>{{128,1152},{128,128}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
-			<key>sourceSize</key><string>{128,128}</string>
-		</dict>
-		<key>switch_stick_r_left</key>
-		<dict>
-			<key>frame</key><string>{{256,1152},{128,128}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
-			<key>sourceSize</key><string>{128,128}</string>
-		</dict>
-		<key>switch_stick_r_press</key>
-		<dict>
-			<key>frame</key><string>{{384,1152},{128,128}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
-			<key>sourceSize</key><string>{128,128}</string>
-		</dict>
-		<key>switch_stick_r_right</key>
-		<dict>
-			<key>frame</key><string>{{512,1152},{128,128}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
-			<key>sourceSize</key><string>{128,128}</string>
-		</dict>
-		<key>switch_stick_r_up</key>
-		<dict>
-			<key>frame</key><string>{{640,1152},{128,128}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
-			<key>sourceSize</key><string>{128,128}</string>
-		</dict>
-		<key>switch_stick_r_vertical</key>
-		<dict>
-			<key>frame</key><string>{{768,1152},{128,128}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
-			<key>sourceSize</key><string>{128,128}</string>
-		</dict>
-		<key>switch_stick_side_l</key>
-		<dict>
-			<key>frame</key><string>{{896,1152},{128,128}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
-			<key>sourceSize</key><string>{128,128}</string>
-		</dict>
-		<key>switch_stick_side_r</key>
-		<dict>
-			<key>frame</key><string>{{1024,1152},{128,128}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
-			<key>sourceSize</key><string>{128,128}</string>
-		</dict>
-		<key>switch_stick_top_l</key>
-		<dict>
-			<key>frame</key><string>{{1152,1152},{128,128}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
-			<key>sourceSize</key><string>{128,128}</string>
-		</dict>
-		<key>switch_stick_top_r</key>
-		<dict>
-			<key>frame</key><string>{{1280,1152},{128,128}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
-			<key>sourceSize</key><string>{128,128}</string>
-		</dict>
 		<key>switch_up</key>
 		<dict>
-			<key>frame</key><string>{{0,1280},{128,128}}</string>
-			<key>offset</key><string>{0,0}</string>
-			<key>rotated</key><false/>
-			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
-			<key>sourceSize</key><string>{128,128}</string>
-		</dict>
-		<key>switch_up_outline</key>
-		<dict>
-			<key>frame</key><string>{{128,1280},{128,128}}</string>
+			<key>frame</key><string>{{768,1024},{128,128}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{128,128}}</string>
@@ -905,7 +577,7 @@
 	<dict>
 		<key>format</key><integer>2</integer>
 		<key>realTextureFileName</key><string>input_switch.png</string>
-		<key>size</key><string>{1408,1408}</string>
+		<key>size</key><string>{1024,1152}</string>
 		<key>textureFileName</key><string>input_switch.png</string>
 	</dict>
 </dict>

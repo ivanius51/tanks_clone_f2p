@@ -232,6 +232,15 @@ void AddDeviceRoutingHeadlessTests(TestSuite& InSuite)
 			InContext.Expect(GetPromptFrame(InputButton::FromPad(PadButton::DPadLeft, 1), PadFamily::SteamDeck) == "steamdeck_dpad_left", "d-pad");
 			InContext.Expect(GetPromptFrame(InputButton::FromPad(PadButton::A, 1), PadFamily::Generic).empty(), "generic pad: text fallback"); });
 
+	InSuite.Add("Prompt icons: the pad family follows the name the backend reports", [](TestContext& InContext)
+		{
+			InContext.Expect(PadFamilyFromName("Xbox Wireless Controller") == PadFamily::Xbox, "xbox");
+			InContext.Expect(PadFamilyFromName("8BitDo Ultimate 2C Wireless Controller") == PadFamily::Xbox, "an unknown brand named controller keeps the xbox layout");
+			InContext.Expect(PadFamilyFromName("Wireless Controller") == PadFamily::PlayStation, "SDL's name of a DualShock 4");
+			InContext.Expect(PadFamilyFromName("PS5 Controller") == PadFamily::PlayStation, "ps5");
+			InContext.Expect(PadFamilyFromName("Nintendo Switch Pro Controller") == PadFamily::Switch, "switch");
+			InContext.Expect(PadFamilyFromName("Steam Deck") == PadFamily::SteamDeck, "steam deck"); });
+
 	InSuite.Add("Router: PLAYERS 2 opens the level listening; the first device that presses is the main player", [](TestContext& InContext)
 		{
 			InputRouter Router;
