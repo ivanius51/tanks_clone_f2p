@@ -2,6 +2,7 @@
 
 #include <cstdint>
 #include <string>
+#include <vector>
 
 #include "core/GameSession.h"
 #include "game/ai/PlayerBot.h"
@@ -60,6 +61,11 @@ public:
 	bool IsFinished() const { return Outcome.IsFinished(); }
 	bool WasWon() const { return Outcome.WasWon(); }
 	const model::RectF& GetPlayfield() const { return Playfield; }
+	/**
+	 * How many timed events each frame runs (frame 1 first), as a recording holds them: the scene's frame budget makes that count vary
+	 * with the machine, and a run that follows the counts plays the same game. Frames past the end run all that is due.
+	 */
+	void SetDueEventCounts(std::vector<std::uint32_t> InCounts) { DueEventCounts = std::move(InCounts); }
 	float GetElapsed() const { return Elapsed; }
 	const model::GameSession& GetSession() const { return Session; }
 	const Vehicle* GetPlayer() const { return Player; }
@@ -81,5 +87,7 @@ private:
 	ports::FViewLayer World;
 	Vehicle* Player = nullptr;
 	float Elapsed = 0.0f;
+	std::vector<std::uint32_t> DueEventCounts;
+	std::size_t FrameIndex = 0;
 };
 } // namespace game

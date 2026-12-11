@@ -126,7 +126,16 @@ void LevelRunner::Step(const float InRawDelta)
 	{
 		Replay->RecordFrame(static_cast<std::uint32_t>(std::lround(InDelta * 1000000.0f)));
 	}
+	model::Scheduler& Events = GameContext::Get<model::Scheduler>();
+	if (FrameIndex < DueEventCounts.size())
+	{
+		TOptional<std::uint32_t> Limit;
+		Limit.Set(DueEventCounts[FrameIndex]);
+		Events.SetRunLimit(Limit);
+	}
+	++FrameIndex;
 	GameContext::Get().Tick(InDelta * 1000.0f);
+	Events.SetRunLimit(TOptional<std::uint32_t>());
 	if (Replay)
 	{
 		Replay->RecordDueEvents(GameContext::Get<model::Scheduler>().GetLastRunCount());

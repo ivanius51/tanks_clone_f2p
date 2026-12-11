@@ -206,9 +206,6 @@ namespace
 		Scene->retain();
 		Scene->onEnter();
 		view::cocos::CocosClockDriver& Driver = GameContext::Get<view::cocos::CocosClockDriver>();
-		// The scene limits what a frame's timed events may take in real time (12 ms) and puts the rest off to the next one: on a busy machine that moves a spawn by a frame. The runner has no such limit.
-		const bool bWasUnlimited = view::cocos::CocosClockDriver::bUnlimitedBudget;
-		view::cocos::CocosClockDriver::bUnlimitedBudget = true;
 		if (const ReplaySession* const Session = Scene->GetReplaySession())
 		{
 			Seed = Session->GetSeed();
@@ -224,7 +221,6 @@ namespace
 		{
 			OutRecording = Session->GetRecording();
 		}
-		view::cocos::CocosClockDriver::bUnlimitedBudget = bWasUnlimited;
 		Scene->onExit();
 		Scene->cleanup();
 		Scene->release();
@@ -237,11 +233,11 @@ void AddReplayLevelTests(TestSuite& InSuite)
 	InSuite.Add("LevelRunner parity: the same level and seed play out like the real scene for the whole 20 seconds", [](TestContext& InContext)
 		{
 		// Fixed runs, so a failure plays again: level and seed. The last ones diverged under random seeds (before the scene was given an unlimited event budget).
-		// Still open (run one with TANKS_PARITY_SEED and TANKS_PARITY_LEVEL=2): 970766021865900 (frame 1131), 971414714486400 (frame 828: the scene records move_right where the runner records move_left),
-		// 971429666303400 (frame 1151: the same move_right comes 15 frames later in the scene). Whether they differ depends on the tests run before, so something outside the level leaks into it.
+		// Still open (TANKS_PARITY_SEED=971429666303400 TANKS_PARITY_LEVEL=2): frame 1151, the same move_right comes 15 frames later in the scene.
+		// The two that differed by the scene's event budget (970766021865900, 971414714486400) pass once the runner follows the scene's event counts.
 		// TANKS_PARITY_SEED=<seed> (and TANKS_PARITY_LEVEL=<1-based>) runs just that one.
 		std::vector<std::pair<int, std::uint64_t>> Runs = { { 0, 1001 }, { 1, 1002 }, { 0, 1003 }, { 1, 1004 },
-			{ 1, 970232583332400ull }, { 1, 970581797860900ull }, { 1, 970814875774400ull } };
+			{ 1, 970232583332400ull }, { 1, 970581797860900ull }, { 1, 970814875774400ull }, { 1, 970766021865900ull }, { 1, 971414714486400ull } };
 		if (const char* const Own = std::getenv("TANKS_PARITY_SEED"))
 		{
 			const char* const OwnLevel = std::getenv("TANKS_PARITY_LEVEL");
@@ -270,6 +266,13 @@ void AddReplayLevelTests(TestSuite& InSuite)
 			model::GameRandom().SetSeed(Seed);
 			LevelRunner Runner;
 			Runner.StartRecording(Seed);
+			// The scene puts timed events off to the next frame when they take long (its budget); the runner is given the counts the scene ran, as a playback is.
+			std::vector<std::uint32_t> Counts;
+			for (const model::ReplayFrame& Frame : SceneRecording.Frames)
+			{
+				Counts.push_back(Frame.DueEvents);
+			}
+			Runner.SetDueEventCounts(std::move(Counts));
 			const ResourceManifest Manifest;
 			const bool bStarted = Runner.Start(Level, Manifest.GetTilesetName(Level.Tileset), NullViews.GetLayer(), true);
 			InContext.Expect(bStarted, "the runner starts");
