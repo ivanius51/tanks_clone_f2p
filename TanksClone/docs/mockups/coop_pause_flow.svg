@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" font-family="Bahnschrift, 'Segoe UI Semibold', 'DejaVu Sans Condensed', sans-serif">
+<defs><pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#1a1f2b" stroke-width="1"/></pattern></defs>
+<rect width="1280" height="720" fill="#0b0d13"/><rect width="1280" height="720" fill="url(#grid)"/>
+<text x="40" y="52" fill="#d8dee9" font-size="26" letter-spacing="1">CO-OP: JOIN AND LEAVE FROM THE PAUSE MENU</text>
+<text x="40" y="78" fill="#7d8aa3" font-size="15">One button, four states. It keeps its place between Resume and Options. Leaving hands the tank to the AI.</text>
+<g transform="translate(40,120)">
+<text x="0" y="-12" fill="#7d8aa3" font-size="15" letter-spacing="2">1  SOLO</text>
+<rect width="285" height="470" fill="#12141c" stroke="#566680" stroke-width="2"/>
+<rect width="285" height="6" fill="#6fcf6f"/>
+<text x="24" y="44" fill="#d8dee9" font-size="22" letter-spacing="3">PAUSED</text>
+<rect x="16" y="70" width="253" height="48" fill="#12141c" stroke="#2c3445" stroke-width="2"/>
+<text x="48" y="100" fill="#aab4c8" font-size="17" letter-spacing="1">RESUME</text>
+<rect x="16" y="132" width="253" height="58" fill="#12141c" stroke="#566680" stroke-width="2"/>
+<rect x="28" y="146" width="8" height="30" fill="#566680"/>
+<text x="48" y="162" fill="#e6ebf5" font-size="17" letter-spacing="1">ADD PLAYER 2</text>
+<rect x="16" y="204" width="253" height="48" fill="#12141c" stroke="#2c3445" stroke-width="2"/>
+<text x="48" y="234" fill="#aab4c8" font-size="17" letter-spacing="1">OPTIONS</text>
+<rect x="16" y="266" width="253" height="48" fill="#12141c" stroke="#2c3445" stroke-width="2"/>
+<text x="48" y="296" fill="#aab4c8" font-size="17" letter-spacing="1">RESTART</text>
+<rect x="16" y="328" width="253" height="48" fill="#12141c" stroke="#2c3445" stroke-width="2"/>
+<text x="48" y="358" fill="#aab4c8" font-size="17" letter-spacing="1">MENU</text>
+<text x="24" y="448" fill="#7d8aa3" font-size="14">Mode: SOLO</text>
+</g>
+<g transform="translate(355,120)">
+<text x="0" y="-12" fill="#7d8aa3" font-size="15" letter-spacing="2">2  LISTENING</text>
+<rect width="285" height="470" fill="#12141c" stroke="#566680" stroke-width="2"/>
+<rect width="285" height="6" fill="#6fcf6f"/>
+<text x="24" y="44" fill="#d8dee9" font-size="22" letter-spacing="3">PAUSED</text>
+<rect x="16" y="70" width="253" height="48" fill="#12141c" stroke="#2c3445" stroke-width="2"/>
+<text x="48" y="100" fill="#aab4c8" font-size="17" letter-spacing="1">RESUME</text>
+<rect x="16" y="132" width="253" height="88" fill="#2a2412" stroke="#e0a43a" stroke-width="3"/>
+<rect x="28" y="146" width="8" height="60" fill="#e0a43a"/>
+<text x="48" y="158" fill="#e6ebf5" font-size="17" letter-spacing="1">PRESS A BUTTON ON</text>
+<text x="48" y="180" fill="#e6ebf5" font-size="17" letter-spacing="1">PLAYER 2'S DEVICE</text>
+<text x="48" y="208" fill="#e0a43a" font-size="13">Esc / B / click cancels</text>
+
+<rect x="16" y="234" width="253" height="48" fill="#12141c" stroke="#2c3445" stroke-width="2"/>
+<text x="48" y="264" fill="#aab4c8" font-size="17" letter-spacing="1">OPTIONS</text>
+<rect x="16" y="296" width="253" height="48" fill="#12141c" stroke="#2c3445" stroke-width="2"/>
+<text x="48" y="326" fill="#aab4c8" font-size="17" letter-spacing="1">RESTART</text>
+<rect x="16" y="358" width="253" height="48" fill="#12141c" stroke="#2c3445" stroke-width="2"/>
+<text x="48" y="388" fill="#aab4c8" font-size="17" letter-spacing="1">MENU</text>
+<text x="24" y="448" fill="#7d8aa3" font-size="14">Mode: SOLO (listening)</text>
+</g>
+<g transform="translate(670,120)">
+<text x="0" y="-12" fill="#7d8aa3" font-size="15" letter-spacing="2">3  BOUND</text>
+<rect width="285" height="470" fill="#12141c" stroke="#566680" stroke-width="2"/>
+<rect width="285" height="6" fill="#e0524f"/>
+<text x="24" y="44" fill="#d8dee9" font-size="22" letter-spacing="3">PAUSED</text>
+<rect x="16" y="70" width="253" height="48" fill="#12141c" stroke="#2c3445" stroke-width="2"/>
+<text x="48" y="100" fill="#aab4c8" font-size="17" letter-spacing="1">RESUME</text>
+<rect x="16" y="132" width="253" height="58" fill="#2a1416" stroke="#e0524f" stroke-width="3"/>
+<rect x="28" y="146" width="8" height="30" fill="#e0524f"/>
+<text x="48" y="158" fill="#e6ebf5" font-size="17" letter-spacing="1">PLAYER 2: PAD 1 -</text>
+<text x="48" y="180" fill="#e6ebf5" font-size="17" letter-spacing="1">REMOVE</text>
+<rect x="16" y="204" width="253" height="48" fill="#12141c" stroke="#2c3445" stroke-width="2"/>
+<text x="48" y="234" fill="#aab4c8" font-size="17" letter-spacing="1">OPTIONS</text>
+<rect x="16" y="266" width="253" height="48" fill="#12141c" stroke="#2c3445" stroke-width="2"/>
+<text x="48" y="296" fill="#aab4c8" font-size="17" letter-spacing="1">RESTART</text>
+<rect x="16" y="328" width="253" height="48" fill="#12141c" stroke="#2c3445" stroke-width="2"/>
+<text x="48" y="358" fill="#aab4c8" font-size="17" letter-spacing="1">MENU</text>
+<text x="24" y="448" fill="#7d8aa3" font-size="14">Mode: LOCAL</text>
+</g>
+<g transform="translate(985,120)">
+<text x="0" y="-12" fill="#7d8aa3" font-size="15" letter-spacing="2">4  PAD LOST</text>
+<rect width="285" height="470" fill="#12141c" stroke="#566680" stroke-width="2"/>
+<rect width="285" height="6" fill="#e0524f"/>
+<text x="24" y="44" fill="#d8dee9" font-size="22" letter-spacing="3">PAUSED</text>
+<rect x="16" y="70" width="253" height="48" fill="#12141c" stroke="#2c3445" stroke-width="2"/>
+<text x="48" y="100" fill="#aab4c8" font-size="17" letter-spacing="1">RESUME</text>
+<rect x="16" y="132" width="253" height="88" fill="#2a2412" stroke="#e0a43a" stroke-width="3"/>
+<rect x="28" y="146" width="8" height="60" fill="#e0524f"/>
+<text x="48" y="158" fill="#e6ebf5" font-size="17" letter-spacing="1">PLAYER 2: LOST</text>
+<text x="48" y="180" fill="#e6ebf5" font-size="17" letter-spacing="1">PAD  -  REMOVE</text>
+<text x="48" y="208" fill="#e0a43a" font-size="13">paused automatically</text>
+<rect x="16" y="234" width="253" height="48" fill="#12141c" stroke="#2c3445" stroke-width="2"/>
+<text x="48" y="264" fill="#aab4c8" font-size="17" letter-spacing="1">OPTIONS</text>
+<rect x="16" y="296" width="253" height="48" fill="#12141c" stroke="#2c3445" stroke-width="2"/>
+<text x="48" y="326" fill="#aab4c8" font-size="17" letter-spacing="1">RESTART</text>
+<rect x="16" y="358" width="253" height="48" fill="#12141c" stroke="#2c3445" stroke-width="2"/>
+<text x="48" y="388" fill="#aab4c8" font-size="17" letter-spacing="1">MENU</text>
+<text x="24" y="448" fill="#7d8aa3" font-size="14">Mode: LOCAL</text>
+</g>
+<path d="M328 330 h18" stroke="#7d8aa3" stroke-width="2"/><path d="M340 324 l8 6 l-8 6" fill="none" stroke="#7d8aa3" stroke-width="2"/>
+<path d="M643 330 h18" stroke="#7d8aa3" stroke-width="2"/><path d="M655 324 l8 6 l-8 6" fill="none" stroke="#7d8aa3" stroke-width="2"/>
+<path d="M958 330 h18" stroke="#7d8aa3" stroke-width="2"/><path d="M970 324 l8 6 l-8 6" fill="none" stroke="#7d8aa3" stroke-width="2"/>
+<g transform="translate(40,640)"><rect width="560" height="52" fill="#12141c" stroke="#e0524f" stroke-width="2"/><rect x="12" y="14" width="24" height="24" fill="#e0524f"/><text x="52" y="33" fill="#e6ebf5" font-size="17" letter-spacing="1">PLAYER 2 JOINED (PAD 1)</text><text x="590" y="22" fill="#7d8aa3" font-size="14">Banner, 2 s, after joining. Leaving: "Player 2 left, AI takes over".</text><text x="590" y="42" fill="#7d8aa3" font-size="14">Cancel never comes from the joiner's own pad: main device, mouse, touch, (no timeout).</text></g>
+</svg>
