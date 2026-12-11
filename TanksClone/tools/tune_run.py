@@ -26,6 +26,10 @@ RESULT = re.compile(r"\[(PASS|FAIL)\] (Level [^\n]*)")
 OUTCOME = re.compile(r"(WON|LOST|TIMEOUT) in (\d+) s: killed (\d+)/(\d+)")
 DAMAGE = re.compile(r"player took (\d+) damage in (\d+) hits")
 SHOTS = re.compile(r"bot fired (\d+) shots, ([\d.]+) per kill")
+# The engine-free runner (TanksClone.exe --sim=N): no window, no engine, a plain loop. TUNE_RUNNER=window uses the old test mode instead.
+SIM_OUTCOME = re.compile(r"^level \d+: (won|lost|not finished) after (\d+) s of play .*kills (\d+) of (\d+)", re.M)
+SIM_DAMAGE = re.compile(r"^level \d+: player took (\d+) damage in (\d+) hits, bot fired (\d+) shots, ([\d.]+) per kill", re.M)
+SIM_NAMES = {"won": "WON", "lost": "LOST", "not finished": "TIMEOUT"}
 
 
 def sync_tables(lab):
@@ -55,6 +59,8 @@ def run_level(lab, level, bot, speed, max_time, workdir=None):
         number = int(level)  # the campaign order: 1-7 hand made, 8-23 generated (gen_01..)
         pattern = f"campaign/level_{number}.json" if number <= 7 else f"generated/gen_{number - 7:02d}.json"
     before = set(glob.glob(str(workdir / "bot_*")))
+    if level.isdigit() and bot == "smart" and os.environ.get("TUNE_RUNNER", "sim") == "sim":
+        return run_sim(lab, level, max_time, workdir, before)
     args = [str(lab.exe), "--test=campaign", f"--test-only={pattern}", "--background", "--headless-visuals", f"--test-speed={speed}", "--steps-per-frame=8", f"--max-time={max_time}"]
     args += lab.game_args
     if bot != "smart":
@@ -80,6 +86,34 @@ def run_level(lab, level, bot, speed, max_time, workdir=None):
         kept.append(str(target.relative_to(lab.cwd)))
     result["files"] = kept
     return result
+
+
+def run_sim(lab, level, max_time, workdir, before):
+    """One level in the engine-free runner. The player is mortal and has no time limit beyond --sim-seconds, like a lab's --mortal --no-time-limit."""
+    started = time.time()
+    proc = subprocess.run([str(lab.exe), f"--sim={level}", f"--sim-seconds={max_time}"], cwd=workdir, capture_output=True, text=True, timeout=max_time + 120)
+    out = proc.stdout
+    result = {"level": level, "real_seconds": round(time.time() - started, 1), "exit": proc.returncode}
+    match = SIM_OUTCOME.search(out)
+    if match:
+        result.update(outcome=SIM_NAMES[match.group(1)], game_seconds=int(match.group(2)), kills=int(match.group(3)), total=int(match.group(4)))
+    damage = SIM_DAMAGE.search(out)
+    if damage:
+        result.update(player_damage=int(damage.group(1)), player_hits=int(damage.group(2)), shots=int(damage.group(3)), shots_per_kill=float(damage.group(4)))
+    # The pipe log: everything the run printed (the game's own log lines too), kept next to the decision trace.
+    (workdir / f"bot_sim_{level}.txt").write_text(out + proc.stderr, encoding="utf-8")
+    keep_traces(lab, level, workdir, before, result)
+    return result
+
+
+def keep_traces(lab, level, workdir, before, result):
+    lab.traces.mkdir(parents=True, exist_ok=True)
+    kept = []
+    for path in sorted(set(glob.glob(str(workdir / "bot_*"))) - before):
+        target = lab.traces / f"{level}_{os.path.basename(path)}"
+        os.replace(path, target)
+        kept.append(str(target.relative_to(lab.cwd)))
+    result["files"] = kept
 
 
 def main():

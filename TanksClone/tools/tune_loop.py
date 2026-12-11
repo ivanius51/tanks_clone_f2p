@@ -53,7 +53,8 @@ def wait_gpu_idle(limit=20, quiet_seconds=3, timeout=120):
 
 
 def run_levels(levels):
-    wait_gpu_idle()
+    if os.environ.get("TUNE_RUNNER", "sim") != "sim":
+        wait_gpu_idle()  # only the window runner uses the GPU; the engine-free runner has no timing to protect
     out = subprocess.run([sys.executable, str(ROOT / "tools/tune_run.py"), "--levels", ",".join(levels), "--max-time", "400", "--lab", LAB_NAME], capture_output=True, text=True, cwd=ROOT).stdout
     data = json.loads(out)
     return {r["level"]: r for r in data["runs"]}
