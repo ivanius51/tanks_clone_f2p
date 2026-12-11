@@ -4,6 +4,7 @@
 #include <utility>
 
 #include "templates/TTimeBudget.h"
+#include "model/base/SimulationClock.h"
 
 namespace game::model
 {

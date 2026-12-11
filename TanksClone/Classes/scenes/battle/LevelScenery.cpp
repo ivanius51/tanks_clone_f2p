@@ -26,6 +26,10 @@
 #include "ui/RenderOrder.h"
 #include "ui/TileMergeView.h"
 #include "view/cocos/HeadlessVisuals.h"
+#include "model/base/ResourceId.h"
+#include "game/level/LevelLoader.h"
+#include "model/editor/LevelLegend.h"
+#include "model/tilemerge/TileMergeSettings.h"
 
 namespace game::view::cocos
 {

@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include "model/base/MathTypes.h"
 
 namespace game::model::collision
 {

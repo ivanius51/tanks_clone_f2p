@@ -15,6 +15,9 @@
 #include "model/base/Random.h"
 #include "core/ObjectCast.h"
 #include "ui/RenderOrder.h"
+#include "model/base/MathTypes.h"
+#include "model/physics/CellGrid.h"
+#include "model/render/ShadowShape.h"
 
 namespace game::view::cocos
 {

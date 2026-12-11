@@ -13,6 +13,7 @@
 #include "core/BuildInfo.h"
 #include "core/GameContext.h"
 #include "services/StringsManager.h"
+#include "viewmodel/MenuDef.h"
 
 namespace game::view::cocos
 {
@@ -85,7 +86,8 @@ namespace
 			Binding.Set(Options[static_cast<size_t>(((Current + InDirection) % Count + Count) % Count)]);
 		};
 		const auto Adjust = MakeSharedValue<const TFunction<void(int), UiCallbackInlineSize>>(OutEntry.Adjust);
-		OutEntry.Action = [Adjust]() { Adjust->Get()(1); };
+		OutEntry.Action = [Adjust]()
+		{ Adjust->Get()(1); };
 	}
 }
 
@@ -133,9 +135,11 @@ namespace
 		{
 			const auto Shared = MakeSharedValue<const MenuNumberBinding>(*Index);
 			const int Count = static_cast<int>(InItem.Options.Size());
-			OutEntry.Adjust = [Shared, Count](const int InDirection) { Shared->Get().Set(((Shared->Get().Get() + InDirection) % Count + Count) % Count); };
+			OutEntry.Adjust = [Shared, Count](const int InDirection)
+			{ Shared->Get().Set(((Shared->Get().Get() + InDirection) % Count + Count) % Count); };
 			const auto Adjust = MakeSharedValue<const TFunction<void(int), UiCallbackInlineSize>>(OutEntry.Adjust);
-			OutEntry.Action = [Adjust]() { Adjust->Get()(1); };
+			OutEntry.Action = [Adjust]()
+			{ Adjust->Get()(1); };
 		}
 		else if ((InItem.Kind == "stepper" || InItem.Kind == "slider") && Number)
 		{
@@ -143,8 +147,10 @@ namespace
 			const int Min = static_cast<int>(InItem.Min);
 			const int Max = static_cast<int>(InItem.Max);
 			const int Step = std::max(1, static_cast<int>(InItem.Step));
-			OutEntry.Adjust = [Shared, Min, Max, Step](const int InDirection) { Shared->Get().Set(std::clamp(Shared->Get().Get() + InDirection * Step, Min, Max)); };
-			OutEntry.Action = [Shared, Min, Max, Step]() { Shared->Get().Set(Shared->Get().Get() <= Min ? Max : std::max(Shared->Get().Get() - Step, Min)); };
+			OutEntry.Adjust = [Shared, Min, Max, Step](const int InDirection)
+			{ Shared->Get().Set(std::clamp(Shared->Get().Get() + InDirection * Step, Min, Max)); };
+			OutEntry.Action = [Shared, Min, Max, Step]()
+			{ Shared->Get().Set(Shared->Get().Get() <= Min ? Max : std::max(Shared->Get().Get() - Step, Min)); };
 			OutEntry.Slide = [Shared, Min, Max, Step](const float InFraction)
 			{
 				const int Steps = static_cast<int>(std::lround(InFraction * static_cast<float>(Max - Min) / static_cast<float>(Step)));

@@ -3,7 +3,11 @@
 #include "cocos2d.h"
 
 #include "model/render/DepthHeights.h"
-#include "model/render/ShadowShape.h"
+
+namespace game::model
+{
+struct ShadowShape;
+}
 
 namespace game::view::cocos
 {

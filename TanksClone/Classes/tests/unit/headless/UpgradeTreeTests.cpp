@@ -146,6 +146,9 @@
 #include "tests/Showcase.h"
 #include "model/editor/JsonNumberSheet.h"
 #include "tests/TestSelection.h"
+#include "model/base/ConfigNode.h"
+#include "model/base/ResourceId.h"
+#include "tests/framework/TestFramework.h"
 
 namespace game::tests
 {

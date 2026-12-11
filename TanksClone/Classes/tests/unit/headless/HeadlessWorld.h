@@ -5,8 +5,12 @@
 
 #include "game/headless/NullView.h"
 #include "model/base/MathTypes.h"
-#include "tests/framework/TestFramework.h"
 #include "templates/TTemplateHelper.h"
+
+namespace game::tests
+{
+class TestContext;
+}
 
 namespace game
 {

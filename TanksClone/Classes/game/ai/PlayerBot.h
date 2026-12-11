@@ -13,9 +13,13 @@
 
 #include "game/ai/AiSettings.h"
 #include "model/base/MathTypes.h"
-#include "model/base/ResourceId.h"
 #include "model/physics/GridPath.h"
 #include "templates/TContainers.h"
+
+namespace game::model
+{
+class ResourceId;
+}
 
 namespace game::model
 {

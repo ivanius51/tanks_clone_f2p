@@ -1,6 +1,8 @@
 #include "model/progression/CampaignList.h"
+#include <optional>
 
 #include <algorithm>
+#include "model/base/ConfigNode.h"
 
 namespace game::model
 {

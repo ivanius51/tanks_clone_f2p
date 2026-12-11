@@ -1,4 +1,5 @@
 #include "model/base/ResourceTable.h"
+#include "model/base/ConfigNode.h"
 
 namespace game::model
 {
@@ -7,12 +8,18 @@ const char* ResourceTable::GetSectionName(const ResourceKind InKind)
 {
 	switch (InKind)
 	{
-		case ResourceKind::Sound: return "sounds";
-		case ResourceKind::Atlas: return "atlases";
-		case ResourceKind::Font: return "fonts";
-		case ResourceKind::Config: return "configs";
-		case ResourceKind::Image: return "images";
-		case ResourceKind::Count: break;
+	case ResourceKind::Sound:
+		return "sounds";
+	case ResourceKind::Atlas:
+		return "atlases";
+	case ResourceKind::Font:
+		return "fonts";
+	case ResourceKind::Config:
+		return "configs";
+	case ResourceKind::Image:
+		return "images";
+	case ResourceKind::Count:
+		break;
 	}
 	return "";
 }

@@ -22,6 +22,9 @@
 #include "ui/LayoutWidget.h"
 #include "ui/WidgetFactory.h"
 #include "view/cocos/fx/Effects.h"
+#include "model/editor/CustomLibrary.h"
+#include "model/base/ResourceId.h"
+#include "model/editor/JsonNumberSheet.h"
 
 namespace game::view::cocos
 {

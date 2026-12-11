@@ -21,6 +21,11 @@
 #include "services/DifficultyManager.h"
 #include "services/ResourceManager.h"
 #include "ui/RenderOrder.h"
+#include "core/GameSession.h"
+#include "game/level/LevelLoader.h"
+#include "model/progression/DifficultyBook.h"
+#include "ports/IMergedWalls.h"
+#include "model/base/ResourceId.h"
 
 namespace game
 {

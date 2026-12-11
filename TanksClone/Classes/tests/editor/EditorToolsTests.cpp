@@ -3,30 +3,31 @@
 #include "model/editor/EditorHistory.h"
 #include "model/editor/EditorTools.h"
 #include "templates/TContainers.h"
+#include "tests/framework/TestFramework.h"
 
 namespace game
 {
 namespace tests
 {
 
-namespace
-{
-	using model::EditorCell;
-	using model::EditorTool;
-
-	void Apply(model::EditorToolController& InTools, model::EditorDocument& InDocument, model::EditorHistory& InHistory, const EditorCell& InCell, const char InTile)
+	namespace
 	{
-		if (auto Command = InTools.Click(InDocument, InCell, InTile))
+		using model::EditorCell;
+		using model::EditorTool;
+
+		void Apply(model::EditorToolController& InTools, model::EditorDocument& InDocument, model::EditorHistory& InHistory, const EditorCell& InCell, const char InTile)
 		{
-			InHistory.Execute(InDocument, std::move(Command));
+			if (auto Command = InTools.Click(InDocument, InCell, InTile))
+			{
+				InHistory.Execute(InDocument, std::move(Command));
+			}
 		}
 	}
-}
 
-void AddEditorToolsTests(TestSuite& InSuite)
-{
-	InSuite.Add("EditorTools: place paints, eraser and the erase item remove, nothing happens for the same tile", [](TestContext& InContext)
+	void AddEditorToolsTests(TestSuite& InSuite)
 	{
+		InSuite.Add("EditorTools: place paints, eraser and the erase item remove, nothing happens for the same tile", [](TestContext& InContext)
+			{
 		model::EditorDocument Document({ "...", "..." }, "P");
 		model::EditorHistory History;
 		model::EditorToolController Tools;
@@ -42,11 +43,10 @@ void AddEditorToolsTests(TestSuite& InSuite)
 		InContext.Expect(Document.GetTile({ 1, 1 }) == '.' && Document.GetTile({ 1, 2 }) == '.' && History.GetSize() == 4, "the eraser removes objects only");
 		InContext.Expect(Tools.RepeatsOnDrag(), "the eraser repeats on drag");
 		Apply(Tools, Document, History, { 5, 5 }, '#');
-		InContext.Expect(History.GetSize() == 4, "a click outside the map does nothing");
-	});
+		InContext.Expect(History.GetSize() == 4, "a click outside the map does nothing"); });
 
-	InSuite.Add("EditorTools: select picks an object and clears on an empty cell", [](TestContext& InContext)
-	{
+		InSuite.Add("EditorTools: select picks an object and clears on an empty cell", [](TestContext& InContext)
+			{
 		model::EditorDocument Document({ "#.", ".." }, "P");
 		model::EditorHistory History;
 		model::EditorToolController Tools;
@@ -55,11 +55,10 @@ void AddEditorToolsTests(TestSuite& InSuite)
 		InContext.Expect(Tools.HasSelection() && Tools.GetSelection() == EditorCell{ 0, 0 } && History.GetSize() == 0, "selected, no command");
 		Apply(Tools, Document, History, { 1, 1 }, 'x');
 		InContext.Expect(!Tools.HasSelection(), "an empty cell clears the selection");
-		InContext.Expect(!Tools.RepeatsOnDrag(), "select does not repeat on drag");
-	});
+		InContext.Expect(!Tools.RepeatsOnDrag(), "select does not repeat on drag"); });
 
-	InSuite.Add("EditorTools: move picks an object up, the next click puts it down as one step", [](TestContext& InContext)
-	{
+		InSuite.Add("EditorTools: move picks an object up, the next click puts it down as one step", [](TestContext& InContext)
+			{
 		model::EditorDocument Document({ "E..", "..." }, "P");
 		model::EditorHistory History;
 		model::EditorToolController Tools;
@@ -76,11 +75,10 @@ void AddEditorToolsTests(TestSuite& InSuite)
 		Tools.SetTool(EditorTool::Place);
 		InContext.Expect(!Tools.IsMovePending(), "changing the tool drops the pickup");
 		History.Undo(Document);
-		InContext.Expect(Document.GetTile({ 0, 0 }) == 'E', "undo puts it back");
-	});
+		InContext.Expect(Document.GetTile({ 0, 0 }) == 'E', "undo puts it back"); });
 
-	InSuite.Add("EditorMenu: object lines only on an object, tools show the current one, undo and redo follow the history", [](TestContext& InContext)
-	{
+		InSuite.Add("EditorMenu: object lines only on an object, tools show the current one, undo and redo follow the history", [](TestContext& InContext)
+			{
 		model::EditorMenuContext Context;
 		Context.Tool = EditorTool::Eraser;
 		TArray<model::EditorMenuItem> Items = model::BuildEditorMenu(Context);
@@ -103,9 +101,8 @@ void AddEditorToolsTests(TestSuite& InSuite)
 		InContext.Expect(Checked == 1, "one tool is checked");
 		InContext.Expect(Items[7].Action == model::EditorMenuAction::Undo && Items[7].bEnabled && Items[8].Action == model::EditorMenuAction::Redo && !Items[8].bEnabled, "undo enabled, redo disabled");
 		model::EditorTool Tool;
-		InContext.Expect(model::GetToolOfAction(model::EditorMenuAction::ToolMove, Tool) && Tool == EditorTool::Move && !model::GetToolOfAction(model::EditorMenuAction::Undo, Tool), "tool of an action");
-	});
-}
+		InContext.Expect(model::GetToolOfAction(model::EditorMenuAction::ToolMove, Tool) && Tool == EditorTool::Move && !model::GetToolOfAction(model::EditorMenuAction::Undo, Tool), "tool of an action"); });
+	}
 
 } // namespace tests
 } // namespace game

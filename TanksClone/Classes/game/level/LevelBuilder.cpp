@@ -13,6 +13,10 @@
 #include "services/LevelLegendManager.h"
 #include "services/ResourceManager.h"
 #include "game/ResourceManifest.h"
+#include "game/level/LevelLoader.h"
+#include "game/level/BattleDirector.h"
+#include "model/base/ResourceId.h"
+#include "ports/IMergedWalls.h"
 
 namespace game
 {

@@ -4,9 +4,13 @@
 #include <string_view>
 
 #include "model/base/JsonValue.h"
-#include "ports/IStorage.h"
 #include "templates/TContainers.h"
 #include "templates/TStoredString.h"
+
+namespace game::ports
+{
+class IStorage;
+}
 
 namespace game::model
 {

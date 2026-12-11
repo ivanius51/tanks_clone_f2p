@@ -15,6 +15,11 @@
 #include "game/objects/Wall.h"
 #include "model/base/ResourceTable.h"
 #include "services/ResourceManager.h"
+#include "game/level/LevelLoader.h"
+#include "model/progression/DifficultyBook.h"
+#include "ports/IMergedWalls.h"
+#include "model/base/ConfigNode.h"
+#include "tests/framework/TestFramework.h"
 
 namespace game::tests
 {

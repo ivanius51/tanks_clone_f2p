@@ -16,6 +16,12 @@
 #include "services/ResourceManager.h"
 #include "services/StringsManager.h"
 #include "services/UpgradeManager.h"
+#include "core/GameSession.h"
+#include "game/level/BattleDirector.h"
+#include "model/combat/LevelOutcome.h"
+#include "model/progression/DifficultyBook.h"
+#include "model/base/ConfigNode.h"
+#include "model/base/ResourceId.h"
 
 namespace game
 {

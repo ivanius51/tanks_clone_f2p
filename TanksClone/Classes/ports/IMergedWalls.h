@@ -1,7 +1,11 @@
 #pragma once
 
-#include "model/base/MathTypes.h"
 #include "model/tilemerge/TileMergeSettings.h"
+
+namespace game::model
+{
+struct Vec2f;
+}
 
 namespace game::ports
 {
