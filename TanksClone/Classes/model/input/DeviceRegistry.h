@@ -57,6 +57,14 @@ struct HubDevice
 	int ProductId = 0;
 };
 
+/** A device came or went, as the input port reports it to the game. The identity is empty for a disconnect. */
+struct DeviceChange
+{
+	DeviceId Id = 0;
+	bool bConnected = false;
+	std::string Identity;
+};
+
 /**
  * Gives physical devices their ids. Backends run side by side, so their numbers collide and one pad may be reported by
  * several of them: the registry groups those reports into one device id, keeps the highest-priority backend active and

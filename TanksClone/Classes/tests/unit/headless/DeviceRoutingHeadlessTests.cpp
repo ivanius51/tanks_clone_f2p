@@ -103,9 +103,9 @@ void AddDeviceRoutingHeadlessTests(TestSuite& InSuite)
 	InSuite.Add("Router: one player sends every button to slot 0", [](TestContext& InContext)
 		{
 			InputRouter Router;
-			InContext.ExpectEqual(Router.RoutePress(InputButton::FromKey(Key::W), true), 0, "wasd");
-			InContext.ExpectEqual(Router.RoutePress(InputButton::FromKey(Key::Up), true), 0, "arrows");
-			InContext.ExpectEqual(Router.RoutePress(InputButton::FromPad(PadButton::A, 2), true), 0, "pad 2"); });
+			InContext.ExpectEqual(Router.RoutePress(InputButton::FromKey(Key::W), true, true), 0, "wasd");
+			InContext.ExpectEqual(Router.RoutePress(InputButton::FromKey(Key::Up), true, true), 0, "arrows");
+			InContext.ExpectEqual(Router.RoutePress(InputButton::FromPad(PadButton::A, 2), true, true), 0, "pad 2"); });
 
 	InSuite.Add("Router: fixed devices split the keyboard in two and pads by number", [](TestContext& InContext)
 		{
@@ -120,11 +120,37 @@ void AddDeviceRoutingHeadlessTests(TestSuite& InSuite)
 		{
 			InputRouter Router;
 			Router.SetPlayerCount(3);
-			InContext.ExpectEqual(Router.RoutePress(InputButton::FromKey(Key::Up), true), 0, "arrows claim slot 0 first");
-			InContext.ExpectEqual(Router.RoutePress(InputButton::FromKey(Key::Down), true), 0, "same device, same slot");
-			InContext.ExpectEqual(Router.RoutePress(InputButton::FromKey(Key::W), true), 1, "wasd is the second device");
-			InContext.ExpectEqual(Router.RoutePress(InputButton::FromPad(PadButton::A, 1), true), 2, "pad is the third");
-			InContext.ExpectEqual(Router.RoutePress(InputButton::FromPad(PadButton::A, 2), true), -1, "no fourth slot: ignored");
-			InContext.ExpectEqual(Router.RoutePress(InputButton::FromPad(PadButton::A, 2), false), 0, "a menu takes any device as slot 0"); });
+			InContext.ExpectEqual(Router.RoutePress(InputButton::FromKey(Key::Up), true, true), 0, "arrows claim slot 0 first");
+			InContext.ExpectEqual(Router.RoutePress(InputButton::FromKey(Key::Down), true, true), 0, "same device, same slot");
+			InContext.ExpectEqual(Router.RoutePress(InputButton::FromKey(Key::W), true, true), 1, "wasd is the second device");
+			InContext.ExpectEqual(Router.RoutePress(InputButton::FromPad(PadButton::A, 1), true, true), 2, "pad is the third");
+			InContext.ExpectEqual(Router.RoutePress(InputButton::FromPad(PadButton::A, 2), true, true), -1, "no fourth slot: ignored");
+			InContext.ExpectEqual(Router.RoutePress(InputButton::FromPad(PadButton::A, 2), false, true), 0, "a menu takes any device as slot 0"); });
+
+	InSuite.Add("Router: a key no action joins with does not claim a slot", [](TestContext& InContext)
+		{
+			InputRouter Router;
+			Router.SetPlayerCount(2);
+			InContext.ExpectEqual(Router.RoutePress(InputButton::FromKey(Key::H), true, false), 0, "an unbound or non-joining key goes to slot 0");
+			InContext.ExpectEqual(Router.RoutePress(InputButton::FromKey(Key::W), true, true), 0, "the first joining press still gets slot 0");
+			InContext.ExpectEqual(Router.RoutePress(InputButton::FromKey(Key::Up), true, false), 0, "arrows pressing Esc-like keys claim nothing");
+			InContext.ExpectEqual(Router.RoutePress(InputButton::FromKey(Key::Up), true, true), 1, "so the arrows player can still join with slot 1"); });
+
+	InSuite.Add("Router: a lost pad suspends its slot and the same pad returns to it", [](TestContext& InContext)
+		{
+			InputRouter Router;
+			Router.SetPlayerCount(2);
+			const DeviceId First = FirstPadDevice;
+			Router.OnDeviceChanged({ First, true, "guid-a" });
+			const InputButton PadA = InputButton::FromPad(PadButton::A, First - FirstPadDevice + 1);
+			InContext.ExpectEqual(Router.RoutePress(InputButton::FromKey(Key::W), true, true), 0, "wasd is player 1");
+			InContext.ExpectEqual(Router.RoutePress(PadA, true, true), 1, "the pad is player 2");
+			Router.OnDeviceChanged({ First, false, std::string() });
+			const DeviceId Again = FirstPadDevice + 1;
+			Router.OnDeviceChanged({ Again, true, "guid-a" });
+			InContext.ExpectEqual(Router.RoutePress(InputButton::FromPad(PadButton::A, Again - FirstPadDevice + 1), true, true), 1, "the replugged pad (new id, same identity) gets slot 1 back");
+			Router.OnDeviceChanged({ Again, false, std::string() });
+			Router.OnDeviceChanged({ FirstPadDevice + 2, true, "guid-b" });
+			InContext.ExpectEqual(Router.RoutePress(InputButton::FromPad(PadButton::A, 3), true, true), -1, "another pad cannot take the slot that waits for the first one"); });
 }
 } // namespace game::tests

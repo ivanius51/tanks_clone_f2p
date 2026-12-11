@@ -37,6 +37,21 @@ CocosKeyboardInput::CocosKeyboardInput()
 	cocos2d::Director::getInstance()->getEventDispatcher()->addEventListenerWithFixedPriority(KeyListener, ListenerPriority);
 	// After-draw fires every frame even while the Director is paused (pause menu), unlike the scheduler.
 #ifdef TANKS_SDL_INPUT
+	Devices.SetHandlers(
+		[this](const model::DeviceId InId, const model::HubDevice& InDevice)
+		{
+			if (OnDevice)
+			{
+				OnDevice(model::DeviceChange{ InId, true, InDevice.Identity });
+			}
+		},
+		[this](const model::DeviceId InId)
+		{
+			if (OnDevice)
+			{
+				OnDevice(model::DeviceChange{ InId, false, std::string() });
+			}
+		});
 	Hub = MakeUnique<platform::sdl::SdlGamepadHub>();
 	Hub->SetHandlers(
 		[this](const ports::IGamepadHub::DeviceEvent& InEvent)
@@ -82,6 +97,11 @@ CocosKeyboardInput::~CocosKeyboardInput()
 void CocosKeyboardInput::SetButtonHandler(const ButtonHandler& InHandler)
 {
 	Handler = InHandler;
+}
+
+void CocosKeyboardInput::SetDeviceHandler(const DeviceHandler& InHandler)
+{
+	OnDevice = InHandler;
 }
 
 void CocosKeyboardInput::Send(const Code InKeyCode, const bool bInPressed) const

@@ -18,11 +18,25 @@ public:
 
 	void SetPlayerCount(std::size_t InCount);
 	std::size_t GetPlayerCount() const;
-	/** The slot of a button press, -1 when no slot is free for its device. */
-	int RoutePress(const InputButton& InButton, bool bInGameplay);
+	/** A pad came or went: a lost pad's slot waits for it, and the same pad (by identity) gets its slot back. */
+	void OnDeviceChanged(const DeviceChange& InChange);
+	/**
+	 * The slot of a button press, -1 when no slot is free for its device. Only a joining press (bInJoins: movement or
+	 * fire) claims a slot; any other button of a device without one goes to slot 0 and claims nothing.
+	 */
+	int RoutePress(const InputButton& InButton, bool bInGameplay, bool bInJoins);
 
 private:
+	std::string IdentityOf(DeviceId InDevice) const;
+
+	struct KnownDevice
+	{
+		DeviceId Id = 0;
+		std::string Identity;
+	};
+
 	PlayerSlotMap Slots;
+	TArray<KnownDevice> Known;
 	std::size_t PlayerCount = 1;
 };
 } // namespace game::model

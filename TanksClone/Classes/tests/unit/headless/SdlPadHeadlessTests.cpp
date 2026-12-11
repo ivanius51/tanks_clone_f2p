@@ -196,8 +196,8 @@ void AddSdlPadHeadlessTests(TestSuite& InSuite)
 			InContext.Expect(IdA != IdB && IdA >= model::FirstPadDevice, "two pads of one backend are two devices, never merged");
 			model::InputRouter Router;
 			Router.SetPlayerCount(2);
-			const int SlotA = Router.RoutePress(model::InputButton::FromPad(PadButton::A, IdA - model::FirstPadDevice + 1), true);
-			const int SlotB = Router.RoutePress(model::InputButton::FromPad(PadButton::A, IdB - model::FirstPadDevice + 1), true);
+			const int SlotA = Router.RoutePress(model::InputButton::FromPad(PadButton::A, IdA - model::FirstPadDevice + 1), true, true);
+			const int SlotB = Router.RoutePress(model::InputButton::FromPad(PadButton::A, IdB - model::FirstPadDevice + 1), true, true);
 			InContext.ExpectEqual(SlotA, 0, "first pad is player 1");
 			InContext.ExpectEqual(SlotB, 1, "second pad is player 2"); });
 }

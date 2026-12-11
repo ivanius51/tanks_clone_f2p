@@ -51,6 +51,8 @@ void InputManager::AttachSource()
 			LastDevice = InEvent.Button.Device;
 		}
 		OnButton(InEvent); });
+	GameContext::Get().GetInputSource().SetDeviceHandler([this](const model::DeviceChange& InChange)
+		{ Router.OnDeviceChanged(InChange); });
 }
 
 void InputManager::OnButton(const model::ButtonEvent& InEvent)
@@ -70,7 +72,12 @@ void InputManager::OnButton(const model::ButtonEvent& InEvent)
 		}
 		return;
 	}
-	const int Slot = Router.RoutePress(InEvent.Button, Stacks[0]->GetActive() == model::InputContext::Gameplay);
+	bool bJoins = false;
+	for (const model::InputAction Action : Bindings.Find(model::InputContext::Gameplay, Bound))
+	{
+		bJoins = bJoins || Action == model::InputAction::Fire || (Action >= model::InputAction::MoveUp && Action <= model::InputAction::MoveRight);
+	}
+	const int Slot = Router.RoutePress(InEvent.Button, Stacks[0]->GetActive() == model::InputContext::Gameplay, bJoins);
 	if (Slot >= 0)
 	{
 		Stacks[static_cast<std::size_t>(Slot)]->OnButton(Bound, true);
@@ -100,6 +107,7 @@ void InputManager::Init()
 InputManager::~InputManager()
 {
 	GameContext::Get().GetInputSource().SetButtonHandler(nullptr);
+	GameContext::Get().GetInputSource().SetDeviceHandler(nullptr);
 }
 
 InputManager::ListenerId InputManager::AddListener(const ActionHandler& InHandler)

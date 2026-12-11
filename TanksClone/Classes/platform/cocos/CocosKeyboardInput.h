@@ -24,6 +24,7 @@ public:
 	CocosKeyboardInput& operator=(const CocosKeyboardInput&) = delete;
 
 	void SetButtonHandler(const ButtonHandler& InHandler) override;
+	void SetDeviceHandler(const DeviceHandler& InHandler) override;
 
 	static model::Key ToKey(cocos2d::EventKeyboard::KeyCode InKeyCode);
 
@@ -31,6 +32,7 @@ private:
 	void Send(cocos2d::EventKeyboard::KeyCode InKeyCode, bool bInPressed) const;
 
 	ButtonHandler Handler;
+	DeviceHandler OnDevice;
 	win32::XInputGamepad Gamepads;
 	/** Backends of this adapter: gives each pad its game device id (the pad number of its buttons is that id counted from the first pad). */
 	TUniquePtr<ports::IGamepadHub> Hub;
