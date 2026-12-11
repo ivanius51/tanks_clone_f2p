@@ -281,13 +281,25 @@ void AddWidgetLayoutTests(TestSuite& InSuite)
 						} });
 
 
+	InSuite.Add("UiWidget: the universal keycap shows a picture when the frame exists and the text cap otherwise", [](TestContext& InContext)
+		{
+						auto* const Text = view::cocos::WidgetFactory::CreateKeycap("Q", "no_such_prompt_frame");
+						InContext.Expect(Text && Text->FindWidget("cap") && Text->FindWidget("cap")->GetText("text") == "Q", "a missing picture falls back to the key name");
+						auto* const Picture = view::cocos::WidgetFactory::CreateKeycap("ENTER", "keyboard_enter");
+						InContext.Expect(Picture && Picture->getContentSize().width > 0.0f, "a keycap with a picture is built"); });
+
 	InSuite.Add("LayoutWidget: widget files load, and the layout follows the text", [](TestContext& InContext)
 		{
 						const UiStyle& Style = GameContext::Get<UiStyle>();
 						InContext.Expect(Style.FindWidget(ids::widgets::Keycap) && Style.FindWidget(ids::widgets::Button) && Style.FindWidget(ids::widgets::Icon), "the shipped widget files are registered");
 
-						auto* const Short = view::cocos::WidgetFactory::CreateKeycap("W");
-						auto* const Long = view::cocos::WidgetFactory::CreateKeycap("Left Shift Key");
+						auto* const Short = view::cocos::WidgetFactory::Create(ids::widgets::KeycapText);
+						auto* const Long = view::cocos::WidgetFactory::Create(ids::widgets::KeycapText);
+						if (Short && Long)
+						{
+							Short->SetText("text", "W");
+							Long->SetText("text", "Left Shift Key");
+						}
 						InContext.Expect(Short && Long, "keycaps are created");
 						if (Short && Long)
 						{
@@ -527,7 +539,7 @@ void AddWidgetLayoutTests(TestSuite& InSuite)
 
 	InSuite.Add("UiWidget: reloading the widget files keeps a live widget working", [](TestContext& InContext)
 		{
-						auto* const Widget = view::cocos::WidgetFactory::Create(ids::widgets::Keycap);
+						auto* const Widget = view::cocos::WidgetFactory::Create(ids::widgets::KeycapText);
 						InContext.Expect(Widget != nullptr, "created");
 						if (!Widget)
 						{

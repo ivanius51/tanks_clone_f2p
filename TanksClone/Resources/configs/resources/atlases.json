@@ -31,7 +31,7 @@
 		"atlas.enemy_sniper": "textures/enemies/Sniper.plist",
 		"atlas.enemy_boss": "textures/enemies/Boss.plist"
 	},
-	"global_atlases": [ "atlas.common", "atlas.player", "atlas.abilities", "atlas.decor_common" ],
+	"global_atlases": [ "atlas.input_xbox", "atlas.input_playstation", "atlas.input_switch", "atlas.input_steamdeck", "atlas.input_generic", "atlas.input_keyboard", "atlas.common", "atlas.player", "atlas.abilities", "atlas.decor_common" ],
 	"default_tileset": "field",
 	"tilesets": {
 		"field": "atlas.tileset_field",

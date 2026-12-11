@@ -330,7 +330,7 @@ void AddResourceIdHeadlessTests(TestSuite& InSuite)
 	InSuite.Add("ResourceManifest: global atlases and tilesets come from the referenced file", [](TestContext& InContext)
 		{
 						const ResourceManifest Manifest;
-						InContext.Expect(Manifest.GetGlobalAtlases().Size() == 4, "four global atlases (common, player, abilities, decor)");
+						InContext.Expect(Manifest.GetGlobalAtlases().Size() == 10, "ten global atlases (six input prompt families, common, player, abilities, decor)");
 						InContext.Expect(!Manifest.GetTilesetAtlas("desert").empty(), "tilesets are read"); });
 }
 } // namespace game::tests

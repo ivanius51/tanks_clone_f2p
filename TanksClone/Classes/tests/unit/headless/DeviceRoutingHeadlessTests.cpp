@@ -3,6 +3,7 @@
 #include "tests/unit/headless/DeviceRoutingHeadlessTests.h"
 
 #include "model/input/DeviceRegistry.h"
+#include "model/input/PromptIcons.h"
 #include "model/input/InputRouter.h"
 
 namespace game::tests
@@ -218,6 +219,18 @@ void AddDeviceRoutingHeadlessTests(TestSuite& InSuite)
 			Router.StartJoin();
 			Router.RoutePress(InputButton::FromPad(PadButton::A, 2), false);
 			InContext.Expect(Router.GetMode() == PlayMode::Local, "listening from the pause menu still joins"); });
+
+	InSuite.Add("Prompt icons: buttons map to Kenney frames per pad family, unknown ones to nothing", [](TestContext& InContext)
+		{
+			InContext.Expect(GetPromptFrame(InputButton::FromKey(Key::Enter), PadFamily::Xbox) == "keyboard_enter", "enter");
+			InContext.Expect(GetPromptFrame(InputButton::FromKey(Key::W), PadFamily::Xbox) == "keyboard_w", "letter");
+			InContext.Expect(GetPromptFrame(InputButton::FromKey(Key::Up), PadFamily::Switch) == "keyboard_arrow_up", "arrow");
+			InContext.Expect(GetPromptFrame(InputButton::FromKey(Key::Other), PadFamily::Xbox).empty(), "unknown key: text fallback");
+			InContext.Expect(GetPromptFrame(InputButton::FromPad(PadButton::A, 1), PadFamily::Xbox) == "xbox_button_a", "xbox A");
+			InContext.Expect(GetPromptFrame(InputButton::FromPad(PadButton::A, 1), PadFamily::PlayStation) == "playstation_button_cross", "playstation A is a cross");
+			InContext.Expect(GetPromptFrame(InputButton::FromPad(PadButton::RightTrigger, 1), PadFamily::Switch) == "switch_button_zr", "switch trigger");
+			InContext.Expect(GetPromptFrame(InputButton::FromPad(PadButton::DPadLeft, 1), PadFamily::SteamDeck) == "steamdeck_dpad_left", "d-pad");
+			InContext.Expect(GetPromptFrame(InputButton::FromPad(PadButton::A, 1), PadFamily::Generic).empty(), "generic pad: text fallback"); });
 
 	InSuite.Add("Router: PLAYERS 2 opens the level listening; the first device that presses is the main player", [](TestContext& InContext)
 		{

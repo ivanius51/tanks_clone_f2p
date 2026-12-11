@@ -6,6 +6,7 @@
 #include "model/input/InputBindings.h"
 #include "model/input/InputContextStack.h"
 #include "model/input/InputRouter.h"
+#include "model/input/PromptIcons.h"
 #include "templates/TUniquePtr.h"
 #include "templates/TContainers.h"
 #include "templates/TFunction.h"
@@ -64,6 +65,10 @@ public:
 
 	const model::InputBindings& GetBindings() const;
 	std::string GetButtonLabel(model::InputContext InContext, model::InputAction InAction) const;
+	/** Sprite name of the prompt picture for the action's button; empty when there is none (show GetButtonLabel then). */
+	std::string GetButtonIcon(model::InputContext InContext, model::InputAction InAction) const;
+	void SetPadFamily(model::PadFamily InFamily);
+	model::PadFamily GetPadFamily() const;
 	model::InputDevice GetLastDevice() const;
 
 private:
@@ -80,5 +85,6 @@ private:
 	TMap<ListenerId, ActionHandler> Listeners;
 	ListenerId NextListenerId = 1;
 	model::InputDevice LastDevice = model::InputDevice::Keyboard;
+	model::PadFamily PadFamilyValue = model::PadFamily::Xbox;
 };
 } // namespace game

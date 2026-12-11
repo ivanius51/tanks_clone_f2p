@@ -241,6 +241,12 @@ void Hud::BuildSlots(Vehicle& InPlayer)
 	const std::string AbilityKey = Input.GetButtonLabel(model::InputContext::Gameplay, model::InputAction::Ability1);
 	const std::string SlowKey = Input.GetButtonLabel(model::InputContext::Gameplay, model::InputAction::SlowMotion);
 	const std::string SwitchKeyText = Input.GetButtonLabel(model::InputContext::Gameplay, model::InputAction::SwitchWeapon);
+	const auto IconOf = [&Input](const model::InputAction InAction)
+	{ return Input.GetButtonIcon(model::InputContext::Gameplay, InAction); };
+	const std::string FireIcon = IconOf(model::InputAction::Fire);
+	const std::string AbilityIcon = IconOf(model::InputAction::Ability1);
+	const std::string SlowIcon = IconOf(model::InputAction::SlowMotion);
+	const std::string SwitchIcon = IconOf(model::InputAction::SwitchWeapon);
 	for (size_t Index = 0; Index < std::min(InPlayer.GetAbilityCount(), static_cast<size_t>(std::max(0, Layout().MaxSlots))); ++Index)
 	{
 		const Ability* CurrentAbility = InPlayer.GetAbility(Index);
@@ -262,7 +268,7 @@ void Hud::BuildSlots(Vehicle& InPlayer)
 
 		if (Index == 0 && InPlayer.GetWeaponCount() > 1)
 		{
-			if (auto SwitchButton = CreateSwitchButton(SwitchKeyText))
+			if (auto SwitchButton = CreateSwitchButton(SwitchKeyText, SwitchIcon))
 			{
 				SwitchButton->setPosition(0, Layout().SlotSize / 2 + SwitchButton->getContentSize().height / 2);
 				CurrentRoot->addChild(SwitchButton, 5);
@@ -273,9 +279,10 @@ void Hud::BuildSlots(Vehicle& InPlayer)
 		CurrentRoot->addChild(CurrentSlot.Cooldown, 2);
 
 		// Slot 0 is the primary ability (fire), the rest are used with the ability action.
-		const std::string& HotkeyText = Index == 0 ? FireKey : InPlayer.GetAbilityButton(Index) == "slow_motion" ? SlowKey
-																												 : AbilityKey;
-		if (auto Hotkey = WidgetFactory::CreateKeycap(HotkeyText))
+		const bool bSlow = InPlayer.GetAbilityButton(Index) == "slow_motion";
+		const std::string& HotkeyText = Index == 0 ? FireKey : bSlow ? SlowKey : AbilityKey;
+		const std::string& HotkeyIcon = Index == 0 ? FireIcon : bSlow ? SlowIcon : AbilityIcon;
+		if (auto Hotkey = WidgetFactory::CreateKeycap(HotkeyText, HotkeyIcon))
 		{
 			Hotkey->setPosition(0, -Layout().SlotSize / 2 + Layout().KeyInsetY + Hotkey->getContentSize().height / 2);
 			CurrentRoot->addChild(Hotkey, 4);
@@ -289,14 +296,14 @@ void Hud::BuildSlots(Vehicle& InPlayer)
 	}
 }
 
-widgets::Button* Hud::CreateSwitchButton(const std::string& InKeyText)
+widgets::Button* Hud::CreateSwitchButton(const std::string& InKeyText, const std::string& InKeyIcon)
 {
 	LayoutWidget* const Bar = WidgetFactory::Create(ids::widgets::SwitchBar);
 	if (!Bar)
 	{
 		return nullptr;
 	}
-	Bar->FindWidget("key")->SetText("text", InKeyText);
+	WidgetFactory::SetKeycap(Bar->FindWidget("key"), InKeyText, InKeyIcon);
 	auto Result = widgets::Button::create("", Bar->getContentSize(), []()
 		{
 		auto Player = GameContext::GetPlayer();

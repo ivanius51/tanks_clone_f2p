@@ -2063,7 +2063,9 @@
 	</dict>
 	<key>metadata</key>
 	<dict>
-		<key>format</key><integer>3</integer>
+		<key>format</key><integer>2</integer>
+		<key>realTextureFileName</key><string>input_keyboard.png</string>
+		<key>size</key><string>{2176,2048}</string>
 		<key>textureFileName</key><string>input_keyboard.png</string>
 	</dict>
 </dict>

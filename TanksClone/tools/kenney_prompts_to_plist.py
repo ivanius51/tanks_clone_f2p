@@ -21,7 +21,13 @@ FAMILIES = {  # folder -> output atlas name
 }
 
 
-def write_plist(xml_path, png_name, out_plist):
+def png_size(path):
+	with open(path, "rb") as f:
+		head = f.read(24)
+	return int.from_bytes(head[16:20], "big"), int.from_bytes(head[20:24], "big")
+
+
+def write_plist(xml_path, png_name, out_plist, size):
 	root = ET.parse(xml_path).getroot()
 	lines = ['<?xml version="1.0" encoding="UTF-8"?>',
 		'<!DOCTYPE plist PUBLIC "-//Apple Computer//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">',
@@ -33,7 +39,9 @@ def write_plist(xml_path, png_name, out_plist):
 			'\t\t\t<key>offset</key><string>{0,0}</string>', '\t\t\t<key>rotated</key><false/>',
 			f'\t\t\t<key>sourceColorRect</key><string>{{{{0,0}},{{{w},{h}}}}}</string>',
 			f'\t\t\t<key>sourceSize</key><string>{{{w},{h}}}</string>', '\t\t</dict>']
-	lines += ['\t</dict>', '\t<key>metadata</key>', '\t<dict>', '\t\t<key>format</key><integer>3</integer>',
+	lines += ['\t</dict>', '\t<key>metadata</key>', '\t<dict>', '\t\t<key>format</key><integer>2</integer>',
+		f'\t\t<key>realTextureFileName</key><string>{png_name}</string>',
+		f'\t\t<key>size</key><string>{{{size[0]},{size[1]}}}</string>',
 		f'\t\t<key>textureFileName</key><string>{png_name}</string>', '\t</dict>', '</dict>', '</plist>', '']
 	with open(out_plist, "w", encoding="utf-8", newline="\n") as f:
 		f.write("\n".join(lines))
@@ -49,7 +57,7 @@ def main():
 			out = os.path.join(res, out_dir, "input")
 			os.makedirs(out, exist_ok=True)
 			shutil.copyfile(stem + ".png", os.path.join(out, f"input_{name}.png"))
-			write_plist(stem + ".xml", f"input_{name}.png", os.path.join(out, f"input_{name}.plist"))
+			write_plist(stem + ".xml", f"input_{name}.png", os.path.join(out, f"input_{name}.plist"), png_size(stem + ".png"))
 			print(out_dir, name)
 
 

@@ -241,6 +241,22 @@ std::string InputManager::GetButtonLabel(const model::InputContext InContext, co
 	return Button ? Bindings.GetLabel(*Button) : std::string();
 }
 
+std::string InputManager::GetButtonIcon(const model::InputContext InContext, const model::InputAction InAction) const
+{
+	const model::InputButton* const Button = Bindings.FindButton(InContext, InAction, LastDevice);
+	return Button ? model::GetPromptFrame(*Button, PadFamilyValue) : std::string();
+}
+
+void InputManager::SetPadFamily(const model::PadFamily InFamily)
+{
+	PadFamilyValue = InFamily;
+}
+
+model::PadFamily InputManager::GetPadFamily() const
+{
+	return PadFamilyValue;
+}
+
 model::InputDevice InputManager::GetLastDevice() const
 {
 	return LastDevice;

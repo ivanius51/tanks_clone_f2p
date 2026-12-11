@@ -935,7 +935,9 @@
 	</dict>
 	<key>metadata</key>
 	<dict>
-		<key>format</key><integer>3</integer>
+		<key>format</key><integer>2</integer>
+		<key>realTextureFileName</key><string>input_steamdeck.png</string>
+		<key>size</key><string>{1408,1408}</string>
 		<key>textureFileName</key><string>input_steamdeck.png</string>
 	</dict>
 </dict>

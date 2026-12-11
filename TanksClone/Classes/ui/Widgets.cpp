@@ -6,6 +6,7 @@
 
 #include "core/GameConstants.h"
 #include "core/GameContext.h"
+#include "ui/WidgetFactory.h"
 #include "core/ResourceIds.h"
 #include "services/AudioManager.h"
 #include "platform/DisplaySettings.h"
@@ -859,18 +860,18 @@ namespace widgets
 			const auto Show = [&](const char* const InChild, const model::InputAction InAction, const char* const InTextId)
 			{
 				LayoutWidget* const Hint = Hints->FindWidget(InChild);
-				Hint->FindWidget("key")->SetText("text", Input.GetButtonLabel(model::InputContext::Menu, InAction));
+				WidgetFactory::SetKeycap(Hint->FindWidget("key"), model::InputContext::Menu, InAction);
 				Hint->SetText("text", Strings.GetString(InTextId));
 			};
 			Show("select", model::InputAction::UiConfirm, "HINT_SELECT");
 			Show("back", model::InputAction::UiBack, "HINT_BACK");
 			Show("change", model::InputAction::UiRight, "HINT_CHANGE");
 			Show("tabs", model::InputAction::NextTab, "HINT_TABS");
-			Hints->FindWidget("tabs")->FindWidget("key")->SetText("text", Input.GetButtonLabel(model::InputContext::Menu, model::InputAction::PrevTab));
-			Hints->FindWidget("tabs")->FindWidget("key_right")->SetText("text", Input.GetButtonLabel(model::InputContext::Menu, model::InputAction::NextTab));
+			WidgetFactory::SetKeycap(Hints->FindWidget("tabs")->FindWidget("key"), model::InputContext::Menu, model::InputAction::PrevTab);
+			WidgetFactory::SetKeycap(Hints->FindWidget("tabs")->FindWidget("key_right"), model::InputContext::Menu, model::InputAction::NextTab);
 			Hints->FindWidget("tabs")->setVisible(GTabsHintOwners > 0);
-			Hints->FindWidget("change")->FindWidget("key")->SetText("text", Input.GetButtonLabel(model::InputContext::Menu, model::InputAction::UiLeft));
-			Hints->FindWidget("change")->FindWidget("key_right")->SetText("text", Input.GetButtonLabel(model::InputContext::Menu, model::InputAction::UiRight));
+			WidgetFactory::SetKeycap(Hints->FindWidget("change")->FindWidget("key"), model::InputContext::Menu, model::InputAction::UiLeft);
+			WidgetFactory::SetKeycap(Hints->FindWidget("change")->FindWidget("key_right"), model::InputContext::Menu, model::InputAction::UiRight);
 			Hints->setPosition(DesignWidth / 2, Style().HintsMargin + Hints->getContentSize().height / 2);
 			Hints->setVisible(bInForOverlay || !Overlay::IsShown());
 		};

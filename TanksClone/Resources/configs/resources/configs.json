@@ -172,6 +172,7 @@
 		"cfg.widget.button": "configs/ui/widgets/button.json",
 		"cfg.widget.icon": "configs/ui/widgets/icon.json",
 		"cfg.widget.keycap": "configs/ui/widgets/keycap.json",
+		"cfg.widget.keycap_text": "configs/ui/widgets/keycap_text.json",
 		"cfg.widget.switch_bar": "configs/ui/widgets/switch_bar.json",
 		"cfg.widget.hud_health_bar": "configs/ui/widgets/hud_health_bar.json",
 		"cfg.widget.hud_ammo_bar": "configs/ui/widgets/hud_ammo_bar.json",

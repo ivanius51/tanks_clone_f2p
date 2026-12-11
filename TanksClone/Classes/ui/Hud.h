@@ -61,7 +61,7 @@ private:
 	void BuildTopBar();
 	void BuildPlayerPanel();
 	void BuildSlots(Vehicle& InPlayer);
-	widgets::Button* CreateSwitchButton(const std::string& InKeyText);
+	widgets::Button* CreateSwitchButton(const std::string& InKeyText, const std::string& InKeyIcon);
 	void Relayout(const model::ScreenLayout& InLayout);
 	void DrawBand(cocos2d::DrawNode* InNode, float InWidth, float InHeight);
 
