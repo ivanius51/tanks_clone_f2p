@@ -67,7 +67,8 @@ void TimerManager::Tick(const float InDeltaMs, const std::chrono::microseconds I
 		}
 		return std::max(std::chrono::microseconds(0), InBudget - std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - Start));
 	};
-	Timed.RunDue(Now, InBudget);
+	// Not within the frame budget: what is due runs now. A budget (real time) would put a timer off on a slow frame and make the same recorded game play differently from one machine and one run to the next; the budget is for the sliced jobs below.
+	Timed.RunDue(Now);
 	bool bFirst = true;
 	// Index-based: a callback may add or cancel jobs.
 	for (std::size_t Index = 0; Index < Jobs.Size();)
