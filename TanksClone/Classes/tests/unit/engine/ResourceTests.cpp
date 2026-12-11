@@ -191,7 +191,7 @@ void AddResourceTests(TestSuite& InSuite)
 							ExpectFrames(InContext, { std::string(Weapon.Icon.View()) }, "weapon " + std::string(Weapon.Id.View()));
 							InContext.Expect(GameContext::Get<ConfigReader>().HasConfig(Weapon.BulletConfig.View()), "weapon " + std::string(Weapon.Id.View()) + ": its bullet config exists");
 						}
-						for (const auto& CurrentBonus : { "configs/objects/pickups/bonus_ammo.json", "configs/objects/pickups/bonus_repair.json", "configs/objects/pickups/bonus_rapid_fire.json", "configs/objects/pickups/bonus_shield.json" })
+						for (const auto& CurrentBonus : { "configs/objects/pickups/bonus_ammo.json", "configs/objects/pickups/bonus_repair.json", "configs/objects/pickups/bonus_rapid_fire.json", "configs/objects/pickups/bonus_shield.json", "configs/objects/pickups/bonus_ally.json" })
 						{
 							ExpectFrames(InContext, FramesOf(CurrentBonus), CurrentBonus);
 						}

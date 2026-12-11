@@ -20,12 +20,14 @@
 namespace game
 {
 constexpr const char* SPlayerName = "PLAYER";
+constexpr const char* SAllyName = "ALLY";
 
 constexpr const char* SResourcesConfig = "configs/resources.json";
 constexpr const char* SLoadingConfig = "configs/platform/loading.json";
 constexpr const char* SConfigsFolder = "configs/";
 
 inline const FPersistentString PlayerName(SPlayerName);
+inline const FPersistentString AllyName(SAllyName);
 inline const FPersistentString ResourcesConfig(SResourcesConfig);
 inline const FPersistentString LoadingConfig(SLoadingConfig);
 inline const FPersistentString ConfigsFolder(SConfigsFolder);

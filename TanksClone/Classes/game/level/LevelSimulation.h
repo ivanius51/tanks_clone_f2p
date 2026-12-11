@@ -65,9 +65,12 @@ public:
 	void UpdateObjects(float InDelta);
 	/** Waves and the script, by world time; the level is won when the spawner has nothing left. Returns true when this call won it. */
 	bool UpdateRules(float InWorldDelta);
+	/** Puts the ally beside the player when an ally pickup was collected since the last call, if no ally fights already. */
+	void UpdateAllyCalls();
 
 private:
 	StartInfo Info;
+	int AllyCallsSeen = 0;
 	TUniquePtr<EnemySpawner>& Spawner;
 	TUniquePtr<SceneScript>& Script;
 	model::LevelOutcome& Outcome;

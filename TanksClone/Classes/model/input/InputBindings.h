@@ -55,6 +55,8 @@ enum class InputAction
 	ToggleTileDebug,
 	ToggleLightDebug,
 	SlowMotion,
+	/** Cycles the squad display: bars under the tanks, corner chips, off. */
+	ToggleSquadHud,
 	Count
 };
 
