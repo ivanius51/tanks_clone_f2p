@@ -1394,6 +1394,9 @@
     <ClInclude Include="..\Classes\model\editor\LitClassesWriter.h">
       <Filter>Classes\model\editor</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\model\input\DeviceRegistry.h">
+      <Filter>Classes\model\input</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\model\input\InputBindings.h">
       <Filter>Classes\model\input</Filter>
     </ClInclude>
@@ -1982,6 +1985,9 @@
     <ClInclude Include="..\Classes\tests\unit\headless\DepthLookHeadlessTests.h">
       <Filter>Classes\tests\unit\headless</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\tests\unit\headless\DeviceRoutingHeadlessTests.h">
+      <Filter>Classes\tests\unit\headless</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\tests\unit\headless\EditorHeadlessTests.h">
       <Filter>Classes\tests\unit\headless</Filter>
     </ClInclude>
@@ -2518,6 +2524,9 @@
     <ClCompile Include="..\Classes\model\editor\LevelLegend.cpp">
       <Filter>Classes\model\editor</Filter>
     </ClCompile>
+    <ClCompile Include="..\Classes\model\input\DeviceRegistry.cpp">
+      <Filter>Classes\model\input</Filter>
+    </ClCompile>
     <ClCompile Include="..\Classes\model\input\InputBindings.cpp">
       <Filter>Classes\model\input</Filter>
     </ClCompile>
@@ -2957,6 +2966,9 @@
       <Filter>Classes\tests\unit\headless</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\tests\unit\headless\DepthLookHeadlessTests.cpp">
+      <Filter>Classes\tests\unit\headless</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\tests\unit\headless\DeviceRoutingHeadlessTests.cpp">
       <Filter>Classes\tests\unit\headless</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\tests\unit\headless\EditorHeadlessTests.cpp">

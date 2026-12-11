@@ -622,10 +622,10 @@
     <ClInclude Include="..\Classes\model\editor\LightFeatures.h" />
     <ClInclude Include="..\Classes\model\editor\LightFeatureTable.h" />
     <ClInclude Include="..\Classes\model\editor\LitClassesWriter.h" />
+    <ClInclude Include="..\Classes\model\input\DeviceRegistry.h" />
     <ClInclude Include="..\Classes\model\input\InputBindings.h" />
     <ClInclude Include="..\Classes\model\input\InputContextStack.h" />
     <ClInclude Include="..\Classes\model\input\InputTypes.h" />
-    <ClInclude Include="..\Classes\model\player\PlayerSlots.h" />
     <ClInclude Include="..\Classes\model\physics\CellGrid.h" />
     <ClInclude Include="..\Classes\model\physics\Collision.h" />
     <ClInclude Include="..\Classes\model\physics\CornerSlide.h" />
@@ -638,6 +638,7 @@
     <ClInclude Include="..\Classes\model\physics\PhysicsObject.h" />
     <ClInclude Include="..\Classes\model\physics\PhysicsTypes.h" />
     <ClInclude Include="..\Classes\model\physics\PhysicsWorld.h" />
+    <ClInclude Include="..\Classes\model\player\PlayerSlots.h" />
     <ClInclude Include="..\Classes\model\progression\AchievementBook.h" />
     <ClInclude Include="..\Classes\model\progression\CampaignList.h" />
     <ClInclude Include="..\Classes\model\progression\DifficultyBook.h" />
@@ -656,7 +657,6 @@
     <ClInclude Include="..\Classes\model\render\Gradient.h" />
     <ClInclude Include="..\Classes\model\render\GraphicsQuality.h" />
     <ClInclude Include="..\Classes\model\render\HullMotion.h" />
-    <ClInclude Include="..\Classes\model\render\TankColors.h" />
     <ClInclude Include="..\Classes\model\render\MapCamera.h" />
     <ClInclude Include="..\Classes\model\render\MapViewport.h" />
     <ClInclude Include="..\Classes\model\render\MusicDirector.h" />
@@ -671,6 +671,7 @@
     <ClInclude Include="..\Classes\model\render\ShadowCast.h" />
     <ClInclude Include="..\Classes\model\render\ShadowShape.h" />
     <ClInclude Include="..\Classes\model\render\Shockwaves.h" />
+    <ClInclude Include="..\Classes\model\render\TankColors.h" />
     <ClInclude Include="..\Classes\model\render\TextSize.h" />
     <ClInclude Include="..\Classes\model\render\ViewCamera.h" />
     <ClInclude Include="..\Classes\model\render\VisibilityMap.h" />
@@ -818,6 +819,7 @@
     <ClInclude Include="..\Classes\tests\unit\headless\ContainerTests.h" />
     <ClInclude Include="..\Classes\tests\unit\headless\DataHeadlessTests.h" />
     <ClInclude Include="..\Classes\tests\unit\headless\DepthLookHeadlessTests.h" />
+    <ClInclude Include="..\Classes\tests\unit\headless\DeviceRoutingHeadlessTests.h" />
     <ClInclude Include="..\Classes\tests\unit\headless\EditorHeadlessTests.h" />
     <ClInclude Include="..\Classes\tests\unit\headless\ForestPlacementTests.h" />
     <ClInclude Include="..\Classes\tests\unit\headless\GameContextTests.h" />
@@ -974,6 +976,7 @@
     <ClCompile Include="..\Classes\model\editor\LevelJsonWriter.cpp" />
     <ClCompile Include="..\Classes\model\editor\LevelLayers.cpp" />
     <ClCompile Include="..\Classes\model\editor\LevelLegend.cpp" />
+    <ClCompile Include="..\Classes\model\input\DeviceRegistry.cpp" />
     <ClCompile Include="..\Classes\model\input\InputBindings.cpp" />
     <ClCompile Include="..\Classes\model\input\InputContextStack.cpp" />
     <ClCompile Include="..\Classes\model\input\InputTypes.cpp" />
@@ -1074,6 +1077,7 @@
     <ClCompile Include="..\Classes\tests\unit\headless\ContainerTests.cpp" />
     <ClCompile Include="..\Classes\tests\unit\headless\DataHeadlessTests.cpp" />
     <ClCompile Include="..\Classes\tests\unit\headless\DepthLookHeadlessTests.cpp" />
+    <ClCompile Include="..\Classes\tests\unit\headless\DeviceRoutingHeadlessTests.cpp" />
     <ClCompile Include="..\Classes\tests\unit\headless\EditorHeadlessTests.cpp" />
     <ClCompile Include="..\Classes\tests\unit\headless\ForestPlacementTests.cpp" />
     <ClCompile Include="..\Classes\tests\unit\headless\GameContextTests.cpp" />

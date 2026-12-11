@@ -1,0 +1,128 @@
+#pragma once
+
+#include <string>
+
+#include "model/player/PlayerSlots.h"
+#include "templates/TContainers.h"
+#include "templates/TFunction.h"
+
+namespace game::model
+{
+/** Session-unique id of a physical input device as the game sees it, never reused until restart. 0 = none. */
+using DeviceId = int;
+
+/** The two keyboard halves are fixed virtual devices: one physical keyboard, two key sets. */
+constexpr DeviceId KeyboardWasdDevice = 1;
+constexpr DeviceId KeyboardArrowsDevice = 2;
+constexpr DeviceId FirstPadDevice = 3;
+
+/** Who reports a device. The order is the priority: a later backend wins when two see the same pad. */
+enum class InputBackend
+{
+	Xinput,
+	Cocos,
+	Sdl,
+	GameInput,
+	Steam,
+	Keyboard
+};
+
+enum class DeviceKind
+{
+	KeyboardWasd,
+	KeyboardArrows,
+	Gamepad
+};
+
+/** What a backend knows: its own number for the device (SDL instance id, XInput slot, ...). Two backends may reuse a number. */
+struct DeviceKey
+{
+	InputBackend Backend = InputBackend::Sdl;
+	long long Native = 0;
+
+	bool operator==(const DeviceKey& InOther) const { return Backend == InOther.Backend && Native == InOther.Native; }
+};
+
+/** A device as one backend reports it, before the game gives it an id. */
+struct HubDevice
+{
+	DeviceKey Key;
+	DeviceKind Kind = DeviceKind::Gamepad;
+	std::string Name;
+	/** A stable hint across plugs and backends (SDL GUID + serial, Steam id); empty when the backend has none. */
+	std::string Identity;
+	/** An emulated pad (Steam Input, a driver layer) that mirrors a real one. */
+	bool bVirtual = false;
+	int VendorId = 0;
+	int ProductId = 0;
+};
+
+/**
+ * Gives physical devices their ids. Backends run side by side, so their numbers collide and one pad may be reported by
+ * several of them: the registry groups those reports into one device id, keeps the highest-priority backend active and
+ * parks the others, which take over (same id, no disconnect) when the active one goes away.
+ */
+class DeviceRegistry
+{
+public:
+	using ConnectedHandler = TFunction<void(DeviceId, const HubDevice&)>;
+	using DisconnectedHandler = TFunction<void(DeviceId)>;
+
+	void SetHandlers(const ConnectedHandler& InConnected, const DisconnectedHandler& InDisconnected);
+
+	/** The id of the physical device behind this report (new, or the one a duplicate already has). */
+	DeviceId Connect(const HubDevice& InDevice);
+	void Disconnect(const DeviceKey& InKey);
+
+	/** The id of an active report; 0 for an unknown or parked one (its events are ignored). */
+	DeviceId Resolve(const DeviceKey& InKey) const;
+	std::size_t GetDeviceCount() const;
+
+private:
+	struct Device
+	{
+		DeviceId Id = 0;
+		TArray<HubDevice> Reports;
+		std::size_t Active = 0;
+	};
+
+	static bool IsSamePad(const HubDevice& InA, const HubDevice& InB);
+	static std::size_t BestReport(const Device& InDevice);
+
+	TArray<Device> Devices;
+	DeviceId NextId = FirstPadDevice;
+	ConnectedHandler OnConnected;
+	DisconnectedHandler OnDisconnected;
+};
+
+/**
+ * Which player slot each device drives. A device claims the first free slot (or the one it held before: a pad that
+ * returns by identity gets its slot back). A disconnect only suspends the slot, so the tank can wait for its pad.
+ */
+class PlayerSlotMap
+{
+public:
+	/** The slot of the device, claiming one when it has none; -1 when all slots are taken. */
+	int Claim(DeviceId InDevice, const std::string& InIdentity);
+	int SlotOf(DeviceId InDevice) const;
+	DeviceId DeviceOf(std::size_t InSlot) const;
+	bool IsSuspended(std::size_t InSlot) const;
+	/** The pad went away: its slot waits for it. */
+	void Suspend(DeviceId InDevice);
+	/** Gives the slot up for good. */
+	void Release(DeviceId InDevice);
+	void SetMaxSlots(std::size_t InCount);
+
+private:
+	struct Slot
+	{
+		DeviceId Device = 0;
+		std::string Identity;
+		bool bTaken = false;
+		bool bSuspended = false;
+	};
+
+	Slot Slots[MaxPlayerSlots];
+	std::size_t MaxSlots = MaxPlayerSlots;
+};
+} // namespace game::model
