@@ -476,7 +476,7 @@ void DecorLayer::BuildLive(const LiveShadow& InShadow) const
 		// the object sits a little in the ground, like in a shallow pit: a dark crescent around the foot on the sun side, open toward the shadow
 		const float Opaque = Shape.Width * Width;
 		const cocos2d::Vec2 At((Shape.X - 0.5f) * Width, Shape.Foot * Height + Opaque * 0.05f);
-		const float Size = Shape.Kind == model::DecorShadowKind::Stone ? 1.15f : 1.4f; // a stone's rim hugs its own edge
+		const float Size = Shape.Kind == model::DecorShadowKind::Stone ? 1.15f : 1.15f; // a stone's rim hugs its own edge
 		if (cocos2d::Sprite* const Rim = cocos2d::Sprite::createWithTexture(GetPitRim()))
 		{
 			cocos2d::Node* const Flat = cocos2d::Node::create();
