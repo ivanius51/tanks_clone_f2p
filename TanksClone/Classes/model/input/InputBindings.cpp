@@ -24,11 +24,16 @@ std::string GetContextName(const InputContext InContext)
 {
 	switch (InContext)
 	{
-		case InputContext::Menu: return "menu";
-		case InputContext::Gameplay: return "gameplay";
-		case InputContext::Editor: return "editor";
-		case InputContext::Debug: return "debug";
-		default: return "";
+	case InputContext::Menu:
+		return "menu";
+	case InputContext::Gameplay:
+		return "gameplay";
+	case InputContext::Editor:
+		return "editor";
+	case InputContext::Debug:
+		return "debug";
+	default:
+		return "";
 	}
 }
 
@@ -52,29 +57,54 @@ std::string GetActionName(const InputAction InAction)
 	}
 	switch (InAction)
 	{
-		case InputAction::UiUp: return "ui_up";
-		case InputAction::UiDown: return "ui_down";
-		case InputAction::UiConfirm: return "ui_confirm";
-		case InputAction::UiBack: return "ui_back";
-		case InputAction::UiLeft: return "ui_left";
-		case InputAction::UiRight: return "ui_right";
-		case InputAction::MoveUp: return "move_up";
-		case InputAction::MoveDown: return "move_down";
-		case InputAction::MoveLeft: return "move_left";
-		case InputAction::MoveRight: return "move_right";
-		case InputAction::Fire: return "fire";
-		case InputAction::Ability1: return "ability_1";
-		case InputAction::SwitchWeapon: return "switch_weapon";
-		case InputAction::Pause: return "pause";
-		case InputAction::NextTab: return "next_tab";
-		case InputAction::PrevTab: return "prev_tab";
-		case InputAction::Back: return "back";
-		case InputAction::ToggleStats: return "toggle_stats";
-		case InputAction::ToggleAiDebug: return "toggle_ai_debug";
-		case InputAction::ToggleTileDebug: return "toggle_tile_debug";
-		case InputAction::ToggleLightDebug: return "toggle_light_debug";
-		case InputAction::SlowMotion: return "slow_motion";
-		default: return "";
+	case InputAction::UiUp:
+		return "ui_up";
+	case InputAction::UiDown:
+		return "ui_down";
+	case InputAction::UiConfirm:
+		return "ui_confirm";
+	case InputAction::UiBack:
+		return "ui_back";
+	case InputAction::UiLeft:
+		return "ui_left";
+	case InputAction::UiRight:
+		return "ui_right";
+	case InputAction::MoveUp:
+		return "move_up";
+	case InputAction::MoveDown:
+		return "move_down";
+	case InputAction::MoveLeft:
+		return "move_left";
+	case InputAction::MoveRight:
+		return "move_right";
+	case InputAction::Fire:
+		return "fire";
+	case InputAction::Ability1:
+		return "ability_1";
+	case InputAction::SwitchWeapon:
+		return "switch_weapon";
+	case InputAction::Pause:
+		return "pause";
+	case InputAction::NextTab:
+		return "next_tab";
+	case InputAction::PrevTab:
+		return "prev_tab";
+	case InputAction::Back:
+		return "back";
+	case InputAction::ToggleStats:
+		return "toggle_stats";
+	case InputAction::ToggleAiDebug:
+		return "toggle_ai_debug";
+	case InputAction::ToggleTileDebug:
+		return "toggle_tile_debug";
+	case InputAction::ToggleLightDebug:
+		return "toggle_light_debug";
+	case InputAction::SlowMotion:
+		return "slow_motion";
+	case InputAction::ToggleSquadHud:
+		return "toggle_squad_hud";
+	default:
+		return "";
 	}
 }
 
@@ -138,7 +168,8 @@ InputBindings InputBindings::FromConfig(const IConfigNode& InNode, const bool bI
 const InputButton* InputBindings::FindButton(const InputContext InContext, const InputAction InAction, const InputDevice InDevice) const
 {
 	const TArray<InputButton>& Buttons = GetButtons(InContext, InAction);
-	const auto Found = std::find_if(Buttons.begin(), Buttons.end(), [InDevice](const InputButton& InButton) { return InButton.Device == InDevice; });
+	const auto Found = std::find_if(Buttons.begin(), Buttons.end(), [InDevice](const InputButton& InButton)
+		{ return InButton.Device == InDevice; });
 	if (Found != Buttons.end())
 	{
 		return &*Found;
@@ -230,7 +261,7 @@ const TArray<InputButton>& InputBindings::GetButtons(const InputContext InContex
 {
 	static const TArray<InputButton> None;
 	return InContext == InputContext::Count || InAction == InputAction::Count ? None
-		: ButtonsOfActions[IndexOf(InContext)][static_cast<std::size_t>(InAction)];
+																			  : ButtonsOfActions[IndexOf(InContext)][static_cast<std::size_t>(InAction)];
 }
 
 bool InputBindings::HasContext(const InputContext InContext) const
