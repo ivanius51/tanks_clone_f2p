@@ -329,6 +329,16 @@ const model::HullMotionSettings& VehicleView::LoadMotion()
 	return Loaded;
 }
 
+const model::TankColorSettings& VehicleView::LoadColors()
+{
+	static const model::TankColorSettings Loaded = []()
+	{
+		const model::IConfigNode* const Slots = config_refs::GetConfig(ids::configs::TankLook).FindChild("slots");
+		return Slots ? model::TankColorSettings::FromNode(*Slots) : model::TankColorSettings{};
+	}();
+	return Loaded;
+}
+
 void VehicleView::Kick(const model::Vec2f& InShotDirection)
 {
 	Motion.Kick(InShotDirection);
@@ -372,7 +382,7 @@ cocos2d::Vec2 VehicleView::TiltMuzzle(cocos2d::Sprite& InHull, const cocos2d::Ve
 	return Depth.IsTiltEnabled() ? GetTilt().ScreenMuzzle(InHull, InMuzzle, Depth.GetSettings(), TileSize) : InMuzzle;
 }
 
-void VehicleView::UpdateLight(cocos2d::Sprite& InHull) const
+void VehicleView::UpdateLight(cocos2d::Sprite& InHull, const int InColorSlot) const
 {
 	// Only vehicles with a turret layer are lit and tilted.
 	if (!InHull.getChildByName(TurretLayerName))
@@ -380,10 +390,11 @@ void VehicleView::UpdateLight(cocos2d::Sprite& InHull) const
 		return;
 	}
 	SpriteLight& Light = GameContext::Get<SpriteLight>();
-	Light.Apply(InHull, InHull.getRotation());
+	const model::TankSlotColors& Colors = LoadColors().GetSlot(InColorSlot);
+	Light.Apply(InHull, InHull.getRotation(), model::LitClass::Tank, Colors.bHull ? &Colors.Hull : nullptr);
 	if (auto* const Turret = static_cast<cocos2d::Sprite*>(InHull.getChildByName(TurretLayerName)))
 	{
-		Light.Apply(*Turret, InHull.getRotation() + Turret->getRotation());
+		Light.Apply(*Turret, InHull.getRotation() + Turret->getRotation(), model::LitClass::Tank, Colors.bTurret ? &Colors.Turret : nullptr);
 	}
 }
 } // namespace game::view::cocos

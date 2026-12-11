@@ -1490,6 +1490,9 @@
     <ClInclude Include="..\Classes\model\render\HullMotion.h">
       <Filter>Classes\model\render</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\model\render\TankColors.h">
+      <Filter>Classes\model\render</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\model\render\MapCamera.h">
       <Filter>Classes\model\render</Filter>
     </ClInclude>

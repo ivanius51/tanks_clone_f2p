@@ -655,6 +655,7 @@
     <ClInclude Include="..\Classes\model\render\Gradient.h" />
     <ClInclude Include="..\Classes\model\render\GraphicsQuality.h" />
     <ClInclude Include="..\Classes\model\render\HullMotion.h" />
+    <ClInclude Include="..\Classes\model\render\TankColors.h" />
     <ClInclude Include="..\Classes\model\render\MapCamera.h" />
     <ClInclude Include="..\Classes\model\render\MapViewport.h" />
     <ClInclude Include="..\Classes\model\render\MusicDirector.h" />

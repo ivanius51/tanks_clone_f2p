@@ -7,6 +7,12 @@
 			30
 		]
 	},
+	"slots": [
+		{},
+		{"turret": [205, 55, 48], "hull": [160, 142, 100]},
+		{"turret": [62, 112, 205], "hull": [118, 124, 128]},
+		{"turret": [228, 190, 52], "hull": [112, 88, 62]}
+	],
 	"motion": {
 		"recoil_tiles": 0.09,
 		"recoil_return_seconds": 0.09,

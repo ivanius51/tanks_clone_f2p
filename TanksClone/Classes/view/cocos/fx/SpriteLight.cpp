@@ -61,10 +61,17 @@ uniform sampler2D u_normals;
 uniform vec3 u_light;
 uniform vec3 u_normalMode;
 uniform float u_flashOn;
+uniform vec4 u_recolor;
 const vec3 Luma = vec3(0.299, 0.587, 0.114);
 void main()
 {
 	vec4 Texel = texture2D(CC_Texture0, v_texCoord);
+	if (u_recolor.w > 0.5)
+	{
+		float Mask = smoothstep(0.03, 0.14, Texel.g - max(Texel.r, Texel.b));
+		vec3 Painted = clamp(u_recolor.rgb * (dot(Texel.rgb, Luma) / 0.42), 0.0, 1.0);
+		Texel.rgb = mix(Texel.rgb, Painted, Mask);
+	}
 	vec4 Toward = texture2D(CC_Texture0, v_texCoord + u_lightStep);
 	vec4 Away = texture2D(CC_Texture0, v_texCoord - u_lightStep);
 	float Rim = clamp(Texel.a - Toward.a, 0.0, 1.0);
@@ -152,9 +159,15 @@ void main()
 		return cocos2d::FileUtils::getInstance()->isFileExist(Path) ? Cache->addImage(Path) : nullptr;
 	}
 
-	std::uint64_t MakeKey(const cocos2d::Texture2D& InTexture, const int InBucket, const model::LitClass InClass)
+	std::uint64_t MakeKey(const cocos2d::Texture2D& InTexture, const int InBucket, const model::LitClass InClass, const model::Color* const InRecolor)
 	{
-		return (static_cast<std::uint64_t>(InTexture.getName()) << 8) | (static_cast<std::uint64_t>(InClass) << 5) | static_cast<std::uint64_t>(InBucket);
+		std::uint64_t Key = (static_cast<std::uint64_t>(InTexture.getName()) << 8) | (static_cast<std::uint64_t>(InClass) << 5) | static_cast<std::uint64_t>(InBucket);
+		if (InRecolor)
+		{
+			// Bit 4 is free in the low byte; the colour sits above the 32 bits of the texture name.
+			Key |= (1u << 4) | (static_cast<std::uint64_t>(InRecolor->R) << 40) | (static_cast<std::uint64_t>(InRecolor->G) << 48) | (static_cast<std::uint64_t>(InRecolor->B) << 56);
+		}
+		return Key;
 	}
 }
 
@@ -183,7 +196,7 @@ int SpriteLight::GetDirectionBucket(const float InRotationDeg)
 	return Bucket < 0 ? Bucket + DirectionBuckets : Bucket;
 }
 
-void SpriteLight::Apply(cocos2d::Sprite& InSprite, const float InWorldRotationDeg, const model::LitClass InClass)
+void SpriteLight::Apply(cocos2d::Sprite& InSprite, const float InWorldRotationDeg, const model::LitClass InClass, const model::Color* const InRecolor)
 {
 	cocos2d::Texture2D* const Texture = InSprite.getTexture();
 	if (!Texture || !IsEnabled())
@@ -193,7 +206,7 @@ void SpriteLight::Apply(cocos2d::Sprite& InSprite, const float InWorldRotationDe
 	}
 	RefreshIfChanged();
 	UpdateFlashes();
-	if (cocos2d::GLProgramState* const State = FindOrMake(*Texture, GetDirectionBucket(InWorldRotationDeg), InClass))
+	if (cocos2d::GLProgramState* const State = FindOrMake(*Texture, GetDirectionBucket(InWorldRotationDeg), InClass, InRecolor))
 	{
 		InSprite.setGLProgramState(State);
 	}
@@ -273,9 +286,9 @@ void SpriteLight::Clear(cocos2d::Sprite& InSprite)
 	InSprite.setGLProgramState(cocos2d::GLProgramState::getOrCreateWithGLProgramName(cocos2d::GLProgram::SHADER_NAME_POSITION_TEXTURE_COLOR_NO_MVP, InSprite.getTexture()));
 }
 
-cocos2d::GLProgramState* SpriteLight::FindOrMake(cocos2d::Texture2D& InTexture, const int InBucket, const model::LitClass InClass)
+cocos2d::GLProgramState* SpriteLight::FindOrMake(cocos2d::Texture2D& InTexture, const int InBucket, const model::LitClass InClass, const model::Color* const InRecolor)
 {
-	const std::uint64_t Key = MakeKey(InTexture, InBucket, InClass);
+	const std::uint64_t Key = MakeKey(InTexture, InBucket, InClass, InRecolor);
 	if (FLitState* const Found = States.Find(Key); Found && Found->Texture == &InTexture)
 	{
 		return Found->State;
@@ -298,6 +311,10 @@ cocos2d::GLProgramState* SpriteLight::FindOrMake(cocos2d::Texture2D& InTexture, 
 	Lit.State = cocos2d::GLProgramState::create(Program);
 	Lit.Bucket = InBucket;
 	Lit.Class = InClass;
+	if (InRecolor)
+	{
+		Lit.Recolor = cocos2d::Vec4(InRecolor->R / 255.0f, InRecolor->G / 255.0f, InRecolor->B / 255.0f, 1.0f);
+	}
 	InTexture.retain();
 	Lit.State->retain();
 	Lit.NormalTexture = LoadNormalTexture(InTexture);
@@ -332,6 +349,7 @@ void SpriteLight::SetUniforms(const FLitState& InLit) const
 	InLit.State->setUniformVec4("u_highlight", cocos2d::Vec4(Highlight.x, Highlight.y, Highlight.z, Features.Highlight(Light.GetHighlightStrength())));
 	InLit.State->setUniformVec2("u_edge", cocos2d::Vec2(Features.DarkEdge(Light.GetEdgeDark()), Features.Bump(Light.GetBumpStrength())));
 	InLit.State->setUniformFloat("u_flashOn", Features.bFlashes ? 1.0f : 0.0f);
+	InLit.State->setUniformVec4("u_recolor", InLit.Recolor);
 	const float Elevation = Light.GetElevationDeg() * DegToRad;
 	InLit.State->setUniformVec3("u_light", cocos2d::Vec3(Direction.X * std::cos(Elevation), Direction.Y * std::cos(Elevation), std::sin(Elevation)));
 	const bool bUseNormals = InLit.NormalTexture && (Features.bNormalMap || (InLit.Class == model::LitClass::Floor && Features.bBump && Features.bTileNormals));
