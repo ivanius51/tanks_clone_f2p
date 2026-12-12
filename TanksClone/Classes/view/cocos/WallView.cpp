@@ -25,7 +25,7 @@ WallLook ReadWallLook(const model::JsonValue::Object& InData)
 {
 	WallLook Look;
 	Look.DebrisSeconds = DataConverter::GetFloat(InData, "debris_seconds", Look.DebrisSeconds);
-	Look.bSideFace = DataConverter::GetBool(InData, "side_face", false) && GetActiveArtStyle().WallView != model::WallViewMode::TopDown;
+	Look.bSideFace = DataConverter::GetBool(InData, "side_face", false) && GetActiveArtStyle().WallView != model::EWallViewMode::TopDown;
 	Look.EdgeBleedOpacity = DataConverter::GetFloat(InData, "edge_bleed_opacity", Look.EdgeBleedOpacity);
 	Look.DebrisDistance = DataConverter::GetFloat(InData, "debris_distance_tiles", 0.4f) * TileSize;
 	Look.DebrisLingerSeconds = DataConverter::GetFloat(InData, "debris_linger_seconds", 0.35f);
@@ -41,7 +41,7 @@ WallLook ReadWallLook(const model::JsonValue::Object& InData)
 	Look.RoofTexture = DataConverter::GetString(InData, "roof_texture", "");
 	Look.InteriorTexture = DataConverter::GetString(InData, "interior_texture", "");
 	Look.BuildingHeight = DataConverter::GetFloat(InData, "building_height", Look.BuildingHeight);
-	if (GetActiveArtStyle().WallView != model::WallViewMode::TopDown)
+	if (GetActiveArtStyle().WallView != model::EWallViewMode::TopDown)
 	{
 		Look.FrontTexture = DataConverter::GetString(InData, "front_texture", "");
 	}
@@ -456,7 +456,7 @@ void WallView::LeaveRubble(cocos2d::Sprite& InCell)
 	InCell.setColor(cocos2d::Color3B(110, 100, 92));
 	InCell.setRotation(model::VisualRandom().Float(-25.0f, 25.0f));
 	InCell.setScale(InCell.getScale() * model::VisualRandom().Float(0.7f, 1.0f));
-	GroundShadow::Attach(InCell, model::DepthCaster::Wreck);
+	GroundShadow::Attach(InCell, model::EDepthCaster::Wreck);
 }
 
 } // namespace game::view::cocos

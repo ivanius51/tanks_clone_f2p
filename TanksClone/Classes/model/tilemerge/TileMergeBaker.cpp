@@ -10,35 +10,35 @@ namespace game::model
 {
 namespace
 {
-constexpr float TextureUnits = 64.0f;
-constexpr float EdgeBand = 0.35f;
-constexpr float SoftEdge = 0.03f;
-constexpr float JitterRange = 0.9f;
-constexpr int FaceSearchSteps = 5;
-constexpr float LipEnd = 0.06f;
-constexpr float LipShade = 1.2f;
-constexpr float FaceTopShade = 0.7f;
-constexpr float FaceBottomShade = 0.48f;
-constexpr float FaceFootStart = 0.9f;
-constexpr float FaceFootShade = 0.26f;
-constexpr float WallTopShade = 1.1f;
-constexpr int ShadowTaps = 20;
-constexpr float EdgeLightPixels = 2.0f;
-constexpr float JitterFrequency = 3.1f;
-constexpr float RimShade = 0.18f;
-constexpr float RimDepth = 0.1f;
-constexpr float LogWidth = 16.0f;
-constexpr float CourseHeight = 16.0f;
+	constexpr float TextureUnits = 64.0f;
+	constexpr float EdgeBand = 0.35f;
+	constexpr float SoftEdge = 0.03f;
+	constexpr float JitterRange = 0.9f;
+	constexpr int FaceSearchSteps = 5;
+	constexpr float LipEnd = 0.06f;
+	constexpr float LipShade = 1.2f;
+	constexpr float FaceTopShade = 0.7f;
+	constexpr float FaceBottomShade = 0.48f;
+	constexpr float FaceFootStart = 0.9f;
+	constexpr float FaceFootShade = 0.26f;
+	constexpr float WallTopShade = 1.1f;
+	constexpr int ShadowTaps = 20;
+	constexpr float EdgeLightPixels = 2.0f;
+	constexpr float JitterFrequency = 3.1f;
+	constexpr float RimShade = 0.18f;
+	constexpr float RimDepth = 0.1f;
+	constexpr float LogWidth = 16.0f;
+	constexpr float CourseHeight = 16.0f;
 
-float Clamp01(const float InValue)
-{
-	return std::clamp(InValue, 0.0f, 1.0f);
-}
+	float Clamp01(const float InValue)
+	{
+		return std::clamp(InValue, 0.0f, 1.0f);
+	}
 
-int FloorToInt(const float InValue)
-{
-	return static_cast<int>(std::floor(InValue));
-}
+	int FloorToInt(const float InValue)
+	{
+		return static_cast<int>(std::floor(InValue));
+	}
 }
 
 TileMergeBaker::TileMergeBaker(const TileMergeSettings& InSettings, const std::uint32_t InSeed, const int InSubdivision)
@@ -117,7 +117,7 @@ void TileMergeBaker::BakeWith(const TSampler& InField, const MergeChunk& InChunk
 			if (!IsFloorMaterial(Sample.Material))
 			{
 				const float Position = FacePosition(InField, MapX, MapY);
-				const bool bLogs = Sample.Material == MergeMaterial::Wood;
+				const bool bLogs = Sample.Material == EMergeMaterial::Wood;
 				if (Position >= LipEnd || (bLogs && Position >= 0.0f))
 				{
 					// the side continues the top over the edge on the same columns
@@ -126,13 +126,13 @@ void TileMergeBaker::BakeWith(const TSampler& InField, const MergeChunk& InChunk
 					const float OnScreen = Position * Settings.GetSideFacePx();
 					Point.Below = OnScreen / Settings.GetFrontSquash();
 					Point.Lip = TopY * TextureUnits - OnScreen / Settings.GetTopSquash();
-					const float Course = Sample.Material == MergeMaterial::Stone
-						? (std::floor((Point.Lip + CourseHeight * 0.5f) / CourseHeight) - 1.0f) * CourseHeight + Point.Below
-						: TopY * TextureUnits;
+					const float Course = Sample.Material == EMergeMaterial::Stone
+											 ? (std::floor((Point.Lip + CourseHeight * 0.5f) / CourseHeight) - 1.0f) * CourseHeight + Point.Below
+											 : TopY * TextureUnits;
 					Color = Painter.Fill(Sample.Material, TileX, Course / TextureUnits, Edge, Point);
 				}
 				else if (bLogs && Settings.IsSideView()
-					&& InField.GetCoverage(MapX, MapY + (Settings.GetSideFacePx() + LogWidth * 0.5f * Settings.GetTopSquash()) / TextureUnits * static_cast<float>(Subdivision), Settings.GetRoundness()) < CoverageThreshold)
+						 && InField.GetCoverage(MapX, MapY + (Settings.GetSideFacePx() + LogWidth * 0.5f * Settings.GetTopSquash()) / TextureUnits * static_cast<float>(Subdivision), Settings.GetRoundness()) < CoverageThreshold)
 				{
 					FacePoint Point;
 					Point.bNearLip = true;

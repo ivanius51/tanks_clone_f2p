@@ -17,6 +17,7 @@
 #include "game/level/BattleDirector.h"
 #include "model/base/ResourceId.h"
 #include "ports/IMergedWalls.h"
+#include "model/base/MathTypes.h"
 
 namespace game
 {

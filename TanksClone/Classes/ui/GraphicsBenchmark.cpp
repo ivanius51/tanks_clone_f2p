@@ -14,37 +14,37 @@ namespace game::view::cocos
 {
 namespace
 {
-constexpr int FieldSize = 32;
-constexpr int MeasureSubdivision = 2;
-constexpr int RegionCells = 5;
-constexpr int RegionFirst = 10;
-constexpr int MeasureCellPixels = 32;
-constexpr int Repeats = 3;
+	constexpr int FieldSize = 32;
+	constexpr int MeasureSubdivision = 2;
+	constexpr int RegionCells = 5;
+	constexpr int RegionFirst = 10;
+	constexpr int MeasureCellPixels = 32;
+	constexpr int Repeats = 3;
 
-float MeasureCpuRegionMs(const model::TileMergeSettings& InSettings)
-{
-	model::TileMergeField Field;
-	Field.Resize(FieldSize, FieldSize);
-	for (int Row = 0; Row < FieldSize; ++Row)
+	float MeasureCpuRegionMs(const model::TileMergeSettings& InSettings)
 	{
-		for (int Column = 0; Column < FieldSize; ++Column)
+		model::TileMergeField Field;
+		Field.Resize(FieldSize, FieldSize);
+		for (int Row = 0; Row < FieldSize; ++Row)
 		{
-			Field.SetCellInstant(Column, Row, model::MergeMaterial::Brick);
+			for (int Column = 0; Column < FieldSize; ++Column)
+			{
+				Field.SetCellInstant(Column, Row, model::EMergeMaterial::Brick);
+			}
 		}
+		const int FieldCellPixels = MeasureCellPixels / MeasureSubdivision;
+		const model::MergeChunk Color{ RegionFirst, RegionFirst, RegionCells, RegionCells, FieldCellPixels, 1 };
+		const model::MergeChunk Shadow{ RegionFirst, RegionFirst, RegionCells, RegionCells, FieldCellPixels, 0 };
+		const model::TileMergeBakerCached Baker(InSettings, 1, MeasureSubdivision);
+		TArray<std::uint8_t> Pixels(std::max(Color.GetByteCount(), Shadow.GetByteCount()));
+		const auto Start = std::chrono::steady_clock::now();
+		for (int Index = 0; Index < Repeats; ++Index)
+		{
+			Baker.Bake(Field, Color, Pixels.GetData());
+			Baker.BakeShadow(Field, Shadow, Pixels.GetData());
+		}
+		return std::chrono::duration<float, std::milli>(std::chrono::steady_clock::now() - Start).count() / static_cast<float>(Repeats);
 	}
-	const int FieldCellPixels = MeasureCellPixels / MeasureSubdivision;
-	const model::MergeChunk Color{ RegionFirst, RegionFirst, RegionCells, RegionCells, FieldCellPixels, 1 };
-	const model::MergeChunk Shadow{ RegionFirst, RegionFirst, RegionCells, RegionCells, FieldCellPixels, 0 };
-	const model::TileMergeBakerCached Baker(InSettings, 1, MeasureSubdivision);
-	TArray<std::uint8_t> Pixels(std::max(Color.GetByteCount(), Shadow.GetByteCount()));
-	const auto Start = std::chrono::steady_clock::now();
-	for (int Index = 0; Index < Repeats; ++Index)
-	{
-		Baker.Bake(Field, Color, Pixels.GetData());
-		Baker.BakeShadow(Field, Shadow, Pixels.GetData());
-	}
-	return std::chrono::duration<float, std::milli>(std::chrono::steady_clock::now() - Start).count() / static_cast<float>(Repeats);
-}
 }
 
 model::GraphicsMeasure MeasureGraphics(const model::TileMergeSettings& InSettings)

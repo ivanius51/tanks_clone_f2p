@@ -20,6 +20,7 @@
 #include "model/ai/RepairPicker.h"
 #include "services/AudioManager.h"
 #include "templates/TContainers.h"
+#include "model/base/MathTypes.h"
 
 namespace game
 {
@@ -254,7 +255,7 @@ namespace
 			const auto Ahead = InOwner.GetDirection();
 			bool bFound = false;
 			GameContext::Get<ObjectsFactory>().ForEachObject<Vehicle>([&](Vehicle& InOther)
-			{
+				{
 				if (bFound || !IsFoe(InOwner, InOther))
 				{
 					return;
@@ -262,8 +263,7 @@ namespace
 				const auto Offset = InOther.GetPosition() - Origin;
 				const float Along = Offset.Dot(Ahead);
 				const float Across = std::fabs(Offset.Cross(Ahead));
-				bFound = Along > 0.0f && Along <= Def.RangeTiles * TileSize && Across <= LineHalfWidthTiles * TileSize; 
-			});
+				bFound = Along > 0.0f && Along <= Def.RangeTiles * TileSize && Across <= LineHalfWidthTiles * TileSize; });
 			return bFound;
 		}
 
@@ -276,12 +276,11 @@ namespace
 			const auto Probe = InOwner.GetCollisionRectAt(InOwner.GetPosition() + InOwner.GetDirection() * ContactProbe);
 			Vehicle* Victim = nullptr;
 			GameContext::Get<ObjectsFactory>().ForEachObject<Vehicle>([&](Vehicle& InOther)
-			{
+				{
 				if (!Victim && IsFoe(InOwner, InOther) && Probe.Intersects(InOther.GetCollisionRect()))
 				{
 					Victim = &InOther;
-				} 
-			});
+				} });
 			if (Victim)
 			{
 				Victim->ApplyDamage(Def.ContactDamage, InOwner.GetTeam());
@@ -409,9 +408,7 @@ namespace
 			const model::Vec2f Behind = InOwner.GetPosition() - InOwner.GetDirection() * (TileSize * 0.21f);
 			bool bCrowded = false;
 			GameContext::Get<ObjectsFactory>().ForEachObject<Bullet>([&](Bullet& InBullet)
-				{
-				bCrowded = bCrowded || (!InBullet.IsDestroying() && InBullet.GetVelocity().IsZero()
-					&& InBullet.GetPosition().DistanceTo(Behind) < MineSpacing); });
+				{ bCrowded = bCrowded || (!InBullet.IsDestroying() && InBullet.GetVelocity().IsZero() && InBullet.GetPosition().DistanceTo(Behind) < MineSpacing); });
 			return !bCrowded && InOwner.FireExtra(Mine);
 		}
 

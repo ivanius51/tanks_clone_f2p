@@ -5,13 +5,18 @@
 #include <string>
 #include <string_view>
 
-#include "game/control/GameCommand.h"
+#include "core/ObjectEnumsFwd.h"
 #include "model/combat/GameObject.h"
 #include "ports/IObjectVisual.h"
 #include "templates/TFunction.h"
 #include "templates/TRefCountedHandle.h"
 #include "templates/TUniquePtr.h"
 #include "model/base/Scheduler.h"
+
+namespace game
+{
+class GameCommand;
+}
 
 namespace game::viewmodel
 {

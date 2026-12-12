@@ -29,7 +29,7 @@ public:
 
 	int GetSubdivision() const override { return Subdivision; }
 	// Field cells are a tile divided into Subdivision x Subdivision; rows count from the top.
-	void SetCell(int InColumn, int InRow, model::MergeMaterial InMaterial, float InAmount) override;
+	void SetCell(int InColumn, int InRow, model::EMergeMaterial InMaterial, float InAmount) override;
 	bool ToCell(const model::Vec2f& InPosition, int& OutColumn, int& OutRow) const override;
 	void BakeAll();
 	/** Bakes every dirty chunk now on this thread, for code that needs the finished picture at once. */

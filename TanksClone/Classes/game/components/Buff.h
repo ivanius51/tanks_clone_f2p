@@ -6,7 +6,7 @@
 
 #include "game/components/Stats.h"
 #include "model/base/ConfigCatalog.h"
-#include "model/base/MathTypes.h"
+#include "model/base/MathTypesFwd.h"
 #include "templates/TContainers.h"
 
 namespace game

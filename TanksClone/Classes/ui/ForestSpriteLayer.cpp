@@ -3,6 +3,7 @@
 #include <string>
 
 #include "core/GameConstants.h"
+#include "model/tilemerge/TileMergeSettings.h"
 
 namespace game::view::cocos
 {

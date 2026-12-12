@@ -4,7 +4,7 @@
 #include <string_view>
 
 #include "game/level/EnemySpawner.h"
-#include "model/base/MathTypes.h"
+#include "model/base/MathTypesFwd.h"
 #include "ports/IViewFactory.h"
 #include "game/level/SceneScript.h"
 #include "game/objects/GameObjectFwd.h"

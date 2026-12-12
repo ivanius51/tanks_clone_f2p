@@ -12,18 +12,13 @@
 #include <utility>
 
 #include "game/ai/AiSettings.h"
-#include "model/base/MathTypes.h"
+#include "model/base/MathTypesFwd.h"
 #include "model/physics/GridPath.h"
 #include "templates/TContainers.h"
 
 namespace game::model
 {
 class ResourceId;
-}
-
-namespace game::model
-{
-struct Vec2f;
 }
 
 namespace game

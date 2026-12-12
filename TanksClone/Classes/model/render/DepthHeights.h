@@ -4,12 +4,12 @@
 #include <string_view>
 
 #include "model/base/ConfigNode.h"
-#include "model/tilemerge/TileMergeSettings.h"
+#include "model/tilemerge/TileMergeSettingsFwd.h"
 
 namespace game::model
 {
 /** The things that stand above the ground and cast a shadow, besides walls. */
-enum class DepthCaster
+enum class EDepthCaster
 {
 	Hull,
 	Turret,
@@ -19,10 +19,10 @@ enum class DepthCaster
 	Base,
 	Mine,
 	Crate,
-	Building
+	Building,
+	Count
 };
-
-inline constexpr int DepthCasterCount = 9;
+inline constexpr int DepthCasterCount = static_cast<int>(EDepthCaster::Count);
 
 /** How tall everything is, in tiles: walls by merge material and the other casters; the turret is its height above the hull. */
 class DepthHeights
@@ -32,18 +32,18 @@ public:
 
 	void Load(const IConfigNode& InNode);
 
-	float GetWall(MergeMaterial InMaterial) const;
-	float GetCaster(DepthCaster InCaster) const;
-	void SetCaster(DepthCaster InCaster, float InHeight);
+	float GetWall(EMergeMaterial InMaterial) const;
+	float GetCaster(EDepthCaster InCaster) const;
+	void SetCaster(EDepthCaster InCaster, float InHeight);
 	/** How much larger than the caster its ground shadow is drawn ("shadow_scale"). */
-	float GetShadowScale(DepthCaster InCaster) const;
-	void SetShadowScale(DepthCaster InCaster, float InScale);
+	float GetShadowScale(EDepthCaster InCaster) const;
+	void SetShadowScale(EDepthCaster InCaster, float InScale);
 	/** Whether a small caster is drawn tilted like the tanks: squashed by the camera, with its dark side below ("tilt"). */
-	bool IsTilted(DepthCaster InCaster) const;
-	void SetTilted(DepthCaster InCaster, bool bInTilted);
+	bool IsTilted(EDepthCaster InCaster) const;
+	void SetTilted(EDepthCaster InCaster, bool bInTilted);
 
-	static std::string_view GetCasterKey(DepthCaster InCaster);
-	static bool FindCaster(std::string_view InKey, DepthCaster& OutCaster);
+	static std::string_view GetCasterKey(EDepthCaster InCaster);
+	static bool FindCaster(std::string_view InKey, EDepthCaster& OutCaster);
 
 	static constexpr float MaxHeight = 4.0f;
 	static constexpr float MinShadowScale = 0.25f;

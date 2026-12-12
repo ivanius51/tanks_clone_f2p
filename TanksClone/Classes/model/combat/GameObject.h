@@ -2,9 +2,9 @@
 
 #include <string_view>
 
-#include "core/ObjectEnums.h"
+#include "core/ObjectEnumsFwd.h"
+#include "model/base/MathTypesFwd.h"
 #include "model/base/JsonValue.h"
-#include "model/base/MathTypes.h"
 #include "templates/TStoredString.h"
 
 namespace game::model
@@ -19,6 +19,8 @@ public:
 		Damaged,
 		Killed
 	};
+
+	GameObject();
 
 	void Configure(const JsonValue::Object& InData);
 
@@ -90,17 +92,17 @@ private:
 	bool bFlyable = true;
 	bool bIsPlayer = false;
 	bool bDestroying = false;
-	ETeam LastDamageSource = ETeam::Neutral;
+	ETeam LastDamageSource;
 	int LastOverkill = 0;
 	FPersistentString TexturePath;
 
-	EObjectType ObjectKind = EObjectType::Undefined;
-	ETeam OwnerTeam = ETeam::Neutral;
+	EObjectType ObjectKind;
+	ETeam OwnerTeam;
 	FTransientString Name;
 	Vec2f Position;
 	float Rotation = 0.0f;
 	Vec2f Size;
 	float SizeTiles = 0.0f;
-	Vec2f Scale = Vec2f(1.0f, 1.0f);
+	Vec2f Scale;
 };
 } // namespace game::model

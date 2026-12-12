@@ -97,10 +97,10 @@ void TankTilt::Update(cocos2d::Sprite& InHull, const model::DepthLookSettings& I
 	const cocos2d::Mat4 BodyTransform = SquashTransform * ShiftTransform;
 	InHull.setAdditionalTransform(&BodyTransform);
 	const model::DepthHeights& Heights = InDepth.GetHeights();
-	UpdateWall(InHull, ToHullSpace(model::Vec2f(0.0f, -Camera.GetSideHeight(Heights.GetCaster(model::DepthCaster::Hull)))));
+	UpdateWall(InHull, ToHullSpace(model::Vec2f(0.0f, -Camera.GetSideHeight(Heights.GetCaster(model::EDepthCaster::Hull)))));
 	// The turret's height above the hull is vertical in the world, so it shows as the same screen lift in every facing;
 	// its shadow is the drawn turret moved away from the light, so it stays attached instead of under the unlifted base.
-	const float TurretHeight = Heights.GetCaster(model::DepthCaster::Turret);
+	const float TurretHeight = Heights.GetCaster(model::EDepthCaster::Turret);
 	const model::Vec2f Raise(0.0f, Camera.GetLift(TurretHeight));
 	UpdateTurret(InHull, ToHullSpace(Raise), ToHullSpace(Raise + InDepth.GetSpriteShadow(TurretHeight)), InDepth.GetLight());
 	UpdateTurretSide(InHull, ToHullSpace(Raise), ToHullSpace(model::Vec2f(0.0f, -Camera.GetSideHeight(TurretHeight))));
@@ -116,7 +116,7 @@ cocos2d::Vec2 TankTilt::ScreenMuzzle(const cocos2d::Sprite& InHull, const cocos2
 	const cocos2d::Vec2 Center = InHull.getPosition();
 	const cocos2d::Vec2 Offset = InMuzzle - Center;
 	// The squash shortens the offset along the screen's vertical axis only; the turret lift moves it up by the same raise as the turret.
-	const float TurretLift = Camera.GetLift(InDepth.GetHeights().GetCaster(model::DepthCaster::Turret)) * InTileSize;
+	const float TurretLift = Camera.GetLift(InDepth.GetHeights().GetCaster(model::EDepthCaster::Turret)) * InTileSize;
 	return Center + cocos2d::Vec2(Offset.x, Offset.y * Camera.GetSquash() + TurretLift);
 }
 

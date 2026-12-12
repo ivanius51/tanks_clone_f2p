@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <string>
 
+#include "model/tilemerge/TileMergeSettings.h"
+
 namespace game::model
 {
 namespace
@@ -104,7 +106,7 @@ Vec2f DepthLookSettings::GetScreenShadow(const float InHeight) const
 
 void DepthLookSettings::ApplyToWalls(TileMergeSettings& OutWalls) const
 {
-	const float WallHeight = Heights.GetWall(MergeMaterial::Brick);
+	const float WallHeight = Heights.GetWall(EMergeMaterial::Brick);
 	const Vec2f Shadow = GetScreenShadow(WallHeight);
 	OutWalls.SetShadowOffsetPx(Shadow.X * TileMergeSettings::TexturePixelsPerTile);
 	OutWalls.SetShadowLengthPx(-Shadow.Y * TileMergeSettings::TexturePixelsPerTile);

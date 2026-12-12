@@ -110,7 +110,7 @@ void TileMergeSettings::Load(const IConfigNode& InNode, const std::string_view I
 	SetBrickTopRows(InNode.GetValueOr("brick_top_rows", BrickTopRows));
 	for (int Index = 0; Index < MergeMaterialCount; ++Index)
 	{
-		const IConfigNode* const Child = InNode.FindChild(GetMaterialKey(static_cast<MergeMaterial>(Index)));
+		const IConfigNode* const Child = InNode.FindChild(GetMaterialKey(static_cast<EMergeMaterial>(Index)));
 		if (!Child)
 		{
 			continue;
@@ -181,19 +181,19 @@ void TileMergeSettings::LoadBakeBackend(const IConfigNode& InNode)
 	const std::string Name = InNode.GetValueOr("bake_backend", "auto");
 	if (Name == "reference")
 	{
-		BakeBackend = MergeBakeBackend::Reference;
+		BakeBackend = EMergeBakeBackend::Reference;
 	}
 	else if (Name == "cached")
 	{
-		BakeBackend = MergeBakeBackend::Cached;
+		BakeBackend = EMergeBakeBackend::Cached;
 	}
 	else if (Name == "gpu")
 	{
-		BakeBackend = MergeBakeBackend::Gpu;
+		BakeBackend = EMergeBakeBackend::Gpu;
 	}
 	else if (Name == "auto")
 	{
-		BakeBackend = MergeBakeBackend::Auto;
+		BakeBackend = EMergeBakeBackend::Auto;
 	}
 }
 
@@ -219,10 +219,10 @@ void TileMergeSettings::LoadOverlay(const IConfigNode& InNode, const std::string
 	}
 }
 
-const FloorSeasonTint& TileMergeSettings::GetSeasonTint(const MergeMaterial InMaterial) const
+const FloorSeasonTint& TileMergeSettings::GetSeasonTint(const EMergeMaterial InMaterial) const
 {
 	static const FloorSeasonTint Identity;
-	return IsFloorMaterial(InMaterial) ? SeasonTints[static_cast<size_t>(InMaterial) - static_cast<size_t>(MergeMaterial::Water)] : Identity;
+	return IsFloorMaterial(InMaterial) ? SeasonTints[static_cast<size_t>(InMaterial) - static_cast<size_t>(EMergeMaterial::Water)] : Identity;
 }
 
 void TileMergeSettings::LoadSeason(const IConfigNode& InNode, const std::string_view InTileset)
@@ -243,7 +243,7 @@ void TileMergeSettings::LoadSeason(const IConfigNode& InNode, const std::string_
 	}
 	for (size_t Index = 0; Index < SeasonTints.size(); ++Index)
 	{
-		const IConfigNode* const Entry = Tints->FindChild(GetMaterialKey(static_cast<MergeMaterial>(static_cast<size_t>(MergeMaterial::Water) + Index)));
+		const IConfigNode* const Entry = Tints->FindChild(GetMaterialKey(static_cast<EMergeMaterial>(static_cast<size_t>(EMergeMaterial::Water) + Index)));
 		if (!Entry)
 		{
 			continue;
@@ -339,7 +339,7 @@ void TileMergeSettings::SetProjection(const WallProjection& InProjection)
 TileMergeSettings TileMergeSettings::ForFloor() const
 {
 	TileMergeSettings Floor = *this;
-	Floor.SetWallView(WallViewMode::TopDown);
+	Floor.SetWallView(EWallViewMode::TopDown);
 	return Floor;
 }
 
@@ -401,7 +401,7 @@ void TileMergeSettings::SetRoundness(const float InRoundness)
 	Roundness = std::clamp(InRoundness, 0.0f, 1.0f);
 }
 
-void TileMergeSettings::SetCornerSharpness(const MergeMaterial InMaterial, const float InSharpness)
+void TileMergeSettings::SetCornerSharpness(const EMergeMaterial InMaterial, const float InSharpness)
 {
 	Materials[static_cast<size_t>(InMaterial)].CornerSharpness = std::clamp(InSharpness, 0.0f, 1.0f);
 }
@@ -426,41 +426,41 @@ void TileMergeSettings::SetCracks(const float InCracks)
 	Cracks = std::clamp(InCracks, 0.0f, 1.0f);
 }
 
-const MergeMaterialSettings& TileMergeSettings::GetMaterial(const MergeMaterial InMaterial) const
+const MergeMaterialSettings& TileMergeSettings::GetMaterial(const EMergeMaterial InMaterial) const
 {
 	return Materials[static_cast<size_t>(InMaterial)];
 }
 
-bool TileMergeSettings::FindMaterial(const std::string_view InKey, MergeMaterial& OutMaterial)
+bool TileMergeSettings::FindMaterial(const std::string_view InKey, EMergeMaterial& OutMaterial)
 {
 	for (int Index = 0; Index < MergeMaterialCount; ++Index)
 	{
-		if (GetMaterialKey(static_cast<MergeMaterial>(Index)) == InKey)
+		if (GetMaterialKey(static_cast<EMergeMaterial>(Index)) == InKey)
 		{
-			OutMaterial = static_cast<MergeMaterial>(Index);
+			OutMaterial = static_cast<EMergeMaterial>(Index);
 			return true;
 		}
 	}
 	return false;
 }
 
-std::string_view TileMergeSettings::GetMaterialKey(const MergeMaterial InMaterial)
+std::string_view TileMergeSettings::GetMaterialKey(const EMergeMaterial InMaterial)
 {
 	switch (InMaterial)
 	{
-	case MergeMaterial::Brick:
+	case EMergeMaterial::Brick:
 		return "brick";
-	case MergeMaterial::Stone:
+	case EMergeMaterial::Stone:
 		return "stone";
-	case MergeMaterial::Wood:
+	case EMergeMaterial::Wood:
 		return "wood";
-	case MergeMaterial::Water:
+	case EMergeMaterial::Water:
 		return "water";
-	case MergeMaterial::Forest:
+	case EMergeMaterial::Forest:
 		return "forest";
-	case MergeMaterial::Dirt:
+	case EMergeMaterial::Dirt:
 		return "dirt";
-	case MergeMaterial::Road:
+	case EMergeMaterial::Road:
 		return "road";
 	}
 	return "brick";

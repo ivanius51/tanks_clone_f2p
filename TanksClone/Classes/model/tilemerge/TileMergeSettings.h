@@ -7,12 +7,14 @@
 
 #include "model/base/ConfigNode.h"
 #include "model/render/GraphicsQuality.h"
+#include "model/tilemerge/TileMergeSettingsFwd.h"
 #include "model/tilemerge/WallProjection.h"
+#include "templates\TTemplateHelper.h"
 
 namespace game::model
 {
 /** The kinds of tile that merge into one shape. */
-enum class MergeMaterial
+enum class EMergeMaterial
 {
 	Brick,
 	Stone,
@@ -20,23 +22,24 @@ enum class MergeMaterial
 	Water,
 	Forest,
 	Dirt,
-	Road
+	Road,
+	Count
 };
-
-inline constexpr int MergeMaterialCount = 7;
+static_assert(MergeMaterialCount == static_cast<int>(EMergeMaterial::Count));
 
 /** Which implementation paints the merged shapes: Auto is the cached CPU baker; Reference is the plain CPU baker; Gpu is the fragment shader (its noise differs from the CPU look). */
-enum class MergeBakeBackend
+enum class EMergeBakeBackend
 {
 	Auto,
 	Reference,
 	Cached,
-	Gpu
+	Gpu,
+	Count
 };
 
-inline constexpr bool IsFloorMaterial(const MergeMaterial InMaterial)
+inline constexpr bool IsFloorMaterial(const EMergeMaterial InMaterial)
 {
-	return InMaterial == MergeMaterial::Water || InMaterial == MergeMaterial::Forest || InMaterial == MergeMaterial::Dirt || InMaterial == MergeMaterial::Road;
+	return InMaterial == EMergeMaterial::Water || InMaterial == EMergeMaterial::Forest || InMaterial == EMergeMaterial::Dirt || InMaterial == EMergeMaterial::Road;
 }
 
 /** The seasonal look of one floor material: its color is multiplied by Mul (255 = unchanged), then Mix is blended in by Amount (fallen leaves, snow, ice). */
@@ -69,17 +72,17 @@ public:
 	float GetOverlayAmount() const { return OverlayAmount; }
 	const std::array<std::uint8_t, 3>& GetOverlayColor() const { return OverlayColor; }
 	/** The season of the tileset (tile_merge.json: "tileset_seasons", "seasons"): a tint per floor material. Identity for walls and when none is set. */
-	const FloorSeasonTint& GetSeasonTint(MergeMaterial InMaterial) const;
+	const FloorSeasonTint& GetSeasonTint(EMergeMaterial InMaterial) const;
 	const std::string& GetSeason() const { return Season; }
 	int GetSubdivision() const { return Subdivision; }
 	int GetBakeBudget() const { return BakeBudget; }
-	MergeBakeBackend GetBakeBackend() const { return BakeBackend; }
+	EMergeBakeBackend GetBakeBackend() const { return BakeBackend; }
 	void SetOverlayAmount(float InAmount);
 	float GetFadeTime() const { return FadeTime; }
 	float GetFloorHardBorder() const { return FloorHardBorder; }
 	void SetFloorHardBorder(float InHardBorder);
-	WallViewMode GetWallView() const { return WallView; }
-	void SetWallView(const WallViewMode InView) { WallView = InView; }
+	EWallViewMode GetWallView() const { return WallView; }
+	void SetWallView(const EWallViewMode InView) { WallView = InView; }
 	/** The camera's tilt; it shows only when the wall view is not straight down. */
 	void SetProjection(const WallProjection& InProjection);
 	bool IsSideView() const { return GetSideFacePx() > 0.0f; }
@@ -88,7 +91,7 @@ public:
 	float GetTopSquash() const { return IsTilted() ? Projection.TopSquash : 1.0f; }
 	float GetFrontSquash() const { return IsTilted() ? Projection.FrontSquash : 1.0f; }
 	/** How far a wall's top stands out above its tile, hiding what is behind it. */
-	float GetRisePx() const { return WallView == WallViewMode::Raised ? Projection.GetRisePx(TexturePixelsPerTile) : 0.0f; }
+	float GetRisePx() const { return WallView == EWallViewMode::Raised ? Projection.GetRisePx(TexturePixelsPerTile) : 0.0f; }
 	/** The same look for the floor, which lies flat. */
 	TileMergeSettings ForFloor() const;
 	bool IsShadowEnabled() const { return ShadowOpacity > 0.0f; }
@@ -126,7 +129,7 @@ public:
 	float GetShadowSoft() const { return ShadowSoft; }
 	float GetRoundness() const { return Roundness; }
 	void SetRoundness(float InRoundness);
-	void SetCornerSharpness(MergeMaterial InMaterial, float InSharpness);
+	void SetCornerSharpness(EMergeMaterial InMaterial, float InSharpness);
 	float GetHardBorder() const { return HardBorder; }
 	void SetHardBorder(float InHardBorder);
 	float GetPlaster() const { return Plaster; }
@@ -142,7 +145,7 @@ public:
 	/** Brick rows seen across the top of a wall one tile deep. */
 	float GetBrickTopRows() const { return BrickTopRows; }
 	void SetBrickTopRows(float InRows);
-	const MergeMaterialSettings& GetMaterial(MergeMaterial InMaterial) const;
+	const MergeMaterialSettings& GetMaterial(EMergeMaterial InMaterial) const;
 	bool IsEnabled() const { return bEnabled; }
 	void SetEnabled(const bool bInEnabled) { bEnabled = bInEnabled; }
 	int GetCellPixels() const { return CellPixels; }
@@ -159,22 +162,22 @@ public:
 	/** The look of the shores of water, mud and road ("shore" in tile_merge.json); all are multipliers, 0 turns an effect off. */
 	struct ShoreLook
 	{
-		float Width = 1.0f;     // band width
-		float Ragged = 1.0f;    // how far the two-scale noise moves the border
-		float Wet = 0.6f;       // wet darkening, submerged edge
-		float Halo = 0.6f;      // wet ground outside the border
-		float Foam = 0.7f;      // thin foam and ripple line at the waterline
-		float Lip = 0.6f;       // raised lip and glints of the mud
-		float Puddles = 0.6f;   // puddles inside the mud
-		float Splatter = 0.6f;  // mud specks outside the border
-		float HaloWidth = 1.0f;   // width of the wet ground outside
-		float HaloCrisp = 0.0f;   // 0 = a soft gradient, 1 = crisp lumps (slush)
-		float HaloColor[3]{ -1.0f, -1.0f, -1.0f }; // wet ground colour; negative = by material
+		float Width = 1.0f;							  // band width
+		float Ragged = 1.0f;						  // how far the two-scale noise moves the border
+		float Wet = 0.6f;							  // wet darkening, submerged edge
+		float Halo = 0.6f;							  // wet ground outside the border
+		float Foam = 0.7f;							  // thin foam and ripple line at the waterline
+		float Lip = 0.6f;							  // raised lip and glints of the mud
+		float Puddles = 0.6f;						  // puddles inside the mud
+		float Splatter = 0.6f;						  // mud specks outside the border
+		float HaloWidth = 1.0f;						  // width of the wet ground outside
+		float HaloCrisp = 0.0f;						  // 0 = a soft gradient, 1 = crisp lumps (slush)
+		float HaloColor[3]{ -1.0f, -1.0f, -1.0f };	  // wet ground colour; negative = by material
 		float FoamColor[3]{ 236.0f, 246.0f, 246.0f }; // foam of the waterline (dirtier on mud, grey on asphalt)
-		float SandColor[3]{ 0.0f, 0.0f, 0.0f };      // sand that fills the dark hollows of the mud
-		float RoadBump = 1.0f;  // share of the floor relief the road keeps (0 = flat: a road of pavers with sharp joints)
-		float Sand = 0.0f;      // how much of the mud is covered by sand (0 = none)
-		float Soft = 0.05f;     // softness of the border itself (half width of its fade, in coverage)
+		float SandColor[3]{ 0.0f, 0.0f, 0.0f };		  // sand that fills the dark hollows of the mud
+		float RoadBump = 1.0f;						  // share of the floor relief the road keeps (0 = flat: a road of pavers with sharp joints)
+		float Sand = 0.0f;							  // how much of the mud is covered by sand (0 = none)
+		float Soft = 0.05f;							  // softness of the border itself (half width of its fade, in coverage)
 	};
 	/**
 	 * The base ground as a blend of a few big seamless pictures (the "splat" look): at the start of a level one picture of the whole map is
@@ -182,13 +185,13 @@ public:
 	 */
 	struct SplatLook
 	{
-		std::string Texture;      // a strip of Count square pictures side by side; the first is the base, the others lie over it in patches
+		std::string Texture; // a strip of Count square pictures side by side; the first is the base, the others lie over it in patches
 		int Count = 0;
 		float TextureTiles = 4.0f; // tiles one picture covers before it repeats
 		float PatchTiles = 9.0f;   // size of a patch, in tiles
-		float Sharp = 0.1f;        // softness of the border between two grounds
-		float Detail = 0.5f;       // how much the brightness of the pictures shapes the border (ragged, natural)
-		float Bump = 0.0f;         // relief: the brightness of the ground is read as height and lit from the sun side (0 = flat)
+		float Sharp = 0.1f;		   // softness of the border between two grounds
+		float Detail = 0.5f;	   // how much the brightness of the pictures shapes the border (ragged, natural)
+		float Bump = 0.0f;		   // relief: the brightness of the ground is read as height and lit from the sun side (0 = flat)
 		// grass blades of the relief (columns and rows of blade cells per tile, lean towards the tip, share of a cell a blade fills, strength; strength 0 = none)
 		float BladeColumns = 12.0f;
 		float BladeRows = 3.0f;
@@ -229,11 +232,11 @@ public:
 	float GetTreeSpriteTiles() const { return TreeSpriteTiles; }
 	/** Chance that a forest cell on the edge gets a clump. */
 	float GetTreeSpriteDensity() const { return TreeSpriteDensity; }
-	static std::string_view GetMaterialKey(MergeMaterial InMaterial);
-	static bool FindMaterial(std::string_view InKey, MergeMaterial& OutMaterial);
+	static std::string_view GetMaterialKey(EMergeMaterial InMaterial);
+	static bool FindMaterial(std::string_view InKey, EMergeMaterial& OutMaterial);
 
 private:
-	bool IsTilted() const { return WallView != WallViewMode::TopDown; }
+	bool IsTilted() const { return WallView != EWallViewMode::TopDown; }
 	void LoadBakeBackend(const IConfigNode& InNode);
 	void LoadOverlay(const IConfigNode& InNode, std::string_view InTileset);
 	void LoadSeason(const IConfigNode& InNode, std::string_view InTileset);
@@ -241,7 +244,7 @@ private:
 	void LoadGlobalShadow(const IConfigNode& InNode);
 
 	bool bEnabled = true;
-	WallViewMode WallView = WallViewMode::InTile;
+	EWallViewMode WallView = EWallViewMode::InTile;
 	WallProjection Projection;
 	float BrickTopRows = 2.75f;
 	int Subdivision = 4;
@@ -264,7 +267,7 @@ private:
 	float ForestEdgePx = 8.0f;
 	ShoreLook Shore;
 	SplatLook Splat;
-	MergeBakeBackend BakeBackend = MergeBakeBackend::Auto;
+	EMergeBakeBackend BakeBackend = EMergeBakeBackend::Auto;
 	std::array<std::uint8_t, 3> OverlayColor{ 236, 236, 240 };
 	int CellPixels = 32;
 	int ChunkCells = 8;
@@ -304,3 +307,5 @@ private:
 	};
 };
 } // namespace game::model
+
+DECLARE_ENUM_RANGE_BY_COUNT(game::model::EMergeMaterial)

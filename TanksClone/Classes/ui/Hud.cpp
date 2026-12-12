@@ -6,6 +6,7 @@
 #include "core/GameConstants.h"
 #include "core/GameContext.h"
 #include "core/ResourceIds.h"
+#include "game/control/GameCommand.h"
 #include "game/objects/Vehicle.h"
 #include "game/ObjectsFactory.h"
 #include "services/ConfigRefs.h"
@@ -362,8 +363,10 @@ void Hud::BuildSlots(PlayerPanel& InPanel, Vehicle& InPlayer)
 
 		// Slot 0 is the primary ability (fire), the rest are used with the ability action.
 		const bool bSlow = InPlayer.GetAbilityButton(Index) == "slow_motion";
-		const std::string& HotkeyText = Index == 0 ? FireKey : bSlow ? SlowKey : AbilityKey;
-		const std::string& HotkeyIcon = Index == 0 ? FireIcon : bSlow ? SlowIcon : AbilityIcon;
+		const std::string& HotkeyText = Index == 0 ? FireKey : bSlow ? SlowKey
+																	 : AbilityKey;
+		const std::string& HotkeyIcon = Index == 0 ? FireIcon : bSlow ? SlowIcon
+																	  : AbilityIcon;
 		if (auto Hotkey = WidgetFactory::CreateKeycap(HotkeyText, HotkeyIcon))
 		{
 			Hotkey->setPosition(0, -Layout().SlotSize / 2 + Layout().KeyInsetY + Hotkey->getContentSize().height / 2);

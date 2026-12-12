@@ -24,7 +24,9 @@ namespace
 	model::ResourceTable::ConfigResolver Resolver(const ConfigReader& InReader)
 	{
 		return [&InReader](const std::string& InPath)
-		{ return InReader.HasConfig(InPath) ? &InReader.GetConfig(InPath) : nullptr; };
+		{
+			return InReader.HasConfig(InPath) ? &InReader.GetConfig(InPath) : nullptr;
+		};
 	}
 
 }

@@ -7,7 +7,7 @@
 #include "model/tilemerge/TileMergeSettings.h"
 #include "model/physics/GridBody.h"
 #include "templates/TContainers.h"
-#include "model/base/MathTypes.h"
+#include "model/base/MathTypesFwd.h"
 #include "model/base/Scheduler.h"
 
 namespace game::ports
@@ -32,8 +32,8 @@ public:
 
 	void Configure(const model::JsonValue::Object& InData) override;
 
-	bool HasMergeMaterial() const { return bHasMergeMaterial; }
-	model::MergeMaterial GetMergeMaterial() const { return MergeMaterial; }
+	bool HasMergeMaterial() const { return EMergeMaterial.Has(); }
+	model::EMergeMaterial GetMergeMaterial() const { return EMergeMaterial.Get(); }
 	void SetMergeView(ports::IMergedWalls* InView);
 
 	bool Blocks(const model::RectF& InRect) const override;
@@ -43,9 +43,7 @@ public:
 	/** InBulletDamage is what the shot would do to a tank; a building wears down by that (or the cell damage, if more). */
 	int Chip(const model::RectF& InArea, model::HitSide InSide, float InDepth, int InDamage, bool bInBreaksStone, int InBulletDamage = 0);
 	/** Buildings: damage points left, and the full amount (0 = not a building). */
-	int GetHealth() const { return Health; }
-	int GetMaxHealth() const { return MaxHealth; }
-	bool IsBuilding() const { return MaxHealth > 0; }
+	bool IsBuilding() const { return WallCells > 0 && DoorCells > 0; }
 
 	const model::CellGrid& GetMask() const;
 	bool IsBase() const;
@@ -83,14 +81,12 @@ private:
 	model::GridBody Body{ 4, 1 };
 	mutable model::BodyId PhysicsBody;
 	ports::IMergedWalls* MergeView = nullptr;
-	model::MergeMaterial MergeMaterial = model::MergeMaterial::Brick;
-	bool bHasMergeMaterial = false;
+	TOptional<model::EMergeMaterial> EMergeMaterial;
 	int MergeColumn = 0;
 	int MergeRow = 0;
 	bool bBase = false;
+	bool bBuilding = false;
 	/** A building is a ring of wall cells around an empty inside, worn down as a whole and falling at once at zero. */
-	int MaxHealth = 0;
-	int Health = 0;
 	int WallCells = 0;
 	int DoorCells = 0;
 	int CollapseDamage = 0;

@@ -5,6 +5,7 @@
 #include <string>
 
 #include "core/GameConstants.h"
+#include "model/tilemerge/TileMergeSettings.h"
 
 namespace game::view::cocos
 {
@@ -119,11 +120,11 @@ cocos2d::Node* ForestTileLayer::CreateGround(const model::TileMergeSettings& InS
 	return CreateCells(InSettings.GetTexturePath(), Slot, InSettings.GetForestTextureTiles(), InSettings.GetForestEdgePx(), InColumns, InRows, InForest);
 }
 
-cocos2d::Node* ForestTileLayer::CreatePictured(const model::TileMergeSettings& InSettings, const model::MergeMaterial InMaterial, const int InColumns, const int InRows, const TArray<std::uint8_t>& InCells)
+cocos2d::Node* ForestTileLayer::CreatePictured(const model::TileMergeSettings& InSettings, const model::EMergeMaterial InMaterial, const int InColumns, const int InRows, const TArray<std::uint8_t>& InCells)
 {
 	// atlas quarters: water top left, dirt bottom left, road bottom right
-	const float Left = InMaterial == model::MergeMaterial::Road ? 0.5f : 0.0f;
-	const float Top = InMaterial == model::MergeMaterial::Water ? 0.0f : 0.5f;
+	const float Left = InMaterial == model::EMergeMaterial::Road ? 0.5f : 0.0f;
+	const float Top = InMaterial == model::EMergeMaterial::Water ? 0.0f : 0.5f;
 	const cocos2d::Rect Slot(Left + AtlasPadding, Top + AtlasPadding, 0.5f - 2.0f * AtlasPadding, 0.5f - 2.0f * AtlasPadding);
 	return CreateCells(InSettings.GetTexturePath(), Slot, InSettings.GetGroundTextureTiles(), InSettings.GetForestEdgePx(), InColumns, InRows, InCells);
 }

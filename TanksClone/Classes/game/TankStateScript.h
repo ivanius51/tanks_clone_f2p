@@ -3,7 +3,7 @@
 #include <string>
 #include <string_view>
 
-#include "model/base/MathTypes.h"
+#include "model/base/MathTypesFwd.h"
 
 #include "templates/TContainers.h"
 

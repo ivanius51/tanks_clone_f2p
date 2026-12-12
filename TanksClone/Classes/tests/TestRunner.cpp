@@ -27,6 +27,7 @@
 #include "game/level/LevelLoader.h"
 #include "game/ObjectsFactory.h"
 #include "game/ResourceManifest.h"
+#include "game/control/GameCommand.h"
 #include "game/objects/Vehicle.h"
 #include "model/base/Profiler.h"
 #include "model/base/Random.h"
@@ -109,8 +110,8 @@ namespace tests
 			bool bMustWin = false;
 			bool bStartWithoutShells = false; // the bot has to fight with the machine gun
 			bool bBulletClash = false;
-			bool bInvulnerable = false;		  // the player cannot die, so the level plays out whatever the bot does
-			float TimeLimit = 150.0f;		  // game seconds before the case is stopped
+			bool bInvulnerable = false;		// the player cannot die, so the level plays out whatever the bot does
+			float TimeLimit = 150.0f;		// game seconds before the case is stopped
 			bool bDriveThroughWall = false; // no bot: the test drives the tank up through the wall row, firing the cannon
 			float CrowdSeconds = 0.0f;		// > 0: a crowd test: the player cannot die, tanks must never stay inside each other
 			int SimSteps = 0;				// > 0: a simulation benchmark: this many fixed steps run in a tight loop, nothing is drawn
@@ -146,14 +147,14 @@ namespace tests
 			std::chrono::steady_clock::time_point CrowdLastTick;
 			int CrowdFrames{ 0 };
 			double CrowdWorstFrameMs{ 0.0 };
-			double CrowdStepMs{ 0.0 };											   // the part of the frames spent in fixed steps; the rest is drawing
-			bool bPrepared = false;												   // the case's start conditions are applied to the new player's tank
+			double CrowdStepMs{ 0.0 };														 // the part of the frames spent in fixed steps; the rest is drawing
+			bool bPrepared = false;															 // the case's start conditions are applied to the new player's tank
 			TMap<std::pair<const GameObjectState*, const GameObjectState*>, float> Overlaps; // how long each pair has overlapped
 			float WorstOverlap = 0.0f;
 			float LastElapsed = 0.0f;
 			int Token = 0; // the address is used as the scheduler target
 			cocos2d::EventListenerCustom* Stepper = nullptr;
-			float FastSpeed = 0.0f; // > 4: "--test-speed" runs this many times real time as fixed steps per drawn frame
+			float FastSpeed = 0.0f;		// > 4: "--test-speed" runs this many times real time as fixed steps per drawn frame
 			std::string RecordFolder;	// --record=<folder>: frames of every level case; the folder of a case that passes is deleted
 			bool bRecordPassed = false; // --record-all keeps the frames of passing cases too
 			int RecordFrame = 0;
@@ -724,7 +725,8 @@ namespace tests
 			// (deferred removals, actions) then falls on the same step every run, so a level plays out identically.
 			static const int ExactSteps = std::atoi(ReadArgumentValue("--steps-per-frame=").c_str());
 			view::cocos::CocosClockDriver::bUnlimitedBudget = ExactSteps > 0;
-			const int StepLimit = ExactSteps > 0 ? ExactSteps : bFast ? std::max(1, static_cast<int>(GState.FastSpeed * cocos2d::Director::getInstance()->getDeltaTime() / FixedStep + 0.5f)) : MaxStepsPerFrame;
+			const int StepLimit = ExactSteps > 0 ? ExactSteps : bFast ? std::max(1, static_cast<int>(GState.FastSpeed * cocos2d::Director::getInstance()->getDeltaTime() / FixedStep + 0.5f))
+																	  : MaxStepsPerFrame;
 			const auto Budget = bFast ? 4 * StepBudget : StepBudget;
 			for (int Index = 0; Index < StepLimit && GState.Stepper && !GState.bSimBenchPending; ++Index)
 			{

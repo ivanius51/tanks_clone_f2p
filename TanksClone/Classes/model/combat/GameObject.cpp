@@ -2,8 +2,19 @@
 
 #include <algorithm>
 
+#include "model/base/MathTypes.h"
+#include "core/ObjectEnums.h"
+
 namespace game::model
 {
+GameObject::GameObject()
+	: LastDamageSource(ETeam::Neutral)
+	, ObjectKind(EObjectType::Undefined)
+	, OwnerTeam(ETeam::Neutral)
+	, Scale(Vec2f::One())
+{
+}
+
 void GameObject::Configure(const JsonValue::Object& InData)
 {
 	if (const JsonValue* const TexturePathValue = InData.Find("texture_path"))

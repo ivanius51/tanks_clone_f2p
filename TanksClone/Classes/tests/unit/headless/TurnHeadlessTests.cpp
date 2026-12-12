@@ -233,11 +233,11 @@ void AddTurnHeadlessTests(TestSuite& InSuite)
 
 	InSuite.Add("AI debug: every tactic has a name to show over the tank", [](TestContext& InContext)
 		{
-						for (size_t Index = 0; Index < static_cast<size_t>(model::AiTactic::Count); ++Index)
+						for (size_t Index = 0; Index < static_cast<size_t>(model::EAiTactic::Count); ++Index)
 						{
-							InContext.Expect(!model::GetTacticName(static_cast<model::AiTactic>(Index)).empty(), "tactic " + std::to_string(Index) + " has a name");
+							InContext.Expect(!model::GetTacticName(static_cast<model::EAiTactic>(Index)).empty(), "tactic " + std::to_string(Index) + " has a name");
 						}
-						InContext.Expect(model::GetTacticName(model::AiTactic::HuntCamper) == "hunt camper", "a known name"); });
+						InContext.Expect(model::GetTacticName(model::EAiTactic::HuntCamper) == "hunt camper", "a known name"); });
 
 	InSuite.Add("Bullet clash: each bullet loses the other's health, the weaker one breaks", [](TestContext& InContext)
 		{

@@ -3,35 +3,37 @@
 #include <algorithm>
 #include <cmath>
 
+#include "model/tilemerge/TileMergeSettings.h"
+
 namespace game::model
 {
 namespace
 {
-constexpr float TextureUnits = 64.0f;
-constexpr float RebarSpacing = 32.0f;
-constexpr float CrownSize = 0.2f;
-constexpr float PlasterEdgeWeight = 0.5f;
-constexpr float PlasterNoiseWeight = 0.62f;
-constexpr float PlasterReach = 0.55f;
-constexpr float LogWidth = 16.0f;
-constexpr float BrickWidth = 32.0f;
-constexpr float FrontCourse = 10.25f;
-constexpr float RopeHeight = 27.0f;
+	constexpr float TextureUnits = 64.0f;
+	constexpr float RebarSpacing = 32.0f;
+	constexpr float CrownSize = 0.2f;
+	constexpr float PlasterEdgeWeight = 0.5f;
+	constexpr float PlasterNoiseWeight = 0.62f;
+	constexpr float PlasterReach = 0.55f;
+	constexpr float LogWidth = 16.0f;
+	constexpr float BrickWidth = 32.0f;
+	constexpr float FrontCourse = 10.25f;
+	constexpr float RopeHeight = 27.0f;
 
-float Smooth(const float InT)
-{
-	return InT * InT * (3.0f - 2.0f * InT);
-}
+	float Smooth(const float InT)
+	{
+		return InT * InT * (3.0f - 2.0f * InT);
+	}
 
-float Clamp01(const float InValue)
-{
-	return std::clamp(InValue, 0.0f, 1.0f);
-}
+	float Clamp01(const float InValue)
+	{
+		return std::clamp(InValue, 0.0f, 1.0f);
+	}
 
-int FloorToInt(const float InValue)
-{
-	return static_cast<int>(std::floor(InValue));
-}
+	int FloorToInt(const float InValue)
+	{
+		return static_cast<int>(std::floor(InValue));
+	}
 }
 
 MergeMaterialPainter::MergeMaterialPainter(const TileMergeSettings& InSettings, const std::uint32_t InSeed)
@@ -243,8 +245,10 @@ MergeColor MergeMaterialPainter::Wood(const float InU, const float InV, const Fa
 	const float Across = InU - static_cast<float>(Column) * LogWidth - LogWidth * 0.5f;
 	const int GapColumn = FloorToInt((InU + 8.0f) / LogWidth);
 	const float GapAcross = InU + 8.0f - static_cast<float>(GapColumn) * LogWidth - LogWidth * 0.5f;
-	const auto Radius = [this](const int InColumn, const int InRow) { return 6.5f + Hash(InColumn + 21, InRow + 4) * 1.4f; };
-	const auto Small = [this](const int InColumn, const int InRow) { return 2.8f + Hash(InColumn + 7, InRow + 91) * 1.8f; };
+	const auto Radius = [this](const int InColumn, const int InRow)
+	{ return 6.5f + Hash(InColumn + 21, InRow + 4) * 1.4f; };
+	const auto Small = [this](const int InColumn, const int InRow)
+	{ return 2.8f + Hash(InColumn + 7, InRow + 91) * 1.8f; };
 	if (InFace.bOnFace)
 	{
 		const int LipRow = FloorToInt(InFace.Lip / RowDepth(LogWidth) + 0.5f) - 1;
@@ -383,19 +387,26 @@ MergeColor MergeMaterialPainter::Road(const float InX, const float InY, const fl
 	return { Base, Base + 1.0f, Base + 2.0f };
 }
 
-MergeColor MergeMaterialPainter::Fill(const MergeMaterial InMaterial, const float InX, const float InY, const float InEdge, const FacePoint& InFace) const
+MergeColor MergeMaterialPainter::Fill(const EMergeMaterial InMaterial, const float InX, const float InY, const float InEdge, const FacePoint& InFace) const
 {
 	const float U = InX * TextureUnits;
 	const float V = InY * TextureUnits;
 	switch (InMaterial)
 	{
-	case MergeMaterial::Brick: return Brick(U, V, InX, InY, InEdge, InFace);
-	case MergeMaterial::Stone: return Stone(U, V, InX, InY);
-	case MergeMaterial::Wood: return Wood(U, V, InFace);
-	case MergeMaterial::Water: return Water(InX, InY);
-	case MergeMaterial::Forest: return Forest(InX, InY);
-	case MergeMaterial::Dirt: return Dirt(InX, InY);
-	case MergeMaterial::Road: return Road(InX, InY, InEdge);
+	case EMergeMaterial::Brick:
+		return Brick(U, V, InX, InY, InEdge, InFace);
+	case EMergeMaterial::Stone:
+		return Stone(U, V, InX, InY);
+	case EMergeMaterial::Wood:
+		return Wood(U, V, InFace);
+	case EMergeMaterial::Water:
+		return Water(InX, InY);
+	case EMergeMaterial::Forest:
+		return Forest(InX, InY);
+	case EMergeMaterial::Dirt:
+		return Dirt(InX, InY);
+	case EMergeMaterial::Road:
+		return Road(InX, InY, InEdge);
 	}
 	return {};
 }

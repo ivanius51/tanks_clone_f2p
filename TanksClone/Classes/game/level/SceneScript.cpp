@@ -13,6 +13,7 @@
 #include "game/objects/Vehicle.h"
 #include "model/ai/AiTactic.h"
 #include "model/combat/GameEvents.h"
+#include "model/base/MathTypes.h"
 
 namespace game
 {
@@ -297,12 +298,12 @@ void SceneScript::SetTactic(const std::string& InActor, const std::string& InTac
 	{
 		return;
 	}
-	for (std::size_t Index = 0; Index < static_cast<std::size_t>(model::AiTactic::Count); ++Index)
+	for (std::size_t Index = 0; Index < static_cast<std::size_t>(model::EAiTactic::Count); ++Index)
 	{
-		if (model::GetTacticName(static_cast<model::AiTactic>(Index)) == InTactic)
+		if (model::GetTacticName(static_cast<model::EAiTactic>(Index)) == InTactic)
 		{
-			Actor->GetAi()->ForceTactic(static_cast<model::AiTactic>(Index));
-			Actor->GetAi()->SetLockedToBase(static_cast<model::AiTactic>(Index) == model::AiTactic::AttackBase);
+			Actor->GetAi()->ForceTactic(static_cast<model::EAiTactic>(Index));
+			Actor->GetAi()->SetLockedToBase(static_cast<model::EAiTactic>(Index) == model::EAiTactic::AttackBase);
 			return;
 		}
 	}

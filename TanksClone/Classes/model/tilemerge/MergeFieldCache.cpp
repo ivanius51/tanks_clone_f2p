@@ -7,19 +7,19 @@ namespace game::model
 {
 namespace
 {
-constexpr float SoftBelowThreshold = 0.03f;
-constexpr float SearchMargin = 0.12f;
-constexpr float HardJitterScale = 3.0f;
+	constexpr float SoftBelowThreshold = 0.03f;
+	constexpr float SearchMargin = 0.12f;
+	constexpr float HardJitterScale = 3.0f;
 
-float Rounded(const float InT, const float InRoundness)
-{
-	return InT + (InT * InT * (3.0f - 2.0f * InT) - InT) * InRoundness;
-}
+	float Rounded(const float InT, const float InRoundness)
+	{
+		return InT + (InT * InT * (3.0f - 2.0f * InT) - InT) * InRoundness;
+	}
 
-float Bilinear(const float InA, const float InB, const float InC, const float InD, const float InU, const float InV)
-{
-	return (InA * (1.0f - InU) + InB * InU) * (1.0f - InV) + (InC * (1.0f - InU) + InD * InU) * InV;
-}
+	float Bilinear(const float InA, const float InB, const float InC, const float InD, const float InU, const float InV)
+	{
+		return (InA * (1.0f - InU) + InB * InU) * (1.0f - InV) + (InC * (1.0f - InU) + InD * InU) * InV;
+	}
 }
 
 MergeFieldCache::MergeFieldCache(const TileMergeField& InField, const int InFirstColumn, const int InFirstRow, const int InEndColumn, const int InEndRow, const int InMargin)
@@ -40,7 +40,7 @@ MergeFieldCache::MergeFieldCache(const TileMergeField& InField, const int InFirs
 			float Sum = 0.0f;
 			for (size_t Material = 0; Material < MaterialCount; ++Material)
 			{
-				const float Amount = InField.GetValue(static_cast<MergeMaterial>(Material), FirstColumn + Column, FirstRow + Row);
+				const float Amount = InField.GetValue(static_cast<EMergeMaterial>(Material), FirstColumn + Column, FirstRow + Row);
 				Values[Cell * MaterialCount + Material] = Amount;
 				Sum += Amount;
 			}
@@ -53,7 +53,7 @@ float MergeFieldCache::Value(const size_t InMaterial, const int InColumn, const 
 {
 	if (!IsInWindow(InColumn, InRow))
 	{
-		return Source.GetValue(static_cast<MergeMaterial>(InMaterial), InColumn, InRow);
+		return Source.GetValue(static_cast<EMergeMaterial>(InMaterial), InColumn, InRow);
 	}
 	return Values[Slot(InColumn, InRow) * MaterialCount + InMaterial];
 }
@@ -67,7 +67,7 @@ float MergeFieldCache::SumValue(const int InColumn, const int InRow) const
 	float Sum = 0.0f;
 	for (size_t Material = 0; Material < MaterialCount; ++Material)
 	{
-		Sum += Source.GetValue(static_cast<MergeMaterial>(Material), InColumn, InRow);
+		Sum += Source.GetValue(static_cast<EMergeMaterial>(Material), InColumn, InRow);
 	}
 	return std::min(Sum, 1.0f);
 }
@@ -127,7 +127,7 @@ MergeSample MergeFieldCache::Sample(const float InX, const float InY, const floa
 	float BestValue = -1.0f;
 	for (size_t Material = 0; Material < MaterialCount; ++Material)
 	{
-		const MergeMaterial Kind = static_cast<MergeMaterial>(Material);
+		const EMergeMaterial Kind = static_cast<EMergeMaterial>(Material);
 		const float Hard = IsFloorMaterial(Kind) ? InSettings.GetFloorHardBorder() : (InSettings.GetMaterial(Kind).bHardBorder ? InSettings.GetHardBorder() : 0.0f);
 		const float Reach = std::min(Hard * HardJitterScale, 1.0f);
 		const int StepColumn = static_cast<int>(std::floor(InX + InJitterX * Reach));

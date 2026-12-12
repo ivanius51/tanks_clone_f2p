@@ -95,6 +95,7 @@
 #include "model/editor/EditorLayout.h"
 #include "model/editor/EditorPalette.h"
 #include "model/tilemerge/GroundMap.h"
+#include "game/control/GameCommand.h"
 #include "model/editor/LevelLegend.h"
 #include "services/ConfigRefs.h"
 #include "services/LevelLegendManager.h"
@@ -344,9 +345,6 @@ void AddMovementTankHeadlessTests(TestSuite& InSuite)
 							}
 						}
 						InContext.Expect(!CurrentEnemies.IsEmpty(), "an enemy appeared");
-						InContext.Note(std::to_string(CurrentEnemies.Size()) + " enemies appeared in one second from one point");
-						});
-
-
+						InContext.Note(std::to_string(CurrentEnemies.Size()) + " enemies appeared in one second from one point"); });
 }
 } // namespace game::tests

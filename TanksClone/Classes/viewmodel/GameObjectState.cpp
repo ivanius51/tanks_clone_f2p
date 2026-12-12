@@ -8,6 +8,7 @@
 #include "model/base/Scheduler.h"
 #include "model/combat/GameEvents.h"
 #include "model/base/SimulationClock.h"
+#include "game/control/GameCommand.h"
 
 namespace game::viewmodel
 {
@@ -25,14 +26,13 @@ const model::GameObject& GameObjectState::GetModel() const
 void GameObjectState::Configure(const model::JsonValue::Object& InData)
 {
 	Model.Configure(InData);
-	// "Vehicle ENEMY_RAM": the type and the config's name (or texture), kept for the matching removal line.
+#ifdef TANKS_LIFE_LOG
 	const auto Text = [&InData](const char* const InKey)
 	{
 		const model::JsonValue* const Value = InData.Find(InKey);
 		return Value && Value->IsString() ? Value->AsString() : std::string();
 	};
 	const std::string Name = Text("name");
-#ifdef TANKS_LIFE_LOG
 	LifeLabel = Text("object_type") + " " + (Name.empty() ? Text("texture_path") : Name);
 	LIFE_LOG("life + object %s %p", LifeLabel.c_str(), static_cast<const void*>(this));
 #endif

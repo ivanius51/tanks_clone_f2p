@@ -12,6 +12,7 @@
 #include "view/cocos/fx/TankTilt.h"
 #include "model/base/ConfigNode.h"
 #include "model/base/SimulationClock.h"
+#include "model/tilemerge/TileMergeSettings.h"
 #include "services/ConfigRefs.h"
 #include "core/ResourceIds.h"
 #include "model/render/DepthHeights.h"
@@ -141,9 +142,9 @@ void VehicleView::UpdateBodyShadow(cocos2d::Node* const InNode, const cocos2d::V
 	// A tank still fading in casts a shadow of the same strength.
 	Shadow.setOpacity(Hull.getDisplayedOpacity());
 	const bool bTiltLook = Depth.IsTiltEnabled();
-	const float Height = Settings.GetHeights().GetCaster(model::DepthCaster::Hull);
+	const float Height = Settings.GetHeights().GetCaster(model::EDepthCaster::Hull);
 	// Without the tilted look the shadow falls as far as a wall's does; with it the sprite shadow is the shorter one.
-	const model::Vec2f Fall = (bTiltLook ? Settings.GetSpriteShadow(Height) : Settings.GetScreenShadow(Settings.GetHeights().GetWall(model::MergeMaterial::Brick))) * TileSize + view::cocos::GroundShadow::GetFlashPush(*Visual, Height) * Settings.GetLight().GetSpriteShadowLength();
+	const model::Vec2f Fall = (bTiltLook ? Settings.GetSpriteShadow(Height) : Settings.GetScreenShadow(Settings.GetHeights().GetWall(model::EMergeMaterial::Brick))) * TileSize + view::cocos::GroundShadow::GetFlashPush(*Visual, Height) * Settings.GetLight().GetSpriteShadowLength();
 	Shadow.setPosition(InPosition);
 	Shadow.setRotation(Visual->getRotation());
 	Shadow.setScale(Visual->getScaleX(), Visual->getScaleY());

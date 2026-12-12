@@ -26,7 +26,7 @@ struct ArtStyleDef
 	bool bTankShadow = false;
 	/** Ruts left by a tank turning on the spot. */
 	bool bTurnRuts = true;
-	model::WallViewMode WallView = model::WallViewMode::TopDown;
+	model::EWallViewMode WallView = model::EWallViewMode::TopDown;
 };
 
 /** The definition of a profile art style; an out of range value is clamped. */

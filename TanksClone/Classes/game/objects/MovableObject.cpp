@@ -8,6 +8,7 @@
 #include "core/GameConstants.h"
 #include "core/GameContext.h"
 #include "game/ObjectsFactory.h"
+#include "game/control/GameCommand.h"
 #include "model/physics/Collision.h"
 #include "model/physics/CornerSlide.h"
 #include "model/combat/TurnState.h"
@@ -174,8 +175,8 @@ bool MovableObject::SlideAroundCorner(const float InStep)
 {
 	// The rule itself lives in the model; here only "does the body fit there" is answered.
 	model::Vec2f Slide;
-	if (!model::collision::FindCornerSlide(GetPosition(), Direction, InStep, CornerAssist, CornerProbeStep,
-			[this](const model::Vec2f& InPosition) { return CanMoveTo(InPosition); }, Slide))
+	if (!model::collision::FindCornerSlide(GetPosition(), Direction, InStep, CornerAssist, CornerProbeStep, [this](const model::Vec2f& InPosition)
+			{ return CanMoveTo(InPosition); }, Slide))
 	{
 		return false;
 	}
@@ -512,7 +513,7 @@ std::uint64_t MovableObject::GetControlStateKey() const
 {
 	model::StateHash Hash;
 	Hash.Add(static_cast<std::uint64_t>(bIsRunning) | static_cast<std::uint64_t>(bMoveAfterTurn) << 1 | static_cast<std::uint64_t>(bIsBlocked) << 2
-		| static_cast<std::uint64_t>(Turn.IsTurning()) << 3 | static_cast<std::uint64_t>(Arc.IsTurning()) << 4);
+			 | static_cast<std::uint64_t>(Turn.IsTurning()) << 3 | static_cast<std::uint64_t>(Arc.IsTurning()) << 4);
 	Hash.AddFloat(Turn.IsTurning() ? Turn.GetTarget() : 0.0f);
 	Hash.AddFloat(Arc.IsTurning() ? Arc.GetTarget() : 0.0f);
 	Hash.AddFloat(GetFacing());

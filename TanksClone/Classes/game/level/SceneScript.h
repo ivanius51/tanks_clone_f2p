@@ -3,7 +3,7 @@
 #include <map>
 #include <string>
 
-#include "model/base/MathTypes.h"
+#include "model/base/MathTypesFwd.h"
 
 #include "model/render/ScriptCamera.h"
 #include "model/base/ScriptPlayer.h"

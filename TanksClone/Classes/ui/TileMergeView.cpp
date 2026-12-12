@@ -110,8 +110,8 @@ void TileMergeView::BuildBackend()
 {
 	const int FieldColumns = Field.GetColumns();
 	const int FieldRows = Field.GetRows();
-	const model::MergeBakeBackend Backend = Settings.GetBakeBackend();
-	if (Backend == model::MergeBakeBackend::Gpu)
+	const model::EMergeBakeBackend Backend = Settings.GetBakeBackend();
+	if (Backend == model::EMergeBakeBackend::Gpu)
 	{
 		Gpu.Reset(TileMergeGpu::Create(Settings, Seed, Subdivision, FieldColumns, FieldRows, this));
 	}
@@ -120,7 +120,7 @@ void TileMergeView::BuildBackend()
 		bGpuDirty = true;
 		return;
 	}
-	if (Backend == model::MergeBakeBackend::Reference)
+	if (Backend == model::EMergeBakeBackend::Reference)
 	{
 		Baker = MakeUnique<model::TileMergeBaker>(Settings, Seed, Subdivision);
 	}
@@ -258,7 +258,7 @@ void TileMergeView::MarkWholeDirty(Chunk& InChunk)
 	InChunk.Dirty = { InChunk.Area.FirstColumn, InChunk.Area.FirstRow, InChunk.Area.FirstColumn + InChunk.Area.Columns, InChunk.Area.FirstRow + InChunk.Area.Rows };
 }
 
-void TileMergeView::SetCell(const int InColumn, const int InRow, const model::MergeMaterial InMaterial, const float InAmount)
+void TileMergeView::SetCell(const int InColumn, const int InRow, const model::EMergeMaterial InMaterial, const float InAmount)
 {
 	if (Settings.GetFadeTime() > 0.0f)
 	{

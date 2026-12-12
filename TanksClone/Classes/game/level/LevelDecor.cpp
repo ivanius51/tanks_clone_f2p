@@ -20,7 +20,7 @@ namespace
 		return static_cast<std::size_t>(InRow) * static_cast<std::size_t>(InColumns) + static_cast<std::size_t>(InColumn);
 	}
 
-	TArray<std::uint8_t> BuildGroundMask(const LevelData& InLevel, const model::MergeMaterial InMaterial)
+	TArray<std::uint8_t> BuildGroundMask(const LevelData& InLevel, const model::EMergeMaterial InMaterial)
 	{
 		const int Columns = InLevel.GetColumnCount();
 		const int Rows = InLevel.GetRowCount();
@@ -32,7 +32,7 @@ namespace
 			for (int Column = 0; Column < Columns && Column < static_cast<int>(InLevel.Ground[Row].size()); ++Column)
 			{
 				const model::GroundEntry* const Entry = Legend.FindGround(InLevel.Ground[Row][Column]);
-				model::MergeMaterial Material = model::MergeMaterial::Water;
+				model::EMergeMaterial Material = model::EMergeMaterial::Water;
 				if (Entry && model::TileMergeSettings::FindMaterial(Entry->Merge, Material) && Material == InMaterial)
 				{
 					Mask[CellIndex(Column, Row, Columns)] = 1;
@@ -89,7 +89,7 @@ bool LevelDecor::Place(const LevelData& InLevel, const std::string& InTileset, m
 	// Any floor material (water, mud, road, forest) keeps the decor off: it belongs to the plain ground.
 	TArray<std::uint8_t> Floor;
 	Floor.Resize(Cells, 0);
-	for (const model::MergeMaterial Material : { model::MergeMaterial::Water, model::MergeMaterial::Dirt, model::MergeMaterial::Road, model::MergeMaterial::Forest })
+	for (const model::EMergeMaterial Material : { model::EMergeMaterial::Water, model::EMergeMaterial::Dirt, model::EMergeMaterial::Road, model::EMergeMaterial::Forest })
 	{
 		const TArray<std::uint8_t> Mask = BuildGroundMask(InLevel, Material);
 		for (std::size_t Cell = 0; Cell < Floor.Size() && Cell < Mask.Size(); ++Cell)

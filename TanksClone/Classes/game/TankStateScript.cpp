@@ -12,6 +12,7 @@
 #include "game/objects/Vehicle.h"
 #include "model/ai/AiTactic.h"
 #include "services/ConfigRefs.h"
+#include "model/base/MathTypes.h"
 
 namespace game
 {
@@ -32,16 +33,16 @@ namespace
 		return model::Vec2f(static_cast<float>(InNode.GetItem(0)->ReadNumber().value_or(0.0)), static_cast<float>(InNode.GetItem(1)->ReadNumber().value_or(0.0)));
 	}
 
-	model::AiTactic FindTactic(const std::string& InName)
+	model::EAiTactic FindTactic(const std::string& InName)
 	{
-		for (size_t Index = 0; Index < static_cast<size_t>(model::AiTactic::Count); ++Index)
+		for (size_t Index = 0; Index < static_cast<size_t>(model::EAiTactic::Count); ++Index)
 		{
-			if (model::GetTacticName(static_cast<model::AiTactic>(Index)) == InName)
+			if (model::GetTacticName(static_cast<model::EAiTactic>(Index)) == InName)
 			{
-				return static_cast<model::AiTactic>(Index);
+				return static_cast<model::EAiTactic>(Index);
 			}
 		}
-		return model::AiTactic::Wander;
+		return model::EAiTactic::Wander;
 	}
 
 	void StartEffect(Vehicle& InTank, const TankStateEffect& InEffect, const size_t InIndex)
@@ -58,8 +59,7 @@ namespace
 				{
 					const model::Vec2f Shot(InEffect.Shot.X, InEffect.Shot.Y);
 					Guard->PlayEffect(InEffect.Effect, Guard->GetPosition() - Shot * (TileSize * 0.5f), Shot);
-				}
-			});
+				} });
 	}
 }
 

@@ -2,16 +2,14 @@
 
 #include "cocos2d.h"
 
-#include "model/render/DepthHeights.h"
-
 namespace game::model
 {
 struct ShadowShape;
+enum class EDepthCaster;
 }
 
 namespace game::view::cocos
 {
-
 /**
  * The ground shadow of a small caster (bullet, bonus, wreck, flying turret, base): a dark copy of the caster's
  * sprite, under it, moved away from the shared light (DepthLook) by the caster's height. Growing past its
@@ -21,7 +19,7 @@ namespace game::view::cocos
 class GroundShadow
 {
 public:
-	static void Attach(cocos2d::Sprite& InCaster, model::DepthCaster InKind);
+	static void Attach(cocos2d::Sprite& InCaster, model::EDepthCaster InKind);
 	/** The caster was resized to its configured size: its shadow takes the new scale as the ground scale (no-op without a shadow). */
 	static void Rebase(cocos2d::Node& InCaster);
 	/** The caster is going: its shadow stops following it and fades out where it lies. */
@@ -32,7 +30,7 @@ public:
 	static model::Vec2f GetFlashPush(const cocos2d::Node& InCaster, float InHeight);
 	static cocos2d::Sprite* Find(const cocos2d::Node& InCaster);
 	/** The kind a caster's shadow was attached with; false when it has none. */
-	static bool GetKind(const cocos2d::Node& InCaster, model::DepthCaster& OutKind);
+	static bool GetKind(const cocos2d::Node& InCaster, model::EDepthCaster& OutKind);
 	/** A building's standing height as a share of its full height (0..1): a worn building throws a shorter shadow. */
 	static void SetBuildingShare(cocos2d::Node& InCaster, float InShare);
 	/**
@@ -46,10 +44,10 @@ public:
 	static constexpr const char* HeightProxyName = "ground_shadow_height";
 
 private:
-	static void Refresh(cocos2d::Sprite& InShadow, model::DepthCaster InKind, float InGroundScale);
+	static void Refresh(cocos2d::Sprite& InShadow, model::EDepthCaster InKind, float InGroundScale);
 	/** A building's shadow is the sweep of its footprint along the fall of its height, like a wall's, drawn as one polygon. */
 	static void RefreshBuilding(cocos2d::Sprite& InShadow, cocos2d::Sprite& InCaster);
 	/** Returns the squash applied to the caster (1 when not tilted). */
-	static float UpdateTilt(cocos2d::Sprite& InCaster, model::DepthCaster InKind);
+	static float UpdateTilt(cocos2d::Sprite& InCaster, model::EDepthCaster InKind);
 };
 } // namespace game::view::cocos

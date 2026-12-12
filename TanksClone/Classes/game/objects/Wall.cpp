@@ -52,11 +52,14 @@ void Wall::Configure(const model::JsonValue::Object& InData)
 	DoorCells = DataConverter::GetInt(InData, "door_cells", 0);
 	Body.GetMask().Hollow(WallCells);
 	Body.GetMask().Door(WallCells, DoorCells);
-	MaxHealth = std::max(0, DataConverter::GetInt(InData, "building_health", 0));
-	Health = MaxHealth;
 	CollapseDamage = DataConverter::GetInt(InData, "collapse_damage", 0);
 	bBase = DataConverter::GetBool(InData, "base", false);
-	bHasMergeMaterial = model::TileMergeSettings::FindMaterial(DataConverter::GetString(InData, "merge", ""), MergeMaterial);
+	model::EMergeMaterial Material;
+	EMergeMaterial.Reset();
+	if (model::TileMergeSettings::FindMaterial(DataConverter::GetString(InData, "merge", ""), Material))
+	{
+		EMergeMaterial.Set(Material);
+	}
 	Contents = DataConverter::GetString(InData, "contents", "");
 	DropTable = DataConverter::GetString(InData, "drop_table", "");
 	BlastRadius = DataConverter::GetFloat(InData, "blast_radius_tiles", 0.0f) * TileSize;
@@ -161,6 +164,10 @@ void Wall::SetMergeView(ports::IMergedWalls* const InView)
 
 void Wall::UpdateMergeView()
 {
+	if (!MergeView || !EMergeMaterial.Has())
+	{
+		return;
+	}
 	const int Side = MergeView->GetSubdivision();
 	for (int Row = 0; Row < Side; ++Row)
 	{
@@ -169,7 +176,7 @@ void Wall::UpdateMergeView()
 			const int MaskColumn = Column * GetMask().GetCellsPerSide() / Side;
 			const int MaskRow = (Side - 1 - Row) * GetMask().GetCellsPerSide() / Side;
 			const float Amount = !IsDestroying() && GetMask().IsSolid(MaskColumn, MaskRow) ? 1.0f : 0.0f;
-			MergeView->SetCell(MergeColumn * Side + Column, MergeRow * Side + Row, MergeMaterial, Amount);
+			MergeView->SetCell(MergeColumn * Side + Column, MergeRow * Side + Row, EMergeMaterial.Get(), Amount);
 		}
 	}
 }
@@ -288,8 +295,8 @@ int Wall::Chip(const model::RectF& InArea, const model::HitSide InSide, const fl
 	if (IsBuilding())
 	{
 		// Every side wears the same pool, whoever shoots and from wherever (inside included).
-		Health -= std::max(std::max(InBulletDamage, InDamage), 1);
-		if (Health <= 0)
+		ApplyDamage(std::max(std::max(InBulletDamage, InDamage), 1), GetLastDamageSource());
+		if (GetHealth() <= 0)
 		{
 			const int Standing = GetMask().CountSolid();
 			Collapse();
@@ -315,7 +322,10 @@ void Wall::Collapse()
 	{
 		return;
 	}
-	Health = 0;
+	if (GetHealth() > 0)
+	{
+		ApplyDamage(GetHealth(), GetLastDamageSource());
+	}
 	events::Report("building.collapsed");
 	Kill();
 }
@@ -351,7 +361,7 @@ void Wall::Redraw()
 {
 	if (IsBuilding() && GetVisual())
 	{
-		GetVisual()->DrawBuilding(static_cast<float>(Health) / static_cast<float>(MaxHealth), static_cast<int>(GetCollisionRect().Origin.X * 7.0f + GetCollisionRect().Origin.Y * 13.0f));
+		GetVisual()->DrawBuilding(static_cast<float>(GetHealth()) / static_cast<float>(GetMaxHealth()), static_cast<int>(GetCollisionRect().Origin.X * 7.0f + GetCollisionRect().Origin.Y * 13.0f));
 	}
 	if (MergeView)
 	{
@@ -410,12 +420,13 @@ std::uint32_t Wall::FindOpenBelow() const
 void Wall::RedrawAbove()
 {
 	// What stands higher up may now show (or lose) its front face.
-	if (!MergeView && IsInWorld())
+	if (MergeView || !IsInWorld())
 	{
-		if (Wall* const Above = FindNeighbour(1.0f))
-		{
-			Above->Redraw();
-		}
+		return;
+	}
+	if (Wall* const Above = FindNeighbour(1.0f))
+	{
+		Above->Redraw();
 	}
 }
 

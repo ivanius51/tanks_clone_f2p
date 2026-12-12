@@ -202,7 +202,7 @@ void AddTankTests(TestSuite& InSuite)
 						const view::cocos::TankTilt Tilt{ view::cocos::TankTiltSettings() };
 						model::DepthLookSettings Depth;
 						Depth.GetCamera().SetPitchDeg(60.0f);
-						Depth.GetHeights().SetCaster(model::DepthCaster::Turret, 0.2f);
+						Depth.GetHeights().SetCaster(model::EDepthCaster::Turret, 0.2f);
 						Depth.GetLight().SetAzimuthDeg(135.0f);
 						Depth.GetLight().SetElevationDeg(45.0f);
 						constexpr float TestTileSize = 32.0f;
@@ -236,6 +236,5 @@ void AddTankTests(TestSuite& InSuite)
 							InContext.Expect(Shadow != nullptr, "the turret has a shadow");
 							Hull->removeFromParent();
 						} });
-
 }
 } // namespace game::tests

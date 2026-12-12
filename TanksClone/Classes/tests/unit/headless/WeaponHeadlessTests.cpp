@@ -93,6 +93,7 @@
 #include "model/editor/EditorLayout.h"
 #include "model/editor/EditorPalette.h"
 #include "model/tilemerge/GroundMap.h"
+#include "game/control/GameCommand.h"
 #include "model/editor/LevelLegend.h"
 #include "services/ConfigRefs.h"
 #include "services/LevelLegendManager.h"

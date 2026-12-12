@@ -11,6 +11,7 @@
 #include "core/ResourceIds.h"
 #include "game/EventReport.h"
 #include "game/ObjectsFactory.h"
+#include "game/control/GameCommand.h"
 #include "model/combat/LobFlight.h"
 #include "model/combat/ShotSide.h"
 #include "model/tilemerge/TileMergeSettings.h"

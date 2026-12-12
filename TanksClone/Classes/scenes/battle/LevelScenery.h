@@ -48,7 +48,7 @@ private:
 	/** Decor of the tileset (stones, tufts, big objects): on the ground and at the foot of walls. */
 	void AddDecor(cocos2d::Node& InWorld) const;
 	TArray<std::uint8_t> BuildWallMask() const;
-	TArray<std::uint8_t> BuildGroundMask(model::MergeMaterial InMaterial) const;
+	TArray<std::uint8_t> BuildGroundMask(model::EMergeMaterial InMaterial) const;
 
 	const LevelData* Level = nullptr;
 	std::string Tileset;

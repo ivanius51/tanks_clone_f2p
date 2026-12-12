@@ -1,5 +1,7 @@
 #include "model/ai/AiTactics.h"
+
 #include "templates/TContainers.h"
+#include "model/base/MathTypes.h"
 
 #include <algorithm>
 #include <cmath>
@@ -55,7 +57,8 @@ bool AiTactics::ShouldRetreat(const float InHealthShare, const float InRetreatBe
 
 bool AiTactics::IsClosest(const float InOwn, const TArray<float>& InOthers)
 {
-	return std::none_of(InOthers.begin(), InOthers.end(), [InOwn](const float InOther) { return InOther < InOwn; });
+	return std::none_of(InOthers.begin(), InOthers.end(), [InOwn](const float InOther)
+		{ return InOther < InOwn; });
 }
 
 bool AiTactics::IsExposed(const Vec2f& InPosition, const Vec2f& InShooter, const float InTolerance)

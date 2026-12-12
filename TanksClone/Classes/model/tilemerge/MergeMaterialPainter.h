@@ -2,7 +2,7 @@
 
 #include <cstdint>
 
-#include "model/tilemerge/TileMergeSettings.h"
+#include "model/tilemerge/TileMergeSettingsFwd.h"
 #include "templates/TContainers.h"
 
 namespace game::model
@@ -50,7 +50,7 @@ public:
 	void SetWallImages(const MergeImage* InDetail, const MergeImage* InMasks);
 	float Hash(int InX, int InY) const;
 	float Noise(float InX, float InY) const;
-	MergeColor Fill(MergeMaterial InMaterial, float InX, float InY, float InEdge, const FacePoint& InFace = FacePoint()) const;
+	MergeColor Fill(EMergeMaterial InMaterial, float InX, float InY, float InEdge, const FacePoint& InFace = FacePoint()) const;
 	void AddOverlay(MergeColor& InOut, float InX, float InY, int InPixelX, int InPixelY, float InEdge) const;
 
 private:

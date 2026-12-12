@@ -26,6 +26,7 @@
 #include "model/progression/DifficultyBook.h"
 #include "ports/IMergedWalls.h"
 #include "model/base/ResourceId.h"
+#include "model/base/MathTypes.h"
 
 namespace game
 {

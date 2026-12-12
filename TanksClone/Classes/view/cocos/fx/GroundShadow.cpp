@@ -9,6 +9,7 @@
 #include "view/cocos/fx/ShadowLayer.h"
 #include "view/cocos/fx/TankTilt.h"
 #include "model/render/ShadowShape.h"
+#include "model/render/DepthHeights.h"
 #include "services/DepthLook.h"
 #include "view/cocos/fx/SpriteLight.h"
 
@@ -87,7 +88,7 @@ namespace
 	}
 }
 
-void GroundShadow::Attach(cocos2d::Sprite& InCaster, const model::DepthCaster InKind)
+void GroundShadow::Attach(cocos2d::Sprite& InCaster, const model::EDepthCaster InKind)
 {
 	// Attaching again takes the caster's current scale as its ground scale (e.g. after it was sized to its tank).
 	InCaster.removeChildByName(NodeName);
@@ -96,7 +97,7 @@ void GroundShadow::Attach(cocos2d::Sprite& InCaster, const model::DepthCaster In
 	Shadow->setName(NodeName);
 	Shadow->setTag(static_cast<int>(InKind));
 	InCaster.addChild(Shadow, ShadowZ);
-	if (InKind == model::DepthCaster::Building)
+	if (InKind == model::EDepthCaster::Building)
 	{
 		cocos2d::Sprite* const Proxy = cocos2d::Sprite::create();
 		Proxy->setName(HeightProxyName);
@@ -117,7 +118,7 @@ void GroundShadow::Rebase(cocos2d::Node& InCaster)
 	auto* const Caster = dynamic_cast<cocos2d::Sprite*>(&InCaster);
 	if (cocos2d::Sprite* const Shadow = Caster ? Find(InCaster) : nullptr)
 	{
-		Attach(*Caster, static_cast<model::DepthCaster>(Shadow->getTag()));
+		Attach(*Caster, static_cast<model::EDepthCaster>(Shadow->getTag()));
 	}
 }
 
@@ -132,14 +133,14 @@ void GroundShadow::Release(cocos2d::Node& InCaster)
 	Shadow->runAction(cocos2d::Sequence::create(cocos2d::FadeOut::create(ReleaseFadeSeconds), cocos2d::RemoveSelf::create(), nullptr));
 }
 
-bool GroundShadow::GetKind(const cocos2d::Node& InCaster, model::DepthCaster& OutKind)
+bool GroundShadow::GetKind(const cocos2d::Node& InCaster, model::EDepthCaster& OutKind)
 {
 	const cocos2d::Sprite* const Shadow = Find(InCaster);
 	if (!Shadow)
 	{
 		return false;
 	}
-	OutKind = static_cast<model::DepthCaster>(Shadow->getTag());
+	OutKind = static_cast<model::EDepthCaster>(Shadow->getTag());
 	return true;
 }
 
@@ -173,7 +174,7 @@ void GroundShadow::LeaveRuin(cocos2d::Node& InBlock, const float InSeconds)
 	Ruin->setPosition(InBlock.getPosition());
 	Ruin->setScale(InBlock.getScaleX(), InBlock.getScaleY());
 	Layer->addChild(Ruin, InBlock.getLocalZOrder());
-	Attach(*Ruin, model::DepthCaster::Building);
+	Attach(*Ruin, model::EDepthCaster::Building);
 	if (cocos2d::Sprite* const Shadow = Find(*Ruin))
 	{
 		auto* const Box = new ShareBox();
@@ -195,14 +196,14 @@ cocos2d::Sprite* GroundShadow::Find(const cocos2d::Node& InCaster)
 	return static_cast<cocos2d::Sprite*>(InCaster.getChildByName(NodeName));
 }
 
-void GroundShadow::Refresh(cocos2d::Sprite& InShadow, const model::DepthCaster InKind, const float InGroundScale)
+void GroundShadow::Refresh(cocos2d::Sprite& InShadow, const model::EDepthCaster InKind, const float InGroundScale)
 {
 	auto* const Caster = static_cast<cocos2d::Sprite*>(InShadow.getParent());
 	DepthLook& Depth = GameContext::Get<DepthLook>();
 	const model::DepthLookSettings& Settings = Depth.GetSettings();
 	const model::SceneLight& Light = Settings.GetLight();
 	const float Squash = Caster ? UpdateTilt(*Caster, InKind) : 1.0f;
-	if (!Caster || (!Caster->getSpriteFrame() && InKind != model::DepthCaster::Building) || !Depth.IsShadowEnabled() || Light.GetShadowOpacity() <= 0.0f)
+	if (!Caster || (!Caster->getSpriteFrame() && InKind != model::EDepthCaster::Building) || !Depth.IsShadowEnabled() || Light.GetShadowOpacity() <= 0.0f)
 	{
 		InShadow.setVisible(false);
 		return;
@@ -213,7 +214,7 @@ void GroundShadow::Refresh(cocos2d::Sprite& InShadow, const model::DepthCaster I
 	{
 		Layer->Register(InShadow, *Caster);
 	}
-	if (InKind == model::DepthCaster::Building)
+	if (InKind == model::EDepthCaster::Building)
 	{
 		RefreshBuilding(InShadow, *Caster);
 		return;
@@ -231,7 +232,7 @@ void GroundShadow::Refresh(cocos2d::Sprite& InShadow, const model::DepthCaster I
 	model::Vec2f Fall = Settings.GetSpriteShadow(Settings.GetHeights().GetCaster(InKind) + AirTiles) * TileSize;
 	Fall = Fall + GetFlashPush(*Caster, Settings.GetHeights().GetCaster(InKind)) * Settings.GetLight().GetSpriteShadowLength();
 	// A box caster is raised so that its lid sits on the face; the shadow is its child and would ride up with it, so it starts that much lower.
-	const bool bBox = Squash < 1.0f && (InKind == model::DepthCaster::Crate || InKind == model::DepthCaster::Base || InKind == model::DepthCaster::Building);
+	const bool bBox = Squash < 1.0f && (InKind == model::EDepthCaster::Crate || InKind == model::EDepthCaster::Base || InKind == model::EDepthCaster::Building);
 	const float Lowered = bBox ? Caster->getContentSize().height * CasterScale * (1.0f - Squash) * 0.5f : 0.0f;
 	const cocos2d::Vec2 Local = ToCasterSpace(*Caster, cocos2d::Vec2(Fall.X, Fall.Y - Lowered), Squash, CasterScale);
 	const float ShadowScale = Settings.GetHeights().GetShadowScale(InKind) * InGroundScale / CasterScale;
@@ -290,7 +291,7 @@ void GroundShadow::RefreshBuilding(cocos2d::Sprite& InShadow, cocos2d::Sprite& I
 		}
 	}
 	// The same fall a wall of that height has (the wall shadows' direction), in the caster's own space.
-	const float FullHeight = Settings.GetHeights().GetCaster(model::DepthCaster::Building);
+	const float FullHeight = Settings.GetHeights().GetCaster(model::EDepthCaster::Building);
 	const model::Vec2f Fall = Settings.GetScreenShadow(FullHeight * Share) * TileSize;
 	const float CasterScale = std::max(InCaster.getScaleX(), MinNodeScale);
 	const cocos2d::Vec2 Local = ToCasterSpace(InCaster, cocos2d::Vec2(Fall.X, Fall.Y), 1.0f, CasterScale);
@@ -356,7 +357,7 @@ model::Vec2f GroundShadow::GetFlashPush(const cocos2d::Node& InCaster, const flo
 	return Light.GetFlashes().GetShadowPush(model::Vec2f(At.x, At.y)) * (InHeight * TileSize * FlashShadowTiles);
 }
 
-float GroundShadow::UpdateTilt(cocos2d::Sprite& InCaster, const model::DepthCaster InKind)
+float GroundShadow::UpdateTilt(cocos2d::Sprite& InCaster, const model::EDepthCaster InKind)
 {
 	DepthLook& Depth = GameContext::Get<DepthLook>();
 	const model::DepthLookSettings& Settings = Depth.GetSettings();
@@ -371,7 +372,7 @@ float GroundShadow::UpdateTilt(cocos2d::Sprite& InCaster, const model::DepthCast
 		return 1.0f;
 	}
 	const float Squash = Settings.GetCamera().GetSquash();
-	const bool bBox = InKind == model::DepthCaster::Crate || InKind == model::DepthCaster::Base || InKind == model::DepthCaster::Building;
+	const bool bBox = InKind == model::EDepthCaster::Crate || InKind == model::EDepthCaster::Base || InKind == model::EDepthCaster::Building;
 	cocos2d::Mat4 Tilt = TankTilt::MakeSquash(InCaster.getContentSize(), InCaster.getRotation(), Squash);
 	if (bBox)
 	{

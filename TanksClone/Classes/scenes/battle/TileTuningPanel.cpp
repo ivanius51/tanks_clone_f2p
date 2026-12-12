@@ -46,9 +46,9 @@ void TileTuningPanel::Toggle(cocos2d::Node& InHost, LevelScenery& InScenery)
 			{ return S.GetBrickTopRows(); }, [](model::TileMergeSettings& S, const float V)
 			{ S.SetBrickTopRows(V); } },
 		{ "wall corners", 0.0f, 1.0f, [](const model::TileMergeSettings& S)
-			{ return S.GetMaterial(model::MergeMaterial::Brick).CornerSharpness; }, [](model::TileMergeSettings& S, const float V)
+			{ return S.GetMaterial(model::EMergeMaterial::Brick).CornerSharpness; }, [](model::TileMergeSettings& S, const float V)
 			{
-S.SetCornerSharpness(model::MergeMaterial::Brick, V); S.SetCornerSharpness(model::MergeMaterial::Stone, V); S.SetCornerSharpness(model::MergeMaterial::Wood, V); S.SetCornerSharpness(model::MergeMaterial::Road, V); } },
+S.SetCornerSharpness(model::EMergeMaterial::Brick, V); S.SetCornerSharpness(model::EMergeMaterial::Stone, V); S.SetCornerSharpness(model::EMergeMaterial::Wood, V); S.SetCornerSharpness(model::EMergeMaterial::Road, V); } },
 		{ "roundness", 0.0f, 1.0f, [](const model::TileMergeSettings& S)
 			{ return S.GetRoundness(); }, [](model::TileMergeSettings& S, const float V)
 			{ S.SetRoundness(V); } },

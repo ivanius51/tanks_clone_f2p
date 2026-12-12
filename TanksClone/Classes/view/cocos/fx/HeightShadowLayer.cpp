@@ -3,6 +3,7 @@
 #include "core/GameContext.h"
 #include "view/cocos/fx/ShadowLayer.h"
 #include "core/GameConstants.h"
+#include "model/tilemerge/TileMergeSettings.h"
 #include "services/DepthLook.h"
 #include "view/cocos/fx/GroundShadow.h"
 
@@ -165,8 +166,8 @@ void HeightShadowLayer::visit(cocos2d::Renderer* const InRenderer, const cocos2d
 	WallHeights->end();
 	const auto IsBuilding = [](const cocos2d::Node& InCaster)
 	{
-		model::DepthCaster Kind = model::DepthCaster::Bullet;
-		return GroundShadow::GetKind(InCaster, Kind) && Kind == model::DepthCaster::Building;
+		model::EDepthCaster Kind = model::EDepthCaster::Bullet;
+		return GroundShadow::GetKind(InCaster, Kind) && Kind == model::EDepthCaster::Building;
 	};
 	CasterHeights->beginWithClear(0.0f, 0.0f, 0.0f, 0.0f);
 	if (Casters)
@@ -210,11 +211,11 @@ void HeightShadowLayer::visit(cocos2d::Renderer* const InRenderer, const cocos2d
 	// Where the shadow of one tile of height falls, on screen; the sun is the other way.
 	const model::Vec2f Fall = Settings.GetScreenShadow(1.0f) * (TileSize * World.m[0]);
 	const model::DepthHeights& Heights = Settings.GetHeights();
-	const float Caster = Heights.GetCaster(model::DepthCaster::Hull) + Heights.GetCaster(model::DepthCaster::Turret);
+	const float Caster = Heights.GetCaster(model::EDepthCaster::Hull) + Heights.GetCaster(model::EDepthCaster::Turret);
 	State->setUniformVec2("u_reach", cocos2d::Vec2(-Fall.X / Window.width, -Fall.Y / Window.height));
-	const float Building = Heights.GetCaster(model::DepthCaster::Building);
-	State->setUniformVec2("u_building", cocos2d::Vec2(Building, std::max(Building, Heights.GetWall(model::MergeMaterial::Brick))));
-	State->setUniformVec3("u_heights", cocos2d::Vec3(Heights.GetWall(model::MergeMaterial::Brick), Caster, Opacity));
+	const float Building = Heights.GetCaster(model::EDepthCaster::Building);
+	State->setUniformVec2("u_building", cocos2d::Vec2(Building, std::max(Building, Heights.GetWall(model::EMergeMaterial::Brick))));
+	State->setUniformVec3("u_heights", cocos2d::Vec3(Heights.GetWall(model::EMergeMaterial::Brick), Caster, Opacity));
 	// The texture holds the window; the same step puts its quad over the window.
 	Display->visit(InRenderer, FromWorld, FLAGS_TRANSFORM_DIRTY);
 }

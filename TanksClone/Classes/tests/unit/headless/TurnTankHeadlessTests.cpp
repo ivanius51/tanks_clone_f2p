@@ -93,6 +93,7 @@
 #include "model/editor/EditorLayout.h"
 #include "model/editor/EditorPalette.h"
 #include "model/tilemerge/GroundMap.h"
+#include "game/control/GameCommand.h"
 #include "model/editor/LevelLegend.h"
 #include "services/ConfigRefs.h"
 #include "services/LevelLegendManager.h"
@@ -619,6 +620,5 @@ void ApplyAttachment(const model::Attachment&, model::AttachmentSet::EChange) ov
 						InContext.Expect(Ram->GetPosition().DistanceTo(Stunned) < 1.0f, "stands still while stunned");
 						HeadlessWorld::Advance(2.0f);
 						InContext.Expect(!Ram->IsAiSuspended(), "the AI gets control back after the stun"); });
-
 }
 } // namespace game::tests

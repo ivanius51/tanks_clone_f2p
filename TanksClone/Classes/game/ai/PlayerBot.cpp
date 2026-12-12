@@ -12,12 +12,14 @@
 #include "core/GameContext.h"
 #include "game/ai/AiSettingsLoader.h"
 #include "game/ObjectsFactory.h"
+#include "game/control/GameCommand.h"
 #include "game/objects/Bullet.h"
 #include "model/ai/AiTactics.h"
 #include "game/objects/Pickup.h"
 #include "game/objects/Vehicle.h"
 #include "game/objects/Wall.h"
 #include "model/base/Log.h"
+#include "model/base/MathTypes.h"
 
 namespace game
 {
@@ -56,12 +58,18 @@ namespace
 	{
 		switch (InMove)
 		{
-		case ECommandType::MoveForward: return "up";
-		case ECommandType::MoveBack: return "down";
-		case ECommandType::MoveLeft: return "left";
-		case ECommandType::MoveRight: return "right";
-		case ECommandType::Stop: return "stop";
-		default: return "none";
+		case ECommandType::MoveForward:
+			return "up";
+		case ECommandType::MoveBack:
+			return "down";
+		case ECommandType::MoveLeft:
+			return "left";
+		case ECommandType::MoveRight:
+			return "right";
+		case ECommandType::Stop:
+			return "stop";
+		default:
+			return "none";
 		}
 	}
 
@@ -466,7 +474,7 @@ void PlayerBot::Think()
 		Note(Goal ? "PICKUP: heading for a bonus at (" + std::to_string(static_cast<int>(Goal->GetPosition().X / TileSize)) + "," + std::to_string(static_cast<int>(Goal->GetPosition().Y / TileSize)) + ")" : "PICKUP: none worth it");
 	}
 	PickupGoal = Goal;
-	const ECommandType Move = Goal	   ? ChooseMoveTowards(*Player, Goal->GetPosition() - Player->GetPosition())
+	const ECommandType Move = Goal	  ? ChooseMoveTowards(*Player, Goal->GetPosition() - Player->GetPosition())
 							  : Enemy ? ChooseMoveTowards(*Player, Enemy->GetPosition() - Player->GetPosition())
 									  : ChooseMoveWithoutEnemies(*Player);
 	GiveMove(*Player, Move);

@@ -98,6 +98,7 @@
 #include "model/editor/EditorLayout.h"
 #include "model/editor/EditorPalette.h"
 #include "model/tilemerge/GroundMap.h"
+#include "model/tilemerge/TileMergeSettings.h"
 #include "model/editor/LevelLegend.h"
 #include "services/ConfigRefs.h"
 #include "services/LevelLegendManager.h"
@@ -226,9 +227,9 @@ void AddDepthLookHeadlessTests(TestSuite& InSuite)
 						InContext.ExpectNear(Settings.GetCamera().GetPitchDeg(), 60.0f, 0.001f, "pitch");
 						InContext.ExpectNear(Settings.GetLight().GetShadowOpacity(), 0.4f, 0.001f, "shadow opacity");
 						InContext.Expect(Settings.GetLight().GetAmbient() == model::Color(200, 210, 255), "ambient color");
-						InContext.ExpectNear(Settings.GetHeights().GetWall(model::MergeMaterial::Brick), 1.0f, 0.001f, "brick height");
-						InContext.ExpectNear(Settings.GetHeights().GetWall(model::MergeMaterial::Stone), 0.8f, 0.001f, "an unlisted wall keeps its default");
-						InContext.ExpectNear(Settings.GetHeights().GetCaster(model::DepthCaster::Hull), 0.3f, 0.001f, "hull height");
+						InContext.ExpectNear(Settings.GetHeights().GetWall(model::EMergeMaterial::Brick), 1.0f, 0.001f, "brick height");
+						InContext.ExpectNear(Settings.GetHeights().GetWall(model::EMergeMaterial::Stone), 0.8f, 0.001f, "an unlisted wall keeps its default");
+						InContext.ExpectNear(Settings.GetHeights().GetCaster(model::EDepthCaster::Hull), 0.3f, 0.001f, "hull height");
 						InContext.Expect(Settings.IsLightShaderEnabled() && Settings.GetFeatures(model::LitClass::Tank).bNormalMap && !Settings.GetFeatures(model::LitClass::Tank).bHighlight, "ultra turns the light shader and normal maps on and the highlight off");
 						InContext.Expect(!Settings.GetFeatures(model::LitClass::Floor).bNormalMap, "a class profile can switch a term off for that class only");
 						InContext.ExpectNear(Settings.GetScreenShadow(1.0f).Y, -0.866f, 0.001f, "the screen shadow is the ground shadow seen through the camera");
@@ -319,9 +320,9 @@ void AddDepthLookHeadlessTests(TestSuite& InSuite)
 						Depth.GetLight().SetAzimuthDeg(0.0f);
 						model::TileMergeSettings Walls;
 						Walls.SetSideFacePx(1.0f);
-						Walls.SetWallView(model::WallViewMode::Raised);
+						Walls.SetWallView(model::EWallViewMode::Raised);
 						Depth.ApplyToWalls(Walls);
-						const float Height = Depth.GetHeights().GetWall(model::MergeMaterial::Brick);
+						const float Height = Depth.GetHeights().GetWall(model::EMergeMaterial::Brick);
 						const float Pixels = model::TileMergeSettings::TexturePixelsPerTile;
 						InContext.ExpectNear(Walls.GetShadowOffsetPx(), -Height * Pixels, 0.01f, "light from the right: the wall shadow falls left");
 						InContext.ExpectNear(Walls.GetShadowLengthPx(), 0.0f, 0.01f, "light from the right: no vertical reach");
@@ -336,7 +337,7 @@ void AddDepthLookHeadlessTests(TestSuite& InSuite)
 						InContext.ExpectNear(Walls.GetShadowLengthPx(), -Height * Depth.GetCamera().GetSquash() * Pixels, 0.01f, "light from below: the shadow falls up, squashed by the camera");
 						InContext.ExpectNear(Walls.GetEdgeLightDirY(), 1.0f, 0.001f, "light from below: the lower wall edges are lit (map y grows down)");
 						model::TileMergeSettings Flat;
-						Flat.SetWallView(model::WallViewMode::TopDown);
+						Flat.SetWallView(model::EWallViewMode::TopDown);
 						Depth.ApplyToWalls(Flat);
 						InContext.Expect(!Flat.IsSideView(), "the straight-down view has no side faces, whatever the camera"); });
 
@@ -348,9 +349,9 @@ void AddDepthLookHeadlessTests(TestSuite& InSuite)
 						const std::uint32_t Before = Look.GetRevision();
 						const model::DepthLookSettings& Settings = Look.GetSettings();
 						InContext.ExpectNear(Settings.GetCamera().GetSquash(), 0.78f, 0.005f, "the default camera keeps today's tank squash");
-						const model::Vec2f WallShadow = Settings.GetScreenShadow(Settings.GetHeights().GetWall(model::MergeMaterial::Brick)) * 64.0f;
+						const model::Vec2f WallShadow = Settings.GetScreenShadow(Settings.GetHeights().GetWall(model::EMergeMaterial::Brick)) * 64.0f;
 						InContext.Expect(std::abs(WallShadow.X - 14.0f) < 1.0f && std::abs(WallShadow.Y + 28.0f) < 1.0f, "the default light keeps today's wall shadow (14 px right, 28 px down per 64 px tile)");
-						InContext.ExpectNear(Settings.GetCamera().GetSideHeight(Settings.GetHeights().GetWall(model::MergeMaterial::Brick)) * 64.0f, 32.0f, 1.0f, "the default wall side stays 32 px");
+						InContext.ExpectNear(Settings.GetCamera().GetSideHeight(Settings.GetHeights().GetWall(model::EMergeMaterial::Brick)) * 64.0f, 32.0f, 1.0f, "the default wall side stays 32 px");
 						Look.EditSettings().GetLight().SetAzimuthDeg(0.0f);
 						InContext.Expect(Look.GetRevision() != Before, "an edit bumps the revision");
 						Look.Reload(model::GraphicsQuality::Middle);

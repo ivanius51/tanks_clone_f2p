@@ -1070,6 +1070,9 @@
     <ClInclude Include="..\Classes\core\ObjectEnums.h">
       <Filter>Classes\core</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\core\ObjectEnumsFwd.h">
+      <Filter>Classes\core</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\core\ObjectTypes.h">
       <Filter>Classes\core</Filter>
     </ClInclude>
@@ -1254,6 +1257,9 @@
       <Filter>Classes\model\base</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\model\base\MathTypes.h">
+      <Filter>Classes\model\base</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\base\MathTypesFwd.h">
       <Filter>Classes\model\base</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\model\base\NodeNavigator.h">
@@ -1605,6 +1611,9 @@
       <Filter>Classes\model\tilemerge</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\model\tilemerge\TileMergeSettings.h">
+      <Filter>Classes\model\tilemerge</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\tilemerge\TileMergeSettingsFwd.h">
       <Filter>Classes\model\tilemerge</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\model\tilemerge\WallProjection.h">

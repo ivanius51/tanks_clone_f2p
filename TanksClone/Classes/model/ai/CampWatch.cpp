@@ -1,5 +1,7 @@
 #include "model/ai/CampWatch.h"
 
+#include "model/base/MathTypes.h"
+
 #include <algorithm>
 
 namespace game::model

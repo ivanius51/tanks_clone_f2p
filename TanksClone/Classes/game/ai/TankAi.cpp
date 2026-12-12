@@ -8,6 +8,7 @@
 #include "game/ai/AiSettingsLoader.h"
 #include "core/ConfigReader.h"
 #include "core/GameContext.h"
+#include "game/control/GameCommand.h"
 #include "game/ObjectsFactory.h"
 #include "game/objects/Pickup.h"
 #include "game/objects/Bullet.h"
@@ -17,6 +18,7 @@
 #include "model/base/Random.h"
 #include "templates/TContainers.h"
 #include "model/base/MathTypes.h"
+#include "core/ObjectEnums.h"
 
 namespace game
 {
@@ -50,6 +52,11 @@ TankAi::TankAi(Vehicle& InOwner, const EAiType InType)
 	, FireTable(AiSettingsLoader::LoadEnemyFireTable())
 	, ReflexTable(AiSettingsLoader::LoadEnemyReflexTable())
 	, MoveModTable(AiSettingsLoader::LoadEnemyMoveModTable())
+	, LastCommand(ECommandType::Undefined)
+	, PendingCommand(ECommandType::Undefined)
+	, FakeTurnReturn(ECommandType::Undefined)
+	, Tactic(model::EAiTactic::Wander)
+	, FakeTurnTactic(model::EAiTactic::Wander)
 {
 	Features.Apply(Settings.GetFeatures());
 	Camp.Configure(Settings.GetCampRadius(), Settings.GetCampTime());
@@ -120,7 +127,7 @@ ECommandType TankAi::GetPendingCommand() const
 void TankAi::ChooseDirection()
 {
 	ECommandType Command = AiQueries::RandomMove();
-	Tactic = model::AiTactic::Wander;
+	Tactic = model::EAiTactic::Wander;
 
 	const Vehicle* Player = AiQueries::FindVisiblePlayer(Owner);
 	const bool bCanFocus = Settings.GetFocusOnPlayerChance() > 0.0f && Player && Player->IsInWorld() && Owner.IsInWorld();
@@ -159,29 +166,29 @@ void TankAi::ChooseDirection()
 	if (Chosen == "attack_base_forced")
 	{
 		Command = HeadFor(ForcedBase->GetPosition());
-		Tactic = model::AiTactic::AttackBase;
+		Tactic = model::EAiTactic::AttackBase;
 	}
 	else if (Chosen == "retreat")
 	{
 		Command = AiQueries::MoveAlongMajorAxis(Owner.GetPosition() - Player->GetPosition());
-		Tactic = model::AiTactic::Retreat;
+		Tactic = model::EAiTactic::Retreat;
 	}
 	else if (Chosen == "guard_drop")
 	{
 		Command = GuardMove;
-		Tactic = model::AiTactic::GuardDrop;
+		Tactic = model::EAiTactic::GuardDrop;
 	}
 	else if (Chosen == "attack_base" && Base)
 	{
 		Command = HeadFor(Base->GetPosition());
-		Tactic = model::AiTactic::AttackBase;
+		Tactic = model::EAiTactic::AttackBase;
 	}
 	else if (bFocus && (Chosen == "hunt_camper" || Chosen == "flank" || Chosen == "pin" || Chosen == "chase"))
 	{
-		Tactic = Chosen == "hunt_camper" ? model::AiTactic::HuntCamper
-				 : Chosen == "flank"	 ? model::AiTactic::Flank
-				 : Chosen == "pin"		 ? model::AiTactic::Pin
-										 : model::AiTactic::Chase;
+		Tactic = Chosen == "hunt_camper" ? model::EAiTactic::HuntCamper
+				 : Chosen == "flank"	 ? model::EAiTactic::Flank
+				 : Chosen == "pin"		 ? model::EAiTactic::Pin
+										 : model::EAiTactic::Chase;
 		Command = bFlank ? AiQueries::MoveAlongMinorAxis(Player->GetPosition() - Owner.GetPosition()) : HeadFor(Player->GetPosition());
 	}
 
@@ -221,7 +228,7 @@ bool TankAi::HasFeature(const model::AiFeature InFeature) const
 	return Features.Has(InFeature);
 }
 
-model::AiTactic TankAi::GetTactic() const
+model::EAiTactic TankAi::GetTactic() const
 {
 	return Tactic;
 }
@@ -231,7 +238,7 @@ void TankAi::SetLockedToBase(const bool bInLocked)
 	bLockedToBase = bInLocked;
 }
 
-void TankAi::ForceTactic(const model::AiTactic InTactic)
+void TankAi::ForceTactic(const model::EAiTactic InTactic)
 {
 	Tactic = InTactic;
 }
@@ -301,7 +308,7 @@ ECommandType TankAi::FakeTurn(const ECommandType InCommand)
 	FakeTurnReturn = InCommand;
 	FakeTurnTimer = Settings.GetFakeTurnTime();
 	FakeTurnTactic = Tactic;
-	Tactic = model::AiTactic::FakeTurn;
+	Tactic = model::EAiTactic::FakeTurn;
 	const bool bFirst = RollChance(0.5f);
 	if (IsVerticalMove(InCommand))
 	{
@@ -375,14 +382,14 @@ void TankAi::React(const float InDelta)
 	{
 		const model::Vec2f Away = model::AiTactics::DodgeDirection(Position, Threat->GetPosition(), Threat->GetVelocity());
 		ForceCommand(AiQueries::MoveAlongMajorAxis(Away));
-		Tactic = model::AiTactic::Dodge;
+		Tactic = model::EAiTactic::Dodge;
 		FakeTurnReturn = ECommandType::Undefined;
 		ThinkTimer = std::max(ThinkTimer, Settings.GetDodgeLookahead());
 	}
 	else if (Chosen == "cover" && bSeen)
 	{
 		ForceCommand(AiQueries::MoveAlongMajorAxis(model::AiTactics::SidestepDirection(Position, Player->GetPosition())));
-		Tactic = model::AiTactic::Cover;
+		Tactic = model::EAiTactic::Cover;
 		DodgeTimer = Owner.GetReloadRemaining();
 		ThinkTimer = std::max(ThinkTimer, DodgeTimer);
 	}

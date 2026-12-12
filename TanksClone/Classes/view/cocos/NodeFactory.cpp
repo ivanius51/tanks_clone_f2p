@@ -24,6 +24,7 @@
 #include "game/objects/TankLoader.h"
 #include "game/objects/Wall.h"
 #include "model/base/JsonValue.h"
+#include "model/render/DepthHeights.h"
 #include "services/ConfigRefs.h"
 #include "services/ResourceManager.h"
 #include "view/cocos/FrameLookup.h"
@@ -388,7 +389,7 @@ void PulseNode(cocos2d::Node& InNode)
 
 void AttachGroundShadow(const model::JsonValue::Object& InData, const ENodeType InNodeType, cocos2d::Node& InNode)
 {
-	model::DepthCaster Caster = model::DepthCaster::Bullet;
+	model::EDepthCaster Caster = model::EDepthCaster::Bullet;
 	const std::string Key = DataConverter::GetString(InData, "shadow_caster", "");
 	if (Key.empty() || InNodeType != ENodeType::Sprite)
 	{

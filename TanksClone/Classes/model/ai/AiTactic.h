@@ -5,7 +5,7 @@
 namespace game::model
 {
 /** What an enemy is doing right now; shown over the tank by the AI debug view. */
-enum class AiTactic
+enum class EAiTactic
 {
 	Wander,
 	Chase,
@@ -21,5 +21,5 @@ enum class AiTactic
 	Count
 };
 
-std::string_view GetTacticName(AiTactic InTactic);
+std::string_view GetTacticName(EAiTactic InTactic);
 } // namespace game::model

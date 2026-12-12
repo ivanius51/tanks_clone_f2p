@@ -2,7 +2,7 @@
 
 #include "game/level/LevelLoader.h"
 #include "game/objects/GameObjectFwd.h"
-#include "model/base/MathTypes.h"
+#include "model/base/MathTypesFwd.h"
 #include "ports/IViewFactory.h"
 #include "templates/TContainers.h"
 #include "templates/TFunction.h"

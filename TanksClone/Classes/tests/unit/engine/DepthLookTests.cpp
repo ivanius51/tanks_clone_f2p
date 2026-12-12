@@ -247,7 +247,7 @@ void AddDepthLookTests(TestSuite& InSuite)
 						}
 						const model::DepthLookSettings& Settings = GameContext::Get<DepthLook>().GetSettings();
 						// The silhouette is swept from the tank to where the shadow ends: the last copy lies there.
-						const model::Vec2f Expected = Settings.GetSpriteShadow(Settings.GetHeights().GetCaster(model::DepthCaster::Hull)) * TileSize;
+						const model::Vec2f Expected = Settings.GetSpriteShadow(Settings.GetHeights().GetCaster(model::EDepthCaster::Hull)) * TileSize;
 						const cocos2d::Node* const Far = Shadow->getChildByName("sweep_3");
 						InContext.Expect(Far != nullptr, "the sweep reaches its far end");
 						if (!Far)
@@ -255,7 +255,7 @@ void AddDepthLookTests(TestSuite& InSuite)
 							return;
 						}
 						const model::DepthLookSettings& Look = Settings;
-						const float Foot = GameContext::Get<DepthLook>().IsTiltEnabled() ? Look.GetCamera().GetSideHeight(Look.GetHeights().GetCaster(model::DepthCaster::Hull)) * TileSize : 0.0f;
+						const float Foot = GameContext::Get<DepthLook>().IsTiltEnabled() ? Look.GetCamera().GetSideHeight(Look.GetHeights().GetCaster(model::EDepthCaster::Hull)) * TileSize : 0.0f;
 						const cocos2d::Vec2 Middle(Shadow->getContentSize().width * 0.5f, Shadow->getContentSize().height * 0.5f);
 						const cocos2d::Vec2 Fall = Hull->getParent()->convertToNodeSpace(Shadow->convertToWorldSpace(Middle + Far->getPosition())) - Hull->getPosition() + cocos2d::Vec2(0.0f, Foot);
 						InContext.Expect(std::abs(Fall.x - Expected.X) < 0.05f && std::abs(Fall.y - Expected.Y) < 0.05f, "it falls away from the light by the hull and turret height");
@@ -281,7 +281,7 @@ void AddDepthLookTests(TestSuite& InSuite)
 						Caster->setRotation(90.0f);
 						Caster->setPosition(TileSize * 6.5f, TileSize * 6.5f);
 						Hull->getParent()->addChild(Caster);
-						view::cocos::GroundShadow::Attach(*Caster, model::DepthCaster::Pickup);
+						view::cocos::GroundShadow::Attach(*Caster, model::EDepthCaster::Pickup);
 						const cocos2d::Sprite* const Shadow = view::cocos::GroundShadow::Find(*Caster);
 						const auto FallOf = [Caster, Shadow]()
 							{
@@ -289,7 +289,7 @@ void AddDepthLookTests(TestSuite& InSuite)
 								return Caster->getParent()->convertToNodeSpace(Shadow->convertToWorldSpace(Center)) - Caster->getPosition();
 							};
 						const model::DepthLookSettings& Settings = GameContext::Get<DepthLook>().GetSettings();
-						const float Height = Settings.GetHeights().GetCaster(model::DepthCaster::Pickup);
+						const float Height = Settings.GetHeights().GetCaster(model::EDepthCaster::Pickup);
 						const view::cocos::ShadowLayer* const Layer = view::cocos::ShadowLayer::GetCurrent();
 						InContext.Expect(Shadow != nullptr && (Shadow->isVisible() || (Layer && Layer->IsRegistered(*Shadow))), "the caster gets a ground shadow, drawn by itself or by the shadow layer");
 						if (Shadow)
@@ -302,11 +302,11 @@ void AddDepthLookTests(TestSuite& InSuite)
 							const model::Vec2f Higher = Settings.GetSpriteShadow(Height + 0.5f) * (TileSize * 0.5f); // the stretched shadow is centred half way
 							const cocos2d::Vec2 Raised = FallOf();
 							InContext.Expect(std::abs(Raised.x - Higher.X) < 0.05f && std::abs(Raised.y - Higher.Y) < 0.05f, "drawn half again as large, it is half a tile up and its shadow falls further");
-							InContext.ExpectNear(Shadow->getScale() * Caster->getScale(), GroundScale * Settings.GetHeights().GetShadowScale(model::DepthCaster::Pickup), 0.001f, "the shadow keeps its ground size");
-							view::cocos::GroundShadow::Attach(*Caster, model::DepthCaster::Wreck);
+							InContext.ExpectNear(Shadow->getScale() * Caster->getScale(), GroundScale * Settings.GetHeights().GetShadowScale(model::EDepthCaster::Pickup), 0.001f, "the shadow keeps its ground size");
+							view::cocos::GroundShadow::Attach(*Caster, model::EDepthCaster::Wreck);
 							Advance(0.05f);
 							const cocos2d::Sprite* const Rebased = view::cocos::GroundShadow::Find(*Caster);
-							InContext.Expect(Rebased != nullptr && std::abs(Rebased->getScale() - Settings.GetHeights().GetShadowScale(model::DepthCaster::Wreck)) < 0.001f, "attached again after a resize, the new size is the ground size (no false lift), at the caster's shadow scale");
+							InContext.Expect(Rebased != nullptr && std::abs(Rebased->getScale() - Settings.GetHeights().GetShadowScale(model::EDepthCaster::Wreck)) < 0.001f, "attached again after a resize, the new size is the ground size (no false lift), at the caster's shadow scale");
 						}
 						Caster->removeFromParent();
 						ArtStyle = SavedStyle; });
@@ -332,7 +332,7 @@ void AddDepthLookTests(TestSuite& InSuite)
 						}
 						cocos2d::Sprite* const Caster = cocos2d::Sprite::createWithSpriteFrame(Hull->getSpriteFrame());
 						Hull->getParent()->addChild(Caster);
-						view::cocos::GroundShadow::Attach(*Caster, model::DepthCaster::Pickup);
+						view::cocos::GroundShadow::Attach(*Caster, model::EDepthCaster::Pickup);
 						cocos2d::Sprite* const Shadow = view::cocos::GroundShadow::Find(*Caster);
 						if (view::cocos::ShadowLayer::GetCurrent() == Layer)
 						{

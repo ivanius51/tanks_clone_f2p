@@ -64,7 +64,7 @@ namespace tests
 		model::TileMergeSettings Settings;
 		Settings.SetSize(0.8f);
 		model::TileMergeField Field = MakeField(5, 5);
-		Field.SetCellInstant(2, 2, model::MergeMaterial::Water);
+		Field.SetCellInstant(2, 2, model::EMergeMaterial::Water);
 		const float Width = MeasureWidth(Field, Settings, 2.5f);
 		InContext.ExpectNear(Width, 0.8f, 0.1f, "the width in the middle row is the size setting"); });
 
@@ -75,7 +75,7 @@ namespace tests
 		model::TileMergeField Field = MakeField(6, 5);
 		for (int Column = 1; Column <= 4; ++Column)
 		{
-			Field.SetCellInstant(Column, 2, model::MergeMaterial::Brick);
+			Field.SetCellInstant(Column, 2, model::EMergeMaterial::Brick);
 		}
 		const float Width = MeasureWidth(Field, Settings, 2.5f);
 		InContext.ExpectNear(Width, 3.8f, 0.15f, "four cells in a row make one bar, no gaps between them");
@@ -90,9 +90,9 @@ namespace tests
 		model::TileMergeSettings Settings;
 		Settings.SetSize(0.8f);
 		model::TileMergeField Field = MakeField(3, 3);
-		Field.SetCellInstant(1, 1, model::MergeMaterial::Brick);
+		Field.SetCellInstant(1, 1, model::EMergeMaterial::Brick);
 		const bool bBrickCorner = Field.Sample(1.12f, 1.12f, 0.0f, 0.0f, Settings).bInside;
-		Field.SetCellInstant(1, 1, model::MergeMaterial::Water);
+		Field.SetCellInstant(1, 1, model::EMergeMaterial::Water);
 		const bool bWaterCorner = Field.Sample(1.12f, 1.12f, 0.0f, 0.0f, Settings).bInside;
 		InContext.Expect(bBrickCorner, "a brick corner point near the cell corner is filled");
 		InContext.Expect(!bWaterCorner, "the same point of a water tile is cut off by the rounding"); });
@@ -101,18 +101,18 @@ namespace tests
 			{
 		model::TileMergeSettings Settings;
 		model::TileMergeField Field = MakeField(4, 3);
-		Field.SetCellInstant(1, 1, model::MergeMaterial::Brick);
-		Field.SetCellInstant(2, 1, model::MergeMaterial::Stone);
+		Field.SetCellInstant(1, 1, model::EMergeMaterial::Brick);
+		Field.SetCellInstant(2, 1, model::EMergeMaterial::Stone);
 		const model::MergeSample Left = Field.Sample(1.9f, 1.5f, 0.0f, 0.0f, Settings);
 		const model::MergeSample Right = Field.Sample(2.1f, 1.5f, 0.0f, 0.0f, Settings);
 		InContext.Expect(Left.bInside && Right.bInside, "both sides of the border are filled");
-		InContext.Expect(Left.Material == model::MergeMaterial::Brick && Right.Material == model::MergeMaterial::Stone, "each side keeps its own material"); });
+		InContext.Expect(Left.Material == model::EMergeMaterial::Brick && Right.Material == model::EMergeMaterial::Stone, "each side keeps its own material"); });
 
 		InSuite.Add("TileMerge: a removed cell fades out over the fade time and lists the cells that moved", [](TestContext& InContext)
 			{
 		model::TileMergeSettings Settings;
 		model::TileMergeField Field = MakeField(3, 3);
-		Field.SetCellInstant(1, 1, model::MergeMaterial::Brick);
+		Field.SetCellInstant(1, 1, model::EMergeMaterial::Brick);
 		Field.ClearCell(1, 1);
 		InContext.Expect(!Field.IsOccupied(1, 1), "the cell is free at once");
 		InContext.Expect(Field.Step(0.05f, 0.25f), "still moving after a short step");
@@ -129,10 +129,10 @@ namespace tests
 			{
 		model::TileMergeSettings Settings;
 		model::TileMergeField Field = MakeField(4, 2);
-		Field.SetCellInstant(0, 0, model::MergeMaterial::Brick);
-		Field.SetCellInstant(1, 0, model::MergeMaterial::Stone);
-		Field.SetCellInstant(2, 0, model::MergeMaterial::Wood);
-		Field.SetCellInstant(1, 1, model::MergeMaterial::Water);
+		Field.SetCellInstant(0, 0, model::EMergeMaterial::Brick);
+		Field.SetCellInstant(1, 0, model::EMergeMaterial::Stone);
+		Field.SetCellInstant(2, 0, model::EMergeMaterial::Wood);
+		Field.SetCellInstant(1, 1, model::EMergeMaterial::Water);
 		const model::TileMergeBaker Baker(Settings, 5);
 		const model::MergeChunk Whole{ 0, 0, 4, 2, 16 };
 		TArray<std::uint8_t> First(Whole.GetByteCount());
@@ -169,7 +169,7 @@ namespace tests
 		{
 			for (int Column = 1; Column <= 4; ++Column)
 			{
-				Field.SetCellInstant(Column, Row, model::MergeMaterial::Stone);
+				Field.SetCellInstant(Column, Row, model::EMergeMaterial::Stone);
 			}
 		}
 		const model::MergeChunk Chunk{ 0, 0, 6, 6, 16 };

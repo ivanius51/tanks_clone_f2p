@@ -378,8 +378,8 @@ void TankLook::PlayShotGlow(cocos2d::Node& InTankNode) const
 
 namespace
 {
-// how long the parts of a wreck lie in their crater at full strength before the long fade
-constexpr float ScorchHoldSeconds = 25.0f;
+	// how long the parts of a wreck lie in their crater at full strength before the long fade
+	constexpr float ScorchHoldSeconds = 25.0f;
 }
 
 void TankLook::PlayDestroyed(Vehicle& InTank, cocos2d::Sprite* const InWreck) const
@@ -400,7 +400,7 @@ void TankLook::PlayDestroyed(Vehicle& InTank, cocos2d::Sprite* const InWreck) co
 	Hull->setSpriteFrame(WreckFrame ? WreckFrame : TankSprite->getSpriteFrame());
 	Hull->setRotation(TankSprite->getRotation());
 	Hull->setScale(TankSprite->getScaleX(), TankSprite->getScaleY());
-	GroundShadow::Attach(*Hull, model::DepthCaster::Wreck);
+	GroundShadow::Attach(*Hull, model::EDepthCaster::Wreck);
 	// Cells drawn after a hit are children: they take the burnt tint too.
 	Hull->setCascadeColorEnabled(true);
 	Hull->setColor(Wreck.FlashColor);
@@ -457,7 +457,7 @@ void TankLook::ThrowTurret(cocos2d::Sprite& InTankSprite) const
 	Flying->setColor(Wreck.FlashColor);
 	Flying->setCascadeOpacityEnabled(true);
 	Layer->addChild(Flying, view::cocos::GetZOrder(model::RenderLayer::Debris));
-	GroundShadow::Attach(*Flying, model::DepthCaster::Turret);
+	GroundShadow::Attach(*Flying, model::EDepthCaster::Turret);
 	cocos2d::Vec2 Away(0.0f, 1.0f);
 	Away.rotate(cocos2d::Vec2::ZERO, model::VisualRandom().Float(0.0f, 6.2832f));
 	const float Half = Wreck.TurretFlySeconds / 2;
@@ -474,8 +474,7 @@ void TankLook::ThrowTurret(cocos2d::Sprite& InTankSprite) const
 			{
 				// the turret stays where it landed, in the crater, charred
 				GroundShadow::Release(*Flying);
-				effects::SettleWreckPart(*Flying, ScorchHoldSeconds);
-			}),
+				effects::SettleWreckPart(*Flying, ScorchHoldSeconds); }),
 		nullptr));
 }
 
@@ -548,7 +547,7 @@ void TankLook::UpdateGroundMarks(Vehicle& InTank, cocos2d::Node& InTankNode)
 		const model::DepthLookSettings& Depth = GameContext::Get<DepthLook>().GetSettings();
 		const float HalfLength = InTankNode.getContentSize().height * InTankNode.getScaleY() * 0.5f;
 		Placed += Step / Length * HalfLength * Mark.FrontShare;
-		Placed.y -= Depth.GetCamera().GetSideHeight(Depth.GetHeights().GetCaster(model::DepthCaster::Hull)) * TileSize;
+		Placed.y -= Depth.GetCamera().GetSideHeight(Depth.GetHeights().GetCaster(model::EDepthCaster::Hull)) * TileSize;
 	}
 	Segment->setPosition(Placed);
 	Segment->setScale(Width / FrameSize.width, (bRut ? Length : Length + 1.0f) / FrameSize.height);
@@ -574,7 +573,7 @@ void TankLook::AddTurnRut(cocos2d::Node& InTankNode, const float InFromDeg, cons
 	const int Pieces = std::clamp(static_cast<int>(std::ceil(std::fabs(Sweep) / 15.0f)), 1, 12);
 	const float PieceAngle = Sweep / static_cast<float>(Pieces);
 	const float PieceLength = std::fabs(CC_DEGREES_TO_RADIANS(PieceAngle)) * Radius * 1.15f;
-	const float Lift = Depth.GetCamera().GetSideHeight(Depth.GetHeights().GetCaster(model::DepthCaster::Hull)) * TileSize;
+	const float Lift = Depth.GetCamera().GetSideHeight(Depth.GetHeights().GetCaster(model::EDepthCaster::Hull)) * TileSize;
 	for (int Index = 0; Index < Pieces; ++Index)
 	{
 		const float Angle = InFromDeg + PieceAngle * (static_cast<float>(Index) + 0.5f);

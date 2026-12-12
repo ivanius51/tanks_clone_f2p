@@ -3,7 +3,7 @@
 #include <memory>
 #include <string>
 
-#include "model/base/MathTypes.h"
+#include "model/base/MathTypesFwd.h"
 
 #include "model/base/ResourceId.h"
 #include "templates/TStoredString.h"

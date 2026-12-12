@@ -64,10 +64,10 @@ void LevelScenery::BuildGround(const LevelData& InLevel, const std::string& InTi
 	bForestTiles = !MergeSettings.IsEnabled() && !view::cocos::AreVisualsHeadless() && !MergeSettings.GetTexturePath().empty();
 	AppliedQuality = GameContext::Get<ProfileManager>().Get().GraphicsQualityLevel;
 	InPlayArea.addChild(CreateBackground(Seed, Tileset, Level->GetColumnCount(), Level->GetRowCount(), Level->Ground, GameContext::Get<LevelLegendManager>().Get(), bMerge, !bForestTiles ? "" : (MergeSettings.HasGroundArt() ? "forest water dirt road" : "forest"), &MergeSettings.GetSplat()), view::cocos::GetZOrder(model::RenderLayer::Floor));
-	ForestMask = BuildGroundMask(model::MergeMaterial::Forest);
+	ForestMask = BuildGroundMask(model::EMergeMaterial::Forest);
 	if (bForestTiles)
 	{
-		for (const model::MergeMaterial Material : { model::MergeMaterial::Water, model::MergeMaterial::Dirt, model::MergeMaterial::Road })
+		for (const model::EMergeMaterial Material : { model::EMergeMaterial::Water, model::EMergeMaterial::Dirt, model::EMergeMaterial::Road })
 		{
 			if (!MergeSettings.HasGroundArt())
 			{
@@ -229,7 +229,7 @@ void LevelScenery::RefreshGraphicsQuality()
 	}
 }
 
-TArray<std::uint8_t> LevelScenery::BuildGroundMask(const model::MergeMaterial InMaterial) const
+TArray<std::uint8_t> LevelScenery::BuildGroundMask(const model::EMergeMaterial InMaterial) const
 {
 	const int Columns = Level->GetColumnCount();
 	const int Rows = Level->GetRowCount();
@@ -241,7 +241,7 @@ TArray<std::uint8_t> LevelScenery::BuildGroundMask(const model::MergeMaterial In
 		for (int Column = 0; Column < Columns && Column < static_cast<int>(Level->Ground[Row].size()); ++Column)
 		{
 			const model::GroundEntry* const Entry = Legend.FindGround(Level->Ground[Row][Column]);
-			model::MergeMaterial Material = model::MergeMaterial::Water;
+			model::EMergeMaterial Material = model::EMergeMaterial::Water;
 			if (Entry && model::TileMergeSettings::FindMaterial(Entry->Merge, Material) && Material == InMaterial)
 			{
 				Forest[static_cast<std::size_t>(Row) * static_cast<std::size_t>(Columns) + static_cast<std::size_t>(Column)] = 1;
@@ -255,7 +255,7 @@ void LevelScenery::AddForestSprites(const model::TileMergeSettings& InSettings, 
 {
 	const int Columns = Level->GetColumnCount();
 	const int Rows = Level->GetRowCount();
-	const TArray<std::uint8_t> Forest = BuildGroundMask(model::MergeMaterial::Forest);
+	const TArray<std::uint8_t> Forest = BuildGroundMask(model::EMergeMaterial::Forest);
 	TArray<std::uint8_t> Blocked;
 	Blocked.Resize(Forest.Size(), 0);
 	for (int Row = 0; Row < Rows && Row < static_cast<int>(Level->Rows.Size()); ++Row)
@@ -350,7 +350,7 @@ TileMergeView* LevelScenery::CreateFloorMerge(const model::TileMergeSettings& In
 		for (int Column = 0; Column < Level->GetColumnCount() && Column < static_cast<int>(Level->Ground[Row].size()); ++Column)
 		{
 			const model::GroundEntry* const Entry = Legend.FindGround(Level->Ground[Row][Column]);
-			model::MergeMaterial Material = model::MergeMaterial::Water;
+			model::EMergeMaterial Material = model::EMergeMaterial::Water;
 			if (Entry && model::TileMergeSettings::FindMaterial(Entry->Merge, Material))
 			{
 				View->SetCell(Column, Row, Material, 1.0f);

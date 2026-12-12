@@ -99,7 +99,7 @@ float TileMergeGpu::MeasureFrameMs(const model::TileMergeSettings& InSettings)
 			{
 				for (int Column = 0; Column < Columns / 2; ++Column)
 				{
-					Field.SetCellInstant(Column, Row, model::MergeMaterial::Brick);
+					Field.SetCellInstant(Column, Row, model::EMergeMaterial::Brick);
 				}
 			}
 			cocos2d::Renderer* const Renderer = cocos2d::Director::getInstance()->getRenderer();
@@ -254,7 +254,7 @@ void TileMergeGpu::SetCommonUniforms(cocos2d::GLProgramState* const InState, con
 	const std::array<std::uint8_t, 3>& Overlay = InSettings.GetOverlayColor();
 	for (int Slot = 0; Slot < 4; ++Slot)
 	{
-		const model::FloorSeasonTint& Tint = InSettings.GetSeasonTint(static_cast<model::MergeMaterial>(static_cast<int>(model::MergeMaterial::Water) + Slot));
+		const model::FloorSeasonTint& Tint = InSettings.GetSeasonTint(static_cast<model::EMergeMaterial>(static_cast<int>(model::EMergeMaterial::Water) + Slot));
 		const std::string Index = std::to_string(Slot);
 		InState->setUniformVec3("u_seasonMul" + Index, cocos2d::Vec3(Tint.Mul[0] / 255.0f, Tint.Mul[1] / 255.0f, Tint.Mul[2] / 255.0f));
 		InState->setUniformVec4("u_seasonMix" + Index, cocos2d::Vec4(Tint.Mix[0] / 255.0f, Tint.Mix[1] / 255.0f, Tint.Mix[2] / 255.0f, Tint.Amount));
@@ -264,7 +264,7 @@ void TileMergeGpu::SetCommonUniforms(cocos2d::GLProgramState* const InState, con
 	std::array<float, 8> Sharp{};
 	for (int Index = 0; Index < model::MergeMaterialCount; ++Index)
 	{
-		const model::MergeMaterial Kind = static_cast<model::MergeMaterial>(Index);
+		const model::EMergeMaterial Kind = static_cast<model::EMergeMaterial>(Index);
 		Hard[static_cast<size_t>(Index)] = model::IsFloorMaterial(Kind) ? InSettings.GetFloorHardBorder() : (InSettings.GetMaterial(Kind).bHardBorder ? InSettings.GetHardBorder() : 0.0f);
 		Sharp[static_cast<size_t>(Index)] = InSettings.GetMaterial(Kind).CornerSharpness;
 	}
@@ -395,7 +395,7 @@ void TileMergeGpu::Upload(const model::TileMergeField& InField)
 			const size_t Texel = (static_cast<size_t>(Row) * static_cast<size_t>(Columns) + static_cast<size_t>(Column)) * 4;
 			for (int Material = 0; Material < model::MergeMaterialCount; ++Material)
 			{
-				const std::uint8_t Value = Pack(InField.GetValue(static_cast<model::MergeMaterial>(Material), Column, Row));
+				const std::uint8_t Value = Pack(InField.GetValue(static_cast<model::EMergeMaterial>(Material), Column, Row));
 				std::vector<std::uint8_t>& Target = Material < 4 ? First : Second;
 				Target[Texel + static_cast<size_t>(Material % 4)] = Value;
 			}

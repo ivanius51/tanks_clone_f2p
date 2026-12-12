@@ -11,6 +11,7 @@
 #include "services/ConfigRefs.h"
 #include "services/ResourceManager.h"
 #include "templates/TContainers.h"
+#include "model/base/MathTypes.h"
 
 namespace game
 {

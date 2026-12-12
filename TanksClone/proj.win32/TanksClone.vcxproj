@@ -513,6 +513,7 @@
     <ClInclude Include="..\Classes\core\JsonConfigNode.h" />
     <ClInclude Include="..\Classes\core\ObjectCast.h" />
     <ClInclude Include="..\Classes\core\ObjectEnums.h" />
+    <ClInclude Include="..\Classes\core\ObjectEnumsFwd.h" />
     <ClInclude Include="..\Classes\core\ObjectTypes.h" />
     <ClInclude Include="..\Classes\core\ResourceIds.h" />
     <ClInclude Include="..\Classes\game\ai\AiQueries.h" />
@@ -575,6 +576,7 @@
     <ClInclude Include="..\Classes\model\base\JsonValue.h" />
     <ClInclude Include="..\Classes\model\base\Log.h" />
     <ClInclude Include="..\Classes\model\base\MathTypes.h" />
+    <ClInclude Include="..\Classes\model\base\MathTypesFwd.h" />
     <ClInclude Include="..\Classes\model\base\NodeNavigator.h" />
     <ClInclude Include="..\Classes\model\base\Profiler.h" />
     <ClInclude Include="..\Classes\model\base\Random.h" />
@@ -692,6 +694,7 @@
     <ClInclude Include="..\Classes\model\tilemerge\TileMergeBakerCached.h" />
     <ClInclude Include="..\Classes\model\tilemerge\TileMergeField.h" />
     <ClInclude Include="..\Classes\model\tilemerge\TileMergeSettings.h" />
+    <ClInclude Include="..\Classes\model\tilemerge\TileMergeSettingsFwd.h" />
     <ClInclude Include="..\Classes\model\tilemerge\WallProjection.h" />
     <ClInclude Include="..\Classes\Pch.h" />
     <ClInclude Include="..\Classes\platform\AllocationCounter.h" />

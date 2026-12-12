@@ -4,7 +4,7 @@
 #include "model/physics/PhysicsObject.h"
 #include "model/physics/PhysicsTypes.h"
 #include "templates/TRefCountedHandle.h"
-#include "model/base/MathTypes.h"
+#include "model/base/MathTypesFwd.h"
 
 namespace game
 {
