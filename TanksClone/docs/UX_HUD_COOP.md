@@ -42,9 +42,9 @@ Small HP / ammo bars flip above the tank when it is near the bottom edge.
 ## Input
 - Prompts follow the player's device and pad family (implemented).
 - Pad joins with Start (implemented).
-- Proposed: a keyboard half joins by holding Enter / Tab for 1 s, so a fire or switch press cannot add a tank by accident. Today one press joins.
+- A keyboard half joins during play by holding Enter / Tab for 1 s, so a fire or switch press cannot add a tank by accident.
 - Proposed: `Settings > Gameplay > Join during play` (the model flag exists, default on).
-- Proposed: Restart level, Main menu and Remove ask for confirmation.
+- Restart level, Main menu and Remove ask for confirmation.
 
 ## Accessibility
 - Players differ by `P1` / `P2` text as well as colour.

@@ -18,8 +18,8 @@ The same button never changes place, so the pause menu keeps its order and its f
 
 ## Where a player can join
 1. **Pause menu button** (above): listens until a device answers or the main player cancels.
-2. **During play, no menu:** an unbound gamepad that presses Start joins at once (the Solo player's Start still pauses, because that pad is bound). Works from the first frame of a level and while the level runs; the tank appears at the player's side with a short spawn flash. A keyboard set joins by pressing Enter (arrows set) or Tab (WASD set) the same way, when the main player does not use that set.
-3. **Main menu:** a `PLAYERS: 1 / 2` toggle before Start Game; with 2, the level opens already listening (the same state as the button).
+2. **During play, no menu:** an unbound gamepad that presses Start joins at once (the Solo player's Start still pauses, because that pad is bound). The second keyboard half holds Enter (arrows) or Tab (WASD) for 1 s, so one press cannot add a tank.
+3. **Main menu:** the player 2 seat card (`UX_JOIN_MENU.md`).
 Joining outside the pause menu can be switched off (`Settings > Gameplay > Join during play`, default on), so a stray pad cannot add a tank by accident.
 
 ## Flow
@@ -43,6 +43,7 @@ Joining outside the pause menu can be switched off (`Settings > Gameplay > Join 
 ```
 
 ## Rules
+0. **Each player has their own HUD and prompts:** bars, reload, ability, key labels and icons follow that player's own device, including each keyboard half. Never show one set of labels for both players.
 1. **Who may join:** any device that is not bound yet and is not the main player's. A press from a bound device while listening is ignored.
 2. **Keyboard:** the main player owns WASD and the arrows until a second keyboard player joins. Pressing the arrows (or WASD) while listening takes that set; the main player keeps the other.
 3. **Cancel while listening:** no timeout, because the second player may need time to find a pad. It ends only by joining or by an explicit cancel from the main player's device (Esc or B), the mouse or touch, or by pressing the co-op button again. Never from the device that is trying to join, so its own B/Esc cannot cancel the join it is making.
@@ -61,7 +62,7 @@ Joining outside the pause menu can be switched off (`Settings > Gameplay > Join 
 ## Edge cases
 - No bound device left (all unplugged) while in Local: pause, same as one disconnect.
 - Level restart keeps the mode and the bound devices.
-- Main menu start: always Solo; co-op is joined from the pause menu (a main-menu "2 players" shortcut can reuse the same state later).
+- Main menu start: player 2 may already be seated from the seat card; the level then opens with both tanks.
 - Online (later): the same button row will show `INVITE FRIEND`; not built now.
 - A third and fourth player repeat the row (`ADD PLAYER 3`), shown only after player 2 is in.
 
