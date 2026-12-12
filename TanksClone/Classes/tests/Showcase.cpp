@@ -1350,6 +1350,51 @@ namespace tests
 					2.5f, "coop.png", GShow.SizeWidth, GShow.SizeHeight });
 				return;
 			}
+			if (InPart == "coop_join")
+			{
+				// Level 3 has no start script: one player plays, a second pad joins during play with Start, then both drive and fire.
+				struct JoinSource : ports::IInputSource
+				{
+					ButtonHandler Handler;
+					void SetButtonHandler(const ButtonHandler& InHandler) override { Handler = InHandler; }
+				};
+				static JoinSource Source;
+				static const auto Press = [](const model::InputButton& InButton, const bool bInPressed)
+				{
+					model::ButtonEvent Event;
+					Event.Button = InButton;
+					Event.bPressed = bInPressed;
+					Source.Handler(Event);
+				};
+				GShow.Shots.PushBack({ []()
+					{
+						if (GShow.SizeWidth > 0)
+						{
+							SetVirtualFrame(GShow.SizeWidth, GShow.SizeHeight);
+						}
+						GameContext::Get().SetInputSource(&Source);
+						GameContext::Get<InputManager>().AttachSource();
+						cocos2d::Director::getInstance()->replaceScene(view::cocos::GameScene::CreateForTest(BuiltinLevel(2), false));
+					},
+					2.0f, "coop_join_1_alone.png", GShow.SizeWidth, GShow.SizeHeight });
+				GShow.Shots.PushBack({ []()
+					{
+						Press(model::InputButton::FromKey(model::Key::D), true);
+						Press(model::InputButton::FromKey(model::Key::D), false);
+						Press(model::InputButton::FromPad(model::PadButton::Start, 2), true);
+						Press(model::InputButton::FromPad(model::PadButton::Start, 2), false);
+					},
+					1.5f, "coop_join_2_joined.png", GShow.SizeWidth, GShow.SizeHeight });
+				GShow.Shots.PushBack({ []()
+					{
+						Press(model::InputButton::FromPad(model::PadButton::DPadRight, 2), true);
+						Press(model::InputButton::FromPad(model::PadButton::A, 2), true);
+						Press(model::InputButton::FromKey(model::Key::W), true);
+						Press(model::InputButton::FromKey(model::Key::Space), true);
+					},
+					1.5f, "coop_join_3_both_playing.png", GShow.SizeWidth, GShow.SizeHeight });
+				return;
+			}
 			if (InPart == "squad")
 			{
 				// Level 5 lies with an ally pickup in it; then the squad display (an ally forced in) as bars under the tanks and as chips in the corner.
