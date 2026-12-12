@@ -40,6 +40,8 @@ struct MenuBindings
 	TMap<FPersistentString, MenuNumberBinding> Numbers;
 	TMap<FPersistentString, TFunction<bool()>> Conditions;
 	TMap<FPersistentString, TArray<std::pair<std::string, TFunction<void(), UiCallbackInlineSize>>>> Slots;
+	/** The item (by id) that has the focus when the menu opens, in place of the file's default. */
+	std::string FocusId;
 };
 
 /** A button of a menu, resolved: its caption now, its action and whether it can be pressed. */
@@ -53,6 +55,7 @@ struct MenuEntry
 	bool bChecked = false;
 	TFunction<void(float), UiCallbackInlineSize> Slide;
 	std::string Subtitle;
+	bool bFocus = false;
 };
 
 /**

@@ -43,7 +43,9 @@ public:
 	void Reset();
 
 private:
-	void ShowPauseMenu();
+	void ShowPauseMenu(const std::string& InFocusId = std::string());
+	/** Asks before an action that throws progress away; "no" and Back return to the pause menu. */
+	void ShowConfirm(std::string_view InMenuId, const TFunction<void(), UiCallbackInlineSize>& InOnYes);
 	void ShowOptions();
 	void HideLayers();
 

@@ -57,6 +57,10 @@ public:
 	void SetPlayersAtStart(std::size_t InCount);
 	std::size_t GetPlayersAtStart() const;
 	void OnLevelStart();
+	/** Called every gameplay frame: a held keyboard join key counts down. */
+	void Update(float InDelta);
+	bool HasSparePad() const;
+	bool IsSlotSuspended(std::size_t InSlot) const;
 	bool IsJoining() const;
 	/** Frees a secondary slot (Solo when none is left), or all of them. */
 	void UnbindSlot(std::size_t InSlot);

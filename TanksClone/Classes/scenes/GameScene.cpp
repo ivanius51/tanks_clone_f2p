@@ -875,7 +875,50 @@ void GameScene::update(const float InDelta)
 	{
 		return;
 	}
-	Simulate(InDelta);
+	WatchPlayerSlots(InDelta);
+	if (!Pause.IsPaused())
+	{
+		Simulate(InDelta);
+	}
+}
+
+void GameScene::WatchPlayerSlots(const float InDelta)
+{
+	InputManager& Input = GameContext::Get<InputManager>();
+	Input.SetJoinDuringPlay(GameContext::Get<ProfileManager>().Get().JoinDuringPlay != 0);
+	Input.Update(InDelta);
+	constexpr std::size_t Second = 1;
+	const int State = !Input.IsSlotTaken(Second) ? 0 : (Input.IsSlotSuspended(Second) ? 2 : 1);
+	if (State == SecondSlotState)
+	{
+		return;
+	}
+	const char* const TextId = State == 0 ? "COOP_BANNER_LEFT" : (State == 2 ? "COOP_BANNER_LOST" : "COOP_BANNER_JOINED");
+	// A pad that came back is a join again for the player reading the screen.
+	std::string Message = Text(TextId);
+	if (const std::size_t At = Message.find("{0}"); At != std::string::npos)
+	{
+		Message.replace(At, 3, "2");
+	}
+	SecondSlotState = State;
+	ShowToast(Message);
+	if (State == 2)
+	{
+		Pause.SetPaused(true);
+	}
+}
+
+void GameScene::ShowToast(const std::string& InText)
+{
+	// Under the top bar, away from the level's own banners; above the pause menu, so a lost pad is explained while paused.
+	const viewmodel::HudLayout& HudStyle = GameContext::Get<UiStyle>().GetHud();
+	removeChildByName("toast");
+	auto Label = widgets::CreateLabel(InText, HudStyle.BannerFontSize, widgets::colors::Accent(), true);
+	Label->setPosition(Playfield.getMidX(), DesignHeight - TopHudHeight - HudStyle.BannerFontSize);
+	Label->setName("toast");
+	widgets::AddOutline(Label);
+	addChild(Label, ZOverlay + 1);
+	Label->runAction(cocos2d::Sequence::create(cocos2d::DelayTime::create(2.0f), cocos2d::FadeOut::create(HudStyle.BannerFadeOut), cocos2d::RemoveSelf::create(), nullptr));
 }
 
 void GameScene::UpdateBot(const float InDelta)

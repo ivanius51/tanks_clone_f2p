@@ -153,6 +153,9 @@ namespace menus
 	inline constexpr std::string_view Debug = "debug";
 	inline constexpr std::string_view ProfileEditor = "profile_editor";
 	inline constexpr std::string_view ConfirmNewGame = "confirm_new_game";
+	inline constexpr std::string_view ConfirmRestart = "confirm_restart";
+	inline constexpr std::string_view ConfirmLeave = "confirm_leave";
+	inline constexpr std::string_view ConfirmRemove = "confirm_remove";
 	inline constexpr std::string_view Custom = "custom";
 }
 

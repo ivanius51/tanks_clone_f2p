@@ -45,7 +45,8 @@ struct SlotChange
  *    When a level starts with PLAYERS 2 and no main device is known yet, the first device that presses becomes the
  *    main player's (slot 0), the next unbound one joins.
  *  - During play: an unbound pad pressing Start, or the keyboard half the main player never used pressing Enter (arrows)
- *    or Tab (WASD), joins at once, if "join during play" is on and the main player has played already.
+ *    or Tab (WASD) joins after holding it for KeyboardJoinHold seconds (a tap is just a press), if "join during play" is on
+ *    and the main player has played already.
  * The press that joins or cancels is consumed (RoutePress returns ConsumedPress).
  */
 class InputRouter
@@ -57,6 +58,8 @@ public:
 	static constexpr int IgnoredPress = -1;
 	/** RoutePress result: the press joined or cancelled; the menu and the game must not see it. */
 	static constexpr int ConsumedPress = -2;
+	/** How long the free keyboard half holds Enter / Tab to join during play, so a single press cannot add a tank. */
+	static constexpr float KeyboardJoinHold = 1.0f;
 
 	static DeviceId DeviceOf(const InputButton& InButton);
 
@@ -95,11 +98,19 @@ public:
 	 * ConsumedPress: it joined, cancelled or opened a slot.
 	 */
 	int RoutePress(const InputButton& InButton, bool bInGameplay);
+	/** A release: letting a held join key go gives the join up. */
+	void RouteRelease(const InputButton& InButton);
+	/** Advances a held join key; true when it just joined, with the button that was held. */
+	bool Tick(float InDelta, InputButton& OutButton);
+	/** A connected pad that is neither bound nor the main player's: it could join with Start. */
+	bool HasSparePad() const;
+	bool IsSlotSuspended(std::size_t InSlot) const { return Slots.IsSuspended(InSlot); }
 
 private:
 	FPersistentString IdentityOf(DeviceId InDevice) const;
 	int RouteJoinPress(DeviceId InDevice, const InputButton& InButton);
-	bool TryJoinDuringPlay(DeviceId InDevice, const InputButton& InButton);
+	bool CanJoinDuringPlay(DeviceId InDevice, const InputButton& InButton) const;
+	bool TryJoinDuringPlay(DeviceId InDevice);
 	/** Gives the next free slot to the device; false when none is free. */
 	bool Join(DeviceId InDevice);
 	void StartJoinListening(bool bInDeferMain);
@@ -125,6 +136,10 @@ private:
 	TArray<DeviceId> MainUsed;
 	DeviceId MainDevice = 0;
 	bool bJoinDuringPlay = true;
+	/** The join key being held by the free keyboard half (device 0: none). */
+	DeviceId HeldDevice = 0;
+	InputButton HeldButton;
+	float HeldTime = 0.0f;
 	/** Listening started before the main device was known: the first press takes slot 0. */
 	bool bMainPending = false;
 	std::size_t PlayersAtStart = 1;

@@ -45,44 +45,10 @@ namespace
 		return GameContext::Get<StringsManager>().GetString(InId);
 	}
 
-	/** The slot the second panel shows. */
+	/** The slot player 2's panel shows. */
 	constexpr std::size_t SecondSlot = 1;
-
-	/** Player 2's block ("second_panel" in ui/hud.json): how wide it is and where its parts sit. */
-	struct SecondLook
-	{
-		float Width = 290.0f;
-		float BarWidth = 180.0f;
-		float BarsX = 96.0f;
-		float PortraitSize = 64.0f;
-		float HealthY = 74.0f;
-		float AmmoY = 54.0f;
-		float ReloadY = 44.0f;
-		float KeysY = 20.0f;
-		float KeyIconSize = 26.0f;
-	};
-
-	const SecondLook& GetSecondLook()
-	{
-		static const SecondLook Look = []()
-		{
-			SecondLook Result;
-			if (const model::IConfigNode* const Node = config_refs::GetConfig(ids::configs::UiHud).FindChild("second_panel"))
-			{
-				Result.Width = Node->GetValueOr("width", Result.Width);
-				Result.BarWidth = Node->GetValueOr("bar_width", Result.BarWidth);
-				Result.BarsX = Node->GetValueOr("bars_x", Result.BarsX);
-				Result.PortraitSize = Node->GetValueOr("portrait_size", Result.PortraitSize);
-				Result.HealthY = Node->GetValueOr("health_y", Result.HealthY);
-				Result.AmmoY = Node->GetValueOr("ammo_y", Result.AmmoY);
-				Result.ReloadY = Node->GetValueOr("reload_y", Result.ReloadY);
-				Result.KeysY = Node->GetValueOr("keys_y", Result.KeysY);
-				Result.KeyIconSize = Node->GetValueOr("key_icon_size", Result.KeyIconSize);
-			}
-			return Result;
-		}();
-		return Look;
-	}
+	/** Panels are laid out in a box of this width; player 2's box is mirrored inside it. */
+	constexpr float PanelBoxWidth = 512.0f;
 
 	/** The colour of a player slot: its tank's turret colour, so the panel and the tank agree (red when the look config has none). */
 	cocos2d::Color3B SlotColor(const std::size_t InSlot)
@@ -237,170 +203,79 @@ void Hud::BuildPlayerPanel()
 	addChild(Panel);
 	PanelBackground = cocos2d::DrawNode::create();
 	Panel->addChild(PanelBackground);
+	BuildPanel(Panels[0], 0);
+	BuildPanel(Panels[1], SecondSlot);
 
-	// Portrait
-	const cocos2d::Vec2 PortraitCenter(Layout().PortraitX + Layout().PortraitSize / 2, (BottomHudHeight - Layout().BandBorder) / 2);
-	auto CurrentFrame = cocos2d::DrawNode::create();
-	CurrentFrame->setPosition(PortraitCenter);
-	DrawSlotFrame(CurrentFrame, Layout().PortraitSize, Paint(Layout().Colors.PanelBorder));
-	Panel->addChild(CurrentFrame);
-	auto Portrait = CreateIcon("player_tank", cocos2d::Color3B::WHITE, Layout().PortraitSize - Layout().PortraitInset);
-	Portrait->setPosition(PortraitCenter);
-	Panel->addChild(Portrait, 1);
-
-	// Bars and stats
-	const auto AddBar = [this](const std::string_view InWidget, const float InBottom) -> LayoutWidget*
-	{
-		LayoutWidget* const NewBar = WidgetFactory::Create(InWidget);
-		NewBar->setPosition(Layout().BarsX + NewBar->getContentSize().width / 2, InBottom + NewBar->getContentSize().height / 2);
-		Panel->addChild(NewBar, 1);
-		return NewBar;
-	};
-	HealthBar = AddBar(ids::widgets::HudHealthBar, Layout().HealthY);
-	AmmoBar = AddBar(ids::widgets::HudAmmoBar, Layout().AmmoY);
-	ReloadBar = AddBar(ids::widgets::HudReloadBar, Layout().ReloadY);
-	StatsLabel = AddLabel(Panel, cocos2d::Vec2(Layout().BarsX, Layout().StatsY), Layout().StatsFontSize);
-	StatsLabel->setColor(widgets::colors::TextDim());
-
-	SlotsRoot = Node::create();
-	Panel->addChild(SlotsRoot);
-	BuildSecondPanel();
+	// Alone, with a pad nobody holds: how a second player gets in.
+	JoinHint = AddLabel(Panel, cocos2d::Vec2::ZERO, Layout().StatsFontSize, cocos2d::Vec2(1.0f, 0.5f));
+	static_cast<cocos2d::Label*>(JoinHint)->setString(Text("COOP_HINT_JOIN"));
+	static_cast<cocos2d::Label*>(JoinHint)->setColor(widgets::colors::TextDim());
+	JoinHint->setVisible(false);
 }
 
-void Hud::BuildSecondPanel()
+float Hud::PanelX(const PlayerPanel& InPanel, const float InX) const
 {
-	const cocos2d::Color3B Color = SlotColor(SecondSlot);
-	const cocos2d::Color4F Edge(Color.r / 255.0f, Color.g / 255.0f, Color.b / 255.0f, 1.0f);
+	return InPanel.Index == 0 ? InX : PanelBoxWidth - InX;
+}
+
+void Hud::BuildPanel(PlayerPanel& OutPanel, const std::size_t InIndex)
+{
+	OutPanel.Index = InIndex;
+	OutPanel.Root = Node::create();
+	Panel->addChild(OutPanel.Root, 1);
+	const bool bMirror = InIndex != 0;
 	const float Height = BottomHudHeight - Layout().BandBorder;
-	Second.Root = Node::create();
-	Second.Root->setVisible(false);
-	Panel->addChild(Second.Root, 2);
 
-	// The block covers the band behind it and starts with an edge in the player's colour: the separator from player 1's panel.
-	auto Back = cocos2d::DrawNode::create();
-	Back->drawSolidRect(cocos2d::Vec2(0, 0), cocos2d::Vec2(GetSecondLook().Width, Height), Paint(Layout().Colors.PanelFill));
-	Back->drawSolidRect(cocos2d::Vec2(0, 0), cocos2d::Vec2(4.0f, Height), Edge);
-	Second.Root->addChild(Back);
+	const cocos2d::Color3B Color = SlotColor(InIndex);
+	const cocos2d::Color4F Edge(Color.r / 255.0f, Color.g / 255.0f, Color.b / 255.0f, 1.0f);
+	const cocos2d::Color4F Own = bMirror ? Edge : Paint(Layout().Colors.HealthColor);
+	auto Stripe = cocos2d::DrawNode::create();
+	const float StripeX = bMirror ? PanelBoxWidth - 4.0f : 0.0f;
+	Stripe->drawSolidRect(cocos2d::Vec2(StripeX, 0.0f), cocos2d::Vec2(StripeX + 4.0f, Height), Own);
+	OutPanel.Root->addChild(Stripe);
+	OutPanel.Edge = Stripe;
 
-	const float PortraitSize = GetSecondLook().PortraitSize;
-	const cocos2d::Vec2 PortraitCenter(20.0f + PortraitSize / 2, Height / 2);
+	const cocos2d::Vec2 PortraitCenter(PanelX(OutPanel, Layout().PortraitX + Layout().PortraitSize / 2), Height / 2);
 	auto Frame = cocos2d::DrawNode::create();
 	Frame->setPosition(PortraitCenter);
-	DrawSlotFrame(Frame, PortraitSize, Edge);
-	Second.Root->addChild(Frame);
-	auto Portrait = CreateIcon("player_tank", cocos2d::Color3B::WHITE, PortraitSize - 14.0f);
-	Portrait->setPosition(PortraitCenter);
-	Second.Root->addChild(Portrait, 1);
-	auto Tag = AddLabel(Second.Root, cocos2d::Vec2(PortraitCenter.x, Height - 8.0f), 15.0f, cocos2d::Vec2(0.5f, 1.0f));
-	Tag->setString("P2");
-	Tag->setColor(Color);
+	DrawSlotFrame(Frame, Layout().PortraitSize, bMirror ? Edge : Paint(Layout().Colors.PanelBorder));
+	OutPanel.Root->addChild(Frame);
+	OutPanel.Portrait = CreateIcon("player_tank", bMirror ? cocos2d::Color3B(255, 150, 140) : cocos2d::Color3B::WHITE, Layout().PortraitSize - Layout().PortraitInset);
+	OutPanel.Portrait->setPosition(PortraitCenter);
+	OutPanel.Root->addChild(OutPanel.Portrait, 1);
+	OutPanel.Tag = AddLabel(OutPanel.Root, cocos2d::Vec2(PortraitCenter.x, Height - 2.0f), 15.0f, cocos2d::Vec2(0.5f, 1.0f));
+	OutPanel.Tag->setString("P" + std::to_string(InIndex + 1));
+	OutPanel.Tag->setColor(bMirror ? Color : widgets::colors::Accent());
 
-	const auto AddBar = [this](const std::string_view InWidget, const float InBottom) -> LayoutWidget*
+	const auto AddBar = [this, &OutPanel](const std::string_view InWidget, const float InBottom) -> LayoutWidget*
 	{
 		LayoutWidget* const NewBar = WidgetFactory::Create(InWidget);
-		const float Scale = GetSecondLook().BarWidth / std::max(1.0f, NewBar->getContentSize().width);
-		NewBar->setScale(Scale);
-		NewBar->setPosition(GetSecondLook().BarsX + GetSecondLook().BarWidth / 2, InBottom + NewBar->getContentSize().height * Scale / 2);
-		Second.Root->addChild(NewBar, 1);
+		const cocos2d::Size Size = NewBar->getContentSize();
+		NewBar->setPosition(PanelX(OutPanel, Layout().BarsX + Size.width / 2), InBottom + Size.height / 2);
+		if (cocos2d::Label* const Caption = NewBar->FindLabel("text"))
+		{
+			widgets::AddOutline(Caption);
+		}
+		OutPanel.Root->addChild(NewBar, 1);
 		return NewBar;
 	};
-	Second.Health = AddBar(ids::widgets::HudHealthBar, GetSecondLook().HealthY);
-	Second.Ammo = AddBar(ids::widgets::HudAmmoBar, GetSecondLook().AmmoY);
-	Second.Reload = AddBar(ids::widgets::HudReloadBar, GetSecondLook().ReloadY);
-}
+	OutPanel.Health = AddBar(ids::widgets::HudHealthBar, Layout().HealthY);
+	OutPanel.Ammo = AddBar(ids::widgets::HudAmmoBar, Layout().AmmoY);
+	OutPanel.Reload = AddBar(ids::widgets::HudReloadBar, Layout().ReloadY);
+	OutPanel.Stats = AddLabel(OutPanel.Root, cocos2d::Vec2(PanelX(OutPanel, Layout().BarsX), Layout().StatsY), Layout().StatsFontSize,
+		cocos2d::Vec2(bMirror ? 1.0f : 0.0f, 0.5f));
+	OutPanel.Stats->setColor(widgets::colors::TextDim());
 
-void Hud::BuildSecondKeys(Vehicle& InSecond)
-{
-	if (Second.Keys)
-	{
-		Second.Keys->removeFromParent();
-	}
-	Second.Keys = Node::create();
-	Second.Root->addChild(Second.Keys, 2);
-	Second.ShownDevice = GameContext::Get<InputManager>().GetLastDevice(SecondSlot);
-	Second.ShownFamily = GameContext::Get<InputManager>().GetPadFamily();
+	OutPanel.SlotsRoot = Node::create();
+	OutPanel.Root->addChild(OutPanel.SlotsRoot, 2);
 
-	// The abilities of this player with the key of each on this player's own device: [icon][key] pairs, no words.
-	const InputManager& Input = GameContext::Get<InputManager>();
-	const float Y = GetSecondLook().KeysY;
-	float X = GetSecondLook().BarsX;
-	for (size_t Index = 0; Index < std::min<size_t>(InSecond.GetAbilityCount(), 3); ++Index)
-	{
-		const Ability* const CurrentAbility = InSecond.GetAbility(Index);
-		const model::InputAction Action = Index == 0 ? model::InputAction::Fire : (InSecond.GetAbilityButton(Index) == "slow_motion" ? model::InputAction::SlowMotion : model::InputAction::Ability1);
-		auto Icon = CreateAbilityIcon(*CurrentAbility, GetSecondLook().KeyIconSize);
-		Icon->setPosition(X + 13.0f, Y);
-		Second.Keys->addChild(Icon);
-		if (auto Keycap = WidgetFactory::CreateKeycap(Input.GetButtonLabel(model::InputContext::Gameplay, Action, SecondSlot), Input.GetButtonIcon(model::InputContext::Gameplay, Action, SecondSlot)))
-		{
-			Keycap->setPosition(X + 30.0f + Keycap->getContentSize().width / 2, Y);
-			Second.Keys->addChild(Keycap);
-			X += 30.0f + Keycap->getContentSize().width + 14.0f;
-		}
-	}
-}
-
-void Hud::UpdateSecondPanel(Vehicle* const InSecond)
-{
-	Second.Root->setVisible(InSecond != nullptr);
-	if (!InSecond)
-	{
-		Second.ShownDevice = model::InputDevice::Keyboard;
-		if (Second.Keys)
-		{
-			Second.Keys->removeFromParent();
-			Second.Keys = nullptr;
-		}
-		return;
-	}
-	if (!Second.Keys || GameContext::Get<InputManager>().GetLastDevice(SecondSlot) != Second.ShownDevice || GameContext::Get<InputManager>().GetPadFamily() != Second.ShownFamily)
-	{
-		BuildSecondKeys(*InSecond);
-	}
-
-	const int Health = InSecond->GetHealth();
-	const int MaxHealth = std::max(1, InSecond->GetMaxHealth());
-	if (Health != Second.ShownHealthValue || MaxHealth != Second.ShownMaxHealth)
-	{
-		Second.ShownHealthValue = Health;
-		Second.ShownMaxHealth = MaxHealth;
-		Second.Health->SetText("text", Text("HUD_HEALTH") + "  " + std::to_string(Health) + " / " + std::to_string(MaxHealth));
-	}
-	const int HealthPercent = 100 * Health / MaxHealth;
-	if (HealthPercent != Second.ShownHealthPercent)
-	{
-		Second.ShownHealthPercent = HealthPercent;
-		Second.Health->SetPartFraction("bar", HealthPercent / 100.0f);
-		Second.Health->SetPartFillColor("bar", HealthPercent <= Layout().HealthLowPercent ? Layout().Colors.HealthLowColor : Layout().Colors.HealthColor);
-	}
-
-	const bool bFreeWeapon = !InSecond->GetActiveWeapon().bUsesAmmo;
-	const bool bUnlimited = InSecond->HasUnlimitedAmmo() || bFreeWeapon;
-	const int Ammo = InSecond->GetAmmo();
-	const int MaxAmmo = InSecond->GetMaxAmmo();
-	const std::string AmmoTitle = bFreeWeapon ? Text(std::string(InSecond->GetActiveWeapon().NameKey.View())) : Text("HUD_AMMO");
-	if (Ammo != Second.ShownAmmoValue || MaxAmmo != Second.ShownMaxAmmo || bUnlimited != Second.bShownUnlimited || AmmoTitle != Second.ShownAmmoTitle)
-	{
-		Second.ShownAmmoValue = Ammo;
-		Second.ShownMaxAmmo = MaxAmmo;
-		Second.bShownUnlimited = bUnlimited;
-		Second.ShownAmmoTitle = AmmoTitle;
-		Second.Ammo->SetText("text", AmmoTitle + "  " + (bUnlimited ? std::string("INF") : std::to_string(Ammo) + " / " + std::to_string(MaxAmmo)));
-	}
-	const int AmmoPercent = bUnlimited ? 100 : (MaxAmmo > 0 ? 100 * Ammo / MaxAmmo : 0);
-	if (AmmoPercent != Second.ShownAmmoPercent)
-	{
-		Second.ShownAmmoPercent = AmmoPercent;
-		Second.Ammo->SetPartFraction("bar", AmmoPercent / 100.0f);
-		Second.Ammo->SetPartFillColor("bar", Ammo == 0 && !bUnlimited ? Layout().Colors.AmmoEmptyColor : Layout().Colors.AmmoColor);
-	}
-
-	const int Reload = static_cast<int>(InSecond->GetReloadProgress() * 100);
-	if (Reload != Second.ShownReloadPercent)
-	{
-		Second.ShownReloadPercent = Reload;
-		Second.Reload->SetPartFraction("bar", Reload / 100.0f);
-	}
+	// A lost pad greys the panel; the slot waits for it.
+	auto Shade = cocos2d::DrawNode::create();
+	Shade->drawSolidRect(cocos2d::Vec2::ZERO, cocos2d::Vec2(PanelBoxWidth, Height), cocos2d::Color4F(0.0f, 0.0f, 0.0f, 0.6f));
+	Shade->setVisible(false);
+	OutPanel.Root->addChild(Shade, 10);
+	OutPanel.Shade = Shade;
+	OutPanel.Root->setVisible(InIndex == 0);
 }
 
 void Hud::DrawBand(cocos2d::DrawNode* const InNode, const float InWidth, const float InHeight)
@@ -419,33 +294,48 @@ void Hud::Relayout(const model::ScreenLayout& InLayout)
 
 	Panel->setPosition(ToCocos(InLayout.GetAnchor(Layout().PanelAnchor)));
 	DrawBand(PanelBackground, Width, BottomHudHeight);
-	SlotsRoot->setPositionX(InLayout.GetDesignOffset().X);
-	Second.Root->setPosition(Width - GetSecondLook().Width, 0.0f);
+	Panels[1].Root->setPosition(Width - PanelBoxWidth, 0.0f);
+	JoinHint->setPosition(Width - Layout().PortraitX, (BottomHudHeight - Layout().BandBorder) / 2);
 }
 
-void Hud::BuildSlots(Vehicle& InPlayer)
+void Hud::BuildSlots(PlayerPanel& InPanel, Vehicle& InPlayer)
 {
-	bSlotsBuilt = true;
+	InPanel.bSlotsBuilt = true;
 
 	const float Y = (BottomHudHeight - Layout().BandBorder) / 2 - Layout().SlotsOffsetY;
 	const InputManager& Input = GameContext::Get<InputManager>();
-	const std::string FireKey = Input.GetButtonLabel(model::InputContext::Gameplay, model::InputAction::Fire);
-	const std::string AbilityKey = Input.GetButtonLabel(model::InputContext::Gameplay, model::InputAction::Ability1);
-	const std::string SlowKey = Input.GetButtonLabel(model::InputContext::Gameplay, model::InputAction::SlowMotion);
-	const std::string SwitchKeyText = Input.GetButtonLabel(model::InputContext::Gameplay, model::InputAction::SwitchWeapon);
-	const auto IconOf = [&Input](const model::InputAction InAction)
-	{ return Input.GetButtonIcon(model::InputContext::Gameplay, InAction); };
+	const auto LabelOf = [&Input, &InPanel](const model::InputAction InAction)
+	{ return Input.GetButtonLabel(model::InputContext::Gameplay, InAction, InPanel.Index); };
+	const auto IconOf = [&Input, &InPanel](const model::InputAction InAction)
+	{ return Input.GetButtonIcon(model::InputContext::Gameplay, InAction, InPanel.Index); };
+	const std::string FireKey = LabelOf(model::InputAction::Fire);
+	const std::string AbilityKey = LabelOf(model::InputAction::Ability1);
+	const std::string SlowKey = LabelOf(model::InputAction::SlowMotion);
+	const std::string SwitchKeyText = LabelOf(model::InputAction::SwitchWeapon);
 	const std::string FireIcon = IconOf(model::InputAction::Fire);
 	const std::string AbilityIcon = IconOf(model::InputAction::Ability1);
 	const std::string SlowIcon = IconOf(model::InputAction::SlowMotion);
 	const std::string SwitchIcon = IconOf(model::InputAction::SwitchWeapon);
-	for (size_t Index = 0; Index < std::min(InPlayer.GetAbilityCount(), static_cast<size_t>(std::max(0, Layout().MaxSlots))); ++Index)
+
+	// Alone, the slots sit in the middle as ever; with two players each panel keeps its own beside its bars.
+	const float BarsRight = Layout().BarsX + InPanel.Health->getContentSize().width;
+	const float First = InPanel.bSlotsBeside ? BarsRight + 8.0f + Layout().SlotSize / 2 : Layout().SlotsX;
+	const size_t Count = std::min(InPlayer.GetAbilityCount(), static_cast<size_t>(std::max(0, Layout().MaxSlots)));
+	float Scale = 1.0f;
+	if (InPanel.bSlotsBeside && Count > 0)
+	{
+		const float Needed = Layout().SlotSize + (Count - 1) * Layout().SlotStep;
+		Scale = std::min(1.0f, (PanelBoxWidth - BarsRight - 12.0f) / Needed);
+	}
+	const float Origin = InPanel.bSlotsBeside ? First - Layout().SlotSize / 2 * (1.0f - Scale) : First;
+	for (size_t Index = 0; Index < Count; ++Index)
 	{
 		const Ability* CurrentAbility = InPlayer.GetAbility(Index);
 
 		auto CurrentRoot = Node::create();
-		CurrentRoot->setPosition(Layout().SlotsX + Index * Layout().SlotStep, Y);
-		SlotsRoot->addChild(CurrentRoot);
+		CurrentRoot->setPosition(PanelX(InPanel, Origin + Index * Layout().SlotStep * Scale), Y);
+		CurrentRoot->setScale(Scale);
+		InPanel.SlotsRoot->addChild(CurrentRoot);
 
 		auto CurrentFrame = cocos2d::DrawNode::create();
 		DrawSlotFrame(CurrentFrame, Layout().SlotSize, Paint(Layout().Colors.PanelBorder));
@@ -460,7 +350,7 @@ void Hud::BuildSlots(Vehicle& InPlayer)
 
 		if (Index == 0 && InPlayer.GetWeaponCount() > 1)
 		{
-			if (auto SwitchButton = CreateSwitchButton(SwitchKeyText, SwitchIcon))
+			if (auto SwitchButton = CreateSwitchButton(InPanel.Index, SwitchKeyText, SwitchIcon))
 			{
 				SwitchButton->setPosition(0, Layout().SlotSize / 2 + SwitchButton->getContentSize().height / 2);
 				CurrentRoot->addChild(SwitchButton, 5);
@@ -484,11 +374,11 @@ void Hud::BuildSlots(Vehicle& InPlayer)
 		widgets::AddOutline(CurrentSlot.Timer);
 		CurrentRoot->addChild(CurrentSlot.Timer, 3);
 
-		Slots.PushBack(CurrentSlot);
+		InPanel.Slots.PushBack(CurrentSlot);
 	}
 }
 
-widgets::Button* Hud::CreateSwitchButton(const std::string& InKeyText, const std::string& InKeyIcon)
+widgets::Button* Hud::CreateSwitchButton(const std::size_t InPlayer, const std::string& InKeyText, const std::string& InKeyIcon)
 {
 	LayoutWidget* const Bar = WidgetFactory::Create(ids::widgets::SwitchBar);
 	if (!Bar)
@@ -496,9 +386,9 @@ widgets::Button* Hud::CreateSwitchButton(const std::string& InKeyText, const std
 		return nullptr;
 	}
 	WidgetFactory::SetKeycap(Bar->FindWidget("key"), InKeyText, InKeyIcon);
-	auto Result = widgets::Button::create("", Bar->getContentSize(), []()
+	auto Result = widgets::Button::create("", Bar->getContentSize(), [InPlayer]()
 		{
-		auto Player = GameContext::GetPlayer();
+		auto Player = GameContext::GetPlayer(InPlayer);
 		if (Player)
 		{
 			Player->OnCommandReceived(GameCommand(ECommandType::SwitchWeapon));
@@ -507,23 +397,23 @@ widgets::Button* Hud::CreateSwitchButton(const std::string& InKeyText, const std
 	return Result;
 }
 
-void Hud::UpdatePanel(Vehicle* const InPlayer)
+void Hud::UpdatePanel(PlayerPanel& InPanel, Vehicle* const InPlayer)
 {
 	// Health
 	const int CurrentHealth = InPlayer ? InPlayer->GetHealth() : 0;
 	const int CurrentMaxHealth = InPlayer ? InPlayer->GetMaxHealth() : 1;
 	const std::string HealthText = Text("HUD_HEALTH") + "  " + std::to_string(CurrentHealth) + " / " + std::to_string(CurrentMaxHealth);
 	const int HealthPercent = 100 * CurrentHealth / std::max(1, CurrentMaxHealth);
-	if (HealthText != ShownHealth)
+	if (HealthText != InPanel.ShownHealth)
 	{
-		ShownHealth = HealthText;
-		HealthBar->SetText("text", HealthText);
+		InPanel.ShownHealth = HealthText;
+		InPanel.Health->SetText("text", HealthText);
 	}
-	if (HealthPercent != ShownHealthPercent)
+	if (HealthPercent != InPanel.ShownHealthPercent)
 	{
-		ShownHealthPercent = HealthPercent;
-		HealthBar->SetPartFraction("bar", HealthPercent / 100.0f);
-		HealthBar->SetPartFillColor("bar", HealthPercent <= Layout().HealthLowPercent ? Layout().Colors.HealthLowColor : Layout().Colors.HealthColor);
+		InPanel.ShownHealthPercent = HealthPercent;
+		InPanel.Health->SetPartFraction("bar", HealthPercent / 100.0f);
+		InPanel.Health->SetPartFillColor("bar", HealthPercent <= Layout().HealthLowPercent ? Layout().Colors.HealthLowColor : Layout().Colors.HealthColor);
 	}
 
 	// Ammo
@@ -533,25 +423,25 @@ void Hud::UpdatePanel(Vehicle* const InPlayer)
 	const int MaxAmmo = InPlayer ? InPlayer->GetMaxAmmo() : 0;
 	const std::string AmmoTitle = bFreeWeapon ? Text(std::string(InPlayer->GetActiveWeapon().NameKey.View())) : Text("HUD_AMMO");
 	const std::string AmmoText = AmmoTitle + "  " + (bUnlimited ? std::string("INF") : std::to_string(CurrentAmmo) + " / " + std::to_string(MaxAmmo));
-	if (AmmoText != ShownAmmo)
+	if (AmmoText != InPanel.ShownAmmo)
 	{
-		ShownAmmo = AmmoText;
-		AmmoBar->SetText("text", AmmoText);
+		InPanel.ShownAmmo = AmmoText;
+		InPanel.Ammo->SetText("text", AmmoText);
 	}
 	const int AmmoPercent = bUnlimited ? 100 : (MaxAmmo > 0 ? 100 * CurrentAmmo / MaxAmmo : 0);
-	if (AmmoPercent != ShownAmmoPercent)
+	if (AmmoPercent != InPanel.ShownAmmoPercent)
 	{
-		ShownAmmoPercent = AmmoPercent;
-		AmmoBar->SetPartFraction("bar", AmmoPercent / 100.0f);
-		AmmoBar->SetPartFillColor("bar", CurrentAmmo == 0 && !bUnlimited ? Layout().Colors.AmmoEmptyColor : Layout().Colors.AmmoColor);
+		InPanel.ShownAmmoPercent = AmmoPercent;
+		InPanel.Ammo->SetPartFraction("bar", AmmoPercent / 100.0f);
+		InPanel.Ammo->SetPartFillColor("bar", CurrentAmmo == 0 && !bUnlimited ? Layout().Colors.AmmoEmptyColor : Layout().Colors.AmmoColor);
 	}
 
 	// Reload
 	const int Reload = InPlayer ? static_cast<int>(InPlayer->GetReloadProgress() * 100) : 0;
-	if (Reload != ShownReloadPercent)
+	if (Reload != InPanel.ShownReloadPercent)
 	{
-		ShownReloadPercent = Reload;
-		ReloadBar->SetPartFraction("bar", Reload / 100.0f);
+		InPanel.ShownReloadPercent = Reload;
+		InPanel.Reload->SetPartFraction("bar", Reload / 100.0f);
 	}
 
 	// Stats
@@ -562,33 +452,35 @@ void Hud::UpdatePanel(Vehicle* const InPlayer)
 					   + "     " + Text("HUD_DAMAGE") + " " + std::to_string(InPlayer->GetDamage())
 					   + "     " + Text("HUD_SPEED") + " " + std::to_string(InPlayer->GetStats().GetInt(StatType::Speed));
 	}
-	if (CurrentStats != ShownStats)
+	if (CurrentStats != InPanel.ShownStats)
 	{
-		ShownStats = CurrentStats;
-		StatsLabel->setString(CurrentStats);
+		InPanel.ShownStats = CurrentStats;
+		InPanel.Stats->setString(CurrentStats);
 	}
 }
 
-void Hud::UpdateSlots(Vehicle* const InPlayer)
+void Hud::UpdateSlots(PlayerPanel& InPanel, Vehicle* const InPlayer, const bool bInTwoPlayers)
 {
-	const model::InputDevice Device = GameContext::Get<InputManager>().GetLastDevice();
-	const model::PadFamily Family = GameContext::Get<InputManager>().GetPadFamily();
-	if (bSlotsBuilt && (Device != SlotsDevice || Family != SlotsFamily))
+	const InputManager& Input = GameContext::Get<InputManager>();
+	const model::InputDevice Device = Input.GetLastDevice(InPanel.Index);
+	const model::PadFamily Family = Input.GetPadFamily();
+	if (InPanel.bSlotsBuilt && (Device != InPanel.ShownDevice || Family != InPanel.ShownFamily || bInTwoPlayers != InPanel.bSlotsBeside))
 	{
-		SlotsRoot->removeAllChildren();
-		Slots.Clear();
-		bSlotsBuilt = false;
+		InPanel.SlotsRoot->removeAllChildren();
+		InPanel.Slots.Clear();
+		InPanel.bSlotsBuilt = false;
 	}
-	if (InPlayer && !bSlotsBuilt)
+	if (InPlayer && !InPanel.bSlotsBuilt)
 	{
-		SlotsDevice = Device;
-		SlotsFamily = Family;
-		BuildSlots(*InPlayer);
+		InPanel.ShownDevice = Device;
+		InPanel.ShownFamily = Family;
+		InPanel.bSlotsBeside = bInTwoPlayers;
+		BuildSlots(InPanel, *InPlayer);
 	}
 
-	for (size_t Index = 0; Index < Slots.Size(); ++Index)
+	for (size_t Index = 0; Index < InPanel.Slots.Size(); ++Index)
 	{
-		Slot& CurrentSlot = Slots[Index];
+		Slot& CurrentSlot = InPanel.Slots[Index];
 		const Ability* CurrentAbility = InPlayer ? InPlayer->GetAbility(Index) : nullptr;
 		if (!CurrentAbility)
 		{
@@ -631,13 +523,26 @@ void Hud::UpdateSlots(Vehicle* const InPlayer)
 
 void Hud::update(float /*InDelta*/)
 {
-	auto Player = GameContext::GetPlayer();
-
 	UpdateTopBar();
-	UpdatePanel(Player);
-	UpdateSlots(Player);
-	Vehicle* const SecondPlayer = GameContext::GetPlayer(SecondSlot);
-	UpdateSecondPanel(SecondPlayer && !SecondPlayer->IsDestroying() ? SecondPlayer : nullptr);
+
+	Vehicle* const First = GameContext::GetPlayer();
+	Vehicle* Second = GameContext::GetPlayer(SecondSlot);
+	Second = Second && !Second->IsDestroying() ? Second : nullptr;
+	const InputManager& Input = GameContext::Get<InputManager>();
+	const bool bTwo = Second != nullptr;
+
+	Panels[1].Root->setVisible(bTwo);
+	Panels[0].Tag->setVisible(bTwo);
+	Panels[0].Edge->setVisible(bTwo);
+	UpdatePanel(Panels[0], First);
+	UpdateSlots(Panels[0], First, bTwo);
+	if (bTwo)
+	{
+		UpdatePanel(Panels[1], Second);
+		UpdateSlots(Panels[1], Second, true);
+		Panels[1].Shade->setVisible(Input.IsSlotSuspended(SecondSlot));
+	}
+	JoinHint->setVisible(!bTwo && Input.IsJoinDuringPlay() && Input.HasSparePad());
 }
 
 } // namespace game::view::cocos

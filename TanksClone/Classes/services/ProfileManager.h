@@ -38,6 +38,8 @@ struct PlayerProfile
 	int32 MapScale;
 	/** How the allies of a team show on the battlefield: 0 bars under each tank, 1 chips in the corner, 2 off. */
 	int32 SquadHudMode;
+	/** Settings > Join during play: 0 off, 1 on. */
+	int32 JoinDuringPlay;
 	TOptional<PixelPoint> WindowPosition;
 	/** EArtStyle as a number. */
 	int32 ArtStyle;

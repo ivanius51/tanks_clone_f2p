@@ -150,6 +150,20 @@
 			"value": "squad_hud"
 		},
 		{
+			"action": "join_during_play",
+			"id": "join_during_play",
+			"description": "SETTINGS_DESC_JOIN_DURING_PLAY",
+			"section": "SETTINGS_SECTION_GENERAL",
+			"kind": "choice",
+			"options": [
+				"OPTION_OFF",
+				"OPTION_ON"
+			],
+			"sample": "On",
+			"text": "SETTINGS_JOIN_DURING_PLAY",
+			"value": "join_during_play"
+		},
+		{
 			"action": "vsync",
 			"id": "vsync",
 			"description": "SETTINGS_DESC_VSYNC",

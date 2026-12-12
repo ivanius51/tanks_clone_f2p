@@ -269,6 +269,9 @@ MenuBindings SettingsPanel::MakeBindings(const TFunction<void(), UiCallbackInlin
 	AddIndex("squad_hud", [](const PlayerProfile& InProfile)
 		{ return InProfile.SquadHudMode; }, [](PlayerProfile& InProfile, const int InIndex)
 		{ InProfile.SquadHudMode = InIndex; }, false, nullptr);
+	AddIndex("join_during_play", [](const PlayerProfile& InProfile)
+		{ return InProfile.JoinDuringPlay; }, [](PlayerProfile& InProfile, const int InIndex)
+		{ InProfile.JoinDuringPlay = InIndex; }, false, nullptr);
 	AddIndex("text_size", [](const PlayerProfile& InProfile)
 		{ return static_cast<int>(InProfile.CurrentTextSize); }, [](PlayerProfile& InProfile, const int InIndex)
 		{ InProfile.CurrentTextSize = static_cast<model::ETextSize>(InIndex); }, false, InOnReopen);
@@ -333,6 +336,7 @@ MenuBindings SettingsPanel::MakeBindings(const TFunction<void(), UiCallbackInlin
 			InProfile.CurrentWindowMode = Defaults.CurrentWindowMode;
 			InProfile.MapScale = Defaults.MapScale;
 			InProfile.SquadHudMode = Defaults.SquadHudMode;
+			InProfile.JoinDuringPlay = Defaults.JoinDuringPlay;
 			InProfile.ArtStyle = Defaults.ArtStyle;
 			InProfile.GraphicsQualityLevel = Defaults.GraphicsQualityLevel;
 			InProfile.bBumpMapping = Defaults.bBumpMapping;

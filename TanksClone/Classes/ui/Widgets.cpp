@@ -1010,6 +1010,10 @@ namespace widgets
 			Buttons.PushBack({ Entry.Caption, Entry.Action });
 		}
 		TArray<MenuEntry> Entries = ResolveMenuEntries(*Menu, InBindings, false);
+		for (MenuEntry& Entry : Entries)
+		{
+			Entry.bFocus = !InBindings.FocusId.empty() && Entry.Item && Entry.Item->Id == InBindings.FocusId;
+		}
 		return create(TextOf("title"), TextOf("message"), Buttons, GetMenuButtonMetrics(Menu, Menu->ButtonStyle).Height, ids::widgets::Overlay, &Entries);
 	}
 
@@ -1054,7 +1058,7 @@ namespace widgets
 			{
 				return;
 			}
-			if (InEntry.Item->bDefault)
+			if (InEntry.Item->bDefault || InEntry.bFocus)
 			{
 				InList.SetDefault(InIndex);
 			}

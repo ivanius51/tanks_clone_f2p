@@ -192,21 +192,38 @@ void AddDeviceRoutingHeadlessTests(TestSuite& InSuite)
 			InContext.ExpectEqual(Router.GetDeviceOfSlot(0), FirstPadDevice + 2, "slot 0 went to the main device used last (pad 3)");
 			InContext.ExpectEqual(Router.RoutePress(InputButton::FromPad(PadButton::Start, 2), true), 1, "now bound, its Start is its own"); });
 
-	InSuite.Add("Router: during play the keyboard half the main player does not use joins with Enter or Tab", [](TestContext& InContext)
+	InSuite.Add("Router: during play the free keyboard half joins by holding Enter or Tab, a tap does not", [](TestContext& InContext)
 		{
+			InputButton Held;
 			InputRouter Router;
 			Router.RoutePress(InputButton::FromKey(Key::W), true);
 			InContext.ExpectEqual(Router.RoutePress(InputButton::FromKey(Key::Tab), true), 0, "Tab is the main player's own key (WASD set)");
-			InContext.ExpectEqual(Router.RoutePress(InputButton::FromKey(Key::Enter), true), InputRouter::ConsumedPress, "Enter on the unused arrows set joins");
-			InContext.ExpectEqual(Router.GetDeviceOfSlot(1), KeyboardArrowsDevice, "as arrows");
+			InContext.ExpectEqual(Router.RoutePress(InputButton::FromKey(Key::Enter), true), 0, "Enter is played as usual");
+			InContext.Expect(!Router.Tick(0.5f, Held), "not held long enough");
+			Router.RouteRelease(InputButton::FromKey(Key::Enter));
+			InContext.Expect(!Router.Tick(1.0f, Held) && Router.GetMode() == PlayMode::Solo, "a tap joins nobody");
+			Router.RoutePress(InputButton::FromKey(Key::Enter), true);
+			InContext.Expect(Router.Tick(InputRouter::KeyboardJoinHold, Held) && Router.GetMode() == PlayMode::Local, "held: joined");
+			InContext.ExpectEqual(Router.GetDeviceOfSlot(1), KeyboardArrowsDevice, "as the arrows");
+			InContext.ExpectEqual(Router.GetDeviceOfSlot(0), KeyboardWasdDevice, "the main player keeps WASD");
 			InputRouter Other;
 			Other.RoutePress(InputButton::FromKey(Key::Up), true);
-			InContext.ExpectEqual(Other.RoutePress(InputButton::FromKey(Key::Tab), true), InputRouter::ConsumedPress, "when the main player uses the arrows, Tab (WASD set) joins");
-			InContext.ExpectEqual(Other.GetDeviceOfSlot(1), KeyboardWasdDevice, "as WASD");
+			Other.RoutePress(InputButton::FromKey(Key::Tab), true);
+			InContext.Expect(Other.Tick(1.0f, Held), "with an arrows main player, Tab (WASD set) joins");
 			InputRouter Both;
+			Both.RoutePress(InputButton::FromKey(Key::W), true);
 			Both.RoutePress(InputButton::FromKey(Key::Up), true);
-			Both.RoutePress(InputButton::FromKey(Key::Space), true);
-			InContext.ExpectEqual(Both.RoutePress(InputButton::FromKey(Key::Enter), true), 0, "a main player who used both halves joins nobody with Enter"); });
+			Both.RoutePress(InputButton::FromKey(Key::Enter), true);
+			InContext.Expect(!Both.Tick(2.0f, Held), "a main player who used both halves joins nobody"); });
+
+	InSuite.Add("Router: a spare pad is one that is connected and nobody plays with", [](TestContext& InContext)
+		{
+			InputRouter Router;
+			InContext.Expect(!Router.HasSparePad(), "no pads");
+			Router.OnDeviceChanged(DeviceChange{ FirstPadDevice, true, FPersistentString("pad-a") });
+			InContext.Expect(Router.HasSparePad(), "connected, unused");
+			Router.RoutePress(InputButton::FromPad(PadButton::A, 1), true);
+			InContext.Expect(!Router.HasSparePad(), "the main player's pad is not spare"); });
 
 	InSuite.Add("Router: join during play can be switched off; the menu button still works", [](TestContext& InContext)
 		{

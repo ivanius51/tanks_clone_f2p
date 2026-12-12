@@ -85,6 +85,7 @@ void InputManager::OnButton(const model::ButtonEvent& InEvent)
 	}
 	if (!InEvent.bPressed)
 	{
+		Router.RouteRelease(InEvent.Button);
 		// The release goes to the slot that took the press, so another device's release never drops this one's held button.
 		const std::size_t* const Slot = PressSlots.Find(InEvent.Button);
 		if (Slot)
@@ -168,6 +169,31 @@ std::size_t InputManager::GetPlayersAtStart() const
 void InputManager::OnLevelStart()
 {
 	Router.OnLevelStart();
+}
+
+void InputManager::Update(const float InDelta)
+{
+	model::InputButton Held;
+	if (!Router.Tick(InDelta, Held))
+	{
+		return;
+	}
+	// The held key was playing as player 1 until now: let it go, it belongs to the new player.
+	if (const std::size_t* const Slot = PressSlots.Find(Held))
+	{
+		Stacks[*Slot]->OnButton(Held, false);
+		PressSlots.Remove(Held);
+	}
+}
+
+bool InputManager::HasSparePad() const
+{
+	return Router.HasSparePad();
+}
+
+bool InputManager::IsSlotSuspended(const std::size_t InSlot) const
+{
+	return Router.IsSlotSuspended(InSlot);
 }
 
 void InputManager::CancelJoin()

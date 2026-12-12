@@ -213,7 +213,12 @@ void SquadHud::DrawBars(const Vehicle& InAlly, const int InSlot, const cocos2d::
 {
 	const float Offset = -Settings.UnderOffsetTiles * (World->convertToWorldSpace(cocos2d::Vec2(0.0f, TileSize)).y - World->convertToWorldSpace(cocos2d::Vec2::ZERO).y);
 	const float Half = Settings.BarWidth / 2.0f;
-	const float Top = InScreen.y + Offset;
+	// Near the bottom edge the bars go above the tank, so they never drop into the bottom panel.
+	float Top = InScreen.y + Offset;
+	if (Top - Settings.BarHealthHeight - Settings.BarAmmoHeight - 20.0f < ToCocos(GetScreenLayout().GetVisibleRect()).getMinY() + BottomHudHeight)
+	{
+		Top = InScreen.y - Offset + Settings.BarHealthHeight + Settings.BarAmmoHeight;
+	}
 	const cocos2d::Vec2 HealthLow(InScreen.x - Half, Top - Settings.BarHealthHeight);
 	const cocos2d::Vec2 AmmoLow(InScreen.x - Half, HealthLow.y - 2.0f - Settings.BarAmmoHeight);
 	Canvas->drawSolidRect(HealthLow - cocos2d::Vec2(2.0f, 1.0f), HealthLow + cocos2d::Vec2(Settings.BarWidth + 2.0f, Settings.BarHealthHeight + 1.0f), PanelFill);

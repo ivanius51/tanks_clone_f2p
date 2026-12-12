@@ -122,6 +122,11 @@ private:
 	void FinishInit();
 	void SpawnPlayer(const cocos2d::Vec2& InPosition);
 	void ShowBanner(const std::string& InText);
+	/** Player 2 joining, losing their pad or leaving: a line on screen, and a pause when the pad is lost. */
+	void WatchPlayerSlots(float InDelta);
+	void ShowToast(const std::string& InText);
+	/** 0 nobody, 1 playing, 2 pad lost. */
+	int SecondSlotState = 0;
 
 	void CullObjects(const model::RectF& InView);
 

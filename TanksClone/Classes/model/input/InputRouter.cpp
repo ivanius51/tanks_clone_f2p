@@ -315,19 +315,21 @@ int InputRouter::RouteJoinPress(const DeviceId InDevice, const InputButton& InBu
 	return Join(InDevice) ? ConsumedPress : IgnoredPress;
 }
 
-bool InputRouter::TryJoinDuringPlay(const DeviceId InDevice, const InputButton& InButton)
+bool InputRouter::CanJoinDuringPlay(const DeviceId InDevice, const InputButton& InButton) const
 {
 	if (!bJoinDuringPlay || MainUsed.IsEmpty() || Slots.SlotOf(InDevice) >= 0 || IsMainUsed(InDevice))
 	{
 		return false;
 	}
-	const bool bJoinButton = InButton.Device == InputDevice::Gamepad
-		? InButton.Code == static_cast<int>(PadButton::Start)
-		: (InDevice == KeyboardArrowsDevice ? InButton.Code == static_cast<int>(Key::Enter) : InButton.Code == static_cast<int>(Key::Tab));
-	if (!bJoinButton)
+	if (InButton.Device == InputDevice::Gamepad)
 	{
-		return false;
+		return InButton.Code == static_cast<int>(PadButton::Start);
 	}
+	return InButton.Code == static_cast<int>(InDevice == KeyboardArrowsDevice ? Key::Enter : Key::Tab);
+}
+
+bool InputRouter::TryJoinDuringPlay(const DeviceId InDevice)
+{
 	if (!Slots.IsTaken(0))
 	{
 		const DeviceId Main = MainDeviceForJoin();
@@ -337,6 +339,47 @@ bool InputRouter::TryJoinDuringPlay(const DeviceId InDevice, const InputButton& 
 		}
 	}
 	return Join(InDevice);
+}
+
+void InputRouter::RouteRelease(const InputButton& InButton)
+{
+	if (HeldDevice != 0 && InButton == HeldButton)
+	{
+		HeldDevice = 0;
+	}
+}
+
+bool InputRouter::Tick(const float InDelta, InputButton& OutButton)
+{
+	if (HeldDevice == 0)
+	{
+		return false;
+	}
+	HeldTime += InDelta;
+	if (HeldTime < KeyboardJoinHold)
+	{
+		return false;
+	}
+	const DeviceId Device = HeldDevice;
+	HeldDevice = 0;
+	if (bJoining || !CanJoinDuringPlay(Device, HeldButton) || !TryJoinDuringPlay(Device))
+	{
+		return false;
+	}
+	OutButton = HeldButton;
+	return true;
+}
+
+bool InputRouter::HasSparePad() const
+{
+	for (const KnownDevice& Entry : Known)
+	{
+		if (Entry.Id >= FirstPadDevice && Slots.SlotOf(Entry.Id) < 0 && !IsMainUsed(Entry.Id))
+		{
+			return true;
+		}
+	}
+	return false;
 }
 
 int InputRouter::RoutePress(const InputButton& InButton, const bool bInGameplay)
@@ -349,11 +392,20 @@ int InputRouter::RoutePress(const InputButton& InButton, const bool bInGameplay)
 	}
 	if (bInGameplay)
 	{
-		if (TryJoinDuringPlay(Device, InButton))
+		bool bHolding = false;
+		if (CanJoinDuringPlay(Device, InButton))
 		{
-			return ConsumedPress;
+			if (InButton.Device == InputDevice::Gamepad)
+			{
+				return TryJoinDuringPlay(Device) ? ConsumedPress : IgnoredPress;
+			}
+			// The press itself is played as usual; the join happens if the key stays down.
+			HeldDevice = Device;
+			HeldButton = InButton;
+			HeldTime = 0.0f;
+			bHolding = true;
 		}
-		if (Mode == PlayMode::Solo || Slots.SlotOf(Device) == 0)
+		if (!bHolding && (Mode == PlayMode::Solo || Slots.SlotOf(Device) == 0))
 		{
 			MainDevice = Device;
 			if (!IsMainUsed(Device))

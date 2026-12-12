@@ -50,7 +50,7 @@ void PauseMenu::SetPaused(const bool bInPaused)
 			{
 				if (bPaused && PauseOverlay)
 				{
-					ShowPauseMenu();
+					ShowPauseMenu("coop");
 				} });
 		ShowPauseMenu();
 		cocos2d::Director::getInstance()->pause();
@@ -58,6 +58,8 @@ void PauseMenu::SetPaused(const bool bInPaused)
 	else
 	{
 		GameContext::Get<InputManager>().SetSlotHandler(nullptr);
+		// Listening belongs to the pause menu: playing on with it open would join a device with nothing on screen.
+		GameContext::Get<InputManager>().CancelJoin();
 		cocos2d::Director::getInstance()->resume();
 		HideLayers();
 	}
@@ -76,7 +78,23 @@ void PauseMenu::HideLayers()
 	}
 }
 
-void PauseMenu::ShowPauseMenu()
+void PauseMenu::ShowConfirm(const std::string_view InMenuId, const TFunction<void(), UiCallbackInlineSize>& InOnYes)
+{
+	HideLayers();
+	MenuBindings Bindings;
+	Bindings.Actions = {
+		{ "yes", InOnYes },
+		{ "no", [this]()
+			{
+				ShowPauseMenu();
+			} }
+	};
+	PauseOverlay = widgets::Overlay::CreateFromMenu(InMenuId, Bindings);
+	Context.Host->addChild(PauseOverlay, ZOverlay);
+	GameContext::Get<HoverManager>().PushModal(PauseOverlay);
+}
+
+void PauseMenu::ShowPauseMenu(const std::string& InFocusId)
 {
 	HideLayers();
 	MenuBindings Bindings;
@@ -101,13 +119,21 @@ void PauseMenu::ShowPauseMenu()
 			} },
 		{ "restart", [this]()
 			{
-				Context.Restart();
+				ShowConfirm(ids::menus::ConfirmRestart, [this]()
+					{ Context.Restart(); });
 			} },
 		{ "leave", [this]()
 			{
-				Context.Leave();
+				if (Context.bFromEditor)
+				{
+					Context.Leave();
+					return;
+				}
+				ShowConfirm(ids::menus::ConfirmLeave, [this]()
+					{ Context.Leave(); });
 			} }
 	};
+	Bindings.FocusId = InFocusId;
 	TArray<std::pair<std::string, TFunction<void(), UiCallbackInlineSize>>> Extra = *Context.ExtraButtons;
 	if constexpr (bHasDebugTools)
 	{
@@ -151,11 +177,12 @@ void PauseMenu::ShowPauseMenu()
 			if (bHasSecond)
 			{
 				// Freeing the slot tells the slot handler, which draws the menu again.
-				Manager.UnbindSlot(1);
+				ShowConfirm(ids::menus::ConfirmRemove, []()
+					{ GameContext::Get<InputManager>().UnbindSlot(1); });
 				return;
 			}
 			Manager.ToggleJoin();
-			ShowPauseMenu(); });
+			ShowPauseMenu("coop"); });
 	Bindings.Slots["coop_pause"] = Coop;
 	PauseOverlay = widgets::Overlay::CreateFromMenu(ids::menus::Pause, Bindings);
 	Context.Host->addChild(PauseOverlay, ZOverlay);

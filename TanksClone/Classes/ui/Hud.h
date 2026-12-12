@@ -58,22 +58,31 @@ private:
 		int ShownSeconds = -1;
 	};
 
-	/** The compact panel of player 2 (local co-op) on the right of the bottom band: portrait and edge in the slot colour, health, ammo, reload and the keys of that player's device. */
-	struct SecondPanel
+	/**
+	 * One player's panel: portrait, health, ammo and reload bars, stats and ability slots with that player's prompts.
+	 * Player 2's is the mirror of player 1's (docs/UX_HUD_COOP.md): same sizes, hung on the right edge.
+	 */
+	struct PlayerPanel
 	{
+		std::size_t Index = 0;
 		cocos2d::Node* Root = nullptr;
+		cocos2d::Sprite* Portrait = nullptr;
+		cocos2d::Label* Tag = nullptr;
+		cocos2d::Node* Edge = nullptr;
+		cocos2d::Node* Shade = nullptr;
 		LayoutWidget* Health = nullptr;
 		LayoutWidget* Ammo = nullptr;
 		LayoutWidget* Reload = nullptr;
-		cocos2d::Node* Keys = nullptr;
+		cocos2d::Label* Stats = nullptr;
+		cocos2d::Node* SlotsRoot = nullptr;
+		TArray<Slot> Slots;
+		bool bSlotsBuilt = false;
+		bool bSlotsBeside = false;
 		model::InputDevice ShownDevice = model::InputDevice::Keyboard;
 		model::PadFamily ShownFamily = model::PadFamily::Xbox;
-		int ShownHealthValue = -1;
-		int ShownMaxHealth = -1;
-		int ShownAmmoValue = -1;
-		int ShownMaxAmmo = -1;
-		bool bShownUnlimited = false;
-		std::string ShownAmmoTitle;
+		std::string ShownHealth;
+		std::string ShownAmmo;
+		std::string ShownStats;
 		int ShownHealthPercent = -1;
 		int ShownAmmoPercent = -1;
 		int ShownReloadPercent = -1;
@@ -82,17 +91,17 @@ private:
 	bool init(const model::GameSession* InSession);
 	void BuildTopBar();
 	void BuildPlayerPanel();
-	void BuildSlots(Vehicle& InPlayer);
-	widgets::Button* CreateSwitchButton(const std::string& InKeyText, const std::string& InKeyIcon);
+	void BuildPanel(PlayerPanel& OutPanel, std::size_t InIndex);
+	void BuildSlots(PlayerPanel& InPanel, Vehicle& InPlayer);
+	widgets::Button* CreateSwitchButton(std::size_t InPlayer, const std::string& InKeyText, const std::string& InKeyIcon);
 	void Relayout(const model::ScreenLayout& InLayout);
 	void DrawBand(cocos2d::DrawNode* InNode, float InWidth, float InHeight);
 
 	void UpdateTopBar();
-	void UpdatePanel(Vehicle* InPlayer);
-	void UpdateSlots(Vehicle* InPlayer);
-	void BuildSecondPanel();
-	void BuildSecondKeys(Vehicle& InSecond);
-	void UpdateSecondPanel(Vehicle* InSecond);
+	void UpdatePanel(PlayerPanel& InPanel, Vehicle* InPlayer);
+	void UpdateSlots(PlayerPanel& InPanel, Vehicle* InPlayer, bool bInTwoPlayers);
+	/** Where the panel's x sits: player 2's runs from the right. */
+	float PanelX(const PlayerPanel& InPanel, float InX) const;
 
 	cocos2d::Label* AddLabel(cocos2d::Node* InParent, const cocos2d::Vec2& InPosition, float InFontSize,
 		const cocos2d::Vec2& InAnchor = cocos2d::Vec2(0.0f, 0.5f));
@@ -111,26 +120,11 @@ private:
 
 	cocos2d::Node* Panel = nullptr;
 	cocos2d::DrawNode* PanelBackground = nullptr;
-	LayoutWidget* HealthBar = nullptr;
-	LayoutWidget* AmmoBar = nullptr;
-	LayoutWidget* ReloadBar = nullptr;
-	cocos2d::Label* StatsLabel = nullptr;
-	cocos2d::Node* SlotsRoot = nullptr;
-	SecondPanel Second;
-	TArray<Slot> Slots;
-	bool bSlotsBuilt = false;
-	model::InputDevice SlotsDevice = model::InputDevice::Keyboard;
-	model::PadFamily SlotsFamily = model::PadFamily::Xbox;
-
-	std::string ShownHealth;
-	std::string ShownAmmo;
-	std::string ShownStats;
+	PlayerPanel Panels[2];
+	cocos2d::Node* JoinHint = nullptr;
 	std::string ShownEnemies;
 	std::string ShownScore;
 	std::string ShownWave;
-	int ShownHealthPercent = -1;
-	int ShownAmmoPercent = -1;
-	int ShownReloadPercent = -1;
 	int ShownEnemiesPercent = -1;
 };
 } // namespace game::view::cocos
