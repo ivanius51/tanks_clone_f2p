@@ -8,6 +8,6 @@
 	},
 	"items": [
 		{ "id": "yes", "text": "YES", "action": "yes", "style": "danger" },
-		{ "id": "no", "text": "NO", "action": "no", "default": true, "cancel": true }
+		{ "id": "no", "text": "NO", "action": "no", "default": true }
 	]
 }

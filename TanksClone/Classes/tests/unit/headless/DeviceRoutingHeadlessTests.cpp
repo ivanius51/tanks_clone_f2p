@@ -206,6 +206,11 @@ void AddDeviceRoutingHeadlessTests(TestSuite& InSuite)
 			InContext.Expect(Router.Tick(InputRouter::KeyboardJoinHold, Held) && Router.GetMode() == PlayMode::Local, "held: joined");
 			InContext.ExpectEqual(Router.GetDeviceOfSlot(1), KeyboardArrowsDevice, "as the arrows");
 			InContext.ExpectEqual(Router.GetDeviceOfSlot(0), KeyboardWasdDevice, "the main player keeps WASD");
+			InputRouter Moving;
+			Moving.RoutePress(InputButton::FromKey(Key::W), true);
+			Moving.RoutePress(InputButton::FromKey(Key::Enter), true);
+			Moving.RoutePress(InputButton::FromKey(Key::Up), true);
+			InContext.Expect(Moving.Tick(1.0f, Held), "moving while holding the join key still joins");
 			InputRouter Other;
 			Other.RoutePress(InputButton::FromKey(Key::Up), true);
 			Other.RoutePress(InputButton::FromKey(Key::Tab), true);

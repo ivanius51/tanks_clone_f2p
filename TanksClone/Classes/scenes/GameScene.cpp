@@ -377,6 +377,9 @@ void GameScene::InitParts()
 	Menu.Leave = [this]()
 	{ Leave(); };
 	Pause.Init(Menu);
+	// Player 2 may already be bound (a restart, the next level): that is not a new join.
+	const InputManager& Bound = GameContext::Get<InputManager>();
+	SecondSlotState = !Bound.IsSlotTaken(1) ? 0 : (Bound.IsSlotSuspended(1) ? 2 : 1);
 }
 
 void GameScene::FinishInit()
@@ -910,7 +913,7 @@ void GameScene::WatchPlayerSlots(const float InDelta)
 
 void GameScene::ShowToast(const std::string& InText)
 {
-	// Under the top bar, away from the level's own banners; above the pause menu, so a lost pad is explained while paused.
+	// Under the top bar, away from the level's own banners; above the pause menu, so a lost pad is explained while it pauses.
 	const viewmodel::HudLayout& HudStyle = GameContext::Get<UiStyle>().GetHud();
 	removeChildByName("toast");
 	auto Label = widgets::CreateLabel(InText, HudStyle.BannerFontSize, widgets::colors::Accent(), true);

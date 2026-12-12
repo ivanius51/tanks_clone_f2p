@@ -48,7 +48,8 @@ void PauseMenu::SetPaused(const bool bInPaused)
 		// A device that joins or is lost while the menu is open changes the co-op button at once.
 		GameContext::Get<InputManager>().SetSlotHandler([this](const model::SlotChange&)
 			{
-				if (bPaused && PauseOverlay)
+				// An open question is not replaced under the player's finger.
+				if (bPaused && PauseOverlay && !bConfirming)
 				{
 					ShowPauseMenu("coop");
 				} });
@@ -67,6 +68,7 @@ void PauseMenu::SetPaused(const bool bInPaused)
 
 void PauseMenu::HideLayers()
 {
+	bConfirming = false;
 	for (cocos2d::Node** Layer : { &PauseOverlay, &OptionsOverlay })
 	{
 		if (*Layer)
@@ -89,6 +91,7 @@ void PauseMenu::ShowConfirm(const std::string_view InMenuId, const TFunction<voi
 				ShowPauseMenu();
 			} }
 	};
+	bConfirming = true;
 	PauseOverlay = widgets::Overlay::CreateFromMenu(InMenuId, Bindings);
 	Context.Host->addChild(PauseOverlay, ZOverlay);
 	GameContext::Get<HoverManager>().PushModal(PauseOverlay);
@@ -203,7 +206,7 @@ void PauseMenu::ShowOptions()
 
 void PauseMenu::OnBackKey()
 {
-	if (OptionsOverlay)
+	if (OptionsOverlay || bConfirming)
 	{
 		ShowPauseMenu();
 		return;

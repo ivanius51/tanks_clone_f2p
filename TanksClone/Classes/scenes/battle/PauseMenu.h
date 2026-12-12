@@ -53,5 +53,6 @@ private:
 	cocos2d::Node* PauseOverlay = nullptr;
 	cocos2d::Node* OptionsOverlay = nullptr;
 	bool bPaused = false;
+	bool bConfirming = false;
 };
 } // namespace game::view::cocos

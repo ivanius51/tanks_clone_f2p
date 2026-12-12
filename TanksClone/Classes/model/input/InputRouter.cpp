@@ -405,7 +405,8 @@ int InputRouter::RoutePress(const InputButton& InButton, const bool bInGameplay)
 			HeldTime = 0.0f;
 			bHolding = true;
 		}
-		if (!bHolding && (Mode == PlayMode::Solo || Slots.SlotOf(Device) == 0))
+		// The half holding its join key is not the main player's, whatever else it presses meanwhile.
+		if (!bHolding && Device != HeldDevice && (Mode == PlayMode::Solo || Slots.SlotOf(Device) == 0))
 		{
 			MainDevice = Device;
 			if (!IsMainUsed(Device))
