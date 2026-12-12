@@ -85,7 +85,7 @@ then `dist\Test\TanksClone.exe --test --background`. More modes and the full wor
 
 `Test` is Release optimizations plus debug tools (`TANKS_DEBUG_TOOLS`) for a fast `--test` run and performance checks.
 After each build `tools/make_dist.ps1` copies the exe, engine DLLs and `Resources/` into `dist/<Configuration>/`.
-Player archive: `tools/make_release.ps1 -Build` produces `dist/TanksClone-<version>-win32.zip`.
+Release archives: `tools/make_release.ps1 -Build` produces `dist/TanksClone-<version>-win32.zip` and `-test-win32.zip` from the Clang builds (they need SDL2 in `third_party/`).
 
 Autotests (`--test[=mode]`, Test or Debug build; exit code 0 = all passed, report in `test_report.txt`). Modes: `short` (default), `unit`, `menu`, `editor`, `benchmark`, `simbench`, `campaign`, `audio`, `crash`, `full`; details in `.agents/rules/workflow.md`.
 `--background` keeps the window behind other windows; don't combine it with `--showcase`.

@@ -79,8 +79,8 @@ $categories = @(
 		Key = '3'; Name = 'Dist and release'; Desc = 'what is in dist\, the zip for players, cleaning build folders'
 		Items = @(
 			@{ Key = '1'; Title = 'Show dist contents'; Desc = 'size and build time of dist\Debug, Test and Release, and any zip archives.'; Action = { & "$tools\dist.ps1" -Action Info } }
-			@{ Key = '2'; Title = 'Build Release and pack the zip'; Desc = 'builds Release, then dist\TanksClone-<version>-win32.zip for players.'; Action = { & "$tools\dist.ps1" -Action Release -Version (Ask 'Version' (Get-Date -Format 'yyyy.MM.dd')) } }
-			@{ Key = '3'; Title = 'Pack the zip without building'; Desc = 'zips what dist\Release already holds.'; Action = { & "$tools\dist.ps1" -Action Pack -Version (Ask 'Version' (Get-Date -Format 'yyyy.MM.dd')) } }
+			@{ Key = '2'; Title = 'Build and pack the release'; Desc = 'builds Clang Release and Test (SDL), then the player and test zips.'; Action = { & "$tools\dist.ps1" -Action Release -Version (Ask 'Version' (Get-Date -Format 'yyyy.MM.dd')) } }
+			@{ Key = '3'; Title = 'Pack the zip without building'; Desc = 'zips what dist\Clang_Release and Clang_Test already hold.'; Action = { & "$tools\dist.ps1" -Action Pack -Version (Ask 'Version' (Get-Date -Format 'yyyy.MM.dd')) } }
 			@{ Key = '4'; Title = 'Delete build folders'; Desc = 'removes dist\ and proj.win32\*.win32; the next build is a full one. Git is not touched.'; Action = { if (Confirm-Action 'Delete dist\ and proj.win32\*.win32?') { & "$tools\dist.ps1" -Action Clean } } }
 		)
 	}
