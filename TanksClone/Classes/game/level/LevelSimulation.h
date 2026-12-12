@@ -55,6 +55,9 @@ public:
 		TFunction<const Vehicle*()> GetPlayer;
 		/** The level script ended the level: won or lost. */
 		TFunction<void(bool)> EndLevel;
+		/** While recording: a secondary player's seat was taken or given up, and that player's commands. */
+		TFunction<void(std::size_t, bool)> RecordSlot;
+		TFunction<void(std::size_t, model::ECommandType)> RecordSlotCommand;
 	};
 
 	/** Scales the waves by the difficulty, then makes the spawner and the script and wires them to the session and the director. */
@@ -67,6 +70,14 @@ public:
 	Vehicle* SpawnPlayer(ports::FViewLayer InWorld, const model::RectF& InBounds, const model::Vec2f& InPosition, float InHealthShare, float InAmmoShare);
 	/** The computer-driven friend of the player: a tank of the player's team whose own bot brain drives it. */
 	Vehicle* SpawnAlly(ports::FViewLayer InWorld, const model::RectF& InBounds, const model::Vec2f& InPosition);
+
+	/** A tank a human of the players' team still drives (the given one not counted): the level goes on while there is one. */
+	static bool HasLiveHuman(const GameObjectState* InExcept = nullptr);
+
+	/** Playback: the secondary seats and their commands come from the recording, not from the devices. */
+	void UseRecordedSlots() { bRecordedSlots = true; }
+	void SetRecordedSlot(std::size_t InSlot, bool bInTaken);
+	void ControlSlot(std::size_t InSlot, model::ECommandType InCommand);
 
 	/** Starts the physics frame. */
 	void BeginFrame();
@@ -92,6 +103,8 @@ private:
 	/** A controller per secondary slot, made when the slot is first taken, and whether its tank was made for this binding. */
 	TUniquePtr<PlayerInputController> SlotControllers[model::MaxPlayerSlots];
 	bool bSlotSpawned[model::MaxPlayerSlots] = {};
+	bool bSlotPresent[model::MaxPlayerSlots] = {};
+	bool bRecordedSlots = false;
 	int AllyCallsSeen = 0;
 	TUniquePtr<EnemySpawner>& Spawner;
 	TUniquePtr<SceneScript>& Script;

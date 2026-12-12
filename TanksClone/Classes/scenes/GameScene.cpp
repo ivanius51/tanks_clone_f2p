@@ -421,6 +421,20 @@ void GameScene::FinishInit()
 	{ return Player; };
 	Info.EndLevel = [this](const bool bInWon)
 	{ Finish(bInWon, bInWon ? ResultDelayWin : ResultDelayLose); };
+	Info.RecordSlot = [this](const std::size_t InSlot, const bool bInTaken)
+	{
+		if (Replay)
+		{
+			Replay->RecordSlot(InSlot, bInTaken);
+		}
+	};
+	Info.RecordSlotCommand = [this](const std::size_t InSlot, const ECommandType InCommand)
+	{
+		if (Replay)
+		{
+			Replay->RecordSlotCommand(InSlot, InCommand);
+		}
+	};
 	Sim.Start(std::move(Info));
 
 	AddActionHandler(this, [this](const model::InputAction InAction)
@@ -550,11 +564,27 @@ void GameScene::AttachReplay()
 	if (IsPlayback())
 	{
 		Bot.Reset();
-		Replay->BeginPlayback([this](const std::string&, const ECommandType InCommand)
+		Sim.UseRecordedSlots();
+		Replay->BeginPlayback([this](const std::string& InActor, const ECommandType InCommand)
 			{
-			if (Player && !Player->IsDestroying())
+			std::size_t Slot = 0;
+			switch (ReplaySession::ReadActor(InActor, Slot))
 			{
-				Player->Control(InCommand);
+			case ReplaySession::EActor::Join:
+				Sim.SetRecordedSlot(Slot, true);
+				break;
+			case ReplaySession::EActor::Leave:
+				Sim.SetRecordedSlot(Slot, false);
+				break;
+			case ReplaySession::EActor::Command:
+				Sim.ControlSlot(Slot, InCommand);
+				break;
+			case ReplaySession::EActor::Main:
+				if (Player && !Player->IsDestroying())
+				{
+					Player->Control(InCommand);
+				}
+				break;
 			} });
 		cocos2d::DrawNode* const GhostLayer = cocos2d::DrawNode::create();
 		Ghosts.SetLayer(GhostLayer);
@@ -843,10 +873,15 @@ void GameScene::SpawnPlayer(const cocos2d::Vec2& InPosition)
 		return;
 	}
 	PlayerHealth = NewPlayer->GetHealth();
-	NewPlayer->SetOnKilledCallback([this](GameObjectState&)
+	NewPlayer->SetOnKilledCallback([this](GameObjectState& InKilled)
 		{
 				Player = nullptr;
-				OnPlayerKilled(); });
+				bPlayerHurt = true;
+				// Another human goes on playing: the level ends with the last of them.
+				if (!LevelSimulation::HasLiveHuman(&InKilled))
+				{
+					OnPlayerKilled();
+				} });
 	Player = NewPlayer;
 }
 
@@ -981,6 +1016,18 @@ void GameScene::UpdateCamera(const float InDelta)
 	{
 		const cocos2d::Vec2 Position = view::cocos::ToCocos(Player->GetPosition());
 		CameraFocus = { Position.x, Position.y };
+	}
+	else if (const TArray<Vehicle*> Left = GameContext::GetPlayers(); !Player)
+	{
+		for (const Vehicle* const Tank : Left)
+		{
+			if (Tank && !Tank->IsDestroying())
+			{
+				const cocos2d::Vec2 Position = view::cocos::ToCocos(Tank->GetPosition());
+				CameraFocus = { Position.x, Position.y };
+				break;
+			}
+		}
 	}
 	// The view is the playfield widened to the window's visible width, so a wide window shows map, not empty margins.
 	const model::RectF Visible = GetScreenLayout().GetVisibleRect();

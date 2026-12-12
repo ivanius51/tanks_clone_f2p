@@ -25,6 +25,8 @@
 #include "view/cocos/CocosViewFactory.h"
 #include "game/objects/Vehicle.h"
 #include "game/replay/ReplaySession.h"
+#include "ports/IInputSource.h"
+#include "services/InputManager.h"
 #include "platform/cocos/CocosClockDriver.h"
 #include "scenes/GameScene.h"
 #include "scenes/SceneUtils.h"
@@ -462,6 +464,117 @@ void AddReplayLevelTests(TestSuite& InSuite)
 		const RunResult Played = RunLevel(Level, false, 1.0f / 60.0f);
 		ReplaySession::SetRequest(ReplayRequest());
 		view::cocos::SetHeadlessVisuals(bWasHeadless);
+		InContext.Expect(Played.bRan, "the scene plays it");
+		InContext.ExpectEqual(Played.Mismatch, 0u, "no step differs");
+		InContext.Expect(Played.Hash == EndHash, "the same final state as the run that made it"); });
+
+	InSuite.Add("Co-op replay: a second player who joins, drives, fires and leaves plays back without a difference", [](TestContext& InContext)
+		{
+		struct FakeSource : ports::IInputSource
+		{
+			ButtonHandler Handler;
+			void SetButtonHandler(const ButtonHandler& InHandler) override { Handler = InHandler; }
+		};
+		FakeSource Source;
+		ports::IInputSource* const RealSource = &GameContext::Get().GetInputSource();
+		GameContext::Get().SetInputSource(&Source);
+		GameContext::Get<InputManager>().SetSolo();
+		GameContext::Get<InputManager>().AttachSource();
+		const auto Press = [&Source](const model::PadButton InButton, const bool bInPressed)
+		{
+			model::ButtonEvent Event;
+			Event.Button = model::InputButton::FromPad(InButton, 2);
+			Event.bPressed = bInPressed;
+			Source.Handler(Event);
+		};
+		for (const bool bDown : { true, false })
+		{
+			// The main player is on the keyboard, whatever the tests before pressed last.
+			model::ButtonEvent Key;
+			Key.Button = model::InputButton::FromKey(model::Key::W);
+			Key.bPressed = bDown;
+			Source.Handler(Key);
+		}
+		const model::InputContextStack::ContextId Gameplay = GameContext::Get<InputManager>().PushContext(model::InputContext::Gameplay);
+		LevelData Level;
+		InContext.Expect(LevelLoader::Load(LevelLoader::BuiltinId(0), Level), "loads");
+		model::Replay Recording;
+		std::uint64_t EndHash = 0;
+		headless::NullViewFactory NullViews(TileSize);
+		GameContext::Get<ObjectsFactory>().SetViewFactory(NullViews);
+		{
+			LevelRunner Runner;
+			Runner.StartRecording();
+			const ResourceManifest Manifest;
+			const bool bStarted = Runner.Start(Level, Manifest.GetTilesetName(Level.Tileset), NullViews.GetLayer(), true);
+			InContext.Expect(bStarted, "starts");
+			for (std::uint32_t Frame = 0; bStarted && Frame < Steps; ++Frame)
+			{
+				if (Frame == 30)
+				{
+					GameContext::Get<InputManager>().StartJoin();
+					Press(model::PadButton::A, true);
+					Press(model::PadButton::A, false);
+				}
+				if (Frame == 600)
+				{
+					Press(model::PadButton::DPadRight, true);
+					Press(model::PadButton::A, true);
+				}
+				if (Frame == 900)
+				{
+					Press(model::PadButton::DPadRight, false);
+					Press(model::PadButton::A, false);
+				}
+				if (Frame == 1000)
+				{
+					GameContext::Get<InputManager>().UnbindSlot(1);
+				}
+				Runner.Step(1.0f / 60.0f);
+			}
+			EndHash = LevelRunner::ComputeStateHash();
+			if (const model::Replay* const Made = Runner.GetRecording())
+			{
+				Recording = *Made;
+			}
+			TArray<FGameObjectHandle> Left;
+			GameContext::Get<ObjectsFactory>().FindObjectIf([&Left](const FGameObjectHandle& InObject)
+				{
+					Left.PushBack(InObject);
+					return false; });
+			for (FGameObjectHandle& Object : Left)
+			{
+				if (Object)
+				{
+					Object->Destroy();
+				}
+			}
+			headless::NullObjectVisual::FlushPendingDetaches();
+		}
+		GameContext::Get<ObjectsFactory>().ClearPool();
+		GameContext::Get<ObjectsFactory>().SetViewFactory(GameContext::Get<view::cocos::CocosViewFactory>());
+		GameContext::Get<InputManager>().RemoveContext(Gameplay);
+		GameContext::Get<InputManager>().SetSolo();
+		int Joins = 0;
+		int SecondCommands = 0;
+		for (const auto& Step : Recording.Commands.Steps)
+		{
+			Joins += Step.Actor == "join2" ? 1 : 0;
+			SecondCommands += Step.Actor == "player2" ? 1 : 0;
+		}
+		InContext.ExpectEqual(Joins, 1, "the join is recorded");
+		InContext.Expect(SecondCommands > 0, "so are the second player's commands");
+
+		const bool bWasHeadless = view::cocos::AreVisualsHeadless();
+		view::cocos::SetHeadlessVisuals(true);
+		ReplayRequest Playback;
+		Playback.Playback.Set(Recording);
+		ReplaySession::SetRequest(Playback);
+		const RunResult Played = RunLevel(Level, false, 1.0f / 60.0f);
+		ReplaySession::SetRequest(ReplayRequest());
+		view::cocos::SetHeadlessVisuals(bWasHeadless);
+		GameContext::Get().SetInputSource(RealSource);
+		GameContext::Get<InputManager>().AttachSource();
 		InContext.Expect(Played.bRan, "the scene plays it");
 		InContext.ExpectEqual(Played.Mismatch, 0u, "no step differs");
 		InContext.Expect(Played.Hash == EndHash, "the same final state as the run that made it"); });

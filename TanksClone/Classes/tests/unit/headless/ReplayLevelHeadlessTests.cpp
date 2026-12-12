@@ -117,6 +117,54 @@ void AddReplayLevelHeadlessTests(TestSuite& InSuite)
 			HeadlessWorld::DestroyAll();
 		} });
 
+	InSuite.Add("LevelRunner: in co-op the level is lost only when the last human dies", [](TestContext& InContext)
+		{
+		struct FakeSource : ports::IInputSource
+		{
+			ButtonHandler Handler;
+			void SetButtonHandler(const ButtonHandler& InHandler) override { Handler = InHandler; }
+		};
+		FakeSource Source;
+		GameContext::Get<InputManager>().SetSolo();
+		GameContext::Get().SetInputSource(&Source);
+		GameContext::Get<InputManager>().AttachSource();
+		for (const bool bDown : { true, false })
+		{
+			// The main player is on the keyboard, whatever the tests before pressed last.
+			model::ButtonEvent Key;
+			Key.Button = model::InputButton::FromKey(model::Key::W);
+			Key.bPressed = bDown;
+			Source.Handler(Key);
+		}
+		LevelData Level;
+		InContext.Expect(LevelLoader::Load(LevelLoader::BuiltinId(0), Level), "level 1 loads");
+		HeadlessWorld World;
+		{
+			LevelRunner Runner;
+			const ResourceManifest Manifest;
+			InContext.Expect(Runner.Start(Level, Manifest.GetTilesetName(Level.Tileset), World.GetLayer(), false), "starts");
+			GameContext::Get<InputManager>().StartJoin();
+			model::ButtonEvent Press;
+			Press.Button = model::InputButton::FromPad(model::PadButton::A, 2);
+			Press.bPressed = true;
+			Source.Handler(Press);
+			Runner.Step(1.0f / 30.0f);
+			Vehicle* const First = GameContext::GetPlayer(0);
+			Vehicle* const Second = GameContext::GetPlayer(1);
+			InContext.Expect(First && Second, "two tanks");
+			if (First && Second)
+			{
+				First->ApplyDamage(100000, ETeam::Enemy);
+				Runner.Step(1.0f / 30.0f);
+				InContext.Expect(!Runner.IsFinished(), "player 2 plays on");
+				Second->ApplyDamage(100000, ETeam::Enemy);
+				Runner.Step(1.0f / 30.0f);
+				InContext.Expect(Runner.IsFinished(), "nobody is left");
+			}
+			HeadlessWorld::DestroyAll();
+		}
+		GameContext::Get<InputManager>().SetSolo(); });
+
 	InSuite.Add("LevelRunner: a second device joining makes a second human tank, and leaving hands it to the AI", [](TestContext& InContext)
 		{
 		struct FakeSource : ports::IInputSource
@@ -128,6 +176,14 @@ void AddReplayLevelHeadlessTests(TestSuite& InSuite)
 		GameContext::Get<InputManager>().SetSolo();
 		GameContext::Get().SetInputSource(&Source);
 		GameContext::Get<InputManager>().AttachSource();
+		for (const bool bDown : { true, false })
+		{
+			// The main player is on the keyboard, whatever the tests before pressed last.
+			model::ButtonEvent Key;
+			Key.Button = model::InputButton::FromKey(model::Key::W);
+			Key.bPressed = bDown;
+			Source.Handler(Key);
+		}
 		LevelData Level;
 		InContext.Expect(LevelLoader::Load(LevelLoader::BuiltinId(0), Level), "level 1 loads");
 		HeadlessWorld World;

@@ -107,10 +107,13 @@ bool LevelRunner::Start(const LevelData& InLevel, const std::string& InTileset, 
 		Player->SetControlListener([this](const ECommandType InCommand)
 			{ Replay->Record(InCommand); });
 	}
-	Player->SetOnKilledCallback([this](GameObjectState&)
+	Player->SetOnKilledCallback([this](GameObjectState& InKilled)
 		{
 			Player = nullptr;
-			Finish(false); });
+			if (!LevelSimulation::HasLiveHuman(&InKilled))
+			{
+				Finish(false);
+			} });
 
 	if (Level.bAlly)
 	{
@@ -129,6 +132,20 @@ bool LevelRunner::Start(const LevelData& InLevel, const std::string& InTileset, 
 	{ return Player; };
 	Info.EndLevel = [this](const bool bInWon)
 	{ Finish(bInWon); };
+	Info.RecordSlot = [this](const std::size_t InSlot, const bool bInTaken)
+	{
+		if (Replay)
+		{
+			Replay->RecordSlot(InSlot, bInTaken);
+		}
+	};
+	Info.RecordSlotCommand = [this](const std::size_t InSlot, const ECommandType InCommand)
+	{
+		if (Replay)
+		{
+			Replay->RecordSlotCommand(InSlot, InCommand);
+		}
+	};
 	Sim.Start(std::move(Info));
 
 	if (bInWithBot)

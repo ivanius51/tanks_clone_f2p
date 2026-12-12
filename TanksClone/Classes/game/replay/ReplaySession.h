@@ -56,6 +56,19 @@ public:
 	void RecordFrame(std::uint32_t InMicroseconds);
 	void RecordDueEvents(std::uint32_t InCount);
 	void Record(model::ECommandType InCommand);
+	/** Secondary players: their commands and when their seat was taken or given up. */
+	void RecordSlot(std::size_t InSlot, bool bInTaken);
+	void RecordSlotCommand(std::size_t InSlot, model::ECommandType InCommand);
+
+	enum class EActor
+	{
+		Main,
+		Command,
+		Join,
+		Leave
+	};
+	/** Who a recorded command is for; OutSlot is set for the secondary players. */
+	static EActor ReadActor(const std::string& InActor, std::size_t& OutSlot);
 
 	void BeginPlayback(model::ReplayPlayer::CommandSink InSink);
 	/** The frame playback runs next; null at the end. */

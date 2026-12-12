@@ -206,6 +206,36 @@ void ReplaySession::Record(const model::ECommandType InCommand)
 	}
 }
 
+void ReplaySession::RecordSlot(const std::size_t InSlot, const bool bInTaken)
+{
+	if (bRecording)
+	{
+		Recorder.Add((bInTaken ? "join" : "leave") + std::to_string(InSlot + 1), model::ECommandType::Undefined);
+	}
+}
+
+void ReplaySession::RecordSlotCommand(const std::size_t InSlot, const model::ECommandType InCommand)
+{
+	if (bRecording)
+	{
+		Recorder.Add(PlayerActor + std::to_string(InSlot + 1), InCommand);
+	}
+}
+
+ReplaySession::EActor ReplaySession::ReadActor(const std::string& InActor, std::size_t& OutSlot)
+{
+	const std::pair<std::string, EActor> Kinds[] = { { PlayerActor, EActor::Command }, { "join", EActor::Join }, { "leave", EActor::Leave } };
+	for (const auto& Kind : Kinds)
+	{
+		if (InActor.size() == Kind.first.size() + 1 && InActor.compare(0, Kind.first.size(), Kind.first) == 0 && InActor.back() >= '2' && InActor.back() <= '4')
+		{
+			OutSlot = static_cast<std::size_t>(InActor.back() - '1');
+			return Kind.second;
+		}
+	}
+	return EActor::Main;
+}
+
 void ReplaySession::BeginPlayback(model::ReplayPlayer::CommandSink InSink)
 {
 	if (bPlayback)

@@ -124,7 +124,16 @@ void LevelSimulation::UpdateObjects(const float InDelta)
 
 bool LevelSimulation::FindSpotBesidePlayer(model::Vec2f& OutPoint) const
 {
-	const Vehicle* const Player = Info.GetPlayer ? Info.GetPlayer() : nullptr;
+	const Vehicle* Player = Info.GetPlayer ? Info.GetPlayer() : nullptr;
+	// With the main player down, a newcomer or an ally comes in beside a human who still plays.
+	for (std::size_t Slot = 1; !Player && Slot < model::MaxPlayerSlots; ++Slot)
+	{
+		const Vehicle* const Other = GameContext::GetPlayer(Slot);
+		if (Other && !Other->IsDestroying() && !Other->IsBotDriven())
+		{
+			Player = Other;
+		}
+	}
 	if (!Player)
 	{
 		return false;
@@ -165,6 +174,36 @@ void LevelSimulation::UpdateAllyCalls()
 	}
 }
 
+bool LevelSimulation::HasLiveHuman(const GameObjectState* const InExcept)
+{
+	for (std::size_t Slot = 0; Slot < model::MaxPlayerSlots; ++Slot)
+	{
+		const Vehicle* const Tank = GameContext::GetPlayer(Slot);
+		if (Tank && static_cast<const GameObjectState*>(Tank) != InExcept && !Tank->IsDestroying() && !Tank->IsBotDriven())
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+void LevelSimulation::SetRecordedSlot(const std::size_t InSlot, const bool bInTaken)
+{
+	if (InSlot > 0 && InSlot < model::MaxPlayerSlots)
+	{
+		bSlotPresent[InSlot] = bInTaken;
+	}
+}
+
+void LevelSimulation::ControlSlot(const std::size_t InSlot, const model::ECommandType InCommand)
+{
+	Vehicle* const Tank = GameContext::GetPlayer(InSlot);
+	if (Tank && !Tank->IsDestroying())
+	{
+		Tank->Control(InCommand);
+	}
+}
+
 void LevelSimulation::UpdateSlotTanks()
 {
 	InputManager& Input = GameContext::Get<InputManager>();
@@ -172,14 +211,23 @@ void LevelSimulation::UpdateSlotTanks()
 	{
 		Vehicle* const Tank = GameContext::GetPlayer(Slot);
 		const bool bLive = Tank && !Tank->IsDestroying();
-		// A pad lost before the level started gets no tank until it is back.
-		if (Input.IsSlotTaken(Slot) && (bSlotSpawned[Slot] || !Input.IsSlotSuspended(Slot)))
+		if (!bRecordedSlots)
+		{
+			// A pad lost before the level started gets no tank until it is back.
+			const bool bTaken = Input.IsSlotTaken(Slot) && (bSlotSpawned[Slot] || !Input.IsSlotSuspended(Slot));
+			if (bTaken != bSlotPresent[Slot] && Info.RecordSlot)
+			{
+				Info.RecordSlot(Slot, bTaken);
+			}
+			bSlotPresent[Slot] = bTaken;
+		}
+		if (bSlotPresent[Slot])
 		{
 			if (!SlotControllers[Slot])
 			{
 				SlotControllers[Slot].Reset(new PlayerInputController(Slot));
 			}
-			SlotControllers[Slot]->SetLocked(GameContext::Get<PlayerInputController>().IsLocked());
+			SlotControllers[Slot]->SetLocked(bRecordedSlots || GameContext::Get<PlayerInputController>().IsLocked());
 			if (bLive)
 			{
 				// The player came back: the tank is theirs again.
@@ -203,6 +251,20 @@ void LevelSimulation::UpdateSlotTanks()
 					{
 						Created->SetBounds(Info.Playfield);
 						Created->SetColorSlot(static_cast<int>(Slot));
+						Vehicle* const Seated = &*Created;
+						Created->SetControlListener([this, Slot, Seated](const model::ECommandType InCommand)
+							{
+								// The AI that took a tank over decides again in a playback, so its commands are not kept.
+								if (!Seated->IsBotDriven() && Info.RecordSlotCommand)
+								{
+									Info.RecordSlotCommand(Slot, InCommand);
+								} });
+						Created->SetOnKilledCallback([this](GameObjectState& InKilled)
+							{
+								if (!Info.GetPlayer() && !HasLiveHuman(&InKilled))
+								{
+									Info.EndLevel(false);
+								} });
 						bSlotSpawned[Slot] = true;
 					}
 				}
@@ -231,7 +293,13 @@ void LevelSimulation::UpdateSlotTanks()
 
 bool LevelSimulation::UpdateRules(const float InWorldDelta)
 {
+	bSlotPresent[0] = bSlotPresent[0] || Info.GetPlayer() != nullptr;
 	UpdateSlotTanks();
+	// The main player is down and the last other human has left the seat: nobody plays any more.
+	if (bSlotPresent[0] && !Info.GetPlayer() && !HasLiveHuman())
+	{
+		Info.EndLevel(false);
+	}
 	UpdateAllyCalls();
 	bool bWon = false;
 	if (Spawner)
