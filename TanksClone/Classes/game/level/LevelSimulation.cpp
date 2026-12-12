@@ -172,7 +172,8 @@ void LevelSimulation::UpdateSlotTanks()
 	{
 		Vehicle* const Tank = GameContext::GetPlayer(Slot);
 		const bool bLive = Tank && !Tank->IsDestroying();
-		if (Input.IsSlotTaken(Slot))
+		// A pad lost before the level started gets no tank until it is back.
+		if (Input.IsSlotTaken(Slot) && (bSlotSpawned[Slot] || !Input.IsSlotSuspended(Slot)))
 		{
 			if (!SlotControllers[Slot])
 			{

@@ -231,6 +231,7 @@ void InputRouter::OnDeviceChanged(const DeviceChange& InChange)
 		Known.PushBack({ InChange.Id, InChange.Identity });
 		return;
 	}
+	Gone.PushBack(InChange.Id);
 	const int LostSlot = Slots.SlotOf(InChange.Id);
 	Slots.Suspend(InChange.Id);
 	if (LostSlot >= 0)
@@ -288,7 +289,7 @@ int InputRouter::RouteJoinPress(const DeviceId InDevice, const InputButton& InBu
 		}
 		const Key Code = static_cast<Key>(InButton.Code);
 		const bool bMovement = Code == Key::Up || Code == Key::Down || Code == Key::Left || Code == Key::Right
-			|| Code == Key::W || Code == Key::A || Code == Key::S || Code == Key::D;
+							   || Code == Key::W || Code == Key::A || Code == Key::S || Code == Key::D;
 		if (!bMovement)
 		{
 			return 0;
@@ -370,6 +371,54 @@ bool InputRouter::Tick(const float InDelta, InputButton& OutButton)
 	return true;
 }
 
+bool InputRouter::TakeMenuOffer(DeviceId& OutDevice)
+{
+	if (OfferDevice == 0)
+	{
+		return false;
+	}
+	OutDevice = OfferDevice;
+	OfferDevice = 0;
+	return true;
+}
+
+bool InputRouter::ConfirmJoin(const DeviceId InDevice)
+{
+	if (Slots.SlotOf(InDevice) >= 0)
+	{
+		return false;
+	}
+	for (const DeviceId Lost : Gone)
+	{
+		if (Lost == InDevice)
+		{
+			return false;
+		}
+	}
+	if (!Slots.IsTaken(0))
+	{
+		const DeviceId Main = MainDevice != 0 ? MainDevice : OfferMain;
+		if (Main == InDevice || Slots.Claim(Main, IdentityOf(Main)) != 0)
+		{
+			return false;
+		}
+	}
+	if (!Join(InDevice))
+	{
+		return false;
+	}
+	ReleaseMainSeat();
+	return true;
+}
+
+void InputRouter::ReleaseMainSeat()
+{
+	Slots.ReleaseSlot(0);
+	MainDevice = 0;
+	MainUsed.Clear();
+}
+
+
 bool InputRouter::HasSparePad() const
 {
 	for (const KnownDevice& Entry : Known)
@@ -385,6 +434,7 @@ bool InputRouter::HasSparePad() const
 int InputRouter::RoutePress(const InputButton& InButton, const bool bInGameplay)
 {
 	const DeviceId Device = DeviceOf(InButton);
+	const DeviceId Previous = LastDevice;
 	LastDevice = Device;
 	if (bJoining)
 	{
@@ -405,6 +455,11 @@ int InputRouter::RoutePress(const InputButton& InButton, const bool bInGameplay)
 			HeldTime = 0.0f;
 			bHolding = true;
 		}
+		// Seated from the menu: whoever plays first and is nobody else's is the main player.
+		if (Mode == PlayMode::Local && !Slots.IsTaken(0) && Slots.SlotOf(Device) < 0)
+		{
+			Slots.Claim(Device, IdentityOf(Device));
+		}
 		// The half holding its join key is not the main player's, whatever else it presses meanwhile.
 		if (!bHolding && Device != HeldDevice && (Mode == PlayMode::Solo || Slots.SlotOf(Device) == 0))
 		{
@@ -414,6 +469,12 @@ int InputRouter::RoutePress(const InputButton& InButton, const bool bInGameplay)
 				MainUsed.PushBack(Device);
 			}
 		}
+	}
+	if (!bInGameplay && InButton.Device == InputDevice::Gamepad && InButton.Code == static_cast<int>(PadButton::Start)
+		&& Slots.SlotOf(Device) < 0 && !IsMainUsed(Device) && Previous != Device)
+	{
+		OfferDevice = Device;
+		OfferMain = Previous;
 	}
 	if (Mode == PlayMode::Solo || !bInGameplay)
 	{

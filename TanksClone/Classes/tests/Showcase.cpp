@@ -1465,6 +1465,46 @@ namespace tests
 				BuildPartShots("upgrades");
 				return;
 			}
+			if (InPart == "menu_seat")
+			{
+				// The main menu's player 2 seat: free, a pad asking with Start, and seated after confirming with A.
+				struct JoinSource : ports::IInputSource
+				{
+					ButtonHandler Handler;
+					void SetButtonHandler(const ButtonHandler& InHandler) override { Handler = InHandler; }
+				};
+				static JoinSource Source;
+				static const auto Press = [](const model::InputButton& InButton)
+				{
+					model::ButtonEvent Event;
+					Event.Button = InButton;
+					Event.bPressed = true;
+					Source.Handler(Event);
+					Event.bPressed = false;
+					Source.Handler(Event);
+				};
+				GShow.Shots.PushBack({ []()
+					{
+						if (GShow.SizeWidth > 0)
+						{
+							SetVirtualFrame(GShow.SizeWidth, GShow.SizeHeight);
+						}
+						GameContext::Get().SetInputSource(&Source);
+						GameContext::Get<InputManager>().AttachSource();
+						cocos2d::Director::getInstance()->replaceScene(view::cocos::MenuScene::CreateScene());
+					},
+					ScreenSettleSeconds, "menu_seat_1_free.png", GShow.SizeWidth, GShow.SizeHeight });
+				GShow.Shots.PushBack({ []()
+					{
+						Press(model::InputButton::FromKey(model::Key::Down));
+						Press(model::InputButton::FromPad(model::PadButton::Start, 2));
+					},
+					1.0f, "menu_seat_2_popup.png", GShow.SizeWidth, GShow.SizeHeight });
+				GShow.Shots.PushBack({ []()
+					{ Press(model::InputButton::FromPad(model::PadButton::A, 2)); },
+					1.0f, "menu_seat_3_seated.png", GShow.SizeWidth, GShow.SizeHeight });
+				return;
+			}
 			if (InPart == "menu")
 			{
 				GShow.Shots.PushBack({ []()

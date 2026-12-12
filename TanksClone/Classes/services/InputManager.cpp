@@ -186,6 +186,26 @@ void InputManager::Update(const float InDelta)
 	}
 }
 
+bool InputManager::TakeMenuOffer(model::DeviceId& OutDevice)
+{
+	return Router.TakeMenuOffer(OutDevice);
+}
+
+bool InputManager::ConfirmJoin(const model::DeviceId InDevice)
+{
+	return Router.ConfirmJoin(InDevice);
+}
+
+model::DeviceId InputManager::GetDeviceOfSlot(const std::size_t InSlot) const
+{
+	return Router.GetDeviceOfSlot(InSlot);
+}
+
+void InputManager::ReleaseMainSeat()
+{
+	Router.ReleaseMainSeat();
+}
+
 bool InputManager::HasSparePad() const
 {
 	return Router.HasSparePad();

@@ -12,6 +12,7 @@
 		{ "id": "upgrades", "text": "MENU_UPGRADES", "action": "upgrades" },
 		{ "id": "custom", "text": "MENU_CUSTOM", "action": "custom" },
 		{ "id": "settings", "text": "MENU_SETTINGS", "action": "settings" },
+		{ "id": "seat", "text": "COOP_SEAT_JOIN", "action": "seat", "container": "seat", "width": 260, "height": 44, "font_size": 18 },
 		{ "id": "quit", "text": "MENU_QUIT", "action": "quit", "style": "danger", "container": "bottom" },
 		{ "id": "debug", "text": "MENU_DEBUG_SHORT", "action": "debug", "debug": true, "container": "debug", "style": "quiet", "width": 120, "height": 36, "font_size": 16 },
 		{ "id": "credits", "text": "MENU_CREDITS", "action": "credits", "container": "credits", "style": "quiet", "width": 120, "height": 36, "font_size": 16 },

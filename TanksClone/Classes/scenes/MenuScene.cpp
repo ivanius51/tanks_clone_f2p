@@ -19,6 +19,7 @@
 #include "scenes/UpgradesScene.h"
 #include "services/ConfigRefs.h"
 #include "services/DifficultyManager.h"
+#include "services/InputManager.h"
 #include "services/MusicManager.h"
 #include "services/ProfileManager.h"
 #include "services/StringsManager.h"
@@ -51,6 +52,7 @@ namespace
 	constexpr int OverlayZ = 100;
 	constexpr float GarageTankTiles = 1.1f;
 	constexpr float GarageTankSize = 130.0f;
+	constexpr float SeatTankSize = 130.0f;
 
 	std::string Text(const char* const InId)
 	{
@@ -92,6 +94,23 @@ namespace
 			}
 		}
 		return nullptr;
+	}
+
+	LayoutWidget* FindSeat(LayoutWidget& InRoot)
+	{
+		LayoutWidget* const Side = InRoot.FindWidget("side");
+		return Side ? Side->FindWidget("seat") : nullptr;
+	}
+
+	std::string PadText(const char* const InId, const model::DeviceId InDevice)
+	{
+		std::string Result = Text(InId);
+		const std::size_t At = Result.find("{0}");
+		if (At != std::string::npos)
+		{
+			Result.replace(At, 3, std::to_string(static_cast<int>(InDevice - model::FirstPadDevice) + 1));
+		}
+		return Result;
 	}
 }
 
@@ -175,6 +194,8 @@ bool MenuScene::init()
 			{ SwitchScene(SettingsScene::CreateScene()); } },
 		{ "debug", [this]()
 			{ ShowDebugMenu(); } },
+		{ "seat", [this]()
+			{ ToggleSeat(); } },
 		{ "credits", [this]()
 			{ ShowCredits(); } },
 		{ "repair", []()
@@ -193,7 +214,12 @@ bool MenuScene::init()
 	const cocos2d::Size DefaultSize = widgets::ScaleUi(cocos2d::Size(widgets::GetMenuButtonMetrics(Menu, "main").Width, widgets::GetMenuButtonMetrics(Menu, "main").Height));
 	for (const MenuEntry& Entry : ResolveMenuEntries(*Menu, Bindings, false))
 	{
-		LayoutWidget* const Host = FindContainer(*Group, Entry.Item->Container.empty() ? Menu->Container : Entry.Item->Container);
+		LayoutWidget* Host = FindContainer(*Group, Entry.Item->Container.empty() ? Menu->Container : Entry.Item->Container);
+		if (Entry.Item->Id == "seat")
+		{
+			LayoutWidget* const Seat = FindSeat(*Group);
+			Host = Seat ? Seat->FindWidget("buttons") : nullptr;
+		}
 		if (!Host)
 		{
 			continue;
@@ -202,6 +228,10 @@ bool MenuScene::init()
 		if (Entry.Item->Id == "repair")
 		{
 			NewButton->SetText(Entry.Caption + "  {icon:bonus_coin} " + std::to_string(Condition.GetRepairCost()));
+		}
+		if (Entry.Item->Id == "seat")
+		{
+			SeatButton = NewButton;
 		}
 		Host->AppendNode(NewButton);
 		List->AddButton(NewButton);
@@ -215,7 +245,184 @@ bool MenuScene::init()
 		ShowGarageTank(*Garage, Condition);
 		Garage->SetText("condition", Text("MENU_CONDITION") + ": " + std::to_string(static_cast<int>(std::lround(Condition.GetHealthShare() * 100))) + "%");
 	}
+	if (LayoutWidget* const Seat = FindSeat(*Group))
+	{
+		Group->Relayout();
+		ShowSeatTank(*Seat);
+		RefreshSeat();
+	}
+	// A Start pressed in another menu is stale here.
+	model::DeviceId Stale = 0;
+	GameContext::Get<InputManager>().TakeMenuOffer(Stale);
+	scheduleUpdate();
 	return true;
+}
+
+void MenuScene::ShowSeatTank(LayoutWidget& InSeat)
+{
+	cocos2d::Node* const Slot = InSeat.FindPart("tank");
+	if (!Slot)
+	{
+		return;
+	}
+	const cocos2d::Vec2 Center = convertToNodeSpace(Slot->getParent()->convertToWorldSpace(Slot->getPosition()));
+	const float Scale = SeatTankSize * widgets::GetUiScale() / (TileSize * GarageTankTiles);
+	SeatStage = cocos2d::Node::create();
+	SeatStage->setPosition(Center);
+	SeatStage->setScale(Scale);
+	addChild(SeatStage, 1);
+	model::JsonValue::Object Overrides;
+	Overrides.InsertOrAssign("position", model::JsonValue(model::Vec2f{ 0.0f, 0.0f }));
+	Overrides.InsertOrAssign("name", model::JsonValue(std::string("SEAT_TANK")));
+	SeatTank = GameContext::Get<ObjectsFactory>().CreateFromConfig<Vehicle>(GameContext::Get<ResourceManager>().ResolvePath(ids::configs::PlayerTank, model::ResourceKind::Config).View(), SeatStage, Overrides);
+	if (!SeatTank)
+	{
+		return;
+	}
+	SeatTank->SetColorSlot(1);
+	SeatTank->SetFrozen(true);
+	// The empty hatch: nobody drives this tank yet.
+	if (LayoutWidget* const Hatch = LayoutWidget::Create(ids::widgets::SeatHatch))
+	{
+		Hatch->setScale(widgets::GetUiScale());
+		Hatch->setPosition(Center);
+		addChild(Hatch, 2);
+		Hatch->runAction(cocos2d::RepeatForever::create(cocos2d::Sequence::create(cocos2d::ScaleTo::create(0.7f, widgets::GetUiScale() * 1.15f), cocos2d::ScaleTo::create(0.7f, widgets::GetUiScale()), nullptr)));
+		SeatHatch = Hatch;
+	}
+}
+
+void MenuScene::RefreshSeat()
+{
+	LayoutWidget* const Seat = Group ? FindSeat(*Group) : nullptr;
+	if (!Seat)
+	{
+		return;
+	}
+	InputManager& Input = GameContext::Get<InputManager>();
+	const model::DeviceId Device = Input.GetDeviceOfSlot(1);
+	const bool bTaken = Input.IsSlotTaken(1);
+	const bool bLost = bTaken && Input.IsSlotSuspended(1);
+	const int State = !bTaken ? 0 : (bLost ? 1 : 2);
+	if (State == SeatState)
+	{
+		return;
+	}
+	SeatState = State;
+	const char* const Caption = !bTaken ? "COOP_SEAT_FREE" : (bLost ? "COOP_SEAT_LOST" : (Device >= model::FirstPadDevice ? "COOP_SEAT_PAD" : "COOP_SEAT_KEYBOARD"));
+	Seat->SetText("caption", PadText(Caption, Device));
+	if (SeatButton)
+	{
+		SeatButton->SetText(Text(bTaken ? "COOP_SEAT_LEAVE" : "COOP_SEAT_JOIN"));
+	}
+	if (SeatHatch)
+	{
+		SeatHatch->setVisible(State != 2);
+	}
+}
+
+void MenuScene::ToggleSeat()
+{
+	InputManager& Input = GameContext::Get<InputManager>();
+	if (Input.IsSlotTaken(1))
+	{
+		Input.SetSolo();
+	}
+	else
+	{
+		WaitForJoin();
+	}
+}
+
+void MenuScene::AskJoin(const model::DeviceId InDevice)
+{
+	TArray<widgets::Overlay::ButtonSpec> Buttons;
+	MenuBindings Bindings;
+	Bindings.Actions = {
+		{ "yes", [this, InDevice]()
+			{
+				GameContext::Get<InputManager>().ConfirmJoin(InDevice);
+				ClosePopup();
+			} },
+		{ "no", [this]()
+			{ ClosePopup(); } }
+	};
+	const viewmodel::MenuDef* const Menu = GameContext::Get<UiStyle>().FindMenu(ids::menus::ConfirmJoin);
+	if (!Menu)
+	{
+		return;
+	}
+	const TArray<MenuEntry> Entries = ResolveMenuEntries(*Menu, Bindings, false);
+	for (const MenuEntry& Entry : Entries)
+	{
+		Buttons.PushBack({ Entry.Caption, Entry.Action });
+	}
+	JoinPopup = widgets::Overlay::create(Text("COOP_CONNECT_TITLE"), PadText("COOP_CONNECT_TEXT", InDevice), Buttons, widgets::GetMenuButtonMetrics(Menu, Menu->ButtonStyle).Height, ids::widgets::Overlay, &Entries);
+	if (JoinPopup)
+	{
+		addChild(JoinPopup, OverlayZ);
+	}
+}
+
+void MenuScene::WaitForJoin()
+{
+	MenuBindings Bindings;
+	Bindings.Actions = {
+		{ "no", [this]()
+			{
+				GameContext::Get<InputManager>().SetSolo();
+				ClosePopup();
+			} }
+	};
+	JoinPopup = widgets::Overlay::CreateFromMenu(ids::menus::JoinWait, Bindings);
+	if (!JoinPopup)
+	{
+		return;
+	}
+	addChild(JoinPopup, OverlayZ);
+	bWaitingJoin = true;
+	GameContext::Get<InputManager>().StartJoin();
+}
+
+void MenuScene::ClosePopup()
+{
+	// Closed on the next frame: the button that asked for it is inside the popup.
+	bWaitingJoin = false;
+	if (JoinPopup)
+	{
+		JoinPopup->runAction(cocos2d::RemoveSelf::create());
+		JoinPopup = nullptr;
+	}
+}
+
+void MenuScene::update(const float InDelta)
+{
+	Scene::update(InDelta);
+	InputManager& Input = GameContext::Get<InputManager>();
+	model::DeviceId Offered = 0;
+	if (Input.TakeMenuOffer(Offered) && !widgets::Overlay::IsShown() && !Input.IsSlotTaken(1))
+	{
+		AskJoin(Offered);
+	}
+	// A device answered, or its Escape cancelled the wait.
+	if (bWaitingJoin && !Input.IsJoining())
+	{
+		ClosePopup();
+		if (Input.IsSlotTaken(1))
+		{
+			Input.ReleaseMainSeat();
+		}
+		else
+		{
+			Input.SetSolo();
+		}
+	}
+	RefreshSeat();
+	// The slot colour is applied by the light pass, which the frozen menu tank does not run by itself.
+	if (SeatTank)
+	{
+		SeatTank->GetAttachments().Pulse("light");
+	}
 }
 
 void MenuScene::ShowCustomMenu(const TArray<widgets::Overlay::ButtonSpec>& InCampaignButtons)
@@ -272,6 +479,16 @@ void MenuScene::onExit()
 	{
 		GarageTank->Destroy();
 		GarageTank = FVehicleHandle();
+	}
+	if (SeatTank)
+	{
+		SeatTank->Destroy();
+		SeatTank = FVehicleHandle();
+	}
+	if (bWaitingJoin)
+	{
+		GameContext::Get<InputManager>().CancelJoin();
+		bWaitingJoin = false;
 	}
 	Scene::onExit();
 }

@@ -156,6 +156,8 @@ namespace menus
 	inline constexpr std::string_view ConfirmRestart = "confirm_restart";
 	inline constexpr std::string_view ConfirmLeave = "confirm_leave";
 	inline constexpr std::string_view ConfirmRemove = "confirm_remove";
+	inline constexpr std::string_view ConfirmJoin = "confirm_join";
+	inline constexpr std::string_view JoinWait = "join_wait";
 	inline constexpr std::string_view Custom = "custom";
 }
 
@@ -167,6 +169,7 @@ namespace widgets
 	inline constexpr std::string_view Icon = "icon";
 	inline constexpr std::string_view SwitchBar = "switch_bar";
 	inline constexpr std::string_view Overlay = "overlay";
+	inline constexpr std::string_view SeatHatch = "seat_hatch";
 	inline constexpr std::string_view ControlHints = "control_hints";
 	inline constexpr std::string_view SettingsPanel = "settings_panel";
 	inline constexpr std::string_view SettingsDescription = "settings_desc";

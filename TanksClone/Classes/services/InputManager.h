@@ -60,6 +60,11 @@ public:
 	/** Called every gameplay frame: a held keyboard join key counts down. */
 	void Update(float InDelta);
 	bool HasSparePad() const;
+	/** See model::InputRouter: a free pad asked to join from a menu. */
+	bool TakeMenuOffer(model::DeviceId& OutDevice);
+	bool ConfirmJoin(model::DeviceId InDevice);
+	void ReleaseMainSeat();
+	model::DeviceId GetDeviceOfSlot(std::size_t InSlot) const;
 	bool IsSlotSuspended(std::size_t InSlot) const;
 	bool IsJoining() const;
 	/** Frees a secondary slot (Solo when none is left), or all of them. */

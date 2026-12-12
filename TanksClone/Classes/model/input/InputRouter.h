@@ -102,6 +102,12 @@ public:
 	void RouteRelease(const InputButton& InButton);
 	/** Advances a held join key; true when it just joined, with the button that was held. */
 	bool Tick(float InDelta, InputButton& OutButton);
+	/** Outside gameplay a free pad's Start asks to join; the menu takes the question once and confirms or drops it. */
+	bool TakeMenuOffer(DeviceId& OutDevice);
+	/** The confirmed join of an offering device: the main player keeps the device used before it. */
+	bool ConfirmJoin(DeviceId InDevice);
+	/** After a join made in a menu: the main seat is free again until the first press in the level. */
+	void ReleaseMainSeat();
 	/** A connected pad that is neither bound nor the main player's: it could join with Start. */
 	bool HasSparePad() const;
 	bool IsSlotSuspended(std::size_t InSlot) const { return Slots.IsSuspended(InSlot); }
@@ -136,6 +142,11 @@ private:
 	TArray<DeviceId> MainUsed;
 	DeviceId MainDevice = 0;
 	bool bJoinDuringPlay = true;
+	/** The free pad that pressed Start in a menu (0: none), and the device that was in use before it. */
+	DeviceId OfferDevice = 0;
+	DeviceId OfferMain = 0;
+	/** Pads that were unplugged; their ids are never reused. */
+	TArray<DeviceId> Gone;
 	/** The join key being held by the free keyboard half (device 0: none). */
 	DeviceId HeldDevice = 0;
 	InputButton HeldButton;

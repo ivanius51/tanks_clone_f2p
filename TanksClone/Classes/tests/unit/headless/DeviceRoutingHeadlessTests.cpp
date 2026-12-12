@@ -103,6 +103,31 @@ void AddDeviceRoutingHeadlessTests(TestSuite& InSuite)
 			InContext.ExpectEqual(Map.DeviceOf(7), 0, "no device past the last slot");
 			InContext.ExpectEqual(Map.TryResume(10, FPersistentString("e")), -1, "nothing is suspended, nothing to resume"); });
 
+	InSuite.Add("Router: a free pad's Start in a menu asks to join; confirming gives it the second seat", [](TestContext& InContext)
+		{
+			InputRouter Router;
+			DeviceId Offered = 0;
+			Router.RoutePress(InputButton::FromKey(Key::Down), false);
+			Router.RoutePress(InputButton::FromPad(PadButton::A, 2), false);
+			InContext.Expect(!Router.TakeMenuOffer(Offered), "only Start asks");
+			Router.RoutePress(InputButton::FromKey(Key::Down), false);
+			Router.RoutePress(InputButton::FromPad(PadButton::Start, 2), false);
+			InContext.Expect(Router.TakeMenuOffer(Offered), "the pad asks");
+			InContext.ExpectEqual(Offered, DeviceOfPadNumber(2), "that pad");
+			InContext.Expect(!Router.TakeMenuOffer(Offered), "the question is taken once");
+			InContext.Expect(Router.ConfirmJoin(Offered), "confirmed");
+			InContext.Expect(Router.GetMode() == PlayMode::Local, "two players");
+			InContext.ExpectEqual(Router.RoutePress(InputButton::FromKey(Key::W), true), 0, "either half can be the main player");
+			InContext.ExpectEqual(Router.GetDeviceOfSlot(0), KeyboardWasdDevice, "the first press in the level picks it"); });
+
+	InSuite.Add("Router: the pad the main player is using does not ask to join itself", [](TestContext& InContext)
+		{
+			InputRouter Router;
+			DeviceId Offered = 0;
+			Router.RoutePress(InputButton::FromPad(PadButton::A, 1), false);
+			Router.RoutePress(InputButton::FromPad(PadButton::Start, 1), false);
+			InContext.Expect(!Router.TakeMenuOffer(Offered), "no offer"); });
+
 	InSuite.Add("Router: Solo sends every device to slot 0, in menus and in gameplay", [](TestContext& InContext)
 		{
 			InputRouter Router;
