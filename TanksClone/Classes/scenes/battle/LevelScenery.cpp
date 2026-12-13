@@ -62,7 +62,7 @@ void LevelScenery::BuildGround(const LevelData& InLevel, const std::string& InTi
 	// Headless visuals draw nothing but rectangles: no baked floor or wall merging either.
 	bMerge = MergeSettings.IsEnabled() && !view::cocos::AreVisualsHeadless();
 	bForestTiles = !MergeSettings.IsEnabled() && !view::cocos::AreVisualsHeadless() && !MergeSettings.GetTexturePath().empty();
-	AppliedQuality = GameContext::Get<ProfileManager>().Get().GraphicsQualityLevel;
+	AppliedQuality = GameContext::Get<ProfileManager>().GetSettings().GraphicsQualityLevel;
 	InPlayArea.addChild(CreateBackground(Seed, Tileset, Level->GetColumnCount(), Level->GetRowCount(), Level->Ground, GameContext::Get<LevelLegendManager>().Get(), bMerge, !bForestTiles ? "" : (MergeSettings.HasGroundArt() ? "forest water dirt road" : "forest"), &MergeSettings.GetSplat()), view::cocos::GetZOrder(model::RenderLayer::Floor));
 	ForestMask = BuildGroundMask(model::EMergeMaterial::Forest);
 	if (bForestTiles)
@@ -152,7 +152,7 @@ model::TileMergeSettings LevelScenery::LoadSettings() const
 	if (const model::IConfigNode* const Node = config_refs::FindChild(ids::configs::TileMerge, "tile_merge"))
 	{
 		Settings.Load(*Node, Tileset);
-		PlayerProfile& Profile = GameContext::Get<ProfileManager>().Get();
+		DeviceSettings& Profile = GameContext::Get<ProfileManager>().GetSettings();
 		if (Profile.GraphicsQualityLevel < 0)
 		{
 			Profile.GraphicsQualityLevel = static_cast<int>(model::PickGraphicsQuality(MeasureGraphics(Settings), Settings.GetPickBudgetMs()));
@@ -208,7 +208,7 @@ void LevelScenery::ApplyTuning()
 
 void LevelScenery::RefreshGraphicsQuality()
 {
-	const int Wanted = GameContext::Get<ProfileManager>().Get().GraphicsQualityLevel;
+	const int Wanted = GameContext::Get<ProfileManager>().GetSettings().GraphicsQualityLevel;
 	if (Wanted == AppliedQuality || !WallMerge)
 	{
 		return;

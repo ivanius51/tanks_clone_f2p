@@ -136,7 +136,7 @@ namespace widgets
 
 	float GetUiScale()
 	{
-		return Style().TextScales.Get(GameContext::Get<ProfileManager>().Get().CurrentTextSize);
+		return Style().TextScales.Get(GameContext::Get<ProfileManager>().GetSettings().CurrentTextSize);
 	}
 
 	cocos2d::Size ScaleUi(const cocos2d::Size& InSize)

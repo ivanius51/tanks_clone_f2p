@@ -1,14 +1,21 @@
 #pragma once
 
 #include <map>
+#include <cstddef>
 #include <optional>
 #include <string>
+#include <string_view>
 
 #include "templates/TFunction.h"
 #include "Structs/PixelPoint.h"
-#include "services/StringsManager.h"
 #include "templates/TContainers.h"
 #include "templates/TTemplateHelper.h"
+#include "model/render/TankColors.h"
+
+namespace game::ports
+{
+class IStorage;
+}
 
 namespace game
 {
@@ -18,18 +25,22 @@ namespace model
 {
 	enum class ETextSize;
 }
-/** Everything that is remembered between runs. */
-struct PlayerProfile
+enum class EProfileProvider
 {
-	int32 Coins;
-	int32 BestScore;
-	TMap<FPersistentString, int32> BestScores;
-	int32 LevelsCompleted;
-	TMap<FPersistentString, int32> Upgrades;
-	TMap<FPersistentString, int32> Counters;
-	TSet<FPersistentString> Achievements;
-	std::string Difficulty;
-	TMap<int32, int32> LevelDeaths;
+	Steam,
+	Epic,
+	Other
+};
+
+struct ProfileLink
+{
+	EProfileProvider Provider = EProfileProvider::Other;
+	std::string Id;
+};
+
+/** Machine-wide settings, independent from the local players' progression. */
+struct DeviceSettings
+{
 	std::string CurrentLanguage;
 	bool bSoundEnabled;
 	int32 FpsLimit;
@@ -52,31 +63,68 @@ struct PlayerProfile
 	std::string AudioDevice;
 	model::ETextSize CurrentTextSize;
 
-	PlayerProfile();
-
+	DeviceSettings();
 	void ResetToDefaults();
 };
 
-/** Loads and saves the player profile (the file "profile.json" of the storage port). */
+/** Progression and appearance of one local player; provider links are metadata until online sync is implemented. */
+struct PlayerProfile
+{
+	FPersistentString Id;
+	std::string Name;
+	TArray<ProfileLink> Links;
+	int32 Coins = 0;
+	int32 BestScore = 0;
+	TMap<FPersistentString, int32> BestScores;
+	int32 LevelsCompleted = 0;
+	TMap<FPersistentString, int32> Upgrades;
+	TMap<FPersistentString, int32> Counters;
+	TSet<FPersistentString> Achievements;
+	std::string Difficulty = "normal";
+	int32 DamageSteps = 0;
+	model::TankSlotColors Colors;
+
+	PlayerProfile() = default;
+	void ResetToDefaults();
+};
+
+/** Loads and saves the player profile (the file "profiles.json" of the storage port). */
 class ProfileManager
 {
 public:
-	ProfileManager() = default;
+	/** Keeps the files in InStorage; without one, in the game's storage. */
+	explicit ProfileManager(ports::IStorage* InStorage = nullptr);
 	~ProfileManager() = default;
 	ProfileManager(const ProfileManager&) = delete;
 	ProfileManager& operator=(const ProfileManager&) = delete;
 
-	PlayerProfile& Get();
-	const PlayerProfile& Get() const;
+	DeviceSettings& GetSettings() { return Settings; }
+	const DeviceSettings& GetSettings() const { return Settings; }
+	PlayerProfile& GetOwner();
+	const PlayerProfile& GetOwner() const;
+	PlayerProfile* Find(std::string_view InId);
+	const PlayerProfile* Find(std::string_view InId) const;
+	PlayerProfile& Create();
+	PlayerProfile& EnsureSeatProfile(std::size_t InSeat);
+	PlayerProfile& GetForSeat(std::size_t InSeat);
+	const PlayerProfile& GetForSeat(std::size_t InSeat) const;
+	bool AssignSeat(std::size_t InSeat, std::string_view InProfileId);
+	std::string_view GetSeatProfileId(std::size_t InSeat) const;
+	std::size_t GetProfileCount() const { return Profiles.Size(); }
+	PlayerProfile& GetProfileAt(std::size_t InIndex) { return Profiles[InIndex]; }
+	const PlayerProfile& GetProfileAt(std::size_t InIndex) const { return Profiles[InIndex]; }
+	void RecordDeath(std::size_t InSeat);
 
 	void Load();
 	void Save() const;
+	/** Writes the device settings alone. */
+	void SaveSettings() const;
 
 	/**
 	 * A replay plays with the difficulty, upgrades and deaths it was recorded with. Save() keeps writing the player's own
 	 * until the last EndOverride puts them back.
 	 */
-	void BeginOverride(const std::string& InDifficulty, const TArray<std::pair<std::string, int>>& InUpgrades, int InLevel, int InDeaths);
+	void BeginOverride(const std::string& InDifficulty, const TArray<std::pair<std::string, int>>& InUpgrades, int InDamageSteps);
 	void EndOverride();
 
 	void ResetProgress();
@@ -90,9 +138,14 @@ public:
 	void RememberWindowMoves();
 
 private:
+	ports::IStorage& GetStorage() const;
+
+	ports::IStorage* CustomStorage = nullptr;
 	TFunction<bool()> TexturesInUse;
-	PlayerProfile Profile;
-	PlayerProfile Own;
+	DeviceSettings Settings;
+	TArray<PlayerProfile> Profiles;
+	FPersistentString SeatProfileIds[4];
+	TArray<PlayerProfile> Own;
 	int Overrides = 0;
 };
 } // namespace game

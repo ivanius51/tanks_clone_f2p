@@ -13,6 +13,7 @@
 #include "game/objects/MovableObject.h"
 #include "game/objects/TankDef.h"
 #include "model/combat/PhaseTracker.h"
+#include "model/render/TankColors.h"
 #include "templates/TFunction.h"
 #include "templates/TUniquePtr.h"
 #include "templates/TContainers.h"
@@ -56,6 +57,8 @@ public:
 	/** The player slot whose colours the tank is drawn in ("color_slot", from 0; see "slots" in configs/looks/tank_look.json). */
 	int GetColorSlot() const { return ColorSlot; }
 	void SetColorSlot(const int InSlot) { ColorSlot = InSlot < 0 ? 0 : InSlot; }
+	const model::TankSlotColors& GetColors() const { return Colors; }
+	void SetColors(const model::TankSlotColors& InColors);
 	bool IsConcealed() const { return ConcealSightTiles > 0.0f && RevealTimer <= 0.0f; }
 	float GetConcealSightTiles() const { return ConcealSightTiles; }
 	void RestoreFull();
@@ -185,6 +188,7 @@ private:
 	TUniquePtr<PlayerBot> BotBrain;
 	bool bOnMarklessGround = false;
 	int ColorSlot = 0;
+	model::TankSlotColors Colors;
 	float ConcealSightTiles = 0.0f;
 	float ConcealOpacity = 1.0f;
 	float ConcealRevealTime = 0.0f;

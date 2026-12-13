@@ -48,6 +48,6 @@ const ArtStyleDef& GetArtStyleDef(const int InStyle)
 
 const ArtStyleDef& GetActiveArtStyle()
 {
-	return GetArtStyleDef(GameContext::Get<ProfileManager>().Get().ArtStyle);
+	return GetArtStyleDef(GameContext::Get<ProfileManager>().GetSettings().ArtStyle);
 }
 } // namespace game

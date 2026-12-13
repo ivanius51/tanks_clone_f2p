@@ -85,7 +85,7 @@ const UpgradeDef* UpgradeManager::Find(std::string_view InId) const
 
 int UpgradeManager::GetLevel(const std::string_view InId) const
 {
-	const auto& Levels = GameContext::Get<ProfileManager>().Get().Upgrades;
+	const auto& Levels = GameContext::Get<ProfileManager>().GetOwner().Upgrades;
 	auto* const LevelIt = Levels.Find(InId);
 	return LevelIt ? *LevelIt : 0;
 }
@@ -104,7 +104,7 @@ int UpgradeManager::GetNextCost(const std::string_view InId) const
 bool UpgradeManager::CanBuy(const std::string_view InId) const
 {
 	const int Cost = GetNextCost(InId);
-	return Cost >= 0 && IsOpen(InId) && !IsHidden(InId) && GameContext::Get<ProfileManager>().Get().Coins >= Cost;
+	return Cost >= 0 && IsOpen(InId) && !IsHidden(InId) && GameContext::Get<ProfileManager>().GetOwner().Coins >= Cost;
 }
 
 bool UpgradeManager::IsOpen(const std::string_view InId) const
@@ -132,7 +132,7 @@ bool UpgradeManager::Buy(const std::string_view InId)
 		return false;
 	}
 
-	auto& CurrentProfile = GameContext::Get<ProfileManager>().Get();
+	auto& CurrentProfile = GameContext::Get<ProfileManager>().GetOwner();
 	CurrentProfile.Coins -= GetNextCost(InId);
 	CurrentProfile.Upgrades[InId] = GetLevel(InId) + 1;
 	GameContext::Get<ProfileManager>().Save();

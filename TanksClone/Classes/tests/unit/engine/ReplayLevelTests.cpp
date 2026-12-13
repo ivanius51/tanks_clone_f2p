@@ -619,7 +619,7 @@ void AddReplayLevelTests(TestSuite& InSuite)
 
 	InSuite.Add("Replay: a level played back without the bot ends in the same state", [](TestContext& InContext)
 		{
-		auto& CurrentProfile = GameContext::Get<ProfileManager>().Get();
+		auto& CurrentProfile = GameContext::Get<ProfileManager>().GetOwner();
 		const auto Saved = CurrentProfile.Upgrades;
 		CurrentProfile.Upgrades["slow_motion"] = 1;
 		LevelData Level;

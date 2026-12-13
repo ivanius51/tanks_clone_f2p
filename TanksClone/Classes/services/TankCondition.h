@@ -1,5 +1,8 @@
 #pragma once
 
+#include <string>
+#include <string_view>
+
 #include "model/combat/DeathPenalty.h"
 
 namespace game
@@ -12,7 +15,7 @@ namespace game
 class TankCondition
 {
 public:
-	static TankCondition ForLevel(int InLevel);
+	static TankCondition ForProfile(std::string_view InProfileId);
 	static model::DeathPenalty LoadPenalty();
 
 	bool IsDamaged() const;
@@ -25,9 +28,9 @@ public:
 	bool Repair();
 
 private:
-	TankCondition(int InLevel, int InDeaths, const model::DeathPenalty& InPenalty);
+	TankCondition(std::string InProfileId, int InDeaths, const model::DeathPenalty& InPenalty);
 
-	int Level = 0;
+	std::string ProfileId;
 	int Deaths = 0;
 	model::DeathPenalty Penalty;
 };

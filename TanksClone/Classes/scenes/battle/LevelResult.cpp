@@ -15,6 +15,7 @@
 #include "services/AudioManager.h"
 #include "services/ConfigRefs.h"
 #include "services/ProfileManager.h"
+#include "services/TankCondition.h"
 #include "templates/TStoredString.h"
 #include "ui/Widgets.h"
 
@@ -25,15 +26,13 @@ namespace
 	constexpr int WinCoinsPerLevel = 50;
 }
 
-int GetLevelDeaths(const int InLevel)
+int GetDamageSteps()
 {
 	if (!CurrentDifficulty().bDeathPenalty)
 	{
 		return 0;
 	}
-	const auto& Deaths = GameContext::Get<ProfileManager>().Get().LevelDeaths;
-	auto* const Found = Deaths.Find(InLevel);
-	return Found ? *Found : 0;
+	return GameContext::Get<ProfileManager>().GetOwner().DamageSteps;
 }
 
 model::DeathPenalty LoadDeathPenalty()
@@ -79,19 +78,11 @@ void ShowLevelResult(const LevelResultContext& InContext, const bool bInWon)
 	// Coins and progress are earned only in the real levels.
 	if (!InContext.bCustom)
 	{
-		auto& CurrentProfile = GameContext::Get<ProfileManager>().Get();
+		auto& CurrentProfile = GameContext::Get<ProfileManager>().GetOwner();
 		if (bInWon)
 		{
 			Session.Coins += ScaleCoins(WinCoinsPerLevel * (LevelIndex + 1));
 			CurrentProfile.LevelsCompleted = std::max(CurrentProfile.LevelsCompleted, LevelIndex + 1);
-		}
-		if (bInWon)
-		{
-			CurrentProfile.LevelDeaths.Remove(LevelIndex);
-		}
-		else if (CurrentDifficulty().bDeathPenalty)
-		{
-			++CurrentProfile.LevelDeaths[LevelIndex];
 		}
 		CurrentProfile.Coins += Session.Coins;
 		CurrentProfile.BestScore = std::max(CurrentProfile.BestScore, Session.Score);
@@ -123,10 +114,10 @@ void ShowLevelResult(const LevelResultContext& InContext, const bool bInWon)
 	{
 		Message += "\n" + Text("RESULT_ACHIEVEMENT") + ": " + Achievement;
 	}
-	const int Deaths = InContext.bCustom ? 0 : GetLevelDeaths(LevelIndex);
+	const int Deaths = InContext.bCustom ? 0 : GetDamageSteps();
 	const model::DeathPenalty Penalty = LoadDeathPenalty();
 	const int RepairCost = Penalty.GetRepairCost(Deaths);
-	const bool bCanRepair = Deaths > 0 && GameContext::Get<ProfileManager>().Get().Coins >= RepairCost;
+	const bool bCanRepair = Deaths > 0 && GameContext::Get<ProfileManager>().GetOwner().Coins >= RepairCost;
 	if (Deaths > 0)
 	{
 		Message += "\n\n" + Text("RESULT_DAMAGED") + ": " + std::to_string(static_cast<int>(std::lround(Penalty.GetHealthShare(Deaths) * 100))) + "%"
@@ -142,13 +133,12 @@ void ShowLevelResult(const LevelResultContext& InContext, const bool bInWon)
 	TArray<widgets::Overlay::ButtonSpec> CurrentButtons;
 	if (bCanRepair)
 	{
-		CurrentButtons.PushBack({ Text("RESULT_REPAIR") + "  " + std::to_string(RepairCost), [Restart = InContext.Restart, LevelIndex, RepairCost]()
+		CurrentButtons.PushBack({ Text("RESULT_REPAIR") + "  " + std::to_string(RepairCost), [Restart = InContext.Restart]()
 			{
-				auto& CurrentProfile = GameContext::Get<ProfileManager>().Get();
-				CurrentProfile.Coins -= RepairCost;
-				CurrentProfile.LevelDeaths.Remove(LevelIndex);
-				GameContext::Get<ProfileManager>().Save();
-				Restart();
+				if (TankCondition::ForProfile(GameContext::Get<ProfileManager>().GetOwner().Id.View()).Repair())
+				{
+					Restart();
+				}
 			} });
 	}
 	if (bHasNext)

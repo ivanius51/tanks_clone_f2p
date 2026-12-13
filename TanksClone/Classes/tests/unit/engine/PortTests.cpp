@@ -252,42 +252,50 @@ void AddPortTests(TestSuite& InSuite)
 						Original.LevelsCompleted = 3;
 						Original.Upgrades["armor"] = 2;
 						Original.Upgrades["speed"] = 1;
-						Original.CurrentLanguage = "pl";
-						Original.bSoundEnabled = false;
-						Original.FpsLimit = 144;
-						Original.bVerticalSync = false;
-						Original.CurrentWindowMode = EWindowMode::Borderless;
-						Original.MapScale = 75;
-						Original.WindowPosition = PixelPoint{ -20, 30 };
-						Original.ArtStyle = static_cast<int32>(EArtStyle::PixelArt);
-						Original.EffectsVolume = 40;
+						DeviceSettings OriginalSettings;
+						OriginalSettings.CurrentLanguage = "pl";
+						OriginalSettings.bSoundEnabled = false;
+						OriginalSettings.FpsLimit = 144;
+						OriginalSettings.bVerticalSync = false;
+						OriginalSettings.CurrentWindowMode = EWindowMode::Borderless;
+						OriginalSettings.MapScale = 75;
+						OriginalSettings.WindowPosition = PixelPoint{ -20, 30 };
+						OriginalSettings.ArtStyle = static_cast<int32>(EArtStyle::PixelArt);
+						OriginalSettings.EffectsVolume = 40;
 
+						Original.Id = FPersistentString{ "owner-id" };
+						Original.Name = "Player 1";
 						const auto Node = JsonConfigNode::Parse(ProfileSerializer::ToJson(Original), "test");
 						const PlayerProfile Read = ProfileSerializer::FromJson(*Node);
+						const auto SettingsNode = JsonConfigNode::Parse(ProfileSerializer::SettingsToJson(OriginalSettings), "settings");
+						const DeviceSettings ReadSettings = ProfileSerializer::SettingsFromJson(*SettingsNode);
 						InContext.Expect(Read.Coins == 123 && Read.BestScore == 4567 && Read.LevelsCompleted == 3, "progress");
 						InContext.Expect(Read.Upgrades == Original.Upgrades, "upgrades");
-						InContext.Expect(Read.CurrentLanguage == "pl" && !Read.bSoundEnabled && Read.FpsLimit == 144 && !Read.bVerticalSync, "settings");
-						InContext.Expect(Read.CurrentWindowMode == EWindowMode::Borderless && Read.MapScale == 75, "window");
-						InContext.Expect(Read.WindowPosition && Read.WindowPosition.Get().X == -20 && Read.WindowPosition.Get().Y == 30, "window position");
-						InContext.Expect(Read.ArtStyle == static_cast<int32>(EArtStyle::PixelArt) && Read.EffectsVolume == 40, "art style and volume");
+						InContext.Expect(ReadSettings.CurrentLanguage == "pl" && !ReadSettings.bSoundEnabled && ReadSettings.FpsLimit == 144 && !ReadSettings.bVerticalSync, "settings");
+						InContext.Expect(ReadSettings.CurrentWindowMode == EWindowMode::Borderless && ReadSettings.MapScale == 75, "window");
+						InContext.Expect(ReadSettings.WindowPosition && ReadSettings.WindowPosition.Get().X == -20 && ReadSettings.WindowPosition.Get().Y == 30, "window position");
+						InContext.Expect(ReadSettings.ArtStyle == static_cast<int32>(EArtStyle::PixelArt) && ReadSettings.EffectsVolume == 40, "art style and volume");
 						const auto OldProfile = JsonConfigNode::Parse("{\"texture_quality\": 0}", "old");
-						InContext.Expect(ProfileSerializer::FromJson(*OldProfile).ArtStyle == static_cast<int32>(EArtStyle::PixelArt), "an old SD profile becomes pixel art");
+						InContext.Expect(ProfileSerializer::FromJson(*OldProfile, &OriginalSettings).Id.IsEmpty(), "legacy profile loads without an ID");
+						InContext.Expect(OriginalSettings.ArtStyle == static_cast<int32>(EArtStyle::PixelArt), "an old SD profile becomes pixel art");
 						const auto OldQuality = JsonConfigNode::Parse("{\"graphics_quality\": 3}", "old");
-						InContext.ExpectEqual(ProfileSerializer::FromJson(*OldQuality).GraphicsQualityLevel, static_cast<int32>(model::GraphicsQuality::High), "an old quality index loses Very Low");
+						InContext.ExpectEqual(ProfileSerializer::FromJson(*OldQuality, &OriginalSettings).Coins, 0, "legacy profile defaults to zero coins");
+						InContext.ExpectEqual(OriginalSettings.GraphicsQualityLevel, static_cast<int32>(model::GraphicsQuality::High), "an old quality index loses Very Low");
 
 						for (const EWindowMode Mode : { EWindowMode::Windowed, EWindowMode::Borderless, EWindowMode::BorderlessWindow })
 						{
-							PlayerProfile WithMode;
+							DeviceSettings WithMode;
 							WithMode.CurrentWindowMode = Mode;
-							const auto ModeNode = JsonConfigNode::Parse(ProfileSerializer::ToJson(WithMode), "test");
-							InContext.Expect(ProfileSerializer::FromJson(*ModeNode).CurrentWindowMode == Mode, "every window mode survives save and load");
+							const auto ModeNode = JsonConfigNode::Parse(ProfileSerializer::SettingsToJson(WithMode), "test");
+							InContext.Expect(ProfileSerializer::SettingsFromJson(*ModeNode).CurrentWindowMode == Mode, "every window mode survives save and load");
 						}
 						const auto UnknownMode = JsonConfigNode::Parse("{\"window_mode\": 99}", "test");
-						InContext.Expect(ProfileSerializer::FromJson(*UnknownMode).CurrentWindowMode == EWindowMode::Windowed, "an unknown mode falls back to a window");
+						InContext.Expect(ProfileSerializer::SettingsFromJson(*UnknownMode).CurrentWindowMode == EWindowMode::Windowed, "an unknown mode falls back to a window");
 
 						const auto Empty = JsonConfigNode::Parse("{}", "test");
 						const PlayerProfile Fresh = ProfileSerializer::FromJson(*Empty);
-						InContext.Expect(Fresh.Coins == 0 && Fresh.bSoundEnabled && Fresh.FpsLimit == 60 && !Fresh.WindowPosition, "missing keys give defaults"); });
+						const DeviceSettings FreshSettings = ProfileSerializer::SettingsFromJson(*Empty);
+						InContext.Expect(Fresh.Coins == 0 && FreshSettings.bSoundEnabled && FreshSettings.FpsLimit == 60 && !FreshSettings.WindowPosition, "missing keys give defaults"); });
 
 	InSuite.Add("ScreenLayout: any aspect ratio fills the window, the design area stays whole and centred", [](TestContext& InContext)
 		{
@@ -346,7 +354,7 @@ void AddPortTests(TestSuite& InSuite)
 	InSuite.Add("Splash: a borderless splash shows while the game window waits hidden for its saved place", [](TestContext& InContext)
 		{
 						const HWND Window = CheckedCast<cocos2d::GLViewImpl>(cocos2d::Director::getInstance()->getOpenGLView())->getWin32Window();
-						const PlayerProfile& Saved = GameContext::Get<ProfileManager>().Get();
+						const DeviceSettings& Saved = GameContext::Get<ProfileManager>().GetSettings();
 						ApplyWindowMode(Saved.CurrentWindowMode);
 						const PixelPoint StartPosition = GetWindowPosition();
 						bool bShownEvent = false;
@@ -413,11 +421,11 @@ void AddPortTests(TestSuite& InSuite)
 						InContext.Expect(Shipped.Get(ETextSize::Small) < Shipped.Get(ETextSize::Medium) && Shipped.Get(ETextSize::Medium) < Shipped.Get(ETextSize::Large),
 							"the shipped sizes grow from Small to Large");
 
-						PlayerProfile Original;
-						InContext.Expect(Original.CurrentTextSize == ETextSize::Small, "a new profile uses Small");
+						DeviceSettings Original;
+						InContext.Expect(Original.CurrentTextSize == ETextSize::Small, "new device settings use Small");
 						Original.CurrentTextSize = ETextSize::Large;
-						const auto Saved = JsonConfigNode::Parse(ProfileSerializer::ToJson(Original), "test");
-						InContext.Expect(ProfileSerializer::FromJson(*Saved).CurrentTextSize == ETextSize::Large, "the text size survives saving the profile"); });
+						const auto Saved = JsonConfigNode::Parse(ProfileSerializer::SettingsToJson(Original), "test");
+						InContext.Expect(ProfileSerializer::SettingsFromJson(*Saved).CurrentTextSize == ETextSize::Large, "the text size survives saving device settings"); });
 
 	InSuite.Add("Storage: an old profile.plist is converted once to profile.json", [](TestContext& InContext)
 		{
@@ -430,8 +438,9 @@ void AddPortTests(TestSuite& InSuite)
 						InContext.Expect(Storage.Exists("profile.plist"), "the old file stays");
 
 						const auto Node = JsonConfigNode::Parse(Storage.Files["profile.json"], "test");
-						const PlayerProfile Read = ProfileSerializer::FromJson(*Node);
-						InContext.Expect(Read.Coins == 42 && !Read.bSoundEnabled && Read.Upgrades.Find("armor") != nullptr && *Read.Upgrades.Find("armor") == 2, "the progress carries over");
+						DeviceSettings Settings;
+						const PlayerProfile Read = ProfileSerializer::FromJson(*Node, &Settings);
+						InContext.Expect(Read.Coins == 42 && !Settings.bSoundEnabled && Read.Upgrades.Find("armor") != nullptr && *Read.Upgrades.Find("armor") == 2, "the progress carries over");
 						InContext.Expect(!view::cocos::MigrateLegacyProfile(Storage), "an existing profile.json is never overwritten"); });
 
 	InSuite.Add("AudioManager: sounds go through the audio port, nothing plays while disabled", [](TestContext& InContext)

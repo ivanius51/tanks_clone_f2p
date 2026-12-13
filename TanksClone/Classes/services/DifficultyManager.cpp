@@ -20,12 +20,12 @@ void DifficultyManager::Init()
 
 const model::DifficultyDef& DifficultyManager::GetCurrent() const
 {
-	return Book.Find(GameContext::Get<ProfileManager>().Get().Difficulty);
+	return Book.Find(GameContext::Get<ProfileManager>().GetOwner().Difficulty);
 }
 
 void DifficultyManager::SelectNext()
 {
-	std::string& Difficulty = GameContext::Get<ProfileManager>().Get().Difficulty;
+	std::string& Difficulty = GameContext::Get<ProfileManager>().GetOwner().Difficulty;
 	Difficulty = Book.GetNextId(Difficulty);
 }
 

@@ -188,7 +188,7 @@ void SquadHud::update(const float)
 	{
 		return;
 	}
-	const int Mode = GameContext::Get<ProfileManager>().Get().SquadHudMode;
+	const int Mode = GameContext::Get<ProfileManager>().GetSettings().SquadHudMode;
 	const cocos2d::Rect Visible = ToCocos(GetScreenLayout().GetVisibleRect());
 	for (int Slot = 0; Slot < static_cast<int>(Allies.Size()); ++Slot)
 	{

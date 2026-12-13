@@ -408,7 +408,7 @@ void UpgradesScene::Refresh()
 			BoxTitle->SetText("text", Text(Tab.NameKey));
 		}
 	}
-	Texts->SetText("coins", Text("UPGRADES_COINS") + ": " + std::to_string(GameContext::Get<ProfileManager>().Get().Coins));
+	Texts->SetText("coins", Text("UPGRADES_COINS") + ": " + std::to_string(GameContext::Get<ProfileManager>().GetOwner().Coins));
 	SetFocus(Focused);
 	DrawHandles();
 }

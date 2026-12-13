@@ -57,8 +57,8 @@ bool LevelRunner::Start(const LevelData& InLevel, const std::string& InTileset, 
 		Before.Level = std::to_string(LevelIndex);
 		Before.LevelData = LevelLoader::ToJson(Level);
 		Before.LevelIndex = LevelIndex;
-		Before.Difficulty = Profiles.Get().Difficulty;
-		for (const auto& Upgrade : Profiles.Get().Upgrades)
+		Before.Difficulty = Profiles.GetOwner().Difficulty;
+		for (const auto& Upgrade : Profiles.GetOwner().Upgrades)
 		{
 			Before.Upgrades.PushBack({ std::string(Upgrade.Key.View()), Upgrade.Value });
 		}

@@ -352,7 +352,7 @@ void CocosObjectVisual::ApplyAttachment(const model::Attachment& InAttachment, c
 		{
 			if (auto* const Hull = dynamic_cast<cocos2d::Sprite*>(Node))
 			{
-				View.UpdateLight(*Hull, Tank ? Tank->GetColorSlot() : 0);
+				View.UpdateLight(*Hull, Tank ? Tank->GetColorSlot() : 0, Tank ? &Tank->GetColors() : nullptr);
 			}
 		}
 	}

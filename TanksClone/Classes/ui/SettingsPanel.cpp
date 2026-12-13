@@ -57,9 +57,9 @@ namespace
 		return GameContext::Get<StringsManager>().GetString(InId);
 	}
 
-	PlayerProfile& Profile()
+	DeviceSettings& Profile()
 	{
-		return GameContext::Get<ProfileManager>().Get();
+		return GameContext::Get<ProfileManager>().GetSettings();
 	}
 
 	int ParseWhole(const std::string& InText)
@@ -231,24 +231,24 @@ MenuBindings SettingsPanel::MakeBindings(const TFunction<void(), UiCallbackInlin
 		Result.Adjusts[InId] = [this, Change, bInWindowChange](int)
 		{ Apply(Change->Get(), bInWindowChange); };
 	};
-	AddSetting("sound", [](PlayerProfile& InProfile)
+	AddSetting("sound", [](DeviceSettings& InProfile)
 		{ InProfile.bSoundEnabled = !InProfile.bSoundEnabled; }, false);
-	AddSetting("vsync", [](PlayerProfile& InProfile)
+	AddSetting("vsync", [](DeviceSettings& InProfile)
 		{ InProfile.bVerticalSync = !InProfile.bVerticalSync; }, false);
-	AddSetting("bump_mapping", [](PlayerProfile& InProfile)
+	AddSetting("bump_mapping", [](DeviceSettings& InProfile)
 		{ InProfile.bBumpMapping = !InProfile.bBumpMapping; }, false);
 
-	const auto AddIndex = [this, &Result](const std::string& InId, const TFunction<int(const PlayerProfile&)>& InGet,
-							  const TFunction<void(PlayerProfile&, int), UiCallbackInlineSize>& InSet, const bool bInWindowChange, const TFunction<void(), UiCallbackInlineSize>& InAfter)
+	const auto AddIndex = [this, &Result](const std::string& InId, const TFunction<int(const DeviceSettings&)>& InGet,
+							  const TFunction<void(DeviceSettings&, int), UiCallbackInlineSize>& InSet, const bool bInWindowChange, const TFunction<void(), UiCallbackInlineSize>& InAfter)
 	{
-		using IndexHandlers = std::tuple<TFunction<int(const PlayerProfile&)>, TFunction<void(PlayerProfile&, int), UiCallbackInlineSize>, TFunction<void(), UiCallbackInlineSize>>;
+		using IndexHandlers = std::tuple<TFunction<int(const DeviceSettings&)>, TFunction<void(DeviceSettings&, int), UiCallbackInlineSize>, TFunction<void(), UiCallbackInlineSize>>;
 		const auto Handlers = MakeSharedValue<const IndexHandlers>(InGet, InSet, InAfter);
 		Result.Indexes[InId] = {
 			[Handlers]()
 			{ return std::get<0>(Handlers->Get())(Profile()); },
 			[this, Handlers, bInWindowChange](const int InIndex)
 			{
-				Apply([Handlers, InIndex](PlayerProfile& InProfile)
+				Apply([Handlers, InIndex](DeviceSettings& InProfile)
 					{ std::get<1>(Handlers->Get())(InProfile, InIndex); }, bInWindowChange);
 				if (const TFunction<void(), UiCallbackInlineSize>& After = std::get<2>(Handlers->Get()))
 				{
@@ -257,93 +257,84 @@ MenuBindings SettingsPanel::MakeBindings(const TFunction<void(), UiCallbackInlin
 			}
 		};
 	};
-	AddIndex("window_mode", [](const PlayerProfile& InProfile)
-		{ return static_cast<int>(InProfile.CurrentWindowMode); }, [](PlayerProfile& InProfile, const int InIndex)
+	AddIndex("window_mode", [](const DeviceSettings& InProfile)
+		{ return static_cast<int>(InProfile.CurrentWindowMode); }, [](DeviceSettings& InProfile, const int InIndex)
 		{ InProfile.CurrentWindowMode = static_cast<EWindowMode>(InIndex); }, true, nullptr);
-	AddIndex("quality", [](const PlayerProfile& InProfile)
-		{ return InProfile.GraphicsQualityLevel < 0 ? static_cast<int>(model::GraphicsQuality::Middle) : InProfile.GraphicsQualityLevel; }, [](PlayerProfile& InProfile, const int InIndex)
+	AddIndex("quality", [](const DeviceSettings& InProfile)
+		{ return InProfile.GraphicsQualityLevel < 0 ? static_cast<int>(model::GraphicsQuality::Middle) : InProfile.GraphicsQualityLevel; }, [](DeviceSettings& InProfile, const int InIndex)
 		{ InProfile.GraphicsQualityLevel = InIndex; }, false, nullptr);
-	AddIndex("art_style", [](const PlayerProfile& InProfile)
-		{ return InProfile.ArtStyle; }, [](PlayerProfile& InProfile, const int InIndex)
+	AddIndex("art_style", [](const DeviceSettings& InProfile)
+		{ return InProfile.ArtStyle; }, [](DeviceSettings& InProfile, const int InIndex)
 		{ InProfile.ArtStyle = InIndex; }, false, InOnReopen);
-	AddIndex("squad_hud", [](const PlayerProfile& InProfile)
-		{ return InProfile.SquadHudMode; }, [](PlayerProfile& InProfile, const int InIndex)
+	AddIndex("squad_hud", [](const DeviceSettings& InProfile)
+		{ return InProfile.SquadHudMode; }, [](DeviceSettings& InProfile, const int InIndex)
 		{ InProfile.SquadHudMode = InIndex; }, false, nullptr);
-	AddIndex("join_during_play", [](const PlayerProfile& InProfile)
-		{ return InProfile.JoinDuringPlay; }, [](PlayerProfile& InProfile, const int InIndex)
+	AddIndex("join_during_play", [](const DeviceSettings& InProfile)
+		{ return InProfile.JoinDuringPlay; }, [](DeviceSettings& InProfile, const int InIndex)
 		{ InProfile.JoinDuringPlay = InIndex; }, false, nullptr);
-	AddIndex("text_size", [](const PlayerProfile& InProfile)
-		{ return static_cast<int>(InProfile.CurrentTextSize); }, [](PlayerProfile& InProfile, const int InIndex)
+	AddIndex("text_size", [](const DeviceSettings& InProfile)
+		{ return static_cast<int>(InProfile.CurrentTextSize); }, [](DeviceSettings& InProfile, const int InIndex)
 		{ InProfile.CurrentTextSize = static_cast<model::ETextSize>(InIndex); }, false, InOnReopen);
 
 	const auto AddChoice = [this, &Result](const std::string& InId, const TFunction<std::string()>& InGet,
-							   const TFunction<void(PlayerProfile&, const std::string&), UiCallbackInlineSize>& InSet)
+							   const TFunction<void(DeviceSettings&, const std::string&), UiCallbackInlineSize>& InSet)
 	{
-		const auto Set = MakeSharedValue<const TFunction<void(PlayerProfile&, const std::string&), UiCallbackInlineSize>>(InSet);
+		const auto Set = MakeSharedValue<const TFunction<void(DeviceSettings&, const std::string&), UiCallbackInlineSize>>(InSet);
 		Result.Choices[InId] = { InGet, [this, Set](const std::string& InOption)
-			{ Apply([Set, InOption](PlayerProfile& InProfile)
+			{ Apply([Set, InOption](DeviceSettings& InProfile)
 				  { Set->Get()(InProfile, InOption); }, false); } };
 	};
 	AddChoice("language", []()
-		{ return std::string(GameContext::Get<StringsManager>().GetLanguageId().View()); }, [](PlayerProfile& InProfile, const std::string& InOption)
+		{ return std::string(GameContext::Get<StringsManager>().GetLanguageId().View()); }, [](DeviceSettings& InProfile, const std::string& InOption)
 		{ InProfile.CurrentLanguage = InOption; });
 	AddChoice("difficulty", []()
-		{ return GameContext::Get<DifficultyManager>().GetCurrent().NameKey; }, [](PlayerProfile& InProfile, const std::string& InOption)
+		{ return GameContext::Get<DifficultyManager>().GetCurrent().NameKey; }, [](DeviceSettings&, const std::string& InOption)
 		{
 			for (const model::DifficultyDef& Mode : GameContext::Get<DifficultyManager>().GetBook().GetModes())
 			{
 				if (Mode.NameKey == InOption)
 				{
-					InProfile.Difficulty = Mode.Id;
+					GameContext::Get<ProfileManager>().GetOwner().Difficulty = Mode.Id;
 				}
 			} });
 	AddChoice("fps", []()
-		{ return std::to_string(Profile().FpsLimit); }, [](PlayerProfile& InProfile, const std::string& InOption)
+		{ return std::to_string(Profile().FpsLimit); }, [](DeviceSettings& InProfile, const std::string& InOption)
 		{ InProfile.FpsLimit = ParseWhole(InOption); });
 	AddChoice("map_scale", []()
-		{ return std::to_string(Profile().MapScale); }, [](PlayerProfile& InProfile, const std::string& InOption)
+		{ return std::to_string(Profile().MapScale); }, [](DeviceSettings& InProfile, const std::string& InOption)
 		{ InProfile.MapScale = ParseWhole(InOption); });
 
 	Result.Numbers["effects_volume"] = { []()
 		{ return Profile().EffectsVolume; },
 		[this](const int InValue)
-		{ Apply([InValue](PlayerProfile& InProfile)
+		{ Apply([InValue](DeviceSettings& InProfile)
 			  { InProfile.EffectsVolume = InValue; }, false); } };
 	Result.Numbers["music_volume"] = { []()
 		{ return Profile().MusicVolume; },
 		[this](const int InValue)
-		{ Apply([InValue](PlayerProfile& InProfile)
+		{ Apply([InValue](DeviceSettings& InProfile)
 			  { InProfile.MusicVolume = InValue; }, false); } };
 	Result.Actions["audio_device"] = [this]()
 	{
-		Apply([](PlayerProfile& InProfile)
+		Apply([](DeviceSettings& InProfile)
 			{ InProfile.AudioDevice = NextAudioDevice(InProfile.AudioDevice, 1); }, false);
 	};
 	Result.Adjusts["audio_device"] = [this](const int InDirection)
 	{
-		Apply([InDirection](PlayerProfile& InProfile)
+		Apply([InDirection](DeviceSettings& InProfile)
 			{ InProfile.AudioDevice = NextAudioDevice(InProfile.AudioDevice, InDirection); }, false);
 	};
 	const auto Reopen = MakeSharedValue<const TFunction<void(), UiCallbackInlineSize>>(InOnReopen);
 	Result.Actions["reset_defaults"] = [this, Reopen]()
 	{
-		Apply([](PlayerProfile& InProfile)
+		Apply([](DeviceSettings& InProfile)
 			{
-			const PlayerProfile Defaults;
-			InProfile.bSoundEnabled = Defaults.bSoundEnabled;
-			InProfile.FpsLimit = Defaults.FpsLimit;
-			InProfile.bVerticalSync = Defaults.bVerticalSync;
-			InProfile.CurrentWindowMode = Defaults.CurrentWindowMode;
-			InProfile.MapScale = Defaults.MapScale;
-			InProfile.SquadHudMode = Defaults.SquadHudMode;
-			InProfile.JoinDuringPlay = Defaults.JoinDuringPlay;
-			InProfile.ArtStyle = Defaults.ArtStyle;
-			InProfile.GraphicsQualityLevel = Defaults.GraphicsQualityLevel;
-			InProfile.bBumpMapping = Defaults.bBumpMapping;
-			InProfile.EffectsVolume = Defaults.EffectsVolume;
-			InProfile.MusicVolume = Defaults.MusicVolume;
-			InProfile.AudioDevice = Defaults.AudioDevice;
-			InProfile.CurrentTextSize = Defaults.CurrentTextSize; }, true);
+			// The language and the window's place stay: they are not preferences to undo.
+			const std::string Language = InProfile.CurrentLanguage;
+			const auto WindowPosition = InProfile.WindowPosition;
+			InProfile.ResetToDefaults();
+			InProfile.CurrentLanguage = Language;
+			InProfile.WindowPosition = WindowPosition; }, true);
 		Reopen->Get()();
 	};
 	Result.Actions["back"] = InOnBack;
@@ -447,7 +438,7 @@ void SettingsPanel::UpdatePreview()
 {
 	const bool bLookTab = std::any_of(Entries.begin(), Entries.end(), [](const Entry& InEntry)
 		{ return InEntry.Item.Id == "art_style" || InEntry.Item.Id == "quality"; });
-	const PlayerProfile& Current = Profile();
+	const DeviceSettings& Current = Profile();
 	const int Quality = Current.GraphicsQualityLevel < 0 ? static_cast<int>(model::GraphicsQuality::Middle) : Current.GraphicsQualityLevel;
 	const std::string Name = !bLookTab									   ? std::string()
 							 : GetArtStyleDef(Current.ArtStyle).bWallMerge ? cocos2d::StringUtils::format("image.preview_s%d_q%d", Current.ArtStyle, Quality)
@@ -519,7 +510,7 @@ void SettingsPanel::AddEntry(const MenuEntry& InEntry)
 void SettingsPanel::Apply(const ProfileChange& InChange, const bool bInWindowChange)
 {
 	auto& Profiles = GameContext::Get<ProfileManager>();
-	InChange(Profiles.Get());
+	InChange(Profiles.GetSettings());
 	if (bInWindowChange)
 	{
 		Profiles.ApplyWindowSettings();
@@ -530,7 +521,7 @@ void SettingsPanel::Apply(const ProfileChange& InChange, const bool bInWindowCha
 	}
 	if (Where == Place::Level)
 	{
-		ApplyFpsLimit(Profiles.Get().FpsLimit);
+		ApplyFpsLimit(Profiles.GetSettings().FpsLimit);
 	}
 	Profiles.Save();
 	Refresh();

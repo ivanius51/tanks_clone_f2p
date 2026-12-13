@@ -11,7 +11,7 @@
 
 namespace game
 {
-struct PlayerProfile;
+struct DeviceSettings;
 }
 
 namespace game::view::cocos
@@ -20,8 +20,8 @@ class LayoutWidget;
 
 namespace widgets
 {
-class Button;
-class ButtonList;
+	class Button;
+	class ButtonList;
 }
 
 /**
@@ -49,7 +49,7 @@ public:
 	bool IsTextureQualityEnabled() const;
 
 private:
-	using ProfileChange = TFunction<void(PlayerProfile&), UiCallbackInlineSize>;
+	using ProfileChange = TFunction<void(DeviceSettings&), UiCallbackInlineSize>;
 
 	struct Entry
 	{

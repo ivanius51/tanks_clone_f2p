@@ -264,7 +264,7 @@ void AddTankObjectHeadlessTests(TestSuite& InSuite)
 	InSuite.Add("Tank: slow motion is locked until bought, then slows everybody but its holder", [](TestContext& InContext)
 		{
 		HeadlessWorld World;
-			auto& CurrentProfile = GameContext::Get<ProfileManager>().Get();
+			auto& CurrentProfile = GameContext::Get<ProfileManager>().GetOwner();
 			const auto Saved = CurrentProfile.Upgrades;
 			CurrentProfile.Upgrades.Clear();
 
@@ -288,8 +288,8 @@ void AddTankObjectHeadlessTests(TestSuite& InSuite)
 
 	InSuite.Add("Upgrades: bought levels change the tank's stats", [](TestContext& InContext)
 		{
-		HeadlessWorld World;
-			auto& CurrentProfile = GameContext::Get<ProfileManager>().Get();
+			HeadlessWorld World;
+			auto& CurrentProfile = GameContext::Get<ProfileManager>().GetOwner();
 			const auto Saved = CurrentProfile.Upgrades;
 
 			Vehicle* Plain = World.CreateTank(InContext, HeadlessWorld::PlayerTankPath());
@@ -315,7 +315,7 @@ void AddTankObjectHeadlessTests(TestSuite& InSuite)
 	InSuite.Add("Upgrades: move speed and max health levels reach the tank", [](TestContext& InContext)
 		{
 		HeadlessWorld World;
-						auto& CurrentProfile = GameContext::Get<ProfileManager>().Get();
+						auto& CurrentProfile = GameContext::Get<ProfileManager>().GetOwner();
 						const auto Saved = CurrentProfile.Upgrades;
 
 						Vehicle* Plain = World.CreateTank(InContext, HeadlessWorld::PlayerTankPath());
@@ -338,7 +338,7 @@ void AddTankObjectHeadlessTests(TestSuite& InSuite)
 	InSuite.Add("Upgrades: a branch opens step by step, weapon upgrades touch only their weapon", [](TestContext& InContext)
 		{
 		HeadlessWorld World;
-						auto& CurrentProfile = GameContext::Get<ProfileManager>().Get();
+						auto& CurrentProfile = GameContext::Get<ProfileManager>().GetOwner();
 						auto& Shop = GameContext::Get<UpgradeManager>();
 						const auto Saved = CurrentProfile.Upgrades;
 						const int SavedCoins = CurrentProfile.Coins;
@@ -434,6 +434,5 @@ void AddTankObjectHeadlessTests(TestSuite& InSuite)
 						{
 							InContext.ExpectEqual(Wreck->GetMask().GetCellHealth(0, 0), 1, "only 1 health left");
 						} });
-
 }
 } // namespace game::tests

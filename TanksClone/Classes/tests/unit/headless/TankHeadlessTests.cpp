@@ -34,6 +34,8 @@
 #include "templates/TTemplateHelper.h"
 #include "core/ObjectCast.h"
 #include "core/ResourceIds.h"
+#include "services/TankCondition.h"
+#include "game/level/LevelLoader.h"
 #include "templates/TTypeList.h"
 #include "game/ai/AiQueries.h"
 #include "game/ai/AiSettings.h"
@@ -234,13 +236,105 @@ void AddTankHeadlessTests(TestSuite& InSuite)
 						InContext.ExpectEqual(Penalty.GetRepairCost(0), 0, "nothing to repair");
 						InContext.ExpectEqual(Penalty.GetRepairCost(3), 75, "25 coins per death"); });
 
-	InSuite.Add("Death penalty: deaths per level survive saving the profile", [](TestContext& InContext)
+	InSuite.Add("Profiles: an old profile.json splits into settings and the owner, once", [](TestContext& InContext)
 		{
-						PlayerProfile Profile;
-						Profile.LevelDeaths[2] = 3;
-						const auto Root = JsonConfigNode::Parse(ProfileSerializer::ToJson(Profile), "test");
-						const PlayerProfile Loaded = ProfileSerializer::FromJson(*Root);
-						InContext.ExpectEqual(Loaded.LevelDeaths.Find(2) != nullptr ? *Loaded.LevelDeaths.Find(2) : 0, 3, "three deaths on level 3"); });
+			FakeStorage Storage;
+			Storage.Files["profile.json"] = "{\"coins\": 42, \"sound\": false, \"upgrades\": {\"armor\": 2}, \"levels_completed\": 2, \"level_deaths\": {\"0\": 5, \"2\": 3}}";
+			const std::string Old = Storage.Files["profile.json"];
+			ProfileManager Manager(&Storage);
+			Manager.Load();
+			const PlayerProfile& Owner = Manager.GetOwner();
+			InContext.Expect(Owner.Coins == 42 && Owner.LevelsCompleted == 2 && !Owner.Id.IsEmpty(), "the owner has the progress");
+			InContext.Expect(Owner.Upgrades.Find("armor") != nullptr && *Owner.Upgrades.Find("armor") == 2, "and the upgrades");
+			InContext.ExpectEqual(Owner.DamageSteps, 3, "the deaths of the next level become the damage");
+			InContext.Expect(!Manager.GetSettings().bSoundEnabled, "the settings moved");
+			InContext.Expect(Storage.Files["profile.json"] == Old, "the old file stays as a backup");
+
+			const FPersistentString Id = Owner.Id;
+			Storage.Files["profile.json"] = "{\"coins\": 1}";
+			ProfileManager Again(&Storage);
+			Again.Load();
+			InContext.Expect(Again.GetOwner().Id == Id && Again.GetOwner().Coins == 42 && Again.GetOwner().DamageSteps == 3, "the new files win over the old one");
+			InContext.Expect(!Again.GetSettings().bSoundEnabled, "settings survive"); });
+
+	InSuite.Add("Profiles: guests, seats, colours and links survive a round trip", [](TestContext& InContext)
+		{
+			FakeStorage Storage;
+			ProfileManager Manager(&Storage);
+			Manager.Load();
+			PlayerProfile& Guest = Manager.Create();
+			Guest.Upgrades["armor"] = 1;
+			Guest.DamageSteps = 2;
+			Guest.Links.PushBack({ EProfileProvider::Steam, "123" });
+			const FPersistentString Id = Guest.Id;
+			InContext.Expect(Manager.AssignSeat(1, Id.View()), "the guest takes seat 1");
+			InContext.Expect(!Manager.AssignSeat(2, Id.View()), "one profile cannot sit twice");
+
+			ProfileManager Again(&Storage);
+			Again.Load();
+			const PlayerProfile* const Read = Again.Find(Id.View());
+			InContext.Expect(Read && Read->DamageSteps == 2 && Read->Links.Size() == 1 && Read->Colors.bHull, "the guest is read back");
+			InContext.Expect(Again.GetSeatProfileId(1) == Id.View(), "and keeps the seat");
+			Again.ResetProgress();
+			InContext.Expect(!Again.HasProgress() && Again.Find(Id.View()) != nullptr, "a new game clears every profile and keeps who they are"); });
+
+	InSuite.Add("Profiles: an unreadable file is kept aside", [](TestContext& InContext)
+		{
+			FakeStorage Storage;
+			Storage.Files["profiles.json"] = "{ broken";
+			ProfileManager Manager(&Storage);
+			Manager.Load();
+			InContext.Expect(Storage.Files.Find("profiles.unreadable.json") != nullptr && Storage.Files["profiles.unreadable.json"] == "{ broken", "the bytes are kept"); });
+
+	InSuite.Add("Profiles: a finished campaign keeps the damage of its last level, and a lost file does not bring old progress back", [](TestContext& InContext)
+		{
+			const int Count = LevelLoader::GetBuiltinCount();
+			FakeStorage Storage;
+			Storage.Files["profile.json"] = "{\"coins\": 42, \"levels_completed\": " + std::to_string(Count) + ", \"level_deaths\": {\"" + std::to_string(Count - 1) + "\": 2}}";
+			ProfileManager Manager(&Storage);
+			Manager.Load();
+			InContext.ExpectEqual(Manager.GetOwner().DamageSteps, 2, "the damage of the level still played");
+
+			Storage.Files["profiles.json"] = "{ broken";
+			ProfileManager Again(&Storage);
+			Again.Load();
+			InContext.ExpectEqual(Again.GetOwner().Coins, 0, "the old backup is not imported again"); });
+
+	InSuite.Add("Death penalty: deaths add damage down to the floor, and an override is never saved", [](TestContext& InContext)
+		{
+			FakeStorage Storage;
+			ProfileManager Manager(&Storage);
+			Manager.Load();
+			for (int Death = 0; Death < 20; ++Death)
+			{
+				Manager.RecordDeath(0);
+			}
+			const int Floor = Manager.GetOwner().DamageSteps;
+			InContext.Expect(Floor > 0 && Floor < 20, "steps stop at the floor");
+
+			Manager.BeginOverride("normal", {}, 0);
+			Manager.GetOwner().Coins = 999;
+			Manager.Save();
+			Manager.EndOverride();
+			ProfileManager Again(&Storage);
+			Again.Load();
+			InContext.Expect(Again.GetOwner().DamageSteps == Floor && Again.GetOwner().Coins == 0, "the player's own data is what was written"); });
+
+	InSuite.Add("Death penalty: the owner pays for a guest's repair", [](TestContext& InContext)
+		{
+			ProfileManager& Profiles = GameContext::Get<ProfileManager>();
+			Profiles.BeginOverride("normal", {}, 0);
+			PlayerProfile& Guest = Profiles.Create();
+			Guest.DamageSteps = 2;
+			const FPersistentString Id = Guest.Id;
+			Profiles.GetOwner().Coins = 1000;
+			TankCondition Condition = TankCondition::ForProfile(Id.View());
+			const int Cost = Condition.GetRepairCost();
+			InContext.Expect(Cost > 0 && Condition.Repair(), "the damaged guest is repaired");
+			InContext.ExpectEqual(Profiles.GetOwner().Coins, 1000 - Cost, "from the owner's wallet");
+			InContext.ExpectEqual(Profiles.Find(Id.View())->DamageSteps, 0, "no damage left");
+			Profiles.EndOverride();
+			InContext.Expect(Profiles.Find(Id.View()) == nullptr, "the override leaves no trace"); });
 
 	InSuite.Add("Achievements: a counter reaching its target unlocks once", [](TestContext& InContext)
 		{
@@ -259,7 +353,7 @@ void AddTankHeadlessTests(TestSuite& InSuite)
 
 	InSuite.Add("Achievements: a hidden upgrade shows and sells only after its achievement", [](TestContext& InContext)
 		{
-						auto& CurrentProfile = GameContext::Get<ProfileManager>().Get();
+						auto& CurrentProfile = GameContext::Get<ProfileManager>().GetOwner();
 						const PlayerProfile Saved = CurrentProfile;
 						UpgradeManager& Shop = GameContext::Get<UpgradeManager>();
 						CurrentProfile.Coins = 10000;

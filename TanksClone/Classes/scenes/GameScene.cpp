@@ -458,10 +458,10 @@ void GameScene::FinishInit()
 				{
 					// Bars under the tanks, corner chips, off; the profile keeps the choice, as the settings do.
 					static constexpr const char* Modes[] = { "SQUAD_HUD_BARS", "SQUAD_HUD_CHIPS", "SQUAD_HUD_OFF" };
-					PlayerProfile& Profile = GameContext::Get<ProfileManager>().Get();
-					Profile.SquadHudMode = (Profile.SquadHudMode + 1) % static_cast<int>(std::size(Modes));
+					DeviceSettings& Settings = GameContext::Get<ProfileManager>().GetSettings();
+					Settings.SquadHudMode = (Settings.SquadHudMode + 1) % static_cast<int>(std::size(Modes));
 					GameContext::Get<ProfileManager>().Save();
-					ShowBanner(Text("SETTINGS_SQUAD_HUD") + ": " + Text(Modes[Profile.SquadHudMode]));
+					ShowBanner(Text("SETTINGS_SQUAD_HUD") + ": " + Text(Modes[Settings.SquadHudMode]));
 				}
 				else if (InAction == model::InputAction::Pause)
 				{
@@ -519,15 +519,12 @@ void GameScene::StartReplay(ReplayRequest InRequest)
 	Before.Level = IsCampaignLevel() ? "campaign_" + std::to_string(Campaign.Position) : std::to_string(LevelIndex);
 	Before.LevelData = bTestRun ? std::string() : LevelLoader::ToJson(Level);
 	Before.LevelIndex = LevelIndex;
-	Before.Difficulty = Profiles.Get().Difficulty;
-	for (const auto& Upgrade : Profiles.Get().Upgrades)
+	Before.Difficulty = Profiles.GetOwner().Difficulty;
+	for (const auto& Upgrade : Profiles.GetOwner().Upgrades)
 	{
 		Before.Upgrades.PushBack({ std::string(Upgrade.Key.View()), Upgrade.Value });
 	}
-	if (const int* const Deaths = Profiles.Get().LevelDeaths.Find(LevelIndex))
-	{
-		Before.LevelDeaths = *Deaths;
-	}
+	Before.LevelDeaths = Profiles.GetOwner().DamageSteps;
 	Before.Build = __DATE__ " " __TIME__;
 	// Real levels are always recorded; test runs only when asked.
 	std::filesystem::path Folder;
@@ -546,7 +543,7 @@ void GameScene::StartReplay(ReplayRequest InRequest)
 	if (IsPlayback() && !bTestRun)
 	{
 		const model::ReplayPreconditions& Recorded = Replay->GetPreconditions();
-		Profiles.BeginOverride(Recorded.Difficulty, Recorded.Upgrades, Recorded.LevelIndex, Recorded.LevelDeaths);
+		Profiles.BeginOverride(Recorded.Difficulty, Recorded.Upgrades, Recorded.LevelDeaths);
 		bOverridesProfile = true;
 	}
 }
@@ -727,7 +724,7 @@ void GameScene::onEnterTransitionDidFinish()
 {
 	TypedScene::onEnterTransitionDidFinish();
 	// After the transition: the previous level's onExit (which restores the menu rate) has already run.
-	ApplyFpsLimit(GameContext::Get<ProfileManager>().Get().FpsLimit);
+	ApplyFpsLimit(GameContext::Get<ProfileManager>().GetSettings().FpsLimit);
 }
 
 void GameScene::onExit()
@@ -862,7 +859,7 @@ void GameScene::SpawnPlayer(const cocos2d::Vec2& InPosition)
 	float AmmoShare = 1.0f;
 	if (!IsCustom())
 	{
-		const int Deaths = GetLevelDeaths(LevelIndex);
+		const int Deaths = GetDamageSteps();
 		const model::DeathPenalty Penalty = LoadDeathPenalty();
 		HealthShare = Penalty.GetHealthShare(Deaths);
 		AmmoShare = Penalty.GetAmmoShare(Deaths);
@@ -877,6 +874,11 @@ void GameScene::SpawnPlayer(const cocos2d::Vec2& InPosition)
 		{
 				Player = nullptr;
 				bPlayerHurt = true;
+				// A real death damages the tank at once, so quitting or restarting keeps the damage.
+				if (!IsCustom() && !IsPlayback() && CurrentDifficulty().bDeathPenalty)
+				{
+					GameContext::Get<ProfileManager>().RecordDeath(0);
+				}
 				// Another human goes on playing: the level ends with the last of them.
 				if (!LevelSimulation::HasLiveHuman(&InKilled))
 				{
@@ -923,7 +925,7 @@ void GameScene::update(const float InDelta)
 void GameScene::WatchPlayerSlots(const float InDelta)
 {
 	InputManager& Input = GameContext::Get<InputManager>();
-	Input.SetJoinDuringPlay(GameContext::Get<ProfileManager>().Get().JoinDuringPlay != 0);
+	Input.SetJoinDuringPlay(GameContext::Get<ProfileManager>().GetSettings().JoinDuringPlay != 0);
 	Input.Update(InDelta);
 	constexpr std::size_t Second = 1;
 	const int State = !Input.IsSlotTaken(Second) ? 0 : (Input.IsSlotSuspended(Second) ? 2 : 1);
@@ -1036,7 +1038,7 @@ void GameScene::UpdateCamera(const float InDelta)
 	const model::Vec2f ViewSize = model::MapCamera::ComputeViewSize(MapSize, { DesignWidth, GridRows * TileSize }, Visible.Size.X);
 	const float ViewLeft = std::min(Visible.Origin.X, 0.0f);
 	float Scale = bFitMap ? model::MapCamera::ComputeFitScale(MapSize, ViewSize)
-						  : model::MapCamera::ComputeScale(GameContext::Get<ProfileManager>().Get().MapScale, MapSize, ViewSize);
+						  : model::MapCamera::ComputeScale(GameContext::Get<ProfileManager>().GetSettings().MapScale, MapSize, ViewSize);
 	// Local co-op: with several player tanks the camera looks between them and zooms out to keep them in view.
 	TArray<model::Vec2f> Group;
 	for (const Vehicle* const Tank : GameContext::GetPlayers())

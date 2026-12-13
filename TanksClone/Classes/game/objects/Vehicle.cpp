@@ -67,6 +67,12 @@ bool Vehicle::Build()
 	return bResult;
 }
 
+void Vehicle::SetColors(const model::TankSlotColors& InColors)
+{
+	Colors = InColors;
+	GetAttachments().Pulse("light");
+}
+
 void Vehicle::ApplyDef(const TankDef& InDef)
 {
 	bUnlimitedAmmo = InDef.MaxAmmo < 0;

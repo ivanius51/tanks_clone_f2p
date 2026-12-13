@@ -387,7 +387,7 @@ cocos2d::Vec2 VehicleView::TiltMuzzle(cocos2d::Sprite& InHull, const cocos2d::Ve
 	return Depth.IsTiltEnabled() ? GetTilt().ScreenMuzzle(InHull, InMuzzle, Depth.GetSettings(), TileSize) : InMuzzle;
 }
 
-void VehicleView::UpdateLight(cocos2d::Sprite& InHull, const int InColorSlot) const
+void VehicleView::UpdateLight(cocos2d::Sprite& InHull, const int InColorSlot, const model::TankSlotColors* const InColors) const
 {
 	// Only vehicles with a turret layer are lit and tilted.
 	if (!InHull.getChildByName(TurretLayerName))
@@ -395,20 +395,23 @@ void VehicleView::UpdateLight(cocos2d::Sprite& InHull, const int InColorSlot) co
 		return;
 	}
 	SpriteLight& Light = GameContext::Get<SpriteLight>();
-	const model::TankSlotColors& Colors = LoadColors().GetSlot(InColorSlot);
+	const model::TankSlotColors& SlotColors = LoadColors().GetSlot(InColorSlot);
+	const model::TankSlotColors& Colors = InColors ? *InColors : SlotColors;
+	const model::Color* const HullColor = Colors.bHull ? &Colors.Hull : (InColors && SlotColors.bHull ? &SlotColors.Hull : nullptr);
+	const model::Color* const TurretColor = Colors.bTurret ? &Colors.Turret : (InColors && SlotColors.bTurret ? &SlotColors.Turret : nullptr);
 	if (!Light.IsEnabled())
 	{
-		Light.ApplyRecolor(InHull, Colors.bHull ? &Colors.Hull : nullptr);
+		Light.ApplyRecolor(InHull, HullColor);
 		if (auto* const Turret = static_cast<cocos2d::Sprite*>(InHull.getChildByName(TurretLayerName)))
 		{
-			Light.ApplyRecolor(*Turret, Colors.bTurret ? &Colors.Turret : nullptr);
+			Light.ApplyRecolor(*Turret, TurretColor);
 		}
 		return;
 	}
-	Light.Apply(InHull, InHull.getRotation(), model::LitClass::Tank, Colors.bHull ? &Colors.Hull : nullptr);
+	Light.Apply(InHull, InHull.getRotation(), model::LitClass::Tank, HullColor);
 	if (auto* const Turret = static_cast<cocos2d::Sprite*>(InHull.getChildByName(TurretLayerName)))
 	{
-		Light.Apply(*Turret, InHull.getRotation() + Turret->getRotation(), model::LitClass::Tank, Colors.bTurret ? &Colors.Turret : nullptr);
+		Light.Apply(*Turret, InHull.getRotation() + Turret->getRotation(), model::LitClass::Tank, TurretColor);
 	}
 }
 } // namespace game::view::cocos

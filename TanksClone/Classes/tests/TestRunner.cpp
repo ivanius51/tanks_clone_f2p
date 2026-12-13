@@ -359,7 +359,7 @@ namespace tests
 				return;
 			}
 			// --quality=<0-3> and --art-style=<0-2> pick what the crowd is drawn with, to compare frame times.
-			PlayerProfile& Profile = GameContext::Get<ProfileManager>().Get();
+			DeviceSettings& Profile = GameContext::Get<ProfileManager>().GetSettings();
 			for (int Value = 0; Value < 4; ++Value)
 			{
 				if (HasFlag("--quality=" + std::to_string(Value)))

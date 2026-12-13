@@ -69,7 +69,10 @@ namespace
 	class RecentLogSink : public ports::ILogSink
 	{
 	public:
-		explicit RecentLogSink(ports::ILogSink* const InNext) : Next(InNext) {}
+		explicit RecentLogSink(ports::ILogSink* const InNext)
+			: Next(InNext)
+		{
+		}
 
 		void Write(const model::ELogLevel InLevel, const std::string_view InText) override
 		{
@@ -131,7 +134,9 @@ namespace
 	{
 		if (!GbLive)
 		{
-			std::printf("%s" "\n", InLine.c_str());
+			std::printf("%s"
+						"\n",
+				InLine.c_str());
 			std::fflush(stdout);
 		}
 		model::Log::Info("sim: %s", InLine.c_str());
@@ -165,9 +170,9 @@ namespace
 		GameContext::Get<LevelLegendManager>().Init();
 		GameContext::Get<UpgradeManager>().Init();
 		GameContext::Get<InputManager>().Init();
-		GameContext::Get<ProfileManager>().Get() = PlayerProfile();
+		GameContext::Get<ProfileManager>().GetOwner() = PlayerProfile();
 		// No window and no speakers: nothing may start a sound.
-		GameContext::Get<ProfileManager>().Get().bSoundEnabled = false;
+		GameContext::Get<ProfileManager>().GetSettings().bSoundEnabled = false;
 		GameContext::Get<AudioManager>().SetEnabled(false);
 	}
 
@@ -303,8 +308,7 @@ namespace
 							Shape.bTurning = Tank->IsTurning();
 						}
 						OutFrame.Shapes.push_back(Shape); });
-				return true; },
-			bInBot ? std::function<void(CollisionKey, bool)>() : std::function<void(CollisionKey, bool)>(OnKey));
+				return true; }, bInBot ? std::function<void(CollisionKey, bool)>() : std::function<void(CollisionKey, bool)>(OnKey));
 		if (bRecord)
 		{
 			if (!Runner.IsFinished())

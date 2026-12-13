@@ -368,7 +368,12 @@ namespace tests
 
 		PlayerProfile& Profile()
 		{
-			return GameContext::Get<ProfileManager>().Get();
+			return GameContext::Get<ProfileManager>().GetOwner();
+		}
+
+		DeviceSettings& Settings()
+		{
+			return GameContext::Get<ProfileManager>().GetSettings();
 		}
 
 		void Add(const std::string& InName, const TFunction<void(TestContext&), UiCallbackInlineSize>& InAction, const TFunction<bool()>& InIsDone)
@@ -381,7 +386,7 @@ namespace tests
 			Add("Settings: language switches to " + InExpected, [](TestContext& InContext)
 				{ Press(InContext, "SETTINGS_LANGUAGE"); }, [InExpected]()
 				{
-				if (Profile().CurrentLanguage != InExpected || !RunningScene<view::cocos::SettingsScene>() || !HasButton("SETTINGS_LANGUAGE"))
+				if (Settings().CurrentLanguage != InExpected || !RunningScene<view::cocos::SettingsScene>() || !HasButton("SETTINGS_LANGUAGE"))
 				{
 					return false;
 				}
@@ -460,7 +465,7 @@ namespace tests
 			Add(InName, [InLimit, Meter](TestContext&)
 				{
 			*Meter = FrameMeter();
-			Profile().FpsLimit = InLimit;
+			Settings().FpsLimit = InLimit;
 			cocos2d::Director::getInstance()->replaceScene(view::cocos::GameScene::CreateForTest(QuietLevel(), false)); }, [Meter, InLimit, InWanted]()
 				{
 			if (!RunningScene<view::cocos::GameScene>() || !MeasureRate(*Meter, InWanted, static_cast<float>(InLimit), "a level"))
@@ -470,7 +475,7 @@ namespace tests
 			const int Vsync = GetVerticalSyncInterval();
 			if (Vsync >= 0)
 			{
-				const bool bWanted = Profile().bVerticalSync;
+				const bool bWanted = Settings().bVerticalSync;
 				GRun.Context->Expect((Vsync != 0) == bWanted, std::string("vertical sync is ") + (bWanted ? "on" : "off") + " as set");
 			}
 			return true; });
@@ -480,7 +485,7 @@ namespace tests
 		{
 			Add("Map scale: a level at " + std::to_string(InPercent) + "% is scaled and kept inside the window", [InPercent](TestContext&)
 				{
-			Profile().MapScale = InPercent;
+			Settings().MapScale = InPercent;
 			cocos2d::Director::getInstance()->replaceScene(view::cocos::GameScene::CreateForTest(QuietLevel(), false)); }, [InExpectedScale]()
 				{
 			const auto Game = RunningScene<view::cocos::GameScene>();
@@ -524,7 +529,7 @@ namespace tests
 		{
 			Add("Settings: the map scale " + std::to_string(InScale) + "% is kept and the window stays as it is", [](TestContext& InContext)
 				{ Press(InContext, "SETTINGS_MAP_SCALE"); }, [InScale]()
-				{ return Profile().MapScale == InScale && WindowIs(GetExpectedWindowedSize()) && HasButton("SETTINGS_MAP_SCALE"); });
+				{ return Settings().MapScale == InScale && WindowIs(GetExpectedWindowedSize()) && HasButton("SETTINGS_MAP_SCALE"); });
 		}
 
 		void AddDisplaySettingsSteps()
@@ -533,35 +538,35 @@ namespace tests
 				{
 			const int Step = 5;
 			Press(InContext, "SETTINGS_EFFECTS_VOLUME");
-			InContext.ExpectEqual(Profile().EffectsVolume, 100 - Step, "one press");
+			InContext.ExpectEqual(Settings().EffectsVolume, 100 - Step, "one press");
 			InContext.ExpectNear(GameContext::Get<AudioManager>().GetVolume(), (100 - Step) / 100.0f, 0.001f, "the volume is applied");
-			auto Volume = FindButton(Text("SETTINGS_EFFECTS_VOLUME") + ": " + std::to_string(Profile().EffectsVolume) + "%");
+			auto Volume = FindButton(Text("SETTINGS_EFFECTS_VOLUME") + ": " + std::to_string(Settings().EffectsVolume) + "%");
 			InContext.Expect(Volume != nullptr, "the volume button is found");
 			if (Volume)
 			{
 				Volume->Adjust(1);
 				Volume->Adjust(1);
-				InContext.ExpectEqual(Profile().EffectsVolume, 100, "Right steps up and stops at the top");
+				InContext.ExpectEqual(Settings().EffectsVolume, 100, "Right steps up and stops at the top");
 				Volume->Adjust(-1);
-				InContext.ExpectEqual(Profile().EffectsVolume, 100 - Step, "Left steps down");
+				InContext.ExpectEqual(Settings().EffectsVolume, 100 - Step, "Left steps down");
 			}
 			for (int Index = 0; Index < 100 / Step; ++Index)
 			{
 				Press(InContext, "SETTINGS_EFFECTS_VOLUME");
 			} }, []()
-				{ return Profile().EffectsVolume == 100 && HasButton("SETTINGS_EFFECTS_VOLUME"); });
+				{ return Settings().EffectsVolume == 100 && HasButton("SETTINGS_EFFECTS_VOLUME"); });
 
 			Add("Settings: vertical sync switches on at once", [](TestContext& InContext)
 				{
 			Press(InContext, "SETTINGS_VSYNC");
-			InContext.Expect(Profile().bVerticalSync && IsVerticalSyncEnabled(), "on in the profile and in the game");
+			InContext.Expect(Settings().bVerticalSync && IsVerticalSyncEnabled(), "on in the profile and in the game");
 			InContext.Expect(GetVerticalSyncInterval() != 0, "the driver reports it on");
 			Press(InContext, "SETTINGS_VSYNC"); }, []()
-				{ return !Profile().bVerticalSync && GetVerticalSyncInterval() <= 0 && HasButton("SETTINGS_VSYNC"); });
+				{ return !Settings().bVerticalSync && GetVerticalSyncInterval() <= 0 && HasButton("SETTINGS_VSYNC"); });
 
 			Add("Settings: borderless fullscreen covers the screen", [](TestContext& InContext)
 				{ Press(InContext, "SETTINGS_WINDOW_MODE"); }, []()
-				{ return Profile().CurrentWindowMode == EWindowMode::Borderless && WindowIs(GetScreenSize()) && HasButton("SETTINGS_WINDOW_MODE"); });
+				{ return Settings().CurrentWindowMode == EWindowMode::Borderless && WindowIs(GetScreenSize()) && HasButton("SETTINGS_WINDOW_MODE"); });
 			Add("Screen: the design area stays centred where the window's aspect differs", [](TestContext& InContext)
 				{
 			auto Director = cocos2d::Director::getInstance();
@@ -573,12 +578,12 @@ namespace tests
 #if (CC_TARGET_PLATFORM == CC_PLATFORM_WIN32)
 			Add("Settings: borderless window has no frame, fits the screen and is centred on it", [](TestContext& InContext)
 				{ Press(InContext, "SETTINGS_WINDOW_MODE"); }, []()
-				{ return Profile().CurrentWindowMode == EWindowMode::BorderlessWindow && IsGameWindowFrameless() && WindowIs(GetExpectedWindowedSize())
+				{ return Settings().CurrentWindowMode == EWindowMode::BorderlessWindow && IsGameWindowFrameless() && WindowIs(GetExpectedWindowedSize())
 						 && HasButton("SETTINGS_WINDOW_MODE"); });
 #endif
 			Add("Settings: back to a window of the chosen size", [](TestContext& InContext)
 				{ Press(InContext, "SETTINGS_WINDOW_MODE"); }, []()
-				{ return Profile().CurrentWindowMode == EWindowMode::Windowed && WindowIs(GetExpectedWindowedSize()) && HasButton("SETTINGS_WINDOW_MODE"); });
+				{ return Settings().CurrentWindowMode == EWindowMode::Windowed && WindowIs(GetExpectedWindowedSize()) && HasButton("SETTINGS_WINDOW_MODE"); });
 			Add("Settings: the window has the design proportions again, not the screen's", [](TestContext& InContext)
 				{
 			const PixelSize Window = GetExpectedWindowedSize();
@@ -601,35 +606,35 @@ namespace tests
 			// What Windows sends when the player lets go of the dragged window.
 			auto View = CheckedCast<cocos2d::GLViewImpl>(cocos2d::Director::getInstance()->getOpenGLView());
 			SendMessage(View->getWin32Window(), WM_EXITSIZEMOVE, 0, 0);
-			InContext.Expect(Profile().WindowPosition.Has(), "the position is in the profile"); }, [Wanted]()
+			InContext.Expect(Settings().WindowPosition.Has(), "the position is in the profile"); }, [Wanted]()
 				{
-			const auto& Saved = Profile().WindowPosition;
+			const auto& Saved = Settings().WindowPosition;
 			GRun.Detail = Saved ? "saved " + std::to_string(Saved.Get().X) + "," + std::to_string(Saved.Get().Y) : "nothing saved";
 			return Saved.Has() && Saved.Get().X == Wanted->X && Saved.Get().Y == Wanted->Y; });
 			Add("Settings: through borderless and back the window returns to that place", [](TestContext& InContext)
 				{
 			Press(InContext, "SETTINGS_WINDOW_MODE");
-			InContext.Expect(Profile().CurrentWindowMode == EWindowMode::Borderless, "borderless first");
+			InContext.Expect(Settings().CurrentWindowMode == EWindowMode::Borderless, "borderless first");
 			Press(InContext, "SETTINGS_WINDOW_MODE");
-			InContext.Expect(Profile().CurrentWindowMode == EWindowMode::BorderlessWindow, "borderless window second");
+			InContext.Expect(Settings().CurrentWindowMode == EWindowMode::BorderlessWindow, "borderless window second");
 			Press(InContext, "SETTINGS_WINDOW_MODE"); }, [Wanted]()
 				{
 			const PixelPoint Now = GetWindowPosition();
 			GRun.Detail = "window at " + std::to_string(Now.X) + "," + std::to_string(Now.Y) + ", expected " + std::to_string(Wanted->X) + "," + std::to_string(Wanted->Y);
-			return Profile().CurrentWindowMode == EWindowMode::Windowed && Now.X == Wanted->X && Now.Y == Wanted->Y && HasButton("SETTINGS_WINDOW_MODE"); });
+			return Settings().CurrentWindowMode == EWindowMode::Windowed && Now.X == Wanted->X && Now.Y == Wanted->Y && HasButton("SETTINGS_WINDOW_MODE"); });
 #endif
 
 			Add("Settings: the art style cycles pixel art, classic and 3D look", [](TestContext& InContext)
 				{
-			const int32 Before = Profile().ArtStyle;
+			const int32 Before = Settings().ArtStyle;
 			for (int Step = 0; Step < ArtStyleCount; ++Step)
 			{
 				Press(InContext, "SETTINGS_ART_STYLE");
-				const ArtStyleDef& Style = GetArtStyleDef(Profile().ArtStyle);
+				const ArtStyleDef& Style = GetArtStyleDef(Settings().ArtStyle);
 				InContext.Expect(GameContext::Get<ResourceManager>().IsSmoothPixels() == Style.bSmooth, "smoothing follows the style at once");
 				InContext.Expect(GetTextureQuality() == Style.Textures, "the texture set follows the style");
 			}
-			InContext.ExpectEqual(Profile().ArtStyle, Before, "a full cycle comes back"); }, []()
+			InContext.ExpectEqual(Settings().ArtStyle, Before, "a full cycle comes back"); }, []()
 				{ return HasButton("SETTINGS_ART_STYLE"); });
 		}
 
@@ -651,7 +656,7 @@ namespace tests
 			const UiStyle& Style = GameContext::Get<UiStyle>();
 			const float Full = Style.GetMenu().Settings.ButtonHeight * Style.GetWidgets().TextScales.Get(InExpected);
 			GRun.Detail = "button height " + std::to_string(Height) + ", full size " + std::to_string(Full);
-			if (Profile().CurrentTextSize != InExpected || !RunningScene<view::cocos::SettingsScene>()
+			if (Settings().CurrentTextSize != InExpected || !RunningScene<view::cocos::SettingsScene>()
 				|| Height > Full + 0.5f || Height < Full * Style.GetMenu().Settings.MinFitFactor - 0.5f)
 			{
 				return false;
@@ -1231,7 +1236,7 @@ namespace tests
 				const auto* const Hull = Visual ? static_cast<const cocos2d::Sprite*>(Visual->GetNode()) : nullptr;
 				InContext.Expect(Hull && std::fabs(Hull->getDisplayedOpacity() - 255.0f * InOpacity) < 2.0f, "the seat tank has the expected availability tint");
 			};
-			const auto PreviousArtStyle = std::make_shared<int32>(Profile().ArtStyle);
+			const auto PreviousArtStyle = std::make_shared<int32>(Settings().ArtStyle);
 			const auto JoinSource = std::make_shared<MenuJoinSource>();
 			const auto PreviousInputSource = std::make_shared<ports::IInputSource*>(&GameContext::Get().GetInputSource());
 			const auto PreviewPositions = std::make_shared<std::array<cocos2d::Vec2, 2>>();
@@ -1284,21 +1289,21 @@ namespace tests
 				{ return true; });
 			Add("Menu: pixel art preview uses slot colours", [PreviousArtStyle](TestContext&)
 				{
-					Profile().ArtStyle = static_cast<int32>(EArtStyle::PixelArt);
+					Settings().ArtStyle = static_cast<int32>(EArtStyle::PixelArt);
 					GameContext::Get<ProfileManager>().ApplySettings();
 					cocos2d::Director::getInstance()->replaceScene(view::cocos::MenuScene::CreateScene()); }, OnMenu);
 			Add("Menu: pixel art preview tanks are recoloured", ExpectPreviewColors, []()
 				{ return true; });
 			Add("Menu: classic preview uses slot colours", [](TestContext&)
 				{
-					Profile().ArtStyle = static_cast<int32>(EArtStyle::Classic);
+					Settings().ArtStyle = static_cast<int32>(EArtStyle::Classic);
 					GameContext::Get<ProfileManager>().ApplySettings();
 					cocos2d::Director::getInstance()->replaceScene(view::cocos::MenuScene::CreateScene()); }, OnMenu);
 			Add("Menu: classic preview tanks are recoloured", ExpectPreviewColors, []()
 				{ return true; });
 			Add("Menu: 3D preview uses the free-seat tint", [](TestContext&)
 				{
-					Profile().ArtStyle = static_cast<int32>(EArtStyle::Look3D);
+					Settings().ArtStyle = static_cast<int32>(EArtStyle::Look3D);
 					GameContext::Get<ProfileManager>().ApplySettings();
 					cocos2d::Director::getInstance()->replaceScene(view::cocos::MenuScene::CreateScene()); }, OnMenu);
 			Add("Menu: 3D free seat tank is dimmed", [ExpectSeatOpacity](TestContext& InContext)
@@ -1306,7 +1311,7 @@ namespace tests
 				{ return true; });
 			Add("Menu: restores the previous art style", [PreviousArtStyle](TestContext&)
 				{
-					Profile().ArtStyle = *PreviousArtStyle;
+					Settings().ArtStyle = *PreviousArtStyle;
 					GameContext::Get<ProfileManager>().ApplySettings();
 					cocos2d::Director::getInstance()->replaceScene(view::cocos::MenuScene::CreateScene()); }, OnMenu);
 			Add("Menu: a pad joins", [JoinSource](TestContext&)
@@ -1446,29 +1451,29 @@ namespace tests
 			auto SoundBefore = std::make_shared<bool>(false);
 			Add("Settings: sound turns on and off", [SoundBefore](TestContext& InContext)
 				{
-			*SoundBefore = Profile().bSoundEnabled;
+			*SoundBefore = Settings().bSoundEnabled;
 			Press(InContext, "SETTINGS_SOUND");
-			InContext.Expect(Profile().bSoundEnabled != *SoundBefore, "the first press switches the sound");
+			InContext.Expect(Settings().bSoundEnabled != *SoundBefore, "the first press switches the sound");
 			Press(InContext, "SETTINGS_SOUND"); }, [SoundBefore]()
-				{ return Profile().bSoundEnabled == *SoundBefore && HasButton("SETTINGS_SOUND"); });
+				{ return Settings().bSoundEnabled == *SoundBefore && HasButton("SETTINGS_SOUND"); });
 
 			auto FpsBefore = std::make_shared<int>(0);
 			Add("Settings: the FPS limit goes through its options and back", [FpsBefore](TestContext& InContext)
 				{
-			*FpsBefore = Profile().FpsLimit;
+			*FpsBefore = Settings().FpsLimit;
 			bool bChanged = false;
 			for (int Index = 0; Index < MaxFpsPresses; ++Index)
 			{
 				Press(InContext, "SETTINGS_FPS");
-				bChanged = bChanged || Profile().FpsLimit != *FpsBefore;
-				if (Profile().FpsLimit == *FpsBefore)
+				bChanged = bChanged || Settings().FpsLimit != *FpsBefore;
+				if (Settings().FpsLimit == *FpsBefore)
 				{
 					break;
 				}
 			}
 			InContext.Expect(bChanged, "a press changes the limit");
-			InContext.Expect(Profile().FpsLimit == *FpsBefore, "the options come back to the first one"); }, [FpsBefore]()
-				{ return Profile().FpsLimit == *FpsBefore && HasButton("SETTINGS_FPS"); });
+			InContext.Expect(Settings().FpsLimit == *FpsBefore, "the options come back to the first one"); }, [FpsBefore]()
+				{ return Settings().FpsLimit == *FpsBefore && HasButton("SETTINGS_FPS"); });
 
 			AddDisplaySettingsSteps();
 			AddTextSizeSteps();
@@ -1562,20 +1567,20 @@ namespace tests
 				{ return cocos2d::Director::getInstance()->isPaused() && HasButton("SETTINGS_EFFECTS_VOLUME") && !HasButton("PAUSE_RESUME"); });
 			Add("Game: settings work over the level", [](TestContext& InContext)
 				{
-			const int VolumeBefore = Profile().EffectsVolume;
+			const int VolumeBefore = Settings().EffectsVolume;
 			Press(InContext, "SETTINGS_EFFECTS_VOLUME");
-			InContext.Expect(Profile().EffectsVolume != VolumeBefore, "the volume changes while paused");
-			InContext.Expect(FindButton(Text("SETTINGS_EFFECTS_VOLUME") + ": " + std::to_string(Profile().EffectsVolume)) != nullptr, "its caption follows at once");
-			const int32 StyleBefore = Profile().ArtStyle;
+			InContext.Expect(Settings().EffectsVolume != VolumeBefore, "the volume changes while paused");
+			InContext.Expect(FindButton(Text("SETTINGS_EFFECTS_VOLUME") + ": " + std::to_string(Settings().EffectsVolume)) != nullptr, "its caption follows at once");
+			const int32 StyleBefore = Settings().ArtStyle;
 			const ETextureQuality TexturesBefore = GetTextureQuality();
 			for (int Step = 0; Step < ArtStyleCount; ++Step)
 			{
 				Press(InContext, "SETTINGS_ART_STYLE");
-				InContext.Expect(GameContext::Get<ResourceManager>().IsSmoothPixels() == GetArtStyleDef(Profile().ArtStyle).bSmooth, "smoothing switches while paused");
+				InContext.Expect(GameContext::Get<ResourceManager>().IsSmoothPixels() == GetArtStyleDef(Settings().ArtStyle).bSmooth, "smoothing switches while paused");
 				InContext.Expect(GetTextureQuality() == TexturesBefore, "the texture set waits for the level to end");
 			}
-			InContext.ExpectEqual(Profile().ArtStyle, StyleBefore, "the style comes back");
-			while (Profile().EffectsVolume != VolumeBefore)
+			InContext.ExpectEqual(Settings().ArtStyle, StyleBefore, "the style comes back");
+			while (Settings().EffectsVolume != VolumeBefore)
 			{
 				Press(InContext, "SETTINGS_EFFECTS_VOLUME");
 			} }, []()

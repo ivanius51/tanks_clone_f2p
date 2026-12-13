@@ -66,7 +66,7 @@ namespace
 	int NextLevelIndex()
 	{
 		const int Count = LevelLoader::GetBuiltinCount();
-		return std::max(0, std::min(GameContext::Get<ProfileManager>().Get().LevelsCompleted, Count - 1));
+		return std::max(0, std::min(GameContext::Get<ProfileManager>().GetOwner().LevelsCompleted, Count - 1));
 	}
 
 	LayoutWidget* FindContainer(LayoutWidget& InRoot, const std::string& InId)
@@ -174,7 +174,7 @@ bool MenuScene::init()
 	}
 	ShowStatus();
 
-	const TankCondition Condition = TankCondition::ForLevel(NextLevelIndex());
+	const TankCondition Condition = TankCondition::ForProfile(GameContext::Get<ProfileManager>().GetOwner().Id.View());
 	model::CustomLibrary Customs;
 	Customs.Load(GameContext::Get().GetStorage());
 	TArray<widgets::Overlay::ButtonSpec> CampaignButtons;
@@ -229,7 +229,7 @@ bool MenuScene::init()
 			{ ShowCredits(); } },
 		{ "repair", []()
 			{
-				if (TankCondition::ForLevel(NextLevelIndex()).Repair())
+				if (TankCondition::ForProfile(GameContext::Get<ProfileManager>().GetOwner().Id.View()).Repair())
 				{
 					SwitchScene(MenuScene::CreateScene());
 				}
@@ -588,7 +588,7 @@ void MenuScene::onExit()
 
 void MenuScene::ShowStatus()
 {
-	const auto& CurrentProfile = GameContext::Get<ProfileManager>().Get();
+	const auto& CurrentProfile = GameContext::Get<ProfileManager>().GetOwner();
 	LayoutWidget* const Wallet = FindContainer(*Group, "wallet");
 	if (!Wallet)
 	{
@@ -668,7 +668,7 @@ void MenuScene::ShowProfileEditor()
 	const auto Change = [this](const TFunction<void(PlayerProfile&)>& InChange)
 	{
 		ProfileManager& Profiles = GameContext::Get<ProfileManager>();
-		InChange(Profiles.Get());
+		InChange(Profiles.GetOwner());
 		Profiles.Save();
 		ShowStatus();
 		ShowProfileEditor();
@@ -676,29 +676,29 @@ void MenuScene::ShowProfileEditor()
 	MenuBindings Bindings;
 	Bindings.Values = {
 		{ "coins", []()
-			{ return std::to_string(GameContext::Get<ProfileManager>().Get().Coins); } },
+			{ return std::to_string(GameContext::Get<ProfileManager>().GetOwner().Coins); } },
 		{ "levels", []()
-			{ return std::to_string(GameContext::Get<ProfileManager>().Get().LevelsCompleted); } },
+			{ return std::to_string(GameContext::Get<ProfileManager>().GetOwner().LevelsCompleted); } },
 		{ "score", []()
-			{ return std::to_string(BestScoreFor(GameContext::Get<ProfileManager>().Get())); } }
+			{ return std::to_string(BestScoreFor(GameContext::Get<ProfileManager>().GetOwner())); } }
 	};
 	Bindings.Numbers = {
 		{ "coins", { []()
-					   { return GameContext::Get<ProfileManager>().Get().Coins; },
+					   { return GameContext::Get<ProfileManager>().GetOwner().Coins; },
 					   [Change](const int InValue)
 					   {
 						   Change([InValue](PlayerProfile& InProfile)
 							   { InProfile.Coins = InValue; });
 					   } } },
 		{ "levels", { []()
-						{ return GameContext::Get<ProfileManager>().Get().LevelsCompleted; },
+						{ return GameContext::Get<ProfileManager>().GetOwner().LevelsCompleted; },
 						[Change](const int InValue)
 						{
 							Change([InValue](PlayerProfile& InProfile)
 								{ InProfile.LevelsCompleted = InValue; });
 						} } },
 		{ "score", { []()
-					   { return BestScoreFor(GameContext::Get<ProfileManager>().Get()); },
+					   { return BestScoreFor(GameContext::Get<ProfileManager>().GetOwner()); },
 					   [Change](const int InValue)
 					   { Change([InValue](PlayerProfile& InProfile)
 							 { InProfile.BestScores[GameContext::Get<DifficultyManager>().GetCurrent().Id] = InValue; InProfile.BestScore = std::max(InProfile.BestScore, InValue); }); } } }

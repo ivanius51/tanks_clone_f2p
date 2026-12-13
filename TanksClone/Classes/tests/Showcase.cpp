@@ -940,8 +940,7 @@ namespace tests
 					{
 						GShow.Shots.PushBack({ [Elevation, Quality]()
 							{
-								PlayerProfile& CurrentProfile = GameContext::Get<ProfileManager>().Get();
-								CurrentProfile.GraphicsQualityLevel = Quality;
+								GameContext::Get<ProfileManager>().GetSettings().GraphicsQualityLevel = Quality;
 								if (GShow.SizeWidth > 0)
 								{
 									SetVirtualFrame(GShow.SizeWidth, GShow.SizeHeight);
@@ -1052,7 +1051,7 @@ namespace tests
 							{
 								if (bLight)
 								{
-									GameContext::Get<ProfileManager>().Get().GraphicsQualityLevel = Quality;
+									GameContext::Get<ProfileManager>().GetSettings().GraphicsQualityLevel = Quality;
 									GameContext::Get<ProfileManager>().ApplySettings();
 									GameContext::Get<DepthLook>().EditSettings().GetLight().SetElevationDeg(Elevation);
 									GameContext::Get<DepthLook>().PinTuning();
@@ -1415,7 +1414,7 @@ namespace tests
 							{
 								SetVirtualFrame(GShow.SizeWidth, GShow.SizeHeight);
 							}
-							GameContext::Get<ProfileManager>().Get().SquadHudMode = Mode;
+							GameContext::Get<ProfileManager>().GetSettings().SquadHudMode = Mode;
 							LevelData WithAlly = BuiltinLevel(4);
 							WithAlly.bAlly = true;
 							cocos2d::Director::getInstance()->replaceScene(view::cocos::GameScene::CreateForTest(WithAlly, false));
@@ -1430,7 +1429,7 @@ namespace tests
 				GShow.Shots.PushBack({ []()
 					{
 						auto& Profiles = GameContext::Get<ProfileManager>();
-						Profiles.BeginOverride(Profiles.Get().Difficulty, { { std::string("slow_motion"), 1 } }, 0, 0);
+						Profiles.BeginOverride(Profiles.GetOwner().Difficulty, { { std::string("slow_motion"), 1 } }, 0);
 						PlayLevel(BossLevel());
 					},
 					3.0f, "effects_1.png" });
@@ -1530,8 +1529,8 @@ namespace tests
 			{
 				GShow.Shots.PushBack({ []()
 					{
-						auto& CurrentProfile = GameContext::Get<ProfileManager>().Get();
-						CurrentProfile.LevelDeaths.InsertOrAssign(CurrentProfile.LevelsCompleted, 3);
+						auto& CurrentProfile = GameContext::Get<ProfileManager>().GetOwner();
+						CurrentProfile.DamageSteps = 3;
 						cocos2d::Director::getInstance()->replaceScene(view::cocos::MenuScene::CreateScene());
 					},
 					ScreenSettleSeconds, "menu_damaged.png" });
@@ -1729,14 +1728,15 @@ namespace tests
 					{
 						GShow.Shots.PushBack({ [Style, Quality]()
 							{
-								PlayerProfile& CurrentProfile = GameContext::Get<ProfileManager>().Get();
+								PlayerProfile& CurrentProfile = GameContext::Get<ProfileManager>().GetOwner();
 								if (cocos2d::Director::getInstance()->isPaused())
 								{
 									cocos2d::Director::getInstance()->resume();
 								}
-								CurrentProfile.ArtStyle = Style;
-								CurrentProfile.GraphicsQualityLevel = Quality;
-								CurrentProfile.MapScale = PreviewMapScale;
+								DeviceSettings& Settings = GameContext::Get<ProfileManager>().GetSettings();
+								Settings.ArtStyle = Style;
+								Settings.GraphicsQualityLevel = Quality;
+								Settings.MapScale = PreviewMapScale;
 								GameContext::Get<ProfileManager>().ApplySettings();
 								// The running level blocks a texture swap; it is replaced right away, so the swap is safe here.
 								ApplyTextureQualitySetting(static_cast<int>(GetArtStyleDef(Style).Textures));
@@ -1769,17 +1769,17 @@ namespace tests
 				{
 					GShow.Shots.PushBack({ [Tileset, bBricks, WallMapScale]()
 						{
-							PlayerProfile& CurrentProfile = GameContext::Get<ProfileManager>().Get();
+							DeviceSettings& Settings = GameContext::Get<ProfileManager>().GetSettings();
 							if (cocos2d::Director::getInstance()->isPaused())
 							{
 								cocos2d::Director::getInstance()->resume();
 							}
-							CurrentProfile.GraphicsQualityLevel = model::GraphicsQualityCount - 1;
+							Settings.GraphicsQualityLevel = model::GraphicsQualityCount - 1;
 							if (GShow.SizeWidth > 0)
 							{
 								SetVirtualFrame(GShow.SizeWidth, GShow.SizeHeight);
 							}
-							CurrentProfile.MapScale = WallMapScale;
+							Settings.MapScale = WallMapScale;
 							GameContext::Get<ProfileManager>().ApplySettings();
 							GameContext::Get<DepthLook>().EditSettings().GetLight().SetElevationDeg(WallSunDeg);
 							GameContext::Get<DepthLook>().PinTuning();
@@ -2090,14 +2090,14 @@ namespace tests
 		}
 #endif
 		LoadGameData(true);
-		auto& CurrentProfile = GameContext::Get<ProfileManager>().Get();
-		CurrentProfile.CurrentLanguage = ParseShowcaseLanguage(GetCommandLineA());
+		auto& CurrentProfile = GameContext::Get<ProfileManager>().GetOwner();
+		GameContext::Get<ProfileManager>().GetSettings().CurrentLanguage = ParseShowcaseLanguage(GetCommandLineA());
 		CurrentProfile.Coins = ShowcaseCoins;
 		CurrentProfile.LevelsCompleted = 2;
 		CurrentProfile.Upgrades[GameContext::Get<UpgradeManager>().GetUpgrades().Front().Id] = 1;
 		if (const std::optional<int> Style = ParseShowcaseArtStyle(GetCommandLineA()))
 		{
-			CurrentProfile.ArtStyle = *Style;
+			GameContext::Get<ProfileManager>().GetSettings().ArtStyle = *Style;
 		}
 		GameContext::Get<ProfileManager>().ApplySettings();
 

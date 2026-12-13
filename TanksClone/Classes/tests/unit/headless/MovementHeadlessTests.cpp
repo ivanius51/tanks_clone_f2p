@@ -264,8 +264,8 @@ void AddMovementHeadlessTests(TestSuite& InSuite)
 	InSuite.Add("Display: the display settings survive saving and loading the profile", [](TestContext& InContext)
 		{
 						auto& Manager = GameContext::Get<ProfileManager>();
-						const PlayerProfile Saved = Manager.Get();
-						auto& CurrentProfile = Manager.Get();
+						const DeviceSettings Saved = Manager.GetSettings();
+						auto& CurrentProfile = Manager.GetSettings();
 						CurrentProfile.bVerticalSync = false;
 						CurrentProfile.CurrentWindowMode = EWindowMode::Borderless;
 						CurrentProfile.MapScale = 150;
@@ -273,24 +273,24 @@ void AddMovementHeadlessTests(TestSuite& InSuite)
 						CurrentProfile.EffectsVolume = 40;
 						CurrentProfile.WindowPosition = PixelPoint{ -1200, 35 };
 						Manager.Save();
-						CurrentProfile = PlayerProfile();
+						CurrentProfile = DeviceSettings();
 						Manager.Load();
-						InContext.Expect(!Manager.Get().bVerticalSync, "vertical sync");
-						InContext.Expect(Manager.Get().CurrentWindowMode == EWindowMode::Borderless, "window mode");
-						InContext.ExpectEqual(Manager.Get().MapScale, 150, "map scale");
-						InContext.ExpectEqual(Manager.Get().ArtStyle, static_cast<int32>(EArtStyle::Classic), "art style");
-						InContext.ExpectEqual(Manager.Get().EffectsVolume, 40, "effects volume");
-						InContext.Expect(Manager.Get().WindowPosition.Has(), "the window position is kept");
-						if (Manager.Get().WindowPosition)
+						InContext.Expect(!Manager.GetSettings().bVerticalSync, "vertical sync");
+						InContext.Expect(Manager.GetSettings().CurrentWindowMode == EWindowMode::Borderless, "window mode");
+						InContext.ExpectEqual(Manager.GetSettings().MapScale, 150, "map scale");
+						InContext.ExpectEqual(Manager.GetSettings().ArtStyle, static_cast<int32>(EArtStyle::Classic), "art style");
+						InContext.ExpectEqual(Manager.GetSettings().EffectsVolume, 40, "effects volume");
+						InContext.Expect(Manager.GetSettings().WindowPosition.Has(), "the window position is kept");
+						if (Manager.GetSettings().WindowPosition)
 						{
-							InContext.ExpectEqual(Manager.Get().WindowPosition.Get().X, -1200, "window x (a screen on the left)");
-							InContext.ExpectEqual(Manager.Get().WindowPosition.Get().Y, 35, "window y");
+							InContext.ExpectEqual(Manager.GetSettings().WindowPosition.Get().X, -1200, "window x (a screen on the left)");
+							InContext.ExpectEqual(Manager.GetSettings().WindowPosition.Get().Y, 35, "window y");
 						}
-						Manager.Get().WindowPosition.Reset();
+						Manager.GetSettings().WindowPosition.Reset();
 						Manager.Save();
 						Manager.Load();
-						InContext.Expect(!Manager.Get().WindowPosition.Has(), "no saved position means centred");
-						Manager.Get() = Saved;
+						InContext.Expect(!Manager.GetSettings().WindowPosition.Has(), "no saved position means centred");
+						Manager.GetSettings() = Saved;
 						Manager.Save(); });
 
 	InSuite.Add("Display: a saved window position is kept on the screen", [](TestContext& InContext)

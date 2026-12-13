@@ -220,7 +220,7 @@ void AddDepthLookTests(TestSuite& InSuite)
 
 	InSuite.Add("Depth look: the tank's ground shadow is its silhouette, moved away from the light by the tank height", [](TestContext& InContext)
 		{
-						int& ArtStyle = GameContext::Get<ProfileManager>().Get().ArtStyle;
+						int& ArtStyle = GameContext::Get<ProfileManager>().GetSettings().ArtStyle;
 						const int SavedStyle = ArtStyle;
 						ArtStyle = static_cast<int>(EArtStyle::Look3D);
 						GameContext::Get<SpriteLight>().ClearFlashes();
@@ -264,7 +264,7 @@ void AddDepthLookTests(TestSuite& InSuite)
 
 	InSuite.Add("Depth look: a small caster's ground shadow falls by its height, in any rotation, and further when it rises", [](TestContext& InContext)
 		{
-						int& ArtStyle = GameContext::Get<ProfileManager>().Get().ArtStyle;
+						int& ArtStyle = GameContext::Get<ProfileManager>().GetSettings().ArtStyle;
 						const int SavedStyle = ArtStyle;
 						ArtStyle = static_cast<int>(EArtStyle::Look3D);
 						GameContext::Get<SpriteLight>().ClearFlashes();
@@ -313,7 +313,7 @@ void AddDepthLookTests(TestSuite& InSuite)
 
 	InSuite.Add("Depth look: moving casters draw their shadows through one shadow layer at full strength, hidden in the main pass", [](TestContext& InContext)
 		{
-						int& ArtStyle = GameContext::Get<ProfileManager>().Get().ArtStyle;
+						int& ArtStyle = GameContext::Get<ProfileManager>().GetSettings().ArtStyle;
 						const int SavedStyle = ArtStyle;
 						ArtStyle = static_cast<int>(EArtStyle::Look3D);
 						Vehicle* const CurrentTank = CreateTankAt(InContext, PlayerTankPath(), cocos2d::Vec2(TileSize * 4.5f, TileSize * 4.5f));

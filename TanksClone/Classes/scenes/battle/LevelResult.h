@@ -38,7 +38,7 @@ struct LevelResultContext
 
 /** Pays out the level (coins, progress, achievements) and shows the result window. */
 void ShowLevelResult(const LevelResultContext& InContext, bool bInWon);
-/** Defeats counted against a level; none in modes without the penalty. */
-int GetLevelDeaths(int InLevel);
+/** The owner's damage steps; none in modes without the penalty. */
+int GetDamageSteps();
 model::DeathPenalty LoadDeathPenalty();
 } // namespace game::view::cocos
