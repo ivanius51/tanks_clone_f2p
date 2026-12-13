@@ -1,5 +1,6 @@
 #include "tests/unit/headless/HeadlessOnly.h"
 #include "tests/unit/headless/AiTests.h"
+#include "model/ai/ShotSolver.h"
 
 #include "core/GameConstants.h"
 #include "core/JsonConfigNode.h"
@@ -61,6 +62,28 @@ void AddAiTests(TestSuite& InSuite)
 					|| Move == ECommandType::MoveLeft || Move == ECommandType::MoveRight);
 			}
 			InContext.Expect(bOnlyMoves, "200 random moves"); });
+
+	InSuite.Add("AI: a shot is judged after the turn, the reload and the flight", [](TestContext& InContext)
+		{
+			model::ShotQuery Query;
+			Query.Direction = model::Vec2f(0.0f, 1.0f);
+			Query.Target = model::Vec2f(0.0f, 320.0f);
+			Query.ShellSpeed = 640.0f;
+			Query.HalfWidth = 30.0f;
+			InContext.Expect(model::ShotSolver::Solve(Query).bHits, "a still target ahead");
+			InContext.ExpectNear(model::ShotSolver::Solve(Query).Seconds, 0.5f, 0.001f, "flight time");
+			Query.TargetVelocity = model::Vec2f(150.0f, 0.0f);
+			InContext.Expect(!model::ShotSolver::Solve(Query).bHits, "a crossing target leaves the line");
+			Query.Target = model::Vec2f(-75.0f, 320.0f);
+			InContext.Expect(model::ShotSolver::Solve(Query).bHits, "led: it arrives in the line");
+			Query.ReloadSeconds = 1.0f;
+			InContext.Expect(!model::ShotSolver::Solve(Query).bHits, "too late after a long reload");
+			Query.ReloadSeconds = 0.0f;
+			Query.TargetVelocity = model::Vec2f();
+			Query.Target = model::Vec2f(0.0f, -320.0f);
+			InContext.Expect(!model::ShotSolver::Solve(Query).bHits, "a target behind");
+			InContext.ExpectNear(model::ShotSolver::ImpactSeconds({ 0.0f, 0.0f }, 30.0f, { 0.0f, 320.0f }, { 0.0f, -640.0f }), 0.5f, 0.001f, "a shell coming");
+			InContext.Expect(model::ShotSolver::ImpactSeconds({ 0.0f, 0.0f }, 30.0f, { 0.0f, 320.0f }, { 0.0f, 640.0f }) < 0.0f, "a shell leaving"); });
 
 	InSuite.Add("AI: moves along the longer or the shorter axis", [](TestContext& InContext)
 		{

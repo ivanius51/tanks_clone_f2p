@@ -370,6 +370,28 @@ def next_sweep(history):
     return None
 
 
+def mix_step():
+    """Takes some values of one table from an earlier kept set (best/), so good parts of different sets get tried together."""
+    import random
+    folders = [f for f in (LAB.root / "best").glob("*") if (f / "ai").is_dir()]
+    if not folders:
+        return None
+    table = random.choice(TABLES)
+    old = json.loads((random.choice(folders) / "ai" / table).read_text(encoding="utf-8"))
+    now = {a["id"]: a for a in json.loads((LAB.ai / table).read_text(encoding="utf-8"))["actions"]}
+    edits = []
+    for action in old["actions"]:
+        current = now.get(action["id"])
+        if not current:
+            continue
+        if action.get("bias", 0) != current.get("bias", 0):
+            edits.append({"action": action["id"], "input": None, "field": "bias", "new": action.get("bias", 0)})
+        weights = {c["input"]: c.get("weight", 0) for c in current.get("considerations", [])}
+        edits += [{"action": action["id"], "input": c["input"], "field": "weight", "new": c.get("weight", 0)}
+                  for c in action.get("considerations", []) if c["input"] in weights and c.get("weight", 0) != weights[c["input"]]]
+    return {"file": table, "edits": random.sample(edits, random.randint(1, len(edits))), "reason": "mix with an earlier kept set"} if edits else None
+
+
 def random_step():
     """After the ordered sweep: a few random weights or biases of one table at once, until the time is up."""
     import random
@@ -448,7 +470,7 @@ def main():
         if lane == "sweep":
             proposal, tokens = next_sweep(history), 0
             if not proposal and deadline:
-                proposal = random_step()
+                proposal = (i % 4 == 0 and mix_step()) or random_step()
             if not proposal:
                 print("sweep finished: every weight and bias was tried at low, mid and high", flush=True)
                 break

@@ -44,6 +44,7 @@
 			"id": "shoot_enemy",
 			"bias": 1,
 			"considerations": [
+				{ "input": "hit_now", "curve": "linear", "weight": 0 },
 				{
 					"input": "enemy_ahead",
 					"curve": "step",

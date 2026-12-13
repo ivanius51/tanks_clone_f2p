@@ -101,6 +101,13 @@ private:
 		float Threat{ 0.0f };
 		float Exposed{ 0.0f };
 		float ReloadLeft{ 0.0f };
+		// Shells that will hit (walls counted) and what can be done about the nearest one.
+		float ImpactSeconds{ 99.0f };
+		float ShellsIncoming{ 0.0f };
+		float CanEscape{ 0.0f };
+		float CanBlock{ 0.0f };
+		float CanKillFirst{ 0.0f };
+		model::Vec2f BlockFacing;
 		float SpeedFactor{ 1.0f };
 		float EnemySlowed{ 0.0f };
 		model::Vec2f NearestPosition;
@@ -162,6 +169,18 @@ private:
 	std::string LastTraceKey;
 	float LastTraceClock{ -10.0f };
 	Vehicle* Driven{ nullptr };
+	/** The best of the four facings for a shot at one enemy. */
+	struct Aim
+	{
+		float Now{ 0.0f };
+		float Turned{ 0.0f };
+		float Seconds{ 99.0f };
+		model::Vec2f Facing;
+	};
+	static Aim AimAt(const Vehicle& InPlayer, const Vehicle& InEnemy);
+	/** Turns to InFacing without driving and shoots; the shot is queued until the turn ends. */
+	void TurnAndShoot(Vehicle& InPlayer, const model::Vec2f& InFacing);
+	Aim TargetAim;
 	Situation Danger;
 	int LastHealth{ -1 };
 	int DamageTaken{ 0 };

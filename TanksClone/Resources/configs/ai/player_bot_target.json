@@ -4,6 +4,9 @@
 			"id": "target",
 			"bias": 0,
 			"considerations": [
+				{ "input": "hit_turn", "curve": "linear", "weight": 0 },
+				{ "input": "time_to_hit", "curve": "inverse", "min": 0, "max": 2, "weight": 0 },
+				{ "input": "target_crossing", "curve": "step", "weight": 0 },
 				{ "input": "base_enemy_tiles", "curve": "inverse", "min": 0, "max": 20, "weight": 4 },
 				{ "input": "distance_tiles", "curve": "inverse", "min": 0, "max": 30, "weight": 2 },
 				{ "input": "is_current", "curve": "step", "weight": 0.6 },

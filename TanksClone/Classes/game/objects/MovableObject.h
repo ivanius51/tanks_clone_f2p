@@ -29,6 +29,7 @@ public:
 
 	const model::Vec2f& GetDirection() const;
 	float GetSpeed() const;
+	float GetTurnTime() const;
 	void SetSpeed(float InSpeed);
 	bool IsRunning() const;
 	bool IsWheeled() const { return bWheeled; }
@@ -53,7 +54,6 @@ protected:
 
 private:
 	float GetFacing() const;
-	float GetTurnTime() const;
 	float GetCounterTurnTime() const;
 	void StartArc(float InAngle);
 	void UpdateArc(float InDelta);

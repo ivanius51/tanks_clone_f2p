@@ -19,6 +19,8 @@
 #include "game/objects/Vehicle.h"
 #include "game/objects/Wall.h"
 #include "model/base/Log.h"
+#include "model/base/ConfigNode.h"
+#include "model/ai/ShotSolver.h"
 #include "model/base/MathTypes.h"
 
 namespace game
@@ -245,6 +247,44 @@ void PlayerBot::UpdateSituation(const Vehicle& InPlayer, const float InDelta)
 		Now.Exposed = model::AiTactics::IsExposed(Position, Now.NearestPosition, Settings.GetAimTolerance()) ? 1.0f : 0.0f;
 	}
 	const float Radius{ InPlayer.GetCollisionRect().Size.X * 0.5f + TileSize * 0.25f };
+	const float Body{ InPlayer.GetCollisionRect().Size.X * 0.5f };
+	GameContext::Get<ObjectsFactory>().ForEachObject<Bullet>([&](Bullet& InBullet)
+		{
+		if (InBullet.IsDestroying() || InBullet.GetTeam() == InPlayer.GetTeam() || !InBullet.IsInWorld())
+		{
+			return;
+		}
+		const float Seconds{ model::ShotSolver::ImpactSeconds(Position, Body, InBullet.GetPosition(), InBullet.GetVelocity()) };
+		if (Seconds < 0.0f)
+		{
+			return;
+		}
+		const model::Vec2f Flight{ model::AiTactics::DodgeDirection(Position, InBullet.GetPosition(), InBullet.GetVelocity()) };
+		const model::Vec2f& Velocity{ InBullet.GetVelocity() };
+		const model::Vec2f Heading{ Velocity * (1.0f / Velocity.Length()) };
+		float Wall{ Position.DistanceTo(InBullet.GetPosition()) };
+		if (AiQueries::FindSolidFrom(InBullet.GetPosition(), Heading, Wall))
+		{
+			return;
+		}
+		Now.ShellsIncoming += 1.0f;
+		if (Seconds >= Now.ImpactSeconds)
+		{
+			return;
+		}
+		Now.ImpactSeconds = Seconds;
+		// Out of the lane: turn a quarter, then drive the rest of the body's width.
+		const float Sideways{ std::max(0.0f, Body - std::fabs((Position - InBullet.GetPosition()).Cross(Heading))) };
+		const float Speed{ InPlayer.GetSpeed() };
+		Now.CanEscape = Speed > 0.0f && InPlayer.GetTurnTime() * std::fabs(Flight.Dot(InPlayer.GetDirection()) > 0.5f ? 0.0f : 1.0f) + Sideways / Speed < Seconds ? 1.0f : 0.0f;
+		Now.BlockFacing = std::fabs(Heading.X) > std::fabs(Heading.Y) ? model::Vec2f(Heading.X > 0.0f ? -1.0f : 1.0f, 0.0f) : model::Vec2f(0.0f, Heading.Y > 0.0f ? -1.0f : 1.0f);
+		const float Facing{ Now.BlockFacing.Dot(InPlayer.GetDirection()) };
+		const float Turn{ Facing > 0.5f ? 0.0f : InPlayer.GetTurnTime() * (Facing < -0.5f ? 2.0f : 1.0f) };
+		Now.CanBlock = std::max(Turn, InPlayer.GetReloadRemaining()) < Seconds ? 1.0f : 0.0f; });
+	if (Nearest && Now.ImpactSeconds < 99.0f)
+	{
+		Now.CanKillFirst = AimAt(InPlayer, *Nearest).Seconds < Now.ImpactSeconds ? 1.0f : 0.0f;
+	}
 	bool bThreat{ false };
 	GameContext::Get<ObjectsFactory>().ForEachObject<Bullet>([&](Bullet& InBullet)
 		{
@@ -283,6 +323,15 @@ void PlayerBot::AddSituation(model::UtilityInputs& OutInputs) const
 	OutInputs.Set("threat", Danger.Threat);
 	OutInputs.Set("exposed", Danger.Exposed);
 	OutInputs.Set("reload_left", Danger.ReloadLeft);
+	OutInputs.Set("impact_seconds", Danger.ImpactSeconds);
+	OutInputs.Set("shells_incoming", Danger.ShellsIncoming);
+	OutInputs.Set("can_escape", Danger.CanEscape);
+	OutInputs.Set("can_block", Danger.CanBlock);
+	OutInputs.Set("can_kill_first", Danger.CanKillFirst);
+	OutInputs.Set("hit_now", TargetAim.Now);
+	OutInputs.Set("hit_turn", TargetAim.Turned);
+	OutInputs.Set("time_to_hit", TargetAim.Seconds);
+	OutInputs.Set("can_aim", TargetAim.Turned > 0.0f && Danger.ReloadLeft < 0.5f ? 1.0f : 0.0f);
 	OutInputs.Set("speed_factor", Danger.SpeedFactor);
 	OutInputs.Set("enemy_slowed", Danger.EnemySlowed);
 	const Wall* const Base{ AiQueries::FindBase() };
@@ -343,6 +392,10 @@ const Vehicle* PlayerBot::FindTarget(const Vehicle& InPlayer) const
 		Inputs.Set("health_share", InTank.GetMaxHealth() > 0 ? static_cast<float>(InTank.GetHealth()) / InTank.GetMaxHealth() : 1.0f);
 		Inputs.Set("in_line", Delta.Dot(Direction) > 0.0f && std::fabs(Delta.Cross(Direction)) < Settings.GetAimTolerance() ? 1.0f : 0.0f);
 		Inputs.Set("base_enemy_tiles", Base ? InTank.GetPosition().DistanceTo(Base->GetPosition()) / TileSize : 99.0f);
+		const Aim Shot{ AimAt(InPlayer, InTank) };
+		Inputs.Set("hit_turn", Shot.Turned);
+		Inputs.Set("time_to_hit", Shot.Seconds);
+		Inputs.Set("target_crossing", InTank.IsRunning() && std::fabs(InTank.GetDirection().Cross(Delta)) > std::fabs(InTank.GetDirection().Dot(Delta)) ? 1.0f : 0.0f);
 		const TArray<model::UtilityScore> Scores{ TargetTable.Score(Inputs) };
 		const float Value{ Scores.IsEmpty() ? 0.0f : Scores[0].Score };
 		const bool bBanned{ &InTank == BannedTarget && Clock < BannedUntil };
@@ -493,6 +546,7 @@ void PlayerBot::Think()
 
 	const Vehicle* Enemy{ FindTarget(*Player) };
 	Target = Enemy;
+	TargetAim = Enemy ? AimAt(*Player, *Enemy) : Aim{};
 	// A pickup worth the detour (low health and a repair, no shells and ammo) is driven to like an enemy: a wreck lying on it is shot away on the path.
 	const Pickup* const Goal = ChoosePickup(*Player, Enemy);
 	if (Goal != PickupGoal && Debug.bEnabled)
@@ -503,7 +557,18 @@ void PlayerBot::Think()
 	const ECommandType Move{ Goal	 ? ChooseMoveTowards(*Player, Goal->GetPosition() - Player->GetPosition())
 							 : Enemy ? ChooseMoveTowards(*Player, Enemy->GetPosition() - Player->GetPosition())
 									 : ChooseMoveWithoutEnemies(*Player) };
-	GiveMove(*Player, Move);
+	if (Enemy && MoveDecision == "aim" && TargetAim.Turned > 0.0f)
+	{
+		TurnAndShoot(*Player, TargetAim.Facing);
+	}
+	else if (MoveDecision == "block" && Danger.CanBlock > 0.0f)
+	{
+		TurnAndShoot(*Player, Danger.BlockFacing);
+	}
+	else
+	{
+		GiveMove(*Player, Move);
+	}
 	if (Debug.bEnabled)
 	{
 		const model::Vec2f EnemyPosition{ Enemy ? Enemy->GetPosition() : model::Vec2f() };
@@ -883,6 +948,67 @@ void PlayerBot::Halt()
 		GiveMove(*Player, ECommandType::Stop);
 	}
 	ThinkTimer = 0.0f;
+}
+
+PlayerBot::Aim PlayerBot::AimAt(const Vehicle& InPlayer, const Vehicle& InEnemy)
+{
+	Aim Best;
+	if (InPlayer.GetActiveWeapon().BulletConfig.IsEmpty())
+	{
+		return Best;
+	}
+	const model::IConfigNode& Bullet{ GameContext::Get<ConfigReader>().GetConfig(InPlayer.GetActiveWeapon().BulletConfig) };
+	model::ShotQuery Query;
+	Query.Shooter = InPlayer.GetPosition();
+	Query.Target = InEnemy.GetPosition();
+	Query.TargetVelocity = InEnemy.IsRunning() ? InEnemy.GetDirection() * InEnemy.GetSpeed() : model::Vec2f();
+	Query.ReloadSeconds = InPlayer.GetReloadRemaining();
+	// The muzzle of Vehicle::SpawnVolley.
+	Query.Muzzle = TileSize * 0.6f;
+	Query.ShellSpeed = Bullet.GetValueOr("speed", 0.0f) * InPlayer.GetBulletSpeedScale();
+	Query.HalfWidth = InEnemy.GetCollisionRect().Size.X * 0.5f;
+	for (const model::Vec2f& Facing : { model::Vec2f(0.0f, 1.0f), model::Vec2f(1.0f, 0.0f), model::Vec2f(0.0f, -1.0f), model::Vec2f(-1.0f, 0.0f) })
+	{
+		const float Alignment{ Facing.Dot(InPlayer.GetDirection()) };
+		Query.Direction = Facing;
+		Query.TurnSeconds = Alignment > 0.5f ? 0.0f : InPlayer.GetTurnTime() * (Alignment < -0.5f ? 2.0f : 1.0f);
+		const model::ShotSolution Shot{ model::ShotSolver::Solve(Query) };
+		if (!Shot.bHits)
+		{
+			continue;
+		}
+		float Wall{ std::fabs((Query.Target - Query.Shooter).Dot(Facing)) - Query.HalfWidth };
+		if (AiQueries::FindSolidFrom(Query.Shooter, Facing, Wall))
+		{
+			continue;
+		}
+		const float Chance{ 1.0f - 0.5f * Shot.Miss / Query.HalfWidth };
+		if (Alignment > 0.5f)
+		{
+			Best.Now = Chance;
+		}
+		if (Chance > Best.Turned)
+		{
+			Best.Turned = Chance;
+			Best.Seconds = Shot.Seconds;
+			Best.Facing = Facing;
+		}
+	}
+	return Best;
+}
+
+void PlayerBot::TurnAndShoot(Vehicle& InPlayer, const model::Vec2f& InFacing)
+{
+	if (InFacing.Dot(InPlayer.GetDirection()) < 0.5f)
+	{
+		// A move starts the turn, the stop after it keeps the tank from driving off.
+		GiveMove(InPlayer, AiQueries::MoveAlongMajorAxis(InFacing));
+	}
+	GiveMove(InPlayer, ECommandType::Stop);
+	if (InPlayer.Control(ECommandType::Shoot))
+	{
+		++ShotsFired;
+	}
 }
 
 void PlayerBot::GiveMove(Vehicle& InPlayer, const ECommandType InMove)
