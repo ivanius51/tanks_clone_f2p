@@ -19,7 +19,7 @@ Read at session start. Keep short: one fact per line, update/delete stale items.
 - Showcase: `--showcase <dir> --part=editor --background` or `--part=matrix` (~114s). Offscreen at any size, no window: matrix is built in (720p..2160p, 4:3/16:9/21:9); `--part=weather|floors|walls|bricks --size=2560x1440` (or 7680x4320) renders one shot per tileset through `SetVirtualFrame` + `CocosFrameCapture` (tests/Showcase.cpp). New parts: pass `GShow.SizeWidth/SizeHeight` in the Shot and call `SetVirtualFrame` in its Show.
 
 ## Core Invariants
-- Progression is per `PlayerProfile` (`GetOwner()`, `GetForSeat(n)`), machine settings are `DeviceSettings` (`GetSettings()`); coins are the owner's.
+- Progression is per `PlayerProfile` (`GetOwner()`, `GetForSeat(n)`), machine settings are `DeviceSettings` (`GetSettings()`); each profile has its own coins (guests keep what they earn).
 - Engine physics (`box2d`/`bullet`) disabled.
 - Model is pure C++ (`TArray`, `TMap`, `THandle`, `TUniquePtr`, `FPersistentString` ids).
 - Configs: read via `model::IConfigNode` and registry ids (`cfg.*`, `core/ResourceIds.h`); never use `"configs/"` string literals.
