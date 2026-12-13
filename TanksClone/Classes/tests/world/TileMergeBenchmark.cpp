@@ -56,7 +56,7 @@ namespace tests
 	{
 		const model::TileMergeSettings Settings;
 		const model::TileMergeField Field{ MakeWalls() };
-		std::string Report = "Wall merge benchmark (ms per call, average of " + std::to_string(Repeats) + "; chunk " + std::to_string(ChunkCells) + "x" + std::to_string(ChunkCells) + " field cells, subdivision " + std::to_string(Subdivision) + ")\n";
+		std::string Report{ "Wall merge benchmark (ms per call, average of " + std::to_string(Repeats) + "; chunk " + std::to_string(ChunkCells) + "x" + std::to_string(ChunkCells) + " field cells, subdivision " + std::to_string(Subdivision) + ")\n" };
 		Report += "  cell_pixels | baker      | chunk color | chunk shadow | region color | region shadow | speed-up | max pixel diff\n";
 		for (const int CellPixels : PixelSizes)
 		{

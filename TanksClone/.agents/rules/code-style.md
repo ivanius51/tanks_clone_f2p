@@ -16,7 +16,7 @@ Read when: writing or reviewing C++. Layout, spacing, brace placement and indent
 - File = main class name (`GameObject.h`, `GameObjectState.h`, `GameObjectView.h`). JSON keys `snake_case`.
 
 ## Flow
-- Brace initialization `{}` where it makes narrowing an error.
+- Initialize declarations with braces, `int X{ 1 };`, not `=` (checked by `tools/check_brace_init.py`; a value with a lambda body may keep `=`).
 - Keep logic flat: guard clauses with early `return`/`continue`, no `else` after them; extract a small named function when a block goes deep.
 
 ## Namespaces and includes

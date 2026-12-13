@@ -839,9 +839,9 @@ namespace tests
 
 				if (InCase.CrowdSeconds > 0.0f)
 				{
-					const std::string Line = cocos2d::StringUtils::format("%.0f s, %d enemies appeared, %d destroyed; longest overlap of two tanks: %.2f s",
+					const std::string Line{ cocos2d::StringUtils::format("%.0f s, %d enemies appeared, %d destroyed; longest overlap of two tanks: %.2f s",
 						InScene->GetElapsed(), InScene->GetSpawner() ? InScene->GetSpawner()->GetSpawned() : 0,
-						InScene->GetSession().Kills, GState.WorstOverlap);
+						InScene->GetSession().Kills, GState.WorstOverlap) };
 					Result.Notes.PushBack(Line);
 					if (GState.CrowdFrames > 0)
 					{
@@ -858,10 +858,10 @@ namespace tests
 						const float Seconds{ std::max(InScene->GetElapsed(), 0.001f) };
 						const std::uint64_t Allocs{ End.Allocations - GState.CrowdAllocStart.Allocations };
 						const std::uint64_t Bytes{ End.AllocatedBytes - GState.CrowdAllocStart.AllocatedBytes };
-						const std::string MemoryLine = cocos2d::StringUtils::format("heap: %llu allocations (%.0f per s), %.1f MB allocated, peak live %.1f MB; peak stack %.0f KB",
+						const std::string MemoryLine{ cocos2d::StringUtils::format("heap: %llu allocations (%.0f per s), %.1f MB allocated, peak live %.1f MB; peak stack %.0f KB",
 							static_cast<unsigned long long>(Allocs), static_cast<double>(Allocs) / Seconds,
 							static_cast<double>(Bytes) / 1048576.0, static_cast<double>(End.PeakLiveBytes) / 1048576.0,
-							static_cast<double>(AllocationCounter::GetPeakStackBytes()) / 1024.0);
+							static_cast<double>(AllocationCounter::GetPeakStackBytes()) / 1024.0) };
 						Result.Notes.PushBack(MemoryLine);
 					}
 					if (GState.WorstOverlap > MaxOverlapSeconds)

@@ -10,6 +10,8 @@ import shutil
 import subprocess
 import sys
 
+import check_brace_init
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ENGINE = os.path.join(ROOT, "cocos2d")
 INCLUDES = [
@@ -104,7 +106,7 @@ def main():
             if code != 0 and not own:
                 print("FAILED " + os.path.relpath(path, ROOT) + "\n" + output[:2000])
             problems += len(own) + (1 if code != 0 and not own else 0)
-    for line in find_config_path_literals():
+    for line in find_config_path_literals() + check_brace_init.find(args.targets):
         print(line)
         problems += 1
     print("clang_check: %d files, %d problems" % (len(files), problems))
