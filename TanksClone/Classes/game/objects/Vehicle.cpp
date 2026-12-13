@@ -14,6 +14,7 @@
 #include "game/control/GameCommand.h"
 #include "model/combat/LobFlight.h"
 #include "model/combat/ShotSide.h"
+#include "model/physics/Collision.h"
 #include "model/tilemerge/TileMergeSettings.h"
 #include "model/base/SimulationClock.h"
 #include "services/AudioManager.h"
@@ -49,6 +50,7 @@ void Vehicle::Configure(const model::JsonValue::Object& InData)
 {
 	MovableObject::Configure(InData);
 	SetColorSlot(DataConverter::GetInt(InData, "color_slot", ColorSlot));
+	PushSpeedShare = std::clamp(DataConverter::GetFloat(InData, "push_speed_share", PushSpeedShare), 0.0f, 1.0f);
 }
 Vehicle::~Vehicle() = default;
 
@@ -977,6 +979,40 @@ void Vehicle::OnSideHit(const int InHealthLost)
 bool Vehicle::IsImmobilized() const
 {
 	return Buffs.Has("side_hit_stop");
+}
+
+bool Vehicle::IsPushable() const
+{
+	return Buffs.Has("side_hit_slow") || IsImmobilized();
+}
+
+bool Vehicle::PushAhead(const float InStep)
+{
+	const model::Vec2f Next{ GetPosition() + GetDirection() * InStep };
+	const model::RectF Box{ GetCollisionRectAt(Next) };
+	const float Radius{ std::min(Box.Size.X, Box.Size.Y) * 0.5f };
+	const FVehicleHandle Target{ GameContext::Get<ObjectsFactory>().FindObjectIf<Vehicle>([this, &Next, Radius](Vehicle& InTank)
+		{
+			return &InTank != this && !InTank.IsDestroying() && !InTank.IsPassable() && InTank.IsInWorld() && InTank.IsPushable() && InTank.BlocksCircle(Next, Radius)
+				   && model::collision::IsSideRam(GetDirection(), InTank.GetDirection(), InTank.GetPosition() - GetPosition()); }) };
+	if (!Target)
+	{
+		return false;
+	}
+	const model::Vec2f Shove{ GetDirection() * (InStep * PushSpeedShare) };
+	const model::Vec2f TargetStart{ Target->GetPosition() };
+	if (!Target->CanMoveTo(TargetStart + Shove))
+	{
+		return false;
+	}
+	Target->SetPosition(TargetStart + Shove);
+	if (!CanMoveTo(GetPosition() + Shove))
+	{
+		Target->SetPosition(TargetStart);
+		return false;
+	}
+	SetPosition(GetPosition() + Shove);
+	return true;
 }
 
 void Vehicle::SetFrozen(const bool bInFrozen)

@@ -60,6 +60,13 @@ namespace tests
 		InContext.Expect(!model::collision::FindCornerSlide({ 9.5f, 0.0f }, { 1.0f, 0.0f }, 1.0f, 2.0f, 1.0f, CanMove, Out), "the gap is farther than the assist");
 		InContext.Expect(!model::collision::FindCornerSlide({ 9.5f, 2.0f }, { 1.0f, 0.0f }, 1.0f, 0.0f, 1.0f, CanMove, Out), "no assist, no slide"); });
 
+		InSuite.Add("Collision: a side ram is a tank ahead that faces across the way", [](TestContext& InContext)
+			{
+		InContext.Expect(model::collision::IsSideRam({ 1.0f, 0.0f }, { 0.0f, 1.0f }, { 40.0f, 10.0f }), "into the side");
+		InContext.Expect(!model::collision::IsSideRam({ 1.0f, 0.0f }, { -1.0f, 0.0f }, { 40.0f, 0.0f }), "head on");
+		InContext.Expect(!model::collision::IsSideRam({ 1.0f, 0.0f }, { 1.0f, 0.0f }, { 40.0f, 0.0f }), "from behind");
+		InContext.Expect(!model::collision::IsSideRam({ 1.0f, 0.0f }, { 0.0f, 1.0f }, { -40.0f, 0.0f }), "it is behind the mover"); });
+
 		InSuite.Add("Collision: overlap area and bounds", [](TestContext& InContext)
 			{
 		const model::RectF First(0.0f, 0.0f, 10.0f, 10.0f);

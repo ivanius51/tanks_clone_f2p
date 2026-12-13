@@ -69,6 +69,8 @@ public:
 	void SetFrozen(bool bInFrozen);
 	bool IsFrozen() const { return bFrozen; }
 	bool IsImmobilized() const;
+	/** Slowed or stopped by side hits: another tank ramming its side shoves it. */
+	bool IsPushable() const;
 	void SetBulletClash(bool bInClash);
 	void SetFriendlyFire(bool bInFriendlyFire);
 	void SetAiSuspended(bool bInSuspended);
@@ -149,6 +151,7 @@ protected:
 	bool IsBlockedByGround(const model::Vec2f& InPosition) const override;
 	bool UsesRoundBody() const override { return true; }
 	void OnBlocked() override;
+	bool PushAhead(float InStep) override;
 	void OnTurnFinished() override;
 	bool SpawnVolley(const WeaponDef& InWeapon);
 	float FindFoeAhead() const;
@@ -194,6 +197,7 @@ private:
 	TUniquePtr<TankAi> Ai;
 	TUniquePtr<PlayerBot> BotBrain;
 	bool bOnMarklessGround{ false };
+	float PushSpeedShare{ 0.5f };
 	int ColorSlot{ 0 };
 	model::TankSlotColors Colors;
 	float ConcealSightTiles{ 0.0f };

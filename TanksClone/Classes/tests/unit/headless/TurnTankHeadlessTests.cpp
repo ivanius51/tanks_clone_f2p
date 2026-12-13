@@ -647,6 +647,32 @@ void ApplyAttachment(const model::Attachment&, model::AttachmentSet::EChange) ov
 						InContext.Expect(Bearer->GetHealth() == StartHealth - 3, "a shot at the back hurts twice as much"); });
 
 
+	InSuite.Add("Push: a tank slowed by side hits is shoved by one ramming its side, a healthy one is not", [](TestContext& InContext)
+		{
+		HeadlessWorld World;
+						Vehicle* Target{ World.CreateTankAt(InContext, HeadlessWorld::PlayerTankPath(), model::Vec2f(TileSize * 4.5f, TileSize * 5.5f)) };
+						Vehicle* Pusher{ World.CreateTankAt(InContext, HeadlessWorld::PlayerTankPath(), model::Vec2f(TileSize * 4.5f, TileSize * 3.5f)) };
+						const BuffDef* const Slow{ GameContext::Get<BuffCatalog>().Find("side_hit_slow") };
+						InContext.Expect(Slow != nullptr, "the debuff is configured");
+						if (!Target || !Pusher || !Slow)
+						{
+							return;
+						}
+						// Turn the target across first; where it drives meanwhile does not matter, both are placed afterwards.
+						Target->OnCommandReceived(GameCommand(ECommandType::MoveRight));
+						HeadlessWorld::Advance(1.0f);
+						Target->OnCommandReceived(GameCommand(ECommandType::Stop));
+						Target->SetPosition(model::Vec2f(TileSize * 4.5f, TileSize * 5.5f));
+						Pusher->SetPosition(model::Vec2f(TileSize * 4.5f, TileSize * 3.5f));
+						const model::Vec2f Start{ Target->GetPosition() };
+						Pusher->OnCommandReceived(GameCommand(ECommandType::MoveForward));
+						HeadlessWorld::Advance(1.0f);
+						InContext.Expect(Target->GetPosition().DistanceTo(Start) < 0.01f, "a healthy tank is not moved");
+						Pusher->SetPosition(model::Vec2f(TileSize * 4.5f, TileSize * 4.5f));
+						Target->GetBuffs().Add(*Slow);
+						HeadlessWorld::Advance(0.5f);
+						InContext.Expect(Target->GetPosition().Y > Start.Y + 1.0f, "the slowed one is shoved along"); });
+
 	InSuite.Add("Ram: charges a tank in line ahead, hurts it on contact and stands stunned", [](TestContext& InContext)
 		{
 		HeadlessWorld World;

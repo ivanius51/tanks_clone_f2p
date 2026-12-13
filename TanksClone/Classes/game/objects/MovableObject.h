@@ -43,6 +43,8 @@ protected:
 	virtual void OnMoveStart();
 	virtual void OnMoveEnd();
 	virtual void OnBlocked();
+	/** Shoves what stands in the way of this step; true when both moved. */
+	virtual bool PushAhead([[maybe_unused]] float InStep) { return false; }
 	virtual void OnTurnFinished();
 	void UpdateDirection(float InAngle);
 	void Update(float InDelta) override;

@@ -192,12 +192,15 @@ void MovableObject::SeparateFromOthers(const float InDelta)
 	}
 
 	const auto Self{ GetCollisionRect() };
+	// Round bodies must separate by the same circle they move by, else a glide past one shoves it.
+	const float Radius{ std::min(Self.Size.X, Self.Size.Y) * 0.5f };
 	const MovableObject* Other{ nullptr };
-	GameContext::Get<ObjectsFactory>().ForEachObject(GetType(), [this, &Self, &Other](const FGameObjectHandle& InObject)
+	GameContext::Get<ObjectsFactory>().ForEachObject(GetType(), [this, &Self, Radius, &Other](const FGameObjectHandle& InObject)
 		{
 		const MovableObject* Movable{ ObjectCast<MovableObject>(InObject.Get()) };
 		if (!Other && Movable && Movable != this && !Movable->IsDestroying() && !Movable->IsPassable()
-			&& Movable->IsInWorld() && model::collision::OverlapArea(Self, Movable->GetCollisionRect()) > 0.0f)
+			&& Movable->IsInWorld() && model::collision::OverlapArea(Self, Movable->GetCollisionRect()) > 0.0f
+			&& (!UsesRoundBody() || Movable->BlocksCircle(GetPosition(), Radius)))
 		{
 			Other = Movable;
 		} });
@@ -259,7 +262,7 @@ void MovableObject::Update(const float InDelta)
 		{
 			SetPosition(CurrentNext);
 		}
-		else if (!SlideAroundCorner(CurrentStep))
+		else if (!PushAhead(CurrentStep) && !SlideAroundCorner(CurrentStep))
 		{
 			bBlocked = true;
 		}

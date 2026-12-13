@@ -54,6 +54,15 @@ bool IsInside(const RectF& InBounds, const RectF& InRect)
 		   && InRect.GetMinY() >= InBounds.GetMinY() && InRect.GetMaxY() <= InBounds.GetMaxY();
 }
 
+bool IsSideRam(const Vec2f& InDirection, const Vec2f& InTargetFacing, const Vec2f& InToTarget)
+{
+	// Facing within 45 degrees of the mover's line counts as front or rear.
+	constexpr float MaxAlongShare{ 0.7071f };
+	const float Ahead{ InDirection.X * InToTarget.X + InDirection.Y * InToTarget.Y };
+	const float Along{ InDirection.X * InTargetFacing.X + InDirection.Y * InTargetFacing.Y };
+	return Ahead > 0.0f && std::fabs(Along) < MaxAlongShare;
+}
+
 bool SweepBox(const RectF& InBox, const Vec2f& InFrom, const Vec2f& InTo, const Vec2f& InHalf, float& OutFraction)
 {
 	const std::array<float, 2> Delta{ InTo.X - InFrom.X, InTo.Y - InFrom.Y };
