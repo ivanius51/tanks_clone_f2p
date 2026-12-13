@@ -31,11 +31,16 @@ public:
 	static Wall* FindBase();
 	// The first solid wall on the line of fire within InRange (stone included), and how far it is.
 	static Wall* FindSolidAhead(const Vehicle& InOwner, float InRange, float& OutDistance);
+	static Wall* FindSolidFrom(const model::Vec2f& InFrom, const model::Vec2f& InDirection, float& OutDistance);
+	/** Sideways offset (units, left of the step) at which the next shot cuts a breakable wall of the step, 0 when the centre line is the one. */
+	static float ClearingLane(const Vehicle& InOwner, const model::Vec2f& InStep);
 	// Whether a shot ahead is stopped by a wall the active weapon cannot break before it covers InDistance.
 	static bool IsShieldedAhead(const Vehicle& InOwner, float InDistance);
 	// Whether a tank of the owner's team stands in the line of fire within InRange, no further than the first solid wall; InTolerance is the sideways reach.
 	static bool IsAllyAhead(const Vehicle& InOwner, float InRange, float InTolerance);
 	static GameObjectState* FindBreakableAhead(const Vehicle& InOwner, float InRange);
+	// The path grid cell a point is in, counted from the owner's playfield corner.
+	static model::GridCell CellAt(const Vehicle& InOwner, const model::Vec2f& InPoint);
 	// What the path finder sees: every cell with solid wall (or wreck) inside it, from the walls' real cells, not their centres.
 	static model::GridPath BuildPathGrid(const Vehicle& InOwner);
 	static TArray<model::GridCell> FindPath(const Vehicle& InOwner, const model::Vec2f& InTarget, int InBreakCost);

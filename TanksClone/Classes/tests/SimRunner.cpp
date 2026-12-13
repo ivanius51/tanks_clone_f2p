@@ -379,9 +379,17 @@ int RunSimulationNoWindow()
 	const bool bDebug{ std::strstr(GetCommandLineA(), "--sim-debug") != nullptr };
 	const std::string SeedText{ ArgumentValue("--sim-seed") };
 	const std::uint64_t SeedBase{ SeedText.empty() ? 1000 : static_cast<std::uint64_t>(std::atoll(SeedText.c_str())) };
-	const int Count{ LevelLoader::GetBuiltinCount() };
-	const int First{ Which.empty() ? 0 : std::max(0, std::atoi(Which.c_str()) - 1) };
-	const int Last{ Which.empty() ? Count : std::min(Count, First + 1) };
+	const std::string FileText{ ArgumentValue("--sim-file") };
+	// A scenario file outside the campaign: --sim-file=Resources/configs/levels/test/x.json (a path from the game folder).
+	const std::string FileId{ "sim_file_level" };
+	if (!FileText.empty() && !GameContext::Get<ConfigReader>().LoadConfigFile(FileText, FileId))
+	{
+		Say("cannot read " + FileText);
+		return 1;
+	}
+	const int Count{ FileText.empty() ? LevelLoader::GetBuiltinCount() : 1 };
+	const int First{ Which.empty() || !FileText.empty() ? 0 : std::max(0, std::atoi(Which.c_str()) - 1) };
+	const int Last{ Which.empty() || !FileText.empty() ? Count : std::min(Count, First + 1) };
 
 	if (bGdi)
 	{
@@ -392,7 +400,7 @@ int RunSimulationNoWindow()
 	for (int Index = First; Index < Last; ++Index)
 	{
 		LevelData Level;
-		if (!LevelLoader::Load(LevelLoader::BuiltinId(Index), Level))
+		if (!LevelLoader::Load(FileText.empty() ? LevelLoader::BuiltinId(Index) : FileId, Level))
 		{
 			Say("level " + std::to_string(Index + 1) + ": does not load");
 			++Failed;

@@ -146,6 +146,9 @@ private:
 	float AnchorSince{ 0.0f };
 	const Vehicle* BannedTarget{ nullptr };
 	float BannedUntil{ 0.0f };
+	// A bonus the bot got stuck on is left alone for a while, like a banned enemy.
+	const Pickup* BannedPickup{ nullptr };
+	float BannedPickupUntil{ 0.0f };
 	TArray<model::GridCell> Followed;
 	float FollowedSince{ 0.0f };
 	const Vehicle* Target{ nullptr };
