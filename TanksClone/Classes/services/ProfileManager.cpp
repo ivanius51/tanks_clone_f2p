@@ -263,6 +263,18 @@ const PlayerProfile& ProfileManager::CycleSeatProfile(const std::size_t InSeat)
 	return GetForSeat(InSeat);
 }
 
+void ProfileManager::RecordScore(const std::string_view InProfileId, const std::string_view InDifficulty, const int InScore)
+{
+	PlayerProfile* const Found{ Find(InProfileId) };
+	if (!Found)
+	{
+		return;
+	}
+	Found->BestScore = std::max(Found->BestScore, InScore);
+	int32& ModeBest{ Found->BestScores[InDifficulty] };
+	ModeBest = std::max(ModeBest, InScore);
+}
+
 void ProfileManager::RecordDeath(const std::string_view InProfileId)
 {
 	PlayerProfile* const Found = Find(InProfileId);

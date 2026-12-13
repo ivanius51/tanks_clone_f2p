@@ -1,5 +1,6 @@
 #include "scenes/GameScene.h"
 
+#include <iterator>
 #include <algorithm>
 #include <cmath>
 #include <filesystem>
@@ -1209,6 +1210,7 @@ void GameScene::ShowResult(const bool bInWon)
 	Result.CampaignId = Campaign.Id;
 	Result.CampaignPosition = Campaign.Position;
 	Result.LoseReasonKey = Outcome.GetLoseReason();
+	std::copy(std::begin(SeatProfiles), std::end(SeatProfiles), std::begin(Result.SeatProfiles));
 	Result.Restart = [this]()
 	{ Restart(); };
 	Result.Leave = [this]()

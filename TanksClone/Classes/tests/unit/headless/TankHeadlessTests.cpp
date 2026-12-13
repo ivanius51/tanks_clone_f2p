@@ -334,6 +334,24 @@ void AddTankHeadlessTests(TestSuite& InSuite)
 			Again.Load();
 			InContext.Expect(Again.GetOwner().DamageSteps == Floor && Again.GetOwner().Coins == 0, "the player's own data is what was written"); });
 
+	InSuite.Add("Profiles: every player of a level keeps the team score as their best", [](TestContext& InContext)
+		{
+			FakeStorage Storage;
+			ProfileManager Manager(&Storage);
+			Manager.Load();
+			const FPersistentString Guest{ Manager.EnsureSeatProfile(1).Id };
+			Manager.RecordScore(Manager.GetOwner().Id.View(), "normal", 500);
+			Manager.RecordScore(Guest.View(), "normal", 300);
+			Manager.RecordScore(Guest.View(), "normal", 100);
+			Manager.RecordScore("", "normal", 900);
+			Manager.Save();
+
+			ProfileManager Again(&Storage);
+			Again.Load();
+			const PlayerProfile* const Read{ Again.Find(Guest.View()) };
+			InContext.ExpectEqual(Again.GetOwner().BestScore, 500, "the owner's best");
+			InContext.Expect(Read && Read->BestScore == 300 && Read->BestScores.Find(FPersistentString("normal")) && *Read->BestScores.Find(FPersistentString("normal")) == 300, "the guest's best is kept, a lower score does not replace it"); });
+
 	InSuite.Add("Death penalty: the owner pays for a guest's repair", [](TestContext& InContext)
 		{
 			ProfileManager& Profiles{ GameContext::Get<ProfileManager>() };

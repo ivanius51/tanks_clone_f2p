@@ -5,7 +5,9 @@
 #include "cocos2d.h"
 
 #include "model/combat/DeathPenalty.h"
+#include "model/player/PlayerSlots.h"
 #include "templates/TFunction.h"
+#include "templates/TStoredString.h"
 
 namespace game::model
 {
@@ -30,6 +32,8 @@ struct LevelResultContext
 	std::string CampaignId;
 	int CampaignPosition{ 0 };
 	std::string LoseReasonKey;
+	/** The profile that played each seat; empty for a seat that got no tank. */
+	FPersistentString SeatProfiles[model::MaxPlayerSlots];
 	ResultAction Restart;
 	ResultAction Leave;
 	/** Empty when there is no recording to watch. */

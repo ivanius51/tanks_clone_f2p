@@ -85,9 +85,11 @@ void ShowLevelResult(const LevelResultContext& InContext, const bool bInWon)
 			CurrentProfile.LevelsCompleted = std::max(CurrentProfile.LevelsCompleted, LevelIndex + 1);
 		}
 		CurrentProfile.Coins += Session.Coins;
-		CurrentProfile.BestScore = std::max(CurrentProfile.BestScore, Session.Score);
-		int& ModeBest{ CurrentProfile.BestScores[CurrentDifficulty().Id] };
-		ModeBest = std::max(ModeBest, Session.Score);
+		// the score is the team's: everybody who played takes it as their own
+		for (const FPersistentString& SeatProfile : InContext.SeatProfiles)
+		{
+			GameContext::Get<ProfileManager>().RecordScore(SeatProfile.View(), CurrentDifficulty().Id, Session.Score);
+		}
 		AchievementManager& Achievements{ GameContext::Get<AchievementManager>() };
 		for (const auto& Count : { std::make_pair(counters::Kills, Session.Kills), std::make_pair(counters::LevelsWon, bInWon ? 1 : 0),
 				 std::make_pair(counters::PerfectLevels, bInWon && !InContext.bPlayerHurt ? 1 : 0), std::make_pair(counters::CoinsEarned, Session.Coins) })

@@ -116,6 +116,8 @@ public:
 	const PlayerProfile& GetProfileAt(std::size_t InIndex) const { return Profiles[InIndex]; }
 	/** One more damage step for the profile, up to the penalty's floor. */
 	void RecordDeath(std::string_view InProfileId);
+	/** Keeps the score as the profile's best, overall and on the difficulty, if it beats it. Does not save. */
+	void RecordScore(std::string_view InProfileId, std::string_view InDifficulty, int InScore);
 	/**
 	 * The next profile for a guest seat: through the guests nobody else sits with, then a new one (none is made while the
 	 * current one is still unused). The new choice is saved.
