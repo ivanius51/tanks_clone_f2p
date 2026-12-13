@@ -126,6 +126,21 @@ public:
 	 * current one is still unused). The new choice is saved.
 	 */
 	const PlayerProfile& CycleSeatProfile(std::size_t InSeat);
+	/** The next (1) or previous (-1) guest profile nobody else sits with. Saves; false when there is no other. */
+	bool StepSeatProfile(std::size_t InSeat, int InDirection);
+	/** False while the seat's guest is untouched, so blank profiles do not pile up. */
+	bool CanCreateSeatProfile(std::size_t InSeat) const;
+	bool CreateSeatProfile(std::size_t InSeat);
+	/** Keeps the name as CleanName gives it and saves; false for an unknown profile or an empty result. */
+	bool Rename(std::string_view InProfileId, std::string_view InName);
+	/**
+	 * A name as profiles keep it: trimmed, at most MaxNameLength characters, without control characters, braces
+	 * (captions read "{icon:...}"), Cyrillic, characters outside the basic plane or broken UTF-8.
+	 */
+	static std::string CleanName(std::string_view InName);
+	static constexpr std::size_t MaxNameLength{ 16 };
+	/** Saves; false for an unknown profile. */
+	bool SetColors(std::string_view InProfileId, const model::TankSlotColors& InColors);
 	/** What the seat's profile gives its tank. */
 	model::SeatLoadout MakeLoadout(std::size_t InSeat) const;
 

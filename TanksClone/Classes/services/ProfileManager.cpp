@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cstdint>
 #include <iomanip>
 #include <random>
 #include <sstream>
@@ -69,6 +70,28 @@ namespace
 		const model::TankColorSettings Colors{ model::TankColorSettings::FromNode(*Palette) };
 		const model::TankSlotColors& Slot{ Colors.GetSlot(static_cast<int>(InPaletteIndex)) };
 		OutProfile.Colors = Slot;
+	}
+
+	constexpr std::string_view GeneratedNamePrefix{ "Player " };
+
+	bool IsSameColors(const model::TankSlotColors& InA, const model::TankSlotColors& InB)
+	{
+		const auto IsSame = [](const bool bInA, const model::Color& InFirst, const bool bInB, const model::Color& InSecond)
+		{
+			return bInA == bInB && (!bInA || (InFirst.R == InSecond.R && InFirst.G == InSecond.G && InFirst.B == InSecond.B));
+		};
+		return IsSame(InA.bHull, InA.Hull, InB.bHull, InB.Hull) && IsSame(InA.bTurret, InA.Turret, InB.bTurret, InB.Turret);
+	}
+
+	/** Nothing was earned, bought, typed or painted for it. InIndex is its place in the list, which gave it its colours. */
+	bool IsUntouched(const PlayerProfile& InProfile, const std::size_t InIndex)
+	{
+		PlayerProfile Fresh;
+		LoadColors(Fresh, InIndex - 1);
+		const std::string_view Name{ InProfile.Name };
+		const bool bGeneratedName{ Name.starts_with(GeneratedNamePrefix) && Name.size() > GeneratedNamePrefix.size()
+								   && Name.find_first_not_of("0123456789", GeneratedNamePrefix.size()) == std::string_view::npos };
+		return bGeneratedName && IsSameColors(InProfile.Colors, Fresh.Colors) && InProfile.Upgrades.IsEmpty() && InProfile.DamageSteps == 0 && InProfile.BestScore == 0 && InProfile.Coins == 0;
 	}
 
 	std::string MakeProfilesJson(const TArray<PlayerProfile>& InProfiles, const FPersistentString* InSeats)
@@ -246,7 +269,7 @@ const PlayerProfile& ProfileManager::CycleSeatProfile(const std::size_t InSeat)
 		}
 	}
 	const PlayerProfile& Last{ GetForSeat(InSeat) };
-	if (InSeat > 0 && (!Last.Upgrades.IsEmpty() || Last.DamageSteps > 0 || Last.BestScore > 0 || Last.Coins > 0))
+	if (CanCreateSeatProfile(InSeat))
 	{
 		const FPersistentString Made{ Create().Id };
 		AssignSeat(InSeat, Made.View());
@@ -261,6 +284,135 @@ const PlayerProfile& ProfileManager::CycleSeatProfile(const std::size_t InSeat)
 		}
 	}
 	return GetForSeat(InSeat);
+}
+
+bool ProfileManager::StepSeatProfile(const std::size_t InSeat, const int InDirection)
+{
+	if (InSeat == 0 || InSeat >= MaxProfileSeats || InDirection == 0)
+	{
+		return false;
+	}
+	const FPersistentString Current{ EnsureSeatProfile(InSeat).Id };
+	std::size_t At{ 0 };
+	while (At < Profiles.Size() && Profiles[At].Id != Current)
+	{
+		++At;
+	}
+	const std::size_t Count{ Profiles.Size() };
+	const std::size_t Step{ InDirection > 0 ? 1 : Count - 1 };
+	for (std::size_t Index = (At + Step) % Count; Index != At; Index = (Index + Step) % Count)
+	{
+		// Profile 0 is the owner's.
+		if (Index != 0 && AssignSeat(InSeat, Profiles[Index].Id.View()))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+bool ProfileManager::CanCreateSeatProfile(const std::size_t InSeat) const
+{
+	if (InSeat == 0 || InSeat >= MaxProfileSeats)
+	{
+		return false;
+	}
+	// A free guest nobody touched is there to be used first.
+	for (std::size_t Index = 1; Index < Profiles.Size(); ++Index)
+	{
+		bool bHeldElsewhere{ false };
+		for (std::size_t Seat = 1; Seat < MaxProfileSeats; ++Seat)
+		{
+			bHeldElsewhere = bHeldElsewhere || (Seat != InSeat && SeatProfileIds[Seat] == Profiles[Index].Id);
+		}
+		if (!bHeldElsewhere && IsUntouched(Profiles[Index], Index))
+		{
+			return false;
+		}
+	}
+	return true;
+}
+
+bool ProfileManager::CreateSeatProfile(const std::size_t InSeat)
+{
+	if (!CanCreateSeatProfile(InSeat))
+	{
+		return false;
+	}
+	const FPersistentString Made{ Create().Id };
+	return AssignSeat(InSeat, Made.View());
+}
+
+std::string ProfileManager::CleanName(const std::string_view InName)
+{
+	std::string Result;
+	std::size_t Characters{ 0 };
+	for (std::size_t At = 0; At < InName.size() && Characters < MaxNameLength;)
+	{
+		const auto Lead{ static_cast<unsigned char>(InName[At]) };
+		const std::size_t Length{ Lead < 0x80 ? 1u : (Lead >> 5 == 0x6 ? 2u : (Lead >> 4 == 0xE ? 3u : 0u)) };
+		if (Length == 0 || At + Length > InName.size())
+		{
+			++At;
+			continue;
+		}
+		std::uint32_t Code{ Length == 1 ? Lead : Lead & (0xFFu >> (Length + 1)) };
+		bool bWhole{ true };
+		for (std::size_t Index = 1; Index < Length; ++Index)
+		{
+			const auto Next{ static_cast<unsigned char>(InName[At + Index]) };
+			bWhole = bWhole && (Next & 0xC0) == 0x80;
+			Code = (Code << 6) | (Next & 0x3F);
+		}
+		const std::uint32_t Smallest{ Length == 1 ? 0u : (Length == 2 ? 0x80u : 0x800u) };
+		if (!bWhole || Code < Smallest || (Code >= 0xD800 && Code < 0xE000))
+		{
+			++At;
+			continue;
+		}
+		const bool bControl{ Code < 0x20 || (Code >= 0x7F && Code < 0xA0) };
+		const bool bCyrillic{ (Code >= 0x400 && Code < 0x530) || (Code >= 0x1C80 && Code < 0x1C90) || (Code >= 0x2DE0 && Code < 0x2E00) || (Code >= 0xA640 && Code < 0xA6A0) };
+		// Spaces and marks that draw nothing or turn the text around.
+		const bool bInvisible{ Code == 0xA0 || (Code >= 0x2000 && Code < 0x2010) || (Code >= 0x2028 && Code < 0x2030) || (Code >= 0x2060 && Code < 0x2070)
+							   || Code == 0x3000 || Code == 0xFEFF };
+		const bool bLeadingSpace{ Code == ' ' && Result.empty() };
+		if (!bControl && !bCyrillic && !bInvisible && !bLeadingSpace && Code != '{' && Code != '}')
+		{
+			Result.append(InName.substr(At, Length));
+			++Characters;
+		}
+		At += Length;
+	}
+	while (!Result.empty() && Result.back() == ' ')
+	{
+		Result.pop_back();
+	}
+	return Result;
+}
+
+bool ProfileManager::Rename(const std::string_view InProfileId, const std::string_view InName)
+{
+	PlayerProfile* const Found{ Find(InProfileId) };
+	std::string Name{ CleanName(InName) };
+	if (!Found || Name.empty())
+	{
+		return false;
+	}
+	Found->Name = std::move(Name);
+	Save();
+	return true;
+}
+
+bool ProfileManager::SetColors(const std::string_view InProfileId, const model::TankSlotColors& InColors)
+{
+	PlayerProfile* const Found{ Find(InProfileId) };
+	if (!Found)
+	{
+		return false;
+	}
+	Found->Colors = InColors;
+	Save();
+	return true;
 }
 
 void ProfileManager::RecordScore(const std::string_view InProfileId, const std::string_view InDifficulty, const int InScore)

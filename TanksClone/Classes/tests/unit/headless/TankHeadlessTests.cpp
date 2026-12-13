@@ -314,6 +314,76 @@ void AddTankHeadlessTests(TestSuite& InSuite)
 			InContext.Expect(Manager.CycleSeatProfile(1).Id == First, "and round to the first again");
 			InContext.Expect(Manager.GetOwner().Id != Manager.GetForSeat(1).Id, "never the owner"); });
 
+	InSuite.Add("Profiles: a seat steps both ways over guests and makes one only after a touched one", [](TestContext& InContext)
+		{
+			FakeStorage Storage;
+			ProfileManager Manager(&Storage);
+			Manager.Load();
+			const FPersistentString First{ Manager.EnsureSeatProfile(1).Id };
+			InContext.Expect(!Manager.StepSeatProfile(1, 1) && !Manager.CanCreateSeatProfile(1) && !Manager.CreateSeatProfile(1), "one untouched guest: nothing to step to or make");
+			InContext.Expect(Manager.Rename(First.View(), "Ace") && Manager.CreateSeatProfile(1), "a renamed guest counts as touched");
+			const FPersistentString Second{ Manager.GetForSeat(1).Id };
+			const FPersistentString Third{ Manager.Create().Id };
+			InContext.Expect(Manager.StepSeatProfile(1, 1) && Manager.GetForSeat(1).Id == Third, "forward");
+			InContext.Expect(Manager.StepSeatProfile(1, 1) && Manager.GetForSeat(1).Id == First, "wraps past the owner");
+			InContext.Expect(Manager.StepSeatProfile(1, -1) && Manager.GetForSeat(1).Id == Third, "and back");
+			InContext.Expect(Manager.AssignSeat(2, Second.View()), "another seat takes one");
+			InContext.Expect(Manager.StepSeatProfile(1, -1) && Manager.GetForSeat(1).Id == First, "a taken profile is skipped");
+			InContext.Expect(!Manager.StepSeatProfile(0, 1) && !Manager.CreateSeatProfile(0), "the owner's seat never changes");
+
+			Manager.Find(Third.View())->Coins = 1;
+			InContext.Expect(Manager.CreateSeatProfile(1), "no blank guest is free");
+			const FPersistentString Blank{ Manager.GetForSeat(1).Id };
+			InContext.Expect(Manager.AssignSeat(1, First.View()) && !Manager.CreateSeatProfile(1), "a free blank one is used before another is made");
+			model::TankSlotColors Paint;
+			Paint.bHull = true;
+			Paint.Hull = model::Color(1, 2, 3);
+			InContext.Expect(Manager.SetColors(Blank.View(), Paint) && Manager.CanCreateSeatProfile(1), "a painted guest is touched");
+			InContext.Expect(!Manager.SetColors("nobody", Paint), "an unknown profile is refused"); });
+
+	InSuite.Add("Profiles: names are cleaned, and names and colours are saved", [](TestContext& InContext)
+		{
+			InContext.Expect(ProfileManager::CleanName("  Ace {icon}\t ") == "Ace icon", "trimmed, without braces and control characters");
+			InContext.Expect(ProfileManager::CleanName("A\xD0\x91" "B \xF0\x9F\x98\x80\xFF") == "AB", "no Cyrillic, wide or broken characters");
+			InContext.Expect(ProfileManager::CleanName("A\xC1\x81\xE0\x81\x81\xED\xA0\x80" "B\xC3") == "AB", "no overlong, surrogate or cut sequences");
+			InContext.Expect(ProfileManager::CleanName("\xE2\x80\x8B\xC2\xA0\xE3\x80\x80").empty(), "nothing invisible");
+			InContext.Expect(ProfileManager::CleanName("abcdefghijklmno pq") == "abcdefghijklmno", "no space left at the cut");
+			InContext.Expect(ProfileManager::CleanName("Zo\xC3\xAB \xC5\x81") == "Zo\xC3\xAB \xC5\x81", "accented Latin letters stay");
+			std::string Long;
+			for (int Index = 0; Index < 20; ++Index)
+			{
+				Long += "\xC3\xAB";
+			}
+			InContext.ExpectEqual(static_cast<int>(ProfileManager::CleanName(Long).size()), 32, "cut at 16 characters, not bytes");
+
+			FakeStorage Storage;
+			ProfileManager Manager(&Storage);
+			Manager.Load();
+			const FPersistentString Guest{ Manager.EnsureSeatProfile(1).Id };
+			InContext.Expect(!Manager.Rename(Guest.View(), "   ") && !Manager.Rename("nobody", "Ace"), "an empty name or unknown profile is refused");
+			model::TankSlotColors Colors;
+			Colors.bHull = true;
+			Colors.Hull = model::Color(10, 20, 30);
+			InContext.Expect(Manager.Rename(Guest.View(), "Ace") && Manager.SetColors(Guest.View(), Colors), "both are accepted");
+
+			ProfileManager Again(&Storage);
+			Again.Load();
+			const PlayerProfile* const Read{ Again.Find(Guest.View()) };
+			InContext.Expect(Read && Read->Name == "Ace" && Read->Colors.bHull && !Read->Colors.bTurret && Read->Colors.Hull.G == 20, "and read back"); });
+
+	InSuite.Add("Tank colours: a part steps through the presets and back to the original", [](TestContext& InContext)
+		{
+			const auto Root{ JsonConfigNode::Parse(R"([[1, 2, 3], [4, 5, 6]])", "test") };
+			const model::TankColorPresets Presets{ model::TankColorPresets::FromNode(*Root) };
+			InContext.ExpectEqual(Presets.GetChoiceCount(), 3, "two presets and the original");
+			bool bSet{ false };
+			model::Color Current;
+			Presets.Step(bSet, Current, -1);
+			InContext.Expect(bSet && Presets.Find(bSet, Current) == 2 && Current.B == 6, "backwards from the original to the last");
+			Presets.Step(bSet, Current, 1);
+			InContext.Expect(!bSet && Presets.Find(bSet, Current) == 0, "and wraps to the original");
+			InContext.ExpectEqual(Presets.Find(true, model::Color(9, 9, 9)), 0, "an unknown colour shows as the original"); });
+
 	InSuite.Add("Death penalty: deaths add damage down to the floor, and an override is never saved", [](TestContext& InContext)
 		{
 			FakeStorage Storage;

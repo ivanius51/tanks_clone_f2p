@@ -94,4 +94,59 @@ private:
 
 	TArray<TankSlotColors> Slots;
 };
+
+/** The colours a profile may pick for one tank part ("turret_colors", "hull_colors"). Choice 0 is the art as the slot draws it. */
+class TankColorPresets
+{
+public:
+	static TankColorPresets FromNode(const IConfigNode& InColors)
+	{
+		TankColorPresets Result;
+		for (std::size_t Index = 0; Index < InColors.GetItemCount(); ++Index)
+		{
+			const IConfigNode* const Item = InColors.GetItem(Index);
+			if (!Item || Item->GetItemCount() < 3)
+			{
+				continue;
+			}
+			const auto Channel = [Item](const std::size_t InChannel)
+			{
+				const IConfigNode* const Value = Item->GetItem(InChannel);
+				const std::optional<double> Read{ Value ? Value->ReadNumber() : std::nullopt };
+				return static_cast<std::uint8_t>(Read ? std::clamp(*Read, 0.0, 255.0) : 0.0);
+			};
+			Result.Colors.PushBack(Color(Channel(0), Channel(1), Channel(2)));
+		}
+		return Result;
+	}
+
+	/** The presets and the original. */
+	int GetChoiceCount() const { return static_cast<int>(Colors.Size()) + 1; }
+
+	/** 0 also for a colour that is no preset. */
+	int Find(const bool bInSet, const Color& InColor) const
+	{
+		for (int Index = 0; bInSet && Index < static_cast<int>(Colors.Size()); ++Index)
+		{
+			const Color& Preset{ Colors[static_cast<std::size_t>(Index)] };
+			if (Preset.R == InColor.R && Preset.G == InColor.G && Preset.B == InColor.B)
+			{
+				return Index + 1;
+			}
+		}
+		return 0;
+	}
+
+	/** Sets the part to the choice InStep away, wrapping. */
+	void Step(bool& bInOutSet, Color& InOutColor, const int InStep) const
+	{
+		const int Count{ GetChoiceCount() };
+		const int Next{ ((Find(bInOutSet, InOutColor) + InStep) % Count + Count) % Count };
+		bInOutSet = Next > 0;
+		InOutColor = Next > 0 ? Colors[static_cast<std::size_t>(Next - 1)] : Color();
+	}
+
+private:
+	TArray<Color> Colors;
+};
 } // namespace game::model
