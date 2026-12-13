@@ -1,4 +1,5 @@
 {
+	"body_radius_share": 0.9,
 	"extends": "cfg.enemy.Engineer",
 	"collision_width_tiles": 0.5,
 	"collision_height_tiles": 0.5,

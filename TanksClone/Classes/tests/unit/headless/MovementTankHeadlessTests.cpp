@@ -264,7 +264,10 @@ void AddMovementTankHeadlessTests(TestSuite& InSuite)
 						}
 						InContext.Expect(OverlapArea(*First, *Second) > 0.0f, "they start on the same spot");
 						HeadlessWorld::Advance(1.0f);
-						InContext.ExpectEqual(OverlapArea(*First, *Second), 0.0f, "they no longer overlap");
+						const float Share{ GameContext::Get<ConfigReader>().GetConfig(HeadlessWorld::PlayerTankPath()).GetValueOr("body_radius_share", 0.0f) };
+						const float Width{ std::min(First->GetCollisionRect().Size.X, First->GetCollisionRect().Size.Y) };
+						InContext.Expect(Share > 0.0f && std::fabs(Width - 0.75f * TileSize * Share) < 0.01f, "the body has the size from the config");
+						InContext.Expect(First->GetPosition().DistanceTo(Second->GetPosition()) >= Width - 0.01f, "their round bodies no longer overlap");
 						InContext.Expect(!CurrentWall->Blocks(First->GetCollisionRect()) && !CurrentWall->Blocks(Second->GetCollisionRect()), "none was pushed into the wall"); });
 
 	InSuite.Add("Movement: turning never moves the tank sideways, not even towards the grid", [](TestContext& InContext)

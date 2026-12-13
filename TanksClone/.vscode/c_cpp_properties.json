@@ -42,6 +42,12 @@
 			],
 			"windowsSdkVersion": "10.0.22621.0",
 			"compilerPath": "C:/Program Files/LLVM/bin/clang-cl.exe",
+			"compilerArgs": [
+				"--target=i386-pc-windows-msvc"
+			],
+			"forcedInclude": [
+				"${workspaceFolder}/Classes/Pch.h"
+			],
 			"cStandard": "c17",
 			"cppStandard": "c++20",
 			"intelliSenseMode": "windows-clang-x86",
@@ -53,11 +59,7 @@
 					"${workspaceFolder}/third_party"
 				],
 				"limitSymbolsToIncludedHeaders": true
-			},
-			"forcedInclude": [
-				"${workspaceFolder}/Classes/Pch.h"
-			],
-			"compileCommands": "${workspaceFolder}/build/cmake-clang-test/compile_commands.json"
+			}
 		}
 	],
 	"version": 4

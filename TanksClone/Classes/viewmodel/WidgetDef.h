@@ -151,6 +151,8 @@ struct WidgetDef
 	bool bClip{ false };
 	bool bTouchable{ true };
 	bool bSlider{ false };
+	/** The "step" a slider moves by, in the units of its value; 0 moves freely. */
+	float SliderStep{ 0.0f };
 	bool bScreen{ false };
 	int Layer{ 0 };
 	model::JsonValue Variants;

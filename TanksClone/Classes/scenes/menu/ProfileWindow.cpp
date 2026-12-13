@@ -17,6 +17,7 @@
 #include "services/UiStyle.h"
 #include "ui/ActionListener.h"
 #include "ui/LayoutWidget.h"
+#include "ui/TextInput.h"
 #include "view/cocos/CocosObjectVisual.h"
 
 namespace game::view::cocos
@@ -116,9 +117,9 @@ bool ProfileWindow::init(const std::size_t InSeat, const CloseHandler& InOnClose
 				return;
 			}
 			LastDevice = InEvent.Device;
-			if (Field && InEvent.Device == model::InputDevice::Gamepad)
+			if (Typing && InEvent.Device == model::InputDevice::Gamepad)
 			{
-				FinishTyping(true);
+				Typing->Finish(true);
 			} }));
 	List = widgets::ButtonList::create();
 	List->SetBelongsToOverlay(true);
@@ -162,19 +163,6 @@ bool ProfileWindow::init(const std::size_t InSeat, const CloseHandler& InOnClose
 				Close();
 			} }, true);
 
-	auto Keys{ cocos2d::EventListenerKeyboard::create() };
-	Keys->onKeyPressed = [this](const cocos2d::EventKeyboard::KeyCode InCode, cocos2d::Event*)
-	{
-		if (InCode == cocos2d::EventKeyboard::KeyCode::KEY_ENTER || InCode == cocos2d::EventKeyboard::KeyCode::KEY_KP_ENTER)
-		{
-			FinishTyping(true);
-		}
-		else if (InCode == cocos2d::EventKeyboard::KeyCode::KEY_ESCAPE)
-		{
-			FinishTyping(false);
-		}
-	};
-	_eventDispatcher->addEventListenerWithSceneGraphPriority(Keys, this);
 	addChild(widgets::CreateControlHints(true), 2);
 
 	Refresh();
@@ -186,12 +174,11 @@ bool ProfileWindow::init(const std::size_t InSeat, const CloseHandler& InOnClose
 void ProfileWindow::onEnter()
 {
 	Node::onEnter();
-	// Ahead of the buttons, which swallow their touches: a click anywhere ends typing.
+	// A click or touch makes the keyboard and mouse the device in use again.
 	Pointer = cocos2d::EventListenerTouchOneByOne::create();
 	Pointer->onTouchBegan = [this](cocos2d::Touch*, cocos2d::Event*)
 	{
 		LastDevice = model::InputDevice::Keyboard;
-		FinishTyping(true);
 		return false;
 	};
 	_eventDispatcher->addEventListenerWithFixedPriority(Pointer, PointerPriority);
@@ -201,10 +188,6 @@ void ProfileWindow::onExit()
 {
 	_eventDispatcher->removeEventListener(Pointer);
 	Pointer = nullptr;
-	if (Field)
-	{
-		Field->detachWithIME();
-	}
 	for (FVehicleHandle* const Preview : { &Tank, &OldTank })
 	{
 		if (*Preview)
@@ -284,52 +267,31 @@ void ProfileWindow::ActivateName()
 		return;
 	}
 	NameRow->SetSubtitle(std::string());
-	// The field opens on the next frame: the character of the key that asked for it arrives after the key.
-	bWantsTyping = true;
 	bTyping = true;
 	List->SetLocked(true);
-}
-
-void ProfileWindow::StartTyping()
-{
-	bWantsTyping = false;
-	Field = cocos2d::TextFieldTTF::textFieldWithPlaceHolder("", GameContext::Get<UiStyle>().GetWidgets().SystemFont, NameFontSize * widgets::GetUiScale());
-	Field->setName("PROFILE_NAME_FIELD");
-	Field->setDelegate(this);
-	Field->setString(GetProfile().Name);
-	Field->setCursorEnabled(true);
-	Field->setPosition(convertToNodeSpace(NameRow->getParent()->convertToWorldSpace(NameRow->getPosition())));
-	addChild(Field, 1);
-	NameRow->SetText(std::string());
-	Field->attachWithIME();
-}
-
-void ProfileWindow::FinishTyping(const bool bInKeep)
-{
-	if (!Field)
+	Typing = widgets::TextInput::Create("PROFILE_NAME_FIELD", GetProfile().Name, GameContext::Get<UiStyle>().GetWidgets().SystemFont, NameFontSize * widgets::GetUiScale(),
+		[](const std::string& InCurrent, const std::string& InInserted)
+		{
+			// Between two letters, so that a space counts as kept.
+			const std::string Probe{ "a" + InInserted + "a" };
+			return ProfileManager::CleanName(Probe) != Probe || CountCharacters(InCurrent) + CountCharacters(InInserted) > ProfileManager::MaxNameLength;
+		},
+		[this](const bool bInKeep, const std::string& InText)
+		{
+			Typing = nullptr;
+			// The field can end while the game is closing, after the profiles are gone.
+			if (bInKeep && GameContext::Get().IsInitialized())
+			{
+				GameContext::Get<ProfileManager>().Rename(GetProfile().Id.View(), InText);
+			}
+		});
+	if (!Typing)
 	{
 		return;
 	}
-	if (bInKeep)
-	{
-		GameContext::Get<ProfileManager>().Rename(GetProfile().Id.View(), Field->getString());
-	}
-	Field->detachWithIME();
-	Field->removeFromParent();
-	Field = nullptr;
-}
-
-bool ProfileWindow::onTextFieldInsertText(cocos2d::TextFieldTTF* const InSender, const char* const InText, const size_t InLength)
-{
-	const std::string Inserted(InText, InLength);
-	if (Inserted == "\n")
-	{
-		return false;
-	}
-	// Between two letters, so that a space counts as kept.
-	const std::string Probe{ "a" + Inserted + "a" };
-	// True refuses the text.
-	return ProfileManager::CleanName(Probe) != Probe || CountCharacters(InSender->getString()) + CountCharacters(Inserted) > ProfileManager::MaxNameLength;
+	Typing->setPosition(convertToNodeSpace(NameRow->getParent()->convertToWorldSpace(NameRow->getPosition())));
+	addChild(Typing, 1);
+	NameRow->SetText(std::string());
 }
 
 void ProfileWindow::ReplaceTank(const int InDirection)
@@ -412,11 +374,7 @@ void ProfileWindow::update(const float InDelta)
 		Close();
 		return;
 	}
-	if (bWantsTyping)
-	{
-		StartTyping();
-	}
-	else if (bTyping && !Field)
+	if (bTyping && !Typing)
 	{
 		bTyping = false;
 		List->SetLocked(false);
@@ -433,7 +391,10 @@ void ProfileWindow::Close()
 		return;
 	}
 	bClosed = true;
-	FinishTyping(true);
+	if (Typing)
+	{
+		Typing->Finish(true);
+	}
 	if (OnClose)
 	{
 		OnClose();

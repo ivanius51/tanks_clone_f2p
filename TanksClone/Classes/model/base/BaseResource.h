@@ -25,7 +25,7 @@ struct TResourceRegistryBase : public TRefCounted
 
 	FResourceHandle FindLoaded(FPersistentString InName) const noexcept
 	{
-		if (TDerivedResource* const* Existing = Loaded.Find(InName))
+		if (TDerivedResource* const* Existing{ Loaded.Find(InName) })
 		{
 			if (*Existing)
 			{

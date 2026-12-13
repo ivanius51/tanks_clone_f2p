@@ -17,6 +17,10 @@
 	"C_Cpp.codeAnalysis.clangTidy.enabled": true,
 	"C_Cpp.codeAnalysis.clangTidy.useBuildPath": false,
 	"C_Cpp.codeAnalysis.clangTidy.path": "C:/Program Files/LLVM/bin/clang-tidy.exe",
+	// The game is 32-bit; without the target clang-tidy reads the x86 settings as x64 and fails on the system headers.
+	"C_Cpp.codeAnalysis.clangTidy.args": [
+		"--extra-arg=--target=i686-pc-windows-msvc"
+	],
 	"cmake.configureOnOpen": false,
 	"search.exclude": {
 		"build": true,

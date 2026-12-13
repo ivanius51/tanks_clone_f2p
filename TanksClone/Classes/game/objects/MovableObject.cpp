@@ -160,7 +160,7 @@ bool MovableObject::CanMoveTo(const model::Vec2f& InPosition) const
 	if (UsesRoundBody())
 	{
 		// The circle inside the box: its corners do not catch on a wall edge, and it fits a gap its width fits.
-		const float Radius{ std::min(CurrentRect.Size.X, CurrentRect.Size.Y) * 0.5f };
+		const float Radius{ GetBodyRadius(CurrentRect) };
 		return IsInsideBounds(CurrentRect) && !FindCircleBlocker(InPosition, Radius, GetPosition()) && !IsBlockedByGround(InPosition);
 	}
 	return IsInsideBounds(CurrentRect) && !FindBlocker(CurrentRect, GetCollisionRect()) && !IsBlockedByGround(InPosition);
@@ -193,7 +193,7 @@ void MovableObject::SeparateFromOthers(const float InDelta)
 
 	const auto Self{ GetCollisionRect() };
 	// Round bodies must separate by the same circle they move by, else a glide past one shoves it.
-	const float Radius{ std::min(Self.Size.X, Self.Size.Y) * 0.5f };
+	const float Radius{ GetBodyRadius(Self) };
 	const MovableObject* Other{ nullptr };
 	GameContext::Get<ObjectsFactory>().ForEachObject(GetType(), [this, &Self, Radius, &Other](const FGameObjectHandle& InObject)
 		{

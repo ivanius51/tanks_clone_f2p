@@ -114,7 +114,7 @@ namespace config_detail
 class IConfigNode : public TRefCounted
 {
 public:
-	virtual ~IConfigNode() = default;
+	~IConfigNode() override = default;
 
 	virtual const IConfigNode* FindChild(std::string_view InKey) const = 0;
 	virtual TArray<std::string> GetKeys() const = 0;

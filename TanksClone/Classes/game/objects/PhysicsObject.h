@@ -39,6 +39,8 @@ public:
 	virtual bool BlocksCircle(const model::Vec2f& InCenter, float InRadius) const;
 	/** A body that collides as a circle (its box is the square around it); tanks do, so a corner does not catch them. */
 	virtual bool UsesRoundBody() const { return false; }
+	/** The radius of a round body whose box this is. "body_radius_share" trims such a box to the drawn hull. */
+	float GetBodyRadius(const model::RectF& InBox) const;
 	virtual bool SweepHit(const model::Vec2f& InFrom, const model::Vec2f& InTo, const model::Vec2f& InHalf, float& OutFraction) const;
 
 protected:
@@ -58,5 +60,6 @@ private:
 
 	mutable model::PhysicsObject Physics;
 	model::RectF Bounds;
+	float BodyRadiusShare{ 0.9f };
 };
 } // namespace game

@@ -22,7 +22,11 @@ PlayerInputController::PlayerInputController(const std::size_t InSlot)
 
 PlayerInputController::~PlayerInputController()
 {
-	GameContext::Get<InputManager>().RemoveListener(Listener);
+	// At exit the engine destroys the running scene after the managers are shut down.
+	if (GameContext::Get().IsInitialized())
+	{
+		GameContext::Get<InputManager>().RemoveListener(Listener);
+	}
 }
 
 } // namespace game

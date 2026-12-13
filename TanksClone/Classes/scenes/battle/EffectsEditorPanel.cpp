@@ -178,6 +178,7 @@ void EffectsEditorPanel::BuildNumbers()
 		Rows[Row]->SetText("caption", Number.Path);
 		Rows[Row]->SetText("value", cocos2d::StringUtils::format("%g", Number.Value));
 		LayoutWidget* const Slider = Rows[Row]->FindWidget("slider");
+		Slider->SetSliderRange(0.0f, Maxima[Index], Rows[Row]->GetDef().SliderStep);
 		Slider->SetSliderValue(Number.Value / Maxima[Index]);
 		Slider->SetSliderHandler([this, Row](const float InFraction)
 			{ SetNumber(Row, InFraction); });

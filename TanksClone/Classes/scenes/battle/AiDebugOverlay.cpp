@@ -201,7 +201,7 @@ void AiDebugOverlay::DrawPhysics(const Vehicle* const InPlayer)
 			return;
 		}
 		const model::RectF Box{ InTank.GetCollisionRect() };
-		AiDebugDraw->drawCircle(view::cocos::ToCocos(Box.GetCenter()), std::min(Box.Size.X, Box.Size.Y) * 0.5f, 0.0f, CircleSegments, false, TankColor); });
+		AiDebugDraw->drawCircle(view::cocos::ToCocos(Box.GetCenter()), InTank.GetBodyRadius(Box), 0.0f, CircleSegments, false, TankColor); });
 	Factory.ForEachObject<Bullet>([this, &BulletColor](Bullet& InBullet)
 		{
 		if (InBullet.IsDestroying() || !InBullet.IsInWorld())

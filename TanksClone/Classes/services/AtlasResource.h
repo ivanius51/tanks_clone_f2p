@@ -1,10 +1,8 @@
 #pragma once
 
-#include "model/base/RefCounted.h"
 #include "model/base/BaseResource.h"
 #include "model/base/WorkQueue.h"
 #include "templates/TFunction.h"
-#include "templates/TContainers.h"
 #include "templates/TStoredString.h"
 
 namespace game

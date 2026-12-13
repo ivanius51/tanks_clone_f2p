@@ -1277,11 +1277,24 @@ void LayoutWidget::SetSliderValue(const float InValue)
 	ApplySlider();
 }
 
+void LayoutWidget::SetSliderRange(const float InMin, const float InMax, const float InStep)
+{
+	SliderMin = InMin;
+	SliderMax = InMax;
+	SliderStep = InStep;
+}
+
 void LayoutWidget::DragSlider(const cocos2d::Touch* const InTouch)
 {
 	const Part* const Knob = FindEntry("knob");
 	const float Track{ std::max(1.0f, getContentSize().width - (Knob ? Knob->Size.width : 0.0f)) };
-	SetSliderValue((convertToNodeSpace(InTouch->getLocation()).x + Track / 2) / Track);
+	float Fraction{ std::clamp((convertToNodeSpace(InTouch->getLocation()).x + Track / 2) / Track, 0.0f, 1.0f) };
+	const float Span{ SliderMax - SliderMin };
+	if (SliderStep > 0.0f && Span > 0.0f)
+	{
+		Fraction = (std::round((SliderMin + Fraction * Span) / SliderStep) * SliderStep - SliderMin) / Span;
+	}
+	SetSliderValue(Fraction);
 	if (OnSliderChanged)
 	{
 		OnSliderChanged(SliderValue);

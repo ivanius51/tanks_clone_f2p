@@ -25,7 +25,7 @@ class GameObjectState : public TRefCounted
 {
 public:
 	GameObjectState() = default;
-	virtual ~GameObjectState();
+	~GameObjectState() override;
 	GameObjectState(const GameObjectState&) = delete;
 	GameObjectState& operator=(const GameObjectState&) = delete;
 

@@ -9,7 +9,7 @@ class AppDelegate : private cocos2d::Application
 {
 public:
 	AppDelegate();
-	~AppDelegate();
+	~AppDelegate() override;
 
 	void initGLContextAttrs() override;
 	bool applicationDidFinishLaunching() override;

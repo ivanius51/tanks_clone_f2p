@@ -11,6 +11,7 @@
 	"collision_width_tiles": 0.60156,
 	"collision_height_tiles": 0.76562,
 	"scale": 1.75,
+	"body_radius_share": 0.9,
 	"ai": "Hunter",
 	"abilities": [
 		{"type": "Shoot"},

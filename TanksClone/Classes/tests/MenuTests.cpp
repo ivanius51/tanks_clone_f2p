@@ -1407,6 +1407,16 @@ namespace tests
 					PressMenuJoinButton(*JoinSource, model::InputButton::FromKey(model::Key::Escape));
 					PressKey(cocos2d::EventKeyboard::KeyCode::KEY_ESCAPE); }, [Field, Window]()
 				{ return Field() == nullptr && Window() != nullptr; });
+			Add("Profile window: the name row opens a third time", [Caption](TestContext&)
+				{
+					if (auto* const Row{ FindButton(Caption("PROFILE_NAME")) })
+					{
+						Row->Activate();
+					} }, [Field]()
+				{ return Field() != nullptr; });
+			Add("Profile window: a soft keyboard's Done ends the typing", [](TestContext&)
+				{ cocos2d::IMEDispatcher::sharedDispatcher()->dispatchInsertText("\n", 1); }, [Field]()
+				{ return Field() == nullptr; });
 			Add("Profile window: Back returns to the menu with the new name", [Guest, TurretBefore](TestContext& InContext)
 				{
 					InContext.ExpectEqual(Guest().Name, std::string("wasd"), "Escape kept the old name");

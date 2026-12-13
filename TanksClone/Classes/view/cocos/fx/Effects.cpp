@@ -117,6 +117,9 @@ namespace effects
 		// ---- scorch marks: a crater of the tileset's own ground patches with a few pieces lying in it ----
 		constexpr int MaxScorchGroups{ 40 };
 		const char* const ScorchGroupName = "scorch_group";
+		constexpr float SmallScorchTiles{ 0.5f };
+		constexpr int MaxSmallScorchGroups{ 40 };
+		const char* const SmallScorchGroupName = "shot_hole_group";
 
 		struct ScorchStyle
 		{
@@ -244,20 +247,25 @@ namespace effects
 			DepthLook& Depth{ GameContext::Get<DepthLook>() };
 			std::string Tileset{ Depth.GetLevelTileset() };
 			ScorchStyle Style{ GetScorchStyle(Tileset) };
-			const float Diameter{ InNode.GetValueOr("diameter_tiles", 1.35f) * TileSize * 1.4f };
+			const float Tiles{ InNode.GetValueOr("diameter_tiles", 1.35f) };
+			const float Diameter{ Tiles * TileSize * 1.4f };
+			// shot holes are counted apart, so that a burst of fire never wears away the craters of tanks and shells
+			const bool bSmall{ Tiles < SmallScorchTiles };
+			const char* const GroupName{ bSmall ? SmallScorchGroupName : ScorchGroupName };
+			const int MaxGroups{ bSmall ? MaxSmallScorchGroups : MaxScorchGroups };
 			// the oldest marks go first when there are too many
 			int Count{ 0 };
 			for (cocos2d::Node* const Child : InParent.getChildren())
 			{
-				Count += Child->getName() == ScorchGroupName ? 1 : 0;
+				Count += Child->getName() == GroupName ? 1 : 0;
 			}
 			for (cocos2d::Node* const Child : InParent.getChildren())
 			{
-				if (Count <= MaxScorchGroups)
+				if (Count <= MaxGroups)
 				{
 					break;
 				}
-				if (Child->getName() == ScorchGroupName && Child->getTag() == 0)
+				if (Child->getName() == GroupName && Child->getTag() == 0)
 				{
 					Child->setTag(1);
 					Child->stopAllActions();
@@ -266,7 +274,7 @@ namespace effects
 				}
 			}
 			auto* const Group = cocos2d::Node::create();
-			Group->setName(ScorchGroupName);
+			Group->setName(GroupName);
 			Group->setPosition(InPosition);
 			Group->setCascadeOpacityEnabled(true);
 			Group->setOpacity(0);
@@ -364,6 +372,11 @@ namespace effects
 		if (const model::IConfigNode* const DecalNode = InDefinition.FindChild("decal"))
 		{
 			PlayDecal(*DecalNode, InParent, InPosition, DropSeconds);
+		}
+		// "crater": a hollow under the mark, drawn like a scorch
+		if (const model::IConfigNode* const CraterNode = InDefinition.FindChild("crater"))
+		{
+			PlayScorch(*CraterNode, InParent, InPosition, DropSeconds);
 		}
 		EffectStyle Style{ InStyle };
 		Style.Delay += DropSeconds;

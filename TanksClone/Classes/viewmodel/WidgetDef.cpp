@@ -354,6 +354,7 @@ namespace
 		InNode.TryRead("clip", OutDef.bClip);
 		InNode.TryRead("touchable", OutDef.bTouchable);
 		InNode.TryRead("slider", OutDef.bSlider);
+		InNode.TryRead("step", OutDef.SliderStep);
 		InNode.TryRead("screen", OutDef.bScreen);
 		InNode.TryRead("layer", OutDef.Layer);
 	}
@@ -603,6 +604,10 @@ model::JsonValue WidgetDef::ToConfig() const
 	if (bSlider)
 	{
 		Out["slider"] = model::JsonValue(true);
+	}
+	if (SliderStep > 0.0f)
+	{
+		Out["step"] = model::JsonValue(SliderStep);
 	}
 	if (bScreen)
 	{

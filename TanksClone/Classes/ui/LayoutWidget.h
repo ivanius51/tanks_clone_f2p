@@ -69,6 +69,8 @@ public:
 	bool HasClickHandler() const { return static_cast<bool>(OnClickAction); }
 	bool Click() const;
 	void SetSliderValue(float InValue);
+	/** What the slider's ends stand for: dragging then moves by InStep of that value (0 moves freely). */
+	void SetSliderRange(float InMin, float InMax, float InStep);
 	float GetSliderValue() const { return SliderValue; }
 	void SetSliderHandler(const ValueAction& InAction);
 	void RemoveAppendedNodes();
@@ -160,6 +162,9 @@ private:
 	ClickAction OnClickAction;
 	bool bEnabled{ true };
 	float SliderValue{ 0.0f };
+	float SliderMin{ 0.0f };
+	float SliderMax{ 1.0f };
+	float SliderStep{ 0.0f };
 	ValueAction OnSliderChanged;
 	bool bDraggingSlider{ false };
 	cocos2d::CustomCommand ClipBegin;

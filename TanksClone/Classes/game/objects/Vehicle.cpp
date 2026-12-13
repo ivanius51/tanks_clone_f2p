@@ -990,11 +990,10 @@ bool Vehicle::PushAhead(const float InStep)
 {
 	const model::Vec2f Next{ GetPosition() + GetDirection() * InStep };
 	const model::RectF Box{ GetCollisionRectAt(Next) };
-	const float Radius{ std::min(Box.Size.X, Box.Size.Y) * 0.5f };
+	const float Radius{ GetBodyRadius(Box) };
 	const FVehicleHandle Target{ GameContext::Get<ObjectsFactory>().FindObjectIf<Vehicle>([this, &Next, Radius](Vehicle& InTank)
-		{
-			return &InTank != this && !InTank.IsDestroying() && !InTank.IsPassable() && InTank.IsInWorld() && InTank.IsPushable() && InTank.BlocksCircle(Next, Radius)
-				   && model::collision::IsSideRam(GetDirection(), InTank.GetDirection(), InTank.GetPosition() - GetPosition()); }) };
+		{ return &InTank != this && !InTank.IsDestroying() && !InTank.IsPassable() && InTank.IsInWorld() && InTank.IsPushable() && InTank.BlocksCircle(Next, Radius)
+				 && model::collision::IsSideRam(GetDirection(), InTank.GetDirection(), InTank.GetPosition() - GetPosition()); }) };
 	if (!Target)
 	{
 		return false;

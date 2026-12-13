@@ -18,12 +18,16 @@ struct PlayerProfile;
 namespace game::view::cocos
 {
 class LayoutWidget;
+namespace widgets
+{
+class TextInput;
+}
 
 /**
  * The profile of one seat over the menu: its name and tank colours, and for a guest seat which profile it is.
  * Every change is saved at once. It sits in an overlay of its own, which blocks the screen below.
  */
-class ProfileWindow : public cocos2d::Node, public cocos2d::TextFieldDelegate
+class ProfileWindow : public cocos2d::Node
 {
 public:
 	using CloseHandler = TFunction<void()>;
@@ -34,7 +38,6 @@ public:
 	void onEnter() override;
 	void onExit() override;
 	void update(float InDelta) override;
-	bool onTextFieldInsertText(cocos2d::TextFieldTTF* InSender, const char* InText, size_t InLength) override;
 
 private:
 	bool init(std::size_t InSeat, const CloseHandler& InOnClose);
@@ -45,8 +48,6 @@ private:
 	void CreateProfile();
 	void StepColor(bool bInTurret, int InDirection);
 	void ActivateName();
-	void StartTyping();
-	void FinishTyping(bool bInKeep);
 	/** A new preview tank slides in from the side InDirection points to while the old one slides out. */
 	void ReplaceTank(int InDirection);
 	void UpdatePreview();
@@ -67,10 +68,9 @@ private:
 	FVehicleHandle OldTank;
 	float Slide{ 1.0f };
 	int SlideDirection{ 1 };
-	cocos2d::TextFieldTTF* Field{ nullptr };
+	widgets::TextInput* Typing{ nullptr };
 	cocos2d::EventListenerTouchOneByOne* Pointer{ nullptr };
 	model::InputDevice LastDevice{ model::InputDevice::Keyboard };
-	bool bWantsTyping{ false };
 	/** True from the start of typing until the frame after it ends, so the key that ends it does nothing else. */
 	bool bTyping{ false };
 	bool bClosed{ false };
