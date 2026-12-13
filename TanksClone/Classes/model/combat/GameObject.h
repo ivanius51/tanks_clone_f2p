@@ -5,6 +5,7 @@
 #include "core/ObjectEnumsFwd.h"
 #include "model/base/MathTypesFwd.h"
 #include "model/base/JsonValue.h"
+#include "model/combat/DamageSource.h"
 #include "templates/TStoredString.h"
 
 namespace game::model
@@ -42,7 +43,7 @@ public:
 
 	EObjectType GetType() const;
 	ETeam GetTeam() const;
-	ETeam GetLastDamageSource() const;
+	DamageSource GetLastDamageSource() const;
 	int GetLastOverkill() const;
 	FPersistentString GetTexturePath() const;
 	void SetTeam(ETeam InTeam);
@@ -63,7 +64,9 @@ public:
 	float GetRotation() const;
 	void SetRotation(float InRotation);
 
-	EDamageResult ApplyDamage(int InDamage, ETeam InSource);
+	EDamageResult ApplyDamage(int InDamage, DamageSource InSource);
+	/** For damage that reaches the object around ApplyDamage, as carved walls do. */
+	void SetAbandonedDamage(const bool bInAbandoned) { LastDamageSource.bAbandoned = bInAbandoned; }
 	void Heal(int InAmount);
 	void SetHealth(int InHealth);
 
@@ -92,7 +95,7 @@ private:
 	bool bFlyable = true;
 	bool bIsPlayer = false;
 	bool bDestroying = false;
-	ETeam LastDamageSource;
+	DamageSource LastDamageSource;
 	int LastOverkill = 0;
 	FPersistentString TexturePath;
 

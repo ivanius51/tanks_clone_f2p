@@ -267,7 +267,7 @@ bool Wall::SweepHit(const model::Vec2f& InFrom, const model::Vec2f& InTo, const 
 	return GameContext::Get<PhysicsManager>().GetWorld().SweepBody(PhysicsBody, InFrom, InTo, InHalf, OutFraction);
 }
 
-int Wall::Chip(const model::RectF& InArea, const model::HitSide InSide, const float InDepth, const int InDamage, const bool bInBreaksStone, const int InBulletDamage)
+int Wall::Chip(const model::RectF& InArea, const model::HitSide InSide, const float InDepth, const int InDamage, const bool bInBreaksStone, const int InBulletDamage, const bool bInAbandoned)
 {
 	if (IsDestroying() || (!IsDestroyable() && !bInBreaksStone))
 	{
@@ -292,6 +292,8 @@ int Wall::Chip(const model::RectF& InArea, const model::HitSide InSide, const fl
 	{
 		return 0;
 	}
+	// whoever chips it last is behind what its fall or blast does next
+	SetAbandonedDamage(bInAbandoned);
 	if (IsBuilding())
 	{
 		// Every side wears the same pool, whoever shoots and from wherever (inside included).

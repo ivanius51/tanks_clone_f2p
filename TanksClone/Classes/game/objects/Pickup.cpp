@@ -145,7 +145,8 @@ void Pickup::Collect(Vehicle& InCollector)
 		events::Report("ally.called");
 		break;
 	case EBonusType::Coins:
-		if (OnCoins)
+		// a tank nobody plays takes the coins off the field, and nobody gets them
+		if (OnCoins && !InCollector.IsLeftByPlayer())
 		{
 			OnCoins(Amount);
 		}

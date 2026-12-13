@@ -1319,6 +1319,9 @@
     <ClInclude Include="..\Classes\model\combat\Countdown.h">
       <Filter>Classes\model\combat</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\model\combat\DamageSource.h">
+      <Filter>Classes\model\combat</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\model\combat\DeathPenalty.h">
       <Filter>Classes\model\combat</Filter>
     </ClInclude>

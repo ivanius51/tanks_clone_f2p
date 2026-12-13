@@ -127,6 +127,7 @@ void Bullet::Reinit()
 		FlightBody = model::BodyId();
 	}
 	PhysicsObject::Reinit();
+	bAbandoned = false;
 	MoveSpeed = 500.0f;
 	bExplodesOnHit = false;
 	ChipWidth = 64.0f;
@@ -167,6 +168,7 @@ void Bullet::Configure(const model::JsonValue::Object& InData)
 	MoveSpeed = DataConverter::GetFloat(InData, "speed", MoveSpeed) * DataConverter::GetFloat(InData, "speed_scale", 1.0f);
 	bExplodesOnHit = DataConverter::GetBool(InData, "explosion_on_hit", false);
 	bFriendlyFire = DataConverter::GetBool(InData, "friendly_fire", false);
+	bAbandoned = DataConverter::GetBool(InData, "abandoned", false);
 	FriendlyFireShare = DataConverter::GetFloat(InData, "friendly_fire_share", FriendlyFireShare);
 	bClash = DataConverter::GetBool(InData, "bullet_clash", bClash);
 	ClashHealth = DataConverter::GetInt(InData, "bullet_health", ClashHealth);
@@ -444,7 +446,7 @@ void Bullet::Land(const model::Vec2f& InDirection)
 	}
 	for (Vehicle* Victim : Victims)
 	{
-		Victim->ApplyDamage(GetDamage(), GetTeam());
+		Victim->ApplyDamage(GetDamage(), { GetTeam(), bAbandoned });
 	}
 	ChipWalls(InDirection);
 	Destroy();
@@ -469,7 +471,7 @@ bool Bullet::ChipWalls(const model::Vec2f& InDirection, const float InReach)
 	int Removed = 0;
 	for (Wall* CurrentWall : Walls)
 	{
-		Removed += CurrentWall->Chip(Area, Side, ChipDepth, ChipDamage, bBreaksStone, GetDamage());
+		Removed += CurrentWall->Chip(Area, Side, ChipDepth, ChipDamage, bBreaksStone, GetDamage(), bAbandoned);
 	}
 	return Removed > 0;
 }
@@ -531,11 +533,11 @@ void Bullet::Hit(PhysicsObject* const InTarget, const model::Vec2f& InDirection)
 		if (auto TargetTank = ObjectCast<Vehicle>(InTarget))
 		{
 			events::Report("bullet.hit_tank");
-			TargetTank->ApplyDamageFrom(Outcome.Damage, GetTeam(), InDirection);
+			TargetTank->ApplyDamageFrom(Outcome.Damage, { GetTeam(), bAbandoned }, InDirection);
 		}
 		else
 		{
-			InTarget->ApplyDamage(GetDamage(), GetTeam());
+			InTarget->ApplyDamage(GetDamage(), { GetTeam(), bAbandoned });
 		}
 		if (!bExplodesOnHit && !InTarget->IsDestroying())
 		{

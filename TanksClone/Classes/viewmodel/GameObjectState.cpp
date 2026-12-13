@@ -137,7 +137,7 @@ ports::IObjectVisual* GameObjectState::GetVisual() const
 	return Visual;
 }
 
-void GameObjectState::ApplyDamage(const int InDamage, const ETeam InSource)
+void GameObjectState::ApplyDamage(const int InDamage, const DamageSource InSource)
 {
 	const model::GameObject::EDamageResult Result = Model.ApplyDamage(InDamage, InSource);
 	if (Result == model::GameObject::EDamageResult::Ignored)
@@ -152,7 +152,7 @@ void GameObjectState::ApplyDamage(const int InDamage, const ETeam InSource)
 	}
 }
 
-ETeam GameObjectState::GetLastDamageSource() const
+DamageSource GameObjectState::GetLastDamageSource() const
 {
 	return Model.GetLastDamageSource();
 }

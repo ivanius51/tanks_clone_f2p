@@ -283,7 +283,7 @@ namespace
 				} });
 			if (Victim)
 			{
-				Victim->ApplyDamage(Def.ContactDamage, InOwner.GetTeam());
+				Victim->ApplyDamage(Def.ContactDamage, { InOwner.GetTeam(), InOwner.IsLeftByPlayer() });
 				State.Hit();
 			}
 			else if (InOwner.IsBlocked())

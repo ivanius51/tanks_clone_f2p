@@ -8,8 +8,8 @@
 
 namespace game
 {
-	class Bullet;
-	using FBulletHandle = THandle<Bullet>;
+class Bullet;
+using FBulletHandle = THandle<Bullet>;
 /**
  * Flies straight ahead (the way its node is rotated) until it hits something solid
  * of another team or leaves the bounds. Hitting walls chips their cells away.
@@ -64,6 +64,8 @@ private:
 	float Age = 0.0f;
 	bool bLobbed = false;
 	bool bFriendlyFire = false;
+	/** Fired by the tank of a player who left. */
+	bool bAbandoned = false;
 	float FriendlyFireShare = 1.0f;
 	bool bClash = false;
 	int ClashHealth = 1;

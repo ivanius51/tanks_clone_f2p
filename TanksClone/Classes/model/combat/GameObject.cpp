@@ -182,7 +182,7 @@ void GameObject::SetRotation(const float InRotation)
 	Rotation = InRotation;
 }
 
-GameObject::EDamageResult GameObject::ApplyDamage(const int InDamage, const ETeam InSource)
+GameObject::EDamageResult GameObject::ApplyDamage(const int InDamage, const DamageSource InSource)
 {
 	if (bDestroying || !bDestroyable || InDamage <= 0)
 	{
@@ -195,7 +195,7 @@ GameObject::EDamageResult GameObject::ApplyDamage(const int InDamage, const ETea
 	return Health == 0 ? EDamageResult::Killed : EDamageResult::Damaged;
 }
 
-ETeam GameObject::GetLastDamageSource() const
+DamageSource GameObject::GetLastDamageSource() const
 {
 	return LastDamageSource;
 }

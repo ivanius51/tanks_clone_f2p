@@ -73,7 +73,8 @@ void BattleDirector::OnEnemyKilled(GameObjectState& InEnemy, const bool bInCount
 		return;
 	}
 
-	const bool bPlayerKill = InEnemy.GetLastDamageSource() != ETeam::Enemy;
+	const DamageSource Killer = InEnemy.GetLastDamageSource();
+	const bool bPlayerKill = Killer != ETeam::Enemy;
 	if (bInCountsForWin && bPlayerKill)
 	{
 		++Context.Session->Defeated;
@@ -93,7 +94,8 @@ void BattleDirector::OnEnemyKilled(GameObjectState& InEnemy, const bool bInCount
 		events::Report("enemy.killed");
 		++Context.Session->Kills;
 		Context.Session->Score += CurrentTank ? CurrentTank->GetScoreReward() : KillScore;
-		if (!Context.bCustom)
+		// the tank of a player who left earns nothing
+		if (!Context.bCustom && !Killer.bAbandoned)
 		{
 			Context.Session->Coins += ScaleCoins(CurrentTank ? CurrentTank->GetCoinReward() : KillCoins);
 		}

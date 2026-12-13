@@ -150,6 +150,12 @@ void AddReplayLevelHeadlessTests(TestSuite& InSuite)
 			events::Report("ally.called");
 			Runner.Step(1.0f / 30.0f);
 			InContext.ExpectEqual(CountAllies(), 1, "the call brings the ally");
+			GameContext::Get<ObjectsFactory>().ForEachObject<Vehicle>([&InContext](Vehicle& InTank)
+				{
+					if (InTank.GetName() == AllyName.View())
+					{
+						InContext.Expect(!InTank.IsLeftByPlayer(), "an ally run by a bot is nobody's left tank: its kills and pickups pay");
+					} });
 			events::Report("ally.called");
 			Runner.Step(1.0f / 30.0f);
 			InContext.ExpectEqual(CountAllies(), 1, "a second call adds no second ally");
@@ -264,7 +270,29 @@ void AddReplayLevelHeadlessTests(TestSuite& InSuite)
 			Runner.Step(1.0f / 30.0f);
 			Vehicle* const Left = GameContext::GetPlayer(1);
 			InContext.Expect(Left != nullptr && Left->IsBotDriven(), "a player who leaves hands the tank to the AI");
+			InContext.Expect(Left != nullptr && Left->IsLeftByPlayer(), "and the tank is marked as left");
 
+			Vehicle* Enemies[2] = {};
+			for (int Frame = 0; Frame < 600 && !Enemies[1]; ++Frame)
+			{
+				Runner.Step(1.0f / 30.0f);
+				std::size_t Found = 0;
+				GameContext::Get<ObjectsFactory>().ForEachObject<Vehicle>([&](Vehicle& InTank)
+					{
+						if (Found < 2 && InTank.GetTeam() == ETeam::Enemy && !InTank.IsDestroying())
+						{
+							Enemies[Found++] = &InTank;
+						} });
+			}
+			InContext.Expect(Enemies[1] != nullptr, "two enemies came");
+			if (Enemies[1])
+			{
+				const int Coins = Runner.GetSession().Coins;
+				Enemies[0]->ApplyDamage(100000, { ETeam::Player, true });
+				InContext.ExpectEqual(Runner.GetSession().Coins, Coins, "a kill by the left player's tank pays nothing");
+				Enemies[1]->ApplyDamage(100000, ETeam::Player);
+				InContext.Expect(Runner.GetSession().Coins > Coins, "a player's kill pays");
+			}
 			if (Left)
 			{
 				Left->ApplyDamage(100000, ETeam::Enemy);

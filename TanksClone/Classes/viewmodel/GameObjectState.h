@@ -79,7 +79,8 @@ public:
 
 	EObjectType GetType() const;
 	ETeam GetTeam() const;
-	ETeam GetLastDamageSource() const;
+	DamageSource GetLastDamageSource() const;
+	void SetAbandonedDamage(const bool bInAbandoned) { Model.SetAbandonedDamage(bInAbandoned); }
 	int GetLastOverkill() const;
 	FPersistentString GetTexturePath() const;
 	void SetTeam(ETeam InTeam);
@@ -112,7 +113,7 @@ public:
 	model::Vec2f GetVisualScale() const;
 	void SetRotation(float InRotation);
 
-	virtual void ApplyDamage(int InDamage, ETeam InSource);
+	virtual void ApplyDamage(int InDamage, DamageSource InSource);
 	void Heal(int InAmount);
 	void SetHealth(int InHealth);
 

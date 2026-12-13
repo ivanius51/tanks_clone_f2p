@@ -596,6 +596,7 @@
     <ClInclude Include="..\Classes\model\combat\CommandType.h" />
     <ClInclude Include="..\Classes\model\combat\Cooldown.h" />
     <ClInclude Include="..\Classes\model\combat\Countdown.h" />
+    <ClInclude Include="..\Classes\model\combat\DamageSource.h" />
     <ClInclude Include="..\Classes\model\combat\DeathPenalty.h" />
     <ClInclude Include="..\Classes\model\combat\DropRoller.h" />
     <ClInclude Include="..\Classes\model\combat\DropTimer.h" />

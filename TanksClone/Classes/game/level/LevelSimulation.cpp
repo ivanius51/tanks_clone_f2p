@@ -248,8 +248,9 @@ void LevelSimulation::UpdateSlotTanks()
 			if (bLive)
 			{
 				// The player came back: the tank is theirs again.
-				if (Tank->IsBotDriven())
+				if (Tank->IsLeftByPlayer())
 				{
+					Tank->SetLeftByPlayer(false);
 					Tank->SetBotDriven(model::ResourceId());
 				}
 				bSlotSpawned[Slot] = true;
@@ -303,6 +304,7 @@ void LevelSimulation::UpdateSlotTanks()
 			}
 			if (bLive && !Tank->IsBotDriven())
 			{
+				Tank->SetLeftByPlayer(true);
 				// The ally's own bot preset is what a leaving player's tank is driven by.
 				std::string PresetName;
 				if (config_refs::GetConfig(ids::configs::AllyTank).TryRead("bot_preset", PresetName))

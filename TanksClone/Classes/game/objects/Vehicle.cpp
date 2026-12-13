@@ -438,6 +438,7 @@ bool Vehicle::SpawnVolley(const WeaponDef& InWeapon)
 	Overrides.InsertOrAssign("friendly_fire_share", model::JsonValue(static_cast<double>(FriendlyFireShare)));
 	Overrides.InsertOrAssign("bullet_clash", model::JsonValue(bBulletClash));
 	Overrides.InsertOrAssign("team", model::JsonValue(GetTeam() == ETeam::Player ? "Player" : (GetTeam() == ETeam::Enemy ? "Enemy" : "Neutral")));
+	Overrides.InsertOrAssign("abandoned", model::JsonValue(IsLeftByPlayer()));
 	if (InWeapon.bLobbed)
 	{
 		Overrides.InsertOrAssign("lob_distance", model::JsonValue(static_cast<double>(model::LobFlight::ChooseDistance(FindFoeAhead() - MuzzleDistance,
@@ -737,7 +738,7 @@ int Vehicle::GetCoinReward() const
 	return CoinReward;
 }
 
-void Vehicle::ApplyDamage(const int InDamage, const ETeam InSource)
+void Vehicle::ApplyDamage(const int InDamage, const DamageSource InSource)
 {
 	if (InDamage <= 0)
 	{
@@ -754,7 +755,7 @@ void Vehicle::ApplyDamage(const int InDamage, const ETeam InSource)
 	MovableObject::ApplyDamage(std::max(1, InDamage - GetArmor()), InSource);
 }
 
-void Vehicle::ApplyDamageFrom(const int InDamage, const ETeam InSource, const model::Vec2f& InShotDirection)
+void Vehicle::ApplyDamageFrom(const int InDamage, const DamageSource InSource, const model::Vec2f& InShotDirection)
 {
 	const model::ShotSide Side = model::ShotSideClassifier::Classify(GetDirection(), { InShotDirection.X, InShotDirection.Y });
 	if (Side == model::ShotSide::Front && bFrontalShield && InDamage > 0)

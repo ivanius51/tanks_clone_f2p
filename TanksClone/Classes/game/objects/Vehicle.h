@@ -75,6 +75,9 @@ public:
 	/** A player who leaves hands the tank to a bot with the preset; an invalid preset gives it back to a human. */
 	void SetBotDriven(const model::ResourceId& InPreset);
 	bool IsBotDriven() const { return BotBrain != nullptr; }
+	/** The tank of a player who left: it earns no coins. Allies and bosses run by a bot are not such tanks. */
+	void SetLeftByPlayer(const bool bInLeft) { bLeftByPlayer = bInLeft; }
+	bool IsLeftByPlayer() const { return bLeftByPlayer; }
 	bool IsAiSuspended() const;
 	bool UseSecondaryAbility();
 	bool Shoot();
@@ -132,8 +135,8 @@ public:
 	bool HasPhases() const;
 	void SetOnPhaseCallback(const TFunction<void(Vehicle&, const TankPhaseDef&)>& InCallback);
 
-	void ApplyDamage(int InDamage, ETeam InSource) override;
-	void ApplyDamageFrom(int InDamage, ETeam InSource, const model::Vec2f& InShotDirection);
+	void ApplyDamage(int InDamage, DamageSource InSource) override;
+	void ApplyDamageFrom(int InDamage, DamageSource InSource, const model::Vec2f& InShotDirection);
 	bool HasFrontalShield() const;
 	void OnCommandReceived(const GameCommand& InCommand) override;
 
@@ -200,6 +203,7 @@ private:
 	void OnSideHit(int InHealthLost);
 	bool bFrozen = false;
 	bool bAiSuspended = false;
+	bool bLeftByPlayer = false;
 	EEnemyType EnemyKind = EEnemyType::Medium;
 	int ScoreReward = 100;
 	int CoinReward = 10;

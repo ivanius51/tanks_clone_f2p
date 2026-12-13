@@ -152,6 +152,6 @@ One camera, one light and heights drive every fake-3D effect (`model/ViewCamera`
 - Map buff bonuses (shield and fire-rate tiles)
 - Music and more sounds; volume settings
 - Controls: gamepad and key rebinding
-- Multiple players (local co-op)
+- Multiple players (local co-op). Local profiles with their own upgrades, damage and colours are done; next: guest wallets and per-seat results, a colour picker.
 - Mobile platforms (on-screen buttons and HUD scaling)
 - Tests: automatically validate configs (JSON validator at startup)

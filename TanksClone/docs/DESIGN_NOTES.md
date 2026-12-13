@@ -10,6 +10,11 @@ Dated decisions that still hold. Read when working on the named area. Plans and 
 - (2026-11-23) Level saving is lossless (`LevelDataLoader::WriteLevel`, `LevelData::Extra` keeps unknown keys); a unit test keeps shipped level files equal to the writer's output, so regenerate them after changing the writer. Format: `docs/LEVEL_FORMAT.md`.
 - Only self-made art ships; `reference_assets` is reference only (`docs/ART_GUIDE.md`).
 
+## Local profiles and co-op
+- (2026-12-13) `profiles.json` holds the players, `settings.json` the machine; `profile.json` is imported once. Each seat's tank has its own upgrades, damage and colours (`model::SeatLoadout`), recorded in the replay (format 3); playback never reads local profiles. Replays of format 2 made with a damaged tank may drift.
+- (2026-12-13) The owner pays for every upgrade and repair, guests have no wallet yet (phase 2). Repair is on the main menu only.
+- (2026-12-13) A tank whose player left earns no coins (`DamageSource::bAbandoned`); score and kill counts still grow. A per-seat damage source waits for phase 2 rewards.
+
 ## UI and engine quirks
 - Never switch scenes inside a scene's `onEnter` while it fades in (the next scene stays half entered: crash in `Bonus::Update`); start work in `onEnterTransitionDidFinish`.
 - Screens fit any aspect ratio: the design resolution is the visible area (`ui/ScreenFit`, EXACT_FIT). Use `GetScreenLayout()`, never `getDesignResolutionSize()` or `getVisibleOrigin()`. `TypedScene::onEnterTransitionDidFinish` re-centres (derived scenes call `TypedScene::`).
