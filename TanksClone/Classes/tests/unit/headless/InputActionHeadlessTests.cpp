@@ -182,7 +182,8 @@ void AddInputActionHeadlessTests(TestSuite& InSuite)
 						Stack.OnButton(model::InputButton::FromPad(model::PadButton::Start, 1), true);
 						InContext.Expect(Events.IsEmpty(), "player 1's start is not player 2's binding");
 						Stack.OnButton(model::InputButton::FromPad(model::PadButton::Start, 2), true);
-						InContext.Expect(Events.Size() == 1 && Events[0].Action == InputAction::Pause, "player 2's start pauses"); });
+						InContext.Expect(Events.Size() == 1 && Events[0].Action == InputAction::Pause, "player 2's start pauses");
+						InContext.Expect(!Events.IsEmpty() && Events[0].Device == model::InputDevice::Gamepad, "and says it was a pad"); });
 
 	InSuite.Add("Input: two buttons on one action; hold to fire", [](TestContext& InContext)
 		{

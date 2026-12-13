@@ -39,7 +39,7 @@ private:
 		InputContext Context{ InputContext::Menu };
 	};
 
-	void Emit(InputAction InAction, bool bInPressed) const;
+	void Emit(InputAction InAction, bool bInPressed, InputDevice InDevice) const;
 
 	const InputBindings& Bindings;
 	EventSink Sink;

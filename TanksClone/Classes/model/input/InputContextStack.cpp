@@ -75,7 +75,7 @@ void InputContextStack::OnButton(const InputButton& InButton, const bool bInPres
 			Count = std::max(0, Count - 1);
 			if (Count == 0)
 			{
-				Emit(Action, false);
+				Emit(Action, false, InButton.Device);
 			}
 		}
 		return;
@@ -97,7 +97,7 @@ void InputContextStack::OnButton(const InputButton& InButton, const bool bInPres
 	{
 		if (HeldCount[static_cast<std::size_t>(Action)]++ == 0)
 		{
-			Emit(Action, true);
+			Emit(Action, true, InButton.Device);
 		}
 	}
 }
@@ -115,16 +115,16 @@ void InputContextStack::ReleaseAll()
 		if (HeldCount[Index] > 0)
 		{
 			HeldCount[Index] = 0;
-			Emit(static_cast<InputAction>(Index), false);
+			Emit(static_cast<InputAction>(Index), false, InputDevice::Keyboard);
 		}
 	}
 }
 
-void InputContextStack::Emit(const InputAction InAction, const bool bInPressed) const
+void InputContextStack::Emit(const InputAction InAction, const bool bInPressed, const InputDevice InDevice) const
 {
 	if (Sink)
 	{
-		Sink(InputEvent{ InAction, bInPressed });
+		Sink(InputEvent{ InAction, bInPressed, 0, InDevice });
 	}
 }
 

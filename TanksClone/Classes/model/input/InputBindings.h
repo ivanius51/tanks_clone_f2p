@@ -70,6 +70,8 @@ struct InputEvent
 	bool bPressed{ false };
 	/** The player slot whose input raised it (0 when one player, and for every menu). */
 	std::size_t Slot{ 0 };
+	/** What the button that raised it belongs to. */
+	InputDevice Device{ InputDevice::Keyboard };
 };
 
 std::string GetContextName(InputContext InContext);
