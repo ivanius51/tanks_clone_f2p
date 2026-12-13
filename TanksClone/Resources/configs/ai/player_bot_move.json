@@ -4,6 +4,7 @@
 			"id": "path",
 			"bias": 0,
 			"considerations": [
+				{ "input": "base_tiles", "curve": "inverse", "min": 0, "max": 20, "weight": 0 },
 				{
 					"input": "has_enemy",
 					"curve": "step",
@@ -108,6 +109,7 @@
 			"id": "hold",
 			"bias": 0.7,
 			"considerations": [
+				{ "input": "base_tiles", "curve": "inverse", "min": 0, "max": 20, "weight": 0 },
 				{
 					"input": "has_enemy",
 					"curve": "step",

@@ -4,6 +4,7 @@
 			"id": "shoot_wall",
 			"bias": 0,
 			"considerations": [
+				{ "input": "base_safe", "curve": "step", "gate": true, "weight": 0 },
 				{
 					"input": "wall_ahead",
 					"curve": "step",

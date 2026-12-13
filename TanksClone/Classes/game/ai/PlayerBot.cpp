@@ -285,6 +285,11 @@ void PlayerBot::AddSituation(model::UtilityInputs& OutInputs) const
 	OutInputs.Set("reload_left", Danger.ReloadLeft);
 	OutInputs.Set("speed_factor", Danger.SpeedFactor);
 	OutInputs.Set("enemy_slowed", Danger.EnemySlowed);
+	const Wall* const Base{ AiQueries::FindBase() };
+	const Vehicle* const Driven{ Base ? AiQueries::FindPlayer() : nullptr };
+	OutInputs.Set("base_exists", Base ? 1.0f : 0.0f);
+	// Far away (99) without a base, so "close to the base" curves give nothing on such a level.
+	OutInputs.Set("base_tiles", Driven ? Driven->GetPosition().DistanceTo(Base->GetPosition()) / TileSize : 99.0f);
 }
 
 ECommandType PlayerBot::SurvivalMove(const std::string& InDecision, const Vehicle& InPlayer) const
@@ -324,6 +329,7 @@ const Vehicle* PlayerBot::FindTarget(const Vehicle& InPlayer) const
 	const Vehicle* Banned{ nullptr };
 	float BestScore{ 0.0f };
 	const model::Vec2f& Direction{ InPlayer.GetDirection() };
+	const Wall* const Base{ AiQueries::FindBase() };
 	GameContext::Get<ObjectsFactory>().ForEachObject<Vehicle>([&](Vehicle& InTank)
 		{
 		if (InTank.GetTeam() == InPlayer.GetTeam() || InTank.GetTeam() == ETeam::Neutral || InTank.IsDestroying() || !InTank.IsInWorld())
@@ -336,6 +342,7 @@ const Vehicle* PlayerBot::FindTarget(const Vehicle& InPlayer) const
 		Inputs.Set("is_current", &InTank == Target ? 1.0f : 0.0f);
 		Inputs.Set("health_share", InTank.GetMaxHealth() > 0 ? static_cast<float>(InTank.GetHealth()) / InTank.GetMaxHealth() : 1.0f);
 		Inputs.Set("in_line", Delta.Dot(Direction) > 0.0f && std::fabs(Delta.Cross(Direction)) < Settings.GetAimTolerance() ? 1.0f : 0.0f);
+		Inputs.Set("base_enemy_tiles", Base ? InTank.GetPosition().DistanceTo(Base->GetPosition()) / TileSize : 99.0f);
 		const TArray<model::UtilityScore> Scores{ TargetTable.Score(Inputs) };
 		const float Value{ Scores.IsEmpty() ? 0.0f : Scores[0].Score };
 		const bool bBanned{ &InTank == BannedTarget && Clock < BannedUntil };
@@ -406,6 +413,17 @@ void PlayerBot::FireAndUse(Vehicle& InPlayer, const float InDelta)
 	Inputs.Set("enemy_ahead", Enemy && Delta.Dot(Direction) > 0.0f ? 1.0f : 0.0f);
 	Inputs.Set("enemy_aligned", Enemy && (bInTheWay || Lateral < Settings.GetAimTolerance()) ? 1.0f : 0.0f);
 	Inputs.Set("enemy_clear", Enemy && !AiQueries::IsShieldedAhead(InPlayer, Delta.Length()) ? 1.0f : 0.0f);
+	// A shot that would land on the base or the bricks around it opens the own base to the enemy.
+	bool bBaseSafe{ true };
+	if (const Wall* const Base = AiQueries::FindBase())
+	{
+		float Distance{ TileSize * 6.0f };
+		if (AiQueries::FindSolidAhead(InPlayer, Distance, Distance))
+		{
+			bBaseSafe = (InPlayer.GetPosition() + Direction * Distance).DistanceTo(Base->GetPosition()) > TileSize * 2.5f;
+		}
+	}
+	Inputs.Set("base_safe", bBaseSafe ? 1.0f : 0.0f);
 	AddSituation(Inputs);
 
 	const std::string Decided{ DecisionTable.Choose(Inputs, WallDecision, DecisionTable.GetStickiness(WallStickiness)) };
