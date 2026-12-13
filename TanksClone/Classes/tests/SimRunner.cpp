@@ -495,7 +495,7 @@ int RunSimulationNoWindow()
 					std::this_thread::sleep_until(FrameStart + std::chrono::milliseconds(33));
 					continue;
 				}
-				for (int Step = 0; Step < 600 && !Runner.IsFinished(); ++Step)
+				for (int Step{ 0 }; Step < 600 && !Runner.IsFinished(); ++Step)
 				{
 					Runner.Step(1.0f / 60.0f);
 					Seconds += 1.0f / 60.0f;

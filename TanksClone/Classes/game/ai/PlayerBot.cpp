@@ -276,14 +276,13 @@ void PlayerBot::UpdateSituation(const Vehicle& InPlayer, const float InDelta)
 		// Out of the lane: turn a quarter, then drive the rest of the body's width.
 		const float Sideways{ std::max(0.0f, Body - std::fabs((Position - InBullet.GetPosition()).Cross(Heading))) };
 		const float Speed{ InPlayer.GetSpeed() };
-		Now.CanEscape = Speed > 0.0f && InPlayer.GetTurnTime() * std::fabs(Flight.Dot(InPlayer.GetDirection()) > 0.5f ? 0.0f : 1.0f) + Sideways / Speed < Seconds ? 1.0f : 0.0f;
+		Now.CanEscape = Speed > 0.0f && TurnSeconds(InPlayer, Flight) + Sideways / Speed < Seconds ? 1.0f : 0.0f;
 		Now.BlockFacing = std::fabs(Heading.X) > std::fabs(Heading.Y) ? model::Vec2f(Heading.X > 0.0f ? -1.0f : 1.0f, 0.0f) : model::Vec2f(0.0f, Heading.Y > 0.0f ? -1.0f : 1.0f);
-		const float Facing{ Now.BlockFacing.Dot(InPlayer.GetDirection()) };
-		const float Turn{ Facing > 0.5f ? 0.0f : InPlayer.GetTurnTime() * (Facing < -0.5f ? 2.0f : 1.0f) };
-		Now.CanBlock = std::max(Turn, InPlayer.GetReloadRemaining()) < Seconds ? 1.0f : 0.0f; });
+		// Shells destroy each other only on a difficulty with bullet clash, the same for both sides.
+		Now.CanBlock = InPlayer.HasBulletClash() && std::max(TurnSeconds(InPlayer, Now.BlockFacing), InPlayer.GetReloadRemaining()) < Seconds ? 1.0f : 0.0f; });
 	if (Nearest && Now.ImpactSeconds < 99.0f)
 	{
-		Now.CanKillFirst = AimAt(InPlayer, *Nearest).Seconds < Now.ImpactSeconds ? 1.0f : 0.0f;
+		Now.CanKillFirst = InPlayer.GetDamage() >= Nearest->GetHealth() && AimAt(InPlayer, *Nearest).Seconds < Now.ImpactSeconds ? 1.0f : 0.0f;
 	}
 	bool bThreat{ false };
 	GameContext::Get<ObjectsFactory>().ForEachObject<Bullet>([&](Bullet& InBullet)
@@ -335,10 +334,10 @@ void PlayerBot::AddSituation(model::UtilityInputs& OutInputs) const
 	OutInputs.Set("speed_factor", Danger.SpeedFactor);
 	OutInputs.Set("enemy_slowed", Danger.EnemySlowed);
 	const Wall* const Base{ AiQueries::FindBase() };
-	const Vehicle* const Driven{ Base ? AiQueries::FindPlayer() : nullptr };
+	const Vehicle* const Own{ Base ? Driven ? Driven : AiQueries::FindPlayer() : nullptr };
 	OutInputs.Set("base_exists", Base ? 1.0f : 0.0f);
 	// Far away (99) without a base, so "close to the base" curves give nothing on such a level.
-	OutInputs.Set("base_tiles", Driven ? Driven->GetPosition().DistanceTo(Base->GetPosition()) / TileSize : 99.0f);
+	OutInputs.Set("base_tiles", Own ? Own->GetPosition().DistanceTo(Base->GetPosition()) / TileSize : 99.0f);
 }
 
 ECommandType PlayerBot::SurvivalMove(const std::string& InDecision, const Vehicle& InPlayer) const
@@ -466,17 +465,9 @@ void PlayerBot::FireAndUse(Vehicle& InPlayer, const float InDelta)
 	Inputs.Set("enemy_ahead", Enemy && Delta.Dot(Direction) > 0.0f ? 1.0f : 0.0f);
 	Inputs.Set("enemy_aligned", Enemy && (bInTheWay || Lateral < Settings.GetAimTolerance()) ? 1.0f : 0.0f);
 	Inputs.Set("enemy_clear", Enemy && !AiQueries::IsShieldedAhead(InPlayer, Delta.Length()) ? 1.0f : 0.0f);
-	// A shot that would land on the base or the bricks around it opens the own base to the enemy.
-	bool bBaseSafe{ true };
-	if (const Wall* const Base = AiQueries::FindBase())
-	{
-		float Distance{ TileSize * 6.0f };
-		if (AiQueries::FindSolidAhead(InPlayer, Distance, Distance))
-		{
-			bBaseSafe = (InPlayer.GetPosition() + Direction * Distance).DistanceTo(Base->GetPosition()) > TileSize * 2.5f;
-		}
-	}
-	Inputs.Set("base_safe", bBaseSafe ? 1.0f : 0.0f);
+	Inputs.Set("base_safe", IsBaseSafe(InPlayer, Direction) ? 1.0f : 0.0f);
+	// The tank may have turned since the last think.
+	TargetAim = Enemy ? AimAt(InPlayer, *Enemy) : Aim{};
 	AddSituation(Inputs);
 
 	const std::string Decided{ DecisionTable.Choose(Inputs, WallDecision, DecisionTable.GetStickiness(WallStickiness)) };
@@ -953,7 +944,9 @@ void PlayerBot::Halt()
 PlayerBot::Aim PlayerBot::AimAt(const Vehicle& InPlayer, const Vehicle& InEnemy)
 {
 	Aim Best;
-	if (InPlayer.GetActiveWeapon().BulletConfig.IsEmpty())
+	// Mortars and mines do not fly straight: nothing to solve for them.
+	const WeaponDef& Weapon{ InPlayer.GetActiveWeapon() };
+	if (Weapon.BulletConfig.IsEmpty() || Weapon.bLobbed || Weapon.bDropsBehind)
 	{
 		return Best;
 	}
@@ -967,13 +960,15 @@ PlayerBot::Aim PlayerBot::AimAt(const Vehicle& InPlayer, const Vehicle& InEnemy)
 	Query.Muzzle = TileSize * 0.6f;
 	Query.ShellSpeed = Bullet.GetValueOr("speed", 0.0f) * InPlayer.GetBulletSpeedScale();
 	Query.HalfWidth = InEnemy.GetCollisionRect().Size.X * 0.5f;
+	const float Range{ Bullet.GetValueOr("range_tiles", 0.0f) * TileSize };
 	for (const model::Vec2f& Facing : { model::Vec2f(0.0f, 1.0f), model::Vec2f(1.0f, 0.0f), model::Vec2f(0.0f, -1.0f), model::Vec2f(-1.0f, 0.0f) })
 	{
 		const float Alignment{ Facing.Dot(InPlayer.GetDirection()) };
 		Query.Direction = Facing;
-		Query.TurnSeconds = Alignment > 0.5f ? 0.0f : InPlayer.GetTurnTime() * (Alignment < -0.5f ? 2.0f : 1.0f);
+		Query.TurnSeconds = TurnSeconds(InPlayer, Facing);
 		const model::ShotSolution Shot{ model::ShotSolver::Solve(Query) };
-		if (!Shot.bHits)
+		// A shell fades at its range (0 is unlimited).
+		if (!Shot.bHits || (Range > 0.0f && Query.ShellSpeed * std::max(0.0f, Shot.Seconds - std::max(Query.TurnSeconds, Query.ReloadSeconds)) > Range))
 		{
 			continue;
 		}
@@ -1005,10 +1000,24 @@ void PlayerBot::TurnAndShoot(Vehicle& InPlayer, const model::Vec2f& InFacing)
 		GiveMove(InPlayer, AiQueries::MoveAlongMajorAxis(InFacing));
 	}
 	GiveMove(InPlayer, ECommandType::Stop);
-	if (InPlayer.Control(ECommandType::Shoot))
+	if (IsBaseSafe(InPlayer, InFacing) && InPlayer.Control(ECommandType::Shoot))
 	{
 		++ShotsFired;
 	}
+}
+
+float PlayerBot::TurnSeconds(const Vehicle& InPlayer, const model::Vec2f& InFacing)
+{
+	const float Alignment{ InFacing.Dot(InPlayer.GetDirection()) };
+	return Alignment > 0.5f ? 0.0f : InPlayer.GetTurnTime() * (Alignment < -0.5f ? 2.0f : 1.0f);
+}
+
+bool PlayerBot::IsBaseSafe(const Vehicle& InPlayer, const model::Vec2f& InFacing)
+{
+	const Wall* const Base{ AiQueries::FindBase() };
+	float Distance{ TileSize * 6.0f };
+	return !Base || !AiQueries::FindSolidFrom(InPlayer.GetPosition(), InFacing, Distance)
+		|| (InPlayer.GetPosition() + InFacing * Distance).DistanceTo(Base->GetPosition()) > TileSize * 2.5f;
 }
 
 void PlayerBot::GiveMove(Vehicle& InPlayer, const ECommandType InMove)

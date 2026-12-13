@@ -177,6 +177,9 @@ private:
 		float Seconds{ 99.0f };
 		model::Vec2f Facing;
 	};
+	static float TurnSeconds(const Vehicle& InPlayer, const model::Vec2f& InFacing);
+	/** False when a shot along InFacing would land on the own base or the bricks around it. */
+	static bool IsBaseSafe(const Vehicle& InPlayer, const model::Vec2f& InFacing);
 	static Aim AimAt(const Vehicle& InPlayer, const Vehicle& InEnemy);
 	/** Turns to InFacing without driving and shoots; the shot is queued until the turn ends. */
 	void TurnAndShoot(Vehicle& InPlayer, const model::Vec2f& InFacing);

@@ -64,13 +64,20 @@ def run_levels(levels):
     return {r["level"]: r for r in data["runs"]}
 
 
+def points(run):
+    """Health kept plus damage dealt; the window runner reports neither, so its kills count."""
+    if "damage_dealt" in run:
+        return round(run.get("health_left", 0) + run["damage_dealt"], 1)
+    return run.get("kills", 0)
+
+
 def score(run):
     """Higher is better: a win, then more kills, then less time. In an enemy lab a LOST player is the win: the enemy kills it, with few player kills, fast."""
     if ENEMY:
         lost = run.get("outcome") == "LOST"
         return (1 if lost else 0, run.get("player_damage", 0), -run.get("kills", 0), -run.get("game_seconds", 0) if lost else 0)
     won = run.get("outcome") == "WON"
-    return (run.get("wins", 1 if won else 0), round(run.get("health_left", 0) + run.get("damage_dealt", 0), 1), -run.get("game_seconds", 0) if won else 0)
+    return (run.get("wins", 1 if won else 0), points(run), -run.get("game_seconds", 0) if won else 0)
 
 
 def score_set(results):
@@ -81,7 +88,7 @@ def score_set(results):
     # Wins are counted per game (level x seed), so a change that wins 5 of 12 seeds beats one that wins 4.
     wins = sum(r.get("wins", 1 if r.get("outcome") == "WON" else 0) for r in results.values())
     # More wins, then more health kept plus damage dealt (won or lost), then faster wins.
-    return (wins, round(sum(r.get("health_left", 0) + r.get("damage_dealt", 0) for r in results.values()), 1), -round(sum(r.get("game_seconds", 0) for r in results.values() if r.get("outcome") == "WON")))
+    return (wins, round(sum(points(r) for r in results.values()), 1), -round(sum(r.get("game_seconds", 0) for r in results.values() if r.get("outcome") == "WON")))
 
 
 def worst(results):

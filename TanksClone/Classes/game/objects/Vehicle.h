@@ -127,6 +127,7 @@ public:
 	int GetArmor() const;
 	float GetReloadProgress() const;
 	float GetReloadRemaining() const;
+	bool HasBulletClash() const { return bBulletClash; }
 
 	int GetDamage() const override;
 
