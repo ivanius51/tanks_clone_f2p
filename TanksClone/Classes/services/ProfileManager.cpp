@@ -246,7 +246,7 @@ const PlayerProfile& ProfileManager::CycleSeatProfile(const std::size_t InSeat)
 		}
 	}
 	const PlayerProfile& Last{ GetForSeat(InSeat) };
-	if (InSeat > 0 && (!Last.Upgrades.IsEmpty() || Last.DamageSteps > 0 || Last.BestScore > 0))
+	if (InSeat > 0 && (!Last.Upgrades.IsEmpty() || Last.DamageSteps > 0 || Last.BestScore > 0 || Last.Coins > 0))
 	{
 		const FPersistentString Made{ Create().Id };
 		AssignSeat(InSeat, Made.View());

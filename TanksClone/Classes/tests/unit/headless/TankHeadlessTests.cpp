@@ -308,7 +308,7 @@ void AddTankHeadlessTests(TestSuite& InSuite)
 			Manager.Load();
 			const FPersistentString First{ Manager.EnsureSeatProfile(1).Id };
 			InContext.Expect(Manager.CycleSeatProfile(1).Id == First && Manager.GetProfileCount() == 2, "an unused guest is not multiplied");
-			Manager.Find(First.View())->DamageSteps = 1;
+			Manager.Find(First.View())->Coins = 5;
 			const FPersistentString Second{ Manager.CycleSeatProfile(1).Id };
 			InContext.Expect(Second != First && Manager.GetProfileCount() == 3, "a new one after a used one");
 			InContext.Expect(Manager.CycleSeatProfile(1).Id == First, "and round to the first again");
@@ -364,6 +364,13 @@ void AddTankHeadlessTests(TestSuite& InSuite)
 			InContext.ExpectEqual(Payout.Coins[1], 90, "own coins and half the bonus");
 			InContext.ExpectEqual(Payout.Coins[2], 30, "a player who left keeps what they earned, with no bonus");
 			InContext.ExpectEqual(Payout.Coins[0], 75, "the rest");
+
+			const bool Nobody[model::MaxPlayerSlots]{};
+			InContext.ExpectEqual(model::RunPayout::Split(Session, 100, Nobody).Coins[0], 125, "alone at the end, the owner has the whole bonus");
+			const bool Everybody[model::MaxPlayerSlots]{ false, true, true, true };
+			const model::RunPayout Shared{ model::RunPayout::Split(Session, 101, Everybody) };
+			InContext.ExpectEqual(Shared.Coins[3], 25, "a fourth of the bonus, rounded down");
+			InContext.ExpectEqual(Shared.Coins[0] + Shared.Coins[1] + Shared.Coins[2] + Shared.Coins[3], 195, "no coin is lost to rounding");
 
 			FakeStorage Storage;
 			ProfileManager Manager(&Storage);

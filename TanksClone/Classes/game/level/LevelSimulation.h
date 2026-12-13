@@ -76,9 +76,9 @@ public:
 	/** The computer-driven friend of the player: a tank of the player's team whose own bot brain drives it. */
 	Vehicle* SpawnAlly(ports::FViewLayer InWorld, const model::RectF& InBounds, const model::Vec2f& InPosition);
 
-	/** A tank a human of the players' team still drives (the given one not counted): the level goes on while there is one. */
 	/** A player sits in the seat now (their pad may be lost). */
 	bool IsSlotPresent(const std::size_t InSlot) const { return bSlotPresent[InSlot]; }
+	/** A tank a human of the players' team still drives (the given one not counted): the level goes on while there is one. */
 	static bool HasLiveHuman(const GameObjectState* InExcept = nullptr);
 
 	/** Playback: the secondary seats and their commands come from the recording, not from the devices. */
