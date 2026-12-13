@@ -206,6 +206,8 @@
 	"UPGRADE_AMMO_BELT_INFO": "+10 снарядів за рівень. Секрет ветерана.",
 	"RESULT_DAMAGED": "Наступна спроба: здоров'я і снаряди",
 	"RESULT_REPAIR_COST": "Повний ремонт коштує",
+	"RESULT_SEAT_COLUMNS": "Вороги / Рахунок / Монети",
+	"RESULT_SEAT_COLUMNS_CUSTOM": "Вороги / Рахунок",
 	"RESULT_REPAIR": "Полагодити й повторити",
 	"RESULT_COINS": "Отримано монет",
 	"RESULT_NEXT": "Наступний рівень",

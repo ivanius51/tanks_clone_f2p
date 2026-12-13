@@ -206,6 +206,8 @@
 	"UPGRADE_AMMO_BELT_INFO": "+10 pocisków na poziom. Sekret weterana.",
 	"RESULT_DAMAGED": "Następna próba zaczyna się ze zdrowiem i amunicją",
 	"RESULT_REPAIR_COST": "Pełna naprawa kosztuje",
+	"RESULT_SEAT_COLUMNS": "Wrogowie / Wynik / Monety",
+	"RESULT_SEAT_COLUMNS_CUSTOM": "Wrogowie / Wynik",
 	"RESULT_REPAIR": "Napraw i spróbuj ponownie",
 	"RESULT_COINS": "Zdobyte monety",
 	"RESULT_NEXT": "Następny poziom",

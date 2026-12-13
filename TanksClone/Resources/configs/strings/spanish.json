@@ -206,6 +206,8 @@
 	"UPGRADE_AMMO_BELT_INFO": "+10 proyectiles por nivel. El secreto de un veterano.",
 	"RESULT_DAMAGED": "El próximo intento empieza con salud y munición",
 	"RESULT_REPAIR_COST": "La reparación completa cuesta",
+	"RESULT_SEAT_COLUMNS": "Enemigos / Puntos / Monedas",
+	"RESULT_SEAT_COLUMNS_CUSTOM": "Enemigos / Puntos",
 	"RESULT_REPAIR": "Reparar y reintentar",
 	"RESULT_COINS": "Monedas ganadas",
 	"RESULT_NEXT": "Siguiente nivel",

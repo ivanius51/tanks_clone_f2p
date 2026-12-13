@@ -39,13 +39,17 @@ namespace
 			}
 			++Players;
 			const model::SeatTotals& Totals{ InContext.Session->Seats[Seat] };
-			Result += "\n" + Profile->Name + ": " + Text("RESULT_KILLS") + " " + std::to_string(Totals.Kills) + ", " + Text("RESULT_SCORE") + " " + std::to_string(Totals.Score);
+			Result += "\n" + Profile->Name + ":  " + std::to_string(Totals.Kills) + " / " + std::to_string(Totals.Score);
 			if (!InContext.bCustom)
 			{
-				Result += ", " + Text("RESULT_COINS") + " " + std::to_string(InPayout.Coins[Seat]);
+				Result += " / " + std::to_string(InPayout.Coins[Seat]);
 			}
 		}
-		return Players > 1 ? "\n" + Result : std::string();
+		if (Players < 2)
+		{
+			return std::string();
+		}
+		return "\n\n" + Text(InContext.bCustom ? "RESULT_SEAT_COLUMNS_CUSTOM" : "RESULT_SEAT_COLUMNS") + Result;
 	}
 }
 

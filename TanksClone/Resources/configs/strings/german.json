@@ -206,6 +206,8 @@
 	"UPGRADE_AMMO_BELT_INFO": "+10 Granaten pro Stufe. Das Geheimnis eines Veteranen.",
 	"RESULT_DAMAGED": "Der nächste Versuch startet mit Gesundheit und Munition",
 	"RESULT_REPAIR_COST": "Komplettreparatur kostet",
+	"RESULT_SEAT_COLUMNS": "Feinde / Punkte / Münzen",
+	"RESULT_SEAT_COLUMNS_CUSTOM": "Feinde / Punkte",
 	"RESULT_REPAIR": "Reparieren und erneut versuchen",
 	"RESULT_COINS": "Verdiente Münzen",
 	"RESULT_NEXT": "Nächstes Level",

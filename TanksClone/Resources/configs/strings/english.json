@@ -206,6 +206,8 @@
 	"UPGRADE_AMMO_BELT_INFO": "+10 shells per level. A veteran's secret.",
 	"RESULT_DAMAGED": "Next try starts with health and ammo",
 	"RESULT_REPAIR_COST": "Full repair costs",
+	"RESULT_SEAT_COLUMNS": "Kills / Score / Coins",
+	"RESULT_SEAT_COLUMNS_CUSTOM": "Kills / Score",
 	"RESULT_REPAIR": "Repair and retry",
 	"RESULT_COINS": "Coins earned",
 	"RESULT_NEXT": "Next level",
