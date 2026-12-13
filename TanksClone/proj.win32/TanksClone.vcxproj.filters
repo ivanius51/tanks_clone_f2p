@@ -1484,6 +1484,9 @@
     <ClInclude Include="..\Classes\model\progression\HoverBook.h">
       <Filter>Classes\model\progression</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\model\progression\RunPayout.h">
+      <Filter>Classes\model\progression</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\model\progression\UpgradeTree.h">
       <Filter>Classes\model\progression</Filter>
     </ClInclude>

@@ -424,7 +424,7 @@ void UpgradesScene::Refresh()
 		}
 		ProfilePick->SetText(Name);
 	}
-	Texts->SetText("coins", Text("UPGRADES_COINS") + ": " + std::to_string(GameContext::Get<ProfileManager>().GetOwner().Coins));
+	Texts->SetText("coins", Text("UPGRADES_COINS") + ": " + std::to_string(Buyer().Coins));
 	SetFocus(Focused);
 	DrawHandles();
 }

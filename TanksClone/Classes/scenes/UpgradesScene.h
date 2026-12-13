@@ -33,7 +33,7 @@ class LayoutWidget;
  * The shop as a blueprint of the player's tank, seen from the top and from the side. Vehicle upgrades are round nodes
  * linked to the part they improve; the weapons are a row of tabs above the turret, and the picked weapon's upgrades
  * show in a box. Arrows or a tap move the focus, the side panel tells what the focused upgrade does and buys it.
- * With several local profiles the panel also picks whose tank is being improved; the owner pays.
+ * With several local profiles the panel also picks whose tank is being improved; that profile pays.
  */
 class UpgradesScene : public TypedScene<SceneKind::Upgrades>
 {

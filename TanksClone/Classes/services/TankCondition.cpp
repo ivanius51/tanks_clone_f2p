@@ -61,7 +61,8 @@ int TankCondition::GetRepairCost() const
 
 bool TankCondition::CanAffordRepair() const
 {
-	return IsDamaged() && GameContext::Get<ProfileManager>().GetOwner().Coins >= GetRepairCost();
+	const PlayerProfile* const Profile{ GameContext::Get<ProfileManager>().Find(ProfileId) };
+	return IsDamaged() && Profile && Profile->Coins >= GetRepairCost();
 }
 
 bool TankCondition::Repair()
@@ -76,7 +77,7 @@ bool TankCondition::Repair()
 	{
 		return false;
 	}
-	Profiles.GetOwner().Coins -= GetRepairCost();
+	Profile->Coins -= GetRepairCost();
 	Profile->DamageSteps = 0;
 	Profiles.Save();
 	Deaths = 0;

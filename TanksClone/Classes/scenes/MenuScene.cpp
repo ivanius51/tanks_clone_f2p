@@ -386,7 +386,7 @@ void MenuScene::RefreshSeat()
 	std::string Shown{ std::to_string(State) + "/" + std::to_string(static_cast<int>(Device)) };
 	if (Guest)
 	{
-		Shown += "/" + Guest->Id.ToString() + "/" + std::to_string(Condition ? Condition->GetDeaths() : 0) + "/" + std::to_string(Profiles.GetOwner().Coins);
+		Shown += "/" + Guest->Id.ToString() + "/" + std::to_string(Condition ? Condition->GetDeaths() : 0) + "/" + std::to_string(Guest->Coins);
 	}
 	if (Shown == SeatShown)
 	{
@@ -411,7 +411,7 @@ void MenuScene::RefreshSeat()
 			{
 				Name.replace(At, 3, Guest->Name);
 			}
-			SeatProfileButton->SetText(Name);
+			SeatProfileButton->SetText(Name + "  {icon:bonus_coin} " + std::to_string(Guest->Coins));
 		}
 	}
 	if (SeatRepairButton)

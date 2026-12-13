@@ -34,6 +34,8 @@ struct LevelResultContext
 	std::string LoseReasonKey;
 	/** The profile that played each seat; empty for a seat that got no tank. */
 	FPersistentString SeatProfiles[model::MaxPlayerSlots];
+	/** Seats a player still sits in at the end. */
+	bool bSeated[model::MaxPlayerSlots]{};
 	ResultAction Restart;
 	ResultAction Leave;
 	/** Empty when there is no recording to watch. */

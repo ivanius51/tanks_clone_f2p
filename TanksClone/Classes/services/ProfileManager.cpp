@@ -275,6 +275,17 @@ void ProfileManager::RecordScore(const std::string_view InProfileId, const std::
 	ModeBest = std::max(ModeBest, InScore);
 }
 
+void ProfileManager::PayRun(const FPersistentString (&InSeatProfiles)[model::MaxPlayerSlots], const model::RunPayout& InPayout)
+{
+	GetOwner().Coins += InPayout.Coins[0];
+	for (std::size_t Seat = 1; Seat < model::MaxPlayerSlots; ++Seat)
+	{
+		PlayerProfile* const Guest{ Find(InSeatProfiles[Seat].View()) };
+		PlayerProfile& Receiver{ Guest ? *Guest : GetOwner() };
+		Receiver.Coins += InPayout.Coins[Seat];
+	}
+}
+
 void ProfileManager::RecordDeath(const std::string_view InProfileId)
 {
 	PlayerProfile* const Found = Find(InProfileId);

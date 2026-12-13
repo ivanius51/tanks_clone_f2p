@@ -651,6 +651,7 @@
     <ClInclude Include="..\Classes\model\progression\CampaignList.h" />
     <ClInclude Include="..\Classes\model\progression\DifficultyBook.h" />
     <ClInclude Include="..\Classes\model\progression\HoverBook.h" />
+    <ClInclude Include="..\Classes\model\progression\RunPayout.h" />
     <ClInclude Include="..\Classes\model\progression\UpgradeTree.h" />
     <ClInclude Include="..\Classes\model\render\Animation.h" />
     <ClInclude Include="..\Classes\model\render\Attachment.h" />

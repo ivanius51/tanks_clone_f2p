@@ -11,6 +11,7 @@
 #include "templates/TContainers.h"
 #include "templates/TTemplateHelper.h"
 #include "model/player/SeatLoadout.h"
+#include "model/progression/RunPayout.h"
 #include "model/render/TankColors.h"
 
 namespace game::ports
@@ -118,6 +119,8 @@ public:
 	void RecordDeath(std::string_view InProfileId);
 	/** Keeps the score as the profile's best, overall and on the difficulty, if it beats it. Does not save. */
 	void RecordScore(std::string_view InProfileId, std::string_view InDifficulty, int InScore);
+	/** Puts each seat's coins in its profile's wallet; a seat with no profile is paid to the owner. Does not save. */
+	void PayRun(const FPersistentString (&InSeatProfiles)[model::MaxPlayerSlots], const model::RunPayout& InPayout);
 	/**
 	 * The next profile for a guest seat: through the guests nobody else sits with, then a new one (none is made while the
 	 * current one is still unused). The new choice is saved.

@@ -24,6 +24,29 @@ namespace game::view::cocos
 namespace
 {
 	constexpr int WinCoinsPerLevel{ 50 };
+
+	/** One line for each player, when more than one played. */
+	std::string DescribeSeats(const LevelResultContext& InContext, const model::RunPayout& InPayout)
+	{
+		std::string Result;
+		int Players{ 0 };
+		for (std::size_t Seat = 0; Seat < model::MaxPlayerSlots; ++Seat)
+		{
+			const PlayerProfile* const Profile{ GameContext::Get<ProfileManager>().Find(InContext.SeatProfiles[Seat].View()) };
+			if (!Profile)
+			{
+				continue;
+			}
+			++Players;
+			const model::SeatTotals& Totals{ InContext.Session->Seats[Seat] };
+			Result += "\n" + Profile->Name + ": " + Text("RESULT_KILLS") + " " + std::to_string(Totals.Kills) + ", " + Text("RESULT_SCORE") + " " + std::to_string(Totals.Score);
+			if (!InContext.bCustom)
+			{
+				Result += ", " + Text("RESULT_COINS") + " " + std::to_string(InPayout.Coins[Seat]);
+			}
+		}
+		return Players > 1 ? "\n" + Result : std::string();
+	}
 }
 
 int GetDamageSteps()
@@ -75,16 +98,19 @@ void ShowLevelResult(const LevelResultContext& InContext, const bool bInWon)
 		const model::CampaignDef* const Found = Library.FindCampaign(InContext.CampaignId);
 		bCampaignHasNext = bInWon && Found && InContext.CampaignPosition + 1 < static_cast<int>(Found->LevelIds.Size());
 	}
+	model::RunPayout Payout;
 	// Coins and progress are earned only in the real levels.
 	if (!InContext.bCustom)
 	{
 		auto& CurrentProfile{ GameContext::Get<ProfileManager>().GetOwner() };
+		const int CompletionCoins{ bInWon ? ScaleCoins(WinCoinsPerLevel * (LevelIndex + 1)) : 0 };
+		Session.Coins += CompletionCoins;
 		if (bInWon)
 		{
-			Session.Coins += ScaleCoins(WinCoinsPerLevel * (LevelIndex + 1));
 			CurrentProfile.LevelsCompleted = std::max(CurrentProfile.LevelsCompleted, LevelIndex + 1);
 		}
-		CurrentProfile.Coins += Session.Coins;
+		Payout = model::RunPayout::Split(Session, CompletionCoins, InContext.bSeated);
+		GameContext::Get<ProfileManager>().PayRun(InContext.SeatProfiles, Payout);
 		// the score is the team's: everybody who played takes it as their own
 		for (const FPersistentString& SeatProfile : InContext.SeatProfiles)
 		{
@@ -112,6 +138,7 @@ void ShowLevelResult(const LevelResultContext& InContext, const bool bInWon)
 	{
 		Message += "\n" + Text("RESULT_COINS") + ": " + std::to_string(Session.Coins);
 	}
+	Message += DescribeSeats(InContext, Payout);
 	for (const std::string& Achievement : NewAchievements)
 	{
 		Message += "\n" + Text("RESULT_ACHIEVEMENT") + ": " + Achievement;

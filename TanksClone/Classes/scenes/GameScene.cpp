@@ -1211,6 +1211,10 @@ void GameScene::ShowResult(const bool bInWon)
 	Result.CampaignPosition = Campaign.Position;
 	Result.LoseReasonKey = Outcome.GetLoseReason();
 	std::copy(std::begin(SeatProfiles), std::end(SeatProfiles), std::begin(Result.SeatProfiles));
+	for (std::size_t Seat = 1; Seat < model::MaxPlayerSlots; ++Seat)
+	{
+		Result.bSeated[Seat] = !SeatProfiles[Seat].IsEmpty() && Sim.IsSlotPresent(Seat);
+	}
 	Result.Restart = [this]()
 	{ Restart(); };
 	Result.Leave = [this]()

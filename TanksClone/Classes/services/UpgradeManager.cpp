@@ -103,7 +103,7 @@ int UpgradeManager::GetNextCost(const PlayerProfile& InProfile, const std::strin
 bool UpgradeManager::CanBuy(const PlayerProfile& InProfile, const std::string_view InId) const
 {
 	const int Cost{ GetNextCost(InProfile, InId) };
-	return Cost >= 0 && IsOpen(InProfile, InId) && !IsHidden(InId) && GameContext::Get<ProfileManager>().GetOwner().Coins >= Cost;
+	return Cost >= 0 && IsOpen(InProfile, InId) && !IsHidden(InId) && InProfile.Coins >= Cost;
 }
 
 bool UpgradeManager::IsOpen(const PlayerProfile& InProfile, const std::string_view InId) const
@@ -131,7 +131,7 @@ bool UpgradeManager::Buy(PlayerProfile& InProfile, const std::string_view InId)
 		return false;
 	}
 
-	GameContext::Get<ProfileManager>().GetOwner().Coins -= GetNextCost(InProfile, InId);
+	InProfile.Coins -= GetNextCost(InProfile, InId);
 	InProfile.Upgrades[InId] = GetLevel(InProfile, InId) + 1;
 	GameContext::Get<ProfileManager>().Save();
 	return true;

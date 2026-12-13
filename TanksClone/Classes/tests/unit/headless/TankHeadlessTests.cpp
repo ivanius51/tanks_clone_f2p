@@ -352,7 +352,29 @@ void AddTankHeadlessTests(TestSuite& InSuite)
 			InContext.ExpectEqual(Again.GetOwner().BestScore, 500, "the owner's best");
 			InContext.Expect(Read && Read->BestScore == 300 && Read->BestScores.Find(FPersistentString("normal")) && *Read->BestScores.Find(FPersistentString("normal")) == 300, "the guest's best is kept, a lower score does not replace it"); });
 
-	InSuite.Add("Death penalty: the owner pays for a guest's repair", [](TestContext& InContext)
+	InSuite.Add("Payout: guests keep their own coins and share the completion bonus, the owner gets the rest", [](TestContext& InContext)
+		{
+			model::GameSession Session;
+			Session.Seats[1].Coins = 40;
+			Session.Seats[2].Coins = 30;
+			// 40 and 30 of the guests, 25 of the owner and the ally, 100 for the win
+			Session.Coins = 195;
+			const bool Seated[model::MaxPlayerSlots]{ false, true, false, false };
+			const model::RunPayout Payout{ model::RunPayout::Split(Session, 100, Seated) };
+			InContext.ExpectEqual(Payout.Coins[1], 90, "own coins and half the bonus");
+			InContext.ExpectEqual(Payout.Coins[2], 30, "a player who left keeps what they earned, with no bonus");
+			InContext.ExpectEqual(Payout.Coins[0], 75, "the rest");
+
+			FakeStorage Storage;
+			ProfileManager Manager(&Storage);
+			Manager.Load();
+			FPersistentString Ids[model::MaxPlayerSlots];
+			Ids[1] = Manager.EnsureSeatProfile(1).Id;
+			Manager.PayRun(Ids, Payout);
+			InContext.ExpectEqual(Manager.Find(Ids[1].View())->Coins, 90, "the guest's wallet");
+			InContext.ExpectEqual(Manager.GetOwner().Coins, 105, "with no profile for a seat its coins go to the owner"); });
+
+	InSuite.Add("Death penalty: a guest pays for their own repair", [](TestContext& InContext)
 		{
 			ProfileManager& Profiles{ GameContext::Get<ProfileManager>() };
 			Profiles.BeginOverride("normal", {}, 0);
@@ -360,15 +382,18 @@ void AddTankHeadlessTests(TestSuite& InSuite)
 			Guest.DamageSteps = 2;
 			const FPersistentString Id{ Guest.Id };
 			Profiles.GetOwner().Coins = 1000;
+			InContext.Expect(!TankCondition::ForProfile(Id.View()).CanAffordRepair(), "the owner's coins do not pay for a guest");
+			Guest.Coins = 1000;
 			TankCondition Condition{ TankCondition::ForProfile(Id.View()) };
 			const int Cost{ Condition.GetRepairCost() };
 			InContext.Expect(Cost > 0 && Condition.Repair(), "the damaged guest is repaired");
-			InContext.ExpectEqual(Profiles.GetOwner().Coins, 1000 - Cost, "from the owner's wallet");
+			InContext.ExpectEqual(Profiles.Find(Id.View())->Coins, 1000 - Cost, "from the guest's wallet");
+			InContext.ExpectEqual(Profiles.GetOwner().Coins, 1000, "the owner's is untouched");
 			InContext.ExpectEqual(Profiles.Find(Id.View())->DamageSteps, 0, "no damage left");
 			Profiles.EndOverride();
 			InContext.Expect(Profiles.Find(Id.View()) == nullptr, "the override leaves no trace"); });
 
-	InSuite.Add("Upgrades: a guest's level goes to the guest, the owner pays", [](TestContext& InContext)
+	InSuite.Add("Upgrades: a guest's level goes to the guest, who pays for it", [](TestContext& InContext)
 		{
 			ProfileManager& Profiles{ GameContext::Get<ProfileManager>() };
 			UpgradeManager& Shop{ GameContext::Get<UpgradeManager>() };
@@ -376,11 +401,13 @@ void AddTankHeadlessTests(TestSuite& InSuite)
 			PlayerProfile& Guest{ Profiles.Create() };
 			Profiles.GetOwner().Coins = 1000;
 			const UpgradeDef& First{ Shop.GetUpgrades().Front() };
+			InContext.Expect(!Shop.Buy(Guest, First.Id.View()), "the owner's coins buy nothing for a guest");
+			Guest.Coins = 1000;
 			InContext.Expect(Shop.Buy(Guest, First.Id.View()), "bought for the guest");
 			InContext.ExpectEqual(Shop.GetLevel(Guest, First.Id.View()), 1, "the guest's level");
 			InContext.ExpectEqual(Shop.GetLevel(Profiles.GetOwner(), First.Id.View()), 0, "the owner's level");
-			InContext.ExpectEqual(Profiles.GetOwner().Coins, 1000 - First.BaseCost, "from the owner's wallet");
-			InContext.ExpectEqual(Guest.Coins, 0, "the guest has no wallet yet");
+			InContext.ExpectEqual(Guest.Coins, 1000 - First.BaseCost, "from the guest's wallet");
+			InContext.ExpectEqual(Profiles.GetOwner().Coins, 1000, "the owner's is untouched");
 			Profiles.EndOverride(); });
 
 	InSuite.Add("Achievements: a counter reaching its target unlocks once", [](TestContext& InContext)
