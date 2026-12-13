@@ -17,6 +17,7 @@ struct Vec2f;
 namespace game
 {
 struct UpgradeDef;
+struct PlayerProfile;
 }
 
 namespace game::view::cocos
@@ -32,6 +33,7 @@ class LayoutWidget;
  * The shop as a blueprint of the player's tank, seen from the top and from the side. Vehicle upgrades are round nodes
  * linked to the part they improve; the weapons are a row of tabs above the turret, and the picked weapon's upgrades
  * show in a box. Arrows or a tap move the focus, the side panel tells what the focused upgrade does and buys it.
+ * With several local profiles the panel also picks whose tank is being improved; the owner pays.
  */
 class UpgradesScene : public TypedScene<SceneKind::Upgrades>
 {
@@ -49,6 +51,8 @@ public:
 	static cocos2d::Scene* CreateLayoutEditor();
 
 	CREATE_FUNC(UpgradesScene);
+
+	void onExit() override;
 
 private:
 	struct NodeView
@@ -77,6 +81,9 @@ private:
 	void SetFocus(int InIndex);
 	void Move(const model::Vec2f& InDirection);
 	void Confirm();
+	PlayerProfile& Buyer() const;
+	/** The next (or with -1 the previous) local profile. */
+	void CycleProfile(int InStep);
 	bool IsShown(int InIndex) const;
 	bool IsTab(int InIndex) const;
 	bool IsWeaponBranch(const std::string& InBranch) const;
@@ -120,6 +127,8 @@ private:
 	LayoutWidget* BoxTitle = nullptr;
 	LayoutWidget* Texts = nullptr;
 	widgets::Button* Buy = nullptr;
+	widgets::Button* ProfilePick = nullptr;
+	std::size_t BuyerIndex = 0;
 	int Focused = 0;
 	TArray<model::UpgradeTreeNode> Placed;
 	TArray<model::UpgradeBranch> Branches;

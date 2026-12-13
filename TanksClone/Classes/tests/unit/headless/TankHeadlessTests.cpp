@@ -350,6 +350,21 @@ void AddTankHeadlessTests(TestSuite& InSuite)
 			Profiles.EndOverride();
 			InContext.Expect(Profiles.Find(Id.View()) == nullptr, "the override leaves no trace"); });
 
+	InSuite.Add("Upgrades: a guest's level goes to the guest, the owner pays", [](TestContext& InContext)
+		{
+			ProfileManager& Profiles = GameContext::Get<ProfileManager>();
+			UpgradeManager& Shop = GameContext::Get<UpgradeManager>();
+			Profiles.BeginOverride("normal", {}, 0);
+			PlayerProfile& Guest = Profiles.Create();
+			Profiles.GetOwner().Coins = 1000;
+			const UpgradeDef& First = Shop.GetUpgrades().Front();
+			InContext.Expect(Shop.Buy(Guest, First.Id.View()), "bought for the guest");
+			InContext.ExpectEqual(Shop.GetLevel(Guest, First.Id.View()), 1, "the guest's level");
+			InContext.ExpectEqual(Shop.GetLevel(Profiles.GetOwner(), First.Id.View()), 0, "the owner's level");
+			InContext.ExpectEqual(Profiles.GetOwner().Coins, 1000 - First.BaseCost, "from the owner's wallet");
+			InContext.ExpectEqual(Guest.Coins, 0, "the guest has no wallet yet");
+			Profiles.EndOverride(); });
+
 	InSuite.Add("Achievements: a counter reaching its target unlocks once", [](TestContext& InContext)
 		{
 						model::AchievementBook Book;
@@ -375,11 +390,11 @@ void AddTankHeadlessTests(TestSuite& InSuite)
 						CurrentProfile.Achievements.Clear();
 						CurrentProfile.Counters.Clear();
 						InContext.Expect(Shop.IsHidden("ammo_belt"), "hidden before the achievement");
-						InContext.Expect(!Shop.CanBuy("ammo_belt"), "and cannot be bought");
+						InContext.Expect(!Shop.CanBuy(CurrentProfile, "ammo_belt"), "and cannot be bought");
 						const TArray<std::string> Reached = GameContext::Get<AchievementManager>().AddToCounter(counters::Kills, 50);
 						InContext.Expect(std::find(Reached.begin(), Reached.end(), "veteran") != Reached.end(), "50 kills make a veteran");
 						InContext.Expect(!Shop.IsHidden("ammo_belt"), "shown after it");
-						InContext.Expect(Shop.CanBuy("ammo_belt"), "and can be bought");
+						InContext.Expect(Shop.CanBuy(CurrentProfile, "ammo_belt"), "and can be bought");
 						CurrentProfile = Saved; });
 
 	InSuite.Add("Achievements: counters and achievements survive saving the profile", [](TestContext& InContext)

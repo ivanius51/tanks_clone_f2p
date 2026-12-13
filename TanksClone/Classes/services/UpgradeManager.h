@@ -11,6 +11,7 @@
 namespace game
 {
 class Vehicle;
+struct PlayerProfile;
 
 /**
  * One thing the player can buy several times, defined in configs/progression/upgrades.json.
@@ -42,7 +43,10 @@ struct UpgradeDef
 	FPersistentString HiddenUntil;
 };
 
-/** The shop: knows what can be bought, what it costs and gives the bought upgrades to the tank. */
+/**
+ * The shop: knows what can be bought, what it costs and gives the bought upgrades to the tank. Levels belong to the
+ * profile asked about; every purchase is paid from the owner's coins.
+ */
 class UpgradeManager
 {
 public:
@@ -54,13 +58,13 @@ public:
 	void Init();
 
 	const TArray<UpgradeDef>& GetUpgrades() const;
-	int GetLevel(const std::string_view InId) const;
-	int GetNextCost(const std::string_view InId) const;
-	bool CanBuy(const std::string_view InId) const;
-	bool IsOpen(const std::string_view InId) const;
+	int GetLevel(const PlayerProfile& InProfile, const std::string_view InId) const;
+	int GetNextCost(const PlayerProfile& InProfile, const std::string_view InId) const;
+	bool CanBuy(const PlayerProfile& InProfile, const std::string_view InId) const;
+	bool IsOpen(const PlayerProfile& InProfile, const std::string_view InId) const;
 	bool IsHidden(const std::string_view InId) const;
 	const UpgradeDef* GetRequirement(const std::string_view InId) const;
-	bool Buy(const std::string_view InId);
+	bool Buy(PlayerProfile& InProfile, const std::string_view InId);
 
 	/** Gives the tank the bought levels (id, level) and fills it up. */
 	void ApplyTo(Vehicle& InTank, const TArray<std::pair<std::string, int>>& InLevels) const;

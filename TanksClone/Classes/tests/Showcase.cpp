@@ -1561,6 +1561,11 @@ namespace tests
 				GShow.Shots.PushBack({ []()
 					{ cocos2d::Director::getInstance()->replaceScene(view::cocos::UpgradesScene::CreateScene()); }, ScreenSettleSeconds, "upgrades.png" });
 				GShow.Shots.PushBack({ []()
+					{
+						GameContext::Get<ProfileManager>().Create();
+						cocos2d::Director::getInstance()->replaceScene(view::cocos::UpgradesScene::CreateScene()); },
+					ScreenSettleSeconds, "upgrades_profiles.png" });
+				GShow.Shots.PushBack({ []()
 					{ cocos2d::Director::getInstance()->replaceScene(view::cocos::UpgradesScene::CreateLayoutEditor()); }, ScreenSettleSeconds, "upgrades_edit.png" });
 				return;
 			}

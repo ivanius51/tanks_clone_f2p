@@ -21,6 +21,7 @@
 #include "scenes/WidgetEditorScene.h"
 #include "services/DevFiles.h"
 #include "services/AudioManager.h"
+#include "services/InputManager.h"
 #include "services/ConfigRefs.h"
 #include "services/ProfileManager.h"
 #include "services/ResourceManager.h"
@@ -140,6 +141,11 @@ bool UpgradesScene::init()
 	}
 	Branches = Layout().Branches;
 	SavedBranches = Branches;
+	// a guest who has the seat but no tank yet has no profile to pick
+	if (GameContext::Get<InputManager>().IsSlotTaken(1))
+	{
+		GameContext::Get<ProfileManager>().EnsureSeatProfile(1);
+	}
 	BuildWeaponTabs();
 	SelectedWeapon = WeaponTabs.IsEmpty() ? std::string() : WeaponTabs.Front().Branch;
 	BuildBlueprint();
@@ -293,6 +299,13 @@ void UpgradesScene::BuildPanel()
 	auto Back = widgets::Button::create(Text("MENU_BACK"), ButtonSize, [this]()
 		{ Leave(); });
 	LayoutWidget* const Buttons = Panel->FindWidget("buttons");
+	if (GameContext::Get<ProfileManager>().GetProfileCount() > 1)
+	{
+		ProfilePick = widgets::Button::create(std::string(), ButtonSize, [this]()
+			{ CycleProfile(1); });
+		Buttons->AppendNode(ProfilePick);
+		widgets::SetTabsHint(true);
+	}
 	Buttons->AppendNode(Buy);
 	Buttons->AppendNode(Back);
 	PanelButtons = Buttons;
@@ -318,6 +331,12 @@ void UpgradesScene::AddInput()
 				break;
 			case model::InputAction::UiConfirm:
 				Confirm();
+				break;
+			case model::InputAction::PrevTab:
+				CycleProfile(-1);
+				break;
+			case model::InputAction::NextTab:
+				CycleProfile(1);
 				break;
 			default:
 				break;
@@ -408,6 +427,15 @@ void UpgradesScene::Refresh()
 			BoxTitle->SetText("text", Text(Tab.NameKey));
 		}
 	}
+	if (ProfilePick)
+	{
+		std::string Name = Text("COOP_PROFILE");
+		if (const std::size_t At = Name.find("{0}"); At != std::string::npos)
+		{
+			Name.replace(At, 3, Buyer().Name);
+		}
+		ProfilePick->SetText(Name);
+	}
 	Texts->SetText("coins", Text("UPGRADES_COINS") + ": " + std::to_string(GameContext::Get<ProfileManager>().GetOwner().Coins));
 	SetFocus(Focused);
 	DrawHandles();
@@ -424,9 +452,9 @@ void UpgradesScene::RefreshNode(const int InIndex)
 		return;
 	}
 
-	const int CurrentLevel = Shop().GetLevel(Upgrade.Id.View());
-	const int Cost = Shop().GetNextCost(Upgrade.Id.View());
-	const bool bIsOpen = Shop().IsOpen(Upgrade.Id.View());
+	const int CurrentLevel = Shop().GetLevel(Buyer(), Upgrade.Id.View());
+	const int Cost = Shop().GetNextCost(Buyer(), Upgrade.Id.View());
+	const bool bIsOpen = Shop().IsOpen(Buyer(), Upgrade.Id.View());
 	const model::Color& Edge = Cost < 0 ? Layout().NodeDone : (bIsOpen ? Layout().NodeReady : Layout().NodeLocked);
 	View.Frame->clear();
 	DrawDisc(View.Frame, Edge);
@@ -486,7 +514,7 @@ void UpgradesScene::update(const float InDelta)
 
 std::string UpgradesScene::DescribeEffect(const UpgradeDef& InUpgrade) const
 {
-	const int Level = Shop().GetLevel(InUpgrade.Id.View());
+	const int Level = Shop().GetLevel(Buyer(), InUpgrade.Id.View());
 	const auto Format = [&InUpgrade](const int InLevels)
 	{
 		if (!InUpgrade.Modifiers.IsEmpty())
@@ -532,16 +560,16 @@ void UpgradesScene::RefreshPanel()
 		return;
 	}
 	const UpgradeDef& Upgrade = *Upgrades[Focused];
-	const int Cost = Shop().GetNextCost(Upgrade.Id.View());
-	const bool bIsOpen = Shop().IsOpen(Upgrade.Id.View());
+	const int Cost = Shop().GetNextCost(Buyer(), Upgrade.Id.View());
+	const bool bIsOpen = Shop().IsOpen(Buyer(), Upgrade.Id.View());
 	Texts->SetIconFrame("icon", std::string(Upgrade.Icon.View()));
-	Texts->SetPartFraction("progress", static_cast<float>(Shop().GetLevel(Upgrade.Id.View())) / static_cast<float>(std::max(1, Upgrade.MaxLevel)));
+	Texts->SetPartFraction("progress", static_cast<float>(Shop().GetLevel(Buyer(), Upgrade.Id.View())) / static_cast<float>(std::max(1, Upgrade.MaxLevel)));
 	Texts->SetText("name", Text(std::string(Upgrade.NameKey.View())));
 	Texts->SetText("info", Text(std::string(Upgrade.NameKey.View()) + "_INFO") + DescribeEffect(Upgrade));
-	Texts->SetText("level", Text("UPGRADE_LEVEL") + " " + std::to_string(Shop().GetLevel(Upgrade.Id.View())) + " / " + std::to_string(Upgrade.MaxLevel));
+	Texts->SetText("level", Text("UPGRADE_LEVEL") + " " + std::to_string(Shop().GetLevel(Buyer(), Upgrade.Id.View())) + " / " + std::to_string(Upgrade.MaxLevel));
 	Texts->SetText("need", bIsOpen ? std::string() : GetRequirementText(Upgrade));
 	Buy->SetText(Cost < 0 ? Text("UPGRADE_MAX") : (bIsOpen ? Text("UPGRADE_BUY") + "  {icon:bonus_coin} " + std::to_string(Cost) : Text("UPGRADE_LOCKED")));
-	Buy->SetEnabled(Shop().CanBuy(Upgrade.Id.View()));
+	Buy->SetEnabled(Shop().CanBuy(Buyer(), Upgrade.Id.View()));
 }
 
 void UpgradesScene::SetFocus(const int InIndex)
@@ -600,12 +628,37 @@ void UpgradesScene::Confirm()
 		return;
 	}
 	// the layout editor buys nothing
-	if (bEditingLayout || Focused < 0 || Focused >= Tree.GetNodeCount() || !Shop().Buy(Upgrades[Focused]->Id.View()))
+	if (bEditingLayout || Focused < 0 || Focused >= Tree.GetNodeCount() || !Shop().Buy(Buyer(), Upgrades[Focused]->Id.View()))
 	{
 		return;
 	}
 	GameContext::Get<AudioManager>().Play(ids::sounds::BonusPickup);
 	Refresh();
+}
+
+PlayerProfile& UpgradesScene::Buyer() const
+{
+	return GameContext::Get<ProfileManager>().GetProfileAt(BuyerIndex);
+}
+
+void UpgradesScene::CycleProfile(const int InStep)
+{
+	const std::size_t Count = GameContext::Get<ProfileManager>().GetProfileCount();
+	if (bEditingLayout || !ProfilePick)
+	{
+		return;
+	}
+	BuyerIndex = (BuyerIndex + static_cast<std::size_t>(static_cast<int>(Count) + InStep)) % Count;
+	Refresh();
+}
+
+void UpgradesScene::onExit()
+{
+	if (ProfilePick)
+	{
+		widgets::SetTabsHint(false);
+	}
+	Scene::onExit();
 }
 
 bool UpgradesScene::IsShown(const int InIndex) const
@@ -634,7 +687,7 @@ bool UpgradesScene::IsWeaponUnlocked(const std::string& InBranch) const
 {
 	for (const UpgradeDef& Upgrade : Shop().GetUpgrades())
 	{
-		if (Upgrade.Branch == InBranch && !Upgrade.UnlockWeapon.IsEmpty() && Shop().GetLevel(Upgrade.Id.View()) == 0)
+		if (Upgrade.Branch == InBranch && !Upgrade.UnlockWeapon.IsEmpty() && Shop().GetLevel(Buyer(), Upgrade.Id.View()) == 0)
 		{
 			return false;
 		}
@@ -680,6 +733,13 @@ void UpgradesScene::OpenLayoutEditor()
 	bEditingLayout = true;
 	// A debug tool: its texts are not translated.
 	Buy->setVisible(false);
+	// no profile picking here, so no button and no hint for its keys
+	if (ProfilePick)
+	{
+		ProfilePick->setVisible(false);
+		ProfilePick = nullptr;
+		widgets::SetTabsHint(false);
+	}
 	const cocos2d::Size ButtonSize = widgets::ScaleUi(cocos2d::Size(Layout().ButtonWidth, Layout().ButtonHeight));
 	PanelButtons->AppendNode(widgets::Button::create("Change icon", ButtonSize, [this]()
 		{ OpenIconPicker(); }));

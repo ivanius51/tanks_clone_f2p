@@ -251,7 +251,7 @@ void AddDataHeadlessTests(TestSuite& InSuite)
 								std::string(Upgrade.Id.View()) + ": its requirement exists");
 							InContext.Expect(Upgrade.MaxLevel > 0, std::string(Upgrade.Id.View()) + ": has levels");
 							InContext.Expect(Upgrade.BaseCost > 0, std::string(Upgrade.Id.View()) + ": costs something");
-							InContext.ExpectEqual(GameContext::Get<UpgradeManager>().GetNextCost(Upgrade.Id.View()), Upgrade.BaseCost, std::string(Upgrade.Id.View()) + ": first level costs the base price");
+							InContext.ExpectEqual(GameContext::Get<UpgradeManager>().GetNextCost(PlayerProfile(), Upgrade.Id.View()), Upgrade.BaseCost, std::string(Upgrade.Id.View()) + ": first level costs the base price");
 						} });
 
 	InSuite.Add("FStoredString: cross-pool equality, Find without interning, and ToPool conversion", [](TestContext& InContext)

@@ -367,15 +367,15 @@ void AddTankObjectHeadlessTests(TestSuite& InSuite)
 
 						CurrentProfile.Upgrades.Clear();
 						CurrentProfile.Coins = 100000;
-						InContext.Expect(!Shop.CanBuy("weapon_shotgun"), "the shotgun waits for the cannon reload");
-						InContext.Expect(!Shop.CanBuy("weapon_heavy_cannon"), "the heavy cannon waits for the cannon damage");
+						InContext.Expect(!Shop.CanBuy(CurrentProfile, "weapon_shotgun"), "the shotgun waits for the cannon reload");
+						InContext.Expect(!Shop.CanBuy(CurrentProfile, "weapon_heavy_cannon"), "the heavy cannon waits for the cannon damage");
 						CurrentProfile.Upgrades["cannon_reload"] = 1;
-						InContext.Expect(Shop.CanBuy("weapon_shotgun"), "the shotgun opens after one cannon reload level");
-						InContext.Expect(!Shop.CanBuy("shotgun_damage"), "shotgun damage waits for the shotgun reload");
+						InContext.Expect(Shop.CanBuy(CurrentProfile, "weapon_shotgun"), "the shotgun opens after one cannon reload level");
+						InContext.Expect(!Shop.CanBuy(CurrentProfile, "shotgun_damage"), "shotgun damage waits for the shotgun reload");
 						CurrentProfile.Upgrades["cannon_damage"] = 1;
-						InContext.Expect(!Shop.CanBuy("weapon_heavy_cannon"), "the heavy cannon needs cannon damage level 2");
+						InContext.Expect(!Shop.CanBuy(CurrentProfile, "weapon_heavy_cannon"), "the heavy cannon needs cannon damage level 2");
 						CurrentProfile.Upgrades["cannon_damage"] = 2;
-						InContext.Expect(Shop.CanBuy("weapon_heavy_cannon"), "the heavy cannon opens at cannon damage level 2");
+						InContext.Expect(Shop.CanBuy(CurrentProfile, "weapon_heavy_cannon"), "the heavy cannon opens at cannon damage level 2");
 
 						Vehicle* Plain = World.CreateTank(InContext, HeadlessWorld::PlayerTankPath());
 						CurrentProfile.Upgrades.Clear();
