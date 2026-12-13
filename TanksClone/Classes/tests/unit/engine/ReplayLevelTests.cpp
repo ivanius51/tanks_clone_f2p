@@ -25,6 +25,8 @@
 #include "view/cocos/CocosViewFactory.h"
 #include "game/objects/Vehicle.h"
 #include "game/replay/ReplaySession.h"
+#include "ports/IInputSource.h"
+#include "services/InputManager.h"
 #include "platform/cocos/CocosClockDriver.h"
 #include "scenes/GameScene.h"
 #include "scenes/SceneUtils.h"
@@ -36,13 +38,13 @@ namespace game::tests
 {
 namespace
 {
-	constexpr std::uint32_t Steps = 1200;
+	constexpr std::uint32_t Steps{ 1200 };
 
 	struct RunResult
 	{
-		bool bRan = false;
-		std::uint64_t Hash = 0;
-		std::uint32_t Mismatch = 0;
+		bool bRan{ false };
+		std::uint64_t Hash{ 0 };
+		std::uint32_t Mismatch{ 0 };
 		model::Replay Recording;
 	};
 
@@ -57,7 +59,7 @@ namespace
 		}
 		Scene->retain();
 		Scene->onEnter();
-		view::cocos::CocosClockDriver& Driver = GameContext::Get<view::cocos::CocosClockDriver>();
+		view::cocos::CocosClockDriver& Driver{ GameContext::Get<view::cocos::CocosClockDriver>() };
 		const ReplaySession* const Session = Scene->GetReplaySession();
 		for (std::uint32_t Frame = 0; Session && Frame < Steps * 4 && Session->GetTick() < Steps; ++Frame)
 		{
@@ -92,7 +94,7 @@ namespace
 		}
 		Scene->retain();
 		Scene->onEnter();
-		view::cocos::CocosClockDriver& Driver = GameContext::Get<view::cocos::CocosClockDriver>();
+		view::cocos::CocosClockDriver& Driver{ GameContext::Get<view::cocos::CocosClockDriver>() };
 		const ReplaySession* const Session = Scene->GetReplaySession();
 		const ECommandType Presses[] = { ECommandType::MoveForward, ECommandType::Shoot, ECommandType::MoveLeft, ECommandType::StartFiring, ECommandType::StopFiring, ECommandType::MoveRight, ECommandType::Stop };
 		for (std::uint32_t Frame = 0; Session && Frame < 1800 && Session->GetTick() < 600; ++Frame)
@@ -127,18 +129,18 @@ namespace
 	/** What a frame looks like from outside: enough to see where two runs of one level part. */
 	struct Snapshot
 	{
-		int Kills = 0;
-		int Tanks = 0;
-		float PlayerX = 0.0f;
-		float PlayerY = 0.0f;
-		std::uint64_t Hash = 0;
+		int Kills{ 0 };
+		int Tanks{ 0 };
+		float PlayerX{ 0.0f };
+		float PlayerY{ 0.0f };
+		std::uint64_t Hash{ 0 };
 		std::string Detail;
-		std::uint64_t RandomState = 0;
-		int Walls = 0;
-		int WallHealth = 0;
+		std::uint64_t RandomState{ 0 };
+		int Walls{ 0 };
+		int WallHealth{ 0 };
 		std::string WallSpots;
 		// The level is over: the scene keeps ticking its clock after that (a spawn that was under way still lands), the runner stops.
-		bool bFinished = false;
+		bool bFinished{ false };
 	};
 
 	Snapshot TakeSnapshot(const model::GameSession& InSession)
@@ -194,14 +196,14 @@ namespace
 		return Result;
 	}
 
-	constexpr int ParitySeconds = 20;
+	constexpr int ParitySeconds{ 20 };
 
 	/** The level in the real scene with plain (size-only) visuals, a snapshot every second; returns the seed the scene took. */
 	std::uint64_t RunSceneForParity(const LevelData& InLevel, TArray<Snapshot>& OutSnapshots, model::Replay& OutRecording)
 	{
 		// Pooled shells of earlier tests (or of the run before) carry what those games left in them.
 		GameContext::Get<ObjectsFactory>().ClearPool();
-		std::uint64_t Seed = 0;
+		std::uint64_t Seed{ 0 };
 		auto* const Scene = CheckedCast<view::cocos::GameScene>(view::cocos::GameScene::CreateForTest(InLevel, true));
 		if (!Scene)
 		{
@@ -209,7 +211,7 @@ namespace
 		}
 		Scene->retain();
 		Scene->onEnter();
-		view::cocos::CocosClockDriver& Driver = GameContext::Get<view::cocos::CocosClockDriver>();
+		view::cocos::CocosClockDriver& Driver{ GameContext::Get<view::cocos::CocosClockDriver>() };
 		if (const ReplaySession* const Session = Scene->GetReplaySession())
 		{
 			Seed = Session->GetSeed();
@@ -252,7 +254,7 @@ void AddReplayLevelTests(TestSuite& InSuite)
 		}
 		for (const auto& [LevelNumber, FixedSeed, bWithAlly] : Runs)
 		{
-		const bool bWasHeadless = view::cocos::AreVisualsHeadless();
+		const bool bWasHeadless{ view::cocos::AreVisualsHeadless() };
 		view::cocos::SetHeadlessVisuals(true);
 		ReplayRequest Record;
 		Record.bRecord = true;
@@ -264,7 +266,7 @@ void AddReplayLevelTests(TestSuite& InSuite)
 		TArray<Snapshot> Real;
 		model::Replay SceneRecording;
 		model::Replay FastRecording;
-		const std::uint64_t Seed = RunSceneForParity(Level, Real, SceneRecording);
+		const std::uint64_t Seed{ RunSceneForParity(Level, Real, SceneRecording) };
 		view::cocos::SetHeadlessVisuals(bWasHeadless);
 
 		TArray<Snapshot> Fast;
@@ -283,7 +285,7 @@ void AddReplayLevelTests(TestSuite& InSuite)
 			}
 			Runner.SetDueEventCounts(std::move(Counts));
 			const ResourceManifest Manifest;
-			const bool bStarted = Runner.Start(Level, Manifest.GetTilesetName(Level.Tileset), NullViews.GetLayer(), true);
+			const bool bStarted{ Runner.Start(Level, Manifest.GetTilesetName(Level.Tileset), NullViews.GetLayer(), true) };
 			InContext.Expect(bStarted, "the runner starts");
 			if (bStarted)
 			{
@@ -318,13 +320,13 @@ void AddReplayLevelTests(TestSuite& InSuite)
 
 		// Report the first second where they differ, and what differs.
 		std::string Table;
-		int FirstDifferent = -1;
-		int FirstSecond = -1;
+		int FirstDifferent{ -1 };
+		int FirstSecond{ -1 };
 		std::string Why;
 		for (size_t Second = 0; Second < Real.Size() && Second < Fast.Size(); ++Second)
 		{
-			const Snapshot& A = Real[Second];
-			const Snapshot& B = Fast[Second];
+			const Snapshot& A{ Real[Second] };
+			const Snapshot& B{ Fast[Second] };
 			if (Second > 0 && Real[Second - 1].bFinished && Fast[Second - 1].bFinished)
 			{
 				break;
@@ -378,9 +380,9 @@ void AddReplayLevelTests(TestSuite& InSuite)
 				}
 				return InText;
 			};
-			const std::string SceneCommands = OneLine(SceneRecording.Commands.ToJson().ToString());
-			const std::string FastCommands = OneLine(FastRecording.Commands.ToJson().ToString());
-			size_t At = 0;
+			const std::string SceneCommands{ OneLine(SceneRecording.Commands.ToJson().ToString()) };
+			const std::string FastCommands{ OneLine(FastRecording.Commands.ToJson().ToString()) };
+			size_t At{ 0 };
 			while (At < SceneCommands.size() && At < FastCommands.size() && SceneCommands[At] == FastCommands[At])
 			{
 				++At;
@@ -392,15 +394,15 @@ void AddReplayLevelTests(TestSuite& InSuite)
 			}
 			for (int Back = 8; Back >= 1; --Back)
 			{
-				const size_t At = static_cast<size_t>(std::max(0, FirstDifferent - Back));
-				if (At < Real.Size() && At < Fast.Size())
+				const size_t Frame{ static_cast<size_t>(std::max(0, FirstDifferent - Back)) };
+				if (Frame < Real.Size() && Frame < Fast.Size())
 				{
 					const auto Player = [](const std::string& InDetail)
 					{
 						const size_t From = InDetail.find("PLAYER");
 						return From == std::string::npos ? std::string() : InDetail.substr(From, InDetail.find(';', From) - From);
 					};
-					Detail += " || f" + std::to_string(At) + " S " + Player(Real[At].Detail) + " F " + Player(Fast[At].Detail);
+					Detail += " || f" + std::to_string(Frame) + " S " + Player(Real[Frame].Detail) + " F " + Player(Fast[Frame].Detail);
 				}
 			}
 			if (FirstDifferent > 0)
@@ -418,14 +420,14 @@ void AddReplayLevelTests(TestSuite& InSuite)
 		LevelData Level;
 		InContext.Expect(LevelLoader::Load(LevelLoader::BuiltinId(0), Level), "loads");
 		model::Replay Recording;
-		std::uint64_t EndHash = 0;
+		std::uint64_t EndHash{ 0 };
 		headless::NullViewFactory NullViews(TileSize);
 		GameContext::Get<ObjectsFactory>().SetViewFactory(NullViews);
 		{
 			LevelRunner Runner;
 			Runner.StartRecording();
 			const ResourceManifest Manifest;
-			const bool bStarted = Runner.Start(Level, Manifest.GetTilesetName(Level.Tileset), NullViews.GetLayer(), true);
+			const bool bStarted{ Runner.Start(Level, Manifest.GetTilesetName(Level.Tileset), NullViews.GetLayer(), true) };
 			InContext.Expect(bStarted, "starts");
 			for (std::uint32_t Frame = 0; bStarted && Frame < Steps; ++Frame)
 			{
@@ -454,25 +456,145 @@ void AddReplayLevelTests(TestSuite& InSuite)
 		GameContext::Get<ObjectsFactory>().SetViewFactory(GameContext::Get<view::cocos::CocosViewFactory>());
 		InContext.Expect(!Recording.Frames.IsEmpty(), "frames were recorded");
 
-		const bool bWasHeadless = view::cocos::AreVisualsHeadless();
+		const bool bWasHeadless{ view::cocos::AreVisualsHeadless() };
 		view::cocos::SetHeadlessVisuals(true);
 		ReplayRequest Playback;
 		Playback.Playback.Set(Recording);
 		ReplaySession::SetRequest(Playback);
-		const RunResult Played = RunLevel(Level, false, 1.0f / 60.0f);
+		const RunResult Played{ RunLevel(Level, false, 1.0f / 60.0f) };
 		ReplaySession::SetRequest(ReplayRequest());
 		view::cocos::SetHeadlessVisuals(bWasHeadless);
 		InContext.Expect(Played.bRan, "the scene plays it");
 		InContext.ExpectEqual(Played.Mismatch, 0u, "no step differs");
 		InContext.Expect(Played.Hash == EndHash, "the same final state as the run that made it"); });
 
+	InSuite.Add("Co-op replay: a second player who joins, drives, fires and leaves plays back without a difference", [](TestContext& InContext)
+		{
+		struct FakeSource : ports::IInputSource
+		{
+			ButtonHandler Handler;
+			void SetButtonHandler(const ButtonHandler& InHandler) override { Handler = InHandler; }
+		};
+		FakeSource Source;
+		ports::IInputSource* const RealSource = &GameContext::Get().GetInputSource();
+		GameContext::Get().SetInputSource(&Source);
+		GameContext::Get<InputManager>().SetSolo();
+		GameContext::Get<InputManager>().AttachSource();
+		const auto Press = [&Source](const model::PadButton InButton, const bool bInPressed)
+		{
+			model::ButtonEvent Event;
+			Event.Button = model::InputButton::FromPad(InButton, 2);
+			Event.bPressed = bInPressed;
+			Source.Handler(Event);
+		};
+		for (const bool bDown : { true, false })
+		{
+			// The main player is on the keyboard, whatever the tests before pressed last.
+			model::ButtonEvent Key;
+			Key.Button = model::InputButton::FromKey(model::Key::W);
+			Key.bPressed = bDown;
+			Source.Handler(Key);
+		}
+		const model::InputContextStack::ContextId Gameplay{ GameContext::Get<InputManager>().PushContext(model::InputContext::Gameplay) };
+		LevelData Level;
+		InContext.Expect(LevelLoader::Load(LevelLoader::BuiltinId(0), Level), "loads");
+		// The guest comes with upgrades of their own; the override keeps the real profiles untouched.
+		ProfileManager& Profiles{ GameContext::Get<ProfileManager>() };
+		Profiles.BeginOverride("normal", {}, 0);
+		Profiles.EnsureSeatProfile(1).Upgrades["max_hp"] = 3;
+		model::Replay Recording;
+		std::uint64_t EndHash{ 0 };
+		headless::NullViewFactory NullViews(TileSize);
+		GameContext::Get<ObjectsFactory>().SetViewFactory(NullViews);
+		{
+			LevelRunner Runner;
+			Runner.StartRecording();
+			const ResourceManifest Manifest;
+			const bool bStarted{ Runner.Start(Level, Manifest.GetTilesetName(Level.Tileset), NullViews.GetLayer(), true) };
+			InContext.Expect(bStarted, "starts");
+			for (std::uint32_t Frame = 0; bStarted && Frame < Steps; ++Frame)
+			{
+				if (Frame == 30)
+				{
+					GameContext::Get<InputManager>().StartJoin();
+					Press(model::PadButton::A, true);
+					Press(model::PadButton::A, false);
+				}
+				if (Frame == 600)
+				{
+					Press(model::PadButton::DPadRight, true);
+					Press(model::PadButton::A, true);
+				}
+				if (Frame == 900)
+				{
+					Press(model::PadButton::DPadRight, false);
+					Press(model::PadButton::A, false);
+				}
+				if (Frame == 1000)
+				{
+					GameContext::Get<InputManager>().UnbindSlot(1);
+				}
+				Runner.Step(1.0f / 60.0f);
+			}
+			EndHash = LevelRunner::ComputeStateHash();
+			if (const model::Replay* const Made = Runner.GetRecording())
+			{
+				Recording = *Made;
+			}
+			TArray<FGameObjectHandle> Left;
+			GameContext::Get<ObjectsFactory>().FindObjectIf([&Left](const FGameObjectHandle& InObject)
+				{
+					Left.PushBack(InObject);
+					return false; });
+			for (FGameObjectHandle& Object : Left)
+			{
+				if (Object)
+				{
+					Object->Destroy();
+				}
+			}
+			headless::NullObjectVisual::FlushPendingDetaches();
+		}
+		GameContext::Get<ObjectsFactory>().ClearPool();
+		GameContext::Get<ObjectsFactory>().SetViewFactory(GameContext::Get<view::cocos::CocosViewFactory>());
+		GameContext::Get<InputManager>().RemoveContext(Gameplay);
+		GameContext::Get<InputManager>().SetSolo();
+		int Joins{ 0 };
+		int SecondCommands{ 0 };
+		for (const auto& Step : Recording.Commands.Steps)
+		{
+			Joins += Step.Actor == "join2" ? 1 : 0;
+			SecondCommands += Step.Actor == "player2" ? 1 : 0;
+		}
+		InContext.ExpectEqual(Joins, 1, "the join is recorded");
+		InContext.Expect(SecondCommands > 0, "so are the second player's commands");
+
+		InContext.Expect(Recording.FindLoadout(1, Steps) && !Recording.FindLoadout(1, Steps)->Upgrades.IsEmpty(), "and the guest's upgrades");
+		// Playback takes them from the file, not from the profile.
+		Profiles.EnsureSeatProfile(1).Upgrades.Clear();
+
+		const bool bWasHeadless{ view::cocos::AreVisualsHeadless() };
+		view::cocos::SetHeadlessVisuals(true);
+		ReplayRequest Playback;
+		Playback.Playback.Set(Recording);
+		ReplaySession::SetRequest(Playback);
+		const RunResult Played{ RunLevel(Level, false, 1.0f / 60.0f) };
+		ReplaySession::SetRequest(ReplayRequest());
+		view::cocos::SetHeadlessVisuals(bWasHeadless);
+		GameContext::Get().SetInputSource(RealSource);
+		GameContext::Get<InputManager>().AttachSource();
+		InContext.Expect(Played.bRan, "the scene plays it");
+		InContext.ExpectEqual(Played.Mismatch, 0u, "no step differs");
+		InContext.Expect(Played.Hash == EndHash, "the same final state as the run that made it");
+		Profiles.EndOverride(); });
+
 	InSuite.Add("Replay: a real level records itself and plays back from the file, whatever level is opened", [](TestContext& InContext)
 		{
-		const bool bWasHeadless = view::cocos::AreVisualsHeadless();
+		const bool bWasHeadless{ view::cocos::AreVisualsHeadless() };
 		view::cocos::SetHeadlessVisuals(true);
 		ReplaySession::SetRequest(ReplayRequest());
 		std::filesystem::path Saved;
-		const RunResult Recorded = RunRealLevel(0, true, Saved);
+		const RunResult Recorded{ RunRealLevel(0, true, Saved) };
 		InContext.Expect(Recorded.bRan && !Saved.empty() && std::filesystem::exists(Saved), "saved without being asked");
 		InContext.Expect(!Recorded.Recording.Preconditions.LevelData.empty() && !Recorded.Recording.Preconditions.Difficulty.empty(), "with its preconditions");
 
@@ -482,7 +604,7 @@ void AddReplayLevelTests(TestSuite& InSuite)
 		{
 			ReplaySession::SetRequest(Playback);
 			std::filesystem::path Unused;
-			const RunResult Played = RunRealLevel(1, false, Unused);
+			const RunResult Played{ RunRealLevel(1, false, Unused) };
 			InContext.ExpectEqual(Played.Mismatch, 0u, "no step differs");
 			InContext.Expect(Played.Hash == Recorded.Hash, "the same final state");
 			InContext.Expect(Unused.empty(), "watching records nothing");
@@ -499,34 +621,34 @@ void AddReplayLevelTests(TestSuite& InSuite)
 			LevelData Original;
 			LevelData Restored;
 			InContext.Expect(LevelLoader::Load(LevelLoader::BuiltinId(Index), Original), "loads");
-			const std::string Stored = LevelLoader::ToJson(Original);
+			const std::string Stored{ LevelLoader::ToJson(Original) };
 			InContext.Expect(GameContext::Get<ConfigReader>().LoadConfigText(Stored, "replay_level") && LevelLoader::Load("replay_level", Restored), "reads back");
 			InContext.Expect(LevelLoader::ToJson(Restored) == Stored, "and is the same level");
 		} });
 
 	InSuite.Add("Replay: a level played back without the bot ends in the same state", [](TestContext& InContext)
 		{
-		auto& CurrentProfile = GameContext::Get<ProfileManager>().Get();
-		const auto Saved = CurrentProfile.Upgrades;
+		auto& CurrentProfile{ GameContext::Get<ProfileManager>().GetOwner() };
+		const auto Saved{ CurrentProfile.Upgrades };
 		CurrentProfile.Upgrades["slow_motion"] = 1;
 		LevelData Level;
 		InContext.Expect(LevelLoader::Load(LevelLoader::BuiltinId(1), Level), "level 2 loads");
 
-		const bool bWasHeadless = view::cocos::AreVisualsHeadless();
+		const bool bWasHeadless{ view::cocos::AreVisualsHeadless() };
 		view::cocos::SetHeadlessVisuals(true);
 		ReplayRequest Record;
 		Record.bRecord = true;
 		ReplaySession::SetRequest(Record);
-		const RunResult Recorded = RunLevel(Level, true, 1.0f / 90.0f, true);
+		const RunResult Recorded{ RunLevel(Level, true, 1.0f / 90.0f, true) };
 
-		const std::filesystem::path File = std::filesystem::temp_directory_path() / "tanks_unit_test.replay";
+		const std::filesystem::path File{ std::filesystem::temp_directory_path() / "tanks_unit_test.replay" };
 		InContext.Expect(ReplaySession::Save(Recorded.Recording, File), "the recording is saved");
 		ReplayRequest Playback;
 		Playback.Playback = ReplaySession::Load(File);
 		InContext.Expect(Playback.Playback.Has(), "and loaded");
 		ReplaySession::SetRequest(Playback);
 		// Other frame lengths than recorded, as at another playback speed.
-		const RunResult Played = RunLevel(Level, false, 1.0f / 200.0f);
+		const RunResult Played{ RunLevel(Level, false, 1.0f / 200.0f) };
 		ReplaySession::SetRequest(ReplayRequest());
 		view::cocos::SetHeadlessVisuals(bWasHeadless);
 		std::filesystem::remove(File);
@@ -535,7 +657,7 @@ void AddReplayLevelTests(TestSuite& InSuite)
 		InContext.Expect(!Recorded.Recording.Commands.Steps.IsEmpty(), "the bot's commands were recorded");
 		InContext.Expect(Recorded.Recording.Commands.Steps.Size() < Steps, "only commands that did something are kept");
 		InContext.Expect(Recorded.Recording.Checks.Size() >= 5, "the state was noted regularly");
-		bool bSlowed = false;
+		bool bSlowed{ false };
 		for (const model::ScriptStep& Step : Recorded.Recording.Commands.Steps)
 		{
 			bSlowed = bSlowed || Step.Command == ECommandType::SlowMotion;

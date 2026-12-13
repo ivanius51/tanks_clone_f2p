@@ -77,7 +77,7 @@ namespace
 	void WriteObject(std::string& OutText, const JsonValue::Object& InMembers, const int InDepth)
 	{
 		OutText += '{';
-		std::size_t Index = 0;
+		std::size_t Index{ 0 };
 		for (const auto& Member : InMembers)
 		{
 			WriteIndent(OutText, InDepth + 1);
@@ -109,7 +109,7 @@ namespace
 		case JsonValue::Type::Double:
 		{
 			std::array<char, 32> Buffer{};
-			const auto Result = std::to_chars(Buffer.data(), Buffer.data() + Buffer.size(), InValue.AsDouble());
+			const auto Result{ std::to_chars(Buffer.data(), Buffer.data() + Buffer.size(), InValue.AsDouble()) };
 			OutText.append(Buffer.data(), Result.ptr);
 			break;
 		}
@@ -219,7 +219,7 @@ JsonValue JsonValue::Parse(const std::string_view InText, bool* const bOutOk)
 {
 	rapidjson::Document Document;
 	Document.Parse<0>(InText.data(), InText.size());
-	const bool bOk = !Document.HasParseError();
+	const bool bOk{ !Document.HasParseError() };
 	if (bOutOk)
 	{
 		*bOutOk = bOk;
@@ -322,13 +322,13 @@ const JsonValue::Object& JsonValue::GetMembers() const
 
 bool JsonValue::Has(const std::string_view InKey) const
 {
-	const Object& Members = GetMembers();
+	const Object& Members{ GetMembers() };
 	return Members.Find(InKey) != nullptr;
 }
 
 const JsonValue& JsonValue::Get(const std::string_view InKey) const
 {
-	const Object& Members = GetMembers();
+	const Object& Members{ GetMembers() };
 	const JsonValue* const Found = Members.Find(InKey);
 	return Found ? *Found : NullValue();
 }

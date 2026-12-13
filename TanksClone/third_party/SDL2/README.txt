@@ -1,0 +1,1 @@
+SDL 2.32.10 (zlib license), official SDL2-devel-2.32.10-VC.zip from https://github.com/libsdl-org/SDL/releases/tag/release-2.32.10; headers, x86 import library and DLL only (the game is a 32-bit build).

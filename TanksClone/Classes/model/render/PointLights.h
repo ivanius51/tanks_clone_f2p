@@ -13,9 +13,9 @@ namespace game::model
 struct PointLightDef
 {
 	Color Tint{ 255, 255, 255 };
-	float RadiusTiles = 0.0f;
-	float Intensity = 0.0f;
-	float Life = 0.0f;
+	float RadiusTiles{ 0.0f };
+	float Intensity{ 0.0f };
+	float Life{ 0.0f };
 
 	static PointLightDef FromNode(const IConfigNode& InNode);
 	bool IsValid() const { return RadiusTiles > 0.0f && Intensity > 0.0f && Life > 0.0f; }
@@ -33,9 +33,9 @@ public:
 	struct FLight
 	{
 		Vec2f Position;
-		float RadiusPx = 0.0f;
+		float RadiusPx{ 0.0f };
 		PointLightDef Def;
-		float Age = 0.0f;
+		float Age{ 0.0f };
 	};
 
 	void Spawn(const PointLightDef& InDef, const Vec2f& InPosition, float InRadiusPx);
@@ -51,13 +51,13 @@ public:
 		Vec2f Result(0.0f, 0.0f);
 		for (int Index = 0; Index < Count; ++Index)
 		{
-			const FLight& Light = Get(Index);
-			const float X = InAt.X - Light.Position.X;
-			const float Y = InAt.Y - Light.Position.Y;
-			const float Distance = std::hypot(X, Y);
+			const FLight& Light{ Get(Index) };
+			const float X{ InAt.X - Light.Position.X };
+			const float Y{ InAt.Y - Light.Position.Y };
+			const float Distance{ std::hypot(X, Y) };
 			if (Distance > 1.0f && Distance < Light.RadiusPx)
 			{
-				const float Weight = std::min(1.5f, GetStrength(Index)) * (1.0f - Distance / Light.RadiusPx) / Distance;
+				const float Weight{ std::min(1.5f, GetStrength(Index)) * (1.0f - Distance / Light.RadiusPx) / Distance };
 				Result = Vec2f(Result.X + X * Weight, Result.Y + Y * Weight);
 			}
 		}
@@ -68,6 +68,6 @@ private:
 	int FindWeakest() const;
 
 	std::array<FLight, MaxLights> Lights{};
-	int Count = 0;
+	int Count{ 0 };
 };
 } // namespace game::model

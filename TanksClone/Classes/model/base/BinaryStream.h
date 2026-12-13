@@ -72,17 +72,17 @@ public:
 
 	std::uint8_t ReadU8()
 	{
-		const int Value = bOk ? Stream.get() : -1;
+		const int Value{ bOk ? Stream.get() : -1 };
 		bOk = bOk && Value >= 0;
 		return bOk ? static_cast<std::uint8_t>(Value) : 0;
 	}
 
 	std::uint64_t ReadVarUint()
 	{
-		std::uint64_t Result = 0;
+		std::uint64_t Result{ 0 };
 		for (int Shift = 0; Shift < 64; Shift += 7)
 		{
-			const std::uint8_t Byte = ReadU8();
+			const std::uint8_t Byte{ ReadU8() };
 			Result |= static_cast<std::uint64_t>(Byte & 0x7F) << Shift;
 			if ((Byte & 0x80) == 0)
 			{
@@ -99,7 +99,7 @@ public:
 
 	std::string ReadString()
 	{
-		const std::uint64_t Size = ReadVarUint();
+		const std::uint64_t Size{ ReadVarUint() };
 		if (!bOk || Size > MaxStringSize)
 		{
 			bOk = false;
@@ -113,9 +113,9 @@ public:
 
 	JsonValue ReadJson()
 	{
-		const std::string Text = ReadString();
-		bool bParsed = false;
-		JsonValue Result = JsonValue::Parse(Text, &bParsed);
+		const std::string Text{ ReadString() };
+		bool bParsed{ false };
+		JsonValue Result{ JsonValue::Parse(Text, &bParsed) };
 		bOk = bOk && bParsed;
 		return Result;
 	}
@@ -125,7 +125,7 @@ public:
 private:
 	std::uint64_t ReadFixed(const int InBytes)
 	{
-		std::uint64_t Result = 0;
+		std::uint64_t Result{ 0 };
 		for (int Index = 0; Index < InBytes; ++Index)
 		{
 			Result |= static_cast<std::uint64_t>(ReadU8()) << (Index * 8);
@@ -134,6 +134,6 @@ private:
 	}
 
 	std::istream& Stream;
-	bool bOk = true;
+	bool bOk{ true };
 };
 } // namespace game::model

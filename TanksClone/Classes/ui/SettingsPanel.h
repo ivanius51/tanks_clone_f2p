@@ -11,7 +11,7 @@
 
 namespace game
 {
-struct PlayerProfile;
+struct DeviceSettings;
 }
 
 namespace game::view::cocos
@@ -20,8 +20,8 @@ class LayoutWidget;
 
 namespace widgets
 {
-class Button;
-class ButtonList;
+	class Button;
+	class ButtonList;
 }
 
 /**
@@ -49,11 +49,11 @@ public:
 	bool IsTextureQualityEnabled() const;
 
 private:
-	using ProfileChange = TFunction<void(PlayerProfile&), UiCallbackInlineSize>;
+	using ProfileChange = TFunction<void(DeviceSettings&), UiCallbackInlineSize>;
 
 	struct Entry
 	{
-		widgets::Button* Target = nullptr;
+		widgets::Button* Target{ nullptr };
 		viewmodel::MenuItemDef Item;
 	};
 
@@ -70,17 +70,17 @@ private:
 	void Apply(const ProfileChange& InChange, bool bInWindowChange);
 	void Layout();
 
-	Place Where = Place::Screen;
-	LayoutWidget* Panel = nullptr;
-	widgets::ButtonList* List = nullptr;
-	LayoutWidget* Description = nullptr;
-	cocos2d::Sprite* Preview = nullptr;
+	Place Where{ Place::Screen };
+	LayoutWidget* Panel{ nullptr };
+	widgets::ButtonList* List{ nullptr };
+	LayoutWidget* Description{ nullptr };
+	cocos2d::Sprite* Preview{ nullptr };
 	std::string PreviewName;
-	widgets::Button* TextureButton = nullptr;
+	widgets::Button* TextureButton{ nullptr };
 	MenuBindings Bindings;
 	TArray<Entry> Entries;
 	TArray<std::string> TabIds;
 	TFunction<void(), UiCallbackInlineSize> OnReopen;
-	const viewmodel::MenuDef* MenuDefinition = nullptr;
+	const viewmodel::MenuDef* MenuDefinition{ nullptr };
 };
 } // namespace game::view::cocos

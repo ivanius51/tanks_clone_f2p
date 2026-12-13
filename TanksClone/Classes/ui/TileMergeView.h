@@ -29,7 +29,7 @@ public:
 
 	int GetSubdivision() const override { return Subdivision; }
 	// Field cells are a tile divided into Subdivision x Subdivision; rows count from the top.
-	void SetCell(int InColumn, int InRow, model::MergeMaterial InMaterial, float InAmount) override;
+	void SetCell(int InColumn, int InRow, model::EMergeMaterial InMaterial, float InAmount) override;
 	bool ToCell(const model::Vec2f& InPosition, int& OutColumn, int& OutRow) const override;
 	void BakeAll();
 	/** Bakes every dirty chunk now on this thread, for code that needs the finished picture at once. */
@@ -57,10 +57,10 @@ private:
 	/** A rectangle of field cells, end exclusive. */
 	struct CellRect
 	{
-		int FirstColumn = 0;
-		int FirstRow = 0;
-		int EndColumn = 0;
-		int EndRow = 0;
+		int FirstColumn{ 0 };
+		int FirstRow{ 0 };
+		int EndColumn{ 0 };
+		int EndRow{ 0 };
 
 		bool IsEmpty() const { return EndColumn <= FirstColumn || EndRow <= FirstRow; }
 		void Add(const CellRect& InOther);
@@ -69,20 +69,20 @@ private:
 	void ApplyFilter(cocos2d::Texture2D* InTexture) const;
 	void RefreshFilter();
 
-	bool bSmooth = true;
+	bool bSmooth{ true };
 
 	struct Chunk
 	{
 		model::MergeChunk Area;
-		cocos2d::Texture2D* Texture = nullptr;
-		cocos2d::Sprite* Image = nullptr;
-		cocos2d::Texture2D* ShadowTexture = nullptr;
-		cocos2d::Sprite* ShadowImage = nullptr;
-		cocos2d::Texture2D* OverhangTexture = nullptr;
-		cocos2d::Sprite* OverhangImage = nullptr;
+		cocos2d::Texture2D* Texture{ nullptr };
+		cocos2d::Sprite* Image{ nullptr };
+		cocos2d::Texture2D* ShadowTexture{ nullptr };
+		cocos2d::Sprite* ShadowImage{ nullptr };
+		cocos2d::Texture2D* OverhangTexture{ nullptr };
+		cocos2d::Sprite* OverhangImage{ nullptr };
 		/** Cells to re-bake; the whole chunk until its texture exists. */
 		CellRect Dirty;
-		bool bInFlight = false;
+		bool bInFlight{ false };
 	};
 
 	/** Pixels of one baked region, with where they go in the chunk's textures. */
@@ -111,11 +111,11 @@ private:
 	int ComputeReach() const;
 	Chunk* FindChunk(int InColumn, int InRow);
 
-	cocos2d::Node* ShadowParent = nullptr;
-	cocos2d::Node* OverhangParent = nullptr;
-	cocos2d::Node* CanopyParent = nullptr;
+	cocos2d::Node* ShadowParent{ nullptr };
+	cocos2d::Node* OverhangParent{ nullptr };
+	cocos2d::Node* CanopyParent{ nullptr };
 	cocos2d::Vec2 CanopyShadowOffset;
-	float CanopyShadowOpacity = 0.0f;
+	float CanopyShadowOpacity{ 0.0f };
 	TArray<std::uint8_t> CanopyWalls;
 	model::TileMergeSettings Settings;
 	model::TileMergeField Field;
@@ -125,15 +125,15 @@ private:
 	model::MergeImage WallMasksImage;
 	/** Set when the GPU path draws the shapes; then there are no chunks, baker or workers. */
 	TUniquePtr<TileMergeGpu> Gpu;
-	bool bGpuDirty = false;
+	bool bGpuDirty{ false };
 	TArray<Chunk> Chunks;
-	int Subdivision = 1;
-	unsigned Seed = 0;
-	int ChunkColumns = 0;
-	int ChunkRows = 0;
-	int ReachCells = 1;
-	int InFlightCount = 0;
-	std::size_t NextWorker = 0;
+	int Subdivision{ 1 };
+	unsigned Seed{ 0 };
+	int ChunkColumns{ 0 };
+	int ChunkRows{ 0 };
+	int ReachCells{ 1 };
+	int InFlightCount{ 0 };
+	std::size_t NextWorker{ 0 };
 	/** Declared last so they stop first: a worker uses the baker and the settings. */
 	TArray<TUniquePtr<model::WorkQueue>> Workers;
 };

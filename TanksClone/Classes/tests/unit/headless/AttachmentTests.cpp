@@ -11,7 +11,7 @@ void AddAttachmentTests(TestSuite& InSuite)
 	InSuite.Add("AttachmentSet: state changes are reported once, a pulse changes nothing", [](TestContext& InContext)
 		{
 			model::AttachmentSet Set;
-			int Changes = 0;
+			int Changes{ 0 };
 			Set.SetListener([&](const model::Attachment&, model::AttachmentSet::EChange)
 				{ ++Changes; });
 			Set.Add({ "shield", "shield", "center", "", "", false });
@@ -32,7 +32,6 @@ void AddAttachmentTests(TestSuite& InSuite)
 			InContext.ExpectEqual(Changes, 5, "a pulse is reported");
 			InContext.Expect(Set.Find("shield")->bActive, "a pulse keeps the state");
 			Set.SetActive("missing", true);
-			InContext.ExpectEqual(Changes, 5, "an unknown id is ignored");
-		});
+			InContext.ExpectEqual(Changes, 5, "an unknown id is ignored"); });
 }
 } // namespace game::tests

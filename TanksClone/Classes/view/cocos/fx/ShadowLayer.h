@@ -54,12 +54,12 @@ private:
 
 	cocos2d::Vector<cocos2d::Sprite*> Shadows;
 	cocos2d::Vector<cocos2d::Node*> Owners;
-	cocos2d::RenderTexture* Target = nullptr;
-	cocos2d::Sprite* Display = nullptr;
+	cocos2d::RenderTexture* Target{ nullptr };
+	cocos2d::Sprite* Display{ nullptr };
 	cocos2d::Size TargetSize;
 	cocos2d::CustomCommand ClipOffCommand;
 	cocos2d::CustomCommand ClipRestoreCommand;
-	bool bScissorWasOn = false;
-	bool bStencilWasOn = false;
+	bool bScissorWasOn{ false };
+	bool bStencilWasOn{ false };
 };
 } // namespace game::view::cocos

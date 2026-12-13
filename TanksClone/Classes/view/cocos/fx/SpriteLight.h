@@ -6,10 +6,15 @@
 #include "math/Vec3.h"
 #include "math/Vec4.h"
 
-#include "model/base/MathTypes.h"
 #include "model/editor/LightFeatures.h"
 #include "model/render/PointLights.h"
 #include "templates/TContainers.h"
+
+namespace game::model
+{
+struct Color;
+struct Vec2f;
+}
 
 namespace cocos2d
 {
@@ -37,6 +42,8 @@ public:
 	 * InRecolor turns the green of the art into that colour, keeping its shading (the player slot colours of a tank).
 	 */
 	void Apply(cocos2d::Sprite& InSprite, float InWorldRotationDeg, model::LitClass InClass = model::LitClass::Tank, const model::Color* InRecolor = nullptr);
+	/** Recolours green sprite art without applying scene lighting. */
+	void ApplyRecolor(cocos2d::Sprite& InSprite, const model::Color* InRecolor);
 	void Clear(cocos2d::Sprite& InSprite);
 	/**
 	 * A tank track mark drawn as two ruts pressed into the ground: each is a groove whose two slopes are lit and shaded
@@ -57,14 +64,15 @@ public:
 private:
 	struct FLitState
 	{
-		cocos2d::Texture2D* Texture = nullptr;
-		cocos2d::Texture2D* NormalTexture = nullptr;
-		cocos2d::GLProgramState* State = nullptr;
-		int Bucket = 0;
-		model::LitClass Class = model::LitClass::Tank;
+		cocos2d::Texture2D* Texture{ nullptr };
+		cocos2d::Texture2D* NormalTexture{ nullptr };
+		cocos2d::GLProgramState* State{ nullptr };
+		int Bucket{ 0 };
+		model::LitClass Class{ model::LitClass::Tank };
 		cocos2d::Vec4 Recolor;
 	};
 
+	cocos2d::GLProgramState* FindOrMakeRecolor(const model::Color& InRecolor);
 	cocos2d::GLProgramState* FindOrMake(cocos2d::Texture2D& InTexture, int InBucket, model::LitClass InClass, const model::Color* InRecolor);
 	void SetUniforms(const FLitState& InLit) const;
 	void Reset();
@@ -72,12 +80,14 @@ private:
 	void RefreshIfChanged();
 	void SetFlashUniforms(cocos2d::GLProgramState& InState) const;
 
-	cocos2d::GLProgram* Program = nullptr;
-	cocos2d::GLProgram* RutProgram = nullptr;
-	cocos2d::GLProgramState* RutState = nullptr;
-	cocos2d::Texture2D* RutTexture = nullptr;
+	cocos2d::GLProgram* Program{ nullptr };
+	cocos2d::GLProgram* RecolorProgram{ nullptr };
+	cocos2d::GLProgram* RutProgram{ nullptr };
+	cocos2d::GLProgramState* RutState{ nullptr };
+	cocos2d::Texture2D* RutTexture{ nullptr };
 	TMap<std::uint64_t, FLitState> States;
-	std::uint32_t SeenRevision = 0;
+	TMap<std::uint32_t, cocos2d::GLProgramState*> RecolorStates;
+	std::uint32_t SeenRevision{ 0 };
 	model::PointLights Flashes;
 	unsigned int SeenFrame = 0;
 	// The program states keep pointers to these arrays, so they live as long as the manager.

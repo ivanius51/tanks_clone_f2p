@@ -54,7 +54,7 @@ void SoundResource::CreateAsync(FPersistentString InName, FPersistentString InPa
 		}
 	}
 
-	TArray<SoundRegistry::Callback>& Waiting = InRegistry->Pending[InName];
+	TArray<SoundRegistry::Callback>& Waiting{ InRegistry->Pending[InName] };
 	Waiting.EmplaceBack(InDone);
 	if (Waiting.Size() > 1)
 	{
@@ -73,7 +73,7 @@ void SoundResource::CreateAsync(FPersistentString InName, FPersistentString InPa
 
 	// The adapter may call back synchronously (e.g. sound muted or missing file), so nothing below uses Waiting.
 	InRegistry->Audio->Preload(std::string(InPath.View()), [InName, InPath, InRegistry](const bool bInSuccess)
-	{
+		{
 		FSoundHandle Result;
 		if (bInSuccess)
 		{
@@ -104,15 +104,13 @@ void SoundResource::CreateAsync(FPersistentString InName, FPersistentString InPa
 			{
 				CurrentCallback(Result);
 			}
-		}
-	});
+		} });
 }
 
 SoundResource::SoundResource(FPersistentString InName, FPersistentString InPath, const FSoundRegistryHandle& InRegistry)
 	: TCachedResourceBase(InName, InRegistry)
 	, Path(InPath)
 {
-
 }
 
 SoundResource::~SoundResource()

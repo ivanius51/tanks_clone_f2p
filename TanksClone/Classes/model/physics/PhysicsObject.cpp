@@ -41,7 +41,7 @@ const Vec2f& PhysicsObject::GetConfiguredSize() const
 
 RectF PhysicsObject::GetCollisionRectAt(const Vec2f& InCenter, const Vec2f& InSpriteSize, const Vec2f& InScale, float InRotation, EObjectType InType) const
 {
-	bool bVehicle = InType == EObjectType::Vehicle;
+	bool bVehicle{ InType == EObjectType::Vehicle };
 	if (ConfiguredSize.X > 0.0f && ConfiguredSize.Y > 0.0f)
 	{
 		return collision::MakeBodyRect(InCenter, ConfiguredSize, Vec2f(1.0f, 1.0f), InRotation, bVehicle);

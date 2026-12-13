@@ -5,9 +5,13 @@
 
 #include "cocos2d.h"
 
-#include "model/editor/LevelLegend.h"
 #include "model/tilemerge/TileMergeSettings.h"
 #include "templates/TContainers.h"
+
+namespace game::model
+{
+class LevelLegend;
+}
 
 namespace game::view::cocos
 {

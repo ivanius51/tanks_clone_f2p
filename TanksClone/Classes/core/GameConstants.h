@@ -32,15 +32,15 @@ inline const FPersistentString ResourcesConfig(SResourcesConfig);
 inline const FPersistentString LoadingConfig(SLoadingConfig);
 inline const FPersistentString ConfigsFolder(SConfigsFolder);
 
-constexpr float TileSize = 64.0f;
-constexpr int GridColumns = 16;
-constexpr int GridRows = 11;
-constexpr int MinMapSide = 3;
-constexpr int MaxMapSide = 256;
-constexpr float BottomHudHeight = 112.0f;
-constexpr float TopHudHeight = 48.0f;
+constexpr float TileSize{ 64.0f };
+constexpr int GridColumns{ 16 };
+constexpr int GridRows{ 11 };
+constexpr int MinMapSide{ 3 };
+constexpr int MaxMapSide{ 256 };
+constexpr float BottomHudHeight{ 112.0f };
+constexpr float TopHudHeight{ 48.0f };
 
-constexpr float DesignWidth = TileSize * GridColumns;
-constexpr float DesignHeight = TileSize * GridRows + TopHudHeight + BottomHudHeight;
+constexpr float DesignWidth{ TileSize * GridColumns };
+constexpr float DesignHeight{ TileSize * GridRows + TopHudHeight + BottomHudHeight };
 
 } // namespace game

@@ -160,6 +160,7 @@
 #include "services/UiStyle.h"
 #include "services/UpgradeManager.h"
 #include "services/AchievementManager.h"
+#include "model/base/ConfigNode.h"
 #include "tests/editor/EditorHistoryTests.h"
 #include "tests/world/CollisionTests.h"
 #include "tests/world/TileMergeTests.h"
@@ -172,6 +173,15 @@
 
 namespace game::tests
 {
+namespace
+{
+	// How much of its box a tank keeps, as its config says.
+	float BodyShare(const char* const InPath)
+	{
+		return GameContext::Get<ConfigReader>().GetConfig(InPath).GetValueOr("body_radius_share", 1.0f);
+	}
+}
+
 void AddTurnTests(TestSuite& InSuite)
 {
 	using model::TurnState;
@@ -179,7 +189,7 @@ void AddTurnTests(TestSuite& InSuite)
 
 	InSuite.Add("Cloaker: the tank turns nearly invisible, and a hit shows it", [](TestContext& InContext)
 		{
-						Vehicle* Cloaker = CreateTankAt(InContext, "configs/test/vehicles/cloaker_vehicle.json", cocos2d::Vec2(TileSize * 4.5f, TileSize * 3.5f));
+						Vehicle* Cloaker{ CreateTankAt(InContext, "configs/test/vehicles/cloaker_vehicle.json", cocos2d::Vec2(TileSize * 4.5f, TileSize * 3.5f)) };
 						if (!Cloaker)
 						{
 							return;
@@ -193,33 +203,32 @@ void AddTurnTests(TestSuite& InSuite)
 
 	InSuite.Add("Collision size: a config can fix the box in tiles, whatever the sprite frame size is", [](TestContext& InContext)
 		{
-						Vehicle* Plain = CreateTankAt(InContext, "configs/test/vehicles/engineer_vehicle.json", cocos2d::Vec2(TileSize * 2.5f, TileSize * 3.5f));
-						Vehicle* Small = CreateTankAt(InContext, "configs/test/vehicles/small_collision_vehicle.json", cocos2d::Vec2(TileSize * 6.5f, TileSize * 3.5f));
+						Vehicle* Plain{ CreateTankAt(InContext, "configs/test/vehicles/engineer_vehicle.json", cocos2d::Vec2(TileSize * 2.5f, TileSize * 3.5f)) };
+						Vehicle* Small{ CreateTankAt(InContext, "configs/test/vehicles/small_collision_vehicle.json", cocos2d::Vec2(TileSize * 6.5f, TileSize * 3.5f)) };
 						if (!Plain || !Small)
 						{
 							return;
 						}
-						InContext.ExpectNear(Small->GetCollisionRect().Size.X, TileSize * 0.5f, 0.01f, "the configured width");
-						InContext.ExpectNear(Small->GetCollisionRect().Size.Y, TileSize * 0.5f, 0.01f, "the configured height");
+						InContext.ExpectNear(Small->GetCollisionRect().Size.X, TileSize * 0.5f * BodyShare("configs/test/vehicles/small_collision_vehicle.json"), 0.01f, "the configured width");
+						InContext.ExpectNear(Small->GetCollisionRect().Size.Y, TileSize * 0.5f * BodyShare("configs/test/vehicles/small_collision_vehicle.json"), 0.01f, "the configured height");
 						InContext.Expect(Plain->GetCollisionRect().Size.X > TileSize * 0.5f, "without the keys the sprite decides");
 						tests::NodeOf(*Small)->setScale(tests::NodeOf(*Small)->getScale() * 2.0f);
-						InContext.ExpectNear(Small->GetCollisionRect().Size.X, TileSize * 0.5f, 0.01f, "the sprite scale does not change it"); });
+						InContext.ExpectNear(Small->GetCollisionRect().Size.X, TileSize * 0.5f * BodyShare("configs/test/vehicles/small_collision_vehicle.json"), 0.01f, "the sprite scale does not change it"); });
 
 	InSuite.Add("Collision size: the box in the config equals what the sprite frame gives", [](TestContext& InContext)
 		{
 						for (const char* const Path : { "configs/objects/movables/tanks/player.json", "configs/objects/movables/tanks/enemies/Basic.json", "configs/objects/movables/tanks/enemies/Boss.json" })
 						{
-							Vehicle* CurrentTank = CreateTankAt(InContext, Path, cocos2d::Vec2(TileSize * 4.5f, TileSize * 3.5f));
-							auto* Sprite = CurrentTank ? CheckedCast<cocos2d::Sprite>(tests::NodeOf(*CurrentTank)) : nullptr;
+							Vehicle* CurrentTank{ CreateTankAt(InContext, Path, cocos2d::Vec2(TileSize * 4.5f, TileSize * 3.5f)) };
+							auto* Sprite{ CurrentTank ? CheckedCast<cocos2d::Sprite>(tests::NodeOf(*CurrentTank)) : nullptr };
 							if (!Sprite || !Sprite->getSpriteFrame())
 							{
 								continue;
 							}
-							const cocos2d::Size Frame = Sprite->getSpriteFrame()->getRect().size;
-							const float Side = std::min(Frame.width * Sprite->getScaleX(), Frame.height * Sprite->getScaleY());
+							const cocos2d::Size Frame{ Sprite->getSpriteFrame()->getRect().size };
+							const float Side{ std::min(Frame.width * Sprite->getScaleX(), Frame.height * Sprite->getScaleY()) * BodyShare(Path) };
 							InContext.ExpectNear(CurrentTank->GetCollisionRect().Size.X, Side, 0.5f, std::string(Path) + ": width");
 							InContext.ExpectNear(CurrentTank->GetCollisionRect().Size.Y, Side, 0.5f, std::string(Path) + ": height");
 						} });
-
 }
 } // namespace game::tests

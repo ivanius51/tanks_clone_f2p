@@ -29,14 +29,14 @@ void AddForestPlacementTests(TestSuite& InSuite)
 {
 	InSuite.Add("ForestPlacement: clumps stand on the south edge of a forest and repeat for the same seed", [](TestContext& InContext)
 		{
-			const TArray<std::uint8_t> Forest = Block(12, 12, 3, 9);
-			const TArray<model::ForestSprite> First = model::ForestPlacement::Place(12, 12, Forest, {}, 5u, 6, 1.0f);
-			const TArray<model::ForestSprite> Again = model::ForestPlacement::Place(12, 12, Forest, {}, 5u, 6, 1.0f);
-			const TArray<model::ForestSprite> Other = model::ForestPlacement::Place(12, 12, Forest, {}, 6u, 6, 1.0f);
+			const TArray<std::uint8_t> Forest{ Block(12, 12, 3, 9) };
+			const TArray<model::ForestSprite> First{ model::ForestPlacement::Place(12, 12, Forest, {}, 5u, 6, 1.0f) };
+			const TArray<model::ForestSprite> Again{ model::ForestPlacement::Place(12, 12, Forest, {}, 5u, 6, 1.0f) };
+			const TArray<model::ForestSprite> Other{ model::ForestPlacement::Place(12, 12, Forest, {}, 6u, 6, 1.0f) };
 			InContext.ExpectEqual(static_cast<int>(First.Size()), 6, "every cell on the south edge of a 6x6 forest gets a clump at full density");
 			InContext.ExpectEqual(static_cast<int>(Again.Size()), static_cast<int>(First.Size()), "the same seed gives the same count");
-			bool bSame = First.Size() == Again.Size();
-			bool bDiffers = false;
+			bool bSame{ First.Size() == Again.Size() };
+			bool bDiffers{ false };
 			for (std::size_t Index = 0; Index < First.Size() && bSame; ++Index)
 			{
 				bSame = First[Index].Column == Again[Index].Column && First[Index].Row == Again[Index].Row && First[Index].Variant == Again[Index].Variant;
@@ -59,7 +59,7 @@ void AddForestPlacementTests(TestSuite& InSuite)
 			TArray<std::uint8_t> Blocked;
 			Blocked.Resize(144, 0);
 			Blocked[static_cast<std::size_t>(7) * 12 + 5] = 1;
-			const TArray<model::ForestSprite> Placed = model::ForestPlacement::Place(12, 12, Block(12, 12, 3, 9), Blocked, 5u, 6, 1.0f);
+			const TArray<model::ForestSprite> Placed{ model::ForestPlacement::Place(12, 12, Block(12, 12, 3, 9), Blocked, 5u, 6, 1.0f) };
 			InContext.ExpectEqual(static_cast<int>(Placed.Size()), 3, "a wall one row above the edge removes the clumps in its three columns");
 			for (const model::ForestSprite& Sprite : Placed)
 			{

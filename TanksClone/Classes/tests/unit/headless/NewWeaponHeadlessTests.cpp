@@ -133,12 +133,12 @@ void AddNewWeaponHeadlessTests(TestSuite& InSuite)
 	InSuite.Add("Weapons: new guns are locked until unlocked", [](TestContext& InContext)
 		{
 		HeadlessWorld World;
-						Vehicle* CurrentTank = World.CreateTank(InContext, HeadlessWorld::PlayerTankPath());
+						Vehicle* CurrentTank{ World.CreateTank(InContext, HeadlessWorld::PlayerTankPath()) };
 						if (!CurrentTank)
 						{
 							return;
 						}
-						const size_t Usable = CurrentTank->GetWeaponCount();
+						const size_t Usable{ CurrentTank->GetWeaponCount() };
 						InContext.ExpectEqual(Usable, static_cast<size_t>(2), "only the cannon and the machine gun at the start");
 						InContext.Expect(CurrentTank->UnlockWeapon("shotgun") && CurrentTank->GetWeaponCount() == Usable + 1, "unlocking adds the gun");
 						InContext.Expect(!CurrentTank->UnlockWeapon("shotgun"), "a gun unlocks once"); });
@@ -146,12 +146,12 @@ void AddNewWeaponHeadlessTests(TestSuite& InSuite)
 	InSuite.Add("Weapons: the shotgun fires a fan of pellets that fly a short way", [](TestContext& InContext)
 		{
 		HeadlessWorld World;
-						Vehicle* CurrentTank = World.CreateArmedPlayer(InContext, "shotgun");
+						Vehicle* CurrentTank{ World.CreateArmedPlayer(InContext, "shotgun") };
 						if (!CurrentTank)
 						{
 							return;
 						}
-						const int Before = CountBullets();
+						const int Before{ CountBullets() };
 						InContext.Expect(CurrentTank->Fire(), "fires");
 						InContext.ExpectEqual(CountBullets(), Before + 3, "three pellets");
 						HeadlessWorld::Advance(1.0f);
@@ -160,13 +160,13 @@ void AddNewWeaponHeadlessTests(TestSuite& InSuite)
 	InSuite.Add("Weapons: flak fires a burst of three for one shell", [](TestContext& InContext)
 		{
 		HeadlessWorld World;
-						Vehicle* CurrentTank = World.CreateArmedPlayer(InContext, "flak");
+						Vehicle* CurrentTank{ World.CreateArmedPlayer(InContext, "flak") };
 						if (!CurrentTank)
 						{
 							return;
 						}
-						const int Ammo = CurrentTank->GetAmmo();
-						const int Before = CountBullets();
+						const int Ammo{ CurrentTank->GetAmmo() };
+						const int Before{ CountBullets() };
 						InContext.Expect(CurrentTank->Fire(), "fires");
 						HeadlessWorld::Advance(0.2f);
 						InContext.ExpectEqual(CountBullets(), Before + 3, "three shots in a row");
@@ -176,7 +176,7 @@ void AddNewWeaponHeadlessTests(TestSuite& InSuite)
 	InSuite.Add("Weapons: the machine gun overheats after its configured shots in a row and waits", [](TestContext& InContext)
 		{
 		HeadlessWorld World;
-						Vehicle* CurrentTank = World.CreateTankAt(InContext, HeadlessWorld::PlayerTankPath(), model::Vec2f(TileSize * 4.5f, TileSize * 4.5f));
+						Vehicle* CurrentTank{ World.CreateTankAt(InContext, HeadlessWorld::PlayerTankPath(), model::Vec2f(TileSize * 4.5f, TileSize * 4.5f)) };
 						if (!CurrentTank)
 						{
 							return;
@@ -186,14 +186,14 @@ void AddNewWeaponHeadlessTests(TestSuite& InSuite)
 							CurrentTank->SelectWeapon(Index);
 						}
 						InContext.Expect(CurrentTank->GetActiveWeapon().Id == "machine_gun", "machine gun is active");
-						const int HeatShots = CurrentTank->GetActiveWeapon().HeatShots;
+						const int HeatShots{ CurrentTank->GetActiveWeapon().HeatShots };
 						if (HeatShots <= 0)
 						{
 							return; // heat is switched off in the config: nothing to check
 						}
 						// Poll often enough to fire on every reload, whatever the configured rate is.
-						const float Step = std::max(0.01f, CurrentTank->GetActiveWeapon().ReloadTime / 4.0f);
-						int Shots = 0;
+						const float Step{ std::max(0.01f, CurrentTank->GetActiveWeapon().ReloadTime / 4.0f) };
+						int Shots{ 0 };
 						for (int Index = 0; Index < HeatShots * 40 && Shots < HeatShots; ++Index)
 						{
 							Shots += CurrentTank->Fire() ? 1 : 0;
@@ -206,28 +206,28 @@ void AddNewWeaponHeadlessTests(TestSuite& InSuite)
 	InSuite.Add("Weapons: a mine is dropped behind the tank and lies still", [](TestContext& InContext)
 		{
 		HeadlessWorld World;
-						Vehicle* CurrentTank = World.CreateArmedPlayer(InContext, "mine");
+						Vehicle* CurrentTank{ World.CreateArmedPlayer(InContext, "mine") };
 						if (!CurrentTank || !CurrentTank->Fire())
 						{
 							return;
 						}
 						auto Mine = GameContext::Get<ObjectsFactory>().FindObjectIf([](const FGameObjectHandle& InObject) { return InObject->GetType() == EObjectType::Bullet; });
-						const float TankY = CurrentTank->GetPosition().Y;
+						const float TankY{ CurrentTank->GetPosition().Y };
 						InContext.Expect(Mine && Mine->GetPosition().Y < TankY, "behind a tank facing up");
-						const float MineY = Mine ? Mine->GetPosition().Y : 0.0f;
+						const float MineY{ Mine ? Mine->GetPosition().Y : 0.0f };
 						HeadlessWorld::Advance(0.5f);
 						InContext.Expect(Mine && !Mine->IsDestroying() && std::fabs(Mine->GetPosition().Y - MineY) < 0.01f, "still there, not moving"); });
 
 	InSuite.Add("Weapons: a ricochet shell bounces off a wall once, then chips it", [](TestContext& InContext)
 		{
 		HeadlessWorld World;
-						Vehicle* CurrentTank = World.CreateArmedPlayer(InContext, "ricochet");
+						Vehicle* CurrentTank{ World.CreateArmedPlayer(InContext, "ricochet") };
 						if (!CurrentTank)
 						{
 							return;
 						}
-						const model::Vec2f TankAt = CurrentTank->GetPosition();
-						Wall* CurrentWall = World.CreateWall(InContext, "configs/objects/spawnables/walls/stone.json", TankAt + model::Vec2f(0.0f, TileSize * 2.0f));
+						const model::Vec2f TankAt{ CurrentTank->GetPosition() };
+						Wall* CurrentWall{ World.CreateWall(InContext, "configs/objects/spawnables/walls/stone.json", TankAt + model::Vec2f(0.0f, TileSize * 2.0f)) };
 						if (!CurrentWall || !CurrentTank->Fire())
 						{
 							return;

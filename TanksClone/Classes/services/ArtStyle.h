@@ -12,21 +12,21 @@ enum class EArtStyle
 	Classic,
 	Look3D,
 };
-constexpr int ArtStyleCount = 3;
+constexpr int ArtStyleCount{ 3 };
 
 /** What an art style switches on ("art_styles" in configs/platform/display.json). */
 struct ArtStyleDef
 {
-	ETextureQuality Textures = ETextureQuality::Hd;
-	bool bSmooth = true;
-	bool bWallMerge = true;
-	bool bTilt = false;
-	bool bShadows = false;
+	ETextureQuality Textures{ ETextureQuality::Hd };
+	bool bSmooth{ true };
+	bool bWallMerge{ true };
+	bool bTilt{ false };
+	bool bShadows{ false };
 	/** The tanks alone get a contact shadow and a cast shadow (the look without the full shadow pass). */
-	bool bTankShadow = false;
+	bool bTankShadow{ false };
 	/** Ruts left by a tank turning on the spot. */
-	bool bTurnRuts = true;
-	model::WallViewMode WallView = model::WallViewMode::TopDown;
+	bool bTurnRuts{ true };
+	model::EWallViewMode WallView{ model::EWallViewMode::TopDown };
 };
 
 /** The definition of a profile art style; an out of range value is clamped. */

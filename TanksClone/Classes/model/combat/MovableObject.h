@@ -45,18 +45,18 @@ public:
 	ArcTurn& GetArc() { return Arc; }
 
 private:
-	bool bIsRunning = false;
-	bool bMoveAfterTurn = false;
-	bool bIsBlocked = false;
-	float MoveSpeed = 100.0f;
-	float CornerAssist = 0.0f;
-	float TurnTime = 0.0f;
-	float CounterTurnTime = 0.0f;
-	float TurnSpeed = 1.0f;
+	bool bIsRunning{ false };
+	bool bMoveAfterTurn{ false };
+	bool bIsBlocked{ false };
+	float MoveSpeed{ 100.0f };
+	float CornerAssist{ 0.0f };
+	float TurnTime{ 0.0f };
+	float CounterTurnTime{ 0.0f };
+	float TurnSpeed{ 1.0f };
 	TurnState Turn;
-	bool bWheeled = false;
-	float TurnRadius = 0.0f;
+	bool bWheeled{ false };
+	float TurnRadius{ 0.0f };
 	ArcTurn Arc;
-	Vec2f Direction = Vec2f(0.0f, 1.0f);
+	Vec2f Direction{ Vec2f(0.0f, 1.0f) };
 };
 } // namespace game::model

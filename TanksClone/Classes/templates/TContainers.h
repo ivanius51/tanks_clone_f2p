@@ -191,7 +191,7 @@ public:
 
 	void RemoveAtSwap(SizeType InIndex)
 	{
-		const SizeType LastIndex = Data.size() - 1;
+		const SizeType LastIndex{ Data.size() - 1 };
 		if (InIndex != LastIndex)
 		{
 			Data[InIndex] = std::move(Data[LastIndex]);
@@ -268,8 +268,8 @@ public:
 		}
 		for (SizeType Index = 0; Index < InLeft.Size(); ++Index)
 		{
-			const FEntry& Left = InLeft.Entries[Index];
-			const FEntry& Right = InRight.Entries[Index];
+			const FEntry& Left{ InLeft.Entries[Index] };
+			const FEntry& Right{ InRight.Entries[Index] };
 			if (!(Left.Key == Right.Key) || !(Left.Value == Right.Value))
 			{
 				return false;
@@ -285,7 +285,7 @@ public:
 
 	TValue& operator[](const TKey& InKey)
 	{
-		auto It = LowerBound(InKey);
+		auto It{ LowerBound(InKey) };
 		if (It != Entries.end() && !Comp(InKey, It->Key))
 		{
 			return It->Value;
@@ -311,7 +311,7 @@ public:
 	template <typename TVal>
 	TValue& InsertOrAssign(const TKey& InKey, TVal&& InValue)
 	{
-		auto It = LowerBound(InKey);
+		auto It{ LowerBound(InKey) };
 		if (It != Entries.end() && !Comp(InKey, It->Key))
 		{
 			It->Value = std::forward<TVal>(InValue);
@@ -323,13 +323,13 @@ public:
 
 	TValue* Find(const TKey& InKey)
 	{
-		auto It = LowerBound(InKey);
+		auto It{ LowerBound(InKey) };
 		return (It != Entries.end() && !Comp(InKey, It->Key)) ? &It->Value : nullptr;
 	}
 
 	const TValue* Find(const TKey& InKey) const
 	{
-		auto It = LowerBound(InKey);
+		auto It{ LowerBound(InKey) };
 		return (It != Entries.end() && !Comp(InKey, It->Key)) ? &It->Value : nullptr;
 	}
 
@@ -341,12 +341,12 @@ public:
 		const std::string_view View(InKey);
 		if constexpr (std::is_same_v<TKey, FPersistentString>)
 		{
-			const FPersistentString Key = FPersistentString::Find(View);
+			const FPersistentString Key{ FPersistentString::Find(View) };
 			return Key.IsValid() ? Find(Key) : nullptr;
 		}
 		else if constexpr (std::is_same_v<TKey, FTransientString>)
 		{
-			const FTransientString Key = FTransientString::Find(View);
+			const FTransientString Key{ FTransientString::Find(View) };
 			return Key.IsValid() ? Find(Key) : nullptr;
 		}
 		else
@@ -371,7 +371,7 @@ public:
 
 	bool Remove(const TKey& InKey)
 	{
-		auto It = LowerBound(InKey);
+		auto It{ LowerBound(InKey) };
 		if (It != Entries.end() && !Comp(InKey, It->Key))
 		{
 			Entries.Erase(It);
@@ -476,7 +476,7 @@ public:
 
 	bool Insert(const TKey& InKey)
 	{
-		auto It = LowerBound(InKey);
+		auto It{ LowerBound(InKey) };
 		if (It != Keys.end() && !Comp(InKey, *It))
 		{
 			return false;
@@ -493,7 +493,7 @@ public:
 
 	bool Contains(const TKey& InKey) const noexcept
 	{
-		auto It = LowerBound(InKey);
+		auto It{ LowerBound(InKey) };
 		return It != Keys.end() && !Comp(InKey, *It);
 	}
 
@@ -501,7 +501,7 @@ public:
 	{
 		if constexpr (std::is_same_v<TKey, FPersistentString> || std::is_same_v<TKey, FTransientString>)
 		{
-			const TKey Key = TKey::Find(InKey);
+			const TKey Key{ TKey::Find(InKey) };
 			return Key.IsValid() && Contains(Key);
 		}
 		else
@@ -513,7 +513,7 @@ public:
 
 	bool Remove(const TKey& InKey)
 	{
-		auto It = LowerBound(InKey);
+		auto It{ LowerBound(InKey) };
 		if (It == Keys.end() || Comp(InKey, *It))
 		{
 			return false;
@@ -631,7 +631,7 @@ public:
 		{
 			if (InlineCount < InlineCapacity)
 			{
-				T* Slot = ::new (InlinePtr(InlineCount)) T(std::forward<TArgs>(InArgs)...);
+				T* Slot{ ::new (InlinePtr(InlineCount)) T(std::forward<TArgs>(InArgs)...) };
 				++InlineCount;
 				return *Slot;
 			}
@@ -760,6 +760,6 @@ private:
 
 	FAlignedSlot InlineStorage[InlineCapacity > 0 ? InlineCapacity : 1];
 	TArray<T> SpilledData;
-	SizeType InlineCount = 0;
-	bool bSpilled = false;
+	SizeType InlineCount{ 0 };
+	bool bSpilled{ false };
 };

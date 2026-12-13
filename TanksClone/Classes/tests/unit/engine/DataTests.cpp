@@ -175,13 +175,13 @@ void AddDataTests(TestSuite& InSuite)
 {
 	InSuite.Add("Tanks: a tank def is read from its config", [](TestContext& InContext)
 		{
-						const auto Full = JsonConfigNode::Parse(R"({
+						const auto Full{ JsonConfigNode::Parse(R"({
 				"armor": 2, "reload_time": 0.8, "max_ammo": -1, "score": 300, "coins": 25,
 				"enemy_type": "Boss", "ai": "Hunter", "buffs": ["regen"], "split_into": "cfg.enemy.Fast", "split_count": 3,
 				"weapons": ["machine_gun"],
 				"abilities": [{"type": "Shoot"}, {"type": "Buff", "buff": "shield", "cooldown": 8}]
-			})", "test");
-						const TankDef Boss = TankLoader::ReadTank(*Full);
+			})", "test") };
+						const TankDef Boss{ TankLoader::ReadTank(*Full) };
 						InContext.ExpectNear(Boss.Armor, 2.0f, 0.001f, "armor");
 						InContext.ExpectNear(Boss.ReloadTime, 0.8f, 0.001f, "reload time");
 						InContext.ExpectEqual(Boss.MaxAmmo, -1, "unlimited ammo");
@@ -196,8 +196,8 @@ void AddDataTests(TestSuite& InSuite)
 						InContext.Expect(Boss.Abilities.Size() == 2 && Boss.Abilities[1].Type == "Buff" && Boss.Abilities[1].BuffId == "shield", "abilities read");
 						InContext.ExpectNear(Boss.Abilities[1].Cooldown, 8.0f, 0.001f, "ability cooldown");
 
-						const auto Bare = JsonConfigNode::Parse(R"({"ai": "Nonsense"})", "test");
-						const TankDef Plain = TankLoader::ReadTank(*Bare);
+						const auto Bare{ JsonConfigNode::Parse(R"({"ai": "Nonsense"})", "test") };
+						const TankDef Plain{ TankLoader::ReadTank(*Bare) };
 						InContext.ExpectNear(Plain.ReloadTime, TankDef().ReloadTime, 0.001f, "reload time default");
 						InContext.ExpectEqual(Plain.MaxAmmo, TankDef().MaxAmmo, "ammo default");
 						InContext.Expect(Plain.Ai == EAiType::None, "unknown ai means no ai");
@@ -207,10 +207,10 @@ void AddDataTests(TestSuite& InSuite)
 
 	InSuite.Add("Levels: a level keeps its light and writes it back", [](TestContext& InContext)
 		{
-						const auto Lit = JsonConfigNode::Parse(R"({
+						const auto Lit{ JsonConfigNode::Parse(R"({
 				"rows": ["P.E", "..."], "light": { "azimuth_deg": 200, "elevation_deg": 20 },
 				"enemies": {"total": 1, "max_alive": 1, "spawn_interval": 1.0, "types": ["Basic"]}
-			})", "test");
+			})", "test") };
 						LevelData Level;
 						InContext.Expect(LevelDataLoader::ReadLevel(*Lit, Level), "a lit level is read");
 						InContext.Expect(Level.Extra.IsObject() && Level.Extra.Get("light").IsObject(), "the light block is kept");
@@ -219,10 +219,10 @@ void AddDataTests(TestSuite& InSuite)
 
 	InSuite.Add("Levels: a level is read from its config", [](TestContext& InContext)
 		{
-						const auto Simple = JsonConfigNode::Parse(R"({
+						const auto Simple{ JsonConfigNode::Parse(R"({
 				"name": "L1", "tileset": "desert", "rows": ["P.E", "..."],
 				"enemies": {"total": 4, "max_alive": 2, "spawn_interval": 1.5, "types": ["Basic", "Fast"]}
-			})", "test");
+			})", "test") };
 						LevelData Level;
 						InContext.Expect(LevelDataLoader::ReadLevel(*Simple, Level), "simple level read");
 						InContext.ExpectEqual(Level.Name, std::string("L1"), "name");
@@ -232,14 +232,14 @@ void AddDataTests(TestSuite& InSuite)
 						InContext.Expect(Level.Waves.Size() == 1 && Level.Waves[0].MaxAlive == 2 && Level.Waves[0].Entries.Size() == 1
 							&& Level.Waves[0].Entries[0].Count == 4 && Level.Waves[0].Entries[0].Spawner == tiles::EnemySpawn, "one default wave from the simple form");
 
-						const auto Advanced = JsonConfigNode::Parse(R"({
+						const auto Advanced{ JsonConfigNode::Parse(R"({
 				"rows": ["P1"],
 				"spawners": {"1": {"types": ["Heavy", "Nonsense"], "exclude": ["Boss"]}, "too_long": {}},
 				"waves": [{"delay": 4, "max_alive": 5, "interval": 0.5, "spawns": [{"spawner": "1", "count": 3}, {}]}]
-			})", "test");
+			})", "test") };
 						InContext.Expect(LevelDataLoader::ReadLevel(*Advanced, Level), "advanced level read");
 						InContext.Expect(Level.Spawners.Size() == 1 && Level.Spawners.Find('1') != nullptr, "only one-letter spawners");
-						const SpawnRule& Rule = Level.Spawners['1'];
+						const SpawnRule& Rule{ Level.Spawners['1'] };
 						InContext.Expect(Rule.Types == TArray<EEnemyType>{ EEnemyType::Heavy }, "unknown classes skipped");
 						InContext.Expect(Rule.ExcludeEnemies == TArray<FPersistentString>{ FPersistentString{ "Boss" } }, "exclusions");
 						InContext.Expect(Level.Waves.Size() == 1 && Level.Waves[0].Entries.Size() == 2, "one wave, two entries");
@@ -247,7 +247,7 @@ void AddDataTests(TestSuite& InSuite)
 						InContext.Expect(Level.Waves[0].Entries[0].Spawner == '1' && Level.Waves[0].Entries[0].Count == 3, "spawn entry");
 						InContext.Expect(Level.Waves[0].Entries[1].Spawner == tiles::EnemySpawn && Level.Waves[0].Entries[1].Count == 1, "spawn entry defaults");
 
-						const auto NoRows = JsonConfigNode::Parse(R"({"name": "broken"})", "test");
+						const auto NoRows{ JsonConfigNode::Parse(R"({"name": "broken"})", "test") };
 						InContext.Expect(!LevelDataLoader::ReadLevel(*NoRows, Level), "a level without rows is rejected"); });
 
 
@@ -285,14 +285,14 @@ void AddDataTests(TestSuite& InSuite)
 
 	InSuite.Add("CampaignList: order is kept, repeats and empty ids dropped; the shipped list names every campaign level", [](TestContext& InContext)
 		{
-						const auto Root = JsonConfigNode::Parse(R"({"levels":["cfg.level.2","cfg.level.1","","cfg.level.2","cfg.level.10"]})", "test");
-						const model::CampaignList Parsed = model::CampaignList::FromConfig(*Root);
-						const TArray<std::string> Wanted = { "cfg.level.2", "cfg.level.1", "cfg.level.10" };
+						const auto Root{ JsonConfigNode::Parse(R"({"levels":["cfg.level.2","cfg.level.1","","cfg.level.2","cfg.level.10"]})", "test") };
+						const model::CampaignList Parsed{ model::CampaignList::FromConfig(*Root) };
+						const TArray<std::string> Wanted{ "cfg.level.2", "cfg.level.1", "cfg.level.10" };
 						InContext.Expect(Parsed.GetLevelIds() == Wanted, "order kept, repeats and empty ids dropped");
-						const auto NoLevels = JsonConfigNode::Parse("{}", "test");
+						const auto NoLevels{ JsonConfigNode::Parse("{}", "test") };
 						InContext.Expect(model::CampaignList::FromConfig(*NoLevels).IsEmpty(), "a missing list is empty");
 
-						const model::CampaignList Shipped = model::CampaignList::FromConfig(config_refs::GetConfig(ids::configs::Campaign));
+						const model::CampaignList Shipped{ model::CampaignList::FromConfig(config_refs::GetConfig(ids::configs::Campaign)) };
 						TArray<std::string> Listed;
 						for (const std::string& Id : Shipped.GetLevelIds())
 						{
@@ -305,7 +305,7 @@ void AddDataTests(TestSuite& InSuite)
 		{
 						for (const auto& Enemy : GameContext::Get<EnemyCatalog>().GetAll())
 						{
-							const model::IConfigNode& ConfigData = GameContext::Get<ConfigReader>().GetConfig(Enemy.ConfigId);
+							const model::IConfigNode& ConfigData{ GameContext::Get<ConfigReader>().GetConfig(Enemy.ConfigId) };
 							InContext.Expect(ConfigData.GetValueOr("health", 0) > 0, std::string(Enemy.Id.View()) + ": health > 0");
 							InContext.Expect(ConfigData.GetValueOr("speed", 0.0f) > 0.0f, std::string(Enemy.Id.View()) + ": speed > 0");
 							InContext.Expect(ConfigData.GetValueOr("score", 0) > 0, std::string(Enemy.Id.View()) + ": has a score reward");
@@ -320,9 +320,9 @@ void AddDataTests(TestSuite& InSuite)
 							}
 							for (std::size_t Index = 0; Index < Abilities->GetItemCount(); ++Index)
 							{
-								const model::IConfigNode& CurrentEntry = *Abilities->GetItem(Index);
+								const model::IConfigNode& CurrentEntry{ *Abilities->GetItem(Index) };
 								InContext.Expect(CreateAbility(CurrentEntry.GetValueOr("type", "")) != nullptr, std::string(Enemy.Id.View()) + ": ability type is known");
-								const std::string Buff = CurrentEntry.GetValueOr("buff", "");
+								const std::string Buff{ CurrentEntry.GetValueOr("buff", "") };
 								InContext.Expect(Buff.empty() || GameContext::Get<BuffCatalog>().Find(Buff) != nullptr, std::string(Enemy.Id.View()) + ": buff " + Buff + " exists");
 							}
 						} });

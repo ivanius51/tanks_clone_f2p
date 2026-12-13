@@ -12,14 +12,13 @@
 #include <utility>
 
 #include "game/ai/AiSettings.h"
-#include "model/base/MathTypes.h"
-#include "model/base/ResourceId.h"
+#include "model/base/MathTypesFwd.h"
 #include "model/physics/GridPath.h"
 #include "templates/TContainers.h"
 
 namespace game::model
 {
-struct Vec2f;
+class ResourceId;
 }
 
 namespace game
@@ -62,7 +61,7 @@ public:
 	/** What the bot sees and tries, for the F4 overlay: the path it follows, the cells the path finder thinks are walls, and a log of its decisions. */
 	struct DebugInfo
 	{
-		bool bEnabled = false;
+		bool bEnabled{ false };
 		model::Vec2f Target;
 		TArray<model::GridCell> Path;
 		TArray<std::pair<model::GridCell, model::CellPass>> Cells;
@@ -94,16 +93,16 @@ private:
 	/** What the bot knows about its own danger, refreshed every frame; fed to every table as inputs. */
 	struct Situation
 	{
-		float HpShare = 1.0f;
-		float HpLost = 0.0f;
-		float EnemiesNear = 0.0f;
-		float EnemiesAlive = 0.0f;
-		float NearestTiles = 99.0f;
-		float Threat = 0.0f;
-		float Exposed = 0.0f;
-		float ReloadLeft = 0.0f;
-		float SpeedFactor = 1.0f;
-		float EnemySlowed = 0.0f;
+		float HpShare{ 1.0f };
+		float HpLost{ 0.0f };
+		float EnemiesNear{ 0.0f };
+		float EnemiesAlive{ 0.0f };
+		float NearestTiles{ 99.0f };
+		float Threat{ 0.0f };
+		float Exposed{ 0.0f };
+		float ReloadLeft{ 0.0f };
+		float SpeedFactor{ 1.0f };
+		float EnemySlowed{ 0.0f };
 		model::Vec2f NearestPosition;
 		model::Vec2f DodgeAway;
 	};
@@ -112,10 +111,10 @@ private:
 	ECommandType SurvivalMove(const std::string& InDecision, const Vehicle& InPlayer) const;
 	void ReportDeath();
 
-	EBotMode Mode = EBotMode::Smart;
-	float SimpleTimer = 0.0f;
-	int ShotsFired = 0;
-	bool bPatrolRight = false;
+	EBotMode Mode{ EBotMode::Smart };
+	float SimpleTimer{ 0.0f };
+	int ShotsFired{ 0 };
+	bool bPatrolRight{ false };
 	PlayerBotSettings Settings;
 	model::UtilityTable DecisionTable;
 	std::string WallDecision;
@@ -125,46 +124,46 @@ private:
 	model::UtilityTable EscapeTable;
 	model::UtilityTable TargetTable;
 	model::UtilityTable PickupTable;
-	const Pickup* PickupGoal = nullptr;
+	const Pickup* PickupGoal{ nullptr };
 	TArray<std::string> ReportedMissing;
 	std::string MoveDecision;
 	std::string MoveWhy;
-	float LastWallNote = 0.0f;
-	float ThinkTimer = 0.0f;
-	float BlockedTimer = 0.0f;
-	bool bUsedFreeWeapon = false;
-	ECommandType LastMove = ECommandType::Undefined;
+	float LastWallNote{ 0.0f };
+	float ThinkTimer{ 0.0f };
+	float BlockedTimer{ 0.0f };
+	bool bUsedFreeWeapon{ false };
+	ECommandType LastMove{ ECommandType::Undefined };
 	/** The bot's own random numbers: a replay has no bot, so it must not draw from the game's. */
 	model::Random Choices{ model::GameRandom().GetSeed() };
 	DebugInfo Debug;
-	float StillSeconds = 0.0f;
-	float StandSeconds = 0.0f;
+	float StillSeconds{ 0.0f };
+	float StandSeconds{ 0.0f };
 	model::Vec2f LastPosition;
-	float Clock = 0.0f;
-	bool bFollowingPath = false;
-	int HoldThinks = 0;
+	float Clock{ 0.0f };
+	bool bFollowingPath{ false };
+	int HoldThinks{ 0 };
 	model::Vec2f AnchorPosition;
-	float AnchorSince = 0.0f;
-	const Vehicle* BannedTarget = nullptr;
-	float BannedUntil = 0.0f;
+	float AnchorSince{ 0.0f };
+	const Vehicle* BannedTarget{ nullptr };
+	float BannedUntil{ 0.0f };
 	TArray<model::GridCell> Followed;
-	float FollowedSince = 0.0f;
-	const Vehicle* Target = nullptr;
-	float WallWaitSeconds = 0.0f;
-	float EscapeSeconds = 0.0f;
+	float FollowedSince{ 0.0f };
+	const Vehicle* Target{ nullptr };
+	float WallWaitSeconds{ 0.0f };
+	float EscapeSeconds{ 0.0f };
 	std::string LastNote;
-	int LastNoteCount = 0;
-	std::FILE* LogFile = nullptr;
-	std::FILE* TraceFile = nullptr;
+	int LastNoteCount{ 0 };
+	std::FILE* LogFile{ nullptr };
+	std::FILE* TraceFile{ nullptr };
 	std::string Stem;
 	std::string LastTraceKey;
-	float LastTraceClock = -10.0f;
-	Vehicle* Driven = nullptr;
+	float LastTraceClock{ -10.0f };
+	Vehicle* Driven{ nullptr };
 	Situation Danger;
-	int LastHealth = -1;
-	int DamageTaken = 0;
-	int HitsTaken = 0;
-	bool bDeathReported = false;
+	int LastHealth{ -1 };
+	int DamageTaken{ 0 };
+	int HitsTaken{ 0 };
+	bool bDeathReported{ false };
 	std::string LastDamage;
 };
 } // namespace game

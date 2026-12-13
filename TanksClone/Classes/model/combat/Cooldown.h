@@ -33,7 +33,7 @@ public:
 	}
 
 private:
-	float Length = 0.0f;
-	double EndTime = 0.0;
+	float Length{ 0.0f };
+	double EndTime{ 0.0 };
 };
 } // namespace game::model

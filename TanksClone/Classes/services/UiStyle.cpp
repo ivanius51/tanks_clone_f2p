@@ -19,9 +19,9 @@ namespace
 	template <typename TStyle>
 	TStyle Load(const ConfigReader& InReader, const model::ResourceId& InConfig)
 	{
-		const FPersistentString Id = config_refs::ResolveId(InConfig);
+		const FPersistentString Id{ config_refs::ResolveId(InConfig) };
 		TArray<std::string> Missing;
-		TStyle Result = TStyle::FromConfig(InReader.HasConfig(Id) ? &InReader.GetConfig(Id) : nullptr, Missing);
+		TStyle Result{ TStyle::FromConfig(InReader.HasConfig(Id) ? &InReader.GetConfig(Id) : nullptr, Missing) };
 		for (const std::string& Key : Missing)
 		{
 			model::Log::Info("UiStyle: \"%s\" is missing in %s, using the default", Key.c_str(), std::string(Id.View()).c_str());
@@ -32,7 +32,7 @@ namespace
 
 UiStyle::UiStyle()
 {
-	ConfigReader& Reader = GameContext::Get<ConfigReader>();
+	ConfigReader& Reader{ GameContext::Get<ConfigReader>() };
 	Reader.ReadObjectConfigs(ConfigsFolder.ToString());
 	Widgets = Load<viewmodel::WidgetStyle>(Reader, ids::configs::LayoutWidgets);
 	Menu = Load<viewmodel::MenuLayout>(Reader, ids::configs::UiScreenLayout);
@@ -47,7 +47,7 @@ UiStyle::UiStyle()
 
 void UiStyle::LoadAnimations(const ConfigReader& InReader)
 {
-	const std::string_view Prefix = ids::config_groups::Animations;
+	const std::string_view Prefix{ ids::config_groups::Animations };
 	for (const config_refs::GroupEntry& Current : config_refs::ListGroupEntries(Prefix))
 	{
 		if (!InReader.HasConfig(Current.Path))
@@ -55,7 +55,7 @@ void UiStyle::LoadAnimations(const ConfigReader& InReader)
 			model::Log::Info("UiStyle: animation %s: no file %s", Current.Id.c_str(), Current.Path.c_str());
 			continue;
 		}
-		const std::string Name = Current.Id.substr(Prefix.size());
+		const std::string Name{ Current.Id.substr(Prefix.size()) };
 		TArray<std::string> Missing;
 		AnimationDefs[Name] = model::AnimationDef::FromConfig(InReader.GetConfig(Current.Path), Name, Missing);
 		for (const std::string& Key : Missing)
@@ -67,7 +67,7 @@ void UiStyle::LoadAnimations(const ConfigReader& InReader)
 
 void UiStyle::LoadMenus(const ConfigReader& InReader)
 {
-	const std::string_view Prefix = ids::config_groups::Menus;
+	const std::string_view Prefix{ ids::config_groups::Menus };
 	for (const config_refs::GroupEntry& Current : config_refs::ListGroupEntries(Prefix))
 	{
 		if (!InReader.HasConfig(Current.Path))
@@ -75,7 +75,7 @@ void UiStyle::LoadMenus(const ConfigReader& InReader)
 			model::Log::Info("UiStyle: menu %s: no file %s", Current.Id.c_str(), Current.Path.c_str());
 			continue;
 		}
-		const std::string Name = Current.Id.substr(Prefix.size());
+		const std::string Name{ Current.Id.substr(Prefix.size()) };
 		MenuDefs[Name] = viewmodel::MenuDef::FromConfig(InReader.GetConfig(Current.Path), Name);
 	}
 }
@@ -108,7 +108,7 @@ const viewmodel::MenuDef* UiStyle::FindMenu(const std::string_view InId) const
 
 void UiStyle::LoadWidgets(const ConfigReader& InReader)
 {
-	const std::string_view Prefix = ids::config_groups::Widgets;
+	const std::string_view Prefix{ ids::config_groups::Widgets };
 	for (const config_refs::GroupEntry& Current : config_refs::ListGroupEntries(Prefix))
 	{
 		if (!InReader.HasConfig(Current.Path))
@@ -116,7 +116,7 @@ void UiStyle::LoadWidgets(const ConfigReader& InReader)
 			model::Log::Info("UiStyle: widget %s: no file %s", Current.Id.c_str(), Current.Path.c_str());
 			continue;
 		}
-		const std::string Name = Current.Id.substr(Prefix.size());
+		const std::string Name{ Current.Id.substr(Prefix.size()) };
 		TArray<std::string> Missing;
 		WidgetDefs[Name] = viewmodel::WidgetDef::FromConfig(InReader.GetConfig(Current.Path), Name, Missing, WidgetVariant);
 		for (const std::string& Key : Missing)
@@ -133,7 +133,7 @@ void UiStyle::SetWidgetVariant(const std::string_view InVariant)
 
 void UiStyle::ReloadWidgets()
 {
-	ConfigReader& Reader = GameContext::Get<ConfigReader>();
+	ConfigReader& Reader{ GameContext::Get<ConfigReader>() };
 	Reader.ReadObjectConfigs(ConfigsFolder.ToString());
 	LoadWidgets(Reader);
 	LoadAnimations(Reader);

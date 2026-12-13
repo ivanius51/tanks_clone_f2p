@@ -1,5 +1,7 @@
 #include "model/ai/AiTactics.h"
+
 #include "templates/TContainers.h"
+#include "model/base/MathTypes.h"
 
 #include <algorithm>
 #include <cmath>
@@ -13,7 +15,7 @@ Vec2f AiTactics::LeadPoint(const Vec2f& InShooter, const Vec2f& InTarget, const 
 	{
 		return InTarget;
 	}
-	Vec2f Aim = InTarget;
+	Vec2f Aim{ InTarget };
 	for (int Step = 0; Step < 3; ++Step)
 	{
 		Aim = InTarget + InTargetVelocity * (InShooter.DistanceTo(Aim) / InBulletSpeed);
@@ -23,13 +25,13 @@ Vec2f AiTactics::LeadPoint(const Vec2f& InShooter, const Vec2f& InTarget, const 
 
 bool AiTactics::IsThreat(const Vec2f& InPosition, const float InRadius, const Vec2f& InBulletPosition, const Vec2f& InBulletVelocity, const float InLookahead)
 {
-	const float SpeedSquared = InBulletVelocity.LengthSquared();
+	const float SpeedSquared{ InBulletVelocity.LengthSquared() };
 	if (SpeedSquared <= 0.0f)
 	{
 		return false;
 	}
-	const Vec2f ToTarget = InPosition - InBulletPosition;
-	const float Time = ToTarget.Dot(InBulletVelocity) / SpeedSquared;
+	const Vec2f ToTarget{ InPosition - InBulletPosition };
+	const float Time{ ToTarget.Dot(InBulletVelocity) / SpeedSquared };
 	if (Time < 0.0f || Time > InLookahead)
 	{
 		return false;
@@ -39,8 +41,8 @@ bool AiTactics::IsThreat(const Vec2f& InPosition, const float InRadius, const Ve
 
 Vec2f AiTactics::DodgeDirection(const Vec2f& InPosition, const Vec2f& InBulletPosition, const Vec2f& InBulletVelocity)
 {
-	const bool bBulletVertical = std::fabs(InBulletVelocity.Y) >= std::fabs(InBulletVelocity.X);
-	const Vec2f Offset = InPosition - InBulletPosition;
+	const bool bBulletVertical{ std::fabs(InBulletVelocity.Y) >= std::fabs(InBulletVelocity.X) };
+	const Vec2f Offset{ InPosition - InBulletPosition };
 	if (bBulletVertical)
 	{
 		return { Offset.X >= 0.0f ? 1.0f : -1.0f, 0.0f };
@@ -55,7 +57,8 @@ bool AiTactics::ShouldRetreat(const float InHealthShare, const float InRetreatBe
 
 bool AiTactics::IsClosest(const float InOwn, const TArray<float>& InOthers)
 {
-	return std::none_of(InOthers.begin(), InOthers.end(), [InOwn](const float InOther) { return InOther < InOwn; });
+	return std::none_of(InOthers.begin(), InOthers.end(), [InOwn](const float InOther)
+		{ return InOther < InOwn; });
 }
 
 bool AiTactics::IsExposed(const Vec2f& InPosition, const Vec2f& InShooter, const float InTolerance)
@@ -65,7 +68,7 @@ bool AiTactics::IsExposed(const Vec2f& InPosition, const Vec2f& InShooter, const
 
 Vec2f AiTactics::SidestepDirection(const Vec2f& InPosition, const Vec2f& InShooter)
 {
-	const Vec2f Offset = InPosition - InShooter;
+	const Vec2f Offset{ InPosition - InShooter };
 	if (std::fabs(Offset.X) < std::fabs(Offset.Y))
 	{
 		return { Offset.X < 0.0f ? -1.0f : 1.0f, 0.0f };

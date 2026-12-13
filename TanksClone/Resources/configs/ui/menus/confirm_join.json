@@ -1,0 +1,9 @@
+{
+	"root": "overlay",
+	"container": "buttons",
+	"button_style": "overlay",
+	"items": [
+		{ "id": "yes", "text": "COOP_JOIN_YES", "action": "yes", "default": true },
+		{ "id": "no", "text": "MENU_BACK", "action": "no", "cancel": true }
+	]
+}

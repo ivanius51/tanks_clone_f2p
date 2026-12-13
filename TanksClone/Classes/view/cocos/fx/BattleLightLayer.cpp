@@ -93,7 +93,7 @@ void BattleLightLayer::UpdateTrails(const float InWorldTimeScale, TArray<FSource
 		{
 			return;
 		}
-		FTrail* Found = nullptr;
+		FTrail* Found{ nullptr };
 		for (FTrail& Entry : Trails)
 		{
 			if (Entry.Bullet == InObject.Get())
@@ -114,24 +114,24 @@ void BattleLightLayer::UpdateTrails(const float InWorldTimeScale, TArray<FSource
 		Trails.end());
 
 	TrailDraw->clear();
-	const float Boost = InWorldTimeScale < 1.0f ? Settings.TrailSlowBoost : 1.0f;
+	const float Boost{ InWorldTimeScale < 1.0f ? Settings.TrailSlowBoost : 1.0f };
 	GameContext::Get<ObjectsFactory>().ForEachObject(EObjectType::Bullet, [this, Boost, &OutSources](const FGameObjectHandle& InObject)
 		{
 		for (const FTrail& Entry : Trails)
 		{
-			const TArray<model::Vec2f>& Points = Entry.Trail.GetPoints();
+			const TArray<model::Vec2f>& Points{ Entry.Trail.GetPoints() };
 			// A bullet that never moved is a mine: no trail and no light.
 			if (Entry.Bullet != InObject.Get() || Points.Size() < 2)
 			{
 				continue;
 			}
-			const bool bPlayerSide = InObject->GetTeam() == ETeam::Player;
-			const model::Color Tint = bPlayerSide ? Settings.PlayerTrail : Settings.EnemyTrail;
+			const bool bPlayerSide{ InObject->GetTeam() == ETeam::Player };
+			const model::Color Tint{ bPlayerSide ? Settings.PlayerTrail : Settings.EnemyTrail };
 			for (size_t Index = 1; Index < Points.Size(); ++Index)
 			{
-				const float Fade = 1.0f - static_cast<float>(Index - 1) / static_cast<float>(Points.Size() - 1);
-				const model::Vec2f From = Points[Index - 1];
-				const model::Vec2f To = Points[Index];
+				const float Fade{ 1.0f - static_cast<float>(Index - 1) / static_cast<float>(Points.Size() - 1) };
+				const model::Vec2f From{ Points[Index - 1] };
+				const model::Vec2f To{ Points[Index] };
 				// Two halves, so a single long piece still tapers.
 				const cocos2d::Vec2 Middle((From.X + To.X) * 0.5f, (From.Y + To.Y) * 0.5f);
 				TrailDraw->drawSegment(cocos2d::Vec2(From.X, From.Y), Middle, Settings.TrailWidth * Boost * Fade, Paint(Tint, std::min(1.0f, 0.65f * Boost) * Fade));
@@ -143,8 +143,8 @@ void BattleLightLayer::UpdateTrails(const float InWorldTimeScale, TArray<FSource
 
 void BattleLightLayer::UpdateLights(TArray<FSource>& InOutSources)
 {
-	SpriteLight& Light = GameContext::Get<SpriteLight>();
-	const bool bOn = Light.IsEnabled() && Settings.MaxLights > 0;
+	SpriteLight& Light{ GameContext::Get<SpriteLight>() };
+	const bool bOn{ Light.IsEnabled() && Settings.MaxLights > 0 };
 	Lights->setVisible(bOn);
 	if (!bOn)
 	{
@@ -152,17 +152,17 @@ void BattleLightLayer::UpdateLights(TArray<FSource>& InOutSources)
 	}
 	// Flashes come first: they are the brightest and must not be pushed out by bullets.
 	TArray<FSource> Sources;
-	const model::PointLights& Flashes = Light.GetFlashes();
+	const model::PointLights& Flashes{ Light.GetFlashes() };
 	for (int Index = 0; Index < Flashes.GetCount(); ++Index)
 	{
-		const model::PointLights::FLight& Flash = Flashes.Get(Index);
-		const cocos2d::Vec2 Centre = World->convertToNodeSpace(cocos2d::Vec2(Flash.Position.X, Flash.Position.Y));
-		const cocos2d::Vec2 Edge = World->convertToNodeSpace(cocos2d::Vec2(Flash.Position.X + Flash.RadiusPx, Flash.Position.Y));
+		const model::PointLights::FLight& Flash{ Flashes.Get(Index) };
+		const cocos2d::Vec2 Centre{ World->convertToNodeSpace(cocos2d::Vec2(Flash.Position.X, Flash.Position.Y)) };
+		const cocos2d::Vec2 Edge{ World->convertToNodeSpace(cocos2d::Vec2(Flash.Position.X + Flash.RadiusPx, Flash.Position.Y)) };
 		Sources.PushBack({ { Centre.x, Centre.y }, Centre.distance(Edge), Flashes.GetStrength(Index), Flash.Def.Tint });
 	}
 	Sources.Insert(Sources.end(), InOutSources.begin(), InOutSources.end());
 
-	const size_t Count = std::min(Sources.Size(), static_cast<size_t>(Settings.MaxLights));
+	const size_t Count{ std::min(Sources.Size(), static_cast<size_t>(Settings.MaxLights)) };
 	if (Count > 0)
 	{
 		CollectBlocks();
@@ -172,14 +172,14 @@ void BattleLightLayer::UpdateLights(TArray<FSource>& InOutSources)
 	}
 	for (size_t Index = 0; Index < Pools.Size(); ++Index)
 	{
-		FPool& Pool = Pools[Index];
-		const bool bUsed = Index < Count;
+		FPool& Pool{ Pools[Index] };
+		const bool bUsed{ Index < Count };
 		Pool.Clip->setVisible(bUsed);
 		if (!bUsed)
 		{
 			continue;
 		}
-		const FSource& Source = Sources[Index];
+		const FSource& Source{ Sources[Index] };
 		Pool.Light->setPosition(Source.Position.X, Source.Position.Y);
 		Pool.Light->setScale(Source.Radius * 2.0f / Pool.Light->getContentSize().width);
 		const auto Channel = [&Source](const std::uint8_t InValue)
@@ -229,7 +229,7 @@ bool BattleLightLayer::AddPool()
 void BattleLightLayer::CollectBlocks()
 {
 	Blocks.Clear();
-	const model::DepthLookSettings& Depth = GameContext::Get<DepthLook>().GetSettings();
+	const model::DepthLookSettings& Depth{ GameContext::Get<DepthLook>().GetSettings() };
 	GameContext::Get<ObjectsFactory>().ForEachObject<Wall>([this, &Depth](Wall& InWall)
 		{
 		// Water and forest are flat: light passes over them.
@@ -237,16 +237,16 @@ void BattleLightLayer::CollectBlocks()
 		{
 			return;
 		}
-		const model::CellGrid& Mask = InWall.GetMask();
-		const model::RectF Box = InWall.GetCollisionRect();
-		const float Cell = InWall.GetCellSize();
+		const model::CellGrid& Mask{ InWall.GetMask() };
+		const model::RectF Box{ InWall.GetCollisionRect() };
+		const float Cell{ InWall.GetCellSize() };
 		// A row of standing cells is one block.
 		for (int Row = 0; Row < Mask.GetCellsPerSide(); ++Row)
 		{
-			int First = -1;
+			int First{ -1 };
 			for (int Column = 0; Column <= Mask.GetCellsPerSide(); ++Column)
 			{
-				const bool bSolid = Column < Mask.GetCellsPerSide() && Mask.IsSolid(Column, Row);
+				const bool bSolid{ Column < Mask.GetCellsPerSide() && Mask.IsSolid(Column, Row) };
 				if (bSolid && First < 0)
 				{
 					First = Column;

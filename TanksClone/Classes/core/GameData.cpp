@@ -44,11 +44,11 @@ void LoadGameData(const bool bInTestMode)
 	if (bInTestMode)
 	{
 		// A fresh profile that is never saved.
-		GameContext::Get<ProfileManager>().Get() = PlayerProfile();
-		GameContext::Get<ProfileManager>().Get().bSoundEnabled = false;
-		GameContext::Get<ProfileManager>().Get().FpsLimit = 0; // as fast as possible: the level tests run in fast forward
-		GameContext::Get<ProfileManager>().Get().bVerticalSync = false;
-		GameContext::Get<ProfileManager>().Get().GraphicsQualityLevel = static_cast<int>(model::GraphicsQuality::Middle);
+		GameContext::Get<ProfileManager>().GetOwner().ResetToDefaults();
+		GameContext::Get<ProfileManager>().GetSettings().bSoundEnabled = false;
+		GameContext::Get<ProfileManager>().GetSettings().FpsLimit = 0; // as fast as possible: the level tests run in fast forward
+		GameContext::Get<ProfileManager>().GetSettings().bVerticalSync = false;
+		GameContext::Get<ProfileManager>().GetSettings().GraphicsQualityLevel = static_cast<int>(model::GraphicsQuality::Middle);
 		GameContext::Get<ProfileManager>().ApplySettings();
 		GameContext::Get<ResourceManager>().KeepAtlasesLoaded(GameContext::Get<ResourceManifest>().GetGlobalAtlases());
 		return;

@@ -32,18 +32,18 @@ const cocos2d::Size DesignResolutionSize(game::DesignWidth, game::DesignHeight);
 
 constexpr const char* WindowTitle = "TanksClone";
 constexpr const char* ResourcesFolder = "Resources";
-constexpr unsigned TimerResolutionMs = 1;
+constexpr unsigned TimerResolutionMs{ 1 };
 
 #if (CC_TARGET_PLATFORM == CC_PLATFORM_WIN32)
 std::string GetExecutableFolder()
 {
-	std::array<wchar_t, MAX_PATH> ModulePath = {};
-	const DWORD Length = GetModuleFileNameW(nullptr, ModulePath.data(), MAX_PATH);
+	std::array<wchar_t, MAX_PATH> ModulePath{};
+	const DWORD Length{ GetModuleFileNameW(nullptr, ModulePath.data(), MAX_PATH) };
 	std::wstring Folder(ModulePath.data(), Length);
 	Folder = Folder.substr(0, Folder.find_last_of(L"\\/") + 1);
 
 	// FileUtils works with UTF-8 paths; the folder may contain non-ASCII characters.
-	const int ByteCount = WideCharToMultiByte(CP_UTF8, 0, Folder.c_str(), -1, nullptr, 0, nullptr, nullptr);
+	const int ByteCount{ WideCharToMultiByte(CP_UTF8, 0, Folder.c_str(), -1, nullptr, 0, nullptr, nullptr) };
 	std::string Result(ByteCount > 0 ? ByteCount - 1 : 0, '\0');
 	WideCharToMultiByte(CP_UTF8, 0, Folder.c_str(), -1, &Result[0], ByteCount, nullptr, nullptr);
 	return Result;
@@ -51,12 +51,12 @@ std::string GetExecutableFolder()
 #endif
 
 #if (CC_TARGET_PLATFORM == CC_PLATFORM_WIN32)
-HWND GPreviousForegroundWindow = nullptr;
+HWND GPreviousForegroundWindow{ nullptr };
 
 // Not minimized: a minimized window stops the engine's main loop, and the tests need it running.
 void SendWindowToBackground(cocos2d::GLView* const InView)
 {
-	const HWND GameWindow = InView->getWin32Window();
+	const HWND GameWindow{ InView->getWin32Window() };
 	SetWindowPos(GameWindow, HWND_BOTTOM, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
 	if (GPreviousForegroundWindow && GPreviousForegroundWindow != GameWindow)
 	{
@@ -72,7 +72,7 @@ void AddDebugStatsToggle()
 		{
 			if (InEvent.bPressed && InEvent.Action == game::model::InputAction::ToggleStats)
 			{
-				auto DirectorInstance = cocos2d::Director::getInstance();
+				auto DirectorInstance{ cocos2d::Director::getInstance() };
 				DirectorInstance->setDisplayStats(!DirectorInstance->isDisplayStats());
 			} });
 }
@@ -100,13 +100,13 @@ AppDelegate::~AppDelegate()
 void AppDelegate::initGLContextAttrs()
 {
 	// red, green, blue, alpha, depth, stencil, multisamples
-	GLContextAttrs GlContextAttrs = { 8, 8, 8, 8, 24, 8, 0 };
+	GLContextAttrs GlContextAttrs{ 8, 8, 8, 8, 24, 8, 0 };
 	cocos2d::GLView::setGLContextAttrs(GlContextAttrs);
 }
 
 bool AppDelegate::applicationDidFinishLaunching()
 {
-	auto DirectorInstance = cocos2d::Director::getInstance();
+	auto DirectorInstance{ cocos2d::Director::getInstance() };
 	game::GameContext::Get().Initialize();
 	game::GameContext::Get<game::ProfileManager>().SetTexturesInUseCheck([]()
 		{
@@ -126,10 +126,10 @@ bool AppDelegate::applicationDidFinishLaunching()
 	DirectorInstance->getEventDispatcher()->addCustomEventListener(cocos2d::Director::EVENT_RESET, [](cocos2d::EventCustom*)
 		{ game::GameContext::Get().Shutdown(); });
 	std::string ShowcaseFolder;
-	const bool bShowcase = game::tests::IsShowcaseMode(ShowcaseFolder);
+	const bool bShowcase{ game::tests::IsShowcaseMode(ShowcaseFolder) };
 	// A normal start opens a small splash; the automatic runs need the full window from the first frame.
-	const bool bSplash = !bShowcase && !game::tests::IsTestMode() && !game::tests::IsCrashProbe();
-	auto Glview = DirectorInstance->getOpenGLView();
+	const bool bSplash{ !bShowcase && !game::tests::IsTestMode() && !game::tests::IsCrashProbe() };
+	auto Glview{ DirectorInstance->getOpenGLView() };
 	if (!Glview)
 	{
 		// A background test run keeps its window cloaked for good: it runs and draws, but never shows.
@@ -143,7 +143,7 @@ bool AppDelegate::applicationDidFinishLaunching()
 	}
 	if (bSplash)
 	{
-		const game::viewmodel::SplashStyle& SplashLook = game::GameContext::Get<game::UiStyle>().GetSplash();
+		const game::viewmodel::SplashStyle& SplashLook{ game::GameContext::Get<game::UiStyle>().GetSplash() };
 		game::HideGameWindowUntilPlaced(true, SplashLook.MinShowTime);
 		Splash.Open(game::GetSplashSize(SplashLook.Width), true, SplashLook);
 		DirectorInstance->getEventDispatcher()->addCustomEventListener(game::GameWindowShownEvent, [this](cocos2d::EventCustom*)

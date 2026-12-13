@@ -52,18 +52,18 @@ public:
 	static constexpr float MaxElevationDeg = 90.0f;
 
 private:
-	float AzimuthDeg = 111.3f;
-	float ElevationDeg = 53.0f;
+	float AzimuthDeg{ 111.3f };
+	float ElevationDeg{ 53.0f };
 	Color ShadowColor{ 0, 0, 0 };
-	float ShadowOpacity = 0.5f;
-	float ShadowSoft = 0.25f;
-	float SpriteShadowLength = 0.5f;
-	bool bHeightPass = false;
+	float ShadowOpacity{ 0.5f };
+	float ShadowSoft{ 0.25f };
+	float SpriteShadowLength{ 0.5f };
+	bool bHeightPass{ false };
 	Color Ambient{ 255, 255, 255 };
 	Color Highlight{ 255, 250, 235 };
-	float HighlightStrength = 0.3f;
-	float RimPx = 1.5f;
-	float EdgeDark = 0.3f;
-	float BumpStrength = 1.5f;
+	float HighlightStrength{ 0.3f };
+	float RimPx{ 1.5f };
+	float EdgeDark{ 0.3f };
+	float BumpStrength{ 1.5f };
 };
 } // namespace game::model

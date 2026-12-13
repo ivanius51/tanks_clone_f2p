@@ -6,7 +6,12 @@
 #include <string>
 #include <utility>
 
-#include "viewmodel/MenuDef.h"
+namespace game::viewmodel
+{
+struct MenuDef;
+struct MenuItemDef;
+struct MenuTextDef;
+}
 
 namespace game::view::cocos
 {
@@ -35,19 +40,22 @@ struct MenuBindings
 	TMap<FPersistentString, MenuNumberBinding> Numbers;
 	TMap<FPersistentString, TFunction<bool()>> Conditions;
 	TMap<FPersistentString, TArray<std::pair<std::string, TFunction<void(), UiCallbackInlineSize>>>> Slots;
+	/** The item (by id) that has the focus when the menu opens, in place of the file's default. */
+	std::string FocusId;
 };
 
 /** A button of a menu, resolved: its caption now, its action and whether it can be pressed. */
 struct MenuEntry
 {
-	const viewmodel::MenuItemDef* Item = nullptr;
+	const viewmodel::MenuItemDef* Item{ nullptr };
 	std::string Caption;
 	TFunction<void(), UiCallbackInlineSize> Action;
 	TFunction<void(int), UiCallbackInlineSize> Adjust;
-	bool bEnabled = true;
-	bool bChecked = false;
+	bool bEnabled{ true };
+	bool bChecked{ false };
 	TFunction<void(float), UiCallbackInlineSize> Slide;
 	std::string Subtitle;
+	bool bFocus{ false };
 };
 
 /**

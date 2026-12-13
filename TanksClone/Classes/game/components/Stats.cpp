@@ -14,7 +14,7 @@ namespace
 		const char* Name;
 	};
 
-	const TSmallArray<StatName, 7> StatNames = { { { StatType::MaxHealth, "MaxHealth" },
+	const TSmallArray<StatName, 7> StatNames{ { { StatType::MaxHealth, "MaxHealth" },
 		{ StatType::Damage, "Damage" },
 		{ StatType::Armor, "Armor" },
 		{ StatType::Speed, "Speed" },

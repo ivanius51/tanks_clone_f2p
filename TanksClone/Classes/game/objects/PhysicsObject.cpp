@@ -15,7 +15,7 @@ namespace game
 
 namespace
 {
-	constexpr float OverlapEpsilon = 0.01f;
+	constexpr float OverlapEpsilon{ 0.01f };
 }
 
 bool PhysicsObject::Build()
@@ -27,6 +27,7 @@ bool PhysicsObject::Build()
 void PhysicsObject::Configure(const model::JsonValue::Object& InData)
 {
 	GameObjectState::Configure(InData);
+	BodyRadiusShare = std::clamp(DataConverter::GetFloat(InData, "body_radius_share", BodyRadiusShare), 0.1f, 1.0f);
 	Physics.SetConfiguredSize(model::Vec2f(DataConverter::GetFloat(InData, "collision_width_tiles", 0.0f), DataConverter::GetFloat(InData, "collision_height_tiles", 0.0f)) * TileSize);
 }
 
@@ -57,12 +58,19 @@ model::RectF PhysicsObject::GetCollisionRectAt(const model::Vec2f& InPosition) c
 	{
 		return model::RectF();
 	}
-	return Physics.GetCollisionRectAt(InPosition, GetVisualSize(), GetVisualScale(), GetRotation(), GetType());
+	const model::RectF Box{ Physics.GetCollisionRectAt(InPosition, GetVisualSize(), GetVisualScale(), GetRotation(), GetType()) };
+	if (!UsesRoundBody())
+	{
+		return Box;
+	}
+	// The box shrinks with the circle: whatever asks the box must agree with what movement lets through.
+	const model::Vec2f Size{ Box.Size * BodyRadiusShare };
+	return model::RectF(InPosition.X - Size.X * 0.5f, InPosition.Y - Size.Y * 0.5f, Size.X, Size.Y);
 }
 
 bool PhysicsObject::IsCollidedTo(const GameObjectState* const InOther) const
 {
-	auto Other = ObjectCast<PhysicsObject>(InOther);
+	auto Other{ ObjectCast<PhysicsObject>(InOther) };
 	if (!Other || !IsInWorld() || !Other->IsInWorld())
 	{
 		return false;
@@ -82,14 +90,19 @@ bool PhysicsObject::Blocks(const model::RectF& InRect) const
 
 bool PhysicsObject::BlocksCircle(const model::Vec2f& InCenter, const float InRadius) const
 {
-	const model::RectF Box = GetCollisionRect();
+	const model::RectF Box{ GetCollisionRect() };
 	if (UsesRoundBody())
 	{
-		const float Reach = InRadius + std::min(Box.Size.X, Box.Size.Y) * 0.5f;
-		const model::Vec2f Between = InCenter - Box.GetCenter();
+		const float Reach{ InRadius + GetBodyRadius(Box) };
+		const model::Vec2f Between{ InCenter - Box.GetCenter() };
 		return Between.X * Between.X + Between.Y * Between.Y < Reach * Reach;
 	}
 	return model::collision::CircleIntersectsRect(InCenter, InRadius, Box);
+}
+
+float PhysicsObject::GetBodyRadius(const model::RectF& InBox) const
+{
+	return std::min(InBox.Size.X, InBox.Size.Y) * 0.5f;
 }
 
 PhysicsObject::~PhysicsObject()
@@ -142,8 +155,8 @@ bool PhysicsObject::EnsureBody() const
 	{
 		return false;
 	}
-	const model::RectF Box = GetCollisionRect();
-	model::IPhysicsWorld& World = GameContext::Get<PhysicsManager>().GetWorld();
+	const model::RectF Box{ GetCollisionRect() };
+	model::IPhysicsWorld& World{ GameContext::Get<PhysicsManager>().GetWorld() };
 	if (Physics.NeedsBodyRebuild(Box))
 	{
 		GameContext::Get<PhysicsManager>().Forget(Physics.GetBodyId());
@@ -158,7 +171,7 @@ bool PhysicsObject::EnsureBody() const
 		Definition.BodyShape.Anchor = model::Vec2f(0.0f, 0.0f);
 		Definition.BodyShape.Size = Box.Size;
 		Definition.Position = Box.Origin;
-		const model::BodyId CreatedBody = World.CreateBody(Definition);
+		const model::BodyId CreatedBody{ World.CreateBody(Definition) };
 		Physics.SetBody(CreatedBody, Box.Size);
 		GameContext::Get<PhysicsManager>().Bind(CreatedBody, const_cast<PhysicsObject*>(this));
 	}
@@ -190,7 +203,7 @@ PhysicsObject* PhysicsObject::FindBlocker(const model::RectF& InRect) const
 		{
 			return false;
 		}
-		auto Other = ObjectCast<PhysicsObject>(&InObject);
+		auto Other{ ObjectCast<PhysicsObject>(&InObject) };
 		return Other && Other->IsInWorld() && Other->Blocks(InRect); });
 	return Found.Get();
 }
@@ -203,7 +216,7 @@ PhysicsObject* PhysicsObject::FindBlocker(const model::RectF& InRect, const mode
 		{
 			return false;
 		}
-		auto Other = ObjectCast<PhysicsObject>(&InObject);
+		auto Other{ ObjectCast<PhysicsObject>(&InObject) };
 		if (!Other || !Other->IsInWorld() || !Other->Blocks(InRect))
 		{
 			return false;
@@ -212,7 +225,7 @@ PhysicsObject* PhysicsObject::FindBlocker(const model::RectF& InRect, const mode
 		{
 			return true;
 		}
-		const model::RectF Box = Other->GetCollisionRect();
+		const model::RectF Box{ Other->GetCollisionRect() };
 		return model::collision::OverlapArea(InRect, Box) > model::collision::OverlapArea(InCurrent, Box) + OverlapEpsilon; });
 	return Found.Get();
 }
@@ -227,7 +240,7 @@ PhysicsObject* PhysicsObject::FindCircleBlocker(const model::Vec2f& InCenter, co
 		{
 			return false;
 		}
-		auto Other = ObjectCast<PhysicsObject>(&InObject);
+		auto Other{ ObjectCast<PhysicsObject>(&InObject) };
 		if (!Other || !Other->IsInWorld() || !Other->BlocksCircle(InCenter, InRadius))
 		{
 			return false;
@@ -237,7 +250,7 @@ PhysicsObject* PhysicsObject::FindCircleBlocker(const model::Vec2f& InCenter, co
 			return true;
 		}
 		// Already touching it: a step is allowed only when it does not go deeper.
-		const model::RectF Box = Other->GetCollisionRect();
+		const model::RectF Box{ Other->GetCollisionRect() };
 		return model::collision::OverlapArea(Wanted, Box) > model::collision::OverlapArea(Now, Box) + OverlapEpsilon; });
 	return Found.Get();
 }

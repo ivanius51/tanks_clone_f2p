@@ -2,6 +2,7 @@
 
 #include <string>
 #include <string_view>
+#include <utility>
 
 #include "game/components/Stats.h"
 #include "model/base/ConfigCatalog.h"
@@ -10,6 +11,7 @@
 namespace game
 {
 class Vehicle;
+struct PlayerProfile;
 
 /**
  * One thing the player can buy several times, defined in configs/progression/upgrades.json.
@@ -19,9 +21,9 @@ struct UpgradeDef
 {
 	FPersistentString Id;
 	FPersistentString NameKey;
-	int MaxLevel = 1;
-	int BaseCost = 0;
-	int CostStep = 0;
+	int MaxLevel{ 1 };
+	int BaseCost{ 0 };
+	int CostStep{ 0 };
 	TArray<StatModifier> Modifiers;
 	FPersistentString AutoFireWeapon;
 	FPersistentString UnlockWeapon;
@@ -29,19 +31,22 @@ struct UpgradeDef
 	FPersistentString UnlockAbility;
 	/** Buff id of the ability whose cooldown each level scales. */
 	FPersistentString Ability;
-	float AbilityCooldown = 1.0f;
+	float AbilityCooldown{ 1.0f };
 	FPersistentString Weapon;
-	int WeaponDamage = 0;
-	float WeaponReload = 1.0f;
+	int WeaponDamage{ 0 };
+	float WeaponReload{ 1.0f };
 	FPersistentString Requires;
-	int RequiresLevel = 1;
+	int RequiresLevel{ 1 };
 	FPersistentString Branch;
-	int Step = 0;
+	int Step{ 0 };
 	FPersistentString Icon;
 	FPersistentString HiddenUntil;
 };
 
-/** The shop: knows what can be bought, what it costs and gives the bought upgrades to the tank. */
+/**
+ * The shop: knows what can be bought, what it costs and gives the bought upgrades to the tank. Levels belong to the
+ * profile asked about; every purchase is paid from the owner's coins.
+ */
 class UpgradeManager
 {
 public:
@@ -53,15 +58,16 @@ public:
 	void Init();
 
 	const TArray<UpgradeDef>& GetUpgrades() const;
-	int GetLevel(const std::string_view InId) const;
-	int GetNextCost(const std::string_view InId) const;
-	bool CanBuy(const std::string_view InId) const;
-	bool IsOpen(const std::string_view InId) const;
+	int GetLevel(const PlayerProfile& InProfile, const std::string_view InId) const;
+	int GetNextCost(const PlayerProfile& InProfile, const std::string_view InId) const;
+	bool CanBuy(const PlayerProfile& InProfile, const std::string_view InId) const;
+	bool IsOpen(const PlayerProfile& InProfile, const std::string_view InId) const;
 	bool IsHidden(const std::string_view InId) const;
 	const UpgradeDef* GetRequirement(const std::string_view InId) const;
-	bool Buy(const std::string_view InId);
+	bool Buy(PlayerProfile& InProfile, const std::string_view InId);
 
-	void ApplyTo(Vehicle& InTank) const;
+	/** Gives the tank the bought levels (id, level) and fills it up. */
+	void ApplyTo(Vehicle& InTank, const TArray<std::pair<std::string, int>>& InLevels) const;
 	/** The layout editor's new icon, so the shop shows it before a restart. */
 	void SetIcon(std::string_view InId, std::string_view InIcon);
 

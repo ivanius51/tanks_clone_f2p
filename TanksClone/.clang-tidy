@@ -1,0 +1,9 @@
+Checks: >
+  -*,
+  modernize-use-nullptr,
+  modernize-use-override,
+  cppcoreguidelines-init-variables,
+  bugprone-use-after-move,
+  performance-for-range-copy
+WarningsAsErrors: ''
+HeaderFilterRegex: 'Classes[\\/].*'

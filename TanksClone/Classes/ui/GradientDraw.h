@@ -2,7 +2,10 @@
 
 #include "cocos2d.h"
 
-#include "model/render/Gradient.h"
+namespace game::model
+{
+struct Gradient;
+}
 
 namespace game::view::cocos
 {

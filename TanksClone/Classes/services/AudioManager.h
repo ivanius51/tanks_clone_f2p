@@ -1,10 +1,13 @@
 #pragma once
 
-
 #include "model/base/ResourceId.h"
-#include "ports/IAudioOutput.h"
 #include "services/ResourceManager.h"
 #include "templates/TContainers.h"
+
+namespace game::ports
+{
+class IAudioOutput;
+}
 
 namespace game
 {
@@ -32,9 +35,9 @@ public:
 	std::string GetOpenedDevice() const;
 
 private:
-	ports::IAudioOutput* Output = nullptr;
+	ports::IAudioOutput* Output{ nullptr };
 	TArray<SoundHandle> Preloaded;
-	bool bEnabled = true;
-	float Volume = 1.0f;
+	bool bEnabled{ true };
+	float Volume{ 1.0f };
 };
 } // namespace game

@@ -1,0 +1,9 @@
+{
+	"object_type": "Wall",
+	"node_type": "Sprite",
+	"tileset_frame": false,
+	"layer": "walls",
+	"destroyable": false,
+	"cells": 1,
+	"cell_health": 1
+}

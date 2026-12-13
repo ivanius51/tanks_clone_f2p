@@ -1,29 +1,27 @@
 #include "model/editor/LevelJsonWriter.h"
+#include <optional>
 #include "templates/TContainers.h"
 
 #include <algorithm>
 #include <charconv>
 #include <cmath>
 #include <cstdio>
+#include "model/base/ConfigNode.h"
 
 namespace game::model
 {
 
 namespace
 {
-	constexpr std::array<std::string_view, 14> KnownKeys = {
-		"name", "music", "tileset", "ally", "fog_of_war", "rows", "ground", "objects", "points", "enemies", "spawners", "waves", "ai_features", "script"
-	};
+	constexpr std::array<std::string_view, 14> KnownKeys{ "name", "music", "tileset", "ally", "fog_of_war", "rows", "ground", "objects", "points", "enemies", "spawners", "waves", "ai_features", "script" };
 	// Nested keys come out in this order (reads like the hand-written files); keys not listed follow, sorted.
-	constexpr std::array<std::string_view, 29> NestedKeys = {
-		"enabled", "vision_tiles", "show_initial_walls", "total", "delay", "max_alive", "interval", "spawn_interval", "types", "enemies",
+	constexpr std::array<std::string_view, 29> NestedKeys{ "enabled", "vision_tiles", "show_initial_walls", "total", "delay", "max_alive", "interval", "spawn_interval", "types", "enemies",
 		"exclude_types", "exclude", "spawns", "spawner", "count", "actors", "steps", "actor", "wait", "move_to", "move_by",
-		"line_up", "gap", "face", "shoot", "caption", "until", "seconds", "timeout"
-	};
-	constexpr size_t MaxInlineLength = 110;
-	constexpr std::string_view RowsKey = "rows";
-	constexpr std::string_view GroundKey = "ground";
-	constexpr double MaxIntegral = 1.0e9;
+		"line_up", "gap", "face", "shoot", "caption", "until", "seconds", "timeout" };
+	constexpr size_t MaxInlineLength{ 110 };
+	constexpr std::string_view RowsKey{ "rows" };
+	constexpr std::string_view GroundKey{ "ground" };
+	constexpr double MaxIntegral{ 1.0e9 };
 	constexpr unsigned char FirstPrintable = 0x20;
 
 	struct FOrderedMember
@@ -110,7 +108,7 @@ namespace
 	void WriteNumber(std::string& OutText, const double InValue)
 	{
 		std::array<char, 400> Buffer{};
-		const auto Result = std::to_chars(Buffer.data(), Buffer.data() + Buffer.size(), InValue, std::chars_format::fixed);
+		const auto Result{ std::to_chars(Buffer.data(), Buffer.data() + Buffer.size(), InValue, std::chars_format::fixed) };
 		const std::string_view Text(Buffer.data(), static_cast<size_t>(Result.ptr - Buffer.data()));
 		OutText += Text;
 		if (Text.find('.') == std::string_view::npos)
@@ -141,7 +139,7 @@ namespace
 		else if (InValue.IsObject() && !InValue.GetMembers().IsEmpty())
 		{
 			OutText += "{ ";
-			const auto Ordered = OrderMembers(InValue.GetMembers(), false);
+			const auto Ordered{ OrderMembers(InValue.GetMembers(), false) };
 			for (size_t Index = 0; Index < Ordered.Size(); ++Index)
 			{
 				OutText += Index > 0 ? ", " : "";
@@ -200,7 +198,7 @@ namespace
 			OutText += "{}";
 			return;
 		}
-		const auto Ordered = OrderMembers(InMembers, bInLevel);
+		const auto Ordered{ OrderMembers(InMembers, bInLevel) };
 
 		OutText += bInInline ? "{ " : "{\n";
 		for (size_t Index = 0; Index < Ordered.Size(); ++Index)
@@ -281,8 +279,8 @@ std::string LevelJsonWriter::Write(const JsonValue& InRoot)
 JsonValue LevelJsonWriter::FromFloat(const float InValue)
 {
 	std::array<char, 40> Buffer{};
-	const auto Written = std::to_chars(Buffer.data(), Buffer.data() + Buffer.size(), InValue);
-	double Result = InValue;
+	const auto Written{ std::to_chars(Buffer.data(), Buffer.data() + Buffer.size(), InValue) };
+	double Result{ InValue };
 	std::from_chars(Buffer.data(), Written.ptr, Result);
 	return JsonValue(Result);
 }
@@ -295,7 +293,7 @@ JsonValue LevelJsonWriter::FromNode(const IConfigNode& InNode)
 	}
 	if (const std::optional<double> Number = InNode.ReadNumber())
 	{
-		const bool bIntegral = std::floor(*Number) == *Number && std::fabs(*Number) < MaxIntegral;
+		const bool bIntegral{ std::floor(*Number) == *Number && std::fabs(*Number) < MaxIntegral };
 		return bIntegral ? JsonValue(static_cast<int>(*Number)) : JsonValue(*Number);
 	}
 	if (const std::optional<std::string> Text = InNode.ReadString())

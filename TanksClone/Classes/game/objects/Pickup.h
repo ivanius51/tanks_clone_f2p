@@ -10,9 +10,9 @@
 
 namespace game
 {
-	class Pickup;
-	class Vehicle;
-	using FPickupHandle = THandle<Pickup>;
+class Pickup;
+class Vehicle;
+using FPickupHandle = THandle<Pickup>;
 
 /** An item lying on the map. Whoever its filter accepts (by default the player's vehicle) collects it by driving over it. */
 class Pickup : public PhysicsObject
@@ -22,7 +22,8 @@ public:
 	static FPickupHandle Create();
 
 	void Configure(const model::JsonValue::Object& InData) override;
-	void SetOnCoins(const TFunction<void(int)>& InOnCoins);
+	/** Told the coins and the collector's seat (-1 for nobody's). */
+	void SetOnCoins(const TFunction<void(int, int)>& InOnCoins);
 	void SetOnPicked(const TFunction<void()>& InOnPicked);
 	EBonusType GetBonusKind() const { return BonusKind; }
 	/** Seconds until it vanishes; a large number when it never does. */
@@ -41,15 +42,15 @@ private:
 
 	model::OverlapFilter CollectedBy;
 	model::OverlapTracker Overlaps;
-	EBonusType BonusKind = EBonusType::Undefined;
-	int Amount = 1;
+	EBonusType BonusKind{ EBonusType::Undefined };
+	int Amount{ 1 };
 	std::string BuffId;
 	std::string PickupEffect;
-	float Lifetime = 0.0f;
-	float BlinkTime = 0.0f;
-	float BlinkPeriod = 0.15f;
-	float Age = 0.0f;
-	TFunction<void(int)> OnCoins;
+	float Lifetime{ 0.0f };
+	float BlinkTime{ 0.0f };
+	float BlinkPeriod{ 0.15f };
+	float Age{ 0.0f };
+	TFunction<void(int, int)> OnCoins;
 	TFunction<void()> OnPicked;
 };
 } // namespace game

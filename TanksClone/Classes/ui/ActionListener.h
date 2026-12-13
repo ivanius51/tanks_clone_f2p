@@ -28,7 +28,7 @@ public:
 private:
 	Handler OnAction;
 	std::optional<model::InputContext> Context;
-	InputManager::ListenerId ListenerId = 0;
+	InputManager::ListenerId ListenerId{ 0 };
 	std::optional<model::InputContextStack::ContextId> PushedContext;
 };
 

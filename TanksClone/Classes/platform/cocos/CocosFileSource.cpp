@@ -27,7 +27,7 @@ std::optional<std::string> CocosFileSource::Read(const std::string& InPath) cons
 	{
 		return std::nullopt;
 	}
-	const cocos2d::Data Bytes = cocos2d::FileUtils::getInstance()->getDataFromFile(InPath);
+	const cocos2d::Data Bytes{ cocos2d::FileUtils::getInstance()->getDataFromFile(InPath) };
 	if (Bytes.isNull())
 	{
 		return std::string();
@@ -44,19 +44,19 @@ TArray<std::string> CocosFileSource::List(const std::string& InFolder) const
 {
 	auto* const Files = cocos2d::FileUtils::getInstance();
 	// the folder may live under the default resources root or under any search path
-	std::vector<std::string> Roots = Files->getSearchPaths();
+	std::vector<std::string> Roots{ Files->getSearchPaths() };
 	Roots.insert(Roots.begin(), Files->getDefaultResourceRootPath());
 
 	TArray<std::string> Result;
 	TSet<std::string> Seen;
 	for (const std::string& CurrentRoot : Roots)
 	{
-		std::string RootDir = NormalizeSlashes(CurrentRoot);
+		std::string RootDir{ NormalizeSlashes(CurrentRoot) };
 		if (!RootDir.empty() && RootDir.back() != '/')
 		{
 			RootDir += '/';
 		}
-		const std::string Folder = RootDir + InFolder;
+		const std::string Folder{ RootDir + InFolder };
 		if (!Files->isDirectoryExist(Folder))
 		{
 			continue;
@@ -65,12 +65,12 @@ TArray<std::string> CocosFileSource::List(const std::string& InFolder) const
 		Files->listFilesRecursively(Folder, &Found);
 		for (const std::string& File : Found)
 		{
-			const std::string Path = NormalizeSlashes(File);
+			const std::string Path{ NormalizeSlashes(File) };
 			if (Path.empty() || Path.back() == '/' || Path.compare(0, Folder.size(), Folder) != 0)
 			{
 				continue;
 			}
-			const std::string Relative = InFolder + Path.substr(Folder.size());
+			const std::string Relative{ InFolder + Path.substr(Folder.size()) };
 			if (!Seen.Contains(Relative))
 			{
 				Seen.Insert(Relative);

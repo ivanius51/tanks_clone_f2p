@@ -21,24 +21,24 @@ struct ShadowQuad
  */
 inline void AppendShadowQuads(const Vec2f& InLight, const float InRadius, const RectF& InBlock, TArray<ShadowQuad>& OutQuads)
 {
-	const float Left = InBlock.Origin.X;
-	const float Bottom = InBlock.Origin.Y;
-	const float Right = Left + InBlock.Size.X;
-	const float Top = Bottom + InBlock.Size.Y;
-	const bool bAround = InLight.X >= Left && InLight.X <= Right && InLight.Y >= Bottom && InLight.Y <= Top;
-	const float NearX = std::clamp(InLight.X, Left, Right) - InLight.X;
-	const float NearY = std::clamp(InLight.Y, Bottom, Top) - InLight.Y;
+	const float Left{ InBlock.Origin.X };
+	const float Bottom{ InBlock.Origin.Y };
+	const float Right{ Left + InBlock.Size.X };
+	const float Top{ Bottom + InBlock.Size.Y };
+	const bool bAround{ InLight.X >= Left && InLight.X <= Right && InLight.Y >= Bottom && InLight.Y <= Top };
+	const float NearX{ std::clamp(InLight.X, Left, Right) - InLight.X };
+	const float NearY{ std::clamp(InLight.Y, Bottom, Top) - InLight.Y };
 	if (bAround || NearX * NearX + NearY * NearY >= InRadius * InRadius)
 	{
 		return;
 	}
 	// Far enough that the end of the shadow is outside the light.
-	const float Reach = InRadius * 4.0f;
+	const float Reach{ InRadius * 4.0f };
 	const auto Push = [&InLight, Reach](const Vec2f& InPoint)
 	{
 		const float X = InPoint.X - InLight.X;
-		const float Y = InPoint.Y - InLight.Y;
-		const float Length = std::max(0.001f, std::sqrt(X * X + Y * Y));
+		const float Y{ InPoint.Y - InLight.Y };
+		const float Length{ std::max(0.001f, std::sqrt(X * X + Y * Y)) };
 		return Vec2f(InPoint.X + X / Length * Reach, InPoint.Y + Y / Length * Reach);
 	};
 	const auto Add = [&OutQuads, &Push](const Vec2f& InFrom, const Vec2f& InTo)

@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="640" viewBox="0 0 1200 640" font-family="PT Sans, Segoe UI, sans-serif" text-anchor="middle">
+  <defs>
+    <g id="hull">
+      <rect x="-62" y="-62" width="30" height="128" rx="3" fill="#2b2e36" stroke="#111319" stroke-width="3" stroke-dasharray="14 3"/>
+      <rect x="32" y="-62" width="30" height="128" rx="3" fill="#2b2e36" stroke="#111319" stroke-width="3" stroke-dasharray="14 3"/>
+      <rect x="-36" y="-54" width="72" height="116" rx="5"/>
+      <rect x="-6" y="-84" width="12" height="62" rx="2"/>
+      <circle cy="12" r="34" stroke="#000" stroke-opacity=".35" stroke-width="3"/>
+    </g>
+    <g id="open">
+      <use href="#hull"/>
+      <circle cy="14" r="17" fill="#07080b" stroke="#ffd04a" stroke-width="4"/>
+      <ellipse cx="29" cy="8" rx="9" ry="17" stroke="#111319" stroke-width="3" transform="rotate(18 29 8)"/>
+    </g>
+    <g id="closed">
+      <use href="#hull"/>
+      <circle cy="14" r="17" stroke="#000" stroke-opacity=".4" stroke-width="3"/>
+    </g>
+  </defs>
+  <rect width="1200" height="640" fill="#3a4426"/>
+  <g fill="#000" fill-opacity=".62" stroke="#7c8aab" stroke-width="3">
+    <rect x="30" y="60" width="340" height="250" rx="16"/>
+    <rect x="30" y="330" width="340" height="270" rx="16"/>
+    <rect x="410" y="330" width="340" height="270" rx="16"/>
+    <rect x="800" y="180" width="370" height="320" rx="16" fill="#12141c" fill-opacity="1"/>
+  </g>
+  <g fill="#e8ebf2" font-size="22">
+    <text x="200" y="100">Garage</text>
+    <text x="200" y="368">Join as player 2</text>
+    <text x="580" y="368">Player 2: pad 1</text>
+    <text x="985" y="226" font-size="24">Connect pad 1 as player 2?</text>
+  </g>
+  <use href="#closed" x="200" y="205" fill="#4caf50"/>
+  <use href="#open" x="200" y="470" fill="#d9594d" opacity=".75"/>
+  <use href="#closed" x="580" y="470" fill="#d9594d"/>
+  <use href="#open" x="985" y="340" fill="#d9594d"/>
+  <g fill="#aeb6c8" font-size="17">
+    <text x="200" y="575">Click, or press Start on a gamepad</text>
+  </g>
+  <g stroke-width="2">
+    <rect x="525" y="552" width="110" height="34" rx="6" fill="#283042" stroke="#7c8aab"/>
+    <rect x="830" y="436" width="145" height="42" rx="6" fill="#6b551c" stroke="#ffd04a"/>
+    <rect x="995" y="436" width="145" height="42" rx="6" fill="#283042" stroke="#7c8aab"/>
+  </g>
+  <g fill="#e8ebf2" font-size="19">
+    <text x="580" y="575">Leave</text>
+    <text x="902" y="464">(A) Join</text>
+    <text x="1067" y="464">Cancel</text>
+  </g>
+  <g fill="#ffd04a" font-size="18">
+    <text x="200" y="32">Solo</text>
+    <text x="200" y="628">Seat free</text>
+    <text x="580" y="628">Seated</text>
+    <text x="985" y="528">Confirm</text>
+  </g>
+</svg>

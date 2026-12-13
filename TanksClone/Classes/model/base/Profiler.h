@@ -45,7 +45,7 @@ public:
 	ProfileScope& operator=(const ProfileScope&) = delete;
 
 private:
-	const char* Name = nullptr;
+	const char* Name{ nullptr };
 	std::chrono::steady_clock::time_point Start;
 };
 } // namespace game::model

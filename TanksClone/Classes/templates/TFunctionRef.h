@@ -22,8 +22,7 @@ public:
 
 	template <typename TCallable,
 		typename = std::enable_if_t<
-			!std::is_same_v<std::decay_t<TCallable>, TFunctionRef> &&
-			std::is_invocable_r_v<TResult, TCallable&, TArgs...>>>
+			!std::is_same_v<std::decay_t<TCallable>, TFunctionRef> && std::is_invocable_r_v<TResult, TCallable&, TArgs...>>>
 	TFunctionRef(TCallable&& InCallable) noexcept
 	{
 		using TRaw = std::remove_reference_t<TCallable>;
@@ -69,7 +68,7 @@ public:
 	friend constexpr bool operator!=(const TFunctionRef& InRef, std::nullptr_t) noexcept { return InRef.Call != nullptr; }
 
 private:
-	void* Object = nullptr;
+	void* Object{ nullptr };
 	TResult (*Call)(void*, TArgs...) = nullptr;
 };
 

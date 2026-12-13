@@ -33,7 +33,7 @@ namespace
 
 		void MarkType(const EObjectType InType) { SetType(InType); }
 
-		int Updates = 0;
+		int Updates{ 0 };
 		std::function<void()> OnUpdate;
 	};
 
@@ -51,14 +51,14 @@ void AddObjectsFactoryTests(TestSuite& InSuite)
 {
 	InSuite.Add("ObjectsFactory: an update may remove and spawn objects while UpdateAll walks the lists", [](TestContext& InContext)
 		{
-			ObjectsFactory& Factory = GameContext::Get<ObjectsFactory>();
+			ObjectsFactory& Factory{ GameContext::Get<ObjectsFactory>() };
 			UpdateProbe* const First = AddProbe(EObjectType::Pickup);
 			UpdateProbe* const Second = AddProbe(EObjectType::Pickup);
 			UpdateProbe* const Third = AddProbe(EObjectType::Pickup);
 			UpdateProbe* const Fourth = AddProbe(EObjectType::Pickup);
 			TArray<UpdateProbe*> Spawned;
 			// Third has no visual, so destroying it frees it at once: its updates are counted out here, never read from it.
-			int ThirdUpdates = 0;
+			int ThirdUpdates{ 0 };
 			Third->OnUpdate = [&ThirdUpdates]()
 			{ ++ThirdUpdates; };
 			Second->OnUpdate = [&]()

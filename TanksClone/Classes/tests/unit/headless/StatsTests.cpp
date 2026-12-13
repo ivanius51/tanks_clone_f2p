@@ -143,6 +143,9 @@
 #include "tests/editor/EditorToolsTests.h"
 #include "tests/Showcase.h"
 #include "tests/TestSelection.h"
+#include "model/base/ConfigNode.h"
+#include "model/base/ResourceId.h"
+#include "tests/framework/TestFramework.h"
 
 namespace game::tests
 {
@@ -176,9 +179,9 @@ void AddStatsTests(TestSuite& InSuite)
 
 	InSuite.Add("Stats: modifiers are read from config values", [](TestContext& InContext)
 		{
-						const auto Root = JsonConfigNode::Parse(
-							R"([{"stat":"Speed","mul":1.5},{"stat":"NoSuchStat"},{"stat":"MaxAmmo","add":5},{"add":2}])", "test");
-						const auto CurrentModifiers = StatsLoader::ReadModifiers(*Root);
+						const auto Root{ JsonConfigNode::Parse(
+							R"([{"stat":"Speed","mul":1.5},{"stat":"NoSuchStat"},{"stat":"MaxAmmo","add":5},{"add":2}])", "test") };
+						const auto CurrentModifiers{ StatsLoader::ReadModifiers(*Root) };
 						InContext.ExpectEqual(CurrentModifiers.Size(), static_cast<size_t>(2), "unknown and missing stats are skipped");
 						if (CurrentModifiers.Size() == 2)
 						{
@@ -192,10 +195,10 @@ void AddStatsTests(TestSuite& InSuite)
 
 	InSuite.Add("Stats: stat names map to stat types", [](TestContext& InContext)
 		{
-						StatType Stat = StatType::Damage;
+						StatType Stat{ StatType::Damage };
 						InContext.Expect(EnumFromName("ReloadTime", Stat) && Stat == StatType::ReloadTime, "known name");
 						InContext.Expect(!EnumFromName("reloadtime", Stat) && Stat == StatType::ReloadTime, "names are case sensitive, value untouched");
-						const auto NotArray = JsonConfigNode::Parse(R"({"stat":"Speed"})", "test");
+						const auto NotArray{ JsonConfigNode::Parse(R"({"stat":"Speed"})", "test") };
 						InContext.Expect(StatsLoader::ReadModifiers(*NotArray).IsEmpty(), "an object is not a modifier list"); });
 }
 } // namespace game::tests

@@ -1,6 +1,8 @@
 #include "view/cocos/fx/Effects.h"
 #include "view/cocos/fx/ParticleLayer.h"
 #include "view/cocos/fx/ShockwaveLayer.h"
+#include "ports/IInputSource.h"
+#include "services/InputManager.h"
 #include "services/ArtStyle.h"
 #include "services/DepthLook.h"
 #include "ui/CocosConvert.h"
@@ -39,6 +41,7 @@
 #include "scenes/GameScene.h"
 #include "scenes/LoadingScene.h"
 #include "scenes/MenuScene.h"
+#include "scenes/menu/ProfileWindow.h"
 #include "scenes/SettingsScene.h"
 #include "scenes/UpgradesScene.h"
 #include "scenes/SceneUtils.h"
@@ -67,69 +70,69 @@ namespace tests
 	{
 		typedef std::chrono::steady_clock Clock;
 
-		constexpr float ScreenSettleSeconds = 1.0f;
-		constexpr float LoadingHoldSeconds = 2.0f;
-		constexpr float LoadingShotSeconds = 1.2f;
-		constexpr float LevelPlaySeconds = 4.0f;
+		constexpr float ScreenSettleSeconds{ 1.0f };
+		constexpr float LoadingHoldSeconds{ 2.0f };
+		constexpr float LoadingShotSeconds{ 1.2f };
+		constexpr float LevelPlaySeconds{ 4.0f };
 		// Settings previews: the level is frozen this soon after it starts, so every style shows the same moment.
 		// early, while the camera is still on the player's tank
-		constexpr float PreviewFreezeSeconds = 1.5f;
-		constexpr float PreviewShotSeconds = 2.5f;
-		constexpr float PreviewCleanSeconds = 0.5f;
-		constexpr float ClipWarmUpSeconds = 2.0f;
-		constexpr float ClipSeconds = 5.0f;
-		constexpr int ClipFramesPerSecond = 30;
-		constexpr float MinFrameSeconds = 0.001f;
-		constexpr int ShowcaseCoins = 750;
-		constexpr int BossLevelIndex = 5;
-		constexpr int ClipLevelIndex = 2;
-		constexpr float DropKillSeconds = 1.5f;
-		constexpr float DropKillInterval = 0.8f;
+		constexpr float PreviewFreezeSeconds{ 1.5f };
+		constexpr float PreviewShotSeconds{ 2.5f };
+		constexpr float PreviewCleanSeconds{ 0.5f };
+		constexpr float ClipWarmUpSeconds{ 2.0f };
+		constexpr float ClipSeconds{ 5.0f };
+		constexpr int ClipFramesPerSecond{ 30 };
+		constexpr float MinFrameSeconds{ 0.001f };
+		constexpr int ShowcaseCoins{ 750 };
+		constexpr int BossLevelIndex{ 5 };
+		constexpr int ClipLevelIndex{ 2 };
+		constexpr float DropKillSeconds{ 1.5f };
+		constexpr float DropKillInterval{ 0.8f };
 		constexpr unsigned int DropKillRepeats = 6;
-		constexpr float DropShotSeconds = 7.0f;
-		constexpr int DropKillDamage = 100000;
-		constexpr float LookGallerySeconds = 2.5f;
-		constexpr std::string_view LookGalleryId = "tank_look";
-		constexpr float StayOpenSeconds = 1.0e9f;
-		constexpr float ResizeSettleSeconds = 0.5f;
+		constexpr float DropShotSeconds{ 7.0f };
+		constexpr int DropKillDamage{ 100000 };
+		constexpr float LookGallerySeconds{ 2.5f };
+		constexpr std::string_view LookGalleryId{ "tank_look" };
+		constexpr float StayOpenSeconds{ 1.0e9f };
+		constexpr float ResizeSettleSeconds{ 0.5f };
 		constexpr int MatrixHeights[]{ 720, 1080, 1440, 2160 };
 		// Width over height as a ratio of whole numbers: 4:3, 16:9, 21:9.
 		constexpr int MatrixAspects[][2]{ { 4, 3 }, { 16, 9 }, { 21, 9 } };
-		constexpr int MatrixLevelIndex = 0;
-		constexpr float BoundsTolerance = 1.0f;
-		constexpr int MatrixFailureExitCode = 1;
-		constexpr std::string_view MatrixReportName = "matrix_report.txt";
+		constexpr int MatrixLevelIndex{ 0 };
+		constexpr float BoundsTolerance{ 1.0f };
+		constexpr int MatrixFailureExitCode{ 1 };
+		constexpr std::string_view MatrixReportName{ "matrix_report.txt" };
 
 		// One thing to show: build the screen, wait, then take a picture (or record the clip).
 		struct Shot
 		{
 			TFunction<void(), UiCallbackInlineSize> Show;
 			float WaitSeconds;
-			std::string FileName; // empty: the clip
-			int CaptureWidth = 0; // 0: the window back buffer
-			int CaptureHeight = 0;
+			std::string FileName;  // empty: the clip
+			int CaptureWidth{ 0 }; // 0: the window back buffer
+			int CaptureHeight{ 0 };
 		};
 
 		struct ShowcaseRun
 		{
 			std::string Folder;
 			TArray<Shot> Shots;
-			size_t Index = 0;
-			bool bShown = false;
-			bool bCapturing = false;
+			size_t Index{ 0 };
+			bool bShown{ false };
+			bool bCapturing{ false };
 			Clock::time_point ShownAt;
 			Clock::time_point ClipStart;
-			int ClipFrames = 0;
-			int ClipCaptured = 0;
-			bool bVirtualFrame = false;
+			int ClipFrames{ 0 };
+			int ClipCaptured{ 0 };
+			bool bVirtualFrame{ false };
 			cocos2d::Size RealFrame;
 			std::string Report;
-			int Failures = 0;
-			int CheckedLabels = 0;
-			int CheckedSprites = 0;
+			int Failures{ 0 };
+			int CheckedLabels{ 0 };
+			int CheckedSprites{ 0 };
 			Clock::time_point RunStart;
-			int SizeWidth = 0; // --size=<w>x<h>: parts that support it draw offscreen at this size, with no window involved
-			int SizeHeight = 0;
+			int SizeWidth{ 0 }; // --size=<w>x<h>: parts that support it draw offscreen at this size, with no window involved
+			int SizeHeight{ 0 };
 		};
 
 		ShowcaseRun GShow;
@@ -149,7 +152,7 @@ namespace tests
 		// The last level with only its last wave: the boss comes at once.
 		LevelData BossLevel()
 		{
-			LevelData CurrentLevel = BuiltinLevel(BossLevelIndex);
+			LevelData CurrentLevel{ BuiltinLevel(BossLevelIndex) };
 			if (CurrentLevel.Waves.Size() > 1)
 			{
 				CurrentLevel.Waves.Erase(CurrentLevel.Waves.begin(), CurrentLevel.Waves.end() - 1);
@@ -200,27 +203,27 @@ namespace tests
 		// The value of --part=<name> (empty when absent): one showcase part, e.g. --part=editor.
 		std::string ParseShowcasePart(std::string_view InCommandLine)
 		{
-			constexpr std::string_view Key = "--part=";
-			const std::size_t Start = InCommandLine.find(Key);
+			constexpr std::string_view Key{ "--part=" };
+			const std::size_t Start{ InCommandLine.find(Key) };
 			if (Start == std::string_view::npos)
 			{
 				return {};
 			}
-			const std::size_t ValueStart = Start + Key.size();
+			const std::size_t ValueStart{ Start + Key.size() };
 			return std::string(InCommandLine.substr(ValueStart, InCommandLine.find(' ', ValueStart) - ValueStart));
 		}
 
 		// --size=<width>x<height> (for example --size=2560x1440 or 7680x4320): offscreen capture size of the parts that take it. 0 x 0 when absent.
 		std::pair<int, int> ParseShowcaseSize(std::string_view InCommandLine)
 		{
-			constexpr std::string_view Key = "--size=";
-			const std::size_t Start = InCommandLine.find(Key);
+			constexpr std::string_view Key{ "--size=" };
+			const std::size_t Start{ InCommandLine.find(Key) };
 			if (Start == std::string_view::npos)
 			{
 				return { 0, 0 };
 			}
-			int Width = 0;
-			int Height = 0;
+			int Width{ 0 };
+			int Height{ 0 };
 			std::sscanf(std::string(InCommandLine.substr(Start + Key.size(), 16)).c_str(), "%dx%d", &Width, &Height);
 			return { Width, Height };
 		}
@@ -228,8 +231,8 @@ namespace tests
 		// --art-style=<0..2> (pixel art, classic, 3D look); the profile default when absent.
 		std::optional<int> ParseShowcaseArtStyle(std::string_view InCommandLine)
 		{
-			constexpr std::string_view Key = "--art-style=";
-			const std::size_t Start = InCommandLine.find(Key);
+			constexpr std::string_view Key{ "--art-style=" };
+			const std::size_t Start{ InCommandLine.find(Key) };
 			if (Start == std::string_view::npos)
 			{
 				return std::nullopt;
@@ -255,7 +258,7 @@ namespace tests
 		cocos2d::Scene* CreateDecorSheet(const std::string& InTileset, const std::string& InKind)
 		{
 			GDecorAtlases.Clear();
-			const TArray<std::string> Tilesets = { "field", "dirt", "desert", "snow", "city" };
+			const TArray<std::string> Tilesets{ "field", "dirt", "desert", "snow", "city" };
 			for (const std::string& Name : Tilesets)
 			{
 				GDecorAtlases.PushBack(GameContext::Get<ResourceManager>().AcquireAtlas(GameContext::Get<ResourceManifest>().GetTilesetAtlas(Name)));
@@ -263,8 +266,8 @@ namespace tests
 			GDecorAtlases.PushBack(GameContext::Get<ResourceManager>().AcquireAtlas("atlas.decor_common"));
 			GDecorAtlases.PushBack(GameContext::Get<ResourceManager>().AcquireAtlas("atlas.player"));
 			cocos2d::Scene* const Scene = cocos2d::Scene::create();
-			const cocos2d::Size Canvas = cocos2d::Director::getInstance()->getVisibleSize();
-			constexpr int GroundTileSize = 64;
+			const cocos2d::Size Canvas{ cocos2d::Director::getInstance()->getVisibleSize() };
+			constexpr int GroundTileSize{ 64 };
 			for (int Row = 0; Row * GroundTileSize < static_cast<int>(Canvas.height); ++Row)
 			{
 				for (int Column = 0; Column * GroundTileSize < static_cast<int>(Canvas.width); ++Column)
@@ -294,8 +297,8 @@ namespace tests
 					}
 				}
 			}
-			const bool bBig = InKind != "small";
-			const float Zoom = InKind == "all" ? 0.9f : (bBig ? 1.5f : 2.2f);
+			const bool bBig{ InKind != "small" };
+			const float Zoom{ InKind == "all" ? 0.9f : (bBig ? 1.5f : 2.2f) };
 			TArray<std::string> Frames;
 			const auto Add = [&](const std::string& InName)
 			{
@@ -305,7 +308,7 @@ namespace tests
 				}
 			};
 			const char* const Kind = bBig ? "big" : "small";
-			const int Count = bBig ? 12 : 20;
+			const int Count{ bBig ? 12 : 20 };
 			for (const char* const Source : { "dirt", "city" })
 			{
 				for (int Index = 0; Index < Count; ++Index)
@@ -332,10 +335,10 @@ namespace tests
 				Add(InTileset + "/decor_lush");
 				Add(InTileset + "/decor_bare");
 			}
-			constexpr float Margin = 8.0f;
-			float PenX = Margin;
-			float PenY = Canvas.height - Margin;
-			float RowHeight = 0.0f;
+			constexpr float Margin{ 8.0f };
+			float PenX{ Margin };
+			float PenY{ Canvas.height - Margin };
+			float RowHeight{ 0.0f };
 			const auto Place = [&](cocos2d::Sprite* const InSprite, const float InWidth, const float InHeight, const std::string& InLabel)
 			{
 				const float CellWidth = std::max(InWidth, 74.0f) + 6.0f;
@@ -362,13 +365,13 @@ namespace tests
 			// the reference: a tank and a brick wall tile, at the same zoom
 			if (cocos2d::Sprite* const Tank = cocos2d::Sprite::createWithSpriteFrameName("player_tank"))
 			{
-				const float Side = TileSize * 0.85f * Zoom;
+				const float Side{ TileSize * 0.85f * Zoom };
 				Tank->setScale(Side / Tank->getContentSize().width);
 				Place(Tank, Side, Side, "tank (ref)");
 			}
 			if (cocos2d::Sprite* const Wall = cocos2d::Sprite::createWithSpriteFrameName(InTileset + "/wall_brick"))
 			{
-				const float Side = TileSize * Zoom;
+				const float Side{ TileSize * Zoom };
 				Wall->setScale(Side / Wall->getContentSize().width);
 				Place(Wall, Side, Side, "wall tile (ref)");
 			}
@@ -377,13 +380,13 @@ namespace tests
 			{
 				if (cocos2d::Sprite* const Sprite = cocos2d::Sprite::createWithSpriteFrameName(Frame))
 				{
-					const auto Found = Sizes.find(Frame);
-					const float Tiles = Found != Sizes.end() ? Found->second : (bBig ? 1.4f : 0.25f);
-					const float Width = Tiles * TileSize * Zoom;
-					const cocos2d::Size Content = Sprite->getContentSize();
-					const float Scale = Width / Content.width;
+					const auto Found{ Sizes.find(Frame) };
+					const float Tiles{ Found != Sizes.end() ? Found->second : (bBig ? 1.4f : 0.25f) };
+					const float Width{ Tiles * TileSize * Zoom };
+					const cocos2d::Size Content{ Sprite->getContentSize() };
+					const float Scale{ Width / Content.width };
 					Sprite->setScale(Scale);
-					std::string Name = Frame;
+					std::string Name{ Frame };
 					if (Name.rfind("c_", 0) == 0)
 					{
 						Name = Name.substr(2);
@@ -402,43 +405,19 @@ namespace tests
 		// One row of the decor grounding gallery: how a decor object is anchored, squashed, shadowed and blended into the ground.
 		struct TuningRow
 		{
-			const char* Label = "";
-			bool bBottomAnchor = false;
-			float Squash = 1.0f;
-			float SkewDegrees = 0.0f;
-			bool bLegacyShadow = false;
-			bool bContact = false;
-			bool bCast = false;
-			bool bOverlap = false;
-			bool bTint = false;
-			bool bTuned = false; // row k: the opacities asked for
+			const char* Label{ "" };
+			bool bBottomAnchor{ false };
+			float Squash{ 1.0f };
+			float SkewDegrees{ 0.0f };
+			bool bLegacyShadow{ false };
+			bool bContact{ false };
+			bool bCast{ false };
+			bool bOverlap{ false };
+			bool bTint{ false };
+			bool bTuned{ false }; // row k: the opacities asked for
 		};
 
 		// A soft ellipse (alpha falls off toward the rim): the contact and the cast shadow are drawn with it.
-		cocos2d::Texture2D* MakeSoftEllipse(const float InCore)
-		{
-			constexpr int Size = 64;
-			std::vector<std::uint8_t> Pixels(static_cast<std::size_t>(Size * Size * 4), 0);
-			for (int Y = 0; Y < Size; ++Y)
-			{
-				for (int X = 0; X < Size; ++X)
-				{
-					const float Dx = (static_cast<float>(X) + 0.5f) / Size * 2.0f - 1.0f;
-					const float Dy = (static_cast<float>(Y) + 0.5f) / Size * 2.0f - 1.0f;
-					const float R = std::sqrt(Dx * Dx + Dy * Dy);
-					const float T = std::clamp((1.0f - R) / (1.0f - InCore), 0.0f, 1.0f);
-					const float Alpha = T * T * (3.0f - 2.0f * T);
-					const std::size_t Index = static_cast<std::size_t>(Y * Size + X) * 4;
-					Pixels[Index] = Pixels[Index + 1] = Pixels[Index + 2] = 255; // white, so a colour set on the sprite is the colour shown
-					Pixels[Index + 3] = static_cast<std::uint8_t>(Alpha * 255.0f);
-				}
-			}
-			cocos2d::Texture2D* const Texture = new cocos2d::Texture2D();
-			Texture->initWithData(Pixels.data(), static_cast<ssize_t>(Pixels.size()), cocos2d::Texture2D::PixelFormat::RGBA8888, Size, Size, cocos2d::Size(static_cast<float>(Size), static_cast<float>(Size)));
-			Texture->autorelease();
-			return Texture;
-		}
-
 		cocos2d::Scene* CreateTuningSheet(const std::string& InTileset)
 		{
 			GDecorAtlases.Clear();
@@ -449,8 +428,8 @@ namespace tests
 			GDecorAtlases.PushBack(GameContext::Get<ResourceManager>().AcquireAtlas("atlas.decor_common"));
 			GDecorAtlases.PushBack(GameContext::Get<ResourceManager>().AcquireAtlas("atlas.player"));
 			cocos2d::Scene* const Scene = cocos2d::Scene::create();
-			const cocos2d::Size Canvas = cocos2d::Director::getInstance()->getVisibleSize();
-			constexpr int GroundTileSize = 64;
+			const cocos2d::Size Canvas{ cocos2d::Director::getInstance()->getVisibleSize() };
+			constexpr int GroundTileSize{ 64 };
 			for (int Row = 0; Row * GroundTileSize < static_cast<int>(Canvas.height); ++Row)
 			{
 				for (int Column = 0; Column * GroundTileSize < static_cast<int>(Canvas.width); ++Column)
@@ -485,7 +464,7 @@ namespace tests
 			{
 				for (const int Index : Candidates)
 				{
-					const std::string Name = cocos2d::StringUtils::format("%s/decor_big%02d", InTileset.c_str(), Index);
+					const std::string Name{ cocos2d::StringUtils::format("%s/decor_big%02d", InTileset.c_str(), Index) };
 					if (Exists(Name))
 					{
 						Bigs.PushBack(Name);
@@ -496,13 +475,13 @@ namespace tests
 			TArray<std::string> Smalls;
 			for (const int Index : { 0, 1, 14, 3, 4, 6, 7, 8, 9, 10, 2, 5, 11, 12, 13 })
 			{
-				const std::string Name = cocos2d::StringUtils::format("%s/decor_small%02d", InTileset.c_str(), Index);
+				const std::string Name{ cocos2d::StringUtils::format("%s/decor_small%02d", InTileset.c_str(), Index) };
 				if (Smalls.Size() < 10 && Exists(Name))
 				{
 					Smalls.PushBack(Name);
 				}
 			}
-			const std::string Tuft = (InTileset == "field" || InTileset == "dirt") ? InTileset + "/decor_small00" : "c_dirt_small12";
+			const std::string Tuft{ (InTileset == "field" || InTileset == "dirt") ? InTileset + "/decor_small00" : "c_dirt_small12" };
 			const TuningRow Rows[] = {
 				{ "a current (ref)", false, 1.0f, 0.0f, true },
 				{ "g contact + cast", false, 1.0f, 0.0f, false, true, true },
@@ -510,16 +489,14 @@ namespace tests
 				{ "j b + c(0.80) + g + h", true, 0.8f, 0.0f, false, true, true, true },
 				{ "k tuned: b + c(0.80) + g", true, 0.8f, 0.0f, false, true, true, false, false, true },
 			};
-			constexpr int RowCount = static_cast<int>(sizeof(Rows) / sizeof(Rows[0]));
-			cocos2d::Texture2D* const Contact = MakeSoftEllipse(0.35f);
-			cocos2d::Texture2D* const Cast = MakeSoftEllipse(0.55f);
-			constexpr float HeaderHeight = 120.0f;
-			const float RowHeight = (Canvas.height - HeaderHeight) / RowCount;
-			constexpr float LabelWidth = 260.0f;
-			constexpr float BigZoom = 0.62f;
-			constexpr float SmallZoom = 2.2f;
-			constexpr float BigCell = 120.0f;
-			constexpr float SmallCell = 56.0f;
+			constexpr int RowCount{ static_cast<int>(sizeof(Rows) / sizeof(Rows[0])) };
+			constexpr float HeaderHeight{ 120.0f };
+			const float RowHeight{ (Canvas.height - HeaderHeight) / RowCount };
+			constexpr float LabelWidth{ 260.0f };
+			constexpr float BigZoom{ 0.62f };
+			constexpr float SmallZoom{ 2.2f };
+			constexpr float BigCell{ 120.0f };
+			constexpr float SmallCell{ 56.0f };
 			const auto Text = [&](const std::string& InText, const float InX, const float InY, const bool bLeft)
 			{
 				if (cocos2d::Label* const Label = cocos2d::Label::createWithTTF(InText, "fonts/PressStart2P-Regular.ttf", 9))
@@ -533,24 +510,24 @@ namespace tests
 			// scale reference: a tank and a wall tile at the big-object zoom
 			if (cocos2d::Sprite* const Tank = cocos2d::Sprite::createWithSpriteFrameName("player_tank"))
 			{
-				const float Side = TileSize * 0.85f * BigZoom;
+				const float Side{ TileSize * 0.85f * BigZoom };
 				Tank->setScale(Side / Tank->getContentSize().width);
 				Tank->setPosition(60.0f, Canvas.height - 55.0f);
 				Scene->addChild(Tank, 5);
 			}
 			if (cocos2d::Sprite* const Wall = cocos2d::Sprite::createWithSpriteFrameName(InTileset + "/wall_brick"))
 			{
-				const float Side = TileSize * BigZoom;
+				const float Side{ TileSize * BigZoom };
 				Wall->setScale(Side / Wall->getContentSize().width);
 				Wall->setPosition(150.0f, Canvas.height - 55.0f);
 				Scene->addChild(Wall, 5);
 			}
 			Text(InTileset + " tuning, big x" + std::to_string(BigZoom).substr(0, 4) + ", small x" + std::to_string(SmallZoom).substr(0, 3), 220.0f, Canvas.height - 55.0f, true);
-			const float SmallStart = LabelWidth + static_cast<float>(Bigs.Size()) * BigCell + 40.0f;
+			const float SmallStart{ LabelWidth + static_cast<float>(Bigs.Size()) * BigCell + 40.0f };
 			for (int Index = 0; Index < RowCount; ++Index)
 			{
-				const TuningRow& Row = Rows[Index];
-				const float GroundY = Canvas.height - HeaderHeight - (static_cast<float>(Index) + 0.36f) * RowHeight;
+				const TuningRow& Row{ Rows[Index] };
+				const float GroundY{ Canvas.height - HeaderHeight - (static_cast<float>(Index) + 0.36f) * RowHeight };
 				Text(Row.Label, 10.0f, GroundY, true);
 				const auto DrawObject = [&](const std::string& InFrame, const float InX, const float InZoom, const float InFallback, const bool bBig, const bool bRooted)
 				{
@@ -559,13 +536,13 @@ namespace tests
 					{
 						return;
 					}
-					const auto Found = Sizes.find(InFrame);
-					const float Width = (Found != Sizes.end() ? Found->second : InFallback) * TileSize * InZoom;
-					const float Scale = Width / Sprite->getContentSize().width;
-					const float FullHeight = Sprite->getContentSize().height * Scale;
-					const float Height = FullHeight * Row.Squash;
-					const float BaseY = GroundY - FullHeight * 0.5f; // the ground line of the object: the same in every row
-					const float BottomY = Row.bBottomAnchor ? BaseY : GroundY - Height * 0.5f;
+					const auto Found{ Sizes.find(InFrame) };
+					const float Width{ (Found != Sizes.end() ? Found->second : InFallback) * TileSize * InZoom };
+					const float Scale{ Width / Sprite->getContentSize().width };
+					const float FullHeight{ Sprite->getContentSize().height * Scale };
+					const float Height{ FullHeight * Row.Squash };
+					const float BaseY{ GroundY - FullHeight * 0.5f }; // the ground line of the object: the same in every row
+					const float BottomY{ Row.bBottomAnchor ? BaseY : GroundY - Height * 0.5f };
 					Sprite->setAnchorPoint(cocos2d::Vec2(0.5f, Row.bBottomAnchor ? 0.0f : 0.5f));
 					Sprite->setScale(Scale, Scale * Row.Squash);
 					Sprite->setSkewX(Row.SkewDegrees);
@@ -575,16 +552,16 @@ namespace tests
 						Sprite->setColor(cocos2d::Color3B(255, 244, 226));
 					}
 					// the shadows are the sprite's own silhouette, pinned to its bottom centre; layers of slightly growing copies stand for the blur
-					const bool bBaked = bBig && cocos2d::SpriteFrameCache::getInstance()->getSpriteFrameByName(InFrame + "_sh") != nullptr;
+					const bool bBaked{ bBig && cocos2d::SpriteFrameCache::getInstance()->getSpriteFrameByName(InFrame + "_sh") != nullptr };
 					const auto Silhouette = [&](const float InScaleX, const float InScaleY, const float InSkew, const float InOffsetY, const float InOpacity, const int InLayers, const float InGrow, const int InZ, const float InOffsetX = 0.0f, const bool bContactShape = false)
 					{
 						for (int Layer = 0; Layer < InLayers; ++Layer)
 						{
 							cocos2d::Sprite* const Copy = cocos2d::Sprite::createWithSpriteFrameName(bBaked ? InFrame + (bContactShape ? "_sc" : "_sh") : InFrame);
-							const float Grow = 1.0f + InGrow * static_cast<float>(Layer);
+							const float Grow{ 1.0f + InGrow * static_cast<float>(Layer) };
 							Copy->setColor(cocos2d::Color3B(24, 14, 8));
 							Copy->setOpacity(static_cast<GLubyte>(255.0f * InOpacity / static_cast<float>(InLayers) * (1.4f - 0.4f * static_cast<float>(Layer) / static_cast<float>(std::max(1, InLayers - 1)))));
-							const float BottomMargin = bBaked ? (Copy->getContentSize().width - Sprite->getContentSize().width) * 0.5f * (bContactShape ? 0.22f : 1.0f) : 0.0f;
+							const float BottomMargin{ bBaked ? (Copy->getContentSize().width - Sprite->getContentSize().width) * 0.5f * (bContactShape ? 0.22f : 1.0f) : 0.0f };
 							Copy->setAnchorPoint(cocos2d::Vec2(0.5f, BottomMargin / Copy->getContentSize().height));
 							Copy->setScale(Scale * InScaleX * Grow, Scale * InScaleY * Grow * (InScaleY < 0.0f ? 1.0f : 1.0f));
 							Copy->setSkewX(InSkew);
@@ -613,8 +590,7 @@ namespace tests
 					}
 					else
 					{
-						const bool bSand = InTileset == "desert" || InTileset == "snow";
-						const bool bLog = InFrame.size() > 5 && InFrame.compare(InFrame.size() - 5, 5, "big09") == 0;
+						const bool bLog{ InFrame.size() > 5 && InFrame.compare(InFrame.size() - 5, 5, "big09") == 0 };
 						if (Row.bCast)
 						{
 							// squashed, pinned to the lowest visible row and skewed: it leans out to the lower right and nothing sticks out on the left
@@ -623,7 +599,7 @@ namespace tests
 						if (Row.bContact)
 						{
 							// darkest right at the lowest pixel row (the top of the shadow is above it), fading downward only
-							const float Contact = Row.bTuned ? (InTileset == "snow" ? 0.5f : (InTileset == "desert" ? 0.42f : 0.45f)) : 0.45f;
+							const float Contact{ Row.bTuned ? (InTileset == "snow" ? 0.5f : (InTileset == "desert" ? 0.42f : 0.45f)) : 0.45f };
 							const float Weights[4] = { 0.5f, 0.3f, 0.18f, 0.1f };
 							for (int Step = 0; Step < 4; ++Step)
 							{
@@ -636,12 +612,12 @@ namespace tests
 					{
 						// a few tufts of different size and height over part of the foot (about half its width), fading out toward the ends
 						const float Offsets[4] = { -0.17f, -0.03f, 0.08f, 0.2f };
-						const float Sizes[4] = { 0.7f, 1.1f, 0.85f, 0.6f };
+						const float TuftSizes[4] = { 0.7f, 1.1f, 0.85f, 0.6f };
 						for (int Blade = 0; Blade < 4; ++Blade)
 						{
 							if (cocos2d::Sprite* const Tuft_ = cocos2d::Sprite::createWithSpriteFrameName("field/decor_small00"))
 							{
-								const float BladeWidth = TileSize * 0.17f * InZoom * Sizes[Blade];
+								const float BladeWidth{ TileSize * 0.17f * InZoom * TuftSizes[Blade] };
 								Tuft_->setScale(BladeWidth / Tuft_->getContentSize().width);
 								Tuft_->setAnchorPoint(cocos2d::Vec2(0.5f, 0.15f));
 								Tuft_->setOpacity(static_cast<GLubyte>(150 + 25 * (Blade % 3)));
@@ -673,8 +649,8 @@ namespace tests
 			}
 			GDecorAtlases.PushBack(GameContext::Get<ResourceManager>().AcquireAtlas("atlas.decor_common"));
 			cocos2d::Scene* const Scene = cocos2d::Scene::create();
-			const cocos2d::Size Canvas = cocos2d::Director::getInstance()->getVisibleSize();
-			constexpr int GroundTileSize = 64;
+			const cocos2d::Size Canvas{ cocos2d::Director::getInstance()->getVisibleSize() };
+			constexpr int GroundTileSize{ 64 };
 			for (int Row = 0; Row * GroundTileSize < static_cast<int>(Canvas.height); ++Row)
 			{
 				for (int Column = 0; Column * GroundTileSize < static_cast<int>(Canvas.width); ++Column)
@@ -694,13 +670,13 @@ namespace tests
 			{
 				return Scene;
 			}
-			const int ColumnsPerRow = static_cast<int>(Canvas.width / (2.1f * TileSize));
+			const int ColumnsPerRow{ static_cast<int>(Canvas.width / (2.1f * TileSize)) };
 			TArray<model::DecorSprite> Placed;
 			std::vector<std::string> Names;
-			int Count = 0;
+			int Count{ 0 };
 			for (std::size_t Index = 0; Index < Settings.GetItems().Size(); ++Index)
 			{
-				const model::DecorItemDef& Item = Settings.GetItems()[Index];
+				const model::DecorItemDef& Item{ Settings.GetItems()[Index] };
 				if (Item.Group != model::DecorGroup::Big)
 				{
 					continue;
@@ -718,7 +694,7 @@ namespace tests
 				}
 				++Count;
 			}
-			const int Rows = static_cast<int>(Canvas.height / TileSize);
+			const int Rows{ static_cast<int>(Canvas.height / TileSize) };
 			if (cocos2d::Node* const Layer = view::cocos::DecorLayer::Create(Settings, Placed, Rows, cocos2d::Vec2(0.0f, 0.0f), 0.0f, cocos2d::Vec2(1.0f, -1.0f) * 10.0f, InSunFall))
 			{
 				Layer->setPositionY(Canvas.height - static_cast<float>(Rows) * TileSize);
@@ -766,14 +742,14 @@ namespace tests
 
 		cocos2d::Rect WorldBounds(const cocos2d::Node* const InNode, const cocos2d::Vec2& InLocalOrigin = cocos2d::Vec2::ZERO)
 		{
-			const cocos2d::Size& Size = InNode->getContentSize();
+			const cocos2d::Size& Size{ InNode->getContentSize() };
 			return cocos2d::RectApplyAffineTransform(cocos2d::Rect(InLocalOrigin, Size), InNode->getNodeToWorldAffineTransform());
 		}
 
 		// A button draws its frame centered on its own origin (see Button::IsUnderCursor).
 		cocos2d::Rect ButtonBounds(const view::cocos::widgets::Button* const InButton)
 		{
-			const cocos2d::Size& Size = InButton->getContentSize();
+			const cocos2d::Size& Size{ InButton->getContentSize() };
 			return WorldBounds(InButton, cocos2d::Vec2(-Size.width / 2.0f, -Size.height / 2.0f));
 		}
 
@@ -797,8 +773,8 @@ namespace tests
 				return;
 			}
 			++GShow.CheckedLabels;
-			const cocos2d::Rect Text = WorldBounds(InLabel);
-			const cocos2d::Rect Frame = ButtonBounds(Owner);
+			const cocos2d::Rect Text{ WorldBounds(InLabel) };
+			const cocos2d::Rect Frame{ ButtonBounds(Owner) };
 			if (!Encloses(Frame, Text))
 			{
 				AddFailure(InShot, cocos2d::StringUtils::format("label '%s' (%.0fx%.0f) overflows button '%s' (%.0fx%.0f)", InLabel->getString().c_str(),
@@ -809,7 +785,7 @@ namespace tests
 		void CheckSprite(const std::string& InShot, const cocos2d::Sprite* const InSprite)
 		{
 			++GShow.CheckedSprites;
-			const cocos2d::Size& Size = InSprite->getContentSize();
+			const cocos2d::Size& Size{ InSprite->getContentSize() };
 			if (!InSprite->getTexture() || Size.width <= 0.0f || Size.height <= 0.0f)
 			{
 				AddFailure(InShot, cocos2d::StringUtils::format("sprite tag %d has %s", InSprite->getTag(), InSprite->getTexture() ? "zero size" : "no texture"));
@@ -840,15 +816,15 @@ namespace tests
 		bool SaveOffscreenShot(const Shot& InShot)
 		{
 			TArray<std::uint8_t> Pixels;
-			int Width = 0;
-			int Height = 0;
+			int Width{ 0 };
+			int Height{ 0 };
 			if (!view::cocos::CocosFrameCapture::CaptureScreen(cocos2d::Director::getInstance()->getRunningScene(), InShot.CaptureWidth, InShot.CaptureHeight, Pixels, Width, Height))
 			{
 				return false;
 			}
 			cocos2d::Image* const Picture = new cocos2d::Image();
-			const bool bSaved = Picture->initWithRawData(Pixels.GetData(), static_cast<ssize_t>(Pixels.Size()), Width, Height, 8)
-								&& Picture->saveToFile(GShow.Folder + InShot.FileName, false);
+			const bool bSaved{ Picture->initWithRawData(Pixels.GetData(), static_cast<ssize_t>(Pixels.Size()), Width, Height, 8)
+							   && Picture->saveToFile(GShow.Folder + InShot.FileName, false) };
 			Picture->release();
 			return bSaved;
 		}
@@ -856,8 +832,8 @@ namespace tests
 		// False when the offscreen texture could not be made: the shot then falls back to the window back buffer.
 		bool CaptureMatrixShot(const Shot& InShot)
 		{
-			const Clock::time_point Start = Clock::now();
-			const bool bSaved = SaveOffscreenShot(InShot);
+			const Clock::time_point Start{ Clock::now() };
+			const bool bSaved{ SaveOffscreenShot(InShot) };
 			GShow.Report += cocos2d::StringUtils::format("%s %dx%d %s %d ms\n", InShot.FileName.c_str(), InShot.CaptureWidth, InShot.CaptureHeight,
 				bSaved ? "offscreen" : "window", static_cast<int>(SecondsSince(Start) * 1000.0f));
 			CheckTree(InShot.FileName, cocos2d::Director::getInstance()->getRunningScene());
@@ -891,8 +867,8 @@ namespace tests
 			{
 				for (const auto& Aspect : MatrixAspects)
 				{
-					const int Width = Height * Aspect[0] / Aspect[1];
-					const std::string Prefix = cocos2d::StringUtils::format("%dp_%dx%d_", Height, Aspect[0], Aspect[1]);
+					const int Width{ Height * Aspect[0] / Aspect[1] };
+					const std::string Prefix{ cocos2d::StringUtils::format("%dp_%dx%d_", Height, Aspect[0], Aspect[1]) };
 					GShow.Shots.PushBack({ [Width, Height]()
 						{
 							if (cocos2d::Director::getInstance()->isPaused())
@@ -938,8 +914,7 @@ namespace tests
 					{
 						GShow.Shots.PushBack({ [Elevation, Quality]()
 							{
-								PlayerProfile& CurrentProfile = GameContext::Get<ProfileManager>().Get();
-								CurrentProfile.GraphicsQualityLevel = Quality;
+								GameContext::Get<ProfileManager>().GetSettings().GraphicsQualityLevel = Quality;
 								if (GShow.SizeWidth > 0)
 								{
 									SetVirtualFrame(GShow.SizeWidth, GShow.SizeHeight);
@@ -959,7 +934,7 @@ namespace tests
 							{
 					if (InTank.GetTeam() == ETeam::Player && InTank.GetVisual())
 					{
-						const cocos2d::Vec2 At = view::cocos::ToCocos(InTank.GetPosition()) + cocos2d::Vec2(TileSize * 1.5f, TileSize * 1.5f);
+						const cocos2d::Vec2 At{ view::cocos::ToCocos(InTank.GetPosition()) + cocos2d::Vec2(TileSize * 1.5f, TileSize * 1.5f) };
 						if (view::cocos::ShockwaveLayer* const Waves = view::cocos::ShockwaveLayer::GetCurrent())
 						{
 							view::cocos::effects::Explosion(Waves->getParent(), At, true);
@@ -972,7 +947,7 @@ namespace tests
 			if (InPart == "scorch" || InPart == "wrecks")
 			{
 				// A tank blast on grass and on snow, then the mark left after the flash is over. "wrecks": the same on every ground, shot once the wrecks have settled.
-				const bool bWrecks = InPart == "wrecks";
+				const bool bWrecks{ InPart == "wrecks" };
 				for (const char* const Tileset : { "field", "snow", "dirt", "desert" })
 				{
 					if (!bWrecks && std::string_view(Tileset) != "field" && std::string_view(Tileset) != "snow")
@@ -985,7 +960,7 @@ namespace tests
 							{
 								SetVirtualFrame(GShow.SizeWidth, GShow.SizeHeight);
 							}
-							LevelData CurrentLevel = BuiltinLevel(0);
+							LevelData CurrentLevel{ BuiltinLevel(0) };
 							CurrentLevel.Tileset = Tileset;
 							for (std::string& Row : CurrentLevel.Rows)
 							{
@@ -1037,7 +1012,7 @@ namespace tests
 					char Small;
 					char Large;
 				};
-				const bool bLight = InPart == "buildings_light";
+				const bool bLight{ InPart == "buildings_light" };
 				for (const int Quality : { 2, 3 })
 					for (const float Elevation : { 53.0f, 14.0f })
 						for (const Style& Look : { Style{ "city", 'K', 'L' }, Style{ "field", 'O', 'Q' }, Style{ "dirt", 'U', 'V' }, Style{ "snow", 'K', 'L' }, Style{ "desert", 'U', 'V' } })
@@ -1050,7 +1025,7 @@ namespace tests
 							{
 								if (bLight)
 								{
-									GameContext::Get<ProfileManager>().Get().GraphicsQualityLevel = Quality;
+									GameContext::Get<ProfileManager>().GetSettings().GraphicsQualityLevel = Quality;
 									GameContext::Get<ProfileManager>().ApplySettings();
 									GameContext::Get<DepthLook>().EditSettings().GetLight().SetElevationDeg(Elevation);
 									GameContext::Get<DepthLook>().PinTuning();
@@ -1059,7 +1034,7 @@ namespace tests
 								{
 									SetVirtualFrame(GShow.SizeWidth, GShow.SizeHeight);
 								}
-								LevelData CurrentLevel = BuiltinLevel(0);
+								LevelData CurrentLevel{ BuiltinLevel(0) };
 								CurrentLevel.Tileset = Look.Tileset;
 								for (std::string& Row : CurrentLevel.Rows)
 								{
@@ -1084,15 +1059,15 @@ namespace tests
 								} });
 								for (Wall* const Building : Found)
 								{
-									const model::RectF Box = Building->GetCollisionRect();
+									const model::RectF Box{ Building->GetCollisionRect() };
 									for (int Hit = 0; Hit < InHits; ++Hit)
 									{
-										const float X = Box.GetMinX() + Box.Size.X * (0.2f + 0.15f * static_cast<float>(Hit));
+										const float X{ Box.GetMinX() + Box.Size.X * (0.2f + 0.15f * static_cast<float>(Hit)) };
 										Building->Chip(model::RectF(X, Box.GetMinY() - 2.0f, 4.0f, 3.0f), model::HitSide::Bottom, 2, 1, false, 7);
 									}
 								}
 							};
-							const std::string Name = std::string(Look.Tileset) + (bLight ? cocos2d::StringUtils::format("_q%d_%s", Quality, Elevation > 30.0f ? "high" : "low") : std::string());
+							const std::string Name{ std::string(Look.Tileset) + (bLight ? cocos2d::StringUtils::format("_q%d_%s", Quality, Elevation > 30.0f ? "high" : "low") : std::string()) };
 							GShow.Shots.PushBack({ Load, 3.0f, "building_" + Name + "_whole.png", GShow.SizeWidth, GShow.SizeHeight });
 							GShow.Shots.PushBack({ [Hurt]()
 								{ Hurt(3); },
@@ -1113,24 +1088,24 @@ namespace tests
 				{
 					GShow.Shots.PushBack({ [Tileset]()
 						{
-							LevelData CurrentLevel = BuiltinLevel(7);
+							LevelData CurrentLevel{ BuiltinLevel(7) };
 							CurrentLevel.Tileset = Tileset;
 							if (GShow.SizeWidth > 0)
 							{
 								SetVirtualFrame(GShow.SizeWidth, GShow.SizeHeight);
 							}
-							const int RowCount = CurrentLevel.GetRowCount();
-							const int ColumnCount = CurrentLevel.GetColumnCount();
+							const int RowCount{ CurrentLevel.GetRowCount() };
+							const int ColumnCount{ CurrentLevel.GetColumnCount() };
 							CurrentLevel.Ground.Clear();
 							for (int Row = 0; Row < RowCount; ++Row)
 							{
 								std::string Line(static_cast<size_t>(ColumnCount), '.');
 								for (int Column = 0; Column < ColumnCount; ++Column)
 								{
-									const bool bLake = Row >= 1 && Row <= RowCount / 3 && Column >= 1 && Column <= ColumnCount / 3;
-									const bool bMud = Row >= 1 && Row <= RowCount / 3 && Column >= ColumnCount * 2 / 3 && Column < ColumnCount - 1;
-									const bool bRoad = Row == RowCount / 2 || Column == ColumnCount / 2;
-									const bool bForest = Row >= RowCount * 2 / 3 && Row < RowCount - 1 && Column >= 1 && Column <= ColumnCount / 3;
+									const bool bLake{ Row >= 1 && Row <= RowCount / 3 && Column >= 1 && Column <= ColumnCount / 3 };
+									const bool bMud{ Row >= 1 && Row <= RowCount / 3 && Column >= ColumnCount * 2 / 3 && Column < ColumnCount - 1 };
+									const bool bRoad{ Row == RowCount / 2 || Column == ColumnCount / 2 };
+									const bool bForest{ Row >= RowCount * 2 / 3 && Row < RowCount - 1 && Column >= 1 && Column <= ColumnCount / 3 };
 									Line[static_cast<size_t>(Column)] = bRoad ? '=' : bLake ? 'w'
 																				  : bMud	? '~'
 																				  : bForest ? 'f'
@@ -1186,7 +1161,7 @@ namespace tests
 							{
 								SetVirtualFrame(GShow.SizeWidth, GShow.SizeHeight);
 							}
-							model::DepthLookSettings& Settings = GameContext::Get<DepthLook>().EditSettings();
+							model::DepthLookSettings& Settings{ GameContext::Get<DepthLook>().EditSettings() };
 							const model::SceneLight Default;
 							Settings.GetLight().SetAzimuthDeg(Default.GetAzimuthDeg() + Case.TurnDeg);
 							Settings.GetLight().SetElevationDeg(Case.ElevationDeg > 0.0f ? Case.ElevationDeg : Default.GetElevationDeg());
@@ -1212,7 +1187,7 @@ namespace tests
 						HideBotOverlayLater();
 						cocos2d::Director::getInstance()->getScheduler()->schedule([](float)
 							{
-								Vehicle* Player = nullptr;
+								Vehicle* Player{ nullptr };
 								GameContext::Get<ObjectsFactory>().ForEachObject<Vehicle>([&Player](Vehicle& InTank)
 									{
 										if (InTank.GetTeam() == ETeam::Player)
@@ -1223,7 +1198,7 @@ namespace tests
 								{
 									return;
 								}
-								const std::string_view Config = GameContext::Get<ResourceManager>().ResolvePath(ids::configs::PlayerTank, model::ResourceKind::Config).View();
+								const std::string_view Config{ GameContext::Get<ResourceManager>().ResolvePath(ids::configs::PlayerTank, model::ResourceKind::Config).View() };
 								for (int Slot = 0; Slot < 4; ++Slot)
 								{
 									model::JsonValue::Object Overrides;
@@ -1294,7 +1269,7 @@ namespace tests
 							{
 								SetVirtualFrame(GShow.SizeWidth, GShow.SizeHeight);
 							}
-							LevelData CurrentLevel = BuiltinLevel(7);
+							LevelData CurrentLevel{ BuiltinLevel(7) };
 							CurrentLevel.Tileset = Tileset;
 							cocos2d::Director::getInstance()->replaceScene(view::cocos::GameScene::CreateForTest(CurrentLevel, false));
 						},
@@ -1309,7 +1284,7 @@ namespace tests
 							{
 								return;
 							}
-							int Column = 0;
+							int Column{ 0 };
 							for (const char* const Effect : { "break_brick", "break_stone", "break_wood", "explosion_shell", "explosion_mine", "explosion_mortar", "explosion_tank" })
 							{
 								const cocos2d::Vec2 At(TileSize * (1.5f + 3.0f * static_cast<float>(Column % 4)), TileSize * (Column < 4 ? 8.0f : 3.0f));
@@ -1319,6 +1294,78 @@ namespace tests
 						},
 						Wait, Wait < 0.3f ? "blasts_early.png" : "blasts_late.png" });
 				}
+				return;
+			}
+			if (InPart == "coop")
+			{
+				// Local co-op: a pad joins through the real input path, so the second tank, its panel and its pad hints are the real ones.
+				GShow.Shots.PushBack({ []()
+					{
+						struct JoinSource : ports::IInputSource
+						{
+							ButtonHandler Handler;
+							void SetButtonHandler(const ButtonHandler& InHandler) override { Handler = InHandler; }
+						};
+						static JoinSource Source;
+						if (GShow.SizeWidth > 0)
+						{
+							SetVirtualFrame(GShow.SizeWidth, GShow.SizeHeight);
+						}
+						GameContext::Get().SetInputSource(&Source);
+						GameContext::Get<InputManager>().AttachSource();
+						GameContext::Get<InputManager>().StartJoin();
+						model::ButtonEvent Press;
+						Press.Button = model::InputButton::FromPad(model::PadButton::A, 2);
+						Press.bPressed = true;
+						Source.Handler(Press);
+						cocos2d::Director::getInstance()->replaceScene(view::cocos::GameScene::CreateForTest(BuiltinLevel(0), false));
+					},
+					2.5f, "coop.png", GShow.SizeWidth, GShow.SizeHeight });
+				return;
+			}
+			if (InPart == "coop_join")
+			{
+				// Level 3 has no start script: one player plays, a second pad joins during play with Start, then both drive and fire.
+				struct JoinSource : ports::IInputSource
+				{
+					ButtonHandler Handler;
+					void SetButtonHandler(const ButtonHandler& InHandler) override { Handler = InHandler; }
+				};
+				static JoinSource Source;
+				static const auto Press = [](const model::InputButton& InButton, const bool bInPressed)
+				{
+					model::ButtonEvent Event;
+					Event.Button = InButton;
+					Event.bPressed = bInPressed;
+					Source.Handler(Event);
+				};
+				GShow.Shots.PushBack({ []()
+					{
+						if (GShow.SizeWidth > 0)
+						{
+							SetVirtualFrame(GShow.SizeWidth, GShow.SizeHeight);
+						}
+						GameContext::Get().SetInputSource(&Source);
+						GameContext::Get<InputManager>().AttachSource();
+						cocos2d::Director::getInstance()->replaceScene(view::cocos::GameScene::CreateForTest(BuiltinLevel(2), false));
+					},
+					2.0f, "coop_join_1_alone.png", GShow.SizeWidth, GShow.SizeHeight });
+				GShow.Shots.PushBack({ []()
+					{
+						Press(model::InputButton::FromKey(model::Key::D), true);
+						Press(model::InputButton::FromKey(model::Key::D), false);
+						Press(model::InputButton::FromPad(model::PadButton::Start, 2), true);
+						Press(model::InputButton::FromPad(model::PadButton::Start, 2), false);
+					},
+					1.5f, "coop_join_2_joined.png", GShow.SizeWidth, GShow.SizeHeight });
+				GShow.Shots.PushBack({ []()
+					{
+						Press(model::InputButton::FromPad(model::PadButton::DPadRight, 2), true);
+						Press(model::InputButton::FromPad(model::PadButton::A, 2), true);
+						Press(model::InputButton::FromKey(model::Key::W), true);
+						Press(model::InputButton::FromKey(model::Key::Space), true);
+					},
+					1.5f, "coop_join_3_both_playing.png", GShow.SizeWidth, GShow.SizeHeight });
 				return;
 			}
 			if (InPart == "squad")
@@ -1341,8 +1388,8 @@ namespace tests
 							{
 								SetVirtualFrame(GShow.SizeWidth, GShow.SizeHeight);
 							}
-							GameContext::Get<ProfileManager>().Get().SquadHudMode = Mode;
-							LevelData WithAlly = BuiltinLevel(4);
+							GameContext::Get<ProfileManager>().GetSettings().SquadHudMode = Mode;
+							LevelData WithAlly{ BuiltinLevel(4) };
 							WithAlly.bAlly = true;
 							cocos2d::Director::getInstance()->replaceScene(view::cocos::GameScene::CreateForTest(WithAlly, false));
 						},
@@ -1355,8 +1402,8 @@ namespace tests
 				// Trails, lights with shadows and slow motion in a running battle; the player's own profile stays as it is.
 				GShow.Shots.PushBack({ []()
 					{
-						auto& Profiles = GameContext::Get<ProfileManager>();
-						Profiles.BeginOverride(Profiles.Get().Difficulty, { { std::string("slow_motion"), 1 } }, 0, 0);
+						auto& Profiles{ GameContext::Get<ProfileManager>() };
+						Profiles.BeginOverride(Profiles.GetOwner().Difficulty, { { std::string("slow_motion"), 1 } }, 0);
 						PlayLevel(BossLevel());
 					},
 					3.0f, "effects_1.png" });
@@ -1391,6 +1438,82 @@ namespace tests
 				BuildPartShots("upgrades");
 				return;
 			}
+			if (InPart == "menu_seat")
+			{
+				// The main menu's player 2 seat: free, a pad asking with Start, and seated after confirming with A.
+				struct JoinSource : ports::IInputSource
+				{
+					ButtonHandler Handler;
+					void SetButtonHandler(const ButtonHandler& InHandler) override { Handler = InHandler; }
+				};
+				static JoinSource Source;
+				static const auto Press = [](const model::InputButton& InButton)
+				{
+					model::ButtonEvent Event;
+					Event.Button = InButton;
+					Event.bPressed = true;
+					Source.Handler(Event);
+					Event.bPressed = false;
+					Source.Handler(Event);
+				};
+				GShow.Shots.PushBack({ []()
+					{
+						if (GShow.SizeWidth > 0)
+						{
+							SetVirtualFrame(GShow.SizeWidth, GShow.SizeHeight);
+						}
+						GameContext::Get().SetInputSource(&Source);
+						GameContext::Get<InputManager>().AttachSource();
+						cocos2d::Director::getInstance()->replaceScene(view::cocos::MenuScene::CreateScene());
+					},
+					ScreenSettleSeconds, "menu_seat_1_free.png", GShow.SizeWidth, GShow.SizeHeight });
+				GShow.Shots.PushBack({ []()
+					{
+						Press(model::InputButton::FromKey(model::Key::Down));
+						Press(model::InputButton::FromPad(model::PadButton::Start, 2));
+					},
+					1.0f, "menu_seat_2_popup.png", GShow.SizeWidth, GShow.SizeHeight });
+				GShow.Shots.PushBack({ []()
+					{ Press(model::InputButton::FromPad(model::PadButton::A, 2)); },
+					1.0f, "menu_seat_3_seated.png", GShow.SizeWidth, GShow.SizeHeight });
+				GShow.Shots.PushBack({ []()
+					{
+						ProfileManager& Profiles{ GameContext::Get<ProfileManager>() };
+						if (PlayerProfile* const Guest = Profiles.Find(Profiles.GetSeatProfileId(1)))
+						{
+							Guest->DamageSteps = 2;
+						} },
+					1.0f, "menu_seat_4_damaged.png", GShow.SizeWidth, GShow.SizeHeight });
+				static const auto ShowProfile = [](const std::size_t InSeat)
+				{
+					cocos2d::Scene* const Scene{ cocos2d::Director::getInstance()->getRunningScene() };
+					if (cocos2d::Node* const Shown = Scene->getChildByName("SHOWCASE_PROFILE"))
+					{
+						Shown->removeFromParent();
+					}
+					if (auto* const Window = view::cocos::ProfileWindow::Create(InSeat, []() {}))
+					{
+						Window->setName("SHOWCASE_PROFILE");
+						Scene->addChild(Window, 100);
+					}
+				};
+				GShow.Shots.PushBack({ []()
+					{ ShowProfile(1); },
+					1.0f, "profile_1_guest.png", GShow.SizeWidth, GShow.SizeHeight });
+				// Down twice to the name row, then Enter.
+				GShow.Shots.PushBack({ []()
+					{
+						Press(model::InputButton::FromKey(model::Key::Down));
+						Press(model::InputButton::FromKey(model::Key::Down));
+						Press(model::InputButton::FromKey(model::Key::Right));
+						Press(model::InputButton::FromKey(model::Key::Enter));
+					},
+					1.0f, "profile_2_typing.png", GShow.SizeWidth, GShow.SizeHeight });
+				GShow.Shots.PushBack({ []()
+					{ ShowProfile(0); },
+					1.0f, "profile_3_owner.png", GShow.SizeWidth, GShow.SizeHeight });
+				return;
+			}
 			if (InPart == "menu")
 			{
 				GShow.Shots.PushBack({ []()
@@ -1416,8 +1539,8 @@ namespace tests
 			{
 				GShow.Shots.PushBack({ []()
 					{
-						auto& CurrentProfile = GameContext::Get<ProfileManager>().Get();
-						CurrentProfile.LevelDeaths.InsertOrAssign(CurrentProfile.LevelsCompleted, 3);
+						auto& CurrentProfile{ GameContext::Get<ProfileManager>().GetOwner() };
+						CurrentProfile.DamageSteps = 3;
 						cocos2d::Director::getInstance()->replaceScene(view::cocos::MenuScene::CreateScene());
 					},
 					ScreenSettleSeconds, "menu_damaged.png" });
@@ -1439,6 +1562,11 @@ namespace tests
 			{
 				GShow.Shots.PushBack({ []()
 					{ cocos2d::Director::getInstance()->replaceScene(view::cocos::UpgradesScene::CreateScene()); }, ScreenSettleSeconds, "upgrades.png" });
+				GShow.Shots.PushBack({ []()
+					{
+						GameContext::Get<ProfileManager>().Create();
+						cocos2d::Director::getInstance()->replaceScene(view::cocos::UpgradesScene::CreateScene()); },
+					ScreenSettleSeconds, "upgrades_profiles.png" });
 				GShow.Shots.PushBack({ []()
 					{ cocos2d::Director::getInstance()->replaceScene(view::cocos::UpgradesScene::CreateLayoutEditor()); }, ScreenSettleSeconds, "upgrades_edit.png" });
 				return;
@@ -1572,7 +1700,7 @@ namespace tests
 			{
 				for (const GalleryEntry& Entry : Galleries::GetAll())
 				{
-					const std::string Id = Entry.Id;
+					const std::string Id{ Entry.Id };
 					GShow.Shots.PushBack({ [Id]()
 						{ Galleries::Play(Id); }, LookGallerySeconds, "gallery_" + Id + ".png" });
 				}
@@ -1610,19 +1738,19 @@ namespace tests
 				static constexpr int PreviewMapScale = 150;
 				for (int Style = 0; Style < ArtStyleCount; ++Style)
 				{
-					const int Qualities = GetArtStyleDef(Style).bWallMerge ? model::GraphicsQualityCount : 1;
+					const int Qualities{ GetArtStyleDef(Style).bWallMerge ? model::GraphicsQualityCount : 1 };
 					for (int Quality = 0; Quality < Qualities; ++Quality)
 					{
 						GShow.Shots.PushBack({ [Style, Quality]()
 							{
-								PlayerProfile& CurrentProfile = GameContext::Get<ProfileManager>().Get();
 								if (cocos2d::Director::getInstance()->isPaused())
 								{
 									cocos2d::Director::getInstance()->resume();
 								}
-								CurrentProfile.ArtStyle = Style;
-								CurrentProfile.GraphicsQualityLevel = Quality;
-								CurrentProfile.MapScale = PreviewMapScale;
+								DeviceSettings& Settings{ GameContext::Get<ProfileManager>().GetSettings() };
+								Settings.ArtStyle = Style;
+								Settings.GraphicsQualityLevel = Quality;
+								Settings.MapScale = PreviewMapScale;
 								GameContext::Get<ProfileManager>().ApplySettings();
 								// The running level blocks a texture swap; it is replaced right away, so the swap is safe here.
 								ApplyTextureQualitySetting(static_cast<int>(GetArtStyleDef(Style).Textures));
@@ -1648,28 +1776,28 @@ namespace tests
 			{
 				// Close-ups of the merged walls (brick, stone, wood blocks) per tileset at Ultra and a high sun, as references for the wall art.
 				// "bricks": eight brick blocks, two rows of four, to see how the walls vary
-				const bool bBricks = InPart == "bricks";
-				const int WallMapScale = bBricks ? 80 : 130;
+				const bool bBricks{ InPart == "bricks" };
+				const int WallMapScale{ bBricks ? 80 : 130 };
 				static constexpr float WallSunDeg = 85.0f;
 				for (const char* const Tileset : { "city", "field", "dirt", "desert", "snow" })
 				{
 					GShow.Shots.PushBack({ [Tileset, bBricks, WallMapScale]()
 						{
-							PlayerProfile& CurrentProfile = GameContext::Get<ProfileManager>().Get();
+							DeviceSettings& Settings{ GameContext::Get<ProfileManager>().GetSettings() };
 							if (cocos2d::Director::getInstance()->isPaused())
 							{
 								cocos2d::Director::getInstance()->resume();
 							}
-							CurrentProfile.GraphicsQualityLevel = model::GraphicsQualityCount - 1;
+							Settings.GraphicsQualityLevel = model::GraphicsQualityCount - 1;
 							if (GShow.SizeWidth > 0)
 							{
 								SetVirtualFrame(GShow.SizeWidth, GShow.SizeHeight);
 							}
-							CurrentProfile.MapScale = WallMapScale;
+							Settings.MapScale = WallMapScale;
 							GameContext::Get<ProfileManager>().ApplySettings();
 							GameContext::Get<DepthLook>().EditSettings().GetLight().SetElevationDeg(WallSunDeg);
 							GameContext::Get<DepthLook>().PinTuning();
-							LevelData CurrentLevel = BuiltinLevel(0);
+							LevelData CurrentLevel{ BuiltinLevel(0) };
 							CurrentLevel.Tileset = Tileset;
 							for (std::string& Row : CurrentLevel.Rows)
 							{
@@ -1677,29 +1805,29 @@ namespace tests
 									{ return InTile != 'P' && InTile != 'E' && !(InTile >= '1' && InTile <= '9'); }, '.');
 							}
 							// three 2x2 blocks side by side just above the player, where the camera looks
-							int PlayerX = 0;
-							int PlayerY = 0;
+							int PlayerX{ 0 };
+							int PlayerY{ 0 };
 							for (int Y = 0; Y < static_cast<int>(CurrentLevel.Rows.Size()); ++Y)
 							{
-								const std::size_t Found = CurrentLevel.Rows[Y].find('P');
+								const std::size_t Found{ CurrentLevel.Rows[Y].find('P') };
 								if (Found != std::string::npos)
 								{
 									PlayerX = static_cast<int>(Found);
 									PlayerY = Y;
 								}
 							}
-							const int Blocks = bBricks ? 8 : 3;
+							const int Blocks{ bBricks ? 8 : 3 };
 							for (int Block = 0; Block < Blocks; ++Block)
 							{
-								const int Left = bBricks ? PlayerX - 6 + (Block % 4) * 3 : PlayerX - 4 + Block * 3;
-								const int Bottom = bBricks ? PlayerY - 1 - (Block / 4) * 3 : PlayerY - 1;
+								const int Left{ bBricks ? PlayerX - 6 + (Block % 4) * 3 : PlayerX - 4 + Block * 3 };
+								const int Bottom{ bBricks ? PlayerY - 1 - (Block / 4) * 3 : PlayerY - 1 };
 								for (int Y = Bottom - 2; Y < Bottom; ++Y)
 								{
 									if (Y < 0)
 									{
 										continue;
 									}
-									std::string& Row = CurrentLevel.Rows[Y];
+									std::string& Row{ CurrentLevel.Rows[Y] };
 									for (int X = Left; X < Left + 2; ++X)
 									{
 										if (X >= 0 && X < static_cast<int>(Row.size()) && Row[X] == '.')
@@ -1788,7 +1916,7 @@ namespace tests
 
 		void BuildShots()
 		{
-			const std::string Part = ParseShowcasePart(GetCommandLineA());
+			const std::string Part{ ParseShowcasePart(GetCommandLineA()) };
 			std::tie(GShow.SizeWidth, GShow.SizeHeight) = ParseShowcaseSize(GetCommandLineA());
 			if (!Part.empty())
 			{
@@ -1836,7 +1964,7 @@ namespace tests
 				Director->getScheduler()->update(0.0f);
 				return;
 			}
-			const Shot& CurrentShot = GShow.Shots[GShow.Index];
+			const Shot& CurrentShot{ GShow.Shots[GShow.Index] };
 			if (!GShow.bShown)
 			{
 				CurrentShot.Show();
@@ -1864,8 +1992,8 @@ namespace tests
 
 			// The clip: every drawn frame is captured, and the game is slowed so that each one advances it by
 			// exactly 1/ClipFramesPerSecond (a capture takes longer than a frame of the video).
-			auto Scheduler = cocos2d::Director::getInstance()->getScheduler();
-			const int TotalFrames = static_cast<int>(ClipSeconds * ClipFramesPerSecond);
+			auto Scheduler{ cocos2d::Director::getInstance()->getScheduler() };
+			const int TotalFrames{ static_cast<int>(ClipSeconds * ClipFramesPerSecond) };
 			if (GShow.ClipFrames >= TotalFrames)
 			{
 				Scheduler->setTimeScale(1.0f);
@@ -1879,7 +2007,7 @@ namespace tests
 			}
 			if (GShow.ClipFrames > 0)
 			{
-				const float FrameSeconds = std::max(MinFrameSeconds, SecondsSince(GShow.ClipStart));
+				const float FrameSeconds{ std::max(MinFrameSeconds, SecondsSince(GShow.ClipStart)) };
 				Scheduler->setTimeScale((1.0f / ClipFramesPerSecond) / FrameSeconds);
 			}
 			GShow.ClipStart = Clock::now();
@@ -1910,7 +2038,7 @@ namespace tests
 		{
 			if (std::wstring(__wargv[Index]) == L"--showcase")
 			{
-				const int ByteCount = WideCharToMultiByte(CP_UTF8, 0, __wargv[Index + 1], -1, nullptr, 0, nullptr, nullptr);
+				const int ByteCount{ WideCharToMultiByte(CP_UTF8, 0, __wargv[Index + 1], -1, nullptr, 0, nullptr, nullptr) };
 				std::string Utf8Folder(ByteCount > 0 ? ByteCount - 1 : 0, '\0');
 				WideCharToMultiByte(CP_UTF8, 0, __wargv[Index + 1], -1, &Utf8Folder[0], ByteCount, nullptr, nullptr);
 				InFolder = Utf8Folder;
@@ -1923,28 +2051,28 @@ namespace tests
 
 	std::string ParseShowcaseLanguage(std::string_view InCommandLine)
 	{
-		constexpr std::string_view Key = "--language=";
-		const std::size_t Start = InCommandLine.find(Key);
+		constexpr std::string_view Key{ "--language=" };
+		const std::size_t Start{ InCommandLine.find(Key) };
 		if (Start == std::string_view::npos)
 		{
 			return "uk";
 		}
-		const std::size_t ValueStart = Start + Key.size();
+		const std::size_t ValueStart{ Start + Key.size() };
 		return std::string(InCommandLine.substr(ValueStart, InCommandLine.find(' ', ValueStart) - ValueStart));
 	}
 
 	std::optional<PixelSize> ParseShowcaseWindow(std::string_view InCommandLine)
 	{
-		constexpr std::string_view Key = "--window=";
-		const std::size_t Start = InCommandLine.find(Key);
+		constexpr std::string_view Key{ "--window=" };
+		const std::size_t Start{ InCommandLine.find(Key) };
 		if (Start == std::string_view::npos)
 		{
 			return std::nullopt;
 		}
 		const std::string Value(InCommandLine.substr(Start + Key.size(), InCommandLine.find(' ', Start) - Start - Key.size()));
-		int Width = 0;
-		int Height = 0;
-		char Separator = 0;
+		int Width{ 0 };
+		int Height{ 0 };
+		char Separator{ 0 };
 		std::istringstream Stream(Value);
 		if (!(Stream >> Width >> Separator >> Height) || (Separator != 'x' && Separator != 'X') || Width <= 0 || Height <= 0)
 		{
@@ -1976,14 +2104,14 @@ namespace tests
 		}
 #endif
 		LoadGameData(true);
-		auto& CurrentProfile = GameContext::Get<ProfileManager>().Get();
-		CurrentProfile.CurrentLanguage = ParseShowcaseLanguage(GetCommandLineA());
+		auto& CurrentProfile{ GameContext::Get<ProfileManager>().GetOwner() };
+		GameContext::Get<ProfileManager>().GetSettings().CurrentLanguage = ParseShowcaseLanguage(GetCommandLineA());
 		CurrentProfile.Coins = ShowcaseCoins;
 		CurrentProfile.LevelsCompleted = 2;
 		CurrentProfile.Upgrades[GameContext::Get<UpgradeManager>().GetUpgrades().Front().Id] = 1;
 		if (const std::optional<int> Style = ParseShowcaseArtStyle(GetCommandLineA()))
 		{
-			CurrentProfile.ArtStyle = *Style;
+			GameContext::Get<ProfileManager>().GetSettings().ArtStyle = *Style;
 		}
 		GameContext::Get<ProfileManager>().ApplySettings();
 

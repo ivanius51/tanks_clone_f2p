@@ -15,6 +15,14 @@
 		"field": [5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 1, 1]
 	},
 	"decor": {
+		"bend": { "skew_degrees": 24, "squash": 0.3, "reach_tiles": 0.9, "rate": 12 },
+		"collision_presets": {
+			"boulder": [{ "x": -0.22, "y": -0.14, "size": 0.44 }, { "x": 0.22, "y": -0.14, "size": 0.44 }],
+			"rocks": [{ "x": -0.21, "y": -0.16, "size": 0.42 }, { "x": 0.21, "y": -0.16, "size": 0.42 }, { "x": -0.06, "y": 0.08, "size": 0.3 }],
+			"slab": [{ "x": -0.3, "y": -0.12, "size": 0.32 }, { "x": 0, "y": -0.12, "size": 0.32 }, { "x": 0.3, "y": -0.12, "size": 0.32 }],
+			"log": [{ "x": -0.28, "y": -0.27, "size": 0.3 }, { "x": 0, "y": -0.11, "size": 0.3 }, { "x": 0.28, "y": 0.05, "size": 0.3 }],
+			"pile": [{ "x": -0.2, "y": -0.15, "size": 0.4 }, { "x": 0.2, "y": -0.15, "size": 0.4 }]
+		},
 		"dirt": {
 			"tint": [225, 205, 185],
 			"ground_per_cell": 0.35,
@@ -44,7 +52,7 @@
 				{ "frame": "c_dirt_small12", "group": "ground", "size": 0.14, "weight": 2, "upright": false, "tinted": true },
 				{ "frame": "c_dirt_small19", "group": "ground", "size": 0.14, "weight": 1, "upright": false, "tinted": true },
 				{
-					"frame": "c_dirt_big00",
+					"frame": "c_dirt_big00", "collision": "boulder",
 					"group": "big",
 					"size": 0.67,
 					"weight": 2,
@@ -65,7 +73,7 @@
 					"prep": "dirt/decor_bare"
 				},
 				{
-					"frame": "c_dirt_big02",
+					"frame": "c_dirt_big02", "collision": "rocks",
 					"group": "big",
 					"size": 0.77,
 					"weight": 2,
@@ -86,7 +94,7 @@
 					"prep": "dirt/decor_bare"
 				},
 				{
-					"frame": "c_dirt_big03",
+					"frame": "c_dirt_big03", "collision": "slab",
 					"group": "big",
 					"size": 0.8,
 					"weight": 1,
@@ -107,7 +115,7 @@
 					"prep": "dirt/decor_bare"
 				},
 				{
-					"frame": "c_dirt_big09",
+					"frame": "c_dirt_big09", "collision": "log",
 					"group": "big",
 					"size": 0.87,
 					"weight": 1,
@@ -167,7 +175,7 @@
 					"bed": 0.4
 				},
 				{
-					"frame": "c_dirt_big11",
+					"frame": "c_dirt_big11", "collision": "pile",
 					"group": "big",
 					"size": 0.6,
 					"weight": 1,
@@ -191,7 +199,7 @@
 				{ "frame": "c_city_small15", "group": "ground", "size": 0.14, "weight": 1, "upright": false, "tinted": true },
 				{ "frame": "c_city_small16", "group": "ground", "size": 0.14, "weight": 1, "upright": false, "tinted": true },
 				{
-					"frame": "c_city_big06",
+					"frame": "c_city_big06", "collision": "pile",
 					"group": "big",
 					"size": 1.1,
 					"weight": 1,
@@ -212,7 +220,7 @@
 					"prep": "dirt/decor_bare"
 				},
 				{
-					"frame": "c_city_big07",
+					"frame": "c_city_big07", "collision": "log",
 					"group": "big",
 					"size": 1.2,
 					"weight": 1,
@@ -255,7 +263,7 @@
 				{ "frame": "dirt/decor_small17", "group": "ground", "size": 0.14, "weight": 1, "upright": false, "tinted": false },
 				{ "frame": "dirt/decor_small18", "group": "ground", "size": 0.1, "weight": 1, "upright": false, "tinted": false },
 				{
-					"frame": "dirt/decor_big01",
+					"frame": "dirt/decor_big01", "collision": "boulder",
 					"group": "big",
 					"size": 0.94,
 					"weight": 2,
@@ -416,7 +424,7 @@
 				{ "frame": "c_dirt_small12", "group": "ground", "size": 0.14, "weight": 2, "upright": false, "tinted": true },
 				{ "frame": "c_dirt_small19", "group": "ground", "size": 0.14, "weight": 1, "upright": false, "tinted": true },
 				{
-					"frame": "c_dirt_big00",
+					"frame": "c_dirt_big00", "collision": "boulder",
 					"group": "big",
 					"size": 0.67,
 					"weight": 2,
@@ -437,7 +445,7 @@
 					"prep": "field/decor_bare"
 				},
 				{
-					"frame": "c_dirt_big02",
+					"frame": "c_dirt_big02", "collision": "rocks",
 					"group": "big",
 					"size": 0.77,
 					"weight": 2,
@@ -458,7 +466,7 @@
 					"prep": "field/decor_bare"
 				},
 				{
-					"frame": "c_dirt_big03",
+					"frame": "c_dirt_big03", "collision": "slab",
 					"group": "big",
 					"size": 0.8,
 					"weight": 1,
@@ -479,7 +487,7 @@
 					"prep": "field/decor_bare"
 				},
 				{
-					"frame": "c_dirt_big09",
+					"frame": "c_dirt_big09", "collision": "log",
 					"group": "big",
 					"size": 0.87,
 					"weight": 1,
@@ -539,7 +547,7 @@
 					"bed": 0.4
 				},
 				{
-					"frame": "c_dirt_big11",
+					"frame": "c_dirt_big11", "collision": "pile",
 					"group": "big",
 					"size": 0.6,
 					"weight": 1,
@@ -563,7 +571,7 @@
 				{ "frame": "c_city_small15", "group": "ground", "size": 0.14, "weight": 1, "upright": false, "tinted": true },
 				{ "frame": "c_city_small16", "group": "ground", "size": 0.14, "weight": 1, "upright": false, "tinted": true },
 				{
-					"frame": "c_city_big06",
+					"frame": "c_city_big06", "collision": "pile",
 					"group": "big",
 					"size": 1.1,
 					"weight": 1,
@@ -584,7 +592,7 @@
 					"prep": "field/decor_bare"
 				},
 				{
-					"frame": "c_city_big07",
+					"frame": "c_city_big07", "collision": "log",
 					"group": "big",
 					"size": 1.2,
 					"weight": 1,
@@ -753,7 +761,7 @@
 				{ "frame": "field/decor_small17", "group": "ground", "size": 0.1, "weight": 1, "upright": false, "tinted": false },
 				{ "frame": "field/decor_small18", "group": "ground", "size": 0.13, "weight": 1, "upright": true, "tinted": false },
 				{
-					"frame": "field/decor_big00",
+					"frame": "field/decor_big00", "collision": "boulder",
 					"group": "big",
 					"size": 0.94,
 					"weight": 2,
@@ -774,7 +782,7 @@
 					"prep": "field/decor_bare"
 				},
 				{
-					"frame": "field/decor_big01",
+					"frame": "field/decor_big01", "collision": "boulder",
 					"group": "big",
 					"size": 0.94,
 					"weight": 2,
@@ -795,7 +803,7 @@
 					"prep": "field/decor_bare"
 				},
 				{
-					"frame": "field/decor_big02",
+					"frame": "field/decor_big02", "collision": "rocks",
 					"group": "big",
 					"size": 0.94,
 					"weight": 2,
@@ -816,7 +824,7 @@
 					"prep": "field/decor_bare"
 				},
 				{
-					"frame": "field/decor_big03",
+					"frame": "field/decor_big03", "collision": "slab",
 					"group": "big",
 					"size": 0.94,
 					"weight": 2,
@@ -942,7 +950,7 @@
 					"prep": "field/decor_bare"
 				},
 				{
-					"frame": "field/decor_big09",
+					"frame": "field/decor_big09", "collision": "log",
 					"group": "big",
 					"size": 0.94,
 					"weight": 2,
@@ -1002,7 +1010,7 @@
 					"bed": 0.4
 				},
 				{
-					"frame": "field/decor_big11",
+					"frame": "field/decor_big11", "collision": "pile",
 					"group": "big",
 					"size": 0.94,
 					"weight": 2,
@@ -1058,7 +1066,7 @@
 				{ "frame": "c_dirt_small12", "group": "ground", "size": 0.14, "weight": 2, "upright": false, "tinted": true },
 				{ "frame": "c_dirt_small19", "group": "ground", "size": 0.14, "weight": 1, "upright": false, "tinted": true },
 				{
-					"frame": "c_dirt_big00",
+					"frame": "c_dirt_big00", "collision": "boulder",
 					"group": "big",
 					"size": 0.67,
 					"weight": 2,
@@ -1079,7 +1087,7 @@
 					"prep": "desert/decor_bare"
 				},
 				{
-					"frame": "c_dirt_big02",
+					"frame": "c_dirt_big02", "collision": "rocks",
 					"group": "big",
 					"size": 0.77,
 					"weight": 2,
@@ -1100,7 +1108,7 @@
 					"prep": "desert/decor_bare"
 				},
 				{
-					"frame": "c_dirt_big03",
+					"frame": "c_dirt_big03", "collision": "slab",
 					"group": "big",
 					"size": 0.8,
 					"weight": 1,
@@ -1121,7 +1129,7 @@
 					"prep": "desert/decor_bare"
 				},
 				{
-					"frame": "c_dirt_big09",
+					"frame": "c_dirt_big09", "collision": "log",
 					"group": "big",
 					"size": 0.87,
 					"weight": 1,
@@ -1181,7 +1189,7 @@
 					"bed": 0.4
 				},
 				{
-					"frame": "c_dirt_big11",
+					"frame": "c_dirt_big11", "collision": "pile",
 					"group": "big",
 					"size": 0.6,
 					"weight": 1,
@@ -1205,7 +1213,7 @@
 				{ "frame": "c_city_small15", "group": "ground", "size": 0.14, "weight": 1, "upright": false, "tinted": true },
 				{ "frame": "c_city_small16", "group": "ground", "size": 0.14, "weight": 1, "upright": false, "tinted": true },
 				{
-					"frame": "c_city_big06",
+					"frame": "c_city_big06", "collision": "pile",
 					"group": "big",
 					"size": 1.1,
 					"weight": 1,
@@ -1226,7 +1234,7 @@
 					"prep": "desert/decor_bare"
 				},
 				{
-					"frame": "c_city_big07",
+					"frame": "c_city_big07", "collision": "log",
 					"group": "big",
 					"size": 1.2,
 					"weight": 1,
@@ -1274,7 +1282,7 @@
 				{ "frame": "desert/decor_small18", "group": "ground", "size": 0.2, "weight": 1, "upright": false, "tinted": false },
 				{ "frame": "desert/decor_small19", "group": "ground", "size": 0.12, "weight": 5, "upright": false, "tinted": false },
 				{
-					"frame": "desert/decor_big00",
+					"frame": "desert/decor_big00", "collision": "boulder",
 					"group": "big",
 					"size": 0.94,
 					"weight": 2,
@@ -1295,7 +1303,7 @@
 					"prep": "desert/decor_bare"
 				},
 				{
-					"frame": "desert/decor_big01",
+					"frame": "desert/decor_big01", "collision": "rocks",
 					"group": "big",
 					"size": 0.94,
 					"weight": 2,
@@ -1316,7 +1324,7 @@
 					"prep": "desert/decor_bare"
 				},
 				{
-					"frame": "desert/decor_big02",
+					"frame": "desert/decor_big02", "collision": "rocks",
 					"group": "big",
 					"size": 0.94,
 					"weight": 2,
@@ -1337,7 +1345,7 @@
 					"prep": "desert/decor_bare"
 				},
 				{
-					"frame": "desert/decor_big03",
+					"frame": "desert/decor_big03", "collision": "slab",
 					"group": "big",
 					"size": 0.94,
 					"weight": 2,
@@ -1471,7 +1479,7 @@
 					"prep": "desert/decor_bare"
 				},
 				{
-					"frame": "desert/decor_big09",
+					"frame": "desert/decor_big09", "collision": "log",
 					"group": "big",
 					"size": 0.94,
 					"weight": 2,
@@ -1531,7 +1539,7 @@
 					"bed": 0.4
 				},
 				{
-					"frame": "desert/decor_big11",
+					"frame": "desert/decor_big11", "collision": "pile",
 					"group": "big",
 					"size": 0.94,
 					"weight": 2,
@@ -1587,7 +1595,7 @@
 				{ "frame": "c_dirt_small12", "group": "ground", "size": 0.14, "weight": 2, "upright": false, "tinted": true },
 				{ "frame": "c_dirt_small19", "group": "ground", "size": 0.14, "weight": 1, "upright": false, "tinted": true },
 				{
-					"frame": "c_dirt_big00",
+					"frame": "c_dirt_big00", "collision": "boulder",
 					"group": "big",
 					"size": 0.67,
 					"weight": 2,
@@ -1608,7 +1616,7 @@
 					"prep": "snow/decor_bare"
 				},
 				{
-					"frame": "c_dirt_big02",
+					"frame": "c_dirt_big02", "collision": "rocks",
 					"group": "big",
 					"size": 0.77,
 					"weight": 2,
@@ -1629,7 +1637,7 @@
 					"prep": "snow/decor_bare"
 				},
 				{
-					"frame": "c_dirt_big03",
+					"frame": "c_dirt_big03", "collision": "slab",
 					"group": "big",
 					"size": 0.8,
 					"weight": 1,
@@ -1650,7 +1658,7 @@
 					"prep": "snow/decor_bare"
 				},
 				{
-					"frame": "c_dirt_big09",
+					"frame": "c_dirt_big09", "collision": "log",
 					"group": "big",
 					"size": 0.87,
 					"weight": 1,
@@ -1710,7 +1718,7 @@
 					"bed": 0.4
 				},
 				{
-					"frame": "c_dirt_big11",
+					"frame": "c_dirt_big11", "collision": "pile",
 					"group": "big",
 					"size": 0.6,
 					"weight": 1,
@@ -1734,7 +1742,7 @@
 				{ "frame": "c_city_small15", "group": "ground", "size": 0.14, "weight": 1, "upright": false, "tinted": true },
 				{ "frame": "c_city_small16", "group": "ground", "size": 0.14, "weight": 1, "upright": false, "tinted": true },
 				{
-					"frame": "c_city_big06",
+					"frame": "c_city_big06", "collision": "pile",
 					"group": "big",
 					"size": 1.1,
 					"weight": 1,
@@ -1755,7 +1763,7 @@
 					"prep": "snow/decor_bare"
 				},
 				{
-					"frame": "c_city_big07",
+					"frame": "c_city_big07", "collision": "log",
 					"group": "big",
 					"size": 1.2,
 					"weight": 1,
@@ -1800,7 +1808,7 @@
 				{ "frame": "snow/decor_small16", "group": "ground", "size": 0.2, "weight": 1, "upright": false, "tinted": false },
 				{ "frame": "snow/decor_small19", "group": "ground", "size": 0.15, "weight": 1, "upright": false, "tinted": false },
 				{
-					"frame": "snow/decor_big00",
+					"frame": "snow/decor_big00", "collision": "boulder",
 					"group": "big",
 					"size": 0.94,
 					"weight": 2,
@@ -1822,7 +1830,7 @@
 					"contact_scale": 1.3
 				},
 				{
-					"frame": "snow/decor_big01",
+					"frame": "snow/decor_big01", "collision": "boulder",
 					"group": "big",
 					"size": 0.94,
 					"weight": 2,
@@ -1843,7 +1851,7 @@
 					"prep": "snow/decor_bare"
 				},
 				{
-					"frame": "snow/decor_big02",
+					"frame": "snow/decor_big02", "collision": "rocks",
 					"group": "big",
 					"size": 0.94,
 					"weight": 2,
@@ -1864,7 +1872,7 @@
 					"prep": "snow/decor_bare"
 				},
 				{
-					"frame": "snow/decor_big03",
+					"frame": "snow/decor_big03", "collision": "slab",
 					"group": "big",
 					"size": 0.94,
 					"weight": 2,
@@ -1970,7 +1978,7 @@
 					"contact_scale": 1.3
 				},
 				{
-					"frame": "snow/decor_big08",
+					"frame": "snow/decor_big08", "collision": "boulder",
 					"group": "big",
 					"size": 0.94,
 					"weight": 2,
@@ -1991,7 +1999,7 @@
 					"prep": "snow/decor_bare"
 				},
 				{
-					"frame": "snow/decor_big09",
+					"frame": "snow/decor_big09", "collision": "log",
 					"group": "big",
 					"size": 0.94,
 					"weight": 2,
@@ -2051,7 +2059,7 @@
 					"bed": 0.4
 				},
 				{
-					"frame": "snow/decor_big11",
+					"frame": "snow/decor_big11", "collision": "pile",
 					"group": "big",
 					"size": 0.94,
 					"weight": 2,
@@ -2107,7 +2115,7 @@
 				{ "frame": "c_dirt_small12", "group": "ground", "size": 0.14, "weight": 2, "upright": false, "tinted": true },
 				{ "frame": "c_dirt_small19", "group": "ground", "size": 0.14, "weight": 1, "upright": false, "tinted": true },
 				{
-					"frame": "c_dirt_big00",
+					"frame": "c_dirt_big00", "collision": "boulder",
 					"group": "big",
 					"size": 0.67,
 					"weight": 2,
@@ -2128,7 +2136,7 @@
 					"prep": "city/decor_bare"
 				},
 				{
-					"frame": "c_dirt_big02",
+					"frame": "c_dirt_big02", "collision": "rocks",
 					"group": "big",
 					"size": 0.77,
 					"weight": 2,
@@ -2149,7 +2157,7 @@
 					"prep": "city/decor_bare"
 				},
 				{
-					"frame": "c_dirt_big03",
+					"frame": "c_dirt_big03", "collision": "slab",
 					"group": "big",
 					"size": 0.8,
 					"weight": 1,
@@ -2170,7 +2178,7 @@
 					"prep": "city/decor_bare"
 				},
 				{
-					"frame": "c_dirt_big09",
+					"frame": "c_dirt_big09", "collision": "log",
 					"group": "big",
 					"size": 0.87,
 					"weight": 1,
@@ -2230,7 +2238,7 @@
 					"bed": 0.4
 				},
 				{
-					"frame": "c_dirt_big11",
+					"frame": "c_dirt_big11", "collision": "pile",
 					"group": "big",
 					"size": 0.6,
 					"weight": 1,
@@ -2267,7 +2275,7 @@
 				{ "frame": "c_city_small17", "group": "ground", "size": 0.09, "weight": 3, "upright": false, "tinted": true },
 				{ "frame": "c_city_small18", "group": "ground", "size": 0.13, "weight": 3, "upright": false, "tinted": true },
 				{
-					"frame": "c_city_big00",
+					"frame": "c_city_big00", "collision": "slab",
 					"group": "big",
 					"size": 1.0,
 					"weight": 2,
@@ -2288,7 +2296,7 @@
 					"prep": "city/decor_bare"
 				},
 				{
-					"frame": "c_city_big01",
+					"frame": "c_city_big01", "collision": "rocks",
 					"group": "big",
 					"size": 1.2,
 					"weight": 2,
@@ -2309,7 +2317,7 @@
 					"prep": "city/decor_bare"
 				},
 				{
-					"frame": "c_city_big02",
+					"frame": "c_city_big02", "collision": "slab",
 					"group": "big",
 					"size": 1.1,
 					"weight": 2,
@@ -2330,7 +2338,7 @@
 					"prep": "city/decor_bare"
 				},
 				{
-					"frame": "c_city_big03",
+					"frame": "c_city_big03", "collision": "boulder",
 					"group": "big",
 					"size": 1.2,
 					"weight": 2,
@@ -2351,7 +2359,7 @@
 					"prep": "city/decor_bare"
 				},
 				{
-					"frame": "c_city_big06",
+					"frame": "c_city_big06", "collision": "pile",
 					"group": "big",
 					"size": 1.1,
 					"weight": 2,
@@ -2372,7 +2380,7 @@
 					"prep": "city/decor_bare"
 				},
 				{
-					"frame": "c_city_big07",
+					"frame": "c_city_big07", "collision": "log",
 					"group": "big",
 					"size": 1.2,
 					"weight": 2,
@@ -2393,7 +2401,7 @@
 					"prep": "city/decor_bare"
 				},
 				{
-					"frame": "c_city_big09",
+					"frame": "c_city_big09", "collision": "pile",
 					"group": "big",
 					"size": 0.9,
 					"weight": 2,
@@ -2435,7 +2443,7 @@
 					"prep": "city/decor_bare"
 				},
 				{
-					"frame": "c_city_big11",
+					"frame": "c_city_big11", "collision": "log",
 					"group": "big",
 					"size": 1.1,
 					"weight": 2,
@@ -2517,7 +2525,7 @@
 					"prep": "city/decor_bare"
 				},
 				{
-					"frame": "city/decor_big08",
+					"frame": "city/decor_big08", "collision": "pile",
 					"group": "big",
 					"size": 0.94,
 					"weight": 2,

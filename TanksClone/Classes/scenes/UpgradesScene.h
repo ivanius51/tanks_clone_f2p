@@ -4,15 +4,20 @@
 
 #include "cocos2d.h"
 
-#include "model/base/MathTypes.h"
 #include "model/progression/UpgradeTree.h"
 #include "scenes/TypedScene.h"
 #include "viewmodel/MenuLayout.h"
 #include "templates/TContainers.h"
 
+namespace game::model
+{
+struct Vec2f;
+}
+
 namespace game
 {
 struct UpgradeDef;
+struct PlayerProfile;
 }
 
 namespace game::view::cocos
@@ -28,6 +33,7 @@ class LayoutWidget;
  * The shop as a blueprint of the player's tank, seen from the top and from the side. Vehicle upgrades are round nodes
  * linked to the part they improve; the weapons are a row of tabs above the turret, and the picked weapon's upgrades
  * show in a box. Arrows or a tap move the focus, the side panel tells what the focused upgrade does and buys it.
+ * With several local profiles the panel also picks whose tank is being improved; that profile pays.
  */
 class UpgradesScene : public TypedScene<SceneKind::Upgrades>
 {
@@ -46,11 +52,13 @@ public:
 
 	CREATE_FUNC(UpgradesScene);
 
+	void onExit() override;
+
 private:
 	struct NodeView
 	{
-		LayoutWidget* Root = nullptr;
-		cocos2d::DrawNode* Frame = nullptr;
+		LayoutWidget* Root{ nullptr };
+		cocos2d::DrawNode* Frame{ nullptr };
 	};
 
 	void BuildBlueprint();
@@ -73,6 +81,9 @@ private:
 	void SetFocus(int InIndex);
 	void Move(const model::Vec2f& InDirection);
 	void Confirm();
+	PlayerProfile& Buyer() const;
+	/** The next (or with -1 the previous) local profile. */
+	void CycleProfile(int InStep);
 	bool IsShown(int InIndex) const;
 	bool IsTab(int InIndex) const;
 	bool IsWeaponBranch(const std::string& InBranch) const;
@@ -83,8 +94,8 @@ private:
 	/** What a drag moves: a branch's origin, or its node on step Step (0 is the anchor). */
 	struct Handle
 	{
-		int Branch = -1;
-		int Step = -1;
+		int Branch{ -1 };
+		int Step{ -1 };
 	};
 
 	void OpenLayoutEditor();
@@ -108,33 +119,35 @@ private:
 	std::string SelectedWeapon;
 	TArray<viewmodel::UpgradeWeaponTab> WeaponTabs;
 	TArray<cocos2d::Vec2> TabHomes;
-	bool bWeaponsOpen = false;
-	cocos2d::DrawNode* Links = nullptr;
-	cocos2d::DrawNode* TabLinks = nullptr;
-	float WeaponsMoveLeft = 0.0f;
-	cocos2d::DrawNode* FocusRing = nullptr;
-	LayoutWidget* BoxTitle = nullptr;
-	LayoutWidget* Texts = nullptr;
-	widgets::Button* Buy = nullptr;
-	int Focused = 0;
+	bool bWeaponsOpen{ false };
+	cocos2d::DrawNode* Links{ nullptr };
+	cocos2d::DrawNode* TabLinks{ nullptr };
+	float WeaponsMoveLeft{ 0.0f };
+	cocos2d::DrawNode* FocusRing{ nullptr };
+	LayoutWidget* BoxTitle{ nullptr };
+	LayoutWidget* Texts{ nullptr };
+	widgets::Button* Buy{ nullptr };
+	widgets::Button* ProfilePick{ nullptr };
+	std::size_t BuyerIndex{ 0 };
+	int Focused{ 0 };
 	TArray<model::UpgradeTreeNode> Placed;
 	TArray<model::UpgradeBranch> Branches;
 	/** The branches as the file has them, to write only what moved. */
 	TArray<model::UpgradeBranch> SavedBranches;
-	bool bEditingLayout = false;
+	bool bEditingLayout{ false };
 	/** Back was pressed with unsaved moves: the next one leaves. */
-	bool bDiscardAsked = false;
-	LayoutWidget* PanelButtons = nullptr;
+	bool bDiscardAsked{ false };
+	LayoutWidget* PanelButtons{ nullptr };
 	Handle Dragged;
-	int Pressed = -1;
+	int Pressed{ -1 };
 	cocos2d::Vec2 PressPoint;
-	bool bDragging = false;
-	cocos2d::Node* IconPicker = nullptr;
+	bool bDragging{ false };
+	cocos2d::Node* IconPicker{ nullptr };
 	TArray<std::pair<std::string, cocos2d::Vec2>> PickerIcons;
 	/** Node index and its new icon, not saved yet. */
 	TArray<std::pair<int, std::string>> NewIcons;
-	cocos2d::DrawNode* Handles = nullptr;
-	widgets::Button* Save = nullptr;
-	cocos2d::Label* EditMessage = nullptr;
+	cocos2d::DrawNode* Handles{ nullptr };
+	widgets::Button* Save{ nullptr };
+	cocos2d::Label* EditMessage{ nullptr };
 };
 } // namespace game::view::cocos

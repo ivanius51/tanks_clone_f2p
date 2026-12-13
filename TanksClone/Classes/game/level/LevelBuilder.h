@@ -1,13 +1,21 @@
 #pragma once
 
-#include "game/level/BattleDirector.h"
 #include "game/level/LevelLoader.h"
 #include "game/objects/GameObjectFwd.h"
-#include "model/base/MathTypes.h"
-#include "model/base/ResourceId.h"
+#include "model/base/MathTypesFwd.h"
 #include "ports/IViewFactory.h"
 #include "templates/TContainers.h"
 #include "templates/TFunction.h"
+
+namespace game
+{
+class BattleDirector;
+}
+
+namespace game::model
+{
+class ResourceId;
+}
 
 namespace game
 {
@@ -43,13 +51,16 @@ public:
 	const TMap<char, TArray<model::Vec2f>>& GetEnemySpawns() const { return EnemySpawns; }
 
 private:
+	/** Unbreakable blocks under the big decor objects (rocks, bushes), so tanks and bullets cannot pass through their feet. */
+	void PlaceDecorBlockers();
 	GameObjectState* SpawnWall(const model::ResourceId& InConfig, const model::Vec2f& InPosition);
 
 	const LevelData& Level;
 	std::string Tileset;
 	ports::FViewLayer World;
 	BattleDirector& Director;
-	int BuildIndex = 0;
+	int BuildIndex{ 0 };
+	bool bDecorBlocked{ false };
 	model::Vec2f PlayerSpawn;
 	TMap<char, TArray<model::Vec2f>> EnemySpawns;
 };

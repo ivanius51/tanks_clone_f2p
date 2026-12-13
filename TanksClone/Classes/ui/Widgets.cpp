@@ -6,6 +6,7 @@
 
 #include "core/GameConstants.h"
 #include "core/GameContext.h"
+#include "ui/WidgetFactory.h"
 #include "core/ResourceIds.h"
 #include "services/AudioManager.h"
 #include "platform/DisplaySettings.h"
@@ -30,13 +31,13 @@ namespace widgets
 
 	namespace
 	{
-		constexpr float SliderFillAlpha = 0.35f;
-		constexpr float ButtonPressedShade = 0.6f;
-		constexpr float SubtitleFontShare = 0.6f;
-		constexpr float SubtitleMinFont = 13.0f;
-		constexpr GLubyte LabelShadowAlpha = 170;
-		constexpr float LabelShadowOffset = 2.0f;
-		constexpr float GridStep = TileSize;
+		constexpr float SliderFillAlpha{ 0.35f };
+		constexpr float ButtonPressedShade{ 0.6f };
+		constexpr float SubtitleFontShare{ 0.6f };
+		constexpr float SubtitleMinFont{ 13.0f };
+		constexpr GLubyte LabelShadowAlpha{ 170 };
+		constexpr float LabelShadowOffset{ 2.0f };
+		constexpr float GridStep{ TileSize };
 
 		const viewmodel::WidgetStyle& Style()
 		{
@@ -45,7 +46,7 @@ namespace widgets
 
 		model::ResourceId FontId(const bool bInDecorative)
 		{
-			const FPersistentString Override = GameContext::Get<StringsManager>().GetFontId(bInDecorative);
+			const FPersistentString Override{ GameContext::Get<StringsManager>().GetFontId(bInDecorative) };
 			if (Override.IsEmpty())
 			{
 				return bInDecorative ? ids::fonts::Decorative : ids::fonts::Plain;
@@ -135,7 +136,7 @@ namespace widgets
 
 	float GetUiScale()
 	{
-		return Style().TextScales.Get(GameContext::Get<ProfileManager>().Get().CurrentTextSize);
+		return Style().TextScales.Get(GameContext::Get<ProfileManager>().GetSettings().CurrentTextSize);
 	}
 
 	cocos2d::Size ScaleUi(const cocos2d::Size& InSize)
@@ -145,11 +146,11 @@ namespace widgets
 
 	cocos2d::Label* CreateLabel(const std::string& InText, const float InFontSize, const cocos2d::Color3B& InColor, const bool bInDecorative)
 	{
-		const float FontSize = InFontSize * GetUiScale();
-		ResourceManager& Resources = GameContext::Get<ResourceManager>();
-		const std::string_view FontName = FontId(bInDecorative).GetName();
-		const std::string Path = FontPath(bInDecorative);
-		cocos2d::Label* CurrentLabel = Path.empty() ? nullptr : cocos2d::Label::createWithTTF(InText, Path, bInDecorative ? FontSize * Style().DecorativeFontScale : FontSize);
+		const float FontSize{ InFontSize * GetUiScale() };
+		ResourceManager& Resources{ GameContext::Get<ResourceManager>() };
+		const std::string_view FontName{ FontId(bInDecorative).GetName() };
+		const std::string Path{ FontPath(bInDecorative) };
+		cocos2d::Label* CurrentLabel{ Path.empty() ? nullptr : cocos2d::Label::createWithTTF(InText, Path, bInDecorative ? FontSize * Style().DecorativeFontScale : FontSize) };
 		if (!CurrentLabel)
 		{
 			Resources.ReportMissing(ResourceManager::FontKind, FontName, Path.empty() ? "no path" : Path);
@@ -172,14 +173,14 @@ namespace widgets
 
 	cocos2d::Node* CreateScreenBackground()
 	{
-		auto CurrentRoot = cocos2d::LayerColor::create(ToCocos(Style().Colors.ScreenBackground), DesignWidth, DesignHeight);
-		auto CurrentGrid = cocos2d::DrawNode::create();
+		auto CurrentRoot{ cocos2d::LayerColor::create(ToCocos(Style().Colors.ScreenBackground), DesignWidth, DesignHeight) };
+		auto CurrentGrid{ cocos2d::DrawNode::create() };
 		CurrentRoot->addChild(CurrentGrid);
 		CoverScreen(CurrentRoot);
 		OnScreenLayoutChanged(CurrentGrid, [CurrentGrid](const model::ScreenLayout& InLayout)
 			{
 		// The lines stay on the design grid, however far the visible area reaches past it.
-		const model::RectF Visible = InLayout.GetVisibleRect();
+		const model::RectF Visible{ InLayout.GetVisibleRect() };
 		const cocos2d::Vec2 FirstLine(std::fmod(-Visible.Origin.X, GridStep), std::fmod(-Visible.Origin.Y, GridStep));
 		const cocos2d::Color4F Line(ToCocos(Style().Colors.GridLine));
 		CurrentGrid->clear();
@@ -202,7 +203,7 @@ namespace widgets
 
 	void AddBackKeyHandler(cocos2d::Node* const InOwner, const TFunction<void(), UiCallbackInlineSize>& InOnBack, const bool bInOwnerIsOverlay)
 	{
-		const auto OnBack = MakeSharedValue<const TFunction<void(), UiCallbackInlineSize>>(InOnBack);
+		const auto OnBack{ MakeSharedValue<const TFunction<void(), UiCallbackInlineSize>>(InOnBack) };
 		AddActionHandler(InOwner, [OnBack, bInOwnerIsOverlay](const model::InputAction InAction)
 			{
 		if (InAction == model::InputAction::UiBack && (bInOwnerIsOverlay || !Overlay::IsShown()))
@@ -215,7 +216,7 @@ namespace widgets
 
 	Button* Button::create(const std::string& InText, const cocos2d::Size& InSize, const TFunction<void(), UiCallbackInlineSize>& InCallback)
 	{
-		Button* NewButton = new (std::nothrow) Button();
+		Button* NewButton{ new (std::nothrow) Button() };
 		if (NewButton && NewButton->init(InText, InSize, InCallback))
 		{
 			NewButton->autorelease();
@@ -263,7 +264,7 @@ namespace widgets
 		Content->SetFixedSize(InSize);
 		Content->SetText("text", InText);
 
-		auto CurrentListener = cocos2d::EventListenerTouchOneByOne::create();
+		auto CurrentListener{ cocos2d::EventListenerTouchOneByOne::create() };
 		CurrentListener->setSwallowTouches(true);
 		CurrentListener->onTouchBegan = [this](cocos2d::Touch* const InTouch, cocos2d::Event*)
 		{
@@ -286,9 +287,9 @@ namespace widgets
 		};
 		CurrentListener->onTouchEnded = [this](cocos2d::Touch* const InTouch, cocos2d::Event*)
 		{
-			const bool bClick = bPressed && IsTouchInside(InTouch);
-			const int Zone = bClick ? ZoneAt(InTouch->getLocation()) : 0;
-			const int Started = PressedZone;
+			const bool bClick{ bPressed && IsTouchInside(InTouch) };
+			const int Zone{ bClick ? ZoneAt(InTouch->getLocation()) : 0 };
+			const int Started{ PressedZone };
 			bPressed = false;
 			PressedZone = 0;
 			Redraw();
@@ -313,15 +314,15 @@ namespace widgets
 		};
 		_eventDispatcher->addEventListenerWithSceneGraphPriority(CurrentListener, this);
 
-		auto Mouse = cocos2d::EventListenerMouse::create();
+		auto Mouse{ cocos2d::EventListenerMouse::create() };
 		Mouse->onMouseMove = [this](cocos2d::Event* const InEvent)
 		{
 			if (CurrentControl == Control::None)
 			{
 				return;
 			}
-			const auto Move = static_cast<cocos2d::EventMouse*>(InEvent);
-			const int NewHover = bEnabled && IsShown() ? ZoneAt(cocos2d::Vec2(Move->getCursorX(), Move->getCursorY())) : 0;
+			const auto Move{ static_cast<cocos2d::EventMouse*>(InEvent) };
+			const int NewHover{ bEnabled && IsShown() ? ZoneAt(cocos2d::Vec2(Move->getCursorX(), Move->getCursorY())) : 0 };
 			if (NewHover != HoverZone)
 			{
 				HoverZone = NewHover;
@@ -361,8 +362,8 @@ namespace widgets
 
 	void Button::UpdateContentSize()
 	{
-		const cocos2d::Size Full = getContentSize();
-		const float Reserved = CurrentControl == Control::None ? 0.0f : 2.0f * Full.height;
+		const cocos2d::Size Full{ getContentSize() };
+		const float Reserved{ CurrentControl == Control::None ? 0.0f : 2.0f * Full.height };
 		Content->SetFixedSize(cocos2d::Size(std::max(Full.width - Reserved, Full.height), Full.height));
 		LayoutRow();
 	}
@@ -373,8 +374,8 @@ namespace widgets
 		{
 			return false;
 		}
-		const cocos2d::Vec2 Local = convertToNodeSpace(InWorld);
-		const cocos2d::Size Size = getContentSize();
+		const cocos2d::Vec2 Local{ convertToNodeSpace(InWorld) };
+		const cocos2d::Size Size{ getContentSize() };
 		return cocos2d::Rect(-Size.width / 2, -Size.height / 2, Size.width, Size.height).containsPoint(Local);
 	}
 
@@ -384,8 +385,8 @@ namespace widgets
 		{
 			return 0;
 		}
-		const cocos2d::Vec2 Local = convertToNodeSpace(InWorld);
-		const cocos2d::Size Size = getContentSize();
+		const cocos2d::Vec2 Local{ convertToNodeSpace(InWorld) };
+		const cocos2d::Size Size{ getContentSize() };
 		if (Local.y < -Size.height / 2 || Local.y > Size.height / 2)
 		{
 			return 0;
@@ -402,7 +403,7 @@ namespace widgets
 		Content->SetText("text", InText);
 		if (RowName)
 		{
-			const size_t Split = InText.find(": ");
+			const size_t Split{ InText.find(": ") };
 			RowName->setString(Split == std::string::npos ? InText : InText.substr(0, Split));
 			RowValue->setString(Split == std::string::npos ? std::string() : InText.substr(Split + 2));
 			LayoutRow();
@@ -440,11 +441,11 @@ namespace widgets
 		{
 			return;
 		}
-		const cocos2d::Size Size = getContentSize();
-		const bool bHasZones = CurrentControl == Control::Choice || CurrentControl == Control::Stepper;
-		const float Pad = Size.height * 0.3f;
-		const float Left = -Size.width / 2 + Pad + (bHasZones || CurrentControl == Control::Toggle ? Size.height : 0.0f);
-		const float Right = Size.width / 2 - Pad - (bHasZones ? Size.height : 0.0f);
+		const cocos2d::Size Size{ getContentSize() };
+		const bool bHasZones{ CurrentControl == Control::Choice || CurrentControl == Control::Stepper };
+		const float Pad{ Size.height * 0.3f };
+		const float Left{ -Size.width / 2 + Pad + (bHasZones || CurrentControl == Control::Toggle ? Size.height : 0.0f) };
+		const float Right{ Size.width / 2 - Pad - (bHasZones ? Size.height : 0.0f) };
 		RowName->setPosition(Left, 0.0f);
 		RowValue->setPosition(Right, 0.0f);
 	}
@@ -490,14 +491,14 @@ namespace widgets
 		{
 			GameContext::Get<AudioManager>().Play(ids::sounds::UiClick);
 			// The callback may replace the scene and delete this button.
-			auto CurrentCallback = Callback;
+			auto CurrentCallback{ Callback };
 			CurrentCallback();
 		}
 	}
 
 	viewmodel::ButtonStyle Button::GetEffectiveStyle() const
 	{
-		viewmodel::ButtonStyle Result = Style().FindButtonStyle(StyleId);
+		viewmodel::ButtonStyle Result{ Style().FindButtonStyle(StyleId) };
 		if (MainColor)
 		{
 			Result.Fill = model::FlatGradient(*MainColor);
@@ -518,6 +519,12 @@ namespace widgets
 		Redraw();
 	}
 
+	void Button::ClearMainColor()
+	{
+		MainColor.reset();
+		Redraw();
+	}
+
 	void Button::SetSubtitle(const std::string& InText)
 	{
 		Subtitle = InText;
@@ -527,7 +534,7 @@ namespace widgets
 
 	void Button::SetFontSize(const float InFontSize)
 	{
-		viewmodel::WidgetDef Def = Content->GetDef();
+		viewmodel::WidgetDef Def{ Content->GetDef() };
 		for (viewmodel::WidgetChildDef& Current : Def.Children)
 		{
 			if (Current.Id == "text")
@@ -539,7 +546,7 @@ namespace widgets
 				Current.FontSize = std::max(InFontSize * SubtitleFontShare, SubtitleMinFont);
 			}
 		}
-		const std::string Caption = Content->GetText("text");
+		const std::string Caption{ Content->GetText("text") };
 		Content->removeFromParent();
 		Content = LayoutWidget::Create(Def);
 		addChild(Content, 1);
@@ -551,19 +558,19 @@ namespace widgets
 
 	void Button::Redraw()
 	{
-		const cocos2d::Size CurrentSize = getContentSize();
-		const viewmodel::ButtonStyle Look = GetEffectiveStyle();
-		const model::Gradient& Fill = !bEnabled ? Look.Disabled : (bPressed ? Look.Pressed : Look.Fill);
-		const model::Color Edge = bSelected && bEnabled ? Style().Colors.Selection : Look.Border;
-		const cocos2d::Size Half = CurrentSize / 2;
-		const float Border = Style().BorderWidth;
+		const cocos2d::Size CurrentSize{ getContentSize() };
+		const viewmodel::ButtonStyle Look{ GetEffectiveStyle() };
+		const model::Gradient& Fill{ !bEnabled ? Look.Disabled : (bPressed ? Look.Pressed : Look.Fill) };
+		const model::Color Edge{ bSelected && bEnabled ? Style().Colors.Selection : Look.Border };
+		const cocos2d::Size Half{ CurrentSize / 2 };
+		const float Border{ Style().BorderWidth };
 
 		Background->clear();
 		FillGradientRect(Background, Half, Look.Radius, model::FlatGradient(Edge));
 		FillGradientRect(Background, Half - cocos2d::Size(Border, Border), std::max(Look.Radius - Border, 0.0f), Fill);
 		if (bActive)
 		{
-			const float Thickness = Border * 2;
+			const float Thickness{ Border * 2 };
 			Background->drawSolidRect(cocos2d::Vec2(Border - Half.width, Border - Half.height), cocos2d::Vec2(Half.width - Border, Border + Thickness - Half.height), cocos2d::Color4F(ToCocos(Style().Colors.Selection)));
 		}
 		Content->SetTextColor("text", bEnabled ? (bSelected || bActive ? colors::Accent() : ToCocos3B(Look.Text)) : colors::TextDim());
@@ -581,27 +588,27 @@ namespace widgets
 		{
 			return;
 		}
-		const cocos2d::Size Size = getContentSize();
+		const cocos2d::Size Size{ getContentSize() };
 		if (CurrentControl == Control::Slider)
 		{
-			const cocos2d::Color4F Bar = bEnabled ? colors::Selection() : cocos2d::Color4F(colors::TextDim());
+			const cocos2d::Color4F Bar{ bEnabled ? colors::Selection() : cocos2d::Color4F(colors::TextDim()) };
 			Background->drawSolidRect(cocos2d::Vec2(-Size.width / 2 + 1, -Size.height / 2 + 1), cocos2d::Vec2(-Size.width / 2 + 1 + (Size.width - 2) * FillFraction, Size.height / 2 - 1), cocos2d::Color4F(Bar.r, Bar.g, Bar.b, SliderFillAlpha));
 			return;
 		}
-		const float Zone = Size.height;
-		const float Half = Zone * 0.22f;
-		const float Thickness = std::max(1.0f, Zone * 0.05f);
+		const float Zone{ Size.height };
+		const float Half{ Zone * 0.22f };
+		const float Thickness{ std::max(1.0f, Zone * 0.05f) };
 		const auto DrawZone = [&](const int InSide, const float InCenterX)
 		{
 			const bool bHot = bEnabled && HoverZone == InSide;
 			if (bHot)
 			{
-				const cocos2d::Color4F Hover = PressedZone == InSide ? colors::ButtonPressed() : colors::Selection();
+				const cocos2d::Color4F Hover{ PressedZone == InSide ? colors::ButtonPressed() : colors::Selection() };
 				Background->drawSolidRect(cocos2d::Vec2(InCenterX - Zone / 2 + 1, -Size.height / 2 + 1), cocos2d::Vec2(InCenterX + Zone / 2 - 1, Size.height / 2 - 1),
 					cocos2d::Color4F(Hover.r, Hover.g, Hover.b, 0.35f));
 			}
-			const cocos2d::Color4F Ink = cocos2d::Color4F(!bEnabled ? colors::TextDim() : (bHot ? colors::Accent() : colors::TextNormal()));
-			const float Side = static_cast<float>(InSide);
+			const cocos2d::Color4F Ink{ cocos2d::Color4F(!bEnabled ? colors::TextDim() : (bHot ? colors::Accent() : colors::TextNormal())) };
+			const float Side{ static_cast<float>(InSide) };
 			switch (CurrentControl)
 			{
 			case Control::Choice:
@@ -621,13 +628,13 @@ namespace widgets
 		};
 		if (CurrentControl == Control::Toggle)
 		{
-			const float CenterX = -Size.width / 2 + Zone / 2;
-			const float Box = Half * 1.7f;
-			const cocos2d::Color4F Ink = cocos2d::Color4F(bEnabled ? colors::TextNormal() : colors::TextDim());
+			const float CenterX{ -Size.width / 2 + Zone / 2 };
+			const float Box{ Half * 1.7f };
+			const cocos2d::Color4F Ink{ cocos2d::Color4F(bEnabled ? colors::TextNormal() : colors::TextDim()) };
 			Background->drawRect(cocos2d::Vec2(CenterX - Box, -Box), cocos2d::Vec2(CenterX + Box, Box), Ink);
 			if (bChecked)
 			{
-				const float Inner = Box * 0.6f;
+				const float Inner{ Box * 0.6f };
 				Background->drawSegment(cocos2d::Vec2(CenterX - Inner, -Inner), cocos2d::Vec2(CenterX + Inner, Inner), Thickness, Ink);
 				Background->drawSegment(cocos2d::Vec2(CenterX - Inner, Inner), cocos2d::Vec2(CenterX + Inner, -Inner), Thickness, Ink);
 			}
@@ -639,8 +646,8 @@ namespace widgets
 
 	bool Button::IsTouchInside(cocos2d::Touch* const InTouch) const
 	{
-		const cocos2d::Vec2 Local = convertToNodeSpace(InTouch->getLocation());
-		const cocos2d::Size CurrentSize = getContentSize();
+		const cocos2d::Vec2 Local{ convertToNodeSpace(InTouch->getLocation()) };
+		const cocos2d::Size CurrentSize{ getContentSize() };
 		return cocos2d::Rect(-CurrentSize.width / 2, -CurrentSize.height / 2, CurrentSize.width, CurrentSize.height).containsPoint(Local);
 	}
 
@@ -673,7 +680,7 @@ namespace widgets
 		{
 			return;
 		}
-		const float Width = getContentSize().width;
+		const float Width{ getContentSize().width };
 		SlideCallback(std::clamp((convertToNodeSpace(InTouch->getLocation()).x + Width / 2) / Width, 0.0f, 1.0f));
 	}
 
@@ -701,7 +708,7 @@ namespace widgets
 
 		AddActionHandler(this, [this](const model::InputAction InAction)
 			{
-		if (Overlay::IsShown() && !bBelongsToOverlay)
+		if (bLocked || (Overlay::IsShown() && !bBelongsToOverlay))
 		{
 			return;
 		}
@@ -730,14 +737,14 @@ namespace widgets
 				break;
 		} });
 
-		auto Mouse = cocos2d::EventListenerMouse::create();
+		auto Mouse{ cocos2d::EventListenerMouse::create() };
 		Mouse->onMouseMove = [this](cocos2d::Event* const InEvent)
 		{
-			if (Overlay::IsShown() && !bBelongsToOverlay)
+			if (bLocked || (Overlay::IsShown() && !bBelongsToOverlay))
 			{
 				return;
 			}
-			const auto Move = static_cast<cocos2d::EventMouse*>(InEvent);
+			const auto Move{ static_cast<cocos2d::EventMouse*>(InEvent) };
 			const cocos2d::Vec2 Cursor(Move->getCursorX(), Move->getCursorY());
 			for (int Index = 0; Index < static_cast<int>(Buttons.Size()); ++Index)
 			{
@@ -776,8 +783,8 @@ namespace widgets
 			return;
 		}
 
-		const float CurrentStep = Buttons[0]->getContentSize().height + InSpacing;
-		float Y = InCenter.y + CurrentStep * (Buttons.Size() - 1) / 2;
+		const float CurrentStep{ Buttons[0]->getContentSize().height + InSpacing };
+		float Y{ InCenter.y + CurrentStep * (Buttons.Size() - 1) / 2 };
 		for (auto CurrentButton : Buttons)
 		{
 			CurrentButton->setPosition(InCenter.x, Y);
@@ -791,6 +798,14 @@ namespace widgets
 		for (int Index = 0; Index < static_cast<int>(Buttons.Size()); ++Index)
 		{
 			Buttons[Index]->SetSelected(Index == Selected);
+		}
+	}
+
+	void ButtonList::LeaveDisabled()
+	{
+		if (Selected >= 0 && Selected < static_cast<int>(Buttons.Size()) && !Buttons[Selected]->IsEnabled())
+		{
+			MoveSelection(-1);
 		}
 	}
 
@@ -812,10 +827,10 @@ namespace widgets
 
 	void ButtonList::MoveSelection(const int InStep)
 	{
-		const int CurrentCount = static_cast<int>(Buttons.Size());
+		const int CurrentCount{ static_cast<int>(Buttons.Size()) };
 		for (int Index = 1; Index <= CurrentCount; ++Index)
 		{
-			const int Candidate = ((Selected + InStep * Index) % CurrentCount + CurrentCount) % CurrentCount;
+			const int Candidate{ ((Selected + InStep * Index) % CurrentCount + CurrentCount) % CurrentCount };
 			if (Buttons[Candidate]->IsEnabled())
 			{
 				if (Candidate != Selected)
@@ -832,12 +847,12 @@ namespace widgets
 
 	namespace
 	{
-		int SShownOverlays = 0;
+		int SShownOverlays{ 0 };
 	}
 
 	namespace
 	{
-		int GTabsHintOwners = 0;
+		int GTabsHintOwners{ 0 };
 	}
 
 	void SetTabsHint(const bool bInShown)
@@ -854,23 +869,22 @@ namespace widgets
 		}
 		const auto Refresh = [Hints, bInForOverlay](float)
 		{
-			const InputManager& Input = GameContext::Get<InputManager>();
-			const StringsManager& Strings = GameContext::Get<StringsManager>();
+			const StringsManager& Strings{ GameContext::Get<StringsManager>() };
 			const auto Show = [&](const char* const InChild, const model::InputAction InAction, const char* const InTextId)
 			{
 				LayoutWidget* const Hint = Hints->FindWidget(InChild);
-				Hint->FindWidget("key")->SetText("text", Input.GetButtonLabel(model::InputContext::Menu, InAction));
+				WidgetFactory::SetKeycap(Hint->FindWidget("key"), model::InputContext::Menu, InAction);
 				Hint->SetText("text", Strings.GetString(InTextId));
 			};
 			Show("select", model::InputAction::UiConfirm, "HINT_SELECT");
 			Show("back", model::InputAction::UiBack, "HINT_BACK");
 			Show("change", model::InputAction::UiRight, "HINT_CHANGE");
 			Show("tabs", model::InputAction::NextTab, "HINT_TABS");
-			Hints->FindWidget("tabs")->FindWidget("key")->SetText("text", Input.GetButtonLabel(model::InputContext::Menu, model::InputAction::PrevTab));
-			Hints->FindWidget("tabs")->FindWidget("key_right")->SetText("text", Input.GetButtonLabel(model::InputContext::Menu, model::InputAction::NextTab));
+			WidgetFactory::SetKeycap(Hints->FindWidget("tabs")->FindWidget("key"), model::InputContext::Menu, model::InputAction::PrevTab);
+			WidgetFactory::SetKeycap(Hints->FindWidget("tabs")->FindWidget("key_right"), model::InputContext::Menu, model::InputAction::NextTab);
 			Hints->FindWidget("tabs")->setVisible(GTabsHintOwners > 0);
-			Hints->FindWidget("change")->FindWidget("key")->SetText("text", Input.GetButtonLabel(model::InputContext::Menu, model::InputAction::UiLeft));
-			Hints->FindWidget("change")->FindWidget("key_right")->SetText("text", Input.GetButtonLabel(model::InputContext::Menu, model::InputAction::UiRight));
+			WidgetFactory::SetKeycap(Hints->FindWidget("change")->FindWidget("key"), model::InputContext::Menu, model::InputAction::UiLeft);
+			WidgetFactory::SetKeycap(Hints->FindWidget("change")->FindWidget("key_right"), model::InputContext::Menu, model::InputAction::UiRight);
 			Hints->setPosition(DesignWidth / 2, Style().HintsMargin + Hints->getContentSize().height / 2);
 			Hints->setVisible(bInForOverlay || !Overlay::IsShown());
 		};
@@ -905,7 +919,7 @@ namespace widgets
 
 	Overlay* Overlay::create(const std::string& InTitle, const std::string& InMessage, const TArray<ButtonSpec>& InButtons, const float InButtonHeight, const std::string_view InWidgetId, const TArray<MenuEntry>* const InEntries)
 	{
-		Overlay* NewOverlay = new (std::nothrow) Overlay();
+		Overlay* NewOverlay{ new (std::nothrow) Overlay() };
 		if (NewOverlay && NewOverlay->init(InTitle, InMessage, InButtons, InButtonHeight, InWidgetId, InEntries))
 		{
 			NewOverlay->autorelease();
@@ -917,7 +931,7 @@ namespace widgets
 
 	Overlay* Overlay::CreateEmpty()
 	{
-		Overlay* NewOverlay = new (std::nothrow) Overlay();
+		Overlay* NewOverlay{ new (std::nothrow) Overlay() };
 		if (NewOverlay && NewOverlay->InitLayer())
 		{
 			NewOverlay->autorelease();
@@ -930,7 +944,7 @@ namespace widgets
 	Button* CreateEntryButton(const MenuEntry& InEntry, const cocos2d::Size& InDefaultSize)
 	{
 		const viewmodel::MenuItemDef* const Item = InEntry.Item;
-		cocos2d::Size Size = InDefaultSize;
+		cocos2d::Size Size{ InDefaultSize };
 		if (Item && Item->Width > 0.0f)
 		{
 			Size.width = Item->Width * GetUiScale();
@@ -956,7 +970,7 @@ namespace widgets
 
 	viewmodel::MenuButtonMetrics GetMenuButtonMetrics(const viewmodel::MenuDef* const InMenu, const std::string_view InStyle)
 	{
-		const viewmodel::MenuLayout& Layout = GameContext::Get<UiStyle>().GetMenu();
+		const viewmodel::MenuLayout& Layout{ GameContext::Get<UiStyle>().GetMenu() };
 		viewmodel::MenuButtonMetrics Result;
 		if (InStyle == "main")
 		{
@@ -981,13 +995,13 @@ namespace widgets
 
 	cocos2d::Size GetMenuButtonSize(const viewmodel::MenuDef& InMenu, const LayoutWidget& InPanel)
 	{
-		const viewmodel::MenuButtonMetrics Metrics = GetMenuButtonMetrics(&InMenu, InMenu.ButtonStyle);
+		const viewmodel::MenuButtonMetrics Metrics{ GetMenuButtonMetrics(&InMenu, InMenu.ButtonStyle) };
 		if (InMenu.ButtonStyle == "main" || InMenu.ButtonStyle == "settings")
 		{
 			return ScaleUi(cocos2d::Size(Metrics.Width, Metrics.Height));
 		}
-		const viewmodel::WidgetDef& Def = InPanel.GetDef();
-		const float Scale = GetUiScale();
+		const viewmodel::WidgetDef& Def{ InPanel.GetDef() };
+		const float Scale{ GetUiScale() };
 		return cocos2d::Size((Def.Rules.FixedSize.X - 2 * Def.Rules.Padding.X) * Scale, Metrics.Height * Scale);
 	}
 
@@ -1008,7 +1022,11 @@ namespace widgets
 		{
 			Buttons.PushBack({ Entry.Caption, Entry.Action });
 		}
-		TArray<MenuEntry> Entries = ResolveMenuEntries(*Menu, InBindings, false);
+		TArray<MenuEntry> Entries{ ResolveMenuEntries(*Menu, InBindings, false) };
+		for (MenuEntry& Entry : Entries)
+		{
+			Entry.bFocus = !InBindings.FocusId.empty() && Entry.Item && Entry.Item->Id == InBindings.FocusId;
+		}
 		return create(TextOf("title"), TextOf("message"), Buttons, GetMenuButtonMetrics(Menu, Menu->ButtonStyle).Height, ids::widgets::Overlay, &Entries);
 	}
 
@@ -1019,12 +1037,12 @@ namespace widgets
 			return false;
 		}
 		// The overlay keeps design coordinates for its content; only the dimming reaches over the whole window.
-		auto Dim = cocos2d::LayerColor::create(ToCocos(Style().Colors.Dim));
+		auto Dim{ cocos2d::LayerColor::create(ToCocos(Style().Colors.Dim)) };
 		addChild(Dim, -1);
 		CoverScreen(Dim);
 
 		// Block everything underneath.
-		auto Blocker = cocos2d::EventListenerTouchOneByOne::create();
+		auto Blocker{ cocos2d::EventListenerTouchOneByOne::create() };
 		Blocker->setSwallowTouches(true);
 		Blocker->onTouchBegan = [](cocos2d::Touch*, cocos2d::Event*)
 		{ return true; };
@@ -1053,7 +1071,7 @@ namespace widgets
 			{
 				return;
 			}
-			if (InEntry.Item->bDefault)
+			if (InEntry.Item->bDefault || InEntry.bFocus)
 			{
 				InList.SetDefault(InIndex);
 			}
@@ -1081,25 +1099,25 @@ namespace widgets
 		Panel->SetPartVisible("message", !InMessage.empty());
 		Panel->SetPartVisible("message_gap", !InMessage.empty());
 
-		const float Scale = GetUiScale();
-		const viewmodel::WidgetDef& Def = Panel->GetDef();
-		const float ContentWidth = (Def.Rules.FixedSize.X - 2 * Def.Rules.Padding.X) * Scale;
-		auto List = ButtonList::create();
+		const float Scale{ GetUiScale() };
+		const viewmodel::WidgetDef& Def{ Panel->GetDef() };
+		const float ContentWidth{ (Def.Rules.FixedSize.X - 2 * Def.Rules.Padding.X) * Scale };
+		auto List{ ButtonList::create() };
 		List->SetBelongsToOverlay(true);
 		addChild(List);
 		LayoutWidget* const Column = Panel->FindWidget("buttons");
 		for (size_t ButtonIndex = 0; ButtonIndex < InButtons.Size(); ++ButtonIndex)
 		{
-			const auto& Spec = InButtons[ButtonIndex];
-			auto CurrentButton = Button::create(Spec.first, cocos2d::Size(ContentWidth, (InButtonHeight > 0.0f ? InButtonHeight : Style().ButtonHeight) * Scale), Spec.second);
+			const auto& Spec{ InButtons[ButtonIndex] };
+			auto CurrentButton{ Button::create(Spec.first, cocos2d::Size(ContentWidth, (InButtonHeight > 0.0f ? InButtonHeight : Style().ButtonHeight) * Scale), Spec.second) };
 			if (InEntries && ButtonIndex < InEntries->Size() && (*InEntries)[ButtonIndex].Adjust)
 			{
-				const MenuEntry& Entry = (*InEntries)[ButtonIndex];
+				const MenuEntry& Entry{ (*InEntries)[ButtonIndex] };
 				CurrentButton->SetRowMode(true);
 				CurrentButton->SetControl(Button::ControlFromKind(Entry.Item->Kind), Entry.bChecked);
 				CurrentButton->SetAdjust(Entry.Adjust);
 			}
-			const bool bHasEntry = InEntries && ButtonIndex < InEntries->Size();
+			const bool bHasEntry{ InEntries && ButtonIndex < InEntries->Size() };
 			if (bHasEntry)
 			{
 				ApplyEntryLook(*CurrentButton, (*InEntries)[ButtonIndex]);

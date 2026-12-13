@@ -27,8 +27,9 @@ namespace
 
 	std::string DefaultWeaponName(const std::string& InId)
 	{
-		std::string Name = "WEAPON_" + InId;
-		std::transform(Name.begin(), Name.end(), Name.begin(), [](const unsigned char InChar) { return static_cast<char>(std::toupper(InChar)); });
+		std::string Name{ "WEAPON_" + InId };
+		std::transform(Name.begin(), Name.end(), Name.begin(), [](const unsigned char InChar)
+			{ return static_cast<char>(std::toupper(InChar)); });
 		return Name;
 	}
 
@@ -122,15 +123,15 @@ TArray<WeaponDef> TankLoader::ReadWeapons(const model::IConfigNode& InNode, cons
 	{
 		for (std::size_t Index = 0; Index < List->GetItemCount(); ++Index)
 		{
-			const model::IConfigNode& Item = *List->GetItem(Index);
+			const model::IConfigNode& Item{ *List->GetItem(Index) };
 			WeaponDef Weapon;
-			const std::optional<std::string> PlainId = Item.ReadString();
-			const std::string WeaponIdText = PlainId ? *PlainId : Item.GetValueOr("id", "");
+			const std::optional<std::string> PlainId{ Item.ReadString() };
+			const std::string WeaponIdText{ PlainId ? *PlainId : Item.GetValueOr("id", "") };
 			Weapon.Id = FPersistentString{ WeaponIdText };
 			// An entry that names no registered weapon is itself the definition (test fixtures).
-			const std::string WeaponId = std::string(ids::config_groups::Weapons) + WeaponIdText;
-			const FPersistentString WeaponPath = GameContext::Get<ResourceManager>().GetTable().Find(WeaponId) ? config_refs::ResolveName(WeaponId) : FPersistentString();
-			const model::IConfigNode& Def = WeaponPath.IsEmpty() ? Item : GameContext::Get<ConfigReader>().GetConfig(WeaponPath);
+			const std::string WeaponId{ std::string(ids::config_groups::Weapons) + WeaponIdText };
+			const FPersistentString WeaponPath{ GameContext::Get<ResourceManager>().GetTable().Find(WeaponId) ? config_refs::ResolveName(WeaponId) : FPersistentString() };
+			const model::IConfigNode& Def{ WeaponPath.IsEmpty() ? Item : GameContext::Get<ConfigReader>().GetConfig(WeaponPath) };
 			Weapon.NameKey = FPersistentString{ Def.GetValueOr("name", DefaultWeaponName(WeaponIdText)) };
 			Weapon.Icon = FPersistentString{ Def.GetValueOr("icon", DefaultIcon) };
 			Weapon.BulletConfig = FPersistentString{ ReadConfigRef(Def, "bullet", InDefaultBullet) };
@@ -177,7 +178,7 @@ TArray<TankPhaseDef> TankLoader::ReadPhases(const model::IConfigNode& InNode)
 	{
 		for (std::size_t Index = 0; Index < List->GetItemCount(); ++Index)
 		{
-			const model::IConfigNode& Item = *List->GetItem(Index);
+			const model::IConfigNode& Item{ *List->GetItem(Index) };
 			TankPhaseDef Phase;
 			Phase.HealthBelow = Item.GetValueOr("health_below", Phase.HealthBelow);
 			if (Item.FindChild("abilities"))
@@ -202,7 +203,7 @@ TArray<AbilityDef> TankLoader::ReadAbilities(const model::IConfigNode& InNode)
 	{
 		for (std::size_t Index = 0; Index < List->GetItemCount(); ++Index)
 		{
-			const model::IConfigNode& Item = *List->GetItem(Index);
+			const model::IConfigNode& Item{ *List->GetItem(Index) };
 			AbilityDef Ability;
 			Ability.Type = FPersistentString{ Item.GetValueOr("type", "") };
 			Ability.BuffId = FPersistentString{ Item.GetValueOr("buff", "") };

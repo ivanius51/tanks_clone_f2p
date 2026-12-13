@@ -32,17 +32,17 @@ public:
 private:
 	struct Entry
 	{
-		int Id = NoWidget;
+		int Id{ NoWidget };
 		RectF Bounds;
-		int Layer = 0;
-		bool bActive = true;
+		int Layer{ 0 };
+		bool bActive{ true };
 	};
 
 	Entry* Find(int InId);
 
 	TArray<Entry> Entries;
-	int NextId = 0;
-	int ModalLayer = 0;
-	int Hovered = NoWidget;
+	int NextId{ 0 };
+	int ModalLayer{ 0 };
+	int Hovered{ NoWidget };
 };
 } // namespace game::model

@@ -39,14 +39,14 @@ std::string PlayerTankPath()
 
 Vehicle* CreateTank(TestContext& InContext, const std::string& InConfig)
 {
-	auto CurrentTank = GameContext::Get<ObjectsFactory>().CreateFromConfig<Vehicle>(InConfig, GetSandbox(InContext));
+	auto CurrentTank{ GameContext::Get<ObjectsFactory>().CreateFromConfig<Vehicle>(InConfig, GetSandbox(InContext)) };
 	InContext.Expect(CurrentTank != nullptr, "tank " + InConfig + " is created");
 	return CurrentTank.Get();
 }
 
 Vehicle* CreateTankAt(TestContext& InContext, const std::string& InConfig, const cocos2d::Vec2& InPosition)
 {
-	Vehicle* CurrentTank = CreateTank(InContext, InConfig);
+	Vehicle* CurrentTank{ CreateTank(InContext, InConfig) };
 	if (CurrentTank)
 	{
 		CurrentTank->SetPosition(model::Vec2f(InPosition.x, InPosition.y));
@@ -57,7 +57,7 @@ Vehicle* CreateTankAt(TestContext& InContext, const std::string& InConfig, const
 
 Vehicle* CreateArmedPlayer(TestContext& InContext, const std::string_view InWeaponId)
 {
-	Vehicle* CurrentTank = CreateTankAt(InContext, PlayerTankPath(), cocos2d::Vec2(TileSize * 4.5f, TileSize * 4.5f));
+	Vehicle* CurrentTank{ CreateTankAt(InContext, PlayerTankPath(), cocos2d::Vec2(TileSize * 4.5f, TileSize * 4.5f)) };
 	if (!CurrentTank)
 	{
 		return nullptr;
@@ -71,11 +71,11 @@ Vehicle* CreateArmedPlayer(TestContext& InContext, const std::string_view InWeap
 
 Wall* CreateWall(TestContext& InContext, const std::string& InConfig, const cocos2d::Vec2& InPosition)
 {
-	const model::IConfigNode& ConfigData = GameContext::Get<ConfigReader>().GetConfig(InConfig);
+	const model::IConfigNode& ConfigData{ GameContext::Get<ConfigReader>().GetConfig(InConfig) };
 	model::JsonValue::Object Overrides;
 	Overrides.InsertOrAssign("position", model::JsonValue(model::Vec2f{ InPosition.x, InPosition.y }));
 	Overrides.InsertOrAssign("texture_path", model::JsonValue(ResourceManifest::GetTilesetFrame("field", ConfigData.GetValueOr("texture_path", ""))));
-	auto CurrentWall = GameContext::Get<ObjectsFactory>().CreateFromConfig<Wall>(InConfig, GetSandbox(InContext), Overrides);
+	auto CurrentWall{ GameContext::Get<ObjectsFactory>().CreateFromConfig<Wall>(InConfig, GetSandbox(InContext), Overrides) };
 	InContext.Expect(CurrentWall != nullptr, "wall " + InConfig + " is created");
 	return CurrentWall.Get();
 }
@@ -83,18 +83,18 @@ Wall* CreateWall(TestContext& InContext, const std::string& InConfig, const coco
 void CheckChippedWallCells(TestContext& InContext)
 {
 	const ResourceHolder CurrentTileset({ GameContext::Get<ResourceManifest>().GetTilesetAtlas("field") });
-	Wall* CurrentWall = CreateWall(InContext, "configs/objects/spawnables/walls/brick.json", cocos2d::Vec2(TileSize / 2, TileSize / 2));
+	Wall* CurrentWall{ CreateWall(InContext, "configs/objects/spawnables/walls/brick.json", cocos2d::Vec2(TileSize / 2, TileSize / 2)) };
 	if (!CurrentWall)
 	{
 		return;
 	}
-	const model::RectF Box = CurrentWall->GetCollisionRect();
+	const model::RectF Box{ CurrentWall->GetCollisionRect() };
 	CurrentWall->Chip(model::RectF(Box.GetMinX(), Box.GetMinY() - 2.0f, TileSize, 3.0f), model::HitSide::Bottom, 2, 2, false);
 	auto* const Visual = static_cast<cocos2d::Sprite*>(tests::NodeOf(*CurrentWall));
-	const cocos2d::Size Content = Visual->getContentSize();
-	int Standing = 0;
-	int Inside = 0;
-	int Shown = 0;
+	const cocos2d::Size Content{ Visual->getContentSize() };
+	int Standing{ 0 };
+	int Inside{ 0 };
+	int Shown{ 0 };
 	for (cocos2d::Node* const Child : Visual->getChildren())
 	{
 		if (Child->getLocalZOrder() != 0 || !Child->isVisible())
@@ -102,7 +102,7 @@ void CheckChippedWallCells(TestContext& InContext)
 			continue;
 		}
 		++Standing;
-		const cocos2d::Rect Bounds = Child->getBoundingBox();
+		const cocos2d::Rect Bounds{ Child->getBoundingBox() };
 		if (Bounds.getMinX() >= -1.0f && Bounds.getMinY() >= -1.0f && Bounds.getMaxX() <= Content.width + 1.0f && Bounds.getMaxY() <= Content.height + 1.0f)
 		{
 			++Inside;
@@ -112,8 +112,8 @@ void CheckChippedWallCells(TestContext& InContext)
 			++Shown;
 		}
 	}
-	int Solid = 0;
-	const int Side = CurrentWall->GetMask().GetCellsPerSide();
+	int Solid{ 0 };
+	const int Side{ CurrentWall->GetMask().GetCellsPerSide() };
 	for (int Row = 0; Row < Side; ++Row)
 	{
 		for (int Column = 0; Column < Side; ++Column)
@@ -129,8 +129,8 @@ void CheckChippedWallCells(TestContext& InContext)
 
 void Advance(const float InSeconds)
 {
-	auto Scheduler = cocos2d::Director::getInstance()->getScheduler();
-	const float SavedScale = Scheduler->getTimeScale();
+	auto Scheduler{ cocos2d::Director::getInstance()->getScheduler() };
+	const float SavedScale{ Scheduler->getTimeScale() };
 	Scheduler->setTimeScale(1.0f);
 	for (float Time = 0.0f; Time < InSeconds; Time += FrameTime)
 	{
@@ -148,7 +148,7 @@ bool HasFrame(const std::string& InFrame)
 
 TArray<std::string> FramesOf(const std::string& InConfigId)
 {
-	const model::JsonValue::Object ConfigData = GameContext::Get<ObjectsFactory>().ReadValues(InConfigId);
+	const model::JsonValue::Object ConfigData{ GameContext::Get<ObjectsFactory>().ReadValues(InConfigId) };
 	TArray<std::string> CurrentFrames;
 	CurrentFrames.PushBack(DataConverter::GetString(ConfigData, "texture_path", ""));
 
@@ -164,7 +164,7 @@ TArray<std::string> FramesOf(const std::string& InConfigId)
 	const model::JsonValue* const Animation = ConfigData.Find("move_animation");
 	if (Animation && Animation->IsObject())
 	{
-		const std::string Pattern = DataConverter::GetString(Animation->GetMembers(), "name", "");
+		const std::string Pattern{ DataConverter::GetString(Animation->GetMembers(), "name", "") };
 		for (int Index = 1; Index <= DataConverter::GetInt(Animation->GetMembers(), "frames_count", 0); ++Index)
 		{
 			CurrentFrames.PushBack(cocos2d::StringUtils::format(Pattern.c_str(), Index));

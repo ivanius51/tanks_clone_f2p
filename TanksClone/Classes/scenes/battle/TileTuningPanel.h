@@ -14,6 +14,6 @@ public:
 	void Toggle(cocos2d::Node& InHost, LevelScenery& InScenery);
 
 private:
-	LayoutWidget* Panel = nullptr;
+	LayoutWidget* Panel{ nullptr };
 };
 } // namespace game::view::cocos

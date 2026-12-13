@@ -13,7 +13,7 @@ namespace game::tests
 {
 void AddTimeTests(TestSuite& InSuite)
 {
-	const auto Unlimited = std::chrono::microseconds::max();
+	const auto Unlimited{ std::chrono::microseconds::max() };
 
 	InSuite.Add("SimulationClock: the time scale changes gameplay and UI time, a skip changes only gameplay time", [Unlimited](TestContext& InContext)
 		{
@@ -29,15 +29,14 @@ void AddTimeTests(TestSuite& InSuite)
 			InContext.ExpectNear(static_cast<float>(Clock.GetUiSeconds()), 1.5f, 0.0001f, "a skip leaves the UI time alone");
 			Clock.SetTimeScale(0.0f);
 			Clock.Tick(1000.0f, Unlimited);
-			InContext.ExpectNear(static_cast<float>(Clock.GetNow()), 11.5f, 0.0001f, "scale 0 stops the time");
-		});
+			InContext.ExpectNear(static_cast<float>(Clock.GetNow()), 11.5f, 0.0001f, "scale 0 stops the time"); });
 
 	InSuite.Add("Scheduler: gameplay events follow the clock, a skip fires them, they can be postponed", [Unlimited](TestContext& InContext)
 		{
 			model::SimulationClock Clock;
 			model::Scheduler Events;
 			Events.SetClock(&Clock);
-			int Fired = 0;
+			int Fired{ 0 };
 			const auto Early = Events.After(1.0f, [&Fired]() { Fired += 1; });
 			const auto Late = Events.After(5.0f, [&Fired]() { Fired += 10; });
 			Clock.Tick(500.0f, Unlimited);
@@ -57,23 +56,21 @@ void AddTimeTests(TestSuite& InSuite)
 			Clock.SkipGameplay(60.0);
 			Events.Tick(0.0f, Unlimited);
 			InContext.ExpectEqual(Fired, 11, "and fires after the new time");
-			InContext.Expect(!Events.Postpone(Late, 1.0f), "a finished event cannot be postponed");
-		});
+			InContext.Expect(!Events.Postpone(Late, 1.0f), "a finished event cannot be postponed"); });
 
 	InSuite.Add("TimerManager: UI timers follow the time scale and ignore gameplay skips", [Unlimited](TestContext& InContext)
 		{
 			model::SimulationClock Clock;
 			model::TimerManager Timers;
 			Timers.SetClock(&Clock);
-			int Fired = 0;
+			int Fired{ 0 };
 			Timers.After(2.0f, [&Fired]() { ++Fired; });
 			Clock.SetTimeScale(0.5f);
 			Clock.SkipGameplay(100.0);
 			Timers.Tick(2000.0f, Unlimited);
 			InContext.ExpectEqual(Fired, 0, "two real seconds at scale 0.5 is one UI second");
 			Timers.Tick(2000.0f, Unlimited);
-			InContext.ExpectEqual(Fired, 1, "and the timer fires after four");
-		});
+			InContext.ExpectEqual(Fired, 1, "and the timer fires after four"); });
 
 	InSuite.Add("EventTimer: timestamps, remaining time, and postponing only when flexible", [](TestContext& InContext)
 		{
@@ -89,7 +86,6 @@ void AddTimeTests(TestSuite& InSuite)
 			model::EventTimer Fixed(model::EventTimer::EFlex::Fixed);
 			Fixed.Start(0.0, 4.0f);
 			InContext.Expect(!Fixed.Postpone(1.0f) && !Fixed.SetDuration(1.0f), "a fixed timer refuses changes");
-			InContext.ExpectNear(Fixed.GetRemaining(1.0), 3.0f, 0.0001f, "and keeps its finish time");
-		});
+			InContext.ExpectNear(Fixed.GetRemaining(1.0), 3.0f, 0.0001f, "and keeps its finish time"); });
 }
 } // namespace game::tests

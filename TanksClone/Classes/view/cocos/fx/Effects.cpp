@@ -32,11 +32,11 @@ namespace effects
 
 	namespace
 	{
-		constexpr float EffectScale = 2.0f;
-		constexpr float DefaultFrameDelay = 0.05f;
-		constexpr int DefaultFrameCount = 1;
-		constexpr std::string_view BigExplosionId = "explosion_big";
-		constexpr std::string_view SmallExplosionId = "explosion_small";
+		constexpr float EffectScale{ 2.0f };
+		constexpr float DefaultFrameDelay{ 0.05f };
+		constexpr int DefaultFrameCount{ 1 };
+		constexpr std::string_view BigExplosionId{ "explosion_big" };
+		constexpr std::string_view SmallExplosionId{ "explosion_small" };
 		const char* const LightPoolFrame = "lamp_glow";
 
 		/** The sprite animation of an effect, if it has one; some effects are particles alone. */
@@ -47,10 +47,9 @@ namespace effects
 			{
 				return;
 			}
-			ResourceManager& Resources = GameContext::Get<ResourceManager>();
-			const std::string FramePattern = Definition.GetValueOr("frames", std::string());
-			const int FrameCount = Definition.GetValueOr("count", DefaultFrameCount);
-			auto CurrentAnimation = cocos2d::Animation::create();
+			const std::string FramePattern{ Definition.GetValueOr("frames", std::string()) };
+			const int FrameCount{ Definition.GetValueOr("count", DefaultFrameCount) };
+			auto CurrentAnimation{ cocos2d::Animation::create() };
 			for (int Index = 1; Index <= FrameCount; ++Index)
 			{
 				cocos2d::SpriteFrame* const CurrentFrame = view::cocos::FindFrame(cocos2d::StringUtils::format(FramePattern.c_str(), Index));
@@ -67,15 +66,15 @@ namespace effects
 			}
 			CurrentAnimation->setDelayPerUnit(Definition.GetValueOr("delay", DefaultFrameDelay) / std::max(0.05f, InStyle.Speed));
 
-			auto CurrentSprite = cocos2d::Sprite::createWithSpriteFrame(CurrentAnimation->getFrames().front()->getSpriteFrame());
+			auto CurrentSprite{ cocos2d::Sprite::createWithSpriteFrame(CurrentAnimation->getFrames().front()->getSpriteFrame()) };
 			CurrentSprite->setPosition(InPosition);
-			const float Scale = Definition.GetValueOr("scale", EffectScale);
+			const float Scale{ Definition.GetValueOr("scale", EffectScale) };
 			CurrentSprite->setScale(Scale * InStyle.Width, Scale * InStyle.Length);
 			CurrentSprite->setColor(view::cocos::ToCocos3B(InStyle.Tint));
 			if (Definition.GetValueOr("face_shot", false) && !InShotDirection.isZero())
 			{
 				// The frame flies up; Cocos rotation is clockwise from up, so it turns to fly back against the shot.
-				const cocos2d::Vec2 Back = -InShotDirection;
+				const cocos2d::Vec2 Back{ -InShotDirection };
 				CurrentSprite->setRotation(CC_RADIANS_TO_DEGREES(std::atan2(Back.x, Back.y)));
 				CurrentSprite->setAnchorPoint(cocos2d::Vec2(0.5f, 0.15f));
 			}
@@ -99,9 +98,9 @@ namespace effects
 				return;
 			}
 			auto* const Shot = cocos2d::Sprite::createWithSpriteFrame(Frame);
-			const float Scale = InNode.GetValueOr("scale", 2.0f);
-			const float Seconds = InNode.GetValueOr("seconds", 0.1f);
-			const float Slide = InNode.GetValueOr("slide_tiles", 0.15f) * TileSize;
+			const float Scale{ InNode.GetValueOr("scale", 2.0f) };
+			const float Seconds{ InNode.GetValueOr("seconds", 0.1f) };
+			const float Slide{ InNode.GetValueOr("slide_tiles", 0.15f) * TileSize };
 			Shot->setPosition(InPosition - InShotDirection * Slide);
 			Shot->setScale(Scale);
 			if (!InShotDirection.isZero())
@@ -114,93 +113,13 @@ namespace effects
 				cocos2d::RemoveSelf::create(), nullptr));
 		}
 
-		constexpr int ScorchTextureSize = 128;
-		constexpr int ScorchVariants = 4;
-		constexpr float TwoPi = 6.28318530718f;
-
-		float SmoothStep(const float InFrom, const float InTo, const float InValue)
-		{
-			const float T = std::clamp((InValue - InFrom) / (InTo - InFrom), 0.0f, 1.0f);
-			return T * T * (3.0f - 2.0f * T);
-		}
-
-		/** A scorch mark: a dark, irregular round blot, solid in the middle and fading out to nothing before its rim (no square edge). */
-		cocos2d::Texture2D* MakeScorchTexture(const int InVariant)
-		{
-			const std::string Key = "scorch_mark_" + std::to_string(InVariant);
-			cocos2d::TextureCache* const Cache = cocos2d::Director::getInstance()->getTextureCache();
-			if (cocos2d::Texture2D* const Cached = Cache->getTextureForKey(Key))
-			{
-				return Cached;
-			}
-			const float PhaseA = static_cast<float>(InVariant) * 1.7f + 0.3f;
-			const float PhaseB = static_cast<float>(InVariant) * 2.9f + 1.1f;
-			const float PhaseC = static_cast<float>(InVariant) * 4.3f + 2.2f;
-			std::vector<unsigned char> Pixels(static_cast<size_t>(ScorchTextureSize) * ScorchTextureSize * 4, 0);
-			for (int Y = 0; Y < ScorchTextureSize; ++Y)
-			{
-				for (int X = 0; X < ScorchTextureSize; ++X)
-				{
-					const float Dx = (static_cast<float>(X) + 0.5f) / ScorchTextureSize * 2.0f - 1.0f;
-					const float Dy = (static_cast<float>(Y) + 0.5f) / ScorchTextureSize * 2.0f - 1.0f;
-					const float Angle = std::atan2(Dy, Dx);
-					// The rim wobbles with the angle so the blot is lumpy, never a circle.
-					const float Rim = 0.74f + 0.11f * std::sin(2.0f * Angle + PhaseA) + 0.08f * std::sin(3.0f * Angle + PhaseB) + 0.05f * std::sin(5.0f * Angle + PhaseC);
-					const float T = std::sqrt(Dx * Dx + Dy * Dy) / Rim;
-					const float Fall = 1.0f - SmoothStep(0.0f, 1.0f, T);
-					const float Alpha = Fall * Fall * 0.85f;
-					unsigned char* const Pixel = &Pixels[(static_cast<size_t>(Y) * ScorchTextureSize + X) * 4];
-					Pixel[0] = 18;
-					Pixel[1] = 14;
-					Pixel[2] = 11;
-					Pixel[3] = static_cast<unsigned char>(Alpha * 255.0f);
-				}
-			}
-			auto* const Image = new cocos2d::Image();
-			Image->initWithRawData(Pixels.data(), static_cast<ssize_t>(Pixels.size()), ScorchTextureSize, ScorchTextureSize, 8);
-			cocos2d::Texture2D* const Texture = Cache->addImage(Image, Key);
-			Image->release();
-			return Texture;
-		}
-
-		/** The shallow crater's rim: a soft dark ring, thickest on the sun side (top left), open at the far side. */
-		cocos2d::Texture2D* MakeCraterRimTexture()
-		{
-			const std::string Key = "crater_rim";
-			cocos2d::TextureCache* const Cache = cocos2d::Director::getInstance()->getTextureCache();
-			if (cocos2d::Texture2D* const Cached = Cache->getTextureForKey(Key))
-			{
-				return Cached;
-			}
-			std::vector<unsigned char> Pixels(static_cast<size_t>(ScorchTextureSize) * ScorchTextureSize * 4, 0);
-			constexpr float Soft = 0.07f;
-			for (int Y = 0; Y < ScorchTextureSize; ++Y)
-			{
-				for (int X = 0; X < ScorchTextureSize; ++X)
-				{
-					const float U = (static_cast<float>(X) + 0.5f) / ScorchTextureSize - 0.5f;
-					const float V = (static_cast<float>(Y) + 0.5f) / ScorchTextureSize - 0.5f; // down
-					const float Outer = 1.0f - SmoothStep(0.30f - Soft, 0.30f + Soft, std::sqrt(U * U + V * V));
-					const float InnerU = (U - 0.013f) / 0.273f;
-					const float InnerV = (V - 0.05f) / 0.27f;
-					const float Inner = 1.0f - SmoothStep(1.0f - Soft * 3.0f, 1.0f + Soft * 3.0f, std::sqrt(InnerU * InnerU + InnerV * InnerV));
-					unsigned char* const Pixel = &Pixels[(static_cast<size_t>(Y) * ScorchTextureSize + X) * 4];
-					Pixel[0] = 0;
-					Pixel[1] = 0;
-					Pixel[2] = 0;
-					Pixel[3] = static_cast<unsigned char>(std::clamp(Outer * (1.0f - Inner) * 200.0f, 0.0f, 255.0f));
-				}
-			}
-			auto* const Image = new cocos2d::Image();
-			Image->initWithRawData(Pixels.data(), static_cast<ssize_t>(Pixels.size()), ScorchTextureSize, ScorchTextureSize, 8);
-			cocos2d::Texture2D* const Texture = Cache->addImage(Image, Key);
-			Image->release();
-			return Texture;
-		}
 
 		// ---- scorch marks: a crater of the tileset's own ground patches with a few pieces lying in it ----
-		constexpr int MaxScorchGroups = 40;
+		constexpr int MaxScorchGroups{ 40 };
 		const char* const ScorchGroupName = "scorch_group";
+		constexpr float SmallScorchTiles{ 0.5f };
+		constexpr int MaxSmallScorchGroups{ 40 };
+		const char* const SmallScorchGroupName = "shot_hole_group";
 
 		struct ScorchStyle
 		{
@@ -243,12 +162,12 @@ namespace effects
 			{
 				return Cached;
 			}
-			constexpr int Size = 300; // one pixel is 1/150 of a tile at the mockup scale (the texture is two tiles wide)
+			constexpr int Size{ 300 }; // one pixel is 1/150 of a tile at the mockup scale (the texture is two tiles wide)
 			std::vector<float> Alpha(Size * Size, 0.0f);
 			const auto Inside = [](const int InX, const int InY, const float InCx, const float InCy, const float InRx, const float InRy)
 			{
 				const float Dx = (static_cast<float>(InX) + 0.5f - InCx) / InRx;
-				const float Dy = (static_cast<float>(InY) + 0.5f - InCy) / InRy;
+				const float Dy{ (static_cast<float>(InY) + 0.5f - InCy) / InRy };
 				return Dx * Dx + Dy * Dy <= 1.0f;
 			};
 			for (int Y = 0; Y < Size; ++Y)
@@ -261,19 +180,19 @@ namespace effects
 			}
 			// the mockup blurred it with a gaussian of about 9 px: three box passes of 17 px come close
 			std::vector<float> Tmp(Alpha.size());
-			constexpr int Half = 8;
+			constexpr int Half{ 8 };
 			for (int Pass = 0; Pass < 6; ++Pass)
 			{
-				const bool bHorizontal = Pass % 2 == 0;
+				const bool bHorizontal{ Pass % 2 == 0 };
 				for (int Y = 0; Y < Size; ++Y)
 				{
 					for (int X = 0; X < Size; ++X)
 					{
-						float Sum = 0.0f;
+						float Sum{ 0.0f };
 						for (int K = -Half; K <= Half; ++K)
 						{
-							const int Sx = bHorizontal ? std::clamp(X + K, 0, Size - 1) : X;
-							const int Sy = bHorizontal ? Y : std::clamp(Y + K, 0, Size - 1);
+							const int Sx{ bHorizontal ? std::clamp(X + K, 0, Size - 1) : X };
+							const int Sy{ bHorizontal ? Y : std::clamp(Y + K, 0, Size - 1) };
 							Sum += Alpha[Sy * Size + Sx];
 						}
 						Tmp[Y * Size + X] = Sum / static_cast<float>(2 * Half + 1);
@@ -302,7 +221,7 @@ namespace effects
 				{ "dirt", { cocos2d::Color3B(99, 125, 55), cocos2d::Color3B(89, 112, 47), cocos2d::Color3B(103, 86, 66) } },
 				{ "desert", { cocos2d::Color3B(104, 56, 33), cocos2d::Color3B(95, 50, 29), cocos2d::Color3B(144, 112, 82) } },
 			};
-			const auto Found = Averages.find(InTileset);
+			const auto Found{ Averages.find(InTileset) };
 			return Found == Averages.end() ? cocos2d::Color3B(90, 64, 46) : Found->second[static_cast<size_t>(std::clamp(InIndex, 0, 2))];
 		}
 
@@ -315,7 +234,7 @@ namespace effects
 				return nullptr;
 			}
 			auto* const Patch = cocos2d::Sprite::createWithSpriteFrame(Frame);
-			const cocos2d::Color3B Average = GetPatchAverage(InTileset, InIndex);
+			const cocos2d::Color3B Average{ GetPatchAverage(InTileset, InIndex) };
 			const auto Channel = [](const int InWanted, const int InHave)
 			{ return static_cast<GLubyte>(std::clamp(InWanted * 255 / std::max(InHave, 1), 0, 255)); };
 			Patch->setColor(cocos2d::Color3B(Channel(InColor.r, Average.r), Channel(InColor.g, Average.g), Channel(InColor.b, Average.b)));
@@ -325,23 +244,28 @@ namespace effects
 		/** "scorch": the crater (the tileset's patches, darkened, with a soft bowl) and, with "pieces", a few bits of debris lying in it. */
 		void PlayScorch(const model::IConfigNode& InNode, cocos2d::Node& InParent, const cocos2d::Vec2& InPosition, const float InDelay)
 		{
-			DepthLook& Depth = GameContext::Get<DepthLook>();
-			std::string Tileset = Depth.GetLevelTileset();
-			ScorchStyle Style = GetScorchStyle(Tileset);
-			const float Diameter = InNode.GetValueOr("diameter_tiles", 1.35f) * TileSize * 1.4f;
+			DepthLook& Depth{ GameContext::Get<DepthLook>() };
+			std::string Tileset{ Depth.GetLevelTileset() };
+			ScorchStyle Style{ GetScorchStyle(Tileset) };
+			const float Tiles{ InNode.GetValueOr("diameter_tiles", 1.35f) };
+			const float Diameter{ Tiles * TileSize * 1.4f };
+			// shot holes are counted apart, so that a burst of fire never wears away the craters of tanks and shells
+			const bool bSmall{ Tiles < SmallScorchTiles };
+			const char* const GroupName{ bSmall ? SmallScorchGroupName : ScorchGroupName };
+			const int MaxGroups{ bSmall ? MaxSmallScorchGroups : MaxScorchGroups };
 			// the oldest marks go first when there are too many
-			int Count = 0;
+			int Count{ 0 };
 			for (cocos2d::Node* const Child : InParent.getChildren())
 			{
-				Count += Child->getName() == ScorchGroupName ? 1 : 0;
+				Count += Child->getName() == GroupName ? 1 : 0;
 			}
 			for (cocos2d::Node* const Child : InParent.getChildren())
 			{
-				if (Count <= MaxScorchGroups)
+				if (Count <= MaxGroups)
 				{
 					break;
 				}
-				if (Child->getName() == ScorchGroupName && Child->getTag() == 0)
+				if (Child->getName() == GroupName && Child->getTag() == 0)
 				{
 					Child->setTag(1);
 					Child->stopAllActions();
@@ -350,17 +274,17 @@ namespace effects
 				}
 			}
 			auto* const Group = cocos2d::Node::create();
-			Group->setName(ScorchGroupName);
+			Group->setName(GroupName);
 			Group->setPosition(InPosition);
 			Group->setCascadeOpacityEnabled(true);
 			Group->setOpacity(0);
 			InParent.addChild(Group, view::cocos::GetZOrder(model::RenderLayer::Debris));
 			// option 5, the shallow crater: a big darkened tileset patch, a soft shadow ring darkest on the sun side, a smaller lighter patch in the bowl
-			const GLubyte Strength = static_cast<GLubyte>(InNode.GetValueOr("opacity", 190));
-			const bool bSnow = Tileset == "snow";
-			const float Unit = Diameter / (1.35f * TileSize);
-			const std::string PatchBase = Tileset.empty() ? "field" : Tileset;
-			const float Gain = static_cast<float>(Strength) / 190.0f;
+			const GLubyte Strength{ static_cast<GLubyte>(InNode.GetValueOr("opacity", 190)) };
+			const bool bSnow{ Tileset == "snow" };
+			const float Unit{ Diameter / (1.35f * TileSize) };
+			const std::string PatchBase{ Tileset.empty() ? "field" : Tileset };
+			const float Gain{ static_cast<float>(Strength) / 190.0f };
 			const auto Place = [&](cocos2d::Sprite* const InSprite, const float InTiles, const float InOpacity, const cocos2d::Vec2& InShift, const int InZ)
 			{
 				if (!InSprite)
@@ -373,8 +297,8 @@ namespace effects
 				InSprite->setOpacity(static_cast<GLubyte>(std::min(255.0f, InOpacity * Gain * 255.0f)));
 				Group->addChild(InSprite, InZ);
 			};
-			const cocos2d::Color3B Dark = bSnow ? cocos2d::Color3B(61, 63, 72) : Mix(cocos2d::Color3B(47, 33, 21), Style.Ground, 0.2f, 1.0f);
-			const cocos2d::Color3B Light = bSnow ? cocos2d::Color3B(85, 89, 98) : Mix(cocos2d::Color3B(63, 48, 32), Style.Ground, 0.2f, 1.0f);
+			const cocos2d::Color3B Dark{ bSnow ? cocos2d::Color3B(61, 63, 72) : Mix(cocos2d::Color3B(47, 33, 21), Style.Ground, 0.2f, 1.0f) };
+			const cocos2d::Color3B Light{ bSnow ? cocos2d::Color3B(85, 89, 98) : Mix(cocos2d::Color3B(63, 48, 32), Style.Ground, 0.2f, 1.0f) };
 			Place(MakeScorchPatch(PatchBase, 0, Dark), 1.9f, 0.6f, {}, 1);
 			auto* const Dip = cocos2d::Sprite::createWithTexture(MakeDipTexture());
 			Dip->setBlendFunc(cocos2d::BlendFunc::ALPHA_NON_PREMULTIPLIED);
@@ -382,8 +306,8 @@ namespace effects
 			Place(Dip, 2.0f, 1.0f, {}, 2);
 			Dip->setRotation(cocos2d::RandomHelper::random_real(-25.0f, 25.0f));
 			Place(MakeScorchPatch(PatchBase, 1, Light), 1.1f, 0.55f, { 0.04f, -0.05f }, 3);
-			const float Hold = InNode.GetValueOr("seconds", 25.0f);
-			const float Fade = cocos2d::RandomHelper::random_real(InNode.GetValueOr("fade_min", 30.0f), InNode.GetValueOr("fade_max", 70.0f));
+			const float Hold{ InNode.GetValueOr("seconds", 25.0f) };
+			const float Fade{ cocos2d::RandomHelper::random_real(InNode.GetValueOr("fade_min", 30.0f), InNode.GetValueOr("fade_max", 70.0f)) };
 			Group->runAction(cocos2d::Sequence::create(cocos2d::DelayTime::create(InDelay), cocos2d::FadeIn::create(0.05f),
 				cocos2d::DelayTime::create(Hold), cocos2d::FadeOut::create(Fade), cocos2d::RemoveSelf::create(), nullptr));
 		}
@@ -392,8 +316,8 @@ namespace effects
 		void PlayDecal(const model::IConfigNode& InNode, cocos2d::Node& InParent, const cocos2d::Vec2& InPosition, const float InDelay)
 		{
 			// "scorch" is drawn here: one soft round blot per mark, "diameter_tiles" across.
-			const std::string FrameName = InNode.GetValueOr("frame", std::string());
-			cocos2d::Sprite* Mark = nullptr;
+			const std::string FrameName{ InNode.GetValueOr("frame", std::string()) };
+			cocos2d::Sprite* Mark{ nullptr };
 			if (FrameName == "scorch")
 			{
 				PlayScorch(InNode, InParent, InPosition, InDelay);
@@ -411,7 +335,7 @@ namespace effects
 			}
 			Mark->setPosition(InPosition);
 			Mark->setRotation(cocos2d::RandomHelper::random_real(0.0f, 360.0f));
-			const int Opacity = InNode.GetValueOr("opacity", 200);
+			const int Opacity{ InNode.GetValueOr("opacity", 200) };
 			Mark->setOpacity(0);
 			InParent.addChild(Mark, view::cocos::GetZOrder(model::RenderLayer::Debris));
 			Mark->runAction(cocos2d::Sequence::create(cocos2d::DelayTime::create(InDelay), cocos2d::FadeTo::create(0.05f, static_cast<GLubyte>(Opacity)),
@@ -425,8 +349,8 @@ namespace effects
 		{
 			return;
 		}
-		ResourceManager& Resources = GameContext::Get<ResourceManager>();
-		const FPersistentString Path = Resources.ResolvePath(ids::configs::Effects, model::ResourceKind::Config);
+		ResourceManager& Resources{ GameContext::Get<ResourceManager>() };
+		const FPersistentString Path{ Resources.ResolvePath(ids::configs::Effects, model::ResourceKind::Config) };
 		const model::IConfigNode* const Definition = GameContext::Get<ConfigReader>().GetConfig(Path).FindChild(InEffectId);
 		if (!Definition)
 		{
@@ -439,7 +363,7 @@ namespace effects
 
 	void PlayDefinition(const model::IConfigNode& InDefinition, cocos2d::Node& InParent, const cocos2d::Vec2& InPosition, const cocos2d::Vec2& InShotDirection, const EffectStyle& InStyle)
 	{
-		float DropSeconds = 0.0f;
+		float DropSeconds{ 0.0f };
 		if (const model::IConfigNode* const DropNode = InDefinition.FindChild("drop"))
 		{
 			PlayDrop(*DropNode, InParent, InPosition, InShotDirection);
@@ -449,7 +373,12 @@ namespace effects
 		{
 			PlayDecal(*DecalNode, InParent, InPosition, DropSeconds);
 		}
-		EffectStyle Style = InStyle;
+		// "crater": a hollow under the mark, drawn like a scorch
+		if (const model::IConfigNode* const CraterNode = InDefinition.FindChild("crater"))
+		{
+			PlayScorch(*CraterNode, InParent, InPosition, DropSeconds);
+		}
+		EffectStyle Style{ InStyle };
 		Style.Delay += DropSeconds;
 		PlayFrames(InDefinition, InParent, InPosition, InShotDirection, Style);
 		if (const model::IConfigNode* const ParticlesNode = InDefinition.FindChild("particles"))
@@ -470,7 +399,7 @@ namespace effects
 		}
 		if (const model::IConfigNode* const LightNode = InDefinition.FindChild("light"))
 		{
-			model::PointLightDef Light = model::PointLightDef::FromNode(*LightNode);
+			model::PointLightDef Light{ model::PointLightDef::FromNode(*LightNode) };
 			Light.RadiusTiles *= InStyle.LightRadius;
 			Light.Intensity *= InStyle.LightIntensity;
 			if (InStyle.bLightColor)
@@ -483,14 +412,14 @@ namespace effects
 
 	void AddFlash(const model::PointLightDef& InDef, cocos2d::Node& InParent, const cocos2d::Vec2& InPosition)
 	{
-		SpriteLight& Light = GameContext::Get<SpriteLight>();
+		SpriteLight& Light{ GameContext::Get<SpriteLight>() };
 		if (!InDef.IsValid() || !Light.IsEnabled())
 		{
 			return;
 		}
-		const float Radius = InDef.RadiusTiles * TileSize;
-		const cocos2d::Vec2 Center = InParent.convertToWorldSpace(InPosition);
-		const cocos2d::Vec2 Edge = InParent.convertToWorldSpace(InPosition + cocos2d::Vec2(Radius, 0.0f));
+		const float Radius{ InDef.RadiusTiles * TileSize };
+		const cocos2d::Vec2 Center{ InParent.convertToWorldSpace(InPosition) };
+		const cocos2d::Vec2 Edge{ InParent.convertToWorldSpace(InPosition + cocos2d::Vec2(Radius, 0.0f)) };
 		Light.AddFlash(InDef, { Center.x, Center.y }, Center.distance(Edge));
 		if (!BattleLightLayer::DrawsFlashes())
 		{
@@ -562,7 +491,7 @@ void main()
 		/** The part drawn charred and with soft edges: desaturated, blended toward the ground, at about 40% brightness. */
 		void CharPart(cocos2d::Sprite& InPart, const cocos2d::Color3B& InGround)
 		{
-			cocos2d::GLProgram* Program = cocos2d::GLProgramCache::getInstance()->getGLProgram(CharKey);
+			cocos2d::GLProgram* Program{ cocos2d::GLProgramCache::getInstance()->getGLProgram(CharKey) };
 			if (!Program)
 			{
 				Program = cocos2d::GLProgram::createWithByteArrays(cocos2d::ccPositionTextureColor_vert, CharFragment);
@@ -582,15 +511,15 @@ void main()
 			{
 				return;
 			}
-			cocos2d::Rect Rect = Frame->getRectInPixels();
+			cocos2d::Rect Rect{ Frame->getRectInPixels() };
 			if (Frame->isRotated())
 			{
 				std::swap(Rect.size.width, Rect.size.height);
 			}
-			const float Wide = static_cast<float>(Texture->getPixelsWide());
-			const float High = static_cast<float>(Texture->getPixelsHigh());
-			const float Scale = 1.0f;
-			const bool bPlain = true;
+			const float Wide{ static_cast<float>(Texture->getPixelsWide()) };
+			const float High{ static_cast<float>(Texture->getPixelsHigh()) };
+			const float Scale{ 1.0f };
+			const bool bPlain{ true };
 			auto* const State = cocos2d::GLProgramState::create(Program);
 			State->setUniformVec4("u_rect", cocos2d::Vec4(Rect.origin.x * Scale / Wide, Rect.origin.y * Scale / High, Rect.size.width * Scale / Wide, Rect.size.height * Scale / High));
 			State->setUniformVec3("u_ground", cocos2d::Vec3(InGround.r / 255.0f, InGround.g / 255.0f, InGround.b / 255.0f));
@@ -608,9 +537,9 @@ void main()
 		{
 			return;
 		}
-		const cocos2d::Rect Whole = Frame->getRect();
-		const cocos2d::Size Content = InSource.getContentSize();
-		const int Grid = std::max(1, InPieces.Grid);
+		const cocos2d::Rect Whole{ Frame->getRect() };
+		const cocos2d::Size Content{ InSource.getContentSize() };
+		const int Grid{ std::max(1, InPieces.Grid) };
 		// an odd grid skips its middle cell: that is the turret dome, thrown on its own
 		std::vector<int> Cells;
 		for (int Index = 0; Index < Grid * Grid; ++Index)
@@ -624,33 +553,33 @@ void main()
 		{
 			std::swap(Cells[Index], Cells[model::VisualRandom().Int(0, Index)]);
 		}
-		const cocos2d::Vec2 Center = InSource.getPosition();
+		const cocos2d::Vec2 Center{ InSource.getPosition() };
 		for (int Index = 0; Index < std::min(InPieces.Count, static_cast<int>(Cells.size())); ++Index)
 		{
-			const int Column = Cells[Index] % Grid;
-			const int Row = Cells[Index] / Grid;
-			const float CellWide = Whole.size.width / Grid;
-			const float CellHigh = Whole.size.height / Grid;
+			const int Column{ Cells[Index] % Grid };
+			const int Row{ Cells[Index] / Grid };
+			const float CellWide{ Whole.size.width / Grid };
+			const float CellHigh{ Whole.size.height / Grid };
 			// a frame stored rotated in the atlas has its x axis along the atlas y and its y axis (up) along the atlas x
-			const float FromBottom = Whole.size.height - (Row + 1) * CellHigh;
-			const cocos2d::Rect Part = Frame->isRotated() ? cocos2d::Rect(Whole.origin.x + FromBottom, Whole.origin.y + Column * CellWide, CellWide, CellHigh)
-			                                              : cocos2d::Rect(Whole.origin.x + Column * CellWide, Whole.origin.y + Row * CellHigh, CellWide, CellHigh);
+			const float FromBottom{ Whole.size.height - (Row + 1) * CellHigh };
+			const cocos2d::Rect Part{ Frame->isRotated() ? cocos2d::Rect(Whole.origin.x + FromBottom, Whole.origin.y + Column * CellWide, CellWide, CellHigh)
+														 : cocos2d::Rect(Whole.origin.x + Column * CellWide, Whole.origin.y + Row * CellHigh, CellWide, CellHigh) };
 			cocos2d::SpriteFrame* const PieceFrame = cocos2d::SpriteFrame::createWithTexture(Frame->getTexture(), Part, Frame->isRotated(), cocos2d::Vec2::ZERO, Part.size);
 			cocos2d::Sprite* const Piece = cocos2d::Sprite::createWithSpriteFrame(PieceFrame);
 			const cocos2d::Vec2 Local((Column + 0.5f) * Content.width / Grid, (Grid - Row - 0.5f) * Content.height / Grid);
-			const cocos2d::Vec2 Position = Layer->convertToNodeSpace(InSource.convertToWorldSpace(Local));
+			const cocos2d::Vec2 Position{ Layer->convertToNodeSpace(InSource.convertToWorldSpace(Local)) };
 			Piece->setPosition(Position);
 			Piece->setRotation(InSource.getRotation());
 			Piece->setScale(InSource.getScaleX());
 			Piece->setColor(InPieces.Tint);
 			Layer->addChild(Piece, view::cocos::GetZOrder(model::RenderLayer::Effects));
-			cocos2d::Vec2 Outward = Position - Center;
+			cocos2d::Vec2 Outward{ Position - Center };
 			Outward = Outward.isZero() ? cocos2d::Vec2(0.0f, 1.0f) : Outward.getNormalized();
 			Outward.rotate(cocos2d::Vec2::ZERO, model::VisualRandom().Float(-0.5f, 0.5f));
-			const float Distance = InPieces.Distance * model::VisualRandom().Float(0.6f, 1.0f);
-			const float Seconds = InPieces.Seconds;
-			const float Hold = InPieces.HoldSeconds;
-			const float Brightness = InPieces.Brightness;
+			const float Distance{ InPieces.Distance * model::VisualRandom().Float(0.6f, 1.0f) };
+			const float Seconds{ InPieces.Seconds };
+			const float Hold{ InPieces.HoldSeconds };
+			const float Brightness{ InPieces.Brightness };
 			Piece->runAction(cocos2d::Sequence::create(
 				cocos2d::Spawn::create(
 					cocos2d::EaseOut::create(cocos2d::MoveBy::create(Seconds, Outward * Distance), 2.0f),
@@ -665,16 +594,16 @@ void main()
 
 	void SettleWreckPart(cocos2d::Sprite& InPart, const float InHoldSeconds, const bool bInPiece, const float InBrightness)
 	{
-		const std::string Tileset = GameContext::Get<DepthLook>().GetLevelTileset();
-		const cocos2d::Color3B Ground = GetScorchStyle(Tileset).Ground;
-		const float Width = InPart.getContentSize().width * std::abs(InPart.getScaleX());
+		const std::string Tileset{ GameContext::Get<DepthLook>().GetLevelTileset() };
+		const cocos2d::Color3B Ground{ GetScorchStyle(Tileset).Ground };
+		const float Width{ InPart.getContentSize().width * std::abs(InPart.getScaleX()) };
 		// charred: a strong dark multiply with the colour pulled toward the ground, so it reads as a dark part lying in the hole
 		InPart.setColor(cocos2d::Color3B::WHITE);
 		if (bInPiece)
 		{
 			// a cut piece of the hull: a flat charred brick (the soft-edged charring shader loses these tiny cells)
-			const float Shade = cocos2d::RandomHelper::random_real(0.8f, 1.15f);
-			const float Gain = Shade * InBrightness;
+			const float Shade{ cocos2d::RandomHelper::random_real(0.8f, 1.15f) };
+			const float Gain{ Shade * InBrightness };
 			InPart.setColor(cocos2d::Color3B(static_cast<GLubyte>(72 * Gain), static_cast<GLubyte>(62 * Gain), static_cast<GLubyte>(54 * Gain)));
 		}
 		else
@@ -685,7 +614,7 @@ void main()
 		InPart.setCascadeOpacityEnabled(true);
 		InPart.setLocalZOrder(view::cocos::GetZOrder(model::RenderLayer::Debris));
 		(void)Width;
-		const float Fade = cocos2d::RandomHelper::random_real(30.0f, 70.0f);
+		const float Fade{ cocos2d::RandomHelper::random_real(30.0f, 70.0f) };
 		InPart.runAction(cocos2d::Sequence::create(cocos2d::DelayTime::create(InHoldSeconds), cocos2d::FadeOut::create(Fade), cocos2d::RemoveSelf::create(), nullptr));
 	}
 
@@ -700,7 +629,7 @@ void main()
 		{
 			return;
 		}
-		auto Ring = cocos2d::DrawNode::create();
+		auto Ring{ cocos2d::DrawNode::create() };
 		Ring->drawCircle(cocos2d::Vec2::ZERO, TileSize * 0.6f, 0.0f, 32, false, cocos2d::Color4F(0.4f, 1.0f, 0.5f, 1.0f));
 		Ring->drawSolidCircle(cocos2d::Vec2::ZERO, TileSize * 0.6f, 0.0f, 32, cocos2d::Color4F(0.4f, 1.0f, 0.5f, 0.25f));
 		Ring->setPosition(InPosition);
@@ -725,7 +654,7 @@ void main()
 			return;
 		}
 
-		auto CurrentSprite = cocos2d::Sprite::createWithSpriteFrame(CurrentFrame);
+		auto CurrentSprite{ cocos2d::Sprite::createWithSpriteFrame(CurrentFrame) };
 		CurrentSprite->setPosition(InPosition);
 		CurrentSprite->setScale(EffectScale);
 		CurrentSprite->setOpacity(0);

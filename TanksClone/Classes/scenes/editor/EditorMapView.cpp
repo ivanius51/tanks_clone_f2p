@@ -10,6 +10,11 @@
 #include "services/LevelLegendManager.h"
 #include "ui/WidgetFactory.h"
 #include "ui/Widgets.h"
+#include "game/level/LevelLoader.h"
+#include "model/editor/EditorDocument.h"
+#include "model/editor/EditorLayout.h"
+#include "model/editor/EditorPalette.h"
+#include "model/editor/EditorTools.h"
 
 namespace game::view::cocos
 {
@@ -18,12 +23,12 @@ using editor::Style;
 
 namespace
 {
-	constexpr int ZMap = 1;
-	constexpr int ZMapChrome = 3;
-	constexpr int CellMargin = 1;
-	constexpr float PointRadiusInTiles = 0.3f;
-	constexpr int PointCircleSegments = 24;
-	constexpr int MaxMinimapSamples = 96;
+	constexpr int ZMap{ 1 };
+	constexpr int ZMapChrome{ 3 };
+	constexpr int CellMargin{ 1 };
+	constexpr float PointRadiusInTiles{ 0.3f };
+	constexpr int PointCircleSegments{ 24 };
+	constexpr int MaxMinimapSamples{ 96 };
 
 	long long CellKey(const model::EditorCell& InCell)
 	{
@@ -61,7 +66,10 @@ namespace
 
 EditorMapView::EditorMapView(const model::EditorDocument& InDocument, const model::EditorPalette& InPalette, const model::EditorToolController& InTools,
 	const model::EditorLayoutResult& InLayout)
-	: Document(InDocument), Palette(InPalette), Tools(InTools), Layout(InLayout)
+	: Document(InDocument)
+	, Palette(InPalette)
+	, Tools(InTools)
+	, Layout(InLayout)
 {
 	const ResourceManifest Manifest;
 	Tileset = Manifest.GetTilesetName("");
@@ -73,7 +81,7 @@ void EditorMapView::Attach(cocos2d::Node* const InParent)
 	MapClip = cocos2d::ClippingRectangleNode::create();
 	InParent->addChild(MapClip, ZMap);
 
-	auto Ground = cocos2d::DrawNode::create();
+	auto Ground{ cocos2d::DrawNode::create() };
 	MapClip->addChild(Ground, -1);
 	MapGround = Ground;
 
@@ -101,9 +109,9 @@ void EditorMapView::Rebuild()
 
 	MapContent->removeAllChildren();
 	CellNodes.Clear();
-	auto MapSurface = cocos2d::DrawNode::create();
-	const float Width = Viewport.GetContentSize().X;
-	const float Height = Viewport.GetContentSize().Y;
+	auto MapSurface{ cocos2d::DrawNode::create() };
+	const float Width{ Viewport.GetContentSize().X };
+	const float Height{ Viewport.GetContentSize().Y };
 	MapSurface->drawSolidRect(cocos2d::Vec2(0, 0), cocos2d::Vec2(Width, Height), Paint(model::Color(24, 28, 38)));
 	for (int Column = 0; Column <= Document.GetColumnCount(); ++Column)
 	{
@@ -126,7 +134,7 @@ void EditorMapView::Rebuild()
 
 void EditorMapView::ApplyScroll()
 {
-	const model::Vec2f Scroll = Viewport.GetScroll();
+	const model::Vec2f Scroll{ Viewport.GetScroll() };
 	MapContent->setPosition(Layout.MapView.GetMinX() - Scroll.X, Layout.MapView.GetMinY() - Scroll.Y);
 	UpdateVisibleCells();
 	RedrawChrome();
@@ -140,18 +148,18 @@ void EditorMapView::Scroll(const model::Vec2f& InDelta)
 
 void EditorMapView::UpdateVisibleCells()
 {
-	const model::Vec2f Scroll = Viewport.GetScroll();
-	const model::Vec2f View = Viewport.GetViewSize();
-	const int Rows = Document.GetRowCount();
-	const int Columns = Document.GetColumnCount();
-	const int FirstColumn = std::max(0, static_cast<int>(std::floor(Scroll.X / GetTileSize())) - CellMargin);
-	const int LastColumn = std::min(Columns - 1, static_cast<int>(std::floor((Scroll.X + View.X) / GetTileSize())) + CellMargin);
-	const int FirstRow = std::max(0, Rows - 1 - static_cast<int>(std::floor((Scroll.Y + View.Y) / GetTileSize())) - CellMargin);
-	const int LastRow = std::min(Rows - 1, Rows - 1 - static_cast<int>(std::floor(Scroll.Y / GetTileSize())) + CellMargin);
+	const model::Vec2f Scroll{ Viewport.GetScroll() };
+	const model::Vec2f View{ Viewport.GetViewSize() };
+	const int Rows{ Document.GetRowCount() };
+	const int Columns{ Document.GetColumnCount() };
+	const int FirstColumn{ std::max(0, static_cast<int>(std::floor(Scroll.X / GetTileSize())) - CellMargin) };
+	const int LastColumn{ std::min(Columns - 1, static_cast<int>(std::floor((Scroll.X + View.X) / GetTileSize())) + CellMargin) };
+	const int FirstRow{ std::max(0, Rows - 1 - static_cast<int>(std::floor((Scroll.Y + View.Y) / GetTileSize())) - CellMargin) };
+	const int LastRow{ std::min(Rows - 1, Rows - 1 - static_cast<int>(std::floor(Scroll.Y / GetTileSize())) + CellMargin) };
 
 	for (auto Found = CellNodes.begin(); Found != CellNodes.end();)
 	{
-		const model::EditorCell Cell = CellOfKey(Found->Key);
+		const model::EditorCell Cell{ CellOfKey(Found->Key) };
 		if (Cell.Row < FirstRow || Cell.Row > LastRow || Cell.Column < FirstColumn || Cell.Column > LastColumn)
 		{
 			Found->Value->removeFromParent();
@@ -189,7 +197,7 @@ void EditorMapView::RefreshCell(const model::EditorCell& InCell)
 	{
 		return;
 	}
-	const model::Vec2f Centre = Viewport.CellCenter(InCell, GetTileSize());
+	const model::Vec2f Centre{ Viewport.CellCenter(InCell, GetTileSize()) };
 	Tile->setPosition(Centre.X, Centre.Y);
 	Tile->setScale(Tile->getScale() * Zoom);
 	MapContent->addChild(Tile);
@@ -203,7 +211,7 @@ bool EditorMapView::IsMapSizeShown() const
 
 void EditorMapView::SyncCells()
 {
-	const TArray<std::string>& Rows = Document.GetRows();
+	const TArray<std::string>& Rows{ Document.GetRows() };
 	for (int Row = 0; Row < Document.GetRowCount(); ++Row)
 	{
 		if (Rows[Row] == ShownRows[Row])
@@ -253,10 +261,10 @@ void EditorMapView::RedrawChrome()
 		Fill(Viewport.GetVerticalThumb(Layout.VerticalBar), Style().PanelBorder);
 	}
 
-	const model::RectF& Minimap = Layout.Minimap;
+	const model::RectF& Minimap{ Layout.Minimap };
 	if (Minimap.Size.X > 0.0f && (Viewport.CanScrollX() || Viewport.CanScrollY()))
 	{
-		const model::RectF Shown = Viewport.GetMinimapViewRect(Minimap);
+		const model::RectF Shown{ Viewport.GetMinimapViewRect(Minimap) };
 		MapChrome->drawRect(ToCocos(Shown.Origin), ToCocos(Shown.Origin + Shown.Size), Paint(model::Color(255, 205, 70)));
 		MapChrome->drawRect(ToCocos(Minimap.Origin), ToCocos(Minimap.Origin + Minimap.Size), Paint(Style().PanelBorder));
 	}
@@ -267,31 +275,31 @@ void EditorMapView::RedrawChrome()
 void EditorMapView::RedrawMinimapTiles()
 {
 	MinimapTiles->clear();
-	const model::RectF& Minimap = Layout.Minimap;
+	const model::RectF& Minimap{ Layout.Minimap };
 	if (Minimap.Size.X <= 0.0f || !(Viewport.CanScrollX() || Viewport.CanScrollY()) || Document.GetColumnCount() == 0)
 	{
 		return;
 	}
 	MinimapTiles->drawSolidRect(ToCocos(Minimap.Origin), ToCocos(Minimap.Origin + Minimap.Size), Paint(model::Color(10, 12, 18, 220)));
 
-	const model::RectF Content = Viewport.GetMinimapContentRect(Minimap);
-	const int Rows = Document.GetRowCount();
-	const int Columns = Document.GetColumnCount();
-	const int StepRow = std::max(1, (Rows + MaxMinimapSamples - 1) / MaxMinimapSamples);
-	const int StepColumn = std::max(1, (Columns + MaxMinimapSamples - 1) / MaxMinimapSamples);
-	const float CellWidth = Content.Size.X / Columns;
-	const float CellHeight = Content.Size.Y / Rows;
+	const model::RectF Content{ Viewport.GetMinimapContentRect(Minimap) };
+	const int Rows{ Document.GetRowCount() };
+	const int Columns{ Document.GetColumnCount() };
+	const int StepRow{ std::max(1, (Rows + MaxMinimapSamples - 1) / MaxMinimapSamples) };
+	const int StepColumn{ std::max(1, (Columns + MaxMinimapSamples - 1) / MaxMinimapSamples) };
+	const float CellWidth{ Content.Size.X / Columns };
+	const float CellHeight{ Content.Size.Y / Rows };
 	for (int Row = 0; Row < Rows; Row += StepRow)
 	{
 		for (int Column = 0; Column < Columns; Column += StepColumn)
 		{
-			const char Tile = Document.GetTile({ Row, Column });
+			const char Tile{ Document.GetTile({ Row, Column }) };
 			if (Tile == tiles::Empty)
 			{
 				continue;
 			}
-			const float X = Content.GetMinX() + Column * CellWidth;
-			const float Y = Content.GetMaxY() - (Row + StepRow) * CellHeight;
+			const float X{ Content.GetMinX() + Column * CellWidth };
+			const float Y{ Content.GetMaxY() - (Row + StepRow) * CellHeight };
 			MinimapTiles->drawSolidRect(cocos2d::Vec2(X, Y), cocos2d::Vec2(X + std::max(1.0f, CellWidth * StepColumn), Y + std::max(1.0f, CellHeight * StepRow)),
 				Paint(TileColor(Tile)));
 		}
@@ -300,9 +308,9 @@ void EditorMapView::RedrawMinimapTiles()
 
 void EditorMapView::DrawFloorTint()
 {
-	const model::LevelLegend& Legend = GameContext::Get<LevelLegendManager>().Get();
-	const float Tile = GetTileSize();
-	const model::Vec2f Scroll = Viewport.GetScroll();
+	const model::LevelLegend& Legend{ GameContext::Get<LevelLegendManager>().Get() };
+	const float Tile{ GetTileSize() };
+	const model::Vec2f Scroll{ Viewport.GetScroll() };
 	for (std::size_t Row = 0; Row < Document.GetFloor().Size(); ++Row)
 	{
 		for (std::size_t Column = 0; Column < Document.GetFloor()[Row].size(); ++Column)
@@ -312,13 +320,13 @@ void EditorMapView::DrawFloorTint()
 			{
 				continue;
 			}
-			const model::Vec2f Centre = Viewport.CellCenter(model::EditorCell{ static_cast<int>(Row), static_cast<int>(Column) }, Tile);
-			const model::Vec2f Screen = Layout.MapView.Origin + Centre - Scroll;
+			const model::Vec2f Centre{ Viewport.CellCenter(model::EditorCell{ static_cast<int>(Row), static_cast<int>(Column) }, Tile) };
+			const model::Vec2f Screen{ Layout.MapView.Origin + Centre - Scroll };
 			if (!Layout.MapView.Contains(Screen))
 			{
 				continue;
 			}
-			const float Half = Tile * 0.5f;
+			const float Half{ Tile * 0.5f };
 			MapChrome->drawSolidRect(cocos2d::Vec2(Screen.X - Half, Screen.Y - Half), cocos2d::Vec2(Screen.X + Half, Screen.Y + Half), Paint(model::Color(Floor->Tint.R, Floor->Tint.G, Floor->Tint.B, 110)));
 		}
 	}
@@ -326,18 +334,18 @@ void EditorMapView::DrawFloorTint()
 
 void EditorMapView::DrawPointMarkers()
 {
-	const float Tile = GetTileSize();
-	const std::string Selected = SelectedPoint();
-	const model::Vec2f Scroll = Viewport.GetScroll();
+	const float Tile{ GetTileSize() };
+	const std::string Selected{ SelectedPoint() };
+	const model::Vec2f Scroll{ Viewport.GetScroll() };
 	for (const model::LevelPoint& Point : Document.GetLayers().GetPoints())
 	{
-		const model::Vec2f Centre = Viewport.CellCenter(model::EditorCell{ Point.Row, Point.Column }, Tile);
-		const model::Vec2f Screen = Layout.MapView.Origin + Centre - Scroll;
+		const model::Vec2f Centre{ Viewport.CellCenter(model::EditorCell{ Point.Row, Point.Column }, Tile) };
+		const model::Vec2f Screen{ Layout.MapView.Origin + Centre - Scroll };
 		if (!Layout.MapView.Contains(Screen))
 		{
 			continue;
 		}
-		const float Radius = Tile * PointRadiusInTiles;
+		const float Radius{ Tile * PointRadiusInTiles };
 		const cocos2d::Vec2 Position(Screen.X, Screen.Y);
 		MapChrome->drawSolidCircle(Position, Radius, 0.0f, PointCircleSegments, Paint(model::Color(226, 75, 74)));
 		if (Point.Name == Selected)
@@ -354,9 +362,9 @@ void EditorMapView::UpdateSelectionMark()
 	{
 		return;
 	}
-	const model::Vec2f Centre = Viewport.CellCenter(Tools.GetSelection(), GetTileSize());
-	const float Half = GetTileSize() / 2;
-	const model::Color Color = Tools.IsMovePending() ? model::Color(255, 140, 40) : model::Color(255, 205, 70);
+	const model::Vec2f Centre{ Viewport.CellCenter(Tools.GetSelection(), GetTileSize()) };
+	const float Half{ GetTileSize() / 2 };
+	const model::Color Color{ Tools.IsMovePending() ? model::Color(255, 140, 40) : model::Color(255, 205, 70) };
 	SelectionMark->drawRect(cocos2d::Vec2(Centre.X - Half, Centre.Y - Half), cocos2d::Vec2(Centre.X + Half, Centre.Y + Half), Paint(Color));
 	SelectionMark->drawRect(cocos2d::Vec2(Centre.X - Half + 1, Centre.Y - Half + 1), cocos2d::Vec2(Centre.X + Half - 1, Centre.Y + Half - 1), Paint(Color));
 }
@@ -369,7 +377,7 @@ cocos2d::Node* EditorMapView::CreateTileNode(const char InTile) const
 		return nullptr;
 	}
 
-	auto Tile = widgets::CreateFrameSprite(GetEntryFrame(*Entry));
+	auto Tile{ widgets::CreateFrameSprite(GetEntryFrame(*Entry)) };
 	if (Tile)
 	{
 		Tile->setScale(Entry->MapScale);
@@ -409,8 +417,8 @@ float EditorMapView::ComputeFitZoom() const
 	{
 		return Zoom;
 	}
-	const model::Vec2f View = Layout.MapView.Size;
-	const float Fit = std::min(View.X / (Document.GetColumnCount() * game::TileSize), View.Y / (Document.GetRowCount() * game::TileSize));
+	const model::Vec2f View{ Layout.MapView.Size };
+	const float Fit{ std::min(View.X / (Document.GetColumnCount() * game::TileSize), View.Y / (Document.GetRowCount() * game::TileSize)) };
 	return std::clamp(Fit, Style().MinZoom, Style().MaxZoom);
 }
 
@@ -423,7 +431,7 @@ void EditorMapView::FitMap()
 void EditorMapView::SyncTileset(const std::string& InTileset)
 {
 	const ResourceManifest Manifest;
-	const std::string Wanted = Manifest.GetTilesetName(InTileset);
+	const std::string Wanted{ Manifest.GetTilesetName(InTileset) };
 	if (Wanted != Tileset)
 	{
 		Tileset = Wanted;

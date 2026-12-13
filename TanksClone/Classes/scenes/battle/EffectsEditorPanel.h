@@ -4,8 +4,12 @@
 
 #include "cocos2d.h"
 
-#include "model/editor/JsonNumberSheet.h"
 #include "templates/TContainers.h"
+
+namespace game::model
+{
+struct JsonNumber;
+}
 
 namespace game::view::cocos
 {
@@ -32,15 +36,15 @@ private:
 	float GetMax(const model::JsonNumber& InNumber) const;
 	std::string GetSourcePath() const;
 
-	cocos2d::Node* Host = nullptr;
-	cocos2d::Node* World = nullptr;
+	cocos2d::Node* Host{ nullptr };
+	cocos2d::Node* World{ nullptr };
 	cocos2d::Vec2 Spot;
-	LayoutWidget* List = nullptr;
-	LayoutWidget* Numbers = nullptr;
+	LayoutWidget* List{ nullptr };
+	LayoutWidget* Numbers{ nullptr };
 	std::string Text;
 	TArray<std::string> Effects;
-	int Selected = 0;
-	int Page = 0;
+	int Selected{ 0 };
+	int Page{ 0 };
 	std::string Section;
 	/** The sliders' upper ends, fixed while an effect is open so a slider does not rescale under the mouse. */
 	TArray<float> Maxima;

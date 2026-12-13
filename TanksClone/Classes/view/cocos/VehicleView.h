@@ -5,7 +5,12 @@
 #include "cocos2d.h"
 
 #include "model/render/HullMotion.h"
-#include "model/render/TankColors.h"
+
+namespace game::model
+{
+class TankColorSettings;
+struct TankSlotColors;
+}
 
 namespace game::view::cocos
 {
@@ -27,7 +32,7 @@ public:
 	/** Where a muzzle point appears on screen after the tilt. */
 	cocos2d::Vec2 TiltMuzzle(cocos2d::Sprite& InHull, const cocos2d::Vec2& InMuzzle) const;
 	/** Lights the hull and its turret, painted in the colours of the player slot. */
-	void UpdateLight(cocos2d::Sprite& InHull, int InColorSlot) const;
+	void UpdateLight(cocos2d::Sprite& InHull, int InColorSlot, const model::TankSlotColors* InColors) const;
 
 private:
 	/** Copies of the silhouette from the shadow towards InReach (its own space). */
@@ -39,11 +44,11 @@ private:
 	/** How far the body is drawn off its place this frame, in tiles. */
 	model::Vec2f UpdateMotion(const cocos2d::Vec2& InPosition);
 
-	cocos2d::Node* BodyShadowNode = nullptr;
+	cocos2d::Node* BodyShadowNode{ nullptr };
 	/** The dark ellipse right under the hull, where it meets the ground. */
-	cocos2d::Node* ContactShadowNode = nullptr;
+	cocos2d::Node* ContactShadowNode{ nullptr };
 	model::HullMotion Motion{ LoadMotion() };
 	cocos2d::Vec2 LastPosition;
-	double LastTime = -1.0;
+	double LastTime{ -1.0 };
 };
 } // namespace game::view::cocos

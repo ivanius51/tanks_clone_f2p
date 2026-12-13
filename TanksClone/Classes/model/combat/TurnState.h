@@ -27,13 +27,13 @@ public:
 private:
 	float GetProgress() const;
 
-	float From = 0.0f;
-	float Delta = 0.0f;
-	float Previous = 0.0f;
-	float Duration = 0.0f;
-	float Elapsed = 0.0f;
-	float EaseRate = 2.0f;
-	bool bIsTurning = false;
-	bool bIsReversed = false;
+	float From{ 0.0f };
+	float Delta{ 0.0f };
+	float Previous{ 0.0f };
+	float Duration{ 0.0f };
+	float Elapsed{ 0.0f };
+	float EaseRate{ 2.0f };
+	bool bIsTurning{ false };
+	bool bIsReversed{ false };
 };
 } // namespace game::model

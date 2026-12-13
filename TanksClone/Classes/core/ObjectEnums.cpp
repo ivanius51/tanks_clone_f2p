@@ -17,7 +17,7 @@ namespace
 	{
 		if (InValue.IsString())
 		{
-			const std::string CurrentName = InValue.AsString();
+			const std::string CurrentName{ InValue.AsString() };
 			for (const auto& CurrentEntry : InNames)
 			{
 				if (CurrentName == CurrentEntry.first)
@@ -82,7 +82,7 @@ namespace
 	};
 
 	// The one place that lists the enemy classes.
-	const std::array<EnemyName, 4> EnemyNames = { { { EEnemyType::Light, "Light" },
+	const std::array<EnemyName, 4> EnemyNames{ { { EEnemyType::Light, "Light" },
 		{ EEnemyType::Medium, "Medium" },
 		{ EEnemyType::Heavy, "Heavy" },
 		{ EEnemyType::Boss, "Boss" } } };

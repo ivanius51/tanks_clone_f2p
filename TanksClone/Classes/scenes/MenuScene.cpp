@@ -2,6 +2,7 @@
 #include "scenes/MenuScene.h"
 
 #include <algorithm>
+#include <optional>
 #include <string>
 
 #include "core/BuildInfo.h"
@@ -17,14 +18,15 @@
 #include "scenes/SceneUtils.h"
 #include "scenes/SettingsScene.h"
 #include "scenes/UpgradesScene.h"
+#include "scenes/menu/ProfileWindow.h"
+#include "scenes/menu/TankPreview.h"
 #include "services/ConfigRefs.h"
 #include "services/DifficultyManager.h"
+#include "services/InputManager.h"
 #include "services/MusicManager.h"
 #include "services/ProfileManager.h"
 #include "services/StringsManager.h"
 #include "services/TankCondition.h"
-#include "services/ResourceManager.h"
-#include "game/ObjectsFactory.h"
 #include "game/TankStateScript.h"
 #include "game/objects/Vehicle.h"
 #include "services/UiStyle.h"
@@ -36,6 +38,7 @@
 #include "ui/WidgetFactory.h"
 #include "ui/Widgets.h"
 #include "templates/TContainers.h"
+#include "view/cocos/CocosObjectVisual.h"
 
 namespace game::view::cocos
 {
@@ -48,9 +51,10 @@ namespace
 		return Found ? *Found : 0;
 	}
 
-	constexpr int OverlayZ = 100;
-	constexpr float GarageTankTiles = 1.1f;
-	constexpr float GarageTankSize = 130.0f;
+	constexpr int OverlayZ{ 100 };
+	constexpr float SeatTankFreeOpacity{ 0.55f };
+	constexpr int GarageTankColorSlot{ 0 };
+	constexpr int SeatTankColorSlot{ 1 };
 
 	std::string Text(const char* const InId)
 	{
@@ -59,8 +63,8 @@ namespace
 
 	int NextLevelIndex()
 	{
-		const int Count = LevelLoader::GetBuiltinCount();
-		return std::max(0, std::min(GameContext::Get<ProfileManager>().Get().LevelsCompleted, Count - 1));
+		const int Count{ LevelLoader::GetBuiltinCount() };
+		return std::max(0, std::min(GameContext::Get<ProfileManager>().GetOwner().LevelsCompleted, Count - 1));
 	}
 
 	LayoutWidget* FindContainer(LayoutWidget& InRoot, const std::string& InId)
@@ -92,6 +96,23 @@ namespace
 			}
 		}
 		return nullptr;
+	}
+
+	LayoutWidget* FindSeat(LayoutWidget& InRoot)
+	{
+		LayoutWidget* const Side = InRoot.FindWidget("side");
+		return Side ? Side->FindWidget("seat") : nullptr;
+	}
+
+	std::string PadText(const char* const InId, const model::DeviceId InDevice)
+	{
+		std::string Result{ Text(InId) };
+		const std::size_t At{ Result.find("{0}") };
+		if (At != std::string::npos)
+		{
+			Result.replace(At, 3, std::to_string(static_cast<int>(InDevice - model::FirstPadDevice) + 1));
+		}
+		return Result;
 	}
 }
 
@@ -126,7 +147,7 @@ bool MenuScene::init()
 	}
 	ShowStatus();
 
-	const TankCondition Condition = TankCondition::ForLevel(NextLevelIndex());
+	const TankCondition Condition{ TankCondition::ForProfile(GameContext::Get<ProfileManager>().GetOwner().Id.View()) };
 	model::CustomLibrary Customs;
 	Customs.Load(GameContext::Get().GetStorage());
 	TArray<widgets::Overlay::ButtonSpec> CampaignButtons;
@@ -136,8 +157,8 @@ bool MenuScene::init()
 		{
 			continue;
 		}
-		const std::string Id = Campaign.Id.ToString();
-		const int Next = Customs.GetNextPosition(Id);
+		const std::string Id{ Campaign.Id.ToString() };
+		const int Next{ Customs.GetNextPosition(Id) };
 		CampaignButtons.PushBack({ Campaign.Name.ToString() + "  " + std::to_string(Campaign.CompletedLevels) + "/" + std::to_string(Campaign.LevelIds.Size()),
 			[Id, Next]()
 			{ SwitchScene(GameScene::CreateCampaignScene(FPersistentString::Find(Id), Next)); } });
@@ -175,11 +196,25 @@ bool MenuScene::init()
 			{ SwitchScene(SettingsScene::CreateScene()); } },
 		{ "debug", [this]()
 			{ ShowDebugMenu(); } },
+		{ "seat", [this]()
+			{ ToggleSeat(); } },
+		{ "seat_profile", [this]()
+			{ ShowProfileWindow(1); } },
+		{ "profile", [this]()
+			{ ShowProfileWindow(0); } },
+		{ "seat_repair", [this]()
+			{
+				if (TankCondition::ForProfile(GameContext::Get<ProfileManager>().GetSeatProfileId(1)).Repair())
+				{
+					ShowStatus();
+					RefreshSeat();
+				}
+			} },
 		{ "credits", [this]()
 			{ ShowCredits(); } },
 		{ "repair", []()
 			{
-				if (TankCondition::ForLevel(NextLevelIndex()).Repair())
+				if (TankCondition::ForProfile(GameContext::Get<ProfileManager>().GetOwner().Id.View()).Repair())
 				{
 					SwitchScene(MenuScene::CreateScene());
 				}
@@ -188,12 +223,18 @@ bool MenuScene::init()
 			{ cocos2d::Director::getInstance()->end(); } }
 	};
 
-	auto List = widgets::ButtonList::create();
+	auto List{ widgets::ButtonList::create() };
 	addChild(List);
-	const cocos2d::Size DefaultSize = widgets::ScaleUi(cocos2d::Size(widgets::GetMenuButtonMetrics(Menu, "main").Width, widgets::GetMenuButtonMetrics(Menu, "main").Height));
+	MenuButtons = List;
+	const cocos2d::Size DefaultSize{ widgets::ScaleUi(cocos2d::Size(widgets::GetMenuButtonMetrics(Menu, "main").Width, widgets::GetMenuButtonMetrics(Menu, "main").Height)) };
 	for (const MenuEntry& Entry : ResolveMenuEntries(*Menu, Bindings, false))
 	{
-		LayoutWidget* const Host = FindContainer(*Group, Entry.Item->Container.empty() ? Menu->Container : Entry.Item->Container);
+		LayoutWidget* Host{ FindContainer(*Group, Entry.Item->Container.empty() ? Menu->Container : Entry.Item->Container) };
+		if (Entry.Item->Container == "seat")
+		{
+			LayoutWidget* const Seat = FindSeat(*Group);
+			Host = Seat ? Seat->FindWidget("buttons") : nullptr;
+		}
 		if (!Host)
 		{
 			continue;
@@ -202,6 +243,18 @@ bool MenuScene::init()
 		if (Entry.Item->Id == "repair")
 		{
 			NewButton->SetText(Entry.Caption + "  {icon:bonus_coin} " + std::to_string(Condition.GetRepairCost()));
+		}
+		if (Entry.Item->Id == "seat")
+		{
+			SeatButton = NewButton;
+		}
+		if (Entry.Item->Id == "seat_profile")
+		{
+			SeatProfileButton = NewButton;
+		}
+		if (Entry.Item->Id == "seat_repair")
+		{
+			SeatRepairButton = NewButton;
 		}
 		Host->AppendNode(NewButton);
 		List->AddButton(NewButton);
@@ -215,12 +268,302 @@ bool MenuScene::init()
 		ShowGarageTank(*Garage, Condition);
 		Garage->SetText("condition", Text("MENU_CONDITION") + ": " + std::to_string(static_cast<int>(std::lround(Condition.GetHealthShare() * 100))) + "%");
 	}
+	if (LayoutWidget* const Seat = FindSeat(*Group))
+	{
+		Group->Relayout();
+		ShowSeatTank(*Seat);
+		RefreshSeat();
+	}
+	scheduleOnce([this](const float)
+		{ RefreshPreviewLayout(); }, 0.01f, "menu_preview_layout");
+	// A Start pressed in another menu is stale here.
+	model::DeviceId Stale{ 0 };
+	GameContext::Get<InputManager>().TakeMenuOffer(Stale);
+	scheduleUpdate();
 	return true;
+}
+
+void MenuScene::onEnterTransitionDidFinish()
+{
+	TypedScene::onEnterTransitionDidFinish();
+	bPreviewTransitionReady = true;
+	RefreshPreviewLayout();
+}
+
+void MenuScene::ShowSeatTank(LayoutWidget& InSeat)
+{
+	cocos2d::Node* const Slot = InSeat.FindPart("tank");
+	if (!Slot)
+	{
+		return;
+	}
+	Slot->setName("MENU_SEAT_SLOT");
+	SeatStage = TankPreview::CreateStage();
+	SeatStage->setName("MENU_SEAT_STAGE");
+	addChild(SeatStage, 1);
+	SeatTank = TankPreview::CreateTank(*SeatStage, SeatTankColorSlot, "SEAT_TANK");
+	if (!SeatTank)
+	{
+		return;
+	}
+	TankPreview::Center(*this, *Slot, *SeatStage, SeatTank);
+	const cocos2d::Vec2 Center{ SeatStage->getPosition() };
+	// The empty hatch: nobody drives this tank yet.
+	if (LayoutWidget* const Hatch = LayoutWidget::Create(ids::widgets::SeatHatch))
+	{
+		Hatch->setScale(widgets::GetUiScale());
+		Hatch->setPosition(Center);
+		addChild(Hatch, 2);
+		Hatch->runAction(cocos2d::RepeatForever::create(cocos2d::Sequence::create(cocos2d::ScaleTo::create(0.7f, widgets::GetUiScale() * 1.15f), cocos2d::ScaleTo::create(0.7f, widgets::GetUiScale()), nullptr)));
+		SeatHatch = Hatch;
+	}
+}
+
+void MenuScene::RefreshSeat()
+{
+	LayoutWidget* const Seat = Group ? FindSeat(*Group) : nullptr;
+	if (!Seat)
+	{
+		return;
+	}
+	InputManager& Input{ GameContext::Get<InputManager>() };
+	const model::DeviceId Device{ Input.GetDeviceOfSlot(1) };
+	const bool bTaken{ Input.IsSlotTaken(1) };
+	const bool bLost{ bTaken && Input.IsSlotSuspended(1) };
+	const int State{ !bTaken ? 0 : (bLost ? 1 : 2) };
+	// A seated guest has a profile: the one this seat had last, or a new one.
+	ProfileManager& Profiles{ GameContext::Get<ProfileManager>() };
+	if (bTaken)
+	{
+		Profiles.EnsureSeatProfile(1);
+	}
+	const PlayerProfile* const Guest = Profiles.Find(Profiles.GetSeatProfileId(1));
+	std::optional<TankCondition> Condition;
+	if (bTaken && Guest)
+	{
+		Condition = TankCondition::ForProfile(Guest->Id.View());
+	}
+	std::string Shown{ std::to_string(State) + "/" + std::to_string(static_cast<int>(Device)) };
+	if (Guest)
+	{
+		Shown += "/" + Guest->Id.ToString() + "/" + std::to_string(Condition ? Condition->GetDeaths() : 0) + "/" + std::to_string(Guest->Coins);
+	}
+	if (Shown == SeatShown)
+	{
+		return;
+	}
+	SeatShown = std::move(Shown);
+	const char* const Caption = !bTaken ? "COOP_SEAT_FREE" : (bLost ? "COOP_SEAT_LOST" : (Device >= model::FirstPadDevice ? "COOP_SEAT_PAD" : "COOP_SEAT_KEYBOARD"));
+	Seat->SetText("caption", PadText(Caption, Device));
+	if (SeatButton)
+	{
+		SeatButton->SetText(Text(bTaken ? "COOP_SEAT_LEAVE" : "COOP_SEAT_JOIN"));
+	}
+	const bool bDamaged{ Condition && Condition->IsDamaged() };
+	if (SeatProfileButton)
+	{
+		SeatProfileButton->setVisible(bTaken);
+		// The window would close at once for a lost pad.
+		SeatProfileButton->SetEnabled(bTaken && !bLost);
+		if (Guest)
+		{
+			std::string Name{ Text("COOP_PROFILE") };
+			if (const std::size_t At = Name.find("{0}"); At != std::string::npos)
+			{
+				Name.replace(At, 3, Guest->Name);
+			}
+			SeatProfileButton->SetText(Name + "  {icon:bonus_coin} " + std::to_string(Guest->Coins));
+		}
+	}
+	if (SeatRepairButton)
+	{
+		SeatRepairButton->setVisible(bDamaged);
+		SeatRepairButton->SetEnabled(bDamaged && Condition->CanAffordRepair());
+		if (bDamaged)
+		{
+			SeatRepairButton->SetText(Text("MENU_REPAIR") + "  {icon:bonus_coin} " + std::to_string(Condition->GetRepairCost()));
+			SeatRepairButton->SetSubtitle(Text("MENU_CONDITION") + ": " + std::to_string(static_cast<int>(std::lround(Condition->GetHealthShare() * 100))) + "%");
+		}
+	}
+	if (SeatTank)
+	{
+		SeatTank->SetColors(Guest ? Guest->Colors : model::TankSlotColors());
+		TankStateScript::Apply(*SeatTank, TankStateScript::ForHealthShare(Condition ? Condition->GetHealthShare() : 1.0f));
+		if (SeatTank->GetVisual())
+		{
+			SeatTank->GetVisual()->RefreshTankLook();
+		}
+	}
+	Group->Relayout();
+	if (MenuButtons)
+	{
+		MenuButtons->LeaveDisabled();
+	}
+	if (bPreviewLayoutReady)
+	{
+		RefreshPreviewLayout();
+	}
+	if (SeatHatch)
+	{
+		SeatHatch->setVisible(State != 2);
+	}
+	if (SeatTank)
+	{
+		SeatTank->SetVisualOpacity(State == 2 ? 1.0f : SeatTankFreeOpacity);
+	}
+}
+
+void MenuScene::RefreshPreviewLayout()
+{
+	if (!Group)
+	{
+		return;
+	}
+	if (LayoutWidget* const Garage = FindContainer(*Group, "body"))
+	{
+		if (cocos2d::Node* const Slot = Garage->FindPart("tank"); Slot && GarageStage)
+		{
+			TankPreview::Center(*this, *Slot, *GarageStage, GarageTank);
+		}
+	}
+	if (LayoutWidget* const Seat = FindSeat(*Group))
+	{
+		if (cocos2d::Node* const Slot = Seat->FindPart("tank"); Slot && SeatStage)
+		{
+			TankPreview::Center(*this, *Slot, *SeatStage, SeatTank);
+			if (SeatHatch)
+			{
+				SeatHatch->setPosition(SeatStage->getPosition());
+			}
+		}
+	}
+	if (GarageTank)
+	{
+		GarageTank->SetCulled(false);
+		GarageTank->SetVisualVisible(true);
+		GarageTank->GetAttachments().Pulse("light");
+	}
+	if (SeatTank)
+	{
+		SeatTank->SetCulled(false);
+		SeatTank->SetVisualVisible(true);
+		SeatTank->GetAttachments().Pulse("light");
+	}
+	bPreviewLayoutReady = true;
+}
+
+void MenuScene::ShowProfileWindow(const std::size_t InSeat)
+{
+	// The menu is drawn again with the new names and colours.
+	if (widgets::Overlay* const Window = ProfileWindow::Create(InSeat, []()
+			{ SwitchScene(MenuScene::CreateScene()); }))
+	{
+		addChild(Window, OverlayZ);
+	}
+}
+
+void MenuScene::ToggleSeat()
+{
+	InputManager& Input{ GameContext::Get<InputManager>() };
+	if (Input.IsSlotTaken(1))
+	{
+		Input.SetSolo();
+	}
+	else
+	{
+		WaitForJoin();
+	}
+}
+
+void MenuScene::AskJoin(const model::DeviceId InDevice)
+{
+	TArray<widgets::Overlay::ButtonSpec> Buttons;
+	MenuBindings Bindings;
+	Bindings.Actions = {
+		{ "yes", [this, InDevice]()
+			{
+				GameContext::Get<InputManager>().ConfirmJoin(InDevice);
+				ClosePopup();
+			} },
+		{ "no", [this]()
+			{ ClosePopup(); } }
+	};
+	const viewmodel::MenuDef* const Menu = GameContext::Get<UiStyle>().FindMenu(ids::menus::ConfirmJoin);
+	if (!Menu)
+	{
+		return;
+	}
+	const TArray<MenuEntry> Entries{ ResolveMenuEntries(*Menu, Bindings, false) };
+	for (const MenuEntry& Entry : Entries)
+	{
+		Buttons.PushBack({ Entry.Caption, Entry.Action });
+	}
+	JoinPopup = widgets::Overlay::create(Text("COOP_CONNECT_TITLE"), PadText("COOP_CONNECT_TEXT", InDevice), Buttons, widgets::GetMenuButtonMetrics(Menu, Menu->ButtonStyle).Height, ids::widgets::Overlay, &Entries);
+	if (JoinPopup)
+	{
+		addChild(JoinPopup, OverlayZ);
+	}
+}
+
+void MenuScene::WaitForJoin()
+{
+	MenuBindings Bindings;
+	Bindings.Actions = {
+		{ "no", [this]()
+			{
+				GameContext::Get<InputManager>().SetSolo();
+				ClosePopup();
+			} }
+	};
+	JoinPopup = widgets::Overlay::CreateFromMenu(ids::menus::JoinWait, Bindings);
+	if (!JoinPopup)
+	{
+		return;
+	}
+	addChild(JoinPopup, OverlayZ);
+	bWaitingJoin = true;
+	GameContext::Get<InputManager>().StartJoin();
+}
+
+void MenuScene::ClosePopup()
+{
+	// Closed on the next frame: the button that asked for it is inside the popup.
+	bWaitingJoin = false;
+	if (JoinPopup)
+	{
+		JoinPopup->runAction(cocos2d::RemoveSelf::create());
+		JoinPopup = nullptr;
+	}
+}
+
+void MenuScene::update(const float InDelta)
+{
+	Scene::update(InDelta);
+	InputManager& Input{ GameContext::Get<InputManager>() };
+	model::DeviceId Offered{ 0 };
+	if (Input.TakeMenuOffer(Offered) && !widgets::Overlay::IsShown() && !Input.IsSlotTaken(1))
+	{
+		AskJoin(Offered);
+	}
+	// A device answered, or its Escape cancelled the wait.
+	if (bWaitingJoin && !Input.IsJoining())
+	{
+		ClosePopup();
+		if (Input.IsSlotTaken(1))
+		{
+			Input.ReleaseMainSeat();
+		}
+		else
+		{
+			Input.SetSolo();
+		}
+	}
+	RefreshSeat();
 }
 
 void MenuScene::ShowCustomMenu(const TArray<widgets::Overlay::ButtonSpec>& InCampaignButtons)
 {
-	const bool bHasCampaigns = InCampaignButtons.Size() > 1;
+	const bool bHasCampaigns{ InCampaignButtons.Size() > 1 };
 	MenuBindings Bindings;
 	Bindings.Conditions = {
 		{ "has_custom_level", []()
@@ -250,20 +593,22 @@ void MenuScene::ShowGarageTank(LayoutWidget& InGarage, const TankCondition& InCo
 	{
 		return;
 	}
-	const cocos2d::Vec2 Center = Slot->getParent()->convertToWorldSpace(Slot->getPosition());
-	GarageStage = cocos2d::Node::create();
-	GarageStage->setPosition(convertToNodeSpace(Center));
-	GarageStage->setScale(GarageTankSize * widgets::GetUiScale() / (TileSize * GarageTankTiles));
+	Slot->setName("MENU_GARAGE_SLOT");
+	GarageStage = TankPreview::CreateStage();
+	GarageStage->setName("MENU_GARAGE_STAGE");
 	addChild(GarageStage, 1);
-	model::JsonValue::Object Overrides;
-	Overrides.InsertOrAssign("position", model::JsonValue(model::Vec2f{ 0.0f, 0.0f }));
-	GarageTank = GameContext::Get<ObjectsFactory>().CreateFromConfig<Vehicle>(GameContext::Get<ResourceManager>().ResolvePath(ids::configs::PlayerTank, model::ResourceKind::Config).View(), GarageStage, Overrides);
+	GarageTank = TankPreview::CreateTank(*GarageStage, GarageTankColorSlot, "GARAGE_TANK");
 	if (!GarageTank)
 	{
 		return;
 	}
-	GarageTank->SetFrozen(true);
+	GarageTank->SetColors(GameContext::Get<ProfileManager>().GetOwner().Colors);
 	TankStateScript::Apply(*GarageTank, TankStateScript::ForHealthShare(InCondition.GetHealthShare()));
+	if (GarageTank->GetVisual())
+	{
+		GarageTank->GetVisual()->RefreshTankLook();
+	}
+	TankPreview::Center(*this, *Slot, *GarageStage, GarageTank);
 }
 
 void MenuScene::onExit()
@@ -273,12 +618,22 @@ void MenuScene::onExit()
 		GarageTank->Destroy();
 		GarageTank = FVehicleHandle();
 	}
+	if (SeatTank)
+	{
+		SeatTank->Destroy();
+		SeatTank = FVehicleHandle();
+	}
+	if (bWaitingJoin)
+	{
+		GameContext::Get<InputManager>().CancelJoin();
+		bWaitingJoin = false;
+	}
 	Scene::onExit();
 }
 
 void MenuScene::ShowStatus()
 {
-	const auto& CurrentProfile = GameContext::Get<ProfileManager>().Get();
+	const auto& CurrentProfile{ GameContext::Get<ProfileManager>().GetOwner() };
 	LayoutWidget* const Wallet = FindContainer(*Group, "wallet");
 	if (!Wallet)
 	{
@@ -293,14 +648,14 @@ void MenuScene::ShowCredits()
 	TArray<widgets::Overlay::ButtonSpec> Buttons;
 	Buttons.PushBack({ Text("MENU_BACK"), []()
 		{ SwitchScene(MenuScene::CreateScene()); } });
-	std::string Body = Text("MENU_CREDITS_TEXT") + "\n\n" + Text("CREDITS_MUSIC");
-	const model::IConfigNode& Root = GameContext::Get<ConfigReader>().GetConfig(config_refs::ResolveId(ids::configs::Credits));
+	std::string Body{ Text("MENU_CREDITS_TEXT") + "\n\n" + Text("CREDITS_MUSIC") };
+	const model::IConfigNode& Root{ GameContext::Get<ConfigReader>().GetConfig(config_refs::ResolveId(ids::configs::Credits)) };
 	const model::IConfigNode* const Tracks = Root.FindChild("credits");
 	TArray<std::string> Authors;
 	for (size_t Index = 0; Tracks && Index < Tracks->GetItemCount(); ++Index)
 	{
-		const model::IConfigNode& Track = *Tracks->GetItem(Index);
-		const std::string Author = Track.GetValueOr("author", std::string());
+		const model::IConfigNode& Track{ *Tracks->GetItem(Index) };
+		const std::string Author{ Track.GetValueOr("author", std::string()) };
 		if (Author.empty() || std::find(Authors.begin(), Authors.end(), Author) != Authors.end())
 		{
 			continue;
@@ -358,7 +713,7 @@ void MenuScene::ShowProfileEditor()
 	const auto Change = [this](const TFunction<void(PlayerProfile&)>& InChange)
 	{
 		ProfileManager& Profiles = GameContext::Get<ProfileManager>();
-		InChange(Profiles.Get());
+		InChange(Profiles.GetOwner());
 		Profiles.Save();
 		ShowStatus();
 		ShowProfileEditor();
@@ -366,32 +721,39 @@ void MenuScene::ShowProfileEditor()
 	MenuBindings Bindings;
 	Bindings.Values = {
 		{ "coins", []()
-			{ return std::to_string(GameContext::Get<ProfileManager>().Get().Coins); } },
+			{ return std::to_string(GameContext::Get<ProfileManager>().GetOwner().Coins); } },
 		{ "levels", []()
-			{ return std::to_string(GameContext::Get<ProfileManager>().Get().LevelsCompleted); } },
+			{ return std::to_string(GameContext::Get<ProfileManager>().GetOwner().LevelsCompleted); } },
 		{ "score", []()
-			{ return std::to_string(BestScoreFor(GameContext::Get<ProfileManager>().Get())); } }
+			{ return std::to_string(BestScoreFor(GameContext::Get<ProfileManager>().GetOwner())); } }
 	};
 	Bindings.Numbers = {
 		{ "coins", { []()
-					   { return GameContext::Get<ProfileManager>().Get().Coins; },
+					   { return GameContext::Get<ProfileManager>().GetOwner().Coins; },
 					   [Change](const int InValue)
-					   { Change([InValue](PlayerProfile& InProfile)
-							 { InProfile.Coins = InValue; }); } } },
+					   {
+						   Change([InValue](PlayerProfile& InProfile)
+							   { InProfile.Coins = InValue; });
+					   } } },
 		{ "levels", { []()
-						{ return GameContext::Get<ProfileManager>().Get().LevelsCompleted; },
+						{ return GameContext::Get<ProfileManager>().GetOwner().LevelsCompleted; },
 						[Change](const int InValue)
-						{ Change([InValue](PlayerProfile& InProfile)
-							  { InProfile.LevelsCompleted = InValue; }); } } },
+						{
+							Change([InValue](PlayerProfile& InProfile)
+								{ InProfile.LevelsCompleted = InValue; });
+						} } },
 		{ "score", { []()
-					   { return BestScoreFor(GameContext::Get<ProfileManager>().Get()); },
+					   { return BestScoreFor(GameContext::Get<ProfileManager>().GetOwner()); },
 					   [Change](const int InValue)
 					   { Change([InValue](PlayerProfile& InProfile)
 							 { InProfile.BestScores[GameContext::Get<DifficultyManager>().GetCurrent().Id] = InValue; InProfile.BestScore = std::max(InProfile.BestScore, InValue); }); } } }
 	};
 	Bindings.Actions = {
 		{ "back", [this]()
-			{ ProfileOverlay->removeFromParent(); ProfileOverlay = nullptr; } }
+			{
+				ProfileOverlay->removeFromParent();
+				ProfileOverlay = nullptr;
+			} }
 	};
 	ProfileOverlay = widgets::Overlay::CreateFromMenu(ids::menus::ProfileEditor, Bindings);
 	addChild(ProfileOverlay, OverlayZ + 1);
@@ -402,7 +764,7 @@ void MenuScene::ShowGalleries()
 	TArray<widgets::Overlay::ButtonSpec> Buttons;
 	for (const tests::GalleryEntry& Entry : tests::Galleries::GetAll())
 	{
-		const FPersistentString Id = FPersistentString::Find(Entry.Id);
+		const FPersistentString Id{ FPersistentString::Find(Entry.Id) };
 		Buttons.PushBack({ Text(Entry.NameKey.c_str()), [Id]()
 			{ tests::Galleries::Play(Id.View()); } });
 	}

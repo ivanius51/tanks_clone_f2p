@@ -8,7 +8,7 @@ namespace game::model
 {
 namespace
 {
-	constexpr size_t ColorChannels = 3;
+	constexpr size_t ColorChannels{ 3 };
 }
 
 PointLightDef PointLightDef::FromNode(const IConfigNode& InNode)
@@ -36,16 +36,16 @@ void PointLights::Spawn(const PointLightDef& InDef, const Vec2f& InPosition, con
 	{
 		return;
 	}
-	const int Slot = Count < MaxLights ? Count++ : FindWeakest();
+	const int Slot{ Count < MaxLights ? Count++ : FindWeakest() };
 	Lights[static_cast<size_t>(Slot)] = { InPosition, InRadiusPx, InDef, 0.0f };
 }
 
 void PointLights::Tick(const float InDelta)
 {
-	int Kept = 0;
+	int Kept{ 0 };
 	for (int Index = 0; Index < Count; ++Index)
 	{
-		FLight Current = Lights[static_cast<size_t>(Index)];
+		FLight Current{ Lights[static_cast<size_t>(Index)] };
 		Current.Age += InDelta;
 		if (Current.Age < Current.Def.Life)
 		{
@@ -57,13 +57,13 @@ void PointLights::Tick(const float InDelta)
 
 float PointLights::GetStrength(const int InIndex) const
 {
-	const FLight& Current = Get(InIndex);
+	const FLight& Current{ Get(InIndex) };
 	return Current.Def.Intensity * std::max(0.0f, 1.0f - Current.Age / Current.Def.Life);
 }
 
 int PointLights::FindWeakest() const
 {
-	int Weakest = 0;
+	int Weakest{ 0 };
 	for (int Index = 1; Index < Count; ++Index)
 	{
 		if (GetStrength(Index) < GetStrength(Weakest))

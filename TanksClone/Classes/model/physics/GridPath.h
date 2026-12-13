@@ -13,8 +13,8 @@ enum class CellPass
 
 struct GridCell
 {
-	int X = 0;
-	int Y = 0;
+	int X{ 0 };
+	int Y{ 0 };
 
 	bool operator==(const GridCell& InOther) const { return X == InOther.X && Y == InOther.Y; }
 	bool operator!=(const GridCell& InOther) const { return !(*this == InOther); }

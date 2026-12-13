@@ -7,7 +7,7 @@ namespace game::view::cocos
 
 ActionListener* ActionListener::create(const Handler& InHandler, const std::optional<model::InputContext> InContext)
 {
-	auto Result = new (std::nothrow) ActionListener();
+	auto Result{ new (std::nothrow) ActionListener() };
 	if (Result && Result->init())
 	{
 		Result->OnAction = InHandler;
@@ -22,17 +22,18 @@ ActionListener* ActionListener::create(const Handler& InHandler, const std::opti
 void ActionListener::onEnter()
 {
 	Node::onEnter();
-	InputManager& Input = GameContext::Get<InputManager>();
+	InputManager& Input{ GameContext::Get<InputManager>() };
 	if (Context)
 	{
 		PushedContext = Input.PushContext(*Context);
 	}
-	ListenerId = Input.AddListener([this](const model::InputEvent& InEvent) { OnAction(InEvent); });
+	ListenerId = Input.AddListener([this](const model::InputEvent& InEvent)
+		{ OnAction(InEvent); });
 }
 
 void ActionListener::onExit()
 {
-	InputManager& Input = GameContext::Get<InputManager>();
+	InputManager& Input{ GameContext::Get<InputManager>() };
 	Input.RemoveListener(ListenerId);
 	if (PushedContext)
 	{
@@ -46,12 +47,11 @@ ActionListener* AddActionHandler(cocos2d::Node* const InOwner, const InputAction
 	const std::optional<model::InputContext> InContext)
 {
 	auto Listener = ActionListener::create([InOnPressed](const model::InputEvent& InEvent)
-	{
+		{
 		if (InEvent.bPressed)
 		{
 			InOnPressed(InEvent.Action);
-		}
-	}, InContext);
+		} }, InContext);
 	InOwner->addChild(Listener);
 	return Listener;
 }

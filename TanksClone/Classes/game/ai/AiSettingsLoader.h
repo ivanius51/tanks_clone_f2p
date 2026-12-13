@@ -4,8 +4,12 @@
 
 #include "core/ObjectEnums.h"
 #include "game/ai/AiSettings.h"
-#include "model/base/ConfigNode.h"
-#include "model/base/ResourceId.h"
+
+namespace game::model
+{
+class IConfigNode;
+class ResourceId;
+}
 
 namespace game
 {

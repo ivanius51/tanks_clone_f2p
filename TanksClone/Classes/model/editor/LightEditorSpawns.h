@@ -11,8 +11,8 @@ namespace game::model
 struct LightEditorSpawn
 {
 	std::string Caption;
-	char ObjectTile = '.';
-	char GroundTile = '.';
+	char ObjectTile{ '.' };
+	char GroundTile{ '.' };
 };
 
 /** The 3x3 map of the lighting editor: the chosen object in the middle, the player and an idle enemy spawner in the corners (a level needs both). */
@@ -36,11 +36,11 @@ public:
 		const IConfigNode* const List = InNode.FindChild("spawns");
 		for (std::size_t Index = 0; List && Index < List->GetItemCount(); ++Index)
 		{
-			const IConfigNode& Item = *List->GetItem(Index);
+			const IConfigNode& Item{ *List->GetItem(Index) };
 			LightEditorSpawn Spawn;
 			Spawn.Caption = Item.GetValueOr("caption", std::string());
-			const std::string Object = Item.GetValueOr("object", std::string("."));
-			const std::string Ground = Item.GetValueOr("ground", std::string("."));
+			const std::string Object{ Item.GetValueOr("object", std::string(".")) };
+			const std::string Ground{ Item.GetValueOr("ground", std::string(".")) };
 			Spawn.ObjectTile = Object.empty() ? '.' : Object.front();
 			Spawn.GroundTile = Ground.empty() ? '.' : Ground.front();
 			Entries.PushBack(Spawn);
@@ -54,8 +54,8 @@ public:
 	LightEditorMap BuildMap(const int InIndex) const
 	{
 		LightEditorMap Map;
-		const LightEditorSpawn& Spawn = Get(InIndex);
-		const bool bTank = Spawn.ObjectTile == PlayerTile;
+		const LightEditorSpawn& Spawn{ Get(InIndex) };
+		const bool bTank{ Spawn.ObjectTile == PlayerTile };
 		Map.Rows.PushBack(std::string("..") + EnemySpawnTile);
 		Map.Rows.PushBack(std::string(".") + Spawn.ObjectTile + ".");
 		Map.Rows.PushBack(bTank ? std::string("...") : std::string(1, PlayerTile) + "..");

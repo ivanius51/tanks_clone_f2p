@@ -53,7 +53,7 @@ private:
 	std::optional<model::DepthLookSettings> Pinned;
 	std::string LevelTileset;
 	std::optional<model::Color> LevelGrade;
-	std::uint32_t Revision = 0;
-	bool bLoaded = false;
+	std::uint32_t Revision{ 0 };
+	bool bLoaded{ false };
 };
 } // namespace game

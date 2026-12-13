@@ -67,13 +67,13 @@ public:
 	void Release() override;
 
 private:
-	cocos2d::Node* Node = nullptr;
+	cocos2d::Node* Node{ nullptr };
 	/** A size-only node (headless visuals): nothing to draw, animate or attach. */
-	bool bPlainNode = false;
-	bool bWantedVisible = true;
-	bool bCulled = false;
+	bool bPlainNode{ false };
+	bool bWantedVisible{ true };
+	bool bCulled{ false };
 	VehicleView Vehicle;
-	game::Vehicle* Tank = nullptr;
+	game::Vehicle* Tank{ nullptr };
 	TUniquePtr<TankLook> Look;
 	TUniquePtr<WallView> Wall;
 	TFunction<void()> OnDetached;

@@ -60,14 +60,18 @@ enum class InputAction
 	Count
 };
 
-constexpr std::size_t InputContextCount = static_cast<std::size_t>(InputContext::Count);
-constexpr std::size_t InputActionCount = static_cast<std::size_t>(InputAction::Count);
+constexpr std::size_t InputContextCount{ static_cast<std::size_t>(InputContext::Count) };
+constexpr std::size_t InputActionCount{ static_cast<std::size_t>(InputAction::Count) };
 
 /** An action started (a bound button went down) or ended (the last button holding it went up). */
 struct InputEvent
 {
-	InputAction Action = InputAction::UiConfirm;
-	bool bPressed = false;
+	InputAction Action{ InputAction::UiConfirm };
+	bool bPressed{ false };
+	/** The player slot whose input raised it (0 when one player, and for every menu). */
+	std::size_t Slot{ 0 };
+	/** What the button that raised it belongs to. */
+	InputDevice Device{ InputDevice::Keyboard };
 };
 
 std::string GetContextName(InputContext InContext);

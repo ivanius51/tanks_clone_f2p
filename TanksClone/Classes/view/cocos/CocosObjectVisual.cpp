@@ -15,11 +15,6 @@
 
 namespace game::view::cocos
 {
-namespace
-{
-	constexpr const char* UpdateScheduleKey = "GAME_OBJECT_UPDATE";
-}
-
 CocosObjectVisual::~CocosObjectVisual()
 {
 	Release();
@@ -154,7 +149,7 @@ model::Vec2f CocosObjectVisual::GetPosition() const
 	{
 		return {};
 	}
-	const cocos2d::Vec2 Position = Node->getPosition();
+	const cocos2d::Vec2 Position{ Node->getPosition() };
 	return { Position.x, Position.y };
 }
 
@@ -210,7 +205,7 @@ model::Vec2f CocosObjectVisual::GetSize() const
 	{
 		return model::Vec2f();
 	}
-	cocos2d::Size Size = Node->getContentSize();
+	cocos2d::Size Size{ Node->getContentSize() };
 	if (const auto* const Sprite = dynamic_cast<cocos2d::Sprite*>(Node))
 	{
 		if (const auto* const Frame = Sprite->getSpriteFrame())
@@ -310,7 +305,7 @@ void CocosObjectVisual::ApplyAttachment(const model::Attachment& InAttachment, c
 	{
 		return;
 	}
-	VehicleView& View = Vehicle;
+	VehicleView& View{ Vehicle };
 	if (InAttachment.Kind == "shield")
 	{
 		if (InChange == model::AttachmentSet::EChange::Pulse)
@@ -352,7 +347,7 @@ void CocosObjectVisual::ApplyAttachment(const model::Attachment& InAttachment, c
 		{
 			if (auto* const Hull = dynamic_cast<cocos2d::Sprite*>(Node))
 			{
-				View.UpdateLight(*Hull, Tank ? Tank->GetColorSlot() : 0);
+				View.UpdateLight(*Hull, Tank ? Tank->GetColorSlot() : 0, Tank ? &Tank->GetColors() : nullptr);
 			}
 		}
 	}

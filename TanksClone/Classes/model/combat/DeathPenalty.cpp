@@ -1,6 +1,7 @@
 #include "model/combat/DeathPenalty.h"
 
 #include <algorithm>
+#include "model/base/ConfigNode.h"
 
 namespace game::model
 {

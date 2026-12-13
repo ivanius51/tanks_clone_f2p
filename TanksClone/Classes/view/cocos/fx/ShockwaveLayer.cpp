@@ -8,7 +8,7 @@ namespace game::view::cocos
 {
 namespace
 {
-	ShockwaveLayer* GCurrentWaves = nullptr;
+	ShockwaveLayer* GCurrentWaves{ nullptr };
 
 	const char* const WaveVertex = R"(
 attribute vec4 a_position;
@@ -107,7 +107,8 @@ void ShockwaveLayer::draw(cocos2d::Renderer* const InRenderer, const cocos2d::Ma
 	}
 	ToClip = cocos2d::Director::getInstance()->getMatrix(cocos2d::MATRIX_STACK_TYPE::MATRIX_STACK_PROJECTION) * InTransform;
 	Command.init(_globalZOrder);
-	Command.func = [this]() { Render(); };
+	Command.func = [this]()
+	{ Render(); };
 	InRenderer->addCommand(&Command);
 }
 
@@ -153,7 +154,7 @@ void ShockwaveLayer::Render()
 	};
 
 	Program->use();
-	const GLuint Id = Program->getProgram();
+	const GLuint Id{ Program->getProgram() };
 	glUniform1i(glGetUniformLocation(Id, "u_screen"), 0);
 	glUniform4f(glGetUniformLocation(Id, "u_view"), static_cast<float>(View[0]), static_cast<float>(View[1]), static_cast<float>(View[2]), static_cast<float>(View[3]));
 	cocos2d::GL::blendFunc(GL_ONE, GL_ZERO);
@@ -163,9 +164,9 @@ void ShockwaveLayer::Render()
 	glVertexAttribPointer(cocos2d::GLProgram::VERTEX_ATTRIB_POSITION, 2, GL_FLOAT, GL_FALSE, 0, Screen);
 	for (int Index = 0; Index < Waves.GetCount(); ++Index)
 	{
-		const model::Shockwaves::FWave& Wave = Waves.Get(Index);
-		const cocos2d::Vec2 Centre = ToPixel(Wave.Position.X, Wave.Position.Y);
-		const float Tile = ToPixel(Wave.Position.X + TileSize, Wave.Position.Y).distance(Centre);
+		const model::Shockwaves::FWave& Wave{ Waves.Get(Index) };
+		const cocos2d::Vec2 Centre{ ToPixel(Wave.Position.X, Wave.Position.Y) };
+		const float Tile{ ToPixel(Wave.Position.X + TileSize, Wave.Position.Y).distance(Centre) };
 		glUniform4f(glGetUniformLocation(Id, "u_wave"), Centre.x, Centre.y, Wave.GetRadiusTiles() * Tile, std::max(1.0f, Wave.Def.WidthTiles * Tile * 0.5f));
 		glUniform1f(glGetUniformLocation(Id, "u_push"), Wave.GetPushTiles() * Tile);
 		glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);

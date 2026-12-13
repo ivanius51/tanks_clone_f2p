@@ -10,6 +10,7 @@
 	"collision_width_tiles": 0.75,
 	"collision_height_tiles": 0.90625,
 	"scale": 2.0,
+	"body_radius_share": 0.9,
 	"ai": "Bot",
 	"bot_preset": "cfg.ai.bot_shield_tank",
 	"weapons": [

@@ -15,14 +15,14 @@ model::ScreenLayout GetScreenLayout()
 
 void ApplyScreenFit()
 {
-	auto Director = cocos2d::Director::getInstance();
+	auto Director{ cocos2d::Director::getInstance() };
 	cocos2d::GLView* const View = Director->getOpenGLView();
 	if (!View)
 	{
 		return;
 	}
 	// The visible area has the window's aspect, so EXACT_FIT scales both axes alike and leaves no bars.
-	const model::Vec2f Visible = GetScreenLayout().GetVisibleSize();
+	const model::Vec2f Visible{ GetScreenLayout().GetVisibleSize() };
 	View->setDesignResolutionSize(Visible.X, Visible.Y, ResolutionPolicy::EXACT_FIT);
 	Director->setViewport();
 	Director->getEventDispatcher()->dispatchCustomEvent(ScreenLayoutChangedEvent);
@@ -31,13 +31,15 @@ void ApplyScreenFit()
 void WatchWindowResizes()
 {
 	cocos2d::Director::getInstance()->getEventDispatcher()->addCustomEventListener(cocos2d::GLViewImpl::EVENT_WINDOW_RESIZED,
-		[](cocos2d::EventCustom*) { ApplyScreenFit(); });
+		[](cocos2d::EventCustom*)
+		{ ApplyScreenFit(); });
 }
 
 void OnScreenLayoutChanged(cocos2d::Node* const InOwner, const TFunction<void(const model::ScreenLayout&), UiCallbackInlineSize>& InHandler)
 {
 	InHandler(GetScreenLayout());
-	auto Listener = cocos2d::EventListenerCustom::create(ScreenLayoutChangedEvent, [InHandler](cocos2d::EventCustom*) { InHandler(GetScreenLayout()); });
+	auto Listener = cocos2d::EventListenerCustom::create(ScreenLayoutChangedEvent, [InHandler](cocos2d::EventCustom*)
+		{ InHandler(GetScreenLayout()); });
 	InOwner->getEventDispatcher()->addEventListenerWithSceneGraphPriority(Listener, InOwner);
 }
 
@@ -51,17 +53,17 @@ void PlaceScene(cocos2d::Scene* const InScene, const cocos2d::Vec2& InOffset)
 
 void CenterOnScreen(cocos2d::Scene* const InScene)
 {
-	OnScreenLayoutChanged(InScene, [InScene](const model::ScreenLayout& InLayout) { PlaceScene(InScene, ToCocos(InLayout.GetDesignOffset())); });
+	OnScreenLayoutChanged(InScene, [InScene](const model::ScreenLayout& InLayout)
+		{ PlaceScene(InScene, ToCocos(InLayout.GetDesignOffset())); });
 }
 
 void CoverScreen(cocos2d::Node* const InLayer)
 {
 	OnScreenLayoutChanged(InLayer, [InLayer](const model::ScreenLayout& InLayout)
-	{
-		const model::RectF Visible = InLayout.GetVisibleRect();
+		{
+		const model::RectF Visible{ InLayout.GetVisibleRect() };
 		InLayer->setPosition(ToCocos(Visible.Origin));
-		InLayer->setContentSize(ToCocosSize(Visible.Size));
-	});
+		InLayer->setContentSize(ToCocosSize(Visible.Size)); });
 }
 
 } // namespace game::view::cocos

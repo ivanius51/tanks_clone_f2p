@@ -6,6 +6,8 @@
 #include "game/objects/Vehicle.h"
 #include "scenes/battle/BattleCommon.h"
 #include "services/AudioManager.h"
+#include "services/InputManager.h"
+#include "services/StringsManager.h"
 #include "ui/HoverManager.h"
 #include "services/MusicManager.h"
 #include "templates/TStoredString.h"
@@ -19,6 +21,7 @@ void PauseMenu::Reset()
 {
 	if (bPaused)
 	{
+		GameContext::Get<InputManager>().SetSlotHandler(nullptr);
 		cocos2d::Director::getInstance()->resume();
 		bPaused = false;
 		GameContext::Get<MusicManager>().SetPaused(false);
@@ -42,11 +45,22 @@ void PauseMenu::SetPaused(const bool bInPaused)
 
 	if (bPaused)
 	{
+		// A device that joins or is lost while the menu is open changes the co-op button at once.
+		GameContext::Get<InputManager>().SetSlotHandler([this](const model::SlotChange&)
+			{
+				// An open question is not replaced under the player's finger.
+				if (bPaused && PauseOverlay && !bConfirming)
+				{
+					ShowPauseMenu("coop");
+				} });
 		ShowPauseMenu();
 		cocos2d::Director::getInstance()->pause();
 	}
 	else
 	{
+		GameContext::Get<InputManager>().SetSlotHandler(nullptr);
+		// Listening belongs to the pause menu: playing on with it open would join a device with nothing on screen.
+		GameContext::Get<InputManager>().CancelJoin();
 		cocos2d::Director::getInstance()->resume();
 		HideLayers();
 	}
@@ -54,6 +68,7 @@ void PauseMenu::SetPaused(const bool bInPaused)
 
 void PauseMenu::HideLayers()
 {
+	bConfirming = false;
 	for (cocos2d::Node** Layer : { &PauseOverlay, &OptionsOverlay })
 	{
 		if (*Layer)
@@ -65,7 +80,24 @@ void PauseMenu::HideLayers()
 	}
 }
 
-void PauseMenu::ShowPauseMenu()
+void PauseMenu::ShowConfirm(const std::string_view InMenuId, const TFunction<void(), UiCallbackInlineSize>& InOnYes)
+{
+	HideLayers();
+	MenuBindings Bindings;
+	Bindings.Actions = {
+		{ "yes", InOnYes },
+		{ "no", [this]()
+			{
+				ShowPauseMenu();
+			} }
+	};
+	bConfirming = true;
+	PauseOverlay = widgets::Overlay::CreateFromMenu(InMenuId, Bindings);
+	Context.Host->addChild(PauseOverlay, ZOverlay);
+	GameContext::Get<HoverManager>().PushModal(PauseOverlay);
+}
+
+void PauseMenu::ShowPauseMenu(const std::string& InFocusId)
 {
 	HideLayers();
 	MenuBindings Bindings;
@@ -90,13 +122,21 @@ void PauseMenu::ShowPauseMenu()
 			} },
 		{ "restart", [this]()
 			{
-				Context.Restart();
+				ShowConfirm(ids::menus::ConfirmRestart, [this]()
+					{ Context.Restart(); });
 			} },
 		{ "leave", [this]()
 			{
-				Context.Leave();
+				if (Context.bFromEditor)
+				{
+					Context.Leave();
+					return;
+				}
+				ShowConfirm(ids::menus::ConfirmLeave, [this]()
+					{ Context.Leave(); });
 			} }
 	};
+	Bindings.FocusId = InFocusId;
 	TArray<std::pair<std::string, TFunction<void(), UiCallbackInlineSize>>> Extra = *Context.ExtraButtons;
 	if constexpr (bHasDebugTools)
 	{
@@ -120,15 +160,41 @@ void PauseMenu::ShowPauseMenu()
 					Context.SetAutoAi(!Context.IsAutoAi());
 					ShowPauseMenu(); });
 			// Debug game speed: each press goes 1x, 2x, 4x, 0.5x and back; the engine's time scale carries it (the pause itself stops the director).
-			const float Speed = cocos2d::Director::getInstance()->getScheduler()->getTimeScale();
+			const float Speed{ cocos2d::Director::getInstance()->getScheduler()->getTimeScale() };
 			Extra.EmplaceBack("Speed: " + std::to_string(static_cast<int>(Speed * 10.0f + 0.5f) / 10) + (static_cast<int>(Speed * 10.0f + 0.5f) % 10 ? ".5" : "") + "x", []()
 				{
 					cocos2d::Scheduler* const Scheduler = cocos2d::Director::getInstance()->getScheduler();
-					const float Current = Scheduler->getTimeScale();
+					const float Current{ Scheduler->getTimeScale() };
 					Scheduler->setTimeScale(Current < 0.9f ? 1.0f : (Current < 1.9f ? 2.0f : (Current < 3.9f ? 4.0f : 0.5f))); });
 		}
 	}
+	if (const std::string Caption = Context.ProfileCaption ? Context.ProfileCaption() : std::string(); !Caption.empty())
+	{
+		Extra.EmplaceBack(Caption, [this]()
+			{
+				Context.NextProfile();
+				// The focus stays on this button (the last of the extra ones), so it can be pressed again.
+				ShowPauseMenu("extra"); });
+	}
 	Bindings.Slots["extra_pause"] = Extra;
+	// The co-op button (docs/UX_COOP_JOIN.md): adds player 2, waits for their device, or removes them. Its text follows the state.
+	InputManager& Input{ GameContext::Get<InputManager>() };
+	const StringsManager& Strings{ GameContext::Get<StringsManager>() };
+	const bool bHasSecond{ Input.IsSlotTaken(1) };
+	TArray<std::pair<std::string, TFunction<void(), UiCallbackInlineSize>>> Coop;
+	Coop.EmplaceBack(Strings.GetString(bHasSecond ? "COOP_REMOVE" : (Input.IsJoining() ? "COOP_LISTENING" : "COOP_ADD")), [this, bHasSecond]()
+		{
+			InputManager& Manager{ GameContext::Get<InputManager>() };
+			if (bHasSecond)
+			{
+				// Freeing the slot tells the slot handler, which draws the menu again.
+				ShowConfirm(ids::menus::ConfirmRemove, []()
+					{ GameContext::Get<InputManager>().UnbindSlot(1); });
+				return;
+			}
+			Manager.ToggleJoin();
+			ShowPauseMenu("coop"); });
+	Bindings.Slots["coop_pause"] = Coop;
 	PauseOverlay = widgets::Overlay::CreateFromMenu(ids::menus::Pause, Bindings);
 	Context.Host->addChild(PauseOverlay, ZOverlay);
 	GameContext::Get<HoverManager>().PushModal(PauseOverlay);
@@ -148,7 +214,7 @@ void PauseMenu::ShowOptions()
 
 void PauseMenu::OnBackKey()
 {
-	if (OptionsOverlay)
+	if (OptionsOverlay || bConfirming)
 	{
 		ShowPauseMenu();
 		return;

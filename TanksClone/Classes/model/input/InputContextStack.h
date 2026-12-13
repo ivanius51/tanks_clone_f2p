@@ -35,16 +35,16 @@ public:
 private:
 	struct Entry
 	{
-		ContextId Id = 0;
-		InputContext Context = InputContext::Menu;
+		ContextId Id{ 0 };
+		InputContext Context{ InputContext::Menu };
 	};
 
-	void Emit(InputAction InAction, bool bInPressed) const;
+	void Emit(InputAction InAction, bool bInPressed, InputDevice InDevice) const;
 
 	const InputBindings& Bindings;
 	EventSink Sink;
 	TArray<Entry> Stack;
-	ContextId NextId = 1;
+	ContextId NextId{ 1 };
 	TMap<InputButton, TArray<InputAction>> HeldButtons;
 	std::array<int, InputActionCount> HeldCount{};
 };

@@ -1,12 +1,12 @@
 #pragma once
 
-#include "core/ObjectEnums.h"
+#include "core/ObjectEnumsFwd.h"
 #include "game/ai/AiSettings.h"
 #include "model/ai/AiFeatureSet.h"
 #include "model/ai/AiTactic.h"
 #include "model/ai/CampWatch.h"
 #include "model/ai/UtilityTable.h"
-#include "model/base/MathTypes.h"
+#include "model/base/MathTypesFwd.h"
 
 namespace game
 {
@@ -32,8 +32,8 @@ public:
 	void ApplyFeatures(const model::AiSwitches& InSwitches);
 	bool HasFeature(model::AiFeature InFeature) const;
 	bool IsPlayerCamping() const;
-	model::AiTactic GetTactic() const;
-	void ForceTactic(model::AiTactic InTactic);
+	model::EAiTactic GetTactic() const;
+	void ForceTactic(model::EAiTactic InTactic);
 	void SetLockedToBase(bool bInLocked);
 	ECommandType GetLastCommand() const;
 	ECommandType GetPendingCommand() const;
@@ -61,17 +61,17 @@ private:
 	model::UtilityTable FireTable;
 	model::UtilityTable ReflexTable;
 	model::UtilityTable MoveModTable;
-	float ThinkTimer = 0.0f;
-	ECommandType LastCommand = ECommandType::Undefined;
-	ECommandType PendingCommand = ECommandType::Undefined;
-	float PendingTime = 0.0f;
-	float DodgeTimer = 0.0f;
+	float ThinkTimer{ 0.0f };
+	ECommandType LastCommand;
+	ECommandType PendingCommand;
+	float PendingTime{ 0.0f };
+	float DodgeTimer{ 0.0f };
 	model::AiFeatureSet Features;
 	model::CampWatch Camp;
-	float FakeTurnTimer = 0.0f;
-	ECommandType FakeTurnReturn = ECommandType::Undefined;
-	model::AiTactic Tactic = model::AiTactic::Wander;
-	model::AiTactic FakeTurnTactic = model::AiTactic::Wander;
-	bool bLockedToBase = false;
+	float FakeTurnTimer{ 0.0f };
+	ECommandType FakeTurnReturn;
+	model::EAiTactic Tactic;
+	model::EAiTactic FakeTurnTactic;
+	bool bLockedToBase{ false };
 };
 } // namespace game

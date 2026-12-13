@@ -5,8 +5,12 @@
 
 #include "game/headless/NullView.h"
 #include "model/base/MathTypes.h"
-#include "tests/framework/TestFramework.h"
 #include "templates/TTemplateHelper.h"
+
+namespace game::tests
+{
+class TestContext;
+}
 
 namespace game
 {
@@ -56,7 +60,7 @@ public:
 
 private:
 	headless::NullViewFactory Views;
-	ports::IViewFactory* Previous = nullptr;
+	ports::IViewFactory* Previous{ nullptr };
 };
 
 model::RectF CellsRect(const Wall& InWall, float InLeft, float InBottom, float InRight, float InTop);

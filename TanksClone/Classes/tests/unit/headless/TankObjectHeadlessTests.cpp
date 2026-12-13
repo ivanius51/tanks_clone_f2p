@@ -121,6 +121,7 @@
 #include "services/ProfileManager.h"
 #include "services/StringsManager.h"
 #include "services/UpgradeManager.h"
+#include "game/level/LevelSimulation.h"
 #include "services/AchievementManager.h"
 #include "services/DepthLook.h"
 #include "tests/framework/TestFramework.h"
@@ -133,12 +134,12 @@ void AddTankObjectHeadlessTests(TestSuite& InSuite)
 	InSuite.Add("Tank: armor reduces damage but a hit always hurts", [](TestContext& InContext)
 		{
 		HeadlessWorld World;
-						Vehicle* Heavy = World.CreateTank(InContext, "configs/objects/movables/tanks/enemies/Heavy.json"); // armor 1
+						Vehicle* Heavy{ World.CreateTank(InContext, "configs/objects/movables/tanks/enemies/Heavy.json") }; // armor 1
 						if (!Heavy)
 						{
 							return;
 						}
-						const int Before = Heavy->GetHealth();
+						const int Before{ Heavy->GetHealth() };
 						Heavy->ApplyDamage(4, ETeam::Player);
 						InContext.ExpectEqual(Heavy->GetHealth(), Before - 3, "4 damage - 1 armor");
 						Heavy->ApplyDamage(1, ETeam::Player);
@@ -152,7 +153,7 @@ void AddTankObjectHeadlessTests(TestSuite& InSuite)
 						{
 							return;
 						}
-						const model::Vec2f Spot = Victim->GetPosition();
+						const model::Vec2f Spot{ Victim->GetPosition() };
 						Victim->ApplyDamage(Victim->GetHealth(), ETeam::Player);
 						Vehicle* const Neighbour = World.CreateTank(InContext, "configs/objects/movables/tanks/enemies/Basic.json");
 						const auto CountWrecks = [Spot]()
@@ -167,9 +168,9 @@ void AddTankObjectHeadlessTests(TestSuite& InSuite)
 							return;
 						}
 						Neighbour->SetPosition(Spot + model::Vec2f(TileSize, 0.0f));
-						const int Health = Neighbour->GetHealth();
-						auto& Scheduler = GameContext::Get<model::Scheduler>();
-						auto& Clock = GameContext::Get<model::SimulationClock>();
+						const int Health{ Neighbour->GetHealth() };
+						auto& Scheduler{ GameContext::Get<model::Scheduler>() };
+						auto& Clock{ GameContext::Get<model::SimulationClock>() };
 						InContext.Expect(CountWrecks() == 1, "the wreck is there");
 						const auto Pass = [&Clock, &Scheduler](const float InSeconds)
 							{
@@ -188,14 +189,14 @@ void AddTankObjectHeadlessTests(TestSuite& InSuite)
 	InSuite.Add("Tank: a shield absorbs everything", [](TestContext& InContext)
 		{
 		HeadlessWorld World;
-						Vehicle* CurrentTank = World.CreateTank(InContext, HeadlessWorld::PlayerTankPath());
+						Vehicle* CurrentTank{ World.CreateTank(InContext, HeadlessWorld::PlayerTankPath()) };
 						if (!CurrentTank)
 						{
 							return;
 						}
 						CurrentTank->GetBuffs().Add(*GameContext::Get<BuffCatalog>().Find("shield"));
 						CurrentTank->RefreshStats();
-						const int Before = CurrentTank->GetHealth();
+						const int Before{ CurrentTank->GetHealth() };
 						CurrentTank->ApplyDamage(100, ETeam::Enemy);
 						InContext.ExpectEqual(CurrentTank->GetHealth(), Before, "no damage under the shield");
 						InContext.Expect(!CurrentTank->IsDestroying(), "still alive"); });
@@ -203,12 +204,12 @@ void AddTankObjectHeadlessTests(TestSuite& InSuite)
 	InSuite.Add("Tank: damage past the health destroys it and reports the kill", [](TestContext& InContext)
 		{
 		HeadlessWorld World;
-						Vehicle* CurrentTank = World.CreateTank(InContext, "configs/objects/movables/tanks/enemies/Basic.json");
+						Vehicle* CurrentTank{ World.CreateTank(InContext, "configs/objects/movables/tanks/enemies/Basic.json") };
 						if (!CurrentTank)
 						{
 							return;
 						}
-						bool bKilled = false;
+						bool bKilled{ false };
 						CurrentTank->SetOnKilledCallback([&bKilled](GameObjectState&) { bKilled = true; });
 						CurrentTank->ApplyDamage(CurrentTank->GetMaxHealth() + 10, ETeam::Player);
 						InContext.Expect(bKilled, "the kill callback fired");
@@ -218,12 +219,12 @@ void AddTankObjectHeadlessTests(TestSuite& InSuite)
 	InSuite.Add("Tank: firing uses ammo and needs a reload", [](TestContext& InContext)
 		{
 		HeadlessWorld World;
-						Vehicle* CurrentTank = World.CreateTank(InContext, HeadlessWorld::PlayerTankPath());
+						Vehicle* CurrentTank{ World.CreateTank(InContext, HeadlessWorld::PlayerTankPath()) };
 						if (!CurrentTank)
 						{
 							return;
 						}
-						const int CurrentAmmo = CurrentTank->GetAmmo();
+						const int CurrentAmmo{ CurrentTank->GetAmmo() };
 						InContext.Expect(CurrentAmmo > 0, "starts with ammo");
 						InContext.Expect(CurrentTank->Shoot(), "the first shot is fired");
 						InContext.ExpectEqual(CurrentTank->GetAmmo(), CurrentAmmo - 1, "one shell used");
@@ -237,7 +238,7 @@ void AddTankObjectHeadlessTests(TestSuite& InSuite)
 	InSuite.Add("Tank: an enemy has unlimited ammo", [](TestContext& InContext)
 		{
 		HeadlessWorld World;
-						Vehicle* CurrentTank = World.CreateTank(InContext, "configs/objects/movables/tanks/enemies/Basic.json");
+						Vehicle* CurrentTank{ World.CreateTank(InContext, "configs/objects/movables/tanks/enemies/Basic.json") };
 						if (CurrentTank)
 						{
 							InContext.Expect(CurrentTank->HasUnlimitedAmmo(), "unlimited ammo");
@@ -246,7 +247,7 @@ void AddTankObjectHeadlessTests(TestSuite& InSuite)
 	InSuite.Add("Tank: the shield is locked until bought, works once, then recharges", [](TestContext& InContext)
 		{
 		HeadlessWorld World;
-						Vehicle* CurrentTank = World.CreateTank(InContext, HeadlessWorld::PlayerTankPath());
+						Vehicle* CurrentTank{ World.CreateTank(InContext, HeadlessWorld::PlayerTankPath()) };
 						if (!CurrentTank)
 						{
 							return;
@@ -257,26 +258,26 @@ void AddTankObjectHeadlessTests(TestSuite& InSuite)
 						InContext.Expect(CurrentTank->UseSecondaryAbility(), "the shield is used");
 						InContext.Expect(CurrentTank->GetBuffs().IsInvulnerable(), "the shield is up");
 						InContext.Expect(!CurrentTank->UseSecondaryAbility(), "it cannot be used again at once");
-						const Ability* Shield = CurrentTank->GetAbility(1);
+						const Ability* Shield{ CurrentTank->GetAbility(1) };
 						InContext.Expect(Shield && Shield->GetReadiness() < 1.0f, "it is recharging");
 						InContext.Expect(Shield && Shield->GetCooldownRemaining() > 0.0f, "with time left"); });
 
 	InSuite.Add("Tank: slow motion is locked until bought, then slows everybody but its holder", [](TestContext& InContext)
 		{
 		HeadlessWorld World;
-			auto& CurrentProfile = GameContext::Get<ProfileManager>().Get();
-			const auto Saved = CurrentProfile.Upgrades;
+			auto& CurrentProfile{ GameContext::Get<ProfileManager>().GetOwner() };
+			const auto Saved{ CurrentProfile.Upgrades };
 			CurrentProfile.Upgrades.Clear();
 
-			Vehicle* Locked = World.CreateTank(InContext, HeadlessWorld::PlayerTankPath());
+			Vehicle* Locked{ World.CreateTank(InContext, HeadlessWorld::PlayerTankPath()) };
 			InContext.Expect(Locked && !Locked->UseButtonAbility("slow_motion"), "locked at start");
 
 			CurrentProfile.Upgrades["slow_motion"] = 1;
 			CurrentProfile.Upgrades["shield"] = 1;
-			Vehicle* Open = World.CreateTank(InContext, HeadlessWorld::PlayerTankPath());
+			Vehicle* Open{ World.CreateTank(InContext, HeadlessWorld::PlayerTankPath()) };
 			if (Open)
 			{
-				GameContext::Get<UpgradeManager>().ApplyTo(*Open);
+				GameContext::Get<UpgradeManager>().ApplyTo(*Open, GameContext::Get<ProfileManager>().MakeLoadout(0).Upgrades);
 				InContext.Expect(Open->UseSecondaryAbility() && Open->GetWorldTimeScale() == 1.0f, "the common ability button still raises the shield");
 				InContext.Expect(Open->UseButtonAbility("slow_motion"), "used with its own button");
 				InContext.Expect(Open->GetWorldTimeScale() < 1.0f, "the world is slower while the buff lasts");
@@ -286,24 +287,45 @@ void AddTankObjectHeadlessTests(TestSuite& InSuite)
 			}
 			CurrentProfile.Upgrades = Saved; });
 
+	InSuite.Add("Damage: a damaged tank has a lower maximum, and healing and stat refreshes stop at it", [](TestContext& InContext)
+		{
+			HeadlessWorld World;
+			Vehicle* const Plain = World.CreateTank(InContext, HeadlessWorld::PlayerTankPath());
+			Vehicle* const Damaged = World.CreateTank(InContext, HeadlessWorld::PlayerTankPath());
+			if (!Plain || !Damaged)
+			{
+				return;
+			}
+			model::SeatLoadout Loadout;
+			Loadout.DamageSteps = 2;
+			LevelSimulation::ApplyLoadout(*Damaged, Loadout);
+			const int Max{ Damaged->GetMaxHealth() };
+			InContext.Expect(Max < Plain->GetMaxHealth() && Damaged->GetHealth() == Max, "starts full at the lower maximum");
+			InContext.Expect(Damaged->GetMaxAmmo() < Plain->GetMaxAmmo() && Damaged->GetAmmo() == Damaged->GetMaxAmmo(), "less ammo too");
+			Damaged->SetHealth(1);
+			Damaged->Heal(100000);
+			Damaged->RefreshStats();
+			InContext.ExpectEqual(Damaged->GetHealth(), Max, "a heal stops at it");
+			InContext.ExpectEqual(Damaged->GetMaxHealth(), Max, "a refresh keeps it"); });
+
 	InSuite.Add("Upgrades: bought levels change the tank's stats", [](TestContext& InContext)
 		{
-		HeadlessWorld World;
-			auto& CurrentProfile = GameContext::Get<ProfileManager>().Get();
-			const auto Saved = CurrentProfile.Upgrades;
+			HeadlessWorld World;
+			auto& CurrentProfile{ GameContext::Get<ProfileManager>().GetOwner() };
+			const auto Saved{ CurrentProfile.Upgrades };
 
-			Vehicle* Plain = World.CreateTank(InContext, HeadlessWorld::PlayerTankPath());
-			const int CurrentAmmo = Plain ? Plain->GetMaxAmmo() : 0;
-			const int CurrentDamage = Plain ? Plain->GetShotDamage(Plain->GetActiveWeapon()) : 0;
-			const int Armor = Plain ? Plain->GetArmor() : 0;
+			Vehicle* Plain{ World.CreateTank(InContext, HeadlessWorld::PlayerTankPath()) };
+			const int CurrentAmmo{ Plain ? Plain->GetMaxAmmo() : 0 };
+			const int CurrentDamage{ Plain ? Plain->GetShotDamage(Plain->GetActiveWeapon()) : 0 };
+			const int Armor{ Plain ? Plain->GetArmor() : 0 };
 
 			CurrentProfile.Upgrades["ammo_capacity"] = 2;
 			CurrentProfile.Upgrades["cannon_damage"] = 1;
 			CurrentProfile.Upgrades["armor"] = 3;
-			Vehicle* Upgraded = World.CreateTank(InContext, HeadlessWorld::PlayerTankPath());
+			Vehicle* Upgraded{ World.CreateTank(InContext, HeadlessWorld::PlayerTankPath()) };
 			if (Upgraded)
 			{
-				GameContext::Get<UpgradeManager>().ApplyTo(*Upgraded);
+				GameContext::Get<UpgradeManager>().ApplyTo(*Upgraded, GameContext::Get<ProfileManager>().MakeLoadout(0).Upgrades);
 				InContext.ExpectEqual(Upgraded->GetMaxAmmo(), CurrentAmmo + 10, "ammo capacity +5 x 2");
 				InContext.ExpectEqual(Upgraded->GetShotDamage(Upgraded->GetActiveWeapon()), CurrentDamage + 1, "cannon damage +1");
 				InContext.ExpectEqual(Upgraded->GetArmor(), Armor + 3, "armor +1 x 3");
@@ -315,19 +337,19 @@ void AddTankObjectHeadlessTests(TestSuite& InSuite)
 	InSuite.Add("Upgrades: move speed and max health levels reach the tank", [](TestContext& InContext)
 		{
 		HeadlessWorld World;
-						auto& CurrentProfile = GameContext::Get<ProfileManager>().Get();
-						const auto Saved = CurrentProfile.Upgrades;
+						auto& CurrentProfile{ GameContext::Get<ProfileManager>().GetOwner() };
+						const auto Saved{ CurrentProfile.Upgrades };
 
-						Vehicle* Plain = World.CreateTank(InContext, HeadlessWorld::PlayerTankPath());
-						const float Speed = Plain ? Plain->GetStats().Get(StatType::Speed) : 0.0f;
-						const int MaxHealth = Plain ? Plain->GetMaxHealth() : 0;
+						Vehicle* Plain{ World.CreateTank(InContext, HeadlessWorld::PlayerTankPath()) };
+						const float Speed{ Plain ? Plain->GetStats().Get(StatType::Speed) : 0.0f };
+						const int MaxHealth{ Plain ? Plain->GetMaxHealth() : 0 };
 
 						CurrentProfile.Upgrades["move_speed"] = 2;
 						CurrentProfile.Upgrades["max_hp"] = 3;
-						Vehicle* Upgraded = World.CreateTank(InContext, HeadlessWorld::PlayerTankPath());
+						Vehicle* Upgraded{ World.CreateTank(InContext, HeadlessWorld::PlayerTankPath()) };
 						if (Upgraded)
 						{
-							GameContext::Get<UpgradeManager>().ApplyTo(*Upgraded);
+							GameContext::Get<UpgradeManager>().ApplyTo(*Upgraded, GameContext::Get<ProfileManager>().MakeLoadout(0).Upgrades);
 							InContext.Expect(std::fabs(Upgraded->GetStats().Get(StatType::Speed) - Speed * 1.21f) < 0.01f, "move speed x1.1 x 2");
 							InContext.ExpectEqual(Upgraded->GetMaxHealth(), MaxHealth + 6, "max health +2 x 3");
 							InContext.ExpectEqual(Upgraded->GetHealth(), Upgraded->GetMaxHealth(), "the tank is healed to the new maximum");
@@ -338,32 +360,32 @@ void AddTankObjectHeadlessTests(TestSuite& InSuite)
 	InSuite.Add("Upgrades: a branch opens step by step, weapon upgrades touch only their weapon", [](TestContext& InContext)
 		{
 		HeadlessWorld World;
-						auto& CurrentProfile = GameContext::Get<ProfileManager>().Get();
-						auto& Shop = GameContext::Get<UpgradeManager>();
-						const auto Saved = CurrentProfile.Upgrades;
-						const int SavedCoins = CurrentProfile.Coins;
+						auto& CurrentProfile{ GameContext::Get<ProfileManager>().GetOwner() };
+						auto& Shop{ GameContext::Get<UpgradeManager>() };
+						const auto Saved{ CurrentProfile.Upgrades };
+						const int SavedCoins{ CurrentProfile.Coins };
 
 						CurrentProfile.Upgrades.Clear();
 						CurrentProfile.Coins = 100000;
-						InContext.Expect(!Shop.CanBuy("weapon_shotgun"), "the shotgun waits for the cannon reload");
-						InContext.Expect(!Shop.CanBuy("weapon_heavy_cannon"), "the heavy cannon waits for the cannon damage");
+						InContext.Expect(!Shop.CanBuy(CurrentProfile, "weapon_shotgun"), "the shotgun waits for the cannon reload");
+						InContext.Expect(!Shop.CanBuy(CurrentProfile, "weapon_heavy_cannon"), "the heavy cannon waits for the cannon damage");
 						CurrentProfile.Upgrades["cannon_reload"] = 1;
-						InContext.Expect(Shop.CanBuy("weapon_shotgun"), "the shotgun opens after one cannon reload level");
-						InContext.Expect(!Shop.CanBuy("shotgun_damage"), "shotgun damage waits for the shotgun reload");
+						InContext.Expect(Shop.CanBuy(CurrentProfile, "weapon_shotgun"), "the shotgun opens after one cannon reload level");
+						InContext.Expect(!Shop.CanBuy(CurrentProfile, "shotgun_damage"), "shotgun damage waits for the shotgun reload");
 						CurrentProfile.Upgrades["cannon_damage"] = 1;
-						InContext.Expect(!Shop.CanBuy("weapon_heavy_cannon"), "the heavy cannon needs cannon damage level 2");
+						InContext.Expect(!Shop.CanBuy(CurrentProfile, "weapon_heavy_cannon"), "the heavy cannon needs cannon damage level 2");
 						CurrentProfile.Upgrades["cannon_damage"] = 2;
-						InContext.Expect(Shop.CanBuy("weapon_heavy_cannon"), "the heavy cannon opens at cannon damage level 2");
+						InContext.Expect(Shop.CanBuy(CurrentProfile, "weapon_heavy_cannon"), "the heavy cannon opens at cannon damage level 2");
 
-						Vehicle* Plain = World.CreateTank(InContext, HeadlessWorld::PlayerTankPath());
+						Vehicle* Plain{ World.CreateTank(InContext, HeadlessWorld::PlayerTankPath()) };
 						CurrentProfile.Upgrades.Clear();
 						CurrentProfile.Upgrades["weapon_shotgun"] = 1;
 						CurrentProfile.Upgrades["shotgun_reload"] = 1;
 						CurrentProfile.Upgrades["shotgun_damage"] = 2;
-						Vehicle* Upgraded = World.CreateTank(InContext, HeadlessWorld::PlayerTankPath());
+						Vehicle* Upgraded{ World.CreateTank(InContext, HeadlessWorld::PlayerTankPath()) };
 						if (Plain && Upgraded)
 						{
-							Shop.ApplyTo(*Upgraded);
+							Shop.ApplyTo(*Upgraded, GameContext::Get<ProfileManager>().MakeLoadout(0).Upgrades);
 							InContext.ExpectEqual(Upgraded->GetShotDamage(Upgraded->GetActiveWeapon()), Plain->GetShotDamage(Plain->GetActiveWeapon()),
 								"the cannon keeps its damage");
 							InContext.Expect(Upgraded->SelectWeapon(Upgraded->GetWeaponCount() - 1), "the bought shotgun can be selected");
@@ -382,8 +404,8 @@ void AddTankObjectHeadlessTests(TestSuite& InSuite)
 						{
 							return;
 						}
-						const model::Vec2f Spot = Victim->GetPosition();
-						auto& Factory = GameContext::Get<ObjectsFactory>();
+						const model::Vec2f Spot{ Victim->GetPosition() };
+						auto& Factory{ GameContext::Get<ObjectsFactory>() };
 						auto FindWreck = [&Factory, Spot]()
 							{
 								Wall* Found = nullptr;
@@ -404,7 +426,7 @@ void AddTankObjectHeadlessTests(TestSuite& InSuite)
 							return;
 						}
 						InContext.Expect(Wreck->Blocks(model::RectF(Spot.X - 1.0f, Spot.Y - 1.0f, 2.0f, 2.0f)), "the wreck blocks");
-						const model::RectF Box = Wreck->GetCollisionRect();
+						const model::RectF Box{ Wreck->GetCollisionRect() };
 						Wreck->Chip(Box, model::HitSide::Bottom, 1, 2, false);
 						InContext.Expect(FindWreck() != nullptr, "one hit is not enough");
 						Wreck->Chip(Box, model::HitSide::Bottom, 1, 2, false);
@@ -418,10 +440,10 @@ void AddTankObjectHeadlessTests(TestSuite& InSuite)
 						{
 							return;
 						}
-						const model::Vec2f Spot = Victim->GetPosition();
+						const model::Vec2f Spot{ Victim->GetPosition() };
 						Victim->ApplyDamage(Victim->GetHealth() + Victim->GetMaxHealth(), ETeam::Player);
 						InContext.ExpectEqual(Victim->GetLastOverkill(), Victim->GetMaxHealth(), "overkill is the damage past zero");
-						Wall* Wreck = nullptr;
+						Wall* Wreck{ nullptr };
 						GameContext::Get<ObjectsFactory>().ForEachObject<Wall>([&Wreck, Spot](Wall& InWall)
 							{
 								if (!InWall.IsDestroying() && InWall.GetVisual() && InWall.GetPosition().DistanceTo(Spot) < 1.0f)
@@ -434,6 +456,5 @@ void AddTankObjectHeadlessTests(TestSuite& InSuite)
 						{
 							InContext.ExpectEqual(Wreck->GetMask().GetCellHealth(0, 0), 1, "only 1 health left");
 						} });
-
 }
 } // namespace game::tests

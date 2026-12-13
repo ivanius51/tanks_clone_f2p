@@ -3,8 +3,13 @@
 #include <string>
 #include <string_view>
 
-#include "model/editor/CustomLibrary.h"
 #include "templates/TContainers.h"
+
+namespace game::model
+{
+class CustomLibrary;
+struct CampaignDef;
+}
 
 namespace game::model
 {
@@ -18,7 +23,7 @@ enum class LibrarySource
 /** One level in the editor's Library: where it comes from, its id and the name shown in the list. */
 struct LibraryEntry
 {
-	LibrarySource Source = LibrarySource::Custom;
+	LibrarySource Source{ LibrarySource::Custom };
 	std::string Id;
 	std::string Title;
 	std::string Path;

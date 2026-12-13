@@ -64,9 +64,9 @@ private:
 	DepthHeights Heights;
 	WorldGrade Grade;
 	Color TilesetGrade{ 255, 255, 255 };
-	float ShadowLayerScale = 1.0f;
-	int GroundSubdivision = 1;
-	bool bLightShader = false;
+	float ShadowLayerScale{ 1.0f };
+	int GroundSubdivision{ 1 };
+	bool bLightShader{ false };
 	LightFeatures QualityFeatures;
 	std::array<LightFeatures, LitClassCount> ClassFeatures;
 };

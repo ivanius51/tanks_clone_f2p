@@ -177,13 +177,12 @@ void AddWallTests(TestSuite& InSuite)
 {
 	InSuite.Add("Walls: without the merger a chipped wall draws each standing cell inside the tile (SD and HD)", [](TestContext& InContext)
 		{
-						const ETextureQuality Before = GetTextureQuality();
+						const ETextureQuality Before{ GetTextureQuality() };
 						for (const ETextureQuality Textures : { ETextureQuality::Sd, ETextureQuality::Hd })
 						{
 							ApplyTextureQualitySetting(static_cast<int>(Textures));
 							CheckChippedWallCells(InContext);
 						}
 						ApplyTextureQualitySetting(static_cast<int>(Before)); });
-
 }
 } // namespace game::tests

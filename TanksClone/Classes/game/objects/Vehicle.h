@@ -12,11 +12,16 @@
 #include "game/components/Weapon.h"
 #include "game/objects/MovableObject.h"
 #include "game/objects/TankDef.h"
-#include "model/progression/DifficultyBook.h"
 #include "model/combat/PhaseTracker.h"
+#include "model/render/TankColors.h"
 #include "templates/TFunction.h"
 #include "templates/TUniquePtr.h"
 #include "templates/TContainers.h"
+
+namespace game::model
+{
+struct DifficultyDef;
+}
 
 namespace game
 {
@@ -52,6 +57,8 @@ public:
 	/** The player slot whose colours the tank is drawn in ("color_slot", from 0; see "slots" in configs/looks/tank_look.json). */
 	int GetColorSlot() const { return ColorSlot; }
 	void SetColorSlot(const int InSlot) { ColorSlot = InSlot < 0 ? 0 : InSlot; }
+	const model::TankSlotColors& GetColors() const { return Colors; }
+	void SetColors(const model::TankSlotColors& InColors);
 	bool IsConcealed() const { return ConcealSightTiles > 0.0f && RevealTimer <= 0.0f; }
 	float GetConcealSightTiles() const { return ConcealSightTiles; }
 	void RestoreFull();
@@ -60,10 +67,23 @@ public:
 	const Ability* GetAbility(size_t InIndex) const;
 	bool UseAbility(size_t InIndex);
 	void SetFrozen(bool bInFrozen);
+	bool IsFrozen() const { return bFrozen; }
 	bool IsImmobilized() const;
+	/** Slowed or stopped by side hits: another tank ramming its side shoves it. */
+	bool IsPushable() const;
 	void SetBulletClash(bool bInClash);
 	void SetFriendlyFire(bool bInFriendlyFire);
 	void SetAiSuspended(bool bInSuspended);
+	/** A player who leaves hands the tank to a bot with the preset; an invalid preset gives it back to a human. */
+	void SetBotDriven(const model::ResourceId& InPreset);
+	bool IsBotDriven() const { return BotBrain != nullptr; }
+	/** The tank of a player who left: it earns no coins. Allies and bosses run by a bot are not such tanks. */
+	void SetLeftByPlayer(const bool bInLeft) { bLeftByPlayer = bInLeft; }
+	bool IsLeftByPlayer() const { return bLeftByPlayer; }
+	/** The player's seat the tank belongs to; -1 for everybody else. */
+	void SetSeat(const std::size_t InSeat) { Seat = static_cast<std::int8_t>(InSeat); }
+	/** What this tank's hits are credited to. */
+	DamageSource GetDamageSource() const;
 	bool IsAiSuspended() const;
 	bool UseSecondaryAbility();
 	bool Shoot();
@@ -121,8 +141,8 @@ public:
 	bool HasPhases() const;
 	void SetOnPhaseCallback(const TFunction<void(Vehicle&, const TankPhaseDef&)>& InCallback);
 
-	void ApplyDamage(int InDamage, ETeam InSource) override;
-	void ApplyDamageFrom(int InDamage, ETeam InSource, const model::Vec2f& InShotDirection);
+	void ApplyDamage(int InDamage, DamageSource InSource) override;
+	void ApplyDamageFrom(int InDamage, DamageSource InSource, const model::Vec2f& InShotDirection);
 	bool HasFrontalShield() const;
 	void OnCommandReceived(const GameCommand& InCommand) override;
 
@@ -131,6 +151,7 @@ protected:
 	bool IsBlockedByGround(const model::Vec2f& InPosition) const override;
 	bool UsesRoundBody() const override { return true; }
 	void OnBlocked() override;
+	bool PushAhead(float InStep) override;
 	void OnTurnFinished() override;
 	bool SpawnVolley(const WeaponDef& InWeapon);
 	float FindFoeAhead() const;
@@ -160,52 +181,56 @@ private:
 	TArray<float> ReloadTimers;
 	TArray<float> Heat;
 	TArray<float> SinceShot;
-	size_t ActiveWeapon = 0;
-	bool bUnlimitedAmmo = false;
-	bool bTriggerHeld = false;
+	size_t ActiveWeapon{ 0 };
+	bool bUnlimitedAmmo{ false };
+	bool bTriggerHeld{ false };
 	TFunction<void(ECommandType)> ControlListener;
 	TArray<AbilityDef> LockedAbilities;
-	bool bShotQueued = false;
+	bool bShotQueued{ false };
 	TArray<WeaponDef> LockedWeapons;
-	int BurstLeft = 0;
-	float BurstTimer = 0.0f;
-	size_t BurstWeapon = 0;
+	int BurstLeft{ 0 };
+	float BurstTimer{ 0.0f };
+	size_t BurstWeapon{ 0 };
 
-	int Ammo = 0;
+	int Ammo{ 0 };
 
 	TUniquePtr<TankAi> Ai;
 	TUniquePtr<PlayerBot> BotBrain;
-	bool bOnMarklessGround = false;
-	int ColorSlot = 0;
-	float ConcealSightTiles = 0.0f;
-	float ConcealOpacity = 1.0f;
-	float ConcealRevealTime = 0.0f;
-	float RevealTimer = 0.0f;
-	bool bConcealApplied = false;
+	bool bOnMarklessGround{ false };
+	float PushSpeedShare{ 0.5f };
+	int ColorSlot{ 0 };
+	model::TankSlotColors Colors;
+	float ConcealSightTiles{ 0.0f };
+	float ConcealOpacity{ 1.0f };
+	float ConcealRevealTime{ 0.0f };
+	float RevealTimer{ 0.0f };
+	bool bConcealApplied{ false };
 	void UpdateConcealment(float InDelta);
 	void UpdateGround();
-	int SideLoss = 0;
+	int SideLoss{ 0 };
 	void OnSideHit(int InHealthLost);
-	bool bFrozen = false;
-	bool bAiSuspended = false;
-	EEnemyType EnemyKind = EEnemyType::Medium;
-	int ScoreReward = 100;
-	int CoinReward = 10;
-	float DamageScale = 1.0f;
-	float ReloadDifficulty = 1.0f;
-	float BulletSpeedScale = 1.0f;
-	float GroundSpeedScale = 1.0f;
-	float CooldownScale = 1.0f;
-	bool bFriendlyFire = false;
-	float FriendlyFireShare = 1.0f;
-	bool bBulletClash = false;
+	bool bFrozen{ false };
+	bool bAiSuspended{ false };
+	bool bLeftByPlayer{ false };
+	std::int8_t Seat{ -1 };
+	EEnemyType EnemyKind{ EEnemyType::Medium };
+	int ScoreReward{ 100 };
+	int CoinReward{ 10 };
+	float DamageScale{ 1.0f };
+	float ReloadDifficulty{ 1.0f };
+	float BulletSpeedScale{ 1.0f };
+	float GroundSpeedScale{ 1.0f };
+	float CooldownScale{ 1.0f };
+	bool bFriendlyFire{ false };
+	float FriendlyFireShare{ 1.0f };
+	bool bBulletClash{ false };
 	TArray<AbilityDef> AbilityDefs;
 	FPersistentString DropTable;
 	FPersistentString SplitInto;
-	int SplitCount = 0;
-	float SplitSpacingTiles = 0.0f;
-	bool bFrontalShield = false;
-	float RearDamageScale = 1.0f;
+	int SplitCount{ 0 };
+	float SplitSpacingTiles{ 0.0f };
+	bool bFrontalShield{ false };
+	float RearDamageScale{ 1.0f };
 	TArray<TankPhaseDef> Phases;
 	model::PhaseTracker PhaseState;
 	TFunction<void(Vehicle&, const TankPhaseDef&)> OnPhaseCallback;

@@ -12,7 +12,7 @@ namespace game
 
 namespace
 {
-	constexpr float DefaultWaveDelay = 1.0f;
+	constexpr float DefaultWaveDelay{ 1.0f };
 
 	model::JsonValue Number(const float InValue)
 	{
@@ -243,8 +243,8 @@ Wave LevelDataLoader::ReadWave(const model::IConfigNode& InNode)
 	{
 		for (std::size_t Index = 0; Index < Spawns->GetItemCount(); ++Index)
 		{
-			const model::IConfigNode& Item = *Spawns->GetItem(Index);
-			const std::string SpawnerId = Item.GetValueOr("spawner", std::string(1, tiles::EnemySpawn));
+			const model::IConfigNode& Item{ *Spawns->GetItem(Index) };
+			const std::string SpawnerId{ Item.GetValueOr("spawner", std::string(1, tiles::EnemySpawn)) };
 			WaveEntry Entry;
 			Entry.Spawner = SpawnerId.empty() ? tiles::EnemySpawn : SpawnerId[0];
 			Entry.Count = Item.GetValueOr("count", Entry.Count);
@@ -262,7 +262,7 @@ TArray<EEnemyType> LevelDataLoader::ReadEnemyTypes(const model::IConfigNode& InN
 	TArray<EEnemyType> Types;
 	for (const std::string& Name : Names)
 	{
-		EEnemyType Type = EEnemyType::Medium;
+		EEnemyType Type{ EEnemyType::Medium };
 		if (EnumFromName(std::string_view(Name), Type))
 		{
 			Types.PushBack(Type);

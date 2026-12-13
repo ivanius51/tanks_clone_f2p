@@ -44,8 +44,8 @@ private:
 	{
 		BodyDef Definition;
 		Vec2f Velocity;
-		bool bAlive = true;
-		bool bEnabled = true;
+		bool bAlive{ true };
+		bool bEnabled{ true };
 		std::optional<GridBody> Grid;
 		TArray<BodyId> Overlapping;
 	};

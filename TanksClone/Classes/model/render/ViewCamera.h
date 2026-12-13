@@ -27,6 +27,6 @@ public:
 	static constexpr float MaxPitchDeg = 90.0f;
 
 private:
-	float PitchDeg = 51.26f;
+	float PitchDeg{ 51.26f };
 };
 } // namespace game::model

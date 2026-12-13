@@ -8,7 +8,7 @@ model::Vec2f DataConverter::ValueToVec2(const model::JsonValue& InValue)
 	model::Vec2f Result;
 	if (InValue.IsArray())
 	{
-		const model::JsonValue::Array& ValueVec = InValue.GetArray();
+		const model::JsonValue::Array& ValueVec{ InValue.GetArray() };
 		if (ValueVec.Size() > 1)
 		{
 			Result.X = ValueVec[0].AsFloat();

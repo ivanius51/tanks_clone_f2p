@@ -51,9 +51,9 @@ private:
 	model::PhysicsWorld World;
 	TArray<std::pair<model::BodyId, IBodyListener*>> Listeners;
 	TArray<PhysicsObject*> Objects;
-	unsigned Frame = 1;
-	unsigned SyncedFrame = 0;
-	bool bPumping = false;
-	bool bPumpAgain = false;
+	unsigned Frame{ 1 };
+	unsigned SyncedFrame{ 0 };
+	bool bPumping{ false };
+	bool bPumpAgain{ false };
 };
 } // namespace game

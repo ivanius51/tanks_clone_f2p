@@ -8,6 +8,7 @@
 #include "model/base/Scheduler.h"
 #include "model/combat/GameEvents.h"
 #include "model/base/SimulationClock.h"
+#include "game/control/GameCommand.h"
 
 namespace game::viewmodel
 {
@@ -25,14 +26,13 @@ const model::GameObject& GameObjectState::GetModel() const
 void GameObjectState::Configure(const model::JsonValue::Object& InData)
 {
 	Model.Configure(InData);
-	// "Vehicle ENEMY_RAM": the type and the config's name (or texture), kept for the matching removal line.
+#ifdef TANKS_LIFE_LOG
 	const auto Text = [&InData](const char* const InKey)
 	{
 		const model::JsonValue* const Value = InData.Find(InKey);
 		return Value && Value->IsString() ? Value->AsString() : std::string();
 	};
-	const std::string Name = Text("name");
-#ifdef TANKS_LIFE_LOG
+	const std::string Name{ Text("name") };
 	LifeLabel = Text("object_type") + " " + (Name.empty() ? Text("texture_path") : Name);
 	LIFE_LOG("life + object %s %p", LifeLabel.c_str(), static_cast<const void*>(this));
 #endif
@@ -137,9 +137,9 @@ ports::IObjectVisual* GameObjectState::GetVisual() const
 	return Visual;
 }
 
-void GameObjectState::ApplyDamage(const int InDamage, const ETeam InSource)
+void GameObjectState::ApplyDamage(const int InDamage, const DamageSource InSource)
 {
-	const model::GameObject::EDamageResult Result = Model.ApplyDamage(InDamage, InSource);
+	const model::GameObject::EDamageResult Result{ Model.ApplyDamage(InDamage, InSource) };
 	if (Result == model::GameObject::EDamageResult::Ignored)
 	{
 		return;
@@ -152,7 +152,7 @@ void GameObjectState::ApplyDamage(const int InDamage, const ETeam InSource)
 	}
 }
 
-ETeam GameObjectState::GetLastDamageSource() const
+DamageSource GameObjectState::GetLastDamageSource() const
 {
 	return Model.GetLastDamageSource();
 }
@@ -363,7 +363,7 @@ void GameObjectState::FitVisualToConfiguredSize(const float InTileSize)
 	{
 		return;
 	}
-	const model::Vec2f Fit = Model.ComputeFitScale(Visual->GetSize(), InTileSize);
+	const model::Vec2f Fit{ Model.ComputeFitScale(Visual->GetSize(), InTileSize) };
 	Visual->SetScaleXY(Fit);
 	Model.SetScale(Fit);
 }
@@ -547,7 +547,7 @@ void GameObjectState::OnDestroy()
 		Visual->UnscheduleUpdate();
 	}
 
-	auto CurrentCallback = std::move(OnDestroyCallback);
+	auto CurrentCallback{ std::move(OnDestroyCallback) };
 	OnDestroyCallback = nullptr;
 	if (CurrentCallback)
 	{

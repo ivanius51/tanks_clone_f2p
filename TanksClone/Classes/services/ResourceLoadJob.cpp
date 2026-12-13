@@ -5,7 +5,9 @@
 namespace game
 {
 
-ResourceLoadJob::ResourceLoadJob(const ResourceSet& InSet, const bool bInAsync) : Set(InSet), bAsync(bInAsync)
+ResourceLoadJob::ResourceLoadJob(const ResourceSet& InSet, const bool bInAsync)
+	: Set(InSet)
+	, bAsync(bInAsync)
 {
 }
 
@@ -54,12 +56,12 @@ void ResourceLoadJob::StepAsync()
 		return;
 	}
 	bRequested = true;
-	ResourceManager& Manager = GameContext::Get<ResourceManager>();
+	ResourceManager& Manager{ GameContext::Get<ResourceManager>() };
 	for (const std::string& CurrentAtlas : Set.Atlases)
 	{
-		const TSharedHandle<State> Target = Shared;
+		const TSharedHandle<State> Target{ Shared };
 		Manager.AcquireAtlasAsync(CurrentAtlas, [Target, CurrentAtlas](AtlasHandle InHandle)
-		{
+			{
 			if (InHandle)
 			{
 				Target->Get().Resources.AddAtlas(CurrentAtlas, std::move(InHandle));
@@ -68,14 +70,13 @@ void ResourceLoadJob::StepAsync()
 			{
 				++Target->Get().FailedCount;
 			}
-			++Target->Get().DoneCount;
-		});
+			++Target->Get().DoneCount; });
 	}
 	for (const std::string& CurrentSound : Set.Sounds)
 	{
-		const TSharedHandle<State> Target = Shared;
+		const TSharedHandle<State> Target{ Shared };
 		Manager.AcquireSoundAsync(CurrentSound, [Target, CurrentSound](SoundHandle InHandle)
-		{
+			{
 			if (InHandle)
 			{
 				Target->Get().Resources.AddSound(CurrentSound, std::move(InHandle));
@@ -84,8 +85,7 @@ void ResourceLoadJob::StepAsync()
 			{
 				++Target->Get().FailedCount;
 			}
-			++Target->Get().DoneCount;
-		});
+			++Target->Get().DoneCount; });
 	}
 }
 

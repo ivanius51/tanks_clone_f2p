@@ -26,7 +26,7 @@ public:
 	LayoutWidget* GetLine(model::EditorMenuAction InAction) const;
 
 private:
-	cocos2d::Node* Layer = nullptr;
+	cocos2d::Node* Layer{ nullptr };
 	TArray<std::pair<model::EditorMenuAction, LayoutWidget*>> Lines;
 };
 } // namespace game::view::cocos

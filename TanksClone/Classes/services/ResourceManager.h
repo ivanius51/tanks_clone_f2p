@@ -85,13 +85,13 @@ private:
 
 	model::ResourceTable Table;
 	model::WorkQueue Queue;
-	bool bPumping = false; // set once something is queued
+	bool bPumping{ false }; // set once something is queued
 	std::chrono::microseconds PumpBudget{ 4000 };
 	FAtlasRegistryHandle Atlases{ FAtlasRegistryHandle::Create<AtlasRegistry>() };
 	FSoundRegistryHandle Sounds{ FSoundRegistryHandle::Create<SoundRegistry>() };
 	TArray<AtlasHandle> KeptAtlases;
-	bool bLoaded = false;
-	const ConfigReader* Reader = nullptr;
+	bool bLoaded{ false };
+	const ConfigReader* Reader{ nullptr };
 	model::ResourceStatusBook Status;
 };
 } // namespace game

@@ -1,20 +1,66 @@
 {
-    "configurations": [
-        {
-            "name": "Win32",
-            "includePath": [
-                "${workspaceFolder}/**"
-            ],
-            "defines": [
-                "_DEBUG",
-                "UNICODE",
-                "_UNICODE"
-            ],
-            "windowsSdkVersion": "10.0.22621.0",
-            "compilerPath": "cl.exe",
-            "cStandard": "c17",
-            "intelliSenseMode": "windows-msvc-x64"
-        }
-    ],
-    "version": 4
+	"configurations": [
+		{
+			"name": "Win32",
+			"includePath": [
+				"${workspaceFolder}",
+				"${workspaceFolder}/Classes",
+				"${workspaceFolder}/cocos2d",
+				"${workspaceFolder}/cocos2d/cocos",
+				"${workspaceFolder}/cocos2d/external",
+				"${workspaceFolder}/cocos2d/cocos/audio/include",
+				"${workspaceFolder}/cocos2d/external/chipmunk/include/chipmunk",
+				"${workspaceFolder}/cocos2d/extensions",
+				"${workspaceFolder}/cocos2d/cocos/platform/win32",
+				"${workspaceFolder}/cocos2d/external/glfw3/include/win32",
+				"${workspaceFolder}/cocos2d/external/win32-specific/gles/include/OGLES",
+				"${workspaceFolder}/cocos2d/external/freetype2/include/win32/freetype2",
+				"${workspaceFolder}/cocos2d/cocos/base",
+				"${workspaceFolder}/cocos2d/cocos/platform",
+				"${workspaceFolder}/cocos2d/cocos/editor-support",
+				"${workspaceFolder}/cocos2d/external/freetype2/include/win32",
+				"${workspaceFolder}/cocos2d/external/openssl/include/win32",
+				"${workspaceFolder}/third_party/**"
+			],
+			"defines": [
+				"WIN32",
+				"UNICODE",
+				"_UNICODE",
+				"NDEBUG",
+				"TANKS_DEBUG_TOOLS",
+				"_WINDOWS",
+				"_USE_MATH_DEFINES",
+				"GL_GLEXT_PROTOTYPES",
+				"CC_ENABLE_CHIPMUNK_INTEGRATION=1",
+				"_CRT_SECURE_NO_WARNINGS",
+				"_SCL_SECURE_NO_WARNINGS",
+				"_HAS_AUTO_PTR_ETC=1",
+				"_SILENCE_CXX17_ITERATOR_BASE_CLASS_DEPRECATION_WARNING",
+				"NOMINMAX",
+				"CC_TARGET_PLATFORM=CC_PLATFORM_WIN32",
+				"RAPIDJSON_HAS_CXX11_RVALUE_REFS=1"
+			],
+			"windowsSdkVersion": "10.0.22621.0",
+			"compilerPath": "C:/Program Files/LLVM/bin/clang-cl.exe",
+			"compilerArgs": [
+				"--target=i386-pc-windows-msvc"
+			],
+			"forcedInclude": [
+				"${workspaceFolder}/Classes/Pch.h"
+			],
+			"cStandard": "c17",
+			"cppStandard": "c++20",
+			"intelliSenseMode": "windows-clang-x86",
+			"mergeConfigurations": false,
+			"browse": {
+				"path": [
+					"${workspaceFolder}/Classes",
+					"${workspaceFolder}/cocos2d",
+					"${workspaceFolder}/third_party"
+				],
+				"limitSymbolsToIncludedHeaders": true
+			}
+		}
+	],
+	"version": 4
 }

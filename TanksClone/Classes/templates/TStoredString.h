@@ -95,7 +95,7 @@ public:
 	{
 		if (bIsPersistent == bInPersistent || IsEmpty())
 		{
-			FStoredString Result = *this;
+			FStoredString Result{ *this };
 			Result.bIsPersistent = bInPersistent;
 			return Result;
 		}
@@ -177,7 +177,7 @@ private:
 			}
 
 			const std::lock_guard<std::mutex> Lock(Guard);
-			const auto Found = Ids.find(InText);
+			const auto Found{ Ids.find(InText) };
 			if (Found != Ids.end())
 			{
 				return Found->second;
@@ -194,7 +194,7 @@ private:
 				GTransientStringTexts = CStrs.data();
 			}
 			Bytes += InText.size();
-			const std::uint32_t NewId = static_cast<std::uint32_t>(Texts.size() - 1);
+			const std::uint32_t NewId{ static_cast<std::uint32_t>(Texts.size() - 1) };
 			Ids.emplace(std::string_view(Texts.back()), NewId);
 			return NewId;
 		}
@@ -207,7 +207,7 @@ private:
 			}
 
 			const std::lock_guard<std::mutex> Lock(Guard);
-			const auto Found = Ids.find(InText);
+			const auto Found{ Ids.find(InText) };
 			return Found != Ids.end() ? Found->second : 0;
 		}
 
@@ -265,7 +265,7 @@ private:
 		std::vector<const char*> CStrs;
 		std::size_t Bytes{ 0 };
 		std::unordered_map<std::string_view, std::uint32_t> Ids;
-		bool bIsPersistent = true;
+		bool bIsPersistent{ true };
 	};
 
 	static StringPool& GetStringPool(const bool bInPersistent)
@@ -285,8 +285,8 @@ public:
 	inline static const char* const* GTransientStringTexts = nullptr;
 
 private:
-	std::uint32_t Id = 0;
-	bool bIsPersistent = true;
+	std::uint32_t Id{ 0 };
+	bool bIsPersistent{ true };
 };
 
 // Optional compatibility aliases if existing code references these names:

@@ -5,9 +5,13 @@
 
 #include "cocos2d.h"
 
-#include "game/level/LevelLoader.h"
 #include "model/tilemerge/TileMergeSettings.h"
 #include "templates/TContainers.h"
+
+namespace game
+{
+struct LevelData;
+}
 
 namespace game::view::cocos
 {
@@ -37,6 +41,9 @@ public:
 	/** Bakes the dirty map chunks: all now on this thread, or a step of the workers; returns how many are left. */
 	int BakeStep(bool bInAllNow);
 
+	/** Bends the bushes away from the tanks over them. */
+	void UpdatePlants(float InDelta);
+
 private:
 	TileMergeView* CreateFloorMerge(const model::TileMergeSettings& InSettings, unsigned InSeed) const;
 	/** Stands tree clumps along the edge of the forest floor, above the tanks. */
@@ -44,20 +51,22 @@ private:
 	/** Decor of the tileset (stones, tufts, big objects): on the ground and at the foot of walls. */
 	void AddDecor(cocos2d::Node& InWorld) const;
 	TArray<std::uint8_t> BuildWallMask() const;
-	TArray<std::uint8_t> BuildGroundMask(model::MergeMaterial InMaterial) const;
+	TArray<std::uint8_t> BuildGroundMask(model::EMergeMaterial InMaterial) const;
 
-	const LevelData* Level = nullptr;
+	const LevelData* Level{ nullptr };
 	std::string Tileset;
-	unsigned Seed = 0;
-	bool bMerge = false;
-	bool bForestTiles = false;
+	unsigned Seed{ 0 };
+	bool bMerge{ false };
+	bool bForestTiles{ false };
 	TArray<std::uint8_t> ForestMask;
 	model::TileMergeSettings MergeSettings;
 	model::TileMergeSettings TuneSettings;
-	bool bTuneReady = false;
-	int AppliedQuality = -1;
-	TileMergeView* WallMerge = nullptr;
+	bool bTuneReady{ false };
+	int AppliedQuality{ -1 };
+	TileMergeView* WallMerge{ nullptr };
+	mutable view::cocos::DecorLayer* PlantDecor = nullptr;
+	TArray<cocos2d::Vec2> PlantPressers; // reused each frame
 	mutable view::cocos::DecorLayer* BigDecor = nullptr; // its live shadows follow the sun when the light is tuned
-	TileMergeView* FloorMerge = nullptr;
+	TileMergeView* FloorMerge{ nullptr };
 };
 } // namespace game::view::cocos

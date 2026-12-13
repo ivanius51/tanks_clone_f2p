@@ -4,14 +4,20 @@
 
 #include "cocos2d.h"
 
-#include "model/editor/EditorDocument.h"
-#include "model/editor/EditorLayout.h"
-#include "model/editor/EditorPalette.h"
-#include "model/editor/EditorTools.h"
 #include "model/render/MapViewport.h"
 #include "services/ResourceHolder.h"
 #include "templates/TContainers.h"
 #include "templates/TFunction.h"
+
+namespace game::model
+{
+class EditorDocument;
+class EditorPalette;
+class EditorToolController;
+struct EditorCell;
+struct EditorLayoutResult;
+struct EditorPaletteEntry;
+}
 
 namespace game::view::cocos
 {
@@ -73,16 +79,16 @@ private:
 	ResourceHolder Atlases;
 	std::string Tileset;
 	model::MapViewport Viewport;
-	float Zoom = 1.0f;
-	bool bAutoZoom = true;
+	float Zoom{ 1.0f };
+	bool bAutoZoom{ true };
 	TArray<std::string> ShownRows;
 	TMap<long long, cocos2d::Node*> CellNodes;
 
-	cocos2d::ClippingRectangleNode* MapClip = nullptr;
-	cocos2d::Node* MapContent = nullptr;
-	cocos2d::DrawNode* MapGround = nullptr;
-	cocos2d::DrawNode* MapChrome = nullptr;
-	cocos2d::DrawNode* MinimapTiles = nullptr;
-	cocos2d::DrawNode* SelectionMark = nullptr;
+	cocos2d::ClippingRectangleNode* MapClip{ nullptr };
+	cocos2d::Node* MapContent{ nullptr };
+	cocos2d::DrawNode* MapGround{ nullptr };
+	cocos2d::DrawNode* MapChrome{ nullptr };
+	cocos2d::DrawNode* MinimapTiles{ nullptr };
+	cocos2d::DrawNode* SelectionMark{ nullptr };
 };
 } // namespace game::view::cocos

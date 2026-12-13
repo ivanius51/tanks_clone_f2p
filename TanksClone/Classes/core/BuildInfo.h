@@ -7,8 +7,8 @@ namespace game
  * and in the Test build (Release optimizations, TANKS_DEBUG_TOOLS defined); the Release build has none.
  */
 #if !defined(NDEBUG) || defined(TANKS_DEBUG_TOOLS)
-constexpr bool bHasDebugTools = true;
+constexpr bool bHasDebugTools{ true };
 #else
-constexpr bool bHasDebugTools = false;
+constexpr bool bHasDebugTools{ false };
 #endif
 } // namespace game

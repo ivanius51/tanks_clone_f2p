@@ -2,7 +2,10 @@
 
 #include <cstdint>
 
-#include "model/tilemerge/TileMergeField.h"
+namespace game::model
+{
+class TileMergeField;
+}
 
 namespace game::model
 {

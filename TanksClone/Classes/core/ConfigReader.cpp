@@ -22,7 +22,7 @@ namespace
 	ObjectConfig ParseConfig(const std::string& InJsonText, const std::string& InId)
 	{
 		ObjectConfig Result;
-		bool bIsValidJson = false;
+		bool bIsValidJson{ false };
 		Result.Values = model::JsonValue::Parse(InJsonText, &bIsValidJson);
 		if (!bIsValidJson || !Result.Values.IsObject())
 		{
@@ -57,7 +57,7 @@ const ObjectConfig& ConfigReader::GetObjectData(const std::string_view InId) con
 const model::IConfigNode& ConfigReader::GetConfig(const std::string_view InId) const
 {
 	static const JsonConfigNode Empty(model::JsonValue(), "<missing>");
-	const ObjectConfig& Config = GetObjectData(InId);
+	const ObjectConfig& Config{ GetObjectData(InId) };
 	return Config.Node ? *Config.Node : Empty;
 }
 
@@ -92,13 +92,13 @@ TArray<FPersistentString> ConfigReader::GetConfigIds(const std::string_view InPr
 
 bool ConfigReader::LoadConfigFile(const std::string& InFullPath, const std::string& InId)
 {
-	const std::optional<std::string> Text = GameContext::Get().GetFileSource().Read(InFullPath);
+	const std::optional<std::string> Text{ GameContext::Get().GetFileSource().Read(InFullPath) };
 	return Text && LoadConfigText(*Text, InId);
 }
 
 bool ConfigReader::LoadConfigText(const std::string& InText, const std::string& InId)
 {
-	ObjectConfig Config = ParseConfig(InText, InId);
+	ObjectConfig Config{ ParseConfig(InText, InId) };
 	if (Config.Values.GetMembers().IsEmpty())
 	{
 		return false;
@@ -130,14 +130,14 @@ void ConfigReader::MergeAllParts()
 
 void ConfigReader::MergeParts(const FPersistentString InId, const int InDepth)
 {
-	constexpr int MaxDepth = 4;
+	constexpr int MaxDepth{ 4 };
 	ObjectConfig* const Config = ConfigsData.Find(InId.View());
 	if (!Resolver || !Config || !Config->Values.IsObject() || InDepth > MaxDepth)
 	{
 		return;
 	}
-	model::JsonValue::Object Members = Config->Values.GetMembers();
-	bool bChanged = false;
+	model::JsonValue::Object Members{ Config->Values.GetMembers() };
+	bool bChanged{ false };
 	for (const char* const PartKey : { "look", "balance", "extends" })
 	{
 		const model::JsonValue* const Part = Members.Find(PartKey);
@@ -145,7 +145,7 @@ void ConfigReader::MergeParts(const FPersistentString InId, const int InDepth)
 		{
 			continue;
 		}
-		const FPersistentString PartPath = Resolver(Part->AsString());
+		const FPersistentString PartPath{ Resolver(Part->AsString()) };
 		if (PartPath.IsEmpty() || PartPath == InId)
 		{
 			continue;
@@ -174,9 +174,9 @@ void ConfigReader::MergeParts(const FPersistentString InId, const int InDepth)
 
 void ConfigReader::ReadObjectConfigs(const std::string& InFolderPath)
 {
-	const ports::IFileSource& Files = GameContext::Get().GetFileSource();
-	const std::size_t Before = ConfigsData.Size();
-	const auto Start = std::chrono::steady_clock::now();
+	const ports::IFileSource& Files{ GameContext::Get().GetFileSource() };
+	const std::size_t Before{ ConfigsData.Size() };
+	const auto Start{ std::chrono::steady_clock::now() };
 
 	for (const std::string& Path : Files.List(InFolderPath))
 	{
@@ -197,13 +197,13 @@ void ConfigReader::ReadObjectConfigs(const std::string& InFolderPath)
 
 void ConfigReader::ReadPack(const std::string& InFolderPath)
 {
-	const std::string PackName = InFolderPath.substr(0, InFolderPath.find_last_not_of('/') + 1) + ".pak";
-	const std::optional<std::string> Bytes = GameContext::Get().GetFileSource().Read(PackName);
+	const std::string PackName{ InFolderPath.substr(0, InFolderPath.find_last_not_of('/') + 1) + ".pak" };
+	const std::optional<std::string> Bytes{ GameContext::Get().GetFileSource().Read(PackName) };
 	if (!Bytes)
 	{
 		return;
 	}
-	const std::optional<std::string> Unpacked = platform::ZlibCompressor().Decompress(*Bytes);
+	const std::optional<std::string> Unpacked{ platform::ZlibCompressor().Decompress(*Bytes) };
 	std::optional<TArray<model::config_pack::Entry>> Entries = Unpacked ? model::config_pack::Read(*Unpacked) : std::nullopt;
 	if (!Entries)
 	{

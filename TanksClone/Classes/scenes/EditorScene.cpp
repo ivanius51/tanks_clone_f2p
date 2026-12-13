@@ -38,12 +38,12 @@ cocos2d::Vec2 MouseWorld(const cocos2d::EventMouse& InEvent)
 
 namespace
 {
-	constexpr int ZDocks = 5;
-	constexpr int ZMessage = 20;
-	constexpr std::size_t MaxHistoryRows = 9;
-	constexpr std::size_t MapTab = 1;
-	constexpr float FutureRowOpacity = 0.45f;
-	constexpr std::string_view DockStripId = "dock_strip";
+	constexpr int ZDocks{ 5 };
+	constexpr int ZMessage{ 20 };
+	constexpr std::size_t MaxHistoryRows{ 9 };
+	constexpr std::size_t MapTab{ 1 };
+	constexpr float FutureRowOpacity{ 0.45f };
+	constexpr std::string_view DockStripId{ "dock_strip" };
 
 	model::RectF GetScreenBounds()
 	{
@@ -100,7 +100,7 @@ bool EditorScene::init()
 	Map.GetViewport().CenterOn(model::Vec2f(Map.GetViewport().GetContentSize().X / 2, Map.GetViewport().GetContentSize().Y / 2));
 	Map.ApplyScroll();
 
-	auto CurrentTouch = cocos2d::EventListenerTouchOneByOne::create();
+	auto CurrentTouch{ cocos2d::EventListenerTouchOneByOne::create() };
 	CurrentTouch->setSwallowTouches(true);
 	CurrentTouch->onTouchBegan = [this](cocos2d::Touch* const InTouch, cocos2d::Event*)
 	{ return OnTouchBegan(ToLayoutSpace(InTouch->getLocation())); };
@@ -112,10 +112,10 @@ bool EditorScene::init()
 	{ OnTouchEnded(); };
 	_eventDispatcher->addEventListenerWithSceneGraphPriority(CurrentTouch, Map.GetClipNode());
 
-	auto CurrentMouse = cocos2d::EventListenerMouse::create();
+	auto CurrentMouse{ cocos2d::EventListenerMouse::create() };
 	CurrentMouse->onMouseScroll = [this](cocos2d::Event* const InEvent)
 	{
-		const auto Mouse = static_cast<cocos2d::EventMouse*>(InEvent);
+		const auto Mouse{ static_cast<cocos2d::EventMouse*>(InEvent) };
 		if (!Layout.MapView.Contains(ToLayoutSpace(MouseWorld(*Mouse))))
 		{
 			return;
@@ -124,7 +124,7 @@ bool EditorScene::init()
 	};
 	CurrentMouse->onMouseDown = [this](cocos2d::Event* const InEvent)
 	{
-		const auto Mouse = static_cast<cocos2d::EventMouse*>(InEvent);
+		const auto Mouse{ static_cast<cocos2d::EventMouse*>(InEvent) };
 		if (Mouse->getMouseButton() == cocos2d::EventMouse::MouseButton::BUTTON_RIGHT && Layout.MapView.Contains(ToLayoutSpace(MouseWorld(*Mouse))))
 		{
 			OpenMenu(ToLayoutSpace(MouseWorld(*Mouse)));
@@ -141,7 +141,7 @@ bool EditorScene::init()
 		{
 			return;
 		}
-		const model::Vec2f Now = ToLayoutSpace(MouseWorld(*static_cast<cocos2d::EventMouse*>(InEvent)));
+		const model::Vec2f Now{ ToLayoutSpace(MouseWorld(*static_cast<cocos2d::EventMouse*>(InEvent))) };
 		ScrollMap(PanFrom - Now);
 		PanFrom = Now;
 	};
@@ -173,8 +173,8 @@ bool EditorScene::init()
 
 void EditorScene::LoadPalette()
 {
-	const ConfigReader& Reader = GameContext::Get<ConfigReader>();
-	ResourceManager& Resources = GameContext::Get<ResourceManager>();
+	const ConfigReader& Reader{ GameContext::Get<ConfigReader>() };
+	ResourceManager& Resources{ GameContext::Get<ResourceManager>() };
 	const auto FindConfig = [&Reader, &Resources](const std::string& InId) -> const model::IConfigNode*
 	{
 		const FPersistentString Path = Resources.ResolvePath(model::ResourceId(InId), model::ResourceKind::Config);
@@ -197,15 +197,15 @@ model::PaletteLayer EditorScene::GetActiveLayer() const
 
 char EditorScene::GetSelectedFloor() const
 {
-	const auto& Entries = Palette.GetEntries();
-	const bool bFloor = GetActiveLayer() == model::PaletteLayer::Floor && SelectedEntry < Entries.Size();
+	const auto& Entries{ Palette.GetEntries() };
+	const bool bFloor{ GetActiveLayer() == model::PaletteLayer::Floor && SelectedEntry < Entries.Size() };
 	return bFloor ? Entries[SelectedEntry].Tile : tiles::Empty;
 }
 
 std::string EditorScene::GetSelectedPoint() const
 {
-	const auto& Entries = Palette.GetEntries();
-	const bool bPoint = GetActiveLayer() == model::PaletteLayer::Points && SelectedEntry < Entries.Size() && Entries[SelectedEntry].Icon == model::PaletteIcon::Point;
+	const auto& Entries{ Palette.GetEntries() };
+	const bool bPoint{ GetActiveLayer() == model::PaletteLayer::Points && SelectedEntry < Entries.Size() && Entries[SelectedEntry].Icon == model::PaletteIcon::Point };
 	return bPoint ? Entries[SelectedEntry].NameKey : std::string();
 }
 
@@ -241,14 +241,14 @@ void EditorScene::RemoveLayerItemAt(const model::EditorCell& InCell)
 
 void EditorScene::SelectLayerEntry(const model::EditorCell& InCell)
 {
-	const auto& Entries = Palette.GetEntries();
+	const auto& Entries{ Palette.GetEntries() };
 	const model::LevelPoint* const Point = Workspace.GetDocument().GetLayers().FindPointAt(InCell.Column, InCell.Row);
-	const bool bPoints = GetActiveLayer() == model::PaletteLayer::Points;
-	const char Floor = Workspace.GetDocument().GetFloorTile(InCell);
+	const bool bPoints{ GetActiveLayer() == model::PaletteLayer::Points };
+	const char Floor{ Workspace.GetDocument().GetFloorTile(InCell) };
 	for (std::size_t Index = 0; Index < Entries.Size(); ++Index)
 	{
-		const bool bMatch = bPoints ? Point && Entries[Index].Icon == model::PaletteIcon::Point && Entries[Index].NameKey == Point->Name
-									: Entries[Index].Icon == model::PaletteIcon::Swatch && Entries[Index].Tile == Floor;
+		const bool bMatch{ bPoints ? Point && Entries[Index].Icon == model::PaletteIcon::Point && Entries[Index].NameKey == Point->Name
+								   : Entries[Index].Icon == model::PaletteIcon::Swatch && Entries[Index].Tile == Floor };
 		if (bMatch)
 		{
 			SelectItem(static_cast<std::size_t>(std::find(TabEntries.begin(), TabEntries.end(), Index) - TabEntries.begin()));
@@ -259,7 +259,7 @@ void EditorScene::SelectLayerEntry(const model::EditorCell& InCell)
 
 char EditorScene::GetSelectedTile() const
 {
-	const auto& Entries = Palette.GetEntries();
+	const auto& Entries{ Palette.GetEntries() };
 	return SelectedEntry < Entries.Size() ? Entries[SelectedEntry].Tile : tiles::Empty;
 }
 
@@ -280,7 +280,7 @@ cocos2d::Vec2 EditorScene::GetWorldCentre(const cocos2d::Node* const InNode) con
 
 cocos2d::Vec2 EditorScene::CellToWorld(const model::EditorCell& InCell) const
 {
-	const model::Vec2f InView = Map.GetViewport().ContentToView(Map.GetViewport().CellCenter(InCell, Map.GetTileSize()));
+	const model::Vec2f InView{ Map.GetViewport().ContentToView(Map.GetViewport().CellCenter(InCell, Map.GetTileSize())) };
 	return LayoutToWorld(InView + Layout.MapView.Origin);
 }
 
@@ -291,8 +291,8 @@ LayoutWidget* EditorScene::GetDockTab(const int InDock, const std::size_t InInde
 
 LayoutWidget* EditorScene::GetHistoryRow(const std::size_t InStep) const
 {
-	const std::size_t Visible = HistoryRows.Size();
-	const std::size_t First = Workspace.GetHistory().GetStep() + 1 > Visible ? Workspace.GetHistory().GetStep() + 1 - Visible : 0;
+	const std::size_t Visible{ HistoryRows.Size() };
+	const std::size_t First{ Workspace.GetHistory().GetStep() + 1 > Visible ? Workspace.GetHistory().GetStep() + 1 - Visible : 0 };
 	return InStep >= First && InStep - First < Visible ? HistoryRows[InStep - First] : nullptr;
 }
 
@@ -320,8 +320,8 @@ const model::RectF& EditorScene::GetDockRect(const int InDock) const
 
 model::RectF EditorScene::GetLocalBox(const cocos2d::Node* const InNode) const
 {
-	const cocos2d::Vec2 Centre = DocksLayer->convertToNodeSpace(InNode->getParent()->convertToWorldSpace(InNode->getPosition()));
-	const cocos2d::Size Size = InNode->getContentSize();
+	const cocos2d::Vec2 Centre{ DocksLayer->convertToNodeSpace(InNode->getParent()->convertToWorldSpace(InNode->getPosition())) };
+	const cocos2d::Size Size{ InNode->getContentSize() };
 	return model::RectF(model::Vec2f(Centre.x - Size.width / 2, Centre.y - Size.height / 2), model::Vec2f(Size.width, Size.height));
 }
 
@@ -345,7 +345,7 @@ bool EditorScene::AreTilesInsideDock() const
 	}
 	for (const LayoutWidget* const Tile : PaletteTiles)
 	{
-		const model::RectF Box = GetLocalBox(Tile);
+		const model::RectF Box{ GetLocalBox(Tile) };
 		if (!Layout.BottomDock.Contains(Box.Origin) || !Layout.BottomDock.Contains(Box.Origin + Box.Size))
 		{
 			return false;
@@ -372,7 +372,7 @@ bool EditorScene::IsEnemyStepperInsideDock() const
 	{
 		return false;
 	}
-	const model::RectF Box = GetLocalBox(EnemyStepper);
+	const model::RectF Box{ GetLocalBox(EnemyStepper) };
 	return Layout.LeftDock.Contains(Box.Origin) && Layout.LeftDock.Contains(Box.Origin + Box.Size);
 }
 
@@ -385,7 +385,7 @@ bool EditorScene::AreDockHandlesReachable() const
 		{
 			return false;
 		}
-		const model::RectF Box = GetLocalBox(Handle);
+		const model::RectF Box{ GetLocalBox(Handle) };
 		if (!GetDockRect(Dock).Contains(Box.Origin) || !GetDockRect(Dock).Contains(Box.Origin + Box.Size))
 		{
 			return false;
@@ -396,10 +396,10 @@ bool EditorScene::AreDockHandlesReachable() const
 
 void EditorScene::ToggleDock(const int InDock)
 {
-	bool& bCollapsed = InDock == LeftDock ? Docks.bLeftCollapsed : InDock == RightDock ? Docks.bRightCollapsed
-																					   : Docks.bBottomCollapsed;
-	const bool bShownCollapsed = InDock == LeftDock ? Layout.bLeftCollapsed : InDock == RightDock ? Layout.bRightCollapsed
-																								  : Layout.bBottomCollapsed;
+	bool& bCollapsed{ InDock == LeftDock ? Docks.bLeftCollapsed : InDock == RightDock ? Docks.bRightCollapsed
+																					  : Docks.bBottomCollapsed };
+	const bool bShownCollapsed{ InDock == LeftDock ? Layout.bLeftCollapsed : InDock == RightDock ? Layout.bRightCollapsed
+																								 : Layout.bBottomCollapsed };
 	bCollapsed = !bShownCollapsed;
 	if (bShownCollapsed)
 	{
@@ -422,7 +422,7 @@ void EditorScene::RebuildLater()
 LayoutWidget* EditorScene::CreateDock(const int InDock, const model::RectF& InRect, const bool bInCollapsed, const TArray<std::string>& InTabKeys,
 	const std::size_t InActiveTab, const TFunction<void(std::size_t), UiCallbackInlineSize>& InOnTab)
 {
-	const auto OnTab = MakeSharedValue<const TFunction<void(std::size_t), UiCallbackInlineSize>>(InOnTab);
+	const auto OnTab{ MakeSharedValue<const TFunction<void(std::size_t), UiCallbackInlineSize>>(InOnTab) };
 	LayoutWidget* const Dock = LayoutWidget::Create(bInCollapsed ? DockStripId : ids::widgets::Dock);
 	if (!Dock)
 	{
@@ -437,12 +437,12 @@ LayoutWidget* EditorScene::CreateDock(const int InDock, const model::RectF& InRe
 	LayoutWidget* const Handle = Header ? Header->FindWidget("handle") : nullptr;
 	if (TabsRow)
 	{
-		const TArray<LayoutWidget*> Tabs = Header->SetListCount("tabs", InTabKeys.Size());
+		const TArray<LayoutWidget*> Tabs{ Header->SetListCount("tabs", InTabKeys.Size()) };
 		for (std::size_t Index = 0; Index < Tabs.Size(); ++Index)
 		{
 			LayoutWidget* const TabWidget = Tabs[Index];
 			TabWidget->SetText("text", editor::Text(InTabKeys[Index]));
-			const bool bActive = Index == InActiveTab;
+			const bool bActive{ Index == InActiveTab };
 			TabWidget->SetPartColors("background", bActive ? "button_pressed" : "panel", bActive ? "selection" : "button_border");
 			if (bActive)
 			{
@@ -552,7 +552,7 @@ void EditorScene::FillBottomBody(LayoutWidget* const InDock)
 	for (std::size_t Index = 0; Index < PaletteTiles.Size(); ++Index)
 	{
 		LayoutWidget* const TileWidget = PaletteTiles[Index];
-		const model::EditorPaletteEntry& Entry = Palette.GetEntries()[TabEntries[Index]];
+		const model::EditorPaletteEntry& Entry{ Palette.GetEntries()[TabEntries[Index]] };
 		FillPaletteTile(TileWidget, Entry);
 		TileWidget->SetPartOpacity("selection", TabEntries[Index] == SelectedEntry ? 1.0f : 0.0f);
 		TileWidget->SetClickHandler([this, Index]()
@@ -614,15 +614,15 @@ void EditorScene::FillHistory(LayoutWidget* const InPanel)
 	RedoButton->SetClickHandler([this]()
 		{ Redo(); });
 
-	const std::size_t Size = Workspace.GetHistory().GetSize();
-	const std::size_t Visible = std::min<std::size_t>(Size + 1, MaxHistoryRows);
-	std::size_t First = Workspace.GetHistory().GetStep() + 1 > Visible ? Workspace.GetHistory().GetStep() + 1 - Visible : 0;
+	const std::size_t Size{ Workspace.GetHistory().GetSize() };
+	const std::size_t Visible{ std::min<std::size_t>(Size + 1, MaxHistoryRows) };
+	std::size_t First{ Workspace.GetHistory().GetStep() + 1 > Visible ? Workspace.GetHistory().GetStep() + 1 - Visible : 0 };
 	First = std::min(First, Size + 1 - Visible);
 	HistoryRows = InPanel->SetListCount("rows", Visible);
 	for (std::size_t Index = 0; Index < HistoryRows.Size(); ++Index)
 	{
-		const std::size_t Step = First + Index;
-		const bool bStart = Step == 0;
+		const std::size_t Step{ First + Index };
+		const bool bStart{ Step == 0 };
 		const model::EditorCommand* const Command = bStart ? nullptr : &Workspace.GetHistory().GetCommand(Step - 1);
 		LayoutWidget* const Line = HistoryRows[Index];
 		editor::SetRow(Line, bStart ? editor::Text("EDITOR_HISTORY_START") : editor::Text(std::string(model::GetHistoryTextKey(Command->GetKind()))),
@@ -735,7 +735,7 @@ void EditorScene::ClickAt(const model::Vec2f& InPoint)
 	{
 		return;
 	}
-	const model::PaletteLayer Layer = GetActiveLayer();
+	const model::PaletteLayer Layer{ GetActiveLayer() };
 	if (Layer == model::PaletteLayer::Points)
 	{
 		ClickPoint(Cell);
@@ -759,7 +759,7 @@ void EditorScene::ClickAt(const model::Vec2f& InPoint)
 
 void EditorScene::JumpToPaletteTile(const char InTile)
 {
-	const auto& Entries = Palette.GetEntries();
+	const auto& Entries{ Palette.GetEntries() };
 	for (std::size_t Index = 0; Index < Entries.Size(); ++Index)
 	{
 		if (Entries[Index].Tile == InTile)
@@ -821,7 +821,7 @@ void EditorScene::AfterHistoryChange()
 void EditorScene::OpenMenu(const model::Vec2f& InPoint)
 {
 	model::EditorCell Cell;
-	const bool bOnCell = Map.FindCellAt(InPoint, Cell);
+	const bool bOnCell{ Map.FindCellAt(InPoint, Cell) };
 	model::EditorMenuContext Context;
 	Context.bOnObject = bOnCell && HasLayerItemAt(Cell);
 	Context.bCanMove = GetActiveLayer() == model::PaletteLayer::Ground;
@@ -878,8 +878,8 @@ void EditorScene::Execute(TUniquePtr<model::EditorCommand> InCommand)
 
 void EditorScene::ChangeEnemyCount(const int InDelta)
 {
-	const int Count = std::atoi(Workspace.GetDocument().GetProperty(std::string(editor::ShowEnemiesKey)).c_str());
-	const int Next = std::max(editor::Style().MinEnemies, std::min(editor::Style().MaxEnemies, Count + InDelta));
+	const int Count{ std::atoi(Workspace.GetDocument().GetProperty(std::string(editor::ShowEnemiesKey)).c_str()) };
+	const int Next{ std::max(editor::Style().MinEnemies, std::min(editor::Style().MaxEnemies, Count + InDelta)) };
 	if (Next != Count)
 	{
 		Execute(MakeUnique<model::SetPropertyCommand>(std::string(editor::ShowEnemiesKey), std::to_string(Next)));
@@ -896,8 +896,8 @@ void EditorScene::UpdateEnemyLabel()
 
 void EditorScene::BindZoomSlider(LayoutWidget* const InRow)
 {
-	const float MinZoom = editor::Style().MinZoom;
-	const float Span = std::log(editor::Style().MaxZoom / MinZoom);
+	const float MinZoom{ editor::Style().MinZoom };
+	const float Span{ std::log(editor::Style().MaxZoom / MinZoom) };
 	const auto ShowZoom = [this, InRow]()
 	{
 		InRow->SetText("value", (Map.IsAutoZoom() ? editor::Text("EDITOR_AUTO") + " " : std::string()) + std::to_string(static_cast<int>(std::lround(Map.GetZoom() * 100.0f))) + "%");
@@ -960,12 +960,12 @@ void EditorScene::FillPaletteOptions(LayoutWidget* const InOptions)
 void EditorScene::ChangeTileset(const int InStep)
 {
 	const ResourceManifest Manifest;
-	const TArray<std::string> Names = Manifest.GetTilesetNames();
+	const TArray<std::string> Names{ Manifest.GetTilesetNames() };
 	if (Names.IsEmpty())
 	{
 		return;
 	}
-	int Index = 0;
+	int Index{ 0 };
 	for (int I = 0; I < static_cast<int>(Names.Size()); ++I)
 	{
 		if (Names[I] == Map.GetTileset())
@@ -973,7 +973,7 @@ void EditorScene::ChangeTileset(const int InStep)
 			Index = I;
 		}
 	}
-	const int Count = static_cast<int>(Names.Size());
+	const int Count{ static_cast<int>(Names.Size()) };
 	Workspace.GetLevel().Tileset = Names[(Index + InStep + Count) % Count];
 	Map.SyncTileset(Workspace.GetLevel().Tileset);
 	Map.RedrawAllCells();
@@ -982,8 +982,8 @@ void EditorScene::ChangeTileset(const int InStep)
 
 void EditorScene::ResizeMap(const int InColumnsDelta, const int InRowsDelta)
 {
-	const int Columns = Workspace.GetDocument().GetColumnCount() + InColumnsDelta;
-	const int Rows = Workspace.GetDocument().GetRowCount() + InRowsDelta;
+	const int Columns{ Workspace.GetDocument().GetColumnCount() + InColumnsDelta };
+	const int Rows{ Workspace.GetDocument().GetRowCount() + InRowsDelta };
 	if (Columns < model::EditorDocument::MinSide || Rows < model::EditorDocument::MinSide || Columns > model::EditorDocument::MaxSide || Rows > model::EditorDocument::MaxSide)
 	{
 		return;
@@ -1005,8 +1005,8 @@ void EditorScene::StepLayoutValue(const int InKind, const int InStep)
 
 void EditorScene::ClickPoint(const model::EditorCell& InCell)
 {
-	const std::string Name = GetSelectedPoint();
-	const bool bRemove = Name.empty() || Tools.GetTool() == model::EditorTool::Eraser;
+	const std::string Name{ GetSelectedPoint() };
+	const bool bRemove{ Name.empty() || Tools.GetTool() == model::EditorTool::Eraser };
 	const model::LevelPoint* const Existing = Workspace.GetDocument().GetLayers().FindPointAt(InCell.Column, InCell.Row);
 	if (bRemove && !Existing)
 	{
@@ -1039,8 +1039,8 @@ void EditorScene::Test()
 
 void EditorScene::ShowMessage(const std::string& InText, const bool bInGood)
 {
-	const viewmodel::WidgetStyle& Toast = GameContext::Get<UiStyle>().GetWidgets();
-	auto CurrentLabel = widgets::CreateLabel(InText, Toast.ToastFontSize, bInGood ? widgets::colors::Good() : widgets::colors::Bad());
+	const viewmodel::WidgetStyle& Toast{ GameContext::Get<UiStyle>().GetWidgets() };
+	auto CurrentLabel{ widgets::CreateLabel(InText, Toast.ToastFontSize, bInGood ? widgets::colors::Good() : widgets::colors::Bad()) };
 	CurrentLabel->setPosition(GetScreenBounds().GetCenter().X, editor::Style().MessageBottom);
 	widgets::AddOutline(CurrentLabel);
 	addChild(CurrentLabel, ZMessage);

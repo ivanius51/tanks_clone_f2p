@@ -2,8 +2,19 @@
 
 #include <algorithm>
 
+#include "model/base/MathTypes.h"
+#include "core/ObjectEnums.h"
+
 namespace game::model
 {
+GameObject::GameObject()
+	: LastDamageSource(ETeam::Neutral)
+	, ObjectKind(EObjectType::Undefined)
+	, OwnerTeam(ETeam::Neutral)
+	, Scale(Vec2f::One())
+{
+}
+
 void GameObject::Configure(const JsonValue::Object& InData)
 {
 	if (const JsonValue* const TexturePathValue = InData.Find("texture_path"))
@@ -171,7 +182,7 @@ void GameObject::SetRotation(const float InRotation)
 	Rotation = InRotation;
 }
 
-GameObject::EDamageResult GameObject::ApplyDamage(const int InDamage, const ETeam InSource)
+GameObject::EDamageResult GameObject::ApplyDamage(const int InDamage, const DamageSource InSource)
 {
 	if (bDestroying || !bDestroyable || InDamage <= 0)
 	{
@@ -184,7 +195,7 @@ GameObject::EDamageResult GameObject::ApplyDamage(const int InDamage, const ETea
 	return Health == 0 ? EDamageResult::Killed : EDamageResult::Damaged;
 }
 
-ETeam GameObject::GetLastDamageSource() const
+DamageSource GameObject::GetLastDamageSource() const
 {
 	return LastDamageSource;
 }
@@ -232,7 +243,7 @@ bool GameObject::IsDestroying() const
 
 void GameObject::RescaleMaxHealth(const int InMaxHealth)
 {
-	const int NewMax = std::max(1, InMaxHealth);
+	const int NewMax{ std::max(1, InMaxHealth) };
 	if (NewMax > MaxHealth)
 	{
 		Health += NewMax - MaxHealth;

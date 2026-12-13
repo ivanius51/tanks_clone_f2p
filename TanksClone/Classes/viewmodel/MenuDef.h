@@ -2,9 +2,13 @@
 
 #include <string>
 
-#include "model/base/ConfigNode.h"
 #include "model/base/JsonValue.h"
 #include "templates/TContainers.h"
+
+namespace game::model
+{
+class IConfigNode;
+}
 
 namespace game::viewmodel
 {
@@ -18,9 +22,9 @@ struct MenuItemDef
 	std::string OptionsSource;
 	std::string OffText;
 	std::string Suffix;
-	float Min = 0.0f;
-	float Max = 0.0f;
-	float Step = 0.0f;
+	float Min{ 0.0f };
+	float Max{ 0.0f };
+	float Step{ 0.0f };
 	std::string TextKey;
 	std::string ValueId;
 	std::string Sample;
@@ -34,12 +38,12 @@ struct MenuItemDef
 	std::string Section;
 	std::string Description;
 	std::string Container;
-	float Width = 0.0f;
-	float Height = 0.0f;
-	float FontSize = 0.0f;
-	bool bDebug = false;
-	bool bDefault = false;
-	bool bCancel = false;
+	float Width{ 0.0f };
+	float Height{ 0.0f };
+	float FontSize{ 0.0f };
+	bool bDebug{ false };
+	bool bDefault{ false };
+	bool bCancel{ false };
 
 	static MenuItemDef FromConfig(const model::IConfigNode& InNode);
 	model::JsonValue ToConfig() const;
@@ -56,9 +60,9 @@ struct MenuTextDef
 /** The size of the buttons of a menu and the gap between them; a 0 means the value of the menu's button style. */
 struct MenuButtonMetrics
 {
-	float Width = 0.0f;
-	float Height = 0.0f;
-	float Spacing = 0.0f;
+	float Width{ 0.0f };
+	float Height{ 0.0f };
+	float Spacing{ 0.0f };
 };
 
 /**

@@ -27,7 +27,7 @@ void GameEvents::Emit(const std::string_view InName, const double InTime, const 
 
 GameEvents::ListenerId GameEvents::Listen(const std::string_view InName, Listener InListener, const std::uint64_t InSubject)
 {
-	const ListenerId Id = NextId++;
+	const ListenerId Id{ NextId++ };
 	Subscriptions.PushBack({ Id, FTransientString(InName), InSubject, std::move(InListener) });
 	return Id;
 }

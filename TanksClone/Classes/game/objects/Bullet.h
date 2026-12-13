@@ -8,8 +8,8 @@
 
 namespace game
 {
-	class Bullet;
-	using FBulletHandle = THandle<Bullet>;
+class Bullet;
+using FBulletHandle = THandle<Bullet>;
 /**
  * Flies straight ahead (the way its node is rotated) until it hits something solid
  * of another team or leaves the bounds. Hitting walls chips their cells away.
@@ -33,6 +33,7 @@ protected:
 	void OnDestroying() override;
 
 private:
+	DamageSource GetDamageSource() const { return DamageSource(GetTeam(), bAbandoned, OwnerSeat); }
 	Bullet() = default;
 
 	bool Build() override;
@@ -47,38 +48,42 @@ private:
 	bool ResolveClashes(const model::Vec2f& InStart, const model::Vec2f& InEnd, const model::Vec2f& InHalf);
 	void Land(const model::Vec2f& InDirection);
 
-	float MoveSpeed = 500.0f;
-	bool bExplodesOnHit = false;
-	float ChipWidth = 64.0f;
-	float ChipDepth = 2.0f;
-	float NearChipReach = 0.0f;
-	int ChipDamage = 2;
-	bool bBreaksStone = false;
-	float Range = 0.0f;
+	float MoveSpeed{ 500.0f };
+	bool bExplodesOnHit{ false };
+	float ChipWidth{ 64.0f };
+	float ChipDepth{ 2.0f };
+	float NearChipReach{ 0.0f };
+	int ChipDamage{ 2 };
+	bool bBreaksStone{ false };
+	float Range{ 0.0f };
 	std::string EdgeEffect;
 	std::string FadeEffect;
 	std::string BlastEffect;
-	float Travelled = 0.0f;
-	int BouncesLeft = 0;
-	float Lifetime = 0.0f;
-	float Age = 0.0f;
-	bool bLobbed = false;
-	bool bFriendlyFire = false;
-	float FriendlyFireShare = 1.0f;
-	bool bClash = false;
-	int ClashHealth = 1;
+	float Travelled{ 0.0f };
+	int BouncesLeft{ 0 };
+	float Lifetime{ 0.0f };
+	float Age{ 0.0f };
+	bool bLobbed{ false };
+	bool bFriendlyFire{ false };
+	/** Fired by the tank of a player who left. */
+	bool bAbandoned{ false };
+	/** The seat of the player who fired; -1 for everybody else. */
+	std::int8_t OwnerSeat{ -1 };
+	float FriendlyFireShare{ 1.0f };
+	bool bClash{ false };
+	int ClashHealth{ 1 };
 	model::Vec2f FiredFrom;
-	bool bFiredFromKnown = false;
+	bool bFiredFromKnown{ false };
 	model::BodyId FlightBody;
-	bool bSweptFromOrigin = false;
-	bool bHasOrigin = false;
+	bool bSweptFromOrigin{ false };
+	bool bHasOrigin{ false };
 	model::Vec2f Origin;
 	model::Vec2f FlightDirection;
 	model::Vec2f ImpactPoint;
-	float HitInset = 0.0f;
-	int HitInsetSides = 0;
-	float BlastRadius = 0.0f;
-	float BaseScale = 1.0f;
+	float HitInset{ 0.0f };
+	int HitInsetSides{ 0 };
+	float BlastRadius{ 0.0f };
+	float BaseScale{ 1.0f };
 	model::LobFlight Lob;
 };
 } // namespace game

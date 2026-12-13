@@ -31,10 +31,10 @@ public:
 	const bool* GetFinishedFlag() const { return &bFinished; }
 
 private:
-	bool bFinished = false;
-	bool bWon = false;
-	bool bResultPending = false;
-	float ResultWait = 0.0f;
-	std::string LoseReason = "RESULT_TANK_LOST";
+	bool bFinished{ false };
+	bool bWon{ false };
+	bool bResultPending{ false };
+	float ResultWait{ 0.0f };
+	std::string LoseReason{ "RESULT_TANK_LOST" };
 };
 } // namespace game::model

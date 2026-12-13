@@ -45,7 +45,7 @@ struct TTypeList
 	template <typename TFunc>
 	static constexpr void ForEachReverse(TFunc&& InFunc)
 	{
-		int Dummy = 0;
+		int Dummy{ 0 };
 		((Dummy = (InFunc(TTypeTag<TTypes>{}), 0)), ...);
 		(void)Dummy;
 	}
@@ -143,7 +143,9 @@ template <typename TListA, typename TListB>
 inline constexpr bool AreTypeListsEqual_v = std::is_same_v<TListA, TListB>;
 
 template <typename TSubList, typename TSuperList>
-struct IsSubsetOfTypeList : std::false_type {};
+struct IsSubsetOfTypeList : std::false_type
+{
+};
 
 template <typename... TSubTypes, typename TSuperList>
 struct IsSubsetOfTypeList<TTypeList<TSubTypes...>, TSuperList>
@@ -165,8 +167,7 @@ template <typename... TTypes, typename TExcludeList>
 struct ExcludeTypes<TTypeList<TTypes...>, TExcludeList>
 {
 	using Type = ConcatTypeLists_t<
-		std::conditional_t<TExcludeList::template Contains<TTypes>, TTypeList<>, TTypeList<TTypes>>...
-	>;
+		std::conditional_t<TExcludeList::template Contains<TTypes>, TTypeList<>, TTypeList<TTypes>>...>;
 };
 
 template <typename TList, typename TExcludeList>
@@ -179,8 +180,7 @@ template <typename... TTypes, typename TIncludeList>
 struct IncludeTypes<TTypeList<TTypes...>, TIncludeList>
 {
 	using Type = ConcatTypeLists_t<
-		std::conditional_t<TIncludeList::template Contains<TTypes>, TTypeList<TTypes>, TTypeList<>>...
-	>;
+		std::conditional_t<TIncludeList::template Contains<TTypes>, TTypeList<TTypes>, TTypeList<>>...>;
 };
 
 template <typename TList, typename TIncludeList>
@@ -201,8 +201,7 @@ struct UniqueTypeList<TTypeList<TFirst, TRest...>, TSeen>
 	using NextSeen = std::conditional_t<
 		TSeen::template Contains<TFirst>,
 		TSeen,
-		AppendToTypeList_t<TSeen, TFirst>
-	>;
+		AppendToTypeList_t<TSeen, TFirst>>;
 	using Type = typename UniqueTypeList<TTypeList<TRest...>, NextSeen>::Type;
 };
 

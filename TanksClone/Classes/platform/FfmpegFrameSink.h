@@ -21,8 +21,8 @@ public:
 	bool IsOpen() const override { return Pipe != nullptr; }
 
 private:
-	std::FILE* Pipe = nullptr;
+	std::FILE* Pipe{ nullptr };
 	std::string Path;
-	size_t FrameBytes = 0;
+	size_t FrameBytes{ 0 };
 };
 } // namespace game

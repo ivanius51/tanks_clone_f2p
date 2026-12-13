@@ -3,9 +3,13 @@
 #include <map>
 #include <string>
 
-#include "game/level/LevelLoader.h"
 #include "services/ResourceSet.h"
 #include "templates/TContainers.h"
+
+namespace game
+{
+struct LevelData;
+}
 
 namespace game
 {
@@ -25,7 +29,6 @@ public:
 
 	TArray<std::string> GetTilesetAtlases() const;
 	TArray<std::string> GetTilesetNames() const;
-
 
 	// TArray<std::string> GetLevelAtlases(const LevelData& InLevel) const;
 	const TArray<std::string>& GetLevelAtlases(const LevelData& InLevel) const;

@@ -8,24 +8,76 @@ namespace game::viewmodel
 
 bool EnumFromName(const std::string_view InName, WidgetPart& OutPart)
 {
-	if (InName == "widget") { OutPart = WidgetPart::Widget; return true; }
-	if (InName == "label") { OutPart = WidgetPart::Label; return true; }
-	if (InName == "icon") { OutPart = WidgetPart::Icon; return true; }
-	if (InName == "image") { OutPart = WidgetPart::Image; return true; }
-	if (InName == "rect") { OutPart = WidgetPart::Rect; return true; }
-	if (InName == "ring") { OutPart = WidgetPart::Ring; return true; }
-	if (InName == "bar") { OutPart = WidgetPart::Bar; return true; }
-	if (InName == "glyph") { OutPart = WidgetPart::Glyph; return true; }
-	if (InName == "spacer") { OutPart = WidgetPart::Spacer; return true; }
+	if (InName == "widget")
+	{
+		OutPart = WidgetPart::Widget;
+		return true;
+	}
+	if (InName == "label")
+	{
+		OutPart = WidgetPart::Label;
+		return true;
+	}
+	if (InName == "icon")
+	{
+		OutPart = WidgetPart::Icon;
+		return true;
+	}
+	if (InName == "image")
+	{
+		OutPart = WidgetPart::Image;
+		return true;
+	}
+	if (InName == "rect")
+	{
+		OutPart = WidgetPart::Rect;
+		return true;
+	}
+	if (InName == "ring")
+	{
+		OutPart = WidgetPart::Ring;
+		return true;
+	}
+	if (InName == "bar")
+	{
+		OutPart = WidgetPart::Bar;
+		return true;
+	}
+	if (InName == "glyph")
+	{
+		OutPart = WidgetPart::Glyph;
+		return true;
+	}
+	if (InName == "spacer")
+	{
+		OutPart = WidgetPart::Spacer;
+		return true;
+	}
 	return false;
 }
 
 bool EnumFromName(const std::string_view InName, WidgetGlyph& OutGlyph)
 {
-	if (InName == "chevron_left") { OutGlyph = WidgetGlyph::ChevronLeft; return true; }
-	if (InName == "chevron_right") { OutGlyph = WidgetGlyph::ChevronRight; return true; }
-	if (InName == "plus") { OutGlyph = WidgetGlyph::Plus; return true; }
-	if (InName == "minus") { OutGlyph = WidgetGlyph::Minus; return true; }
+	if (InName == "chevron_left")
+	{
+		OutGlyph = WidgetGlyph::ChevronLeft;
+		return true;
+	}
+	if (InName == "chevron_right")
+	{
+		OutGlyph = WidgetGlyph::ChevronRight;
+		return true;
+	}
+	if (InName == "plus")
+	{
+		OutGlyph = WidgetGlyph::Plus;
+		return true;
+	}
+	if (InName == "minus")
+	{
+		OutGlyph = WidgetGlyph::Minus;
+		return true;
+	}
 	return false;
 }
 
@@ -75,7 +127,7 @@ namespace
 {
 	model::JsonValue Num(const float InValue)
 	{
-		const double Rounded = std::round(static_cast<double>(InValue) * 10000.0) / 10000.0;
+		const double Rounded{ std::round(static_cast<double>(InValue) * 10000.0) / 10000.0 };
 		return Rounded == std::floor(Rounded) && std::abs(Rounded) < 1.0e9 ? model::JsonValue(static_cast<int>(Rounded)) : model::JsonValue(Rounded);
 	}
 
@@ -88,11 +140,16 @@ namespace
 	{
 		switch (InKind)
 		{
-			case model::LayoutKind::Row: return "row";
-			case model::LayoutKind::Column: return "column";
-			case model::LayoutKind::Anchor: return "anchor";
-			case model::LayoutKind::Grid: return "grid";
-			default: return "stack";
+		case model::LayoutKind::Row:
+			return "row";
+		case model::LayoutKind::Column:
+			return "column";
+		case model::LayoutKind::Anchor:
+			return "anchor";
+		case model::LayoutKind::Grid:
+			return "grid";
+		default:
+			return "stack";
 		}
 	}
 
@@ -100,9 +157,12 @@ namespace
 	{
 		switch (InAlign)
 		{
-			case model::LayoutAlign::Start: return "start";
-			case model::LayoutAlign::End: return "end";
-			default: return "center";
+		case model::LayoutAlign::Start:
+			return "start";
+		case model::LayoutAlign::End:
+			return "end";
+		default:
+			return "center";
 		}
 	}
 
@@ -110,15 +170,24 @@ namespace
 	{
 		switch (InPart)
 		{
-			case WidgetPart::Widget: return "widget";
-			case WidgetPart::Label: return "label";
-			case WidgetPart::Icon: return "icon";
-			case WidgetPart::Image: return "image";
-			case WidgetPart::Rect: return "rect";
-			case WidgetPart::Ring: return "ring";
-			case WidgetPart::Bar: return "bar";
-			case WidgetPart::Glyph: return "glyph";
-			default: return "spacer";
+		case WidgetPart::Widget:
+			return "widget";
+		case WidgetPart::Label:
+			return "label";
+		case WidgetPart::Icon:
+			return "icon";
+		case WidgetPart::Image:
+			return "image";
+		case WidgetPart::Rect:
+			return "rect";
+		case WidgetPart::Ring:
+			return "ring";
+		case WidgetPart::Bar:
+			return "bar";
+		case WidgetPart::Glyph:
+			return "glyph";
+		default:
+			return "spacer";
 		}
 	}
 
@@ -126,10 +195,14 @@ namespace
 	{
 		switch (InGlyph)
 		{
-			case WidgetGlyph::ChevronRight: return "chevron_right";
-			case WidgetGlyph::Plus: return "plus";
-			case WidgetGlyph::Minus: return "minus";
-			default: return "chevron_left";
+		case WidgetGlyph::ChevronRight:
+			return "chevron_right";
+		case WidgetGlyph::Plus:
+			return "plus";
+		case WidgetGlyph::Minus:
+			return "minus";
+		default:
+			return "chevron_left";
 		}
 	}
 
@@ -281,6 +354,7 @@ namespace
 		InNode.TryRead("clip", OutDef.bClip);
 		InNode.TryRead("touchable", OutDef.bTouchable);
 		InNode.TryRead("slider", OutDef.bSlider);
+		InNode.TryRead("step", OutDef.SliderStep);
 		InNode.TryRead("screen", OutDef.bScreen);
 		InNode.TryRead("layer", OutDef.Layer);
 	}
@@ -530,6 +604,10 @@ model::JsonValue WidgetDef::ToConfig() const
 	if (bSlider)
 	{
 		Out["slider"] = model::JsonValue(true);
+	}
+	if (SliderStep > 0.0f)
+	{
+		Out["step"] = model::JsonValue(SliderStep);
 	}
 	if (bScreen)
 	{

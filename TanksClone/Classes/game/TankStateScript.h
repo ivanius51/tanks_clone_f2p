@@ -3,7 +3,7 @@
 #include <string>
 #include <string_view>
 
-#include "model/base/MathTypes.h"
+#include "model/base/MathTypesFwd.h"
 
 #include "templates/TContainers.h"
 
@@ -19,7 +19,7 @@ namespace model
 struct TankStateEffect
 {
 	std::string Effect;
-	float Interval = 0.7f;
+	float Interval{ 0.7f };
 	model::Vec2f Shot;
 };
 
@@ -27,7 +27,7 @@ struct TankStateEffect
 struct TankState
 {
 	std::string Label;
-	float HealthShare = 1.0f;
+	float HealthShare{ 1.0f };
 	TArray<model::Vec2f> Hits;
 	std::string Buff;
 	std::string Tactic;

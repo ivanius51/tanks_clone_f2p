@@ -17,11 +17,11 @@ public:
 	float GetOpacity() const;
 
 private:
-	float HiddenTime = 3.0f;
-	float VisibleTime = 3.0f;
-	float FadeTime = 0.4f;
-	float HiddenOpacity = 0.1f;
-	bool bHidden = false;
-	float Elapsed = 0.0f;
+	float HiddenTime{ 3.0f };
+	float VisibleTime{ 3.0f };
+	float FadeTime{ 0.4f };
+	float HiddenOpacity{ 0.1f };
+	bool bHidden{ false };
+	float Elapsed{ 0.0f };
 };
 } // namespace game::model

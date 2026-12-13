@@ -32,8 +32,8 @@ void ResourceStatusBook::MarkOk(const std::string_view InKind, const std::string
 
 bool ResourceStatusBook::MarkMissing(const std::string_view InKind, const std::string_view InName)
 {
-	ResourceState& State = States[KeyOf(InKind, InName)];
-	const bool bFirstTime = State != ResourceState::Missing;
+	ResourceState& State{ States[KeyOf(InKind, InName)] };
+	const bool bFirstTime{ State != ResourceState::Missing };
 	State = ResourceState::Missing;
 	return bFirstTime;
 }
@@ -57,7 +57,7 @@ std::size_t ResourceStatusBook::Count(const ResourceState InState) const
 	{
 		return 0;
 	}
-	std::size_t Result = 0;
+	std::size_t Result{ 0 };
 	for (const auto& Entry : States)
 	{
 		Result += Entry.Value == InState ? 1 : 0;

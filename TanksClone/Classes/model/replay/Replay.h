@@ -8,6 +8,7 @@
 #include <utility>
 
 #include "model/base/ScriptPlayer.h"
+#include "model/player/SeatLoadout.h"
 #include "templates/TContainers.h"
 #include "templates/TFunction.h"
 
@@ -20,11 +21,11 @@ struct ReplayPreconditions
 	std::string Level;
 	/** The level itself as level JSON, so a later edit of the level does not break the replay. Empty: the caller has it. */
 	std::string LevelData;
-	int LevelIndex = 0;
+	int LevelIndex{ 0 };
 	std::string Difficulty;
 	TArray<std::pair<std::string, int>> Upgrades;
 	/** Deaths on this level so far: they damage the tank at the start. */
-	int LevelDeaths = 0;
+	int LevelDeaths{ 0 };
 	/** The build that recorded it; another build may play it differently. */
 	std::string Build;
 };
@@ -32,15 +33,23 @@ struct ReplayPreconditions
 /** One frame of the game: how much time passed and how many timed events ran in it. */
 struct ReplayFrame
 {
-	std::uint32_t Microseconds = 0;
-	std::uint32_t DueEvents = 0;
+	std::uint32_t Microseconds{ 0 };
+	std::uint32_t DueEvents{ 0 };
 };
 
 /** The state of the simulation at one frame, to find where a playback stops matching the recording. */
 struct ReplayCheck
 {
-	std::uint32_t Tick = 0;
-	std::uint64_t Hash = 0;
+	std::uint32_t Tick{ 0 };
+	std::uint64_t Hash{ 0 };
+};
+
+/** What a seat's tank got, from the frame it sat down (0: before the first). */
+struct ReplayLoadout
+{
+	std::uint32_t Tick{ 0 };
+	std::uint8_t Seat{ 0 };
+	SeatLoadout Loadout;
 };
 
 /**
@@ -49,17 +58,26 @@ struct ReplayCheck
  */
 struct Replay
 {
-	std::uint64_t Seed = 0;
+	static constexpr std::uint64_t FormatVersion{ 5 };
+	/** From this format on, the state checks cover each seat's score and kills. */
+	static constexpr std::uint64_t SeatTotalsVersion{ 4 };
+
+	/** The format the run was recorded in. */
+	std::uint64_t Version{ FormatVersion };
+	std::uint64_t Seed{ 0 };
 	ReplayPreconditions Preconditions;
 	TArray<ReplayFrame> Frames;
 	Script Commands;
 	TArray<ReplayCheck> Checks;
+	TArray<ReplayLoadout> Loadouts;
 
 	void Write(std::ostream& InStream) const;
 	/** A stream cut short (a crash while recording) gives what was written whole. Nothing without a full header. */
 	static std::optional<Replay> Read(std::istream& InStream);
 	static bool HasMagic(const std::string& InBytes);
 	const ReplayCheck* FindCheck(std::uint32_t InTick) const;
+	/** The seat's latest loadout at the frame; null when none was recorded (an older file). */
+	const SeatLoadout* FindLoadout(std::uint8_t InSeat, std::uint32_t InTick) const;
 };
 
 /** Collects a run. With a stream set, every record is also appended to it at once, so a crash loses nothing. */
@@ -74,13 +92,14 @@ public:
 	void SetDueEvents(std::uint32_t InCount);
 	void Add(const std::string& InActor, ECommandType InCommand);
 	void AddCheck(std::uint64_t InHash);
+	void AddLoadout(std::uint8_t InSeat, const SeatLoadout& InLoadout);
 	std::uint32_t GetTick() const { return static_cast<std::uint32_t>(Current.Frames.Size()); }
 	const Replay& GetReplay() const { return Current; }
 	void Close() { Stream = nullptr; }
 
 private:
 	Replay Current;
-	std::ostream* Stream = nullptr;
+	std::ostream* Stream{ nullptr };
 };
 
 /** Feeds a replay's commands back, one frame at a time. */
@@ -103,7 +122,7 @@ private:
 	Replay Source;
 	CommandSink Sink;
 	ScriptPlayer Player;
-	std::uint32_t FirstMismatch = 0;
+	std::uint32_t FirstMismatch{ 0 };
 };
 
 /** FNV-1a over the exact bits of what is added. */
@@ -121,6 +140,6 @@ public:
 	std::uint64_t Get() const { return Value; }
 
 private:
-	std::uint64_t Value = 0xCBF29CE484222325ull;
+	std::uint64_t Value{ 0xCBF29CE484222325ull };
 };
 } // namespace game::model

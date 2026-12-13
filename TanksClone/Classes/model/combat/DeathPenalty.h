@@ -1,6 +1,9 @@
 #pragma once
 
-#include "model/base/ConfigNode.h"
+namespace game::model
+{
+class IConfigNode;
+}
 
 namespace game::model
 {
@@ -21,9 +24,9 @@ public:
 private:
 	float GetShare(float InLossPerDeath, int InDeaths) const;
 
-	float HealthLossPerDeath = 0.15f;
-	float AmmoLossPerDeath = 0.15f;
-	float MinShare = 0.4f;
-	int RepairCostPerDeath = 25;
+	float HealthLossPerDeath{ 0.15f };
+	float AmmoLossPerDeath{ 0.15f };
+	float MinShare{ 0.4f };
+	int RepairCostPerDeath{ 25 };
 };
 } // namespace game::model

@@ -11,6 +11,9 @@
 #include "services/AudioManager.h"
 #include "services/ResourceManager.h"
 #include "templates/TContainers.h"
+#include "ports/IAudioOutput.h"
+#include "model/base/ConfigNode.h"
+#include "model/base/ResourceId.h"
 
 namespace game
 {
@@ -49,7 +52,7 @@ void MusicManager::Init()
 		Settings.IntenseTracks = ReadList(*Node, "intense");
 		MenuTracks = Settings.MenuTracks;
 	}
-	const model::IConfigNode& Rules = config_refs::GetConfig(ids::configs::MusicRules);
+	const model::IConfigNode& Rules{ config_refs::GetConfig(ids::configs::MusicRules) };
 	Settings.FadeSeconds = Rules.GetFloat("fade_seconds");
 	Settings.MinIntenseSeconds = Rules.GetFloat("min_intense_seconds");
 	Settings.IntenseProgress = Rules.GetFloat("intense_progress");
@@ -108,17 +111,17 @@ void MusicManager::Update(const float InDelta)
 		return;
 	}
 	Director->Update(InDelta);
-	const float Master = GameContext::Get<AudioManager>().IsEnabled() ? Volume * (bPaused ? PausedVolume : 1.0f) : 0.0f;
+	const float Master{ GameContext::Get<AudioManager>().IsEnabled() ? Volume * (bPaused ? PausedVolume : 1.0f) : 0.0f };
 	if (Master <= 0.0f)
 	{
 		StopAll();
 		return;
 	}
-	const model::MusicVoice& Current = Director->GetCurrent();
-	const model::MusicVoice& Previous = Director->GetPrevious();
+	const model::MusicVoice& Current{ Director->GetCurrent() };
+	const model::MusicVoice& Previous{ Director->GetPrevious() };
 	Tracks.Erase(std::remove_if(Tracks.begin(), Tracks.end(), [&](const Playing& InPlaying)
 					 {
-		const bool bWanted = InPlaying.Track == Current.Track || InPlaying.Track == Previous.Track;
+		const bool bWanted{ InPlaying.Track == Current.Track || InPlaying.Track == Previous.Track };
 		if (!bWanted)
 		{
 			GameContext::Get().GetAudioOutput().StopLoop(InPlaying.Id);
@@ -141,9 +144,9 @@ void MusicManager::Sync(const model::MusicVoice& InVoice, const float InMaster)
 	{
 		return;
 	}
-	ports::IAudioOutput& Output = GameContext::Get().GetAudioOutput();
-	const bool bMenuTrack = std::find(MenuTracks.begin(), MenuTracks.end(), InVoice.Track) != MenuTracks.end();
-	const float Loudness = InVoice.Volume * InMaster * (bMenuTrack ? MenuVolume : 1.0f);
+	ports::IAudioOutput& Output{ GameContext::Get().GetAudioOutput() };
+	const bool bMenuTrack{ std::find(MenuTracks.begin(), MenuTracks.end(), InVoice.Track) != MenuTracks.end() };
+	const float Loudness{ InVoice.Volume * InMaster * (bMenuTrack ? MenuVolume : 1.0f) };
 	const auto Found = std::find_if(Tracks.begin(), Tracks.end(), [&](const Playing& InPlaying)
 		{ return InPlaying.Track == InVoice.Track; });
 	if (Found != Tracks.end())
@@ -151,8 +154,8 @@ void MusicManager::Sync(const model::MusicVoice& InVoice, const float InMaster)
 		Output.SetLoopVolume(Found->Id, Loudness);
 		return;
 	}
-	const std::string Path = TrackPath(InVoice.Track);
-	const int Id = Path.empty() ? -1 : Output.PlayLoop(Path, Loudness);
+	const std::string Path{ TrackPath(InVoice.Track) };
+	const int Id{ Path.empty() ? -1 : Output.PlayLoop(Path, Loudness) };
 	if (Id >= 0)
 	{
 		Tracks.PushBack({ InVoice.Track, Id });

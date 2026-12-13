@@ -21,9 +21,9 @@ void AchievementManager::Init()
 
 TArray<std::string> AchievementManager::AddToCounter(const std::string_view InCounter, const int InAmount)
 {
-	PlayerProfile& Profile = GameContext::Get<ProfileManager>().Get();
+	PlayerProfile& Profile{ GameContext::Get<ProfileManager>().GetOwner() };
 	Profile.Counters[std::string(InCounter)] += InAmount;
-	const TArray<std::string> Reached = Book.FindReached(Profile.Counters, Profile.Achievements);
+	const TArray<std::string> Reached{ Book.FindReached(Profile.Counters, Profile.Achievements) };
 	for (const std::string& Id : Reached)
 	{
 		Profile.Achievements.Insert(Id);
@@ -33,7 +33,7 @@ TArray<std::string> AchievementManager::AddToCounter(const std::string_view InCo
 
 bool AchievementManager::IsUnlocked(const std::string& InId) const
 {
-	return GameContext::Get<ProfileManager>().Get().Achievements.Contains(InId);
+	return GameContext::Get<ProfileManager>().GetOwner().Achievements.Contains(InId);
 }
 
 const model::AchievementBook& AchievementManager::GetBook() const

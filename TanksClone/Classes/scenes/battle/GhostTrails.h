@@ -24,6 +24,6 @@ public:
 
 private:
 	model::GhostTrack Ghost;
-	cocos2d::DrawNode* GhostLayer = nullptr;
+	cocos2d::DrawNode* GhostLayer{ nullptr };
 };
 } // namespace game::view::cocos

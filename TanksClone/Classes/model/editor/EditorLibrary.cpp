@@ -1,14 +1,15 @@
 #include "model/editor/EditorLibrary.h"
 #include "templates/TContainers.h"
+#include "model/editor/CustomLibrary.h"
 
 namespace game::model
 {
 
 std::string GetLevelFileTitle(const std::string_view InPath)
 {
-	const std::size_t Slash = InPath.find_last_of("/\\");
-	std::string_view Name = Slash == std::string_view::npos ? InPath : InPath.substr(Slash + 1);
-	const std::size_t Dot = Name.find_last_of('.');
+	const std::size_t Slash{ InPath.find_last_of("/\\") };
+	std::string_view Name{ Slash == std::string_view::npos ? InPath : InPath.substr(Slash + 1) };
+	const std::size_t Dot{ Name.find_last_of('.') };
 	if (Dot != std::string_view::npos)
 	{
 		Name = Name.substr(0, Dot);
@@ -70,7 +71,7 @@ std::string JoinSourcePath(const std::string_view InRoot, const std::string_view
 	{
 		Root.pop_back();
 	}
-	std::string_view Path = InPath;
+	std::string_view Path{ InPath };
 	while (!Path.empty() && (Path.front() == '/' || Path.front() == '\\'))
 	{
 		Path.remove_prefix(1);

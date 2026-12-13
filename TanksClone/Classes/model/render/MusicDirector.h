@@ -18,17 +18,17 @@ struct MusicSettings
 	TArray<std::string> MenuTracks;
 	TArray<std::string> CalmTracks;
 	TArray<std::string> IntenseTracks;
-	float FadeSeconds = 1.5f;
-	float MinIntenseSeconds = 12.0f;
-	float IntenseProgress = 0.8f;
+	float FadeSeconds{ 1.5f };
+	float MinIntenseSeconds{ 12.0f };
+	float IntenseProgress{ 0.8f };
 };
 
 /** One playing track and its fade. */
 struct MusicVoice
 {
 	std::string Track;
-	float Volume = 0.0f;
-	float Target = 0.0f;
+	float Volume{ 0.0f };
+	float Target{ 0.0f };
 };
 
 /**
@@ -55,14 +55,14 @@ private:
 	std::string NextTrack(MusicMood InMood);
 
 	MusicSettings Settings;
-	MusicMood Mood = MusicMood::Silent;
-	MusicMood Pending = MusicMood::Silent;
-	bool bPinned = false;
+	MusicMood Mood{ MusicMood::Silent };
+	MusicMood Pending{ MusicMood::Silent };
+	bool bPinned{ false };
 	MusicVoice Current;
 	MusicVoice Previous;
-	float IntenseTime = 0.0f;
-	size_t NextMenu = 0;
-	size_t NextCalm = 0;
-	size_t NextIntense = 0;
+	float IntenseTime{ 0.0f };
+	size_t NextMenu{ 0 };
+	size_t NextCalm{ 0 };
+	size_t NextIntense{ 0 };
 };
 } // namespace game::model

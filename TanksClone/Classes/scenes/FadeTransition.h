@@ -20,6 +20,6 @@ public:
 private:
 	void Finish();
 
-	cocos2d::LayerColor* Fade = nullptr;
+	cocos2d::LayerColor* Fade{ nullptr };
 };
 } // namespace game::view::cocos

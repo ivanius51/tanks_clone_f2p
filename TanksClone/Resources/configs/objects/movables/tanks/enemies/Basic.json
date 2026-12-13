@@ -11,6 +11,7 @@
 	"collision_width_tiles": 0.65625,
 	"collision_height_tiles": 0.79297,
 	"scale": 1.75,
+	"body_radius_share": 0.9,
 	"ai": "Wander",
 	"abilities": [
 		{"type": "Shoot"}

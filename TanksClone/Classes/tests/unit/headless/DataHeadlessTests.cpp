@@ -9,6 +9,7 @@
 #include "game/objects/Wall.h"
 #include "game/ObjectsFactory.h"
 #include "game/control/PlayerControls.h"
+#include "game/control/PlayerInputController.h"
 #include "model/player/PlayerSlots.h"
 #include "services/ResourceLoadJob.h"
 #include "services/ResourceManager.h"
@@ -161,10 +162,10 @@ void AddDataHeadlessTests(TestSuite& InSuite)
 {
 	InSuite.Add("Enums: names and unknown names are parsed", [](TestContext& InContext)
 		{
-						EEnemyType Kind = EEnemyType::Light;
+						EEnemyType Kind{ EEnemyType::Light };
 						InContext.Expect(EnumFromName("Heavy", Kind) && Kind == EEnemyType::Heavy, "Heavy is a known class");
 						InContext.Expect(!EnumFromName("Nonsense", Kind) && Kind == EEnemyType::Heavy, "an unknown class is reported and changes nothing");
-						EAiType Ai = EAiType::None;
+						EAiType Ai{ EAiType::None };
 						InContext.Expect(EnumFromName("Hunter", Ai) && Ai == EAiType::Hunter, "ai type");
 						InContext.Expect(!EnumFromName("None", Ai), "None is not a configurable ai");
 						InContext.Expect(ParseTeam(model::JsonValue("Enemy")) == ETeam::Enemy, "team");
@@ -185,18 +186,24 @@ void AddDataHeadlessTests(TestSuite& InSuite)
 						InContext.ExpectEqual(model::SlotOfPlayerName("ALLY"), model::MaxPlayerSlots, "an ally is no player slot");
 						InContext.ExpectEqual(game::GameContext::GetPlayers().Size(), std::size_t(0), "no tanks, no players"); });
 
+	InSuite.Add("Player input: a controller knows its slot, and the context's is the main player's", [](TestContext& InContext)
+		{
+						InContext.ExpectEqual(GameContext::Get<PlayerInputController>().GetSlot(), std::size_t(0), "the context's controller is the main player's");
+						const PlayerInputController Second(1);
+						InContext.ExpectEqual(Second.GetSlot(), std::size_t(1), "a second controller has its own slot"); });
+
 	InSuite.Add("Enemies: an enemy def is read from its config", [](TestContext& InContext)
 		{
-						const auto Full = JsonConfigNode::Parse(R"({"name":"enemy_sniper","atlas":"textures/enemies/Sniper.plist","enemy_type":"Heavy","health":3})", "test");
-						const EnemyDef Sniper = EnemyCatalogLoader::ReadEnemy(*Full, "configs/objects/movables/tanks/enemies/Sniper.json");
+						const auto Full{ JsonConfigNode::Parse(R"({"name":"enemy_sniper","atlas":"textures/enemies/Sniper.plist","enemy_type":"Heavy","health":3})", "test") };
+						const EnemyDef Sniper{ EnemyCatalogLoader::ReadEnemy(*Full, "configs/objects/movables/tanks/enemies/Sniper.json") };
 						InContext.ExpectEqual(Sniper.Id, FPersistentString("Sniper"), "id is the file name");
 						InContext.ExpectEqual(Sniper.ConfigId, FPersistentString("configs/objects/movables/tanks/enemies/Sniper.json"), "config id kept");
 						InContext.ExpectEqual(Sniper.NameKey, FPersistentString("enemy_sniper"), "name read");
 						InContext.ExpectEqual(Sniper.Atlas, FPersistentString("textures/enemies/Sniper.plist"), "atlas read");
 						InContext.Expect(Sniper.Kind == EEnemyType::Heavy, "class read by name");
 
-						const auto Bare = JsonConfigNode::Parse(R"({"enemy_type":"Nonsense"})", "test");
-						const EnemyDef Plain = EnemyCatalogLoader::ReadEnemy(*Bare, "configs/objects/movables/tanks/enemies/Plain.json");
+						const auto Bare{ JsonConfigNode::Parse(R"({"enemy_type":"Nonsense"})", "test") };
+						const EnemyDef Plain{ EnemyCatalogLoader::ReadEnemy(*Bare, "configs/objects/movables/tanks/enemies/Plain.json") };
 						InContext.ExpectEqual(Plain.NameKey, FPersistentString("Plain"), "name defaults to the id");
 						InContext.Expect(Plain.Atlas.IsEmpty(), "no atlas");
 						InContext.Expect(Plain.Kind == EEnemyType::Medium, "unknown class keeps the default"); });
@@ -204,7 +211,7 @@ void AddDataHeadlessTests(TestSuite& InSuite)
 
 	InSuite.Add("Enemies: every enemy config gives a catalog entry", [](TestContext& InContext)
 		{
-						const auto& All = GameContext::Get<EnemyCatalog>().GetAll();
+						const auto& All{ GameContext::Get<EnemyCatalog>().GetAll() };
 						InContext.Expect(!All.IsEmpty(), "the catalog is not empty");
 						for (const EnemyDef& Def : All)
 						{
@@ -219,11 +226,11 @@ void AddDataHeadlessTests(TestSuite& InSuite)
 						{
 							Grid.Set({ 2, Y }, model::CellPass::Breakable);
 						}
-						const TArray<model::GridCell> Around = Grid.Find({ 0, 0 }, { 4, 0 }, 8);
+						const TArray<model::GridCell> Around{ Grid.Find({ 0, 0 }, { 4, 0 }, 8) };
 						InContext.Expect(!Around.IsEmpty() && Around.Back() == model::GridCell{ 4, 0 }, "reaches the goal");
 						InContext.Expect(std::none_of(Around.begin(), Around.end(), [&Grid](const model::GridCell& InCell) { return Grid.Get(InCell) != model::CellPass::Open; }),
 							"an expensive wall is driven around");
-						const TArray<model::GridCell> Through = Grid.Find({ 0, 0 }, { 4, 0 }, 1);
+						const TArray<model::GridCell> Through{ Grid.Find({ 0, 0 }, { 4, 0 }, 1) };
 						InContext.ExpectEqual(static_cast<int>(Through.Size()), 4, "a cheap wall is driven through");
 						Grid.Set({ 2, 2 }, model::CellPass::Blocked);
 						for (int Y = 0; Y < 2; ++Y)
@@ -244,13 +251,13 @@ void AddDataHeadlessTests(TestSuite& InSuite)
 								std::string(Upgrade.Id.View()) + ": its requirement exists");
 							InContext.Expect(Upgrade.MaxLevel > 0, std::string(Upgrade.Id.View()) + ": has levels");
 							InContext.Expect(Upgrade.BaseCost > 0, std::string(Upgrade.Id.View()) + ": costs something");
-							InContext.ExpectEqual(GameContext::Get<UpgradeManager>().GetNextCost(Upgrade.Id.View()), Upgrade.BaseCost, std::string(Upgrade.Id.View()) + ": first level costs the base price");
+							InContext.ExpectEqual(GameContext::Get<UpgradeManager>().GetNextCost(PlayerProfile(), Upgrade.Id.View()), Upgrade.BaseCost, std::string(Upgrade.Id.View()) + ": first level costs the base price");
 						} });
 
 	InSuite.Add("FStoredString: cross-pool equality, Find without interning, and ToPool conversion", [](TestContext& InContext)
 		{
 						FStoredString::ClearTransientStrings();
-						const std::size_t PersistentBefore = FPersistentString::GetStringCount();
+						const std::size_t PersistentBefore{ FPersistentString::GetStringCount() };
 
 						const FPersistentString PersistentKey("refactor.guard.key");
 						const FTransientString TransientSame("refactor.guard.key");
@@ -259,13 +266,13 @@ void AddDataHeadlessTests(TestSuite& InSuite)
 						InContext.Expect(PersistentKey == TransientSame, "persistent and transient handles with same text compare equal");
 						InContext.Expect(PersistentKey == "refactor.guard.key", "handle compares equal to literal");
 
-						const FStoredString UnknownPersistent = FPersistentString::Find("refactor.guard.never_interned");
-						const FTransientString UnknownTransient = FTransientString::Find("refactor.guard.never_interned");
+						const FStoredString UnknownPersistent{ FPersistentString::Find("refactor.guard.never_interned") };
+						const FTransientString UnknownTransient{ FTransientString::Find("refactor.guard.never_interned") };
 						InContext.Expect(!UnknownPersistent.IsValid() && !UnknownTransient.IsValid(), "Find returns empty for unknown text");
 						InContext.ExpectEqual(FPersistentString::GetStringCount(), PersistentBefore + 1, "Find never grows persistent pool");
 						InContext.ExpectEqual(FTransientString::GetStringCount(), std::size_t(1), "Find never grows transient pool");
 
-						const FTransientString Converted = PersistentKey.ToPool(false);
+						const FTransientString Converted{ PersistentKey.ToPool(false) };
 						InContext.Expect(!Converted.IsPersistent() && Converted == PersistentKey, "ToPool(false) produces equal transient handle");
 
 						FStoredString::ClearTransientStrings();
@@ -276,7 +283,7 @@ void AddDataHeadlessTests(TestSuite& InSuite)
 	InSuite.Add("TMap: TKeyLike Find mutates non-const entries without interning new keys", [](TestContext& InContext)
 		{
 						FStoredString::ClearTransientStrings();
-						const std::size_t PersistentBefore = FPersistentString::GetStringCount();
+						const std::size_t PersistentBefore{ FPersistentString::GetStringCount() };
 
 						TMap<FPersistentString, int> Map;
 						Map.InsertOrAssign("alpha", 10);
@@ -289,7 +296,7 @@ void AddDataHeadlessTests(TestSuite& InSuite)
 						InContext.ExpectEqual(FPersistentString::GetStringCount(), PersistentBefore + 2, "failed TKeyLike lookups never grow pool");
 
 						// Non-const Find must return mutable pointer
-						int* FoundAlpha = Map.Find(std::string("alpha"));
+						int* FoundAlpha{ Map.Find(std::string("alpha")) };
 						InContext.Expect(FoundAlpha != nullptr && *FoundAlpha == 10, "non-const Find locates existing entry");
 						if (FoundAlpha)
 						{
@@ -297,8 +304,8 @@ void AddDataHeadlessTests(TestSuite& InSuite)
 						}
 						InContext.ExpectEqual(*Map.Find("alpha"), 99, "mutation through non-const Find persists");
 
-						const TMap<FPersistentString, int>& ConstMap = Map;
-						const int* ConstBeta = ConstMap.Find("beta");
+						const TMap<FPersistentString, int>& ConstMap{ Map };
+						const int* ConstBeta{ ConstMap.Find("beta") };
 						InContext.Expect(ConstBeta != nullptr && *ConstBeta == 20, "const Find locates existing entry"); });
 	InSuite.Add("JsonValue: FPersistentString round-trips through JSON text and compares equal to String", [](TestContext& InContext)
 		{
@@ -310,15 +317,15 @@ void AddDataHeadlessTests(TestSuite& InSuite)
 						InContext.Expect(*Original.GetMembers().Find("key_fstr") == *Original.GetMembers().Find("key_str"),
 							"JsonValue from FPersistentString equals JsonValue from std::string");
 
-						bool bParsedOk = false;
-						const model::JsonValue Parsed = model::JsonValue::Parse(Original.ToString(), &bParsedOk);
+						bool bParsedOk{ false };
+						const model::JsonValue Parsed{ model::JsonValue::Parse(Original.ToString(), &bParsedOk) };
 						InContext.Expect(bParsedOk && Parsed.IsObject(), "serialized JsonValue parses back");
 						InContext.Expect(Parsed == Original, "parsed JsonValue equals original with FPersistentString members"); });
 
 	InSuite.Add("TFunction & TFunctionRef: small, large, and move-only callables behave reliably", [](TestContext& InContext)
 		{
 						// Inline small capture
-						int Factor = 3;
+						int Factor{ 3 };
 						TFunction<int(int)> SmallFn = [Factor](int InValue) { return InValue * Factor; };
 						InContext.Expect(static_cast<bool>(SmallFn), "small TFunction is valid");
 						InContext.ExpectEqual(SmallFn(4), 12, "small TFunction invokes correctly");
@@ -330,17 +337,17 @@ void AddDataHeadlessTests(TestSuite& InSuite)
 						TFunction<int()> LargeFn = [Payload]() { return Payload[0] + Payload[11]; };
 						InContext.ExpectEqual(LargeFn(), 12, "inline-max TFunction invokes captured callable");
 
-						TFunction<int()> MovedLargeFn = std::move(LargeFn);
+						TFunction<int()> MovedLargeFn{ std::move(LargeFn) };
 						InContext.Expect(!LargeFn && static_cast<bool>(MovedLargeFn), "moving TFunction transfers ownership and clears source");
 						InContext.ExpectEqual(MovedLargeFn(), 12, "moved large TFunction remains callable");
 
 						// Move-only capture
-						TUniquePtr<int> Ptr = MakeUnique<int>(42);
+						TUniquePtr<int> Ptr{ MakeUnique<int>(42) };
 						TFunction<int()> MoveOnlyFn = [Held = std::move(Ptr)]() { return *Held; };
 						InContext.ExpectEqual(MoveOnlyFn(), 42, "TFunction supports move-only captures");
 
 						// TFunctionRef non-owning invocation
-						int Accumulator = 0;
+						int Accumulator{ 0 };
 						auto AddToAcc = [&Accumulator](int InDelta) { Accumulator += InDelta; };
 						TFunctionRef<void(int)> Ref(AddToAcc);
 						Ref(15);
@@ -351,23 +358,23 @@ void AddDataHeadlessTests(TestSuite& InSuite)
 		{
 						InContext.Expect(LevelLoader::Validate(ValidLevel()).empty(), "a level with P and E is valid");
 
-						LevelData NoPlayer = ValidLevel();
+						LevelData NoPlayer{ ValidLevel() };
 						NoPlayer.Rows[GridRows - 1][2] = tiles::Empty;
 						InContext.ExpectEqual(LevelLoader::Validate(NoPlayer), std::string("LEVEL_ERROR_PLAYER"), "no player");
 
-						LevelData NoEnemies = ValidLevel();
+						LevelData NoEnemies{ ValidLevel() };
 						NoEnemies.Rows[0][0] = tiles::Empty;
 						InContext.ExpectEqual(LevelLoader::Validate(NoEnemies), std::string("LEVEL_ERROR_ENEMY"), "no spawner");
 
-						LevelData BadTile = ValidLevel();
+						LevelData BadTile{ ValidLevel() };
 						BadTile.Rows[3][3] = 'x';
 						InContext.ExpectEqual(LevelLoader::Validate(BadTile), std::string("LEVEL_ERROR_TILE"), "unknown tile");
 
-						LevelData BadSize = ValidLevel();
+						LevelData BadSize{ ValidLevel() };
 						BadSize.Rows[2] = "...";
 						InContext.ExpectEqual(LevelLoader::Validate(BadSize), std::string("LEVEL_ERROR_SIZE"), "wrong row width");
 
-						LevelData Wide = ValidLevel();
+						LevelData Wide{ ValidLevel() };
 						for (std::string& Row : Wide.Rows)
 						{
 							Row += Row;
@@ -381,15 +388,15 @@ void AddDataHeadlessTests(TestSuite& InSuite)
 						InContext.ExpectEqual(Wide.GetColumnCount(), GridColumns * 2, "columns come from the row length");
 						InContext.ExpectEqual(Wide.GetRowCount(), GridRows + 1, "rows come from the row count");
 
-						LevelData Tiny = ValidLevel();
+						LevelData Tiny{ ValidLevel() };
 						Tiny.Rows.Resize(2);
 						InContext.ExpectEqual(LevelLoader::Validate(Tiny), std::string("LEVEL_ERROR_SIZE"), "too small a map");
 
-						LevelData TwoPlayers = ValidLevel();
+						LevelData TwoPlayers{ ValidLevel() };
 						TwoPlayers.Rows[5][5] = tiles::PlayerSpawn;
 						InContext.ExpectEqual(LevelLoader::Validate(TwoPlayers), std::string("LEVEL_ERROR_PLAYER"), "two players");
 
-						LevelData Walled = ValidLevel();
+						LevelData Walled{ ValidLevel() };
 						Walled.Rows[0][1] = tiles::Stone;
 						Walled.Rows[1][0] = tiles::Brick;
 						InContext.Expect(LevelLoader::Validate(Walled).empty(), "brick can be shot through");
@@ -398,7 +405,7 @@ void AddDataHeadlessTests(TestSuite& InSuite)
 
 	InSuite.Add("Levels: a wave may only use spawners that are on the map", [](TestContext& InContext)
 		{
-						LevelData CurrentLevel = ValidLevel();
+						LevelData CurrentLevel{ ValidLevel() };
 						Wave CurrentWave;
 						CurrentWave.Entries.PushBack({ '3', 2 });
 						CurrentLevel.Waves.PushBack(CurrentWave);
@@ -410,7 +417,7 @@ void AddDataHeadlessTests(TestSuite& InSuite)
 
 	InSuite.Add("Levels: spawner pools follow classes, names and restrictions", [](TestContext& InContext)
 		{
-						const auto& Catalog = GameContext::Get<EnemyCatalog>();
+						const auto& Catalog{ GameContext::Get<EnemyCatalog>() };
 						InContext.Expect(Catalog.GetAll().Size() >= 3, "the catalog has enemies");
 
 						SpawnRule Anyone;
@@ -418,7 +425,7 @@ void AddDataHeadlessTests(TestSuite& InSuite)
 
 						SpawnRule LightOnly;
 						LightOnly.Types = { EEnemyType::Light };
-						const auto Light = LevelLoader::ResolvePool(LightOnly);
+						const auto Light{ LevelLoader::ResolvePool(LightOnly) };
 						InContext.ExpectEqual(Light.Size(), Catalog.GetByType(EEnemyType::Light).Size(), "only the Light class");
 						for (const auto& CurrentId : Light)
 						{
@@ -427,13 +434,13 @@ void AddDataHeadlessTests(TestSuite& InSuite)
 
 						SpawnRule BossOnly;
 						BossOnly.Enemies = { FPersistentString{ "Boss" } };
-						const auto Boss = LevelLoader::ResolvePool(BossOnly);
+						const auto Boss{ LevelLoader::ResolvePool(BossOnly) };
 						InContext.Expect(Boss.Size() == 1 && Boss[0] == "Boss", "a particular enemy");
 
 						SpawnRule Restricted;
 						Restricted.Types = { EEnemyType::Light, EEnemyType::Medium };
 						Restricted.ExcludeEnemies = { FPersistentString{ "Basic" } };
-						const auto Pool = LevelLoader::ResolvePool(Restricted);
+						const auto Pool{ LevelLoader::ResolvePool(Restricted) };
 						InContext.Expect(std::find(Pool.begin(), Pool.end(), "Basic") == Pool.end(), "an excluded enemy is not sent");
 						InContext.Expect(std::find(Pool.begin(), Pool.end(), "Fast") != Pool.end(), "other enemies of the class stay");
 
@@ -441,33 +448,33 @@ void AddDataHeadlessTests(TestSuite& InSuite)
 						NoHeavy.ExcludeTypes = { EEnemyType::Heavy, EEnemyType::Boss };
 						for (const auto& CurrentId : LevelLoader::ResolvePool(NoHeavy))
 						{
-							const EEnemyType CurrentType = Catalog.Find(CurrentId)->Kind;
+							const EEnemyType CurrentType{ Catalog.Find(CurrentId)->Kind };
 							InContext.Expect(CurrentType != EEnemyType::Heavy && CurrentType != EEnemyType::Boss, CurrentId + " is not an excluded class");
 						} });
 
 	InSuite.Add("Levels: the editor format lists the level and its enemies", [](TestContext& InContext)
 		{
-						LevelData CurrentLevel = ValidLevel();
+						LevelData CurrentLevel{ ValidLevel() };
 						CurrentLevel.TotalEnemies = 9;
-						const std::string Json = LevelLoader::ToJson(CurrentLevel);
+						const std::string Json{ LevelLoader::ToJson(CurrentLevel) };
 						InContext.Expect(Json.find("\"total\": 9") != std::string::npos, "total enemies written");
 						InContext.Expect(Json.find("\"Basic\"") != std::string::npos, "enemy ids written");
 						InContext.Expect(Json.find('P') != std::string::npos, "the map is written"); });
 
 	InSuite.Add("Data: every built-in level loads and every spawner can send someone", [](TestContext& InContext)
 		{
-						const int CurrentCount = LevelLoader::GetBuiltinCount();
+						const int CurrentCount{ LevelLoader::GetBuiltinCount() };
 						InContext.Expect(CurrentCount >= 1, "there are built-in levels");
 						for (int Index = 0; Index < CurrentCount; ++Index)
 						{
 							LevelData CurrentLevel;
-							const std::string CurrentId = LevelLoader::BuiltinId(Index);
+							const std::string CurrentId{ LevelLoader::BuiltinId(Index) };
 							InContext.Expect(LevelLoader::Load(CurrentId, CurrentLevel), CurrentId + " loads");
 							for (const auto& CurrentWave : CurrentLevel.Waves)
 							{
 								for (const auto& CurrentEntry : CurrentWave.Entries)
 								{
-									const auto Pool = LevelLoader::ResolvePool(LevelLoader::GetRule(CurrentLevel, CurrentEntry.Spawner));
+									const auto Pool{ LevelLoader::ResolvePool(LevelLoader::GetRule(CurrentLevel, CurrentEntry.Spawner)) };
 									InContext.Expect(!Pool.IsEmpty(), CurrentId + ": spawner " + std::string(1, CurrentEntry.Spawner) + " has a non-empty pool");
 								}
 							}

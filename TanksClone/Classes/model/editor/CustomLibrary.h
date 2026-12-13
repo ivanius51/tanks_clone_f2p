@@ -4,9 +4,13 @@
 #include <string_view>
 
 #include "model/base/JsonValue.h"
-#include "ports/IStorage.h"
 #include "templates/TContainers.h"
 #include "templates/TStoredString.h"
+
+namespace game::ports
+{
+class IStorage;
+}
 
 namespace game::model
 {
@@ -16,8 +20,8 @@ struct CampaignDef
 	FPersistentString Id;
 	FPersistentString Name;
 	TArray<FPersistentString> LevelIds;
-	int CompletedLevels = 0;
-	int Coins = 0;
+	int CompletedLevels{ 0 };
+	int Coins{ 0 };
 };
 
 /**

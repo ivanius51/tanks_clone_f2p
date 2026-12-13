@@ -86,9 +86,9 @@ float UtilityInputs::Get(const std::string_view InName) const
 
 float UtilityTable::Evaluate(const UtilityConsideration& InConsideration, const float InValue)
 {
-	const float Range = InConsideration.Max - InConsideration.Min;
-	const float Normalized = Range == 0.0f ? 0.0f : std::clamp((InValue - InConsideration.Min) / Range, 0.0f, 1.0f);
-	float Share = Normalized;
+	const float Range{ InConsideration.Max - InConsideration.Min };
+	const float Normalized{ Range == 0.0f ? 0.0f : std::clamp((InValue - InConsideration.Min) / Range, 0.0f, 1.0f) };
+	float Share{ Normalized };
 	switch (InConsideration.Curve)
 	{
 	case EUtilityCurve::Inverse:
@@ -150,7 +150,7 @@ TArray<UtilityScore> UtilityTable::Score(const UtilityInputs& InInputs) const
 		Entry.Score = Action.Bias;
 		for (const UtilityConsideration& Consideration : Action.Considerations)
 		{
-			const float Share = Evaluate(Consideration, InInputs.Get(Consideration.Input));
+			const float Share{ Evaluate(Consideration, InInputs.Get(Consideration.Input)) };
 			if (Consideration.bGate && Share <= 0.0f)
 			{
 				Entry.bAllowed = false;
@@ -170,14 +170,14 @@ TArray<UtilityScore> UtilityTable::Score(const UtilityInputs& InInputs) const
 std::string UtilityTable::Choose(const UtilityInputs& InInputs, const std::string_view InCurrent, const float InStickiness) const
 {
 	std::string Best;
-	float BestScore = 0.0f;
+	float BestScore{ 0.0f };
 	for (const UtilityScore& Entry : Score(InInputs))
 	{
 		if (!Entry.bAllowed)
 		{
 			continue;
 		}
-		const float Total = Entry.Score + (Entry.Id == InCurrent ? InStickiness : 0.0f);
+		const float Total{ Entry.Score + (Entry.Id == InCurrent ? InStickiness : 0.0f) };
 		if (Best.empty() || Total > BestScore)
 		{
 			Best = Entry.Id;
@@ -189,7 +189,7 @@ std::string UtilityTable::Choose(const UtilityInputs& InInputs, const std::strin
 
 std::string UtilityTable::Explain(const UtilityInputs& InInputs, const size_t InCount) const
 {
-	TArray<UtilityScore> Scores = Score(InInputs);
+	TArray<UtilityScore> Scores{ Score(InInputs) };
 	std::stable_sort(Scores.begin(), Scores.end(), [](const UtilityScore& InLeft, const UtilityScore& InRight)
 		{ return InLeft.bAllowed != InRight.bAllowed ? InLeft.bAllowed : InLeft.Score > InRight.Score; });
 	std::string Text;
@@ -206,7 +206,7 @@ UtilityTable UtilityTable::FromJson(const JsonValue& InValue)
 {
 	UtilityTable Table;
 	Table.Stickiness = InValue.GetFloat("stickiness", -1.0f);
-	const JsonValue& ActionList = InValue.Get("actions");
+	const JsonValue& ActionList{ InValue.Get("actions") };
 	if (!ActionList.IsArray())
 	{
 		return Table;
@@ -217,7 +217,7 @@ UtilityTable UtilityTable::FromJson(const JsonValue& InValue)
 		Action.Id = ActionValue.GetString("id", "");
 		Action.Bias = ActionValue.GetFloat("bias", 0.0f);
 		Action.Combine = ActionValue.GetString("combine", "add") == "multiply" ? EUtilityCombine::Multiply : EUtilityCombine::Add;
-		const JsonValue& Inputs = ActionValue.Get("considerations");
+		const JsonValue& Inputs{ ActionValue.Get("considerations") };
 		if (Inputs.IsArray())
 		{
 			for (const JsonValue& InputValue : Inputs.GetArray())

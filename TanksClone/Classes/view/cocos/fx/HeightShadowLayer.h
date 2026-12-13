@@ -22,19 +22,19 @@ public:
 private:
 	bool Setup(cocos2d::Node& InWalls, cocos2d::Node& InWallShadows);
 
-	cocos2d::Node* Walls = nullptr;
-	cocos2d::Node* WallShadows = nullptr;
-	cocos2d::RenderTexture* WallHeights = nullptr;
-	cocos2d::RenderTexture* CasterHeights = nullptr;
+	cocos2d::Node* Walls{ nullptr };
+	cocos2d::Node* WallShadows{ nullptr };
+	cocos2d::RenderTexture* WallHeights{ nullptr };
+	cocos2d::RenderTexture* CasterHeights{ nullptr };
 	/** Buildings: a solid stand-in per building, its height share in red. */
-	cocos2d::RenderTexture* BuildingHeights = nullptr;
-	cocos2d::Sprite* Display = nullptr;
+	cocos2d::RenderTexture* BuildingHeights{ nullptr };
+	cocos2d::Sprite* Display{ nullptr };
 	cocos2d::Size TargetSize;
-	cocos2d::GLProgramState* State = nullptr;
+	cocos2d::GLProgramState* State{ nullptr };
 	cocos2d::CustomCommand ClipOffCommand;
 	cocos2d::CustomCommand ClipRestoreCommand;
-	bool bScissorWasOn = false;
-	bool bStencilWasOn = false;
-	bool bWasOn = false;
+	bool bScissorWasOn{ false };
+	bool bStencilWasOn{ false };
+	bool bWasOn{ false };
 };
 } // namespace game::view::cocos

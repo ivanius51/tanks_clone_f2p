@@ -20,9 +20,9 @@ namespace game::view::cocos
 
 namespace
 {
-	constexpr int ModeBars = 0;
-	constexpr int ModeChips = 1;
-	constexpr int MaxSlots = 3;
+	constexpr int ModeBars{ 0 };
+	constexpr int ModeChips{ 1 };
+	constexpr int MaxSlots{ 3 };
 
 	const cocos2d::Color4F PanelFill(0.07f, 0.08f, 0.11f, 0.85f);
 	const cocos2d::Color4F TrackFill(0.10f, 0.11f, 0.15f, 0.95f);
@@ -62,7 +62,7 @@ namespace
 
 SquadHud* SquadHud::create(cocos2d::Node* const InWorld)
 {
-	SquadHud* NewHud = new (std::nothrow) SquadHud();
+	SquadHud* NewHud{ new (std::nothrow) SquadHud() };
 	if (NewHud && NewHud->init(InWorld))
 	{
 		NewHud->autorelease();
@@ -143,9 +143,16 @@ void SquadHud::LoadLook()
 	Settings.ArrowFontSize = Node->GetValueOr("arrow_font_size", Settings.ArrowFontSize);
 }
 
-cocos2d::Color3B SquadHud::SlotColor3B(const int InSlot) const
+cocos2d::Color4F SquadHud::AllyColor(const Vehicle& InAlly, const int InSlot) const
 {
-	const cocos2d::Color4F& Color = Settings.SlotColors[std::clamp(InSlot, 0, MaxSlots - 1)];
+	// The tank's own colour, else the slot's, so the display and the tank always agree.
+	const model::TankSlotColors& Own{ InAlly.GetColors() };
+	return Own.bTurret ? cocos2d::Color4F(ToCocos(Own.Turret)) : Settings.SlotColors[std::clamp(InSlot, 0, MaxSlots - 1)];
+}
+
+cocos2d::Color3B SquadHud::AllyColor3B(const Vehicle& InAlly, const int InSlot) const
+{
+	const cocos2d::Color4F Color{ AllyColor(InAlly, InSlot) };
 	return cocos2d::Color3B(static_cast<GLubyte>(Color.r * 255.0f), static_cast<GLubyte>(Color.g * 255.0f), static_cast<GLubyte>(Color.b * 255.0f));
 }
 
@@ -183,17 +190,17 @@ void SquadHud::update(const float)
 	{
 		Entry.Node->setVisible(false);
 	}
-	const TArray<Vehicle*> Allies = CollectAllies(Settings.Max);
+	const TArray<Vehicle*> Allies{ CollectAllies(Settings.Max) };
 	if (Allies.IsEmpty() || !World)
 	{
 		return;
 	}
-	const int Mode = GameContext::Get<ProfileManager>().Get().SquadHudMode;
-	const cocos2d::Rect Visible = ToCocos(GetScreenLayout().GetVisibleRect());
+	const int Mode{ GameContext::Get<ProfileManager>().GetSettings().SquadHudMode };
+	const cocos2d::Rect Visible{ ToCocos(GetScreenLayout().GetVisibleRect()) };
 	for (int Slot = 0; Slot < static_cast<int>(Allies.Size()); ++Slot)
 	{
-		const Vehicle& Ally = *Allies[Slot];
-		const cocos2d::Vec2 Screen = ScreenPosition(Ally);
+		const Vehicle& Ally{ *Allies[Slot] };
+		const cocos2d::Vec2 Screen{ ScreenPosition(Ally) };
 		if (!Visible.containsPoint(Screen))
 		{
 			DrawArrow(Ally, Slot, Screen, Visible);
@@ -211,59 +218,64 @@ void SquadHud::update(const float)
 
 void SquadHud::DrawBars(const Vehicle& InAlly, const int InSlot, const cocos2d::Vec2& InScreen)
 {
-	const float Offset = -Settings.UnderOffsetTiles * (World->convertToWorldSpace(cocos2d::Vec2(0.0f, TileSize)).y - World->convertToWorldSpace(cocos2d::Vec2::ZERO).y);
-	const float Half = Settings.BarWidth / 2.0f;
-	const float Top = InScreen.y + Offset;
+	const float Offset{ -Settings.UnderOffsetTiles * (World->convertToWorldSpace(cocos2d::Vec2(0.0f, TileSize)).y - World->convertToWorldSpace(cocos2d::Vec2::ZERO).y) };
+	const float Half{ Settings.BarWidth / 2.0f };
+	// Near the bottom edge the bars go above the tank, so they never drop into the bottom panel.
+	float Top{ InScreen.y + Offset };
+	if (Top - Settings.BarHealthHeight - Settings.BarAmmoHeight - 20.0f < ToCocos(GetScreenLayout().GetVisibleRect()).getMinY() + BottomHudHeight)
+	{
+		Top = InScreen.y - Offset + Settings.BarHealthHeight + Settings.BarAmmoHeight;
+	}
 	const cocos2d::Vec2 HealthLow(InScreen.x - Half, Top - Settings.BarHealthHeight);
 	const cocos2d::Vec2 AmmoLow(InScreen.x - Half, HealthLow.y - 2.0f - Settings.BarAmmoHeight);
 	Canvas->drawSolidRect(HealthLow - cocos2d::Vec2(2.0f, 1.0f), HealthLow + cocos2d::Vec2(Settings.BarWidth + 2.0f, Settings.BarHealthHeight + 1.0f), PanelFill);
 	Canvas->drawSolidRect(HealthLow, HealthLow + cocos2d::Vec2(Settings.BarWidth * Share(InAlly.GetHealth(), InAlly.GetMaxHealth()), Settings.BarHealthHeight), HealthFill);
 	Canvas->drawSolidRect(AmmoLow, AmmoLow + cocos2d::Vec2(Settings.BarWidth, Settings.BarAmmoHeight), TrackFill);
 	Canvas->drawSolidRect(AmmoLow, AmmoLow + cocos2d::Vec2(Settings.BarWidth * AmmoShare(InAlly), Settings.BarAmmoHeight), AmmoFill);
-	Canvas->drawSolidRect(HealthLow - cocos2d::Vec2(10.0f, 0.0f), HealthLow + cocos2d::Vec2(-4.0f, Settings.BarHealthHeight + 2.0f + Settings.BarAmmoHeight), Settings.SlotColors[InSlot]);
-	ShowText(Tags[InSlot], Tag(InSlot), cocos2d::Vec2(InScreen.x, AmmoLow.y - 2.0f), SlotColor3B(InSlot), cocos2d::Vec2(0.5f, 1.0f));
+	Canvas->drawSolidRect(HealthLow - cocos2d::Vec2(10.0f, 0.0f), HealthLow + cocos2d::Vec2(-4.0f, Settings.BarHealthHeight + 2.0f + Settings.BarAmmoHeight), AllyColor(InAlly, InSlot));
+	ShowText(Tags[InSlot], Tag(InSlot), cocos2d::Vec2(InScreen.x, AmmoLow.y - 2.0f), AllyColor3B(InAlly, InSlot), cocos2d::Vec2(0.5f, 1.0f));
 }
 
 void SquadHud::DrawChip(const Vehicle& InAlly, const int InSlot, const cocos2d::Rect& InVisible)
 {
-	const float Left = InVisible.getMinX() + Settings.ChipX;
-	const float Top = InVisible.getMaxY() - Settings.ChipTop - static_cast<float>(InSlot) * (Settings.ChipHeight + Settings.ChipGap);
+	const float Left{ InVisible.getMinX() + Settings.ChipX };
+	const float Top{ InVisible.getMaxY() - Settings.ChipTop - static_cast<float>(InSlot) * (Settings.ChipHeight + Settings.ChipGap) };
 	const cocos2d::Vec2 Low(Left, Top - Settings.ChipHeight);
 	const cocos2d::Vec2 High(Left + Settings.ChipWidth, Top);
 	Canvas->drawSolidRect(Low, High, PanelFill);
-	Canvas->drawRect(Low, High, Settings.SlotColors[InSlot]);
-	Canvas->drawSolidRect(Low, cocos2d::Vec2(Low.x + 5.0f, High.y), Settings.SlotColors[InSlot]);
-	const float BarLeft = Low.x + 44.0f;
-	const float BarWidth = Settings.ChipWidth - 52.0f;
+	Canvas->drawRect(Low, High, AllyColor(InAlly, InSlot));
+	Canvas->drawSolidRect(Low, cocos2d::Vec2(Low.x + 5.0f, High.y), AllyColor(InAlly, InSlot));
+	const float BarLeft{ Low.x + 44.0f };
+	const float BarWidth{ Settings.ChipWidth - 52.0f };
 	Canvas->drawSolidRect(cocos2d::Vec2(BarLeft, High.y - 22.0f), cocos2d::Vec2(BarLeft + BarWidth, High.y - 14.0f), TrackFill);
 	Canvas->drawSolidRect(cocos2d::Vec2(BarLeft, High.y - 22.0f), cocos2d::Vec2(BarLeft + BarWidth * Share(InAlly.GetHealth(), InAlly.GetMaxHealth()), High.y - 14.0f), HealthFill);
 	Canvas->drawSolidRect(cocos2d::Vec2(BarLeft, High.y - 30.0f), cocos2d::Vec2(BarLeft + BarWidth, High.y - 26.0f), TrackFill);
 	Canvas->drawSolidRect(cocos2d::Vec2(BarLeft, High.y - 30.0f), cocos2d::Vec2(BarLeft + BarWidth * AmmoShare(InAlly), High.y - 26.0f), AmmoFill);
-	ShowText(Tags[InSlot], Tag(InSlot), cocos2d::Vec2(Low.x + 12.0f, High.y - 4.0f), SlotColor3B(InSlot), cocos2d::Vec2(0.0f, 1.0f));
+	ShowText(Tags[InSlot], Tag(InSlot), cocos2d::Vec2(Low.x + 12.0f, High.y - 4.0f), AllyColor3B(InAlly, InSlot), cocos2d::Vec2(0.0f, 1.0f));
 }
 
 void SquadHud::DrawArrow(const Vehicle& InAlly, const int InSlot, const cocos2d::Vec2& InScreen, const cocos2d::Rect& InVisible)
 {
 	const cocos2d::Vec2 Centre(InVisible.getMidX(), InVisible.getMidY());
-	cocos2d::Vec2 Direction = InScreen - Centre;
+	cocos2d::Vec2 Direction{ InScreen - Centre };
 	if (Direction.getLengthSq() < 1.0f)
 	{
 		return;
 	}
 	Direction.normalize();
-	const float Margin = Settings.ArrowMargin;
+	const float Margin{ Settings.ArrowMargin };
 	const cocos2d::Vec2 Point(std::clamp(InScreen.x, InVisible.getMinX() + Margin, InVisible.getMaxX() - Margin),
 		std::clamp(InScreen.y, InVisible.getMinY() + Margin, InVisible.getMaxY() - Margin));
 	const cocos2d::Vec2 Side(-Direction.y, Direction.x);
-	const float Size = Settings.ArrowSize;
-	Canvas->drawTriangle(Point + Direction * Size, Point - Direction * (Size * 0.4f) + Side * (Size * 0.8f), Point - Direction * (Size * 0.4f) - Side * (Size * 0.8f), Settings.SlotColors[InSlot]);
+	const float Size{ Settings.ArrowSize };
+	Canvas->drawTriangle(Point + Direction * Size, Point - Direction * (Size * 0.4f) + Side * (Size * 0.8f), Point - Direction * (Size * 0.4f) - Side * (Size * 0.8f), AllyColor(InAlly, InSlot));
 	const Vehicle* const Main = GameContext::GetPlayer();
-	std::string Caption = Tag(InSlot);
+	std::string Caption{ Tag(InSlot) };
 	if (Main)
 	{
 		Caption += "  " + std::to_string(static_cast<int>(InAlly.GetPosition().DistanceTo(Main->GetPosition()) / TileSize));
 	}
-	ShowText(ArrowTexts[InSlot], Caption, Point - Direction * (Size * 2.2f), SlotColor3B(InSlot), cocos2d::Vec2(0.5f, 0.5f));
+	ShowText(ArrowTexts[InSlot], Caption, Point - Direction * (Size * 2.2f), AllyColor3B(InAlly, InSlot), cocos2d::Vec2(0.5f, 0.5f));
 }
 
 } // namespace game::view::cocos

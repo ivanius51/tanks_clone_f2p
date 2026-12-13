@@ -18,7 +18,7 @@ void CloakCycle::Configure(const float InHiddenTime, const float InVisibleTime, 
 void CloakCycle::Update(const float InDelta)
 {
 	Elapsed += std::max(0.0f, InDelta);
-	const float PartTime = bHidden ? HiddenTime : VisibleTime;
+	const float PartTime{ bHidden ? HiddenTime : VisibleTime };
 	if (Elapsed >= PartTime)
 	{
 		Elapsed -= PartTime;
@@ -39,8 +39,8 @@ bool CloakCycle::IsHidden() const
 
 float CloakCycle::GetOpacity() const
 {
-	const float Fade = FadeTime > 0.0f ? std::min(1.0f, Elapsed / FadeTime) : 1.0f;
-	const float HiddenShare = bHidden ? Fade : 1.0f - Fade;
+	const float Fade{ FadeTime > 0.0f ? std::min(1.0f, Elapsed / FadeTime) : 1.0f };
+	const float HiddenShare{ bHidden ? Fade : 1.0f - Fade };
 	return 1.0f - (1.0f - HiddenOpacity) * HiddenShare;
 }
 

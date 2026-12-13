@@ -15,7 +15,7 @@ struct EnemyDef
 	FPersistentString Id;
 	FPersistentString ConfigId;
 	FPersistentString NameKey;
-	EEnemyType Kind = EEnemyType::Medium;
+	EEnemyType Kind{ EEnemyType::Medium };
 	FPersistentString Atlas;
 };
 

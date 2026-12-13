@@ -36,14 +36,14 @@ FPersistentString ResolveName(const std::string_view InName)
 	{
 		return FPersistentString();
 	}
-	ResourceManager& Resources = GameContext::Get<ResourceManager>();
-	const model::ResourceId Id = Resources.FindId(InName, model::ResourceKind::Config);
+	ResourceManager& Resources{ GameContext::Get<ResourceManager>() };
+	const model::ResourceId Id{ Resources.FindId(InName, model::ResourceKind::Config) };
 	return Id.IsValid() ? Resources.ResolvePath(Id, model::ResourceKind::Config) : FPersistentString();
 }
 
 TArray<GroupEntry> ListGroupEntries(const std::string_view InGroupPrefix)
 {
-	ResourceManager& Resources = GameContext::Get<ResourceManager>();
+	ResourceManager& Resources{ GameContext::Get<ResourceManager>() };
 	TArray<std::string> Ids;
 	for (const FPersistentString CurrentId : Resources.GetTable().GetIds(model::ResourceKind::Config))
 	{

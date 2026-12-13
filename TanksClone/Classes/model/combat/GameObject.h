@@ -2,9 +2,10 @@
 
 #include <string_view>
 
-#include "core/ObjectEnums.h"
+#include "core/ObjectEnumsFwd.h"
+#include "model/base/MathTypesFwd.h"
 #include "model/base/JsonValue.h"
-#include "model/base/MathTypes.h"
+#include "model/combat/DamageSource.h"
 #include "templates/TStoredString.h"
 
 namespace game::model
@@ -19,6 +20,8 @@ public:
 		Damaged,
 		Killed
 	};
+
+	GameObject();
 
 	void Configure(const JsonValue::Object& InData);
 
@@ -40,7 +43,7 @@ public:
 
 	EObjectType GetType() const;
 	ETeam GetTeam() const;
-	ETeam GetLastDamageSource() const;
+	DamageSource GetLastDamageSource() const;
 	int GetLastOverkill() const;
 	FPersistentString GetTexturePath() const;
 	void SetTeam(ETeam InTeam);
@@ -61,7 +64,13 @@ public:
 	float GetRotation() const;
 	void SetRotation(float InRotation);
 
-	EDamageResult ApplyDamage(int InDamage, ETeam InSource);
+	EDamageResult ApplyDamage(int InDamage, DamageSource InSource);
+	/** For damage that reaches the object around ApplyDamage, as carved walls do. */
+	void SetDamageOrigin(const DamageSource& InOrigin)
+	{
+		LastDamageSource.bAbandoned = InOrigin.bAbandoned;
+		LastDamageSource.Seat = InOrigin.Seat;
+	}
 	void Heal(int InAmount);
 	void SetHealth(int InHealth);
 
@@ -79,28 +88,28 @@ public:
 	void SetType(EObjectType InType);
 
 private:
-	int Health = 1;
-	int MaxHealth = 1;
-	int Damage = 0;
+	int Health{ 1 };
+	int MaxHealth{ 1 };
+	int Damage{ 0 };
 
-	bool bMovable = false;
-	bool bDestroyable = true;
+	bool bMovable{ false };
+	bool bDestroyable{ true };
 	FPersistentString HitEffect;
-	bool bPassable = true;
-	bool bFlyable = true;
-	bool bIsPlayer = false;
-	bool bDestroying = false;
-	ETeam LastDamageSource = ETeam::Neutral;
-	int LastOverkill = 0;
+	bool bPassable{ true };
+	bool bFlyable{ true };
+	bool bIsPlayer{ false };
+	bool bDestroying{ false };
+	DamageSource LastDamageSource;
+	int LastOverkill{ 0 };
 	FPersistentString TexturePath;
 
-	EObjectType ObjectKind = EObjectType::Undefined;
-	ETeam OwnerTeam = ETeam::Neutral;
+	EObjectType ObjectKind;
+	ETeam OwnerTeam;
 	FTransientString Name;
 	Vec2f Position;
-	float Rotation = 0.0f;
+	float Rotation{ 0.0f };
 	Vec2f Size;
-	float SizeTiles = 0.0f;
-	Vec2f Scale = Vec2f(1.0f, 1.0f);
+	float SizeTiles{ 0.0f };
+	Vec2f Scale;
 };
 } // namespace game::model

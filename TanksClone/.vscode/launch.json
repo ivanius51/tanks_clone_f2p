@@ -2,20 +2,54 @@
 	"version": "0.2.0",
 	"configurations": [
 		{
-			"name": "Debug Unit Tests (Clang_Test)",
+			"name": "Game (CMakeTest)",
+			"type": "cppvsdbg",
+			"request": "launch",
+			"program": "${workspaceFolder}/dist/Clang_Test/TanksClone.exe",
+			"args": [],
+			"cwd": "${workspaceFolder}/dist/Clang_Test",
+			"console": "integratedTerminal",
+			"preLaunchTask": "Build CMakeTest",
+			"visualizerFile": "${workspaceFolder}/tools/TanksClone.natvis"
+		},
+		{
+			"name": "Game (CMakeDebug)",
+			"type": "cppvsdbg",
+			"request": "launch",
+			"program": "${workspaceFolder}/dist/Clang_Debug/TanksClone.exe",
+			"args": [],
+			"cwd": "${workspaceFolder}/dist/Clang_Debug",
+			"console": "integratedTerminal",
+			"preLaunchTask": "Build CMakeDebug",
+			"visualizerFile": "${workspaceFolder}/tools/TanksClone.natvis"
+		},
+		{
+			"name": "Unit tests",
 			"type": "cppvsdbg",
 			"request": "launch",
 			"program": "${workspaceFolder}/dist/Clang_Test/TanksClone.exe",
 			"args": [
-				"--test=unit"
+				"--test=unit",
+				"--background"
 			],
-			"stopAtEntry": false,
 			"cwd": "${workspaceFolder}/dist/Clang_Test",
-			"environment": [],
 			"console": "integratedTerminal",
 			"preLaunchTask": "Build CMakeTest",
-			"visualizerFile": "${workspaceFolder}/tools/TanksClone.natvis",
-			"logging": { "natvisDiagnostics": true }
+			"visualizerFile": "${workspaceFolder}/tools/TanksClone.natvis"
+		},
+		{
+			"name": "Menu tests",
+			"type": "cppvsdbg",
+			"request": "launch",
+			"program": "${workspaceFolder}/dist/Clang_Test/TanksClone.exe",
+			"args": [
+				"--test=menu",
+				"--background"
+			],
+			"cwd": "${workspaceFolder}/dist/Clang_Test",
+			"console": "integratedTerminal",
+			"preLaunchTask": "Build CMakeTest",
+			"visualizerFile": "${workspaceFolder}/tools/TanksClone.natvis"
 		}
 	]
 }

@@ -32,8 +32,8 @@ private:
 	struct State
 	{
 		ResourceHolder Resources;
-		std::size_t DoneCount = 0;
-		std::size_t FailedCount = 0;
+		std::size_t DoneCount{ 0 };
+		std::size_t FailedCount{ 0 };
 	};
 
 	void StepSync();
@@ -41,8 +41,8 @@ private:
 
 	ResourceSet Set;
 	bool bAsync;
-	bool bRequested = false;
-	TSharedHandle<State> Shared = MakeSharedValue<State>();
-	std::size_t NextIndex = 0;
+	bool bRequested{ false };
+	TSharedHandle<State> Shared{ MakeSharedValue<State>() };
+	std::size_t NextIndex{ 0 };
 };
 } // namespace game

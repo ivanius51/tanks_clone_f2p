@@ -6,7 +6,7 @@
 namespace game::model
 {
 /** Players the game can carry at once: the main player, up to three more (local co-op, an AI ally, a remote peer). */
-constexpr std::size_t MaxPlayerSlots = 4;
+constexpr std::size_t MaxPlayerSlots{ 4 };
 
 /** Who drives a slot's tank. A dropped remote peer becomes a Bot in place, the tank keeps playing. */
 enum class PlayerControl

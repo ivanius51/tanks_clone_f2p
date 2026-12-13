@@ -17,10 +17,10 @@ public:
 	float GetStillTime() const;
 
 private:
-	float Radius = 0.0f;
-	float Time = 0.0f;
-	float StillTime = 0.0f;
+	float Radius{ 0.0f };
+	float Time{ 0.0f };
+	float StillTime{ 0.0f };
 	Vec2f Anchor;
-	bool bHasAnchor = false;
+	bool bHasAnchor{ false };
 };
 } // namespace game::model

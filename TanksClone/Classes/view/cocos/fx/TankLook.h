@@ -22,23 +22,23 @@ namespace game::view::cocos
 struct GroundMarkSettings
 {
 	std::string Frame;
-	float Spacing = 8.0f;
-	float Seconds = 8.0f;
+	float Spacing{ 8.0f };
+	float Seconds{ 8.0f };
 	unsigned char Opacity = 160;
-	float WidthShare = 0.9f;
+	float WidthShare{ 0.9f };
 	/** How far toward the tank front the ruts reach, as a share of half the tank length (0 = the tank centre). */
-	float FrontShare = 0.0f;
+	float FrontShare{ 0.0f };
 	/** Radius of the half-round rut a turning tank leaves, as a share of the tank width; 0 = no turn ruts. */
-	float TurnRadiusShare = 0.0f;
+	float TurnRadiusShare{ 0.0f };
 };
 
 struct SmokeStage
 {
-	float Below = 0.3f;
-	float Interval = 0.35f;
-	cocos2d::Color3B Color = cocos2d::Color3B::GRAY;
-	std::string Frame = "smoke_puff";
-	float Scale = 1.0f;
+	float Below{ 0.3f };
+	float Interval{ 0.35f };
+	cocos2d::Color3B Color{ cocos2d::Color3B::GRAY };
+	std::string Frame{ "smoke_puff" };
+	float Scale{ 1.0f };
 };
 
 /** How a destroyed tank goes: a flash, a burnt wreck (configs/objects/spawnables/props/tank_wreck.json: blocks, takes hits, then goes) that smokes, and pieces of the hull thrown out. */
@@ -46,63 +46,63 @@ struct WreckSettings
 {
 	cocos2d::Color3B FlashColor{ 255, 190, 110 };
 	cocos2d::Color3B BurntColor{ 60, 52, 46 };
-	float BurnSeconds = 0.35f;
-	float SmokeSeconds = 4.0f;
-	float SmokeInterval = 0.45f;
+	float BurnSeconds{ 0.35f };
+	float SmokeSeconds{ 4.0f };
+	float SmokeInterval{ 0.45f };
 	cocos2d::Color3B SmokeColor{ 60, 58, 60 };
-	std::string SmokeFrame = "smoke_puff";
-	float SmokeScale = 1.0f;
-	float SmokeTime = 0.9f;
-	float SmokeRise = 14.0f;
-	int PieceGrid = 3;
-	int PieceCount = 4;
-	float PieceDistance = 0.8f;
-	float PieceSeconds = 0.6f;
-	float TurretFlyTiles = 0.7f;
-	float TurretFlySeconds = 0.7f;
-	float TurretStaySeconds = 2.0f;
+	std::string SmokeFrame{ "smoke_puff" };
+	float SmokeScale{ 1.0f };
+	float SmokeTime{ 0.9f };
+	float SmokeRise{ 14.0f };
+	int PieceGrid{ 3 };
+	int PieceCount{ 4 };
+	float PieceDistance{ 0.8f };
+	float PieceSeconds{ 0.6f };
+	float TurretFlyTiles{ 0.7f };
+	float TurretFlySeconds{ 0.7f };
+	float TurretStaySeconds{ 2.0f };
 };
 
 /** Numbers and colours of TankLook, from configs/looks/tank_look.json. */
 struct TankLookSettings
 {
 	cocos2d::Vec2 LampOffset{ 0.5f, 0.3f };
-	float LampScale = 1.0f;
-	float LampTintTime = 0.1f;
-	bool bLampRandomSide = true;
+	float LampScale{ 1.0f };
+	float LampTintTime{ 0.1f };
+	bool bLampRandomSide{ true };
 	TMap<FPersistentString, cocos2d::Color3B> LampColors;
 	TArray<float> CrackStages{ 0.75f, 0.5f, 0.25f };
-	int MaxHoles = 6;
-	float HoleMergeDistance = 0.15f;
-	float HoleGrowth = 1.25f;
-	float HoleMaxScale = 1.8f;
-	float HoleSpread = 0.3f;
-	float HoleEdge = 0.3f;
-	float JitterRotation = 8.0f;
-	float JitterScale = 0.08f;
-	bool bJitterMirror = true;
+	int MaxHoles{ 6 };
+	float HoleMergeDistance{ 0.15f };
+	float HoleGrowth{ 1.25f };
+	float HoleMaxScale{ 1.8f };
+	float HoleSpread{ 0.3f };
+	float HoleEdge{ 0.3f };
+	float JitterRotation{ 8.0f };
+	float JitterScale{ 0.08f };
+	bool bJitterMirror{ true };
 	cocos2d::Vec2 SmokeOffset{ 0.5f, 0.12f };
 	TArray<SmokeStage> SmokeStages;
-	float SmokeRise = 14.0f;
-	float SmokeTime = 0.9f;
+	float SmokeRise{ 14.0f };
+	float SmokeTime{ 0.9f };
 	std::string MuzzleEffect;
-	float MuzzleBack = 0.0f;
-	std::string FlareFrame = "lamp_glow";
-	float FlareScale = 2.0f;
-	float FlareSeconds = 0.08f;
+	float MuzzleBack{ 0.0f };
+	std::string FlareFrame{ "lamp_glow" };
+	float FlareScale{ 2.0f };
+	float FlareSeconds{ 0.08f };
 	unsigned char FlareOpacity = 170;
-	float ShotGlowSeconds = 0.12f;
+	float ShotGlowSeconds{ 0.12f };
 	unsigned char ShotGlowOpacity = 0;
 	cocos2d::Color3B FlareColor{ 255, 210, 140 };
 	std::string DustEffect;
-	float DustInterval = 0.25f;
-	float DustOffset = 0.45f;
+	float DustInterval{ 0.25f };
+	float DustOffset{ 0.45f };
 	GroundMarkSettings TrackMark;
 	GroundMarkSettings WheelMark;
 	std::string ImmobileEffect;
-	float ImmobileInterval = 0.3f;
+	float ImmobileInterval{ 0.3f };
 	WreckSettings Wreck;
-	float MaskAlphaThreshold = 0.05f;
+	float MaskAlphaThreshold{ 0.05f };
 
 	static TankLookSettings Load();
 };
@@ -141,17 +141,17 @@ private:
 	void ThrowPieces(cocos2d::Sprite& InTankSprite) const;
 	void ThrowTurret(cocos2d::Sprite& InTankSprite) const;
 
-	cocos2d::Node* Bound = nullptr;
+	cocos2d::Node* Bound{ nullptr };
 	TankLookSettings Settings;
 	model::Cooldown SmokeTimer;
 	model::Cooldown DustTimer;
 	cocos2d::Vec2 LastMarkPosition;
-	bool bHasMarkPosition = false;
-	float LastMarkRotation = 0.0f;
+	bool bHasMarkPosition{ false };
+	float LastMarkRotation{ 0.0f };
 	model::Cooldown ImmobileTimer;
-	bool bImmobileLeft = false;
-	int CrackStage = 0;
-	cocos2d::Color3B LampColor = cocos2d::Color3B::WHITE;
+	bool bImmobileLeft{ false };
+	int CrackStage{ 0 };
+	cocos2d::Color3B LampColor{ cocos2d::Color3B::WHITE };
 	TArray<cocos2d::Sprite*> Holes;
 };
 } // namespace game::view::cocos

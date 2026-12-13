@@ -95,10 +95,10 @@ namespace config_detail
 	}
 
 	template <typename T>
-	constexpr bool IsSupported = std::is_same_v<T, bool> || std::is_integral_v<T> || std::is_floating_point_v<T>
-								 || std::is_same_v<T, std::string> || std::is_same_v<T, Vec2f> || std::is_same_v<T, Color>
-								 || (std::is_enum_v<T> && HasEnumFromName<T>::value) || HasFromConfig<T>::value
-								 || IsVector<T>::value || IsStringMap<T>::value || std::is_same_v<T, FPersistentString>;
+	constexpr bool IsSupported{ std::is_same_v<T, bool> || std::is_integral_v<T> || std::is_floating_point_v<T>
+								|| std::is_same_v<T, std::string> || std::is_same_v<T, Vec2f> || std::is_same_v<T, Color>
+								|| (std::is_enum_v<T> && HasEnumFromName<T>::value) || HasFromConfig<T>::value
+								|| IsVector<T>::value || IsStringMap<T>::value || std::is_same_v<T, FPersistentString> };
 }
 
 /**
@@ -114,7 +114,7 @@ namespace config_detail
 class IConfigNode : public TRefCounted
 {
 public:
-	virtual ~IConfigNode() = default;
+	~IConfigNode() override = default;
 
 	virtual const IConfigNode* FindChild(std::string_view InKey) const = 0;
 	virtual TArray<std::string> GetKeys() const = 0;
@@ -141,7 +141,7 @@ public:
 		}
 		else if constexpr (std::is_integral_v<TValue> || std::is_floating_point_v<TValue>)
 		{
-			const std::optional<double> Number = ReadNumber();
+			const std::optional<double> Number{ ReadNumber() };
 			if (Number)
 			{
 				OutValue = static_cast<TValue>(*Number);
@@ -150,7 +150,7 @@ public:
 		}
 		else if constexpr (std::is_same_v<TValue, FPersistentString>)
 		{
-			const std::optional<std::string> PossibleString = ReadString();
+			const std::optional<std::string> PossibleString{ ReadString() };
 			if (PossibleString)
 			{
 				OutValue = FPersistentString(*PossibleString);
@@ -163,7 +163,7 @@ public:
 		}
 		else if constexpr (std::is_enum_v<TValue>)
 		{
-			const std::optional<std::string> Name = ReadString();
+			const std::optional<std::string> Name{ ReadString() };
 			return Name && EnumFromName(std::string_view(*Name), OutValue);
 		}
 		else if constexpr (std::is_same_v<TValue, Vec2f>)
@@ -213,7 +213,7 @@ public:
 		}
 		else if constexpr (std::is_same_v<TValue, Color>)
 		{
-			const std::size_t ChannelCount = GetItemCount();
+			const std::size_t ChannelCount{ GetItemCount() };
 			int Channels[4] = { 0, 0, 0, 255 };
 			if (ChannelCount < 3 || ChannelCount > 4)
 			{

@@ -1,5 +1,6 @@
 #include "viewmodel/ViewDef.h"
 #include "templates/TContainers.h"
+#include "model/base/ConfigNode.h"
 
 namespace game::viewmodel
 {

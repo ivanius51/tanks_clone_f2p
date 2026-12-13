@@ -21,7 +21,7 @@ SplashStyle SplashStyle::FromConfig(const model::IConfigNode* const InNode, TArr
 	Root.Read("title_area_end", Result.TitleAreaEnd);
 	Root.Read("status_area_end", Result.StatusAreaEnd);
 
-	const model::ConfigFields Colors = Root.Child("colors");
+	const model::ConfigFields Colors{ Root.Child("colors") };
 	Colors.Read("background", Result.Background);
 	Colors.Read("title", Result.TitleColor);
 	Colors.Read("status", Result.StatusColor);

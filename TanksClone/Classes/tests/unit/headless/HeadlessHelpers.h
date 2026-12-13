@@ -35,7 +35,7 @@ public:
 	}
 };
 
-// The example of docs/DATA_DRIVEN_PLAN.md, section 3.2, plus the error cases.
+// An input config like Resources/configs/input/input.json, plus the error cases.
 constexpr const char* TestInputConfig = R"({
 	"contexts": {
 		"menu": { "ui_up": [ { "key": "w" } ], "ui_back": [ { "key": "escape" } ], "ui_confirm": [ { "key": "space" } ] },
@@ -75,7 +75,7 @@ public:
 	TArray<std::pair<std::string, float>> Played;
 	TArray<std::string> Preloaded;
 	TArray<std::string> Unloaded;
-	int StopCount = 0;
+	int StopCount{ 0 };
 };
 
 /** A storage port that keeps its files in memory. */
@@ -100,8 +100,8 @@ public:
 /** A small data type that reads itself, for the IConfigNode tests. */
 struct TestWaveDef
 {
-	int Count = 0;
-	float Delay = 0.0f;
+	int Count{ 0 };
+	float Delay{ 0.0f };
 
 	bool FromConfig(const model::IConfigNode& InNode)
 	{

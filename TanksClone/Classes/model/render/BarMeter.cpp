@@ -15,12 +15,12 @@ BarMeter::BarMeter(const float InFullTime, const float InTrailDelay, const Easin
 
 void BarMeter::SetTarget(const float InFraction)
 {
-	const float Fraction = std::clamp(InFraction, 0.0f, 1.0f);
+	const float Fraction{ std::clamp(InFraction, 0.0f, 1.0f) };
 	if (bHasTarget && Fraction == Target)
 	{
 		return;
 	}
-	const bool bJump = !bHasTarget || FullTime <= 0.0f;
+	const bool bJump{ !bHasTarget || FullTime <= 0.0f };
 	bHasTarget = true;
 	Target = Fraction;
 	if (bJump)
@@ -51,7 +51,7 @@ void BarMeter::Advance(const float InDelta)
 	if (Shown != Target)
 	{
 		Elapsed += InDelta;
-		const float Share = Duration > 0.0f ? std::min(Elapsed / Duration, 1.0f) : 1.0f;
+		const float Share{ Duration > 0.0f ? std::min(Elapsed / Duration, 1.0f) : 1.0f };
 		Shown = Share >= 1.0f ? Target : From + (Target - From) * ApplyEasing(Ease, Share);
 	}
 	if (TrailHold > 0.0f)
@@ -60,7 +60,7 @@ void BarMeter::Advance(const float InDelta)
 	}
 	else if (FullTime > 0.0f)
 	{
-		const float Step = InDelta / FullTime;
+		const float Step{ InDelta / FullTime };
 		Trail = Trail < Shown ? std::min(Trail + Step, Shown) : std::max(Trail - Step, Shown);
 	}
 	Trail = std::max(Trail, Shown);

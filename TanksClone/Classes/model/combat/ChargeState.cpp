@@ -17,18 +17,18 @@ void ChargeState::Enter(const Phase InPhase)
 	Current = InPhase;
 	switch (InPhase)
 	{
-		case Phase::Charging:
-			Timer = ChargeTime;
-			break;
-		case Phase::Stunned:
-			Timer = StunTime;
-			break;
-		case Phase::Cooldown:
-			Timer = Cooldown;
-			break;
-		case Phase::Ready:
-			Timer = 0.0f;
-			break;
+	case Phase::Charging:
+		Timer = ChargeTime;
+		break;
+	case Phase::Stunned:
+		Timer = StunTime;
+		break;
+	case Phase::Cooldown:
+		Timer = Cooldown;
+		break;
+	case Phase::Ready:
+		Timer = 0.0f;
+		break;
 	}
 }
 
@@ -63,15 +63,15 @@ bool ChargeState::Update(const float InDelta)
 	}
 	switch (Current)
 	{
-		case Phase::Charging:
-			Enter(Phase::Stunned);
-			break;
-		case Phase::Stunned:
-			Enter(Phase::Cooldown);
-			break;
-		default:
-			Enter(Phase::Ready);
-			break;
+	case Phase::Charging:
+		Enter(Phase::Stunned);
+		break;
+	case Phase::Stunned:
+		Enter(Phase::Cooldown);
+		break;
+	default:
+		Enter(Phase::Ready);
+		break;
 	}
 	return true;
 }
@@ -93,12 +93,12 @@ bool ChargeState::IsStunned() const
 
 float ChargeState::GetReadiness() const
 {
-	const float Total = ChargeTime + StunTime + Cooldown;
+	const float Total{ ChargeTime + StunTime + Cooldown };
 	if (Current == Phase::Ready || Total <= 0.0f)
 	{
 		return 1.0f;
 	}
-	float Left = Timer;
+	float Left{ Timer };
 	if (Current == Phase::Charging)
 	{
 		Left += StunTime + Cooldown;

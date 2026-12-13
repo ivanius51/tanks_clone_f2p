@@ -11,7 +11,7 @@ namespace game
 
 namespace
 {
-bool GEchoToConsole = true;
+	bool GEchoToConsole{ true };
 
 	const char* LevelPrefix(const model::ELogLevel InLevel)
 	{
@@ -34,7 +34,7 @@ FileLogSink::FileLogSink(const std::string& InFilePath)
 
 void FileLogSink::Write(const model::ELogLevel InLevel, const std::string_view InText)
 {
-	const std::string Line = std::string(LevelPrefix(InLevel)) + std::string(InText) + "\n";
+	const std::string Line{ std::string(LevelPrefix(InLevel)) + std::string(InText) + "\n" };
 	if (GEchoToConsole)
 	{
 		std::fputs(Line.c_str(), stdout);

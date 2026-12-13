@@ -11,8 +11,8 @@ namespace game::view::cocos
 {
 namespace
 {
-	constexpr std::string_view GroupMain = "main";
-	constexpr std::string_view GroupTest = "test";
+	constexpr std::string_view GroupMain{ "main" };
+	constexpr std::string_view GroupTest{ "test" };
 }
 
 void EditorLibraryPanel::Fill(LayoutWidget* const InBody, const float InWidth)
@@ -54,10 +54,10 @@ void EditorLibraryPanel::Fill(LayoutWidget* const InBody, const float InWidth)
 			Campaigns.PushBack(&Campaign);
 		}
 	}
-	const TArray<LayoutWidget*> CampaignRows = Panel->SetListCount("campaigns", Campaigns.Size());
+	const TArray<LayoutWidget*> CampaignRows{ Panel->SetListCount("campaigns", Campaigns.Size()) };
 	for (std::size_t Index = 0; Index < CampaignRows.Size(); ++Index)
 	{
-		const std::string Id = Campaigns[Index]->Id.ToString();
+		const std::string Id{ Campaigns[Index]->Id.ToString() };
 		editor::SetRow(CampaignRows[Index], Campaigns[Index]->Name.ToString(), std::to_string(Campaigns[Index]->LevelIds.Size()), Id == Group, [SelectGroup, Id]()
 			{ SelectGroup(Id); });
 	}
@@ -68,12 +68,12 @@ void EditorLibraryPanel::Fill(LayoutWidget* const InBody, const float InWidth)
 			Page = 0;
 			CampaignLevel = 0; }); });
 
-	const bool bEditable = IsGroupEditable();
-	const bool bIsCustomHome = Group == model::CustomLibrary::DefaultCampaignId;
-	const TArray<model::LibraryEntry> Shown = bEditable ? model::BuildCampaignEntries(*Workspace.GetLibrary().FindCampaign(Group))
-														: model::FilterLibraryEntries(Workspace.GetLibraryEntries(), GetLibrarySource());
-	const std::size_t Rows = static_cast<std::size_t>(std::max(1, editor::Style().LibraryRows));
-	const std::size_t Pages = std::max<std::size_t>(1, (Shown.Size() + Rows - 1) / Rows);
+	const bool bEditable{ IsGroupEditable() };
+	const bool bIsCustomHome{ Group == model::CustomLibrary::DefaultCampaignId };
+	const TArray<model::LibraryEntry> Shown{ bEditable ? model::BuildCampaignEntries(*Workspace.GetLibrary().FindCampaign(Group))
+													   : model::FilterLibraryEntries(Workspace.GetLibraryEntries(), GetLibrarySource()) };
+	const std::size_t Rows{ static_cast<std::size_t>(std::max(1, editor::Style().LibraryRows)) };
+	const std::size_t Pages{ std::max<std::size_t>(1, (Shown.Size() + Rows - 1) / Rows) };
 	Page = std::min(Page, Pages - 1);
 	Panel->SetFlag("add_levels", false);
 	Panel->SetFlag("empty", Shown.IsEmpty());
@@ -90,25 +90,25 @@ void EditorLibraryPanel::Fill(LayoutWidget* const InBody, const float InWidth)
 			Unsaved.PushBack(Workspace.GetNewKey());
 		}
 	}
-	const std::size_t FirstShown = Page * Rows;
-	const std::size_t ShownCount = std::min(Shown.Size(), (Page + 1) * Rows) - FirstShown;
+	const std::size_t FirstShown{ Page * Rows };
+	const std::size_t ShownCount{ std::min(Shown.Size(), (Page + 1) * Rows) - FirstShown };
 	LevelRows = Panel->SetListCount("levels", ShownCount + Unsaved.Size());
 	for (std::size_t Row = 0; Row < ShownCount; ++Row)
 	{
-		const std::size_t Index = FirstShown + Row;
-		const model::LibraryEntry Entry = Shown[Index];
-		const bool bIsCurrent = Workspace.HasCurrent() && Workspace.GetCurrent().Source == Entry.Source && Workspace.GetCurrent().Id == Entry.Id;
-		const bool bIsMarked = bEditable && Index == CampaignLevel;
-		const bool bIsEdited = Workspace.HasDraft(Entry) || (bIsCurrent && Workspace.GetHistory().GetSize() > 0);
+		const std::size_t Index{ FirstShown + Row };
+		const model::LibraryEntry Entry{ Shown[Index] };
+		const bool bIsCurrent{ Workspace.HasCurrent() && Workspace.GetCurrent().Source == Entry.Source && Workspace.GetCurrent().Id == Entry.Id };
+		const bool bIsMarked{ bEditable && Index == CampaignLevel };
+		const bool bIsEdited{ Workspace.HasDraft(Entry) || (bIsCurrent && Workspace.GetHistory().GetSize() > 0) };
 		editor::SetRow(LevelRows[Row], (bEditable ? std::to_string(Index + 1) + ". " : std::string()) + Entry.Title, bIsMarked ? "*" : bIsEdited ? "~"
-																																		   : std::string(),
+																																				 : std::string(),
 			bIsCurrent,
 			[this, Entry, Index]()
 			{ CampaignLevel = Index; Workspace.OpenEntry(Entry); Rebuild(); });
 	}
 	for (std::size_t Row = 0; Row < Unsaved.Size(); ++Row)
 	{
-		const std::string Key = Unsaved[Row];
+		const std::string Key{ Unsaved[Row] };
 		editor::SetRow(LevelRows[ShownCount + Row], editor::Text("EDITOR_NEW_DRAFT") + " " + Key.substr(Key.find(':') + 1), "~", Key == Workspace.GetNewKey() && !Workspace.HasCurrent(),
 			[this, Key]()
 			{ Workspace.OpenNewDraft(Key); Rebuild(); });
@@ -134,14 +134,14 @@ void EditorLibraryPanel::Fill(LayoutWidget* const InBody, const float InWidth)
 
 void EditorLibraryPanel::FillCampaignTools(LayoutWidget* const InPanel)
 {
-	const std::string Id = Group;
-	const TArray<FPersistentString> Levels = Workspace.GetLibrary().FindCampaign(Id)->LevelIds;
-	const bool bIsCustomHome = Id == model::CustomLibrary::DefaultCampaignId;
-	const std::size_t Marked = std::min(CampaignLevel, Levels.IsEmpty() ? std::size_t(0) : Levels.Size() - 1);
+	const std::string Id{ Group };
+	const TArray<FPersistentString> Levels{ Workspace.GetLibrary().FindCampaign(Id)->LevelIds };
+	const bool bIsCustomHome{ Id == model::CustomLibrary::DefaultCampaignId };
+	const std::size_t Marked{ std::min(CampaignLevel, Levels.IsEmpty() ? std::size_t(0) : Levels.Size() - 1) };
 	const auto Reorder = [this, Id, Levels, Marked](const int InStep)
 	{
 		TArray<FPersistentString> Order = Levels;
-		const std::size_t Target = static_cast<std::size_t>(static_cast<int>(Marked) + InStep);
+		const std::size_t Target{ static_cast<std::size_t>(static_cast<int>(Marked) + InStep) };
 		std::swap(Order[Marked], Order[Target]);
 		CampaignLevel = Target;
 		ChangeCampaign([Id, Order](model::CustomLibrary& InLibrary)
@@ -158,7 +158,7 @@ void EditorLibraryPanel::FillCampaignTools(LayoutWidget* const InPanel)
 	Moves->FindWidget("third")->SetEnabled(!Levels.IsEmpty());
 	Moves->BindClick("third", [this, Levels, Marked]()
 		{
-		const FPersistentString LevelId = Levels[Marked];
+		const FPersistentString LevelId{ Levels[Marked] };
 		ChangeCampaign([LevelId](model::CustomLibrary& InLibrary) { InLibrary.AssignLevel(LevelId.ToString(), model::CustomLibrary::DefaultCampaignId); }); });
 	if (bIsCustomHome)
 	{
@@ -166,13 +166,13 @@ void EditorLibraryPanel::FillCampaignTools(LayoutWidget* const InPanel)
 	}
 
 	const model::CampaignDef* const Home = Workspace.GetLibrary().FindCampaign(model::CustomLibrary::DefaultCampaignId);
-	const TArray<FPersistentString> HomeLevels = Home ? Home->LevelIds : TArray<FPersistentString>();
+	const TArray<FPersistentString> HomeLevels{ Home ? Home->LevelIds : TArray<FPersistentString>() };
 	InPanel->SetFlag("add_levels", !HomeLevels.IsEmpty());
-	const std::size_t Rows = static_cast<std::size_t>(std::max(1, editor::Style().LibraryRows));
+	const std::size_t Rows{ static_cast<std::size_t>(std::max(1, editor::Style().LibraryRows)) };
 	AddRows = InPanel->SetListCount("add_rows", std::min(HomeLevels.Size(), Rows));
 	for (std::size_t Index = 0; Index < AddRows.Size(); ++Index)
 	{
-		const FPersistentString LevelId = HomeLevels[Index];
+		const FPersistentString LevelId{ HomeLevels[Index] };
 		editor::SetRow(AddRows[Index], LevelId.ToString(), "+", false, [this, Id, LevelId]()
 			{
 			CampaignLevel = 0;
@@ -182,7 +182,7 @@ void EditorLibraryPanel::FillCampaignTools(LayoutWidget* const InPanel)
 	InPanel->BindClick("campaign_delete", [this, CampaignId]()
 		{ ChangeCampaign([this, CampaignId](model::CustomLibrary& InLibrary)
 			  {
-			const TArray<FPersistentString> Orphans = InLibrary.FindCampaign(CampaignId.View())->LevelIds;
+			const TArray<FPersistentString> Orphans{ InLibrary.FindCampaign(CampaignId.View())->LevelIds };
 			for (const FPersistentString& LevelId : Orphans)
 			{
 				InLibrary.AssignLevel(LevelId.View(), model::CustomLibrary::DefaultCampaignId);
@@ -206,7 +206,7 @@ bool EditorLibraryPanel::IsGroupEditable() const
 model::LibrarySource EditorLibraryPanel::GetLibrarySource() const
 {
 	return Group == GroupMain ? model::LibrarySource::Campaign : Group == GroupTest ? model::LibrarySource::Test
-																								  : model::LibrarySource::Custom;
+																					: model::LibrarySource::Custom;
 }
 
 std::string EditorLibraryPanel::GetSaveCampaign() const

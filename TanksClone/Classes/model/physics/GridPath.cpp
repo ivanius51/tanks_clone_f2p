@@ -57,15 +57,15 @@ TArray<GridCell> GridPath::Find(const GridCell& InFrom, const GridCell& InTo, co
 	{
 		return {};
 	}
-	constexpr int Unvisited = std::numeric_limits<int>::max();
+	constexpr int Unvisited{ std::numeric_limits<int>::max() };
 	TArray<int> Cost(Cells.Size(), Unvisited);
 	TArray<int> CameFrom(Cells.Size(), -1);
 	using Entry = std::pair<int, int>;
 	std::priority_queue<Entry, std::vector<Entry>, std::greater<Entry>> Open;
 	Cost[Index(InFrom)] = 0;
 	Open.push({ 0, Index(InFrom) });
-	constexpr std::array<GridCell, 4> Steps = { GridCell{ 1, 0 }, GridCell{ -1, 0 }, GridCell{ 0, 1 }, GridCell{ 0, -1 } };
-	const int Goal = Index(InTo);
+	constexpr std::array<GridCell, 4> Steps{ GridCell{ 1, 0 }, GridCell{ -1, 0 }, GridCell{ 0, 1 }, GridCell{ 0, -1 } };
+	const int Goal{ Index(InTo) };
 	while (!Open.empty())
 	{
 		const auto [CurrentCost, Current] = Open.top();
@@ -82,12 +82,12 @@ TArray<GridCell> GridPath::Find(const GridCell& InFrom, const GridCell& InTo, co
 		for (const GridCell& Step : Steps)
 		{
 			const GridCell Next{ Here.X + Step.X, Here.Y + Step.Y };
-			const CellPass Pass = Get(Next);
+			const CellPass Pass{ Get(Next) };
 			if (Pass == CellPass::Blocked)
 			{
 				continue;
 			}
-			const int NextCost = CurrentCost + (Pass == CellPass::Breakable ? std::max(1, InBreakCost) : 1);
+			const int NextCost{ CurrentCost + (Pass == CellPass::Breakable ? std::max(1, InBreakCost) : 1) };
 			if (NextCost < Cost[Index(Next)])
 			{
 				Cost[Index(Next)] = NextCost;

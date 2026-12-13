@@ -31,16 +31,16 @@ private:
 
 	static float Ease(float InTime, float InDuration);
 
-	FocusMode Mode = FocusMode::Follow;
+	FocusMode Mode{ FocusMode::Follow };
 	Vec2f Focus;
 	Vec2f FocusFrom;
 	Vec2f FocusTo;
-	float FocusTime = 0.0f;
-	float FocusDuration = 0.0f;
-	float Zoom = 1.0f;
-	float ZoomFrom = 1.0f;
-	float ZoomTo = 1.0f;
-	float ZoomTime = 0.0f;
-	float ZoomDuration = 0.0f;
+	float FocusTime{ 0.0f };
+	float FocusDuration{ 0.0f };
+	float Zoom{ 1.0f };
+	float ZoomFrom{ 1.0f };
+	float ZoomTo{ 1.0f };
+	float ZoomTime{ 0.0f };
+	float ZoomDuration{ 0.0f };
 };
 } // namespace game::model

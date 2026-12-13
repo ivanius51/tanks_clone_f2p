@@ -15,6 +15,9 @@
 #include "model/base/Random.h"
 #include "core/ObjectCast.h"
 #include "ui/RenderOrder.h"
+#include "model/base/MathTypes.h"
+#include "model/physics/CellGrid.h"
+#include "model/render/ShadowShape.h"
 
 namespace game::view::cocos
 {
@@ -22,7 +25,7 @@ WallLook ReadWallLook(const model::JsonValue::Object& InData)
 {
 	WallLook Look;
 	Look.DebrisSeconds = DataConverter::GetFloat(InData, "debris_seconds", Look.DebrisSeconds);
-	Look.bSideFace = DataConverter::GetBool(InData, "side_face", false) && GetActiveArtStyle().WallView != model::WallViewMode::TopDown;
+	Look.bSideFace = DataConverter::GetBool(InData, "side_face", false) && GetActiveArtStyle().WallView != model::EWallViewMode::TopDown;
 	Look.EdgeBleedOpacity = DataConverter::GetFloat(InData, "edge_bleed_opacity", Look.EdgeBleedOpacity);
 	Look.DebrisDistance = DataConverter::GetFloat(InData, "debris_distance_tiles", 0.4f) * TileSize;
 	Look.DebrisLingerSeconds = DataConverter::GetFloat(InData, "debris_linger_seconds", 0.35f);
@@ -38,7 +41,7 @@ WallLook ReadWallLook(const model::JsonValue::Object& InData)
 	Look.RoofTexture = DataConverter::GetString(InData, "roof_texture", "");
 	Look.InteriorTexture = DataConverter::GetString(InData, "interior_texture", "");
 	Look.BuildingHeight = DataConverter::GetFloat(InData, "building_height", Look.BuildingHeight);
-	if (GetActiveArtStyle().WallView != model::WallViewMode::TopDown)
+	if (GetActiveArtStyle().WallView != model::EWallViewMode::TopDown)
 	{
 		Look.FrontTexture = DataConverter::GetString(InData, "front_texture", "");
 	}
@@ -47,24 +50,24 @@ WallLook ReadWallLook(const model::JsonValue::Object& InData)
 
 namespace
 {
-	constexpr int CellSpriteTag = 7001;
-	constexpr int BleedTag = 7002;
+	constexpr int CellSpriteTag{ 7001 };
+	constexpr int BleedTag{ 7002 };
 	// The share of a building's width and height that counts as its corner, and how much of the roof there stays as rubble.
-	constexpr float RubbleCornerShare = 0.22f;
-	constexpr float RubbleKeepChance = 0.6f;
-	constexpr int SideTag = 7003;
-	constexpr int InteriorTag = 7004;
-	constexpr int RoofTag = 7005;
-	constexpr int FrontTag = 7006;
-	constexpr int RoofCells = 16;
+	constexpr float RubbleCornerShare{ 0.22f };
+	constexpr float RubbleKeepChance{ 0.6f };
+	constexpr int SideTag{ 7003 };
+	constexpr int InteriorTag{ 7004 };
+	constexpr int RoofTag{ 7005 };
+	constexpr int FrontTag{ 7006 };
+	constexpr int RoofCells{ 16 };
 	// The front face takes this share of the building height (same as a wall's side face).
-	constexpr float FrontShare = 0.25f;
+	constexpr float FrontShare{ 0.25f };
 	// The roof is intact down to this share of health, then tears open until about this share of it is gone.
-	constexpr float RoofIntactShare = 0.9f;
-	constexpr float RoofMaxHoles = 0.75f;
-	constexpr int SideZ = 1;
+	constexpr float RoofIntactShare{ 0.9f };
+	constexpr float RoofMaxHoles{ 0.75f };
+	constexpr int SideZ{ 1 };
 	// The same height whatever size the break cells are.
-	constexpr float SideShare = 0.25f;
+	constexpr float SideShare{ 0.25f };
 	const cocos2d::Color3B DamagedCellColor(170, 160, 150);
 	const cocos2d::Color3B SideColor(130, 122, 118);
 }
@@ -77,16 +80,16 @@ void WallView::Bind(cocos2d::Node* const InNode)
 void WallView::Draw(const model::CellGrid& InMask, const bool bInMerged, const TArray<model::CellCoord>& InBroken, const model::Vec2f& InHeading, const std::uint32_t InOpenBelow)
 {
 	Heading = cocos2d::Vec2(InHeading.X, InHeading.Y);
-	auto CurrentSprite = CheckedCast<cocos2d::Sprite>(Bound);
+	auto CurrentSprite{ CheckedCast<cocos2d::Sprite>(Bound) };
 	if (!CurrentSprite || !CurrentSprite->getTexture())
 	{
 		return;
 	}
 
-	const cocos2d::Rect CurrentFrame = CurrentSprite->getTextureRect();
-	const int CurrentSize = InMask.GetCellsPerSide();
-	const float CellWidth = CurrentFrame.size.width / CurrentSize;
-	const float CellHeight = CurrentFrame.size.height / CurrentSize;
+	const cocos2d::Rect CurrentFrame{ CurrentSprite->getTextureRect() };
+	const int CurrentSize{ InMask.GetCellsPerSide() };
+	const float CellWidth{ CurrentFrame.size.width / CurrentSize };
+	const float CellHeight{ CurrentFrame.size.height / CurrentSize };
 
 	CurrentSprite->setCascadeOpacityEnabled(false);
 	CurrentSprite->setOpacity(0);
@@ -97,7 +100,7 @@ void WallView::Draw(const model::CellGrid& InMask, const bool bInMerged, const T
 			Old->removeFromParent();
 		}
 	}
-	bool bIntact = !bInMerged && InBroken.IsEmpty();
+	bool bIntact{ !bInMerged && InBroken.IsEmpty() };
 	for (int Row = 0; Row < CurrentSize && bIntact; ++Row)
 	{
 		for (int Column = 0; Column < CurrentSize && bIntact; ++Column)
@@ -111,7 +114,7 @@ void WallView::Draw(const model::CellGrid& InMask, const bool bInMerged, const T
 		CurrentSprite->setOpacity(255);
 		if (Look.EdgeBleedOpacity > 0.0f)
 		{
-			auto Bleed = cocos2d::Sprite::createWithTexture(CurrentSprite->getTexture(), CurrentFrame);
+			auto Bleed{ cocos2d::Sprite::createWithTexture(CurrentSprite->getTexture(), CurrentFrame) };
 			Bleed->setPosition(CurrentFrame.size.width * 0.5f, CurrentFrame.size.height * 0.5f);
 			Bleed->setScale((CurrentFrame.size.width + 2.0f) / CurrentFrame.size.width, (CurrentFrame.size.height + 2.0f) / CurrentFrame.size.height);
 			Bleed->setOpacity(static_cast<uint8_t>(Look.EdgeBleedOpacity * 255.0f));
@@ -124,7 +127,7 @@ void WallView::Draw(const model::CellGrid& InMask, const bool bInMerged, const T
 	{
 		for (int Column = 0; Column < CurrentSize; ++Column)
 		{
-			const int CurrentHealth = InMask.GetCellHealth(Column, Row);
+			const int CurrentHealth{ InMask.GetCellHealth(Column, Row) };
 			const bool bJustBroke = std::any_of(InBroken.begin(), InBroken.end(), [Column, Row](const model::CellCoord& InCell)
 				{ return InCell.Column == Column && InCell.Row == Row; });
 			if (CurrentHealth <= 0 && !bJustBroke)
@@ -136,14 +139,14 @@ void WallView::Draw(const model::CellGrid& InMask, const bool bInMerged, const T
 				continue;
 			}
 			const cocos2d::Rect Part(CurrentFrame.origin.x + Column * CellWidth, CurrentFrame.origin.y + (CurrentSize - 1 - Row) * CellHeight, CellWidth, CellHeight);
-			auto CellSprite = cocos2d::Sprite::createWithTexture(CurrentSprite->getTexture(), Part);
+			auto CellSprite{ cocos2d::Sprite::createWithTexture(CurrentSprite->getTexture(), Part) };
 			CellSprite->setPosition((Column + 0.5f) * CellWidth, (Row + 0.5f) * CellHeight);
 			// A pixel of overlap hides the seams the camera's fractional positions open between cell sprites.
 			CellSprite->setScale((CellWidth + 1.0f) / CellWidth, (CellHeight + 1.0f) / CellHeight);
 			if (Look.EdgeBleedOpacity > 0.0f && !bJustBroke)
 			{
 				// A see-through copy one texel larger each way pokes past the block, so neighbouring blocks overlap softly.
-				auto Bleed = cocos2d::Sprite::createWithTexture(CurrentSprite->getTexture(), Part);
+				auto Bleed{ cocos2d::Sprite::createWithTexture(CurrentSprite->getTexture(), Part) };
 				Bleed->setPosition(CellSprite->getPosition());
 				Bleed->setScale((CellWidth + 2.0f) / CellWidth, (CellHeight + 2.0f) / CellHeight);
 				Bleed->setOpacity(static_cast<uint8_t>(Look.EdgeBleedOpacity * 255.0f));
@@ -187,20 +190,20 @@ void WallView::DrawBuilding(const float InHealthShare, const int InSeed)
 			Old->removeFromParent();
 		}
 	}
-	const cocos2d::Size Size = Block->getTextureRect().size;
+	const cocos2d::Size Size{ Block->getTextureRect().size };
 	// In the tilted looks the building is drawn as the camera sees it: the front face at the bottom of its tile, the roof
 	// squashed into what is left above it. Straight down, the roof fills the whole tile.
-	float FaceShare = FrontShare;
-	float RoofShare = 1.0f;
+	float FaceShare{ FrontShare };
+	float RoofShare{ 1.0f };
 	if (!Look.FrontTexture.empty())
 	{
-		const float WidthTiles = std::max(0.5f, Size.width * Block->getScaleX() / TileSize);
-		const float Face = GameContext::Get<DepthLook>().GetSettings().GetCamera().GetSideHeight(Look.BuildingHeight);
+		const float WidthTiles{ std::max(0.5f, Size.width * Block->getScaleX() / TileSize) };
+		const float Face{ GameContext::Get<DepthLook>().GetSettings().GetCamera().GetSideHeight(Look.BuildingHeight) };
 		FaceShare = std::clamp(Face / WidthTiles, 0.05f, 0.45f);
 		RoofShare = 1.0f - FaceShare;
 	}
-	const float RoofBase = Look.FrontTexture.empty() ? 0.0f : FaceShare * Size.height;
-	const float RoofHeight = Size.height * RoofShare;
+	const float RoofBase{ Look.FrontTexture.empty() ? 0.0f : FaceShare * Size.height };
+	const float RoofHeight{ Size.height * RoofShare };
 	if (!Look.InteriorTexture.empty())
 	{
 		if (auto* const Inside = cocos2d::Sprite::create(Look.InteriorTexture))
@@ -214,7 +217,7 @@ void WallView::DrawBuilding(const float InHealthShare, const int InSeed)
 	{
 		if (auto* const Front = cocos2d::Sprite::create(Look.FrontTexture))
 		{
-			const float Height = Size.height * FaceShare;
+			const float Height{ Size.height * FaceShare };
 			Front->setAnchorPoint(cocos2d::Vec2(0.5f, 0.0f));
 			Front->setPosition(Size.width * 0.5f, 0.0f);
 			Front->setScale(Size.width / Front->getContentSize().width, Height / Front->getContentSize().height);
@@ -226,17 +229,17 @@ void WallView::DrawBuilding(const float InHealthShare, const int InSeed)
 	{
 		return;
 	}
-	const cocos2d::Rect Frame = Whole->getTextureRect();
-	const float CellW = Frame.size.width / RoofCells;
-	const float CellH = Frame.size.height / RoofCells;
-	const float HoleShare = std::clamp((RoofIntactShare - InHealthShare) / RoofIntactShare, 0.0f, 1.0f) * RoofMaxHoles;
+	const cocos2d::Rect Frame{ Whole->getTextureRect() };
+	const float CellW{ Frame.size.width / RoofCells };
+	const float CellH{ Frame.size.height / RoofCells };
+	const float HoleShare{ std::clamp((RoofIntactShare - InHealthShare) / RoofIntactShare, 0.0f, 1.0f) * RoofMaxHoles };
 	for (int Row = 0; Row < RoofCells; ++Row)
 	{
 		for (int Column = 0; Column < RoofCells; ++Column)
 		{
 			// Holes grow in blobs: a cell is more likely gone when its neighbours are, so the roof tears instead of speckling.
-			const unsigned Hash = static_cast<unsigned>((Column / 2) * 73856093 ^ (Row / 2) * 19349663 ^ InSeed * 83492791);
-			const float Roll = static_cast<float>((Hash >> 8) % 1000) / 1000.0f;
+			const unsigned Hash{ static_cast<unsigned>((Column / 2) * 73856093 ^ (Row / 2) * 19349663 ^ InSeed * 83492791) };
+			const float Roll{ static_cast<float>((Hash >> 8) % 1000) / 1000.0f };
 			if (Roll < HoleShare)
 			{
 				continue;
@@ -257,26 +260,26 @@ void WallView::DrawSides(const model::CellGrid& InMask, const std::uint32_t InOp
 		return;
 	}
 	auto* const Block = static_cast<cocos2d::Sprite*>(Bound);
-	const cocos2d::Rect Frame = Block->getTextureRect();
-	const cocos2d::Size Size = Frame.size;
-	const int Side = InMask.GetCellsPerSide();
+	const cocos2d::Rect Frame{ Block->getTextureRect() };
+	const cocos2d::Size Size{ Frame.size };
+	const int Side{ InMask.GetCellsPerSide() };
 	const cocos2d::Size Cell(Size.width / Side, Size.height / Side);
 	for (int Column = 0; Column < Side; ++Column)
 	{
 		for (int Row = 0; Row < Side; ++Row)
 		{
-			const bool bOpen = Row == 0 ? (InOpenBelow & (1u << Column)) != 0 : InMask.GetCellHealth(Column, Row - 1) <= 0;
+			const bool bOpen{ Row == 0 ? (InOpenBelow & (1u << Column)) != 0 : InMask.GetCellHealth(Column, Row - 1) <= 0 };
 			if (!bOpen || InMask.GetCellHealth(Column, Row) <= 0)
 			{
 				continue;
 			}
 			// never taller than what still stands above this edge
-			int Standing = 1;
+			int Standing{ 1 };
 			while (Row + Standing < Side && InMask.GetCellHealth(Column, Row + Standing) > 0)
 			{
 				++Standing;
 			}
-			const float Height = std::min(Size.height * SideShare, Standing * Cell.height);
+			const float Height{ std::min(Size.height * SideShare, Standing * Cell.height) };
 			// The same pixels it covers (a texture rect runs downwards from the top), so the columns line up exactly.
 			const cocos2d::Rect Part(Frame.origin.x + Column * Cell.width, Frame.origin.y + Size.height - Row * Cell.height - Height, Cell.width, Height);
 			cocos2d::Sprite* const Piece = cocos2d::Sprite::createWithTexture(Block->getTexture(), Part);
@@ -298,20 +301,20 @@ void WallView::ThrowDebris(cocos2d::Sprite& InCell)
 		return;
 	}
 	// Moved to the layer so the piece outlives the wall node.
-	const cocos2d::Vec2 Position = Layer->convertToNodeSpace(Owner->convertToWorldSpace(InCell.getPosition()));
-	const cocos2d::Vec2 Center = Owner->getPosition();
+	const cocos2d::Vec2 Position{ Layer->convertToNodeSpace(Owner->convertToWorldSpace(InCell.getPosition())) };
+	const cocos2d::Vec2 Center{ Owner->getPosition() };
 	InCell.retain();
 	InCell.removeFromParent();
 	InCell.setPosition(Position);
 	Layer->addChild(&InCell, view::cocos::GetZOrder(model::RenderLayer::Debris));
 	InCell.release();
 
-	cocos2d::Vec2 Around = Position - Center;
+	cocos2d::Vec2 Around{ Position - Center };
 	Around = Around.isZero() ? cocos2d::Vec2(0.0f, 1.0f) : Around.getNormalized();
-	cocos2d::Vec2 Outward = Heading.isZero() ? Around : Heading * Look.DebrisForwardShare + Around * (1.0f - Look.DebrisForwardShare);
+	cocos2d::Vec2 Outward{ Heading.isZero() ? Around : Heading * Look.DebrisForwardShare + Around * (1.0f - Look.DebrisForwardShare) };
 	Outward = Outward.isZero() ? Around : Outward.getNormalized();
 	Outward.rotate(cocos2d::Vec2::ZERO, model::VisualRandom().Float(-0.6f, 0.6f));
-	const float Distance = Look.DebrisDistance * model::VisualRandom().Float(0.6f, 1.0f);
+	const float Distance{ Look.DebrisDistance * model::VisualRandom().Float(0.6f, 1.0f) };
 	if (model::VisualRandom().Float(0.0f, 1.0f) < Look.BigPieceChance)
 	{
 		ThrowBigPiece(InCell, Position, Outward);
@@ -337,8 +340,8 @@ void WallView::ThrowBigPiece(cocos2d::Sprite& InCell, const cocos2d::Vec2& InPos
 		float Rows;
 	};
 	static constexpr PieceShape Shapes[] = { { 2.0f, 1.0f }, { 1.0f, 1.0f }, { 1.0f, 2.0f }, { 2.0f, 2.0f } };
-	const PieceShape Shape = Shapes[model::VisualRandom().Int(0, static_cast<int>(std::size(Shapes)) - 1)];
-	const cocos2d::Rect Cell = InCell.getTextureRect();
+	const PieceShape Shape{ Shapes[model::VisualRandom().Int(0, static_cast<int>(std::size(Shapes)) - 1)] };
+	const cocos2d::Rect Cell{ InCell.getTextureRect() };
 	const cocos2d::Rect Part(Cell.origin.x, Cell.origin.y, Cell.size.width * Shape.Columns, Cell.size.height * Shape.Rows);
 	cocos2d::Sprite* const Piece = cocos2d::Sprite::createWithTexture(InCell.getTexture(), Part);
 	cocos2d::Node* const Layer = InCell.getParent();
@@ -350,8 +353,8 @@ void WallView::ThrowBigPiece(cocos2d::Sprite& InCell, const cocos2d::Vec2& InPos
 	Piece->setScale(InCell.getScaleX());
 	Piece->setColor(DamagedCellColor);
 	Layer->addChild(Piece, view::cocos::GetZOrder(model::RenderLayer::Debris));
-	const float Distance = Look.DebrisDistance * model::VisualRandom().Float(0.8f, 1.6f);
-	const float Turn = model::VisualRandom().Float(-120.0f, 120.0f);
+	const float Distance{ Look.DebrisDistance * model::VisualRandom().Float(0.8f, 1.6f) };
+	const float Turn{ model::VisualRandom().Float(-120.0f, 120.0f) };
 	Piece->runAction(cocos2d::Sequence::create(
 		cocos2d::Spawn::create(cocos2d::EaseOut::create(cocos2d::MoveBy::create(Look.DebrisSeconds, InHeading * Distance), 2.0f),
 			cocos2d::RotateBy::create(Look.DebrisSeconds, Turn), nullptr),
@@ -421,11 +424,11 @@ void WallView::ThrowAllDebris()
 			break;
 		}
 		Cell->setTag(cocos2d::Node::INVALID_TAG);
-		const cocos2d::Size Size = static_cast<cocos2d::Sprite*>(Bound)->getTextureRect().size;
-		const cocos2d::Vec2 At = Cell->getPosition();
-		const float NearX = std::min(At.x, Size.width - At.x) / std::max(1.0f, Size.width);
-		const float NearY = std::min(At.y, Size.height - At.y) / std::max(1.0f, Size.height);
-		const bool bCorner = Look.RoofTexture.empty() ? false : (NearX < RubbleCornerShare && NearY < RubbleCornerShare);
+		const cocos2d::Size Size{ static_cast<cocos2d::Sprite*>(Bound)->getTextureRect().size };
+		const cocos2d::Vec2 At{ Cell->getPosition() };
+		const float NearX{ std::min(At.x, Size.width - At.x) / std::max(1.0f, Size.width) };
+		const float NearY{ std::min(At.y, Size.height - At.y) / std::max(1.0f, Size.height) };
+		const bool bCorner{ Look.RoofTexture.empty() ? false : (NearX < RubbleCornerShare && NearY < RubbleCornerShare) };
 		if (bCorner && model::VisualRandom().Float(0.0f, 1.0f) < RubbleKeepChance)
 		{
 			LeaveRubble(*Cell);
@@ -444,7 +447,7 @@ void WallView::LeaveRubble(cocos2d::Sprite& InCell)
 		InCell.removeFromParent();
 		return;
 	}
-	const cocos2d::Vec2 Position = Layer->convertToNodeSpace(Owner->convertToWorldSpace(InCell.getPosition()));
+	const cocos2d::Vec2 Position{ Layer->convertToNodeSpace(Owner->convertToWorldSpace(InCell.getPosition())) };
 	InCell.retain();
 	InCell.removeFromParent();
 	InCell.setPosition(Position);
@@ -453,7 +456,7 @@ void WallView::LeaveRubble(cocos2d::Sprite& InCell)
 	InCell.setColor(cocos2d::Color3B(110, 100, 92));
 	InCell.setRotation(model::VisualRandom().Float(-25.0f, 25.0f));
 	InCell.setScale(InCell.getScale() * model::VisualRandom().Float(0.7f, 1.0f));
-	GroundShadow::Attach(InCell, model::DepthCaster::Wreck);
+	GroundShadow::Attach(InCell, model::EDepthCaster::Wreck);
 }
 
 } // namespace game::view::cocos

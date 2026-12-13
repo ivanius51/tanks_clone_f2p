@@ -58,11 +58,20 @@ public:
 	 */
 	std::string DescribeMap(char InDelimiter = ',', int InCellWidth = 0) const;
 
-	/** The same fingerprint the scene makes of a frame: every tank, bullet, wall and pickup (place and health) and the random state. */
-	static std::uint64_t ComputeStateHash();
+	/**
+	 * The same fingerprint the scene makes of a frame: every tank, bullet, wall and pickup (place and health) and the random state.
+	 * With InSession it covers each seat's score and kills too; not coins, which only real levels pay.
+	 */
+	static std::uint64_t ComputeStateHash(const model::GameSession* InSession = nullptr);
 
 	/** Makes the bot write its decisions to its log file, as a test run of the scene does. */
-	void SetBotDebug(bool bInOn) { if (Bot) { Bot->SetDebug(bInOn); } }
+	void SetBotDebug(bool bInOn)
+	{
+		if (Bot)
+		{
+			Bot->SetDebug(bInOn);
+		}
+	}
 	const PlayerBot* GetBot() const { return Bot.Get(); }
 
 	bool IsFinished() const { return Outcome.IsFinished(); }
@@ -91,14 +100,14 @@ private:
 	TUniquePtr<LevelBuilder> Builder;
 	TUniquePtr<PlayerBot> Bot;
 	TUniquePtr<ReplaySession> Replay;
-	bool bRecordWanted = false;
-	std::uint64_t RecordSeed = 0;
+	bool bRecordWanted{ false };
+	std::uint64_t RecordSeed{ 0 };
 	std::filesystem::path RecordFolder;
-	int LevelIndex = -1;
+	int LevelIndex{ -1 };
 	ports::FViewLayer World;
-	Vehicle* Player = nullptr;
-	float Elapsed = 0.0f;
+	Vehicle* Player{ nullptr };
+	float Elapsed{ 0.0f };
 	std::vector<std::uint32_t> DueEventCounts;
-	std::size_t FrameIndex = 0;
+	std::size_t FrameIndex{ 0 };
 };
 } // namespace game

@@ -28,18 +28,18 @@ private:
 	void ApplyLightEdit();
 	void SaveLightClasses(LayoutWidget* InButton);
 
-	cocos2d::Node* Host = nullptr;
-	LevelScenery* Scenery = nullptr;
-	LayoutWidget* LightDebugPanel = nullptr;
-	LayoutWidget* LightClassPanel = nullptr;
-	LayoutWidget* LightSpawnPanel = nullptr;
+	cocos2d::Node* Host{ nullptr };
+	LevelScenery* Scenery{ nullptr };
+	LayoutWidget* LightDebugPanel{ nullptr };
+	LayoutWidget* LightClassPanel{ nullptr };
+	LayoutWidget* LightSpawnPanel{ nullptr };
 	TArray<LayoutWidget*> LightRowItems;
 	TArray<LayoutWidget*> LightScaleItems;
 	TArray<LayoutWidget*> LightClassItems;
 	TArray<LayoutWidget*> LightFeatureItems;
-	bool bLightEditor = false;
-	int LightSpawnIndex = 0;
+	bool bLightEditor{ false };
+	int LightSpawnIndex{ 0 };
 	model::LightEditorSpawns LightSpawns;
-	model::LitClass LightEditClass = model::LitClass::Tank;
+	model::LitClass LightEditClass{ model::LitClass::Tank };
 };
 } // namespace game::view::cocos

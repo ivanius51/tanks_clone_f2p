@@ -1,0 +1,12 @@
+{
+	"root": "overlay",
+	"container": "buttons",
+	"texts": {
+		"title": { "key": "COOP_WAIT_TITLE" },
+		"message": { "key": "COOP_WAIT_TEXT" }
+	},
+	"button_style": "overlay",
+	"items": [
+		{ "id": "no", "text": "MENU_BACK", "action": "no", "default": true, "cancel": true }
+	]
+}

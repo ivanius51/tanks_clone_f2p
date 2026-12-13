@@ -17,11 +17,11 @@ namespace game
 
 namespace
 {
-	constexpr float FlashDuration = 0.5f;
-	constexpr float DownDegrees = 180.0f;
+	constexpr float FlashDuration{ 0.5f };
+	constexpr float DownDegrees{ 180.0f };
 	// The check area is a bit smaller than the tile: walls that only touch the tile
 	// (even with a corner) must not block the spawn point.
-	constexpr float FreeAreaMargin = 6.0f;
+	constexpr float FreeAreaMargin{ 6.0f };
 
 	template <typename T>
 	void Shuffle(TArray<T>& InItems)
@@ -84,7 +84,7 @@ void EnemySpawner::SendReplacement()
 	{
 		return;
 	}
-	const auto PointIt = Points.begin() + model::GameRandom().Int(0, static_cast<int>(Points.Size()) - 1);
+	const auto PointIt{ Points.begin() + model::GameRandom().Int(0, static_cast<int>(Points.Size()) - 1) };
 	Queue.PushBack(PointIt->Key);
 	if (CurrentState != State::Spawning)
 	{
@@ -106,7 +106,7 @@ void EnemySpawner::Update(const float InDelta)
 		return;
 	}
 
-	const Wave& CurrentWave = Level.Waves[WaveIndex];
+	const Wave& CurrentWave{ Level.Waves[WaveIndex] };
 	Timer += InDelta;
 
 	switch (CurrentState)
@@ -145,7 +145,7 @@ void EnemySpawner::Update(const float InDelta)
 
 void EnemySpawner::StartWave()
 {
-	const Wave& CurrentWave = Level.Waves[WaveIndex];
+	const Wave& CurrentWave{ Level.Waves[WaveIndex] };
 
 	Queue.Clear();
 	for (const auto& CurrentEntry : CurrentWave.Entries)
@@ -165,9 +165,9 @@ void EnemySpawner::StartWave()
 
 void EnemySpawner::TrySpawnNext()
 {
-	const char CurrentSpawner = Queue.Back();
+	const char CurrentSpawner{ Queue.Back() };
 
-	const auto& Pool = GetPool(CurrentSpawner);
+	const auto& Pool{ GetPool(CurrentSpawner) };
 	const TArray<model::Vec2f>* const SpawnerPoints = Points.Find(CurrentSpawner);
 	if (Pool.IsEmpty() || !SpawnerPoints)
 	{
@@ -177,7 +177,7 @@ void EnemySpawner::TrySpawnNext()
 	}
 
 	// Try the spawner's points in random order and take the first one that is free.
-	TArray<model::Vec2f> CurrentPoints = *SpawnerPoints;
+	TArray<model::Vec2f> CurrentPoints{ *SpawnerPoints };
 	Shuffle(CurrentPoints);
 	for (const auto& Point : CurrentPoints)
 	{
@@ -186,7 +186,7 @@ void EnemySpawner::TrySpawnNext()
 			continue;
 		}
 
-		const std::string EnemyId = Pool[model::GameRandom().Int(0, static_cast<int>(Pool.Size()) - 1)];
+		const std::string EnemyId{ Pool[model::GameRandom().Int(0, static_cast<int>(Pool.Size()) - 1)] };
 		Queue.PopBack();
 		Timer = 0.0f;
 		++Pending;
@@ -229,7 +229,7 @@ const TArray<std::string>& EnemySpawner::GetPool(const char InSpawner)
 
 int EnemySpawner::CountAliveEnemies() const
 {
-	int CurrentCount = 0;
+	int CurrentCount{ 0 };
 	GameContext::Get<ObjectsFactory>().ForEachObject<Vehicle>([&CurrentCount](Vehicle& InObject)
 		{
 		if (InObject.GetTeam() == ETeam::Enemy && !InObject.IsDestroying())
@@ -241,7 +241,7 @@ int EnemySpawner::CountAliveEnemies() const
 
 bool EnemySpawner::IsPointFree(const model::Vec2f& InPoint)
 {
-	const float Side = TileSize - 2 * FreeAreaMargin;
+	const float Side{ TileSize - 2 * FreeAreaMargin };
 	const model::RectF Area(InPoint.X - Side / 2, InPoint.Y - Side / 2, Side, Side);
 	return !GameContext::Get<ObjectsFactory>().FindObjectIf<PhysicsObject>([&Area](PhysicsObject& InObject)
 		{ return !InObject.IsPassable() && InObject.IsInWorld()
@@ -250,7 +250,7 @@ bool EnemySpawner::IsPointFree(const model::Vec2f& InPoint)
 
 void EnemySpawner::SpawnAt(const model::Vec2f& InPoint, std::string_view InEnemyId)
 {
-	const EnemyDef* Enemy = GameContext::Get<EnemyCatalog>().Find(InEnemyId);
+	const EnemyDef* Enemy{ GameContext::Get<EnemyCatalog>().Find(InEnemyId) };
 	if (!Enemy)
 	{
 		return;
@@ -259,7 +259,7 @@ void EnemySpawner::SpawnAt(const model::Vec2f& InPoint, std::string_view InEnemy
 	model::JsonValue::Object Overrides;
 	Overrides.InsertOrAssign("position", model::JsonValue(model::Vec2f{ InPoint.X, InPoint.Y }));
 
-	auto CurrentTank = GameContext::Get<ObjectsFactory>().CreateFromConfig<Vehicle>(Enemy->ConfigId.View(), World, Overrides);
+	auto CurrentTank{ GameContext::Get<ObjectsFactory>().CreateFromConfig<Vehicle>(Enemy->ConfigId.View(), World, Overrides) };
 	if (!CurrentTank)
 	{
 		return;

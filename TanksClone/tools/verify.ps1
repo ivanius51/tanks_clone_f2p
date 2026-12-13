@@ -13,6 +13,8 @@ $ProjectDir = Split-Path -Parent $PSScriptRoot
 & "$PSScriptRoot\clean_runs.ps1"
 python "$PSScriptRoot\check_engine_free.py"
 if ($LASTEXITCODE -ne 0) { throw "an engine independent layer names the engine" }
+python "$PSScriptRoot\check_brace_init.py"
+if ($LASTEXITCODE -ne 0) { throw "a declaration is initialized with = instead of braces" }
 python "$PSScriptRoot\gen_frame_sizes.py" --check
 if ($LASTEXITCODE -ne 0) { throw "frame_sizes.json is out of date" }
 Push-Location $ProjectDir
@@ -44,37 +46,7 @@ try
     # 3. Format changed C++ files in Classes/
     if (-not $SkipFormat)
     {
-        $clangFormat = "C:\Program Files\LLVM\bin\clang-format.exe"
-        $changed = & git -C .. status --porcelain -- "TanksClone/Classes" 2>$null | ForEach-Object {
-            $line = "$_".Trim()
-            if ($line.Length -gt 3)
-            {
-                $rel = $line.Substring(2).Trim().Trim('"')
-                if ($rel -match '^TanksClone/Classes/.*\.(h|hpp|inl|c|cc|cpp)$')
-                {
-                    $rel.Substring("TanksClone/".Length)
-                }
-            }
-        } | Where-Object {
-            Test-Path $_
-        }
-
-        if ($changed)
-        {
-            if (Test-Path $clangFormat)
-            {
-                & $clangFormat -style=file -i $changed
-            }
-            if (Test-Path "tools\strip_paren_spaces.py")
-            {
-                & python "tools\strip_paren_spaces.py" $changed | Out-Null
-            }
-            Write-Host "[2/4] Formatted $($changed.Count) changed file(s)"
-        }
-        else
-        {
-            Write-Host "[2/4] Format: no changed C++ files"
-        }
+        Write-Host "[2/4] $(& "$PSScriptRoot\format.ps1")"
     }
 
     # 4. Build CMake Clang Test via tools\build.ps1 (initializes VS x86 env + Ninja + copies to dist\Clang_Test\)

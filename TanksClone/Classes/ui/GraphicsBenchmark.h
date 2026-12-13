@@ -1,7 +1,11 @@
 #pragma once
 
 #include "model/render/GraphicsQuality.h"
-#include "model/tilemerge/TileMergeSettings.h"
+
+namespace game::model
+{
+class TileMergeSettings;
+}
 
 namespace game::view::cocos
 {

@@ -22,7 +22,7 @@ FPickupHandle Pickup::Create()
 
 bool Pickup::Build()
 {
-	const bool bResult = PhysicsObject::Build();
+	const bool bResult{ PhysicsObject::Build() };
 	SetType(EObjectType::Pickup);
 	SetPassable(true);
 	StartUpdating();
@@ -68,7 +68,7 @@ void Pickup::Configure(const model::JsonValue::Object& InData)
 	}
 }
 
-void Pickup::SetOnCoins(const TFunction<void(int)>& InOnCoins)
+void Pickup::SetOnCoins(const TFunction<void(int, int)>& InOnCoins)
 {
 	OnCoins = InOnCoins;
 }
@@ -92,7 +92,7 @@ void Pickup::Update(const float InDelta)
 			Destroy();
 			return;
 		}
-		const bool bBlinking = Lifetime - Age < BlinkTime;
+		const bool bBlinking{ Lifetime - Age < BlinkTime };
 		SetVisualVisible(!bBlinking || std::fmod(Age, BlinkPeriod * 2) < BlinkPeriod);
 	}
 
@@ -145,9 +145,10 @@ void Pickup::Collect(Vehicle& InCollector)
 		events::Report("ally.called");
 		break;
 	case EBonusType::Coins:
-		if (OnCoins)
+		// a tank nobody plays takes the coins off the field, and nobody gets them
+		if (OnCoins && !InCollector.IsLeftByPlayer())
 		{
-			OnCoins(Amount);
+			OnCoins(Amount, InCollector.GetDamageSource().Seat);
 		}
 		break;
 	default:

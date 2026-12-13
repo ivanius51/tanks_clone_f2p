@@ -38,7 +38,7 @@ private:
 	struct Playing
 	{
 		std::string Track;
-		int Id = -1;
+		int Id{ -1 };
 	};
 
 	void Sync(const model::MusicVoice& InVoice, float InMaster);
@@ -47,10 +47,10 @@ private:
 
 	TUniquePtr<model::MusicDirector> Director;
 	TArray<Playing> Tracks;
-	float Volume = 0.6f;
-	float PausedVolume = 0.35f;
-	float MenuVolume = 1.0f;
+	float Volume{ 0.6f };
+	float PausedVolume{ 0.35f };
+	float MenuVolume{ 1.0f };
 	TArray<std::string> MenuTracks;
-	bool bPaused = false;
+	bool bPaused{ false };
 };
 } // namespace game

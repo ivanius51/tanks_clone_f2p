@@ -4,6 +4,7 @@
 
 #include "model/base/WeightedTable.h"
 #include "templates/TContainers.h"
+#include "model/base/ConfigNode.h"
 
 namespace game::model
 {
@@ -18,7 +19,7 @@ void DropRoller::Load(const IConfigNode& InNode)
 		return;
 	}
 	Tables.ReadList(*List, [](const IConfigNode& Item, DropTable& Table)
-	{
+		{
 		if (!Item.TryRead("id", Table.Id))
 		{
 			return false;
@@ -28,7 +29,7 @@ void DropRoller::Load(const IConfigNode& InNode)
 		const IConfigNode* const Entries = Item.FindChild("entries");
 		for (std::size_t EntryIndex = 0; Entries && EntryIndex < Entries->GetItemCount(); ++EntryIndex)
 		{
-			const IConfigNode& EntryNode = *Entries->GetItem(EntryIndex);
+			const IConfigNode& EntryNode{ *Entries->GetItem(EntryIndex) };
 			DropEntry Entry;
 			Entry.Weight = EntryNode.GetValueOr("weight", Entry.Weight);
 			if (EntryNode.TryRead("pickup", Entry.Pickup) && Entry.Weight > 0)
@@ -36,8 +37,7 @@ void DropRoller::Load(const IConfigNode& InNode)
 				Table.Entries.PushBack(Entry);
 			}
 		}
-		return true;
-	});
+		return true; });
 }
 
 void DropRoller::SetTables(const TArray<DropTable>& InTables)
@@ -82,7 +82,7 @@ float DropRoller::GetCurrentChance(const std::string& InTableId, const float InC
 		return 0.0f;
 	}
 	auto* const Found = Misses.Find(InTableId);
-	const int MissCount = Found ? *Found : 0;
+	const int MissCount{ Found ? *Found : 0 };
 	return std::clamp((Table->Chance + Table->PityStep * MissCount) * InChanceScale, 0.0f, 1.0f);
 }
 

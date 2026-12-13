@@ -11,7 +11,7 @@
 namespace game::model
 {
 
-constexpr int MaxGradientStops = 5;
+constexpr int MaxGradientStops{ 5 };
 
 enum class GradientDirection
 {
@@ -21,8 +21,16 @@ enum class GradientDirection
 
 inline bool EnumFromName(const std::string_view InName, GradientDirection& OutDirection)
 {
-	if (InName == "vertical") { OutDirection = GradientDirection::Vertical; return true; }
-	if (InName == "horizontal") { OutDirection = GradientDirection::Horizontal; return true; }
+	if (InName == "vertical")
+	{
+		OutDirection = GradientDirection::Vertical;
+		return true;
+	}
+	if (InName == "horizontal")
+	{
+		OutDirection = GradientDirection::Horizontal;
+		return true;
+	}
 	return false;
 }
 
@@ -32,9 +40,9 @@ inline bool EnumFromName(const std::string_view InName, GradientDirection& OutDi
  */
 struct Gradient
 {
-	GradientDirection Direction = GradientDirection::Vertical;
+	GradientDirection Direction{ GradientDirection::Vertical };
 	std::array<Color, MaxGradientStops> Stops;
-	int Count = 0;
+	int Count{ 0 };
 
 	bool IsSet() const { return Count >= 2; }
 
@@ -59,11 +67,11 @@ struct Gradient
 		{
 			return Stops[0];
 		}
-		const float Scaled = std::clamp(InPosition, 0.0f, 1.0f) * static_cast<float>(Count - 1);
-		const int Low = std::min(static_cast<int>(Scaled), Count - 2);
-		const float Blend = Scaled - static_cast<float>(Low);
-		const Color& A = Stops[static_cast<std::size_t>(Low)];
-		const Color& B = Stops[static_cast<std::size_t>(Low + 1)];
+		const float Scaled{ std::clamp(InPosition, 0.0f, 1.0f) * static_cast<float>(Count - 1) };
+		const int Low{ std::min(static_cast<int>(Scaled), Count - 2) };
+		const float Blend{ Scaled - static_cast<float>(Low) };
+		const Color& A{ Stops[static_cast<std::size_t>(Low)] };
+		const Color& B{ Stops[static_cast<std::size_t>(Low + 1)] };
 		const auto Mix = [Blend](const std::uint8_t InA, const std::uint8_t InB)
 		{
 			return static_cast<std::uint8_t>(std::lround(static_cast<float>(InA) + (static_cast<float>(InB) - static_cast<float>(InA)) * Blend));
@@ -74,7 +82,7 @@ struct Gradient
 	// Every stop multiplied by InFactor (above 1 lightens, below 1 darkens); alpha is kept.
 	Gradient Scaled(const float InFactor) const
 	{
-		Gradient Result = *this;
+		Gradient Result{ *this };
 		for (Color& Stop : Result.Stops)
 		{
 			const auto Mul = [InFactor](const std::uint8_t InChannel)

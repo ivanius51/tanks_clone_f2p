@@ -7,7 +7,7 @@ EnemyDef EnemyCatalogLoader::ReadEnemy(const model::IConfigNode& InNode, const s
 {
 	EnemyDef Def;
 	Def.ConfigId = FPersistentString{ InConfigId };
-	const std::string IdText = IdFromConfigId(InConfigId);
+	const std::string IdText{ IdFromConfigId(InConfigId) };
 	Def.Id = FPersistentString{ IdText };
 	Def.NameKey = FPersistentString{ InNode.GetValueOr("name", IdText) };
 	Def.Atlas = FPersistentString{ InNode.GetValueOr("atlas", "") };
@@ -17,9 +17,9 @@ EnemyDef EnemyCatalogLoader::ReadEnemy(const model::IConfigNode& InNode, const s
 
 std::string EnemyCatalogLoader::IdFromConfigId(const std::string_view InConfigId)
 {
-	const std::size_t SlashPos = InConfigId.find_last_of('/');
-	const std::string_view FileName = SlashPos == std::string_view::npos ? InConfigId : InConfigId.substr(SlashPos + 1);
-	const std::size_t DotPos = FileName.find_last_of('.');
+	const std::size_t SlashPos{ InConfigId.find_last_of('/') };
+	const std::string_view FileName{ SlashPos == std::string_view::npos ? InConfigId : InConfigId.substr(SlashPos + 1) };
+	const std::size_t DotPos{ FileName.find_last_of('.') };
 	return std::string(DotPos == std::string_view::npos ? FileName : FileName.substr(0, DotPos));
 }
 

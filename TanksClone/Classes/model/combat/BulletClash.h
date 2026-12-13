@@ -5,8 +5,8 @@ namespace game::model
 /** Health left on two bullets after they meet: each loses the other's health, so the weaker one breaks. */
 struct ClashResult
 {
-	int LeftA = 0;
-	int LeftB = 0;
+	int LeftA{ 0 };
+	int LeftB{ 0 };
 };
 
 ClashResult Clash(int InHealthA, int InHealthB);
@@ -32,19 +32,19 @@ enum class ProjectileAction
 
 struct ProjectileHitInput
 {
-	ProjectileTarget Target = ProjectileTarget::Other;
-	int BouncesLeft = 0;
-	int Damage = 0;
-	bool bSameTeam = false;
-	float FriendlyShare = 0.0f;
+	ProjectileTarget Target{ ProjectileTarget::Other };
+	int BouncesLeft{ 0 };
+	int Damage{ 0 };
+	bool bSameTeam{ false };
+	float FriendlyShare{ 0.0f };
 };
 
 struct ProjectileHitOutcome
 {
-	ProjectileAction Action = ProjectileAction::DamageTarget;
-	int Damage = 0;
-	int BouncesLeft = 0;
-	bool bShellSpent = true;
+	ProjectileAction Action{ ProjectileAction::DamageTarget };
+	int Damage{ 0 };
+	int BouncesLeft{ 0 };
+	bool bShellSpent{ true };
 };
 
 /** Decides the outcome of a shell hit: a wall bounces it while bounces remain, otherwise it is spent; own team takes the friendly share. */

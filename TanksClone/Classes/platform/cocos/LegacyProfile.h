@@ -1,6 +1,9 @@
 #pragma once
 
-#include "ports/IStorage.h"
+namespace game::ports
+{
+class IStorage;
+}
 
 namespace game::view::cocos
 {

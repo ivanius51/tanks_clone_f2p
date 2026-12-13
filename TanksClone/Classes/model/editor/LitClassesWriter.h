@@ -15,10 +15,10 @@ class LitClassesWriter
 public:
 	static std::string Format(const std::array<LightFeatures, LitClassCount>& InClasses)
 	{
-		std::string Text = "\"lit_classes\": {\n";
+		std::string Text{ "\"lit_classes\": {\n" };
 		for (int ClassIndex = 0; ClassIndex < LitClassCount; ++ClassIndex)
 		{
-			const LightFeatures& Features = InClasses[static_cast<std::size_t>(ClassIndex)];
+			const LightFeatures& Features{ InClasses[static_cast<std::size_t>(ClassIndex)] };
 			Text += "\t\t\"" + std::string(GetLitClassCaption(static_cast<LitClass>(ClassIndex))) + "\": { ";
 			Text += "\"highlight\": " + Bool(Features.bHighlight) + ", \"dark_edge\": " + Bool(Features.bDarkEdge) + ", \"bump\": " + Bool(Features.bBump);
 			Text += ", \"normal_map\": " + Bool(Features.bNormalMap) + ", \"flashes\": " + Bool(Features.bFlashes) + ", \"tile_normals\": " + Bool(Features.bTileNormals);
@@ -34,20 +34,21 @@ public:
 	/** Replaces the block that starts at the "lit_classes" key; false when the file has no such block. */
 	static bool Replace(std::string& InOutFile, const std::string& InBlock)
 	{
-		const std::size_t Start = InOutFile.find("\"lit_classes\"");
+		const std::size_t Start{ InOutFile.find("\"lit_classes\"") };
 		if (Start == std::string::npos)
 		{
 			return false;
 		}
-		const std::size_t Open = InOutFile.find('{', Start);
+		const std::size_t Open{ InOutFile.find('{', Start) };
 		if (Open == std::string::npos)
 		{
 			return false;
 		}
-		int Depth = 0;
+		int Depth{ 0 };
 		for (std::size_t Index = Open; Index < InOutFile.size(); ++Index)
 		{
-			Depth += InOutFile[Index] == '{' ? 1 : InOutFile[Index] == '}' ? -1 : 0;
+			Depth += InOutFile[Index] == '{' ? 1 : InOutFile[Index] == '}' ? -1
+																		   : 0;
 			if (Depth == 0)
 			{
 				InOutFile.replace(Start, Index + 1 - Start, InBlock);

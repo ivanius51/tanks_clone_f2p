@@ -69,8 +69,7 @@ public:
 
 	// Never takes a TOptional: a non-const one would match here better than the copy constructor and pass its bool value.
 	template <typename... TArgs>
-		requires(!(sizeof...(TArgs) == 1 && (std::is_same_v<std::remove_cvref_t<TArgs>, TOptional> && ...)))
-	explicit TOptional(TArgs&&... InArgs)
+	requires(!(sizeof...(TArgs) == 1 && (std::is_same_v<std::remove_cvref_t<TArgs>, TOptional> && ...))) explicit TOptional(TArgs&&... InArgs)
 		: Value(std::forward<TArgs>(InArgs)...)
 		, bHasValue(true)
 	{
@@ -134,7 +133,7 @@ public:
 
 private:
 	T Value{};
-	bool bHasValue = false;
+	bool bHasValue{ false };
 };
 
 // RAII scope exit guard
@@ -168,7 +167,7 @@ public:
 
 private:
 	TFunc Func;
-	bool bActive = true;
+	bool bActive{ true };
 };
 
 template <typename TFunc>
@@ -381,8 +380,82 @@ public:
 	friend constexpr bool operator!=(TEnumFlags InA, TEnumFlags InB) noexcept { return InA.Mask != InB.Mask; }
 
 private:
-	Underlying Mask = 0;
+	Underlying Mask{ 0 };
 };
+
+template <typename TEnum>
+struct TEnumRangeBounds
+{
+};
+
+template <typename TEnum>
+class TEnumRangeIterator
+{
+public:
+	using Underlying = std::underlying_type_t<TEnum>;
+
+	constexpr explicit TEnumRangeIterator(const Underlying InIndex) noexcept
+		: Index(InIndex)
+	{
+	}
+
+	constexpr TEnum operator*() const noexcept
+	{
+		return static_cast<TEnum>(Index);
+	}
+
+	constexpr TEnumRangeIterator& operator++() noexcept
+	{
+		++Index;
+		return *this;
+	}
+
+	friend constexpr bool operator!=(const TEnumRangeIterator& InA, const TEnumRangeIterator& InB) noexcept
+	{
+		return InA.Index != InB.Index;
+	}
+
+private:
+	Underlying Index{ 0 };
+};
+
+template <typename TEnum>
+class TEnumRange
+{
+	static_assert(std::is_enum_v<TEnum>, "TEnumRange requires an enum type");
+
+public:
+	using Bounds = TEnumRangeBounds<TEnum>;
+	using Underlying = std::underlying_type_t<TEnum>;
+	using Iterator = TEnumRangeIterator<TEnum>;
+
+	constexpr Iterator begin() const noexcept
+	{
+		return Iterator(static_cast<Underlying>(Bounds::First));
+	}
+
+	constexpr Iterator end() const noexcept
+	{
+		return Iterator(static_cast<Underlying>(Bounds::Last) + 1);
+	}
+};
+
+#define DECLARE_ENUM_RANGE_BOUNDS(EnumType, FirstValue, LastValue) \
+	namespace game                                                 \
+	{                                                              \
+		template <>                                                \
+		struct TEnumRangeBounds<EnumType>                          \
+		{                                                          \
+			static constexpr EnumType First = FirstValue;          \
+			static constexpr EnumType Last = LastValue;            \
+		};                                                         \
+	}
+
+#define DECLARE_ENUM_RANGE_BY_COUNT(EnumType) \
+	DECLARE_ENUM_RANGE_BOUNDS(                \
+		EnumType,                             \
+		static_cast<EnumType>(0),             \
+		static_cast<EnumType>(static_cast<std::underlying_type_t<EnumType>>(EnumType::Count) - 1))
 
 template <typename TFunc>
 class TScopeGuard
@@ -414,7 +487,7 @@ public:
 
 private:
 	TFunc Func;
-	bool bActive = true;
+	bool bActive{ true };
 };
 
 template <typename TFunc>
@@ -470,7 +543,7 @@ public:
 
 	ListenerId Subscribe(CallbackType InCallback, const bool bNotifyImmediately = false)
 	{
-		const ListenerId Id = NextId++;
+		const ListenerId Id{ NextId++ };
 		Listeners.push_back({ Id, std::move(InCallback) });
 		if (bNotifyImmediately)
 		{
@@ -495,7 +568,7 @@ public:
 private:
 	struct FListener
 	{
-		ListenerId Id = 0;
+		ListenerId Id{ 0 };
 		CallbackType Callback;
 	};
 
@@ -513,7 +586,7 @@ private:
 
 	T Value{};
 	std::vector<FListener> Listeners;
-	ListenerId NextId = 1;
+	ListenerId NextId{ 1 };
 };
 
 } // namespace game

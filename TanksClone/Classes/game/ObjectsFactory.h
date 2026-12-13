@@ -58,12 +58,12 @@ public:
 	template <typename TObject>
 	THandle<TObject> FindObject(std::string_view InName) const
 	{
-		FGameObjectHandle Object = FindObject(InName, ObjectClass<TObject>::GetType());
+		FGameObjectHandle Object{ FindObject(InName, ObjectClass<TObject>::GetType()) };
 		if (!Object)
 		{
 			return nullptr;
 		}
-		auto Result = ObjectCast<TObject>(Object);
+		auto Result{ ObjectCast<TObject>(Object) };
 		if (!Result)
 		{
 			return nullptr;
@@ -120,7 +120,7 @@ private:
 	static bool IsPooledType(EObjectType InType);
 
 	TMap<EObjectType, TArray<FGameObjectHandle>> Objects;
-	ports::IViewFactory* Views = nullptr;
+	ports::IViewFactory* Views{ nullptr };
 	/** Destroyed bullets waiting to be reinitialized by the next shot of the session. */
 	TArray<FGameObjectHandle> ObjectPool;
 	/** The objects UpdateAll walks, so updates may add or remove objects meanwhile. */

@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include "model/base/MathTypes.h"
 
 namespace game::model::collision
 {
@@ -17,12 +18,12 @@ bool FindCornerSlide(const Vec2f& InPosition, const Vec2f& InDirection, const fl
 	{
 		for (const float Sign : { 1.0f, -1.0f })
 		{
-			const Vec2f Shifted = InPosition + Side * (Sign * Shift);
+			const Vec2f Shifted{ InPosition + Side * (Sign * Shift) };
 			if (!InCanMoveTo(Shifted) || !InCanMoveTo(Shifted + InDirection * InStep))
 			{
 				continue;
 			}
-			const Vec2f Slide = InPosition + Side * (Sign * std::min(Shift, InStep));
+			const Vec2f Slide{ InPosition + Side * (Sign * std::min(Shift, InStep)) };
 			if (!InCanMoveTo(Slide))
 			{
 				return false;

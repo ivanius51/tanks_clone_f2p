@@ -154,7 +154,7 @@ void AddWidgetLayoutHeadlessTests(TestSuite& InSuite)
 						TArray<model::LayoutChild> Items(2);
 						Items[0].Size = model::Vec2f(20.0f, 10.0f);
 						Items[1].Size = model::Vec2f(30.0f, 16.0f);
-						const model::Vec2f Size = model::widget_layout::Arrange(Rules, Items);
+						const model::Vec2f Size{ model::widget_layout::Arrange(Rules, Items) };
 						InContext.Expect(Size.IsNear(model::Vec2f(70.0f, 20.0f), 0.001f), "the size is the content plus padding");
 						InContext.ExpectNear(Items[0].Position.X, -20.0f, 0.001f, "first child, group centred");
 						InContext.ExpectNear(Items[1].Position.X, 15.0f, 0.001f, "second child after the gap");
@@ -163,7 +163,7 @@ void AddWidgetLayoutHeadlessTests(TestSuite& InSuite)
 						Rules.FixedSize = model::Vec2f(200.0f, 0.0f);
 						Rules.MainAlign = model::LayoutAlign::Start;
 						Rules.CrossAlign = model::LayoutAlign::Start;
-						const model::Vec2f Wide = model::widget_layout::Arrange(Rules, Items);
+						const model::Vec2f Wide{ model::widget_layout::Arrange(Rules, Items) };
 						InContext.ExpectNear(Wide.X, 200.0f, 0.001f, "a fixed width stays");
 						InContext.ExpectNear(Items[0].Position.X, -100.0f + 5.0f + 10.0f, 0.001f, "start: the fixed distance to the left border");
 						InContext.ExpectNear(Items[0].Position.Y, 8.0f - 5.0f, 0.001f, "start: the top edges line up");
@@ -180,7 +180,7 @@ void AddWidgetLayoutHeadlessTests(TestSuite& InSuite)
 						TArray<model::LayoutChild> Items(2);
 						Items[0].Size = model::Vec2f(40.0f, 10.0f);
 						Items[1].Size = model::Vec2f(20.0f, 20.0f);
-						const model::Vec2f Size = model::widget_layout::Arrange(Column, Items);
+						const model::Vec2f Size{ model::widget_layout::Arrange(Column, Items) };
 						InContext.Expect(Size.IsNear(model::Vec2f(40.0f, 34.0f), 0.001f), "column size");
 						InContext.ExpectNear(Items[0].Position.Y, 12.0f, 0.001f, "the first child is on top");
 						InContext.ExpectNear(Items[1].Position.Y, -7.0f, 0.001f, "the second child is below the gap");
@@ -206,7 +206,7 @@ void AddWidgetLayoutHeadlessTests(TestSuite& InSuite)
 						TArray<model::LayoutChild> Layers(2);
 						Layers[0].bFill = true;
 						Layers[1].Size = model::Vec2f(30.0f, 10.0f);
-						const model::Vec2f StackSize = model::widget_layout::Arrange(Stack, Layers);
+						const model::Vec2f StackSize{ model::widget_layout::Arrange(Stack, Layers) };
 						InContext.Expect(StackSize.IsNear(model::Vec2f(36.0f, 14.0f), 0.001f), "a fill child does not count when measuring");
 						InContext.Expect(Layers[0].Size.IsNear(model::Vec2f(36.0f, 14.0f), 0.001f), "the fill child covers the whole widget, padding included"); });
 
@@ -281,7 +281,7 @@ void AddWidgetLayoutHeadlessTests(TestSuite& InSuite)
 							Cell.Size = model::Vec2f(10.0f, 20.0f);
 						}
 						Cells[4].bHidden = true;
-						const model::Vec2f GridSize = model::widget_layout::Arrange(Grid, Cells);
+						const model::Vec2f GridSize{ model::widget_layout::Arrange(Grid, Cells) };
 						InContext.Expect(GridSize.IsNear(model::Vec2f(38.0f, 44.0f), 0.001f), "3 columns, 2 rows (a hidden cell takes no room)");
 						InContext.Expect(Cells[0].Position.IsNear(model::Vec2f(-14.0f, 12.0f), 0.001f) && Cells[2].Position.IsNear(model::Vec2f(14.0f, 12.0f), 0.001f), "the first row runs left to right from the top");
 						InContext.Expect(Cells[3].Position.IsNear(model::Vec2f(-14.0f, -12.0f), 0.001f), "the next row starts at the left below");
@@ -312,7 +312,7 @@ void AddWidgetLayoutHeadlessTests(TestSuite& InSuite)
 						{
 							Cell.Size = model::Vec2f(20.0f, 20.0f);
 						}
-						const model::Vec2f GridSize = model::widget_layout::Arrange(Grid, Cells);
+						const model::Vec2f GridSize{ model::widget_layout::Arrange(Grid, Cells) };
 						InContext.ExpectNear(GridSize.Y, 44.0f, 0.001f, "seven cells of 20 + 4 in 100 wide make 4 columns and 2 rows");
 						InContext.Expect(Cells[3].Position.Y == Cells[0].Position.Y && Cells[4].Position.Y < Cells[0].Position.Y, "the fifth cell starts the second row");
 						Grid.FixedSize = model::Vec2f(0.0f, 0.0f);
@@ -338,11 +338,11 @@ void AddWidgetLayoutHeadlessTests(TestSuite& InSuite)
 
 	InSuite.Add("WidgetDef: a widget file is read into rules, children and colors", [](TestContext& InContext)
 		{
-						const auto Root = JsonConfigNode::Parse(R"({"layout":"row","gap":6,"padding":[4,2],"size":[0,24],"main_align":"start","on_click":"cmd.go",
+						const auto Root{ JsonConfigNode::Parse(R"({"layout":"row","gap":6,"padding":[4,2],"size":[0,24],"main_align":"start","on_click":"cmd.go",
 				"children":[{"type":"icon","id":"image","frame":"x","size":[18,18]},
-				{"type":"rect","fill_parent":true,"fill":[1,2,3,200],"border":"accent","border_width":2},{"type":"label","id":"text","text_color":"good","shrink":true},{"type":"bogus"}]})", "test");
+				{"type":"rect","fill_parent":true,"fill":[1,2,3,200],"border":"accent","border_width":2},{"type":"label","id":"text","text_color":"good","shrink":true},{"type":"bogus"}]})", "test") };
 						TArray<std::string> Missing;
-						const viewmodel::WidgetDef Def = viewmodel::WidgetDef::FromConfig(*Root, "demo", Missing);
+						const viewmodel::WidgetDef Def{ viewmodel::WidgetDef::FromConfig(*Root, "demo", Missing) };
 						InContext.Expect(Def.Rules.Kind == model::LayoutKind::Row && Def.Rules.MainAlign == model::LayoutAlign::Start, "layout and alignment by name");
 						InContext.Expect(Def.Rules.Padding.IsNear(model::Vec2f(4.0f, 2.0f), 0.001f) && Def.Rules.FixedSize.IsNear(model::Vec2f(0.0f, 24.0f), 0.001f), "padding and size");
 						InContext.Expect(Def.OnClick == "cmd.go" && Def.Children.Size() == 4, "command and children");
@@ -356,22 +356,22 @@ void AddWidgetLayoutHeadlessTests(TestSuite& InSuite)
 
 	InSuite.Add("UiWidget: every widget file survives a save: ToConfig, text, parse and read again gives the same widget", [](TestContext& InContext)
 		{
-						const ConfigReader& Reader = GameContext::Get<ConfigReader>();
-						size_t Checked = 0;
+						const ConfigReader& Reader{ GameContext::Get<ConfigReader>() };
+						size_t Checked{ 0 };
 						for (const FPersistentString WidgetId : Reader.GetConfigIds("configs/ui/widgets/"))
 						{
 							const std::string Path{ WidgetId.View() };
 							TArray<std::string> Missing;
-							const viewmodel::WidgetDef First = viewmodel::WidgetDef::FromConfig(Reader.GetConfig(Path), Path, Missing);
-							const model::JsonValue Saved = First.ToConfig();
-							bool bParsed = false;
-							const auto Again = JsonConfigNode::Parse(Saved.ToString(), Path, &bParsed);
+							const viewmodel::WidgetDef First{ viewmodel::WidgetDef::FromConfig(Reader.GetConfig(Path), Path, Missing) };
+							const model::JsonValue Saved{ First.ToConfig() };
+							bool bParsed{ false };
+							const auto Again{ JsonConfigNode::Parse(Saved.ToString(), Path, &bParsed) };
 							InContext.Expect(bParsed, Path + ": the saved text parses");
 							if (!bParsed)
 							{
 								continue;
 							}
-							const viewmodel::WidgetDef Second = viewmodel::WidgetDef::FromConfig(*Again, Path, Missing);
+							const viewmodel::WidgetDef Second{ viewmodel::WidgetDef::FromConfig(*Again, Path, Missing) };
 							InContext.Expect(Second.ToConfig() == Saved, Path + ": nothing is lost or changed by a save");
 							InContext.Expect(Second.Children.Size() == First.Children.Size(), Path + ": same children");
 							++Checked;
@@ -380,12 +380,12 @@ void AddWidgetLayoutHeadlessTests(TestSuite& InSuite)
 
 	InSuite.Add("UiWidget: a variant overrides layout keys and named children; the base and the variants block are kept", [](TestContext& InContext)
 		{
-						const std::string Text = R"({"layout": "row", "gap": 10, "children": [{"id": "icon", "type": "icon", "size": [40, 40]}, {"id": "name", "type": "label", "font_size": 20}], "variants": {"compact": {"gap": 2, "children": {"icon": {"size": [20, 20]}, "name": {"visible": false}}}}})";
-						const auto Node = JsonConfigNode::Parse(Text, "variant test");
+						const std::string Text{ R"({"layout": "row", "gap": 10, "children": [{"id": "icon", "type": "icon", "size": [40, 40]}, {"id": "name", "type": "label", "font_size": 20}], "variants": {"compact": {"gap": 2, "children": {"icon": {"size": [20, 20]}, "name": {"visible": false}}}}})" };
+						const auto Node{ JsonConfigNode::Parse(Text, "variant test") };
 						TArray<std::string> Missing;
-						const viewmodel::WidgetDef Base = viewmodel::WidgetDef::FromConfig(*Node, "t", Missing);
-						const viewmodel::WidgetDef Compact = viewmodel::WidgetDef::FromConfig(*Node, "t", Missing, "compact");
-						const viewmodel::WidgetDef Unknown = viewmodel::WidgetDef::FromConfig(*Node, "t", Missing, "huge");
+						const viewmodel::WidgetDef Base{ viewmodel::WidgetDef::FromConfig(*Node, "t", Missing) };
+						const viewmodel::WidgetDef Compact{ viewmodel::WidgetDef::FromConfig(*Node, "t", Missing, "compact") };
+						const viewmodel::WidgetDef Unknown{ viewmodel::WidgetDef::FromConfig(*Node, "t", Missing, "huge") };
 						InContext.ExpectNear(Base.Rules.Gap, 10.0f, 0.001f, "no variant: the base gap");
 						InContext.ExpectNear(Compact.Rules.Gap, 2.0f, 0.001f, "the variant gap");
 						InContext.ExpectNear(Compact.Children[0].Size.X, 20.0f, 0.001f, "the variant overrides a child by id");
@@ -396,10 +396,10 @@ void AddWidgetLayoutHeadlessTests(TestSuite& InSuite)
 
 	InSuite.Add("RichText: {icon:name} markers split a text into text and icon runs, broken markers stay text", [](TestContext& InContext)
 		{
-						const auto Runs = model::SplitIconMarkup("Cost {icon:coin} 5");
+						const auto Runs{ model::SplitIconMarkup("Cost {icon:coin} 5") };
 						InContext.Expect(Runs.Size() == 3 && !Runs[0].bIcon && Runs[0].Value == "Cost " && Runs[1].bIcon && Runs[1].Value == "coin" && Runs[2].Value == " 5", "text, icon, text");
 						InContext.Expect(model::SplitIconMarkup("{icon:a}{icon:b}").Size() == 2, "two icons in a row");
-						const auto Broken = model::SplitIconMarkup("a {icon:} b {icon:c");
+						const auto Broken{ model::SplitIconMarkup("a {icon:} b {icon:c") };
 						InContext.Expect(Broken.Size() == 1 && !Broken[0].bIcon && Broken[0].Value == "a {icon:} b {icon:c", "empty and unfinished markers stay text");
 						InContext.Expect(model::SplitIconMarkup("").IsEmpty(), "empty text has no runs"); });
 
@@ -407,9 +407,9 @@ void AddWidgetLayoutHeadlessTests(TestSuite& InSuite)
 	InSuite.Add("HoverBook: the highest layer under the pointer wins, a modal layer hides the rest, inactive entries are skipped", [](TestContext& InContext)
 		{
 						model::HoverBook Book;
-						const int Low = Book.Add(model::RectF(0.0f, 0.0f, 100.0f, 100.0f), 0);
-						const int High = Book.Add(model::RectF(20.0f, 20.0f, 30.0f, 30.0f), 5);
-						const int Tied = Book.Add(model::RectF(20.0f, 20.0f, 30.0f, 30.0f), 5);
+						const int Low{ Book.Add(model::RectF(0.0f, 0.0f, 100.0f, 100.0f), 0) };
+						const int High{ Book.Add(model::RectF(20.0f, 20.0f, 30.0f, 30.0f), 5) };
+						const int Tied{ Book.Add(model::RectF(20.0f, 20.0f, 30.0f, 30.0f), 5) };
 						InContext.Expect(Book.Pick(model::Vec2f(30.0f, 30.0f)) == Tied, "equal layers: the one added last");
 						InContext.Expect(Book.Pick(model::Vec2f(80.0f, 80.0f)) == Low, "outside the higher ones");
 						InContext.Expect(Book.Pick(model::Vec2f(500.0f, 500.0f)) == model::HoverBook::NoWidget, "nothing there");
@@ -426,7 +426,7 @@ void AddWidgetLayoutHeadlessTests(TestSuite& InSuite)
 
 	InSuite.Add("WidgetEditSession: numbers step within their range, undo and redo restore them, only fitting numbers apply, dirty follows the saved text", [](TestContext& InContext)
 		{
-						const auto Node = JsonConfigNode::Parse(R"({"layout": "row", "gap": 4, "children": [{"id": "name", "type": "label", "font_size": 20}, {"id": "box", "type": "rect", "size": [10, 10], "opacity": 1}]})", "edit test");
+						const auto Node{ JsonConfigNode::Parse(R"({"layout": "row", "gap": 4, "children": [{"id": "name", "type": "label", "font_size": 20}, {"id": "box", "type": "rect", "size": [10, 10], "opacity": 1}]})", "edit test") };
 						TArray<std::string> Missing;
 						viewmodel::WidgetEditSession Session(viewmodel::WidgetDef::FromConfig(*Node, "t", Missing));
 						using viewmodel::EditProperty;
@@ -460,12 +460,12 @@ void AddWidgetLayoutHeadlessTests(TestSuite& InSuite)
 
 	InSuite.Add("ViewDef: every view file names a widget file, its texts and items", [](TestContext& InContext)
 		{
-						const auto Entries = config_refs::ListGroupEntries(ids::config_groups::Views);
+						const auto Entries{ config_refs::ListGroupEntries(ids::config_groups::Views) };
 						InContext.Expect(!Entries.IsEmpty(), "views are registered");
-						UiStyle& Style = GameContext::Get<UiStyle>();
+						UiStyle& Style{ GameContext::Get<UiStyle>() };
 						for (const config_refs::GroupEntry& Entry : Entries)
 						{
-							const viewmodel::ViewDef View = viewmodel::ViewDef::FromConfig(config_refs::GetConfig(model::ResourceId(Entry.Id)), Entry.Id);
+							const viewmodel::ViewDef View{ viewmodel::ViewDef::FromConfig(config_refs::GetConfig(model::ResourceId(Entry.Id)), Entry.Id) };
 							const viewmodel::MenuDef* const Menu = View.Menu.empty() ? nullptr : Style.FindMenu(View.Menu);
 							InContext.Expect(View.Menu.empty() || Menu != nullptr, Entry.Id + ": the menu file exists");
 							InContext.Expect(Style.FindWidget(Menu ? Menu->Root : View.Root) != nullptr, Entry.Id + ": the root widget exists");
@@ -484,7 +484,7 @@ void AddWidgetLayoutHeadlessTests(TestSuite& InSuite)
 							return;
 						}
 						viewmodel::MenuEditSession Session(*Source);
-						const size_t Count = Source->Items.Size();
+						const size_t Count{ Source->Items.Size() };
 						InContext.Expect(!Session.IsDirty(), "starts clean");
 						Session.Select(1);
 						Session.Cycle(viewmodel::MenuField::When, 1, { "a", "b" });
@@ -508,10 +508,10 @@ void AddWidgetLayoutHeadlessTests(TestSuite& InSuite)
 						InContext.Expect(Session.CanUndo(), "redo applies the first change again");
 						Session.Select(0);
 						Session.ToggleDebug();
-						const std::string Text = Session.ToText();
+						const std::string Text{ Session.ToText() };
 						ConfigReader Reader;
 						InContext.Expect(Reader.LoadConfigText(Text, "menu"), "the text parses");
-						const viewmodel::MenuDef Reread = viewmodel::MenuDef::FromConfig(Reader.GetConfig("menu"), Source->Id);
+						const viewmodel::MenuDef Reread{ viewmodel::MenuDef::FromConfig(Reader.GetConfig("menu"), Source->Id) };
 						InContext.Expect(Reread.Items.Size() == Session.GetDef().Items.Size() && Reread.Items[0].bDebug, "the saved text reads back as the same menu"); });
 
 	InSuite.Add("MenuDef: a destructive confirmation focuses No and cancels with it", [](TestContext& InContext)
@@ -550,7 +550,7 @@ void AddWidgetLayoutHeadlessTests(TestSuite& InSuite)
 						Session.AddOption("MENU_BACK");
 						ConfigReader Reader;
 						InContext.Expect(Reader.LoadConfigText(Session.ToText(), "menu"), "the text parses");
-						const viewmodel::MenuDef Reread = viewmodel::MenuDef::FromConfig(Reader.GetConfig("menu"), Settings->Id);
+						const viewmodel::MenuDef Reread{ viewmodel::MenuDef::FromConfig(Reader.GetConfig("menu"), Settings->Id) };
 						InContext.Expect(Reread.Items[static_cast<size_t>(Session.GetSelected())].Options.Size() == Found->Options.Size() + 1, "an added option is saved");
 						Session.RemoveLastOption();
 						InContext.Expect(!Session.IsDirty(), "removing it gives the file back"); });

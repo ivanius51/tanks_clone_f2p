@@ -4,6 +4,7 @@
 #include <utility>
 
 #include "templates/TTimeBudget.h"
+#include "model/base/SimulationClock.h"
 
 namespace game::model
 {
@@ -58,7 +59,7 @@ void TimerManager::Tick(const float InDeltaMs, const std::chrono::microseconds I
 	{
 		Now += static_cast<double>(InDeltaMs / 1000.0f * (Clock ? Clock->GetTimeScale() : 1.0f));
 	}
-	const auto Start = std::chrono::steady_clock::now();
+	const auto Start{ std::chrono::steady_clock::now() };
 	const auto Remaining = [&]()
 	{
 		if (InBudget == UnlimitedBudget)
@@ -69,18 +70,18 @@ void TimerManager::Tick(const float InDeltaMs, const std::chrono::microseconds I
 	};
 	// Not within the frame budget: what is due runs now. A budget (real time) would put a timer off on a slow frame and make the same recorded game play differently from one machine and one run to the next; the budget is for the sliced jobs below.
 	Timed.RunDue(Now);
-	bool bFirst = true;
+	bool bFirst{ true };
 	// Index-based: a callback may add or cancel jobs.
 	for (std::size_t Index = 0; Index < Jobs.Size();)
 	{
-		const std::chrono::microseconds Left = Remaining();
+		const std::chrono::microseconds Left{ Remaining() };
 		if (!bFirst && Left == std::chrono::microseconds(0))
 		{
 			break;
 		}
 		bFirst = false;
-		const Handle Id = Jobs[Index].Id;
-		const std::chrono::microseconds Budget = std::min(Jobs[Index].Budget, Left);
+		const Handle Id{ Jobs[Index].Id };
+		const std::chrono::microseconds Budget{ std::min(Jobs[Index].Budget, Left) };
 		const bool bFinished = RunWithinBudget(Budget, [this, Id]()
 			{
 			const auto Found = std::find_if(Jobs.begin(), Jobs.end(), [Id](const SlicedJob& InJob) { return InJob.Id == Id; });
@@ -96,7 +97,7 @@ void TimerManager::Tick(const float InDeltaMs, const std::chrono::microseconds I
 			++Index;
 			continue;
 		}
-		Callback Done = std::move(Found->OnDone);
+		Callback Done{ std::move(Found->OnDone) };
 		Jobs.Erase(Found);
 		if (Done)
 		{

@@ -44,6 +44,6 @@ public:
 private:
 	Vec2f DesignSize;
 	Vec2f FrameSize;
-	float Scale = 1.0f;
+	float Scale{ 1.0f };
 };
 } // namespace game::model

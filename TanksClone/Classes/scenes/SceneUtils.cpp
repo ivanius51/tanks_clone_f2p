@@ -11,7 +11,7 @@ void SwitchScene(cocos2d::Scene* const InScene)
 {
 	if (InScene)
 	{
-		const float Duration = GameContext::Get<UiStyle>().GetWidgets().SceneFadeTime;
+		const float Duration{ GameContext::Get<UiStyle>().GetWidgets().SceneFadeTime };
 		cocos2d::Director::getInstance()->replaceScene(FadeTransition::create(Duration, InScene));
 	}
 }

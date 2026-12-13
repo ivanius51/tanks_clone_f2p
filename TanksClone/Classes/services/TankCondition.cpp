@@ -9,8 +9,8 @@
 namespace game
 {
 
-TankCondition::TankCondition(const int InLevel, const int InDeaths, const model::DeathPenalty& InPenalty)
-	: Level(InLevel)
+TankCondition::TankCondition(std::string InProfileId, const int InDeaths, const model::DeathPenalty& InPenalty)
+	: ProfileId(std::move(InProfileId))
 	, Deaths(InDeaths)
 	, Penalty(InPenalty)
 {
@@ -26,16 +26,12 @@ model::DeathPenalty TankCondition::LoadPenalty()
 	return Result;
 }
 
-TankCondition TankCondition::ForLevel(const int InLevel)
+TankCondition TankCondition::ForProfile(const std::string_view InProfileId)
 {
-	int Deaths = 0;
-	if (GameContext::Get<DifficultyManager>().GetCurrent().bDeathPenalty)
-	{
-		const auto& AllDeaths = GameContext::Get<ProfileManager>().Get().LevelDeaths;
-		const auto* const Found = AllDeaths.Find(InLevel);
-		Deaths = Found ? *Found : 0;
-	}
-	return TankCondition(InLevel, Deaths, LoadPenalty());
+	const ProfileManager& Profiles{ GameContext::Get<ProfileManager>() };
+	const PlayerProfile* const Profile = Profiles.Find(InProfileId);
+	const int Deaths{ GameContext::Get<DifficultyManager>().GetCurrent().bDeathPenalty && Profile ? Profile->DamageSteps : 0 };
+	return TankCondition(std::string(InProfileId), Deaths, LoadPenalty());
 }
 
 bool TankCondition::IsDamaged() const
@@ -65,7 +61,8 @@ int TankCondition::GetRepairCost() const
 
 bool TankCondition::CanAffordRepair() const
 {
-	return IsDamaged() && GameContext::Get<ProfileManager>().Get().Coins >= GetRepairCost();
+	const PlayerProfile* const Profile{ GameContext::Get<ProfileManager>().Find(ProfileId) };
+	return IsDamaged() && Profile && Profile->Coins >= GetRepairCost();
 }
 
 bool TankCondition::Repair()
@@ -74,9 +71,14 @@ bool TankCondition::Repair()
 	{
 		return false;
 	}
-	ProfileManager& Profiles = GameContext::Get<ProfileManager>();
-	Profiles.Get().Coins -= GetRepairCost();
-	Profiles.Get().LevelDeaths.Remove(Level);
+	ProfileManager& Profiles{ GameContext::Get<ProfileManager>() };
+	PlayerProfile* const Profile = Profiles.Find(ProfileId);
+	if (!Profile)
+	{
+		return false;
+	}
+	Profile->Coins -= GetRepairCost();
+	Profile->DamageSteps = 0;
 	Profiles.Save();
 	Deaths = 0;
 	return true;

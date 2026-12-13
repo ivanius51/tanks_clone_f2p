@@ -178,7 +178,7 @@ void AddTankTests(TestSuite& InSuite)
 			const view::cocos::TankTilt Tilt{ view::cocos::TankTiltSettings() };
 			model::DepthLookSettings Depth;
 			Depth.GetCamera().SetPitchDeg(60.0f);
-			constexpr float TestTileSize = 32.0f;
+			constexpr float TestTileSize{ 32.0f };
 			const cocos2d::Size HullSize(32.0f, 29.0f);
 			const cocos2d::Vec2 Middle(HullSize.width / 2, HullSize.height / 2);
 			for (const float Rotation : { 0.0f, 90.0f, 180.0f, 270.0f })
@@ -189,9 +189,9 @@ void AddTankTests(TestSuite& InSuite)
 				Hull->setRotation(Rotation);
 				GetSandbox(InContext)->addChild(Hull);
 				Tilt.Update(*Hull, Depth, TestTileSize);
-				const cocos2d::Vec2 Rest = Hull->convertToWorldSpace(Middle);
+				const cocos2d::Vec2 Rest{ Hull->convertToWorldSpace(Middle) };
 				Tilt.Update(*Hull, Depth, TestTileSize, model::Vec2f(0.1f, -0.05f));
-				const cocos2d::Vec2 Moved = Hull->convertToWorldSpace(Middle) - Rest;
+				const cocos2d::Vec2 Moved{ Hull->convertToWorldSpace(Middle) - Rest };
 				InContext.ExpectNear(Moved.x, 3.2f, 0.05f, "sideways as asked");
 				InContext.ExpectNear(Moved.y, -1.6f, 0.05f, "down as asked");
 				Hull->removeFromParent();
@@ -202,11 +202,11 @@ void AddTankTests(TestSuite& InSuite)
 						const view::cocos::TankTilt Tilt{ view::cocos::TankTiltSettings() };
 						model::DepthLookSettings Depth;
 						Depth.GetCamera().SetPitchDeg(60.0f);
-						Depth.GetHeights().SetCaster(model::DepthCaster::Turret, 0.2f);
+						Depth.GetHeights().SetCaster(model::EDepthCaster::Turret, 0.2f);
 						Depth.GetLight().SetAzimuthDeg(135.0f);
 						Depth.GetLight().SetElevationDeg(45.0f);
-						constexpr float TestTileSize = 32.0f;
-						const float ExpectedLift = Depth.GetCamera().GetLift(0.2f) * TestTileSize;
+						constexpr float TestTileSize{ 32.0f };
+						const float ExpectedLift{ Depth.GetCamera().GetLift(0.2f) * TestTileSize };
 						const cocos2d::Size HullSize(32.0f, 29.0f);
 						for (const float Rotation : { 0.0f, 90.0f, 180.0f, 270.0f })
 						{
@@ -221,21 +221,20 @@ void AddTankTests(TestSuite& InSuite)
 							Turret->setPosition(HullSize.width / 2, HullSize.height / 2);
 							Hull->addChild(Turret, 10);
 							Tilt.Update(*Hull, Depth, TestTileSize);
-							const cocos2d::Vec2 Center = Hull->convertToWorldSpace(cocos2d::Vec2(HullSize.width / 2, HullSize.height / 2));
-							const cocos2d::Vec2 TurretAt = Turret->convertToWorldSpace(cocos2d::Vec2(8.0f, 8.0f));
-							const cocos2d::Vec2 Lift = TurretAt - Center;
+							const cocos2d::Vec2 Center{ Hull->convertToWorldSpace(cocos2d::Vec2(HullSize.width / 2, HullSize.height / 2)) };
+							const cocos2d::Vec2 TurretAt{ Turret->convertToWorldSpace(cocos2d::Vec2(8.0f, 8.0f)) };
+							const cocos2d::Vec2 Lift{ TurretAt - Center };
 							InContext.ExpectNear(Lift.x, 0.0f, 0.05f, "no sideways drift");
 							InContext.ExpectNear(Lift.y, ExpectedLift, 0.05f, "the lift is the camera's lift of the turret height");
 							const cocos2d::Node* const Shadow = Hull->getChildByName("tilt_turret_shadow");
 							if (Shadow)
 							{
-								const cocos2d::Vec2 Fall = Shadow->convertToWorldSpace(cocos2d::Vec2(8.0f, 8.0f)) - Hull->convertToWorldSpace(Turret->getPosition() + cocos2d::Vec2(8.0f, 8.0f));
-								const model::Vec2f Expected = Depth.GetSpriteShadow(0.2f) * TestTileSize + model::Vec2f(0.0f, ExpectedLift);
+								const cocos2d::Vec2 Fall{ Shadow->convertToWorldSpace(cocos2d::Vec2(8.0f, 8.0f)) - Hull->convertToWorldSpace(Turret->getPosition() + cocos2d::Vec2(8.0f, 8.0f)) };
+								const model::Vec2f Expected{ Depth.GetSpriteShadow(0.2f) * TestTileSize + model::Vec2f(0.0f, ExpectedLift) };
 								InContext.Expect(std::abs(Fall.x - Expected.X) < 0.05f && std::abs(Fall.y - Expected.Y) < 0.05f, "the turret shadow is the drawn turret moved away from the light, the same in every facing");
 							}
 							InContext.Expect(Shadow != nullptr, "the turret has a shadow");
 							Hull->removeFromParent();
 						} });
-
 }
 } // namespace game::tests

@@ -36,7 +36,7 @@ elapsed time and the test counter fills in when the game flushes its report.
 | Script | What it does |
 | --- | --- |
 | `make_dist.ps1` | Post-build step: mirrors `Resources\` and assembles `dist\<Configuration>\` (exe, DLLs, VC runtime, symbols for Debug/Test). |
-| `make_release.ps1` | Zips `dist\Release` into `dist\TanksClone-<version>-win32.zip`; `-Build` builds Release first. |
+| `make_release.ps1` | Zips the Clang builds `dist\Clang_Release` and `dist\Clang_Test` into the player and test archives (SDL required); `-Build` builds both first. |
 | `make_clip.ps1` | Turns the frames from `--showcase` into an MP4 (ffmpeg) or, without ffmpeg, a GIF. |
 | `make_gif.py` | The GIF fallback of `make_clip.ps1` (standard library only). |
 | `gen_placeholder_art.py` | Draws all placeholder pixel art into `art\` (`--hd`: into `art_hd\`, using `hd_art.py`). |

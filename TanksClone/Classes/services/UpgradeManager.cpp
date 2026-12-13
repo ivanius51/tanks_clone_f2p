@@ -32,7 +32,7 @@ void UpgradeManager::Init()
 
 	for (std::size_t Index = 0; Index < List->GetItemCount(); ++Index)
 	{
-		const model::IConfigNode& Item = *List->GetItem(Index);
+		const model::IConfigNode& Item{ *List->GetItem(Index) };
 
 		UpgradeDef CurrentDef;
 		CurrentDef.Id = FPersistentString{ Item.GetValueOr("id", std::string()) };
@@ -83,17 +83,16 @@ const UpgradeDef* UpgradeManager::Find(std::string_view InId) const
 	return Upgrades.Find(InId);
 }
 
-int UpgradeManager::GetLevel(const std::string_view InId) const
+int UpgradeManager::GetLevel(const PlayerProfile& InProfile, const std::string_view InId) const
 {
-	const auto& Levels = GameContext::Get<ProfileManager>().Get().Upgrades;
-	auto* const LevelIt = Levels.Find(InId);
+	auto* const LevelIt = InProfile.Upgrades.Find(InId);
 	return LevelIt ? *LevelIt : 0;
 }
 
-int UpgradeManager::GetNextCost(const std::string_view InId) const
+int UpgradeManager::GetNextCost(const PlayerProfile& InProfile, const std::string_view InId) const
 {
-	const UpgradeDef* CurrentDef = Find(InId);
-	const int CurrentLevel = GetLevel(InId);
+	const UpgradeDef* CurrentDef{ Find(InId) };
+	const int CurrentLevel{ GetLevel(InProfile, InId) };
 	if (!CurrentDef || CurrentLevel >= CurrentDef->MaxLevel)
 	{
 		return -1;
@@ -101,16 +100,16 @@ int UpgradeManager::GetNextCost(const std::string_view InId) const
 	return CurrentDef->BaseCost + CurrentDef->CostStep * CurrentLevel;
 }
 
-bool UpgradeManager::CanBuy(const std::string_view InId) const
+bool UpgradeManager::CanBuy(const PlayerProfile& InProfile, const std::string_view InId) const
 {
-	const int Cost = GetNextCost(InId);
-	return Cost >= 0 && IsOpen(InId) && !IsHidden(InId) && GameContext::Get<ProfileManager>().Get().Coins >= Cost;
+	const int Cost{ GetNextCost(InProfile, InId) };
+	return Cost >= 0 && IsOpen(InProfile, InId) && !IsHidden(InId) && InProfile.Coins >= Cost;
 }
 
-bool UpgradeManager::IsOpen(const std::string_view InId) const
+bool UpgradeManager::IsOpen(const PlayerProfile& InProfile, const std::string_view InId) const
 {
 	const UpgradeDef* const CurrentDef = Find(InId);
-	return CurrentDef && (CurrentDef->Requires.IsEmpty() || GetLevel(CurrentDef->Requires.View()) >= CurrentDef->RequiresLevel);
+	return CurrentDef && (CurrentDef->Requires.IsEmpty() || GetLevel(InProfile, CurrentDef->Requires.View()) >= CurrentDef->RequiresLevel);
 }
 
 bool UpgradeManager::IsHidden(const std::string_view InId) const
@@ -125,16 +124,15 @@ const UpgradeDef* UpgradeManager::GetRequirement(const std::string_view InId) co
 	return CurrentDef && !CurrentDef->Requires.IsEmpty() ? Find(CurrentDef->Requires.View()) : nullptr;
 }
 
-bool UpgradeManager::Buy(const std::string_view InId)
+bool UpgradeManager::Buy(PlayerProfile& InProfile, const std::string_view InId)
 {
-	if (!CanBuy(InId))
+	if (!CanBuy(InProfile, InId))
 	{
 		return false;
 	}
 
-	auto& CurrentProfile = GameContext::Get<ProfileManager>().Get();
-	CurrentProfile.Coins -= GetNextCost(InId);
-	CurrentProfile.Upgrades[InId] = GetLevel(InId) + 1;
+	InProfile.Coins -= GetNextCost(InProfile, InId);
+	InProfile.Upgrades[InId] = GetLevel(InProfile, InId) + 1;
 	GameContext::Get<ProfileManager>().Save();
 	return true;
 }
@@ -147,11 +145,18 @@ void UpgradeManager::SetIcon(const std::string_view InId, const std::string_view
 	}
 }
 
-void UpgradeManager::ApplyTo(Vehicle& InTank) const
+void UpgradeManager::ApplyTo(Vehicle& InTank, const TArray<std::pair<std::string, int>>& InLevels) const
 {
 	for (const auto& Upgrade : Upgrades.GetAll())
 	{
-		const int CurrentLevel = GetLevel(Upgrade.Id.View());
+		int CurrentLevel{ 0 };
+		for (const auto& Bought : InLevels)
+		{
+			if (Bought.first == Upgrade.Id.View())
+			{
+				CurrentLevel = Bought.second;
+			}
+		}
 		if (CurrentLevel <= 0)
 		{
 			continue;
@@ -164,7 +169,7 @@ void UpgradeManager::ApplyTo(Vehicle& InTank) const
 		Buff.Duration = -1.0f;
 		for (const auto& Modifier : Upgrade.Modifiers)
 		{
-			StatModifier Total = Modifier;
+			StatModifier Total{ Modifier };
 			Total.Add = Modifier.Add * CurrentLevel;
 			Total.Mul = std::pow(Modifier.Mul, static_cast<float>(CurrentLevel));
 			Buff.Modifiers.PushBack(Total);

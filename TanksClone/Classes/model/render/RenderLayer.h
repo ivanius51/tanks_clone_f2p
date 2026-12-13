@@ -27,7 +27,7 @@ enum class RenderLayer
 	Count
 };
 
-constexpr int RenderLayerCount = static_cast<int>(RenderLayer::Count);
+constexpr int RenderLayerCount{ static_cast<int>(RenderLayer::Count) };
 
 /** The config key of a layer. */
 std::string_view GetRenderLayerKey(RenderLayer InLayer);

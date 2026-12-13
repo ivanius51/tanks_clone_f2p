@@ -67,7 +67,7 @@ public:
 	/** 0 at the start, 1 at the finish. */
 	float GetProgress(const double InNow) const
 	{
-		const double Total = FinishTime - StartTime;
+		const double Total{ FinishTime - StartTime };
 		if (!bActive || Total <= 0.0)
 		{
 			return bActive ? 1.0f : 0.0f;
@@ -79,8 +79,8 @@ public:
 
 private:
 	EFlex Flex;
-	bool bActive = false;
-	double StartTime = 0.0;
-	double FinishTime = 0.0;
+	bool bActive{ false };
+	double StartTime{ 0.0 };
+	double FinishTime{ 0.0 };
 };
 } // namespace game::model

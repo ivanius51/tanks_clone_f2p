@@ -23,8 +23,8 @@ void PhysicsEventQueue::Drain(IPhysicsEventSink& InSink)
 	Order.Clear();
 	Contacts.Clear();
 	Carves.Clear();
-	size_t NextContact = 0;
-	size_t NextCarve = 0;
+	size_t NextContact{ 0 };
+	size_t NextCarve{ 0 };
 	for (const EKind Kind : PlayOrder)
 	{
 		if (Kind == EKind::Contact)

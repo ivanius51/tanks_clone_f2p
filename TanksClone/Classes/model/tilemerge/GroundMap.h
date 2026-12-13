@@ -10,13 +10,13 @@ namespace game::model
 /** What a floor cell does to a tank driving over it. */
 struct GroundEffect
 {
-	float SpeedScale = 1.0f;
-	bool bLeavesMarks = true;
-	bool bBlocksMovement = false;
+	float SpeedScale{ 1.0f };
+	bool bLeavesMarks{ true };
+	bool bBlocksMovement{ false };
 	FPersistentString PassBuff;
-	float ConcealSightTiles = 0.0f;
-	float ConcealRevealTime = 0.0f;
-	float ConcealOpacity = 1.0f;
+	float ConcealSightTiles{ 0.0f };
+	float ConcealRevealTime{ 0.0f };
+	float ConcealOpacity{ 1.0f };
 };
 
 /**
@@ -35,8 +35,8 @@ public:
 	GroundEffect GetEffectAtWorld(float InX, float InY, float InTileSize) const;
 
 private:
-	int Columns = 0;
-	int Rows = 0;
+	int Columns{ 0 };
+	int Rows{ 0 };
 	TArray<GroundEffect> Cells;
 };
 } // namespace game::model

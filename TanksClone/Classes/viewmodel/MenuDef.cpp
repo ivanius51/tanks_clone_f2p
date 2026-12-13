@@ -2,6 +2,7 @@
 #include "templates/TContainers.h"
 
 #include <utility>
+#include "model/base/ConfigNode.h"
 
 namespace game::viewmodel
 {

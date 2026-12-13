@@ -3,9 +3,10 @@
 	"tasks": [
 		{
 			"label": "Build CMakeTest",
-			"type": "shell",
+			"type": "process",
 			"command": "powershell",
 			"args": [
+				"-NoProfile",
 				"-ExecutionPolicy",
 				"Bypass",
 				"-File",
@@ -13,11 +14,344 @@
 				"-Configuration",
 				"CMakeTest"
 			],
+			"options": {
+				"cwd": "${workspaceFolder}"
+			},
+			"problemMatcher": {
+				"owner": "cpp",
+				"fileLocation": [
+					"autoDetect",
+					"${workspaceFolder}"
+				],
+				"pattern": {
+					"regexp": "^(.*)\\((\\d+),(\\d+)\\):\\s+(?:fatal )?(error|warning):\\s+(.*)$",
+					"file": 1,
+					"line": 2,
+					"column": 3,
+					"severity": 4,
+					"message": 5
+				}
+			},
 			"group": {
 				"kind": "build",
 				"isDefault": true
+			}
+		},
+		{
+			"label": "Build CMakeDebug",
+			"type": "process",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				"${workspaceFolder}/tools/build.ps1",
+				"-Configuration",
+				"CMakeDebug"
+			],
+			"options": {
+				"cwd": "${workspaceFolder}"
 			},
-			"problemMatcher": "$msCompile"
+			"problemMatcher": {
+				"owner": "cpp",
+				"fileLocation": [
+					"autoDetect",
+					"${workspaceFolder}"
+				],
+				"pattern": {
+					"regexp": "^(.*)\\((\\d+),(\\d+)\\):\\s+(?:fatal )?(error|warning):\\s+(.*)$",
+					"file": 1,
+					"line": 2,
+					"column": 3,
+					"severity": 4,
+					"message": 5
+				}
+			},
+			"group": "build"
+		},
+		{
+			"label": "Build CMakeRelease",
+			"type": "process",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				"${workspaceFolder}/tools/build.ps1",
+				"-Configuration",
+				"CMakeRelease"
+			],
+			"options": {
+				"cwd": "${workspaceFolder}"
+			},
+			"problemMatcher": {
+				"owner": "cpp",
+				"fileLocation": [
+					"autoDetect",
+					"${workspaceFolder}"
+				],
+				"pattern": {
+					"regexp": "^(.*)\\((\\d+),(\\d+)\\):\\s+(?:fatal )?(error|warning):\\s+(.*)$",
+					"file": 1,
+					"line": 2,
+					"column": 3,
+					"severity": 4,
+					"message": 5
+				}
+			},
+			"group": "build"
+		},
+		{
+			"label": "Clang Check (strict warnings)",
+			"type": "process",
+			"command": "python",
+			"args": [
+				"tools/clang_check.py"
+			],
+			"options": {
+				"cwd": "${workspaceFolder}"
+			},
+			"problemMatcher": {
+				"owner": "cpp",
+				"fileLocation": [
+					"autoDetect",
+					"${workspaceFolder}"
+				],
+				"pattern": {
+					"regexp": "^(.*)\\((\\d+),(\\d+)\\):\\s+(?:fatal )?(error|warning):\\s+(.*)$",
+					"file": 1,
+					"line": 2,
+					"column": 3,
+					"severity": 4,
+					"message": 5
+				}
+			},
+			"group": "build"
+		},
+		{
+			"label": "Static analysis (clang-tidy)",
+			"type": "process",
+			"command": "python",
+			"args": [
+				"tools/tidy.py"
+			],
+			"options": {
+				"cwd": "${workspaceFolder}"
+			},
+			"problemMatcher": {
+				"owner": "clang-tidy",
+				"fileLocation": [
+					"autoDetect",
+					"${workspaceFolder}"
+				],
+				"pattern": {
+					"regexp": "^(.+?):(\\d+):(\\d+):\\s+(warning|error):\\s+(.*)$",
+					"file": 1,
+					"line": 2,
+					"column": 3,
+					"severity": 4,
+					"message": 5
+				}
+			},
+			"group": "build"
+		},
+		{
+			"label": "Static analysis: current file",
+			"type": "process",
+			"command": "python",
+			"args": [
+				"tools/tidy.py",
+				"${file}"
+			],
+			"options": {
+				"cwd": "${workspaceFolder}"
+			},
+			"problemMatcher": {
+				"owner": "clang-tidy",
+				"fileLocation": [
+					"autoDetect",
+					"${workspaceFolder}"
+				],
+				"pattern": {
+					"regexp": "^(.+?):(\\d+):(\\d+):\\s+(warning|error):\\s+(.*)$",
+					"file": 1,
+					"line": 2,
+					"column": 3,
+					"severity": 4,
+					"message": 5
+				}
+			},
+			"group": "build"
+		},
+		{
+			"label": "Format changed files",
+			"type": "process",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				"${workspaceFolder}/tools/format.ps1"
+			],
+			"options": {
+				"cwd": "${workspaceFolder}"
+			},
+			"problemMatcher": []
+		},
+		{
+			"label": "Verify (format, build, unit tests)",
+			"type": "process",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				"${workspaceFolder}/tools/verify.ps1"
+			],
+			"options": {
+				"cwd": "${workspaceFolder}"
+			},
+			"problemMatcher": {
+				"owner": "cpp",
+				"fileLocation": [
+					"autoDetect",
+					"${workspaceFolder}"
+				],
+				"pattern": {
+					"regexp": "^(.*)\\((\\d+),(\\d+)\\):\\s+(?:fatal )?(error|warning):\\s+(.*)$",
+					"file": 1,
+					"line": 2,
+					"column": 3,
+					"severity": 4,
+					"message": 5
+				}
+			},
+			"group": {
+				"kind": "test",
+				"isDefault": true
+			}
+		},
+		{
+			"label": "Tests (choose mode)",
+			"type": "process",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				"${workspaceFolder}/tools/test.ps1",
+				"-Mode",
+				"${input:testMode}"
+			],
+			"options": {
+				"cwd": "${workspaceFolder}"
+			},
+			"problemMatcher": [],
+			"group": "test"
+		},
+		{
+			"label": "Run game (Test)",
+			"type": "process",
+			"command": "${workspaceFolder}/dist/Clang_Test/TanksClone.exe",
+			"options": {
+				"cwd": "${workspaceFolder}/dist/Clang_Test"
+			},
+			"problemMatcher": [],
+			"dependsOn": "Build CMakeTest"
+		},
+		{
+			"label": "Run game (Release)",
+			"type": "process",
+			"command": "${workspaceFolder}/dist/Clang_Release/TanksClone.exe",
+			"options": {
+				"cwd": "${workspaceFolder}/dist/Clang_Release"
+			},
+			"problemMatcher": [],
+			"dependsOn": "Build CMakeRelease"
+		},
+		{
+			"label": "Release: build and pack zips",
+			"type": "process",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				"${workspaceFolder}/tools/dist.ps1",
+				"-Action",
+				"Release",
+				"-Version",
+				"${input:version}"
+			],
+			"options": {
+				"cwd": "${workspaceFolder}"
+			},
+			"problemMatcher": {
+				"owner": "cpp",
+				"fileLocation": [
+					"autoDetect",
+					"${workspaceFolder}"
+				],
+				"pattern": {
+					"regexp": "^(.*)\\((\\d+),(\\d+)\\):\\s+(?:fatal )?(error|warning):\\s+(.*)$",
+					"file": 1,
+					"line": 2,
+					"column": 3,
+					"severity": 4,
+					"message": 5
+				}
+			}
+		},
+		{
+			"label": "Release: pack existing builds",
+			"type": "process",
+			"command": "powershell",
+			"args": [
+				"-NoProfile",
+				"-ExecutionPolicy",
+				"Bypass",
+				"-File",
+				"${workspaceFolder}/tools/dist.ps1",
+				"-Action",
+				"Pack",
+				"-Version",
+				"${input:version}"
+			],
+			"options": {
+				"cwd": "${workspaceFolder}"
+			},
+			"problemMatcher": []
+		}
+	],
+	"inputs": [
+		{
+			"id": "testMode",
+			"type": "pickString",
+			"description": "Test mode",
+			"options": [
+				"unit",
+				"short",
+				"menu",
+				"campaign",
+				"benchmark",
+				"simbench",
+				"crash",
+				"audio",
+				"full"
+			],
+			"default": "unit"
+		},
+		{
+			"id": "version",
+			"type": "promptString",
+			"description": "Release version, for example 0.29",
+			"default": "dev"
 		}
 	]
 }

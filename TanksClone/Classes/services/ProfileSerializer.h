@@ -2,8 +2,12 @@
 
 #include <string>
 
-#include "model/base/ConfigNode.h"
 #include "services/ProfileManager.h"
+
+namespace game::model
+{
+class IConfigNode;
+}
 
 namespace game
 {
@@ -12,6 +16,8 @@ class ProfileSerializer
 {
 public:
 	static std::string ToJson(const PlayerProfile& InProfile);
-	static PlayerProfile FromJson(const model::IConfigNode& InNode);
+	static PlayerProfile FromJson(const model::IConfigNode& InNode, DeviceSettings* OutSettings = nullptr, int InLevelCount = 0);
+	static std::string SettingsToJson(const DeviceSettings& InSettings);
+	static DeviceSettings SettingsFromJson(const model::IConfigNode& InNode);
 };
 } // namespace game

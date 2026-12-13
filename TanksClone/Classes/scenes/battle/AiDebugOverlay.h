@@ -14,7 +14,7 @@ class Vehicle;
 
 namespace game::view::cocos
 {
-/** What the enemies and the bot are thinking, drawn over the map (a debug tool). */
+/** What the physics collides with and what the enemies and the bot are thinking, drawn over the map (a debug tool). */
 class AiDebugOverlay
 {
 public:
@@ -25,14 +25,16 @@ public:
 	void Update(PlayerBot* InBot, const Vehicle* InPlayer);
 
 private:
+	/** What movement and bullets collide with; needs no bot. */
+	void DrawPhysics(const Vehicle* InPlayer);
 	void DrawBotDebug(PlayerBot* InBot, const Vehicle* InPlayer, std::string& InOutPanel);
 
-	bool bShown = false;
-	cocos2d::Node* AiDebugLayer = nullptr;
-	cocos2d::DrawNode* AiDebugDraw = nullptr;
+	bool bShown{ false };
+	cocos2d::Node* AiDebugLayer{ nullptr };
+	cocos2d::DrawNode* AiDebugDraw{ nullptr };
 	TArray<cocos2d::Label*> AiDebugLabels;
-	cocos2d::Label* AiDebugPanel = nullptr;
-	cocos2d::Label* AiBotPanel = nullptr;
-	cocos2d::DrawNode* AiPanelBackground = nullptr;
+	cocos2d::Label* AiDebugPanel{ nullptr };
+	cocos2d::Label* AiBotPanel{ nullptr };
+	cocos2d::DrawNode* AiPanelBackground{ nullptr };
 };
 } // namespace game::view::cocos

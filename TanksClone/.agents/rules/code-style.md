@@ -16,13 +16,13 @@ Read when: writing or reviewing C++. Layout, spacing, brace placement and indent
 - File = main class name (`GameObject.h`, `GameObjectState.h`, `GameObjectView.h`). JSON keys `snake_case`.
 
 ## Flow
-- Brace initialization `{}` where it makes narrowing an error.
+- Initialize declarations with braces, `int X{ 1 };`, not `=` (checked by `tools/check_brace_init.py`; a value with a lambda body may keep `=`).
 - Keep logic flat: guard clauses with early `return`/`continue`, no `else` after them; extract a small named function when a block goes deep.
 
 ## Namespaces and includes
 - Layers: `game::model`, `game::viewmodel`, `game::ports`, `game::view::cocos`; unmigrated code stays in `game`. Forward declarations go in the owning namespace.
 - No file-level `USING_NS_CC`; write engine types in full. `using namespace X` only inside a `.cpp` or function, never in a header.
-- Each file includes what it uses and never relies on `Pch.h`; a `.cpp` does not repeat its own header's includes. Order: own header, `<std>`, `<system>`, engine, project (blank line between groups, each sorted). `model/` does not use the PCH. Prefer forward declarations in headers.
+- Each file includes what it uses and never relies on `Pch.h`; a `.cpp` does not repeat its own header's includes. Order: own header, `<std>`, `<system>`, engine, project (blank line between groups, each sorted). Prefer forward declarations in headers.
 - New files go into `.vcxproj` and `.vcxproj.filters`.
 
 ## Data

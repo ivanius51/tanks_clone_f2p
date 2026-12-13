@@ -23,16 +23,16 @@ public:
 	bool IsSettled() const;
 
 private:
-	float FullTime = 0.0f;
-	float TrailDelay = 0.0f;
-	Easing Ease = Easing::Linear;
-	bool bHasTarget = false;
-	float Target = 0.0f;
-	float From = 0.0f;
-	float Shown = 0.0f;
-	float Trail = 0.0f;
-	float Elapsed = 0.0f;
-	float Duration = 0.0f;
-	float TrailHold = 0.0f;
+	float FullTime{ 0.0f };
+	float TrailDelay{ 0.0f };
+	Easing Ease{ Easing::Linear };
+	bool bHasTarget{ false };
+	float Target{ 0.0f };
+	float From{ 0.0f };
+	float Shown{ 0.0f };
+	float Trail{ 0.0f };
+	float Elapsed{ 0.0f };
+	float Duration{ 0.0f };
+	float TrailHold{ 0.0f };
 };
 } // namespace game::model

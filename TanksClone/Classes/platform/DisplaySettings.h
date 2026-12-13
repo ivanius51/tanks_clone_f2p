@@ -14,9 +14,9 @@ struct TextureQualityConfig
 {
 	std::string SdFolder;
 	std::string HdFolder;
-	float HdScale = 1.0f;
+	float HdScale{ 1.0f };
 	/** Pixels per point everything is rasterized at (fonts, UI, sprites); a smaller set is enlarged to it when it loads. */
-	float ContentScale = 1.0f;
+	float ContentScale{ 1.0f };
 
 	const std::string& GetFolder(ETextureQuality InQuality) const;
 	float GetScale(ETextureQuality InQuality) const;
@@ -30,7 +30,7 @@ void ApplyTextureQualitySetting(int InSetting);
 int NextFpsOption(int InFps);
 
 void ApplyFpsLimit(int InFps);
-constexpr int MenuFps = 60;
+constexpr int MenuFps{ 60 };
 void ApplyMenuFrameRate();
 
 void SetVerticalSyncEnabled(bool bInEnabled);

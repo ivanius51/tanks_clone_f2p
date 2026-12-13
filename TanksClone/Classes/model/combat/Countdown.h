@@ -44,7 +44,7 @@ public:
 	}
 
 private:
-	float Interval = 1.0f;
-	float Remaining = 1.0f;
+	float Interval{ 1.0f };
+	float Remaining{ 1.0f };
 };
 } // namespace game::model

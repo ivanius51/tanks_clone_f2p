@@ -30,8 +30,8 @@ void AddObjectCastTests(TestSuite& InSuite)
 {
 	InSuite.Add("SceneCast: casts the running scene by its kind tag", [](TestContext& InContext)
 		{
-			cocos2d::Scene* Settings = view::cocos::SettingsScene::create();
-			cocos2d::Scene* Plain = cocos2d::Scene::create();
+			cocos2d::Scene* Settings{ view::cocos::SettingsScene::create() };
+			cocos2d::Scene* Plain{ cocos2d::Scene::create() };
 			InContext.Expect(view::cocos::SceneCast<view::cocos::SettingsScene>(Settings) == Settings, "a settings scene is a settings scene");
 			InContext.Expect(view::cocos::SceneCast<view::cocos::MenuScene>(Settings) == nullptr, "a settings scene is not a menu scene");
 			InContext.Expect(view::cocos::SceneCast<view::cocos::MenuScene>(Plain) == nullptr, "a plain (transition) scene is no game scene");
@@ -39,8 +39,8 @@ void AddObjectCastTests(TestSuite& InSuite)
 
 	InSuite.Add("Button::FromNode: finds buttons without dynamic_cast", [](TestContext& InContext)
 		{
-			auto CurrentButton = view::cocos::widgets::Button::create("ok", cocos2d::Size(100.0f, 30.0f), []() {});
-			auto PlainNode = cocos2d::Node::create();
+			auto CurrentButton{ view::cocos::widgets::Button::create("ok", cocos2d::Size(100.0f, 30.0f), []() {}) };
+			auto PlainNode{ cocos2d::Node::create() };
 			InContext.Expect(view::cocos::widgets::Button::FromNode(CurrentButton) == CurrentButton, "a button is found");
 			InContext.Expect(view::cocos::widgets::Button::FromNode(PlainNode) == nullptr, "a plain node is not a button");
 			InContext.Expect(view::cocos::widgets::Button::FromNode(nullptr) == nullptr, "nullptr stays nullptr"); });
@@ -54,7 +54,7 @@ void AddObjectCastTests(TestSuite& InSuite)
 			};
 
 			THandle<TestState> State(new TestState());
-			cocos2d::Node* Node = cocos2d::Sprite::create();
+			cocos2d::Node* Node{ cocos2d::Sprite::create() };
 			GetSandbox(InContext)->addChild(Node);
 
 			view::cocos::CocosObjectVisual Visual;
@@ -82,8 +82,8 @@ void AddObjectCastTests(TestSuite& InSuite)
 			};
 
 			THandle<TestState> State(new TestState());
-			cocos2d::Node* FirstNode = cocos2d::Sprite::create();
-			cocos2d::Node* SecondNode = cocos2d::Sprite::create();
+			cocos2d::Node* FirstNode{ cocos2d::Sprite::create() };
+			cocos2d::Node* SecondNode{ cocos2d::Sprite::create() };
 			GetSandbox(InContext)->addChild(FirstNode);
 			GetSandbox(InContext)->addChild(SecondNode);
 
@@ -108,12 +108,12 @@ void AddObjectCastTests(TestSuite& InSuite)
 
 	InSuite.Add("GameObject: removing visual node from parent destroys object and unregisters from factory", [](TestContext& InContext)
 		{
-			Vehicle* CurrentTank = CreateTank(InContext, PlayerTankPath());
+			Vehicle* CurrentTank{ CreateTank(InContext, PlayerTankPath()) };
 			if (!CurrentTank)
 			{
 				return;
 			}
-			cocos2d::Node* VisualNode = tests::NodeOf(*CurrentTank);
+			cocos2d::Node* VisualNode{ tests::NodeOf(*CurrentTank) };
 			InContext.Expect(VisualNode != nullptr, "tank has a visual node");
 			InContext.Expect(GameContext::Get<ObjectsFactory>().FindObject<Vehicle>(PlayerName.View()) != nullptr, "tank is in factory");
 
@@ -125,10 +125,10 @@ void AddObjectCastTests(TestSuite& InSuite)
 
 	InSuite.Add("ObjectsFactory: UpdateAll skips objects whose visual node is not running", [](TestContext& InContext)
 		{
-			cocos2d::Node* DetachedParent = cocos2d::Node::create();
+			cocos2d::Node* DetachedParent{ cocos2d::Node::create() };
 			DetachedParent->retain();
 
-			Vehicle* OffscreenTank = GameContext::Get<ObjectsFactory>().CreateFromConfig<Vehicle>(PlayerTankPath(), DetachedParent).Get();
+			Vehicle* OffscreenTank{ GameContext::Get<ObjectsFactory>().CreateFromConfig<Vehicle>(PlayerTankPath(), DetachedParent).Get() };
 			InContext.Expect(OffscreenTank != nullptr, "tank created under unattached parent");
 			if (OffscreenTank)
 			{
@@ -149,8 +149,8 @@ void AddObjectCastTests(TestSuite& InSuite)
 					};
 
 					THandle<TestState> State(new TestState());
-					cocos2d::Node* FirstNode = cocos2d::Sprite::create();
-					cocos2d::Node* SecondNode = cocos2d::Sprite::create();
+					cocos2d::Node* FirstNode{ cocos2d::Sprite::create() };
+					cocos2d::Node* SecondNode{ cocos2d::Sprite::create() };
 					GetSandbox(InContext)->addChild(FirstNode);
 					GetSandbox(InContext)->addChild(SecondNode);
 
@@ -182,12 +182,12 @@ void AddObjectCastTests(TestSuite& InSuite)
 
 	InSuite.Add("GameObject & ObjectsFactory: node removal unregisters object and non-running visuals do not tick", [](TestContext& InContext)
 		{
-					Vehicle* CurrentTank = CreateTank(InContext, PlayerTankPath());
+					Vehicle* CurrentTank{ CreateTank(InContext, PlayerTankPath()) };
 					if (!CurrentTank)
 					{
 						return;
 					}
-					cocos2d::Node* VisualNode = tests::NodeOf(*CurrentTank);
+					cocos2d::Node* VisualNode{ tests::NodeOf(*CurrentTank) };
 					InContext.Expect(GameContext::Get<ObjectsFactory>().FindObject<Vehicle>(PlayerName.View()) != nullptr, "tank registered in factory");
 
 					VisualNode->removeFromParent();
@@ -195,9 +195,9 @@ void AddObjectCastTests(TestSuite& InSuite)
 					InContext.Expect(GameContext::Get<ObjectsFactory>().FindObject<Vehicle>(PlayerName.View()) == nullptr, "GameObject removed from factory");
 
 					// Offscreen parent not attached to scene -> IsRunning() is false -> UpdateAll skips it
-					cocos2d::Node* DetachedParent = cocos2d::Node::create();
+					cocos2d::Node* DetachedParent{ cocos2d::Node::create() };
 					DetachedParent->retain();
-					Vehicle* OffscreenTank = GameContext::Get<ObjectsFactory>().CreateFromConfig<Vehicle>(PlayerTankPath(), DetachedParent).Get();
+					Vehicle* OffscreenTank{ GameContext::Get<ObjectsFactory>().CreateFromConfig<Vehicle>(PlayerTankPath(), DetachedParent).Get() };
 					if (OffscreenTank)
 					{
 						OffscreenTank->SetPosition(model::Vec2f(100.0f, 100.0f));

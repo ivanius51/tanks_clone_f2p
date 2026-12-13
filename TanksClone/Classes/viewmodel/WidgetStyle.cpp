@@ -12,7 +12,7 @@ const model::Color* WidgetColors::Find(const std::string_view InName) const
 	struct Named
 	{
 		std::string_view Name;
-		const model::Color WidgetColors::* Member;
+		const model::Color WidgetColors::*Member;
 	};
 	static constexpr Named Table[] = {
 		{ "text", &WidgetColors::TextNormal }, { "text_dim", &WidgetColors::TextDim }, { "accent", &WidgetColors::Accent },
@@ -21,7 +21,8 @@ const model::Color* WidgetColors::Find(const std::string_view InName) const
 		{ "button_pressed", &WidgetColors::ButtonPressed }, { "button_disabled", &WidgetColors::ButtonDisabled },
 		{ "button_border", &WidgetColors::ButtonBorder }, { "selection", &WidgetColors::Selection },
 		{ "screen_background", &WidgetColors::ScreenBackground }, { "grid_line", &WidgetColors::GridLine },
-		{ "dim", &WidgetColors::Dim }, { "outline", &WidgetColors::Outline } };
+		{ "dim", &WidgetColors::Dim }, { "outline", &WidgetColors::Outline }
+	};
 	for (const Named& Current : Table)
 	{
 		if (Current.Name == InName)
@@ -81,12 +82,12 @@ namespace
 		return true;
 	}
 
-	constexpr float PressedShade = 0.6f;
+	constexpr float PressedShade{ 0.6f };
 
 	ButtonStyle ReadButtonStyle(const model::IConfigNode& InNode, const WidgetColors& InPalette, const ButtonStyle& InBase)
 	{
-		ButtonStyle Result = InBase;
-		const bool bFill = ReadFill(InNode, "fill", InPalette, Result.Fill);
+		ButtonStyle Result{ InBase };
+		const bool bFill{ ReadFill(InNode, "fill", InPalette, Result.Fill) };
 		if (!ReadFill(InNode, "pressed", InPalette, Result.Pressed) && bFill)
 		{
 			Result.Pressed = Result.Fill.Scaled(PressedShade);
@@ -144,8 +145,8 @@ WidgetStyle WidgetStyle::FromConfig(const model::IConfigNode* const InNode, TArr
 	Root.Read("decorative_font_scale", Result.DecorativeFontScale);
 	Root.Read("label_outline", Result.LabelOutline);
 
-	const model::ConfigFields Colors = Root.Child("colors");
-	WidgetColors& Palette = Result.Colors;
+	const model::ConfigFields Colors{ Root.Child("colors") };
+	WidgetColors& Palette{ Result.Colors };
 	Colors.Read("text", Palette.TextNormal);
 	Colors.Read("text_dim", Palette.TextDim);
 	Colors.Read("accent", Palette.Accent);
@@ -172,7 +173,7 @@ WidgetStyle WidgetStyle::FromConfig(const model::IConfigNode* const InNode, TArr
 	{
 		for (const std::string& Id : Styles->GetKeys())
 		{
-			const ButtonStyle Style = ReadButtonStyle(*Styles->FindChild(Id), Palette, Result.DefaultButton);
+			const ButtonStyle Style{ ReadButtonStyle(*Styles->FindChild(Id), Palette, Result.DefaultButton) };
 			if (Id == "default")
 			{
 				Result.DefaultButton = Style;
@@ -182,17 +183,17 @@ WidgetStyle WidgetStyle::FromConfig(const model::IConfigNode* const InNode, TArr
 		}
 	}
 
-	const model::ConfigFields Button = Root.Child("button");
+	const model::ConfigFields Button{ Root.Child("button") };
 	Button.Read("height", Result.ButtonHeight);
 	Button.Read("border", Result.BorderWidth);
 
 
-	const model::ConfigFields Toast = Root.Child("toast");
+	const model::ConfigFields Toast{ Root.Child("toast") };
 	Toast.Read("font_size", Result.ToastFontSize);
 	Toast.Read("show_time", Result.ToastShowTime);
 	Toast.Read("fade_time", Result.ToastFadeTime);
 	Root.Read("scene_fade_time", Result.SceneFadeTime);
-	const model::ConfigFields Hints = Root.Child("hints");
+	const model::ConfigFields Hints{ Root.Child("hints") };
 	Hints.Read("margin", Result.HintsMargin);
 	return Result;
 }

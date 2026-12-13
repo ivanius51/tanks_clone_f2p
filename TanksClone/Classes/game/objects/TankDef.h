@@ -15,35 +15,35 @@ namespace game
 /** One boss phase: what the tank gains once its health share drops to HealthBelow. */
 struct TankPhaseDef
 {
-	float HealthBelow = 0.5f;
+	float HealthBelow{ 0.5f };
 	TArray<AbilityDef> Abilities;
 	TArray<FPersistentString> Buffs;
 	FPersistentString SummonConfig;
-	int SummonCount = 0;
-	float SummonSpacingTiles = 1.5f;
+	int SummonCount{ 0 };
+	float SummonSpacingTiles{ 1.5f };
 	model::ResourceId Sound;
 };
 
 /** Vehicle-specific settings of a tank config, on top of what MovableObject reads. */
 struct TankDef
 {
-	float Armor = 0.0f;
-	float ReloadTime = 0.5f;
-	int MaxAmmo = 10;
+	float Armor{ 0.0f };
+	float ReloadTime{ 0.5f };
+	int MaxAmmo{ 10 };
 	TArray<WeaponDef> Weapons;
 	TArray<AbilityDef> Abilities;
 	TArray<FPersistentString> PermanentBuffs;
-	EEnemyType EnemyKind = EEnemyType::Medium;
-	int ScoreReward = 100;
-	int CoinReward = 10;
+	EEnemyType EnemyKind{ EEnemyType::Medium };
+	int ScoreReward{ 100 };
+	int CoinReward{ 10 };
 	FPersistentString DropTable;
 	FPersistentString SplitInto;
-	int SplitCount = 0;
-	float SplitSpacingTiles = 0.6f;
-	bool bFrontalShield = false;
-	float RearDamageScale = 1.0f;
+	int SplitCount{ 0 };
+	float SplitSpacingTiles{ 0.6f };
+	bool bFrontalShield{ false };
+	float RearDamageScale{ 1.0f };
 	TArray<TankPhaseDef> Phases;
-	EAiType Ai = EAiType::None;
+	EAiType Ai{ EAiType::None };
 	model::ResourceId BotPreset;
 	model::AiSwitches AiFeatures;
 	model::ResourceId HitSound;

@@ -22,12 +22,12 @@ namespace
 
 bool Write(const std::string_view InRoot, const std::string_view InPath, const std::string_view InText)
 {
-	const std::string Source = model::JoinSourcePath(InRoot, InPath);
+	const std::string Source{ model::JoinSourcePath(InRoot, InPath) };
 	if (!WriteFile(Source, InText))
 	{
 		return false;
 	}
-	const std::string Running = GameContext::Get().GetFileSource().Locate(std::string(InPath));
+	const std::string Running{ GameContext::Get().GetFileSource().Locate(std::string(InPath)) };
 	std::error_code Error;
 	if (!Running.empty() && !std::filesystem::equivalent(Running, Source, Error))
 	{

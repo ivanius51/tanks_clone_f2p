@@ -8,12 +8,14 @@ A level is one JSON file. Built-in levels are `configs/levels/campaign/level_N.j
 |---|---|---|
 | `name` | yes | String id (`LEVEL_1`) or plain text |
 | `tileset` | no | Atlas key from `configs/resources/atlases.json` (`field`, `desert`) |
+| `ally` | no | `true`: an AI ally tank is called beside the player when the level starts (`LevelSimulation::SpawnAlly`; levels 5-6) |
+| `seed` | no | Non-negative integer that seeds the generated look of the level (tile variants); absent = the run seed plus the level number |
 | `music` | no | Track id from `configs/music.json` / `resources/sounds.json` |
 | `rows` | yes | 11 strings of 16 characters (`GridRows` x `GridColumns`), one character per tile |
 | `enemies` | one of | Simple form: `{ "total", "max_alive", "spawn_interval", "types": [enemy ids] }` |
 | `spawners` + `waves` | one of | Advanced form. `spawners`: one character -> `{ types, enemies, exclude_types, exclude }`. `waves`: `[ { delay, max_alive, interval, spawns: [ { spawner, count } ] } ]` |
 | `ai_features` | no | `{ feature: bool }` switches (`dodge`, `lead_shots`, ...), applied over the AI profile, enemy config and difficulty |
-| `script` | no | Scripted scene (`model::Script`): `actors` (`"a": "enemy#1"`) and `steps` (`wait`, `move_to`, `move_by`, `face`, `line_up`, `shoot`, `caption`, `until`, and setup steps `set_health` (share), `buff` (id), `tactic` (name), `end_level` (`win` or `lose`), `lock_input` / `unlock_input` (`true`; the player's keys stop and are released, `Pause` still works; the script's end unlocks), and camera steps `camera_zoom` (factor on the normal map scale, 0.25-4), `camera_focus` (`player` or an actor, followed while it moves), `camera_move` (a cell `[x, y]`) and `camera_reset` (back to the player and zoom 1), each with `seconds` (0 = at once) and `blocking` (default true: the next step waits for the transition); `until` also takes `kills>=N`, `defeated>=N`, `pickups>=N`, `wave>=N` and `player.in_area:x,y,w,h`) |
+| `script` | no | Scripted scene (`model::Script`): `actors` (`"a": "enemy#1"`) and `steps` (`wait`, `move_to`, `move_by`, `face`, `line_up`, `shoot`, `caption`, `until`, camera steps (`camera_zoom`, `camera_focus`, `camera_move`, `camera_reset`), `lock_input` / `unlock_input`, `command`, and setup steps `set_health` (share), `buff` (id), `tactic` (name), `end_level` (`win` or `lose`), `lock_input` / `unlock_input` (`true`; the player's keys stop and are released, `Pause` still works; the script's end unlocks), and camera steps `camera_zoom` (factor on the normal map scale, 0.25-4), `camera_focus` (`player` or an actor, followed while it moves), `camera_move` (a cell `[x, y]`) and `camera_reset` (back to the player and zoom 1), each with `seconds` (0 = at once) and `blocking` (default true: the next step waits for the transition); `until` also takes `kills>=N`, `defeated>=N`, `pickups>=N`, `wave>=N` and `player.in_area:x,y,w,h`) |
 | `objects` | no | `[ { "config": "cfg.x", "cell": [x, y], "name": "crate" } ]`: sparse objects, spawned by `GameScene::BuildLevel` after the rows; the editor places them on its Objects layer |
 | `points` | no | `{ "a": [4, 2] }`: invisible named cells that spawners and script steps will link to; the editor adds, selects, renames (names from `point_names` in `configs/editor/palette.json`) and erases them on its Points layer |
 | `ground` | no | Floor rows, same size as `rows`, one character per cell from the legend's `ground` list (`.` = plain). Roads and mud change the driving speed and whether tanks leave marks (`model::GroundMap`, `GroundManager`); drawn tinted in the background |
@@ -26,13 +28,14 @@ A level is one JSON file. Built-in levels are `configs/levels/campaign/level_N.j
 
 ## Legend (characters in `rows`)
 
-One table, `configs/level_legend.json` (`cfg.level_legend`), read by `model::LevelLegend` (engine-free, `model/LevelLegend.*`) and held by `LevelLegendManager`. `LevelLoader::Validate`, `LevelLoader::BuildPathGrid`, the `GameScene` spawn code and the editor palette all read it, so a new object is a data change only. Entry keys:
+One table, `configs/levels/legend.json` (`cfg.level_legend`), read by `model::LevelLegend` (engine-free, `model/LevelLegend.*`) and held by `LevelLegendManager`. `LevelLoader::Validate`, `LevelLoader::BuildPathGrid`, the `GameScene` spawn code and the editor palette all read it, so a new object is a data change only. Entry keys:
 
 | Key | Meaning |
 |---|---|
 | `tile` | One character, or several (`"123456789"`) sharing the entry |
-| `role` | `empty`, `wall` (spawned from `config`, tileset frame applied), `prop` (any object from `config`), `pickup` (`config` lies in a supply crate), `crate` (crate with a random pickup), `player`, `spawner` |
+| `role` | `empty`, `wall` (spawned from `config`, tileset frame applied), `building` (a hollow wall of `size` 2 or 4 tiles that wears down from any side; `K`, `L`), `prop` (any object from `config`), `pickup` (`config` lies in a supply crate), `crate` (crate with a random pickup), `player`, `spawner` |
 | `config` | Object config id (`cfg.*`); required for `wall`, `prop`, `pickup`; gives the editor picture and scale |
+| `size` | Tiles per side of a `building` (2 or 4) |
 | `frame`, `scale` | Editor picture for entries without a config (player, spawners) |
 | `pass` | Path grid: `open` (default), `breakable` (shot apart), `blocked` |
 | `unique` | At most one on a map (`H`); the player start is always exactly one |
@@ -57,6 +60,7 @@ Current characters (see the file for the truth):
 | `F` | fuel barrel | `fuel_barrel` | breakable |
 | `A` / `R` | ammo / repair pickup | `bonus_ammo` / `bonus_repair` | open |
 | `C` | supply crate | `crate` | breakable |
+| `K` / `L` | building 2x2 / 4x4 tiles | `building_city_2` / `building_city_4` | breakable |
 
 An unknown character is rejected (`LEVEL_ERROR_TILE`). The code keeps only `namespace tiles` (`Empty`, `Brick`, `Stone`, `Wood`, `PlayerSpawn`, `EnemySpawn`, `Ammo`, `Repair`) for maps it builds itself (editor start map, tests); a unit test checks they exist in the legend.
 

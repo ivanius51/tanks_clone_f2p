@@ -1,12 +1,13 @@
 #include "model/render/WorldGrade.h"
 
 #include <string>
+#include "model/base/ConfigNode.h"
 
 namespace game::model
 {
 namespace
 {
-	constexpr int MaxChannel = 255;
+	constexpr int MaxChannel{ 255 };
 
 	std::uint8_t ScaleChannel(const std::uint8_t InBase, const std::uint8_t InGrade)
 	{
@@ -24,7 +25,7 @@ void WorldGrade::Load(const IConfigNode& InNode)
 	}
 	for (const std::string& Key : TilesetList->GetKeys())
 	{
-		Color Value = DefaultColor;
+		Color Value{ DefaultColor };
 		if (TilesetList->TryRead(Key, Value))
 		{
 			Tilesets[Key] = Value;

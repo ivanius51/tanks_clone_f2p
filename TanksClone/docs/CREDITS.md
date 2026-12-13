@@ -25,6 +25,10 @@ Music tracks, all CC0 (public domain) unless noted, from OpenGameArt.org. Genera
 
 Textures (reference, not shipped yet): West, "Wall, grass, rock, stone, wood and dirt (480)", CC0, https://opengameart.org/content/wall-grass-rock-stone-wood-and-dirt-480
 
+## Input prompts
+
+Gamepad, keyboard and mouse button glyphs (`Resources/textures/input/`, `textures_hd/input/`): "Input Prompts" 1.5 by Kenney (www.kenney.nl), CC0, https://kenney.nl/assets/input-prompts. Converted to plist atlases by `tools/kenney_prompts_to_plist.py`.
+
 ## AI-generated music
 
 - Techno cinematic (take 1, take 3): generated with Stable Audio (https://stableaudio.com/)

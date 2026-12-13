@@ -20,8 +20,8 @@ public:
 	static float ChooseDistance(float InTargetDistance, float InMin, float InMax);
 
 private:
-	float Distance = 0.0f;
-	float Travelled = 0.0f;
-	bool bFlying = false;
+	float Distance{ 0.0f };
+	float Travelled{ 0.0f };
+	bool bFlying{ false };
 };
 } // namespace game::model

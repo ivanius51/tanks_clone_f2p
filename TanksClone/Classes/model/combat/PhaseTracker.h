@@ -17,6 +17,6 @@ public:
 
 private:
 	TArray<float> Thresholds;
-	int NextPhase = 0;
+	int NextPhase{ 0 };
 };
 } // namespace game::model

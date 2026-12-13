@@ -8,8 +8,6 @@
 
 #include "cocos2d.h"
 
-#include "game/level/LevelLoader.h"
-#include "model/editor/EditorDocument.h"
 #include "model/editor/EditorHistory.h"
 #include "model/editor/EditorLayout.h"
 #include "model/editor/EditorPalette.h"
@@ -23,6 +21,17 @@
 #include "templates/TUniquePtr.h"
 #include "ui/LayoutWidget.h"
 #include "ui/Widgets.h"
+
+namespace game
+{
+struct LevelData;
+}
+
+namespace game::model
+{
+class EditorDocument;
+struct EditorCell;
+}
 
 namespace game::view::cocos
 {
@@ -166,21 +175,21 @@ private:
 	EditorLibraryPanel LibraryPanel{ Workspace };
 	EditorContextMenu Menu;
 
-	cocos2d::Node* DocksLayer = nullptr;
-	LayoutWidget* EnemyStepper = nullptr;
+	cocos2d::Node* DocksLayer{ nullptr };
+	LayoutWidget* EnemyStepper{ nullptr };
 	std::array<LayoutWidget*, 3> DockHandles{};
 	std::array<TArray<LayoutWidget*>, 3> DockTabs;
 	TArray<LayoutWidget*> HistoryRows;
 	TArray<LayoutWidget*> PaletteTiles;
-	std::size_t LeftTab = 0;
-	bool bRebuildPending = false;
-	std::size_t RightTab = 0;
+	std::size_t LeftTab{ 0 };
+	bool bRebuildPending{ false };
+	std::size_t RightTab{ 0 };
 	TArray<std::size_t> TabEntries;
-	std::size_t ActiveTab = 0;
-	std::size_t SelectedEntry = 0;
-	DragMode Drag = DragMode::None;
-	bool bPanning = false;
-	bool bFirstPoint = false;
+	std::size_t ActiveTab{ 0 };
+	std::size_t SelectedEntry{ 0 };
+	DragMode Drag{ DragMode::None };
+	bool bPanning{ false };
+	bool bFirstPoint{ false };
 	model::Vec2f PanFrom;
 };
 } // namespace game::view::cocos

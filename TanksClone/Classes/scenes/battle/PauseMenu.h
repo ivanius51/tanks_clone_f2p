@@ -18,10 +18,13 @@ namespace game::view::cocos
 /** What the pause menu asks of the game scene. */
 struct PauseContext
 {
-	cocos2d::Node* Host = nullptr;
+	cocos2d::Node* Host{ nullptr };
 	const TArray<std::pair<std::string, TFunction<void(), UiCallbackInlineSize>>>* ExtraButtons = nullptr;
-	bool bFromEditor = false;
-	bool bAllowCheats = false;
+	bool bFromEditor{ false };
+	bool bAllowCheats{ false };
+	/** The guest's profile line; empty when there is none to choose. */
+	TFunction<std::string(), UiCallbackInlineSize> ProfileCaption;
+	TFunction<void(), UiCallbackInlineSize> NextProfile;
 	TFunction<Vehicle*(), UiCallbackInlineSize> GetPlayer;
 	TFunction<bool(), UiCallbackInlineSize> IsAutoAi;
 	TFunction<void(bool), UiCallbackInlineSize> SetAutoAi;
@@ -43,13 +46,16 @@ public:
 	void Reset();
 
 private:
-	void ShowPauseMenu();
+	void ShowPauseMenu(const std::string& InFocusId = std::string());
+	/** Asks before an action that throws progress away; "no" and Back return to the pause menu. */
+	void ShowConfirm(std::string_view InMenuId, const TFunction<void(), UiCallbackInlineSize>& InOnYes);
 	void ShowOptions();
 	void HideLayers();
 
 	PauseContext Context;
-	cocos2d::Node* PauseOverlay = nullptr;
-	cocos2d::Node* OptionsOverlay = nullptr;
-	bool bPaused = false;
+	cocos2d::Node* PauseOverlay{ nullptr };
+	cocos2d::Node* OptionsOverlay{ nullptr };
+	bool bPaused{ false };
+	bool bConfirming{ false };
 };
 } // namespace game::view::cocos

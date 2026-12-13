@@ -1,5 +1,6 @@
 #include "scenes/GameScene.h"
 
+#include <iterator>
 #include <algorithm>
 #include <cmath>
 #include <filesystem>
@@ -56,6 +57,15 @@
 #include "ui/SquadHud.h"
 #include "ui/RenderOrder.h"
 #include "ui/Widgets.h"
+#include "game/level/LevelLoader.h"
+#include "model/base/ResourceId.h"
+#include "model/progression/DifficultyBook.h"
+#include "ports/IMergedWalls.h"
+#include "ports/IStorage.h"
+#include "model/editor/EditorDocument.h"
+#include "core/GameSession.h"
+#include "ports/IAudioOutput.h"
+#include "model/render/ScreenLayout.h"
 
 namespace game::view::cocos
 {
@@ -64,9 +74,9 @@ namespace
 {
 	void ApplyLevelLook(const LevelData& InLevel, const std::string& InTileset)
 	{
-		DepthLook& Depth = GameContext::Get<DepthLook>();
+		DepthLook& Depth{ GameContext::Get<DepthLook>() };
 		Depth.SetLevelTileset(InTileset, InLevel.Grade);
-		const model::JsonValue& LightValue = InLevel.Extra.IsObject() ? InLevel.Extra.Get("light") : InLevel.Extra;
+		const model::JsonValue& LightValue{ InLevel.Extra.IsObject() ? InLevel.Extra.Get("light") : InLevel.Extra };
 		if (!LightValue.IsObject())
 		{
 			return;
@@ -77,7 +87,7 @@ namespace
 
 	bool LoadCampaignLevel(const std::string& InCampaignId, const int InPosition, LevelData& OutLevel)
 	{
-		const ports::IStorage& Storage = GameContext::Get().GetStorage();
+		const ports::IStorage& Storage{ GameContext::Get().GetStorage() };
 		model::CustomLibrary Library;
 		Library.Load(Storage);
 		const model::CampaignDef* const Found = Library.FindCampaign(InCampaignId);
@@ -85,15 +95,17 @@ namespace
 		{
 			return false;
 		}
-		FPersistentString LevelId = Found->LevelIds[InPosition];
-		const std::optional<std::string> Text = Storage.ReadText(model::CustomLibrary::LevelFileName(LevelId));
-		const std::string ConfigId = "custom." + LevelId.ToString();
+		FPersistentString LevelId{ Found->LevelIds[InPosition] };
+		const std::optional<std::string> Text{ Storage.ReadText(model::CustomLibrary::LevelFileName(LevelId)) };
+		const std::string ConfigId{ "custom." + LevelId.ToString() };
 		return Text && GameContext::Get<ConfigReader>().LoadConfigText(*Text, ConfigId) && LevelLoader::Load(ConfigId, OutLevel);
 	}
 
-	constexpr float ResultDelayWin = 15.0f; // time left to pick up the bonuses still on the map
-	constexpr float ResultDelayLose = 1.4f;
-	constexpr float CullMarginTiles = 2.0f;
+	constexpr float ResultDelayWin{ 15.0f }; // time left to pick up the bonuses still on the map
+	constexpr float ResultDelayLose{ 1.4f };
+	constexpr float CullMarginTiles{ 2.0f };
+	/** Space kept between the players and the edge of the view when the co-op camera zooms out. */
+	constexpr float GroupCameraMarginTiles{ 3.0f };
 
 }
 
@@ -120,7 +132,7 @@ cocos2d::Scene* GameScene::CreateCampaignScene(const std::string& InCampaignId, 
 
 cocos2d::Scene* GameScene::CreateCampaignScene(FPersistentString InCampaignId, const int InPosition)
 {
-	std::string CampaignId = InCampaignId.ToString();
+	std::string CampaignId{ InCampaignId.ToString() };
 	const CampaignRef Reference{ CampaignId, InPosition };
 	return create(CustomLevel, Origin::Menu, nullptr, true, nullptr, &Reference);
 }
@@ -176,7 +188,7 @@ const PlayerBot* GameScene::GetBot() const
 GameScene* GameScene::create(const int InLevelIndex, const Origin InOrigin, const LevelData* const InProvided, const bool bInWithBot, ResourceHolder* const InPreloaded,
 	const CampaignRef* const InCampaign)
 {
-	GameScene* NewGameScene = new (std::nothrow) GameScene();
+	GameScene* NewGameScene{ new (std::nothrow) GameScene() };
 	if (NewGameScene && NewGameScene->init(InLevelIndex, InOrigin, InProvided, bInWithBot, InPreloaded, InCampaign))
 	{
 		NewGameScene->autorelease();
@@ -206,14 +218,14 @@ bool GameScene::init(const int InLevelIndex, const Origin InOrigin, const LevelD
 		Campaign = *InCampaign;
 	}
 
-	ReplayRequest Request = ReplaySession::TakeRequest();
-	const bool bFromReplay = !InProvided && Request.Playback.Has() && !Request.Playback.Get().Preconditions.LevelData.empty();
+	ReplayRequest Request{ ReplaySession::TakeRequest() };
+	const bool bFromReplay{ !InProvided && Request.Playback.Has() && !Request.Playback.Get().Preconditions.LevelData.empty() };
 
-	bool CurrentbLoaded = false;
+	bool CurrentbLoaded{ false };
 	if (bFromReplay)
 	{
 		// The recording carries its level, whatever was opened.
-		const model::ReplayPreconditions& Before = Request.Playback.Get().Preconditions;
+		const model::ReplayPreconditions& Before{ Request.Playback.Get().Preconditions };
 		LevelIndex = Before.LevelIndex;
 		CurrentbLoaded = GameContext::Get<ConfigReader>().LoadConfigText(Before.LevelData, "replay_level") && LevelLoader::Load("replay_level", Level);
 	}
@@ -259,7 +271,7 @@ bool GameScene::init(const int InLevelIndex, const Origin InOrigin, const LevelD
 	else
 	{
 		Resources.Reset(new ResourceHolder());
-		const ResourceSet Needed = Manifest.GetLevelResources(Level, GameContext::Get<AudioManager>().IsEnabled());
+		const ResourceSet Needed{ Manifest.GetLevelResources(Level, GameContext::Get<AudioManager>().IsEnabled()) };
 		for (const std::string& CurrentAtlas : Needed.Atlases)
 		{
 			Resources->AddAtlas(CurrentAtlas);
@@ -298,7 +310,7 @@ bool GameScene::init(const int InLevelIndex, const Origin InOrigin, const LevelD
 	PlayClip->addChild(PlayArea);
 	// A level's own seed wins; otherwise the run's seed plus the level number: the look differs between runs, never within one.
 	static const unsigned RunSeed = static_cast<unsigned>(model::GameRandom().GetSeed());
-	const unsigned MergeSeed = Level.Seed ? *Level.Seed : (IsCustom() ? 7u : RunSeed + static_cast<unsigned>(InLevelIndex + 1));
+	const unsigned MergeSeed{ Level.Seed ? *Level.Seed : (IsCustom() ? 7u : RunSeed + static_cast<unsigned>(InLevelIndex + 1)) };
 	Scenery.BuildGround(Level, Tileset, MergeSeed, *PlayArea);
 
 	World = Node::create();
@@ -355,6 +367,23 @@ void GameScene::InitParts()
 	Menu.ExtraButtons = &ExtraPauseButtons;
 	Menu.bFromEditor = OpenedFrom == Origin::Editor;
 	Menu.bAllowCheats = !bTestRun && !IsPlayback();
+	Menu.ProfileCaption = [this]()
+	{
+		if (bTestRun || IsPlayback() || !GameContext::Get<InputManager>().IsSlotTaken(1))
+		{
+			return std::string();
+		}
+		// A guest who joined from this menu has no tank yet, so no profile either.
+		GameContext::Get<ProfileManager>().EnsureSeatProfile(1);
+		std::string Result{ Text("COOP_PROFILE_NEXT_LEVEL") };
+		if (const std::size_t At = Result.find("{0}"); At != std::string::npos)
+		{
+			Result.replace(At, 3, GameContext::Get<ProfileManager>().GetForSeat(1).Name);
+		}
+		return Result;
+	};
+	Menu.NextProfile = []()
+	{ GameContext::Get<ProfileManager>().CycleSeatProfile(1); };
 	Menu.GetPlayer = [this]()
 	{ return Player; };
 	Menu.IsAutoAi = [this]()
@@ -366,6 +395,9 @@ void GameScene::InitParts()
 	Menu.Leave = [this]()
 	{ Leave(); };
 	Pause.Init(Menu);
+	// Player 2 may already be bound (a restart, the next level): that is not a new join.
+	const InputManager& Bound{ GameContext::Get<InputManager>() };
+	SecondSlotState = !Bound.IsSlotTaken(1) ? 0 : (Bound.IsSlotSuspended(1) ? 2 : 1);
 }
 
 void GameScene::FinishInit()
@@ -379,7 +411,7 @@ void GameScene::FinishInit()
 		GameContext::Get<model::SimulationClock>().ResetGameplay();
 		GameContext::Get<model::SimulationClock>().SetTimeScale(0.0f);
 	}
-	const model::Vec2f PlayerSpawn = Builder->GetPlayerSpawn();
+	const model::Vec2f PlayerSpawn{ Builder->GetPlayerSpawn() };
 	SpawnPlayer(cocos2d::Vec2(PlayerSpawn.X, PlayerSpawn.Y));
 	if (Level.bAlly)
 	{
@@ -403,10 +435,37 @@ void GameScene::FinishInit()
 	Info.Director = &Director;
 	Info.ShowBanner = [this](const std::string& InText)
 	{ ShowBanner(InText); };
+	// Asked only when a new tank is made: a tank taken back keeps the profile it started with.
+	Info.GetLoadout = [this](const std::size_t InSlot)
+	{
+		const model::SeatLoadout Result{ MakeSeatLoadout(InSlot) };
+		SeatProfiles[InSlot] = GameContext::Get<ProfileManager>().GetForSeat(InSlot).Id;
+		return Result;
+	};
+	Info.OnSeatDied = [this](const std::size_t InSlot)
+	{ RecordSeatDeath(InSlot); };
 	Info.GetPlayer = [this]() -> const Vehicle*
 	{ return Player; };
 	Info.EndLevel = [this](const bool bInWon)
 	{ Finish(bInWon, bInWon ? ResultDelayWin : ResultDelayLose); };
+	Info.RecordSlot = [this](const std::size_t InSlot, const bool bInTaken)
+	{
+		if (Replay)
+		{
+			if (bInTaken)
+			{
+				Replay->RecordLoadout(InSlot, MakeSeatLoadout(InSlot));
+			}
+			Replay->RecordSlot(InSlot, bInTaken);
+		}
+	};
+	Info.RecordSlotCommand = [this](const std::size_t InSlot, const ECommandType InCommand)
+	{
+		if (Replay)
+		{
+			Replay->RecordSlotCommand(InSlot, InCommand);
+		}
+	};
 	Sim.Start(std::move(Info));
 
 	AddActionHandler(this, [this](const model::InputAction InAction)
@@ -422,7 +481,7 @@ void GameScene::FinishInit()
 				if (IsPlayback() && InAction >= model::InputAction::SelectItem1 && InAction <= model::InputAction::SelectItem3)
 				{
 					// 1, 2, 3: half, normal and double speed; effects and animations follow.
-					const float Speed = InAction == model::InputAction::SelectItem1 ? 0.5f : (InAction == model::InputAction::SelectItem2 ? 1.0f : 2.0f);
+					const float Speed{ InAction == model::InputAction::SelectItem1 ? 0.5f : (InAction == model::InputAction::SelectItem2 ? 1.0f : 2.0f) };
 					cocos2d::Director::getInstance()->getScheduler()->setTimeScale(Speed);
 					ShowBanner(Text("REPLAY_SPEED") + (Speed < 1.0f ? " x0.5" : (Speed > 1.0f ? " x2" : " x1")));
 				}
@@ -430,10 +489,10 @@ void GameScene::FinishInit()
 				{
 					// Bars under the tanks, corner chips, off; the profile keeps the choice, as the settings do.
 					static constexpr const char* Modes[] = { "SQUAD_HUD_BARS", "SQUAD_HUD_CHIPS", "SQUAD_HUD_OFF" };
-					PlayerProfile& Profile = GameContext::Get<ProfileManager>().Get();
-					Profile.SquadHudMode = (Profile.SquadHudMode + 1) % static_cast<int>(std::size(Modes));
+					DeviceSettings& Settings{ GameContext::Get<ProfileManager>().GetSettings() };
+					Settings.SquadHudMode = (Settings.SquadHudMode + 1) % static_cast<int>(std::size(Modes));
 					GameContext::Get<ProfileManager>().Save();
-					ShowBanner(Text("SETTINGS_SQUAD_HUD") + ": " + Text(Modes[Profile.SquadHudMode]));
+					ShowBanner(Text("SETTINGS_SQUAD_HUD") + ": " + Text(Modes[Settings.SquadHudMode]));
 				}
 				else if (InAction == model::InputAction::Pause)
 				{
@@ -486,26 +545,23 @@ void GameScene::FinishInit()
 
 void GameScene::StartReplay(ReplayRequest InRequest)
 {
-	ProfileManager& Profiles = GameContext::Get<ProfileManager>();
+	ProfileManager& Profiles{ GameContext::Get<ProfileManager>() };
 	model::ReplayPreconditions Before;
 	Before.Level = IsCampaignLevel() ? "campaign_" + std::to_string(Campaign.Position) : std::to_string(LevelIndex);
 	Before.LevelData = bTestRun ? std::string() : LevelLoader::ToJson(Level);
 	Before.LevelIndex = LevelIndex;
-	Before.Difficulty = Profiles.Get().Difficulty;
-	for (const auto& Upgrade : Profiles.Get().Upgrades)
+	Before.Difficulty = Profiles.GetOwner().Difficulty;
+	for (const auto& Upgrade : Profiles.GetOwner().Upgrades)
 	{
 		Before.Upgrades.PushBack({ std::string(Upgrade.Key.View()), Upgrade.Value });
 	}
-	if (const int* const Deaths = Profiles.Get().LevelDeaths.Find(LevelIndex))
-	{
-		Before.LevelDeaths = *Deaths;
-	}
+	Before.LevelDeaths = Profiles.GetOwner().DamageSteps;
 	Before.Build = __DATE__ " " __TIME__;
 	// Real levels are always recorded; test runs only when asked.
 	std::filesystem::path Folder;
 	if (!bTestRun)
 	{
-		const std::string Writable = cocos2d::FileUtils::getInstance()->getWritablePath() + "replays";
+		const std::string Writable{ cocos2d::FileUtils::getInstance()->getWritablePath() + "replays" };
 		Folder = std::filesystem::path(reinterpret_cast<const char8_t*>(Writable.c_str()));
 	}
 	Replay = ReplaySession::Create(std::move(InRequest), std::move(Before), Folder);
@@ -517,8 +573,8 @@ void GameScene::StartReplay(ReplayRequest InRequest)
 	model::GameRandom().SetSeed(Replay->GetSeed());
 	if (IsPlayback() && !bTestRun)
 	{
-		const model::ReplayPreconditions& Recorded = Replay->GetPreconditions();
-		Profiles.BeginOverride(Recorded.Difficulty, Recorded.Upgrades, Recorded.LevelIndex, Recorded.LevelDeaths);
+		const model::ReplayPreconditions& Recorded{ Replay->GetPreconditions() };
+		Profiles.BeginOverride(Recorded.Difficulty, Recorded.Upgrades, Recorded.LevelDeaths);
 		bOverridesProfile = true;
 	}
 }
@@ -536,11 +592,27 @@ void GameScene::AttachReplay()
 	if (IsPlayback())
 	{
 		Bot.Reset();
-		Replay->BeginPlayback([this](const std::string&, const ECommandType InCommand)
+		Sim.UseRecordedSlots();
+		Replay->BeginPlayback([this](const std::string& InActor, const ECommandType InCommand)
 			{
-			if (Player && !Player->IsDestroying())
+			std::size_t Slot{ 0 };
+			switch (ReplaySession::ReadActor(InActor, Slot))
 			{
-				Player->Control(InCommand);
+			case ReplaySession::EActor::Join:
+				Sim.SetRecordedSlot(Slot, true);
+				break;
+			case ReplaySession::EActor::Leave:
+				Sim.SetRecordedSlot(Slot, false);
+				break;
+			case ReplaySession::EActor::Command:
+				Sim.ControlSlot(Slot, InCommand);
+				break;
+			case ReplaySession::EActor::Main:
+				if (Player && !Player->IsDestroying())
+				{
+					Player->Control(InCommand);
+				}
+				break;
 			} });
 		cocos2d::DrawNode* const GhostLayer = cocos2d::DrawNode::create();
 		Ghosts.SetLayer(GhostLayer);
@@ -577,13 +649,13 @@ void GameScene::RunFrame(const float InDelta, const std::chrono::microseconds In
 	if (!IsPlayback())
 	{
 		// Whole microseconds, so the recording holds exactly the time the game was given.
-		const std::uint32_t Microseconds = static_cast<std::uint32_t>(std::max(1.0f, std::round(InDelta * 1000000.0f)));
+		const std::uint32_t Microseconds{ static_cast<std::uint32_t>(std::max(1.0f, std::round(InDelta * 1000000.0f))) };
 		Replay->RecordFrame(Microseconds);
 		AdvanceGame(static_cast<float>(Microseconds) * 0.000001f, InBudget);
 		return;
 	}
 	// Playback runs recorded frames as their time comes due: slower than recorded repeats a picture, faster skips some.
-	constexpr int MaxFramesPerPicture = 16;
+	constexpr int MaxFramesPerPicture{ 16 };
 	GameContext::Get<PlayerInputController>().SetLocked(true);
 	PlaybackBacklog += InDelta;
 	for (int Count = 0; Count < MaxFramesPerPicture && !Outcome.IsFinished(); ++Count)
@@ -598,13 +670,13 @@ void GameScene::RunFrame(const float InDelta, const std::chrono::microseconds In
 			}
 			break;
 		}
-		const float Seconds = static_cast<float>(Frame->Microseconds) * 0.000001f;
+		const float Seconds{ static_cast<float>(Frame->Microseconds) * 0.000001f };
 		if (PlaybackBacklog < Seconds * 0.5f)
 		{
 			break;
 		}
 		PlaybackBacklog -= Seconds;
-		model::Scheduler& Events = GameContext::Get<model::Scheduler>();
+		model::Scheduler& Events{ GameContext::Get<model::Scheduler>() };
 		TOptional<std::uint32_t> Limit;
 		Limit.Set(Frame->DueEvents);
 		Events.SetRunLimit(Limit);
@@ -634,7 +706,7 @@ void GameScene::AdvanceGame(const float InDelta, const std::chrono::microseconds
 	Simulate(InDelta);
 	if (Replay->IsCheckStep() && !Outcome.IsFinished())
 	{
-		Replay->Check(ComputeStateHash());
+		Replay->Check(LevelRunner::ComputeStateHash(Replay->HashesSeatTotals() ? &Session : nullptr));
 	}
 }
 
@@ -683,7 +755,7 @@ void GameScene::onEnterTransitionDidFinish()
 {
 	TypedScene::onEnterTransitionDidFinish();
 	// After the transition: the previous level's onExit (which restores the menu rate) has already run.
-	ApplyFpsLimit(GameContext::Get<ProfileManager>().Get().FpsLimit);
+	ApplyFpsLimit(GameContext::Get<ProfileManager>().GetSettings().FpsLimit);
 }
 
 void GameScene::onExit()
@@ -748,7 +820,7 @@ float GameScene::GetLoadProgress() const
 
 namespace
 {
-	constexpr float IdleWaveDelay = 1.0e6f;
+	constexpr float IdleWaveDelay{ 1.0e6f };
 }
 
 cocos2d::Scene* GameScene::CreateLightEditorScene(const int InSpawnIndex)
@@ -759,7 +831,7 @@ cocos2d::Scene* GameScene::CreateLightEditorScene(const int InSpawnIndex)
 	{
 		return nullptr;
 	}
-	const int Index = std::clamp(InSpawnIndex, 0, Spawns.GetCount() - 1);
+	const int Index{ std::clamp(InSpawnIndex, 0, Spawns.GetCount() - 1) };
 	GameScene* const NewScene = CreateEditorMap(Spawns.Get(Index).Caption, Spawns.GetTileset(), Spawns.BuildMap(Index));
 	if (NewScene)
 	{
@@ -771,7 +843,7 @@ cocos2d::Scene* GameScene::CreateLightEditorScene(const int InSpawnIndex)
 cocos2d::Scene* GameScene::CreateEffectsEditorScene(const std::string& InEffect)
 {
 	// bare ground, wide enough for the biggest blast; the tank and the idle spawner stand in the corners
-	constexpr int Side = 11;
+	constexpr int Side{ 11 };
 	model::LightEditorMap Map;
 	for (int Row = 0; Row < Side; ++Row)
 	{
@@ -782,7 +854,7 @@ cocos2d::Scene* GameScene::CreateEffectsEditorScene(const std::string& InEffect)
 	GameScene* const NewScene = CreateEditorMap(std::string(), "field", Map);
 	if (NewScene)
 	{
-		constexpr float Middle = Side * TileSize / 2.0f;
+		constexpr float Middle{ Side * TileSize / 2.0f };
 		NewScene->EffectsPanel.Open(*NewScene, *NewScene->World, cocos2d::Vec2(Middle, Middle));
 		NewScene->EffectsPanel.Select(InEffect);
 	}
@@ -812,34 +884,74 @@ GameScene* GameScene::CreateEditorMap(const std::string& InName, const std::stri
 	return NewScene;
 }
 
+model::SeatLoadout GameScene::MakeSeatLoadout(const std::size_t InSeat)
+{
+	ProfileManager& Profiles{ GameContext::Get<ProfileManager>() };
+	model::SeatLoadout Result;
+	if (InSeat > 0 && IsPlayback())
+	{
+		Result = Replay->GetLoadout(InSeat);
+	}
+	else
+	{
+		if (InSeat > 0)
+		{
+			Profiles.EnsureSeatProfile(InSeat);
+		}
+		Result = Profiles.MakeLoadout(InSeat);
+		if (IsPlayback())
+		{
+			// The owner's upgrades and damage come from the profile override; the colours are the recorded ones.
+			Result.Colors = Replay->GetLoadout(InSeat).Colors;
+		}
+	}
+	if (IsCustom() || !CurrentDifficulty().bDeathPenalty)
+	{
+		Result.DamageSteps = 0;
+	}
+	return Result;
+}
+
+void GameScene::RecordSeatDeath(const std::size_t InSeat)
+{
+	// A real death damages the tank at once, so quitting or restarting keeps the damage.
+	if (!IsCustom() && !IsPlayback() && CurrentDifficulty().bDeathPenalty)
+	{
+		GameContext::Get<ProfileManager>().RecordDeath(SeatProfiles[InSeat].View());
+	}
+}
+
 void GameScene::SpawnPlayer(const cocos2d::Vec2& InPosition)
 {
-	float HealthShare = 1.0f;
-	float AmmoShare = 1.0f;
-	if (!IsCustom())
+	const model::SeatLoadout Loadout{ MakeSeatLoadout(0) };
+	SeatProfiles[0] = GameContext::Get<ProfileManager>().GetOwner().Id;
+	if (Replay)
 	{
-		const int Deaths = GetLevelDeaths(LevelIndex);
-		const model::DeathPenalty Penalty = LoadDeathPenalty();
-		HealthShare = Penalty.GetHealthShare(Deaths);
-		AmmoShare = Penalty.GetAmmoShare(Deaths);
+		Replay->RecordLoadout(0, Loadout);
 	}
-	Vehicle* const NewPlayer = Sim.SpawnPlayer(World, PlayfieldModel, model::Vec2f{ InPosition.x, InPosition.y }, HealthShare, AmmoShare);
+	Vehicle* const NewPlayer = Sim.SpawnPlayer(World, PlayfieldModel, model::Vec2f{ InPosition.x, InPosition.y }, Loadout);
 	if (!NewPlayer)
 	{
 		return;
 	}
 	PlayerHealth = NewPlayer->GetHealth();
-	NewPlayer->SetOnKilledCallback([this](GameObjectState&)
+	NewPlayer->SetOnKilledCallback([this](GameObjectState& InKilled)
 		{
 				Player = nullptr;
-				OnPlayerKilled(); });
+				bPlayerHurt = true;
+				RecordSeatDeath(0);
+				// Another human goes on playing: the level ends with the last of them.
+				if (!LevelSimulation::HasLiveHuman(&InKilled))
+				{
+					OnPlayerKilled();
+				} });
 	Player = NewPlayer;
 }
 
 void GameScene::ShowBanner(const std::string& InText)
 {
-	const viewmodel::HudLayout& HudStyle = GameContext::Get<UiStyle>().GetHud();
-	auto BannerLabel = widgets::CreateLabel(InText, HudStyle.BannerFontSize, widgets::colors::Accent(), true);
+	const viewmodel::HudLayout& HudStyle{ GameContext::Get<UiStyle>().GetHud() };
+	auto BannerLabel{ widgets::CreateLabel(InText, HudStyle.BannerFontSize, widgets::colors::Accent(), true) };
 	BannerLabel->setPosition(Playfield.getMidX(), BottomHudHeight + Playfield.getMidY() + TileSize * 2);
 	BannerLabel->setOpacity(0);
 	BannerLabel->setName("banner");
@@ -864,7 +976,50 @@ void GameScene::update(const float InDelta)
 	{
 		return;
 	}
-	Simulate(InDelta);
+	WatchPlayerSlots(InDelta);
+	if (!Pause.IsPaused())
+	{
+		Simulate(InDelta);
+	}
+}
+
+void GameScene::WatchPlayerSlots(const float InDelta)
+{
+	InputManager& Input{ GameContext::Get<InputManager>() };
+	Input.SetJoinDuringPlay(GameContext::Get<ProfileManager>().GetSettings().JoinDuringPlay != 0);
+	Input.Update(InDelta);
+	constexpr std::size_t Second{ 1 };
+	const int State{ !Input.IsSlotTaken(Second) ? 0 : (Input.IsSlotSuspended(Second) ? 2 : 1) };
+	if (State == SecondSlotState)
+	{
+		return;
+	}
+	const char* const TextId = State == 0 ? "COOP_BANNER_LEFT" : (State == 2 ? "COOP_BANNER_LOST" : "COOP_BANNER_JOINED");
+	// A pad that came back is a join again for the player reading the screen.
+	std::string Message{ Text(TextId) };
+	if (const std::size_t At = Message.find("{0}"); At != std::string::npos)
+	{
+		Message.replace(At, 3, "2");
+	}
+	SecondSlotState = State;
+	ShowToast(Message);
+	if (State == 2)
+	{
+		Pause.SetPaused(true);
+	}
+}
+
+void GameScene::ShowToast(const std::string& InText)
+{
+	// Under the top bar, away from the level's own banners; above the pause menu, so a lost pad is explained while it pauses.
+	const viewmodel::HudLayout& HudStyle{ GameContext::Get<UiStyle>().GetHud() };
+	removeChildByName("toast");
+	auto Label{ widgets::CreateLabel(InText, HudStyle.BannerFontSize, widgets::colors::Accent(), true) };
+	Label->setPosition(Playfield.getMidX(), DesignHeight - TopHudHeight - HudStyle.BannerFontSize);
+	Label->setName("toast");
+	widgets::AddOutline(Label);
+	addChild(Label, ZOverlay + 1);
+	Label->runAction(cocos2d::Sequence::create(cocos2d::DelayTime::create(2.0f), cocos2d::FadeOut::create(HudStyle.BannerFadeOut), cocos2d::RemoveSelf::create(), nullptr));
 }
 
 void GameScene::UpdateBot(const float InDelta)
@@ -894,9 +1049,9 @@ void GameScene::Simulate(const float InDelta)
 	{
 		UpdateBot(InDelta);
 	}
-	const float WorldScale = Sim.GetWorldScale();
+	const float WorldScale{ Sim.GetWorldScale() };
 	UpdateSlowMotion(WorldScale);
-	const float WorldDelta = InDelta * WorldScale;
+	const float WorldDelta{ InDelta * WorldScale };
 	Sim.UpdateObjects(InDelta);
 	UpdateCamera(InDelta);
 	if (Player)
@@ -914,6 +1069,7 @@ void GameScene::Simulate(const float InDelta)
 	}
 	Director.Update(WorldDelta);
 	AiDebug.Update(Bot.Get(), Player);
+	Scenery.UpdatePlants(WorldDelta);
 	Ghosts.Update(Replay.Get(), Elapsed, Player);
 	BattleLights.Update(WorldScale);
 }
@@ -922,28 +1078,55 @@ void GameScene::UpdateCamera(const float InDelta)
 {
 	if (Player && Player->GetVisual())
 	{
-		const cocos2d::Vec2 Position = view::cocos::ToCocos(Player->GetPosition());
+		const cocos2d::Vec2 Position{ view::cocos::ToCocos(Player->GetPosition()) };
 		CameraFocus = { Position.x, Position.y };
 	}
+	else if (const TArray<Vehicle*> Left = GameContext::GetPlayers(); !Player)
+	{
+		for (const Vehicle* const Tank : Left)
+		{
+			if (Tank && !Tank->IsDestroying())
+			{
+				const cocos2d::Vec2 Position{ view::cocos::ToCocos(Tank->GetPosition()) };
+				CameraFocus = { Position.x, Position.y };
+				break;
+			}
+		}
+	}
 	// The view is the playfield widened to the window's visible width, so a wide window shows map, not empty margins.
-	const model::RectF Visible = GetScreenLayout().GetVisibleRect();
-	const model::Vec2f MapSize = { Playfield.size.width, Playfield.size.height };
+	const model::RectF Visible{ GetScreenLayout().GetVisibleRect() };
+	const model::Vec2f MapSize{ Playfield.size.width, Playfield.size.height };
 	// A map bigger than the screen is seen through a screen-sized view, so the camera scrolls and follows the player.
-	const model::Vec2f ViewSize = model::MapCamera::ComputeViewSize(MapSize, { DesignWidth, GridRows * TileSize }, Visible.Size.X);
-	const float ViewLeft = std::min(Visible.Origin.X, 0.0f);
-	float Scale = bFitMap ? model::MapCamera::ComputeFitScale(MapSize, ViewSize)
-						  : model::MapCamera::ComputeScale(GameContext::Get<ProfileManager>().Get().MapScale, MapSize, ViewSize);
+	const model::Vec2f ViewSize{ model::MapCamera::ComputeViewSize(MapSize, { DesignWidth, GridRows * TileSize }, Visible.Size.X) };
+	const float ViewLeft{ std::min(Visible.Origin.X, 0.0f) };
+	float Scale{ bFitMap ? model::MapCamera::ComputeFitScale(MapSize, ViewSize)
+						 : model::MapCamera::ComputeScale(GameContext::Get<ProfileManager>().GetSettings().MapScale, MapSize, ViewSize) };
+	// Local co-op: with several player tanks the camera looks between them and zooms out to keep them in view.
+	TArray<model::Vec2f> Group;
+	for (const Vehicle* const Tank : GameContext::GetPlayers())
+	{
+		if (Tank && !Tank->IsDestroying() && Tank->GetVisual())
+		{
+			Group.PushBack(Tank->GetPosition());
+		}
+	}
+	if (Group.Size() > 1)
+	{
+		const model::MapCamera::GroupView Together{ model::MapCamera::ComputeGroupView(Group, Scale, model::MapCamera::ComputeScale(0, MapSize, ViewSize), TileSize * GroupCameraMarginTiles, ViewSize) };
+		CameraFocus = { Together.Focus.X, Together.Focus.Y };
+		Scale = Together.Scale;
+	}
 	if (Script)
 	{
-		model::ScriptCamera& ScriptView = Script->GetCamera();
+		model::ScriptCamera& ScriptView{ Script->GetCamera() };
 		ScriptView.Update(InDelta, CameraFocus);
 		CameraFocus = ScriptView.GetFocus();
 		Scale *= ScriptView.GetZoom();
 	}
-	const model::Vec2f Offset = model::MapCamera::ComputeOffset(CameraFocus, Scale, MapSize, ViewSize);
+	const model::Vec2f Offset{ model::MapCamera::ComputeOffset(CameraFocus, Scale, MapSize, ViewSize) };
 	PlayClip->setClippingRegion(cocos2d::Rect(ViewLeft, 0.0f, ViewSize.X, ViewSize.Y));
 	PlayArea->setScale(Scale);
-	const model::Vec2f Shaken = UpdateShake(InDelta);
+	const model::Vec2f Shaken{ UpdateShake(InDelta) };
 	PlayArea->setPosition(ViewLeft + Offset.X + Shaken.X, Offset.Y + Shaken.Y);
 	PlayClip->setClippingEnabled(true);
 	CullObjects(model::MapCamera::ComputeWorldView(Offset, Scale, ViewSize));
@@ -954,10 +1137,10 @@ model::Vec2f GameScene::UpdateShake(const float InDelta)
 	static constexpr std::pair<const char*, const char*> Sources[] = { { "player.hit", "player_hit" }, { "enemy.destroyed", "enemy_destroyed" }, { "wall.destroyed", "wall_destroyed" } };
 	const model::IConfigNode* const Node = config_refs::GetConfig(ids::configs::TankLook).FindChild("shake");
 	Shake.Update(InDelta);
-	const model::GameEvents& Events = GameContext::Get<model::GameEvents>();
+	const model::GameEvents& Events{ GameContext::Get<model::GameEvents>() };
 	for (std::size_t Index = 0; Index < std::size(Sources); ++Index)
 	{
-		const int Count = Events.GetCount(Sources[Index].first);
+		const int Count{ Events.GetCount(Sources[Index].first) };
 		if (Count > ShakeSeen[Index])
 		{
 			Shake.Add(Node ? Node->GetValueOr(Sources[Index].second, 0.0f) : 0.0f);
@@ -970,7 +1153,7 @@ model::Vec2f GameScene::UpdateShake(const float InDelta)
 void GameScene::CullObjects(const model::RectF& InView)
 {
 	// A margin keeps shadows, bullets and effects that reach into the view from being cut off.
-	const float Margin = TileSize * CullMarginTiles;
+	const float Margin{ TileSize * CullMarginTiles };
 	const model::RectF View(InView.Origin.X - Margin, InView.Origin.Y - Margin, InView.Size.X + Margin * 2.0f, InView.Size.Y + Margin * 2.0f);
 	GameContext::Get<ObjectsFactory>().ForEachObject(EObjectType::Undefined, [&View](const FGameObjectHandle& InObject)
 		{
@@ -978,10 +1161,10 @@ void GameScene::CullObjects(const model::RectF& InView)
 		{
 			return;
 		}
-		const model::Vec2f Position = InObject->GetPosition();
-		const model::Vec2f Half = InObject->GetVisualSize() * InObject->GetVisualScale().X * 0.5f;
-		const bool bSeen = Position.X + Half.X >= View.Origin.X && Position.X - Half.X <= View.Origin.X + View.Size.X
-			&& Position.Y + Half.Y >= View.Origin.Y && Position.Y - Half.Y <= View.Origin.Y + View.Size.Y;
+		const model::Vec2f Position{ InObject->GetPosition() };
+		const model::Vec2f Half{ InObject->GetVisualSize() * InObject->GetVisualScale().X * 0.5f };
+		const bool bSeen{ Position.X + Half.X >= View.Origin.X && Position.X - Half.X <= View.Origin.X + View.Size.X
+			&& Position.Y + Half.Y >= View.Origin.Y && Position.Y - Half.Y <= View.Origin.Y + View.Size.Y };
 		InObject->SetCulled(!bSeen); });
 }
 
@@ -1028,6 +1211,11 @@ void GameScene::ShowResult(const bool bInWon)
 	Result.CampaignId = Campaign.Id;
 	Result.CampaignPosition = Campaign.Position;
 	Result.LoseReasonKey = Outcome.GetLoseReason();
+	std::copy(std::begin(SeatProfiles), std::end(SeatProfiles), std::begin(Result.SeatProfiles));
+	for (std::size_t Seat = 1; Seat < model::MaxPlayerSlots; ++Seat)
+	{
+		Result.bSeated[Seat] = !SeatProfiles[Seat].IsEmpty() && Sim.IsSlotPresent(Seat);
+	}
 	Result.Restart = [this]()
 	{ Restart(); };
 	Result.Leave = [this]()
@@ -1058,7 +1246,7 @@ void GameScene::SkipResultDelay()
 
 void GameScene::SetAutoAi(const bool bInOn)
 {
-	constexpr std::string_view AutoAiBuffId = "cheat_auto_ai";
+	constexpr std::string_view AutoAiBuffId{ "cheat_auto_ai" };
 	if (bInOn)
 	{
 		Bot.Reset(new PlayerBot());

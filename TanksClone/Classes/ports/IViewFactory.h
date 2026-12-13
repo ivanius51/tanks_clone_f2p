@@ -3,7 +3,11 @@
 #include "core/ObjectEnums.h"
 #include "game/objects/GameObjectFwd.h"
 #include "model/base/JsonValue.h"
-#include "model/base/MathTypes.h"
+
+namespace game::model
+{
+struct Vec2f;
+}
 
 namespace game::ports
 {
@@ -14,9 +18,12 @@ namespace game::ports
 struct FViewLayer
 {
 	FViewLayer() = default;
-	FViewLayer(void* const InNative) : Native(InNative) {}
+	FViewLayer(void* const InNative)
+		: Native(InNative)
+	{
+	}
 
-	void* Native = nullptr;
+	void* Native{ nullptr };
 };
 
 /** Gives game objects their views and takes them back. */

@@ -51,29 +51,29 @@ public:
 	void SetFlankChance(float InChance);
 
 private:
-	float ThinkIntervalMin = 0.0f;
-	float ThinkIntervalMax = 0.0f;
-	float FocusOnPlayerChance = 0.0f;
-	float RandomFireRate = 0.0f;
-	float SecondaryAbilityRate = 0.0f;
-	float AimTolerance = 0.0f;
-	float CellCenterTolerance = 0.0f;
-	float MaxTurnWait = 0.0f;
+	float ThinkIntervalMin{ 0.0f };
+	float ThinkIntervalMax{ 0.0f };
+	float FocusOnPlayerChance{ 0.0f };
+	float RandomFireRate{ 0.0f };
+	float SecondaryAbilityRate{ 0.0f };
+	float AimTolerance{ 0.0f };
+	float CellCenterTolerance{ 0.0f };
+	float MaxTurnWait{ 0.0f };
 	model::AiSwitches Features;
-	float GuardRange = 0.0f;
-	float GuardRadius = 0.0f;
-	float BaseFocusChance = 0.0f;
-	float CampRadius = 0.0f;
-	float CampTime = 0.0f;
-	float FakeTurnChance = 0.0f;
-	float FakeTurnTime = 0.0f;
-	float RetreatHealth = 0.0f;
-	float DodgeChance = 0.0f;
-	float ClearWayRate = 0.0f;
-	float ClearWayTiles = 0.0f;
-	int PathBreakCost = 1;
-	float DodgeLookahead = 0.0f;
-	float FlankChance = 0.0f;
+	float GuardRange{ 0.0f };
+	float GuardRadius{ 0.0f };
+	float BaseFocusChance{ 0.0f };
+	float CampRadius{ 0.0f };
+	float CampTime{ 0.0f };
+	float FakeTurnChance{ 0.0f };
+	float FakeTurnTime{ 0.0f };
+	float RetreatHealth{ 0.0f };
+	float DodgeChance{ 0.0f };
+	float ClearWayRate{ 0.0f };
+	float ClearWayTiles{ 0.0f };
+	int PathBreakCost{ 1 };
+	float DodgeLookahead{ 0.0f };
+	float FlankChance{ 0.0f };
 };
 
 /** Tuning of the test bot that plays for the player. Engine- and JSON-free; AiSettingsLoader fills it. */
@@ -96,12 +96,12 @@ public:
 	void SetFacingAlignment(float InAlignment);
 
 private:
-	float ThinkInterval = 0.0f;
-	float AimTolerance = 0.0f;
-	float AbilityRange = 0.0f;
-	float HoldDistance = 0.0f;
-	float StuckTime = 0.0f;
-	float HomeHeight = 0.0f;
-	float FacingAlignment = 0.0f;
+	float ThinkInterval{ 0.0f };
+	float AimTolerance{ 0.0f };
+	float AbilityRange{ 0.0f };
+	float HoldDistance{ 0.0f };
+	float StuckTime{ 0.0f };
+	float HomeHeight{ 0.0f };
+	float FacingAlignment{ 0.0f };
 };
 } // namespace game

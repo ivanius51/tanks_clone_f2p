@@ -20,6 +20,7 @@
 #include "model/ai/RepairPicker.h"
 #include "services/AudioManager.h"
 #include "templates/TContainers.h"
+#include "model/base/MathTypes.h"
 
 namespace game
 {
@@ -96,7 +97,7 @@ namespace
 		}
 
 	private:
-		const Vehicle* Owner = nullptr;
+		const Vehicle* Owner{ nullptr };
 	};
 
 	// Gives the tank a buff from the catalog, then needs time to recharge.
@@ -112,7 +113,7 @@ namespace
 
 		bool Activate(Vehicle& InOwner) override
 		{
-			const BuffDef* Buff = GameContext::Get<BuffCatalog>().Find(BuffId);
+			const BuffDef* Buff{ GameContext::Get<BuffCatalog>().Find(BuffId) };
 			if (!Timer.IsReady(Now()) || !Buff)
 			{
 				return false;
@@ -137,25 +138,25 @@ namespace
 
 		std::string GetIconFrame() const override
 		{
-			const BuffDef* Buff = GameContext::Get<BuffCatalog>().Find(BuffId);
+			const BuffDef* Buff{ GameContext::Get<BuffCatalog>().Find(BuffId) };
 			return Buff ? std::string(Buff->Icon.View()) : Ability::GetIconFrame();
 		}
 
 		model::Color GetIconColor() const override
 		{
-			const BuffDef* Buff = GameContext::Get<BuffCatalog>().Find(BuffId);
+			const BuffDef* Buff{ GameContext::Get<BuffCatalog>().Find(BuffId) };
 			return Buff ? Buff->IconColor : model::Color();
 		}
 
 		std::string GetTitleKey() const override
 		{
-			const BuffDef* Buff = GameContext::Get<BuffCatalog>().Find(BuffId);
+			const BuffDef* Buff{ GameContext::Get<BuffCatalog>().Find(BuffId) };
 			return Buff ? std::string(Buff->NameKey.View()) : BuffId;
 		}
 
 	private:
 		std::string BuffId;
-		float Cooldown = 10.0f;
+		float Cooldown{ 10.0f };
 		model::Cooldown Timer;
 		model::ResourceId ActivateSound;
 	};
@@ -172,7 +173,7 @@ namespace
 
 		void Update(Vehicle& InOwner, const float InDelta) override
 		{
-			const bool bWasCharging = State.IsCharging();
+			const bool bWasCharging{ State.IsCharging() };
 			State.Update(InDelta);
 			if (State.GetPhase() == model::ChargeState::Phase::Ready && HasTargetAhead(InOwner))
 			{
@@ -250,20 +251,19 @@ namespace
 			{
 				return false;
 			}
-			const auto Origin = InOwner.GetPosition();
-			const auto Ahead = InOwner.GetDirection();
-			bool bFound = false;
+			const auto Origin{ InOwner.GetPosition() };
+			const auto Ahead{ InOwner.GetDirection() };
+			bool bFound{ false };
 			GameContext::Get<ObjectsFactory>().ForEachObject<Vehicle>([&](Vehicle& InOther)
-			{
+				{
 				if (bFound || !IsFoe(InOwner, InOther))
 				{
 					return;
 				}
-				const auto Offset = InOther.GetPosition() - Origin;
-				const float Along = Offset.Dot(Ahead);
-				const float Across = std::fabs(Offset.Cross(Ahead));
-				bFound = Along > 0.0f && Along <= Def.RangeTiles * TileSize && Across <= LineHalfWidthTiles * TileSize; 
-			});
+				const auto Offset{ InOther.GetPosition() - Origin };
+				const float Along{ Offset.Dot(Ahead) };
+				const float Across{ std::fabs(Offset.Cross(Ahead)) };
+				bFound = Along > 0.0f && Along <= Def.RangeTiles * TileSize && Across <= LineHalfWidthTiles * TileSize; });
 			return bFound;
 		}
 
@@ -273,18 +273,17 @@ namespace
 			{
 				InOwner.Move();
 			}
-			const auto Probe = InOwner.GetCollisionRectAt(InOwner.GetPosition() + InOwner.GetDirection() * ContactProbe);
-			Vehicle* Victim = nullptr;
+			const auto Probe{ InOwner.GetCollisionRectAt(InOwner.GetPosition() + InOwner.GetDirection() * ContactProbe) };
+			Vehicle* Victim{ nullptr };
 			GameContext::Get<ObjectsFactory>().ForEachObject<Vehicle>([&](Vehicle& InOther)
-			{
+				{
 				if (!Victim && IsFoe(InOwner, InOther) && Probe.Intersects(InOther.GetCollisionRect()))
 				{
 					Victim = &InOther;
-				} 
-			});
+				} });
 			if (Victim)
 			{
-				Victim->ApplyDamage(Def.ContactDamage, InOwner.GetTeam());
+				Victim->ApplyDamage(Def.ContactDamage, InOwner.GetDamageSource());
 				State.Hit();
 			}
 			else if (InOwner.IsBlocked())
@@ -329,7 +328,7 @@ namespace
 			{
 				return false;
 			}
-			const auto Origin = InOwner.GetPosition();
+			const auto Origin{ InOwner.GetPosition() };
 			TArray<Vehicle*> Allies;
 			TArray<model::RepairCandidate> Candidates;
 			GameContext::Get<ObjectsFactory>().ForEachObject<Vehicle>([&](Vehicle& InOther)
@@ -339,7 +338,7 @@ namespace
 				Allies.PushBack(&InOther);
 				Candidates.PushBack({ InOther.GetHealth(), InOther.GetMaxHealth(), InOther.GetPosition().DistanceTo(Origin) });
 			} });
-			const TArray<int> Picked = model::RepairPicker::Pick(Candidates, Def.RangeTiles * TileSize, Def.MaxTargets);
+			const TArray<int> Picked{ model::RepairPicker::Pick(Candidates, Def.RangeTiles * TileSize, Def.MaxTargets) };
 			if (Picked.IsEmpty())
 			{
 				return false;
@@ -406,12 +405,10 @@ namespace
 				return false;
 			}
 			// No second mine on top of an earlier one: the layer waits until it has driven on.
-			const model::Vec2f Behind = InOwner.GetPosition() - InOwner.GetDirection() * (TileSize * 0.21f);
-			bool bCrowded = false;
+			const model::Vec2f Behind{ InOwner.GetPosition() - InOwner.GetDirection() * (TileSize * 0.21f) };
+			bool bCrowded{ false };
 			GameContext::Get<ObjectsFactory>().ForEachObject<Bullet>([&](Bullet& InBullet)
-				{
-				bCrowded = bCrowded || (!InBullet.IsDestroying() && InBullet.GetVelocity().IsZero()
-					&& InBullet.GetPosition().DistanceTo(Behind) < MineSpacing); });
+				{ bCrowded = bCrowded || (!InBullet.IsDestroying() && InBullet.GetVelocity().IsZero() && InBullet.GetPosition().DistanceTo(Behind) < MineSpacing); });
 			return !bCrowded && InOwner.FireExtra(Mine);
 		}
 
@@ -456,7 +453,7 @@ namespace
 				Cycle.Reveal();
 			}
 			LastHealth = InOwner.GetHealth();
-			const bool bWasHidden = Cycle.IsHidden();
+			const bool bWasHidden{ Cycle.IsHidden() };
 			Cycle.Update(InDelta);
 			if (Cycle.IsHidden() && !bWasHidden)
 			{
@@ -483,7 +480,7 @@ namespace
 	private:
 		model::CloakCycle Cycle;
 		model::ResourceId ActivateSound;
-		int LastHealth = -1;
+		int LastHealth{ -1 };
 	};
 
 	template <typename T>
@@ -499,7 +496,7 @@ namespace
 	};
 
 	// The one place that lists the ability types.
-	const std::array<AbilityEntry, 6> Abilities = { { { "Shoot", &Make<ShootAbility> },
+	const std::array<AbilityEntry, 6> Abilities{ { { "Shoot", &Make<ShootAbility> },
 		{ "Buff", &Make<BuffAbility> },
 		{ "Charge", &Make<ChargeAbility> },
 		{ "Repair", &Make<RepairAbility> },

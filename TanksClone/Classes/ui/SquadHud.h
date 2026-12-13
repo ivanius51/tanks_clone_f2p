@@ -35,28 +35,28 @@ private:
 	/** How the squad is drawn, from the `squad` section of the HUD config. */
 	struct Look
 	{
-		int Max = 3;
+		int Max{ 3 };
 		cocos2d::Color4F SlotColors[3] = { { 0.88f, 0.27f, 0.24f, 1.0f }, { 0.29f, 0.64f, 0.90f, 1.0f }, { 0.95f, 0.70f, 0.20f, 1.0f } };
-		float BarWidth = 52.0f;
-		float BarHealthHeight = 7.0f;
-		float BarAmmoHeight = 3.0f;
-		float UnderOffsetTiles = 0.8f;
-		float TagFontSize = 13.0f;
-		float ChipWidth = 150.0f;
-		float ChipHeight = 40.0f;
-		float ChipGap = 8.0f;
-		float ChipX = 16.0f;
-		float ChipTop = 72.0f;
-		float ChipFontSize = 14.0f;
-		float ArrowSize = 16.0f;
-		float ArrowMargin = 28.0f;
-		float ArrowFontSize = 14.0f;
+		float BarWidth{ 52.0f };
+		float BarHealthHeight{ 7.0f };
+		float BarAmmoHeight{ 3.0f };
+		float UnderOffsetTiles{ 0.8f };
+		float TagFontSize{ 13.0f };
+		float ChipWidth{ 150.0f };
+		float ChipHeight{ 40.0f };
+		float ChipGap{ 8.0f };
+		float ChipX{ 16.0f };
+		float ChipTop{ 72.0f };
+		float ChipFontSize{ 14.0f };
+		float ArrowSize{ 16.0f };
+		float ArrowMargin{ 28.0f };
+		float ArrowFontSize{ 14.0f };
 	};
 
 	/** A label whose text is set only when it changes. */
 	struct Text
 	{
-		cocos2d::Label* Node = nullptr;
+		cocos2d::Label* Node{ nullptr };
 		std::string Shown;
 	};
 
@@ -66,11 +66,12 @@ private:
 	void DrawBars(const Vehicle& InAlly, int InSlot, const cocos2d::Vec2& InScreen);
 	void DrawChip(const Vehicle& InAlly, int InSlot, const cocos2d::Rect& InVisible);
 	void DrawArrow(const Vehicle& InAlly, int InSlot, const cocos2d::Vec2& InScreen, const cocos2d::Rect& InVisible);
-	cocos2d::Color3B SlotColor3B(int InSlot) const;
+	cocos2d::Color4F AllyColor(const Vehicle& InAlly, int InSlot) const;
+	cocos2d::Color3B AllyColor3B(const Vehicle& InAlly, int InSlot) const;
 	cocos2d::Vec2 ScreenPosition(const Vehicle& InTank) const;
 
-	cocos2d::Node* World = nullptr;
-	cocos2d::DrawNode* Canvas = nullptr;
+	cocos2d::Node* World{ nullptr };
+	cocos2d::DrawNode* Canvas{ nullptr };
 	Look Settings;
 	TArray<Text> Tags;
 	TArray<Text> ArrowTexts;

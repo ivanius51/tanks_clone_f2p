@@ -8,7 +8,7 @@ namespace game::model
 
 namespace
 {
-constexpr float GPi = 3.14159265358979323846f;
+	constexpr float GPi{ 3.14159265358979323846f };
 }
 
 void LobFlight::Start(const float InDistance)

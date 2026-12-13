@@ -6,7 +6,7 @@ namespace game::model
 {
 void MovableObject::SetDirectionFromAngle(const float InAngleDegrees)
 {
-	const float Radians = InAngleDegrees * 3.14159265358979f / 180.0f;
+	const float Radians{ InAngleDegrees * 3.14159265358979f / 180.0f };
 	Direction = Vec2f(std::sin(Radians), std::cos(Radians));
 }
 

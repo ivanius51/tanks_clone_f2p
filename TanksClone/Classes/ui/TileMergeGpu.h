@@ -43,8 +43,8 @@ private:
 	/** One full-map quad with its own shader variant. */
 	struct Layer
 	{
-		cocos2d::GLProgramState* State = nullptr;
-		cocos2d::Sprite* Quad = nullptr;
+		cocos2d::GLProgramState* State{ nullptr };
+		cocos2d::Sprite* Quad{ nullptr };
 	};
 
 	enum class ELayer
@@ -71,18 +71,18 @@ private:
 	int Subdivision;
 	int Columns;
 	int Rows;
-	cocos2d::Texture2D* FieldA = nullptr;
-	cocos2d::Texture2D* FieldB = nullptr;
-	cocos2d::Texture2D* White = nullptr;
-	cocos2d::Texture2D* Materials = nullptr;
-	cocos2d::Texture2D* Canopy = nullptr;
+	cocos2d::Texture2D* FieldA{ nullptr };
+	cocos2d::Texture2D* FieldB{ nullptr };
+	cocos2d::Texture2D* White{ nullptr };
+	cocos2d::Texture2D* Materials{ nullptr };
+	cocos2d::Texture2D* Canopy{ nullptr };
 	/** Surface detail of brick, concrete and wood (tile_merge.json wall_detail). */
-	cocos2d::Texture2D* WallDetail = nullptr;
+	cocos2d::Texture2D* WallDetail{ nullptr };
 	/** Plaster and broken concrete shapes (tile_merge.json wall_masks). */
-	cocos2d::Texture2D* WallMasks = nullptr;
-	cocos2d::Texture2D* Walls = nullptr;
+	cocos2d::Texture2D* WallMasks{ nullptr };
+	cocos2d::Texture2D* Walls{ nullptr };
 	cocos2d::Vec2 CanopyShadowOffset;
-	float CanopyShadowOpacity = 0.0f;
+	float CanopyShadowOpacity{ 0.0f };
 	std::array<Layer, static_cast<size_t>(ELayer::Count)> Layers;
 	model::TileMergeSettings Settings;
 };

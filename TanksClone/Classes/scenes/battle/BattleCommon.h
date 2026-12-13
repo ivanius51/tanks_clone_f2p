@@ -9,10 +9,14 @@
 
 #include "core/GameContext.h"
 #include "model/base/JsonValue.h"
-#include "model/base/ResourceId.h"
 #include "services/DifficultyManager.h"
 #include "services/ResourceManager.h"
 #include "services/StringsManager.h"
+
+namespace game::model
+{
+class ResourceId;
+}
 
 namespace game::view::cocos
 {

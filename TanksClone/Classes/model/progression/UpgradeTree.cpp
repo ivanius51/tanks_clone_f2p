@@ -2,6 +2,7 @@
 #include "templates/TContainers.h"
 
 #include <cmath>
+#include "model/base/ConfigNode.h"
 
 namespace game::model
 {
@@ -16,26 +17,26 @@ bool UpgradeTree::ReadBranch(const IConfigNode& InNode, UpgradeBranch& OutBranch
 	OutBranch.Id = FPersistentString{ IdText };
 	OutBranch.bFromParent = InNode.GetValueOr("from_parent", false);
 	return InNode.TryRead("origin", OutBranch.Origin) && InNode.TryRead("anchor", OutBranch.Anchor)
-		&& InNode.TryRead("step", OutBranch.Step);
+		   && InNode.TryRead("step", OutBranch.Step);
 }
 
 bool UpgradeTree::PatchBranchPoint(std::string& InOutText, const std::string_view InBranch, const std::string_view InKey, const Vec2f& InValue)
 {
-	const std::size_t List = InOutText.find("\"branches\"");
-	const std::size_t Id = List == std::string::npos ? List : InOutText.find("\"" + std::string(InBranch) + "\"", List);
+	const std::size_t List{ InOutText.find("\"branches\"") };
+	const std::size_t Id{ List == std::string::npos ? List : InOutText.find("\"" + std::string(InBranch) + "\"", List) };
 	if (Id == std::string::npos)
 	{
 		return false;
 	}
 	// a branch is a flat object: its braces enclose all its keys
-	const std::size_t Begin = InOutText.rfind('{', Id);
-	const std::size_t End = InOutText.find('}', Id);
-	const std::size_t Key = InOutText.find("\"" + std::string(InKey) + "\"", Begin);
+	const std::size_t Begin{ InOutText.rfind('{', Id) };
+	const std::size_t End{ InOutText.find('}', Id) };
+	const std::size_t Key{ InOutText.find("\"" + std::string(InKey) + "\"", Begin) };
 	if (Key == std::string::npos || Key > End)
 	{
 		return false;
 	}
-	std::size_t From = InOutText.find('[', Key);
+	std::size_t From{ InOutText.find('[', Key) };
 	for (const float Number : { InValue.X, InValue.Y })
 	{
 		From = InOutText.find_first_of("-0123456789", From);
@@ -43,8 +44,8 @@ bool UpgradeTree::PatchBranchPoint(std::string& InOutText, const std::string_vie
 		{
 			return false;
 		}
-		const std::size_t To = InOutText.find_first_not_of("-.0123456789", From);
-		const std::string Written = std::to_string(std::lround(Number));
+		const std::size_t To{ InOutText.find_first_not_of("-.0123456789", From) };
+		const std::string Written{ std::to_string(std::lround(Number)) };
 		InOutText.replace(From, To - From, Written);
 		From += Written.size();
 	}
@@ -53,19 +54,19 @@ bool UpgradeTree::PatchBranchPoint(std::string& InOutText, const std::string_vie
 
 bool UpgradeTree::PatchNodeIcon(std::string& InOutText, const std::string_view InNode, const std::string_view InIcon)
 {
-	const std::size_t List = InOutText.find("\"nodes\"");
-	const std::size_t Node = List == std::string::npos ? List : InOutText.find("\"" + std::string(InNode) + "\"", List);
+	const std::size_t List{ InOutText.find("\"nodes\"") };
+	const std::size_t Node{ List == std::string::npos ? List : InOutText.find("\"" + std::string(InNode) + "\"", List) };
 	if (Node == std::string::npos)
 	{
 		return false;
 	}
-	const std::size_t End = InOutText.find('}', Node);
-	const std::size_t Key = InOutText.find("\"icon\"", Node);
+	const std::size_t End{ InOutText.find('}', Node) };
+	const std::size_t Key{ InOutText.find("\"icon\"", Node) };
 	if (Key == std::string::npos || Key > End)
 	{
 		return false;
 	}
-	const std::size_t From = InOutText.find('"', InOutText.find(':', Key)) + 1;
+	const std::size_t From{ InOutText.find('"', InOutText.find(':', Key)) + 1 };
 	InOutText.replace(From, InOutText.find('"', From) - From, InIcon);
 	return true;
 }
@@ -100,8 +101,8 @@ TArray<FPersistentString> UpgradeTree::Build(const TArray<UpgradeTreeNode>& InNo
 	}
 	for (std::size_t Index = 0; Index < Ids.Size(); ++Index)
 	{
-		const int Parent = ParentIds[Index].IsEmpty() ? -1 : FindNode(ParentIds[Index].View());
-		const bool bSameBranch = Parent >= 0 && Origins[Parent] == Origins[Index];
+		const int Parent{ ParentIds[Index].IsEmpty() ? -1 : FindNode(ParentIds[Index].View()) };
+		const bool bSameBranch{ Parent >= 0 && Origins[Parent] == Origins[Index] };
 		Parents.PushBack(bSameBranch || (Parent >= 0 && SideNodes[Index] != 0) ? Parent : -1);
 	}
 	return Skipped;

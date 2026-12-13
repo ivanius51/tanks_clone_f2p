@@ -24,9 +24,9 @@ bool EnumFromName(std::string_view InName, StatType& OutStat);
 /** Changes a stat: final = (base + sum of all add) * product of all mul. */
 struct StatModifier
 {
-	StatType Stat = StatType::Damage;
-	float Add = 0.0f;
-	float Mul = 1.0f;
+	StatType Stat{ StatType::Damage };
+	float Add{ 0.0f };
+	float Mul{ 1.0f };
 };
 
 /** Base values of the stats plus the current modifiers. */

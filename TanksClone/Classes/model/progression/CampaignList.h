@@ -2,8 +2,12 @@
 
 #include <string>
 
-#include "model/base/ConfigNode.h"
 #include "templates/TContainers.h"
+
+namespace game::model
+{
+class IConfigNode;
+}
 
 namespace game::model
 {

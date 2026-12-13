@@ -3,11 +3,13 @@
 #include <algorithm>
 #include <string>
 
+#include "model/tilemerge/TileMergeSettings.h"
+
 namespace game::model
 {
 namespace
 {
-	constexpr float MinShadowLayerScale = 0.25f;
+	constexpr float MinShadowLayerScale{ 0.25f };
 }
 
 void DepthLookSettings::Load(const IConfigNode& InNode)
@@ -104,18 +106,18 @@ Vec2f DepthLookSettings::GetScreenShadow(const float InHeight) const
 
 void DepthLookSettings::ApplyToWalls(TileMergeSettings& OutWalls) const
 {
-	const float WallHeight = Heights.GetWall(MergeMaterial::Brick);
-	const Vec2f Shadow = GetScreenShadow(WallHeight);
+	const float WallHeight{ Heights.GetWall(EMergeMaterial::Brick) };
+	const Vec2f Shadow{ GetScreenShadow(WallHeight) };
 	OutWalls.SetShadowOffsetPx(Shadow.X * TileMergeSettings::TexturePixelsPerTile);
 	OutWalls.SetShadowLengthPx(-Shadow.Y * TileMergeSettings::TexturePixelsPerTile);
-	const Vec2f TowardLight = Light.GetDirection();
+	const Vec2f TowardLight{ Light.GetDirection() };
 	OutWalls.SetEdgeLightDir(TowardLight.X, -TowardLight.Y);
 	OutWalls.SetEdgeLightPx(Light.GetRimPx());
-	const LightFeatures Wall = GetFeatures(LitClass::Wall);
+	const LightFeatures Wall{ GetFeatures(LitClass::Wall) };
 	OutWalls.SetEdgeLight(Wall.Highlight(Light.GetHighlightStrength()));
 	OutWalls.SetEdgeDark(Wall.DarkEdge(Light.GetEdgeDark()));
 	OutWalls.SetWallBump(Wall.Bump(Light.GetBumpStrength()));
-	const LightFeatures Floor = GetFeatures(LitClass::Floor);
+	const LightFeatures Floor{ GetFeatures(LitClass::Floor) };
 	OutWalls.SetFloorLight(Floor.Highlight(Light.GetHighlightStrength()), Floor.DarkEdge(Light.GetEdgeDark()), Floor.Bump(Light.GetBumpStrength()));
 	OutWalls.SetProjection({ Camera.GetSideHeight(WallHeight) * TileMergeSettings::TexturePixelsPerTile, Camera.GetSquash(), Camera.GetSideHeight(1.0f) });
 }

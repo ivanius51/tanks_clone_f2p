@@ -52,9 +52,9 @@ private:
 	static constexpr std::uint32_t SlicedBit = 0x80000000U;
 
 	Scheduler Timed;
-	double Now = 0.0;
-	const SimulationClock* Clock = nullptr;
+	double Now{ 0.0 };
+	const SimulationClock* Clock{ nullptr };
 	TArray<SlicedJob> Jobs;
-	std::uint32_t NextSliced = 1U;
+	std::uint32_t NextSliced{ 1U };
 };
 } // namespace game::model

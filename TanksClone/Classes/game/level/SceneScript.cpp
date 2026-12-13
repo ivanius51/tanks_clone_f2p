@@ -13,18 +13,19 @@
 #include "game/objects/Vehicle.h"
 #include "model/ai/AiTactic.h"
 #include "model/combat/GameEvents.h"
+#include "model/base/MathTypes.h"
 
 namespace game
 {
 
 namespace
 {
-	constexpr float ArriveShare = 0.1f; // of a tile
-	constexpr float FacingDot = 0.9f;
-	constexpr float ReleaseCameraSeconds = 1.0f;
-	const std::string EnemySlotPrefix = "enemy#";
-	const std::string DestroyedEvent = ".destroyed";
-	const std::string PlayerActor = "player";
+	constexpr float ArriveShare{ 0.1f }; // of a tile
+	constexpr float FacingDot{ 0.9f };
+	constexpr float ReleaseCameraSeconds{ 1.0f };
+	const std::string EnemySlotPrefix{ "enemy#" };
+	const std::string DestroyedEvent{ ".destroyed" };
+	const std::string PlayerActor{ "player" };
 
 }
 
@@ -66,7 +67,7 @@ void SceneScript::Update(const float InDelta)
 		const Vehicle* const Followed = FocusActor == PlayerActor ? (PlayerSource ? PlayerSource() : nullptr) : FindActor(FocusActor);
 		if (Followed && Followed->IsInWorld())
 		{
-			const model::Vec2f Position = Followed->GetPosition();
+			const model::Vec2f Position{ Followed->GetPosition() };
 			Camera.SetFocusPoint(model::Vec2f(Position.X, Position.Y));
 		}
 	}
@@ -101,7 +102,7 @@ void SceneScript::CameraFocus(const std::string& InActor, const float InSeconds)
 	{
 		return;
 	}
-	const model::Vec2f Position = Followed->GetPosition();
+	const model::Vec2f Position{ Followed->GetPosition() };
 	Camera.FocusOn(model::Vec2f(Position.X, Position.Y), InSeconds);
 }
 
@@ -130,7 +131,7 @@ Vehicle* SceneScript::FindActor(const std::string_view InActor) const
 		return nullptr;
 	}
 	// The pointer is used only while the factory still holds that tank alive.
-	Vehicle* Alive = nullptr;
+	Vehicle* Alive{ nullptr };
 	GameContext::Get<ObjectsFactory>().ForEachObject<Vehicle>([&](Vehicle& InTank)
 		{
 		if (&InTank == *Found && !InTank.IsDestroying() && InTank.IsInWorld())
@@ -163,7 +164,7 @@ bool SceneScript::IsFacing(const std::string& InActor, const std::string& InTarg
 	{
 		return false;
 	}
-	const auto Towards = (Target->GetPosition() - Actor->GetPosition()).Normalized();
+	const auto Towards{ (Target->GetPosition() - Actor->GetPosition()).Normalized() };
 	return Actor->GetDirection().Dot(Towards) >= FacingDot && !Actor->IsTurning();
 }
 
@@ -189,7 +190,7 @@ model::Vec2f SceneScript::GetCell(const std::string& InActor) const
 	{
 		return model::Vec2f();
 	}
-	const model::Vec2f Position = Actor->GetPosition();
+	const model::Vec2f Position{ Actor->GetPosition() };
 	return model::Vec2f(std::floor(Position.X / TileSize), std::floor(WorldYToRow(Position.Y)));
 }
 
@@ -197,7 +198,7 @@ bool SceneScript::HasEvent(const std::string& InEvent) const
 {
 	if (InEvent.size() > DestroyedEvent.size() && InEvent.compare(InEvent.size() - DestroyedEvent.size(), DestroyedEvent.size(), DestroyedEvent) == 0)
 	{
-		const std::string Actor = InEvent.substr(0, InEvent.size() - DestroyedEvent.size());
+		const std::string Actor{ InEvent.substr(0, InEvent.size() - DestroyedEvent.size()) };
 		return IsGone(Actor);
 	}
 	return GameContext::Get<model::GameEvents>().Has(InEvent);
@@ -205,10 +206,10 @@ bool SceneScript::HasEvent(const std::string& InEvent) const
 
 void SceneScript::SteerTowards(Vehicle& InActor, const model::Vec2f& InPoint, const bool bInMove)
 {
-	const model::Vec2f Offset = InPoint - InActor.GetPosition();
+	const model::Vec2f Offset{ InPoint - InActor.GetPosition() };
 	// A move goes down or up first, then sideways: level rows near the spawns are kept open for it.
-	const bool bAlongX = bInMove ? std::abs(Offset.Y) <= TileSize * ArriveShare : std::abs(Offset.X) >= std::abs(Offset.Y);
-	ECommandType Command = ECommandType::Undefined;
+	const bool bAlongX{ bInMove ? std::abs(Offset.Y) <= TileSize * ArriveShare : std::abs(Offset.X) >= std::abs(Offset.Y) };
+	ECommandType Command{ ECommandType::Undefined };
 	if (bAlongX)
 	{
 		Command = Offset.X > 0.0f ? ECommandType::MoveRight : ECommandType::MoveLeft;
@@ -217,7 +218,7 @@ void SceneScript::SteerTowards(Vehicle& InActor, const model::Vec2f& InPoint, co
 	{
 		Command = Offset.Y > 0.0f ? ECommandType::MoveForward : ECommandType::MoveBack;
 	}
-	const auto Wanted = bAlongX ? model::Vec2f(Offset.X > 0.0f ? 1.0f : -1.0f, 0.0f) : model::Vec2f(0.0f, Offset.Y > 0.0f ? 1.0f : -1.0f);
+	const auto Wanted{ bAlongX ? model::Vec2f(Offset.X > 0.0f ? 1.0f : -1.0f, 0.0f) : model::Vec2f(0.0f, Offset.Y > 0.0f ? 1.0f : -1.0f) };
 	if (!bInMove && InActor.GetDirection().Dot(Wanted) >= FacingDot)
 	{
 		return;
@@ -284,7 +285,7 @@ void SceneScript::ApplyBuff(const std::string& InActor, const std::string& InBuf
 	const BuffDef* const Found = GameContext::Get<BuffCatalog>().Find(InBuff);
 	if (Actor && Found)
 	{
-		BuffDef Permanent = *Found;
+		BuffDef Permanent{ *Found };
 		Permanent.Duration = -1.0f;
 		Actor->GetBuffs().Add(Permanent);
 	}
@@ -297,12 +298,12 @@ void SceneScript::SetTactic(const std::string& InActor, const std::string& InTac
 	{
 		return;
 	}
-	for (std::size_t Index = 0; Index < static_cast<std::size_t>(model::AiTactic::Count); ++Index)
+	for (std::size_t Index = 0; Index < static_cast<std::size_t>(model::EAiTactic::Count); ++Index)
 	{
-		if (model::GetTacticName(static_cast<model::AiTactic>(Index)) == InTactic)
+		if (model::GetTacticName(static_cast<model::EAiTactic>(Index)) == InTactic)
 		{
-			Actor->GetAi()->ForceTactic(static_cast<model::AiTactic>(Index));
-			Actor->GetAi()->SetLockedToBase(static_cast<model::AiTactic>(Index) == model::AiTactic::AttackBase);
+			Actor->GetAi()->ForceTactic(static_cast<model::EAiTactic>(Index));
+			Actor->GetAi()->SetLockedToBase(static_cast<model::EAiTactic>(Index) == model::EAiTactic::AttackBase);
 			return;
 		}
 	}
@@ -328,9 +329,9 @@ bool SceneScript::IsPlayerInArea(const model::Vec2f& InOrigin, const model::Vec2
 	{
 		return false;
 	}
-	const model::Vec2f Position = PlayerTank->GetPosition();
-	const float Column = Position.X / TileSize;
-	const float Row = WorldYToRow(Position.Y);
+	const model::Vec2f Position{ PlayerTank->GetPosition() };
+	const float Column{ Position.X / TileSize };
+	const float Row{ WorldYToRow(Position.Y) };
 	return Column >= InOrigin.X && Column < InOrigin.X + InSize.X && Row >= InOrigin.Y && Row < InOrigin.Y + InSize.Y;
 }
 

@@ -27,16 +27,17 @@ Graphics presets and the pixel art style: [field](docs/history/2026-12-07_112_fl
 - Coins, shop and upgrades, saved profile
 - Two weapons (cannon and machine gun), abilities (shield), destructible brick walls
 - Merged walls and floors, forest the tanks drive under; graphics presets Low to Ultra and a pixel art style
-- Localization (English, Ukrainian), MOBA-style HUD, level editor
-- Unit tests, menu autotests and a bot that plays levels (`--test`)
+- Localization (English, Ukrainian, Polish, German, French, Spanish, Russian), MOBA-style HUD, level editor
+- Unit tests (engine and headless), menu autotests, replays and a bot that plays levels (`--test`, `--sim`)
 
 ## Architecture
 
-The target is MVVM with an engine-agnostic core: the Model is plain C++ (entities, stats, buffs, AI,
-spawners, fixed-step deterministic simulation), the View is a swappable adapter (Cocos now; WinAPI,
-Unreal or console later) behind ports for rendering, input, audio, storage and configs.
-All game data lives in JSON: a new enemy is a new file. The current code still mixes logic with Cocos;
-the migration plan is in [`ROADMAP.md`](ROADMAP.md). Rules: [`.agents/rules/`](.agents/rules/) (entry point: [`AGENTS.md`](AGENTS.md)).
+MVVM with an engine-agnostic core: the Model is plain C++ (entities, stats, buffs, AI, spawners, fixed-step
+deterministic simulation) and the View is a swappable adapter (Cocos now) behind ports for rendering, input, audio,
+storage and configs. `model/`, `viewmodel/`, `ports/`, `core/`, `services/` and `game/` name no engine types
+(checked by `tools/check_engine_free.py`), and a level runs with no window (`LevelRunner`, `--sim`, `--sim-gdi`) for
+bot runs, recordings and headless tests. All game data lives in JSON: a new enemy is a new file. Status and open
+items: [`ROADMAP.md`](ROADMAP.md). Rules: [`.agents/rules/`](.agents/rules/) (entry point: [`AGENTS.md`](AGENTS.md)).
 
 ## Requirements
 
@@ -84,7 +85,7 @@ then `dist\Test\TanksClone.exe --test --background`. More modes and the full wor
 
 `Test` is Release optimizations plus debug tools (`TANKS_DEBUG_TOOLS`) for a fast `--test` run and performance checks.
 After each build `tools/make_dist.ps1` copies the exe, engine DLLs and `Resources/` into `dist/<Configuration>/`.
-Player archive: `tools/make_release.ps1 -Build` produces `dist/TanksClone-<version>-win32.zip`.
+Release archives: `tools/make_release.ps1 -Build` produces `dist/TanksClone-<version>-win32.zip` and `-test-win32.zip` from the Clang builds (they need SDL2 in `third_party/`).
 
 Autotests (`--test[=mode]`, Test or Debug build; exit code 0 = all passed, report in `test_report.txt`). Modes: `short` (default), `unit`, `menu`, `editor`, `benchmark`, `simbench`, `campaign`, `audio`, `crash`, `full`; details in `.agents/rules/workflow.md`.
 `--background` keeps the window behind other windows; don't combine it with `--showcase`.

@@ -14,8 +14,8 @@ void AddAiTests(TestSuite& InSuite)
 {
 	InSuite.Add("AI: tank AI profiles come from configs/ai/tank_ai.json", [](TestContext& InContext)
 		{
-			const TankAiSettings Wander = AiSettingsLoader::LoadTankAi(EAiType::Wander);
-			const TankAiSettings Hunter = AiSettingsLoader::LoadTankAi(EAiType::Hunter);
+			const TankAiSettings Wander{ AiSettingsLoader::LoadTankAi(EAiType::Wander) };
+			const TankAiSettings Hunter{ AiSettingsLoader::LoadTankAi(EAiType::Hunter) };
 			InContext.ExpectNear(Wander.GetThinkIntervalMin(), 0.8f, 0.001f, "wander think interval min");
 			InContext.ExpectNear(Wander.GetThinkIntervalMax(), 2.2f, 0.001f, "wander think interval max");
 			InContext.ExpectNear(Wander.GetFocusOnPlayerChance(), 0.0f, 0.001f, "a wanderer never heads for the player");
@@ -27,7 +27,7 @@ void AddAiTests(TestSuite& InSuite)
 
 	InSuite.Add("AI: player bot settings come from configs/ai/player_bot.json", [](TestContext& InContext)
 		{
-			const PlayerBotSettings Settings = AiSettingsLoader::LoadPlayerBot();
+			const PlayerBotSettings Settings{ AiSettingsLoader::LoadPlayerBot() };
 			InContext.ExpectNear(Settings.GetThinkInterval(), 0.25f, 0.001f, "think interval");
 			InContext.ExpectNear(Settings.GetHoldDistance(), 7.0f * TileSize, 0.01f, "hold distance in tiles");
 			InContext.ExpectNear(Settings.GetHomeHeight(), 3.0f * TileSize, 0.01f, "home rows in tiles");
@@ -46,17 +46,17 @@ void AddAiTests(TestSuite& InSuite)
 			Settings.SetRandomFireRate(-1.0f);
 			InContext.ExpectNear(Settings.GetRandomFireRate(), 0.0f, 0.001f, "a rate is never negative");
 
-			const auto Partial = JsonConfigNode::Parse(R"({"think_interval":[0.1,0.3]})", "test");
-			const TankAiSettings FromPartial = AiSettingsLoader::ReadTankAi(*Partial);
+			const auto Partial{ JsonConfigNode::Parse(R"({"think_interval":[0.1,0.3]})", "test") };
+			const TankAiSettings FromPartial{ AiSettingsLoader::ReadTankAi(*Partial) };
 			InContext.ExpectNear(FromPartial.GetThinkIntervalMax(), 0.3f, 0.001f, "present keys are read");
 			InContext.ExpectNear(FromPartial.GetAimTolerance(), 0.0f, 0.001f, "missing keys give 0"); });
 
 	InSuite.Add("AI: random moves are move commands only", [](TestContext& InContext)
 		{
-			bool bOnlyMoves = true;
+			bool bOnlyMoves{ true };
 			for (int Index = 0; Index < 200; ++Index)
 			{
-				const ECommandType Move = AiQueries::RandomMove();
+				const ECommandType Move{ AiQueries::RandomMove() };
 				bOnlyMoves = bOnlyMoves && (Move == ECommandType::MoveForward || Move == ECommandType::MoveBack
 					|| Move == ECommandType::MoveLeft || Move == ECommandType::MoveRight);
 			}

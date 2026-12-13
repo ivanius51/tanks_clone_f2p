@@ -29,7 +29,7 @@ public:
 	PixelRect GetRect() const;
 
 private:
-	HWND__* Handle = nullptr;
+	HWND__* Handle{ nullptr };
 };
 
 } // namespace game

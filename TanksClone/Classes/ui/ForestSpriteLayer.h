@@ -3,7 +3,7 @@
 #include "cocos2d.h"
 
 #include "model/tilemerge/ForestPlacement.h"
-#include "model/tilemerge/TileMergeSettings.h"
+#include "model/tilemerge/TileMergeSettingsFwd.h"
 #include "templates/TContainers.h"
 
 namespace game::view::cocos

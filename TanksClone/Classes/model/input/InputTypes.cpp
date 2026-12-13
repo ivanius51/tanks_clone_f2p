@@ -26,13 +26,15 @@ namespace
 	std::string ToLower(std::string_view InText)
 	{
 		std::string Result(InText);
-		std::transform(Result.begin(), Result.end(), Result.begin(), [](const unsigned char InChar) { return static_cast<char>(std::tolower(InChar)); });
+		std::transform(Result.begin(), Result.end(), Result.begin(), [](const unsigned char InChar)
+			{ return static_cast<char>(std::tolower(InChar)); });
 		return Result;
 	}
 
 	std::string ToUpper(std::string InText)
 	{
-		std::transform(InText.begin(), InText.end(), InText.begin(), [](const unsigned char InChar) { return static_cast<char>(std::toupper(InChar)); });
+		std::transform(InText.begin(), InText.end(), InText.begin(), [](const unsigned char InChar)
+			{ return static_cast<char>(std::toupper(InChar)); });
 		return InText;
 	}
 }
@@ -73,25 +75,38 @@ std::string GetKeyName(const Key InKey)
 	}
 	switch (InKey)
 	{
-		case Key::Up: return "up";
-		case Key::Down: return "down";
-		case Key::Left: return "left";
-		case Key::Right: return "right";
-		case Key::Enter: return "enter";
-		case Key::KeypadEnter: return "keypad_enter";
-		case Key::Escape: return "escape";
-		case Key::Tab: return "tab";
-		case Key::Space: return "space";
-		case Key::Backspace: return "backspace";
-		case Key::Shift: return "shift";
-		case Key::Ctrl: return "ctrl";
-		default: return "";
+	case Key::Up:
+		return "up";
+	case Key::Down:
+		return "down";
+	case Key::Left:
+		return "left";
+	case Key::Right:
+		return "right";
+	case Key::Enter:
+		return "enter";
+	case Key::KeypadEnter:
+		return "keypad_enter";
+	case Key::Escape:
+		return "escape";
+	case Key::Tab:
+		return "tab";
+	case Key::Space:
+		return "space";
+	case Key::Backspace:
+		return "backspace";
+	case Key::Shift:
+		return "shift";
+	case Key::Ctrl:
+		return "ctrl";
+	default:
+		return "";
 	}
 }
 
 Key FindKey(std::string_view InName)
 {
-	const std::string Name = ToLower(InName);
+	const std::string Name{ ToLower(InName) };
 	for (int Index = static_cast<int>(Key::Other) + 1; Index < static_cast<int>(Key::Count); ++Index)
 	{
 		if (GetKeyName(static_cast<Key>(Index)) == Name)
@@ -106,27 +121,42 @@ std::string GetPadButtonName(const PadButton InButton)
 {
 	switch (InButton)
 	{
-		case PadButton::A: return "a";
-		case PadButton::B: return "b";
-		case PadButton::X: return "x";
-		case PadButton::Y: return "y";
-		case PadButton::LeftShoulder: return "left_shoulder";
-		case PadButton::RightShoulder: return "right_shoulder";
-		case PadButton::Back: return "back";
-		case PadButton::Start: return "start";
-		case PadButton::DPadUp: return "dpad_up";
-		case PadButton::DPadDown: return "dpad_down";
-		case PadButton::DPadLeft: return "dpad_left";
-		case PadButton::DPadRight: return "dpad_right";
-		case PadButton::LeftTrigger: return "left_trigger";
-		case PadButton::RightTrigger: return "right_trigger";
-		default: return "";
+	case PadButton::A:
+		return "a";
+	case PadButton::B:
+		return "b";
+	case PadButton::X:
+		return "x";
+	case PadButton::Y:
+		return "y";
+	case PadButton::LeftShoulder:
+		return "left_shoulder";
+	case PadButton::RightShoulder:
+		return "right_shoulder";
+	case PadButton::Back:
+		return "back";
+	case PadButton::Start:
+		return "start";
+	case PadButton::DPadUp:
+		return "dpad_up";
+	case PadButton::DPadDown:
+		return "dpad_down";
+	case PadButton::DPadLeft:
+		return "dpad_left";
+	case PadButton::DPadRight:
+		return "dpad_right";
+	case PadButton::LeftTrigger:
+		return "left_trigger";
+	case PadButton::RightTrigger:
+		return "right_trigger";
+	default:
+		return "";
 	}
 }
 
 PadButton FindPadButton(std::string_view InName)
 {
-	const std::string Name = ToLower(InName);
+	const std::string Name{ ToLower(InName) };
 	for (int Index = static_cast<int>(PadButton::Other) + 1; Index < static_cast<int>(PadButton::Count); ++Index)
 	{
 		if (GetPadButtonName(static_cast<PadButton>(Index)) == Name)

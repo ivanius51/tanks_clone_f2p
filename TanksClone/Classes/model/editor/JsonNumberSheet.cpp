@@ -8,13 +8,13 @@ namespace game::model::json_numbers
 {
 namespace
 {
-	constexpr std::string_view NumberChars = "+-.eE0123456789";
+	constexpr std::string_view NumberChars{ "+-.eE0123456789" };
 
 	/** Walks a well formed JSON text, collecting the numbers below the entry asked for. */
 	struct Walker
 	{
 		std::string_view Text;
-		std::size_t At = 0;
+		std::size_t At{ 0 };
 		TArray<std::string> Names;
 
 		void SkipSpace()
@@ -27,7 +27,7 @@ namespace
 
 		std::string ReadString()
 		{
-			const std::size_t Begin = ++At;
+			const std::size_t Begin{ ++At };
 			while (At < Text.size() && Text[At] != '"')
 			{
 				At += Text[At] == '\\' ? 2 : 1;
@@ -44,12 +44,12 @@ namespace
 			{
 				return;
 			}
-			const char First = Text[At];
+			const char First{ Text[At] };
 			if (First == '{' || First == '[')
 			{
-				const bool bObject = First == '{';
+				const bool bObject{ First == '{' };
 				++At;
-				int Index = 0;
+				int Index{ 0 };
 				for (SkipSpace(); At < Text.size() && Text[At] != '}' && Text[At] != ']'; SkipSpace())
 				{
 					Names.PushBack(bObject ? ReadString() : std::to_string(++Index));
@@ -64,12 +64,12 @@ namespace
 			}
 			else
 			{
-				const std::size_t Begin = At;
+				const std::size_t Begin{ At };
 				while (At < Text.size() && std::string_view(" \t\r\n,]}").find(Text[At]) == std::string_view::npos)
 				{
 					++At;
 				}
-				const std::string_view Word = Text.substr(Begin, At - Begin);
+				const std::string_view Word{ Text.substr(Begin, At - Begin) };
 				if (OutNumbers && !Names.IsEmpty() && Word.find_first_not_of(NumberChars) == std::string_view::npos)
 				{
 					Add(*OutNumbers, Begin, Word);
@@ -84,7 +84,7 @@ namespace
 			Number.Length = InWord.size();
 			Number.Value = std::strtof(std::string(InWord).c_str(), nullptr);
 			// the entry itself is Names[0]
-			std::size_t From = 1;
+			std::size_t From{ 1 };
 			if (Names.Size() > 3 && Names[2].find_first_not_of("0123456789") == std::string::npos && Names[1] != "color")
 			{
 				Number.Section = Names[1] + " " + Names[2];
@@ -130,7 +130,7 @@ TArray<JsonNumber> Find(const std::string_view InText, const std::string_view In
 	++Reader.At;
 	for (Reader.SkipSpace(); Reader.At < InText.size() && InText[Reader.At] == '"'; Reader.SkipSpace())
 	{
-		const std::string Name = Reader.ReadString();
+		const std::string Name{ Reader.ReadString() };
 		Reader.Names.PushBack(Name);
 		Reader.ReadValue(Name == InEntry ? &Result : nullptr, false);
 		Reader.Names.PopBack();

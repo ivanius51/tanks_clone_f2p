@@ -7,28 +7,28 @@ namespace game::model
 /** Sizes of the editor docks and map (configs/ui/editor.json, "layout"). The initial values are the fallbacks. */
 struct EditorLayoutSettings
 {
-	float Padding = 8.0f;
-	float Gap = 6.0f;
-	float SideWidthShare = 0.22f;
-	float MinSideWidth = 220.0f;
-	float MaxSideWidth = 340.0f;
-	float BottomHeightShare = 0.26f;
-	float MinBottomHeight = 120.0f;
-	float MaxBottomHeight = 240.0f;
-	float CollapsedSize = 32.0f;
-	float ScrollbarSize = 14.0f;
-	float MinimapSize = 150.0f;
-	float CollapseRightBelowWidth = 1100.0f;
-	float CollapseLeftBelowWidth = 800.0f;
+	float Padding{ 8.0f };
+	float Gap{ 6.0f };
+	float SideWidthShare{ 0.22f };
+	float MinSideWidth{ 220.0f };
+	float MaxSideWidth{ 340.0f };
+	float BottomHeightShare{ 0.26f };
+	float MinBottomHeight{ 120.0f };
+	float MaxBottomHeight{ 240.0f };
+	float CollapsedSize{ 32.0f };
+	float ScrollbarSize{ 14.0f };
+	float MinimapSize{ 150.0f };
+	float CollapseRightBelowWidth{ 1100.0f };
+	float CollapseLeftBelowWidth{ 800.0f };
 };
 
 /** Which docks the user collapsed. */
 struct EditorDockState
 {
-	bool bLeftCollapsed = false;
-	bool bRightCollapsed = false;
-	bool bBottomCollapsed = false;
-	bool bAutoCollapse = true;
+	bool bLeftCollapsed{ false };
+	bool bRightCollapsed{ false };
+	bool bBottomCollapsed{ false };
+	bool bAutoCollapse{ true };
 };
 
 /** Where the editor places its docks, map view, scrollbars and minimap. All rects are inside the given bounds. */
@@ -41,9 +41,9 @@ struct EditorLayoutResult
 	RectF VerticalBar;
 	RectF HorizontalBar;
 	RectF Minimap;
-	bool bLeftCollapsed = false;
-	bool bRightCollapsed = false;
-	bool bBottomCollapsed = false;
+	bool bLeftCollapsed{ false };
+	bool bRightCollapsed{ false };
+	bool bBottomCollapsed{ false };
 };
 
 /**

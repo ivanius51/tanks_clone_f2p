@@ -5,13 +5,18 @@
 #include <string>
 #include <string_view>
 
-#include "game/control/GameCommand.h"
+#include "core/ObjectEnumsFwd.h"
 #include "model/combat/GameObject.h"
 #include "ports/IObjectVisual.h"
 #include "templates/TFunction.h"
 #include "templates/TRefCountedHandle.h"
 #include "templates/TUniquePtr.h"
 #include "model/base/Scheduler.h"
+
+namespace game
+{
+class GameCommand;
+}
 
 namespace game::viewmodel
 {
@@ -20,7 +25,7 @@ class GameObjectState : public TRefCounted
 {
 public:
 	GameObjectState() = default;
-	virtual ~GameObjectState();
+	~GameObjectState() override;
 	GameObjectState(const GameObjectState&) = delete;
 	GameObjectState& operator=(const GameObjectState&) = delete;
 
@@ -74,7 +79,8 @@ public:
 
 	EObjectType GetType() const;
 	ETeam GetTeam() const;
-	ETeam GetLastDamageSource() const;
+	DamageSource GetLastDamageSource() const;
+	void SetDamageOrigin(const DamageSource& InOrigin) { Model.SetDamageOrigin(InOrigin); }
 	int GetLastOverkill() const;
 	FPersistentString GetTexturePath() const;
 	void SetTeam(ETeam InTeam);
@@ -107,7 +113,7 @@ public:
 	model::Vec2f GetVisualScale() const;
 	void SetRotation(float InRotation);
 
-	virtual void ApplyDamage(int InDamage, ETeam InSource);
+	virtual void ApplyDamage(int InDamage, DamageSource InSource);
 	void Heal(int InAmount);
 	void SetHealth(int InHealth);
 
@@ -141,18 +147,18 @@ protected:
 private:
 	model::GameObject Model;
 	model::AttachmentSet Attachments;
-	ports::IObjectVisual* Visual = nullptr;
+	ports::IObjectVisual* Visual{ nullptr };
 	TUniquePtr<ports::IObjectVisual> OwnedVisual;
 
 	TFunction<void(GameObjectState*)> OnDestroyCallback;
 	TFunction<void(GameObjectState&)> OnKilledCallback;
-	model::GameEvents::ListenerId KilledListener = 0;
+	model::GameEvents::ListenerId KilledListener{ 0 };
 	void StopListeningForKill();
-	bool bDestroyOnDetach = false;
+	bool bDestroyOnDetach{ false };
 	/** "Type name" for the creation and removal lines of the log. */
 	std::string LifeLabel;
-	bool bUpdating = false;
-	bool bInWorld = false;
-	float LastUpdateTime = 0.0f;
+	bool bUpdating{ false };
+	bool bInWorld{ false };
+	float LastUpdateTime{ 0.0f };
 };
 } // namespace game::viewmodel

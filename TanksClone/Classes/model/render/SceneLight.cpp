@@ -7,9 +7,9 @@ namespace game::model
 {
 namespace
 {
-	constexpr float DegreesToRadians = 3.14159265358979f / 180.0f;
-	constexpr float MaxRimPx = 8.0f;
-	constexpr float MaxBumpStrength = 8.0f;
+	constexpr float DegreesToRadians{ 3.14159265358979f / 180.0f };
+	constexpr float MaxRimPx{ 8.0f };
+	constexpr float MaxBumpStrength{ 8.0f };
 
 	Color ReadColor(const IConfigNode& InNode, const std::string_view InKey, const Color InDefault)
 	{
@@ -71,7 +71,7 @@ void SceneLight::SetBumpStrength(const float InStrength)
 
 Vec2f SceneLight::GetTextureDirection(const float InRotationDeg) const
 {
-	const float Radians = (AzimuthDeg + InRotationDeg) * DegreesToRadians;
+	const float Radians{ (AzimuthDeg + InRotationDeg) * DegreesToRadians };
 	return { std::cos(Radians), -std::sin(Radians) };
 }
 
@@ -87,20 +87,20 @@ void SceneLight::SetElevationDeg(const float InDegrees)
 
 Vec2f SceneLight::GetDirection() const
 {
-	const float Radians = AzimuthDeg * DegreesToRadians;
+	const float Radians{ AzimuthDeg * DegreesToRadians };
 	return { std::cos(Radians), std::sin(Radians) };
 }
 
 Vec2f SceneLight::GetShadowOffset(const float InHeight) const
 {
-	const float Length = InHeight / std::tan(ElevationDeg * DegreesToRadians);
+	const float Length{ InHeight / std::tan(ElevationDeg * DegreesToRadians) };
 	return -GetDirection() * Length;
 }
 
 float SceneLight::GetEdgeShade(const Vec2f& InNormal, const float InStrength) const
 {
-	const Vec2f Direction = GetDirection();
-	const float Facing = std::clamp(InNormal.X * Direction.X + InNormal.Y * Direction.Y, -1.0f, 1.0f);
+	const Vec2f Direction{ GetDirection() };
+	const float Facing{ std::clamp(InNormal.X * Direction.X + InNormal.Y * Direction.Y, -1.0f, 1.0f) };
 	return 1.0f + Facing * InStrength;
 }
 } // namespace game::model

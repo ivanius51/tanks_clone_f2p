@@ -41,10 +41,10 @@ public:
 private:
 	void Select(const EditorCell& InCell);
 
-	EditorTool Tool = EditorTool::Place;
-	bool bHasSelection = false;
+	EditorTool Tool{ EditorTool::Place };
+	bool bHasSelection{ false };
 	EditorCell Selection;
-	bool bMovePending = false;
+	bool bMovePending{ false };
 };
 
 enum class EditorMenuAction
@@ -63,19 +63,19 @@ enum class EditorMenuAction
 /** One line of the map's right-click menu. */
 struct EditorMenuItem
 {
-	EditorMenuAction Action = EditorMenuAction::Undo;
-	bool bEnabled = true;
-	bool bChecked = false;
-	bool bSeparatorBefore = false;
+	EditorMenuAction Action{ EditorMenuAction::Undo };
+	bool bEnabled{ true };
+	bool bChecked{ false };
+	bool bSeparatorBefore{ false };
 };
 
 struct EditorMenuContext
 {
-	bool bOnObject = false;
-	bool bCanMove = true;
-	EditorTool Tool = EditorTool::Place;
-	bool bCanUndo = false;
-	bool bCanRedo = false;
+	bool bOnObject{ false };
+	bool bCanMove{ true };
+	EditorTool Tool{ EditorTool::Place };
+	bool bCanUndo{ false };
+	bool bCanRedo{ false };
 };
 
 TArray<EditorMenuItem> BuildEditorMenu(const EditorMenuContext& InContext);

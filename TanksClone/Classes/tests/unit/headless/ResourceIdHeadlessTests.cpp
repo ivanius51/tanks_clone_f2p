@@ -154,7 +154,7 @@ void AddResourceIdHeadlessTests(TestSuite& InSuite)
 
 	InSuite.Add("Handle: the last handle frees the object, copies and moves keep it", [](TestContext& InContext)
 		{
-						int Destroyed = 0;
+						int Destroyed{ 0 };
 						class Counted : public TRefCounted
 						{
 						public:
@@ -167,9 +167,9 @@ void AddResourceIdHeadlessTests(TestSuite& InSuite)
 						THandle<Counted> First(new Counted(&Destroyed));
 						InContext.ExpectEqual(First->GetRefCount(), 1, "one handle");
 						{
-							THandle<Counted> Copy = First;
+							THandle<Counted> Copy{ First };
 							InContext.ExpectEqual(First->GetRefCount(), 2, "a copy counts");
-							THandle<Counted> Moved = std::move(Copy);
+							THandle<Counted> Moved{ std::move(Copy) };
 							InContext.Expect(!Copy && Moved && First->GetRefCount() == 2, "a move does not count twice");
 						}
 						InContext.Expect(Destroyed == 0 && First->GetRefCount() == 1, "still alive with one handle");
@@ -180,9 +180,9 @@ void AddResourceIdHeadlessTests(TestSuite& InSuite)
 	InSuite.Add("WorkQueue: work runs on another thread, results come back in order on Pump()", [](TestContext& InContext)
 		{
 						model::WorkQueue Queue;
-						const std::thread::id MainThread = std::this_thread::get_id();
+						const std::thread::id MainThread{ std::this_thread::get_id() };
 						TArray<int> Results;
-						bool bWorkedElsewhere = true;
+						bool bWorkedElsewhere{ true };
 						for (int Index = 0; Index < 5; ++Index)
 						{
 							Queue.Submit<int>(
@@ -198,7 +198,7 @@ void AddResourceIdHeadlessTests(TestSuite& InSuite)
 								});
 						}
 						InContext.Expect(Results.IsEmpty(), "nothing is delivered before Pump");
-						const auto Until = std::chrono::steady_clock::now() + std::chrono::seconds(5);
+						const auto Until{ std::chrono::steady_clock::now() + std::chrono::seconds(5) };
 						while (Results.Size() < 5 && std::chrono::steady_clock::now() < Until)
 						{
 							Queue.Pump();
@@ -233,7 +233,7 @@ void AddResourceIdHeadlessTests(TestSuite& InSuite)
 						model::WorkQueue Queue;
 						std::atomic<bool> bOpen{ false };
 						std::atomic<bool> bStarted{ false };
-						int Delivered = 0;
+						int Delivered{ 0 };
 						Queue.Submit<int>([&]() { bStarted = true; while (!bOpen) { std::this_thread::sleep_for(std::chrono::milliseconds(1)); } return 0; }, [&Delivered](int) { ++Delivered; });
 						Queue.Submit<int>([]() { return 0; }, [&Delivered](int) { ++Delivered; });
 						while (!bStarted) { std::this_thread::sleep_for(std::chrono::milliseconds(1)); }
@@ -258,7 +258,7 @@ void AddResourceIdHeadlessTests(TestSuite& InSuite)
 
 	InSuite.Add("ResourceTable: ids map to paths, overrides replace them", [](TestContext& InContext)
 		{
-						const auto Base = JsonConfigNode::Parse(R"({"sounds":{"sfx.a":"sounds/a.wav"},"atlases":{"atlas.x":"textures/x.plist"}})", "test");
+						const auto Base{ JsonConfigNode::Parse(R"({"sounds":{"sfx.a":"sounds/a.wav"},"atlases":{"atlas.x":"textures/x.plist"}})", "test") };
 						model::ResourceTable Table;
 						InContext.Expect(Table.FromConfig(*Base), "a valid table is read");
 						const model::ResourceEntry* const Found = Table.Find(model::ResourceId("sfx.a"));
@@ -266,18 +266,18 @@ void AddResourceIdHeadlessTests(TestSuite& InSuite)
 						InContext.Expect(Table.Find("sfx.missing") == nullptr, "an unknown id is not found");
 						InContext.Expect(Table.GetIds(model::ResourceKind::Atlas).Size() == 1, "ids by kind");
 
-						const auto Override = JsonConfigNode::Parse(R"({"sounds":{"sfx.a":"mod/a.ogg","sfx.b":"mod/b.ogg"},"atlases":{"sfx.a":"bad"}})", "test");
+						const auto Override{ JsonConfigNode::Parse(R"({"sounds":{"sfx.a":"mod/a.ogg","sfx.b":"mod/b.ogg"},"atlases":{"sfx.a":"bad"}})", "test") };
 						InContext.ExpectEqual(Table.ApplyOverrides(*Override), std::size_t(2), "two entries change, the one of another kind is refused");
 						InContext.Expect(Table.Find("sfx.a")->Path == "mod/a.ogg" && Table.Find("sfx.b") != nullptr, "override and new id");
 
-						const auto Duplicate = JsonConfigNode::Parse(R"({"sounds":{"x":"a"},"fonts":{"x":"b"}})", "test");
+						const auto Duplicate{ JsonConfigNode::Parse(R"({"sounds":{"x":"a"},"fonts":{"x":"b"}})", "test") };
 						model::ResourceTable Bad;
 						InContext.Expect(!Bad.FromConfig(*Duplicate), "an id in two sections is reported"); });
 
 	InSuite.Add("ResourceTable: a section can be the path of another config", [](TestContext& InContext)
 		{
-						const auto Root = JsonConfigNode::Parse(R"({"sounds":"sounds.json","fonts":"missing.json","configs":{"cfg.a":"a.json"}})", "test");
-						const auto SoundsFile = JsonConfigNode::Parse(R"({"sounds":{"sfx.a":"a.wav"}})", "test");
+						const auto Root{ JsonConfigNode::Parse(R"({"sounds":"sounds.json","fonts":"missing.json","configs":{"cfg.a":"a.json"}})", "test") };
+						const auto SoundsFile{ JsonConfigNode::Parse(R"({"sounds":{"sfx.a":"a.wav"}})", "test") };
 						const model::ResourceTable::ConfigResolver Resolver = [&SoundsFile](const std::string& InPath) -> const model::IConfigNode*
 							{
 								return InPath == "sounds.json" ? SoundsFile.Get() : nullptr;
@@ -290,10 +290,10 @@ void AddResourceIdHeadlessTests(TestSuite& InSuite)
 	InSuite.Add("ConfigReader: parsed values use the engine-free JSON variant", [](TestContext& InContext)
 		{
 						ConfigReader Reader;
-						const std::string Text = R"({"count":3,"enabled":true,"items":["text",null,2.5],"nested":{"name":"config"}})";
+						const std::string Text{ R"({"count":3,"enabled":true,"items":["text",null,2.5],"nested":{"name":"config"}})" };
 						InContext.Expect(Reader.LoadConfigText(Text, "variant"), "an object config loads");
-						const model::JsonValue& Values = Reader.GetObjectData("variant").Values;
-						const model::JsonValue::Array& Items = Values.Get("items").GetArray();
+						const model::JsonValue& Values{ Reader.GetObjectData("variant").Values };
+						const model::JsonValue::Array& Items{ Values.Get("items").GetArray() };
 						InContext.Expect(Values.Get("count").AsInt() == 3 && Values.Get("enabled").AsBool(), "number and boolean values keep their types");
 						InContext.Expect(Items.Size() == 3 && Items[0].AsString() == "text" && Items[1].IsNull() && Items[2].AsDouble() == 2.5, "arrays preserve strings, null and decimals");
 						InContext.Expect(Values.Get("nested").GetString("name", "") == "config", "nested objects remain readable");
@@ -302,13 +302,13 @@ void AddResourceIdHeadlessTests(TestSuite& InSuite)
 
 	InSuite.Add("Config groups: enemies skip non-enemy files, levels come sorted", [](TestContext& InContext)
 		{
-						const TArray<std::string> Enemies = config_refs::ListGroup(ids::config_groups::Enemies);
+						const TArray<std::string> Enemies{ config_refs::ListGroup(ids::config_groups::Enemies) };
 						InContext.Expect(std::find(Enemies.begin(), Enemies.end(), "configs/objects/movables/tanks/enemies/Sniper.json") != Enemies.end(), "Sniper is listed");
 						for (const std::string& Path : Enemies)
 						{
 							InContext.Expect(Path.find("spawned") == std::string::npos, "not a spawnable enemy: " + Path);
 						}
-						const TArray<std::string> Levels = config_refs::ListGroup(ids::config_groups::Levels);
+						const TArray<std::string> Levels{ config_refs::ListGroup(ids::config_groups::Levels) };
 						InContext.Expect(Levels.Size() >= 7 && Levels.Front().find("level_1.") != std::string::npos && Levels[5].find("level_6.") != std::string::npos, "levels in order");
 						InContext.Expect(config_refs::ResolveName("").IsEmpty(), "an empty name gives no path"); });
 
@@ -330,7 +330,7 @@ void AddResourceIdHeadlessTests(TestSuite& InSuite)
 	InSuite.Add("ResourceManifest: global atlases and tilesets come from the referenced file", [](TestContext& InContext)
 		{
 						const ResourceManifest Manifest;
-						InContext.Expect(Manifest.GetGlobalAtlases().Size() == 4, "four global atlases (common, player, abilities, decor)");
+						InContext.Expect(Manifest.GetGlobalAtlases().Size() == 10, "ten global atlases (six input prompt families, common, player, abilities, decor)");
 						InContext.Expect(!Manifest.GetTilesetAtlas("desert").empty(), "tilesets are read"); });
 }
 } // namespace game::tests

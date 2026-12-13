@@ -37,7 +37,7 @@ private:
 	BodyId Body;
 	Vec2f BodySize;
 	RectF Bounds;
-	bool bHasBounds = false;
+	bool bHasBounds{ false };
 	Vec2f ConfiguredSize;
 };
 } // namespace game::model

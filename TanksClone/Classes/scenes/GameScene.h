@@ -110,7 +110,7 @@ private:
 	struct CampaignRef
 	{
 		std::string Id;
-		int Position = 0;
+		int Position{ 0 };
 	};
 
 	static GameScene* create(int InLevelIndex, Origin InOrigin, const LevelData* InProvided = nullptr, bool bInWithBot = true, ResourceHolder* InPreloaded = nullptr,
@@ -121,7 +121,17 @@ private:
 	void InitParts();
 	void FinishInit();
 	void SpawnPlayer(const cocos2d::Vec2& InPosition);
+	/** What the seat's tank starts with: the seat's profile, or the recording during playback. */
+	model::SeatLoadout MakeSeatLoadout(std::size_t InSeat);
+	void RecordSeatDeath(std::size_t InSeat);
+	/** The profile each seat's tank started with: its death is that profile's, even if the seat has another by now. */
+	FPersistentString SeatProfiles[model::MaxPlayerSlots];
 	void ShowBanner(const std::string& InText);
+	/** Player 2 joining, losing their pad or leaving: a line on screen, and a pause when the pad is lost. */
+	void WatchPlayerSlots(float InDelta);
+	void ShowToast(const std::string& InText);
+	/** 0 nobody, 1 playing, 2 pad lost. */
+	int SecondSlotState{ 0 };
 
 	void CullObjects(const model::RectF& InView);
 
@@ -142,9 +152,9 @@ private:
 	bool IsCustom() const;
 	bool IsCampaignLevel() const { return !Campaign.Id.empty(); }
 
-	int LevelIndex = 0;
+	int LevelIndex{ 0 };
 	CampaignRef Campaign;
-	Origin OpenedFrom = Origin::Menu;
+	Origin OpenedFrom{ Origin::Menu };
 	TUniquePtr<ReplaySession> Replay;
 	void StartReplay(ReplayRequest InRequest);
 	void AttachReplay();
@@ -155,9 +165,9 @@ private:
 	void WatchReplay(const std::filesystem::path& InPath);
 	void UpdateSlowMotion(float InWorldScale);
 	view::cocos::BattleLightLayer BattleLights;
-	cocos2d::LayerColor* SlowTint = nullptr;
-	float PlaybackBacklog = 0.0f;
-	bool bOverridesProfile = false;
+	cocos2d::LayerColor* SlowTint{ nullptr };
+	float PlaybackBacklog{ 0.0f };
+	bool bOverridesProfile{ false };
 	void Simulate(float InDelta);
 	void UpdateBot(float InDelta);
 	/** Shakes the view for the hits and kills reported since the last frame. */
@@ -182,9 +192,9 @@ private:
 	cocos2d::Rect Playfield;
 	model::RectF PlayfieldModel;
 
-	cocos2d::Node* World = nullptr;
-	cocos2d::ClippingRectangleNode* PlayClip = nullptr;
-	cocos2d::Node* PlayArea = nullptr;
+	cocos2d::Node* World{ nullptr };
+	cocos2d::ClippingRectangleNode* PlayClip{ nullptr };
+	cocos2d::Node* PlayArea{ nullptr };
 	model::Vec2f CameraFocus;
 	TUniquePtr<EnemySpawner> Spawner;
 	TUniquePtr<SceneScript> Script;
@@ -195,17 +205,17 @@ private:
 		Bake,
 		Done
 	};
-	LoadPhaseKind LoadPhase = LoadPhaseKind::Build;
-	int BakeTotal = 1;
+	LoadPhaseKind LoadPhase{ LoadPhaseKind::Build };
+	int BakeTotal{ 1 };
 
 	model::LevelOutcome Outcome;
-	LevelSimulation Sim{ Spawner, Script, Outcome };
-	float Elapsed = 0.0f;
+	LevelSimulation Sim{ Spawner, Script };
+	float Elapsed{ 0.0f };
 	TUniquePtr<PlayerBot> Bot;
-	bool bTestRun = false;
-	bool bFitMap = false;
-	Vehicle* Player = nullptr;
-	bool bPlayerHurt = false;
-	int PlayerHealth = 0;
+	bool bTestRun{ false };
+	bool bFitMap{ false };
+	Vehicle* Player{ nullptr };
+	bool bPlayerHurt{ false };
+	int PlayerHealth{ 0 };
 };
 } // namespace game::view::cocos

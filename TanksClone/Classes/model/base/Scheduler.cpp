@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <utility>
+#include "model/base/SimulationClock.h"
 
 namespace game::model
 {
@@ -51,7 +52,7 @@ bool Scheduler::Reschedule(const Handle InHandle, const double InNewTime)
 	{
 		return false;
 	}
-	Callback Action = std::move(Found->Action);
+	Callback Action{ std::move(Found->Action) };
 	Pending.Erase(Found);
 	const auto Position = std::upper_bound(Pending.begin(), Pending.end(), InNewTime, [](const double InValue, const Entry& InEntry)
 		{ return InValue < InEntry.Time; });
@@ -61,7 +62,7 @@ bool Scheduler::Reschedule(const Handle InHandle, const double InNewTime)
 
 bool Scheduler::Postpone(const Handle InHandle, const float InDelay)
 {
-	double Time = 0.0;
+	double Time{ 0.0 };
 	return GetTime(InHandle, Time) && Reschedule(InHandle, Time + static_cast<double>(InDelay));
 }
 
@@ -109,11 +110,11 @@ void Scheduler::Tick(const float InDeltaMs, const std::chrono::microseconds InBu
 void Scheduler::RunDue(const double InNow, const std::chrono::microseconds InBudget)
 {
 	LastNow = InNow;
-	const auto Start = std::chrono::steady_clock::now();
+	const auto Start{ std::chrono::steady_clock::now() };
 	LastRunCount = 0;
 	while (!Pending.IsEmpty() && Pending.AsVector().front().Time <= InNow && (!RunLimit.Has() || LastRunCount < RunLimit.Get()))
 	{
-		Callback Action = std::move(Pending.AsVector().front().Action);
+		Callback Action{ std::move(Pending.AsVector().front().Action) };
 		Pending.Erase(Pending.begin());
 		Action();
 		++LastRunCount;

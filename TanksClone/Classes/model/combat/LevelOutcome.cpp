@@ -36,7 +36,7 @@ bool LevelOutcome::UpdateResultTimer(const float InDelta)
 
 bool LevelOutcome::SkipResultTimer()
 {
-	const bool bWasPending = bResultPending;
+	const bool bWasPending{ bResultPending };
 	bResultPending = false;
 	return bWasPending;
 }

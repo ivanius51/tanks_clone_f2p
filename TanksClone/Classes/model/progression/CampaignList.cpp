@@ -1,6 +1,8 @@
 #include "model/progression/CampaignList.h"
+#include <optional>
 
 #include <algorithm>
+#include "model/base/ConfigNode.h"
 
 namespace game::model
 {
@@ -16,7 +18,7 @@ CampaignList CampaignList::FromConfig(const IConfigNode& InNode)
 	for (std::size_t Index = 0; Index < Levels->GetItemCount(); ++Index)
 	{
 		const IConfigNode* const Item = Levels->GetItem(Index);
-		const std::optional<std::string> Id = Item ? Item->ReadString() : std::nullopt;
+		const std::optional<std::string> Id{ Item ? Item->ReadString() : std::nullopt };
 		if (Id && !Id->empty() && std::find(Result.LevelIds.begin(), Result.LevelIds.end(), *Id) == Result.LevelIds.end())
 		{
 			Result.LevelIds.PushBack(*Id);

@@ -5,8 +5,13 @@
 #include <string_view>
 #include <unordered_map>
 
-#include "model/base/ConfigNode.h"
 #include "templates/TContainers.h"
+#include "model/base/ConfigNode.h"
+
+namespace game::model
+{
+class IConfigNode;
+}
 
 namespace game::model
 {

@@ -49,7 +49,7 @@ void CocosAudioOutput::StopLoop(const int InId)
 
 TArray<std::string> CocosAudioOutput::GetDevices() const
 {
-	const std::vector<std::string> Devices = cocos2d::experimental::AudioEngine::getOutputDevices();
+	const std::vector<std::string> Devices{ cocos2d::experimental::AudioEngine::getOutputDevices() };
 	return TArray<std::string>(Devices.begin(), Devices.end());
 }
 

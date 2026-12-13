@@ -1,5 +1,7 @@
 #include "model/editor/EditorPalette.h"
+#include <optional>
 #include "templates/TContainers.h"
+#include "model/base/ConfigNode.h"
 
 namespace game::model
 {
@@ -11,7 +13,7 @@ namespace
 	constexpr const char* FloorLayerName = "floor";
 	constexpr const char* PointsLayerName = "points";
 	constexpr const char* PointsTabId = "points";
-	constexpr char EraseTile = '.';
+	constexpr char EraseTile{ '.' };
 	constexpr const char* EraseNameKey = "EDITOR_ERASE";
 }
 
@@ -34,8 +36,9 @@ bool EditorPalette::FromConfig(const IConfigNode& InNode, const LevelLegend& InL
 				continue;
 			}
 			Tab.NameKey = TabNode->GetValueOr("name", Tab.Id.c_str());
-			const std::string LayerName = TabNode->GetValueOr("layer", "");
-			Tab.Layer = LayerName == FloorLayerName ? PaletteLayer::Floor : LayerName == PointsLayerName ? PaletteLayer::Points : PaletteLayer::Ground;
+			const std::string LayerName{ TabNode->GetValueOr("layer", "") };
+			Tab.Layer = LayerName == FloorLayerName ? PaletteLayer::Floor : LayerName == PointsLayerName ? PaletteLayer::Points
+																										 : PaletteLayer::Ground;
 			Tabs.PushBack(Tab);
 		}
 	}
@@ -69,7 +72,7 @@ bool EditorPalette::FromConfig(const IConfigNode& InNode, const LevelLegend& InL
 
 void EditorPalette::AddPointEntries()
 {
-	std::size_t PointsTab = 0;
+	std::size_t PointsTab{ 0 };
 	if (!FindTab(PointsTabId, PointsTab) || Tabs[PointsTab].Layer != PaletteLayer::Points)
 	{
 		return;
@@ -92,8 +95,8 @@ void EditorPalette::AddPointEntries()
 
 bool EditorPalette::ReadEntry(const IConfigNode& InNode, const LevelLegend& InLegend, const ConfigLookup& InFindConfig, EditorPaletteEntry& OutEntry)
 {
-	const std::string TabId = InNode.GetValueOr("tab", "");
-	const std::string Tile = InNode.GetValueOr("tile", "");
+	const std::string TabId{ InNode.GetValueOr("tab", "") };
+	const std::string Tile{ InNode.GetValueOr("tile", "") };
 	if (Tile.size() != 1)
 	{
 		Errors.PushBack("entry with a bad tile '" + Tile + "'");

@@ -85,9 +85,9 @@ private:
 	model::EditorDocument Document;
 	model::EditorHistory History;
 	model::CustomLibrary Library;
-	std::string NewKey = "new:1";
-	int NewCounter = 1;
-	bool bHasCurrent = false;
+	std::string NewKey{ "new:1" };
+	int NewCounter{ 1 };
+	bool bHasCurrent{ false };
 	model::LibraryEntry Current;
 };
 } // namespace game::view::cocos

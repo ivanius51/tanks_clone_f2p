@@ -13,7 +13,7 @@ void GroundMap::Build(const TArray<std::string>& InGround, const LevelLegend& In
 	}
 	Columns = InColumns;
 	Rows = InRows;
-	bool bAnyEffect = false;
+	bool bAnyEffect{ false };
 	for (int Row = 0; Row < InRows; ++Row)
 	{
 		for (int Column = 0; Column < InColumns; ++Column)
@@ -64,8 +64,8 @@ GroundEffect GroundMap::GetEffectAtWorld(const float InX, const float InY, const
 	{
 		return GroundEffect{};
 	}
-	const int Column = static_cast<int>(std::floor(InX / InTileSize));
-	const int Row = Rows - 1 - static_cast<int>(std::floor(InY / InTileSize));
+	const int Column{ static_cast<int>(std::floor(InX / InTileSize)) };
+	const int Row{ Rows - 1 - static_cast<int>(std::floor(InY / InTileSize)) };
 	return GetEffect(Column, Row);
 }
 } // namespace game::model

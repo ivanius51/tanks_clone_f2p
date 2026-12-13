@@ -34,7 +34,7 @@ private:
 
 	CommandSink Sink;
 	TArray<model::InputAction> HeldMoves;
-	bool bFireHeld = false;
-	bool bLocked = false;
+	bool bFireHeld{ false };
+	bool bLocked{ false };
 };
 } // namespace game

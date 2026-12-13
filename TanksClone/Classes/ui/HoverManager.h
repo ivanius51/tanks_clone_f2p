@@ -42,8 +42,8 @@ public:
 private:
 	struct Entry
 	{
-		view::cocos::LayoutWidget* Widget = nullptr;
-		int Id = model::HoverBook::NoWidget;
+		view::cocos::LayoutWidget* Widget{ nullptr };
+		int Id{ model::HoverBook::NoWidget };
 	};
 
 	void OnMouseMove(float InX, float InY);
@@ -54,12 +54,12 @@ private:
 
 	model::HoverBook Book;
 	TArray<Entry> Entries;
-	cocos2d::EventListenerMouse* Listener = nullptr;
+	cocos2d::EventListenerMouse* Listener{ nullptr };
 	TArray<const cocos2d::Node*> ModalRoots;
-	float PointerX = -1.0e9f;
-	float PointerY = -1.0e9f;
-	int HoveredId = model::HoverBook::NoWidget;
-	bool bRefreshQueued = false;
+	float PointerX{ -1.0e9f };
+	float PointerY{ -1.0e9f };
+	int HoveredId{ model::HoverBook::NoWidget };
+	bool bRefreshQueued{ false };
 	model::Scheduler::Handle RefreshHandle;
 };
 } // namespace game

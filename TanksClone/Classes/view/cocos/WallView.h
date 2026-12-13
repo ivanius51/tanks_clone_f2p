@@ -16,25 +16,25 @@ namespace game::view::cocos
 /** How a wall looks when it chips: one sprite per standing cell, flying debris for broken cells. */
 struct WallLook
 {
-	float DebrisSeconds = 0.45f;
-	float EdgeBleedOpacity = 0.0f;
-	float DebrisDistance = 0.0f;
-	float DebrisLingerSeconds = 0.0f;
-	float DebrisForwardShare = 0.0f;
-	float BigPieceChance = 0.0f;
-	float BigPieceStaySeconds = 0.0f;
+	float DebrisSeconds{ 0.45f };
+	float EdgeBleedOpacity{ 0.0f };
+	float DebrisDistance{ 0.0f };
+	float DebrisLingerSeconds{ 0.0f };
+	float DebrisForwardShare{ 0.0f };
+	float BigPieceChance{ 0.0f };
+	float BigPieceStaySeconds{ 0.0f };
 	/** Above 0: the block breaks into this many pieces cut from its frame (a tank wreck going), very dark, instead of flying cells. */
-	int BreakPieces = 0;
-	float BreakPiecesBrightness = 0.35f;
+	int BreakPieces{ 0 };
+	float BreakPiecesBrightness{ 0.35f };
 	/** Shows a front face where nothing stands below. */
-	bool bSideFace = false;
+	bool bSideFace{ false };
 	/** A building's layers under and over the walls (same size as the wall texture); empty = none. */
 	std::string RoofTexture;
 	std::string InteriorTexture;
 	/** The front of the building, drawn along its lower edge when the camera is tilted. */
 	std::string FrontTexture;
 	/** How tall the building stands, in tiles: the front face on screen is this times the camera's cos(pitch). */
-	float BuildingHeight = 1.0f;
+	float BuildingHeight{ 1.0f };
 	/** The tint a wall about to blow up heats to. */
 	cocos2d::Color3B HeatColor{ 210, 75, 50 };
 };
@@ -67,6 +67,6 @@ private:
 	void ThrowBigPiece(cocos2d::Sprite& InCell, const cocos2d::Vec2& InPosition, const cocos2d::Vec2& InHeading);
 
 	cocos2d::Vec2 Heading;
-	cocos2d::Node* Bound = nullptr;
+	cocos2d::Node* Bound{ nullptr };
 };
 } // namespace game::view::cocos
