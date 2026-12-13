@@ -14,6 +14,7 @@
 #include "services/ArtStyle.h"
 #include "services/InputManager.h"
 #include "services/UiStyle.h"
+#include "ports/IInputSource.h"
 #include "game/level/LevelLoader.h"
 #include "game/objects/Vehicle.h"
 #include "game/ObjectsFactory.h"
@@ -32,8 +33,10 @@
 #include "services/StringsManager.h"
 #include "services/UpgradeManager.h"
 #include "ui/CocosConvert.h"
+#include "ui/Hud.h"
 #include "ui/ScreenFit.h"
 #include "ui/Widgets.h"
+#include "view/cocos/CocosObjectVisual.h"
 #include "templates/TContainers.h"
 #include "model/progression/DifficultyBook.h"
 #include "ports/IStorage.h"
@@ -53,6 +56,48 @@ namespace tests
 			SoundHandle Handle;
 		};
 		SoundLoadState GSoundLoad;
+
+		struct MenuJoinSource final : ports::IInputSource
+		{
+			ButtonHandler Handler;
+			void SetButtonHandler(const ButtonHandler& InHandler) override { Handler = InHandler; }
+		};
+
+		void PressMenuJoinButton(MenuJoinSource& InSource, const model::InputButton& InButton)
+		{
+			model::ButtonEvent Event;
+			Event.Button = InButton;
+			Event.bPressed = true;
+			InSource.Handler(Event);
+			Event.bPressed = false;
+			InSource.Handler(Event);
+		}
+
+		FVehicleHandle FindPreview(const char* const InName)
+		{
+			return GameContext::Get<ObjectsFactory>().FindObjectIf<Vehicle>([InName](Vehicle& InVehicle)
+				{ return InVehicle.GetName().View() == InName; });
+		}
+
+		cocos2d::Node* FindDescendant(cocos2d::Node* const InRoot, const std::string_view InName)
+		{
+			if (!InRoot)
+			{
+				return nullptr;
+			}
+			if (cocos2d::Node* const Direct = InRoot->getChildByName(std::string(InName)))
+			{
+				return Direct;
+			}
+			for (cocos2d::Node* const Child : InRoot->getChildren())
+			{
+				if (cocos2d::Node* const Found = FindDescendant(Child, InName))
+				{
+					return Found;
+				}
+			}
+			return nullptr;
+		}
 
 		typedef std::chrono::steady_clock Clock;
 
@@ -91,6 +136,13 @@ namespace tests
 			Clock::time_point StepStart;
 			std::string Detail; // what the last check saw, shown when a step times out
 			TUniquePtr<TestContext> Context;
+		};
+
+		struct PreviewSnapshot
+		{
+			model::Vec2f ModelPosition;
+			cocos2d::Vec2 VisualPosition;
+			cocos2d::Vec2 StagePosition;
 		};
 
 		MenuRun GRun;
@@ -1094,12 +1146,275 @@ namespace tests
 				return;
 			}
 			auto OnMenu = []()
-			{ return RunningScene<view::cocos::MenuScene>() != nullptr; };
+			{
+				const auto* const Menu = RunningScene<view::cocos::MenuScene>();
+				return Menu != nullptr && Menu->IsPreviewLayoutReady();
+			};
 			auto OnGame = []()
 			{ return RunningScene<view::cocos::GameScene>() != nullptr; };
+			const auto TankCenter = [](const view::cocos::CocosObjectVisual* const InVisual)
+			{
+				if (!InVisual || !InVisual->GetNode())
+				{
+					return cocos2d::Vec2::ZERO;
+				}
+				const cocos2d::Node* const Tank = InVisual->GetNode();
+				const model::Vec2f Size = InVisual->GetSize();
+				const cocos2d::Vec2 Anchor = Tank->getAnchorPoint();
+				const cocos2d::Vec2 AnchorOffset((0.5f - Anchor.x) * Size.X, (0.5f - Anchor.y) * Size.Y);
+				return Tank->getPosition() + cocos2d::Vec2(AnchorOffset.x * Tank->getScaleX(), AnchorOffset.y * Tank->getScaleY());
+			};
+			auto ExpectPreviewTanks = [TankCenter](TestContext& InContext)
+			{
+				const FVehicleHandle Garage = FindPreview("GARAGE_TANK");
+				const FVehicleHandle Seat = FindPreview("SEAT_TANK");
+				InContext.Expect(Garage && Garage->GetColorSlot() == 0 && Garage->IsFrozen() && !Garage->IsUpdating(), "the garage preview uses slot 0 and stays frozen");
+				InContext.Expect(Seat && Seat->GetColorSlot() == 1 && Seat->IsFrozen() && !Seat->IsUpdating(), "the seat preview uses slot 1 and stays frozen");
+				const model::Attachment* const GarageShadow = Garage ? Garage->GetAttachments().Find("shadow") : nullptr;
+				const model::Attachment* const GarageTilt = Garage ? Garage->GetAttachments().Find("tilt") : nullptr;
+				const model::Attachment* const SeatShadow = Seat ? Seat->GetAttachments().Find("shadow") : nullptr;
+				const model::Attachment* const SeatTilt = Seat ? Seat->GetAttachments().Find("tilt") : nullptr;
+				InContext.Expect(GarageShadow && GarageTilt && !GarageShadow->bActive && !GarageTilt->bActive, "the garage preview has no world shadow or tilt");
+				InContext.Expect(SeatShadow && SeatTilt && !SeatShadow->bActive && !SeatTilt->bActive, "the seat preview has no world shadow or tilt");
+				auto* const Menu = cocos2d::Director::getInstance()->getRunningScene();
+				const auto* const GarageStage = Menu ? Menu->getChildByName("MENU_GARAGE_STAGE") : nullptr;
+				const auto* const SeatStage = Menu ? Menu->getChildByName("MENU_SEAT_STAGE") : nullptr;
+				const auto* const GarageSlot = FindDescendant(Menu, "MENU_GARAGE_SLOT");
+				const auto* const SeatSlot = FindDescendant(Menu, "MENU_SEAT_SLOT");
+				const auto SlotCenter = [Menu](const cocos2d::Node* const InSlot)
+				{
+					if (!InSlot || !InSlot->getParent())
+					{
+						return cocos2d::Vec2::ZERO;
+					}
+					const cocos2d::Size Size = InSlot->getContentSize();
+					const cocos2d::Vec2 Anchor = InSlot->getAnchorPoint();
+					const cocos2d::Vec2 Center((0.5f - Anchor.x) * Size.width, (0.5f - Anchor.y) * Size.height);
+					const cocos2d::Vec2 Local = InSlot->getPosition() + cocos2d::Vec2(Center.x * InSlot->getScaleX(), Center.y * InSlot->getScaleY());
+					return Menu->convertToNodeSpace(InSlot->getParent()->convertToWorldSpace(Local));
+				};
+				const cocos2d::Vec2 GarageCenter = SlotCenter(GarageSlot);
+				const cocos2d::Vec2 SeatCenter = SlotCenter(SeatSlot);
+				const auto* const GarageVisual = Garage ? static_cast<const view::cocos::CocosObjectVisual*>(Garage->GetVisual()) : nullptr;
+				const auto* const SeatVisual = Seat ? static_cast<const view::cocos::CocosObjectVisual*>(Seat->GetVisual()) : nullptr;
+				const cocos2d::Vec2 GarageTankCenter = TankCenter(GarageVisual);
+				const cocos2d::Vec2 SeatTankCenter = TankCenter(SeatVisual);
+				InContext.Expect(GarageVisual != nullptr, "the garage preview has a visual");
+				InContext.Expect(GarageVisual && GarageVisual->GetNode() != nullptr, "the garage preview visual is attached");
+				InContext.Expect(GarageVisual && GarageVisual->GetNode() && GarageVisual->GetNode()->isRunning(), "the garage preview visual is running");
+				InContext.Expect(GarageVisual && GarageVisual->GetNode() && GarageVisual->GetNode()->isVisible(), "the garage preview visual is visible");
+				InContext.Expect(SeatVisual != nullptr, "the seat preview has a visual");
+				InContext.Expect(SeatVisual && SeatVisual->GetNode() != nullptr, "the seat preview visual is attached");
+				InContext.Expect(SeatVisual && SeatVisual->GetNode() && SeatVisual->GetNode()->isRunning(), "the seat preview visual is running");
+				InContext.Expect(SeatVisual && SeatVisual->GetNode() && SeatVisual->GetNode()->isVisible(), "the seat preview visual is visible");
+				InContext.Expect(GarageStage && GarageSlot && (GarageStage->getPosition() + cocos2d::Vec2(GarageTankCenter.x * GarageStage->getScaleX(), GarageTankCenter.y * GarageStage->getScaleY())).distance(GarageCenter) < 0.5f,
+					"the garage tank is centered in its slot");
+				InContext.Expect(SeatStage && SeatSlot && (SeatStage->getPosition() + cocos2d::Vec2(SeatTankCenter.x * SeatStage->getScaleX(), SeatTankCenter.y * SeatStage->getScaleY())).distance(SeatCenter) < 0.5f,
+					"the seat tank is centered in its slot");
+			};
+			auto ExpectPreviewColors = [](TestContext& InContext)
+			{
+				const FVehicleHandle Seat = FindPreview("SEAT_TANK");
+				const auto* const Visual = Seat ? static_cast<const view::cocos::CocosObjectVisual*>(Seat->GetVisual()) : nullptr;
+				const auto* const Hull = Visual ? static_cast<const cocos2d::Sprite*>(Visual->GetNode()) : nullptr;
+				const auto* const Turret = Hull ? static_cast<const cocos2d::Sprite*>(Hull->getChildByName("turret")) : nullptr;
+				InContext.Expect(Hull && Hull->getColor() == cocos2d::Color3B(160, 142, 100), "the seat hull uses its slot colour without the light shader");
+				InContext.Expect(Turret && Turret->getColor() == cocos2d::Color3B(205, 55, 48), "the seat turret uses its slot colour without the light shader");
+			};
+			auto ExpectSeatOpacity = [](TestContext& InContext, const float InOpacity)
+			{
+				const FVehicleHandle Seat = FindPreview("SEAT_TANK");
+				const auto* const Visual = Seat ? static_cast<const view::cocos::CocosObjectVisual*>(Seat->GetVisual()) : nullptr;
+				const auto* const Hull = Visual ? static_cast<const cocos2d::Sprite*>(Visual->GetNode()) : nullptr;
+				InContext.Expect(Hull && std::fabs(Hull->getDisplayedOpacity() - 255.0f * InOpacity) < 2.0f, "the seat tank has the expected availability tint");
+			};
+			const auto PreviousArtStyle = std::make_shared<int32>(Profile().ArtStyle);
+			const auto JoinSource = std::make_shared<MenuJoinSource>();
+			const auto PreviousInputSource = std::make_shared<ports::IInputSource*>(&GameContext::Get().GetInputSource());
+			const auto PreviewPositions = std::make_shared<std::array<cocos2d::Vec2, 2>>();
+			const auto PreviewSnapshots = std::make_shared<std::array<PreviewSnapshot, 2>>();
 
 			Add("Menu: the main menu opens", [](TestContext&)
 				{ cocos2d::Director::getInstance()->replaceScene(view::cocos::MenuScene::CreateScene()); }, OnMenu);
+			Add("Menu: preview tanks keep their slots and remain frozen", ExpectPreviewTanks, []()
+				{ return true; });
+			Add("Menu: remembers preview tank positions", [PreviewSnapshots](TestContext& InContext)
+				{
+					const FVehicleHandle Garage = FindPreview("GARAGE_TANK");
+					const FVehicleHandle Seat = FindPreview("SEAT_TANK");
+					const auto* const GarageVisual = Garage ? static_cast<const view::cocos::CocosObjectVisual*>(Garage->GetVisual()) : nullptr;
+					const auto* const SeatVisual = Seat ? static_cast<const view::cocos::CocosObjectVisual*>(Seat->GetVisual()) : nullptr;
+					const auto* const Menu = cocos2d::Director::getInstance()->getRunningScene();
+					const auto* const GarageStage = Menu ? Menu->getChildByName("MENU_GARAGE_STAGE") : nullptr;
+					const auto* const SeatStage = Menu ? Menu->getChildByName("MENU_SEAT_STAGE") : nullptr;
+					InContext.Expect(Garage && Seat && GarageVisual && SeatVisual && GarageStage && SeatStage, "preview tanks and stages exist");
+					if (!Garage || !Seat || !GarageVisual || !SeatVisual || !GarageStage || !SeatStage)
+					{
+						return;
+					}
+					(*PreviewSnapshots)[0] = { Garage->GetPosition(), GarageVisual->GetNode()->getPosition(), GarageStage->getPosition() };
+					(*PreviewSnapshots)[1] = { Seat->GetPosition(), SeatVisual->GetNode()->getPosition(), SeatStage->getPosition() }; }, []()
+				{ return true; });
+			Add("Menu: preview tanks stay at their recorded positions", [PreviewSnapshots](TestContext& InContext)
+				{
+					const FVehicleHandle Garage = FindPreview("GARAGE_TANK");
+					const FVehicleHandle Seat = FindPreview("SEAT_TANK");
+					const auto* const GarageVisual = Garage ? static_cast<const view::cocos::CocosObjectVisual*>(Garage->GetVisual()) : nullptr;
+					const auto* const SeatVisual = Seat ? static_cast<const view::cocos::CocosObjectVisual*>(Seat->GetVisual()) : nullptr;
+					const auto* const Menu = cocos2d::Director::getInstance()->getRunningScene();
+					const auto* const GarageStage = Menu ? Menu->getChildByName("MENU_GARAGE_STAGE") : nullptr;
+					const auto* const SeatStage = Menu ? Menu->getChildByName("MENU_SEAT_STAGE") : nullptr;
+					const auto Check = [&InContext](const char* const InLabel, const PreviewSnapshot& InExpected, const model::Vec2f& InModel, const cocos2d::Vec2& InVisual, const cocos2d::Vec2& InStage)
+					{
+						InContext.Expect(InModel.DistanceTo(InExpected.ModelPosition) < 0.01f, std::string(InLabel) + " model position stays fixed");
+						InContext.Expect(InVisual.distance(InExpected.VisualPosition) < 0.01f, std::string(InLabel) + " visual position stays fixed");
+						InContext.Expect(InStage.distance(InExpected.StagePosition) < 0.01f, std::string(InLabel) + " stage position stays fixed");
+					};
+					if (Garage && Seat && GarageVisual && SeatVisual && GarageStage && SeatStage)
+					{
+						Check("garage preview", (*PreviewSnapshots)[0], Garage->GetPosition(), GarageVisual->GetNode()->getPosition(), GarageStage->getPosition());
+						Check("seat preview", (*PreviewSnapshots)[1], Seat->GetPosition(), SeatVisual->GetNode()->getPosition(), SeatStage->getPosition());
+					} }, []()
+				{ return true; });
+			Add("Menu: free seat tank is dimmed", [ExpectSeatOpacity](TestContext& InContext)
+				{ ExpectSeatOpacity(InContext, 0.55f); }, []()
+				{ return true; });
+			Add("Menu: pixel art preview uses slot colours", [PreviousArtStyle](TestContext&)
+				{
+					Profile().ArtStyle = static_cast<int32>(EArtStyle::PixelArt);
+					GameContext::Get<ProfileManager>().ApplySettings();
+					cocos2d::Director::getInstance()->replaceScene(view::cocos::MenuScene::CreateScene()); }, OnMenu);
+			Add("Menu: pixel art preview tanks are recoloured", ExpectPreviewColors, []()
+				{ return true; });
+			Add("Menu: classic preview uses slot colours", [](TestContext&)
+				{
+					Profile().ArtStyle = static_cast<int32>(EArtStyle::Classic);
+					GameContext::Get<ProfileManager>().ApplySettings();
+					cocos2d::Director::getInstance()->replaceScene(view::cocos::MenuScene::CreateScene()); }, OnMenu);
+			Add("Menu: classic preview tanks are recoloured", ExpectPreviewColors, []()
+				{ return true; });
+			Add("Menu: 3D preview uses the free-seat tint", [](TestContext&)
+				{
+					Profile().ArtStyle = static_cast<int32>(EArtStyle::Look3D);
+					GameContext::Get<ProfileManager>().ApplySettings();
+					cocos2d::Director::getInstance()->replaceScene(view::cocos::MenuScene::CreateScene()); }, OnMenu);
+			Add("Menu: 3D free seat tank is dimmed", [ExpectSeatOpacity](TestContext& InContext)
+				{ ExpectSeatOpacity(InContext, 0.55f); }, []()
+				{ return true; });
+			Add("Menu: restores the previous art style", [PreviousArtStyle](TestContext&)
+				{
+					Profile().ArtStyle = *PreviousArtStyle;
+					GameContext::Get<ProfileManager>().ApplySettings();
+					cocos2d::Director::getInstance()->replaceScene(view::cocos::MenuScene::CreateScene()); }, OnMenu);
+			Add("Menu: a pad joins", [JoinSource](TestContext&)
+				{
+					GameContext::Get().SetInputSource(JoinSource.get());
+					GameContext::Get<InputManager>().AttachSource();
+					GameContext::Get<InputManager>().StartJoin();
+					PressMenuJoinButton(*JoinSource, model::InputButton::FromPad(model::PadButton::A, 2)); }, []()
+				{ return GameContext::Get<InputManager>().IsSlotTaken(1); });
+			Add("Menu: connected seat tank is full opacity", [ExpectSeatOpacity](TestContext& InContext)
+				{ ExpectSeatOpacity(InContext, 1.0f); }, []()
+				{ return true; });
+			Add("Menu: remembers preview positions", [PreviewPositions, TankCenter](TestContext& InContext)
+				{
+					auto* const Menu = cocos2d::Director::getInstance()->getRunningScene();
+					const auto* const Garage = Menu ? Menu->getChildByName("MENU_GARAGE_STAGE") : nullptr;
+					const auto* const Seat = Menu ? Menu->getChildByName("MENU_SEAT_STAGE") : nullptr;
+					InContext.Expect(Garage != nullptr && Seat != nullptr, "preview stages are named");
+					if (Garage && Seat)
+					{
+						const FVehicleHandle GarageTank = FindPreview("GARAGE_TANK");
+						const FVehicleHandle SeatTank = FindPreview("SEAT_TANK");
+						const auto* const GarageVisual = GarageTank ? static_cast<const view::cocos::CocosObjectVisual*>(GarageTank->GetVisual()) : nullptr;
+						const auto* const SeatVisual = SeatTank ? static_cast<const view::cocos::CocosObjectVisual*>(SeatTank->GetVisual()) : nullptr;
+						const cocos2d::Vec2 GarageTankCenter = TankCenter(GarageVisual);
+						const cocos2d::Vec2 SeatTankCenter = TankCenter(SeatVisual);
+						(*PreviewPositions)[0] = Garage->getPosition() + cocos2d::Vec2(GarageTankCenter.x * Garage->getScaleX(), GarageTankCenter.y * Garage->getScaleY());
+						(*PreviewPositions)[1] = Seat->getPosition() + cocos2d::Vec2(SeatTankCenter.x * Seat->getScaleX(), SeatTankCenter.y * Seat->getScaleY());
+					} }, []()
+				{ return true; });
+			Add("Menu: starts the joined player level", [](TestContext& InContext)
+				{ Press(InContext, "MENU_PLAY"); }, []()
+				{ return RunningScene<view::cocos::GameScene>() && GameContext::GetPlayer(1) != nullptr; });
+			Add("Game: camera runs for several seconds", [](TestContext&) {}, []()
+				{
+					const auto* const Game = RunningScene<view::cocos::GameScene>();
+					return Game && Game->GetElapsed() >= 3.0f; });
+			Add("Game: player 2 HUD portrait uses the slot colour", [](TestContext& InContext)
+				{
+					auto* const Game = cocos2d::Director::getInstance()->getRunningScene();
+					view::cocos::Hud* Hud = nullptr;
+					if (Game)
+					{
+						for (cocos2d::Node* const Child : Game->getChildren())
+						{
+							Hud = dynamic_cast<view::cocos::Hud*>(Child);
+							if (Hud)
+							{
+								break;
+							}
+						}
+					}
+					const auto* const Portrait = FindDescendant(Hud, "HUD_PLAYER_2_PORTRAIT");
+					const auto* const Sprite = dynamic_cast<const cocos2d::Sprite*>(Portrait);
+					const cocos2d::Color3B Color = Sprite ? Sprite->getColor() : cocos2d::Color3B::BLACK;
+					InContext.Expect(Sprite && Color == cocos2d::Color3B(205, 55, 48), "P2 portrait is " + std::to_string(Color.r) + "," + std::to_string(Color.g) + "," + std::to_string(Color.b)); }, []()
+				{ return true; });
+			Add("Game: pause before leaving", [](TestContext&)
+				{ PressKey(cocos2d::EventKeyboard::KeyCode::KEY_ESCAPE); }, []()
+				{ return cocos2d::Director::getInstance()->isPaused() && HasButton("PAUSE_MENU"); });
+			Add("Game: leave confirmation opens", [](TestContext& InContext)
+				{ Press(InContext, "PAUSE_MENU"); }, []()
+				{ return HasButton("YES") && HasButton("NO"); });
+			Add("Game: returns to the menu", [](TestContext& InContext)
+				{ Press(InContext, "YES"); }, []()
+				{
+					const auto* const Menu = RunningScene<view::cocos::MenuScene>();
+					return Menu && Menu->IsPreviewLayoutReady() && !cocos2d::Director::getInstance()->isPaused(); });
+			Add("Menu: preview tanks keep their positions", [PreviewPositions, PreviewSnapshots, ExpectPreviewTanks, TankCenter](TestContext& InContext)
+				{
+					ExpectPreviewTanks(InContext);
+					auto* const Menu = cocos2d::Director::getInstance()->getRunningScene();
+					const auto* const Garage = Menu ? Menu->getChildByName("MENU_GARAGE_STAGE") : nullptr;
+					const auto* const Seat = Menu ? Menu->getChildByName("MENU_SEAT_STAGE") : nullptr;
+					const FVehicleHandle GarageTank = FindPreview("GARAGE_TANK");
+					const FVehicleHandle SeatTank = FindPreview("SEAT_TANK");
+					const auto* const GarageVisual = GarageTank ? static_cast<const view::cocos::CocosObjectVisual*>(GarageTank->GetVisual()) : nullptr;
+					const auto* const SeatVisual = SeatTank ? static_cast<const view::cocos::CocosObjectVisual*>(SeatTank->GetVisual()) : nullptr;
+					const cocos2d::Vec2 GarageTankCenter = TankCenter(GarageVisual);
+					const cocos2d::Vec2 SeatTankCenter = TankCenter(SeatVisual);
+					const cocos2d::Vec2 GaragePosition = Garage ? Garage->getPosition() + cocos2d::Vec2(GarageTankCenter.x * Garage->getScaleX(), GarageTankCenter.y * Garage->getScaleY()) : cocos2d::Vec2::ZERO;
+					const cocos2d::Vec2 SeatPosition = Seat ? Seat->getPosition() + cocos2d::Vec2(SeatTankCenter.x * Seat->getScaleX(), SeatTankCenter.y * Seat->getScaleY()) : cocos2d::Vec2::ZERO;
+					InContext.Expect(Garage && GaragePosition.distance((*PreviewPositions)[0]) < 0.5f,
+						"the garage preview stays in place");
+					InContext.Expect(Seat && SeatPosition.distance((*PreviewPositions)[1]) < 0.5f,
+						"the seat preview stays in place");
+					if (Garage && Seat && GarageVisual && SeatVisual)
+					{
+						const PreviewSnapshot& GarageSnapshot = (*PreviewSnapshots)[0];
+						const PreviewSnapshot& SeatSnapshot = (*PreviewSnapshots)[1];
+						InContext.Expect(GarageTank->GetPosition().DistanceTo(GarageSnapshot.ModelPosition) < 0.01f,
+							"the garage preview model stays in place");
+						InContext.Expect(SeatTank->GetPosition().DistanceTo(SeatSnapshot.ModelPosition) < 0.01f,
+							"the seat preview model stays in place");
+						InContext.Expect(GarageVisual->GetNode()->getPosition().distance(GarageSnapshot.VisualPosition) < 0.01f,
+							"the garage preview visual stays in place");
+						InContext.Expect(SeatVisual->GetNode()->getPosition().distance(SeatSnapshot.VisualPosition) < 0.01f,
+							"the seat preview visual stays in place");
+					} }, []()
+				{ return true; });
+			Add("Menu: leaving removes the seat tint", [](TestContext&)
+				{ GameContext::Get<InputManager>().SetSolo(); }, []()
+				{ return !GameContext::Get<InputManager>().IsSlotTaken(1); });
+			Add("Menu: free seat tank is dimmed again", [ExpectSeatOpacity](TestContext& InContext)
+				{ ExpectSeatOpacity(InContext, 0.55f); }, []()
+				{ return true; });
+			Add("Menu: restores the input source", [PreviousInputSource](TestContext&)
+				{
+					GameContext::Get().SetInputSource(*PreviousInputSource);
+					GameContext::Get<InputManager>().AttachSource(); }, []()
+				{ return true; });
 
 			Add("Settings: opens from the menu", [](TestContext& InContext)
 				{ Press(InContext, "MENU_SETTINGS"); }, []()
@@ -1146,6 +1461,8 @@ namespace tests
 
 			Add("Settings: back to the menu", [](TestContext& InContext)
 				{ Press(InContext, "MENU_BACK"); }, OnMenu);
+			Add("Menu: preview tanks refresh after settings", ExpectPreviewTanks, []()
+				{ return true; });
 			Add("Settings: open again", [](TestContext& InContext)
 				{ Press(InContext, "MENU_SETTINGS"); }, []()
 				{ return RunningScene<view::cocos::SettingsScene>() != nullptr; });
@@ -1287,8 +1604,11 @@ namespace tests
 			Add("Game: pause again", [](TestContext&)
 				{ PressKey(cocos2d::EventKeyboard::KeyCode::KEY_ESCAPE); }, []()
 				{ return cocos2d::Director::getInstance()->isPaused() && HasButton("PAUSE_MENU"); });
-			Add("Game: Main menu from the pause", [](TestContext& InContext)
+			Add("Game: leave confirmation opens", [](TestContext& InContext)
 				{ Press(InContext, "PAUSE_MENU"); }, []()
+				{ return HasButton("YES") && HasButton("NO"); });
+			Add("Game: main menu from the pause", [](TestContext& InContext)
+				{ Press(InContext, "YES"); }, []()
 				{ return RunningScene<view::cocos::MenuScene>() && !cocos2d::Director::getInstance()->isPaused(); });
 
 			Add("Editor: the custom submenu opens", [](TestContext& InContext)
@@ -1309,8 +1629,11 @@ namespace tests
 			Add("Menu: and can be left", [](TestContext&)
 				{ PressKey(cocos2d::EventKeyboard::KeyCode::KEY_ESCAPE); }, []()
 				{ return cocos2d::Director::getInstance()->isPaused() && HasButton("PAUSE_MENU"); });
-			Add("Menu: back in the menu", [](TestContext& InContext)
+			Add("Menu: leave confirmation opens", [](TestContext& InContext)
 				{ Press(InContext, "PAUSE_MENU"); }, []()
+				{ return HasButton("YES") && HasButton("NO"); });
+			Add("Menu: back in the menu", [](TestContext& InContext)
+				{ Press(InContext, "YES"); }, []()
 				{ return RunningScene<view::cocos::MenuScene>() && !cocos2d::Director::getInstance()->isPaused(); });
 
 			AddMapScaleSceneStep(200, 2.0f);

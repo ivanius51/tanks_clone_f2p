@@ -91,6 +91,11 @@ bool InputRouter::IsKeyboardDevice(const DeviceId InDevice)
 	return InDevice == KeyboardWasdDevice || InDevice == KeyboardArrowsDevice;
 }
 
+bool InputRouter::IsSecondaryDevice(const DeviceId InDevice) const
+{
+	return Slots.SlotOf(InDevice) > 0;
+}
+
 void InputRouter::ToggleJoin()
 {
 	if (bJoining)
@@ -283,7 +288,7 @@ int InputRouter::RouteJoinPress(const DeviceId InDevice, const InputButton& InBu
 		{
 			return 0;
 		}
-		if (Slots.SlotOf(InDevice) > 0)
+		if (IsSecondaryDevice(InDevice))
 		{
 			return IgnoredPress;
 		}
@@ -475,6 +480,10 @@ int InputRouter::RoutePress(const InputButton& InButton, const bool bInGameplay)
 	{
 		OfferDevice = Device;
 		OfferMain = Previous;
+	}
+	if (!bInGameplay && Mode == PlayMode::Local && IsSecondaryDevice(Device))
+	{
+		return IgnoredPress;
 	}
 	if (Mode == PlayMode::Solo || !bInGameplay)
 	{

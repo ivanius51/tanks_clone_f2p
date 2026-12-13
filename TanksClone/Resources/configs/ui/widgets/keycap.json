@@ -1,7 +1,7 @@
 {
 	"layout": "stack",
 	"children": [
-		{ "id": "image", "type": "icon", "size": [26, 26], "visible": false },
+		{ "id": "image", "type": "icon", "size": [32, 32], "visible": false },
 		{ "id": "cap", "type": "widget", "widget": "keycap_text" }
 	]
 }

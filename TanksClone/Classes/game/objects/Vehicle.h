@@ -64,6 +64,7 @@ public:
 	const Ability* GetAbility(size_t InIndex) const;
 	bool UseAbility(size_t InIndex);
 	void SetFrozen(bool bInFrozen);
+	bool IsFrozen() const { return bFrozen; }
 	bool IsImmobilized() const;
 	void SetBulletClash(bool bInClash);
 	void SetFriendlyFire(bool bInFriendlyFire);

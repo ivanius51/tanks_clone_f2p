@@ -105,7 +105,7 @@ void InputManager::OnButton(const model::ButtonEvent& InEvent)
 	}
 	const bool bWasJoining = Router.IsJoining();
 	const int Slot = Router.RoutePress(InEvent.Button, Stacks[0]->GetActive() == model::InputContext::Gameplay);
-	if (Slot == model::InputRouter::IgnoredPress && !bWasJoining)
+	if (Slot == model::InputRouter::IgnoredPress && !bWasJoining && Stacks[0]->GetActive() == model::InputContext::Gameplay)
 	{
 		// A device that drives no slot (a lost pad, a spare keyboard half) can still pause the game.
 		for (const model::InputAction Action : Bindings.Find(model::InputContext::Gameplay, Bound))

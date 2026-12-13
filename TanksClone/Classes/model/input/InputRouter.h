@@ -32,8 +32,8 @@ struct SlotChange
  * The devices are fixed for now: the keyboard is split into two halves (arrows, Enter and Ctrl are one device, every
  * other key the WASD device) and a pad is the device of its pad number.
  *
- * Solo (the default): every device drives slot 0. Local: each bound device drives its own slot; a device that is not
- * bound is ignored in gameplay (except that it can still pause).
+ * Solo (the default): every device drives slot 0. Local: each bound device drives its own slot in gameplay; secondary
+ * slots are ignored outside gameplay. An unbound device is ignored in gameplay (except that it can still pause).
  *
  * Joining, two ways (docs/UX_COOP_JOIN.md):
  *  - Listening: StartJoin() (the pause-menu button, or OnLevelStart with "PLAYERS: 2"). It has no timeout. The next press
@@ -94,6 +94,7 @@ public:
 	void OnDeviceChanged(const DeviceChange& InChange);
 	/**
 	 * The slot of a button press: the main slot outside gameplay and in Solo, the device's slot in Local gameplay.
+	 * A bound secondary device is ignored outside gameplay.
 	 * IgnoredPress: nobody gets it (an unbound device in Local, a secondary player while listening);
 	 * ConsumedPress: it joined, cancelled or opened a slot.
 	 */
@@ -121,6 +122,7 @@ private:
 	bool Join(DeviceId InDevice);
 	void StartJoinListening(bool bInDeferMain);
 	static bool IsKeyboardDevice(DeviceId InDevice);
+	bool IsSecondaryDevice(DeviceId InDevice) const;
 	bool IsMainUsed(DeviceId InDevice) const;
 	DeviceId MainDeviceForJoin() const;
 	void Free(std::size_t InSlot);

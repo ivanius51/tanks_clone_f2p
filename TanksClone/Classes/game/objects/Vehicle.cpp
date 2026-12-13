@@ -795,7 +795,7 @@ bool Vehicle::Control(const ECommandType InCommand)
 {
 	if (bFrozen)
 	{
-		return false; // a frozen tank (the garage preview) takes no orders
+		return false;
 	}
 	bool bDidSomething = false;
 	// A shot asked for while turning only queues: nothing is fired, yet the recording needs it.
@@ -879,6 +879,16 @@ void Vehicle::UpdateConcealment(const float InDelta)
 
 void Vehicle::Update(const float InDelta)
 {
+	if (bFrozen)
+	{
+		if (GetVisual())
+		{
+			GetAttachments().Pulse("light");
+			GetVisual()->RefreshTankLook();
+		}
+		return;
+	}
+
 	MovableObject::Update(InDelta);
 	GetAttachments().Pulse("shadow");
 	GetAttachments().Pulse("tilt");
@@ -901,14 +911,6 @@ void Vehicle::Update(const float InDelta)
 	}
 	UpdateBurst(InDelta);
 	UpdatePhases();
-	if (bFrozen)
-	{
-		if (GetVisual())
-		{
-			GetVisual()->RefreshTankLook();
-		}
-		return;
-	}
 	for (auto& CurrentAbility : Abilities)
 	{
 		CurrentAbility->Update(*this, InDelta);
@@ -972,6 +974,11 @@ void Vehicle::SetFrozen(const bool bInFrozen)
 	if (bFrozen)
 	{
 		MovableObject::OnCommandReceived(GameCommand(ECommandType::Stop));
+		StopUpdating();
+	}
+	else
+	{
+		StartUpdating();
 	}
 }
 

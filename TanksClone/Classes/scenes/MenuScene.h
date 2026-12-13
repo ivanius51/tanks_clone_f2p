@@ -23,12 +23,14 @@ public:
 	static cocos2d::Scene* CreateScene();
 
 	bool init() override;
+	void onEnterTransitionDidFinish() override;
 	void onExit() override;
 	void update(float InDelta) override;
 
 	CREATE_FUNC(MenuScene);
 
 	void ShowCredits();
+	bool IsPreviewLayoutReady() const { return bPreviewTransitionReady && bPreviewLayoutReady; }
 
 private:
 	void StartNewGame();
@@ -41,6 +43,7 @@ private:
 	void ShowGarageTank(LayoutWidget& InGarage, const TankCondition& InCondition);
 	void ShowSeatTank(LayoutWidget& InSeat);
 	void RefreshSeat();
+	void RefreshPreviewLayout();
 	void ToggleSeat();
 	void AskJoin(model::DeviceId InDevice);
 	void WaitForJoin();
@@ -59,5 +62,7 @@ private:
 	/** The seat as last drawn (-1: not yet), and whether the popup is waiting for any device. */
 	int SeatState = -1;
 	bool bWaitingJoin = false;
+	bool bPreviewTransitionReady = false;
+	bool bPreviewLayoutReady = false;
 };
 } // namespace game::view::cocos

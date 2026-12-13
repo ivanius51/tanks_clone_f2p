@@ -295,11 +295,11 @@ int Wall::Chip(const model::RectF& InArea, const model::HitSide InSide, const fl
 	if (IsBuilding())
 	{
 		// Every side wears the same pool, whoever shoots and from wherever (inside included).
-		ApplyDamage(std::max(std::max(InBulletDamage, InDamage), 1), GetLastDamageSource());
+		const int BuildingDamage = std::max(std::max(InBulletDamage, InDamage), 1);
+		const int Standing = IsDestroyable() && BuildingDamage >= GetHealth() ? GetMask().CountSolid() : 0;
+		ApplyDamage(BuildingDamage, GetLastDamageSource());
 		if (GetHealth() <= 0)
 		{
-			const int Standing = GetMask().CountSolid();
-			Collapse();
 			return Standing;
 		}
 		// The roof tears open as the pool drains, whether or not a cell fell.
@@ -314,20 +314,6 @@ int Wall::Chip(const model::RectF& InArea, const model::HitSide InSide, const fl
 		events::Report("wall.chipped");
 	}
 	return Removed;
-}
-
-void Wall::Collapse()
-{
-	if (IsDestroying())
-	{
-		return;
-	}
-	if (GetHealth() > 0)
-	{
-		ApplyDamage(GetHealth(), GetLastDamageSource());
-	}
-	events::Report("building.collapsed");
-	Kill();
 }
 
 void Wall::OnCarved(const model::CarveEvent& InEvent)
@@ -381,15 +367,15 @@ Wall* Wall::FindNeighbour(const float InRows) const
 	Wall* Found = nullptr;
 	GameContext::Get<ObjectsFactory>().ForEachObject<Wall>([&](Wall& InOther)
 		{
-		if (&InOther == this || InOther.IsDestroying() || !InOther.IsInWorld())
-		{
-			return;
-		}
-		const model::RectF Other = InOther.GetCollisionRect();
-		if (std::abs(Other.Origin.X - Box.Origin.X) < 1.0f && std::abs(Other.Origin.Y - (Box.Origin.Y + InRows * Box.Size.Y)) < 1.0f)
-		{
-			Found = &InOther;
-		} });
+				if (&InOther == this || InOther.IsDestroying() || !InOther.IsInWorld())
+				{
+					return;
+				}
+				const model::RectF Other = InOther.GetCollisionRect();
+				if (std::abs(Other.Origin.X - Box.Origin.X) < 1.0f && std::abs(Other.Origin.Y - (Box.Origin.Y + InRows * Box.Size.Y)) < 1.0f)
+				{
+					Found = &InOther;
+				} });
 	return Found;
 }
 
@@ -444,6 +430,10 @@ model::Vec2f Wall::GetCellsCenter(const TArray<model::CellCoord>& InCells) const
 
 void Wall::OnKilled()
 {
+	if (IsBuilding() && GetHealth() == 0)
+	{
+		events::Report("building.collapsed");
+	}
 	if (MergeView)
 	{
 		UpdateMergeView();
@@ -473,11 +463,11 @@ void Wall::OnKilled()
 		TArray<Vehicle*> Trapped;
 		GameContext::Get<ObjectsFactory>().ForEachObject<Vehicle>([&](Vehicle& InTank)
 			{
-			const model::Vec2f At = InTank.GetPosition();
-			if (!InTank.IsDestroying() && InTank.IsInWorld() && At.X >= Inside.Origin.X && At.X <= Inside.Origin.X + Inside.Size.X && At.Y >= Inside.Origin.Y && At.Y <= Inside.Origin.Y + Inside.Size.Y)
-			{
-				Trapped.PushBack(&InTank);
-			} });
+					const model::Vec2f At = InTank.GetPosition();
+					if (!InTank.IsDestroying() && InTank.IsInWorld() && At.X >= Inside.Origin.X && At.X <= Inside.Origin.X + Inside.Size.X && At.Y >= Inside.Origin.Y && At.Y <= Inside.Origin.Y + Inside.Size.Y)
+					{
+						Trapped.PushBack(&InTank);
+					} });
 		for (Vehicle* const Victim : Trapped)
 		{
 			Victim->ApplyDamage(CollapseDamage, GetLastDamageSource());
@@ -489,10 +479,10 @@ void Wall::OnKilled()
 		TArray<Vehicle*> Victims;
 		GameContext::Get<ObjectsFactory>().ForEachObject<Vehicle>([&](Vehicle& InTank)
 			{
-			if (!InTank.IsDestroying() && InTank.IsInWorld() && InTank.GetPosition().DistanceTo(Center) <= BlastRadius)
-			{
-				Victims.PushBack(&InTank);
-			} });
+					if (!InTank.IsDestroying() && InTank.IsInWorld() && InTank.GetPosition().DistanceTo(Center) <= BlastRadius)
+					{
+						Victims.PushBack(&InTank);
+					} });
 		for (Vehicle* const Victim : Victims)
 		{
 			Victim->ApplyDamage(BlastDamage, GetLastDamageSource());

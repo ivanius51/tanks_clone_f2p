@@ -164,7 +164,10 @@ void AddDeviceRoutingHeadlessTests(TestSuite& InSuite)
 			InContext.ExpectEqual(Router.RoutePress(InputButton::FromKey(Key::W), true), 0, "wasd drives slot 0");
 			InContext.ExpectEqual(Router.RoutePress(InputButton::FromKey(Key::Down), true), 1, "arrows drive slot 1");
 			InContext.ExpectEqual(Router.RoutePress(InputButton::FromPad(PadButton::A, 1), true), -1, "a device that is not bound is ignored in Local gameplay");
-			InContext.ExpectEqual(Router.RoutePress(InputButton::FromPad(PadButton::A, 1), false), 0, "menus still take any device as slot 0"); });
+			InContext.ExpectEqual(Router.RoutePress(InputButton::FromKey(Key::W), false), 0, "the main player still controls menus");
+			InContext.ExpectEqual(Router.RoutePress(InputButton::FromKey(Key::Down), false), InputRouter::IgnoredPress,
+				"a bound secondary player's input is ignored in menus");
+			InContext.ExpectEqual(Router.RoutePress(InputButton::FromPad(PadButton::A, 1), false), 0, "an unbound device can still offer to join from a menu"); });
 
 	InSuite.Add("Router: listening has no timeout and only the main device's Escape or B, or CancelJoin, ends it", [](TestContext& InContext)
 		{

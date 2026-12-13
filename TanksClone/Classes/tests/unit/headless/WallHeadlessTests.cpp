@@ -239,8 +239,11 @@ void AddWallHeadlessTests(TestSuite& InSuite)
 						InContext.Expect(Building->GetHealth() == Full - 20, "hits from opposite sides take from the same pool");
 						InContext.Expect(Full == 30, "a small building takes three 10 damage shots");
 						InContext.Expect(!Building->IsDestroying(), "it still stands");
+						const int CollapseEventsBefore = GameContext::Get<model::GameEvents>().GetCount("building.collapsed");
 						Building->Chip(FromBelow, model::HitSide::Bottom, 2, 1, false, 10);
 						InContext.Expect(Building->IsDestroying(), "the last damage makes it fall");
+						InContext.ExpectEqual(GameContext::Get<model::GameEvents>().GetCount("building.collapsed"), CollapseEventsBefore + 1,
+							"lethal building damage reports one collapse event");
 						int PickupsAfter = 0;
 						GameContext::Get<ObjectsFactory>().ForEachObject<Pickup>([&PickupsAfter](Pickup&)
 							{ ++PickupsAfter; });

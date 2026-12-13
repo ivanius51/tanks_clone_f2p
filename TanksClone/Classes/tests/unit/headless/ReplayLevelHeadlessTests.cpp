@@ -23,6 +23,58 @@ namespace game::tests
 {
 void AddReplayLevelHeadlessTests(TestSuite& InSuite)
 {
+	InSuite.Add("InputManager: the secondary keyboard half is blocked in menus but controls gameplay", [](TestContext& InContext)
+		{
+		struct FakeSource : ports::IInputSource
+		{
+			ButtonHandler Handler;
+			void SetButtonHandler(const ButtonHandler& InHandler) override { Handler = InHandler; }
+		};
+		FakeSource Source;
+		InputManager& Input = GameContext::Get<InputManager>();
+		Input.SetSolo();
+		GameContext::Get().SetInputSource(&Source);
+		Input.AttachSource();
+
+		TArray<model::InputEvent> Events;
+		const InputManager::ListenerId Listener = Input.AddListener([&Events](const model::InputEvent& InEvent)
+			{ Events.PushBack(InEvent); });
+		const auto SendKey = [&Source](const model::Key InKey, const bool bInPressed)
+		{
+			model::ButtonEvent Event;
+			Event.Button = model::InputButton::FromKey(InKey);
+			Event.bPressed = bInPressed;
+			Source.Handler(Event);
+		};
+
+		SendKey(model::Key::Up, true);
+		SendKey(model::Key::Up, false);
+		Input.StartJoin();
+		SendKey(model::Key::W, true);
+		SendKey(model::Key::W, false);
+		InContext.Expect(Input.IsSlotTaken(1), "the WASD half joined while the arrows half was in the menu");
+
+		Events.Clear();
+		SendKey(model::Key::Escape, true);
+		InContext.Expect(Events.IsEmpty(), "the secondary player's pause key cannot operate the menu");
+		SendKey(model::Key::Escape, false);
+
+		const auto Gameplay = Input.PushContext(model::InputContext::Gameplay);
+		Events.Clear();
+		SendKey(model::Key::W, true);
+		SendKey(model::Key::Escape, true);
+		InContext.Expect(Events.Size() == 2 && Events[0].Action == model::InputAction::MoveUp && Events[0].Slot == 1
+				&& Events[1].Action == model::InputAction::Pause && Events[1].Slot == 1,
+			"the secondary player still controls gameplay and can pause");
+		SendKey(model::Key::Escape, false);
+		SendKey(model::Key::W, false);
+		Input.RemoveContext(Gameplay);
+
+		Input.RemoveListener(Listener);
+		Input.SetSolo();
+		GameContext::Get().SetInputSource(nullptr);
+		Input.AttachSource(); });
+
 	InSuite.Add("LevelRunner recording: a run closed before its end is saved in the folder, with its level, and reads back", [](TestContext& InContext)
 		{
 		LevelData Level;

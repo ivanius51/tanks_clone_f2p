@@ -85,13 +85,11 @@ private:
 	int MergeColumn = 0;
 	int MergeRow = 0;
 	bool bBase = false;
-	bool bBuilding = false;
 	/** A building is a ring of wall cells around an empty inside, worn down as a whole and falling at once at zero. */
 	int WallCells = 0;
 	int DoorCells = 0;
 	int CollapseDamage = 0;
 	/** The building falls: the whole ring goes at once and whatever stands inside is hurt. */
-	void Collapse();
 	std::string Contents;
 	std::string DropTable;
 	float BlastRadius = 0.0f;

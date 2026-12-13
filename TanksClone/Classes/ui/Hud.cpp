@@ -93,6 +93,7 @@ bool Hud::init(const model::GameSession* const InSession)
 	{
 		return false;
 	}
+	setName("HUD");
 	Session = InSession;
 
 	BuildTopBar();
@@ -241,7 +242,8 @@ void Hud::BuildPanel(PlayerPanel& OutPanel, const std::size_t InIndex)
 	Frame->setPosition(PortraitCenter);
 	DrawSlotFrame(Frame, Layout().PortraitSize, bMirror ? Edge : Paint(Layout().Colors.PanelBorder));
 	OutPanel.Root->addChild(Frame);
-	OutPanel.Portrait = CreateIcon("player_tank", bMirror ? cocos2d::Color3B(255, 150, 140) : cocos2d::Color3B::WHITE, Layout().PortraitSize - Layout().PortraitInset);
+	OutPanel.Portrait = CreateIcon("player_tank", Color, Layout().PortraitSize - Layout().PortraitInset);
+	OutPanel.Portrait->setName(InIndex == 0 ? "HUD_PLAYER_1_PORTRAIT" : "HUD_PLAYER_2_PORTRAIT");
 	OutPanel.Portrait->setPosition(PortraitCenter);
 	OutPanel.Root->addChild(OutPanel.Portrait, 1);
 	OutPanel.Tag = AddLabel(OutPanel.Root, cocos2d::Vec2(PortraitCenter.x, Height - 2.0f), 15.0f, cocos2d::Vec2(0.5f, 1.0f));
@@ -402,6 +404,8 @@ widgets::Button* Hud::CreateSwitchButton(const std::size_t InPlayer, const std::
 
 void Hud::UpdatePanel(PlayerPanel& InPanel, Vehicle* const InPlayer)
 {
+	InPanel.Portrait->setColor(InPlayer ? SlotColor(InPlayer->GetColorSlot()) : SlotColor(InPanel.Index));
+
 	// Health
 	const int CurrentHealth = InPlayer ? InPlayer->GetHealth() : 0;
 	const int CurrentMaxHealth = InPlayer ? InPlayer->GetMaxHealth() : 1;
