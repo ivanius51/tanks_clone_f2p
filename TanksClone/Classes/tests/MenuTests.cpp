@@ -1324,6 +1324,107 @@ namespace tests
 			Add("Menu: connected seat tank is full opacity", [ExpectSeatOpacity](TestContext& InContext)
 				{ ExpectSeatOpacity(InContext, 1.0f); }, []()
 				{ return true; });
+			const auto Caption = [](const char* const InId)
+			{
+				const std::string Full{ Text(InId) };
+				return Full.substr(0, Full.find("{0}"));
+			};
+			const auto Window = []()
+			{ return FindDescendant(cocos2d::Director::getInstance()->getRunningScene(), "PROFILE_WINDOW"); };
+			const auto Field = []()
+			{ return static_cast<cocos2d::TextFieldTTF*>(FindDescendant(cocos2d::Director::getInstance()->getRunningScene(), "PROFILE_NAME_FIELD")); };
+			const auto Guest = []() -> PlayerProfile&
+			{ return GameContext::Get<ProfileManager>().GetForSeat(1); };
+			const auto TurretBefore{ std::make_shared<model::TankSlotColors>() };
+			Add("Profile window: opens from the guest card", [Caption](TestContext& InContext)
+				{
+					auto* const Button{ FindButton(Caption("COOP_PROFILE")) };
+					InContext.Expect(Button != nullptr, "the guest card has a profile button");
+					if (Button)
+					{
+						Button->Activate();
+					} }, [Window]()
+				{ return Window() != nullptr && FindPreview("PROFILE_TANK"); });
+			Add("Profile window: an untouched guest cannot be multiplied", [](TestContext& InContext)
+				{
+					const auto* const New{ FindButton(Text("PROFILE_NEW")) };
+					InContext.Expect(New && !New->IsEnabled(), "New profile is disabled"); }, []()
+				{ return true; });
+			Add("Profile window: a colour step repaints the preview", [Caption, Guest, TurretBefore](TestContext& InContext)
+				{
+					*TurretBefore = Guest().Colors;
+					auto* const Row{ FindButton(Caption("PROFILE_TURRET")) };
+					InContext.Expect(Row != nullptr, "there is a turret row");
+					if (Row)
+					{
+						Row->Adjust(1);
+					}
+					const model::TankSlotColors& Now{ Guest().Colors };
+					InContext.Expect(Now.bTurret != TurretBefore->bTurret || Now.Turret.R != TurretBefore->Turret.R || Now.Turret.G != TurretBefore->Turret.G, "the profile's turret changed"); }, []()
+				{ return true; });
+			Add("Profile window: the preview tank wears it once the old one has left", [](TestContext&) {}, [Guest]()
+				{
+					const FVehicleHandle Tank{ FindPreview("PROFILE_TANK") };
+					const model::TankSlotColors& Now{ Guest().Colors };
+					return Tank && Tank->GetColors().bTurret == Now.bTurret && Tank->GetColors().Turret.R == Now.Turret.R && Tank->GetColors().Turret.G == Now.Turret.G; });
+			Add("Profile window: the name row opens a text field", [Caption](TestContext&)
+				{
+					if (auto* const Row{ FindButton(Caption("PROFILE_NAME")) })
+					{
+						Row->Activate();
+					} }, [Field]()
+				{ return Field() != nullptr; });
+			Add("Profile window: typing is not menu navigation", [JoinSource](TestContext&)
+				{
+					cocos2d::IMEDispatcher* const Ime{ cocos2d::IMEDispatcher::sharedDispatcher() };
+					for (std::size_t Count = 0; Count < ProfileManager::MaxNameLength; ++Count)
+					{
+						Ime->dispatchDeleteBackward();
+					}
+					for (const char* const Typed : { "w", "a", "{", "s", "d", " " })
+					{
+						Ime->dispatchInsertText(Typed, 1);
+					}
+					for (const model::Key Pressed : { model::Key::Down, model::Key::Space, model::Key::Enter })
+					{
+						PressMenuJoinButton(*JoinSource, model::InputButton::FromKey(Pressed));
+					}
+					PressKey(cocos2d::EventKeyboard::KeyCode::KEY_ENTER); }, [Field]()
+				{ return Field() == nullptr; });
+			Add("Profile window: Enter keeps the typed name", [Guest](TestContext& InContext)
+				{ InContext.ExpectEqual(Guest().Name, std::string("wasd"), "the name, without the brace and the last space"); }, []()
+				{ return true; });
+			Add("Profile window: the name row opens again", [Caption](TestContext&)
+				{
+					if (auto* const Row{ FindButton(Caption("PROFILE_NAME")) })
+					{
+						Row->Activate();
+					} }, [Field]()
+				{ return Field() != nullptr; });
+			Add("Profile window: Escape drops the text and keeps the window", [JoinSource](TestContext&)
+				{
+					cocos2d::IMEDispatcher::sharedDispatcher()->dispatchInsertText("x", 1);
+					PressMenuJoinButton(*JoinSource, model::InputButton::FromKey(model::Key::Escape));
+					PressKey(cocos2d::EventKeyboard::KeyCode::KEY_ESCAPE); }, [Field, Window]()
+				{ return Field() == nullptr && Window() != nullptr; });
+			Add("Profile window: Back returns to the menu with the new name", [Guest, TurretBefore](TestContext& InContext)
+				{
+					InContext.ExpectEqual(Guest().Name, std::string("wasd"), "Escape kept the old name");
+					GameContext::Get<ProfileManager>().SetColors(Guest().Id.View(), *TurretBefore);
+					Press(InContext, "MENU_BACK"); }, [Window]()
+				{
+					const auto* const Menu{ RunningScene<view::cocos::MenuScene>() };
+					return Menu && !Window() && Menu->IsPreviewLayoutReady() && FindButton("Profile: wasd"); });
+			Add("Profile window: opens for the owner from the garage", [](TestContext& InContext)
+				{ Press(InContext, "PROFILE_OPEN"); }, [Window]()
+				{ return Window() != nullptr; });
+			Add("Profile window: the owner cannot switch profiles", [](TestContext& InContext)
+				{
+					InContext.Expect(!HasButton("PROFILE_NEW"), "no New profile button");
+					Press(InContext, "MENU_BACK"); }, [Window]()
+				{
+					const auto* const Menu{ RunningScene<view::cocos::MenuScene>() };
+					return Menu && !Window() && Menu->IsPreviewLayoutReady(); });
 			Add("Menu: remembers preview positions", [PreviewPositions, TankCenter](TestContext& InContext)
 				{
 					auto* const Menu = cocos2d::Director::getInstance()->getRunningScene();

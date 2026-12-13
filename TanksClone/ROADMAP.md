@@ -152,6 +152,6 @@ One camera, one light and heights drive every fake-3D effect (`model/ViewCamera`
 - Map buff bonuses (shield and fire-rate tiles)
 - Music and more sounds; volume settings
 - Controls: gamepad and key rebinding
-- Multiple players (local co-op). Local profiles with their own upgrades, damage, colours, wallets and per-seat results are done; next: a colour picker, then online play.
+- Multiple players (local co-op). Local profiles with their own upgrades, damage, colours, wallets and per-seat results are done; a profile window (name, preset turret and hull colours) is done too; next: online play (RGB sliders later).
 - Mobile platforms (on-screen buttons and HUD scaling)
 - Tests: automatically validate configs (JSON validator at startup)

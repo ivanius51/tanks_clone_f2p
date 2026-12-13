@@ -519,6 +519,12 @@ namespace widgets
 		Redraw();
 	}
 
+	void Button::ClearMainColor()
+	{
+		MainColor.reset();
+		Redraw();
+	}
+
 	void Button::SetSubtitle(const std::string& InText)
 	{
 		Subtitle = InText;
@@ -702,7 +708,7 @@ namespace widgets
 
 		AddActionHandler(this, [this](const model::InputAction InAction)
 			{
-		if (Overlay::IsShown() && !bBelongsToOverlay)
+		if (bLocked || (Overlay::IsShown() && !bBelongsToOverlay))
 		{
 			return;
 		}
@@ -734,7 +740,7 @@ namespace widgets
 		auto Mouse{ cocos2d::EventListenerMouse::create() };
 		Mouse->onMouseMove = [this](cocos2d::Event* const InEvent)
 		{
-			if (Overlay::IsShown() && !bBelongsToOverlay)
+			if (bLocked || (Overlay::IsShown() && !bBelongsToOverlay))
 			{
 				return;
 			}

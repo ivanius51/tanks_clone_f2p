@@ -747,6 +747,8 @@
     <ClInclude Include="..\Classes\scenes\FadeTransition.h" />
     <ClInclude Include="..\Classes\scenes\GameScene.h" />
     <ClInclude Include="..\Classes\scenes\LoadingScene.h" />
+    <ClInclude Include="..\Classes\scenes\menu\ProfileWindow.h" />
+    <ClInclude Include="..\Classes\scenes\menu\TankPreview.h" />
     <ClInclude Include="..\Classes\scenes\MenuScene.h" />
     <ClInclude Include="..\Classes\scenes\SceneUtils.h" />
     <ClInclude Include="..\Classes\scenes\SettingsScene.h" />
@@ -1060,6 +1062,8 @@
     <ClCompile Include="..\Classes\scenes\editor\EditorLibraryPanel.cpp" />
     <ClCompile Include="..\Classes\scenes\editor\EditorMapView.cpp" />
     <ClCompile Include="..\Classes\scenes\editor\EditorWorkspace.cpp" />
+    <ClCompile Include="..\Classes\scenes\menu\ProfileWindow.cpp" />
+    <ClCompile Include="..\Classes\scenes\menu\TankPreview.cpp" />
     <ClCompile Include="..\Classes\services\ArtStyle.cpp" />
     <ClCompile Include="..\Classes\services\ConfigPacker.cpp" />
     <ClCompile Include="..\Classes\services\DevFiles.cpp" />

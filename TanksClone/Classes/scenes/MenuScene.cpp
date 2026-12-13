@@ -18,6 +18,8 @@
 #include "scenes/SceneUtils.h"
 #include "scenes/SettingsScene.h"
 #include "scenes/UpgradesScene.h"
+#include "scenes/menu/ProfileWindow.h"
+#include "scenes/menu/TankPreview.h"
 #include "services/ConfigRefs.h"
 #include "services/DifficultyManager.h"
 #include "services/InputManager.h"
@@ -25,8 +27,6 @@
 #include "services/ProfileManager.h"
 #include "services/StringsManager.h"
 #include "services/TankCondition.h"
-#include "services/ResourceManager.h"
-#include "game/ObjectsFactory.h"
 #include "game/TankStateScript.h"
 #include "game/objects/Vehicle.h"
 #include "services/UiStyle.h"
@@ -52,9 +52,6 @@ namespace
 	}
 
 	constexpr int OverlayZ{ 100 };
-	constexpr float GarageTankTiles{ 1.1f };
-	constexpr float GarageTankSize{ 130.0f };
-	constexpr float SeatTankSize{ 130.0f };
 	constexpr float SeatTankFreeOpacity{ 0.55f };
 	constexpr int GarageTankColorSlot{ 0 };
 	constexpr int SeatTankColorSlot{ 1 };
@@ -116,31 +113,6 @@ namespace
 			Result.replace(At, 3, std::to_string(static_cast<int>(InDevice - model::FirstPadDevice) + 1));
 		}
 		return Result;
-	}
-
-	cocos2d::Vec2 CenterInScene(cocos2d::Node& InScene, cocos2d::Node& InNode)
-	{
-		const cocos2d::Size Size{ InNode.getContentSize() };
-		const cocos2d::Vec2 Anchor{ InNode.getAnchorPoint() };
-		const cocos2d::Vec2 Center((0.5f - Anchor.x) * Size.width, (0.5f - Anchor.y) * Size.height);
-		const cocos2d::Vec2 Local{ InNode.getPosition() + cocos2d::Vec2(Center.x * InNode.getScaleX(), Center.y * InNode.getScaleY()) };
-		return InScene.convertToNodeSpace(InNode.getParent()->convertToWorldSpace(Local));
-	}
-
-	void CenterPreview(cocos2d::Node& InScene, cocos2d::Node& InSlot, cocos2d::Node& InStage, CocosObjectVisual* const InVisual)
-	{
-		const cocos2d::Vec2 SlotCenter{ CenterInScene(InScene, InSlot) };
-		if (!InVisual || !InVisual->GetNode())
-		{
-			InStage.setPosition(SlotCenter);
-			return;
-		}
-		cocos2d::Node* const Tank = InVisual->GetNode();
-		const model::Vec2f VisualSize{ InVisual->GetSize() };
-		const cocos2d::Vec2 Anchor{ Tank->getAnchorPoint() };
-		const cocos2d::Vec2 AnchorOffset((0.5f - Anchor.x) * VisualSize.X, (0.5f - Anchor.y) * VisualSize.Y);
-		const cocos2d::Vec2 TankCenter{ Tank->getPosition() + cocos2d::Vec2(AnchorOffset.x * Tank->getScaleX(), AnchorOffset.y * Tank->getScaleY()) };
-		InStage.setPosition(SlotCenter - cocos2d::Vec2(TankCenter.x * InStage.getScaleX(), TankCenter.y * InStage.getScaleY()));
 	}
 }
 
@@ -227,10 +199,9 @@ bool MenuScene::init()
 		{ "seat", [this]()
 			{ ToggleSeat(); } },
 		{ "seat_profile", [this]()
-			{
-				GameContext::Get<ProfileManager>().CycleSeatProfile(1);
-				RefreshSeat();
-			} },
+			{ ShowProfileWindow(1); } },
+		{ "profile", [this]()
+			{ ShowProfileWindow(0); } },
 		{ "seat_repair", [this]()
 			{
 				if (TankCondition::ForProfile(GameContext::Get<ProfileManager>().GetSeatProfileId(1)).Repair())
@@ -327,26 +298,15 @@ void MenuScene::ShowSeatTank(LayoutWidget& InSeat)
 		return;
 	}
 	Slot->setName("MENU_SEAT_SLOT");
-	const float Scale{ SeatTankSize * widgets::GetUiScale() / (TileSize * GarageTankTiles) };
-	SeatStage = cocos2d::Node::create();
+	SeatStage = TankPreview::CreateStage();
 	SeatStage->setName("MENU_SEAT_STAGE");
-	SeatStage->setScale(Scale);
 	addChild(SeatStage, 1);
-	model::JsonValue::Object Overrides;
-	Overrides.InsertOrAssign("position", model::JsonValue(model::Vec2f{ 0.0f, 0.0f }));
-	Overrides.InsertOrAssign("name", model::JsonValue(std::string("SEAT_TANK")));
-	Overrides.InsertOrAssign("color_slot", model::JsonValue(SeatTankColorSlot));
-	SeatTank = GameContext::Get<ObjectsFactory>().CreateFromConfig<Vehicle>(GameContext::Get<ResourceManager>().ResolvePath(ids::configs::PlayerTank, model::ResourceKind::Config).View(), SeatStage, Overrides);
+	SeatTank = TankPreview::CreateTank(*SeatStage, SeatTankColorSlot, "SEAT_TANK");
 	if (!SeatTank)
 	{
 		return;
 	}
-	SeatTank->SetFrozen(true);
-	SeatTank->SetPosition(model::Vec2f{ 0.0f, 0.0f });
-	SeatTank->GetAttachments().SetActive("shadow", false);
-	SeatTank->GetAttachments().SetActive("tilt", false);
-	SeatTank->GetAttachments().Pulse("light");
-	CenterPreview(*this, *Slot, *SeatStage, static_cast<CocosObjectVisual*>(SeatTank->GetVisual()));
+	TankPreview::Center(*this, *Slot, *SeatStage, SeatTank);
 	const cocos2d::Vec2 Center{ SeatStage->getPosition() };
 	// The empty hatch: nobody drives this tank yet.
 	if (LayoutWidget* const Hatch = LayoutWidget::Create(ids::widgets::SeatHatch))
@@ -403,7 +363,8 @@ void MenuScene::RefreshSeat()
 	if (SeatProfileButton)
 	{
 		SeatProfileButton->setVisible(bTaken);
-		SeatProfileButton->SetEnabled(bTaken);
+		// The window would close at once for a lost pad.
+		SeatProfileButton->SetEnabled(bTaken && !bLost);
 		if (Guest)
 		{
 			std::string Name{ Text("COOP_PROFILE") };
@@ -462,14 +423,14 @@ void MenuScene::RefreshPreviewLayout()
 	{
 		if (cocos2d::Node* const Slot = Garage->FindPart("tank"); Slot && GarageStage)
 		{
-			CenterPreview(*this, *Slot, *GarageStage, GarageTank ? static_cast<CocosObjectVisual*>(GarageTank->GetVisual()) : nullptr);
+			TankPreview::Center(*this, *Slot, *GarageStage, GarageTank);
 		}
 	}
 	if (LayoutWidget* const Seat = FindSeat(*Group))
 	{
 		if (cocos2d::Node* const Slot = Seat->FindPart("tank"); Slot && SeatStage)
 		{
-			CenterPreview(*this, *Slot, *SeatStage, SeatTank ? static_cast<CocosObjectVisual*>(SeatTank->GetVisual()) : nullptr);
+			TankPreview::Center(*this, *Slot, *SeatStage, SeatTank);
 			if (SeatHatch)
 			{
 				SeatHatch->setPosition(SeatStage->getPosition());
@@ -489,6 +450,16 @@ void MenuScene::RefreshPreviewLayout()
 		SeatTank->GetAttachments().Pulse("light");
 	}
 	bPreviewLayoutReady = true;
+}
+
+void MenuScene::ShowProfileWindow(const std::size_t InSeat)
+{
+	// The menu is drawn again with the new names and colours.
+	if (widgets::Overlay* const Window = ProfileWindow::Create(InSeat, []()
+			{ SwitchScene(MenuScene::CreateScene()); }))
+	{
+		addChild(Window, OverlayZ);
+	}
 }
 
 void MenuScene::ToggleSeat()
@@ -623,31 +594,21 @@ void MenuScene::ShowGarageTank(LayoutWidget& InGarage, const TankCondition& InCo
 		return;
 	}
 	Slot->setName("MENU_GARAGE_SLOT");
-	GarageStage = cocos2d::Node::create();
+	GarageStage = TankPreview::CreateStage();
 	GarageStage->setName("MENU_GARAGE_STAGE");
-	GarageStage->setScale(GarageTankSize * widgets::GetUiScale() / (TileSize * GarageTankTiles));
 	addChild(GarageStage, 1);
-	model::JsonValue::Object Overrides;
-	Overrides.InsertOrAssign("position", model::JsonValue(model::Vec2f{ 0.0f, 0.0f }));
-	Overrides.InsertOrAssign("name", model::JsonValue(std::string("GARAGE_TANK")));
-	Overrides.InsertOrAssign("color_slot", model::JsonValue(GarageTankColorSlot));
-	GarageTank = GameContext::Get<ObjectsFactory>().CreateFromConfig<Vehicle>(GameContext::Get<ResourceManager>().ResolvePath(ids::configs::PlayerTank, model::ResourceKind::Config).View(), GarageStage, Overrides);
+	GarageTank = TankPreview::CreateTank(*GarageStage, GarageTankColorSlot, "GARAGE_TANK");
 	if (!GarageTank)
 	{
 		return;
 	}
-	GarageTank->SetFrozen(true);
 	GarageTank->SetColors(GameContext::Get<ProfileManager>().GetOwner().Colors);
-	GarageTank->SetPosition(model::Vec2f{ 0.0f, 0.0f });
-	GarageTank->GetAttachments().SetActive("shadow", false);
-	GarageTank->GetAttachments().SetActive("tilt", false);
-	GarageTank->GetAttachments().Pulse("light");
 	TankStateScript::Apply(*GarageTank, TankStateScript::ForHealthShare(InCondition.GetHealthShare()));
 	if (GarageTank->GetVisual())
 	{
 		GarageTank->GetVisual()->RefreshTankLook();
 	}
-	CenterPreview(*this, *Slot, *GarageStage, static_cast<CocosObjectVisual*>(GarageTank->GetVisual()));
+	TankPreview::Center(*this, *Slot, *GarageStage, GarageTank);
 }
 
 void MenuScene::onExit()

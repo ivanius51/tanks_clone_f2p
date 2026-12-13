@@ -45,6 +45,7 @@ private:
 	void RefreshSeat();
 	void RefreshPreviewLayout();
 	void ToggleSeat();
+	void ShowProfileWindow(std::size_t InSeat);
 	void AskJoin(model::DeviceId InDevice);
 	void WaitForJoin();
 	void ClosePopup();

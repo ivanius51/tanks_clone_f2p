@@ -1,0 +1,14 @@
+{
+	"layout": "column",
+	"size": [440, 0],
+	"padding": [28, 20],
+	"gap": 8,
+	"cross_align": "center",
+	"scale_with_text": true,
+	"children": [
+		{ "type": "rect", "fill_parent": true, "fill": [20, 23, 31, 235], "border": "panel_border", "border_width": 2, "radius": 14 },
+		{ "id": "title", "type": "label", "font_size": 32, "decorative": true, "text_color": "accent" },
+		{ "id": "tank", "type": "spacer", "size": [130, 120] },
+		{ "id": "buttons", "type": "widget", "widget": "menu_buttons" }
+	]
+}

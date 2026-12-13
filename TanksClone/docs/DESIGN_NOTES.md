@@ -11,6 +11,7 @@ Dated decisions that still hold. Read when working on the named area. Plans and 
 - Only self-made art ships; `reference_assets` is reference only (`docs/ART_GUIDE.md`).
 
 ## Local profiles and co-op
+- (2026-12-13) Profile window (`scenes/menu/ProfileWindow`): guest card and garage card. Names are cleaned by `ProfileManager::CleanName` (16 characters, no Cyrillic, braces or invisible characters). Turret and hull are picked from `turret_colors` / `hull_colors` in `tank_look.json`; a fixed list also keeps `SpriteLight`'s recolor cache bounded, which free RGB sliders would not. Typing is keyboard only; a new guest is made only when no free untouched one exists.
 - (2026-12-13) `profiles.json` holds the players, `settings.json` the machine; `profile.json` is imported once. Each seat's tank has its own upgrades, damage and colours (`model::SeatLoadout`), recorded in the replay (format 3); playback never reads local profiles. Replays of format 2 made with a damaged tank may drift.
 - (2026-12-13) Each profile has its own wallet and pays its own upgrades and repairs. A guest keeps what their seat earned and shares the win bonus if still seated at the end; the owner gets the rest (`model::RunPayout`). Achievements count the team total. Guest repair is on the main menu seat card only. Any device may edit any profile on the Upgrades screen.
 - (2026-12-13) Every seated profile keeps the team score as its best.

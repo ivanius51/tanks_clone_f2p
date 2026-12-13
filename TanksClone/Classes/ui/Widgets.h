@@ -82,6 +82,8 @@ namespace widgets
 		void SetStyle(std::string_view InStyleId);
 		// Replaces the fill of the style with this color (and a darker one while pressed).
 		void SetMainColor(const model::Color& InColor);
+		/** Back to the fill of the style. */
+		void ClearMainColor();
 		// A smaller dim line under the caption; empty removes it.
 		void SetSubtitle(const std::string& InText);
 		void SetFontSize(float InFontSize);
@@ -157,6 +159,8 @@ namespace widgets
 		void Clear();
 
 		void SetBelongsToOverlay(bool bInBelongs);
+		/** A locked list takes no actions and does not follow the mouse (something else has the keyboard). */
+		void SetLocked(bool bInLocked) { bLocked = bInLocked; }
 
 		bool init() override;
 
@@ -166,6 +170,7 @@ namespace widgets
 		TArray<Button*> Buttons;
 		int Selected{ 0 };
 		bool bBelongsToOverlay{ false };
+		bool bLocked{ false };
 	};
 
 	/**

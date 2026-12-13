@@ -173,6 +173,7 @@
 		"cfg.widget.wallet_card": "configs/ui/widgets/wallet_card.json",
 		"cfg.widget.garage": "configs/ui/widgets/garage.json",
 		"cfg.widget.garage_body": "configs/ui/widgets/garage_body.json",
+		"cfg.widget.profile_window": "configs/ui/widgets/profile_window.json",
 		"cfg.widget.seat": "configs/ui/widgets/seat.json",
 		"cfg.widget.seat_hatch": "configs/ui/widgets/seat_hatch.json",
 		"cfg.widget.menu_buttons": "configs/ui/widgets/menu_buttons.json",

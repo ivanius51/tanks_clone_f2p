@@ -1,6 +1,6 @@
 {
 	"layout": "anchor",
-	"size": [300, 330],
+	"size": [300, 380],
 	"children": [
 		{ "type": "rect", "fill": [20, 23, 31, 190], "border": "panel_border", "border_width": 2, "radius": 12, "fill_parent": true },
 		{ "id": "body", "type": "widget", "widget": "garage_body", "anchor": [0.5, 1.0], "offset": [0, -14] }

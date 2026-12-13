@@ -1032,6 +1032,9 @@
     <Filter Include="Classes\platform\sdl">
       <UniqueIdentifier>{aa9c7aa2-a778-41ae-befe-8d32307ca4ca}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Classes\scenes\menu">
+      <UniqueIdentifier>{e102a8af-cea7-4f5a-bda2-53147201c937}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\Classes\AppDelegate.h">
@@ -1771,6 +1774,12 @@
     </ClInclude>
     <ClInclude Include="..\Classes\scenes\LoadingScene.h">
       <Filter>Classes\scenes</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\scenes\menu\ProfileWindow.h">
+      <Filter>Classes\scenes\menu</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\scenes\menu\TankPreview.h">
+      <Filter>Classes\scenes\menu</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\scenes\MenuScene.h">
       <Filter>Classes\scenes</Filter>
@@ -2826,6 +2835,12 @@
     </ClCompile>
     <ClCompile Include="..\Classes\scenes\LoadingScene.cpp">
       <Filter>Classes\scenes</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\scenes\menu\ProfileWindow.cpp">
+      <Filter>Classes\scenes\menu</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\scenes\menu\TankPreview.cpp">
+      <Filter>Classes\scenes\menu</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\scenes\MenuScene.cpp">
       <Filter>Classes\scenes</Filter>

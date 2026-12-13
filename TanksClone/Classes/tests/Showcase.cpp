@@ -41,6 +41,7 @@
 #include "scenes/GameScene.h"
 #include "scenes/LoadingScene.h"
 #include "scenes/MenuScene.h"
+#include "scenes/menu/ProfileWindow.h"
 #include "scenes/SettingsScene.h"
 #include "scenes/UpgradesScene.h"
 #include "scenes/SceneUtils.h"
@@ -1483,6 +1484,34 @@ namespace tests
 							Guest->DamageSteps = 2;
 						} },
 					1.0f, "menu_seat_4_damaged.png", GShow.SizeWidth, GShow.SizeHeight });
+				static const auto ShowProfile = [](const std::size_t InSeat)
+				{
+					cocos2d::Scene* const Scene{ cocos2d::Director::getInstance()->getRunningScene() };
+					if (cocos2d::Node* const Shown = Scene->getChildByName("SHOWCASE_PROFILE"))
+					{
+						Shown->removeFromParent();
+					}
+					if (auto* const Window = view::cocos::ProfileWindow::Create(InSeat, []() {}))
+					{
+						Window->setName("SHOWCASE_PROFILE");
+						Scene->addChild(Window, 100);
+					}
+				};
+				GShow.Shots.PushBack({ []()
+					{ ShowProfile(1); },
+					1.0f, "profile_1_guest.png", GShow.SizeWidth, GShow.SizeHeight });
+				// Down twice to the name row, then Enter.
+				GShow.Shots.PushBack({ []()
+					{
+						Press(model::InputButton::FromKey(model::Key::Down));
+						Press(model::InputButton::FromKey(model::Key::Down));
+						Press(model::InputButton::FromKey(model::Key::Right));
+						Press(model::InputButton::FromKey(model::Key::Enter));
+					},
+					1.0f, "profile_2_typing.png", GShow.SizeWidth, GShow.SizeHeight });
+				GShow.Shots.PushBack({ []()
+					{ ShowProfile(0); },
+					1.0f, "profile_3_owner.png", GShow.SizeWidth, GShow.SizeHeight });
 				return;
 			}
 			if (InPart == "menu")
