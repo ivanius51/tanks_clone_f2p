@@ -41,6 +41,9 @@ public:
 	/** Bakes the dirty map chunks: all now on this thread, or a step of the workers; returns how many are left. */
 	int BakeStep(bool bInAllNow);
 
+	/** Bends the bushes away from the tanks over them. */
+	void UpdatePlants(float InDelta);
+
 private:
 	TileMergeView* CreateFloorMerge(const model::TileMergeSettings& InSettings, unsigned InSeed) const;
 	/** Stands tree clumps along the edge of the forest floor, above the tanks. */
@@ -61,6 +64,8 @@ private:
 	bool bTuneReady{ false };
 	int AppliedQuality{ -1 };
 	TileMergeView* WallMerge{ nullptr };
+	mutable view::cocos::DecorLayer* PlantDecor = nullptr;
+	TArray<cocos2d::Vec2> PlantPressers; // reused each frame
 	mutable view::cocos::DecorLayer* BigDecor = nullptr; // its live shadows follow the sun when the light is tuned
 	TileMergeView* FloorMerge{ nullptr };
 };

@@ -1069,6 +1069,7 @@ void GameScene::Simulate(const float InDelta)
 	}
 	Director.Update(WorldDelta);
 	AiDebug.Update(Bot.Get(), Player);
+	Scenery.UpdatePlants(WorldDelta);
 	Ghosts.Update(Replay.Get(), Elapsed, Player);
 	BattleLights.Update(WorldScale);
 }

@@ -86,13 +86,16 @@ void DecorLayer::Build(const model::DecorSettings& InSettings, const TArray<mode
 {
 	init();
 	BakedFall = InBakedFall;
+	BendLook = InSettings.GetBend();
 	SunFall = InSunFall;
 	const TArray<model::DecorItemDef>& Items{ InSettings.GetItems() };
 	const std::uint8_t* const Tint = InSettings.GetTint();
 	for (const model::DecorSprite& Placed : InSprites)
 	{
 		const model::DecorItemDef& Item{ Items[static_cast<std::size_t>(Placed.Item)] };
-		if ((InPass == DecorPass::Big && Item.Group != model::DecorGroup::Big) || (InPass == DecorPass::Small && Item.Group == model::DecorGroup::Big))
+		const bool bIsBig{ Item.Group == model::DecorGroup::Big };
+		const bool bSolid{ !Item.Blocks.IsEmpty() };
+		if ((InPass == DecorPass::Big && !(bIsBig && bSolid)) || (InPass == DecorPass::Plants && !(bIsBig && !bSolid)) || (InPass == DecorPass::Small && bIsBig))
 		{
 			continue;
 		}
@@ -353,6 +356,10 @@ void DecorLayer::Build(const model::DecorSettings& InSettings, const TArray<mode
 			Sprite->setScale(Placed.bFlip ? -Scale : Scale, Scale * Ground.Squash * Placed.Squash);
 			Sprite->setPosition(FootPosition.x, FootPosition.y - SpriteHeight * 0.03f); // sunk a little into the ground
 			addChild(Sprite, -static_cast<int>(Y) * 2);
+			if (InPass == DecorPass::Plants && (Item.Shadow.Kind == model::DecorShadowKind::Stand || Item.Shadow.Kind == model::DecorShadowKind::Tuft))
+			{
+				Plants.PushBack(Plant{ Sprite, Sprite->getScaleY() });
+			}
 			continue;
 		}
 		Sprite->setAnchorPoint(Anchor);
@@ -365,6 +372,33 @@ void DecorLayer::Build(const model::DecorSettings& InSettings, const TArray<mode
 		addChild(Sprite, -static_cast<int>(Y) * 2);
 	}
 }
+void DecorLayer::Bend(const TArray<cocos2d::Vec2>& InTanks, const float InDeltaSeconds)
+{
+	const float Reach{ BendLook.ReachTiles * TileSize };
+	const float Follow{ std::min(1.0f, BendLook.Rate * InDeltaSeconds) };
+	for (Plant& Current : Plants)
+	{
+		const cocos2d::Rect Box{ Current.Sprite->getBoundingBox() };
+		const cocos2d::Vec2 Center(Current.Sprite->getPositionX(), Box.getMidY());
+		float Press{ 0.0f };
+		float Lean{ 0.0f };
+		for (const cocos2d::Vec2& Tank : InTanks)
+		{
+			const float Distance{ Center.distance(Tank) };
+			const float Share{ Reach > 0.0f ? 1.0f - Distance / Reach : 0.0f };
+			if (Share > Press)
+			{
+				Press = Share;
+				Lean = Distance > 0.0f ? (Center.x - Tank.x) / Distance * Share : 0.0f;
+			}
+		}
+		Current.Press += (Press - Current.Press) * Follow;
+		Current.Lean += (Lean - Current.Lean) * Follow;
+		Current.Sprite->setSkewX(Current.Lean * BendLook.SkewDegrees);
+		Current.Sprite->setScaleY(Current.ScaleY * (1.0f - Current.Press * BendLook.Squash));
+	}
+}
+
 void DecorLayer::SetSunFall(const cocos2d::Vec2& InSunFall)
 {
 	SunFall = InSunFall;

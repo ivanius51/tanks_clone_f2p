@@ -104,6 +104,15 @@ struct DecorGrounding
 	std::uint8_t ShadowColor[3]{ 24, 14, 8 };	 // the colour of the shadows: dark brown, a cool slate on snow, a muted taupe on sand
 };
 
+/** How a plant gives way to a tank passing over it (background.json, "bend"; view only). */
+struct DecorBend
+{
+	float SkewDegrees{ 24.0f }; // how far the top leans away at full press
+	float Squash{ 0.3f };		// the share of its height it loses then
+	float ReachTiles{ 0.9f };	// a tank this far from its centre starts to press it
+	float Rate{ 12.0f };		// how fast it follows and springs back, per second
+};
+
 /** The decor of one tileset (configs/levels/background.json, "decor"): the sprites, how many of them, and the tint. */
 class DecorSettings
 {
@@ -125,6 +134,7 @@ public:
 	/** Open cells around a big object that stay free of other big objects. */
 	int GetBigSpacing() const { return BigSpacing; }
 	const DecorGrounding& GetGrounding() const { return Grounding; }
+	const DecorBend& GetBend() const { return Bend; }
 	/** The tileset tint, 0..255 per channel. */
 	const std::uint8_t* GetTint() const { return Tint; }
 	bool IsEmpty() const { return Items.IsEmpty(); }
@@ -138,6 +148,7 @@ private:
 	float MoodAmount{ 0.0f };
 	int BigSpacing{ 4 };
 	DecorGrounding Grounding;
+	DecorBend Bend;
 	std::uint8_t Tint[3]{ 255, 255, 255 };
 };
 

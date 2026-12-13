@@ -134,6 +134,16 @@ bool DecorSettings::Load(const IConfigNode& InNode, const std::string& InTileset
 			Tint[Channel] = static_cast<std::uint8_t>(std::clamp(Channels[Channel], 0, 255));
 		}
 	}
+	if (const IConfigNode* const Node = InNode.FindChild("bend"))
+	{
+		Node->TryRead("skew_degrees", Bend.SkewDegrees);
+		Node->TryRead("squash", Bend.Squash);
+		Node->TryRead("reach_tiles", Bend.ReachTiles);
+		Node->TryRead("rate", Bend.Rate);
+		Bend.Squash = std::clamp(Bend.Squash, 0.0f, 0.9f);
+		Bend.ReachTiles = std::max(0.0f, Bend.ReachTiles);
+		Bend.Rate = std::max(0.0f, Bend.Rate);
+	}
 	if (const IConfigNode* const List = Entry->FindChild("items"))
 	{
 		for (std::size_t Index = 0; Index < List->GetItemCount(); ++Index)

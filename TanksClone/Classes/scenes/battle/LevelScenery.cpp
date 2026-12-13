@@ -7,11 +7,16 @@
 #include "core/GameContext.h"
 #include "core/ResourceIds.h"
 #include "game/level/LevelDecor.h"
-#include "view/cocos/fx/HeightShadowLayer.h"
+#include "game/level/LevelLoader.h"
+#include "game/objects/Vehicle.h"
+#include "game/ObjectsFactory.h"
 #include "model/base/ConfigNode.h"
+#include "model/base/ResourceId.h"
+#include "model/editor/LevelLegend.h"
 #include "model/render/DecorMood.h"
 #include "model/render/DecorPlacement.h"
 #include "model/render/SceneLight.h"
+#include "model/tilemerge/TileMergeSettings.h"
 #include "scenes/battle/BattleCommon.h"
 #include "services/ArtStyle.h"
 #include "services/ConfigRefs.h"
@@ -19,17 +24,15 @@
 #include "services/LevelLegendManager.h"
 #include "services/ProfileManager.h"
 #include "ui/Background.h"
+#include "ui/CocosConvert.h"
 #include "ui/DecorLayer.h"
 #include "ui/ForestSpriteLayer.h"
 #include "ui/ForestTileLayer.h"
 #include "ui/GraphicsBenchmark.h"
 #include "ui/RenderOrder.h"
 #include "ui/TileMergeView.h"
+#include "view/cocos/fx/HeightShadowLayer.h"
 #include "view/cocos/HeadlessVisuals.h"
-#include "model/base/ResourceId.h"
-#include "game/level/LevelLoader.h"
-#include "model/editor/LevelLegend.h"
-#include "model/tilemerge/TileMergeSettings.h"
 
 namespace game::view::cocos
 {
@@ -198,11 +201,14 @@ void LevelScenery::ApplyTuning()
 	{
 		WallMerge->ApplySettings(TuneSettings);
 	}
-	if (BigDecor)
+	// the decor shadows are projected from the sun: a moved sun projects them anew
+	const model::Vec2f UnitFall{ GameContext::Get<DepthLook>().GetSettings().GetScreenShadow(1.0f) };
+	for (view::cocos::DecorLayer* const Layer : { PlantDecor, BigDecor })
 	{
-		// the decor shadows are projected from the sun: a moved sun projects them anew
-		const model::Vec2f UnitFall{ GameContext::Get<DepthLook>().GetSettings().GetScreenShadow(1.0f) };
-		BigDecor->SetSunFall(cocos2d::Vec2(UnitFall.X, UnitFall.Y));
+		if (Layer)
+		{
+			Layer->SetSunFall(cocos2d::Vec2(UnitFall.X, UnitFall.Y));
+		}
 	}
 }
 
@@ -315,12 +321,33 @@ void LevelScenery::AddDecor(cocos2d::Node& InWorld) const
 	{
 		InWorld.addChild(Layer, view::cocos::GetZOrder(model::RenderLayer::Ground, 1));
 	}
-	// The big objects stand over the tanks: a tank drives under a boulder or a bush like under a canopy.
+	// Bushes and grass lie under the tanks and bend; rocks and logs block them and stand over their edge.
+	if (view::cocos::DecorLayer* const Layer = view::cocos::DecorLayer::Create(Settings, Placed, Rows, ShadowFall, ShadowOpacity, BakedFall, SunFall, view::cocos::DecorPass::Plants))
+	{
+		InWorld.addChild(Layer, view::cocos::GetZOrder(model::RenderLayer::Pickups, 1));
+		PlantDecor = Layer;
+	}
 	if (view::cocos::DecorLayer* const Layer = view::cocos::DecorLayer::Create(Settings, Placed, Rows, ShadowFall, ShadowOpacity, BakedFall, SunFall, view::cocos::DecorPass::Big))
 	{
 		InWorld.addChild(Layer, view::cocos::GetZOrder(model::RenderLayer::Tanks, 1));
 		BigDecor = Layer;
 	}
+}
+
+void LevelScenery::UpdatePlants(const float InDelta)
+{
+	if (!PlantDecor)
+	{
+		return;
+	}
+	PlantPressers.Clear();
+	GameContext::Get<ObjectsFactory>().ForEachObject<Vehicle>([this](Vehicle& InTank)
+		{
+		if (!InTank.IsDestroying() && InTank.IsInWorld())
+		{
+			PlantPressers.PushBack(view::cocos::ToCocos(InTank.GetPosition()));
+		} });
+	PlantDecor->Bend(PlantPressers, InDelta);
 }
 
 TArray<std::uint8_t> LevelScenery::BuildWallMask() const
