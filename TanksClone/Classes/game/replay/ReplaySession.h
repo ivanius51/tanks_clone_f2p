@@ -59,6 +59,9 @@ public:
 	/** Secondary players: their commands and when their seat was taken or given up. */
 	void RecordSlot(std::size_t InSlot, bool bInTaken);
 	void RecordSlotCommand(std::size_t InSlot, model::ECommandType InCommand);
+	void RecordLoadout(std::size_t InSlot, const model::SeatLoadout& InLoadout);
+	/** Playback: what the seat's tank got by now; empty when the recording has none. */
+	model::SeatLoadout GetLoadout(std::size_t InSlot) const;
 
 	enum class EActor
 	{

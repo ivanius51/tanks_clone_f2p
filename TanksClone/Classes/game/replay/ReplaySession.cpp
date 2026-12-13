@@ -222,6 +222,20 @@ void ReplaySession::RecordSlotCommand(const std::size_t InSlot, const model::ECo
 	}
 }
 
+void ReplaySession::RecordLoadout(const std::size_t InSlot, const model::SeatLoadout& InLoadout)
+{
+	if (bRecording)
+	{
+		Recorder.AddLoadout(static_cast<std::uint8_t>(InSlot), InLoadout);
+	}
+}
+
+model::SeatLoadout ReplaySession::GetLoadout(const std::size_t InSlot) const
+{
+	const model::SeatLoadout* const Found = bPlayback ? Source.Get().FindLoadout(static_cast<std::uint8_t>(InSlot), Tick) : nullptr;
+	return Found ? *Found : model::SeatLoadout();
+}
+
 ReplaySession::EActor ReplaySession::ReadActor(const std::string& InActor, std::size_t& OutSlot)
 {
 	const std::pair<std::string, EActor> Kinds[] = { { PlayerActor, EActor::Command }, { "join", EActor::Join }, { "leave", EActor::Leave } };

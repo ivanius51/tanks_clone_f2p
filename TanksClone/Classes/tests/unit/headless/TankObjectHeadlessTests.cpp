@@ -121,6 +121,7 @@
 #include "services/ProfileManager.h"
 #include "services/StringsManager.h"
 #include "services/UpgradeManager.h"
+#include "game/level/LevelSimulation.h"
 #include "services/AchievementManager.h"
 #include "services/DepthLook.h"
 #include "tests/framework/TestFramework.h"
@@ -276,7 +277,7 @@ void AddTankObjectHeadlessTests(TestSuite& InSuite)
 			Vehicle* Open = World.CreateTank(InContext, HeadlessWorld::PlayerTankPath());
 			if (Open)
 			{
-				GameContext::Get<UpgradeManager>().ApplyTo(*Open);
+				GameContext::Get<UpgradeManager>().ApplyTo(*Open, GameContext::Get<ProfileManager>().MakeLoadout(0).Upgrades);
 				InContext.Expect(Open->UseSecondaryAbility() && Open->GetWorldTimeScale() == 1.0f, "the common ability button still raises the shield");
 				InContext.Expect(Open->UseButtonAbility("slow_motion"), "used with its own button");
 				InContext.Expect(Open->GetWorldTimeScale() < 1.0f, "the world is slower while the buff lasts");
@@ -285,6 +286,27 @@ void AddTankObjectHeadlessTests(TestSuite& InSuite)
 				Open->GetBuffs().Remove("slow_motion");
 			}
 			CurrentProfile.Upgrades = Saved; });
+
+	InSuite.Add("Damage: a damaged tank has a lower maximum, and healing and stat refreshes stop at it", [](TestContext& InContext)
+		{
+			HeadlessWorld World;
+			Vehicle* const Plain = World.CreateTank(InContext, HeadlessWorld::PlayerTankPath());
+			Vehicle* const Damaged = World.CreateTank(InContext, HeadlessWorld::PlayerTankPath());
+			if (!Plain || !Damaged)
+			{
+				return;
+			}
+			model::SeatLoadout Loadout;
+			Loadout.DamageSteps = 2;
+			LevelSimulation::ApplyLoadout(*Damaged, Loadout);
+			const int Max = Damaged->GetMaxHealth();
+			InContext.Expect(Max < Plain->GetMaxHealth() && Damaged->GetHealth() == Max, "starts full at the lower maximum");
+			InContext.Expect(Damaged->GetMaxAmmo() < Plain->GetMaxAmmo() && Damaged->GetAmmo() == Damaged->GetMaxAmmo(), "less ammo too");
+			Damaged->SetHealth(1);
+			Damaged->Heal(100000);
+			Damaged->RefreshStats();
+			InContext.ExpectEqual(Damaged->GetHealth(), Max, "a heal stops at it");
+			InContext.ExpectEqual(Damaged->GetMaxHealth(), Max, "a refresh keeps it"); });
 
 	InSuite.Add("Upgrades: bought levels change the tank's stats", [](TestContext& InContext)
 		{
@@ -303,7 +325,7 @@ void AddTankObjectHeadlessTests(TestSuite& InSuite)
 			Vehicle* Upgraded = World.CreateTank(InContext, HeadlessWorld::PlayerTankPath());
 			if (Upgraded)
 			{
-				GameContext::Get<UpgradeManager>().ApplyTo(*Upgraded);
+				GameContext::Get<UpgradeManager>().ApplyTo(*Upgraded, GameContext::Get<ProfileManager>().MakeLoadout(0).Upgrades);
 				InContext.ExpectEqual(Upgraded->GetMaxAmmo(), CurrentAmmo + 10, "ammo capacity +5 x 2");
 				InContext.ExpectEqual(Upgraded->GetShotDamage(Upgraded->GetActiveWeapon()), CurrentDamage + 1, "cannon damage +1");
 				InContext.ExpectEqual(Upgraded->GetArmor(), Armor + 3, "armor +1 x 3");
@@ -327,7 +349,7 @@ void AddTankObjectHeadlessTests(TestSuite& InSuite)
 						Vehicle* Upgraded = World.CreateTank(InContext, HeadlessWorld::PlayerTankPath());
 						if (Upgraded)
 						{
-							GameContext::Get<UpgradeManager>().ApplyTo(*Upgraded);
+							GameContext::Get<UpgradeManager>().ApplyTo(*Upgraded, GameContext::Get<ProfileManager>().MakeLoadout(0).Upgrades);
 							InContext.Expect(std::fabs(Upgraded->GetStats().Get(StatType::Speed) - Speed * 1.21f) < 0.01f, "move speed x1.1 x 2");
 							InContext.ExpectEqual(Upgraded->GetMaxHealth(), MaxHealth + 6, "max health +2 x 3");
 							InContext.ExpectEqual(Upgraded->GetHealth(), Upgraded->GetMaxHealth(), "the tank is healed to the new maximum");
@@ -363,7 +385,7 @@ void AddTankObjectHeadlessTests(TestSuite& InSuite)
 						Vehicle* Upgraded = World.CreateTank(InContext, HeadlessWorld::PlayerTankPath());
 						if (Plain && Upgraded)
 						{
-							Shop.ApplyTo(*Upgraded);
+							Shop.ApplyTo(*Upgraded, GameContext::Get<ProfileManager>().MakeLoadout(0).Upgrades);
 							InContext.ExpectEqual(Upgraded->GetShotDamage(Upgraded->GetActiveWeapon()), Plain->GetShotDamage(Plain->GetActiveWeapon()),
 								"the cannon keeps its damage");
 							InContext.Expect(Upgraded->SelectWeapon(Upgraded->GetWeaponCount() - 1), "the bought shotgun can be selected");

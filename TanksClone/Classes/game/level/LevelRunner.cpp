@@ -46,6 +46,19 @@ void LevelRunner::StopRecording()
 	}
 }
 
+namespace
+{
+	/** Guests like the owner: their profile's upgrades, never damage. */
+	model::SeatLoadout MakeGuestLoadout(const std::size_t InSlot)
+	{
+		ProfileManager& Profiles = GameContext::Get<ProfileManager>();
+		Profiles.EnsureSeatProfile(InSlot);
+		model::SeatLoadout Result = Profiles.MakeLoadout(InSlot);
+		Result.DamageSteps = 0;
+		return Result;
+	}
+}
+
 bool LevelRunner::Start(const LevelData& InLevel, const std::string& InTileset, const ports::FViewLayer InWorld, const bool bInWithBot)
 {
 	Level = InLevel;
@@ -97,7 +110,10 @@ bool LevelRunner::Start(const LevelData& InLevel, const std::string& InTileset, 
 	}
 
 	const model::Vec2f PlayerSpawn = Builder->GetPlayerSpawn();
-	Player = Sim.SpawnPlayer(World, Playfield, PlayerSpawn, 1.0f, 1.0f);
+	// A run without a scene: the owner's upgrades, never damage.
+	model::SeatLoadout Loadout = GameContext::Get<ProfileManager>().MakeLoadout(0);
+	Loadout.DamageSteps = 0;
+	Player = Sim.SpawnPlayer(World, Playfield, PlayerSpawn, Loadout);
 	if (!Player)
 	{
 		return false;
@@ -132,10 +148,15 @@ bool LevelRunner::Start(const LevelData& InLevel, const std::string& InTileset, 
 	{ return Player; };
 	Info.EndLevel = [this](const bool bInWon)
 	{ Finish(bInWon); };
+	Info.GetLoadout = &MakeGuestLoadout;
 	Info.RecordSlot = [this](const std::size_t InSlot, const bool bInTaken)
 	{
 		if (Replay)
 		{
+			if (bInTaken)
+			{
+				Replay->RecordLoadout(InSlot, MakeGuestLoadout(InSlot));
+			}
 			Replay->RecordSlot(InSlot, bInTaken);
 		}
 	};

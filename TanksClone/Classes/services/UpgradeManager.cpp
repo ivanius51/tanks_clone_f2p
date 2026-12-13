@@ -147,11 +147,18 @@ void UpgradeManager::SetIcon(const std::string_view InId, const std::string_view
 	}
 }
 
-void UpgradeManager::ApplyTo(Vehicle& InTank) const
+void UpgradeManager::ApplyTo(Vehicle& InTank, const TArray<std::pair<std::string, int>>& InLevels) const
 {
 	for (const auto& Upgrade : Upgrades.GetAll())
 	{
-		const int CurrentLevel = GetLevel(Upgrade.Id.View());
+		int CurrentLevel = 0;
+		for (const auto& Bought : InLevels)
+		{
+			if (Bought.first == Upgrade.Id.View())
+			{
+				CurrentLevel = Bought.second;
+			}
+		}
 		if (CurrentLevel <= 0)
 		{
 			continue;

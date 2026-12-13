@@ -269,6 +269,7 @@ void AddTankHeadlessTests(TestSuite& InSuite)
 			const FPersistentString Id = Guest.Id;
 			InContext.Expect(Manager.AssignSeat(1, Id.View()), "the guest takes seat 1");
 			InContext.Expect(!Manager.AssignSeat(2, Id.View()), "one profile cannot sit twice");
+			InContext.Expect(!Manager.Find(""), "a free seat matches nobody");
 
 			ProfileManager Again(&Storage);
 			Again.Load();

@@ -645,6 +645,7 @@
     <ClInclude Include="..\Classes\model\physics\PhysicsWorld.h" />
     <ClInclude Include="..\Classes\model\player\PlayerSlots.h" />
     <ClInclude Include="..\Classes\model\player\PlayMode.h" />
+    <ClInclude Include="..\Classes\model\player\SeatLoadout.h" />
     <ClInclude Include="..\Classes\model\progression\AchievementBook.h" />
     <ClInclude Include="..\Classes\model\progression\CampaignList.h" />
     <ClInclude Include="..\Classes\model\progression\DifficultyBook.h" />

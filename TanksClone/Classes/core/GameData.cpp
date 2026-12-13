@@ -44,7 +44,7 @@ void LoadGameData(const bool bInTestMode)
 	if (bInTestMode)
 	{
 		// A fresh profile that is never saved.
-		GameContext::Get<ProfileManager>().GetOwner() = PlayerProfile();
+		GameContext::Get<ProfileManager>().GetOwner().ResetToDefaults();
 		GameContext::Get<ProfileManager>().GetSettings().bSoundEnabled = false;
 		GameContext::Get<ProfileManager>().GetSettings().FpsLimit = 0; // as fast as possible: the level tests run in fast forward
 		GameContext::Get<ProfileManager>().GetSettings().bVerticalSync = false;

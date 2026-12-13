@@ -417,6 +417,10 @@ void GameScene::FinishInit()
 	Info.Director = &Director;
 	Info.ShowBanner = [this](const std::string& InText)
 	{ ShowBanner(InText); };
+	Info.GetLoadout = [this](const std::size_t InSlot)
+	{ return MakeSeatLoadout(InSlot); };
+	Info.OnSeatDied = [this](const std::size_t InSlot)
+	{ RecordSeatDeath(InSlot); };
 	Info.GetPlayer = [this]() -> const Vehicle*
 	{ return Player; };
 	Info.EndLevel = [this](const bool bInWon)
@@ -425,6 +429,10 @@ void GameScene::FinishInit()
 	{
 		if (Replay)
 		{
+			if (bInTaken)
+			{
+				Replay->RecordLoadout(InSlot, MakeSeatLoadout(InSlot));
+			}
 			Replay->RecordSlot(InSlot, bInTaken);
 		}
 	};
@@ -853,18 +861,51 @@ GameScene* GameScene::CreateEditorMap(const std::string& InName, const std::stri
 	return NewScene;
 }
 
+model::SeatLoadout GameScene::MakeSeatLoadout(const std::size_t InSeat)
+{
+	ProfileManager& Profiles = GameContext::Get<ProfileManager>();
+	model::SeatLoadout Result;
+	if (InSeat > 0 && IsPlayback())
+	{
+		Result = Replay->GetLoadout(InSeat);
+	}
+	else
+	{
+		if (InSeat > 0)
+		{
+			Profiles.EnsureSeatProfile(InSeat);
+		}
+		Result = Profiles.MakeLoadout(InSeat);
+		if (IsPlayback())
+		{
+			// The owner's upgrades and damage come from the profile override; the colours are the recorded ones.
+			Result.Colors = Replay->GetLoadout(InSeat).Colors;
+		}
+	}
+	if (IsCustom() || !CurrentDifficulty().bDeathPenalty)
+	{
+		Result.DamageSteps = 0;
+	}
+	return Result;
+}
+
+void GameScene::RecordSeatDeath(const std::size_t InSeat)
+{
+	// A real death damages the tank at once, so quitting or restarting keeps the damage.
+	if (!IsCustom() && !IsPlayback() && CurrentDifficulty().bDeathPenalty)
+	{
+		GameContext::Get<ProfileManager>().RecordDeath(InSeat);
+	}
+}
+
 void GameScene::SpawnPlayer(const cocos2d::Vec2& InPosition)
 {
-	float HealthShare = 1.0f;
-	float AmmoShare = 1.0f;
-	if (!IsCustom())
+	const model::SeatLoadout Loadout = MakeSeatLoadout(0);
+	if (Replay)
 	{
-		const int Deaths = GetDamageSteps();
-		const model::DeathPenalty Penalty = LoadDeathPenalty();
-		HealthShare = Penalty.GetHealthShare(Deaths);
-		AmmoShare = Penalty.GetAmmoShare(Deaths);
+		Replay->RecordLoadout(0, Loadout);
 	}
-	Vehicle* const NewPlayer = Sim.SpawnPlayer(World, PlayfieldModel, model::Vec2f{ InPosition.x, InPosition.y }, HealthShare, AmmoShare);
+	Vehicle* const NewPlayer = Sim.SpawnPlayer(World, PlayfieldModel, model::Vec2f{ InPosition.x, InPosition.y }, Loadout);
 	if (!NewPlayer)
 	{
 		return;
@@ -874,11 +915,7 @@ void GameScene::SpawnPlayer(const cocos2d::Vec2& InPosition)
 		{
 				Player = nullptr;
 				bPlayerHurt = true;
-				// A real death damages the tank at once, so quitting or restarting keeps the damage.
-				if (!IsCustom() && !IsPlayback() && CurrentDifficulty().bDeathPenalty)
-				{
-					GameContext::Get<ProfileManager>().RecordDeath(0);
-				}
+				RecordSeatDeath(0);
 				// Another human goes on playing: the level ends with the last of them.
 				if (!LevelSimulation::HasLiveHuman(&InKilled))
 				{

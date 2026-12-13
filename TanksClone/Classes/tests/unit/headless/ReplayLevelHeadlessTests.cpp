@@ -264,6 +264,19 @@ void AddReplayLevelHeadlessTests(TestSuite& InSuite)
 			Runner.Step(1.0f / 30.0f);
 			Vehicle* const Left = GameContext::GetPlayer(1);
 			InContext.Expect(Left != nullptr && Left->IsBotDriven(), "a player who leaves hands the tank to the AI");
+
+			if (Left)
+			{
+				Left->ApplyDamage(100000, ETeam::Enemy);
+			}
+			for (int Frame = 0; Frame < 90; ++Frame)
+			{
+				Runner.Step(1.0f / 30.0f);
+			}
+			GameContext::Get<InputManager>().StartJoin();
+			Source.Handler(Press);
+			Runner.Step(1.0f / 30.0f);
+			InContext.Expect(GameContext::Get<InputManager>().IsSlotTaken(1) && GameContext::GetPlayer(1) == nullptr, "a seat whose tank died gets no new one in this level");
 			HeadlessWorld::DestroyAll();
 		}
 		GameContext::Get<InputManager>().SetSolo();

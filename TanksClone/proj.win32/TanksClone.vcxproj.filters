@@ -1466,6 +1466,9 @@
     <ClInclude Include="..\Classes\model\player\PlayMode.h">
       <Filter>Classes\model\player</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\model\player\SeatLoadout.h">
+      <Filter>Classes\model\player</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\model\progression\AchievementBook.h">
       <Filter>Classes\model\progression</Filter>
     </ClInclude>

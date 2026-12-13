@@ -8,6 +8,7 @@
 #include <utility>
 
 #include "model/base/ScriptPlayer.h"
+#include "model/player/SeatLoadout.h"
 #include "templates/TContainers.h"
 #include "templates/TFunction.h"
 
@@ -43,6 +44,14 @@ struct ReplayCheck
 	std::uint64_t Hash = 0;
 };
 
+/** What a seat's tank got, from the frame it sat down (0: before the first). */
+struct ReplayLoadout
+{
+	std::uint32_t Tick = 0;
+	std::uint8_t Seat = 0;
+	SeatLoadout Loadout;
+};
+
 /**
  * A recorded level: its preconditions, every frame's length and every command that mattered, as script steps (so the
  * ScriptPlayer plays it). Enemies are not recorded: the same seed makes them again. A tick is a frame number from 1.
@@ -54,12 +63,15 @@ struct Replay
 	TArray<ReplayFrame> Frames;
 	Script Commands;
 	TArray<ReplayCheck> Checks;
+	TArray<ReplayLoadout> Loadouts;
 
 	void Write(std::ostream& InStream) const;
 	/** A stream cut short (a crash while recording) gives what was written whole. Nothing without a full header. */
 	static std::optional<Replay> Read(std::istream& InStream);
 	static bool HasMagic(const std::string& InBytes);
 	const ReplayCheck* FindCheck(std::uint32_t InTick) const;
+	/** The seat's latest loadout at the frame; null when none was recorded (an older file). */
+	const SeatLoadout* FindLoadout(std::uint8_t InSeat, std::uint32_t InTick) const;
 };
 
 /** Collects a run. With a stream set, every record is also appended to it at once, so a crash loses nothing. */
@@ -74,6 +86,7 @@ public:
 	void SetDueEvents(std::uint32_t InCount);
 	void Add(const std::string& InActor, ECommandType InCommand);
 	void AddCheck(std::uint64_t InHash);
+	void AddLoadout(std::uint8_t InSeat, const SeatLoadout& InLoadout);
 	std::uint32_t GetTick() const { return static_cast<std::uint32_t>(Current.Frames.Size()); }
 	const Replay& GetReplay() const { return Current; }
 	void Close() { Stream = nullptr; }

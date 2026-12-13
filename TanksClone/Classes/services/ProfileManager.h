@@ -10,6 +10,7 @@
 #include "Structs/PixelPoint.h"
 #include "templates/TContainers.h"
 #include "templates/TTemplateHelper.h"
+#include "model/player/SeatLoadout.h"
 #include "model/render/TankColors.h"
 
 namespace game::ports
@@ -114,6 +115,8 @@ public:
 	PlayerProfile& GetProfileAt(std::size_t InIndex) { return Profiles[InIndex]; }
 	const PlayerProfile& GetProfileAt(std::size_t InIndex) const { return Profiles[InIndex]; }
 	void RecordDeath(std::size_t InSeat);
+	/** What the seat's profile gives its tank. */
+	model::SeatLoadout MakeLoadout(std::size_t InSeat) const;
 
 	void Load();
 	void Save() const;

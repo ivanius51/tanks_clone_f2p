@@ -16,6 +16,7 @@
 #include "services/ResourceManager.h"
 #include "services/StringsManager.h"
 #include "services/UpgradeManager.h"
+#include "services/TankCondition.h"
 #include "core/GameSession.h"
 #include "game/level/BattleDirector.h"
 #include "model/combat/LevelOutcome.h"
@@ -68,7 +69,31 @@ void LevelSimulation::Start(StartInfo InInfo)
 	};
 }
 
-Vehicle* LevelSimulation::SpawnPlayer(const ports::FViewLayer InWorld, const model::RectF& InBounds, const model::Vec2f& InPosition, const float InHealthShare, const float InAmmoShare)
+void LevelSimulation::ApplyLoadout(Vehicle& InTank, const model::SeatLoadout& InLoadout)
+{
+	GameContext::Get<UpgradeManager>().ApplyTo(InTank, InLoadout.Upgrades);
+	if (InLoadout.DamageSteps > 0)
+	{
+		const model::DeathPenalty Penalty = TankCondition::LoadPenalty();
+		BuffDef Damage;
+		Damage.Id = FPersistentString{ "damage_penalty" };
+		Damage.Duration = -1.0f;
+		StatModifier Health;
+		Health.Stat = StatType::MaxHealth;
+		Health.Mul = Penalty.GetHealthShare(InLoadout.DamageSteps);
+		Damage.Modifiers.PushBack(Health);
+		StatModifier Ammo;
+		Ammo.Stat = StatType::MaxAmmo;
+		Ammo.Mul = Penalty.GetAmmoShare(InLoadout.DamageSteps);
+		Damage.Modifiers.PushBack(Ammo);
+		InTank.GetBuffs().Add(Damage);
+		InTank.RefreshStats();
+		InTank.RestoreFull();
+	}
+	InTank.SetColors(InLoadout.Colors);
+}
+
+Vehicle* LevelSimulation::SpawnPlayer(const ports::FViewLayer InWorld, const model::RectF& InBounds, const model::Vec2f& InPosition, const model::SeatLoadout& InLoadout)
 {
 	model::JsonValue::Object Overrides;
 	Overrides.InsertOrAssign("position", model::JsonValue(InPosition));
@@ -80,15 +105,7 @@ Vehicle* LevelSimulation::SpawnPlayer(const ports::FViewLayer InWorld, const mod
 		return nullptr;
 	}
 	NewPlayer->SetBounds(InBounds);
-	GameContext::Get<UpgradeManager>().ApplyTo(*NewPlayer);
-	if (InHealthShare < 1.0f)
-	{
-		NewPlayer->SetHealth(static_cast<int>(std::ceil(NewPlayer->GetMaxHealth() * InHealthShare)));
-	}
-	if (InAmmoShare < 1.0f && !NewPlayer->HasUnlimitedAmmo())
-	{
-		NewPlayer->SetAmmo(static_cast<int>(std::ceil(NewPlayer->GetMaxAmmo() * InAmmoShare)));
-	}
+	ApplyLoadout(*NewPlayer, InLoadout);
 	return NewPlayer.Get();
 }
 
@@ -237,7 +254,7 @@ void LevelSimulation::UpdateSlotTanks()
 				}
 				bSlotSpawned[Slot] = true;
 			}
-			else if (!bSlotSpawned[Slot])
+			else if (!bSlotSpawned[Slot] && !bSeatDied[Slot])
 			{
 				model::Vec2f Point;
 				if (FindSpotBesidePlayer(Point))
@@ -251,6 +268,7 @@ void LevelSimulation::UpdateSlotTanks()
 					{
 						Created->SetBounds(Info.Playfield);
 						Created->SetColorSlot(static_cast<int>(Slot));
+						ApplyLoadout(*Created, Info.GetLoadout ? Info.GetLoadout(Slot) : model::SeatLoadout());
 						Vehicle* const Seated = &*Created;
 						Created->SetControlListener([this, Slot, Seated](const model::ECommandType InCommand)
 							{
@@ -259,8 +277,14 @@ void LevelSimulation::UpdateSlotTanks()
 								{
 									Info.RecordSlotCommand(Slot, InCommand);
 								} });
-						Created->SetOnKilledCallback([this](GameObjectState& InKilled)
+						Created->SetOnKilledCallback([this, Slot, Seated](GameObjectState& InKilled)
 							{
+								bSeatDied[Slot] = true;
+								// A tank left to the AI is nobody's to repair.
+								if (!Seated->IsBotDriven() && Info.OnSeatDied)
+								{
+									Info.OnSeatDied(Slot);
+								}
 								if (!Info.GetPlayer() && !HasLiveHuman(&InKilled))
 								{
 									Info.EndLevel(false);

@@ -8,6 +8,7 @@
 #include "game/objects/GameObjectFwd.h"
 #include "game/level/SceneScript.h"
 #include "model/player/PlayerSlots.h"
+#include "model/player/SeatLoadout.h"
 #include "templates/TContainers.h"
 #include "templates/TFunction.h"
 #include "templates/TUniquePtr.h"
@@ -58,16 +59,22 @@ public:
 		/** While recording: a secondary player's seat was taken or given up, and that player's commands. */
 		TFunction<void(std::size_t, bool)> RecordSlot;
 		TFunction<void(std::size_t, model::ECommandType)> RecordSlotCommand;
+		/** What a secondary seat's tank gets; without it the tank is a plain one. */
+		TFunction<model::SeatLoadout(std::size_t)> GetLoadout;
+		/** A secondary seat's human lost the tank. */
+		TFunction<void(std::size_t)> OnSeatDied;
 	};
 
 	/** Scales the waves by the difficulty, then makes the spawner and the script and wires them to the session and the director. */
 	void Start(StartInfo InInfo);
 
 	/**
-	 * Creates the player's tank at the position: upgrades applied, health and ammo cut to the given shares of the maximum
-	 * (a level lost before wears the tank down). Null when the tank could not be made. The caller reacts to its death.
+	 * Creates the player's tank at the position with the seat's loadout. Null when the tank could not be made. The caller
+	 * reacts to its death.
 	 */
-	Vehicle* SpawnPlayer(ports::FViewLayer InWorld, const model::RectF& InBounds, const model::Vec2f& InPosition, float InHealthShare, float InAmmoShare);
+	Vehicle* SpawnPlayer(ports::FViewLayer InWorld, const model::RectF& InBounds, const model::Vec2f& InPosition, const model::SeatLoadout& InLoadout);
+	/** Upgrades, then damage (a lower maximum of health and ammo, so healing stops at it too), then colours. */
+	static void ApplyLoadout(Vehicle& InTank, const model::SeatLoadout& InLoadout);
 	/** The computer-driven friend of the player: a tank of the player's team whose own bot brain drives it. */
 	Vehicle* SpawnAlly(ports::FViewLayer InWorld, const model::RectF& InBounds, const model::Vec2f& InPosition);
 
@@ -104,6 +111,8 @@ private:
 	TUniquePtr<PlayerInputController> SlotControllers[model::MaxPlayerSlots];
 	bool bSlotSpawned[model::MaxPlayerSlots] = {};
 	bool bSlotPresent[model::MaxPlayerSlots] = {};
+	/** A seat whose tank was destroyed gets no new one before the next level. */
+	bool bSeatDied[model::MaxPlayerSlots] = {};
 	bool bRecordedSlots = false;
 	int AllyCallsSeen = 0;
 	TUniquePtr<EnemySpawner>& Spawner;

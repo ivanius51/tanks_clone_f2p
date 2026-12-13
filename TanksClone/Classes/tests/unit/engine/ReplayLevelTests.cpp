@@ -498,6 +498,10 @@ void AddReplayLevelTests(TestSuite& InSuite)
 		const model::InputContextStack::ContextId Gameplay = GameContext::Get<InputManager>().PushContext(model::InputContext::Gameplay);
 		LevelData Level;
 		InContext.Expect(LevelLoader::Load(LevelLoader::BuiltinId(0), Level), "loads");
+		// The guest comes with upgrades of their own; the override keeps the real profiles untouched.
+		ProfileManager& Profiles = GameContext::Get<ProfileManager>();
+		Profiles.BeginOverride("normal", {}, 0);
+		Profiles.EnsureSeatProfile(1).Upgrades["max_hp"] = 3;
 		model::Replay Recording;
 		std::uint64_t EndHash = 0;
 		headless::NullViewFactory NullViews(TileSize);
@@ -565,6 +569,10 @@ void AddReplayLevelTests(TestSuite& InSuite)
 		InContext.ExpectEqual(Joins, 1, "the join is recorded");
 		InContext.Expect(SecondCommands > 0, "so are the second player's commands");
 
+		InContext.Expect(Recording.FindLoadout(1, Steps) && !Recording.FindLoadout(1, Steps)->Upgrades.IsEmpty(), "and the guest's upgrades");
+		// Playback takes them from the file, not from the profile.
+		Profiles.EnsureSeatProfile(1).Upgrades.Clear();
+
 		const bool bWasHeadless = view::cocos::AreVisualsHeadless();
 		view::cocos::SetHeadlessVisuals(true);
 		ReplayRequest Playback;
@@ -577,7 +585,8 @@ void AddReplayLevelTests(TestSuite& InSuite)
 		GameContext::Get<InputManager>().AttachSource();
 		InContext.Expect(Played.bRan, "the scene plays it");
 		InContext.ExpectEqual(Played.Mismatch, 0u, "no step differs");
-		InContext.Expect(Played.Hash == EndHash, "the same final state as the run that made it"); });
+		InContext.Expect(Played.Hash == EndHash, "the same final state as the run that made it");
+		Profiles.EndOverride(); });
 
 	InSuite.Add("Replay: a real level records itself and plays back from the file, whatever level is opened", [](TestContext& InContext)
 		{

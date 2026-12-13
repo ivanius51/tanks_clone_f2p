@@ -170,7 +170,7 @@ namespace
 		GameContext::Get<LevelLegendManager>().Init();
 		GameContext::Get<UpgradeManager>().Init();
 		GameContext::Get<InputManager>().Init();
-		GameContext::Get<ProfileManager>().GetOwner() = PlayerProfile();
+		GameContext::Get<ProfileManager>().GetOwner().ResetToDefaults();
 		// No window and no speakers: nothing may start a sound.
 		GameContext::Get<ProfileManager>().GetSettings().bSoundEnabled = false;
 		GameContext::Get<AudioManager>().SetEnabled(false);

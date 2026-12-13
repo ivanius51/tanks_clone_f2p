@@ -61,6 +61,10 @@ void game::tests::AddReplayTests(TestSuite& InSuite)
 					std::stringstream Live;
 					model::ReplayRecorder Recorder;
 					Recorder.Start(42, Before, &Live);
+					model::SeatLoadout Owner;
+					Owner.Colors.bHull = true;
+					Owner.Colors.Hull = model::Color(1, 2, 3);
+					Recorder.AddLoadout(0, Owner);
 					for (int Frame = 1; Frame <= 100; ++Frame)
 					{
 						Recorder.AddFrame(Frame == 2 ? 33000u : 6944u);
@@ -69,6 +73,13 @@ void game::tests::AddReplayTests(TestSuite& InSuite)
 						{
 							Recorder.Add("player", ECommandType::MoveLeft);
 							Recorder.Add("player", ECommandType::StartFiring);
+						}
+						if (Frame == 50)
+						{
+							model::SeatLoadout Guest;
+							Guest.Upgrades.PushBack({ "armor", 3 });
+							Guest.DamageSteps = 2;
+							Recorder.AddLoadout(1, Guest);
 						}
 						if (Frame == 60)
 						{
@@ -94,6 +105,20 @@ void game::tests::AddReplayTests(TestSuite& InSuite)
 					const model::ReplayPreconditions& Back = Loaded->Preconditions;
 					InContext.Expect(Back.Level == "level_1" && Back.LevelIndex == 3 && Back.Difficulty == "hard" && Back.LevelDeaths == 1, "preconditions");
 					InContext.Expect(Back.Upgrades.Size() == 1 && Back.Upgrades[0].second == 2, "upgrades");
+					const model::SeatLoadout* const First = Loaded->FindLoadout(0, 0);
+					InContext.Expect(First && First->Colors.bHull && First->Colors.Hull.B == 3, "the owner's loadout from before the first frame");
+					InContext.Expect(!Loaded->FindLoadout(1, 49), "a guest has none before joining");
+					const model::SeatLoadout* const Guest = Loaded->FindLoadout(1, 50);
+					InContext.Expect(Guest && Guest->DamageSteps == 2 && Guest->Upgrades.Size() == 1 && Guest->Upgrades[0].second == 3, "the guest's loadout from the join on");
+
+					model::Replay Older = Recorder.GetReplay();
+					Older.Loadouts.Clear();
+					std::stringstream OlderStream;
+					Older.Write(OlderStream);
+					std::string Bytes = OlderStream.str();
+					Bytes[4] = 2; // the version, after the four magic bytes
+					std::stringstream OlderIn(Bytes);
+					InContext.Expect(model::Replay::Read(OlderIn).has_value(), "a version 2 file still reads");
 					InContext.Expect(Loaded->Frames[1].Microseconds == 33000 && Loaded->Frames[1].DueEvents == 3, "frame length and due events");
 
 					std::string Log;

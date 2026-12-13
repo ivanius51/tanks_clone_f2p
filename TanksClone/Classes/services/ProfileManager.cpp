@@ -122,6 +122,11 @@ const PlayerProfile& ProfileManager::GetOwner() const
 
 PlayerProfile* ProfileManager::Find(const std::string_view InId)
 {
+	// No profile has an empty id: a free seat must match nobody.
+	if (InId.empty())
+	{
+		return nullptr;
+	}
 	for (PlayerProfile& Profile : Profiles)
 	{
 		if (Profile.Id == InId)
@@ -134,6 +139,11 @@ PlayerProfile* ProfileManager::Find(const std::string_view InId)
 
 const PlayerProfile* ProfileManager::Find(const std::string_view InId) const
 {
+	// No profile has an empty id: a free seat must match nobody.
+	if (InId.empty())
+	{
+		return nullptr;
+	}
 	for (const PlayerProfile& Profile : Profiles)
 	{
 		if (Profile.Id == InId)
@@ -230,6 +240,19 @@ void ProfileManager::RecordDeath(const std::size_t InSeat)
 		++Profile.DamageSteps;
 		Save();
 	}
+}
+
+model::SeatLoadout ProfileManager::MakeLoadout(const std::size_t InSeat) const
+{
+	const PlayerProfile& Profile = GetForSeat(InSeat);
+	model::SeatLoadout Result;
+	for (const auto& Upgrade : Profile.Upgrades)
+	{
+		Result.Upgrades.PushBack({ std::string(Upgrade.Key.View()), Upgrade.Value });
+	}
+	Result.DamageSteps = Profile.DamageSteps;
+	Result.Colors = Profile.Colors;
+	return Result;
 }
 
 void ProfileManager::Load()

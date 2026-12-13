@@ -2,6 +2,7 @@
 
 #include <string>
 #include <string_view>
+#include <utility>
 
 #include "game/components/Stats.h"
 #include "model/base/ConfigCatalog.h"
@@ -61,7 +62,8 @@ public:
 	const UpgradeDef* GetRequirement(const std::string_view InId) const;
 	bool Buy(const std::string_view InId);
 
-	void ApplyTo(Vehicle& InTank) const;
+	/** Gives the tank the bought levels (id, level) and fills it up. */
+	void ApplyTo(Vehicle& InTank, const TArray<std::pair<std::string, int>>& InLevels) const;
 	/** The layout editor's new icon, so the shop shows it before a restart. */
 	void SetIcon(std::string_view InId, std::string_view InIcon);
 
