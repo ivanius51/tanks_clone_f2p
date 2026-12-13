@@ -128,6 +128,7 @@ void Bullet::Reinit()
 	}
 	PhysicsObject::Reinit();
 	bAbandoned = false;
+	OwnerSeat = -1;
 	MoveSpeed = 500.0f;
 	bExplodesOnHit = false;
 	ChipWidth = 64.0f;
@@ -169,6 +170,7 @@ void Bullet::Configure(const model::JsonValue::Object& InData)
 	bExplodesOnHit = DataConverter::GetBool(InData, "explosion_on_hit", false);
 	bFriendlyFire = DataConverter::GetBool(InData, "friendly_fire", false);
 	bAbandoned = DataConverter::GetBool(InData, "abandoned", false);
+	OwnerSeat = static_cast<std::int8_t>(DataConverter::GetInt(InData, "owner_seat", -1));
 	FriendlyFireShare = DataConverter::GetFloat(InData, "friendly_fire_share", FriendlyFireShare);
 	bClash = DataConverter::GetBool(InData, "bullet_clash", bClash);
 	ClashHealth = DataConverter::GetInt(InData, "bullet_health", ClashHealth);
@@ -446,7 +448,7 @@ void Bullet::Land(const model::Vec2f& InDirection)
 	}
 	for (Vehicle* Victim : Victims)
 	{
-		Victim->ApplyDamage(GetDamage(), { GetTeam(), bAbandoned });
+		Victim->ApplyDamage(GetDamage(), GetDamageSource());
 	}
 	ChipWalls(InDirection);
 	Destroy();
@@ -471,7 +473,7 @@ bool Bullet::ChipWalls(const model::Vec2f& InDirection, const float InReach)
 	int Removed{ 0 };
 	for (Wall* CurrentWall : Walls)
 	{
-		Removed += CurrentWall->Chip(Area, Side, ChipDepth, ChipDamage, bBreaksStone, GetDamage(), bAbandoned);
+		Removed += CurrentWall->Chip(Area, Side, ChipDepth, ChipDamage, bBreaksStone, GetDamage(), GetDamageSource());
 	}
 	return Removed > 0;
 }
@@ -533,11 +535,11 @@ void Bullet::Hit(PhysicsObject* const InTarget, const model::Vec2f& InDirection)
 		if (auto TargetTank = ObjectCast<Vehicle>(InTarget))
 		{
 			events::Report("bullet.hit_tank");
-			TargetTank->ApplyDamageFrom(Outcome.Damage, { GetTeam(), bAbandoned }, InDirection);
+			TargetTank->ApplyDamageFrom(Outcome.Damage, GetDamageSource(), InDirection);
 		}
 		else
 		{
-			InTarget->ApplyDamage(GetDamage(), { GetTeam(), bAbandoned });
+			InTarget->ApplyDamage(GetDamage(), GetDamageSource());
 		}
 		if (!bExplodesOnHit && !InTarget->IsDestroying())
 		{

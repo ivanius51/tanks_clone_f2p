@@ -437,6 +437,7 @@ bool Vehicle::SpawnVolley(const WeaponDef& InWeapon)
 	Overrides.InsertOrAssign("bullet_clash", model::JsonValue(bBulletClash));
 	Overrides.InsertOrAssign("team", model::JsonValue(GetTeam() == ETeam::Player ? "Player" : (GetTeam() == ETeam::Enemy ? "Enemy" : "Neutral")));
 	Overrides.InsertOrAssign("abandoned", model::JsonValue(IsLeftByPlayer()));
+	Overrides.InsertOrAssign("owner_seat", model::JsonValue(static_cast<int>(GetDamageSource().Seat)));
 	if (InWeapon.bLobbed)
 	{
 		Overrides.InsertOrAssign("lob_distance", model::JsonValue(static_cast<double>(model::LobFlight::ChooseDistance(FindFoeAhead() - MuzzleDistance,
@@ -734,6 +735,11 @@ int Vehicle::GetScoreReward() const
 int Vehicle::GetCoinReward() const
 {
 	return CoinReward;
+}
+
+DamageSource Vehicle::GetDamageSource() const
+{
+	return DamageSource(GetTeam(), IsLeftByPlayer(), IsLeftByPlayer() ? std::int8_t{ -1 } : Seat);
 }
 
 void Vehicle::ApplyDamage(const int InDamage, const DamageSource InSource)

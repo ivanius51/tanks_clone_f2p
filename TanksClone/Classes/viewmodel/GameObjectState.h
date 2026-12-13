@@ -80,7 +80,7 @@ public:
 	EObjectType GetType() const;
 	ETeam GetTeam() const;
 	DamageSource GetLastDamageSource() const;
-	void SetAbandonedDamage(const bool bInAbandoned) { Model.SetAbandonedDamage(bInAbandoned); }
+	void SetDamageOrigin(const DamageSource& InOrigin) { Model.SetDamageOrigin(InOrigin); }
 	int GetLastOverkill() const;
 	FPersistentString GetTexturePath() const;
 	void SetTeam(ETeam InTeam);

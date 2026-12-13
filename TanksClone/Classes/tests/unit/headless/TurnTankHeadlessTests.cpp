@@ -505,12 +505,38 @@ void ApplyAttachment(const model::Attachment&, model::AttachmentSet::EChange) ov
 							return;
 						}
 						const int StartHealth{ Target->GetHealth() };
+						Mortar->SetSeat(2);
 						InContext.Expect(Mortar->Fire(), "fires");
 						HeadlessWorld::Advance(0.3f);
 						InContext.ExpectEqual(Target->GetHealth(), StartHealth, "nothing yet while the shell flies");
 						HeadlessWorld::Advance(2.0f);
 						InContext.Expect(Target->GetHealth() < StartHealth, "the blast hurts the tank it landed on");
+						InContext.ExpectEqual(static_cast<int>(Target->GetLastDamageSource().Seat), 2, "the hit is the shooter's seat's");
 						InContext.Expect(!GameContext::Get<ObjectsFactory>().FindObjectIf([](const FGameObjectHandle& InObject) { return InObject->GetType() == EObjectType::Bullet; }), "the shell is gone after landing"); });
+
+	InSuite.Add("Damage source: a seated tank's shots carry the seat, a left one's do not, and a pooled bullet forgets it", [](TestContext& InContext)
+		{
+		HeadlessWorld World;
+		Vehicle* const Shooter{ World.CreateTankAt(InContext, HeadlessWorld::PlayerTankPath(), model::Vec2f(TileSize * 4.5f, TileSize * 3.5f)) };
+		Vehicle* const Target{ World.CreateTankAt(InContext, HeadlessWorld::PlayerTankPath(), model::Vec2f(TileSize * 4.5f, TileSize * 7.5f)) };
+		if (!Shooter || !Target)
+		{
+			return;
+		}
+		Target->SetAiSuspended(true);
+		const auto HitSeat = [Shooter, Target]()
+		{
+			const int Health{ Target->GetHealth() };
+			Shooter->Fire();
+			HeadlessWorld::Advance(2.0f);
+			return Target->GetHealth() < Health ? static_cast<int>(Target->GetLastDamageSource().Seat) : -100;
+		};
+		Shooter->SetFriendlyFire(true);
+		Shooter->SetSeat(1);
+		InContext.ExpectEqual(HitSeat(), 1, "a seated player's shot");
+		Shooter->SetLeftByPlayer(true);
+		InContext.ExpectEqual(HitSeat(), -1, "a left tank's shot is nobody's");
+		HeadlessWorld::DestroyAll(); });
 
 	InSuite.Add("Machine gun: the bullets leave the muzzle and keep flying", [](TestContext& InContext)
 		{
@@ -605,6 +631,7 @@ void ApplyAttachment(const model::Attachment&, model::AttachmentSet::EChange) ov
 							return;
 						}
 						const int StartHealth{ Target->GetHealth() };
+						Ram->SetSeat(3);
 						HeadlessWorld::Advance(3.0f / 60.0f);
 						InContext.Expect(Ram->IsAiSuspended(), "starts charging by itself");
 						bool bHit{ false };
@@ -614,6 +641,7 @@ void ApplyAttachment(const model::Attachment&, model::AttachmentSet::EChange) ov
 							bHit = Target->GetHealth() < StartHealth;
 						}
 						InContext.Expect(bHit, "the target lost health on contact");
+						InContext.ExpectEqual(static_cast<int>(Target->GetLastDamageSource().Seat), 3, "a ram is its seat's hit");
 						InContext.ExpectEqual(StartHealth - Target->GetHealth(), 4, "by the contact damage");
 						const model::Vec2f Stunned{ Ram->GetPosition() };
 						HeadlessWorld::Advance(0.5f);

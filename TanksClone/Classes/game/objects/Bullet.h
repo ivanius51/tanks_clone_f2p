@@ -66,6 +66,9 @@ private:
 	bool bFriendlyFire{ false };
 	/** Fired by the tank of a player who left. */
 	bool bAbandoned{ false };
+	/** The seat of the player who fired; -1 for everybody else. */
+	std::int8_t OwnerSeat{ -1 };
+	DamageSource GetDamageSource() const { return DamageSource(GetTeam(), bAbandoned, OwnerSeat); }
 	float FriendlyFireShare{ 1.0f };
 	bool bClash{ false };
 	int ClashHealth{ 1 };

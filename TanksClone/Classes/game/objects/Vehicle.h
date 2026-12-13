@@ -78,6 +78,10 @@ public:
 	/** The tank of a player who left: it earns no coins. Allies and bosses run by a bot are not such tanks. */
 	void SetLeftByPlayer(const bool bInLeft) { bLeftByPlayer = bInLeft; }
 	bool IsLeftByPlayer() const { return bLeftByPlayer; }
+	/** The player's seat the tank belongs to; -1 for everybody else. */
+	void SetSeat(const std::size_t InSeat) { Seat = static_cast<std::int8_t>(InSeat); }
+	/** What this tank's hits are credited to. */
+	DamageSource GetDamageSource() const;
 	bool IsAiSuspended() const;
 	bool UseSecondaryAbility();
 	bool Shoot();
@@ -204,6 +208,7 @@ private:
 	bool bFrozen{ false };
 	bool bAiSuspended{ false };
 	bool bLeftByPlayer{ false };
+	std::int8_t Seat{ -1 };
 	EEnemyType EnemyKind{ EEnemyType::Medium };
 	int ScoreReward{ 100 };
 	int CoinReward{ 10 };

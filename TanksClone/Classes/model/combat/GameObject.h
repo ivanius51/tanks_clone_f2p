@@ -66,7 +66,11 @@ public:
 
 	EDamageResult ApplyDamage(int InDamage, DamageSource InSource);
 	/** For damage that reaches the object around ApplyDamage, as carved walls do. */
-	void SetAbandonedDamage(const bool bInAbandoned) { LastDamageSource.bAbandoned = bInAbandoned; }
+	void SetDamageOrigin(const DamageSource& InOrigin)
+	{
+		LastDamageSource.bAbandoned = InOrigin.bAbandoned;
+		LastDamageSource.Seat = InOrigin.Seat;
+	}
 	void Heal(int InAmount);
 	void SetHealth(int InHealth);
 

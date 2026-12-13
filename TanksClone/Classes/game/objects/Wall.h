@@ -41,7 +41,7 @@ public:
 	bool SweepHit(const model::Vec2f& InFrom, const model::Vec2f& InTo, const model::Vec2f& InHalf, float& OutFraction) const override;
 
 	/** InBulletDamage is what the shot would do to a tank; a building wears down by that (or the cell damage, if more). */
-	int Chip(const model::RectF& InArea, model::HitSide InSide, float InDepth, int InDamage, bool bInBreaksStone, int InBulletDamage = 0, bool bInAbandoned = false);
+	int Chip(const model::RectF& InArea, model::HitSide InSide, float InDepth, int InDamage, bool bInBreaksStone, int InBulletDamage = 0, const DamageSource& InSource = ETeam::Neutral);
 	/** Buildings: damage points left, and the full amount (0 = not a building). */
 	bool IsBuilding() const { return WallCells > 0 && DoorCells > 0; }
 

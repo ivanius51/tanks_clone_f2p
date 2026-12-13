@@ -105,6 +105,7 @@ Vehicle* LevelSimulation::SpawnPlayer(const ports::FViewLayer InWorld, const mod
 		return nullptr;
 	}
 	NewPlayer->SetBounds(InBounds);
+	NewPlayer->SetSeat(0);
 	ApplyLoadout(*NewPlayer, InLoadout);
 	return NewPlayer.Get();
 }
@@ -269,6 +270,7 @@ void LevelSimulation::UpdateSlotTanks()
 					{
 						Created->SetBounds(Info.Playfield);
 						Created->SetColorSlot(static_cast<int>(Slot));
+						Created->SetSeat(Slot);
 						ApplyLoadout(*Created, Info.GetLoadout ? Info.GetLoadout(Slot) : model::SeatLoadout());
 						Vehicle* const Seated = &*Created;
 						Created->SetControlListener([this, Slot, Seated](const model::ECommandType InCommand)
