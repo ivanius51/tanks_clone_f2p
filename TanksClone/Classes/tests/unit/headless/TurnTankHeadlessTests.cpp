@@ -127,6 +127,7 @@
 #include "services/DepthLook.h"
 #include "tests/framework/TestFramework.h"
 #include "tests/unit/headless/HeadlessWorld.h"
+#include "model/render/DecorPlacement.h"
 
 namespace game::tests
 {
@@ -672,6 +673,45 @@ void ApplyAttachment(const model::Attachment&, model::AttachmentSet::EChange) ov
 						Target->GetBuffs().Add(*Slow);
 						HeadlessWorld::Advance(0.5f);
 						InContext.Expect(Target->GetPosition().Y > Start.Y + 1.0f, "the slowed one is shoved along"); });
+
+	InSuite.Add("Decor: solid objects block by their preset, plants are passable", [](TestContext& InContext)
+		{
+		HeadlessWorld World;
+						const model::IConfigNode* const Config{ config_refs::FindChild(ids::configs::Background, "decor") };
+						InContext.Expect(Config != nullptr, "the decor config");
+						for (const char* const Tileset : { "dirt", "field", "desert", "snow", "city" })
+						{
+							model::DecorSettings Settings;
+							if (!Config || !Settings.Load(*Config, Tileset))
+							{
+								InContext.Expect(false, std::string("decor of ") + Tileset);
+								continue;
+							}
+							for (const model::DecorItemDef& Item : Settings.GetItems())
+							{
+								const bool bPlant{ Item.Shadow.Kind == model::DecorShadowKind::Stand || Item.Shadow.Kind == model::DecorShadowKind::Tuft };
+								const bool bRock{ Item.Shadow.Kind == model::DecorShadowKind::Stone };
+								if (Item.Group == model::DecorGroup::Big && (bPlant || bRock))
+								{
+									InContext.Expect(Item.Blocks.IsEmpty() == bPlant, Item.Frame);
+								}
+							}
+						}
+						model::DecorItemDef Rock;
+						Rock.SizeTiles = 2.0f;
+						Rock.Blocks.PushBack(model::DecorBlock{ 0.25f, -0.1f, 0.4f });
+						model::DecorSprite Sprite;
+						Sprite.Column = 3.0f;
+						Sprite.Row = 5.0f;
+						Sprite.Scale = 0.5f;
+						const TArray<model::DecorFootprint> Squares{ model::DecorPlacement::GetFootprint(Sprite, Rock) };
+						InContext.Expect(Squares.Size() == 1, "one square per block");
+						if (!Squares.IsEmpty())
+						{
+							InContext.ExpectNear(Squares[0].Column, 3.25f, 0.001f, "right of the centre");
+							InContext.ExpectNear(Squares[0].Row, 5.1f, 0.001f, "below the centre: rows grow downwards");
+							InContext.ExpectNear(Squares[0].Size, 0.4f, 0.001f, "scaled with the sprite");
+						} });
 
 	InSuite.Add("Ram: charges a tank in line ahead, hurts it on contact and stands stunned", [](TestContext& InContext)
 		{

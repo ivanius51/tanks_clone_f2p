@@ -28,8 +28,6 @@ namespace
 		return GameContext::Get<ResourceManager>().ResolvePath(InConfig, model::ResourceKind::Config).View();
 	}
 
-	constexpr float DecorBlockSize{ 24.0f }; // the foot of a big decor object, in pixels
-
 	model::JsonValue::Object PositionOverride(const model::Vec2f& InPosition)
 	{
 		model::JsonValue::Object Overrides;
@@ -72,9 +70,13 @@ void LevelBuilder::PlaceDecorBlockers()
 		{
 			continue;
 		}
-		// The block sits on the object's foot: its bottom edge is the ground line the picture stands on.
-		const model::Vec2f Position{ Sprite.Column * TileSize, (static_cast<float>(Rows) - Sprite.Row) * TileSize + DecorBlockSize * 0.5f };
-		GameContext::Get<ObjectsFactory>().CreateFromConfig(Path, World, PositionOverride(Position));
+		for (const model::DecorFootprint& Square : model::DecorPlacement::GetFootprint(Sprite, Items[static_cast<std::size_t>(Sprite.Item)]))
+		{
+			model::JsonValue::Object Overrides{ PositionOverride(model::Vec2f(Square.Column, static_cast<float>(Rows) - Square.Row) * TileSize) };
+			Overrides.InsertOrAssign("collision_width_tiles", model::JsonValue(Square.Size));
+			Overrides.InsertOrAssign("collision_height_tiles", model::JsonValue(Square.Size));
+			GameContext::Get<ObjectsFactory>().CreateFromConfig(Path, World, Overrides);
+		}
 	}
 }
 

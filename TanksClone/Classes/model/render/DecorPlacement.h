@@ -41,6 +41,22 @@ struct DecorShadowShape
 	float Reach{ 0.05f }; // the stone shadow step, in widths
 };
 
+/** A square of a solid decor object's footprint: its centre from the picture's centre (x right, y up) and its side, in picture widths. */
+struct DecorBlock
+{
+	float X{ 0.0f };
+	float Y{ 0.0f };
+	float Size{ 0.0f };
+};
+
+/** One square of a placed object's footprint in tiles: its centre (rows count from the top) and its side. */
+struct DecorFootprint
+{
+	float Column{ 0.0f };
+	float Row{ 0.0f };
+	float Size{ 0.0f };
+};
+
 /** One kind of decor sprite: the frame, how often it is picked, how wide it is drawn and how it may be turned. */
 struct DecorItemDef
 {
@@ -70,6 +86,7 @@ struct DecorItemDef
 	std::string Under;		  // a frame drawn first at the same spot (the grass a flower head grows from)
 	bool bTinted{ true };	  // takes the tileset tint (the neutral sprites of the shared atlas)
 	DecorShadowShape Shadow;  // where it stands, for the live shadow (big objects)
+	TArray<DecorBlock> Blocks; // its collision preset; none: tanks and shots pass it
 };
 
 /** How decor objects are grounded (background.json, "grounding" of a tileset): a squashed, bottom-anchored sprite with a contact and a cast shadow cut from its own silhouette. */
@@ -144,6 +161,9 @@ struct DecorSprite
 class DecorPlacement
 {
 public:
+	/** The squares a placed object blocks; empty when it is passable. */
+	static TArray<DecorFootprint> GetFootprint(const DecorSprite& InSprite, const DecorItemDef& InItem);
+
 	/**
 	 * `InBlocked` (walls, spawns, other objects), `InWalls` and `InFloor` (a material other than the plain ground) hold one byte per
 	 * cell, InColumns x InRows from the top; `InWalls` and `InFloor` may be empty.

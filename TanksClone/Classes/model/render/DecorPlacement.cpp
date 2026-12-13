@@ -1,3 +1,4 @@
+#include "model/base/Log.h"
 #include "model/render/DecorPlacement.h"
 
 #include <algorithm>
@@ -195,6 +196,25 @@ bool DecorSettings::Load(const IConfigNode& InNode, const std::string& InTileset
 				}
 				Item.bShadowColor = true;
 			}
+			std::string Preset;
+			if (Node->TryRead("collision", Preset))
+			{
+				const IConfigNode* const Presets{ InNode.FindChild("collision_presets") };
+				const IConfigNode* const Squares{ Presets ? Presets->FindChild(Preset) : nullptr };
+				if (!Squares)
+				{
+					Log::Error("decor %s: unknown collision preset '%s'", Item.Frame.c_str(), Preset.c_str());
+				}
+				for (std::size_t Square = 0; Squares && Square < Squares->GetItemCount(); ++Square)
+				{
+					const IConfigNode* const Source{ Squares->GetItem(Square) };
+					DecorBlock Block;
+					Source->TryRead("x", Block.X);
+					Source->TryRead("y", Block.Y);
+					Source->TryRead("size", Block.Size);
+					Item.Blocks.PushBack(Block);
+				}
+			}
 			Items.PushBack(std::move(Item));
 		}
 	}
@@ -209,6 +229,17 @@ bool DecorSettings::Load(const IConfigNode& InNode, const std::string& InTileset
 		}
 	}
 	return !Items.IsEmpty();
+}
+
+TArray<DecorFootprint> DecorPlacement::GetFootprint(const DecorSprite& InSprite, const DecorItemDef& InItem)
+{
+	const float Width{ InItem.SizeTiles * InSprite.Scale };
+	TArray<DecorFootprint> Result;
+	for (const DecorBlock& Block : InItem.Blocks)
+	{
+		Result.PushBack(DecorFootprint{ InSprite.Column + Block.X * Width, InSprite.Row - Block.Y * Width, Block.Size * Width });
+	}
+	return Result;
 }
 
 TArray<DecorSprite> DecorPlacement::Place(const int InColumns, const int InRows, const TArray<std::uint8_t>& InBlocked, const TArray<std::uint8_t>& InWalls, const TArray<std::uint8_t>& InFloor, const unsigned InSeed, const DecorSettings& InSettings)
@@ -313,7 +344,9 @@ TArray<DecorSprite> DecorPlacement::Place(const int InColumns, const int InRows,
 					}
 				}
 				const int Item{ bClear ? PickItem(Items, DecorGroup::Big, Random) : -1 };
-				if (Item >= 0)
+				// A solid footprint needs the corners open too, so that it never narrows a passage.
+				const bool bCorners{ IsOpen(Column - 1, Row - 1) && IsOpen(Column + 1, Row - 1) && IsOpen(Column - 1, Row + 1) && IsOpen(Column + 1, Row + 1) };
+				if (Item >= 0 && (bCorners || Items[static_cast<std::size_t>(Item)].Blocks.IsEmpty()))
 				{
 					BigTaken[static_cast<std::size_t>(Row) * static_cast<std::size_t>(InColumns) + static_cast<std::size_t>(Column)] = 1;
 					const DecorItemDef& Def{ Items[static_cast<std::size_t>(Item)] };
