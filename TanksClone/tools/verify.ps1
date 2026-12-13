@@ -44,37 +44,7 @@ try
     # 3. Format changed C++ files in Classes/
     if (-not $SkipFormat)
     {
-        $clangFormat = "C:\Program Files\LLVM\bin\clang-format.exe"
-        $changed = & git -C .. status --porcelain -- "TanksClone/Classes" 2>$null | ForEach-Object {
-            $line = "$_".Trim()
-            if ($line.Length -gt 3)
-            {
-                $rel = $line.Substring(2).Trim().Trim('"')
-                if ($rel -match '^TanksClone/Classes/.*\.(h|hpp|inl|c|cc|cpp)$')
-                {
-                    $rel.Substring("TanksClone/".Length)
-                }
-            }
-        } | Where-Object {
-            Test-Path $_
-        }
-
-        if ($changed)
-        {
-            if (Test-Path $clangFormat)
-            {
-                & $clangFormat -style=file -i $changed
-            }
-            if (Test-Path "tools\strip_paren_spaces.py")
-            {
-                & python "tools\strip_paren_spaces.py" $changed | Out-Null
-            }
-            Write-Host "[2/4] Formatted $($changed.Count) changed file(s)"
-        }
-        else
-        {
-            Write-Host "[2/4] Format: no changed C++ files"
-        }
+        Write-Host "[2/4] $(& "$PSScriptRoot\format.ps1")"
     }
 
     # 4. Build CMake Clang Test via tools\build.ps1 (initializes VS x86 env + Ninja + copies to dist\Clang_Test\)
