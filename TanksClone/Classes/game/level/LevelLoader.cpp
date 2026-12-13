@@ -38,10 +38,10 @@ namespace
 	{
 		TArray<std::string> Paths;
 		// named: a loop over GetLevelIds() of a temporary list would read it after it is gone
-		const model::CampaignList Campaign = model::CampaignList::FromConfig(config_refs::GetConfig(ids::configs::Campaign));
+		const model::CampaignList Campaign{ model::CampaignList::FromConfig(config_refs::GetConfig(ids::configs::Campaign)) };
 		for (const std::string& Id : Campaign.GetLevelIds())
 		{
-			const FPersistentString Path = config_refs::ResolveName(Id);
+			const FPersistentString Path{ config_refs::ResolveName(Id) };
 			if (!Path.IsEmpty())
 			{
 				Paths.EmplaceBack(Path.View());
@@ -63,7 +63,7 @@ int LevelLoader::GetBuiltinCount()
 
 std::string LevelLoader::BuiltinId(const int InIndex)
 {
-	const TArray<std::string> Levels = CampaignLevelPaths();
+	const TArray<std::string> Levels{ CampaignLevelPaths() };
 	return InIndex >= 0 && InIndex < static_cast<int>(Levels.Size()) ? Levels[InIndex] : std::string();
 }
 
@@ -97,7 +97,7 @@ bool LevelLoader::Load(const std::string& InConfigId, LevelData& InLevel)
 	}
 	CurrentLevel.EnemyIds = KnownEnemies;
 
-	const std::string Problem = Validate(CurrentLevel);
+	const std::string Problem{ Validate(CurrentLevel) };
 	if (!Problem.empty())
 	{
 		model::Log::Error("LevelLoader: invalid level %s: %s", InConfigId.c_str(), Problem.c_str());
@@ -119,7 +119,7 @@ bool LevelLoader::HasCustom()
 
 bool LevelLoader::LoadCustom(LevelData& InLevel)
 {
-	const std::optional<std::string> Text = GameContext::Get().GetStorage().ReadText(CustomFile);
+	const std::optional<std::string> Text{ GameContext::Get().GetStorage().ReadText(CustomFile) };
 	return Text && GameContext::Get<ConfigReader>().LoadConfigText(*Text, StoredCustomId) && Load(StoredCustomId, InLevel);
 }
 
@@ -148,7 +148,7 @@ std::string LevelLoader::Validate(const LevelData& InLevel, const model::LevelLe
 	{
 		return "LEVEL_ERROR_SIZE";
 	}
-	const std::size_t Columns = InLevel.Rows.Front().size();
+	const std::size_t Columns{ InLevel.Rows.Front().size() };
 	if (static_cast<int>(Columns) < MinMapSide || static_cast<int>(Columns) > MaxMapSide)
 	{
 		return "LEVEL_ERROR_SIZE";
@@ -161,7 +161,7 @@ std::string LevelLoader::Validate(const LevelData& InLevel, const model::LevelLe
 		}
 	}
 
-	const model::LegendScan Scan = InLegend.Scan(InLevel.Rows);
+	const model::LegendScan Scan{ InLegend.Scan(InLevel.Rows) };
 	if (Scan.bUnknownTile || Scan.bUniqueRepeated)
 	{
 		return "LEVEL_ERROR_TILE";
@@ -187,7 +187,7 @@ std::string LevelLoader::Validate(const LevelData& InLevel, const model::LevelLe
 		}
 	}
 
-	const model::GridPath Grid = BuildPathGrid(InLevel, InLegend);
+	const model::GridPath Grid{ BuildPathGrid(InLevel, InLegend) };
 	for (const model::GridCell& Spawner : Scan.Spawners)
 	{
 		if (!Grid.IsReachable(Spawner, Scan.Players.Front()))
@@ -210,13 +210,13 @@ model::GridPath LevelLoader::BuildPathGrid(const LevelData& InLevel, const model
 
 TArray<std::string> LevelLoader::ResolvePool(const SpawnRule& InRule)
 {
-	const bool bRestricted = !InRule.Types.IsEmpty() || !InRule.Enemies.IsEmpty();
+	const bool bRestricted{ !InRule.Types.IsEmpty() || !InRule.Enemies.IsEmpty() };
 
 	TArray<std::string> Result;
 	for (const auto& Enemy : GameContext::Get<EnemyCatalog>().GetAll())
 	{
-		const bool bIncluded = !bRestricted || Contains(InRule.Enemies, Enemy.Id) || Contains(InRule.Types, Enemy.Kind);
-		const bool bExcluded = Contains(InRule.ExcludeEnemies, Enemy.Id) || Contains(InRule.ExcludeTypes, Enemy.Kind);
+		const bool bIncluded{ !bRestricted || Contains(InRule.Enemies, Enemy.Id) || Contains(InRule.Types, Enemy.Kind) };
+		const bool bExcluded{ Contains(InRule.ExcludeEnemies, Enemy.Id) || Contains(InRule.ExcludeTypes, Enemy.Kind) };
 		if (bIncluded && !bExcluded)
 		{
 			Result.PushBack(std::string(Enemy.Id.View()));
@@ -241,7 +241,7 @@ SpawnRule LevelLoader::GetRule(const LevelData& InLevel, const char InSpawner)
 
 int LevelLoader::GetTotalEnemies(const LevelData& InLevel)
 {
-	int Total = 0;
+	int Total{ 0 };
 	for (const auto& CurrentWave : InLevel.Waves)
 	{
 		for (const auto& CurrentEntry : CurrentWave.Entries)

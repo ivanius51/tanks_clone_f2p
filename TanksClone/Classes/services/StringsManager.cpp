@@ -14,16 +14,16 @@ namespace game
 
 void StringsManager::Init()
 {
-	auto& Configs = GameContext::Get<ConfigReader>();
+	auto& Configs{ GameContext::Get<ConfigReader>() };
 	Languages.Clear();
 	Strings.Clear();
 
-	const model::IConfigNode& Root = Configs.GetConfig(config_refs::ResolveId(ids::configs::Languages));
+	const model::IConfigNode& Root{ Configs.GetConfig(config_refs::ResolveId(ids::configs::Languages)) };
 	const model::IConfigNode* const Items = Root.FindChild("languages");
 	for (std::size_t Index = 0; Items && Index < Items->GetItemCount(); ++Index)
 	{
-		const model::IConfigNode& Item = *Items->GetItem(Index);
-		const std::string IdText = Item.GetString("id");
+		const model::IConfigNode& Item{ *Items->GetItem(Index) };
+		const std::string IdText{ Item.GetString("id") };
 		LanguageDef Language;
 		Language.Id = FPersistentString(IdText);
 		Language.Name = Item.GetValueOr("name", IdText.c_str());
@@ -33,7 +33,7 @@ void StringsManager::Init()
 			Language.DecorativeFontId = FPersistentString(Fonts->GetValueOr("decorative", ""));
 			Language.PlainFontId = FPersistentString(Fonts->GetValueOr("plain", ""));
 		}
-		const FPersistentString StringsPath = config_refs::ResolveName(Language.StringsId.View());
+		const FPersistentString StringsPath{ config_refs::ResolveName(Language.StringsId.View()) };
 		if (Language.Id.IsEmpty() || StringsPath.IsEmpty() || FindLanguage(Language.Id.View()))
 		{
 			model::Log::Info("StringsManager: language entry %d skipped (empty or repeated id, or unknown strings file)", static_cast<int>(Index));

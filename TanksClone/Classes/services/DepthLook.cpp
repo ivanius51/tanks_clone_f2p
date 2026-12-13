@@ -27,7 +27,7 @@ model::DepthLookSettings& DepthLook::EditSettings()
 void DepthLook::Reload(const model::GraphicsQuality InQuality)
 {
 	Settings = model::DepthLookSettings();
-	const model::IConfigNode& Root = config_refs::GetConfig(ids::configs::DepthLook);
+	const model::IConfigNode& Root{ config_refs::GetConfig(ids::configs::DepthLook) };
 	Settings.Load(Root);
 	Settings.ApplyQuality(Root, InQuality);
 	Settings.SetBumpMapping(GameContext::Get<ProfileManager>().GetSettings().bBumpMapping);
@@ -109,7 +109,7 @@ void DepthLook::EnsureLoaded()
 
 model::GraphicsQuality DepthLook::GetProfileQuality() const
 {
-	const int Level = GameContext::Get<ProfileManager>().GetSettings().GraphicsQualityLevel;
+	const int Level{ GameContext::Get<ProfileManager>().GetSettings().GraphicsQualityLevel };
 	return static_cast<model::GraphicsQuality>(std::clamp(Level < 0 ? static_cast<int>(model::GraphicsQuality::Middle) : Level, 0, model::GraphicsQualityCount - 1));
 }
 } // namespace game

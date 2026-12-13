@@ -24,7 +24,7 @@ namespace
 
 	std::wstring Widen(const std::string& InUtf8)
 	{
-		const int Length = MultiByteToWideChar(CP_UTF8, 0, InUtf8.c_str(), static_cast<int>(InUtf8.size()), nullptr, 0);
+		const int Length{ MultiByteToWideChar(CP_UTF8, 0, InUtf8.c_str(), static_cast<int>(InUtf8.size()), nullptr, 0) };
 		std::wstring Result(static_cast<std::size_t>(std::max(0, Length)), L'\0');
 		if (Length > 0)
 		{
@@ -41,11 +41,11 @@ namespace
 	void PaintText(HDC InContext, const wchar_t* InText, const RECT& InArea, const int InHeight, const int InWeight, const COLORREF InColor)
 	{
 		// A negative height asks for the character height in pixels, not the cell height.
-		HFONT Font = CreateFontW(-InHeight, 0, 0, 0, InWeight, FALSE, FALSE, FALSE, DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS,
-			CLEARTYPE_QUALITY, DEFAULT_PITCH, GFontFace.c_str());
-		HGDIOBJ Previous = SelectObject(InContext, Font);
+		HFONT Font{ CreateFontW(-InHeight, 0, 0, 0, InWeight, FALSE, FALSE, FALSE, DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS,
+			CLEARTYPE_QUALITY, DEFAULT_PITCH, GFontFace.c_str()) };
+		HGDIOBJ Previous{ SelectObject(InContext, Font) };
 		SetTextColor(InContext, InColor);
-		RECT Area = InArea;
+		RECT Area{ InArea };
 		::DrawTextW(InContext, InText, -1, &Area, DT_CENTER | DT_SINGLELINE | DT_VCENTER | DT_NOPREFIX);
 		SelectObject(InContext, Previous);
 		DeleteObject(Font);
@@ -53,26 +53,26 @@ namespace
 
 	void Paint(HWND InWindow)
 	{
-		PAINTSTRUCT Paint = {};
-		HDC Context = BeginPaint(InWindow, &Paint);
-		RECT Client = {};
+		PAINTSTRUCT Paint{};
+		HDC Context{ BeginPaint(InWindow, &Paint) };
+		RECT Client{};
 		GetClientRect(InWindow, &Client);
 
-		HBRUSH Frame = CreateSolidBrush(ToColorRef(GStyle.Border));
+		HBRUSH Frame{ CreateSolidBrush(ToColorRef(GStyle.Border)) };
 		FillRect(Context, &Client, Frame);
 		DeleteObject(Frame);
-		const int Edge = GStyle.BorderWidth;
-		RECT Inner = { Client.left + Edge, Client.top + Edge, Client.right - Edge, Client.bottom - Edge };
-		HBRUSH Fill = CreateSolidBrush(ToColorRef(GStyle.Background));
+		const int Edge{ GStyle.BorderWidth };
+		RECT Inner{ Client.left + Edge, Client.top + Edge, Client.right - Edge, Client.bottom - Edge };
+		HBRUSH Fill{ CreateSolidBrush(ToColorRef(GStyle.Background)) };
 		FillRect(Context, &Inner, Fill);
 		DeleteObject(Fill);
 
 		SetBkMode(Context, TRANSPARENT);
-		const int Height = Client.bottom - Client.top;
-		const int TitleEnd = Client.top + static_cast<int>(Height * GStyle.TitleAreaEnd);
-		const int StatusEnd = Client.top + static_cast<int>(Height * GStyle.StatusAreaEnd);
-		const RECT TitleArea = { Client.left, Client.top, Client.right, TitleEnd };
-		const RECT StatusArea = { Client.left, TitleEnd, Client.right, StatusEnd };
+		const int Height{ Client.bottom - Client.top };
+		const int TitleEnd{ Client.top + static_cast<int>(Height * GStyle.TitleAreaEnd) };
+		const int StatusEnd{ Client.top + static_cast<int>(Height * GStyle.StatusAreaEnd) };
+		const RECT TitleArea{ Client.left, Client.top, Client.right, TitleEnd };
+		const RECT StatusArea{ Client.left, TitleEnd, Client.right, StatusEnd };
 		PaintText(Context, GTitle.c_str(), TitleArea, Height / std::max(1, GStyle.TitleHeightDivisor), FW_BOLD, ToColorRef(GStyle.TitleColor));
 		PaintText(Context, GStatus.c_str(), StatusArea, Height / std::max(1, GStyle.StatusHeightDivisor), FW_NORMAL, ToColorRef(GStyle.StatusColor));
 		EndPaint(InWindow, &Paint);
@@ -94,7 +94,7 @@ namespace
 
 	bool RegisterSplashClass()
 	{
-		WNDCLASSEXW Class = {};
+		WNDCLASSEXW Class{};
 		Class.cbSize = sizeof(Class);
 		Class.lpfnWndProc = SplashProc;
 		Class.hInstance = GetModuleHandleW(nullptr);
@@ -122,11 +122,11 @@ bool SplashWindow::Open(const PixelSize InSize, const bool bInActivate, const vi
 	GTitle = Widen(InStyle.Title);
 	GStatus = Widen(InStyle.Status);
 	GFontFace = Widen(InStyle.FontFace);
-	MONITORINFO Info = {};
+	MONITORINFO Info{};
 	Info.cbSize = sizeof(Info);
 	// The primary monitor is the one that holds the desktop's origin.
 	GetMonitorInfo(MonitorFromPoint(POINT{ 0, 0 }, MONITOR_DEFAULTTOPRIMARY), &Info);
-	const PixelRect Rect = ComputeSplashRect(InSize, { Info.rcWork.left, Info.rcWork.top, Info.rcWork.right, Info.rcWork.bottom });
+	const PixelRect Rect{ ComputeSplashRect(InSize, { Info.rcWork.left, Info.rcWork.top, Info.rcWork.right, Info.rcWork.bottom }) };
 
 	// WS_EX_TOOLWINDOW keeps the splash off the taskbar: the game window takes that place when it appears.
 	Handle = CreateWindowExW(WS_EX_TOOLWINDOW, ClassName, GTitle.c_str(), WS_POPUP, Rect.Left, Rect.Top, Rect.Right - Rect.Left, Rect.Bottom - Rect.Top,
@@ -165,7 +165,7 @@ bool SplashWindow::IsOpen() const
 PixelRect SplashWindow::GetRect() const
 {
 #if (CC_TARGET_PLATFORM == CC_PLATFORM_WIN32)
-	RECT Outer = {};
+	RECT Outer{};
 	if (Handle && GetWindowRect(Handle, &Outer))
 	{
 		return { Outer.left, Outer.top, Outer.right, Outer.bottom };

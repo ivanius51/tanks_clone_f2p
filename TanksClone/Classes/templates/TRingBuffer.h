@@ -49,6 +49,6 @@ public:
 
 private:
 	std::array<T, TCapacity> Items{};
-	std::size_t Head = 0;
-	std::size_t Count = 0;
+	std::size_t Head{ 0 };
+	std::size_t Count{ 0 };
 };

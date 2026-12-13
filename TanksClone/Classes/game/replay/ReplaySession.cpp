@@ -22,14 +22,14 @@ namespace game
 namespace
 {
 	ReplayRequest GRequest;
-	bool bArgumentsRead = false;
+	bool bArgumentsRead{ false };
 
 	std::filesystem::path ReadPathArgument(const std::wstring_view InKey)
 	{
 #if defined(_WIN32)
 		for (int Index = 1; __wargv && Index < __argc; ++Index)
 		{
-			const std::wstring_view Argument = __wargv[Index];
+			const std::wstring_view Argument{ __wargv[Index] };
 			if (Argument.substr(0, InKey.size()) == InKey)
 			{
 				return std::filesystem::path(Argument.substr(InKey.size()));
@@ -73,7 +73,7 @@ void ReplaySession::SetRequest(ReplayRequest InRequest)
 
 ReplayRequest ReplaySession::TakeRequest()
 {
-	ReplayRequest Request = std::move(GRequest);
+	ReplayRequest Request{ std::move(GRequest) };
 	GRequest = ReplayRequest();
 	if (!bArgumentsRead && !Request.bRecord && !Request.Playback.Has())
 	{
@@ -114,7 +114,7 @@ TUniquePtr<ReplaySession> ReplaySession::Create(ReplayRequest InRequest, model::
 	Result->bRecording = true;
 	Result->Seed = InRequest.Seed.Has() ? InRequest.Seed.Get() : model::MakeTimeSeed();
 	Result->SavePath = InRequest.RecordPath;
-	std::ostream* Live = nullptr;
+	std::ostream* Live{ nullptr };
 	if (!InFolder.empty())
 	{
 		std::error_code Error;
@@ -132,7 +132,7 @@ TUniquePtr<ReplaySession> ReplaySession::Create(ReplayRequest InRequest, model::
 		{
 			std::filesystem::rename(Old, InFolder / ("crash_" + Old.stem().string()), Error);
 		}
-		const std::string Name = MakeStamp() + ".replay";
+		const std::string Name{ MakeStamp() + ".replay" };
 		Result->PartPath = InFolder / (Name + ".part");
 		Result->Part.open(Result->PartPath, std::ios::binary | std::ios::trunc);
 		CrashAttachments::Set("replay.part", Result->PartPath.string());
@@ -150,7 +150,7 @@ bool ReplaySession::Save(const model::Replay& InReplay, const std::filesystem::p
 {
 	std::ostringstream Bytes(std::ios::binary);
 	InReplay.Write(Bytes);
-	const std::optional<std::string> Packed = platform::ZlibCompressor().Compress(Bytes.str());
+	const std::optional<std::string> Packed{ platform::ZlibCompressor().Compress(Bytes.str()) };
 	if (!Packed)
 	{
 		return false;

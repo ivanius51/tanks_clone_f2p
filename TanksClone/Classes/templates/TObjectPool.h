@@ -26,7 +26,7 @@ public:
 		{
 			return nullptr;
 		}
-		const std::size_t Index = FreeSlots.back();
+		const std::size_t Index{ FreeSlots.back() };
 		FreeSlots.pop_back();
 		return &Slots[Index];
 	}

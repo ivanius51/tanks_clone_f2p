@@ -37,8 +37,8 @@ private:
 	/** Backends of this adapter: gives each pad its game device id (the pad number of its buttons is that id counted from the first pad). */
 	TUniquePtr<ports::IGamepadHub> Hub;
 	model::DeviceRegistry Devices;
-	cocos2d::EventListenerKeyboard* KeyListener = nullptr;
-	cocos2d::EventListenerCustom* PollListener = nullptr;
+	cocos2d::EventListenerKeyboard* KeyListener{ nullptr };
+	cocos2d::EventListenerCustom* PollListener{ nullptr };
 };
 
 } // namespace game::view::cocos

@@ -17,7 +17,7 @@ HoverManager::HoverManager()
 	Listener = cocos2d::EventListenerMouse::create();
 	Listener->onMouseMove = [this](cocos2d::Event* const InEvent)
 	{
-		const auto Mouse = static_cast<cocos2d::EventMouse*>(InEvent);
+		const auto Mouse{ static_cast<cocos2d::EventMouse*>(InEvent) };
 		OnMouseMove(Mouse->getCursorX(), Mouse->getCursorY());
 	};
 	Listener->retain();
@@ -131,7 +131,7 @@ void HoverManager::Refresh()
 		Book.Update(Current.Id, Current.Widget->GetWorldBounds(), Current.Widget->GetHoverLayer(), Current.Widget->isVisible() && IsReachable(Current.Widget));
 	}
 	Book.MovePointer(model::Vec2f(PointerX, PointerY));
-	const int Now = Book.GetHovered();
+	const int Now{ Book.GetHovered() };
 	if (Now == HoveredId)
 	{
 		return;

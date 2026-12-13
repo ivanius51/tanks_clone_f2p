@@ -14,7 +14,7 @@ struct AchievementDef
 	std::string Id;
 	std::string NameKey;
 	std::string Counter;
-	int Target = 1;
+	int Target{ 1 };
 };
 
 /**

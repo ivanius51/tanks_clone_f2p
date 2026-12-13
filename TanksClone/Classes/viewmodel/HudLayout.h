@@ -37,43 +37,43 @@ struct HudLayout
 {
 	HudColors Colors;
 
-	model::ScreenAnchor TopAnchor = model::ScreenAnchor::TopLeft;
-	float TopPadding = 16.0f;
-	float TopFontSize = 20.0f;
-	float TopSmallFontSize = 18.0f;
-	float WaveX = 300.0f;
-	float EnemiesX = 470.0f;
-	float EnemiesBarX = 640.0f;
-	float BandBorder = 2.0f;
+	model::ScreenAnchor TopAnchor{ model::ScreenAnchor::TopLeft };
+	float TopPadding{ 16.0f };
+	float TopFontSize{ 20.0f };
+	float TopSmallFontSize{ 18.0f };
+	float WaveX{ 300.0f };
+	float EnemiesX{ 470.0f };
+	float EnemiesBarX{ 640.0f };
+	float BandBorder{ 2.0f };
 
-	model::ScreenAnchor PanelAnchor = model::ScreenAnchor::BottomLeft;
-	float PortraitX = 16.0f;
-	float PortraitSize = 88.0f;
-	float PortraitInset = 20.0f;
-	float FrameBorder = 2.0f;
-	float BarsX = 124.0f;
-	float HealthY = 74.0f;
-	float AmmoY = 46.0f;
-	float ReloadY = 36.0f;
-	float StatsY = 17.0f;
-	float StatsFontSize = 17.0f;
-	int HealthLowPercent = 30;
+	model::ScreenAnchor PanelAnchor{ model::ScreenAnchor::BottomLeft };
+	float PortraitX{ 16.0f };
+	float PortraitSize{ 88.0f };
+	float PortraitInset{ 20.0f };
+	float FrameBorder{ 2.0f };
+	float BarsX{ 124.0f };
+	float HealthY{ 74.0f };
+	float AmmoY{ 46.0f };
+	float ReloadY{ 36.0f };
+	float StatsY{ 17.0f };
+	float StatsFontSize{ 17.0f };
+	int HealthLowPercent{ 30 };
 
-	float SlotsX = 506.0f;
-	float SlotStep = 88.0f;
-	float SlotSize = 72.0f;
-	float SlotIconSize = 44.0f;
-	float SlotIconOffsetY = 4.0f;
-	int MaxSlots = 3;
-	float SlotsOffsetY = 12.0f;
-	float KeyInsetY = 5.0f;
-	float TimerFontSize = 26.0f;
-	float TimerMinSeconds = 0.05f;
+	float SlotsX{ 506.0f };
+	float SlotStep{ 88.0f };
+	float SlotSize{ 72.0f };
+	float SlotIconSize{ 44.0f };
+	float SlotIconOffsetY{ 4.0f };
+	int MaxSlots{ 3 };
+	float SlotsOffsetY{ 12.0f };
+	float KeyInsetY{ 5.0f };
+	float TimerFontSize{ 26.0f };
+	float TimerMinSeconds{ 0.05f };
 
-	float BannerFontSize = 48.0f;
-	float BannerFadeIn = 0.3f;
-	float BannerHold = 1.4f;
-	float BannerFadeOut = 0.5f;
+	float BannerFontSize{ 48.0f };
+	float BannerFadeIn{ 0.3f };
+	float BannerHold{ 1.4f };
+	float BannerFadeOut{ 0.5f };
 
 	static HudLayout FromConfig(const model::IConfigNode* InNode, TArray<std::string>& OutMissing);
 };

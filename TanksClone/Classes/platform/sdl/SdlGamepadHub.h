@@ -29,8 +29,8 @@ public:
 private:
 	struct Pad
 	{
-		int InstanceId = 0;
-		void* Controller = nullptr;
+		int InstanceId{ 0 };
+		void* Controller{ nullptr };
 		unsigned int Held = 0;
 	};
 
@@ -41,7 +41,7 @@ private:
 	TArray<Pad> Pads;
 	DeviceHandler OnDevice;
 	PadHandler OnPad;
-	bool bReady = false;
+	bool bReady{ false };
 };
 } // namespace game::platform::sdl
 

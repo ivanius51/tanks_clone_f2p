@@ -93,21 +93,21 @@ private:
 	struct Part
 	{
 		viewmodel::WidgetChildDef Def;
-		cocos2d::Node* Node = nullptr;
-		cocos2d::Label* TextLabel = nullptr;
+		cocos2d::Node* Node{ nullptr };
+		cocos2d::Label* TextLabel{ nullptr };
 		std::string FullText;
-		cocos2d::DrawNode* Drawing = nullptr;
-		cocos2d::Sprite* Picture = nullptr;
-		LayoutWidget* Sub = nullptr;
+		cocos2d::DrawNode* Drawing{ nullptr };
+		cocos2d::Sprite* Picture{ nullptr };
+		LayoutWidget* Sub{ nullptr };
 		cocos2d::Size Size;
 		model::BarMeter Meter;
-		bool bAppended = false;
+		bool bAppended{ false };
 		std::optional<model::AnimationPlayer> Player;
 		cocos2d::Vec2 LayoutPosition;
-		float BaseScaleX = 1.0f;
-		float BaseScaleY = 1.0f;
-		bool bHovered = false;
-		bool bPressed = false;
+		float BaseScaleX{ 1.0f };
+		float BaseScaleY{ 1.0f };
+		bool bHovered{ false };
+		bool bPressed{ false };
 		cocos2d::RefPtr<cocos2d::SpriteFrame> TileFrame;
 	};
 
@@ -148,25 +148,25 @@ private:
 
 	viewmodel::WidgetDef Def;
 	/** Made by id (a screen, menu or view): its creation and removal go to the log. */
-	bool bLogLifecycle = false;
+	bool bLogLifecycle{ false };
 	TArray<Part> Parts;
 	TMap<FPersistentString, std::string> Texts;
-	LayoutWidget* Outer = nullptr;
+	LayoutWidget* Outer{ nullptr };
 	~LayoutWidget() override;
 	cocos2d::Size FixedOverride;
-	float GapOverride = -1.0f;
+	float GapOverride{ -1.0f };
 	cocos2d::Vector<cocos2d::Node*> Appended;
 	TMap<FPersistentString, bool> Flags;
 	ClickAction OnClickAction;
-	bool bEnabled = true;
-	float SliderValue = 0.0f;
+	bool bEnabled{ true };
+	float SliderValue{ 0.0f };
 	ValueAction OnSliderChanged;
-	bool bDraggingSlider = false;
+	bool bDraggingSlider{ false };
 	cocos2d::CustomCommand ClipBegin;
 	cocos2d::CustomCommand ClipEnd;
 	model::RectF ClipBox;
 	CommandHandler Handler;
-	bool bHovered = false;
-	bool bPressed = false;
+	bool bHovered{ false };
+	bool bPressed{ false };
 };
 } // namespace game::view::cocos

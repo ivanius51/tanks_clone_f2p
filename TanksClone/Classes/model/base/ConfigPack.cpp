@@ -8,9 +8,9 @@ namespace game::model::config_pack
 {
 namespace
 {
-	constexpr std::string_view Magic = "TCPK";
-	constexpr char Version = 1;
-	constexpr int MaxDepth = 64;
+	constexpr std::string_view Magic{ "TCPK" };
+	constexpr char Version{ 1 };
+	constexpr int MaxDepth{ 64 };
 
 	enum class Tag : char
 	{
@@ -41,7 +41,7 @@ namespace
 
 		void Text(const std::string_view InText)
 		{
-			auto Found = Indices.find(InText);
+			auto Found{ Indices.find(InText) };
 			if (Found == Indices.end())
 			{
 				Found = Indices.emplace(std::string(InText), Strings.Size()).first;
@@ -65,14 +65,14 @@ namespace
 			case JsonValue::Type::Int:
 			{
 				// the sign goes into the lowest bit, so small negative numbers stay short
-				const std::int64_t Number = InValue.AsInt();
+				const std::int64_t Number{ InValue.AsInt() };
 				Put(Tag::Int);
 				WriteNumber(Body, (static_cast<std::uint64_t>(Number) << 1) ^ static_cast<std::uint64_t>(Number >> 63));
 				break;
 			}
 			case JsonValue::Type::Double:
 			{
-				const double Number = InValue.AsDouble();
+				const double Number{ InValue.AsDouble() };
 				char Bytes[sizeof(Number)];
 				std::memcpy(Bytes, &Number, sizeof(Number));
 				Put(Tag::Double);
@@ -109,7 +109,7 @@ namespace
 	{
 		std::string_view Data;
 		TArray<std::string_view> Strings;
-		bool bFailed = false;
+		bool bFailed{ false };
 
 		std::string_view Take(const std::uint64_t InCount)
 		{
@@ -118,17 +118,17 @@ namespace
 				bFailed = true;
 				return {};
 			}
-			const std::string_view Result = Data.substr(0, static_cast<std::size_t>(InCount));
+			const std::string_view Result{ Data.substr(0, static_cast<std::size_t>(InCount)) };
 			Data.remove_prefix(static_cast<std::size_t>(InCount));
 			return Result;
 		}
 
 		std::uint64_t Number()
 		{
-			std::uint64_t Result = 0;
+			std::uint64_t Result{ 0 };
 			for (int Shift = 0; Shift < 64; Shift += 7)
 			{
-				const std::string_view Byte = Take(1);
+				const std::string_view Byte{ Take(1) };
 				if (bFailed)
 				{
 					return 0;
@@ -146,21 +146,21 @@ namespace
 		/** A count of items of at least one byte each. */
 		std::size_t Count()
 		{
-			const std::uint64_t Result = Number();
+			const std::uint64_t Result{ Number() };
 			bFailed = bFailed || Result > Data.size();
 			return bFailed ? 0 : static_cast<std::size_t>(Result);
 		}
 
 		std::string_view Text()
 		{
-			const std::uint64_t Index = Number();
+			const std::uint64_t Index{ Number() };
 			bFailed = bFailed || Index >= Strings.Size();
 			return bFailed ? std::string_view() : Strings[static_cast<std::size_t>(Index)];
 		}
 
 		JsonValue Value(const int InDepth)
 		{
-			const std::string_view Byte = Take(1);
+			const std::string_view Byte{ Take(1) };
 			if (bFailed || InDepth > MaxDepth)
 			{
 				bFailed = true;
@@ -176,13 +176,13 @@ namespace
 				return JsonValue(true);
 			case Tag::Int:
 			{
-				const std::uint64_t Packed = Number();
+				const std::uint64_t Packed{ Number() };
 				return JsonValue(static_cast<int>(static_cast<std::int64_t>(Packed >> 1) ^ -static_cast<std::int64_t>(Packed & 1)));
 			}
 			case Tag::Double:
 			{
-				const std::string_view Bytes = Take(sizeof(double));
-				double Result = 0.0;
+				const std::string_view Bytes{ Take(sizeof(double)) };
+				double Result{ 0.0 };
 				if (!bFailed)
 				{
 					std::memcpy(&Result, Bytes.data(), sizeof(Result));
@@ -194,7 +194,7 @@ namespace
 			case Tag::Array:
 			{
 				JsonValue::Array Items;
-				const std::size_t Size = Count();
+				const std::size_t Size{ Count() };
 				Items.Reserve(Size);
 				for (std::size_t Index = 0; Index < Size && !bFailed; ++Index)
 				{
@@ -205,10 +205,10 @@ namespace
 			case Tag::Object:
 			{
 				JsonValue::Object Members;
-				const std::size_t Size = Count();
+				const std::size_t Size{ Count() };
 				for (std::size_t Index = 0; Index < Size && !bFailed; ++Index)
 				{
-					const std::string_view Key = Text();
+					const std::string_view Key{ Text() };
 					Members.InsertOrAssign(Key, Value(InDepth + 1));
 				}
 				return JsonValue(std::move(Members));
@@ -247,18 +247,18 @@ std::optional<TArray<Entry>> Read(const std::string_view InData)
 	{
 		return std::nullopt;
 	}
-	const std::size_t StringCount = In.Count();
+	const std::size_t StringCount{ In.Count() };
 	In.Strings.Reserve(StringCount);
 	for (std::size_t Index = 0; Index < StringCount && !In.bFailed; ++Index)
 	{
 		In.Strings.PushBack(In.Take(In.Number()));
 	}
 	TArray<Entry> Result;
-	const std::size_t EntryCount = In.Count();
+	const std::size_t EntryCount{ In.Count() };
 	Result.Reserve(EntryCount);
 	for (std::size_t Index = 0; Index < EntryCount && !In.bFailed; ++Index)
 	{
-		const std::string_view Id = In.Text();
+		const std::string_view Id{ In.Text() };
 		Result.PushBack({ std::string(Id), In.Value(0) });
 	}
 	if (In.bFailed || !In.Data.empty())

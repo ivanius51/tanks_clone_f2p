@@ -18,12 +18,12 @@ const ArtStyleDef& GetArtStyleDef(const int InStyle)
 	static const TArray<ArtStyleDef> Styles = []()
 	{
 		TArray<ArtStyleDef> Result;
-		const model::IConfigNode& Values = GameContext::Get<ConfigReader>().GetConfig(config_refs::ResolveId(ids::configs::Display));
+		const model::IConfigNode& Values{ GameContext::Get<ConfigReader>().GetConfig(config_refs::ResolveId(ids::configs::Display)) };
 		if (const model::IConfigNode* const List = Values.FindChild("art_styles"))
 		{
 			for (size_t Index = 0; Index < List->GetItemCount(); ++Index)
 			{
-				const model::IConfigNode& Entry = *List->GetItem(Index);
+				const model::IConfigNode& Entry{ *List->GetItem(Index) };
 				ArtStyleDef Style;
 				Style.Textures = Entry.GetValueOr("hd_textures", true) ? ETextureQuality::Hd : ETextureQuality::Sd;
 				Style.bSmooth = Entry.GetValueOr("smooth", Style.bSmooth);

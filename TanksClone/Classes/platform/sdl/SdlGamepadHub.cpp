@@ -20,10 +20,10 @@ namespace
 		return 1u << static_cast<unsigned int>(InButton);
 	}
 
-	int HubCount = 0;
+	int HubCount{ 0 };
 
-	constexpr int StickDeadZone = 12000;
-	constexpr int TriggerThreshold = 12000;
+	constexpr int StickDeadZone{ 12000 };
+	constexpr int TriggerThreshold{ 12000 };
 
 	constexpr std::pair<SDL_GameControllerButton, PadButton> Buttons[] = {
 		{ SDL_CONTROLLER_BUTTON_A, PadButton::A },
@@ -50,8 +50,8 @@ namespace
 				Result |= Bit(Button);
 			}
 		}
-		const int X = SDL_GameControllerGetAxis(InController, SDL_CONTROLLER_AXIS_LEFTX);
-		const int Y = SDL_GameControllerGetAxis(InController, SDL_CONTROLLER_AXIS_LEFTY);
+		const int X{ SDL_GameControllerGetAxis(InController, SDL_CONTROLLER_AXIS_LEFTX) };
+		const int Y{ SDL_GameControllerGetAxis(InController, SDL_CONTROLLER_AXIS_LEFTY) };
 		// The stick picks its stronger axis only, so a diagonal never presses two directions (SDL's Y grows downwards).
 		if (std::abs(X) >= std::abs(Y))
 		{

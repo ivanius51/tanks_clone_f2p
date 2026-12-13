@@ -12,12 +12,12 @@ namespace game::model
 
 namespace
 {
-	constexpr float BackOvershoot = 1.70158f;
+	constexpr float BackOvershoot{ 1.70158f };
 
 	float BounceOut(float InProgress)
 	{
-		constexpr float AmplitudeScale = 7.5625f;
-		constexpr float SegmentWidth = 2.75f;
+		constexpr float AmplitudeScale{ 7.5625f };
+		constexpr float SegmentWidth{ 2.75f };
 		if (InProgress < 1.0f / SegmentWidth)
 		{
 			return AmplitudeScale * InProgress * InProgress;
@@ -128,15 +128,15 @@ std::string_view NameOf(const Easing InEasing)
 
 float ApplyEasing(const Easing InEasing, const float InTime)
 {
-	const float ClampedTime = std::clamp(InTime, 0.0f, 1.0f);
-	constexpr float BackInOutOvershoot = BackOvershoot * 1.525f;
+	const float ClampedTime{ std::clamp(InTime, 0.0f, 1.0f) };
+	constexpr float BackInOutOvershoot{ BackOvershoot * 1.525f };
 	switch (InEasing)
 	{
 	case Easing::In:
 		return ClampedTime * ClampedTime;
 	case Easing::Out:
 	{
-		const float Remaining = 1.0f - ClampedTime;
+		const float Remaining{ 1.0f - ClampedTime };
 		return 1.0f - Remaining * Remaining;
 	}
 	case Easing::InOut:
@@ -145,24 +145,24 @@ float ApplyEasing(const Easing InEasing, const float InTime)
 		{
 			return 2.0f * ClampedTime * ClampedTime;
 		}
-		const float Remaining = 1.0f - ClampedTime;
+		const float Remaining{ 1.0f - ClampedTime };
 		return 1.0f - 2.0f * Remaining * Remaining;
 	}
 	case Easing::BackIn:
 		return (BackOvershoot + 1.0f) * ClampedTime * ClampedTime * ClampedTime - BackOvershoot * ClampedTime * ClampedTime;
 	case Easing::BackOut:
 	{
-		const float ShiftedTime = ClampedTime - 1.0f;
+		const float ShiftedTime{ ClampedTime - 1.0f };
 		return 1.0f + (BackOvershoot + 1.0f) * ShiftedTime * ShiftedTime * ShiftedTime + BackOvershoot * ShiftedTime * ShiftedTime;
 	}
 	case Easing::BackInOut:
 	{
 		if (ClampedTime < 0.5f)
 		{
-			const float ScaledTime = 2.0f * ClampedTime;
+			const float ScaledTime{ 2.0f * ClampedTime };
 			return (ScaledTime * ScaledTime * ((BackInOutOvershoot + 1.0f) * ScaledTime - BackInOutOvershoot)) / 2.0f;
 		}
-		const float ShiftedScaledTime = 2.0f * ClampedTime - 2.0f;
+		const float ShiftedScaledTime{ 2.0f * ClampedTime - 2.0f };
 		return (ShiftedScaledTime * ShiftedScaledTime * ((BackInOutOvershoot + 1.0f) * ShiftedScaledTime + BackInOutOvershoot) + 2.0f) / 2.0f;
 	}
 	case Easing::SineIn:
@@ -237,13 +237,13 @@ AnimationPlayer::AnimationPlayer(const AnimationDef& InDef)
 {
 	std::array<float, 7> LastValues{};
 	std::array<bool, 7> bHasLastValue{};
-	float SequenceCursor = 0.0f;
+	float SequenceCursor{ 0.0f };
 	for (const AnimStep& StepDef : InDef.Steps)
 	{
 		Resolved ResolvedStep;
 		ResolvedStep.Step = StepDef;
 		ResolvedStep.Start = InDef.bSequence ? SequenceCursor + StepDef.Delay : StepDef.Delay;
-		const std::size_t PropertySlot = static_cast<std::size_t>(StepDef.Property);
+		const std::size_t PropertySlot{ static_cast<std::size_t>(StepDef.Property) };
 		if (!StepDef.bHasFrom)
 		{
 			ResolvedStep.Step.From = bHasLastValue[PropertySlot] ? LastValues[PropertySlot] : Identity(StepDef.Property);
@@ -251,7 +251,7 @@ AnimationPlayer::AnimationPlayer(const AnimationDef& InDef)
 		}
 		LastValues[PropertySlot] = StepDef.To;
 		bHasLastValue[PropertySlot] = true;
-		const float StepEnd = ResolvedStep.Start + StepDef.Duration;
+		const float StepEnd{ ResolvedStep.Start + StepDef.Duration };
 		SequenceCursor = StepEnd;
 		Total = std::max(Total, StepEnd);
 		Steps.PushBack(ResolvedStep);
@@ -295,7 +295,7 @@ float AnimationPlayer::LocalTime() const
 	}
 	if (bPingPong)
 	{
-		const float CyclePhase = std::fmod(Time, 2.0f * Total);
+		const float CyclePhase{ std::fmod(Time, 2.0f * Total) };
 		return CyclePhase <= Total ? CyclePhase : 2.0f * Total - CyclePhase;
 	}
 	return std::fmod(Time, Total);
@@ -332,16 +332,16 @@ void AnimationPlayer::Apply(AnimationValues& OutValues, const AnimProperty InPro
 AnimationValues AnimationPlayer::Sample() const
 {
 	AnimationValues SampledValues;
-	const float CurrentTime = LocalTime();
+	const float CurrentTime{ LocalTime() };
 	for (const Resolved& ResolvedStep : Steps)
 	{
 		if (CurrentTime < ResolvedStep.Start)
 		{
 			continue;
 		}
-		const float StepProgress = ResolvedStep.Step.Duration > 0.0f ? (CurrentTime - ResolvedStep.Start) / ResolvedStep.Step.Duration : 1.0f;
-		const float EasedProgress = ApplyEasing(ResolvedStep.Step.Ease, StepProgress);
-		const float InterpolatedValue = ResolvedStep.Step.From + (ResolvedStep.Step.To - ResolvedStep.Step.From) * EasedProgress;
+		const float StepProgress{ ResolvedStep.Step.Duration > 0.0f ? (CurrentTime - ResolvedStep.Start) / ResolvedStep.Step.Duration : 1.0f };
+		const float EasedProgress{ ApplyEasing(ResolvedStep.Step.Ease, StepProgress) };
+		const float InterpolatedValue{ ResolvedStep.Step.From + (ResolvedStep.Step.To - ResolvedStep.Step.From) * EasedProgress };
 		Apply(SampledValues, ResolvedStep.Step.Property, InterpolatedValue);
 	}
 	return SampledValues;

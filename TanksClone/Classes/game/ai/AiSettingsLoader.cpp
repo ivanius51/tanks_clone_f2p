@@ -14,7 +14,7 @@ namespace
 {
 	const model::IConfigNode& ConfigOf(const model::ResourceId& InId)
 	{
-		ResourceManager& Resources = GameContext::Get<ResourceManager>();
+		ResourceManager& Resources{ GameContext::Get<ResourceManager>() };
 		return GameContext::Get<ConfigReader>().GetConfig(Resources.ResolvePath(InId, model::ResourceKind::Config));
 	}
 
@@ -22,12 +22,12 @@ namespace
 	{
 		switch (InType)
 		{
-			case EAiType::Wander:
-				return "Wander";
-			case EAiType::Hunter:
-				return "Hunter";
-			default:
-				return "None";
+		case EAiType::Wander:
+			return "Wander";
+		case EAiType::Hunter:
+			return "Hunter";
+		default:
+			return "None";
 		}
 	}
 
@@ -46,13 +46,13 @@ namespace
 
 TankAiSettings AiSettingsLoader::LoadTankAi(const EAiType InType)
 {
-	const model::IConfigNode& Root = ConfigOf(ids::configs::TankAi);
+	const model::IConfigNode& Root{ ConfigOf(ids::configs::TankAi) };
 	return ReadTankAi(ChildOrEmpty(Root.FindChild("profiles"), ProfileName(InType)));
 }
 
 model::UtilityTable AiSettingsLoader::LoadBotPresetTable(const model::ResourceId& InPreset, const std::string_view InKey)
 {
-	const FPersistentString Path = GameContext::Get<ResourceManager>().ResolvePath(InPreset, model::ResourceKind::Config);
+	const FPersistentString Path{ GameContext::Get<ResourceManager>().ResolvePath(InPreset, model::ResourceKind::Config) };
 	return model::UtilityTable::FromJson(GameContext::Get<ConfigReader>().GetObjectData(Path).Values.Get(InKey));
 }
 
@@ -63,74 +63,74 @@ PlayerBotSettings AiSettingsLoader::LoadPlayerBot()
 
 model::UtilityTable AiSettingsLoader::LoadPlayerBotTable()
 {
-	const FPersistentString Path = GameContext::Get<ResourceManager>().ResolvePath(ids::configs::PlayerBotUtility, model::ResourceKind::Config);
+	const FPersistentString Path{ GameContext::Get<ResourceManager>().ResolvePath(ids::configs::PlayerBotUtility, model::ResourceKind::Config) };
 	return model::UtilityTable::FromJson(GameContext::Get<ConfigReader>().GetObjectData(Path).Values);
 }
 
 model::UtilityTable AiSettingsLoader::LoadPlayerBotPickupTable()
 {
-	const FPersistentString Path = GameContext::Get<ResourceManager>().ResolvePath(ids::configs::PlayerBotPickup, model::ResourceKind::Config);
+	const FPersistentString Path{ GameContext::Get<ResourceManager>().ResolvePath(ids::configs::PlayerBotPickup, model::ResourceKind::Config) };
 	return model::UtilityTable::FromJson(GameContext::Get<ConfigReader>().GetObjectData(Path).Values);
 }
 
 model::UtilityTable AiSettingsLoader::LoadPlayerBotMoveTable()
 {
-	const FPersistentString Path = GameContext::Get<ResourceManager>().ResolvePath(ids::configs::PlayerBotMove, model::ResourceKind::Config);
+	const FPersistentString Path{ GameContext::Get<ResourceManager>().ResolvePath(ids::configs::PlayerBotMove, model::ResourceKind::Config) };
 	return model::UtilityTable::FromJson(GameContext::Get<ConfigReader>().GetObjectData(Path).Values);
 }
 
 model::UtilityTable AiSettingsLoader::LoadPlayerBotAbilityTable()
 {
-	const FPersistentString Path = GameContext::Get<ResourceManager>().ResolvePath(ids::configs::PlayerBotAbility, model::ResourceKind::Config);
+	const FPersistentString Path{ GameContext::Get<ResourceManager>().ResolvePath(ids::configs::PlayerBotAbility, model::ResourceKind::Config) };
 	return model::UtilityTable::FromJson(GameContext::Get<ConfigReader>().GetObjectData(Path).Values);
 }
 
 model::UtilityTable AiSettingsLoader::LoadPlayerBotWeaponTable()
 {
-	const FPersistentString Path = GameContext::Get<ResourceManager>().ResolvePath(ids::configs::PlayerBotWeapon, model::ResourceKind::Config);
+	const FPersistentString Path{ GameContext::Get<ResourceManager>().ResolvePath(ids::configs::PlayerBotWeapon, model::ResourceKind::Config) };
 	return model::UtilityTable::FromJson(GameContext::Get<ConfigReader>().GetObjectData(Path).Values);
 }
 
 model::UtilityTable AiSettingsLoader::LoadEnemyTacticTable()
 {
-	const FPersistentString Path = GameContext::Get<ResourceManager>().ResolvePath(ids::configs::EnemyTactics, model::ResourceKind::Config);
+	const FPersistentString Path{ GameContext::Get<ResourceManager>().ResolvePath(ids::configs::EnemyTactics, model::ResourceKind::Config) };
 	return model::UtilityTable::FromJson(GameContext::Get<ConfigReader>().GetObjectData(Path).Values);
 }
 
 model::UtilityTable AiSettingsLoader::LoadEnemyFireTable()
 {
-	const FPersistentString Path = GameContext::Get<ResourceManager>().ResolvePath(ids::configs::EnemyFire, model::ResourceKind::Config);
+	const FPersistentString Path{ GameContext::Get<ResourceManager>().ResolvePath(ids::configs::EnemyFire, model::ResourceKind::Config) };
 	return model::UtilityTable::FromJson(GameContext::Get<ConfigReader>().GetObjectData(Path).Values);
 }
 
 model::UtilityTable AiSettingsLoader::LoadEnemyMoveModTable()
 {
-	const FPersistentString Path = GameContext::Get<ResourceManager>().ResolvePath(ids::configs::EnemyMoveMod, model::ResourceKind::Config);
+	const FPersistentString Path{ GameContext::Get<ResourceManager>().ResolvePath(ids::configs::EnemyMoveMod, model::ResourceKind::Config) };
 	return model::UtilityTable::FromJson(GameContext::Get<ConfigReader>().GetObjectData(Path).Values);
 }
 
 model::UtilityTable AiSettingsLoader::LoadPlayerBotEscapeTable()
 {
-	const FPersistentString Path = GameContext::Get<ResourceManager>().ResolvePath(ids::configs::PlayerBotEscape, model::ResourceKind::Config);
+	const FPersistentString Path{ GameContext::Get<ResourceManager>().ResolvePath(ids::configs::PlayerBotEscape, model::ResourceKind::Config) };
 	return model::UtilityTable::FromJson(GameContext::Get<ConfigReader>().GetObjectData(Path).Values);
 }
 
 model::UtilityTable AiSettingsLoader::LoadPlayerBotTargetTable()
 {
-	const FPersistentString Path = GameContext::Get<ResourceManager>().ResolvePath(ids::configs::PlayerBotTarget, model::ResourceKind::Config);
+	const FPersistentString Path{ GameContext::Get<ResourceManager>().ResolvePath(ids::configs::PlayerBotTarget, model::ResourceKind::Config) };
 	return model::UtilityTable::FromJson(GameContext::Get<ConfigReader>().GetObjectData(Path).Values);
 }
 
 model::UtilityTable AiSettingsLoader::LoadEnemyReflexTable()
 {
-	const FPersistentString Path = GameContext::Get<ResourceManager>().ResolvePath(ids::configs::EnemyReflex, model::ResourceKind::Config);
+	const FPersistentString Path{ GameContext::Get<ResourceManager>().ResolvePath(ids::configs::EnemyReflex, model::ResourceKind::Config) };
 	return model::UtilityTable::FromJson(GameContext::Get<ConfigReader>().GetObjectData(Path).Values);
 }
 
 TankAiSettings AiSettingsLoader::ReadTankAi(const model::IConfigNode& InNode)
 {
 	TankAiSettings Settings;
-	const model::Vec2f ThinkInterval = InNode.GetValue<model::Vec2f>("think_interval");
+	const model::Vec2f ThinkInterval{ InNode.GetValue<model::Vec2f>("think_interval") };
 	Settings.SetThinkInterval(ThinkInterval.X, ThinkInterval.Y);
 	Settings.SetFocusOnPlayerChance(InNode.GetValue<float>("focus_on_player_chance"));
 	Settings.SetRandomFireRate(InNode.GetValue<float>("random_fire_rate"));

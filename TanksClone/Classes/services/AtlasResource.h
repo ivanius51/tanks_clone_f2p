@@ -22,7 +22,7 @@ struct AtlasRegistry : public TBaseAtlasRegistry
 {
 	using Callback = TFunction<void(FAtlasHandle), model::ResourceCallbackInlineSize>;
 
-	bool bSmoothPixels = false;
+	bool bSmoothPixels{ false };
 };
 
 /**

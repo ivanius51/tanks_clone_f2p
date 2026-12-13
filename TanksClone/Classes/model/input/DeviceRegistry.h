@@ -13,13 +13,19 @@ namespace game::model
 using DeviceId = int;
 
 /** The two keyboard halves are fixed virtual devices: one physical keyboard, two key sets. */
-constexpr DeviceId KeyboardWasdDevice = 1;
-constexpr DeviceId KeyboardArrowsDevice = 2;
-constexpr DeviceId FirstPadDevice = 3;
+constexpr DeviceId KeyboardWasdDevice{ 1 };
+constexpr DeviceId KeyboardArrowsDevice{ 2 };
+constexpr DeviceId FirstPadDevice{ 3 };
 
 /** The pad number a pad's buttons carry (InputButton::Player, 1-based) for a device id, and back. */
-constexpr int PadNumberOfDevice(const DeviceId InDevice) { return InDevice - FirstPadDevice + 1; }
-constexpr DeviceId DeviceOfPadNumber(const int InPadNumber) { return FirstPadDevice + (InPadNumber > 1 ? InPadNumber - 1 : 0); }
+constexpr int PadNumberOfDevice(const DeviceId InDevice)
+{
+	return InDevice - FirstPadDevice + 1;
+}
+constexpr DeviceId DeviceOfPadNumber(const int InPadNumber)
+{
+	return FirstPadDevice + (InPadNumber > 1 ? InPadNumber - 1 : 0);
+}
 
 /** Who reports a device. The order is the priority: a later backend wins when two see the same pad. */
 enum class InputBackend
@@ -42,7 +48,7 @@ enum class DeviceKind
 /** What a backend knows: its own number for the device (SDL instance id, XInput slot, ...). Two backends may reuse a number. */
 struct DeviceKey
 {
-	InputBackend Backend = InputBackend::Sdl;
+	InputBackend Backend{ InputBackend::Sdl };
 	long long Native = 0;
 
 	bool operator==(const DeviceKey& InOther) const { return Backend == InOther.Backend && Native == InOther.Native; }
@@ -52,23 +58,23 @@ struct DeviceKey
 struct HubDevice
 {
 	DeviceKey Key;
-	DeviceKind Kind = DeviceKind::Gamepad;
+	DeviceKind Kind{ DeviceKind::Gamepad };
 	FPersistentString Name;
 	/** A stable hint across plugs and backends (SDL GUID + serial, Steam id); empty when the backend has none. */
 	FPersistentString Identity;
 	/** An emulated pad (Steam Input, a driver layer) that mirrors a real one. */
-	bool bVirtual = false;
-	int VendorId = 0;
-	int ProductId = 0;
+	bool bVirtual{ false };
+	int VendorId{ 0 };
+	int ProductId{ 0 };
 };
 
 /** A device came or went, as the input port reports it to the game. The identity is empty for a disconnect. */
 struct DeviceChange
 {
-	DeviceId Id = 0;
-	bool bConnected = false;
+	DeviceId Id{ 0 };
+	bool bConnected{ false };
 	FPersistentString Identity;
-	PadFamily Family = PadFamily::Xbox;
+	PadFamily Family{ PadFamily::Xbox };
 };
 
 /**
@@ -95,16 +101,16 @@ public:
 private:
 	struct Device
 	{
-		DeviceId Id = 0;
+		DeviceId Id{ 0 };
 		TArray<HubDevice> Reports;
-		std::size_t Active = 0;
+		std::size_t Active{ 0 };
 	};
 
 	static bool IsSamePad(const HubDevice& InA, const HubDevice& InB);
 	static std::size_t BestReport(const Device& InDevice);
 
 	TArray<Device> Devices;
-	DeviceId NextId = FirstPadDevice;
+	DeviceId NextId{ FirstPadDevice };
 	ConnectedHandler OnConnected;
 	DisconnectedHandler OnDisconnected;
 };
@@ -136,10 +142,10 @@ public:
 private:
 	struct Slot
 	{
-		DeviceId Device = 0;
+		DeviceId Device{ 0 };
 		FPersistentString Identity;
-		bool bTaken = false;
-		bool bSuspended = false;
+		bool bTaken{ false };
+		bool bSuspended{ false };
 	};
 
 	Slot Slots[MaxPlayerSlots];

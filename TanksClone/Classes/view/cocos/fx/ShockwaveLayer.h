@@ -31,11 +31,11 @@ private:
 	void Render();
 
 	model::Shockwaves Waves;
-	cocos2d::GLProgram* Program = nullptr;
+	cocos2d::GLProgram* Program{ nullptr };
 	cocos2d::CustomCommand Command;
 	cocos2d::Mat4 ToClip;
-	GLuint Copy = 0;
-	int CopyWidth = 0;
-	int CopyHeight = 0;
+	GLuint Copy{ 0 };
+	int CopyWidth{ 0 };
+	int CopyHeight{ 0 };
 };
 } // namespace game::view::cocos

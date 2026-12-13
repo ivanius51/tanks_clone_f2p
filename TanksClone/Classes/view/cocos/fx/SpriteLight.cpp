@@ -15,12 +15,12 @@ namespace game
 {
 namespace
 {
-	constexpr float FullTurnDeg = 360.0f;
-	constexpr float ColorScale = 1.0f / 255.0f;
-	constexpr std::size_t MaxCachedStates = 512;
-	constexpr float DegToRad = 3.14159265f / 180.0f;
-	constexpr std::string_view ColorSuffix = ".png";
-	constexpr std::string_view NormalSuffix = "_n.png";
+	constexpr float FullTurnDeg{ 360.0f };
+	constexpr float ColorScale{ 1.0f / 255.0f };
+	constexpr std::size_t MaxCachedStates{ 512 };
+	constexpr float DegToRad{ 3.14159265f / 180.0f };
+	constexpr std::string_view ColorSuffix{ ".png" };
+	constexpr std::string_view NormalSuffix{ "_n.png" };
 
 	const char* const LitVertex = R"(
 attribute vec4 a_position;
@@ -150,15 +150,15 @@ void main()
 }
 )";
 
-	constexpr int RutTextureWidth = 64;
-	constexpr int RutTextureHeight = 4;
-	constexpr float RutCenterLeft = 0.1f;
-	constexpr float RutCenterRight = 0.9f;
-	constexpr float RutHalfWidth = 0.12f;
-	constexpr float Pi = 3.14159265f;
-	constexpr float BumpToStrength = 0.5f;
-	constexpr float NeutralSlope = 128.0f;
-	constexpr float SlopeRange = 127.0f;
+	constexpr int RutTextureWidth{ 64 };
+	constexpr int RutTextureHeight{ 4 };
+	constexpr float RutCenterLeft{ 0.1f };
+	constexpr float RutCenterRight{ 0.9f };
+	constexpr float RutHalfWidth{ 0.12f };
+	constexpr float Pi{ 3.14159265f };
+	constexpr float BumpToStrength{ 0.5f };
+	constexpr float NeutralSlope{ 128.0f };
+	constexpr float SlopeRange{ 127.0f };
 
 	cocos2d::Vec3 ToVec3(const model::Color InColor)
 	{
@@ -168,7 +168,7 @@ void main()
 	cocos2d::Texture2D* LoadNormalTexture(cocos2d::Texture2D& InTexture)
 	{
 		cocos2d::TextureCache* const Cache = cocos2d::Director::getInstance()->getTextureCache();
-		std::string Path = Cache->getTextureFilePath(&InTexture);
+		std::string Path{ Cache->getTextureFilePath(&InTexture) };
 		if (Path.size() <= ColorSuffix.size() || Path.compare(Path.size() - ColorSuffix.size(), ColorSuffix.size(), ColorSuffix) != 0)
 		{
 			return nullptr;
@@ -179,7 +179,7 @@ void main()
 
 	std::uint64_t MakeKey(const cocos2d::Texture2D& InTexture, const int InBucket, const model::LitClass InClass, const model::Color* const InRecolor)
 	{
-		std::uint64_t Key = (static_cast<std::uint64_t>(InTexture.getName()) << 8) | (static_cast<std::uint64_t>(InClass) << 5) | static_cast<std::uint64_t>(InBucket);
+		std::uint64_t Key{ (static_cast<std::uint64_t>(InTexture.getName()) << 8) | (static_cast<std::uint64_t>(InClass) << 5) | static_cast<std::uint64_t>(InBucket) };
 		if (InRecolor)
 		{
 			// Bit 4 is free in the low byte; the colour sits above the 32 bits of the texture name.
@@ -204,14 +204,14 @@ SpriteLight::~SpriteLight()
 
 bool SpriteLight::IsEnabled() const
 {
-	DepthLook& Depth = GameContext::Get<DepthLook>();
+	DepthLook& Depth{ GameContext::Get<DepthLook>() };
 	return Depth.IsTiltEnabled() && Depth.GetSettings().IsLightShaderEnabled();
 }
 
 int SpriteLight::GetDirectionBucket(const float InRotationDeg)
 {
-	const float Step = FullTurnDeg / DirectionBuckets;
-	const int Bucket = static_cast<int>(std::lround(InRotationDeg / Step)) % DirectionBuckets;
+	const float Step{ FullTurnDeg / DirectionBuckets };
+	const int Bucket{ static_cast<int>(std::lround(InRotationDeg / Step)) % DirectionBuckets };
 	return Bucket < 0 ? Bucket + DirectionBuckets : Bucket;
 }
 
@@ -246,12 +246,12 @@ bool SpriteLight::PrepareRut()
 	std::array<std::uint8_t, RutTextureWidth * RutTextureHeight * 4> Pixels{};
 	for (int Column = 0; Column < RutTextureWidth; ++Column)
 	{
-		const float Across = static_cast<float>(Column) / static_cast<float>(RutTextureWidth - 1);
-		float Slope = 0.0f;
-		float Depth = 0.0f;
+		const float Across{ static_cast<float>(Column) / static_cast<float>(RutTextureWidth - 1) };
+		float Slope{ 0.0f };
+		float Depth{ 0.0f };
 		for (const float Center : { RutCenterLeft, RutCenterRight })
 		{
-			const float Offset = (Across - Center) / RutHalfWidth;
+			const float Offset{ (Across - Center) / RutHalfWidth };
 			if (std::fabs(Offset) < 1.0f)
 			{
 				Slope = -std::sin(Pi * Offset);
@@ -280,15 +280,15 @@ cocos2d::Sprite* SpriteLight::CreateRut(const float InRotationDeg)
 	{
 		return nullptr;
 	}
-	const model::DepthLookSettings& Settings = GameContext::Get<DepthLook>().GetSettings();
+	const model::DepthLookSettings& Settings{ GameContext::Get<DepthLook>().GetSettings() };
 	if (!Settings.GetFeatures(model::LitClass::Floor).bBump)
 	{
 		return nullptr;
 	}
-	const model::SceneLight& Light = Settings.GetLight();
-	const model::Vec2f Direction = Light.GetTextureDirection(InRotationDeg);
-	const float Across = Direction.X * std::cos(Light.GetElevationDeg() * DegToRad);
-	const float Strength = std::clamp(Light.GetBumpStrength() * BumpToStrength, 0.0f, 1.0f);
+	const model::SceneLight& Light{ Settings.GetLight() };
+	const model::Vec2f Direction{ Light.GetTextureDirection(InRotationDeg) };
+	const float Across{ Direction.X * std::cos(Light.GetElevationDeg() * DegToRad) };
+	const float Strength{ std::clamp(Light.GetBumpStrength() * BumpToStrength, 0.0f, 1.0f) };
 	cocos2d::Sprite* const Rut = cocos2d::Sprite::createWithTexture(RutTexture);
 	Rut->setGLProgramState(RutState);
 	Rut->setBlendFunc(cocos2d::BlendFunc::ALPHA_NON_PREMULTIPLIED);
@@ -307,7 +307,7 @@ void SpriteLight::Clear(cocos2d::Sprite& InSprite)
 
 cocos2d::GLProgramState* SpriteLight::FindOrMakeRecolor(const model::Color& InRecolor)
 {
-	const std::uint32_t Key = (static_cast<std::uint32_t>(InRecolor.R) << 16) | (static_cast<std::uint32_t>(InRecolor.G) << 8) | InRecolor.B;
+	const std::uint32_t Key{ (static_cast<std::uint32_t>(InRecolor.R) << 16) | (static_cast<std::uint32_t>(InRecolor.G) << 8) | InRecolor.B };
 	if (cocos2d::GLProgramState* const* const Found = RecolorStates.Find(Key))
 	{
 		return *Found;
@@ -352,7 +352,7 @@ void SpriteLight::ApplyRecolor(cocos2d::Sprite& InSprite, const model::Color* co
 
 cocos2d::GLProgramState* SpriteLight::FindOrMake(cocos2d::Texture2D& InTexture, const int InBucket, const model::LitClass InClass, const model::Color* const InRecolor)
 {
-	const std::uint64_t Key = MakeKey(InTexture, InBucket, InClass, InRecolor);
+	const std::uint64_t Key{ MakeKey(InTexture, InBucket, InClass, InRecolor) };
 	if (FLitState* const Found = States.Find(Key); Found && Found->Texture == &InTexture)
 	{
 		return Found->State;
@@ -401,28 +401,28 @@ cocos2d::GLProgramState* SpriteLight::FindOrMake(cocos2d::Texture2D& InTexture, 
 
 void SpriteLight::SetUniforms(const FLitState& InLit) const
 {
-	const model::DepthLookSettings& Settings = GameContext::Get<DepthLook>().GetSettings();
-	const model::SceneLight& Light = Settings.GetLight();
-	const model::Vec2f Direction = Light.GetTextureDirection(static_cast<float>(InLit.Bucket) * FullTurnDeg / DirectionBuckets);
-	const float StepU = Light.GetRimPx() / static_cast<float>(InLit.Texture->getPixelsWide());
-	const float StepV = Light.GetRimPx() / static_cast<float>(InLit.Texture->getPixelsHigh());
+	const model::DepthLookSettings& Settings{ GameContext::Get<DepthLook>().GetSettings() };
+	const model::SceneLight& Light{ Settings.GetLight() };
+	const model::Vec2f Direction{ Light.GetTextureDirection(static_cast<float>(InLit.Bucket) * FullTurnDeg / DirectionBuckets) };
+	const float StepU{ Light.GetRimPx() / static_cast<float>(InLit.Texture->getPixelsWide()) };
+	const float StepV{ Light.GetRimPx() / static_cast<float>(InLit.Texture->getPixelsHigh()) };
 	InLit.State->setUniformVec2("u_lightStep", cocos2d::Vec2(Direction.X * StepU, Direction.Y * StepV));
 	InLit.State->setUniformVec3("u_ambient", ToVec3(Settings.GetWorldGrade()));
-	const model::LightFeatures Features = Settings.GetFeatures(InLit.Class);
-	const cocos2d::Vec3 Highlight = ToVec3(Light.GetHighlight());
+	const model::LightFeatures Features{ Settings.GetFeatures(InLit.Class) };
+	const cocos2d::Vec3 Highlight{ ToVec3(Light.GetHighlight()) };
 	InLit.State->setUniformVec4("u_highlight", cocos2d::Vec4(Highlight.x, Highlight.y, Highlight.z, Features.Highlight(Light.GetHighlightStrength())));
 	InLit.State->setUniformVec2("u_edge", cocos2d::Vec2(Features.DarkEdge(Light.GetEdgeDark()), Features.Bump(Light.GetBumpStrength())));
 	InLit.State->setUniformFloat("u_flashOn", Features.bFlashes ? 1.0f : 0.0f);
 	InLit.State->setUniformVec4("u_recolor", InLit.Recolor);
-	const float Elevation = Light.GetElevationDeg() * DegToRad;
+	const float Elevation{ Light.GetElevationDeg() * DegToRad };
 	InLit.State->setUniformVec3("u_light", cocos2d::Vec3(Direction.X * std::cos(Elevation), Direction.Y * std::cos(Elevation), std::sin(Elevation)));
-	const bool bUseNormals = InLit.NormalTexture && (Features.bNormalMap || (InLit.Class == model::LitClass::Floor && Features.bBump && Features.bTileNormals));
+	const bool bUseNormals{ InLit.NormalTexture && (Features.bNormalMap || (InLit.Class == model::LitClass::Floor && Features.bBump && Features.bTileNormals)) };
 	InLit.State->setUniformVec3("u_normalMode", cocos2d::Vec3(InLit.Class == model::LitClass::Floor ? 1.0f : 0.0f, 0.0f, bUseNormals ? 1.0f : 0.0f));
 }
 
 void SpriteLight::RefreshIfChanged()
 {
-	const std::uint32_t Revision = GameContext::Get<DepthLook>().GetRevision();
+	const std::uint32_t Revision{ GameContext::Get<DepthLook>().GetRevision() };
 	if (Revision == SeenRevision)
 	{
 		return;
@@ -455,7 +455,7 @@ void SpriteLight::UpdateFlashes()
 			FlashPoints[static_cast<size_t>(Index)] = cocos2d::Vec4::ZERO;
 			continue;
 		}
-		const model::PointLights::FLight& Current = Flashes.Get(Index);
+		const model::PointLights::FLight& Current{ Flashes.Get(Index) };
 		FlashPoints[static_cast<size_t>(Index)] = cocos2d::Vec4(Current.Position.X, Current.Position.Y, Current.RadiusPx, Flashes.GetStrength(Index));
 		FlashColors[static_cast<size_t>(Index)] = ToVec3(Current.Def.Tint);
 	}

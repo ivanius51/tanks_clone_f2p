@@ -29,7 +29,7 @@ void DropRoller::Load(const IConfigNode& InNode)
 		const IConfigNode* const Entries = Item.FindChild("entries");
 		for (std::size_t EntryIndex = 0; Entries && EntryIndex < Entries->GetItemCount(); ++EntryIndex)
 		{
-			const IConfigNode& EntryNode = *Entries->GetItem(EntryIndex);
+			const IConfigNode& EntryNode{ *Entries->GetItem(EntryIndex) };
 			DropEntry Entry;
 			Entry.Weight = EntryNode.GetValueOr("weight", Entry.Weight);
 			if (EntryNode.TryRead("pickup", Entry.Pickup) && Entry.Weight > 0)
@@ -82,7 +82,7 @@ float DropRoller::GetCurrentChance(const std::string& InTableId, const float InC
 		return 0.0f;
 	}
 	auto* const Found = Misses.Find(InTableId);
-	const int MissCount = Found ? *Found : 0;
+	const int MissCount{ Found ? *Found : 0 };
 	return std::clamp((Table->Chance + Table->PityStep * MissCount) * InChanceScale, 0.0f, 1.0f);
 }
 

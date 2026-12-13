@@ -133,7 +133,7 @@ void AddWeaponHeadlessTests(TestSuite& InSuite)
 	InSuite.Add("Weapons: the player switches between the cannon and the machine gun", [](TestContext& InContext)
 		{
 		HeadlessWorld World;
-						Vehicle* CurrentTank = World.CreateTank(InContext, HeadlessWorld::PlayerTankPath());
+						Vehicle* CurrentTank{ World.CreateTank(InContext, HeadlessWorld::PlayerTankPath()) };
 						if (!CurrentTank)
 						{
 							return;
@@ -148,14 +148,14 @@ void AddWeaponHeadlessTests(TestSuite& InSuite)
 	InSuite.Add("Weapons: the machine gun fires without shells, weaker and faster", [](TestContext& InContext)
 		{
 		HeadlessWorld World;
-						Vehicle* CurrentTank = World.CreateTank(InContext, HeadlessWorld::PlayerTankPath());
+						Vehicle* CurrentTank{ World.CreateTank(InContext, HeadlessWorld::PlayerTankPath()) };
 						if (!CurrentTank)
 						{
 							return;
 						}
 						CurrentTank->SetAmmo(0);
 						InContext.Expect(!CurrentTank->CanFireActiveWeapon() && !CurrentTank->Shoot(), "the cannon is empty");
-						const float CannonReload = CurrentTank->GetStats().Get(StatType::ReloadTime);
+						const float CannonReload{ CurrentTank->GetStats().Get(StatType::ReloadTime) };
 
 						CurrentTank->SwitchWeapon();
 						InContext.Expect(CurrentTank->CanFireActiveWeapon(), "the machine gun needs no shells");
@@ -173,7 +173,7 @@ void AddWeaponHeadlessTests(TestSuite& InSuite)
 	InSuite.Add("Weapons: an enemy without a weapons list has one cannon", [](TestContext& InContext)
 		{
 		HeadlessWorld World;
-						Vehicle* CurrentTank = World.CreateTank(InContext, "configs/objects/movables/tanks/enemies/Basic.json");
+						Vehicle* CurrentTank{ World.CreateTank(InContext, "configs/objects/movables/tanks/enemies/Basic.json") };
 						if (CurrentTank)
 						{
 							InContext.ExpectEqual(CurrentTank->GetWeaponCount(), size_t(1), "one weapon");

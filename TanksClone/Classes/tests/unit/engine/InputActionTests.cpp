@@ -180,8 +180,8 @@ void AddInputActionTests(TestSuite& InSuite)
 
 	InSuite.Add("Input: Enter, keypad Enter and Space confirm in menus (shipped config)", [](TestContext& InContext)
 		{
-						const auto Root = JsonConfigNode::Parse(cocos2d::FileUtils::getInstance()->getStringFromFile("configs/input/input.json"), "input.json");
-						const model::InputBindings Bindings = model::InputBindings::FromConfig(*Root, false);
+						const auto Root{ JsonConfigNode::Parse(cocos2d::FileUtils::getInstance()->getStringFromFile("configs/input/input.json"), "input.json") };
+						const model::InputBindings Bindings{ model::InputBindings::FromConfig(*Root, false) };
 						model::InputContextStack Stack(Bindings, InputContext::Menu);
 						TArray<model::InputEvent> Events;
 						Stack.SetSink([&Events](const model::InputEvent& InEvent) { Events.PushBack(InEvent); });
@@ -201,12 +201,12 @@ void AddInputActionTests(TestSuite& InSuite)
 
 	InSuite.Add("Input: a release lost during a fade does not swallow the next press", [](TestContext& InContext)
 		{
-						const auto Root = JsonConfigNode::Parse(cocos2d::FileUtils::getInstance()->getStringFromFile("configs/input/input.json"), "input.json");
-						const model::InputBindings Bindings = model::InputBindings::FromConfig(*Root, false);
+						const auto Root{ JsonConfigNode::Parse(cocos2d::FileUtils::getInstance()->getStringFromFile("configs/input/input.json"), "input.json") };
+						const model::InputBindings Bindings{ model::InputBindings::FromConfig(*Root, false) };
 						model::InputContextStack Stack(Bindings, InputContext::Menu);
-						int Confirms = 0;
+						int Confirms{ 0 };
 						Stack.SetSink([&Confirms](const model::InputEvent& InEvent) { Confirms += InEvent.Action == InputAction::UiConfirm && InEvent.bPressed ? 1 : 0; });
-						const model::InputButton Enter = KeyButton(model::Key::Enter);
+						const model::InputButton Enter{ KeyButton(model::Key::Enter) };
 						Stack.OnButton(Enter, true);
 						Stack.ReleaseAll();
 						Stack.OnButton(Enter, true);
@@ -218,11 +218,11 @@ void AddInputActionTests(TestSuite& InSuite)
 
 	InSuite.Add("Input: contexts are removed by id in any order; key names round-trip", [](TestContext& InContext)
 		{
-						const auto Root = JsonConfigNode::Parse(TestInputConfig, "test");
-						const model::InputBindings Bindings = model::InputBindings::FromConfig(*Root, false);
+						const auto Root{ JsonConfigNode::Parse(TestInputConfig, "test") };
+						const model::InputBindings Bindings{ model::InputBindings::FromConfig(*Root, false) };
 						model::InputContextStack Stack(Bindings, InputContext::Menu);
-						const auto Game = Stack.Push(InputContext::Gameplay);
-						const auto Editor = Stack.Push(InputContext::Editor);
+						const auto Game{ Stack.Push(InputContext::Gameplay) };
+						const auto Editor{ Stack.Push(InputContext::Editor) };
 						Stack.Remove(Game);
 						InContext.Expect(Stack.GetActive() == InputContext::Editor, "the scene that left first does not pop the newer one");
 						Stack.Remove(Editor);

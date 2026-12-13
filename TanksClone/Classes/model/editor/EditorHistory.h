@@ -36,6 +36,6 @@ public:
 
 private:
 	TArray<TUniquePtr<EditorCommand>> Commands;
-	std::size_t Cursor = 0;
+	std::size_t Cursor{ 0 };
 };
 } // namespace game::model

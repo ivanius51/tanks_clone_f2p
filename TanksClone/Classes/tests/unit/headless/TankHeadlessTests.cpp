@@ -155,7 +155,7 @@ void AddTankHeadlessTests(TestSuite& InSuite)
 						InContext.ExpectNear(Roller.GetCurrentChance("t"), 0.0f, 0.001f, "starts at the base chance");
 						InContext.Expect(!Roller.Roll("t", Rng).has_value(), "0% never drops");
 						InContext.ExpectNear(Roller.GetCurrentChance("t"), 0.25f, 0.001f, "one miss: +25%");
-						int Rolls = 1;
+						int Rolls{ 1 };
 						while (!Roller.Roll("t", Rng).has_value() && Rolls < 10)
 						{
 							++Rolls;
@@ -170,11 +170,11 @@ void AddTankHeadlessTests(TestSuite& InSuite)
 						model::DropRoller Roller;
 						Roller.SetTables({ { "t", 1.0f, 0.0f,{ { "common", 3 },{ "rare", 1 } } } });
 						model::Random Rng(12345);
-						int Rare = 0;
+						int Rare{ 0 };
 						TArray<std::string> First;
 						for (int Index = 0; Index < 4000; ++Index)
 						{
-							const std::string Pickup = Roller.Roll("t", Rng).value_or("");
+							const std::string Pickup{ Roller.Roll("t", Rng).value_or("") };
 							Rare += Pickup == "rare" ? 1 : 0;
 							if (Index < 20)
 							{
@@ -183,7 +183,7 @@ void AddTankHeadlessTests(TestSuite& InSuite)
 						}
 						InContext.Expect(Rare > 850 && Rare < 1150, "about a quarter are rare: " + std::to_string(Rare));
 						model::Random Again(12345);
-						bool bSame = true;
+						bool bSame{ true };
 						for (const std::string& Pickup : First)
 						{
 							bSame = bSame && Roller.Roll("t", Again).value_or("") == Pickup;
@@ -192,14 +192,14 @@ void AddTankHeadlessTests(TestSuite& InSuite)
 
 	InSuite.Add("Drops: tables and entries load from config", [](TestContext& InContext)
 		{
-						const auto Root = JsonConfigNode::Parse(R"({ "tables": [ { "id": "t", "chance": 0.5, "pity_step": 0.1, "entries": [ { "pickup": "p", "weight": 2 }, { "weight": 1 } ] } ] })", "test");
+						const auto Root{ JsonConfigNode::Parse(R"({ "tables": [ { "id": "t", "chance": 0.5, "pity_step": 0.1, "entries": [ { "pickup": "p", "weight": 2 }, { "weight": 1 } ] } ] })", "test") };
 						model::DropRoller Roller;
 						Roller.Load(*Root);
 						InContext.ExpectNear(Roller.GetCurrentChance("t"), 0.5f, 0.001f, "the chance");
 						model::Random Rng(1);
 						for (int Index = 0; Index < 5; ++Index)
 						{
-							const auto Pickup = Roller.Roll("t", Rng);
+							const auto Pickup{ Roller.Roll("t", Rng) };
 							InContext.Expect(!Pickup || *Pickup == "p", "an entry without a pickup is skipped");
 						} });
 
@@ -222,7 +222,7 @@ void AddTankHeadlessTests(TestSuite& InSuite)
 		{
 						PlayerProfile Profile;
 						Profile.Difficulty = "nightmare";
-						const auto Root = JsonConfigNode::Parse(ProfileSerializer::ToJson(Profile), "test");
+						const auto Root{ JsonConfigNode::Parse(ProfileSerializer::ToJson(Profile), "test") };
 						InContext.Expect(ProfileSerializer::FromJson(*Root).Difficulty == "nightmare", "nightmare is kept"); });
 
 	InSuite.Add("Death penalty: each death shrinks the start share down to the floor, repair cost grows", [](TestContext& InContext)
@@ -240,17 +240,17 @@ void AddTankHeadlessTests(TestSuite& InSuite)
 		{
 			FakeStorage Storage;
 			Storage.Files["profile.json"] = "{\"coins\": 42, \"sound\": false, \"upgrades\": {\"armor\": 2}, \"levels_completed\": 2, \"level_deaths\": {\"0\": 5, \"2\": 3}}";
-			const std::string Old = Storage.Files["profile.json"];
+			const std::string Old{ Storage.Files["profile.json"] };
 			ProfileManager Manager(&Storage);
 			Manager.Load();
-			const PlayerProfile& Owner = Manager.GetOwner();
+			const PlayerProfile& Owner{ Manager.GetOwner() };
 			InContext.Expect(Owner.Coins == 42 && Owner.LevelsCompleted == 2 && !Owner.Id.IsEmpty(), "the owner has the progress");
 			InContext.Expect(Owner.Upgrades.Find("armor") != nullptr && *Owner.Upgrades.Find("armor") == 2, "and the upgrades");
 			InContext.ExpectEqual(Owner.DamageSteps, 3, "the deaths of the next level become the damage");
 			InContext.Expect(!Manager.GetSettings().bSoundEnabled, "the settings moved");
 			InContext.Expect(Storage.Files["profile.json"] == Old, "the old file stays as a backup");
 
-			const FPersistentString Id = Owner.Id;
+			const FPersistentString Id{ Owner.Id };
 			Storage.Files["profile.json"] = "{\"coins\": 1}";
 			ProfileManager Again(&Storage);
 			Again.Load();
@@ -262,11 +262,11 @@ void AddTankHeadlessTests(TestSuite& InSuite)
 			FakeStorage Storage;
 			ProfileManager Manager(&Storage);
 			Manager.Load();
-			PlayerProfile& Guest = Manager.Create();
+			PlayerProfile& Guest{ Manager.Create() };
 			Guest.Upgrades["armor"] = 1;
 			Guest.DamageSteps = 2;
 			Guest.Links.PushBack({ EProfileProvider::Steam, "123" });
-			const FPersistentString Id = Guest.Id;
+			const FPersistentString Id{ Guest.Id };
 			InContext.Expect(Manager.AssignSeat(1, Id.View()), "the guest takes seat 1");
 			InContext.Expect(!Manager.AssignSeat(2, Id.View()), "one profile cannot sit twice");
 			InContext.Expect(!Manager.Find(""), "a free seat matches nobody");
@@ -289,7 +289,7 @@ void AddTankHeadlessTests(TestSuite& InSuite)
 
 	InSuite.Add("Profiles: a finished campaign keeps the damage of its last level, and a lost file does not bring old progress back", [](TestContext& InContext)
 		{
-			const int Count = LevelLoader::GetBuiltinCount();
+			const int Count{ LevelLoader::GetBuiltinCount() };
 			FakeStorage Storage;
 			Storage.Files["profile.json"] = "{\"coins\": 42, \"levels_completed\": " + std::to_string(Count) + ", \"level_deaths\": {\"" + std::to_string(Count - 1) + "\": 2}}";
 			ProfileManager Manager(&Storage);
@@ -306,10 +306,10 @@ void AddTankHeadlessTests(TestSuite& InSuite)
 			FakeStorage Storage;
 			ProfileManager Manager(&Storage);
 			Manager.Load();
-			const FPersistentString First = Manager.EnsureSeatProfile(1).Id;
+			const FPersistentString First{ Manager.EnsureSeatProfile(1).Id };
 			InContext.Expect(Manager.CycleSeatProfile(1).Id == First && Manager.GetProfileCount() == 2, "an unused guest is not multiplied");
 			Manager.Find(First.View())->DamageSteps = 1;
-			const FPersistentString Second = Manager.CycleSeatProfile(1).Id;
+			const FPersistentString Second{ Manager.CycleSeatProfile(1).Id };
 			InContext.Expect(Second != First && Manager.GetProfileCount() == 3, "a new one after a used one");
 			InContext.Expect(Manager.CycleSeatProfile(1).Id == First, "and round to the first again");
 			InContext.Expect(Manager.GetOwner().Id != Manager.GetForSeat(1).Id, "never the owner"); });
@@ -323,7 +323,7 @@ void AddTankHeadlessTests(TestSuite& InSuite)
 			{
 				Manager.RecordDeath(Manager.GetOwner().Id.View());
 			}
-			const int Floor = Manager.GetOwner().DamageSteps;
+			const int Floor{ Manager.GetOwner().DamageSteps };
 			InContext.Expect(Floor > 0 && Floor < 20, "steps stop at the floor");
 
 			Manager.BeginOverride("normal", {}, 0);
@@ -336,14 +336,14 @@ void AddTankHeadlessTests(TestSuite& InSuite)
 
 	InSuite.Add("Death penalty: the owner pays for a guest's repair", [](TestContext& InContext)
 		{
-			ProfileManager& Profiles = GameContext::Get<ProfileManager>();
+			ProfileManager& Profiles{ GameContext::Get<ProfileManager>() };
 			Profiles.BeginOverride("normal", {}, 0);
-			PlayerProfile& Guest = Profiles.Create();
+			PlayerProfile& Guest{ Profiles.Create() };
 			Guest.DamageSteps = 2;
-			const FPersistentString Id = Guest.Id;
+			const FPersistentString Id{ Guest.Id };
 			Profiles.GetOwner().Coins = 1000;
-			TankCondition Condition = TankCondition::ForProfile(Id.View());
-			const int Cost = Condition.GetRepairCost();
+			TankCondition Condition{ TankCondition::ForProfile(Id.View()) };
+			const int Cost{ Condition.GetRepairCost() };
 			InContext.Expect(Cost > 0 && Condition.Repair(), "the damaged guest is repaired");
 			InContext.ExpectEqual(Profiles.GetOwner().Coins, 1000 - Cost, "from the owner's wallet");
 			InContext.ExpectEqual(Profiles.Find(Id.View())->DamageSteps, 0, "no damage left");
@@ -352,12 +352,12 @@ void AddTankHeadlessTests(TestSuite& InSuite)
 
 	InSuite.Add("Upgrades: a guest's level goes to the guest, the owner pays", [](TestContext& InContext)
 		{
-			ProfileManager& Profiles = GameContext::Get<ProfileManager>();
-			UpgradeManager& Shop = GameContext::Get<UpgradeManager>();
+			ProfileManager& Profiles{ GameContext::Get<ProfileManager>() };
+			UpgradeManager& Shop{ GameContext::Get<UpgradeManager>() };
 			Profiles.BeginOverride("normal", {}, 0);
-			PlayerProfile& Guest = Profiles.Create();
+			PlayerProfile& Guest{ Profiles.Create() };
 			Profiles.GetOwner().Coins = 1000;
-			const UpgradeDef& First = Shop.GetUpgrades().Front();
+			const UpgradeDef& First{ Shop.GetUpgrades().Front() };
 			InContext.Expect(Shop.Buy(Guest, First.Id.View()), "bought for the guest");
 			InContext.ExpectEqual(Shop.GetLevel(Guest, First.Id.View()), 1, "the guest's level");
 			InContext.ExpectEqual(Shop.GetLevel(Profiles.GetOwner(), First.Id.View()), 0, "the owner's level");
@@ -371,27 +371,27 @@ void AddTankHeadlessTests(TestSuite& InSuite)
 						Book.SetAchievements({ { "first", "A_FIRST", "kills", 1 },{ "many", "A_MANY", "kills", 10 },{ "rich", "A_RICH", "coins", 100 } });
 						TMap<FPersistentString, int> Counters{ { "kills", 3 } };
 						TSet<FPersistentString> Unlocked;
-						const TArray<std::string> Reached = Book.FindReached(Counters, Unlocked);
+						const TArray<std::string> Reached{ Book.FindReached(Counters, Unlocked) };
 						InContext.ExpectEqual(static_cast<int>(Reached.Size()), 1, "only the first is reached");
 						InContext.Expect(!Reached.IsEmpty() && Reached[0] == "first", "it is the first-kill one");
 						Unlocked.Insert("first");
 						Counters["kills"] = 10;
 						Counters["coins"] = 99;
-						const TArray<std::string> Next = Book.FindReached(Counters, Unlocked);
+						const TArray<std::string> Next{ Book.FindReached(Counters, Unlocked) };
 						InContext.Expect(Next.Size() == 1 && Next[0] == "many", "an unlocked one is not reported again, 99 coins are not enough"); });
 
 	InSuite.Add("Achievements: a hidden upgrade shows and sells only after its achievement", [](TestContext& InContext)
 		{
-						auto& CurrentProfile = GameContext::Get<ProfileManager>().GetOwner();
-						const PlayerProfile Saved = CurrentProfile;
-						UpgradeManager& Shop = GameContext::Get<UpgradeManager>();
+						auto& CurrentProfile{ GameContext::Get<ProfileManager>().GetOwner() };
+						const PlayerProfile Saved{ CurrentProfile };
+						UpgradeManager& Shop{ GameContext::Get<UpgradeManager>() };
 						CurrentProfile.Coins = 10000;
 						CurrentProfile.Upgrades["ammo_capacity"] = 1;
 						CurrentProfile.Achievements.Clear();
 						CurrentProfile.Counters.Clear();
 						InContext.Expect(Shop.IsHidden("ammo_belt"), "hidden before the achievement");
 						InContext.Expect(!Shop.CanBuy(CurrentProfile, "ammo_belt"), "and cannot be bought");
-						const TArray<std::string> Reached = GameContext::Get<AchievementManager>().AddToCounter(counters::Kills, 50);
+						const TArray<std::string> Reached{ GameContext::Get<AchievementManager>().AddToCounter(counters::Kills, 50) };
 						InContext.Expect(std::find(Reached.begin(), Reached.end(), "veteran") != Reached.end(), "50 kills make a veteran");
 						InContext.Expect(!Shop.IsHidden("ammo_belt"), "shown after it");
 						InContext.Expect(Shop.CanBuy(CurrentProfile, "ammo_belt"), "and can be bought");
@@ -402,9 +402,9 @@ void AddTankHeadlessTests(TestSuite& InSuite)
 						PlayerProfile Profile;
 						Profile.Counters["kills"] = 7;
 						Profile.Achievements.Insert("first_blood");
-						const std::string Json = ProfileSerializer::ToJson(Profile);
-						const auto Root = JsonConfigNode::Parse(Json, "test");
-						const PlayerProfile Loaded = ProfileSerializer::FromJson(*Root);
+						const std::string Json{ ProfileSerializer::ToJson(Profile) };
+						const auto Root{ JsonConfigNode::Parse(Json, "test") };
+						const PlayerProfile Loaded{ ProfileSerializer::FromJson(*Root) };
 						InContext.ExpectEqual(Loaded.Counters.Find("kills") != nullptr ? *Loaded.Counters.Find("kills") : 0, 7, "the kill counter");
 						InContext.Expect(Loaded.Achievements.Contains("first_blood"), "the achievement"); });
 }

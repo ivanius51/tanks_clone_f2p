@@ -160,11 +160,11 @@ void PauseMenu::ShowPauseMenu(const std::string& InFocusId)
 					Context.SetAutoAi(!Context.IsAutoAi());
 					ShowPauseMenu(); });
 			// Debug game speed: each press goes 1x, 2x, 4x, 0.5x and back; the engine's time scale carries it (the pause itself stops the director).
-			const float Speed = cocos2d::Director::getInstance()->getScheduler()->getTimeScale();
+			const float Speed{ cocos2d::Director::getInstance()->getScheduler()->getTimeScale() };
 			Extra.EmplaceBack("Speed: " + std::to_string(static_cast<int>(Speed * 10.0f + 0.5f) / 10) + (static_cast<int>(Speed * 10.0f + 0.5f) % 10 ? ".5" : "") + "x", []()
 				{
 					cocos2d::Scheduler* const Scheduler = cocos2d::Director::getInstance()->getScheduler();
-					const float Current = Scheduler->getTimeScale();
+					const float Current{ Scheduler->getTimeScale() };
 					Scheduler->setTimeScale(Current < 0.9f ? 1.0f : (Current < 1.9f ? 2.0f : (Current < 3.9f ? 4.0f : 0.5f))); });
 		}
 	}
@@ -178,13 +178,13 @@ void PauseMenu::ShowPauseMenu(const std::string& InFocusId)
 	}
 	Bindings.Slots["extra_pause"] = Extra;
 	// The co-op button (docs/UX_COOP_JOIN.md): adds player 2, waits for their device, or removes them. Its text follows the state.
-	InputManager& Input = GameContext::Get<InputManager>();
-	const StringsManager& Strings = GameContext::Get<StringsManager>();
-	const bool bHasSecond = Input.IsSlotTaken(1);
+	InputManager& Input{ GameContext::Get<InputManager>() };
+	const StringsManager& Strings{ GameContext::Get<StringsManager>() };
+	const bool bHasSecond{ Input.IsSlotTaken(1) };
 	TArray<std::pair<std::string, TFunction<void(), UiCallbackInlineSize>>> Coop;
 	Coop.EmplaceBack(Strings.GetString(bHasSecond ? "COOP_REMOVE" : (Input.IsJoining() ? "COOP_LISTENING" : "COOP_ADD")), [this, bHasSecond]()
 		{
-			InputManager& Manager = GameContext::Get<InputManager>();
+			InputManager& Manager{ GameContext::Get<InputManager>() };
 			if (bHasSecond)
 			{
 				// Freeing the slot tells the slot handler, which draws the menu again.

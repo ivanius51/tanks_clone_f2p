@@ -43,8 +43,8 @@ void LevelSimulation::Start(StartInfo InInfo)
 			{ Info.ShowBanner(GameContext::Get<StringsManager>().GetString(InText)); });
 		Script->SetCounterSource([this](const std::string& InName)
 			{
-					const model::GameSession& Session = *Info.Session;
-					const TMap<FPersistentString, int> Counters = { { "kills", Session.Kills }, { "defeated", Session.Defeated }, { "pickups", Session.DropsPicked }, { "wave", Session.WaveNumber } };
+					const model::GameSession& Session{ *Info.Session };
+					const TMap<FPersistentString, int> Counters{ { "kills", Session.Kills }, { "defeated", Session.Defeated }, { "pickups", Session.DropsPicked }, { "wave", Session.WaveNumber } };
 					auto* const Found = Counters.Find(InName);
 					return Found ? *Found : 0; });
 		Script->SetInputLockHandler([](const bool bInLocked)
@@ -74,7 +74,7 @@ void LevelSimulation::ApplyLoadout(Vehicle& InTank, const model::SeatLoadout& In
 	GameContext::Get<UpgradeManager>().ApplyTo(InTank, InLoadout.Upgrades);
 	if (InLoadout.DamageSteps > 0)
 	{
-		const model::DeathPenalty Penalty = TankCondition::LoadPenalty();
+		const model::DeathPenalty Penalty{ TankCondition::LoadPenalty() };
 		BuffDef Damage;
 		Damage.Id = FPersistentString{ "damage_penalty" };
 		Damage.Duration = -1.0f;
@@ -97,8 +97,8 @@ Vehicle* LevelSimulation::SpawnPlayer(const ports::FViewLayer InWorld, const mod
 {
 	model::JsonValue::Object Overrides;
 	Overrides.InsertOrAssign("position", model::JsonValue(InPosition));
-	const std::string_view Path = GameContext::Get<ResourceManager>().ResolvePath(ids::configs::PlayerTank, model::ResourceKind::Config).View();
-	auto NewPlayer = GameContext::Get<ObjectsFactory>().CreateFromConfig<Vehicle>(Path, InWorld, Overrides);
+	const std::string_view Path{ GameContext::Get<ResourceManager>().ResolvePath(ids::configs::PlayerTank, model::ResourceKind::Config).View() };
+	auto NewPlayer{ GameContext::Get<ObjectsFactory>().CreateFromConfig<Vehicle>(Path, InWorld, Overrides) };
 	if (!NewPlayer)
 	{
 		model::Log::Error("LevelSimulation: could not create the player tank");
@@ -113,8 +113,8 @@ Vehicle* LevelSimulation::SpawnAlly(const ports::FViewLayer InWorld, const model
 {
 	model::JsonValue::Object Overrides;
 	Overrides.InsertOrAssign("position", model::JsonValue(InPosition));
-	const std::string_view Path = GameContext::Get<ResourceManager>().ResolvePath(ids::configs::AllyTank, model::ResourceKind::Config).View();
-	auto NewAlly = GameContext::Get<ObjectsFactory>().CreateFromConfig<Vehicle>(Path, InWorld, Overrides);
+	const std::string_view Path{ GameContext::Get<ResourceManager>().ResolvePath(ids::configs::AllyTank, model::ResourceKind::Config).View() };
+	auto NewAlly{ GameContext::Get<ObjectsFactory>().CreateFromConfig<Vehicle>(Path, InWorld, Overrides) };
 	if (!NewAlly)
 	{
 		model::Log::Error("LevelSimulation: could not create the ally tank");
@@ -141,7 +141,7 @@ void LevelSimulation::UpdateObjects(const float InDelta)
 
 bool LevelSimulation::FindSpotBesidePlayer(model::Vec2f& OutPoint) const
 {
-	const Vehicle* Player = Info.GetPlayer ? Info.GetPlayer() : nullptr;
+	const Vehicle* Player{ Info.GetPlayer ? Info.GetPlayer() : nullptr };
 	// With the main player down, a newcomer or an ally comes in beside a human who still plays.
 	for (std::size_t Slot = 1; !Player && Slot < model::MaxPlayerSlots; ++Slot)
 	{
@@ -157,7 +157,7 @@ bool LevelSimulation::FindSpotBesidePlayer(model::Vec2f& OutPoint) const
 	}
 	for (const model::Vec2f Step : { model::Vec2f(1.0f, 0.0f), model::Vec2f(-1.0f, 0.0f), model::Vec2f(0.0f, 1.0f), model::Vec2f(0.0f, -1.0f), model::Vec2f(1.0f, 1.0f), model::Vec2f(-1.0f, 1.0f), model::Vec2f(1.0f, -1.0f), model::Vec2f(-1.0f, -1.0f) })
 	{
-		const model::Vec2f Point = Player->GetPosition() + Step * TileSize;
+		const model::Vec2f Point{ Player->GetPosition() + Step * TileSize };
 		if (Info.Playfield.Contains(Point) && EnemySpawner::IsPointFree(Point))
 		{
 			OutPoint = Point;
@@ -169,7 +169,7 @@ bool LevelSimulation::FindSpotBesidePlayer(model::Vec2f& OutPoint) const
 
 void LevelSimulation::UpdateAllyCalls()
 {
-	const int Calls = GameContext::Get<model::GameEvents>().GetCount("ally.called");
+	const int Calls{ GameContext::Get<model::GameEvents>().GetCount("ally.called") };
 	if (Calls <= AllyCallsSeen)
 	{
 		return;
@@ -223,15 +223,15 @@ void LevelSimulation::ControlSlot(const std::size_t InSlot, const model::EComman
 
 void LevelSimulation::UpdateSlotTanks()
 {
-	InputManager& Input = GameContext::Get<InputManager>();
+	InputManager& Input{ GameContext::Get<InputManager>() };
 	for (std::size_t Slot = 1; Slot < model::MaxPlayerSlots; ++Slot)
 	{
 		Vehicle* const Tank = GameContext::GetPlayer(Slot);
-		const bool bLive = Tank && !Tank->IsDestroying();
+		const bool bLive{ Tank && !Tank->IsDestroying() };
 		if (!bRecordedSlots)
 		{
 			// A pad lost before the level started gets no tank until it is back.
-			const bool bTaken = Input.IsSlotTaken(Slot) && (bSlotSpawned[Slot] || !Input.IsSlotSuspended(Slot));
+			const bool bTaken{ Input.IsSlotTaken(Slot) && (bSlotSpawned[Slot] || !Input.IsSlotSuspended(Slot)) };
 			if (bTaken != bSlotPresent[Slot] && Info.RecordSlot)
 			{
 				Info.RecordSlot(Slot, bTaken);
@@ -264,7 +264,7 @@ void LevelSimulation::UpdateSlotTanks()
 					model::JsonValue::Object Overrides;
 					Overrides.InsertOrAssign("position", model::JsonValue(Point));
 					Overrides.InsertOrAssign("name", model::JsonValue(std::string(model::PlayerNameFor(Slot))));
-					const std::string_view Path = GameContext::Get<ResourceManager>().ResolvePath(ids::configs::PlayerTank, model::ResourceKind::Config).View();
+					const std::string_view Path{ GameContext::Get<ResourceManager>().ResolvePath(ids::configs::PlayerTank, model::ResourceKind::Config).View() };
 					if (auto Created = GameContext::Get<ObjectsFactory>().CreateFromConfig<Vehicle>(Path, Info.World, Overrides))
 					{
 						Created->SetBounds(Info.Playfield);
@@ -327,7 +327,7 @@ bool LevelSimulation::UpdateRules(const float InWorldDelta)
 		Info.EndLevel(false);
 	}
 	UpdateAllyCalls();
-	bool bWon = false;
+	bool bWon{ false };
 	if (Spawner)
 	{
 		Spawner->Update(InWorldDelta);

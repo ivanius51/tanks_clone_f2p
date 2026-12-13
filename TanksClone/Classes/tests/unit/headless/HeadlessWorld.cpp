@@ -26,7 +26,7 @@ namespace game::tests
 HeadlessWorld::HeadlessWorld()
 	: Views(TileSize)
 {
-	ObjectsFactory& Factory = GameContext::Get<ObjectsFactory>();
+	ObjectsFactory& Factory{ GameContext::Get<ObjectsFactory>() };
 	Previous = Factory.GetViewFactory();
 	Factory.SetViewFactory(Views);
 }
@@ -34,7 +34,7 @@ HeadlessWorld::HeadlessWorld()
 HeadlessWorld::~HeadlessWorld()
 {
 	DestroyAll();
-	ObjectsFactory& Factory = GameContext::Get<ObjectsFactory>();
+	ObjectsFactory& Factory{ GameContext::Get<ObjectsFactory>() };
 	Factory.ClearPool();
 	if (Previous)
 	{
@@ -71,14 +71,14 @@ std::string HeadlessWorld::PlayerTankPath()
 
 Vehicle* HeadlessWorld::CreateTank(TestContext& InContext, const std::string& InConfig)
 {
-	auto CurrentTank = GameContext::Get<ObjectsFactory>().CreateFromConfig<Vehicle>(InConfig, GetLayer());
+	auto CurrentTank{ GameContext::Get<ObjectsFactory>().CreateFromConfig<Vehicle>(InConfig, GetLayer()) };
 	InContext.Expect(CurrentTank != nullptr, "tank " + InConfig + " is created");
 	return CurrentTank.Get();
 }
 
 Vehicle* HeadlessWorld::CreateTankAt(TestContext& InContext, const std::string& InConfig, const model::Vec2f& InPosition)
 {
-	Vehicle* CurrentTank = CreateTank(InContext, InConfig);
+	Vehicle* CurrentTank{ CreateTank(InContext, InConfig) };
 	if (CurrentTank)
 	{
 		CurrentTank->SetPosition(InPosition);
@@ -89,7 +89,7 @@ Vehicle* HeadlessWorld::CreateTankAt(TestContext& InContext, const std::string& 
 
 Vehicle* HeadlessWorld::CreateArmedPlayer(TestContext& InContext, const std::string_view InWeaponId)
 {
-	Vehicle* CurrentTank = CreateTankAt(InContext, PlayerTankPath(), model::Vec2f(TileSize * 4.5f, TileSize * 4.5f));
+	Vehicle* CurrentTank{ CreateTankAt(InContext, PlayerTankPath(), model::Vec2f(TileSize * 4.5f, TileSize * 4.5f)) };
 	if (!CurrentTank)
 	{
 		return nullptr;
@@ -102,11 +102,11 @@ Vehicle* HeadlessWorld::CreateArmedPlayer(TestContext& InContext, const std::str
 
 Wall* HeadlessWorld::CreateWall(TestContext& InContext, const std::string& InConfig, const model::Vec2f& InPosition)
 {
-	const model::IConfigNode& ConfigData = GameContext::Get<ConfigReader>().GetConfig(InConfig);
+	const model::IConfigNode& ConfigData{ GameContext::Get<ConfigReader>().GetConfig(InConfig) };
 	model::JsonValue::Object Overrides;
 	Overrides.InsertOrAssign("position", model::JsonValue(InPosition));
 	Overrides.InsertOrAssign("texture_path", model::JsonValue(ResourceManifest::GetTilesetFrame("field", ConfigData.GetValueOr("texture_path", ""))));
-	auto CurrentWall = GameContext::Get<ObjectsFactory>().CreateFromConfig<Wall>(InConfig, GetLayer(), Overrides);
+	auto CurrentWall{ GameContext::Get<ObjectsFactory>().CreateFromConfig<Wall>(InConfig, GetLayer(), Overrides) };
 	InContext.Expect(CurrentWall != nullptr, "wall " + InConfig + " is created");
 	return CurrentWall.Get();
 }
@@ -125,23 +125,23 @@ void HeadlessWorld::Advance(const float InSeconds)
 // Rect of a box in a wall's cells: column/row 0 is the wall's bottom-left cell.
 model::RectF CellsRect(const Wall& InWall, const float InLeft, const float InBottom, const float InRight, const float InTop)
 {
-	const model::RectF Box = InWall.GetCollisionRect();
-	const float Cell = Box.Size.X / InWall.GetMask().GetCellsPerSide();
+	const model::RectF Box{ InWall.GetCollisionRect() };
+	const float Cell{ Box.Size.X / InWall.GetMask().GetCellsPerSide() };
 	return model::RectF(Box.GetMinX() + InLeft * Cell, Box.GetMinY() + InBottom * Cell, (InRight - InLeft) * Cell, (InTop - InBottom) * Cell);
 }
 
 float OverlapArea(const Vehicle& InFirst, const Vehicle& InSecond)
 {
-	const model::RectF A = InFirst.GetCollisionRect();
-	const model::RectF B = InSecond.GetCollisionRect();
-	const float CurrentWidth = std::min(A.GetMaxX(), B.GetMaxX()) - std::max(A.GetMinX(), B.GetMinX());
-	const float CurrentHeight = std::min(A.GetMaxY(), B.GetMaxY()) - std::max(A.GetMinY(), B.GetMinY());
+	const model::RectF A{ InFirst.GetCollisionRect() };
+	const model::RectF B{ InSecond.GetCollisionRect() };
+	const float CurrentWidth{ std::min(A.GetMaxX(), B.GetMaxX()) - std::max(A.GetMinX(), B.GetMinX()) };
+	const float CurrentHeight{ std::min(A.GetMaxY(), B.GetMaxY()) - std::max(A.GetMinY(), B.GetMinY()) };
 	return CurrentWidth > 0.0f && CurrentHeight > 0.0f ? CurrentWidth * CurrentHeight : 0.0f;
 }
 
 int CountBullets()
 {
-	int Count = 0;
+	int Count{ 0 };
 	GameContext::Get<ObjectsFactory>().ForEachObject<Bullet>([&Count](Bullet&)
 		{ ++Count; });
 	return Count;

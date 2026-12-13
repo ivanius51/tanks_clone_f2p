@@ -13,7 +13,7 @@ namespace game
 {
 namespace
 {
-	constexpr unsigned DecorSeedShift = 307;
+	constexpr unsigned DecorSeedShift{ 307 };
 
 	std::size_t CellIndex(const int InColumn, const int InRow, const int InColumns)
 	{
@@ -22,9 +22,9 @@ namespace
 
 	TArray<std::uint8_t> BuildGroundMask(const LevelData& InLevel, const model::EMergeMaterial InMaterial)
 	{
-		const int Columns = InLevel.GetColumnCount();
-		const int Rows = InLevel.GetRowCount();
-		const model::LevelLegend& Legend = GameContext::Get<LevelLegendManager>().Get();
+		const int Columns{ InLevel.GetColumnCount() };
+		const int Rows{ InLevel.GetRowCount() };
+		const model::LevelLegend& Legend{ GameContext::Get<LevelLegendManager>().Get() };
 		TArray<std::uint8_t> Mask;
 		Mask.Resize(static_cast<std::size_t>(Columns) * static_cast<std::size_t>(Rows), 0);
 		for (int Row = 0; Row < Rows && Row < static_cast<int>(InLevel.Ground.Size()); ++Row)
@@ -32,7 +32,7 @@ namespace
 			for (int Column = 0; Column < Columns && Column < static_cast<int>(InLevel.Ground[Row].size()); ++Column)
 			{
 				const model::GroundEntry* const Entry = Legend.FindGround(InLevel.Ground[Row][Column]);
-				model::EMergeMaterial Material = model::EMergeMaterial::Water;
+				model::EMergeMaterial Material{ model::EMergeMaterial::Water };
 				if (Entry && model::TileMergeSettings::FindMaterial(Entry->Merge, Material) && Material == InMaterial)
 				{
 					Mask[CellIndex(Column, Row, Columns)] = 1;
@@ -50,7 +50,7 @@ unsigned LevelDecor::GetSeed(const LevelData& InLevel)
 		return *InLevel.Seed + DecorSeedShift;
 	}
 	// FNV-1a over the layout: the same level always gets the same decor, headless or not.
-	unsigned Hash = 2166136261u;
+	unsigned Hash{ 2166136261u };
 	for (const std::string& Row : InLevel.Rows)
 	{
 		for (const char Tile : Row)
@@ -68,10 +68,10 @@ bool LevelDecor::Place(const LevelData& InLevel, const std::string& InTileset, m
 	{
 		return false;
 	}
-	const int Columns = InLevel.GetColumnCount();
-	const int Rows = InLevel.GetRowCount();
-	const model::LevelLegend& Legend = GameContext::Get<LevelLegendManager>().Get();
-	const std::size_t Cells = static_cast<std::size_t>(Columns) * static_cast<std::size_t>(Rows);
+	const int Columns{ InLevel.GetColumnCount() };
+	const int Rows{ InLevel.GetRowCount() };
+	const model::LevelLegend& Legend{ GameContext::Get<LevelLegendManager>().Get() };
+	const std::size_t Cells{ static_cast<std::size_t>(Columns) * static_cast<std::size_t>(Rows) };
 	TArray<std::uint8_t> Blocked;
 	Blocked.Resize(Cells, 0);
 	TArray<std::uint8_t> Walls;
@@ -80,7 +80,7 @@ bool LevelDecor::Place(const LevelData& InLevel, const std::string& InTileset, m
 	{
 		for (int Column = 0; Column < Columns && Column < static_cast<int>(InLevel.Rows[Row].size()); ++Column)
 		{
-			const char Tile = InLevel.Rows[Row][Column];
+			const char Tile{ InLevel.Rows[Row][Column] };
 			const model::LegendEntry* const Entry = Legend.Find(Tile);
 			Blocked[CellIndex(Column, Row, Columns)] = Tile != '.' ? 1 : 0;
 			Walls[CellIndex(Column, Row, Columns)] = Entry && Entry->Role == model::TileRole::Wall ? 1 : 0;
@@ -91,7 +91,7 @@ bool LevelDecor::Place(const LevelData& InLevel, const std::string& InTileset, m
 	Floor.Resize(Cells, 0);
 	for (const model::EMergeMaterial Material : { model::EMergeMaterial::Water, model::EMergeMaterial::Dirt, model::EMergeMaterial::Road, model::EMergeMaterial::Forest })
 	{
-		const TArray<std::uint8_t> Mask = BuildGroundMask(InLevel, Material);
+		const TArray<std::uint8_t> Mask{ BuildGroundMask(InLevel, Material) };
 		for (std::size_t Cell = 0; Cell < Floor.Size() && Cell < Mask.Size(); ++Cell)
 		{
 			Floor[Cell] = Floor[Cell] || Mask[Cell] ? 1 : 0;

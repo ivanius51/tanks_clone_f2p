@@ -8,8 +8,8 @@ namespace game::model
 /** A 2D vector of the engine-free model: positions, sizes and velocities in world units. */
 struct Vec2f
 {
-	float X = 0.0f;
-	float Y = 0.0f;
+	float X{ 0.0f };
+	float Y{ 0.0f };
 
 	constexpr Vec2f() = default;
 	constexpr Vec2f(const float InX, const float InY)
@@ -81,7 +81,7 @@ struct Vec2f
 
 	Vec2f Normalized() const
 	{
-		const float CurrentLength = Length();
+		const float CurrentLength{ Length() };
 		return CurrentLength > 0.0f ? *this / CurrentLength : Vec2f::Zero();
 	}
 
@@ -98,8 +98,8 @@ struct Vec2f
 	}
 };
 
-constexpr float Pi = 3.14159265358979323846f;
-constexpr float DegreesInHalfTurn = 180.0f;
+constexpr float Pi{ 3.14159265358979323846f };
+constexpr float DegreesInHalfTurn{ 180.0f };
 constexpr float ToRadians(const float InDegrees)
 {
 	return InDegrees * (Pi / DegreesInHalfTurn);
@@ -190,10 +190,10 @@ struct RectF
 /** An RGBA color, 0-255 per channel. */
 struct Color
 {
-	std::uint8_t R = 255;
-	std::uint8_t G = 255;
-	std::uint8_t B = 255;
-	std::uint8_t A = 255;
+	std::uint8_t R{ 255 };
+	std::uint8_t G{ 255 };
+	std::uint8_t B{ 255 };
+	std::uint8_t A{ 255 };
 
 	constexpr Color() = default;
 	constexpr Color(const std::uint8_t InR, const std::uint8_t InG, const std::uint8_t InB, const std::uint8_t InA = 255)

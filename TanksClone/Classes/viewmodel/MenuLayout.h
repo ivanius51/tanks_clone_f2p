@@ -16,24 +16,24 @@ namespace game::viewmodel
 /** The main menu screen: the title, the info line and the buttons are one centred group (configs/ui/widgets/main_menu.json). */
 struct MainMenuLayout
 {
-	float ScreenMargin = 16.0f;
-	float MinFitFactor = 0.5f;
-	float ButtonWidth = 380.0f;
-	float ButtonHeight = 52.0f;
-	float ButtonSpacing = 12.0f;
-	float ListOffsetY = -60.0f;
+	float ScreenMargin{ 16.0f };
+	float MinFitFactor{ 0.5f };
+	float ButtonWidth{ 380.0f };
+	float ButtonHeight{ 52.0f };
+	float ButtonSpacing{ 12.0f };
+	float ListOffsetY{ -60.0f };
 };
 
 /** The settings list, as a screen or over a paused level. */
 struct SettingsLayout
 {
-	float ButtonWidth = 560.0f;
-	float ButtonHeight = 48.0f;
-	float ButtonSpacing = 8.0f;
-	float ListCenterOffset = 40.0f;
-	float ScreenMargin = 16.0f;
-	float MinFitFactor = 0.5f;
-	int DeviceNameChars = 32;
+	float ButtonWidth{ 560.0f };
+	float ButtonHeight{ 48.0f };
+	float ButtonSpacing{ 8.0f };
+	float ListCenterOffset{ 40.0f };
+	float ScreenMargin{ 16.0f };
+	float MinFitFactor{ 0.5f };
+	int DeviceNameChars{ 32 };
 };
 
 /** A weapon tab above the turret: picking it shows that weapon's branch in the box. */
@@ -47,18 +47,18 @@ struct UpgradeWeaponTab
 /** The upgrades shop, a blueprint of the tank with round upgrade nodes. Y positions of the panel count down from the top. */
 struct UpgradesLayout
 {
-	float PanelX = 760.0f;
-	float PanelWidth = 248.0f;
-	float ButtonWidth = 220.0f;
-	float ButtonHeight = 56.0f;
-	float NodeSize = 60.0f;
-	float NameGap = 14.0f;
-	float RingWidth = 5.0f;
-	float RingGap = 3.0f;
-	float RingSegmentGap = 0.25f;
-	float LinkWidth = 2.0f;
-	float FocusWidth = 3.0f;
-	float FocusGap = 10.0f;
+	float PanelX{ 760.0f };
+	float PanelWidth{ 248.0f };
+	float ButtonWidth{ 220.0f };
+	float ButtonHeight{ 56.0f };
+	float NodeSize{ 60.0f };
+	float NameGap{ 14.0f };
+	float RingWidth{ 5.0f };
+	float RingGap{ 3.0f };
+	float RingSegmentGap{ 0.25f };
+	float LinkWidth{ 2.0f };
+	float FocusWidth{ 3.0f };
+	float FocusGap{ 10.0f };
 	model::Color NodeFill{ 12, 35, 64 };
 	model::Color NodeReady{ 95, 180, 238 };
 	model::Color NodeDone{ 255, 204, 64 };
@@ -69,16 +69,16 @@ struct UpgradesLayout
 	model::Color RingFull{ 255, 204, 64 };
 	model::Color FocusColor{ 255, 255, 255 };
 	model::Vec2f TurretPoint{ 412.0f, 572.0f };
-	float WeaponsOpenSeconds = 0.3f;
-	float WeaponsStaggerSeconds = 0.03f;
+	float WeaponsOpenSeconds{ 0.3f };
+	float WeaponsStaggerSeconds{ 0.03f };
 	TArray<model::UpgradeBranch> Branches;
 };
 
 /** The loading screen. */
 struct LoadingLayout
 {
-	float MinShowTime = 0.6f;
-	float StartDelay = 0.05f;
+	float MinShowTime{ 0.6f };
+	float StartDelay{ 0.05f };
 };
 
 /**

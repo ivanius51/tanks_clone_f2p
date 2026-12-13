@@ -35,11 +35,11 @@ void CommandsManager::ForceSend()
 
 void CommandsManager::Deliver(const GameCommand& InCommand) const
 {
-	auto& Factory = GameContext::Get<ObjectsFactory>();
+	auto& Factory{ GameContext::Get<ObjectsFactory>() };
 
 	if (!InCommand.GetTarget().empty())
 	{
-		FGameObjectHandle Receiver = Factory.FindObject(InCommand.GetTarget(), InCommand.GetTargetType());
+		FGameObjectHandle Receiver{ Factory.FindObject(InCommand.GetTarget(), InCommand.GetTargetType()) };
 		if (Receiver)
 		{
 			Receiver->OnCommandReceived(InCommand);
@@ -49,7 +49,8 @@ void CommandsManager::Deliver(const GameCommand& InCommand) const
 	{
 		// No name: broadcast to every object of the type.
 		Factory.ForEachObject(InCommand.GetTargetType(),
-			[&InCommand](const FGameObjectHandle& InObject) { InObject->OnCommandReceived(InCommand); });
+			[&InCommand](const FGameObjectHandle& InObject)
+			{ InObject->OnCommandReceived(InCommand); });
 	}
 }
 

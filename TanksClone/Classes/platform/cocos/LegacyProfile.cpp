@@ -29,7 +29,7 @@ namespace
 		case cocos2d::Value::Type::VECTOR:
 		{
 			model::JsonValue::Array Items;
-			const auto& LegacyItems = InValue.asValueVector();
+			const auto& LegacyItems{ InValue.asValueVector() };
 			Items.Reserve(LegacyItems.size());
 			for (const cocos2d::Value& Item : LegacyItems)
 			{
@@ -40,7 +40,7 @@ namespace
 		case cocos2d::Value::Type::MAP:
 		{
 			model::JsonValue::Object Members;
-			const auto& LegacyMembers = InValue.asValueMap();
+			const auto& LegacyMembers{ InValue.asValueMap() };
 			for (const auto& Member : LegacyMembers)
 			{
 				Members.InsertOrAssign(Member.first, ToJson(Member.second));
@@ -59,12 +59,12 @@ bool MigrateLegacyProfile(ports::IStorage& InStorage)
 	{
 		return false;
 	}
-	const std::optional<std::string> Text = InStorage.ReadText(LegacyFile);
+	const std::optional<std::string> Text{ InStorage.ReadText(LegacyFile) };
 	if (!Text)
 	{
 		return false;
 	}
-	const auto Values = cocos2d::FileUtils::getInstance()->getValueMapFromData(Text->c_str(), static_cast<int>(Text->size()));
+	const auto Values{ cocos2d::FileUtils::getInstance()->getValueMapFromData(Text->c_str(), static_cast<int>(Text->size())) };
 	if (Values.empty())
 	{
 		return false;

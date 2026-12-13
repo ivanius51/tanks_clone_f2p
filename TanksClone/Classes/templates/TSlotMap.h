@@ -9,8 +9,8 @@
  */
 struct TEntityHandle
 {
-	std::uint32_t Index = 0;
-	std::uint32_t Generation = 0;
+	std::uint32_t Index{ 0 };
+	std::uint32_t Generation{ 0 };
 
 	constexpr bool IsValid() const noexcept { return Generation != 0; }
 	constexpr bool operator==(const TEntityHandle InOther) const noexcept
@@ -29,7 +29,7 @@ class TSlotMap
 public:
 	TEntityHandle Add(const T& InValue)
 	{
-		std::uint32_t Index = 0;
+		std::uint32_t Index{ 0 };
 		if (!FreeIndices.empty())
 		{
 			Index = FreeIndices.back();
@@ -40,10 +40,10 @@ public:
 		else
 		{
 			Index = static_cast<std::uint32_t>(Slots.size());
-			Slots.push_back(Slot{InValue, 1, true});
+			Slots.push_back(Slot{ InValue, 1, true });
 		}
 		++Count;
-		return TEntityHandle{Index, Slots[Index].Generation};
+		return TEntityHandle{ Index, Slots[Index].Generation };
 	}
 
 	bool Remove(const TEntityHandle InHandle)
@@ -52,7 +52,7 @@ public:
 		{
 			return false;
 		}
-		Slot& Target = Slots[InHandle.Index];
+		Slot& Target{ Slots[InHandle.Index] };
 		Target.bIsOccupied = false;
 		++Target.Generation;
 		FreeIndices.push_back(InHandle.Index);
@@ -81,11 +81,11 @@ private:
 	struct Slot
 	{
 		T Value{};
-		std::uint32_t Generation = 1;
-		bool bIsOccupied = false;
+		std::uint32_t Generation{ 1 };
+		bool bIsOccupied{ false };
 	};
 
 	std::vector<Slot> Slots;
 	std::vector<std::uint32_t> FreeIndices;
-	std::size_t Count = 0;
+	std::size_t Count{ 0 };
 };

@@ -13,8 +13,8 @@
 
 namespace game::view::cocos::editor
 {
-constexpr std::string_view ShowEnemiesKey = "total_enemies";
-constexpr float SelectedRowOpacity = 0.8f;
+constexpr std::string_view ShowEnemiesKey{ "total_enemies" };
+constexpr float SelectedRowOpacity{ 0.8f };
 
 inline const viewmodel::EditorStyle& Style()
 {

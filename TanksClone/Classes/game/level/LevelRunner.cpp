@@ -51,9 +51,9 @@ namespace
 	/** Guests like the owner: their profile's upgrades, never damage. */
 	model::SeatLoadout MakeGuestLoadout(const std::size_t InSlot)
 	{
-		ProfileManager& Profiles = GameContext::Get<ProfileManager>();
+		ProfileManager& Profiles{ GameContext::Get<ProfileManager>() };
 		Profiles.EnsureSeatProfile(InSlot);
-		model::SeatLoadout Result = Profiles.MakeLoadout(InSlot);
+		model::SeatLoadout Result{ Profiles.MakeLoadout(InSlot) };
 		Result.DamageSteps = 0;
 		return Result;
 	}
@@ -65,7 +65,7 @@ bool LevelRunner::Start(const LevelData& InLevel, const std::string& InTileset, 
 	World = InWorld;
 	if (bRecordWanted)
 	{
-		ProfileManager& Profiles = GameContext::Get<ProfileManager>();
+		ProfileManager& Profiles{ GameContext::Get<ProfileManager>() };
 		model::ReplayPreconditions Before;
 		Before.Level = std::to_string(LevelIndex);
 		Before.LevelData = LevelLoader::ToJson(Level);
@@ -109,9 +109,9 @@ bool LevelRunner::Start(const LevelData& InLevel, const std::string& InTileset, 
 	{
 	}
 
-	const model::Vec2f PlayerSpawn = Builder->GetPlayerSpawn();
+	const model::Vec2f PlayerSpawn{ Builder->GetPlayerSpawn() };
 	// A run without a scene: the owner's upgrades, never damage.
-	model::SeatLoadout Loadout = GameContext::Get<ProfileManager>().MakeLoadout(0);
+	model::SeatLoadout Loadout{ GameContext::Get<ProfileManager>().MakeLoadout(0) };
 	Loadout.DamageSteps = 0;
 	Player = Sim.SpawnPlayer(World, Playfield, PlayerSpawn, Loadout);
 	if (!Player)
@@ -183,7 +183,7 @@ void LevelRunner::Step(const float InRawDelta)
 		return;
 	}
 	// Whole microseconds, as a recorded level gets its frames: a timer that falls due at exactly one second fires on the same frame.
-	const float InDelta = static_cast<float>(std::max(1.0f, std::round(InRawDelta * 1000000.0f))) * 0.000001f;
+	const float InDelta{ static_cast<float>(std::max(1.0f, std::round(InRawDelta * 1000000.0f))) * 0.000001f };
 	Elapsed += InDelta;
 	// What the engine's clock driver does before the scene's frame: loads, then the clock, scheduler and timers, then the queued commands.
 	headless::NullObjectVisual::RunPendingDetaches();
@@ -192,7 +192,7 @@ void LevelRunner::Step(const float InRawDelta)
 	{
 		Replay->RecordFrame(static_cast<std::uint32_t>(std::lround(InDelta * 1000000.0f)));
 	}
-	model::Scheduler& Events = GameContext::Get<model::Scheduler>();
+	model::Scheduler& Events{ GameContext::Get<model::Scheduler>() };
 	if (FrameIndex < DueEventCounts.size())
 	{
 		TOptional<std::uint32_t> Limit;
@@ -208,7 +208,7 @@ void LevelRunner::Step(const float InRawDelta)
 	}
 	GameContext::Get<CommandsManager>().ForceSend();
 	Sim.BeginFrame();
-	const float WorldDelta = InDelta * Sim.GetWorldScale();
+	const float WorldDelta{ InDelta * Sim.GetWorldScale() };
 	// The bot decides before the tanks move, as in a recorded level: that is when a playback sends the same commands.
 	if (Bot)
 	{
@@ -237,7 +237,7 @@ void LevelRunner::Step(const float InRawDelta)
 
 float LevelRunner::RunUntilFinished(const float InFrame, const float InLimit)
 {
-	const float Begin = Elapsed;
+	const float Begin{ Elapsed };
 	while (!Outcome.IsFinished() && Elapsed - Begin < InLimit)
 	{
 		Step(InFrame);
@@ -258,21 +258,21 @@ namespace game
 {
 std::string LevelRunner::DescribeMap(const char InDelimiter, const int InCellWidth) const
 {
-	const int Rows = Level.GetRowCount();
-	const int Columns = Level.GetColumnCount();
+	const int Rows{ Level.GetRowCount() };
+	const int Columns{ Level.GetColumnCount() };
 	// Each cell lists everything in it, so a tank on a pickup or a bullet in a doorway both show: "1o" is enemy 1 and a bullet.
 	TArray<std::string> Cells;
 	Cells.Resize(static_cast<size_t>(Rows * Columns));
 	const auto Put = [&Cells, Rows, Columns](const model::Vec2f& InPosition, const std::string& InMark)
 	{
 		const int Column = static_cast<int>(InPosition.X / TileSize);
-		const int Row = Rows - 1 - static_cast<int>(InPosition.Y / TileSize);
+		const int Row{ Rows - 1 - static_cast<int>(InPosition.Y / TileSize) };
 		if (Column >= 0 && Column < Columns && Row >= 0 && Row < Rows)
 		{
 			Cells[static_cast<size_t>(Row * Columns + Column)] += InMark;
 		}
 	};
-	const ObjectsFactory& Factory = GameContext::Get<ObjectsFactory>();
+	const ObjectsFactory& Factory{ GameContext::Get<ObjectsFactory>() };
 	if (Builder)
 	{
 		for (const auto& Spawn : Builder->GetEnemySpawns())
@@ -290,7 +290,7 @@ std::string LevelRunner::DescribeMap(const char InDelimiter, const int InCellWid
 	Factory.ForEachObject(EObjectType::Bullet, [&Put](const FGameObjectHandle& InObject)
 		{ Put(InObject->GetPosition(), "o"); });
 	std::string Legend;
-	int EnemyNumber = 0;
+	int EnemyNumber{ 0 };
 	Factory.ForEachObject(EObjectType::Vehicle, [&](const FGameObjectHandle& InObject)
 		{
 			if (InObject->GetTeam() == ETeam::Player)
@@ -302,14 +302,14 @@ std::string LevelRunner::DescribeMap(const char InDelimiter, const int InCellWid
 			Put(InObject->GetPosition(), std::to_string(EnemyNumber));
 			Legend += std::to_string(EnemyNumber) + " " + std::string(InObject->GetName().View()) + " hp " + std::to_string(InObject->GetHealth()) + " at " + std::to_string(static_cast<int>(InObject->GetPosition().X / TileSize)) + "," + std::to_string(Rows - 1 - static_cast<int>(InObject->GetPosition().Y / TileSize)) + "\n"; });
 
-	std::string Text = "map " + std::to_string(Columns) + "x" + std::to_string(Rows) + " at " + std::to_string(static_cast<int>(Elapsed)) + " s, kills "
-					   + std::to_string(Session.Kills) + "/" + std::to_string(Session.TotalEnemies) + ", player " + (Player ? "hp " + std::to_string(Player->GetHealth()) : std::string("gone")) + "\n";
+	std::string Text{ "map " + std::to_string(Columns) + "x" + std::to_string(Rows) + " at " + std::to_string(static_cast<int>(Elapsed)) + " s, kills "
+					  + std::to_string(Session.Kills) + "/" + std::to_string(Session.TotalEnemies) + ", player " + (Player ? "hp " + std::to_string(Player->GetHealth()) : std::string("gone")) + "\n" };
 	for (int Row = 0; Row < Rows; ++Row)
 	{
 		for (int Column = 0; Column < Columns; ++Column)
 		{
-			const std::string& Cell = Cells[static_cast<size_t>(Row * Columns + Column)];
-			std::string Shown = Cell.empty() ? std::string(".") : Cell;
+			const std::string& Cell{ Cells[static_cast<size_t>(Row * Columns + Column)] };
+			std::string Shown{ Cell.empty() ? std::string(".") : Cell };
 			if (static_cast<int>(Shown.size()) < InCellWidth)
 			{
 				Shown.append(static_cast<size_t>(InCellWidth) - Shown.size(), ' ');

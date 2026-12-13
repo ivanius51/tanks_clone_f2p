@@ -8,20 +8,20 @@ namespace game::model
 
 namespace
 {
-	constexpr float FullCircle = 360.0f;
-	constexpr float HalfCircle = 180.0f;
-	constexpr float AngleEpsilon = 0.001f;
+	constexpr float FullCircle{ 360.0f };
+	constexpr float HalfCircle{ 180.0f };
+	constexpr float AngleEpsilon{ 0.001f };
 }
 
 float TurnState::Normalize(const float InAngle)
 {
-	const float Result = std::fmod(InAngle, FullCircle);
+	const float Result{ std::fmod(InAngle, FullCircle) };
 	return Result < 0.0f ? Result + FullCircle : Result;
 }
 
 float TurnState::Difference(const float InFrom, const float InTo)
 {
-	float Result = Normalize(InTo - InFrom);
+	float Result{ Normalize(InTo - InFrom) };
 	if (Result > HalfCircle)
 	{
 		Result -= FullCircle;
@@ -31,7 +31,7 @@ float TurnState::Difference(const float InFrom, const float InTo)
 
 void TurnState::Start(const float InFrom, const float InTo, const float InDuration)
 {
-	const float Way = Difference(InFrom, InTo);
+	const float Way{ Difference(InFrom, InTo) };
 	Previous = Normalize(InFrom);
 	if (std::fabs(Way) < AngleEpsilon)
 	{
@@ -54,9 +54,9 @@ bool TurnState::Reverse(const float InFullDuration)
 	{
 		return false;
 	}
-	const float Current = GetAngle();
-	const float Target = Previous;
-	const float Done = std::fabs(Difference(Current, Target)) / std::max(std::fabs(Delta), AngleEpsilon);
+	const float Current{ GetAngle() };
+	const float Target{ Previous };
+	const float Done{ std::fabs(Difference(Current, Target)) / std::max(std::fabs(Delta), AngleEpsilon) };
 	Previous = Normalize(From + Delta);
 	From = Current;
 	Delta = Difference(Current, Target);
@@ -133,7 +133,7 @@ float TurnState::GetProgress() const
 	{
 		return bIsTurning ? 1.0f : 0.0f;
 	}
-	const float Linear = std::min(Elapsed / Duration, 1.0f);
+	const float Linear{ std::min(Elapsed / Duration, 1.0f) };
 	return 1.0f - std::pow(1.0f - Linear, EaseRate);
 }
 

@@ -35,9 +35,9 @@ public:
 	std::string GetOpenedDevice() const;
 
 private:
-	ports::IAudioOutput* Output = nullptr;
+	ports::IAudioOutput* Output{ nullptr };
 	TArray<SoundHandle> Preloaded;
-	bool bEnabled = true;
-	float Volume = 1.0f;
+	bool bEnabled{ true };
+	float Volume{ 1.0f };
 };
 } // namespace game

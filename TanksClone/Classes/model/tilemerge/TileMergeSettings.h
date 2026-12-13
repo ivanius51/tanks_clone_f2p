@@ -47,15 +47,15 @@ struct FloorSeasonTint
 {
 	std::array<float, 3> Mul{ 255.0f, 255.0f, 255.0f };
 	std::array<float, 3> Mix{ 0.0f, 0.0f, 0.0f };
-	float Amount = 0.0f;
+	float Amount{ 0.0f };
 	bool IsIdentity() const { return Amount <= 0.0f && Mul[0] >= 255.0f && Mul[1] >= 255.0f && Mul[2] >= 255.0f; }
 };
 
 /** How one merge material shapes its edges. */
 struct MergeMaterialSettings
 {
-	float CornerSharpness = 0.0f;
-	bool bHardBorder = false;
+	float CornerSharpness{ 0.0f };
+	bool bHardBorder{ false };
 };
 
 /**
@@ -162,22 +162,22 @@ public:
 	/** The look of the shores of water, mud and road ("shore" in tile_merge.json); all are multipliers, 0 turns an effect off. */
 	struct ShoreLook
 	{
-		float Width = 1.0f;							  // band width
-		float Ragged = 1.0f;						  // how far the two-scale noise moves the border
-		float Wet = 0.6f;							  // wet darkening, submerged edge
-		float Halo = 0.6f;							  // wet ground outside the border
-		float Foam = 0.7f;							  // thin foam and ripple line at the waterline
-		float Lip = 0.6f;							  // raised lip and glints of the mud
-		float Puddles = 0.6f;						  // puddles inside the mud
-		float Splatter = 0.6f;						  // mud specks outside the border
-		float HaloWidth = 1.0f;						  // width of the wet ground outside
-		float HaloCrisp = 0.0f;						  // 0 = a soft gradient, 1 = crisp lumps (slush)
+		float Width{ 1.0f };						  // band width
+		float Ragged{ 1.0f };						  // how far the two-scale noise moves the border
+		float Wet{ 0.6f };							  // wet darkening, submerged edge
+		float Halo{ 0.6f };							  // wet ground outside the border
+		float Foam{ 0.7f };							  // thin foam and ripple line at the waterline
+		float Lip{ 0.6f };							  // raised lip and glints of the mud
+		float Puddles{ 0.6f };						  // puddles inside the mud
+		float Splatter{ 0.6f };						  // mud specks outside the border
+		float HaloWidth{ 1.0f };					  // width of the wet ground outside
+		float HaloCrisp{ 0.0f };					  // 0 = a soft gradient, 1 = crisp lumps (slush)
 		float HaloColor[3]{ -1.0f, -1.0f, -1.0f };	  // wet ground colour; negative = by material
 		float FoamColor[3]{ 236.0f, 246.0f, 246.0f }; // foam of the waterline (dirtier on mud, grey on asphalt)
 		float SandColor[3]{ 0.0f, 0.0f, 0.0f };		  // sand that fills the dark hollows of the mud
-		float RoadBump = 1.0f;						  // share of the floor relief the road keeps (0 = flat: a road of pavers with sharp joints)
-		float Sand = 0.0f;							  // how much of the mud is covered by sand (0 = none)
-		float Soft = 0.05f;							  // softness of the border itself (half width of its fade, in coverage)
+		float RoadBump{ 1.0f };						  // share of the floor relief the road keeps (0 = flat: a road of pavers with sharp joints)
+		float Sand{ 0.0f };							  // how much of the mud is covered by sand (0 = none)
+		float Soft{ 0.05f };						  // softness of the border itself (half width of its fade, in coverage)
 	};
 	/**
 	 * The base ground as a blend of a few big seamless pictures (the "splat" look): at the start of a level one picture of the whole map is
@@ -186,18 +186,18 @@ public:
 	struct SplatLook
 	{
 		std::string Texture; // a strip of Count square pictures side by side; the first is the base, the others lie over it in patches
-		int Count = 0;
-		float TextureTiles = 4.0f; // tiles one picture covers before it repeats
-		float PatchTiles = 9.0f;   // size of a patch, in tiles
-		float Sharp = 0.1f;		   // softness of the border between two grounds
-		float Detail = 0.5f;	   // how much the brightness of the pictures shapes the border (ragged, natural)
-		float Bump = 0.0f;		   // relief: the brightness of the ground is read as height and lit from the sun side (0 = flat)
+		int Count{ 0 };
+		float TextureTiles{ 4.0f }; // tiles one picture covers before it repeats
+		float PatchTiles{ 9.0f };	// size of a patch, in tiles
+		float Sharp{ 0.1f };		// softness of the border between two grounds
+		float Detail{ 0.5f };		// how much the brightness of the pictures shapes the border (ragged, natural)
+		float Bump{ 0.0f };			// relief: the brightness of the ground is read as height and lit from the sun side (0 = flat)
 		// grass blades of the relief (columns and rows of blade cells per tile, lean towards the tip, share of a cell a blade fills, strength; strength 0 = none)
-		float BladeColumns = 12.0f;
-		float BladeRows = 3.0f;
-		float BladeLean = 1.4f;
-		float BladeLength = 0.7f;
-		float BladeStrength = 2.0f;
+		float BladeColumns{ 12.0f };
+		float BladeRows{ 3.0f };
+		float BladeLean{ 1.4f };
+		float BladeLength{ 0.7f };
+		float BladeStrength{ 2.0f };
 		float Coverage[3]{ 0.3f, 0.15f, 0.0f }; // share of the map that picture 2, 3 and 4 take
 		bool IsEnabled() const { return !Texture.empty() && Count >= 2; }
 	};
@@ -243,63 +243,63 @@ private:
 	void LoadSize(const IConfigNode& InNode, std::string_view InTileset);
 	void LoadGlobalShadow(const IConfigNode& InNode);
 
-	bool bEnabled = true;
-	EWallViewMode WallView = EWallViewMode::InTile;
+	bool bEnabled{ true };
+	EWallViewMode WallView{ EWallViewMode::InTile };
 	WallProjection Projection;
-	float BrickTopRows = 2.75f;
-	int Subdivision = 4;
-	int BakeBudget = 4;
-	float PickBudgetMs = 10.0f;
-	bool bMipmaps = false;
-	float PatternScale = 1.0f;
+	float BrickTopRows{ 2.75f };
+	int Subdivision{ 4 };
+	int BakeBudget{ 4 };
+	float PickBudgetMs{ 10.0f };
+	bool bMipmaps{ false };
+	float PatternScale{ 1.0f };
 	std::string TexturePath;
 	std::string CanopyTexturePath;
 	std::string Tileset;
 	std::string TreeSpritePath;
-	int TreeSpriteCount = 6;
-	float TreeSpriteTiles = 3.2f;
-	float TreeSpriteDensity = 0.5f;
-	float TextureMix = 0.0f;
-	float TextureTiles = 4.0f;
-	float ForestTextureTiles = 4.0f;
-	float ForestScale = 1.0f;
-	bool bGroundArt = false;
-	float ForestEdgePx = 8.0f;
+	int TreeSpriteCount{ 6 };
+	float TreeSpriteTiles{ 3.2f };
+	float TreeSpriteDensity{ 0.5f };
+	float TextureMix{ 0.0f };
+	float TextureTiles{ 4.0f };
+	float ForestTextureTiles{ 4.0f };
+	float ForestScale{ 1.0f };
+	bool bGroundArt{ false };
+	float ForestEdgePx{ 8.0f };
 	ShoreLook Shore;
 	SplatLook Splat;
-	EMergeBakeBackend BakeBackend = EMergeBakeBackend::Auto;
+	EMergeBakeBackend BakeBackend{ EMergeBakeBackend::Auto };
 	std::array<std::uint8_t, 3> OverlayColor{ 236, 236, 240 };
-	int CellPixels = 32;
-	int ChunkCells = 8;
-	float Size = 0.9f;
-	bool bHasSizeRange = false;
-	float SizeMin = 0.9f;
-	float SizeMax = 0.9f;
-	float OverlayAmount = 0.3f;
+	int CellPixels{ 32 };
+	int ChunkCells{ 8 };
+	float Size{ 0.9f };
+	bool bHasSizeRange{ false };
+	float SizeMin{ 0.9f };
+	float SizeMax{ 0.9f };
+	float OverlayAmount{ 0.3f };
 	std::string Season;
 	std::array<FloorSeasonTint, 4> SeasonTints{};
-	float FadeTime = 0.25f;
-	float HardBorder = 0.3f;
-	float FloorHardBorder = 0.0f;
-	float ShadowOpacity = 0.5f;
-	float ShadowOffsetPx = 12.0f;
-	float ShadowLengthPx = 24.0f;
-	float ShadowSoft = 0.15f;
-	float EdgeLight = 0.3f;
-	float EdgeDark = 0.0f;
-	float WallBump = 0.0f;
-	float EdgeLightPx = 2.0f;
-	float FloorBump = 0.0f;
-	float FloorEdgeLight = 0.0f;
-	float FloorEdgeDark = 0.0f;
-	float EdgeLightDirX = -0.7071f;
-	float EdgeLightDirY = -0.7071f;
-	float Roundness = 0.6f;
-	float Plaster = 0.45f;
+	float FadeTime{ 0.25f };
+	float HardBorder{ 0.3f };
+	float FloorHardBorder{ 0.0f };
+	float ShadowOpacity{ 0.5f };
+	float ShadowOffsetPx{ 12.0f };
+	float ShadowLengthPx{ 24.0f };
+	float ShadowSoft{ 0.15f };
+	float EdgeLight{ 0.3f };
+	float EdgeDark{ 0.0f };
+	float WallBump{ 0.0f };
+	float EdgeLightPx{ 2.0f };
+	float FloorBump{ 0.0f };
+	float FloorEdgeLight{ 0.0f };
+	float FloorEdgeDark{ 0.0f };
+	float EdgeLightDirX{ -0.7071f };
+	float EdgeLightDirY{ -0.7071f };
+	float Roundness{ 0.6f };
+	float Plaster{ 0.45f };
 	std::string WallDetailPath;
-	float WallDetailMix = 1.0f;
+	float WallDetailMix{ 1.0f };
 	std::string WallMasksPath;
-	float Cracks = 0.5f;
+	float Cracks{ 0.5f };
 	std::array<MergeMaterialSettings, MergeMaterialCount> Materials{
 		MergeMaterialSettings{ 1.0f, true }, MergeMaterialSettings{ 1.0f, true }, MergeMaterialSettings{ 1.0f, true },
 		MergeMaterialSettings{ 0.0f, false }, MergeMaterialSettings{ 0.15f, false },

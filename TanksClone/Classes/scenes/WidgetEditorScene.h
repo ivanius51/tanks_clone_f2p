@@ -49,11 +49,11 @@ private:
 	struct TreeRow
 	{
 		std::string File;
-		int Index = viewmodel::WidgetEditSession::WidgetSelected;
-		int Depth = 0;
+		int Index{ viewmodel::WidgetEditSession::WidgetSelected };
+		int Depth{ 0 };
 		std::string Label;
 		TArray<std::string> Chain;
-		int MenuItem = -1;
+		int MenuItem{ -1 };
 	};
 
 	void ShowList();
@@ -97,39 +97,39 @@ private:
 
 	TArray<config_refs::GroupEntry> Files;
 	TArray<viewmodel::ViewDef> Views;
-	int ViewIndex = -1;
-	int RootIndex = 0;
+	int ViewIndex{ -1 };
+	int RootIndex{ 0 };
 	/** The roots to return to while a nested widget is shown on its own. */
 	TArray<int> BackRoots;
 	/** The cards of the list, one per view. */
 	TArray<cocos2d::Rect> Cards;
-	float Zoom = 1.0f;
+	float Zoom{ 1.0f };
 	/** The next picture is zoomed to fit. */
-	bool bFitZoom = true;
+	bool bFitZoom{ true };
 	/** The section of a tabbed menu being shown. */
 	std::string MenuSection;
-	int TreeScroll = 0;
+	int TreeScroll{ 0 };
 	std::string ActiveFile;
 	TArray<std::string> ActiveChain;
 	TMap<FPersistentString, TUniquePtr<viewmodel::WidgetEditSession>> Sessions;
 	TMap<FPersistentString, TUniquePtr<viewmodel::MenuEditSession>> MenuSessions;
-	viewmodel::MenuEditSession* ActiveMenu = nullptr;
+	viewmodel::MenuEditSession* ActiveMenu{ nullptr };
 	TArray<cocos2d::Node*> MenuButtons;
-	cocos2d::Node* PickerNode = nullptr;
+	cocos2d::Node* PickerNode{ nullptr };
 	std::string PickerTitle;
 	std::string PickerCurrent;
 	TFunction<void(const std::string&), UiCallbackInlineSize> PickerApply;
 	TArray<std::pair<std::string, std::string>> PickerEntries;
-	int PickerScroll = 0;
+	int PickerScroll{ 0 };
 	TArray<TreeRow> Rows;
-	cocos2d::ClippingRectangleNode* Viewport = nullptr;
-	LayoutWidget* Picture = nullptr;
-	cocos2d::Node* SidePanel = nullptr;
-	cocos2d::Node* TopBar = nullptr;
-	cocos2d::Node* Tree = nullptr;
-	cocos2d::Node* ListNode = nullptr;
-	cocos2d::DrawNode* Selection = nullptr;
-	cocos2d::Label* Message = nullptr;
-	bool bRebuildQueued = false;
+	cocos2d::ClippingRectangleNode* Viewport{ nullptr };
+	LayoutWidget* Picture{ nullptr };
+	cocos2d::Node* SidePanel{ nullptr };
+	cocos2d::Node* TopBar{ nullptr };
+	cocos2d::Node* Tree{ nullptr };
+	cocos2d::Node* ListNode{ nullptr };
+	cocos2d::DrawNode* Selection{ nullptr };
+	cocos2d::Label* Message{ nullptr };
+	bool bRebuildQueued{ false };
 };
 } // namespace game::view::cocos

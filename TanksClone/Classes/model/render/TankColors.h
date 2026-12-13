@@ -19,8 +19,8 @@ namespace game::model
 /** The colours of one player slot: the turret carries the player colour, the hull a real-world tank colour. An unset part keeps the art as drawn. */
 struct TankSlotColors
 {
-	bool bTurret = false;
-	bool bHull = false;
+	bool bTurret{ false };
+	bool bHull{ false };
 	Color Turret;
 	Color Hull;
 };
@@ -28,7 +28,7 @@ struct TankSlotColors
 /** A tank's own colours; a part it leaves unset takes the slot's. */
 inline TankSlotColors WithFallback(const TankSlotColors& InOwn, const TankSlotColors& InSlot)
 {
-	TankSlotColors Result = InSlot;
+	TankSlotColors Result{ InSlot };
 	if (InOwn.bHull)
 	{
 		Result.bHull = true;
@@ -81,7 +81,7 @@ private:
 		const auto Channel = [Node](const std::size_t InIndex)
 		{
 			const IConfigNode* const Item = Node->GetItem(InIndex);
-			const std::optional<double> Value = Item ? Item->ReadNumber() : std::nullopt;
+			const std::optional<double> Value{ Item ? Item->ReadNumber() : std::nullopt };
 			return static_cast<std::uint8_t>(Value ? std::clamp(*Value, 0.0, 255.0) : 0.0);
 		};
 		OutColor = Color(Channel(0), Channel(1), Channel(2));

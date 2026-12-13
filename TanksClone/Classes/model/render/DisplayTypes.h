@@ -32,5 +32,5 @@ enum class ETextureQuality
 	Sd,
 	Hd,
 };
-constexpr int TextureQualityCount = 2;
+constexpr int TextureQualityCount{ 2 };
 } // namespace game

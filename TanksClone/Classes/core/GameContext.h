@@ -146,7 +146,7 @@ public:
 
 private:
 	TManagerSet<PortAdapters> Adapters;
-	ports::IInputSource* InputOverride = nullptr;
+	ports::IInputSource* InputOverride{ nullptr };
 	TManagerSet<GameManagers> Managers;
 };
 } // namespace game

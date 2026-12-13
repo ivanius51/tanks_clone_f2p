@@ -175,18 +175,18 @@ void AddWidgetLayoutTests(TestSuite& InSuite)
 {
 	InSuite.Add("UiWidget: show_if flags, repeated list items, texts of inner widgets and click handlers", [](TestContext& InContext)
 		{
-						const auto Root = JsonConfigNode::Parse(R"({"layout":"column","gap":4,"main_align":"start","cross_align":"start","children":[
+						const auto Root{ JsonConfigNode::Parse(R"({"layout":"column","gap":4,"main_align":"start","cross_align":"start","children":[
 				{"id":"list","type":"widget","widget":"editor_list","item":"list_item","stretch":true},
 				{"id":"plain","type":"widget","widget":"editor_list","stretch":true},
 				{"id":"extra","type":"widget","widget":"editor_button","show_if":"more","text_keys":{"text":"EDITOR_SAVE"}},
-				{"id":"lit","type":"widget","widget":"editor_button","texts":{"text":"Hello"}}]})", "test");
+				{"id":"lit","type":"widget","widget":"editor_button","texts":{"text":"Hello"}}]})", "test") };
 						TArray<std::string> Missing;
-						const viewmodel::WidgetDef Def = viewmodel::WidgetDef::FromConfig(*Root, "demo", Missing);
+						const viewmodel::WidgetDef Def{ viewmodel::WidgetDef::FromConfig(*Root, "demo", Missing) };
 						InContext.Expect(Missing.IsEmpty() && Def.Children[0].Item == "list_item" && Def.Children[2].ShowIf == "more", "show_if and item are read");
 						InContext.Expect(Def.Children[3].SubTexts.Size() == 1 && Def.Children[2].SubTextKeys.Size() == 1, "texts and text_keys are read");
-						const model::JsonValue Saved = Def.ToConfig();
-						bool bParsed = false;
-						const auto Again = JsonConfigNode::Parse(Saved.ToString(), "again", &bParsed);
+						const model::JsonValue Saved{ Def.ToConfig() };
+						bool bParsed{ false };
+						const auto Again{ JsonConfigNode::Parse(Saved.ToString(), "again", &bParsed) };
 						InContext.Expect(bParsed && viewmodel::WidgetDef::FromConfig(*Again, "demo", Missing).ToConfig() == Saved, "they survive a save");
 
 						auto* const Panel = view::cocos::LayoutWidget::Create(Def);
@@ -198,21 +198,21 @@ void AddWidgetLayoutTests(TestSuite& InSuite)
 						Panel->SetFixedSize(cocos2d::Size(200.0f, 0.0f));
 						InContext.Expect(Panel->FindWidgetPath("lit")->GetText("text") == "Hello", "a literal text reaches the label of the inner widget");
 						InContext.Expect(Panel->FindWidgetPath("extra")->GetText("text") == GameContext::Get<StringsManager>().GetString("EDITOR_SAVE"), "a string id is looked up");
-						const float WithExtra = Panel->getContentSize().height;
+						const float WithExtra{ Panel->getContentSize().height };
 						Panel->SetFlag("more", false);
 						InContext.Expect(!Panel->FindWidget("extra")->isVisible() && Panel->getContentSize().height < WithExtra, "a false flag hides the child and its room");
 						Panel->SetFlag("more", true);
 						InContext.Expect(Panel->FindWidget("extra")->isVisible() && Panel->getContentSize().height == WithExtra, "a true flag shows it again");
 
-						const float Empty = Panel->getContentSize().height;
-						const TArray<view::cocos::LayoutWidget*> Rows = Panel->SetListCount("list", 3);
+						const float Empty{ Panel->getContentSize().height };
+						const TArray<view::cocos::LayoutWidget*> Rows{ Panel->SetListCount("list", 3) };
 						InContext.ExpectEqual(Rows.Size(), static_cast<std::size_t>(3), "the list holds the asked number of items");
 						InContext.Expect(Panel->getContentSize().height > Empty, "and grows with them");
 						InContext.Expect(!Rows.IsEmpty() && std::abs(Rows[0]->getContentSize().width - 200.0f) < 0.5f, "list items stretch over the width");
 						InContext.ExpectEqual(Panel->SetListCount("list", 1).Size(), static_cast<std::size_t>(1), "asking again replaces the items");
 						InContext.Expect(Panel->SetListCount("plain", 2).IsEmpty(), "a child without an item widget is no list");
 
-						int Clicks = 0;
+						int Clicks{ 0 };
 						Panel->BindClick("lit", [&Clicks]() { ++Clicks; });
 						view::cocos::LayoutWidget* const Lit = Panel->FindWidgetPath("lit");
 						InContext.Expect(Lit->HasClickHandler() && Lit->Click() && Clicks == 1, "a bound handler runs on a click");
@@ -221,13 +221,13 @@ void AddWidgetLayoutTests(TestSuite& InSuite)
 
 	InSuite.Add("UiWidget: clip, touchable and per-axis scale are read and saved; a slider follows its value", [](TestContext& InContext)
 		{
-						const auto Root = JsonConfigNode::Parse(R"({"layout":"stack","clip":true,"touchable":false,"children":[{"id":"a","type":"spacer","scale_x":2,"scale_y":0.5}]})", "test");
+						const auto Root{ JsonConfigNode::Parse(R"({"layout":"stack","clip":true,"touchable":false,"children":[{"id":"a","type":"spacer","scale_x":2,"scale_y":0.5}]})", "test") };
 						TArray<std::string> Missing;
-						const viewmodel::WidgetDef Def = viewmodel::WidgetDef::FromConfig(*Root, "demo", Missing);
+						const viewmodel::WidgetDef Def{ viewmodel::WidgetDef::FromConfig(*Root, "demo", Missing) };
 						InContext.Expect(Def.bClip && !Def.bTouchable && Def.Children[0].ScaleX == 2.0f && Def.Children[0].ScaleY == 0.5f, "the keys are read");
-						const model::JsonValue Saved = Def.ToConfig();
-						bool bParsed = false;
-						const auto Again = JsonConfigNode::Parse(Saved.ToString(), "again", &bParsed);
+						const model::JsonValue Saved{ Def.ToConfig() };
+						bool bParsed{ false };
+						const auto Again{ JsonConfigNode::Parse(Saved.ToString(), "again", &bParsed) };
 						InContext.Expect(bParsed && viewmodel::WidgetDef::FromConfig(*Again, "demo", Missing).ToConfig() == Saved, "and survive a save");
 
 						auto* const Untouchable = view::cocos::LayoutWidget::Create(Def);
@@ -248,7 +248,7 @@ void AddWidgetLayoutTests(TestSuite& InSuite)
 						Slider->SetSliderValue(0.25f);
 						InContext.ExpectNear(Slider->GetSliderValue(), 0.25f, 0.0001f, "it keeps its value");
 						InContext.ExpectNear(Slider->GetPartShownFraction("fill"), 0.25f, 0.0001f, "the fill follows it");
-						const float LowKnob = Slider->FindPart("knob")->getPositionX();
+						const float LowKnob{ Slider->FindPart("knob")->getPositionX() };
 						Slider->SetSliderValue(0.75f);
 						InContext.Expect(LowKnob < 0.0f && Slider->FindPart("knob")->getPositionX() > 0.0f, "the knob moves along the track");
 						Slider->SetSliderValue(3.0f);
@@ -290,7 +290,7 @@ void AddWidgetLayoutTests(TestSuite& InSuite)
 
 	InSuite.Add("LayoutWidget: widget files load, and the layout follows the text", [](TestContext& InContext)
 		{
-						const UiStyle& Style = GameContext::Get<UiStyle>();
+						const UiStyle& Style{ GameContext::Get<UiStyle>() };
 						InContext.Expect(Style.FindWidget(ids::widgets::Keycap) && Style.FindWidget(ids::widgets::Button) && Style.FindWidget(ids::widgets::Icon), "the shipped widget files are registered");
 
 						auto* const Short = view::cocos::WidgetFactory::Create(ids::widgets::KeycapText);
@@ -307,16 +307,16 @@ void AddWidgetLayoutTests(TestSuite& InSuite)
 							InContext.Expect(Long->FindLabel("text")->getScale() < 1.0f && Short->FindLabel("text")->getScale() == 1.0f, "only the long name shrinks");
 						}
 
-						const auto Root = JsonConfigNode::Parse(R"({"layout":"row","gap":8,"padding":[10,4],"children":[
-				{"id":"gap","type":"spacer","size":[20,20]},{"id":"text","type":"label","text":"A","font_size":20}]})", "test");
+						const auto Root{ JsonConfigNode::Parse(R"({"layout":"row","gap":8,"padding":[10,4],"children":[
+				{"id":"gap","type":"spacer","size":[20,20]},{"id":"text","type":"label","text":"A","font_size":20}]})", "test") };
 						TArray<std::string> Missing;
-						const viewmodel::WidgetDef Def = viewmodel::WidgetDef::FromConfig(*Root, "demo", Missing);
+						const viewmodel::WidgetDef Def{ viewmodel::WidgetDef::FromConfig(*Root, "demo", Missing) };
 						auto* const Wide = view::cocos::LayoutWidget::Create(Def);
 						InContext.Expect(Wide != nullptr && Missing.IsEmpty(), "an inline widget is built");
 						if (Wide)
 						{
-							const float Before = Wide->getContentSize().width;
-							const float GapBefore = Wide->FindPart("gap")->getPositionX();
+							const float Before{ Wide->getContentSize().width };
+							const float GapBefore{ Wide->FindPart("gap")->getPositionX() };
 							Wide->SetText("text", "A much longer caption");
 							InContext.Expect(Wide->getContentSize().width > Before + 20.0f, "a longer text makes the widget wider");
 							InContext.Expect(Wide->FindPart("gap")->getPositionX() < GapBefore - 10.0f, "and the children are placed again, as one centred group");
@@ -326,21 +326,21 @@ void AddWidgetLayoutTests(TestSuite& InSuite)
 
 	InSuite.Add("UiWidget: a hidden child takes no room, an appended node is measured, a wrapping label follows the width", [](TestContext& InContext)
 		{
-						const auto Root = JsonConfigNode::Parse(R"({"layout":"column","gap":10,"size":[200,0],"padding":[10,10],"children":[
+						const auto Root{ JsonConfigNode::Parse(R"({"layout":"column","gap":10,"size":[200,0],"padding":[10,10],"children":[
 				{"id":"head","type":"spacer","size":[10,20]},{"id":"note","type":"label","font_size":16,"wrap":true,"text":"one two three four five six seven eight nine ten eleven twelve thirteen"},
-				{"id":"tail","type":"spacer","size":[10,30]}]})", "test");
+				{"id":"tail","type":"spacer","size":[10,30]}]})", "test") };
 						TArray<std::string> Missing;
-						const viewmodel::WidgetDef Def = viewmodel::WidgetDef::FromConfig(*Root, "demo", Missing);
+						const viewmodel::WidgetDef Def{ viewmodel::WidgetDef::FromConfig(*Root, "demo", Missing) };
 						auto* const Panel = view::cocos::LayoutWidget::Create(Def);
 						InContext.Expect(Panel != nullptr && Missing.IsEmpty(), "the widget is built");
 						if (!Panel)
 						{
 							return;
 						}
-						const float WithNote = Panel->getContentSize().height;
+						const float WithNote{ Panel->getContentSize().height };
 						InContext.Expect(Panel->FindLabel("note")->getContentSize().width <= 180.0f + 0.5f, "a wrapping label stays inside the inner width");
 						Panel->SetPartVisible("note", false);
-						const float Without = Panel->getContentSize().height;
+						const float Without{ Panel->getContentSize().height };
 						InContext.ExpectNear(Without, 20.0f + 10.0f + 30.0f + 20.0f, 0.001f, "a hidden child leaves neither room nor a gap");
 						InContext.Expect(WithNote > Without, "and shows again with it");
 						auto* const Extra = cocos2d::Node::create();
@@ -365,7 +365,7 @@ void AddWidgetLayoutTests(TestSuite& InSuite)
 						if (Handle)
 						{
 							Handle->SetText("text", "<");
-							const float HeaderHalf = Header->getContentSize().width / 2.0f;
+							const float HeaderHalf{ Header->getContentSize().width / 2.0f };
 							InContext.ExpectNear(Handle->getPositionX(), HeaderHalf - Handle->getContentSize().width / 2.0f, 0.5f, "the handle sits at the right end of the header");
 							InContext.Expect(Header->getContentSize().width > 230.0f && Header->getContentSize().width < 300.0f, "and the header stretches over the dock width");
 						}
@@ -374,7 +374,7 @@ void AddWidgetLayoutTests(TestSuite& InSuite)
 						if (Tab)
 						{
 							Tab->SetText("text", "Library");
-							const float Width = Tab->getContentSize().width;
+							const float Width{ Tab->getContentSize().width };
 							Tab->SetText("text", "Library and more");
 							InContext.Expect(Tab->getContentSize().width > Width, "a tab follows its text");
 							Tab->SetPartOpacity("background", 0.25f);
@@ -389,7 +389,7 @@ void AddWidgetLayoutTests(TestSuite& InSuite)
 							{
 								Grid->AppendNode(view::cocos::WidgetFactory::Create(ids::widgets::Tile));
 							}
-							const float Tile = view::cocos::WidgetFactory::Create(ids::widgets::Tile)->getContentSize().width;
+							const float Tile{ view::cocos::WidgetFactory::Create(ids::widgets::Tile)->getContentSize().width };
 							InContext.ExpectNear(Grid->getContentSize().width, Tile * 6.0f + 6.0f * 5.0f, 0.5f, "tiles wrap after six columns");
 							InContext.ExpectNear(Grid->getContentSize().height, Tile * 2.0f + 6.0f, 0.5f, "into two rows");
 						}
@@ -407,11 +407,11 @@ void AddWidgetLayoutTests(TestSuite& InSuite)
 							return;
 						}
 						Node->FindWidget("caption")->SetText("text", "Hi");
-						const float ShortWidth = Node->FindWidget("caption")->FindLabel("text")->getContentSize().width * Node->FindWidget("caption")->FindLabel("text")->getScale();
+						const float ShortWidth{ Node->FindWidget("caption")->FindLabel("text")->getContentSize().width * Node->FindWidget("caption")->FindLabel("text")->getScale() };
 						InContext.Expect(ShortWidth > 0.0f && Node->FindWidget("caption")->FindLabel("text")->getScale() == 1.0f, "a short caption keeps its size");
 						Node->FindWidget("caption")->SetText("text", "An extremely long upgrade name that cannot possibly fit in the node");
 						const cocos2d::Label* const Long = Node->FindWidget("caption")->FindLabel("text");
-						const float Shown = Long->getContentSize().width * Long->getScale();
+						const float Shown{ Long->getContentSize().width * Long->getScale() };
 						InContext.Expect(Shown < 140.0f, "a long caption stays near max_width, not its natural length");
 						InContext.Expect(Long->getScale() >= 0.6f - 0.001f, "it never shrinks below min_scale");
 						InContext.Expect(Long->getString().size() > 3 && Long->getString().substr(Long->getString().size() - 3) == "...", "and is cut with an ellipsis");
@@ -420,10 +420,10 @@ void AddWidgetLayoutTests(TestSuite& InSuite)
 
 	InSuite.Add("UiWidget: visible, rotation, scale and z come from the widget file", [](TestContext& InContext)
 		{
-						const std::string Text = R"({"layout": "anchor", "size": [100, 100], "children": [{"id": "a", "type": "rect", "size": [10, 10], "fill": "button", "rotation": 45, "scale": 2, "z": 3}, {"id": "b", "type": "rect", "size": [10, 10], "visible": false}]})";
-						const auto Node = JsonConfigNode::Parse(Text, "state test");
+						const std::string Text{ R"({"layout": "anchor", "size": [100, 100], "children": [{"id": "a", "type": "rect", "size": [10, 10], "fill": "button", "rotation": 45, "scale": 2, "z": 3}, {"id": "b", "type": "rect", "size": [10, 10], "visible": false}]})" };
+						const auto Node{ JsonConfigNode::Parse(Text, "state test") };
 						TArray<std::string> Missing;
-						const viewmodel::WidgetDef Def = viewmodel::WidgetDef::FromConfig(*Node, "t", Missing);
+						const viewmodel::WidgetDef Def{ viewmodel::WidgetDef::FromConfig(*Node, "t", Missing) };
 						auto* const Widget = view::cocos::LayoutWidget::Create(Def);
 						InContext.Expect(Widget != nullptr, "created");
 						if (!Widget)
@@ -463,9 +463,9 @@ void AddWidgetLayoutTests(TestSuite& InSuite)
 						InContext.ExpectNear(model::ApplyEasing(model::Easing::BackOut, 0.0f), 0.0f, 0.001f, "easing starts at 0");
 						InContext.ExpectNear(model::ApplyEasing(model::Easing::BounceOut, 1.0f), 1.0f, 0.001f, "and ends at 1");
 						InContext.Expect(model::ApplyEasing(model::Easing::BackOut, 0.7f) > 1.0f, "back overshoots");
-						const auto Node = JsonConfigNode::Parse(R"({"sequence": true, "steps": [{"property": "move_x", "to": 10, "duration": 1}, {"property": "move_x", "to": 0, "duration": 1}, {"property": "alpha", "from": 0.5, "to": 1, "duration": 1}]})", "anim test");
+						const auto Node{ JsonConfigNode::Parse(R"({"sequence": true, "steps": [{"property": "move_x", "to": 10, "duration": 1}, {"property": "move_x", "to": 0, "duration": 1}, {"property": "alpha", "from": 0.5, "to": 1, "duration": 1}]})", "anim test") };
 						TArray<std::string> Missing;
-						const model::AnimationDef Def = model::AnimationDef::FromConfig(*Node, "t", Missing);
+						const model::AnimationDef Def{ model::AnimationDef::FromConfig(*Node, "t", Missing) };
 						InContext.Expect(Def.Steps.Size() == 3 && Missing.IsEmpty(), "three steps read");
 						model::AnimationPlayer Player(Def);
 						InContext.ExpectNear(Player.GetTotalTime(), 3.0f, 0.001f, "sequence length is the sum");
@@ -477,7 +477,7 @@ void AddWidgetLayoutTests(TestSuite& InSuite)
 						Player.Advance(5.0f);
 						InContext.Expect(Player.IsFinished(), "finished");
 						InContext.ExpectNear(Player.Sample().Alpha, 1.0f, 0.001f, "final alpha");
-						const auto Loop = JsonConfigNode::Parse(R"({"loop": true, "ping_pong": true, "steps": [{"property": "scale", "from": 1, "to": 2, "duration": 1}]})", "loop test");
+						const auto Loop{ JsonConfigNode::Parse(R"({"loop": true, "ping_pong": true, "steps": [{"property": "scale", "from": 1, "to": 2, "duration": 1}]})", "loop test") };
 						model::AnimationPlayer Looping(model::AnimationDef::FromConfig(*Loop, "l", Missing));
 						Looping.Advance(1.5f);
 						InContext.ExpectNear(Looping.Sample().ScaleX, 1.5f, 0.001f, "forward");
@@ -487,10 +487,10 @@ void AddWidgetLayoutTests(TestSuite& InSuite)
 
 	InSuite.Add("UiWidget: an animation file drives a child, and hover keys swap its look", [](TestContext& InContext)
 		{
-						const std::string Text = R"({"layout": "anchor", "size": [100, 100], "children": [{"id": "a", "type": "rect", "size": [10, 10], "fill": "button", "hover_fill": "selection", "animation": "pop_in"}]})";
-						const auto Node = JsonConfigNode::Parse(Text, "anim widget");
+						const std::string Text{ R"({"layout": "anchor", "size": [100, 100], "children": [{"id": "a", "type": "rect", "size": [10, 10], "fill": "button", "hover_fill": "selection", "animation": "pop_in"}]})" };
+						const auto Node{ JsonConfigNode::Parse(Text, "anim widget") };
 						TArray<std::string> Missing;
-						const viewmodel::WidgetDef Def = viewmodel::WidgetDef::FromConfig(*Node, "t", Missing);
+						const viewmodel::WidgetDef Def{ viewmodel::WidgetDef::FromConfig(*Node, "t", Missing) };
 						InContext.Expect(Def.Children[0].Animation == "pop_in" && Def.Children[0].HoverFill.IsSet(), "keys read");
 						auto* const Widget = view::cocos::LayoutWidget::Create(Def);
 						InContext.Expect(Widget != nullptr && Widget->IsHoverable(), "hover keys make it hoverable");
@@ -498,7 +498,7 @@ void AddWidgetLayoutTests(TestSuite& InSuite)
 						{
 							return;
 						}
-						const float Start = Widget->FindPart("a")->getScale();
+						const float Start{ Widget->FindPart("a")->getScale() };
 						Widget->update(1.0f);
 						InContext.Expect(Widget->FindPart("a")->getScale() > Start, "the pop-in grows the child");
 						Widget->SetHovered(true);
@@ -507,10 +507,10 @@ void AddWidgetLayoutTests(TestSuite& InSuite)
 
 	InSuite.Add("UiWidget: a label with {icon:frame} becomes text and icon pieces, and goes back to one label for a plain text", [](TestContext& InContext)
 		{
-						const std::string Text = R"({"layout": "row", "children": [{"id": "price", "type": "label", "font_size": 20, "text": "Cost {icon:weapon_cannon} 5"}]})";
-						const auto Node = JsonConfigNode::Parse(Text, "rich test");
+						const std::string Text{ R"({"layout": "row", "children": [{"id": "price", "type": "label", "font_size": 20, "text": "Cost {icon:weapon_cannon} 5"}]})" };
+						const auto Node{ JsonConfigNode::Parse(Text, "rich test") };
 						TArray<std::string> Missing;
-						const viewmodel::WidgetDef Def = viewmodel::WidgetDef::FromConfig(*Node, "t", Missing);
+						const viewmodel::WidgetDef Def{ viewmodel::WidgetDef::FromConfig(*Node, "t", Missing) };
 						auto* const Widget = view::cocos::LayoutWidget::Create(Def);
 						InContext.Expect(Widget != nullptr, "created");
 						if (!Widget)
@@ -519,7 +519,7 @@ void AddWidgetLayoutTests(TestSuite& InSuite)
 						}
 						InContext.Expect(Widget->FindWidget("price") != nullptr, "the markup makes a row of pieces");
 						InContext.Expect(Widget->GetText("price") == "Cost {icon:weapon_cannon} 5", "the text keeps its markup");
-						const float RichWidth = Widget->getContentSize().width;
+						const float RichWidth{ Widget->getContentSize().width };
 						Widget->SetText("price", "Cost");
 						InContext.Expect(Widget->FindWidget("price") == nullptr && Widget->GetText("price") == "Cost", "a plain text is one label again");
 						Widget->SetText("price", "{icon:weapon_cannon}");
@@ -563,7 +563,7 @@ void AddWidgetLayoutTests(TestSuite& InSuite)
 						Bar->SetPartFraction("bar", 0.4f);
 						InContext.ExpectNear(Bar->GetPartShownFraction("bar"), 1.0f, 0.001f, "a drop does not jump");
 						Bar->update(0.3f);
-						const float Halfway = Bar->GetPartShownFraction("bar");
+						const float Halfway{ Bar->GetPartShownFraction("bar") };
 						InContext.Expect(Halfway < 1.0f && Halfway > 0.4f, "it eases towards the new value");
 						Bar->update(1.0f);
 						InContext.ExpectNear(Bar->GetPartShownFraction("bar"), 0.4f, 0.001f, "and arrives");

@@ -14,7 +14,8 @@ namespace
 	}
 }
 
-MusicDirector::MusicDirector(const MusicSettings& InSettings) : Settings(InSettings)
+MusicDirector::MusicDirector(const MusicSettings& InSettings)
+	: Settings(InSettings)
 {
 }
 
@@ -28,7 +29,7 @@ void MusicDirector::PlayTrack(const std::string& InTrack)
 
 void MusicDirector::Request(const MusicMood InMood, const bool bInNewTrack)
 {
-	const bool bInGame = InMood == MusicMood::Calm || InMood == MusicMood::Intense;
+	const bool bInGame{ InMood == MusicMood::Calm || InMood == MusicMood::Intense };
 	if (bPinned && bInGame && !bInNewTrack)
 	{
 		return;
@@ -58,7 +59,7 @@ void MusicDirector::Update(const float InDelta)
 			Request(Pending);
 		}
 	}
-	const float Step = Settings.FadeSeconds > 0.0f ? InDelta / Settings.FadeSeconds : 1.0f;
+	const float Step{ Settings.FadeSeconds > 0.0f ? InDelta / Settings.FadeSeconds : 1.0f };
 	Current.Volume = StepTowards(Current.Volume, Current.Target, Step);
 	Previous.Volume = StepTowards(Previous.Volume, Previous.Target, Step);
 	if (Previous.Volume <= 0.0f)
@@ -106,14 +107,16 @@ void MusicDirector::Switch(const std::string& InTrack)
 
 std::string MusicDirector::NextTrack(const MusicMood InMood)
 {
-	const TArray<std::string>& Tracks = InMood == MusicMood::Intense ? Settings.IntenseTracks
-		: InMood == MusicMood::Menu ? Settings.MenuTracks : Settings.CalmTracks;
+	const TArray<std::string>& Tracks{ InMood == MusicMood::Intense ? Settings.IntenseTracks
+									   : InMood == MusicMood::Menu	? Settings.MenuTracks
+																	: Settings.CalmTracks };
 	if (Tracks.IsEmpty())
 	{
 		return std::string();
 	}
-	size_t& Next = InMood == MusicMood::Intense ? NextIntense : InMood == MusicMood::Menu ? NextMenu : NextCalm;
-	const std::string Track = Tracks[Next % Tracks.Size()];
+	size_t& Next{ InMood == MusicMood::Intense ? NextIntense : InMood == MusicMood::Menu ? NextMenu
+																						 : NextCalm };
+	const std::string Track{ Tracks[Next % Tracks.Size()] };
 	Next = (Next + 1) % Tracks.Size();
 	return Track;
 }

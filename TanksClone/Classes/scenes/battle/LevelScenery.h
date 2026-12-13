@@ -50,18 +50,18 @@ private:
 	TArray<std::uint8_t> BuildWallMask() const;
 	TArray<std::uint8_t> BuildGroundMask(model::EMergeMaterial InMaterial) const;
 
-	const LevelData* Level = nullptr;
+	const LevelData* Level{ nullptr };
 	std::string Tileset;
-	unsigned Seed = 0;
-	bool bMerge = false;
-	bool bForestTiles = false;
+	unsigned Seed{ 0 };
+	bool bMerge{ false };
+	bool bForestTiles{ false };
 	TArray<std::uint8_t> ForestMask;
 	model::TileMergeSettings MergeSettings;
 	model::TileMergeSettings TuneSettings;
-	bool bTuneReady = false;
-	int AppliedQuality = -1;
-	TileMergeView* WallMerge = nullptr;
+	bool bTuneReady{ false };
+	int AppliedQuality{ -1 };
+	TileMergeView* WallMerge{ nullptr };
 	mutable view::cocos::DecorLayer* BigDecor = nullptr; // its live shadows follow the sun when the light is tuned
-	TileMergeView* FloorMerge = nullptr;
+	TileMergeView* FloorMerge{ nullptr };
 };
 } // namespace game::view::cocos

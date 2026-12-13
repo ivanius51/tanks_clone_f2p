@@ -28,13 +28,13 @@ public:
 	bool Accepts(const EObjectType InType, const ETeam InTeam) const
 	{
 		return (TypeMask == 0U || (TypeMask & Bit(static_cast<int>(InType))) != 0U)
-			&& (TeamMask == 0U || (TeamMask & Bit(static_cast<int>(InTeam))) != 0U);
+			   && (TeamMask == 0U || (TeamMask & Bit(static_cast<int>(InTeam))) != 0U);
 	}
 
 private:
 	static constexpr std::uint32_t Bit(const int InIndex) { return 1U << InIndex; }
 
-	std::uint32_t TypeMask = 0U;
-	std::uint32_t TeamMask = 0U;
+	std::uint32_t TypeMask{ 0U };
+	std::uint32_t TeamMask{ 0U };
 };
 } // namespace game::model

@@ -46,7 +46,7 @@ namespace tests
 
 		InSuite.Add("EditorLayout: docks, map and bars never overlap at any screen size or collapse state", [](TestContext& InContext)
 			{
-		const TArray<RectF> Screens = { RectF(0, 0, 1024, 576), RectF(0, 0, 1920, 1080), RectF(-80, 0, 1184, 864), RectF(0, 0, 640, 360), RectF(0, 0, 1280, 800) };
+		const TArray<RectF> Screens{ RectF(0, 0, 1024, 576), RectF(0, 0, 1920, 1080), RectF(-80, 0, 1184, 864), RectF(0, 0, 640, 360), RectF(0, 0, 1280, 800) };
 		for (const RectF& Bounds : Screens)
 		{
 			for (int Mask = 0; Mask < 8; ++Mask)
@@ -55,9 +55,9 @@ namespace tests
 				State.bLeftCollapsed = (Mask & 1) != 0;
 				State.bRightCollapsed = (Mask & 2) != 0;
 				State.bBottomCollapsed = (Mask & 4) != 0;
-				const EditorLayoutResult Layout = EditorLayout().Compute(Bounds, State);
-				const std::string Where = "width " + std::to_string(static_cast<int>(Bounds.Size.X)) + ", mask " + std::to_string(Mask);
-				const TArray<RectF> All = { Layout.LeftDock, Layout.RightDock, Layout.BottomDock, Layout.MapView, Layout.VerticalBar, Layout.HorizontalBar };
+				const EditorLayoutResult Layout{ EditorLayout().Compute(Bounds, State) };
+				const std::string Where{ "width " + std::to_string(static_cast<int>(Bounds.Size.X)) + ", mask " + std::to_string(Mask) };
+				const TArray<RectF> All{ Layout.LeftDock, Layout.RightDock, Layout.BottomDock, Layout.MapView, Layout.VerticalBar, Layout.HorizontalBar };
 				InContext.Expect(!HasOverlap(All), "no overlaps, " + Where);
 				for (const RectF& Rect : All)
 				{
@@ -73,18 +73,18 @@ namespace tests
 		const model::EditorLayoutSettings Settings;
 		const RectF Wide(0, 0, 1920, 1080);
 		EditorDockState State;
-		const float Open = EditorLayout().Compute(Wide, State).LeftDock.Size.X;
+		const float Open{ EditorLayout().Compute(Wide, State).LeftDock.Size.X };
 		State.bLeftCollapsed = true;
-		const EditorLayoutResult Closed = EditorLayout().Compute(Wide, State);
+		const EditorLayoutResult Closed{ EditorLayout().Compute(Wide, State) };
 		InContext.ExpectNear(Closed.LeftDock.Size.X, Settings.CollapsedSize, 0.01f, "a collapsed dock is its handle strip");
 		InContext.Expect(Open > Closed.LeftDock.Size.X, "collapsing frees room");
 		InContext.Expect(Closed.MapView.Size.X > EditorLayout().Compute(Wide, EditorDockState()).MapView.Size.X, "the map grows");
-		const EditorLayoutResult Narrow = EditorLayout().Compute(RectF(0, 0, 700, 400), EditorDockState());
+		const EditorLayoutResult Narrow{ EditorLayout().Compute(RectF(0, 0, 700, 400), EditorDockState()) };
 		InContext.Expect(Narrow.bLeftCollapsed && Narrow.bRightCollapsed, "both side docks collapse on a narrow window");
 		InContext.Expect(!EditorLayout().Compute(Wide, EditorDockState()).bRightCollapsed, "and stay open on a wide one");
 		EditorDockState Kept;
 		Kept.bAutoCollapse = false;
-		const EditorLayoutResult Open700 = EditorLayout().Compute(RectF(0, 0, 700, 400), Kept);
+		const EditorLayoutResult Open700{ EditorLayout().Compute(RectF(0, 0, 700, 400), Kept) };
 		InContext.Expect(!Open700.bLeftCollapsed && !Open700.bRightCollapsed, "with auto collapse off a narrow window keeps the docks open");
 		Kept.bLeftCollapsed = true;
 		InContext.Expect(EditorLayout().Compute(RectF(0, 0, 700, 400), Kept).bLeftCollapsed, "and an explicit collapse still wins"); });
@@ -113,7 +113,7 @@ namespace tests
 		InContext.Expect(View.CellAt(Vec2f(1, 319), 64, Cell) && Cell.Row == 0 && Cell.Column == 0, "top-left cell");
 		InContext.Expect(View.CellAt(Vec2f(639, 1), 64, Cell) && Cell.Row == 4 && Cell.Column == 9, "bottom-right cell");
 		InContext.Expect(!View.CellAt(Vec2f(640, 10), 64, Cell) && !View.CellAt(Vec2f(-1, 10), 64, Cell), "outside the map");
-		const Vec2f Centre = View.CellCenter(model::EditorCell{ 0, 2 }, 64);
+		const Vec2f Centre{ View.CellCenter(model::EditorCell{ 0, 2 }, 64) };
 		InContext.Expect(Centre == Vec2f(160, 288), "cell centre");
 		View.CenterOnCell(model::EditorCell{ 4, 9 }, 64);
 		InContext.Expect(View.GetScroll() == Vec2f(440, 0), "centring at the corner clamps"); });
@@ -125,7 +125,7 @@ namespace tests
 		View.SetContentSize(Vec2f(1600, 800));
 		const RectF HorizontalBar(0, 0, 400, 14);
 		const RectF VerticalBar(400, 14, 14, 400);
-		RectF Thumb = View.GetHorizontalThumb(HorizontalBar);
+		RectF Thumb{ View.GetHorizontalThumb(HorizontalBar) };
 		InContext.ExpectNear(Thumb.Size.X, 100.0f, 0.01f, "thumb length is the visible share");
 		InContext.ExpectNear(Thumb.GetMinX(), 0.0f, 0.01f, "thumb at the start");
 		View.SetScroll(Vec2f(1200, 400));
@@ -141,10 +141,10 @@ namespace tests
 
 		const RectF Minimap(0, 0, 100, 100);
 		View.SetScroll(Vec2f(0, 0));
-		const RectF Shown = View.GetMinimapViewRect(Minimap);
+		const RectF Shown{ View.GetMinimapViewRect(Minimap) };
 		InContext.ExpectNear(Shown.Size.X, 25.0f, 0.01f, "minimap view width");
 		InContext.ExpectNear(Shown.Size.Y, 25.0f, 0.01f, "minimap view height");
-		const Vec2f Point = View.MinimapToContent(Minimap, Minimap.GetCenter());
+		const Vec2f Point{ View.MinimapToContent(Minimap, Minimap.GetCenter()) };
 		InContext.Expect(Point == Vec2f(800, 400), "the minimap centre is the content centre"); });
 	}
 

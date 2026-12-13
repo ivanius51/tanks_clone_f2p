@@ -26,7 +26,7 @@ NullObjectVisual::~NullObjectVisual()
 {
 	if (bQueued)
 	{
-		std::vector<NullObjectVisual*>& Pending = PendingDetaches();
+		std::vector<NullObjectVisual*>& Pending{ PendingDetaches() };
 		Pending.erase(std::remove(Pending.begin(), Pending.end(), this), Pending.end());
 	}
 }
@@ -44,7 +44,7 @@ void NullObjectVisual::Detach()
 {
 	bQueued = false;
 	bDetached = true;
-	const TFunction<void()> Detached = OnDetached;
+	const TFunction<void()> Detached{ OnDetached };
 	if (Detached)
 	{
 		Detached();
@@ -81,7 +81,7 @@ NullObjectVisual::NullObjectVisual(const model::Vec2f& InSize)
 NullViewFactory::NullViewFactory(const float InTileSize)
 	: TileSize(InTileSize)
 {
-	const model::IConfigNode& Config = GameContext::Get<ConfigReader>().GetConfig(config_refs::ResolveId(ids::configs::FrameSizes));
+	const model::IConfigNode& Config{ GameContext::Get<ConfigReader>().GetConfig(config_refs::ResolveId(ids::configs::FrameSizes)) };
 	const model::IConfigNode* const Frames = Config.FindChild("frames");
 	if (!Frames)
 	{
@@ -93,8 +93,8 @@ NullViewFactory::NullViewFactory(const float InTileSize)
 		const model::IConfigNode* const Size = Frames->FindChild(Name);
 		if (Size && Size->GetItemCount() == 2)
 		{
-			const std::optional<double> Width = Size->GetItem(0)->ReadNumber();
-			const std::optional<double> Height = Size->GetItem(1)->ReadNumber();
+			const std::optional<double> Width{ Size->GetItem(0)->ReadNumber() };
+			const std::optional<double> Height{ Size->GetItem(1)->ReadNumber() };
 			if (Width && Height)
 			{
 				FrameSizes.InsertOrAssign(FPersistentString{ Name }, model::Vec2f(static_cast<float>(*Width), static_cast<float>(*Height)));
@@ -111,7 +111,7 @@ model::Vec2f NullViewFactory::FindSpriteSize(const model::JsonValue::Object& InD
 		return model::Vec2f(TileSize, TileSize);
 	}
 	// The body of a tank is its hull frame, as in a real run; the full frame (with the turret) comes second.
-	const std::string Name = Texture->AsString();
+	const std::string Name{ Texture->AsString() };
 	for (const std::string& Candidate : { Name + "_hull", Name })
 	{
 		if (const model::Vec2f* const Found = FrameSizes.Find(std::string_view(Candidate)))
@@ -128,7 +128,7 @@ bool NullViewFactory::Attach(GameObjectState& InObject, const EObjectType, const
 	{
 		return false;
 	}
-	auto Visual = MakeUnique<NullObjectVisual>(FindSpriteSize(InData));
+	auto Visual{ MakeUnique<NullObjectVisual>(FindSpriteSize(InData)) };
 	// The config's own scale, which the engine applies to the node before the object reads it back.
 	if (const model::JsonValue* const Scale = InData.Find("scale"))
 	{

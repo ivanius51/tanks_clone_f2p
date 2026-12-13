@@ -10,11 +10,11 @@ namespace game::model
 
 namespace
 {
-	constexpr std::uint32_t Magic = 0x4C505254; // "TRPL"
+	constexpr std::uint32_t Magic{ 0x4C505254 }; // "TRPL"
 	// 3 adds the seats' loadouts; 2 is still read.
-	constexpr std::uint64_t FormatVersion = 3;
-	constexpr std::uint64_t OldestReadVersion = 2;
-	constexpr std::uint64_t MaxEntries = 4u * 1024u * 1024u;
+	constexpr std::uint64_t FormatVersion{ 3 };
+	constexpr std::uint64_t OldestReadVersion{ 2 };
+	constexpr std::uint64_t MaxEntries{ 4u * 1024u * 1024u };
 
 	/** The records after the header, in the order they happened. */
 	enum class ERecord : std::uint8_t
@@ -68,10 +68,10 @@ namespace
 
 	bool ReadColor(BinaryReader& InReader, Color& OutColor)
 	{
-		const bool bSet = InReader.ReadU8() != 0;
-		const std::uint8_t Red = InReader.ReadU8();
-		const std::uint8_t Green = InReader.ReadU8();
-		const std::uint8_t Blue = InReader.ReadU8();
+		const bool bSet{ InReader.ReadU8() != 0 };
+		const std::uint8_t Red{ InReader.ReadU8() };
+		const std::uint8_t Green{ InReader.ReadU8() };
+		const std::uint8_t Blue{ InReader.ReadU8() };
 		OutColor = Color(Red, Green, Blue);
 		return bSet;
 	}
@@ -125,16 +125,16 @@ void Replay::Write(std::ostream& InStream) const
 {
 	BinaryWriter Writer(InStream);
 	WriteHeader(Writer, Seed, Preconditions);
-	std::size_t Command = 0;
-	std::size_t Check = 0;
-	std::size_t Loadout = 0;
+	std::size_t Command{ 0 };
+	std::size_t Check{ 0 };
+	std::size_t Loadout{ 0 };
 	for (; Loadout < Loadouts.Size() && Loadouts[Loadout].Tick == 0; ++Loadout)
 	{
 		WriteLoadout(Writer, Loadouts[Loadout].Seat, Loadouts[Loadout].Loadout);
 	}
 	for (std::size_t Index = 0; Index < Frames.Size(); ++Index)
 	{
-		const std::uint32_t Tick = static_cast<std::uint32_t>(Index + 1);
+		const std::uint32_t Tick{ static_cast<std::uint32_t>(Index + 1) };
 		WriteNumber(Writer, ERecord::Frame, Frames[Index].Microseconds);
 		if (Frames[Index].DueEvents > 0)
 		{
@@ -167,23 +167,23 @@ std::optional<Replay> Replay::Read(std::istream& InStream)
 	{
 		return std::nullopt;
 	}
-	const std::uint64_t Version = Reader.ReadVarUint();
+	const std::uint64_t Version{ Reader.ReadVarUint() };
 	if (Version < OldestReadVersion || Version > FormatVersion)
 	{
 		return std::nullopt;
 	}
 	Replay Result;
 	Result.Seed = Reader.ReadU64();
-	ReplayPreconditions& Before = Result.Preconditions;
+	ReplayPreconditions& Before{ Result.Preconditions };
 	Before.Level = Reader.ReadString();
 	Before.LevelData = Reader.ReadString();
 	Before.LevelIndex = static_cast<int>(static_cast<std::uint32_t>(Reader.ReadVarUint()));
 	Before.Difficulty = Reader.ReadString();
-	const std::uint64_t UpgradeCount = Reader.ReadVarUint();
+	const std::uint64_t UpgradeCount{ Reader.ReadVarUint() };
 	for (std::uint64_t Index = 0; Reader.IsOk() && Index < UpgradeCount && Index < MaxEntries; ++Index)
 	{
-		std::string Id = Reader.ReadString();
-		const int Level = static_cast<int>(Reader.ReadVarUint());
+		std::string Id{ Reader.ReadString() };
+		const int Level{ static_cast<int>(Reader.ReadVarUint()) };
 		Before.Upgrades.PushBack({ std::move(Id), Level });
 	}
 	Before.LevelDeaths = static_cast<int>(Reader.ReadVarUint());
@@ -195,15 +195,15 @@ std::optional<Replay> Replay::Read(std::istream& InStream)
 
 	while (Reader.IsOk() && Result.Frames.Size() < MaxEntries)
 	{
-		const ERecord Record = static_cast<ERecord>(Reader.ReadU8());
-		const std::uint32_t Tick = static_cast<std::uint32_t>(Result.Frames.Size());
+		const ERecord Record{ static_cast<ERecord>(Reader.ReadU8()) };
+		const std::uint32_t Tick{ static_cast<std::uint32_t>(Result.Frames.Size()) };
 		if (Record == ERecord::Command)
 		{
 			ScriptStep Step;
 			Step.Kind = ScriptStepKind::Command;
 			Step.Tick = Tick;
 			Step.Actor = Reader.ReadString();
-			const std::uint8_t Command = Reader.ReadU8();
+			const std::uint8_t Command{ Reader.ReadU8() };
 			if (!Reader.IsOk() || Command >= static_cast<std::uint8_t>(ECommandType::Count))
 			{
 				break;
@@ -217,11 +217,11 @@ std::optional<Replay> Replay::Read(std::istream& InStream)
 			ReplayLoadout Entry;
 			Entry.Tick = Tick;
 			Entry.Seat = Reader.ReadU8();
-			const std::uint64_t Count = Reader.ReadVarUint();
+			const std::uint64_t Count{ Reader.ReadVarUint() };
 			for (std::uint64_t Index = 0; Reader.IsOk() && Index < Count && Index < MaxEntries; ++Index)
 			{
-				std::string Id = Reader.ReadString();
-				const int Level = static_cast<int>(Reader.ReadVarUint());
+				std::string Id{ Reader.ReadString() };
+				const int Level{ static_cast<int>(Reader.ReadVarUint()) };
 				Entry.Loadout.Upgrades.PushBack({ std::move(Id), Level });
 			}
 			Entry.Loadout.DamageSteps = static_cast<int>(Reader.ReadVarUint());
@@ -235,7 +235,7 @@ std::optional<Replay> Replay::Read(std::istream& InStream)
 			continue;
 		}
 		// A check is a hash, the other records are small numbers; all are written the same way.
-		const std::uint64_t Value = Reader.ReadVarUint();
+		const std::uint64_t Value{ Reader.ReadVarUint() };
 		if (!Reader.IsOk())
 		{
 			break;
@@ -274,7 +274,7 @@ const ReplayCheck* Replay::FindCheck(const std::uint32_t InTick) const
 
 const SeatLoadout* Replay::FindLoadout(const std::uint8_t InSeat, const std::uint32_t InTick) const
 {
-	const SeatLoadout* Found = nullptr;
+	const SeatLoadout* Found{ nullptr };
 	for (const ReplayLoadout& Entry : Loadouts)
 	{
 		if (Entry.Seat == InSeat && Entry.Tick <= InTick)

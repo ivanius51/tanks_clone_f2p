@@ -173,7 +173,7 @@ void AddGameContextTests(TestSuite& InSuite)
 
 	InSuite.Add("GameContext: the game runs with every manager created", [](TestContext& InContext)
 		{
-						const GameContext& Context = GameContext::Get();
+						const GameContext& Context{ GameContext::Get() };
 						InContext.Expect(Context.IsInitialized(), "initialized");
 						InContext.Expect(&Context.GetManager<ConfigReader>() == &GameContext::Get<ConfigReader>(), "one ConfigReader"); });
 }

@@ -25,7 +25,7 @@ const model::DifficultyDef& DifficultyManager::GetCurrent() const
 
 void DifficultyManager::SelectNext()
 {
-	std::string& Difficulty = GameContext::Get<ProfileManager>().GetOwner().Difficulty;
+	std::string& Difficulty{ GameContext::Get<ProfileManager>().GetOwner().Difficulty };
 	Difficulty = Book.GetNextId(Difficulty);
 }
 

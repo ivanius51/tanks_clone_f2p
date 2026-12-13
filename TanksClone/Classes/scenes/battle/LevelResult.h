@@ -20,15 +20,15 @@ using ResultAction = TFunction<void(), 32>;
 /** What the end of a level looks at; the callbacks belong to the game scene. */
 struct LevelResultContext
 {
-	cocos2d::Node* Host = nullptr;
-	model::GameSession* Session = nullptr;
-	int LevelIndex = 0;
-	bool bCustom = false;
-	bool bPlayback = false;
-	bool bFromEditor = false;
-	bool bPlayerHurt = false;
+	cocos2d::Node* Host{ nullptr };
+	model::GameSession* Session{ nullptr };
+	int LevelIndex{ 0 };
+	bool bCustom{ false };
+	bool bPlayback{ false };
+	bool bFromEditor{ false };
+	bool bPlayerHurt{ false };
 	std::string CampaignId;
-	int CampaignPosition = 0;
+	int CampaignPosition{ 0 };
 	std::string LoseReasonKey;
 	ResultAction Restart;
 	ResultAction Leave;

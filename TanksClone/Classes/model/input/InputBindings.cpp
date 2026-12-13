@@ -127,7 +127,7 @@ InputBindings InputBindings::FromConfig(const IConfigNode& InNode, const bool bI
 	{
 		for (const std::string& Name : Contexts->GetKeys())
 		{
-			const InputContext Context = FindContext(Name);
+			const InputContext Context{ FindContext(Name) };
 			if (Context == InputContext::Count || Context == InputContext::Debug)
 			{
 				Result.Errors.PushBack("unknown input context '" + Name + "'");
@@ -141,7 +141,7 @@ InputBindings InputBindings::FromConfig(const IConfigNode& InNode, const bool bI
 		Result.Errors.PushBack("no \"contexts\" section");
 	}
 
-	const IConfigNode* Debug = InNode.FindChild(DebugKey);
+	const IConfigNode* Debug{ InNode.FindChild(DebugKey) };
 	if (bInWithDebug && Debug)
 	{
 		Result.ReadContext(InputContext::Debug, *Debug);
@@ -151,7 +151,7 @@ InputBindings InputBindings::FromConfig(const IConfigNode& InNode, const bool bI
 		for (const std::string& Name : Labels->GetKeys())
 		{
 			std::string Label;
-			const PadButton Found = FindPadButton(Name);
+			const PadButton Found{ FindPadButton(Name) };
 			if (Found != PadButton::Other && Labels->TryRead(Name, Label))
 			{
 				Result.PadLabels[Found] = Label;
@@ -167,7 +167,7 @@ InputBindings InputBindings::FromConfig(const IConfigNode& InNode, const bool bI
 
 const InputButton* InputBindings::FindButton(const InputContext InContext, const InputAction InAction, const InputDevice InDevice) const
 {
-	const TArray<InputButton>& Buttons = GetButtons(InContext, InAction);
+	const TArray<InputButton>& Buttons{ GetButtons(InContext, InAction) };
 	const auto Found = std::find_if(Buttons.begin(), Buttons.end(), [InDevice](const InputButton& InButton)
 		{ return InButton.Device == InDevice; });
 	if (Found != Buttons.end())
@@ -194,13 +194,13 @@ void InputBindings::ReadContext(const InputContext InContext, const IConfigNode&
 {
 	for (const std::string& Name : InActions.GetKeys())
 	{
-		const InputAction Action = FindAction(Name);
+		const InputAction Action{ FindAction(Name) };
 		if (Action == InputAction::Count)
 		{
 			Errors.PushBack(GetContextName(InContext) + ": unknown action '" + Name + "'");
 			continue;
 		}
-		const IConfigNode& Buttons = *InActions.FindChild(Name);
+		const IConfigNode& Buttons{ *InActions.FindChild(Name) };
 		for (std::size_t Index = 0; Index < Buttons.GetItemCount(); ++Index)
 		{
 			InputButton Button;
@@ -218,17 +218,17 @@ void InputBindings::ReadContext(const InputContext InContext, const IConfigNode&
 
 bool InputBindings::ReadButton(const IConfigNode& InNode, InputButton& OutButton)
 {
-	const int Player = InNode.GetValueOr("player", 1);
+	const int Player{ InNode.GetValueOr("player", 1) };
 	std::string Name;
 	if (InNode.TryRead("key", Name))
 	{
-		const Key Found = FindKey(Name);
+		const Key Found{ FindKey(Name) };
 		OutButton = InputButton::FromKey(Found, Player);
 		return Found != Key::Other;
 	}
 	if (InNode.TryRead("pad", Name))
 	{
-		const PadButton Found = FindPadButton(Name);
+		const PadButton Found{ FindPadButton(Name) };
 		OutButton = InputButton::FromPad(Found, Player);
 		return Found != PadButton::Other;
 	}
@@ -237,7 +237,7 @@ bool InputBindings::ReadButton(const IConfigNode& InNode, InputButton& OutButton
 
 void InputBindings::Bind(const InputContext InContext, const InputAction InAction, const InputButton& InButton)
 {
-	TArray<InputAction>& Actions = Contexts[IndexOf(InContext)][InButton];
+	TArray<InputAction>& Actions{ Contexts[IndexOf(InContext)][InButton] };
 	if (std::find(Actions.begin(), Actions.end(), InAction) == Actions.end())
 	{
 		Actions.PushBack(InAction);
@@ -252,7 +252,7 @@ const TArray<InputAction>& InputBindings::Find(const InputContext InContext, con
 	{
 		return None;
 	}
-	const auto& Map = Contexts[IndexOf(InContext)];
+	const auto& Map{ Contexts[IndexOf(InContext)] };
 	auto* const Found = Map.Find(InButton);
 	return Found ? *Found : None;
 }

@@ -12,7 +12,7 @@ namespace game::view::cocos
 /** What the tilted tank adds to the shared camera and light ("tilt" in configs/looks/tank_look.json): the color of the hull side. */
 struct TankTiltSettings
 {
-	bool bEnabled = true;
+	bool bEnabled{ true };
 	cocos2d::Color3B WallColor{ 30, 32, 30 };
 
 	static TankTiltSettings Load();

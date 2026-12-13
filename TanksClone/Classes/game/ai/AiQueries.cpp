@@ -41,17 +41,17 @@ Wall* AiQueries::FindSolidAhead(const Vehicle& InOwner, const float InRange, flo
 	{
 		return nullptr;
 	}
-	const model::Vec2f From = InOwner.GetPosition();
-	const model::Vec2f Direction = InOwner.GetDirection();
-	const float Half = TileSize * 0.12f;
-	Wall* Nearest = nullptr;
+	const model::Vec2f From{ InOwner.GetPosition() };
+	const model::Vec2f Direction{ InOwner.GetDirection() };
+	const float Half{ TileSize * 0.12f };
+	Wall* Nearest{ nullptr };
 	GameContext::Get<ObjectsFactory>().ForEachObject<Wall>([&](Wall& InWall)
 		{
 		if (!InWall.IsInWorld() || InWall.IsDestroying() || InWall.IsPassable())
 		{
 			return;
 		}
-		float Fraction = 1.0f;
+		float Fraction{ 1.0f };
 		if (InWall.SweepHit(From, From + Direction * OutDistance, model::Vec2f(Half, Half), Fraction))
 		{
 			OutDistance *= Fraction;
@@ -62,18 +62,18 @@ Wall* AiQueries::FindSolidAhead(const Vehicle& InOwner, const float InRange, flo
 
 bool AiQueries::IsShieldedAhead(const Vehicle& InOwner, const float InDistance)
 {
-	const WeaponDef& Weapon = InOwner.GetActiveWeapon();
+	const WeaponDef& Weapon{ InOwner.GetActiveWeapon() };
 	if (Weapon.bLobbed)
 	{
 		return false;
 	}
-	float Distance = 0.0f;
+	float Distance{ 0.0f };
 	const Wall* const Solid = FindSolidAhead(InOwner, InDistance, Distance);
 	if (!Solid || Solid->IsDestroyable())
 	{
 		return false;
 	}
-	const model::JsonValue& Bullet = GameContext::Get<ConfigReader>().GetObjectData(Weapon.BulletConfig).Values;
+	const model::JsonValue& Bullet{ GameContext::Get<ConfigReader>().GetObjectData(Weapon.BulletConfig).Values };
 	return !(Bullet.IsObject() && Bullet.GetMembers().Find("breaks_stone") && Bullet.GetMembers().Find("breaks_stone")->AsBool(false));
 }
 
@@ -83,19 +83,19 @@ bool AiQueries::IsAllyAhead(const Vehicle& InOwner, const float InRange, const f
 	{
 		return false;
 	}
-	float WallDistance = 0.0f;
+	float WallDistance{ 0.0f };
 	FindSolidAhead(InOwner, InRange, WallDistance);
-	const model::Vec2f From = InOwner.GetPosition();
-	const model::Vec2f Direction = InOwner.GetDirection();
-	bool bFound = false;
+	const model::Vec2f From{ InOwner.GetPosition() };
+	const model::Vec2f Direction{ InOwner.GetDirection() };
+	bool bFound{ false };
 	GameContext::Get<ObjectsFactory>().ForEachObject<Vehicle>([&](Vehicle& InTank)
 		{
 		if (bFound || &InTank == &InOwner || InTank.IsDestroying() || !InTank.IsInWorld() || InTank.GetTeam() != InOwner.GetTeam())
 		{
 			return;
 		}
-		const model::Vec2f Delta = InTank.GetPosition() - From;
-		const float Along = Delta.Dot(Direction);
+		const model::Vec2f Delta{ InTank.GetPosition() - From };
+		const float Along{ Delta.Dot(Direction) };
 		bFound = Along > 0.0f && Along < WallDistance && std::fabs(Delta.Cross(Direction)) < InTolerance; });
 	return bFound;
 }
@@ -106,19 +106,19 @@ GameObjectState* AiQueries::FindBreakableAhead(const Vehicle& InOwner, const flo
 	{
 		return nullptr;
 	}
-	const model::Vec2f From = InOwner.GetPosition();
-	const model::Vec2f Direction = InOwner.GetDirection();
-	const float HalfWidth = TileSize * 0.4f;
-	GameObjectState* Nearest = nullptr;
-	float NearestDistance = InRange;
+	const model::Vec2f From{ InOwner.GetPosition() };
+	const model::Vec2f Direction{ InOwner.GetDirection() };
+	const float HalfWidth{ TileSize * 0.4f };
+	GameObjectState* Nearest{ nullptr };
+	float NearestDistance{ InRange };
 	GameContext::Get<ObjectsFactory>().FindObjectIf([&](const FGameObjectHandle& InObject)
 		{
 		if (!InObject->IsInWorld() || InObject->IsDestroying() || InObject->GetType() == EObjectType::Vehicle || InObject->GetTeam() == ETeam::Enemy)
 		{
 			return false;
 		}
-		const bool bMine = InObject->GetType() == EObjectType::Bullet && ObjectCast<Bullet>(InObject.Get())->GetVelocity().IsZero();
-		const bool bBlocker = InObject->GetType() == EObjectType::Wall && !InObject->IsPassable();
+		const bool bMine{ InObject->GetType() == EObjectType::Bullet && ObjectCast<Bullet>(InObject.Get())->GetVelocity().IsZero() };
+		const bool bBlocker{ InObject->GetType() == EObjectType::Wall && !InObject->IsPassable() };
 		if (!bMine && !bBlocker)
 		{
 			return false;
@@ -127,8 +127,8 @@ GameObjectState* AiQueries::FindBreakableAhead(const Vehicle& InOwner, const flo
 		{
 			return false;
 		}
-		const model::Vec2f Delta = InObject->GetPosition() - From;
-		const float Along = Delta.Dot(Direction);
+		const model::Vec2f Delta{ InObject->GetPosition() - From };
+		const float Along{ Delta.Dot(Direction) };
 		if (Along > 0.0f && Along < NearestDistance && std::fabs(Delta.Cross(Direction)) < HalfWidth)
 		{
 			NearestDistance = Along;
@@ -136,7 +136,7 @@ GameObjectState* AiQueries::FindBreakableAhead(const Vehicle& InOwner, const flo
 		}
 		return false; });
 	// The solid cells decide, not the wall's centre: a carved gap lets the shot through, a stone cell in front shields what is behind.
-	float WallDistance = 0.0f;
+	float WallDistance{ 0.0f };
 	Wall* const Solid = FindSolidAhead(InOwner, NearestDistance, WallDistance);
 	if (Solid)
 	{
@@ -153,15 +153,15 @@ namespace
 	}
 
 	// The wall's solid cells that stand inside a grid cell, away from its edges (touching an edge is not blocking).
-	constexpr float CellInset = 4.0f;
+	constexpr float CellInset{ 4.0f };
 
-	constexpr float PathAlignTolerance = 8.0f;
-	constexpr float PathCentredTolerance = 2.5f;
+	constexpr float PathAlignTolerance{ 8.0f };
+	constexpr float PathCentredTolerance{ 2.5f };
 }
 
 model::GridPath AiQueries::BuildPathGrid(const Vehicle& InOwner)
 {
-	const model::RectF Bounds = InOwner.GetBounds();
+	const model::RectF Bounds{ InOwner.GetBounds() };
 	model::GridPath Grid(static_cast<int>(Bounds.Size.X / TileSize), static_cast<int>(Bounds.Size.Y / TileSize));
 	GameContext::Get<ObjectsFactory>().ForEachObject<Wall>([&Grid](Wall& InObject)
 		{
@@ -169,10 +169,10 @@ model::GridPath AiQueries::BuildPathGrid(const Vehicle& InOwner)
 		{
 			return;
 		}
-		const model::CellPass Pass = InObject.IsDestroyable() ? model::CellPass::Breakable : model::CellPass::Blocked;
-		const model::RectF Box = InObject.GetCollisionRect();
-		const model::GridCell Low = CellOf(Box.Origin);
-		const model::GridCell High = CellOf(Box.Origin + Box.Size);
+		const model::CellPass Pass{ InObject.IsDestroyable() ? model::CellPass::Breakable : model::CellPass::Blocked };
+		const model::RectF Box{ InObject.GetCollisionRect() };
+		const model::GridCell Low{ CellOf(Box.Origin) };
+		const model::GridCell High{ CellOf(Box.Origin + Box.Size) };
 		for (int Y = Low.Y; Y <= High.Y; ++Y)
 		{
 			for (int X = Low.X; X <= High.X; ++X)
@@ -208,16 +208,16 @@ ECommandType AiQueries::StepAlongPath(const Vehicle& InOwner, const TArray<model
 	{
 		return ECommandType::Undefined;
 	}
-	const model::GridCell From = CellOf(InOwner.GetPosition());
+	const model::GridCell From{ CellOf(InOwner.GetPosition()) };
 	const model::Vec2f Step(static_cast<float>(Path.Front().X - From.X), static_cast<float>(Path.Front().Y - From.Y));
 	// The path is cells, the tank is a body: centre it in its cell across the step first, or its side catches the corner of the next cell's wall.
 	const model::Vec2f Centre((From.X + 0.5f) * TileSize, (From.Y + 0.5f) * TileSize);
-	const model::Vec2f Off = InOwner.GetPosition() - Centre;
+	const model::Vec2f Off{ InOwner.GetPosition() - Centre };
 	// Once centring, go on until close; starting it needs a larger miss. Otherwise the tank flips between centring and stepping.
-	const bool bStepsSideways = std::fabs(Step.X) > std::fabs(Step.Y);
-	const bool bCentring = bStepsSideways ? (InPrevious == ECommandType::MoveForward || InPrevious == ECommandType::MoveBack)
-										  : (InPrevious == ECommandType::MoveLeft || InPrevious == ECommandType::MoveRight);
-	const float Tolerance = bCentring ? PathCentredTolerance : PathAlignTolerance;
+	const bool bStepsSideways{ std::fabs(Step.X) > std::fabs(Step.Y) };
+	const bool bCentring{ bStepsSideways ? (InPrevious == ECommandType::MoveForward || InPrevious == ECommandType::MoveBack)
+										 : (InPrevious == ECommandType::MoveLeft || InPrevious == ECommandType::MoveRight) };
+	const float Tolerance{ bCentring ? PathCentredTolerance : PathAlignTolerance };
 	if (bInCentre && bStepsSideways && std::fabs(Off.Y) > Tolerance)
 	{
 		return Off.Y > 0.0f ? ECommandType::MoveBack : ECommandType::MoveForward;
@@ -238,10 +238,10 @@ Vehicle* AiQueries::FindVisiblePlayer(const Vehicle& InObserver)
 {
 	Vehicle* const Main = FindPlayer();
 	// The main player as seen alone: what the enemies hunted before there were allies.
-	Vehicle* Seen = Main;
+	Vehicle* Seen{ Main };
 	if (Main && Main->IsConcealed() && Main->IsInWorld() && InObserver.IsInWorld())
 	{
-		const float Distance = Main->GetPosition().DistanceTo(InObserver.GetPosition());
+		const float Distance{ Main->GetPosition().DistanceTo(InObserver.GetPosition()) };
 		Seen = Distance <= Main->GetConcealSightTiles() * TileSize ? Main : nullptr;
 	}
 	if (!InObserver.IsInWorld())
@@ -249,15 +249,15 @@ Vehicle* AiQueries::FindVisiblePlayer(const Vehicle& InObserver)
 		return Seen;
 	}
 	// An ally of the player's team that the observer can see may be nearer than the main player.
-	Vehicle* Nearest = Seen;
-	float BestDistance = Seen ? Seen->GetPosition().DistanceTo(InObserver.GetPosition()) : 0.0f;
+	Vehicle* Nearest{ Seen };
+	float BestDistance{ Seen ? Seen->GetPosition().DistanceTo(InObserver.GetPosition()) : 0.0f };
 	GameContext::Get<ObjectsFactory>().ForEachObject<Vehicle>([&](Vehicle& InTank)
 		{
 		if (&InTank == Main || InTank.GetTeam() != ETeam::Player || InTank.IsDestroying() || !InTank.IsInWorld())
 		{
 			return;
 		}
-		const float Distance = InTank.GetPosition().DistanceTo(InObserver.GetPosition());
+		const float Distance{ InTank.GetPosition().DistanceTo(InObserver.GetPosition()) };
 		if (InTank.IsConcealed() && Distance > InTank.GetConcealSightTiles() * TileSize)
 		{
 			return;
@@ -285,18 +285,18 @@ Wall* AiQueries::FindBase()
 
 Vehicle* AiQueries::FindNearestEnemy(const model::Vec2f& InFrom, const Vehicle* const InPreferred)
 {
-	constexpr float PreferredSlack = 1.6f;
-	Vehicle* Nearest = nullptr;
-	Vehicle* Preferred = nullptr;
-	float PreferredDistance = 0.0f;
-	float BestDistance = 0.0f;
+	constexpr float PreferredSlack{ 1.6f };
+	Vehicle* Nearest{ nullptr };
+	Vehicle* Preferred{ nullptr };
+	float PreferredDistance{ 0.0f };
+	float BestDistance{ 0.0f };
 	GameContext::Get<ObjectsFactory>().ForEachObject<Vehicle>([&](Vehicle& InTank)
 		{
 		if (InTank.GetTeam() != ETeam::Enemy || InTank.IsDestroying() || !InTank.IsInWorld())
 		{
 			return;
 		}
-		const float Distance = InTank.GetPosition().DistanceTo(InFrom);
+		const float Distance{ InTank.GetPosition().DistanceTo(InFrom) };
 		if (&InTank == InPreferred)
 		{
 			Preferred = &InTank;
@@ -317,8 +317,8 @@ ECommandType AiQueries::RandomMove()
 
 ECommandType AiQueries::RandomMove(model::Random& InOutRandom)
 {
-	const int First = static_cast<int>(ECommandType::MoveForward);
-	const int Last = static_cast<int>(ECommandType::MoveRight);
+	const int First{ static_cast<int>(ECommandType::MoveForward) };
+	const int Last{ static_cast<int>(ECommandType::MoveRight) };
 	return static_cast<ECommandType>(InOutRandom.Int(First, Last));
 }
 

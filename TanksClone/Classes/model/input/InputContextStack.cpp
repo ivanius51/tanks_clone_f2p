@@ -8,7 +8,7 @@ namespace game::model
 
 namespace
 {
-	constexpr InputContextStack::ContextId BaseId = 0;
+	constexpr InputContextStack::ContextId BaseId{ 0 };
 }
 
 InputContextStack::InputContextStack(const InputBindings& InBindings, const InputContext InBase)
@@ -24,7 +24,7 @@ void InputContextStack::SetSink(const EventSink& InSink)
 
 InputContextStack::ContextId InputContextStack::Push(const InputContext InContext)
 {
-	const bool bTopChanges = GetActive() != InContext;
+	const bool bTopChanges{ GetActive() != InContext };
 	if (bTopChanges)
 	{
 		ReleaseAll();
@@ -39,12 +39,13 @@ void InputContextStack::Remove(const ContextId InId)
 	{
 		return;
 	}
-	const auto Found = std::find_if(Stack.begin(), Stack.end(), [InId](const Entry& InEntry) { return InEntry.Id == InId; });
+	const auto Found = std::find_if(Stack.begin(), Stack.end(), [InId](const Entry& InEntry)
+		{ return InEntry.Id == InId; });
 	if (Found == Stack.end())
 	{
 		return;
 	}
-	const InputContext ActiveBefore = GetActive();
+	const InputContext ActiveBefore{ GetActive() };
 	Stack.Erase(Found);
 	if (GetActive() != ActiveBefore)
 	{
@@ -66,11 +67,11 @@ void InputContextStack::OnButton(const InputButton& InButton, const bool bInPres
 		{
 			return;
 		}
-		const TArray<InputAction> Actions = *Held;
+		const TArray<InputAction> Actions{ *Held };
 		HeldButtons.Remove(InButton);
 		for (const InputAction Action : Actions)
 		{
-			int& Count = HeldCount[static_cast<std::size_t>(Action)];
+			int& Count{ HeldCount[static_cast<std::size_t>(Action)] };
 			Count = std::max(0, Count - 1);
 			if (Count == 0)
 			{
@@ -84,8 +85,8 @@ void InputContextStack::OnButton(const InputButton& InButton, const bool bInPres
 	{
 		return;
 	}
-	TArray<InputAction> Actions = Bindings.Find(GetActive(), InButton);
-	const TArray<InputAction>& DebugActions = Bindings.Find(InputContext::Debug, InButton);
+	TArray<InputAction> Actions{ Bindings.Find(GetActive(), InButton) };
+	const TArray<InputAction>& DebugActions{ Bindings.Find(InputContext::Debug, InButton) };
 	Actions.Insert(Actions.end(), DebugActions.begin(), DebugActions.end());
 	if (Actions.IsEmpty())
 	{

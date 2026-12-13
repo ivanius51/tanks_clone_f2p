@@ -12,7 +12,7 @@ namespace game::model
 struct SeatLoadout
 {
 	TArray<std::pair<std::string, int>> Upgrades;
-	int DamageSteps = 0;
+	int DamageSteps{ 0 };
 	TankSlotColors Colors;
 };
 } // namespace game::model

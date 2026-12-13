@@ -47,7 +47,7 @@ bool LevelLegend::FromConfig(const IConfigNode& InNode)
 	Entries.Clear();
 	Grounds.Clear();
 	Errors.Clear();
-	const bool bRead = ReadEntries(InNode);
+	const bool bRead{ ReadEntries(InNode) };
 	ReadGrounds(InNode);
 	return bRead;
 }
@@ -73,8 +73,8 @@ void LevelLegend::ReadGrounds(const IConfigNode& InNode)
 	}
 	for (std::size_t Index = 0; Index < GroundNode->GetItemCount(); ++Index)
 	{
-		const IConfigNode& Item = *GroundNode->GetItem(Index);
-		const std::string Tile = Item.GetValueOr("tile", "");
+		const IConfigNode& Item{ *GroundNode->GetItem(Index) };
+		const std::string Tile{ Item.GetValueOr("tile", "") };
 		if (Tile.size() != 1 || FindGround(Tile[0]) || Find(Tile[0]))
 		{
 			Errors.PushBack("ground entry with a bad or repeated tile '" + Tile + "'");
@@ -113,8 +113,8 @@ bool LevelLegend::ReadEntries(const IConfigNode& InNode)
 
 	for (std::size_t Index = 0; Index < TilesNode->GetItemCount(); ++Index)
 	{
-		const IConfigNode& Item = *TilesNode->GetItem(Index);
-		const std::string Tiles = Item.GetValueOr("tile", "");
+		const IConfigNode& Item{ *TilesNode->GetItem(Index) };
+		const std::string Tiles{ Item.GetValueOr("tile", "") };
 		LegendEntry Template;
 		if (Tiles.empty())
 		{
@@ -133,7 +133,7 @@ bool LevelLegend::ReadEntries(const IConfigNode& InNode)
 				Errors.PushBack(std::string("tile '") + Tile + "' is listed twice");
 				continue;
 			}
-			LegendEntry Entry = Template;
+			LegendEntry Entry{ Template };
 			Entry.Tile = Tile;
 			Entries.PushBack(Entry);
 		}
@@ -143,7 +143,7 @@ bool LevelLegend::ReadEntries(const IConfigNode& InNode)
 
 bool LevelLegend::ReadRole(const IConfigNode& InNode, const std::string& InTiles, LegendEntry& OutEntry)
 {
-	const std::string RoleText = InNode.GetValueOr("role", "");
+	const std::string RoleText{ InNode.GetValueOr("role", "") };
 	const auto* const Found = std::find_if(std::begin(RoleNames), std::end(RoleNames), [&RoleText](const RoleName& InName)
 		{ return RoleText == InName.Name; });
 	if (Found == std::end(RoleNames))
@@ -153,7 +153,7 @@ bool LevelLegend::ReadRole(const IConfigNode& InNode, const std::string& InTiles
 	}
 	OutEntry.Role = Found->Role;
 
-	const std::string PassText = InNode.GetValueOr("pass", "open");
+	const std::string PassText{ InNode.GetValueOr("pass", "open") };
 	if (!ReadPass(PassText, OutEntry.Pass))
 	{
 		Errors.PushBack("'" + InTiles + "' has an unknown pass '" + PassText + "'");
@@ -168,7 +168,7 @@ bool LevelLegend::ReadRole(const IConfigNode& InNode, const std::string& InTiles
 	OutEntry.bIsBase = InNode.GetValueOr("is_base", false);
 	OutEntry.bDefaultSpawner = InNode.GetValueOr("default", false);
 
-	const bool bNeedsConfig = OutEntry.Role == TileRole::Wall || OutEntry.Role == TileRole::Prop || OutEntry.Role == TileRole::Pickup || OutEntry.Role == TileRole::Building;
+	const bool bNeedsConfig{ OutEntry.Role == TileRole::Wall || OutEntry.Role == TileRole::Prop || OutEntry.Role == TileRole::Pickup || OutEntry.Role == TileRole::Building };
 	if (bNeedsConfig && OutEntry.Config.empty())
 	{
 		Errors.PushBack("'" + InTiles + "' needs a config");
@@ -224,7 +224,7 @@ LegendScan LevelLegend::Scan(const TArray<std::string>& InRows) const
 	{
 		for (std::size_t Column = 0; Column < InRows[Row].size(); ++Column)
 		{
-			const char Tile = InRows[Row][Column];
+			const char Tile{ InRows[Row][Column] };
 			const LegendEntry* const Entry = Find(Tile);
 			if (!Entry)
 			{
@@ -259,7 +259,7 @@ GridPath LevelLegend::BuildPathGrid(const TArray<std::string>& InRows, const int
 	GridPath Grid(InWidth, static_cast<int>(InRows.Size()));
 	for (int Row = 0; Row < Grid.GetHeight(); ++Row)
 	{
-		const std::string& Tiles = InRows[Row];
+		const std::string& Tiles{ InRows[Row] };
 		for (int Column = 0; Column < std::min(Grid.GetWidth(), static_cast<int>(Tiles.size())); ++Column)
 		{
 			const LegendEntry* const Entry = Find(Tiles[Column]);

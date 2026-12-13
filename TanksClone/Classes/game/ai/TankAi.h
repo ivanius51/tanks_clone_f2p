@@ -61,17 +61,17 @@ private:
 	model::UtilityTable FireTable;
 	model::UtilityTable ReflexTable;
 	model::UtilityTable MoveModTable;
-	float ThinkTimer = 0.0f;
+	float ThinkTimer{ 0.0f };
 	ECommandType LastCommand;
 	ECommandType PendingCommand;
-	float PendingTime = 0.0f;
-	float DodgeTimer = 0.0f;
+	float PendingTime{ 0.0f };
+	float DodgeTimer{ 0.0f };
 	model::AiFeatureSet Features;
 	model::CampWatch Camp;
-	float FakeTurnTimer = 0.0f;
+	float FakeTurnTimer{ 0.0f };
 	ECommandType FakeTurnReturn;
 	model::EAiTactic Tactic;
 	model::EAiTactic FakeTurnTactic;
-	bool bLockedToBase = false;
+	bool bLockedToBase{ false };
 };
 } // namespace game

@@ -50,14 +50,14 @@ public:
 
 private:
 	model::Vec2f Position;
-	float Rotation = 0.0f;
+	float Rotation{ 0.0f };
 	model::Vec2f Size;
 	model::Vec2f Scale{ 1.0f, 1.0f };
-	bool bVisible = true;
+	bool bVisible{ true };
 	void Detach();
 
-	bool bDetached = false;
-	bool bQueued = false;
+	bool bDetached{ false };
+	bool bQueued{ false };
 	TFunction<void()> OnDetached;
 };
 
@@ -82,6 +82,6 @@ private:
 
 	float TileSize;
 	TMap<FPersistentString, model::Vec2f> FrameSizes;
-	char LayerToken = 0;
+	char LayerToken{ 0 };
 };
 } // namespace game::headless

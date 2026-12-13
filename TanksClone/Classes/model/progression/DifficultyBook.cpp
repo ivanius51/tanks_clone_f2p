@@ -17,7 +17,7 @@ void DifficultyBook::Load(const IConfigNode& InNode)
 		return;
 	}
 	Modes.ReadList(*List, [](const IConfigNode& Item, DifficultyDef& Mode)
-	{
+		{
 		if (!Item.TryRead("id", Mode.Id))
 		{
 			return false;
@@ -40,8 +40,7 @@ void DifficultyBook::Load(const IConfigNode& InNode)
 		Mode.bBulletClash = Item.GetValueOr("bullet_clash", Mode.bBulletClash);
 		Mode.AiFeatures = AiFeatureSet::ReadSwitches(Item);
 		Mode.bDeathPenalty = Item.GetValueOr("death_penalty", Mode.bDeathPenalty);
-		return true;
-	});
+		return true; });
 }
 
 void DifficultyBook::SetModes(const TArray<DifficultyDef>& InModes, const std::string& InDefaultId)
@@ -70,7 +69,7 @@ const DifficultyDef& DifficultyBook::Find(const std::string& InId) const
 
 std::string DifficultyBook::GetNextId(const std::string& InId) const
 {
-	const TArray<DifficultyDef>& All = Modes.GetAll();
+	const TArray<DifficultyDef>& All{ Modes.GetAll() };
 	if (All.IsEmpty())
 	{
 		return InId;

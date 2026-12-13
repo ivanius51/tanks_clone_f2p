@@ -60,14 +60,13 @@ void WorkQueue::Run()
 	while (true)
 	{
 		Job Current;
-		std::size_t StartedIn = 0;
-		std::size_t Lane = 0;
+		std::size_t StartedIn{ 0 };
+		std::size_t Lane{ 0 };
 		{
 			std::unique_lock<std::mutex> Lock(Mutex);
 			Wake.wait(Lock, [this]()
-			{
-				return bStopping || std::any_of(Waiting.begin(), Waiting.end(), [](const std::deque<Job>& InLane) { return !InLane.empty(); });
-			});
+				{ return bStopping || std::any_of(Waiting.begin(), Waiting.end(), [](const std::deque<Job>& InLane)
+							 { return !InLane.empty(); }); });
 			if (!PopWaiting(Current, Lane))
 			{
 				return;
@@ -94,14 +93,14 @@ void WorkQueue::Run()
 
 std::size_t WorkQueue::Pump(const std::chrono::microseconds InBudget)
 {
-	const auto Start = std::chrono::steady_clock::now();
-	std::size_t Delivered = 0;
+	const auto Start{ std::chrono::steady_clock::now() };
+	std::size_t Delivered{ 0 };
 	while (true)
 	{
 		Job Ready;
 		{
 			std::lock_guard<std::mutex> Lock(Mutex);
-			bool bFound = false;
+			bool bFound{ false };
 			for (std::deque<Job>& Lane : Finished)
 			{
 				if (!Lane.empty())
@@ -159,9 +158,8 @@ void WorkQueue::WaitIdle()
 {
 	std::unique_lock<std::mutex> Lock(Mutex);
 	Idle.wait(Lock, [this]()
-	{
-		return !bRunning && std::all_of(Waiting.begin(), Waiting.end(), [](const std::deque<Job>& InLane) { return InLane.empty(); });
-	});
+		{ return !bRunning && std::all_of(Waiting.begin(), Waiting.end(), [](const std::deque<Job>& InLane)
+					 { return InLane.empty(); }); });
 }
 
 } // namespace game::model

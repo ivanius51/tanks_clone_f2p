@@ -23,7 +23,7 @@ public:
 		{
 			return;
 		}
-		const float Scaled = InDeltaMs / 1000.0f * TimeScale;
+		const float Scaled{ InDeltaMs / 1000.0f * TimeScale };
 		Advance(Scaled);
 		UiSeconds += static_cast<double>(Scaled);
 	}
@@ -74,10 +74,10 @@ public:
 	}
 
 private:
-	double GameplaySeconds = 0.0;
-	double UiSeconds = 0.0;
-	float TimeScale = 1.0f;
-	std::chrono::steady_clock::time_point Start = std::chrono::steady_clock::now();
-	std::uint64_t GameplayTick = 0;
+	double GameplaySeconds{ 0.0 };
+	double UiSeconds{ 0.0 };
+	float TimeScale{ 1.0f };
+	std::chrono::steady_clock::time_point Start{ std::chrono::steady_clock::now() };
+	std::uint64_t GameplayTick{ 0 };
 };
 } // namespace game::model

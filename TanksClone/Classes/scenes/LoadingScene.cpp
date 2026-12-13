@@ -34,7 +34,7 @@ namespace
 		return GameContext::Get<UiStyle>().GetMenu().Loading;
 	}
 
-	constexpr int LogSteps = 10;
+	constexpr int LogSteps{ 10 };
 }
 
 cocos2d::Scene* LoadingScene::CreateScene()
@@ -126,7 +126,7 @@ void LoadingScene::StartLevelLoad()
 		SwitchScene(GameScene::CreateScene(LevelIndex));
 		return;
 	}
-	const bool bWithSounds = GameContext::Get<AudioManager>().IsEnabled();
+	const bool bWithSounds{ GameContext::Get<AudioManager>().IsEnabled() };
 	Job.Reset(new ResourceLoadJob(GameContext::Get<ResourceManifest>().GetLevelResources(Level, bWithSounds), true));
 
 	Screen->SetFlag("has_bar", true);
@@ -148,8 +148,8 @@ void LoadingScene::update(const float InDelta)
 	}
 
 	// Resources are the first part of the bar, building and baking the map the rest.
-	constexpr float ResourcePart = 0.6f;
-	float Real = Job->GetProgress() * ResourcePart;
+	constexpr float ResourcePart{ 0.6f };
+	float Real{ Job->GetProgress() * ResourcePart };
 	if (Job->IsFinished() && !Pending)
 	{
 		// One frame at the resource part so it is drawn before the level scene is created.
@@ -167,7 +167,7 @@ void LoadingScene::update(const float InDelta)
 				return;
 			}
 			Pending->retain();
-			const float BudgetMilliseconds = ConfigReader::GetLoadingConfig().GetValueOr("load_budget_ms", 8.0f);
+			const float BudgetMilliseconds{ ConfigReader::GetLoadingConfig().GetValueOr("load_budget_ms", 8.0f) };
 			LoadTask = GameContext::Get<model::TimerManager>().RunSliced(std::chrono::microseconds(static_cast<long long>(std::max(0.5f, BudgetMilliseconds) * 1000.0f)), [this]()
 				{ return Pending->LoadStep(); }, [this]()
 				{ bLevelReady = true; });
@@ -179,9 +179,9 @@ void LoadingScene::update(const float InDelta)
 		Real = ResourcePart + (1.0f - ResourcePart) * Pending->GetLoadProgress();
 	}
 
-	const float Shown = MinSeconds > 0.0f ? std::min(Real, ElapsedSeconds / MinSeconds) : Real;
+	const float Shown{ MinSeconds > 0.0f ? std::min(Real, ElapsedSeconds / MinSeconds) : Real };
 	DrawProgress(Shown);
-	const int Step = static_cast<int>(Shown * LogSteps);
+	const int Step{ static_cast<int>(Shown * LogSteps) };
 	if (Step != LoggedStep)
 	{
 		LoggedStep = Step;

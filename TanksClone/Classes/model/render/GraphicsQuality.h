@@ -18,10 +18,10 @@ inline constexpr int GraphicsQualityCount = 4;
 /** What the first-run benchmark measured on this device. */
 struct GraphicsMeasure
 {
-	bool bGpuWorks = false;
-	float GpuFrameMs = 0.0f;
+	bool bGpuWorks{ false };
+	float GpuFrameMs{ 0.0f };
 	/** Cached CPU baker, color plus shadow of one wall region at 32 pixels per cell. */
-	float CpuRegionMs32 = 0.0f;
+	float CpuRegionMs32{ 0.0f };
 };
 
 std::string_view GetGraphicsQualityKey(GraphicsQuality InQuality);

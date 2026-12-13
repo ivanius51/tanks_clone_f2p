@@ -10,7 +10,7 @@ namespace game::view::cocos
 
 FadeTransition* FadeTransition::create(const float InDuration, cocos2d::Scene* const InScene)
 {
-	auto Result = new (std::nothrow) FadeTransition();
+	auto Result{ new (std::nothrow) FadeTransition() };
 	if (Result && Result->initWithDuration(InDuration, InScene))
 	{
 		Result->autorelease();
@@ -29,9 +29,11 @@ void FadeTransition::onEnter()
 	addChild(Fade, 2);
 	Fade->runAction(cocos2d::Sequence::create(
 		cocos2d::FadeIn::create(_duration / 2),
-		cocos2d::CallFunc::create([this]() { hideOutShowIn(); }),
+		cocos2d::CallFunc::create([this]()
+			{ hideOutShowIn(); }),
 		cocos2d::FadeOut::create(_duration / 2),
-		cocos2d::CallFunc::create([this]() { Finish(); }),
+		cocos2d::CallFunc::create([this]()
+			{ Finish(); }),
 		nullptr));
 }
 
@@ -50,7 +52,7 @@ void FadeTransition::onExit()
 void FadeTransition::Finish()
 {
 	finish();
-	const cocos2d::Vec2 Offset = ToCocos(GetScreenLayout().GetDesignOffset());
+	const cocos2d::Vec2 Offset{ ToCocos(GetScreenLayout().GetDesignOffset()) };
 	PlaceScene(_inScene, Offset);
 	PlaceScene(_outScene, Offset);
 }

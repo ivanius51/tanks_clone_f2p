@@ -65,7 +65,7 @@ model::WorkQueue& ResourceManager::GetQueue()
 
 void ResourceManager::ReadFileAsync(const std::string& InPath, const TFunction<void(TArray<unsigned char>)>& InDone)
 {
-	const std::string FullPath = GameContext::Get().GetFileSource().Locate(InPath);
+	const std::string FullPath{ GameContext::Get().GetFileSource().Locate(InPath) };
 	GetQueue().Submit<TArray<unsigned char>>(
 		[FullPath]()
 		{
@@ -98,14 +98,14 @@ void ResourceManager::EnsureLoaded()
 	{
 		return;
 	}
-	const ConfigReader& Configs = GetReader();
+	const ConfigReader& Configs{ GetReader() };
 	if (!Configs.HasConfig(ResourcesConfig))
 	{
 		model::Log::Error("ResourceManager: a resource was asked for before %s was read", ResourcesConfig.View());
 		return;
 	}
 	bLoaded = true;
-	const float BudgetMilliseconds = Configs.GetConfig(LoadingConfig).GetValueOr("pump_budget_ms", 4.0f);
+	const float BudgetMilliseconds{ Configs.GetConfig(LoadingConfig).GetValueOr("pump_budget_ms", 4.0f) };
 	PumpBudget = std::chrono::microseconds(static_cast<long long>(std::max(0.0f, BudgetMilliseconds) * 1000.0f));
 	if (!Table.FromConfig(Configs.GetConfig(ResourcesConfig), Resolver(Configs)))
 	{
@@ -193,7 +193,7 @@ AtlasHandle ResourceManager::AcquireAtlas(const std::string_view InName)
 	{
 		return AtlasHandle();
 	}
-	const model::ResourceId Id = FindId(InName, model::ResourceKind::Atlas);
+	const model::ResourceId Id{ FindId(InName, model::ResourceKind::Atlas) };
 	if (!Id.IsValid())
 	{
 		return AtlasHandle();
@@ -209,14 +209,14 @@ void ResourceManager::AcquireAtlasAsync(const std::string_view InName, const TFu
 		InDone(AtlasHandle(*Loaded));
 		return;
 	}
-	const model::ResourceId Id = Status.IsMissing(KindName(model::ResourceKind::Atlas), InName) ? model::ResourceId() : FindId(InName, model::ResourceKind::Atlas);
+	const model::ResourceId Id{ Status.IsMissing(KindName(model::ResourceKind::Atlas), InName) ? model::ResourceId() : FindId(InName, model::ResourceKind::Atlas) };
 	if (!Id.IsValid())
 	{
 		InDone(AtlasHandle());
 		return;
 	}
 	const FPersistentString NameId(InName);
-	const auto Pending = MakeSharedValue<const TFunction<void(AtlasHandle), UiCallbackInlineSize>>(InDone);
+	const auto Pending{ MakeSharedValue<const TFunction<void(AtlasHandle), UiCallbackInlineSize>>(InDone) };
 	AtlasResource::CreateAsync(NameId, ResolvePath(Id, model::ResourceKind::Atlas), Atlases, GetQueue(), [this, NameId, Pending](AtlasHandle InHandle)
 		{ Pending->Get()(Record(model::ResourceKind::Atlas, NameId.View(), std::move(InHandle))); });
 }
@@ -232,7 +232,7 @@ SoundHandle ResourceManager::AcquireSound(const std::string_view InName)
 	{
 		return SoundHandle();
 	}
-	const model::ResourceId Id = FindId(InName, model::ResourceKind::Sound);
+	const model::ResourceId Id{ FindId(InName, model::ResourceKind::Sound) };
 	if (!Id.IsValid())
 	{
 		return SoundHandle();
@@ -248,15 +248,15 @@ void ResourceManager::AcquireSoundAsync(const std::string_view InName, const TFu
 		InDone(SoundHandle(*Loaded));
 		return;
 	}
-	const model::ResourceId Id = Status.IsMissing(KindName(model::ResourceKind::Sound), InName) ? model::ResourceId() : FindId(InName, model::ResourceKind::Sound);
+	const model::ResourceId Id{ Status.IsMissing(KindName(model::ResourceKind::Sound), InName) ? model::ResourceId() : FindId(InName, model::ResourceKind::Sound) };
 	if (!Id.IsValid())
 	{
 		InDone(SoundHandle());
 		return;
 	}
 	const FPersistentString NameId(InName);
-	const FPersistentString PathId = ResolvePath(Id, model::ResourceKind::Sound);
-	const auto Pending = MakeSharedValue<const TFunction<void(SoundHandle), UiCallbackInlineSize>>(InDone);
+	const FPersistentString PathId{ ResolvePath(Id, model::ResourceKind::Sound) };
+	const auto Pending{ MakeSharedValue<const TFunction<void(SoundHandle), UiCallbackInlineSize>>(InDone) };
 	SoundResource::CreateAsync(NameId, PathId, Sounds, [this, NameId, PathId, Pending](SoundHandle InHandle)
 		{
 				// With the sound off the engine refuses every load; only a missing file is a missing sound.

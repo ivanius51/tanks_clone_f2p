@@ -34,12 +34,12 @@ namespace
 	constexpr const char* SettingsFile = "settings.json";
 	constexpr const char* UnreadableProfilesFile = "profiles.unreadable.json";
 	constexpr const char* UnreadableSettingsFile = "settings.unreadable.json";
-	constexpr std::size_t MaxProfileSeats = 4;
+	constexpr std::size_t MaxProfileSeats{ 4 };
 
 	std::string GenerateProfileId()
 	{
 		std::random_device Random;
-		std::array<std::uint8_t, 16> Bytes = {};
+		std::array<std::uint8_t, 16> Bytes{};
 		for (std::uint8_t& Byte : Bytes)
 		{
 			Byte = static_cast<std::uint8_t>(Random());
@@ -66,8 +66,8 @@ namespace
 		{
 			return;
 		}
-		const model::TankColorSettings Colors = model::TankColorSettings::FromNode(*Palette);
-		const model::TankSlotColors& Slot = Colors.GetSlot(static_cast<int>(InPaletteIndex));
+		const model::TankColorSettings Colors{ model::TankColorSettings::FromNode(*Palette) };
+		const model::TankSlotColors& Slot{ Colors.GetSlot(static_cast<int>(InPaletteIndex)) };
 		OutProfile.Colors = Slot;
 	}
 
@@ -77,8 +77,8 @@ namespace
 		model::JsonValue::Array Profiles;
 		for (const PlayerProfile& Profile : InProfiles)
 		{
-			bool bOk = false;
-			const model::JsonValue Value = model::JsonValue::Parse(ProfileSerializer::ToJson(Profile), &bOk);
+			bool bOk{ false };
+			const model::JsonValue Value{ model::JsonValue::Parse(ProfileSerializer::ToJson(Profile), &bOk) };
 			if (bOk)
 			{
 				Profiles.PushBack(Value);
@@ -178,7 +178,7 @@ PlayerProfile& ProfileManager::EnsureSeatProfile(const std::size_t InSeat)
 	{
 		return *Assigned;
 	}
-	PlayerProfile& Created = Create();
+	PlayerProfile& Created{ Create() };
 	AssignSeat(InSeat, Created.Id.View());
 	return Created;
 }
@@ -232,8 +232,8 @@ std::string_view ProfileManager::GetSeatProfileId(const std::size_t InSeat) cons
 
 const PlayerProfile& ProfileManager::CycleSeatProfile(const std::size_t InSeat)
 {
-	const FPersistentString Current = EnsureSeatProfile(InSeat).Id;
-	std::size_t At = 0;
+	const FPersistentString Current{ EnsureSeatProfile(InSeat).Id };
+	std::size_t At{ 0 };
 	while (At < Profiles.Size() && Profiles[At].Id != Current)
 	{
 		++At;
@@ -245,10 +245,10 @@ const PlayerProfile& ProfileManager::CycleSeatProfile(const std::size_t InSeat)
 			return GetForSeat(InSeat);
 		}
 	}
-	const PlayerProfile& Last = GetForSeat(InSeat);
+	const PlayerProfile& Last{ GetForSeat(InSeat) };
 	if (InSeat > 0 && (!Last.Upgrades.IsEmpty() || Last.DamageSteps > 0 || Last.BestScore > 0))
 	{
-		const FPersistentString Made = Create().Id;
+		const FPersistentString Made{ Create().Id };
 		AssignSeat(InSeat, Made.View());
 		return GetForSeat(InSeat);
 	}
@@ -270,10 +270,10 @@ void ProfileManager::RecordDeath(const std::string_view InProfileId)
 	{
 		return;
 	}
-	PlayerProfile& Profile = *Found;
-	const model::DeathPenalty Penalty = TankCondition::LoadPenalty();
-	const float HealthShare = Penalty.GetHealthShare(Profile.DamageSteps);
-	const float AmmoShare = Penalty.GetAmmoShare(Profile.DamageSteps);
+	PlayerProfile& Profile{ *Found };
+	const model::DeathPenalty Penalty{ TankCondition::LoadPenalty() };
+	const float HealthShare{ Penalty.GetHealthShare(Profile.DamageSteps) };
+	const float AmmoShare{ Penalty.GetAmmoShare(Profile.DamageSteps) };
 	if (Penalty.GetHealthShare(Profile.DamageSteps + 1) < HealthShare || Penalty.GetAmmoShare(Profile.DamageSteps + 1) < AmmoShare)
 	{
 		++Profile.DamageSteps;
@@ -283,7 +283,7 @@ void ProfileManager::RecordDeath(const std::string_view InProfileId)
 
 model::SeatLoadout ProfileManager::MakeLoadout(const std::size_t InSeat) const
 {
-	const PlayerProfile& Profile = GetForSeat(InSeat);
+	const PlayerProfile& Profile{ GetForSeat(InSeat) };
 	model::SeatLoadout Result;
 	for (const auto& Upgrade : Profile.Upgrades)
 	{
@@ -303,11 +303,11 @@ void ProfileManager::Load()
 		Id = {};
 	}
 
-	ports::IStorage& Storage = GetStorage();
+	ports::IStorage& Storage{ GetStorage() };
 	if (const std::optional<std::string> Text = Storage.ReadText(SettingsFile))
 	{
-		bool bOk = false;
-		const auto Root = JsonConfigNode::Parse(*Text, SettingsFile, &bOk);
+		bool bOk{ false };
+		const auto Root{ JsonConfigNode::Parse(*Text, SettingsFile, &bOk) };
 		if (bOk)
 		{
 			Settings = ProfileSerializer::SettingsFromJson(*Root);
@@ -321,8 +321,8 @@ void ProfileManager::Load()
 
 	if (const std::optional<std::string> Text = Storage.ReadText(ProfilesFile))
 	{
-		bool bOk = false;
-		const auto Root = JsonConfigNode::Parse(*Text, ProfilesFile, &bOk);
+		bool bOk{ false };
+		const auto Root{ JsonConfigNode::Parse(*Text, ProfilesFile, &bOk) };
 		if (bOk)
 		{
 			if (const model::IConfigNode* const List = Root->FindChild("profiles"))
@@ -332,7 +332,7 @@ void ProfileManager::Load()
 					const model::IConfigNode* const Node = List->GetItem(Index);
 					if (Node)
 					{
-						PlayerProfile Profile = ProfileSerializer::FromJson(*Node);
+						PlayerProfile Profile{ ProfileSerializer::FromJson(*Node) };
 						if (Profile.Id.IsEmpty() || Find(Profile.Id.View()))
 						{
 							Profile.Id = FPersistentString{ GenerateProfileId() };
@@ -365,15 +365,15 @@ void ProfileManager::Load()
 		Storage.WriteText(UnreadableProfilesFile, Storage.ReadText(ProfilesFile).value_or(std::string()));
 	}
 	// The old file is only read before the new one exists: later it is a stale backup.
-	const bool bMigrate = !Storage.Exists(ProfilesFile);
+	const bool bMigrate{ !Storage.Exists(ProfilesFile) };
 
 	if (Profiles.IsEmpty())
 	{
 		PlayerProfile Owner;
 		if (const std::optional<std::string> LegacyText = bMigrate ? Storage.ReadText(LegacyProfileFile) : std::nullopt)
 		{
-			bool bOk = false;
-			const auto Root = JsonConfigNode::Parse(*LegacyText, LegacyProfileFile, &bOk);
+			bool bOk{ false };
+			const auto Root{ JsonConfigNode::Parse(*LegacyText, LegacyProfileFile, &bOk) };
 			if (bOk)
 			{
 				DeviceSettings LegacySettings;
@@ -405,7 +405,7 @@ void ProfileManager::BeginOverride(const std::string& InDifficulty, const TArray
 	{
 		Own = Profiles;
 	}
-	PlayerProfile& Profile = GetOwner();
+	PlayerProfile& Profile{ GetOwner() };
 	Profile.Difficulty = InDifficulty;
 	Profile.Upgrades.Clear();
 	for (const auto& Upgrade : InUpgrades)
@@ -427,7 +427,7 @@ void ProfileManager::EndOverride()
 void ProfileManager::Save() const
 {
 	SaveSettings();
-	const TArray<PlayerProfile>& ToWrite = Overrides > 0 ? Own : Profiles;
+	const TArray<PlayerProfile>& ToWrite{ Overrides > 0 ? Own : Profiles };
 	if (!GetStorage().WriteText(ProfilesFile, MakeProfilesJson(ToWrite, SeatProfileIds)))
 	{
 		model::Log::Error("ProfileManager: could not save %s", ProfilesFile);

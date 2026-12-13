@@ -14,15 +14,15 @@ namespace game::model
 struct DropEntry
 {
 	std::string Pickup;
-	int Weight = 1;
+	int Weight{ 1 };
 };
 
 /** A drop table: the chance of any drop, how much it grows after each miss, and what can drop. */
 struct DropTable
 {
 	std::string Id;
-	float Chance = 0.1f;
-	float PityStep = 0.05f;
+	float Chance{ 0.1f };
+	float PityStep{ 0.05f };
 	TArray<DropEntry> Entries;
 };
 

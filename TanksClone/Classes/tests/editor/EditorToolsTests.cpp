@@ -81,7 +81,7 @@ namespace tests
 			{
 		model::EditorMenuContext Context;
 		Context.Tool = EditorTool::Eraser;
-		TArray<model::EditorMenuItem> Items = model::BuildEditorMenu(Context);
+		TArray<model::EditorMenuItem> Items{ model::BuildEditorMenu(Context) };
 		InContext.Expect(Items.Size() == 6 && Items.Front().Action == model::EditorMenuAction::ToolSelect, "an empty cell: tools, undo, redo");
 		Context.bOnObject = true;
 		Context.bCanUndo = true;
@@ -89,7 +89,7 @@ namespace tests
 		InContext.Expect(Items.Size() == 9 && Items[0].Action == model::EditorMenuAction::GoToCategory && Items[1].Action == model::EditorMenuAction::Remove
 			&& Items[2].Action == model::EditorMenuAction::MoveObject, "on an object: go to category, remove, move first");
 		InContext.Expect(Items[3].bSeparatorBefore && Items[3].Action == model::EditorMenuAction::ToolSelect, "a separator before the tools");
-		int Checked = 0;
+		int Checked{ 0 };
 		for (const model::EditorMenuItem& Item : Items)
 		{
 			Checked += Item.bChecked ? 1 : 0;

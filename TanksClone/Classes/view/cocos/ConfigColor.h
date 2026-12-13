@@ -12,7 +12,7 @@ inline cocos2d::Color3B ToColor3B(const model::JsonValue& InValue)
 	cocos2d::Color3B Result;
 	if (InValue.IsArray() && InValue.GetArray().Size() > 2)
 	{
-		const model::JsonValue::Array& Parts = InValue.GetArray();
+		const model::JsonValue::Array& Parts{ InValue.GetArray() };
 		Result.r = static_cast<GLubyte>(Parts[0].AsInt());
 		Result.g = static_cast<GLubyte>(Parts[1].AsInt());
 		Result.b = static_cast<GLubyte>(Parts[2].AsInt());

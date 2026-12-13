@@ -9,11 +9,11 @@ namespace game::model
 {
 namespace
 {
-	constexpr float DegToRad = 3.14159265f / 180.0f;
-	constexpr float FadeShare = 0.35f;
-	constexpr float MaxSpinDeg = 540.0f;
+	constexpr float DegToRad{ 3.14159265f / 180.0f };
+	constexpr float FadeShare{ 0.35f };
+	constexpr float MaxSpinDeg{ 540.0f };
 	/** Below this fall speed a bouncing particle stays down. */
-	constexpr float RestSpeed = 20.0f;
+	constexpr float RestSpeed{ 20.0f };
 
 	ParticleRange ReadRange(const IConfigNode& InNode, const std::string_view InKey, const ParticleRange InDefault)
 	{
@@ -71,7 +71,7 @@ ParticleDef ParticleDef::FromNode(const IConfigNode& InNode)
 
 float Particle::GetAlpha() const
 {
-	const float Left = std::clamp((Life - Age) / (Life * FadeShare), 0.0f, 1.0f);
+	const float Left{ std::clamp((Life - Age) / (Life * FadeShare), 0.0f, 1.0f) };
 	return Opacity * Left;
 }
 
@@ -85,17 +85,17 @@ void ParticleField::Add(const Particle& InParticle)
 
 void ParticleField::Burst(const ParticleDef& InDef, const Vec2f& InPosition, const Vec2f& InBack, const float InUnit, Random& InRandom)
 {
-	const bool bAimed = (InBack.X != 0.0f || InBack.Y != 0.0f) && InDef.SpreadDeg < 180.0f;
-	const float Heading = bAimed ? std::atan2(InBack.Y, InBack.X) : 0.0f;
-	const float Spread = (bAimed ? InDef.SpreadDeg : 180.0f) * DegToRad;
+	const bool bAimed{ (InBack.X != 0.0f || InBack.Y != 0.0f) && InDef.SpreadDeg < 180.0f };
+	const float Heading{ bAimed ? std::atan2(InBack.Y, InBack.X) : 0.0f };
+	const float Spread{ (bAimed ? InDef.SpreadDeg : 180.0f) * DegToRad };
 	const auto Pick = [&InRandom](const ParticleRange InRange)
 	{
 		return InRange.Max > InRange.Min ? InRandom.Float(InRange.Min, InRange.Max) : InRange.Min;
 	};
 	for (int Index = 0; Index < InDef.Count; ++Index)
 	{
-		const float Angle = Heading + InRandom.Float(-Spread, Spread);
-		const float Speed = Pick(InDef.Speed) * InUnit;
+		const float Angle{ Heading + InRandom.Float(-Spread, Spread) };
+		const float Speed{ Pick(InDef.Speed) * InUnit };
 		Particle Item;
 		Item.Position = InPosition;
 		Item.Velocity = Vec2f(std::cos(Angle) * Speed, std::sin(Angle) * Speed);
@@ -110,7 +110,7 @@ void ParticleField::Burst(const ParticleDef& InDef, const Vec2f& InPosition, con
 		Item.Spin = InRandom.Float(-MaxSpinDeg, MaxSpinDeg) * DegToRad;
 		Item.Life = std::max(0.05f, Pick(InDef.Life));
 		Item.Opacity = InDef.Opacity;
-		const int ColorIndex = std::min(InDef.ColorCount - 1, static_cast<int>(InRandom.Float(0.0f, static_cast<float>(InDef.ColorCount))));
+		const int ColorIndex{ std::min(InDef.ColorCount - 1, static_cast<int>(InRandom.Float(0.0f, static_cast<float>(InDef.ColorCount)))) };
 		Item.Tint = InDef.Colors[static_cast<std::size_t>(std::max(0, ColorIndex))];
 		Item.Shape = InDef.Shape;
 		Item.bGround = InDef.bGround;
@@ -120,10 +120,10 @@ void ParticleField::Burst(const ParticleDef& InDef, const Vec2f& InPosition, con
 
 void ParticleField::Tick(const float InDelta)
 {
-	std::size_t Kept = 0;
+	std::size_t Kept{ 0 };
 	for (std::size_t Index = 0; Index < Items.Size(); ++Index)
 	{
-		Particle Item = Items[Index];
+		Particle Item{ Items[Index] };
 		Item.Age += InDelta;
 		if (Item.Age >= Item.Life)
 		{
@@ -131,9 +131,9 @@ void ParticleField::Tick(const float InDelta)
 		}
 		if (!Item.bLanded)
 		{
-			const float Keep = std::max(0.0f, 1.0f - Item.Drag * InDelta);
+			const float Keep{ std::max(0.0f, 1.0f - Item.Drag * InDelta) };
 			Item.Velocity = Item.Velocity * Keep;
-			const float Sway = Item.Sway != 0.0f ? std::sin(Item.Age * 2.2f + Item.Angle) * Item.Sway : 0.0f;
+			const float Sway{ Item.Sway != 0.0f ? std::sin(Item.Age * 2.2f + Item.Angle) * Item.Sway : 0.0f };
 			Item.Position = Item.Position + Vec2f(Item.Velocity.X + Sway, Item.Velocity.Y) * InDelta;
 			Item.Rise -= Item.Gravity * InDelta;
 			Item.Height += Item.Rise * InDelta;

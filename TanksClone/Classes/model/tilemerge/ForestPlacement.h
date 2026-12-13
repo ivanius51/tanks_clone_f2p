@@ -9,10 +9,10 @@ namespace game::model
 /** One tree clump on the map: its base point in tiles (rows count from the top), which picture, and mirrored or not. */
 struct ForestSprite
 {
-	float Column = 0.0f;
-	float Row = 0.0f;
-	int Variant = 0;
-	bool bFlip = false;
+	float Column{ 0.0f };
+	float Row{ 0.0f };
+	int Variant{ 0 };
+	bool bFlip{ false };
 };
 
 /**

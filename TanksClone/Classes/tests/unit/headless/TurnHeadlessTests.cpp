@@ -224,9 +224,9 @@ void AddTurnHeadlessTests(TestSuite& InSuite)
 						InContext.Expect(model::AiTactics::IsExposed({ 105.0f, 400.0f }, Player, 10.0f), "same column");
 						InContext.Expect(model::AiTactics::IsExposed({ 400.0f, 95.0f }, Player, 10.0f), "same row");
 						InContext.Expect(!model::AiTactics::IsExposed({ 200.0f, 300.0f }, Player, 10.0f), "off both lines");
-						const model::Vec2f Up = model::AiTactics::SidestepDirection({ 95.0f, 400.0f }, Player);
+						const model::Vec2f Up{ model::AiTactics::SidestepDirection({ 95.0f, 400.0f }, Player) };
 						InContext.Expect(Up.X == -1.0f && Up.Y == 0.0f, "in a column it steps sideways, away from the player's side");
-						const model::Vec2f Side = model::AiTactics::SidestepDirection({ 400.0f, 101.0f }, Player);
+						const model::Vec2f Side{ model::AiTactics::SidestepDirection({ 400.0f, 101.0f }, Player) };
 						InContext.Expect(Side.X == 0.0f && Side.Y == 1.0f, "in a row it steps up or down");
 						InContext.Expect(model::AiFeatureSet::FromName("cover") == model::AiFeature::Cover
 							&& model::AiFeatureSet::FromName("fake_turn") == model::AiFeature::FakeTurn, "feature names"); });
@@ -241,22 +241,22 @@ void AddTurnHeadlessTests(TestSuite& InSuite)
 
 	InSuite.Add("Bullet clash: each bullet loses the other's health, the weaker one breaks", [](TestContext& InContext)
 		{
-						const model::ClashResult Even = model::Clash(1, 1);
+						const model::ClashResult Even{ model::Clash(1, 1) };
 						InContext.Expect(Even.LeftA == 0 && Even.LeftB == 0, "equal bullets break each other");
-						const model::ClashResult Heavy = model::Clash(4, 1);
+						const model::ClashResult Heavy{ model::Clash(4, 1) };
 						InContext.Expect(Heavy.LeftA == 3 && Heavy.LeftB == 0, "a heavy shell goes on, weakened");
-						const model::ClashResult Weak = model::Clash(2, 4);
+						const model::ClashResult Weak{ model::Clash(2, 4) };
 						InContext.Expect(Weak.LeftA == 0 && Weak.LeftB == 2, "the weaker one breaks"); });
 
 	InSuite.Add("Projectile hit rules: bounce off walls, spend on chip, friendly share on allies", [](TestContext& InContext)
 		{
-						const model::ProjectileHitOutcome Bounce = model::ResolveProjectileHit({ model::ProjectileTarget::Wall, 2, 3, false, 1.0f });
+						const model::ProjectileHitOutcome Bounce{ model::ResolveProjectileHit({ model::ProjectileTarget::Wall, 2, 3, false, 1.0f }) };
 						InContext.Expect(Bounce.Action == model::ProjectileAction::Bounce && Bounce.BouncesLeft == 1 && !Bounce.bShellSpent, "wall with bounces left bounces");
-						const model::ProjectileHitOutcome Chip = model::ResolveProjectileHit({ model::ProjectileTarget::Wall, 0, 3, false, 1.0f });
+						const model::ProjectileHitOutcome Chip{ model::ResolveProjectileHit({ model::ProjectileTarget::Wall, 0, 3, false, 1.0f }) };
 						InContext.Expect(Chip.Action == model::ProjectileAction::ChipWall && Chip.bShellSpent, "wall without bounces is chipped");
-						const model::ProjectileHitOutcome Ally = model::ResolveProjectileHit({ model::ProjectileTarget::Tank, 2, 4, true, 0.5f });
+						const model::ProjectileHitOutcome Ally{ model::ResolveProjectileHit({ model::ProjectileTarget::Tank, 2, 4, true, 0.5f }) };
 						InContext.Expect(Ally.Action == model::ProjectileAction::DamageTarget && Ally.Damage == 2, "ally takes the share");
-						const model::ProjectileHitOutcome Enemy = model::ResolveProjectileHit({ model::ProjectileTarget::Tank, 0, 4, false, 0.5f });
+						const model::ProjectileHitOutcome Enemy{ model::ResolveProjectileHit({ model::ProjectileTarget::Tank, 0, 4, false, 0.5f }) };
 						InContext.Expect(Enemy.Damage == 4, "enemy takes full damage"); });
 
 	InSuite.Add("Friendly fire share: scales damage to allies, never below 1 while on", [](TestContext& InContext)
@@ -265,7 +265,7 @@ void AddTurnHeadlessTests(TestSuite& InSuite)
 						InContext.Expect(model::FriendlyDamage(4, 0.5f) == 2, "half share");
 						InContext.Expect(model::FriendlyDamage(1, 0.2f) == 1, "at least 1");
 						InContext.Expect(model::FriendlyDamage(4, 0.0f) == 0, "share 0 means no damage");
-						const auto Root = JsonConfigNode::Parse(R"({"default":"a","modes":[{"id":"a","friendly_fire_share":0.5,"bullet_clash":true},{"id":"b"}]})", "test");
+						const auto Root{ JsonConfigNode::Parse(R"({"default":"a","modes":[{"id":"a","friendly_fire_share":0.5,"bullet_clash":true},{"id":"b"}]})", "test") };
 						model::DifficultyBook Book;
 						Book.Load(*Root);
 						InContext.Expect(Book.Find("a").bBulletClash && std::abs(Book.Find("a").FriendlyFireShare - 0.5f) < 0.001f, "read from difficulty");
@@ -292,17 +292,17 @@ void AddTurnHeadlessTests(TestSuite& InSuite)
 							void SetTactic(const std::string& InActor, const std::string& InTactic) override { Log.PushBack("tactic " + InActor + " " + InTactic); }
 							void EndLevel(const bool bInWin) override { Log.PushBack(bInWin ? "win" : "lose"); }
 						};
-						const auto Root = JsonConfigNode::Parse(R"({"actors":{"a":"enemy#1"},"steps":[
-				{"actor":"a","set_health":0.25},{"actor":"a","buff":"rage"},{"actor":"a","tactic":"flank"},{"end_level":"lose"}]})", "test");
-						const model::Script Loaded = model::Script::FromConfig(*Root);
+						const auto Root{ JsonConfigNode::Parse(R"({"actors":{"a":"enemy#1"},"steps":[
+				{"actor":"a","set_health":0.25},{"actor":"a","buff":"rage"},{"actor":"a","tactic":"flank"},{"end_level":"lose"}]})", "test") };
+						const model::Script Loaded{ model::Script::FromConfig(*Root) };
 						InContext.ExpectEqual(Loaded.Steps.Size(), std::size_t(4), "four steps are read");
 						model::ScriptPlayer Player(Loaded);
 						SetupWorld World;
 						Player.Update(0.1f, World);
-						const TArray<std::string> Wanted = { "health a 25", "buff a rage", "tactic a flank", "lose" };
+						const TArray<std::string> Wanted{ "health a 25", "buff a rage", "tactic a flank", "lose" };
 						InContext.Expect(World.Log == Wanted && !Player.IsRunning(), "all four run at once, in order");
-						const auto Written = JsonConfigNode::Parse(Loaded.ToJson().ToString(), "test");
-						const model::Script Again = model::Script::FromConfig(*Written);
+						const auto Written{ JsonConfigNode::Parse(Loaded.ToJson().ToString(), "test") };
+						const model::Script Again{ model::Script::FromConfig(*Written) };
 						InContext.Expect(Again.Steps.Size() == 4 && Again.Steps[0].Amount == 0.25f && Again.Steps[1].Text == "rage" && Again.Steps[2].Text == "flank" && !Again.Steps[3].bWin, "the steps write back the same"); });
 
 	InSuite.Add("Script: lock input and camera steps call the world in order, wait their seconds and write back the same", [](TestContext& InContext)
@@ -327,9 +327,9 @@ void AddTurnHeadlessTests(TestSuite& InSuite)
 							void CameraMove(const model::Vec2f& InCell, const float InSeconds) override { Log.PushBack("move " + std::to_string(static_cast<int>(InCell.X)) + "," + std::to_string(static_cast<int>(InCell.Y)) + " " + std::to_string(static_cast<int>(InSeconds * 100.0f))); }
 							void CameraReset(const float InSeconds) override { Log.PushBack("reset " + std::to_string(static_cast<int>(InSeconds * 100.0f))); }
 						};
-						const auto Root = JsonConfigNode::Parse(R"({"actors":{"a":"enemy#1"},"steps":[
-				{"lock_input":true},{"camera_zoom":1.4,"seconds":1.0},{"camera_focus":"a","seconds":2.0},{"camera_move":[3,4],"seconds":0.5,"blocking":false},{"camera_reset":true,"seconds":1.0},{"unlock_input":true}]})", "test");
-						const model::Script Loaded = model::Script::FromConfig(*Root);
+						const auto Root{ JsonConfigNode::Parse(R"({"actors":{"a":"enemy#1"},"steps":[
+				{"lock_input":true},{"camera_zoom":1.4,"seconds":1.0},{"camera_focus":"a","seconds":2.0},{"camera_move":[3,4],"seconds":0.5,"blocking":false},{"camera_reset":true,"seconds":1.0},{"unlock_input":true}]})", "test") };
+						const model::Script Loaded{ model::Script::FromConfig(*Root) };
 						InContext.ExpectEqual(Loaded.Steps.Size(), std::size_t(6), "six steps are read");
 						model::ScriptPlayer Player(Loaded);
 						CamWorld World;
@@ -341,8 +341,8 @@ void AddTurnHeadlessTests(TestSuite& InSuite)
 						InContext.Expect(World.Log == TArray<std::string>{"lock", "zoom 140 100", "focus a 200", "move 3,4 50", "reset 100"}&& Player.IsRunning(), "move runs and reset starts");
 						Player.Update(1.0f, World);
 						InContext.Expect(World.Log == TArray<std::string>{"lock", "zoom 140 100", "focus a 200", "move 3,4 50", "reset 100", "unlock"} && !Player.IsRunning(), "unlock runs and player stops");
-						const auto Written = JsonConfigNode::Parse(Loaded.ToJson().ToString(), "test");
-						const model::Script Again = model::Script::FromConfig(*Written);
+						const auto Written{ JsonConfigNode::Parse(Loaded.ToJson().ToString(), "test") };
+						const model::Script Again{ model::Script::FromConfig(*Written) };
 						InContext.ExpectEqual(Again.Steps.Size(), std::size_t(6), "six steps are written back");
 						InContext.ExpectEqual(Again.Steps[1].Amount, 1.4f, "zoom amount is preserved");
 						InContext.ExpectEqual(Again.Steps[2].Target, std::string("a"), "focus target is preserved");
@@ -379,7 +379,7 @@ void AddTurnHeadlessTests(TestSuite& InSuite)
 		{
 						struct EventWorld : model::IScriptWorld
 						{
-							int Kills = 0;
+							int Kills{ 0 };
 							model::Vec2f PlayerCell;
 							bool HasActor(const std::string&) const override { return true; }
 							bool IsGone(const std::string&) const override { return false; }
@@ -398,7 +398,7 @@ void AddTurnHeadlessTests(TestSuite& InSuite)
 								return PlayerCell.X >= InOrigin.X && PlayerCell.X < InOrigin.X + InSize.X && PlayerCell.Y >= InOrigin.Y && PlayerCell.Y < InOrigin.Y + InSize.Y;
 							}
 						};
-						const auto Root = JsonConfigNode::Parse(R"({"steps":[{"until":"kills>=2","timeout":100},{"until":"player.in_area:4,5,2,2","timeout":100}]})", "test");
+						const auto Root{ JsonConfigNode::Parse(R"({"steps":[{"until":"kills>=2","timeout":100},{"until":"player.in_area:4,5,2,2","timeout":100}]})", "test") };
 						model::ScriptPlayer Player(model::Script::FromConfig(*Root));
 						EventWorld World;
 						Player.Update(0.1f, World);
@@ -421,8 +421,8 @@ void AddTurnHeadlessTests(TestSuite& InSuite)
 						struct FakeWorld : model::IScriptWorld
 						{
 							TArray<std::string> Log;
-							int MovesLeft = 2;
-							bool bDestroyed = false;
+							int MovesLeft{ 2 };
+							bool bDestroyed{ false };
 							bool HasActor(const std::string& InActor) const override { return InActor == "a" || InActor == "b"; }
 							bool IsGone(const std::string& InActor) const override { return InActor == "ghost"; }
 							model::Vec2f GetCell(const std::string&) const override { return model::Vec2f(1.0f, 1.0f); }
@@ -436,10 +436,10 @@ void AddTurnHeadlessTests(TestSuite& InSuite)
 							void ShowCaption(const std::string& InText) override { Log.PushBack("caption " + InText); }
 							void StopActor(const std::string& InActor) override { Log.PushBack("stop " + InActor); }
 						};
-						const auto Root = JsonConfigNode::Parse(R"({"actors":{"a":"enemy#1","b":"enemy#2"},"steps":[
+						const auto Root{ JsonConfigNode::Parse(R"({"actors":{"a":"enemy#1","b":"enemy#2"},"steps":[
 				{"wait":1.0},{"actor":"a","move_by":[0,3]},{"actor":"a","face":"b"},{"caption":"hi"},
-				{"actor":"a","shoot":2,"interval":0.5},{"actor":"ghost","shoot":1},{"until":"b.destroyed","timeout":4}]})", "test");
-						const model::Script Loaded = model::Script::FromConfig(*Root);
+				{"actor":"a","shoot":2,"interval":0.5},{"actor":"ghost","shoot":1},{"until":"b.destroyed","timeout":4}]})", "test") };
+						const model::Script Loaded{ model::Script::FromConfig(*Root) };
 						InContext.Expect(Loaded.Steps.Size() == 7 && Loaded.Actors.Find("b") != nullptr && *Loaded.Actors.Find("b") == "enemy#2", "steps and actors are read");
 						model::ScriptPlayer Player(Loaded);
 						FakeWorld World;
@@ -458,7 +458,7 @@ void AddTurnHeadlessTests(TestSuite& InSuite)
 						InContext.Expect(World.Log.Size() == 7 && World.Log.Back() == "shoot a", "second shot");
 						InContext.Expect(Player.IsRunning(), "a missing actor is skipped and until waits");
 						{
-							const auto LineUpRoot = JsonConfigNode::Parse(R"({"steps":[{"actor":"a","line_up":"b","gap":2}]})", "test");
+							const auto LineUpRoot{ JsonConfigNode::Parse(R"({"steps":[{"actor":"a","line_up":"b","gap":2}]})", "test") };
 							model::ScriptPlayer LineUp(model::Script::FromConfig(*LineUpRoot));
 							FakeWorld Lined;
 							LineUp.Update(0.1f, Lined);
@@ -487,9 +487,9 @@ void AddTurnHeadlessTests(TestSuite& InSuite)
 
 	InSuite.Add("AI tactics: a shot is led to where a moving target will be", [](TestContext& InContext)
 		{
-						const model::Vec2f Aim = model::AiTactics::LeadPoint({ 0.0f, 0.0f }, { 0.0f, 400.0f }, { 100.0f, 0.0f }, 400.0f);
+						const model::Vec2f Aim{ model::AiTactics::LeadPoint({ 0.0f, 0.0f }, { 0.0f, 400.0f }, { 100.0f, 0.0f }, 400.0f) };
 						InContext.Expect(Aim.X > 90.0f && Aim.X < 110.0f, "about one second of target travel ahead");
-						const model::Vec2f Still = model::AiTactics::LeadPoint({ 0.0f, 0.0f }, { 0.0f, 400.0f }, { 0.0f, 0.0f }, 400.0f);
+						const model::Vec2f Still{ model::AiTactics::LeadPoint({ 0.0f, 0.0f }, { 0.0f, 400.0f }, { 0.0f, 0.0f }, 400.0f) };
 						InContext.Expect(Still == model::Vec2f(0.0f, 400.0f), "a still target is aimed at directly"); });
 
 	InSuite.Add("AI tactics: incoming bullets are threats, passing ones are not, and the dodge steps aside", [](TestContext& InContext)
@@ -499,7 +499,7 @@ void AddTurnHeadlessTests(TestSuite& InSuite)
 						InContext.Expect(!model::AiTactics::IsThreat(Vehicle, 20.0f, { 60.0f, -200.0f }, { 0.0f, 500.0f }, 0.6f), "passing to the side");
 						InContext.Expect(!model::AiTactics::IsThreat(Vehicle, 20.0f, { 0.0f, 200.0f }, { 0.0f, 500.0f }, 0.6f), "flying away");
 						InContext.Expect(!model::AiTactics::IsThreat(Vehicle, 20.0f, { 0.0f, -900.0f }, { 0.0f, 500.0f }, 0.6f), "too far to matter yet");
-						const model::Vec2f Step = model::AiTactics::DodgeDirection(Vehicle, { 5.0f, -200.0f }, { 0.0f, 500.0f });
+						const model::Vec2f Step{ model::AiTactics::DodgeDirection(Vehicle, { 5.0f, -200.0f }, { 0.0f, 500.0f }) };
 						InContext.Expect(Step == model::Vec2f(-1.0f, 0.0f), "steps away from the side the bullet is on");
 						InContext.Expect(model::AiTactics::ShouldRetreat(0.2f, 0.25f) && !model::AiTactics::ShouldRetreat(0.5f, 0.25f), "falls back only when hurt"); });
 
@@ -518,14 +518,14 @@ void AddTurnHeadlessTests(TestSuite& InSuite)
 						InContext.Expect(Tracker.Update(0.8f).IsEmpty() && Tracker.GetCurrentPhase() == -1, "no phase at full health");
 						InContext.ExpectEqual(static_cast<int>(Tracker.Update(0.5f).Size()), 1, "half health starts the first");
 						InContext.Expect(Tracker.Update(0.4f).IsEmpty() && Tracker.GetCurrentPhase() == 0, "not started twice");
-						const TArray<int> Started = Tracker.Update(0.0f);
+						const TArray<int> Started{ Tracker.Update(0.0f) };
 						InContext.Expect(Started.Size() == 1 && Started[0] == 1, "the second one at a fifth"); });
 
 	InSuite.Add("Boss phases: one big hit starts every skipped phase", [](TestContext& InContext)
 		{
 						model::PhaseTracker Tracker;
 						Tracker.Configure({ 0.5f, 0.2f });
-						const TArray<int> Started = Tracker.Update(0.1f);
+						const TArray<int> Started{ Tracker.Update(0.1f) };
 						InContext.Expect(Started.Size() == 2 && Started[0] == 0 && Started[1] == 1, "both, in order"); });
 
 
@@ -567,7 +567,7 @@ void AddTurnHeadlessTests(TestSuite& InSuite)
 						Table.Add("never", 0);
 						InContext.Expect(Table.GetTotalWeight() == 4, "zero weight is skipped");
 						model::Random Rng(99);
-						int Rare = 0;
+						int Rare{ 0 };
 						for (int Index = 0; Index < 4000; ++Index)
 						{
 							const std::string* const Picked = Table.Pick(Rng);
@@ -598,17 +598,17 @@ void AddTurnHeadlessTests(TestSuite& InSuite)
 							Probe(const Probe& InOther) : Alive(InOther.Alive) { ++*Alive; }
 							~Probe() { --*Alive; }
 						};
-						int AliveCount = 0;
-						int Total = 0;
+						int AliveCount{ 0 };
+						int Total{ 0 };
 						{
 							TFunction<void(int), UiCallbackInlineSize> Add = [&Total, Held = Probe(&AliveCount)](const int InValue) { Total += InValue; };
 							InContext.Expect(static_cast<bool>(Add) && AliveCount == 1, "a lambda is stored once");
-							const TFunction<void(int), UiCallbackInlineSize> Copied = Add;
+							const TFunction<void(int), UiCallbackInlineSize> Copied{ Add };
 							InContext.Expect(AliveCount == 2, "a copy holds its own state");
 							Add(3);
 							Copied(4);
 							InContext.ExpectEqual(Total, 7, "both calls reach the captured counter");
-							TFunction<void(int), UiCallbackInlineSize> Moved = std::move(Add);
+							TFunction<void(int), UiCallbackInlineSize> Moved{ std::move(Add) };
 							InContext.Expect(!Add && AliveCount == 2, "a moved-from function is empty and nothing leaks");
 							Moved = nullptr;
 							InContext.Expect(!Moved && AliveCount == 1, "reset destroys the stored state");
@@ -653,8 +653,8 @@ void AddTurnHeadlessTests(TestSuite& InSuite)
 
 	InSuite.Add("TStoredString: statistics count each text once and the flush empties only the transient pool", [](TestContext& InContext)
 		{
-						const size_t PersistentBefore = FPersistentString::GetStringCount();
-						const size_t BytesBefore = FPersistentString::GetStringBytes();
+						const size_t PersistentBefore{ FPersistentString::GetStringCount() };
+						const size_t BytesBefore{ FPersistentString::GetStringBytes() };
 						const FPersistentString First("stored.stats.persistent");
 						const FPersistentString Again("stored.stats.persistent");
 						InContext.ExpectEqual(FPersistentString::GetStringCount(), PersistentBefore + 1, "a repeated text adds one entry");
@@ -663,7 +663,7 @@ void AddTurnHeadlessTests(TestSuite& InSuite)
 
 						const FTransientString Temp("stored.stats.transient");
 						InContext.Expect(FTransientString::GetStringCount() >= 1 && FTransientString::GetStringBytes() >= Temp.View().size(), "the transient pool counts its own texts");
-						const size_t PersistentMid = FPersistentString::GetStringCount();
+						const size_t PersistentMid{ FPersistentString::GetStringCount() };
 						FTransientString::ClearTransientStrings();
 						InContext.ExpectEqual(FTransientString::GetStringCount(), static_cast<size_t>(0), "a flush empties the transient pool");
 						InContext.ExpectEqual(FTransientString::GetStringBytes(), static_cast<size_t>(0), "a flush frees the transient bytes");
@@ -672,7 +672,7 @@ void AddTurnHeadlessTests(TestSuite& InSuite)
 	InSuite.Add("TStoredString: loading the enemy catalog and a level interns each id once", [](TestContext& InContext)
 		{
 						const FPersistentString Probe("stored.stats.probe");
-						const size_t Before = FPersistentString::GetStringCount();
+						const size_t Before{ FPersistentString::GetStringCount() };
 						TArray<FPersistentString> Ids;
 						for (int Round = 0; Round < 3; ++Round)
 						{
@@ -685,11 +685,11 @@ void AddTurnHeadlessTests(TestSuite& InSuite)
 	InSuite.Add("Model GameObjectState: damage, healing and destruction stay engine independent", [](TestContext& InContext)
 		{
 						model::GameObject Object;
-						const model::JsonValue Config = model::JsonValue::Parse(R"({"health":5,"destroyable":true,"position":[32,64],"rotation":90,"scale":2.5})");
+						const model::JsonValue Config{ model::JsonValue::Parse(R"({"health":5,"destroyable":true,"position":[32,64],"rotation":90,"scale":2.5})") };
 						Object.Configure(Config.GetMembers());
 						InContext.Expect(Object.GetScale().X == 2.5f && Object.GetScale().Y == 2.5f, "configuration sets the scale without any view");
 
-						const model::JsonValue Fitted = model::JsonValue::Parse(R"({"size_tiles":1.0})");
+						const model::JsonValue Fitted{ model::JsonValue::Parse(R"({"size_tiles":1.0})") };
 						model::GameObject Wall;
 						Wall.Configure(Fitted.GetMembers());
 						InContext.Expect(Wall.GetDisplaySize(64.0f).X == 64.0f && Wall.ComputeFitScale({ 32.0f, 128.0f }, 64.0f).X == 2.0f && Wall.ComputeFitScale({ 32.0f, 128.0f }, 64.0f).Y == 0.5f, "a configured size in tiles fits any content to the square, without a view");
@@ -734,7 +734,7 @@ void ApplyAttachment(const model::Attachment&, model::AttachmentSet::EChange) ov
 							void Release() override {}
 
 							model::Vec2f Position;
-							float Rotation = 0.0f;
+							float Rotation{ 0.0f };
 						};
 						struct TestState final : viewmodel::GameObjectState
 						{
@@ -785,7 +785,7 @@ void ApplyAttachment(const model::Attachment&, model::AttachmentSet::EChange) ov
 							void SetOnDetached(const TFunction<void()>&) override {}
 							void Release() override {}
 
-							model::Vec2f Scale = model::Vec2f(1.5f, 1.5f);
+							model::Vec2f Scale{ model::Vec2f(1.5f, 1.5f) };
 							std::vector<std::string> Applied;
 						};
 						struct TestState final : viewmodel::GameObjectState
@@ -804,7 +804,7 @@ void ApplyAttachment(const model::Attachment&, model::AttachmentSet::EChange) ov
 						InContext.Expect(State.GetModel().GetSize().X == 32.0f && State.GetModel().GetSize().Y == 16.0f, "the model takes the size the visual reports");
 						InContext.ExpectEqual(State.GetModel().GetScale().X, 1.5f, "the model takes the scale the visual reports");
 
-						const size_t Before = Visual.Applied.size();
+						const size_t Before{ Visual.Applied.size() };
 						State.GetAttachments().Pulse("shield");
 						InContext.Expect(Visual.Applied.size() == Before + 1 && Visual.Applied.back() == "shield:pulse", "a pulse reaches the attached visual");
 
@@ -815,17 +815,17 @@ void ApplyAttachment(const model::Attachment&, model::AttachmentSet::EChange) ov
 	InSuite.Add("Model PhysicsObject: collision box comes from the configured size or the sprite", [](TestContext& InContext)
 		{
 						model::PhysicsObject Object;
-						const model::RectF Box = Object.GetCollisionRectAt(model::Vec2f(100.0f, 50.0f), model::Vec2f(40.0f, 20.0f), model::Vec2f(1.0f, 1.0f), 0.0f, EObjectType::Wall);
+						const model::RectF Box{ Object.GetCollisionRectAt(model::Vec2f(100.0f, 50.0f), model::Vec2f(40.0f, 20.0f), model::Vec2f(1.0f, 1.0f), 0.0f, EObjectType::Wall) };
 						InContext.ExpectEqual(Box.Origin.X, 80.0f, "box origin x is correct");
 						InContext.ExpectEqual(Box.Origin.Y, 40.0f, "box origin y is correct");
 						InContext.ExpectEqual(Box.Size.X, 40.0f, "box size x is correct");
 						InContext.ExpectEqual(Box.Size.Y, 20.0f, "box size y is correct");
 
-						const model::RectF BoxScaled = Object.GetCollisionRectAt(model::Vec2f(100.0f, 50.0f), model::Vec2f(40.0f, 20.0f), model::Vec2f(2.0f, 1.0f), 0.0f, EObjectType::Wall);
+						const model::RectF BoxScaled{ Object.GetCollisionRectAt(model::Vec2f(100.0f, 50.0f), model::Vec2f(40.0f, 20.0f), model::Vec2f(2.0f, 1.0f), 0.0f, EObjectType::Wall) };
 						InContext.ExpectEqual(BoxScaled.Size.X, 80.0f, "box scaled size x is correct");
 
 						Object.SetConfiguredSize(model::Vec2f(16.0f, 16.0f));
-						const model::RectF BoxFromConfig = Object.GetCollisionRectAt(model::Vec2f(100.0f, 50.0f), model::Vec2f(40.0f, 20.0f), model::Vec2f(2.0f, 1.0f), 0.0f, EObjectType::Wall);
+						const model::RectF BoxFromConfig{ Object.GetCollisionRectAt(model::Vec2f(100.0f, 50.0f), model::Vec2f(40.0f, 20.0f), model::Vec2f(2.0f, 1.0f), 0.0f, EObjectType::Wall) };
 						InContext.ExpectEqual(BoxFromConfig.Size.X, 16.0f, "box configured size x is correct");
 						InContext.ExpectEqual(BoxFromConfig.Size.Y, 16.0f, "box configured size y is correct"); });
 
@@ -869,18 +869,18 @@ void ApplyAttachment(const model::Attachment&, model::AttachmentSet::EChange) ov
 						{
 							using Base::Base;
 						};
-						int Destroyed = 0;
+						int Destroyed{ 0 };
 						{
-							TUniquePtr<Derived> Child = MakeUnique<Derived>(&Destroyed);
+							TUniquePtr<Derived> Child{ MakeUnique<Derived>(&Destroyed) };
 							InContext.Expect(Child && Child.Get() != nullptr, "a made pointer owns an object");
-							TUniquePtr<Base> Parent = std::move(Child);
+							TUniquePtr<Base> Parent{ std::move(Child) };
 							InContext.Expect(!Child && Parent && Destroyed == 0, "a move to a base hands the object over");
 							TUniquePtr<Base> Other;
 							Other = std::move(Parent);
 							InContext.Expect(!Parent && Other && Destroyed == 0, "a move assignment hands the object over");
 							Other.Reset();
 							InContext.Expect(Destroyed == 1 && !Other, "Reset frees the object");
-							TUniquePtr<Base> Released = MakeUnique<Base>(&Destroyed);
+							TUniquePtr<Base> Released{ MakeUnique<Base>(&Destroyed) };
 							Base* const Raw = Released.Release();
 							InContext.Expect(!Released && Destroyed == 1, "Release gives the object up without freeing it");
 							delete Raw;
@@ -894,14 +894,14 @@ void ApplyAttachment(const model::Attachment&, model::AttachmentSet::EChange) ov
 							explicit Counted(int* const InDestroyed) : Destroyed(InDestroyed) {}
 							~Counted() { ++*Destroyed; }
 							int* Destroyed;
-							int Value = 0;
+							int Value{ 0 };
 						};
-						int Destroyed = 0;
+						int Destroyed{ 0 };
 						{
-							TSharedHandle<Counted> First = MakeSharedValue<Counted>(&Destroyed);
+							TSharedHandle<Counted> First{ MakeSharedValue<Counted>(&Destroyed) };
 							First->Get().Value = 7;
 							{
-								const TSharedHandle<Counted> Second = First;
+								const TSharedHandle<Counted> Second{ First };
 								InContext.Expect(Second->Get().Value == 7 && Second->GetRefCount() == 2, "a copy sees the same value");
 							}
 							InContext.Expect(First->GetRefCount() == 1 && Destroyed == 0, "the value outlives a copy");
@@ -915,9 +915,9 @@ void ApplyAttachment(const model::Attachment&, model::AttachmentSet::EChange) ov
 							InContext.Expect(AllocationCounter::Capture().Allocations == 0, "a disabled counter reports zeros");
 							return;
 						}
-						const AllocationCounter::Snapshot Before = AllocationCounter::Capture();
+						const AllocationCounter::Snapshot Before{ AllocationCounter::Capture() };
 						void* const Block = ::operator new(sizeof(int) * 256);
-						const AllocationCounter::Snapshot During = AllocationCounter::Capture();
+						const AllocationCounter::Snapshot During{ AllocationCounter::Capture() };
 						InContext.Expect(During.Allocations > Before.Allocations, "an allocation is counted");
 						InContext.Expect(During.AllocatedBytes >= Before.AllocatedBytes + sizeof(int) * 256, "its size is counted");
 						InContext.Expect(During.LiveBytes >= Before.LiveBytes + static_cast<std::int64_t>(sizeof(int) * 256), "the live bytes grow");
@@ -930,7 +930,7 @@ void ApplyAttachment(const model::Attachment&, model::AttachmentSet::EChange) ov
 						TRingBuffer<int, 3> Queue;
 						InContext.Expect(Queue.Push(1) && Queue.Push(2) && Queue.Push(3), "three values fit");
 						InContext.Expect(!Queue.Push(4) && Queue.IsFull(), "a full buffer refuses a push");
-						int Value = 0;
+						int Value{ 0 };
 						InContext.Expect(Queue.Pop(Value) && Value == 1, "the oldest value comes out first");
 						InContext.Expect(Queue.Push(4), "a freed slot is reused");
 						InContext.Expect(Queue.Pop(Value) && Value == 2, "order is kept across the wrap");
@@ -947,16 +947,16 @@ void ApplyAttachment(const model::Attachment&, model::AttachmentSet::EChange) ov
 						InContext.Expect(Pool.Acquire() == nullptr, "an exhausted pool returns nullptr");
 						InContext.Expect(Pool.Release(First) && Pool.FreeCount() == 1, "a released slot becomes free");
 						InContext.Expect(Pool.Acquire() == First, "the released slot is reused");
-						int Outside = 0;
+						int Outside{ 0 };
 						InContext.Expect(!Pool.Release(&Outside), "an object from outside the pool is refused"); });
 
 	InSuite.Add("TSlotMap: handles resolve until removed, stale handles are rejected after slot reuse", [](TestContext& InContext)
 		{
 						TSlotMap<int> Map;
-						const TEntityHandle Ship = Map.Add(11);
+						const TEntityHandle Ship{ Map.Add(11) };
 						InContext.Expect(Map.Find(Ship) != nullptr && *Map.Find(Ship) == 11, "a new handle reads its value");
 						InContext.Expect(Map.Remove(Ship) && Map.Find(Ship) == nullptr, "a removed handle no longer resolves");
-						const TEntityHandle Reused = Map.Add(22);
+						const TEntityHandle Reused{ Map.Add(22) };
 						InContext.Expect(Reused.Index == Ship.Index && Reused.Generation != Ship.Generation, "the slot is reused with a new generation");
 						InContext.Expect(Map.Find(Ship) == nullptr && *Map.Find(Reused) == 22, "the stale handle does not reach the new item");
 						InContext.Expect(!TEntityHandle{}.IsValid() && Map.Size() == 1, "a default handle is invalid"); });
@@ -986,9 +986,9 @@ void ApplyAttachment(const model::Attachment&, model::AttachmentSet::EChange) ov
 						InContext.Expect(Small.IsInline() && Small.Size() == 2, "two values fit inline");
 						Small.PushBack(3);
 						InContext.Expect(!Small.IsInline() && Small.Size() == 3 && Small[2] == 3, "a third value spills to the arena");
-						const TSmallArray<int, 2> Copied = Small;
+						const TSmallArray<int, 2> Copied{ Small };
 						InContext.Expect(Copied.Size() == 3 && Copied[0] == 1 && Copied[2] == 3, "a copy keeps every value");
-						TSmallArray<int, 2> Moved = std::move(Small);
+						TSmallArray<int, 2> Moved{ std::move(Small) };
 						InContext.Expect(Moved.Size() == 3 && Moved[1] == 2, "a move keeps every value");
 						Moved.Clear();
 						InContext.Expect(Moved.IsEmpty(), "Clear empties a spilled array"); });
@@ -1079,8 +1079,8 @@ void ApplyAttachment(const model::Attachment&, model::AttachmentSet::EChange) ov
 	InSuite.Add("TObserved: listeners run only on change, unsubscribed ones stop, immediate notify on subscribe", [](TestContext& InContext)
 		{
 						TObserved<int> Health(10);
-						int Calls = 0;
-						int LastSeen = -1;
+						int Calls{ 0 };
+						int LastSeen{ -1 };
 						const TObserved<int>::ListenerId Id = Health.Subscribe([&Calls, &LastSeen](const int InNew) { ++Calls; LastSeen = InNew; });
 						Health.Set(7);
 						InContext.Expect(Calls == 1 && LastSeen == 7, "a change notifies with the new value");
@@ -1089,13 +1089,13 @@ void ApplyAttachment(const model::Attachment&, model::AttachmentSet::EChange) ov
 						Health.Unsubscribe(Id);
 						Health = 3;
 						InContext.Expect(Calls == 1 && Health.Get() == 3, "an unsubscribed listener is not called");
-						int Immediate = -1;
+						int Immediate{ -1 };
 						Health.Subscribe([&Immediate](const int InNew) { Immediate = InNew; }, true);
 						InContext.Expect(Immediate == 3, "bNotifyImmediately calls the listener at once"); });
 
 	InSuite.Add("TScopeGuard and TScopeExit: run at scope end, Dismiss and Release cancel, move keeps one run", [](TestContext& InContext)
 		{
-						int Guarded = 0;
+						int Guarded{ 0 };
 						{
 							auto Guard = MakeScopeGuard([&Guarded]() { ++Guarded; });
 						}
@@ -1107,7 +1107,7 @@ void ApplyAttachment(const model::Attachment&, model::AttachmentSet::EChange) ov
 						InContext.ExpectEqual(Guarded, 1, "a dismissed guard does not run");
 						{
 							auto Guard = MakeScopeGuard([&Guarded]() { ++Guarded; });
-							auto Moved = std::move(Guard);
+							auto Moved{ std::move(Guard) };
 						}
 						InContext.ExpectEqual(Guarded, 2, "a moved guard runs exactly once");
 						{
@@ -1158,7 +1158,7 @@ void ApplyAttachment(const model::Attachment&, model::AttachmentSet::EChange) ov
 	InSuite.Add("Scheduler: a budget stops after the callback that used it up, the rest run next tick", [](TestContext& InContext)
 		{
 						model::Scheduler Plan;
-						int Ran = 0;
+						int Ran{ 0 };
 						for (int Index = 0; Index < 3; ++Index)
 						{
 							Plan.At(0.0, [&Ran]() { ++Ran; });
@@ -1171,10 +1171,10 @@ void ApplyAttachment(const model::Attachment&, model::AttachmentSet::EChange) ov
 	InSuite.Add("TimerManager: After fires on real time, sliced jobs spread over updates and can be cancelled", [](TestContext& InContext)
 		{
 						model::TimerManager Timers;
-						int Fired = 0;
+						int Fired{ 0 };
 						Timers.After(1.0f, [&Fired]() { ++Fired; });
-						int Steps = 0;
-						bool bDone = false;
+						int Steps{ 0 };
+						bool bDone{ false };
 						// A zero budget still runs one step per update.
 						Timers.RunSliced(std::chrono::microseconds(0), [&Steps]() { return ++Steps < 3; }, [&bDone]() { bDone = true; });
 						const model::TimerManager::Handle Dropped = Timers.RunSliced(std::chrono::microseconds(0), []() { return true; });
@@ -1184,7 +1184,7 @@ void ApplyAttachment(const model::Attachment&, model::AttachmentSet::EChange) ov
 						Timers.Tick(600.0f, UnlimitedBudget);
 						Timers.Tick(100.0f, UnlimitedBudget);
 						InContext.Expect(Steps == 3 && bDone && Fired == 1 && Timers.GetPendingCount() == 0, "the job finished, the timer fired, nothing is left");
-						int Counted = 0;
+						int Counted{ 0 };
 						const bool bFinished = RunWithinBudget(std::chrono::seconds(10), [&Counted]() { return ++Counted < 1000; });
 						InContext.Expect(bFinished && Counted == 1000, "a generous budget runs the work to the end"); });
 
@@ -1198,7 +1198,7 @@ void ApplyAttachment(const model::Attachment&, model::AttachmentSet::EChange) ov
 								model::SimulationClock Clock;
 								TArray<int> PlanFiredAt;
 								TArray<int> TimerFiredAt;
-								int Step = 0;
+								int Step{ 0 };
 								Plan.After(0.5f, [&]() { PlanFiredAt.PushBack(Step); });
 								Timers.After(0.25f, [&]() { TimerFiredAt.PushBack(Step); });
 								while (Step < 60)
@@ -1219,9 +1219,9 @@ void ApplyAttachment(const model::Attachment&, model::AttachmentSet::EChange) ov
 								}
 								return std::make_tuple(PlanFiredAt, TimerFiredAt, Clock.GetGameplayTick());
 							};
-						const auto Single = Run(1, false);
-						const auto Batched = Run(4, true);
-						const auto Padded = Run(1, true);
+						const auto Single{ Run(1, false) };
+						const auto Batched{ Run(4, true) };
+						const auto Padded{ Run(1, true) };
 						InContext.Expect(std::get<0>(Single) == std::get<0>(Batched) && std::get<0>(Single) == std::get<0>(Padded), "the scheduler fires on the same step");
 						InContext.Expect(std::get<1>(Single) == std::get<1>(Batched) && std::get<1>(Single) == std::get<1>(Padded), "the timer fires on the same step");
 						InContext.ExpectEqual(static_cast<int>(std::get<0>(Single).Size() + std::get<1>(Single).Size()), 2, "each fired once");
@@ -1250,17 +1250,20 @@ void ApplyAttachment(const model::Attachment&, model::AttachmentSet::EChange) ov
 
 	InSuite.Add("Engineer: repairs the most hurt allies within reach, never the healthy or the far", [](TestContext& InContext)
 		{
-						const TArray<model::RepairCandidate> Candidates = {
-							{ 5, 5, 10.0f },  // healthy
-							{ 2, 6, 20.0f },  // a third left
-							{ 1, 4, 500.0f }, // too far
-							{ 3, 4, 30.0f },  // three quarters left
-							{ 1, 2, 40.0f }   // half left
-						};
-						const TArray<int> Two = model::RepairPicker::Pick(Candidates, 100.0f, 2);
-						InContext.Expect(Two == TArray<int>({ 1, 4 }), "the two most hurt in reach, most hurt first");
-						InContext.ExpectEqual(static_cast<int>(model::RepairPicker::Pick(Candidates, 100.0f, 10).Size()), 3, "all damaged ones in reach");
-						InContext.Expect(model::RepairPicker::Pick(Candidates, 5.0f, 2).IsEmpty(), "nobody in reach"); });
+		const TArray<model::RepairCandidate> Candidates
+		{
+			{ 5, 5, 10.0f },	  // healthy
+				{ 2, 6, 20.0f },  // a third left
+				{ 1, 4, 500.0f }, // too far
+				{ 3, 4, 30.0f },  // three quarters left
+			{
+				1, 2, 40.0f
+			} // half left
+			};
+			const TArray<int> Two{ model::RepairPicker::Pick(Candidates, 100.0f, 2) };
+			InContext.Expect(Two == TArray<int>({ 1, 4 }), "the two most hurt in reach, most hurt first");
+			InContext.ExpectEqual(static_cast<int>(model::RepairPicker::Pick(Candidates, 100.0f, 10).Size()), 3, "all damaged ones in reach");
+			InContext.Expect(model::RepairPicker::Pick(Candidates, 5.0f, 2).IsEmpty(), "nobody in reach"); });
 
 
 	InSuite.Add("Shield: a shot against the facing hits the front, along it the back, across it the side", [](TestContext& InContext)

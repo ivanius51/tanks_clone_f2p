@@ -21,9 +21,9 @@ struct UpgradeDef
 {
 	FPersistentString Id;
 	FPersistentString NameKey;
-	int MaxLevel = 1;
-	int BaseCost = 0;
-	int CostStep = 0;
+	int MaxLevel{ 1 };
+	int BaseCost{ 0 };
+	int CostStep{ 0 };
 	TArray<StatModifier> Modifiers;
 	FPersistentString AutoFireWeapon;
 	FPersistentString UnlockWeapon;
@@ -31,14 +31,14 @@ struct UpgradeDef
 	FPersistentString UnlockAbility;
 	/** Buff id of the ability whose cooldown each level scales. */
 	FPersistentString Ability;
-	float AbilityCooldown = 1.0f;
+	float AbilityCooldown{ 1.0f };
 	FPersistentString Weapon;
-	int WeaponDamage = 0;
-	float WeaponReload = 1.0f;
+	int WeaponDamage{ 0 };
+	float WeaponReload{ 1.0f };
 	FPersistentString Requires;
-	int RequiresLevel = 1;
+	int RequiresLevel{ 1 };
 	FPersistentString Branch;
-	int Step = 0;
+	int Step{ 0 };
 	FPersistentString Icon;
 	FPersistentString HiddenUntil;
 };

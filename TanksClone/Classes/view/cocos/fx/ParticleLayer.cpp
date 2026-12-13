@@ -17,16 +17,16 @@ namespace game::view::cocos
 namespace
 {
 	/** Share of a height that shows up the screen under the camera's tilt. */
-	constexpr float HeightOnScreen = 0.7f;
+	constexpr float HeightOnScreen{ 0.7f };
 	/** What is higher is nearer to the camera and so a little bigger. */
-	constexpr float GrowPerTileHeight = 0.12f;
-	constexpr float ShadowOpacity = 0.35f;
-	constexpr float StreakSeconds = 0.045f;
+	constexpr float GrowPerTileHeight{ 0.12f };
+	constexpr float ShadowOpacity{ 0.35f };
+	constexpr float StreakSeconds{ 0.045f };
 	/** A long stutter must not drop a wall of snow at once. */
-	constexpr float MaxStep = 0.1f;
-	constexpr unsigned PuffSegments = 24;
+	constexpr float MaxStep{ 0.1f };
+	constexpr unsigned PuffSegments{ 24 };
 
-	ParticleLayer* GCurrent = nullptr;
+	ParticleLayer* GCurrent{ nullptr };
 
 	cocos2d::Color4F Paint(const model::Color& InColor, const float InAlpha)
 	{
@@ -85,11 +85,11 @@ bool ParticleLayer::InitLayer(cocos2d::Node& InWorld, const cocos2d::Size& InAre
 
 void ParticleLayer::LoadWeather(const std::string& InTileset)
 {
-	const FPersistentString Path = GameContext::Get<ResourceManager>().ResolvePath(ids::configs::Weather, model::ResourceKind::Config);
+	const FPersistentString Path{ GameContext::Get<ResourceManager>().ResolvePath(ids::configs::Weather, model::ResourceKind::Config) };
 	const model::IConfigNode* const Kinds = GameContext::Get<ConfigReader>().GetConfig(Path).FindChild(InTileset);
 	for (std::size_t Index = 0; Kinds && Index < Kinds->GetItemCount(); ++Index)
 	{
-		const model::IConfigNode& Node = *Kinds->GetItem(Index);
+		const model::IConfigNode& Node{ *Kinds->GetItem(Index) };
 		WeatherKind Kind;
 		Kind.Def = model::ParticleDef::FromNode(Node);
 		Kind.Def.Count = 1;
@@ -103,13 +103,13 @@ void ParticleLayer::LoadWeather(const std::string& InTileset)
 
 void ParticleLayer::SpawnWeather(const float InDelta)
 {
-	model::Random& Random = model::VisualRandom();
-	const float Tiles = Area.width * Area.height / (TileSize * TileSize);
+	model::Random& Random{ model::VisualRandom() };
+	const float Tiles{ Area.width * Area.height / (TileSize * TileSize) };
 	for (WeatherKind& Kind : Weather)
 	{
 		for (Kind.Owed += Kind.Rate * Tiles * InDelta; Kind.Owed >= 1.0f; Kind.Owed -= 1.0f)
 		{
-			const model::ParticleDef& Def = Kind.Def;
+			const model::ParticleDef& Def{ Kind.Def };
 			model::Particle Item;
 			Item.Position = model::Vec2f(Random.Float(0.0f, Area.width), Random.Float(0.0f, Area.height));
 			Item.Velocity = Kind.Wind * TileSize;
@@ -131,7 +131,7 @@ void ParticleLayer::SpawnWeather(const float InDelta)
 
 void ParticleLayer::Burst(const model::IConfigNode& InNode, const cocos2d::Vec2& InPosition, const cocos2d::Vec2& InShotDirection)
 {
-	const cocos2d::Vec2 Back = InShotDirection.isZero() ? cocos2d::Vec2::ZERO : -InShotDirection.getNormalized();
+	const cocos2d::Vec2 Back{ InShotDirection.isZero() ? cocos2d::Vec2::ZERO : -InShotDirection.getNormalized() };
 	for (std::size_t Index = 0; Index < InNode.GetItemCount(); ++Index)
 	{
 		Field.Burst(model::ParticleDef::FromNode(*InNode.GetItem(Index)), view::cocos::FromCocos(InPosition), view::cocos::FromCocos(Back), TileSize,
@@ -141,7 +141,7 @@ void ParticleLayer::Burst(const model::IConfigNode& InNode, const cocos2d::Vec2&
 
 void ParticleLayer::update(const float InDelta)
 {
-	const float Step = std::min(InDelta, MaxStep);
+	const float Step{ std::min(InDelta, MaxStep) };
 	SpawnWeather(Step);
 	Field.Tick(Step);
 	Redraw();
@@ -153,12 +153,12 @@ void ParticleLayer::Redraw()
 	Air->clear();
 	for (const model::Particle& Item : Field.GetItems())
 	{
-		const float Alpha = Item.GetAlpha();
-		const float Size = Item.GetSize() * (1.0f + GrowPerTileHeight * Item.Height / TileSize);
+		const float Alpha{ Item.GetAlpha() };
+		const float Size{ Item.GetSize() * (1.0f + GrowPerTileHeight * Item.Height / TileSize) };
 		const cocos2d::Vec2 Foot(Item.Position.X, Item.Position.Y);
-		const cocos2d::Vec2 At = Foot + cocos2d::Vec2(0.0f, Item.Height * HeightOnScreen);
-		cocos2d::DrawNode& Node = Item.bGround ? *Marks : *Air;
-		const cocos2d::Color4F Color = Paint(Item.Tint, Alpha);
+		const cocos2d::Vec2 At{ Foot + cocos2d::Vec2(0.0f, Item.Height * HeightOnScreen) };
+		cocos2d::DrawNode& Node{ Item.bGround ? *Marks : *Air };
+		const cocos2d::Color4F Color{ Paint(Item.Tint, Alpha) };
 		switch (Item.Shape)
 		{
 		case model::EParticleShape::Shard:

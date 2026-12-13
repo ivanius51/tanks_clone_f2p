@@ -50,7 +50,7 @@ namespace
 	}
 
 	// Summoned and split-off enemies are not in the wave pools but still need their atlas.
-	constexpr int MaxSpawnDepth = 3;
+	constexpr int MaxSpawnDepth{ 3 };
 
 	void AddEnemyAtlases(TArray<std::string>& InList, const EnemyDef& InEnemy, const int InDepth)
 	{
@@ -59,7 +59,7 @@ namespace
 		{
 			return;
 		}
-		const TankDef Def = TankLoader::ReadTank(GameContext::Get<ConfigReader>().GetConfig(InEnemy.ConfigId));
+		const TankDef Def{ TankLoader::ReadTank(GameContext::Get<ConfigReader>().GetConfig(InEnemy.ConfigId)) };
 		TArray<FPersistentString> Spawned;
 		Spawned.PushBack(Def.SplitInto);
 		for (const TankPhaseDef& CurrentPhase : Def.Phases)
@@ -101,7 +101,7 @@ namespace
 
 ResourceManifest::ResourceManifest()
 {
-	const model::IConfigNode& ConfigData = ConfigReader::GetResourcesConfig();
+	const model::IConfigNode& ConfigData{ ConfigReader::GetResourcesConfig() };
 
 	const model::IConfigNode* const Global = FindField(ConfigData, "global_atlases");
 	if (Global)
@@ -207,9 +207,9 @@ const TArray<std::string>& ResourceManifest::GetLevelAtlases(const LevelData& In
 
 TArray<std::string> ResourceManifest::GetLevelSounds(const LevelData& InLevel) const
 {
-	const ConfigReader& Reader = GameContext::Get<ConfigReader>();
+	const ConfigReader& Reader{ GameContext::Get<ConfigReader>() };
 	TArray<std::string> Result;
-	const FPersistentString PlayerConfig = GameContext::Get<ResourceManager>().ResolvePath(ids::configs::PlayerTank, model::ResourceKind::Config);
+	const FPersistentString PlayerConfig{ GameContext::Get<ResourceManager>().ResolvePath(ids::configs::PlayerTank, model::ResourceKind::Config) };
 	AddTankSounds(Result, TankLoader::ReadTank(Reader.GetConfig(PlayerConfig)));
 
 	for (const auto& CurrentWave : InLevel.Waves)

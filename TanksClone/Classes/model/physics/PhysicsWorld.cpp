@@ -9,32 +9,32 @@ namespace game::model
 {
 namespace
 {
-constexpr float MinMoveSquared = 1e-10f;
-// A body that slides starts its next move this far off the surface, since a touching box counts as a hit.
-constexpr float SlideSkin = 0.01f;
+	constexpr float MinMoveSquared{ 1e-10f };
+	// A body that slides starts its next move this far off the surface, since a touching box counts as a hit.
+	constexpr float SlideSkin{ 0.01f };
 
-CollisionResponse Resolve(const CollisionProfile& InFirst, const CollisionProfile& InSecond)
-{
-	return std::min(InFirst.GetResponseTo(InSecond.ObjectType), InSecond.GetResponseTo(InFirst.ObjectType));
-}
+	CollisionResponse Resolve(const CollisionProfile& InFirst, const CollisionProfile& InSecond)
+	{
+		return std::min(InFirst.GetResponseTo(InSecond.ObjectType), InSecond.GetResponseTo(InFirst.ObjectType));
+	}
 
-Vec2f SurfaceNormal(const RectF& InBox, const Vec2f& InHalf, const Vec2f& InLocation)
-{
-	const float Left = std::fabs(InLocation.X - (InBox.GetMinX() - InHalf.X));
-	const float Right = std::fabs(InLocation.X - (InBox.GetMaxX() + InHalf.X));
-	const float Bottom = std::fabs(InLocation.Y - (InBox.GetMinY() - InHalf.Y));
-	const float Top = std::fabs(InLocation.Y - (InBox.GetMaxY() + InHalf.Y));
-	const float Nearest = std::min({ Left, Right, Bottom, Top });
-	if (Nearest == Left)
+	Vec2f SurfaceNormal(const RectF& InBox, const Vec2f& InHalf, const Vec2f& InLocation)
 	{
-		return Vec2f(-1.0f, 0.0f);
+		const float Left{ std::fabs(InLocation.X - (InBox.GetMinX() - InHalf.X)) };
+		const float Right{ std::fabs(InLocation.X - (InBox.GetMaxX() + InHalf.X)) };
+		const float Bottom{ std::fabs(InLocation.Y - (InBox.GetMinY() - InHalf.Y)) };
+		const float Top{ std::fabs(InLocation.Y - (InBox.GetMaxY() + InHalf.Y)) };
+		const float Nearest{ std::min({ Left, Right, Bottom, Top }) };
+		if (Nearest == Left)
+		{
+			return Vec2f(-1.0f, 0.0f);
+		}
+		if (Nearest == Right)
+		{
+			return Vec2f(1.0f, 0.0f);
+		}
+		return Nearest == Bottom ? Vec2f(0.0f, -1.0f) : Vec2f(0.0f, 1.0f);
 	}
-	if (Nearest == Right)
-	{
-		return Vec2f(1.0f, 0.0f);
-	}
-	return Nearest == Bottom ? Vec2f(0.0f, -1.0f) : Vec2f(0.0f, 1.0f);
-}
 }
 
 BodyId PhysicsWorld::CreateBody(const BodyDef& InDefinition)
@@ -49,7 +49,7 @@ BodyId PhysicsWorld::CreateBody(const BodyDef& InDefinition)
 	}
 	if (!FreeSlots.IsEmpty())
 	{
-		const unsigned Slot = FreeSlots.Back();
+		const unsigned Slot{ FreeSlots.Back() };
 		FreeSlots.PopBack();
 		Bodies[Slot] = std::move(NewBody);
 		return BodyId{ Slot + 1 };
@@ -128,7 +128,7 @@ const PhysicsWorld::Body* PhysicsWorld::Find(const BodyId InBody) const
 
 RectF PhysicsWorld::GetBox(const Body& InBody)
 {
-	const Shape& BodyShape = InBody.Definition.BodyShape;
+	const Shape& BodyShape{ InBody.Definition.BodyShape };
 	const Vec2f Origin(InBody.Definition.Position.X - BodyShape.Size.X * BodyShape.Anchor.X, InBody.Definition.Position.Y - BodyShape.Size.Y * BodyShape.Anchor.Y);
 	return RectF(Origin, BodyShape.Size);
 }
@@ -151,21 +151,21 @@ bool PhysicsWorld::IsFilteredOut(const BodyDef& InMover, const Body& InOther)
 
 bool PhysicsWorld::Sweep(const Vec2f& InStart, const Vec2f& InEnd, const Shape& InShape, const BodyDef& InMover, const BodyId InIgnored, HitResult& OutHit) const
 {
-	const Vec2f Half = InShape.Size / 2.0f;
+	const Vec2f Half{ InShape.Size / 2.0f };
 	OutHit = HitResult();
 	OutHit.Location = InEnd;
-	bool bHit = false;
+	bool bHit{ false };
 	for (size_t Index = 0; Index < Bodies.Size(); ++Index)
 	{
-		const Body& Other = Bodies[Index];
+		const Body& Other{ Bodies[Index] };
 		const BodyId OtherId{ static_cast<unsigned>(Index + 1) };
 		if (!Other.bAlive || !Other.bEnabled || OtherId == InIgnored || IsFilteredOut(InMover, Other) || Resolve(InMover.Profile, Other.Definition.Profile) != CollisionResponse::Block)
 		{
 			continue;
 		}
-		const RectF Box = GetBox(Other);
-		float Fraction = 0.0f;
-		const bool bFound = Other.Grid ? Other.Grid->SweepHit(Box, InStart, InEnd, Half, Fraction) : collision::SweepBox(Box, InStart, InEnd, Half, Fraction);
+		const RectF Box{ GetBox(Other) };
+		float Fraction{ 0.0f };
+		const bool bFound{ Other.Grid ? Other.Grid->SweepHit(Box, InStart, InEnd, Half, Fraction) : collision::SweepBox(Box, InStart, InEnd, Half, Fraction) };
 		if (!bFound || (bHit && Fraction >= OutHit.Time))
 		{
 			continue;
@@ -192,18 +192,18 @@ bool PhysicsWorld::SweepFiltered(const Vec2f& InStart, const Vec2f& InEnd, const
 {
 	OutHit = HitResult();
 	OutHit.Location = InEnd;
-	bool bHit = false;
+	bool bHit{ false };
 	for (size_t Index = 0; Index < Bodies.Size(); ++Index)
 	{
-		const Body& Other = Bodies[Index];
+		const Body& Other{ Bodies[Index] };
 		const BodyId OtherId{ static_cast<unsigned>(Index + 1) };
 		if (!Other.bAlive || !InAccept(OtherId))
 		{
 			continue;
 		}
-		const RectF Box = GetBox(Other);
-		float Fraction = 0.0f;
-		const bool bFound = Other.Grid ? Other.Grid->SweepHit(Box, InStart, InEnd, InHalf, Fraction) : collision::SweepBox(Box, InStart, InEnd, InHalf, Fraction);
+		const RectF Box{ GetBox(Other) };
+		float Fraction{ 0.0f };
+		const bool bFound{ Other.Grid ? Other.Grid->SweepHit(Box, InStart, InEnd, InHalf, Fraction) : collision::SweepBox(Box, InStart, InEnd, InHalf, Fraction) };
 		if (!bFound || (bHit && Fraction >= OutHit.Time))
 		{
 			continue;
@@ -225,13 +225,13 @@ void PhysicsWorld::SweepAll(const Vec2f& InStart, const Vec2f& InEnd, const Vec2
 {
 	for (size_t Index = 0; Index < Bodies.Size(); ++Index)
 	{
-		const Body& Other = Bodies[Index];
+		const Body& Other{ Bodies[Index] };
 		const BodyId OtherId{ static_cast<unsigned>(Index + 1) };
 		if (!Other.bAlive || !Other.bEnabled || !InAccept(OtherId))
 		{
 			continue;
 		}
-		float Fraction = 0.0f;
+		float Fraction{ 0.0f };
 		if (collision::SweepBox(GetBox(Other), InStart, InEnd, InHalf, Fraction))
 		{
 			OutBodies.PushBack(OtherId);
@@ -243,7 +243,7 @@ void PhysicsWorld::QueryRadius(const Vec2f& InCenter, const float InRadius, TFun
 {
 	for (size_t Index = 0; Index < Bodies.Size(); ++Index)
 	{
-		const Body& Other = Bodies[Index];
+		const Body& Other{ Bodies[Index] };
 		const BodyId OtherId{ static_cast<unsigned>(Index + 1) };
 		if (!Other.bAlive || !Other.bEnabled || !InAccept(OtherId))
 		{
@@ -329,21 +329,21 @@ void PhysicsWorld::Step(const float InDeltaSeconds)
 
 void PhysicsWorld::Advance(const size_t InIndex, const float InDeltaSeconds)
 {
-	Body& Mover = Bodies[InIndex];
+	Body& Mover{ Bodies[InIndex] };
 	if (!Mover.bAlive || !Mover.bEnabled || Mover.Definition.Type == BodyType::Static || Mover.Velocity.LengthSquared() < MinMoveSquared)
 	{
 		return;
 	}
 	const BodyId Id{ static_cast<unsigned>(InIndex + 1) };
-	const Vec2f Delta = Mover.Velocity * InDeltaSeconds;
+	const Vec2f Delta{ Mover.Velocity * InDeltaSeconds };
 	if (Mover.Definition.Type == BodyType::Kinematic)
 	{
 		Mover.Definition.Position += Delta;
 		return;
 	}
-	const Shape& MoverShape = Mover.Definition.BodyShape;
+	const Shape& MoverShape{ Mover.Definition.BodyShape };
 	const Vec2f CenterOffset(MoverShape.Size.X * (0.5f - MoverShape.Anchor.X), MoverShape.Size.Y * (0.5f - MoverShape.Anchor.Y));
-	const Vec2f Start = Mover.Definition.Position + CenterOffset;
+	const Vec2f Start{ Mover.Definition.Position + CenterOffset };
 	HitResult Hit;
 	if (!Sweep(Start, Start + Delta, MoverShape, Mover.Definition, Id, Hit))
 	{
@@ -373,17 +373,17 @@ void PhysicsWorld::QueueHit(const Body& InMover, const BodyId InId, const HitRes
 
 void PhysicsWorld::Slide(Body& InMover, const BodyId InId, const HitResult& InHit, const Vec2f& InRemaining, const Vec2f& InCenterOffset)
 {
-	const float IntoSurface = InMover.Velocity.Dot(InHit.Normal);
+	const float IntoSurface{ InMover.Velocity.Dot(InHit.Normal) };
 	if (IntoSurface < 0.0f)
 	{
 		InMover.Velocity -= InHit.Normal * IntoSurface;
 	}
-	const Vec2f Along = InRemaining - InHit.Normal * InRemaining.Dot(InHit.Normal);
+	const Vec2f Along{ InRemaining - InHit.Normal * InRemaining.Dot(InHit.Normal) };
 	if (Along.LengthSquared() < MinMoveSquared)
 	{
 		return;
 	}
-	const Vec2f From = InHit.Location + InHit.Normal * SlideSkin;
+	const Vec2f From{ InHit.Location + InHit.Normal * SlideSkin };
 	HitResult Second;
 	if (!Sweep(From, From + Along, InMover.Definition.BodyShape, InMover.Definition, InId, Second))
 	{
@@ -392,7 +392,7 @@ void PhysicsWorld::Slide(Body& InMover, const BodyId InId, const HitResult& InHi
 	}
 	InMover.Definition.Position = Second.Location - InCenterOffset;
 	QueueHit(InMover, InId, Second);
-	const float IntoSecond = InMover.Velocity.Dot(Second.Normal);
+	const float IntoSecond{ InMover.Velocity.Dot(Second.Normal) };
 	if (IntoSecond < 0.0f)
 	{
 		InMover.Velocity -= Second.Normal * IntoSecond;
@@ -405,13 +405,13 @@ bool PhysicsWorld::IsOverlapping(const Body& InFirst, const Body& InSecond) cons
 	{
 		return false;
 	}
-	const RectF Box = GetBox(InFirst);
+	const RectF Box{ GetBox(InFirst) };
 	return InSecond.Grid ? InSecond.Grid->Blocks(GetBox(InSecond), Box) : GetBox(InSecond).Intersects(Box);
 }
 
 void PhysicsWorld::UpdateOverlaps(const size_t InIndex)
 {
-	Body& Self = Bodies[InIndex];
+	Body& Self{ Bodies[InIndex] };
 	if (!Self.bAlive || !Self.bEnabled || !Self.Definition.bGeneratesOverlapEvents)
 	{
 		return;
@@ -420,7 +420,7 @@ void PhysicsWorld::UpdateOverlaps(const size_t InIndex)
 	TArray<BodyId> Now;
 	for (size_t Other = 0; Other < Bodies.Size(); ++Other)
 	{
-		const Body& Candidate = Bodies[Other];
+		const Body& Candidate{ Bodies[Other] };
 		if (Other != InIndex && Candidate.bAlive && Candidate.bEnabled && IsOverlapping(Self, Candidate))
 		{
 			Now.PushBack(BodyId{ static_cast<unsigned>(Other + 1) });

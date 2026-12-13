@@ -16,7 +16,7 @@ public:
 	{
 		if (!Points.IsEmpty())
 		{
-			const float Step = Distance(Points[0], InPosition);
+			const float Step{ Distance(Points[0], InPosition) };
 			if (Step > InMaxJump)
 			{
 				Points.Clear();
@@ -27,14 +27,14 @@ public:
 			}
 		}
 		Points.Insert(Points.begin(), InPosition);
-		float Left = InMaxLength;
+		float Left{ InMaxLength };
 		for (size_t Index = 1; Index < Points.Size(); ++Index)
 		{
-			const float Length = Distance(Points[Index - 1], Points[Index]);
+			const float Length{ Distance(Points[Index - 1], Points[Index]) };
 			if (Length >= Left)
 			{
-				const float Share = Left / Length;
-				const Vec2f From = Points[Index - 1];
+				const float Share{ Left / Length };
+				const Vec2f From{ Points[Index - 1] };
 				Points[Index] = Vec2f(From.X + (Points[Index].X - From.X) * Share, From.Y + (Points[Index].Y - From.Y) * Share);
 				Points.Erase(Points.begin() + Index + 1, Points.end());
 				return;

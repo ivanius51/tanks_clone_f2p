@@ -16,13 +16,13 @@ namespace game::model
 
 namespace
 {
-	constexpr float DefaultMoveTimeout = 6.0f;
-	constexpr float DefaultFaceTimeout = 3.0f;
-	constexpr float DefaultUntilTimeout = 5.0f;
-	constexpr float ActorWaitTime = 15.0f;
-	constexpr float SameLineCells = 2.0f;
-	constexpr float MinCameraZoom = 0.25f;
-	constexpr float MaxCameraZoom = 4.0f;
+	constexpr float DefaultMoveTimeout{ 6.0f };
+	constexpr float DefaultFaceTimeout{ 3.0f };
+	constexpr float DefaultUntilTimeout{ 5.0f };
+	constexpr float ActorWaitTime{ 15.0f };
+	constexpr float SameLineCells{ 2.0f };
+	constexpr float MinCameraZoom{ 0.25f };
+	constexpr float MaxCameraZoom{ 4.0f };
 
 	ScriptStep ReadStep(const IConfigNode& InNode)
 	{
@@ -141,15 +141,15 @@ namespace
 		return Step;
 	}
 
-	constexpr std::string_view PlayerAreaPrefix = "player.in_area:";
-	constexpr std::string_view AtLeast = ">=";
+	constexpr std::string_view PlayerAreaPrefix{ "player.in_area:" };
+	constexpr std::string_view AtLeast{ ">=" };
 
 	// Events that are a comparison or an area, not a name the world knows.
 	bool IsEventDone(const std::string& InEvent, const IScriptWorld& InWorld)
 	{
 		if (InEvent.compare(0, PlayerAreaPrefix.size(), PlayerAreaPrefix) == 0)
 		{
-			std::array<float, 4> Numbers = {};
+			std::array<float, 4> Numbers{};
 			std::stringstream Text(InEvent.substr(PlayerAreaPrefix.size()));
 			std::string Item;
 			for (float& Number : Numbers)
@@ -162,7 +162,7 @@ namespace
 			}
 			return InWorld.IsPlayerInArea({ Numbers[0], Numbers[1] }, { Numbers[2], Numbers[3] });
 		}
-		const std::size_t Compare = InEvent.find(AtLeast);
+		const std::size_t Compare{ InEvent.find(AtLeast) };
 		if (Compare != std::string::npos)
 		{
 			return InWorld.GetCounter(InEvent.substr(0, Compare)) >= std::atoi(InEvent.c_str() + Compare + AtLeast.size());
@@ -370,7 +370,7 @@ void ScriptPlayer::NextStep()
 void ScriptPlayer::Update(const float InDelta, IScriptWorld& InWorld)
 {
 	// Instant steps (caption, a finished move) chain within one frame; a step that waits stops the loop.
-	float Delta = InDelta;
+	float Delta{ InDelta };
 	while (IsRunning())
 	{
 		if (!RunStep(Current.Steps[StepIndex], Delta, InWorld))
@@ -385,17 +385,17 @@ void ScriptPlayer::Update(const float InDelta, IScriptWorld& InWorld)
 bool ScriptPlayer::RunStep(const ScriptStep& InStep, const float InDelta, IScriptWorld& InWorld)
 {
 	StepTime += InDelta;
-	const bool bNeedsActor = InStep.Kind == ScriptStepKind::MoveTo || InStep.Kind == ScriptStepKind::Face || InStep.Kind == ScriptStepKind::Shoot
-							 || InStep.Kind == ScriptStepKind::SetHealth || InStep.Kind == ScriptStepKind::Buff || InStep.Kind == ScriptStepKind::Tactic || InStep.Kind == ScriptStepKind::Command;
+	const bool bNeedsActor{ InStep.Kind == ScriptStepKind::MoveTo || InStep.Kind == ScriptStepKind::Face || InStep.Kind == ScriptStepKind::Shoot
+							|| InStep.Kind == ScriptStepKind::SetHealth || InStep.Kind == ScriptStepKind::Buff || InStep.Kind == ScriptStepKind::Tactic || InStep.Kind == ScriptStepKind::Command };
 	if (bNeedsActor && !InWorld.HasActor(InStep.Actor))
 	{
-		const bool bGaveUp = InWorld.IsGone(InStep.Actor) || StepTime >= ActorWaitTime;
+		const bool bGaveUp{ InWorld.IsGone(InStep.Actor) || StepTime >= ActorWaitTime };
 		StepTime = bGaveUp ? StepTime : 0.0f;
 		return bGaveUp;
 	}
 	if (InStep.Kind == ScriptStepKind::CameraFocus && !InStep.Target.empty() && !InWorld.HasActor(InStep.Target))
 	{
-		const bool bGaveUp = InWorld.IsGone(InStep.Target) || StepTime >= ActorWaitTime;
+		const bool bGaveUp{ InWorld.IsGone(InStep.Target) || StepTime >= ActorWaitTime };
 		StepTime = bGaveUp ? StepTime : 0.0f;
 		return bGaveUp;
 	}
@@ -413,12 +413,12 @@ bool ScriptPlayer::RunStep(const ScriptStep& InStep, const float InDelta, IScrip
 	case ScriptStepKind::MoveTo:
 		if (!bMoveTargetSet)
 		{
-			const Vec2f From = InWorld.GetCell(InStep.Actor);
+			const Vec2f From{ InWorld.GetCell(InStep.Actor) };
 			MoveTarget = InStep.bRelative ? Vec2f(From.X + InStep.Cell.X, From.Y + InStep.Cell.Y) : InStep.Cell;
 			if (!InStep.LineUpWith.empty())
 			{
-				const Vec2f Mate = InWorld.GetCell(InStep.LineUpWith);
-				const bool bSameColumn = std::abs(From.X - Mate.X) < SameLineCells;
+				const Vec2f Mate{ InWorld.GetCell(InStep.LineUpWith) };
+				const bool bSameColumn{ std::abs(From.X - Mate.X) < SameLineCells };
 				MoveTarget = bSameColumn ? Vec2f(Mate.X, Mate.Y + (From.Y < Mate.Y ? -InStep.Gap : InStep.Gap))
 										 : Vec2f(Mate.X + (From.X < Mate.X ? -InStep.Gap : InStep.Gap), Mate.Y);
 			}

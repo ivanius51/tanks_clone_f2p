@@ -47,7 +47,7 @@ void AudioManager::Play(const model::ResourceId& InSound)
 	{
 		return;
 	}
-	const std::string Path = SoundPath(InSound);
+	const std::string Path{ SoundPath(InSound) };
 	if (!Path.empty())
 	{
 		Output->Play(Path, Volume);

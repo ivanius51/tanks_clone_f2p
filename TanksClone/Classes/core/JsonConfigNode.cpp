@@ -19,7 +19,7 @@ JsonConfigNode::JsonConfigNode(const model::JsonValue& InValue, std::string_view
 	}
 	else if (InValue.IsArray())
 	{
-		const model::JsonValue::Array& Elements = InValue.GetArray();
+		const model::JsonValue::Array& Elements{ InValue.GetArray() };
 		for (std::size_t Index = 0; Index < Elements.Size(); ++Index)
 		{
 			Items.PushBack(MakeUnique<JsonConfigNode>(Elements[Index], Source + " [" + std::to_string(Index) + "]"));
@@ -33,8 +33,8 @@ JsonConfigNode::JsonConfigNode(const model::JsonValue& InValue, std::string_view
 
 TJsonConfigNodeHandle JsonConfigNode::Parse(std::string_view InText, std::string_view InSource, bool* const bOutOk)
 {
-	bool bOk = false;
-	const model::JsonValue Root = model::JsonValue::Parse(InText, &bOk);
+	bool bOk{ false };
+	const model::JsonValue Root{ model::JsonValue::Parse(InText, &bOk) };
 	if (!bOk)
 	{
 		model::Log::Error("Config: failed to parse %s", std::string(InSource).c_str());

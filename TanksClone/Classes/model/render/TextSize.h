@@ -35,6 +35,6 @@ public:
 	static constexpr float MinScale = 0.5f;
 
 private:
-	std::array<float, SizeCount> Scales = { 0.9f, 1.0f, 1.12f };
+	std::array<float, SizeCount> Scales{ 0.9f, 1.0f, 1.12f };
 };
 } // namespace game::model

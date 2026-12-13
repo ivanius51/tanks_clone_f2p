@@ -28,44 +28,44 @@ enum class TileRole
 /** One character of the level map: what it is, which object config it spawns and what the code needs to know about it. */
 struct LegendEntry
 {
-	char Tile = '.';
-	TileRole Role = TileRole::Empty;
+	char Tile{ '.' };
+	TileRole Role{ TileRole::Empty };
 	std::string Config;
 	std::string Frame;
-	float MapScale = 1.0f;
+	float MapScale{ 1.0f };
 	// A building: its side in tiles. The tile marks its top left cell.
-	int SizeTiles = 1;
-	CellPass Pass = CellPass::Open;
-	bool bUnique = false;
-	bool bIsBase = false;
-	bool bDefaultSpawner = false;
+	int SizeTiles{ 1 };
+	CellPass Pass{ CellPass::Open };
+	bool bUnique{ false };
+	bool bIsBase{ false };
+	bool bDefaultSpawner{ false };
 };
 
 /** One floor tile of the optional `ground` layer: a road or mud that changes how fast tanks drive and whether they leave marks. */
 struct GroundEntry
 {
-	char Tile = '.';
+	char Tile{ '.' };
 	std::string NameKey;
 	// Tileset frame name without the variant suffix: "floor_road" is drawn from floor_road_1 or floor_road_2.
 	std::string Frame;
 	// Merge material name (tile_merge.json): the cells melt into one shape drawn over the floor; empty = plain tiles.
 	std::string Merge;
 	Color Tint{ 255, 255, 255 };
-	float SpeedScale = 1.0f;
-	bool bLeavesMarks = true;
-	bool bBlocksMovement = false;
+	float SpeedScale{ 1.0f };
+	bool bLeavesMarks{ true };
+	bool bBlocksMovement{ false };
 	FPersistentString PassBuff;
 	// A tank standing here is unseen by the AI farther than this many tiles until it shoots; 0 = no cover.
-	float ConcealSightTiles = 0.0f;
-	float ConcealRevealTime = 0.0f;
-	float ConcealOpacity = 1.0f;
+	float ConcealSightTiles{ 0.0f };
+	float ConcealRevealTime{ 0.0f };
+	float ConcealOpacity{ 1.0f };
 };
 
 /** What a map holds, counted through the legend. */
 struct LegendScan
 {
-	bool bUnknownTile = false;
-	bool bUniqueRepeated = false;
+	bool bUnknownTile{ false };
+	bool bUniqueRepeated{ false };
 	TArray<GridCell> Players;
 	TArray<GridCell> Spawners;
 	std::string SpawnerTiles;

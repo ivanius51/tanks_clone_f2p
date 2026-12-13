@@ -13,7 +13,7 @@ namespace game::view::cocos
 {
 namespace
 {
-	constexpr int ZMenu = 30;
+	constexpr int ZMenu{ 30 };
 }
 
 void EditorContextMenu::Attach(cocos2d::Node* const InParent)
@@ -52,7 +52,7 @@ void EditorContextMenu::Open(const model::Vec2f& InPoint, const model::EditorMen
 		}
 		else
 		{
-			const model::EditorMenuAction Action = Item.Action;
+			const model::EditorMenuAction Action{ Item.Action };
 			Line->SetClickHandler([this, Action, InOnAction]()
 				{
 				Close();
@@ -63,10 +63,10 @@ void EditorContextMenu::Open(const model::Vec2f& InPoint, const model::EditorMen
 		Menu->AppendWidget(Line, true);
 	}
 
-	const cocos2d::Size Size = Menu->getContentSize();
-	const model::RectF Screen = GetScreenLayout().GetVisibleRect();
-	const float Left = std::clamp(InPoint.X, Screen.GetMinX(), std::max(Screen.GetMinX(), Screen.GetMaxX() - Size.width));
-	const float Top = std::clamp(InPoint.Y, Screen.GetMinY() + Size.height, Screen.GetMaxY());
+	const cocos2d::Size Size{ Menu->getContentSize() };
+	const model::RectF Screen{ GetScreenLayout().GetVisibleRect() };
+	const float Left{ std::clamp(InPoint.X, Screen.GetMinX(), std::max(Screen.GetMinX(), Screen.GetMaxX() - Size.width)) };
+	const float Top{ std::clamp(InPoint.Y, Screen.GetMinY() + Size.height, Screen.GetMaxY()) };
 	Menu->setPosition(Left + Size.width / 2, Top - Size.height / 2);
 	Layer->addChild(Menu);
 	GameContext::Get<HoverManager>().SetModalLayer(Entries.IsEmpty() ? 0 : Entries.Front()->GetHoverLayer());

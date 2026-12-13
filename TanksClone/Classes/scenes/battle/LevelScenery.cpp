@@ -35,8 +35,8 @@ namespace game::view::cocos
 {
 namespace
 {
-	constexpr unsigned FloorSeedShift = 101;
-	constexpr unsigned ForestSpriteSeedShift = 211;
+	constexpr unsigned FloorSeedShift{ 101 };
+	constexpr unsigned ForestSpriteSeedShift{ 211 };
 
 	// Turns a copy of a drawing into its own shadow.
 	void TintAsShadow(cocos2d::Node& InNode, const float InOpacity)
@@ -94,11 +94,11 @@ void LevelScenery::BuildGround(const LevelData& InLevel, const std::string& InTi
 void LevelScenery::BuildStanding(cocos2d::Node& InWorld)
 {
 	// Leaves stand about a tile above the ground; their shadow is what the same light throws from there.
-	constexpr float CanopyHeightTiles = 1.0f;
-	DepthLook& Look = GameContext::Get<DepthLook>();
-	const model::Vec2f LeafFall = Look.GetSettings().GetScreenShadow(CanopyHeightTiles) * TileSize;
+	constexpr float CanopyHeightTiles{ 1.0f };
+	DepthLook& Look{ GameContext::Get<DepthLook>() };
+	const model::Vec2f LeafFall{ Look.GetSettings().GetScreenShadow(CanopyHeightTiles) * TileSize };
 	const cocos2d::Vec2 CanopyFall(LeafFall.X, LeafFall.Y);
-	const float CanopyShade = Look.IsShadowEnabled() ? Look.GetSettings().GetLight().GetShadowOpacity() * 0.8f : 0.0f;
+	const float CanopyShade{ Look.IsShadowEnabled() ? Look.GetSettings().GetLight().GetShadowOpacity() * 0.8f : 0.0f };
 	if (FloorMerge)
 	{
 		cocos2d::Node* const CanopyLayer = cocos2d::Node::create();
@@ -111,8 +111,8 @@ void LevelScenery::BuildStanding(cocos2d::Node& InWorld)
 	if (bForestTiles)
 	{
 		// the square cells have no ragged rim to lap onto a wall: wall cells get no leaves at all
-		TArray<std::uint8_t> Open = ForestMask;
-		const TArray<std::uint8_t> Walls = BuildWallMask();
+		TArray<std::uint8_t> Open{ ForestMask };
+		const TArray<std::uint8_t> Walls{ BuildWallMask() };
 		for (std::size_t Cell = 0; Cell < Open.Size() && Cell < Walls.Size(); ++Cell)
 		{
 			Open[Cell] = Walls[Cell] ? 0 : Open[Cell];
@@ -152,7 +152,7 @@ model::TileMergeSettings LevelScenery::LoadSettings() const
 	if (const model::IConfigNode* const Node = config_refs::FindChild(ids::configs::TileMerge, "tile_merge"))
 	{
 		Settings.Load(*Node, Tileset);
-		DeviceSettings& Profile = GameContext::Get<ProfileManager>().GetSettings();
+		DeviceSettings& Profile{ GameContext::Get<ProfileManager>().GetSettings() };
 		if (Profile.GraphicsQualityLevel < 0)
 		{
 			Profile.GraphicsQualityLevel = static_cast<int>(model::PickGraphicsQuality(MeasureGraphics(Settings), Settings.GetPickBudgetMs()));
@@ -161,7 +161,7 @@ model::TileMergeSettings LevelScenery::LoadSettings() const
 		Settings.ApplyQuality(*Node, static_cast<model::GraphicsQuality>(std::clamp(Profile.GraphicsQualityLevel, 0, model::GraphicsQualityCount - 1)));
 	}
 	GameContext::Get<DepthLook>().GetSettings().ApplyToWalls(Settings);
-	const ArtStyleDef& Style = GetActiveArtStyle();
+	const ArtStyleDef& Style{ GetActiveArtStyle() };
 	if (!Style.bWallMerge)
 	{
 		Settings.SetEnabled(false);
@@ -201,20 +201,20 @@ void LevelScenery::ApplyTuning()
 	if (BigDecor)
 	{
 		// the decor shadows are projected from the sun: a moved sun projects them anew
-		const model::Vec2f UnitFall = GameContext::Get<DepthLook>().GetSettings().GetScreenShadow(1.0f);
+		const model::Vec2f UnitFall{ GameContext::Get<DepthLook>().GetSettings().GetScreenShadow(1.0f) };
 		BigDecor->SetSunFall(cocos2d::Vec2(UnitFall.X, UnitFall.Y));
 	}
 }
 
 void LevelScenery::RefreshGraphicsQuality()
 {
-	const int Wanted = GameContext::Get<ProfileManager>().GetSettings().GraphicsQualityLevel;
+	const int Wanted{ GameContext::Get<ProfileManager>().GetSettings().GraphicsQualityLevel };
 	if (Wanted == AppliedQuality || !WallMerge)
 	{
 		return;
 	}
 	AppliedQuality = Wanted;
-	const model::TileMergeSettings Settings = LoadSettings();
+	const model::TileMergeSettings Settings{ LoadSettings() };
 	if (!Settings.IsEnabled())
 	{
 		return;
@@ -231,9 +231,9 @@ void LevelScenery::RefreshGraphicsQuality()
 
 TArray<std::uint8_t> LevelScenery::BuildGroundMask(const model::EMergeMaterial InMaterial) const
 {
-	const int Columns = Level->GetColumnCount();
-	const int Rows = Level->GetRowCount();
-	const model::LevelLegend& Legend = GameContext::Get<LevelLegendManager>().Get();
+	const int Columns{ Level->GetColumnCount() };
+	const int Rows{ Level->GetRowCount() };
+	const model::LevelLegend& Legend{ GameContext::Get<LevelLegendManager>().Get() };
 	TArray<std::uint8_t> Forest;
 	Forest.Resize(static_cast<std::size_t>(Columns) * static_cast<std::size_t>(Rows), 0);
 	for (int Row = 0; Row < Rows && Row < static_cast<int>(Level->Ground.Size()); ++Row)
@@ -241,7 +241,7 @@ TArray<std::uint8_t> LevelScenery::BuildGroundMask(const model::EMergeMaterial I
 		for (int Column = 0; Column < Columns && Column < static_cast<int>(Level->Ground[Row].size()); ++Column)
 		{
 			const model::GroundEntry* const Entry = Legend.FindGround(Level->Ground[Row][Column]);
-			model::EMergeMaterial Material = model::EMergeMaterial::Water;
+			model::EMergeMaterial Material{ model::EMergeMaterial::Water };
 			if (Entry && model::TileMergeSettings::FindMaterial(Entry->Merge, Material) && Material == InMaterial)
 			{
 				Forest[static_cast<std::size_t>(Row) * static_cast<std::size_t>(Columns) + static_cast<std::size_t>(Column)] = 1;
@@ -253,9 +253,9 @@ TArray<std::uint8_t> LevelScenery::BuildGroundMask(const model::EMergeMaterial I
 
 void LevelScenery::AddForestSprites(const model::TileMergeSettings& InSettings, cocos2d::Node* const InParent, const unsigned InSeed) const
 {
-	const int Columns = Level->GetColumnCount();
-	const int Rows = Level->GetRowCount();
-	const TArray<std::uint8_t> Forest = BuildGroundMask(model::EMergeMaterial::Forest);
+	const int Columns{ Level->GetColumnCount() };
+	const int Rows{ Level->GetRowCount() };
+	const TArray<std::uint8_t> Forest{ BuildGroundMask(model::EMergeMaterial::Forest) };
 	TArray<std::uint8_t> Blocked;
 	Blocked.Resize(Forest.Size(), 0);
 	for (int Row = 0; Row < Rows && Row < static_cast<int>(Level->Rows.Size()); ++Row)
@@ -279,15 +279,15 @@ void LevelScenery::AddDecor(cocos2d::Node& InWorld) const
 	{
 		return;
 	}
-	const int Columns = Level->GetColumnCount();
-	const int Rows = Level->GetRowCount();
+	const int Columns{ Level->GetColumnCount() };
+	const int Rows{ Level->GetRowCount() };
 	if (Settings.GetMoodAmount() > 0.0f)
 	{
 		// Soft light and dark drifts multiplied over the floor: the ground tiles no longer repeat when seen from far away.
-		constexpr int SamplesPerTile = 2;
-		const int Width = Columns * SamplesPerTile;
-		const int Height = Rows * SamplesPerTile;
-		TArray<std::uint8_t> Pixels = model::DecorMood::Generate(Width, Height, LevelDecor::GetSeed(*Level), Settings.GetMoodAmount(), 5.0f * SamplesPerTile, Settings.GetTint());
+		constexpr int SamplesPerTile{ 2 };
+		const int Width{ Columns * SamplesPerTile };
+		const int Height{ Rows * SamplesPerTile };
+		TArray<std::uint8_t> Pixels{ model::DecorMood::Generate(Width, Height, LevelDecor::GetSeed(*Level), Settings.GetMoodAmount(), 5.0f * SamplesPerTile, Settings.GetTint()) };
 		cocos2d::Texture2D* const Texture = new cocos2d::Texture2D();
 		if (Texture->initWithData(Pixels.GetData(), static_cast<ssize_t>(Pixels.Size()), cocos2d::Texture2D::PixelFormat::RGBA8888, Width, Height, cocos2d::Size(static_cast<float>(Width), static_cast<float>(Height))))
 		{
@@ -302,12 +302,12 @@ void LevelScenery::AddDecor(cocos2d::Node& InWorld) const
 		}
 		Texture->release();
 	}
-	DepthLook& Look = GameContext::Get<DepthLook>();
-	const model::Vec2f UnitFall = Look.GetSettings().GetScreenShadow(1.0f) * TileSize;
+	DepthLook& Look{ GameContext::Get<DepthLook>() };
+	const model::Vec2f UnitFall{ Look.GetSettings().GetScreenShadow(1.0f) * TileSize };
 	const cocos2d::Vec2 ShadowFall(UnitFall.X, UnitFall.Y);
-	const float ShadowOpacity = Look.IsShadowEnabled() ? std::min(1.0f, Look.GetSettings().GetLight().GetShadowOpacity() * 1.2f) : 0.0f;
+	const float ShadowOpacity{ Look.IsShadowEnabled() ? std::min(1.0f, Look.GetSettings().GetLight().GetShadowOpacity() * 1.2f) : 0.0f };
 	// the baked decor shadows follow the sun by turning and stretching: compared to the default light that they were baked for
-	const model::Vec2f BakedScreen = Look.GetSettings().GetCamera().ProjectGround(model::SceneLight().GetShadowOffset(1.0f));
+	const model::Vec2f BakedScreen{ Look.GetSettings().GetCamera().ProjectGround(model::SceneLight().GetShadowOffset(1.0f)) };
 	const cocos2d::Vec2 BakedFall(BakedScreen.X, BakedScreen.Y);
 	const cocos2d::Vec2 SunFall(UnitFall.X / TileSize, UnitFall.Y / TileSize);
 	// One layer below the ground shadows: the wall shadow then darkens the tufts at a wall foot completely.
@@ -325,9 +325,9 @@ void LevelScenery::AddDecor(cocos2d::Node& InWorld) const
 
 TArray<std::uint8_t> LevelScenery::BuildWallMask() const
 {
-	const int Columns = Level->GetColumnCount();
-	const int Rows = Level->GetRowCount();
-	const model::LevelLegend& Legend = GameContext::Get<LevelLegendManager>().Get();
+	const int Columns{ Level->GetColumnCount() };
+	const int Rows{ Level->GetRowCount() };
+	const model::LevelLegend& Legend{ GameContext::Get<LevelLegendManager>().Get() };
 	TArray<std::uint8_t> Walls;
 	Walls.Resize(static_cast<std::size_t>(Columns) * static_cast<std::size_t>(Rows), 0);
 	for (int Row = 0; Row < Rows && Row < static_cast<int>(Level->Rows.Size()); ++Row)
@@ -344,13 +344,13 @@ TArray<std::uint8_t> LevelScenery::BuildWallMask() const
 TileMergeView* LevelScenery::CreateFloorMerge(const model::TileMergeSettings& InSettings, const unsigned InSeed) const
 {
 	TileMergeView* const View = TileMergeView::Create(InSettings.ForFloor(), Level->GetColumnCount(), Level->GetRowCount(), InSeed + FloorSeedShift, 1);
-	const model::LevelLegend& Legend = GameContext::Get<LevelLegendManager>().Get();
+	const model::LevelLegend& Legend{ GameContext::Get<LevelLegendManager>().Get() };
 	for (int Row = 0; Row < Level->GetRowCount() && Row < static_cast<int>(Level->Ground.Size()); ++Row)
 	{
 		for (int Column = 0; Column < Level->GetColumnCount() && Column < static_cast<int>(Level->Ground[Row].size()); ++Column)
 		{
 			const model::GroundEntry* const Entry = Legend.FindGround(Level->Ground[Row][Column]);
-			model::EMergeMaterial Material = model::EMergeMaterial::Water;
+			model::EMergeMaterial Material{ model::EMergeMaterial::Water };
 			if (Entry && model::TileMergeSettings::FindMaterial(Entry->Merge, Material))
 			{
 				View->SetCell(Column, Row, Material, 1.0f);

@@ -60,7 +60,7 @@ public:
 	TManager& Get() const
 	{
 		static_assert(IsInTypeList<TManager, List>::value, "the type is not in the manager list");
-		const std::unique_ptr<TManager>& Manager = std::get<TypeIndexOf<TManager, List>::value>(Managers);
+		const std::unique_ptr<TManager>& Manager{ std::get<TypeIndexOf<TManager, List>::value>(Managers) };
 		assert(Manager && "managers are used only between Create() and Destroy()");
 		return *Manager;
 	}
@@ -83,6 +83,6 @@ private:
 	}
 
 	std::tuple<std::unique_ptr<TManagers>...> Managers;
-	bool bCreated = false;
+	bool bCreated{ false };
 };
 } // namespace game

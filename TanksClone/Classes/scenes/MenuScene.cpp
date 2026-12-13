@@ -51,13 +51,13 @@ namespace
 		return Found ? *Found : 0;
 	}
 
-	constexpr int OverlayZ = 100;
-	constexpr float GarageTankTiles = 1.1f;
-	constexpr float GarageTankSize = 130.0f;
-	constexpr float SeatTankSize = 130.0f;
-	constexpr float SeatTankFreeOpacity = 0.55f;
-	constexpr int GarageTankColorSlot = 0;
-	constexpr int SeatTankColorSlot = 1;
+	constexpr int OverlayZ{ 100 };
+	constexpr float GarageTankTiles{ 1.1f };
+	constexpr float GarageTankSize{ 130.0f };
+	constexpr float SeatTankSize{ 130.0f };
+	constexpr float SeatTankFreeOpacity{ 0.55f };
+	constexpr int GarageTankColorSlot{ 0 };
+	constexpr int SeatTankColorSlot{ 1 };
 
 	std::string Text(const char* const InId)
 	{
@@ -66,7 +66,7 @@ namespace
 
 	int NextLevelIndex()
 	{
-		const int Count = LevelLoader::GetBuiltinCount();
+		const int Count{ LevelLoader::GetBuiltinCount() };
 		return std::max(0, std::min(GameContext::Get<ProfileManager>().GetOwner().LevelsCompleted, Count - 1));
 	}
 
@@ -109,8 +109,8 @@ namespace
 
 	std::string PadText(const char* const InId, const model::DeviceId InDevice)
 	{
-		std::string Result = Text(InId);
-		const std::size_t At = Result.find("{0}");
+		std::string Result{ Text(InId) };
+		const std::size_t At{ Result.find("{0}") };
 		if (At != std::string::npos)
 		{
 			Result.replace(At, 3, std::to_string(static_cast<int>(InDevice - model::FirstPadDevice) + 1));
@@ -120,26 +120,26 @@ namespace
 
 	cocos2d::Vec2 CenterInScene(cocos2d::Node& InScene, cocos2d::Node& InNode)
 	{
-		const cocos2d::Size Size = InNode.getContentSize();
-		const cocos2d::Vec2 Anchor = InNode.getAnchorPoint();
+		const cocos2d::Size Size{ InNode.getContentSize() };
+		const cocos2d::Vec2 Anchor{ InNode.getAnchorPoint() };
 		const cocos2d::Vec2 Center((0.5f - Anchor.x) * Size.width, (0.5f - Anchor.y) * Size.height);
-		const cocos2d::Vec2 Local = InNode.getPosition() + cocos2d::Vec2(Center.x * InNode.getScaleX(), Center.y * InNode.getScaleY());
+		const cocos2d::Vec2 Local{ InNode.getPosition() + cocos2d::Vec2(Center.x * InNode.getScaleX(), Center.y * InNode.getScaleY()) };
 		return InScene.convertToNodeSpace(InNode.getParent()->convertToWorldSpace(Local));
 	}
 
 	void CenterPreview(cocos2d::Node& InScene, cocos2d::Node& InSlot, cocos2d::Node& InStage, CocosObjectVisual* const InVisual)
 	{
-		const cocos2d::Vec2 SlotCenter = CenterInScene(InScene, InSlot);
+		const cocos2d::Vec2 SlotCenter{ CenterInScene(InScene, InSlot) };
 		if (!InVisual || !InVisual->GetNode())
 		{
 			InStage.setPosition(SlotCenter);
 			return;
 		}
 		cocos2d::Node* const Tank = InVisual->GetNode();
-		const model::Vec2f VisualSize = InVisual->GetSize();
-		const cocos2d::Vec2 Anchor = Tank->getAnchorPoint();
+		const model::Vec2f VisualSize{ InVisual->GetSize() };
+		const cocos2d::Vec2 Anchor{ Tank->getAnchorPoint() };
 		const cocos2d::Vec2 AnchorOffset((0.5f - Anchor.x) * VisualSize.X, (0.5f - Anchor.y) * VisualSize.Y);
-		const cocos2d::Vec2 TankCenter = Tank->getPosition() + cocos2d::Vec2(AnchorOffset.x * Tank->getScaleX(), AnchorOffset.y * Tank->getScaleY());
+		const cocos2d::Vec2 TankCenter{ Tank->getPosition() + cocos2d::Vec2(AnchorOffset.x * Tank->getScaleX(), AnchorOffset.y * Tank->getScaleY()) };
 		InStage.setPosition(SlotCenter - cocos2d::Vec2(TankCenter.x * InStage.getScaleX(), TankCenter.y * InStage.getScaleY()));
 	}
 }
@@ -175,7 +175,7 @@ bool MenuScene::init()
 	}
 	ShowStatus();
 
-	const TankCondition Condition = TankCondition::ForProfile(GameContext::Get<ProfileManager>().GetOwner().Id.View());
+	const TankCondition Condition{ TankCondition::ForProfile(GameContext::Get<ProfileManager>().GetOwner().Id.View()) };
 	model::CustomLibrary Customs;
 	Customs.Load(GameContext::Get().GetStorage());
 	TArray<widgets::Overlay::ButtonSpec> CampaignButtons;
@@ -185,8 +185,8 @@ bool MenuScene::init()
 		{
 			continue;
 		}
-		const std::string Id = Campaign.Id.ToString();
-		const int Next = Customs.GetNextPosition(Id);
+		const std::string Id{ Campaign.Id.ToString() };
+		const int Next{ Customs.GetNextPosition(Id) };
 		CampaignButtons.PushBack({ Campaign.Name.ToString() + "  " + std::to_string(Campaign.CompletedLevels) + "/" + std::to_string(Campaign.LevelIds.Size()),
 			[Id, Next]()
 			{ SwitchScene(GameScene::CreateCampaignScene(FPersistentString::Find(Id), Next)); } });
@@ -252,13 +252,13 @@ bool MenuScene::init()
 			{ cocos2d::Director::getInstance()->end(); } }
 	};
 
-	auto List = widgets::ButtonList::create();
+	auto List{ widgets::ButtonList::create() };
 	addChild(List);
 	Buttons = List;
-	const cocos2d::Size DefaultSize = widgets::ScaleUi(cocos2d::Size(widgets::GetMenuButtonMetrics(Menu, "main").Width, widgets::GetMenuButtonMetrics(Menu, "main").Height));
+	const cocos2d::Size DefaultSize{ widgets::ScaleUi(cocos2d::Size(widgets::GetMenuButtonMetrics(Menu, "main").Width, widgets::GetMenuButtonMetrics(Menu, "main").Height)) };
 	for (const MenuEntry& Entry : ResolveMenuEntries(*Menu, Bindings, false))
 	{
-		LayoutWidget* Host = FindContainer(*Group, Entry.Item->Container.empty() ? Menu->Container : Entry.Item->Container);
+		LayoutWidget* Host{ FindContainer(*Group, Entry.Item->Container.empty() ? Menu->Container : Entry.Item->Container) };
 		if (Entry.Item->Container == "seat")
 		{
 			LayoutWidget* const Seat = FindSeat(*Group);
@@ -306,7 +306,7 @@ bool MenuScene::init()
 	scheduleOnce([this](const float)
 		{ RefreshPreviewLayout(); }, 0.01f, "menu_preview_layout");
 	// A Start pressed in another menu is stale here.
-	model::DeviceId Stale = 0;
+	model::DeviceId Stale{ 0 };
 	GameContext::Get<InputManager>().TakeMenuOffer(Stale);
 	scheduleUpdate();
 	return true;
@@ -327,7 +327,7 @@ void MenuScene::ShowSeatTank(LayoutWidget& InSeat)
 		return;
 	}
 	Slot->setName("MENU_SEAT_SLOT");
-	const float Scale = SeatTankSize * widgets::GetUiScale() / (TileSize * GarageTankTiles);
+	const float Scale{ SeatTankSize * widgets::GetUiScale() / (TileSize * GarageTankTiles) };
 	SeatStage = cocos2d::Node::create();
 	SeatStage->setName("MENU_SEAT_STAGE");
 	SeatStage->setScale(Scale);
@@ -347,7 +347,7 @@ void MenuScene::ShowSeatTank(LayoutWidget& InSeat)
 	SeatTank->GetAttachments().SetActive("tilt", false);
 	SeatTank->GetAttachments().Pulse("light");
 	CenterPreview(*this, *Slot, *SeatStage, static_cast<CocosObjectVisual*>(SeatTank->GetVisual()));
-	const cocos2d::Vec2 Center = SeatStage->getPosition();
+	const cocos2d::Vec2 Center{ SeatStage->getPosition() };
 	// The empty hatch: nobody drives this tank yet.
 	if (LayoutWidget* const Hatch = LayoutWidget::Create(ids::widgets::SeatHatch))
 	{
@@ -366,13 +366,13 @@ void MenuScene::RefreshSeat()
 	{
 		return;
 	}
-	InputManager& Input = GameContext::Get<InputManager>();
-	const model::DeviceId Device = Input.GetDeviceOfSlot(1);
-	const bool bTaken = Input.IsSlotTaken(1);
-	const bool bLost = bTaken && Input.IsSlotSuspended(1);
-	const int State = !bTaken ? 0 : (bLost ? 1 : 2);
+	InputManager& Input{ GameContext::Get<InputManager>() };
+	const model::DeviceId Device{ Input.GetDeviceOfSlot(1) };
+	const bool bTaken{ Input.IsSlotTaken(1) };
+	const bool bLost{ bTaken && Input.IsSlotSuspended(1) };
+	const int State{ !bTaken ? 0 : (bLost ? 1 : 2) };
 	// A seated guest has a profile: the one this seat had last, or a new one.
-	ProfileManager& Profiles = GameContext::Get<ProfileManager>();
+	ProfileManager& Profiles{ GameContext::Get<ProfileManager>() };
 	if (bTaken)
 	{
 		Profiles.EnsureSeatProfile(1);
@@ -383,7 +383,7 @@ void MenuScene::RefreshSeat()
 	{
 		Condition = TankCondition::ForProfile(Guest->Id.View());
 	}
-	std::string Shown = std::to_string(State) + "/" + std::to_string(static_cast<int>(Device));
+	std::string Shown{ std::to_string(State) + "/" + std::to_string(static_cast<int>(Device)) };
 	if (Guest)
 	{
 		Shown += "/" + Guest->Id.ToString() + "/" + std::to_string(Condition ? Condition->GetDeaths() : 0) + "/" + std::to_string(Profiles.GetOwner().Coins);
@@ -399,14 +399,14 @@ void MenuScene::RefreshSeat()
 	{
 		SeatButton->SetText(Text(bTaken ? "COOP_SEAT_LEAVE" : "COOP_SEAT_JOIN"));
 	}
-	const bool bDamaged = Condition && Condition->IsDamaged();
+	const bool bDamaged{ Condition && Condition->IsDamaged() };
 	if (SeatProfileButton)
 	{
 		SeatProfileButton->setVisible(bTaken);
 		SeatProfileButton->SetEnabled(bTaken);
 		if (Guest)
 		{
-			std::string Name = Text("COOP_PROFILE");
+			std::string Name{ Text("COOP_PROFILE") };
 			if (const std::size_t At = Name.find("{0}"); At != std::string::npos)
 			{
 				Name.replace(At, 3, Guest->Name);
@@ -493,7 +493,7 @@ void MenuScene::RefreshPreviewLayout()
 
 void MenuScene::ToggleSeat()
 {
-	InputManager& Input = GameContext::Get<InputManager>();
+	InputManager& Input{ GameContext::Get<InputManager>() };
 	if (Input.IsSlotTaken(1))
 	{
 		Input.SetSolo();
@@ -522,7 +522,7 @@ void MenuScene::AskJoin(const model::DeviceId InDevice)
 	{
 		return;
 	}
-	const TArray<MenuEntry> Entries = ResolveMenuEntries(*Menu, Bindings, false);
+	const TArray<MenuEntry> Entries{ ResolveMenuEntries(*Menu, Bindings, false) };
 	for (const MenuEntry& Entry : Entries)
 	{
 		Buttons.PushBack({ Entry.Caption, Entry.Action });
@@ -568,8 +568,8 @@ void MenuScene::ClosePopup()
 void MenuScene::update(const float InDelta)
 {
 	Scene::update(InDelta);
-	InputManager& Input = GameContext::Get<InputManager>();
-	model::DeviceId Offered = 0;
+	InputManager& Input{ GameContext::Get<InputManager>() };
+	model::DeviceId Offered{ 0 };
 	if (Input.TakeMenuOffer(Offered) && !widgets::Overlay::IsShown() && !Input.IsSlotTaken(1))
 	{
 		AskJoin(Offered);
@@ -592,7 +592,7 @@ void MenuScene::update(const float InDelta)
 
 void MenuScene::ShowCustomMenu(const TArray<widgets::Overlay::ButtonSpec>& InCampaignButtons)
 {
-	const bool bHasCampaigns = InCampaignButtons.Size() > 1;
+	const bool bHasCampaigns{ InCampaignButtons.Size() > 1 };
 	MenuBindings Bindings;
 	Bindings.Conditions = {
 		{ "has_custom_level", []()
@@ -672,7 +672,7 @@ void MenuScene::onExit()
 
 void MenuScene::ShowStatus()
 {
-	const auto& CurrentProfile = GameContext::Get<ProfileManager>().GetOwner();
+	const auto& CurrentProfile{ GameContext::Get<ProfileManager>().GetOwner() };
 	LayoutWidget* const Wallet = FindContainer(*Group, "wallet");
 	if (!Wallet)
 	{
@@ -687,14 +687,14 @@ void MenuScene::ShowCredits()
 	TArray<widgets::Overlay::ButtonSpec> Buttons;
 	Buttons.PushBack({ Text("MENU_BACK"), []()
 		{ SwitchScene(MenuScene::CreateScene()); } });
-	std::string Body = Text("MENU_CREDITS_TEXT") + "\n\n" + Text("CREDITS_MUSIC");
-	const model::IConfigNode& Root = GameContext::Get<ConfigReader>().GetConfig(config_refs::ResolveId(ids::configs::Credits));
+	std::string Body{ Text("MENU_CREDITS_TEXT") + "\n\n" + Text("CREDITS_MUSIC") };
+	const model::IConfigNode& Root{ GameContext::Get<ConfigReader>().GetConfig(config_refs::ResolveId(ids::configs::Credits)) };
 	const model::IConfigNode* const Tracks = Root.FindChild("credits");
 	TArray<std::string> Authors;
 	for (size_t Index = 0; Tracks && Index < Tracks->GetItemCount(); ++Index)
 	{
-		const model::IConfigNode& Track = *Tracks->GetItem(Index);
-		const std::string Author = Track.GetValueOr("author", std::string());
+		const model::IConfigNode& Track{ *Tracks->GetItem(Index) };
+		const std::string Author{ Track.GetValueOr("author", std::string()) };
 		if (Author.empty() || std::find(Authors.begin(), Authors.end(), Author) != Authors.end())
 		{
 			continue;
@@ -803,7 +803,7 @@ void MenuScene::ShowGalleries()
 	TArray<widgets::Overlay::ButtonSpec> Buttons;
 	for (const tests::GalleryEntry& Entry : tests::Galleries::GetAll())
 	{
-		const FPersistentString Id = FPersistentString::Find(Entry.Id);
+		const FPersistentString Id{ FPersistentString::Find(Entry.Id) };
 		Buttons.PushBack({ Text(Entry.NameKey.c_str()), [Id]()
 			{ tests::Galleries::Play(Id.View()); } });
 	}

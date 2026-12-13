@@ -11,7 +11,7 @@ namespace game::model
 {
 namespace
 {
-	constexpr float DefaultWall = 0.8f;
+	constexpr float DefaultWall{ 0.8f };
 	constexpr std::array<float, DepthCasterCount> DefaultCasters{ 0.12f, 0.16f, 0.1f, 0.2f, 0.05f, 0.8f, 0.06f, 0.35f, 1.4f };
 	constexpr std::array<std::string_view, DepthCasterCount> CasterKeys{ "hull", "turret", "wreck", "bullet", "bonus", "base", "mine", "crate", "building" };
 }
@@ -35,7 +35,7 @@ void DepthHeights::Load(const IConfigNode& InNode)
 	{
 		for (const EMergeMaterial Material : TEnumRange<EMergeMaterial>())
 		{
-			float& Height = Walls[static_cast<size_t>(Material)];
+			float& Height{ Walls[static_cast<size_t>(Material)] };
 			Height = std::clamp(WallNode->GetValueOr(TileMergeSettings::GetMaterialKey(Material), Height), 0.0f, MaxHeight);
 		}
 	}

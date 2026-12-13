@@ -46,7 +46,7 @@ struct ButtonStyle
 	model::Gradient Disabled;
 	model::Color Border{ 89, 102, 128 };
 	model::Color Text{ 235, 235, 235 };
-	float Radius = 0.0f;
+	float Radius{ 0.0f };
 };
 
 /**
@@ -57,20 +57,20 @@ struct WidgetStyle
 {
 	WidgetColors Colors;
 	model::TextScales TextScales;
-	std::string SystemFont = "Arial";
-	float DecorativeFontScale = 0.55f;
-	int LabelOutline = 2;
+	std::string SystemFont{ "Arial" };
+	float DecorativeFontScale{ 0.55f };
+	int LabelOutline{ 2 };
 
-	float BorderWidth = 2.0f;
-	float ButtonHeight = 52.0f;
+	float BorderWidth{ 2.0f };
+	float ButtonHeight{ 52.0f };
 
-	float ToastFontSize = 26.0f;
-	float ToastShowTime = 2.0f;
-	float ToastFadeTime = 0.4f;
+	float ToastFontSize{ 26.0f };
+	float ToastShowTime{ 2.0f };
+	float ToastFadeTime{ 0.4f };
 
-	float SceneFadeTime = 0.25f;
+	float SceneFadeTime{ 0.25f };
 
-	float HintsMargin = 12.0f;
+	float HintsMargin{ 12.0f };
 
 	ButtonStyle DefaultButton;
 	TArray<std::pair<std::string, ButtonStyle>> ButtonStyles;

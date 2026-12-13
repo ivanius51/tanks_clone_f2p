@@ -28,8 +28,8 @@ TUniquePtr<EditorCommand> EditorToolController::Click(const EditorDocument& InDo
 	{
 		return nullptr;
 	}
-	const char Current = InDocument.GetTile(InCell);
-	const bool bOccupied = Current != EditorDocument::EmptyTile;
+	const char Current{ InDocument.GetTile(InCell) };
+	const bool bOccupied{ Current != EditorDocument::EmptyTile };
 
 	switch (Tool)
 	{
@@ -74,7 +74,7 @@ TUniquePtr<EditorCommand> EditorToolController::Click(const EditorDocument& InDo
 			return nullptr;
 		}
 		{
-			TUniquePtr<EditorCommand> Move = MakeUnique<MoveTileCommand>(Selection, InCell);
+			TUniquePtr<EditorCommand> Move{ MakeUnique<MoveTileCommand>(Selection, InCell) };
 			Select(InCell);
 			return Move;
 		}
@@ -110,7 +110,7 @@ TArray<EditorMenuItem> BuildEditorMenu(const EditorMenuContext& InContext)
 			Add(EditorMenuAction::MoveObject, true, false, false);
 		}
 	}
-	const bool bFirstSeparator = InContext.bOnObject;
+	const bool bFirstSeparator{ InContext.bOnObject };
 	Add(EditorMenuAction::ToolSelect, true, InContext.Tool == EditorTool::Select, bFirstSeparator);
 	Add(EditorMenuAction::ToolPlace, true, InContext.Tool == EditorTool::Place, false);
 	Add(EditorMenuAction::ToolEraser, true, InContext.Tool == EditorTool::Eraser, false);

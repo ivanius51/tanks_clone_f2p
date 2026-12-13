@@ -20,7 +20,7 @@ public:
 private:
 	void FollowView();
 
-	const cocos2d::Node* View = nullptr;
+	const cocos2d::Node* View{ nullptr };
 	cocos2d::Size ViewSize;
 };
 } // namespace game::view::cocos

@@ -48,7 +48,7 @@ void EditorWorkspace::Load()
 
 void EditorWorkspace::ResetMap()
 {
-	const int Total = Level.TotalEnemies;
+	const int Total{ Level.TotalEnemies };
 	Level = LevelLoader::CreateEmpty();
 	Level.TotalEnemies = Total;
 	Level.MaxAlive = std::min(Total, editor::Style().MaxAlive);
@@ -85,7 +85,7 @@ void EditorWorkspace::LoadDocumentFromLevel()
 bool EditorWorkspace::CheckLevel()
 {
 	SyncLevelFromDocument();
-	const std::string Problem = LevelLoader::Validate(Level);
+	const std::string Problem{ LevelLoader::Validate(Level) };
 	if (!Problem.empty())
 	{
 		Report(editor::Text(Problem), false);
@@ -100,7 +100,7 @@ void EditorWorkspace::Save(const std::string& InCampaign)
 	{
 		return;
 	}
-	const bool bOriginal = bHasCurrent && Current.Source != model::LibrarySource::Custom;
+	const bool bOriginal{ bHasCurrent && Current.Source != model::LibrarySource::Custom };
 	if (model::ChooseSaveTarget(CanWriteSource(), bOriginal) == model::SaveTarget::SourceFile)
 	{
 		SaveToSourceFile();
@@ -146,7 +146,7 @@ void EditorWorkspace::NewLevel()
 	StashCurrentDraft();
 	bHasCurrent = false;
 	NewKey = "new:" + std::to_string(++NewCounter);
-	LevelData Empty = LevelLoader::CreateEmpty();
+	LevelData Empty{ LevelLoader::CreateEmpty() };
 	Empty.Rows[Empty.Rows.Size() - 1][Empty.Rows.Front().size() / 2] = tiles::PlayerSpawn;
 	Empty.Rows[0][0] = tiles::EnemySpawn;
 	ApplyLevel(std::move(Empty));
@@ -172,8 +172,8 @@ bool EditorWorkspace::LoadEntry(const model::LibraryEntry& InEntry, LevelData& O
 	{
 		return LevelLoader::Load(InEntry.Path, OutLevel);
 	}
-	const std::optional<std::string> Text = GameContext::Get().GetStorage().ReadText(model::CustomLibrary::LevelFileName(InEntry.Id));
-	const std::string ConfigId = "custom." + InEntry.Id;
+	const std::optional<std::string> Text{ GameContext::Get().GetStorage().ReadText(model::CustomLibrary::LevelFileName(InEntry.Id)) };
+	const std::string ConfigId{ "custom." + InEntry.Id };
 	return Text && GameContext::Get<ConfigReader>().LoadConfigText(*Text, ConfigId) && LevelLoader::Load(ConfigId, OutLevel);
 }
 
@@ -247,7 +247,7 @@ bool EditorWorkspace::HasDraft(const model::LibraryEntry& InEntry) const
 
 void EditorWorkspace::OpenEntry(const model::LibraryEntry& InEntry)
 {
-	const std::string Key = std::to_string(static_cast<int>(InEntry.Source)) + ":" + InEntry.Id;
+	const std::string Key{ std::to_string(static_cast<int>(InEntry.Source)) + ":" + InEntry.Id };
 	if (bHasCurrent && Current.Source == InEntry.Source && Current.Id == InEntry.Id)
 	{
 		return;
@@ -278,15 +278,15 @@ bool EditorWorkspace::CanWriteSource() const
 
 void EditorWorkspace::SaveToSourceFile()
 {
-	const bool bSaved = dev_files::Write(editor::Style().DevResourcesRoot, Current.Path, LevelLoader::ToJson(Level));
+	const bool bSaved{ dev_files::Write(editor::Style().DevResourcesRoot, Current.Path, LevelLoader::ToJson(Level)) };
 	Report(bSaved ? editor::Text("EDITOR_LIB_SAVED_SOURCE") : editor::Text("EDITOR_SAVE_FAILED"), bSaved);
 }
 
 void EditorWorkspace::SaveCustomCopy(const std::string& InCampaign)
 {
-	const bool bKeepId = bHasCurrent && Current.Source == model::LibrarySource::Custom;
-	const std::string Id = bKeepId ? Current.Id : Library.MakeLevelId();
-	ports::IStorage& Storage = GameContext::Get().GetStorage();
+	const bool bKeepId{ bHasCurrent && Current.Source == model::LibrarySource::Custom };
+	const std::string Id{ bKeepId ? Current.Id : Library.MakeLevelId() };
+	ports::IStorage& Storage{ GameContext::Get().GetStorage() };
 	if (!Storage.WriteText(model::CustomLibrary::LevelFileName(Id), LevelLoader::ToJson(Level)))
 	{
 		Report(editor::Text("EDITOR_SAVE_FAILED"), false);
@@ -305,7 +305,7 @@ void EditorWorkspace::SaveCustomCopy(const std::string& InCampaign)
 
 std::size_t EditorWorkspace::CountLibraryLevelsThatFailToOpen(const model::LibrarySource InSource) const
 {
-	std::size_t Failed = 0;
+	std::size_t Failed{ 0 };
 	for (const model::LibraryEntry& Entry : model::FilterLibraryEntries(GetLibraryEntries(), InSource))
 	{
 		LevelData Opened;

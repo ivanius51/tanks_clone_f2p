@@ -19,8 +19,8 @@ namespace game
 
 namespace
 {
-	constexpr int HitDamage = 1;
-	constexpr float MinEffectInterval = 0.05f;
+	constexpr int HitDamage{ 1 };
+	constexpr float MinEffectInterval{ 0.05f };
 	const char* const EffectKeyPrefix = "tank_state_effect_";
 
 	const model::IConfigNode& Root()
@@ -51,7 +51,7 @@ namespace
 		{
 			return;
 		}
-		const std::string Key = EffectKeyPrefix + std::to_string(InIndex);
+		const std::string Key{ EffectKeyPrefix + std::to_string(InIndex) };
 		const THandle<Vehicle> Guard(&InTank);
 		InTank.ScheduleVisualRepeating(Key, std::max(MinEffectInterval, InEffect.Interval), [Guard, InEffect]()
 			{
@@ -84,7 +84,7 @@ TankState TankStateScript::FromNode(const model::IConfigNode& InNode)
 		Result.Effects.Clear();
 		for (size_t Index = 0; Index < Effects->GetItemCount(); ++Index)
 		{
-			const model::IConfigNode& Node = *Effects->GetItem(Index);
+			const model::IConfigNode& Node{ *Effects->GetItem(Index) };
 			TankStateEffect Effect;
 			Effect.Effect = Node.GetValueOr("effect", std::string());
 			Effect.Interval = Node.GetValueOr("interval", Effect.Interval);
@@ -116,7 +116,7 @@ TankState TankStateScript::ForHealthShare(const float InHealthShare)
 	const model::IConfigNode* const Stages = Root().FindChild("damage_stages");
 	for (size_t Index = 0; Stages && Index < Stages->GetItemCount(); ++Index)
 	{
-		const model::IConfigNode& Stage = *Stages->GetItem(Index);
+		const model::IConfigNode& Stage{ *Stages->GetItem(Index) };
 		if (InHealthShare <= Stage.GetValueOr("up_to", 1.0f))
 		{
 			FindNamed(Stage.GetValueOr("state", std::string()), Result);
@@ -137,7 +137,7 @@ void TankStateScript::Apply(Vehicle& InTank, const TankState& InState)
 	{
 		if (const BuffDef* const Buff = GameContext::Get<BuffCatalog>().Find(InState.Buff))
 		{
-			BuffDef Permanent = *Buff;
+			BuffDef Permanent{ *Buff };
 			Permanent.Duration = -1.0f;
 			InTank.GetBuffs().Add(Permanent);
 		}

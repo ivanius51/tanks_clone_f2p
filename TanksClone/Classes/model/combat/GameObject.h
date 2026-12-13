@@ -84,28 +84,28 @@ public:
 	void SetType(EObjectType InType);
 
 private:
-	int Health = 1;
-	int MaxHealth = 1;
-	int Damage = 0;
+	int Health{ 1 };
+	int MaxHealth{ 1 };
+	int Damage{ 0 };
 
-	bool bMovable = false;
-	bool bDestroyable = true;
+	bool bMovable{ false };
+	bool bDestroyable{ true };
 	FPersistentString HitEffect;
-	bool bPassable = true;
-	bool bFlyable = true;
-	bool bIsPlayer = false;
-	bool bDestroying = false;
+	bool bPassable{ true };
+	bool bFlyable{ true };
+	bool bIsPlayer{ false };
+	bool bDestroying{ false };
 	DamageSource LastDamageSource;
-	int LastOverkill = 0;
+	int LastOverkill{ 0 };
 	FPersistentString TexturePath;
 
 	EObjectType ObjectKind;
 	ETeam OwnerTeam;
 	FTransientString Name;
 	Vec2f Position;
-	float Rotation = 0.0f;
+	float Rotation{ 0.0f };
 	Vec2f Size;
-	float SizeTiles = 0.0f;
+	float SizeTiles{ 0.0f };
 	Vec2f Scale;
 };
 } // namespace game::model

@@ -23,7 +23,7 @@
 
 namespace
 {
-constexpr std::size_t MaxTilesPerAxis = 128;
+constexpr std::size_t MaxTilesPerAxis{ 128 };
 
 float ScaleXOf(const game::viewmodel::WidgetChildDef& InDef)
 {
@@ -35,15 +35,15 @@ float ScaleYOf(const game::viewmodel::WidgetChildDef& InDef)
 	return InDef.ScaleY >= 0.0f ? InDef.ScaleY : InDef.Scale;
 }
 
-constexpr float GlyphHalfShare = 0.22f;
-constexpr float ChevronHeightRatio = 1.6f;
+constexpr float GlyphHalfShare{ 0.22f };
+constexpr float ChevronHeightRatio{ 1.6f };
 
-constexpr GLubyte DisabledOpacity = 115;
+constexpr GLubyte DisabledOpacity{ 115 };
 
 size_t ByteOffsetOfCharacter(const std::string& InText, const size_t InCharacters)
 {
-	size_t Offset = 0;
-	size_t Count = 0;
+	size_t Offset{ 0 };
+	size_t Count{ 0 };
 	while (Offset < InText.size() && Count < InCharacters)
 	{
 		++Offset;
@@ -79,7 +79,7 @@ namespace
 {
 	bool HasIconMarkup(const std::string& InText)
 	{
-		const TArray<model::TextRun> Runs = model::SplitIconMarkup(InText);
+		const TArray<model::TextRun> Runs{ model::SplitIconMarkup(InText) };
 		return std::any_of(Runs.begin(), Runs.end(), [](const model::TextRun& InRun)
 			{ return InRun.bIcon; });
 	}
@@ -112,26 +112,26 @@ namespace
 
 	cocos2d::Color3B TextColorOf(const viewmodel::ColorRef& InColor)
 	{
-		const std::optional<model::Color> Found = Resolve(InColor);
+		const std::optional<model::Color> Found{ Resolve(InColor) };
 		return Found ? ToCocos3B(*Found) : widgets::colors::TextNormal();
 	}
 
-	constexpr int CornerSegments = 16;
+	constexpr int CornerSegments{ 16 };
 
 	TArray<cocos2d::Vec2> RoundedOutline(const cocos2d::Size& InHalf, const float InRadius)
 	{
-		const float Radius = std::clamp(InRadius, 0.0f, std::min(InHalf.width, InHalf.height));
-		const int Steps = Radius > 0.0f ? CornerSegments : 1;
-		constexpr float HalfPi = 1.57079633f;
+		const float Radius{ std::clamp(InRadius, 0.0f, std::min(InHalf.width, InHalf.height)) };
+		const int Steps{ Radius > 0.0f ? CornerSegments : 1 };
+		constexpr float HalfPi{ 1.57079633f };
 		// Corners counter-clockwise from the top right, each sweeping a quarter turn.
-		const std::array<cocos2d::Vec2, 4> Signs = { cocos2d::Vec2(1, 1), cocos2d::Vec2(-1, 1), cocos2d::Vec2(-1, -1), cocos2d::Vec2(1, -1) };
+		const std::array<cocos2d::Vec2, 4> Signs{ cocos2d::Vec2(1, 1), cocos2d::Vec2(-1, 1), cocos2d::Vec2(-1, -1), cocos2d::Vec2(1, -1) };
 		TArray<cocos2d::Vec2> Points;
 		for (int Corner = 0; Corner < 4; ++Corner)
 		{
 			const cocos2d::Vec2 Center(Signs[static_cast<size_t>(Corner)].x * (InHalf.width - Radius), Signs[static_cast<size_t>(Corner)].y * (InHalf.height - Radius));
 			for (int Step = 0; Step <= Steps; ++Step)
 			{
-				const float Angle = HalfPi * (static_cast<float>(Corner) + static_cast<float>(Step) / static_cast<float>(Steps));
+				const float Angle{ HalfPi * (static_cast<float>(Corner) + static_cast<float>(Step) / static_cast<float>(Steps)) };
 				Points.PushBack(Center + cocos2d::Vec2(std::cos(Angle), std::sin(Angle)) * Radius);
 			}
 		}
@@ -141,17 +141,17 @@ namespace
 	// One convex polygon, so translucent colours are not blended twice where shapes would overlap.
 	void FillRounded(cocos2d::DrawNode* const InNode, const cocos2d::Size& InHalf, const float InRadius, const cocos2d::Color4F& InColor)
 	{
-		const TArray<cocos2d::Vec2> Outline = RoundedOutline(InHalf, InRadius);
+		const TArray<cocos2d::Vec2> Outline{ RoundedOutline(InHalf, InRadius) };
 		InNode->drawSolidPoly(Outline.GetData(), static_cast<unsigned int>(Outline.Size()), InColor);
 	}
 
 	void FillRoundedRing(cocos2d::DrawNode* const InNode, const cocos2d::Size& InHalf, const float InRadius, const float InThickness, const cocos2d::Color4F& InColor)
 	{
-		const TArray<cocos2d::Vec2> Outer = RoundedOutline(InHalf, InRadius);
-		const TArray<cocos2d::Vec2> Inner = RoundedOutline(InHalf - cocos2d::Size(InThickness, InThickness), std::max(InRadius - InThickness, 0.0f));
+		const TArray<cocos2d::Vec2> Outer{ RoundedOutline(InHalf, InRadius) };
+		const TArray<cocos2d::Vec2> Inner{ RoundedOutline(InHalf - cocos2d::Size(InThickness, InThickness), std::max(InRadius - InThickness, 0.0f)) };
 		for (size_t Index = 0; Index < Outer.Size(); ++Index)
 		{
-			const size_t Next = (Index + 1) % Outer.Size();
+			const size_t Next{ (Index + 1) % Outer.Size() };
 			const cocos2d::Vec2 Quad[4] = { Outer[Index], Outer[Next], Inner[Next], Inner[Index] };
 			InNode->drawSolidPoly(Quad, 4, InColor);
 		}
@@ -159,15 +159,15 @@ namespace
 
 	void DrawDashedOutline(cocos2d::DrawNode* const InNode, const cocos2d::Size& InHalf, const float InWidth, const cocos2d::Color4F& InColor)
 	{
-		constexpr float DashLength = 8.0f;
-		constexpr float DashGap = 6.0f;
-		const std::array<cocos2d::Vec2, 4> Corners = { cocos2d::Vec2(-InHalf.width, -InHalf.height), cocos2d::Vec2(InHalf.width, -InHalf.height), cocos2d::Vec2(InHalf.width, InHalf.height), cocos2d::Vec2(-InHalf.width, InHalf.height) };
+		constexpr float DashLength{ 8.0f };
+		constexpr float DashGap{ 6.0f };
+		const std::array<cocos2d::Vec2, 4> Corners{ cocos2d::Vec2(-InHalf.width, -InHalf.height), cocos2d::Vec2(InHalf.width, -InHalf.height), cocos2d::Vec2(InHalf.width, InHalf.height), cocos2d::Vec2(-InHalf.width, InHalf.height) };
 		for (size_t Side = 0; Side < Corners.size(); ++Side)
 		{
-			const cocos2d::Vec2 From = Corners[Side];
-			const cocos2d::Vec2 To = Corners[(Side + 1) % Corners.size()];
-			const cocos2d::Vec2 Direction = (To - From).getNormalized();
-			const float Length = From.distance(To);
+			const cocos2d::Vec2 From{ Corners[Side] };
+			const cocos2d::Vec2 To{ Corners[(Side + 1) % Corners.size()] };
+			const cocos2d::Vec2 Direction{ (To - From).getNormalized() };
+			const float Length{ From.distance(To) };
 			for (float Start = 0.0f; Start < Length; Start += DashLength + DashGap)
 			{
 				InNode->drawSegment(From + Direction * Start, From + Direction * std::min(Start + DashLength, Length), InWidth / 2, InColor);
@@ -202,8 +202,8 @@ LayoutWidget::~LayoutWidget()
 
 void LayoutWidget::ReloadAll()
 {
-	const UiStyle& Style = GameContext::Get<UiStyle>();
-	const TArray<LayoutWidget*> Roots = GLiveRoots;
+	const UiStyle& Style{ GameContext::Get<UiStyle>() };
+	const TArray<LayoutWidget*> Roots{ GLiveRoots };
 	for (LayoutWidget* const Current : Roots)
 	{
 		if (std::find(GLiveRoots.begin(), GLiveRoots.end(), Current) == GLiveRoots.end())
@@ -234,7 +234,7 @@ LayoutWidget* LayoutWidget::Create(const std::string_view InId)
 
 LayoutWidget* LayoutWidget::Create(const viewmodel::WidgetDef& InDef)
 {
-	LayoutWidget* NewWidget = new (std::nothrow) LayoutWidget();
+	LayoutWidget* NewWidget{ new (std::nothrow) LayoutWidget() };
 	if (NewWidget && NewWidget->init(InDef))
 	{
 		NewWidget->autorelease();
@@ -258,7 +258,7 @@ bool LayoutWidget::init(const viewmodel::WidgetDef& InDef)
 	{
 		OnScreenLayoutChanged(this, [this](const model::ScreenLayout& InLayout)
 			{
-			const model::RectF Visible = InLayout.GetVisibleRect();
+			const model::RectF Visible{ InLayout.GetVisibleRect() };
 			FixedOverride = cocos2d::Size(Visible.Size.X, Visible.Size.Y);
 			setPosition(Visible.Origin.X + Visible.Size.X / 2.0f, Visible.Origin.Y + Visible.Size.Y / 2.0f);
 			Arrange(); });
@@ -273,8 +273,8 @@ float LayoutWidget::GetGap() const
 
 float LayoutWidget::GetInnerWidth() const
 {
-	const float Scale = GetScale();
-	const float Fixed = FixedOverride.width > 0.0f ? FixedOverride.width : Def.Rules.FixedSize.X * Scale;
+	const float Scale{ GetScale() };
+	const float Fixed{ FixedOverride.width > 0.0f ? FixedOverride.width : Def.Rules.FixedSize.X * Scale };
 	return std::max(0.0f, Fixed - 2.0f * Def.Rules.Padding.X * Scale);
 }
 
@@ -300,7 +300,7 @@ void LayoutWidget::BuildPart(const viewmodel::WidgetChildDef& InDef)
 	{
 	case viewmodel::WidgetPart::Label:
 	{
-		const std::string Text = !InDef.TextKey.empty() ? GameContext::Get<StringsManager>().GetString(InDef.TextKey) : InDef.Text;
+		const std::string Text{ !InDef.TextKey.empty() ? GameContext::Get<StringsManager>().GetString(InDef.TextKey) : InDef.Text };
 		NewPart.FullText = Text;
 		NewPart.Sub = HasIconMarkup(Text) ? CreateRichRow(InDef, Text) : nullptr;
 		if (NewPart.Sub)
@@ -323,16 +323,16 @@ void LayoutWidget::BuildPart(const viewmodel::WidgetChildDef& InDef)
 		}
 		if (NewPart.Picture && InDef.IconCrop > 0.0f)
 		{
-			const cocos2d::Rect Source = NewPart.Picture->getTextureRect();
-			const float Crop = InDef.IconCrop;
+			const cocos2d::Rect Source{ NewPart.Picture->getTextureRect() };
+			const float Crop{ InDef.IconCrop };
 			NewPart.Picture->setTextureRect(cocos2d::Rect(Source.origin.x + Crop, Source.origin.y + Crop, Source.size.width - 2 * Crop, Source.size.height - 2 * Crop), NewPart.Picture->isTextureRectRotated(), cocos2d::Size(Source.size.width - 2 * Crop, Source.size.height - 2 * Crop));
 		}
 		NewPart.Node = NewPart.Picture ? static_cast<cocos2d::Node*>(NewPart.Picture) : cocos2d::Node::create();
 		break;
 	case viewmodel::WidgetPart::Image:
 	{
-		auto& Resources = GameContext::Get<ResourceManager>();
-		const FPersistentString Path = Resources.ResolvePath(Resources.FindId(InDef.Image, model::ResourceKind::Image), model::ResourceKind::Image);
+		auto& Resources{ GameContext::Get<ResourceManager>() };
+		const FPersistentString Path{ Resources.ResolvePath(Resources.FindId(InDef.Image, model::ResourceKind::Image), model::ResourceKind::Image) };
 		NewPart.Picture = Path.IsValid() ? cocos2d::Sprite::create(std::string(Path.View())) : nullptr;
 		NewPart.Node = NewPart.Picture ? static_cast<cocos2d::Node*>(NewPart.Picture) : cocos2d::Node::create();
 		break;
@@ -398,11 +398,11 @@ void LayoutWidget::ApplySubTexts(Part& InOutPart)
 
 LayoutWidget* LayoutWidget::FindWidgetPath(const std::string_view InPath) const
 {
-	const LayoutWidget* Current = this;
-	std::string_view Rest = InPath;
+	const LayoutWidget* Current{ this };
+	std::string_view Rest{ InPath };
 	while (Current && !Rest.empty())
 	{
-		const std::size_t Slash = Rest.find('/');
+		const std::size_t Slash{ Rest.find('/') };
 		Current = Current->FindWidget(Rest.substr(0, Slash));
 		Rest = Slash == std::string_view::npos ? std::string_view() : Rest.substr(Slash + 1);
 	}
@@ -411,7 +411,7 @@ LayoutWidget* LayoutWidget::FindWidgetPath(const std::string_view InPath) const
 
 void LayoutWidget::SetTextAtPath(const std::string_view InPath, const std::string& InText)
 {
-	const std::size_t Slash = InPath.rfind('/');
+	const std::size_t Slash{ InPath.rfind('/') };
 	LayoutWidget* const Owner = Slash == std::string_view::npos ? this : FindWidgetPath(InPath.substr(0, Slash));
 	if (Owner)
 	{
@@ -451,7 +451,7 @@ TArray<LayoutWidget*> LayoutWidget::SetListCount(const std::string_view InChild,
 		return Items;
 	}
 	LayoutWidget* const List = Entry->Sub;
-	const bool bStretch = List->GetDef().Rules.Kind == model::LayoutKind::Column;
+	const bool bStretch{ List->GetDef().Rules.Kind == model::LayoutKind::Column };
 	List->RemoveAppendedNodes();
 	for (std::size_t Index = 0; Index < InCount; ++Index)
 	{
@@ -480,8 +480,8 @@ bool LayoutWidget::IsShownInScene() const
 
 bool LayoutWidget::IsInsideTouch(const cocos2d::Touch* const InTouch) const
 {
-	const cocos2d::Vec2 Local = convertToNodeSpace(InTouch->getLocation());
-	const cocos2d::Size Box = getContentSize();
+	const cocos2d::Vec2 Local{ convertToNodeSpace(InTouch->getLocation()) };
+	const cocos2d::Size Box{ getContentSize() };
 	return cocos2d::Rect(-Box.width / 2, -Box.height / 2, Box.width, Box.height).containsPoint(Local);
 }
 
@@ -491,17 +491,17 @@ void LayoutWidget::SetClickHandler(const ClickAction& InAction)
 	{
 		return;
 	}
-	const bool bFirst = !OnClickAction;
+	const bool bFirst{ !OnClickAction };
 	OnClickAction = InAction;
 	if (!bFirst)
 	{
 		return;
 	}
-	auto Listener = cocos2d::EventListenerTouchOneByOne::create();
+	auto Listener{ cocos2d::EventListenerTouchOneByOne::create() };
 	Listener->setSwallowTouches(true);
 	Listener->onTouchBegan = [this](cocos2d::Touch* const InTouch, cocos2d::Event*)
 	{
-		const bool bHit = bEnabled && IsShownInScene() && IsInsideTouch(InTouch);
+		const bool bHit{ bEnabled && IsShownInScene() && IsInsideTouch(InTouch) };
 		SetPressed(bHit);
 		return IsShownInScene() && IsInsideTouch(InTouch);
 	};
@@ -563,7 +563,7 @@ const viewmodel::ColorRef& LayoutWidget::BorderOf(const Part& InPart) const
 
 void LayoutWidget::ApplyAnimation(Part& InOutPart)
 {
-	const model::AnimationValues Values = InOutPart.Player->Sample();
+	const model::AnimationValues Values{ InOutPart.Player->Sample() };
 	InOutPart.Node->setPosition(InOutPart.LayoutPosition + cocos2d::Vec2(Values.MoveX, Values.MoveY));
 	InOutPart.Node->setScale(InOutPart.BaseScaleX * Values.ScaleX, InOutPart.BaseScaleY * Values.ScaleY);
 	InOutPart.Node->setRotation(InOutPart.Def.Rotation + Values.Rotation);
@@ -660,9 +660,9 @@ void LayoutWidget::SetPressed(const bool bInPressed)
 
 model::RectF LayoutWidget::GetWorldBounds() const
 {
-	const cocos2d::Size Box = getContentSize();
-	const cocos2d::Vec2 A = convertToWorldSpace(cocos2d::Vec2(-Box.width / 2.0f, -Box.height / 2.0f));
-	const cocos2d::Vec2 B = convertToWorldSpace(cocos2d::Vec2(Box.width / 2.0f, Box.height / 2.0f));
+	const cocos2d::Size Box{ getContentSize() };
+	const cocos2d::Vec2 A{ convertToWorldSpace(cocos2d::Vec2(-Box.width / 2.0f, -Box.height / 2.0f)) };
+	const cocos2d::Vec2 B{ convertToWorldSpace(cocos2d::Vec2(Box.width / 2.0f, Box.height / 2.0f)) };
 	return model::RectF(std::min(A.x, B.x), std::min(A.y, B.y), std::abs(B.x - A.x), std::abs(B.y - A.y));
 }
 
@@ -728,7 +728,7 @@ LayoutWidget* LayoutWidget::CreateRichRow(const viewmodel::WidgetChildDef& InDef
 	Row.bScaleWithText = true;
 	for (const model::TextRun& Run : model::SplitIconMarkup(InText))
 	{
-		viewmodel::WidgetChildDef Piece = InDef;
+		viewmodel::WidgetChildDef Piece{ InDef };
 		Piece.Id.clear();
 		if (Run.bIcon)
 		{
@@ -764,7 +764,7 @@ void LayoutWidget::ShowLabelText(Part& InOutPart, const std::string& InText)
 	Fresh->setCascadeOpacityEnabled(true);
 	Fresh->setVisible(InOutPart.Node->isVisible());
 	Fresh->setOpacity(InOutPart.Node->getOpacity());
-	const int ZOrder = InOutPart.Node->getLocalZOrder();
+	const int ZOrder{ InOutPart.Node->getLocalZOrder() };
 	InOutPart.Node->removeFromParent();
 	addChild(Fresh, ZOrder);
 	InOutPart.Node = Fresh;
@@ -886,7 +886,7 @@ float LayoutWidget::GetPartShownFraction(const std::string_view InChild) const
 void LayoutWidget::update(const float InDelta)
 {
 	Node::update(InDelta);
-	bool bAnyMoving = false;
+	bool bAnyMoving{ false };
 	for (Part& Current : Parts)
 	{
 		if (Current.Player && !Current.Player->IsFinished())
@@ -999,7 +999,7 @@ void LayoutWidget::Rebuild()
 
 LayoutWidget* LayoutWidget::GetRoot()
 {
-	LayoutWidget* Root = this;
+	LayoutWidget* Root{ this };
 	while (Root->Outer)
 	{
 		Root = Root->Outer;
@@ -1014,15 +1014,15 @@ void LayoutWidget::Relayout()
 
 cocos2d::Size LayoutWidget::Measure(Part& InOutPart, const float InAvailableWidth) const
 {
-	const float Scale = GetScale();
-	const viewmodel::WidgetChildDef& Child = InOutPart.Def;
+	const float Scale{ GetScale() };
+	const viewmodel::WidgetChildDef& Child{ InOutPart.Def };
 	if (InOutPart.bAppended && !(InOutPart.Sub && Child.bStretch))
 	{
 		return InOutPart.Node->getContentSize();
 	}
 	if (InOutPart.TextLabel)
 	{
-		const float Limit = Child.MaxWidth > 0.0f ? (InAvailableWidth > 0.0f ? std::min(InAvailableWidth, Child.MaxWidth * Scale) : Child.MaxWidth * Scale) : InAvailableWidth;
+		const float Limit{ Child.MaxWidth > 0.0f ? (InAvailableWidth > 0.0f ? std::min(InAvailableWidth, Child.MaxWidth * Scale) : Child.MaxWidth * Scale) : InAvailableWidth };
 		if (Child.bWrap && Limit > 0.0f)
 		{
 			InOutPart.TextLabel->setScale(1.0f);
@@ -1038,10 +1038,10 @@ cocos2d::Size LayoutWidget::Measure(Part& InOutPart, const float InAvailableWidt
 	}
 	if (InOutPart.Picture)
 	{
-		const cocos2d::Size Natural = InOutPart.Picture->getContentSize();
-		const cocos2d::Size Box = ToSize(Child.Size) * Scale;
-		const bool bFits = Box.width > 0.0f && Box.height > 0.0f && Natural.width > 0.0f && Natural.height > 0.0f;
-		const float Fit = bFits ? std::min(Box.width / Natural.width, Box.height / Natural.height) : 1.0f;
+		const cocos2d::Size Natural{ InOutPart.Picture->getContentSize() };
+		const cocos2d::Size Box{ ToSize(Child.Size) * Scale };
+		const bool bFits{ Box.width > 0.0f && Box.height > 0.0f && Natural.width > 0.0f && Natural.height > 0.0f };
+		const float Fit{ bFits ? std::min(Box.width / Natural.width, Box.height / Natural.height) : 1.0f };
 		InOutPart.Picture->setScale(Fit);
 		return Natural * Fit;
 	}
@@ -1049,7 +1049,7 @@ cocos2d::Size LayoutWidget::Measure(Part& InOutPart, const float InAvailableWidt
 	{
 		if (Child.Size.X > 0.0f || Child.Size.Y > 0.0f || Child.bStretch || Child.Grow > 0.0f)
 		{
-			cocos2d::Size Fixed = ToSize(Child.Size) * Scale;
+			cocos2d::Size Fixed{ ToSize(Child.Size) * Scale };
 			if (Child.bStretch && Fixed.width <= 0.0f)
 			{
 				Fixed.width = InAvailableWidth;
@@ -1069,26 +1069,26 @@ bool LayoutWidget::ShrinksText(const Part& InPart)
 void LayoutWidget::FitText(Part& InOutPart, const float InLimit) const
 {
 	cocos2d::Label* const Label = InOutPart.TextLabel;
-	const viewmodel::WidgetChildDef& Child = InOutPart.Def;
-	const std::string Wanted = Child.MaxChars > 0 ? CutWithEllipsis(InOutPart.FullText, static_cast<size_t>(Child.MaxChars)) : InOutPart.FullText;
+	const viewmodel::WidgetChildDef& Child{ InOutPart.Def };
+	const std::string Wanted{ Child.MaxChars > 0 ? CutWithEllipsis(InOutPart.FullText, static_cast<size_t>(Child.MaxChars)) : InOutPart.FullText };
 	if (Label->getString() != Wanted)
 	{
 		Label->setString(Wanted);
 	}
 	Label->setScale(1.0f);
-	const float Width = Label->getContentSize().width;
+	const float Width{ Label->getContentSize().width };
 	if (!ShrinksText(InOutPart) || InLimit <= 0.0f || Width <= InLimit)
 	{
 		return;
 	}
-	const float Factor = InLimit / Width;
+	const float Factor{ InLimit / Width };
 	if (Child.MinScale <= 0.0f || Factor >= Child.MinScale)
 	{
 		Label->setScale(Factor);
 		return;
 	}
 	Label->setScale(Child.MinScale);
-	size_t Keep = CountCharacters(Wanted);
+	size_t Keep{ CountCharacters(Wanted) };
 	while (Keep > 1 && Label->getContentSize().width * Child.MinScale > InLimit)
 	{
 		Keep = std::min(Keep - 1, static_cast<size_t>(static_cast<float>(Keep) * InLimit / (Label->getContentSize().width * Child.MinScale)));
@@ -1099,22 +1099,22 @@ void LayoutWidget::FitText(Part& InOutPart, const float InLimit) const
 
 void LayoutWidget::DrawRect(Part& InOutPart)
 {
-	const cocos2d::Size Half = InOutPart.Size / 2;
+	const cocos2d::Size Half{ InOutPart.Size / 2 };
 	InOutPart.Drawing->clear();
 	if (InOutPart.Size.width <= 0.0f || InOutPart.Size.height <= 0.0f)
 	{
 		return;
 	}
-	const std::optional<model::Color> Edge = Resolve(BorderOf(InOutPart));
-	const bool bDashedBorder = InOutPart.Def.bDashed;
-	const float Border = Edge && !bDashedBorder ? InOutPart.Def.BorderWidth : 0.0f;
+	const std::optional<model::Color> Edge{ Resolve(BorderOf(InOutPart)) };
+	const bool bDashedBorder{ InOutPart.Def.bDashed };
+	const float Border{ Edge && !bDashedBorder ? InOutPart.Def.BorderWidth : 0.0f };
 	if (Edge && Border > 0.0f)
 	{
 		FillRoundedRing(InOutPart.Drawing, Half, InOutPart.Def.Radius, Border, cocos2d::Color4F(ToCocos(*Edge)));
 	}
-	const cocos2d::Size InnerHalf = Half - cocos2d::Size(Border, Border);
-	const float InnerRadius = std::max(InOutPart.Def.Radius - Border, 0.0f);
-	const bool bFlatOverride = (InOutPart.bPressed && InOutPart.Def.PressFill.IsSet()) || (InOutPart.bHovered && InOutPart.Def.HoverFill.IsSet());
+	const cocos2d::Size InnerHalf{ Half - cocos2d::Size(Border, Border) };
+	const float InnerRadius{ std::max(InOutPart.Def.Radius - Border, 0.0f) };
+	const bool bFlatOverride{ (InOutPart.bPressed && InOutPart.Def.PressFill.IsSet()) || (InOutPart.bHovered && InOutPart.Def.HoverFill.IsSet()) };
 	if (InOutPart.Def.FillGradient.IsSet() && !bFlatOverride)
 	{
 		FillGradientRect(InOutPart.Drawing, InnerHalf, InnerRadius, ResolveGradient(InOutPart.Def.FillGradient));
@@ -1135,11 +1135,11 @@ void LayoutWidget::DrawRect(Part& InOutPart)
 
 void LayoutWidget::DrawRectGrid(Part& InOutPart)
 {
-	const std::optional<model::Color> Minor = Resolve(InOutPart.Def.GridColor);
-	const std::optional<model::Color> Major = Resolve(InOutPart.Def.GridMajorColor);
-	const cocos2d::Size Half = InOutPart.Size / 2;
-	const float Step = InOutPart.Def.GridStep * GetScale();
-	const int MajorEvery = std::max(InOutPart.Def.GridMajorEvery, 1);
+	const std::optional<model::Color> Minor{ Resolve(InOutPart.Def.GridColor) };
+	const std::optional<model::Color> Major{ Resolve(InOutPart.Def.GridMajorColor) };
+	const cocos2d::Size Half{ InOutPart.Size / 2 };
+	const float Step{ InOutPart.Def.GridStep * GetScale() };
+	const int MajorEvery{ std::max(InOutPart.Def.GridMajorEvery, 1) };
 	const auto ColorAt = [&](const int InLine) -> std::optional<model::Color>
 	{
 		return InLine % MajorEvery == 0 && Major ? Major : Minor;
@@ -1148,7 +1148,7 @@ void LayoutWidget::DrawRectGrid(Part& InOutPart)
 	{
 		if (const std::optional<model::Color> Color = ColorAt(Line))
 		{
-			const float X = Line * Step - Half.width;
+			const float X{ Line * Step - Half.width };
 			InOutPart.Drawing->drawLine(cocos2d::Vec2(X, -Half.height), cocos2d::Vec2(X, Half.height), cocos2d::Color4F(ToCocos(*Color)));
 		}
 	}
@@ -1156,7 +1156,7 @@ void LayoutWidget::DrawRectGrid(Part& InOutPart)
 	{
 		if (const std::optional<model::Color> Color = ColorAt(Line))
 		{
-			const float Y = Line * Step - Half.height;
+			const float Y{ Line * Step - Half.height };
 			InOutPart.Drawing->drawLine(cocos2d::Vec2(-Half.width, Y), cocos2d::Vec2(Half.width, Y), cocos2d::Color4F(ToCocos(*Color)));
 		}
 	}
@@ -1165,45 +1165,45 @@ void LayoutWidget::DrawRectGrid(Part& InOutPart)
 void LayoutWidget::DrawRing(Part& InOutPart)
 {
 	InOutPart.Drawing->clear();
-	const std::optional<model::Color> Fill = Resolve(FillOf(InOutPart));
-	const float Radius = std::min(InOutPart.Size.width, InOutPart.Size.height) / 2;
+	const std::optional<model::Color> Fill{ Resolve(FillOf(InOutPart)) };
+	const float Radius{ std::min(InOutPart.Size.width, InOutPart.Size.height) / 2 };
 	if (!Fill || Radius <= 0.0f)
 	{
 		return;
 	}
 	const cocos2d::Color4F Color(ToCocos(*Fill));
-	const float Thickness = InOutPart.Def.BorderWidth;
-	constexpr int Segments = 24;
-	constexpr float StartAngle = 0.5f;
-	constexpr float EndAngle = 5.5f;
+	const float Thickness{ InOutPart.Def.BorderWidth };
+	constexpr int Segments{ 24 };
+	constexpr float StartAngle{ 0.5f };
+	constexpr float EndAngle{ 5.5f };
 	const auto Point = [](const float InAngle, const float InRadius)
 	{
 		return cocos2d::Vec2(std::cos(InAngle), std::sin(InAngle)) * InRadius;
 	};
 	for (int Step = 0; Step < Segments; ++Step)
 	{
-		const float From = StartAngle + (EndAngle - StartAngle) * Step / Segments;
-		const float To = StartAngle + (EndAngle - StartAngle) * (Step + 1) / Segments;
-		const std::array<cocos2d::Vec2, 4> Quad = { Point(From, Radius + Thickness / 2), Point(To, Radius + Thickness / 2), Point(To, Radius - Thickness / 2), Point(From, Radius - Thickness / 2) };
+		const float From{ StartAngle + (EndAngle - StartAngle) * Step / Segments };
+		const float To{ StartAngle + (EndAngle - StartAngle) * (Step + 1) / Segments };
+		const std::array<cocos2d::Vec2, 4> Quad{ Point(From, Radius + Thickness / 2), Point(To, Radius + Thickness / 2), Point(To, Radius - Thickness / 2), Point(From, Radius - Thickness / 2) };
 		InOutPart.Drawing->drawSolidPoly(Quad.data(), static_cast<unsigned int>(Quad.size()), Color);
 	}
 	const cocos2d::Vec2 Forward(-std::sin(EndAngle), std::cos(EndAngle));
-	const float Head = Thickness * 2.2f;
-	const std::array<cocos2d::Vec2, 3> Arrow = { Point(EndAngle, Radius) + Forward * Head, Point(EndAngle, Radius + Head * 0.8f), Point(EndAngle, Radius - Head * 0.8f) };
+	const float Head{ Thickness * 2.2f };
+	const std::array<cocos2d::Vec2, 3> Arrow{ Point(EndAngle, Radius) + Forward * Head, Point(EndAngle, Radius + Head * 0.8f), Point(EndAngle, Radius - Head * 0.8f) };
 	InOutPart.Drawing->drawSolidPoly(Arrow.data(), static_cast<unsigned int>(Arrow.size()), Color);
 }
 
 void LayoutWidget::DrawGlyph(Part& InOutPart)
 {
 	InOutPart.Drawing->clear();
-	const std::optional<model::Color> Ink = Resolve(FillOf(InOutPart));
-	const float Half = std::min(InOutPart.Size.width, InOutPart.Size.height) * GlyphHalfShare;
+	const std::optional<model::Color> Ink{ Resolve(FillOf(InOutPart)) };
+	const float Half{ std::min(InOutPart.Size.width, InOutPart.Size.height) * GlyphHalfShare };
 	if (!Ink || Half <= 0.0f)
 	{
 		return;
 	}
 	const cocos2d::Color4F Color(ToCocos(*Ink));
-	const float Thickness = std::max(1.0f, InOutPart.Def.BorderWidth);
+	const float Thickness{ std::max(1.0f, InOutPart.Def.BorderWidth) };
 	const auto Line = [&](const cocos2d::Vec2& InFrom, const cocos2d::Vec2& InTo)
 	{
 		InOutPart.Drawing->drawSegment(InFrom, InTo, Thickness, Color);
@@ -1213,7 +1213,7 @@ void LayoutWidget::DrawGlyph(Part& InOutPart)
 	case viewmodel::WidgetGlyph::ChevronLeft:
 	case viewmodel::WidgetGlyph::ChevronRight:
 	{
-		const float Side = InOutPart.Def.Glyph == viewmodel::WidgetGlyph::ChevronLeft ? -1.0f : 1.0f;
+		const float Side{ InOutPart.Def.Glyph == viewmodel::WidgetGlyph::ChevronLeft ? -1.0f : 1.0f };
 		Line(cocos2d::Vec2(-Side * Half, Half * ChevronHeightRatio), cocos2d::Vec2(Side * Half, 0.0f));
 		Line(cocos2d::Vec2(Side * Half, 0.0f), cocos2d::Vec2(-Side * Half, -Half * ChevronHeightRatio));
 		break;
@@ -1231,21 +1231,21 @@ void LayoutWidget::DrawGlyph(Part& InOutPart)
 void LayoutWidget::DrawTiles(Part& InOutPart)
 {
 	InOutPart.Node->removeAllChildren();
-	const cocos2d::Rect Source = InOutPart.TileFrame->getRect();
+	const cocos2d::Rect Source{ InOutPart.TileFrame->getRect() };
 	if (Source.size.width <= 0.0f || Source.size.height <= 0.0f || InOutPart.Size.width <= 0.0f || InOutPart.Size.height <= 0.0f)
 	{
 		return;
 	}
-	const std::size_t Columns = std::min(MaxTilesPerAxis, static_cast<std::size_t>(std::ceil(InOutPart.Size.width / Source.size.width)));
-	const std::size_t Rows = std::min(MaxTilesPerAxis, static_cast<std::size_t>(std::ceil(InOutPart.Size.height / Source.size.height)));
+	const std::size_t Columns{ std::min(MaxTilesPerAxis, static_cast<std::size_t>(std::ceil(InOutPart.Size.width / Source.size.width))) };
+	const std::size_t Rows{ std::min(MaxTilesPerAxis, static_cast<std::size_t>(std::ceil(InOutPart.Size.height / Source.size.height))) };
 	for (std::size_t Row = 0; Row < Rows; ++Row)
 	{
 		for (std::size_t Column = 0; Column < Columns; ++Column)
 		{
-			const float Left = static_cast<float>(Column) * Source.size.width;
-			const float Bottom = static_cast<float>(Row) * Source.size.height;
-			const float Width = std::min(Source.size.width, InOutPart.Size.width - Left);
-			const float Height = std::min(Source.size.height, InOutPart.Size.height - Bottom);
+			const float Left{ static_cast<float>(Column) * Source.size.width };
+			const float Bottom{ static_cast<float>(Row) * Source.size.height };
+			const float Width{ std::min(Source.size.width, InOutPart.Size.width - Left) };
+			const float Height{ std::min(Source.size.height, InOutPart.Size.height - Bottom) };
 			auto* const Tile = cocos2d::Sprite::createWithSpriteFrame(InOutPart.TileFrame);
 			Tile->setTextureRect(cocos2d::Rect(Source.origin.x, Source.origin.y + Source.size.height - Height, Width, Height));
 			Tile->setAnchorPoint(cocos2d::Vec2::ZERO);
@@ -1267,7 +1267,7 @@ void LayoutWidget::ApplySlider()
 	{
 		return;
 	}
-	const float Track = std::max(0.0f, getContentSize().width - Knob->Size.width);
+	const float Track{ std::max(0.0f, getContentSize().width - Knob->Size.width) };
 	Knob->Node->setPositionX(-Track / 2 + SliderValue * Track);
 }
 
@@ -1280,7 +1280,7 @@ void LayoutWidget::SetSliderValue(const float InValue)
 void LayoutWidget::DragSlider(const cocos2d::Touch* const InTouch)
 {
 	const Part* const Knob = FindEntry("knob");
-	const float Track = std::max(1.0f, getContentSize().width - (Knob ? Knob->Size.width : 0.0f));
+	const float Track{ std::max(1.0f, getContentSize().width - (Knob ? Knob->Size.width : 0.0f)) };
 	SetSliderValue((convertToNodeSpace(InTouch->getLocation()).x + Track / 2) / Track);
 	if (OnSliderChanged)
 	{
@@ -1290,13 +1290,13 @@ void LayoutWidget::DragSlider(const cocos2d::Touch* const InTouch)
 
 void LayoutWidget::SetSliderHandler(const ValueAction& InAction)
 {
-	const bool bFirst = !OnSliderChanged;
+	const bool bFirst{ !OnSliderChanged };
 	OnSliderChanged = InAction;
 	if (!bFirst)
 	{
 		return;
 	}
-	auto Listener = cocos2d::EventListenerTouchOneByOne::create();
+	auto Listener{ cocos2d::EventListenerTouchOneByOne::create() };
 	Listener->setSwallowTouches(true);
 	Listener->onTouchBegan = [this](cocos2d::Touch* const InTouch, cocos2d::Event*)
 	{
@@ -1324,9 +1324,9 @@ void LayoutWidget::visit(cocos2d::Renderer* const InRenderer, const cocos2d::Mat
 		Node::visit(InRenderer, InParentTransform, InParentFlags);
 		return;
 	}
-	const cocos2d::Size Box = getContentSize();
-	const cocos2d::Vec2 Low = convertToWorldSpace(cocos2d::Vec2(-Box.width / 2, -Box.height / 2));
-	const cocos2d::Vec2 High = convertToWorldSpace(cocos2d::Vec2(Box.width / 2, Box.height / 2));
+	const cocos2d::Size Box{ getContentSize() };
+	const cocos2d::Vec2 Low{ convertToWorldSpace(cocos2d::Vec2(-Box.width / 2, -Box.height / 2)) };
+	const cocos2d::Vec2 High{ convertToWorldSpace(cocos2d::Vec2(Box.width / 2, Box.height / 2)) };
 	ClipBox = model::RectF(std::min(Low.x, High.x), std::min(Low.y, High.y), std::abs(High.x - Low.x), std::abs(High.y - Low.y));
 	ClipBegin.init(_globalZOrder);
 	ClipBegin.func = [this]()
@@ -1344,7 +1344,7 @@ void LayoutWidget::visit(cocos2d::Renderer* const InRenderer, const cocos2d::Mat
 
 void LayoutWidget::DrawBar(Part& InOutPart)
 {
-	const cocos2d::Size Half = InOutPart.Size / 2;
+	const cocos2d::Size Half{ InOutPart.Size / 2 };
 	InOutPart.Drawing->clear();
 	if (InOutPart.Size.width <= 0.0f || InOutPart.Size.height <= 0.0f)
 	{
@@ -1374,13 +1374,13 @@ void LayoutWidget::FitImage(Part& InOutPart, const cocos2d::Size& InSize)
 	{
 		return;
 	}
-	const cocos2d::Size Natural = InOutPart.Picture->getContentSize();
+	const cocos2d::Size Natural{ InOutPart.Picture->getContentSize() };
 	if (Natural.width <= 0.0f || Natural.height <= 0.0f || InSize.width <= 0.0f || InSize.height <= 0.0f)
 	{
 		return;
 	}
-	const float ScaleX = InSize.width / Natural.width;
-	const float ScaleY = InSize.height / Natural.height;
+	const float ScaleX{ InSize.width / Natural.width };
+	const float ScaleY{ InSize.height / Natural.height };
 	if (InOutPart.Def.Fit == "stretch")
 	{
 		InOutPart.Picture->setScale(ScaleX, ScaleY);
@@ -1427,20 +1427,20 @@ void LayoutWidget::Resize(Part& InOutPart, const cocos2d::Size& InSize)
 
 cocos2d::Size LayoutWidget::Arrange()
 {
-	const float Scale = GetScale();
-	model::LayoutRules Rules = Def.Rules;
+	const float Scale{ GetScale() };
+	model::LayoutRules Rules{ Def.Rules };
 	Rules.Gap = (GapOverride >= 0.0f ? GapOverride : Rules.Gap) * Scale;
 	Rules.Padding = Rules.Padding * Scale;
 	Rules.FixedSize = FixedOverride.width > 0.0f || FixedOverride.height > 0.0f ? ToModel(FixedOverride) : Rules.FixedSize * Scale;
 	Rules.MinSize = Rules.MinSize * Scale;
 
-	const bool bRow = Rules.Kind == model::LayoutKind::Row;
-	const float InnerWidth = Rules.FixedSize.X > 0.0f ? Rules.FixedSize.X - Rules.Padding.X * 2.0f : 0.0f;
+	const bool bRow{ Rules.Kind == model::LayoutKind::Row };
+	const float InnerWidth{ Rules.FixedSize.X > 0.0f ? Rules.FixedSize.X - Rules.Padding.X * 2.0f : 0.0f };
 	TArray<model::LayoutChild> Items(Parts.Size());
 	for (size_t Index = 0; Index < Parts.Size(); ++Index)
 	{
-		Part& Current = Parts[Index];
-		model::LayoutChild& Item = Items[Index];
+		Part& Current{ Parts[Index] };
+		model::LayoutChild& Item{ Items[Index] };
 		Item.Anchor = Current.Def.Anchor;
 		Item.Offset = Current.Def.Offset * Scale;
 		Item.Pivot = Current.Def.Pivot;
@@ -1461,10 +1461,10 @@ cocos2d::Size LayoutWidget::Arrange()
 	if (bRow && InnerWidth > 0.0f)
 	{
 		// A text that shrinks takes what its siblings in the row leave.
-		float Others = Rules.Gap * static_cast<float>(Parts.Size() > 1 ? Parts.Size() - 1 : 0);
+		float Others{ Rules.Gap * static_cast<float>(Parts.Size() > 1 ? Parts.Size() - 1 : 0) };
 		for (size_t Index = 0; Index < Parts.Size(); ++Index)
 		{
-			const bool bShrinks = ShrinksText(Parts[Index]);
+			const bool bShrinks{ ShrinksText(Parts[Index]) };
 			Others += bShrinks || Parts[Index].Def.bFill ? 0.0f : Items[Index].Size.X;
 		}
 		for (size_t Index = 0; Index < Parts.Size(); ++Index)
@@ -1476,10 +1476,10 @@ cocos2d::Size LayoutWidget::Arrange()
 		}
 	}
 
-	const model::Vec2f Size = model::widget_layout::Arrange(Rules, Items);
+	const model::Vec2f Size{ model::widget_layout::Arrange(Rules, Items) };
 	for (size_t Index = 0; Index < Parts.Size(); ++Index)
 	{
-		Part& Current = Parts[Index];
+		Part& Current{ Parts[Index] };
 		Current.LayoutPosition = cocos2d::Vec2(Items[Index].Position.X, Items[Index].Position.Y);
 		Current.Node->setPosition(Current.LayoutPosition);
 		Resize(Current, ToSize(Items[Index].Size));
@@ -1494,7 +1494,7 @@ cocos2d::Size LayoutWidget::Arrange()
 			ApplyAnimation(Current);
 		}
 	}
-	const cocos2d::Size Result = ToSize(Size);
+	const cocos2d::Size Result{ ToSize(Size) };
 	setContentSize(Result);
 	ApplySlider();
 	return Result;

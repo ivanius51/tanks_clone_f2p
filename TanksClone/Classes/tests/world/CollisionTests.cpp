@@ -19,12 +19,12 @@ namespace tests
 	{
 		InSuite.Add("Collision: a vehicle box is squared to its short side and a quarter turn swaps the sides", [](TestContext& InContext)
 			{
-		const model::RectF Plain = model::collision::MakeBodyRect({ 10.0f, 10.0f }, { 20.0f, 40.0f }, { 1.0f, 1.0f }, 0.0f, false);
+		const model::RectF Plain{ model::collision::MakeBodyRect({ 10.0f, 10.0f }, { 20.0f, 40.0f }, { 1.0f, 1.0f }, 0.0f, false) };
 		InContext.ExpectNear(Plain.Size.X, 20.0f, 0.001f, "plain width");
 		InContext.ExpectNear(Plain.Size.Y, 40.0f, 0.001f, "plain height");
-		const model::RectF Turned = model::collision::MakeBodyRect({ 10.0f, 10.0f }, { 20.0f, 40.0f }, { 1.0f, 1.0f }, 90.0f, false);
+		const model::RectF Turned{ model::collision::MakeBodyRect({ 10.0f, 10.0f }, { 20.0f, 40.0f }, { 1.0f, 1.0f }, 90.0f, false) };
 		InContext.ExpectNear(Turned.Size.X, 40.0f, 0.001f, "turned width");
-		const model::RectF Vehicle = model::collision::MakeBodyRect({ 10.0f, 10.0f }, { 20.0f, 40.0f }, { 1.0f, 1.0f }, 0.0f, true);
+		const model::RectF Vehicle{ model::collision::MakeBodyRect({ 10.0f, 10.0f }, { 20.0f, 40.0f }, { 1.0f, 1.0f }, 0.0f, true) };
 		InContext.ExpectNear(Vehicle.Size.X, 20.0f, 0.001f, "vehicle width is the hull width, the shorter side");
 		InContext.ExpectNear(Vehicle.GetCenter().X, 10.0f, 0.001f, "the center stays put"); });
 
@@ -71,7 +71,7 @@ namespace tests
 		InSuite.Add("Collision: a sweep stops at the box", [](TestContext& InContext)
 			{
 		const model::RectF Box(10.0f, 0.0f, 10.0f, 10.0f);
-		float Fraction = 0.0f;
+		float Fraction{ 0.0f };
 		InContext.Expect(model::collision::SweepBox(Box, { 0.0f, 5.0f }, { 20.0f, 5.0f }, { 1.0f, 1.0f }, Fraction), "the sweep hits");
 		InContext.ExpectNear(Fraction, 0.45f, 0.001f, "it enters at x = 9");
 		InContext.Expect(!model::collision::SweepBox(Box, { 0.0f, 50.0f }, { 20.0f, 50.0f }, { 1.0f, 1.0f }, Fraction), "a parallel sweep apart misses"); });
@@ -83,7 +83,7 @@ namespace tests
 		{
 			InContext.Expect(Layers.GetOrder(static_cast<model::RenderLayer>(Index)) > Layers.GetOrder(static_cast<model::RenderLayer>(Index - 1)), "each layer is in front of the one before");
 		}
-		model::RenderLayer Found = model::RenderLayer::Floor;
+		model::RenderLayer Found{ model::RenderLayer::Floor };
 		InContext.Expect(model::FindRenderLayer("tanks", Found) && Found == model::RenderLayer::Tanks, "the tanks key");
 		InContext.Expect(!model::FindRenderLayer("nonsense", Found), "an unknown key is refused");
 			InContext.Expect(model::FindRenderLayer("canopy", Found) && Found == model::RenderLayer::Canopy, "the canopy key");
@@ -99,9 +99,9 @@ namespace tests
 		Definition.BodyShape.Size = model::Vec2f(10.0f, 10.0f);
 		Definition.BodyShape.Anchor = model::Vec2f(0.0f, 0.0f);
 		Definition.Position = model::Vec2f(100.0f, 0.0f);
-		const model::BodyId Near = World.CreateBody(Definition);
+		const model::BodyId Near{ World.CreateBody(Definition) };
 		Definition.Position = model::Vec2f(200.0f, 0.0f);
-		const model::BodyId Far = World.CreateBody(Definition);
+		const model::BodyId Far{ World.CreateBody(Definition) };
 		model::HitResult Hit;
 		const bool bAll = World.SweepFiltered(model::Vec2f(0.0f, 5.0f), model::Vec2f(300.0f, 5.0f), model::Vec2f(1.0f, 1.0f), [](model::BodyId) { return true; }, Hit);
 		InContext.Expect(bAll && Hit.Item == Near, "the nearest body is hit first");
@@ -110,7 +110,7 @@ namespace tests
 
 		struct Counter final : model::IPhysicsEventSink
 		{
-			int Contacts = 0;
+			int Contacts{ 0 };
 			void OnCarved(const model::CarveEvent&) override {}
 			void OnContact(const model::ContactEvent&) override { ++Contacts; }
 		};
@@ -148,7 +148,7 @@ namespace tests
 		Wall.BodyShape.Anchor = model::Vec2f(0.0f, 0.0f);
 		Wall.Position = model::Vec2f(100.0f, 0.0f);
 		Wall.Group = 1;
-		const model::BodyId Target = World.CreateBody(Wall);
+		const model::BodyId Target{ World.CreateBody(Wall) };
 
 		model::BodyDef Shell;
 		Shell.Type = model::BodyType::Dynamic;
@@ -158,7 +158,7 @@ namespace tests
 		Shell.Profile.ObjectType = model::CollisionChannel::Projectile;
 		Shell.Position = model::Vec2f(50.0f, 5.0f);
 		Shell.Group = 2;
-		const model::BodyId Flying = World.CreateBody(Shell);
+		const model::BodyId Flying{ World.CreateBody(Shell) };
 		World.SetVelocity(Flying, model::Vec2f(100.0f, 0.0f));
 		World.StepBody(Flying, 1.0f);
 		InContext.ExpectNear(World.GetPosition(Flying).X, 98.0f, 0.1f, "a shell of another group stops at the target");
@@ -177,7 +177,7 @@ namespace tests
 		InContext.ExpectNear(World.GetPosition(Flying).X, 150.0f, 0.1f, "the same group is passed through");
 
 		World.DestroyBody(Target);
-		const model::BodyId Reused = World.CreateBody(Wall);
+		const model::BodyId Reused{ World.CreateBody(Wall) };
 		InContext.Expect(Reused == Target, "a destroyed slot is reused"); });
 
 		InSuite.Add("Physics world: a sliding body keeps moving along a wall and a plain one stops", [](TestContext& InContext)
@@ -196,9 +196,9 @@ namespace tests
 		Mover.Profile.ObjectType = model::CollisionChannel::Pawn;
 		Mover.Group = 1;
 		Mover.Position = model::Vec2f(80.0f, 0.0f);
-		const model::BodyId Plain = World.CreateBody(Mover);
+		const model::BodyId Plain{ World.CreateBody(Mover) };
 		Mover.bSlides = true;
-		const model::BodyId Slider = World.CreateBody(Mover);
+		const model::BodyId Slider{ World.CreateBody(Mover) };
 		for (const model::BodyId Id : { Plain, Slider })
 		{
 			World.SetVelocity(Id, model::Vec2f(100.0f, 100.0f));
@@ -213,8 +213,8 @@ namespace tests
 			{
 		struct Sink final : model::IPhysicsEventSink
 		{
-			int Begins = 0;
-			int Ends = 0;
+			int Begins{ 0 };
+			int Ends{ 0 };
 			void OnContact(const model::ContactEvent& InEvent) override
 			{
 				Begins += InEvent.Kind == model::ContactKind::OverlapBegin ? 1 : 0;
@@ -240,7 +240,7 @@ namespace tests
 		Walker.Profile.SetResponseTo(model::CollisionChannel::WorldDynamic, model::CollisionResponse::Overlap);
 		Walker.bGeneratesOverlapEvents = true;
 		Walker.Position = model::Vec2f(0.0f, 0.0f);
-		const model::BodyId Id = World.CreateBody(Walker);
+		const model::BodyId Id{ World.CreateBody(Walker) };
 
 		Sink Events;
 		World.Step(0.1f);
@@ -265,9 +265,9 @@ namespace tests
 		Definition.BodyShape.Size = model::Vec2f(10.0f, 10.0f);
 		Definition.BodyShape.Anchor = model::Vec2f(0.0f, 0.0f);
 		Definition.Position = model::Vec2f(100.0f, 0.0f);
-		const model::BodyId A = World.CreateBody(Definition);
+		const model::BodyId A{ World.CreateBody(Definition) };
 		Definition.Position = model::Vec2f(200.0f, 0.0f);
-		const model::BodyId B = World.CreateBody(Definition);
+		const model::BodyId B{ World.CreateBody(Definition) };
 		TArray<model::BodyId> Found;
 		World.SweepAll(model::Vec2f(0.0f, 5.0f), model::Vec2f(300.0f, 5.0f), model::Vec2f(1.0f, 1.0f), [](model::BodyId) { return true; }, Found);
 		InContext.ExpectEqual(static_cast<int>(Found.Size()), 2, "both bodies on the path are listed");
@@ -290,9 +290,9 @@ namespace tests
 
 		struct Recorder final : model::IPhysicsEventSink
 		{
-			int Order = 0;
-			int CarveAt = -1;
-			int ContactAt = -1;
+			int Order{ 0 };
+			int CarveAt{ -1 };
+			int ContactAt{ -1 };
 			void OnCarved(const model::CarveEvent&) override { CarveAt = Order++; }
 			void OnContact(const model::ContactEvent&) override { ContactAt = Order++; }
 		};
@@ -322,14 +322,14 @@ namespace tests
 		Shell.Profile.ObjectType = model::CollisionChannel::Projectile;
 		Shell.Position = { 0.0f, 30.0f };
 		Shell.UserTag = 3;
-		const model::BodyId ShellId = World.CreateBody(Shell);
+		const model::BodyId ShellId{ World.CreateBody(Shell) };
 		World.SetVelocity(ShellId, { 200.0f, 0.0f });
 		World.Step(1.0f);
 
 		InContext.ExpectNear(World.GetPosition(ShellId).X, 96.0f, 0.01f, "it stops with its edge on the wall");
 		struct Recorder final : model::IPhysicsEventSink
 		{
-			int Hits = 0;
+			int Hits{ 0 };
 			model::ContactEvent Last;
 			void OnContact(const model::ContactEvent& InEvent) override { ++Hits; Last = InEvent; }
 			void OnCarved(const model::CarveEvent&) override {}
@@ -350,7 +350,7 @@ namespace tests
 		Wall.BodyShape.Size = { 64.0f, 64.0f };
 		Wall.BodyShape.Anchor = { 0.0f, 0.0f };
 		Wall.Position = { 100.0f, 0.0f };
-		const model::BodyId WallId = World.CreateBody(Wall);
+		const model::BodyId WallId{ World.CreateBody(Wall) };
 
 		model::CollisionProfile Ghost;
 		Ghost.ObjectType = model::CollisionChannel::Projectile;
@@ -363,7 +363,7 @@ namespace tests
 		Solid.ObjectType = model::CollisionChannel::Projectile;
 		InContext.Expect(World.SweepSingle({ 0.0f, 30.0f }, { 200.0f, 30.0f }, Dot, Solid, Hit), "a blocking one is stopped");
 
-		const model::GridCarveResult Carved = World.Carve(WallId, model::RectF(100.0f, 0.0f, 16.0f, 64.0f), model::HitSide::Left, 16, 1);
+		const model::GridCarveResult Carved{ World.Carve(WallId, model::RectF(100.0f, 0.0f, 16.0f, 64.0f), model::HitSide::Left, 16, 1) };
 		InContext.Expect(Carved.Removed > 0, "the carve removed cells");
 		InContext.Expect(!World.SweepSingle({ 0.0f, 30.0f }, { 200.0f, 30.0f }, Dot, Solid, Hit), "a fully carved wall no longer blocks"); });
 
@@ -372,7 +372,7 @@ namespace tests
 		model::GridBody Body(4, 1);
 		const model::RectF Box(0.0f, 0.0f, 64.0f, 64.0f);
 		InContext.Expect(Body.Blocks(Box, model::RectF(60.0f, 30.0f, 8.0f, 8.0f)), "a full wall blocks at its edge");
-		const int Removed = Body.Chip(Box, model::RectF(48.0f, 0.0f, 16.0f, 64.0f), model::HitSide::Right, 1, 1);
+		const int Removed{ Body.Chip(Box, model::RectF(48.0f, 0.0f, 16.0f, 64.0f), model::HitSide::Right, 1, 1) };
 		InContext.Expect(Removed > 0, "a hit from the right chips cells");
 		InContext.Expect(!Body.Blocks(Box, model::RectF(60.0f, 30.0f, 8.0f, 8.0f)), "the chipped edge no longer blocks");
 		InContext.Expect(Body.Blocks(Box, model::RectF(2.0f, 30.0f, 8.0f, 8.0f)), "the far side still blocks");

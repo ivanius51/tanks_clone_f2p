@@ -27,7 +27,7 @@ void WidgetFactory::SetKeycap(LayoutWidget* const InKeycap, const std::string& I
 	{
 		return;
 	}
-	const bool bPicture = !InFrame.empty() && cocos2d::SpriteFrameCache::getInstance()->getSpriteFrameByName(InFrame) != nullptr; // probe quietly: a missing prompt is a normal text fallback, not a missing resource;
+	const bool bPicture{ !InFrame.empty() && cocos2d::SpriteFrameCache::getInstance()->getSpriteFrameByName(InFrame) != nullptr }; // probe quietly: a missing prompt is a normal text fallback, not a missing resource;
 	if (bPicture)
 	{
 		InKeycap->SetIconFrame("image", InFrame);
@@ -42,7 +42,7 @@ void WidgetFactory::SetKeycap(LayoutWidget* const InKeycap, const std::string& I
 
 void WidgetFactory::SetKeycap(LayoutWidget* const InKeycap, const model::InputContext InContext, const model::InputAction InAction)
 {
-	const InputManager& Input = GameContext::Get<InputManager>();
+	const InputManager& Input{ GameContext::Get<InputManager>() };
 	SetKeycap(InKeycap, Input.GetButtonLabel(InContext, InAction), Input.GetButtonIcon(InContext, InAction));
 }
 

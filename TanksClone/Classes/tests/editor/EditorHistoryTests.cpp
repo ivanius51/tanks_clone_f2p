@@ -33,7 +33,7 @@ namespace tests
 	{
 		InSuite.Add("EditorHistory: add, remove, undo and redo restore the map", [](TestContext& InContext)
 			{
-		model::EditorDocument Document = MakeDocument();
+		model::EditorDocument Document{ MakeDocument() };
 		model::EditorHistory History;
 		History.Execute(Document, MakeUnique<model::AddTileCommand>(model::EditorCell{ 0, 1 }, '#'));
 		History.Execute(Document, MakeUnique<model::AddTileCommand>(model::EditorCell{ 0, 1 }, 'B'));
@@ -50,7 +50,7 @@ namespace tests
 
 		InSuite.Add("EditorHistory: a new command clears redo, jump goes to any step", [](TestContext& InContext)
 			{
-		model::EditorDocument Document = MakeDocument();
+		model::EditorDocument Document{ MakeDocument() };
 		model::EditorHistory History;
 		for (int Column = 0; Column < 4; ++Column)
 		{
@@ -68,7 +68,7 @@ namespace tests
 
 		InSuite.Add("EditorHistory: move is one undo step and keeps what it covered", [](TestContext& InContext)
 			{
-		model::EditorDocument Document = MakeDocument();
+		model::EditorDocument Document{ MakeDocument() };
 		model::EditorHistory History;
 		History.Execute(Document, MakeUnique<model::AddTileCommand>(model::EditorCell{ 0, 0 }, 'E'));
 		History.Execute(Document, MakeUnique<model::AddTileCommand>(model::EditorCell{ 2, 3 }, '#'));
@@ -85,7 +85,7 @@ namespace tests
 
 		InSuite.Add("EditorHistory: a unique tile leaves its old cell and comes back on undo", [](TestContext& InContext)
 			{
-		model::EditorDocument Document = MakeDocument();
+		model::EditorDocument Document{ MakeDocument() };
 		model::EditorHistory History;
 		History.Execute(Document, MakeUnique<model::AddTileCommand>(model::EditorCell{ 2, 0 }, 'P'));
 		History.Execute(Document, MakeUnique<model::AddTileCommand>(model::EditorCell{ 0, 3 }, 'P'));
@@ -117,7 +117,7 @@ namespace tests
 
 		InSuite.Add("EditorHistory: floor paint undoes and redoes, and an empty floor is dropped", [](TestContext& InContext)
 			{
-		model::EditorDocument Document = MakeDocument();
+		model::EditorDocument Document{ MakeDocument() };
 		model::EditorHistory History;
 		History.Execute(Document, MakeUnique<model::SetFloorCommand>(model::EditorCell{ 1, 2 }, 'w'));
 		InContext.Expect(Document.GetFloorTile({ 1, 2 }) == 'w' && Document.GetFloorTile({ 0, 0 }) == '.', "the cell is painted");
@@ -133,7 +133,7 @@ namespace tests
 
 		InSuite.Add("EditorHistory: points place, move, remove and undo; a resize keeps floor and points", [](TestContext& InContext)
 			{
-		model::EditorDocument Document = MakeDocument();
+		model::EditorDocument Document{ MakeDocument() };
 		model::EditorHistory History;
 		History.Execute(Document, MakeUnique<model::SetPointCommand>(model::EditorCell{ 0, 1 }, "spawn_a"));
 		History.Execute(Document, MakeUnique<model::SetPointCommand>(model::EditorCell{ 2, 3 }, "spawn_a"));
@@ -152,7 +152,7 @@ namespace tests
 
 		InSuite.Add("EditorHistory: properties and script snapshots undo as one entry each", [](TestContext& InContext)
 			{
-		model::EditorDocument Document = MakeDocument();
+		model::EditorDocument Document{ MakeDocument() };
 		model::EditorHistory History;
 		History.Execute(Document, MakeUnique<model::SetPropertyCommand>("name", "Dunes"));
 		History.Execute(Document, MakeUnique<model::SetPropertyCommand>("name", "Dunes 2"));

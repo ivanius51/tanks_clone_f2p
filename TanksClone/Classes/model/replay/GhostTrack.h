@@ -9,7 +9,7 @@ namespace game::model
 {
 struct GhostSample
 {
-	float Time = 0.0f;
+	float Time{ 0.0f };
 	Vec2f Position{ 0.0f, 0.0f };
 };
 
@@ -34,11 +34,11 @@ public:
 		{
 			return nullptr;
 		}
-		std::size_t Low = 0;
-		std::size_t High = Samples.Size() - 1;
+		std::size_t Low{ 0 };
+		std::size_t High{ Samples.Size() - 1 };
 		while (Low < High)
 		{
-			const std::size_t Middle = (Low + High + 1) / 2;
+			const std::size_t Middle{ (Low + High + 1) / 2 };
 			if (Samples[Middle].Time <= InTime)
 			{
 				Low = Middle;

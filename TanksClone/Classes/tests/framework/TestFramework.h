@@ -84,7 +84,7 @@ namespace tests
 	struct TestResult
 	{
 		std::string Name;
-		bool bPassed = true;
+		bool bPassed{ true };
 		TArray<std::string> Failures;
 		TArray<std::string> Notes;
 	};

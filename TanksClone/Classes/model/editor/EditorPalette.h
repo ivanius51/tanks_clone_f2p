@@ -26,7 +26,7 @@ struct EditorTab
 {
 	std::string Id;
 	std::string NameKey;
-	PaletteLayer Layer = PaletteLayer::Ground;
+	PaletteLayer Layer{ PaletteLayer::Ground };
 };
 
 enum class PaletteIcon
@@ -41,12 +41,12 @@ enum class PaletteIcon
 /** One tool of the editor palette: the map character it paints and how it looks. */
 struct EditorPaletteEntry
 {
-	std::size_t Tab = 0;
-	char Tile = '.';
+	std::size_t Tab{ 0 };
+	char Tile{ '.' };
 	std::string NameKey;
 	std::string Frame;
-	PaletteIcon Icon = PaletteIcon::Frame;
-	float MapScale = 1.0f;
+	PaletteIcon Icon{ PaletteIcon::Frame };
+	float MapScale{ 1.0f };
 	Color Tint{ 255, 255, 255 };
 };
 

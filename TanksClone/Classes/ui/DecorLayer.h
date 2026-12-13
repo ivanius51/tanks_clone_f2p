@@ -36,14 +36,14 @@ private:
 	/** A big object whose shadow is projected live from its own silhouette (see model::DecorShadowShape). */
 	struct LiveShadow
 	{
-		cocos2d::Node* Holder = nullptr; // the shadow nodes of this object, rebuilt when the sun moves
+		cocos2d::Node* Holder{ nullptr }; // the shadow nodes of this object, rebuilt when the sun moves
 		model::DecorShadowShape Shape;
 		std::string SoftFrame;	   // the soft silhouette (_ss), SoftPad larger on every side
 		cocos2d::Size PictureSize; // the sprite picture, in points
-		float Scale = 1.0f;
-		float Squash = 1.0f; // the sprite's own vertical squash
+		float Scale{ 1.0f };
+		float Squash{ 1.0f }; // the sprite's own vertical squash
 		cocos2d::Color3B Color;
-		float Strength = 1.0f;
+		float Strength{ 1.0f };
 	};
 
 	void BuildLive(const LiveShadow& InShadow) const;

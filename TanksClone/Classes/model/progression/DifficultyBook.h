@@ -13,22 +13,22 @@ struct DifficultyDef
 {
 	std::string Id;
 	std::string NameKey;
-	float EnemyHealth = 1.0f;
-	float EnemyDamage = 1.0f;
-	float SpawnInterval = 1.0f;
-	float Coins = 1.0f;
-	float Drops = 1.0f;
-	bool bDeathPenalty = true;
-	float BulletSpeed = 1.0f;
-	float ReloadTime = 1.0f;
-	float SpawnCount = 1.0f;
-	float AbilityCooldown = 1.0f;
-	float AiThinkTime = 1.0f;
-	float AiFireRate = 1.0f;
-	float AiAimTolerance = 1.0f;
-	bool bFriendlyFire = false;
-	float FriendlyFireShare = 1.0f;
-	bool bBulletClash = false;
+	float EnemyHealth{ 1.0f };
+	float EnemyDamage{ 1.0f };
+	float SpawnInterval{ 1.0f };
+	float Coins{ 1.0f };
+	float Drops{ 1.0f };
+	bool bDeathPenalty{ true };
+	float BulletSpeed{ 1.0f };
+	float ReloadTime{ 1.0f };
+	float SpawnCount{ 1.0f };
+	float AbilityCooldown{ 1.0f };
+	float AiThinkTime{ 1.0f };
+	float AiFireRate{ 1.0f };
+	float AiAimTolerance{ 1.0f };
+	bool bFriendlyFire{ false };
+	float FriendlyFireShare{ 1.0f };
+	bool bBulletClash{ false };
 	AiSwitches AiFeatures;
 };
 

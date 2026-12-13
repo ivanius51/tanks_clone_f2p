@@ -22,7 +22,7 @@ FPickupHandle Pickup::Create()
 
 bool Pickup::Build()
 {
-	const bool bResult = PhysicsObject::Build();
+	const bool bResult{ PhysicsObject::Build() };
 	SetType(EObjectType::Pickup);
 	SetPassable(true);
 	StartUpdating();
@@ -92,7 +92,7 @@ void Pickup::Update(const float InDelta)
 			Destroy();
 			return;
 		}
-		const bool bBlinking = Lifetime - Age < BlinkTime;
+		const bool bBlinking{ Lifetime - Age < BlinkTime };
 		SetVisualVisible(!bBlinking || std::fmod(Age, BlinkPeriod * 2) < BlinkPeriod);
 	}
 

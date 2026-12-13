@@ -19,6 +19,6 @@ public:
 
 private:
 	model::GroundMap Map;
-	float TileSize = 1.0f;
+	float TileSize{ 1.0f };
 };
 } // namespace game

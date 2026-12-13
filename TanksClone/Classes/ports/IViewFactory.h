@@ -23,7 +23,7 @@ struct FViewLayer
 	{
 	}
 
-	void* Native = nullptr;
+	void* Native{ nullptr };
 };
 
 /** Gives game objects their views and takes them back. */

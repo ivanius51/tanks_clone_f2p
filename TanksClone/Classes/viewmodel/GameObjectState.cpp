@@ -32,7 +32,7 @@ void GameObjectState::Configure(const model::JsonValue::Object& InData)
 		const model::JsonValue* const Value = InData.Find(InKey);
 		return Value && Value->IsString() ? Value->AsString() : std::string();
 	};
-	const std::string Name = Text("name");
+	const std::string Name{ Text("name") };
 	LifeLabel = Text("object_type") + " " + (Name.empty() ? Text("texture_path") : Name);
 	LIFE_LOG("life + object %s %p", LifeLabel.c_str(), static_cast<const void*>(this));
 #endif
@@ -139,7 +139,7 @@ ports::IObjectVisual* GameObjectState::GetVisual() const
 
 void GameObjectState::ApplyDamage(const int InDamage, const DamageSource InSource)
 {
-	const model::GameObject::EDamageResult Result = Model.ApplyDamage(InDamage, InSource);
+	const model::GameObject::EDamageResult Result{ Model.ApplyDamage(InDamage, InSource) };
 	if (Result == model::GameObject::EDamageResult::Ignored)
 	{
 		return;
@@ -363,7 +363,7 @@ void GameObjectState::FitVisualToConfiguredSize(const float InTileSize)
 	{
 		return;
 	}
-	const model::Vec2f Fit = Model.ComputeFitScale(Visual->GetSize(), InTileSize);
+	const model::Vec2f Fit{ Model.ComputeFitScale(Visual->GetSize(), InTileSize) };
 	Visual->SetScaleXY(Fit);
 	Model.SetScale(Fit);
 }
@@ -547,7 +547,7 @@ void GameObjectState::OnDestroy()
 		Visual->UnscheduleUpdate();
 	}
 
-	auto CurrentCallback = std::move(OnDestroyCallback);
+	auto CurrentCallback{ std::move(OnDestroyCallback) };
 	OnDestroyCallback = nullptr;
 	if (CurrentCallback)
 	{

@@ -37,17 +37,17 @@ private:
 	void StartLevelLoad();
 	void DrawProgress(float InProgress);
 
-	int LevelIndex = -1;
-	float MinSeconds = 0.0f;
-	float ElapsedSeconds = 0.0f;
-	int LoggedStep = -1;
+	int LevelIndex{ -1 };
+	float MinSeconds{ 0.0f };
+	float ElapsedSeconds{ 0.0f };
+	int LoggedStep{ -1 };
 	TUniquePtr<ResourceLoadJob> Job;
 	/** The level, built once its resources are in; its map chunks bake here so the bar keeps moving. */
-	GameScene* Pending = nullptr;
-	int PendingBakeTotal = 0;
-	bool bBuildQueued = false;
-	bool bLevelReady = false;
+	GameScene* Pending{ nullptr };
+	int PendingBakeTotal{ 0 };
+	bool bBuildQueued{ false };
+	bool bLevelReady{ false };
 	model::FScheduleHandle LoadTask;
-	LayoutWidget* Screen = nullptr;
+	LayoutWidget* Screen{ nullptr };
 };
 } // namespace game::view::cocos

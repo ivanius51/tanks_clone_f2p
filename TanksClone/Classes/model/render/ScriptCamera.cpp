@@ -19,7 +19,7 @@ float ScriptCamera::Ease(const float InTime, const float InDuration)
 	{
 		return 1.0f;
 	}
-	const float Share = std::clamp(InTime / InDuration, 0.0f, 1.0f);
+	const float Share{ std::clamp(InTime / InDuration, 0.0f, 1.0f) };
 	return Share * Share * (3.0f - 2.0f * Share);
 }
 

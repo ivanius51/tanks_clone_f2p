@@ -6,7 +6,7 @@ namespace game
 {
 namespace
 {
-constexpr const char* QuietNull = "nul";
+	constexpr const char* QuietNull = "nul";
 }
 
 FfmpegFrameSink::~FfmpegFrameSink()
@@ -16,7 +16,7 @@ FfmpegFrameSink::~FfmpegFrameSink()
 
 bool FfmpegFrameSink::IsAvailable()
 {
-	const std::string Command = std::string("ffmpeg -version >") + QuietNull + " 2>&1";
+	const std::string Command{ std::string("ffmpeg -version >") + QuietNull + " 2>&1" };
 	return std::system(Command.c_str()) == 0;
 }
 
@@ -30,8 +30,8 @@ bool FfmpegFrameSink::Open(const std::string& InPath, const int InWidth, const i
 	Path = InPath;
 	FrameBytes = static_cast<size_t>(InWidth) * static_cast<size_t>(InHeight) * 4;
 	// The pad makes both sides even, which yuv420p needs.
-	const std::string Command = "ffmpeg -y -loglevel error -f rawvideo -pix_fmt rgba -s " + std::to_string(InWidth) + "x" + std::to_string(InHeight)
-		+ " -r " + std::to_string(InFramesPerSecond) + " -i - -vf \"pad=ceil(iw/2)*2:ceil(ih/2)*2\" -c:v libx264 -preset veryfast -pix_fmt yuv420p \"" + Path + "\"";
+	const std::string Command{ "ffmpeg -y -loglevel error -f rawvideo -pix_fmt rgba -s " + std::to_string(InWidth) + "x" + std::to_string(InHeight)
+							   + " -r " + std::to_string(InFramesPerSecond) + " -i - -vf \"pad=ceil(iw/2)*2:ceil(ih/2)*2\" -c:v libx264 -preset veryfast -pix_fmt yuv420p \"" + Path + "\"" };
 #if defined(_WIN32)
 	Pipe = _popen(Command.c_str(), "wb");
 #else

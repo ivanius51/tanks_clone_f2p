@@ -43,7 +43,7 @@ LevelLayers LevelLayers::FromConfig(const IConfigNode& InNode)
 	{
 		for (std::size_t Index = 0; Index < ObjectList->GetItemCount(); ++Index)
 		{
-			const IConfigNode& Item = *ObjectList->GetItem(Index);
+			const IConfigNode& Item{ *ObjectList->GetItem(Index) };
 			LevelObject Object;
 			if (Item.TryRead("config", Object.Config) && ReadCell(Item, Object.Column, Object.Row))
 			{
@@ -130,7 +130,7 @@ std::string LevelLayers::MakePointName() const
 {
 	for (int Number = 1;; ++Number)
 	{
-		const std::string Name = "p" + std::to_string(Number);
+		const std::string Name{ "p" + std::to_string(Number) };
 		if (!FindPoint(Name))
 		{
 			return Name;
@@ -171,7 +171,7 @@ const LevelObject* LevelLayers::FindObjectAt(const int InColumn, const int InRow
 {
 	for (std::size_t Index = Objects.Size(); Index > 0; --Index)
 	{
-		const LevelObject& Object = Objects[Index - 1];
+		const LevelObject& Object{ Objects[Index - 1] };
 		if (Object.Column == InColumn && Object.Row == InRow)
 		{
 			return &Object;
@@ -189,7 +189,7 @@ bool LevelLayers::RemoveObjectAt(const int InColumn, const int InRow)
 {
 	for (std::size_t Index = Objects.Size(); Index > 0; --Index)
 	{
-		const LevelObject& Object = Objects[Index - 1];
+		const LevelObject& Object{ Objects[Index - 1] };
 		if (Object.Column == InColumn && Object.Row == InRow)
 		{
 			Objects.RemoveAt(Index - 1);

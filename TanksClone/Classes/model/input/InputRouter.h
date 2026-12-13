@@ -22,9 +22,9 @@ enum class SlotEvent
 
 struct SlotChange
 {
-	std::size_t Slot = 0;
-	DeviceId Device = 0;
-	SlotEvent Event = SlotEvent::Joined;
+	std::size_t Slot{ 0 };
+	DeviceId Device{ 0 };
+	SlotEvent Event{ SlotEvent::Joined };
 };
 
 /**
@@ -130,31 +130,31 @@ private:
 
 	struct KnownDevice
 	{
-		DeviceId Id = 0;
+		DeviceId Id{ 0 };
 		FPersistentString Identity;
 	};
 
 	PlayerSlotMap Slots;
 	TArray<KnownDevice> Known;
 	SlotSink Sink;
-	PlayMode Mode = PlayMode::Solo;
-	bool bJoining = false;
-	DeviceId LastDevice = KeyboardWasdDevice;
+	PlayMode Mode{ PlayMode::Solo };
+	bool bJoining{ false };
+	DeviceId LastDevice{ KeyboardWasdDevice };
 	/** The devices the main player has played with, and the one used last (0 until the first gameplay press). */
 	TArray<DeviceId> MainUsed;
-	DeviceId MainDevice = 0;
-	bool bJoinDuringPlay = true;
+	DeviceId MainDevice{ 0 };
+	bool bJoinDuringPlay{ true };
 	/** The free pad that pressed Start in a menu (0: none), and the device that was in use before it. */
-	DeviceId OfferDevice = 0;
-	DeviceId OfferMain = 0;
+	DeviceId OfferDevice{ 0 };
+	DeviceId OfferMain{ 0 };
 	/** Pads that were unplugged; their ids are never reused. */
 	TArray<DeviceId> Gone;
 	/** The join key being held by the free keyboard half (device 0: none). */
-	DeviceId HeldDevice = 0;
+	DeviceId HeldDevice{ 0 };
 	InputButton HeldButton;
-	float HeldTime = 0.0f;
+	float HeldTime{ 0.0f };
 	/** Listening started before the main device was known: the first press takes slot 0. */
-	bool bMainPending = false;
-	std::size_t PlayersAtStart = 1;
+	bool bMainPending{ false };
+	std::size_t PlayersAtStart{ 1 };
 };
 } // namespace game::model

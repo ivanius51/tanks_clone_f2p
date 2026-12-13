@@ -21,25 +21,25 @@ namespace game
 
 namespace
 {
-	constexpr float DegreesToRadians = 3.14159265358979323846f / 180.0f;
+	constexpr float DegreesToRadians{ 3.14159265358979323846f / 180.0f };
 	// Depth of the blast is counted in quarter tiles; the wall decides what one of its cells is.
-	constexpr float ChipDepthUnit = TileSize / 4.0f;
+	constexpr float ChipDepthUnit{ TileSize / 4.0f };
 	// The blast starts this far behind the contact point, so the face the bullet touched is inside it.
-	constexpr float ContactSlack = 1.0f;
+	constexpr float ContactSlack{ 1.0f };
 	// A bounced bullet steps off the wall so its next sweep does not start inside it.
-	constexpr float BounceBackOff = 2.0f;
+	constexpr float BounceBackOff{ 2.0f };
 	// A lobbed shell looks this much bigger at the top of its arc.
-	constexpr float LobScaleGain = 0.8f;
+	constexpr float LobScaleGain{ 0.8f };
 
-	constexpr float DefaultHitInsetTiles = 1.0f / 16.0f;
-	constexpr int DefaultHitInsetSides = 1 << static_cast<int>(model::HitSide::Bottom);
+	constexpr float DefaultHitInsetTiles{ 1.0f / 16.0f };
+	constexpr int DefaultHitInsetSides{ 1 << static_cast<int>(model::HitSide::Bottom) };
 
 	int ParseShotSides(const model::JsonValue& InList)
 	{
-		int Mask = 0;
+		int Mask{ 0 };
 		for (const model::JsonValue& Item : InList.GetArray())
 		{
-			const std::string Name = Item.AsString();
+			const std::string Name{ Item.AsString() };
 			if (Name == "up")
 			{
 				Mask |= 1 << static_cast<int>(model::HitSide::Bottom);
@@ -69,17 +69,17 @@ namespace
 		return InDirection.X > 0.0f ? model::HitSide::Left : model::HitSide::Right;
 	}
 
-	constexpr float FlightEpsilon = 0.01f;
-	constexpr float MineArmTime = 1.0f; // seconds before a mine can hurt its own side (the layer drives off it)
+	constexpr float FlightEpsilon{ 0.01f };
+	constexpr float MineArmTime{ 1.0f }; // seconds before a mine can hurt its own side (the layer drives off it)
 
 	model::RectF BlastArea(const model::Vec2f& InContact, const model::Vec2f& InDirection, const float InWidth, const float InDepth)
 	{
-		const model::Vec2f CurrentStart = InContact - InDirection * ContactSlack;
-		const model::Vec2f End = InContact + InDirection * InDepth;
+		const model::Vec2f CurrentStart{ InContact - InDirection * ContactSlack };
+		const model::Vec2f End{ InContact + InDirection * InDepth };
 		const model::Vec2f Across(std::fabs(InDirection.Y), std::fabs(InDirection.X));
 		const model::Vec2f Low(std::min(CurrentStart.X, End.X), std::min(CurrentStart.Y, End.Y));
 		const model::Vec2f High(std::max(CurrentStart.X, End.X), std::max(CurrentStart.Y, End.Y));
-		const model::Vec2f Grow = Across * (InWidth / 2);
+		const model::Vec2f Grow{ Across * (InWidth / 2) };
 		return model::RectF(Low.X - Grow.X, Low.Y - Grow.Y, High.X - Low.X + 2 * Grow.X, High.Y - Low.Y + 2 * Grow.Y);
 	}
 }
@@ -101,7 +101,7 @@ FBulletHandle Bullet::Create()
 
 bool Bullet::Build()
 {
-	const bool bResult = PhysicsObject::Build();
+	const bool bResult{ PhysicsObject::Build() };
 	SetType(EObjectType::Bullet);
 	SetPassable(true); // bullets never block vehicles
 	StartUpdating();
@@ -114,7 +114,7 @@ model::Vec2f Bullet::GetVelocity() const
 	{
 		return model::Vec2f();
 	}
-	const float Radians = GetRotation() * DegreesToRadians;
+	const float Radians{ GetRotation() * DegreesToRadians };
 	return model::Vec2f(std::sin(Radians), std::cos(Radians)) * MoveSpeed;
 }
 
@@ -227,20 +227,20 @@ void Bullet::Update(const float InDelta)
 		return;
 	}
 
-	const float Radians = GetRotation() * DegreesToRadians;
+	const float Radians{ GetRotation() * DegreesToRadians };
 	const model::Vec2f CurrentDirection(std::sin(Radians), std::cos(Radians));
 	if (bLobbed)
 	{
 		UpdateLob(InDelta, CurrentDirection);
 		return;
 	}
-	const model::Vec2f CurrentStart = GetPosition();
+	const model::Vec2f CurrentStart{ GetPosition() };
 	if (!bFiredFromKnown)
 	{
 		FiredFrom = CurrentStart;
 		bFiredFromKnown = true;
 	}
-	const model::Vec2f End = CurrentStart + CurrentDirection * (InDelta * MoveSpeed);
+	const model::Vec2f End{ CurrentStart + CurrentDirection * (InDelta * MoveSpeed) };
 
 	if (MoveSpeed <= 0.0f)
 	{
@@ -251,7 +251,7 @@ void Bullet::Update(const float InDelta)
 
 	// The bullet is swept along its path as a box, so a fast bullet cannot jump over a thin wall
 	// (or through a narrow part of a chipped one) between two frames.
-	const auto Self = GetCollisionRect();
+	const auto Self{ GetCollisionRect() };
 	const model::Vec2f Half(Self.Size.X / 2, Self.Size.Y / 2);
 
 	if (ResolveClashes(CurrentStart, End, Half))
@@ -262,16 +262,16 @@ void Bullet::Update(const float InDelta)
 	GameContext::Get<PhysicsManager>().SyncBodies();
 
 	// The first move starts at the shooter, so a wall touching the tank is met at its surface instead of being skipped from inside.
-	const model::Vec2f FlightStart = bHasOrigin && !bSweptFromOrigin ? Origin : CurrentStart;
+	const model::Vec2f FlightStart{ bHasOrigin && !bSweptFromOrigin ? Origin : CurrentStart };
 	bSweptFromOrigin = true;
-	PhysicsManager& Physics = GameContext::Get<PhysicsManager>();
-	model::IPhysicsWorld& World = Physics.GetWorld();
-	const model::BodyId Flight = EnsureFlightBody(Half);
+	PhysicsManager& Physics{ GameContext::Get<PhysicsManager>() };
+	model::IPhysicsWorld& World{ Physics.GetWorld() };
+	const model::BodyId Flight{ EnsureFlightBody(Half) };
 	World.SetPosition(Flight, model::Vec2f(FlightStart.X, FlightStart.Y));
 	World.SetVelocity(Flight, model::Vec2f(End.X - FlightStart.X, End.Y - FlightStart.Y) / InDelta);
 	FlightDirection = CurrentDirection;
 	World.StepBody(Flight, InDelta);
-	const model::Vec2f Reached = World.GetPosition(Flight);
+	const model::Vec2f Reached{ World.GetPosition(Flight) };
 	SetPosition(Reached);
 	Physics.Pump();
 	if (IsDestroying() || GetPosition().DistanceTo(End) > FlightEpsilon)
@@ -299,10 +299,10 @@ void Bullet::Update(const float InDelta)
 
 void Bullet::UpdateMine(const model::Vec2f& InDirection)
 {
-	const model::Vec2f Center = GetPosition();
-	const auto Self = GetCollisionRect();
+	const model::Vec2f Center{ GetPosition() };
+	const auto Self{ GetCollisionRect() };
 	const model::Vec2f Half(Self.Size.X / 2, Self.Size.Y / 2);
-	PhysicsManager& Physics = GameContext::Get<PhysicsManager>();
+	PhysicsManager& Physics{ GameContext::Get<PhysicsManager>() };
 	Physics.SyncBodies();
 	TArray<model::BodyId> Bodies;
 	Physics.GetWorld().SweepAll(model::Vec2f(Center.X, Center.Y), model::Vec2f(Center.X, Center.Y), model::Vec2f(Half.X, Half.Y), [&](const model::BodyId InBody)
@@ -344,7 +344,7 @@ model::BodyId Bullet::EnsureFlightBody(const model::Vec2f& InHalf, const bool bI
 	Definition.bHitsOwnGroup = bFriendlyFire;
 	Definition.bHasIgnorePoint = true;
 	Definition.IgnorePoint = model::Vec2f(FiredFrom.X, FiredFrom.Y);
-	PhysicsManager& Physics = GameContext::Get<PhysicsManager>();
+	PhysicsManager& Physics{ GameContext::Get<PhysicsManager>() };
 	FlightBody = Physics.GetWorld().CreateBody(Definition);
 	Physics.Listen(FlightBody, this);
 	return FlightBody;
@@ -362,7 +362,7 @@ void Bullet::OnContact(const model::ContactEvent& InEvent)
 
 bool Bullet::ResolveClashes(const model::Vec2f& InStart, const model::Vec2f& InEnd, const model::Vec2f& InHalf)
 {
-	PhysicsManager& Physics = GameContext::Get<PhysicsManager>();
+	PhysicsManager& Physics{ GameContext::Get<PhysicsManager>() };
 	TArray<model::BodyId> Bodies;
 	Physics.GetWorld().SweepAll(model::Vec2f(InStart.X, InStart.Y), model::Vec2f(InEnd.X, InEnd.Y), model::Vec2f(InHalf.X, InHalf.Y), [&](const model::BodyId InBody)
 		{
@@ -380,7 +380,7 @@ bool Bullet::ResolveClashes(const model::Vec2f& InStart, const model::Vec2f& InE
 	}
 	for (Bullet* const Other : Met)
 	{
-		const model::ClashResult Result = model::Clash(ClashHealth, Other->ClashHealth);
+		const model::ClashResult Result{ model::Clash(ClashHealth, Other->ClashHealth) };
 		ClashHealth = Result.LeftA;
 		Other->ClashHealth = Result.LeftB;
 		if (Other->ClashHealth <= 0)
@@ -400,17 +400,17 @@ bool Bullet::ResolveClashes(const model::Vec2f& InStart, const model::Vec2f& InE
 
 void Bullet::UpdateLob(const float InDelta, const model::Vec2f& InDirection)
 {
-	const float Before = Lob.GetProgress();
-	const bool bLanded = Lob.Advance(InDelta * MoveSpeed);
-	const float Moved = (Lob.GetProgress() - Before) * Lob.GetDistance();
+	const float Before{ Lob.GetProgress() };
+	const bool bLanded{ Lob.Advance(InDelta * MoveSpeed) };
+	const float Moved{ (Lob.GetProgress() - Before) * Lob.GetDistance() };
 	// A lobbed shell flies over everything, so its body ignores all channels and only carries the position.
-	model::IPhysicsWorld& World = GameContext::Get<PhysicsManager>().GetWorld();
-	const model::Vec2f Start = GetPosition();
-	const model::BodyId Flight = EnsureFlightBody(GetCollisionRect().Size * 0.5f, true);
+	model::IPhysicsWorld& World{ GameContext::Get<PhysicsManager>().GetWorld() };
+	const model::Vec2f Start{ GetPosition() };
+	const model::BodyId Flight{ EnsureFlightBody(GetCollisionRect().Size * 0.5f, true) };
 	World.SetPosition(Flight, model::Vec2f(Start.X, Start.Y));
 	World.SetVelocity(Flight, model::Vec2f(InDirection.X, InDirection.Y) * (Moved / InDelta));
 	World.StepBody(Flight, InDelta);
-	const model::Vec2f Reached = World.GetPosition(Flight);
+	const model::Vec2f Reached{ World.GetPosition(Flight) };
 	SetPosition(Reached);
 	SetVisualScale(BaseScale * (1.0f + LobScaleGain * Lob.GetHeight()));
 	if (bLanded || !IsInsideBounds(GetCollisionRect()))
@@ -422,7 +422,7 @@ void Bullet::UpdateLob(const float InDelta, const model::Vec2f& InDirection)
 void Bullet::Land(const model::Vec2f& InDirection)
 {
 	SetVisualScale(BaseScale);
-	const model::Vec2f Center = GetPosition();
+	const model::Vec2f Center{ GetPosition() };
 	if (BlastEffect.empty())
 	{
 		PlayExplosion(Center, true);
@@ -432,7 +432,7 @@ void Bullet::Land(const model::Vec2f& InDirection)
 		PlayEffect(BlastEffect, Center);
 	}
 	GameContext::Get<AudioManager>().Play(ids::sounds::HitWall);
-	PhysicsManager& Physics = GameContext::Get<PhysicsManager>();
+	PhysicsManager& Physics{ GameContext::Get<PhysicsManager>() };
 	GameContext::Get<PhysicsManager>().SyncBodies();
 	TArray<model::BodyId> Bodies;
 	Physics.GetWorld().QueryRadius(model::Vec2f(Center.X, Center.Y), BlastRadius, [&](const model::BodyId InBody)
@@ -454,11 +454,11 @@ void Bullet::Land(const model::Vec2f& InDirection)
 
 bool Bullet::ChipWalls(const model::Vec2f& InDirection, const float InReach)
 {
-	const auto Self = GetCollisionRect();
-	const float HalfAlong = std::fabs(InDirection.X) * Self.Size.X / 2 + std::fabs(InDirection.Y) * Self.Size.Y / 2;
-	const model::Vec2f Contact = GetPosition() + InDirection * HalfAlong;
-	const model::RectF Area = BlastArea(Contact, InDirection, ChipWidth, ChipDepth * ChipDepthUnit + InReach);
-	const model::HitSide Side = SideFacing(InDirection);
+	const auto Self{ GetCollisionRect() };
+	const float HalfAlong{ std::fabs(InDirection.X) * Self.Size.X / 2 + std::fabs(InDirection.Y) * Self.Size.Y / 2 };
+	const model::Vec2f Contact{ GetPosition() + InDirection * HalfAlong };
+	const model::RectF Area{ BlastArea(Contact, InDirection, ChipWidth, ChipDepth * ChipDepthUnit + InReach) };
+	const model::HitSide Side{ SideFacing(InDirection) };
 
 	TArray<Wall*> Walls;
 	GameContext::Get<ObjectsFactory>().ForEachObject<Wall>([&Walls](Wall& InObject)
@@ -468,7 +468,7 @@ bool Bullet::ChipWalls(const model::Vec2f& InDirection, const float InReach)
 			Walls.PushBack(&InObject);
 		} });
 
-	int Removed = 0;
+	int Removed{ 0 };
 	for (Wall* CurrentWall : Walls)
 	{
 		Removed += CurrentWall->Chip(Area, Side, ChipDepth, ChipDamage, bBreaksStone, GetDamage(), bAbandoned);
@@ -478,7 +478,7 @@ bool Bullet::ChipWalls(const model::Vec2f& InDirection, const float InReach)
 
 model::Vec2f Bullet::GetImpactPoint(const model::Vec2f& InDirection) const
 {
-	const bool bInset = (HitInsetSides & (1 << static_cast<int>(SideFacing(InDirection)))) != 0;
+	const bool bInset{ (HitInsetSides & (1 << static_cast<int>(SideFacing(InDirection)))) != 0 };
 	return bInset ? ImpactPoint + InDirection * HitInset : ImpactPoint;
 }
 
@@ -496,19 +496,19 @@ void Bullet::Hit(PhysicsObject* const InTarget, const model::Vec2f& InDirection)
 		}
 	}
 
-	const bool bWall = InTarget->GetType() == EObjectType::Wall;
+	const bool bWall{ InTarget->GetType() == EObjectType::Wall };
 	if (!bExplodesOnHit && bWall && BouncesLeft > 0)
 	{
 		PlayEffect(InTarget->GetHitEffect().View(), GetImpactPoint(InDirection), InDirection);
 	}
 
-	const model::ProjectileHitOutcome Outcome = model::ResolveProjectileHit({ bWall ? model::ProjectileTarget::Wall : model::ProjectileTarget::Other, BouncesLeft, GetDamage(), InTarget->GetTeam() == GetTeam(), FriendlyFireShare });
+	const model::ProjectileHitOutcome Outcome{ model::ResolveProjectileHit({ bWall ? model::ProjectileTarget::Wall : model::ProjectileTarget::Other, BouncesLeft, GetDamage(), InTarget->GetTeam() == GetTeam(), FriendlyFireShare }) };
 	if (Outcome.Action == model::ProjectileAction::Bounce)
 	{
 		BouncesLeft = Outcome.BouncesLeft;
 		events::Report("bullet.bounced");
 		SetRotation(GetRotation() + 180.0f);
-		const model::Vec2f BouncedPosition = GetPosition() - InDirection * BounceBackOff;
+		const model::Vec2f BouncedPosition{ GetPosition() - InDirection * BounceBackOff };
 		SetPosition(model::Vec2f(BouncedPosition.X, BouncedPosition.Y));
 		GameContext::Get<AudioManager>().Play(ids::sounds::HitArmor);
 		return;
@@ -516,7 +516,7 @@ void Bullet::Hit(PhysicsObject* const InTarget, const model::Vec2f& InDirection)
 	if (Outcome.Action == model::ProjectileAction::ChipWall)
 	{
 		events::Report("bullet.hit_wall");
-		const bool bChipped = ChipWalls(InDirection);
+		const bool bChipped{ ChipWalls(InDirection) };
 		if (!bExplodesOnHit && !bChipped)
 		{
 			PlayEffect(InTarget->GetHitEffect().View(), GetImpactPoint(InDirection), InDirection);

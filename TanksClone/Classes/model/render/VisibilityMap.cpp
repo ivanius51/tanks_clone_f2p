@@ -23,7 +23,8 @@ CellRect VisibilityMap::GetVisionRect() const
 	// A cell is visible when its centre lies inside the square.
 	return {
 		static_cast<int>(std::ceil(Viewer.X - VisionTiles - 0.5f)), static_cast<int>(std::ceil(Viewer.Y - VisionTiles - 0.5f)),
-		static_cast<int>(std::floor(Viewer.X + VisionTiles - 0.5f)), static_cast<int>(std::floor(Viewer.Y + VisionTiles - 0.5f)) };
+		static_cast<int>(std::floor(Viewer.X + VisionTiles - 0.5f)), static_cast<int>(std::floor(Viewer.Y + VisionTiles - 0.5f))
+	};
 }
 
 bool VisibilityMap::IsCellVisible(const int InX, const int InY) const
@@ -32,7 +33,7 @@ bool VisibilityMap::IsCellVisible(const int InX, const int InY) const
 	{
 		return true;
 	}
-	const CellRect Vision = GetVisionRect();
+	const CellRect Vision{ GetVisionRect() };
 	return InX >= Vision.MinX && InX <= Vision.MaxX && InY >= Vision.MinY && InY <= Vision.MaxY;
 }
 
@@ -46,16 +47,17 @@ bool VisibilityMap::IsAreaVisible(const CellRect& InCells) const
 	{
 		return true;
 	}
-	const CellRect Vision = GetVisionRect();
+	const CellRect Vision{ GetVisionRect() };
 	return InCells.MinX <= Vision.MaxX && InCells.MaxX >= Vision.MinX && InCells.MinY <= Vision.MaxY && InCells.MaxY >= Vision.MinY;
 }
 
 CellRect VisibilityMap::GetDrawRect(const CellRect& InCamera) const
 {
-	const CellRect Vision = GetVisionRect();
+	const CellRect Vision{ GetVisionRect() };
 	return {
 		std::max({ InCamera.MinX, Vision.MinX, 0 }), std::max({ InCamera.MinY, Vision.MinY, 0 }),
-		std::min({ InCamera.MaxX, Vision.MaxX, Columns - 1 }), std::min({ InCamera.MaxY, Vision.MaxY, Rows - 1 }) };
+		std::min({ InCamera.MaxX, Vision.MaxX, Columns - 1 }), std::min({ InCamera.MaxY, Vision.MaxY, Rows - 1 })
+	};
 }
 
 } // namespace game::model

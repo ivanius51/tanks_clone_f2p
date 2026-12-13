@@ -7,17 +7,17 @@ namespace game::model::json_text
 {
 namespace
 {
-	constexpr std::string_view Space = " \t\r\n";
+	constexpr std::string_view Space{ " \t\r\n" };
 
 	/** Where a value of the original text stands, with the members or items inside it. */
 	struct Span
 	{
-		std::size_t Begin = 0;
-		std::size_t End = 0;
+		std::size_t Begin{ 0 };
+		std::size_t End{ 0 };
 		/** The key of a member, empty for a list item. */
 		std::string Name;
 		/** Where the member (its key) or the item starts. */
-		std::size_t EntryBegin = 0;
+		std::size_t EntryBegin{ 0 };
 		TArray<Span> Inner;
 	};
 
@@ -25,7 +25,7 @@ namespace
 	struct Reader
 	{
 		std::string_view Text;
-		std::size_t At = 0;
+		std::size_t At{ 0 };
 
 		void Skip()
 		{
@@ -49,20 +49,20 @@ namespace
 			Skip();
 			Span Result;
 			Result.Begin = At;
-			const char First = At < Text.size() ? Text[At] : '\0';
+			const char First{ At < Text.size() ? Text[At] : '\0' };
 			if (First == '{' || First == '[')
 			{
 				++At;
 				for (Skip(); At < Text.size() && Text[At] != '}' && Text[At] != ']'; Skip())
 				{
-					const std::size_t EntryBegin = At;
+					const std::size_t EntryBegin{ At };
 					std::string Name;
 					if (First == '{')
 					{
 						SkipString();
 						Name = JsonValue::Parse(Text.substr(EntryBegin, At - EntryBegin)).AsString();
 					}
-					Span Child = Read();
+					Span Child{ Read() };
 					Child.Name = std::move(Name);
 					Child.EntryBegin = EntryBegin;
 					Result.Inner.PushBack(std::move(Child));
@@ -105,8 +105,8 @@ namespace
 			}
 			return "[" + Result + "]";
 		}
-		std::string Result = InValue.ToString();
-		const std::size_t Last = Result.find_last_not_of(Space);
+		std::string Result{ InValue.ToString() };
+		const std::size_t Last{ Result.find_last_not_of(Space) };
 		Result.erase(Last == std::string::npos ? 0 : Last + 1);
 		return Result;
 	}
@@ -116,16 +116,16 @@ namespace
 	/** A container written anew from its pieces, spaced as the original one was. */
 	std::string Assemble(const std::string_view InText, const Span& InSpan, const TArray<std::string>& InPieces)
 	{
-		const char Open = InText[InSpan.Begin];
-		const char Close = InText[InSpan.End - 1];
+		const char Open{ InText[InSpan.Begin] };
+		const char Close{ InText[InSpan.End - 1] };
 		if (InPieces.IsEmpty())
 		{
 			return std::string{ Open, Close };
 		}
-		const bool bHasEntries = !InSpan.Inner.IsEmpty();
-		const std::string_view Head = bHasEntries ? InText.substr(InSpan.Begin, InSpan.Inner.Front().EntryBegin - InSpan.Begin) : std::string_view();
-		const std::string_view Tail = bHasEntries ? InText.substr(InSpan.Inner.Back().End, InSpan.End - InSpan.Inner.Back().End) : std::string_view();
-		std::string Separator = ", ";
+		const bool bHasEntries{ !InSpan.Inner.IsEmpty() };
+		const std::string_view Head{ bHasEntries ? InText.substr(InSpan.Begin, InSpan.Inner.Front().EntryBegin - InSpan.Begin) : std::string_view() };
+		const std::string_view Tail{ bHasEntries ? InText.substr(InSpan.Inner.Back().End, InSpan.End - InSpan.Inner.Back().End) : std::string_view() };
+		std::string Separator{ ", " };
 		if (InSpan.Inner.Size() > 1)
 		{
 			Separator = InText.substr(InSpan.Inner[0].End, InSpan.Inner[1].EntryBegin - InSpan.Inner[0].End);
@@ -134,7 +134,7 @@ namespace
 		{
 			Separator = "," + std::string(Head.substr(1));
 		}
-		std::string Result = bHasEntries ? std::string(Head) : std::string(Open == '{' ? "{ " : "[");
+		std::string Result{ bHasEntries ? std::string(Head) : std::string(Open == '{' ? "{ " : "[") };
 		for (std::size_t Index = 0; Index < InPieces.Size(); ++Index)
 		{
 			Result += (Index == 0 ? std::string() : Separator) + InPieces[Index];
@@ -146,10 +146,10 @@ namespace
 	std::string Splice(const std::string_view InText, const Span& InSpan, const TArray<std::string>& InValues)
 	{
 		std::string Result;
-		std::size_t From = InSpan.Begin;
+		std::size_t From{ InSpan.Begin };
 		for (std::size_t Index = 0; Index < InSpan.Inner.Size(); ++Index)
 		{
-			const Span& Child = InSpan.Inner[Index];
+			const Span& Child{ InSpan.Inner[Index] };
 			Result += std::string(InText.substr(From, Child.Begin - From)) + InValues[Index];
 			From = Child.End;
 		}
@@ -160,7 +160,7 @@ namespace
 	{
 		TArray<std::string> Values;
 		TArray<std::string> Pieces;
-		bool bSameMembers = true;
+		bool bSameMembers{ true };
 		for (const Span& Child : InSpan.Inner)
 		{
 			const std::string Old(InText.substr(Child.Begin, Child.End - Child.Begin));
@@ -169,14 +169,14 @@ namespace
 				bSameMembers = false;
 				continue;
 			}
-			const std::string Value = InAfter.Has(Child.Name) ? Render(InText, Child, InBefore.Get(Child.Name), InAfter.Get(Child.Name)) : Old;
+			const std::string Value{ InAfter.Has(Child.Name) ? Render(InText, Child, InBefore.Get(Child.Name), InAfter.Get(Child.Name)) : Old };
 			Values.PushBack(Value);
 			Pieces.PushBack(std::string(InText.substr(Child.EntryBegin, Child.Begin - Child.EntryBegin)) + Value);
 		}
 		for (const auto& Member : InAfter.GetMembers())
 		{
-			const std::string_view Name = Member.Key.View();
-			bool bWritten = false;
+			const std::string_view Name{ Member.Key.View() };
+			bool bWritten{ false };
 			for (const Span& Child : InSpan.Inner)
 			{
 				bWritten = bWritten || Child.Name == Name;
@@ -193,9 +193,9 @@ namespace
 
 	std::string RenderArray(const std::string_view InText, const Span& InSpan, const JsonValue& InBefore, const JsonValue& InAfter)
 	{
-		const JsonValue::Array& Before = InBefore.GetArray();
-		const JsonValue::Array& After = InAfter.GetArray();
-		const std::size_t Count = Before.Size();
+		const JsonValue::Array& Before{ InBefore.GetArray() };
+		const JsonValue::Array& After{ InAfter.GetArray() };
+		const std::size_t Count{ Before.Size() };
 		// which old item each new one is: an equal one first (moved or kept), then the one at its place
 		TArray<int> Source;
 		TArray<uint8_t> bTaken;
@@ -205,7 +205,7 @@ namespace
 		{
 			for (std::size_t Offset = 0; Offset < Count && Source[Index] < 0; ++Offset)
 			{
-				const std::size_t Old = (Index + Offset) % Count;
+				const std::size_t Old{ (Index + Offset) % Count };
 				if (!bTaken[Old] && Before[Old] == After[Index])
 				{
 					Source[Index] = static_cast<int>(Old);
@@ -222,10 +222,10 @@ namespace
 			}
 		}
 		TArray<std::string> Pieces;
-		bool bSamePlaces = After.Size() == Count;
+		bool bSamePlaces{ After.Size() == Count };
 		for (std::size_t Index = 0; Index < After.Size(); ++Index)
 		{
-			const int Old = Source[Index];
+			const int Old{ Source[Index] };
 			bSamePlaces = bSamePlaces && Old == static_cast<int>(Index);
 			Pieces.PushBack(Old < 0 ? Write(After[Index])
 									: Render(InText, InSpan.Inner[static_cast<std::size_t>(Old)], Before[static_cast<std::size_t>(Old)], After[Index]));
@@ -239,7 +239,7 @@ namespace
 		{
 			return std::string(InText.substr(InSpan.Begin, InSpan.End - InSpan.Begin));
 		}
-		const char First = InText[InSpan.Begin];
+		const char First{ InText[InSpan.Begin] };
 		if (First == '{' && InBefore.IsObject() && InAfter.IsObject())
 		{
 			return RenderObject(InText, InSpan, InBefore, InAfter);
@@ -254,18 +254,18 @@ namespace
 
 std::string Merge(const std::string_view InOriginal, const std::string_view InBefore, const std::string_view InAfter)
 {
-	bool bOriginal = false;
-	bool bBefore = false;
-	bool bAfter = false;
+	bool bOriginal{ false };
+	bool bBefore{ false };
+	bool bAfter{ false };
 	JsonValue::Parse(InOriginal, &bOriginal);
-	const JsonValue Before = JsonValue::Parse(InBefore, &bBefore);
-	const JsonValue After = JsonValue::Parse(InAfter, &bAfter);
+	const JsonValue Before{ JsonValue::Parse(InBefore, &bBefore) };
+	const JsonValue After{ JsonValue::Parse(InAfter, &bAfter) };
 	if (!bOriginal || !bBefore || !bAfter)
 	{
 		return std::string(InAfter);
 	}
 	Reader Spans{ InOriginal };
-	const Span Root = Spans.Read();
+	const Span Root{ Spans.Read() };
 	return std::string(InOriginal.substr(0, Root.Begin)) + Render(InOriginal, Root, Before, After) + std::string(InOriginal.substr(Root.End));
 }
 } // namespace game::model::json_text

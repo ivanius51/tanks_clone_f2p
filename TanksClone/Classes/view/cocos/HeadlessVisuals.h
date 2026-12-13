@@ -8,7 +8,7 @@ namespace game::view::cocos
  */
 inline bool& HeadlessVisualsFlag()
 {
-	static bool bHeadless = false;
+	static bool bHeadless{ false };
 	return bHeadless;
 }
 

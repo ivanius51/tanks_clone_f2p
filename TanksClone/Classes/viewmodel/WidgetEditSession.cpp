@@ -21,10 +21,9 @@ namespace
 		float Max;
 	};
 
-	constexpr float NoLimit = 100000.0f;
+	constexpr float NoLimit{ 100000.0f };
 
-	constexpr std::array<PropertyInfo, 20> Infos{ {
-		{ EditProperty::Gap, "gap", false, 1.0f, 0.0f, NoLimit },
+	constexpr std::array<PropertyInfo, 20> Infos{ { { EditProperty::Gap, "gap", false, 1.0f, 0.0f, NoLimit },
 		{ EditProperty::PaddingX, "padding x", false, 1.0f, 0.0f, NoLimit },
 		{ EditProperty::PaddingY, "padding y", false, 1.0f, 0.0f, NoLimit },
 		{ EditProperty::FixedWidth, "width", false, 4.0f, 0.0f, NoLimit },
@@ -106,8 +105,8 @@ void WidgetEditSession::Select(const int InIndex)
 
 void WidgetEditSession::SelectNext(const int InDirection)
 {
-	const int Count = static_cast<int>(Def.Children.Size()) + 1;
-	const int Position = Selected + 1;
+	const int Count{ static_cast<int>(Def.Children.Size()) + 1 };
+	const int Position{ Selected + 1 };
 	Select((Position + (InDirection < 0 ? Count - 1 : 1)) % Count - 1);
 }
 
@@ -117,7 +116,7 @@ std::string WidgetEditSession::GetSelectedName() const
 	{
 		return Def.Id.empty() ? "widget" : Def.Id;
 	}
-	const WidgetChildDef& Child = Def.Children[static_cast<size_t>(Selected)];
+	const WidgetChildDef& Child{ Def.Children[static_cast<size_t>(Selected)] };
 	return Child.Id.empty() ? "#" + std::to_string(Selected) : Child.Id;
 }
 
@@ -131,16 +130,21 @@ bool WidgetEditSession::IsApplicable(const EditProperty InProperty) const
 	{
 		return true;
 	}
-	const WidgetPart Part = Def.Children[static_cast<size_t>(Selected)].Part;
+	const WidgetPart Part{ Def.Children[static_cast<size_t>(Selected)].Part };
 	switch (InProperty)
 	{
-		case EditProperty::FontSize: return Part == WidgetPart::Label;
-		case EditProperty::Radius: return Part == WidgetPart::Rect;
-		case EditProperty::BorderWidth: return Part == WidgetPart::Rect || Part == WidgetPart::Ring;
-		// rows, columns and grids place their parts themselves: an anchor there does nothing
-		case EditProperty::AnchorX:
-		case EditProperty::AnchorY: return Def.Rules.Kind == model::LayoutKind::Anchor;
-		default: return true;
+	case EditProperty::FontSize:
+		return Part == WidgetPart::Label;
+	case EditProperty::Radius:
+		return Part == WidgetPart::Rect;
+	case EditProperty::BorderWidth:
+		return Part == WidgetPart::Rect || Part == WidgetPart::Ring;
+	// rows, columns and grids place their parts themselves: an anchor there does nothing
+	case EditProperty::AnchorX:
+	case EditProperty::AnchorY:
+		return Def.Rules.Kind == model::LayoutKind::Anchor;
+	default:
+		return true;
 	}
 }
 
@@ -149,14 +153,22 @@ float* WidgetEditSession::FindNumber(const EditProperty InProperty)
 	WidgetChildDef* const Child = Selected == WidgetSelected ? nullptr : &Def.Children[static_cast<size_t>(Selected)];
 	switch (InProperty)
 	{
-		case EditProperty::Gap: return &Def.Rules.Gap;
-		case EditProperty::PaddingX: return &Def.Rules.Padding.X;
-		case EditProperty::PaddingY: return &Def.Rules.Padding.Y;
-		case EditProperty::FixedWidth: return &Def.Rules.FixedSize.X;
-		case EditProperty::FixedHeight: return &Def.Rules.FixedSize.Y;
-		case EditProperty::MinWidth: return &Def.Rules.MinSize.X;
-		case EditProperty::MinHeight: return &Def.Rules.MinSize.Y;
-		default: break;
+	case EditProperty::Gap:
+		return &Def.Rules.Gap;
+	case EditProperty::PaddingX:
+		return &Def.Rules.Padding.X;
+	case EditProperty::PaddingY:
+		return &Def.Rules.Padding.Y;
+	case EditProperty::FixedWidth:
+		return &Def.Rules.FixedSize.X;
+	case EditProperty::FixedHeight:
+		return &Def.Rules.FixedSize.Y;
+	case EditProperty::MinWidth:
+		return &Def.Rules.MinSize.X;
+	case EditProperty::MinHeight:
+		return &Def.Rules.MinSize.Y;
+	default:
+		break;
 	}
 	if (!Child)
 	{
@@ -164,20 +176,34 @@ float* WidgetEditSession::FindNumber(const EditProperty InProperty)
 	}
 	switch (InProperty)
 	{
-		case EditProperty::SizeX: return &Child->Size.X;
-		case EditProperty::SizeY: return &Child->Size.Y;
-		case EditProperty::OffsetX: return &Child->Offset.X;
-		case EditProperty::OffsetY: return &Child->Offset.Y;
-		case EditProperty::FontSize: return &Child->FontSize;
-		case EditProperty::Opacity: return &Child->Opacity;
-		case EditProperty::Rotation: return &Child->Rotation;
-		case EditProperty::Scale: return &Child->Scale;
-		case EditProperty::Grow: return &Child->Grow;
-		case EditProperty::Radius: return &Child->Radius;
-		case EditProperty::BorderWidth: return &Child->BorderWidth;
-		case EditProperty::AnchorX: return &Child->Anchor.X;
-		case EditProperty::AnchorY: return &Child->Anchor.Y;
-		default: return nullptr;
+	case EditProperty::SizeX:
+		return &Child->Size.X;
+	case EditProperty::SizeY:
+		return &Child->Size.Y;
+	case EditProperty::OffsetX:
+		return &Child->Offset.X;
+	case EditProperty::OffsetY:
+		return &Child->Offset.Y;
+	case EditProperty::FontSize:
+		return &Child->FontSize;
+	case EditProperty::Opacity:
+		return &Child->Opacity;
+	case EditProperty::Rotation:
+		return &Child->Rotation;
+	case EditProperty::Scale:
+		return &Child->Scale;
+	case EditProperty::Grow:
+		return &Child->Grow;
+	case EditProperty::Radius:
+		return &Child->Radius;
+	case EditProperty::BorderWidth:
+		return &Child->BorderWidth;
+	case EditProperty::AnchorX:
+		return &Child->Anchor.X;
+	case EditProperty::AnchorY:
+		return &Child->Anchor.Y;
+	default:
+		return nullptr;
 	}
 }
 
@@ -199,8 +225,8 @@ void WidgetEditSession::Nudge(const EditProperty InProperty, const int InDirecti
 	{
 		return;
 	}
-	const PropertyInfo& Info = InfoOf(InProperty);
-	const float Next = std::clamp(*Value + (InDirection > 0 ? Info.Step : -Info.Step), Info.Min, Info.Max);
+	const PropertyInfo& Info{ InfoOf(InProperty) };
+	const float Next{ std::clamp(*Value + (InDirection > 0 ? Info.Step : -Info.Step), Info.Min, Info.Max) };
 	if (Next == *Value)
 	{
 		return;
@@ -217,18 +243,16 @@ void WidgetEditSession::PushUndo()
 
 namespace
 {
-	constexpr std::array<const char*, 5> LayoutNames = { "stack", "row", "column", "anchor", "grid" };
-	constexpr std::array<const char*, 3> AlignNames = { "start", "center", "end" };
-	constexpr std::array<std::pair<EditChoice, const char*>, 8> ChoiceNames = { {
-		{ EditChoice::Layout, "layout" },
+	constexpr std::array<const char*, 5> LayoutNames{ "stack", "row", "column", "anchor", "grid" };
+	constexpr std::array<const char*, 3> AlignNames{ "start", "center", "end" };
+	constexpr std::array<std::pair<EditChoice, const char*>, 8> ChoiceNames = { { { EditChoice::Layout, "layout" },
 		{ EditChoice::MainAlign, "main align" },
 		{ EditChoice::CrossAlign, "cross align" },
 		{ EditChoice::ScaleWithText, "scale with text" },
 		{ EditChoice::Fill, "fill parent" },
 		{ EditChoice::Stretch, "stretch" },
 		{ EditChoice::Shrink, "shrink to fit" },
-		{ EditChoice::Wrap, "wrap" }
-	} };
+		{ EditChoice::Wrap, "wrap" } } };
 	static_assert(static_cast<size_t>(model::LayoutKind::Grid) + 1 == LayoutNames.size(), "one name per layout kind");
 	static_assert(static_cast<size_t>(model::LayoutAlign::End) + 1 == AlignNames.size(), "one name per alignment");
 
@@ -267,7 +291,7 @@ bool WidgetEditSession::IsChoiceApplicable(const EditChoice InChoice) const
 	{
 		return false;
 	}
-	const bool bLabel = Def.Children[static_cast<size_t>(Selected)].Part == WidgetPart::Label;
+	const bool bLabel{ Def.Children[static_cast<size_t>(Selected)].Part == WidgetPart::Label };
 	return (InChoice != EditChoice::Shrink && InChoice != EditChoice::Wrap) || bLabel;
 }
 
@@ -277,18 +301,27 @@ std::string WidgetEditSession::GetChoiceValue(const EditChoice InChoice) const
 	{
 		return std::string();
 	}
-	const auto OnOff = [](const bool bInValue) { return std::string(bInValue ? "on" : "off"); };
+	const auto OnOff = [](const bool bInValue)
+	{ return std::string(bInValue ? "on" : "off"); };
 	const WidgetChildDef* const Child = Selected == WidgetSelected ? nullptr : &Def.Children[static_cast<size_t>(Selected)];
 	switch (InChoice)
 	{
-		case EditChoice::Layout: return LayoutNames[static_cast<size_t>(Def.Rules.Kind)];
-		case EditChoice::MainAlign: return AlignNames[static_cast<size_t>(Def.Rules.MainAlign)];
-		case EditChoice::CrossAlign: return AlignNames[static_cast<size_t>(Def.Rules.CrossAlign)];
-		case EditChoice::ScaleWithText: return OnOff(Def.bScaleWithText);
-		case EditChoice::Fill: return OnOff(Child->bFill);
-		case EditChoice::Stretch: return OnOff(Child->bStretch);
-		case EditChoice::Shrink: return OnOff(Child->bShrinkToFit);
-		case EditChoice::Wrap: return OnOff(Child->bWrap);
+	case EditChoice::Layout:
+		return LayoutNames[static_cast<size_t>(Def.Rules.Kind)];
+	case EditChoice::MainAlign:
+		return AlignNames[static_cast<size_t>(Def.Rules.MainAlign)];
+	case EditChoice::CrossAlign:
+		return AlignNames[static_cast<size_t>(Def.Rules.CrossAlign)];
+	case EditChoice::ScaleWithText:
+		return OnOff(Def.bScaleWithText);
+	case EditChoice::Fill:
+		return OnOff(Child->bFill);
+	case EditChoice::Stretch:
+		return OnOff(Child->bStretch);
+	case EditChoice::Shrink:
+		return OnOff(Child->bShrinkToFit);
+	case EditChoice::Wrap:
+		return OnOff(Child->bWrap);
 	}
 	return std::string();
 }
@@ -300,19 +333,36 @@ void WidgetEditSession::CycleChoice(const EditChoice InChoice, const int InDirec
 		return;
 	}
 	PushUndo();
-	const int Step = InDirection > 0 ? 1 : -1;
-	const auto Next = [Step](const int InCurrent, const int InCount) { return (InCurrent + Step + InCount) % InCount; };
+	const int Step{ InDirection > 0 ? 1 : -1 };
+	const auto Next = [Step](const int InCurrent, const int InCount)
+	{ return (InCurrent + Step + InCount) % InCount; };
 	WidgetChildDef* const Child = Selected == WidgetSelected ? nullptr : &Def.Children[static_cast<size_t>(Selected)];
 	switch (InChoice)
 	{
-		case EditChoice::Layout: Def.Rules.Kind = static_cast<model::LayoutKind>(Next(static_cast<int>(Def.Rules.Kind), static_cast<int>(LayoutNames.size()))); break;
-		case EditChoice::MainAlign: Def.Rules.MainAlign = static_cast<model::LayoutAlign>(Next(static_cast<int>(Def.Rules.MainAlign), static_cast<int>(AlignNames.size()))); break;
-		case EditChoice::CrossAlign: Def.Rules.CrossAlign = static_cast<model::LayoutAlign>(Next(static_cast<int>(Def.Rules.CrossAlign), static_cast<int>(AlignNames.size()))); break;
-		case EditChoice::ScaleWithText: Def.bScaleWithText = !Def.bScaleWithText; break;
-		case EditChoice::Fill: Child->bFill = !Child->bFill; break;
-		case EditChoice::Stretch: Child->bStretch = !Child->bStretch; break;
-		case EditChoice::Shrink: Child->bShrinkToFit = !Child->bShrinkToFit; break;
-		case EditChoice::Wrap: Child->bWrap = !Child->bWrap; break;
+	case EditChoice::Layout:
+		Def.Rules.Kind = static_cast<model::LayoutKind>(Next(static_cast<int>(Def.Rules.Kind), static_cast<int>(LayoutNames.size())));
+		break;
+	case EditChoice::MainAlign:
+		Def.Rules.MainAlign = static_cast<model::LayoutAlign>(Next(static_cast<int>(Def.Rules.MainAlign), static_cast<int>(AlignNames.size())));
+		break;
+	case EditChoice::CrossAlign:
+		Def.Rules.CrossAlign = static_cast<model::LayoutAlign>(Next(static_cast<int>(Def.Rules.CrossAlign), static_cast<int>(AlignNames.size())));
+		break;
+	case EditChoice::ScaleWithText:
+		Def.bScaleWithText = !Def.bScaleWithText;
+		break;
+	case EditChoice::Fill:
+		Child->bFill = !Child->bFill;
+		break;
+	case EditChoice::Stretch:
+		Child->bStretch = !Child->bStretch;
+		break;
+	case EditChoice::Shrink:
+		Child->bShrinkToFit = !Child->bShrinkToFit;
+		break;
+	case EditChoice::Wrap:
+		Child->bWrap = !Child->bWrap;
+		break;
 	}
 }
 

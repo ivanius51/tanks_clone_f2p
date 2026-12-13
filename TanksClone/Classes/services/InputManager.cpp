@@ -18,8 +18,8 @@ namespace
 {
 	model::InputBindings LoadBindings()
 	{
-		const FPersistentString Path = GameContext::Get<ResourceManager>().ResolvePath(ids::configs::Input, model::ResourceKind::Config);
-		model::InputBindings Result = model::InputBindings::FromConfig(GameContext::Get<ConfigReader>().GetConfig(Path), bHasDebugTools);
+		const FPersistentString Path{ GameContext::Get<ResourceManager>().ResolvePath(ids::configs::Input, model::ResourceKind::Config) };
+		model::InputBindings Result{ model::InputBindings::FromConfig(GameContext::Get<ConfigReader>().GetConfig(Path), bHasDebugTools) };
 		for (const std::string& Error : Result.GetErrors())
 		{
 			model::Log::Info("Input config %s: %s", std::string(Path.View()).c_str(), Error.c_str());
@@ -35,7 +35,7 @@ InputManager::InputManager()
 		Stacks.PushBack(MakeUnique<model::InputContextStack>(Bindings, model::InputContext::Menu));
 		Stacks.Back()->SetSink([this, Slot](const model::InputEvent& InEvent)
 			{
-			model::InputEvent Tagged = InEvent;
+			model::InputEvent Tagged{ InEvent };
 			Tagged.Slot = Slot;
 			Dispatch(Tagged); });
 	}
@@ -78,7 +78,7 @@ void InputManager::AttachSource()
 void InputManager::OnButton(const model::ButtonEvent& InEvent)
 {
 	// The bindings are the same for every pad: the pad number only picks the player's slot.
-	model::InputButton Bound = InEvent.Button;
+	model::InputButton Bound{ InEvent.Button };
 	if (Bound.Device == model::InputDevice::Gamepad)
 	{
 		Bound.Player = 1;
@@ -103,8 +103,8 @@ void InputManager::OnButton(const model::ButtonEvent& InEvent)
 			PadFamilyValue = *Family;
 		}
 	}
-	const bool bWasJoining = Router.IsJoining();
-	const int Slot = Router.RoutePress(InEvent.Button, Stacks[0]->GetActive() == model::InputContext::Gameplay);
+	const bool bWasJoining{ Router.IsJoining() };
+	const int Slot{ Router.RoutePress(InEvent.Button, Stacks[0]->GetActive() == model::InputContext::Gameplay) };
 	if (Slot == model::InputRouter::IgnoredPress && !bWasJoining && Stacks[0]->GetActive() == model::InputContext::Gameplay)
 	{
 		// A device that drives no slot (a lost pad, a spare keyboard half) can still pause the game.
@@ -274,7 +274,7 @@ void InputManager::RemoveListener(const ListenerId InId)
 
 model::InputContextStack::ContextId InputManager::PushContext(const model::InputContext InContext)
 {
-	model::InputContextStack::ContextId Id = 0;
+	model::InputContextStack::ContextId Id{ 0 };
 	for (const TUniquePtr<model::InputContextStack>& Stack : Stacks)
 	{
 		Id = Stack->Push(InContext);
@@ -307,10 +307,10 @@ const model::InputBindings& InputManager::GetBindings() const
 
 const model::InputButton* InputManager::FindSlotButton(const model::InputContext InContext, const model::InputAction InAction, const std::size_t InSlot) const
 {
-	const model::InputDevice Device = GetLastDevice(InSlot);
+	const model::InputDevice Device{ GetLastDevice(InSlot) };
 	if (Device == model::InputDevice::Keyboard && Router.GetMode() == model::PlayMode::Local && InSlot < model::MaxPlayerSlots)
 	{
-		const model::DeviceId SlotDevice = Router.GetDeviceOfSlot(InSlot);
+		const model::DeviceId SlotDevice{ Router.GetDeviceOfSlot(InSlot) };
 		for (const model::InputButton& Button : Bindings.GetButtons(InContext, InAction))
 		{
 			if (Button.Device == model::InputDevice::Keyboard && model::InputRouter::DeviceOf(Button) == SlotDevice)
@@ -368,7 +368,7 @@ void InputManager::Dispatch(const model::InputEvent& InEvent)
 		auto* const Found = Listeners.Find(Id);
 		if (Found)
 		{
-			const ActionHandler Handler = *Found;
+			const ActionHandler Handler{ *Found };
 			Handler(InEvent);
 		}
 	}

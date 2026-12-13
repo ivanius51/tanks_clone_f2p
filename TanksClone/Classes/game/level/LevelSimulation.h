@@ -46,10 +46,10 @@ public:
 	{
 		ports::FViewLayer World;
 		model::RectF Playfield;
-		const LevelData* Level = nullptr;
+		const LevelData* Level{ nullptr };
 		const TMap<char, TArray<model::Vec2f>>* EnemySpawns = nullptr;
-		model::GameSession* Session = nullptr;
-		BattleDirector* Director = nullptr;
+		model::GameSession* Session{ nullptr };
+		BattleDirector* Director{ nullptr };
 		/** Shows a line of text to the player (level name, waves, script captions); the text is already translated. */
 		TFunction<void(const std::string&)> ShowBanner;
 		/** The player's tank, or null. */
@@ -113,8 +113,8 @@ private:
 	bool bSlotPresent[model::MaxPlayerSlots] = {};
 	/** A seat whose tank was destroyed gets no new one before the next level. */
 	bool bSeatDied[model::MaxPlayerSlots] = {};
-	bool bRecordedSlots = false;
-	int AllyCallsSeen = 0;
+	bool bRecordedSlots{ false };
+	int AllyCallsSeen{ 0 };
 	TUniquePtr<EnemySpawner>& Spawner;
 	TUniquePtr<SceneScript>& Script;
 	model::LevelOutcome& Outcome;

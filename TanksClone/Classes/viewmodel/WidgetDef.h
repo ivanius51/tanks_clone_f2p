@@ -19,10 +19,13 @@ struct ColorRef
 {
 	std::string Name;
 	model::Color Literal;
-	bool bLiteral = false;
+	bool bLiteral{ false };
 
 	ColorRef() = default;
-	explicit ColorRef(std::string InName) : Name(std::move(InName)) {}
+	explicit ColorRef(std::string InName)
+		: Name(std::move(InName))
+	{
+	}
 
 	bool IsSet() const { return bLiteral || !Name.empty(); }
 	bool FromConfig(const model::IConfigNode& InNode);
@@ -32,9 +35,9 @@ struct ColorRef
 /** A gradient a widget file gives as { "direction": "vertical", "stops": [color, ...] } with up to model::MaxGradientStops colors, each a shared color name or [r, g, b, a]. */
 struct GradientRef
 {
-	model::GradientDirection Direction = model::GradientDirection::Vertical;
+	model::GradientDirection Direction{ model::GradientDirection::Vertical };
 	std::array<ColorRef, model::MaxGradientStops> Stops;
-	int Count = 0;
+	int Count{ 0 };
 
 	bool IsSet() const { return Count >= 2; }
 	bool FromConfig(const model::IConfigNode& InNode);
@@ -71,58 +74,58 @@ enum class WidgetGlyph
 struct WidgetChildDef
 {
 	std::string Id;
-	WidgetPart Part = WidgetPart::Spacer;
+	WidgetPart Part{ WidgetPart::Spacer };
 	std::string Widget;
 	std::string Text;
 	std::string TextKey;
 	std::string Frame;
 	std::string Image;
 	std::string Fit;
-	float FontSize = 0.0f;
-	bool bDecorative = false;
-	float IconCrop = 0.0f;
+	float FontSize{ 0.0f };
+	bool bDecorative{ false };
+	float IconCrop{ 0.0f };
 	ColorRef TextColor{ "text" };
 	ColorRef FillColor;
 	GradientRef FillGradient;
 	ColorRef BorderColor;
 	ColorRef BackColor;
-	float AnimTime = 0.0f;
+	float AnimTime{ 0.0f };
 	ColorRef TrailColor;
-	float TrailDelay = 0.0f;
-	model::Easing AnimEase = model::Easing::Linear;
-	WidgetGlyph Glyph = WidgetGlyph::ChevronLeft;
-	float BorderWidth = 0.0f;
-	bool bDashed = false;
-	float GridStep = 0.0f;
-	int GridMajorEvery = 0;
+	float TrailDelay{ 0.0f };
+	model::Easing AnimEase{ model::Easing::Linear };
+	WidgetGlyph Glyph{ WidgetGlyph::ChevronLeft };
+	float BorderWidth{ 0.0f };
+	bool bDashed{ false };
+	float GridStep{ 0.0f };
+	int GridMajorEvery{ 0 };
 	ColorRef GridColor;
 	ColorRef GridMajorColor;
-	bool bShrinkToFit = false;
-	float MaxWidth = 0.0f;
-	float MinScale = 0.0f;
-	int MaxChars = 0;
-	bool bWrap = false;
+	bool bShrinkToFit{ false };
+	float MaxWidth{ 0.0f };
+	float MinScale{ 0.0f };
+	int MaxChars{ 0 };
+	bool bWrap{ false };
 	model::Vec2f Size;
 	model::Vec2f Anchor{ 0.5f, 0.5f };
 	model::Vec2f Offset;
 	model::Vec2f Pivot;
-	bool bHasPivot = false;
-	float Radius = 0.0f;
-	bool bFill = false;
-	float Grow = 0.0f;
-	bool bStretch = false;
-	bool bFillX = false;
-	bool bFillY = false;
-	bool bHasAlign = false;
-	model::LayoutAlign Align = model::LayoutAlign::Center;
-	float Opacity = 1.0f;
-	bool bVisible = true;
-	float Rotation = 0.0f;
-	float Scale = 1.0f;
-	float ScaleX = -1.0f;
-	float ScaleY = -1.0f;
-	bool bTiled = false;
-	int ZOrder = 0;
+	bool bHasPivot{ false };
+	float Radius{ 0.0f };
+	bool bFill{ false };
+	float Grow{ 0.0f };
+	bool bStretch{ false };
+	bool bFillX{ false };
+	bool bFillY{ false };
+	bool bHasAlign{ false };
+	model::LayoutAlign Align{ model::LayoutAlign::Center };
+	float Opacity{ 1.0f };
+	bool bVisible{ true };
+	float Rotation{ 0.0f };
+	float Scale{ 1.0f };
+	float ScaleX{ -1.0f };
+	float ScaleY{ -1.0f };
+	bool bTiled{ false };
+	int ZOrder{ 0 };
 
 	std::string Animation;
 	std::string ShowIf;
@@ -132,7 +135,7 @@ struct WidgetChildDef
 	ColorRef HoverFill;
 	ColorRef PressFill;
 	ColorRef HoverBorder;
-	float HoverOpacity = -1.0f;
+	float HoverOpacity{ -1.0f };
 
 	model::JsonValue ToConfig() const;
 };
@@ -144,12 +147,12 @@ struct WidgetDef
 	model::LayoutRules Rules;
 	TArray<WidgetChildDef> Children;
 	std::string OnClick;
-	bool bScaleWithText = false;
-	bool bClip = false;
-	bool bTouchable = true;
-	bool bSlider = false;
-	bool bScreen = false;
-	int Layer = 0;
+	bool bScaleWithText{ false };
+	bool bClip{ false };
+	bool bTouchable{ true };
+	bool bSlider{ false };
+	bool bScreen{ false };
+	int Layer{ 0 };
 	model::JsonValue Variants;
 
 	static WidgetDef FromConfig(const model::IConfigNode& InNode, const std::string& InId, TArray<std::string>& OutMissing, std::string_view InVariant = {});

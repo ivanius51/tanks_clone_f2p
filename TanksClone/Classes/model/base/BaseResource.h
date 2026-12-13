@@ -54,7 +54,7 @@ struct TResourceRegistryBase : public TRefCounted
 	/** Returns true if this call started the load; false if coalesced onto an in-flight load. */
 	bool EnqueueOrCoalesce(FPersistentString InName, const FCallback& InCallback)
 	{
-		TArray<FCallback>& Waiting = Pending[InName];
+		TArray<FCallback>& Waiting{ Pending[InName] };
 		Waiting.EmplaceBack(InCallback);
 		return Waiting.Size() == 1;
 	}

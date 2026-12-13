@@ -28,7 +28,7 @@ public:
 	struct GroupView
 	{
 		Vec2f Focus;
-		float Scale = 1.0f;
+		float Scale{ 1.0f };
 	};
 
 	/**

@@ -86,7 +86,7 @@ private:
 	struct Snapshot
 	{
 		MenuDef Def;
-		int Selected = NoneSelected;
+		int Selected{ NoneSelected };
 	};
 
 	std::string* FindField(MenuField InField);
@@ -95,8 +95,8 @@ private:
 	void PushUndo();
 
 	MenuDef Def;
-	int Selected = NoneSelected;
-	bool bStyleSelected = false;
+	int Selected{ NoneSelected };
+	bool bStyleSelected{ false };
 	TArray<Snapshot> UndoStack;
 	TArray<Snapshot> RedoStack;
 	std::string SavedText;

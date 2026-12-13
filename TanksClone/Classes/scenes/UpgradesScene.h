@@ -57,8 +57,8 @@ public:
 private:
 	struct NodeView
 	{
-		LayoutWidget* Root = nullptr;
-		cocos2d::DrawNode* Frame = nullptr;
+		LayoutWidget* Root{ nullptr };
+		cocos2d::DrawNode* Frame{ nullptr };
 	};
 
 	void BuildBlueprint();
@@ -94,8 +94,8 @@ private:
 	/** What a drag moves: a branch's origin, or its node on step Step (0 is the anchor). */
 	struct Handle
 	{
-		int Branch = -1;
-		int Step = -1;
+		int Branch{ -1 };
+		int Step{ -1 };
 	};
 
 	void OpenLayoutEditor();
@@ -119,35 +119,35 @@ private:
 	std::string SelectedWeapon;
 	TArray<viewmodel::UpgradeWeaponTab> WeaponTabs;
 	TArray<cocos2d::Vec2> TabHomes;
-	bool bWeaponsOpen = false;
-	cocos2d::DrawNode* Links = nullptr;
-	cocos2d::DrawNode* TabLinks = nullptr;
-	float WeaponsMoveLeft = 0.0f;
-	cocos2d::DrawNode* FocusRing = nullptr;
-	LayoutWidget* BoxTitle = nullptr;
-	LayoutWidget* Texts = nullptr;
-	widgets::Button* Buy = nullptr;
-	widgets::Button* ProfilePick = nullptr;
-	std::size_t BuyerIndex = 0;
-	int Focused = 0;
+	bool bWeaponsOpen{ false };
+	cocos2d::DrawNode* Links{ nullptr };
+	cocos2d::DrawNode* TabLinks{ nullptr };
+	float WeaponsMoveLeft{ 0.0f };
+	cocos2d::DrawNode* FocusRing{ nullptr };
+	LayoutWidget* BoxTitle{ nullptr };
+	LayoutWidget* Texts{ nullptr };
+	widgets::Button* Buy{ nullptr };
+	widgets::Button* ProfilePick{ nullptr };
+	std::size_t BuyerIndex{ 0 };
+	int Focused{ 0 };
 	TArray<model::UpgradeTreeNode> Placed;
 	TArray<model::UpgradeBranch> Branches;
 	/** The branches as the file has them, to write only what moved. */
 	TArray<model::UpgradeBranch> SavedBranches;
-	bool bEditingLayout = false;
+	bool bEditingLayout{ false };
 	/** Back was pressed with unsaved moves: the next one leaves. */
-	bool bDiscardAsked = false;
-	LayoutWidget* PanelButtons = nullptr;
+	bool bDiscardAsked{ false };
+	LayoutWidget* PanelButtons{ nullptr };
 	Handle Dragged;
-	int Pressed = -1;
+	int Pressed{ -1 };
 	cocos2d::Vec2 PressPoint;
-	bool bDragging = false;
-	cocos2d::Node* IconPicker = nullptr;
+	bool bDragging{ false };
+	cocos2d::Node* IconPicker{ nullptr };
 	TArray<std::pair<std::string, cocos2d::Vec2>> PickerIcons;
 	/** Node index and its new icon, not saved yet. */
 	TArray<std::pair<int, std::string>> NewIcons;
-	cocos2d::DrawNode* Handles = nullptr;
-	widgets::Button* Save = nullptr;
-	cocos2d::Label* EditMessage = nullptr;
+	cocos2d::DrawNode* Handles{ nullptr };
+	widgets::Button* Save{ nullptr };
+	cocos2d::Label* EditMessage{ nullptr };
 };
 } // namespace game::view::cocos

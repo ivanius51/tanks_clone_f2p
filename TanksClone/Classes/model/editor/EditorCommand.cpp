@@ -174,7 +174,7 @@ SetPointCommand::SetPointCommand(const EditorCell& InCell, std::string InName)
 void SetPointCommand::Apply(EditorDocument& InDocument)
 {
 	OldLayers = InDocument.GetLayers();
-	LevelLayers Layers = OldLayers;
+	LevelLayers Layers{ OldLayers };
 	const LevelPoint* const Existing = Layers.FindPointAt(Cell.Column, Cell.Row);
 	if (Existing && Existing->Name != Name)
 	{

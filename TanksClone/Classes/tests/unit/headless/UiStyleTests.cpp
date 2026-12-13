@@ -153,9 +153,9 @@ void AddUiStyleTests(TestSuite& InSuite)
 {
 	InSuite.Add("UI style: fields keep their defaults and missing keys are recorded with their path", [](TestContext& InContext)
 		{
-						const auto Root = JsonConfigNode::Parse(R"({"top": {"padding": 5, "anchor": "top_right"}, "slots": {"max": "many"}})", "test");
+						const auto Root{ JsonConfigNode::Parse(R"({"top": {"padding": 5, "anchor": "top_right"}, "slots": {"max": "many"}})", "test") };
 						TArray<std::string> Missing;
-						const viewmodel::HudLayout Hud = viewmodel::HudLayout::FromConfig(Root.Get(), Missing);
+						const viewmodel::HudLayout Hud{ viewmodel::HudLayout::FromConfig(Root.Get(), Missing) };
 						InContext.ExpectNear(Hud.TopPadding, 5.0f, 0.001f, "a present value is read");
 						InContext.Expect(Hud.TopAnchor == model::ScreenAnchor::TopRight, "anchors are read by name");
 						InContext.ExpectNear(Hud.TopFontSize, viewmodel::HudLayout().TopFontSize, 0.001f, "a missing value keeps its default");
@@ -165,12 +165,12 @@ void AddUiStyleTests(TestSuite& InSuite)
 						InContext.Expect(!Has("top.padding") && !Has("top.anchor"), "read keys are not");
 
 						TArray<std::string> NoFile;
-						const viewmodel::MenuLayout Menu = viewmodel::MenuLayout::FromConfig(nullptr, NoFile);
+						const viewmodel::MenuLayout Menu{ viewmodel::MenuLayout::FromConfig(nullptr, NoFile) };
 						InContext.Expect(!NoFile.IsEmpty(), "a missing file gives the defaults and reports every key"); });
 
 	InSuite.Add("UI style: the shipped configs/ui files have every key", [](TestContext& InContext)
 		{
-						const ConfigReader& Reader = GameContext::Get<ConfigReader>();
+						const ConfigReader& Reader{ GameContext::Get<ConfigReader>() };
 						const auto Check = [&InContext, &Reader](const std::string& InId, const auto& InLoad)
 							{
 								TArray<std::string> Missing;

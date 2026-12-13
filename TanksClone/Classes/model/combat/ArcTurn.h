@@ -29,10 +29,10 @@ private:
 	float GetLength() const;
 
 	Vec2f Center;
-	float From = 0.0f;
-	float Delta = 0.0f;
-	float Radius = 0.0f;
-	float Driven = 0.0f;
-	bool bIsTurning = false;
+	float From{ 0.0f };
+	float Delta{ 0.0f };
+	float Radius{ 0.0f };
+	float Driven{ 0.0f };
+	bool bIsTurning{ false };
 };
 } // namespace game::model

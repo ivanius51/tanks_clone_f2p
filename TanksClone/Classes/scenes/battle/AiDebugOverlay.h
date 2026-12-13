@@ -27,12 +27,12 @@ public:
 private:
 	void DrawBotDebug(PlayerBot* InBot, const Vehicle* InPlayer, std::string& InOutPanel);
 
-	bool bShown = false;
-	cocos2d::Node* AiDebugLayer = nullptr;
-	cocos2d::DrawNode* AiDebugDraw = nullptr;
+	bool bShown{ false };
+	cocos2d::Node* AiDebugLayer{ nullptr };
+	cocos2d::DrawNode* AiDebugDraw{ nullptr };
 	TArray<cocos2d::Label*> AiDebugLabels;
-	cocos2d::Label* AiDebugPanel = nullptr;
-	cocos2d::Label* AiBotPanel = nullptr;
-	cocos2d::DrawNode* AiPanelBackground = nullptr;
+	cocos2d::Label* AiDebugPanel{ nullptr };
+	cocos2d::Label* AiBotPanel{ nullptr };
+	cocos2d::DrawNode* AiPanelBackground{ nullptr };
 };
 } // namespace game::view::cocos

@@ -48,22 +48,22 @@ namespace
 {
 	std::string ArgumentValue(const std::string_view InName)
 	{
-		const std::string Line = GetCommandLineA();
-		const size_t At = Line.find(InName);
+		const std::string Line{ GetCommandLineA() };
+		const size_t At{ Line.find(InName) };
 		if (At == std::string::npos)
 		{
 			return {};
 		}
-		const size_t ValueAt = At + InName.size();
+		const size_t ValueAt{ At + InName.size() };
 		if (ValueAt >= Line.size() || Line[ValueAt] != '=')
 		{
 			return {};
 		}
-		const size_t End = Line.find(' ', ValueAt);
+		const size_t End{ Line.find(' ', ValueAt) };
 		return Line.substr(ValueAt + 1, End == std::string::npos ? std::string::npos : End - ValueAt - 1);
 	}
 
-	bool GbLive = false;
+	bool GbLive{ false };
 
 	/** Keeps the last log lines for the live screen and passes every line on to the real sink. */
 	class RecentLogSink : public ports::ILogSink
@@ -107,7 +107,7 @@ namespace
 	/** One screen: home, the map with its legend, then the latest log lines, and clear what is left of the old one. */
 	void DrawLiveScreen(const LevelRunner& InRunner, const RecentLogSink& InLog, const int InLevel, const double InWall, const float InSeconds)
 	{
-		std::string Screen = "\x1b[H";
+		std::string Screen{ "\x1b[H" };
 		char Header[160];
 		std::snprintf(Header, sizeof(Header), "level %d  %.0f s played  %.1fx real time", InLevel, InSeconds, InWall > 0.0 ? InSeconds / InWall : 0.0);
 		Screen += std::string(Header) + "\n" + InRunner.DescribeMap(' ', 3) + "\n--- log ---\n";
@@ -145,14 +145,14 @@ namespace
 	void OpenConsole()
 	{
 		// Started with its output piped to a file or a tool (the tuner): keep that pipe, a console would swallow the text.
-		const DWORD OutType = GetFileType(GetStdHandle(STD_OUTPUT_HANDLE));
+		const DWORD OutType{ GetFileType(GetStdHandle(STD_OUTPUT_HANDLE)) };
 		if (OutType == FILE_TYPE_PIPE || OutType == FILE_TYPE_DISK)
 		{
 			return;
 		}
 		if (AllocConsole() || GetConsoleWindow())
 		{
-			FILE* Unused = nullptr;
+			FILE* Unused{ nullptr };
 			freopen_s(&Unused, "CONOUT$", "w", stdout);
 			freopen_s(&Unused, "CONOUT$", "w", stderr);
 		}
@@ -205,10 +205,10 @@ namespace
 		LevelRunner Runner;
 		const ResourceManifest Manifest;
 		// A level played by hand is recorded in the game's own folder: the game lists it and plays it back (a bot's run only with --sim-record).
-		const bool bRecord = !bInBot || std::strstr(GetCommandLineA(), "--sim-record") != nullptr;
+		const bool bRecord{ !bInBot || std::strstr(GetCommandLineA(), "--sim-record") != nullptr };
 		if (bRecord)
 		{
-			const std::string Writable = cocos2d::FileUtils::getInstance()->getWritablePath() + "replays";
+			const std::string Writable{ cocos2d::FileUtils::getInstance()->getWritablePath() + "replays" };
 			Runner.SetLevelIndex(InLevelIndex);
 			Runner.StartRecording(0, std::filesystem::path(reinterpret_cast<const char8_t*>(Writable.c_str())));
 		}
@@ -218,11 +218,11 @@ namespace
 			DestroyAllObjects();
 			return 1;
 		}
-		float Owed = 0.0f;
-		float Seconds = 0.0f;
+		float Owed{ 0.0f };
+		float Seconds{ 0.0f };
 		// Without the bot the keys of the window drive the player, through the same bindings as the game's keyboard.
 		headless::ManualInputSource Keys;
-		model::InputContextStack::ContextId Context = 0;
+		model::InputContextStack::ContextId Context{ 0 };
 		if (!bInBot)
 		{
 			GameContext::Get().SetInputSource(&Keys);
@@ -252,7 +252,7 @@ namespace
 				OutFrame.Shapes.clear();
 				GameContext::Get<ObjectsFactory>().ForEachObject(EObjectType::Undefined, [&](const FGameObjectHandle& InObject)
 					{
-						const auto Body = ObjectCast<PhysicsObject>(InObject);
+						const auto Body{ ObjectCast<PhysicsObject>(InObject) };
 						if (!Body || Body->IsDestroying())
 						{
 							return;
@@ -275,7 +275,7 @@ namespace
 						default:
 							return;
 						}
-						const model::RectF Box = Body->GetCollisionRect();
+						const model::RectF Box{ Body->GetCollisionRect() };
 						Shape.X = Box.Origin.X;
 						Shape.Y = Box.Origin.Y;
 						Shape.Width = Box.Size.X;
@@ -289,7 +289,7 @@ namespace
 						}
 						if (const auto Standing = ObjectCast<Wall>(InObject))
 						{
-							const model::CellGrid& Mask = Standing->GetMask();
+							const model::CellGrid& Mask{ Standing->GetMask() };
 							Shape.CellsPerSide = Mask.GetCellsPerSide();
 							for (int Row = 0; Row < Shape.CellsPerSide; ++Row)
 							{
@@ -302,7 +302,7 @@ namespace
 						if (const auto Tank = ObjectCast<Vehicle>(InObject))
 						{
 							// The turn as the picture shows it, rounded to 15 degrees: the way it faces now, not the way it will.
-							const float Angle = std::round(Tank->GetRotation() / 15.0f) * 15.0f * 3.14159265f / 180.0f;
+							const float Angle{ std::round(Tank->GetRotation() / 15.0f) * 15.0f * 3.14159265f / 180.0f };
 							Shape.FacingX = std::sin(Angle);
 							Shape.FacingY = std::cos(Angle);
 							Shape.bTurning = Tank->IsTurning();
@@ -338,7 +338,7 @@ int RunSimulationNoWindow()
 	OpenConsole();
 	char Path[MAX_PATH] = "";
 	GetModuleFileNameA(nullptr, Path, MAX_PATH);
-	std::string Folder = Path;
+	std::string Folder{ Path };
 	Folder = Folder.substr(0, Folder.find_last_of("\\/") + 1);
 	cocos2d::FileUtils::getInstance()->setDefaultResourceRootPath(Folder + "Resources\\");
 
@@ -348,13 +348,13 @@ int RunSimulationNoWindow()
 	headless::NullViewFactory Views(TileSize);
 	GameContext::Get<ObjectsFactory>().SetViewFactory(Views);
 
-	const std::string Which = ArgumentValue("--sim");
-	const std::string SecondsText = ArgumentValue("--sim-seconds");
-	const float Limit = SecondsText.empty() ? 120.0f : static_cast<float>(std::atof(SecondsText.c_str()));
-	const bool bMaps = std::strstr(GetCommandLineA(), "--sim-map") != nullptr;
-	const std::string SpeedText = ArgumentValue("--sim-live");
-	const bool bLive = std::strstr(GetCommandLineA(), "--sim-live") != nullptr;
-	const float Speed = SpeedText.empty() ? 1.0f : std::max(0.1f, static_cast<float>(std::atof(SpeedText.c_str())));
+	const std::string Which{ ArgumentValue("--sim") };
+	const std::string SecondsText{ ArgumentValue("--sim-seconds") };
+	const float Limit{ SecondsText.empty() ? 120.0f : static_cast<float>(std::atof(SecondsText.c_str())) };
+	const bool bMaps{ std::strstr(GetCommandLineA(), "--sim-map") != nullptr };
+	const std::string SpeedText{ ArgumentValue("--sim-live") };
+	const bool bLive{ std::strstr(GetCommandLineA(), "--sim-live") != nullptr };
+	const float Speed{ SpeedText.empty() ? 1.0f : std::max(0.1f, static_cast<float>(std::atof(SpeedText.c_str()))) };
 	RecentLogSink Recent(model::Log::GetSink());
 	if (bLive)
 	{
@@ -362,8 +362,8 @@ int RunSimulationNoWindow()
 		GbLive = true;
 		FileLogSink::SetEchoToConsole(false);
 		model::Log::SetSink(&Recent);
-		const HANDLE Out = GetStdHandle(STD_OUTPUT_HANDLE);
-		DWORD Mode = 0;
+		const HANDLE Out{ GetStdHandle(STD_OUTPUT_HANDLE) };
+		DWORD Mode{ 0 };
 		if (GetConsoleMode(Out, &Mode))
 		{
 			SetConsoleMode(Out, Mode | ENABLE_VIRTUAL_TERMINAL_PROCESSING);
@@ -371,22 +371,22 @@ int RunSimulationNoWindow()
 		std::fputs("\x1b[2J", stdout);
 	}
 	// "--sim-gdi[=speed]": a window with the collision boxes and circles, redrawn as the level plays.
-	const bool bGdi = std::strstr(GetCommandLineA(), "--sim-gdi") != nullptr;
-	const std::string GdiSpeedText = ArgumentValue("--sim-gdi");
-	const float GdiSpeed = GdiSpeedText.empty() ? 1.0f : std::max(0.1f, static_cast<float>(std::atof(GdiSpeedText.c_str())));
-	const bool bBot = std::strstr(GetCommandLineA(), "--sim-nobot") == nullptr;
-	const std::string SeedText = ArgumentValue("--sim-seed");
-	const std::uint64_t SeedBase = SeedText.empty() ? 1000 : static_cast<std::uint64_t>(std::atoll(SeedText.c_str()));
-	const int Count = LevelLoader::GetBuiltinCount();
-	const int First = Which.empty() ? 0 : std::max(0, std::atoi(Which.c_str()) - 1);
-	const int Last = Which.empty() ? Count : std::min(Count, First + 1);
+	const bool bGdi{ std::strstr(GetCommandLineA(), "--sim-gdi") != nullptr };
+	const std::string GdiSpeedText{ ArgumentValue("--sim-gdi") };
+	const float GdiSpeed{ GdiSpeedText.empty() ? 1.0f : std::max(0.1f, static_cast<float>(std::atof(GdiSpeedText.c_str()))) };
+	const bool bBot{ std::strstr(GetCommandLineA(), "--sim-nobot") == nullptr };
+	const std::string SeedText{ ArgumentValue("--sim-seed") };
+	const std::uint64_t SeedBase{ SeedText.empty() ? 1000 : static_cast<std::uint64_t>(std::atoll(SeedText.c_str())) };
+	const int Count{ LevelLoader::GetBuiltinCount() };
+	const int First{ Which.empty() ? 0 : std::max(0, std::atoi(Which.c_str()) - 1) };
+	const int Last{ Which.empty() ? Count : std::min(Count, First + 1) };
 
 	if (bGdi)
 	{
 		return ShowLevelCollisions(Views, Which.empty() ? 0 : std::max(0, std::atoi(Which.c_str()) - 1), GdiSpeed, bBot);
 	}
 	Say("simulation with no window: levels " + std::to_string(First + 1) + ".." + std::to_string(Last) + ", up to " + std::to_string(static_cast<int>(Limit)) + " s each, bot " + (bBot ? "on" : "off"));
-	int Failed = 0;
+	int Failed{ 0 };
 	for (int Index = First; Index < Last; ++Index)
 	{
 		LevelData Level;
@@ -396,15 +396,15 @@ int RunSimulationNoWindow()
 			++Failed;
 			continue;
 		}
-		const auto Begin = std::chrono::steady_clock::now();
-		float Seconds = 0.0f;
-		bool bFinished = false;
-		bool bWon = false;
-		int Kills = 0;
-		int Total = 0;
-		int Shots = 0;
-		int Damage = 0;
-		int Hits = 0;
+		const auto Begin{ std::chrono::steady_clock::now() };
+		float Seconds{ 0.0f };
+		bool bFinished{ false };
+		bool bWon{ false };
+		int Kills{ 0 };
+		int Total{ 0 };
+		int Shots{ 0 };
+		int Damage{ 0 };
+		int Hits{ 0 };
 		{
 			// A fixed seed per level (--sim-seed=N changes it): the same tables play the same game, so a change in the tables is the only thing that moves the result.
 			model::GameRandom().SetSeed(SeedBase + static_cast<std::uint64_t>(Index + 1));
@@ -427,8 +427,8 @@ int RunSimulationNoWindow()
 				if (bLive)
 				{
 					// About 30 screens a second; the steps per screen follow the speed (1 is real time).
-					const auto FrameStart = std::chrono::steady_clock::now();
-					const int Steps = std::max(1, static_cast<int>(std::lround(2.0f * Speed)));
+					const auto FrameStart{ std::chrono::steady_clock::now() };
+					const int Steps{ std::max(1, static_cast<int>(std::lround(2.0f * Speed))) };
 					for (int Step = 0; Step < Steps && !Runner.IsFinished(); ++Step)
 					{
 						Runner.Step(1.0f / 60.0f);
@@ -439,7 +439,7 @@ int RunSimulationNoWindow()
 					continue;
 				}
 				Seconds += Runner.RunUntilFinished(1.0f / 60.0f, 10.0f);
-				const double Wall = std::chrono::duration<double>(std::chrono::steady_clock::now() - Begin).count();
+				const double Wall{ std::chrono::duration<double>(std::chrono::steady_clock::now() - Begin).count() };
 				std::printf("\r  level %d: %5.0f s played, %d kills of %d, %.0fx real time   ", Index + 1, Seconds, Runner.GetSession().Kills, Runner.GetSession().TotalEnemies, Wall > 0.0 ? Seconds / Wall : 0.0);
 				std::fflush(stdout);
 			}
@@ -459,7 +459,7 @@ int RunSimulationNoWindow()
 			}
 			DestroyAllObjects();
 		}
-		const double Wall = std::chrono::duration<double>(std::chrono::steady_clock::now() - Begin).count();
+		const double Wall{ std::chrono::duration<double>(std::chrono::steady_clock::now() - Begin).count() };
 		char Line[256];
 		std::snprintf(Line, sizeof(Line), "level %d: %s after %.0f s of play (%.2f s real, %.0fx), kills %d of %d", Index + 1, bFinished ? (bWon ? "won" : "lost") : "not finished", Seconds, Wall, Wall > 0.0 ? Seconds / Wall : 0.0, Kills, Total);
 		std::printf("\r%-100s\n", "");

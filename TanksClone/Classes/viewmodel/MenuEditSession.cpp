@@ -10,14 +10,12 @@ namespace game::viewmodel
 
 namespace
 {
-	constexpr std::array<std::pair<MenuField, const char*>, 6> FieldNames = { {
-		{ MenuField::Kind, "kind" },
+	constexpr std::array<std::pair<MenuField, const char*>, 6> FieldNames = { { { MenuField::Kind, "kind" },
 		{ MenuField::TextKey, "text" },
 		{ MenuField::Value, "value" },
 		{ MenuField::Action, "action" },
 		{ MenuField::When, "when" },
-		{ MenuField::EnabledWhen, "enabled when" }
-	} };
+		{ MenuField::EnabledWhen, "enabled when" } } };
 }
 
 MenuEditSession::MenuEditSession(MenuDef InDef)
@@ -86,8 +84,9 @@ bool MenuEditSession::IsStyleSelected() const
 
 float MenuEditSession::GetMetric(const MenuMetric InMetric) const
 {
-	const MenuButtonMetrics& Button = Def.Button;
-	return InMetric == MenuMetric::ButtonWidth ? Button.Width : InMetric == MenuMetric::ButtonHeight ? Button.Height : Button.Spacing;
+	const MenuButtonMetrics& Button{ Def.Button };
+	return InMetric == MenuMetric::ButtonWidth ? Button.Width : InMetric == MenuMetric::ButtonHeight ? Button.Height
+																									 : Button.Spacing;
 }
 
 void MenuEditSession::NudgeMetric(const MenuMetric InMetric, const int InDirection)
@@ -97,8 +96,9 @@ void MenuEditSession::NudgeMetric(const MenuMetric InMetric, const int InDirecti
 		return;
 	}
 	PushUndo();
-	MenuButtonMetrics& Button = Def.Button;
-	float& Value = InMetric == MenuMetric::ButtonWidth ? Button.Width : InMetric == MenuMetric::ButtonHeight ? Button.Height : Button.Spacing;
+	MenuButtonMetrics& Button{ Def.Button };
+	float& Value{ InMetric == MenuMetric::ButtonWidth ? Button.Width : InMetric == MenuMetric::ButtonHeight ? Button.Height
+																											: Button.Spacing };
 	Value = std::max(0.0f, Value + (InMetric == MenuMetric::ButtonSpacing ? 1.0f : 4.0f) * static_cast<float>(InDirection));
 }
 
@@ -113,15 +113,21 @@ const std::string* MenuEditSession::FindField(const MenuField InField) const
 	{
 		return nullptr;
 	}
-	const MenuItemDef& Item = Def.Items[static_cast<size_t>(Selected)];
+	const MenuItemDef& Item{ Def.Items[static_cast<size_t>(Selected)] };
 	switch (InField)
 	{
-	case MenuField::Kind: return &Item.Kind;
-	case MenuField::TextKey: return &Item.TextKey;
-	case MenuField::Value: return &Item.ValueId;
-	case MenuField::Action: return &Item.Action;
-	case MenuField::When: return &Item.When;
-	case MenuField::EnabledWhen: return &Item.EnabledWhen;
+	case MenuField::Kind:
+		return &Item.Kind;
+	case MenuField::TextKey:
+		return &Item.TextKey;
+	case MenuField::Value:
+		return &Item.ValueId;
+	case MenuField::Action:
+		return &Item.Action;
+	case MenuField::When:
+		return &Item.When;
+	case MenuField::EnabledWhen:
+		return &Item.EnabledWhen;
 	}
 	return nullptr;
 }
@@ -147,10 +153,10 @@ void MenuEditSession::Cycle(const MenuField InField, const int InDirection, cons
 	}
 	TArray<std::string> Options{ std::string() };
 	Options.Insert(Options.end(), InChoices.begin(), InChoices.end());
-	const auto Current = std::find(Options.begin(), Options.end(), *Field);
-	const int Count = static_cast<int>(Options.Size());
-	const int From = Current == Options.end() ? 0 : static_cast<int>(Current - Options.begin());
-	const int To = (((From + InDirection) % Count) + Count) % Count;
+	const auto Current{ std::find(Options.begin(), Options.end(), *Field) };
+	const int Count{ static_cast<int>(Options.Size()) };
+	const int From{ Current == Options.end() ? 0 : static_cast<int>(Current - Options.begin()) };
+	const int To{ (((From + InDirection) % Count) + Count) % Count };
 	if (Options[static_cast<size_t>(To)] == *Field)
 	{
 		return;
@@ -176,8 +182,9 @@ float MenuEditSession::GetNumber(const MenuNumber InNumber) const
 	{
 		return 0.0f;
 	}
-	const MenuItemDef& Item = Def.Items[static_cast<size_t>(Selected)];
-	return InNumber == MenuNumber::Min ? Item.Min : InNumber == MenuNumber::Max ? Item.Max : Item.Step;
+	const MenuItemDef& Item{ Def.Items[static_cast<size_t>(Selected)] };
+	return InNumber == MenuNumber::Min ? Item.Min : InNumber == MenuNumber::Max ? Item.Max
+																				: Item.Step;
 }
 
 void MenuEditSession::NudgeNumber(const MenuNumber InNumber, const int InDirection)
@@ -187,9 +194,10 @@ void MenuEditSession::NudgeNumber(const MenuNumber InNumber, const int InDirecti
 		return;
 	}
 	PushUndo();
-	MenuItemDef& Item = Def.Items[static_cast<size_t>(Selected)];
-	const float Unit = InNumber == MenuNumber::Step ? 1.0f : std::max(1.0f, Item.Step);
-	float& Value = InNumber == MenuNumber::Min ? Item.Min : InNumber == MenuNumber::Max ? Item.Max : Item.Step;
+	MenuItemDef& Item{ Def.Items[static_cast<size_t>(Selected)] };
+	const float Unit{ InNumber == MenuNumber::Step ? 1.0f : std::max(1.0f, Item.Step) };
+	float& Value{ InNumber == MenuNumber::Min ? Item.Min : InNumber == MenuNumber::Max ? Item.Max
+																					   : Item.Step };
 	Value = std::max(0.0f, Value + InDirection * Unit);
 }
 
@@ -225,13 +233,13 @@ void MenuEditSession::ToggleDebug()
 		return;
 	}
 	PushUndo();
-	MenuItemDef& Item = Def.Items[static_cast<size_t>(Selected)];
+	MenuItemDef& Item{ Def.Items[static_cast<size_t>(Selected)] };
 	Item.bDebug = !Item.bDebug;
 }
 
 bool MenuEditSession::CanMove(const int InDirection) const
 {
-	const int Target = Selected + InDirection;
+	const int Target{ Selected + InDirection };
 	return HasSelection() && Target >= 0 && Target < static_cast<int>(Def.Items.Size());
 }
 
@@ -250,8 +258,9 @@ std::string MenuEditSession::MakeUniqueId(const std::string& InBase) const
 {
 	for (int Number = 2;; ++Number)
 	{
-		const std::string Candidate = InBase + "_" + std::to_string(Number);
-		const bool bTaken = std::any_of(Def.Items.begin(), Def.Items.end(), [&Candidate](const MenuItemDef& InItem) { return InItem.Id == Candidate; });
+		const std::string Candidate{ InBase + "_" + std::to_string(Number) };
+		const bool bTaken = std::any_of(Def.Items.begin(), Def.Items.end(), [&Candidate](const MenuItemDef& InItem)
+			{ return InItem.Id == Candidate; });
 		if (!bTaken)
 		{
 			return Candidate;
@@ -266,7 +275,7 @@ void MenuEditSession::DuplicateSelected()
 		return;
 	}
 	PushUndo();
-	MenuItemDef Copy = Def.Items[static_cast<size_t>(Selected)];
+	MenuItemDef Copy{ Def.Items[static_cast<size_t>(Selected)] };
 	Copy.Id = MakeUniqueId(Copy.Id);
 	Def.Items.Insert(Def.Items.begin() + Selected + 1, Copy);
 	++Selected;

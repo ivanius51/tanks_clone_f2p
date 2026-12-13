@@ -18,13 +18,13 @@ bool DeviceRegistry::IsSamePad(const HubDevice& InA, const HubDevice& InB)
 	{
 		return true;
 	}
-	const bool bSameModel = InA.VendorId != 0 && InA.VendorId == InB.VendorId && InA.ProductId == InB.ProductId;
+	const bool bSameModel{ InA.VendorId != 0 && InA.VendorId == InB.VendorId && InA.ProductId == InB.ProductId };
 	return bSameModel && (InA.bVirtual || InB.bVirtual);
 }
 
 std::size_t DeviceRegistry::BestReport(const Device& InDevice)
 {
-	std::size_t Best = 0;
+	std::size_t Best{ 0 };
 	for (std::size_t Index = 1; Index < InDevice.Reports.Size(); ++Index)
 	{
 		if (InDevice.Reports[Index].Key.Backend > InDevice.Reports[Best].Key.Backend)
@@ -49,7 +49,7 @@ DeviceId DeviceRegistry::Connect(const HubDevice& InDevice)
 	}
 	if (InDevice.Kind != DeviceKind::Gamepad)
 	{
-		const DeviceId Fixed = InDevice.Kind == DeviceKind::KeyboardWasd ? KeyboardWasdDevice : KeyboardArrowsDevice;
+		const DeviceId Fixed{ InDevice.Kind == DeviceKind::KeyboardWasd ? KeyboardWasdDevice : KeyboardArrowsDevice };
 		for (Device& Existing : Devices)
 		{
 			if (Existing.Id == Fixed)
@@ -93,7 +93,7 @@ void DeviceRegistry::Disconnect(const DeviceKey& InKey)
 {
 	for (std::size_t DeviceIndex = 0; DeviceIndex < Devices.Size(); ++DeviceIndex)
 	{
-		Device& Existing = Devices[DeviceIndex];
+		Device& Existing{ Devices[DeviceIndex] };
 		for (std::size_t Index = 0; Index < Existing.Reports.Size(); ++Index)
 		{
 			if (!(Existing.Reports[Index].Key == InKey))
@@ -103,7 +103,7 @@ void DeviceRegistry::Disconnect(const DeviceKey& InKey)
 			Existing.Reports.RemoveAt(Index);
 			if (Existing.Reports.IsEmpty())
 			{
-				const DeviceId Gone = Existing.Id;
+				const DeviceId Gone{ Existing.Id };
 				Devices.RemoveAt(DeviceIndex);
 				if (OnDisconnected)
 				{
@@ -178,12 +178,12 @@ void PlayerSlotMap::ReleaseSlot(const std::size_t InSlot)
 
 int PlayerSlotMap::Claim(const DeviceId InDevice, const FPersistentString& InIdentity)
 {
-	const int Existing = SlotOf(InDevice);
+	const int Existing{ SlotOf(InDevice) };
 	if (Existing >= 0)
 	{
 		return Existing;
 	}
-	const int Resumed = TryResume(InDevice, InIdentity);
+	const int Resumed{ TryResume(InDevice, InIdentity) };
 	if (Resumed >= 0)
 	{
 		return Resumed;
@@ -219,7 +219,7 @@ int PlayerSlotMap::TryResume(const DeviceId InDevice, const FPersistentString& I
 
 void PlayerSlotMap::Suspend(const DeviceId InDevice)
 {
-	const int Slot = SlotOf(InDevice);
+	const int Slot{ SlotOf(InDevice) };
 	if (Slot >= 0)
 	{
 		Slots[Slot].bSuspended = true;

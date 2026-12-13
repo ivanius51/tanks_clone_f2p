@@ -30,7 +30,7 @@ void BuffCatalog::Init()
 
 	for (std::size_t Index = 0; Index < List->GetItemCount(); ++Index)
 	{
-		const model::IConfigNode& Item = *List->GetItem(Index);
+		const model::IConfigNode& Item{ *List->GetItem(Index) };
 
 		BuffDef CurrentDef;
 		CurrentDef.Id = FPersistentString{ Item.GetValueOr("id", "") };
@@ -97,7 +97,7 @@ void BuffSet::Remove(std::string_view InId)
 
 bool BuffSet::Update(const float InDelta)
 {
-	bool bExpired = false;
+	bool bExpired{ false };
 	for (auto& CurrentActive : ActiveBuffs)
 	{
 		if (CurrentActive.Def.Duration >= 0.0f)
@@ -137,7 +137,7 @@ bool BuffSet::IsInvulnerable() const
 
 float BuffSet::GetWorldTimeScale() const
 {
-	float Result = 1.0f;
+	float Result{ 1.0f };
 	for (const auto& CurrentActive : ActiveBuffs)
 	{
 		Result = std::min(Result, CurrentActive.Def.WorldTimeScale);

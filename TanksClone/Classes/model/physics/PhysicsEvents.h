@@ -9,14 +9,14 @@ namespace game::model
 /** A cell of a grid shape: column 0 on the left, row 0 at the bottom. */
 struct CellCoord
 {
-	int Column = 0;
-	int Row = 0;
+	int Column{ 0 };
+	int Row{ 0 };
 };
 
 /** What one impact did to a grid shape: how many cells fell, which ones, and the direction the impact travelled. */
 struct GridCarveResult
 {
-	int Removed = 0;
+	int Removed{ 0 };
 	Vec2f Heading;
 	TArray<CellCoord> BrokenCells;
 };
@@ -24,10 +24,10 @@ struct GridCarveResult
 /** Two bodies met. Self is the one that moved; Hit holds the detail (Hit.Item is the other body). */
 struct ContactEvent
 {
-	ContactKind Kind = ContactKind::Hit;
+	ContactKind Kind{ ContactKind::Hit };
 	BodyId Self;
-	unsigned SelfTag = 0;
-	unsigned OtherTag = 0;
+	unsigned SelfTag{ 0 };
+	unsigned OtherTag{ 0 };
 	HitResult Hit;
 };
 
@@ -35,10 +35,10 @@ struct ContactEvent
 struct CarveEvent
 {
 	BodyId Body;
-	unsigned BodyTag = 0;
+	unsigned BodyTag{ 0 };
 	Vec2f Point;
 	GridCarveResult Result;
-	bool bEmptied = false;
+	bool bEmptied{ false };
 };
 
 /** Receives what the physics did during a step. The view implements it to show particles, debris and sounds. */

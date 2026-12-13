@@ -48,8 +48,8 @@ public:
 private:
 	EditorCell Cell;
 	char Tile;
-	char ReplacedTile = EditorDocument::EmptyTile;
-	bool bMovedUnique = false;
+	char ReplacedTile{ EditorDocument::EmptyTile };
+	bool bMovedUnique{ false };
 	EditorCell UniqueFrom;
 };
 
@@ -66,7 +66,7 @@ public:
 
 private:
 	EditorCell Cell;
-	char RemovedTile = EditorDocument::EmptyTile;
+	char RemovedTile{ EditorDocument::EmptyTile };
 };
 
 /** Takes the tile from one cell and puts it on another; one undo step. */
@@ -83,8 +83,8 @@ public:
 private:
 	EditorCell From;
 	EditorCell To;
-	char MovedTile = EditorDocument::EmptyTile;
-	char ReplacedTile = EditorDocument::EmptyTile;
+	char MovedTile{ EditorDocument::EmptyTile };
+	char ReplacedTile{ EditorDocument::EmptyTile };
 };
 
 /** Changes one level property (name, music, tileset, enemy count). */

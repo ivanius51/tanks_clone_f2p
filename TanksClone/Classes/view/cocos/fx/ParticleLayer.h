@@ -31,11 +31,11 @@ private:
 	{
 		model::ParticleDef Def;
 		/** Particles born each second over one tile of the map. */
-		float Rate = 0.0f;
+		float Rate{ 0.0f };
 		model::Vec2f Wind;
-		float Sway = 0.0f;
-		float Linger = 0.4f;
-		float Owed = 0.0f;
+		float Sway{ 0.0f };
+		float Linger{ 0.4f };
+		float Owed{ 0.0f };
 	};
 
 	bool InitLayer(cocos2d::Node& InWorld, const cocos2d::Size& InArea, const std::string& InTileset);
@@ -46,7 +46,7 @@ private:
 	model::ParticleField Field;
 	TArray<WeatherKind> Weather;
 	cocos2d::Size Area;
-	cocos2d::DrawNode* Marks = nullptr;
-	cocos2d::DrawNode* Air = nullptr;
+	cocos2d::DrawNode* Marks{ nullptr };
+	cocos2d::DrawNode* Air{ nullptr };
 };
 } // namespace game::view::cocos

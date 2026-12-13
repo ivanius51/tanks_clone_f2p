@@ -16,12 +16,12 @@ namespace game::model
 /** A rectangle of map cells to bake, with the pixels each cell gets. */
 struct MergeChunk
 {
-	int FirstColumn = 0;
-	int FirstRow = 0;
-	int Columns = 0;
-	int Rows = 0;
-	int CellPixels = 64;
-	int PadPixels = 0;
+	int FirstColumn{ 0 };
+	int FirstRow{ 0 };
+	int Columns{ 0 };
+	int Rows{ 0 };
+	int CellPixels{ 64 };
+	int PadPixels{ 0 };
 
 	int GetWidth() const { return Columns * CellPixels + 2 * PadPixels; }
 	int GetHeight() const { return Rows * CellPixels + 2 * PadPixels; }

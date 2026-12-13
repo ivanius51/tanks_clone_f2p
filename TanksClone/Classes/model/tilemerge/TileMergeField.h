@@ -8,9 +8,9 @@ namespace game::model
 /** What a point of the merged map is: inside the shape or not, which material, and how deep inside. */
 struct MergeSample
 {
-	bool bInside = false;
-	EMergeMaterial Material = EMergeMaterial::Brick;
-	float Coverage = 0.0f;
+	bool bInside{ false };
+	EMergeMaterial Material{ EMergeMaterial::Brick };
+	float Coverage{ 0.0f };
 };
 
 /**
@@ -50,8 +50,8 @@ private:
 	float SquareCoverage(float InX, float InY) const;
 	void Activate(size_t InCell);
 
-	int Columns = 0;
-	int Rows = 0;
+	int Columns{ 0 };
+	int Rows{ 0 };
 	TArray<float> Values[MaterialCount];
 	TArray<float> Targets[MaterialCount];
 	TArray<int> Changed;

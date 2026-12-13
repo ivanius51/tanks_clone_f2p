@@ -176,7 +176,7 @@ void AddNewWeaponTests(TestSuite& InSuite)
 {
 	InSuite.Add("Weapons: the player's turret changes its look with the active weapon", [](TestContext& InContext)
 		{
-						Vehicle* CurrentTank = CreateArmedPlayer(InContext, "shotgun");
+						Vehicle* CurrentTank{ CreateArmedPlayer(InContext, "shotgun") };
 						if (!CurrentTank)
 						{
 							return;
@@ -191,10 +191,9 @@ void AddNewWeaponTests(TestSuite& InSuite)
 								return static_cast<cocos2d::Sprite*>(tests::NodeOf(*CurrentTank)->getChildByName("turret"))->getSpriteFrame();
 							};
 						cocos2d::SpriteFrameCache* const FrameCache = cocos2d::SpriteFrameCache::getInstance();
-						const std::string Base = std::string(CurrentTank->GetTexturePath().View()) + "_turret_";
+						const std::string Base{ std::string(CurrentTank->GetTexturePath().View()) + "_turret_" };
 						InContext.Expect(TurretFrame() == FrameCache->getSpriteFrameByName(Base + "shotgun"), "the shotgun turret is shown");
 						CurrentTank->SelectWeapon(0);
 						InContext.Expect(TurretFrame() == FrameCache->getSpriteFrameByName(Base + std::string(CurrentTank->GetActiveWeapon().Id.View())), "switching back shows the first weapon's turret"); });
-
 }
 } // namespace game::tests

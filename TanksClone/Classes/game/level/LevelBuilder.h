@@ -59,8 +59,8 @@ private:
 	std::string Tileset;
 	ports::FViewLayer World;
 	BattleDirector& Director;
-	int BuildIndex = 0;
-	bool bDecorBlocked = false;
+	int BuildIndex{ 0 };
+	bool bDecorBlocked{ false };
 	model::Vec2f PlayerSpawn;
 	TMap<char, TArray<model::Vec2f>> EnemySpawns;
 };

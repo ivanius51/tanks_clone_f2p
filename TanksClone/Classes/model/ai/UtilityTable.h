@@ -46,29 +46,29 @@ enum class EUtilityCombine
 struct UtilityConsideration
 {
 	std::string Input;
-	EUtilityCurve Curve = EUtilityCurve::Linear;
-	float Min = 0.0f;
-	float Max = 1.0f;
-	float Weight = 1.0f;
-	float Exponent = 1.0f;
-	float Mid = 0.5f;
-	float Slope = 10.0f;
-	bool bGate = false;
+	EUtilityCurve Curve{ EUtilityCurve::Linear };
+	float Min{ 0.0f };
+	float Max{ 1.0f };
+	float Weight{ 1.0f };
+	float Exponent{ 1.0f };
+	float Mid{ 0.5f };
+	float Slope{ 10.0f };
+	bool bGate{ false };
 };
 
 struct UtilityAction
 {
 	std::string Id;
-	float Bias = 0.0f;
-	EUtilityCombine Combine = EUtilityCombine::Add;
+	float Bias{ 0.0f };
+	EUtilityCombine Combine{ EUtilityCombine::Add };
 	TArray<UtilityConsideration> Considerations;
 };
 
 struct UtilityScore
 {
 	std::string Id;
-	float Score = 0.0f;
-	bool bAllowed = true;
+	float Score{ 0.0f };
+	bool bAllowed{ true };
 };
 
 /**
@@ -102,6 +102,6 @@ public:
 
 private:
 	TArray<UtilityAction> Actions;
-	float Stickiness = -1.0f;
+	float Stickiness{ -1.0f };
 };
 } // namespace game::model

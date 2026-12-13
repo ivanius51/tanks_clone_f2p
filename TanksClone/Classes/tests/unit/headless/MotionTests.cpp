@@ -32,7 +32,7 @@ void AddMotionTests(TestSuite& InSuite)
 		{
 			model::HullMotion Motion;
 			Motion.Kick(Direction);
-			const model::Vec2f Offset = Motion.GetOffset();
+			const model::Vec2f Offset{ Motion.GetOffset() };
 			InContext.Expect(Offset.X * Direction.X + Offset.Y * Direction.Y < -0.05f, "pushed backwards");
 			Run(Motion, 1.0f, model::Vec2f(0.0f, 0.0f));
 			InContext.Expect(std::hypot(Motion.GetOffset().X, Motion.GetOffset().Y) < 0.001f, "back in place");

@@ -28,17 +28,17 @@ namespace
 	{
 		std::string Folder;
 		std::string ExtraReportFile;
-		const std::string* PrefixText = nullptr;
-		bool bShowMessage = false;
-		bool bReporting = false;
+		const std::string* PrefixText{ nullptr };
+		bool bShowMessage{ false };
+		bool bReporting{ false };
 	};
 
 	CrashState GState;
 
 #if defined(_WIN32)
-	constexpr int MaxFrames = 64;
+	constexpr int MaxFrames{ 64 };
 
-	bool GSymbolsInitialized = false;
+	bool GSymbolsInitialized{ false };
 
 	void EnsureSymbolsInitialized(const HANDLE InProcess)
 	{
@@ -52,7 +52,7 @@ namespace
 
 	std::wstring ToWide(const std::string& InText)
 	{
-		const int Count = MultiByteToWideChar(CP_UTF8, 0, InText.c_str(), -1, nullptr, 0);
+		const int Count{ MultiByteToWideChar(CP_UTF8, 0, InText.c_str(), -1, nullptr, 0) };
 		std::wstring Result(Count > 0 ? Count - 1 : 0, L'\0');
 		MultiByteToWideChar(CP_UTF8, 0, InText.c_str(), -1, Result.data(), Count);
 		return Result;
@@ -60,11 +60,11 @@ namespace
 
 	std::string GetDefaultFolder()
 	{
-		std::array<wchar_t, MAX_PATH> ModulePath = {};
-		const DWORD Length = GetModuleFileNameW(nullptr, ModulePath.data(), MAX_PATH);
+		std::array<wchar_t, MAX_PATH> ModulePath{};
+		const DWORD Length{ GetModuleFileNameW(nullptr, ModulePath.data(), MAX_PATH) };
 		std::wstring Folder(ModulePath.data(), Length);
 		Folder = Folder.substr(0, Folder.find_last_of(L"\\/") + 1) + L"crashes\\";
-		const int Count = WideCharToMultiByte(CP_UTF8, 0, Folder.c_str(), -1, nullptr, 0, nullptr, nullptr);
+		const int Count{ WideCharToMultiByte(CP_UTF8, 0, Folder.c_str(), -1, nullptr, 0, nullptr, nullptr) };
 		std::string Result(Count > 0 ? Count - 1 : 0, '\0');
 		WideCharToMultiByte(CP_UTF8, 0, Folder.c_str(), -1, Result.data(), Count, nullptr, nullptr);
 		return Result;
@@ -81,30 +81,30 @@ namespace
 
 	std::string DescribeAddress(const HANDLE InProcess, const DWORD64 InAddress)
 	{
-		std::array<char, sizeof(SYMBOL_INFO) + MAX_SYM_NAME> SymbolBuffer = {};
-		auto Symbol = reinterpret_cast<SYMBOL_INFO*>(SymbolBuffer.data());
+		std::array<char, sizeof(SYMBOL_INFO) + MAX_SYM_NAME> SymbolBuffer{};
+		auto Symbol{ reinterpret_cast<SYMBOL_INFO*>(SymbolBuffer.data()) };
 		Symbol->SizeOfStruct = sizeof(SYMBOL_INFO);
 		Symbol->MaxNameLen = MAX_SYM_NAME;
 
-		std::array<char, 768> Line = {};
-		IMAGEHLP_MODULE64 Module = {};
+		std::array<char, 768> Line{};
+		IMAGEHLP_MODULE64 Module{};
 		Module.SizeOfStruct = sizeof(Module);
-		const char* ModuleName = SymGetModuleInfo64(InProcess, InAddress, &Module) ? Module.ModuleName : "?";
+		const char* ModuleName{ SymGetModuleInfo64(InProcess, InAddress, &Module) ? Module.ModuleName : "?" };
 
 		std::string Result;
 
 		// 1. Walk any inlined frames at this instruction pointer first
-		const DWORD InlineCount = SymAddrIncludeInlineTrace(InProcess, InAddress);
-		DWORD ContextIndex = 0;
-		DWORD FrameIndex = 0;
+		const DWORD InlineCount{ SymAddrIncludeInlineTrace(InProcess, InAddress) };
+		DWORD ContextIndex{ 0 };
+		DWORD FrameIndex{ 0 };
 		if (InlineCount > 0 && SymQueryInlineTrace(InProcess, InAddress, 0, InAddress, InAddress, &ContextIndex, &FrameIndex))
 		{
 			for (DWORD i = 0; i < InlineCount; ++i)
 			{
-				DWORD64 InlineDisp = 0;
-				IMAGEHLP_LINE64 InlineLine = {};
+				DWORD64 InlineDisp{ 0 };
+				IMAGEHLP_LINE64 InlineLine{};
 				InlineLine.SizeOfStruct = sizeof(InlineLine);
-				DWORD InlineLineDisp = 0;
+				DWORD InlineLineDisp{ 0 };
 				if (SymFromInlineContext(InProcess, InAddress, ContextIndex + i, &InlineDisp, Symbol))
 				{
 					if (SymGetLineFromInlineContext(InProcess, InAddress, ContextIndex + i, 0, &InlineLineDisp, &InlineLine))
@@ -123,15 +123,15 @@ namespace
 		}
 
 		// 2. Physical frame (same as before, with trimmed path)
-		DWORD64 Offset = 0;
+		DWORD64 Offset{ 0 };
 		if (!SymFromAddr(InProcess, InAddress, &Offset, Symbol))
 		{
 			std::snprintf(Line.data(), Line.size(), "  %s!0x%llx\n", ModuleName, InAddress);
 			return Result + Line.data();
 		}
-		IMAGEHLP_LINE64 SourceLine = {};
+		IMAGEHLP_LINE64 SourceLine{};
 		SourceLine.SizeOfStruct = sizeof(SourceLine);
-		DWORD LineOffset = 0;
+		DWORD LineOffset{ 0 };
 		if (SymGetLineFromAddr64(InProcess, InAddress, &LineOffset, &SourceLine))
 		{
 			std::snprintf(Line.data(), Line.size(), "  %s!%s+0x%llx (%s:%lu)\n",
@@ -145,7 +145,7 @@ namespace
 	}
 
 #if defined(_M_X64)
-	constexpr DWORD StackMachine = IMAGE_FILE_MACHINE_AMD64;
+	constexpr DWORD StackMachine{ IMAGE_FILE_MACHINE_AMD64 };
 	DWORD64 InstructionPointer(const CONTEXT& InContext)
 	{
 		return InContext.Rip;
@@ -159,7 +159,7 @@ namespace
 		return InContext.Rsp;
 	}
 #elif defined(_M_ARM64)
-	constexpr DWORD StackMachine = IMAGE_FILE_MACHINE_ARM64;
+	constexpr DWORD StackMachine{ IMAGE_FILE_MACHINE_ARM64 };
 	DWORD64 InstructionPointer(const CONTEXT& InContext)
 	{
 		return InContext.Pc;
@@ -173,7 +173,7 @@ namespace
 		return InContext.Sp;
 	}
 #else
-	constexpr DWORD StackMachine = IMAGE_FILE_MACHINE_I386;
+	constexpr DWORD StackMachine{ IMAGE_FILE_MACHINE_I386 };
 	DWORD64 InstructionPointer(const CONTEXT& InContext)
 	{
 		return InContext.Eip;
@@ -191,11 +191,11 @@ namespace
 	// StackWalk64 needs its own copy of the context: it updates the registers while it walks.
 	std::string DescribeStack(const CONTEXT& InContext, const int InSkipFrames = 0)
 	{
-		const HANDLE Process = GetCurrentProcess();
+		const HANDLE Process{ GetCurrentProcess() };
 		EnsureSymbolsInitialized(Process);
 
-		CONTEXT Context = InContext;
-		STACKFRAME64 Frame = {};
+		CONTEXT Context{ InContext };
+		STACKFRAME64 Frame{};
 		Frame.AddrPC.Offset = InstructionPointer(Context);
 		Frame.AddrFrame.Offset = FramePointer(Context);
 		Frame.AddrStack.Offset = StackPointer(Context);
@@ -220,12 +220,12 @@ namespace
 
 	void WriteMinidump(const std::string& InPath, EXCEPTION_POINTERS* const InException)
 	{
-		const HANDLE File = CreateFileW(ToWide(InPath).c_str(), GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+		const HANDLE File{ CreateFileW(ToWide(InPath).c_str(), GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr) };
 		if (File == INVALID_HANDLE_VALUE)
 		{
 			return;
 		}
-		MINIDUMP_EXCEPTION_INFORMATION Exception = {};
+		MINIDUMP_EXCEPTION_INFORMATION Exception{};
 		Exception.ThreadId = GetCurrentThreadId();
 		Exception.ExceptionPointers = InException;
 		Exception.ClientPointers = FALSE;
@@ -236,9 +236,9 @@ namespace
 
 	std::string MakeBaseName()
 	{
-		SYSTEMTIME Time = {};
+		SYSTEMTIME Time{};
 		GetLocalTime(&Time);
-		std::array<char, 64> Name = {};
+		std::array<char, 64> Name{};
 		std::snprintf(Name.data(), Name.size(), "crash_%04u%02u%02u_%02u%02u%02u_%lu", Time.wYear, Time.wMonth, Time.wDay,
 			Time.wHour, Time.wMinute, Time.wSecond, GetCurrentProcessId());
 		return Name.data();
@@ -247,7 +247,7 @@ namespace
 	// A plain (stored, uncompressed) zip: no library needed while the process is going down.
 	std::uint32_t Crc32(const std::string& InData)
 	{
-		std::uint32_t Crc = 0xFFFFFFFFu;
+		std::uint32_t Crc{ 0xFFFFFFFFu };
 		for (const unsigned char Byte : InData)
 		{
 			Crc ^= Byte;
@@ -283,17 +283,17 @@ namespace
 		}
 		std::string Archive;
 		std::string Directory;
-		std::uint32_t Count = 0;
+		std::uint32_t Count{ 0 };
 		for (const auto& [Name, Path] : Files)
 		{
-			const std::string Data = ReadWhole(Path);
+			const std::string Data{ ReadWhole(Path) };
 			if (Data.empty())
 			{
 				continue;
 			}
-			const std::uint32_t Crc = Crc32(Data);
-			const std::uint32_t Size = static_cast<std::uint32_t>(Data.size());
-			const std::uint32_t Offset = static_cast<std::uint32_t>(Archive.size());
+			const std::uint32_t Crc{ Crc32(Data) };
+			const std::uint32_t Size{ static_cast<std::uint32_t>(Data.size()) };
+			const std::uint32_t Offset{ static_cast<std::uint32_t>(Archive.size()) };
 			PutLe(Archive, 0x04034b50u, 4);
 			PutLe(Archive, 20, 2);
 			PutLe(Archive, 0, 2);
@@ -325,7 +325,7 @@ namespace
 			Directory += Name;
 			++Count;
 		}
-		const std::uint32_t DirectoryOffset = static_cast<std::uint32_t>(Archive.size());
+		const std::uint32_t DirectoryOffset{ static_cast<std::uint32_t>(Archive.size()) };
 		Archive += Directory;
 		PutLe(Archive, 0x06054b50u, 4);
 		PutLe(Archive, 0, 2);
@@ -347,12 +347,12 @@ namespace
 		}
 		GState.bReporting = true;
 
-		const std::string Report = "\nCRASH: " + InReason + "\n" + DescribeStack(*InException->ContextRecord);
+		const std::string Report{ "\nCRASH: " + InReason + "\n" + DescribeStack(*InException->ContextRecord) };
 		std::fputs(Report.c_str(), stdout);
 		std::fflush(stdout);
 
 		CreateDirectoryW(ToWide(GState.Folder).c_str(), nullptr);
-		const std::string BasePath = GState.Folder + MakeBaseName();
+		const std::string BasePath{ GState.Folder + MakeBaseName() };
 		std::ofstream(ToWide(BasePath + ".txt")) << Report;
 		WriteMinidump(BasePath + ".dmp", InException);
 		WriteCrashZip(BasePath);
@@ -362,7 +362,7 @@ namespace
 		}
 		if (GState.bShowMessage)
 		{
-			const std::wstring Message = L"The game crashed. A report was saved to:\n" + ToWide(BasePath) + L".txt";
+			const std::wstring Message{ L"The game crashed. A report was saved to:\n" + ToWide(BasePath) + L".txt" };
 			MessageBoxW(nullptr, Message.c_str(), L"TanksClone", MB_OK | MB_ICONERROR | MB_TOPMOST);
 		}
 		// TerminateProcess skips DLL detach: the engine is in an unknown state after the crash.
@@ -375,18 +375,18 @@ namespace
 	// Crashes found outside an SEH exception have no exception record: the current context stands in for one.
 	[[noreturn]] void ReportHere(const std::string& InReason)
 	{
-		CONTEXT Context = {};
+		CONTEXT Context{};
 		RtlCaptureContext(&Context);
-		EXCEPTION_RECORD Record = {};
+		EXCEPTION_RECORD Record{};
 		Record.ExceptionCode = STATUS_FATAL_APP_EXIT;
 		Record.ExceptionAddress = reinterpret_cast<PVOID>(static_cast<ULONG_PTR>(InstructionPointer(Context)));
-		EXCEPTION_POINTERS Pointers = { &Record, &Context };
+		EXCEPTION_POINTERS Pointers{ &Record, &Context };
 		ReportAndExit(InReason, &Pointers);
 	}
 
 	LONG WINAPI OnUnhandledException(EXCEPTION_POINTERS* const InException)
 	{
-		std::array<char, 96> Reason = {};
+		std::array<char, 96> Reason{};
 		std::snprintf(Reason.data(), Reason.size(), "exception 0x%08lx at 0x%p",
 			InException->ExceptionRecord->ExceptionCode, InException->ExceptionRecord->ExceptionAddress);
 		ReportAndExit(Reason.data(), InException);
@@ -445,7 +445,7 @@ void CrashReporter::SetExtraReportFile(const std::string& InPath)
 std::string CrashReporter::CaptureStackTrace(int InSkipFrames)
 {
 #if defined(_WIN32)
-	CONTEXT Context = {};
+	CONTEXT Context{};
 	RtlCaptureContext(&Context);
 	return DescribeStack(Context, InSkipFrames + 1);
 #else

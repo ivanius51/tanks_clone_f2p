@@ -15,7 +15,7 @@ namespace game::view::cocos
 {
 namespace
 {
-	constexpr std::size_t MaxPooledNodes = 128;
+	constexpr std::size_t MaxPooledNodes{ 128 };
 }
 
 CocosViewFactory::~CocosViewFactory()
@@ -36,8 +36,8 @@ bool CocosViewFactory::Attach(GameObjectState& InObject, const EObjectType InTyp
 	{
 		return false;
 	}
-	auto NodeVisual = MakeUnique<CocosObjectVisual>();
-	CocosObjectVisual& Visual = *NodeVisual;
+	auto NodeVisual{ MakeUnique<CocosObjectVisual>() };
+	CocosObjectVisual& Visual{ *NodeVisual };
 	NodeVisual->Attach(Node);
 	InObject.AdoptVisual(std::move(NodeVisual));
 	InObject.FitVisualToConfiguredSize(TileSize);
@@ -62,14 +62,14 @@ bool CocosViewFactory::Attach(GameObjectState& InObject, const EObjectType InTyp
 
 cocos2d::Node* CocosViewFactory::TakeNode(const EObjectType InType, const ENodeType InNodeType, const model::JsonValue::Object& InData, cocos2d::Node* const InParent)
 {
-	cocos2d::Node* Node = nullptr;
+	cocos2d::Node* Node{ nullptr };
 	// Only bullets are reused.
 	while (InType == EObjectType::Bullet && !NodePool.IsEmpty() && !Node)
 	{
 		cocos2d::Node* const Pooled = NodePool.Back();
 		NodePool.PopBack();
 		// A plain size-only node and a sprite are not interchangeable.
-		const bool bPlain = dynamic_cast<cocos2d::Sprite*>(Pooled) == nullptr;
+		const bool bPlain{ dynamic_cast<cocos2d::Sprite*>(Pooled) == nullptr };
 		if (bPlain == AreVisualsHeadless())
 		{
 			Node = ReuseNode(*Pooled, InNodeType, InData, InParent);
@@ -81,7 +81,7 @@ cocos2d::Node* CocosViewFactory::TakeNode(const EObjectType InType, const ENodeT
 
 void CocosViewFactory::Release(const GameObjectState& InObject, const bool bInReusable)
 {
-	const auto Found = Nodes.find(&InObject);
+	const auto Found{ Nodes.find(&InObject) };
 	if (Found == Nodes.end())
 	{
 		return;
@@ -97,7 +97,7 @@ void CocosViewFactory::Release(const GameObjectState& InObject, const bool bInRe
 
 cocos2d::Node* CocosViewFactory::FindNode(const GameObjectState& InObject) const
 {
-	const auto Found = Nodes.find(&InObject);
+	const auto Found{ Nodes.find(&InObject) };
 	return Found != Nodes.end() && InObject.GetVisual() ? Found->second : nullptr;
 }
 

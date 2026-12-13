@@ -44,12 +44,12 @@ bool ResourceTable::Set(const std::string_view InId, const ResourceKind InKind, 
 
 bool ResourceTable::ReadSections(const IConfigNode& InNode, const ConfigResolver& InResolver, std::size_t& OutChanged)
 {
-	bool bOk = true;
+	bool bOk{ true };
 	for (SizeType KindIndex = 0; KindIndex < KindCounts.Size; ++KindIndex)
 	{
-		const ResourceKind Kind = static_cast<ResourceKind>(KindIndex);
+		const ResourceKind Kind{ static_cast<ResourceKind>(KindIndex) };
 		const char* const SectionName = GetSectionName(Kind);
-		const IConfigNode* Section = InNode.FindChild(SectionName);
+		const IConfigNode* Section{ InNode.FindChild(SectionName) };
 		std::string File;
 		if (Section && Section->ReadSelf(File))
 		{
@@ -79,13 +79,13 @@ bool ResourceTable::ReadSections(const IConfigNode& InNode, const ConfigResolver
 
 bool ResourceTable::FromConfig(const IConfigNode& InNode, const ConfigResolver& InResolver)
 {
-	std::size_t Changed = 0;
+	std::size_t Changed{ 0 };
 	return ReadSections(InNode, InResolver, Changed);
 }
 
 std::size_t ResourceTable::ApplyOverrides(const IConfigNode& InNode, const ConfigResolver& InResolver)
 {
-	std::size_t Changed = 0;
+	std::size_t Changed{ 0 };
 	ReadSections(InNode, InResolver, Changed);
 	return Changed;
 }
@@ -102,7 +102,7 @@ const ResourceEntry* ResourceTable::Find(const ResourceId& InId) const
 
 ResourceId ResourceTable::FindId(const std::string_view InName) const
 {
-	const FPersistentString Key = FPersistentString::Find(InName);
+	const FPersistentString Key{ FPersistentString::Find(InName) };
 	if (!Key.IsValid() || !Entries.Contains(Key))
 	{
 		return ResourceId();

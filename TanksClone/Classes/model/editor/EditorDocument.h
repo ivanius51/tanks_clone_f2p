@@ -12,8 +12,8 @@ namespace game::model
 /** A cell of the level map: row 0 is the top row. */
 struct EditorCell
 {
-	int Row = 0;
-	int Column = 0;
+	int Row{ 0 };
+	int Column{ 0 };
 
 	bool operator==(const EditorCell& InOther) const { return Row == InOther.Row && Column == InOther.Column; }
 };

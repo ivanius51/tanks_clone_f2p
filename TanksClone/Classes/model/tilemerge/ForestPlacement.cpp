@@ -8,13 +8,13 @@ namespace game::model
 namespace
 {
 	// The base stands a little inside the forest edge; the crown then reaches up over the forest, not over the open ground.
-	constexpr float InwardShift = 0.3f;
-	constexpr float Jitter = 0.25f;
-	constexpr int CrownRows = 2;
+	constexpr float InwardShift{ 0.3f };
+	constexpr float Jitter{ 0.25f };
+	constexpr int CrownRows{ 2 };
 
 	std::uint32_t Hash(const std::uint32_t InValue)
 	{
-		std::uint32_t Value = InValue * 0x9E3779B9u;
+		std::uint32_t Value{ InValue * 0x9E3779B9u };
 		Value ^= Value >> 15;
 		Value *= 0x85EBCA6Bu;
 		Value ^= Value >> 13;
@@ -30,7 +30,7 @@ namespace
 TArray<ForestSprite> ForestPlacement::Place(const int InColumns, const int InRows, const TArray<std::uint8_t>& InForest, const TArray<std::uint8_t>& InBlocked, const unsigned InSeed, const int InVariantCount, const float InDensity)
 {
 	TArray<ForestSprite> Sprites;
-	const std::size_t CellCount = static_cast<std::size_t>(InColumns) * static_cast<std::size_t>(InRows);
+	const std::size_t CellCount{ static_cast<std::size_t>(InColumns) * static_cast<std::size_t>(InRows) };
 	if (InColumns <= 0 || InRows <= 0 || InVariantCount <= 0 || InForest.Size() < CellCount)
 	{
 		return Sprites;
@@ -56,7 +56,7 @@ TArray<ForestSprite> ForestPlacement::Place(const int InColumns, const int InRow
 			{
 				continue;
 			}
-			bool bClear = true;
+			bool bClear{ true };
 			for (int NearRow = Row - CrownRows; NearRow <= Row + 1 && bClear; ++NearRow)
 			{
 				for (int NearColumn = Column - 1; NearColumn <= Column + 1; ++NearColumn)
@@ -72,7 +72,7 @@ TArray<ForestSprite> ForestPlacement::Place(const int InColumns, const int InRow
 			{
 				continue;
 			}
-			const std::uint32_t Base = Hash(InSeed + static_cast<std::uint32_t>(Row * InColumns + Column) * 7919u);
+			const std::uint32_t Base{ Hash(InSeed + static_cast<std::uint32_t>(Row * InColumns + Column) * 7919u) };
 			if (Unit(Base) >= InDensity)
 			{
 				continue;

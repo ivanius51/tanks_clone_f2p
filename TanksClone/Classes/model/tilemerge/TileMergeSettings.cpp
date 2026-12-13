@@ -7,11 +7,11 @@ namespace game::model
 {
 namespace
 {
-	constexpr float MinSize = 0.6f;
-	constexpr float MaxSize = 1.0f;
-	constexpr float MaxOverlay = 0.6f;
-	constexpr std::uint32_t SizeHashMultiplier = 2654435761u;
-	constexpr float SizeHashScale = 16777216.0f;
+	constexpr float MinSize{ 0.6f };
+	constexpr float MaxSize{ 1.0f };
+	constexpr float MaxOverlay{ 0.6f };
+	constexpr std::uint32_t SizeHashMultiplier{ 2654435761u };
+	constexpr float SizeHashScale{ 16777216.0f };
 }
 
 void TileMergeSettings::Load(const IConfigNode& InNode, const std::string_view InTileset)
@@ -115,7 +115,7 @@ void TileMergeSettings::Load(const IConfigNode& InNode, const std::string_view I
 		{
 			continue;
 		}
-		MergeMaterialSettings& Material = Materials[static_cast<size_t>(Index)];
+		MergeMaterialSettings& Material{ Materials[static_cast<size_t>(Index)] };
 		Material.CornerSharpness = std::clamp(Child->GetValueOr("corner_sharpness", Material.CornerSharpness), 0.0f, 1.0f);
 		Material.bHardBorder = Child->GetValueOr("hard_border", Material.bHardBorder);
 	}
@@ -178,7 +178,7 @@ void TileMergeSettings::ApplyQuality(const IConfigNode& InNode, const GraphicsQu
 
 void TileMergeSettings::LoadBakeBackend(const IConfigNode& InNode)
 {
-	const std::string Name = InNode.GetValueOr("bake_backend", "auto");
+	const std::string Name{ InNode.GetValueOr("bake_backend", "auto") };
 	if (Name == "reference")
 	{
 		BakeBackend = EMergeBakeBackend::Reference;
@@ -309,8 +309,8 @@ float TileMergeSettings::ResolveSize(const std::uint32_t InSeed) const
 	{
 		return Size;
 	}
-	const std::uint32_t Mixed = InSeed * SizeHashMultiplier;
-	const float Fraction = static_cast<float>((Mixed ^ (Mixed >> 15)) >> 8) / SizeHashScale;
+	const std::uint32_t Mixed{ InSeed * SizeHashMultiplier };
+	const float Fraction{ static_cast<float>((Mixed ^ (Mixed >> 15)) >> 8) / SizeHashScale };
 	return SizeMin + (SizeMax - SizeMin) * Fraction;
 }
 
@@ -338,7 +338,7 @@ void TileMergeSettings::SetProjection(const WallProjection& InProjection)
 
 TileMergeSettings TileMergeSettings::ForFloor() const
 {
-	TileMergeSettings Floor = *this;
+	TileMergeSettings Floor{ *this };
 	Floor.SetWallView(EWallViewMode::TopDown);
 	return Floor;
 }
@@ -387,7 +387,7 @@ void TileMergeSettings::SetEdgeDark(const float InDark)
 
 void TileMergeSettings::SetEdgeLightDir(const float InX, const float InY)
 {
-	const float Length = std::sqrt(InX * InX + InY * InY);
+	const float Length{ std::sqrt(InX * InX + InY * InY) };
 	if (Length <= 0.0f)
 	{
 		return;

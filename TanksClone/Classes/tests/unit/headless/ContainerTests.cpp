@@ -160,7 +160,7 @@ void AddContainerTests(TestSuite& InSuite)
 						InContext.Expect(!Set.Insert(FPersistentString("armor")), "duplicate insert returns false");
 						InContext.Expect(Set.Insert(FPersistentString("shield")), "second distinct insert returns true");
 						InContext.ExpectEqual(Set.Size(), std::size_t(2), "set size is 2");
-						const std::size_t PersistentAfterInsert = FPersistentString::GetStringCount();
+						const std::size_t PersistentAfterInsert{ FPersistentString::GetStringCount() };
 
 						InContext.Expect(Set.Contains("armor"), "Contains finds existing key by literal");
 						InContext.Expect(!Set.Contains("unknown_tag"), "Contains returns false for unknown key");
@@ -186,12 +186,12 @@ void AddContainerTests(TestSuite& InSuite)
 						InContext.ExpectEqual(Arr.Size(), std::size_t(6), "spills cleanly past inline capacity");
 						InContext.Expect(Arr[0] == 10 && Arr[3] == 40 && Arr[5] == 60, "values preserved across inline-to-heap growth");
 
-						TSmallArray<int, 4> Copy = Arr;
+						TSmallArray<int, 4> Copy{ Arr };
 						InContext.ExpectEqual(Copy.Size(), std::size_t(6), "copy preserves spilled size");
 						Copy[0] = 999;
 						InContext.ExpectEqual(Arr[0], 10, "copy does not alias original storage");
 
-						TSmallArray<int, 4> Moved = std::move(Copy);
+						TSmallArray<int, 4> Moved{ std::move(Copy) };
 						InContext.ExpectEqual(Moved.Size(), std::size_t(6), "move transfers spilled storage");
 						InContext.ExpectEqual(Moved[0], 999, "moved values intact"); });
 
@@ -214,24 +214,24 @@ void AddContainerTests(TestSuite& InSuite)
 							int& AliveCount;
 						};
 
-						int Alive = 0;
+						int Alive{ 0 };
 						{
 							THandle<TrackedObject> First(new TrackedObject(Alive));
 							InContext.ExpectEqual(Alive, 1, "object alive while held by one handle");
 							InContext.Expect(static_cast<bool>(First), "handle is valid");
 
 							{
-								THandle<TrackedObject> Second = First;
+								THandle<TrackedObject> Second{ First };
 								InContext.ExpectEqual(Alive, 1, "copying handle shares ownership");
 								InContext.Expect(First == Second, "handles to same object compare equal");
 							}
 							InContext.ExpectEqual(Alive, 1, "destroying second handle keeps object alive");
 
-							THandle<TrackedObject> Moved = std::move(First);
+							THandle<TrackedObject> Moved{ std::move(First) };
 							InContext.Expect(!First && static_cast<bool>(Moved), "moving transfers ownership and clears source");
 							InContext.ExpectEqual(Alive, 1, "move keeps refcount at 1");
 
-							THandle<TRefCounted> BaseHandle = Moved;
+							THandle<TRefCounted> BaseHandle{ Moved };
 							Moved.Reset();
 							InContext.ExpectEqual(Alive, 1, "base THandle<TRefCounted> keeps derived object alive");
 						}

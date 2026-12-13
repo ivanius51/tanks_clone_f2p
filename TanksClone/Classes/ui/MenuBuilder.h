@@ -47,15 +47,15 @@ struct MenuBindings
 /** A button of a menu, resolved: its caption now, its action and whether it can be pressed. */
 struct MenuEntry
 {
-	const viewmodel::MenuItemDef* Item = nullptr;
+	const viewmodel::MenuItemDef* Item{ nullptr };
 	std::string Caption;
 	TFunction<void(), UiCallbackInlineSize> Action;
 	TFunction<void(int), UiCallbackInlineSize> Adjust;
-	bool bEnabled = true;
-	bool bChecked = false;
+	bool bEnabled{ true };
+	bool bChecked{ false };
 	TFunction<void(float), UiCallbackInlineSize> Slide;
 	std::string Subtitle;
-	bool bFocus = false;
+	bool bFocus{ false };
 };
 
 /**

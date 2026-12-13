@@ -31,7 +31,7 @@ private:
 	TankCondition(std::string InProfileId, int InDeaths, const model::DeathPenalty& InPenalty);
 
 	std::string ProfileId;
-	int Deaths = 0;
+	int Deaths{ 0 };
 	model::DeathPenalty Penalty;
 };
 

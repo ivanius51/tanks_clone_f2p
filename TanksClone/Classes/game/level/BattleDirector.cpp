@@ -54,8 +54,8 @@ namespace
 		return static_cast<int>(std::lround(InCoins * CurrentDifficulty().Coins));
 	}
 
-	constexpr int KillScore = 100;
-	constexpr int KillCoins = 10;
+	constexpr int KillScore{ 100 };
+	constexpr int KillCoins{ 10 };
 }
 
 void BattleDirector::LoadDrops()
@@ -73,8 +73,8 @@ void BattleDirector::OnEnemyKilled(GameObjectState& InEnemy, const bool bInCount
 		return;
 	}
 
-	const DamageSource Killer = InEnemy.GetLastDamageSource();
-	const bool bPlayerKill = Killer != ETeam::Enemy;
+	const DamageSource Killer{ InEnemy.GetLastDamageSource() };
+	const bool bPlayerKill{ Killer != ETeam::Enemy };
 	if (bInCountsForWin && bPlayerKill)
 	{
 		++Context.Session->Defeated;
@@ -87,7 +87,7 @@ void BattleDirector::OnEnemyKilled(GameObjectState& InEnemy, const bool bInCount
 	{
 		(*Context.Spawner)->SendReplacement();
 	}
-	auto CurrentTank = ObjectCast<Vehicle>(&InEnemy);
+	auto CurrentTank{ ObjectCast<Vehicle>(&InEnemy) };
 	events::Report("enemy.destroyed");
 	if (bPlayerKill)
 	{
@@ -153,11 +153,11 @@ void BattleDirector::SpawnSplitParts(const Vehicle& InEnemy)
 
 void BattleDirector::Update(const float InDelta)
 {
-	constexpr float LaunchOffsetTiles = 0.5f;
-	constexpr float MaxWaitSeconds = 3.0f;
+	constexpr float LaunchOffsetTiles{ 0.5f };
+	constexpr float MaxWaitSeconds{ 3.0f };
 	for (size_t Index = DroneBays.Size(); Index-- > 0;)
 	{
-		DroneBay& Bay = DroneBays[Index];
+		DroneBay& Bay{ DroneBays[Index] };
 		Bay.Waited += InDelta;
 		// The next part waits until the last one has left the doorway.
 		if (Bay.Last && !Bay.Last->IsDestroying() && (Bay.Last->GetPosition()).DistanceTo(Bay.Position) < TileSize * (LaunchOffsetTiles + 1.0f) && Bay.Waited < MaxWaitSeconds)
@@ -166,10 +166,10 @@ void BattleDirector::Update(const float InDelta)
 		}
 		// Back first; a wall there turns the exit to a side, then to the front.
 		const model::Vec2f Exits[] = { Bay.Back, model::Vec2f{ Bay.Back.Y, -Bay.Back.X }, model::Vec2f{ -Bay.Back.Y, Bay.Back.X }, -Bay.Back };
-		bool bLaunched = false;
+		bool bLaunched{ false };
 		for (const model::Vec2f& Exit : Exits)
 		{
-			auto Part = GameContext::Get<ObjectsFactory>().CreateFromConfig<Vehicle>(Bay.Config, Context.World, PositionOverride(Bay.Position + Exit * (TileSize * LaunchOffsetTiles)));
+			auto Part{ GameContext::Get<ObjectsFactory>().CreateFromConfig<Vehicle>(Bay.Config, Context.World, PositionOverride(Bay.Position + Exit * (TileSize * LaunchOffsetTiles))) };
 			if (!Part)
 			{
 				continue;
@@ -201,23 +201,23 @@ void BattleDirector::SpawnBeside(const Vehicle& InEnemy, const std::string_view 
 	{
 		return;
 	}
-	const model::Vec2f Center = (InEnemy.GetPosition());
+	const model::Vec2f Center{ (InEnemy.GetPosition()) };
 	const model::Vec2f Side{ InEnemy.GetDirection().Y, -InEnemy.GetDirection().X };
-	const float Spacing = TileSize * InSpacingTiles;
+	const float Spacing{ TileSize * InSpacingTiles };
 	for (int Index = 0; Index < InCount; ++Index)
 	{
-		const float Offset = (Index - (InCount - 1) * 0.5f) * Spacing;
-		auto Part = GameContext::Get<ObjectsFactory>().CreateFromConfig<Vehicle>(InConfig, Context.World, PositionOverride(Center + Side * Offset));
+		const float Offset{ (Index - (InCount - 1) * 0.5f) * Spacing };
+		auto Part{ GameContext::Get<ObjectsFactory>().CreateFromConfig<Vehicle>(InConfig, Context.World, PositionOverride(Center + Side * Offset)) };
 		if (!Part)
 		{
 			continue;
 		}
 		Part->SetBounds(*Context.Playfield);
 		// Born beside a wall or a wreck, a part would be stuck in it: it comes out of the wreck backwards, like a drone leaving its carrier.
-		const model::Vec2f Born = Part->GetPosition();
+		const model::Vec2f Born{ Part->GetPosition() };
 		const model::Vec2f Back(-InEnemy.GetDirection().X, -InEnemy.GetDirection().Y);
-		constexpr float BackStep = 0.5f;
-		constexpr int BackSteps = 6;
+		constexpr float BackStep{ 0.5f };
+		constexpr int BackSteps{ 6 };
 		for (int Step = 0; Step <= BackSteps && !Part->IsAreaFree(Part->GetCollisionRectAt(Born + Back * (TileSize * BackStep * Step))); ++Step)
 		{
 			if (Step < BackSteps)
@@ -232,8 +232,8 @@ void BattleDirector::SpawnBeside(const Vehicle& InEnemy, const std::string_view 
 
 void BattleDirector::DropPickup(const Vehicle& InEnemy)
 {
-	const float ChanceScale = Context.bTestRun ? 1.0f : CurrentDifficulty().Drops;
-	const std::optional<std::string> Pickup = Drops.Roll(std::string(InEnemy.GetDropTable().View()), model::GameRandom(), ChanceScale);
+	const float ChanceScale{ Context.bTestRun ? 1.0f : CurrentDifficulty().Drops };
+	const std::optional<std::string> Pickup{ Drops.Roll(std::string(InEnemy.GetDropTable().View()), model::GameRandom(), ChanceScale) };
 	if (!Pickup || !InEnemy.GetVisual())
 	{
 		return;
@@ -254,12 +254,12 @@ void BattleDirector::SpawnBuilding(const std::string_view InConfigPath, const mo
 
 void BattleDirector::SpawnContainer(const std::string_view InConfigPath, const model::Vec2f& InPosition, const std::string_view InContents)
 {
-	model::JsonValue::Object Overrides = PositionOverride(InPosition);
+	model::JsonValue::Object Overrides{ PositionOverride(InPosition) };
 	if (!InContents.empty())
 	{
 		Overrides.InsertOrAssign("contents", model::JsonValue(std::string(InContents)));
 	}
-	auto Crate = GameContext::Get<ObjectsFactory>().CreateFromConfig<GameObjectState>(InConfigPath, Context.World, Overrides);
+	auto Crate{ GameContext::Get<ObjectsFactory>().CreateFromConfig<GameObjectState>(InConfigPath, Context.World, Overrides) };
 	if (!Crate)
 	{
 		return;
@@ -292,9 +292,9 @@ void BattleDirector::SpawnContainer(const std::string_view InConfigPath, const m
 
 void BattleDirector::SpawnPickup(const std::string_view InConfig, const model::Vec2f& InPosition)
 {
-	model::JsonValue::Object Overrides = PositionOverride(InPosition);
+	model::JsonValue::Object Overrides{ PositionOverride(InPosition) };
 	Overrides.InsertOrAssign("zorder", model::JsonValue(view::cocos::GetZOrder(model::RenderLayer::Pickups)));
-	auto Dropped = GameContext::Get<ObjectsFactory>().CreateFromConfig<Pickup>(InConfig, Context.World, Overrides);
+	auto Dropped{ GameContext::Get<ObjectsFactory>().CreateFromConfig<Pickup>(InConfig, Context.World, Overrides) };
 	if (Dropped)
 	{
 		Dropped->SetOnPicked([this]()

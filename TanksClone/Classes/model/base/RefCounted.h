@@ -134,7 +134,7 @@ public:
 	}
 
 private:
-	TResource* Resource = nullptr;
+	TResource* Resource{ nullptr };
 };
 
 template <typename TLeft, typename TRight>
@@ -196,7 +196,7 @@ class TConfigCatalog
 public:
 	void Register(const TKey& InId, TConfig InConfig)
 	{
-		const auto Found = IndexByKey.find(InId);
+		const auto Found{ IndexByKey.find(InId) };
 		if (Found != IndexByKey.end())
 		{
 			Items[Found->second] = std::move(InConfig);
@@ -210,7 +210,7 @@ public:
 
 	const TConfig* Find(const TKey& InId) const noexcept
 	{
-		const auto Found = IndexByKey.find(InId);
+		const auto Found{ IndexByKey.find(InId) };
 		return Found != IndexByKey.end() ? &Items[Found->second] : nullptr;
 	}
 
@@ -256,7 +256,7 @@ public:
 			return nullptr;
 		}
 		std::uniform_real_distribution<float> Dist(0.0f, TotalWeight);
-		const float Roll = Dist(InRng);
+		const float Roll{ Dist(InRng) };
 
 		const auto It = std::lower_bound(
 			Entries.begin(),
@@ -281,9 +281,9 @@ private:
 	struct FEntry
 	{
 		T Item;
-		float CumulativeWeight = 0.0f;
+		float CumulativeWeight{ 0.0f };
 	};
 
 	TArray<FEntry> Entries;
-	float TotalWeight = 0.0f;
+	float TotalWeight{ 0.0f };
 };

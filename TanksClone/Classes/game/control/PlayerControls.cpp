@@ -11,25 +11,26 @@ namespace
 	{
 		switch (InAction)
 		{
-			case model::InputAction::MoveLeft:
-				OutCommand = ECommandType::MoveLeft;
-				return true;
-			case model::InputAction::MoveRight:
-				OutCommand = ECommandType::MoveRight;
-				return true;
-			case model::InputAction::MoveUp:
-				OutCommand = ECommandType::MoveForward;
-				return true;
-			case model::InputAction::MoveDown:
-				OutCommand = ECommandType::MoveBack;
-				return true;
-			default:
-				return false;
+		case model::InputAction::MoveLeft:
+			OutCommand = ECommandType::MoveLeft;
+			return true;
+		case model::InputAction::MoveRight:
+			OutCommand = ECommandType::MoveRight;
+			return true;
+		case model::InputAction::MoveUp:
+			OutCommand = ECommandType::MoveForward;
+			return true;
+		case model::InputAction::MoveDown:
+			OutCommand = ECommandType::MoveBack;
+			return true;
+		default:
+			return false;
 		}
 	}
 }
 
-PlayerControls::PlayerControls(const CommandSink& InSink) : Sink(InSink)
+PlayerControls::PlayerControls(const CommandSink& InSink)
+	: Sink(InSink)
 {
 }
 
@@ -69,7 +70,7 @@ bool PlayerControls::IsLocked() const
 
 void PlayerControls::OnPressed(const model::InputAction InAction)
 {
-	ECommandType Command = ECommandType::Undefined;
+	ECommandType Command{ ECommandType::Undefined };
 	if (ToMoveCommand(InAction, Command))
 	{
 		HeldMoves.Erase(std::remove(HeldMoves.begin(), HeldMoves.end(), InAction), HeldMoves.end());
@@ -107,19 +108,19 @@ void PlayerControls::OnReleased(const model::InputAction InAction)
 		return;
 	}
 
-	const auto HeldIt = std::find(HeldMoves.begin(), HeldMoves.end(), InAction);
+	const auto HeldIt{ std::find(HeldMoves.begin(), HeldMoves.end(), InAction) };
 	if (HeldIt == HeldMoves.end())
 	{
 		return;
 	}
-	const bool bWasCurrent = HeldIt == HeldMoves.end() - 1;
+	const bool bWasCurrent{ HeldIt == HeldMoves.end() - 1 };
 	HeldMoves.Erase(HeldIt);
 	if (!bWasCurrent)
 	{
 		return;
 	}
 
-	ECommandType Command = ECommandType::Stop;
+	ECommandType Command{ ECommandType::Stop };
 	if (!HeldMoves.IsEmpty())
 	{
 		ToMoveCommand(HeldMoves.Back(), Command);

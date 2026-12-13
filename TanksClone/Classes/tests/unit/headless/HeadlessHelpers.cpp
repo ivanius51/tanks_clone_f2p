@@ -16,7 +16,7 @@ BuffDef MakeBuff(const std::string_view InId, const float InDuration)
 
 LevelData ValidLevel()
 {
-	LevelData CurrentLevel = LevelLoader::CreateEmpty();
+	LevelData CurrentLevel{ LevelLoader::CreateEmpty() };
 	CurrentLevel.Rows[GridRows - 1][2] = tiles::PlayerSpawn;
 	CurrentLevel.Rows[0][0] = tiles::EnemySpawn;
 	return CurrentLevel;

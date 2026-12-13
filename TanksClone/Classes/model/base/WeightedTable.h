@@ -46,7 +46,7 @@ public:
 		{
 			return nullptr;
 		}
-		int Rest = InRandom.Int(1, TotalWeight);
+		int Rest{ InRandom.Int(1, TotalWeight) };
 		for (const Entry& Candidate : Entries)
 		{
 			Rest -= Candidate.Weight;
@@ -62,10 +62,10 @@ private:
 	struct Entry
 	{
 		TValue Value;
-		int Weight = 1;
+		int Weight{ 1 };
 	};
 
 	TArray<Entry> Entries;
-	int TotalWeight = 0;
+	int TotalWeight{ 0 };
 };
 } // namespace game::model

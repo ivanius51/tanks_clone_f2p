@@ -36,7 +36,7 @@ namespace game::view::cocos
 namespace
 {
 
-	constexpr float DefaultAnimationFrameDelay = 0.15f;
+	constexpr float DefaultAnimationFrameDelay{ 0.15f };
 
 	// Applies one named parameter of the object description to a Node.
 	// Returns true if the value was applied.
@@ -60,7 +60,7 @@ namespace
 
 	bool SetLayer(const model::JsonValue& InData, cocos2d::Node* const InNode, [[maybe_unused]] const ENodeType InNodeType)
 	{
-		model::RenderLayer Layer = model::RenderLayer::Floor;
+		model::RenderLayer Layer{ model::RenderLayer::Floor };
 		if (InData.GetType() != model::JsonValue::Type::String || !model::FindRenderLayer(InData.AsString(), Layer))
 		{
 			return false;
@@ -87,9 +87,9 @@ namespace
 			return false;
 		}
 
-		const cocos2d::Vec2 Fraction = ToCocos(DataConverter::ValueToVec2(InData));
-		const cocos2d::Size VisibleSize = cocos2d::Director::getInstance()->getVisibleSize();
-		const cocos2d::Vec2 CurrentOrigin = cocos2d::Director::getInstance()->getVisibleOrigin();
+		const cocos2d::Vec2 Fraction{ ToCocos(DataConverter::ValueToVec2(InData)) };
+		const cocos2d::Size VisibleSize{ cocos2d::Director::getInstance()->getVisibleSize() };
+		const cocos2d::Vec2 CurrentOrigin{ cocos2d::Director::getInstance()->getVisibleOrigin() };
 		InNode->setPosition(CurrentOrigin.x + VisibleSize.width * Fraction.x, CurrentOrigin.y + VisibleSize.height * Fraction.y);
 		return true;
 	}
@@ -102,7 +102,7 @@ namespace
 			{
 				return false;
 			}
-			const cocos2d::Vec2 Scale = ToCocos(DataConverter::ValueToVec2(InData));
+			const cocos2d::Vec2 Scale{ ToCocos(DataConverter::ValueToVec2(InData)) };
 			InNode->setScaleX(Scale.x);
 			InNode->setScaleY(Scale.y);
 			return true;
@@ -155,14 +155,14 @@ namespace
 		return true;
 	}
 
-	const std::string HullSuffix = "_hull";
-	const std::string TurretSuffix = "_turret";
-	const std::string TurretNodeName = "turret";
-	constexpr int TurretZ = 10; // the top layer: above the hull and every overlay of view::cocos::TankLook
-	constexpr int TrackZ = -1;
-	const std::array<std::string, 2> TrackSides = { "left", "right" };
-	const std::string TrackNodePrefix = "track_";
-	const std::string MoveFramePattern = "anim_%d";
+	const std::string HullSuffix{ "_hull" };
+	const std::string TurretSuffix{ "_turret" };
+	const std::string TurretNodeName{ "turret" };
+	constexpr int TurretZ{ 10 }; // the top layer: above the hull and every overlay of view::cocos::TankLook
+	constexpr int TrackZ{ -1 };
+	const std::array<std::string, 2> TrackSides{ "left", "right" };
+	const std::string TrackNodePrefix{ "track_" };
+	const std::string MoveFramePattern{ "anim_%d" };
 
 	std::string TrackNodeName(const std::string& InSide)
 	{
@@ -209,7 +209,7 @@ namespace
 	// Each track layer runs its own frames: the move pattern with "anim_%d" swapped for "track_<side>_%d".
 	bool SetTrackAnimations(cocos2d::Node* const InHull, const std::string& InMovePattern, const float InDelay)
 	{
-		const size_t PatternAt = InMovePattern.find(MoveFramePattern);
+		const size_t PatternAt{ InMovePattern.find(MoveFramePattern) };
 		if (PatternAt == std::string::npos)
 		{
 			return false;
@@ -222,7 +222,7 @@ namespace
 			{
 				continue;
 			}
-			std::string Pattern = InMovePattern;
+			std::string Pattern{ InMovePattern };
 			Pattern.replace(PatternAt, MoveFramePattern.size(), TrackNodeName(Side) + "_%d");
 			TArray<cocos2d::SpriteFrame*> Frames;
 			while (cocos2d::SpriteFrame* const Frame = FrameCache->getSpriteFrameByName(cocos2d::StringUtils::format(Pattern.c_str(), static_cast<int>(Frames.Size()) + 1)))
@@ -244,8 +244,8 @@ namespace
 			return false;
 		}
 
-		const std::string Path = InData.AsString();
-		cocos2d::SpriteFrame* CurrentSpriteFrame = cocos2d::SpriteFrameCache::getInstance()->getSpriteFrameByName(Path);
+		const std::string Path{ InData.AsString() };
+		cocos2d::SpriteFrame* CurrentSpriteFrame{ cocos2d::SpriteFrameCache::getInstance()->getSpriteFrameByName(Path) };
 		if (!CurrentSpriteFrame && !cocos2d::FileUtils::getInstance()->isFileExist(Path))
 		{
 			CurrentSpriteFrame = view::cocos::FindFrame(Path);
@@ -266,7 +266,7 @@ namespace
 		{
 		case ENodeType::ImageView:
 		{
-			auto CurrentImageView = static_cast<cocos2d::ui::ImageView*>(InNode);
+			auto CurrentImageView{ static_cast<cocos2d::ui::ImageView*>(InNode) };
 			if (CurrentSpriteFrame)
 			{
 				CurrentImageView->loadTexture(CurrentSpriteFrame);
@@ -279,7 +279,7 @@ namespace
 		}
 		case ENodeType::Sprite:
 		{
-			auto CurrentSprite = static_cast<cocos2d::Sprite*>(InNode);
+			auto CurrentSprite{ static_cast<cocos2d::Sprite*>(InNode) };
 			// The atlas is loaded once the main frame is found; asking the cache directly keeps objects without layers quiet.
 			cocos2d::SpriteFrameCache* const FrameCache = cocos2d::SpriteFrameCache::getInstance();
 			cocos2d::SpriteFrame* const HullFrame = CurrentSpriteFrame ? FrameCache->getSpriteFrameByName(Path + HullSuffix) : nullptr;
@@ -332,16 +332,16 @@ namespace
 		}
 
 		const model::JsonValue* const Delay = InData.GetMembers().Find("delay");
-		const float CurrentDelay = Delay ? Delay->AsFloat() : DefaultAnimationFrameDelay;
+		const float CurrentDelay{ Delay ? Delay->AsFloat() : DefaultAnimationFrameDelay };
 
-		const std::string Pattern = Name->AsString();
-		const int CurrentCount = FrameCount->AsInt();
+		const std::string Pattern{ Name->AsString() };
+		const int CurrentCount{ FrameCount->AsInt() };
 		if (HasTrackLayers(InNode))
 		{
 			return SetTrackAnimations(InNode, Pattern, CurrentDelay);
 		}
 
-		ResourceManager& Resources = GameContext::Get<ResourceManager>();
+		ResourceManager& Resources{ GameContext::Get<ResourceManager>() };
 		TArray<cocos2d::SpriteFrame*> Frames;
 		for (int Index = 1; Index <= CurrentCount; ++Index)
 		{
@@ -380,7 +380,7 @@ namespace
 
 void PulseNode(cocos2d::Node& InNode)
 {
-	const float Scale = InNode.getScale();
+	const float Scale{ InNode.getScale() };
 	InNode.runAction(cocos2d::RepeatForever::create(cocos2d::Sequence::create(
 		cocos2d::ScaleTo::create(0.5f, Scale * 1.15f),
 		cocos2d::ScaleTo::create(0.5f, Scale),
@@ -389,8 +389,8 @@ void PulseNode(cocos2d::Node& InNode)
 
 void AttachGroundShadow(const model::JsonValue::Object& InData, const ENodeType InNodeType, cocos2d::Node& InNode)
 {
-	model::EDepthCaster Caster = model::EDepthCaster::Bullet;
-	const std::string Key = DataConverter::GetString(InData, "shadow_caster", "");
+	model::EDepthCaster Caster{ model::EDepthCaster::Bullet };
+	const std::string Key{ DataConverter::GetString(InData, "shadow_caster", "") };
 	if (Key.empty() || InNodeType != ENodeType::Sprite)
 	{
 		return;
@@ -418,7 +418,7 @@ void DecorateNode(const EObjectType InType, const model::JsonValue::Object& InDa
 
 cocos2d::Node* CreateNode(const ENodeType InType, const model::JsonValue::Object& InData, cocos2d::Node* const InParent)
 {
-	cocos2d::Node* Result = nullptr;
+	cocos2d::Node* Result{ nullptr };
 
 	switch (InType)
 	{
@@ -509,7 +509,7 @@ void SetObjectParams(const model::JsonValue::Object& InData, cocos2d::Node* cons
 {
 	for (const auto& Setter : ParamSetters())
 	{
-		const std::string_view Key = Setter.first;
+		const std::string_view Key{ Setter.first };
 		if (AreVisualsHeadless() && (Key == "color" || Key == "move_animation"))
 		{
 			continue;

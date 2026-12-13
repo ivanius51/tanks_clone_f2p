@@ -39,25 +39,25 @@ enum class ScriptStepKind
 /** One line of a level "script": what one actor does, or what the scene waits for. */
 struct ScriptStep
 {
-	ScriptStepKind Kind = ScriptStepKind::Wait;
+	ScriptStepKind Kind{ ScriptStepKind::Wait };
 	std::string Actor;
-	float Seconds = 0.0f;
+	float Seconds{ 0.0f };
 	Vec2f Cell;
-	bool bRelative = false;
+	bool bRelative{ false };
 	std::string LineUpWith;
-	float Gap = 4.0f;
+	float Gap{ 4.0f };
 	std::string Target;
-	int Shots = 1;
-	float ShotInterval = 0.5f;
+	int Shots{ 1 };
+	float ShotInterval{ 0.5f };
 	std::string Text;
 	std::string Event;
-	float Amount = 1.0f;
-	bool bWin = true;
+	float Amount{ 1.0f };
+	bool bWin{ true };
 	/** Camera steps: true waits for the transition (Seconds) before the next step, false lets the script go on. */
-	bool bBlocking = true;
+	bool bBlocking{ true };
 	/** Command steps: the simulation step the command is sent on, so a recorded game plays back exactly. */
-	std::uint32_t Tick = 0;
-	ECommandType Command = ECommandType::Undefined;
+	std::uint32_t Tick{ 0 };
+	ECommandType Command{ ECommandType::Undefined };
 };
 
 /** A level's "script" block: actor names bound to spawn slots ("enemy#1"), then steps run in order. */
@@ -156,11 +156,11 @@ private:
 	void NextStep();
 
 	Script Current;
-	std::size_t StepIndex = 0;
-	float StepTime = 0.0f;
-	float ShotTimer = 0.0f;
-	int ShotsFired = 0;
-	bool bMoveTargetSet = false;
+	std::size_t StepIndex{ 0 };
+	float StepTime{ 0.0f };
+	float ShotTimer{ 0.0f };
+	int ShotsFired{ 0 };
+	bool bMoveTargetSet{ false };
 	Vec2f MoveTarget;
 };
 } // namespace game::model

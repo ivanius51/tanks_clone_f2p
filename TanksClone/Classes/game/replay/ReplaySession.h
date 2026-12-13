@@ -14,7 +14,7 @@ namespace game
 /** What the next level should do besides recording itself: play a recording back, or force a recording. */
 struct ReplayRequest
 {
-	bool bRecord = false;
+	bool bRecord{ false };
 	/** Where a recording is saved; empty uses the replay folder (or memory only without one). */
 	std::filesystem::path RecordPath;
 	TOptional<model::Replay> Playback;
@@ -87,10 +87,10 @@ public:
 	void Finish();
 
 private:
-	std::uint64_t Seed = 0;
-	std::uint32_t Tick = 0;
-	bool bRecording = false;
-	bool bPlayback = false;
+	std::uint64_t Seed{ 0 };
+	std::uint32_t Tick{ 0 };
+	bool bRecording{ false };
+	bool bPlayback{ false };
 	std::filesystem::path SavePath;
 	std::filesystem::path PartPath;
 	std::filesystem::path SavedPath;

@@ -10,9 +10,9 @@ namespace game::model
 
 namespace
 {
-	constexpr size_t MaxIdLength = 40;
-	constexpr std::string_view LevelIdPrefix = "custom_";
-	constexpr std::string_view CampaignIdPrefix = "campaign_";
+	constexpr size_t MaxIdLength{ 40 };
+	constexpr std::string_view LevelIdPrefix{ "custom_" };
+	constexpr std::string_view CampaignIdPrefix{ "campaign_" };
 
 	JsonValue FStrings(const TArray<FPersistentString>& InItems)
 	{
@@ -112,7 +112,7 @@ std::string CustomLibrary::MakeLevelId() const
 {
 	for (int Number = 1;; ++Number)
 	{
-		const std::string Id = std::string(LevelIdPrefix) + std::to_string(Number);
+		const std::string Id{ std::string(LevelIdPrefix) + std::to_string(Number) };
 		if (!HasLevel(Id))
 		{
 			return Id;
@@ -146,7 +146,7 @@ bool CustomLibrary::AddLevel(const std::string& InLevelId, const std::string_vie
 	{
 		return false;
 	}
-	CampaignDef* Campaign = FindCampaignMutable(InCampaignId);
+	CampaignDef* Campaign{ FindCampaignMutable(InCampaignId) };
 	if (!Campaign)
 	{
 		Campaign = FindCampaignMutable(DefaultCampaignId);
@@ -157,7 +157,7 @@ bool CustomLibrary::AddLevel(const std::string& InLevelId, const std::string_vie
 
 bool CustomLibrary::RemoveLevel(const std::string_view InLevelId)
 {
-	const auto FoundIt = std::find(LevelIds.begin(), LevelIds.end(), InLevelId);
+	const auto FoundIt{ std::find(LevelIds.begin(), LevelIds.end(), InLevelId) };
 	if (FoundIt == LevelIds.end())
 	{
 		return false;
@@ -165,7 +165,7 @@ bool CustomLibrary::RemoveLevel(const std::string_view InLevelId)
 	LevelIds.Erase(FoundIt);
 	for (CampaignDef& Campaign : Campaigns)
 	{
-		const auto Removed = std::remove(Campaign.LevelIds.begin(), Campaign.LevelIds.end(), InLevelId);
+		const auto Removed{ std::remove(Campaign.LevelIds.begin(), Campaign.LevelIds.end(), InLevelId) };
 		if (Removed != Campaign.LevelIds.end())
 		{
 			Campaign.LevelIds.Erase(Removed, Campaign.LevelIds.end());
@@ -178,7 +178,7 @@ bool CustomLibrary::RemoveLevel(const std::string_view InLevelId)
 
 std::string_view CustomLibrary::AddCampaign(const std::string& InName)
 {
-	int Number = 1;
+	int Number{ 1 };
 	while (FindCampaign(std::string(CampaignIdPrefix) + std::to_string(Number)))
 	{
 		++Number;
@@ -192,7 +192,7 @@ std::string_view CustomLibrary::AddCampaign(const std::string& InName)
 
 std::string_view CustomLibrary::AddCampaign(const FPersistentString& InName)
 {
-	int Number = 1;
+	int Number{ 1 };
 	while (FindCampaign(std::string(CampaignIdPrefix) + std::to_string(Number)))
 	{
 		++Number;
@@ -230,7 +230,7 @@ bool CustomLibrary::AssignLevel(const std::string_view InLevelId, const std::str
 	}
 	for (CampaignDef& Campaign : Campaigns)
 	{
-		const auto Removed = std::remove(Campaign.LevelIds.begin(), Campaign.LevelIds.end(), InLevelId);
+		const auto Removed{ std::remove(Campaign.LevelIds.begin(), Campaign.LevelIds.end(), InLevelId) };
 		if (Removed != Campaign.LevelIds.end() && &Campaign != Target)
 		{
 			Campaign.LevelIds.Erase(Removed, Campaign.LevelIds.end());
@@ -333,8 +333,8 @@ bool CustomLibrary::FromJson(const JsonValue& InRoot)
 	}
 	for (const JsonValue& Item : InRoot.Get("campaigns").GetArray())
 	{
-		const FPersistentString Id = Item.GetFString("id", "");
-		const bool bIsDefault = Id == DefaultCampaignId;
+		const FPersistentString Id{ Item.GetFString("id", "") };
+		const bool bIsDefault{ Id == DefaultCampaignId };
 		if (!IsValidId(Id) || (Result.FindCampaign(Id.View()) && !bIsDefault))
 		{
 			continue;
@@ -364,13 +364,13 @@ bool CustomLibrary::FromJson(const JsonValue& InRoot)
 
 bool CustomLibrary::Load(const ports::IStorage& InStorage)
 {
-	const std::optional<std::string> Text = InStorage.ReadText(std::string(IndexFileName));
+	const std::optional<std::string> Text{ InStorage.ReadText(std::string(IndexFileName)) };
 	if (!Text)
 	{
 		return false;
 	}
-	bool bOk = false;
-	const JsonValue Root = JsonValue::Parse(*Text, &bOk);
+	bool bOk{ false };
+	const JsonValue Root{ JsonValue::Parse(*Text, &bOk) };
 	return bOk && FromJson(Root);
 }
 

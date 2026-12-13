@@ -25,7 +25,7 @@ GradeLayer* GradeLayer::Create(const cocos2d::Node& InView, const cocos2d::Size&
 
 void GradeLayer::visit(cocos2d::Renderer* const InRenderer, const cocos2d::Mat4& InParentTransform, const uint32_t InParentFlags)
 {
-	const model::Color Grade = GameContext::Get<DepthLook>().GetWorldGrade();
+	const model::Color Grade{ GameContext::Get<DepthLook>().GetWorldGrade() };
 	if (model::WorldGrade::IsNeutral(Grade))
 	{
 		return;
@@ -42,8 +42,8 @@ void GradeLayer::FollowView()
 	{
 		return;
 	}
-	const cocos2d::Vec2 Low = Parent->convertToNodeSpace(View->convertToWorldSpace(cocos2d::Vec2::ZERO));
-	const cocos2d::Vec2 High = Parent->convertToNodeSpace(View->convertToWorldSpace(cocos2d::Vec2(ViewSize.width, ViewSize.height)));
+	const cocos2d::Vec2 Low{ Parent->convertToNodeSpace(View->convertToWorldSpace(cocos2d::Vec2::ZERO)) };
+	const cocos2d::Vec2 High{ Parent->convertToNodeSpace(View->convertToWorldSpace(cocos2d::Vec2(ViewSize.width, ViewSize.height))) };
 	const cocos2d::Size Wanted(High.x - Low.x, High.y - Low.y);
 	if (!getPosition().equals(Low))
 	{

@@ -34,10 +34,10 @@ private:
 	float SquareCoverage(float InX, float InY) const;
 
 	const TileMergeField& Source;
-	int FirstColumn = 0;
-	int FirstRow = 0;
-	int Columns = 0;
-	int Rows = 0;
+	int FirstColumn{ 0 };
+	int FirstRow{ 0 };
+	int Columns{ 0 };
+	int Rows{ 0 };
 	TArray<float> Values;
 	TArray<float> Sums;
 };

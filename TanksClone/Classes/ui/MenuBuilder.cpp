@@ -58,14 +58,14 @@ namespace
 	bool ParseNumber(const std::string& InText, int& OutNumber)
 	{
 		const char* const End = InText.data() + InText.size();
-		const auto Parsed = std::from_chars(InText.data(), End, OutNumber);
+		const auto Parsed{ std::from_chars(InText.data(), End, OutNumber) };
 		return !InText.empty() && Parsed.ec == std::errc() && Parsed.ptr == End;
 	}
 
 	std::string OptionCaption(const viewmodel::MenuItemDef& InItem, const std::string& InOption)
 	{
-		const StringsManager& Strings = GameContext::Get<StringsManager>();
-		int Number = 0;
+		const StringsManager& Strings{ GameContext::Get<StringsManager>() };
+		int Number{ 0 };
 		if (ParseNumber(InOption, Number))
 		{
 			return Number <= 0 && !InItem.OffText.empty() ? Strings.GetString(InItem.OffText) : InOption + InItem.Suffix;
@@ -76,16 +76,16 @@ namespace
 
 	void BindChoice(const viewmodel::MenuItemDef& InItem, const MenuChoiceBinding& InBinding, MenuEntry& OutEntry)
 	{
-		const auto Shared = MakeSharedValue<const std::pair<MenuChoiceBinding, TArray<std::string>>>(InBinding, InItem.Options);
+		const auto Shared{ MakeSharedValue<const std::pair<MenuChoiceBinding, TArray<std::string>>>(InBinding, InItem.Options) };
 		OutEntry.Adjust = [Shared](const int InDirection)
 		{
-			const TArray<std::string>& Options = Shared->Get().second;
-			const MenuChoiceBinding& Binding = Shared->Get().first;
-			const int Count = static_cast<int>(Options.Size());
-			const int Current = static_cast<int>(std::find(Options.begin(), Options.end(), Binding.Get()) - Options.begin());
+			const TArray<std::string>& Options{ Shared->Get().second };
+			const MenuChoiceBinding& Binding{ Shared->Get().first };
+			const int Count{ static_cast<int>(Options.Size()) };
+			const int Current{ static_cast<int>(std::find(Options.begin(), Options.end(), Binding.Get()) - Options.begin()) };
 			Binding.Set(Options[static_cast<size_t>(((Current + InDirection) % Count + Count) % Count)]);
 		};
-		const auto Adjust = MakeSharedValue<const TFunction<void(int), UiCallbackInlineSize>>(OutEntry.Adjust);
+		const auto Adjust{ MakeSharedValue<const TFunction<void(int), UiCallbackInlineSize>>(OutEntry.Adjust) };
 		OutEntry.Action = [Adjust]()
 		{ Adjust->Get()(1); };
 	}
@@ -93,12 +93,12 @@ namespace
 
 std::string MenuCaption(const viewmodel::MenuItemDef& InItem, const MenuBindings& InBindings, const bool bInEditor)
 {
-	std::string Caption = GameContext::Get<StringsManager>().GetString(InItem.TextKey);
+	std::string Caption{ GameContext::Get<StringsManager>().GetString(InItem.TextKey) };
 	auto* const Index = InBindings.Indexes.Find(InItem.Id);
 	auto* const Choice = InBindings.Choices.Find(InItem.Id);
 	if (!bInEditor && Index && !InItem.Options.IsEmpty())
 	{
-		const int Current = std::clamp(Index->Get(), 0, static_cast<int>(InItem.Options.Size()) - 1);
+		const int Current{ std::clamp(Index->Get(), 0, static_cast<int>(InItem.Options.Size()) - 1) };
 		Caption += ": " + OptionCaption(InItem, InItem.Options[static_cast<size_t>(Current)]);
 	}
 	else if (!bInEditor && Choice && !InItem.Options.IsEmpty())
@@ -133,28 +133,28 @@ namespace
 		}
 		else if (InItem.Kind == "choice" && !InItem.Options.IsEmpty() && Index)
 		{
-			const auto Shared = MakeSharedValue<const MenuNumberBinding>(*Index);
-			const int Count = static_cast<int>(InItem.Options.Size());
+			const auto Shared{ MakeSharedValue<const MenuNumberBinding>(*Index) };
+			const int Count{ static_cast<int>(InItem.Options.Size()) };
 			OutEntry.Adjust = [Shared, Count](const int InDirection)
 			{ Shared->Get().Set(((Shared->Get().Get() + InDirection) % Count + Count) % Count); };
-			const auto Adjust = MakeSharedValue<const TFunction<void(int), UiCallbackInlineSize>>(OutEntry.Adjust);
+			const auto Adjust{ MakeSharedValue<const TFunction<void(int), UiCallbackInlineSize>>(OutEntry.Adjust) };
 			OutEntry.Action = [Adjust]()
 			{ Adjust->Get()(1); };
 		}
 		else if ((InItem.Kind == "stepper" || InItem.Kind == "slider") && Number)
 		{
-			const auto Shared = MakeSharedValue<const MenuNumberBinding>(*Number);
-			const int Min = static_cast<int>(InItem.Min);
-			const int Max = static_cast<int>(InItem.Max);
-			const int Step = std::max(1, static_cast<int>(InItem.Step));
+			const auto Shared{ MakeSharedValue<const MenuNumberBinding>(*Number) };
+			const int Min{ static_cast<int>(InItem.Min) };
+			const int Max{ static_cast<int>(InItem.Max) };
+			const int Step{ std::max(1, static_cast<int>(InItem.Step)) };
 			OutEntry.Adjust = [Shared, Min, Max, Step](const int InDirection)
 			{ Shared->Get().Set(std::clamp(Shared->Get().Get() + InDirection * Step, Min, Max)); };
 			OutEntry.Action = [Shared, Min, Max, Step]()
 			{ Shared->Get().Set(Shared->Get().Get() <= Min ? Max : std::max(Shared->Get().Get() - Step, Min)); };
 			OutEntry.Slide = [Shared, Min, Max, Step](const float InFraction)
 			{
-				const int Steps = static_cast<int>(std::lround(InFraction * static_cast<float>(Max - Min) / static_cast<float>(Step)));
-				const int Value = std::clamp(Min + Steps * Step, Min, Max);
+				const int Steps{ static_cast<int>(std::lround(InFraction * static_cast<float>(Max - Min) / static_cast<float>(Step))) };
+				const int Value{ std::clamp(Min + Steps * Step, Min, Max) };
 				if (Value != Shared->Get().Get())
 				{
 					Shared->Get().Set(Value);

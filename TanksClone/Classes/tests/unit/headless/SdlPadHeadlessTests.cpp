@@ -73,8 +73,8 @@ namespace
 		}
 
 	private:
-		int Index = -1;
-		SDL_Joystick* Stick = nullptr;
+		int Index{ -1 };
+		SDL_Joystick* Stick{ nullptr };
 	};
 
 	struct Recorder
@@ -140,13 +140,13 @@ void AddSdlPadHeadlessTests(TestSuite& InSuite)
 			VirtualPad Pad;
 			InContext.Expect(Pad.IsValid(), "the virtual pad attaches");
 			Hub.Pump();
-			const TArray<model::HubDevice> Virtuals = Seen.Virtuals();
+			const TArray<model::HubDevice> Virtuals{ Seen.Virtuals() };
 			InContext.ExpectEqual(Virtuals.Size(), std::size_t(1), "one connect event for the virtual pad");
 			if (Virtuals.IsEmpty())
 			{
 				return;
 			}
-			const model::DeviceKey Key = Virtuals[0].Key;
+			const model::DeviceKey Key{ Virtuals[0].Key };
 			InContext.Expect(Key.Backend == model::InputBackend::Sdl, "from the SDL backend");
 			InContext.Expect(!Virtuals[0].Name.IsEmpty(), "has a name");
 
@@ -184,15 +184,15 @@ void AddSdlPadHeadlessTests(TestSuite& InSuite)
 			VirtualPad First;
 			VirtualPad Second;
 			Hub.Pump();
-			const TArray<model::HubDevice> Virtuals = Seen.Virtuals();
+			const TArray<model::HubDevice> Virtuals{ Seen.Virtuals() };
 			InContext.ExpectEqual(Virtuals.Size(), std::size_t(2), "two virtual pads connect");
 			if (Virtuals.Size() != 2)
 			{
 				return;
 			}
 			model::DeviceRegistry Registry;
-			const model::DeviceId IdA = Registry.Connect(Virtuals[0]);
-			const model::DeviceId IdB = Registry.Connect(Virtuals[1]);
+			const model::DeviceId IdA{ Registry.Connect(Virtuals[0]) };
+			const model::DeviceId IdB{ Registry.Connect(Virtuals[1]) };
 			InContext.Expect(IdA != IdB && IdA >= model::FirstPadDevice, "two pads of one backend are two devices, never merged");
 			model::InputRouter Router;
 			Router.RoutePress(model::InputButton::FromKey(model::Key::W), false);

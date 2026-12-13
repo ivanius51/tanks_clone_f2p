@@ -135,12 +135,12 @@ void AddMovementTankHeadlessTests(TestSuite& InSuite)
 	InSuite.Add("Weapons: a held trigger fires the cannon once, until auto-fire is bought for it", [](TestContext& InContext)
 		{
 		HeadlessWorld World;
-						Vehicle* CurrentTank = World.CreateTankAt(InContext, HeadlessWorld::PlayerTankPath(), model::Vec2f(TileSize * 4.5f, TileSize * 4.5f));
+						Vehicle* CurrentTank{ World.CreateTankAt(InContext, HeadlessWorld::PlayerTankPath(), model::Vec2f(TileSize * 4.5f, TileSize * 4.5f)) };
 						if (!CurrentTank || !CurrentTank->SelectWeapon(0))
 						{
 							return;
 						}
-						const int StartAmmo = CurrentTank->GetAmmo();
+						const int StartAmmo{ CurrentTank->GetAmmo() };
 						InContext.Expect(!CurrentTank->CanAutoFire(), "the cannon does not auto-fire by default");
 						CurrentTank->OnCommandReceived(GameCommand(ECommandType::StartFiring));
 						HeadlessWorld::Advance(CurrentTank->GetReloadRemaining() * 3.0f);
@@ -154,37 +154,37 @@ void AddMovementTankHeadlessTests(TestSuite& InSuite)
 	InSuite.Add("Weapons: a held trigger keeps an auto-fire gun firing each time it is ready, until released", [](TestContext& InContext)
 		{
 		HeadlessWorld World;
-						Vehicle* CurrentTank = World.CreateTankAt(InContext, HeadlessWorld::PlayerTankPath(), model::Vec2f(TileSize * 4.5f, TileSize * 4.5f));
+						Vehicle* CurrentTank{ World.CreateTankAt(InContext, HeadlessWorld::PlayerTankPath(), model::Vec2f(TileSize * 4.5f, TileSize * 4.5f)) };
 						if (!CurrentTank)
 						{
 							return;
 						}
 						CurrentTank->EnableAutoFire("cannon");
-						const int StartAmmo = CurrentTank->GetAmmo();
+						const int StartAmmo{ CurrentTank->GetAmmo() };
 						CurrentTank->OnCommandReceived(GameCommand(ECommandType::StartFiring));
 						InContext.Expect(CurrentTank->IsTriggerHeld() && CurrentTank->GetAmmo() == StartAmmo - 1, "the first shell leaves at once");
 
-						const float Reload = CurrentTank->GetReloadRemaining();
+						const float Reload{ CurrentTank->GetReloadRemaining() };
 						HeadlessWorld::Advance(Reload * 2.5f);
 						InContext.Expect(CurrentTank->GetAmmo() <= StartAmmo - 3, "more shells follow while the trigger is held");
 
 						CurrentTank->OnCommandReceived(GameCommand(ECommandType::StopFiring));
-						const int AfterRelease = CurrentTank->GetAmmo();
+						const int AfterRelease{ CurrentTank->GetAmmo() };
 						HeadlessWorld::Advance(Reload * 2.5f);
 						InContext.Expect(!CurrentTank->IsTriggerHeld() && CurrentTank->GetAmmo() == AfterRelease, "no more shots after the release"); });
 
 	InSuite.Add("GameEvents: a killed object emits object.killed for its own subject, and listeners can be removed", [](TestContext& InContext)
 		{
 		HeadlessWorld World;
-						Vehicle* Victim = World.CreateTankAt(InContext, "configs/objects/movables/tanks/enemies/Basic.json", model::Vec2f(TileSize * 4.5f, TileSize * 4.5f));
-						Vehicle* Other = World.CreateTankAt(InContext, "configs/objects/movables/tanks/enemies/Basic.json", model::Vec2f(TileSize * 6.5f, TileSize * 4.5f));
+						Vehicle* Victim{ World.CreateTankAt(InContext, "configs/objects/movables/tanks/enemies/Basic.json", model::Vec2f(TileSize * 4.5f, TileSize * 4.5f)) };
+						Vehicle* Other{ World.CreateTankAt(InContext, "configs/objects/movables/tanks/enemies/Basic.json", model::Vec2f(TileSize * 6.5f, TileSize * 4.5f)) };
 						if (!Victim || !Other)
 						{
 							return;
 						}
-						model::GameEvents& Events = GameContext::Get<model::GameEvents>();
-						int Mine = 0;
-						int Any = 0;
+						model::GameEvents& Events{ GameContext::Get<model::GameEvents>() };
+						int Mine{ 0 };
+						int Any{ 0 };
 						const model::GameEvents::ListenerId MineId = Events.Listen("object.killed", [&Mine](const model::GameEvent&) { ++Mine; }, Victim->GetEventSubject());
 						const model::GameEvents::ListenerId AnyId = Events.Listen("object.killed", [&Any](const model::GameEvent&) { ++Any; });
 						Other->ApplyDamage(100000, ETeam::Player);
@@ -221,7 +221,7 @@ void AddMovementTankHeadlessTests(TestSuite& InSuite)
 	InSuite.Add("Movement: a frozen tank (the garage preview) ignores move orders and stands still", [](TestContext& InContext)
 		{
 		HeadlessWorld World;
-						Vehicle* CurrentTank = World.CreateTankAt(InContext, HeadlessWorld::PlayerTankPath(), model::Vec2f(TileSize * 4.5f, TileSize * 4.5f));
+						Vehicle* CurrentTank{ World.CreateTankAt(InContext, HeadlessWorld::PlayerTankPath(), model::Vec2f(TileSize * 4.5f, TileSize * 4.5f)) };
 						if (!CurrentTank)
 						{
 							return;
@@ -229,17 +229,17 @@ void AddMovementTankHeadlessTests(TestSuite& InSuite)
 						CurrentTank->Control(ECommandType::MoveForward);
 						CurrentTank->SetFrozen(true);
 						CurrentTank->Control(ECommandType::MoveLeft);
-						const model::Vec2f Start = CurrentTank->GetPosition();
+						const model::Vec2f Start{ CurrentTank->GetPosition() };
 						HeadlessWorld::Advance(0.5f);
-						const model::Vec2f End = CurrentTank->GetPosition();
+						const model::Vec2f End{ CurrentTank->GetPosition() };
 						InContext.Expect(std::fabs(End.X - Start.X) < 0.01f && std::fabs(End.Y - Start.Y) < 0.01f, "it did not move"); });
 
 	InSuite.Add("Movement: two tanks stuck inside each other can drive apart, but not deeper in", [](TestContext& InContext)
 		{
 		HeadlessWorld World;
 						const model::Vec2f Center(TileSize * 4.5f, TileSize * 4.5f);
-						Vehicle* First = World.CreateTankAt(InContext, HeadlessWorld::PlayerTankPath(), Center);
-						Vehicle* Second = World.CreateTankAt(InContext, "configs/objects/movables/tanks/enemies/Basic.json", Center + model::Vec2f(10.0f, 0.0f));
+						Vehicle* First{ World.CreateTankAt(InContext, HeadlessWorld::PlayerTankPath(), Center) };
+						Vehicle* Second{ World.CreateTankAt(InContext, "configs/objects/movables/tanks/enemies/Basic.json", Center + model::Vec2f(10.0f, 0.0f)) };
 						if (!First || !Second)
 						{
 							return;
@@ -248,16 +248,16 @@ void AddMovementTankHeadlessTests(TestSuite& InSuite)
 						InContext.Expect(First->CanMoveTo((Center - model::Vec2f(8.0f, 0.0f))), "a step away from the other tank is allowed");
 						InContext.Expect(!First->CanMoveTo((Center + model::Vec2f(8.0f, 0.0f))), "a step deeper into it is not");
 
-						Vehicle* Third = World.CreateTankAt(InContext, "configs/objects/movables/tanks/enemies/Basic.json", Center - model::Vec2f(TileSize, 0.0f));
+						Vehicle* Third{ World.CreateTankAt(InContext, "configs/objects/movables/tanks/enemies/Basic.json", Center - model::Vec2f(TileSize, 0.0f)) };
 						InContext.Expect(Third && !Third->CanMoveTo((Center - model::Vec2f(TileSize - 24.0f, 0.0f))), "a free tank still cannot drive into another"); });
 
 	InSuite.Add("Movement: tanks inside each other separate by themselves, but not into a wall", [](TestContext& InContext)
 		{
 		HeadlessWorld World;
 						const model::Vec2f Center(TileSize * 4.5f, TileSize * 4.5f);
-						Vehicle* First = World.CreateTankAt(InContext, HeadlessWorld::PlayerTankPath(), Center);
-						Vehicle* Second = World.CreateTankAt(InContext, HeadlessWorld::PlayerTankPath(), Center);
-						Wall* CurrentWall = World.CreateWall(InContext, "configs/objects/spawnables/walls/stone.json", Center + model::Vec2f(TileSize, 0.0f));
+						Vehicle* First{ World.CreateTankAt(InContext, HeadlessWorld::PlayerTankPath(), Center) };
+						Vehicle* Second{ World.CreateTankAt(InContext, HeadlessWorld::PlayerTankPath(), Center) };
+						Wall* CurrentWall{ World.CreateWall(InContext, "configs/objects/spawnables/walls/stone.json", Center + model::Vec2f(TileSize, 0.0f)) };
 						if (!First || !Second || !CurrentWall)
 						{
 							return;
@@ -270,14 +270,14 @@ void AddMovementTankHeadlessTests(TestSuite& InSuite)
 	InSuite.Add("Movement: turning never moves the tank sideways, not even towards the grid", [](TestContext& InContext)
 		{
 		HeadlessWorld World;
-						Vehicle* CurrentTank = World.CreateTankAt(InContext, HeadlessWorld::PlayerTankPath(), model::Vec2f(TileSize * 4.5f + 20.0f, TileSize * 4.5f));
+						Vehicle* CurrentTank{ World.CreateTankAt(InContext, HeadlessWorld::PlayerTankPath(), model::Vec2f(TileSize * 4.5f + 20.0f, TileSize * 4.5f)) };
 						if (!CurrentTank)
 						{
 							return;
 						}
 						CurrentTank->OnCommandReceived(GameCommand(ECommandType::MoveRight));
 						HeadlessWorld::Advance(0.3f);
-						const float StartX = CurrentTank->GetPosition().X;
+						const float StartX{ CurrentTank->GetPosition().X };
 
 						CurrentTank->OnCommandReceived(GameCommand(ECommandType::MoveForward));
 						HeadlessWorld::Advance(1.0f);
@@ -290,7 +290,7 @@ void AddMovementTankHeadlessTests(TestSuite& InSuite)
 	{
 		World.CreateWall(InContext, "configs/objects/spawnables/walls/stone.json", model::Vec2f(TileSize * 3.5f, TileSize * 6.5f));
 		World.CreateWall(InContext, "configs/objects/spawnables/walls/stone.json", model::Vec2f(TileSize * 5.5f, TileSize * 6.5f));
-		Vehicle* CurrentTank = World.CreateTankAt(InContext, HeadlessWorld::PlayerTankPath(), model::Vec2f(TileSize * 4.5f + InOffset, TileSize * 4.5f));
+		Vehicle* CurrentTank{ World.CreateTankAt(InContext, HeadlessWorld::PlayerTankPath(), model::Vec2f(TileSize * 4.5f + InOffset, TileSize * 4.5f)) };
 		if (!CurrentTank)
 		{
 			return 0.0f;
@@ -304,19 +304,19 @@ void AddMovementTankHeadlessTests(TestSuite& InSuite)
 	InSuite.Add("Movement: a tank catching the corner of a gap slides into it", [GapTest](TestContext& InContext)
 		{
 		HeadlessWorld World;
-						const float Y = GapTest(InContext, World, 14.0f);
+						const float Y{ GapTest(InContext, World, 14.0f) };
 						InContext.Expect(Y > TileSize * 7.5f, "it got through the one-tile gap (y " + std::to_string(static_cast<int>(Y)) + ")"); });
 
 	InSuite.Add("Movement: a tank mostly against a wall (its round side past the corner) does not slide, it stops", [GapTest](TestContext& InContext)
 		{
 		HeadlessWorld World;
-						const float Y = GapTest(InContext, World, 52.0f);
+						const float Y{ GapTest(InContext, World, 52.0f) };
 						InContext.Expect(Y < TileSize * 6.0f, "it stopped below the wall (y " + std::to_string(static_cast<int>(Y)) + ")"); });
 
 	InSuite.Add("Spawning: an enemy never appears inside another one", [](TestContext& InContext)
 		{
 		HeadlessWorld World;
-						LevelData CurrentLevel = LevelLoader::CreateEmpty();
+						LevelData CurrentLevel{ LevelLoader::CreateEmpty() };
 						CurrentLevel.Rows[GridRows - 1][0] = tiles::PlayerSpawn;
 						CurrentLevel.Rows[0][0] = tiles::EnemySpawn;
 						CurrentLevel.EnemyIds = { FPersistentString{ "Heavy" } };

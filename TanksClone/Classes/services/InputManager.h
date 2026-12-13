@@ -96,12 +96,12 @@ private:
 	TMap<model::InputButton, std::size_t> PressSlots;
 	SlotHandler OnSlot;
 	TMap<ListenerId, ActionHandler> Listeners;
-	ListenerId NextListenerId = 1;
-	model::InputDevice LastDevice = model::InputDevice::Keyboard;
+	ListenerId NextListenerId{ 1 };
+	model::InputDevice LastDevice{ model::InputDevice::Keyboard };
 	// The button this slot's own device uses for the action: in co-op the two keyboard halves each get their own key.
 	const model::InputButton* FindSlotButton(model::InputContext InContext, model::InputAction InAction, std::size_t InSlot) const;
 
-	model::PadFamily PadFamilyValue = model::PadFamily::Xbox;
+	model::PadFamily PadFamilyValue{ model::PadFamily::Xbox };
 	/** The look of each connected pad, so the prompts match the one in the player's hands. */
 	TMap<model::DeviceId, model::PadFamily> PadFamilies;
 	model::InputDevice SlotDevices[model::MaxPlayerSlots] = {};

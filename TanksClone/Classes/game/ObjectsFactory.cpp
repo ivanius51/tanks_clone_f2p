@@ -27,27 +27,27 @@ namespace game
 {
 namespace
 {
-	constexpr std::size_t MaxPooledObjects = 128;
+	constexpr std::size_t MaxPooledObjects{ 128 };
 }
 
 
 namespace
 {
-	constexpr float DefaultAnimationFrameDelay = 0.15f;
+	constexpr float DefaultAnimationFrameDelay{ 0.15f };
 }
 
 
 // "move_animation": "vfx.<id>" names an effect of views/effects.json; its frames, count and delay become the animation.
 void ObjectsFactory::ResolveMoveAnimation(model::JsonValue::Object& InOutValues) const
 {
-	constexpr std::string_view VfxPrefix = "vfx.";
+	constexpr std::string_view VfxPrefix{ "vfx." };
 	const model::JsonValue* const AnimationReference = InOutValues.Find("move_animation");
 	if (!AnimationReference || !AnimationReference->IsString())
 	{
 		return;
 	}
-	const std::string Reference = AnimationReference->AsString();
-	const model::JsonValue& Effects = GameContext::Get<ConfigReader>().GetObjectData(config_refs::ResolveId(ids::configs::Effects)).Values;
+	const std::string Reference{ AnimationReference->AsString() };
+	const model::JsonValue& Effects{ GameContext::Get<ConfigReader>().GetObjectData(config_refs::ResolveId(ids::configs::Effects)).Values };
 	const model::JsonValue* const Effect = Reference.compare(0, VfxPrefix.size(), VfxPrefix) == 0
 											   ? Effects.GetMembers().Find(Reference.substr(VfxPrefix.size()))
 											   : nullptr;
@@ -67,15 +67,15 @@ void ObjectsFactory::ResolveMoveAnimation(model::JsonValue::Object& InOutValues)
 model::JsonValue::Object ObjectsFactory::ReadValues(const std::string_view InConfigId) const
 {
 	// The look, balance and extends parts are already merged in by ConfigReader.
-	const model::JsonValue& Config = GameContext::Get<ConfigReader>().GetObjectData(InConfigId).Values;
-	model::JsonValue::Object Result = Config.IsObject() ? Config.GetMembers() : model::JsonValue::Object();
+	const model::JsonValue& Config{ GameContext::Get<ConfigReader>().GetObjectData(InConfigId).Values };
+	model::JsonValue::Object Result{ Config.IsObject() ? Config.GetMembers() : model::JsonValue::Object() };
 	ResolveMoveAnimation(Result);
 	return Result;
 }
 
 FGameObjectHandle ObjectsFactory::CreateFromConfig(const std::string_view InConfigId, const ports::FViewLayer InLayer, const model::JsonValue::Object& InOverrides)
 {
-	model::JsonValue::Object ConfigData = ReadValues(InConfigId);
+	model::JsonValue::Object ConfigData{ ReadValues(InConfigId) };
 	if (ConfigData.IsEmpty())
 	{
 		return nullptr;
@@ -92,7 +92,7 @@ FGameObjectHandle ObjectsFactory::CreateFromConfig(const std::string_view InConf
 		model::Log::Error("ObjectsFactory: no object_type in %.*s", static_cast<int>(InConfigId.size()), InConfigId.data());
 		return nullptr;
 	}
-	FGameObjectHandle Result = Create(ParseObjectType(*Type), ConfigData, InLayer);
+	FGameObjectHandle Result{ Create(ParseObjectType(*Type), ConfigData, InLayer) };
 	if (Vehicle* const CreatedTank = ObjectCast<Vehicle>(Result.Get()))
 	{
 		// The merged values, so a tank that "extends" another gets its weapons and abilities too.
@@ -262,7 +262,7 @@ void ObjectsFactory::OnObjectDestroy(GameObjectState* const InObject)
 {
 	Views->Release(*InObject, IsPooledType(InObject->GetType()));
 	const FGameObjectHandle Self(InObject);
-	TArray<FGameObjectHandle>& CurrentObjects = Objects[InObject->GetType()];
+	TArray<FGameObjectHandle>& CurrentObjects{ Objects[InObject->GetType()] };
 	CurrentObjects.RemoveIf([InObject](const FGameObjectHandle& InItem)
 		{ return InItem.Get() == InObject; });
 	if (IsPooledType(InObject->GetType()) && ObjectPool.Size() < MaxPooledObjects)
@@ -282,7 +282,7 @@ void ObjectsFactory::Register(const EObjectType InType, const FGameObjectHandle&
 
 float ObjectsFactory::GetWorldTimeScale() const
 {
-	float Result = 1.0f;
+	float Result{ 1.0f };
 	for (const auto& TypeIt : Objects)
 	{
 		for (const auto& Object : TypeIt.Value)
@@ -298,7 +298,7 @@ float ObjectsFactory::GetWorldTimeScale() const
 
 void ObjectsFactory::UpdateAll(const float InDelta)
 {
-	const float WorldDelta = InDelta * GetWorldTimeScale();
+	const float WorldDelta{ InDelta * GetWorldTimeScale() };
 	// An update spawns or removes objects (shots, explosions, destroyed enemies), which reshapes the lists, so walk a copy.
 	UpdateSnapshot.Clear();
 	for (const auto& TypeIt : Objects)
@@ -310,7 +310,7 @@ void ObjectsFactory::UpdateAll(const float InDelta)
 	}
 	for (std::size_t Index = 0; Index < UpdateSnapshot.Size(); ++Index)
 	{
-		const FGameObjectHandle& Object = UpdateSnapshot[Index];
+		const FGameObjectHandle& Object{ UpdateSnapshot[Index] };
 		if (Object && !Object->IsDestroying() && Object->IsUpdating()
 			&& (!Object->GetVisual() || Object->GetVisual()->IsRunning()))
 		{

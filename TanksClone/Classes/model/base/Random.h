@@ -25,8 +25,8 @@ public:
 	std::uint32_t NextUInt32();
 
 private:
-	std::uint64_t Seed = 0;
-	std::uint64_t State = 0;
+	std::uint64_t Seed{ 0 };
+	std::uint64_t State{ 0 };
 };
 
 Random& GameRandom();

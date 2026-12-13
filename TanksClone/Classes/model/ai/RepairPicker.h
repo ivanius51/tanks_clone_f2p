@@ -7,9 +7,9 @@ namespace game::model
 /** An ally a repairer could fix: its health and how far it is. */
 struct RepairCandidate
 {
-	int Health = 0;
-	int MaxHealth = 0;
-	float Distance = 0.0f;
+	int Health{ 0 };
+	int MaxHealth{ 0 };
+	float Distance{ 0.0f };
 };
 
 /**

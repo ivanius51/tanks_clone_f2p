@@ -94,7 +94,7 @@ private:
 	struct Snapshot
 	{
 		WidgetDef Def;
-		int Selected = WidgetSelected;
+		int Selected{ WidgetSelected };
 	};
 
 	float* FindNumber(EditProperty InProperty);
@@ -102,7 +102,7 @@ private:
 	void PushUndo();
 
 	WidgetDef Def;
-	int Selected = WidgetSelected;
+	int Selected{ WidgetSelected };
 	TArray<Snapshot> UndoStack;
 	TArray<Snapshot> RedoStack;
 	std::string SavedText;

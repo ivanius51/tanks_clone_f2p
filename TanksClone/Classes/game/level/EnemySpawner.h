@@ -65,13 +65,13 @@ private:
 	TMap<char, TArray<model::Vec2f>> Points;
 	TMap<char, TArray<std::string>> Pools;
 
-	State CurrentState = State::Delay;
-	size_t WaveIndex = 0;
+	State CurrentState{ State::Delay };
+	size_t WaveIndex{ 0 };
 	TArray<char> Queue;
 	TArray<model::Vec2f> Reserved;
-	int Spawned = 0;
-	int Pending = 0;
+	int Spawned{ 0 };
+	int Pending{ 0 };
 	TArray<model::FScheduleHandle> SpawnHandles;
-	float Timer = 0.0f;
+	float Timer{ 0.0f };
 };
 } // namespace game

@@ -28,14 +28,14 @@ namespace game
 struct BattleContext
 {
 	ports::FViewLayer World;
-	const model::RectF* Playfield = nullptr;
-	model::GameSession* Session = nullptr;
-	const LevelData* Level = nullptr;
-	TUniquePtr<EnemySpawner>* Spawner = nullptr;
-	TUniquePtr<SceneScript>* Script = nullptr;
-	const bool* bFinished = nullptr;
-	bool bTestRun = false;
-	bool bCustom = false;
+	const model::RectF* Playfield{ nullptr };
+	model::GameSession* Session{ nullptr };
+	const LevelData* Level{ nullptr };
+	TUniquePtr<EnemySpawner>* Spawner{ nullptr };
+	TUniquePtr<SceneScript>* Script{ nullptr };
+	const bool* bFinished{ nullptr };
+	bool bTestRun{ false };
+	bool bCustom{ false };
 };
 
 /** What happens to enemies and loot during a level: kill rewards, split parts, drops, crates and pickups. */
@@ -60,8 +60,8 @@ private:
 		std::string Config;
 		model::Vec2f Position;
 		model::Vec2f Back;
-		int Remaining = 0;
-		float Waited = 0.0f;
+		int Remaining{ 0 };
+		float Waited{ 0.0f };
 		THandle<Vehicle> Last;
 	};
 

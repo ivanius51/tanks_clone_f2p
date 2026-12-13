@@ -14,7 +14,10 @@ namespace game::view::cocos
 class EditorLibraryPanel
 {
 public:
-	explicit EditorLibraryPanel(EditorWorkspace& InWorkspace) : Workspace(InWorkspace) {}
+	explicit EditorLibraryPanel(EditorWorkspace& InWorkspace)
+		: Workspace(InWorkspace)
+	{
+	}
 
 	/** Asks the editor to build its docks again, on the next frame. */
 	void SetRebuild(TFunction<void()> InRebuild) { Rebuild = std::move(InRebuild); }
@@ -36,9 +39,9 @@ private:
 
 	EditorWorkspace& Workspace;
 	TFunction<void()> Rebuild;
-	std::string Group = "main";
-	std::size_t Page = 0;
-	std::size_t CampaignLevel = 0;
+	std::string Group{ "main" };
+	std::size_t Page{ 0 };
+	std::size_t CampaignLevel{ 0 };
 	TArray<LayoutWidget*> LevelRows;
 	TArray<LayoutWidget*> AddRows;
 };

@@ -11,7 +11,7 @@ static_assert(static_cast<int>(ETextSize::Large) + 1 == static_cast<int>(TextSca
 TextScales TextScales::FromConfig(const IConfigNode& InNode)
 {
 	TextScales Result;
-	const TArray<float> Read = InNode.GetValueOr("text_scales", TArray<float>());
+	const TArray<float> Read{ InNode.GetValueOr("text_scales", TArray<float>()) };
 	for (std::size_t Index = 0; Index < std::min(Read.Size(), SizeCount); ++Index)
 	{
 		Result.Scales[Index] = std::max(MinScale, Read[Index]);

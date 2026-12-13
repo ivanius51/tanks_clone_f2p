@@ -115,26 +115,26 @@ namespace widgets
 
 		viewmodel::ButtonStyle GetEffectiveStyle() const;
 
-		cocos2d::DrawNode* Background = nullptr;
-		LayoutWidget* Content = nullptr;
-		cocos2d::Label* RowName = nullptr;
-		cocos2d::Label* RowValue = nullptr;
-		float RowFontSize = 22.0f;
+		cocos2d::DrawNode* Background{ nullptr };
+		LayoutWidget* Content{ nullptr };
+		cocos2d::Label* RowName{ nullptr };
+		cocos2d::Label* RowValue{ nullptr };
+		float RowFontSize{ 22.0f };
 		std::string StyleId;
 		std::optional<model::Color> MainColor;
 		std::string Subtitle;
 		TFunction<void(), UiCallbackInlineSize> Callback;
 		TFunction<void(int), UiCallbackInlineSize> AdjustCallback;
 		TFunction<void(float), UiCallbackInlineSize> SlideCallback;
-		float FillFraction = 0.0f;
-		bool bSelected = false;
-		bool bActive = false;
-		bool bEnabled = true;
-		bool bPressed = false;
-		Control CurrentControl = Control::None;
-		bool bChecked = false;
-		int HoverZone = 0;
-		int PressedZone = 0;
+		float FillFraction{ 0.0f };
+		bool bSelected{ false };
+		bool bActive{ false };
+		bool bEnabled{ true };
+		bool bPressed{ false };
+		Control CurrentControl{ Control::None };
+		bool bChecked{ false };
+		int HoverZone{ 0 };
+		int PressedZone{ 0 };
 	};
 
 	/**
@@ -164,8 +164,8 @@ namespace widgets
 		void MoveSelection(int InStep);
 
 		TArray<Button*> Buttons;
-		int Selected = 0;
-		bool bBelongsToOverlay = false;
+		int Selected{ 0 };
+		bool bBelongsToOverlay{ false };
 	};
 
 	/**

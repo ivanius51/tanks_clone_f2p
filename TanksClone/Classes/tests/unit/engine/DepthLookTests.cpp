@@ -179,9 +179,9 @@ void AddDepthLookTests(TestSuite& InSuite)
 		{
 						model::SceneLight Light;
 						Light.SetAzimuthDeg(90.0f);
-						const model::Vec2f Upright = Light.GetTextureDirection(0.0f);
+						const model::Vec2f Upright{ Light.GetTextureDirection(0.0f) };
 						InContext.Expect(std::abs(Upright.X) < 0.001f && std::abs(Upright.Y + 1.0f) < 0.001f, "light from the top of the screen: toward the texture's top row");
-						const model::Vec2f Turned = Light.GetTextureDirection(90.0f);
+						const model::Vec2f Turned{ Light.GetTextureDirection(90.0f) };
 						InContext.Expect(std::abs(Turned.X + 1.0f) < 0.001f && std::abs(Turned.Y) < 0.001f, "turned a quarter clockwise: the sprite's left side faces the light");
 						InContext.ExpectEqual(SpriteLight::GetDirectionBucket(0.0f), 0, "upright");
 						InContext.ExpectEqual(SpriteLight::GetDirectionBucket(360.0f / SpriteLight::DirectionBuckets), 1, "one step");
@@ -205,23 +205,23 @@ void AddDepthLookTests(TestSuite& InSuite)
 
 	InSuite.Add("Light editor: the map has the object in the middle and a player and a spawner", [](TestContext& InContext)
 		{
-						const auto Root = JsonConfigNode::Parse(R"({ "spawns": [ { "caption": "Vehicle", "object": "P" }, { "caption": "Wall", "object": "#" }, { "caption": "Road", "ground": "=" } ] })", "test");
+						const auto Root{ JsonConfigNode::Parse(R"({ "spawns": [ { "caption": "Vehicle", "object": "P" }, { "caption": "Wall", "object": "#" }, { "caption": "Road", "ground": "=" } ] })", "test") };
 						model::LightEditorSpawns Spawns;
 						Spawns.Load(*Root);
 						InContext.Expect(Spawns.GetCount() == 3, "three spawns");
-						const model::LightEditorMap Wall = Spawns.BuildMap(1);
+						const model::LightEditorMap Wall{ Spawns.BuildMap(1) };
 						InContext.Expect(Wall.Rows.Size() == 3 && Wall.Rows[1] == ".#." && Wall.Rows[2] == "P.." && Wall.Rows[0] == "..E", "wall in the middle, player and spawner in corners");
 						InContext.Expect(Wall.Ground.IsEmpty(), "a wall has no ground rows");
-						const model::LightEditorMap Vehicle = Spawns.BuildMap(0);
+						const model::LightEditorMap Vehicle{ Spawns.BuildMap(0) };
 						InContext.Expect(Vehicle.Rows[1] == ".P." && Vehicle.Rows[2] == "...", "the tank is the player in the middle");
-						const model::LightEditorMap Road = Spawns.BuildMap(2);
+						const model::LightEditorMap Road{ Spawns.BuildMap(2) };
 						InContext.Expect(Road.Ground.Size() == 3 && Road.Ground[1] == "===", "a floor fills the ground rows"); });
 
 
 	InSuite.Add("Depth look: the tank's ground shadow is its silhouette, moved away from the light by the tank height", [](TestContext& InContext)
 		{
-						int& ArtStyle = GameContext::Get<ProfileManager>().GetSettings().ArtStyle;
-						const int SavedStyle = ArtStyle;
+						int& ArtStyle{ GameContext::Get<ProfileManager>().GetSettings().ArtStyle };
+						const int SavedStyle{ ArtStyle };
 						ArtStyle = static_cast<int>(EArtStyle::Look3D);
 						GameContext::Get<SpriteLight>().ClearFlashes();
 						Vehicle* const CurrentTank = CreateTankAt(InContext, PlayerTankPath(), cocos2d::Vec2(TileSize * 4.5f, TileSize * 4.5f));
@@ -232,7 +232,7 @@ void AddDepthLookTests(TestSuite& InSuite)
 							return;
 						}
 						const cocos2d::Sprite* const Hull = static_cast<const cocos2d::Sprite*>(tests::NodeOf(*CurrentTank));
-						const cocos2d::Sprite* Shadow = nullptr;
+						const cocos2d::Sprite* Shadow{ nullptr };
 						for (const cocos2d::Node* const Sibling : Hull->getParent()->getChildren())
 						{
 							if (Sibling != Hull && Sibling->getName() != view::cocos::ShadowLayer::NodeName && Sibling->getLocalZOrder() == view::cocos::GetZOrder(model::RenderLayer::GroundShadow) && static_cast<const cocos2d::Sprite*>(Sibling)->getSpriteFrame() == Hull->getSpriteFrame())
@@ -245,27 +245,27 @@ void AddDepthLookTests(TestSuite& InSuite)
 						{
 							return;
 						}
-						const model::DepthLookSettings& Settings = GameContext::Get<DepthLook>().GetSettings();
+						const model::DepthLookSettings& Settings{ GameContext::Get<DepthLook>().GetSettings() };
 						// The silhouette is swept from the tank to where the shadow ends: the last copy lies there.
-						const model::Vec2f Expected = Settings.GetSpriteShadow(Settings.GetHeights().GetCaster(model::EDepthCaster::Hull)) * TileSize;
+						const model::Vec2f Expected{ Settings.GetSpriteShadow(Settings.GetHeights().GetCaster(model::EDepthCaster::Hull)) * TileSize };
 						const cocos2d::Node* const Far = Shadow->getChildByName("sweep_3");
 						InContext.Expect(Far != nullptr, "the sweep reaches its far end");
 						if (!Far)
 						{
 							return;
 						}
-						const model::DepthLookSettings& Look = Settings;
-						const float Foot = GameContext::Get<DepthLook>().IsTiltEnabled() ? Look.GetCamera().GetSideHeight(Look.GetHeights().GetCaster(model::EDepthCaster::Hull)) * TileSize : 0.0f;
+						const model::DepthLookSettings& Look{ Settings };
+						const float Foot{ GameContext::Get<DepthLook>().IsTiltEnabled() ? Look.GetCamera().GetSideHeight(Look.GetHeights().GetCaster(model::EDepthCaster::Hull)) * TileSize : 0.0f };
 						const cocos2d::Vec2 Middle(Shadow->getContentSize().width * 0.5f, Shadow->getContentSize().height * 0.5f);
-						const cocos2d::Vec2 Fall = Hull->getParent()->convertToNodeSpace(Shadow->convertToWorldSpace(Middle + Far->getPosition())) - Hull->getPosition() + cocos2d::Vec2(0.0f, Foot);
+						const cocos2d::Vec2 Fall{ Hull->getParent()->convertToNodeSpace(Shadow->convertToWorldSpace(Middle + Far->getPosition())) - Hull->getPosition() + cocos2d::Vec2(0.0f, Foot) };
 						InContext.Expect(std::abs(Fall.x - Expected.X) < 0.05f && std::abs(Fall.y - Expected.Y) < 0.05f, "it falls away from the light by the hull and turret height");
 						InContext.Expect(Expected.X > 0.0f && Expected.Y < 0.0f, "with the default light it falls down and to the right, like the walls");
 						InContext.Expect(Shadow->getChildByName("track_left") != nullptr, "the tracks are part of the silhouette"); });
 
 	InSuite.Add("Depth look: a small caster's ground shadow falls by its height, in any rotation, and further when it rises", [](TestContext& InContext)
 		{
-						int& ArtStyle = GameContext::Get<ProfileManager>().GetSettings().ArtStyle;
-						const int SavedStyle = ArtStyle;
+						int& ArtStyle{ GameContext::Get<ProfileManager>().GetSettings().ArtStyle };
+						const int SavedStyle{ ArtStyle };
 						ArtStyle = static_cast<int>(EArtStyle::Look3D);
 						GameContext::Get<SpriteLight>().ClearFlashes();
 						Vehicle* const CurrentTank = CreateTankAt(InContext, PlayerTankPath(), cocos2d::Vec2(TileSize * 4.5f, TileSize * 4.5f));
@@ -276,7 +276,7 @@ void AddDepthLookTests(TestSuite& InSuite)
 						}
 						cocos2d::Sprite* const Hull = static_cast<cocos2d::Sprite*>(tests::NodeOf(*CurrentTank));
 						cocos2d::Sprite* const Caster = cocos2d::Sprite::createWithSpriteFrame(Hull->getSpriteFrame());
-						constexpr float GroundScale = 2.0f;
+						constexpr float GroundScale{ 2.0f };
 						Caster->setScale(GroundScale);
 						Caster->setRotation(90.0f);
 						Caster->setPosition(TileSize * 6.5f, TileSize * 6.5f);
@@ -288,19 +288,19 @@ void AddDepthLookTests(TestSuite& InSuite)
 								const cocos2d::Vec2 Center(Shadow->getContentSize().width * 0.5f, Shadow->getContentSize().height * 0.5f);
 								return Caster->getParent()->convertToNodeSpace(Shadow->convertToWorldSpace(Center)) - Caster->getPosition();
 							};
-						const model::DepthLookSettings& Settings = GameContext::Get<DepthLook>().GetSettings();
-						const float Height = Settings.GetHeights().GetCaster(model::EDepthCaster::Pickup);
+						const model::DepthLookSettings& Settings{ GameContext::Get<DepthLook>().GetSettings() };
+						const float Height{ Settings.GetHeights().GetCaster(model::EDepthCaster::Pickup) };
 						const view::cocos::ShadowLayer* const Layer = view::cocos::ShadowLayer::GetCurrent();
 						InContext.Expect(Shadow != nullptr && (Shadow->isVisible() || (Layer && Layer->IsRegistered(*Shadow))), "the caster gets a ground shadow, drawn by itself or by the shadow layer");
 						if (Shadow)
 						{
-							const model::Vec2f Expected = Settings.GetSpriteShadow(Height) * (TileSize * 0.5f); // the stretched shadow is centred half way
-							const cocos2d::Vec2 Fall = FallOf();
+							const model::Vec2f Expected{ Settings.GetSpriteShadow(Height) * (TileSize * 0.5f) }; // the stretched shadow is centred half way
+							const cocos2d::Vec2 Fall{ FallOf() };
 							InContext.Expect(std::abs(Fall.x - Expected.X) < 0.05f && std::abs(Fall.y - Expected.Y) < 0.05f, "a turned caster's shadow still falls away from the light");
 							Caster->setScale(GroundScale * 1.5f);
 							Advance(0.05f);
-							const model::Vec2f Higher = Settings.GetSpriteShadow(Height + 0.5f) * (TileSize * 0.5f); // the stretched shadow is centred half way
-							const cocos2d::Vec2 Raised = FallOf();
+							const model::Vec2f Higher{ Settings.GetSpriteShadow(Height + 0.5f) * (TileSize * 0.5f) }; // the stretched shadow is centred half way
+							const cocos2d::Vec2 Raised{ FallOf() };
 							InContext.Expect(std::abs(Raised.x - Higher.X) < 0.05f && std::abs(Raised.y - Higher.Y) < 0.05f, "drawn half again as large, it is half a tile up and its shadow falls further");
 							InContext.ExpectNear(Shadow->getScale() * Caster->getScale(), GroundScale * Settings.GetHeights().GetShadowScale(model::EDepthCaster::Pickup), 0.001f, "the shadow keeps its ground size");
 							view::cocos::GroundShadow::Attach(*Caster, model::EDepthCaster::Wreck);
@@ -313,8 +313,8 @@ void AddDepthLookTests(TestSuite& InSuite)
 
 	InSuite.Add("Depth look: moving casters draw their shadows through one shadow layer at full strength, hidden in the main pass", [](TestContext& InContext)
 		{
-						int& ArtStyle = GameContext::Get<ProfileManager>().GetSettings().ArtStyle;
-						const int SavedStyle = ArtStyle;
+						int& ArtStyle{ GameContext::Get<ProfileManager>().GetSettings().ArtStyle };
+						const int SavedStyle{ ArtStyle };
 						ArtStyle = static_cast<int>(EArtStyle::Look3D);
 						Vehicle* const CurrentTank = CreateTankAt(InContext, PlayerTankPath(), cocos2d::Vec2(TileSize * 4.5f, TileSize * 4.5f));
 						Advance(0.05f);
@@ -344,7 +344,7 @@ void AddDepthLookTests(TestSuite& InSuite)
 						cocos2d::Renderer* const Renderer = cocos2d::Director::getInstance()->getRenderer();
 						Layer->visit(Renderer, cocos2d::Mat4::IDENTITY, 0);
 						InContext.Expect(!Shadow->isVisible(), "and stays hidden after the layer drew it");
-						const ssize_t Before = Layer->GetShadowCount();
+						const ssize_t Before{ Layer->GetShadowCount() };
 						Caster->removeFromParent();
 						Layer->visit(Renderer, cocos2d::Mat4::IDENTITY, 0);
 						InContext.Expect(Layer->GetShadowCount() == Before - 1, "a removed caster's shadow leaves the layer"); });

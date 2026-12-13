@@ -17,15 +17,24 @@ class TUniquePtr
 public:
 	constexpr TUniquePtr() noexcept = default;
 	constexpr TUniquePtr(std::nullptr_t) noexcept {}
-	explicit TUniquePtr(T* const InObject) noexcept : Object(InObject) {}
+	explicit TUniquePtr(T* const InObject) noexcept
+		: Object(InObject)
+	{
+	}
 
 	TUniquePtr(const TUniquePtr&) = delete;
 	TUniquePtr& operator=(const TUniquePtr&) = delete;
 
-	TUniquePtr(TUniquePtr&& InOther) noexcept : Object(InOther.Release()) {}
+	TUniquePtr(TUniquePtr&& InOther) noexcept
+		: Object(InOther.Release())
+	{
+	}
 
 	template <typename TOther, typename = std::enable_if_t<std::is_convertible_v<TOther*, T*>>>
-	TUniquePtr(TUniquePtr<TOther>&& InOther) noexcept : Object(InOther.Release()) {}
+	TUniquePtr(TUniquePtr<TOther>&& InOther) noexcept
+		: Object(InOther.Release())
+	{
+	}
 
 	~TUniquePtr() { delete Object; }
 
@@ -63,7 +72,7 @@ public:
 	friend bool operator!=(std::nullptr_t, const TUniquePtr& InPtr) noexcept { return InPtr.Object != nullptr; }
 
 private:
-	T* Object = nullptr;
+	T* Object{ nullptr };
 };
 
 template <typename T, typename... TArgs>

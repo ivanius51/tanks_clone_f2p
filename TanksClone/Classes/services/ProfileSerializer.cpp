@@ -96,7 +96,7 @@ PlayerProfile ProfileSerializer::FromJson(const model::IConfigNode& InNode, Devi
 	LegacySettings.bSoundEnabled = InNode.GetValueOr("sound", LegacySettings.bSoundEnabled);
 	LegacySettings.FpsLimit = InNode.GetValueOr("fps", LegacySettings.FpsLimit);
 	LegacySettings.bVerticalSync = InNode.GetValueOr("vsync", LegacySettings.bVerticalSync);
-	const int WindowMode = InNode.GetValueOr("window_mode", 0);
+	const int WindowMode{ InNode.GetValueOr("window_mode", 0) };
 	LegacySettings.CurrentWindowMode = WindowMode > 0 && WindowMode < static_cast<int>(EWindowMode::Count) ? static_cast<EWindowMode>(WindowMode) : EWindowMode::Windowed;
 	LegacySettings.MapScale = InNode.GetValueOr("map_scale", LegacySettings.MapScale);
 	LegacySettings.SquadHudMode = std::clamp(InNode.GetValueOr("squad_hud", LegacySettings.SquadHudMode), 0, 2);
@@ -104,7 +104,7 @@ PlayerProfile ProfileSerializer::FromJson(const model::IConfigNode& InNode, Devi
 	if (InNode.Has("graphics_quality") && !InNode.Has("quality"))
 	{
 		// The old list started with Very Low, which is gone.
-		const int OldLevel = InNode.GetValueOr("graphics_quality", LegacySettings.GraphicsQualityLevel);
+		const int OldLevel{ InNode.GetValueOr("graphics_quality", LegacySettings.GraphicsQualityLevel) };
 		LegacySettings.GraphicsQualityLevel = OldLevel < 0 ? OldLevel : std::max(OldLevel - 1, 0);
 	}
 	LegacySettings.bBumpMapping = InNode.GetValueOr("bump_mapping", LegacySettings.bBumpMapping);
@@ -126,7 +126,7 @@ PlayerProfile ProfileSerializer::FromJson(const model::IConfigNode& InNode, Devi
 	if (!InNode.TryRead("language", LegacySettings.CurrentLanguage))
 	{
 		// Old profiles stored the language as a number (1 Russian, 3 Ukrainian).
-		const int LegacyLanguage = InNode.GetValueOr("language", 0);
+		const int LegacyLanguage{ InNode.GetValueOr("language", 0) };
 		LegacySettings.CurrentLanguage = LegacyLanguage == 1 ? "ru" : (LegacyLanguage == 3 ? "uk" : "");
 	}
 	if (OutSettings)
@@ -166,8 +166,8 @@ PlayerProfile ProfileSerializer::FromJson(const model::IConfigNode& InNode, Devi
 	if (const model::IConfigNode* const LevelDeaths = InNode.FindChild("level_deaths"))
 	{
 		// With the campaign finished the game went on playing its last level.
-		const int NextLevel = InLevelCount > 0 ? std::min(Profile.LevelsCompleted, InLevelCount - 1) : Profile.LevelsCompleted;
-		const int LegacyDamage = LevelDeaths->GetValueOr(std::to_string(NextLevel), 0);
+		const int NextLevel{ InLevelCount > 0 ? std::min(Profile.LevelsCompleted, InLevelCount - 1) : Profile.LevelsCompleted };
+		const int LegacyDamage{ LevelDeaths->GetValueOr(std::to_string(NextLevel), 0) };
 		Profile.DamageSteps = std::max(Profile.DamageSteps, LegacyDamage);
 	}
 	if (const model::IConfigNode* const Links = InNode.FindChild("links"))
@@ -180,7 +180,7 @@ PlayerProfile ProfileSerializer::FromJson(const model::IConfigNode& InNode, Devi
 				continue;
 			}
 			ProfileLink Link;
-			const int Provider = LinkNode->GetValueOr("provider", static_cast<int>(EProfileProvider::Other));
+			const int Provider{ LinkNode->GetValueOr("provider", static_cast<int>(EProfileProvider::Other)) };
 			if (Provider >= 0 && Provider <= static_cast<int>(EProfileProvider::Other))
 			{
 				Link.Provider = static_cast<EProfileProvider>(Provider);
@@ -204,7 +204,7 @@ PlayerProfile ProfileSerializer::FromJson(const model::IConfigNode& InNode, Devi
 			const auto Channel = [Values](const std::size_t InIndex)
 			{
 				const model::IConfigNode* const Item = Values->GetItem(InIndex);
-				const std::optional<double> Value = Item ? Item->ReadNumber() : std::nullopt;
+				const std::optional<double> Value{ Item ? Item->ReadNumber() : std::nullopt };
 				return static_cast<std::uint8_t>(Value ? std::clamp(*Value, 0.0, 255.0) : 0.0);
 			};
 			OutColor = model::Color(Channel(0), Channel(1), Channel(2));

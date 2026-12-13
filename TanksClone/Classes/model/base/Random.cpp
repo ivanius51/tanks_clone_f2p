@@ -26,7 +26,7 @@ std::uint64_t Random::GetSeed() const
 std::uint32_t Random::NextUInt32()
 {
 	State += 0x9E3779B97F4A7C15ull;
-	std::uint64_t Mixed = State;
+	std::uint64_t Mixed{ State };
 	Mixed = (Mixed ^ (Mixed >> 30)) * 0xBF58476D1CE4E5B9ull;
 	Mixed = (Mixed ^ (Mixed >> 27)) * 0x94D049BB133111EBull;
 	Mixed ^= Mixed >> 31;
@@ -39,7 +39,7 @@ int Random::Int(int InMin, int InMax)
 	{
 		std::swap(InMin, InMax);
 	}
-	const std::uint64_t Span = static_cast<std::uint64_t>(static_cast<std::int64_t>(InMax) - InMin) + 1;
+	const std::uint64_t Span{ static_cast<std::uint64_t>(static_cast<std::int64_t>(InMax) - InMin) + 1 };
 	return static_cast<int>(InMin + static_cast<std::int64_t>((static_cast<std::uint64_t>(NextUInt32()) * Span) >> 32));
 }
 
@@ -49,7 +49,7 @@ float Random::Float(float InMin, float InMax)
 	{
 		std::swap(InMin, InMax);
 	}
-	const float Unit = static_cast<float>(NextUInt32() >> 8) / static_cast<float>(1u << 24);
+	const float Unit{ static_cast<float>(NextUInt32() >> 8) / static_cast<float>(1u << 24) };
 	return InMin + (InMax - InMin) * Unit;
 }
 

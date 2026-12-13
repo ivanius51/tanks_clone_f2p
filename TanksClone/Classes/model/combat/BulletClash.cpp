@@ -8,7 +8,7 @@ namespace game::model
 
 ClashResult Clash(const int InHealthA, const int InHealthB)
 {
-	const int Lost = std::max(0, std::min(InHealthA, InHealthB));
+	const int Lost{ std::max(0, std::min(InHealthA, InHealthB)) };
 	return { std::max(0, InHealthA - Lost), std::max(0, InHealthB - Lost) };
 }
 

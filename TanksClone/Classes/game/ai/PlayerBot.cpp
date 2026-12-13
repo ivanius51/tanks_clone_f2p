@@ -27,30 +27,30 @@ namespace game
 namespace
 {
 	// Centring in a path cell is fine work: a frame step of a fast tank is a few pixels, a full think interval is dozens.
-	constexpr float PathThinkInterval = 0.04f;
-	constexpr int MaxHoldThinks = 16;
-	constexpr float MoveStickiness = 0.15f;
-	constexpr float WallNoteInterval = 0.7f;
-	constexpr float WallStickiness = 0.2f;
-	constexpr float MaxFollowSeconds = 4.0f;
-	constexpr float StuckEscapeDuration = 0.7f;
-	constexpr float BanSeconds = 12.0f;
-	constexpr int HoldBreakThinks = 6;
+	constexpr float PathThinkInterval{ 0.04f };
+	constexpr int MaxHoldThinks{ 16 };
+	constexpr float MoveStickiness{ 0.15f };
+	constexpr float WallNoteInterval{ 0.7f };
+	constexpr float WallStickiness{ 0.2f };
+	constexpr float MaxFollowSeconds{ 4.0f };
+	constexpr float StuckEscapeDuration{ 0.7f };
+	constexpr float BanSeconds{ 12.0f };
+	constexpr int HoldBreakThinks{ 6 };
 	// An enemy this close (tiles) is a danger; a bullet that reaches the tank within this many seconds is a threat; the share of health lost is remembered this long.
-	constexpr float DangerTiles = 7.0f;
-	constexpr float ThreatLookahead = 0.8f;
-	constexpr float HpLostMemorySeconds = 4.0f;
+	constexpr float DangerTiles{ 7.0f };
+	constexpr float ThreatLookahead{ 0.8f };
+	constexpr float HpLostMemorySeconds{ 4.0f };
 
 	Vehicle* FindDrivablePlayer()
 	{
-		Vehicle* Player = AiQueries::FindPlayer();
+		Vehicle* Player{ AiQueries::FindPlayer() };
 		return Player && Player->IsInWorld() ? Player : nullptr;
 	}
 
 	// Current speed over base speed: below 1 while a debuff (a side hit, mud) slows the tank.
 	float SpeedFactorOf(const Vehicle& InTank)
 	{
-		const float Base = InTank.GetStats().GetBase(StatType::Speed);
+		const float Base{ InTank.GetStats().GetBase(StatType::Speed) };
 		return Base > 0.0f ? std::min(1.0f, InTank.GetStats().Get(StatType::Speed) / Base) : 1.0f;
 	}
 
@@ -74,7 +74,7 @@ namespace
 	}
 
 	// What the path may spend to go through a breakable wall instead of around it.
-	constexpr int PathBreakCost = 4;
+	constexpr int PathBreakCost{ 4 };
 
 	model::Vec2f AxisTowards(const model::Vec2f& InDelta, const bool bInVertical)
 	{
@@ -121,7 +121,7 @@ PlayerBot::~PlayerBot()
 
 void PlayerBot::Update(const float InDelta)
 {
-	Vehicle* Player = Driven ? Driven : FindDrivablePlayer();
+	Vehicle* Player{ Driven ? Driven : FindDrivablePlayer() };
 	if (Player && Player->IsDestroying())
 	{
 		ReportDeath();
@@ -139,7 +139,7 @@ void PlayerBot::Update(const float InDelta)
 	Clock += InDelta;
 	UpdateSituation(*Player, InDelta);
 	ChooseWeapon(*Player);
-	const model::Vec2f Moved = Player->GetPosition() - LastPosition;
+	const model::Vec2f Moved{ Player->GetPosition() - LastPosition };
 	StillSeconds = (Moved.X * Moved.X + Moved.Y * Moved.Y < 1.0f && LastMove != ECommandType::Stop) ? StillSeconds + InDelta : 0.0f;
 	StandSeconds = Moved.X * Moved.X + Moved.Y * Moved.Y < 1.0f ? StandSeconds + InDelta : 0.0f;
 	LastPosition = Player->GetPosition();
@@ -156,7 +156,7 @@ void PlayerBot::Update(const float InDelta)
 		AnchorSince = Clock;
 	}
 	EscapeInputs.Set("wander_seconds", Clock - AnchorSince);
-	const std::string Unstick = EscapeSeconds <= 0.0f ? EscapeTable.Choose(EscapeInputs) : std::string();
+	const std::string Unstick{ EscapeSeconds <= 0.0f ? EscapeTable.Choose(EscapeInputs) : std::string() };
 	if (Unstick == "switch_target" && Target)
 	{
 		BannedTarget = Target;
@@ -214,15 +214,15 @@ void PlayerBot::UpdateSituation(const Vehicle& InPlayer, const float InDelta)
 	Now.HpLost = std::max(0.0f, Danger.HpLost - InDelta / HpLostMemorySeconds);
 	Now.ReloadLeft = InPlayer.GetReloadRemaining();
 	Now.SpeedFactor = SpeedFactorOf(InPlayer);
-	const model::Vec2f Position = InPlayer.GetPosition();
-	const Vehicle* Nearest = nullptr;
+	const model::Vec2f Position{ InPlayer.GetPosition() };
+	const Vehicle* Nearest{ nullptr };
 	GameContext::Get<ObjectsFactory>().ForEachObject<Vehicle>([&](Vehicle& InTank)
 		{
 		if (InTank.GetTeam() == InPlayer.GetTeam() || InTank.GetTeam() == ETeam::Neutral || InTank.IsDestroying() || !InTank.IsInWorld())
 		{
 			return;
 		}
-		const float Tiles = InTank.GetPosition().DistanceTo(Position) / TileSize;
+		const float Tiles{ InTank.GetPosition().DistanceTo(Position) / TileSize };
 		Now.EnemiesAlive += 1.0f;
 		Now.EnemiesNear += Tiles < DangerTiles ? 1.0f : 0.0f;
 		if (Tiles < Now.NearestTiles)
@@ -236,8 +236,8 @@ void PlayerBot::UpdateSituation(const Vehicle& InPlayer, const float InDelta)
 		Now.EnemySlowed = SpeedFactorOf(*Nearest) < 0.99f ? 1.0f : 0.0f;
 		Now.Exposed = model::AiTactics::IsExposed(Position, Now.NearestPosition, Settings.GetAimTolerance()) ? 1.0f : 0.0f;
 	}
-	const float Radius = InPlayer.GetCollisionRect().Size.X * 0.5f + TileSize * 0.25f;
-	bool bThreat = false;
+	const float Radius{ InPlayer.GetCollisionRect().Size.X * 0.5f + TileSize * 0.25f };
+	bool bThreat{ false };
 	GameContext::Get<ObjectsFactory>().ForEachObject<Bullet>([&](Bullet& InBullet)
 		{
 		if (!bThreat && !InBullet.IsDestroying() && InBullet.GetTeam() != InPlayer.GetTeam() && InBullet.IsInWorld()
@@ -291,7 +291,7 @@ ECommandType PlayerBot::SurvivalMove(const std::string& InDecision, const Vehicl
 	}
 	if (InDecision == "flee" && Danger.EnemiesAlive > 0.0f)
 	{
-		const model::Vec2f Away = InPlayer.GetPosition() - Danger.NearestPosition;
+		const model::Vec2f Away{ InPlayer.GetPosition() - Danger.NearestPosition };
 		return InPlayer.IsBlocked() ? AiQueries::MoveAlongMinorAxis(Away) : AiQueries::MoveAlongMajorAxis(Away);
 	}
 	return ECommandType::Undefined;
@@ -312,25 +312,25 @@ void PlayerBot::ReportDeath()
 
 const Vehicle* PlayerBot::FindTarget(const Vehicle& InPlayer) const
 {
-	const Vehicle* Best = nullptr;
-	const Vehicle* Banned = nullptr;
-	float BestScore = 0.0f;
-	const model::Vec2f& Direction = InPlayer.GetDirection();
+	const Vehicle* Best{ nullptr };
+	const Vehicle* Banned{ nullptr };
+	float BestScore{ 0.0f };
+	const model::Vec2f& Direction{ InPlayer.GetDirection() };
 	GameContext::Get<ObjectsFactory>().ForEachObject<Vehicle>([&](Vehicle& InTank)
 		{
 		if (InTank.GetTeam() == InPlayer.GetTeam() || InTank.GetTeam() == ETeam::Neutral || InTank.IsDestroying() || !InTank.IsInWorld())
 		{
 			return;
 		}
-		const model::Vec2f Delta = InTank.GetPosition() - InPlayer.GetPosition();
+		const model::Vec2f Delta{ InTank.GetPosition() - InPlayer.GetPosition() };
 		model::UtilityInputs Inputs;
 		Inputs.Set("distance_tiles", Delta.Length() / TileSize);
 		Inputs.Set("is_current", &InTank == Target ? 1.0f : 0.0f);
 		Inputs.Set("health_share", InTank.GetMaxHealth() > 0 ? static_cast<float>(InTank.GetHealth()) / InTank.GetMaxHealth() : 1.0f);
 		Inputs.Set("in_line", Delta.Dot(Direction) > 0.0f && std::fabs(Delta.Cross(Direction)) < Settings.GetAimTolerance() ? 1.0f : 0.0f);
-		const TArray<model::UtilityScore> Scores = TargetTable.Score(Inputs);
-		const float Value = Scores.IsEmpty() ? 0.0f : Scores[0].Score;
-		const bool bBanned = &InTank == BannedTarget && Clock < BannedUntil;
+		const TArray<model::UtilityScore> Scores{ TargetTable.Score(Inputs) };
+		const float Value{ Scores.IsEmpty() ? 0.0f : Scores[0].Score };
+		const bool bBanned{ &InTank == BannedTarget && Clock < BannedUntil };
 		if (bBanned)
 		{
 			Banned = &InTank;
@@ -352,8 +352,8 @@ void PlayerBot::SetMode(const EBotMode InMode)
 
 void PlayerBot::UpdateSimple(Vehicle& InPlayer, const float InDelta)
 {
-	constexpr float PatrolSeconds = 2.0f;
-	constexpr float RushThinkSeconds = 0.3f;
+	constexpr float PatrolSeconds{ 2.0f };
+	constexpr float RushThinkSeconds{ 0.3f };
 	SimpleTimer -= InDelta;
 	if (Mode == EBotMode::Patrol)
 	{
@@ -380,14 +380,14 @@ void PlayerBot::UpdateSimple(Vehicle& InPlayer, const float InDelta)
 void PlayerBot::FireAndUse(Vehicle& InPlayer, const float InDelta)
 {
 	// Stopped in front of a wall (the move says "stop", the tank never counts as blocked): that is waiting for the wall too, or nothing would ever clear it.
-	const bool bWallAhead = InPlayer.IsBlocked() || AiQueries::FindBreakableAhead(InPlayer, TileSize * 1.5f);
+	const bool bWallAhead{ InPlayer.IsBlocked() || AiQueries::FindBreakableAhead(InPlayer, TileSize * 1.5f) };
 	WallWaitSeconds = InPlayer.IsBlocked() || (bWallAhead && StandSeconds > 0.0f) ? WallWaitSeconds + InDelta : 0.0f;
 	const Vehicle* const Enemy = AiQueries::FindNearestEnemy(InPlayer.GetPosition());
-	const model::Vec2f Delta = Enemy ? Enemy->GetPosition() - InPlayer.GetPosition() : model::Vec2f();
-	const model::Vec2f& Direction = InPlayer.GetDirection();
-	const float Lateral = std::fabs(Delta.Cross(Direction));
+	const model::Vec2f Delta{ Enemy ? Enemy->GetPosition() - InPlayer.GetPosition() : model::Vec2f() };
+	const model::Vec2f& Direction{ InPlayer.GetDirection() };
+	const float Lateral{ std::fabs(Delta.Cross(Direction)) };
 	// An enemy right in the way is shot even when it is not lined up well enough for a long shot.
-	const bool bInTheWay = Delta.Length() < TileSize * 2.0f && Lateral < TileSize * 0.6f;
+	const bool bInTheWay{ Delta.Length() < TileSize * 2.0f && Lateral < TileSize * 0.6f };
 
 	model::UtilityInputs Inputs;
 	Inputs.Set("wall_ahead", bWallAhead ? 1.0f : 0.0f);
@@ -400,9 +400,9 @@ void PlayerBot::FireAndUse(Vehicle& InPlayer, const float InDelta)
 	Inputs.Set("enemy_clear", Enemy && !AiQueries::IsShieldedAhead(InPlayer, Delta.Length()) ? 1.0f : 0.0f);
 	AddSituation(Inputs);
 
-	const std::string Decided = DecisionTable.Choose(Inputs, WallDecision, DecisionTable.GetStickiness(WallStickiness));
+	const std::string Decided{ DecisionTable.Choose(Inputs, WallDecision, DecisionTable.GetStickiness(WallStickiness)) };
 	Trace("fire", DecisionTable, Inputs, Decided, InPlayer);
-	const bool bDecisionChanged = Decided != WallDecision;
+	const bool bDecisionChanged{ Decided != WallDecision };
 	WallDecision = Decided;
 	if (Debug.bEnabled && (Inputs.Get("wall_ahead") > 0.0f || Decided == "shoot_enemy") && (bDecisionChanged || Clock - LastWallNote > WallNoteInterval))
 	{
@@ -423,7 +423,7 @@ void PlayerBot::FireAndUse(Vehicle& InPlayer, const float InDelta)
 
 void PlayerBot::ChooseWeapon(Vehicle& InPlayer)
 {
-	const bool bUsesAmmo = InPlayer.GetActiveWeapon().bUsesAmmo;
+	const bool bUsesAmmo{ InPlayer.GetActiveWeapon().bUsesAmmo };
 	model::UtilityInputs Inputs;
 	Inputs.Set("out_of_shells", bUsesAmmo && !InPlayer.CanFireActiveWeapon() ? 1.0f : 0.0f);
 	Inputs.Set("shells_back", !bUsesAmmo && InPlayer.GetAmmo() > 0 ? 1.0f : 0.0f);
@@ -459,13 +459,13 @@ void PlayerBot::SetSettings(const PlayerBotSettings& InSettings)
 
 void PlayerBot::Think()
 {
-	Vehicle* Player = Driven ? Driven : FindDrivablePlayer();
+	Vehicle* Player{ Driven ? Driven : FindDrivablePlayer() };
 	if (!Player)
 	{
 		return;
 	}
 
-	const Vehicle* Enemy = FindTarget(*Player);
+	const Vehicle* Enemy{ FindTarget(*Player) };
 	Target = Enemy;
 	// A pickup worth the detour (low health and a repair, no shells and ammo) is driven to like an enemy: a wreck lying on it is shot away on the path.
 	const Pickup* const Goal = ChoosePickup(*Player, Enemy);
@@ -474,13 +474,13 @@ void PlayerBot::Think()
 		Note(Goal ? "PICKUP: heading for a bonus at (" + std::to_string(static_cast<int>(Goal->GetPosition().X / TileSize)) + "," + std::to_string(static_cast<int>(Goal->GetPosition().Y / TileSize)) + ")" : "PICKUP: none worth it");
 	}
 	PickupGoal = Goal;
-	const ECommandType Move = Goal	  ? ChooseMoveTowards(*Player, Goal->GetPosition() - Player->GetPosition())
-							  : Enemy ? ChooseMoveTowards(*Player, Enemy->GetPosition() - Player->GetPosition())
-									  : ChooseMoveWithoutEnemies(*Player);
+	const ECommandType Move{ Goal	 ? ChooseMoveTowards(*Player, Goal->GetPosition() - Player->GetPosition())
+							 : Enemy ? ChooseMoveTowards(*Player, Enemy->GetPosition() - Player->GetPosition())
+									 : ChooseMoveWithoutEnemies(*Player) };
 	GiveMove(*Player, Move);
 	if (Debug.bEnabled)
 	{
-		const model::Vec2f EnemyPosition = Enemy ? Enemy->GetPosition() : model::Vec2f();
+		const model::Vec2f EnemyPosition{ Enemy ? Enemy->GetPosition() : model::Vec2f() };
 		RecordThought(*Player, Enemy ? &EnemyPosition : nullptr, Move);
 	}
 }
@@ -492,11 +492,11 @@ const Pickup* PlayerBot::ChoosePickup(const Vehicle& InPlayer, const Vehicle* co
 	{
 		return nullptr;
 	}
-	const float HealthShare = InPlayer.GetMaxHealth() > 0 ? static_cast<float>(InPlayer.GetHealth()) / InPlayer.GetMaxHealth() : 1.0f;
-	const float AmmoShare = InPlayer.GetMaxAmmo() > 0 ? static_cast<float>(InPlayer.GetAmmo()) / InPlayer.GetMaxAmmo() : 1.0f;
-	const float EnemyTiles = InEnemy ? InEnemy->GetPosition().DistanceTo(InPlayer.GetPosition()) / TileSize : 99.0f;
-	const Pickup* Best = nullptr;
-	float BestScore = 0.0f;
+	const float HealthShare{ InPlayer.GetMaxHealth() > 0 ? static_cast<float>(InPlayer.GetHealth()) / InPlayer.GetMaxHealth() : 1.0f };
+	const float AmmoShare{ InPlayer.GetMaxAmmo() > 0 ? static_cast<float>(InPlayer.GetAmmo()) / InPlayer.GetMaxAmmo() : 1.0f };
+	const float EnemyTiles{ InEnemy ? InEnemy->GetPosition().DistanceTo(InPlayer.GetPosition()) / TileSize : 99.0f };
+	const Pickup* Best{ nullptr };
+	float BestScore{ 0.0f };
 	model::UtilityInputs BestInputs;
 	GameContext::Get<ObjectsFactory>().ForEachObject<Pickup>([&](Pickup& InPickup)
 		{
@@ -504,7 +504,7 @@ const Pickup* PlayerBot::ChoosePickup(const Vehicle& InPlayer, const Vehicle* co
 		{
 			return;
 		}
-		bool bUnderWreck = false;
+		bool bUnderWreck{ false };
 		GameContext::Get<ObjectsFactory>().ForEachObject<Wall>([&](Wall& InWall)
 			{
 			if (!bUnderWreck && !InWall.IsDestroying() && InWall.IsDestroyable() && InWall.GetCollisionRect().Contains(InPickup.GetPosition()))
@@ -527,7 +527,7 @@ const Pickup* PlayerBot::ChoosePickup(const Vehicle& InPlayer, const Vehicle* co
 		Inputs.Set("repair_value", Inputs.Get("is_repair") * Inputs.Get("hp_missing"));
 		Inputs.Set("ammo_value", Inputs.Get("is_ammo") * Inputs.Get("ammo_missing"));
 		AddSituation(Inputs);
-		const std::string Chosen = PickupTable.Choose(Inputs);
+		const std::string Chosen{ PickupTable.Choose(Inputs) };
 		if (Chosen != "go_pickup")
 		{
 			return;
@@ -563,8 +563,8 @@ std::string PlayerBot::FileStem()
 {
 	if (Stem.empty())
 	{
-		static int Counter = 0;
-		const std::time_t Now = std::time(nullptr);
+		static int Counter{ 0 };
+		const std::time_t Now{ std::time(nullptr) };
 		char Name[32];
 		std::strftime(Name, sizeof(Name), "bot_%Y%m%d_%H%M%S", std::localtime(&Now));
 		Stem = std::string(Name) + "_" + std::to_string(++Counter);
@@ -581,14 +581,14 @@ void PlayerBot::Trace(const char* const InKind, const model::UtilityTable& InTab
 	}
 	for (const std::string& Missing : InTable.FindMissingInputs(InInputs))
 	{
-		const std::string Tag = std::string(InKind) + "." + Missing;
+		const std::string Tag{ std::string(InKind) + "." + Missing };
 		if (std::find(ReportedMissing.begin(), ReportedMissing.end(), Tag) == ReportedMissing.end())
 		{
 			ReportedMissing.PushBack(Tag);
 			Note("TABLE WARNING: the " + std::string(InKind) + " table reads input '" + Missing + "' that the bot never sets (it reads as 0)");
 		}
 	}
-	const std::string Key = std::string(InKind) + ":" + InChosen;
+	const std::string Key{ std::string(InKind) + ":" + InChosen };
 	if (Key == LastTraceKey && Clock - LastTraceClock < 1.0f)
 	{
 		return;
@@ -604,7 +604,7 @@ void PlayerBot::Trace(const char* const InKind, const model::UtilityTable& InTab
 		return;
 	}
 	std::fprintf(TraceFile, "{\"t\":%.2f,\"kind\":\"%s\",\"chosen\":\"%s\",\"pos\":[%.0f,%.0f],\"dir\":[%.0f,%.0f],\"hp\":%d,\"blocked\":%d,\"shots\":%d,\"inputs\":{", Clock, InKind, InChosen.c_str(), InPlayer.GetPosition().X, InPlayer.GetPosition().Y, InPlayer.GetDirection().X, InPlayer.GetDirection().Y, InPlayer.GetHealth(), InPlayer.IsBlocked() ? 1 : 0, ShotsFired);
-	bool bFirst = true;
+	bool bFirst{ true };
 	for (const auto& Entry : InInputs.GetValues())
 	{
 		std::fprintf(TraceFile, "%s\"%s\":%.2f", bFirst ? "" : ",", Entry.first.c_str(), Entry.second);
@@ -628,7 +628,7 @@ void PlayerBot::Note(const std::string& InLine)
 	{
 		LogFile = std::fopen((FileStem() + ".log").c_str(), "w");
 	}
-	const std::time_t Now = std::time(nullptr);
+	const std::time_t Now{ std::time(nullptr) };
 	char Wall[16];
 	std::strftime(Wall, sizeof(Wall), "%H:%M:%S", std::localtime(&Now));
 	char Stamp[32];
@@ -658,7 +658,7 @@ void PlayerBot::RecordThought(const Vehicle& InPlayer, const model::Vec2f* const
 {
 	Debug.Path.Clear();
 	Debug.Cells.Clear();
-	const model::GridPath Grid = AiQueries::BuildPathGrid(InPlayer);
+	const model::GridPath Grid{ AiQueries::BuildPathGrid(InPlayer) };
 	for (int Y = 0; Y < Grid.GetHeight(); ++Y)
 	{
 		for (int X = 0; X < Grid.GetWidth(); ++X)
@@ -670,14 +670,14 @@ void PlayerBot::RecordThought(const Vehicle& InPlayer, const model::Vec2f* const
 			}
 		}
 	}
-	std::string Line = "move " + std::string(MoveName(InMove));
+	std::string Line{ "move " + std::string(MoveName(InMove)) };
 	if (InEnemy)
 	{
 		Debug.Target = *InEnemy;
 		Debug.Path = Followed.IsEmpty() ? AiQueries::FindPath(InPlayer, *InEnemy, PathBreakCost) : Followed;
 		Line += " -> enemy (" + std::to_string(static_cast<int>(InEnemy->X / TileSize)) + "," + std::to_string(static_cast<int>(InEnemy->Y / TileSize)) + ") path " + std::to_string(Debug.Path.Size());
 	}
-	float SolidDistance = 0.0f;
+	float SolidDistance{ 0.0f };
 	const Wall* const Solid = AiQueries::FindSolidAhead(InPlayer, TileSize * 3.0f, SolidDistance);
 	if (Solid)
 	{
@@ -704,10 +704,10 @@ const TArray<model::GridCell>& PlayerBot::FollowedPath(const Vehicle& InPlayer, 
 	// A fresh path every think flips between two routes of about the same cost as the tank moves; keep the one being followed while it still leads to the target.
 	const model::GridCell Here{ static_cast<int>(std::floor(InPlayer.GetPosition().X / TileSize)), static_cast<int>(std::floor(InPlayer.GetPosition().Y / TileSize)) };
 	const model::GridCell Goal{ static_cast<int>(std::floor(InTarget.X / TileSize)), static_cast<int>(std::floor(InTarget.Y / TileSize)) };
-	bool bKept = false;
+	bool bKept{ false };
 	if (!Followed.IsEmpty() && Clock - FollowedSince < MaxFollowSeconds)
 	{
-		const model::GridCell End = Followed.Back();
+		const model::GridCell End{ Followed.Back() };
 		if (std::abs(End.X - Goal.X) + std::abs(End.Y - Goal.Y) <= 2)
 		{
 			for (size_t Index = 0; Index < Followed.Size(); ++Index)
@@ -740,7 +740,7 @@ const TArray<model::GridCell>& PlayerBot::FollowedPath(const Vehicle& InPlayer, 
 ECommandType PlayerBot::ChooseMoveWithoutEnemies(const Vehicle& InPlayer)
 {
 	// Back off towards the home row, so the bot never sits on a spawn point (an occupied spawn point sends nobody).
-	const bool bAtHome = !InPlayer.HasBounds() || InPlayer.GetPosition().Y < InPlayer.GetBounds().GetMinY() + Settings.GetHomeHeight();
+	const bool bAtHome{ !InPlayer.HasBounds() || InPlayer.GetPosition().Y < InPlayer.GetBounds().GetMinY() + Settings.GetHomeHeight() };
 	model::UtilityInputs Inputs;
 	Inputs.Set("no_enemy", 1.0f);
 	Inputs.Set("at_home", bAtHome ? 1.0f : 0.0f);
@@ -755,7 +755,7 @@ ECommandType PlayerBot::ChooseMoveWithoutEnemies(const Vehicle& InPlayer)
 	Inputs.Set("still_seconds", StillSeconds);
 	Inputs.Set("wander_seconds", Clock - AnchorSince);
 	Trace("move", MoveTable, Inputs, MoveDecision, InPlayer);
-	const ECommandType Survival = SurvivalMove(MoveDecision, InPlayer);
+	const ECommandType Survival{ SurvivalMove(MoveDecision, InPlayer) };
 	if (Survival != ECommandType::Undefined)
 	{
 		return Survival;
@@ -765,12 +765,12 @@ ECommandType PlayerBot::ChooseMoveWithoutEnemies(const Vehicle& InPlayer)
 
 ECommandType PlayerBot::ChooseMoveTowards(const Vehicle& InPlayer, const model::Vec2f& InDelta)
 {
-	const ECommandType AlongPath = AiQueries::StepAlongPath(InPlayer, FollowedPath(InPlayer, InPlayer.GetPosition() + InDelta), true, LastMove);
-	const float AimTolerance = Settings.GetAimTolerance();
-	const bool bLinedUpVertically = std::fabs(InDelta.X) < AimTolerance;
-	const bool bLinedUpHorizontally = std::fabs(InDelta.Y) < AimTolerance;
-	const bool bBlocked = InPlayer.IsBlocked();
-	const bool bShielded = AiQueries::IsShieldedAhead(InPlayer, InDelta.Length());
+	const ECommandType AlongPath{ AiQueries::StepAlongPath(InPlayer, FollowedPath(InPlayer, InPlayer.GetPosition() + InDelta), true, LastMove) };
+	const float AimTolerance{ Settings.GetAimTolerance() };
+	const bool bLinedUpVertically{ std::fabs(InDelta.X) < AimTolerance };
+	const bool bLinedUpHorizontally{ std::fabs(InDelta.Y) < AimTolerance };
+	const bool bBlocked{ InPlayer.IsBlocked() };
+	const bool bShielded{ AiQueries::IsShieldedAhead(InPlayer, InDelta.Length()) };
 	if (bBlocked || (bShielded && (bLinedUpVertically || bLinedUpHorizontally)))
 	{
 		bFollowingPath = true;
@@ -780,14 +780,14 @@ ECommandType PlayerBot::ChooseMoveTowards(const Vehicle& InPlayer, const model::
 		bFollowingPath = false;
 	}
 
-	const model::Vec2f Wanted = AxisTowards(InDelta, bLinedUpVertically);
-	const bool bFacesEnemy = InPlayer.GetDirection().Dot(Wanted) > Settings.GetFacingAlignment();
-	const bool bLinedUp = bLinedUpVertically || bLinedUpHorizontally;
+	const model::Vec2f Wanted{ AxisTowards(InDelta, bLinedUpVertically) };
+	const bool bFacesEnemy{ InPlayer.GetDirection().Dot(Wanted) > Settings.GetFacingAlignment() };
+	const bool bLinedUp{ bLinedUpVertically || bLinedUpHorizontally };
 	// Holding while shots land is fine; holding for ever beside an enemy that does not die (or cannot be hit) is a deadlock, so closing in is let in now and then.
 	// Shots that fall short (a gun with a limited range) cannot hurt an enemy farther away: holding there is waiting for nothing.
-	const float Range = WeaponRange(InPlayer);
-	const float HoldLimit = Range > 0.0f ? std::min(Settings.GetHoldDistance(), Range - TileSize * 0.5f) : Settings.GetHoldDistance();
-	const bool bHoldPossible = !bBlocked && bLinedUp && !bShielded && bFacesEnemy && InDelta.Length() < HoldLimit;
+	const float Range{ WeaponRange(InPlayer) };
+	const float HoldLimit{ Range > 0.0f ? std::min(Settings.GetHoldDistance(), Range - TileSize * 0.5f) : Settings.GetHoldDistance() };
+	const bool bHoldPossible{ !bBlocked && bLinedUp && !bShielded && bFacesEnemy && InDelta.Length() < HoldLimit };
 	HoldThinks = bHoldPossible ? (HoldThinks > MaxHoldThinks + HoldBreakThinks ? 0 : HoldThinks + 1) : 0;
 
 	model::UtilityInputs Inputs;
@@ -816,7 +816,7 @@ ECommandType PlayerBot::ChooseMoveTowards(const Vehicle& InPlayer, const model::
 	{
 		MoveWhy = MoveTable.Explain(Inputs);
 	}
-	const ECommandType Survival = SurvivalMove(MoveDecision, InPlayer);
+	const ECommandType Survival{ SurvivalMove(MoveDecision, InPlayer) };
 	if (Survival != ECommandType::Undefined)
 	{
 		return Survival;

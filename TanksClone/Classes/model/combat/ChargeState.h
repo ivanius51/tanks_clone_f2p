@@ -31,10 +31,10 @@ public:
 private:
 	void Enter(Phase InPhase);
 
-	Phase Current = Phase::Ready;
-	float Timer = 0.0f;
-	float ChargeTime = 1.0f;
-	float StunTime = 1.0f;
-	float Cooldown = 3.0f;
+	Phase Current{ Phase::Ready };
+	float Timer{ 0.0f };
+	float ChargeTime{ 1.0f };
+	float StunTime{ 1.0f };
+	float Cooldown{ 3.0f };
 };
 } // namespace game::model

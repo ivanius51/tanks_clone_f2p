@@ -62,13 +62,13 @@ S.SetCornerSharpness(model::EMergeMaterial::Brick, V); S.SetCornerSharpness(mode
 			{ return S.GetOverlayAmount(); }, [](model::TileMergeSettings& S, const float V)
 			{ S.SetOverlayAmount(V); } },
 	};
-	const model::TileMergeSettings& Shown = InScenery.EditSettings();
+	const model::TileMergeSettings& Shown{ InScenery.EditSettings() };
 	Panel = WidgetFactory::Create(ids::widgets::TileMergeDebug);
 	Panel->SetText("title", "Tile merge (F5 closes)");
-	const TArray<LayoutWidget*> Items = Panel->SetListCount("rows", std::size(Rows));
+	const TArray<LayoutWidget*> Items{ Panel->SetListCount("rows", std::size(Rows)) };
 	for (std::size_t Index = 0; Index < Items.Size(); ++Index)
 	{
-		const Row& Current = Rows[Index];
+		const Row& Current{ Rows[Index] };
 		LayoutWidget* const Item = Items[Index];
 		Item->SetText("caption", Current.Caption);
 		LayoutWidget* const Slider = Item->FindWidget("slider");
@@ -76,19 +76,19 @@ S.SetCornerSharpness(model::EMergeMaterial::Brick, V); S.SetCornerSharpness(mode
 		{
 			Item->SetText("value", FormatTuneValue(InValue));
 		};
-		const float Start = Current.Get(Shown);
+		const float Start{ Current.Get(Shown) };
 		ShowValue(Start);
 		Slider->SetSliderValue((Start - Current.Min) / (Current.Max - Current.Min));
 		Slider->SetSliderHandler([&InScenery, Item, &Current](const float InFraction)
 			{
-					const float Value = Current.Min + InFraction * (Current.Max - Current.Min);
-					model::TileMergeSettings& Settings = InScenery.EditSettings();
+					const float Value{ Current.Min + InFraction * (Current.Max - Current.Min) };
+					model::TileMergeSettings& Settings{ InScenery.EditSettings() };
 					Current.Set(Settings, Value);
 					Item->SetText("value", FormatTuneValue(Current.Get(Settings)));
 					InScenery.ApplyTuning(); });
 	}
-	const cocos2d::Vec2 Origin = cocos2d::Director::getInstance()->getVisibleOrigin();
-	const cocos2d::Size Visible = cocos2d::Director::getInstance()->getVisibleSize();
+	const cocos2d::Vec2 Origin{ cocos2d::Director::getInstance()->getVisibleOrigin() };
+	const cocos2d::Size Visible{ cocos2d::Director::getInstance()->getVisibleSize() };
 	Panel->setPosition(Origin + cocos2d::Vec2(Visible.width * DebugPanelX + Panel->getContentSize().width / 2, Visible.height * DebugPanelY - Panel->getContentSize().height / 2));
 	InHost.addChild(Panel, ZHud + 2);
 }

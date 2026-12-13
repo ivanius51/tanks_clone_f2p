@@ -14,14 +14,13 @@ inline constexpr std::chrono::microseconds UnlimitedBudget = std::chrono::micros
 template <typename TStep>
 bool RunWithinBudget(const std::chrono::microseconds InBudget, TStep&& InStep)
 {
-	const auto Start = std::chrono::steady_clock::now();
+	const auto Start{ std::chrono::steady_clock::now() };
 	do
 	{
 		if (!InStep())
 		{
 			return true;
 		}
-	}
-	while (std::chrono::steady_clock::now() - Start < InBudget);
+	} while (std::chrono::steady_clock::now() - Start < InBudget);
 	return false;
 }

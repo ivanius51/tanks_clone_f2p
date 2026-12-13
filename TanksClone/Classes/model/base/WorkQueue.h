@@ -45,10 +45,12 @@ public:
 	template <typename TResult>
 	void Submit(TFunction<TResult()> InWork, TFunction<void(TResult)> InDone, const WorkPriority InPriority = WorkPriority::Normal)
 	{
-		const auto Result = MakeSharedValue<TResult>();
+		const auto Result{ MakeSharedValue<TResult>() };
 		Enqueue(
-			[Work = std::move(InWork), Result]() { Result->Get() = Work(); },
-			[Done = std::move(InDone), Result]() { Done(std::move(Result->Get())); },
+			[Work = std::move(InWork), Result]()
+			{ Result->Get() = Work(); },
+			[Done = std::move(InDone), Result]()
+			{ Done(std::move(Result->Get())); },
 			InPriority);
 	}
 
@@ -80,10 +82,10 @@ private:
 	std::condition_variable Idle;
 	Lanes Waiting;
 	Lanes Finished;
-	std::size_t PendingCount = 0;
-	std::size_t Generation = 0;
-	bool bRunning = false;
-	bool bStopping = false;
+	std::size_t PendingCount{ 0 };
+	std::size_t Generation{ 0 };
+	bool bRunning{ false };
+	bool bStopping{ false };
 	std::thread Worker;
 };
 } // namespace game::model

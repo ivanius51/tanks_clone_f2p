@@ -30,8 +30,8 @@ std::optional<std::string> CocosStorage::ReadText(const std::string& InName) con
 bool CocosStorage::WriteText(const std::string& InName, const std::string& InText)
 {
 	// Written beside and then renamed over, so a run cut short never leaves half a file.
-	const std::string Path = PathOf(InName);
-	const std::string Partial = Path + ".partial";
+	const std::string Path{ PathOf(InName) };
+	const std::string Partial{ Path + ".partial" };
 	if (!cocos2d::FileUtils::getInstance()->writeStringToFile(InText, Partial))
 	{
 		return false;

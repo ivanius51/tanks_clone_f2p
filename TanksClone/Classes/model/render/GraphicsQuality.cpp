@@ -4,9 +4,9 @@ namespace game::model
 {
 namespace
 {
-constexpr std::string_view Keys[GraphicsQualityCount]{ "low", "middle", "high", "ultra" };
-constexpr float MiddleCostScale = 0.25f;
-constexpr float UltraCostScale = 9.0f;
+	constexpr std::string_view Keys[GraphicsQualityCount]{ "low", "middle", "high", "ultra" };
+	constexpr float MiddleCostScale{ 0.25f };
+	constexpr float UltraCostScale{ 9.0f };
 }
 
 std::string_view GetGraphicsQualityKey(const GraphicsQuality InQuality)
@@ -16,7 +16,7 @@ std::string_view GetGraphicsQualityKey(const GraphicsQuality InQuality)
 
 GraphicsQuality PickGraphicsQuality(const GraphicsMeasure& InMeasure, const float InBudgetMs)
 {
-	const bool bGpuFits = InMeasure.bGpuWorks && InMeasure.GpuFrameMs < InBudgetMs;
+	const bool bGpuFits{ InMeasure.bGpuWorks && InMeasure.GpuFrameMs < InBudgetMs };
 	if (bGpuFits || InMeasure.CpuRegionMs32 * UltraCostScale < InBudgetMs)
 	{
 		return GraphicsQuality::Ultra;

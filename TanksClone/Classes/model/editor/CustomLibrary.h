@@ -20,8 +20,8 @@ struct CampaignDef
 	FPersistentString Id;
 	FPersistentString Name;
 	TArray<FPersistentString> LevelIds;
-	int CompletedLevels = 0;
-	int Coins = 0;
+	int CompletedLevels{ 0 };
+	int Coins{ 0 };
 };
 
 /**

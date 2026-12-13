@@ -14,12 +14,12 @@ struct Attachment
 	std::string Id;
 	/** What it is: "shield", "turret". The view maps a kind to its drawing. */
 	std::string Kind;
-	std::string Socket = "center";
+	std::string Socket{ "center" };
 	/** Kind-specific data, e.g. the texture path the turret frames derive from. */
 	std::string Param;
 	/** Kind-specific look, e.g. the weapon id of a turret. */
 	std::string Variant;
-	bool bActive = true;
+	bool bActive{ true };
 };
 
 /** The attachments of one object. Changes are reported so a view can follow; with no listener nothing is drawn. */
@@ -42,8 +42,8 @@ public:
 	{
 		if (Attachment* const Existing = FindMutable(InAttachment.Id))
 		{
-			const bool bSame = Existing->Kind == InAttachment.Kind && Existing->Socket == InAttachment.Socket
-				&& Existing->Param == InAttachment.Param && Existing->Variant == InAttachment.Variant && Existing->bActive == InAttachment.bActive;
+			const bool bSame{ Existing->Kind == InAttachment.Kind && Existing->Socket == InAttachment.Socket
+							  && Existing->Param == InAttachment.Param && Existing->Variant == InAttachment.Variant && Existing->bActive == InAttachment.bActive };
 			*Existing = InAttachment;
 			if (bSame)
 			{

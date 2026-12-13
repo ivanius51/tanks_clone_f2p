@@ -176,15 +176,15 @@ void AddResourceIdTests(TestSuite& InSuite)
 {
 	InSuite.Add("ResourceLoadJob: loads a set step by step and holds it until taken", [](TestContext& InContext)
 		{
-						ResourceManager& Manager = GameContext::Get<ResourceManager>();
+						ResourceManager& Manager{ GameContext::Get<ResourceManager>() };
 						ResourceSet Set;
 						Set.Atlases = { "atlas.tileset_desert", "atlas.no_such_atlas" };
 						Set.Sounds = { "sfx.pause" };
 						ResourceLoadJob Job(Set, false);
 						InContext.Expect(!Job.IsFinished() && Job.GetProgress() == 0.0f, "nothing is loaded before the first step");
 
-						float Previous = 0.0f;
-						int Steps = 0;
+						float Previous{ 0.0f };
+						int Steps{ 0 };
 						while (!Job.IsFinished())
 						{
 							Job.Step();
@@ -198,7 +198,7 @@ void AddResourceIdTests(TestSuite& InSuite)
 						InContext.Expect(Manager.IsAtlasLoaded("atlas.tileset_desert"), "the atlas is loaded while the job holds it");
 
 						{
-							ResourceHolder Taken = Job.TakeResources();
+							ResourceHolder Taken{ Job.TakeResources() };
 							InContext.Expect(Taken.GetAtlases().Size() == 1 && Taken.GetSounds().Size() == 1, "the holder has what loaded");
 							InContext.Expect(Manager.IsSoundLoaded("sfx.pause"), "the sound is loaded");
 						}
@@ -213,7 +213,7 @@ void AddResourceIdTests(TestSuite& InSuite)
 						const ResourceManifest Manifest;
 						LevelData First;
 						InContext.Expect(LevelLoader::Load(LevelLoader::BuiltinId(0), First), "level 1 loads");
-						const ResourceSet WithSounds = Manifest.GetLevelResources(First, true);
+						const ResourceSet WithSounds{ Manifest.GetLevelResources(First, true) };
 						InContext.ExpectEqual(WithSounds.Atlases.Size(), size_t(2), "the tileset and one enemy");
 						InContext.Expect(Contains(WithSounds.Sounds, "sfx.player_shot") && Contains(WithSounds.Sounds, "sfx.enemy_explode"), "player and enemy sounds");
 						InContext.Expect(!Contains(WithSounds.Sounds, "sfx.boss_explode"), "no boss sound in level 1");
@@ -222,10 +222,10 @@ void AddResourceIdTests(TestSuite& InSuite)
 
 	InSuite.Add("ResourceManager: queued loads finish by themselves as frames run (the clock driver pumps the queue)", [](TestContext& InContext)
 		{
-						ResourceManager& Manager = GameContext::Get<ResourceManager>();
-						bool bDone = false;
+						ResourceManager& Manager{ GameContext::Get<ResourceManager>() };
+						bool bDone{ false };
 						Manager.ReadFileAsync(PathOf(ids::configs::PlayerTank, model::ResourceKind::Config), [&bDone](TArray<unsigned char>) { bDone = true; });
-						const auto Until = std::chrono::steady_clock::now() + std::chrono::seconds(5);
+						const auto Until{ std::chrono::steady_clock::now() + std::chrono::seconds(5) };
 						while (!bDone && std::chrono::steady_clock::now() < Until)
 						{
 							Advance(0.05f);
@@ -235,11 +235,11 @@ void AddResourceIdTests(TestSuite& InSuite)
 
 	InSuite.Add("ResourceManager: a file is read on the loader thread", [](TestContext& InContext)
 		{
-						ResourceManager& Manager = GameContext::Get<ResourceManager>();
+						ResourceManager& Manager{ GameContext::Get<ResourceManager>() };
 						TArray<unsigned char> Bytes;
-						bool bDone = false;
+						bool bDone{ false };
 						Manager.ReadFileAsync(PathOf(ids::configs::PlayerTank, model::ResourceKind::Config), [&Bytes, &bDone](TArray<unsigned char> InBytes) { Bytes = std::move(InBytes); bDone = true; });
-						const auto Until = std::chrono::steady_clock::now() + std::chrono::seconds(5);
+						const auto Until{ std::chrono::steady_clock::now() + std::chrono::seconds(5) };
 						while (!bDone && std::chrono::steady_clock::now() < Until)
 						{
 							Manager.GetQueue().Pump();
@@ -249,18 +249,18 @@ void AddResourceIdTests(TestSuite& InSuite)
 
 	InSuite.Add("Atlases: an async load decodes on the worker, shares one load and unloads with the last handle", [](TestContext& InContext)
 		{
-						ResourceManager& Manager = GameContext::Get<ResourceManager>();
-						const std::string Atlas = "atlas.tileset_desert";
-						const std::string Frame = ResourceManifest::GetTilesetFrame("desert", "ground_1");
+						ResourceManager& Manager{ GameContext::Get<ResourceManager>() };
+						const std::string Atlas{ "atlas.tileset_desert" };
+						const std::string Frame{ ResourceManifest::GetTilesetFrame("desert", "ground_1") };
 						InContext.Expect(!Manager.IsAtlasLoaded(Atlas), "not loaded before");
 
 						AtlasHandle First;
 						AtlasHandle Second;
-						int Calls = 0;
+						int Calls{ 0 };
 						Manager.AcquireAtlasAsync(Atlas, [&](AtlasHandle InHandle) { First = std::move(InHandle); ++Calls; });
 						Manager.AcquireAtlasAsync(Atlas, [&](AtlasHandle InHandle) { Second = std::move(InHandle); ++Calls; });
 						InContext.Expect(!Manager.IsAtlasLoaded(Atlas), "still loading right after the request");
-						const auto Until = std::chrono::steady_clock::now() + std::chrono::seconds(10);
+						const auto Until{ std::chrono::steady_clock::now() + std::chrono::seconds(10) };
 						while (Calls < 2 && std::chrono::steady_clock::now() < Until)
 						{
 							Manager.GetQueue().Pump();
@@ -274,14 +274,14 @@ void AddResourceIdTests(TestSuite& InSuite)
 						Second.Reset();
 						InContext.Expect(!Manager.IsAtlasLoaded(Atlas) && !HasFrame(Frame), "unloaded with the last handle");
 
-						bool bFailed = false;
-						bool bAnswered = false;
+						bool bFailed{ false };
+						bool bAnswered{ false };
 						Manager.AcquireAtlasAsync("atlas.no_such_atlas", [&](AtlasHandle InHandle) { bFailed = !InHandle; bAnswered = true; });
 						InContext.Expect(bAnswered && bFailed, "an unknown atlas is answered at once with an empty handle"); });
 
 	InSuite.Add("Atlases: ids resolve to shipped files and none is unused", [](TestContext& InContext)
 		{
-						ResourceManager& Manager = GameContext::Get<ResourceManager>();
+						ResourceManager& Manager{ GameContext::Get<ResourceManager>() };
 						cocos2d::FileUtils* const Files = cocos2d::FileUtils::getInstance();
 						const TArray<FPersistentString> Paths{ Manager.GetTable().GetPaths(model::ResourceKind::Atlas) };
 						InContext.Expect(!Paths.IsEmpty(), "atlas ids are listed");
@@ -290,12 +290,12 @@ void AddResourceIdTests(TestSuite& InSuite)
 							const std::string PathText{ Path.View() };
 							InContext.Expect(Files->isFileExist(PathText), "atlas file exists: " + PathText);
 						}
-						const std::filesystem::path Root = std::filesystem::path(Files->fullPathForFilename("textures/common.plist")).parent_path();
+						const std::filesystem::path Root{ std::filesystem::path(Files->fullPathForFilename("textures/common.plist")).parent_path() };
 						for (const auto& File : std::filesystem::recursive_directory_iterator(Root))
 						{
 							if (File.path().extension() == ".plist")
 							{
-								const std::string Relative = "textures/" + std::filesystem::relative(File.path(), Root).generic_string();
+								const std::string Relative{ "textures/" + std::filesystem::relative(File.path(), Root).generic_string() };
 								InContext.Expect(std::find(Paths.begin(), Paths.end(), Relative) != Paths.end(), "atlas file is in the table: " + Relative);
 							}
 						}
@@ -304,17 +304,17 @@ void AddResourceIdTests(TestSuite& InSuite)
 
 	InSuite.Add("Object configs: look and balance parts are merged into the object values", [](TestContext& InContext)
 		{
-						const model::JsonValue::Object Brick = GameContext::Get<ObjectsFactory>().ReadValues(config_refs::ResolveId(ids::configs::WallBrick).View());
+						const model::JsonValue::Object Brick{ GameContext::Get<ObjectsFactory>().ReadValues(config_refs::ResolveId(ids::configs::WallBrick).View()) };
 						InContext.Expect(DataConverter::GetString(Brick, "hit_effect", "") == "hit_brick", "hit_effect comes from the look part");
 						InContext.Expect(DataConverter::GetInt(Brick, "cell_health", 0) == 2, "cell_health comes from the balance part");
 						InContext.Expect(DataConverter::GetString(Brick, "texture_path", "") == "wall_brick", "the schema keys stay");
-						const model::JsonValue::Object Wreck = GameContext::Get<ObjectsFactory>().ReadValues(config_refs::ResolveId(ids::configs::TankWreck).View());
+						const model::JsonValue::Object Wreck{ GameContext::Get<ObjectsFactory>().ReadValues(config_refs::ResolveId(ids::configs::TankWreck).View()) };
 						InContext.Expect(DataConverter::GetFloat(Wreck, "lifetime_seconds", 0.0f) > 0.0f, "the tank wreck lifetime is balance"); });
 
 	InSuite.Add("Config ids: every registered config exists, every config file is registered, every id inside JSON resolves", [](TestContext& InContext)
 		{
-						ResourceManager& Manager = GameContext::Get<ResourceManager>();
-						const ConfigReader& Reader = GameContext::Get<ConfigReader>();
+						ResourceManager& Manager{ GameContext::Get<ResourceManager>() };
+						const ConfigReader& Reader{ GameContext::Get<ConfigReader>() };
 						const TArray<FPersistentString> RegisteredPaths{ Manager.GetTable().GetPaths(model::ResourceKind::Config) };
 						for (const FPersistentString Path : RegisteredPaths)
 						{
@@ -324,7 +324,7 @@ void AddResourceIdTests(TestSuite& InSuite)
 						for (const FPersistentString ConfigId : Reader.GetConfigIds("configs/"))
 						{
 							const std::string Path{ ConfigId.View() };
-							const bool bRegistry = Path.compare(0, 18, "configs/resources/") == 0 || Path == ResourcesConfig.View() || Path == LoadingConfig.View();
+							const bool bRegistry{ Path.compare(0, 18, "configs/resources/") == 0 || Path == ResourcesConfig.View() || Path == LoadingConfig.View() };
 							InContext.Expect(bRegistry || std::find(RegisteredPaths.begin(), RegisteredPaths.end(), Path) != RegisteredPaths.end(), "config file is registered: " + Path);
 							InContext.Expect(Path.find('/', 8) != std::string::npos || Path == ResourcesConfig.View(), "config file sits in a folder: " + Path);
 						}
@@ -357,7 +357,7 @@ void AddResourceIdTests(TestSuite& InSuite)
 
 	InSuite.Add("ResourceManager: every id in code resolves, every file exists and none is unused", [](TestContext& InContext)
 		{
-						ResourceManager& Manager = GameContext::Get<ResourceManager>();
+						ResourceManager& Manager{ GameContext::Get<ResourceManager>() };
 						cocos2d::FileUtils* const Files = cocos2d::FileUtils::getInstance();
 						const auto CheckGroup = [&](const auto& InIds, const model::ResourceKind InKind)
 							{
@@ -376,13 +376,13 @@ void AddResourceIdTests(TestSuite& InSuite)
 							{
 								const TArray<FPersistentString> Paths{ Manager.GetTable().GetPaths(InKind) };
 								const std::string First{ Paths.Front().View() };
-								const std::string Sample = Files->fullPathForFilename(First);
-								const std::string Folder = First.substr(0, First.find('/') + 1);
+								const std::string Sample{ Files->fullPathForFilename(First) };
+								const std::string Folder{ First.substr(0, First.find('/') + 1) };
 								for (const auto& File : std::filesystem::directory_iterator(std::filesystem::path(Sample).parent_path()))
 								{
 									if (File.path().extension() == InExtension)
 									{
-										const std::string Relative = Folder + File.path().filename().string();
+										const std::string Relative{ Folder + File.path().filename().string() };
 										InContext.Expect(std::find(Paths.begin(), Paths.end(), Relative) != Paths.end(), "file is in the table: " + Relative);
 									}
 								}
@@ -392,14 +392,14 @@ void AddResourceIdTests(TestSuite& InSuite)
 
 	InSuite.Add("Sounds: a config names any sound of the resource table", [](TestContext& InContext)
 		{
-						ResourceManager& Manager = GameContext::Get<ResourceManager>();
-						const auto Mod = JsonConfigNode::Parse(R"({"sounds":{"sfx.test_laser":"sounds/pause.wav"}})", "test");
+						ResourceManager& Manager{ GameContext::Get<ResourceManager>() };
+						const auto Mod{ JsonConfigNode::Parse(R"({"sounds":{"sfx.test_laser":"sounds/pause.wav"}})", "test") };
 						Manager.ApplyOverrides(*Mod);
 
-						const auto Config = JsonConfigNode::Parse(R"({"sound_explode":"sfx.test_laser","sound_hit":"sfx.no_such_sound",
+						const auto Config{ JsonConfigNode::Parse(R"({"sound_explode":"sfx.test_laser","sound_hit":"sfx.no_such_sound",
 				"weapons":[{"id":"laser","sound":"sfx.test_laser"},{"id":"quiet"}],
-				"abilities":[{"type":"Buff","buff":"shield","sound":"sfx.player_shot"}]})", "test");
-						const TankDef Def = TankLoader::ReadTank(*Config);
+				"abilities":[{"type":"Buff","buff":"shield","sound":"sfx.player_shot"}]})", "test") };
+						const TankDef Def{ TankLoader::ReadTank(*Config) };
 						InContext.Expect(Def.ExplodeSound.IsValid() && Def.ExplodeSound.GetName() == "sfx.test_laser", "a new sound id is usable from a config");
 						InContext.Expect(!Def.HitSound.IsValid() && !Def.ArmorSound.IsValid(), "an unknown or missing sound id means silence");
 						InContext.Expect(Def.Weapons.Size() == 2 && Def.Weapons[0].FireSound.IsValid() && !Def.Weapons[1].FireSound.IsValid(), "weapon sounds");
@@ -408,8 +408,8 @@ void AddResourceIdTests(TestSuite& InSuite)
 
 	InSuite.Add("Sounds: shipped tanks name valid sounds", [](TestContext& InContext)
 		{
-						const ConfigReader& Reader = GameContext::Get<ConfigReader>();
-						const TankDef Player = TankLoader::ReadTank(Reader.GetConfig(PlayerTankPath()));
+						const ConfigReader& Reader{ GameContext::Get<ConfigReader>() };
+						const TankDef Player{ TankLoader::ReadTank(Reader.GetConfig(PlayerTankPath())) };
 						InContext.Expect(Player.ExplodeSound.IsValid() && Player.HitSound.IsValid() && Player.ArmorSound.IsValid(), "the player hit and explode sounds");
 						InContext.Expect(!Player.Weapons.IsEmpty() && Player.Weapons[0].FireSound.IsValid(), "the player cannon shot");
 						for (const std::string& Id : config_refs::ListGroup(ids::config_groups::Enemies))

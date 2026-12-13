@@ -11,8 +11,8 @@ EditorStyle EditorStyle::FromConfig(const model::IConfigNode* const InNode, TArr
 	EditorStyle Result;
 	const model::ConfigFields Root(InNode, OutMissing);
 
-	const model::ConfigFields Layout = Root.Child("layout");
-	model::EditorLayoutSettings& Sizes = Result.Layout;
+	const model::ConfigFields Layout{ Root.Child("layout") };
+	model::EditorLayoutSettings& Sizes{ Result.Layout };
 	Layout.Read("padding", Sizes.Padding);
 	Layout.Read("gap", Sizes.Gap);
 	Layout.Read("side_width_share", Sizes.SideWidthShare);
@@ -32,17 +32,17 @@ EditorStyle EditorStyle::FromConfig(const model::IConfigNode* const InNode, TArr
 	Root.Read("message_bottom", Result.MessageBottom);
 	Root.Read("button_height", Result.ButtonHeight);
 
-	const model::ConfigFields Limits = Root.Child("limits");
+	const model::ConfigFields Limits{ Root.Child("limits") };
 	Limits.Read("min_enemies", Result.MinEnemies);
 	Limits.Read("max_enemies", Result.MaxEnemies);
 	Limits.Read("max_alive", Result.MaxAlive);
 	Limits.Read("library_rows", Result.LibraryRows);
-	const model::ConfigFields Zoom = Root.Child("zoom");
+	const model::ConfigFields Zoom{ Root.Child("zoom") };
 	Zoom.Read("min", Result.MinZoom);
 	Zoom.Read("max", Result.MaxZoom);
 	Zoom.Read("step", Result.ZoomStep);
 
-	const model::ConfigFields Colors = Root.Child("colors");
+	const model::ConfigFields Colors{ Root.Child("colors") };
 	Colors.Read("panel", Result.PanelColor);
 	Colors.Read("panel_border", Result.PanelBorder);
 	Colors.Read("erase", Result.EraseColor);

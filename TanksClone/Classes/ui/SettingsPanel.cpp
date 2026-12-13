@@ -33,12 +33,12 @@ namespace game::view::cocos
 
 namespace
 {
-	constexpr float TabFontSize = 20.0f;
-	constexpr float DescriptionPollSeconds = 0.1f;
-	constexpr float DescriptionGap = 24.0f;
-	constexpr float TabWidth = 140.0f;
-	constexpr float TabHeight = 40.0f;
-	constexpr float PreviewBottomGap = 22.0f;
+	constexpr float TabFontSize{ 20.0f };
+	constexpr float DescriptionPollSeconds{ 0.1f };
+	constexpr float DescriptionGap{ 24.0f };
+	constexpr float TabWidth{ 140.0f };
+	constexpr float TabHeight{ 40.0f };
+	constexpr float PreviewBottomGap{ 22.0f };
 	std::string GCurrentTab;
 
 	const viewmodel::SettingsLayout& Style()
@@ -64,7 +64,7 @@ namespace
 
 	int ParseWhole(const std::string& InText)
 	{
-		int Number = 0;
+		int Number{ 0 };
 		std::from_chars(InText.data(), InText.data() + InText.size(), Number);
 		return Number;
 	}
@@ -75,9 +75,9 @@ namespace
 		{
 			return Text("AUDIO_DEVICE_DEFAULT");
 		}
-		constexpr std::string_view OpenAlPrefix = "OpenAL Soft on ";
-		std::string Label = InDevice.rfind(OpenAlPrefix, 0) == 0 ? InDevice.substr(OpenAlPrefix.size()) : InDevice;
-		const size_t MaxChars = static_cast<size_t>(std::max(Style().DeviceNameChars, 4));
+		constexpr std::string_view OpenAlPrefix{ "OpenAL Soft on " };
+		std::string Label{ InDevice.rfind(OpenAlPrefix, 0) == 0 ? InDevice.substr(OpenAlPrefix.size()) : InDevice };
+		const size_t MaxChars{ static_cast<size_t>(std::max(Style().DeviceNameChars, 4)) };
 		if (Label.size() > MaxChars)
 		{
 			Label = Label.substr(0, MaxChars - 3) + "...";
@@ -87,18 +87,18 @@ namespace
 
 	std::string NextAudioDevice(const std::string& InCurrent, const int InDirection)
 	{
-		TArray<std::string> Options = GameContext::Get<AudioManager>().GetDevices();
+		TArray<std::string> Options{ GameContext::Get<AudioManager>().GetDevices() };
 		Options.Insert(Options.begin(), std::string());
-		const auto Found = std::find(Options.begin(), Options.end(), InCurrent);
-		const int Count = static_cast<int>(Options.Size());
-		const int Index = Found == Options.end() ? 0 : static_cast<int>(Found - Options.begin());
+		const auto Found{ std::find(Options.begin(), Options.end(), InCurrent) };
+		const int Count{ static_cast<int>(Options.Size()) };
+		const int Index{ Found == Options.end() ? 0 : static_cast<int>(Found - Options.begin()) };
 		return Options[static_cast<size_t>(((Index + InDirection) % Count + Count) % Count)];
 	}
 }
 
 SettingsPanel* SettingsPanel::create(const Place InPlace, const TFunction<void(), UiCallbackInlineSize>& InOnBack, const TFunction<void(), UiCallbackInlineSize>& InOnReopen)
 {
-	SettingsPanel* NewPanel = new (std::nothrow) SettingsPanel();
+	SettingsPanel* NewPanel{ new (std::nothrow) SettingsPanel() };
 	if (NewPanel && NewPanel->init(InPlace, InOnBack, InOnReopen))
 	{
 		NewPanel->autorelease();
@@ -175,8 +175,8 @@ bool SettingsPanel::init(const Place InPlace, const TFunction<void(), UiCallback
 	{
 		AddActionHandler(this, [this](const model::InputAction InAction)
 			{
-			const auto Found = std::find(TabIds.begin(), TabIds.end(), GCurrentTab);
-			const int Index = static_cast<int>(Found - TabIds.begin());
+			const auto Found{ std::find(TabIds.begin(), TabIds.end(), GCurrentTab) };
+			const int Index{ static_cast<int>(Found - TabIds.begin()) };
 			if (InAction == model::InputAction::NextTab)
 			{
 				ShowTab(Index + 1);
@@ -242,7 +242,7 @@ MenuBindings SettingsPanel::MakeBindings(const TFunction<void(), UiCallbackInlin
 							  const TFunction<void(DeviceSettings&, int), UiCallbackInlineSize>& InSet, const bool bInWindowChange, const TFunction<void(), UiCallbackInlineSize>& InAfter)
 	{
 		using IndexHandlers = std::tuple<TFunction<int(const DeviceSettings&)>, TFunction<void(DeviceSettings&, int), UiCallbackInlineSize>, TFunction<void(), UiCallbackInlineSize>>;
-		const auto Handlers = MakeSharedValue<const IndexHandlers>(InGet, InSet, InAfter);
+		const auto Handlers{ MakeSharedValue<const IndexHandlers>(InGet, InSet, InAfter) };
 		Result.Indexes[InId] = {
 			[Handlers]()
 			{ return std::get<0>(Handlers->Get())(Profile()); },
@@ -324,14 +324,14 @@ MenuBindings SettingsPanel::MakeBindings(const TFunction<void(), UiCallbackInlin
 		Apply([InDirection](DeviceSettings& InProfile)
 			{ InProfile.AudioDevice = NextAudioDevice(InProfile.AudioDevice, InDirection); }, false);
 	};
-	const auto Reopen = MakeSharedValue<const TFunction<void(), UiCallbackInlineSize>>(InOnReopen);
+	const auto Reopen{ MakeSharedValue<const TFunction<void(), UiCallbackInlineSize>>(InOnReopen) };
 	Result.Actions["reset_defaults"] = [this, Reopen]()
 	{
 		Apply([](DeviceSettings& InProfile)
 			{
 			// The language and the window's place stay: they are not preferences to undo.
-			const std::string Language = InProfile.CurrentLanguage;
-			const auto WindowPosition = InProfile.WindowPosition;
+			const std::string Language{ InProfile.CurrentLanguage };
+			const auto WindowPosition{ InProfile.WindowPosition };
 			InProfile.ResetToDefaults();
 			InProfile.CurrentLanguage = Language;
 			InProfile.WindowPosition = WindowPosition; }, true);
@@ -343,14 +343,14 @@ MenuBindings SettingsPanel::MakeBindings(const TFunction<void(), UiCallbackInlin
 
 void SettingsPanel::Layout()
 {
-	const float TextScale = widgets::GetUiScale();
-	const float Margin = Style().ScreenMargin;
+	const float TextScale{ widgets::GetUiScale() };
+	const float Margin{ Style().ScreenMargin };
 	LayoutWidget* const Column = Panel->FindWidget("buttons");
 
-	const float Count = static_cast<float>(Entries.Size());
-	const float FullHeight = Buttons().Height * TextScale;
-	const float FullSpacing = Buttons().Spacing * TextScale;
-	const float FullListHeight = Count * (FullHeight + FullSpacing) - FullSpacing;
+	const float Count{ static_cast<float>(Entries.Size()) };
+	const float FullHeight{ Buttons().Height * TextScale };
+	const float FullSpacing{ Buttons().Spacing * TextScale };
+	const float FullListHeight{ Count * (FullHeight + FullSpacing) - FullSpacing };
 	const auto ApplyHeights = [this, Column](const float InHeight, const float InSpacing)
 	{
 		for (const Entry& Current : Entries)
@@ -361,24 +361,24 @@ void SettingsPanel::Layout()
 		Column->Relayout();
 	};
 	ApplyHeights(FullHeight, FullSpacing);
-	const float FixedHeight = Panel->getContentSize().height - FullListHeight;
-	const float Factor = model::widget_layout::FitFactor(DesignHeight - 2 * Margin, FixedHeight, FullListHeight, Style().MinFitFactor);
+	const float FixedHeight{ Panel->getContentSize().height - FullListHeight };
+	const float Factor{ model::widget_layout::FitFactor(DesignHeight - 2 * Margin, FixedHeight, FullListHeight, Style().MinFitFactor) };
 	ApplyHeights(FullHeight * Factor, FullSpacing * Factor);
 
 	Panel->SetPartVisible("background", true);
-	const float Height = Panel->getContentSize().height;
-	const float CenterY = std::clamp(DesignHeight / 2 - Style().ListCenterOffset, Margin + Height / 2, DesignHeight - Margin - Height / 2);
+	const float Height{ Panel->getContentSize().height };
+	const float CenterY{ std::clamp(DesignHeight / 2 - Style().ListCenterOffset, Margin + Height / 2, DesignHeight - Margin - Height / 2) };
 	if (Description)
 	{
 		Description->SetFixedSize(cocos2d::Size(Description->getContentSize().width, Height));
 		Description->Relayout();
 	}
-	const float DescriptionWidth = Description ? Description->getContentSize().width : 0.0f;
-	const float PanelWidth = Panel->getContentSize().width;
-	const float GroupWidth = PanelWidth + (Description ? DescriptionGap + DescriptionWidth : 0.0f);
-	const float Fit = std::min(1.0f, (DesignWidth - 2 * Margin) / GroupWidth);
+	const float DescriptionWidth{ Description ? Description->getContentSize().width : 0.0f };
+	const float PanelWidth{ Panel->getContentSize().width };
+	const float GroupWidth{ PanelWidth + (Description ? DescriptionGap + DescriptionWidth : 0.0f) };
+	const float Fit{ std::min(1.0f, (DesignWidth - 2 * Margin) / GroupWidth) };
 	Panel->setScale(Fit);
-	const float Shift = Description ? (DescriptionWidth + DescriptionGap) * Fit / 2 : 0.0f;
+	const float Shift{ Description ? (DescriptionWidth + DescriptionGap) * Fit / 2 : 0.0f };
 	Panel->setPosition(DesignWidth / 2 - Shift, CenterY);
 	if (Description)
 	{
@@ -420,12 +420,12 @@ void SettingsPanel::BuildContent()
 
 void SettingsPanel::UpdateDescription()
 {
-	const int Selected = List->GetSelected();
+	const int Selected{ List->GetSelected() };
 	std::string Name;
 	std::string Info;
 	if (Selected >= 0 && static_cast<size_t>(Selected) < Entries.Size() && !Entries[static_cast<size_t>(Selected)].Item.Description.empty())
 	{
-		const Entry& Current = Entries[static_cast<size_t>(Selected)];
+		const Entry& Current{ Entries[static_cast<size_t>(Selected)] };
 		Name = Text(Current.Item.TextKey.c_str());
 		Info = Text(Current.Item.Description.c_str());
 	}
@@ -438,11 +438,11 @@ void SettingsPanel::UpdatePreview()
 {
 	const bool bLookTab = std::any_of(Entries.begin(), Entries.end(), [](const Entry& InEntry)
 		{ return InEntry.Item.Id == "art_style" || InEntry.Item.Id == "quality"; });
-	const DeviceSettings& Current = Profile();
-	const int Quality = Current.GraphicsQualityLevel < 0 ? static_cast<int>(model::GraphicsQuality::Middle) : Current.GraphicsQualityLevel;
-	const std::string Name = !bLookTab									   ? std::string()
-							 : GetArtStyleDef(Current.ArtStyle).bWallMerge ? cocos2d::StringUtils::format("image.preview_s%d_q%d", Current.ArtStyle, Quality)
-																		   : cocos2d::StringUtils::format("image.preview_s%d", Current.ArtStyle);
+	const DeviceSettings& Current{ Profile() };
+	const int Quality{ Current.GraphicsQualityLevel < 0 ? static_cast<int>(model::GraphicsQuality::Middle) : Current.GraphicsQualityLevel };
+	const std::string Name{ !bLookTab									  ? std::string()
+							: GetArtStyleDef(Current.ArtStyle).bWallMerge ? cocos2d::StringUtils::format("image.preview_s%d_q%d", Current.ArtStyle, Quality)
+																		  : cocos2d::StringUtils::format("image.preview_s%d", Current.ArtStyle) };
 	if (Name == PreviewName)
 	{
 		return;
@@ -457,21 +457,21 @@ void SettingsPanel::UpdatePreview()
 	{
 		return;
 	}
-	auto& Resources = GameContext::Get<ResourceManager>();
-	const FPersistentString Path = Resources.ResolvePath(Resources.FindId(Name, model::ResourceKind::Image), model::ResourceKind::Image);
+	auto& Resources{ GameContext::Get<ResourceManager>() };
+	const FPersistentString Path{ Resources.ResolvePath(Resources.FindId(Name, model::ResourceKind::Image), model::ResourceKind::Image) };
 	Preview = Path.IsValid() ? cocos2d::Sprite::create(std::string(Path.View())) : nullptr;
 	if (!Preview)
 	{
 		return;
 	}
-	const cocos2d::Size Box = Description->getContentSize();
+	const cocos2d::Size Box{ Description->getContentSize() };
 	Preview->setPosition(0.0f, -Box.height / 2 + PreviewBottomGap + Preview->getContentSize().height / 2);
 	Description->addChild(Preview);
 }
 
 void SettingsPanel::ShowTab(const int InIndex)
 {
-	const int Count = static_cast<int>(TabIds.Size());
+	const int Count{ static_cast<int>(TabIds.Size()) };
 	GCurrentTab = TabIds[static_cast<size_t>((InIndex + Count) % Count)];
 	Panel->FindWidget("tabs")->RemoveAppendedNodes();
 	Panel->FindWidget("buttons")->RemoveAppendedNodes();
@@ -485,7 +485,7 @@ void SettingsPanel::ShowTab(const int InIndex)
 
 void SettingsPanel::AddEntry(const MenuEntry& InEntry)
 {
-	auto NewButton = widgets::Button::create(InEntry.Caption, widgets::ScaleUi(cocos2d::Size(Buttons().Width, Buttons().Height)), InEntry.Action);
+	auto NewButton{ widgets::Button::create(InEntry.Caption, widgets::ScaleUi(cocos2d::Size(Buttons().Width, Buttons().Height)), InEntry.Action) };
 	NewButton->SetEnabled(InEntry.bEnabled);
 	NewButton->SetRowMode(!InEntry.Item->Kind.empty());
 	NewButton->SetControl(widgets::Button::ControlFromKind(InEntry.Item->Kind), InEntry.bChecked);
@@ -509,7 +509,7 @@ void SettingsPanel::AddEntry(const MenuEntry& InEntry)
 
 void SettingsPanel::Apply(const ProfileChange& InChange, const bool bInWindowChange)
 {
-	auto& Profiles = GameContext::Get<ProfileManager>();
+	auto& Profiles{ GameContext::Get<ProfileManager>() };
 	InChange(Profiles.GetSettings());
 	if (bInWindowChange)
 	{

@@ -7,10 +7,10 @@ namespace game::model
 /** A rectangle of whole map cells, both ends included. */
 struct CellRect
 {
-	int MinX = 0;
-	int MinY = 0;
-	int MaxX = -1;
-	int MaxY = -1;
+	int MinX{ 0 };
+	int MinY{ 0 };
+	int MaxX{ -1 };
+	int MaxY{ -1 };
 
 	bool IsEmpty() const { return MaxX < MinX || MaxY < MinY; }
 };
@@ -39,10 +39,10 @@ public:
 private:
 	CellRect GetVisionRect() const;
 
-	int Columns = 0;
-	int Rows = 0;
-	bool bFogEnabled = false;
-	float VisionTiles = 0.0f;
+	int Columns{ 0 };
+	int Rows{ 0 };
+	bool bFogEnabled{ false };
+	float VisionTiles{ 0.0f };
 	Vec2f Viewer;
 };
 } // namespace game::model

@@ -7,7 +7,7 @@ namespace game::model
 {
 namespace
 {
-	constexpr float DegreesToRadians = 3.14159265358979f / 180.0f;
+	constexpr float DegreesToRadians{ 3.14159265358979f / 180.0f };
 }
 
 ViewCamera::ViewCamera(const float InPitchDeg)

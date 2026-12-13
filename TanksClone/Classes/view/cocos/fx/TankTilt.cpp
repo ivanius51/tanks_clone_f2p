@@ -16,12 +16,12 @@ namespace
 	const char* const TurretShadowName = "tilt_turret_shadow";
 	const char* const HullPieceName = "hull";
 	const char* const TrackNames[] = { "track_left", "track_right" };
-	constexpr int WallZ = -2;
-	constexpr int TurretShadowZ = 9;
-	constexpr int TurretSideSteps = 2;
+	constexpr int WallZ{ -2 };
+	constexpr int TurretShadowZ{ 9 };
+	constexpr int TurretSideSteps{ 2 };
 	const char* const TurretSidePrefix = "tilt_turret_side_";
-	constexpr float DegreesToRadians = 3.14159265358979f / 180.0f;
-	constexpr float MinNodeScale = 0.01f;
+	constexpr float DegreesToRadians{ 3.14159265358979f / 180.0f };
+	constexpr float MinNodeScale{ 0.01f };
 
 	cocos2d::Color3B ReadColor(const model::IConfigNode& InNode)
 	{
@@ -59,7 +59,7 @@ TankTilt::TankTilt(const TankTiltSettings& InSettings)
 
 cocos2d::Mat4 TankTilt::MakeSquash(const cocos2d::Size& InSize, const float InRotation, const float InSquash)
 {
-	const float Angle = -InRotation * DegreesToRadians;
+	const float Angle{ -InRotation * DegreesToRadians };
 	// A squash along the screen's vertical axis is done in the node's own space: turn back, squash, turn forward.
 	cocos2d::Mat4 Back;
 	cocos2d::Mat4::createRotationZ(-Angle, &Back);
@@ -80,27 +80,27 @@ void TankTilt::Update(cocos2d::Sprite& InHull, const model::DepthLookSettings& I
 	{
 		return;
 	}
-	const float Rotation = InHull.getRotation();
-	const model::ViewCamera& Camera = InDepth.GetCamera();
-	const float Squash = Camera.GetSquash();
-	const cocos2d::Mat4 SquashTransform = MakeSquash(InHull.getContentSize(), Rotation, Squash);
+	const float Rotation{ InHull.getRotation() };
+	const model::ViewCamera& Camera{ InDepth.GetCamera() };
+	const float Squash{ Camera.GetSquash() };
+	const cocos2d::Mat4 SquashTransform{ MakeSquash(InHull.getContentSize(), Rotation, Squash) };
 	// The squash shortens the offsets too, so they are lengthened to land as many screen pixels as the camera says.
-	const float LocalPerTile = InTileSize / std::max(InHull.getScaleY(), MinNodeScale);
+	const float LocalPerTile{ InTileSize / std::max(InHull.getScaleY(), MinNodeScale) };
 	const auto ToHullSpace = [LocalPerTile, Squash, Rotation](const model::Vec2f& InScreenTiles)
 	{
 		return ToLocal(cocos2d::Vec2(InScreenTiles.X * LocalPerTile, InScreenTiles.Y * LocalPerTile / Squash), Rotation);
 	};
 	// The body's recoil and lean move everything drawn, in screen directions whatever the heading.
-	const cocos2d::Vec2 Shift = ToHullSpace(InBodyOffsetTiles);
+	const cocos2d::Vec2 Shift{ ToHullSpace(InBodyOffsetTiles) };
 	cocos2d::Mat4 ShiftTransform;
 	cocos2d::Mat4::createTranslation(Shift.x, Shift.y, 0.0f, &ShiftTransform);
-	const cocos2d::Mat4 BodyTransform = SquashTransform * ShiftTransform;
+	const cocos2d::Mat4 BodyTransform{ SquashTransform * ShiftTransform };
 	InHull.setAdditionalTransform(&BodyTransform);
-	const model::DepthHeights& Heights = InDepth.GetHeights();
+	const model::DepthHeights& Heights{ InDepth.GetHeights() };
 	UpdateWall(InHull, ToHullSpace(model::Vec2f(0.0f, -Camera.GetSideHeight(Heights.GetCaster(model::EDepthCaster::Hull)))));
 	// The turret's height above the hull is vertical in the world, so it shows as the same screen lift in every facing;
 	// its shadow is the drawn turret moved away from the light, so it stays attached instead of under the unlifted base.
-	const float TurretHeight = Heights.GetCaster(model::EDepthCaster::Turret);
+	const float TurretHeight{ Heights.GetCaster(model::EDepthCaster::Turret) };
 	const model::Vec2f Raise(0.0f, Camera.GetLift(TurretHeight));
 	UpdateTurret(InHull, ToHullSpace(Raise), ToHullSpace(Raise + InDepth.GetSpriteShadow(TurretHeight)), InDepth.GetLight());
 	UpdateTurretSide(InHull, ToHullSpace(Raise), ToHullSpace(model::Vec2f(0.0f, -Camera.GetSideHeight(TurretHeight))));
@@ -112,11 +112,11 @@ cocos2d::Vec2 TankTilt::ScreenMuzzle(const cocos2d::Sprite& InHull, const cocos2
 	{
 		return InMuzzle;
 	}
-	const model::ViewCamera& Camera = InDepth.GetCamera();
-	const cocos2d::Vec2 Center = InHull.getPosition();
-	const cocos2d::Vec2 Offset = InMuzzle - Center;
+	const model::ViewCamera& Camera{ InDepth.GetCamera() };
+	const cocos2d::Vec2 Center{ InHull.getPosition() };
+	const cocos2d::Vec2 Offset{ InMuzzle - Center };
 	// The squash shortens the offset along the screen's vertical axis only; the turret lift moves it up by the same raise as the turret.
-	const float TurretLift = Camera.GetLift(InDepth.GetHeights().GetCaster(model::EDepthCaster::Turret)) * InTileSize;
+	const float TurretLift{ Camera.GetLift(InDepth.GetHeights().GetCaster(model::EDepthCaster::Turret)) * InTileSize };
 	return Center + cocos2d::Vec2(Offset.x, Offset.y * Camera.GetSquash() + TurretLift);
 }
 
@@ -141,7 +141,7 @@ void TankTilt::Clear(cocos2d::Sprite& InHull) const
 
 cocos2d::Sprite& TankTilt::EnsureWallPiece(cocos2d::Sprite& InHull, const std::string& InName) const
 {
-	const std::string Name = WallPrefix + InName;
+	const std::string Name{ WallPrefix + InName };
 	if (cocos2d::Sprite* const Existing = static_cast<cocos2d::Sprite*>(InHull.getChildByName(Name)))
 	{
 		return *Existing;
@@ -156,7 +156,7 @@ cocos2d::Sprite& TankTilt::EnsureWallPiece(cocos2d::Sprite& InHull, const std::s
 
 void TankTilt::UpdateWall(cocos2d::Sprite& InHull, const cocos2d::Vec2& InWallOffset) const
 {
-	cocos2d::Sprite& Hull = EnsureWallPiece(InHull, HullPieceName);
+	cocos2d::Sprite& Hull{ EnsureWallPiece(InHull, HullPieceName) };
 	Hull.setSpriteFrame(InHull.getSpriteFrame());
 	Hull.setPosition(InWallOffset);
 	for (const char* const TrackName : TrackNames)
@@ -166,7 +166,7 @@ void TankTilt::UpdateWall(cocos2d::Sprite& InHull, const cocos2d::Vec2& InWallOf
 		{
 			continue;
 		}
-		cocos2d::Sprite& Piece = EnsureWallPiece(InHull, TrackName);
+		cocos2d::Sprite& Piece{ EnsureWallPiece(InHull, TrackName) };
 		Piece.setSpriteFrame(Track->getSpriteFrame());
 		Piece.setPosition(Track->getPosition() + InWallOffset);
 	}
@@ -183,7 +183,7 @@ void TankTilt::UpdateTurret(cocos2d::Sprite& InHull, const cocos2d::Vec2& InRais
 	cocos2d::Mat4::createTranslation(InRaise.x, InRaise.y, 0.0f, &Lift);
 	Turret->setAdditionalTransform(&Lift);
 
-	cocos2d::Sprite* Shadow = static_cast<cocos2d::Sprite*>(InHull.getChildByName(TurretShadowName));
+	cocos2d::Sprite* Shadow{ static_cast<cocos2d::Sprite*>(InHull.getChildByName(TurretShadowName)) };
 	if (!Shadow)
 	{
 		Shadow = cocos2d::Sprite::create();
@@ -191,7 +191,7 @@ void TankTilt::UpdateTurret(cocos2d::Sprite& InHull, const cocos2d::Vec2& InRais
 		Shadow->setAnchorPoint(cocos2d::Vec2::ZERO);
 		InHull.addChild(Shadow, TurretShadowZ);
 	}
-	const model::Color ShadowColor = InLight.GetShadowColor();
+	const model::Color ShadowColor{ InLight.GetShadowColor() };
 	Shadow->setColor(cocos2d::Color3B(ShadowColor.R, ShadowColor.G, ShadowColor.B));
 	Shadow->setOpacity(static_cast<GLubyte>(InLight.GetShadowOpacity() * 255.0f));
 	Shadow->setSpriteFrame(Turret->getSpriteFrame());
@@ -208,8 +208,8 @@ void TankTilt::UpdateTurretSide(cocos2d::Sprite& InHull, const cocos2d::Vec2& In
 	}
 	for (int Step = 1; Step <= TurretSideSteps; ++Step)
 	{
-		const std::string Name = TurretSidePrefix + std::to_string(Step);
-		cocos2d::Sprite* Side = static_cast<cocos2d::Sprite*>(InHull.getChildByName(Name));
+		const std::string Name{ TurretSidePrefix + std::to_string(Step) };
+		cocos2d::Sprite* Side{ static_cast<cocos2d::Sprite*>(InHull.getChildByName(Name)) };
 		if (!Side)
 		{
 			Side = cocos2d::Sprite::create();

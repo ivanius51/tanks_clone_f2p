@@ -11,11 +11,11 @@ namespace game::model
 /** A ring that bends the picture as it runs outwards, read from an effect's "shockwave" node. */
 struct ShockwaveDef
 {
-	float RadiusTiles = 0.0f;
-	float WidthTiles = 0.7f;
+	float RadiusTiles{ 0.0f };
+	float WidthTiles{ 0.7f };
 	/** How far the picture is pushed at its strongest. */
-	float PushTiles = 0.18f;
-	float Life = 0.45f;
+	float PushTiles{ 0.18f };
+	float Life{ 0.45f };
 
 	static ShockwaveDef FromNode(const IConfigNode& InNode)
 	{
@@ -38,12 +38,12 @@ public:
 	{
 		Vec2f Position;
 		ShockwaveDef Def;
-		float Age = 0.0f;
+		float Age{ 0.0f };
 
 		/** Fast at first, slowing as it spreads. */
 		float GetRadiusTiles() const
 		{
-			const float Left = 1.0f - Age / Def.Life;
+			const float Left{ 1.0f - Age / Def.Life };
 			return Def.RadiusTiles * (1.0f - Left * Left);
 		}
 		float GetPushTiles() const { return Def.PushTiles * (1.0f - Age / Def.Life); }
@@ -55,7 +55,7 @@ public:
 		{
 			return;
 		}
-		int Slot = Count;
+		int Slot{ Count };
 		if (Count == MaxWaves)
 		{
 			Slot = 0;
@@ -73,10 +73,10 @@ public:
 
 	void Tick(const float InDelta)
 	{
-		int Kept = 0;
+		int Kept{ 0 };
 		for (int Index = 0; Index < Count; ++Index)
 		{
-			FWave Wave = Waves[static_cast<size_t>(Index)];
+			FWave Wave{ Waves[static_cast<size_t>(Index)] };
 			Wave.Age += InDelta;
 			if (Wave.Age < Wave.Def.Life)
 			{
@@ -91,6 +91,6 @@ public:
 
 private:
 	std::array<FWave, MaxWaves> Waves{};
-	int Count = 0;
+	int Count{ 0 };
 };
 } // namespace game::model

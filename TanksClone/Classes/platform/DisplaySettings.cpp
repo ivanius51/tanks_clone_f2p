@@ -41,22 +41,22 @@ namespace
 		return Path;
 	}
 	// "Unlimited" still needs a (tiny) interval for the engine.
-	constexpr float UnlimitedInterval = 1.0f / 2000.0f;
+	constexpr float UnlimitedInterval{ 1.0f / 2000.0f };
 	// "Auto" fills at most this part of the free desktop area.
-	constexpr float AutoScreenShare = 0.9f;
+	constexpr float AutoScreenShare{ 0.9f };
 
-	bool GVerticalSync = true;
-	bool GHiddenUntilPlaced = false;
-	bool GStayCloaked = false;
-	bool GActivateWhenShown = false;
+	bool GVerticalSync{ true };
+	bool GHiddenUntilPlaced{ false };
+	bool GStayCloaked{ false };
+	bool GActivateWhenShown{ false };
 	std::chrono::steady_clock::time_point GShowNotBefore;
-	bool GShowScheduled = false;
-	bool GFramelessWindow = false;
-	PixelSize GFramelessSize = {};
-	ETextureQuality GTextureQuality = ETextureQuality::Sd;
+	bool GShowScheduled{ false };
+	bool GFramelessWindow{ false };
+	PixelSize GFramelessSize{};
+	ETextureQuality GTextureQuality{ ETextureQuality::Sd };
 	// Any number: names the window subclass that watches the window moves.
-	constexpr UINT_PTR MoveWatcherId = 0x7A4C;
-	constexpr UINT_PTR FramelessGuardId = 0x7A4D;
+	constexpr UINT_PTR MoveWatcherId{ 0x7A4C };
+	constexpr UINT_PTR FramelessGuardId{ 0x7A4D };
 
 	TFunction<void(PixelPoint), UiCallbackInlineSize>& MoveCallback()
 	{
@@ -77,7 +77,7 @@ namespace
 
 	TArray<int> ReadOptions(const std::string& InKey)
 	{
-		const model::IConfigNode& Config = GameContext::Get<ConfigReader>().GetConfig(DisplayConfig());
+		const model::IConfigNode& Config{ GameContext::Get<ConfigReader>().GetConfig(DisplayConfig()) };
 		TArray<int> Options;
 		Config.TryRead(InKey, Options);
 		if (Options.IsEmpty())
@@ -102,12 +102,12 @@ namespace
 
 	int NextOption(const TArray<int>& InOptions, const int InValue)
 	{
-		const auto Found = std::find(InOptions.begin(), InOptions.end(), InValue);
+		const auto Found{ std::find(InOptions.begin(), InOptions.end(), InValue) };
 		if (Found == InOptions.end())
 		{
 			return InOptions.Front();
 		}
-		const auto Next = std::next(Found);
+		const auto Next{ std::next(Found) };
 		return Next != InOptions.end() ? *Next : InOptions.Front();
 	}
 
@@ -116,8 +116,8 @@ namespace
 #if (CC_TARGET_PLATFORM == CC_PLATFORM_WIN32)
 		// The engine's GLFW lives inside libcocos2d.dll; a GLFW call from the game would reach another,
 		// uninitialised copy. The WGL extension works on the OpenGL context current on this thread.
-		typedef BOOL (WINAPI *SwapIntervalFunction)(int);
-		auto SwapInterval = reinterpret_cast<SwapIntervalFunction>(wglGetProcAddress("wglSwapIntervalEXT"));
+		typedef BOOL(WINAPI * SwapIntervalFunction)(int);
+		auto SwapInterval{ reinterpret_cast<SwapIntervalFunction>(wglGetProcAddress("wglSwapIntervalEXT")) };
 		if (SwapInterval)
 		{
 			SwapInterval(bInEnabled ? 1 : 0);
@@ -135,13 +135,13 @@ namespace
 #if (CC_TARGET_PLATFORM == CC_PLATFORM_WIN32)
 	HWND GameWindow()
 	{
-		auto View = CheckedCast<cocos2d::GLViewImpl>(cocos2d::Director::getInstance()->getOpenGLView());
+		auto View{ CheckedCast<cocos2d::GLViewImpl>(cocos2d::Director::getInstance()->getOpenGLView()) };
 		return View ? View->getWin32Window() : nullptr;
 	}
 
 	MONITORINFO MonitorOf(HWND InWindow)
 	{
-		MONITORINFO Info = {};
+		MONITORINFO Info{};
 		Info.cbSize = sizeof(Info);
 		GetMonitorInfo(MonitorFromWindow(InWindow, MONITOR_DEFAULTTONEAREST), &Info);
 		return Info;
@@ -192,8 +192,8 @@ int NextMapScale(const int InScalePercent)
 
 PixelSize ComputeWindowSize(const PixelSize InDesign, const PixelSize InArea)
 {
-	const float Fit = std::min(static_cast<float>(InArea.Width) / InDesign.Width, static_cast<float>(InArea.Height) / InDesign.Height);
-	const float Scale = Fit * AutoScreenShare;
+	const float Fit{ std::min(static_cast<float>(InArea.Width) / InDesign.Width, static_cast<float>(InArea.Height) / InDesign.Height) };
+	const float Scale{ Fit * AutoScreenShare };
 	return { static_cast<int>(InDesign.Width * Scale + 0.5f), static_cast<int>(InDesign.Height * Scale + 0.5f) };
 }
 
@@ -218,8 +218,8 @@ int GetVerticalSyncInterval()
 {
 #if (CC_TARGET_PLATFORM == CC_PLATFORM_WIN32)
 	// Answers for the OpenGL context current on this thread; the extension may be missing.
-	typedef int (WINAPI *GetSwapIntervalFunction)();
-	auto GetSwapIntervalExt = reinterpret_cast<GetSwapIntervalFunction>(wglGetProcAddress("wglGetSwapIntervalEXT"));
+	typedef int(WINAPI * GetSwapIntervalFunction)();
+	auto GetSwapIntervalExt{ reinterpret_cast<GetSwapIntervalFunction>(wglGetProcAddress("wglGetSwapIntervalEXT")) };
 	return GetSwapIntervalExt ? GetSwapIntervalExt() : -1;
 #else
 	return -1;
@@ -234,10 +234,10 @@ void ApplyMenuFrameRate()
 PixelSize GetScreenSize()
 {
 #if (CC_TARGET_PLATFORM == CC_PLATFORM_WIN32)
-	const MONITORINFO Info = MonitorOf(GameWindow());
+	const MONITORINFO Info{ MonitorOf(GameWindow()) };
 	return { Info.rcMonitor.right - Info.rcMonitor.left, Info.rcMonitor.bottom - Info.rcMonitor.top };
 #else
-	const cocos2d::Size CurrentSize = cocos2d::Director::getInstance()->getOpenGLView()->getFrameSize();
+	const cocos2d::Size CurrentSize{ cocos2d::Director::getInstance()->getOpenGLView()->getFrameSize() };
 	return { static_cast<int>(CurrentSize.width), static_cast<int>(CurrentSize.height) };
 #endif
 }
@@ -245,31 +245,31 @@ PixelSize GetScreenSize()
 PixelSize GetWindowClientSize()
 {
 #if (CC_TARGET_PLATFORM == CC_PLATFORM_WIN32)
-	RECT ClientRect = {};
+	RECT ClientRect{};
 	GetClientRect(GameWindow(), &ClientRect);
 	return { ClientRect.right - ClientRect.left, ClientRect.bottom - ClientRect.top };
 #else
-	const cocos2d::Size CurrentSize = cocos2d::Director::getInstance()->getOpenGLView()->getFrameSize();
+	const cocos2d::Size CurrentSize{ cocos2d::Director::getInstance()->getOpenGLView()->getFrameSize() };
 	return { static_cast<int>(CurrentSize.width), static_cast<int>(CurrentSize.height) };
 #endif
 }
 
 PixelRect ComputeBorderlessRect(const PixelSize InWanted, const PixelRect& InScreen)
 {
-	const int Width = std::min(InWanted.Width, InScreen.Right - InScreen.Left);
-	const int Height = std::min(InWanted.Height, InScreen.Bottom - InScreen.Top);
-	const int Left = InScreen.Left + (InScreen.Right - InScreen.Left - Width) / 2;
-	const int Top = InScreen.Top + (InScreen.Bottom - InScreen.Top - Height) / 2;
+	const int Width{ std::min(InWanted.Width, InScreen.Right - InScreen.Left) };
+	const int Height{ std::min(InWanted.Height, InScreen.Bottom - InScreen.Top) };
+	const int Left{ InScreen.Left + (InScreen.Right - InScreen.Left - Width) / 2 };
+	const int Top{ InScreen.Top + (InScreen.Bottom - InScreen.Top - Height) / 2 };
 	return { Left, Top, Left + Width, Top + Height };
 }
 
 PixelSize GetExpectedWindowedSize()
 {
 #if (CC_TARGET_PLATFORM == CC_PLATFORM_WIN32)
-	const MONITORINFO Info = MonitorOf(GameWindow());
-	const PixelSize Area = { Info.rcWork.right - Info.rcWork.left, Info.rcWork.bottom - Info.rcWork.top };
+	const MONITORINFO Info{ MonitorOf(GameWindow()) };
+	const PixelSize Area{ Info.rcWork.right - Info.rcWork.left, Info.rcWork.bottom - Info.rcWork.top };
 #else
-	const PixelSize Area = GetScreenSize();
+	const PixelSize Area{ GetScreenSize() };
 #endif
 	// The design size itself: the engine's design resolution follows the window's aspect.
 	return ComputeWindowSize({ static_cast<int>(DesignWidth), static_cast<int>(DesignHeight) }, Area);
@@ -278,20 +278,20 @@ PixelSize GetExpectedWindowedSize()
 void MoveWindowToPrimaryScreen()
 {
 #if (CC_TARGET_PLATFORM == CC_PLATFORM_WIN32)
-	HWND Window = GameWindow();
+	HWND Window{ GameWindow() };
 	if (!Window)
 	{
 		return;
 	}
-	MONITORINFO Info = {};
+	MONITORINFO Info{};
 	Info.cbSize = sizeof(Info);
 	// The primary monitor is the one that holds the desktop's origin.
 	GetMonitorInfo(MonitorFromPoint(POINT{ 0, 0 }, MONITOR_DEFAULTTOPRIMARY), &Info);
-	RECT Outer = {};
+	RECT Outer{};
 	GetWindowRect(Window, &Outer);
-	const RECT& Work = Info.rcWork;
-	const int Left = Work.left + std::max(0, static_cast<int>((Work.right - Work.left) - (Outer.right - Outer.left)) / 2);
-	const int Top = Work.top + std::max(0, static_cast<int>((Work.bottom - Work.top) - (Outer.bottom - Outer.top)) / 2);
+	const RECT& Work{ Info.rcWork };
+	const int Left{ Work.left + std::max(0, static_cast<int>((Work.right - Work.left) - (Outer.right - Outer.left)) / 2) };
+	const int Top{ Work.top + std::max(0, static_cast<int>((Work.bottom - Work.top) - (Outer.bottom - Outer.top)) / 2) };
 	SetWindowPos(Window, nullptr, Left, Top, 0, 0, SWP_NOSIZE | SWP_NOZORDER);
 #endif
 }
@@ -302,13 +302,13 @@ namespace
 	// Not through GLFW: the engine's copy has no way to drop the frame, and a size set through it adds the frame back.
 	void RestoreWindowFrame()
 	{
-		HWND Window = GameWindow();
+		HWND Window{ GameWindow() };
 		if (!GFramelessWindow || !Window)
 		{
 			return;
 		}
 		GFramelessWindow = false;
-		const LONG_PTR Style = GetWindowLongPtr(Window, GWL_STYLE);
+		const LONG_PTR Style{ GetWindowLongPtr(Window, GWL_STYLE) };
 		SetWindowLongPtr(Window, GWL_STYLE, (Style & ~static_cast<LONG_PTR>(WS_POPUP)) | WS_OVERLAPPEDWINDOW);
 		SetWindowPos(Window, nullptr, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED);
 	}
@@ -318,7 +318,7 @@ namespace
 	{
 		// Through the engine's view: it drives the GLFW copy inside libcocos2d.dll, which keeps its idea of the
 		// Window (frame, size) right. Changing the Window behind its back makes the two fight over the size.
-		auto View = CheckedCast<cocos2d::GLViewImpl>(cocos2d::Director::getInstance()->getOpenGLView());
+		auto View{ CheckedCast<cocos2d::GLViewImpl>(cocos2d::Director::getInstance()->getOpenGLView()) };
 		if (!View)
 		{
 			return;
@@ -345,11 +345,11 @@ namespace
 
 #if (CC_TARGET_PLATFORM == CC_PLATFORM_WIN32)
 		// The screen the Window is on now: a bigger Window may reach over to another one.
-		HWND Window = GameWindow();
-		const RECT Work = MonitorOf(Window).rcWork;
+		HWND Window{ GameWindow() };
+		const RECT Work{ MonitorOf(Window).rcWork };
 #endif
 
-		const PixelSize Client = GetExpectedWindowedSize();
+		const PixelSize Client{ GetExpectedWindowedSize() };
 		View->setWindowed(Client.Width, Client.Height);
 
 #if (CC_TARGET_PLATFORM == CC_PLATFORM_WIN32)
@@ -359,10 +359,10 @@ namespace
 			return;
 		}
 		// Only moved, not resized: the Window stays whole on its screen.
-		RECT Outer = {};
+		RECT Outer{};
 		GetWindowRect(Window, &Outer);
-		const int Left = Work.left + std::max(0, static_cast<int>((Work.right - Work.left) - (Outer.right - Outer.left)) / 2);
-		const int Top = Work.top + std::max(0, static_cast<int>((Work.bottom - Work.top) - (Outer.bottom - Outer.top)) / 2);
+		const int Left{ Work.left + std::max(0, static_cast<int>((Work.right - Work.left) - (Outer.right - Outer.left)) / 2) };
+		const int Top{ Work.top + std::max(0, static_cast<int>((Work.bottom - Work.top) - (Outer.bottom - Outer.top)) / 2) };
 		SetWindowPos(Window, nullptr, Left, Top, 0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
 #else
 		(void)InPosition;
@@ -373,8 +373,8 @@ namespace
 void ResizeBorderlessWindow(const PixelSize InSize)
 {
 #if (CC_TARGET_PLATFORM == CC_PLATFORM_WIN32)
-	auto View = CheckedCast<cocos2d::GLViewImpl>(cocos2d::Director::getInstance()->getOpenGLView());
-	HWND Window = GameWindow();
+	auto View{ CheckedCast<cocos2d::GLViewImpl>(cocos2d::Director::getInstance()->getOpenGLView()) };
+	HWND Window{ GameWindow() };
 	if (!View || !Window)
 	{
 		return;
@@ -383,8 +383,8 @@ void ResizeBorderlessWindow(const PixelSize InSize)
 	{
 		View->setWindowed(InSize.Width, InSize.Height);
 	}
-	const PixelRect Rect = ComputeBorderlessRect(InSize, ToPixelRect(MonitorOf(Window).rcMonitor));
-	const LONG_PTR Style = GetWindowLongPtr(Window, GWL_STYLE);
+	const PixelRect Rect{ ComputeBorderlessRect(InSize, ToPixelRect(MonitorOf(Window).rcMonitor)) };
+	const LONG_PTR Style{ GetWindowLongPtr(Window, GWL_STYLE) };
 	SetWindowLongPtr(Window, GWL_STYLE, (Style & ~static_cast<LONG_PTR>(WS_OVERLAPPEDWINDOW)) | WS_POPUP);
 	GFramelessSize = { Rect.Right - Rect.Left, Rect.Bottom - Rect.Top };
 	GFramelessWindow = true;
@@ -402,10 +402,10 @@ bool IsGameWindowFrameless()
 
 PixelRect ComputeSplashRect(const PixelSize InSize, const PixelRect& InWorkArea)
 {
-	const int Width = std::min(InSize.Width, InWorkArea.Right - InWorkArea.Left);
-	const int Height = std::min(InSize.Height, InWorkArea.Bottom - InWorkArea.Top);
-	const int Left = InWorkArea.Left + (InWorkArea.Right - InWorkArea.Left - Width) / 2;
-	const int Top = InWorkArea.Top + (InWorkArea.Bottom - InWorkArea.Top - Height) / 2;
+	const int Width{ std::min(InSize.Width, InWorkArea.Right - InWorkArea.Left) };
+	const int Height{ std::min(InSize.Height, InWorkArea.Bottom - InWorkArea.Top) };
+	const int Left{ InWorkArea.Left + (InWorkArea.Right - InWorkArea.Left - Width) / 2 };
+	const int Top{ InWorkArea.Top + (InWorkArea.Bottom - InWorkArea.Top - Height) / 2 };
 	return { Left, Top, Left + Width, Top + Height };
 }
 
@@ -417,7 +417,7 @@ PixelSize GetSplashSize(const int InWidth)
 #if (CC_TARGET_PLATFORM == CC_PLATFORM_WIN32)
 namespace
 {
-	HHOOK GCloakHook = nullptr;
+	HHOOK GCloakHook{ nullptr };
 
 	void SetCloaked(const HWND InWindow, const BOOL bInCloaked)
 	{
@@ -444,7 +444,7 @@ void SetNextGameWindowStartsHidden(const bool bInStartsHidden)
 #if (CC_TARGET_PLATFORM == CC_PLATFORM_WIN32)
 	if (bInStartsHidden && !GCloakHook)
 	{
-		GCloakHook = SetWindowsHookExW(WH_CALLWNDPROC,CloakNewWindows, nullptr, GetCurrentThreadId());
+		GCloakHook = SetWindowsHookExW(WH_CALLWNDPROC, CloakNewWindows, nullptr, GetCurrentThreadId());
 	}
 #else
 	(void)bInStartsHidden;
@@ -480,7 +480,7 @@ void HideGameWindowUntilPlaced(const bool bInActivateWhenShown, const float InMi
 		GHiddenUntilPlaced = true;
 		GActivateWhenShown = bInActivateWhenShown;
 		GShowNotBefore = std::chrono::steady_clock::now()
-			+ std::chrono::duration_cast<std::chrono::steady_clock::duration>(std::chrono::duration<float>(std::max(0.0f, InMinHiddenSeconds)));
+						 + std::chrono::duration_cast<std::chrono::steady_clock::duration>(std::chrono::duration<float>(std::max(0.0f, InMinHiddenSeconds)));
 	}
 #else
 	(void)bInActivateWhenShown;
@@ -496,7 +496,7 @@ bool IsGameWindowHiddenUntilPlaced()
 void ShowPlacedGameWindow()
 {
 #if (CC_TARGET_PLATFORM == CC_PLATFORM_WIN32)
-	HWND Window = GameWindow();
+	HWND Window{ GameWindow() };
 	GShowScheduled = false;
 	if (!GHiddenUntilPlaced || !Window)
 	{
@@ -510,13 +510,12 @@ void ShowPlacedGameWindow()
 	}
 	// Uncloaked a frame later, once the placed window has drawn its first frame.
 	cocos2d::Director::getInstance()->getScheduler()->schedule([](float)
-	{
-		HWND Shown = GameWindow();
+		{
+		HWND Shown{ GameWindow() };
 		if (Shown && !GStayCloaked)
 		{
 			SetCloaked(Shown, FALSE);
-		}
-	}, &GHiddenUntilPlaced, 0.0f, 0, 0.0f, false, "tanks_uncloak_game_window");
+		} }, &GHiddenUntilPlaced, 0.0f, 0, 0.0f, false, "tanks_uncloak_game_window");
 	cocos2d::Director::getInstance()->getEventDispatcher()->dispatchCustomEvent(GameWindowShownEvent);
 #endif
 }
@@ -529,29 +528,30 @@ void ApplyWindowMode(const EWindowMode InMode, const std::optional<PixelPoint>& 
 	{
 		return;
 	}
-	const float Wait = std::chrono::duration<float>(GShowNotBefore - std::chrono::steady_clock::now()).count();
+	const float Wait{ std::chrono::duration<float>(GShowNotBefore - std::chrono::steady_clock::now()).count() };
 	if (Wait <= 0.0f)
 	{
 		ShowPlacedGameWindow();
 		return;
 	}
 	GShowScheduled = true;
-	cocos2d::Director::getInstance()->getScheduler()->schedule([](float) { ShowPlacedGameWindow(); }, &GShowScheduled, 0.0f, 0, Wait, false,
+	cocos2d::Director::getInstance()->getScheduler()->schedule([](float)
+		{ ShowPlacedGameWindow(); }, &GShowScheduled, 0.0f, 0, Wait, false,
 		"tanks_show_game_window");
 #endif
 }
 
 PixelPoint KeepWindowInArea(const PixelPoint InPosition, const PixelSize InWindow, const PixelRect& InArea)
 {
-	const int X = std::max(InArea.Left, std::min(InPosition.X, InArea.Right - InWindow.Width));
-	const int Y = std::max(InArea.Top, std::min(InPosition.Y, InArea.Bottom - InWindow.Height));
+	const int X{ std::max(InArea.Left, std::min(InPosition.X, InArea.Right - InWindow.Width)) };
+	const int Y{ std::max(InArea.Top, std::min(InPosition.Y, InArea.Bottom - InWindow.Height)) };
 	return { X, Y };
 }
 
 PixelPoint GetWindowPosition()
 {
 #if (CC_TARGET_PLATFORM == CC_PLATFORM_WIN32)
-	RECT Outer = {};
+	RECT Outer{};
 	GetWindowRect(GameWindow(), &Outer);
 	return { Outer.left, Outer.top };
 #else
@@ -562,20 +562,20 @@ PixelPoint GetWindowPosition()
 void MoveWindowTo(const PixelPoint InPosition)
 {
 #if (CC_TARGET_PLATFORM == CC_PLATFORM_WIN32)
-	HWND Window = GameWindow();
+	HWND Window{ GameWindow() };
 	if (!Window)
 	{
 		return;
 	}
-	RECT Outer = {};
+	RECT Outer{};
 	GetWindowRect(Window, &Outer);
-	const PixelSize OuterSize = { Outer.right - Outer.left, Outer.bottom - Outer.top };
+	const PixelSize OuterSize{ Outer.right - Outer.left, Outer.bottom - Outer.top };
 	// The screen the saved place is on; a screen that is gone gives the nearest one.
-	const RECT Wanted = { InPosition.X, InPosition.Y, InPosition.X + OuterSize.Width, InPosition.Y + OuterSize.Height };
-	MONITORINFO Info = {};
+	const RECT Wanted{ InPosition.X, InPosition.Y, InPosition.X + OuterSize.Width, InPosition.Y + OuterSize.Height };
+	MONITORINFO Info{};
 	Info.cbSize = sizeof(Info);
 	GetMonitorInfo(MonitorFromRect(&Wanted, MONITOR_DEFAULTTONEAREST), &Info);
-	const PixelPoint Corner = KeepWindowInArea(InPosition, OuterSize, ToPixelRect(Info.rcWork));
+	const PixelPoint Corner{ KeepWindowInArea(InPosition, OuterSize, ToPixelRect(Info.rcWork)) };
 	SetWindowPos(Window, nullptr, Corner.X, Corner.Y, 0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
 #else
 	(void)InPosition;
@@ -597,7 +597,7 @@ const TextureQualityConfig& GetTextureQualityConfig()
 {
 	static const TextureQualityConfig Config = []()
 	{
-		const model::IConfigNode& Values = GameContext::Get<ConfigReader>().GetConfig(DisplayConfig());
+		const model::IConfigNode& Values{ GameContext::Get<ConfigReader>().GetConfig(DisplayConfig()) };
 		TextureQualityConfig Result;
 		Result.SdFolder = ReadString(Values, "sd_texture_folder", "textures/");
 		Result.HdFolder = ReadString(Values, "hd_texture_folder", Result.SdFolder);
@@ -637,7 +637,7 @@ int TextureQualityConfig::GetUpscale(const ETextureQuality InQuality) const
 
 std::string MapAtlasPath(const std::string_view InAtlas, const ETextureQuality InQuality, const TextureQualityConfig& InConfig)
 {
-	const std::string_view Sd = InConfig.SdFolder;
+	const std::string_view Sd{ InConfig.SdFolder };
 	if (InQuality == ETextureQuality::Sd || InAtlas.substr(0, Sd.size()) != Sd)
 	{
 		return std::string(InAtlas);
@@ -652,9 +652,9 @@ std::string MapAtlasPath(const std::string_view InAtlas, const bool bInHd, const
 
 void ApplyTextureQuality(const ETextureQuality InQuality)
 {
-	const float Scale = GetTextureQualityConfig().ContentScale;
-	const bool bScaleChanged = cocos2d::Director::getInstance()->getContentScaleFactor() != Scale;
-	const bool bChanged = GTextureQuality != InQuality || bScaleChanged;
+	const float Scale{ GetTextureQualityConfig().ContentScale };
+	const bool bScaleChanged{ cocos2d::Director::getInstance()->getContentScaleFactor() != Scale };
+	const bool bChanged{ GTextureQuality != InQuality || bScaleChanged };
 	GTextureQuality = InQuality;
 	if (!bChanged)
 	{

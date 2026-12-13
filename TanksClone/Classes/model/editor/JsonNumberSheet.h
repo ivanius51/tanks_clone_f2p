@@ -17,9 +17,9 @@ struct JsonNumber
 	std::string Section;
 	/** The nearest key above the number: what the number means. */
 	std::string Key;
-	std::size_t Begin = 0;
-	std::size_t Length = 0;
-	float Value = 0.0f;
+	std::size_t Begin{ 0 };
+	std::size_t Length{ 0 };
+	float Value{ 0.0f };
 };
 
 /** The numbers of a JSON object of entries, read and rewritten in place so the text stays as it was written. */

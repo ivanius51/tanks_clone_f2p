@@ -32,7 +32,7 @@ void UpgradeManager::Init()
 
 	for (std::size_t Index = 0; Index < List->GetItemCount(); ++Index)
 	{
-		const model::IConfigNode& Item = *List->GetItem(Index);
+		const model::IConfigNode& Item{ *List->GetItem(Index) };
 
 		UpgradeDef CurrentDef;
 		CurrentDef.Id = FPersistentString{ Item.GetValueOr("id", std::string()) };
@@ -91,8 +91,8 @@ int UpgradeManager::GetLevel(const PlayerProfile& InProfile, const std::string_v
 
 int UpgradeManager::GetNextCost(const PlayerProfile& InProfile, const std::string_view InId) const
 {
-	const UpgradeDef* CurrentDef = Find(InId);
-	const int CurrentLevel = GetLevel(InProfile, InId);
+	const UpgradeDef* CurrentDef{ Find(InId) };
+	const int CurrentLevel{ GetLevel(InProfile, InId) };
 	if (!CurrentDef || CurrentLevel >= CurrentDef->MaxLevel)
 	{
 		return -1;
@@ -102,7 +102,7 @@ int UpgradeManager::GetNextCost(const PlayerProfile& InProfile, const std::strin
 
 bool UpgradeManager::CanBuy(const PlayerProfile& InProfile, const std::string_view InId) const
 {
-	const int Cost = GetNextCost(InProfile, InId);
+	const int Cost{ GetNextCost(InProfile, InId) };
 	return Cost >= 0 && IsOpen(InProfile, InId) && !IsHidden(InId) && GameContext::Get<ProfileManager>().GetOwner().Coins >= Cost;
 }
 
@@ -149,7 +149,7 @@ void UpgradeManager::ApplyTo(Vehicle& InTank, const TArray<std::pair<std::string
 {
 	for (const auto& Upgrade : Upgrades.GetAll())
 	{
-		int CurrentLevel = 0;
+		int CurrentLevel{ 0 };
 		for (const auto& Bought : InLevels)
 		{
 			if (Bought.first == Upgrade.Id.View())
@@ -169,7 +169,7 @@ void UpgradeManager::ApplyTo(Vehicle& InTank, const TArray<std::pair<std::string
 		Buff.Duration = -1.0f;
 		for (const auto& Modifier : Upgrade.Modifiers)
 		{
-			StatModifier Total = Modifier;
+			StatModifier Total{ Modifier };
 			Total.Add = Modifier.Add * CurrentLevel;
 			Total.Mul = std::pow(Modifier.Mul, static_cast<float>(CurrentLevel));
 			Buff.Modifiers.PushBack(Total);

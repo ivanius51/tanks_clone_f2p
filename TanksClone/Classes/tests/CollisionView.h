@@ -19,32 +19,32 @@ struct CollisionShape
 		Shell
 	};
 
-	Kind Type = Kind::Wall;
+	Kind Type{ Kind::Wall };
 	// The collision box: lower left corner and size.
-	float X = 0.0f;
-	float Y = 0.0f;
-	float Width = 0.0f;
-	float Height = 0.0f;
+	float X{ 0.0f };
+	float Y{ 0.0f };
+	float Width{ 0.0f };
+	float Height{ 0.0f };
 	// The picture's size around the position (the center of the box).
-	float PictureWidth = 0.0f;
-	float PictureHeight = 0.0f;
-	float CenterX = 0.0f;
-	float CenterY = 0.0f;
+	float PictureWidth{ 0.0f };
+	float PictureHeight{ 0.0f };
+	float CenterX{ 0.0f };
+	float CenterY{ 0.0f };
 	// The way it faces (a unit vector), 0 when it has none.
-	float FacingX = 0.0f;
-	float FacingY = 0.0f;
+	float FacingX{ 0.0f };
+	float FacingY{ 0.0f };
 	// A wall: how many cells it has per side and which still stand (row by row from the bottom), 1 for standing.
-	int CellsPerSide = 0;
+	int CellsPerSide{ 0 };
 	std::vector<unsigned char> Cells;
 	// Turning: it cannot shoot; its facing line is drawn in white.
-	bool bTurning = false;
+	bool bTurning{ false };
 };
 
 /** What one screen shows. */
 struct CollisionFrame
 {
-	float FieldWidth = 1.0f;
-	float FieldHeight = 1.0f;
+	float FieldWidth{ 1.0f };
+	float FieldHeight{ 1.0f };
 	std::string Title;
 	std::vector<CollisionShape> Shapes;
 };

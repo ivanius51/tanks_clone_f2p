@@ -22,8 +22,8 @@ public:
 	std::size_t GetSlot() const { return Slot; }
 
 private:
-	std::size_t Slot = 0;
+	std::size_t Slot{ 0 };
 	PlayerControls Controls;
-	InputManager::ListenerId Listener = 0;
+	InputManager::ListenerId Listener{ 0 };
 };
 } // namespace game

@@ -77,7 +77,7 @@ private:
 	TMap<FPersistentString, std::string> SlotToActor;
 	TMap<FPersistentString, Vehicle*> Actors;
 	TMap<FPersistentString, bool> Bound;
-	int EnemiesSpawned = 0;
-	bool bReleased = false;
+	int EnemiesSpawned{ 0 };
+	bool bReleased{ false };
 };
 } // namespace game

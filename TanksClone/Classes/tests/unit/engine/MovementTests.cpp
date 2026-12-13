@@ -176,7 +176,7 @@ void AddMovementTests(TestSuite& InSuite)
 {
 	InSuite.Add("Display: HD textures map to their folder", [](TestContext& InContext)
 		{
-						const TextureQualityConfig& Config = GetTextureQualityConfig();
+						const TextureQualityConfig& Config{ GetTextureQualityConfig() };
 						InContext.Expect(Config.HdScale > 1.0f, "the HD set is bigger");
 						InContext.ExpectEqual(MapAtlasPath("textures/player.plist", false, Config), std::string("textures/player.plist"), "SD keeps the path");
 						InContext.ExpectEqual(MapAtlasPath("textures/enemies/Basic.plist", true, Config), Config.HdFolder + "enemies/Basic.plist", "HD maps the path");
@@ -188,23 +188,23 @@ void AddMovementTests(TestSuite& InSuite)
 
 	InSuite.Add("Display: switching HD and SD reloads the atlases, sprites keep their size", [](TestContext& InContext)
 		{
-						const bool bWasHd = IsHdTextures();
-						const std::string Atlas = "atlas.player";
-						const std::string AtlasFile = "textures/player.plist";
-						const std::string Frame = "player_tank";
+						const bool bWasHd{ IsHdTextures() };
+						const std::string Atlas{ "atlas.player" };
+						const std::string AtlasFile{ "textures/player.plist" };
+						const std::string Frame{ "player_tank" };
 
 						ApplyHdTextures(false);
 						InContext.ExpectNear(cocos2d::Director::getInstance()->getContentScaleFactor(), GetTextureQualityConfig().ContentScale, 0.001f, "SD: content scale stays fixed");
 						InContext.ExpectEqual(GameContext::Get<ResourceManager>().GetAtlasLoadedPath(Atlas), AtlasFile, "SD atlas loaded");
-						cocos2d::SpriteFrame* SdFrame = cocos2d::SpriteFrameCache::getInstance()->getSpriteFrameByName(Frame);
+						cocos2d::SpriteFrame* SdFrame{ cocos2d::SpriteFrameCache::getInstance()->getSpriteFrameByName(Frame) };
 						InContext.Expect(SdFrame != nullptr, "SD frame");
-						const cocos2d::Size SdSize = SdFrame ? SdFrame->getOriginalSize() : cocos2d::Size::ZERO;
+						const cocos2d::Size SdSize{ SdFrame ? SdFrame->getOriginalSize() : cocos2d::Size::ZERO };
 
 						ApplyHdTextures(true);
-						const TextureQualityConfig& Config = GetTextureQualityConfig();
+						const TextureQualityConfig& Config{ GetTextureQualityConfig() };
 						InContext.ExpectNear(cocos2d::Director::getInstance()->getContentScaleFactor(), Config.ContentScale, 0.001f, "HD: content scale stays fixed");
 						InContext.ExpectEqual(GameContext::Get<ResourceManager>().GetAtlasLoadedPath(Atlas), MapAtlasPath(AtlasFile, true, Config), "HD atlas loaded");
-						cocos2d::SpriteFrame* HdFrame = cocos2d::SpriteFrameCache::getInstance()->getSpriteFrameByName(Frame);
+						cocos2d::SpriteFrame* HdFrame{ cocos2d::SpriteFrameCache::getInstance()->getSpriteFrameByName(Frame) };
 						InContext.Expect(HdFrame != nullptr, "HD frame");
 						if (HdFrame)
 						{
@@ -217,15 +217,15 @@ void AddMovementTests(TestSuite& InSuite)
 
 	InSuite.Add("Display: SD textures are enlarged to the content scale with the same size in points", [](TestContext& InContext)
 		{
-						const ETextureQuality WasQuality = GetTextureQuality();
-						const std::string Frame = "player_tank";
+						const ETextureQuality WasQuality{ GetTextureQuality() };
+						const std::string Frame{ "player_tank" };
 						ApplyTextureQuality(ETextureQuality::Hd);
-						cocos2d::SpriteFrame* HdFrame = cocos2d::SpriteFrameCache::getInstance()->getSpriteFrameByName(Frame);
-						const cocos2d::Size HdSize = HdFrame ? HdFrame->getOriginalSize() : cocos2d::Size::ZERO;
+						cocos2d::SpriteFrame* HdFrame{ cocos2d::SpriteFrameCache::getInstance()->getSpriteFrameByName(Frame) };
+						const cocos2d::Size HdSize{ HdFrame ? HdFrame->getOriginalSize() : cocos2d::Size::ZERO };
 						ApplyTextureQuality(ETextureQuality::Sd);
-						const TextureQualityConfig& Config = GetTextureQualityConfig();
+						const TextureQualityConfig& Config{ GetTextureQualityConfig() };
 						InContext.ExpectNear(cocos2d::Director::getInstance()->getContentScaleFactor(), Config.ContentScale, 0.001f, "content scale stays fixed");
-						cocos2d::SpriteFrame* SdFrame = cocos2d::SpriteFrameCache::getInstance()->getSpriteFrameByName(Frame);
+						cocos2d::SpriteFrame* SdFrame{ cocos2d::SpriteFrameCache::getInstance()->getSpriteFrameByName(Frame) };
 						InContext.Expect(SdFrame != nullptr, "SD frame");
 						if (SdFrame)
 						{
@@ -236,25 +236,25 @@ void AddMovementTests(TestSuite& InSuite)
 
 	InSuite.Add("Display: switching SD, HD and SD keeps label font atlases valid", [](TestContext& InContext)
 		{
-						const bool bWasHd = IsHdTextures();
+						const bool bWasHd{ IsHdTextures() };
 						ApplyHdTextures(false);
-						constexpr float DesignFontSize = 24.0f;
+						constexpr float DesignFontSize{ 24.0f };
 						cocos2d::TTFConfig FontConfig(PathOf(ids::fonts::Plain, model::ResourceKind::Font).c_str(), DesignFontSize * view::cocos::widgets::GetUiScale());
-						cocos2d::Label* MenuLabel = view::cocos::widgets::CreateLabel("Continue", DesignFontSize, cocos2d::Color3B::WHITE, false);
+						cocos2d::Label* MenuLabel{ view::cocos::widgets::CreateLabel("Continue", DesignFontSize, cocos2d::Color3B::WHITE, false) };
 						cocos2d::Director::getInstance()->getRunningScene()->addChild(MenuLabel);
-						const cocos2d::Size SdSize = MenuLabel->getContentSize();
-						float SdLineHeight = 0.0f;
+						const cocos2d::Size SdSize{ MenuLabel->getContentSize() };
+						float SdLineHeight{ 0.0f };
 
 						const auto CheckAtlas = [&](const std::string_view InStep)
 							{
 								const float Scale = cocos2d::Director::getInstance()->getContentScaleFactor();
 								// The cache lends the atlas without a reference: releasing it here would free it under the label.
-								cocos2d::FontAtlas* Atlas = cocos2d::FontAtlasCache::getFontAtlasTTF(&FontConfig);
+								cocos2d::FontAtlas* Atlas{ cocos2d::FontAtlasCache::getFontAtlasTTF(&FontConfig) };
 								InContext.Expect(Atlas != nullptr, std::string(InStep) + ": atlas exists");
 								InContext.Expect(MenuLabel->getFontAtlas() == Atlas, std::string(InStep) + ": the label uses the cached atlas");
 								if (Atlas)
 								{
-									const float LineHeightInPoints = Atlas->getLineHeight() / Scale;
+									const float LineHeightInPoints{ Atlas->getLineHeight() / Scale };
 									if (SdLineHeight == 0.0f)
 									{
 										SdLineHeight = LineHeightInPoints;
@@ -284,21 +284,21 @@ void AddMovementTests(TestSuite& InSuite)
 						GameContext::Get<ResourceManager>().SetSmoothPixels(false);
 						InContext.Expect(!GameContext::Get<ResourceManager>().IsSmoothPixels(), "sharp pixels again");
 
-						const bool bVsync = IsVerticalSyncEnabled();
+						const bool bVsync{ IsVerticalSyncEnabled() };
 						SetVerticalSyncEnabled(true);
 						InContext.Expect(GetVerticalSyncInterval() != 0, "the driver has vertical sync on");
 						SetVerticalSyncEnabled(false);
 						InContext.Expect(GetVerticalSyncInterval() <= 0, "and off");
 						SetVerticalSyncEnabled(bVsync);
 
-						const float CurrentVolume = GameContext::Get<AudioManager>().GetVolume();
+						const float CurrentVolume{ GameContext::Get<AudioManager>().GetVolume() };
 						GameContext::Get<AudioManager>().SetVolume(0.4f);
 						InContext.ExpectNear(GameContext::Get<AudioManager>().GetVolume(), 0.4f, 0.001f, "the effects volume");
 						GameContext::Get<AudioManager>().SetVolume(CurrentVolume); });
 
 	InSuite.Add("Display: a level's frame rate limit is applied, menus run at 60", [](TestContext& InContext)
 		{
-						auto DirectorInstance = cocos2d::Director::getInstance();
+						auto DirectorInstance{ cocos2d::Director::getInstance() };
 						ApplyFpsLimit(30);
 						InContext.ExpectNear(static_cast<float>(DirectorInstance->getAnimationInterval()), 1.0f / 30.0f, 0.0001f, "30 FPS");
 						ApplyFpsLimit(0);

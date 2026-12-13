@@ -29,7 +29,7 @@ enum class ResourceKind
 
 struct ResourceEntry
 {
-	ResourceKind Kind = ResourceKind::Sound;
+	ResourceKind Kind{ ResourceKind::Sound };
 	FPersistentString Path;
 };
 

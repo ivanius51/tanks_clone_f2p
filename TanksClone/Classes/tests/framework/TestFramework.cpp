@@ -11,7 +11,7 @@ namespace tests
 
 	void TestSuite::Add(const std::string& InName, const TestFunction& InTest)
 	{
-		const size_t Id = Tests.Size() + 1;
+		const size_t Id{ Tests.Size() + 1 };
 		Tests.PushBack({ "[#" + std::to_string(Id) + "] " + InName, InTest });
 	}
 
@@ -28,7 +28,7 @@ namespace tests
 		TArray<TestResult> CurrentResults;
 		for (size_t i = 0; i < Tests.Size(); ++i)
 		{
-			const Entry& CurrentEntry = Tests[i];
+			const Entry& CurrentEntry{ Tests[i] };
 			CurrentTestBanner = "ACTIVE TEST [" + std::to_string(i + 1) + "/" + std::to_string(Tests.Size()) + "]: " + CurrentEntry.Name + "\n";
 			{
 				std::ofstream Out("active_test.txt", std::ios::trunc);
@@ -58,7 +58,7 @@ namespace tests
 
 	int Report(std::string_view InTitle, const TArray<TestResult>& InResults, std::string& InReportText)
 	{
-		int CurrentFailed = 0;
+		int CurrentFailed{ 0 };
 		std::ostringstream CurrentText;
 		CurrentText << "==== " << InTitle << " ====\n";
 		for (const auto& Result : InResults)

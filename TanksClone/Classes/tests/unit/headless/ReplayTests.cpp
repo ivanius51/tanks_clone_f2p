@@ -23,7 +23,7 @@ void game::tests::AddReplayTests(TestSuite& InSuite)
 					Writer.WriteFloat(-1.5f);
 					Writer.WriteString("tank");
 					Writer.WriteJson(model::JsonValue::Parse(R"({"hp":3})"));
-					const std::string Bytes = Stream.str();
+					const std::string Bytes{ Stream.str() };
 
 					std::stringstream In(Bytes);
 					model::BinaryReader Reader(In);
@@ -43,7 +43,7 @@ void game::tests::AddReplayTests(TestSuite& InSuite)
 		{
 					const platform::ZlibCompressor Compressor;
 					const std::string Data(4000, 'a');
-					const auto Packed = Compressor.Compress(Data);
+					const auto Packed{ Compressor.Compress(Data) };
 					InContext.Expect(Packed && Packed->size() < Data.size() / 10, "repeated data packs well");
 					InContext.Expect(Packed && Compressor.Decompress(*Packed) == Data, "unpacks to the same bytes");
 					InContext.Expect(!Compressor.Decompress("garbage!"), "damaged data gives nothing");
@@ -96,13 +96,13 @@ void game::tests::AddReplayTests(TestSuite& InSuite)
 					InContext.Expect(Stream.str() == Live.str(), "the live stream is the same file");
 					InContext.Expect(model::Replay::HasMagic(Stream.str()), "recognized");
 					std::stringstream In(Stream.str());
-					const auto Loaded = model::Replay::Read(In);
+					const auto Loaded{ model::Replay::Read(In) };
 					InContext.Expect(Loaded && Loaded->Seed == 42 && Loaded->Frames.Size() == 100 && Loaded->Commands.Steps.Size() == 3, "seed, frames and commands");
 					if (!Loaded)
 					{
 						return;
 					}
-					const model::ReplayPreconditions& Back = Loaded->Preconditions;
+					const model::ReplayPreconditions& Back{ Loaded->Preconditions };
 					InContext.Expect(Back.Level == "level_1" && Back.LevelIndex == 3 && Back.Difficulty == "hard" && Back.LevelDeaths == 1, "preconditions");
 					InContext.Expect(Back.Upgrades.Size() == 1 && Back.Upgrades[0].second == 2, "upgrades");
 					const model::SeatLoadout* const First = Loaded->FindLoadout(0, 0);
@@ -111,18 +111,18 @@ void game::tests::AddReplayTests(TestSuite& InSuite)
 					const model::SeatLoadout* const Guest = Loaded->FindLoadout(1, 50);
 					InContext.Expect(Guest && Guest->DamageSteps == 2 && Guest->Upgrades.Size() == 1 && Guest->Upgrades[0].second == 3, "the guest's loadout from the join on");
 
-					model::Replay Older = Recorder.GetReplay();
+					model::Replay Older{ Recorder.GetReplay() };
 					Older.Loadouts.Clear();
 					std::stringstream OlderStream;
 					Older.Write(OlderStream);
-					std::string Bytes = OlderStream.str();
+					std::string Bytes{ OlderStream.str() };
 					Bytes[4] = 2; // the version, after the four magic bytes
 					std::stringstream OlderIn(Bytes);
 					InContext.Expect(model::Replay::Read(OlderIn).has_value(), "a version 2 file still reads");
 					InContext.Expect(Loaded->Frames[1].Microseconds == 33000 && Loaded->Frames[1].DueEvents == 3, "frame length and due events");
 
 					std::string Log;
-					std::uint32_t Tick = 0;
+					std::uint32_t Tick{ 0 };
 					model::ReplayPlayer Player(*Loaded, [&Log, &Tick](const std::string&, const ECommandType InCommand)
 						{ Log += std::to_string(Tick) + ":" + std::string(model::GetCommandName(InCommand)) + " "; });
 					for (Tick = 1; Tick <= 100; ++Tick)
@@ -134,7 +134,7 @@ void game::tests::AddReplayTests(TestSuite& InSuite)
 					InContext.Expect(Player.Verify(60, 7) && !Player.Verify(60, 8) && Player.GetFirstMismatch() == 60, "a differing state is reported");
 
 					std::stringstream Crashed(Stream.str().substr(0, Stream.str().size() - 3));
-					const auto Partial = model::Replay::Read(Crashed);
+					const auto Partial{ model::Replay::Read(Crashed) };
 					InContext.Expect(Partial && Partial->Frames.Size() >= 98, "a file cut by a crash keeps what was written");
 					std::stringstream NoHeader(Stream.str().substr(0, 10));
 					InContext.Expect(!model::Replay::Read(NoHeader), "without a header it is rejected"); });
@@ -148,7 +148,7 @@ void game::tests::AddReplayTests(TestSuite& InSuite)
 						Recorder.AddFrame(1000);
 					}
 					Recorder.Add("player", ECommandType::SwitchWeapon);
-					const model::JsonValue Json = Recorder.GetReplay().Commands.ToJson();
-					const model::JsonValue& Step = Json["steps"].GetArray()[0];
+					const model::JsonValue Json{ Recorder.GetReplay().Commands.ToJson() };
+					const model::JsonValue& Step{ Json["steps"].GetArray()[0] };
 					InContext.Expect(Step.GetString("command", "") == "switch_weapon" && Step.GetInt("tick", 0) == 5, "command and tick are written"); });
 }

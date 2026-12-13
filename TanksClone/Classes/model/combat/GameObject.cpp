@@ -243,7 +243,7 @@ bool GameObject::IsDestroying() const
 
 void GameObject::RescaleMaxHealth(const int InMaxHealth)
 {
-	const int NewMax = std::max(1, InMaxHealth);
+	const int NewMax{ std::max(1, InMaxHealth) };
 	if (NewMax > MaxHealth)
 	{
 		Health += NewMax - MaxHealth;

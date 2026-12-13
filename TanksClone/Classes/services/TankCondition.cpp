@@ -28,9 +28,9 @@ model::DeathPenalty TankCondition::LoadPenalty()
 
 TankCondition TankCondition::ForProfile(const std::string_view InProfileId)
 {
-	const ProfileManager& Profiles = GameContext::Get<ProfileManager>();
+	const ProfileManager& Profiles{ GameContext::Get<ProfileManager>() };
 	const PlayerProfile* const Profile = Profiles.Find(InProfileId);
-	const int Deaths = GameContext::Get<DifficultyManager>().GetCurrent().bDeathPenalty && Profile ? Profile->DamageSteps : 0;
+	const int Deaths{ GameContext::Get<DifficultyManager>().GetCurrent().bDeathPenalty && Profile ? Profile->DamageSteps : 0 };
 	return TankCondition(std::string(InProfileId), Deaths, LoadPenalty());
 }
 
@@ -70,7 +70,7 @@ bool TankCondition::Repair()
 	{
 		return false;
 	}
-	ProfileManager& Profiles = GameContext::Get<ProfileManager>();
+	ProfileManager& Profiles{ GameContext::Get<ProfileManager>() };
 	PlayerProfile* const Profile = Profiles.Find(ProfileId);
 	if (!Profile)
 	{

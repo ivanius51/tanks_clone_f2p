@@ -133,7 +133,7 @@ void AddEditorHeadlessTests(TestSuite& InSuite)
 {
 	InSuite.Add("LevelLegend: the shipped legend loads cleanly and covers every character of every level", [](TestContext& InContext)
 		{
-						const model::LevelLegend& Legend = GameContext::Get<LevelLegendManager>().Get();
+						const model::LevelLegend& Legend{ GameContext::Get<LevelLegendManager>().Get() };
 						InContext.Expect(Legend.GetErrors().IsEmpty(), "no bad legend entries");
 						InContext.Expect(Legend.GetDefaultSpawner() == tiles::EnemySpawn, "the default spawner");
 						InContext.Expect(Legend.IsSpawner('E') && Legend.IsSpawner('1') && Legend.IsSpawner('9') && !Legend.IsSpawner('#'), "spawners include the digits");
@@ -151,20 +151,20 @@ void AddEditorHeadlessTests(TestSuite& InSuite)
 
 	InSuite.Add("LevelLegend: the path grid follows the legend's pass flags", [](TestContext& InContext)
 		{
-						const model::LevelLegend& Legend = GameContext::Get<LevelLegendManager>().Get();
-						LevelData Level = ValidLevel();
+						const model::LevelLegend& Legend{ GameContext::Get<LevelLegendManager>().Get() };
+						LevelData Level{ ValidLevel() };
 						Level.Rows[1][1] = tiles::Stone;
 						Level.Rows[1][2] = tiles::Brick;
 						Level.Rows[1][3] = 'H';
 						Level.Rows[1][4] = 'M';
-						const model::GridPath Grid = LevelLoader::BuildPathGrid(Level, Legend);
+						const model::GridPath Grid{ LevelLoader::BuildPathGrid(Level, Legend) };
 						InContext.Expect(Grid.Get({ 1, 1 }) == model::CellPass::Blocked, "stone blocks");
 						InContext.Expect(Grid.Get({ 2, 1 }) == model::CellPass::Breakable && Grid.Get({ 3, 1 }) == model::CellPass::Breakable, "brick and base can be shot apart");
 						InContext.Expect(Grid.Get({ 4, 1 }) == model::CellPass::Open && Grid.Get({ 0, 0 }) == model::CellPass::Open, "a mine and an empty cell are open"); });
 
 	InSuite.Add("LevelLegend: an editor-saved level loads back unchanged", [](TestContext& InContext)
 		{
-						LevelData Level = ValidLevel();
+						LevelData Level{ ValidLevel() };
 						Level.Rows[2][2] = tiles::Brick;
 						Level.Rows[2][3] = 'C';
 						Level.Rows[2][4] = 'F';
@@ -177,15 +177,15 @@ void AddEditorHeadlessTests(TestSuite& InSuite)
 
 	InSuite.Add("LevelWriter: every shipped level survives load, write, load", [](TestContext& InContext)
 		{
-						TArray<std::string> Ids = config_refs::ListGroup(ids::config_groups::Levels);
-						const TArray<std::string> TestIds = config_refs::ListGroup("cfg.test_level.");
+						TArray<std::string> Ids{ config_refs::ListGroup(ids::config_groups::Levels) };
+						const TArray<std::string> TestIds{ config_refs::ListGroup("cfg.test_level.") };
 						Ids.Insert(Ids.end(), TestIds.begin(), TestIds.end());
 						InContext.Expect(Ids.Size() >= 6, "campaign and test levels are listed");
 						for (const std::string& Id : Ids)
 						{
 							LevelData First;
 							InContext.Expect(LevelLoader::Load(Id, First), Id + " loads");
-							const std::string Text = LevelLoader::ToJson(First);
+							const std::string Text{ LevelLoader::ToJson(First) };
 							InContext.Expect(GameContext::Get<ConfigReader>().LoadConfigText(Text, "unit_level_writer"), Id + " written text parses");
 							LevelData Second;
 							InContext.Expect(LevelLoader::Load("unit_level_writer", Second), Id + " loads again");
@@ -203,9 +203,9 @@ void AddEditorHeadlessTests(TestSuite& InSuite)
 							InContext.Expect(First.Waves.Size() == Second.Waves.Size(), Id + " wave count");
 							for (size_t Index = 0; Index < std::min(First.Waves.Size(), Second.Waves.Size()); ++Index)
 							{
-								const Wave& A = First.Waves[Index];
-								const Wave& B = Second.Waves[Index];
-								bool bSameEntries = A.Entries.Size() == B.Entries.Size();
+								const Wave& A{ First.Waves[Index] };
+								const Wave& B{ Second.Waves[Index] };
+								bool bSameEntries{ A.Entries.Size() == B.Entries.Size() };
 								for (size_t Entry = 0; bSameEntries && Entry < A.Entries.Size(); ++Entry)
 								{
 									bSameEntries = A.Entries[Entry].Spawner == B.Entries[Entry].Spawner && A.Entries[Entry].Count == B.Entries[Entry].Count;
@@ -220,11 +220,11 @@ void AddEditorHeadlessTests(TestSuite& InSuite)
 
 	InSuite.Add("LevelLayers: objects and points round-trip, links resolve by name, resize crops them", [](TestContext& InContext)
 		{
-						const std::string Source = R"({
+						const std::string Source{ R"({
 				"name": "X", "rows": ["P.......", "....E..."],
 				"objects": [ { "config": "cfg.prop", "cell": [3, 1], "name": "crate" } ],
 				"points": { "a": [4, 0], "show": [7, 1] }
-			})";
+			})" };
 						InContext.Expect(GameContext::Get<ConfigReader>().LoadConfigText(Source, "unit_level_layers"), "source parses");
 						LevelData Level;
 						InContext.Expect(LevelDataLoader::ReadLevel(GameContext::Get<ConfigReader>().GetConfig("unit_level_layers"), Level), "level reads");
@@ -232,7 +232,7 @@ void AddEditorHeadlessTests(TestSuite& InSuite)
 						InContext.Expect(Level.Layers.FindPoint("show") && Level.Layers.FindPoint("show")->Column == 7, "point found by name");
 						InContext.Expect(Level.Extra.IsNull() || !Level.Extra.Has("points"), "points and objects are known keys");
 
-						const std::string Text = LevelDataLoader::WriteLevel(Level);
+						const std::string Text{ LevelDataLoader::WriteLevel(Level) };
 						InContext.Expect(GameContext::Get<ConfigReader>().LoadConfigText(Text, "unit_level_layers"), "written text parses");
 						LevelData Again;
 						InContext.Expect(LevelDataLoader::ReadLevel(GameContext::Get<ConfigReader>().GetConfig("unit_level_layers"), Again), "level reads again");
@@ -240,7 +240,7 @@ void AddEditorHeadlessTests(TestSuite& InSuite)
 						InContext.ExpectEqual(static_cast<int>(Again.Layers.GetObjects().Size()), 1, "objects round-trip");
 						InContext.ExpectEqual(Again.Layers.GetObjects()[0].Name, std::string("crate"), "object name");
 
-						const TArray<std::string> Missing = Level.Layers.FindMissingPoints({ "a", "gone", "gone" });
+						const TArray<std::string> Missing{ Level.Layers.FindMissingPoints({ "a", "gone", "gone" }) };
 						InContext.Expect(Missing.Size() == 1 && Missing[0] == "gone", "a missing point is reported once");
 						InContext.Expect(!Level.Layers.SetPoint("", 1, 1), "an empty point name is refused");
 						Level.Layers.SetPoint("a", 0, 0);
@@ -255,7 +255,7 @@ void AddEditorHeadlessTests(TestSuite& InSuite)
 
 	InSuite.Add("GroundMap: roads speed tanks up and leave no marks, the ground key round-trips", [](TestContext& InContext)
 		{
-						const model::LevelLegend& Legend = GameContext::Get<LevelLegendManager>().Get();
+						const model::LevelLegend& Legend{ GameContext::Get<LevelLegendManager>().Get() };
 						const model::GroundEntry* const Road = Legend.FindGround('=');
 						InContext.Expect(Road && Road->SpeedScale > 1.0f && !Road->bLeavesMarks, "the shipped legend has a road that is faster and leaves no marks");
 						InContext.Expect(Legend.FindGround('~') && Legend.FindGround('~')->SpeedScale < 1.0f, "the shipped legend has mud that is slower");
@@ -282,7 +282,7 @@ void AddEditorHeadlessTests(TestSuite& InSuite)
 						ForestRow.PushBack("f.");
 						model::GroundMap ForestMap;
 						ForestMap.Build(ForestRow, Legend, 2, 1);
-						const model::GroundEffect Forest = ForestMap.GetEffect(0, 0);
+						const model::GroundEffect Forest{ ForestMap.GetEffect(0, 0) };
 						InContext.Expect(Forest.ConcealSightTiles > 0.0f && Forest.ConcealRevealTime > 0.0f && Forest.SpeedScale < 1.0f && Forest.ConcealOpacity < 1.0f, "forest hides the tank and still slows it");
 						InContext.Expect(ForestMap.GetEffect(1, 0).ConcealSightTiles == 0.0f, "plain ground hides nothing");
 						model::GroundMap Plain;
@@ -291,7 +291,7 @@ void AddEditorHeadlessTests(TestSuite& InSuite)
 						Plain.Build(Nothing, Legend, 4, 1);
 						InContext.Expect(Plain.IsEmpty(), "a ground layer without effects is empty");
 
-						const std::string Source = R"({ "name": "X", "rows": ["P...", "...E"], "ground": ["..==", "~..."] })";
+						const std::string Source{ R"({ "name": "X", "rows": ["P...", "...E"], "ground": ["..==", "~..."] })" };
 						InContext.Expect(GameContext::Get<ConfigReader>().LoadConfigText(Source, "unit_level_ground"), "source parses");
 						LevelData Level;
 						InContext.Expect(LevelDataLoader::ReadLevel(GameContext::Get<ConfigReader>().GetConfig("unit_level_ground"), Level), "level reads");
@@ -304,18 +304,18 @@ void AddEditorHeadlessTests(TestSuite& InSuite)
 
 	InSuite.Add("LevelWriter: saving an original keeps its pools, waves and script", [](TestContext& InContext)
 		{
-						bool bSawWaves = false;
-						bool bSawScript = false;
+						bool bSawWaves{ false };
+						bool bSawScript{ false };
 						for (const std::string& Id : config_refs::ListGroup(ids::config_groups::Levels))
 						{
 							LevelData Level;
 							InContext.Expect(LevelLoader::Load(Id, Level), Id + " loads");
-							const bool bHadOwnPools = LevelLoader::HasOwnPools(Level);
-							const bool bHadScript = !Level.Script.IsEmpty();
+							const bool bHadOwnPools{ LevelLoader::HasOwnPools(Level) };
+							const bool bHadScript{ !Level.Script.IsEmpty() };
 							bSawWaves = bSawWaves || bHadOwnPools;
 							bSawScript = bSawScript || bHadScript;
 							Level.Rows[1][1] = Level.Rows[1][1] == '.' ? '#' : '.';
-							const std::string Text = LevelLoader::ToJson(Level);
+							const std::string Text{ LevelLoader::ToJson(Level) };
 							InContext.Expect(GameContext::Get<ConfigReader>().LoadConfigText(Text, "unit_level_edit"), Id + " edited text parses");
 							LevelData Saved;
 							InContext.Expect(LevelDataLoader::ReadLevel(GameContext::Get<ConfigReader>().GetConfig("unit_level_edit"), Saved), Id + " edited level reads");

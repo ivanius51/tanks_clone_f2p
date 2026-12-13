@@ -17,14 +17,14 @@ namespace game
 {
 namespace tiles
 {
-	constexpr char Empty = '.';
-	constexpr char Brick = '#';
-	constexpr char Stone = 'S';
-	constexpr char Wood = 'W';
-	constexpr char PlayerSpawn = 'P';
-	constexpr char EnemySpawn = 'E';
-	constexpr char Ammo = 'A';
-	constexpr char Repair = 'R';
+	constexpr char Empty{ '.' };
+	constexpr char Brick{ '#' };
+	constexpr char Stone{ 'S' };
+	constexpr char Wood{ 'W' };
+	constexpr char PlayerSpawn{ 'P' };
+	constexpr char EnemySpawn{ 'E' };
+	constexpr char Ammo{ 'A' };
+	constexpr char Repair{ 'R' };
 }
 
 /**
@@ -42,8 +42,8 @@ struct SpawnRule
 /** A spawner's share of a wave. */
 struct WaveEntry
 {
-	char Spawner = tiles::EnemySpawn;
-	int Count = 1;
+	char Spawner{ tiles::EnemySpawn };
+	int Count{ 1 };
 };
 
 /**
@@ -52,18 +52,18 @@ struct WaveEntry
  */
 struct Wave
 {
-	float Delay = 2.0f;
-	int MaxAlive = 3;
-	float Interval = 3.0f;
+	float Delay{ 2.0f };
+	int MaxAlive{ 3 };
+	float Interval{ 3.0f };
 	TArray<WaveEntry> Entries;
 };
 
 /** Hides the part of the map the player has not seen yet. Read and kept by the model; drawing comes later. */
 struct FogOfWar
 {
-	bool bEnabled = false;
-	float VisionTiles = 7.0f;
-	bool bShowInitialWalls = true;
+	bool bEnabled{ false };
+	float VisionTiles{ 7.0f };
+	bool bShowInitialWalls{ true };
 
 	bool operator==(const FogOfWar& InOther) const
 	{
@@ -78,7 +78,7 @@ struct LevelData
 	std::string Music;
 	std::string Tileset;
 	/** A computer-driven friend fights beside the player on this level. */
-	bool bAlly = false;
+	bool bAlly{ false };
 	/** Seeds the generated look of the level (tile variants); empty = the run seed plus the level number. */
 	std::optional<unsigned> Seed;
 	/** Replaces the tileset's world grade (a night level); keys the loader does not know stay in Extra. */
@@ -89,9 +89,9 @@ struct LevelData
 	int GetRowCount() const { return static_cast<int>(Rows.Size()); }
 	int GetColumnCount() const { return Rows.IsEmpty() ? 0 : static_cast<int>(Rows.Front().size()); }
 
-	int TotalEnemies = 6;
-	int MaxAlive = 3;
-	float SpawnInterval = 3.0f;
+	int TotalEnemies{ 6 };
+	int MaxAlive{ 3 };
+	float SpawnInterval{ 3.0f };
 	TArray<FPersistentString> EnemyIds;
 
 	TMap<char, SpawnRule> Spawners;

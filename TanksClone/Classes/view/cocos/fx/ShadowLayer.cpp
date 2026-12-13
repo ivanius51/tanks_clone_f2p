@@ -11,8 +11,8 @@ namespace game::view::cocos
 
 namespace
 {
-	ShadowLayer* GCurrent = nullptr;
-	constexpr float MinLayerScale = 0.1f;
+	ShadowLayer* GCurrent{ nullptr };
+	constexpr float MinLayerScale{ 0.1f };
 }
 
 ShadowLayer& ShadowLayer::Ensure(cocos2d::Node& InParent)
@@ -86,7 +86,7 @@ void ShadowLayer::Register(cocos2d::Sprite& InShadow, cocos2d::Node& InOwner)
 
 void ShadowLayer::Unregister(cocos2d::Sprite& InShadow)
 {
-	const ssize_t Index = Shadows.getIndex(&InShadow);
+	const ssize_t Index{ Shadows.getIndex(&InShadow) };
 	if (Index >= 0)
 	{
 		Shadows.erase(Index);
@@ -114,7 +114,7 @@ void ShadowLayer::DropOrphans()
 
 void ShadowLayer::EnsureTarget(const float InScale)
 {
-	const cocos2d::Size Window = cocos2d::Director::getInstance()->getWinSize();
+	const cocos2d::Size Window{ cocos2d::Director::getInstance()->getWinSize() };
 	const cocos2d::Size Wanted(std::max(1.0f, std::floor(Window.width * InScale)), std::max(1.0f, std::floor(Window.height * InScale)));
 	if (Target && TargetSize.equals(Wanted))
 	{
@@ -142,8 +142,8 @@ void ShadowLayer::visit(cocos2d::Renderer* const InRenderer, const cocos2d::Mat4
 {
 	cocos2d::Node::visit(InRenderer, InParentTransform, InParentFlags);
 	DropOrphans();
-	DepthLook& Depth = GameContext::Get<DepthLook>();
-	const float Opacity = Depth.GetSettings().GetLight().GetShadowOpacity();
+	DepthLook& Depth{ GameContext::Get<DepthLook>() };
+	const float Opacity{ Depth.GetSettings().GetLight().GetShadowOpacity() };
 	if (Shadows.empty() || !isVisible() || !Depth.IsTankShadowEnabled() || Opacity <= 0.0f)
 	{
 		return;
@@ -161,7 +161,7 @@ void ShadowLayer::visit(cocos2d::Renderer* const InRenderer, const cocos2d::Mat4
 	};
 	InRenderer->addCommand(&ClipOffCommand);
 	// The main traversal's transforms, not the nodes' world ones: they differ on a wide or large window (the same fix as HeightShadowLayer).
-	const cocos2d::Mat4 FromWorld = getParent() ? InParentTransform * getParent()->getNodeToWorldTransform().getInversed() : cocos2d::Mat4::IDENTITY;
+	const cocos2d::Mat4 FromWorld{ getParent() ? InParentTransform * getParent()->getNodeToWorldTransform().getInversed() : cocos2d::Mat4::IDENTITY };
 	Target->beginWithClear(0.0f, 0.0f, 0.0f, 0.0f);
 	for (ssize_t Index = 0; Index < Shadows.size(); ++Index)
 	{

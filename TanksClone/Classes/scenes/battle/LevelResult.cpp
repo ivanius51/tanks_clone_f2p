@@ -23,7 +23,7 @@ namespace game::view::cocos
 {
 namespace
 {
-	constexpr int WinCoinsPerLevel = 50;
+	constexpr int WinCoinsPerLevel{ 50 };
 }
 
 int GetDamageSteps()
@@ -47,9 +47,9 @@ model::DeathPenalty LoadDeathPenalty()
 
 void ShowLevelResult(const LevelResultContext& InContext, const bool bInWon)
 {
-	model::GameSession& Session = *InContext.Session;
-	const bool bCampaign = !InContext.CampaignId.empty();
-	const int LevelIndex = InContext.LevelIndex;
+	model::GameSession& Session{ *InContext.Session };
+	const bool bCampaign{ !InContext.CampaignId.empty() };
+	const int LevelIndex{ InContext.LevelIndex };
 	if (InContext.bPlayback)
 	{
 		// Nothing is earned or saved by watching.
@@ -60,10 +60,10 @@ void ShowLevelResult(const LevelResultContext& InContext, const bool bInWon)
 		return;
 	}
 	TArray<std::string> NewAchievements;
-	bool bCampaignHasNext = false;
+	bool bCampaignHasNext{ false };
 	if (bCampaign)
 	{
-		ports::IStorage& Storage = GameContext::Get().GetStorage();
+		ports::IStorage& Storage{ GameContext::Get().GetStorage() };
 		model::CustomLibrary Library;
 		Library.Load(Storage);
 		if (bInWon)
@@ -78,7 +78,7 @@ void ShowLevelResult(const LevelResultContext& InContext, const bool bInWon)
 	// Coins and progress are earned only in the real levels.
 	if (!InContext.bCustom)
 	{
-		auto& CurrentProfile = GameContext::Get<ProfileManager>().GetOwner();
+		auto& CurrentProfile{ GameContext::Get<ProfileManager>().GetOwner() };
 		if (bInWon)
 		{
 			Session.Coins += ScaleCoins(WinCoinsPerLevel * (LevelIndex + 1));
@@ -86,9 +86,9 @@ void ShowLevelResult(const LevelResultContext& InContext, const bool bInWon)
 		}
 		CurrentProfile.Coins += Session.Coins;
 		CurrentProfile.BestScore = std::max(CurrentProfile.BestScore, Session.Score);
-		int& ModeBest = CurrentProfile.BestScores[CurrentDifficulty().Id];
+		int& ModeBest{ CurrentProfile.BestScores[CurrentDifficulty().Id] };
 		ModeBest = std::max(ModeBest, Session.Score);
-		AchievementManager& Achievements = GameContext::Get<AchievementManager>();
+		AchievementManager& Achievements{ GameContext::Get<AchievementManager>() };
 		for (const auto& Count : { std::make_pair(counters::Kills, Session.Kills), std::make_pair(counters::LevelsWon, bInWon ? 1 : 0),
 				 std::make_pair(counters::PerfectLevels, bInWon && !InContext.bPlayerHurt ? 1 : 0), std::make_pair(counters::CoinsEarned, Session.Coins) })
 		{
@@ -103,7 +103,7 @@ void ShowLevelResult(const LevelResultContext& InContext, const bool bInWon)
 
 	GameContext::Get<AudioManager>().Play(bInWon ? ids::sounds::LevelComplete : ids::sounds::GameOver);
 
-	std::string Message = bInWon ? "" : Text(InContext.LoseReasonKey) + "\n";
+	std::string Message{ bInWon ? "" : Text(InContext.LoseReasonKey) + "\n" };
 	Message += Text("RESULT_KILLS") + ": " + std::to_string(Session.Defeated) + "/" + std::to_string(Session.TotalEnemies)
 			   + "\n" + Text("RESULT_SCORE") + ": " + std::to_string(Session.Score);
 	if (!InContext.bCustom || (bCampaign && bInWon))
@@ -114,17 +114,17 @@ void ShowLevelResult(const LevelResultContext& InContext, const bool bInWon)
 	{
 		Message += "\n" + Text("RESULT_ACHIEVEMENT") + ": " + Achievement;
 	}
-	const int Deaths = InContext.bCustom ? 0 : GetDamageSteps();
-	const model::DeathPenalty Penalty = LoadDeathPenalty();
-	const int RepairCost = Penalty.GetRepairCost(Deaths);
-	const bool bCanRepair = Deaths > 0 && GameContext::Get<ProfileManager>().GetOwner().Coins >= RepairCost;
+	const int Deaths{ InContext.bCustom ? 0 : GetDamageSteps() };
+	const model::DeathPenalty Penalty{ LoadDeathPenalty() };
+	const int RepairCost{ Penalty.GetRepairCost(Deaths) };
+	const bool bCanRepair{ Deaths > 0 && GameContext::Get<ProfileManager>().GetOwner().Coins >= RepairCost };
 	if (Deaths > 0)
 	{
 		Message += "\n\n" + Text("RESULT_DAMAGED") + ": " + std::to_string(static_cast<int>(std::lround(Penalty.GetHealthShare(Deaths) * 100))) + "%"
 				   + "\n" + Text("RESULT_REPAIR_COST") + ": " + std::to_string(RepairCost);
 	}
 
-	const bool bHasNext = bCampaign ? bCampaignHasNext : (!InContext.bCustom && bInWon && LevelIndex + 1 < LevelLoader::GetBuiltinCount());
+	const bool bHasNext{ bCampaign ? bCampaignHasNext : (!InContext.bCustom && bInWon && LevelIndex + 1 < LevelLoader::GetBuiltinCount()) };
 	if ((!InContext.bCustom || bCampaign) && bInWon && !bHasNext)
 	{
 		Message += "\n\n" + Text("RESULT_ALL_DONE");
@@ -143,9 +143,9 @@ void ShowLevelResult(const LevelResultContext& InContext, const bool bInWon)
 	}
 	if (bHasNext)
 	{
-		const int CurrentNext = LevelIndex + 1;
-		const FPersistentString CampaignId = FPersistentString::Find(InContext.CampaignId);
-		const int NextPosition = InContext.CampaignPosition + 1;
+		const int CurrentNext{ LevelIndex + 1 };
+		const FPersistentString CampaignId{ FPersistentString::Find(InContext.CampaignId) };
+		const int NextPosition{ InContext.CampaignPosition + 1 };
 		CurrentButtons.PushBack({ Text("RESULT_NEXT"), [CurrentNext, CampaignId, NextPosition]()
 			{
 				SwitchScene(CampaignId.IsEmpty() ? GameScene::CreateScene(CurrentNext) : GameScene::CreateCampaignScene(CampaignId, NextPosition));

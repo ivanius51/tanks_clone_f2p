@@ -147,18 +147,18 @@ protected:
 private:
 	model::GameObject Model;
 	model::AttachmentSet Attachments;
-	ports::IObjectVisual* Visual = nullptr;
+	ports::IObjectVisual* Visual{ nullptr };
 	TUniquePtr<ports::IObjectVisual> OwnedVisual;
 
 	TFunction<void(GameObjectState*)> OnDestroyCallback;
 	TFunction<void(GameObjectState&)> OnKilledCallback;
-	model::GameEvents::ListenerId KilledListener = 0;
+	model::GameEvents::ListenerId KilledListener{ 0 };
 	void StopListeningForKill();
-	bool bDestroyOnDetach = false;
+	bool bDestroyOnDetach{ false };
 	/** "Type name" for the creation and removal lines of the log. */
 	std::string LifeLabel;
-	bool bUpdating = false;
-	bool bInWorld = false;
-	float LastUpdateTime = 0.0f;
+	bool bUpdating{ false };
+	bool bInWorld{ false };
+	float LastUpdateTime{ 0.0f };
 };
 } // namespace game::viewmodel

@@ -18,14 +18,14 @@ public:
 	struct DeviceEvent
 	{
 		model::HubDevice Device;
-		bool bConnected = false;
+		bool bConnected{ false };
 	};
 
 	struct PadEvent
 	{
 		model::DeviceKey Key;
-		model::PadButton Button = model::PadButton::Other;
-		bool bPressed = false;
+		model::PadButton Button{ model::PadButton::Other };
+		bool bPressed{ false };
 	};
 
 	using DeviceHandler = TFunction<void(const DeviceEvent&)>;

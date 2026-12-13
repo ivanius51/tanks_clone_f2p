@@ -155,7 +155,7 @@ void AddDepthLookHeadlessTests(TestSuite& InSuite)
 						InContext.ExpectNear(Tilted.GetSquash(), 0.866f, 0.001f, "squash is sin(pitch)");
 						InContext.ExpectNear(Tilted.GetSideHeight(2.0f), 1.0f, 0.001f, "side is height * cos(pitch)");
 						InContext.ExpectNear(Tilted.GetLift(2.0f), Tilted.GetSideHeight(2.0f), 0.001f, "a raised part lifts by its side height");
-						const model::Vec2f Screen = Tilted.ProjectGround(model::Vec2f(1.0f, 1.0f));
+						const model::Vec2f Screen{ Tilted.ProjectGround(model::Vec2f(1.0f, 1.0f)) };
 						InContext.Expect(std::abs(Screen.X - 1.0f) < 0.001f && std::abs(Screen.Y - 0.866f) < 0.001f, "a ground offset is squashed only vertically");
 						InContext.ExpectNear(model::ViewCamera(5.0f).GetPitchDeg(), model::ViewCamera::MinPitchDeg, 0.001f, "the pitch is clamped"); });
 
@@ -164,7 +164,7 @@ void AddDepthLookHeadlessTests(TestSuite& InSuite)
 						model::SceneLight Light;
 						Light.SetAzimuthDeg(90.0f);
 						Light.SetElevationDeg(45.0f);
-						const model::Vec2f Shadow = Light.GetShadowOffset(1.0f);
+						const model::Vec2f Shadow{ Light.GetShadowOffset(1.0f) };
 						InContext.Expect(std::abs(Shadow.X) < 0.001f && std::abs(Shadow.Y + 1.0f) < 0.001f, "light from above on screen: the shadow falls down, as long as the height at 45 degrees");
 						InContext.ExpectNear(Light.GetShadowOffset(2.0f).Y, -2.0f, 0.001f, "twice as tall, twice as long");
 						InContext.ExpectNear(Light.GetShadowOffset(0.0f).Y, 0.0f, 0.001f, "no height, no shadow");
@@ -199,7 +199,7 @@ void AddDepthLookHeadlessTests(TestSuite& InSuite)
 							Flashes.Spawn(Def, { static_cast<float>(Index), 0.0f }, 128.0f);
 						}
 						InContext.ExpectEqual(Flashes.GetCount(), model::PointLights::MaxLights, "never more than the slots");
-						bool bOldGone = true;
+						bool bOldGone{ true };
 						for (int Index = 0; Index < Flashes.GetCount(); ++Index)
 						{
 							bOldGone = bOldGone && Flashes.Get(Index).Position.Y == 0.0f;
@@ -214,13 +214,13 @@ void AddDepthLookHeadlessTests(TestSuite& InSuite)
 
 	InSuite.Add("Depth look: settings read the camera, light, heights, quality and a level light", [](TestContext& InContext)
 		{
-						const auto Root = JsonConfigNode::Parse(R"({
+						const auto Root{ JsonConfigNode::Parse(R"({
 				"camera": { "pitch_deg": 60 },
 				"light": { "azimuth_deg": 90, "elevation_deg": 45, "shadow_opacity": 0.4, "ambient": [200, 210, 255] },
 				"heights": { "walls": { "brick": 1.0, "water": 0.0 }, "hull": 0.3, "turret": 0.2 },
 				"quality": { "low": { "shadow_layer_scale": 0.5, "light_shader": false }, "ultra": { "light_shader": true, "features": { "normal_map": true, "highlight": false } } },
 				"lit_classes": { "floor": { "highlight": false, "bump": true, "normal_map": false } }
-			})", "test");
+			})", "test") };
 						model::DepthLookSettings Settings;
 						Settings.Load(*Root);
 						Settings.ApplyQuality(*Root, model::GraphicsQuality::Ultra);
@@ -233,7 +233,7 @@ void AddDepthLookHeadlessTests(TestSuite& InSuite)
 						InContext.Expect(Settings.IsLightShaderEnabled() && Settings.GetFeatures(model::LitClass::Tank).bNormalMap && !Settings.GetFeatures(model::LitClass::Tank).bHighlight, "ultra turns the light shader and normal maps on and the highlight off");
 						InContext.Expect(!Settings.GetFeatures(model::LitClass::Floor).bNormalMap, "a class profile can switch a term off for that class only");
 						InContext.ExpectNear(Settings.GetScreenShadow(1.0f).Y, -0.866f, 0.001f, "the screen shadow is the ground shadow seen through the camera");
-						const auto Night = JsonConfigNode::Parse(R"({ "azimuth_deg": 270, "elevation_deg": 20 })", "test");
+						const auto Night{ JsonConfigNode::Parse(R"({ "azimuth_deg": 270, "elevation_deg": 20 })", "test") };
 						Settings.ApplyLevelLight(*Night);
 						InContext.Expect(Settings.GetScreenShadow(1.0f).Y > 1.0f, "a low level light from below throws long shadows up");
 						InContext.ExpectNear(Settings.GetLight().GetShadowOpacity(), 0.4f, 0.001f, "the level light keeps what it does not set"); });
@@ -241,7 +241,7 @@ void AddDepthLookHeadlessTests(TestSuite& InSuite)
 
 	InSuite.Add("Light features: per-class scales multiply, and a switched-off term gives zero", [](TestContext& InContext)
 		{
-						const auto Root = JsonConfigNode::Parse(R"({ "bump": true, "highlight": false, "bump_scale": 0.5, "highlight_scale": 2.0 })", "test");
+						const auto Root{ JsonConfigNode::Parse(R"({ "bump": true, "highlight": false, "bump_scale": 0.5, "highlight_scale": 2.0 })", "test") };
 						model::LightFeatures Class;
 						Class.Load(*Root);
 						InContext.ExpectNear(Class.Bump(2.0f), 1.0f, 0.001f, "bump scaled by half");
@@ -255,15 +255,15 @@ void AddDepthLookHeadlessTests(TestSuite& InSuite)
 						std::array<model::LightFeatures, model::LitClassCount> Classes;
 						Classes[2].bHighlight = false;
 						Classes[2].BumpScale = 0.5f;
-						std::string File = R"({ "a": 1, "lit_classes": { "tank": { "bump": false } }, "b": 2 })";
+						std::string File{ R"({ "a": 1, "lit_classes": { "tank": { "bump": false } }, "b": 2 })" };
 						InContext.Expect(model::LitClassesWriter::Replace(File, model::LitClassesWriter::Format(Classes)), "the block is found");
-						const auto Root = JsonConfigNode::Parse(File, "test");
+						const auto Root{ JsonConfigNode::Parse(File, "test") };
 						InContext.Expect(Root && Root->FindChild("a") && Root->FindChild("b"), "the rest of the file stays");
 						model::LightFeatures Floor;
 						Floor.Load(*Root->FindChild("lit_classes")->FindChild("floor"));
 						InContext.Expect(!Floor.bHighlight, "floor highlight written off");
 						InContext.ExpectNear(Floor.BumpScale, 0.5f, 0.001f, "scale kept");
-						std::string Missing = "{}";
+						std::string Missing{ "{}" };
 						InContext.Expect(!model::LitClassesWriter::Replace(Missing, "x"), "no block, no change"); });
 
 
@@ -273,7 +273,7 @@ void AddDepthLookHeadlessTests(TestSuite& InSuite)
 						Settings.SetBumpMapping(true);
 						InContext.Expect(Settings.GetFeatures(model::LitClass::Wall).bBump, "on by default");
 						Settings.SetBumpMapping(false);
-						const model::LightFeatures Wall = Settings.GetFeatures(model::LitClass::Wall);
+						const model::LightFeatures Wall{ Settings.GetFeatures(model::LitClass::Wall) };
 						InContext.Expect(!Wall.bBump && !Wall.bNormalMap && !Settings.GetFeatures(model::LitClass::Floor).bTileNormals, "no bump, normal map or tile normals"); });
 
 	InSuite.Add("Depth look: copied tuning keeps the editor's light and class scales", [](TestContext& InContext)
@@ -299,10 +299,10 @@ void AddDepthLookHeadlessTests(TestSuite& InSuite)
 
 	InSuite.Add("Depth look: the world grade is the scene ambient times the tileset's color", [](TestContext& InContext)
 		{
-						const auto Root = JsonConfigNode::Parse(R"({
+						const auto Root{ JsonConfigNode::Parse(R"({
 				"light": { "ambient": [200, 200, 255] },
 				"grade": { "default": [255, 255, 255], "tilesets": { "snow": [200, 220, 255], "desert": [255, 236, 200] } }
-			})", "test");
+			})", "test") };
 						model::DepthLookSettings Settings;
 						Settings.Load(*Root);
 						InContext.Expect(Settings.GetWorldGrade() == model::Color(200, 200, 255), "no tileset: the scene ambient alone");
@@ -322,8 +322,8 @@ void AddDepthLookHeadlessTests(TestSuite& InSuite)
 						Walls.SetSideFacePx(1.0f);
 						Walls.SetWallView(model::EWallViewMode::Raised);
 						Depth.ApplyToWalls(Walls);
-						const float Height = Depth.GetHeights().GetWall(model::EMergeMaterial::Brick);
-						const float Pixels = model::TileMergeSettings::TexturePixelsPerTile;
+						const float Height{ Depth.GetHeights().GetWall(model::EMergeMaterial::Brick) };
+						const float Pixels{ model::TileMergeSettings::TexturePixelsPerTile };
 						InContext.ExpectNear(Walls.GetShadowOffsetPx(), -Height * Pixels, 0.01f, "light from the right: the wall shadow falls left");
 						InContext.ExpectNear(Walls.GetShadowLengthPx(), 0.0f, 0.01f, "light from the right: no vertical reach");
 						InContext.ExpectNear(Walls.GetSideFacePx(), Depth.GetCamera().GetSideHeight(Height) * Pixels, 0.01f, "the side face is the wall height seen by the camera");
@@ -344,12 +344,12 @@ void AddDepthLookHeadlessTests(TestSuite& InSuite)
 
 	InSuite.Add("Depth look: the game config loads and every change bumps the manager's revision", [](TestContext& InContext)
 		{
-						DepthLook& Look = GameContext::Get<DepthLook>();
+						DepthLook& Look{ GameContext::Get<DepthLook>() };
 						Look.Reload(model::GraphicsQuality::Middle);
-						const std::uint32_t Before = Look.GetRevision();
-						const model::DepthLookSettings& Settings = Look.GetSettings();
+						const std::uint32_t Before{ Look.GetRevision() };
+						const model::DepthLookSettings& Settings{ Look.GetSettings() };
 						InContext.ExpectNear(Settings.GetCamera().GetSquash(), 0.78f, 0.005f, "the default camera keeps today's tank squash");
-						const model::Vec2f WallShadow = Settings.GetScreenShadow(Settings.GetHeights().GetWall(model::EMergeMaterial::Brick)) * 64.0f;
+						const model::Vec2f WallShadow{ Settings.GetScreenShadow(Settings.GetHeights().GetWall(model::EMergeMaterial::Brick)) * 64.0f };
 						InContext.Expect(std::abs(WallShadow.X - 14.0f) < 1.0f && std::abs(WallShadow.Y + 28.0f) < 1.0f, "the default light keeps today's wall shadow (14 px right, 28 px down per 64 px tile)");
 						InContext.ExpectNear(Settings.GetCamera().GetSideHeight(Settings.GetHeights().GetWall(model::EMergeMaterial::Brick)) * 64.0f, 32.0f, 1.0f, "the default wall side stays 32 px");
 						Look.EditSettings().GetLight().SetAzimuthDeg(0.0f);

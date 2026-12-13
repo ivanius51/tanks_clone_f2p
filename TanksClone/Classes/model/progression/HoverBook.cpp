@@ -28,7 +28,9 @@ void HoverBook::Update(const int InId, const RectF& InBounds, const int InLayer,
 
 void HoverBook::Remove(const int InId)
 {
-	Entries.Erase(std::remove_if(Entries.begin(), Entries.end(), [InId](const Entry& InEntry) { return InEntry.Id == InId; }), Entries.end());
+	Entries.Erase(std::remove_if(Entries.begin(), Entries.end(), [InId](const Entry& InEntry)
+					  { return InEntry.Id == InId; }),
+		Entries.end());
 	if (Hovered == InId)
 	{
 		Hovered = NoWidget;
@@ -53,8 +55,8 @@ int HoverBook::GetModalLayer() const
 
 int HoverBook::Pick(const Vec2f& InPoint) const
 {
-	int Best = NoWidget;
-	int BestLayer = 0;
+	int Best{ NoWidget };
+	int BestLayer{ 0 };
 	for (const Entry& Current : Entries)
 	{
 		if (!Current.bActive || Current.Layer < ModalLayer || !Current.Bounds.Contains(InPoint))
@@ -72,8 +74,8 @@ int HoverBook::Pick(const Vec2f& InPoint) const
 
 bool HoverBook::MovePointer(const Vec2f& InPoint)
 {
-	const int Now = Pick(InPoint);
-	const bool bChanged = Now != Hovered;
+	const int Now{ Pick(InPoint) };
+	const bool bChanged{ Now != Hovered };
 	Hovered = Now;
 	return bChanged;
 }
@@ -85,7 +87,8 @@ int HoverBook::GetHovered() const
 
 HoverBook::Entry* HoverBook::Find(const int InId)
 {
-	const auto Found = std::find_if(Entries.begin(), Entries.end(), [InId](const Entry& InEntry) { return InEntry.Id == InId; });
+	const auto Found = std::find_if(Entries.begin(), Entries.end(), [InId](const Entry& InEntry)
+		{ return InEntry.Id == InId; });
 	return Found == Entries.end() ? nullptr : &*Found;
 }
 

@@ -8,7 +8,7 @@ namespace game
 struct DamageSource
 {
 	ETeam Team;
-	bool bAbandoned = false;
+	bool bAbandoned{ false };
 
 	DamageSource(const ETeam InTeam, const bool bInAbandoned = false)
 		: Team(InTeam)

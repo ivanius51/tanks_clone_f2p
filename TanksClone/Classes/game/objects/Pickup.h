@@ -10,9 +10,9 @@
 
 namespace game
 {
-	class Pickup;
-	class Vehicle;
-	using FPickupHandle = THandle<Pickup>;
+class Pickup;
+class Vehicle;
+using FPickupHandle = THandle<Pickup>;
 
 /** An item lying on the map. Whoever its filter accepts (by default the player's vehicle) collects it by driving over it. */
 class Pickup : public PhysicsObject
@@ -41,14 +41,14 @@ private:
 
 	model::OverlapFilter CollectedBy;
 	model::OverlapTracker Overlaps;
-	EBonusType BonusKind = EBonusType::Undefined;
-	int Amount = 1;
+	EBonusType BonusKind{ EBonusType::Undefined };
+	int Amount{ 1 };
 	std::string BuffId;
 	std::string PickupEffect;
-	float Lifetime = 0.0f;
-	float BlinkTime = 0.0f;
-	float BlinkPeriod = 0.15f;
-	float Age = 0.0f;
+	float Lifetime{ 0.0f };
+	float BlinkTime{ 0.0f };
+	float BlinkPeriod{ 0.15f };
+	float Age{ 0.0f };
 	TFunction<void(int)> OnCoins;
 	TFunction<void()> OnPicked;
 };

@@ -158,35 +158,35 @@ void AddUpgradeTreeTests(TestSuite& InSuite)
 
 	InSuite.Add("Editor save: only the changed values are rewritten, the layout stays", [](TestContext& InContext)
 		{
-			const std::string Original = R"({ "size": [440, 0],
+			const std::string Original{ R"({ "size": [440, 0],
   "children": [
     { "id": "title", "font": 44, "shrink": true },
     { "id": "b" }
-  ] })";
-			const std::string Before = R"({"children":[{"font":44,"id":"title","shrink":true},{"id":"b"}],"size":[440,0]})";
-			const std::string After = R"({"children":[{"font":40,"id":"title","offset":[0,-8]},{"id":"b"}],"size":[440,0]})";
-			const std::string Expected = R"({ "size": [440, 0],
+  ] })" };
+			const std::string Before{ R"({"children":[{"font":44,"id":"title","shrink":true},{"id":"b"}],"size":[440,0]})" };
+			const std::string After{ R"({"children":[{"font":40,"id":"title","offset":[0,-8]},{"id":"b"}],"size":[440,0]})" };
+			const std::string Expected{ R"({ "size": [440, 0],
   "children": [
     { "id": "title", "font": 40, "offset": [0, -8] },
     { "id": "b" }
-  ] })";
+  ] })" };
 			InContext.Expect(model::json_text::Merge(Original, Before, After) == Expected, "changed, added and removed keys");
 			InContext.Expect(model::json_text::Merge(Original, Before, Before) == Original, "no change, same text");
 
-			const std::string Moved = R"({"children":[{"id":"b"},{"font":44,"id":"title","shrink":true},{"id":"b"}],"size":[440,0]})";
-			const std::string Reordered = R"({ "size": [440, 0],
+			const std::string Moved{ R"({"children":[{"id":"b"},{"font":44,"id":"title","shrink":true},{"id":"b"}],"size":[440,0]})" };
+			const std::string Reordered{ R"({ "size": [440, 0],
   "children": [
     { "id": "b" },
     { "id": "title", "font": 44, "shrink": true },
     { "id": "b" }
-  ] })";
+  ] })" };
 			InContext.Expect(model::json_text::Merge(Original, Before, Moved) == Reordered, "moved and copied items keep their text"); });
 
 	InSuite.Add("Config pack: every kind of value comes back, damaged data gives nothing", [](TestContext& InContext)
 		{
-			const model::JsonValue Values = model::JsonValue::Parse(R"({ "a": [1, -300, 2.5, true, false, null, "text", "a"], "b": { "a": 2147483647, "c": {} }, "d": [] })");
-			const std::string Data = model::config_pack::Write({ { "configs/x.json", Values }, { "configs/y.json", Values } });
-			const auto Read = model::config_pack::Read(Data);
+			const model::JsonValue Values{ model::JsonValue::Parse(R"({ "a": [1, -300, 2.5, true, false, null, "text", "a"], "b": { "a": 2147483647, "c": {} }, "d": [] })") };
+			const std::string Data{ model::config_pack::Write({ { "configs/x.json", Values }, { "configs/y.json", Values } }) };
+			const auto Read{ model::config_pack::Read(Data) };
 			InContext.Expect(Read && Read->Size() == 2 && (*Read)[1].Id == "configs/y.json" && (*Read)[1].Values == Values, "round trip");
 			for (std::size_t Length = 0; Length < Data.size(); ++Length)
 			{
@@ -199,9 +199,9 @@ void AddUpgradeTreeTests(TestSuite& InSuite)
 
 	InSuite.Add("Effects editor: the numbers of one effect are listed and rewritten in place", [](TestContext& InContext)
 		{
-			std::string Text = R"({ "a": { "count": 3 }, "b": { "frames": "x", "light": { "color": [1, 2], "life": 0.2 }, "particles": [{ "size": [0.5, 1] }] } })";
+			std::string Text{ R"({ "a": { "count": 3 }, "b": { "frames": "x", "light": { "color": [1, 2], "life": 0.2 }, "particles": [{ "size": [0.5, 1] }] } })" };
 			InContext.Expect(model::json_numbers::GetEntries(Text).Size() == 2, "both effects are listed");
-			const auto Numbers = model::json_numbers::Find(Text, "b");
+			const auto Numbers{ model::json_numbers::Find(Text, "b") };
 			InContext.Expect(Numbers.Size() == 5, "only the numbers of the effect asked for");
 			if (Numbers.Size() != 5)
 			{
@@ -214,13 +214,13 @@ void AddUpgradeTreeTests(TestSuite& InSuite)
 
 	InSuite.Add("Upgrade tree: a new icon rewrites only that node's icon", [](TestContext& InContext)
 		{
-			std::string Text = R"({ "nodes": { "a": { "icon": "x" }, "a_more": { "icon": "y" } } })";
+			std::string Text{ R"({ "nodes": { "a": { "icon": "x" }, "a_more": { "icon": "y" } } })" };
 			InContext.Expect(model::UpgradeTree::PatchNodeIcon(Text, "a", "flash"), "the node is found");
 			InContext.Expect(Text == R"({ "nodes": { "a": { "icon": "flash" }, "a_more": { "icon": "y" } } })", "only its icon changes"); });
 
 	InSuite.Add("Upgrade tree: a moved branch point rewrites only its numbers", [](TestContext& InContext)
 		{
-			std::string Text = R"({ "branches": [ { "id": "a", "anchor": [ 1, 2 ] }, { "id": "b", "anchor": [ 3, -4 ] } ] })";
+			std::string Text{ R"({ "branches": [ { "id": "a", "anchor": [ 1, 2 ] }, { "id": "b", "anchor": [ 3, -4 ] } ] })" };
 			InContext.Expect(model::UpgradeTree::PatchBranchPoint(Text, "b", "anchor", model::Vec2f(120.0f, -7.0f)), "the point is found");
 			InContext.Expect(Text == R"({ "branches": [ { "id": "a", "anchor": [ 1, 2 ] }, { "id": "b", "anchor": [ 120, -7 ] } ] })", "only its two numbers change");
 			InContext.Expect(!model::UpgradeTree::PatchBranchPoint(Text, "a", "step", model::Vec2f()), "a key the branch does not have is not taken from the next"); });
@@ -230,8 +230,8 @@ void AddUpgradeTreeTests(TestSuite& InSuite)
 						model::UpgradeTree Tree;
 						Tree.SetBranches({ { FPersistentString{ "gun" }, Vec2f(0.0f, 0.0f), Vec2f(10.0f, 100.0f), Vec2f(0.0f, 50.0f) },
 							{ FPersistentString{ "hull" }, Vec2f(5.0f, 5.0f), Vec2f(100.0f, 0.0f), Vec2f(40.0f, 0.0f) } });
-						const TArray<FPersistentString> Skipped = Tree.Build({ { FPersistentString{ "unlock" }, FPersistentString{ "gun" }, 0, FPersistentString{} },{ FPersistentString{ "reload" }, FPersistentString{ "gun" }, 1, FPersistentString{ "unlock" } },
-							{ FPersistentString{ "armor" }, FPersistentString{ "hull" }, 0, FPersistentString{ "reload" } },{ FPersistentString{ "lost" }, FPersistentString{ "nowhere" }, 0, FPersistentString{} } });
+						const TArray<FPersistentString> Skipped{ Tree.Build({ { FPersistentString{ "unlock" }, FPersistentString{ "gun" }, 0, FPersistentString{} },{ FPersistentString{ "reload" }, FPersistentString{ "gun" }, 1, FPersistentString{ "unlock" } },
+							{ FPersistentString{ "armor" }, FPersistentString{ "hull" }, 0, FPersistentString{ "reload" } },{ FPersistentString{ "lost" }, FPersistentString{ "nowhere" }, 0, FPersistentString{} } }) };
 						InContext.ExpectEqual(Tree.GetNodeCount(), 3, "the node on an unknown branch is left out");
 						InContext.ExpectEqual(static_cast<int>(Skipped.Size()), 1, "and reported");
 						InContext.Expect(Tree.GetPosition(Tree.FindNode("reload")).IsNear(Vec2f(10.0f, 150.0f), 0.01f), "step 1 is one step from the anchor");

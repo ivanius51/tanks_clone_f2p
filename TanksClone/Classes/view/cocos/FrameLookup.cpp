@@ -12,20 +12,20 @@ namespace game::view::cocos
 {
 namespace
 {
-	constexpr int PlaceholderSide = 16;
-	constexpr int PlaceholderCell = 4;
+	constexpr int PlaceholderSide{ 16 };
+	constexpr int PlaceholderCell{ 4 };
 	// A name no atlas uses; the frame cache owns the placeholder under it, so it goes with the cache.
 	constexpr const char* PlaceholderName = "__missing_frame__";
 
 	// Magenta and black checker: impossible to mistake for real art.
 	cocos2d::SpriteFrame* CreatePlaceholderFrame()
 	{
-		std::array<unsigned char, PlaceholderSide * PlaceholderSide * 4> Pixels = {};
+		std::array<unsigned char, PlaceholderSide * PlaceholderSide * 4> Pixels{};
 		for (int Y = 0; Y < PlaceholderSide; ++Y)
 		{
 			for (int X = 0; X < PlaceholderSide; ++X)
 			{
-				const bool bMagenta = ((X / PlaceholderCell) + (Y / PlaceholderCell)) % 2 == 0;
+				const bool bMagenta{ ((X / PlaceholderCell) + (Y / PlaceholderCell)) % 2 == 0 };
 				unsigned char* const Pixel = &Pixels[(Y * PlaceholderSide + X) * 4];
 				Pixel[0] = bMagenta ? 255 : 0;
 				Pixel[1] = 0;
@@ -64,7 +64,7 @@ namespace
 
 cocos2d::SpriteFrame* FindFrame(const std::string& InName)
 {
-	ResourceManager& Resources = GameContext::Get<ResourceManager>();
+	ResourceManager& Resources{ GameContext::Get<ResourceManager>() };
 	if (cocos2d::SpriteFrame* const Frame = cocos2d::SpriteFrameCache::getInstance()->getSpriteFrameByName(InName))
 	{
 		Resources.ReportOk(ResourceManager::FrameKind, InName);

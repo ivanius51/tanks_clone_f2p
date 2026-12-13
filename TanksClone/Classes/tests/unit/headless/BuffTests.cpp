@@ -178,7 +178,7 @@ void AddBuffTests(TestSuite& InSuite)
 
 	InSuite.Add("Buffs: a stacking buff applies its modifiers once per stack up to MaxStacks", [](TestContext& InContext)
 		{
-						BuffDef Slow = MakeBuff("slow", 3.0f);
+						BuffDef Slow{ MakeBuff("slow", 3.0f) };
 						Slow.MaxStacks = 2;
 						Slow.Modifiers.PushBack(StatModifier{});
 						BuffSet CurrentBuffs;
@@ -200,9 +200,9 @@ void AddBuffTests(TestSuite& InSuite)
 						BuffSet CurrentBuffs;
 						InContext.Expect(!CurrentBuffs.IsInvulnerable(), "not invulnerable at first");
 
-						BuffDef Shield = MakeBuff("shield", 2.0f);
+						BuffDef Shield{ MakeBuff("shield", 2.0f) };
 						Shield.bInvulnerable = true;
-						BuffDef Fast = MakeBuff("fast", 2.0f);
+						BuffDef Fast{ MakeBuff("fast", 2.0f) };
 						Fast.Modifiers.PushBack({ StatType::Speed, 0.0f, 2.0f });
 						CurrentBuffs.Add(Shield);
 						CurrentBuffs.Add(Fast);

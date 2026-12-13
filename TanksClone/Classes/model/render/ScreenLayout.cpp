@@ -8,7 +8,7 @@ namespace game::model
 
 bool EnumFromName(const std::string_view InName, ScreenAnchor& OutAnchor)
 {
-	constexpr std::array<std::string_view, 9> Names = { "bottom_left", "bottom", "bottom_right", "left", "center", "right", "top_left", "top", "top_right" };
+	constexpr std::array<std::string_view, 9> Names{ "bottom_left", "bottom", "bottom_right", "left", "center", "right", "top_left", "top", "top_right" };
 	static_assert(static_cast<std::size_t>(ScreenAnchor::TopRight) + 1 == Names.size(), "one name per anchor, in order");
 	for (std::size_t Index = 0; Index < Names.size(); ++Index)
 	{
@@ -22,9 +22,10 @@ bool EnumFromName(const std::string_view InName, ScreenAnchor& OutAnchor)
 }
 
 ScreenLayout::ScreenLayout(const Vec2f& InDesignSize, const Vec2f& InFrameSize)
-	: DesignSize(InDesignSize), FrameSize(InFrameSize)
+	: DesignSize(InDesignSize)
+	, FrameSize(InFrameSize)
 {
-	const bool bValid = DesignSize.X > 0.0f && DesignSize.Y > 0.0f && FrameSize.X > 0.0f && FrameSize.Y > 0.0f;
+	const bool bValid{ DesignSize.X > 0.0f && DesignSize.Y > 0.0f && FrameSize.X > 0.0f && FrameSize.Y > 0.0f };
 	if (!bValid)
 	{
 		FrameSize = DesignSize;
@@ -59,19 +60,28 @@ RectF ScreenLayout::GetVisibleRect() const
 
 Vec2f ScreenLayout::GetAnchor(const ScreenAnchor InAnchor) const
 {
-	const RectF Visible = GetVisibleRect();
-	const Vec2f Center = Visible.GetCenter();
+	const RectF Visible{ GetVisibleRect() };
+	const Vec2f Center{ Visible.GetCenter() };
 	switch (InAnchor)
 	{
-		case ScreenAnchor::BottomLeft: return Vec2f(Visible.GetMinX(), Visible.GetMinY());
-		case ScreenAnchor::Bottom: return Vec2f(Center.X, Visible.GetMinY());
-		case ScreenAnchor::BottomRight: return Vec2f(Visible.GetMaxX(), Visible.GetMinY());
-		case ScreenAnchor::Left: return Vec2f(Visible.GetMinX(), Center.Y);
-		case ScreenAnchor::Right: return Vec2f(Visible.GetMaxX(), Center.Y);
-		case ScreenAnchor::TopLeft: return Vec2f(Visible.GetMinX(), Visible.GetMaxY());
-		case ScreenAnchor::Top: return Vec2f(Center.X, Visible.GetMaxY());
-		case ScreenAnchor::TopRight: return Vec2f(Visible.GetMaxX(), Visible.GetMaxY());
-		default: return Center;
+	case ScreenAnchor::BottomLeft:
+		return Vec2f(Visible.GetMinX(), Visible.GetMinY());
+	case ScreenAnchor::Bottom:
+		return Vec2f(Center.X, Visible.GetMinY());
+	case ScreenAnchor::BottomRight:
+		return Vec2f(Visible.GetMaxX(), Visible.GetMinY());
+	case ScreenAnchor::Left:
+		return Vec2f(Visible.GetMinX(), Center.Y);
+	case ScreenAnchor::Right:
+		return Vec2f(Visible.GetMaxX(), Center.Y);
+	case ScreenAnchor::TopLeft:
+		return Vec2f(Visible.GetMinX(), Visible.GetMaxY());
+	case ScreenAnchor::Top:
+		return Vec2f(Center.X, Visible.GetMaxY());
+	case ScreenAnchor::TopRight:
+		return Vec2f(Visible.GetMaxX(), Visible.GetMaxY());
+	default:
+		return Center;
 	}
 }
 

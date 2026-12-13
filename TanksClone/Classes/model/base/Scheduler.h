@@ -20,7 +20,7 @@ using FScheduleHandle = TStrongType<std::uint32_t, struct ScheduleHandleTag>;
 
 class Scheduler : public FNonCopyableNonMovable
 {
-	std::uint32_t LastRunCount = 0;
+	std::uint32_t LastRunCount{ 0 };
 	TOptional<std::uint32_t> RunLimit;
 
 public:
@@ -63,14 +63,14 @@ private:
 	struct Entry
 	{
 		Handle Id;
-		double Time = 0.0;
+		double Time{ 0.0 };
 		Callback Action;
 	};
 
 	TArray<Entry> Pending;
 	std::uint32_t NextId{ 1U };
-	double LastNow = 0.0;
-	const SimulationClock* Clock = nullptr;
-	double TickedSeconds = 0.0;
+	double LastNow{ 0.0 };
+	const SimulationClock* Clock{ nullptr };
+	double TickedSeconds{ 0.0 };
 };
 } // namespace game::model

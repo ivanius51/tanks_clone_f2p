@@ -11,8 +11,8 @@ namespace game::view::cocos
 
 namespace
 {
-	constexpr float StripThickness = 3.0f;
-	constexpr int MaxStrips = 200;
+	constexpr float StripThickness{ 3.0f };
+	constexpr int MaxStrips{ 200 };
 
 	// How far a strip is cut in from the side by a rounded corner, InDistance from the near edge.
 	float CornerInset(const float InDistance, const float InRadius)
@@ -21,7 +21,7 @@ namespace
 		{
 			return 0.0f;
 		}
-		const float Rise = InRadius - InDistance;
+		const float Rise{ InRadius - InDistance };
 		return InRadius - std::sqrt(std::max(InRadius * InRadius - Rise * Rise, 0.0f));
 	}
 }
@@ -32,21 +32,21 @@ void FillGradientRect(cocos2d::DrawNode* const InNode, const cocos2d::Size& InHa
 	{
 		return;
 	}
-	const bool bVertical = InGradient.Direction == model::GradientDirection::Vertical;
-	const float Along = bVertical ? InHalf.height : InHalf.width;
-	const float Across = bVertical ? InHalf.width : InHalf.height;
-	const float Radius = std::clamp(InRadius, 0.0f, std::min(InHalf.width, InHalf.height));
-	const int Strips = std::clamp(static_cast<int>(std::ceil(Along * 2.0f / StripThickness)), 1, MaxStrips);
-	const float Step = Along * 2.0f / static_cast<float>(Strips);
+	const bool bVertical{ InGradient.Direction == model::GradientDirection::Vertical };
+	const float Along{ bVertical ? InHalf.height : InHalf.width };
+	const float Across{ bVertical ? InHalf.width : InHalf.height };
+	const float Radius{ std::clamp(InRadius, 0.0f, std::min(InHalf.width, InHalf.height)) };
+	const int Strips{ std::clamp(static_cast<int>(std::ceil(Along * 2.0f / StripThickness)), 1, MaxStrips) };
+	const float Step{ Along * 2.0f / static_cast<float>(Strips) };
 	for (int Index = 0; Index < Strips; ++Index)
 	{
-		const float Start = static_cast<float>(Index) * Step;
-		const float Middle = Start + Step / 2.0f;
-		const float Inset = std::max(CornerInset(Middle, Radius), CornerInset(Along * 2.0f - Middle, Radius));
+		const float Start{ static_cast<float>(Index) * Step };
+		const float Middle{ Start + Step / 2.0f };
+		const float Inset{ std::max(CornerInset(Middle, Radius), CornerInset(Along * 2.0f - Middle, Radius)) };
 		const cocos2d::Color4F Color(ToCocos(InGradient.Sample(Middle / (Along * 2.0f))));
 		// The overlap of one unit hides hairlines between neighbouring strips.
-		const float Near = Start;
-		const float Far = std::min(Start + Step + 1.0f, Along * 2.0f);
+		const float Near{ Start };
+		const float Far{ std::min(Start + Step + 1.0f, Along * 2.0f) };
 		if (bVertical)
 		{
 			InNode->drawSolidRect(cocos2d::Vec2(-Across + Inset, Along - Far), cocos2d::Vec2(Across - Inset, Along - Near), Color);

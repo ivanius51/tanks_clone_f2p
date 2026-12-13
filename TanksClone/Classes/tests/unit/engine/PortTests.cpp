@@ -185,7 +185,7 @@ void AddPortTests(TestSuite& InSuite)
 						InContext.Expect(Library.MakeLevelId() == "custom_2", "next free id");
 						InContext.Expect(model::CustomLibrary::LevelFileName("desert_run") == "level_desert_run.json", "level file name");
 
-						const std::string_view CampaignId = Library.AddCampaign("Desert");
+						const std::string_view CampaignId{ Library.AddCampaign("Desert") };
 						InContext.Expect(CampaignId == "campaign_1" && Library.AddCampaign("Other") == "campaign_2", "campaign ids");
 						InContext.Expect(Library.SetCampaignLevels(CampaignId, TArray<FPersistentString>{ FPersistentString("desert_run"), FPersistentString("missing"), FPersistentString("custom_1") }), "campaign levels set");
 						InContext.Expect(Library.FindCampaign(CampaignId)->LevelIds == TArray<FPersistentString>{ FPersistentString("desert_run"), FPersistentString("custom_1") }, "unknown levels are dropped, order kept");
@@ -239,8 +239,8 @@ void AddPortTests(TestSuite& InSuite)
 						Members.InsertOrAssign("inner", model::JsonValue(std::move(Inner)));
 						const model::JsonValue Original{ std::move(Members) };
 
-						bool bOk = false;
-						const model::JsonValue Parsed = model::JsonValue::Parse(Original.ToString(), &bOk);
+						bool bOk{ false };
+						const model::JsonValue Parsed{ model::JsonValue::Parse(Original.ToString(), &bOk) };
 						InContext.Expect(bOk, "the text is valid JSON");
 						InContext.Expect(Parsed == Original, "the value survives the round trip"); });
 
@@ -265,20 +265,20 @@ void AddPortTests(TestSuite& InSuite)
 
 						Original.Id = FPersistentString{ "owner-id" };
 						Original.Name = "Player 1";
-						const auto Node = JsonConfigNode::Parse(ProfileSerializer::ToJson(Original), "test");
-						const PlayerProfile Read = ProfileSerializer::FromJson(*Node);
-						const auto SettingsNode = JsonConfigNode::Parse(ProfileSerializer::SettingsToJson(OriginalSettings), "settings");
-						const DeviceSettings ReadSettings = ProfileSerializer::SettingsFromJson(*SettingsNode);
+						const auto Node{ JsonConfigNode::Parse(ProfileSerializer::ToJson(Original), "test") };
+						const PlayerProfile Read{ ProfileSerializer::FromJson(*Node) };
+						const auto SettingsNode{ JsonConfigNode::Parse(ProfileSerializer::SettingsToJson(OriginalSettings), "settings") };
+						const DeviceSettings ReadSettings{ ProfileSerializer::SettingsFromJson(*SettingsNode) };
 						InContext.Expect(Read.Coins == 123 && Read.BestScore == 4567 && Read.LevelsCompleted == 3, "progress");
 						InContext.Expect(Read.Upgrades == Original.Upgrades, "upgrades");
 						InContext.Expect(ReadSettings.CurrentLanguage == "pl" && !ReadSettings.bSoundEnabled && ReadSettings.FpsLimit == 144 && !ReadSettings.bVerticalSync, "settings");
 						InContext.Expect(ReadSettings.CurrentWindowMode == EWindowMode::Borderless && ReadSettings.MapScale == 75, "window");
 						InContext.Expect(ReadSettings.WindowPosition && ReadSettings.WindowPosition.Get().X == -20 && ReadSettings.WindowPosition.Get().Y == 30, "window position");
 						InContext.Expect(ReadSettings.ArtStyle == static_cast<int32>(EArtStyle::PixelArt) && ReadSettings.EffectsVolume == 40, "art style and volume");
-						const auto OldProfile = JsonConfigNode::Parse("{\"texture_quality\": 0}", "old");
+						const auto OldProfile{ JsonConfigNode::Parse("{\"texture_quality\": 0}", "old") };
 						InContext.Expect(ProfileSerializer::FromJson(*OldProfile, &OriginalSettings).Id.IsEmpty(), "legacy profile loads without an ID");
 						InContext.Expect(OriginalSettings.ArtStyle == static_cast<int32>(EArtStyle::PixelArt), "an old SD profile becomes pixel art");
-						const auto OldQuality = JsonConfigNode::Parse("{\"graphics_quality\": 3}", "old");
+						const auto OldQuality{ JsonConfigNode::Parse("{\"graphics_quality\": 3}", "old") };
 						InContext.ExpectEqual(ProfileSerializer::FromJson(*OldQuality, &OriginalSettings).Coins, 0, "legacy profile defaults to zero coins");
 						InContext.ExpectEqual(OriginalSettings.GraphicsQualityLevel, static_cast<int32>(model::GraphicsQuality::High), "an old quality index loses Very Low");
 
@@ -286,15 +286,15 @@ void AddPortTests(TestSuite& InSuite)
 						{
 							DeviceSettings WithMode;
 							WithMode.CurrentWindowMode = Mode;
-							const auto ModeNode = JsonConfigNode::Parse(ProfileSerializer::SettingsToJson(WithMode), "test");
+							const auto ModeNode{ JsonConfigNode::Parse(ProfileSerializer::SettingsToJson(WithMode), "test") };
 							InContext.Expect(ProfileSerializer::SettingsFromJson(*ModeNode).CurrentWindowMode == Mode, "every window mode survives save and load");
 						}
-						const auto UnknownMode = JsonConfigNode::Parse("{\"window_mode\": 99}", "test");
+						const auto UnknownMode{ JsonConfigNode::Parse("{\"window_mode\": 99}", "test") };
 						InContext.Expect(ProfileSerializer::SettingsFromJson(*UnknownMode).CurrentWindowMode == EWindowMode::Windowed, "an unknown mode falls back to a window");
 
-						const auto Empty = JsonConfigNode::Parse("{}", "test");
-						const PlayerProfile Fresh = ProfileSerializer::FromJson(*Empty);
-						const DeviceSettings FreshSettings = ProfileSerializer::SettingsFromJson(*Empty);
+						const auto Empty{ JsonConfigNode::Parse("{}", "test") };
+						const PlayerProfile Fresh{ ProfileSerializer::FromJson(*Empty) };
+						const DeviceSettings FreshSettings{ ProfileSerializer::SettingsFromJson(*Empty) };
 						InContext.Expect(Fresh.Coins == 0 && FreshSettings.bSoundEnabled && FreshSettings.FpsLimit == 60 && !FreshSettings.WindowPosition, "missing keys give defaults"); });
 
 	InSuite.Add("ScreenLayout: any aspect ratio fills the window, the design area stays whole and centred", [](TestContext& InContext)
@@ -307,12 +307,12 @@ void AddPortTests(TestSuite& InSuite)
 						for (const auto& [Name, Frame] : Frames)
 						{
 							const model::ScreenLayout Layout(Design, Frame);
-							const model::Vec2f Visible = Layout.GetVisibleSize();
+							const model::Vec2f Visible{ Layout.GetVisibleSize() };
 							InContext.ExpectNear(Visible.X * Layout.GetScale(), Frame.X, 0.5f, Name + ": the visible width fills the window");
 							InContext.ExpectNear(Visible.Y * Layout.GetScale(), Frame.Y, 0.5f, Name + ": the visible height fills the window");
 							InContext.Expect(Visible.X >= Design.X - 0.01f && Visible.Y >= Design.Y - 0.01f, Name + ": the design area is never cut");
 							InContext.Expect(std::fabs(Visible.X - Design.X) < 0.01f || std::fabs(Visible.Y - Design.Y) < 0.01f, Name + ": the design area touches two edges");
-							const model::RectF Rect = Layout.GetVisibleRect();
+							const model::RectF Rect{ Layout.GetVisibleRect() };
 							InContext.ExpectNear(Rect.GetCenter().X, Design.X / 2, 0.01f, Name + ": centred across");
 							InContext.ExpectNear(Rect.GetCenter().Y, Design.Y / 2, 0.01f, Name + ": centred up and down");
 						}
@@ -320,18 +320,18 @@ void AddPortTests(TestSuite& InSuite)
 						const model::ScreenLayout Wide(Design, model::Vec2f(1920.0f, 1080.0f));
 						InContext.ExpectNear(Wide.GetScale(), 1.25f, 0.001f, "16:9 scale");
 						InContext.ExpectNear(Wide.GetDesignOffset().X, 256.0f, 0.01f, "16:9: 256 extra units on each side");
-						const model::Vec2f TopRight = Wide.GetAnchor(model::ScreenAnchor::TopRight);
-						const model::Vec2f BottomLeft = Wide.GetAnchor(model::ScreenAnchor::BottomLeft);
+						const model::Vec2f TopRight{ Wide.GetAnchor(model::ScreenAnchor::TopRight) };
+						const model::Vec2f BottomLeft{ Wide.GetAnchor(model::ScreenAnchor::BottomLeft) };
 						InContext.Expect(std::fabs(TopRight.X - 1280.0f) < 0.01f && std::fabs(TopRight.Y - 864.0f) < 0.01f, "16:9: the top right corner");
 						InContext.Expect(std::fabs(BottomLeft.X + 256.0f) < 0.01f && std::fabs(BottomLeft.Y) < 0.01f, "16:9: the bottom left corner is left of the design area");
-						const model::Vec2f Placed = Wide.Place(model::ScreenAnchor::TopLeft, model::Vec2f(16.0f, -48.0f));
+						const model::Vec2f Placed{ Wide.Place(model::ScreenAnchor::TopLeft, model::Vec2f(16.0f, -48.0f)) };
 						InContext.Expect(std::fabs(Placed.X + 240.0f) < 0.01f && std::fabs(Placed.Y - 816.0f) < 0.01f, "16:9: a point placed from the top left corner");
 
 						const model::ScreenLayout Old(Design, model::Vec2f(1024.0f, 768.0f));
 						InContext.ExpectNear(Old.GetVisibleSize().X, 1152.0f, 0.01f, "4:3 is wider than the design area");
 						const model::ScreenLayout Phone(Design, model::Vec2f(1080.0f, 1920.0f));
 						InContext.Expect(Phone.GetDesignOffset().X == 0.0f && Phone.GetDesignOffset().Y > 400.0f, "a tall phone gets the extra room above and below");
-						const model::Vec2f Bottom = Phone.GetAnchor(model::ScreenAnchor::Bottom);
+						const model::Vec2f Bottom{ Phone.GetAnchor(model::ScreenAnchor::Bottom) };
 						InContext.Expect(std::fabs(Bottom.X - 512.0f) < 0.01f && Bottom.Y < 0.0f, "a tall phone: the bottom edge is below the design area");
 
 						const model::ScreenLayout Broken(Design, model::Vec2f(0.0f, 0.0f));
@@ -339,38 +339,38 @@ void AddPortTests(TestSuite& InSuite)
 
 	InSuite.Add("Splash: a small window centred on the work area, never bigger than it", [](TestContext& InContext)
 		{
-						const PixelRect Work = { 0, 0, 1920, 1040 };
-						const PixelRect Rect = ComputeSplashRect({ 512, 432 }, Work);
+						const PixelRect Work{ 0, 0, 1920, 1040 };
+						const PixelRect Rect{ ComputeSplashRect({ 512, 432 }, Work) };
 						InContext.Expect(Rect.Left == 704 && Rect.Top == 304 && Rect.Right == 1216 && Rect.Bottom == 736, "centred on a 1080p work area");
-						const PixelRect Second = ComputeSplashRect({ 512, 432 }, { -1280, 100, 0, 1124 });
+						const PixelRect Second{ ComputeSplashRect({ 512, 432 }, { -1280, 100, 0, 1124 }) };
 						InContext.Expect(Second.Left == -896 && Second.Top == 396, "a work area left of the primary one");
-						const PixelRect Tiny = ComputeSplashRect({ 512, 432 }, { 0, 0, 400, 300 });
+						const PixelRect Tiny{ ComputeSplashRect({ 512, 432 }, { 0, 0, 400, 300 }) };
 						InContext.Expect(Tiny.Left == 0 && Tiny.Top == 0 && Tiny.Right == 400 && Tiny.Bottom == 300, "a tiny area: the splash fills it");
-						const PixelSize Size = GetSplashSize(GameContext::Get<UiStyle>().GetSplash().Width);
+						const PixelSize Size{ GetSplashSize(GameContext::Get<UiStyle>().GetSplash().Width) };
 						InContext.ExpectNear(static_cast<float>(Size.Width) / Size.Height, DesignWidth / DesignHeight, 0.01f, "the splash has the design proportions");
 						InContext.Expect(Size.Width < DesignWidth, "and is smaller than the design size"); });
 
 #if (CC_TARGET_PLATFORM == CC_PLATFORM_WIN32)
 	InSuite.Add("Splash: a borderless splash shows while the game window waits hidden for its saved place", [](TestContext& InContext)
 		{
-						const HWND Window = CheckedCast<cocos2d::GLViewImpl>(cocos2d::Director::getInstance()->getOpenGLView())->getWin32Window();
-						const DeviceSettings& Saved = GameContext::Get<ProfileManager>().GetSettings();
+						const HWND Window{ CheckedCast<cocos2d::GLViewImpl>(cocos2d::Director::getInstance()->getOpenGLView())->getWin32Window() };
+						const DeviceSettings& Saved{ GameContext::Get<ProfileManager>().GetSettings() };
 						ApplyWindowMode(Saved.CurrentWindowMode);
-						const PixelPoint StartPosition = GetWindowPosition();
-						bool bShownEvent = false;
+						const PixelPoint StartPosition{ GetWindowPosition() };
+						bool bShownEvent{ false };
 						auto Listener = cocos2d::Director::getInstance()->getEventDispatcher()->addCustomEventListener(GameWindowShownEvent,
 							[&bShownEvent](cocos2d::EventCustom*) { bShownEvent = true; });
 
 						SplashWindow Splash;
 						InContext.Expect(Splash.Open(GetSplashSize(480), false, viewmodel::SplashStyle()) && Splash.IsOpen(), "the splash opens");
-						const PixelRect Rect = Splash.GetRect();
+						const PixelRect Rect{ Splash.GetRect() };
 						InContext.Expect(Rect.Right - Rect.Left == GetSplashSize(480).Width && Rect.Bottom - Rect.Top == GetSplashSize(480).Height, "at the splash size, without a frame");
 						HideGameWindowUntilPlaced(false);
 						InContext.Expect(IsGameWindowHiddenUntilPlaced() && !IsWindowVisible(Window), "the game window is hidden");
 
 						ApplyWindowMode(Saved.CurrentWindowMode, StartPosition);
 						InContext.Expect(!IsGameWindowHiddenUntilPlaced() && IsWindowVisible(Window) && bShownEvent, "shown once placed, and it says so");
-						const PixelSize Expected = GetExpectedWindowedSize();
+						const PixelSize Expected{ GetExpectedWindowedSize() };
 						InContext.Expect(GetWindowClientSize().Width == Expected.Width && GetWindowClientSize().Height == Expected.Height, "at the saved size");
 						InContext.Expect(GetWindowPosition().X == StartPosition.X && GetWindowPosition().Y == StartPosition.Y, "at the saved place");
 						Splash.Close();
@@ -381,19 +381,19 @@ void AddPortTests(TestSuite& InSuite)
 	InSuite.Add("Borderless window: as big as asked, never over the screen, centred on it", [](TestContext& InContext)
 		{
 						const PixelRect Screen{ 100, 50, 2660, 1490 };
-						const PixelRect Fits = ComputeBorderlessRect({ 1000, 600 }, Screen);
+						const PixelRect Fits{ ComputeBorderlessRect({ 1000, 600 }, Screen) };
 						InContext.Expect(Fits.Right - Fits.Left == 1000 && Fits.Bottom - Fits.Top == 600, "the asked size");
 						InContext.Expect(Fits.Left == 880 && Fits.Top == 470, "centred");
-						const PixelRect Full = ComputeBorderlessRect({ 2560, 1440 }, Screen);
+						const PixelRect Full{ ComputeBorderlessRect({ 2560, 1440 }, Screen) };
 						InContext.Expect(Full.Left == Screen.Left && Full.Top == Screen.Top && Full.Right == Screen.Right && Full.Bottom == Screen.Bottom, "full height of the screen, not less");
-						const PixelRect Capped = ComputeBorderlessRect({ 5000, 3000 }, Screen);
+						const PixelRect Capped{ ComputeBorderlessRect({ 5000, 3000 }, Screen) };
 						InContext.Expect(Capped.Right - Capped.Left == 2560 && Capped.Bottom - Capped.Top == 1440, "capped to the screen"); });
 
 	InSuite.Add("Showcase: --window=WxH sets the window size of the pictures", [](TestContext& InContext)
 		{
-						const auto Wide = ParseShowcaseWindow("TanksClone.exe --showcase out --window=1600x900 --background");
+						const auto Wide{ ParseShowcaseWindow("TanksClone.exe --showcase out --window=1600x900 --background") };
 						InContext.Expect(Wide && Wide->Width == 1600 && Wide->Height == 900, "a size in the middle of the line");
-						const auto Last = ParseShowcaseWindow("--showcase out --window=1024X768");
+						const auto Last{ ParseShowcaseWindow("--showcase out --window=1024X768") };
 						InContext.Expect(Last && Last->Width == 1024 && Last->Height == 768, "a size at the end, capital X");
 						InContext.Expect(!ParseShowcaseWindow("--showcase out") && !ParseShowcaseWindow("--window=big") && !ParseShowcaseWindow("--window=0x5"), "none or a bad one"); });
 
@@ -409,22 +409,22 @@ void AddPortTests(TestSuite& InSuite)
 						InContext.Expect(Defaults.Get(ETextSize::Small) < 1.0f && Defaults.Get(ETextSize::Medium) == 1.0f && Defaults.Get(ETextSize::Large) > 1.0f,
 							"by default Small is a little below the design size");
 
-						const auto Node = JsonConfigNode::Parse("{\"text_scales\": [0.8, 1.1, 0.1]}", "test");
-						const TextScales Read = TextScales::FromConfig(*Node);
+						const auto Node{ JsonConfigNode::Parse("{\"text_scales\": [0.8, 1.1, 0.1]}", "test") };
+						const TextScales Read{ TextScales::FromConfig(*Node) };
 						InContext.ExpectNear(Read.Get(ETextSize::Small), 0.8f, 0.001f, "small from the config");
 						InContext.ExpectNear(Read.Get(ETextSize::Medium), 1.1f, 0.001f, "medium from the config");
 						InContext.ExpectNear(Read.Get(ETextSize::Large), TextScales::MinScale, 0.001f, "a tiny factor is raised to the minimum");
-						const auto Short = JsonConfigNode::Parse("{\"text_scales\": [0.95]}", "test");
+						const auto Short{ JsonConfigNode::Parse("{\"text_scales\": [0.95]}", "test") };
 						InContext.ExpectNear(TextScales::FromConfig(*Short).Get(ETextSize::Large), Defaults.Get(ETextSize::Large), 0.001f, "missing factors keep their defaults");
 
-						const TextScales& Shipped = GameContext::Get<UiStyle>().GetWidgets().TextScales;
+						const TextScales& Shipped{ GameContext::Get<UiStyle>().GetWidgets().TextScales };
 						InContext.Expect(Shipped.Get(ETextSize::Small) < Shipped.Get(ETextSize::Medium) && Shipped.Get(ETextSize::Medium) < Shipped.Get(ETextSize::Large),
 							"the shipped sizes grow from Small to Large");
 
 						DeviceSettings Original;
 						InContext.Expect(Original.CurrentTextSize == ETextSize::Small, "new device settings use Small");
 						Original.CurrentTextSize = ETextSize::Large;
-						const auto Saved = JsonConfigNode::Parse(ProfileSerializer::SettingsToJson(Original), "test");
+						const auto Saved{ JsonConfigNode::Parse(ProfileSerializer::SettingsToJson(Original), "test") };
 						InContext.Expect(ProfileSerializer::SettingsFromJson(*Saved).CurrentTextSize == ETextSize::Large, "the text size survives saving device settings"); });
 
 	InSuite.Add("Storage: an old profile.plist is converted once to profile.json", [](TestContext& InContext)
@@ -437,17 +437,17 @@ void AddPortTests(TestSuite& InSuite)
 						InContext.Expect(view::cocos::MigrateLegacyProfile(Storage), "the old file is converted");
 						InContext.Expect(Storage.Exists("profile.plist"), "the old file stays");
 
-						const auto Node = JsonConfigNode::Parse(Storage.Files["profile.json"], "test");
+						const auto Node{ JsonConfigNode::Parse(Storage.Files["profile.json"], "test") };
 						DeviceSettings Settings;
-						const PlayerProfile Read = ProfileSerializer::FromJson(*Node, &Settings);
+						const PlayerProfile Read{ ProfileSerializer::FromJson(*Node, &Settings) };
 						InContext.Expect(Read.Coins == 42 && !Settings.bSoundEnabled && Read.Upgrades.Find("armor") != nullptr && *Read.Upgrades.Find("armor") == 2, "the progress carries over");
 						InContext.Expect(!view::cocos::MigrateLegacyProfile(Storage), "an existing profile.json is never overwritten"); });
 
 	InSuite.Add("AudioManager: sounds go through the audio port, nothing plays while disabled", [](TestContext& InContext)
 		{
-						AudioManager& Audio = GameContext::Get<AudioManager>();
-						const bool bWasEnabled = Audio.IsEnabled();
-						const float WasVolume = Audio.GetVolume();
+						AudioManager& Audio{ GameContext::Get<AudioManager>() };
+						const bool bWasEnabled{ Audio.IsEnabled() };
+						const float WasVolume{ Audio.GetVolume() };
 						FakeAudioOutput Fake;
 						Audio.SetOutput(&Fake);
 						Audio.SetEnabled(true);

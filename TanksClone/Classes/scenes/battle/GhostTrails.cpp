@@ -17,7 +17,7 @@ namespace
 		TArray<model::GhostTrack> Attempts;
 	};
 	GhostBook GGhosts;
-	constexpr std::size_t MaxGhosts = 12;
+	constexpr std::size_t MaxGhosts{ 12 };
 }
 
 void GhostTrails::Store(const ReplaySession* const InReplay)
@@ -26,7 +26,7 @@ void GhostTrails::Store(const ReplaySession* const InReplay)
 	{
 		return;
 	}
-	const std::string& Key = InReplay->GetPreconditions().Level;
+	const std::string& Key{ InReplay->GetPreconditions().Level };
 	if (GGhosts.Level != Key)
 	{
 		GGhosts.Level = Key;
@@ -64,7 +64,7 @@ void GhostTrails::Update(const ReplaySession* const InReplay, const float InNow,
 	{
 		if (const model::GhostSample* const Sample = GGhosts.Attempts[Index].Find(InNow))
 		{
-			const float Share = static_cast<float>(Index + 1) / static_cast<float>(GGhosts.Attempts.Size());
+			const float Share{ static_cast<float>(Index + 1) / static_cast<float>(GGhosts.Attempts.Size()) };
 			GhostLayer->drawSolidCircle(cocos2d::Vec2(Sample->Position.X, Sample->Position.Y), TileSize * 0.3f, 0.0f, 20, cocos2d::Color4F(1.0f - Share, 0.5f, Share, 0.35f));
 		}
 	}

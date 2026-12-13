@@ -12,7 +12,7 @@ namespace game
 
 namespace ports
 {
-class IAudioOutput;
+	class IAudioOutput;
 } // namespace ports
 
 class SoundResource;
@@ -28,7 +28,7 @@ struct SoundRegistry final : public TBaseSoundRegistry
 {
 	using Callback = TFunction<void(FSoundHandle), model::ResourceCallbackInlineSize>;
 
-	ports::IAudioOutput* Audio = nullptr;
+	ports::IAudioOutput* Audio{ nullptr };
 };
 
 /** One sound effect loaded into the audio engine's cache. It stays cached while a handle to it exists. */

@@ -75,7 +75,7 @@ public:
 	TArray<std::pair<std::string, float>> Played;
 	TArray<std::string> Preloaded;
 	TArray<std::string> Unloaded;
-	int StopCount = 0;
+	int StopCount{ 0 };
 };
 
 /** A storage port that keeps its files in memory. */
@@ -100,8 +100,8 @@ public:
 /** A small data type that reads itself, for the IConfigNode tests. */
 struct TestWaveDef
 {
-	int Count = 0;
-	float Delay = 0.0f;
+	int Count{ 0 };
+	float Delay{ 0.0f };
 
 	bool FromConfig(const model::IConfigNode& InNode)
 	{

@@ -15,9 +15,9 @@ namespace game::model
 struct GameEvent
 {
 	FTransientString Name;
-	double Time = 0.0;
+	double Time{ 0.0 };
 	/** Who it happened to (an object id of the level), 0 when it belongs to no one. */
-	std::uint64_t Subject = 0;
+	std::uint64_t Subject{ 0 };
 };
 
 /**
@@ -43,15 +43,15 @@ public:
 private:
 	struct Subscription
 	{
-		ListenerId Id = 0;
+		ListenerId Id{ 0 };
 		FTransientString Name;
-		std::uint64_t Subject = 0;
+		std::uint64_t Subject{ 0 };
 		Listener Call;
 	};
 
 	TArray<GameEvent> Log;
 	TArray<Subscription> Subscriptions;
-	ListenerId NextId = 1;
+	ListenerId NextId{ 1 };
 	TMap<FTransientString, int> Counts;
 };
 } // namespace game::model

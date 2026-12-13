@@ -26,8 +26,8 @@ namespace tests
 
 	namespace
 	{
-		constexpr std::string_view ProbeArgument = "--crash-probe=";
-		constexpr std::string_view FolderArgument = "--crash-folder=";
+		constexpr std::string_view ProbeArgument{ "--crash-probe=" };
+		constexpr std::string_view FolderArgument{ "--crash-folder=" };
 		constexpr unsigned long ProbeTimeoutMs = 60000;
 
 		struct ProbeKind
@@ -36,7 +36,7 @@ namespace tests
 			std::string_view Function;
 		};
 
-		constexpr std::array<ProbeKind, 3> ProbeKinds = { {
+		constexpr std::array<ProbeKind, 3> ProbeKinds{ {
 			{ "access", "CrashProbeAccessViolation" },
 			{ "exception", "CrashProbeUncaughtException" },
 			{ "terminate", "CrashProbeTerminate" },
@@ -65,13 +65,13 @@ namespace tests
 		std::string_view FindArgumentValue(const std::string_view InArgument)
 		{
 #if defined(_WIN32)
-			const std::string_view CommandLine = GetCommandLineA();
-			const std::size_t Start = CommandLine.find(InArgument);
+			const std::string_view CommandLine{ GetCommandLineA() };
+			const std::size_t Start{ CommandLine.find(InArgument) };
 			if (Start == std::string_view::npos)
 			{
 				return {};
 			}
-			std::string_view Value = CommandLine.substr(Start + InArgument.size());
+			std::string_view Value{ CommandLine.substr(Start + InArgument.size()) };
 			if (!Value.empty() && Value.front() == '"')
 			{
 				Value.remove_prefix(1);
@@ -93,20 +93,20 @@ namespace tests
 		// Runs this executable with a probe; returns its exit code, or -1 if it could not start or hung.
 		int RunProbeProcess(const std::string_view InKind, const std::filesystem::path& InFolder)
 		{
-			std::array<wchar_t, MAX_PATH> ModulePath = {};
+			std::array<wchar_t, MAX_PATH> ModulePath{};
 			GetModuleFileNameW(nullptr, ModulePath.data(), MAX_PATH);
-			std::wstring CommandLine = L"\"" + std::wstring(ModulePath.data()) + L"\" --background --crash-probe="
-									   + std::wstring(InKind.begin(), InKind.end()) + L" --crash-folder=\"" + InFolder.wstring() + L"\"";
+			std::wstring CommandLine{ L"\"" + std::wstring(ModulePath.data()) + L"\" --background --crash-probe="
+									  + std::wstring(InKind.begin(), InKind.end()) + L" --crash-folder=\"" + InFolder.wstring() + L"\"" };
 
-			STARTUPINFOW Startup = {};
+			STARTUPINFOW Startup{};
 			Startup.cb = sizeof(Startup);
-			PROCESS_INFORMATION Process = {};
+			PROCESS_INFORMATION Process{};
 			// CreateProcessW may write into the command line buffer, so it gets a mutable copy.
 			if (!CreateProcessW(nullptr, CommandLine.data(), nullptr, nullptr, FALSE, 0, nullptr, nullptr, &Startup, &Process))
 			{
 				return -1;
 			}
-			DWORD ExitCode = static_cast<DWORD>(-1);
+			DWORD ExitCode{ static_cast<DWORD>(-1) };
 			if (WaitForSingleObject(Process.hProcess, ProbeTimeoutMs) == WAIT_OBJECT_0)
 			{
 				GetExitCodeProcess(Process.hProcess, &ExitCode);
@@ -132,20 +132,20 @@ namespace tests
 			};
 #if defined(_WIN32)
 			std::error_code Error;
-			const std::filesystem::path Folder = std::filesystem::temp_directory_path(Error)
-												 / ("TanksCloneCrash_" + std::to_string(GetCurrentProcessId()) + "_" + std::string(InKind.Name));
+			const std::filesystem::path Folder{ std::filesystem::temp_directory_path(Error)
+												/ ("TanksCloneCrash_" + std::to_string(GetCurrentProcessId()) + "_" + std::string(InKind.Name)) };
 			std::filesystem::remove_all(Folder, Error);
 			std::filesystem::create_directories(Folder, Error);
 
-			const int ExitCode = RunProbeProcess(InKind.Name, Folder);
+			const int ExitCode{ RunProbeProcess(InKind.Name, Folder) };
 			if (ExitCode != CrashReporter::CrashExitCode)
 			{
 				Fail("exit code " + std::to_string(ExitCode) + ", expected " + std::to_string(CrashReporter::CrashExitCode));
 			}
 
 			std::string Report;
-			std::uintmax_t DumpSize = 0;
-			bool bZip = false;
+			std::uintmax_t DumpSize{ 0 };
+			bool bZip{ false };
 			for (const auto& Entry : std::filesystem::directory_iterator(Folder, Error))
 			{
 				if (Entry.path().extension() == ".txt")

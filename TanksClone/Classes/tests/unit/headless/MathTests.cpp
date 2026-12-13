@@ -46,8 +46,8 @@ void game::tests::AddMathTests(TestSuite& InSuite)
 
 	InSuite.Add("JsonValue: parses objects, arrays and scalars without the engine", [](TestContext& InContext)
 		{
-					bool bOk = false;
-					const model::JsonValue Root = model::JsonValue::Parse(R"({"name":"heavy","health":4,"speed":1.5,"boss":true,"spawners":[1,2,3],"ai":{"think":0.25}})", &bOk);
+					bool bOk{ false };
+					const model::JsonValue Root{ model::JsonValue::Parse(R"({"name":"heavy","health":4,"speed":1.5,"boss":true,"spawners":[1,2,3],"ai":{"think":0.25}})", &bOk) };
 					const model::JsonValue Position(model::Vec2f{ 2.5f, -3.0f });
 					InContext.Expect(bOk && Root.IsObject(), "object parsed");
 					InContext.Expect(Root.GetString("name", "") == "heavy", "string");
@@ -62,19 +62,19 @@ void game::tests::AddMathTests(TestSuite& InSuite)
 
 	InSuite.Add("JsonValue: fallbacks for missing keys, wrong types and bad text", [](TestContext& InContext)
 		{
-					const model::JsonValue Root = model::JsonValue::Parse(R"({"health":"many"})");
+					const model::JsonValue Root{ model::JsonValue::Parse(R"({"health":"many"})") };
 					InContext.Expect(Root.GetInt("health", 7) == 7, "wrong type gives the fallback");
 					InContext.Expect(Root.GetInt("armor", 2) == 2, "missing key gives the fallback");
 					InContext.Expect(!Root.Has("armor") && Root["armor"].IsNull(), "missing key reads as null");
 					InContext.Expect(Root["health"]["deeper"].IsNull(), "a lookup into a non-object is null");
-					bool bOk = true;
-					const model::JsonValue Broken = model::JsonValue::Parse("{\"health\": ", &bOk);
+					bool bOk{ true };
+					const model::JsonValue Broken{ model::JsonValue::Parse("{\"health\": ", &bOk) };
 					InContext.Expect(!bOk && Broken.IsNull(), "a syntax error is reported"); });
 
 	InSuite.Add("IConfigNode: typed reads, defaults, Vec2f, Color and arrays", [](TestContext& InContext)
 		{
-					bool bOk = false;
-					const auto Root = JsonConfigNode::Parse(R"({"speed":1.5,"lives":3,"boss":true,"name":"heavy","spawn":[2,5],"tint":[10,20,30],"bad_tint":[1,2],"waves":[{"count":4},{"count":6}]})", "test", &bOk);
+					bool bOk{ false };
+					const auto Root{ JsonConfigNode::Parse(R"({"speed":1.5,"lives":3,"boss":true,"name":"heavy","spawn":[2,5],"tint":[10,20,30],"bad_tint":[1,2],"waves":[{"count":4},{"count":6}]})", "test", &bOk) };
 					InContext.Expect(bOk, "parsed");
 					InContext.ExpectNear(Root->GetValue<float>("speed"), 1.5f, 0.0001f, "float");
 					InContext.Expect(Root->GetValue<int>("lives") == 3 && Root->GetValue<bool>("boss"), "int and bool");
@@ -92,13 +92,13 @@ void game::tests::AddMathTests(TestSuite& InSuite)
 
 	InSuite.Add("IConfigNode: vectors, maps and types that read themselves", [](TestContext& InContext)
 		{
-					const auto Root = JsonConfigNode::Parse(R"({"rewards":[1,2,3],"bad":[1,"x"],"costs":{"armor":20,"speed":15},"waves":[{"count":4,"delay":1.5},{"count":6}]})", "test");
+					const auto Root{ JsonConfigNode::Parse(R"({"rewards":[1,2,3],"bad":[1,"x"],"costs":{"armor":20,"speed":15},"waves":[{"count":4,"delay":1.5},{"count":6}]})", "test") };
 					InContext.Expect(Root->GetValue<TArray<int>>("rewards") == TArray<int>{ 1, 2, 3 }, "vector of ints");
 					TArray<int> Untouched{ 9 };
 					InContext.Expect(!Root->TryRead("bad", Untouched) && Untouched == TArray<int>{ 9 }, "a bad item rejects the whole vector");
-					const auto Costs = Root->GetValue<TMap<FPersistentString, int>>("costs");
+					const auto Costs{ Root->GetValue<TMap<FPersistentString, int>>("costs") };
 					InContext.Expect(Costs.Size() == 2 && Costs.Find("armor") != nullptr && *Costs.Find("armor") == 20 && Costs.Find("speed") != nullptr && *Costs.Find("speed") == 15, "map by key");
-					const auto Waves = Root->GetValue<TArray<TestWaveDef>>("waves");
+					const auto Waves{ Root->GetValue<TArray<TestWaveDef>>("waves") };
 					InContext.Expect(Waves.Size() == 2 && Waves[0].Count == 4 && Waves[1].Count == 6, "custom type via FromConfig");
 					InContext.ExpectNear(Waves[0].Delay, 1.5f, 0.0001f, "custom type reads its own keys");
 					InContext.ExpectNear(Waves[1].Delay, 0.0f, 0.0001f, "custom type default for a missing key");
@@ -106,30 +106,30 @@ void game::tests::AddMathTests(TestSuite& InSuite)
 
 	InSuite.Add("TestSelection: --test modes pick their modules", [](TestContext& InContext)
 		{
-					const TestSelection None = TestSelection::Parse("TanksClone.exe --showcase out");
+					const TestSelection None{ TestSelection::Parse("TanksClone.exe --showcase out") };
 					InContext.Expect(None.IsEmpty() && None.bValid, "no --test: nothing selected");
 
-					const TestSelection Plain = TestSelection::Parse("TanksClone.exe --test --background");
+					const TestSelection Plain{ TestSelection::Parse("TanksClone.exe --test --background") };
 					InContext.Expect(Plain.bUnit && Plain.bFields && !Plain.bCampaign && !Plain.bBenchmark && !Plain.bMenu, "plain --test is short");
 
-					const TestSelection Menu = TestSelection::Parse("TanksClone.exe --test=menu");
+					const TestSelection Menu{ TestSelection::Parse("TanksClone.exe --test=menu") };
 					InContext.Expect(Menu.bMenu && !Menu.bUnit && !Menu.HasLevelCases(), "menu only");
 
-					const TestSelection Benchmark = TestSelection::Parse("TanksClone.exe --test=benchmark");
+					const TestSelection Benchmark{ TestSelection::Parse("TanksClone.exe --test=benchmark") };
 					InContext.Expect(Benchmark.bBenchmark && !Benchmark.bFields && !Benchmark.bCampaign && !Benchmark.bUnit, "benchmark only");
 
-					const TestSelection Campaign = TestSelection::Parse("--background --test=campaign");
+					const TestSelection Campaign{ TestSelection::Parse("--background --test=campaign") };
 					InContext.Expect(Campaign.bCampaign && !Campaign.bFields && !Campaign.bMenu, "campaign only");
 
-					const TestSelection Full = TestSelection::Parse("TanksClone.exe --test=full");
+					const TestSelection Full{ TestSelection::Parse("TanksClone.exe --test=full") };
 					InContext.Expect(Full.bUnit && Full.bFields && Full.bCampaign && Full.bBenchmark && Full.bMenu && Full.bCrash, "full has everything");
-					const TestSelection AudioOnly = TestSelection::Parse("game.exe --test=audio");
+					const TestSelection AudioOnly{ TestSelection::Parse("game.exe --test=audio") };
 					InContext.Expect(AudioOnly.bAudio && !AudioOnly.bUnit && !AudioOnly.bMenu && !AudioOnly.IsEmpty(), "audio only");
 
-					const TestSelection Crash = TestSelection::Parse("TanksClone.exe --test=crash --background");
+					const TestSelection Crash{ TestSelection::Parse("TanksClone.exe --test=crash --background") };
 					InContext.Expect(Crash.bCrash && !Crash.bUnit && !Crash.HasLevelCases() && !Crash.IsEmpty(), "crash only");
 
-					const TestSelection Unknown = TestSelection::Parse("TanksClone.exe --test=nonsense");
+					const TestSelection Unknown{ TestSelection::Parse("TanksClone.exe --test=nonsense") };
 					InContext.Expect(!Unknown.bValid && Unknown.bUnit && Unknown.bFields && !Unknown.bMenu, "unknown mode: short, marked invalid");
 
 					InContext.Expect(TestSelection::Parse("TanksClone.exe --testing").IsEmpty(), "a longer word is not --test"); });
@@ -138,18 +138,18 @@ void game::tests::AddMathTests(TestSuite& InSuite)
 		{
 					model::Random First(42);
 					model::Random Second(42);
-					bool bSame = true;
-					bool bInRange = true;
-					bool bHitMin = false;
-					bool bHitMax = false;
+					bool bSame{ true };
+					bool bInRange{ true };
+					bool bHitMin{ false };
+					bool bHitMax{ false };
 					for (int Index = 0; Index < 1000; ++Index)
 					{
-						const int Value = First.Int(-2, 3);
+						const int Value{ First.Int(-2, 3) };
 						bSame = bSame && Value == Second.Int(-2, 3);
 						bInRange = bInRange && Value >= -2 && Value <= 3;
 						bHitMin = bHitMin || Value == -2;
 						bHitMax = bHitMax || Value == 3;
-						const float Fraction = First.Float(0.5f, 1.5f);
+						const float Fraction{ First.Float(0.5f, 1.5f) };
 						bSame = bSame && Fraction == Second.Float(0.5f, 1.5f);
 						bInRange = bInRange && Fraction >= 0.5f && Fraction <= 1.5f;
 					}

@@ -45,7 +45,7 @@ namespace game
 {
 namespace
 {
-	GameContext* GCurrent = nullptr;
+	GameContext* GCurrent{ nullptr };
 }
 
 GameContext::GameContext()
@@ -77,7 +77,7 @@ Vehicle* GameContext::GetPlayer(const std::size_t InSlot)
 	{
 		return GetPlayer();
 	}
-	const std::string_view Name = model::PlayerNameFor(InSlot);
+	const std::string_view Name{ model::PlayerNameFor(InSlot) };
 	return Name.empty() ? nullptr : GameContext::Get<ObjectsFactory>().FindObject<Vehicle>(Name).Get();
 }
 
@@ -96,10 +96,10 @@ TArray<Vehicle*> GameContext::GetPlayers()
 
 void GameContext::Tick(const float InDeltaMs, const std::chrono::microseconds InBudget)
 {
-	const auto Start = std::chrono::steady_clock::now();
+	const auto Start{ std::chrono::steady_clock::now() };
 	TickableManagers::ForEach([this, InDeltaMs, InBudget, Start](auto InTag)
 		{
-				std::chrono::microseconds Left = InBudget;
+				std::chrono::microseconds Left{ InBudget };
 				if (InBudget != std::chrono::microseconds::max())
 				{
 					Left = std::max(std::chrono::microseconds(0), InBudget - std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - Start));

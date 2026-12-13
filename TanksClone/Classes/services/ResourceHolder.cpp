@@ -22,7 +22,7 @@ bool ResourceHolder::AddAtlas(const std::string& InAtlas)
 	{
 		return true;
 	}
-	AtlasHandle Handle = GameContext::Get<ResourceManager>().AcquireAtlas(InAtlas);
+	AtlasHandle Handle{ GameContext::Get<ResourceManager>().AcquireAtlas(InAtlas) };
 	if (!Handle)
 	{
 		return false;
@@ -56,7 +56,7 @@ bool ResourceHolder::AddSound(const std::string& InSound)
 	{
 		return true;
 	}
-	SoundHandle Handle = GameContext::Get<ResourceManager>().AcquireSound(InSound);
+	SoundHandle Handle{ GameContext::Get<ResourceManager>().AcquireSound(InSound) };
 	if (!Handle)
 	{
 		return false;

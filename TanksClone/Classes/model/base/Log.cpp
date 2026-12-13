@@ -43,7 +43,7 @@ void Log::Write(const ELogLevel InLevel, const char* const InFormat, ...)
 	va_start(Args, InFormat);
 	va_list Measure;
 	va_copy(Measure, Args);
-	const int Length = std::vsnprintf(nullptr, 0, InFormat, Measure);
+	const int Length{ std::vsnprintf(nullptr, 0, InFormat, Measure) };
 	va_end(Measure);
 	if (Length < 0)
 	{

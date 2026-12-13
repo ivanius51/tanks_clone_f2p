@@ -23,7 +23,7 @@ namespace game
 namespace
 {
 	/** The depth of a carve that goes through the whole tile (a tile is four quarters). */
-	constexpr float WholeTileQuarters = 4.0f;
+	constexpr float WholeTileQuarters{ 4.0f };
 }
 
 
@@ -39,7 +39,7 @@ FWallHandle Wall::Create()
 
 bool Wall::Build()
 {
-	const bool bResult = PhysicsObject::Build();
+	const bool bResult{ PhysicsObject::Build() };
 	SetType(EObjectType::Wall);
 	return bResult;
 }
@@ -69,7 +69,7 @@ void Wall::Configure(const model::JsonValue::Object& InData)
 	PartEffect = DataConverter::GetString(InData, "part_effect", "");
 	CrumbleCells = DataConverter::GetInt(InData, "crumble_cells", 0);
 	CrumbleMargin = DataConverter::GetFloat(InData, "crumble_margin_tiles", 0.0f) * TileSize;
-	const float Lifetime = DataConverter::GetFloat(InData, "lifetime_seconds", 0.0f);
+	const float Lifetime{ DataConverter::GetFloat(InData, "lifetime_seconds", 0.0f) };
 	ExpiryBlastRadius = DataConverter::GetFloat(InData, "expiry_blast_radius_tiles", 0.0f) * TileSize;
 	ExpiryBlastDamage = DataConverter::GetInt(InData, "expiry_blast_damage", 0);
 	WarningEffect = DataConverter::GetString(InData, "warning_effect", "");
@@ -168,14 +168,14 @@ void Wall::UpdateMergeView()
 	{
 		return;
 	}
-	const int Side = MergeView->GetSubdivision();
+	const int Side{ MergeView->GetSubdivision() };
 	for (int Row = 0; Row < Side; ++Row)
 	{
 		for (int Column = 0; Column < Side; ++Column)
 		{
-			const int MaskColumn = Column * GetMask().GetCellsPerSide() / Side;
-			const int MaskRow = (Side - 1 - Row) * GetMask().GetCellsPerSide() / Side;
-			const float Amount = !IsDestroying() && GetMask().IsSolid(MaskColumn, MaskRow) ? 1.0f : 0.0f;
+			const int MaskColumn{ Column * GetMask().GetCellsPerSide() / Side };
+			const int MaskRow{ (Side - 1 - Row) * GetMask().GetCellsPerSide() / Side };
+			const float Amount{ !IsDestroying() && GetMask().IsSolid(MaskColumn, MaskRow) ? 1.0f : 0.0f };
 			MergeView->SetCell(MergeColumn * Side + Column, MergeRow * Side + Row, EMergeMaterial.Get(), Amount);
 		}
 	}
@@ -214,7 +214,7 @@ bool Wall::EnsureBody() const
 	{
 		return false;
 	}
-	const model::RectF Box = GetCollisionRect();
+	const model::RectF Box{ GetCollisionRect() };
 	model::BodyDef Definition;
 	Definition.Type = model::BodyType::Static;
 	Definition.BodyShape.Kind = model::ShapeKind::Grid;
@@ -227,7 +227,7 @@ bool Wall::EnsureBody() const
 	Definition.Profile.ObjectType = model::CollisionChannel::WorldStatic;
 	Definition.Position = Box.Origin;
 	Definition.Group = static_cast<unsigned>(GetTeam()) + 1;
-	PhysicsManager& Physics = GameContext::Get<PhysicsManager>();
+	PhysicsManager& Physics{ GameContext::Get<PhysicsManager>() };
 	PhysicsBody = Physics.GetWorld().CreateBody(Definition);
 	Physics.Listen(PhysicsBody, const_cast<Wall*>(this));
 	Physics.Bind(PhysicsBody, const_cast<Wall*>(this));
@@ -273,11 +273,11 @@ int Wall::Chip(const model::RectF& InArea, const model::HitSide InSide, const fl
 	{
 		return 0;
 	}
-	const model::RectF Box = GetCollisionRect();
+	const model::RectF Box{ GetCollisionRect() };
 	// What is left of a worn wall is a few crumbs a small bullet would take many shots to find: a shot that lands close takes them all.
-	model::RectF Area = InArea;
-	float Depth = InDepth;
-	int Damage = InDamage;
+	model::RectF Area{ InArea };
+	float Depth{ InDepth };
+	int Damage{ InDamage };
 	if (CrumbleCells > 0 && GetMask().CountSolid() <= CrumbleCells && Area.Inflated(CrumbleMargin).Intersects(Box))
 	{
 		Area = Area.Inflated(CrumbleMargin);
@@ -297,8 +297,8 @@ int Wall::Chip(const model::RectF& InArea, const model::HitSide InSide, const fl
 	if (IsBuilding())
 	{
 		// Every side wears the same pool, whoever shoots and from wherever (inside included).
-		const int BuildingDamage = std::max(std::max(InBulletDamage, InDamage), 1);
-		const int Standing = IsDestroyable() && BuildingDamage >= GetHealth() ? GetMask().CountSolid() : 0;
+		const int BuildingDamage{ std::max(std::max(InBulletDamage, InDamage), 1) };
+		const int Standing{ IsDestroyable() && BuildingDamage >= GetHealth() ? GetMask().CountSolid() : 0 };
 		ApplyDamage(BuildingDamage, GetLastDamageSource());
 		if (GetHealth() <= 0)
 		{
@@ -307,10 +307,10 @@ int Wall::Chip(const model::RectF& InArea, const model::HitSide InSide, const fl
 		// The roof tears open as the pool drains, whether or not a cell fell.
 		Redraw();
 	}
-	PhysicsManager& Physics = GameContext::Get<PhysicsManager>();
-	const model::GridCarveResult Result = Physics.GetWorld().Carve(PhysicsBody, Area, InSide, Depth, Damage);
+	PhysicsManager& Physics{ GameContext::Get<PhysicsManager>() };
+	const model::GridCarveResult Result{ Physics.GetWorld().Carve(PhysicsBody, Area, InSide, Depth, Damage) };
 	Physics.Pump();
-	const int Removed = Result.Removed;
+	const int Removed{ Result.Removed };
 	if (Removed > 0)
 	{
 		events::Report("wall.chipped");
@@ -356,7 +356,7 @@ void Wall::Redraw()
 		UpdateMergeView();
 	}
 	// Asked first: looking at a neighbour may create its body, which moves the grids a reference points at.
-	const std::uint32_t OpenBelow = FindOpenBelow();
+	const std::uint32_t OpenBelow{ FindOpenBelow() };
 	if (GetVisual())
 	{
 		GetVisual()->DrawWall(GetMask(), MergeView != nullptr, BrokenCells, DebrisHeading, OpenBelow);
@@ -365,15 +365,15 @@ void Wall::Redraw()
 
 Wall* Wall::FindNeighbour(const float InRows) const
 {
-	const model::RectF Box = GetCollisionRect();
-	Wall* Found = nullptr;
+	const model::RectF Box{ GetCollisionRect() };
+	Wall* Found{ nullptr };
 	GameContext::Get<ObjectsFactory>().ForEachObject<Wall>([&](Wall& InOther)
 		{
 				if (&InOther == this || InOther.IsDestroying() || !InOther.IsInWorld())
 				{
 					return;
 				}
-				const model::RectF Other = InOther.GetCollisionRect();
+				const model::RectF Other{ InOther.GetCollisionRect() };
 				if (std::abs(Other.Origin.X - Box.Origin.X) < 1.0f && std::abs(Other.Origin.Y - (Box.Origin.Y + InRows * Box.Size.Y)) < 1.0f)
 				{
 					Found = &InOther;
@@ -387,13 +387,13 @@ std::uint32_t Wall::FindOpenBelow() const
 	{
 		return 0;
 	}
-	std::uint32_t Open = ~0u;
+	std::uint32_t Open{ ~0u };
 	if (const Wall* const Below = FindNeighbour(-1.0f))
 	{
-		const int Mine = GetMask().GetCellsPerSide();
+		const int Mine{ GetMask().GetCellsPerSide() };
 		// the neighbour's grid is taken after ours, so nothing moves it while it is read
-		const model::CellGrid& Mask = Below->GetMask();
-		const int Theirs = Mask.GetCellsPerSide();
+		const model::CellGrid& Mask{ Below->GetMask() };
+		const int Theirs{ Mask.GetCellsPerSide() };
 		for (int Column = 0; Column < Mine; ++Column)
 		{
 			if (Mask.GetCellHealth(Column * Theirs / Mine, Theirs - 1) > 0)
@@ -420,8 +420,8 @@ void Wall::RedrawAbove()
 
 model::Vec2f Wall::GetCellsCenter(const TArray<model::CellCoord>& InCells) const
 {
-	const model::RectF Box = GetCollisionRect();
-	const float Cell = GetCellSize();
+	const model::RectF Box{ GetCollisionRect() };
+	const float Cell{ GetCellSize() };
 	model::Vec2f Sum;
 	for (const model::CellCoord& Coord : InCells)
 	{
@@ -461,11 +461,11 @@ void Wall::OnKilled()
 	}
 	if (IsInWorld() && CollapseDamage > 0)
 	{
-		const model::RectF Inside = GetCollisionRect();
+		const model::RectF Inside{ GetCollisionRect() };
 		TArray<Vehicle*> Trapped;
 		GameContext::Get<ObjectsFactory>().ForEachObject<Vehicle>([&](Vehicle& InTank)
 			{
-					const model::Vec2f At = InTank.GetPosition();
+					const model::Vec2f At{ InTank.GetPosition() };
 					if (!InTank.IsDestroying() && InTank.IsInWorld() && At.X >= Inside.Origin.X && At.X <= Inside.Origin.X + Inside.Size.X && At.Y >= Inside.Origin.Y && At.Y <= Inside.Origin.Y + Inside.Size.Y)
 					{
 						Trapped.PushBack(&InTank);
@@ -477,7 +477,7 @@ void Wall::OnKilled()
 	}
 	if (IsInWorld() && IsExplosive())
 	{
-		const model::Vec2f Center = GetPosition();
+		const model::Vec2f Center{ GetPosition() };
 		TArray<Vehicle*> Victims;
 		GameContext::Get<ObjectsFactory>().ForEachObject<Vehicle>([&](Vehicle& InTank)
 			{

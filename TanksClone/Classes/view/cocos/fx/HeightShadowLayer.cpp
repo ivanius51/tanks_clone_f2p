@@ -94,10 +94,10 @@ bool HeightShadowLayer::Setup(cocos2d::Node& InWalls, cocos2d::Node& InWallShado
 
 void HeightShadowLayer::visit(cocos2d::Renderer* const InRenderer, const cocos2d::Mat4& InParentTransform, const uint32_t InParentFlags)
 {
-	DepthLook& Depth = GameContext::Get<DepthLook>();
-	const model::DepthLookSettings& Settings = Depth.GetSettings();
-	const float Opacity = Settings.GetLight().GetShadowOpacity();
-	const bool bOn = Settings.GetLight().IsHeightPass() && Depth.IsShadowEnabled() && Opacity > 0.0f && getParent();
+	DepthLook& Depth{ GameContext::Get<DepthLook>() };
+	const model::DepthLookSettings& Settings{ Depth.GetSettings() };
+	const float Opacity{ Settings.GetLight().GetShadowOpacity() };
+	const bool bOn{ Settings.GetLight().IsHeightPass() && Depth.IsShadowEnabled() && Opacity > 0.0f && getParent() };
 	ShadowLayer* const Casters = ShadowLayer::GetCurrent();
 	if (bOn || bWasOn)
 	{
@@ -112,7 +112,7 @@ void HeightShadowLayer::visit(cocos2d::Renderer* const InRenderer, const cocos2d
 	{
 		return;
 	}
-	const cocos2d::Size Window = cocos2d::Director::getInstance()->getWinSize();
+	const cocos2d::Size Window{ cocos2d::Director::getInstance()->getWinSize() };
 	if (Display && !TargetSize.equals(Window))
 	{
 		// the window changed size (a resize, a bigger offscreen frame): the height textures must cover the new one
@@ -122,7 +122,7 @@ void HeightShadowLayer::visit(cocos2d::Renderer* const InRenderer, const cocos2d
 	}
 	if (!Display)
 	{
-		cocos2d::GLProgram* Program = cocos2d::GLProgramCache::getInstance()->getGLProgram(ProgramKey);
+		cocos2d::GLProgram* Program{ cocos2d::GLProgramCache::getInstance()->getGLProgram(ProgramKey) };
 		if (!Program)
 		{
 			Program = cocos2d::GLProgram::createWithByteArrays(cocos2d::ccPositionTextureColor_noMVP_vert, Fragment);
@@ -157,10 +157,10 @@ void HeightShadowLayer::visit(cocos2d::Renderer* const InRenderer, const cocos2d
 		glDisable(GL_STENCIL_TEST);
 	};
 	InRenderer->addCommand(&ClipOffCommand);
-	const cocos2d::Mat4 World = getParent()->getNodeToWorldTransform();
+	const cocos2d::Mat4 World{ getParent()->getNodeToWorldTransform() };
 	// The main traversal's transforms, not the nodes' world ones: they differ on a wide window, and a node visited twice in a frame
 	// is drawn where the last visit put it.
-	const cocos2d::Mat4 FromWorld = InParentTransform * World.getInversed();
+	const cocos2d::Mat4 FromWorld{ InParentTransform * World.getInversed() };
 	WallHeights->beginWithClear(0.0f, 0.0f, 0.0f, 0.0f);
 	Walls->visit(InRenderer, InParentTransform, FLAGS_TRANSFORM_DIRTY);
 	WallHeights->end();
@@ -209,11 +209,11 @@ void HeightShadowLayer::visit(cocos2d::Renderer* const InRenderer, const cocos2d
 	InRenderer->addCommand(&ClipRestoreCommand);
 
 	// Where the shadow of one tile of height falls, on screen; the sun is the other way.
-	const model::Vec2f Fall = Settings.GetScreenShadow(1.0f) * (TileSize * World.m[0]);
-	const model::DepthHeights& Heights = Settings.GetHeights();
-	const float Caster = Heights.GetCaster(model::EDepthCaster::Hull) + Heights.GetCaster(model::EDepthCaster::Turret);
+	const model::Vec2f Fall{ Settings.GetScreenShadow(1.0f) * (TileSize * World.m[0]) };
+	const model::DepthHeights& Heights{ Settings.GetHeights() };
+	const float Caster{ Heights.GetCaster(model::EDepthCaster::Hull) + Heights.GetCaster(model::EDepthCaster::Turret) };
 	State->setUniformVec2("u_reach", cocos2d::Vec2(-Fall.X / Window.width, -Fall.Y / Window.height));
-	const float Building = Heights.GetCaster(model::EDepthCaster::Building);
+	const float Building{ Heights.GetCaster(model::EDepthCaster::Building) };
 	State->setUniformVec2("u_building", cocos2d::Vec2(Building, std::max(Building, Heights.GetWall(model::EMergeMaterial::Brick))));
 	State->setUniformVec3("u_heights", cocos2d::Vec3(Heights.GetWall(model::EMergeMaterial::Brick), Caster, Opacity));
 	// The texture holds the window; the same step puts its quad over the window.

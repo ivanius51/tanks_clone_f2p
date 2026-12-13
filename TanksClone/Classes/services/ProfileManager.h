@@ -35,7 +35,7 @@ enum class EProfileProvider
 
 struct ProfileLink
 {
-	EProfileProvider Provider = EProfileProvider::Other;
+	EProfileProvider Provider{ EProfileProvider::Other };
 	std::string Id;
 };
 
@@ -74,15 +74,15 @@ struct PlayerProfile
 	FPersistentString Id;
 	std::string Name;
 	TArray<ProfileLink> Links;
-	int32 Coins = 0;
-	int32 BestScore = 0;
+	int32 Coins{ 0 };
+	int32 BestScore{ 0 };
 	TMap<FPersistentString, int32> BestScores;
-	int32 LevelsCompleted = 0;
+	int32 LevelsCompleted{ 0 };
 	TMap<FPersistentString, int32> Upgrades;
 	TMap<FPersistentString, int32> Counters;
 	TSet<FPersistentString> Achievements;
-	std::string Difficulty = "normal";
-	int32 DamageSteps = 0;
+	std::string Difficulty{ "normal" };
+	int32 DamageSteps{ 0 };
 	model::TankSlotColors Colors;
 
 	PlayerProfile() = default;
@@ -149,12 +149,12 @@ public:
 private:
 	ports::IStorage& GetStorage() const;
 
-	ports::IStorage* CustomStorage = nullptr;
+	ports::IStorage* CustomStorage{ nullptr };
 	TFunction<bool()> TexturesInUse;
 	DeviceSettings Settings;
 	TArray<PlayerProfile> Profiles;
 	FPersistentString SeatProfileIds[4];
 	TArray<PlayerProfile> Own;
-	int Overrides = 0;
+	int Overrides{ 0 };
 };
 } // namespace game

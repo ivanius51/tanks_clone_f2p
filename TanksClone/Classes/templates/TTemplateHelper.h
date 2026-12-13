@@ -133,7 +133,7 @@ public:
 
 private:
 	T Value{};
-	bool bHasValue = false;
+	bool bHasValue{ false };
 };
 
 // RAII scope exit guard
@@ -167,7 +167,7 @@ public:
 
 private:
 	TFunc Func;
-	bool bActive = true;
+	bool bActive{ true };
 };
 
 template <typename TFunc>
@@ -380,7 +380,7 @@ public:
 	friend constexpr bool operator!=(TEnumFlags InA, TEnumFlags InB) noexcept { return InA.Mask != InB.Mask; }
 
 private:
-	Underlying Mask = 0;
+	Underlying Mask{ 0 };
 };
 
 template <typename TEnum>
@@ -416,7 +416,7 @@ public:
 	}
 
 private:
-	Underlying Index = 0;
+	Underlying Index{ 0 };
 };
 
 template <typename TEnum>
@@ -487,7 +487,7 @@ public:
 
 private:
 	TFunc Func;
-	bool bActive = true;
+	bool bActive{ true };
 };
 
 template <typename TFunc>
@@ -543,7 +543,7 @@ public:
 
 	ListenerId Subscribe(CallbackType InCallback, const bool bNotifyImmediately = false)
 	{
-		const ListenerId Id = NextId++;
+		const ListenerId Id{ NextId++ };
 		Listeners.push_back({ Id, std::move(InCallback) });
 		if (bNotifyImmediately)
 		{
@@ -568,7 +568,7 @@ public:
 private:
 	struct FListener
 	{
-		ListenerId Id = 0;
+		ListenerId Id{ 0 };
 		CallbackType Callback;
 	};
 
@@ -586,7 +586,7 @@ private:
 
 	T Value{};
 	std::vector<FListener> Listeners;
-	ListenerId NextId = 1;
+	ListenerId NextId{ 1 };
 };
 
 } // namespace game

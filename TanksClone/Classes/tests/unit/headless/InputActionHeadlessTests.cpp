@@ -151,8 +151,8 @@ void AddInputActionHeadlessTests(TestSuite& InSuite)
 
 	InSuite.Add("Input: bindings load from config; unknown names are reported and skipped", [](TestContext& InContext)
 		{
-						const auto Root = JsonConfigNode::Parse(TestInputConfig, "test");
-						const model::InputBindings Bindings = model::InputBindings::FromConfig(*Root, true);
+						const auto Root{ JsonConfigNode::Parse(TestInputConfig, "test") };
+						const model::InputBindings Bindings{ model::InputBindings::FromConfig(*Root, true) };
 						InContext.ExpectEqual(Bindings.GetButtons(InputContext::Gameplay, InputAction::MoveUp).Size(), std::size_t(2), "two buttons on move_up");
 						InContext.ExpectEqual(Bindings.GetButtons(InputContext::Gameplay, InputAction::MoveDown).Size(), std::size_t(1), "the known button of move_down stays");
 						InContext.ExpectEqual(Bindings.GetErrors().Size(), std::size_t(2), "unknown action and unknown key are reported");
@@ -163,8 +163,8 @@ void AddInputActionHeadlessTests(TestSuite& InSuite)
 
 	InSuite.Add("Input: only the active context gets buttons; a button may raise several actions", [](TestContext& InContext)
 		{
-						const auto Root = JsonConfigNode::Parse(TestInputConfig, "test");
-						const model::InputBindings Bindings = model::InputBindings::FromConfig(*Root, false);
+						const auto Root{ JsonConfigNode::Parse(TestInputConfig, "test") };
+						const model::InputBindings Bindings{ model::InputBindings::FromConfig(*Root, false) };
 						model::InputContextStack Stack(Bindings, InputContext::Gameplay);
 						TArray<model::InputEvent> Events;
 						Stack.SetSink([&Events](const model::InputEvent& InEvent) { Events.PushBack(InEvent); });
@@ -186,8 +186,8 @@ void AddInputActionHeadlessTests(TestSuite& InSuite)
 
 	InSuite.Add("Input: two buttons on one action; hold to fire", [](TestContext& InContext)
 		{
-						const auto Root = JsonConfigNode::Parse(TestInputConfig, "test");
-						const model::InputBindings Bindings = model::InputBindings::FromConfig(*Root, false);
+						const auto Root{ JsonConfigNode::Parse(TestInputConfig, "test") };
+						const model::InputBindings Bindings{ model::InputBindings::FromConfig(*Root, false) };
 						model::InputContextStack Stack(Bindings, InputContext::Gameplay);
 						TArray<model::InputEvent> Events;
 						Stack.SetSink([&Events](const model::InputEvent& InEvent) { Events.PushBack(InEvent); });
@@ -205,14 +205,14 @@ void AddInputActionHeadlessTests(TestSuite& InSuite)
 
 	InSuite.Add("Input: pushing the menu releases held gameplay actions and blocks gameplay until popped", [](TestContext& InContext)
 		{
-						const auto Root = JsonConfigNode::Parse(TestInputConfig, "test");
-						const model::InputBindings Bindings = model::InputBindings::FromConfig(*Root, false);
+						const auto Root{ JsonConfigNode::Parse(TestInputConfig, "test") };
+						const model::InputBindings Bindings{ model::InputBindings::FromConfig(*Root, false) };
 						model::InputContextStack Stack(Bindings, InputContext::Gameplay);
 						TArray<model::InputEvent> Events;
 						Stack.SetSink([&Events](const model::InputEvent& InEvent) { Events.PushBack(InEvent); });
 
 						Stack.OnButton(KeyButton(Key::Space), true);
-						const auto Menu = Stack.Push(InputContext::Menu);
+						const auto Menu{ Stack.Push(InputContext::Menu) };
 						InContext.Expect(Stack.GetActive() == InputContext::Menu, "menu on top");
 						InContext.Expect(!Stack.IsHeld(InputAction::Fire) && Events.Size() == 2 && !Events[1].bPressed, "fire released when the menu opens");
 
@@ -234,8 +234,8 @@ void AddInputActionHeadlessTests(TestSuite& InSuite)
 
 	InSuite.Add("Input: hints take the button of the last device, with the config's pad label", [](TestContext& InContext)
 		{
-						const auto Root = JsonConfigNode::Parse(R"({"pad_labels": {"right_trigger": "RT"}, "contexts": {"gameplay": {"fire": [ { "key": "space" }, { "pad": "right_trigger" } ]}}})", "test");
-						const model::InputBindings Bindings = model::InputBindings::FromConfig(*Root, false);
+						const auto Root{ JsonConfigNode::Parse(R"({"pad_labels": {"right_trigger": "RT"}, "contexts": {"gameplay": {"fire": [ { "key": "space" }, { "pad": "right_trigger" } ]}}})", "test") };
+						const model::InputBindings Bindings{ model::InputBindings::FromConfig(*Root, false) };
 						const model::InputButton* const Pad = Bindings.FindButton(InputContext::Gameplay, model::InputAction::Fire, model::InputDevice::Gamepad);
 						const model::InputButton* const Keys = Bindings.FindButton(InputContext::Gameplay, model::InputAction::Fire, model::InputDevice::Keyboard);
 						InContext.Expect(Pad && Bindings.GetLabel(*Pad) == "RT", "pad label from the config");

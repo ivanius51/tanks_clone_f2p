@@ -16,11 +16,11 @@ class AllocationCounter
 public:
 	struct Snapshot
 	{
-		std::uint64_t Allocations = 0;
-		std::uint64_t Frees = 0;
-		std::uint64_t AllocatedBytes = 0;
-		std::uint64_t LiveBytes = 0;
-		std::uint64_t PeakLiveBytes = 0;
+		std::uint64_t Allocations{ 0 };
+		std::uint64_t Frees{ 0 };
+		std::uint64_t AllocatedBytes{ 0 };
+		std::uint64_t LiveBytes{ 0 };
+		std::uint64_t PeakLiveBytes{ 0 };
 	};
 
 	static bool IsEnabled();

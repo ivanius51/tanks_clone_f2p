@@ -28,8 +28,8 @@ namespace
 	{
 		GAllocations.fetch_add(1, std::memory_order_relaxed);
 		GAllocatedBytes.fetch_add(InSize, std::memory_order_relaxed);
-		const std::int64_t Live = GLiveBytes.fetch_add(static_cast<std::int64_t>(InSize), std::memory_order_relaxed) + static_cast<std::int64_t>(InSize);
-		std::int64_t Peak = GPeakLiveBytes.load(std::memory_order_relaxed);
+		const std::int64_t Live{ GLiveBytes.fetch_add(static_cast<std::int64_t>(InSize), std::memory_order_relaxed) + static_cast<std::int64_t>(InSize) };
+		std::int64_t Peak{ GPeakLiveBytes.load(std::memory_order_relaxed) };
 		while (Live > Peak && !GPeakLiveBytes.compare_exchange_weak(Peak, Live, std::memory_order_relaxed))
 		{
 		}
@@ -60,7 +60,7 @@ AllocationCounter::Snapshot AllocationCounter::Capture()
 
 void AllocationCounter::ResetPeak()
 {
-	const std::int64_t Live = GLiveBytes.load(std::memory_order_relaxed);
+	const std::int64_t Live{ GLiveBytes.load(std::memory_order_relaxed) };
 	GPeakBaseline.store(Live, std::memory_order_relaxed);
 	GPeakLiveBytes.store(Live, std::memory_order_relaxed);
 }
@@ -68,11 +68,11 @@ void AllocationCounter::ResetPeak()
 std::size_t AllocationCounter::GetPeakStackBytes()
 {
 #if defined(_WIN32)
-	ULONG_PTR Low = 0;
-	ULONG_PTR High = 0;
+	ULONG_PTR Low{ 0 };
+	ULONG_PTR High{ 0 };
 	GetCurrentThreadStackLimits(&Low, &High);
 	// The stack is reserved from Low up; pages below the first committed one that is not the guard page were never touched.
-	ULONG_PTR Address = Low;
+	ULONG_PTR Address{ Low };
 	while (Address < High)
 	{
 		MEMORY_BASIC_INFORMATION Info{};
@@ -109,7 +109,7 @@ void* AllocateCounted(const std::size_t InSize)
 
 void* AllocateCountedAligned(const std::size_t InSize, const std::align_val_t InAlignment)
 {
-	const std::size_t Alignment = static_cast<std::size_t>(InAlignment);
+	const std::size_t Alignment{ static_cast<std::size_t>(InAlignment) };
 	void* const Block = _aligned_malloc(InSize != 0 ? InSize : 1, Alignment);
 	if (Block)
 	{

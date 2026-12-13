@@ -25,23 +25,21 @@ namespace tests
 		using cocos2d::experimental::AudioEngine;
 		typedef std::chrono::steady_clock Clock;
 
-		constexpr float TimeoutSeconds = 5.0f;
-		constexpr float UncacheWaitSeconds = 0.5f;
-		constexpr float TestVolume = 0.3f;
-		const TArray<std::string> GFormats = {
-			"sounds/test/pcm8_mono_11k.wav", "sounds/test/pcm16_mono_48k.wav", "sounds/test/pcm16_stereo_44k.wav",
-			"sounds/test/vorbis_stereo.ogg", "sounds/test/mp3_mono.mp3"
-		};
-		const std::string GCorrupt = "sounds/test/corrupt.wav";
-		const std::string GMissing = "sounds/test/no_such_file.wav";
+		constexpr float TimeoutSeconds{ 5.0f };
+		constexpr float UncacheWaitSeconds{ 0.5f };
+		constexpr float TestVolume{ 0.3f };
+		const TArray<std::string> GFormats{ "sounds/test/pcm8_mono_11k.wav", "sounds/test/pcm16_mono_48k.wav", "sounds/test/pcm16_stereo_44k.wav",
+			"sounds/test/vorbis_stereo.ogg", "sounds/test/mp3_mono.mp3" };
+		const std::string GCorrupt{ "sounds/test/corrupt.wav" };
+		const std::string GMissing{ "sounds/test/no_such_file.wav" };
 
 		// What the running step waits for; the engine callbacks fill it in.
 		struct Waiting
 		{
-			bool bFinished = false;
-			bool bLoaded = false;
-			bool bLoadAnswered = false;
-			int AudioId = AudioEngine::INVALID_AUDIO_ID;
+			bool bFinished{ false };
+			bool bLoaded{ false };
+			bool bLoadAnswered{ false };
+			int AudioId{ AudioEngine::INVALID_AUDIO_ID };
 		};
 
 		struct Step
@@ -56,10 +54,10 @@ namespace tests
 			TArray<Step> Steps;
 			TArray<TestResult> Results;
 			TFunction<void(const TArray<TestResult>&)> OnDone;
-			cocos2d::EventListenerCustom* Listener = nullptr;
-			size_t Index = 0;
-			bool bActing = true;
-			bool bSoundWasEnabled = true;
+			cocos2d::EventListenerCustom* Listener{ nullptr };
+			size_t Index{ 0 };
+			bool bActing{ true };
+			bool bSoundWasEnabled{ true };
 			Clock::time_point StepStart;
 			TUniquePtr<TestContext> Context;
 			std::shared_ptr<Waiting> State;
@@ -79,7 +77,7 @@ namespace tests
 
 		void PlayAndWatch(TestContext& InContext, const std::string& InPath)
 		{
-			const std::shared_ptr<Waiting> State = GRun.State;
+			const std::shared_ptr<Waiting> State{ GRun.State };
 			State->AudioId = AudioEngine::play2d(InPath, false, TestVolume);
 			InContext.Expect(State->AudioId != AudioEngine::INVALID_AUDIO_ID, "play2d returns an id");
 			if (State->AudioId == AudioEngine::INVALID_AUDIO_ID)
@@ -93,7 +91,7 @@ namespace tests
 
 		void PreloadAndWatch(const std::string& InPath)
 		{
-			const std::shared_ptr<Waiting> State = GRun.State;
+			const std::shared_ptr<Waiting> State{ GRun.State };
 			AudioEngine::preload(InPath, [State](const bool bInOk)
 				{
 			State->bLoadAnswered = true;
@@ -117,7 +115,7 @@ namespace tests
 				AudioEngine::uncache(InPath);
 				PreloadAndWatch(InPath); }, [InPath](TestContext& InContext)
 				{
-				const Waiting& State = *GRun.State;
+				const Waiting& State{ *GRun.State };
 				if (State.bLoadAnswered && State.AudioId == AudioEngine::INVALID_AUDIO_ID && !State.bFinished)
 				{
 					InContext.Expect(State.bLoaded, "the preload succeeds");
@@ -130,9 +128,9 @@ namespace tests
 		{
 			return { "device: " + (InDevice.empty() ? std::string("system default") : InDevice), [InDevice](TestContext& InContext)
 				{
-					auto& Audio = GameContext::Get<AudioManager>();
+					auto& Audio{ GameContext::Get<AudioManager>() };
 					Audio.SetDevice(InDevice);
-					const std::string Opened = Audio.GetOpenedDevice();
+					const std::string Opened{ Audio.GetOpenedDevice() };
 					InContext.Note("opened: " + Opened);
 					InContext.Expect(!Opened.empty(), "a device is open");
 					if (!InDevice.empty())
@@ -146,7 +144,7 @@ namespace tests
 
 		void AddDeviceSteps()
 		{
-			const TArray<std::string> Devices = GameContext::Get<AudioManager>().GetDevices();
+			const TArray<std::string> Devices{ GameContext::Get<AudioManager>().GetDevices() };
 			GRun.Steps.PushBack({ "output devices are listed", [Devices](TestContext& InContext)
 				{
 				InContext.Expect(!Devices.IsEmpty(), "at least one output device");
@@ -191,7 +189,7 @@ namespace tests
 				{ return SecondsSince(GRun.StepStart) > UncacheWaitSeconds; } });
 			GRun.Steps.PushBack({ "game sound through AudioManager", [](TestContext& InContext)
 				{
-					auto& Audio = GameContext::Get<AudioManager>();
+					auto& Audio{ GameContext::Get<AudioManager>() };
 					Audio.SetEnabled(true);
 					Audio.Play(ids::sounds::UiClick);
 					const std::string Path{ GameContext::Get<ResourceManager>().ResolvePath(ids::sounds::UiClick, model::ResourceKind::Sound).View() };
@@ -201,7 +199,7 @@ namespace tests
 				IsFinished });
 			GRun.Steps.PushBack({ "music plays and turns intense", [](TestContext& InContext)
 				{
-				auto& Music = GameContext::Get<MusicManager>();
+				auto& Music{ GameContext::Get<MusicManager>() };
 				Music.Request(model::MusicMood::Calm, true);
 				InContext.Expect(!Music.GetCurrentTrack().empty(), "a calm track is chosen");
 				Music.Request(model::MusicMood::Intense);
@@ -209,7 +207,7 @@ namespace tests
 				{ return SecondsSince(GRun.StepStart) > UncacheWaitSeconds; } });
 			GRun.Steps.PushBack({ "music stops", [](TestContext& InContext)
 				{
-				auto& Music = GameContext::Get<MusicManager>();
+				auto& Music{ GameContext::Get<MusicManager>() };
 				Music.Request(model::MusicMood::Silent);
 				InContext.Expect(Music.GetCurrentTrack().empty(), "no track after silence"); }, [](TestContext&)
 				{ return true; } });
@@ -220,10 +218,10 @@ namespace tests
 			cocos2d::Director::getInstance()->getEventDispatcher()->removeEventListener(GRun.Listener);
 			GRun.Listener = nullptr;
 			AudioEngine::stopAll();
-			auto& Audio = GameContext::Get<AudioManager>();
+			auto& Audio{ GameContext::Get<AudioManager>() };
 			Audio.SetDevice(GameContext::Get<ProfileManager>().GetSettings().AudioDevice);
 			Audio.SetEnabled(GRun.bSoundWasEnabled);
-			auto CurrentOnDone = GRun.OnDone;
+			auto CurrentOnDone{ GRun.OnDone };
 			CurrentOnDone(GRun.Results);
 		}
 
@@ -248,7 +246,7 @@ namespace tests
 				Finish();
 				return;
 			}
-			const Step& CurrentStep = GRun.Steps[GRun.Index];
+			const Step& CurrentStep{ GRun.Steps[GRun.Index] };
 			if (GRun.bActing)
 			{
 				GRun.Context.Reset(new TestContext(nullptr));
@@ -258,7 +256,7 @@ namespace tests
 				GRun.bActing = false;
 				return;
 			}
-			const bool bDone = CurrentStep.IsDone(*GRun.Context);
+			const bool bDone{ CurrentStep.IsDone(*GRun.Context) };
 			if (bDone || SecondsSince(GRun.StepStart) > TimeoutSeconds)
 			{
 				Record(!bDone);

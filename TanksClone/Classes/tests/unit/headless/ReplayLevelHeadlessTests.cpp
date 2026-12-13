@@ -31,7 +31,7 @@ void AddReplayLevelHeadlessTests(TestSuite& InSuite)
 			void SetButtonHandler(const ButtonHandler& InHandler) override { Handler = InHandler; }
 		};
 		FakeSource Source;
-		InputManager& Input = GameContext::Get<InputManager>();
+		InputManager& Input{ GameContext::Get<InputManager>() };
 		Input.SetSolo();
 		GameContext::Get().SetInputSource(&Source);
 		Input.AttachSource();
@@ -59,7 +59,7 @@ void AddReplayLevelHeadlessTests(TestSuite& InSuite)
 		InContext.Expect(Events.IsEmpty(), "the secondary player's pause key cannot operate the menu");
 		SendKey(model::Key::Escape, false);
 
-		const auto Gameplay = Input.PushContext(model::InputContext::Gameplay);
+		const auto Gameplay{ Input.PushContext(model::InputContext::Gameplay) };
 		Events.Clear();
 		SendKey(model::Key::W, true);
 		SendKey(model::Key::Escape, true);
@@ -79,7 +79,7 @@ void AddReplayLevelHeadlessTests(TestSuite& InSuite)
 		{
 		LevelData Level;
 		InContext.Expect(LevelLoader::Load(LevelLoader::BuiltinId(0), Level), "loads");
-		const std::filesystem::path Folder = std::filesystem::temp_directory_path() / "tanks_runner_replays";
+		const std::filesystem::path Folder{ std::filesystem::temp_directory_path() / "tanks_runner_replays" };
 		std::error_code Error;
 		std::filesystem::remove_all(Folder, Error);
 		HeadlessWorld World;
@@ -89,7 +89,7 @@ void AddReplayLevelHeadlessTests(TestSuite& InSuite)
 			Runner.SetLevelIndex(0);
 			Runner.StartRecording(0, Folder);
 			const ResourceManifest Manifest;
-			const bool bStarted = Runner.Start(Level, Manifest.GetTilesetName(Level.Tileset), World.GetLayer(), true);
+			const bool bStarted{ Runner.Start(Level, Manifest.GetTilesetName(Level.Tileset), World.GetLayer(), true) };
 			InContext.Expect(bStarted, "starts");
 			for (int Frame = 0; bStarted && Frame < 300; ++Frame)
 			{
@@ -101,7 +101,7 @@ void AddReplayLevelHeadlessTests(TestSuite& InSuite)
 		}
 		GameContext::Get<ObjectsFactory>().ClearPool();
 		InContext.Expect(!Saved.empty() && std::filesystem::exists(Saved), "a file was written");
-		const TOptional<model::Replay> Loaded = ReplaySession::Load(Saved);
+		const TOptional<model::Replay> Loaded{ ReplaySession::Load(Saved) };
 		InContext.Expect(Loaded.Has(), "it reads back");
 		if (Loaded.Has())
 		{
@@ -119,10 +119,10 @@ void AddReplayLevelHeadlessTests(TestSuite& InSuite)
 		{
 			LevelRunner Runner;
 			const ResourceManifest Manifest;
-			const bool bStarted = Runner.Start(Level, Manifest.GetTilesetName(Level.Tileset), World.GetLayer(), true);
+			const bool bStarted{ Runner.Start(Level, Manifest.GetTilesetName(Level.Tileset), World.GetLayer(), true) };
 			InContext.Expect(bStarted, "starts");
 			InContext.Expect(bStarted && Runner.GetPlayer() != nullptr, "the player's tank stands");
-			const float Seconds = bStarted ? Runner.RunUntilFinished(1.0f / 30.0f, 60.0f) : 0.0f;
+			const float Seconds{ bStarted ? Runner.RunUntilFinished(1.0f / 30.0f, 60.0f) : 0.0f };
 			InContext.Expect(Seconds > 1.0f, "time passes");
 			InContext.Expect(Runner.GetSession().Kills > 0 || Runner.IsFinished(), "enemies fall or the level ends");
 			// Leave nothing of this run behind for the tests after it.
@@ -136,7 +136,7 @@ void AddReplayLevelHeadlessTests(TestSuite& InSuite)
 		{
 			LevelRunner Runner;
 			const ResourceManifest Manifest;
-			const bool bStarted = Runner.Start(Level, Manifest.GetTilesetName(Level.Tileset), World.GetLayer(), false);
+			const bool bStarted{ Runner.Start(Level, Manifest.GetTilesetName(Level.Tileset), World.GetLayer(), false) };
 			InContext.Expect(bStarted, "starts");
 			const auto CountAllies = []()
 			{
@@ -165,10 +165,10 @@ void AddReplayLevelHeadlessTests(TestSuite& InSuite)
 		{
 			LevelRunner Next;
 			const ResourceManifest Manifest;
-			const bool bStarted = Next.Start(Level, Manifest.GetTilesetName(Level.Tileset), World.GetLayer(), false);
+			const bool bStarted{ Next.Start(Level, Manifest.GetTilesetName(Level.Tileset), World.GetLayer(), false) };
 			InContext.Expect(bStarted, "the next level starts");
 			Next.Step(1.0f / 30.0f);
-			int Count = 0;
+			int Count{ 0 };
 			GameContext::Get<ObjectsFactory>().ForEachObject<Vehicle>([&Count](Vehicle& InTank)
 				{ Count += InTank.GetName() == AllyName.View() ? 1 : 0; });
 			InContext.ExpectEqual(Count, 0, "an old call does not bring an ally into the next level");
@@ -276,7 +276,7 @@ void AddReplayLevelHeadlessTests(TestSuite& InSuite)
 			for (int Frame = 0; Frame < 600 && !Enemies[1]; ++Frame)
 			{
 				Runner.Step(1.0f / 30.0f);
-				std::size_t Found = 0;
+				std::size_t Found{ 0 };
 				GameContext::Get<ObjectsFactory>().ForEachObject<Vehicle>([&](Vehicle& InTank)
 					{
 						if (Found < 2 && InTank.GetTeam() == ETeam::Enemy && !InTank.IsDestroying())
@@ -287,7 +287,7 @@ void AddReplayLevelHeadlessTests(TestSuite& InSuite)
 			InContext.Expect(Enemies[1] != nullptr, "two enemies came");
 			if (Enemies[1])
 			{
-				const int Coins = Runner.GetSession().Coins;
+				const int Coins{ Runner.GetSession().Coins };
 				Enemies[0]->ApplyDamage(100000, { ETeam::Player, true });
 				InContext.ExpectEqual(Runner.GetSession().Coins, Coins, "a kill by the left player's tank pays nothing");
 				Enemies[1]->ApplyDamage(100000, ETeam::Player);

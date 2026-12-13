@@ -23,7 +23,7 @@ namespace
 {
 	std::string TexturePath(const std::string& InAtlas)
 	{
-		const size_t Dot = InAtlas.rfind('.');
+		const size_t Dot{ InAtlas.rfind('.') };
 		return (Dot == std::string::npos ? InAtlas : InAtlas.substr(0, Dot)) + ".png";
 	}
 
@@ -55,16 +55,16 @@ namespace
 	/** Enlarges a picture by a whole factor with nearest sampling, so SD pixel art fills the HD content scale. */
 	cocos2d::Image* UpscaleImage(cocos2d::Image* const InImage, const int InFactor)
 	{
-		const int Width = InImage->getWidth();
-		const int Height = InImage->getHeight();
-		const int SourceBytes = InImage->getBitPerPixel() / 8;
+		const int Width{ InImage->getWidth() };
+		const int Height{ InImage->getHeight() };
+		const int SourceBytes{ InImage->getBitPerPixel() / 8 };
 		if (SourceBytes != 4 && SourceBytes != 3)
 		{
 			return nullptr;
 		}
-		constexpr int TargetBytes = 4;
-		const int TargetWidth = Width * InFactor;
-		const int TargetHeight = Height * InFactor;
+		constexpr int TargetBytes{ 4 };
+		const int TargetWidth{ Width * InFactor };
+		const int TargetHeight{ Height * InFactor };
 		TArray<unsigned char> Pixels(static_cast<size_t>(TargetWidth) * TargetHeight * TargetBytes);
 		const unsigned char* const Source = InImage->getData();
 		for (int Y = 0; Y < TargetHeight; ++Y)
@@ -82,7 +82,7 @@ namespace
 			}
 		}
 		cocos2d::Image* const Result = new (std::nothrow) cocos2d::Image();
-		constexpr int BitsPerComponent = 8;
+		constexpr int BitsPerComponent{ 8 };
 		if (!Result || !Result->initWithRawData(Pixels.GetData(), static_cast<ssize_t>(Pixels.Size()), TargetWidth, TargetHeight, BitsPerComponent, InImage->hasPremultipliedAlpha()))
 		{
 			if (Result)
@@ -101,17 +101,17 @@ namespace
 		static const std::regex Number(R"(-?[0-9]+(\.[0-9]+)?)");
 		std::string Result;
 		const std::sregex_iterator Last;
-		size_t Copied = 0;
+		size_t Copied{ 0 };
 		for (std::sregex_iterator It(InText.begin(), InText.end(), Geometry); It != Last; ++It)
 		{
-			const size_t Start = static_cast<size_t>(It->position(1));
+			const size_t Start{ static_cast<size_t>(It->position(1)) };
 			Result.append(InText, Copied, Start - Copied);
-			const std::string Value = It->str(1);
-			size_t ValueCopied = 0;
+			const std::string Value{ It->str(1) };
+			size_t ValueCopied{ 0 };
 			for (std::sregex_iterator Num(Value.begin(), Value.end(), Number); Num != Last; ++Num)
 			{
 				Result.append(Value, ValueCopied, static_cast<size_t>(Num->position()) - ValueCopied);
-				const double ScaledValue = std::stod(Num->str()) * InFactor;
+				const double ScaledValue{ std::stod(Num->str()) * InFactor };
 				Result += std::to_string(std::llround(ScaledValue));
 				ValueCopied = static_cast<size_t>(Num->position() + Num->length());
 			}
@@ -125,8 +125,8 @@ namespace
 	// Worker thread: only file reads, decoding and parsing; nothing here touches the engine's caches.
 	THandle<DecodedAtlas> DecodeAtlas(const std::string& InTextureFile, const std::string& InPlistFile, const int InUpscale)
 	{
-		const TArray<unsigned char> Picture = ReadFile(InTextureFile);
-		const TArray<unsigned char> Plist = ReadFile(InPlistFile);
+		const TArray<unsigned char> Picture{ ReadFile(InTextureFile) };
+		const TArray<unsigned char> Plist{ ReadFile(InPlistFile) };
 		if (Picture.IsEmpty() || Plist.IsEmpty())
 		{
 			return nullptr;
@@ -142,9 +142,9 @@ namespace
 			return nullptr;
 		}
 
-		THandle<DecodedAtlas> Result = MakeHandle<DecodedAtlas>();
+		THandle<DecodedAtlas> Result{ MakeHandle<DecodedAtlas>() };
 		Result->PlistText.assign(reinterpret_cast<const char*>(Plist.GetData()), Plist.Size());
-		cocos2d::Image* Final = Raw;
+		cocos2d::Image* Final{ Raw };
 		if (InUpscale > 1)
 		{
 			Final = UpscaleImage(Raw, InUpscale);
@@ -165,7 +165,7 @@ namespace
 	{
 		for (int Level = static_cast<int>(GetTextureQuality()); Level > 0; --Level)
 		{
-			const std::string Path = MapAtlasPath(InSdPath, static_cast<ETextureQuality>(Level), GetTextureQualityConfig());
+			const std::string Path{ MapAtlasPath(InSdPath, static_cast<ETextureQuality>(Level), GetTextureQualityConfig()) };
 			if (cocos2d::FileUtils::getInstance()->isFileExist(Path))
 			{
 				return Path;
@@ -224,7 +224,7 @@ void AtlasResource::CreateAsync(FPersistentString InName, FPersistentString InSd
 		}
 	}
 
-	TArray<AtlasRegistry::Callback>& Waiting = InRegistry->Pending[InName];
+	TArray<AtlasRegistry::Callback>& Waiting{ InRegistry->Pending[InName] };
 	Waiting.EmplaceBack(InDone);
 	if (Waiting.Size() > 1)
 	{
@@ -233,11 +233,11 @@ void AtlasResource::CreateAsync(FPersistentString InName, FPersistentString InSd
 
 	// Paths are resolved here: the engine's file lookup is not safe to call from the worker thread.
 	const std::string SdPathStr(InSdPath.View());
-	const std::string ResolvedPath = ChoosePath(SdPathStr);
-	const std::string ResolvedTexture = cocos2d::FileUtils::getInstance()->fullPathForFilename(TexturePath(ResolvedPath));
-	const std::string ResolvedPlist = cocos2d::FileUtils::getInstance()->fullPathForFilename(ResolvedPath);
+	const std::string ResolvedPath{ ChoosePath(SdPathStr) };
+	const std::string ResolvedTexture{ cocos2d::FileUtils::getInstance()->fullPathForFilename(TexturePath(ResolvedPath)) };
+	const std::string ResolvedPlist{ cocos2d::FileUtils::getInstance()->fullPathForFilename(ResolvedPath) };
 
-	const int Upscale = UpscaleFor(ResolvedPath, SdPathStr);
+	const int Upscale{ UpscaleFor(ResolvedPath, SdPathStr) };
 	const FPersistentString PathId(ResolvedPath);
 	const FPersistentString TextureId(ResolvedTexture);
 
@@ -333,13 +333,13 @@ void AtlasResource::Bind(const FPersistentString& InPath)
 void AtlasResource::Load()
 {
 	const std::string SdPathStr(SdPath.View());
-	const std::string Path = ChoosePath(SdPathStr);
-	const int Upscale = UpscaleFor(Path, SdPathStr);
+	const std::string Path{ ChoosePath(SdPathStr) };
+	const int Upscale{ UpscaleFor(Path, SdPathStr) };
 	if (Upscale > 1)
 	{
 		cocos2d::FileUtils* const Files = cocos2d::FileUtils::getInstance();
-		const std::string TextureKey = Files->fullPathForFilename(TexturePath(Path));
-		const THandle<DecodedAtlas> Decoded = DecodeAtlas(TextureKey, Files->fullPathForFilename(Path), Upscale);
+		const std::string TextureKey{ Files->fullPathForFilename(TexturePath(Path)) };
+		const THandle<DecodedAtlas> Decoded{ DecodeAtlas(TextureKey, Files->fullPathForFilename(Path), Upscale) };
 		cocos2d::Texture2D* const Scaled = Decoded && Decoded->Image ? cocos2d::Director::getInstance()->getTextureCache()->addImage(Decoded->Image, TextureKey) : nullptr;
 		if (!Scaled)
 		{
@@ -348,11 +348,11 @@ void AtlasResource::Load()
 			return;
 		}
 		if (Registry)
-			{
-				ApplyFilteringTo(Scaled, Registry->bSmoothPixels);
-			}
-			cocos2d::SpriteFrameCache::getInstance()->addSpriteFramesWithFileContent(Decoded->PlistText, Scaled);
-			Bind(FPersistentString(Path));
+		{
+			ApplyFilteringTo(Scaled, Registry->bSmoothPixels);
+		}
+		cocos2d::SpriteFrameCache::getInstance()->addSpriteFramesWithFileContent(Decoded->PlistText, Scaled);
+		Bind(FPersistentString(Path));
 		return;
 	}
 	cocos2d::Texture2D* const Texture = cocos2d::Director::getInstance()->getTextureCache()->addImage(TexturePath(Path));
@@ -363,11 +363,11 @@ void AtlasResource::Load()
 		return;
 	}
 	if (Registry)
-		{
-			ApplyFilteringTo(Texture, Registry->bSmoothPixels);
-		}
-		cocos2d::SpriteFrameCache::getInstance()->addSpriteFramesWithFile(Path, Texture);
-		Bind(FPersistentString(Path));
+	{
+		ApplyFilteringTo(Texture, Registry->bSmoothPixels);
+	}
+	cocos2d::SpriteFrameCache::getInstance()->addSpriteFramesWithFile(Path, Texture);
+	Bind(FPersistentString(Path));
 }
 
 void AtlasResource::Unload()
@@ -388,7 +388,7 @@ void AtlasResource::ApplyFiltering() const
 	{
 		return;
 	}
-	const std::string Key = cocos2d::FileUtils::getInstance()->fullPathForFilename(TexturePath(std::string(LoadedPath.View())));
+	const std::string Key{ cocos2d::FileUtils::getInstance()->fullPathForFilename(TexturePath(std::string(LoadedPath.View()))) };
 	if (cocos2d::Texture2D* const Texture = cocos2d::Director::getInstance()->getTextureCache()->getTextureForKey(Key))
 	{
 		ApplyFilteringTo(Texture, Registry->bSmoothPixels);

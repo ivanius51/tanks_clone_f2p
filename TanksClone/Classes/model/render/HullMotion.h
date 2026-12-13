@@ -10,13 +10,13 @@ namespace game::model
 /** Tunables of the tank body's motion ("motion" in configs/looks/tank_look.json). Distances are in tiles. */
 struct HullMotionSettings
 {
-	float RecoilTiles = 0.09f;
-	float RecoilReturnSeconds = 0.09f;
-	float LeanTilesPerSpeed = 0.025f;
-	float LeanSeconds = 0.12f;
-	float MaxTiles = 0.15f;
+	float RecoilTiles{ 0.09f };
+	float RecoilReturnSeconds{ 0.09f };
+	float LeanTilesPerSpeed{ 0.025f };
+	float LeanSeconds{ 0.12f };
+	float MaxTiles{ 0.15f };
 	/** Faster than this between two frames is a jump (spawn, teleport), not driving. */
-	float JumpSpeed = 20.0f;
+	float JumpSpeed{ 20.0f };
 };
 
 /**
@@ -33,7 +33,7 @@ public:
 
 	void Kick(const Vec2f& InShotDirection)
 	{
-		const float Length = std::hypot(InShotDirection.X, InShotDirection.Y);
+		const float Length{ std::hypot(InShotDirection.X, InShotDirection.Y) };
 		if (Length > 0.0f)
 		{
 			Recoil = InShotDirection * (-Settings.RecoilTiles / Length);
@@ -51,7 +51,7 @@ public:
 		{
 			return;
 		}
-		const float Follow = 1.0f - std::exp(-InDelta / Settings.LeanSeconds);
+		const float Follow{ 1.0f - std::exp(-InDelta / Settings.LeanSeconds) };
 		Carried = Carried + (InVelocity - Carried) * Follow;
 		Lean = (Carried - InVelocity) * Settings.LeanTilesPerSpeed;
 		Recoil = Recoil * std::exp(-InDelta / Settings.RecoilReturnSeconds);
@@ -59,8 +59,8 @@ public:
 
 	Vec2f GetOffset() const
 	{
-		const Vec2f Offset = Recoil + Lean;
-		const float Length = std::hypot(Offset.X, Offset.Y);
+		const Vec2f Offset{ Recoil + Lean };
+		const float Length{ std::hypot(Offset.X, Offset.Y) };
 		return Length > Settings.MaxTiles ? Offset * (Settings.MaxTiles / Length) : Offset;
 	}
 

@@ -29,8 +29,8 @@ void AddDeviceRoutingHeadlessTests(TestSuite& InSuite)
 	InSuite.Add("Devices: backends that reuse a native number get different ids", [](TestContext& InContext)
 		{
 			DeviceRegistry Registry;
-			const DeviceId Sdl = Registry.Connect(Pad(InputBackend::Sdl, 1, "guid-a"));
-			const DeviceId Xinput = Registry.Connect(Pad(InputBackend::Xinput, 1));
+			const DeviceId Sdl{ Registry.Connect(Pad(InputBackend::Sdl, 1, "guid-a")) };
+			const DeviceId Xinput{ Registry.Connect(Pad(InputBackend::Xinput, 1)) };
 			InContext.Expect(Sdl != Xinput, "SDL 1 and XInput 1 are two pads");
 			InContext.Expect(Sdl >= FirstPadDevice && Xinput >= FirstPadDevice, "pad ids sit after the keyboard ids");
 			InContext.ExpectEqual(Registry.Resolve({ InputBackend::Sdl, 1 }), Sdl, "resolve SDL");
@@ -39,11 +39,11 @@ void AddDeviceRoutingHeadlessTests(TestSuite& InSuite)
 	InSuite.Add("Devices: the same pad seen by two backends has one id; the higher backend is active", [](TestContext& InContext)
 		{
 			DeviceRegistry Registry;
-			int Connected = 0;
+			int Connected{ 0 };
 			Registry.SetHandlers([&Connected](DeviceId, const HubDevice&)
 				{ ++Connected; }, nullptr);
-			const DeviceId Real = Registry.Connect(Pad(InputBackend::Sdl, 7, "guid-a"));
-			const DeviceId Again = Registry.Connect(Pad(InputBackend::Steam, 99, "guid-a"));
+			const DeviceId Real{ Registry.Connect(Pad(InputBackend::Sdl, 7, "guid-a")) };
+			const DeviceId Again{ Registry.Connect(Pad(InputBackend::Steam, 99, "guid-a")) };
 			InContext.ExpectEqual(Again, Real, "same identity, same id");
 			InContext.ExpectEqual(Connected, 1, "one connect event");
 			InContext.ExpectEqual(Registry.Resolve({ InputBackend::Steam, 99 }), Real, "steam is active");
@@ -55,23 +55,23 @@ void AddDeviceRoutingHeadlessTests(TestSuite& InSuite)
 	InSuite.Add("Devices: a virtual pad with the model of a real one is the same pad", [](TestContext& InContext)
 		{
 			DeviceRegistry Registry;
-			const DeviceId Real = Registry.Connect(Pad(InputBackend::Sdl, 1, "", false, 0x045e));
-			const DeviceId Emulated = Registry.Connect(Pad(InputBackend::Xinput, 0, "", true, 0x045e));
+			const DeviceId Real{ Registry.Connect(Pad(InputBackend::Sdl, 1, "", false, 0x045e)) };
+			const DeviceId Emulated{ Registry.Connect(Pad(InputBackend::Xinput, 0, "", true, 0x045e)) };
 			InContext.ExpectEqual(Emulated, Real, "virtual twin joins the real pad");
-			const DeviceId Other = Registry.Connect(Pad(InputBackend::Xinput, 1, "", false, 0x045e));
+			const DeviceId Other{ Registry.Connect(Pad(InputBackend::Xinput, 1, "", false, 0x045e)) };
 			InContext.Expect(Other != Real, "two real pads of one model stay two"); });
 
 	InSuite.Add("Devices: the last report leaving disconnects the device; ids are not reused", [](TestContext& InContext)
 		{
 			DeviceRegistry Registry;
-			DeviceId Gone = 0;
+			DeviceId Gone{ 0 };
 			Registry.SetHandlers(nullptr, [&Gone](const DeviceId InId)
 				{ Gone = InId; });
-			const DeviceId First = Registry.Connect(Pad(InputBackend::Sdl, 1, "guid-a"));
+			const DeviceId First{ Registry.Connect(Pad(InputBackend::Sdl, 1, "guid-a")) };
 			Registry.Disconnect({ InputBackend::Sdl, 1 });
 			InContext.ExpectEqual(Gone, First, "disconnect event carries the id");
 			InContext.ExpectEqual(Registry.Resolve({ InputBackend::Sdl, 1 }), 0, "unknown now");
-			const DeviceId Second = Registry.Connect(Pad(InputBackend::Sdl, 1, "guid-a"));
+			const DeviceId Second{ Registry.Connect(Pad(InputBackend::Sdl, 1, "guid-a")) };
 			InContext.Expect(Second != First, "a replugged pad gets a new id (the slot map restores its slot by identity)"); });
 
 	InSuite.Add("Slots: devices claim free slots in order; a returning pad gets its slot back", [](TestContext& InContext)
@@ -106,7 +106,7 @@ void AddDeviceRoutingHeadlessTests(TestSuite& InSuite)
 	InSuite.Add("Router: a free pad's Start in a menu asks to join; confirming gives it the second seat", [](TestContext& InContext)
 		{
 			InputRouter Router;
-			DeviceId Offered = 0;
+			DeviceId Offered{ 0 };
 			Router.RoutePress(InputButton::FromKey(Key::Down), false);
 			Router.RoutePress(InputButton::FromPad(PadButton::A, 2), false);
 			InContext.Expect(!Router.TakeMenuOffer(Offered), "only Start asks");
@@ -123,7 +123,7 @@ void AddDeviceRoutingHeadlessTests(TestSuite& InSuite)
 	InSuite.Add("Router: the pad the main player is using does not ask to join itself", [](TestContext& InContext)
 		{
 			InputRouter Router;
-			DeviceId Offered = 0;
+			DeviceId Offered{ 0 };
 			Router.RoutePress(InputButton::FromPad(PadButton::A, 1), false);
 			Router.RoutePress(InputButton::FromPad(PadButton::Start, 1), false);
 			InContext.Expect(!Router.TakeMenuOffer(Offered), "no offer"); });
@@ -367,7 +367,7 @@ void AddDeviceRoutingHeadlessTests(TestSuite& InSuite)
 	InSuite.Add("Router: a lost pad suspends its slot and the same pad returns to it", [](TestContext& InContext)
 		{
 			InputRouter Router;
-			const DeviceId First = FirstPadDevice;
+			const DeviceId First{ FirstPadDevice };
 			Router.OnDeviceChanged({ First, true, FPersistentString("guid-a") });
 			Router.RoutePress(InputButton::FromKey(Key::W), false);
 			Router.StartJoin();
@@ -375,7 +375,7 @@ void AddDeviceRoutingHeadlessTests(TestSuite& InSuite)
 			InContext.ExpectEqual(Router.GetDeviceOfSlot(1), First, "the pad is player 2");
 			Router.OnDeviceChanged({ First, false, FPersistentString() });
 			InContext.ExpectEqual(Router.GetDeviceOfSlot(1), 0, "its slot waits");
-			const DeviceId Again = FirstPadDevice + 1;
+			const DeviceId Again{ FirstPadDevice + 1 };
 			Router.OnDeviceChanged({ Again, true, FPersistentString("guid-a") });
 			InContext.ExpectEqual(Router.RoutePress(InputButton::FromPad(PadButton::A, PadNumberOfDevice(Again)), true), 1, "the replugged pad (new id, same identity) gets slot 1 back");
 			Router.OnDeviceChanged({ Again, false, FPersistentString() });
@@ -424,7 +424,7 @@ void AddDeviceRoutingHeadlessTests(TestSuite& InSuite)
 			HubDevice Keys;
 			Keys.Kind = DeviceKind::KeyboardWasd;
 			Keys.Key = { InputBackend::Keyboard, 0 };
-			HubDevice Other = Keys;
+			HubDevice Other{ Keys };
 			Other.Key = { InputBackend::Sdl, 5 };
 			InContext.ExpectEqual(Registry.Connect(Keys), KeyboardWasdDevice, "fixed id");
 			InContext.ExpectEqual(Registry.Connect(Other), KeyboardWasdDevice, "a second report joins it");

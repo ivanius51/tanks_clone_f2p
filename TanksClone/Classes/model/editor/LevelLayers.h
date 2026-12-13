@@ -13,8 +13,8 @@ namespace game::model
 struct LevelPoint
 {
 	std::string Name;
-	int Column = 0;
-	int Row = 0;
+	int Column{ 0 };
+	int Row{ 0 };
 };
 
 /** A single object (a prop, a start of player 2) on a cell, made from a config. */
@@ -22,8 +22,8 @@ struct LevelObject
 {
 	std::string Config;
 	std::string Name;
-	int Column = 0;
-	int Row = 0;
+	int Column{ 0 };
+	int Row{ 0 };
 };
 
 /**

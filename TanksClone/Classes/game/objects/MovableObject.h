@@ -64,21 +64,21 @@ private:
 	void SetAnimationSpeed(float InSpeed);
 	void SetTrackSpeeds(float InLeft, float InRight);
 
-	bool bIsRunning = false;
-	bool bMoveAfterTurn = false;
-	bool bIsBlocked = false;
-	float MoveSpeed = 100.0f;
-	float CornerAssist = 0.0f;
-	float TurnTime = 0.0f;
-	float CounterTurnTime = 0.0f;
-	float TurnAnimationSpeed = 0.0f;
-	float TurnSpeed = 1.0f;
-	float TrackReferenceSpeed = 100.0f;
+	bool bIsRunning{ false };
+	bool bMoveAfterTurn{ false };
+	bool bIsBlocked{ false };
+	float MoveSpeed{ 100.0f };
+	float CornerAssist{ 0.0f };
+	float TurnTime{ 0.0f };
+	float CounterTurnTime{ 0.0f };
+	float TurnAnimationSpeed{ 0.0f };
+	float TurnSpeed{ 1.0f };
+	float TrackReferenceSpeed{ 100.0f };
 	model::TurnState Turn;
-	bool bWheeled = false;
-	float TurnRadius = 0.0f;
+	bool bWheeled{ false };
+	float TurnRadius{ 0.0f };
 	model::ArcTurn Arc;
 
-	model::Vec2f Direction = model::Vec2f(0.0f, 1.0f);
+	model::Vec2f Direction{ model::Vec2f(0.0f, 1.0f) };
 };
 } // namespace game

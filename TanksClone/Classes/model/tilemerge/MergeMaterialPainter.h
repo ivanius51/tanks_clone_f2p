@@ -10,25 +10,25 @@ namespace game::model
 /** A color while it is being mixed, channels 0..255. */
 struct MergeColor
 {
-	float R = 0.0f;
-	float G = 0.0f;
-	float B = 0.0f;
+	float R{ 0.0f };
+	float G{ 0.0f };
+	float B{ 0.0f };
 };
 
 /** Where on a wall a pixel is: on the front face (Below texture units under the top edge at line Lip) or just above it. */
 struct FacePoint
 {
-	bool bOnFace = false;
-	bool bNearLip = false;
-	float Below = 0.0f;
-	float Lip = 0.0f;
+	bool bOnFace{ false };
+	bool bNearLip{ false };
+	float Below{ 0.0f };
+	float Lip{ 0.0f };
 };
 
 /** An RGBA picture read by the painter, repeating in both directions (the wall detail and the wall masks). Engine-free. */
 struct MergeImage
 {
-	int Width = 0;
-	int Height = 0;
+	int Width{ 0 };
+	int Height{ 0 };
 	TArray<std::uint8_t> Rgba;
 
 	bool IsEmpty() const { return Width <= 0 || Height <= 0 || Rgba.Size() < static_cast<size_t>(Width) * static_cast<size_t>(Height) * 4; }
@@ -73,7 +73,7 @@ private:
 
 	const TileMergeSettings& Settings;
 	std::uint32_t Seed;
-	const MergeImage* Detail = nullptr;
-	const MergeImage* Masks = nullptr;
+	const MergeImage* Detail{ nullptr };
+	const MergeImage* Masks{ nullptr };
 };
 } // namespace game::model

@@ -22,17 +22,17 @@ inline constexpr int LitClassCount = static_cast<int>(LitClass::Count);
  */
 struct LightFeatures
 {
-	bool bHighlight = true;
-	bool bDarkEdge = true;
-	bool bBump = true;
-	bool bNormalMap = true;
-	bool bFlashes = true;
+	bool bHighlight{ true };
+	bool bDarkEdge{ true };
+	bool bBump{ true };
+	bool bNormalMap{ true };
+	bool bFlashes{ true };
 	/** Repeating tiles: the seamless normal map is used for the bump even where normal_map is off. */
-	bool bTileNormals = true;
+	bool bTileNormals{ true };
 	/** How strong this class takes each term compared with the scene light's value (1 = as set in the light). */
-	float HighlightScale = 1.0f;
-	float DarkEdgeScale = 1.0f;
-	float BumpScale = 1.0f;
+	float HighlightScale{ 1.0f };
+	float DarkEdgeScale{ 1.0f };
+	float BumpScale{ 1.0f };
 
 	float Highlight(const float InSceneValue) const { return bHighlight ? InSceneValue * HighlightScale : 0.0f; }
 	float DarkEdge(const float InSceneValue) const { return bDarkEdge ? InSceneValue * DarkEdgeScale : 0.0f; }

@@ -29,13 +29,13 @@ namespace game::view::cocos
 {
 namespace
 {
-	constexpr float MaxChannel = 255.0f;
-	constexpr float MaxClassScale = 2.0f;
-	constexpr float PanelGap = 8.0f;
-	constexpr float PanelTop = 0.97f;
-	constexpr GLubyte ActiveOpacity = 255;
-	constexpr GLubyte InactiveOpacity = 110;
-	constexpr std::string_view DepthLookConfigId = "cfg.depth_look";
+	constexpr float MaxChannel{ 255.0f };
+	constexpr float MaxClassScale{ 2.0f };
+	constexpr float PanelGap{ 8.0f };
+	constexpr float PanelTop{ 0.97f };
+	constexpr GLubyte ActiveOpacity{ 255 };
+	constexpr GLubyte InactiveOpacity{ 110 };
+	constexpr std::string_view DepthLookConfigId{ "cfg.depth_look" };
 
 	struct LightRow
 	{
@@ -61,7 +61,7 @@ namespace
 			{ return S.GetLight().GetAmbient().G / MaxChannel; },
 			[](model::DepthLookSettings& S, const float V)
 			{
-				const auto Level = static_cast<std::uint8_t>(V * MaxChannel);
+				const auto Level{ static_cast<std::uint8_t>(V * MaxChannel) };
 				S.GetLight().SetAmbient({ Level, Level, Level });
 			},
 			std::nullopt },
@@ -161,7 +161,7 @@ void LightTuningPanel::BuildLightPanels()
 	LightRowItems = LightDebugPanel->SetListCount("rows", std::size(LightRows));
 	for (std::size_t Index = 0; Index < LightRowItems.Size(); ++Index)
 	{
-		const LightRow& Current = LightRows[Index];
+		const LightRow& Current{ LightRows[Index] };
 		LayoutWidget* const Item = LightRowItems[Index];
 		Item->SetText("caption", Current.Caption);
 		Item->FindWidget("slider")->SetSliderHandler([this, &Current](const float InFraction)
@@ -172,7 +172,7 @@ void LightTuningPanel::BuildLightPanels()
 	LightScaleItems = LightDebugPanel->SetListCount("scales", std::size(ScaleRows));
 	for (std::size_t Index = 0; Index < LightScaleItems.Size(); ++Index)
 	{
-		const ScaleRow& Current = ScaleRows[Index];
+		const ScaleRow& Current{ ScaleRows[Index] };
 		LightScaleItems[Index]->SetText("caption", Current.Caption);
 		LightScaleItems[Index]->FindWidget("slider")->SetSliderHandler([this, &Current](const float InFraction)
 			{
@@ -196,17 +196,17 @@ void LightTuningPanel::BuildLightPanels()
 	{
 		LightFeatureItems[FeatureIndex]->SetClickHandler([this, FeatureIndex]()
 			{
-					model::LightFeatures& Features = GameContext::Get<DepthLook>().EditSettings().EditClassFeatures(LightEditClass);
-					const model::LightFeatureRow& Row = model::LightFeatureRows[FeatureIndex];
+					model::LightFeatures& Features{ GameContext::Get<DepthLook>().EditSettings().EditClassFeatures(LightEditClass) };
+					const model::LightFeatureRow& Row{ model::LightFeatureRows[FeatureIndex] };
 					model::SetLightFeature(Features, Row, !model::GetLightFeature(Features, Row));
 					ApplyLightEdit(); });
 	}
 	RefreshLightControls();
 
-	const cocos2d::Vec2 Origin = cocos2d::Director::getInstance()->getVisibleOrigin();
-	const cocos2d::Size Visible = cocos2d::Director::getInstance()->getVisibleSize();
-	const float Top = Origin.y + Visible.height * (bLightEditor ? PanelTop : DebugPanelY);
-	float Left = Origin.x + Visible.width * DebugPanelX;
+	const cocos2d::Vec2 Origin{ cocos2d::Director::getInstance()->getVisibleOrigin() };
+	const cocos2d::Size Visible{ cocos2d::Director::getInstance()->getVisibleSize() };
+	const float Top{ Origin.y + Visible.height * (bLightEditor ? PanelTop : DebugPanelY) };
+	float Left{ Origin.x + Visible.width * DebugPanelX };
 	if (bLightEditor)
 	{
 		BuildLightSpawnerPanel();
@@ -225,17 +225,17 @@ void LightTuningPanel::BuildLightSpawnerPanel()
 {
 	LightSpawnPanel = WidgetFactory::Create(ids::widgets::LightSpawner);
 	LightSpawnPanel->SetText("title", "Spawn in the middle");
-	const TArray<LayoutWidget*> Buttons = LightSpawnPanel->SetListCount("spawns", static_cast<std::size_t>(LightSpawns.GetCount()));
+	const TArray<LayoutWidget*> Buttons{ LightSpawnPanel->SetListCount("spawns", static_cast<std::size_t>(LightSpawns.GetCount())) };
 	for (int Index = 0; Index < LightSpawns.GetCount(); ++Index)
 	{
-		const bool bSelected = Index == LightSpawnIndex;
+		const bool bSelected{ Index == LightSpawnIndex };
 		Buttons[static_cast<std::size_t>(Index)]->SetText("text", std::string(bSelected ? "> " : "  ") + LightSpawns.Get(Index).Caption);
 		Buttons[static_cast<std::size_t>(Index)]->SetClickHandler([Index]()
 			{
 					GameContext::Get<DepthLook>().PinTuning();
 					SwitchScene(GameScene::CreateLightEditorScene(Index)); });
 	}
-	const TArray<LayoutWidget*> Actions = LightSpawnPanel->SetListCount("actions", 2);
+	const TArray<LayoutWidget*> Actions{ LightSpawnPanel->SetListCount("actions", 2) };
 	Actions[0]->SetText("text", "Save to config");
 	Actions[0]->SetClickHandler([this, Button = Actions[0]]()
 		{ SaveLightClasses(Button); });
@@ -248,7 +248,7 @@ void LightTuningPanel::BuildLightSpawnerPanel()
 
 void LightTuningPanel::SaveLightClasses(LayoutWidget* const InButton)
 {
-	const std::string Root = GameContext::Get<UiStyle>().GetEditor().DevResourcesRoot;
+	const std::string Root{ GameContext::Get<UiStyle>().GetEditor().DevResourcesRoot };
 	std::string Path;
 	for (const config_refs::GroupEntry& Entry : config_refs::ListGroupEntries(DepthLookConfigId))
 	{
@@ -257,10 +257,10 @@ void LightTuningPanel::SaveLightClasses(LayoutWidget* const InButton)
 			Path = Entry.Path;
 		}
 	}
-	bool bSaved = false;
+	bool bSaved{ false };
 	if (bHasDebugTools && !Root.empty() && !Path.empty() && std::filesystem::is_directory(Root))
 	{
-		const std::string File = model::JoinSourcePath(Root, Path);
+		const std::string File{ model::JoinSourcePath(Root, Path) };
 		std::ifstream In(File, std::ios::binary);
 		std::string Text((std::istreambuf_iterator<char>(In)), std::istreambuf_iterator<char>());
 		In.close();
@@ -281,30 +281,30 @@ void LightTuningPanel::RefreshLightControls()
 {
 	for (int ClassIndex = 0; ClassIndex < model::LitClassCount; ++ClassIndex)
 	{
-		const bool bSelected = ClassIndex == static_cast<int>(LightEditClass);
+		const bool bSelected{ ClassIndex == static_cast<int>(LightEditClass) };
 		LightClassItems[ClassIndex]->SetText("text", std::string(bSelected ? "> " : "  ") + model::GetLitClassCaption(static_cast<model::LitClass>(ClassIndex)));
 	}
-	const model::DepthLookSettings& Settings = GameContext::Get<DepthLook>().GetSettings();
-	const model::LightFeatures& Features = Settings.GetClassFeatures(LightEditClass);
-	const model::LightFeatures Allowed = Settings.GetFeatures(LightEditClass);
+	const model::DepthLookSettings& Settings{ GameContext::Get<DepthLook>().GetSettings() };
+	const model::LightFeatures& Features{ Settings.GetClassFeatures(LightEditClass) };
+	const model::LightFeatures Allowed{ Settings.GetFeatures(LightEditClass) };
 	for (std::size_t FeatureIndex = 0; FeatureIndex < model::LightFeatureRows.size(); ++FeatureIndex)
 	{
-		const model::LightFeatureRow& Row = model::LightFeatureRows[FeatureIndex];
+		const model::LightFeatureRow& Row{ model::LightFeatureRows[FeatureIndex] };
 		LightFeatureItems[FeatureIndex]->SetText("text", std::string(Row.Caption) + ": " + (model::GetLightFeature(Features, Row) ? "on" : "off"));
 		LightFeatureItems[FeatureIndex]->setCascadeOpacityEnabled(true);
 		LightFeatureItems[FeatureIndex]->setOpacity(model::IsLightControlActive(Allowed, LightEditClass, FeatureControls[FeatureIndex]) ? ActiveOpacity : InactiveOpacity);
 	}
 	for (std::size_t Index = 0; Index < LightRowItems.Size(); ++Index)
 	{
-		const LightRow& Current = LightRows[Index];
-		const float Value = Current.Get(Settings);
+		const LightRow& Current{ LightRows[Index] };
+		const float Value{ Current.Get(Settings) };
 		LightRowItems[Index]->SetText("value", FormatTuneValue(Value));
 		LightRowItems[Index]->FindWidget("slider")->SetSliderValue((Value - Current.Min) / (Current.Max - Current.Min));
 		LightRowItems[Index]->SetEnabled(!Current.Control || model::IsLightControlActive(Allowed, LightEditClass, *Current.Control));
 	}
 	for (std::size_t Index = 0; Index < LightScaleItems.Size(); ++Index)
 	{
-		const ScaleRow& Current = ScaleRows[Index];
+		const ScaleRow& Current{ ScaleRows[Index] };
 		LightScaleItems[Index]->SetText("value", FormatTuneValue(Features.*Current.Member));
 		LightScaleItems[Index]->FindWidget("slider")->SetSliderValue(Features.*Current.Member / MaxClassScale);
 		LightScaleItems[Index]->SetEnabled(model::IsLightControlActive(Allowed, LightEditClass, Current.Control));

@@ -21,7 +21,7 @@ struct UpgradeBranch
 	Vec2f Anchor;
 	Vec2f Step;
 	/** A side branch: its first node links to the upgrade it waits for on another branch, not to a part of the tank. */
-	bool bFromParent = false;
+	bool bFromParent{ false };
 };
 
 /** An upgrade placed on a branch; Parent is the upgrade it waits for (empty for none). */
@@ -29,7 +29,7 @@ struct UpgradeTreeNode
 {
 	FPersistentString Id;
 	FPersistentString Branch;
-	int Step = 0;
+	int Step{ 0 };
 	FPersistentString Parent;
 };
 

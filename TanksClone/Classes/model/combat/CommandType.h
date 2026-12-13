@@ -30,7 +30,7 @@ inline constexpr std::array<std::string_view, static_cast<std::size_t>(ECommandT
 
 inline std::string_view GetCommandName(const ECommandType InCommand)
 {
-	const auto Index = static_cast<std::size_t>(InCommand);
+	const auto Index{ static_cast<std::size_t>(InCommand) };
 	return Index < CommandNames.size() ? CommandNames[Index] : CommandNames[0];
 }
 

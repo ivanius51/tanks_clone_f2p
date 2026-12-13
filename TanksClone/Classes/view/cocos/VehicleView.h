@@ -44,11 +44,11 @@ private:
 	/** How far the body is drawn off its place this frame, in tiles. */
 	model::Vec2f UpdateMotion(const cocos2d::Vec2& InPosition);
 
-	cocos2d::Node* BodyShadowNode = nullptr;
+	cocos2d::Node* BodyShadowNode{ nullptr };
 	/** The dark ellipse right under the hull, where it meets the ground. */
-	cocos2d::Node* ContactShadowNode = nullptr;
+	cocos2d::Node* ContactShadowNode{ nullptr };
 	model::HullMotion Motion{ LoadMotion() };
 	cocos2d::Vec2 LastPosition;
-	double LastTime = -1.0;
+	double LastTime{ -1.0 };
 };
 } // namespace game::view::cocos
