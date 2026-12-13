@@ -290,8 +290,11 @@ void AddReplayLevelHeadlessTests(TestSuite& InSuite)
 				const int Coins{ Runner.GetSession().Coins };
 				Enemies[0]->ApplyDamage(100000, { ETeam::Player, true });
 				InContext.ExpectEqual(Runner.GetSession().Coins, Coins, "a kill by the left player's tank pays nothing");
-				Enemies[1]->ApplyDamage(100000, ETeam::Player);
+				Enemies[1]->ApplyDamage(100000, { ETeam::Player, false, 1 });
 				InContext.Expect(Runner.GetSession().Coins > Coins, "a player's kill pays");
+				const model::SeatTotals& Guest{ Runner.GetSession().Seats[1] };
+				InContext.Expect(Guest.Kills == 1 && Guest.Score > 0 && Guest.Coins == Runner.GetSession().Coins - Coins, "a seat's kill is counted for that seat");
+				InContext.ExpectEqual(Runner.GetSession().Seats[0].Kills, 0, "and for no other");
 			}
 			if (Left)
 			{

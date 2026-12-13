@@ -44,6 +44,7 @@ public:
 	static TOptional<model::Replay> Load(const std::filesystem::path& InPath);
 
 	bool IsPlayback() const { return bPlayback; }
+	bool HashesSeatTotals() const { return (bPlayback ? Source.Get() : Recorder.GetReplay()).Version >= model::Replay::SeatTotalsVersion; }
 	std::uint64_t GetSeed() const { return Seed; }
 	std::uint32_t GetTick() const { return Tick; }
 	std::uint32_t GetFirstMismatch() const { return Playback ? Playback->GetFirstMismatch() : 0; }

@@ -12,7 +12,6 @@ namespace
 {
 	constexpr std::uint32_t Magic{ 0x4C505254 }; // "TRPL"
 	// 3 adds the seats' loadouts; 2 is still read.
-	constexpr std::uint64_t FormatVersion{ 3 };
 	constexpr std::uint64_t OldestReadVersion{ 2 };
 	constexpr std::uint64_t MaxEntries{ 4u * 1024u * 1024u };
 
@@ -26,10 +25,10 @@ namespace
 		Loadout
 	};
 
-	void WriteHeader(BinaryWriter& InWriter, const std::uint64_t InSeed, const ReplayPreconditions& InPreconditions)
+	void WriteHeader(BinaryWriter& InWriter, const std::uint64_t InVersion, const std::uint64_t InSeed, const ReplayPreconditions& InPreconditions)
 	{
 		InWriter.WriteU32(Magic);
-		InWriter.WriteVarUint(FormatVersion);
+		InWriter.WriteVarUint(InVersion);
 		InWriter.WriteU64(InSeed);
 		InWriter.WriteString(InPreconditions.Level);
 		InWriter.WriteString(InPreconditions.LevelData);
@@ -124,7 +123,7 @@ namespace
 void Replay::Write(std::ostream& InStream) const
 {
 	BinaryWriter Writer(InStream);
-	WriteHeader(Writer, Seed, Preconditions);
+	WriteHeader(Writer, Version, Seed, Preconditions);
 	std::size_t Command{ 0 };
 	std::size_t Check{ 0 };
 	std::size_t Loadout{ 0 };
@@ -168,11 +167,12 @@ std::optional<Replay> Replay::Read(std::istream& InStream)
 		return std::nullopt;
 	}
 	const std::uint64_t Version{ Reader.ReadVarUint() };
-	if (Version < OldestReadVersion || Version > FormatVersion)
+	if (Version < OldestReadVersion || Version > Replay::FormatVersion)
 	{
 		return std::nullopt;
 	}
 	Replay Result;
+	Result.Version = Version;
 	Result.Seed = Reader.ReadU64();
 	ReplayPreconditions& Before{ Result.Preconditions };
 	Before.Level = Reader.ReadString();
@@ -305,7 +305,7 @@ void ReplayRecorder::Start(const std::uint64_t InSeed, ReplayPreconditions InPre
 	if (Stream)
 	{
 		BinaryWriter Writer(*Stream);
-		WriteHeader(Writer, Current.Seed, Current.Preconditions);
+		WriteHeader(Writer, Current.Version, Current.Seed, Current.Preconditions);
 		Stream->flush();
 	}
 }

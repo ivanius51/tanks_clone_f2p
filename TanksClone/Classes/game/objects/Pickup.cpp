@@ -68,7 +68,7 @@ void Pickup::Configure(const model::JsonValue::Object& InData)
 	}
 }
 
-void Pickup::SetOnCoins(const TFunction<void(int)>& InOnCoins)
+void Pickup::SetOnCoins(const TFunction<void(int, int)>& InOnCoins)
 {
 	OnCoins = InOnCoins;
 }
@@ -148,7 +148,7 @@ void Pickup::Collect(Vehicle& InCollector)
 		// a tank nobody plays takes the coins off the field, and nobody gets them
 		if (OnCoins && !InCollector.IsLeftByPlayer())
 		{
-			OnCoins(Amount);
+			OnCoins(Amount, InCollector.GetDamageSource().Seat);
 		}
 		break;
 	default:

@@ -706,7 +706,7 @@ void GameScene::AdvanceGame(const float InDelta, const std::chrono::microseconds
 	Simulate(InDelta);
 	if (Replay->IsCheckStep() && !Outcome.IsFinished())
 	{
-		Replay->Check(ComputeStateHash());
+		Replay->Check(LevelRunner::ComputeStateHash(Replay->HashesSeatTotals() ? &Session : nullptr));
 	}
 }
 

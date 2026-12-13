@@ -93,11 +93,18 @@ void BattleDirector::OnEnemyKilled(GameObjectState& InEnemy, const bool bInCount
 	{
 		events::Report("enemy.killed");
 		++Context.Session->Kills;
-		Context.Session->Score += CurrentTank ? CurrentTank->GetScoreReward() : KillScore;
+		const int Score{ CurrentTank ? CurrentTank->GetScoreReward() : KillScore };
+		Context.Session->Score += Score;
+		if (Killer.Seat >= 0)
+		{
+			model::SeatTotals& Seat{ Context.Session->Seats[Killer.Seat] };
+			++Seat.Kills;
+			Seat.Score += Score;
+		}
 		// the tank of a player who left earns nothing
 		if (!Context.bCustom && !Killer.bAbandoned)
 		{
-			Context.Session->Coins += ScaleCoins(CurrentTank ? CurrentTank->GetCoinReward() : KillCoins);
+			AddCoins(CurrentTank ? CurrentTank->GetCoinReward() : KillCoins, Killer.Seat);
 		}
 	}
 
@@ -105,6 +112,16 @@ void BattleDirector::OnEnemyKilled(GameObjectState& InEnemy, const bool bInCount
 	{
 		DropPickup(*CurrentTank);
 		SpawnSplitParts(*CurrentTank);
+	}
+}
+
+void BattleDirector::AddCoins(const int InCoins, const int InSeat)
+{
+	const int Coins{ ScaleCoins(InCoins) };
+	Context.Session->Coins += Coins;
+	if (InSeat >= 0)
+	{
+		Context.Session->Seats[InSeat].Coins += Coins;
 	}
 }
 
@@ -301,11 +318,11 @@ void BattleDirector::SpawnPickup(const std::string_view InConfig, const model::V
 			{
 					++Context.Session->DropsPicked;
 					events::Report("pickup.taken"); });
-		Dropped->SetOnCoins([this](const int InAmount)
+		Dropped->SetOnCoins([this](const int InAmount, const int InSeat)
 			{
 					if (!Context.bCustom)
 					{
-						Context.Session->Coins += ScaleCoins(InAmount);
+						AddCoins(InAmount, InSeat);
 					} });
 	}
 }

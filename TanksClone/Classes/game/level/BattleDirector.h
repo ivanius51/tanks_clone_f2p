@@ -46,6 +46,8 @@ public:
 	void LoadDrops();
 	/** Takes charge of a new enemy: difficulty, callbacks and what its death gives. */
 	void SetUpEnemy(Vehicle& InEnemy, bool bInCountsForWin);
+	/** Coins for the team, credited to the seat too when a seated player earned them. */
+	void AddCoins(int InCoins, int InSeat);
 	void SpawnCrate(const model::Vec2f& InPosition, std::string_view InContents);
 	/** A building falls apart at once; when it does, what is inside (its contents, or a roll of its drop table) lies where it stood. */
 	void SpawnBuilding(std::string_view InConfigPath, const model::Vec2f& InCenter);

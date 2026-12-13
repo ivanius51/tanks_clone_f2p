@@ -229,7 +229,7 @@ void LevelRunner::Step(const float InRawDelta)
 	Director.Update(WorldDelta);
 	if (Replay && Replay->IsCheckStep() && !Outcome.IsFinished())
 	{
-		Replay->Check(ComputeStateHash());
+		Replay->Check(ComputeStateHash(Replay->HashesSeatTotals() ? &Session : nullptr));
 	}
 	// The end of the frame: what the log kept back goes out.
 	model::Log::Flush();
@@ -324,7 +324,7 @@ std::string LevelRunner::DescribeMap(const char InDelimiter, const int InCellWid
 
 namespace game
 {
-std::uint64_t LevelRunner::ComputeStateHash()
+std::uint64_t LevelRunner::ComputeStateHash(const model::GameSession* const InSession)
 {
 	model::StateHash Hash;
 	for (const EObjectType Type : { EObjectType::Vehicle, EObjectType::Bullet, EObjectType::Wall, EObjectType::Pickup })
@@ -341,6 +341,14 @@ std::uint64_t LevelRunner::ComputeStateHash()
 				Hash.Add(static_cast<std::uint64_t>(InObject->GetHealth())); });
 	}
 	Hash.Add(model::GameRandom().GetState());
+	if (InSession)
+	{
+		for (const model::SeatTotals& Seat : InSession->Seats)
+		{
+			Hash.Add(static_cast<std::uint64_t>(Seat.Score));
+			Hash.Add(static_cast<std::uint64_t>(Seat.Kills));
+		}
+	}
 	return Hash.Get();
 }
 } // namespace game

@@ -119,6 +119,10 @@ void game::tests::AddReplayTests(TestSuite& InSuite)
 					Bytes[4] = 2; // the version, after the four magic bytes
 					std::stringstream OlderIn(Bytes);
 					InContext.Expect(model::Replay::Read(OlderIn).has_value(), "a version 2 file still reads");
+					Bytes[4] = 3;
+					std::stringstream PreviousIn(Bytes);
+					const auto Previous{ model::Replay::Read(PreviousIn) };
+					InContext.Expect(Previous && Previous->Version == 3 && Previous->Version < model::Replay::SeatTotalsVersion, "a version 3 file is checked without the seat totals");
 					InContext.Expect(Loaded->Frames[1].Microseconds == 33000 && Loaded->Frames[1].DueEvents == 3, "frame length and due events");
 
 					std::string Log;

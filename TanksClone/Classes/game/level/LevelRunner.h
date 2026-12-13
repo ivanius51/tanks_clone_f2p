@@ -59,7 +59,8 @@ public:
 	std::string DescribeMap(char InDelimiter = ',', int InCellWidth = 0) const;
 
 	/** The same fingerprint the scene makes of a frame: every tank, bullet, wall and pickup (place and health) and the random state. */
-	static std::uint64_t ComputeStateHash();
+	/** With InSession, the hash covers each seat's score and kills too; not coins, which only real levels pay. */
+	static std::uint64_t ComputeStateHash(const model::GameSession* InSession = nullptr);
 
 	/** Makes the bot write its decisions to its log file, as a test run of the scene does. */
 	void SetBotDebug(bool bInOn)

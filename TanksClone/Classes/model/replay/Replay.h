@@ -58,6 +58,12 @@ struct ReplayLoadout
  */
 struct Replay
 {
+	static constexpr std::uint64_t FormatVersion{ 4 };
+	/** From this format on, the state checks cover each seat's score and kills. */
+	static constexpr std::uint64_t SeatTotalsVersion{ 4 };
+
+	/** The format the run was recorded in. */
+	std::uint64_t Version{ FormatVersion };
 	std::uint64_t Seed{ 0 };
 	ReplayPreconditions Preconditions;
 	TArray<ReplayFrame> Frames;

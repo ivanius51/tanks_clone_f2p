@@ -22,7 +22,8 @@ public:
 	static FPickupHandle Create();
 
 	void Configure(const model::JsonValue::Object& InData) override;
-	void SetOnCoins(const TFunction<void(int)>& InOnCoins);
+	/** Told the coins and the collector's seat (-1 for nobody's). */
+	void SetOnCoins(const TFunction<void(int, int)>& InOnCoins);
 	void SetOnPicked(const TFunction<void()>& InOnPicked);
 	EBonusType GetBonusKind() const { return BonusKind; }
 	/** Seconds until it vanishes; a large number when it never does. */
@@ -49,7 +50,7 @@ private:
 	float BlinkTime{ 0.0f };
 	float BlinkPeriod{ 0.15f };
 	float Age{ 0.0f };
-	TFunction<void(int)> OnCoins;
+	TFunction<void(int, int)> OnCoins;
 	TFunction<void()> OnPicked;
 };
 } // namespace game
