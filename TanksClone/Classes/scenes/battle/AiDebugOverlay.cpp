@@ -1,5 +1,6 @@
 #include "scenes/battle/AiDebugOverlay.h"
 
+#include <algorithm>
 #include <cmath>
 
 #include "core/GameConstants.h"
@@ -7,6 +8,7 @@
 #include "game/ObjectsFactory.h"
 #include "game/ai/PlayerBot.h"
 #include "game/ai/TankAi.h"
+#include "game/objects/Bullet.h"
 #include "game/objects/Vehicle.h"
 #include "game/objects/Wall.h"
 #include "scenes/battle/BattleCommon.h"
@@ -20,6 +22,7 @@ namespace
 	constexpr float AiDebugFontSize{ 11.0f };
 	constexpr float AiBotPanelY{ 0.45f };
 	constexpr int ZAiDebug{ 100 };
+	constexpr unsigned CircleSegments{ 32 };
 }
 
 void AiDebugOverlay::Attach(cocos2d::Node& InHost, cocos2d::Node& InWorld)
@@ -118,6 +121,10 @@ void AiDebugOverlay::Update(PlayerBot* const InBot, const Vehicle* const InPlaye
 void AiDebugOverlay::DrawBotDebug(PlayerBot* const InBot, const Vehicle* const InPlayer, std::string& InOutPanel)
 {
 	AiDebugDraw->clear();
+	if (bShown)
+	{
+		DrawPhysics(InPlayer);
+	}
 	if (InBot)
 	{
 		InBot->SetDebug(bShown);
@@ -138,30 +145,8 @@ void AiDebugOverlay::DrawBotDebug(PlayerBot* const InBot, const Vehicle* const I
 		const cocos2d::Color4F Fill{ Entry.second == model::CellPass::Blocked ? cocos2d::Color4F(1.0f, 0.1f, 0.1f, 0.25f) : cocos2d::Color4F(1.0f, 0.6f, 0.1f, 0.2f) };
 		AiDebugDraw->drawSolidRect(Corner, Corner + cocos2d::Vec2(TileSize, TileSize), Fill);
 	}
-	// What the physics sees: the solid cells of the walls around the player.
-	const cocos2d::Vec2 Here{ view::cocos::ToCocos(InPlayer->GetPosition()) };
-	GameContext::Get<ObjectsFactory>().ForEachObject<Wall>([&](Wall& InWall)
-		{
-		if (!InWall.GetVisual() || InWall.IsDestroying() || view::cocos::ToCocos(InWall.GetPosition()).distance(Here) > TileSize * 3.5f)
-		{
-			return;
-		}
-		const model::CellGrid& Mask{ InWall.GetMask() };
-		const model::RectF Box{ InWall.GetCollisionRect() };
-		const float Cell{ InWall.GetCellSize() };
-		for (int Row = 0; Row < Mask.GetCellsPerSide(); ++Row)
-		{
-			for (int Column = 0; Column < Mask.GetCellsPerSide(); ++Column)
-			{
-				if (Mask.IsSolid(Column, Row))
-				{
-					const cocos2d::Vec2 Low(Box.Origin.X + Column * Cell, Box.Origin.Y + Row * Cell);
-					AiDebugDraw->drawRect(Low, Low + cocos2d::Vec2(Cell, Cell), cocos2d::Color4F(0.2f, 0.9f, 1.0f, 0.8f));
-				}
-			}
-		} });
 	// The path the bot follows to its target.
-	cocos2d::Vec2 Previous{ Here };
+	cocos2d::Vec2 Previous{ view::cocos::ToCocos(InPlayer->GetPosition()) };
 	for (const model::GridCell& Step : Info.Path)
 	{
 		const cocos2d::Vec2 Centre{ CellCorner(Step) + cocos2d::Vec2(TileSize * 0.5f, TileSize * 0.5f) };
@@ -177,6 +162,60 @@ void AiDebugOverlay::DrawBotDebug(PlayerBot* const InBot, const Vehicle* const I
 	for (const std::string& Line : Info.Log)
 	{
 		InOutPanel += Line + "\n";
+	}
+}
+
+void AiDebugOverlay::DrawPhysics(const Vehicle* const InPlayer)
+{
+	const cocos2d::Color4F CellColor(0.2f, 0.9f, 1.0f, 0.8f);
+	const cocos2d::Color4F TankColor(1.0f, 0.2f, 1.0f, 0.9f);
+	const cocos2d::Color4F BulletColor(1.0f, 1.0f, 1.0f, 0.9f);
+	const cocos2d::Color4F BoundsColor(0.2f, 1.0f, 0.2f, 0.8f);
+	ObjectsFactory& Factory{ GameContext::Get<ObjectsFactory>() };
+	// Walls without a picture are included: the blockers under decor are such walls.
+	Factory.ForEachObject<Wall>([this, &CellColor](Wall& InWall)
+		{
+		if (InWall.IsDestroying() || !InWall.IsInWorld())
+		{
+			return;
+		}
+		const model::CellGrid& Mask{ InWall.GetMask() };
+		const model::RectF Box{ InWall.GetCollisionRect() };
+		const float Cell{ InWall.GetCellSize() };
+		for (int Row = 0; Row < Mask.GetCellsPerSide(); ++Row)
+		{
+			for (int Column = 0; Column < Mask.GetCellsPerSide(); ++Column)
+			{
+				if (Mask.IsSolid(Column, Row))
+				{
+					const cocos2d::Vec2 Low(Box.Origin.X + Column * Cell, Box.Origin.Y + Row * Cell);
+					AiDebugDraw->drawRect(Low, Low + cocos2d::Vec2(Cell, Cell), CellColor);
+				}
+			}
+		} });
+	// Tanks collide as the circle inside their box (MovableObject::CanMoveTo).
+	Factory.ForEachObject<Vehicle>([this, &TankColor](Vehicle& InTank)
+		{
+		if (InTank.IsDestroying() || !InTank.IsInWorld())
+		{
+			return;
+		}
+		const model::RectF Box{ InTank.GetCollisionRect() };
+		AiDebugDraw->drawCircle(view::cocos::ToCocos(Box.GetCenter()), std::min(Box.Size.X, Box.Size.Y) * 0.5f, 0.0f, CircleSegments, false, TankColor); });
+	Factory.ForEachObject<Bullet>([this, &BulletColor](Bullet& InBullet)
+		{
+		if (InBullet.IsDestroying() || !InBullet.IsInWorld())
+		{
+			return;
+		}
+		const model::RectF Box{ InBullet.GetCollisionRect() };
+		const cocos2d::Vec2 Low(Box.Origin.X, Box.Origin.Y);
+		AiDebugDraw->drawRect(Low, Low + cocos2d::Vec2(Box.Size.X, Box.Size.Y), BulletColor); });
+	if (InPlayer && InPlayer->HasBounds())
+	{
+		const model::RectF& Bounds{ InPlayer->GetBounds() };
+		const cocos2d::Vec2 Low(Bounds.Origin.X, Bounds.Origin.Y);
+		AiDebugDraw->drawRect(Low, Low + cocos2d::Vec2(Bounds.Size.X, Bounds.Size.Y), BoundsColor);
 	}
 }
 } // namespace game::view::cocos
