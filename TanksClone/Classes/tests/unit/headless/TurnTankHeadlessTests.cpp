@@ -37,6 +37,7 @@
 #include "game/level/LevelDataLoader.h"
 #include "game/level/LevelLoader.h"
 #include "game/objects/Bullet.h"
+#include "game/objects/Pickup.h"
 #include "game/objects/Vehicle.h"
 #include "game/objects/TankLoader.h"
 #include "game/objects/Wall.h"
@@ -536,6 +537,31 @@ void ApplyAttachment(const model::Attachment&, model::AttachmentSet::EChange) ov
 		InContext.ExpectEqual(HitSeat(), 1, "a seated player's shot");
 		Shooter->SetLeftByPlayer(true);
 		InContext.ExpectEqual(HitSeat(), -1, "a left tank's shot is nobody's");
+		HeadlessWorld::DestroyAll(); });
+
+	InSuite.Add("Damage source: a wall remembers the seat that chipped it last, and a coin pickup tells the collector's", [](TestContext& InContext)
+		{
+		HeadlessWorld World;
+		Wall* const Chipped{ World.CreateWall(InContext, "configs/objects/spawnables/walls/brick.json", model::Vec2f(TileSize / 2, TileSize / 2)) };
+		Vehicle* const Collector{ World.CreateTankAt(InContext, HeadlessWorld::PlayerTankPath(), model::Vec2f(TileSize * 4.5f, TileSize * 4.5f)) };
+		model::JsonValue::Object Under;
+		Under.InsertOrAssign("position", model::JsonValue(model::Vec2f(TileSize * 4.5f, TileSize * 4.5f)));
+		auto Coins{ GameContext::Get<ObjectsFactory>().CreateFromConfig<Pickup>("configs/objects/pickups/bonus_coin_pack.json", World.GetLayer(), Under) };
+		if (!Chipped || !Collector || !Coins)
+		{
+			InContext.Expect(false, "the wall, the tank and the pickup are made");
+			return;
+		}
+		const model::RectF Box{ Chipped->GetCollisionRect() };
+		Chipped->Chip(model::RectF(Box.GetMinX(), Box.GetMinY() - 2.0f, TileSize, 3.0f), model::HitSide::Bottom, 2, 2, false, 0, DamageSource(ETeam::Player, false, 2));
+		InContext.ExpectEqual(static_cast<int>(Chipped->GetLastDamageSource().Seat), 2, "what falls from it is that seat's");
+
+		int Seat{ -100 };
+		Coins->SetOnCoins([&Seat](const int, const int InSeat)
+			{ Seat = InSeat; });
+		Collector->SetSeat(3);
+		HeadlessWorld::Advance(0.5f);
+		InContext.ExpectEqual(Seat, 3, "the coins are the collector's");
 		HeadlessWorld::DestroyAll(); });
 
 	InSuite.Add("Machine gun: the bullets leave the muzzle and keep flying", [](TestContext& InContext)

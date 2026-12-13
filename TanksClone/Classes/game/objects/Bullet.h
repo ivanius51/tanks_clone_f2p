@@ -33,6 +33,7 @@ protected:
 	void OnDestroying() override;
 
 private:
+	DamageSource GetDamageSource() const { return DamageSource(GetTeam(), bAbandoned, OwnerSeat); }
 	Bullet() = default;
 
 	bool Build() override;
@@ -68,7 +69,6 @@ private:
 	bool bAbandoned{ false };
 	/** The seat of the player who fired; -1 for everybody else. */
 	std::int8_t OwnerSeat{ -1 };
-	DamageSource GetDamageSource() const { return DamageSource(GetTeam(), bAbandoned, OwnerSeat); }
 	float FriendlyFireShare{ 1.0f };
 	bool bClash{ false };
 	int ClashHealth{ 1 };

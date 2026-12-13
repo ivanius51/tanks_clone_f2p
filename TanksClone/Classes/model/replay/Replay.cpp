@@ -11,7 +11,7 @@ namespace game::model
 namespace
 {
 	constexpr std::uint32_t Magic{ 0x4C505254 }; // "TRPL"
-	// 3 adds the seats' loadouts; 2 is still read.
+	// 2 is still read; 3 added the seats' loadouts, 4 the seat totals in the checks.
 	constexpr std::uint64_t OldestReadVersion{ 2 };
 	constexpr std::uint64_t MaxEntries{ 4u * 1024u * 1024u };
 

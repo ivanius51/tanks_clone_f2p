@@ -175,6 +175,18 @@ void AddReplayLevelHeadlessTests(TestSuite& InSuite)
 			HeadlessWorld::DestroyAll();
 		} });
 
+	InSuite.Add("Replay check: the seat totals change the state hash by score and kills, not by coins", [](TestContext& InContext)
+		{
+			model::GameSession Session;
+			const std::uint64_t Plain{ LevelRunner::ComputeStateHash(&Session) };
+			Session.Seats[1].Coins = 50;
+			InContext.Expect(LevelRunner::ComputeStateHash(&Session) == Plain, "coins are not checked");
+			Session.Seats[1].Kills = 1;
+			const std::uint64_t Killed{ LevelRunner::ComputeStateHash(&Session) };
+			InContext.Expect(Killed != Plain, "a seat's kill is");
+			Session.Seats[1].Score = 100;
+			InContext.Expect(LevelRunner::ComputeStateHash(&Session) != Killed, "and its score"); });
+
 	InSuite.Add("LevelRunner: in co-op the level is lost only when the last human dies", [](TestContext& InContext)
 		{
 		struct FakeSource : ports::IInputSource
