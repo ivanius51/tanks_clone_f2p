@@ -230,9 +230,47 @@ std::string_view ProfileManager::GetSeatProfileId(const std::size_t InSeat) cons
 	return InSeat < MaxProfileSeats ? SeatProfileIds[InSeat].View() : std::string_view();
 }
 
-void ProfileManager::RecordDeath(const std::size_t InSeat)
+const PlayerProfile& ProfileManager::CycleSeatProfile(const std::size_t InSeat)
 {
-	PlayerProfile& Profile = GetForSeat(InSeat);
+	const FPersistentString Current = EnsureSeatProfile(InSeat).Id;
+	std::size_t At = 0;
+	while (At < Profiles.Size() && Profiles[At].Id != Current)
+	{
+		++At;
+	}
+	for (std::size_t Index = At + 1; Index < Profiles.Size(); ++Index)
+	{
+		if (AssignSeat(InSeat, Profiles[Index].Id.View()))
+		{
+			return GetForSeat(InSeat);
+		}
+	}
+	const PlayerProfile& Last = GetForSeat(InSeat);
+	if (InSeat > 0 && (!Last.Upgrades.IsEmpty() || Last.DamageSteps > 0 || Last.BestScore > 0))
+	{
+		const FPersistentString Made = Create().Id;
+		AssignSeat(InSeat, Made.View());
+		return GetForSeat(InSeat);
+	}
+	// Back to the first free guest.
+	for (std::size_t Index = 1; Index < At; ++Index)
+	{
+		if (AssignSeat(InSeat, Profiles[Index].Id.View()))
+		{
+			break;
+		}
+	}
+	return GetForSeat(InSeat);
+}
+
+void ProfileManager::RecordDeath(const std::string_view InProfileId)
+{
+	PlayerProfile* const Found = Find(InProfileId);
+	if (!Found)
+	{
+		return;
+	}
+	PlayerProfile& Profile = *Found;
 	const model::DeathPenalty Penalty = TankCondition::LoadPenalty();
 	const float HealthShare = Penalty.GetHealthShare(Profile.DamageSteps);
 	const float AmmoShare = Penalty.GetAmmoShare(Profile.DamageSteps);

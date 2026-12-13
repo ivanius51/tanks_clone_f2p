@@ -5,6 +5,8 @@
 	"COOP_SEAT_PAD": "Player 2: pad {0}",
 	"COOP_SEAT_KEYBOARD": "Player 2: keyboard",
 	"COOP_SEAT_LOST": "Player 2: pad lost",
+	"COOP_PROFILE": "Profile: {0}",
+	"COOP_PROFILE_NEXT_LEVEL": "Player 2 profile: {0} (from next level)",
 	"COOP_CONNECT_TITLE": "Player 2?",
 	"COOP_CONNECT_TEXT": "Pad {0}: Press (A) on that pad to join.",
 	"COOP_WAIT_TITLE": "Who is player 2?",

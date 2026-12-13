@@ -301,6 +301,19 @@ void AddTankHeadlessTests(TestSuite& InSuite)
 			Again.Load();
 			InContext.ExpectEqual(Again.GetOwner().Coins, 0, "the old backup is not imported again"); });
 
+	InSuite.Add("Profiles: a seat cycles through free guests and makes a new one only after a used one", [](TestContext& InContext)
+		{
+			FakeStorage Storage;
+			ProfileManager Manager(&Storage);
+			Manager.Load();
+			const FPersistentString First = Manager.EnsureSeatProfile(1).Id;
+			InContext.Expect(Manager.CycleSeatProfile(1).Id == First && Manager.GetProfileCount() == 2, "an unused guest is not multiplied");
+			Manager.Find(First.View())->DamageSteps = 1;
+			const FPersistentString Second = Manager.CycleSeatProfile(1).Id;
+			InContext.Expect(Second != First && Manager.GetProfileCount() == 3, "a new one after a used one");
+			InContext.Expect(Manager.CycleSeatProfile(1).Id == First, "and round to the first again");
+			InContext.Expect(Manager.GetOwner().Id != Manager.GetForSeat(1).Id, "never the owner"); });
+
 	InSuite.Add("Death penalty: deaths add damage down to the floor, and an override is never saved", [](TestContext& InContext)
 		{
 			FakeStorage Storage;
@@ -308,7 +321,7 @@ void AddTankHeadlessTests(TestSuite& InSuite)
 			Manager.Load();
 			for (int Death = 0; Death < 20; ++Death)
 			{
-				Manager.RecordDeath(0);
+				Manager.RecordDeath(Manager.GetOwner().Id.View());
 			}
 			const int Floor = Manager.GetOwner().DamageSteps;
 			InContext.Expect(Floor > 0 && Floor < 20, "steps stop at the floor");

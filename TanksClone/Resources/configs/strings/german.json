@@ -5,6 +5,8 @@
 	"COOP_SEAT_PAD": "Spieler 2: Pad {0}",
 	"COOP_SEAT_KEYBOARD": "Spieler 2: Tastatur",
 	"COOP_SEAT_LOST": "Spieler 2: Pad getrennt",
+	"COOP_PROFILE": "Profil: {0}",
+	"COOP_PROFILE_NEXT_LEVEL": "Profil von Spieler 2: {0} (ab dem nächsten Level)",
 	"COOP_CONNECT_TITLE": "Spieler 2?",
 	"COOP_CONNECT_TEXT": "Pad {0}: Drücke (A) auf diesem Pad.",
 	"COOP_WAIT_TITLE": "Wer ist Spieler 2?",

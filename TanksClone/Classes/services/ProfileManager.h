@@ -114,7 +114,13 @@ public:
 	std::size_t GetProfileCount() const { return Profiles.Size(); }
 	PlayerProfile& GetProfileAt(std::size_t InIndex) { return Profiles[InIndex]; }
 	const PlayerProfile& GetProfileAt(std::size_t InIndex) const { return Profiles[InIndex]; }
-	void RecordDeath(std::size_t InSeat);
+	/** One more damage step for the profile, up to the penalty's floor. */
+	void RecordDeath(std::string_view InProfileId);
+	/**
+	 * The next profile for a guest seat: through the guests nobody else sits with, then a new one (none is made while the
+	 * current one is still unused). The new choice is saved.
+	 */
+	const PlayerProfile& CycleSeatProfile(std::size_t InSeat);
 	/** What the seat's profile gives its tank. */
 	model::SeatLoadout MakeLoadout(std::size_t InSeat) const;
 

@@ -168,6 +168,14 @@ void PauseMenu::ShowPauseMenu(const std::string& InFocusId)
 					Scheduler->setTimeScale(Current < 0.9f ? 1.0f : (Current < 1.9f ? 2.0f : (Current < 3.9f ? 4.0f : 0.5f))); });
 		}
 	}
+	if (const std::string Caption = Context.ProfileCaption ? Context.ProfileCaption() : std::string(); !Caption.empty())
+	{
+		Extra.EmplaceBack(Caption, [this]()
+			{
+				Context.NextProfile();
+				// The focus stays on this button (the last of the extra ones), so it can be pressed again.
+				ShowPauseMenu("extra"); });
+	}
 	Bindings.Slots["extra_pause"] = Extra;
 	// The co-op button (docs/UX_COOP_JOIN.md): adds player 2, waits for their device, or removes them. Its text follows the state.
 	InputManager& Input = GameContext::Get<InputManager>();

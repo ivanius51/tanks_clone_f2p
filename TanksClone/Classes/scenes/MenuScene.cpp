@@ -2,6 +2,7 @@
 #include "scenes/MenuScene.h"
 
 #include <algorithm>
+#include <optional>
 #include <string>
 
 #include "core/BuildInfo.h"
@@ -225,6 +226,19 @@ bool MenuScene::init()
 			{ ShowDebugMenu(); } },
 		{ "seat", [this]()
 			{ ToggleSeat(); } },
+		{ "seat_profile", [this]()
+			{
+				GameContext::Get<ProfileManager>().CycleSeatProfile(1);
+				RefreshSeat();
+			} },
+		{ "seat_repair", [this]()
+			{
+				if (TankCondition::ForProfile(GameContext::Get<ProfileManager>().GetSeatProfileId(1)).Repair())
+				{
+					ShowStatus();
+					RefreshSeat();
+				}
+			} },
 		{ "credits", [this]()
 			{ ShowCredits(); } },
 		{ "repair", []()
@@ -240,11 +254,12 @@ bool MenuScene::init()
 
 	auto List = widgets::ButtonList::create();
 	addChild(List);
+	Buttons = List;
 	const cocos2d::Size DefaultSize = widgets::ScaleUi(cocos2d::Size(widgets::GetMenuButtonMetrics(Menu, "main").Width, widgets::GetMenuButtonMetrics(Menu, "main").Height));
 	for (const MenuEntry& Entry : ResolveMenuEntries(*Menu, Bindings, false))
 	{
 		LayoutWidget* Host = FindContainer(*Group, Entry.Item->Container.empty() ? Menu->Container : Entry.Item->Container);
-		if (Entry.Item->Id == "seat")
+		if (Entry.Item->Container == "seat")
 		{
 			LayoutWidget* const Seat = FindSeat(*Group);
 			Host = Seat ? Seat->FindWidget("buttons") : nullptr;
@@ -261,6 +276,14 @@ bool MenuScene::init()
 		if (Entry.Item->Id == "seat")
 		{
 			SeatButton = NewButton;
+		}
+		if (Entry.Item->Id == "seat_profile")
+		{
+			SeatProfileButton = NewButton;
+		}
+		if (Entry.Item->Id == "seat_repair")
+		{
+			SeatRepairButton = NewButton;
 		}
 		Host->AppendNode(NewButton);
 		List->AddButton(NewButton);
@@ -319,11 +342,6 @@ void MenuScene::ShowSeatTank(LayoutWidget& InSeat)
 		return;
 	}
 	SeatTank->SetFrozen(true);
-	// A guest who has a profile for this seat shows its colours; a free seat shows the slot's.
-	if (const ProfileManager& Profiles = GameContext::Get<ProfileManager>(); !Profiles.GetSeatProfileId(1).empty())
-	{
-		SeatTank->SetColors(Profiles.GetForSeat(1).Colors);
-	}
 	SeatTank->SetPosition(model::Vec2f{ 0.0f, 0.0f });
 	SeatTank->GetAttachments().SetActive("shadow", false);
 	SeatTank->GetAttachments().SetActive("tilt", false);
@@ -353,16 +371,76 @@ void MenuScene::RefreshSeat()
 	const bool bTaken = Input.IsSlotTaken(1);
 	const bool bLost = bTaken && Input.IsSlotSuspended(1);
 	const int State = !bTaken ? 0 : (bLost ? 1 : 2);
-	if (State == SeatState)
+	// A seated guest has a profile: the one this seat had last, or a new one.
+	ProfileManager& Profiles = GameContext::Get<ProfileManager>();
+	if (bTaken)
+	{
+		Profiles.EnsureSeatProfile(1);
+	}
+	const PlayerProfile* const Guest = Profiles.Find(Profiles.GetSeatProfileId(1));
+	std::optional<TankCondition> Condition;
+	if (bTaken && Guest)
+	{
+		Condition = TankCondition::ForProfile(Guest->Id.View());
+	}
+	std::string Shown = std::to_string(State) + "/" + std::to_string(static_cast<int>(Device));
+	if (Guest)
+	{
+		Shown += "/" + Guest->Id.ToString() + "/" + std::to_string(Condition ? Condition->GetDeaths() : 0) + "/" + std::to_string(Profiles.GetOwner().Coins);
+	}
+	if (Shown == SeatShown)
 	{
 		return;
 	}
-	SeatState = State;
+	SeatShown = std::move(Shown);
 	const char* const Caption = !bTaken ? "COOP_SEAT_FREE" : (bLost ? "COOP_SEAT_LOST" : (Device >= model::FirstPadDevice ? "COOP_SEAT_PAD" : "COOP_SEAT_KEYBOARD"));
 	Seat->SetText("caption", PadText(Caption, Device));
 	if (SeatButton)
 	{
 		SeatButton->SetText(Text(bTaken ? "COOP_SEAT_LEAVE" : "COOP_SEAT_JOIN"));
+	}
+	const bool bDamaged = Condition && Condition->IsDamaged();
+	if (SeatProfileButton)
+	{
+		SeatProfileButton->setVisible(bTaken);
+		SeatProfileButton->SetEnabled(bTaken);
+		if (Guest)
+		{
+			std::string Name = Text("COOP_PROFILE");
+			if (const std::size_t At = Name.find("{0}"); At != std::string::npos)
+			{
+				Name.replace(At, 3, Guest->Name);
+			}
+			SeatProfileButton->SetText(Name);
+		}
+	}
+	if (SeatRepairButton)
+	{
+		SeatRepairButton->setVisible(bDamaged);
+		SeatRepairButton->SetEnabled(bDamaged && Condition->CanAffordRepair());
+		if (bDamaged)
+		{
+			SeatRepairButton->SetText(Text("MENU_REPAIR") + "  {icon:bonus_coin} " + std::to_string(Condition->GetRepairCost()));
+			SeatRepairButton->SetSubtitle(Text("MENU_CONDITION") + ": " + std::to_string(static_cast<int>(std::lround(Condition->GetHealthShare() * 100))) + "%");
+		}
+	}
+	if (SeatTank)
+	{
+		SeatTank->SetColors(Guest ? Guest->Colors : model::TankSlotColors());
+		TankStateScript::Apply(*SeatTank, TankStateScript::ForHealthShare(Condition ? Condition->GetHealthShare() : 1.0f));
+		if (SeatTank->GetVisual())
+		{
+			SeatTank->GetVisual()->RefreshTankLook();
+		}
+	}
+	Group->Relayout();
+	if (Buttons)
+	{
+		Buttons->LeaveDisabled();
+	}
+	if (bPreviewLayoutReady)
+	{
+		RefreshPreviewLayout();
 	}
 	if (SeatHatch)
 	{

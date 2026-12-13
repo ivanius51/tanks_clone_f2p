@@ -22,6 +22,9 @@ struct PauseContext
 	const TArray<std::pair<std::string, TFunction<void(), UiCallbackInlineSize>>>* ExtraButtons = nullptr;
 	bool bFromEditor = false;
 	bool bAllowCheats = false;
+	/** The guest's profile line; empty when there is none to choose. */
+	TFunction<std::string(), UiCallbackInlineSize> ProfileCaption;
+	TFunction<void(), UiCallbackInlineSize> NextProfile;
 	TFunction<Vehicle*(), UiCallbackInlineSize> GetPlayer;
 	TFunction<bool(), UiCallbackInlineSize> IsAutoAi;
 	TFunction<void(bool), UiCallbackInlineSize> SetAutoAi;

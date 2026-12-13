@@ -124,6 +124,8 @@ private:
 	/** What the seat's tank starts with: the seat's profile, or the recording during playback. */
 	model::SeatLoadout MakeSeatLoadout(std::size_t InSeat);
 	void RecordSeatDeath(std::size_t InSeat);
+	/** The profile each seat's tank started with: its death is that profile's, even if the seat has another by now. */
+	FPersistentString SeatProfiles[model::MaxPlayerSlots];
 	void ShowBanner(const std::string& InText);
 	/** Player 2 joining, losing their pad or leaving: a line on screen, and a pause when the pad is lost. */
 	void WatchPlayerSlots(float InDelta);

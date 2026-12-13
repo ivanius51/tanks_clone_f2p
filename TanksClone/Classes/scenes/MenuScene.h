@@ -59,8 +59,11 @@ private:
 	cocos2d::Node* SeatHatch = nullptr;
 	cocos2d::Node* JoinPopup = nullptr;
 	widgets::Button* SeatButton = nullptr;
-	/** The seat as last drawn (-1: not yet), and whether the popup is waiting for any device. */
-	int SeatState = -1;
+	/** What the seat card shows now (empty: not drawn yet), and whether the popup is waiting for any device. */
+	std::string SeatShown;
+	widgets::Button* SeatProfileButton = nullptr;
+	widgets::Button* SeatRepairButton = nullptr;
+	widgets::ButtonList* Buttons = nullptr;
 	bool bWaitingJoin = false;
 	bool bPreviewTransitionReady = false;
 	bool bPreviewLayoutReady = false;

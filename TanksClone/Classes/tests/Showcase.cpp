@@ -1502,6 +1502,14 @@ namespace tests
 				GShow.Shots.PushBack({ []()
 					{ Press(model::InputButton::FromPad(model::PadButton::A, 2)); },
 					1.0f, "menu_seat_3_seated.png", GShow.SizeWidth, GShow.SizeHeight });
+				GShow.Shots.PushBack({ []()
+					{
+						ProfileManager& Profiles = GameContext::Get<ProfileManager>();
+						if (PlayerProfile* const Guest = Profiles.Find(Profiles.GetSeatProfileId(1)))
+						{
+							Guest->DamageSteps = 2;
+						} },
+					1.0f, "menu_seat_4_damaged.png", GShow.SizeWidth, GShow.SizeHeight });
 				return;
 			}
 			if (InPart == "menu")

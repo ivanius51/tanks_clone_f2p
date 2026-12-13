@@ -5,6 +5,8 @@
 	"COOP_SEAT_PAD": "Гравець 2: геймпад {0}",
 	"COOP_SEAT_KEYBOARD": "Гравець 2: клавіатура",
 	"COOP_SEAT_LOST": "Гравець 2: геймпад зник",
+	"COOP_PROFILE": "Профіль: {0}",
+	"COOP_PROFILE_NEXT_LEVEL": "Профіль гравця 2: {0} (з наступного рівня)",
 	"COOP_CONNECT_TITLE": "Гравець 2?",
 	"COOP_CONNECT_TEXT": "Геймпад {0}: Натисніть (A) на цьому геймпаді.",
 	"COOP_WAIT_TITLE": "Хто другий гравець?",

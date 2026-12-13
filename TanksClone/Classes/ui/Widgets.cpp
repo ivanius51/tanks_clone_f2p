@@ -795,6 +795,14 @@ namespace widgets
 		}
 	}
 
+	void ButtonList::LeaveDisabled()
+	{
+		if (Selected >= 0 && Selected < static_cast<int>(Buttons.Size()) && !Buttons[Selected]->IsEnabled())
+		{
+			MoveSelection(-1);
+		}
+	}
+
 	int ButtonList::GetSelected() const
 	{
 		return Selected;

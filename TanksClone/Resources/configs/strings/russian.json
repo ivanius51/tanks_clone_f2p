@@ -5,6 +5,8 @@
 	"COOP_SEAT_PAD": "Игрок 2: геймпад {0}",
 	"COOP_SEAT_KEYBOARD": "Игрок 2: клавиатура",
 	"COOP_SEAT_LOST": "Игрок 2: геймпад отключён",
+	"COOP_PROFILE": "Профиль: {0}",
+	"COOP_PROFILE_NEXT_LEVEL": "Профиль игрока 2: {0} (со следующего уровня)",
 	"COOP_CONNECT_TITLE": "Игрок 2?",
 	"COOP_CONNECT_TEXT": "Геймпад {0}: Нажмите (A) на этом геймпаде.",
 	"COOP_WAIT_TITLE": "Кто второй игрок?",

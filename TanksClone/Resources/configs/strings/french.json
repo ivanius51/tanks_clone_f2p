@@ -5,6 +5,8 @@
 	"COOP_SEAT_PAD": "Joueur 2 : manette {0}",
 	"COOP_SEAT_KEYBOARD": "Joueur 2 : clavier",
 	"COOP_SEAT_LOST": "Joueur 2 : manette perdue",
+	"COOP_PROFILE": "Profil : {0}",
+	"COOP_PROFILE_NEXT_LEVEL": "Profil du joueur 2 : {0} (au prochain niveau)",
 	"COOP_CONNECT_TITLE": "Joueur 2 ?",
 	"COOP_CONNECT_TEXT": "Manette {0} : Appuyez sur (A) sur cette manette.",
 	"COOP_WAIT_TITLE": "Qui est le joueur 2 ?",

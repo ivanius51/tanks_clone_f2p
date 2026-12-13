@@ -366,6 +366,23 @@ void GameScene::InitParts()
 	Menu.ExtraButtons = &ExtraPauseButtons;
 	Menu.bFromEditor = OpenedFrom == Origin::Editor;
 	Menu.bAllowCheats = !bTestRun && !IsPlayback();
+	Menu.ProfileCaption = [this]()
+	{
+		if (bTestRun || IsPlayback() || !GameContext::Get<InputManager>().IsSlotTaken(1))
+		{
+			return std::string();
+		}
+		// A guest who joined from this menu has no tank yet, so no profile either.
+		GameContext::Get<ProfileManager>().EnsureSeatProfile(1);
+		std::string Result = Text("COOP_PROFILE_NEXT_LEVEL");
+		if (const std::size_t At = Result.find("{0}"); At != std::string::npos)
+		{
+			Result.replace(At, 3, GameContext::Get<ProfileManager>().GetForSeat(1).Name);
+		}
+		return Result;
+	};
+	Menu.NextProfile = []()
+	{ GameContext::Get<ProfileManager>().CycleSeatProfile(1); };
 	Menu.GetPlayer = [this]()
 	{ return Player; };
 	Menu.IsAutoAi = [this]()
@@ -417,8 +434,13 @@ void GameScene::FinishInit()
 	Info.Director = &Director;
 	Info.ShowBanner = [this](const std::string& InText)
 	{ ShowBanner(InText); };
+	// Asked only when a new tank is made: a tank taken back keeps the profile it started with.
 	Info.GetLoadout = [this](const std::size_t InSlot)
-	{ return MakeSeatLoadout(InSlot); };
+	{
+		const model::SeatLoadout Result = MakeSeatLoadout(InSlot);
+		SeatProfiles[InSlot] = GameContext::Get<ProfileManager>().GetForSeat(InSlot).Id;
+		return Result;
+	};
 	Info.OnSeatDied = [this](const std::size_t InSlot)
 	{ RecordSeatDeath(InSlot); };
 	Info.GetPlayer = [this]() -> const Vehicle*
@@ -894,13 +916,14 @@ void GameScene::RecordSeatDeath(const std::size_t InSeat)
 	// A real death damages the tank at once, so quitting or restarting keeps the damage.
 	if (!IsCustom() && !IsPlayback() && CurrentDifficulty().bDeathPenalty)
 	{
-		GameContext::Get<ProfileManager>().RecordDeath(InSeat);
+		GameContext::Get<ProfileManager>().RecordDeath(SeatProfiles[InSeat].View());
 	}
 }
 
 void GameScene::SpawnPlayer(const cocos2d::Vec2& InPosition)
 {
 	const model::SeatLoadout Loadout = MakeSeatLoadout(0);
+	SeatProfiles[0] = GameContext::Get<ProfileManager>().GetOwner().Id;
 	if (Replay)
 	{
 		Replay->RecordLoadout(0, Loadout);
