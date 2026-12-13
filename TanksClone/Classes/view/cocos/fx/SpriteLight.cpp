@@ -110,6 +110,24 @@ void main()
 }
 )";
 
+	const char* const RecolorFragment = R"(
+#ifdef GL_ES
+precision mediump float;
+#endif
+varying vec4 v_fragmentColor;
+varying vec2 v_texCoord;
+uniform vec4 u_recolor;
+const vec3 Luma = vec3(0.299, 0.587, 0.114);
+void main()
+{
+	vec4 Texel = texture2D(CC_Texture0, v_texCoord);
+	float Mask = smoothstep(0.03, 0.14, Texel.g - max(Texel.r, Texel.b));
+	vec3 Painted = clamp(u_recolor.rgb * (dot(Texel.rgb, Luma) / 0.42), 0.0, 1.0);
+	Texel.rgb = mix(Texel.rgb, Painted, Mask);
+	gl_FragColor = v_fragmentColor * vec4(Texel.rgb, Texel.a);
+}
+)";
+
 	const char* const RutFragment = R"(
 #ifdef GL_ES
 precision mediump float;
@@ -177,6 +195,7 @@ SpriteLight::~SpriteLight()
 	CC_SAFE_RELEASE(RutState);
 	CC_SAFE_RELEASE(RutProgram);
 	CC_SAFE_RELEASE(RutTexture);
+	CC_SAFE_RELEASE(RecolorProgram);
 	if (Program)
 	{
 		Program->release();
@@ -279,11 +298,56 @@ cocos2d::Sprite* SpriteLight::CreateRut(const float InRotationDeg)
 
 void SpriteLight::Clear(cocos2d::Sprite& InSprite)
 {
-	if (!Program || InSprite.getGLProgram() != Program)
+	if ((!Program || InSprite.getGLProgram() != Program) && (!RecolorProgram || InSprite.getGLProgram() != RecolorProgram))
 	{
 		return;
 	}
 	InSprite.setGLProgramState(cocos2d::GLProgramState::getOrCreateWithGLProgramName(cocos2d::GLProgram::SHADER_NAME_POSITION_TEXTURE_COLOR_NO_MVP, InSprite.getTexture()));
+}
+
+cocos2d::GLProgramState* SpriteLight::FindOrMakeRecolor(const model::Color& InRecolor)
+{
+	const std::uint32_t Key = (static_cast<std::uint32_t>(InRecolor.R) << 16) | (static_cast<std::uint32_t>(InRecolor.G) << 8) | InRecolor.B;
+	if (cocos2d::GLProgramState* const* const Found = RecolorStates.Find(Key))
+	{
+		return *Found;
+	}
+	if (!RecolorProgram)
+	{
+		RecolorProgram = cocos2d::GLProgram::createWithByteArrays(LitVertex, RecolorFragment);
+		if (!RecolorProgram)
+		{
+			return nullptr;
+		}
+		RecolorProgram->retain();
+	}
+	cocos2d::GLProgramState* const State = cocos2d::GLProgramState::create(RecolorProgram);
+	if (!State)
+	{
+		return nullptr;
+	}
+	State->retain();
+	State->setUniformVec4("u_recolor", cocos2d::Vec4(InRecolor.R * ColorScale, InRecolor.G * ColorScale, InRecolor.B * ColorScale, 1.0f));
+	RecolorStates.InsertOrAssign(Key, State);
+	return State;
+}
+
+void SpriteLight::ApplyRecolor(cocos2d::Sprite& InSprite, const model::Color* const InRecolor)
+{
+	if (!InRecolor)
+	{
+		Clear(InSprite);
+		InSprite.setColor(cocos2d::Color3B::WHITE);
+		return;
+	}
+	cocos2d::GLProgramState* const State = FindOrMakeRecolor(*InRecolor);
+	if (!State)
+	{
+		CCLOGERROR("SpriteLight: failed to create the unlit tank recolor shader");
+		return;
+	}
+	InSprite.setColor(cocos2d::Color3B::WHITE);
+	InSprite.setGLProgramState(State);
 }
 
 cocos2d::GLProgramState* SpriteLight::FindOrMake(cocos2d::Texture2D& InTexture, const int InBucket, const model::LitClass InClass, const model::Color* const InRecolor)
@@ -412,5 +476,10 @@ void SpriteLight::Reset()
 		CC_SAFE_RELEASE(Entry.Value.NormalTexture);
 	}
 	States.Clear();
+	for (const auto& Entry : RecolorStates)
+	{
+		Entry.Value->release();
+	}
+	RecolorStates.Clear();
 }
 } // namespace game

@@ -12,6 +12,7 @@ namespace game::model
 {
 class ScreenLayout;
 struct GameSession;
+struct TankSlotColors;
 }
 
 namespace game
@@ -66,7 +67,11 @@ private:
 	{
 		std::size_t Index = 0;
 		cocos2d::Node* Root = nullptr;
-		cocos2d::Sprite* Portrait = nullptr;
+		cocos2d::Node* Portrait = nullptr;
+		cocos2d::Sprite* PortraitTrackLeft = nullptr;
+		cocos2d::Sprite* PortraitTrackRight = nullptr;
+		cocos2d::Sprite* PortraitHull = nullptr;
+		cocos2d::Sprite* PortraitTurret = nullptr;
 		cocos2d::Label* Tag = nullptr;
 		cocos2d::Node* Edge = nullptr;
 		cocos2d::Node* Shade = nullptr;
@@ -96,6 +101,7 @@ private:
 	widgets::Button* CreateSwitchButton(std::size_t InPlayer, const std::string& InKeyText, const std::string& InKeyIcon);
 	void Relayout(const model::ScreenLayout& InLayout);
 	void DrawBand(cocos2d::DrawNode* InNode, float InWidth, float InHeight);
+	void UpdatePortrait(PlayerPanel& InPanel, const model::TankSlotColors& InColors);
 
 	void UpdateTopBar();
 	void UpdatePanel(PlayerPanel& InPanel, Vehicle* InPlayer);

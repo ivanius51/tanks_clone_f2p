@@ -20,6 +20,8 @@
 #include "model/progression/DifficultyBook.h"
 #include "core/GameSession.h"
 #include "model/render/ScreenLayout.h"
+#include "model/render/TankColors.h"
+#include "view/cocos/fx/SpriteLight.h"
 
 namespace game::view::cocos
 {
@@ -51,18 +53,25 @@ namespace
 	/** Panels are laid out in a box of this width; player 2's box is mirrored inside it. */
 	constexpr float PanelBoxWidth = 512.0f;
 
-	/** The colour of a player slot: its tank's turret colour, so the panel and the tank agree (red when the look config has none). */
-	cocos2d::Color3B SlotColor(const std::size_t InSlot)
+	const model::TankColorSettings& SlotColors()
 	{
-		model::Color Turret(224, 68, 60);
-		if (const model::IConfigNode* const Slots = config_refs::GetConfig(ids::configs::TankLook).FindChild("slots"); Slots && Slots->GetItemCount() > InSlot)
+		static const model::TankColorSettings Colors = []()
 		{
-			if (const model::IConfigNode* const Entry = Slots->GetItem(InSlot))
-			{
-				Entry->TryRead("turret", Turret);
-			}
-		}
-		return ToCocos3B(Turret);
+			const model::IConfigNode* const Slots = config_refs::GetConfig(ids::configs::TankLook).FindChild("slots");
+			return Slots ? model::TankColorSettings::FromNode(*Slots) : model::TankColorSettings{};
+		}();
+		return Colors;
+	}
+
+	const model::TankSlotColors& SlotColors(const std::size_t InSlot)
+	{
+		return SlotColors().GetSlot(static_cast<int>(InSlot));
+	}
+
+	cocos2d::Color3B SlotAccent(const std::size_t InSlot)
+	{
+		const model::TankSlotColors& Colors = SlotColors(InSlot);
+		return Colors.bTurret ? ToCocos3B(Colors.Turret) : widgets::colors::Accent();
 	}
 
 	void DrawSlotFrame(cocos2d::DrawNode* const InNode, const float InSize, const cocos2d::Color4F& InBorder)
@@ -228,7 +237,7 @@ void Hud::BuildPanel(PlayerPanel& OutPanel, const std::size_t InIndex)
 	const bool bMirror = InIndex != 0;
 	const float Height = BottomHudHeight - Layout().BandBorder;
 
-	const cocos2d::Color3B Color = SlotColor(InIndex);
+	const cocos2d::Color3B Color = SlotAccent(InIndex);
 	const cocos2d::Color4F Edge(Color.r / 255.0f, Color.g / 255.0f, Color.b / 255.0f, 1.0f);
 	const cocos2d::Color4F Own = bMirror ? Edge : Paint(Layout().Colors.HealthColor);
 	auto Stripe = cocos2d::DrawNode::create();
@@ -242,9 +251,25 @@ void Hud::BuildPanel(PlayerPanel& OutPanel, const std::size_t InIndex)
 	Frame->setPosition(PortraitCenter);
 	DrawSlotFrame(Frame, Layout().PortraitSize, bMirror ? Edge : Paint(Layout().Colors.PanelBorder));
 	OutPanel.Root->addChild(Frame);
-	OutPanel.Portrait = CreateIcon("player_tank", Color, Layout().PortraitSize - Layout().PortraitInset);
+	OutPanel.Portrait = Node::create();
 	OutPanel.Portrait->setName(InIndex == 0 ? "HUD_PLAYER_1_PORTRAIT" : "HUD_PLAYER_2_PORTRAIT");
 	OutPanel.Portrait->setPosition(PortraitCenter);
+	OutPanel.PortraitTrackLeft = CreateIcon("player_tank_track_left_1", cocos2d::Color3B::WHITE,
+		Layout().PortraitSize - Layout().PortraitInset);
+	OutPanel.PortraitTrackLeft->setName(InIndex == 0 ? "HUD_PLAYER_1_PORTRAIT_TRACK_LEFT" : "HUD_PLAYER_2_PORTRAIT_TRACK_LEFT");
+	OutPanel.Portrait->addChild(OutPanel.PortraitTrackLeft);
+	OutPanel.PortraitTrackRight = CreateIcon("player_tank_track_right_1", cocos2d::Color3B::WHITE,
+		Layout().PortraitSize - Layout().PortraitInset);
+	OutPanel.PortraitTrackRight->setName(InIndex == 0 ? "HUD_PLAYER_1_PORTRAIT_TRACK_RIGHT" : "HUD_PLAYER_2_PORTRAIT_TRACK_RIGHT");
+	OutPanel.Portrait->addChild(OutPanel.PortraitTrackRight);
+	OutPanel.PortraitHull = CreateIcon("player_tank_hull", cocos2d::Color3B::WHITE,
+		Layout().PortraitSize - Layout().PortraitInset);
+	OutPanel.PortraitHull->setName(InIndex == 0 ? "HUD_PLAYER_1_PORTRAIT_HULL" : "HUD_PLAYER_2_PORTRAIT_HULL");
+	OutPanel.Portrait->addChild(OutPanel.PortraitHull);
+	OutPanel.PortraitTurret = CreateIcon("player_tank_turret", cocos2d::Color3B::WHITE,
+		Layout().PortraitSize - Layout().PortraitInset);
+	OutPanel.PortraitTurret->setName(InIndex == 0 ? "HUD_PLAYER_1_PORTRAIT_TURRET" : "HUD_PLAYER_2_PORTRAIT_TURRET");
+	OutPanel.Portrait->addChild(OutPanel.PortraitTurret, 1);
 	OutPanel.Root->addChild(OutPanel.Portrait, 1);
 	OutPanel.Tag = AddLabel(OutPanel.Root, cocos2d::Vec2(PortraitCenter.x, Height - 2.0f), 15.0f, cocos2d::Vec2(0.5f, 1.0f));
 	OutPanel.Tag->setString("P" + std::to_string(InIndex + 1));
@@ -404,7 +429,7 @@ widgets::Button* Hud::CreateSwitchButton(const std::size_t InPlayer, const std::
 
 void Hud::UpdatePanel(PlayerPanel& InPanel, Vehicle* const InPlayer)
 {
-	InPanel.Portrait->setColor(InPlayer ? SlotColor(InPlayer->GetColorSlot()) : SlotColor(InPanel.Index));
+	UpdatePortrait(InPanel, SlotColors(InPlayer ? static_cast<std::size_t>(InPlayer->GetColorSlot()) : InPanel.Index));
 
 	// Health
 	const int CurrentHealth = InPlayer ? InPlayer->GetHealth() : 0;
@@ -416,6 +441,7 @@ void Hud::UpdatePanel(PlayerPanel& InPanel, Vehicle* const InPlayer)
 		InPanel.ShownHealth = HealthText;
 		InPanel.Health->SetText("text", HealthText);
 	}
+
 	if (HealthPercent != InPanel.ShownHealthPercent)
 	{
 		InPanel.ShownHealthPercent = HealthPercent;
@@ -464,6 +490,13 @@ void Hud::UpdatePanel(PlayerPanel& InPanel, Vehicle* const InPlayer)
 		InPanel.ShownStats = CurrentStats;
 		InPanel.Stats->setString(CurrentStats);
 	}
+}
+
+void Hud::UpdatePortrait(PlayerPanel& InPanel, const model::TankSlotColors& InColors)
+{
+	SpriteLight& Light = GameContext::Get<SpriteLight>();
+	Light.ApplyRecolor(*InPanel.PortraitHull, InColors.bHull ? &InColors.Hull : nullptr);
+	Light.ApplyRecolor(*InPanel.PortraitTurret, InColors.bTurret ? &InColors.Turret : nullptr);
 }
 
 void Hud::UpdateSlots(PlayerPanel& InPanel, Vehicle* const InPlayer, const bool bInTwoPlayers)

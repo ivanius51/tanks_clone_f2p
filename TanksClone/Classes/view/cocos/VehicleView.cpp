@@ -398,12 +398,10 @@ void VehicleView::UpdateLight(cocos2d::Sprite& InHull, const int InColorSlot) co
 	const model::TankSlotColors& Colors = LoadColors().GetSlot(InColorSlot);
 	if (!Light.IsEnabled())
 	{
-		Light.Clear(InHull);
-		InHull.setColor(Colors.bHull ? cocos2d::Color3B(Colors.Hull.R, Colors.Hull.G, Colors.Hull.B) : cocos2d::Color3B::WHITE);
+		Light.ApplyRecolor(InHull, Colors.bHull ? &Colors.Hull : nullptr);
 		if (auto* const Turret = static_cast<cocos2d::Sprite*>(InHull.getChildByName(TurretLayerName)))
 		{
-			Light.Clear(*Turret);
-			Turret->setColor(Colors.bTurret ? cocos2d::Color3B(Colors.Turret.R, Colors.Turret.G, Colors.Turret.B) : cocos2d::Color3B::WHITE);
+			Light.ApplyRecolor(*Turret, Colors.bTurret ? &Colors.Turret : nullptr);
 		}
 		return;
 	}

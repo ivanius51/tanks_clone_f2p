@@ -1214,12 +1214,15 @@ namespace tests
 			};
 			auto ExpectPreviewColors = [](TestContext& InContext)
 			{
+				const FVehicleHandle Garage = FindPreview("GARAGE_TANK");
 				const FVehicleHandle Seat = FindPreview("SEAT_TANK");
+				const auto* const GarageVisual = Garage ? static_cast<const view::cocos::CocosObjectVisual*>(Garage->GetVisual()) : nullptr;
 				const auto* const Visual = Seat ? static_cast<const view::cocos::CocosObjectVisual*>(Seat->GetVisual()) : nullptr;
+				const auto* const GarageHull = GarageVisual ? static_cast<const cocos2d::Sprite*>(GarageVisual->GetNode()) : nullptr;
 				const auto* const Hull = Visual ? static_cast<const cocos2d::Sprite*>(Visual->GetNode()) : nullptr;
 				const auto* const Turret = Hull ? static_cast<const cocos2d::Sprite*>(Hull->getChildByName("turret")) : nullptr;
-				InContext.Expect(Hull && Hull->getColor() == cocos2d::Color3B(160, 142, 100), "the seat hull uses its slot colour without the light shader");
-				InContext.Expect(Turret && Turret->getColor() == cocos2d::Color3B(205, 55, 48), "the seat turret uses its slot colour without the light shader");
+				InContext.Expect(Hull && GarageHull && Hull->getGLProgram() != GarageHull->getGLProgram(), "the seat hull uses the recolor shader without scene lighting");
+				InContext.Expect(Turret && Turret->getGLProgram() != GarageHull->getGLProgram(), "the seat turret uses the recolor shader without scene lighting");
 			};
 			auto ExpectSeatOpacity = [](TestContext& InContext, const float InOpacity)
 			{
@@ -1341,7 +1344,7 @@ namespace tests
 				{
 					const auto* const Game = RunningScene<view::cocos::GameScene>();
 					return Game && Game->GetElapsed() >= 3.0f; });
-			Add("Game: player 2 HUD portrait uses the slot colour", [](TestContext& InContext)
+			Add("Game: HUD portraits retain tracks and recolour player tank layers", [](TestContext& InContext)
 				{
 					auto* const Game = cocos2d::Director::getInstance()->getRunningScene();
 					view::cocos::Hud* Hud = nullptr;
@@ -1356,10 +1359,21 @@ namespace tests
 							}
 						}
 					}
-					const auto* const Portrait = FindDescendant(Hud, "HUD_PLAYER_2_PORTRAIT");
-					const auto* const Sprite = dynamic_cast<const cocos2d::Sprite*>(Portrait);
-					const cocos2d::Color3B Color = Sprite ? Sprite->getColor() : cocos2d::Color3B::BLACK;
-					InContext.Expect(Sprite && Color == cocos2d::Color3B(205, 55, 48), "P2 portrait is " + std::to_string(Color.r) + "," + std::to_string(Color.g) + "," + std::to_string(Color.b)); }, []()
+					const auto* const FirstHull = dynamic_cast<const cocos2d::Sprite*>(FindDescendant(Hud, "HUD_PLAYER_1_PORTRAIT_HULL"));
+					const auto* const FirstTurret = dynamic_cast<const cocos2d::Sprite*>(FindDescendant(Hud, "HUD_PLAYER_1_PORTRAIT_TURRET"));
+					const auto* const SecondHull = dynamic_cast<const cocos2d::Sprite*>(FindDescendant(Hud, "HUD_PLAYER_2_PORTRAIT_HULL"));
+					const auto* const SecondTurret = dynamic_cast<const cocos2d::Sprite*>(FindDescendant(Hud, "HUD_PLAYER_2_PORTRAIT_TURRET"));
+					const auto* const FirstLeftTrack = FindDescendant(Hud, "HUD_PLAYER_1_PORTRAIT_TRACK_LEFT");
+					const auto* const FirstRightTrack = FindDescendant(Hud, "HUD_PLAYER_1_PORTRAIT_TRACK_RIGHT");
+					const auto* const SecondLeftTrack = FindDescendant(Hud, "HUD_PLAYER_2_PORTRAIT_TRACK_LEFT");
+					const auto* const SecondRightTrack = FindDescendant(Hud, "HUD_PLAYER_2_PORTRAIT_TRACK_RIGHT");
+					InContext.Expect(FirstLeftTrack && FirstRightTrack && SecondLeftTrack && SecondRightTrack, "both portraits include the tank tracks");
+					InContext.Expect(FirstHull && FirstTurret && SecondHull && SecondTurret, "both portraits include hull and turret layers");
+					if (FirstHull && FirstTurret && SecondHull && SecondTurret)
+					{
+						InContext.Expect(SecondHull->getGLProgram() != FirstHull->getGLProgram(), "P2 hull uses the colorization shader");
+						InContext.Expect(SecondTurret->getGLProgram() != FirstTurret->getGLProgram(), "P2 turret uses the colorization shader");
+					} }, []()
 				{ return true; });
 			Add("Game: pause before leaving", [](TestContext&)
 				{ PressKey(cocos2d::EventKeyboard::KeyCode::KEY_ESCAPE); }, []()
