@@ -24,16 +24,6 @@ namespace
 		return JsonValue(std::move(Items));
 	}
 
-	JsonValue Strings(const TArray<std::string>& InItems)
-	{
-		JsonValue::Array Items;
-		for (const std::string& Item : InItems)
-		{
-			Items.EmplaceBack(Item);
-		}
-		return JsonValue(std::move(Items));
-	}
-
 	TArray<FPersistentString> ReadFStrings(const JsonValue& InArray)
 	{
 		TArray<FPersistentString> Result;
@@ -44,15 +34,6 @@ namespace
 		return Result;
 	}
 
-	TArray<std::string> ReadStrings(const JsonValue& InArray)
-	{
-		TArray<std::string> Result;
-		for (const JsonValue& Item : InArray.GetArray())
-		{
-			Result.PushBack(Item.AsString());
-		}
-		return Result;
-	}
 }
 
 CustomLibrary::CustomLibrary()

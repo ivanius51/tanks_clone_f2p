@@ -40,8 +40,6 @@ namespace
 	constexpr float MuzzleDistance{ TileSize * 0.6f };
 	constexpr float MineBackFraction{ 0.35f }; // a dropped mine lies this share of the muzzle distance behind the tank, near its centre
 	constexpr float RadiansToDegrees{ 180.0f / 3.14159265358979323846f };
-	const char* const TurretLayerName = "turret";
-	const char* const TrackLayerNames[] = { "track_left", "track_right" };
 
 }
 

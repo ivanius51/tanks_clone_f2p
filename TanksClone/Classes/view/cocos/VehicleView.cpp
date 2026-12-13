@@ -36,7 +36,6 @@ namespace
 		static const view::cocos::TankTilt Tilt(view::cocos::TankTiltSettings::Load());
 		return Tilt;
 	}
-	constexpr GLubyte ShadowLayerOpacity{ 255 };
 	const char* const TrackLayerNames[] = { "track_left", "track_right" };
 	constexpr int SweepSteps{ 3 };
 	constexpr float ShieldRadius{ 25.0f }; // in sprite pixels (the sprite is 32x32)

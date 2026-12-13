@@ -1,6 +1,6 @@
 #pragma once
 
-#include "model/base/MathTypesFwd.h"
+#include "model/base/MathTypes.h"
 
 namespace game::model
 {

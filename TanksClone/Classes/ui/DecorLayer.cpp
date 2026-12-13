@@ -67,7 +67,6 @@ namespace
 	}
 
 	constexpr float StandingAnchorY{ 0.1f };
-	constexpr float ObjectHeightShare{ 0.3f }; // object height in tiles, as a share of its width
 }
 
 DecorLayer* DecorLayer::Create(const model::DecorSettings& InSettings, const TArray<model::DecorSprite>& InSprites, const int InRows, const cocos2d::Vec2& InShadowPerTile, const float InShadowOpacity, const cocos2d::Vec2& InBakedFall, const cocos2d::Vec2& InSunFall, const DecorPass InPass)

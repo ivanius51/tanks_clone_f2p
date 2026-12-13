@@ -417,30 +417,6 @@ namespace tests
 		};
 
 		// A soft ellipse (alpha falls off toward the rim): the contact and the cast shadow are drawn with it.
-		cocos2d::Texture2D* MakeSoftEllipse(const float InCore)
-		{
-			constexpr int Size{ 64 };
-			std::vector<std::uint8_t> Pixels(static_cast<std::size_t>(Size * Size * 4), 0);
-			for (int Y = 0; Y < Size; ++Y)
-			{
-				for (int X = 0; X < Size; ++X)
-				{
-					const float Dx{ (static_cast<float>(X) + 0.5f) / Size * 2.0f - 1.0f };
-					const float Dy{ (static_cast<float>(Y) + 0.5f) / Size * 2.0f - 1.0f };
-					const float R{ std::sqrt(Dx * Dx + Dy * Dy) };
-					const float T{ std::clamp((1.0f - R) / (1.0f - InCore), 0.0f, 1.0f) };
-					const float Alpha{ T * T * (3.0f - 2.0f * T) };
-					const std::size_t Index{ static_cast<std::size_t>(Y * Size + X) * 4 };
-					Pixels[Index] = Pixels[Index + 1] = Pixels[Index + 2] = 255; // white, so a colour set on the sprite is the colour shown
-					Pixels[Index + 3] = static_cast<std::uint8_t>(Alpha * 255.0f);
-				}
-			}
-			cocos2d::Texture2D* const Texture = new cocos2d::Texture2D();
-			Texture->initWithData(Pixels.data(), static_cast<ssize_t>(Pixels.size()), cocos2d::Texture2D::PixelFormat::RGBA8888, Size, Size, cocos2d::Size(static_cast<float>(Size), static_cast<float>(Size)));
-			Texture->autorelease();
-			return Texture;
-		}
-
 		cocos2d::Scene* CreateTuningSheet(const std::string& InTileset)
 		{
 			GDecorAtlases.Clear();
@@ -513,8 +489,6 @@ namespace tests
 				{ "k tuned: b + c(0.80) + g", true, 0.8f, 0.0f, false, true, true, false, false, true },
 			};
 			constexpr int RowCount{ static_cast<int>(sizeof(Rows) / sizeof(Rows[0])) };
-			cocos2d::Texture2D* const Contact = MakeSoftEllipse(0.35f);
-			cocos2d::Texture2D* const Cast = MakeSoftEllipse(0.55f);
 			constexpr float HeaderHeight{ 120.0f };
 			const float RowHeight{ (Canvas.height - HeaderHeight) / RowCount };
 			constexpr float LabelWidth{ 260.0f };
@@ -615,7 +589,6 @@ namespace tests
 					}
 					else
 					{
-						const bool bSand{ InTileset == "desert" || InTileset == "snow" };
 						const bool bLog{ InFrame.size() > 5 && InFrame.compare(InFrame.size() - 5, 5, "big09") == 0 };
 						if (Row.bCast)
 						{
@@ -638,12 +611,12 @@ namespace tests
 					{
 						// a few tufts of different size and height over part of the foot (about half its width), fading out toward the ends
 						const float Offsets[4] = { -0.17f, -0.03f, 0.08f, 0.2f };
-						const float Sizes[4] = { 0.7f, 1.1f, 0.85f, 0.6f };
+						const float TuftSizes[4] = { 0.7f, 1.1f, 0.85f, 0.6f };
 						for (int Blade = 0; Blade < 4; ++Blade)
 						{
 							if (cocos2d::Sprite* const Tuft_ = cocos2d::Sprite::createWithSpriteFrameName("field/decor_small00"))
 							{
-								const float BladeWidth{ TileSize * 0.17f * InZoom * Sizes[Blade] };
+								const float BladeWidth{ TileSize * 0.17f * InZoom * TuftSizes[Blade] };
 								Tuft_->setScale(BladeWidth / Tuft_->getContentSize().width);
 								Tuft_->setAnchorPoint(cocos2d::Vec2(0.5f, 0.15f));
 								Tuft_->setOpacity(static_cast<GLubyte>(150 + 25 * (Blade % 3)));
@@ -1741,7 +1714,6 @@ namespace tests
 					{
 						GShow.Shots.PushBack({ [Style, Quality]()
 							{
-								PlayerProfile& CurrentProfile{ GameContext::Get<ProfileManager>().GetOwner() };
 								if (cocos2d::Director::getInstance()->isPaused())
 								{
 									cocos2d::Director::getInstance()->resume();

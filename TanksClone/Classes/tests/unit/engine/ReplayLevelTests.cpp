@@ -394,15 +394,15 @@ void AddReplayLevelTests(TestSuite& InSuite)
 			}
 			for (int Back = 8; Back >= 1; --Back)
 			{
-				const size_t At{ static_cast<size_t>(std::max(0, FirstDifferent - Back)) };
-				if (At < Real.Size() && At < Fast.Size())
+				const size_t Frame{ static_cast<size_t>(std::max(0, FirstDifferent - Back)) };
+				if (Frame < Real.Size() && Frame < Fast.Size())
 				{
 					const auto Player = [](const std::string& InDetail)
 					{
 						const size_t From = InDetail.find("PLAYER");
 						return From == std::string::npos ? std::string() : InDetail.substr(From, InDetail.find(';', From) - From);
 					};
-					Detail += " || f" + std::to_string(At) + " S " + Player(Real[At].Detail) + " F " + Player(Fast[At].Detail);
+					Detail += " || f" + std::to_string(Frame) + " S " + Player(Real[Frame].Detail) + " F " + Player(Fast[Frame].Detail);
 				}
 			}
 			if (FirstDifferent > 0)

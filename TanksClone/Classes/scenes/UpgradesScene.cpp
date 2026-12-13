@@ -45,13 +45,11 @@ namespace
 	constexpr float ArcPieceAngle{ 0.08f };
 	constexpr int CircleSegments{ 40 };
 	constexpr uint8_t LockedOpacity{ 110 };
-	constexpr float DashLength{ 8.0f };
 	/** The mouse moves this far before a press becomes a drag. */
 	constexpr float DragStart{ 6.0f };
 	constexpr int IconColumns{ 6 };
 	constexpr float IconCell{ 84.0f };
 	constexpr float IconSize{ 56.0f };
-	constexpr float DashGap{ 6.0f };
 	constexpr float LockBodyWidth{ 14.0f };
 	constexpr float LockBodyHeight{ 10.0f };
 	constexpr float LockShackleRadius{ 4.5f };
@@ -105,16 +103,6 @@ namespace
 		const float Radius{ Layout().NodeSize / 2 };
 		InNode->drawSolidCircle(cocos2d::Vec2::ZERO, Radius, 0.0f, CircleSegments, ToFill(InEdge));
 		InNode->drawSolidCircle(cocos2d::Vec2::ZERO, Radius - Layout().LinkWidth, 0.0f, CircleSegments, ToFill(Layout().NodeFill));
-	}
-
-	void DrawDashedLine(cocos2d::DrawNode* const InNode, const cocos2d::Vec2& InFrom, const cocos2d::Vec2& InTo, const model::Color& InColor)
-	{
-		const cocos2d::Vec2 Direction{ (InTo - InFrom).getNormalized() };
-		const float Length{ InFrom.distance(InTo) };
-		for (float Start = 0.0f; Start < Length; Start += DashLength + DashGap)
-		{
-			InNode->drawSegment(InFrom + Direction * Start, InFrom + Direction * std::min(Start + DashLength, Length), Layout().LinkWidth / 2, ToFill(InColor));
-		}
 	}
 
 	void DrawLock(cocos2d::DrawNode* const InNode)
@@ -223,8 +211,8 @@ void UpgradesScene::BuildWeaponTabs()
 	const TankDef Player{ TankLoader::ReadTank(Reader.GetConfig(config_refs::ResolveId(ids::configs::PlayerTank))) };
 	for (const WeaponDef& Weapon : Player.Weapons)
 	{
-		const auto& Branches{ Layout().Branches };
-		const bool bHasBranch = std::any_of(Branches.begin(), Branches.end(), [&Weapon](const model::UpgradeBranch& InBranch)
+		const auto& ShopBranches{ Layout().Branches };
+		const bool bHasBranch = std::any_of(ShopBranches.begin(), ShopBranches.end(), [&Weapon](const model::UpgradeBranch& InBranch)
 			{ return InBranch.Id == Weapon.Id.View(); });
 		if (bHasBranch)
 		{

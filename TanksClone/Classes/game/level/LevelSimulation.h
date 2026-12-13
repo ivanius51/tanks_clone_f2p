@@ -20,7 +20,6 @@ class BattleDirector;
 
 namespace game::model
 {
-class LevelOutcome;
 struct GameSession;
 }
 
@@ -34,10 +33,9 @@ namespace game
 class LevelSimulation
 {
 public:
-	LevelSimulation(TUniquePtr<EnemySpawner>& InSpawner, TUniquePtr<SceneScript>& InScript, model::LevelOutcome& InOutcome)
+	LevelSimulation(TUniquePtr<EnemySpawner>& InSpawner, TUniquePtr<SceneScript>& InScript)
 		: Spawner(InSpawner)
 		, Script(InScript)
-		, Outcome(InOutcome)
 	{
 	}
 
@@ -117,6 +115,5 @@ private:
 	int AllyCallsSeen{ 0 };
 	TUniquePtr<EnemySpawner>& Spawner;
 	TUniquePtr<SceneScript>& Script;
-	model::LevelOutcome& Outcome;
 };
 } // namespace game

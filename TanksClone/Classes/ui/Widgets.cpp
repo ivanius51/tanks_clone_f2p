@@ -863,7 +863,6 @@ namespace widgets
 		}
 		const auto Refresh = [Hints, bInForOverlay](float)
 		{
-			const InputManager& Input = GameContext::Get<InputManager>();
 			const StringsManager& Strings{ GameContext::Get<StringsManager>() };
 			const auto Show = [&](const char* const InChild, const model::InputAction InAction, const char* const InTextId)
 			{

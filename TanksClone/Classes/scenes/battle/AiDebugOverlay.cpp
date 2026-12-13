@@ -103,12 +103,12 @@ void AiDebugOverlay::Update(PlayerBot* const InBot, const Vehicle* const InPlaye
 	AiPanelBackground->clear();
 	if (bShown)
 	{
-		for (const cocos2d::Label* const Panel : { AiDebugPanel, AiBotPanel })
+		for (const cocos2d::Label* const Box : { AiDebugPanel, AiBotPanel })
 		{
-			if (Panel->isVisible())
+			if (Box->isVisible())
 			{
-				const cocos2d::Vec2 Corner{ Panel->getPosition() };
-				const cocos2d::Size Size{ Panel->getContentSize() };
+				const cocos2d::Vec2 Corner{ Box->getPosition() };
+				const cocos2d::Size Size{ Box->getContentSize() };
 				AiPanelBackground->drawSolidRect(cocos2d::Vec2(Corner.x - 4.0f, Corner.y - Size.height - 4.0f), cocos2d::Vec2(Corner.x + Size.width + 4.0f, Corner.y + 4.0f), cocos2d::Color4F(0.0f, 0.0f, 0.0f, 0.6f));
 			}
 		}

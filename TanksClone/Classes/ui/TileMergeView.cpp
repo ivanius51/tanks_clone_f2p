@@ -95,10 +95,10 @@ TileMergeView* TileMergeView::Create(const model::TileMergeSettings& InSettings,
 }
 
 TileMergeView::TileMergeView(const model::TileMergeSettings& InSettings, const int InColumns, const int InRows, const unsigned InSeed, const int InSubdivision)
-	: Settings(InSettings)
+	: bSmooth(GetActiveArtStyle().bSmooth)
+	, Settings(InSettings)
 	, Subdivision(std::max(InSubdivision, 1))
 	, Seed(InSeed)
-	, bSmooth(GetActiveArtStyle().bSmooth)
 {
 	const int FieldColumns{ InColumns * Subdivision };
 	const int FieldRows{ InRows * Subdivision };

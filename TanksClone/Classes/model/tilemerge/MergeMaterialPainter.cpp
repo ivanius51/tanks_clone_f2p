@@ -407,6 +407,8 @@ MergeColor MergeMaterialPainter::Fill(const EMergeMaterial InMaterial, const flo
 		return Dirt(InX, InY);
 	case EMergeMaterial::Road:
 		return Road(InX, InY, InEdge);
+	case EMergeMaterial::Count:
+		break;
 	}
 	return {};
 }

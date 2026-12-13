@@ -26,7 +26,7 @@
 namespace game
 {
 LevelRunner::LevelRunner()
-	: Sim(Spawner, Script, Outcome)
+	: Sim(Spawner, Script)
 {
 }
 

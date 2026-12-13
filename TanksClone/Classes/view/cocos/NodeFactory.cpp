@@ -341,7 +341,6 @@ namespace
 			return SetTrackAnimations(InNode, Pattern, CurrentDelay);
 		}
 
-		ResourceManager& Resources{ GameContext::Get<ResourceManager>() };
 		TArray<cocos2d::SpriteFrame*> Frames;
 		for (int Index = 1; Index <= CurrentCount; ++Index)
 		{
@@ -428,7 +427,7 @@ cocos2d::Node* CreateNode(const ENodeType InType, const model::JsonValue::Object
 		{
 			// A colored rectangle of the frame's size (colored by the factory): enough to watch a headless run.
 			cocos2d::LayerColor* const Box = cocos2d::LayerColor::create(cocos2d::Color4B::WHITE);
-			Box->ignoreAnchorPointForPosition(false);
+			Box->setIgnoreAnchorPointForPosition(false);
 			Box->setAnchorPoint(cocos2d::Vec2(0.5f, 0.5f));
 			Result = Box;
 			break;

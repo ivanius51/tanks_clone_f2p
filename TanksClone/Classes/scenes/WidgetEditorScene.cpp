@@ -272,8 +272,8 @@ void WidgetEditorScene::ShowList()
 	auto* const Frames = cocos2d::DrawNode::create();
 	ListNode->addChild(Frames);
 	const int Count{ static_cast<int>(Views.Size()) };
-	const int Rows{ std::max(1, (Count + CardColumns - 1) / CardColumns) };
-	const cocos2d::Size Cell((DesignWidth - 2 * Margin) / CardColumns, (Top - 2 * Margin) / Rows);
+	const int CardRows{ std::max(1, (Count + CardColumns - 1) / CardColumns) };
+	const cocos2d::Size Cell((DesignWidth - 2 * Margin) / CardColumns, (Top - 2 * Margin) / CardRows);
 	Cards.Clear();
 	for (int Index = 0; Index < Count; ++Index)
 	{
@@ -292,11 +292,11 @@ void WidgetEditorScene::ShowList()
 	Back->setPosition(Margin + 40.0f, DesignHeight - Margin - ButtonHeight / 2);
 	ListNode->addChild(Back);
 	// The upgrade tree is not a widget file: it is dragged on its own screen.
-	constexpr float TreeWidth{ 240.0f };
-	auto* const Tree = widgets::Button::create("Upgrade tree (drag)", cocos2d::Size(TreeWidth, ButtonHeight), []()
+	constexpr float TreeButtonWidth{ 240.0f };
+	auto* const TreeButton = widgets::Button::create("Upgrade tree (drag)", cocos2d::Size(TreeButtonWidth, ButtonHeight), []()
 		{ SwitchScene(UpgradesScene::CreateLayoutEditor()); });
-	Tree->setPosition(DesignWidth - Margin - TreeWidth / 2, DesignHeight - Margin - ButtonHeight / 2);
-	ListNode->addChild(Tree);
+	TreeButton->setPosition(DesignWidth - Margin - TreeButtonWidth / 2, DesignHeight - Margin - ButtonHeight / 2);
+	ListNode->addChild(TreeButton);
 	Message = widgets::CreateLabel(Views.IsEmpty() ? "No views in configs/ui/views" : "", 14.0f);
 	Message->setPosition(DesignWidth / 2, Margin);
 	ListNode->addChild(Message);

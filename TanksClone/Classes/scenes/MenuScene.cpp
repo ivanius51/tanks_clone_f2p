@@ -254,7 +254,7 @@ bool MenuScene::init()
 
 	auto List{ widgets::ButtonList::create() };
 	addChild(List);
-	Buttons = List;
+	MenuButtons = List;
 	const cocos2d::Size DefaultSize{ widgets::ScaleUi(cocos2d::Size(widgets::GetMenuButtonMetrics(Menu, "main").Width, widgets::GetMenuButtonMetrics(Menu, "main").Height)) };
 	for (const MenuEntry& Entry : ResolveMenuEntries(*Menu, Bindings, false))
 	{
@@ -434,9 +434,9 @@ void MenuScene::RefreshSeat()
 		}
 	}
 	Group->Relayout();
-	if (Buttons)
+	if (MenuButtons)
 	{
-		Buttons->LeaveDisabled();
+		MenuButtons->LeaveDisabled();
 	}
 	if (bPreviewLayoutReady)
 	{

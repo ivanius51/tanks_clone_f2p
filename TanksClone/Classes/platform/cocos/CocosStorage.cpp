@@ -37,7 +37,7 @@ bool CocosStorage::WriteText(const std::string& InName, const std::string& InTex
 		return false;
 	}
 	std::error_code Error;
-	std::filesystem::rename(std::filesystem::u8path(Partial), std::filesystem::u8path(Path), Error);
+	std::filesystem::rename(std::filesystem::path{ std::u8string{ Partial.begin(), Partial.end() } }, std::filesystem::path{ std::u8string{ Path.begin(), Path.end() } }, Error);
 	return !Error;
 }
 

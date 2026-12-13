@@ -72,7 +72,7 @@ def find_config_path_literals():
     found = []
     for folder, _, names in os.walk(os.path.join(ROOT, "Classes")):
         rel_folder = os.path.relpath(folder, os.path.join(ROOT, "Classes")).replace(os.sep, "/")
-        if rel_folder == "tests":
+        if rel_folder.split("/")[0] == "tests":
             continue
         for name in names:
             rel = (rel_folder + "/" + name).lstrip("./")

@@ -52,7 +52,6 @@ namespace
 	// A fallen building's broken ring: how tall it stands next to the whole building, and how thick it is of the side.
 	constexpr float RuinHeightShare{ 0.22f };
 	constexpr float RuinRingShare{ 0.125f };
-	const char* const RuinStripName = "ruin_strip";
 	constexpr int RuinStrips{ 4 };
 
 	float CrossOf(const cocos2d::Vec2& InO, const cocos2d::Vec2& InA, const cocos2d::Vec2& InB)

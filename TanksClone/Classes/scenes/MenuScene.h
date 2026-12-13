@@ -63,7 +63,7 @@ private:
 	std::string SeatShown;
 	widgets::Button* SeatProfileButton{ nullptr };
 	widgets::Button* SeatRepairButton{ nullptr };
-	widgets::ButtonList* Buttons{ nullptr };
+	widgets::ButtonList* MenuButtons{ nullptr };
 	bool bWaitingJoin{ false };
 	bool bPreviewTransitionReady{ false };
 	bool bPreviewLayoutReady{ false };

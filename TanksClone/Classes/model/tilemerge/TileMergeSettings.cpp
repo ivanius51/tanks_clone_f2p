@@ -462,6 +462,8 @@ std::string_view TileMergeSettings::GetMaterialKey(const EMergeMaterial InMateri
 		return "dirt";
 	case EMergeMaterial::Road:
 		return "road";
+	case EMergeMaterial::Count:
+		break;
 	}
 	return "brick";
 }

@@ -15,11 +15,6 @@
 
 namespace game::view::cocos
 {
-namespace
-{
-	constexpr const char* UpdateScheduleKey = "GAME_OBJECT_UPDATE";
-}
-
 CocosObjectVisual::~CocosObjectVisual()
 {
 	Release();

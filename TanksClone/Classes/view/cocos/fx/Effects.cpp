@@ -47,7 +47,6 @@ namespace effects
 			{
 				return;
 			}
-			ResourceManager& Resources{ GameContext::Get<ResourceManager>() };
 			const std::string FramePattern{ Definition.GetValueOr("frames", std::string()) };
 			const int FrameCount{ Definition.GetValueOr("count", DefaultFrameCount) };
 			auto CurrentAnimation{ cocos2d::Animation::create() };
@@ -114,89 +113,6 @@ namespace effects
 				cocos2d::RemoveSelf::create(), nullptr));
 		}
 
-		constexpr int ScorchTextureSize{ 128 };
-		constexpr int ScorchVariants{ 4 };
-		constexpr float TwoPi{ 6.28318530718f };
-
-		float SmoothStep(const float InFrom, const float InTo, const float InValue)
-		{
-			const float T{ std::clamp((InValue - InFrom) / (InTo - InFrom), 0.0f, 1.0f) };
-			return T * T * (3.0f - 2.0f * T);
-		}
-
-		/** A scorch mark: a dark, irregular round blot, solid in the middle and fading out to nothing before its rim (no square edge). */
-		cocos2d::Texture2D* MakeScorchTexture(const int InVariant)
-		{
-			const std::string Key{ "scorch_mark_" + std::to_string(InVariant) };
-			cocos2d::TextureCache* const Cache = cocos2d::Director::getInstance()->getTextureCache();
-			if (cocos2d::Texture2D* const Cached = Cache->getTextureForKey(Key))
-			{
-				return Cached;
-			}
-			const float PhaseA{ static_cast<float>(InVariant) * 1.7f + 0.3f };
-			const float PhaseB{ static_cast<float>(InVariant) * 2.9f + 1.1f };
-			const float PhaseC{ static_cast<float>(InVariant) * 4.3f + 2.2f };
-			std::vector<unsigned char> Pixels(static_cast<size_t>(ScorchTextureSize) * ScorchTextureSize * 4, 0);
-			for (int Y = 0; Y < ScorchTextureSize; ++Y)
-			{
-				for (int X = 0; X < ScorchTextureSize; ++X)
-				{
-					const float Dx{ (static_cast<float>(X) + 0.5f) / ScorchTextureSize * 2.0f - 1.0f };
-					const float Dy{ (static_cast<float>(Y) + 0.5f) / ScorchTextureSize * 2.0f - 1.0f };
-					const float Angle{ std::atan2(Dy, Dx) };
-					// The rim wobbles with the angle so the blot is lumpy, never a circle.
-					const float Rim{ 0.74f + 0.11f * std::sin(2.0f * Angle + PhaseA) + 0.08f * std::sin(3.0f * Angle + PhaseB) + 0.05f * std::sin(5.0f * Angle + PhaseC) };
-					const float T{ std::sqrt(Dx * Dx + Dy * Dy) / Rim };
-					const float Fall{ 1.0f - SmoothStep(0.0f, 1.0f, T) };
-					const float Alpha{ Fall * Fall * 0.85f };
-					unsigned char* const Pixel = &Pixels[(static_cast<size_t>(Y) * ScorchTextureSize + X) * 4];
-					Pixel[0] = 18;
-					Pixel[1] = 14;
-					Pixel[2] = 11;
-					Pixel[3] = static_cast<unsigned char>(Alpha * 255.0f);
-				}
-			}
-			auto* const Image = new cocos2d::Image();
-			Image->initWithRawData(Pixels.data(), static_cast<ssize_t>(Pixels.size()), ScorchTextureSize, ScorchTextureSize, 8);
-			cocos2d::Texture2D* const Texture = Cache->addImage(Image, Key);
-			Image->release();
-			return Texture;
-		}
-
-		/** The shallow crater's rim: a soft dark ring, thickest on the sun side (top left), open at the far side. */
-		cocos2d::Texture2D* MakeCraterRimTexture()
-		{
-			const std::string Key{ "crater_rim" };
-			cocos2d::TextureCache* const Cache = cocos2d::Director::getInstance()->getTextureCache();
-			if (cocos2d::Texture2D* const Cached = Cache->getTextureForKey(Key))
-			{
-				return Cached;
-			}
-			std::vector<unsigned char> Pixels(static_cast<size_t>(ScorchTextureSize) * ScorchTextureSize * 4, 0);
-			constexpr float Soft{ 0.07f };
-			for (int Y = 0; Y < ScorchTextureSize; ++Y)
-			{
-				for (int X = 0; X < ScorchTextureSize; ++X)
-				{
-					const float U{ (static_cast<float>(X) + 0.5f) / ScorchTextureSize - 0.5f };
-					const float V{ (static_cast<float>(Y) + 0.5f) / ScorchTextureSize - 0.5f }; // down
-					const float Outer{ 1.0f - SmoothStep(0.30f - Soft, 0.30f + Soft, std::sqrt(U * U + V * V)) };
-					const float InnerU{ (U - 0.013f) / 0.273f };
-					const float InnerV{ (V - 0.05f) / 0.27f };
-					const float Inner{ 1.0f - SmoothStep(1.0f - Soft * 3.0f, 1.0f + Soft * 3.0f, std::sqrt(InnerU * InnerU + InnerV * InnerV)) };
-					unsigned char* const Pixel = &Pixels[(static_cast<size_t>(Y) * ScorchTextureSize + X) * 4];
-					Pixel[0] = 0;
-					Pixel[1] = 0;
-					Pixel[2] = 0;
-					Pixel[3] = static_cast<unsigned char>(std::clamp(Outer * (1.0f - Inner) * 200.0f, 0.0f, 255.0f));
-				}
-			}
-			auto* const Image = new cocos2d::Image();
-			Image->initWithRawData(Pixels.data(), static_cast<ssize_t>(Pixels.size()), ScorchTextureSize, ScorchTextureSize, 8);
-			cocos2d::Texture2D* const Texture = Cache->addImage(Image, Key);
-			Image->release();
-			return Texture;
-		}
 
 		// ---- scorch marks: a crater of the tileset's own ground patches with a few pieces lying in it ----
 		constexpr int MaxScorchGroups{ 40 };

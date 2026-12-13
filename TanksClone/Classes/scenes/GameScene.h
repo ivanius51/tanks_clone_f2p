@@ -209,7 +209,7 @@ private:
 	int BakeTotal{ 1 };
 
 	model::LevelOutcome Outcome;
-	LevelSimulation Sim{ Spawner, Script, Outcome };
+	LevelSimulation Sim{ Spawner, Script };
 	float Elapsed{ 0.0f };
 	TUniquePtr<PlayerBot> Bot;
 	bool bTestRun{ false };

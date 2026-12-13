@@ -73,7 +73,6 @@ namespace tests
 		constexpr int TimeoutExitCode{ 124 };
 
 		// How long one level may take (game seconds).
-		constexpr float LevelTimeout{ 150.0f };
 		// The campaign grows: each of its levels gets a short run, the bot only has to show the level plays.
 		// Game seconds per enemy a campaign level may take, never less than the floor: a 60-enemy level needs far longer than a 6-enemy one.
 		constexpr float CampaignLevelSeconds{ 60.0f };
@@ -440,13 +439,6 @@ namespace tests
 			AddCase(Clash, BuiltinCount + 6);
 
 			AddBenchmarkCase(BuiltinCount);
-		}
-
-		float OverlapArea(const cocos2d::Rect& InFirst, const cocos2d::Rect& InSecond)
-		{
-			const float CurrentWidth{ std::min(InFirst.getMaxX(), InSecond.getMaxX()) - std::max(InFirst.getMinX(), InSecond.getMinX()) };
-			const float CurrentHeight{ std::min(InFirst.getMaxY(), InSecond.getMaxY()) - std::max(InFirst.getMinY(), InSecond.getMinY()) };
-			return CurrentWidth > 0.0f && CurrentHeight > 0.0f ? CurrentWidth * CurrentHeight : 0.0f;
 		}
 
 		float OverlapArea(const model::RectF& InFirst, const model::RectF& InSecond)
