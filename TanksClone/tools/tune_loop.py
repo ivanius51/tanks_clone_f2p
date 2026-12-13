@@ -13,6 +13,7 @@ with what each one did, so it does not repeat a failed idea.
 import argparse
 import json
 import os
+import time
 import re
 import subprocess
 import sys
@@ -69,7 +70,7 @@ def score(run):
         lost = run.get("outcome") == "LOST"
         return (1 if lost else 0, run.get("player_damage", 0), -run.get("kills", 0), -run.get("game_seconds", 0) if lost else 0)
     won = run.get("outcome") == "WON"
-    return (run.get("wins", 1 if won else 0), run.get("kills", 0), -run.get("game_seconds", 0) if won else 0)
+    return (run.get("wins", 1 if won else 0), round(run.get("health_left", 0) + run.get("damage_dealt", 0), 1), -run.get("game_seconds", 0) if won else 0)
 
 
 def score_set(results):
@@ -79,7 +80,8 @@ def score_set(results):
         return (len(lost), sum(r.get("player_damage", 0) for r in results.values()), -sum(r.get("kills", 0) for r in results.values() if r.get("outcome") != "LOST"), -sum(r.get("game_seconds", 0) for r in lost))
     # Wins are counted per game (level x seed), so a change that wins 5 of 12 seeds beats one that wins 4.
     wins = sum(r.get("wins", 1 if r.get("outcome") == "WON" else 0) for r in results.values())
-    return (wins, round(sum(r.get("kills", 0) for r in results.values())), -round(sum(r.get("game_seconds", 0) for r in results.values() if r.get("outcome") == "WON")))
+    # More wins, then more health kept plus damage dealt (won or lost), then faster wins.
+    return (wins, round(sum(r.get("health_left", 0) + r.get("damage_dealt", 0) for r in results.values()), 1), -round(sum(r.get("game_seconds", 0) for r in results.values() if r.get("outcome") == "WON")))
 
 
 def worst(results):
@@ -96,7 +98,7 @@ def worst(results):
 def brief(run):
     text = f'{run.get("outcome")} {run.get("kills")}/{run.get("total")} in {run.get("game_seconds")} s'
     if "wins" in run:
-        text = f'{run.get("wins")}/{run.get("seeds")} seeds won, kills {run.get("kills")}/{run.get("total")}, {run.get("game_seconds")} s'
+        text = f'{run.get("wins")}/{run.get("seeds")} seeds won, hp left {run.get("health_left", 0)}, dealt {run.get("damage_dealt", 0)}, kills {run.get("kills")}/{run.get("total")}, {run.get("game_seconds")} s'
     if ENEMY:
         text += f', player took {run.get("player_damage", 0)} damage in {run.get("player_hits", 0)} hits'
     return text
@@ -343,7 +345,7 @@ def snapshot(results, applied):
     if ENEMY:
         folder = root / f"{number:03d}_{score[0]}enemywins_{score[1]}damage_{-score[3]}s"
     else:
-        folder = root / f"{number:03d}_{score[0]}won_{score[1]}kills_{-score[2]}s"
+        folder = root / f"{number:03d}_{score[0]}won_{score[1]}points_{-score[2]}s"
     shutil.copytree(LAB.ai, folder / "ai", ignore=shutil.ignore_patterns("*.bak"))
     (folder / "score.txt").write_text(f"change: {applied}" + chr(10) + chr(10).join(f"level {k}: {brief(v)}" for k, v in results.items()) + chr(10), encoding="utf-8")
 
@@ -368,6 +370,22 @@ def next_sweep(history):
     return None
 
 
+def random_step():
+    """After the ordered sweep: a few random weights or biases of one table at once, until the time is up."""
+    import random
+    table = random.choice(TABLES)
+    data = json.loads((LAB.ai / table).read_text(encoding="utf-8"))
+    fields = []
+    for action in data["actions"]:
+        fields.append((action["id"], None, "bias", float(action.get("bias", 0))))
+        fields += [(action["id"], c["input"], "weight", float(c.get("weight", 0))) for c in action.get("considerations", []) if not (c.get("gate") and not c.get("weight"))]
+    edits = []
+    for action, name, field, old in random.sample(fields, min(len(fields), random.randint(1, 3))):
+        new = random.choice([v / 4 for v in range(17) if v / 4 != old])
+        edits.append({"action": action, "input": name, "field": field, "new": new})
+    return {"file": table, "edits": edits, "reason": "random step"} if edits else None
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--target", default="")
@@ -382,6 +400,7 @@ def main():
     parser.add_argument("--faster", action="store_true", help="keep going after a win: a faster win of the target counts as better")
     parser.add_argument("--until", default="", help="stop when all these levels are won (the early introduction levels): time to fine tune by hand")
     parser.add_argument("--think", action="store_true", help="thinking mode of the 8B model (slower, better reasoning)")
+    parser.add_argument("--minutes", type=float, default=0, help="stop after this long; the sweep goes on with random steps once every value was tried")
     args = parser.parse_args()
     global LAB, LAB_NAME, GOAL, MORE, ENEMY
     MORE = args.more
@@ -408,7 +427,11 @@ def main():
     results = run_levels(levels)
     print("start:", {k: brief(v) for k, v in results.items()}, flush=True)
     misses = 0
+    deadline = time.time() + args.minutes * 60 if args.minutes else None
     for i in range(args.iterations):
+        if deadline and time.time() > deadline:
+            print("time is up", flush=True)
+            break
         lane = args.lane
         if args.until and all(results.get(u, {}).get("outcome") == "WON" for u in args.until.split(",") if u in results):
             print(f"until reached: levels {args.until} are all won; stop here for fine tuning", flush=True)
@@ -424,6 +447,8 @@ def main():
             print(f"  focus: level {args.target} ({brief(results[args.target])}); set total {-score_set(results)[2]} s, {score_set(results)[0]}/{len(levels)} won", flush=True)
         if lane == "sweep":
             proposal, tokens = next_sweep(history), 0
+            if not proposal and deadline:
+                proposal = random_step()
             if not proposal:
                 print("sweep finished: every weight and bias was tried at low, mid and high", flush=True)
                 break

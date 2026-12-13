@@ -29,6 +29,7 @@ SHOTS = re.compile(r"bot fired (\d+) shots, ([\d.]+) per kill")
 # The engine-free runner (TanksClone.exe --sim=N): no window, no engine, a plain loop. TUNE_RUNNER=window uses the old test mode instead.
 SIM_OUTCOME = re.compile(r"^level \d+: (won|lost|not finished) after (\d+) s of play .*kills (\d+) of (\d+)", re.M)
 SIM_DAMAGE = re.compile(r"^level \d+: player took (\d+) damage in (\d+) hits, bot fired (\d+) shots, ([\d.]+) per kill", re.M)
+SIM_HEALTH = re.compile(r"^level \d+: player health (\d+) of (\d+), dealt (\d+) damage", re.M)
 SIM_NAMES = {"won": "WON", "lost": "LOST", "not finished": "TIMEOUT"}
 
 
@@ -91,7 +92,8 @@ def run_level(lab, level, bot, speed, max_time, workdir=None, seed=None):
 def run_sim(lab, level, max_time, workdir, before, seed=None):
     """One level in the engine-free runner. The player is mortal and has no time limit beyond --sim-seconds, like a lab's --mortal --no-time-limit."""
     started = time.time()
-    proc = subprocess.run([str(lab.exe), f"--sim={level}", f"--sim-seconds={max_time}"] + ([] if os.environ.get("TUNE_SIM_DEBUG") == "0" else ["--sim-debug"]) + ([f"--sim-seed={seed}"] if seed is not None else []), cwd=workdir, capture_output=True, text=True, timeout=max_time + 120)
+    difficulty = os.environ.get("TUNE_DIFFICULTY", "")
+    proc = subprocess.run([str(lab.exe), f"--sim={level}", f"--sim-seconds={max_time}"] + ([] if os.environ.get("TUNE_SIM_DEBUG") == "0" else ["--sim-debug"]) + ([f"--sim-seed={seed}"] if seed is not None else []) + ([f"--sim-difficulty={difficulty}"] if difficulty else []), cwd=workdir, capture_output=True, text=True, timeout=max_time + 120)
     out = proc.stdout
     result = {"level": level, "seed": seed, "real_seconds": round(time.time() - started, 1), "exit": proc.returncode}
     match = SIM_OUTCOME.search(out)
@@ -100,6 +102,9 @@ def run_sim(lab, level, max_time, workdir, before, seed=None):
     damage = SIM_DAMAGE.search(out)
     if damage:
         result.update(player_damage=int(damage.group(1)), player_hits=int(damage.group(2)), shots=int(damage.group(3)), shots_per_kill=float(damage.group(4)))
+    health = SIM_HEALTH.search(out)
+    if health:
+        result.update(health_left=int(health.group(1)), health_max=int(health.group(2)), damage_dealt=int(health.group(3)))
     # The pipe log: everything the run printed (the game's own log lines too), kept next to the decision trace.
     (workdir / f"bot_sim_{level}_s{seed}.txt").write_text(out + proc.stderr, encoding="utf-8")
     keep_traces(lab, level, workdir, before, result)
@@ -125,7 +130,8 @@ def merge_seeds(per_level, lab):
         mean = lambda key: round(sum(r.get(key, 0) for r in items) / count, 1)
         worst = min(items, key=lambda r: (r.get("outcome") == "WON", r.get("kills", 0) / max(1, r.get("total", 1))))
         merged[level] = {"level": level, "outcome": "WON" if wins * 2 > count else "LOST", "wins": wins, "seeds": count, "kills": mean("kills"), "total": items[0].get("total", 0),
-                         "game_seconds": mean("game_seconds"), "player_damage": mean("player_damage"), "player_hits": mean("player_hits"), "files": worst.get("files", []), "worst_seed": worst.get("seed")}
+                         "game_seconds": mean("game_seconds"), "player_damage": mean("player_damage"), "player_hits": mean("player_hits"),
+                         "health_left": mean("health_left"), "damage_dealt": mean("damage_dealt"), "files": worst.get("files", []), "worst_seed": worst.get("seed")}
     # Only the worst seed's trace is a lesson; the files of the other games are not kept (156 games a round would fill the disk).
     for items in per_level.values():
         keep = set(merged[items[0]["level"]]["files"])

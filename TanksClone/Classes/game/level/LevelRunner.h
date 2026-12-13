@@ -72,6 +72,8 @@ public:
 			Bot->SetDebug(bInOn);
 		}
 	}
+	/** Scales enemies and wave sizes by the chosen difficulty, as a level played from the menu does. Call before Start. */
+	void ScaleByDifficulty() { bScaleDifficulty = true; }
 	const PlayerBot* GetBot() const { return Bot.Get(); }
 
 	bool IsFinished() const { return Outcome.IsFinished(); }
@@ -87,6 +89,7 @@ public:
 	const Vehicle* GetPlayer() const { return Player; }
 
 private:
+	bool bScaleDifficulty{ false };
 	void Finish(bool bInWon);
 
 	LevelData Level;

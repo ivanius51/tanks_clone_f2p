@@ -4,6 +4,7 @@
 #include <deque>
 #include <filesystem>
 #include <thread>
+#include <unordered_map>
 #include <cstdio>
 #include <cstdlib>
 #include <string>
@@ -171,10 +172,47 @@ namespace
 		GameContext::Get<UpgradeManager>().Init();
 		GameContext::Get<InputManager>().Init();
 		GameContext::Get<ProfileManager>().GetOwner().ResetToDefaults();
+		const std::string Difficulty{ ArgumentValue("--sim-difficulty") };
+		if (!Difficulty.empty())
+		{
+			GameContext::Get<ProfileManager>().GetOwner().Difficulty = Difficulty;
+		}
 		// No window and no speakers: nothing may start a sound.
 		GameContext::Get<ProfileManager>().GetSettings().bSoundEnabled = false;
 		GameContext::Get<AudioManager>().SetEnabled(false);
 	}
+
+	/** Health the enemies lost and the player kept, sampled every step: the tuner scores a run by them. */
+	struct HealthMeter
+	{
+		std::unordered_map<const Vehicle*, int> Enemies;
+		int Dealt{ 0 };
+		int PlayerLeft{ 0 };
+		int PlayerMax{ 0 };
+
+		void Sample()
+		{
+			std::unordered_map<const Vehicle*, int> Seen;
+			GameContext::Get<ObjectsFactory>().ForEachObject<Vehicle>([this, &Seen](Vehicle& InVehicle)
+				{
+				if (InVehicle.GetTeam() == ETeam::Enemy)
+				{
+					const int Health{ std::max(0, InVehicle.GetHealth()) };
+					const auto Before{ Enemies.find(&InVehicle) };
+					Dealt += Before != Enemies.end() ? std::max(0, Before->second - Health) : 0;
+					Seen[&InVehicle] = Health;
+				} });
+			// An enemy that is gone was destroyed with what it had left.
+			for (const auto& [Gone, Health] : Enemies)
+			{
+				Dealt += Seen.count(Gone) == 0 ? Health : 0;
+			}
+			Enemies = std::move(Seen);
+			const Vehicle* const Player{ GameContext::GetPlayer() };
+			PlayerLeft = Player ? std::max(0, Player->GetHealth()) : 0;
+			PlayerMax = Player ? Player->GetMaxHealth() : PlayerMax;
+		}
+	};
 
 	void DestroyAllObjects()
 	{
@@ -415,11 +453,16 @@ int RunSimulationNoWindow()
 		int Shots{ 0 };
 		int Damage{ 0 };
 		int Hits{ 0 };
+		HealthMeter Health;
 		{
 			// A fixed seed per level (--sim-seed=N changes it): the same tables play the same game, so a change in the tables is the only thing that moves the result.
 			model::GameRandom().SetSeed(SeedBase + static_cast<std::uint64_t>(Index + 1));
 			LevelRunner Runner;
 			const ResourceManifest Manifest;
+			if (!ArgumentValue("--sim-difficulty").empty())
+			{
+				Runner.ScaleByDifficulty();
+			}
 			if (!Runner.Start(Level, Manifest.GetTilesetName(Level.Tileset), Views.GetLayer(), bBot))
 			{
 				Say("level " + std::to_string(Index + 1) + ": does not start");
@@ -452,7 +495,12 @@ int RunSimulationNoWindow()
 					std::this_thread::sleep_until(FrameStart + std::chrono::milliseconds(33));
 					continue;
 				}
-				Seconds += Runner.RunUntilFinished(1.0f / 60.0f, 10.0f);
+				for (int Step = 0; Step < 600 && !Runner.IsFinished(); ++Step)
+				{
+					Runner.Step(1.0f / 60.0f);
+					Seconds += 1.0f / 60.0f;
+					Health.Sample();
+				}
 				const double Wall{ std::chrono::duration<double>(std::chrono::steady_clock::now() - Begin).count() };
 				std::printf("\r  level %d: %5.0f s played, %d kills of %d, %.0fx real time   ", Index + 1, Seconds, Runner.GetSession().Kills, Runner.GetSession().TotalEnemies, Wall > 0.0 ? Seconds / Wall : 0.0);
 				std::fflush(stdout);
@@ -477,6 +525,8 @@ int RunSimulationNoWindow()
 		char Line[256];
 		std::snprintf(Line, sizeof(Line), "level %d: %s after %.0f s of play (%.2f s real, %.0fx), kills %d of %d", Index + 1, bFinished ? (bWon ? "won" : "lost") : "not finished", Seconds, Wall, Wall > 0.0 ? Seconds / Wall : 0.0, Kills, Total);
 		std::printf("\r%-100s\n", "");
+		Say(Line);
+		std::snprintf(Line, sizeof(Line), "level %d: player health %d of %d, dealt %d damage", Index + 1, Health.PlayerLeft, Health.PlayerMax, Health.Dealt);
 		Say(Line);
 		// The tuner reads this line too.
 		std::snprintf(Line, sizeof(Line), "level %d: player took %d damage in %d hits, bot fired %d shots, %.1f per kill", Index + 1, Damage, Hits, Shots, Kills > 0 ? static_cast<float>(Shots) / Kills : 0.0f);

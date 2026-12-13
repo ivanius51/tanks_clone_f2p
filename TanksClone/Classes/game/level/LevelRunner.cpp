@@ -1,4 +1,6 @@
 #include "game/level/LevelRunner.h"
+#include "model/progression/DifficultyBook.h"
+#include "services/DifficultyManager.h"
 #include "services/ProfileManager.h"
 
 #include <algorithm>
@@ -92,13 +94,23 @@ bool LevelRunner::Start(const LevelData& InLevel, const std::string& InTileset, 
 	// Every run counts its game time from zero, so timers fall due on the same frames as in a recorded level.
 	GameContext::Get<model::SimulationClock>().ResetGameplay();
 	Playfield = model::RectF{ { 0.0f, 0.0f }, { Level.GetColumnCount() * TileSize, Level.GetRowCount() * TileSize } };
+	if (bScaleDifficulty)
+	{
+		for (Wave& CurrentWave : Level.Waves)
+		{
+			for (WaveEntry& Entry : CurrentWave.Entries)
+			{
+				Entry.Count = model::DifficultyBook::ScaleCount(Entry.Count, GameContext::Get<DifficultyManager>().GetCurrent().SpawnCount);
+			}
+		}
+	}
 	Session.TotalEnemies = LevelLoader::GetTotalEnemies(Level);
 
 	model::GroundMap Floor;
 	Floor.Build(Level.Ground, GameContext::Get<LevelLegendManager>().Get(), Level.GetColumnCount(), Level.GetRowCount());
 	GameContext::Get<GroundManager>().Set(std::move(Floor), TileSize);
 
-	Director.Init({ World, &Playfield, &Session, &Level, &Spawner, &Script, Outcome.GetFinishedFlag(), true, false });
+	Director.Init({ World, &Playfield, &Session, &Level, &Spawner, &Script, Outcome.GetFinishedFlag(), !bScaleDifficulty, false });
 	Builder.Reset(new LevelBuilder(Level, InTileset, World, Director));
 	Builder->OnBaseLost = [this]()
 	{
