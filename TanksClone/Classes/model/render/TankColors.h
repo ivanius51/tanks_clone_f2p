@@ -25,6 +25,23 @@ struct TankSlotColors
 	Color Hull;
 };
 
+/** A tank's own colours; a part it leaves unset takes the slot's. */
+inline TankSlotColors WithFallback(const TankSlotColors& InOwn, const TankSlotColors& InSlot)
+{
+	TankSlotColors Result = InSlot;
+	if (InOwn.bHull)
+	{
+		Result.bHull = true;
+		Result.Hull = InOwn.Hull;
+	}
+	if (InOwn.bTurret)
+	{
+		Result.bTurret = true;
+		Result.Turret = InOwn.Turret;
+	}
+	return Result;
+}
+
 /** The colours per player slot ("slots" in configs/looks/tank_look.json): [{"turret": [r, g, b], "hull": [r, g, b]}, ...], slot 0 is the first player. */
 class TankColorSettings
 {

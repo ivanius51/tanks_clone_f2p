@@ -162,7 +162,8 @@ PlayerProfile& ProfileManager::Create()
 		Profile.Id = FPersistentString{ GenerateProfileId() };
 	} while (Find(Profile.Id.View()));
 	Profile.Name = "Player " + std::to_string(Profiles.Size() + 1);
-	LoadColors(Profile, Profiles.Size());
+	// The first guest takes the first pair, the one seat 2 is drawn in while free.
+	LoadColors(Profile, Profiles.Size() - 1);
 	Profiles.PushBack(std::move(Profile));
 	return Profiles[Profiles.Size() - 1];
 }

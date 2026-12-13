@@ -66,7 +66,8 @@ private:
 	void DrawBars(const Vehicle& InAlly, int InSlot, const cocos2d::Vec2& InScreen);
 	void DrawChip(const Vehicle& InAlly, int InSlot, const cocos2d::Rect& InVisible);
 	void DrawArrow(const Vehicle& InAlly, int InSlot, const cocos2d::Vec2& InScreen, const cocos2d::Rect& InVisible);
-	cocos2d::Color3B SlotColor3B(int InSlot) const;
+	cocos2d::Color4F AllyColor(const Vehicle& InAlly, int InSlot) const;
+	cocos2d::Color3B AllyColor3B(const Vehicle& InAlly, int InSlot) const;
 	cocos2d::Vec2 ScreenPosition(const Vehicle& InTank) const;
 
 	cocos2d::Node* World = nullptr;

@@ -429,7 +429,8 @@ widgets::Button* Hud::CreateSwitchButton(const std::size_t InPlayer, const std::
 
 void Hud::UpdatePanel(PlayerPanel& InPanel, Vehicle* const InPlayer)
 {
-	UpdatePortrait(InPanel, SlotColors(InPlayer ? static_cast<std::size_t>(InPlayer->GetColorSlot()) : InPanel.Index));
+	const model::TankSlotColors& Slot = SlotColors(InPlayer ? static_cast<std::size_t>(InPlayer->GetColorSlot()) : InPanel.Index);
+	UpdatePortrait(InPanel, InPlayer ? model::WithFallback(InPlayer->GetColors(), Slot) : Slot);
 
 	// Health
 	const int CurrentHealth = InPlayer ? InPlayer->GetHealth() : 0;

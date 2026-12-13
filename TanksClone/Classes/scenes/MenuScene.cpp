@@ -319,6 +319,11 @@ void MenuScene::ShowSeatTank(LayoutWidget& InSeat)
 		return;
 	}
 	SeatTank->SetFrozen(true);
+	// A guest who has a profile for this seat shows its colours; a free seat shows the slot's.
+	if (const ProfileManager& Profiles = GameContext::Get<ProfileManager>(); !Profiles.GetSeatProfileId(1).empty())
+	{
+		SeatTank->SetColors(Profiles.GetForSeat(1).Colors);
+	}
 	SeatTank->SetPosition(model::Vec2f{ 0.0f, 0.0f });
 	SeatTank->GetAttachments().SetActive("shadow", false);
 	SeatTank->GetAttachments().SetActive("tilt", false);
@@ -554,6 +559,7 @@ void MenuScene::ShowGarageTank(LayoutWidget& InGarage, const TankCondition& InCo
 		return;
 	}
 	GarageTank->SetFrozen(true);
+	GarageTank->SetColors(GameContext::Get<ProfileManager>().GetOwner().Colors);
 	GarageTank->SetPosition(model::Vec2f{ 0.0f, 0.0f });
 	GarageTank->GetAttachments().SetActive("shadow", false);
 	GarageTank->GetAttachments().SetActive("tilt", false);

@@ -396,9 +396,9 @@ void VehicleView::UpdateLight(cocos2d::Sprite& InHull, const int InColorSlot, co
 	}
 	SpriteLight& Light = GameContext::Get<SpriteLight>();
 	const model::TankSlotColors& SlotColors = LoadColors().GetSlot(InColorSlot);
-	const model::TankSlotColors& Colors = InColors ? *InColors : SlotColors;
-	const model::Color* const HullColor = Colors.bHull ? &Colors.Hull : (InColors && SlotColors.bHull ? &SlotColors.Hull : nullptr);
-	const model::Color* const TurretColor = Colors.bTurret ? &Colors.Turret : (InColors && SlotColors.bTurret ? &SlotColors.Turret : nullptr);
+	const model::TankSlotColors Colors = InColors ? model::WithFallback(*InColors, SlotColors) : SlotColors;
+	const model::Color* const HullColor = Colors.bHull ? &Colors.Hull : nullptr;
+	const model::Color* const TurretColor = Colors.bTurret ? &Colors.Turret : nullptr;
 	if (!Light.IsEnabled())
 	{
 		Light.ApplyRecolor(InHull, HullColor);
