@@ -330,7 +330,7 @@ void PlayerBot::AddSituation(model::UtilityInputs& OutInputs) const
 	OutInputs.Set("hit_now", TargetAim.Now);
 	OutInputs.Set("hit_turn", TargetAim.Turned);
 	OutInputs.Set("time_to_hit", TargetAim.Seconds);
-	OutInputs.Set("can_aim", TargetAim.Turned > 0.0f && Danger.ReloadLeft < 0.5f ? 1.0f : 0.0f);
+	OutInputs.Set("can_aim", TargetAim.Turned > 0.0f && Danger.ReloadLeft < 0.5f && Danger.ImpactSeconds > TargetAim.Seconds ? 1.0f : 0.0f);
 	OutInputs.Set("speed_factor", Danger.SpeedFactor);
 	OutInputs.Set("enemy_slowed", Danger.EnemySlowed);
 	const Wall* const Base{ AiQueries::FindBase() };
@@ -924,7 +924,13 @@ ECommandType PlayerBot::ChooseMoveTowards(const Vehicle& InPlayer, const model::
 	}
 	if (MoveDecision == "align" || !bLinedUp)
 	{
-		return AiQueries::MoveAlongMinorAxis(InDelta);
+		const ECommandType Aligning{ AiQueries::MoveAlongMinorAxis(InDelta) };
+		const float Across{ std::fabs(InDelta.X) > std::fabs(InDelta.Y) ? 0.0f : 1.0f };
+		const model::Vec2f Way{ Across * (InDelta.X > 0.0f ? 1.0f : -1.0f), (1.0f - Across) * (InDelta.Y > 0.0f ? 1.0f : -1.0f) };
+		// Lining up must not drive into stone: it never gives way, the path goes around it.
+		float Ahead{ TileSize };
+		const Wall* const Solid{ AiQueries::FindSolidFrom(InPlayer.GetPosition(), Way, Ahead) };
+		return Solid && !Solid->IsDestroyable() && AlongPath != ECommandType::Undefined ? AlongPath : Aligning;
 	}
 	return bLinedUpVertically
 			   ? (InDelta.Y > 0.0f ? ECommandType::MoveForward : ECommandType::MoveBack)
