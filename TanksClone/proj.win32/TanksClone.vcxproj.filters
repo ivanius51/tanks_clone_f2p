@@ -1643,6 +1643,15 @@
     <ClInclude Include="..\Classes\model\tilemerge\WallProjection.h">
       <Filter>Classes\model\tilemerge</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\model\ui\GradientMesh.h">
+      <Filter>Classes\model\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\ui\ListScroll.h">
+      <Filter>Classes\model\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\ui\NavScore.h">
+      <Filter>Classes\model\ui</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\model\ui\OutlinePath.h">
       <Filter>Classes\model\ui</Filter>
     </ClInclude>
@@ -2213,6 +2222,9 @@
     <ClInclude Include="..\Classes\ui\SettingsPanel.h">
       <Filter>Classes\ui</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\ui\ShapeNode.h">
+      <Filter>Classes\ui</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\ui\SquadHud.h">
       <Filter>Classes\ui</Filter>
     </ClInclude>
@@ -2767,6 +2779,15 @@
     <ClCompile Include="..\Classes\model\tilemerge\TileMergeSettings.cpp">
       <Filter>Classes\model\tilemerge</Filter>
     </ClCompile>
+    <ClCompile Include="..\Classes\model\ui\GradientMesh.cpp">
+      <Filter>Classes\model\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\ui\ListScroll.cpp">
+      <Filter>Classes\model\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\ui\NavScore.cpp">
+      <Filter>Classes\model\ui</Filter>
+    </ClCompile>
     <ClCompile Include="..\Classes\model\ui\OutlinePath.cpp">
       <Filter>Classes\model\ui</Filter>
     </ClCompile>
@@ -3233,6 +3254,9 @@
       <Filter>Classes\ui</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\ui\SettingsPanel.cpp">
+      <Filter>Classes\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\ui\ShapeNode.cpp">
       <Filter>Classes\ui</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\ui\SquadHud.cpp">

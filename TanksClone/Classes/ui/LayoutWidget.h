@@ -16,6 +16,8 @@
 
 namespace game::view::cocos
 {
+class ShapeNode;
+
 /**
  * A widget built from a widget file (configs/ui/widgets/<name>.json) by the WidgetFactory: a node whose children are
  * labels, icons, rectangles, spacers and other widgets, placed by the layout rules of the file (row, column, anchor,
@@ -105,7 +107,7 @@ private:
 		cocos2d::Node* Node{ nullptr };
 		cocos2d::Label* TextLabel{ nullptr };
 		std::string FullText;
-		cocos2d::DrawNode* Drawing{ nullptr };
+		ShapeNode* Drawing{ nullptr };
 		cocos2d::Sprite* Picture{ nullptr };
 		LayoutWidget* Sub{ nullptr };
 		cocos2d::Size Size;

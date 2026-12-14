@@ -23,6 +23,7 @@
 #include "ui/FrameTicker.h"
 #include "ui/GradientDraw.h"
 #include "ui/ScreenFit.h"
+#include "ui/ShapeNode.h"
 #include "ui/LayoutWidget.h"
 #include "ui/MenuBuilder.h"
 
@@ -355,7 +356,7 @@ namespace widgets
 		Callback = InCallback;
 		setContentSize(InSize);
 
-		Background = cocos2d::DrawNode::create();
+		Background = ShapeNode::create();
 		addChild(Background);
 
 		Content = LayoutWidget::Create(ids::widgets::Button);
@@ -537,6 +538,14 @@ namespace widgets
 		const float Reserved{ CurrentControl == Control::None ? 0.0f : 2.0f * Full.height };
 		Content->SetFixedSize(cocos2d::Size(std::max(Full.width - Reserved, Full.height), Full.height));
 		LayoutRow();
+	}
+
+	model::RectF Button::GetScreenRect() const
+	{
+		const cocos2d::Size Size{ getContentSize() };
+		const cocos2d::Vec2 Low{ convertToWorldSpace(cocos2d::Vec2(-Size.width / 2, -Size.height / 2)) };
+		const cocos2d::Vec2 High{ convertToWorldSpace(cocos2d::Vec2(Size.width / 2, Size.height / 2)) };
+		return model::RectF(Low.x, Low.y, High.x - Low.x, High.y - Low.y);
 	}
 
 	bool Button::IsUnderCursor(const cocos2d::Vec2& InWorld) const
@@ -906,18 +915,32 @@ namespace widgets
 		}
 		switch (InAction)
 		{
+			// Where nothing lies that way, up and down keep the list order, so no button is out of reach.
 			case model::InputAction::UiUp:
-				MoveSelection(-1);
+				if (!MoveToNeighbour(model::NavDirection::Up))
+				{
+					MoveSelection(-1);
+				}
 				break;
 			case model::InputAction::UiDown:
-				MoveSelection(1);
+				if (!MoveToNeighbour(model::NavDirection::Down))
+				{
+					MoveSelection(1);
+				}
 				break;
 			case model::InputAction::UiLeft:
 			case model::InputAction::UiRight:
 				// A held direction moves numbers, not choices: those may rebuild the screen or resize the window.
 				if (bValid && !(InEvent.bRepeat && (Buttons[Selected]->GetControl() == Button::Control::Choice || Buttons[Selected]->GetControl() == Button::Control::Toggle)))
 				{
-					Buttons[Selected]->Adjust(InAction == model::InputAction::UiLeft ? -1 : 1);
+					if (Buttons[Selected]->HasAdjust())
+					{
+						Buttons[Selected]->Adjust(InAction == model::InputAction::UiLeft ? -1 : 1);
+					}
+					else
+					{
+						MoveToNeighbour(InAction == model::InputAction::UiLeft ? model::NavDirection::Left : model::NavDirection::Right);
+					}
 				}
 				break;
 			case model::InputAction::UiConfirm:
@@ -1023,6 +1046,32 @@ namespace widgets
 	{
 		Buttons.Clear();
 		Selected = 0;
+	}
+
+	bool ButtonList::MoveToNeighbour(const model::NavDirection InDirection)
+	{
+		if (Selected < 0 || Selected >= static_cast<int>(Buttons.Size()))
+		{
+			return false;
+		}
+		TArray<model::RectF> Rects;
+		TArray<int> Indices;
+		for (int Index = 0; Index < static_cast<int>(Buttons.Size()); ++Index)
+		{
+			if (Index != Selected && Buttons[Index]->IsEnabled() && Buttons[Index]->IsShown())
+			{
+				Rects.PushBack(Buttons[Index]->GetScreenRect());
+				Indices.PushBack(Index);
+			}
+		}
+		const int Found{ model::FindNeighbour(Buttons[Selected]->GetScreenRect(), Rects, InDirection) };
+		if (Found < 0)
+		{
+			return false;
+		}
+		GameContext::Get<AudioManager>().Play(ids::sounds::UiMove);
+		Select(Indices[static_cast<std::size_t>(Found)]);
+		return true;
 	}
 
 	void ButtonList::MoveSelection(const int InStep)

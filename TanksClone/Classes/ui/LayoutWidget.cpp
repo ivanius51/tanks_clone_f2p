@@ -15,6 +15,7 @@
 #include "model/ui/SliderMath.h"
 #include "ui/FrameTicker.h"
 #include "ui/HoverManager.h"
+#include "ui/ShapeNode.h"
 #include "services/StringsManager.h"
 #include "services/UiStyle.h"
 #include "ui/CocosConvert.h"
@@ -344,7 +345,7 @@ void LayoutWidget::BuildPart(const viewmodel::WidgetChildDef& InDef)
 	case viewmodel::WidgetPart::Bar:
 	case viewmodel::WidgetPart::Glyph:
 		NewPart.Meter = model::BarMeter(InDef.AnimTime, InDef.TrailDelay, InDef.AnimEase);
-		NewPart.Drawing = cocos2d::DrawNode::create();
+		NewPart.Drawing = ShapeNode::create();
 		NewPart.Node = NewPart.Drawing;
 		break;
 	case viewmodel::WidgetPart::Widget:

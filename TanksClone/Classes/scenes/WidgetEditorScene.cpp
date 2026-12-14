@@ -13,6 +13,7 @@
 #include "model/editor/EditorLibrary.h"
 #include "model/base/ResourceId.h"
 #include "model/editor/JsonTextMerge.h"
+#include "model/ui/ListScroll.h"
 #include "scenes/MenuScene.h"
 #include "scenes/UpgradesScene.h"
 #include "scenes/SceneUtils.h"
@@ -159,8 +160,7 @@ bool WidgetEditorScene::init()
 		}
 		if (PickerNode)
 		{
-			const int Most{ std::max(0, static_cast<int>(PickerEntries.Size()) - PickerRows) };
-			PickerScroll = std::clamp(PickerScroll + (Scroll->getScrollY() > 0 ? -3 : 3), 0, Most);
+			PickerScroll = model::ClampScroll(PickerScroll + (Scroll->getScrollY() > 0 ? -3 : 3), static_cast<int>(PickerEntries.Size()), PickerRows);
 			BuildPicker();
 		}
 		else if (Scroll->getCursorX() < TreeWidth)
@@ -656,8 +656,9 @@ void WidgetEditorScene::BuildTree()
 	Drawing->drawRect(cocos2d::Vec2(0, BottomBarHeight), cocos2d::Vec2(TreeWidth, DesignHeight - TopBarHeight), cocos2d::Color4F(0.3f, 0.34f, 0.45f, 1.0f));
 	const viewmodel::WidgetEditSession& Active{ GetActive() };
 	const int Visible{ static_cast<int>((Top - BottomBarHeight) / TreeRowHeight) };
-	TreeScroll = std::clamp(TreeScroll, 0, std::max(0, static_cast<int>(Rows.Size()) - Visible));
-	for (int Slot = 0; Slot < Visible && Slot + TreeScroll < static_cast<int>(Rows.Size()); ++Slot)
+	const model::ListWindow Shown{ model::ClipList(TreeScroll, static_cast<int>(Rows.Size()), Visible) };
+	TreeScroll = Shown.First;
+	for (int Slot = 0; Slot < Shown.Last - Shown.First; ++Slot)
 	{
 		const TreeRow& Row{ Rows[static_cast<size_t>(Slot + TreeScroll)] };
 		const float Y{ Top - (Slot + 0.5f) * TreeRowHeight };
@@ -926,7 +927,7 @@ void WidgetEditorScene::OpenPicker(std::string_view InTitle, std::string_view In
 	}
 	const auto Found = std::find_if(PickerEntries.begin(), PickerEntries.end(), [&InCurrent](const auto& InEntry)
 		{ return InEntry.first == InCurrent; });
-	PickerScroll = std::max(0, static_cast<int>(Found - PickerEntries.begin()) - PickerRows / 2);
+	PickerScroll = model::ClampScroll(static_cast<int>(Found - PickerEntries.begin()) - PickerRows / 2, static_cast<int>(PickerEntries.Size()), PickerRows);
 	BuildPicker();
 }
 
@@ -961,7 +962,8 @@ void WidgetEditorScene::BuildPicker()
 	};
 	AddText("Pick " + PickerTitle + " (wheel scrolls, click outside cancels)", Left + 8.0f, Top - PickerTitleHeight / 2, 13.0f);
 	const std::string& Current{ PickerCurrent };
-	for (int Slot = 0; Slot < PickerRows && Slot + PickerScroll < static_cast<int>(PickerEntries.Size()); ++Slot)
+	const model::ListWindow Shown{ model::ClipList(PickerScroll, static_cast<int>(PickerEntries.Size()), PickerRows) };
+	for (int Slot = 0; Slot < Shown.Last - Shown.First; ++Slot)
 	{
 		const auto& Entry{ PickerEntries[static_cast<size_t>(Slot + PickerScroll)] };
 		const float Y{ Top - PickerTitleHeight - (Slot + 0.5f) * PickerRowHeight };

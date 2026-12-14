@@ -62,6 +62,9 @@
 #include "model/ui/OutlinePath.h"
 #include "model/ui/SliderMath.h"
 #include "model/input/NavRepeat.h"
+#include "model/ui/NavScore.h"
+#include "model/ui/ListScroll.h"
+#include "model/ui/GradientMesh.h"
 #include "model/input/ActionTrigger.h"
 #include "model/render/BarMeter.h"
 #include "model/progression/HoverBook.h"
@@ -594,6 +597,62 @@ void AddWidgetLayoutHeadlessTests(TestSuite& InSuite)
 			Tracker.Release();
 			Tracker.Advance(1.0f, Rules);
 			InContext.Expect(!Tracker.Press(Rules), "too late is a first click again"); });
+	InSuite.Add("Nav score: a grid moves to the neighbour on screen, a column stays a column", [](TestContext& InContext)
+		{
+			using model::NavDirection;
+			const model::RectF Current(0.0f, 100.0f, 100.0f, 40.0f);
+			// Right neighbour, the one below, the one below right, and a side button far right and much lower.
+			const TArray<model::RectF> Items{ model::RectF(110.0f, 100.0f, 100.0f, 40.0f), model::RectF(0.0f, 50.0f, 100.0f, 40.0f),
+				model::RectF(110.0f, 50.0f, 100.0f, 40.0f) };
+			InContext.ExpectEqual(model::FindNeighbour(Current, Items, NavDirection::Right), 0, "right");
+			InContext.ExpectEqual(model::FindNeighbour(Current, Items, NavDirection::Down), 1, "down stays in the column");
+			InContext.ExpectEqual(model::FindNeighbour(Current, Items, NavDirection::Up), -1, "nothing above");
+			InContext.ExpectEqual(model::FindNeighbour(Current, Items, NavDirection::Left), -1, "nothing left");
+			const TArray<model::RectF> Far{ model::RectF(600.0f, -300.0f, 100.0f, 40.0f) };
+			InContext.ExpectEqual(model::FindNeighbour(Current, Far, NavDirection::Right), 0, "a diagonal side button is still reached");
+			InContext.ExpectEqual(model::FindNeighbour(Current, Far, NavDirection::Down), -1, "but not by down: another column");
+			const TArray<model::RectF> Stacked{ model::RectF(30.0f, 40.0f, 80.0f, 40.0f), model::RectF(-20.0f, 160.0f, 100.0f, 40.0f) };
+			InContext.ExpectEqual(model::FindNeighbour(Current, Stacked, NavDirection::Right), -1, "straight below is not to the right");
+			InContext.ExpectEqual(model::FindNeighbour(Current, Stacked, NavDirection::Left), -1, "straight above is not to the left");
+			InContext.ExpectEqual(model::FindNeighbour(Current, Stacked, NavDirection::Up), 1, "up");
+			const TArray<model::RectF> Beside{ model::RectF(-120.0f, 100.0f, 100.0f, 40.0f) };
+			InContext.ExpectEqual(model::FindNeighbour(Current, Beside, NavDirection::Left), 0, "left"); });
+	InSuite.Add("List scroll: the first row stays inside the list", [](TestContext& InContext)
+		{
+			InContext.ExpectEqual(model::ClampScroll(-3, 20, 5), 0, "not above");
+			InContext.ExpectEqual(model::ClampScroll(30, 20, 5), 15, "not past the end");
+			InContext.ExpectEqual(model::ClampScroll(3, 4, 5), 0, "everything fits");
+			const model::ListWindow Window{ model::ClipList(18, 20, 5) };
+			InContext.Expect(Window.First == 15 && Window.Last == 20, "the last page");
+			InContext.Expect(model::ClipList(0, 2, 5).Last == 2, "a short list"); });
+	InSuite.Add("Gradient mesh: it covers the rounded rectangle and has the exact color at every stop", [](TestContext& InContext)
+		{
+			model::Gradient Fill;
+			Fill.AddStop(model::Color(200, 0, 0));
+			Fill.AddStop(model::Color(100, 0, 0));
+			Fill.AddStop(model::Color(0, 0, 0));
+			const model::Vec2f Half(50.0f, 20.0f);
+			const auto AreaOf = [](const TArray<model::MeshVertex>& InMesh)
+			{
+				float Area{ 0.0f };
+				for (std::size_t Index = 0; Index + 2 < InMesh.Size(); Index += 3)
+				{
+					const model::Vec2f &A{ InMesh[Index].Position }, &B{ InMesh[Index + 1].Position }, &C{ InMesh[Index + 2].Position };
+					Area += std::abs((B.X - A.X) * (C.Y - A.Y) - (C.X - A.X) * (B.Y - A.Y)) / 2.0f;
+				}
+				return Area;
+			};
+			const TArray<model::MeshVertex> Square{ model::BuildGradientRect(Half, 0.0f, Fill) };
+			InContext.ExpectNear(AreaOf(Square), 4000.0f, 0.5f, "square corners: the whole rectangle");
+			bool bMiddle{ false };
+			for (const model::MeshVertex& Vertex : Square)
+			{
+				bMiddle = bMiddle || (std::abs(Vertex.Position.Y) < 0.01f && Vertex.Tint.R == 100);
+				InContext.Expect(Vertex.Position.Y < 19.9f || Vertex.Tint.R == 200, "the top edge has the first color");
+			}
+			InContext.Expect(bMiddle, "a vertex row at the middle stop");
+			InContext.Expect(AreaOf(model::BuildGradientRect(Half, 10.0f, Fill)) < 4000.0f, "rounding cuts the corners");
+			InContext.Expect(model::BuildGradientRect(Half, 4.0f, model::Gradient()).IsEmpty(), "no gradient, nothing"); });
 	InSuite.Add("Nav repeat: a held direction repeats after the delay until its own release", [](TestContext& InContext)
 		{
 			const model::RepeatRules Rules{ 0.5f, 0.25f };

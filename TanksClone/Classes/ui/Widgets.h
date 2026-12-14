@@ -10,6 +10,7 @@
 
 #include "core/ResourceIds.h"
 #include "model/input/ActionTrigger.h"
+#include "model/ui/NavScore.h"
 #include "model/ui/PressBehavior.h"
 #include "viewmodel/MenuDef.h"
 #include "viewmodel/WidgetStyle.h"
@@ -18,6 +19,7 @@
 namespace game::view::cocos
 {
 class LayoutWidget;
+class ShapeNode;
 struct MenuBindings;
 struct MenuEntry;
 
@@ -102,6 +104,10 @@ namespace widgets
 		bool IsEnabled() const;
 		void Activate();
 		bool IsUnderCursor(const cocos2d::Vec2& InWorld) const;
+		/** Where the button is on screen, and whether it and all above it are visible. */
+		model::RectF GetScreenRect() const;
+		bool IsShown() const;
+		bool HasAdjust() const { return static_cast<bool>(AdjustCallback); }
 		void SetAdjust(const TFunction<void(int), UiCallbackInlineSize>& InAdjust);
 		void Adjust(int InDirection);
 		void SetSlide(const TFunction<void(float), UiCallbackInlineSize>& InSlide);
@@ -129,11 +135,10 @@ namespace widgets
 		void LayoutRow();
 		int ZoneAt(const cocos2d::Vec2& InWorld) const;
 		bool IsTouchInside(cocos2d::Touch* InTouch) const;
-		bool IsShown() const;
 
 		viewmodel::ButtonStyle GetEffectiveStyle() const;
 
-		cocos2d::DrawNode* Background{ nullptr };
+		ShapeNode* Background{ nullptr };
 		LayoutWidget* Content{ nullptr };
 		cocos2d::Label* RowName{ nullptr };
 		cocos2d::Label* RowValue{ nullptr };
@@ -187,6 +192,8 @@ namespace widgets
 
 	private:
 		void MoveSelection(int InStep);
+		/** Selects the button that lies that way on screen; false when there is none. */
+		bool MoveToNeighbour(model::NavDirection InDirection);
 
 		TArray<Button*> Buttons;
 		int Selected{ 0 };
