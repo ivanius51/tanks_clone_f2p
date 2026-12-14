@@ -19,6 +19,7 @@ using FBulletHandle = THandle<Bullet>;
 class Bullet : public PhysicsObject, private IBodyListener
 {
 public:
+	bool IsLobbed() const { return bLobbed; }
 	~Bullet() override;
 
 	/** Builds the bullet without a view; the factory attaches one. */

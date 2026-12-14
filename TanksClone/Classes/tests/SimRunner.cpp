@@ -17,6 +17,7 @@
 #include "core/GameConstants.h"
 #include "core/GameContext.h"
 #include "game/ObjectsFactory.h"
+#include "game/objects/Bullet.h"
 #include "game/objects/GameObject.h"
 #include "game/objects/PhysicsObject.h"
 #include "tests/CollisionView.h"
@@ -354,8 +355,19 @@ namespace
 								}
 							}
 						}
+						if (const auto Shell = ObjectCast<Bullet>(InObject))
+						{
+							Shape.bOverWalls = Shell->IsLobbed();
+							Shape.Label = Shell->IsLobbed() ? "LOB" : "";
+						}
 						if (const auto Tank = ObjectCast<Vehicle>(InObject))
 						{
+							const auto Name{ Tank->GetName() };
+							Shape.Label = std::string(Name.View());
+							if (Shape.Label.starts_with("ENEMY_"))
+							{
+								Shape.Label.erase(0, 6);
+							}
 							// The turn as the picture shows it, rounded to 15 degrees: the way it faces now, not the way it will.
 							const float Angle{ std::round(Tank->GetRotation() / 15.0f) * 15.0f * 3.14159265f / 180.0f };
 							Shape.FacingX = std::sin(Angle);

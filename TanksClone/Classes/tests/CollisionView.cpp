@@ -84,7 +84,7 @@ namespace
 						Color = olc::Pixel(230, 70, 70);
 						break;
 					case CollisionShape::Kind::Shell:
-						Color = olc::Pixel(255, 220, 60);
+						Color = Shape.bOverWalls ? olc::Pixel(255, 60, 255) : olc::Pixel(255, 220, 60);
 						break;
 					case CollisionShape::Kind::Pickup:
 						Color = olc::Pixel(80, 160, 255);
@@ -122,6 +122,10 @@ namespace
 					const int Width{ std::max(1, ToX(Shape.Width)) };
 					const int Height{ std::max(1, ToX(Shape.Height)) };
 					DrawRect(Left, Top, Width, Height, Color);
+					if (!Shape.Label.empty())
+					{
+						DrawString(Left, Top + Height + 2, Shape.Label, Color);
+					}
 					const int CenterX{ ToX(Shape.CenterX) };
 					const int CenterY{ ToY(Shape.CenterY) };
 					if (Shape.Type == CollisionShape::Kind::Shell || Shape.Type == CollisionShape::Kind::Player || Shape.Type == CollisionShape::Kind::Enemy)

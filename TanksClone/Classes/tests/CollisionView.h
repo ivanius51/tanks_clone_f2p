@@ -41,6 +41,10 @@ struct CollisionShape
 	bool bTurning{ false };
 	// A wall no shot breaks: drawn red.
 	bool bUnbreakable{ false };
+	// A tank's kind, written under it.
+	std::string Label;
+	// A shell that flies over walls (mortar): drawn magenta.
+	bool bOverWalls{ false };
 };
 
 /** What one screen shows. */
