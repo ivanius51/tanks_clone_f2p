@@ -59,6 +59,7 @@
 #include "model/physics/GridPath.h"
 #include "model/render/Animation.h"
 #include "model/ui/PressBehavior.h"
+#include "model/ui/OutlinePath.h"
 #include "model/input/ActionTrigger.h"
 #include "model/render/BarMeter.h"
 #include "model/progression/HoverBook.h"
@@ -591,6 +592,20 @@ void AddWidgetLayoutHeadlessTests(TestSuite& InSuite)
 			Tracker.Release();
 			Tracker.Advance(1.0f, Rules);
 			InContext.Expect(!Tracker.Press(Rules), "too late is a first click again"); });
+	InSuite.Add("Outline: it starts at the top centre, runs clockwise and closes when full", [](TestContext& InContext)
+		{
+			const model::Vec2f Half(100.0f, 20.0f);
+			InContext.Expect(model::RoundedOutline(Half, 8.0f, 0.0f).IsEmpty(), "nothing to draw");
+			const TArray<model::Vec2f> Full{ model::RoundedOutline(Half, 8.0f, 1.0f) };
+			InContext.ExpectNear(Full[0].Y, 20.0f, 0.001f, "top");
+			InContext.ExpectNear(Full.Back().X, 0.0f, 0.1f, "closed");
+			InContext.ExpectNear(Full.Back().Y, 20.0f, 0.1f, "closed at the top");
+			InContext.ExpectNear(model::RoundedOutline(Half, 8.0f, 2.0f).Back().Y, 20.0f, 0.1f, "more than a turn is one turn");
+			InContext.Expect(model::RoundedOutline(Half, 8.0f, 0.75f).Back().X < -99.0f, "three quarters: the left side");
+			InContext.ExpectNear(model::RoundedOutline(Half, 0.0f, 1.0f).Back().Y, 20.0f, 0.1f, "square corners close too");
+			const TArray<model::Vec2f> Bottom{ model::RoundedOutline(Half, 8.0f, 0.5f) };
+			InContext.ExpectNear(Bottom.Back().Y, -20.0f, 0.1f, "half way is the bottom");
+			InContext.Expect(model::RoundedOutline(Half, 8.0f, 0.1f).Back().X > 0.0f, "clockwise: right first"); });
 	InSuite.Add("MenuDef: what cannot be undone is confirmed by holding", [](TestContext& InContext)
 		{
 			for (const std::string_view Id : { ids::menus::ConfirmNewGame, ids::menus::ConfirmRemove })

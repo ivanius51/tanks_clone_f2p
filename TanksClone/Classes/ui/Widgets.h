@@ -106,9 +106,9 @@ namespace widgets
 		void SetSlide(const TFunction<void(float), UiCallbackInlineSize>& InSlide);
 		void SetFillFraction(float InFraction);
 		void update(float InDelta) override;
-		/** Hold: the button acts only after being held, and shows a ring. Other triggers leave it an ordinary button. */
+		/** Hold: the button acts only after being held, and shows its progress around itself. Other triggers leave it an ordinary button. */
 		void SetTrigger(model::ActionTrigger InTrigger);
-		bool IsHoldButton() const { return Ring != nullptr; }
+		bool IsHoldButton() const { return HoldOutline != nullptr; }
 		/** A confirm key or the pointer goes down on a hold button, and comes up again. */
 		void StartHold();
 		void EndHold();
@@ -150,7 +150,7 @@ namespace widgets
 		model::PressBehavior Press;
 		model::TriggerTracker Hold;
 		cocos2d::EventListener* Ticker{ nullptr };
-		LayoutWidget* Ring{ nullptr };
+		cocos2d::DrawNode* HoldOutline{ nullptr };
 		cocos2d::Label* HoldLabel{ nullptr };
 		cocos2d::Vec2 Pointer;
 		bool bPointerInside{ false };

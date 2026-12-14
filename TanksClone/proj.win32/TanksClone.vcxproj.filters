@@ -1640,6 +1640,9 @@
     <ClInclude Include="..\Classes\model\tilemerge\WallProjection.h">
       <Filter>Classes\model\tilemerge</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\model\ui\OutlinePath.h">
+      <Filter>Classes\model\ui</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\model\ui\PressBehavior.h">
       <Filter>Classes\model\ui</Filter>
     </ClInclude>
@@ -2754,6 +2757,9 @@
     </ClCompile>
     <ClCompile Include="..\Classes\model\tilemerge\TileMergeSettings.cpp">
       <Filter>Classes\model\tilemerge</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\ui\OutlinePath.cpp">
+      <Filter>Classes\model\ui</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\model\ui\PressBehavior.cpp">
       <Filter>Classes\model\ui</Filter>

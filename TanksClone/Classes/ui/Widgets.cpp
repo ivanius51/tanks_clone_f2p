@@ -9,6 +9,7 @@
 #include "ui/WidgetFactory.h"
 #include "core/ResourceIds.h"
 #include "services/AudioManager.h"
+#include "model/ui/OutlinePath.h"
 #include "platform/DisplaySettings.h"
 #include "services/InputManager.h"
 #include "services/ProfileManager.h"
@@ -34,6 +35,10 @@ namespace widgets
 	{
 		constexpr float SliderFillAlpha{ 0.35f };
 		constexpr float ButtonPressedShade{ 0.6f };
+		constexpr float HoldGap{ 4.0f };
+		constexpr float HoldThickness{ 1.5f };
+		constexpr float HoldAskThickness{ 3.0f };
+		constexpr float HoldTrackAlpha{ 0.25f };
 		constexpr float SubtitleFontShare{ 0.6f };
 		constexpr float SubtitleMinFont{ 13.0f };
 		constexpr GLubyte LabelShadowAlpha{ 170 };
@@ -253,17 +258,13 @@ namespace widgets
 
 	void Button::SetTrigger(const model::ActionTrigger InTrigger)
 	{
-		if (InTrigger != model::ActionTrigger::Hold || Ring)
+		if (InTrigger != model::ActionTrigger::Hold || HoldOutline)
 		{
 			return;
 		}
 		Hold.SetTrigger(InTrigger);
-		Ring = LayoutWidget::Create(ids::widgets::HoldRing);
-		if (!Ring)
-		{
-			return;
-		}
-		addChild(Ring, 2);
+		HoldOutline = cocos2d::DrawNode::create();
+		addChild(HoldOutline, 2);
 		HoldLabel = CreateLabel(GameContext::Get<StringsManager>().GetString("HINT_HOLD"), 16.0f, colors::Accent());
 		HoldLabel->setAnchorPoint(cocos2d::Vec2(1.0f, 0.5f));
 		addChild(HoldLabel, 2);
@@ -272,7 +273,7 @@ namespace widgets
 
 	void Button::StartHold()
 	{
-		if (!Ring || !bEnabled)
+		if (!HoldOutline || !bEnabled)
 		{
 			return;
 		}
@@ -310,19 +311,27 @@ namespace widgets
 
 	void Button::ShowHold()
 	{
-		if (!Ring)
+		if (!HoldOutline)
 		{
 			return;
 		}
 		const cocos2d::Size Size{ getContentSize() };
-		const float Diameter{ Ring->getContentSize().width };
-		const float Scale{ Diameter > 0.0f ? Size.height * 0.7f / Diameter : 1.0f };
-		// A short tap makes the ring jump, so the eye finds it.
-		Ring->setScale(Hold.IsAskingToHold() ? Scale * 1.2f : Scale);
-		Ring->setPosition(Size.width / 2 - Size.height / 2, 0.0f);
-		Ring->SetRingSweep("track", 1.0f);
-		Ring->SetRingSweep("arc", Hold.GetProgress());
-		HoldLabel->setPosition(Size.width / 2 - Size.height, 0.0f);
+		const viewmodel::ButtonStyle Look{ GetEffectiveStyle() };
+		// A short tap thickens the line, so the eye finds it.
+		const float Thickness{ Hold.IsAskingToHold() ? HoldAskThickness : HoldThickness };
+		const model::Vec2f Half(Size.width / 2 + HoldGap, Size.height / 2 + HoldGap);
+		HoldOutline->clear();
+		const auto Stroke = [&](const float InFraction, const cocos2d::Color4F& InColor)
+		{
+			const TArray<model::Vec2f> Points{ model::RoundedOutline(Half, Look.Radius + HoldGap, InFraction) };
+			for (std::size_t Index = 1; Index < Points.Size(); ++Index)
+			{
+				HoldOutline->drawSegment(cocos2d::Vec2(Points[Index - 1].X, Points[Index - 1].Y), cocos2d::Vec2(Points[Index].X, Points[Index].Y), Thickness, InColor);
+			}
+		};
+		Stroke(1.0f, cocos2d::Color4F(1.0f, 1.0f, 1.0f, HoldTrackAlpha));
+		Stroke(Hold.GetProgress(), cocos2d::Color4F(colors::Accent()));
+		HoldLabel->setPosition(Size.width / 2 - Size.height * 0.3f, 0.0f);
 		HoldLabel->setVisible(Hold.IsAskingToHold());
 	}
 
@@ -403,7 +412,7 @@ namespace widgets
 			const int Started{ Press.GetZone() };
 			const bool bClick{ Press.Release(IsTouchInside(InTouch)) };
 			const int Zone{ bClick ? ZoneAt(InTouch->getLocation()) : 0 };
-			if (Ring)
+			if (HoldOutline)
 			{
 				EndHold();
 				Redraw();
@@ -429,7 +438,7 @@ namespace widgets
 		{
 			Press.Cancel();
 			Hold.Cancel();
-			if (!Ring)
+			if (!HoldOutline)
 			{
 				StopTicking();
 			}
@@ -460,7 +469,7 @@ namespace widgets
 
 	void Button::update(const float InDelta)
 	{
-		if (Ring)
+		if (HoldOutline)
 		{
 			// A leaving scene gets no release, and a hidden or disabled button must not fire.
 			if (!bEnabled || !IsShown() || (getScene() && getScene() != cocos2d::Director::getInstance()->getRunningScene()))
@@ -626,7 +635,7 @@ namespace widgets
 
 	void Button::SetSelected(const bool bInSelected)
 	{
-		if (Ring && bInSelected)
+		if (HoldOutline && bInSelected)
 		{
 			GFocusedHold = this;
 		}
@@ -752,6 +761,7 @@ namespace widgets
 			RowValue->setColor(bEnabled ? colors::Accent() : colors::TextDim());
 		}
 		DrawControls();
+		ShowHold();
 	}
 
 	void Button::DrawControls()
