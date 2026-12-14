@@ -61,6 +61,7 @@
 #include "model/ui/PressBehavior.h"
 #include "model/ui/OutlinePath.h"
 #include "model/ui/SliderMath.h"
+#include "model/input/NavRepeat.h"
 #include "model/input/ActionTrigger.h"
 #include "model/render/BarMeter.h"
 #include "model/progression/HoverBook.h"
@@ -593,6 +594,25 @@ void AddWidgetLayoutHeadlessTests(TestSuite& InSuite)
 			Tracker.Release();
 			Tracker.Advance(1.0f, Rules);
 			InContext.Expect(!Tracker.Press(Rules), "too late is a first click again"); });
+	InSuite.Add("Nav repeat: a held direction repeats after the delay until its own release", [](TestContext& InContext)
+		{
+			const model::RepeatRules Rules{ 0.5f, 0.25f };
+			model::NavRepeat Repeat;
+			Repeat.OnEvent({ model::InputAction::UiConfirm, true });
+			InContext.Expect(!Repeat.Advance(1.0f, Rules), "confirm never repeats");
+			Repeat.OnEvent({ model::InputAction::UiDown, true });
+			InContext.Expect(!Repeat.Advance(0.25f, Rules), "too early");
+			const auto Again{ Repeat.Advance(0.25f, Rules) };
+			InContext.Expect(Again && Again->Action == model::InputAction::UiDown && Again->bPressed && Again->bRepeat, "repeated");
+			Repeat.OnEvent({ model::InputAction::UiUp, false });
+			InContext.Expect(Repeat.Advance(0.25f, Rules).has_value(), "another direction's release changes nothing");
+			Repeat.OnEvent({ model::InputAction::UiDown, false });
+			InContext.Expect(!Repeat.Advance(1.0f, Rules), "released");
+			Repeat.OnEvent({ model::InputAction::UiDown, true });
+			Repeat.OnEvent({ model::InputAction::UiLeft, true });
+			Repeat.OnEvent({ model::InputAction::UiLeft, false, 1 });
+			const auto Newest{ Repeat.Advance(0.5f, Rules) };
+			InContext.Expect(Newest && Newest->Action == model::InputAction::UiLeft, "the newest repeats; another slot's release is ignored"); });
 	InSuite.Add("Slider: steps are counted from the minimum and stay inside the range", [](TestContext& InContext)
 		{
 			InContext.ExpectNear(model::SliderValueAt(0.5f, 0.0f, 100.0f, 0.0f), 50.0f, 0.001f, "free");

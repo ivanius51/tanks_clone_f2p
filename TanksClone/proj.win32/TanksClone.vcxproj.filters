@@ -1436,6 +1436,9 @@
     <ClInclude Include="..\Classes\model\input\InputTypes.h">
       <Filter>Classes\model\input</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\model\input\NavRepeat.h">
+      <Filter>Classes\model\input</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\model\input\PromptIcons.h">
       <Filter>Classes\model\input</Filter>
     </ClInclude>
@@ -2621,6 +2624,9 @@
       <Filter>Classes\model\input</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\model\input\InputTypes.cpp">
+      <Filter>Classes\model\input</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\input\NavRepeat.cpp">
       <Filter>Classes\model\input</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\model\input\PromptIcons.cpp">

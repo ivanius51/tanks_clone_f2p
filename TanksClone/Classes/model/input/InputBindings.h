@@ -72,6 +72,8 @@ struct InputEvent
 	std::size_t Slot{ 0 };
 	/** What the button that raised it belongs to. */
 	InputDevice Device{ InputDevice::Keyboard };
+	/** Raised again by a held direction, not by a new press. */
+	bool bRepeat{ false };
 };
 
 std::string GetContextName(InputContext InContext);

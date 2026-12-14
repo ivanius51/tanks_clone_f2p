@@ -37,6 +37,7 @@ InputManager::InputManager()
 			{
 			model::InputEvent Tagged{ InEvent };
 			Tagged.Slot = Slot;
+			Repeat.OnEvent(Tagged);
 			Dispatch(Tagged); });
 	}
 	Router.SetSlotSink([this](const model::SlotChange& InChange)
@@ -254,6 +255,14 @@ void InputManager::Trigger(const model::InputAction InAction)
 	// A click comes from the mouse side, never from a pad: screens that care must not read it as one.
 	Dispatch(model::InputEvent{ InAction, true, 0, model::InputDevice::Keyboard });
 	Dispatch(model::InputEvent{ InAction, false, 0, model::InputDevice::Keyboard });
+}
+
+void InputManager::RepeatHeld(const float InDelta, const model::RepeatRules& InRules)
+{
+	if (const std::optional<model::InputEvent> Again = Repeat.Advance(InDelta, InRules))
+	{
+		Dispatch(*Again);
+	}
 }
 
 void InputManager::Init()

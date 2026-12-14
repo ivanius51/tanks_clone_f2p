@@ -77,6 +77,7 @@ namespace widgets
 		};
 		static Control ControlFromKind(std::string_view InKind);
 		void SetControl(Control InControl, bool bInChecked);
+		Control GetControl() const { return CurrentControl; }
 
 		void SetText(const std::string& InText);
 		void SetSize(const cocos2d::Size& InSize);

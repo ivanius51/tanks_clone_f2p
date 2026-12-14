@@ -202,6 +202,9 @@ WidgetStyle WidgetStyle::FromConfig(const model::IConfigNode* const InNode, TArr
 	Trigger.Read("hold_time", Result.Trigger.HoldTime);
 	Trigger.Read("double_click_time", Result.Trigger.DoubleClickTime);
 	Result.Trigger.Repeat = Result.Repeat;
+	const model::ConfigFields Navigation{ Root.Child("nav_repeat") };
+	Navigation.Read("delay", Result.NavRepeat.Delay);
+	Navigation.Read("rate", Result.NavRepeat.Rate);
 	return Result;
 }
 

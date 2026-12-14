@@ -122,6 +122,9 @@ bool AppDelegate::applicationDidFinishLaunching()
 	// Lines the log kept back go out at the end of every frame, even while the Director is paused.
 	DirectorInstance->getEventDispatcher()->addCustomEventListener(cocos2d::Director::EVENT_AFTER_DRAW, [](cocos2d::EventCustom*)
 		{ game::model::Log::Flush(); });
+	// A held menu direction repeats; after draw, so the pause menu gets it too.
+	DirectorInstance->getEventDispatcher()->addCustomEventListener(cocos2d::Director::EVENT_AFTER_DRAW, [](cocos2d::EventCustom*)
+		{ game::GameContext::Get<game::InputManager>().RepeatHeld(cocos2d::Director::getInstance()->getDeltaTime(), game::GameContext::Get<game::UiStyle>().GetWidgets().NavRepeat); });
 	// Sent before the Director clears its scheduler and listeners: managers still unhook from a live engine.
 	DirectorInstance->getEventDispatcher()->addCustomEventListener(cocos2d::Director::EVENT_RESET, [](cocos2d::EventCustom*)
 		{ game::GameContext::Get().Shutdown(); });

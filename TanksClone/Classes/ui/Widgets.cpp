@@ -914,7 +914,8 @@ namespace widgets
 				break;
 			case model::InputAction::UiLeft:
 			case model::InputAction::UiRight:
-				if (Selected >= 0 && Selected < static_cast<int>(Buttons.Size()))
+				// A held direction moves numbers, not choices: those may rebuild the screen or resize the window.
+				if (bValid && !(InEvent.bRepeat && (Buttons[Selected]->GetControl() == Button::Control::Choice || Buttons[Selected]->GetControl() == Button::Control::Toggle)))
 				{
 					Buttons[Selected]->Adjust(InAction == model::InputAction::UiLeft ? -1 : 1);
 				}

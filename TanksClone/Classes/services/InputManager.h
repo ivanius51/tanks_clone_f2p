@@ -5,6 +5,7 @@
 #include "model/input/InputBindings.h"
 #include "model/input/InputContextStack.h"
 #include "model/input/InputRouter.h"
+#include "model/input/NavRepeat.h"
 #include "model/input/PromptIcons.h"
 #include "model/player/PlayerSlots.h"
 #include "templates/TUniquePtr.h"
@@ -75,6 +76,8 @@ public:
 	void ReleaseAll();
 	/** Raises the action as a button pressed and let go would (a clicked hint). The last-used device stays, so prompts do not change. */
 	void Trigger(model::InputAction InAction);
+	/** Called every drawn frame, also while paused: a held menu direction acts again. */
+	void RepeatHeld(float InDelta, const model::RepeatRules& InRules);
 
 	const model::InputBindings& GetBindings() const;
 	/** The label of the action's button on the device the player of the slot uses (the key hints of each player). */
@@ -97,6 +100,7 @@ private:
 	/** The slot that took each pressed button, so its release goes to the same stack. */
 	TMap<model::InputButton, std::size_t> PressSlots;
 	SlotHandler OnSlot;
+	model::NavRepeat Repeat;
 	TMap<ListenerId, ActionHandler> Listeners;
 	ListenerId NextListenerId{ 1 };
 	model::InputDevice LastDevice{ model::InputDevice::Keyboard };

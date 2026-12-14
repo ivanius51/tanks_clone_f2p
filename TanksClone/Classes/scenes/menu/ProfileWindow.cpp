@@ -117,7 +117,7 @@ bool ProfileWindow::init(const std::size_t InSeat, const CloseHandler& InOnClose
 				return;
 			}
 			LastDevice = InEvent.Device;
-			if (Typing && InEvent.Device == model::InputDevice::Gamepad)
+			if (!InEvent.bRepeat && Typing && InEvent.Device == model::InputDevice::Gamepad)
 			{
 				Typing->Finish(true);
 			} }));
@@ -269,22 +269,18 @@ void ProfileWindow::ActivateName()
 	NameRow->SetSubtitle(std::string());
 	bTyping = true;
 	List->SetLocked(true);
-	Typing = widgets::TextInput::Create("PROFILE_NAME_FIELD", GetProfile().Name, GameContext::Get<UiStyle>().GetWidgets().SystemFont, NameFontSize * widgets::GetUiScale(),
-		[](const std::string& InCurrent, const std::string& InInserted)
+	Typing = widgets::TextInput::Create("PROFILE_NAME_FIELD", GetProfile().Name, GameContext::Get<UiStyle>().GetWidgets().SystemFont, NameFontSize * widgets::GetUiScale(), [](const std::string& InCurrent, const std::string& InInserted)
 		{
 			// Between two letters, so that a space counts as kept.
 			const std::string Probe{ "a" + InInserted + "a" };
-			return ProfileManager::CleanName(Probe) != Probe || CountCharacters(InCurrent) + CountCharacters(InInserted) > ProfileManager::MaxNameLength;
-		},
-		[this](const bool bInKeep, const std::string& InText)
+			return ProfileManager::CleanName(Probe) != Probe || CountCharacters(InCurrent) + CountCharacters(InInserted) > ProfileManager::MaxNameLength; }, [this](const bool bInKeep, const std::string& InText)
 		{
 			Typing = nullptr;
 			// The field can end while the game is closing, after the profiles are gone.
 			if (bInKeep && GameContext::Get().IsInitialized())
 			{
 				GameContext::Get<ProfileManager>().Rename(GetProfile().Id.View(), InText);
-			}
-		});
+			} });
 	if (!Typing)
 	{
 		return;

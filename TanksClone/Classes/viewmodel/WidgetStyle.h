@@ -76,6 +76,8 @@ struct WidgetStyle
 
 	model::RepeatRules Repeat;
 	model::TriggerRules Trigger;
+	/** Slower than a held arrow button: menus are short and wrap around. */
+	model::RepeatRules NavRepeat{ 0.35f, 0.12f };
 
 	ButtonStyle DefaultButton;
 	TArray<std::pair<std::string, ButtonStyle>> ButtonStyles;
