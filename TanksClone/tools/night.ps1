@@ -1,10 +1,10 @@
-# Overnight sweep (no model, free): one lab per difficulty, 2 hours each, every level with 12 seeds, 12 games at once. Stop with Ctrl-C.
+# Overnight sweep (no model, free): one lab each for easy and normal, 2 hours each, every level with 12 seeds, 12 games at once. Stop with Ctrl-C.
 # Score: games won, then health kept plus damage dealt. Results: tune_labs\player_<difficulty>\forever.txt (KEPT lines), best\ (a folder per kept change).
 Set-Location (Join-Path $PSScriptRoot "..")
 $env:TUNE_JOBS = "12"
 $env:TUNE_SEEDS = "12"
 $env:TUNE_SIM_DEBUG = "0"
-foreach ($difficulty in "easy", "normal", "hard", "nightmare") {
+foreach ($difficulty in "easy", "normal") {
 	$lab = "player_$difficulty"
 	if (-not (Test-Path "tune_labs\$lab")) {
 		python tools/tune_lab.py create $lab --mortal --no-time-limit
