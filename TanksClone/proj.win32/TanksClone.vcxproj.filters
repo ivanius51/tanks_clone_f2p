@@ -1646,6 +1646,9 @@
     <ClInclude Include="..\Classes\model\ui\PressBehavior.h">
       <Filter>Classes\model\ui</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\model\ui\SliderMath.h">
+      <Filter>Classes\model\ui</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\Pch.h">
       <Filter>Classes</Filter>
     </ClInclude>
@@ -2762,6 +2765,9 @@
       <Filter>Classes\model\ui</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\model\ui\PressBehavior.cpp">
+      <Filter>Classes\model\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\ui\SliderMath.cpp">
       <Filter>Classes\model\ui</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\Pch.cpp">

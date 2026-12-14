@@ -12,6 +12,7 @@
 #include "services/ResourceManager.h"
 #include "view/cocos/FrameLookup.h"
 #include "model/render/RichText.h"
+#include "model/ui/SliderMath.h"
 #include "ui/FrameTicker.h"
 #include "ui/HoverManager.h"
 #include "services/StringsManager.h"
@@ -1368,7 +1369,7 @@ void LayoutWidget::DragSlider(const cocos2d::Touch* const InTouch)
 	const float Span{ SliderMax - SliderMin };
 	if (SliderStep > 0.0f && Span > 0.0f)
 	{
-		Fraction = (std::round((SliderMin + Fraction * Span) / SliderStep) * SliderStep - SliderMin) / Span;
+		Fraction = (model::SliderValueAt(Fraction, SliderMin, SliderMax, SliderStep) - SliderMin) / Span;
 	}
 	SetSliderValue(Fraction);
 	if (OnSliderChanged)

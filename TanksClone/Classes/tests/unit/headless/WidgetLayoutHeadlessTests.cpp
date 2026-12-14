@@ -60,6 +60,7 @@
 #include "model/render/Animation.h"
 #include "model/ui/PressBehavior.h"
 #include "model/ui/OutlinePath.h"
+#include "model/ui/SliderMath.h"
 #include "model/input/ActionTrigger.h"
 #include "model/render/BarMeter.h"
 #include "model/progression/HoverBook.h"
@@ -592,6 +593,14 @@ void AddWidgetLayoutHeadlessTests(TestSuite& InSuite)
 			Tracker.Release();
 			Tracker.Advance(1.0f, Rules);
 			InContext.Expect(!Tracker.Press(Rules), "too late is a first click again"); });
+	InSuite.Add("Slider: steps are counted from the minimum and stay inside the range", [](TestContext& InContext)
+		{
+			InContext.ExpectNear(model::SliderValueAt(0.5f, 0.0f, 100.0f, 0.0f), 50.0f, 0.001f, "free");
+			InContext.ExpectNear(model::SliderValueAt(0.52f, 0.0f, 100.0f, 5.0f), 50.0f, 0.001f, "nearest step");
+			InContext.ExpectNear(model::SliderValueAt(0.3f, 3.0f, 23.0f, 5.0f), 8.0f, 0.001f, "from the minimum");
+			InContext.ExpectNear(model::SliderValueAt(1.0f, 0.0f, 10.0f, 4.0f), 10.0f, 0.001f, "never past the maximum");
+			InContext.ExpectNear(model::SliderValueAt(-1.0f, 2.0f, 8.0f, 1.0f), 2.0f, 0.001f, "clamped");
+			InContext.ExpectNear(model::SliderValueAt(0.5f, 4.0f, 4.0f, 1.0f), 4.0f, 0.001f, "empty range"); });
 	InSuite.Add("Outline: it starts at the top centre, runs clockwise and closes when full", [](TestContext& InContext)
 		{
 			const model::Vec2f Half(100.0f, 20.0f);

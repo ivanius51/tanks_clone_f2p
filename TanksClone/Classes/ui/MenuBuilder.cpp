@@ -12,6 +12,7 @@
 
 #include "core/BuildInfo.h"
 #include "core/GameContext.h"
+#include "model/ui/SliderMath.h"
 #include "services/StringsManager.h"
 #include "viewmodel/MenuDef.h"
 
@@ -153,8 +154,7 @@ namespace
 			{ Shared->Get().Set(Shared->Get().Get() <= Min ? Max : std::max(Shared->Get().Get() - Step, Min)); };
 			OutEntry.Slide = [Shared, Min, Max, Step](const float InFraction)
 			{
-				const int Steps{ static_cast<int>(std::lround(InFraction * static_cast<float>(Max - Min) / static_cast<float>(Step))) };
-				const int Value{ std::clamp(Min + Steps * Step, Min, Max) };
+				const int Value{ static_cast<int>(std::lround(model::SliderValueAt(InFraction, static_cast<float>(Min), static_cast<float>(Max), static_cast<float>(Step)))) };
 				if (Value != Shared->Get().Get())
 				{
 					Shared->Get().Set(Value);

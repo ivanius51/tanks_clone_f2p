@@ -703,6 +703,7 @@
     <ClInclude Include="..\Classes\model\tilemerge\WallProjection.h" />
     <ClInclude Include="..\Classes\model\ui\OutlinePath.h" />
     <ClInclude Include="..\Classes\model\ui\PressBehavior.h" />
+    <ClInclude Include="..\Classes\model\ui\SliderMath.h" />
     <ClInclude Include="..\Classes\Pch.h" />
     <ClInclude Include="..\Classes\platform\AllocationCounter.h" />
     <ClInclude Include="..\Classes\platform\cocos\CocosAudioOutput.h" />
@@ -1055,6 +1056,7 @@
     <ClCompile Include="..\Classes\model\tilemerge\TileMergeSettings.cpp" />
     <ClCompile Include="..\Classes\model\ui\OutlinePath.cpp" />
     <ClCompile Include="..\Classes\model\ui\PressBehavior.cpp" />
+    <ClCompile Include="..\Classes\model\ui\SliderMath.cpp" />
     <ClCompile Include="..\Classes\platform\cocos\CocosAtlasResource.cpp" />
     <ClCompile Include="..\Classes\platform\cocos\CocosDisplay.cpp" />
     <ClCompile Include="..\Classes\platform\cocos\CocosFileSource.cpp" />
