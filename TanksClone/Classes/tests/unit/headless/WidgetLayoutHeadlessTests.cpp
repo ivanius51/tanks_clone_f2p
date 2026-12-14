@@ -58,6 +58,7 @@
 #include "model/render/GraphicsQuality.h"
 #include "model/physics/GridPath.h"
 #include "model/render/Animation.h"
+#include "model/ui/PressBehavior.h"
 #include "model/render/BarMeter.h"
 #include "model/progression/HoverBook.h"
 #include "model/render/MapCamera.h"
@@ -145,6 +146,47 @@ namespace game::tests
 {
 void AddWidgetLayoutHeadlessTests(TestSuite& InSuite)
 {
+	InSuite.Add("Press: a release over the button is a click, off it or after a cancel is not", [](TestContext& InContext)
+		{
+			model::PressBehavior Press;
+			InContext.Expect(!Press.Release(true), "a release without a press is nothing");
+			Press.Press(-1);
+			InContext.ExpectEqual(Press.GetZone(), -1, "the zone it started on");
+			InContext.Expect(Press.Release(true), "released over the button");
+			InContext.Expect(!Press.IsHeld() && Press.GetZone() == 0, "the press ended");
+			Press.Press(0);
+			InContext.Expect(!Press.Release(false), "released off the button");
+			Press.Press(0);
+			Press.Cancel();
+			InContext.Expect(!Press.Release(true), "cancelled"); });
+	InSuite.Add("Press: a hold repeats after the delay, only over its zone, and is then no click", [](TestContext& InContext)
+		{
+			const model::RepeatRules Rules{ 0.5f, 0.25f };
+			InContext.ExpectEqual(model::CountRepeats(0.0f, 0.25f, Rules), 0, "before the delay");
+			InContext.ExpectEqual(model::CountRepeats(0.25f, 0.5f, Rules), 1, "at the delay");
+			InContext.ExpectEqual(model::CountRepeats(0.5f, 1.0f, Rules), 2, "two rates later");
+			InContext.ExpectEqual(model::CountRepeats(0.5f, 1.0f, model::RepeatRules{ 0.5f, 0.0f }), 0, "no rate: once");
+			model::PressBehavior Press;
+			Press.Press(1);
+			InContext.Expect(!Press.Repeat(0.25f, true, Rules), "too early");
+			InContext.Expect(Press.Repeat(0.25f, true, Rules), "first repeat");
+			InContext.Expect(!Press.Repeat(0.25f, false, Rules), "off the zone");
+			InContext.Expect(Press.Repeat(1.0f, true, Rules), "a long frame acts once");
+			InContext.Expect(!Press.Release(true), "a repeated hold is no click");
+			Press.Press(1);
+			Press.Repeat(0.25f, true, Rules);
+			InContext.Expect(Press.Release(true), "a short hold is still a click");
+			Press.Press(1);
+			InContext.Expect(!Press.Repeat(1.0f, false, Rules), "held off the zone");
+			InContext.Expect(Press.Release(true), "a hold that never acted is still a click"); });
+	InSuite.Add("Press: the repeat timing comes from the widget style file", [](TestContext& InContext)
+		{
+			ConfigReader Reader;
+			InContext.Expect(Reader.LoadConfigText(R"({ "repeat": { "delay": 0.6, "rate": 0.2 } })", "style"), "the text parses");
+			TArray<std::string> Missing;
+			const viewmodel::WidgetStyle Style{ viewmodel::WidgetStyle::FromConfig(&Reader.GetConfig("style"), Missing) };
+			InContext.ExpectNear(Style.Repeat.Delay, 0.6f, 0.001f, "delay");
+			InContext.ExpectNear(Style.Repeat.Rate, 0.2f, 0.001f, "rate"); });
 	InSuite.Add("WidgetLayout: a row centres its children as one group with a fixed gap", [](TestContext& InContext)
 		{
 						model::LayoutRules Rules;

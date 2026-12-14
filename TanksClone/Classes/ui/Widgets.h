@@ -9,6 +9,7 @@
 #include "cocos2d.h"
 
 #include "core/ResourceIds.h"
+#include "model/ui/PressBehavior.h"
 #include "viewmodel/MenuDef.h"
 #include "viewmodel/WidgetStyle.h"
 #include "templates/TContainers.h"
@@ -103,6 +104,7 @@ namespace widgets
 		void Adjust(int InDirection);
 		void SetSlide(const TFunction<void(float), UiCallbackInlineSize>& InSlide);
 		void SetFillFraction(float InFraction);
+		void update(float InDelta) override;
 
 	private:
 		bool init(const std::string& InText, const cocos2d::Size& InSize, const TFunction<void(), UiCallbackInlineSize>& InCallback);
@@ -132,11 +134,12 @@ namespace widgets
 		bool bSelected{ false };
 		bool bActive{ false };
 		bool bEnabled{ true };
-		bool bPressed{ false };
+		model::PressBehavior Press;
+		cocos2d::Vec2 Pointer;
+		bool bPointerInside{ false };
 		Control CurrentControl{ Control::None };
 		bool bChecked{ false };
 		int HoverZone{ 0 };
-		int PressedZone{ 0 };
 	};
 
 	/**
@@ -189,6 +192,8 @@ namespace widgets
 		static Overlay* CreateEmpty();
 
 		static bool IsShown();
+		/** Rewrites the caption of the button at that place, keeping the button (and a press on it). */
+		void SetCaption(std::size_t InIndex, const std::string& InText);
 
 		void onEnter() override;
 		void onExit() override;
@@ -196,6 +201,8 @@ namespace widgets
 	private:
 		bool InitLayer();
 		bool init(const std::string& InTitle, const std::string& InMessage, const TArray<ButtonSpec>& InButtons, float InButtonHeight, std::string_view InWidgetId, const TArray<MenuEntry>* InEntries);
+
+		TArray<Button*> Buttons;
 	};
 } // namespace widgets
 } // namespace game::view::cocos

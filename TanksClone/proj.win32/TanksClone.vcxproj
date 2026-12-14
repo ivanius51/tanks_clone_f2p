@@ -565,6 +565,7 @@
     <ClInclude Include="..\Classes\model\ai\CampWatch.h" />
     <ClInclude Include="..\Classes\model\ai\CloakCycle.h" />
     <ClInclude Include="..\Classes\model\ai\RepairPicker.h" />
+    <ClInclude Include="..\Classes\model\ai\ShotSolver.h" />
     <ClInclude Include="..\Classes\model\ai\UtilityTable.h" />
     <ClInclude Include="..\Classes\model\base\BaseResource.h" />
     <ClInclude Include="..\Classes\model\base\BinaryStream.h" />
@@ -699,6 +700,7 @@
     <ClInclude Include="..\Classes\model\tilemerge\TileMergeSettings.h" />
     <ClInclude Include="..\Classes\model\tilemerge\TileMergeSettingsFwd.h" />
     <ClInclude Include="..\Classes\model\tilemerge\WallProjection.h" />
+    <ClInclude Include="..\Classes\model\ui\PressBehavior.h" />
     <ClInclude Include="..\Classes\Pch.h" />
     <ClInclude Include="..\Classes\platform\AllocationCounter.h" />
     <ClInclude Include="..\Classes\platform\cocos\CocosAudioOutput.h" />
@@ -951,6 +953,7 @@
     <ClCompile Include="..\Classes\model\ai\CampWatch.cpp" />
     <ClCompile Include="..\Classes\model\ai\CloakCycle.cpp" />
     <ClCompile Include="..\Classes\model\ai\RepairPicker.cpp" />
+    <ClCompile Include="..\Classes\model\ai\ShotSolver.cpp" />
     <ClCompile Include="..\Classes\model\ai\UtilityTable.cpp" />
     <ClCompile Include="..\Classes\model\base\ConfigPack.cpp" />
     <ClCompile Include="..\Classes\model\base\JsonValue.cpp" />
@@ -1046,6 +1049,7 @@
     <ClCompile Include="..\Classes\model\tilemerge\TileMergeBakerCached.cpp" />
     <ClCompile Include="..\Classes\model\tilemerge\TileMergeField.cpp" />
     <ClCompile Include="..\Classes\model\tilemerge\TileMergeSettings.cpp" />
+    <ClCompile Include="..\Classes\model\ui\PressBehavior.cpp" />
     <ClCompile Include="..\Classes\platform\cocos\CocosAtlasResource.cpp" />
     <ClCompile Include="..\Classes\platform\cocos\CocosDisplay.cpp" />
     <ClCompile Include="..\Classes\platform\cocos\CocosFileSource.cpp" />

@@ -15,6 +15,11 @@ class TankCondition;
 
 namespace game::view::cocos
 {
+namespace widgets
+{
+	class Overlay;
+}
+
 class LayoutWidget;
 
 class MenuScene : public TypedScene<SceneKind::Menu>
@@ -38,6 +43,8 @@ private:
 	void AskNewGame();
 	void ShowDebugMenu();
 	void ShowProfileEditor();
+	/** Writes the current numbers into the open profile editor. */
+	void RefreshProfileEditor();
 	void ShowGalleries();
 	void ShowStatus();
 	void ShowGarageTank(LayoutWidget& InGarage, const TankCondition& InCondition);
@@ -53,7 +60,7 @@ private:
 
 	LayoutWidget* Group{ nullptr };
 	cocos2d::Node* GarageStage{ nullptr };
-	cocos2d::Node* ProfileOverlay{ nullptr };
+	widgets::Overlay* ProfileOverlay{ nullptr };
 	FVehicleHandle GarageTank;
 	FVehicleHandle SeatTank;
 	cocos2d::Node* SeatStage{ nullptr };

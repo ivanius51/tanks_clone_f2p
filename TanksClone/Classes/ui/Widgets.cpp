@@ -272,26 +272,38 @@ namespace widgets
 			{
 				return false;
 			}
-			bPressed = true;
-			PressedZone = ZoneAt(InTouch->getLocation());
+			Press.Press(ZoneAt(InTouch->getLocation()));
+			Pointer = InTouch->getLocation();
+			bPointerInside = true;
+			if (CurrentControl == Control::Stepper && Press.GetZone() != 0 && AdjustCallback)
+			{
+				scheduleUpdate();
+			}
 			SlideTo(InTouch);
 			Redraw();
 			return true;
 		};
 		CurrentListener->onTouchMoved = [this](cocos2d::Touch* const InTouch, cocos2d::Event*)
 		{
-			if (bPressed)
+			if (!Press.IsHeld())
 			{
-				SlideTo(InTouch);
+				return;
 			}
+			Pointer = InTouch->getLocation();
+			const bool bInside{ IsTouchInside(InTouch) };
+			if (bInside != bPointerInside)
+			{
+				bPointerInside = bInside;
+				Redraw();
+			}
+			SlideTo(InTouch);
 		};
 		CurrentListener->onTouchEnded = [this](cocos2d::Touch* const InTouch, cocos2d::Event*)
 		{
-			const bool bClick{ bPressed && IsTouchInside(InTouch) };
+			const int Started{ Press.GetZone() };
+			const bool bClick{ Press.Release(IsTouchInside(InTouch)) };
 			const int Zone{ bClick ? ZoneAt(InTouch->getLocation()) : 0 };
-			const int Started{ PressedZone };
-			bPressed = false;
-			PressedZone = 0;
+			unscheduleUpdate();
 			Redraw();
 			if (CurrentControl == Control::Slider)
 			{
@@ -309,7 +321,8 @@ namespace widgets
 		};
 		CurrentListener->onTouchCancelled = [this](cocos2d::Touch*, cocos2d::Event*)
 		{
-			bPressed = false;
+			Press.Cancel();
+			unscheduleUpdate();
 			Redraw();
 		};
 		_eventDispatcher->addEventListenerWithSceneGraphPriority(CurrentListener, this);
@@ -333,6 +346,26 @@ namespace widgets
 
 		Redraw();
 		return true;
+	}
+
+	void Button::update(const float InDelta)
+	{
+		if (!bEnabled || !IsShown())
+		{
+			Press.Cancel();
+			unscheduleUpdate();
+			Redraw();
+			return;
+		}
+		const int Zone{ Press.GetZone() };
+		if (!Press.Repeat(InDelta, ZoneAt(Pointer) == Zone, Style().Repeat))
+		{
+			return;
+		}
+		// The callback may replace the scene and delete this button.
+		const cocos2d::RefPtr<Button> Keep{ this };
+		GameContext::Get<AudioManager>().Play(ids::sounds::UiClick);
+		Adjust(Zone);
 	}
 
 	Button::Control Button::ControlFromKind(const std::string_view InKind)
@@ -560,6 +593,7 @@ namespace widgets
 	{
 		const cocos2d::Size CurrentSize{ getContentSize() };
 		const viewmodel::ButtonStyle Look{ GetEffectiveStyle() };
+		const bool bPressed{ Press.IsHeld() && (bPointerInside || CurrentControl == Control::Slider) };
 		const model::Gradient& Fill{ !bEnabled ? Look.Disabled : (bPressed ? Look.Pressed : Look.Fill) };
 		const model::Color Edge{ bSelected && bEnabled ? Style().Colors.Selection : Look.Border };
 		const cocos2d::Size Half{ CurrentSize / 2 };
@@ -603,7 +637,7 @@ namespace widgets
 			const bool bHot = bEnabled && HoverZone == InSide;
 			if (bHot)
 			{
-				const cocos2d::Color4F Hover{ PressedZone == InSide ? colors::ButtonPressed() : colors::Selection() };
+				const cocos2d::Color4F Hover{ Press.GetZone() == InSide ? colors::ButtonPressed() : colors::Selection() };
 				Background->drawSolidRect(cocos2d::Vec2(InCenterX - Zone / 2 + 1, -Size.height / 2 + 1), cocos2d::Vec2(InCenterX + Zone / 2 - 1, Size.height / 2 - 1),
 					cocos2d::Color4F(Hover.r, Hover.g, Hover.b, 0.35f));
 			}
@@ -905,6 +939,14 @@ namespace widgets
 		return SShownOverlays > 0;
 	}
 
+	void Overlay::SetCaption(const std::size_t InIndex, const std::string& InText)
+	{
+		if (InIndex < Buttons.Size())
+		{
+			Buttons[InIndex]->SetText(InText);
+		}
+	}
+
 	void Overlay::onEnter()
 	{
 		LayerColor::onEnter();
@@ -1124,6 +1166,7 @@ namespace widgets
 			}
 			Column->AppendNode(CurrentButton);
 			List->AddButton(CurrentButton);
+			Buttons.PushBack(CurrentButton);
 			if (bHasEntry)
 			{
 				SelectOrCancel(*this, *List, (*InEntries)[ButtonIndex], static_cast<int>(ButtonIndex), Spec.second);

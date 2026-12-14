@@ -195,6 +195,9 @@ WidgetStyle WidgetStyle::FromConfig(const model::IConfigNode* const InNode, TArr
 	Root.Read("scene_fade_time", Result.SceneFadeTime);
 	const model::ConfigFields Hints{ Root.Child("hints") };
 	Hints.Read("margin", Result.HintsMargin);
+	const model::ConfigFields Repeat{ Root.Child("repeat") };
+	Repeat.Read("delay", Result.Repeat.Delay);
+	Repeat.Read("rate", Result.Repeat.Rate);
 	return Result;
 }
 

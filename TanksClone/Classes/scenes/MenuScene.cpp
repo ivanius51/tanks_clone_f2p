@@ -716,17 +716,9 @@ void MenuScene::ShowProfileEditor()
 		InChange(Profiles.GetOwner());
 		Profiles.Save();
 		ShowStatus();
-		ShowProfileEditor();
+		RefreshProfileEditor();
 	};
 	MenuBindings Bindings;
-	Bindings.Values = {
-		{ "coins", []()
-			{ return std::to_string(GameContext::Get<ProfileManager>().GetOwner().Coins); } },
-		{ "levels", []()
-			{ return std::to_string(GameContext::Get<ProfileManager>().GetOwner().LevelsCompleted); } },
-		{ "score", []()
-			{ return std::to_string(BestScoreFor(GameContext::Get<ProfileManager>().GetOwner())); } }
-	};
 	Bindings.Numbers = {
 		{ "coins", { []()
 					   { return GameContext::Get<ProfileManager>().GetOwner().Coins; },
@@ -757,6 +749,29 @@ void MenuScene::ShowProfileEditor()
 	};
 	ProfileOverlay = widgets::Overlay::CreateFromMenu(ids::menus::ProfileEditor, Bindings);
 	addChild(ProfileOverlay, OverlayZ + 1);
+	RefreshProfileEditor();
+}
+
+void MenuScene::RefreshProfileEditor()
+{
+	const viewmodel::MenuDef* const Menu = GameContext::Get<UiStyle>().FindMenu(ids::menus::ProfileEditor);
+	if (!Menu || !ProfileOverlay)
+	{
+		return;
+	}
+	MenuBindings Bindings;
+	Bindings.Values = {
+		{ "coins", []()
+			{ return std::to_string(GameContext::Get<ProfileManager>().GetOwner().Coins); } },
+		{ "levels", []()
+			{ return std::to_string(GameContext::Get<ProfileManager>().GetOwner().LevelsCompleted); } },
+		{ "score", []()
+			{ return std::to_string(BestScoreFor(GameContext::Get<ProfileManager>().GetOwner())); } }
+	};
+	for (std::size_t Index = 0; Index < Menu->Items.Size(); ++Index)
+	{
+		ProfileOverlay->SetCaption(Index, MenuCaption(Menu->Items[Index], Bindings, false));
+	}
 }
 
 void MenuScene::ShowGalleries()

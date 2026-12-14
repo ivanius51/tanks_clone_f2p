@@ -9,6 +9,7 @@
 
 #include "model/render/Animation.h"
 #include "model/render/BarMeter.h"
+#include "model/ui/PressBehavior.h"
 #include "templates/TContainers.h"
 #include "templates/TFunction.h"
 #include "viewmodel/WidgetDef.h"
@@ -173,5 +174,6 @@ private:
 	CommandHandler Handler;
 	bool bHovered{ false };
 	bool bPressed{ false };
+	model::PressBehavior Press;
 };
 } // namespace game::view::cocos

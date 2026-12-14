@@ -1035,6 +1035,9 @@
     <Filter Include="Classes\scenes\menu">
       <UniqueIdentifier>{e102a8af-cea7-4f5a-bda2-53147201c937}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Classes\model\ui">
+      <UniqueIdentifier>{c5b65652-1dde-4b5d-bc90-a54b8946d6d2}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\Classes\AppDelegate.h">
@@ -1227,6 +1230,9 @@
       <Filter>Classes\model\ai</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\model\ai\RepairPicker.h">
+      <Filter>Classes\model\ai</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\ai\ShotSolver.h">
       <Filter>Classes\model\ai</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\model\ai\UtilityTable.h">
@@ -1630,6 +1636,9 @@
     </ClInclude>
     <ClInclude Include="..\Classes\model\tilemerge\WallProjection.h">
       <Filter>Classes\model\tilemerge</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\ui\PressBehavior.h">
+      <Filter>Classes\model\ui</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\Pch.h">
       <Filter>Classes</Filter>
@@ -2461,6 +2470,9 @@
     <ClCompile Include="..\Classes\model\ai\RepairPicker.cpp">
       <Filter>Classes\model\ai</Filter>
     </ClCompile>
+    <ClCompile Include="..\Classes\model\ai\ShotSolver.cpp">
+      <Filter>Classes\model\ai</Filter>
+    </ClCompile>
     <ClCompile Include="..\Classes\model\ai\UtilityTable.cpp">
       <Filter>Classes\model\ai</Filter>
     </ClCompile>
@@ -2733,6 +2745,9 @@
     </ClCompile>
     <ClCompile Include="..\Classes\model\tilemerge\TileMergeSettings.cpp">
       <Filter>Classes\model\tilemerge</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\ui\PressBehavior.cpp">
+      <Filter>Classes\model\ui</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\Pch.cpp">
       <Filter>Classes</Filter>

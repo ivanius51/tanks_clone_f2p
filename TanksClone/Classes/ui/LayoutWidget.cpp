@@ -502,15 +502,25 @@ void LayoutWidget::SetClickHandler(const ClickAction& InAction)
 	Listener->onTouchBegan = [this](cocos2d::Touch* const InTouch, cocos2d::Event*)
 	{
 		const bool bHit{ bEnabled && IsShownInScene() && IsInsideTouch(InTouch) };
+		if (bHit)
+		{
+			Press.Press(0);
+		}
 		SetPressed(bHit);
 		return IsShownInScene() && IsInsideTouch(InTouch);
 	};
+	Listener->onTouchMoved = [this](cocos2d::Touch* const InTouch, cocos2d::Event*)
+	{ SetPressed(Press.IsHeld() && IsInsideTouch(InTouch)); };
 	Listener->onTouchCancelled = [this](cocos2d::Touch*, cocos2d::Event*)
-	{ SetPressed(false); };
+	{
+		Press.Cancel();
+		SetPressed(false);
+	};
 	Listener->onTouchEnded = [this](cocos2d::Touch* const InTouch, cocos2d::Event*)
 	{
+		const bool bClick{ Press.Release(IsInsideTouch(InTouch)) };
 		SetPressed(false);
-		if (bEnabled && OnClickAction && IsInsideTouch(InTouch))
+		if (bClick && bEnabled && OnClickAction)
 		{
 			OnClickAction();
 		}

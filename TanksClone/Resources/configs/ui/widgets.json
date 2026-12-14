@@ -23,6 +23,7 @@
 		"outline": [0, 0, 0]
 	},
 	"button": { "height": 52, "border": 2 },
+	"repeat": { "delay": 0.275, "rate": 0.05 },
 	"button_styles": {
 		"default": {
 			"fill": "button", "pressed": "button_pressed", "disabled": "button_disabled",

@@ -146,6 +146,14 @@ One camera, one light and heights drive every fake-3D effect (`model/ViewCamera`
 - ⬜ Step 21: remove the old keys (`tilt.squash/wall/turret_raise/turret_shadow*`, `global_shadow`, `tank_shadow`, `side_face_px`, `edge_light`) and their fields once every consumer is switched; history entry with screenshots and a clip.
 - ⬜ Per-cell wall heights: (22) a height layer in level data, default from the material's height in depth_look.json, painted in the editor; shadow length and side face come from the cell height; (23) CPU and cached bakers walk the shadow ray and stop where the ground is above it, the GPU path gets heights as a small texture (one texel per cell); (24) gameplay may read the layer later (bullets over low walls, tanks hiding behind tall ones), the Model gets the height as data.
 
+## ⬜ ImGui as the editor UI (saved for later, 2026-12-14)
+
+For `WidgetEditorScene`, the gameplay effects editor and a possible level editor. Game UI stays on our own widgets.
+
+- Editor state stays engine-free (`viewmodel::*EditSession`); panels depend only on it and Dear ImGui (MIT), so they move between platforms and engines.
+- Only the backend (window, input, rendering) is per engine; the cocos one goes in `Classes/platform/cocos/`.
+- Built only with `TANKS_ENABLE_DEBUG_TOOLS`.
+
 ## ⬜ Next in queue
 
 - Balance upgrade prices and level difficulty
