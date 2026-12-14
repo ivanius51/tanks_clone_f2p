@@ -24,6 +24,7 @@ public:
 	/** Where a lobbed shell comes down. */
 	model::Vec2f GetLanding() const;
 	bool IsMine() const;
+	bool Clashes() const { return bClash; }
 	~Bullet() override;
 
 	/** Builds the bullet without a view; the factory attaches one. */

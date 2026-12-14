@@ -289,8 +289,8 @@ void PlayerBot::UpdateSituation(const Vehicle& InPlayer, const float InDelta)
 		const float Speed{ InPlayer.GetSpeed() };
 		Now.CanEscape = Speed > 0.0f && TurnSeconds(InPlayer, Flight) + Sideways / Speed < Seconds ? 1.0f : 0.0f;
 		Now.BlockFacing = std::fabs(Heading.X) > std::fabs(Heading.Y) ? model::Vec2f(Heading.X > 0.0f ? -1.0f : 1.0f, 0.0f) : model::Vec2f(0.0f, Heading.Y > 0.0f ? -1.0f : 1.0f);
-		// Shells destroy each other only on a difficulty with bullet clash, the same for both sides.
-		Now.CanBlock = InPlayer.HasBulletClash() && std::max(TurnSeconds(InPlayer, Now.BlockFacing), InPlayer.GetReloadRemaining()) < Seconds ? 1.0f : 0.0f; });
+// Shells destroy each other when either one carries the clash flag; the player's own never does.
+		Now.CanBlock = InBullet.Clashes() && IsBaseSafe(InPlayer, Now.BlockFacing) && std::max(TurnSeconds(InPlayer, Now.BlockFacing), InPlayer.GetReloadRemaining()) < Seconds ? 1.0f : 0.0f; });
 	if (Nearest && Now.ImpactSeconds < 99.0f)
 	{
 		Now.CanKillFirst = InPlayer.GetDamage() >= Nearest->GetHealth() && AimAt(InPlayer, *Nearest).Seconds < Now.ImpactSeconds ? 1.0f : 0.0f;
@@ -341,7 +341,8 @@ void PlayerBot::AddSituation(model::UtilityInputs& OutInputs) const
 	OutInputs.Set("hit_now", TargetAim.Now);
 	OutInputs.Set("hit_turn", TargetAim.Turned);
 	OutInputs.Set("time_to_hit", TargetAim.Seconds);
-	OutInputs.Set("can_aim", TargetAim.Turned > 0.0f && Danger.ReloadLeft < 0.5f && Danger.ImpactSeconds > TargetAim.Seconds ? 1.0f : 0.0f);
+	const Vehicle* const Shooter{ Driven ? Driven : AiQueries::FindPlayer() };
+	OutInputs.Set("can_aim", TargetAim.Turned > 0.0f && Danger.ReloadLeft < 0.5f && Danger.ImpactSeconds > TargetAim.Seconds && (!Shooter || IsBaseSafe(*Shooter, TargetAim.Facing)) ? 1.0f : 0.0f);
 	OutInputs.Set("speed_factor", Danger.SpeedFactor);
 	OutInputs.Set("enemy_slowed", Danger.EnemySlowed);
 	const Wall* const Base{ AiQueries::FindBase() };
@@ -493,9 +494,9 @@ void PlayerBot::FireAndUse(Vehicle& InPlayer, const float InDelta)
 		Note(std::string("fire: ") + DecisionTable.Explain(Inputs) + " (" + Numbers + ")");
 	}
 	// A shell into stone in front of the enemy only empties the magazine.
-	float Stone{ Enemy ? Delta.Length() : TileSize * 2.0f };
-	const Wall* const Ahead{ AiQueries::FindSolidFrom(InPlayer.GetPosition(), Direction, Stone) };
-	const bool bIntoStone{ Ahead && !Ahead->IsDestroyable() };
+	// Lobbed and dropped shells do not care, and a gun that breaks stone may fire at it.
+	const WeaponDef& Weapon{ InPlayer.GetActiveWeapon() };
+	const bool bIntoStone{ !Weapon.bLobbed && !Weapon.bDropsBehind && AiQueries::IsShieldedAhead(InPlayer, Enemy ? Delta.Length() : TileSize * 2.0f) };
 	if ((Decided == "shoot_wall" || Decided == "shoot_enemy") && !bIntoStone && InPlayer.Control(ECommandType::Shoot))
 	{
 		++ShotsFired;
@@ -1040,7 +1041,8 @@ float PlayerBot::TurnSeconds(const Vehicle& InPlayer, const model::Vec2f& InFaci
 
 bool PlayerBot::IsBaseSafe(const Vehicle& InPlayer, const model::Vec2f& InFacing)
 {
-	const Wall* const Base{ AiQueries::FindBase() };
+	// Only the base's own side minds it: a boss driven by the bot shoots as it likes.
+	const Wall* const Base{ InPlayer.GetTeam() == ETeam::Player ? AiQueries::FindBase() : nullptr };
 	float Distance{ TileSize * 6.0f };
 	return !Base || !AiQueries::FindSolidFrom(InPlayer.GetPosition(), InFacing, Distance)
 		|| (InPlayer.GetPosition() + InFacing * Distance).DistanceTo(Base->GetPosition()) > TileSize * 2.5f;
