@@ -90,6 +90,7 @@ namespace
 						Color = olc::Pixel(80, 160, 255);
 						break;
 					default:
+						Color = Shape.bUnbreakable ? olc::Pixel(200, 60, 60) : Color;
 						break;
 					}
 					// The picture's size, dark: the box should wrap what the player sees.
@@ -139,6 +140,13 @@ namespace
 						}
 					}
 				}
+			}
+			for (size_t Index = 1; Index < Frame.Path.size(); ++Index)
+			{
+				const auto& [FromX, FromY]{ Frame.Path[Index - 1] };
+				const auto& [NextX, NextY]{ Frame.Path[Index] };
+				DrawLine(ToX(FromX), ToY(FromY), ToX(NextX), ToY(NextY), olc::Pixel(60, 230, 230));
+				FillCircle(ToX(NextX), ToY(NextY), 2, olc::Pixel(60, 230, 230));
 			}
 			DrawString(6, 4, Frame.Title, olc::WHITE);
 			if (GetKey(olc::Key::F12).bPressed || ++Counter == 150)

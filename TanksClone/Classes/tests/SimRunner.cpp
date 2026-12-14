@@ -250,6 +250,12 @@ namespace
 			Runner.SetLevelIndex(InLevelIndex);
 			Runner.StartRecording(0, std::filesystem::path(reinterpret_cast<const char8_t*>(Writable.c_str())));
 		}
+		// --sim-seed=N replays one game; recording keeps its own seed.
+		const std::string SeedText{ ArgumentValue("--sim-seed") };
+		if (!SeedText.empty() && !bRecord)
+		{
+			model::GameRandom().SetSeed(static_cast<std::uint64_t>(std::atoll(SeedText.c_str())));
+		}
 		if (!Runner.Start(Level, Manifest.GetTilesetName(Level.Tileset), InViews.GetLayer(), bInBot))
 		{
 			Say("level " + std::to_string(InLevelIndex + 1) + ": does not start");
@@ -286,7 +292,17 @@ namespace
 				OutFrame.FieldHeight = Runner.GetPlayfield().Size.Y;
 				char Title[200];
 				std::snprintf(Title, sizeof(Title), "level %d  %.1f s  kills %d of %d  %s  (dark outline: picture, box: collision)%s", InLevelIndex + 1, Seconds, Runner.GetSession().Kills, Runner.GetSession().TotalEnemies, Runner.IsFinished() ? (Runner.WasWon() ? "WON" : "LOST") : "", bRecord ? "  REC" : "");
-				OutFrame.Title = Title;
+				OutFrame.Title = SeedText.empty() ? std::string(Title) : "seed " + SeedText + "  " + Title;
+				OutFrame.Path.clear();
+				const Vehicle* const Driven{ GameContext::GetPlayer() };
+				if (Runner.GetBot() && Driven && Driven->IsInWorld() && !Runner.GetBot()->GetFollowedPath().IsEmpty())
+				{
+					OutFrame.Path.emplace_back(Driven->GetPosition().X, Driven->GetPosition().Y);
+					for (const model::GridCell& Cell : Runner.GetBot()->GetFollowedPath())
+					{
+						OutFrame.Path.emplace_back((Cell.X + 0.5f) * TileSize, (Cell.Y + 0.5f) * TileSize);
+					}
+				}
 				OutFrame.Shapes.clear();
 				GameContext::Get<ObjectsFactory>().ForEachObject(EObjectType::Undefined, [&](const FGameObjectHandle& InObject)
 					{
@@ -300,6 +316,7 @@ namespace
 						{
 						case EObjectType::Wall:
 							Shape.Type = CollisionShape::Kind::Wall;
+							Shape.bUnbreakable = !Body->IsDestroyable();
 							break;
 						case EObjectType::Pickup:
 							Shape.Type = CollisionShape::Kind::Pickup;

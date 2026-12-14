@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <functional>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace game::tests
@@ -38,6 +39,8 @@ struct CollisionShape
 	std::vector<unsigned char> Cells;
 	// Turning: it cannot shoot; its facing line is drawn in white.
 	bool bTurning{ false };
+	// A wall no shot breaks: drawn red.
+	bool bUnbreakable{ false };
 };
 
 /** What one screen shows. */
@@ -47,6 +50,8 @@ struct CollisionFrame
 	float FieldHeight{ 1.0f };
 	std::string Title;
 	std::vector<CollisionShape> Shapes;
+	// The bot's path: x, y of the tank and then of every cell centre ahead.
+	std::vector<std::pair<float, float>> Path;
 };
 
 /** The keys the window reports: the arrows and WASD for driving, space for the shot. */

@@ -43,6 +43,8 @@ enum class EBotMode
 class PlayerBot
 {
 public:
+	/** The path cells the bot is following, for debug views. */
+	const TArray<model::GridCell>& GetFollowedPath() const { return Followed; }
 	PlayerBot();
 	/** A brain for any tank (a boss): drives InDriven with the tables of a saved preset and hunts the other team. */
 	PlayerBot(Vehicle& InDriven, const model::ResourceId& InPreset);
