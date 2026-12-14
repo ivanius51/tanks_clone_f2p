@@ -109,6 +109,9 @@ private:
 		float CanEscape{ 0.0f };
 		float CanBlock{ 0.0f };
 		float CanKillFirst{ 0.0f };
+		// Standing where a mortar shell comes down, or on an enemy mine: the way out.
+		bool bHazard{ false };
+		model::Vec2f HazardAway;
 		model::Vec2f BlockFacing;
 		float SpeedFactor{ 1.0f };
 		float EnemySlowed{ 0.0f };

@@ -211,6 +211,13 @@ model::GridPath AiQueries::BuildPathGrid(const Vehicle& InOwner)
 				}
 			}
 		} });
+	// An enemy mine is stone to the path until it goes off.
+	GameContext::Get<ObjectsFactory>().ForEachObject<Bullet>([&](Bullet& InMine)
+		{
+		if (!InMine.IsDestroying() && InMine.IsInWorld() && InMine.IsMine() && InMine.GetTeam() != InOwner.GetTeam())
+		{
+			Grid.Set(CellOf(InMine.GetPosition(), Origin), model::CellPass::Blocked);
+		} });
 	return Grid;
 }
 

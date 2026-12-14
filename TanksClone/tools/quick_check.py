@@ -11,7 +11,8 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-LAB = ROOT / "tune_labs/quick"
+NAME = os.environ.get("QUICK_LAB", "quick")
+LAB = ROOT / "tune_labs" / NAME
 AI = LAB / "ai"
 SOURCE = ROOT / "Resources/configs/ai"
 LEVELS = "1,2,3,4,5,6,7,8,9,10,12,19,20"
@@ -54,7 +55,7 @@ def evaluate(tables, seeds):
     wins, points = 0, 0.0
     for difficulty in ("easy", "normal"):
         env = dict(os.environ, TUNE_SEEDS=str(len(seeds)), TUNE_JOBS="10", TUNE_SIM_DEBUG="0", TUNE_DIFFICULTY=difficulty)
-        out = subprocess.run([sys.executable, "tools/tune_run.py", "--lab", "quick", "--levels", LEVELS], cwd=ROOT, env=env, capture_output=True, text=True, check=True).stdout
+        out = subprocess.run([sys.executable, "tools/tune_run.py", "--lab", NAME, "--levels", LEVELS], cwd=ROOT, env=env, capture_output=True, text=True, check=True).stdout
         for level in json.loads(out)["merged"].values():
             wins += level["wins"]
             points += level["health_left"] + level["damage_dealt"]

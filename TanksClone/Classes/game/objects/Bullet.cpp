@@ -400,6 +400,18 @@ bool Bullet::ResolveClashes(const model::Vec2f& InStart, const model::Vec2f& InE
 	return false;
 }
 
+model::Vec2f Bullet::GetLanding() const
+{
+	const float Radians{ GetRotation() * DegreesToRadians };
+	const float Left{ Lob.GetDistance() * (1.0f - Lob.GetProgress()) };
+	return GetPosition() + model::Vec2f(std::sin(Radians), std::cos(Radians)) * Left;
+}
+
+bool Bullet::IsMine() const
+{
+	return !bLobbed && MoveSpeed <= 0.0f;
+}
+
 void Bullet::UpdateLob(const float InDelta, const model::Vec2f& InDirection)
 {
 	const float Before{ Lob.GetProgress() };

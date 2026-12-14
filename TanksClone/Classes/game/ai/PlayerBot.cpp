@@ -254,6 +254,17 @@ void PlayerBot::UpdateSituation(const Vehicle& InPlayer, const float InDelta)
 		{
 			return;
 		}
+		if (InBullet.IsLobbed() || InBullet.IsMine())
+		{
+			const model::Vec2f Centre{ InBullet.IsLobbed() ? InBullet.GetLanding() : InBullet.GetPosition() };
+			// A quarter tile of margin, so the tank is out before the edge matters.
+			if (Position.DistanceTo(Centre) < InBullet.GetBlastRadius() + Body + TileSize * 0.25f)
+			{
+				Now.bHazard = true;
+				Now.HazardAway = Position - Centre;
+			}
+			return;
+		}
 		const float Seconds{ model::ShotSolver::ImpactSeconds(Position, Body, InBullet.GetPosition(), InBullet.GetVelocity()) };
 		if (Seconds < 0.0f)
 		{
@@ -481,7 +492,11 @@ void PlayerBot::FireAndUse(Vehicle& InPlayer, const float InDelta)
 		std::snprintf(Numbers, sizeof(Numbers), "enemy %.1f tiles, blocked %.1f s%s", Inputs.Get("enemy_tiles"), Inputs.Get("blocked_seconds"), Inputs.Get("not_shielded") > 0.0f ? "" : ", shielded");
 		Note(std::string("fire: ") + DecisionTable.Explain(Inputs) + " (" + Numbers + ")");
 	}
-	if ((Decided == "shoot_wall" || Decided == "shoot_enemy") && InPlayer.Control(ECommandType::Shoot))
+	// A shell into stone in front of the enemy only empties the magazine.
+	float Stone{ Enemy ? Delta.Length() : TileSize * 2.0f };
+	const Wall* const Ahead{ AiQueries::FindSolidFrom(InPlayer.GetPosition(), Direction, Stone) };
+	const bool bIntoStone{ Ahead && !Ahead->IsDestroyable() };
+	if ((Decided == "shoot_wall" || Decided == "shoot_enemy") && !bIntoStone && InPlayer.Control(ECommandType::Shoot))
 	{
 		++ShotsFired;
 	}
@@ -559,6 +574,11 @@ void PlayerBot::Think()
 	else
 	{
 		GiveMove(*Player, Move);
+	}
+	// A blast or a mine is not a matter of weights: get out first.
+	if (Danger.bHazard)
+	{
+		GiveMove(*Player, Player->IsBlocked() ? AiQueries::MoveAlongMinorAxis(Danger.HazardAway) : AiQueries::MoveAlongMajorAxis(Danger.HazardAway));
 	}
 	if (Debug.bEnabled)
 	{
