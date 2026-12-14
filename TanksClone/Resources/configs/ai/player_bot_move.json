@@ -4,7 +4,13 @@
 			"id": "path",
 			"bias": 0,
 			"considerations": [
-				{ "input": "base_tiles", "curve": "inverse", "min": 0, "max": 20, "weight": 0 },
+				{
+					"input": "base_tiles",
+					"curve": "inverse",
+					"min": 0,
+					"max": 20,
+					"weight": 0
+				},
 				{
 					"input": "has_enemy",
 					"curve": "step",
@@ -77,7 +83,7 @@
 		},
 		{
 			"id": "straight",
-			"bias": 0.8,
+			"bias": 0.0,
 			"considerations": [
 				{
 					"input": "has_enemy",
@@ -109,7 +115,13 @@
 			"id": "hold",
 			"bias": 0.7,
 			"considerations": [
-				{ "input": "base_tiles", "curve": "inverse", "min": 0, "max": 20, "weight": 0 },
+				{
+					"input": "base_tiles",
+					"curve": "inverse",
+					"min": 0,
+					"max": 20,
+					"weight": 0
+				},
 				{
 					"input": "has_enemy",
 					"curve": "step",
@@ -138,7 +150,7 @@
 		},
 		{
 			"id": "retreat",
-			"bias": 1,
+			"bias": 2.0,
 			"considerations": [
 				{
 					"input": "no_enemy",
@@ -176,14 +188,30 @@
 			"id": "dodge",
 			"bias": 0,
 			"considerations": [
-				{ "input": "impact_seconds", "curve": "inverse", "min": 0, "max": 1.5, "weight": 0 },
-				{ "input": "can_escape", "curve": "step", "weight": 0 },
-				{ "input": "shells_incoming", "curve": "linear", "min": 0, "max": 3, "weight": 0 },
+				{
+					"input": "impact_seconds",
+					"curve": "inverse",
+					"min": 0,
+					"max": 1.5,
+					"weight": 0
+				},
+				{
+					"input": "can_escape",
+					"curve": "step",
+					"weight": 0
+				},
+				{
+					"input": "shells_incoming",
+					"curve": "linear",
+					"min": 0,
+					"max": 3,
+					"weight": 0
+				},
 				{
 					"input": "threat",
 					"curve": "step",
 					"gate": true,
-					"weight": 0
+					"weight": 0.2
 				},
 				{
 					"input": "threat",
@@ -206,7 +234,7 @@
 					"input": "hp_share",
 					"curve": "inverse",
 					"gate": true,
-					"weight": 0,
+					"weight": 0.2,
 					"min": 0,
 					"max": 0.35
 				},
@@ -220,7 +248,7 @@
 				{
 					"input": "enemies_near",
 					"curve": "linear",
-					"weight": 0.2,
+					"weight": 0,
 					"min": 0,
 					"max": 4
 				},
@@ -252,7 +280,7 @@
 					"input": "hp_share",
 					"curve": "inverse",
 					"gate": true,
-					"weight": 0,
+					"weight": 0.2,
 					"min": 0,
 					"max": 0.6
 				},
@@ -276,20 +304,62 @@
 			"id": "aim",
 			"bias": 2,
 			"considerations": [
-				{ "input": "can_aim", "curve": "step", "gate": true, "weight": 0 },
-				{ "input": "hit_turn", "curve": "linear", "weight": 0 },
-				{ "input": "time_to_hit", "curve": "inverse", "min": 0, "max": 2, "weight": 0 },
-				{ "input": "impact_seconds", "curve": "linear", "min": 0, "max": 1.5, "weight": 0 },
-				{ "input": "can_kill_first", "curve": "step", "weight": 0 }
+				{
+					"input": "can_aim",
+					"curve": "step",
+					"gate": true,
+					"weight": 0
+				},
+				{
+					"input": "hit_turn",
+					"curve": "linear",
+					"weight": 3.0
+				},
+				{
+					"input": "time_to_hit",
+					"curve": "inverse",
+					"min": 0,
+					"max": 2,
+					"weight": 0
+				},
+				{
+					"input": "impact_seconds",
+					"curve": "linear",
+					"min": 0,
+					"max": 1.5,
+					"weight": 0
+				},
+				{
+					"input": "can_kill_first",
+					"curve": "step",
+					"weight": 0
+				}
 			]
 		},
 		{
 			"id": "block",
 			"bias": 0,
 			"considerations": [
-				{ "input": "can_block", "curve": "step", "gate": true, "weight": 0 },
-				{ "input": "impact_seconds", "curve": "inverse", "min": 0, "max": 1.5, "weight": 0 },
-				{ "input": "shells_incoming", "curve": "linear", "min": 0, "max": 3, "weight": 0 }
+				{
+					"input": "can_block",
+					"curve": "step",
+					"gate": true,
+					"weight": 0
+				},
+				{
+					"input": "impact_seconds",
+					"curve": "inverse",
+					"min": 0,
+					"max": 1.5,
+					"weight": 1.0
+				},
+				{
+					"input": "shells_incoming",
+					"curve": "linear",
+					"min": 0,
+					"max": 3,
+					"weight": 0
+				}
 			]
 		}
 	]
