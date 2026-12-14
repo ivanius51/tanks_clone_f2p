@@ -19,6 +19,7 @@
 #include "ui/ActionListener.h"
 #include "ui/CocosConvert.h"
 #include "ui/FontAtlasHold.h"
+#include "ui/FrameTicker.h"
 #include "ui/GradientDraw.h"
 #include "ui/ScreenFit.h"
 #include "ui/LayoutWidget.h"
@@ -240,8 +241,97 @@ namespace widgets
 		return LiveButtons().Contains(InNode) ? static_cast<Button*>(const_cast<Node*>(InNode)) : nullptr;
 	}
 
+	namespace
+	{
+		Button* GFocusedHold{ nullptr };
+	}
+
+	Button* Button::GetFocusedHold()
+	{
+		return GFocusedHold && GFocusedHold->isRunning() && GFocusedHold->IsShown() ? GFocusedHold : nullptr;
+	}
+
+	void Button::SetTrigger(const model::ActionTrigger InTrigger)
+	{
+		if (InTrigger != model::ActionTrigger::Hold || Ring)
+		{
+			return;
+		}
+		Hold.SetTrigger(InTrigger);
+		Ring = LayoutWidget::Create(ids::widgets::HoldRing);
+		if (!Ring)
+		{
+			return;
+		}
+		addChild(Ring, 2);
+		HoldLabel = CreateLabel(GameContext::Get<StringsManager>().GetString("HINT_HOLD"), 16.0f, colors::Accent());
+		HoldLabel->setAnchorPoint(cocos2d::Vec2(1.0f, 0.5f));
+		addChild(HoldLabel, 2);
+		ShowHold();
+	}
+
+	void Button::StartHold()
+	{
+		if (!Ring || !bEnabled)
+		{
+			return;
+		}
+		Hold.Press(Style().Trigger);
+		StartTicking();
+		ShowHold();
+	}
+
+	void Button::StartTicking()
+	{
+		if (!Ticker)
+		{
+			Ticker = AddFrameTicker(this, [this](const float InDelta)
+				{ update(InDelta); });
+		}
+	}
+
+	void Button::StopTicking()
+	{
+		if (Ticker)
+		{
+			_eventDispatcher->removeEventListener(Ticker);
+			Ticker = nullptr;
+		}
+	}
+
+	void Button::EndHold()
+	{
+		if (Hold.IsHeld())
+		{
+			Hold.Release();
+			ShowHold();
+		}
+	}
+
+	void Button::ShowHold()
+	{
+		if (!Ring)
+		{
+			return;
+		}
+		const cocos2d::Size Size{ getContentSize() };
+		const float Diameter{ Ring->getContentSize().width };
+		const float Scale{ Diameter > 0.0f ? Size.height * 0.7f / Diameter : 1.0f };
+		// A short tap makes the ring jump, so the eye finds it.
+		Ring->setScale(Hold.IsAskingToHold() ? Scale * 1.2f : Scale);
+		Ring->setPosition(Size.width / 2 - Size.height / 2, 0.0f);
+		Ring->SetRingSweep("track", 1.0f);
+		Ring->SetRingSweep("arc", Hold.GetProgress());
+		HoldLabel->setPosition(Size.width / 2 - Size.height, 0.0f);
+		HoldLabel->setVisible(Hold.IsAskingToHold());
+	}
+
 	Button::~Button()
 	{
+		if (GFocusedHold == this)
+		{
+			GFocusedHold = nullptr;
+		}
 		LiveButtons().Remove(this);
 	}
 
@@ -275,9 +365,10 @@ namespace widgets
 			Press.Press(ZoneAt(InTouch->getLocation()));
 			Pointer = InTouch->getLocation();
 			bPointerInside = true;
+			StartHold();
 			if (CurrentControl == Control::Stepper && Press.GetZone() != 0 && AdjustCallback)
 			{
-				scheduleUpdate();
+				StartTicking();
 			}
 			SlideTo(InTouch);
 			Redraw();
@@ -294,6 +385,15 @@ namespace widgets
 			if (bInside != bPointerInside)
 			{
 				bPointerInside = bInside;
+				// Leaving drops the hold; coming back starts it over.
+				if (bInside)
+				{
+					StartHold();
+				}
+				else
+				{
+					Hold.Cancel();
+				}
 				Redraw();
 			}
 			SlideTo(InTouch);
@@ -303,7 +403,13 @@ namespace widgets
 			const int Started{ Press.GetZone() };
 			const bool bClick{ Press.Release(IsTouchInside(InTouch)) };
 			const int Zone{ bClick ? ZoneAt(InTouch->getLocation()) : 0 };
-			unscheduleUpdate();
+			if (Ring)
+			{
+				EndHold();
+				Redraw();
+				return;
+			}
+			StopTicking();
 			Redraw();
 			if (CurrentControl == Control::Slider)
 			{
@@ -322,7 +428,11 @@ namespace widgets
 		CurrentListener->onTouchCancelled = [this](cocos2d::Touch*, cocos2d::Event*)
 		{
 			Press.Cancel();
-			unscheduleUpdate();
+			Hold.Cancel();
+			if (!Ring)
+			{
+				StopTicking();
+			}
 			Redraw();
 		};
 		_eventDispatcher->addEventListenerWithSceneGraphPriority(CurrentListener, this);
@@ -350,10 +460,29 @@ namespace widgets
 
 	void Button::update(const float InDelta)
 	{
+		if (Ring)
+		{
+			// A leaving scene gets no release, and a hidden or disabled button must not fire.
+			if (!bEnabled || !IsShown() || (getScene() && getScene() != cocos2d::Director::getInstance()->getRunningScene()))
+			{
+				Hold.Cancel();
+			}
+			const bool bFired{ Hold.Advance(InDelta, Style().Trigger) };
+			ShowHold();
+			if (Hold.IsIdle())
+			{
+				StopTicking();
+			}
+			if (bFired)
+			{
+				Activate();
+			}
+			return;
+		}
 		if (!bEnabled || !IsShown())
 		{
 			Press.Cancel();
-			unscheduleUpdate();
+			StopTicking();
 			Redraw();
 			return;
 		}
@@ -497,6 +626,15 @@ namespace widgets
 
 	void Button::SetSelected(const bool bInSelected)
 	{
+		if (Ring && bInSelected)
+		{
+			GFocusedHold = this;
+		}
+		else if (GFocusedHold == this)
+		{
+			GFocusedHold = nullptr;
+			Hold.Cancel();
+		}
 		bSelected = bInSelected;
 		Redraw();
 	}
@@ -740,8 +878,18 @@ namespace widgets
 			return false;
 		}
 
-		AddActionHandler(this, [this](const model::InputAction InAction)
+		addChild(ActionListener::create([this](const model::InputEvent& InEvent)
 			{
+		const model::InputAction InAction{ InEvent.Action };
+		const bool bValid{ Selected >= 0 && Selected < static_cast<int>(Buttons.Size()) };
+		if (!InEvent.bPressed)
+		{
+			if (InAction == model::InputAction::UiConfirm && bValid)
+			{
+				Buttons[Selected]->EndHold();
+			}
+			return;
+		}
 		if (bLocked || (Overlay::IsShown() && !bBelongsToOverlay))
 		{
 			return;
@@ -764,12 +912,19 @@ namespace widgets
 			case model::InputAction::UiConfirm:
 				if (Selected >= 0 && Selected < static_cast<int>(Buttons.Size()))
 				{
-					Buttons[Selected]->Activate();
+					if (Buttons[Selected]->IsHoldButton())
+					{
+						Buttons[Selected]->StartHold();
+					}
+					else
+					{
+						Buttons[Selected]->Activate();
+					}
 				}
 				break;
 			default:
 				break;
-		} });
+		} }));
 
 		auto Mouse{ cocos2d::EventListenerMouse::create() };
 		Mouse->onMouseMove = [this](cocos2d::Event* const InEvent)
@@ -914,6 +1069,16 @@ namespace widgets
 			}
 		};
 		Bind("select", nullptr, model::InputAction::UiConfirm, false);
+		// While a hold button is selected the "select" hint is held like the key it shows.
+		if (LayoutWidget* const Select = Hints->FindWidget("select"))
+		{
+			Select->SetPressHandler([](const bool bInDown)
+				{
+					if (Button* const Held = Button::GetFocusedHold())
+					{
+						bInDown ? Held->StartHold() : Held->EndHold();
+					} });
+		}
 		Bind("back", nullptr, model::InputAction::UiBack, false);
 		Bind("change", "key", model::InputAction::UiLeft, true);
 		Bind("change", "key_right", model::InputAction::UiRight, true);
@@ -932,6 +1097,17 @@ namespace widgets
 			Show("back", model::InputAction::UiBack, "HINT_BACK");
 			Show("change", model::InputAction::UiRight, "HINT_CHANGE");
 			Show("tabs", model::InputAction::NextTab, "HINT_TABS");
+			// A selected hold button changes the prompt: the same key, held.
+			const Button* const Held = Button::GetFocusedHold();
+			LayoutWidget* const Select = Hints->FindWidget("select");
+			LayoutWidget* const HoldRing = Select->FindWidget("key")->FindWidget("hold");
+			Select->FindWidget("key")->SetPartVisible("hold", Held != nullptr);
+			if (Held)
+			{
+				Select->SetText("text", Strings.GetString("HINT_HOLD"));
+				HoldRing->SetRingSweep("track", 1.0f);
+				HoldRing->SetRingSweep("arc", Held->GetHoldProgress());
+			}
 			WidgetFactory::SetKeycap(Hints->FindWidget("tabs")->FindWidget("key"), model::InputContext::Menu, model::InputAction::PrevTab);
 			WidgetFactory::SetKeycap(Hints->FindWidget("tabs")->FindWidget("key_right"), model::InputContext::Menu, model::InputAction::NextTab);
 			Hints->FindWidget("tabs")->setVisible(GTabsHintOwners > 0);
@@ -941,7 +1117,7 @@ namespace widgets
 			Hints->setVisible(bInForOverlay || !Overlay::IsShown());
 		};
 		Refresh(0.0f);
-		Hints->schedule(Refresh, "control_hints");
+		AddFrameTicker(Hints, Refresh);
 		if (!bInForOverlay)
 		{
 			return Hints;
@@ -1019,6 +1195,7 @@ namespace widgets
 			return Created;
 		}
 		Created->SetStyle(Item->Style);
+		Created->SetTrigger(Item->Trigger);
 		if (Item->FontSize > 0.0f)
 		{
 			Created->SetFontSize(Item->FontSize);
@@ -1122,6 +1299,7 @@ namespace widgets
 				return;
 			}
 			InButton.SetStyle(InEntry.Item->Style);
+			InButton.SetTrigger(InEntry.Item->Trigger);
 			InButton.SetEnabled(InEntry.bEnabled);
 		}
 

@@ -198,6 +198,10 @@ WidgetStyle WidgetStyle::FromConfig(const model::IConfigNode* const InNode, TArr
 	const model::ConfigFields Repeat{ Root.Child("repeat") };
 	Repeat.Read("delay", Result.Repeat.Delay);
 	Repeat.Read("rate", Result.Repeat.Rate);
+	const model::ConfigFields Trigger{ Root.Child("trigger") };
+	Trigger.Read("hold_time", Result.Trigger.HoldTime);
+	Trigger.Read("double_click_time", Result.Trigger.DoubleClickTime);
+	Result.Trigger.Repeat = Result.Repeat;
 	return Result;
 }
 

@@ -7,7 +7,7 @@
 		"message": { "key": "CONFIRM_REMOVE_TEXT" }
 	},
 	"items": [
-		{ "id": "yes", "text": "YES", "action": "yes", "style": "danger" },
+		{ "id": "yes", "text": "YES", "action": "yes", "style": "danger", "trigger": "hold" },
 		{ "id": "no", "text": "NO", "action": "no", "default": true }
 	]
 }

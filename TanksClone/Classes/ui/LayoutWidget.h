@@ -43,6 +43,8 @@ public:
 	void SetPartOpacity(std::string_view InChild, float InOpacity);
 	void SetPartColors(std::string_view InChild, std::string_view InFill, std::string_view InBorder);
 	void SetPartFraction(std::string_view InChild, float InFraction);
+	/** A ring part as a clockwise arc from the top, InFraction of the whole circle, without the arrow head. */
+	void SetRingSweep(std::string_view InChild, float InFraction);
 	float GetPartShownFraction(std::string_view InChild) const;
 	void SetPartFillColor(std::string_view InChild, const model::Color& InColor);
 	void SetPartVisible(std::string_view InChild, bool bInVisible);
@@ -67,6 +69,8 @@ public:
 	void BindClick(std::string_view InPath, const ClickAction& InAction);
 	/** Holding the widget acts again and again (widgets.json "repeat"); a hold that did is not also a click. */
 	void SetRepeatClick(bool bInRepeat) { bRepeatClick = bInRepeat; }
+	/** Told when a clickable widget goes down and comes up again, also by leaving it. */
+	void SetPressHandler(const TFunction<void(bool), UiCallbackInlineSize>& InHandler) { OnPressChanged = InHandler; }
 	void SetEnabled(bool bInEnabled);
 	bool IsEnabled() const { return bEnabled; }
 	bool HasClickHandler() const { return static_cast<bool>(OnClickAction); }
@@ -110,6 +114,7 @@ private:
 		std::optional<model::AnimationPlayer> Player;
 		cocos2d::Vec2 LayoutPosition;
 		float BaseScaleX{ 1.0f };
+		float Sweep{ -1.0f };
 		float BaseScaleY{ 1.0f };
 		bool bHovered{ false };
 		bool bPressed{ false };
@@ -178,6 +183,9 @@ private:
 	bool bPressed{ false };
 	model::PressBehavior Press;
 	bool bRepeatClick{ false };
+	TFunction<void(bool), UiCallbackInlineSize> OnPressChanged;
 	void RepeatPress(float InDelta);
+	void StopRepeating();
+	cocos2d::EventListener* RepeatTicker{ nullptr };
 };
 } // namespace game::view::cocos

@@ -1,0 +1,7 @@
+{
+	"layout": "stack",
+	"children": [
+		{ "id": "track", "type": "ring", "size": [40, 40], "border_width": 3, "fill": [255, 255, 255, 60] },
+		{ "id": "arc", "type": "ring", "size": [40, 40], "border_width": 4, "fill": "accent" }
+	]
+}

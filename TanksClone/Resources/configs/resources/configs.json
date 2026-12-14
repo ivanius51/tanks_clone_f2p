@@ -155,6 +155,7 @@
 		"cfg.widget.hint": "configs/ui/widgets/hint.json",
 		"cfg.widget.hint_key": "configs/ui/widgets/hint_key.json",
 		"cfg.widget.hint_key_text": "configs/ui/widgets/hint_key_text.json",
+		"cfg.widget.hold_ring": "configs/ui/widgets/hold_ring.json",
 		"cfg.widget.hint_pair": "configs/ui/widgets/hint_pair.json",
 		"cfg.widget.overlay": "configs/ui/widgets/overlay.json",
 		"cfg.widget.overlay_buttons": "configs/ui/widgets/overlay_buttons.json",

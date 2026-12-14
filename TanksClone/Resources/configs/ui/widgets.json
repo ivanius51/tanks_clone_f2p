@@ -24,6 +24,7 @@
 	},
 	"button": { "height": 52, "border": 2 },
 	"repeat": { "delay": 0.275, "rate": 0.05 },
+	"trigger": { "hold_time": 0.8, "double_click_time": 0.3 },
 	"button_styles": {
 		"default": {
 			"fill": "button", "pressed": "button_pressed", "disabled": "button_disabled",

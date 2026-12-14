@@ -2,6 +2,7 @@
 	"layout": "stack",
 	"children": [
 		{ "id": "image", "type": "icon", "size": [32, 32], "visible": false, "hover_opacity": 0.75 },
-		{ "id": "cap", "type": "widget", "widget": "hint_key_text" }
+		{ "id": "cap", "type": "widget", "widget": "hint_key_text" },
+		{ "id": "hold", "type": "widget", "widget": "hold_ring", "visible": false }
 	]
 }

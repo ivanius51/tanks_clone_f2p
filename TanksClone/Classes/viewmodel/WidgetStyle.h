@@ -6,6 +6,7 @@
 #include "model/render/Gradient.h"
 #include "model/render/TextSize.h"
 #include "model/base/MathTypes.h"
+#include "model/input/ActionTrigger.h"
 #include "model/ui/PressBehavior.h"
 #include "templates/TContainers.h"
 
@@ -74,6 +75,7 @@ struct WidgetStyle
 	float HintsMargin{ 12.0f };
 
 	model::RepeatRules Repeat;
+	model::TriggerRules Trigger;
 
 	ButtonStyle DefaultButton;
 	TArray<std::pair<std::string, ButtonStyle>> ButtonStyles;

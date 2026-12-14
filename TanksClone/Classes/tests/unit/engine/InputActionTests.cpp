@@ -226,6 +226,26 @@ void AddInputActionTests(TestSuite& InSuite)
 			}
 			Input.RemoveListener(Listener);
 			InContext.Expect(Input.GetLastDevice() == Device, "the prompts do not change"); });
+	InSuite.Add("Input: a hold button fires only after being held", [](TestContext& InContext)
+		{
+			int Fired{ 0 };
+			auto* const Button{ view::cocos::widgets::Button::create("Yes", cocos2d::Size(200.0f, 52.0f), [&Fired]()
+				{ ++Fired; }) };
+			Button->SetTrigger(model::ActionTrigger::Hold);
+			InContext.Expect(Button->IsHoldButton(), "it has a ring");
+			Button->StartHold();
+			Button->update(0.2f);
+			Button->EndHold();
+			InContext.ExpectEqual(Fired, 0, "a tap does nothing");
+			Button->StartHold();
+			Button->update(1.0f);
+			Button->update(1.0f);
+			Button->EndHold();
+			InContext.ExpectEqual(Fired, 1, "held: once");
+			Button->StartHold();
+			Button->SetEnabled(false);
+			Button->update(1.0f);
+			InContext.ExpectEqual(Fired, 1, "disabled mid-hold: nothing"); });
 	InSuite.Add("Input: a release lost during a fade does not swallow the next press", [](TestContext& InContext)
 		{
 						const auto Root{ JsonConfigNode::Parse(cocos2d::FileUtils::getInstance()->getStringFromFile("configs/input/input.json"), "input.json") };

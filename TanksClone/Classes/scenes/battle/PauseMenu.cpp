@@ -54,7 +54,11 @@ void PauseMenu::SetPaused(const bool bInPaused)
 					ShowPauseMenu("coop");
 				} });
 		ShowPauseMenu();
-		cocos2d::Director::getInstance()->pause();
+		cocos2d::Director* const Director = cocos2d::Director::getInstance();
+		const float Interval{ Director->getAnimationInterval() };
+		Director->pause();
+		// pause() drops to 4 frames a second; a held button's ring has to move smoothly.
+		Director->setAnimationInterval(Interval);
 	}
 	else
 	{
@@ -188,8 +192,11 @@ void PauseMenu::ShowPauseMenu(const std::string& InFocusId)
 			if (bHasSecond)
 			{
 				// Freeing the slot tells the slot handler, which draws the menu again.
-				ShowConfirm(ids::menus::ConfirmRemove, []()
-					{ GameContext::Get<InputManager>().UnbindSlot(1); });
+				ShowConfirm(ids::menus::ConfirmRemove, [this]()
+					{
+						GameContext::Get<InputManager>().UnbindSlot(1);
+						// The slot handler leaves an open question alone, so this closes it.
+						ShowPauseMenu("coop"); });
 				return;
 			}
 			Manager.ToggleJoin();

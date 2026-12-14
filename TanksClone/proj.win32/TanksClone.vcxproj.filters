@@ -1418,6 +1418,9 @@
     <ClInclude Include="..\Classes\model\editor\LitClassesWriter.h">
       <Filter>Classes\model\editor</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\model\input\ActionTrigger.h">
+      <Filter>Classes\model\input</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\model\input\DeviceRegistry.h">
       <Filter>Classes\model\input</Filter>
     </ClInclude>
@@ -2171,6 +2174,9 @@
     <ClInclude Include="..\Classes\ui\ForestTileLayer.h">
       <Filter>Classes\ui</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\ui\FrameTicker.h">
+      <Filter>Classes\ui</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\ui\GradientDraw.h">
       <Filter>Classes\ui</Filter>
     </ClInclude>
@@ -2592,6 +2598,9 @@
     </ClCompile>
     <ClCompile Include="..\Classes\model\editor\LevelLegend.cpp">
       <Filter>Classes\model\editor</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\input\ActionTrigger.cpp">
+      <Filter>Classes\model\input</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\model\input\DeviceRegistry.cpp">
       <Filter>Classes\model\input</Filter>
@@ -3176,6 +3185,9 @@
       <Filter>Classes\ui</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\ui\ForestTileLayer.cpp">
+      <Filter>Classes\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\ui\FrameTicker.cpp">
       <Filter>Classes\ui</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\ui\GradientDraw.cpp">

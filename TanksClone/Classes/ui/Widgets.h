@@ -9,6 +9,7 @@
 #include "cocos2d.h"
 
 #include "core/ResourceIds.h"
+#include "model/input/ActionTrigger.h"
 #include "model/ui/PressBehavior.h"
 #include "viewmodel/MenuDef.h"
 #include "viewmodel/WidgetStyle.h"
@@ -105,11 +106,23 @@ namespace widgets
 		void SetSlide(const TFunction<void(float), UiCallbackInlineSize>& InSlide);
 		void SetFillFraction(float InFraction);
 		void update(float InDelta) override;
+		/** Hold: the button acts only after being held, and shows a ring. Other triggers leave it an ordinary button. */
+		void SetTrigger(model::ActionTrigger InTrigger);
+		bool IsHoldButton() const { return Ring != nullptr; }
+		/** A confirm key or the pointer goes down on a hold button, and comes up again. */
+		void StartHold();
+		void EndHold();
+		float GetHoldProgress() const { return Hold.GetProgress(); }
+		/** The selected hold button on screen, for the control hints; none: nullptr. */
+		static Button* GetFocusedHold();
 
 	private:
 		bool init(const std::string& InText, const cocos2d::Size& InSize, const TFunction<void(), UiCallbackInlineSize>& InCallback);
 		void Redraw();
 		void DrawControls();
+		void ShowHold();
+		void StartTicking();
+		void StopTicking();
 		void SlideTo(const cocos2d::Touch* InTouch);
 		void UpdateContentSize();
 		void LayoutRow();
@@ -135,6 +148,10 @@ namespace widgets
 		bool bActive{ false };
 		bool bEnabled{ true };
 		model::PressBehavior Press;
+		model::TriggerTracker Hold;
+		cocos2d::EventListener* Ticker{ nullptr };
+		LayoutWidget* Ring{ nullptr };
+		cocos2d::Label* HoldLabel{ nullptr };
 		cocos2d::Vec2 Pointer;
 		bool bPointerInside{ false };
 		Control CurrentControl{ Control::None };

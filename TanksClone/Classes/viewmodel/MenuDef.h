@@ -2,6 +2,7 @@
 
 #include <string>
 
+#include "model/input/ActionTrigger.h"
 #include "model/base/JsonValue.h"
 #include "templates/TContainers.h"
 
@@ -44,6 +45,8 @@ struct MenuItemDef
 	bool bDebug{ false };
 	bool bDefault{ false };
 	bool bCancel{ false };
+	/** "trigger": how the button has to be pressed ("hold" for what cannot be undone). */
+	model::ActionTrigger Trigger{ model::ActionTrigger::Press };
 
 	static MenuItemDef FromConfig(const model::IConfigNode& InNode);
 	model::JsonValue ToConfig() const;

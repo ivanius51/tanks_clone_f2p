@@ -42,6 +42,7 @@ MenuItemDef MenuItemDef::FromConfig(const model::IConfigNode& InNode)
 	Result.bDebug = InNode.GetValueOr("debug", false);
 	Result.bDefault = InNode.GetValueOr("default", false);
 	Result.bCancel = InNode.GetValueOr("cancel", false);
+	model::EnumFromName(InNode.GetValueOr("trigger", ""), Result.Trigger);
 	return Result;
 }
 
@@ -107,6 +108,10 @@ model::JsonValue MenuItemDef::ToConfig() const
 	if (bCancel)
 	{
 		Out["cancel"] = model::JsonValue(true);
+	}
+	if (Trigger != model::ActionTrigger::Press)
+	{
+		Out["trigger"] = model::JsonValue(std::string(model::GetTriggerName(Trigger)));
 	}
 	if (bDebug)
 	{

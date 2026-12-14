@@ -12,6 +12,7 @@
 #include "services/ResourceManager.h"
 #include "view/cocos/FrameLookup.h"
 #include "model/render/RichText.h"
+#include "ui/FrameTicker.h"
 #include "ui/HoverManager.h"
 #include "services/StringsManager.h"
 #include "services/UiStyle.h"
@@ -507,8 +508,9 @@ void LayoutWidget::SetClickHandler(const ClickAction& InAction)
 			Press.Press(0);
 			if (bRepeatClick)
 			{
-				schedule([this](const float InDelta)
-					{ RepeatPress(InDelta); }, "press_repeat");
+				StopRepeating();
+				RepeatTicker = AddFrameTicker(this, [this](const float InDelta)
+					{ RepeatPress(InDelta); });
 			}
 		}
 		SetPressed(bHit);
@@ -519,13 +521,13 @@ void LayoutWidget::SetClickHandler(const ClickAction& InAction)
 	Listener->onTouchCancelled = [this](cocos2d::Touch*, cocos2d::Event*)
 	{
 		Press.Cancel();
-		unschedule("press_repeat");
+		StopRepeating();
 		SetPressed(false);
 	};
 	Listener->onTouchEnded = [this](cocos2d::Touch* const InTouch, cocos2d::Event*)
 	{
 		const bool bClick{ Press.Release(IsInsideTouch(InTouch)) };
-		unschedule("press_repeat");
+		StopRepeating();
 		SetPressed(false);
 		if (bClick && bEnabled && OnClickAction)
 		{
@@ -539,6 +541,15 @@ void LayoutWidget::SetClickHandler(const ClickAction& InAction)
 	}
 }
 
+void LayoutWidget::StopRepeating()
+{
+	if (RepeatTicker)
+	{
+		getEventDispatcher()->removeEventListener(RepeatTicker);
+		RepeatTicker = nullptr;
+	}
+}
+
 void LayoutWidget::RepeatPress(const float InDelta)
 {
 	// A leaving scene keeps its timers during a fade but gets no release: stop there.
@@ -546,7 +557,7 @@ void LayoutWidget::RepeatPress(const float InDelta)
 	if (!bEnabled || !IsShownInScene() || !OnClickAction || bLeaving)
 	{
 		Press.Cancel();
-		unschedule("press_repeat");
+		StopRepeating();
 		SetPressed(false);
 		return;
 	}
@@ -695,6 +706,10 @@ void LayoutWidget::SetPressed(const bool bInPressed)
 		{
 			Current.Sub->SetPressed(bInPressed);
 		}
+	}
+	if (OnPressChanged)
+	{
+		OnPressChanged(bInPressed);
 	}
 }
 
@@ -1202,6 +1217,16 @@ void LayoutWidget::DrawRectGrid(Part& InOutPart)
 	}
 }
 
+void LayoutWidget::SetRingSweep(const std::string_view InChild, const float InFraction)
+{
+	Part* const Entry = FindEntry(InChild);
+	if (Entry && Entry->Def.Part == viewmodel::WidgetPart::Ring)
+	{
+		Entry->Sweep = std::clamp(InFraction, 0.0f, 1.0f);
+		DrawRing(*Entry);
+	}
+}
+
 void LayoutWidget::DrawRing(Part& InOutPart)
 {
 	InOutPart.Drawing->clear();
@@ -1214,8 +1239,15 @@ void LayoutWidget::DrawRing(Part& InOutPart)
 	const cocos2d::Color4F Color(ToCocos(*Fill));
 	const float Thickness{ InOutPart.Def.BorderWidth };
 	constexpr int Segments{ 24 };
-	constexpr float StartAngle{ 0.5f };
-	constexpr float EndAngle{ 5.5f };
+	const bool bArc{ InOutPart.Sweep >= 0.0f };
+	if (bArc && InOutPart.Sweep <= 0.0f)
+	{
+		return;
+	}
+	constexpr float Top{ 1.5707963f };
+	constexpr float FullTurn{ 6.2831853f };
+	const float StartAngle{ bArc ? Top : 0.5f };
+	const float EndAngle{ bArc ? Top - FullTurn * InOutPart.Sweep : 5.5f };
 	const auto Point = [](const float InAngle, const float InRadius)
 	{
 		return cocos2d::Vec2(std::cos(InAngle), std::sin(InAngle)) * InRadius;
@@ -1226,6 +1258,10 @@ void LayoutWidget::DrawRing(Part& InOutPart)
 		const float To{ StartAngle + (EndAngle - StartAngle) * (Step + 1) / Segments };
 		const std::array<cocos2d::Vec2, 4> Quad{ Point(From, Radius + Thickness / 2), Point(To, Radius + Thickness / 2), Point(To, Radius - Thickness / 2), Point(From, Radius - Thickness / 2) };
 		InOutPart.Drawing->drawSolidPoly(Quad.data(), static_cast<unsigned int>(Quad.size()), Color);
+	}
+	if (bArc)
+	{
+		return;
 	}
 	const cocos2d::Vec2 Forward(-std::sin(EndAngle), std::cos(EndAngle));
 	const float Head{ Thickness * 2.2f };

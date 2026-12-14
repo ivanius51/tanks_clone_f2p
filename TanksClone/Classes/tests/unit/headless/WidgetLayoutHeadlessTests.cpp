@@ -59,6 +59,7 @@
 #include "model/physics/GridPath.h"
 #include "model/render/Animation.h"
 #include "model/ui/PressBehavior.h"
+#include "model/input/ActionTrigger.h"
 #include "model/render/BarMeter.h"
 #include "model/progression/HoverBook.h"
 #include "model/render/MapCamera.h"
@@ -556,6 +557,47 @@ void AddWidgetLayoutHeadlessTests(TestSuite& InSuite)
 						const viewmodel::MenuDef Reread{ viewmodel::MenuDef::FromConfig(Reader.GetConfig("menu"), Source->Id) };
 						InContext.Expect(Reread.Items.Size() == Session.GetDef().Items.Size() && Reread.Items[0].bDebug, "the saved text reads back as the same menu"); });
 
+	InSuite.Add("Trigger: a hold fires once after its time, an early release asks to hold and drains", [](TestContext& InContext)
+		{
+			const model::TriggerRules Rules;
+			model::TriggerTracker Hold;
+			Hold.SetTrigger(model::ActionTrigger::Hold);
+			InContext.Expect(!Hold.Press(Rules) && !Hold.Advance(0.4f, Rules), "not yet");
+			InContext.ExpectNear(Hold.GetProgress(), 0.5f, 0.001f, "half way");
+			InContext.Expect(!Hold.Release() && Hold.IsAskingToHold(), "let go early");
+			Hold.Advance(2.0f, Rules);
+			InContext.Expect(Hold.IsIdle(), "drained");
+			Hold.Press(Rules);
+			InContext.Expect(Hold.Advance(0.9f, Rules) && !Hold.Advance(0.9f, Rules), "fires once");
+			Hold.Release();
+			InContext.Expect(!Hold.IsAskingToHold(), "a finished hold asks nothing"); });
+	InSuite.Add("Trigger: press, release, down and double click each fire at their own moment", [](TestContext& InContext)
+		{
+			const model::TriggerRules Rules;
+			model::TriggerTracker Tracker;
+			InContext.Expect(Tracker.Press(Rules) && !Tracker.Release(), "press");
+			Tracker.SetTrigger(model::ActionTrigger::Release);
+			InContext.Expect(!Tracker.Press(Rules) && Tracker.Release(), "release");
+			Tracker.SetTrigger(model::ActionTrigger::Down);
+			InContext.Expect(Tracker.Press(Rules) && Tracker.Advance(0.4f, Rules), "down acts and repeats");
+			Tracker.Release();
+			Tracker.SetTrigger(model::ActionTrigger::DoubleClick);
+			InContext.Expect(!Tracker.Press(Rules), "first click");
+			Tracker.Release();
+			Tracker.Advance(0.1f, Rules);
+			InContext.Expect(Tracker.Press(Rules), "second click in time");
+			Tracker.Release();
+			Tracker.Press(Rules);
+			Tracker.Release();
+			Tracker.Advance(1.0f, Rules);
+			InContext.Expect(!Tracker.Press(Rules), "too late is a first click again"); });
+	InSuite.Add("MenuDef: what cannot be undone is confirmed by holding", [](TestContext& InContext)
+		{
+			for (const std::string_view Id : { ids::menus::ConfirmNewGame, ids::menus::ConfirmRemove })
+			{
+				const viewmodel::MenuDef* const Confirm = GameContext::Get<UiStyle>().FindMenu(Id);
+				InContext.Expect(Confirm && !Confirm->Items.IsEmpty() && Confirm->Items[0].Trigger == model::ActionTrigger::Hold, "yes is held");
+			} });
 	InSuite.Add("MenuDef: a destructive confirmation focuses No and cancels with it", [](TestContext& InContext)
 		{
 						const viewmodel::MenuDef* const Confirm = GameContext::Get<UiStyle>().FindMenu(ids::menus::ConfirmNewGame);
