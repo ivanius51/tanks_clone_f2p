@@ -2,7 +2,7 @@
 	"layout": "row",
 	"gap": 6,
 	"children": [
-		{ "id": "key", "type": "widget", "widget": "keycap" },
-		{ "id": "text", "type": "label", "font_size": 18, "text_color": "text_dim" }
+		{ "id": "key", "type": "widget", "widget": "hint_key" },
+		{ "id": "text", "type": "label", "font_size": 18, "text_color": "text_dim", "hover_opacity": 0.75 }
 	]
 }

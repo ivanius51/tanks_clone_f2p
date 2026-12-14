@@ -65,6 +65,8 @@ public:
 	void SetTextAtPath(std::string_view InPath, const std::string& InText);
 	void SetClickHandler(const ClickAction& InAction);
 	void BindClick(std::string_view InPath, const ClickAction& InAction);
+	/** Holding the widget acts again and again (widgets.json "repeat"); a hold that did is not also a click. */
+	void SetRepeatClick(bool bInRepeat) { bRepeatClick = bInRepeat; }
 	void SetEnabled(bool bInEnabled);
 	bool IsEnabled() const { return bEnabled; }
 	bool HasClickHandler() const { return static_cast<bool>(OnClickAction); }
@@ -175,5 +177,7 @@ private:
 	bool bHovered{ false };
 	bool bPressed{ false };
 	model::PressBehavior Press;
+	bool bRepeatClick{ false };
+	void RepeatPress(float InDelta);
 };
 } // namespace game::view::cocos

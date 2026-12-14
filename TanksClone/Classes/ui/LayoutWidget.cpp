@@ -505,6 +505,11 @@ void LayoutWidget::SetClickHandler(const ClickAction& InAction)
 		if (bHit)
 		{
 			Press.Press(0);
+			if (bRepeatClick)
+			{
+				schedule([this](const float InDelta)
+					{ RepeatPress(InDelta); }, "press_repeat");
+			}
 		}
 		SetPressed(bHit);
 		return IsShownInScene() && IsInsideTouch(InTouch);
@@ -514,11 +519,13 @@ void LayoutWidget::SetClickHandler(const ClickAction& InAction)
 	Listener->onTouchCancelled = [this](cocos2d::Touch*, cocos2d::Event*)
 	{
 		Press.Cancel();
+		unschedule("press_repeat");
 		SetPressed(false);
 	};
 	Listener->onTouchEnded = [this](cocos2d::Touch* const InTouch, cocos2d::Event*)
 	{
 		const bool bClick{ Press.Release(IsInsideTouch(InTouch)) };
+		unschedule("press_repeat");
 		SetPressed(false);
 		if (bClick && bEnabled && OnClickAction)
 		{
@@ -529,6 +536,25 @@ void LayoutWidget::SetClickHandler(const ClickAction& InAction)
 	if (Outer && isRunning() && IsHoverable())
 	{
 		GameContext::Get<HoverManager>().Register(this);
+	}
+}
+
+void LayoutWidget::RepeatPress(const float InDelta)
+{
+	// A leaving scene keeps its timers during a fade but gets no release: stop there.
+	const bool bLeaving{ getScene() != cocos2d::Director::getInstance()->getRunningScene() };
+	if (!bEnabled || !IsShownInScene() || !OnClickAction || bLeaving)
+	{
+		Press.Cancel();
+		unschedule("press_repeat");
+		SetPressed(false);
+		return;
+	}
+	if (Press.Repeat(InDelta, bPressed, GameContext::Get<UiStyle>().GetWidgets().Repeat))
+	{
+		// The action may replace the scene and delete this widget.
+		const cocos2d::RefPtr<LayoutWidget> Keep{ this };
+		OnClickAction();
 	}
 }
 
@@ -664,6 +690,10 @@ void LayoutWidget::SetPressed(const bool bInPressed)
 		if (Current.Def.PressFill.IsSet())
 		{
 			Resize(Current, Current.Size);
+		}
+		if (Current.Sub)
+		{
+			Current.Sub->SetPressed(bInPressed);
 		}
 	}
 }

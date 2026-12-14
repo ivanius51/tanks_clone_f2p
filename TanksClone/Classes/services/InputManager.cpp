@@ -249,6 +249,13 @@ void InputManager::ReleaseAll()
 	}
 }
 
+void InputManager::Trigger(const model::InputAction InAction)
+{
+	// A click comes from the mouse side, never from a pad: screens that care must not read it as one.
+	Dispatch(model::InputEvent{ InAction, true, 0, model::InputDevice::Keyboard });
+	Dispatch(model::InputEvent{ InAction, false, 0, model::InputDevice::Keyboard });
+}
+
 void InputManager::Init()
 {
 	ReleaseAll();

@@ -73,6 +73,8 @@ public:
 	using SlotHandler = TFunction<void(const model::SlotChange&)>;
 	void SetSlotHandler(const SlotHandler& InHandler);
 	void ReleaseAll();
+	/** Raises the action as a button pressed and let go would (a clicked hint). The last-used device stays, so prompts do not change. */
+	void Trigger(model::InputAction InAction);
 
 	const model::InputBindings& GetBindings() const;
 	/** The label of the action's button on the device the player of the slot uses (the key hints of each player). */

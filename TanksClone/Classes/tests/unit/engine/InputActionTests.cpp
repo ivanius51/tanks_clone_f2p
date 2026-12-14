@@ -19,6 +19,7 @@
 #include "2d/CCFontAtlas.h"
 #include "2d/CCFontAtlasCache.h"
 #include "ui/CocosConvert.h"
+#include "services/InputManager.h"
 #include "core/ConfigReader.h"
 #include "core/DataConverter.h"
 #include "core/GameConstants.h"
@@ -199,6 +200,32 @@ void AddInputActionTests(TestSuite& InSuite)
 						Stack.OnButton(KeyButton(view::cocos::CocosKeyboardInput::ToKey(cocos2d::EventKeyboard::KeyCode::KEY_RIGHT_ARROW)), true);
 						InContext.Expect(!Events.IsEmpty() && Events[0].Action == InputAction::UiRight, "Right adjusts a setting up"); });
 
+	InSuite.Add("Input: a clicked hint raises its action once and keeps the last device", [](TestContext& InContext)
+		{
+			InputManager& Input{ GameContext::Get<InputManager>() };
+			auto* const Hints{ CheckedCast<view::cocos::LayoutWidget>(view::cocos::widgets::CreateControlHints()) };
+			TArray<model::InputEvent> Events;
+			const model::InputDevice Device{ Input.GetLastDevice() };
+			const auto Listener{ Input.AddListener([&Events](const model::InputEvent& InEvent)
+				{ Events.PushBack(InEvent); }) };
+			const auto Key = [Hints](const char* const InHint, const char* const InKey)
+			{ return Hints->FindWidget(InHint)->FindWidget(InKey); };
+			const std::pair<view::cocos::LayoutWidget*, model::InputAction> Buttons[]{
+				{ Hints->FindWidget("select"), model::InputAction::UiConfirm },
+				{ Hints->FindWidget("back"), model::InputAction::UiBack },
+				{ Key("change", "key"), model::InputAction::UiLeft },
+				{ Key("change", "key_right"), model::InputAction::UiRight },
+				{ Key("tabs", "key"), model::InputAction::PrevTab },
+				{ Key("tabs", "key_right"), model::InputAction::NextTab }
+			};
+			for (const auto& [Button, Action] : Buttons)
+			{
+				Events.Clear();
+				InContext.Expect(Button->Click(), "the hint is a button");
+				InContext.Expect(Events.Size() == 2 && Events[0].Action == Action && Events[0].bPressed && !Events[1].bPressed, "pressed and released once");
+			}
+			Input.RemoveListener(Listener);
+			InContext.Expect(Input.GetLastDevice() == Device, "the prompts do not change"); });
 	InSuite.Add("Input: a release lost during a fade does not swallow the next press", [](TestContext& InContext)
 		{
 						const auto Root{ JsonConfigNode::Parse(cocos2d::FileUtils::getInstance()->getStringFromFile("configs/input/input.json"), "input.json") };

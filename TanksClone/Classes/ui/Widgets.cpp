@@ -901,6 +901,24 @@ namespace widgets
 		{
 			return cocos2d::Node::create();
 		}
+		// The hints are buttons too: a click acts as the input they show.
+		const auto Bind = [Hints](const char* const InHint, const char* const InKey, const model::InputAction InAction, const bool bInRepeat)
+		{
+			LayoutWidget* const Hint = Hints->FindWidget(InHint);
+			LayoutWidget* const Target = Hint && InKey ? Hint->FindWidget(InKey) : Hint;
+			if (Target)
+			{
+				Target->SetRepeatClick(bInRepeat);
+				Target->SetClickHandler([InAction]()
+					{ GameContext::Get<InputManager>().Trigger(InAction); });
+			}
+		};
+		Bind("select", nullptr, model::InputAction::UiConfirm, false);
+		Bind("back", nullptr, model::InputAction::UiBack, false);
+		Bind("change", "key", model::InputAction::UiLeft, true);
+		Bind("change", "key_right", model::InputAction::UiRight, true);
+		Bind("tabs", "key", model::InputAction::PrevTab, false);
+		Bind("tabs", "key_right", model::InputAction::NextTab, false);
 		const auto Refresh = [Hints, bInForOverlay](float)
 		{
 			const StringsManager& Strings{ GameContext::Get<StringsManager>() };
