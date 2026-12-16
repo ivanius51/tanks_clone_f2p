@@ -69,6 +69,7 @@
 #include "model/combat/BulletClash.h"
 #include "model/combat/HitResolver.h"
 #include "model/combat/PickupLifetime.h"
+#include "model/combat/ShellFlight.h"
 #include "model/combat/WaveSchedule.h"
 #include "model/ai/AiFeatureSet.h"
 #include "model/ai/AiTactic.h"
@@ -1431,5 +1432,23 @@ void ApplyAttachment(const model::Attachment&, model::AttachmentSet::EChange) ov
 						InContext.Expect(Schedule.Step(0.0f, 0).bSpawnDue && Schedule.PeekSpawner() == 'G', "the replacement is due next");
 						Schedule.Commit();
 						InContext.Expect(Schedule.GetPending() == 1, "committed enemy is pending"); });
+
+	InSuite.Add("Shell flight: lifetime and range limits, 0 means no limit, reset clears everything", [](TestContext& InContext)
+		{
+						model::ShellFlight Flight;
+						InContext.Expect(!Flight.AdvanceAge(100.0f) && !Flight.IsRangeReached(), "no limits by default");
+						Flight.Reset();
+						Flight.SetLifetime(1.0f);
+						Flight.SetRange(100.0f);
+						Flight.SetBouncesLeft(2);
+						Flight.SetClashHealth(3);
+						InContext.Expect(!Flight.AdvanceAge(0.5f) && Flight.AdvanceAge(0.5f), "the lifetime runs out at 1 s");
+						Flight.AddTravel(60.0f);
+						InContext.Expect(!Flight.IsRangeReached(), "60 of 100");
+						Flight.AddTravel(40.0f);
+						InContext.Expect(Flight.IsRangeReached(), "100 of 100");
+						InContext.Expect(Flight.GetBouncesLeft() == 2 && Flight.GetClashHealth() == 3 && Flight.GetRange() == 100.0f, "values are kept");
+						Flight.Reset();
+						InContext.Expect(Flight.GetAge() == 0.0f && Flight.GetBouncesLeft() == 0 && Flight.GetClashHealth() == 1 && !Flight.IsRangeReached(), "reset clears"); });
 }
 } // namespace game::tests

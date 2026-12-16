@@ -5,6 +5,7 @@
 #include "game/PhysicsManager.h"
 #include "game/objects/PhysicsObject.h"
 #include "model/combat/LobFlight.h"
+#include "model/combat/ShellFlight.h"
 
 namespace game
 {
@@ -61,14 +62,10 @@ private:
 	float NearChipReach{ 0.0f };
 	int ChipDamage{ 2 };
 	bool bBreaksStone{ false };
-	float Range{ 0.0f };
 	std::string EdgeEffect;
 	std::string FadeEffect;
 	std::string BlastEffect;
-	float Travelled{ 0.0f };
-	int BouncesLeft{ 0 };
-	float Lifetime{ 0.0f };
-	float Age{ 0.0f };
+	model::ShellFlight Shell;
 	bool bLobbed{ false };
 	bool bFriendlyFire{ false };
 	/** Fired by the tank of a player who left. */
@@ -77,7 +74,6 @@ private:
 	std::int8_t OwnerSeat{ -1 };
 	float FriendlyFireShare{ 1.0f };
 	bool bClash{ false };
-	int ClashHealth{ 1 };
 	model::Vec2f FiredFrom;
 	bool bFiredFromKnown{ false };
 	model::BodyId FlightBody;
