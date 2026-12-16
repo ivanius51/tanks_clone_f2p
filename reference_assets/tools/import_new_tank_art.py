@@ -86,7 +86,7 @@ def load(folder, name):
 
 
 def save(name, image):
-    image.save(os.path.join(PLAYER, "player_tank_%s.png" % name))
+    sheet_tools.defringe(image).save(os.path.join(PLAYER, "player_tank_%s.png" % name))
 
 
 def main():

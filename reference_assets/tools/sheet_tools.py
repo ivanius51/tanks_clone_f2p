@@ -18,6 +18,23 @@ def resize(image, size):
     return Image.fromarray(np.dstack([np.clip(color, 0, 255), alpha_out * 255.0]).astype(np.uint8), "RGBA")
 
 
+def defringe(image, solid=0.9):
+    """Edge pixels (alpha below `solid`) take the colour of the nearest solid interior pixel; alpha is kept.
+
+    The generated tanks have a 2-3px soft alpha ramp whose colour is a dark grey outline. The recolour shader only paints
+    light grey, so that ring stayed unpainted and showed as a grey outline around a coloured tank. Idempotent.
+    """
+    rgba = np.array(image.convert("RGBA"))
+    core = rgba[..., 3] >= solid * 255
+    if not core.any():
+        return image.convert("RGBA")
+    edge = ~core
+    _, (rows, cols) = ndi.distance_transform_edt(edge, return_indices=True)
+    rgba[..., :3][edge] = rgba[..., :3][rows[edge], cols[edge]]
+    rgba[rgba[..., 3] == 0] = 0  # fully clear pixels stay (0, 0, 0, 0) for packing
+    return Image.fromarray(rgba, "RGBA")
+
+
 def bbox(image):
     return image.getchannel("A").point(lambda v: 255 if v > OPAQUE else 0).getbbox()
 
