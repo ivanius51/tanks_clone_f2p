@@ -18,21 +18,26 @@ def resize(image, size):
     return Image.fromarray(np.dstack([np.clip(color, 0, 255), alpha_out * 255.0]).astype(np.uint8), "RGBA")
 
 
-def defringe(image, solid=0.9):
-    """Edge pixels (alpha below `solid`) take the colour of the nearest solid interior pixel; alpha is kept.
+INK = 70  # a visible source pixel darker than this (luma) is outline ink
+INK_COVER = 0.2  # a resized pixel at least this much covered by ink takes the ink colour
 
-    The generated tanks have a 2-3px soft alpha ramp whose colour is a dark grey outline. The recolour shader only paints
-    light grey, so that ring stayed unpainted and showed as a grey outline around a coloured tank. Idempotent.
-    """
-    rgba = np.array(image.convert("RGBA"))
-    core = rgba[..., 3] >= solid * 255
-    if not core.any():
-        return image.convert("RGBA")
-    edge = ~core
-    _, (rows, cols) = ndi.distance_transform_edt(edge, return_indices=True)
-    rgba[..., :3][edge] = rgba[..., :3][rows[edge], cols[edge]]
-    rgba[rgba[..., 3] == 0] = 0  # fully clear pixels stay (0, 0, 0, 0) for packing
-    return Image.fromarray(rgba, "RGBA")
+
+def resize_inked(image, size, cover=None):
+    """Alpha-correct resize that keeps the black outline: a plain average of a 1px black line and the white body turns
+    grey when the picture shrinks 3-4x (the generated tanks), which reads as a grey border. Pixels the ink covers enough
+    get the ink's own colour instead."""
+    rgba = np.array(image.convert("RGBA")).astype(np.float32)
+    alpha = rgba[..., 3] / 255.0
+    luma = rgba[..., :3] @ np.array([0.299, 0.587, 0.114], np.float32)
+    ink = ((luma < INK) & (alpha > 0.1)).astype(np.float32) * alpha
+    planes = [ink] + [rgba[..., c] * ink for c in range(3)]
+    small = [np.array(Image.fromarray(p).resize(size, Image.BOX)) for p in planes]
+    out = np.array(resize(image, size)).astype(np.float32)
+    coverage = small[0] / np.maximum(np.array(Image.fromarray(alpha).resize(size, Image.BOX)), 1e-4)
+    inked = (coverage >= (INK_COVER if cover is None else cover)) & (out[..., 3] > 0)
+    ink_colour = np.dstack(small[1:]) / np.maximum(small[0], 1e-4)[..., None]
+    out[..., :3][inked] = ink_colour[inked]
+    return Image.fromarray(np.clip(out + 0.5, 0, 255).astype(np.uint8), "RGBA")
 
 
 def bbox(image):

@@ -1,8 +1,8 @@
-"""Builds the HD player tank frames (art_hd/player) from the generated white-base tank art.
+"""Builds the HD and SD player tank frames (art_hd/player, art/player at half size) from the generated white-base tank art.
 
 Sources: the generated tank sheet (reference_assets/tank Generated_Image_*.png, parts cut out of it by blob) and
 "<hatch folder>/1..6.webp" (six turret frames on a magenta background, hatch open to closed).
-All resizing is alpha-correct (sheet_tools.resize), so the parts have no light halo.
+All resizing is alpha-correct and keeps the black outline (sheet_tools.resize_inked): no light halo, no grey border.
 Every part is fitted to the bounding box the old frame of the same name had, so the game's layout (tracks at the sides,
 turret over the hull) does not change. Hatch frames share ONE transform, so they stay aligned with each other.
 
@@ -20,10 +20,12 @@ import sheet_tools
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PLAYER = os.path.join(ROOT, "art_hd", "player")
+PLAYER_SD = os.path.join(ROOT, "art", "player")
 SHEETS = sys.argv[2] if len(sys.argv) > 2 else ROOT  # the folder with the generated sheets
 # the blobs of the sheet, in the order the labelling finds them (top to bottom, left to right within a row)
 HULLS = {1: "clean", 2: "dirty", 3: "scratched", 8: "cracked", 4: "shot_up", 5: "dented", 6: "camouflage", 7: "scorched", 26: "base_plain"}
 TRACKS = {20: "track_01", 21: "track_02", 22: "track_03", 23: "track_04", 18: "track_05", 19: "track_06", 24: "track_07", 25: "track_08"}
+WRECK = 27  # the burnt-out tank, with its smoke
 TURRETS = {28: "turret_dome", 29: "turret_cannon", 33: "turret_quad", 31: "turret_heavy_hex", 32: "turret_twin", 35: "turret_mine_box", 30: "turret_ricochet_hex", 34: "turret_capped"}
 PARTS = {}
 CANVAS = (48, 58)
@@ -39,6 +41,7 @@ BOXES = {  # the old frames' bounding boxes (left, top, right, bottom)
     "turret_mine": (11, 22, 38, 51),
     "turret_ricochet": (11, 0, 38, 54),
     "turret_shotgun": (11, 14, 38, 54),
+    "wreck": (0, 8, 48, 58),
 }
 WEAPON_SOURCE = {  # old frame name -> the new turret picture
     "turret_flak": "turret_quad",
@@ -70,23 +73,40 @@ def read_parts():
     for table in (HULLS, TRACKS, TURRETS):
         for index, name in table.items():
             PARTS[name if table is not HULLS else "hull_" + name] = sheet_tools.cut(sheet, labels, objects, index)
+    PARTS["wreck"] = sheet_tools.cut(sheet, labels, objects, WRECK)
+
+
+def fit_shape(picture, box):
+    """The box shrunk to the picture's shape (centred, bottom-aligned), so the picture is not stretched."""
+    picture = sheet_tools.trim(picture)
+    width, height = box[2] - box[0], box[3] - box[1]
+    scale = min(width / picture.width, height / picture.height)
+    w, h = round(picture.width * scale), round(picture.height * scale)
+    left = box[0] + (width - w) // 2
+    return (left, box[3] - h, left + w, box[3])
 
 
 def fit(picture, box, source_box=None):
-    """The picture (cropped to source_box, or to its opaque part) scaled into box on a 48x58 canvas."""
+    """(HD, SD): the picture (cropped to source_box, or to its opaque part) scaled into box on the 48x58 canvas, and into
+    half the box on the 24x29 SD canvas. SD is cut from the source too, not shrunk from HD, so its outline stays black."""
     picture = picture.crop(source_box or picture.getchannel("A").point(lambda v: 255 if v > 20 else 0).getbbox())
-    width, height = box[2] - box[0], box[3] - box[1]
-    canvas = Image.new("RGBA", CANVAS, (0, 0, 0, 0))
-    canvas.alpha_composite(sheet_tools.resize(picture, (width, height)), (box[0], box[1]))
-    return canvas
+    frames = []
+    for scale in (1, 2):
+        left, top = box[0] // scale, box[1] // scale
+        width, height = max(1, (box[2] - box[0]) // scale), max(1, (box[3] - box[1]) // scale)
+        canvas = Image.new("RGBA", (CANVAS[0] // scale, CANVAS[1] // scale), (0, 0, 0, 0))
+        canvas.alpha_composite(sheet_tools.resize_inked(picture, (width, height), cover=0.2 if scale == 1 else 0.3), (left, top))
+        frames.append(canvas)
+    return frames
 
 
 def load(folder, name):
     return PARTS[name if folder != "hull" else name]
 
 
-def save(name, image):
-    sheet_tools.defringe(image).save(os.path.join(PLAYER, "player_tank_%s.png" % name))
+def save(name, frames):
+    for folder, image in zip((PLAYER, PLAYER_SD), frames):
+        image.save(os.path.join(folder, "player_tank_%s.png" % name))
 
 
 def main():
@@ -100,6 +120,7 @@ def main():
         track = load("tracks", name)
         save("track_left_%d" % index, fit(track, BOXES["track_left"]))
         save("track_right_%d" % index, fit(track.transpose(Image.FLIP_LEFT_RIGHT), BOXES["track_right"]))
+    save("wreck", fit(load("wreck", "wreck"), fit_shape(load("wreck", "wreck"), BOXES["wreck"])))
     for name, source in WEAPON_SOURCE.items():
         save(name, fit(load("turret", source), BOXES[name]))
     # The hatch frames: one box for all six (the union of their opaque parts), so nothing moves between frames.
@@ -113,10 +134,13 @@ def main():
     save("turret", fit(frames[-1], BOXES["turret"], union))
     save("turret_cannon", fit(frames[-1], BOXES["turret_cannon"], union))
     # The whole tank: tracks, hull, turret
-    whole = Image.new("RGBA", CANVAS, (0, 0, 0, 0))
-    for name in ("track_left_1", "track_right_1", "hull", "turret"):
-        whole.alpha_composite(Image.open(os.path.join(PLAYER, "player_tank_%s.png" % name)).convert("RGBA"))
-    whole.save(os.path.join(PLAYER, "player_tank.png"))
+    for folder in (PLAYER, PLAYER_SD):
+        whole = None
+        for name in ("track_left_1", "track_right_1", "hull", "turret"):
+            part = Image.open(os.path.join(folder, "player_tank_%s.png" % name)).convert("RGBA")
+            whole = whole or Image.new("RGBA", part.size, (0, 0, 0, 0))
+            whole.alpha_composite(part)
+        whole.save(os.path.join(folder, "player_tank.png"))
 
 
 main()
