@@ -4,6 +4,7 @@ Assembles a runnable copy of the game after a build (called by the post-build st
   1. Mirrors Resources\ to <BinDir>\Resources so the game runs from the build folder.
   2. Builds dist\<Configuration>\ with only what the game needs:
        TanksClone.exe, the engine DLLs, Resources\
+       licenses\ (the notices of the code the game adapts)
        Debug:   + TanksClone.pdb (tests: TanksClone.exe --test)
        Test:    Release optimizations with the debug tools: + TanksClone.pdb, + the Visual C++ runtime DLLs
        Release: + the Visual C++ runtime DLLs (app-local), no symbols, no tests
@@ -57,6 +58,11 @@ Sync-Folder $resources (Join-Path $binDir 'Resources')
 
 New-Item -ItemType Directory -Force $dist | Out-Null
 Sync-Folder $resources (Join-Path $dist 'Resources')
+
+# Licences of the code the game adapts: their notices travel with every copy.
+$licenses = Join-Path $dist 'licenses'
+New-Item -ItemType Directory -Force $licenses | Out-Null
+Copy-Item (Join-Path $root 'third_party\imgui\LICENSE.txt') (Join-Path $licenses 'imgui-LICENSE.txt') -Force
 
 $wanted = @($exe) + (Get-ChildItem $binDir -Filter *.dll | ForEach-Object { $_.Name })
 if ($Configuration -ne 'Release') { $wanted += 'TanksClone.pdb' }
