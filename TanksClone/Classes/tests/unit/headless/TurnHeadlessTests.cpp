@@ -1408,5 +1408,28 @@ void ApplyAttachment(const model::Attachment&, model::AttachmentSet::EChange) ov
 						model::WaveSchedule Empty;
 						Empty.Configure({});
 						InContext.Expect(Empty.IsDone() && !Empty.Step(1.0f, 0).bSpawnDue, "no waves means done"); });
+
+	InSuite.Add("Wave schedule: skip drops one entry, a replacement is sent next, empty entries finish at once", [](TestContext& InContext)
+		{
+						model::WaveRule Rule;
+						Rule.Delay = 0.0f;
+						Rule.Interval = 0.0f;
+						Rule.MaxAlive = 3;
+						Rule.Entries.PushBack({ 'E', 1 });
+						Rule.Entries.PushBack({ 'F', 0 });
+						TArray<model::WaveRule> Rules;
+						Rules.PushBack(Rule);
+						model::WaveSchedule Schedule;
+						Schedule.Configure(Rules);
+						Schedule.Step(0.0f, 0);
+						InContext.Expect(Schedule.Step(0.0f, 0).bSpawnDue && Schedule.PeekSpawner() == 'E', "a count of 0 queues nothing");
+						Schedule.Skip();
+						InContext.Expect(Schedule.GetPending() == 0, "skip is not an enemy on its way");
+						Schedule.Step(0.0f, 0);
+						InContext.Expect(Schedule.GetState() == model::WaveSchedule::EState::WaitClear, "nothing left to send");
+						Schedule.AddReplacement('G');
+						InContext.Expect(Schedule.Step(0.0f, 0).bSpawnDue && Schedule.PeekSpawner() == 'G', "the replacement is due next");
+						Schedule.Commit();
+						InContext.Expect(Schedule.GetPending() == 1, "committed enemy is pending"); });
 }
 } // namespace game::tests
