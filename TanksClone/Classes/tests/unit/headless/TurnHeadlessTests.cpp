@@ -68,6 +68,7 @@
 #include "model/base/ScriptPlayer.h"
 #include "model/combat/BulletClash.h"
 #include "model/combat/HitResolver.h"
+#include "model/combat/PickupLifetime.h"
 #include "model/ai/AiFeatureSet.h"
 #include "model/ai/AiTactic.h"
 #include "model/ai/CampWatch.h"
@@ -1336,5 +1337,19 @@ void ApplyAttachment(const model::Attachment&, model::AttachmentSet::EChange) ov
 						const model::ArmorOutcome Equal{ model::ResolveArmor(3, 3, false) };
 						InContext.Expect(Equal.Damage == 1 && Equal.bArmorAbsorbed, "armor equal to the damage still absorbs");
 						InContext.Expect(!model::ResolveArmor(4, 3, false).bArmorAbsorbed, "armor under the damage does not absorb"); });
+
+	InSuite.Add("Pickup lifetime: vanishes on time, blinks in the last seconds, a lifetime of 0 stays", [](TestContext& InContext)
+		{
+						model::PickupLifetime Forever;
+						Forever.Configure(0.0f, 2.0f, 0.1f);
+						InContext.Expect(Forever.Tick(100.0f) && Forever.IsVisible() && !Forever.IsLimited(), "no lifetime never vanishes");
+						InContext.Expect(Forever.GetSecondsLeft() == model::PickupLifetime::NeverVanishes, "and shows no time left");
+						model::PickupLifetime Life;
+						Life.Configure(10.0f, 2.0f, 0.1f);
+						InContext.Expect(Life.Tick(7.0f) && Life.IsVisible(), "steady before the blink time");
+						InContext.Expect(Life.Tick(1.15f) && !Life.IsVisible(), "dark half of a blink");
+						InContext.Expect(Life.Tick(0.1f) && Life.IsVisible(), "lit half of the next blink");
+						InContext.Expect(std::abs(Life.GetSecondsLeft() - 1.75f) < 0.001f, "seconds left");
+						InContext.Expect(!Life.Tick(2.0f), "ran out"); });
 }
 } // namespace game::tests

@@ -40,9 +40,7 @@ void Pickup::Configure(const model::JsonValue::Object& InData)
 	Amount = DataConverter::GetInt(InData, "amount", Amount);
 	BuffId = DataConverter::GetString(InData, "buff", "");
 	PickupEffect = DataConverter::GetString(InData, "pickup_effect", PickupEffect);
-	Lifetime = DataConverter::GetFloat(InData, "lifetime", Lifetime);
-	BlinkTime = DataConverter::GetFloat(InData, "blink_time", BlinkTime);
-	BlinkPeriod = std::max(0.01f, DataConverter::GetFloat(InData, "blink_period", BlinkPeriod));
+	Life.Configure(DataConverter::GetFloat(InData, "lifetime", 0.0f), DataConverter::GetFloat(InData, "blink_time", 0.0f), DataConverter::GetFloat(InData, "blink_period", 0.15f));
 
 	// "collected_by": { "types": ["Vehicle"], "teams": ["Player"] }; without it the player's vehicle collects the pickup.
 	CollectedBy = model::OverlapFilter();
@@ -84,16 +82,14 @@ void Pickup::Update(const float InDelta)
 	{
 		return;
 	}
-	if (Lifetime > 0.0f)
+	if (!Life.Tick(InDelta))
 	{
-		Age += InDelta;
-		if (Age >= Lifetime)
-		{
-			Destroy();
-			return;
-		}
-		const bool bBlinking{ Lifetime - Age < BlinkTime };
-		SetVisualVisible(!bBlinking || std::fmod(Age, BlinkPeriod * 2) < BlinkPeriod);
+		Destroy();
+		return;
+	}
+	if (Life.IsLimited())
+	{
+		SetVisualVisible(Life.IsVisible());
 	}
 
 	TArray<std::uint64_t> Inside;

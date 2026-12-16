@@ -1361,6 +1361,9 @@
     <ClInclude Include="..\Classes\model\combat\PhaseTracker.h">
       <Filter>Classes\model\combat</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\model\combat\PickupLifetime.h">
+      <Filter>Classes\model\combat</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\model\combat\ShotSide.h">
       <Filter>Classes\model\combat</Filter>
     </ClInclude>
@@ -2579,6 +2582,9 @@
       <Filter>Classes\model\combat</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\model\combat\PhaseTracker.cpp">
+      <Filter>Classes\model\combat</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\combat\PickupLifetime.cpp">
       <Filter>Classes\model\combat</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\model\combat\ShotSide.cpp">
