@@ -201,6 +201,21 @@ if(TANKS_ENABLE_DEBUG_TOOLS)
     target_compile_definitions(${APP_NAME} PRIVATE TANKS_DEBUG_TOOLS)
 endif()
 
+# Dear ImGui (MIT, third_party/imgui) for the editor panels: debug tools on Windows only (the MSBuild .sln does not compile it).
+if(TANKS_ENABLE_DEBUG_TOOLS AND WINDOWS)
+    set(TANKS_IMGUI_DIR ${CMAKE_CURRENT_SOURCE_DIR}/third_party/imgui)
+    set(TANKS_IMGUI_SOURCE
+        ${TANKS_IMGUI_DIR}/imgui.cpp
+        ${TANKS_IMGUI_DIR}/imgui_draw.cpp
+        ${TANKS_IMGUI_DIR}/imgui_tables.cpp
+        ${TANKS_IMGUI_DIR}/imgui_widgets.cpp
+        ${TANKS_IMGUI_DIR}/backends/imgui_impl_opengl3.cpp)
+    target_sources(${APP_NAME} PRIVATE ${TANKS_IMGUI_SOURCE})
+    set_source_files_properties(${TANKS_IMGUI_SOURCE} PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
+    target_include_directories(${APP_NAME} PRIVATE ${TANKS_IMGUI_DIR})
+    target_compile_definitions(${APP_NAME} PRIVATE TANKS_IMGUI)
+endif()
+
 if(APPLE)
     set_target_properties(${APP_NAME} PROPERTIES RESOURCE "${APP_UI_RES}")
     if(MACOSX)

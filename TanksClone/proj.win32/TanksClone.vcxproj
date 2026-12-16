@@ -890,6 +890,8 @@
     <ClInclude Include="..\Classes\ui\GraphicsBenchmark.h" />
     <ClInclude Include="..\Classes\ui\HoverManager.h" />
     <ClInclude Include="..\Classes\ui\Hud.h" />
+    <ClInclude Include="..\Classes\ui\imgui\ImGuiHost.h" />
+    <ClInclude Include="..\Classes\ui\imgui\WidgetEditPanel.h" />
     <ClInclude Include="..\Classes\ui\LayoutWidget.h" />
     <ClInclude Include="..\Classes\ui\MenuBuilder.h" />
     <ClInclude Include="..\Classes\ui\RenderOrder.h" />
@@ -1157,6 +1159,8 @@
     <ClCompile Include="..\Classes\ui\ForestSpriteLayer.cpp" />
     <ClCompile Include="..\Classes\ui\ForestTileLayer.cpp" />
     <ClCompile Include="..\Classes\ui\FrameTicker.cpp" />
+    <ClCompile Include="..\Classes\ui\imgui\ImGuiHost.cpp" />
+    <ClCompile Include="..\Classes\ui\imgui\WidgetEditPanel.cpp" />
     <ClCompile Include="..\Classes\ui\ShapeNode.cpp" />
     <ClCompile Include="..\Classes\ui\SquadHud.cpp" />
     <ClCompile Include="..\Classes\ui\TextInput.cpp" />

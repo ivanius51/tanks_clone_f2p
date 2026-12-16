@@ -153,6 +153,7 @@ For `WidgetEditorScene`, the gameplay effects editor and a possible level editor
 - Editor state stays engine-free (`viewmodel::*EditSession`); panels depend only on it and Dear ImGui (MIT), so they move between platforms and engines.
 - Only the backend (window, input, rendering) is per engine; the cocos one goes in `Classes/platform/cocos/`.
 - Built only with `TANKS_ENABLE_DEBUG_TOOLS`.
+- Spike (2026-12-17, branch `imgui-editor`, not merged): `ui/imgui/ImGuiHost` (render-queue node + OpenGL3 backend, polled GLFW mouse) and `ui/imgui/WidgetEditPanel` (the numbers panel over `WidgetEditSession`), opened by the "ImGui" button. Draws in screenshots; mouse clicks, text input and keyboard navigation are not tried yet. Do not call `GL::invalidateStateCache()` inside the render queue (it resets the matrix stack).
 
 ## ⬜ Next in queue
 

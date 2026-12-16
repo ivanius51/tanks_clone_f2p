@@ -1632,6 +1632,24 @@ namespace tests
 				}
 				return;
 			}
+			if (InPart == "widget-imgui")
+			{
+				GShow.Shots.PushBack({ []()
+					{
+						auto* const Editor = view::cocos::WidgetEditorScene::create();
+						Editor->ShowView("upgrades");
+						cocos2d::Director::getInstance()->replaceScene(Editor);
+					},
+					0.8f, "imgui_off.png" });
+				GShow.Shots.PushBack({ []()
+					{
+						auto* const Editor = static_cast<view::cocos::WidgetEditorScene*>(cocos2d::Director::getInstance()->getRunningScene());
+						Editor->SelectTreeLine(1);
+						Editor->ToggleImGui();
+					},
+					1.0f, "imgui_on.png" });
+				return;
+			}
 			if (InPart == "widget-select")
 			{
 				GShow.Shots.PushBack({ []()
