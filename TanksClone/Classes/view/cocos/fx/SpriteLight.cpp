@@ -71,9 +71,9 @@ void main()
 		// the texture is premultiplied; masks are tuned on straight colour, so soft edges are not left unpainted
 		vec3 Straight = Texel.rgb / max(Texel.a, 0.0001);
 		float Light = dot(Straight, Luma);
-		// green paint (the pixel-art tanks) and light grey paint (the white-base tanks); dark vents and the yellow stripe stay
+		// green paint (the pixel-art tanks) and every grey but the black outline (the white-base tanks: the dark barrel seams too); the yellow stripe stays
 		float Mask = smoothstep(0.03, 0.14, Straight.g - max(Straight.r, Straight.b));
-		float Grey = (1.0 - smoothstep(0.05, 0.16, max(Straight.r, max(Straight.g, Straight.b)) - min(Straight.r, min(Straight.g, Straight.b)))) * smoothstep(0.3, 0.5, Light);
+		float Grey = (1.0 - smoothstep(0.05, 0.16, max(Straight.r, max(Straight.g, Straight.b)) - min(Straight.r, min(Straight.g, Straight.b)))) * smoothstep(0.1, 0.22, Light);
 		vec3 Painted = clamp(u_recolor.rgb * (Light / mix(0.8, 0.42, Mask)), 0.0, 1.0);
 		Texel.rgb = mix(Texel.rgb, Painted * Texel.a, max(Mask, Grey));
 	}
@@ -129,7 +129,7 @@ void main()
 	vec3 Straight = Texel.rgb / max(Texel.a, 0.0001);
 	float Light = dot(Straight, Luma);
 	float Mask = smoothstep(0.03, 0.14, Straight.g - max(Straight.r, Straight.b));
-	float Grey = (1.0 - smoothstep(0.05, 0.16, max(Straight.r, max(Straight.g, Straight.b)) - min(Straight.r, min(Straight.g, Straight.b)))) * smoothstep(0.3, 0.5, Light);
+	float Grey = (1.0 - smoothstep(0.05, 0.16, max(Straight.r, max(Straight.g, Straight.b)) - min(Straight.r, min(Straight.g, Straight.b)))) * smoothstep(0.1, 0.22, Light);
 	vec3 Painted = clamp(u_recolor.rgb * (Light / mix(0.8, 0.42, Mask)), 0.0, 1.0);
 	Texel.rgb = mix(Texel.rgb, Painted * Texel.a, max(Mask, Grey));
 	gl_FragColor = v_fragmentColor * vec4(Texel.rgb, Texel.a);
