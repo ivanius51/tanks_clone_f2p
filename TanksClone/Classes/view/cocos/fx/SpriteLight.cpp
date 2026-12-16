@@ -68,9 +68,12 @@ void main()
 	vec4 Texel = texture2D(CC_Texture0, v_texCoord);
 	if (u_recolor.w > 0.5)
 	{
+		float Light = dot(Texel.rgb, Luma);
+		// green paint (the pixel-art tanks) and light grey paint (the white-base tanks); dark vents and the yellow stripe stay
 		float Mask = smoothstep(0.03, 0.14, Texel.g - max(Texel.r, Texel.b));
-		vec3 Painted = clamp(u_recolor.rgb * (dot(Texel.rgb, Luma) / 0.42), 0.0, 1.0);
-		Texel.rgb = mix(Texel.rgb, Painted, Mask);
+		float Grey = (1.0 - smoothstep(0.05, 0.16, max(Texel.r, max(Texel.g, Texel.b)) - min(Texel.r, min(Texel.g, Texel.b)))) * smoothstep(0.3, 0.5, Light);
+		vec3 Painted = clamp(u_recolor.rgb * (Light / mix(0.8, 0.42, Mask)), 0.0, 1.0);
+		Texel.rgb = mix(Texel.rgb, Painted, max(Mask, Grey));
 	}
 	vec4 Toward = texture2D(CC_Texture0, v_texCoord + u_lightStep);
 	vec4 Away = texture2D(CC_Texture0, v_texCoord - u_lightStep);
@@ -121,9 +124,11 @@ const vec3 Luma = vec3(0.299, 0.587, 0.114);
 void main()
 {
 	vec4 Texel = texture2D(CC_Texture0, v_texCoord);
+	float Light = dot(Texel.rgb, Luma);
 	float Mask = smoothstep(0.03, 0.14, Texel.g - max(Texel.r, Texel.b));
-	vec3 Painted = clamp(u_recolor.rgb * (dot(Texel.rgb, Luma) / 0.42), 0.0, 1.0);
-	Texel.rgb = mix(Texel.rgb, Painted, Mask);
+	float Grey = (1.0 - smoothstep(0.05, 0.16, max(Texel.r, max(Texel.g, Texel.b)) - min(Texel.r, min(Texel.g, Texel.b)))) * smoothstep(0.3, 0.5, Light);
+	vec3 Painted = clamp(u_recolor.rgb * (Light / mix(0.8, 0.42, Mask)), 0.0, 1.0);
+	Texel.rgb = mix(Texel.rgb, Painted, max(Mask, Grey));
 	gl_FragColor = v_fragmentColor * vec4(Texel.rgb, Texel.a);
 }
 )";

@@ -7,6 +7,7 @@
 
 #include "game/objects/Vehicle.h"
 #include "model/input/InputBindings.h"
+#include "scenes/menu/TankPreview.h"
 #include "templates/TFunction.h"
 #include "ui/Widgets.h"
 
@@ -48,8 +49,8 @@ private:
 	void CreateProfile();
 	void StepColor(bool bInTurret, int InDirection);
 	void ActivateName();
-	/** A new preview tank slides in from the side InDirection points to while the old one slides out. */
-	void ReplaceTank(int InDirection);
+	/** A new preview tank slides in from the side InDirection points to while the old one slides out; with a part, only that part of the tank swaps. */
+	void ReplaceTank(int InDirection, TankPreviewPart InPart = TankPreviewPart::Whole);
 	void UpdatePreview();
 	void Close();
 
@@ -68,6 +69,7 @@ private:
 	FVehicleHandle OldTank;
 	float Slide{ 1.0f };
 	int SlideDirection{ 1 };
+	TankPreviewPart SlidePart{ TankPreviewPart::Whole };
 	widgets::TextInput* Typing{ nullptr };
 	cocos2d::EventListenerTouchOneByOne* Pointer{ nullptr };
 	model::InputDevice LastDevice{ model::InputDevice::Keyboard };
