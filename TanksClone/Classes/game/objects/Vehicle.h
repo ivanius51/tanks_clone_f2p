@@ -12,6 +12,7 @@
 #include "game/components/Weapon.h"
 #include "game/objects/MovableObject.h"
 #include "game/objects/TankDef.h"
+#include "model/combat/HitResolver.h"
 #include "model/combat/PhaseTracker.h"
 #include "model/render/TankColors.h"
 #include "templates/TFunction.h"
@@ -209,7 +210,7 @@ private:
 	bool bConcealApplied{ false };
 	void UpdateConcealment(float InDelta);
 	void UpdateGround();
-	int SideLoss{ 0 };
+	model::SideHitTracker SideLoss;
 	void OnSideHit(int InHealthLost);
 	bool bFrozen{ false };
 	bool bAiSuspended{ false };

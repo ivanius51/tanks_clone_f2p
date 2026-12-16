@@ -603,6 +603,7 @@
     <ClInclude Include="..\Classes\model\combat\DropTimer.h" />
     <ClInclude Include="..\Classes\model\combat\GameEvents.h" />
     <ClInclude Include="..\Classes\model\combat\GameObject.h" />
+    <ClInclude Include="..\Classes\model\combat\HitResolver.h" />
     <ClInclude Include="..\Classes\model\combat\LevelOutcome.h" />
     <ClInclude Include="..\Classes\model\combat\LobFlight.h" />
     <ClInclude Include="..\Classes\model\combat\MovableObject.h" />
@@ -984,6 +985,7 @@
     <ClCompile Include="..\Classes\model\combat\DropTimer.cpp" />
     <ClCompile Include="..\Classes\model\combat\GameEvents.cpp" />
     <ClCompile Include="..\Classes\model\combat\GameObject.cpp" />
+    <ClCompile Include="..\Classes\model\combat\HitResolver.cpp" />
     <ClCompile Include="..\Classes\model\combat\LevelOutcome.cpp" />
     <ClCompile Include="..\Classes\model\combat\LobFlight.cpp" />
     <ClCompile Include="..\Classes\model\combat\MovableObject.cpp">

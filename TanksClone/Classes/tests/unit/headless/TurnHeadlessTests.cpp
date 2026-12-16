@@ -67,6 +67,7 @@
 #include "model/render/ScriptCamera.h"
 #include "model/base/ScriptPlayer.h"
 #include "model/combat/BulletClash.h"
+#include "model/combat/HitResolver.h"
 #include "model/ai/AiFeatureSet.h"
 #include "model/ai/AiTactic.h"
 #include "model/ai/CampWatch.h"
@@ -1295,5 +1296,45 @@ void ApplyAttachment(const model::Attachment&, model::AttachmentSet::EChange) ov
 						InContext.Expect(State.IsStunned(), "a charge that runs out of time stuns too");
 						State.Hit();
 						InContext.Expect(State.IsStunned() && State.GetRemaining() > 0.49f, "a hit while stunned changes nothing"); });
+
+	InSuite.Add("Tank hit: side from facing, shield on the front, rear scale, armor and invulnerability", [](TestContext& InContext)
+		{
+						const model::Vec2f Up{ 0.0f, 1.0f };
+						const model::TankHitOutcome Front{ model::ResolveTankHit({ Up, { 0.0f, -1.0f }, 4, true, 0.5f, 1, false }) };
+						InContext.Expect(Front.Side == model::ShotSide::Front && Front.bBlockedByShield, "a shield stops a frontal shot");
+						const model::TankHitOutcome Bare{ model::ResolveTankHit({ Up, { 0.0f, -1.0f }, 4, false, 0.5f, 1, false }) };
+						InContext.Expect(!Bare.bBlockedByShield && Bare.Armor.Damage == 3, "no shield: armor takes 1 off");
+						const model::TankHitOutcome Back{ model::ResolveTankHit({ Up, { 0.0f, 1.0f }, 4, true, 1.5f, 0, false }) };
+						InContext.Expect(Back.Side == model::ShotSide::Back && Back.ScaledDamage == 6 && Back.Armor.Damage == 6, "the rear takes the scale, the shield does not apply");
+						const model::TankHitOutcome Side{ model::ResolveTankHit({ Up, { 1.0f, 0.0f }, 4, true, 1.5f, 0, false }) };
+						InContext.Expect(Side.Side == model::ShotSide::Side && Side.Armor.Damage == 4, "a side hit is unscaled");
+						const model::ArmorOutcome Thick{ model::ResolveArmor(2, 5, false) };
+						InContext.Expect(Thick.Damage == 1 && Thick.bArmorAbsorbed, "armor never takes damage below 1");
+						const model::ArmorOutcome Ghost{ model::ResolveArmor(3, 0, true) };
+						InContext.Expect(Ghost.Damage == 0 && Ghost.bInvulnerable && Ghost.bArmorAbsorbed, "invulnerable takes nothing");
+						InContext.Expect(model::ResolveArmor(0, 2, false).Damage == 0, "no damage stays none"); });
+
+	InSuite.Add("Side hit tracker: stops the vehicle once the losses pass the share, then starts over", [](TestContext& InContext)
+		{
+						model::SideHitTracker Tracker;
+						InContext.Expect(!Tracker.Add(3, 10, 0.5f), "3 of 10 is under half");
+						InContext.Expect(!Tracker.Add(2, 10, 0.5f), "5 of 10 is not past half");
+						InContext.Expect(Tracker.Add(1, 10, 0.5f) && Tracker.GetLost() == 0, "6 of 10 stops and resets");
+						InContext.Expect(!Tracker.Add(-4, 0, 0.5f), "no maximum never stops");
+						model::SideHitTracker Exact;
+						InContext.Expect(!Exact.Add(5, 10, 0.5f) && Exact.GetLost() == 5, "a loss equal to the share does not stop"); });
+
+	InSuite.Add("Tank hit: edge cases of zero damage, rounding and the armor boundary", [](TestContext& InContext)
+		{
+						const model::Vec2f Up{ 0.0f, 1.0f };
+						const model::TankHitOutcome Zero{ model::ResolveTankHit({ Up, { 0.0f, -1.0f }, 0, true, 1.0f, 0, false }) };
+						InContext.Expect(!Zero.bBlockedByShield && Zero.ScaledDamage == 0, "a shield does not block a shot with no damage");
+						const model::TankHitOutcome Rounded{ model::ResolveTankHit({ Up, { 0.0f, 1.0f }, 1, false, 0.4f, 0, false }) };
+						InContext.Expect(Rounded.ScaledDamage == 0 && Rounded.Armor.Damage == 0, "a rear scale that rounds to 0 does no damage");
+						const model::TankHitOutcome Ghost{ model::ResolveTankHit({ Up, { 1.0f, 0.0f }, 3, false, 1.0f, 0, true }) };
+						InContext.Expect(Ghost.Armor.bInvulnerable && Ghost.Armor.Damage == 0, "invulnerable reaches the outcome");
+						const model::ArmorOutcome Equal{ model::ResolveArmor(3, 3, false) };
+						InContext.Expect(Equal.Damage == 1 && Equal.bArmorAbsorbed, "armor equal to the damage still absorbs");
+						InContext.Expect(!model::ResolveArmor(4, 3, false).bArmorAbsorbed, "armor under the damage does not absorb"); });
 }
 } // namespace game::tests
