@@ -1449,6 +1449,6 @@ void ApplyAttachment(const model::Attachment&, model::AttachmentSet::EChange) ov
 						InContext.Expect(Flight.IsRangeReached(), "100 of 100");
 						InContext.Expect(Flight.GetBouncesLeft() == 2 && Flight.GetClashHealth() == 3 && Flight.GetRange() == 100.0f, "values are kept");
 						Flight.Reset();
-						InContext.Expect(Flight.GetAge() == 0.0f && Flight.GetBouncesLeft() == 0 && Flight.GetClashHealth() == 1 && !Flight.IsRangeReached(), "reset clears"); });
+						InContext.Expect(Flight.GetAge() == 0.0f && Flight.GetBouncesLeft() == 0 && Flight.GetClashHealth() == 1 && Flight.GetRange() == 0.0f && !Flight.AdvanceAge(100.0f), "reset clears the range and the lifetime too"); });
 }
 } // namespace game::tests
