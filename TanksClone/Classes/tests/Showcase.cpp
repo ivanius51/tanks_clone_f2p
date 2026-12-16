@@ -1512,6 +1512,27 @@ namespace tests
 				GShow.Shots.PushBack({ []()
 					{ ShowProfile(0); },
 					1.0f, "profile_3_owner.png", GShow.SizeWidth, GShow.SizeHeight });
+				// A colour step swaps only that part of the tank: shot halfway through the slide (the slide takes 0.22 s).
+				GShow.Shots.PushBack({ []()
+					{
+						ShowProfile(0);
+						for (int Step = 0; Step < 1; ++Step)
+						{
+							Press(model::InputButton::FromKey(model::Key::Down));
+						}
+						Press(model::InputButton::FromKey(model::Key::Right));
+					},
+					0.11f, "profile_4_turret_swap.png", GShow.SizeWidth, GShow.SizeHeight });
+				GShow.Shots.PushBack({ []()
+					{
+						ShowProfile(0);
+						for (int Step = 0; Step < 2; ++Step)
+						{
+							Press(model::InputButton::FromKey(model::Key::Down));
+						}
+						Press(model::InputButton::FromKey(model::Key::Right));
+					},
+					0.11f, "profile_5_hull_swap.png", GShow.SizeWidth, GShow.SizeHeight });
 				return;
 			}
 			if (InPart == "menu")

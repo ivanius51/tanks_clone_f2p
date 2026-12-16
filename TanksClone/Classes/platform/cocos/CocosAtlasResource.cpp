@@ -39,6 +39,40 @@ namespace
 		}
 	}
 
+	/** Reaches the texture's pixel size, which Cocos keeps protected. */
+	class TextureSizeAccess : public cocos2d::Texture2D
+	{
+	public:
+		static void SetPixelSize(cocos2d::Texture2D& InTexture, const int InWidth, const int InHeight)
+		{
+			const float ContentScale{ cocos2d::Director::getInstance()->getContentScaleFactor() };
+			InTexture.*(&TextureSizeAccess::_pixelsWide) = InWidth;
+			InTexture.*(&TextureSizeAccess::_pixelsHigh) = InHeight;
+			InTexture.*(&TextureSizeAccess::_contentSize) = cocos2d::Size(InWidth / ContentScale, InHeight / ContentScale);
+		}
+	};
+
+	/**
+	 * A dense atlas holds more pixels than its frame list says (metadata "size"), e.g. the 3x player atlas in the 2x HD set.
+	 * Cocos maps points to texture pixels with the one global content scale, so the texture reports the list's size:
+	 * frame rects stay in list pixels, and their texture coordinates (rect / reported size) land on the larger picture.
+	 */
+	void AdoptListedSize(cocos2d::Texture2D* const InTexture, const std::string& InPlistText)
+	{
+		static const std::regex ListedSize(R"(<key>size</key>\s*<string>\{(\d+),(\d+)\}</string>)");
+		std::smatch Match;
+		if (!InTexture || !std::regex_search(InPlistText, Match, ListedSize))
+		{
+			return;
+		}
+		const int Width{ std::stoi(Match.str(1)) };
+		const int Height{ std::stoi(Match.str(2)) };
+		if (Width > 0 && Height > 0 && Width < InTexture->getPixelsWide() && Height < InTexture->getPixelsHigh())
+		{
+			TextureSizeAccess::SetPixelSize(*InTexture, Width, Height);
+		}
+	}
+
 	/** What the worker thread produces: the decoded picture and the text of the frame list (the engine parses that on the main thread). */
 	struct DecodedAtlas : public TRefCounted
 	{
@@ -267,6 +301,7 @@ void AtlasResource::CreateAsync(FPersistentString InName, FPersistentString InSd
 					{
 						ApplyFilteringTo(Texture, InRegistry->bSmoothPixels);
 					}
+					AdoptListedSize(Texture, InDecoded->PlistText);
 					cocos2d::SpriteFrameCache::getInstance()->addSpriteFramesWithFileContent(InDecoded->PlistText, Texture);
 					Result->Bind(PathId);
 				}
@@ -366,6 +401,7 @@ void AtlasResource::Load()
 	{
 		ApplyFilteringTo(Texture, Registry->bSmoothPixels);
 	}
+	AdoptListedSize(Texture, cocos2d::FileUtils::getInstance()->getStringFromFile(Path));
 	cocos2d::SpriteFrameCache::getInstance()->addSpriteFramesWithFile(Path, Texture);
 	Bind(FPersistentString(Path));
 }

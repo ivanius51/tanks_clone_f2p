@@ -178,7 +178,6 @@
 		"cfg.widget.garage_body": "configs/ui/widgets/garage_body.json",
 		"cfg.widget.profile_window": "configs/ui/widgets/profile_window.json",
 		"cfg.widget.seat": "configs/ui/widgets/seat.json",
-		"cfg.widget.seat_hatch": "configs/ui/widgets/seat_hatch.json",
 		"cfg.widget.menu_buttons": "configs/ui/widgets/menu_buttons.json",
 		"cfg.widget.button": "configs/ui/widgets/button.json",
 		"cfg.widget.icon": "configs/ui/widgets/icon.json",

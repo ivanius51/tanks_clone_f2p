@@ -68,9 +68,14 @@ void main()
 	vec4 Texel = texture2D(CC_Texture0, v_texCoord);
 	if (u_recolor.w > 0.5)
 	{
-		float Mask = smoothstep(0.03, 0.14, Texel.g - max(Texel.r, Texel.b));
-		vec3 Painted = clamp(u_recolor.rgb * (dot(Texel.rgb, Luma) / 0.42), 0.0, 1.0);
-		Texel.rgb = mix(Texel.rgb, Painted, Mask);
+		// the texture is premultiplied; masks are tuned on straight colour, so soft edges are not left unpainted
+		vec3 Straight = Texel.rgb / max(Texel.a, 0.0001);
+		float Light = dot(Straight, Luma);
+		// green paint (the pixel-art tanks) and every grey but the black outline (the white-base tanks: the dark barrel seams too); the yellow stripe stays
+		float Mask = smoothstep(0.03, 0.14, Straight.g - max(Straight.r, Straight.b));
+		float Grey = (1.0 - smoothstep(0.05, 0.16, max(Straight.r, max(Straight.g, Straight.b)) - min(Straight.r, min(Straight.g, Straight.b)))) * smoothstep(0.1, 0.22, Light);
+		vec3 Painted = clamp(u_recolor.rgb * (Light / mix(0.8, 0.42, Mask)), 0.0, 1.0);
+		Texel.rgb = mix(Texel.rgb, Painted * Texel.a, max(Mask, Grey));
 	}
 	vec4 Toward = texture2D(CC_Texture0, v_texCoord + u_lightStep);
 	vec4 Away = texture2D(CC_Texture0, v_texCoord - u_lightStep);
@@ -121,9 +126,12 @@ const vec3 Luma = vec3(0.299, 0.587, 0.114);
 void main()
 {
 	vec4 Texel = texture2D(CC_Texture0, v_texCoord);
-	float Mask = smoothstep(0.03, 0.14, Texel.g - max(Texel.r, Texel.b));
-	vec3 Painted = clamp(u_recolor.rgb * (dot(Texel.rgb, Luma) / 0.42), 0.0, 1.0);
-	Texel.rgb = mix(Texel.rgb, Painted, Mask);
+	vec3 Straight = Texel.rgb / max(Texel.a, 0.0001);
+	float Light = dot(Straight, Luma);
+	float Mask = smoothstep(0.03, 0.14, Straight.g - max(Straight.r, Straight.b));
+	float Grey = (1.0 - smoothstep(0.05, 0.16, max(Straight.r, max(Straight.g, Straight.b)) - min(Straight.r, min(Straight.g, Straight.b)))) * smoothstep(0.1, 0.22, Light);
+	vec3 Painted = clamp(u_recolor.rgb * (Light / mix(0.8, 0.42, Mask)), 0.0, 1.0);
+	Texel.rgb = mix(Texel.rgb, Painted * Texel.a, max(Mask, Grey));
 	gl_FragColor = v_fragmentColor * vec4(Texel.rgb, Texel.a);
 }
 )";

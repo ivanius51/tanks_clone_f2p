@@ -110,7 +110,7 @@ In SD mode, an emitter must look acceptable at 25% of its count, because a low q
 
 1. Write the brief: describe the asset in `brief.md`, using the sizes, frames and palette above.
 2. Draw or generate it: SD in Aseprite against the master palette, HD painted or generated and then cleaned by hand.
-3. Pack the atlases with `reference_assets/tools/pack_atlases.py`. (Planned: a `tools/build_atlases.py` that builds both modes and fails if a budget is exceeded.)
+3. Pack the atlases with `reference_assets/tools/pack_atlases.py`. An HD atlas with a folder in `reference_assets/art_hd3/` (now `player` and `common`, the generated art) is packed dense at 3x: pixels from `art_hd3/`, frame names and sizes from `art_hd/` (2x, still required), so sprites keep their size and only gain detail (1:1 at 1440p). Frames missing from `art_hd3/` are enlarged from `art_hd/`. (Planned: a `tools/build_atlases.py` that builds both modes and fails if a budget is exceeded.)
 4. Planned: `validate_content` as part of `--test`. It should check that every config id has frames in both modes and that the frame counts match the fx configs.
 5. Capture screenshots for `docs/history`.
 

@@ -256,7 +256,7 @@ void ProfileWindow::StepColor(const bool bInTurret, const int InDirection)
 	LoadPresets(bInTurret).Step(bInTurret ? Colors.bTurret : Colors.bHull, bInTurret ? Colors.Turret : Colors.Hull, InDirection);
 	GameContext::Get<ProfileManager>().SetColors(Profile.Id.View(), Colors);
 	Refresh();
-	ReplaceTank(InDirection);
+	ReplaceTank(InDirection, bInTurret ? TankPreviewPart::Turret : TankPreviewPart::Hull);
 }
 
 void ProfileWindow::ActivateName()
@@ -290,7 +290,7 @@ void ProfileWindow::ActivateName()
 	NameRow->SetText(std::string());
 }
 
-void ProfileWindow::ReplaceTank(const int InDirection)
+void ProfileWindow::ReplaceTank(const int InDirection, const TankPreviewPart InPart)
 {
 	if (OldTank)
 	{
@@ -307,6 +307,7 @@ void ProfileWindow::ReplaceTank(const int InDirection)
 	addChild(Stage, 1);
 	Tank = TankPreview::CreateTank(*Stage, Seat > 0 ? GuestColorSlot : 0, "PROFILE_TANK");
 	SlideDirection = InDirection;
+	SlidePart = InPart;
 	Slide = InDirection == 0 ? 1.0f : 0.0f;
 	if (!Tank)
 	{
@@ -330,26 +331,48 @@ void ProfileWindow::UpdatePreview()
 		return;
 	}
 	const float Distance{ SlideDistance * widgets::GetUiScale() * static_cast<float>(SlideDirection) };
-	const auto Place = [this, Slot](cocos2d::Node& InStage, const FVehicleHandle& InTank, const float InOffset, const float InOpacity)
+	// A swap of one part moves only that part: the other keeps its place at full strength, and the old tank shows only the part going out.
+	const auto Place = [this, Slot](cocos2d::Node& InStage, const FVehicleHandle& InTank, const float InOffset, const float InOpacity, const bool bInIncoming)
 	{
 		TankPreview::Center(*this, *Slot, InStage, InTank);
-		InStage.setPositionX(InStage.getPositionX() + InOffset);
+		float HullOffset{ 0.0f };
+		float HullOpacity{ InOpacity };
+		float TurretOffset{ 0.0f };
+		float TurretOpacity{ InOpacity };
+		switch (SlidePart)
+		{
+		case TankPreviewPart::Turret:
+			// the hull stays (the new one only); the turret slides on its own
+			HullOpacity = bInIncoming ? 1.0f : 0.0f;
+			TurretOffset = InOffset;
+			break;
+		case TankPreviewPart::Hull:
+			// the hull slides with the turret held in place (the new one only)
+			HullOffset = InOffset;
+			TurretOffset = -InOffset;
+			TurretOpacity = bInIncoming ? 1.0f : 0.0f;
+			break;
+		case TankPreviewPart::Whole:
+			HullOffset = InOffset;
+			break;
+		}
+		InStage.setPositionX(InStage.getPositionX() + HullOffset);
 		if (InTank)
 		{
 			InTank->SetCulled(false);
 			InTank->SetVisualVisible(true);
-			InTank->SetVisualOpacity(InOpacity);
+			TankPreview::PosePart(InTank, HullOpacity, TurretOpacity, TurretOffset, InStage.getScaleX());
 			InTank->GetAttachments().Pulse("light");
 		}
 	};
-	Place(*Stage, Tank, Distance * (1.0f - Slide), Slide);
+	Place(*Stage, Tank, Distance * (1.0f - Slide), Slide, true);
 	if (!OldStage)
 	{
 		return;
 	}
 	if (Slide < 1.0f)
 	{
-		Place(*OldStage, OldTank, -Distance * Slide, 1.0f - Slide);
+		Place(*OldStage, OldTank, -Distance * Slide, 1.0f - Slide, false);
 		return;
 	}
 	if (OldTank)

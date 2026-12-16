@@ -66,7 +66,19 @@ namespace effects
 			}
 			CurrentAnimation->setDelayPerUnit(Definition.GetValueOr("delay", DefaultFrameDelay) / std::max(0.05f, InStyle.Speed));
 
+			// "random_frame": each shot flashes one of the frames, flipped at random (a machine gun burst does not repeat one picture).
+			const bool bRandomFrame{ Definition.GetValueOr("random_frame", false) };
+			if (bRandomFrame && CurrentAnimation->getFrames().size() > 1)
+			{
+				const int Count{ static_cast<int>(CurrentAnimation->getFrames().size()) };
+				auto Single{ cocos2d::Animation::create() };
+				Single->addSpriteFrame(CurrentAnimation->getFrames().at(model::VisualRandom().Int(0, Count - 1))->getSpriteFrame());
+				Single->setDelayPerUnit(CurrentAnimation->getDelayPerUnit() * static_cast<float>(Count));
+				CurrentAnimation = Single;
+			}
 			auto CurrentSprite{ cocos2d::Sprite::createWithSpriteFrame(CurrentAnimation->getFrames().front()->getSpriteFrame()) };
+			CurrentSprite->setOpacity(static_cast<GLubyte>(std::clamp(Definition.GetValueOr("opacity", 255.0f), 0.0f, 255.0f)));
+			CurrentSprite->setFlippedX(bRandomFrame && model::VisualRandom().Int(0, 1) == 1);
 			CurrentSprite->setPosition(InPosition);
 			const float Scale{ Definition.GetValueOr("scale", EffectScale) };
 			CurrentSprite->setScale(Scale * InStyle.Width, Scale * InStyle.Length);
@@ -76,7 +88,7 @@ namespace effects
 				// The frame flies up; Cocos rotation is clockwise from up, so it turns to fly back against the shot.
 				const cocos2d::Vec2 Back{ -InShotDirection };
 				CurrentSprite->setRotation(CC_RADIANS_TO_DEGREES(std::atan2(Back.x, Back.y)));
-				CurrentSprite->setAnchorPoint(cocos2d::Vec2(0.5f, 0.15f));
+				CurrentSprite->setAnchorPoint(cocos2d::Vec2(0.5f, Definition.GetValueOr("anchor_y", 0.04f)));
 			}
 			InParent.addChild(CurrentSprite, view::cocos::GetZOrder(model::RenderLayer::Effects));
 			if (InStyle.Delay > 0.0f)
