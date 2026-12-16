@@ -69,6 +69,7 @@
 #include "model/combat/BulletClash.h"
 #include "model/combat/HitResolver.h"
 #include "model/combat/PickupLifetime.h"
+#include "model/combat/WaveSchedule.h"
 #include "model/ai/AiFeatureSet.h"
 #include "model/ai/AiTactic.h"
 #include "model/ai/CampWatch.h"
@@ -1351,5 +1352,61 @@ void ApplyAttachment(const model::Attachment&, model::AttachmentSet::EChange) ov
 						InContext.Expect(Life.Tick(0.1f) && Life.IsVisible(), "lit half of the next blink");
 						InContext.Expect(std::abs(Life.GetSecondsLeft() - 1.75f) < 0.001f, "seconds left");
 						InContext.Expect(!Life.Tick(2.0f), "ran out"); });
+
+	InSuite.Add("Wave schedule: delay, spawning limited by max alive, wait until clear, next wave, done", [](TestContext& InContext)
+		{
+						model::WaveRule First;
+						First.Delay = 1.0f;
+						First.Interval = 0.5f;
+						First.MaxAlive = 2;
+						First.Entries.PushBack({ 'E', 3 });
+						model::WaveRule Second;
+						Second.Delay = 0.0f;
+						Second.Interval = 0.5f;
+						Second.MaxAlive = 5;
+						Second.Entries.PushBack({ 'F', 1 });
+						TArray<model::WaveRule> Rules;
+						Rules.PushBack(First);
+						Rules.PushBack(Second);
+						model::WaveSchedule Schedule;
+						Schedule.Configure(Rules);
+						InContext.Expect(Schedule.GetWaveCount() == 2 && !Schedule.IsFinished(), "two waves, not finished");
+						InContext.Expect(Schedule.Step(0.5f, 0).StartedWave == 0, "still waiting for the delay");
+						const model::WaveSchedule::StepResult Started{ Schedule.Step(0.6f, 0) };
+						InContext.Expect(Started.StartedWave == 1 && !Started.bSpawnDue, "wave 1 starts");
+						int Alive{ 0 };
+						InContext.Expect(Schedule.Step(0.0f, Alive).bSpawnDue, "the first enemy comes at once");
+						InContext.Expect(Schedule.PeekSpawner() == 'E', "from the entry's spawner");
+						Schedule.Commit();
+						Schedule.Arrived(true, 'E');
+						++Alive;
+						InContext.Expect(!Schedule.Step(0.4f, Alive).bSpawnDue, "the interval has not passed");
+						InContext.Expect(Schedule.Step(0.2f, Alive).bSpawnDue, "the interval passed");
+						Schedule.Commit();
+						Schedule.Arrived(true, 'E');
+						++Alive;
+						InContext.Expect(!Schedule.Step(1.0f, Alive).bSpawnDue, "two alive is the most");
+						Alive = 1;
+						InContext.Expect(Schedule.Step(0.0f, Alive).bSpawnDue, "one died, the last one is due");
+						Schedule.Commit();
+						Schedule.Arrived(false, 'E');
+						InContext.Expect(Schedule.Step(0.6f, Alive).bSpawnDue, "a point taken meanwhile: it comes again");
+						Schedule.Commit();
+						Schedule.Arrived(true, 'E');
+						Schedule.Step(0.0f, 2);
+						InContext.Expect(Schedule.GetState() == model::WaveSchedule::EState::WaitClear && Schedule.IsFinished(), "all sent, waiting for the wave to be cleared");
+						InContext.Expect(Schedule.Step(0.0f, 2).StartedWave == 0, "not before they are destroyed");
+						Schedule.Step(0.0f, 0);
+						InContext.Expect(Schedule.Step(0.0f, 0).StartedWave == 2, "wave 2 follows at once (no delay)");
+						Schedule.Commit();
+						Schedule.Arrived(true, 'F');
+						Schedule.Step(0.0f, 1);
+						Schedule.Step(0.0f, 0);
+						InContext.Expect(Schedule.IsDone(), "no waves left");
+						Schedule.AddReplacement('F');
+						InContext.Expect(Schedule.GetState() == model::WaveSchedule::EState::Spawning, "a replacement wakes the schedule");
+						model::WaveSchedule Empty;
+						Empty.Configure({});
+						InContext.Expect(Empty.IsDone() && !Empty.Step(1.0f, 0).bSpawnDue, "no waves means done"); });
 }
 } // namespace game::tests

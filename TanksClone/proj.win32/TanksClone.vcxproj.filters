@@ -1370,6 +1370,9 @@
     <ClInclude Include="..\Classes\model\combat\TurnState.h">
       <Filter>Classes\model\combat</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\model\combat\WaveSchedule.h">
+      <Filter>Classes\model\combat</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\model\editor\CustomLibrary.h">
       <Filter>Classes\model\editor</Filter>
     </ClInclude>
@@ -2591,6 +2594,9 @@
       <Filter>Classes\model\combat</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\model\combat\TurnState.cpp">
+      <Filter>Classes\model\combat</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\combat\WaveSchedule.cpp">
       <Filter>Classes\model\combat</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\model\editor\CustomLibrary.cpp">
