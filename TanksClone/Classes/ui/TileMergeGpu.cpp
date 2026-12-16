@@ -142,6 +142,7 @@ TileMergeGpu::~TileMergeGpu()
 		if (Current.Quad)
 		{
 			Current.Quad->removeFromParent();
+			Current.Quad->release();
 		}
 		if (Current.State)
 		{
@@ -217,6 +218,8 @@ bool TileMergeGpu::ShowLayer(const ELayer InLayer, const std::string& InFragment
 	Target.Quad->setBlendFunc(cocos2d::BlendFunc::ALPHA_NON_PREMULTIPLIED);
 	Target.Quad->setGLProgramState(Target.State);
 	InParent->addChild(Target.Quad);
+	// Held here too: when the scene tears down, the parent can be freed before this object, and the quad must outlive that.
+	Target.Quad->retain();
 	return true;
 }
 
@@ -225,6 +228,7 @@ void TileMergeGpu::HideLayer(const ELayer InLayer)
 	if (cocos2d::Sprite*& Quad = GetLayer(InLayer).Quad)
 	{
 		Quad->removeFromParent();
+		Quad->release();
 		Quad = nullptr;
 	}
 }
