@@ -6,7 +6,7 @@
 	<dict>
 		<key>bonus_ammo</key>
 		<dict>
-			<key>frame</key><string>{{190,138},{32,32}}</string>
+			<key>frame</key><string>{{446.667,68},{32,32}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{32,32}}</string>
@@ -14,7 +14,7 @@
 		</dict>
 		<key>bonus_coin</key>
 		<dict>
-			<key>frame</key><string>{{226,138},{32,32}}</string>
+			<key>frame</key><string>{{481.333,68},{32,32}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{32,32}}</string>
@@ -22,7 +22,7 @@
 		</dict>
 		<key>bonus_rapid_fire</key>
 		<dict>
-			<key>frame</key><string>{{262,138},{32,32}}</string>
+			<key>frame</key><string>{{516,68},{32,32}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{32,32}}</string>
@@ -30,7 +30,7 @@
 		</dict>
 		<key>bonus_repair</key>
 		<dict>
-			<key>frame</key><string>{{298,138},{32,32}}</string>
+			<key>frame</key><string>{{550.667,68},{32,32}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{32,32}}</string>
@@ -38,7 +38,7 @@
 		</dict>
 		<key>bonus_shield</key>
 		<dict>
-			<key>frame</key><string>{{334,138},{32,32}}</string>
+			<key>frame</key><string>{{585.333,68},{32,32}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{32,32}}</string>
@@ -46,7 +46,7 @@
 		</dict>
 		<key>boom1</key>
 		<dict>
-			<key>frame</key><string>{{2,2},{64,64}}</string>
+			<key>frame</key><string>{{1.333,1.333},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
@@ -54,7 +54,7 @@
 		</dict>
 		<key>boom10</key>
 		<dict>
-			<key>frame</key><string>{{70,2},{64,64}}</string>
+			<key>frame</key><string>{{68,1.333},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
@@ -62,7 +62,7 @@
 		</dict>
 		<key>boom2</key>
 		<dict>
-			<key>frame</key><string>{{138,2},{64,64}}</string>
+			<key>frame</key><string>{{134.667,1.333},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
@@ -70,7 +70,7 @@
 		</dict>
 		<key>boom3</key>
 		<dict>
-			<key>frame</key><string>{{206,2},{64,64}}</string>
+			<key>frame</key><string>{{201.333,1.333},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
@@ -78,7 +78,7 @@
 		</dict>
 		<key>boom4</key>
 		<dict>
-			<key>frame</key><string>{{274,2},{64,64}}</string>
+			<key>frame</key><string>{{268,1.333},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
@@ -86,7 +86,7 @@
 		</dict>
 		<key>boom5</key>
 		<dict>
-			<key>frame</key><string>{{342,2},{64,64}}</string>
+			<key>frame</key><string>{{334.667,1.333},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
@@ -94,7 +94,7 @@
 		</dict>
 		<key>boom6</key>
 		<dict>
-			<key>frame</key><string>{{410,2},{64,64}}</string>
+			<key>frame</key><string>{{401.333,1.333},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
@@ -102,7 +102,7 @@
 		</dict>
 		<key>boom7</key>
 		<dict>
-			<key>frame</key><string>{{2,70},{64,64}}</string>
+			<key>frame</key><string>{{468,1.333},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
@@ -110,7 +110,7 @@
 		</dict>
 		<key>boom8</key>
 		<dict>
-			<key>frame</key><string>{{70,70},{64,64}}</string>
+			<key>frame</key><string>{{534.667,1.333},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
@@ -118,7 +118,7 @@
 		</dict>
 		<key>boom9</key>
 		<dict>
-			<key>frame</key><string>{{138,70},{64,64}}</string>
+			<key>frame</key><string>{{601.333,1.333},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
@@ -126,7 +126,7 @@
 		</dict>
 		<key>bullet</key>
 		<dict>
-			<key>frame</key><string>{{442,278},{12,16}}</string>
+			<key>frame</key><string>{{144,204},{12,16}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{12,16}}</string>
@@ -134,7 +134,7 @@
 		</dict>
 		<key>bullet_fizzle_1</key>
 		<dict>
-			<key>frame</key><string>{{458,278},{16,16}}</string>
+			<key>frame</key><string>{{158.667,204},{16,16}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{16,16}}</string>
@@ -142,7 +142,7 @@
 		</dict>
 		<key>bullet_fizzle_2</key>
 		<dict>
-			<key>frame</key><string>{{478,278},{16,16}}</string>
+			<key>frame</key><string>{{177.333,204},{16,16}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{16,16}}</string>
@@ -150,7 +150,7 @@
 		</dict>
 		<key>bullet_fizzle_3</key>
 		<dict>
-			<key>frame</key><string>{{2,310},{16,16}}</string>
+			<key>frame</key><string>{{196,204},{16,16}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{16,16}}</string>
@@ -158,7 +158,7 @@
 		</dict>
 		<key>bullet_mg</key>
 		<dict>
-			<key>frame</key><string>{{192,310},{6,10}}</string>
+			<key>frame</key><string>{{379.333,204},{6,10}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{6,10}}</string>
@@ -166,7 +166,7 @@
 		</dict>
 		<key>bullet_mg_trail_1</key>
 		<dict>
-			<key>frame</key><string>{{322,278},{6,24}}</string>
+			<key>frame</key><string>{{32,204},{6,24}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{6,24}}</string>
@@ -174,7 +174,7 @@
 		</dict>
 		<key>bullet_mg_trail_2</key>
 		<dict>
-			<key>frame</key><string>{{332,278},{6,24}}</string>
+			<key>frame</key><string>{{40.667,204},{6,24}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{6,24}}</string>
@@ -182,7 +182,7 @@
 		</dict>
 		<key>bullet_trail_1</key>
 		<dict>
-			<key>frame</key><string>{{70,138},{10,40}}</string>
+			<key>frame</key><string>{{334.667,68},{10,40}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{10,40}}</string>
@@ -190,7 +190,7 @@
 		</dict>
 		<key>bullet_trail_2</key>
 		<dict>
-			<key>frame</key><string>{{84,138},{10,40}}</string>
+			<key>frame</key><string>{{347.333,68},{10,40}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{10,40}}</string>
@@ -198,7 +198,7 @@
 		</dict>
 		<key>bullet_trail_3</key>
 		<dict>
-			<key>frame</key><string>{{98,138},{10,40}}</string>
+			<key>frame</key><string>{{360,68},{10,40}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{10,40}}</string>
@@ -206,7 +206,7 @@
 		</dict>
 		<key>bullet_trail_4</key>
 		<dict>
-			<key>frame</key><string>{{112,138},{10,40}}</string>
+			<key>frame</key><string>{{372.667,68},{10,40}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{10,40}}</string>
@@ -214,7 +214,7 @@
 		</dict>
 		<key>crate</key>
 		<dict>
-			<key>frame</key><string>{{370,138},{32,32}}</string>
+			<key>frame</key><string>{{620,68},{32,32}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{32,32}}</string>
@@ -222,7 +222,7 @@
 		</dict>
 		<key>damage_cracks_1</key>
 		<dict>
-			<key>frame</key><string>{{206,70},{64,64}}</string>
+			<key>frame</key><string>{{1.333,68},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
@@ -230,7 +230,7 @@
 		</dict>
 		<key>damage_cracks_2</key>
 		<dict>
-			<key>frame</key><string>{{274,70},{64,64}}</string>
+			<key>frame</key><string>{{68,68},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
@@ -238,7 +238,7 @@
 		</dict>
 		<key>damage_cracks_3</key>
 		<dict>
-			<key>frame</key><string>{{342,70},{64,64}}</string>
+			<key>frame</key><string>{{134.667,68},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
@@ -246,7 +246,7 @@
 		</dict>
 		<key>damage_dirt</key>
 		<dict>
-			<key>frame</key><string>{{410,70},{64,64}}</string>
+			<key>frame</key><string>{{201.333,68},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
@@ -254,7 +254,7 @@
 		</dict>
 		<key>damage_hole</key>
 		<dict>
-			<key>frame</key><string>{{158,310},{14,14}}</string>
+			<key>frame</key><string>{{348,204},{14,14}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{14,14}}</string>
@@ -262,7 +262,7 @@
 		</dict>
 		<key>dust_puff_1</key>
 		<dict>
-			<key>frame</key><string>{{370,278},{20,20}}</string>
+			<key>frame</key><string>{{76,204},{20,20}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{20,20}}</string>
@@ -270,7 +270,7 @@
 		</dict>
 		<key>dust_puff_2</key>
 		<dict>
-			<key>frame</key><string>{{394,278},{20,20}}</string>
+			<key>frame</key><string>{{98.667,204},{20,20}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{20,20}}</string>
@@ -278,7 +278,7 @@
 		</dict>
 		<key>dust_puff_3</key>
 		<dict>
-			<key>frame</key><string>{{418,278},{20,20}}</string>
+			<key>frame</key><string>{{121.333,204},{20,20}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{20,20}}</string>
@@ -286,7 +286,7 @@
 		</dict>
 		<key>fuel_barrel</key>
 		<dict>
-			<key>frame</key><string>{{406,138},{32,32}}</string>
+			<key>frame</key><string>{{1.333,134.667},{32,32}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{32,32}}</string>
@@ -294,7 +294,7 @@
 		</dict>
 		<key>hit_armor_1</key>
 		<dict>
-			<key>frame</key><string>{{350,242},{28,28}}</string>
+			<key>frame</key><string>{{228,169.333},{28,28}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{28,28}}</string>
@@ -302,7 +302,7 @@
 		</dict>
 		<key>hit_armor_2</key>
 		<dict>
-			<key>frame</key><string>{{382,242},{28,28}}</string>
+			<key>frame</key><string>{{258.667,169.333},{28,28}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{28,28}}</string>
@@ -310,7 +310,7 @@
 		</dict>
 		<key>hit_armor_3</key>
 		<dict>
-			<key>frame</key><string>{{414,242},{28,28}}</string>
+			<key>frame</key><string>{{289.333,169.333},{28,28}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{28,28}}</string>
@@ -318,7 +318,7 @@
 		</dict>
 		<key>hit_brick_1</key>
 		<dict>
-			<key>frame</key><string>{{446,242},{28,28}}</string>
+			<key>frame</key><string>{{320,169.333},{28,28}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{28,28}}</string>
@@ -326,7 +326,7 @@
 		</dict>
 		<key>hit_brick_2</key>
 		<dict>
-			<key>frame</key><string>{{478,242},{28,28}}</string>
+			<key>frame</key><string>{{350.667,169.333},{28,28}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{28,28}}</string>
@@ -334,7 +334,7 @@
 		</dict>
 		<key>hit_brick_3</key>
 		<dict>
-			<key>frame</key><string>{{2,278},{28,28}}</string>
+			<key>frame</key><string>{{381.333,169.333},{28,28}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{28,28}}</string>
@@ -342,7 +342,7 @@
 		</dict>
 		<key>hit_edge_1</key>
 		<dict>
-			<key>frame</key><string>{{34,278},{28,28}}</string>
+			<key>frame</key><string>{{412,169.333},{28,28}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{28,28}}</string>
@@ -350,7 +350,7 @@
 		</dict>
 		<key>hit_edge_2</key>
 		<dict>
-			<key>frame</key><string>{{66,278},{28,28}}</string>
+			<key>frame</key><string>{{442.667,169.333},{28,28}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{28,28}}</string>
@@ -358,7 +358,7 @@
 		</dict>
 		<key>hit_edge_3</key>
 		<dict>
-			<key>frame</key><string>{{98,278},{28,28}}</string>
+			<key>frame</key><string>{{473.333,169.333},{28,28}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{28,28}}</string>
@@ -366,7 +366,7 @@
 		</dict>
 		<key>hit_stone_1</key>
 		<dict>
-			<key>frame</key><string>{{130,278},{28,28}}</string>
+			<key>frame</key><string>{{504,169.333},{28,28}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{28,28}}</string>
@@ -374,7 +374,7 @@
 		</dict>
 		<key>hit_stone_2</key>
 		<dict>
-			<key>frame</key><string>{{162,278},{28,28}}</string>
+			<key>frame</key><string>{{534.667,169.333},{28,28}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{28,28}}</string>
@@ -382,7 +382,7 @@
 		</dict>
 		<key>hit_stone_3</key>
 		<dict>
-			<key>frame</key><string>{{194,278},{28,28}}</string>
+			<key>frame</key><string>{{565.333,169.333},{28,28}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{28,28}}</string>
@@ -390,7 +390,7 @@
 		</dict>
 		<key>hit_wood_1</key>
 		<dict>
-			<key>frame</key><string>{{226,278},{28,28}}</string>
+			<key>frame</key><string>{{596,169.333},{28,28}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{28,28}}</string>
@@ -398,7 +398,7 @@
 		</dict>
 		<key>hit_wood_2</key>
 		<dict>
-			<key>frame</key><string>{{258,278},{28,28}}</string>
+			<key>frame</key><string>{{626.667,169.333},{28,28}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{28,28}}</string>
@@ -406,7 +406,7 @@
 		</dict>
 		<key>hit_wood_3</key>
 		<dict>
-			<key>frame</key><string>{{290,278},{28,28}}</string>
+			<key>frame</key><string>{{1.333,204},{28,28}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{28,28}}</string>
@@ -414,7 +414,7 @@
 		</dict>
 		<key>lamp</key>
 		<dict>
-			<key>frame</key><string>{{176,310},{12,12}}</string>
+			<key>frame</key><string>{{364.667,204},{12,12}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{12,12}}</string>
@@ -422,7 +422,7 @@
 		</dict>
 		<key>lamp_glow</key>
 		<dict>
-			<key>frame</key><string>{{126,138},{40,40}}</string>
+			<key>frame</key><string>{{385.333,68},{40,40}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{40,40}}</string>
@@ -430,7 +430,7 @@
 		</dict>
 		<key>mark_tracks</key>
 		<dict>
-			<key>frame</key><string>{{22,310},{64,16}}</string>
+			<key>frame</key><string>{{214.667,204},{64,16}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{64,16}}</string>
@@ -438,7 +438,7 @@
 		</dict>
 		<key>mark_wheels</key>
 		<dict>
-			<key>frame</key><string>{{90,310},{64,16}}</string>
+			<key>frame</key><string>{{281.333,204},{64,16}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{64,16}}</string>
@@ -446,7 +446,7 @@
 		</dict>
 		<key>mine_smoke_1</key>
 		<dict>
-			<key>frame</key><string>{{442,138},{32,32}}</string>
+			<key>frame</key><string>{{36,134.667},{32,32}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{32,32}}</string>
@@ -454,7 +454,7 @@
 		</dict>
 		<key>mine_smoke_2</key>
 		<dict>
-			<key>frame</key><string>{{478,138},{32,32}}</string>
+			<key>frame</key><string>{{70.667,134.667},{32,32}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{32,32}}</string>
@@ -462,7 +462,7 @@
 		</dict>
 		<key>mine_smoke_3</key>
 		<dict>
-			<key>frame</key><string>{{2,206},{32,32}}</string>
+			<key>frame</key><string>{{105.333,134.667},{32,32}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{32,32}}</string>
@@ -470,7 +470,7 @@
 		</dict>
 		<key>mine_smoke_4</key>
 		<dict>
-			<key>frame</key><string>{{38,206},{32,32}}</string>
+			<key>frame</key><string>{{140,134.667},{32,32}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{32,32}}</string>
@@ -478,7 +478,7 @@
 		</dict>
 		<key>muzzle_cannon_1</key>
 		<dict>
-			<key>frame</key><string>{{74,206},{24,32}}</string>
+			<key>frame</key><string>{{174.667,134.667},{24,32}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{24,32}}</string>
@@ -486,7 +486,7 @@
 		</dict>
 		<key>muzzle_cannon_2</key>
 		<dict>
-			<key>frame</key><string>{{102,206},{24,32}}</string>
+			<key>frame</key><string>{{201.333,134.667},{24,32}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{24,32}}</string>
@@ -494,7 +494,7 @@
 		</dict>
 		<key>muzzle_cannon_3</key>
 		<dict>
-			<key>frame</key><string>{{130,206},{24,32}}</string>
+			<key>frame</key><string>{{228,134.667},{24,32}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{24,32}}</string>
@@ -502,7 +502,7 @@
 		</dict>
 		<key>muzzle_flak_1</key>
 		<dict>
-			<key>frame</key><string>{{158,206},{24,32}}</string>
+			<key>frame</key><string>{{254.667,134.667},{24,32}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{24,32}}</string>
@@ -510,7 +510,7 @@
 		</dict>
 		<key>muzzle_flak_2</key>
 		<dict>
-			<key>frame</key><string>{{186,206},{24,32}}</string>
+			<key>frame</key><string>{{281.333,134.667},{24,32}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{24,32}}</string>
@@ -518,7 +518,7 @@
 		</dict>
 		<key>muzzle_flak_3</key>
 		<dict>
-			<key>frame</key><string>{{214,206},{24,32}}</string>
+			<key>frame</key><string>{{308,134.667},{24,32}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{24,32}}</string>
@@ -526,7 +526,7 @@
 		</dict>
 		<key>muzzle_flash_1</key>
 		<dict>
-			<key>frame</key><string>{{242,206},{24,32}}</string>
+			<key>frame</key><string>{{334.667,134.667},{24,32}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{24,32}}</string>
@@ -534,7 +534,7 @@
 		</dict>
 		<key>muzzle_flash_2</key>
 		<dict>
-			<key>frame</key><string>{{270,206},{24,32}}</string>
+			<key>frame</key><string>{{361.333,134.667},{24,32}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{24,32}}</string>
@@ -542,7 +542,7 @@
 		</dict>
 		<key>muzzle_flash_3</key>
 		<dict>
-			<key>frame</key><string>{{298,206},{24,32}}</string>
+			<key>frame</key><string>{{388,134.667},{24,32}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{24,32}}</string>
@@ -550,7 +550,7 @@
 		</dict>
 		<key>muzzle_mg_1</key>
 		<dict>
-			<key>frame</key><string>{{326,206},{24,32}}</string>
+			<key>frame</key><string>{{414.667,134.667},{24,32}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{24,32}}</string>
@@ -558,7 +558,7 @@
 		</dict>
 		<key>muzzle_mg_2</key>
 		<dict>
-			<key>frame</key><string>{{354,206},{24,32}}</string>
+			<key>frame</key><string>{{441.333,134.667},{24,32}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{24,32}}</string>
@@ -566,7 +566,7 @@
 		</dict>
 		<key>muzzle_mg_3</key>
 		<dict>
-			<key>frame</key><string>{{382,206},{24,32}}</string>
+			<key>frame</key><string>{{468,134.667},{24,32}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{24,32}}</string>
@@ -574,7 +574,7 @@
 		</dict>
 		<key>muzzle_mortar_1</key>
 		<dict>
-			<key>frame</key><string>{{410,206},{24,32}}</string>
+			<key>frame</key><string>{{494.667,134.667},{24,32}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{24,32}}</string>
@@ -582,7 +582,7 @@
 		</dict>
 		<key>muzzle_mortar_2</key>
 		<dict>
-			<key>frame</key><string>{{438,206},{24,32}}</string>
+			<key>frame</key><string>{{521.333,134.667},{24,32}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{24,32}}</string>
@@ -590,7 +590,7 @@
 		</dict>
 		<key>muzzle_mortar_3</key>
 		<dict>
-			<key>frame</key><string>{{466,206},{24,32}}</string>
+			<key>frame</key><string>{{548,134.667},{24,32}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{24,32}}</string>
@@ -598,7 +598,7 @@
 		</dict>
 		<key>muzzle_ricochet_1</key>
 		<dict>
-			<key>frame</key><string>{{2,242},{24,32}}</string>
+			<key>frame</key><string>{{574.667,134.667},{24,32}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{24,32}}</string>
@@ -606,7 +606,7 @@
 		</dict>
 		<key>muzzle_ricochet_2</key>
 		<dict>
-			<key>frame</key><string>{{30,242},{24,32}}</string>
+			<key>frame</key><string>{{601.333,134.667},{24,32}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{24,32}}</string>
@@ -614,7 +614,7 @@
 		</dict>
 		<key>muzzle_ricochet_3</key>
 		<dict>
-			<key>frame</key><string>{{58,242},{24,32}}</string>
+			<key>frame</key><string>{{628,134.667},{24,32}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{24,32}}</string>
@@ -622,7 +622,7 @@
 		</dict>
 		<key>muzzle_shotgun_1</key>
 		<dict>
-			<key>frame</key><string>{{86,242},{24,32}}</string>
+			<key>frame</key><string>{{654.667,134.667},{24,32}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{24,32}}</string>
@@ -630,7 +630,7 @@
 		</dict>
 		<key>muzzle_shotgun_2</key>
 		<dict>
-			<key>frame</key><string>{{114,242},{24,32}}</string>
+			<key>frame</key><string>{{1.333,169.333},{24,32}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{24,32}}</string>
@@ -638,7 +638,7 @@
 		</dict>
 		<key>muzzle_shotgun_3</key>
 		<dict>
-			<key>frame</key><string>{{142,242},{24,32}}</string>
+			<key>frame</key><string>{{28,169.333},{24,32}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{24,32}}</string>
@@ -646,7 +646,7 @@
 		</dict>
 		<key>pickup_sparkle_1</key>
 		<dict>
-			<key>frame</key><string>{{170,242},{32,32}}</string>
+			<key>frame</key><string>{{54.667,169.333},{32,32}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{32,32}}</string>
@@ -654,7 +654,7 @@
 		</dict>
 		<key>pickup_sparkle_2</key>
 		<dict>
-			<key>frame</key><string>{{206,242},{32,32}}</string>
+			<key>frame</key><string>{{89.333,169.333},{32,32}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{32,32}}</string>
@@ -662,7 +662,7 @@
 		</dict>
 		<key>pickup_sparkle_3</key>
 		<dict>
-			<key>frame</key><string>{{242,242},{32,32}}</string>
+			<key>frame</key><string>{{124,169.333},{32,32}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{32,32}}</string>
@@ -670,7 +670,7 @@
 		</dict>
 		<key>pickup_sparkle_4</key>
 		<dict>
-			<key>frame</key><string>{{278,242},{32,32}}</string>
+			<key>frame</key><string>{{158.667,169.333},{32,32}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{32,32}}</string>
@@ -678,7 +678,7 @@
 		</dict>
 		<key>smoke_puff</key>
 		<dict>
-			<key>frame</key><string>{{342,278},{24,24}}</string>
+			<key>frame</key><string>{{49.333,204},{24,24}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{24,24}}</string>
@@ -686,7 +686,7 @@
 		</dict>
 		<key>smoke_soot</key>
 		<dict>
-			<key>frame</key><string>{{314,242},{32,32}}</string>
+			<key>frame</key><string>{{193.333,169.333},{32,32}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{32,32}}</string>
@@ -694,7 +694,7 @@
 		</dict>
 		<key>smoke_wisp</key>
 		<dict>
-			<key>frame</key><string>{{170,138},{16,40}}</string>
+			<key>frame</key><string>{{428,68},{16,40}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{16,40}}</string>
@@ -702,7 +702,7 @@
 		</dict>
 		<key>spawn_marker</key>
 		<dict>
-			<key>frame</key><string>{{2,138},{64,64}}</string>
+			<key>frame</key><string>{{268,68},{64,64}}</string>
 			<key>offset</key><string>{0,0}</string>
 			<key>rotated</key><false/>
 			<key>sourceColorRect</key><string>{{0,0},{64,64}}</string>
@@ -713,7 +713,7 @@
 	<dict>
 		<key>format</key><integer>2</integer>
 		<key>realTextureFileName</key><string>common.png</string>
-		<key>size</key><string>{512,512}</string>
+		<key>size</key><string>{684,342}</string>
 		<key>textureFileName</key><string>common.png</string>
 	</dict>
 </dict>

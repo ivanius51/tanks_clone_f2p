@@ -7,6 +7,7 @@
 Every picture is fitted (alpha-correct) into the size of the frame it replaces, so no config changes. Frames that no
 sheet row covers (bullets, tracks marks, spawn marker, sparkles, small explosion) are left as they were.
 The SD frame is the HD frame halved (box filter), for the names that have an SD frame.
+Everything is cut a second time at 3x into art_hd3/common, the dense HD atlas (see pack_atlases.py).
 
 usage: python tools/import_generated_art.py [folder with the sheets]
 """
@@ -26,6 +27,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SHEETS = sys.argv[1] if len(sys.argv) > 1 else ROOT
 HD = os.path.join(ROOT, "art_hd", "common")
 SD = os.path.join(ROOT, "art", "common")
+DENSE = os.path.join(ROOT, "art_hd3", "common")
+SCALE = 1.0  # 1.5 while the 3x set is cut
 written = []
 
 
@@ -34,7 +37,11 @@ def sheet(prefix):
 
 
 def save(name, image):
-    """Writes the HD frame and, when the SD atlas has the name, the halved SD frame."""
+    """Writes the HD frame and, when the SD atlas has the name, the halved SD frame (or, at 3x, the dense frame only)."""
+    if SCALE != 1.0:
+        os.makedirs(DENSE, exist_ok=True)
+        image.save(os.path.join(DENSE, name + ".png"))
+        return
     image.save(os.path.join(HD, name + ".png"))
     sd_path = os.path.join(SD, name + ".png")
     if os.path.exists(sd_path):
@@ -44,7 +51,8 @@ def save(name, image):
 
 
 def size_of(name):
-    return Image.open(os.path.join(HD, name + ".png")).size
+    width, height = Image.open(os.path.join(HD, name + ".png")).size
+    return round(width * SCALE), round(height * SCALE)
 
 
 def fit_bottom(image, width, height):
@@ -55,6 +63,19 @@ def fit_bottom(image, width, height):
     canvas = Image.new("RGBA", (width, height), (0, 0, 0, 0))
     canvas.alpha_composite(T.resize(image, size), ((width - size[0]) // 2, height - size[1]))
     return canvas
+
+
+def strip_stub(image):
+    """Drops the grey barrel tip at the foot of a generated muzzle flash: the game draws the real weapon."""
+    array = np.array(image).astype(np.float32)
+    height = array.shape[0]
+    rgb = array[..., :3] / 255.0
+    luma = rgb @ np.array([0.299, 0.587, 0.114], np.float32)
+    chroma = rgb.max(-1) - rgb.min(-1)
+    stub = (luma < 0.5) & (chroma < 0.28)
+    stub[: int(height * 0.6)] = False
+    array[stub, 3] = 0
+    return T.trim(Image.fromarray(array.astype(np.uint8), "RGBA"))
 
 
 def column_segments(mask, y0, y1, gap):
@@ -132,7 +153,7 @@ def biggest_blob(image):
 def animations():
     image = sheet("animations")
     # the explosion: six pictures stretched over the ten frames by cross-fading neighbours
-    big = [T.fit(f, 64, 64) for f in frames_in_row(image, 70, 206, 6)]
+    big = [T.fit(f, round(64 * SCALE), round(64 * SCALE)) for f in frames_in_row(image, 70, 206, 6)]
     count = len(big)
     for index in range(10):
         position = index * (count - 1) / 9.0
@@ -148,7 +169,7 @@ def animations():
         chosen = [pictures[0], pictures[1], pictures[-1]] if len(pictures) > 3 else pictures
         for index, picture in enumerate(chosen, 1):
             width, height = size_of("muzzle_%s_%d" % (name, index))
-            save("muzzle_%s_%d" % (name, index), fit_bottom(picture, width, height))
+            save("muzzle_%s_%d" % (name, index), fit_bottom(strip_stub(picture), width, height))
     # hit effects: five groups of four frames, each frame in an equal slot of its group
     for name, (x0, x1) in (("armor", (14, 148)), ("brick", (214, 408)), ("stone", (416, 612)), ("wood", (618, 814)), ("edge", (820, 1016))):
         slot = (x1 - x0) / 4.0
@@ -181,7 +202,8 @@ def rows_of(mask):
     return out
 
 
-decals()
-animations()
-particles()
+for SCALE in (1.5, 1.0):
+    decals()
+    animations()
+    particles()
 print("written", len(written), "frames")

@@ -1,4 +1,4 @@
-"""Builds the HD and SD player tank frames (art_hd/player, art/player at half size) from the generated white-base tank art.
+"""Builds the player tank frames at 3x (art_hd3/player), HD 2x (art_hd/player) and SD (art/player) from the generated white-base tank art.
 
 Sources: the generated tank sheet (reference_assets/tank Generated_Image_*.png, parts cut out of it by blob) and
 "<hatch folder>/1..6.webp" (six turret frames on a magenta background, hatch open to closed).
@@ -21,6 +21,9 @@ import sheet_tools
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PLAYER = os.path.join(ROOT, "art_hd", "player")
 PLAYER_SD = os.path.join(ROOT, "art", "player")
+PLAYER_DENSE = os.path.join(ROOT, "art_hd3", "player")  # 3x: packed into the dense HD atlas (pack_atlases.py)
+# (folder, size against the 2x HD canvas, ink cover threshold): every set is cut from the source, so outlines stay black
+SETS = ((PLAYER_DENSE, 1.5, 0.2), (PLAYER, 1.0, 0.2), (PLAYER_SD, 0.5, 0.3))
 SHEETS = sys.argv[2] if len(sys.argv) > 2 else ROOT  # the folder with the generated sheets
 # the blobs of the sheet, in the order the labelling finds them (top to bottom, left to right within a row)
 HULLS = {1: "clean", 2: "dirty", 3: "scratched", 8: "cracked", 4: "shot_up", 5: "dented", 6: "camouflage", 7: "scorched", 26: "base_plain"}
@@ -87,15 +90,15 @@ def fit_shape(picture, box):
 
 
 def fit(picture, box, source_box=None):
-    """(HD, SD): the picture (cropped to source_box, or to its opaque part) scaled into box on the 48x58 canvas, and into
-    half the box on the 24x29 SD canvas. SD is cut from the source too, not shrunk from HD, so its outline stays black."""
+    """One frame per SETS entry: the picture (cropped to source_box, or to its opaque part) scaled into the box (given on
+    the 2x 48x58 canvas) on that set's canvas."""
     picture = picture.crop(source_box or picture.getchannel("A").point(lambda v: 255 if v > 20 else 0).getbbox())
     frames = []
-    for scale in (1, 2):
-        left, top = box[0] // scale, box[1] // scale
-        width, height = max(1, (box[2] - box[0]) // scale), max(1, (box[3] - box[1]) // scale)
-        canvas = Image.new("RGBA", (CANVAS[0] // scale, CANVAS[1] // scale), (0, 0, 0, 0))
-        canvas.alpha_composite(sheet_tools.resize_inked(picture, (width, height), cover=0.2 if scale == 1 else 0.3), (left, top))
+    for _, scale, cover in SETS:
+        left, top = int(box[0] * scale), int(box[1] * scale)
+        width, height = max(1, int((box[2] - box[0]) * scale)), max(1, int((box[3] - box[1]) * scale))
+        canvas = Image.new("RGBA", (round(CANVAS[0] * scale), round(CANVAS[1] * scale)), (0, 0, 0, 0))
+        canvas.alpha_composite(sheet_tools.resize_inked(picture, (width, height), cover=cover), (left, top))
         frames.append(canvas)
     return frames
 
@@ -105,7 +108,8 @@ def load(folder, name):
 
 
 def save(name, frames):
-    for folder, image in zip((PLAYER, PLAYER_SD), frames):
+    for (folder, _, _), image in zip(SETS, frames):
+        os.makedirs(folder, exist_ok=True)
         image.save(os.path.join(folder, "player_tank_%s.png" % name))
 
 
@@ -134,7 +138,7 @@ def main():
     save("turret", fit(frames[-1], BOXES["turret"], union))
     save("turret_cannon", fit(frames[-1], BOXES["turret_cannon"], union))
     # The whole tank: tracks, hull, turret
-    for folder in (PLAYER, PLAYER_SD):
+    for folder, _, _ in SETS:
         whole = None
         for name in ("track_left_1", "track_right_1", "hull", "turret"):
             part = Image.open(os.path.join(folder, "player_tank_%s.png" % name)).convert("RGBA")
