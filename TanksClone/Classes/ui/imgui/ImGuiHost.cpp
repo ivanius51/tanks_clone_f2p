@@ -118,7 +118,6 @@ bool ImGuiHost::WantsMouse() const
 {
 	return Layer && ImGui::GetIO().WantCaptureMouse;
 }
-}
 
 void ImGuiHost::DrawFrame()
 {
