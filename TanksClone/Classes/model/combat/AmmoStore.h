@@ -1,11 +1,11 @@
 #pragma once
 
-#include "model/combat/TankPart.h"
+#include "model/component/Component.h"
 
 namespace game::model
 {
 /** The shells a tank carries. The maximum comes from the tank's stats, so the caller passes it in. */
-class AmmoStore final : public ITankPart
+class AmmoStore final : public IComponent
 {
 public:
 	void SetUnlimited(const bool bInUnlimited) { bUnlimited = bInUnlimited; }

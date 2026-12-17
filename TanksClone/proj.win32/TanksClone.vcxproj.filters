@@ -1041,6 +1041,9 @@
     <Filter Include="Classes\ui\imgui">
       <UniqueIdentifier>{37f1d1d4-881d-4d2d-ab18-8fdd5c56e1d3}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Classes\model\component">
+      <UniqueIdentifier>{c3e81238-9a5d-482b-bc47-633752bf25f4}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\Classes\AppDelegate.h">
@@ -1379,10 +1382,7 @@
     <ClInclude Include="..\Classes\model\combat\ShotSide.h">
       <Filter>Classes\model\combat</Filter>
     </ClInclude>
-    <ClInclude Include="..\Classes\model\combat\TankPart.h">
-      <Filter>Classes\model\combat</Filter>
-    </ClInclude>
-    <ClInclude Include="..\Classes\model\combat\TankParts.h">
+    <ClInclude Include="..\Classes\model\combat\TankComponents.h">
       <Filter>Classes\model\combat</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\model\combat\TurnState.h">
@@ -1393,6 +1393,12 @@
     </ClInclude>
     <ClInclude Include="..\Classes\model\combat\WeaponRack.h">
       <Filter>Classes\model\combat</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\component\Component.h">
+      <Filter>Classes\model\component</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\component\ComponentSet.h">
+      <Filter>Classes\model\component</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\model\editor\CustomLibrary.h">
       <Filter>Classes\model\editor</Filter>
@@ -2629,7 +2635,7 @@
     <ClCompile Include="..\Classes\model\combat\ShotSide.cpp">
       <Filter>Classes\model\combat</Filter>
     </ClCompile>
-    <ClCompile Include="..\Classes\model\combat\TankParts.cpp">
+    <ClCompile Include="..\Classes\model\combat\TankComponents.cpp">
       <Filter>Classes\model\combat</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\model\combat\TurnState.cpp">
@@ -2640,6 +2646,9 @@
     </ClCompile>
     <ClCompile Include="..\Classes\model\combat\WeaponRack.cpp">
       <Filter>Classes\model\combat</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\component\ComponentSet.cpp">
+      <Filter>Classes\model\component</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\model\editor\CustomLibrary.cpp">
       <Filter>Classes\model\editor</Filter>

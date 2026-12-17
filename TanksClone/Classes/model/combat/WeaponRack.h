@@ -2,7 +2,7 @@
 
 #include <cstddef>
 
-#include "model/combat/TankPart.h"
+#include "model/component/Component.h"
 #include "templates/TContainers.h"
 
 namespace game::model
@@ -21,7 +21,7 @@ struct WeaponTiming
  * The state of a tank's guns: which one is out, how long each still reloads, how hot each is, the burst that is
  * being fired, and the trigger. The owner keeps the gun definitions in the same order and does the shooting; the rack copies each gun's timing when it is added, so a later change to a definition's timing needs a new Add.
  */
-class WeaponRack final : public ITankPart
+class WeaponRack final : public IComponent
 {
 public:
 	/** Forgets all guns and the burst; the trigger is left as it is. */

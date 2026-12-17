@@ -80,7 +80,7 @@ void Vehicle::SetColors(const model::TankSlotColors& InColors)
 
 void Vehicle::ApplyDef(const TankDef& InDef)
 {
-	Parts.Ammo.SetUnlimited(InDef.MaxAmmo < 0);
+	Components.Ammo.SetUnlimited(InDef.MaxAmmo < 0);
 	Stats.SetBase(StatType::MaxHealth, static_cast<float>(GetMaxHealth()));
 	Stats.SetBase(StatType::Damage, static_cast<float>(MovableObject::GetDamage()));
 	Stats.SetBase(StatType::Armor, InDef.Armor);
@@ -91,13 +91,13 @@ void Vehicle::ApplyDef(const TankDef& InDef)
 
 	Weapons.Clear();
 	LockedWeapons.Clear();
-	Parts.Weapons.Clear();
+	Components.Weapons.Clear();
 	for (const WeaponDef& Weapon : InDef.Weapons)
 	{
 		(Weapon.bLocked ? LockedWeapons : Weapons).PushBack(Weapon);
 		if (!Weapon.bLocked)
 		{
-			Parts.Weapons.Add(TimingOf(Weapon));
+			Components.Weapons.Add(TimingOf(Weapon));
 		}
 	}
 	HitSound = InDef.HitSound;
@@ -265,19 +265,19 @@ void Vehicle::RefreshStats()
 	SetSpeed(Stats.Get(StatType::Speed) * GroundSpeedScale);
 	SetTurnSpeed(Stats.Get(StatType::TurnSpeed));
 	RescaleMaxHealth(Stats.GetInt(StatType::MaxHealth));
-	Parts.Ammo.Clamp(GetMaxAmmo());
+	Components.Ammo.Clamp(GetMaxAmmo());
 	GetAttachments().Add({ "shield", "shield", "center", "", "", Buffs.IsInvulnerable() });
 	GetAttachments().Add({ "shadow", "shadow", "center", "", "", true });
 	GetAttachments().Add({ "tilt", "tilt", "center", "", "", true });
 	GetAttachments().Add({ "light", "light", "center", "", "", true });
-	Parts.Describe(GetAttachments());
+	Components.Describe(GetAttachments());
 }
 
 // A translucent bubble around the tank while it is invulnerable.
 void Vehicle::RestoreFull()
 {
 	Heal(GetMaxHealth());
-	Parts.Ammo.Fill(GetMaxAmmo());
+	Components.Ammo.Fill(GetMaxAmmo());
 }
 
 size_t Vehicle::GetAbilityCount() const
@@ -356,12 +356,12 @@ bool Vehicle::Shoot()
 
 void Vehicle::SetTriggerHeld(const bool bInHeld)
 {
-	Parts.Weapons.SetTriggerHeld(bInHeld);
+	Components.Weapons.SetTriggerHeld(bInHeld);
 }
 
 bool Vehicle::IsTriggerHeld() const
 {
-	return Parts.Weapons.IsTriggerHeld();
+	return Components.Weapons.IsTriggerHeld();
 }
 
 bool Vehicle::EnableAutoFire(const std::string_view InWeaponId)
@@ -385,14 +385,14 @@ bool Vehicle::CanAutoFire() const
 
 bool Vehicle::Fire()
 {
-	if (!IsInWorld() || IsDestroying() || Weapons.IsEmpty() || Parts.Weapons.IsReloading()
+	if (!IsInWorld() || IsDestroying() || Weapons.IsEmpty() || Components.Weapons.IsReloading()
 		|| !CanFireActiveWeapon())
 	{
 		return false;
 	}
 	if (IsTurning())
 	{
-		Parts.Weapons.QueueShot();
+		Components.Weapons.QueueShot();
 		return false;
 	}
 
@@ -401,14 +401,14 @@ bool Vehicle::Fire()
 	{
 		return false;
 	}
-	Parts.Ammo.Spend(Weapon.bUsesAmmo);
-	Parts.Weapons.OnFired(GetActiveReloadTime());
+	Components.Ammo.Spend(Weapon.bUsesAmmo);
+	Components.Weapons.OnFired(GetActiveReloadTime());
 	return true;
 }
 
 bool Vehicle::SpawnVolley(const WeaponDef& InWeapon)
 {
-	Parts.Cover.OnShot();
+	Components.Cover.OnShot();
 	const model::Vec2f& CurrentDirection{ GetDirection() };
 	if (!InWeapon.bDropsBehind)
 	{
@@ -502,12 +502,12 @@ float Vehicle::FindFoeAhead() const
 
 void Vehicle::UpdateBurst(const float InDelta)
 {
-	if (!Parts.Weapons.IsBurstDue(InDelta, IsTurning(), !IsDestroying() && IsInWorld()))
+	if (!Components.Weapons.IsBurstDue(InDelta, IsTurning(), !IsDestroying() && IsInWorld()))
 	{
 		return;
 	}
-	SpawnVolley(Weapons[Parts.Weapons.GetBurstGun()]);
-	Parts.Weapons.BurstFired();
+	SpawnVolley(Weapons[Components.Weapons.GetBurstGun()]);
+	Components.Weapons.BurstFired();
 }
 
 bool Vehicle::UnlockWeapon(const std::string_view InWeaponId)
@@ -519,34 +519,34 @@ bool Vehicle::UnlockWeapon(const std::string_view InWeaponId)
 		return false;
 	}
 	Weapons.PushBack(*Found);
-	Parts.Weapons.Add(TimingOf(*Found));
+	Components.Weapons.Add(TimingOf(*Found));
 	LockedWeapons.Erase(Found);
 	return true;
 }
 
 void Vehicle::AddAmmo(const int InAmount)
 {
-	Parts.Ammo.Add(InAmount, GetMaxAmmo());
+	Components.Ammo.Add(InAmount, GetMaxAmmo());
 }
 
 void Vehicle::SetAmmo(const int InAmount)
 {
-	Parts.Ammo.Set(InAmount, GetMaxAmmo());
+	Components.Ammo.Set(InAmount, GetMaxAmmo());
 }
 
 int Vehicle::GetAmmo() const
 {
-	return Parts.Ammo.GetCount();
+	return Components.Ammo.GetCount();
 }
 
 int Vehicle::GetMaxAmmo() const
 {
-	return Parts.Ammo.IsUnlimited() ? -1 : Stats.GetInt(StatType::MaxAmmo);
+	return Components.Ammo.IsUnlimited() ? -1 : Stats.GetInt(StatType::MaxAmmo);
 }
 
 bool Vehicle::HasUnlimitedAmmo() const
 {
-	return Parts.Ammo.IsUnlimited();
+	return Components.Ammo.IsUnlimited();
 }
 
 int Vehicle::GetArmor() const
@@ -562,17 +562,17 @@ size_t Vehicle::GetWeaponCount() const
 const WeaponDef& Vehicle::GetActiveWeapon() const
 {
 	static const WeaponDef None;
-	return Weapons.IsEmpty() ? None : Weapons[Parts.Weapons.GetActive()];
+	return Weapons.IsEmpty() ? None : Weapons[Components.Weapons.GetActive()];
 }
 
 size_t Vehicle::GetActiveWeaponIndex() const
 {
-	return Parts.Weapons.GetActive();
+	return Components.Weapons.GetActive();
 }
 
 bool Vehicle::SwitchWeapon()
 {
-	if (!Parts.Weapons.SelectNext())
+	if (!Components.Weapons.SelectNext())
 	{
 		return false;
 	}
@@ -582,7 +582,7 @@ bool Vehicle::SwitchWeapon()
 
 bool Vehicle::SelectWeapon(const size_t InIndex)
 {
-	if (!Parts.Weapons.Select(InIndex))
+	if (!Components.Weapons.Select(InIndex))
 	{
 		return false;
 	}
@@ -597,7 +597,7 @@ void Vehicle::ShowWeaponTurret()
 
 bool Vehicle::CanFireActiveWeapon() const
 {
-	return Parts.Ammo.CanFire(GetActiveWeapon().bUsesAmmo);
+	return Components.Ammo.CanFire(GetActiveWeapon().bUsesAmmo);
 }
 
 float Vehicle::GetActiveReloadTime() const
@@ -685,7 +685,7 @@ bool Vehicle::ImproveWeapon(const std::string_view InWeaponId, const int InDamag
 
 float Vehicle::GetReloadRemaining() const
 {
-	return Parts.Weapons.GetReloadRemaining();
+	return Components.Weapons.GetReloadRemaining();
 }
 
 float Vehicle::GetReloadProgress() const
@@ -787,19 +787,19 @@ bool Vehicle::Control(const ECommandType InCommand)
 	}
 	bool bDidSomething{ false };
 	// A shot asked for while turning only queues: nothing is fired, yet the recording needs it.
-	const bool bWasQueued{ Parts.Weapons.IsShotQueued() };
+	const bool bWasQueued{ Components.Weapons.IsShotQueued() };
 	switch (InCommand)
 	{
 	case ECommandType::Shoot:
 		bDidSomething = Shoot();
 		break;
 	case ECommandType::StartFiring:
-		bDidSomething = !Parts.Weapons.IsTriggerHeld();
+		bDidSomething = !Components.Weapons.IsTriggerHeld();
 		SetTriggerHeld(true);
 		bDidSomething = Shoot() || bDidSomething;
 		break;
 	case ECommandType::StopFiring:
-		bDidSomething = Parts.Weapons.IsTriggerHeld();
+		bDidSomething = Components.Weapons.IsTriggerHeld();
 		SetTriggerHeld(false);
 		break;
 	case ECommandType::UseAbility:
@@ -819,7 +819,7 @@ bool Vehicle::Control(const ECommandType InCommand)
 		break;
 	}
 	}
-	if ((bDidSomething || Parts.Weapons.IsShotQueued() != bWasQueued) && ControlListener)
+	if ((bDidSomething || Components.Weapons.IsShotQueued() != bWasQueued) && ControlListener)
 	{
 		ControlListener(InCommand);
 	}
@@ -848,18 +848,18 @@ void Vehicle::UpdateGround()
 		GroundSpeedScale = Effect.SpeedScale;
 		RefreshStats();
 	}
-	Parts.Cover.SetGround(Effect.ConcealSightTiles, Effect.ConcealOpacity, Effect.ConcealRevealTime);
+	Components.Cover.SetGround(Effect.ConcealSightTiles, Effect.ConcealOpacity, Effect.ConcealRevealTime);
 }
 
-void Vehicle::UpdateParts(const float InDelta)
+void Vehicle::UpdateComponents(const float InDelta)
 {
-	Parts.Tick(InDelta);
-	if (!IsInWorld() || !Parts.Cover.ConsumeChange())
+	Components.Tick(InDelta);
+	if (!IsInWorld() || !Components.Cover.ConsumeChange())
 	{
 		return;
 	}
-	Parts.Describe(GetAttachments());
-	SetVisualOpacity(Parts.Cover.GetOpacity());
+	Components.Describe(GetAttachments());
+	SetVisualOpacity(Components.Cover.GetOpacity());
 }
 
 void Vehicle::Update(const float InDelta)
@@ -879,7 +879,7 @@ void Vehicle::Update(const float InDelta)
 	GetAttachments().Pulse("tilt");
 	GetAttachments().Pulse("light");
 	UpdateGround();
-	UpdateParts(InDelta);
+	UpdateComponents(InDelta);
 
 	UpdateBurst(InDelta);
 	UpdatePhases();
@@ -887,7 +887,7 @@ void Vehicle::Update(const float InDelta)
 	{
 		CurrentAbility->Update(*this, InDelta);
 	}
-	if (Parts.Weapons.IsTriggerHeld() && CanAutoFire())
+	if (Components.Weapons.IsTriggerHeld() && CanAutoFire())
 	{
 		Shoot();
 	}
@@ -1003,7 +1003,7 @@ bool Vehicle::IsAiSuspended() const
 void Vehicle::OnTurnFinished()
 {
 	MovableObject::OnTurnFinished();
-	if (Parts.Weapons.TakeQueuedShot())
+	if (Components.Weapons.TakeQueuedShot())
 	{
 		Shoot();
 	}
@@ -1011,7 +1011,7 @@ void Vehicle::OnTurnFinished()
 
 bool Vehicle::IsShotQueued() const
 {
-	return Parts.Weapons.IsShotQueued();
+	return Components.Weapons.IsShotQueued();
 }
 
 void Vehicle::OnBlocked()

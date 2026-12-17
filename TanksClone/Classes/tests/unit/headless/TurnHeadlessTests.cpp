@@ -70,7 +70,8 @@
 #include "model/combat/BulletClash.h"
 #include "model/combat/HitResolver.h"
 #include "model/combat/PickupLifetime.h"
-#include "model/combat/TankParts.h"
+#include "model/combat/TankComponents.h"
+#include "model/component/ComponentSet.h"
 #include "model/combat/ShellFlight.h"
 #include "model/combat/WaveSchedule.h"
 #include "model/ai/AiFeatureSet.h"
@@ -1455,44 +1456,44 @@ void ApplyAttachment(const model::Attachment&, model::AttachmentSet::EChange) ov
 
 	InSuite.Add("Tank parts: ammo is spent, added and cut to the maximum, unlimited stock never runs out", [](TestContext& InContext)
 		{
-						model::TankParts Parts;
-						Parts.Ammo.Fill(10);
-						InContext.Expect(Parts.Ammo.GetCount() == 10 && Parts.Ammo.CanFire(true), "filled");
-						Parts.Ammo.Spend(true);
-						Parts.Ammo.Spend(false);
-						InContext.Expect(Parts.Ammo.GetCount() == 9, "only a shot that uses ammo spends it");
-						Parts.Ammo.Add(5, 10);
-						InContext.Expect(Parts.Ammo.GetCount() == 10, "capped at the maximum");
-						Parts.Ammo.Clamp(4);
-						InContext.Expect(Parts.Ammo.GetCount() == 4, "a lower maximum cuts the stock");
-						Parts.Ammo.Set(-3, 4);
-						InContext.Expect(Parts.Ammo.GetCount() == 0 && !Parts.Ammo.CanFire(true) && Parts.Ammo.CanFire(false), "empty: only a shot without ammo is possible");
-						Parts.Ammo.SetUnlimited(true);
-						Parts.Ammo.Spend(true);
-						InContext.Expect(Parts.Ammo.CanFire(true) && Parts.Ammo.GetCount() == 0, "unlimited never runs out"); });
+						model::TankComponents Components;
+						Components.Ammo.Fill(10);
+						InContext.Expect(Components.Ammo.GetCount() == 10 && Components.Ammo.CanFire(true), "filled");
+						Components.Ammo.Spend(true);
+						Components.Ammo.Spend(false);
+						InContext.Expect(Components.Ammo.GetCount() == 9, "only a shot that uses ammo spends it");
+						Components.Ammo.Add(5, 10);
+						InContext.Expect(Components.Ammo.GetCount() == 10, "capped at the maximum");
+						Components.Ammo.Clamp(4);
+						InContext.Expect(Components.Ammo.GetCount() == 4, "a lower maximum cuts the stock");
+						Components.Ammo.Set(-3, 4);
+						InContext.Expect(Components.Ammo.GetCount() == 0 && !Components.Ammo.CanFire(true) && Components.Ammo.CanFire(false), "empty: only a shot without ammo is possible");
+						Components.Ammo.SetUnlimited(true);
+						Components.Ammo.Spend(true);
+						InContext.Expect(Components.Ammo.CanFire(true) && Components.Ammo.GetCount() == 0, "unlimited never runs out"); });
 
 	InSuite.Add("Tank parts: cover hides the tank until it shoots, tells the view once, and describes a cloak", [](TestContext& InContext)
 		{
-						model::TankParts Parts;
-						InContext.Expect(!Parts.Cover.IsConcealed() && Parts.Cover.GetOpacity() == 1.0f, "no cover on bare ground");
-						Parts.Cover.SetGround(3.0f, 0.4f, 1.0f);
-						InContext.Expect(Parts.Cover.IsConcealed() && Parts.Cover.GetOpacity() == 0.4f, "hidden in cover");
-						InContext.Expect(Parts.Cover.ConsumeChange() && !Parts.Cover.ConsumeChange(), "the change is reported once");
-						Parts.Cover.OnShot();
-						InContext.Expect(!Parts.Cover.IsConcealed() && Parts.Cover.GetOpacity() == 1.0f, "a shot reveals the tank");
-						Parts.Tick(0.6f);
-						InContext.Expect(!Parts.Cover.IsConcealed(), "still revealed");
-						Parts.Tick(0.6f);
-						InContext.Expect(Parts.Cover.IsConcealed() && Parts.Cover.GetSightTiles() == 3.0f, "hidden again after the reveal time");
+						model::TankComponents Components;
+						InContext.Expect(!Components.Cover.IsConcealed() && Components.Cover.GetOpacity() == 1.0f, "no cover on bare ground");
+						Components.Cover.SetGround(3.0f, 0.4f, 1.0f);
+						InContext.Expect(Components.Cover.IsConcealed() && Components.Cover.GetOpacity() == 0.4f, "hidden in cover");
+						InContext.Expect(Components.Cover.ConsumeChange() && !Components.Cover.ConsumeChange(), "the change is reported once");
+						Components.Cover.OnShot();
+						InContext.Expect(!Components.Cover.IsConcealed() && Components.Cover.GetOpacity() == 1.0f, "a shot reveals the tank");
+						Components.Tick(0.6f);
+						InContext.Expect(!Components.Cover.IsConcealed(), "still revealed");
+						Components.Tick(0.6f);
+						InContext.Expect(Components.Cover.IsConcealed() && Components.Cover.GetSightTiles() == 3.0f, "hidden again after the reveal time");
 						model::AttachmentSet Set;
-						Parts.Describe(Set);
+						Components.Describe(Set);
 						const model::Attachment* const Cloak{ Set.Find("cloak") };
 						InContext.Expect(Cloak && Cloak->bActive, "the cloak attachment is active while hidden"); });
 
 	InSuite.Add("Tank parts: weapon rack reloads, overheats, fires bursts and queues a shot", [](TestContext& InContext)
 		{
-						model::TankParts Parts;
-						model::WeaponRack& Rack{ Parts.Weapons };
+						model::TankComponents Components;
+						model::WeaponRack& Rack{ Components.Weapons };
 						Rack.Add({ 0, 0.0f, 0.3f, 3, 0.1f });
 						Rack.Add({ 2, 2.0f, 0.3f, 1, 0.0f });
 						InContext.Expect(Rack.GetCount() == 2 && !Rack.IsReloading(), "two guns, ready");
@@ -1505,7 +1506,7 @@ void ApplyAttachment(const model::Attachment&, model::AttachmentSet::EChange) ov
 						InContext.Expect(Rack.IsBurstDue(0.0f, false, true), "due once the turn ends");
 						Rack.BurstFired();
 						InContext.Expect(!Rack.IsBurstDue(1.0f, false, true), "the burst is over");
-						Parts.Tick(1.5f);
+						Components.Tick(1.5f);
 						InContext.Expect(!Rack.IsReloading(), "the reload ran down");
 						Rack.OnFired(1.0f);
 						Rack.SelectNext();
@@ -1520,19 +1521,51 @@ void ApplyAttachment(const model::Attachment&, model::AttachmentSet::EChange) ov
 						Rack.Clear();
 						InContext.Expect(Rack.GetCount() == 0 && Rack.GetReloadRemaining() == 0.0f, "cleared"); });
 
-	InSuite.Add("Tank parts: guns cool after the delay and parts cannot be copied", [](TestContext& InContext)
+	InSuite.Add("Tank components: guns cool after the delay and the set cannot be copied", [](TestContext& InContext)
 		{
-						static_assert(!std::is_copy_constructible_v<model::TankParts>, "the parts point at each other's container");
-						model::TankParts Parts;
-						Parts.Weapons.Add({ 2, 1.0f, 0.5f, 1, 0.0f });
-						Parts.Weapons.OnFired(0.1f);
-						Parts.Tick(0.2f);
-						Parts.Weapons.OnFired(0.1f);
-						InContext.Expect(Parts.Weapons.GetReloadRemaining() == 1.0f, "two quick shots overheat it");
-						Parts.Tick(2.0f);
-						Parts.Weapons.OnFired(0.1f);
-						Parts.Tick(0.6f);
-						Parts.Weapons.OnFired(0.1f);
-						InContext.Expect(Parts.Weapons.GetReloadRemaining() == 0.1f, "a pause past the cool delay cooled it, so no overheat"); });
+						static_assert(!std::is_copy_constructible_v<model::TankComponents>, "the set holds raw pointers to its sibling members");
+						model::TankComponents Components;
+						Components.Weapons.Add({ 2, 1.0f, 0.5f, 1, 0.0f });
+						Components.Weapons.OnFired(0.1f);
+						Components.Tick(0.2f);
+						Components.Weapons.OnFired(0.1f);
+						InContext.Expect(Components.Weapons.GetReloadRemaining() == 1.0f, "two quick shots overheat it");
+						Components.Tick(2.0f);
+						Components.Weapons.OnFired(0.1f);
+						Components.Tick(0.6f);
+						Components.Weapons.OnFired(0.1f);
+						InContext.Expect(Components.Weapons.GetReloadRemaining() == 0.1f, "a pause past the cool delay cooled it, so no overheat"); });
+	InSuite.Add("Component set: ticks in order, ignores null and duplicates, collects attachments", [](TestContext& InContext)
+		{
+						struct Recorder final : model::IComponent
+						{
+							Recorder(std::string InId, std::string& InLog) : Id{ std::move(InId) }, Log{ InLog } {}
+							std::string Id;
+							std::string& Log;
+							float Total{ 0.0f };
+							void Tick(const float InDelta) override { Log += Id; Total += InDelta; }
+							void Describe(model::AttachmentSet& OutAttachments) const override
+							{
+								model::Attachment Item;
+								Item.Id = Id;
+								Item.Kind = Id;
+								OutAttachments.Add(Item);
+							}
+						};
+						std::string Log;
+						Recorder First{ "a", Log };
+						Recorder Second{ "b", Log };
+						model::ComponentSet Set;
+						Set.Register(&First);
+						Set.Register(&First);
+						Set.Register(nullptr);
+						Set.Register(&Second);
+						InContext.Expect(Set.GetCount() == 2, "a duplicate and a null are ignored");
+						Set.Tick(0.5f);
+						Set.Tick(0.25f);
+						InContext.Expect(Log == "abab" && First.Total == 0.75f, "every component is ticked each time, in registration order");
+						model::AttachmentSet Attachments;
+						Set.Describe(Attachments);
+						InContext.Expect(Attachments.GetAll().size() == 2 && Attachments.GetAll()[0].Kind == "a" && Attachments.GetAll()[1].Kind == "b", "each component adds its attachment, in order"); });
 }
 } // namespace game::tests

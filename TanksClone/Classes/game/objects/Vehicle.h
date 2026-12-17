@@ -14,7 +14,7 @@
 #include "game/objects/TankDef.h"
 #include "model/combat/HitResolver.h"
 #include "model/combat/PhaseTracker.h"
-#include "model/combat/TankParts.h"
+#include "model/combat/TankComponents.h"
 #include "model/render/TankColors.h"
 #include "templates/TFunction.h"
 #include "templates/TUniquePtr.h"
@@ -61,8 +61,8 @@ public:
 	void SetColorSlot(const int InSlot) { ColorSlot = InSlot < 0 ? 0 : InSlot; }
 	const model::TankSlotColors& GetColors() const { return Colors; }
 	void SetColors(const model::TankSlotColors& InColors);
-	bool IsConcealed() const { return Parts.Cover.IsConcealed(); }
-	float GetConcealSightTiles() const { return Parts.Cover.GetSightTiles(); }
+	bool IsConcealed() const { return Components.Cover.IsConcealed(); }
+	float GetConcealSightTiles() const { return Components.Cover.GetSightTiles(); }
 	void RestoreFull();
 
 	size_t GetAbilityCount() const;
@@ -185,7 +185,7 @@ private:
 	TFunction<void(ECommandType)> ControlListener;
 	TArray<AbilityDef> LockedAbilities;
 	TArray<WeaponDef> LockedWeapons;
-	model::TankParts Parts;
+	model::TankComponents Components;
 
 	TUniquePtr<TankAi> Ai;
 	TUniquePtr<PlayerBot> BotBrain;
@@ -193,7 +193,7 @@ private:
 	float PushSpeedShare{ 0.5f };
 	int ColorSlot{ 0 };
 	model::TankSlotColors Colors;
-	void UpdateParts(float InDelta);
+	void UpdateComponents(float InDelta);
 	void UpdateGround();
 	model::SideHitTracker SideLoss;
 	void OnSideHit(int InHealthLost);

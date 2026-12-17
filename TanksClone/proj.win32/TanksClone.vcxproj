@@ -613,11 +613,12 @@
     <ClInclude Include="..\Classes\model\combat\PickupLifetime.h" />
     <ClInclude Include="..\Classes\model\combat\ShellFlight.h" />
     <ClInclude Include="..\Classes\model\combat\ShotSide.h" />
-    <ClInclude Include="..\Classes\model\combat\TankPart.h" />
-    <ClInclude Include="..\Classes\model\combat\TankParts.h" />
+    <ClInclude Include="..\Classes\model\combat\TankComponents.h" />
     <ClInclude Include="..\Classes\model\combat\TurnState.h" />
     <ClInclude Include="..\Classes\model\combat\WaveSchedule.h" />
     <ClInclude Include="..\Classes\model\combat\WeaponRack.h" />
+    <ClInclude Include="..\Classes\model\component\Component.h" />
+    <ClInclude Include="..\Classes\model\component\ComponentSet.h" />
     <ClInclude Include="..\Classes\model\editor\CustomLibrary.h" />
     <ClInclude Include="..\Classes\model\editor\EditorCommand.h" />
     <ClInclude Include="..\Classes\model\editor\EditorDocument.h" />
@@ -1007,10 +1008,11 @@
     <ClCompile Include="..\Classes\model\combat\PickupLifetime.cpp" />
     <ClCompile Include="..\Classes\model\combat\ShellFlight.cpp" />
     <ClCompile Include="..\Classes\model\combat\ShotSide.cpp" />
-    <ClCompile Include="..\Classes\model\combat\TankParts.cpp" />
+    <ClCompile Include="..\Classes\model\combat\TankComponents.cpp" />
     <ClCompile Include="..\Classes\model\combat\TurnState.cpp" />
     <ClCompile Include="..\Classes\model\combat\WaveSchedule.cpp" />
     <ClCompile Include="..\Classes\model\combat\WeaponRack.cpp" />
+    <ClCompile Include="..\Classes\model\component\ComponentSet.cpp" />
     <ClCompile Include="..\Classes\model\editor\CustomLibrary.cpp" />
     <ClCompile Include="..\Classes\model\editor\EditorCommand.cpp" />
     <ClCompile Include="..\Classes\model\editor\EditorDocument.cpp" />

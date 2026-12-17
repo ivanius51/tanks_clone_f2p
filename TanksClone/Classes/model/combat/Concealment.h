@@ -1,11 +1,11 @@
 #pragma once
 
-#include "model/combat/TankPart.h"
+#include "model/component/Component.h"
 
 namespace game::model
 {
 /** Hiding in cover (tall grass): the tank is hard to see until it shoots, then stays revealed for a while. */
-class Concealment final : public ITankPart
+class Concealment final : public IComponent
 {
 public:
 	/** What the ground under the tank gives; a sight of 0 means no cover. */

@@ -1,0 +1,31 @@
+#pragma once
+
+#include "model/combat/AmmoStore.h"
+#include "model/combat/Concealment.h"
+#include "model/combat/WeaponRack.h"
+#include "model/component/ComponentSet.h"
+
+namespace game::model
+{
+/**
+ * The components of one tank's rules, composed side by side: each owns its state and the set ticks them and
+ * collects their attachments. New components are added as members and registered in the constructor.
+ */
+class TankComponents
+{
+public:
+	TankComponents();
+	TankComponents(const TankComponents&) = delete;
+	TankComponents& operator=(const TankComponents&) = delete;
+
+	AmmoStore Ammo;
+	Concealment Cover;
+	WeaponRack Weapons;
+
+	void Tick(float InDelta);
+	void Describe(AttachmentSet& OutAttachments) const;
+
+private:
+	ComponentSet All;
+};
+} // namespace game::model
