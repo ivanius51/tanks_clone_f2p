@@ -12,7 +12,9 @@
 #include "game/components/Weapon.h"
 #include "game/objects/MovableObject.h"
 #include "game/objects/TankDef.h"
+#include "model/combat/HitResolver.h"
 #include "model/combat/PhaseTracker.h"
+#include "model/combat/TankParts.h"
 #include "model/render/TankColors.h"
 #include "templates/TFunction.h"
 #include "templates/TUniquePtr.h"
@@ -59,8 +61,8 @@ public:
 	void SetColorSlot(const int InSlot) { ColorSlot = InSlot < 0 ? 0 : InSlot; }
 	const model::TankSlotColors& GetColors() const { return Colors; }
 	void SetColors(const model::TankSlotColors& InColors);
-	bool IsConcealed() const { return ConcealSightTiles > 0.0f && RevealTimer <= 0.0f; }
-	float GetConcealSightTiles() const { return ConcealSightTiles; }
+	bool IsConcealed() const { return Parts.Cover.IsConcealed(); }
+	float GetConcealSightTiles() const { return Parts.Cover.GetSightTiles(); }
 	void RestoreFull();
 
 	size_t GetAbilityCount() const;
@@ -180,21 +182,10 @@ private:
 	model::ResourceId HitSound;
 	model::ResourceId ArmorSound;
 	model::ResourceId ExplodeSound;
-	TArray<float> ReloadTimers;
-	TArray<float> Heat;
-	TArray<float> SinceShot;
-	size_t ActiveWeapon{ 0 };
-	bool bUnlimitedAmmo{ false };
-	bool bTriggerHeld{ false };
 	TFunction<void(ECommandType)> ControlListener;
 	TArray<AbilityDef> LockedAbilities;
-	bool bShotQueued{ false };
 	TArray<WeaponDef> LockedWeapons;
-	int BurstLeft{ 0 };
-	float BurstTimer{ 0.0f };
-	size_t BurstWeapon{ 0 };
-
-	int Ammo{ 0 };
+	model::TankParts Parts;
 
 	TUniquePtr<TankAi> Ai;
 	TUniquePtr<PlayerBot> BotBrain;
@@ -202,14 +193,9 @@ private:
 	float PushSpeedShare{ 0.5f };
 	int ColorSlot{ 0 };
 	model::TankSlotColors Colors;
-	float ConcealSightTiles{ 0.0f };
-	float ConcealOpacity{ 1.0f };
-	float ConcealRevealTime{ 0.0f };
-	float RevealTimer{ 0.0f };
-	bool bConcealApplied{ false };
-	void UpdateConcealment(float InDelta);
+	void UpdateParts(float InDelta);
 	void UpdateGround();
-	int SideLoss{ 0 };
+	model::SideHitTracker SideLoss;
 	void OnSideHit(int InHealthLost);
 	bool bFrozen{ false };
 	bool bAiSuspended{ false };

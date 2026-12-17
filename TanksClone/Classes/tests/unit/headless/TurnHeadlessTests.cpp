@@ -17,6 +17,7 @@
 #include <string>
 #include <string_view>
 #include <tuple>
+#include <type_traits>
 #include <thread>
 #include "core/ConfigReader.h"
 #include "core/GameConstants.h"
@@ -67,6 +68,11 @@
 #include "model/render/ScriptCamera.h"
 #include "model/base/ScriptPlayer.h"
 #include "model/combat/BulletClash.h"
+#include "model/combat/HitResolver.h"
+#include "model/combat/PickupLifetime.h"
+#include "model/combat/TankParts.h"
+#include "model/combat/ShellFlight.h"
+#include "model/combat/WaveSchedule.h"
 #include "model/ai/AiFeatureSet.h"
 #include "model/ai/AiTactic.h"
 #include "model/ai/CampWatch.h"
@@ -1295,5 +1301,238 @@ void ApplyAttachment(const model::Attachment&, model::AttachmentSet::EChange) ov
 						InContext.Expect(State.IsStunned(), "a charge that runs out of time stuns too");
 						State.Hit();
 						InContext.Expect(State.IsStunned() && State.GetRemaining() > 0.49f, "a hit while stunned changes nothing"); });
+
+	InSuite.Add("Tank hit: side from facing, shield on the front, rear scale, armor and invulnerability", [](TestContext& InContext)
+		{
+						const model::Vec2f Up{ 0.0f, 1.0f };
+						const model::TankHitOutcome Front{ model::ResolveTankHit({ Up, { 0.0f, -1.0f }, 4, true, 0.5f, 1, false }) };
+						InContext.Expect(Front.Side == model::ShotSide::Front && Front.bBlockedByShield, "a shield stops a frontal shot");
+						const model::TankHitOutcome Bare{ model::ResolveTankHit({ Up, { 0.0f, -1.0f }, 4, false, 0.5f, 1, false }) };
+						InContext.Expect(!Bare.bBlockedByShield && Bare.Armor.Damage == 3, "no shield: armor takes 1 off");
+						const model::TankHitOutcome Back{ model::ResolveTankHit({ Up, { 0.0f, 1.0f }, 4, true, 1.5f, 0, false }) };
+						InContext.Expect(Back.Side == model::ShotSide::Back && Back.ScaledDamage == 6 && Back.Armor.Damage == 6, "the rear takes the scale, the shield does not apply");
+						const model::TankHitOutcome Side{ model::ResolveTankHit({ Up, { 1.0f, 0.0f }, 4, true, 1.5f, 0, false }) };
+						InContext.Expect(Side.Side == model::ShotSide::Side && Side.Armor.Damage == 4, "a side hit is unscaled");
+						const model::ArmorOutcome Thick{ model::ResolveArmor(2, 5, false) };
+						InContext.Expect(Thick.Damage == 1 && Thick.bArmorAbsorbed, "armor never takes damage below 1");
+						const model::ArmorOutcome Ghost{ model::ResolveArmor(3, 0, true) };
+						InContext.Expect(Ghost.Damage == 0 && Ghost.bInvulnerable && Ghost.bArmorAbsorbed, "invulnerable takes nothing");
+						InContext.Expect(model::ResolveArmor(0, 2, false).Damage == 0, "no damage stays none"); });
+
+	InSuite.Add("Side hit tracker: stops the vehicle once the losses pass the share, then starts over", [](TestContext& InContext)
+		{
+						model::SideHitTracker Tracker;
+						InContext.Expect(!Tracker.Add(3, 10, 0.5f), "3 of 10 is under half");
+						InContext.Expect(!Tracker.Add(2, 10, 0.5f), "5 of 10 is not past half");
+						InContext.Expect(Tracker.Add(1, 10, 0.5f) && Tracker.GetLost() == 0, "6 of 10 stops and resets");
+						InContext.Expect(!Tracker.Add(-4, 0, 0.5f), "no maximum never stops");
+						model::SideHitTracker Exact;
+						InContext.Expect(!Exact.Add(5, 10, 0.5f) && Exact.GetLost() == 5, "a loss equal to the share does not stop"); });
+
+	InSuite.Add("Tank hit: edge cases of zero damage, rounding and the armor boundary", [](TestContext& InContext)
+		{
+						const model::Vec2f Up{ 0.0f, 1.0f };
+						const model::TankHitOutcome Zero{ model::ResolveTankHit({ Up, { 0.0f, -1.0f }, 0, true, 1.0f, 0, false }) };
+						InContext.Expect(!Zero.bBlockedByShield && Zero.ScaledDamage == 0, "a shield does not block a shot with no damage");
+						const model::TankHitOutcome Rounded{ model::ResolveTankHit({ Up, { 0.0f, 1.0f }, 1, false, 0.4f, 0, false }) };
+						InContext.Expect(Rounded.ScaledDamage == 0 && Rounded.Armor.Damage == 0, "a rear scale that rounds to 0 does no damage");
+						const model::TankHitOutcome Ghost{ model::ResolveTankHit({ Up, { 1.0f, 0.0f }, 3, false, 1.0f, 0, true }) };
+						InContext.Expect(Ghost.Armor.bInvulnerable && Ghost.Armor.Damage == 0, "invulnerable reaches the outcome");
+						const model::ArmorOutcome Equal{ model::ResolveArmor(3, 3, false) };
+						InContext.Expect(Equal.Damage == 1 && Equal.bArmorAbsorbed, "armor equal to the damage still absorbs");
+						InContext.Expect(!model::ResolveArmor(4, 3, false).bArmorAbsorbed, "armor under the damage does not absorb"); });
+
+	InSuite.Add("Pickup lifetime: vanishes on time, blinks in the last seconds, a lifetime of 0 stays", [](TestContext& InContext)
+		{
+						model::PickupLifetime Forever;
+						Forever.Configure(0.0f, 2.0f, 0.1f);
+						InContext.Expect(Forever.Tick(100.0f) && Forever.IsVisible() && !Forever.IsLimited(), "no lifetime never vanishes");
+						InContext.Expect(Forever.GetSecondsLeft() == model::PickupLifetime::NeverVanishes, "and shows no time left");
+						model::PickupLifetime Life;
+						Life.Configure(10.0f, 2.0f, 0.1f);
+						InContext.Expect(Life.Tick(7.0f) && Life.IsVisible(), "steady before the blink time");
+						InContext.Expect(Life.Tick(1.15f) && !Life.IsVisible(), "dark half of a blink");
+						InContext.Expect(Life.Tick(0.1f) && Life.IsVisible(), "lit half of the next blink");
+						InContext.Expect(std::abs(Life.GetSecondsLeft() - 1.75f) < 0.001f, "seconds left");
+						InContext.Expect(!Life.Tick(2.0f), "ran out"); });
+
+	InSuite.Add("Wave schedule: delay, spawning limited by max alive, wait until clear, next wave, done", [](TestContext& InContext)
+		{
+						model::WaveRule First;
+						First.Delay = 1.0f;
+						First.Interval = 0.5f;
+						First.MaxAlive = 2;
+						First.Entries.PushBack({ 'E', 3 });
+						model::WaveRule Second;
+						Second.Delay = 0.0f;
+						Second.Interval = 0.5f;
+						Second.MaxAlive = 5;
+						Second.Entries.PushBack({ 'F', 1 });
+						TArray<model::WaveRule> Rules;
+						Rules.PushBack(First);
+						Rules.PushBack(Second);
+						model::WaveSchedule Schedule;
+						Schedule.Configure(Rules);
+						InContext.Expect(Schedule.GetWaveCount() == 2 && !Schedule.IsFinished(), "two waves, not finished");
+						InContext.Expect(Schedule.Step(0.5f, 0).StartedWave == 0, "still waiting for the delay");
+						const model::WaveSchedule::StepResult Started{ Schedule.Step(0.6f, 0) };
+						InContext.Expect(Started.StartedWave == 1 && !Started.bSpawnDue, "wave 1 starts");
+						int Alive{ 0 };
+						InContext.Expect(Schedule.Step(0.0f, Alive).bSpawnDue, "the first enemy comes at once");
+						InContext.Expect(Schedule.PeekSpawner() == 'E', "from the entry's spawner");
+						Schedule.Commit();
+						Schedule.Arrived(true, 'E');
+						++Alive;
+						InContext.Expect(!Schedule.Step(0.4f, Alive).bSpawnDue, "the interval has not passed");
+						InContext.Expect(Schedule.Step(0.2f, Alive).bSpawnDue, "the interval passed");
+						Schedule.Commit();
+						Schedule.Arrived(true, 'E');
+						++Alive;
+						InContext.Expect(!Schedule.Step(1.0f, Alive).bSpawnDue, "two alive is the most");
+						Alive = 1;
+						InContext.Expect(Schedule.Step(0.0f, Alive).bSpawnDue, "one died, the last one is due");
+						Schedule.Commit();
+						Schedule.Arrived(false, 'E');
+						InContext.Expect(Schedule.Step(0.6f, Alive).bSpawnDue, "a point taken meanwhile: it comes again");
+						Schedule.Commit();
+						Schedule.Arrived(true, 'E');
+						Schedule.Step(0.0f, 2);
+						InContext.Expect(Schedule.GetState() == model::WaveSchedule::EState::WaitClear && Schedule.IsFinished(), "all sent, waiting for the wave to be cleared");
+						InContext.Expect(Schedule.Step(0.0f, 2).StartedWave == 0, "not before they are destroyed");
+						Schedule.Step(0.0f, 0);
+						InContext.Expect(Schedule.Step(0.0f, 0).StartedWave == 2, "wave 2 follows at once (no delay)");
+						Schedule.Commit();
+						Schedule.Arrived(true, 'F');
+						Schedule.Step(0.0f, 1);
+						Schedule.Step(0.0f, 0);
+						InContext.Expect(Schedule.IsDone(), "no waves left");
+						Schedule.AddReplacement('F');
+						InContext.Expect(Schedule.GetState() == model::WaveSchedule::EState::Spawning, "a replacement wakes the schedule");
+						model::WaveSchedule Empty;
+						Empty.Configure({});
+						InContext.Expect(Empty.IsDone() && !Empty.Step(1.0f, 0).bSpawnDue, "no waves means done"); });
+
+	InSuite.Add("Wave schedule: skip drops one entry, a replacement is sent next, empty entries finish at once", [](TestContext& InContext)
+		{
+						model::WaveRule Rule;
+						Rule.Delay = 0.0f;
+						Rule.Interval = 0.0f;
+						Rule.MaxAlive = 3;
+						Rule.Entries.PushBack({ 'E', 1 });
+						Rule.Entries.PushBack({ 'F', 0 });
+						TArray<model::WaveRule> Rules;
+						Rules.PushBack(Rule);
+						model::WaveSchedule Schedule;
+						Schedule.Configure(Rules);
+						Schedule.Step(0.0f, 0);
+						InContext.Expect(Schedule.Step(0.0f, 0).bSpawnDue && Schedule.PeekSpawner() == 'E', "a count of 0 queues nothing");
+						Schedule.Skip();
+						InContext.Expect(Schedule.GetPending() == 0, "skip is not an enemy on its way");
+						Schedule.Step(0.0f, 0);
+						InContext.Expect(Schedule.GetState() == model::WaveSchedule::EState::WaitClear, "nothing left to send");
+						Schedule.AddReplacement('G');
+						InContext.Expect(Schedule.Step(0.0f, 0).bSpawnDue && Schedule.PeekSpawner() == 'G', "the replacement is due next");
+						Schedule.Commit();
+						InContext.Expect(Schedule.GetPending() == 1, "committed enemy is pending"); });
+
+	InSuite.Add("Shell flight: lifetime and range limits, 0 means no limit, reset clears everything", [](TestContext& InContext)
+		{
+						model::ShellFlight Flight;
+						InContext.Expect(!Flight.AdvanceAge(100.0f) && !Flight.IsRangeReached(), "no limits by default");
+						Flight.Reset();
+						Flight.SetLifetime(1.0f);
+						Flight.SetRange(100.0f);
+						Flight.SetBouncesLeft(2);
+						Flight.SetClashHealth(3);
+						InContext.Expect(!Flight.AdvanceAge(0.5f) && Flight.AdvanceAge(0.5f), "the lifetime runs out at 1 s");
+						Flight.AddTravel(60.0f);
+						InContext.Expect(!Flight.IsRangeReached(), "60 of 100");
+						Flight.AddTravel(40.0f);
+						InContext.Expect(Flight.IsRangeReached(), "100 of 100");
+						InContext.Expect(Flight.GetBouncesLeft() == 2 && Flight.GetClashHealth() == 3 && Flight.GetRange() == 100.0f, "values are kept");
+						Flight.Reset();
+						InContext.Expect(Flight.GetAge() == 0.0f && Flight.GetBouncesLeft() == 0 && Flight.GetClashHealth() == 1 && Flight.GetRange() == 0.0f && !Flight.AdvanceAge(100.0f), "reset clears the range and the lifetime too"); });
+
+	InSuite.Add("Tank parts: ammo is spent, added and cut to the maximum, unlimited stock never runs out", [](TestContext& InContext)
+		{
+						model::TankParts Parts;
+						Parts.Ammo.Fill(10);
+						InContext.Expect(Parts.Ammo.GetCount() == 10 && Parts.Ammo.CanFire(true), "filled");
+						Parts.Ammo.Spend(true);
+						Parts.Ammo.Spend(false);
+						InContext.Expect(Parts.Ammo.GetCount() == 9, "only a shot that uses ammo spends it");
+						Parts.Ammo.Add(5, 10);
+						InContext.Expect(Parts.Ammo.GetCount() == 10, "capped at the maximum");
+						Parts.Ammo.Clamp(4);
+						InContext.Expect(Parts.Ammo.GetCount() == 4, "a lower maximum cuts the stock");
+						Parts.Ammo.Set(-3, 4);
+						InContext.Expect(Parts.Ammo.GetCount() == 0 && !Parts.Ammo.CanFire(true) && Parts.Ammo.CanFire(false), "empty: only a shot without ammo is possible");
+						Parts.Ammo.SetUnlimited(true);
+						Parts.Ammo.Spend(true);
+						InContext.Expect(Parts.Ammo.CanFire(true) && Parts.Ammo.GetCount() == 0, "unlimited never runs out"); });
+
+	InSuite.Add("Tank parts: cover hides the tank until it shoots, tells the view once, and describes a cloak", [](TestContext& InContext)
+		{
+						model::TankParts Parts;
+						InContext.Expect(!Parts.Cover.IsConcealed() && Parts.Cover.GetOpacity() == 1.0f, "no cover on bare ground");
+						Parts.Cover.SetGround(3.0f, 0.4f, 1.0f);
+						InContext.Expect(Parts.Cover.IsConcealed() && Parts.Cover.GetOpacity() == 0.4f, "hidden in cover");
+						InContext.Expect(Parts.Cover.ConsumeChange() && !Parts.Cover.ConsumeChange(), "the change is reported once");
+						Parts.Cover.OnShot();
+						InContext.Expect(!Parts.Cover.IsConcealed() && Parts.Cover.GetOpacity() == 1.0f, "a shot reveals the tank");
+						Parts.Tick(0.6f);
+						InContext.Expect(!Parts.Cover.IsConcealed(), "still revealed");
+						Parts.Tick(0.6f);
+						InContext.Expect(Parts.Cover.IsConcealed() && Parts.Cover.GetSightTiles() == 3.0f, "hidden again after the reveal time");
+						model::AttachmentSet Set;
+						Parts.Describe(Set);
+						const model::Attachment* const Cloak{ Set.Find("cloak") };
+						InContext.Expect(Cloak && Cloak->bActive, "the cloak attachment is active while hidden"); });
+
+	InSuite.Add("Tank parts: weapon rack reloads, overheats, fires bursts and queues a shot", [](TestContext& InContext)
+		{
+						model::TankParts Parts;
+						model::WeaponRack& Rack{ Parts.Weapons };
+						Rack.Add({ 0, 0.0f, 0.3f, 3, 0.1f });
+						Rack.Add({ 2, 2.0f, 0.3f, 1, 0.0f });
+						InContext.Expect(Rack.GetCount() == 2 && !Rack.IsReloading(), "two guns, ready");
+						Rack.OnFired(1.0f);
+						InContext.Expect(Rack.IsReloading() && Rack.GetReloadRemaining() == 1.0f, "reloading after a shot");
+						InContext.Expect(!Rack.IsBurstDue(0.05f, false, true), "the burst waits its interval");
+						InContext.Expect(Rack.IsBurstDue(0.06f, false, true), "the second shell of the burst is due");
+						Rack.BurstFired();
+						InContext.Expect(!Rack.IsBurstDue(0.2f, true, true), "no burst while turning");
+						InContext.Expect(Rack.IsBurstDue(0.0f, false, true), "due once the turn ends");
+						Rack.BurstFired();
+						InContext.Expect(!Rack.IsBurstDue(1.0f, false, true), "the burst is over");
+						Parts.Tick(1.5f);
+						InContext.Expect(!Rack.IsReloading(), "the reload ran down");
+						Rack.OnFired(1.0f);
+						Rack.SelectNext();
+						InContext.Expect(!Rack.IsBurstDue(1.0f, false, true), "switching guns drops the burst");
+						InContext.Expect(Rack.GetActive() == 1 && !Rack.Select(5) && Rack.SelectNext() && Rack.GetActive() == 0, "select wraps and rejects a bad index");
+						Rack.Select(1);
+						Rack.OnFired(0.5f);
+						Rack.OnFired(0.5f);
+						InContext.Expect(Rack.GetReloadRemaining() == 2.0f, "an overheated gun waits its cool time");
+						Rack.QueueShot();
+						InContext.Expect(Rack.IsShotQueued() && Rack.TakeQueuedShot() && !Rack.TakeQueuedShot(), "a queued shot is taken once");
+						Rack.Clear();
+						InContext.Expect(Rack.GetCount() == 0 && Rack.GetReloadRemaining() == 0.0f, "cleared"); });
+
+	InSuite.Add("Tank parts: guns cool after the delay and parts cannot be copied", [](TestContext& InContext)
+		{
+						static_assert(!std::is_copy_constructible_v<model::TankParts>, "the parts point at each other's container");
+						model::TankParts Parts;
+						Parts.Weapons.Add({ 2, 1.0f, 0.5f, 1, 0.0f });
+						Parts.Weapons.OnFired(0.1f);
+						Parts.Tick(0.2f);
+						Parts.Weapons.OnFired(0.1f);
+						InContext.Expect(Parts.Weapons.GetReloadRemaining() == 1.0f, "two quick shots overheat it");
+						Parts.Tick(2.0f);
+						Parts.Weapons.OnFired(0.1f);
+						Parts.Tick(0.6f);
+						Parts.Weapons.OnFired(0.1f);
+						InContext.Expect(Parts.Weapons.GetReloadRemaining() == 0.1f, "a pause past the cool delay cooled it, so no overheat"); });
 }
 } // namespace game::tests

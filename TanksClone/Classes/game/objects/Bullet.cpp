@@ -136,19 +136,14 @@ void Bullet::Reinit()
 	NearChipReach = 0.0f;
 	ChipDamage = 2;
 	bBreaksStone = false;
-	Range = 0.0f;
 	EdgeEffect.clear();
 	FadeEffect.clear();
 	BlastEffect.clear();
-	Travelled = 0.0f;
-	BouncesLeft = 0;
-	Lifetime = 0.0f;
-	Age = 0.0f;
+	Shell.Reset();
 	bLobbed = false;
 	bFriendlyFire = false;
 	FriendlyFireShare = 1.0f;
 	bClash = false;
-	ClashHealth = 1;
 	FiredFrom = model::Vec2f();
 	bFiredFromKnown = false;
 	bSweptFromOrigin = false;
@@ -173,18 +168,18 @@ void Bullet::Configure(const model::JsonValue::Object& InData)
 	OwnerSeat = static_cast<std::int8_t>(DataConverter::GetInt(InData, "owner_seat", -1));
 	FriendlyFireShare = DataConverter::GetFloat(InData, "friendly_fire_share", FriendlyFireShare);
 	bClash = DataConverter::GetBool(InData, "bullet_clash", bClash);
-	ClashHealth = DataConverter::GetInt(InData, "bullet_health", ClashHealth);
+	Shell.SetClashHealth(DataConverter::GetInt(InData, "bullet_health", Shell.GetClashHealth()));
 	ChipWidth = DataConverter::GetFloat(InData, "chip_width", ChipWidth);
 	ChipDepth = DataConverter::GetFloat(InData, "chip_depth", ChipDepth);
 	NearChipReach = DataConverter::GetFloat(InData, "near_chip_tiles", 0.0f) * TileSize;
 	ChipDamage = DataConverter::GetInt(InData, "chip_damage", ChipDamage);
 	bBreaksStone = DataConverter::GetBool(InData, "breaks_stone", bBreaksStone);
-	Range = DataConverter::GetFloat(InData, "range_tiles", 0.0f) * TileSize;
+	Shell.SetRange(DataConverter::GetFloat(InData, "range_tiles", 0.0f) * TileSize);
 	EdgeEffect = DataConverter::GetString(InData, "edge_effect", EdgeEffect);
 	FadeEffect = DataConverter::GetString(InData, "fade_effect", FadeEffect);
 	BlastEffect = DataConverter::GetString(InData, "blast_effect", BlastEffect);
-	BouncesLeft = DataConverter::GetInt(InData, "bounces", 0);
-	Lifetime = DataConverter::GetFloat(InData, "lifetime", 0.0f);
+	Shell.SetBouncesLeft(DataConverter::GetInt(InData, "bounces", 0));
+	Shell.SetLifetime(DataConverter::GetFloat(InData, "lifetime", 0.0f));
 	if (const model::JsonValue* const OriginValue = InData.Find("origin"))
 	{
 		Origin = DataConverter::ValueToVec2(*OriginValue);
@@ -202,7 +197,7 @@ void Bullet::Configure(const model::JsonValue::Object& InData)
 	BlastRadius = DataConverter::GetFloat(InData, "blast_radius_tiles", 0.0f) * TileSize;
 	if (bLobbed)
 	{
-		Lob.Start(DataConverter::GetFloat(InData, "lob_distance", Range > 0.0f ? Range : TileSize * 6.0f));
+		Lob.Start(DataConverter::GetFloat(InData, "lob_distance", Shell.GetRange() > 0.0f ? Shell.GetRange() : TileSize * 6.0f));
 		BaseScale = DataConverter::GetFloat(InData, "scale", 1.0f);
 	}
 }
@@ -222,8 +217,7 @@ void Bullet::Update(const float InDelta)
 	{
 		return;
 	}
-	Age += InDelta;
-	if (Lifetime > 0.0f && Age >= Lifetime)
+	if (Shell.AdvanceAge(InDelta))
 	{
 		Destroy();
 		return;
@@ -282,13 +276,13 @@ void Bullet::Update(const float InDelta)
 	}
 
 	SetPosition(model::Vec2f(End.X, End.Y));
-	Travelled += InDelta * MoveSpeed;
+	Shell.AddTravel(InDelta * MoveSpeed);
 	if (!IsInsideBounds(GetCollisionRect()))
 	{
 		PlayEffect(EdgeEffect, End, CurrentDirection);
 		Destroy();
 	}
-	else if (Range > 0.0f && Travelled >= Range)
+	else if (Shell.IsRangeReached())
 	{
 		if (NearChipReach > 0.0f && ChipWalls(CurrentDirection, NearChipReach))
 		{
@@ -310,7 +304,7 @@ void Bullet::UpdateMine(const model::Vec2f& InDirection)
 	Physics.GetWorld().SweepAll(model::Vec2f(Center.X, Center.Y), model::Vec2f(Center.X, Center.Y), model::Vec2f(Half.X, Half.Y), [&](const model::BodyId InBody)
 		{
 		PhysicsObject* const Found = Physics.FindObject(InBody);
-		return Found && ObjectCast<Vehicle>(Found) && !Found->IsDestroying() && (Found->GetTeam() != GetTeam() || (bFriendlyFire && Age > MineArmTime)); }, Bodies);
+		return Found && ObjectCast<Vehicle>(Found) && !Found->IsDestroying() && (Found->GetTeam() != GetTeam() || (bFriendlyFire && Shell.GetAge() > MineArmTime)); }, Bodies);
 	for (const model::BodyId Body : Bodies)
 	{
 		if (PhysicsObject* const Victim = Physics.FindObject(Body))
@@ -382,15 +376,15 @@ bool Bullet::ResolveClashes(const model::Vec2f& InStart, const model::Vec2f& InE
 	}
 	for (Bullet* const Other : Met)
 	{
-		const model::ClashResult Result{ model::Clash(ClashHealth, Other->ClashHealth) };
-		ClashHealth = Result.LeftA;
-		Other->ClashHealth = Result.LeftB;
-		if (Other->ClashHealth <= 0)
+		const model::ClashResult Result{ model::Clash(Shell.GetClashHealth(), Other->Shell.GetClashHealth()) };
+		Shell.SetClashHealth(Result.LeftA);
+		Other->Shell.SetClashHealth(Result.LeftB);
+		if (Other->Shell.GetClashHealth() <= 0)
 		{
 			Other->PlayEffect(Other->FadeEffect, Other->GetPosition());
 			Other->Destroy();
 		}
-		if (ClashHealth <= 0)
+		if (Shell.GetClashHealth() <= 0)
 		{
 			PlayEffect(FadeEffect, GetPosition());
 			Destroy();
@@ -511,15 +505,15 @@ void Bullet::Hit(PhysicsObject* const InTarget, const model::Vec2f& InDirection)
 	}
 
 	const bool bWall{ InTarget->GetType() == EObjectType::Wall };
-	if (!bExplodesOnHit && bWall && BouncesLeft > 0)
+	if (!bExplodesOnHit && bWall && Shell.GetBouncesLeft() > 0)
 	{
 		PlayEffect(InTarget->GetHitEffect().View(), GetImpactPoint(InDirection), InDirection);
 	}
 
-	const model::ProjectileHitOutcome Outcome{ model::ResolveProjectileHit({ bWall ? model::ProjectileTarget::Wall : model::ProjectileTarget::Other, BouncesLeft, GetDamage(), InTarget->GetTeam() == GetTeam(), FriendlyFireShare }) };
+	const model::ProjectileHitOutcome Outcome{ model::ResolveProjectileHit({ bWall ? model::ProjectileTarget::Wall : model::ProjectileTarget::Other, Shell.GetBouncesLeft(), GetDamage(), InTarget->GetTeam() == GetTeam(), FriendlyFireShare }) };
 	if (Outcome.Action == model::ProjectileAction::Bounce)
 	{
-		BouncesLeft = Outcome.BouncesLeft;
+		Shell.SetBouncesLeft(Outcome.BouncesLeft);
 		events::Report("bullet.bounced");
 		SetRotation(GetRotation() + 180.0f);
 		const model::Vec2f BouncedPosition{ GetPosition() - InDirection * BounceBackOff };

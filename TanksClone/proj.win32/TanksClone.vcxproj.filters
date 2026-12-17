@@ -1038,6 +1038,9 @@
     <Filter Include="Classes\model\ui">
       <UniqueIdentifier>{c5b65652-1dde-4b5d-bc90-a54b8946d6d2}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Classes\ui\imgui">
+      <UniqueIdentifier>{37f1d1d4-881d-4d2d-ab18-8fdd5c56e1d3}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\Classes\AppDelegate.h">
@@ -1310,6 +1313,9 @@
     <ClInclude Include="..\Classes\model\base\WorkQueue.h">
       <Filter>Classes\model\base</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\model\combat\AmmoStore.h">
+      <Filter>Classes\model\combat</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\model\combat\ArcTurn.h">
       <Filter>Classes\model\combat</Filter>
     </ClInclude>
@@ -1320,6 +1326,9 @@
       <Filter>Classes\model\combat</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\model\combat\CommandType.h">
+      <Filter>Classes\model\combat</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\combat\Concealment.h">
       <Filter>Classes\model\combat</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\model\combat\Cooldown.h">
@@ -1346,6 +1355,9 @@
     <ClInclude Include="..\Classes\model\combat\GameObject.h">
       <Filter>Classes\model\combat</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\model\combat\HitResolver.h">
+      <Filter>Classes\model\combat</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\model\combat\LevelOutcome.h">
       <Filter>Classes\model\combat</Filter>
     </ClInclude>
@@ -1358,10 +1370,28 @@
     <ClInclude Include="..\Classes\model\combat\PhaseTracker.h">
       <Filter>Classes\model\combat</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\model\combat\PickupLifetime.h">
+      <Filter>Classes\model\combat</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\combat\ShellFlight.h">
+      <Filter>Classes\model\combat</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\model\combat\ShotSide.h">
       <Filter>Classes\model\combat</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\model\combat\TankPart.h">
+      <Filter>Classes\model\combat</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\combat\TankParts.h">
+      <Filter>Classes\model\combat</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\model\combat\TurnState.h">
+      <Filter>Classes\model\combat</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\combat\WaveSchedule.h">
+      <Filter>Classes\model\combat</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\combat\WeaponRack.h">
       <Filter>Classes\model\combat</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\model\editor\CustomLibrary.h">
@@ -2207,6 +2237,12 @@
     <ClInclude Include="..\Classes\ui\Hud.h">
       <Filter>Classes\ui</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\ui\imgui\ImGuiHost.h">
+      <Filter>Classes\ui\imgui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\ui\imgui\WidgetEditPanel.h">
+      <Filter>Classes\ui\imgui</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\ui\LayoutWidget.h">
       <Filter>Classes\ui</Filter>
     </ClInclude>
@@ -2539,6 +2575,9 @@
     <ClCompile Include="..\Classes\model\base\WorkQueue.cpp">
       <Filter>Classes\model\base</Filter>
     </ClCompile>
+    <ClCompile Include="..\Classes\model\combat\AmmoStore.cpp">
+      <Filter>Classes\model\combat</Filter>
+    </ClCompile>
     <ClCompile Include="..\Classes\model\combat\ArcTurn.cpp">
       <Filter>Classes\model\combat</Filter>
     </ClCompile>
@@ -2546,6 +2585,9 @@
       <Filter>Classes\model\combat</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\model\combat\ChargeState.cpp">
+      <Filter>Classes\model\combat</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\combat\Concealment.cpp">
       <Filter>Classes\model\combat</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\model\combat\DeathPenalty.cpp">
@@ -2563,6 +2605,9 @@
     <ClCompile Include="..\Classes\model\combat\GameObject.cpp">
       <Filter>Classes\model\combat</Filter>
     </ClCompile>
+    <ClCompile Include="..\Classes\model\combat\HitResolver.cpp">
+      <Filter>Classes\model\combat</Filter>
+    </ClCompile>
     <ClCompile Include="..\Classes\model\combat\LevelOutcome.cpp">
       <Filter>Classes\model\combat</Filter>
     </ClCompile>
@@ -2575,10 +2620,25 @@
     <ClCompile Include="..\Classes\model\combat\PhaseTracker.cpp">
       <Filter>Classes\model\combat</Filter>
     </ClCompile>
+    <ClCompile Include="..\Classes\model\combat\PickupLifetime.cpp">
+      <Filter>Classes\model\combat</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\combat\ShellFlight.cpp">
+      <Filter>Classes\model\combat</Filter>
+    </ClCompile>
     <ClCompile Include="..\Classes\model\combat\ShotSide.cpp">
       <Filter>Classes\model\combat</Filter>
     </ClCompile>
+    <ClCompile Include="..\Classes\model\combat\TankParts.cpp">
+      <Filter>Classes\model\combat</Filter>
+    </ClCompile>
     <ClCompile Include="..\Classes\model\combat\TurnState.cpp">
+      <Filter>Classes\model\combat</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\combat\WaveSchedule.cpp">
+      <Filter>Classes\model\combat</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\combat\WeaponRack.cpp">
       <Filter>Classes\model\combat</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\model\editor\CustomLibrary.cpp">
@@ -3240,6 +3300,12 @@
     </ClCompile>
     <ClCompile Include="..\Classes\ui\Hud.cpp">
       <Filter>Classes\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\ui\imgui\ImGuiHost.cpp">
+      <Filter>Classes\ui\imgui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\ui\imgui\WidgetEditPanel.cpp">
+      <Filter>Classes\ui\imgui</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\ui\LayoutWidget.cpp">
       <Filter>Classes\ui</Filter>

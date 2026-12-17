@@ -52,15 +52,25 @@ EnemySpawner::EnemySpawner(const ports::FViewLayer InWorld, const model::RectF& 
 	, Level(InLevel)
 	, Points(InPoints)
 {
-	if (Level.Waves.IsEmpty())
+	TArray<model::WaveRule> Rules;
+	for (const Wave& Source : Level.Waves)
 	{
-		CurrentState = State::Done;
+		model::WaveRule Rule;
+		Rule.Delay = Source.Delay;
+		Rule.Interval = Source.Interval;
+		Rule.MaxAlive = Source.MaxAlive;
+		for (const WaveEntry& Entry : Source.Entries)
+		{
+			Rule.Entries.PushBack({ Entry.Spawner, Entry.Count });
+		}
+		Rules.PushBack(Rule);
 	}
+	Schedule.Configure(Rules);
 }
 
 bool EnemySpawner::IsFinished() const
 {
-	return CurrentState == State::WaitClear || CurrentState == State::Done;
+	return Schedule.IsFinished();
 }
 
 int EnemySpawner::GetTotal() const
@@ -75,7 +85,7 @@ int EnemySpawner::GetSpawned() const
 
 bool EnemySpawner::IsDone() const
 {
-	return CurrentState == State::Done;
+	return Schedule.IsDone();
 }
 
 void EnemySpawner::SendReplacement()
@@ -85,94 +95,41 @@ void EnemySpawner::SendReplacement()
 		return;
 	}
 	const auto PointIt{ Points.begin() + model::GameRandom().Int(0, static_cast<int>(Points.Size()) - 1) };
-	Queue.PushBack(PointIt->Key);
-	if (CurrentState != State::Spawning)
-	{
-		WaveIndex = std::min(WaveIndex, Level.Waves.Size() - 1);
-		CurrentState = State::Spawning;
-		Timer = Level.Waves[WaveIndex].Interval;
-	}
+	Schedule.AddReplacement(PointIt->Key);
 }
 
 int EnemySpawner::GetWaveCount() const
 {
-	return static_cast<int>(Level.Waves.Size());
+	return Schedule.GetWaveCount();
 }
 
 void EnemySpawner::Update(const float InDelta)
 {
-	if (CurrentState == State::Done)
+	if (Schedule.IsDone())
 	{
 		return;
 	}
-
-	const Wave& CurrentWave{ Level.Waves[WaveIndex] };
-	Timer += InDelta;
-
-	switch (CurrentState)
+	const model::WaveSchedule::StepResult Result{ Schedule.Step(InDelta, CountAliveEnemies()) };
+	if (Result.StartedWave > 0 && OnWaveStarted)
 	{
-	case State::Delay:
-		if (Timer >= CurrentWave.Delay)
-		{
-			StartWave();
-		}
-		break;
-
-	case State::Spawning:
-		if (Queue.IsEmpty() && Pending == 0)
-		{
-			CurrentState = State::WaitClear;
-		}
-		else if (Timer >= CurrentWave.Interval && !Queue.IsEmpty() && CountAliveEnemies() + Pending < CurrentWave.MaxAlive)
-		{
-			TrySpawnNext();
-		}
-		break;
-
-	case State::WaitClear:
-		if (CountAliveEnemies() == 0 && Pending == 0)
-		{
-			++WaveIndex;
-			Timer = 0.0f;
-			CurrentState = WaveIndex < Level.Waves.Size() ? State::Delay : State::Done;
-		}
-		break;
-
-	default:
-		break;
+		OnWaveStarted(Result.StartedWave, GetWaveCount());
 	}
-}
-
-void EnemySpawner::StartWave()
-{
-	const Wave& CurrentWave{ Level.Waves[WaveIndex] };
-
-	Queue.Clear();
-	for (const auto& CurrentEntry : CurrentWave.Entries)
+	if (Result.bSpawnDue)
 	{
-		Queue.Insert(Queue.end(), std::max(0, CurrentEntry.Count), CurrentEntry.Spawner);
-	}
-	Shuffle(Queue);
-
-	CurrentState = State::Spawning;
-	Timer = CurrentWave.Interval; // the first enemy comes at once
-
-	if (OnWaveStarted)
-	{
-		OnWaveStarted(static_cast<int>(WaveIndex) + 1, GetWaveCount());
+		TrySpawnNext();
 	}
 }
 
 void EnemySpawner::TrySpawnNext()
 {
-	const char CurrentSpawner{ Queue.Back() };
+	const char CurrentSpawner{ Schedule.PeekSpawner() };
 
 	const auto& Pool{ GetPool(CurrentSpawner) };
 	const TArray<model::Vec2f>* const SpawnerPoints = Points.Find(CurrentSpawner);
 	if (Pool.IsEmpty() || !SpawnerPoints)
 	{
 		model::Log::Error("EnemySpawner: spawner %c has nothing to send, skipped", CurrentSpawner);
-		Queue.PopBack();
+		Schedule.Skip();
 		return;
 	}
 
@@ -187,9 +144,7 @@ void EnemySpawner::TrySpawnNext()
 		}
 
 		const std::string EnemyId{ Pool[model::GameRandom().Int(0, static_cast<int>(Pool.Size()) - 1)] };
-		Queue.PopBack();
-		Timer = 0.0f;
-		++Pending;
+		Schedule.Commit();
 		Reserved.PushBack(Point);
 		GameContext::Get<ObjectsFactory>().PlaySpawnFlash(World, Point);
 		SpawnHandles.PushBack(GameContext::Get<model::Scheduler>().After(FlashDuration, [this, Point, EnemyId, CurrentSpawner]()
@@ -205,16 +160,15 @@ bool EnemySpawner::IsReserved(const model::Vec2f& InPoint) const
 
 void EnemySpawner::FinishSpawn(const model::Vec2f& InPoint, std::string_view InEnemyId, const char InSpawner)
 {
-	--Pending;
 	Reserved.Erase(std::remove(Reserved.begin(), Reserved.end(), InPoint), Reserved.end());
 
 	// Something drove onto the point during the flash: this enemy comes later instead.
-	if (!IsPointFree(InPoint))
+	const bool bFree{ IsPointFree(InPoint) };
+	Schedule.Arrived(bFree, InSpawner);
+	if (bFree)
 	{
-		Queue.PushBack(InSpawner);
-		return;
+		SpawnAt(InPoint, InEnemyId);
 	}
-	SpawnAt(InPoint, InEnemyId);
 }
 
 const TArray<std::string>& EnemySpawner::GetPool(const char InSpawner)

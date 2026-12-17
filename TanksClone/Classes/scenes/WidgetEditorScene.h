@@ -11,6 +11,7 @@
 #include "templates/TContainers.h"
 #include "templates/TFunction.h"
 #include "templates/TUniquePtr.h"
+#include "ui/imgui/ImGuiHost.h"
 #include "viewmodel/MenuEditSession.h"
 #include "viewmodel/ViewDef.h"
 #include "viewmodel/WidgetEditSession.h"
@@ -41,6 +42,8 @@ public:
 	bool ShowView(const std::string& InId);
 	/** Selects a line of the hierarchy, as a click on it does; false when there is no such line. */
 	bool SelectTreeLine(int InLine);
+	/** Opens or closes the Dear ImGui numbers panel beside the editor (the "ImGui" button). */
+	void ToggleImGui();
 
 	CREATE_FUNC(WidgetEditorScene);
 
@@ -131,5 +134,7 @@ private:
 	cocos2d::DrawNode* Selection{ nullptr };
 	cocos2d::Label* Message{ nullptr };
 	bool bRebuildQueued{ false };
+	/** The Dear ImGui copy of the numbers panel (the "ImGui" button), to compare the two. */
+	ImGuiHost ImGuiPanel;
 };
 } // namespace game::view::cocos
