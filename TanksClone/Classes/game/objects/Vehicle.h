@@ -193,7 +193,7 @@ private:
 	float PushSpeedShare{ 0.5f };
 	int ColorSlot{ 0 };
 	model::TankSlotColors Colors;
-	void UpdateConcealment(float InDelta);
+	void UpdateParts(float InDelta);
 	void UpdateGround();
 	model::SideHitTracker SideLoss;
 	void OnSideHit(int InHealthLost);

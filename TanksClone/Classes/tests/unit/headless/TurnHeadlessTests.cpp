@@ -17,6 +17,7 @@
 #include <string>
 #include <string_view>
 #include <tuple>
+#include <type_traits>
 #include <thread>
 #include "core/ConfigReader.h"
 #include "core/GameConstants.h"
@@ -1518,5 +1519,20 @@ void ApplyAttachment(const model::Attachment&, model::AttachmentSet::EChange) ov
 						InContext.Expect(Rack.IsShotQueued() && Rack.TakeQueuedShot() && !Rack.TakeQueuedShot(), "a queued shot is taken once");
 						Rack.Clear();
 						InContext.Expect(Rack.GetCount() == 0 && Rack.GetReloadRemaining() == 0.0f, "cleared"); });
+
+	InSuite.Add("Tank parts: guns cool after the delay and parts cannot be copied", [](TestContext& InContext)
+		{
+						static_assert(!std::is_copy_constructible_v<model::TankParts>, "the parts point at each other's container");
+						model::TankParts Parts;
+						Parts.Weapons.Add({ 2, 1.0f, 0.5f, 1, 0.0f });
+						Parts.Weapons.OnFired(0.1f);
+						Parts.Tick(0.2f);
+						Parts.Weapons.OnFired(0.1f);
+						InContext.Expect(Parts.Weapons.GetReloadRemaining() == 1.0f, "two quick shots overheat it");
+						Parts.Tick(2.0f);
+						Parts.Weapons.OnFired(0.1f);
+						Parts.Tick(0.6f);
+						Parts.Weapons.OnFired(0.1f);
+						InContext.Expect(Parts.Weapons.GetReloadRemaining() == 0.1f, "a pause past the cool delay cooled it, so no overheat"); });
 }
 } // namespace game::tests

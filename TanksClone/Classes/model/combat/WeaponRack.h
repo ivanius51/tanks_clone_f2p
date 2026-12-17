@@ -19,7 +19,7 @@ struct WeaponTiming
 
 /**
  * The state of a tank's guns: which one is out, how long each still reloads, how hot each is, the burst that is
- * being fired, and the trigger. The owner keeps the gun definitions in the same order and does the shooting.
+ * being fired, and the trigger. The owner keeps the gun definitions in the same order and does the shooting; the rack copies each gun's timing when it is added, so a later change to a definition's timing needs a new Add.
  */
 class WeaponRack final : public ITankPart
 {

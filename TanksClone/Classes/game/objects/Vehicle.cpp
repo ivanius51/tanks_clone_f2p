@@ -851,7 +851,7 @@ void Vehicle::UpdateGround()
 	Parts.Cover.SetGround(Effect.ConcealSightTiles, Effect.ConcealOpacity, Effect.ConcealRevealTime);
 }
 
-void Vehicle::UpdateConcealment(const float InDelta)
+void Vehicle::UpdateParts(const float InDelta)
 {
 	Parts.Tick(InDelta);
 	if (!IsInWorld() || !Parts.Cover.ConsumeChange())
@@ -879,7 +879,7 @@ void Vehicle::Update(const float InDelta)
 	GetAttachments().Pulse("tilt");
 	GetAttachments().Pulse("light");
 	UpdateGround();
-	UpdateConcealment(InDelta);
+	UpdateParts(InDelta);
 
 	UpdateBurst(InDelta);
 	UpdatePhases();
