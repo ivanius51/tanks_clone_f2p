@@ -39,6 +39,22 @@ namespace
 		cocos2d::CustomCommand Command;
 	};
 
+	/** The keys ImGui navigates and edits with, polled from the window each frame. */
+	struct KeyPair
+	{
+		int Glfw;
+		ImGuiKey Key;
+	};
+
+	constexpr KeyPair GPolledKeys[]{
+		{ GLFW_KEY_TAB, ImGuiKey_Tab }, { GLFW_KEY_LEFT, ImGuiKey_LeftArrow }, { GLFW_KEY_RIGHT, ImGuiKey_RightArrow },
+		{ GLFW_KEY_UP, ImGuiKey_UpArrow }, { GLFW_KEY_DOWN, ImGuiKey_DownArrow }, { GLFW_KEY_ENTER, ImGuiKey_Enter },
+		{ GLFW_KEY_SPACE, ImGuiKey_Space }, { GLFW_KEY_BACKSPACE, ImGuiKey_Backspace }, { GLFW_KEY_DELETE, ImGuiKey_Delete },
+		{ GLFW_KEY_HOME, ImGuiKey_Home }, { GLFW_KEY_END, ImGuiKey_End }, { GLFW_KEY_PAGE_UP, ImGuiKey_PageUp },
+		{ GLFW_KEY_PAGE_DOWN, ImGuiKey_PageDown }, { GLFW_KEY_LEFT_CONTROL, ImGuiKey_LeftCtrl }, { GLFW_KEY_RIGHT_CONTROL, ImGuiKey_RightCtrl },
+		{ GLFW_KEY_LEFT_SHIFT, ImGuiKey_LeftShift }, { GLFW_KEY_RIGHT_SHIFT, ImGuiKey_RightShift }, { GLFW_KEY_Z, ImGuiKey_Z }, { GLFW_KEY_Y, ImGuiKey_Y }
+	};
+
 	cocos2d::GLViewImpl* GetWindowView()
 	{
 		return dynamic_cast<cocos2d::GLViewImpl*>(cocos2d::Director::getInstance()->getOpenGLView());
@@ -61,6 +77,7 @@ bool ImGuiHost::Start(cocos2d::Node* const InParent, DrawFunction InDraw)
 	ImGui::CreateContext();
 	ImGuiIO& Io{ ImGui::GetIO() };
 	Io.IniFilename = nullptr;
+	Io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
 	ImGui::StyleColorsDark();
 	if (!ImGui_ImplOpenGL3_Init("#version 130"))
 	{
@@ -86,7 +103,10 @@ void ImGuiHost::Stop()
 	}
 	cocos2d::EventDispatcher* const Dispatcher{ cocos2d::Director::getInstance()->getEventDispatcher() };
 	Dispatcher->removeEventListener(Scroll);
-	Layer->removeFromParent();
+	if (Layer->getParent())
+	{
+		Layer->removeFromParent();
+	}
 	Layer = nullptr;
 	Scroll = nullptr;
 	ImGui_ImplOpenGL3_Shutdown();
@@ -97,6 +117,7 @@ void ImGuiHost::Stop()
 bool ImGuiHost::WantsMouse() const
 {
 	return Layer && ImGui::GetIO().WantCaptureMouse;
+}
 }
 
 void ImGuiHost::DrawFrame()
@@ -136,6 +157,11 @@ void ImGuiHost::DrawFrame()
 	{
 		Io.AddMouseButtonEvent(Button, glfwGetMouseButton(Window, Button) == GLFW_PRESS);
 	}
+	const bool bFocused{ glfwGetWindowAttrib(Window, GLFW_FOCUSED) != 0 };
+	for (const KeyPair& Pair : GPolledKeys)
+	{
+		Io.AddKeyEvent(Pair.Key, bFocused && glfwGetKey(Window, Pair.Glfw) == GLFW_PRESS);
+	}
 	Io.AddMouseWheelEvent(0.0f, ScrollY);
 	ScrollY = 0.0f;
 
@@ -168,6 +194,7 @@ void ImGuiHost::Stop()
 bool ImGuiHost::WantsMouse() const
 {
 	return false;
+}
 }
 
 void ImGuiHost::DrawFrame()

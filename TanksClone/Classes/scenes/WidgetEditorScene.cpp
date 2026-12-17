@@ -154,6 +154,10 @@ bool WidgetEditorScene::init()
 	Mouse->onMouseScroll = [this](cocos2d::Event* const InEvent)
 	{
 		const auto* const Scroll = static_cast<cocos2d::EventMouse*>(InEvent);
+		if (ImGuiPanel.WantsMouse())
+		{
+			return;
+		}
 		if (!PickerNode && ViewIndex >= 0 && GetViewportArea().containsPoint(cocos2d::Vec2(Scroll->getCursorX(), Scroll->getCursorY())))
 		{
 			StepZoom(Scroll->getScrollY() > 0 ? -1 : 1);
