@@ -1310,6 +1310,9 @@
     <ClInclude Include="..\Classes\model\base\WorkQueue.h">
       <Filter>Classes\model\base</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\model\combat\AmmoStore.h">
+      <Filter>Classes\model\combat</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\model\combat\ArcTurn.h">
       <Filter>Classes\model\combat</Filter>
     </ClInclude>
@@ -1320,6 +1323,9 @@
       <Filter>Classes\model\combat</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\model\combat\CommandType.h">
+      <Filter>Classes\model\combat</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\combat\Concealment.h">
       <Filter>Classes\model\combat</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\model\combat\Cooldown.h">
@@ -1368,6 +1374,12 @@
       <Filter>Classes\model\combat</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\model\combat\ShotSide.h">
+      <Filter>Classes\model\combat</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\combat\TankPart.h">
+      <Filter>Classes\model\combat</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\combat\TankParts.h">
       <Filter>Classes\model\combat</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\model\combat\TurnState.h">
@@ -2551,6 +2563,9 @@
     <ClCompile Include="..\Classes\model\base\WorkQueue.cpp">
       <Filter>Classes\model\base</Filter>
     </ClCompile>
+    <ClCompile Include="..\Classes\model\combat\AmmoStore.cpp">
+      <Filter>Classes\model\combat</Filter>
+    </ClCompile>
     <ClCompile Include="..\Classes\model\combat\ArcTurn.cpp">
       <Filter>Classes\model\combat</Filter>
     </ClCompile>
@@ -2558,6 +2573,9 @@
       <Filter>Classes\model\combat</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\model\combat\ChargeState.cpp">
+      <Filter>Classes\model\combat</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\combat\Concealment.cpp">
       <Filter>Classes\model\combat</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\model\combat\DeathPenalty.cpp">
@@ -2597,6 +2615,9 @@
       <Filter>Classes\model\combat</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\model\combat\ShotSide.cpp">
+      <Filter>Classes\model\combat</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\combat\TankParts.cpp">
       <Filter>Classes\model\combat</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\model\combat\TurnState.cpp">

@@ -69,6 +69,7 @@
 #include "model/combat/BulletClash.h"
 #include "model/combat/HitResolver.h"
 #include "model/combat/PickupLifetime.h"
+#include "model/combat/TankParts.h"
 #include "model/combat/ShellFlight.h"
 #include "model/combat/WaveSchedule.h"
 #include "model/ai/AiFeatureSet.h"
@@ -1450,5 +1451,41 @@ void ApplyAttachment(const model::Attachment&, model::AttachmentSet::EChange) ov
 						InContext.Expect(Flight.GetBouncesLeft() == 2 && Flight.GetClashHealth() == 3 && Flight.GetRange() == 100.0f, "values are kept");
 						Flight.Reset();
 						InContext.Expect(Flight.GetAge() == 0.0f && Flight.GetBouncesLeft() == 0 && Flight.GetClashHealth() == 1 && Flight.GetRange() == 0.0f && !Flight.AdvanceAge(100.0f), "reset clears the range and the lifetime too"); });
+
+	InSuite.Add("Tank parts: ammo is spent, added and cut to the maximum, unlimited stock never runs out", [](TestContext& InContext)
+		{
+						model::TankParts Parts;
+						Parts.Ammo.Fill(10);
+						InContext.Expect(Parts.Ammo.GetCount() == 10 && Parts.Ammo.CanFire(true), "filled");
+						Parts.Ammo.Spend(true);
+						Parts.Ammo.Spend(false);
+						InContext.Expect(Parts.Ammo.GetCount() == 9, "only a shot that uses ammo spends it");
+						Parts.Ammo.Add(5, 10);
+						InContext.Expect(Parts.Ammo.GetCount() == 10, "capped at the maximum");
+						Parts.Ammo.Clamp(4);
+						InContext.Expect(Parts.Ammo.GetCount() == 4, "a lower maximum cuts the stock");
+						Parts.Ammo.Set(-3, 4);
+						InContext.Expect(Parts.Ammo.GetCount() == 0 && !Parts.Ammo.CanFire(true) && Parts.Ammo.CanFire(false), "empty: only a shot without ammo is possible");
+						Parts.Ammo.SetUnlimited(true);
+						Parts.Ammo.Spend(true);
+						InContext.Expect(Parts.Ammo.CanFire(true) && Parts.Ammo.GetCount() == 0, "unlimited never runs out"); });
+
+	InSuite.Add("Tank parts: cover hides the tank until it shoots, tells the view once, and describes a cloak", [](TestContext& InContext)
+		{
+						model::TankParts Parts;
+						InContext.Expect(!Parts.Cover.IsConcealed() && Parts.Cover.GetOpacity() == 1.0f, "no cover on bare ground");
+						Parts.Cover.SetGround(3.0f, 0.4f, 1.0f);
+						InContext.Expect(Parts.Cover.IsConcealed() && Parts.Cover.GetOpacity() == 0.4f, "hidden in cover");
+						InContext.Expect(Parts.Cover.ConsumeChange() && !Parts.Cover.ConsumeChange(), "the change is reported once");
+						Parts.Cover.OnShot();
+						InContext.Expect(!Parts.Cover.IsConcealed() && Parts.Cover.GetOpacity() == 1.0f, "a shot reveals the tank");
+						Parts.Tick(0.6f);
+						InContext.Expect(!Parts.Cover.IsConcealed(), "still revealed");
+						Parts.Tick(0.6f);
+						InContext.Expect(Parts.Cover.IsConcealed() && Parts.Cover.GetSightTiles() == 3.0f, "hidden again after the reveal time");
+						model::AttachmentSet Set;
+						Parts.Describe(Set);
+						const model::Attachment* const Cloak{ Set.Find("cloak") };
+						InContext.Expect(Cloak && Cloak->bActive, "the cloak attachment is active while hidden"); });
 }
 } // namespace game::tests

@@ -75,7 +75,7 @@ void Vehicle::SetColors(const model::TankSlotColors& InColors)
 
 void Vehicle::ApplyDef(const TankDef& InDef)
 {
-	bUnlimitedAmmo = InDef.MaxAmmo < 0;
+	Parts.Ammo.SetUnlimited(InDef.MaxAmmo < 0);
 	Stats.SetBase(StatType::MaxHealth, static_cast<float>(GetMaxHealth()));
 	Stats.SetBase(StatType::Damage, static_cast<float>(MovableObject::GetDamage()));
 	Stats.SetBase(StatType::Armor, InDef.Armor);
@@ -260,21 +260,19 @@ void Vehicle::RefreshStats()
 	SetSpeed(Stats.Get(StatType::Speed) * GroundSpeedScale);
 	SetTurnSpeed(Stats.Get(StatType::TurnSpeed));
 	RescaleMaxHealth(Stats.GetInt(StatType::MaxHealth));
-	if (!bUnlimitedAmmo)
-	{
-		Ammo = std::min(Ammo, GetMaxAmmo());
-	}
+	Parts.Ammo.Clamp(GetMaxAmmo());
 	GetAttachments().Add({ "shield", "shield", "center", "", "", Buffs.IsInvulnerable() });
 	GetAttachments().Add({ "shadow", "shadow", "center", "", "", true });
 	GetAttachments().Add({ "tilt", "tilt", "center", "", "", true });
 	GetAttachments().Add({ "light", "light", "center", "", "", true });
+	Parts.Describe(GetAttachments());
 }
 
 // A translucent bubble around the tank while it is invulnerable.
 void Vehicle::RestoreFull()
 {
 	Heal(GetMaxHealth());
-	Ammo = bUnlimitedAmmo ? 0 : GetMaxAmmo();
+	Parts.Ammo.Fill(GetMaxAmmo());
 }
 
 size_t Vehicle::GetAbilityCount() const
@@ -402,10 +400,7 @@ bool Vehicle::Fire()
 	BurstTimer = Weapon.BurstInterval;
 	BurstWeapon = ActiveWeapon;
 
-	if (Weapon.bUsesAmmo && !bUnlimitedAmmo)
-	{
-		--Ammo;
-	}
+	Parts.Ammo.Spend(Weapon.bUsesAmmo);
 	ReloadTimers[ActiveWeapon] = GetActiveReloadTime();
 	SinceShot[ActiveWeapon] = 0.0f;
 	if (Weapon.HeatShots > 0 && ++Heat[ActiveWeapon] >= Weapon.HeatShots)
@@ -418,7 +413,7 @@ bool Vehicle::Fire()
 
 bool Vehicle::SpawnVolley(const WeaponDef& InWeapon)
 {
-	RevealTimer = ConcealRevealTime;
+	Parts.Cover.OnShot();
 	const model::Vec2f& CurrentDirection{ GetDirection() };
 	if (!InWeapon.bDropsBehind)
 	{
@@ -549,33 +544,27 @@ bool Vehicle::UnlockWeapon(const std::string_view InWeaponId)
 
 void Vehicle::AddAmmo(const int InAmount)
 {
-	if (!bUnlimitedAmmo)
-	{
-		Ammo = std::min(GetMaxAmmo(), Ammo + InAmount);
-	}
+	Parts.Ammo.Add(InAmount, GetMaxAmmo());
 }
 
 void Vehicle::SetAmmo(const int InAmount)
 {
-	if (!bUnlimitedAmmo)
-	{
-		Ammo = std::max(0, std::min(GetMaxAmmo(), InAmount));
-	}
+	Parts.Ammo.Set(InAmount, GetMaxAmmo());
 }
 
 int Vehicle::GetAmmo() const
 {
-	return Ammo;
+	return Parts.Ammo.GetCount();
 }
 
 int Vehicle::GetMaxAmmo() const
 {
-	return bUnlimitedAmmo ? -1 : Stats.GetInt(StatType::MaxAmmo);
+	return Parts.Ammo.IsUnlimited() ? -1 : Stats.GetInt(StatType::MaxAmmo);
 }
 
 bool Vehicle::HasUnlimitedAmmo() const
 {
-	return bUnlimitedAmmo;
+	return Parts.Ammo.IsUnlimited();
 }
 
 int Vehicle::GetArmor() const
@@ -622,7 +611,7 @@ void Vehicle::ShowWeaponTurret()
 
 bool Vehicle::CanFireActiveWeapon() const
 {
-	return !GetActiveWeapon().bUsesAmmo || bUnlimitedAmmo || Ammo > 0;
+	return Parts.Ammo.CanFire(GetActiveWeapon().bUsesAmmo);
 }
 
 float Vehicle::GetActiveReloadTime() const
@@ -873,21 +862,18 @@ void Vehicle::UpdateGround()
 		GroundSpeedScale = Effect.SpeedScale;
 		RefreshStats();
 	}
-	ConcealSightTiles = Effect.ConcealSightTiles;
-	ConcealOpacity = Effect.ConcealOpacity;
-	ConcealRevealTime = Effect.ConcealRevealTime;
+	Parts.Cover.SetGround(Effect.ConcealSightTiles, Effect.ConcealOpacity, Effect.ConcealRevealTime);
 }
 
 void Vehicle::UpdateConcealment(const float InDelta)
 {
-	RevealTimer = std::max(0.0f, RevealTimer - InDelta);
-	const bool bConceal{ IsConcealed() };
-	if (bConceal == bConcealApplied || !IsInWorld())
+	Parts.Tick(InDelta);
+	if (!IsInWorld() || !Parts.Cover.ConsumeChange())
 	{
 		return;
 	}
-	bConcealApplied = bConceal;
-	SetVisualOpacity(bConceal ? ConcealOpacity : 1.0f);
+	Parts.Describe(GetAttachments());
+	SetVisualOpacity(Parts.Cover.GetOpacity());
 }
 
 void Vehicle::Update(const float InDelta)
