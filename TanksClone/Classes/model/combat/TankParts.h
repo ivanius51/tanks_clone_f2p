@@ -3,6 +3,7 @@
 #include "model/combat/AmmoStore.h"
 #include "model/combat/Concealment.h"
 #include "model/combat/TankPart.h"
+#include "model/combat/WeaponRack.h"
 #include "templates/TContainers.h"
 
 namespace game::model
@@ -20,6 +21,7 @@ public:
 
 	AmmoStore Ammo;
 	Concealment Cover;
+	WeaponRack Weapons;
 
 	void Tick(float InDelta);
 	void Describe(AttachmentSet& OutAttachments) const;

@@ -1487,5 +1487,36 @@ void ApplyAttachment(const model::Attachment&, model::AttachmentSet::EChange) ov
 						Parts.Describe(Set);
 						const model::Attachment* const Cloak{ Set.Find("cloak") };
 						InContext.Expect(Cloak && Cloak->bActive, "the cloak attachment is active while hidden"); });
+
+	InSuite.Add("Tank parts: weapon rack reloads, overheats, fires bursts and queues a shot", [](TestContext& InContext)
+		{
+						model::TankParts Parts;
+						model::WeaponRack& Rack{ Parts.Weapons };
+						Rack.Add({ 0, 0.0f, 0.3f, 3, 0.1f });
+						Rack.Add({ 2, 2.0f, 0.3f, 1, 0.0f });
+						InContext.Expect(Rack.GetCount() == 2 && !Rack.IsReloading(), "two guns, ready");
+						Rack.OnFired(1.0f);
+						InContext.Expect(Rack.IsReloading() && Rack.GetReloadRemaining() == 1.0f, "reloading after a shot");
+						InContext.Expect(!Rack.IsBurstDue(0.05f, false, true), "the burst waits its interval");
+						InContext.Expect(Rack.IsBurstDue(0.06f, false, true), "the second shell of the burst is due");
+						Rack.BurstFired();
+						InContext.Expect(!Rack.IsBurstDue(0.2f, true, true), "no burst while turning");
+						InContext.Expect(Rack.IsBurstDue(0.0f, false, true), "due once the turn ends");
+						Rack.BurstFired();
+						InContext.Expect(!Rack.IsBurstDue(1.0f, false, true), "the burst is over");
+						Parts.Tick(1.5f);
+						InContext.Expect(!Rack.IsReloading(), "the reload ran down");
+						Rack.OnFired(1.0f);
+						Rack.SelectNext();
+						InContext.Expect(!Rack.IsBurstDue(1.0f, false, true), "switching guns drops the burst");
+						InContext.Expect(Rack.GetActive() == 1 && !Rack.Select(5) && Rack.SelectNext() && Rack.GetActive() == 0, "select wraps and rejects a bad index");
+						Rack.Select(1);
+						Rack.OnFired(0.5f);
+						Rack.OnFired(0.5f);
+						InContext.Expect(Rack.GetReloadRemaining() == 2.0f, "an overheated gun waits its cool time");
+						Rack.QueueShot();
+						InContext.Expect(Rack.IsShotQueued() && Rack.TakeQueuedShot() && !Rack.TakeQueuedShot(), "a queued shot is taken once");
+						Rack.Clear();
+						InContext.Expect(Rack.GetCount() == 0 && Rack.GetReloadRemaining() == 0.0f, "cleared"); });
 }
 } // namespace game::tests

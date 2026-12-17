@@ -7,6 +7,7 @@ TankParts::TankParts()
 {
 	All.PushBack(&Ammo);
 	All.PushBack(&Cover);
+	All.PushBack(&Weapons);
 }
 
 void TankParts::Tick(const float InDelta)

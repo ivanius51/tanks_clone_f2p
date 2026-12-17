@@ -182,18 +182,9 @@ private:
 	model::ResourceId HitSound;
 	model::ResourceId ArmorSound;
 	model::ResourceId ExplodeSound;
-	TArray<float> ReloadTimers;
-	TArray<float> Heat;
-	TArray<float> SinceShot;
-	size_t ActiveWeapon{ 0 };
-	bool bTriggerHeld{ false };
 	TFunction<void(ECommandType)> ControlListener;
 	TArray<AbilityDef> LockedAbilities;
-	bool bShotQueued{ false };
 	TArray<WeaponDef> LockedWeapons;
-	int BurstLeft{ 0 };
-	float BurstTimer{ 0.0f };
-	size_t BurstWeapon{ 0 };
 	model::TankParts Parts;
 
 	TUniquePtr<TankAi> Ai;
