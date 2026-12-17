@@ -20,6 +20,7 @@
 #include "services/DevFiles.h"
 #include "services/UiStyle.h"
 #include "ui/LayoutWidget.h"
+#include "ui/imgui/WidgetEditPanel.h"
 #include "ui/MenuBuilder.h"
 #include "services/StringsManager.h"
 #include "ui/Widgets.h"
@@ -147,12 +148,16 @@ bool WidgetEditorScene::init()
 
 	auto* const Touch = cocos2d::EventListenerTouchOneByOne::create();
 	Touch->onTouchBegan = [this](cocos2d::Touch* const InTouch, cocos2d::Event*)
-	{ return PickAt(InTouch->getLocation()); };
+	{ return !ImGuiPanel.WantsMouse() && PickAt(InTouch->getLocation()); };
 	_eventDispatcher->addEventListenerWithSceneGraphPriority(Touch, this);
 	auto* const Mouse = cocos2d::EventListenerMouse::create();
 	Mouse->onMouseScroll = [this](cocos2d::Event* const InEvent)
 	{
 		const auto* const Scroll = static_cast<cocos2d::EventMouse*>(InEvent);
+		if (ImGuiPanel.WantsMouse())
+		{
+			return;
+		}
 		if (!PickerNode && ViewIndex >= 0 && GetViewportArea().containsPoint(cocos2d::Vec2(Scroll->getCursorX(), Scroll->getCursorY())))
 		{
 			StepZoom(Scroll->getScrollY() > 0 ? -1 : 1);
@@ -181,6 +186,7 @@ bool WidgetEditorScene::init()
 
 void WidgetEditorScene::onExit()
 {
+	ImGuiPanel.Stop();
 	if (IsAnyDirty())
 	{
 		GameContext::Get<UiStyle>().ReloadWidgets();
@@ -676,6 +682,25 @@ void WidgetEditorScene::BuildTree()
 	}
 }
 
+void WidgetEditorScene::ToggleImGui()
+{
+	if (ImGuiPanel.IsRunning())
+	{
+		ImGuiPanel.Stop();
+	}
+	else if (!ImGuiPanel.Start(this, [this]()
+				 {
+					 if (ViewIndex >= 0 && !InMenuMode(ActiveMenu) && DrawWidgetEditPanel(GetActive()))
+					 {
+						 Rebuild();
+					 } }))
+	{
+		SetMessage("ImGui is not in this build (needs TANKS_ENABLE_DEBUG_TOOLS on Windows)");
+		return;
+	}
+	Rebuild();
+}
+
 void WidgetEditorScene::BuildTopBar()
 {
 	TopBar = cocos2d::Node::create();
@@ -724,6 +749,8 @@ void WidgetEditorScene::BuildTopBar()
 		{ StepZoom(1); });
 	AddButton("Save", 64.0f, [this]()
 		{ Save(); });
+	AddButton(ImGuiPanel.IsRunning() ? "ImGui*" : "ImGui", 64.0f, [this]()
+		{ ToggleImGui(); });
 	AddButton("Views", 64.0f, [this]()
 		{ ViewIndex = -1; Rebuild(); });
 	if (!BackRoots.IsEmpty())

@@ -1038,6 +1038,9 @@
     <Filter Include="Classes\model\ui">
       <UniqueIdentifier>{c5b65652-1dde-4b5d-bc90-a54b8946d6d2}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Classes\ui\imgui">
+      <UniqueIdentifier>{37f1d1d4-881d-4d2d-ab18-8fdd5c56e1d3}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\Classes\AppDelegate.h">
@@ -2234,6 +2237,12 @@
     <ClInclude Include="..\Classes\ui\Hud.h">
       <Filter>Classes\ui</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\ui\imgui\ImGuiHost.h">
+      <Filter>Classes\ui\imgui</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\ui\imgui\WidgetEditPanel.h">
+      <Filter>Classes\ui\imgui</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\ui\LayoutWidget.h">
       <Filter>Classes\ui</Filter>
     </ClInclude>
@@ -3291,6 +3300,12 @@
     </ClCompile>
     <ClCompile Include="..\Classes\ui\Hud.cpp">
       <Filter>Classes\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\ui\imgui\ImGuiHost.cpp">
+      <Filter>Classes\ui\imgui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\ui\imgui\WidgetEditPanel.cpp">
+      <Filter>Classes\ui\imgui</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\ui\LayoutWidget.cpp">
       <Filter>Classes\ui</Filter>
