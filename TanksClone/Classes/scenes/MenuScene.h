@@ -64,7 +64,8 @@ private:
 	FVehicleHandle GarageTank;
 	FVehicleHandle SeatTank;
 	cocos2d::Node* SeatStage{ nullptr };
-	cocos2d::Node* SeatHatch{ nullptr };
+	/** 1 while the seat tank's hatch is open (nobody drives it), 0 once closed, -1 before it was set. */
+	int SeatHatchOpen{ -1 };
 	cocos2d::Node* JoinPopup{ nullptr };
 	widgets::Button* SeatButton{ nullptr };
 	/** What the seat card shows now (empty: not drawn yet), and whether the popup is waiting for any device. */

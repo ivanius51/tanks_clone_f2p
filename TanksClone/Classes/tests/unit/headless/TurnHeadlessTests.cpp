@@ -67,6 +67,10 @@
 #include "model/render/ScriptCamera.h"
 #include "model/base/ScriptPlayer.h"
 #include "model/combat/BulletClash.h"
+#include "model/combat/HitResolver.h"
+#include "model/combat/PickupLifetime.h"
+#include "model/combat/ShellFlight.h"
+#include "model/combat/WaveSchedule.h"
 #include "model/ai/AiFeatureSet.h"
 #include "model/ai/AiTactic.h"
 #include "model/ai/CampWatch.h"
@@ -1295,5 +1299,156 @@ void ApplyAttachment(const model::Attachment&, model::AttachmentSet::EChange) ov
 						InContext.Expect(State.IsStunned(), "a charge that runs out of time stuns too");
 						State.Hit();
 						InContext.Expect(State.IsStunned() && State.GetRemaining() > 0.49f, "a hit while stunned changes nothing"); });
+
+	InSuite.Add("Tank hit: side from facing, shield on the front, rear scale, armor and invulnerability", [](TestContext& InContext)
+		{
+						const model::Vec2f Up{ 0.0f, 1.0f };
+						const model::TankHitOutcome Front{ model::ResolveTankHit({ Up, { 0.0f, -1.0f }, 4, true, 0.5f, 1, false }) };
+						InContext.Expect(Front.Side == model::ShotSide::Front && Front.bBlockedByShield, "a shield stops a frontal shot");
+						const model::TankHitOutcome Bare{ model::ResolveTankHit({ Up, { 0.0f, -1.0f }, 4, false, 0.5f, 1, false }) };
+						InContext.Expect(!Bare.bBlockedByShield && Bare.Armor.Damage == 3, "no shield: armor takes 1 off");
+						const model::TankHitOutcome Back{ model::ResolveTankHit({ Up, { 0.0f, 1.0f }, 4, true, 1.5f, 0, false }) };
+						InContext.Expect(Back.Side == model::ShotSide::Back && Back.ScaledDamage == 6 && Back.Armor.Damage == 6, "the rear takes the scale, the shield does not apply");
+						const model::TankHitOutcome Side{ model::ResolveTankHit({ Up, { 1.0f, 0.0f }, 4, true, 1.5f, 0, false }) };
+						InContext.Expect(Side.Side == model::ShotSide::Side && Side.Armor.Damage == 4, "a side hit is unscaled");
+						const model::ArmorOutcome Thick{ model::ResolveArmor(2, 5, false) };
+						InContext.Expect(Thick.Damage == 1 && Thick.bArmorAbsorbed, "armor never takes damage below 1");
+						const model::ArmorOutcome Ghost{ model::ResolveArmor(3, 0, true) };
+						InContext.Expect(Ghost.Damage == 0 && Ghost.bInvulnerable && Ghost.bArmorAbsorbed, "invulnerable takes nothing");
+						InContext.Expect(model::ResolveArmor(0, 2, false).Damage == 0, "no damage stays none"); });
+
+	InSuite.Add("Side hit tracker: stops the vehicle once the losses pass the share, then starts over", [](TestContext& InContext)
+		{
+						model::SideHitTracker Tracker;
+						InContext.Expect(!Tracker.Add(3, 10, 0.5f), "3 of 10 is under half");
+						InContext.Expect(!Tracker.Add(2, 10, 0.5f), "5 of 10 is not past half");
+						InContext.Expect(Tracker.Add(1, 10, 0.5f) && Tracker.GetLost() == 0, "6 of 10 stops and resets");
+						InContext.Expect(!Tracker.Add(-4, 0, 0.5f), "no maximum never stops");
+						model::SideHitTracker Exact;
+						InContext.Expect(!Exact.Add(5, 10, 0.5f) && Exact.GetLost() == 5, "a loss equal to the share does not stop"); });
+
+	InSuite.Add("Tank hit: edge cases of zero damage, rounding and the armor boundary", [](TestContext& InContext)
+		{
+						const model::Vec2f Up{ 0.0f, 1.0f };
+						const model::TankHitOutcome Zero{ model::ResolveTankHit({ Up, { 0.0f, -1.0f }, 0, true, 1.0f, 0, false }) };
+						InContext.Expect(!Zero.bBlockedByShield && Zero.ScaledDamage == 0, "a shield does not block a shot with no damage");
+						const model::TankHitOutcome Rounded{ model::ResolveTankHit({ Up, { 0.0f, 1.0f }, 1, false, 0.4f, 0, false }) };
+						InContext.Expect(Rounded.ScaledDamage == 0 && Rounded.Armor.Damage == 0, "a rear scale that rounds to 0 does no damage");
+						const model::TankHitOutcome Ghost{ model::ResolveTankHit({ Up, { 1.0f, 0.0f }, 3, false, 1.0f, 0, true }) };
+						InContext.Expect(Ghost.Armor.bInvulnerable && Ghost.Armor.Damage == 0, "invulnerable reaches the outcome");
+						const model::ArmorOutcome Equal{ model::ResolveArmor(3, 3, false) };
+						InContext.Expect(Equal.Damage == 1 && Equal.bArmorAbsorbed, "armor equal to the damage still absorbs");
+						InContext.Expect(!model::ResolveArmor(4, 3, false).bArmorAbsorbed, "armor under the damage does not absorb"); });
+
+	InSuite.Add("Pickup lifetime: vanishes on time, blinks in the last seconds, a lifetime of 0 stays", [](TestContext& InContext)
+		{
+						model::PickupLifetime Forever;
+						Forever.Configure(0.0f, 2.0f, 0.1f);
+						InContext.Expect(Forever.Tick(100.0f) && Forever.IsVisible() && !Forever.IsLimited(), "no lifetime never vanishes");
+						InContext.Expect(Forever.GetSecondsLeft() == model::PickupLifetime::NeverVanishes, "and shows no time left");
+						model::PickupLifetime Life;
+						Life.Configure(10.0f, 2.0f, 0.1f);
+						InContext.Expect(Life.Tick(7.0f) && Life.IsVisible(), "steady before the blink time");
+						InContext.Expect(Life.Tick(1.15f) && !Life.IsVisible(), "dark half of a blink");
+						InContext.Expect(Life.Tick(0.1f) && Life.IsVisible(), "lit half of the next blink");
+						InContext.Expect(std::abs(Life.GetSecondsLeft() - 1.75f) < 0.001f, "seconds left");
+						InContext.Expect(!Life.Tick(2.0f), "ran out"); });
+
+	InSuite.Add("Wave schedule: delay, spawning limited by max alive, wait until clear, next wave, done", [](TestContext& InContext)
+		{
+						model::WaveRule First;
+						First.Delay = 1.0f;
+						First.Interval = 0.5f;
+						First.MaxAlive = 2;
+						First.Entries.PushBack({ 'E', 3 });
+						model::WaveRule Second;
+						Second.Delay = 0.0f;
+						Second.Interval = 0.5f;
+						Second.MaxAlive = 5;
+						Second.Entries.PushBack({ 'F', 1 });
+						TArray<model::WaveRule> Rules;
+						Rules.PushBack(First);
+						Rules.PushBack(Second);
+						model::WaveSchedule Schedule;
+						Schedule.Configure(Rules);
+						InContext.Expect(Schedule.GetWaveCount() == 2 && !Schedule.IsFinished(), "two waves, not finished");
+						InContext.Expect(Schedule.Step(0.5f, 0).StartedWave == 0, "still waiting for the delay");
+						const model::WaveSchedule::StepResult Started{ Schedule.Step(0.6f, 0) };
+						InContext.Expect(Started.StartedWave == 1 && !Started.bSpawnDue, "wave 1 starts");
+						int Alive{ 0 };
+						InContext.Expect(Schedule.Step(0.0f, Alive).bSpawnDue, "the first enemy comes at once");
+						InContext.Expect(Schedule.PeekSpawner() == 'E', "from the entry's spawner");
+						Schedule.Commit();
+						Schedule.Arrived(true, 'E');
+						++Alive;
+						InContext.Expect(!Schedule.Step(0.4f, Alive).bSpawnDue, "the interval has not passed");
+						InContext.Expect(Schedule.Step(0.2f, Alive).bSpawnDue, "the interval passed");
+						Schedule.Commit();
+						Schedule.Arrived(true, 'E');
+						++Alive;
+						InContext.Expect(!Schedule.Step(1.0f, Alive).bSpawnDue, "two alive is the most");
+						Alive = 1;
+						InContext.Expect(Schedule.Step(0.0f, Alive).bSpawnDue, "one died, the last one is due");
+						Schedule.Commit();
+						Schedule.Arrived(false, 'E');
+						InContext.Expect(Schedule.Step(0.6f, Alive).bSpawnDue, "a point taken meanwhile: it comes again");
+						Schedule.Commit();
+						Schedule.Arrived(true, 'E');
+						Schedule.Step(0.0f, 2);
+						InContext.Expect(Schedule.GetState() == model::WaveSchedule::EState::WaitClear && Schedule.IsFinished(), "all sent, waiting for the wave to be cleared");
+						InContext.Expect(Schedule.Step(0.0f, 2).StartedWave == 0, "not before they are destroyed");
+						Schedule.Step(0.0f, 0);
+						InContext.Expect(Schedule.Step(0.0f, 0).StartedWave == 2, "wave 2 follows at once (no delay)");
+						Schedule.Commit();
+						Schedule.Arrived(true, 'F');
+						Schedule.Step(0.0f, 1);
+						Schedule.Step(0.0f, 0);
+						InContext.Expect(Schedule.IsDone(), "no waves left");
+						Schedule.AddReplacement('F');
+						InContext.Expect(Schedule.GetState() == model::WaveSchedule::EState::Spawning, "a replacement wakes the schedule");
+						model::WaveSchedule Empty;
+						Empty.Configure({});
+						InContext.Expect(Empty.IsDone() && !Empty.Step(1.0f, 0).bSpawnDue, "no waves means done"); });
+
+	InSuite.Add("Wave schedule: skip drops one entry, a replacement is sent next, empty entries finish at once", [](TestContext& InContext)
+		{
+						model::WaveRule Rule;
+						Rule.Delay = 0.0f;
+						Rule.Interval = 0.0f;
+						Rule.MaxAlive = 3;
+						Rule.Entries.PushBack({ 'E', 1 });
+						Rule.Entries.PushBack({ 'F', 0 });
+						TArray<model::WaveRule> Rules;
+						Rules.PushBack(Rule);
+						model::WaveSchedule Schedule;
+						Schedule.Configure(Rules);
+						Schedule.Step(0.0f, 0);
+						InContext.Expect(Schedule.Step(0.0f, 0).bSpawnDue && Schedule.PeekSpawner() == 'E', "a count of 0 queues nothing");
+						Schedule.Skip();
+						InContext.Expect(Schedule.GetPending() == 0, "skip is not an enemy on its way");
+						Schedule.Step(0.0f, 0);
+						InContext.Expect(Schedule.GetState() == model::WaveSchedule::EState::WaitClear, "nothing left to send");
+						Schedule.AddReplacement('G');
+						InContext.Expect(Schedule.Step(0.0f, 0).bSpawnDue && Schedule.PeekSpawner() == 'G', "the replacement is due next");
+						Schedule.Commit();
+						InContext.Expect(Schedule.GetPending() == 1, "committed enemy is pending"); });
+
+	InSuite.Add("Shell flight: lifetime and range limits, 0 means no limit, reset clears everything", [](TestContext& InContext)
+		{
+						model::ShellFlight Flight;
+						InContext.Expect(!Flight.AdvanceAge(100.0f) && !Flight.IsRangeReached(), "no limits by default");
+						Flight.Reset();
+						Flight.SetLifetime(1.0f);
+						Flight.SetRange(100.0f);
+						Flight.SetBouncesLeft(2);
+						Flight.SetClashHealth(3);
+						InContext.Expect(!Flight.AdvanceAge(0.5f) && Flight.AdvanceAge(0.5f), "the lifetime runs out at 1 s");
+						Flight.AddTravel(60.0f);
+						InContext.Expect(!Flight.IsRangeReached(), "60 of 100");
+						Flight.AddTravel(40.0f);
+						InContext.Expect(Flight.IsRangeReached(), "100 of 100");
+						InContext.Expect(Flight.GetBouncesLeft() == 2 && Flight.GetClashHealth() == 3 && Flight.GetRange() == 100.0f, "values are kept");
+						Flight.Reset();
+						InContext.Expect(Flight.GetAge() == 0.0f && Flight.GetBouncesLeft() == 0 && Flight.GetClashHealth() == 1 && Flight.GetRange() == 0.0f && !Flight.AdvanceAge(100.0f), "reset clears the range and the lifetime too"); });
 }
 } // namespace game::tests

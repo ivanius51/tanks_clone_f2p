@@ -307,16 +307,9 @@ void MenuScene::ShowSeatTank(LayoutWidget& InSeat)
 		return;
 	}
 	TankPreview::Center(*this, *Slot, *SeatStage, SeatTank);
-	const cocos2d::Vec2 Center{ SeatStage->getPosition() };
-	// The empty hatch: nobody drives this tank yet.
-	if (LayoutWidget* const Hatch = LayoutWidget::Create(ids::widgets::SeatHatch))
-	{
-		Hatch->setScale(widgets::GetUiScale());
-		Hatch->setPosition(Center);
-		addChild(Hatch, 2);
-		Hatch->runAction(cocos2d::RepeatForever::create(cocos2d::Sequence::create(cocos2d::ScaleTo::create(0.7f, widgets::GetUiScale() * 1.15f), cocos2d::ScaleTo::create(0.7f, widgets::GetUiScale()), nullptr)));
-		SeatHatch = Hatch;
-	}
+	// The empty hatch is the turret's own: open while nobody drives this tank, closing when a player takes the seat (RefreshSeat).
+	SeatHatchOpen = -1;
+	SeatShown.clear();
 }
 
 void MenuScene::RefreshSeat()
@@ -403,12 +396,18 @@ void MenuScene::RefreshSeat()
 	{
 		RefreshPreviewLayout();
 	}
-	if (SeatHatch)
-	{
-		SeatHatch->setVisible(State != 2);
-	}
 	if (SeatTank)
 	{
+		const bool bOpen{ State != 2 };
+		if (SeatHatchOpen < 0)
+		{
+			TankPreview::SetHatch(SeatTank, bOpen ? 1 : TankPreview::HatchFrames);
+		}
+		else if ((SeatHatchOpen == 1) != bOpen)
+		{
+			TankPreview::PlayHatch(SeatTank, bOpen);
+		}
+		SeatHatchOpen = bOpen ? 1 : 0;
 		SeatTank->SetVisualOpacity(State == 2 ? 1.0f : SeatTankFreeOpacity);
 	}
 }
@@ -431,10 +430,6 @@ void MenuScene::RefreshPreviewLayout()
 		if (cocos2d::Node* const Slot = Seat->FindPart("tank"); Slot && SeatStage)
 		{
 			TankPreview::Center(*this, *Slot, *SeatStage, SeatTank);
-			if (SeatHatch)
-			{
-				SeatHatch->setPosition(SeatStage->getPosition());
-			}
 		}
 	}
 	if (GarageTank)

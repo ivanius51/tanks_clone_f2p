@@ -603,12 +603,16 @@
     <ClInclude Include="..\Classes\model\combat\DropTimer.h" />
     <ClInclude Include="..\Classes\model\combat\GameEvents.h" />
     <ClInclude Include="..\Classes\model\combat\GameObject.h" />
+    <ClInclude Include="..\Classes\model\combat\HitResolver.h" />
     <ClInclude Include="..\Classes\model\combat\LevelOutcome.h" />
     <ClInclude Include="..\Classes\model\combat\LobFlight.h" />
     <ClInclude Include="..\Classes\model\combat\MovableObject.h" />
     <ClInclude Include="..\Classes\model\combat\PhaseTracker.h" />
+    <ClInclude Include="..\Classes\model\combat\PickupLifetime.h" />
+    <ClInclude Include="..\Classes\model\combat\ShellFlight.h" />
     <ClInclude Include="..\Classes\model\combat\ShotSide.h" />
     <ClInclude Include="..\Classes\model\combat\TurnState.h" />
+    <ClInclude Include="..\Classes\model\combat\WaveSchedule.h" />
     <ClInclude Include="..\Classes\model\editor\CustomLibrary.h" />
     <ClInclude Include="..\Classes\model\editor\EditorCommand.h" />
     <ClInclude Include="..\Classes\model\editor\EditorDocument.h" />
@@ -986,14 +990,18 @@
     <ClCompile Include="..\Classes\model\combat\DropTimer.cpp" />
     <ClCompile Include="..\Classes\model\combat\GameEvents.cpp" />
     <ClCompile Include="..\Classes\model\combat\GameObject.cpp" />
+    <ClCompile Include="..\Classes\model\combat\HitResolver.cpp" />
     <ClCompile Include="..\Classes\model\combat\LevelOutcome.cpp" />
     <ClCompile Include="..\Classes\model\combat\LobFlight.cpp" />
     <ClCompile Include="..\Classes\model\combat\MovableObject.cpp">
       <ObjectFileName>$(IntDir)model_MovableObject.obj</ObjectFileName>
     </ClCompile>
     <ClCompile Include="..\Classes\model\combat\PhaseTracker.cpp" />
+    <ClCompile Include="..\Classes\model\combat\PickupLifetime.cpp" />
+    <ClCompile Include="..\Classes\model\combat\ShellFlight.cpp" />
     <ClCompile Include="..\Classes\model\combat\ShotSide.cpp" />
     <ClCompile Include="..\Classes\model\combat\TurnState.cpp" />
+    <ClCompile Include="..\Classes\model\combat\WaveSchedule.cpp" />
     <ClCompile Include="..\Classes\model\editor\CustomLibrary.cpp" />
     <ClCompile Include="..\Classes\model\editor\EditorCommand.cpp" />
     <ClCompile Include="..\Classes\model\editor\EditorDocument.cpp" />

@@ -52,10 +52,10 @@ Goal: logic that works with any renderer (Cocos, web, Android, other). Do this b
 
 The Model owns all state and rules; the engine supplies services through ports (clock, collision, render, audio, storage, background I/O); the View only draws. Done: clock and event log.
 
-- ⬜ Pure deciders: `model::HitResolver` (bullet + tank + facing → side, damage); Cocos code calls it instead of the inline logic, one case at a time, with unit tests and the level tests as a safety net.
-- ⬜ Collision: the project's own rectangle code moves to `model::CollisionWorld` on model rectangles; nodes follow positions.
+- ✅ Pure deciders: `model::ResolveProjectileHit` (shell vs target), `model::ResolveTankHit` / `ResolveArmor` / `SideHitTracker` (`model/combat/HitResolver.*`, used by `Vehicle`), unit-tested. ⬜ Blast and pickup rules still inline (`Bullet::Land`, `Pickup::Collect`).
+- ✅ Collision: `model::PhysicsWorld` (`model/physics/`) on model rectangles; nodes follow positions.
 - ⬜ Entity state into the model: pickups and spawner first, then bullets, tanks last; the Cocos object becomes a view of a model entity id.
-- ⬜ One `Simulation::Step(dt)` with a fixed step and fixed order (input, AI, movement, collision, events), driven by the clock driver; bots and tests run it without the engine.
+- 🔧 `LevelSimulation` runs the level without the engine (`BeginFrame`, `UpdateObjects`, `UpdateRules`); ⬜ one `Step(dt)` with a fixed order, driven by the clock driver.
 - ⬜ Render port: the model emits "effect X at P", "sound Y", "camera shake"; a view adapter turns them into Cocos calls.
 - Background threads only for I/O (config and texture loading, saves); the model stays single-threaded and deterministic.
 

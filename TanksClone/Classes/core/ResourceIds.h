@@ -170,7 +170,6 @@ namespace widgets
 	inline constexpr std::string_view SwitchBar = "switch_bar";
 	inline constexpr std::string_view Overlay = "overlay";
 	inline constexpr std::string_view ProfileWindow = "profile_window";
-	inline constexpr std::string_view SeatHatch = "seat_hatch";
 	inline constexpr std::string_view ControlHints = "control_hints";
 	inline constexpr std::string_view HoldRing = "hold_ring";
 	inline constexpr std::string_view SettingsPanel = "settings_panel";

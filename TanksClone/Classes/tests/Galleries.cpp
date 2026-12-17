@@ -353,6 +353,18 @@ namespace tests
 			InBuilder.GetWorld().schedule(TurnLight, InGallery.LightSeconds, CC_REPEAT_FOREVER, 0.0f, LightKey);
 		}
 
+		/** The scene being left stays alive through the fade, so its wreck, effect and light timers must stop first or they keep filling the next gallery. */
+		void StopGalleryTimers(cocos2d::Node& InNode)
+		{
+			InNode.unschedule(WrecksKey);
+			InNode.unschedule(EffectsKey);
+			InNode.unschedule(LightKey);
+			for (cocos2d::Node* const Child : InNode.getChildren())
+			{
+				StopGalleryTimers(*Child);
+			}
+		}
+
 		void SetUpGallery(const Gallery& InGallery, const LevelData& InLevel)
 		{
 			Vehicle* Player{ nullptr };
@@ -405,6 +417,10 @@ namespace tests
 		{
 			model::Log::Error("Galleries: no gallery %s", std::string(InId).c_str());
 			return;
+		}
+		if (cocos2d::Scene* const Leaving = cocos2d::Director::getInstance()->getRunningScene())
+		{
+			StopGalleryTimers(*Leaving);
 		}
 		const Gallery CurrentGallery{ LoadGallery(Found->Config) };
 		LevelData CurrentLevel;

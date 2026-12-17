@@ -13,6 +13,12 @@ Usage: python tools/pack_atlases.py [--hd] [--normals] [--check]
               each atlas; same frame names and sizes, so the layout is identical and the plist is shared
     --hd      pack the HD set: art_hd/ -> Resources/textures_hd/ (the SD atlases are left untouched)
     --check   only verify that the atlases are up to date (exit code 1 if not)
+
+Dense HD atlases: an atlas with a folder in art_hd3/ is packed at 3x (DENSITY times the HD pixels). Frame names and
+their sizes in the frame list still come from art_hd/ (2x), so every sprite keeps its size on screen; the pixels come
+from art_hd3/ (or, for a frame only in art_hd/, its 2x picture enlarged). The list keeps the 2x numbers and the game
+stretches its texture coordinates over the larger picture (CocosAtlasResource: AdoptListedSize). Normal maps of a
+dense atlas are the 2x ones enlarged.
 """
 
 import os
@@ -32,6 +38,8 @@ SKIPPED = {"app"}
 PREFIXED = {"tilesets"}
 REPEATING_PREFIXES = ("ground_", "floor_")
 PADDING = 2  # pixels between frames; the frame border is repeated into it against filtering seams
+ART_DENSE = os.path.join(ROOT, "art_hd3")
+DENSITY = 1.5  # art_hd3 pixels per art_hd pixel
 
 
 def find_atlas_folders():
@@ -66,12 +74,18 @@ def next_power_of_two(value):
     return result
 
 
-def pack(frames):
+def round_up(value, step):
+    return -(-value // step) * step
+
+
+def pack(frames, dense=False):
     area = sum((image.width + PADDING * 2) * (image.height + PADDING * 2) for image in frames.values())
     widest = max(image.width for image in frames.values()) + PADDING * 2
     width = max(next_power_of_two(int(area ** 0.5)), next_power_of_two(widest))
     placed, height = shelf_pack(frames, width)
     height = next_power_of_two(height)
+    if dense:  # the 2x size the frame list reports must be a whole number
+        width, height = round_up(width, 3), round_up(height, 3)
 
     sheet = pngio.Image(width, height)
     for name, (left, top) in placed.items():
@@ -92,7 +106,25 @@ def extrude(sheet, image, left, top, bWrap=False):
             sheet.set(left + x, top + y, source)
 
 
-def plist_text(frames, placed, texture_name, size):
+def number(value):
+    return ("%.3f" % value).rstrip("0").rstrip(".")
+
+
+def dense_frame_lines(name, rect, size):
+    x, y, w, h = (number(value / DENSITY) for value in rect)
+    return [
+        "\t\t<key>%s</key>" % name,
+        "\t\t<dict>",
+        "\t\t\t<key>frame</key><string>{{%s,%s},{%s,%s}}</string>" % (x, y, w, h),
+        "\t\t\t<key>offset</key><string>{0,0}</string>",
+        "\t\t\t<key>rotated</key><false/>",
+        "\t\t\t<key>sourceColorRect</key><string>{{0,0},{%d,%d}}</string>" % size,
+        "\t\t\t<key>sourceSize</key><string>{%d,%d}</string>" % size,
+        "\t\t</dict>",
+    ]
+
+
+def plist_text(frames, placed, texture_name, size, logical=None):
     lines = [
         '<?xml version="1.0" encoding="UTF-8"?>',
         '<!DOCTYPE plist PUBLIC "-//Apple Computer//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">',
@@ -105,6 +137,9 @@ def plist_text(frames, placed, texture_name, size):
         image = frames[name]
         x, y = placed[name]
         w, h = image.width, image.height
+        if logical:
+            lines += dense_frame_lines(name, (x, y, w, h), logical[name])
+            continue
         lines += [
             "\t\t<key>%s</key>" % name,
             "\t\t<dict>",
@@ -136,18 +171,52 @@ def frame_prefix(relative):
     return parts[-1] + "/" if parts[0] in PREFIXED else ""
 
 
+def dense_folder(relative):
+    folder = os.path.join(ART_DENSE, *relative.split("/"))
+    return folder if HD and os.path.isdir(folder) else None
+
+
+def dense_frame(path, dense_path):
+    """The 3x picture of a frame: its art_hd3 file, or the 2x one enlarged (alpha-correct), at DENSITY x its 2x size."""
+    from PIL import Image
+    import numpy as np
+    import sheet_tools
+
+    image = Image.open(path).convert("RGBA")
+    size = (round(image.width * DENSITY), round(image.height * DENSITY))
+    if dense_path and os.path.exists(dense_path):
+        dense = Image.open(dense_path).convert("RGBA")
+        image = dense if dense.size == size else sheet_tools.resize(dense, size)
+    else:
+        image = sheet_tools.resize(image, size)
+    result = pngio.Image(image.width, image.height)
+    result.pixels = [tuple(pixel) for pixel in np.asarray(image).reshape(-1, 4).tolist()]
+    return result
+
+
 def build(relative, folder):
     frames = {}
+    logical = {}
     prefix = frame_prefix(relative)
+    dense = dense_folder(relative)
     for name in sorted(os.listdir(folder)):
         if name.lower().endswith(".png"):
-            frames[prefix + name[:-4]] = pngio.load(os.path.join(folder, name))
-    sheet, placed = pack(frames)
+            path = os.path.join(folder, name)
+            if dense:
+                frames[prefix + name[:-4]] = dense_frame(path, None if NORMALS else os.path.join(dense, name))
+                plain = pngio.load(path)
+                logical[prefix + name[:-4]] = (plain.width, plain.height)
+            else:
+                frames[prefix + name[:-4]] = pngio.load(path)
+    sheet, placed = pack(frames, bool(dense))
 
     target = os.path.join(OUTPUT, *relative.split("/"))
     texture_name = os.path.basename(target) + ".png"
     if NORMALS:
         return target, pngio.encode(sheet), None
+    if dense:
+        size = (round(sheet.width / DENSITY), round(sheet.height / DENSITY))
+        return target, pngio.encode(sheet), plist_text(frames, placed, texture_name, size, logical)
     return target, pngio.encode(sheet), plist_text(frames, placed, texture_name, (sheet.width, sheet.height))
 
 

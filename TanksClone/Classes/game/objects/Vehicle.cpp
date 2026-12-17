@@ -751,20 +751,21 @@ void Vehicle::ApplyDamage(const int InDamage, const DamageSource InSource)
 		return;
 	}
 
-	const bool bAbsorbed{ Buffs.IsInvulnerable() || (GetArmor() > 0 && InDamage <= GetArmor()) };
-	GameContext::Get<AudioManager>().Play(bAbsorbed ? ArmorSound : HitSound);
-	if (Buffs.IsInvulnerable())
+	const model::ArmorOutcome Armor{ model::ResolveArmor(InDamage, GetArmor(), Buffs.IsInvulnerable()) };
+	GameContext::Get<AudioManager>().Play(Armor.bArmorAbsorbed ? ArmorSound : HitSound);
+	if (Armor.bInvulnerable)
 	{
 		GetAttachments().Pulse("shield");
 		return;
 	}
-	MovableObject::ApplyDamage(std::max(1, InDamage - GetArmor()), InSource);
+	MovableObject::ApplyDamage(Armor.Damage, InSource);
 }
 
 void Vehicle::ApplyDamageFrom(const int InDamage, const DamageSource InSource, const model::Vec2f& InShotDirection)
 {
-	const model::ShotSide Side{ model::ShotSideClassifier::Classify(GetDirection(), { InShotDirection.X, InShotDirection.Y }) };
-	if (Side == model::ShotSide::Front && bFrontalShield && InDamage > 0)
+	const model::TankHitOutcome Hit{ model::ResolveTankHit({ GetDirection(), { InShotDirection.X, InShotDirection.Y }, InDamage, bFrontalShield, RearDamageScale, GetArmor(), Buffs.IsInvulnerable() }) };
+	const model::ShotSide Side{ Hit.Side };
+	if (Hit.bBlockedByShield)
 	{
 		GameContext::Get<AudioManager>().Play(ArmorSound);
 		GetAttachments().Pulse("shield");
@@ -777,9 +778,8 @@ void Vehicle::ApplyDamageFrom(const int InDamage, const DamageSource InSource, c
 	{
 		events::Report("player.hit");
 	}
-	const float Scale{ Side == model::ShotSide::Back ? RearDamageScale : 1.0f };
 	const int HealthBefore{ GetHealth() };
-	ApplyDamage(static_cast<int>(std::round(InDamage * Scale)), InSource);
+	ApplyDamage(Hit.ScaledDamage, InSource);
 	if (GetHealth() < HealthBefore)
 	{
 		if (GetVisual())
@@ -968,11 +968,9 @@ void Vehicle::OnSideHit(const int InHealthLost)
 		Buffs.Add(*Slow);
 	}
 	const BuffDef* const Stop = Catalog.Find("side_hit_stop");
-	SideLoss += std::max(0, InHealthLost);
-	if (Stop && GetMaxHealth() > 0 && SideLoss > Stop->StopLossShare * GetMaxHealth())
+	if (Stop && SideLoss.Add(InHealthLost, GetMaxHealth(), Stop->StopLossShare))
 	{
 		Buffs.Add(*Stop);
-		SideLoss = 0;
 	}
 }
 

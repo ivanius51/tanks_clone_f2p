@@ -4,6 +4,7 @@
 #include <string>
 
 #include "game/objects/PhysicsObject.h"
+#include "model/combat/PickupLifetime.h"
 #include "model/physics/OverlapFilter.h"
 #include "model/physics/OverlapTracker.h"
 #include "templates/TFunction.h"
@@ -27,8 +28,8 @@ public:
 	void SetOnPicked(const TFunction<void()>& InOnPicked);
 	EBonusType GetBonusKind() const { return BonusKind; }
 	/** Seconds until it vanishes; a large number when it never does. */
-	float GetSecondsLeft() const { return Lifetime > 0.0f ? Lifetime - Age : NeverVanishes; }
-	static constexpr float NeverVanishes = 999.0f;
+	float GetSecondsLeft() const { return Life.GetSecondsLeft(); }
+	static constexpr float NeverVanishes = model::PickupLifetime::NeverVanishes;
 
 protected:
 	void Update(float InDelta) override;
@@ -46,10 +47,7 @@ private:
 	int Amount{ 1 };
 	std::string BuffId;
 	std::string PickupEffect;
-	float Lifetime{ 0.0f };
-	float BlinkTime{ 0.0f };
-	float BlinkPeriod{ 0.15f };
-	float Age{ 0.0f };
+	model::PickupLifetime Life;
 	TFunction<void(int, int)> OnCoins;
 	TFunction<void()> OnPicked;
 };

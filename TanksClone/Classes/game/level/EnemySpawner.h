@@ -9,6 +9,7 @@
 
 #include "game/level/LevelLoader.h"
 #include "model/base/Scheduler.h"
+#include "model/combat/WaveSchedule.h"
 #include "templates/TContainers.h"
 #include "templates/TFunction.h"
 
@@ -43,18 +44,9 @@ public:
 	TFunction<void(int, int)> OnWaveStarted;
 
 private:
-	enum class State
-	{
-		Delay,
-		Spawning,
-		WaitClear,
-		Done
-	};
-
 	int CountAliveEnemies() const;
 	bool IsReserved(const model::Vec2f& InPoint) const;
 	void FinishSpawn(const model::Vec2f& InPoint, std::string_view InEnemyId, char InSpawner);
-	void StartWave();
 	void TrySpawnNext();
 	void SpawnAt(const model::Vec2f& InPoint, std::string_view InEnemyId);
 	const TArray<std::string>& GetPool(char InSpawner);
@@ -65,13 +57,9 @@ private:
 	TMap<char, TArray<model::Vec2f>> Points;
 	TMap<char, TArray<std::string>> Pools;
 
-	State CurrentState{ State::Delay };
-	size_t WaveIndex{ 0 };
-	TArray<char> Queue;
+	model::WaveSchedule Schedule;
 	TArray<model::Vec2f> Reserved;
 	int Spawned{ 0 };
-	int Pending{ 0 };
 	TArray<model::FScheduleHandle> SpawnHandles;
-	float Timer{ 0.0f };
 };
 } // namespace game
