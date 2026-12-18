@@ -484,7 +484,7 @@ void Hud::UpdatePanel(PlayerPanel& InPanel, Vehicle* const InPlayer)
 	{
 		CurrentStats = Text("HUD_ARMOR") + " " + std::to_string(InPlayer->GetArmor())
 					   + "     " + Text("HUD_DAMAGE") + " " + std::to_string(InPlayer->GetDamage())
-					   + "     " + Text("HUD_SPEED") + " " + std::to_string(InPlayer->GetStats().GetInt(StatType::Speed));
+					   + "     " + Text("HUD_SPEED") + " " + std::to_string(InPlayer->GetStats().GetInt(model::StatType::Speed));
 	}
 	if (CurrentStats != InPanel.ShownStats)
 	{

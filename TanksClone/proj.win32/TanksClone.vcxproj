@@ -224,7 +224,6 @@
     <ClCompile Include="..\Classes\game\ai\TankAi.cpp" />
     <ClCompile Include="..\Classes\game\components\Ability.cpp" />
     <ClCompile Include="..\Classes\game\components\Buff.cpp" />
-    <ClCompile Include="..\Classes\game\components\Stats.cpp" />
     <ClCompile Include="..\Classes\game\components\StatsLoader.cpp" />
     <ClCompile Include="..\Classes\game\EventReport.cpp" />
     <ClCompile Include="..\Classes\game\objects\Bullet.cpp" />
@@ -372,7 +371,6 @@
     <ClInclude Include="..\Classes\game\ai\TankAi.h" />
     <ClInclude Include="..\Classes\game\components\Ability.h" />
     <ClInclude Include="..\Classes\game\components\Buff.h" />
-    <ClInclude Include="..\Classes\game\components\Stats.h" />
     <ClInclude Include="..\Classes\game\components\StatsLoader.h" />
     <ClInclude Include="..\Classes\game\components\Weapon.h" />
     <ClInclude Include="..\Classes\game\EventReport.h" />
@@ -523,7 +521,6 @@
     <ClInclude Include="..\Classes\game\ai\TankAi.h" />
     <ClInclude Include="..\Classes\game\components\Ability.h" />
     <ClInclude Include="..\Classes\game\components\Buff.h" />
-    <ClInclude Include="..\Classes\game\components\Stats.h" />
     <ClInclude Include="..\Classes\game\components\StatsLoader.h" />
     <ClInclude Include="..\Classes\game\components\Weapon.h" />
     <ClInclude Include="..\Classes\game\control\CommandsManager.h" />
@@ -591,6 +588,8 @@
     <ClInclude Include="..\Classes\model\base\TimerManager.h" />
     <ClInclude Include="..\Classes\model\base\WeightedTable.h" />
     <ClInclude Include="..\Classes\model\base\WorkQueue.h" />
+    <ClInclude Include="..\Classes\model\combat\AbilityDef.h" />
+    <ClInclude Include="..\Classes\model\combat\AbilityLoadout.h" />
     <ClInclude Include="..\Classes\model\combat\AmmoStore.h" />
     <ClInclude Include="..\Classes\model\combat\ArcTurn.h" />
     <ClInclude Include="..\Classes\model\combat\BulletClash.h" />
@@ -601,6 +600,8 @@
     <ClInclude Include="..\Classes\model\combat\Countdown.h" />
     <ClInclude Include="..\Classes\model\combat\DamageSource.h" />
     <ClInclude Include="..\Classes\model\combat\DeathPenalty.h" />
+    <ClInclude Include="..\Classes\model\combat\DifficultyScales.h" />
+    <ClInclude Include="..\Classes\model\combat\DriverState.h" />
     <ClInclude Include="..\Classes\model\combat\DropRoller.h" />
     <ClInclude Include="..\Classes\model\combat\DropTimer.h" />
     <ClInclude Include="..\Classes\model\combat\GameEvents.h" />
@@ -611,6 +612,7 @@
     <ClInclude Include="..\Classes\model\combat\MovableObject.h" />
     <ClInclude Include="..\Classes\model\combat\PhaseTracker.h" />
     <ClInclude Include="..\Classes\model\combat\PickupLifetime.h" />
+    <ClInclude Include="..\Classes\model\combat\RewardData.h" />
     <ClInclude Include="..\Classes\model\combat\ShellFlight.h" />
     <ClInclude Include="..\Classes\model\combat\ShotSide.h" />
     <ClInclude Include="..\Classes\model\combat\TankComponents.h" />
@@ -701,6 +703,8 @@
     <ClInclude Include="..\Classes\model\render\WorldGrade.h" />
     <ClInclude Include="..\Classes\model\replay\GhostTrack.h" />
     <ClInclude Include="..\Classes\model\replay\Replay.h" />
+    <ClInclude Include="..\Classes\model\stats\Buff.h" />
+    <ClInclude Include="..\Classes\model\stats\Stats.h" />
     <ClInclude Include="..\Classes\model\tilemerge\ForestPlacement.h" />
     <ClInclude Include="..\Classes\model\tilemerge\GroundMap.h" />
     <ClInclude Include="..\Classes\model\tilemerge\IMergeBaker.h" />
@@ -988,12 +992,14 @@
     <ClCompile Include="..\Classes\model\base\ScriptPlayer.cpp" />
     <ClCompile Include="..\Classes\model\base\TimerManager.cpp" />
     <ClCompile Include="..\Classes\model\base\WorkQueue.cpp" />
+    <ClCompile Include="..\Classes\model\combat\AbilityLoadout.cpp" />
     <ClCompile Include="..\Classes\model\combat\AmmoStore.cpp" />
     <ClCompile Include="..\Classes\model\combat\ArcTurn.cpp" />
     <ClCompile Include="..\Classes\model\combat\BulletClash.cpp" />
     <ClCompile Include="..\Classes\model\combat\ChargeState.cpp" />
     <ClCompile Include="..\Classes\model\combat\Concealment.cpp" />
     <ClCompile Include="..\Classes\model\combat\DeathPenalty.cpp" />
+    <ClCompile Include="..\Classes\model\combat\DifficultyScales.cpp" />
     <ClCompile Include="..\Classes\model\combat\DropRoller.cpp" />
     <ClCompile Include="..\Classes\model\combat\DropTimer.cpp" />
     <ClCompile Include="..\Classes\model\combat\GameEvents.cpp" />
@@ -1006,6 +1012,7 @@
     </ClCompile>
     <ClCompile Include="..\Classes\model\combat\PhaseTracker.cpp" />
     <ClCompile Include="..\Classes\model\combat\PickupLifetime.cpp" />
+    <ClCompile Include="..\Classes\model\combat\RewardData.cpp" />
     <ClCompile Include="..\Classes\model\combat\ShellFlight.cpp" />
     <ClCompile Include="..\Classes\model\combat\ShotSide.cpp" />
     <ClCompile Include="..\Classes\model\combat\TankComponents.cpp" />
@@ -1073,6 +1080,8 @@
     <ClCompile Include="..\Classes\model\render\WidgetLayout.cpp" />
     <ClCompile Include="..\Classes\model\render\WorldGrade.cpp" />
     <ClCompile Include="..\Classes\model\replay\Replay.cpp" />
+    <ClCompile Include="..\Classes\model\stats\Buff.cpp" />
+    <ClCompile Include="..\Classes\model\stats\Stats.cpp" />
     <ClCompile Include="..\Classes\model\tilemerge\ForestPlacement.cpp" />
     <ClCompile Include="..\Classes\model\tilemerge\GroundMap.cpp" />
     <ClCompile Include="..\Classes\model\tilemerge\MergeFieldCache.cpp" />

@@ -29,7 +29,7 @@
 #include "game/ai/AiSettingsLoader.h"
 #include "game/components/Ability.h"
 #include "game/components/Buff.h"
-#include "game/components/Stats.h"
+#include "model/stats/Stats.h"
 #include "game/components/StatsLoader.h"
 #include "game/level/EnemyCatalog.h"
 #include "game/level/EnemyCatalogLoader.h"
@@ -259,8 +259,8 @@ void ApplyAttachment(const model::Attachment&, model::AttachmentSet::EChange) ov
 	InSuite.Add("Turning: the TurnSpeed stat comes from upgrades and buffs", [](TestContext& InContext)
 		{
 		HeadlessWorld World;
-						StatType Stat{ StatType::Damage };
-						InContext.Expect(EnumFromName("TurnSpeed", Stat) && Stat == StatType::TurnSpeed, "the stat has a config name");
+						model::StatType Stat{ model::StatType::Damage };
+						InContext.Expect(EnumFromName("TurnSpeed", Stat) && Stat == model::StatType::TurnSpeed, "the stat has a config name");
 						Vehicle* CurrentTank{ World.CreateTank(InContext, HeadlessWorld::PlayerTankPath()) };
 						InContext.Expect(CurrentTank && std::fabs(CurrentTank->GetTurnSpeed() - 1.0f) < 0.001f, "base turn speed is 1"); });
 
@@ -653,7 +653,7 @@ void ApplyAttachment(const model::Attachment&, model::AttachmentSet::EChange) ov
 		HeadlessWorld World;
 						Vehicle* Target{ World.CreateTankAt(InContext, HeadlessWorld::PlayerTankPath(), model::Vec2f(TileSize * 4.5f, TileSize * 5.5f)) };
 						Vehicle* Pusher{ World.CreateTankAt(InContext, HeadlessWorld::PlayerTankPath(), model::Vec2f(TileSize * 4.5f, TileSize * 3.5f)) };
-						const BuffDef* const Slow{ GameContext::Get<BuffCatalog>().Find("side_hit_slow") };
+						const model::BuffDef* const Slow{ GameContext::Get<BuffCatalog>().Find("side_hit_slow") };
 						InContext.Expect(Slow != nullptr, "the debuff is configured");
 						if (!Target || !Pusher || !Slow)
 						{

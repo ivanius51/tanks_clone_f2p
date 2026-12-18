@@ -1,9 +1,16 @@
 #pragma once
 
+#include "model/combat/AbilityLoadout.h"
 #include "model/combat/AmmoStore.h"
 #include "model/combat/Concealment.h"
+#include "model/combat/DifficultyScales.h"
+#include "model/combat/DriverState.h"
+#include "model/combat/PhaseTracker.h"
+#include "model/combat/RewardData.h"
 #include "model/combat/WeaponRack.h"
 #include "model/component/ComponentSet.h"
+#include "model/stats/Buff.h"
+#include "model/stats/Stats.h"
 
 namespace game::model
 {
@@ -21,6 +28,13 @@ public:
 	AmmoStore Ammo;
 	Concealment Cover;
 	WeaponRack Weapons;
+	DifficultyScales Difficulty;
+	RewardData Rewards;
+	DriverState Driver;
+	PhaseTracker Phases;
+	StatSet Stats;
+	BuffSet Buffs;
+	AbilityLoadout Loadout;
 
 	void Tick(float InDelta);
 	void Describe(AttachmentSet& OutAttachments) const;

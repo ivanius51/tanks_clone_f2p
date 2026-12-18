@@ -3,9 +3,10 @@
 #include <array>
 #include <cstddef>
 #include <string_view>
+#include "model/component/Component.h"
 #include "templates/TContainers.h"
 
-namespace game
+namespace game::model
 {
 enum class StatType
 {
@@ -30,7 +31,7 @@ struct StatModifier
 };
 
 /** Base values of the stats plus the current modifiers. */
-class StatSet
+class StatSet final : public IComponent
 {
 public:
 	StatSet();
@@ -48,4 +49,4 @@ private:
 	TSmallArray<float, Count> Base;
 	TSmallArray<float, Count> Final;
 };
-} // namespace game
+} // namespace game::model

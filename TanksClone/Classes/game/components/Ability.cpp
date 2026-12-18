@@ -30,7 +30,7 @@ double Ability::Now()
 	return GameContext::Get<model::SimulationClock>().GetNow();
 }
 
-void Ability::Configure(const AbilityDef& /*InDef*/)
+void Ability::Configure(const model::AbilityDef& /*InDef*/)
 {
 }
 
@@ -104,7 +104,7 @@ namespace
 	class BuffAbility : public Ability
 	{
 	public:
-		void Configure(const AbilityDef& InDef) override
+		void Configure(const model::AbilityDef& InDef) override
 		{
 			BuffId = InDef.BuffId.View();
 			Cooldown = InDef.Cooldown;
@@ -113,7 +113,7 @@ namespace
 
 		bool Activate(Vehicle& InOwner) override
 		{
-			const BuffDef* Buff{ GameContext::Get<BuffCatalog>().Find(BuffId) };
+			const model::BuffDef* Buff{ GameContext::Get<BuffCatalog>().Find(BuffId) };
 			if (!Timer.IsReady(Now()) || !Buff)
 			{
 				return false;
@@ -138,19 +138,19 @@ namespace
 
 		std::string GetIconFrame() const override
 		{
-			const BuffDef* Buff{ GameContext::Get<BuffCatalog>().Find(BuffId) };
+			const model::BuffDef* Buff{ GameContext::Get<BuffCatalog>().Find(BuffId) };
 			return Buff ? std::string(Buff->Icon.View()) : Ability::GetIconFrame();
 		}
 
 		model::Color GetIconColor() const override
 		{
-			const BuffDef* Buff{ GameContext::Get<BuffCatalog>().Find(BuffId) };
+			const model::BuffDef* Buff{ GameContext::Get<BuffCatalog>().Find(BuffId) };
 			return Buff ? Buff->IconColor : model::Color();
 		}
 
 		std::string GetTitleKey() const override
 		{
-			const BuffDef* Buff{ GameContext::Get<BuffCatalog>().Find(BuffId) };
+			const model::BuffDef* Buff{ GameContext::Get<BuffCatalog>().Find(BuffId) };
 			return Buff ? std::string(Buff->NameKey.View()) : BuffId;
 		}
 
@@ -165,7 +165,7 @@ namespace
 	class ChargeAbility : public Ability
 	{
 	public:
-		void Configure(const AbilityDef& InDef) override
+		void Configure(const model::AbilityDef& InDef) override
 		{
 			Def = InDef;
 			State.Configure(InDef.Duration, InDef.StunTime, InDef.Cooldown);
@@ -232,7 +232,7 @@ namespace
 
 		static void AddBuff(Vehicle& InOwner, const FPersistentString InId)
 		{
-			if (const BuffDef* Buff = GameContext::Get<BuffCatalog>().Find(InId.View()))
+			if (const model::BuffDef* Buff = GameContext::Get<BuffCatalog>().Find(InId.View()))
 			{
 				InOwner.GetBuffs().Add(*Buff);
 				InOwner.RefreshStats();
@@ -300,7 +300,7 @@ namespace
 			InOwner.Stop();
 		}
 
-		AbilityDef Def;
+		model::AbilityDef Def;
 		model::ChargeState State;
 	};
 
@@ -308,7 +308,7 @@ namespace
 	class RepairAbility : public Ability
 	{
 	public:
-		void Configure(const AbilityDef& InDef) override
+		void Configure(const model::AbilityDef& InDef) override
 		{
 			Def = InDef;
 			Timer.Start(Now(), Def.Cooldown);
@@ -369,7 +369,7 @@ namespace
 		}
 
 	private:
-		AbilityDef Def;
+		model::AbilityDef Def;
 		model::Cooldown Timer;
 	};
 
@@ -379,7 +379,7 @@ namespace
 	public:
 		static constexpr float MineSpacing = 96.0f;
 
-		void Configure(const AbilityDef& InDef) override
+		void Configure(const model::AbilityDef& InDef) override
 		{
 			Mine.Id = FPersistentString{ "laid_mine" };
 			Mine.BulletConfig = FPersistentString{ InDef.BulletConfig };
@@ -436,7 +436,7 @@ namespace
 	class CloakAbility : public Ability
 	{
 	public:
-		void Configure(const AbilityDef& InDef) override
+		void Configure(const model::AbilityDef& InDef) override
 		{
 			Cycle.Configure(InDef.Duration, InDef.Cooldown, InDef.FadeTime, InDef.HiddenOpacity);
 			ActivateSound = InDef.ActivateSound;

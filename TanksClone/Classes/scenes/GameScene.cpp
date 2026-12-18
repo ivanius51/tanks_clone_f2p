@@ -1261,7 +1261,7 @@ void GameScene::SetAutoAi(const bool bInOn)
 	}
 	if (bInOn)
 	{
-		BuffDef Marker;
+		model::BuffDef Marker;
 		Marker.Id = FPersistentString{ AutoAiBuffId };
 		Marker.Duration = -1.0f;
 		Player->GetBuffs().Add(Marker);

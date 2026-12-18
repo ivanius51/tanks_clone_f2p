@@ -507,7 +507,7 @@ std::string UpgradesScene::DescribeEffect(const UpgradeDef& InUpgrade) const
 	{
 		if (!InUpgrade.Modifiers.IsEmpty())
 		{
-			const StatModifier& Modifier = InUpgrade.Modifiers[0];
+			const model::StatModifier& Modifier = InUpgrade.Modifiers[0];
 			if (Modifier.Add != 0.0f)
 			{
 				return cocos2d::StringUtils::format("+%g", Modifier.Add * static_cast<float>(InLevels));

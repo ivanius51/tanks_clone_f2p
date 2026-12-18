@@ -6,9 +6,9 @@
 
 namespace game::tests
 {
-BuffDef MakeBuff(const std::string_view InId, const float InDuration)
+model::BuffDef MakeBuff(const std::string_view InId, const float InDuration)
 {
-	BuffDef CurrentDef;
+	model::BuffDef CurrentDef;
 	CurrentDef.Id = FPersistentString{ InId };
 	CurrentDef.Duration = InDuration;
 	return CurrentDef;

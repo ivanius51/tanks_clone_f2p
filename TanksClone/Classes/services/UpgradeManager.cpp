@@ -163,13 +163,13 @@ void UpgradeManager::ApplyTo(Vehicle& InTank, const TArray<std::pair<std::string
 		}
 
 		// One buff per upgrade, with the effect of one level repeated level times.
-		BuffDef Buff;
+		model::BuffDef Buff;
 		Buff.Id = FPersistentString{ "upgrade_" + std::string(Upgrade.Id.View()) };
 		Buff.NameKey = FPersistentString{ Upgrade.NameKey };
 		Buff.Duration = -1.0f;
 		for (const auto& Modifier : Upgrade.Modifiers)
 		{
-			StatModifier Total{ Modifier };
+			model::StatModifier Total{ Modifier };
 			Total.Add = Modifier.Add * CurrentLevel;
 			Total.Mul = std::pow(Modifier.Mul, static_cast<float>(CurrentLevel));
 			Buff.Modifiers.PushBack(Total);

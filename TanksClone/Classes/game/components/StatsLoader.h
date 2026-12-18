@@ -1,6 +1,6 @@
 #pragma once
 
-#include "game/components/Stats.h"
+#include "model/stats/Stats.h"
 #include "templates/TContainers.h"
 
 namespace game::model
@@ -14,7 +14,7 @@ namespace game
 class StatsLoader
 {
 public:
-	static TArray<StatModifier> ReadModifiers(const model::IConfigNode& InNode);
-	static bool ReadModifier(const model::IConfigNode& InNode, StatModifier& OutModifier);
+	static TArray<model::StatModifier> ReadModifiers(const model::IConfigNode& InNode);
+	static bool ReadModifier(const model::IConfigNode& InNode, model::StatModifier& OutModifier);
 };
 } // namespace game

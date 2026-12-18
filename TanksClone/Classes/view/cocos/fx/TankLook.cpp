@@ -74,11 +74,11 @@ namespace
 
 	bool IsSlowed(const Vehicle& InTank)
 	{
-		for (const BuffSet::Active& CurrentBuff : InTank.GetBuffs().GetActive())
+		for (const model::BuffSet::Active& CurrentBuff : InTank.GetBuffs().GetActive())
 		{
-			for (const StatModifier& Modifier : CurrentBuff.Def.Modifiers)
+			for (const model::StatModifier& Modifier : CurrentBuff.Def.Modifiers)
 			{
-				if (Modifier.Stat == StatType::Speed && Modifier.Mul < 1.0f)
+				if (Modifier.Stat == model::StatType::Speed && Modifier.Mul < 1.0f)
 				{
 					return true;
 				}

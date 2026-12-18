@@ -4,7 +4,7 @@
 #include <string_view>
 #include <utility>
 
-#include "game/components/Stats.h"
+#include "model/stats/Stats.h"
 #include "model/base/ConfigCatalog.h"
 #include "templates/TContainers.h"
 
@@ -24,7 +24,7 @@ struct UpgradeDef
 	int MaxLevel{ 1 };
 	int BaseCost{ 0 };
 	int CostStep{ 0 };
-	TArray<StatModifier> Modifiers;
+	TArray<model::StatModifier> Modifiers;
 	FPersistentString AutoFireWeapon;
 	FPersistentString UnlockWeapon;
 	/** Buff id of a locked ability this opens. */

@@ -29,7 +29,7 @@
 #include "game/ai/AiSettingsLoader.h"
 #include "game/components/Ability.h"
 #include "game/components/Buff.h"
-#include "game/components/Stats.h"
+#include "model/stats/Stats.h"
 #include "game/components/StatsLoader.h"
 #include "game/level/EnemyCatalog.h"
 #include "game/level/EnemyCatalogLoader.h"
@@ -341,7 +341,7 @@ void AddTankObjectHeadlessTests(TestSuite& InSuite)
 						const auto Saved{ CurrentProfile.Upgrades };
 
 						Vehicle* Plain{ World.CreateTank(InContext, HeadlessWorld::PlayerTankPath()) };
-						const float Speed{ Plain ? Plain->GetStats().Get(StatType::Speed) : 0.0f };
+						const float Speed{ Plain ? Plain->GetStats().Get(model::StatType::Speed) : 0.0f };
 						const int MaxHealth{ Plain ? Plain->GetMaxHealth() : 0 };
 
 						CurrentProfile.Upgrades["move_speed"] = 2;
@@ -350,7 +350,7 @@ void AddTankObjectHeadlessTests(TestSuite& InSuite)
 						if (Upgraded)
 						{
 							GameContext::Get<UpgradeManager>().ApplyTo(*Upgraded, GameContext::Get<ProfileManager>().MakeLoadout(0).Upgrades);
-							InContext.Expect(std::fabs(Upgraded->GetStats().Get(StatType::Speed) - Speed * 1.21f) < 0.01f, "move speed x1.1 x 2");
+							InContext.Expect(std::fabs(Upgraded->GetStats().Get(model::StatType::Speed) - Speed * 1.21f) < 0.01f, "move speed x1.1 x 2");
 							InContext.ExpectEqual(Upgraded->GetMaxHealth(), MaxHealth + 6, "max health +2 x 3");
 							InContext.ExpectEqual(Upgraded->GetHealth(), Upgraded->GetMaxHealth(), "the tank is healed to the new maximum");
 						}

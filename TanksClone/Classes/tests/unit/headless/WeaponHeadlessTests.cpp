@@ -29,7 +29,7 @@
 #include "game/ai/AiSettingsLoader.h"
 #include "game/components/Ability.h"
 #include "game/components/Buff.h"
-#include "game/components/Stats.h"
+#include "model/stats/Stats.h"
 #include "game/components/StatsLoader.h"
 #include "game/level/EnemyCatalog.h"
 #include "game/level/EnemyCatalogLoader.h"
@@ -155,7 +155,7 @@ void AddWeaponHeadlessTests(TestSuite& InSuite)
 						}
 						CurrentTank->SetAmmo(0);
 						InContext.Expect(!CurrentTank->CanFireActiveWeapon() && !CurrentTank->Shoot(), "the cannon is empty");
-						const float CannonReload{ CurrentTank->GetStats().Get(StatType::ReloadTime) };
+						const float CannonReload{ CurrentTank->GetStats().Get(model::StatType::ReloadTime) };
 
 						CurrentTank->SwitchWeapon();
 						InContext.Expect(CurrentTank->CanFireActiveWeapon(), "the machine gun needs no shells");

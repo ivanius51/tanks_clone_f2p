@@ -8,6 +8,13 @@ TankComponents::TankComponents()
 	All.Register(&Ammo);
 	All.Register(&Cover);
 	All.Register(&Weapons);
+	All.Register(&Difficulty);
+	All.Register(&Rewards);
+	All.Register(&Driver);
+	All.Register(&Phases);
+	All.Register(&Stats);
+	All.Register(&Buffs);
+	All.Register(&Loadout);
 }
 
 void TankComponents::Tick(const float InDelta)

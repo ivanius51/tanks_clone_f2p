@@ -81,13 +81,13 @@ void Vehicle::SetColors(const model::TankSlotColors& InColors)
 void Vehicle::ApplyDef(const TankDef& InDef)
 {
 	Components.Ammo.SetUnlimited(InDef.MaxAmmo < 0);
-	Stats.SetBase(StatType::MaxHealth, static_cast<float>(GetMaxHealth()));
-	Stats.SetBase(StatType::Damage, static_cast<float>(MovableObject::GetDamage()));
-	Stats.SetBase(StatType::Armor, InDef.Armor);
-	Stats.SetBase(StatType::Speed, GetSpeed());
-	Stats.SetBase(StatType::ReloadTime, InDef.ReloadTime);
-	Stats.SetBase(StatType::MaxAmmo, static_cast<float>(std::max(0, InDef.MaxAmmo)));
-	Stats.SetBase(StatType::TurnSpeed, 1.0f);
+	Components.Stats.SetBase(model::StatType::MaxHealth, static_cast<float>(GetMaxHealth()));
+	Components.Stats.SetBase(model::StatType::Damage, static_cast<float>(MovableObject::GetDamage()));
+	Components.Stats.SetBase(model::StatType::Armor, InDef.Armor);
+	Components.Stats.SetBase(model::StatType::Speed, GetSpeed());
+	Components.Stats.SetBase(model::StatType::ReloadTime, InDef.ReloadTime);
+	Components.Stats.SetBase(model::StatType::MaxAmmo, static_cast<float>(std::max(0, InDef.MaxAmmo)));
+	Components.Stats.SetBase(model::StatType::TurnSpeed, 1.0f);
 
 	Weapons.Clear();
 	LockedWeapons.Clear();
@@ -106,13 +106,12 @@ void Vehicle::ApplyDef(const TankDef& InDef)
 	ShowWeaponTurret();
 
 	Abilities.Clear();
-	AbilityDefs.Clear();
-	LockedAbilities.Clear();
-	for (const AbilityDef& CurrentDef : InDef.Abilities)
+	Components.Loadout.Clear();
+	for (const model::AbilityDef& CurrentDef : InDef.Abilities)
 	{
 		if (CurrentDef.bLocked)
 		{
-			LockedAbilities.PushBack(CurrentDef);
+			Components.Loadout.AddLocked(CurrentDef);
 		}
 		else
 		{
@@ -129,15 +128,10 @@ void Vehicle::ApplyDef(const TankDef& InDef)
 	{
 		Thresholds.PushBack(Phase.HealthBelow);
 	}
-	PhaseState.Configure(Thresholds);
+	Components.Phases.Configure(Thresholds);
 
 	EnemyKind = InDef.EnemyKind;
-	ScoreReward = InDef.ScoreReward;
-	CoinReward = InDef.CoinReward;
-	DropTable = InDef.DropTable;
-	SplitInto = InDef.SplitInto;
-	SplitCount = InDef.SplitInto.IsEmpty() ? 0 : InDef.SplitCount;
-	SplitSpacingTiles = InDef.SplitSpacingTiles;
+	Components.Rewards.Configure(InDef.ScoreReward, InDef.CoinReward, InDef.DropTable, InDef.SplitInto, InDef.SplitCount, InDef.SplitSpacingTiles);
 	bFrontalShield = InDef.bFrontalShield;
 	RearDamageScale = InDef.RearDamageScale;
 	// "Bot" tanks are driven by the player bot's logic with a saved table preset; the others by the enemy AI.
@@ -153,25 +147,24 @@ void Vehicle::ApplyDef(const TankDef& InDef)
 	RestoreFull();
 }
 
-void Vehicle::AddAbility(const AbilityDef& InDef)
+void Vehicle::AddAbility(const model::AbilityDef& InDef)
 {
 	if (auto CurrentAbility = CreateAbility(InDef.Type.View()))
 	{
-		AbilityDef Scaled{ InDef };
-		Scaled.Cooldown *= CooldownScale;
-		CurrentAbility->Configure(Scaled);
+		Components.Loadout.Add(InDef);
+		const int Index{ Components.Loadout.GetCount() - 1 };
+		CurrentAbility->Configure(Components.Loadout.GetScaled(Index, Components.Difficulty.GetCooldownScale()));
 		Abilities.PushBack(std::move(CurrentAbility));
-		AbilityDefs.PushBack(InDef);
 	}
 }
 
 void Vehicle::AddPermanentBuff(const std::string_view InId)
 {
-	if (const BuffDef* Buff = GameContext::Get<BuffCatalog>().Find(InId))
+	if (const model::BuffDef* Buff = GameContext::Get<BuffCatalog>().Find(InId))
 	{
-		BuffDef Permanent{ *Buff };
+		model::BuffDef Permanent{ *Buff };
 		Permanent.Duration = -1.0f;
-		Buffs.Add(Permanent);
+		Components.Buffs.Add(Permanent);
 	}
 }
 
@@ -182,7 +175,7 @@ bool Vehicle::HasPhases() const
 
 int Vehicle::GetPhase() const
 {
-	return PhaseState.GetCurrentPhase();
+	return Components.Phases.GetCurrentPhase();
 }
 
 void Vehicle::SetOnPhaseCallback(const TFunction<void(Vehicle&, const TankPhaseDef&)>& InCallback)
@@ -196,7 +189,7 @@ void Vehicle::UpdatePhases()
 	{
 		return;
 	}
-	for (const int Index : PhaseState.Update(static_cast<float>(GetHealth()) / GetMaxHealth()))
+	for (const int Index : Components.Phases.Update(static_cast<float>(GetHealth()) / GetMaxHealth()))
 	{
 		StartPhase(Phases[Index]);
 	}
@@ -204,7 +197,7 @@ void Vehicle::UpdatePhases()
 
 void Vehicle::StartPhase(const TankPhaseDef& InPhase)
 {
-	for (const AbilityDef& CurrentDef : InPhase.Abilities)
+	for (const model::AbilityDef& CurrentDef : InPhase.Abilities)
 	{
 		AddAbility(CurrentDef);
 	}
@@ -220,19 +213,19 @@ void Vehicle::StartPhase(const TankPhaseDef& InPhase)
 	}
 }
 
-const StatSet& Vehicle::GetStats() const
+const model::StatSet& Vehicle::GetStats() const
 {
-	return Stats;
+	return Components.Stats;
 }
 
-BuffSet& Vehicle::GetBuffs()
+model::BuffSet& Vehicle::GetBuffs()
 {
-	return Buffs;
+	return Components.Buffs;
 }
 
-const BuffSet& Vehicle::GetBuffs() const
+const model::BuffSet& Vehicle::GetBuffs() const
 {
-	return Buffs;
+	return Components.Buffs;
 }
 
 void Vehicle::SetCheatInvulnerable(const bool bInOn)
@@ -240,33 +233,33 @@ void Vehicle::SetCheatInvulnerable(const bool bInOn)
 	constexpr std::string_view CheatBuffId{ "cheat_invulnerable" };
 	if (bInOn)
 	{
-		BuffDef Cheat;
+		model::BuffDef Cheat;
 		Cheat.Id = FPersistentString{ CheatBuffId };
 		Cheat.bInvulnerable = true;
 		Cheat.Duration = -1.0f;
-		Buffs.Add(Cheat);
+		Components.Buffs.Add(Cheat);
 	}
 	else
 	{
-		Buffs.Remove(CheatBuffId);
+		Components.Buffs.Remove(CheatBuffId);
 	}
 	RefreshStats();
 }
 
 bool Vehicle::IsCheatInvulnerable() const
 {
-	return Buffs.Has("cheat_invulnerable");
+	return Components.Buffs.Has("cheat_invulnerable");
 }
 
 void Vehicle::RefreshStats()
 {
-	Stats.ApplyModifiers(Buffs.CollectModifiers());
+	Components.Stats.ApplyModifiers(Components.Buffs.CollectModifiers());
 
-	SetSpeed(Stats.Get(StatType::Speed) * GroundSpeedScale);
-	SetTurnSpeed(Stats.Get(StatType::TurnSpeed));
-	RescaleMaxHealth(Stats.GetInt(StatType::MaxHealth));
+	SetSpeed(Components.Stats.Get(model::StatType::Speed) * GroundSpeedScale);
+	SetTurnSpeed(Components.Stats.Get(model::StatType::TurnSpeed));
+	RescaleMaxHealth(Components.Stats.GetInt(model::StatType::MaxHealth));
 	Components.Ammo.Clamp(GetMaxAmmo());
-	GetAttachments().Add({ "shield", "shield", "center", "", "", Buffs.IsInvulnerable() });
+	GetAttachments().Add({ "shield", "shield", "center", "", "", Components.Buffs.IsInvulnerable() });
 	GetAttachments().Add({ "shadow", "shadow", "center", "", "", true });
 	GetAttachments().Add({ "tilt", "tilt", "center", "", "", true });
 	GetAttachments().Add({ "light", "light", "center", "", "", true });
@@ -299,7 +292,7 @@ bool Vehicle::UseButtonAbility(const std::string_view InButton)
 {
 	for (size_t Index = 0; Index < Abilities.Size(); ++Index)
 	{
-		if (AbilityDefs[Index].Button.View() == InButton && Abilities[Index]->GetReadiness() >= 1.0f && UseAbility(Index))
+		if (Components.Loadout.GetDef(static_cast<int>(Index)).Button.View() == InButton && Abilities[Index]->GetReadiness() >= 1.0f && UseAbility(Index))
 		{
 			return true;
 		}
@@ -309,31 +302,22 @@ bool Vehicle::UseButtonAbility(const std::string_view InButton)
 
 std::string_view Vehicle::GetAbilityButton(const size_t InIndex) const
 {
-	return InIndex < AbilityDefs.Size() ? AbilityDefs[InIndex].Button.View() : std::string_view();
+	return InIndex < Abilities.Size() ? Components.Loadout.GetDef(static_cast<int>(InIndex)).Button.View() : std::string_view();
 }
 
 void Vehicle::UnlockAbility(const std::string_view InBuffId)
 {
-	for (const AbilityDef& CurrentDef : LockedAbilities)
+	for (const model::AbilityDef& CurrentDef : Components.Loadout.FindLocked(InBuffId))
 	{
-		if (CurrentDef.BuffId.View() == InBuffId)
-		{
-			AddAbility(CurrentDef);
-		}
+		AddAbility(CurrentDef);
 	}
 }
 
 void Vehicle::ImproveAbility(const std::string_view InBuffId, const float InCooldownScale)
 {
-	for (size_t Index = 0; Index < Abilities.Size(); ++Index)
+	for (const int Index : Components.Loadout.Improve(InBuffId, InCooldownScale))
 	{
-		if (AbilityDefs[Index].BuffId.View() == InBuffId)
-		{
-			AbilityDefs[Index].Cooldown *= InCooldownScale;
-			AbilityDef Scaled{ AbilityDefs[Index] };
-			Scaled.Cooldown *= CooldownScale;
-			Abilities[Index]->Configure(Scaled);
-		}
+		Abilities[static_cast<std::size_t>(Index)]->Configure(Components.Loadout.GetScaled(Index, Components.Difficulty.GetCooldownScale()));
 	}
 }
 
@@ -341,7 +325,7 @@ bool Vehicle::UseSecondaryAbility()
 {
 	for (size_t Index = 1; Index < Abilities.Size(); ++Index)
 	{
-		if (AbilityDefs[Index].Button.IsEmpty() && Abilities[Index]->GetReadiness() >= 1.0f && UseAbility(Index))
+		if (Components.Loadout.GetDef(static_cast<int>(Index)).Button.IsEmpty() && Abilities[Index]->GetReadiness() >= 1.0f && UseAbility(Index))
 		{
 			return true;
 		}
@@ -423,10 +407,10 @@ bool Vehicle::SpawnVolley(const WeaponDef& InWeapon)
 	Overrides.InsertOrAssign("position", model::JsonValue(model::Vec2f{ Muzzle.X, Muzzle.Y }));
 	Overrides.InsertOrAssign("origin", model::JsonValue(model::Vec2f{ GetPosition().X, GetPosition().Y }));
 	Overrides.InsertOrAssign("damage", model::JsonValue(GetShotDamage(InWeapon)));
-	Overrides.InsertOrAssign("speed_scale", model::JsonValue(static_cast<double>(BulletSpeedScale)));
-	Overrides.InsertOrAssign("friendly_fire", model::JsonValue(bFriendlyFire));
-	Overrides.InsertOrAssign("friendly_fire_share", model::JsonValue(static_cast<double>(FriendlyFireShare)));
-	Overrides.InsertOrAssign("bullet_clash", model::JsonValue(bBulletClash));
+	Overrides.InsertOrAssign("speed_scale", model::JsonValue(static_cast<double>(Components.Difficulty.GetBulletSpeedScale())));
+	Overrides.InsertOrAssign("friendly_fire", model::JsonValue(Components.Difficulty.IsFriendlyFire()));
+	Overrides.InsertOrAssign("friendly_fire_share", model::JsonValue(static_cast<double>(Components.Difficulty.GetFriendlyFireShare())));
+	Overrides.InsertOrAssign("bullet_clash", model::JsonValue(Components.Difficulty.HasBulletClash()));
 	Overrides.InsertOrAssign("team", model::JsonValue(GetTeam() == ETeam::Player ? "Player" : (GetTeam() == ETeam::Enemy ? "Enemy" : "Neutral")));
 	Overrides.InsertOrAssign("abandoned", model::JsonValue(IsLeftByPlayer()));
 	Overrides.InsertOrAssign("owner_seat", model::JsonValue(static_cast<int>(GetDamageSource().Seat)));
@@ -541,7 +525,7 @@ int Vehicle::GetAmmo() const
 
 int Vehicle::GetMaxAmmo() const
 {
-	return Components.Ammo.IsUnlimited() ? -1 : Stats.GetInt(StatType::MaxAmmo);
+	return Components.Ammo.IsUnlimited() ? -1 : Components.Stats.GetInt(model::StatType::MaxAmmo);
 }
 
 bool Vehicle::HasUnlimitedAmmo() const
@@ -551,7 +535,7 @@ bool Vehicle::HasUnlimitedAmmo() const
 
 int Vehicle::GetArmor() const
 {
-	return Stats.GetInt(StatType::Armor);
+	return Components.Stats.GetInt(model::StatType::Armor);
 }
 
 size_t Vehicle::GetWeaponCount() const
@@ -603,38 +587,38 @@ bool Vehicle::CanFireActiveWeapon() const
 float Vehicle::GetActiveReloadTime() const
 {
 	const float Own{ GetActiveWeapon().ReloadTime };
-	return (Own > 0.0f ? Own : Stats.Get(StatType::ReloadTime)) * GetActiveWeapon().ReloadScale * ReloadDifficulty;
+	return (Own > 0.0f ? Own : Components.Stats.Get(model::StatType::ReloadTime)) * GetActiveWeapon().ReloadScale * Components.Difficulty.GetReloadScale();
 }
 
 FPersistentString Vehicle::GetDropTable() const
 {
-	return DropTable;
+	return Components.Rewards.GetDropTable();
 }
 
 FPersistentString Vehicle::GetSplitInto() const
 {
-	return SplitInto;
+	return Components.Rewards.GetSplitInto();
 }
 
 int Vehicle::GetSplitCount() const
 {
-	return SplitCount;
+	return Components.Rewards.GetSplitCount();
 }
 
 float Vehicle::GetSplitSpacingTiles() const
 {
-	return SplitSpacingTiles;
+	return Components.Rewards.GetSplitSpacingTiles();
 }
 
 int Vehicle::GetShotDamage(const WeaponDef& InWeapon) const
 {
 	const int BaseDamage{ (InWeapon.Damage > 0 ? InWeapon.Damage : GetDamage()) + InWeapon.DamageBonus };
-	return std::max(1, static_cast<int>(std::lround(BaseDamage * DamageScale)));
+	return Components.Difficulty.ScaleDamage(BaseDamage);
 }
 
 float Vehicle::GetBulletSpeedScale() const
 {
-	return BulletSpeedScale;
+	return Components.Difficulty.GetBulletSpeedScale();
 }
 
 TankAi* Vehicle::GetAi() const
@@ -645,18 +629,10 @@ TankAi* Vehicle::GetAi() const
 void Vehicle::ApplyDifficulty(const model::DifficultyDef& InMode)
 {
 	SetMaxHealth(static_cast<int>(std::lround(GetMaxHealth() * InMode.EnemyHealth)));
-	DamageScale = std::max(0.0f, InMode.EnemyDamage);
-	ReloadDifficulty = std::max(0.05f, InMode.ReloadTime);
-	BulletSpeedScale = std::max(0.05f, InMode.BulletSpeed);
-	bFriendlyFire = InMode.bFriendlyFire;
-	FriendlyFireShare = InMode.FriendlyFireShare;
-	bBulletClash = InMode.bBulletClash;
-	CooldownScale = std::max(0.05f, InMode.AbilityCooldown);
+	Components.Difficulty.Apply(InMode);
 	for (size_t Index = 0; Index < Abilities.Size(); ++Index)
 	{
-		AbilityDef Scaled{ AbilityDefs[Index] };
-		Scaled.Cooldown *= CooldownScale;
-		Abilities[Index]->Configure(Scaled);
+		Abilities[Index]->Configure(Components.Loadout.GetScaled(static_cast<int>(Index), Components.Difficulty.GetCooldownScale()));
 	}
 	if (Ai)
 	{
@@ -696,7 +672,7 @@ float Vehicle::GetReloadProgress() const
 
 int Vehicle::GetDamage() const
 {
-	return Stats.GetInt(StatType::Damage);
+	return Components.Stats.GetInt(model::StatType::Damage);
 }
 
 EEnemyType Vehicle::GetEnemyType() const
@@ -706,17 +682,17 @@ EEnemyType Vehicle::GetEnemyType() const
 
 int Vehicle::GetScoreReward() const
 {
-	return ScoreReward;
+	return Components.Rewards.GetScore();
 }
 
 int Vehicle::GetCoinReward() const
 {
-	return CoinReward;
+	return Components.Rewards.GetCoins();
 }
 
 DamageSource Vehicle::GetDamageSource() const
 {
-	return DamageSource(GetTeam(), IsLeftByPlayer(), IsLeftByPlayer() ? std::int8_t{ -1 } : Seat);
+	return DamageSource(GetTeam(), IsLeftByPlayer(), Components.Driver.GetCreditedSeat());
 }
 
 void Vehicle::ApplyDamage(const int InDamage, const DamageSource InSource)
@@ -726,7 +702,7 @@ void Vehicle::ApplyDamage(const int InDamage, const DamageSource InSource)
 		return;
 	}
 
-	const model::ArmorOutcome Armor{ model::ResolveArmor(InDamage, GetArmor(), Buffs.IsInvulnerable()) };
+	const model::ArmorOutcome Armor{ model::ResolveArmor(InDamage, GetArmor(), Components.Buffs.IsInvulnerable()) };
 	GameContext::Get<AudioManager>().Play(Armor.bArmorAbsorbed ? ArmorSound : HitSound);
 	if (Armor.bInvulnerable)
 	{
@@ -738,7 +714,7 @@ void Vehicle::ApplyDamage(const int InDamage, const DamageSource InSource)
 
 void Vehicle::ApplyDamageFrom(const int InDamage, const DamageSource InSource, const model::Vec2f& InShotDirection)
 {
-	const model::TankHitOutcome Hit{ model::ResolveTankHit({ GetDirection(), { InShotDirection.X, InShotDirection.Y }, InDamage, bFrontalShield, RearDamageScale, GetArmor(), Buffs.IsInvulnerable() }) };
+	const model::TankHitOutcome Hit{ model::ResolveTankHit({ GetDirection(), { InShotDirection.X, InShotDirection.Y }, InDamage, bFrontalShield, RearDamageScale, GetArmor(), Components.Buffs.IsInvulnerable() }) };
 	const model::ShotSide Side{ Hit.Side };
 	if (Hit.bBlockedByShield)
 	{
@@ -781,7 +757,7 @@ void Vehicle::OnCommandReceived(const GameCommand& InCommand)
 
 bool Vehicle::Control(const ECommandType InCommand)
 {
-	if (bFrozen)
+	if (Components.Driver.IsFrozen())
 	{
 		return false;
 	}
@@ -829,7 +805,7 @@ bool Vehicle::Control(const ECommandType InCommand)
 bool Vehicle::CannotCrossGroundAt(const model::Vec2f& InPosition) const
 {
 	const model::GroundEffect Effect{ GameContext::Get<GroundManager>().GetEffectAt(InPosition.X, InPosition.Y) };
-	return Effect.bBlocksMovement && !Buffs.Has(Effect.PassBuff.View());
+	return Effect.bBlocksMovement && !Components.Buffs.Has(Effect.PassBuff.View());
 }
 
 bool Vehicle::IsBlockedByGround(const model::Vec2f& InPosition) const
@@ -864,7 +840,7 @@ void Vehicle::UpdateComponents(const float InDelta)
 
 void Vehicle::Update(const float InDelta)
 {
-	if (bFrozen)
+	if (Components.Driver.IsFrozen())
 	{
 		if (GetVisual())
 		{
@@ -891,15 +867,15 @@ void Vehicle::Update(const float InDelta)
 	{
 		Shoot();
 	}
-	if (Buffs.Update(InDelta))
+	if (Components.Buffs.Update(InDelta))
 	{
 		RefreshStats();
 	}
-	if (Ai && !bAiSuspended)
+	if (Ai && !Components.Driver.IsAiSuspended())
 	{
 		Ai->Update(InDelta);
 	}
-	if (BotBrain && !bAiSuspended)
+	if (BotBrain && !Components.Driver.IsAiSuspended())
 	{
 		BotBrain->Update(InDelta);
 	}
@@ -911,36 +887,36 @@ void Vehicle::Update(const float InDelta)
 
 void Vehicle::SetFriendlyFire(const bool bInFriendlyFire)
 {
-	bFriendlyFire = bInFriendlyFire;
+	Components.Difficulty.SetFriendlyFire(bInFriendlyFire);
 }
 
 void Vehicle::SetBulletClash(const bool bInClash)
 {
-	bBulletClash = bInClash;
+	Components.Difficulty.SetBulletClash(bInClash);
 }
 
 void Vehicle::OnSideHit(const int InHealthLost)
 {
 	const BuffCatalog& Catalog{ GameContext::Get<BuffCatalog>() };
-	if (const BuffDef* const Slow = Catalog.Find("side_hit_slow"))
+	if (const model::BuffDef* const Slow = Catalog.Find("side_hit_slow"))
 	{
-		Buffs.Add(*Slow);
+		Components.Buffs.Add(*Slow);
 	}
-	const BuffDef* const Stop = Catalog.Find("side_hit_stop");
+	const model::BuffDef* const Stop = Catalog.Find("side_hit_stop");
 	if (Stop && SideLoss.Add(InHealthLost, GetMaxHealth(), Stop->StopLossShare))
 	{
-		Buffs.Add(*Stop);
+		Components.Buffs.Add(*Stop);
 	}
 }
 
 bool Vehicle::IsImmobilized() const
 {
-	return Buffs.Has("side_hit_stop");
+	return Components.Buffs.Has("side_hit_stop");
 }
 
 bool Vehicle::IsPushable() const
 {
-	return Buffs.Has("side_hit_slow") || IsImmobilized();
+	return Components.Buffs.Has("side_hit_slow") || IsImmobilized();
 }
 
 bool Vehicle::PushAhead(const float InStep)
@@ -973,8 +949,8 @@ bool Vehicle::PushAhead(const float InStep)
 
 void Vehicle::SetFrozen(const bool bInFrozen)
 {
-	bFrozen = bInFrozen;
-	if (bFrozen)
+	Components.Driver.SetFrozen(bInFrozen);
+	if (bInFrozen)
 	{
 		MovableObject::OnCommandReceived(GameCommand(ECommandType::Stop));
 		StopUpdating();
@@ -992,12 +968,12 @@ void Vehicle::SetBotDriven(const model::ResourceId& InPreset)
 
 void Vehicle::SetAiSuspended(const bool bInSuspended)
 {
-	bAiSuspended = bInSuspended;
+	Components.Driver.SetAiSuspended(bInSuspended);
 }
 
 bool Vehicle::IsAiSuspended() const
 {
-	return bAiSuspended;
+	return Components.Driver.IsAiSuspended();
 }
 
 void Vehicle::OnTurnFinished()
@@ -1017,7 +993,7 @@ bool Vehicle::IsShotQueued() const
 void Vehicle::OnBlocked()
 {
 	MovableObject::OnBlocked();
-	if (Ai && !bAiSuspended)
+	if (Ai && !Components.Driver.IsAiSuspended())
 	{
 		Ai->OnBlocked();
 	}

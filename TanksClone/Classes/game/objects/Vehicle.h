@@ -8,12 +8,11 @@
 #include "game/ai/TankAi.h"
 #include "game/components/Ability.h"
 #include "game/components/Buff.h"
-#include "game/components/Stats.h"
+#include "model/stats/Stats.h"
 #include "game/components/Weapon.h"
 #include "game/objects/MovableObject.h"
 #include "game/objects/TankDef.h"
 #include "model/combat/HitResolver.h"
-#include "model/combat/PhaseTracker.h"
 #include "model/combat/TankComponents.h"
 #include "model/render/TankColors.h"
 #include "templates/TFunction.h"
@@ -48,9 +47,9 @@ public:
 	void Configure(const model::JsonValue::Object& InData) override;
 	void ApplyDef(const TankDef& InDef);
 
-	const StatSet& GetStats() const;
-	BuffSet& GetBuffs();
-	const BuffSet& GetBuffs() const;
+	const model::StatSet& GetStats() const;
+	model::BuffSet& GetBuffs();
+	const model::BuffSet& GetBuffs() const;
 	void RefreshStats();
 	/** The cheat and test buff: damage is absorbed until it is switched off. */
 	void SetCheatInvulnerable(bool bInOn);
@@ -69,7 +68,7 @@ public:
 	const Ability* GetAbility(size_t InIndex) const;
 	bool UseAbility(size_t InIndex);
 	void SetFrozen(bool bInFrozen);
-	bool IsFrozen() const { return bFrozen; }
+	bool IsFrozen() const { return Components.Driver.IsFrozen(); }
 	bool IsImmobilized() const;
 	/** Slowed or stopped by side hits: another tank ramming its side shoves it. */
 	bool IsPushable() const;
@@ -80,10 +79,10 @@ public:
 	void SetBotDriven(const model::ResourceId& InPreset);
 	bool IsBotDriven() const { return BotBrain != nullptr; }
 	/** The tank of a player who left: it earns no coins. Allies and bosses run by a bot are not such tanks. */
-	void SetLeftByPlayer(const bool bInLeft) { bLeftByPlayer = bInLeft; }
-	bool IsLeftByPlayer() const { return bLeftByPlayer; }
+	void SetLeftByPlayer(const bool bInLeft) { Components.Driver.SetLeftByPlayer(bInLeft); }
+	bool IsLeftByPlayer() const { return Components.Driver.IsLeftByPlayer(); }
 	/** The player's seat the tank belongs to; -1 for everybody else. */
-	void SetSeat(const std::size_t InSeat) { Seat = static_cast<std::int8_t>(InSeat); }
+	void SetSeat(const std::size_t InSeat) { Components.Driver.SetSeat(static_cast<std::int8_t>(InSeat)); }
 	/** What this tank's hits are credited to. */
 	DamageSource GetDamageSource() const;
 	bool IsAiSuspended() const;
@@ -98,7 +97,7 @@ public:
 	std::string_view GetAbilityButton(size_t InIndex) const;
 	void UnlockAbility(std::string_view InBuffId);
 	void ImproveAbility(std::string_view InBuffId, float InCooldownScale);
-	float GetWorldTimeScale() const override { return Buffs.GetWorldTimeScale(); }
+	float GetWorldTimeScale() const override { return Components.Buffs.GetWorldTimeScale(); }
 	void SetControlListener(const TFunction<void(ECommandType)>& InListener) { ControlListener = InListener; }
 	bool Fire();
 	bool IsShotQueued() const;
@@ -129,7 +128,7 @@ public:
 	int GetArmor() const;
 	float GetReloadProgress() const;
 	float GetReloadRemaining() const;
-	bool HasBulletClash() const { return bBulletClash; }
+	bool HasBulletClash() const { return Components.Difficulty.HasBulletClash(); }
 
 	int GetDamage() const override;
 
@@ -171,19 +170,16 @@ private:
 	void ShowWeaponTurret();
 	void UpdatePhases();
 	void StartPhase(const TankPhaseDef& InPhase);
-	void AddAbility(const AbilityDef& InDef);
+	void AddAbility(const model::AbilityDef& InDef);
 	void AddPermanentBuff(std::string_view InId);
 	float GetActiveReloadTime() const;
 
-	StatSet Stats;
-	BuffSet Buffs;
 	TArray<TUniquePtr<Ability>> Abilities;
 	TArray<WeaponDef> Weapons;
 	model::ResourceId HitSound;
 	model::ResourceId ArmorSound;
 	model::ResourceId ExplodeSound;
 	TFunction<void(ECommandType)> ControlListener;
-	TArray<AbilityDef> LockedAbilities;
 	TArray<WeaponDef> LockedWeapons;
 	model::TankComponents Components;
 
@@ -197,30 +193,11 @@ private:
 	void UpdateGround();
 	model::SideHitTracker SideLoss;
 	void OnSideHit(int InHealthLost);
-	bool bFrozen{ false };
-	bool bAiSuspended{ false };
-	bool bLeftByPlayer{ false };
-	std::int8_t Seat{ -1 };
 	EEnemyType EnemyKind{ EEnemyType::Medium };
-	int ScoreReward{ 100 };
-	int CoinReward{ 10 };
-	float DamageScale{ 1.0f };
-	float ReloadDifficulty{ 1.0f };
-	float BulletSpeedScale{ 1.0f };
 	float GroundSpeedScale{ 1.0f };
-	float CooldownScale{ 1.0f };
-	bool bFriendlyFire{ false };
-	float FriendlyFireShare{ 1.0f };
-	bool bBulletClash{ false };
-	TArray<AbilityDef> AbilityDefs;
-	FPersistentString DropTable;
-	FPersistentString SplitInto;
-	int SplitCount{ 0 };
-	float SplitSpacingTiles{ 0.0f };
 	bool bFrontalShield{ false };
 	float RearDamageScale{ 1.0f };
 	TArray<TankPhaseDef> Phases;
-	model::PhaseTracker PhaseState;
 	TFunction<void(Vehicle&, const TankPhaseDef&)> OnPhaseCallback;
 };
 } // namespace game

@@ -40,7 +40,7 @@
 #include "game/ai/AiSettings.h"
 #include "game/ai/AiSettingsLoader.h"
 #include "game/components/Buff.h"
-#include "game/components/Stats.h"
+#include "model/stats/Stats.h"
 #include "game/components/StatsLoader.h"
 #include "game/level/EnemyCatalog.h"
 #include "game/level/EnemyCatalogLoader.h"
@@ -1567,5 +1567,97 @@ void ApplyAttachment(const model::Attachment&, model::AttachmentSet::EChange) ov
 						model::AttachmentSet Attachments;
 						Set.Describe(Attachments);
 						InContext.Expect(Attachments.GetAll().size() == 2 && Attachments.GetAll()[0].Kind == "a" && Attachments.GetAll()[1].Kind == "b", "each component adds its attachment, in order"); });
+
+	InSuite.Add("Tank components: difficulty scales keep their lower limits and the damage at least 1", [](TestContext& InContext)
+		{
+						model::TankComponents Components;
+						InContext.Expect(Components.Difficulty.ScaleDamage(7) == 7 && Components.Difficulty.GetReloadScale() == 1.0f, "default scales change nothing");
+						model::DifficultyDef Mode;
+						Mode.EnemyDamage = 1.5f;
+						Mode.ReloadTime = 0.0f;
+						Mode.BulletSpeed = -2.0f;
+						Mode.AbilityCooldown = 2.0f;
+						Mode.bFriendlyFire = true;
+						Mode.FriendlyFireShare = 0.5f;
+						Mode.bBulletClash = true;
+						Components.Difficulty.Apply(Mode);
+						InContext.Expect(Components.Difficulty.ScaleDamage(3) == 5, "3 x 1.5 rounds to 5");
+						InContext.Expect(Components.Difficulty.GetReloadScale() == 0.05f && Components.Difficulty.GetBulletSpeedScale() == 0.05f, "reload and shell speed never drop below 0.05");
+						InContext.Expect(Components.Difficulty.GetCooldownScale() == 2.0f, "cool-down scale taken");
+						InContext.Expect(Components.Difficulty.IsFriendlyFire() && Components.Difficulty.GetFriendlyFireShare() == 0.5f && Components.Difficulty.HasBulletClash(), "switches taken");
+						Mode.EnemyDamage = 0.0f;
+						Components.Difficulty.Apply(Mode);
+						InContext.Expect(Components.Difficulty.ScaleDamage(9) == 1, "zero damage scale still hits for 1"); });
+
+	InSuite.Add("Tank components: reward data and a split target without a name splits into none", [](TestContext& InContext)
+		{
+						model::TankComponents Components;
+						Components.Rewards.Configure(250, 12, FPersistentString{}, FPersistentString{}, 3, 1.5f);
+						InContext.Expect(Components.Rewards.GetScore() == 250 && Components.Rewards.GetCoins() == 12, "score and coins kept");
+						InContext.Expect(Components.Rewards.GetSplitCount() == 0 && Components.Rewards.GetSplitSpacingTiles() == 1.5f, "no split target means no split count");
+						const FPersistentString Target{ "small_tank" };
+						Components.Rewards.Configure(1, 2, Target, Target, 3, 0.5f);
+						InContext.Expect(Components.Rewards.GetSplitCount() == 3 && Components.Rewards.GetSplitInto() == Target && Components.Rewards.GetDropTable() == Target, "a named target keeps its count"); });
+
+	InSuite.Add("Tank components: driver flags, the credited seat and phases through the set", [](TestContext& InContext)
+		{
+						model::TankComponents Components;
+						InContext.Expect(!Components.Driver.IsFrozen() && !Components.Driver.IsAiSuspended() && !Components.Driver.IsLeftByPlayer() && Components.Driver.GetCreditedSeat() == -1, "a new tank is free and unseated");
+						Components.Driver.SetSeat(2);
+						InContext.Expect(Components.Driver.GetCreditedSeat() == 2, "its hits are credited to the seat");
+						Components.Driver.SetLeftByPlayer(true);
+						InContext.Expect(Components.Driver.GetCreditedSeat() == -1, "after the player left no seat is credited");
+						Components.Driver.SetFrozen(true);
+						Components.Driver.SetAiSuspended(true);
+						InContext.Expect(Components.Driver.IsFrozen() && Components.Driver.IsAiSuspended(), "frozen and AI paused are separate flags");
+						TArray<float> Thresholds;
+						Thresholds.PushBack(0.5f);
+						Thresholds.PushBack(0.2f);
+						Components.Phases.Configure(Thresholds);
+						const TArray<int> Started{ Components.Phases.Update(0.1f) };
+						InContext.Expect(Started.Size() == 2 && Started[0] == 0 && Started[1] == 1 && Components.Phases.GetCurrentPhase() == 1, "one deep hit starts both phases, in order"); });
+
+	InSuite.Add("Tank components: stats and buffs sit in the set and a buff changes the final stat", [](TestContext& InContext)
+		{
+						model::TankComponents Components;
+						Components.Stats.SetBase(model::StatType::Damage, 10.0f);
+						model::BuffDef Boost;
+						Boost.Id = FPersistentString{ "boost" };
+						Boost.Duration = 1.0f;
+						model::StatModifier Modifier;
+						Modifier.Stat = model::StatType::Damage;
+						Modifier.Add = 5.0f;
+						Boost.Modifiers.PushBack(Modifier);
+						Components.Buffs.Add(Boost);
+						Components.Stats.ApplyModifiers(Components.Buffs.CollectModifiers());
+						InContext.Expect(Components.Stats.GetInt(model::StatType::Damage) == 15 && Components.Buffs.Has("boost"), "the buff adds to the base");
+						InContext.Expect(Components.Buffs.Update(2.0f) && !Components.Buffs.Has("boost"), "the buff expires after its duration");
+						Components.Stats.ApplyModifiers(Components.Buffs.CollectModifiers());
+						InContext.Expect(Components.Stats.GetInt(model::StatType::Damage) == 10, "back to the base"); });
+
+	InSuite.Add("Tank components: ability loadout scales cool-downs, improves by buff and finds locked ones", [](TestContext& InContext)
+		{
+						model::TankComponents Components;
+						model::AbilityDef Shield;
+						Shield.BuffId = FPersistentString{ "shield" };
+						Shield.Cooldown = 10.0f;
+						Shield.Button = FPersistentString{ "ability" };
+						model::AbilityDef Speed;
+						Speed.BuffId = FPersistentString{ "speed" };
+						Speed.Cooldown = 4.0f;
+						model::AbilityDef Hidden;
+						Hidden.BuffId = FPersistentString{ "cloak" };
+						Hidden.bLocked = true;
+						Components.Loadout.Add(Shield);
+						Components.Loadout.Add(Speed);
+						Components.Loadout.AddLocked(Hidden);
+						InContext.Expect(Components.Loadout.GetCount() == 2 && Components.Loadout.GetDef(0).Button.View() == "ability", "locked ones are not counted");
+						InContext.Expect(Components.Loadout.GetScaled(1, 2.0f).Cooldown == 8.0f && Components.Loadout.GetDef(1).Cooldown == 4.0f, "the scaled copy leaves the stored definition alone");
+						const TArray<int> Changed{ Components.Loadout.Improve("shield", 0.5f) };
+						InContext.Expect(Changed.Size() == 1 && Changed[0] == 0 && Components.Loadout.GetDef(0).Cooldown == 5.0f, "an improvement changes only the abilities with that buff, for good");
+						InContext.Expect(Components.Loadout.Improve("none", 0.5f).IsEmpty(), "an unknown buff changes nothing");
+						InContext.Expect(Components.Loadout.FindLocked("cloak").Size() == 1 && Components.Loadout.FindLocked("shield").IsEmpty(), "only locked definitions are found");
+						Components.Loadout.Clear();
+						InContext.Expect(Components.Loadout.GetCount() == 0 && Components.Loadout.FindLocked("cloak").IsEmpty(), "cleared with the locked ones"); });
 }
 } // namespace game::tests

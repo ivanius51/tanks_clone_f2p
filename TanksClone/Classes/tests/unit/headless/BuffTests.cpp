@@ -38,7 +38,7 @@
 #include "game/ai/AiSettings.h"
 #include "game/ai/AiSettingsLoader.h"
 #include "game/components/Buff.h"
-#include "game/components/Stats.h"
+#include "model/stats/Stats.h"
 #include "game/components/StatsLoader.h"
 #include "game/level/EnemyCatalog.h"
 #include "game/level/EnemyCatalogLoader.h"
@@ -153,7 +153,7 @@ void AddBuffTests(TestSuite& InSuite)
 {
 	InSuite.Add("Buffs: a timed buff runs out", [](TestContext& InContext)
 		{
-						BuffSet CurrentBuffs;
+						model::BuffSet CurrentBuffs;
 						CurrentBuffs.Add(MakeBuff("a", 1.0f));
 						InContext.Expect(!CurrentBuffs.Update(0.5f), "still active after 0.5 s");
 						InContext.ExpectEqual(CurrentBuffs.GetActive().Size(), static_cast<size_t>(1), "one active buff");
@@ -162,14 +162,14 @@ void AddBuffTests(TestSuite& InSuite)
 
 	InSuite.Add("Buffs: Has finds an active buff by id", [](TestContext& InContext)
 		{
-						BuffSet CurrentBuffs;
+						model::BuffSet CurrentBuffs;
 						InContext.Expect(!CurrentBuffs.Has("a"), "no buff yet");
 						CurrentBuffs.Add(MakeBuff("a", 1.0f));
 						InContext.Expect(CurrentBuffs.Has("a") && !CurrentBuffs.Has("b"), "only the added buff is found"); });
 
 	InSuite.Add("Buffs: adding the same buff again restarts its timer", [](TestContext& InContext)
 		{
-						BuffSet CurrentBuffs;
+						model::BuffSet CurrentBuffs;
 						CurrentBuffs.Add(MakeBuff("a", 1.0f));
 						CurrentBuffs.Update(0.8f);
 						CurrentBuffs.Add(MakeBuff("a", 1.0f));
@@ -178,10 +178,10 @@ void AddBuffTests(TestSuite& InSuite)
 
 	InSuite.Add("Buffs: a stacking buff applies its modifiers once per stack up to MaxStacks", [](TestContext& InContext)
 		{
-						BuffDef Slow{ MakeBuff("slow", 3.0f) };
+						model::BuffDef Slow{ MakeBuff("slow", 3.0f) };
 						Slow.MaxStacks = 2;
-						Slow.Modifiers.PushBack(StatModifier{});
-						BuffSet CurrentBuffs;
+						Slow.Modifiers.PushBack(model::StatModifier{});
+						model::BuffSet CurrentBuffs;
 						CurrentBuffs.Add(Slow);
 						CurrentBuffs.Add(Slow);
 						CurrentBuffs.Add(Slow);
@@ -190,20 +190,20 @@ void AddBuffTests(TestSuite& InSuite)
 
 	InSuite.Add("Buffs: a permanent buff never runs out", [](TestContext& InContext)
 		{
-						BuffSet CurrentBuffs;
+						model::BuffSet CurrentBuffs;
 						CurrentBuffs.Add(MakeBuff("perm", -1.0f));
 						InContext.Expect(!CurrentBuffs.Update(1000.0f), "nothing expires");
 						InContext.ExpectEqual(CurrentBuffs.GetActive().Size(), static_cast<size_t>(1), "still active"); });
 
 	InSuite.Add("Buffs: invulnerability and modifiers are reported", [](TestContext& InContext)
 		{
-						BuffSet CurrentBuffs;
+						model::BuffSet CurrentBuffs;
 						InContext.Expect(!CurrentBuffs.IsInvulnerable(), "not invulnerable at first");
 
-						BuffDef Shield{ MakeBuff("shield", 2.0f) };
+						model::BuffDef Shield{ MakeBuff("shield", 2.0f) };
 						Shield.bInvulnerable = true;
-						BuffDef Fast{ MakeBuff("fast", 2.0f) };
-						Fast.Modifiers.PushBack({ StatType::Speed, 0.0f, 2.0f });
+						model::BuffDef Fast{ MakeBuff("fast", 2.0f) };
+						Fast.Modifiers.PushBack({ model::StatType::Speed, 0.0f, 2.0f });
 						CurrentBuffs.Add(Shield);
 						CurrentBuffs.Add(Fast);
 
