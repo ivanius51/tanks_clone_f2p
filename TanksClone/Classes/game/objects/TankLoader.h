@@ -19,7 +19,7 @@ public:
 	static TankDef ReadTank(const model::IConfigNode& InNode);
 	static void ReadFlash(const model::IConfigNode& InNode, WeaponDef& OutWeapon);
 	static TArray<WeaponDef> ReadWeapons(const model::IConfigNode& InNode, const std::string& InDefaultBullet);
-	static TArray<AbilityDef> ReadAbilities(const model::IConfigNode& InNode);
+	static TArray<model::AbilityDef> ReadAbilities(const model::IConfigNode& InNode);
 	static TArray<TankPhaseDef> ReadPhases(const model::IConfigNode& InNode);
 };
 } // namespace game

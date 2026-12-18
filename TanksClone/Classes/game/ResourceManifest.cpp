@@ -43,7 +43,7 @@ namespace
 		{
 			AddSound(InList, CurrentWeapon.FireSound);
 		}
-		for (const AbilityDef& CurrentAbility : InDef.Abilities)
+		for (const model::AbilityDef& CurrentAbility : InDef.Abilities)
 		{
 			AddSound(InList, CurrentAbility.ActivateSound);
 		}

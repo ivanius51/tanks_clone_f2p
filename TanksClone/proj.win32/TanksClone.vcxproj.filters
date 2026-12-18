@@ -1310,6 +1310,12 @@
     <ClInclude Include="..\Classes\model\base\WorkQueue.h">
       <Filter>Classes\model\base</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\model\combat\AbilityDef.h">
+      <Filter>Classes\model\combat</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\combat\AbilityLoadout.h">
+      <Filter>Classes\model\combat</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\model\combat\AmmoStore.h">
       <Filter>Classes\model\combat</Filter>
     </ClInclude>
@@ -2586,6 +2592,9 @@
     </ClCompile>
     <ClCompile Include="..\Classes\model\base\WorkQueue.cpp">
       <Filter>Classes\model\base</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\combat\AbilityLoadout.cpp">
+      <Filter>Classes\model\combat</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\model\combat\AmmoStore.cpp">
       <Filter>Classes\model\combat</Filter>

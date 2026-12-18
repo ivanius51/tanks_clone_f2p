@@ -588,6 +588,8 @@
     <ClInclude Include="..\Classes\model\base\TimerManager.h" />
     <ClInclude Include="..\Classes\model\base\WeightedTable.h" />
     <ClInclude Include="..\Classes\model\base\WorkQueue.h" />
+    <ClInclude Include="..\Classes\model\combat\AbilityDef.h" />
+    <ClInclude Include="..\Classes\model\combat\AbilityLoadout.h" />
     <ClInclude Include="..\Classes\model\combat\AmmoStore.h" />
     <ClInclude Include="..\Classes\model\combat\ArcTurn.h" />
     <ClInclude Include="..\Classes\model\combat\BulletClash.h" />
@@ -990,6 +992,7 @@
     <ClCompile Include="..\Classes\model\base\ScriptPlayer.cpp" />
     <ClCompile Include="..\Classes\model\base\TimerManager.cpp" />
     <ClCompile Include="..\Classes\model\base\WorkQueue.cpp" />
+    <ClCompile Include="..\Classes\model\combat\AbilityLoadout.cpp" />
     <ClCompile Include="..\Classes\model\combat\AmmoStore.cpp" />
     <ClCompile Include="..\Classes\model\combat\ArcTurn.cpp" />
     <ClCompile Include="..\Classes\model\combat\BulletClash.cpp" />

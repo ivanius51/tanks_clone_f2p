@@ -170,7 +170,7 @@ private:
 	void ShowWeaponTurret();
 	void UpdatePhases();
 	void StartPhase(const TankPhaseDef& InPhase);
-	void AddAbility(const AbilityDef& InDef);
+	void AddAbility(const model::AbilityDef& InDef);
 	void AddPermanentBuff(std::string_view InId);
 	float GetActiveReloadTime() const;
 
@@ -180,7 +180,6 @@ private:
 	model::ResourceId ArmorSound;
 	model::ResourceId ExplodeSound;
 	TFunction<void(ECommandType)> ControlListener;
-	TArray<AbilityDef> LockedAbilities;
 	TArray<WeaponDef> LockedWeapons;
 	model::TankComponents Components;
 
@@ -196,7 +195,6 @@ private:
 	void OnSideHit(int InHealthLost);
 	EEnemyType EnemyKind{ EEnemyType::Medium };
 	float GroundSpeedScale{ 1.0f };
-	TArray<AbilityDef> AbilityDefs;
 	bool bFrontalShield{ false };
 	float RearDamageScale{ 1.0f };
 	TArray<TankPhaseDef> Phases;

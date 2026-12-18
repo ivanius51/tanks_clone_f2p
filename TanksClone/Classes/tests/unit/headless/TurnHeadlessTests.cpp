@@ -1634,5 +1634,30 @@ void ApplyAttachment(const model::Attachment&, model::AttachmentSet::EChange) ov
 						InContext.Expect(Components.Buffs.Update(2.0f) && !Components.Buffs.Has("boost"), "the buff expires after its duration");
 						Components.Stats.ApplyModifiers(Components.Buffs.CollectModifiers());
 						InContext.Expect(Components.Stats.GetInt(model::StatType::Damage) == 10, "back to the base"); });
+
+	InSuite.Add("Tank components: ability loadout scales cool-downs, improves by buff and finds locked ones", [](TestContext& InContext)
+		{
+						model::TankComponents Components;
+						model::AbilityDef Shield;
+						Shield.BuffId = FPersistentString{ "shield" };
+						Shield.Cooldown = 10.0f;
+						Shield.Button = FPersistentString{ "ability" };
+						model::AbilityDef Speed;
+						Speed.BuffId = FPersistentString{ "speed" };
+						Speed.Cooldown = 4.0f;
+						model::AbilityDef Hidden;
+						Hidden.BuffId = FPersistentString{ "cloak" };
+						Hidden.bLocked = true;
+						Components.Loadout.Add(Shield);
+						Components.Loadout.Add(Speed);
+						Components.Loadout.AddLocked(Hidden);
+						InContext.Expect(Components.Loadout.GetCount() == 2 && Components.Loadout.GetDef(0).Button.View() == "ability", "locked ones are not counted");
+						InContext.Expect(Components.Loadout.GetScaled(1, 2.0f).Cooldown == 8.0f && Components.Loadout.GetDef(1).Cooldown == 4.0f, "the scaled copy leaves the stored definition alone");
+						const TArray<int> Changed{ Components.Loadout.Improve("shield", 0.5f) };
+						InContext.Expect(Changed.Size() == 1 && Changed[0] == 0 && Components.Loadout.GetDef(0).Cooldown == 5.0f, "an improvement changes only the abilities with that buff, for good");
+						InContext.Expect(Components.Loadout.Improve("none", 0.5f).IsEmpty(), "an unknown buff changes nothing");
+						InContext.Expect(Components.Loadout.FindLocked("cloak").Size() == 1 && Components.Loadout.FindLocked("shield").IsEmpty(), "only locked definitions are found");
+						Components.Loadout.Clear();
+						InContext.Expect(Components.Loadout.GetCount() == 0 && Components.Loadout.FindLocked("cloak").IsEmpty(), "cleared with the locked ones"); });
 }
 } // namespace game::tests

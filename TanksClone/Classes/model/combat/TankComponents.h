@@ -1,5 +1,6 @@
 #pragma once
 
+#include "model/combat/AbilityLoadout.h"
 #include "model/combat/AmmoStore.h"
 #include "model/combat/Concealment.h"
 #include "model/combat/DifficultyScales.h"
@@ -33,6 +34,7 @@ public:
 	PhaseTracker Phases;
 	StatSet Stats;
 	BuffSet Buffs;
+	AbilityLoadout Loadout;
 
 	void Tick(float InDelta);
 	void Describe(AttachmentSet& OutAttachments) const;

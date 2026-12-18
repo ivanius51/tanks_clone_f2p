@@ -16,7 +16,7 @@ namespace game
 struct TankPhaseDef
 {
 	float HealthBelow{ 0.5f };
-	TArray<AbilityDef> Abilities;
+	TArray<model::AbilityDef> Abilities;
 	TArray<FPersistentString> Buffs;
 	FPersistentString SummonConfig;
 	int SummonCount{ 0 };
@@ -31,7 +31,7 @@ struct TankDef
 	float ReloadTime{ 0.5f };
 	int MaxAmmo{ 10 };
 	TArray<WeaponDef> Weapons;
-	TArray<AbilityDef> Abilities;
+	TArray<model::AbilityDef> Abilities;
 	TArray<FPersistentString> PermanentBuffs;
 	EEnemyType EnemyKind{ EEnemyType::Medium };
 	int ScoreReward{ 100 };

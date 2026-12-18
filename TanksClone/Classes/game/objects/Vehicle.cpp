@@ -106,13 +106,12 @@ void Vehicle::ApplyDef(const TankDef& InDef)
 	ShowWeaponTurret();
 
 	Abilities.Clear();
-	AbilityDefs.Clear();
-	LockedAbilities.Clear();
-	for (const AbilityDef& CurrentDef : InDef.Abilities)
+	Components.Loadout.Clear();
+	for (const model::AbilityDef& CurrentDef : InDef.Abilities)
 	{
 		if (CurrentDef.bLocked)
 		{
-			LockedAbilities.PushBack(CurrentDef);
+			Components.Loadout.AddLocked(CurrentDef);
 		}
 		else
 		{
@@ -148,15 +147,14 @@ void Vehicle::ApplyDef(const TankDef& InDef)
 	RestoreFull();
 }
 
-void Vehicle::AddAbility(const AbilityDef& InDef)
+void Vehicle::AddAbility(const model::AbilityDef& InDef)
 {
 	if (auto CurrentAbility = CreateAbility(InDef.Type.View()))
 	{
-		AbilityDef Scaled{ InDef };
-		Scaled.Cooldown *= Components.Difficulty.GetCooldownScale();
-		CurrentAbility->Configure(Scaled);
+		Components.Loadout.Add(InDef);
+		const int Index{ Components.Loadout.GetCount() - 1 };
+		CurrentAbility->Configure(Components.Loadout.GetScaled(Index, Components.Difficulty.GetCooldownScale()));
 		Abilities.PushBack(std::move(CurrentAbility));
-		AbilityDefs.PushBack(InDef);
 	}
 }
 
@@ -199,7 +197,7 @@ void Vehicle::UpdatePhases()
 
 void Vehicle::StartPhase(const TankPhaseDef& InPhase)
 {
-	for (const AbilityDef& CurrentDef : InPhase.Abilities)
+	for (const model::AbilityDef& CurrentDef : InPhase.Abilities)
 	{
 		AddAbility(CurrentDef);
 	}
@@ -294,7 +292,7 @@ bool Vehicle::UseButtonAbility(const std::string_view InButton)
 {
 	for (size_t Index = 0; Index < Abilities.Size(); ++Index)
 	{
-		if (AbilityDefs[Index].Button.View() == InButton && Abilities[Index]->GetReadiness() >= 1.0f && UseAbility(Index))
+		if (Components.Loadout.GetDef(static_cast<int>(Index)).Button.View() == InButton && Abilities[Index]->GetReadiness() >= 1.0f && UseAbility(Index))
 		{
 			return true;
 		}
@@ -304,31 +302,22 @@ bool Vehicle::UseButtonAbility(const std::string_view InButton)
 
 std::string_view Vehicle::GetAbilityButton(const size_t InIndex) const
 {
-	return InIndex < AbilityDefs.Size() ? AbilityDefs[InIndex].Button.View() : std::string_view();
+	return InIndex < Abilities.Size() ? Components.Loadout.GetDef(static_cast<int>(InIndex)).Button.View() : std::string_view();
 }
 
 void Vehicle::UnlockAbility(const std::string_view InBuffId)
 {
-	for (const AbilityDef& CurrentDef : LockedAbilities)
+	for (const model::AbilityDef& CurrentDef : Components.Loadout.FindLocked(InBuffId))
 	{
-		if (CurrentDef.BuffId.View() == InBuffId)
-		{
-			AddAbility(CurrentDef);
-		}
+		AddAbility(CurrentDef);
 	}
 }
 
 void Vehicle::ImproveAbility(const std::string_view InBuffId, const float InCooldownScale)
 {
-	for (size_t Index = 0; Index < Abilities.Size(); ++Index)
+	for (const int Index : Components.Loadout.Improve(InBuffId, InCooldownScale))
 	{
-		if (AbilityDefs[Index].BuffId.View() == InBuffId)
-		{
-			AbilityDefs[Index].Cooldown *= InCooldownScale;
-			AbilityDef Scaled{ AbilityDefs[Index] };
-			Scaled.Cooldown *= Components.Difficulty.GetCooldownScale();
-			Abilities[Index]->Configure(Scaled);
-		}
+		Abilities[static_cast<std::size_t>(Index)]->Configure(Components.Loadout.GetScaled(Index, Components.Difficulty.GetCooldownScale()));
 	}
 }
 
@@ -336,7 +325,7 @@ bool Vehicle::UseSecondaryAbility()
 {
 	for (size_t Index = 1; Index < Abilities.Size(); ++Index)
 	{
-		if (AbilityDefs[Index].Button.IsEmpty() && Abilities[Index]->GetReadiness() >= 1.0f && UseAbility(Index))
+		if (Components.Loadout.GetDef(static_cast<int>(Index)).Button.IsEmpty() && Abilities[Index]->GetReadiness() >= 1.0f && UseAbility(Index))
 		{
 			return true;
 		}
@@ -643,9 +632,7 @@ void Vehicle::ApplyDifficulty(const model::DifficultyDef& InMode)
 	Components.Difficulty.Apply(InMode);
 	for (size_t Index = 0; Index < Abilities.Size(); ++Index)
 	{
-		AbilityDef Scaled{ AbilityDefs[Index] };
-		Scaled.Cooldown *= Components.Difficulty.GetCooldownScale();
-		Abilities[Index]->Configure(Scaled);
+		Abilities[Index]->Configure(Components.Loadout.GetScaled(static_cast<int>(Index), Components.Difficulty.GetCooldownScale()));
 	}
 	if (Ai)
 	{

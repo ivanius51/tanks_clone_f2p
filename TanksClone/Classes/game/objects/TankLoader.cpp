@@ -196,15 +196,15 @@ TArray<TankPhaseDef> TankLoader::ReadPhases(const model::IConfigNode& InNode)
 	return Phases;
 }
 
-TArray<AbilityDef> TankLoader::ReadAbilities(const model::IConfigNode& InNode)
+TArray<model::AbilityDef> TankLoader::ReadAbilities(const model::IConfigNode& InNode)
 {
-	TArray<AbilityDef> Abilities;
+	TArray<model::AbilityDef> Abilities;
 	if (const model::IConfigNode* const List = InNode.FindChild("abilities"))
 	{
 		for (std::size_t Index = 0; Index < List->GetItemCount(); ++Index)
 		{
 			const model::IConfigNode& Item{ *List->GetItem(Index) };
-			AbilityDef Ability;
+			model::AbilityDef Ability;
 			Ability.Type = FPersistentString{ Item.GetValueOr("type", "") };
 			Ability.BuffId = FPersistentString{ Item.GetValueOr("buff", "") };
 			Ability.Button = FPersistentString{ Item.GetValueOr("button", "") };
@@ -227,7 +227,7 @@ TArray<AbilityDef> TankLoader::ReadAbilities(const model::IConfigNode& InNode)
 	}
 	if (Abilities.IsEmpty())
 	{
-		AbilityDef Shoot;
+		model::AbilityDef Shoot;
 		Shoot.Type = FPersistentString{ PrimaryAbility };
 		Abilities.PushBack(Shoot);
 	}

@@ -14,6 +14,7 @@ TankComponents::TankComponents()
 	All.Register(&Phases);
 	All.Register(&Stats);
 	All.Register(&Buffs);
+	All.Register(&Loadout);
 }
 
 void TankComponents::Tick(const float InDelta)
