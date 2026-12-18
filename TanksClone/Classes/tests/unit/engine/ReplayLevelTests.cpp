@@ -238,9 +238,10 @@ void AddReplayLevelTests(TestSuite& InSuite)
 {
 	InSuite.Add("LevelRunner parity: the same level and seed play out like the real scene for the whole 20 seconds", [](TestContext& InContext)
 		{
-		// Fixed level/seed pairs, so a failure plays again. The three long seeds once diverged under random seeds.
-		// Known open issue: 970766021865900 (frame 1131), 971414714486400 (828) and 971429666303400 (1151) diverge in some runs and not others,
-		// always by the player's command landing one frame apart between the runner and the scene; the bot's own timers match. Cause not found yet.
+		// Fixed level/seed pairs, so a failure plays again.
+		// Known open issue, not in Runs: on level 2, seeds 970766021865900 (frame 1131), 971414714486400 (828) and 971429666303400 (1151) diverge in some runs
+		// and not others, always by the player's command coming a different frame (or the opposite way) in the scene; the bot's own timers match. Cause not found.
+		// Replay one: TANKS_PARITY_SEED=970766021865900 TANKS_PARITY_LEVEL=2.
 		// Run one pair alone: TANKS_PARITY_SEED=<seed>, TANKS_PARITY_LEVEL=<1-based>, TANKS_PARITY_ALLY=1 for an ally.
 		// The last two runs put the AI ally in from the start (its bot runs inside its own tank, so both paths must play it alike).
 		std::vector<std::tuple<int, std::uint64_t, bool>> Runs = { { 0, 1001, false }, { 1, 1002, false }, { 0, 1003, false }, { 1, 1004, false },
