@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <cmath>
 #include <memory>
+#include <optional>
 
 #include "core/ConfigReader.h"
 #include "core/GameConstants.h"
@@ -23,6 +24,7 @@
 #include "scenes/GameScene.h"
 #include "services/ConfigRefs.h"
 #include "services/DepthLook.h"
+#include "services/ProfileManager.h"
 #include "services/StringsManager.h"
 #include "ui/Widgets.h"
 #include "templates/TContainers.h"
@@ -46,6 +48,22 @@ namespace tests
 		const char* const WrecksKey = "gallery_wrecks";
 		const char* const LightKey = "gallery_light";
 		constexpr int PickerZ{ 1000 };
+		const char* const AdvanceKey = "gallery_advance";
+		constexpr float DefaultLevelSeconds{ 12.0f };
+		constexpr int PresetCount{ 4 };
+		constexpr int PresetSaved{ -1 };
+		constexpr int PresetAll{ PresetCount }; // every preset in turn
+		const char* const PresetNames[PresetCount] = { "Low", "Middle", "High", "Ultra" };
+
+		int PresetChoice{ PresetSaved };
+		std::optional<int> SavedQuality; // the profile's preset before a gallery overrode it
+		std::string CurrentGalleryId;	 // the gallery on screen, replayed when the preset changes
+		bool bSwitching{ false };		 // one gallery scene replacing another: the preset must stay
+
+		std::string PresetChoiceName()
+		{
+			return PresetChoice == PresetSaved ? "Saved" : PresetChoice == PresetAll ? "All" : PresetNames[PresetChoice];
+		}
 
 		struct GalleryEffect
 		{
@@ -74,6 +92,8 @@ namespace tests
 		struct Gallery
 		{
 			std::string Level;
+			TArray<std::string> Levels; // shown in turn when there is more than one
+			float LevelSeconds{ DefaultLevelSeconds };
 			std::string Enemy;
 			Grid Layout;
 			TArray<TankState> States;
@@ -112,6 +132,18 @@ namespace tests
 			Gallery Result;
 			const model::IConfigNode& Root{ GameContext::Get<ConfigReader>().GetConfig(InPath) };
 			Result.Level = std::string(config_refs::ResolveName(Root.GetValueOr("level", std::string())).View());
+			Result.LevelSeconds = Root.GetValueOr("level_seconds", Result.LevelSeconds);
+			if (const model::IConfigNode* const Levels = Root.FindChild("levels"))
+			{
+				for (size_t Index = 0; Index < Levels->GetItemCount(); ++Index)
+				{
+					Result.Levels.PushBack(std::string(config_refs::ResolveName(Levels->GetItem(Index)->ReadString().value_or(std::string())).View()));
+				}
+			}
+			if (!Result.Levels.IsEmpty() && Result.Level.empty())
+			{
+				Result.Level = Result.Levels[0];
+			}
 			Result.Enemy = Root.GetValueOr("enemy", std::string("Basic"));
 			Result.Layout.FirstColumn = ReadInt(Root, "first_column", Result.Layout.FirstColumn);
 			Result.Layout.FirstRow = ReadInt(Root, "first_row", Result.Layout.FirstRow);
@@ -365,7 +397,7 @@ namespace tests
 			}
 		}
 
-		void SetUpGallery(const Gallery& InGallery, const LevelData& InLevel)
+		void SetUpGallery(const Gallery& InGallery, const LevelData& InLevel, const std::string& InCaption)
 		{
 			Vehicle* Player{ nullptr };
 			GameContext::Get<ObjectsFactory>().ForEachObject<Vehicle>([&Player](Vehicle& InTank)
@@ -379,6 +411,12 @@ namespace tests
 				return;
 			}
 			const GalleryBuilder Builder(*tests::NodeOf(*Player)->getParent(), view::cocos::ToCocos(Player->GetPosition()) - FindPlayerTile(InLevel));
+			if (!InCaption.empty())
+			{
+				cocos2d::Label* const Caption = cocos2d::Label::createWithSystemFont(InCaption, "Arial", LabelFontSize * 1.5f);
+				Caption->setPosition(Builder.At(0, 0) + cocos2d::Vec2(TileSize * 2.0f, -TileSize * 0.5f));
+				Builder.GetWorld().addChild(Caption, LabelZ);
+			}
 			AddStates(InGallery, Builder);
 			if (InGallery.bAllEnemies)
 			{
@@ -408,35 +446,96 @@ namespace tests
 		return Result;
 	}
 
+	void Galleries::RestoreQuality()
+	{
+		if (SavedQuality)
+		{
+			GameContext::Get<ProfileManager>().GetSettings().GraphicsQualityLevel = *SavedQuality;
+			SavedQuality.reset();
+		}
+	}
+
+	namespace
+	{
+		/** Opens one gallery step: a level and a graphics preset. When there is more to show, a timer moves on to the next step. */
+		void PlayStep(const std::string& InId, const size_t InLevelIndex, const int InPresetStep)
+		{
+			const TArray<GalleryEntry> All{ Galleries::GetAll() };
+			const auto Found = std::find_if(All.begin(), All.end(), [&InId](const GalleryEntry& InEntry)
+				{ return InEntry.Id == InId; });
+			if (Found == All.end())
+			{
+				model::Log::Error("Galleries: no gallery %s", InId.c_str());
+				return;
+			}
+			if (cocos2d::Scene* const Leaving = cocos2d::Director::getInstance()->getRunningScene())
+			{
+				StopGalleryTimers(*Leaving);
+			}
+			Gallery CurrentGallery{ LoadGallery(Found->Config) };
+			const size_t LevelCount{ std::max<size_t>(1, CurrentGallery.Levels.Size()) };
+			const size_t LevelIndex{ InLevelIndex % LevelCount };
+			if (!CurrentGallery.Levels.IsEmpty())
+			{
+				CurrentGallery.Level = CurrentGallery.Levels[LevelIndex];
+			}
+			const int Preset{ PresetChoice == PresetAll ? InPresetStep % PresetCount : PresetChoice };
+			std::string Caption;
+			if (Preset >= 0)
+			{
+				if (!SavedQuality)
+				{
+					SavedQuality = GameContext::Get<ProfileManager>().GetSettings().GraphicsQualityLevel;
+				}
+				GameContext::Get<ProfileManager>().GetSettings().GraphicsQualityLevel = Preset;
+				Caption = std::string("preset: ") + PresetNames[Preset];
+			}
+			else
+			{
+				Galleries::RestoreQuality();
+			}
+			LevelData CurrentLevel;
+			LevelLoader::Load(CurrentGallery.Level, CurrentLevel);
+			if (LevelCount > 1)
+			{
+				Caption += (Caption.empty() ? "" : "  ") + std::string("level: ") + CurrentLevel.Tileset;
+			}
+			cocos2d::Scene* const Scene = view::cocos::GameScene::CreateForTest(CurrentLevel, false);
+			if (auto* const Game = view::cocos::SceneCast<view::cocos::GameScene>(Scene))
+			{
+				Game->SetFitMap(true);
+				Game->AddPauseButton(GameContext::Get<StringsManager>().GetString("DEBUG_GALLERIES"), [Game]()
+					{ Galleries::ShowPicker(*Game, PickerZ); });
+			}
+			CurrentGalleryId = InId;
+			bSwitching = true;
+			Scene->setOnEnterCallback([]()
+				{ bSwitching = false; });
+			Scene->setOnExitCallback([]()
+				{
+					if (!bSwitching)
+					{
+						CurrentGalleryId.clear();
+						Galleries::RestoreQuality();
+					} });
+			cocos2d::Director::getInstance()->replaceScene(Scene);
+			cocos2d::Scheduler* const Scheduler = cocos2d::Director::getInstance()->getScheduler();
+			Scheduler->unschedule(SetUpKey, cocos2d::Director::getInstance());
+			Scheduler->schedule([CurrentGallery, CurrentLevel, Caption](float)
+				{ SetUpGallery(CurrentGallery, CurrentLevel, Caption); }, cocos2d::Director::getInstance(), 0.0f, 0, SetUpDelay, false, SetUpKey);
+			if (LevelCount > 1 || PresetChoice == PresetAll)
+			{
+				const size_t Next{ LevelIndex + 1 };
+				const int NextPreset{ Next >= LevelCount ? InPresetStep + 1 : InPresetStep };
+				Scene->scheduleOnce([InId, Next, NextPreset, LevelCount](float)
+					{ PlayStep(InId, Next >= LevelCount ? 0 : Next, NextPreset); }, CurrentGallery.LevelSeconds, AdvanceKey);
+			}
+		}
+	}
+
 	void Galleries::Play(const std::string_view InId)
 	{
-		const TArray<GalleryEntry> All{ GetAll() };
-		const auto Found = std::find_if(All.begin(), All.end(), [InId](const GalleryEntry& InEntry)
-			{ return InEntry.Id == InId; });
-		if (Found == All.end())
-		{
-			model::Log::Error("Galleries: no gallery %s", std::string(InId).c_str());
-			return;
-		}
-		if (cocos2d::Scene* const Leaving = cocos2d::Director::getInstance()->getRunningScene())
-		{
-			StopGalleryTimers(*Leaving);
-		}
-		const Gallery CurrentGallery{ LoadGallery(Found->Config) };
-		LevelData CurrentLevel;
-		LevelLoader::Load(CurrentGallery.Level, CurrentLevel);
-		cocos2d::Scene* const Scene = view::cocos::GameScene::CreateForTest(CurrentLevel, false);
-		if (auto* const Game = view::cocos::SceneCast<view::cocos::GameScene>(Scene))
-		{
-			Game->SetFitMap(true);
-			Game->AddPauseButton(GameContext::Get<StringsManager>().GetString("DEBUG_GALLERIES"), [Game]()
-				{ ShowPicker(*Game, PickerZ); });
-		}
-		cocos2d::Director::getInstance()->replaceScene(Scene);
-		cocos2d::Scheduler* const Scheduler = cocos2d::Director::getInstance()->getScheduler();
-		Scheduler->unschedule(SetUpKey, cocos2d::Director::getInstance());
-		Scheduler->schedule([CurrentGallery, CurrentLevel](float)
-			{ SetUpGallery(CurrentGallery, CurrentLevel); }, cocos2d::Director::getInstance(), 0.0f, 0, SetUpDelay, false, SetUpKey);
+		PlayStep(std::string(InId), 0, 0);
 	}
 
 	void Galleries::ShowPicker(cocos2d::Node& InScene, const int InZOrder)
@@ -450,6 +549,22 @@ namespace tests
 				{ Play(Id); } });
 		}
 		auto Shown{ std::make_shared<cocos2d::Node*>(nullptr) };
+		cocos2d::Node* const Scene = &InScene;
+		Buttons.PushBack({ "Preset: " + PresetChoiceName(), [Shown, Scene, InZOrder]()
+			{
+				PresetChoice = PresetChoice >= PresetAll ? PresetSaved : PresetChoice + 1;
+				if (PresetChoice == PresetSaved)
+				{
+					RestoreQuality();
+				}
+				if (!CurrentGalleryId.empty())
+				{
+					PlayStep(CurrentGalleryId, 0, 0); // the scene and its picker are replaced, so nothing below may touch them
+					return;
+				}
+				(*Shown)->removeFromParent();
+				ShowPicker(*Scene, InZOrder);
+			} });
 		Buttons.PushBack({ Strings.GetString("BACK_DEBUG"), [Shown]()
 			{ (*Shown)->removeFromParent(); } });
 		*Shown = view::cocos::widgets::Overlay::create(Strings.GetString("GALLERIES_TITLE"), Strings.GetString("GALLERIES_TEXT"), Buttons);

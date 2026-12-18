@@ -1,0 +1,4 @@
+{
+	"levels": ["cfg.test_level.season_field", "cfg.test_level.season_desert", "cfg.test_level.season_dirt", "cfg.test_level.season_city", "cfg.test_level.season_snow"],
+	"level_seconds": 6.0
+}
