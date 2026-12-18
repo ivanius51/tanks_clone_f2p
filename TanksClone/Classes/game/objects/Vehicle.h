@@ -129,7 +129,7 @@ public:
 	int GetArmor() const;
 	float GetReloadProgress() const;
 	float GetReloadRemaining() const;
-	bool HasBulletClash() const { return bBulletClash; }
+	bool HasBulletClash() const { return Components.Difficulty.HasBulletClash(); }
 
 	int GetDamage() const override;
 
@@ -202,21 +202,8 @@ private:
 	bool bLeftByPlayer{ false };
 	std::int8_t Seat{ -1 };
 	EEnemyType EnemyKind{ EEnemyType::Medium };
-	int ScoreReward{ 100 };
-	int CoinReward{ 10 };
-	float DamageScale{ 1.0f };
-	float ReloadDifficulty{ 1.0f };
-	float BulletSpeedScale{ 1.0f };
 	float GroundSpeedScale{ 1.0f };
-	float CooldownScale{ 1.0f };
-	bool bFriendlyFire{ false };
-	float FriendlyFireShare{ 1.0f };
-	bool bBulletClash{ false };
 	TArray<AbilityDef> AbilityDefs;
-	FPersistentString DropTable;
-	FPersistentString SplitInto;
-	int SplitCount{ 0 };
-	float SplitSpacingTiles{ 0.0f };
 	bool bFrontalShield{ false };
 	float RearDamageScale{ 1.0f };
 	TArray<TankPhaseDef> Phases;

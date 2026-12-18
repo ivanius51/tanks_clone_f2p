@@ -132,12 +132,7 @@ void Vehicle::ApplyDef(const TankDef& InDef)
 	PhaseState.Configure(Thresholds);
 
 	EnemyKind = InDef.EnemyKind;
-	ScoreReward = InDef.ScoreReward;
-	CoinReward = InDef.CoinReward;
-	DropTable = InDef.DropTable;
-	SplitInto = InDef.SplitInto;
-	SplitCount = InDef.SplitInto.IsEmpty() ? 0 : InDef.SplitCount;
-	SplitSpacingTiles = InDef.SplitSpacingTiles;
+	Components.Rewards.Configure(InDef.ScoreReward, InDef.CoinReward, InDef.DropTable, InDef.SplitInto, InDef.SplitCount, InDef.SplitSpacingTiles);
 	bFrontalShield = InDef.bFrontalShield;
 	RearDamageScale = InDef.RearDamageScale;
 	// "Bot" tanks are driven by the player bot's logic with a saved table preset; the others by the enemy AI.
@@ -158,7 +153,7 @@ void Vehicle::AddAbility(const AbilityDef& InDef)
 	if (auto CurrentAbility = CreateAbility(InDef.Type.View()))
 	{
 		AbilityDef Scaled{ InDef };
-		Scaled.Cooldown *= CooldownScale;
+		Scaled.Cooldown *= Components.Difficulty.GetCooldownScale();
 		CurrentAbility->Configure(Scaled);
 		Abilities.PushBack(std::move(CurrentAbility));
 		AbilityDefs.PushBack(InDef);
@@ -331,7 +326,7 @@ void Vehicle::ImproveAbility(const std::string_view InBuffId, const float InCool
 		{
 			AbilityDefs[Index].Cooldown *= InCooldownScale;
 			AbilityDef Scaled{ AbilityDefs[Index] };
-			Scaled.Cooldown *= CooldownScale;
+			Scaled.Cooldown *= Components.Difficulty.GetCooldownScale();
 			Abilities[Index]->Configure(Scaled);
 		}
 	}
@@ -423,10 +418,10 @@ bool Vehicle::SpawnVolley(const WeaponDef& InWeapon)
 	Overrides.InsertOrAssign("position", model::JsonValue(model::Vec2f{ Muzzle.X, Muzzle.Y }));
 	Overrides.InsertOrAssign("origin", model::JsonValue(model::Vec2f{ GetPosition().X, GetPosition().Y }));
 	Overrides.InsertOrAssign("damage", model::JsonValue(GetShotDamage(InWeapon)));
-	Overrides.InsertOrAssign("speed_scale", model::JsonValue(static_cast<double>(BulletSpeedScale)));
-	Overrides.InsertOrAssign("friendly_fire", model::JsonValue(bFriendlyFire));
-	Overrides.InsertOrAssign("friendly_fire_share", model::JsonValue(static_cast<double>(FriendlyFireShare)));
-	Overrides.InsertOrAssign("bullet_clash", model::JsonValue(bBulletClash));
+	Overrides.InsertOrAssign("speed_scale", model::JsonValue(static_cast<double>(Components.Difficulty.GetBulletSpeedScale())));
+	Overrides.InsertOrAssign("friendly_fire", model::JsonValue(Components.Difficulty.IsFriendlyFire()));
+	Overrides.InsertOrAssign("friendly_fire_share", model::JsonValue(static_cast<double>(Components.Difficulty.GetFriendlyFireShare())));
+	Overrides.InsertOrAssign("bullet_clash", model::JsonValue(Components.Difficulty.HasBulletClash()));
 	Overrides.InsertOrAssign("team", model::JsonValue(GetTeam() == ETeam::Player ? "Player" : (GetTeam() == ETeam::Enemy ? "Enemy" : "Neutral")));
 	Overrides.InsertOrAssign("abandoned", model::JsonValue(IsLeftByPlayer()));
 	Overrides.InsertOrAssign("owner_seat", model::JsonValue(static_cast<int>(GetDamageSource().Seat)));
@@ -603,38 +598,38 @@ bool Vehicle::CanFireActiveWeapon() const
 float Vehicle::GetActiveReloadTime() const
 {
 	const float Own{ GetActiveWeapon().ReloadTime };
-	return (Own > 0.0f ? Own : Stats.Get(StatType::ReloadTime)) * GetActiveWeapon().ReloadScale * ReloadDifficulty;
+	return (Own > 0.0f ? Own : Stats.Get(StatType::ReloadTime)) * GetActiveWeapon().ReloadScale * Components.Difficulty.GetReloadScale();
 }
 
 FPersistentString Vehicle::GetDropTable() const
 {
-	return DropTable;
+	return Components.Rewards.GetDropTable();
 }
 
 FPersistentString Vehicle::GetSplitInto() const
 {
-	return SplitInto;
+	return Components.Rewards.GetSplitInto();
 }
 
 int Vehicle::GetSplitCount() const
 {
-	return SplitCount;
+	return Components.Rewards.GetSplitCount();
 }
 
 float Vehicle::GetSplitSpacingTiles() const
 {
-	return SplitSpacingTiles;
+	return Components.Rewards.GetSplitSpacingTiles();
 }
 
 int Vehicle::GetShotDamage(const WeaponDef& InWeapon) const
 {
 	const int BaseDamage{ (InWeapon.Damage > 0 ? InWeapon.Damage : GetDamage()) + InWeapon.DamageBonus };
-	return std::max(1, static_cast<int>(std::lround(BaseDamage * DamageScale)));
+	return Components.Difficulty.ScaleDamage(BaseDamage);
 }
 
 float Vehicle::GetBulletSpeedScale() const
 {
-	return BulletSpeedScale;
+	return Components.Difficulty.GetBulletSpeedScale();
 }
 
 TankAi* Vehicle::GetAi() const
@@ -645,17 +640,11 @@ TankAi* Vehicle::GetAi() const
 void Vehicle::ApplyDifficulty(const model::DifficultyDef& InMode)
 {
 	SetMaxHealth(static_cast<int>(std::lround(GetMaxHealth() * InMode.EnemyHealth)));
-	DamageScale = std::max(0.0f, InMode.EnemyDamage);
-	ReloadDifficulty = std::max(0.05f, InMode.ReloadTime);
-	BulletSpeedScale = std::max(0.05f, InMode.BulletSpeed);
-	bFriendlyFire = InMode.bFriendlyFire;
-	FriendlyFireShare = InMode.FriendlyFireShare;
-	bBulletClash = InMode.bBulletClash;
-	CooldownScale = std::max(0.05f, InMode.AbilityCooldown);
+	Components.Difficulty.Apply(InMode);
 	for (size_t Index = 0; Index < Abilities.Size(); ++Index)
 	{
 		AbilityDef Scaled{ AbilityDefs[Index] };
-		Scaled.Cooldown *= CooldownScale;
+		Scaled.Cooldown *= Components.Difficulty.GetCooldownScale();
 		Abilities[Index]->Configure(Scaled);
 	}
 	if (Ai)
@@ -706,12 +695,12 @@ EEnemyType Vehicle::GetEnemyType() const
 
 int Vehicle::GetScoreReward() const
 {
-	return ScoreReward;
+	return Components.Rewards.GetScore();
 }
 
 int Vehicle::GetCoinReward() const
 {
-	return CoinReward;
+	return Components.Rewards.GetCoins();
 }
 
 DamageSource Vehicle::GetDamageSource() const
@@ -911,12 +900,12 @@ void Vehicle::Update(const float InDelta)
 
 void Vehicle::SetFriendlyFire(const bool bInFriendlyFire)
 {
-	bFriendlyFire = bInFriendlyFire;
+	Components.Difficulty.SetFriendlyFire(bInFriendlyFire);
 }
 
 void Vehicle::SetBulletClash(const bool bInClash)
 {
-	bBulletClash = bInClash;
+	Components.Difficulty.SetBulletClash(bInClash);
 }
 
 void Vehicle::OnSideHit(const int InHealthLost)

@@ -1346,6 +1346,9 @@
     <ClInclude Include="..\Classes\model\combat\DeathPenalty.h">
       <Filter>Classes\model\combat</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\model\combat\DifficultyScales.h">
+      <Filter>Classes\model\combat</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\model\combat\DropRoller.h">
       <Filter>Classes\model\combat</Filter>
     </ClInclude>
@@ -1374,6 +1377,9 @@
       <Filter>Classes\model\combat</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\model\combat\PickupLifetime.h">
+      <Filter>Classes\model\combat</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Classes\model\combat\RewardData.h">
       <Filter>Classes\model\combat</Filter>
     </ClInclude>
     <ClInclude Include="..\Classes\model\combat\ShellFlight.h">
@@ -2599,6 +2605,9 @@
     <ClCompile Include="..\Classes\model\combat\DeathPenalty.cpp">
       <Filter>Classes\model\combat</Filter>
     </ClCompile>
+    <ClCompile Include="..\Classes\model\combat\DifficultyScales.cpp">
+      <Filter>Classes\model\combat</Filter>
+    </ClCompile>
     <ClCompile Include="..\Classes\model\combat\DropRoller.cpp">
       <Filter>Classes\model\combat</Filter>
     </ClCompile>
@@ -2627,6 +2636,9 @@
       <Filter>Classes\model\combat</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\model\combat\PickupLifetime.cpp">
+      <Filter>Classes\model\combat</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\combat\RewardData.cpp">
       <Filter>Classes\model\combat</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\model\combat\ShellFlight.cpp">

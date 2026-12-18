@@ -2,6 +2,8 @@
 
 #include "model/combat/AmmoStore.h"
 #include "model/combat/Concealment.h"
+#include "model/combat/DifficultyScales.h"
+#include "model/combat/RewardData.h"
 #include "model/combat/WeaponRack.h"
 #include "model/component/ComponentSet.h"
 
@@ -21,6 +23,8 @@ public:
 	AmmoStore Ammo;
 	Concealment Cover;
 	WeaponRack Weapons;
+	DifficultyScales Difficulty;
+	RewardData Rewards;
 
 	void Tick(float InDelta);
 	void Describe(AttachmentSet& OutAttachments) const;

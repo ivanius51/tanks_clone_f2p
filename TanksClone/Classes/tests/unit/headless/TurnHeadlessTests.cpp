@@ -1567,5 +1567,36 @@ void ApplyAttachment(const model::Attachment&, model::AttachmentSet::EChange) ov
 						model::AttachmentSet Attachments;
 						Set.Describe(Attachments);
 						InContext.Expect(Attachments.GetAll().size() == 2 && Attachments.GetAll()[0].Kind == "a" && Attachments.GetAll()[1].Kind == "b", "each component adds its attachment, in order"); });
+
+	InSuite.Add("Tank components: difficulty scales keep their lower limits and the damage at least 1", [](TestContext& InContext)
+		{
+						model::TankComponents Components;
+						InContext.Expect(Components.Difficulty.ScaleDamage(7) == 7 && Components.Difficulty.GetReloadScale() == 1.0f, "default scales change nothing");
+						model::DifficultyDef Mode;
+						Mode.EnemyDamage = 1.5f;
+						Mode.ReloadTime = 0.0f;
+						Mode.BulletSpeed = -2.0f;
+						Mode.AbilityCooldown = 2.0f;
+						Mode.bFriendlyFire = true;
+						Mode.FriendlyFireShare = 0.5f;
+						Mode.bBulletClash = true;
+						Components.Difficulty.Apply(Mode);
+						InContext.Expect(Components.Difficulty.ScaleDamage(3) == 5, "3 x 1.5 rounds to 5");
+						InContext.Expect(Components.Difficulty.GetReloadScale() == 0.05f && Components.Difficulty.GetBulletSpeedScale() == 0.05f, "reload and shell speed never drop below 0.05");
+						InContext.Expect(Components.Difficulty.GetCooldownScale() == 2.0f, "cool-down scale taken");
+						InContext.Expect(Components.Difficulty.IsFriendlyFire() && Components.Difficulty.GetFriendlyFireShare() == 0.5f && Components.Difficulty.HasBulletClash(), "switches taken");
+						Mode.EnemyDamage = 0.0f;
+						Components.Difficulty.Apply(Mode);
+						InContext.Expect(Components.Difficulty.ScaleDamage(9) == 1, "zero damage scale still hits for 1"); });
+
+	InSuite.Add("Tank components: reward data and a split target without a name splits into none", [](TestContext& InContext)
+		{
+						model::TankComponents Components;
+						Components.Rewards.Configure(250, 12, FPersistentString{}, FPersistentString{}, 3, 1.5f);
+						InContext.Expect(Components.Rewards.GetScore() == 250 && Components.Rewards.GetCoins() == 12, "score and coins kept");
+						InContext.Expect(Components.Rewards.GetSplitCount() == 0 && Components.Rewards.GetSplitSpacingTiles() == 1.5f, "no split target means no split count");
+						const FPersistentString Target{ "small_tank" };
+						Components.Rewards.Configure(1, 2, Target, Target, 3, 0.5f);
+						InContext.Expect(Components.Rewards.GetSplitCount() == 3 && Components.Rewards.GetSplitInto() == Target && Components.Rewards.GetDropTable() == Target, "a named target keeps its count"); });
 }
 } // namespace game::tests
