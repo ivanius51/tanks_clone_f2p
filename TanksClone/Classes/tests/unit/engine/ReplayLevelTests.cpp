@@ -238,13 +238,11 @@ void AddReplayLevelTests(TestSuite& InSuite)
 {
 	InSuite.Add("LevelRunner parity: the same level and seed play out like the real scene for the whole 20 seconds", [](TestContext& InContext)
 		{
-		// Fixed runs, so a failure plays again: level and seed. The last ones diverged under random seeds (before the scene was given an unlimited event budget).
-		// Still open: these seeds diverge in some runs of the test program and not in others (970766021865900 at frame 1131, 971414714486400 at 828, 971429666303400 at 1151),
-		// always by the player's command coming a different frame (or the opposite way) in the scene. The bot's own timers are the same in both; the cause is not found
-		// (a timed event kept inside a frame budget was one: the runner now follows the scene's counts, the timer manager no longer budgets its timed events).
-		// Replay one with TANKS_PARITY_SEED=<seed> TANKS_PARITY_LEVEL=2.
-		// TANKS_PARITY_SEED=<seed> (and TANKS_PARITY_LEVEL=<1-based>, TANKS_PARITY_ALLY=1 for an ally) runs just that one.
-		// The last two are levels 1 and 2 with the AI ally put in from the start (its bot runs inside its own tank, so both paths must play it alike).
+		// Fixed level/seed pairs, so a failure plays again. The three long seeds once diverged under random seeds.
+		// Known open issue: 970766021865900 (frame 1131), 971414714486400 (828) and 971429666303400 (1151) diverge in some runs and not others,
+		// always by the player's command landing one frame apart between the runner and the scene; the bot's own timers match. Cause not found yet.
+		// Run one pair alone: TANKS_PARITY_SEED=<seed>, TANKS_PARITY_LEVEL=<1-based>, TANKS_PARITY_ALLY=1 for an ally.
+		// The last two runs put the AI ally in from the start (its bot runs inside its own tank, so both paths must play it alike).
 		std::vector<std::tuple<int, std::uint64_t, bool>> Runs = { { 0, 1001, false }, { 1, 1002, false }, { 0, 1003, false }, { 1, 1004, false },
 			{ 1, 970232583332400ull, false }, { 1, 970581797860900ull, false }, { 1, 970814875774400ull, false }, { 0, 1005, true }, { 1, 1006, true } };
 		if (const char* const Own = std::getenv("TANKS_PARITY_SEED"))
