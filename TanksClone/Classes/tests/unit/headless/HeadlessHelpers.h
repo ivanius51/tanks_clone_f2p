@@ -111,7 +111,7 @@ struct TestWaveDef
 	}
 };
 
-BuffDef MakeBuff(std::string_view InId, float InDuration);
+model::BuffDef MakeBuff(std::string_view InId, float InDuration);
 LevelData ValidLevel();
 bool Contains(const TArray<std::string>& InList, std::string_view InItem);
 } // namespace game::tests

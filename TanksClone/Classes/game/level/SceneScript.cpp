@@ -282,10 +282,10 @@ void SceneScript::SetHealth(const std::string& InActor, const float InShare)
 void SceneScript::ApplyBuff(const std::string& InActor, const std::string& InBuff)
 {
 	Vehicle* const Actor = FindActor(InActor);
-	const BuffDef* const Found = GameContext::Get<BuffCatalog>().Find(InBuff);
+	const model::BuffDef* const Found = GameContext::Get<BuffCatalog>().Find(InBuff);
 	if (Actor && Found)
 	{
-		BuffDef Permanent{ *Found };
+		model::BuffDef Permanent{ *Found };
 		Permanent.Duration = -1.0f;
 		Actor->GetBuffs().Add(Permanent);
 	}

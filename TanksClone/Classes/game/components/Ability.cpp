@@ -113,7 +113,7 @@ namespace
 
 		bool Activate(Vehicle& InOwner) override
 		{
-			const BuffDef* Buff{ GameContext::Get<BuffCatalog>().Find(BuffId) };
+			const model::BuffDef* Buff{ GameContext::Get<BuffCatalog>().Find(BuffId) };
 			if (!Timer.IsReady(Now()) || !Buff)
 			{
 				return false;
@@ -138,19 +138,19 @@ namespace
 
 		std::string GetIconFrame() const override
 		{
-			const BuffDef* Buff{ GameContext::Get<BuffCatalog>().Find(BuffId) };
+			const model::BuffDef* Buff{ GameContext::Get<BuffCatalog>().Find(BuffId) };
 			return Buff ? std::string(Buff->Icon.View()) : Ability::GetIconFrame();
 		}
 
 		model::Color GetIconColor() const override
 		{
-			const BuffDef* Buff{ GameContext::Get<BuffCatalog>().Find(BuffId) };
+			const model::BuffDef* Buff{ GameContext::Get<BuffCatalog>().Find(BuffId) };
 			return Buff ? Buff->IconColor : model::Color();
 		}
 
 		std::string GetTitleKey() const override
 		{
-			const BuffDef* Buff{ GameContext::Get<BuffCatalog>().Find(BuffId) };
+			const model::BuffDef* Buff{ GameContext::Get<BuffCatalog>().Find(BuffId) };
 			return Buff ? std::string(Buff->NameKey.View()) : BuffId;
 		}
 
@@ -232,7 +232,7 @@ namespace
 
 		static void AddBuff(Vehicle& InOwner, const FPersistentString InId)
 		{
-			if (const BuffDef* Buff = GameContext::Get<BuffCatalog>().Find(InId.View()))
+			if (const model::BuffDef* Buff = GameContext::Get<BuffCatalog>().Find(InId.View()))
 			{
 				InOwner.GetBuffs().Add(*Buff);
 				InOwner.RefreshStats();

@@ -135,9 +135,9 @@ void TankStateScript::Apply(Vehicle& InTank, const TankState& InState)
 	InTank.SetHealth(std::max(1, static_cast<int>(std::round(InTank.GetMaxHealth() * InState.HealthShare))));
 	if (!InState.Buff.empty())
 	{
-		if (const BuffDef* const Buff = GameContext::Get<BuffCatalog>().Find(InState.Buff))
+		if (const model::BuffDef* const Buff = GameContext::Get<BuffCatalog>().Find(InState.Buff))
 		{
-			BuffDef Permanent{ *Buff };
+			model::BuffDef Permanent{ *Buff };
 			Permanent.Duration = -1.0f;
 			InTank.GetBuffs().Add(Permanent);
 		}

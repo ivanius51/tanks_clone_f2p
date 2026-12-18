@@ -130,7 +130,7 @@ void Pickup::Collect(Vehicle& InCollector)
 		Player->Heal(Amount);
 		break;
 	case EBonusType::Buff:
-		if (const BuffDef* Buff = GameContext::Get<BuffCatalog>().Find(BuffId))
+		if (const model::BuffDef* Buff = GameContext::Get<BuffCatalog>().Find(BuffId))
 		{
 			Player->GetBuffs().Add(*Buff);
 			Player->RefreshStats();

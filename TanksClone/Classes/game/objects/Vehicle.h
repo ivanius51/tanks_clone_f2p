@@ -8,7 +8,7 @@
 #include "game/ai/TankAi.h"
 #include "game/components/Ability.h"
 #include "game/components/Buff.h"
-#include "game/components/Stats.h"
+#include "model/stats/Stats.h"
 #include "game/components/Weapon.h"
 #include "game/objects/MovableObject.h"
 #include "game/objects/TankDef.h"
@@ -47,9 +47,9 @@ public:
 	void Configure(const model::JsonValue::Object& InData) override;
 	void ApplyDef(const TankDef& InDef);
 
-	const StatSet& GetStats() const;
-	BuffSet& GetBuffs();
-	const BuffSet& GetBuffs() const;
+	const model::StatSet& GetStats() const;
+	model::BuffSet& GetBuffs();
+	const model::BuffSet& GetBuffs() const;
 	void RefreshStats();
 	/** The cheat and test buff: damage is absorbed until it is switched off. */
 	void SetCheatInvulnerable(bool bInOn);
@@ -97,7 +97,7 @@ public:
 	std::string_view GetAbilityButton(size_t InIndex) const;
 	void UnlockAbility(std::string_view InBuffId);
 	void ImproveAbility(std::string_view InBuffId, float InCooldownScale);
-	float GetWorldTimeScale() const override { return Buffs.GetWorldTimeScale(); }
+	float GetWorldTimeScale() const override { return Components.Buffs.GetWorldTimeScale(); }
 	void SetControlListener(const TFunction<void(ECommandType)>& InListener) { ControlListener = InListener; }
 	bool Fire();
 	bool IsShotQueued() const;
@@ -174,8 +174,6 @@ private:
 	void AddPermanentBuff(std::string_view InId);
 	float GetActiveReloadTime() const;
 
-	StatSet Stats;
-	BuffSet Buffs;
 	TArray<TUniquePtr<Ability>> Abilities;
 	TArray<WeaponDef> Weapons;
 	model::ResourceId HitSound;

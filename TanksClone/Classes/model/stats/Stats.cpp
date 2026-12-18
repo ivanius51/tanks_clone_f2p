@@ -1,9 +1,9 @@
-#include "game/components/Stats.h"
+#include "model/stats/Stats.h"
 #include "templates/TContainers.h"
 
 #include <cmath>
 
-namespace game
+namespace game::model
 {
 
 namespace
@@ -86,4 +86,4 @@ void StatSet::ApplyModifiers(const TArray<StatModifier>& InModifiers)
 	}
 }
 
-} // namespace game
+} // namespace game::model

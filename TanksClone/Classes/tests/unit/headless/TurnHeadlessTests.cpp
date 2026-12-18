@@ -40,7 +40,7 @@
 #include "game/ai/AiSettings.h"
 #include "game/ai/AiSettingsLoader.h"
 #include "game/components/Buff.h"
-#include "game/components/Stats.h"
+#include "model/stats/Stats.h"
 #include "game/components/StatsLoader.h"
 #include "game/level/EnemyCatalog.h"
 #include "game/level/EnemyCatalogLoader.h"
@@ -1616,5 +1616,23 @@ void ApplyAttachment(const model::Attachment&, model::AttachmentSet::EChange) ov
 						Components.Phases.Configure(Thresholds);
 						const TArray<int> Started{ Components.Phases.Update(0.1f) };
 						InContext.Expect(Started.Size() == 2 && Started[0] == 0 && Started[1] == 1 && Components.Phases.GetCurrentPhase() == 1, "one deep hit starts both phases, in order"); });
+
+	InSuite.Add("Tank components: stats and buffs sit in the set and a buff changes the final stat", [](TestContext& InContext)
+		{
+						model::TankComponents Components;
+						Components.Stats.SetBase(model::StatType::Damage, 10.0f);
+						model::BuffDef Boost;
+						Boost.Id = FPersistentString{ "boost" };
+						Boost.Duration = 1.0f;
+						model::StatModifier Modifier;
+						Modifier.Stat = model::StatType::Damage;
+						Modifier.Add = 5.0f;
+						Boost.Modifiers.PushBack(Modifier);
+						Components.Buffs.Add(Boost);
+						Components.Stats.ApplyModifiers(Components.Buffs.CollectModifiers());
+						InContext.Expect(Components.Stats.GetInt(model::StatType::Damage) == 15 && Components.Buffs.Has("boost"), "the buff adds to the base");
+						InContext.Expect(Components.Buffs.Update(2.0f) && !Components.Buffs.Has("boost"), "the buff expires after its duration");
+						Components.Stats.ApplyModifiers(Components.Buffs.CollectModifiers());
+						InContext.Expect(Components.Stats.GetInt(model::StatType::Damage) == 10, "back to the base"); });
 }
 } // namespace game::tests

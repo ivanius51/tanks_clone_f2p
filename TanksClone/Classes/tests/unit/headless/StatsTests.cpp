@@ -38,7 +38,7 @@
 #include "game/ai/AiSettings.h"
 #include "game/ai/AiSettingsLoader.h"
 #include "game/components/Buff.h"
-#include "game/components/Stats.h"
+#include "model/stats/Stats.h"
 #include "game/components/StatsLoader.h"
 #include "game/level/EnemyCatalog.h"
 #include "game/level/EnemyCatalogLoader.h"
@@ -153,29 +153,29 @@ void AddStatsTests(TestSuite& InSuite)
 {
 	InSuite.Add("Stats: modifiers add first, then multiply", [](TestContext& InContext)
 		{
-						StatSet CurrentStats;
-						CurrentStats.SetBase(StatType::Damage, 2.0f);
-						CurrentStats.ApplyModifiers({ { StatType::Damage, 1.0f, 1.0f },{ StatType::Damage, 0.0f, 2.0f } });
-						InContext.ExpectNear(CurrentStats.Get(StatType::Damage), 6.0f, 0.001f, "(2 + 1) * 2");
-						InContext.ExpectNear(CurrentStats.GetBase(StatType::Damage), 2.0f, 0.001f, "the base value is kept"); });
+						model::StatSet CurrentStats;
+						CurrentStats.SetBase(model::StatType::Damage, 2.0f);
+						CurrentStats.ApplyModifiers({ { model::StatType::Damage, 1.0f, 1.0f },{ model::StatType::Damage, 0.0f, 2.0f } });
+						InContext.ExpectNear(CurrentStats.Get(model::StatType::Damage), 6.0f, 0.001f, "(2 + 1) * 2");
+						InContext.ExpectNear(CurrentStats.GetBase(model::StatType::Damage), 2.0f, 0.001f, "the base value is kept"); });
 
 	InSuite.Add("Stats: several multipliers stack", [](TestContext& InContext)
 		{
-						StatSet CurrentStats;
-						CurrentStats.SetBase(StatType::ReloadTime, 0.5f);
-						CurrentStats.ApplyModifiers({ { StatType::ReloadTime, 0.0f, 0.5f },{ StatType::ReloadTime, 0.0f, 0.5f } });
-						InContext.ExpectNear(CurrentStats.Get(StatType::ReloadTime), 0.125f, 0.001f, "0.5 * 0.5 * 0.5");
+						model::StatSet CurrentStats;
+						CurrentStats.SetBase(model::StatType::ReloadTime, 0.5f);
+						CurrentStats.ApplyModifiers({ { model::StatType::ReloadTime, 0.0f, 0.5f },{ model::StatType::ReloadTime, 0.0f, 0.5f } });
+						InContext.ExpectNear(CurrentStats.Get(model::StatType::ReloadTime), 0.125f, 0.001f, "0.5 * 0.5 * 0.5");
 						CurrentStats.ApplyModifiers({});
-						InContext.ExpectNear(CurrentStats.Get(StatType::ReloadTime), 0.5f, 0.001f, "no modifiers gives the base value again"); });
+						InContext.ExpectNear(CurrentStats.Get(model::StatType::ReloadTime), 0.5f, 0.001f, "no modifiers gives the base value again"); });
 
 	InSuite.Add("Stats: modifiers of other stats do not interfere", [](TestContext& InContext)
 		{
-						StatSet CurrentStats;
-						CurrentStats.SetBase(StatType::Speed, 100.0f);
-						CurrentStats.SetBase(StatType::Armor, 1.0f);
-						CurrentStats.ApplyModifiers({ { StatType::Speed, 0.0f, 1.5f } });
-						InContext.ExpectNear(CurrentStats.Get(StatType::Speed), 150.0f, 0.001f, "speed changed");
-						InContext.ExpectNear(CurrentStats.Get(StatType::Armor), 1.0f, 0.001f, "armor untouched"); });
+						model::StatSet CurrentStats;
+						CurrentStats.SetBase(model::StatType::Speed, 100.0f);
+						CurrentStats.SetBase(model::StatType::Armor, 1.0f);
+						CurrentStats.ApplyModifiers({ { model::StatType::Speed, 0.0f, 1.5f } });
+						InContext.ExpectNear(CurrentStats.Get(model::StatType::Speed), 150.0f, 0.001f, "speed changed");
+						InContext.ExpectNear(CurrentStats.Get(model::StatType::Armor), 1.0f, 0.001f, "armor untouched"); });
 
 	InSuite.Add("Stats: modifiers are read from config values", [](TestContext& InContext)
 		{
@@ -185,19 +185,19 @@ void AddStatsTests(TestSuite& InSuite)
 						InContext.ExpectEqual(CurrentModifiers.Size(), static_cast<size_t>(2), "unknown and missing stats are skipped");
 						if (CurrentModifiers.Size() == 2)
 						{
-							InContext.Expect(CurrentModifiers[0].Stat == StatType::Speed, "first is Speed");
+							InContext.Expect(CurrentModifiers[0].Stat == model::StatType::Speed, "first is Speed");
 							InContext.ExpectNear(CurrentModifiers[0].Mul, 1.5f, 0.001f, "mul read");
 							InContext.ExpectNear(CurrentModifiers[0].Add, 0.0f, 0.001f, "add defaults to 0");
-							InContext.Expect(CurrentModifiers[1].Stat == StatType::MaxAmmo, "second is MaxAmmo");
+							InContext.Expect(CurrentModifiers[1].Stat == model::StatType::MaxAmmo, "second is MaxAmmo");
 							InContext.ExpectNear(CurrentModifiers[1].Add, 5.0f, 0.001f, "add read");
 							InContext.ExpectNear(CurrentModifiers[1].Mul, 1.0f, 0.001f, "mul defaults to 1");
 						} });
 
 	InSuite.Add("Stats: stat names map to stat types", [](TestContext& InContext)
 		{
-						StatType Stat{ StatType::Damage };
-						InContext.Expect(EnumFromName("ReloadTime", Stat) && Stat == StatType::ReloadTime, "known name");
-						InContext.Expect(!EnumFromName("reloadtime", Stat) && Stat == StatType::ReloadTime, "names are case sensitive, value untouched");
+						model::StatType Stat{ model::StatType::Damage };
+						InContext.Expect(EnumFromName("ReloadTime", Stat) && Stat == model::StatType::ReloadTime, "known name");
+						InContext.Expect(!EnumFromName("reloadtime", Stat) && Stat == model::StatType::ReloadTime, "names are case sensitive, value untouched");
 						const auto NotArray{ JsonConfigNode::Parse(R"({"stat":"Speed"})", "test") };
 						InContext.Expect(StatsLoader::ReadModifiers(*NotArray).IsEmpty(), "an object is not a modifier list"); });
 }

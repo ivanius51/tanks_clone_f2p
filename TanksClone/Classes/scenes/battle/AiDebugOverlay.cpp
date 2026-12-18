@@ -77,7 +77,7 @@ void AiDebugOverlay::Update(PlayerBot* const InBot, const Vehicle* const InPlaye
 						+ "  arm " + std::to_string(InTank.GetArmor()) + "  dmg " + std::to_string(InTank.GetDamage())
 						+ "  spd " + std::to_string(static_cast<int>(InTank.GetSpeed())) + "  phase " + std::to_string(InTank.GetPhase())
 						+ (InTank.GetReloadRemaining() > 0.0f ? "  reload" : "");
-					for (const BuffSet::Active& CurrentBuff : InTank.GetBuffs().GetActive())
+					for (const model::BuffSet::Active& CurrentBuff : InTank.GetBuffs().GetActive())
 					{
 						Panel += "  +" + std::string(CurrentBuff.Def.Id.View());
 					}

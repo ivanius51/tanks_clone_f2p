@@ -8,6 +8,8 @@
 #include "model/combat/RewardData.h"
 #include "model/combat/WeaponRack.h"
 #include "model/component/ComponentSet.h"
+#include "model/stats/Buff.h"
+#include "model/stats/Stats.h"
 
 namespace game::model
 {
@@ -29,6 +31,8 @@ public:
 	RewardData Rewards;
 	DriverState Driver;
 	PhaseTracker Phases;
+	StatSet Stats;
+	BuffSet Buffs;
 
 	void Tick(float InDelta);
 	void Describe(AttachmentSet& OutAttachments) const;

@@ -12,6 +12,8 @@ TankComponents::TankComponents()
 	All.Register(&Rewards);
 	All.Register(&Driver);
 	All.Register(&Phases);
+	All.Register(&Stats);
+	All.Register(&Buffs);
 }
 
 void TankComponents::Tick(const float InDelta)

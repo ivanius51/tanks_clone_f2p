@@ -75,15 +75,15 @@ void LevelSimulation::ApplyLoadout(Vehicle& InTank, const model::SeatLoadout& In
 	if (InLoadout.DamageSteps > 0)
 	{
 		const model::DeathPenalty Penalty{ TankCondition::LoadPenalty() };
-		BuffDef Damage;
+		model::BuffDef Damage;
 		Damage.Id = FPersistentString{ "damage_penalty" };
 		Damage.Duration = -1.0f;
-		StatModifier Health;
-		Health.Stat = StatType::MaxHealth;
+		model::StatModifier Health;
+		Health.Stat = model::StatType::MaxHealth;
 		Health.Mul = Penalty.GetHealthShare(InLoadout.DamageSteps);
 		Damage.Modifiers.PushBack(Health);
-		StatModifier Ammo;
-		Ammo.Stat = StatType::MaxAmmo;
+		model::StatModifier Ammo;
+		Ammo.Stat = model::StatType::MaxAmmo;
 		Ammo.Mul = Penalty.GetAmmoShare(InLoadout.DamageSteps);
 		Damage.Modifiers.PushBack(Ammo);
 		InTank.GetBuffs().Add(Damage);

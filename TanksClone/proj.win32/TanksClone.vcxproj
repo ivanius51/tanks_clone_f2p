@@ -224,7 +224,6 @@
     <ClCompile Include="..\Classes\game\ai\TankAi.cpp" />
     <ClCompile Include="..\Classes\game\components\Ability.cpp" />
     <ClCompile Include="..\Classes\game\components\Buff.cpp" />
-    <ClCompile Include="..\Classes\game\components\Stats.cpp" />
     <ClCompile Include="..\Classes\game\components\StatsLoader.cpp" />
     <ClCompile Include="..\Classes\game\EventReport.cpp" />
     <ClCompile Include="..\Classes\game\objects\Bullet.cpp" />
@@ -372,7 +371,6 @@
     <ClInclude Include="..\Classes\game\ai\TankAi.h" />
     <ClInclude Include="..\Classes\game\components\Ability.h" />
     <ClInclude Include="..\Classes\game\components\Buff.h" />
-    <ClInclude Include="..\Classes\game\components\Stats.h" />
     <ClInclude Include="..\Classes\game\components\StatsLoader.h" />
     <ClInclude Include="..\Classes\game\components\Weapon.h" />
     <ClInclude Include="..\Classes\game\EventReport.h" />
@@ -523,7 +521,6 @@
     <ClInclude Include="..\Classes\game\ai\TankAi.h" />
     <ClInclude Include="..\Classes\game\components\Ability.h" />
     <ClInclude Include="..\Classes\game\components\Buff.h" />
-    <ClInclude Include="..\Classes\game\components\Stats.h" />
     <ClInclude Include="..\Classes\game\components\StatsLoader.h" />
     <ClInclude Include="..\Classes\game\components\Weapon.h" />
     <ClInclude Include="..\Classes\game\control\CommandsManager.h" />
@@ -704,6 +701,8 @@
     <ClInclude Include="..\Classes\model\render\WorldGrade.h" />
     <ClInclude Include="..\Classes\model\replay\GhostTrack.h" />
     <ClInclude Include="..\Classes\model\replay\Replay.h" />
+    <ClInclude Include="..\Classes\model\stats\Buff.h" />
+    <ClInclude Include="..\Classes\model\stats\Stats.h" />
     <ClInclude Include="..\Classes\model\tilemerge\ForestPlacement.h" />
     <ClInclude Include="..\Classes\model\tilemerge\GroundMap.h" />
     <ClInclude Include="..\Classes\model\tilemerge\IMergeBaker.h" />
@@ -1078,6 +1077,8 @@
     <ClCompile Include="..\Classes\model\render\WidgetLayout.cpp" />
     <ClCompile Include="..\Classes\model\render\WorldGrade.cpp" />
     <ClCompile Include="..\Classes\model\replay\Replay.cpp" />
+    <ClCompile Include="..\Classes\model\stats\Buff.cpp" />
+    <ClCompile Include="..\Classes\model\stats\Stats.cpp" />
     <ClCompile Include="..\Classes\model\tilemerge\ForestPlacement.cpp" />
     <ClCompile Include="..\Classes\model\tilemerge\GroundMap.cpp" />
     <ClCompile Include="..\Classes\model\tilemerge\MergeFieldCache.cpp" />

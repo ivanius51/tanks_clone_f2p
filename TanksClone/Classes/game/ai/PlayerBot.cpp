@@ -52,8 +52,8 @@ namespace
 	// Current speed over base speed: below 1 while a debuff (a side hit, mud) slows the tank.
 	float SpeedFactorOf(const Vehicle& InTank)
 	{
-		const float Base{ InTank.GetStats().GetBase(StatType::Speed) };
-		return Base > 0.0f ? std::min(1.0f, InTank.GetStats().Get(StatType::Speed) / Base) : 1.0f;
+		const float Base{ InTank.GetStats().GetBase(model::StatType::Speed) };
+		return Base > 0.0f ? std::min(1.0f, InTank.GetStats().Get(model::StatType::Speed) / Base) : 1.0f;
 	}
 
 	const char* MoveName(const ECommandType InMove)
@@ -1045,7 +1045,7 @@ bool PlayerBot::IsBaseSafe(const Vehicle& InPlayer, const model::Vec2f& InFacing
 	const Wall* const Base{ InPlayer.GetTeam() == ETeam::Player ? AiQueries::FindBase() : nullptr };
 	float Distance{ TileSize * 6.0f };
 	return !Base || !AiQueries::FindSolidFrom(InPlayer.GetPosition(), InFacing, Distance)
-		|| (InPlayer.GetPosition() + InFacing * Distance).DistanceTo(Base->GetPosition()) > TileSize * 2.5f;
+		   || (InPlayer.GetPosition() + InFacing * Distance).DistanceTo(Base->GetPosition()) > TileSize * 2.5f;
 }
 
 void PlayerBot::GiveMove(Vehicle& InPlayer, const ECommandType InMove)
