@@ -1,5 +1,7 @@
 #pragma once
 
+#include <array>
+
 #include "ports/IObjectVisual.h"
 #include "ports/IViewFactory.h"
 #include "templates/TTemplateHelper.h"
@@ -38,10 +40,10 @@ public:
 	void SetOpacity(float) override {}
 	bool IsRunning() const override { return !bDetached; }
 	bool HasParent() const override { return true; }
-	void PlayEffect(std::string_view, const model::Vec2f&, const model::Vec2f&, const model::EffectStyle&) override {}
-	void PlayExplosion(const model::Vec2f&, bool) override {}
-	void PlayRepairPulse(const model::Vec2f&) override {}
 	void ApplyAttachment(const model::Attachment&, model::AttachmentSet::EChange) override {}
+	/** Draws nothing, but counts what it was told to show, so a run can check what the game reported. */
+	void Present(const ports::PresentationEvent& InEvent) override { ++Presented[static_cast<std::size_t>(InEvent.Kind)]; }
+	int GetPresentedCount(const ports::PresentationEvent::EKind InKind) const { return Presented[static_cast<std::size_t>(InKind)]; }
 	void RemoveFromParentLater() override;
 	void ScheduleUpdate(const TFunction<void(float)>&) override {}
 	void UnscheduleUpdate() override {}
@@ -49,6 +51,9 @@ public:
 	void Release() override {}
 
 private:
+	static constexpr std::size_t PresentedKinds = 7;
+	static_assert(static_cast<std::size_t>(ports::PresentationEvent::EKind::TankDestroyed) + 1 == PresentedKinds, "one counter per kind of presentation event");
+	std::array<int, PresentedKinds> Presented{};
 	model::Vec2f Position;
 	float Rotation{ 0.0f };
 	model::Vec2f Size;

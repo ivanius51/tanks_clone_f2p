@@ -66,6 +66,35 @@ void CocosObjectVisual::RefreshTankLook()
 	}
 }
 
+void CocosObjectVisual::Present(const ports::PresentationEvent& InEvent)
+{
+	using EKind = ports::PresentationEvent::EKind;
+	switch (InEvent.Kind)
+	{
+	case EKind::Effect:
+		PlayEffect(InEvent.EffectId, InEvent.Position, InEvent.Direction, InEvent.Style);
+		break;
+	case EKind::Explosion:
+		PlayExplosion(InEvent.Position, InEvent.bBig);
+		break;
+	case EKind::RepairPulse:
+		PlayRepairPulse(InEvent.Position);
+		break;
+	case EKind::Recoil:
+		PlayRecoil(InEvent.Direction);
+		break;
+	case EKind::TankHit:
+		PlayTankHit(InEvent.Direction);
+		break;
+	case EKind::TankShot:
+		PlayTankShot(InEvent.Position, InEvent.Direction, InEvent.Style);
+		break;
+	case EKind::TankDestroyed:
+		PlayTankDestroyed(InEvent.Wreck);
+		break;
+	}
+}
+
 void CocosObjectVisual::PlayTankHit(const model::Vec2f& InShotDirection)
 {
 	if (Look)

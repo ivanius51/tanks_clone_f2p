@@ -409,7 +409,7 @@ void GameObjectState::PlayEffect(const std::string_view InEffectId, const model:
 {
 	if (Visual)
 	{
-		Visual->PlayEffect(InEffectId, InPosition, InShotDirection, InStyle);
+		Visual->Present(ports::PresentationEvent::MakeEffect(InEffectId, InPosition, InShotDirection, InStyle));
 	}
 }
 
@@ -417,7 +417,7 @@ void GameObjectState::PlayExplosion(const model::Vec2f& InPosition, const bool b
 {
 	if (Visual)
 	{
-		Visual->PlayExplosion(InPosition, bInBig);
+		Visual->Present(ports::PresentationEvent::MakeExplosion(InPosition, bInBig));
 	}
 }
 
@@ -425,7 +425,7 @@ void GameObjectState::PlayRecoil(const model::Vec2f& InShotDirection) const
 {
 	if (Visual)
 	{
-		Visual->PlayRecoil(InShotDirection);
+		Visual->Present(ports::PresentationEvent::MakeRecoil(InShotDirection));
 	}
 }
 
@@ -433,7 +433,31 @@ void GameObjectState::PlayRepairPulse(const model::Vec2f& InPosition) const
 {
 	if (Visual)
 	{
-		Visual->PlayRepairPulse(InPosition);
+		Visual->Present(ports::PresentationEvent::MakeRepairPulse(InPosition));
+	}
+}
+
+void GameObjectState::PlayTankHit(const model::Vec2f& InShotDirection) const
+{
+	if (Visual)
+	{
+		Visual->Present(ports::PresentationEvent::MakeTankHit(InShotDirection));
+	}
+}
+
+void GameObjectState::PlayTankShot(const model::Vec2f& InMuzzle, const model::Vec2f& InDirection, const model::EffectStyle& InFlash) const
+{
+	if (Visual)
+	{
+		Visual->Present(ports::PresentationEvent::MakeTankShot(InMuzzle, InDirection, InFlash));
+	}
+}
+
+void GameObjectState::PlayTankDestroyed(ports::IObjectVisual* const InWreck) const
+{
+	if (Visual)
+	{
+		Visual->Present(ports::PresentationEvent::MakeTankDestroyed(InWreck));
 	}
 }
 

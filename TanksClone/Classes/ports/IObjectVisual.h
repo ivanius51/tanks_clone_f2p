@@ -8,6 +8,7 @@
 
 #include "model/render/Attachment.h"
 #include "model/render/EffectStyle.h"
+#include "ports/PresentationEvent.h"
 #include "templates/TFunction.h"
 
 namespace game::ports
@@ -40,21 +41,14 @@ public:
 	virtual bool IsRunning() const = 0;
 	/** True once the visual sits in a layer; effects spawn beside it there. */
 	virtual bool HasParent() const = 0;
-	virtual void PlayEffect(std::string_view InEffectId, const model::Vec2f& InPosition, const model::Vec2f& InShotDirection, const model::EffectStyle& InStyle) = 0;
-	virtual void PlayExplosion(const model::Vec2f& InPosition, bool bInBig) = 0;
-	virtual void PlayRepairPulse(const model::Vec2f& InPosition) = 0;
-	/** The body jerks back from a shot fired along InShotDirection; a visual that cannot move parts ignores it. */
-	virtual void PlayRecoil(const model::Vec2f& InShotDirection) {}
+	/** Shows what the game reports (an effect, an explosion, a tank's hit, shot or end); a visual ignores the events it cannot draw. */
+	virtual void Present(const PresentationEvent& InEvent) {}
 	/** Shows, updates or pulses a part fastened to the object; a visual may ignore kinds it cannot draw. */
 	virtual void ApplyAttachment(const model::Attachment& InAttachment, model::AttachmentSet::EChange InChange) = 0;
 	virtual void RemoveFromParentLater() = 0;
 
 	/** A tank's readable state: damage, lamp, smoke, dirt, tracks. Visuals that draw no tank ignore these. */
 	virtual void RefreshTankLook() {}
-	virtual void PlayTankHit(const model::Vec2f& InShotDirection) {}
-	virtual void PlayTankShot(const model::Vec2f& InMuzzle, const model::Vec2f& InDirection, const model::EffectStyle& InFlash) {}
-	/** The tank blows apart; InWreck shows the wreck it leaves, or is null when it leaves none. */
-	virtual void PlayTankDestroyed(IObjectVisual* InWreck) {}
 
 	/** Draws a wall's standing cells; InBroken fly off along InHeading. Bit N of InOpenBelow: nothing stands under column N. */
 	virtual void DrawWall(const model::CellGrid& InMask, bool bInMerged, const TArray<model::CellCoord>& InBroken, const model::Vec2f& InHeading, std::uint32_t InOpenBelow) {}

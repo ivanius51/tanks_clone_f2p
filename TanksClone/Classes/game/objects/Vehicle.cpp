@@ -447,7 +447,7 @@ bool Vehicle::SpawnVolley(const WeaponDef& InWeapon)
 		Flash.Smoke = InWeapon.FlashSmoke;
 		Flash.Delay = InWeapon.FlashSmokeDelay;
 		const model::Vec2f FlashPoint{ GetVisualScreenPoint(Muzzle) };
-		GetVisual()->PlayTankShot(FlashPoint, CurrentDirection, Flash);
+		PlayTankShot(FlashPoint, CurrentDirection, Flash);
 		GameContext::Get<AudioManager>().Play(InWeapon.FireSound);
 	}
 	return bSpawned;
@@ -734,7 +734,7 @@ void Vehicle::ApplyDamageFrom(const int InDamage, const DamageSource InSource, c
 	{
 		if (GetVisual())
 		{
-			GetVisual()->PlayTankHit(InShotDirection);
+			PlayTankHit(InShotDirection);
 		}
 		if (Side == model::ShotSide::Side)
 		{
@@ -1008,7 +1008,7 @@ void Vehicle::LeaveWreck()
 	Overrides.InsertOrAssign("cell_health", model::JsonValue(WreckHealth));
 	const FPersistentString Config{ config_refs::ResolveId(ids::configs::TankWreck) };
 	const THandle<Wall> Wreck{ GameContext::Get<ObjectsFactory>().CreateBeside<Wall>(Config.View(), *this, Overrides) };
-	GetVisual()->PlayTankDestroyed(Wreck ? Wreck->GetVisual() : nullptr);
+	PlayTankDestroyed(Wreck ? Wreck->GetVisual() : nullptr);
 	if (Wreck)
 	{
 		// The wreck's view took the tank's frame and scale after it was attached: its collision follows what is shown.

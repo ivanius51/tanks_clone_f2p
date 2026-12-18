@@ -29,6 +29,7 @@
 #include "game/ai/AiSettingsLoader.h"
 #include "game/components/Ability.h"
 #include "game/components/Buff.h"
+#include "game/headless/NullView.h"
 #include "model/stats/Stats.h"
 #include "game/components/StatsLoader.h"
 #include "game/level/EnemyCatalog.h"
@@ -192,9 +193,6 @@ model::Vec2f GetScreenPoint(const model::Vec2f& InPoint) const override { return
 void SetScale(float) override {}
 void SetAnimationSpeed(std::string_view, float) override {}
 void SetOpacity(float) override {}
-void PlayEffect(std::string_view, const model::Vec2f&, const model::Vec2f&, const model::EffectStyle&) override {}
-void PlayExplosion(const model::Vec2f&, bool) override {}
-void PlayRepairPulse(const model::Vec2f&) override {}
 void ApplyAttachment(const model::Attachment&, model::AttachmentSet::EChange) override {}
 							void SetVisible(const bool bInVisible) override { bVisible = bInVisible; }
 							bool IsRunning() const override { return false; }
@@ -628,6 +626,25 @@ void ApplyAttachment(const model::Attachment&, model::AttachmentSet::EChange) ov
 						InContext.Expect(Shots > 3, "several shots were fired");
 						InContext.ExpectEqual(Standing, 0, "no bullet stood still between two frames"); });
 
+
+	InSuite.Add("Presentation: a tank's hit and shot reach its visual as events, a blocked shot does not", [](TestContext& InContext)
+		{
+						HeadlessWorld World;
+						Vehicle* Bearer{ World.CreateTankAt(InContext, "configs/objects/movables/tanks/enemies/ShieldBearer.json", model::Vec2f(TileSize * 4.5f, TileSize * 4.5f)) };
+						if (!Bearer)
+						{
+							return;
+						}
+						// A HeadlessWorld attaches a NullObjectVisual to every object.
+						const auto* const Visual{ static_cast<const headless::NullObjectVisual*>(Bearer->GetVisual()) };
+						using EKind = ports::PresentationEvent::EKind;
+						const model::Vec2f Ahead{ Bearer->GetDirection() };
+						Bearer->ApplyDamageFrom(2, ETeam::Player, model::Vec2f(-Ahead.X, -Ahead.Y));
+						InContext.ExpectEqual(Visual->GetPresentedCount(EKind::TankHit), 0, "the shield stops the shot: no hit shown");
+						Bearer->ApplyDamageFrom(1, ETeam::Player, model::Vec2f(-Ahead.Y, Ahead.X));
+						InContext.ExpectEqual(Visual->GetPresentedCount(EKind::TankHit), 1, "a side hit is shown once");
+						InContext.Expect(Bearer->Fire(), "the tank fires");
+						InContext.ExpectEqual(Visual->GetPresentedCount(EKind::TankShot), 1, "the shot is shown once"); });
 
 	InSuite.Add("Shield: the shield bearer ignores shots at its front and takes double at its back", [](TestContext& InContext)
 		{

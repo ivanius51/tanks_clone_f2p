@@ -30,9 +30,6 @@ public:
 	void BindWall(const WallLook& InLook);
 
 	void RefreshTankLook() override;
-	void PlayTankHit(const model::Vec2f& InShotDirection) override;
-	void PlayTankShot(const model::Vec2f& InMuzzle, const model::Vec2f& InDirection, const model::EffectStyle& InFlash) override;
-	void PlayTankDestroyed(ports::IObjectVisual* InWreck) override;
 	void DrawWall(const model::CellGrid& InMask, bool bInMerged, const TArray<model::CellCoord>& InBroken, const model::Vec2f& InHeading, std::uint32_t InOpenBelow) override;
 	void ThrowWallDebris() override;
 	void PlayHeating(float InSeconds) override;
@@ -55,10 +52,7 @@ public:
 	void SetOpacity(float InOpacity) override;
 	bool IsRunning() const override;
 	bool HasParent() const override;
-	void PlayEffect(std::string_view InEffectId, const model::Vec2f& InPosition, const model::Vec2f& InShotDirection, const model::EffectStyle& InStyle) override;
-	void PlayExplosion(const model::Vec2f& InPosition, bool bInBig) override;
-	void PlayRepairPulse(const model::Vec2f& InPosition) override;
-	void PlayRecoil(const model::Vec2f& InShotDirection) override;
+	void Present(const ports::PresentationEvent& InEvent) override;
 	void ApplyAttachment(const model::Attachment& InAttachment, model::AttachmentSet::EChange InChange) override;
 	void RemoveFromParentLater() override;
 	void ScheduleUpdate(const TFunction<void(float)>& InUpdate) override;
@@ -67,6 +61,14 @@ public:
 	void Release() override;
 
 private:
+	void PlayTankHit(const model::Vec2f& InShotDirection);
+	void PlayTankShot(const model::Vec2f& InMuzzle, const model::Vec2f& InDirection, const model::EffectStyle& InFlash);
+	void PlayTankDestroyed(ports::IObjectVisual* InWreck);
+	void PlayEffect(std::string_view InEffectId, const model::Vec2f& InPosition, const model::Vec2f& InShotDirection, const model::EffectStyle& InStyle);
+	void PlayExplosion(const model::Vec2f& InPosition, bool bInBig);
+	void PlayRepairPulse(const model::Vec2f& InPosition);
+	void PlayRecoil(const model::Vec2f& InShotDirection);
+
 	cocos2d::Node* Node{ nullptr };
 	/** A size-only node (headless visuals): nothing to draw, animate or attach. */
 	bool bPlainNode{ false };

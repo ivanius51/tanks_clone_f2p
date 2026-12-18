@@ -110,6 +110,10 @@ public:
 	void PlayExplosion(const model::Vec2f& InPosition, bool bInBig) const;
 	void PlayRepairPulse(const model::Vec2f& InPosition) const;
 	void PlayRecoil(const model::Vec2f& InShotDirection) const;
+	/** A tank's reactions, handed to the visual as events. */
+	void PlayTankHit(const model::Vec2f& InShotDirection) const;
+	void PlayTankShot(const model::Vec2f& InMuzzle, const model::Vec2f& InDirection, const model::EffectStyle& InFlash) const;
+	void PlayTankDestroyed(ports::IObjectVisual* InWreck) const;
 	model::Vec2f GetVisualScale() const;
 	void SetRotation(float InRotation);
 

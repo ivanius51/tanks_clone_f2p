@@ -753,6 +753,7 @@
     <ClInclude Include="..\Classes\ports\IObjectVisual.h" />
     <ClInclude Include="..\Classes\ports\IStorage.h" />
     <ClInclude Include="..\Classes\ports\IViewFactory.h" />
+    <ClInclude Include="..\Classes\ports\PresentationEvent.h" />
     <ClInclude Include="..\Classes\scenes\battle\AiDebugOverlay.h" />
     <ClInclude Include="..\Classes\scenes\battle\BattleCommon.h" />
     <ClInclude Include="..\Classes\scenes\battle\EffectsEditorPanel.h" />

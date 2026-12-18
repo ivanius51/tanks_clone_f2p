@@ -1805,6 +1805,9 @@
     <ClInclude Include="..\Classes\ports\IViewFactory.h">
       <Filter>Classes\ports</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\ports\PresentationEvent.h">
+      <Filter>Classes\ports</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\scenes\battle\AiDebugOverlay.h">
       <Filter>Classes\scenes\battle</Filter>
     </ClInclude>
