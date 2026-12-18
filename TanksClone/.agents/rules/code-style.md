@@ -5,8 +5,8 @@ Read when: writing or reviewing C++. Layout, spacing, brace placement and indent
 ## Naming (Unreal style)
 - `PascalCase`: types, enum values, functions, fields (no `m` prefix), locals, `constexpr` constants. Namespaces `lowercase`. Template parameters and template classes take the `T` prefix (`TObject`, `TArray`; the file has the class name).
 - **MVVM layer suffixes (never rely on namespaces alone to distinguish layers):**
-  - Model (`game::model`): plain domain name (`GameObject`, `Vehicle`, `Bullet`).
-  - ViewModel (`game::viewmodel`): per-object display state takes `*State` (`GameObjectState`); other types are named by role (`*Def`, `*Layout`, `*Style`, `*EditSession`).
+  - Model (`game::model`): plain domain name (`GameObject`, `TankComponents`, `AmmoStore`).
+  - ViewModel (`game::viewmodel`): per-object display state takes `*State` (`GameObjectState`); other types take a role noun such as `*Def`, `*Layout`, `*Style`, `*Colors`, `*Metrics`, `*EditSession`.
   - View (`game::view::cocos`): `*View` suffix (`VehicleView`, `WallView`).
   - Ports (`game::ports`): `I*` interface (`IAudioOutput`, `IStorage`), concrete adapter named after platform (`CocosAudioOutput`).
 - Parameters `In` prefix; output references `Out`. Booleans `b` prefix; query methods `Is/Has/Can/Should`.
