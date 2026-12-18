@@ -191,12 +191,9 @@ private:
 	model::TankSlotColors Colors;
 	void UpdateComponents(float InDelta);
 	void UpdateGround();
-	model::SideHitTracker SideLoss;
 	void OnSideHit(int InHealthLost);
 	EEnemyType EnemyKind{ EEnemyType::Medium };
 	float GroundSpeedScale{ 1.0f };
-	bool bFrontalShield{ false };
-	float RearDamageScale{ 1.0f };
 	TArray<TankPhaseDef> Phases;
 	TFunction<void(Vehicle&, const TankPhaseDef&)> OnPhaseCallback;
 };

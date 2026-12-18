@@ -7,6 +7,7 @@
 #include "model/combat/DriverState.h"
 #include "model/combat/PhaseTracker.h"
 #include "model/combat/RewardData.h"
+#include "model/combat/TankArmor.h"
 #include "model/combat/WeaponRack.h"
 #include "model/component/ComponentSet.h"
 #include "model/stats/Buff.h"
@@ -35,6 +36,7 @@ public:
 	StatSet Stats;
 	BuffSet Buffs;
 	AbilityLoadout Loadout;
+	TankArmor Armor;
 
 	void Tick(float InDelta);
 	void Describe(AttachmentSet& OutAttachments) const;

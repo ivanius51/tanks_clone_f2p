@@ -15,6 +15,7 @@ TankComponents::TankComponents()
 	All.Register(&Stats);
 	All.Register(&Buffs);
 	All.Register(&Loadout);
+	All.Register(&Armor);
 }
 
 void TankComponents::Tick(const float InDelta)

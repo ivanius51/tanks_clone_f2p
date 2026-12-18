@@ -15,6 +15,8 @@ public:
 	/** Takes the tank scales from a mode; reload, shell speed and cool-down never drop below 0.05. */
 	void Apply(const DifficultyDef& InMode);
 
+	/** A tank's maximum health after the mode's scale. */
+	int ScaleHealth(int InMaxHealth) const;
 	/** A shot's damage after the scale; never below 1. */
 	int ScaleDamage(int InBaseDamage) const;
 
@@ -29,6 +31,7 @@ public:
 	bool HasBulletClash() const { return bBulletClash; }
 
 private:
+	float HealthScale{ 1.0f };
 	float DamageScale{ 1.0f };
 	float ReloadScale{ 1.0f };
 	float BulletSpeedScale{ 1.0f };

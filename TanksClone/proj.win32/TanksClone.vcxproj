@@ -615,6 +615,7 @@
     <ClInclude Include="..\Classes\model\combat\RewardData.h" />
     <ClInclude Include="..\Classes\model\combat\ShellFlight.h" />
     <ClInclude Include="..\Classes\model\combat\ShotSide.h" />
+    <ClInclude Include="..\Classes\model\combat\TankArmor.h" />
     <ClInclude Include="..\Classes\model\combat\TankComponents.h" />
     <ClInclude Include="..\Classes\model\combat\TurnState.h" />
     <ClInclude Include="..\Classes\model\combat\WaveSchedule.h" />
@@ -1015,6 +1016,7 @@
     <ClCompile Include="..\Classes\model\combat\RewardData.cpp" />
     <ClCompile Include="..\Classes\model\combat\ShellFlight.cpp" />
     <ClCompile Include="..\Classes\model\combat\ShotSide.cpp" />
+    <ClCompile Include="..\Classes\model\combat\TankArmor.cpp" />
     <ClCompile Include="..\Classes\model\combat\TankComponents.cpp" />
     <ClCompile Include="..\Classes\model\combat\TurnState.cpp" />
     <ClCompile Include="..\Classes\model\combat\WaveSchedule.cpp" />

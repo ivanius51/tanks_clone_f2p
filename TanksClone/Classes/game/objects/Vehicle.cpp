@@ -132,8 +132,7 @@ void Vehicle::ApplyDef(const TankDef& InDef)
 
 	EnemyKind = InDef.EnemyKind;
 	Components.Rewards.Configure(InDef.ScoreReward, InDef.CoinReward, InDef.DropTable, InDef.SplitInto, InDef.SplitCount, InDef.SplitSpacingTiles);
-	bFrontalShield = InDef.bFrontalShield;
-	RearDamageScale = InDef.RearDamageScale;
+	Components.Armor.Configure(InDef.bFrontalShield, InDef.RearDamageScale);
 	// "Bot" tanks are driven by the player bot's logic with a saved table preset; the others by the enemy AI.
 	const bool bBot{ InDef.Ai == EAiType::Bot && InDef.BotPreset.IsValid() };
 	BotBrain.Reset(bBot ? new PlayerBot(*this, InDef.BotPreset) : nullptr);
@@ -628,8 +627,8 @@ TankAi* Vehicle::GetAi() const
 
 void Vehicle::ApplyDifficulty(const model::DifficultyDef& InMode)
 {
-	SetMaxHealth(static_cast<int>(std::lround(GetMaxHealth() * InMode.EnemyHealth)));
 	Components.Difficulty.Apply(InMode);
+	SetMaxHealth(Components.Difficulty.ScaleHealth(GetMaxHealth()));
 	for (size_t Index = 0; Index < Abilities.Size(); ++Index)
 	{
 		Abilities[Index]->Configure(Components.Loadout.GetScaled(static_cast<int>(Index), Components.Difficulty.GetCooldownScale()));
@@ -714,7 +713,7 @@ void Vehicle::ApplyDamage(const int InDamage, const DamageSource InSource)
 
 void Vehicle::ApplyDamageFrom(const int InDamage, const DamageSource InSource, const model::Vec2f& InShotDirection)
 {
-	const model::TankHitOutcome Hit{ model::ResolveTankHit({ GetDirection(), { InShotDirection.X, InShotDirection.Y }, InDamage, bFrontalShield, RearDamageScale, GetArmor(), Components.Buffs.IsInvulnerable() }) };
+	const model::TankHitOutcome Hit{ model::ResolveTankHit(Components.Armor.MakeHit(GetDirection(), { InShotDirection.X, InShotDirection.Y }, InDamage, GetArmor(), Components.Buffs.IsInvulnerable())) };
 	const model::ShotSide Side{ Hit.Side };
 	if (Hit.bBlockedByShield)
 	{
@@ -747,7 +746,7 @@ void Vehicle::ApplyDamageFrom(const int InDamage, const DamageSource InSource, c
 
 bool Vehicle::HasFrontalShield() const
 {
-	return bFrontalShield;
+	return Components.Armor.HasFrontalShield();
 }
 
 void Vehicle::OnCommandReceived(const GameCommand& InCommand)
@@ -903,7 +902,7 @@ void Vehicle::OnSideHit(const int InHealthLost)
 		Components.Buffs.Add(*Slow);
 	}
 	const model::BuffDef* const Stop = Catalog.Find("side_hit_stop");
-	if (Stop && SideLoss.Add(InHealthLost, GetMaxHealth(), Stop->StopLossShare))
+	if (Stop && Components.Armor.AddSideLoss(InHealthLost, GetMaxHealth(), Stop->StopLossShare))
 	{
 		Components.Buffs.Add(*Stop);
 	}
@@ -1003,12 +1002,10 @@ void Vehicle::LeaveWreck()
 {
 	// The more the last hit overshot, the less of the wreck is left to shoot through.
 	const model::IConfigNode& Corpse{ config_refs::GetConfig(ids::configs::TankCorpse) };
-	const int FullHealth{ std::max(1, Corpse.GetValueOr("corpse_health", 3)) };
-	const float Limit{ std::max(0.01f, Corpse.GetValueOr("overkill_share", 1.0f)) * std::max(1, GetMaxHealth()) };
-	const float Left{ 1.0f - std::min(1.0f, GetLastOverkill() / Limit) };
+	const int WreckHealth{ model::ResolveWreckHealth(Corpse.GetValueOr("corpse_health", 3), GetLastOverkill(), GetMaxHealth(), Corpse.GetValueOr("overkill_share", 1.0f)) };
 	model::JsonValue::Object Overrides;
 	Overrides.InsertOrAssign("position", model::JsonValue(GetPosition()));
-	Overrides.InsertOrAssign("cell_health", model::JsonValue(std::max(1, static_cast<int>(std::lround(FullHealth * Left)))));
+	Overrides.InsertOrAssign("cell_health", model::JsonValue(WreckHealth));
 	const FPersistentString Config{ config_refs::ResolveId(ids::configs::TankWreck) };
 	const THandle<Wall> Wreck{ GameContext::Get<ObjectsFactory>().CreateBeside<Wall>(Config.View(), *this, Overrides) };
 	GetVisual()->PlayTankDestroyed(Wreck ? Wreck->GetVisual() : nullptr);

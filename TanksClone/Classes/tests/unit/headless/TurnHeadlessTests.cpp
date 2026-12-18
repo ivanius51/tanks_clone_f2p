@@ -1659,5 +1659,30 @@ void ApplyAttachment(const model::Attachment&, model::AttachmentSet::EChange) ov
 						InContext.Expect(Components.Loadout.FindLocked("cloak").Size() == 1 && Components.Loadout.FindLocked("shield").IsEmpty(), "only locked definitions are found");
 						Components.Loadout.Clear();
 						InContext.Expect(Components.Loadout.GetCount() == 0 && Components.Loadout.FindLocked("cloak").IsEmpty(), "cleared with the locked ones"); });
+
+	InSuite.Add("Tank components: armor builds the hit input and keeps the side loss across configure", [](TestContext& InContext)
+		{
+						model::TankComponents Components;
+						InContext.Expect(!Components.Armor.HasFrontalShield() && Components.Armor.GetRearDamageScale() == 1.0f, "no protection by default");
+						Components.Armor.Configure(true, 2.0f);
+						const model::TankHitInput Hit{ Components.Armor.MakeHit({ 1.0f, 0.0f }, { -1.0f, 0.0f }, 4, 1, false) };
+						InContext.Expect(Hit.bFrontalShield && Hit.RearDamageScale == 2.0f && Hit.Damage == 4 && Hit.Armor == 1 && !Hit.bInvulnerable, "the input carries the protection and the arguments");
+						InContext.Expect(model::ResolveTankHit(Hit).bBlockedByShield, "a shell from the front is stopped by the shield");
+						InContext.Expect(!Components.Armor.AddSideLoss(2, 10, 0.5f) && Components.Armor.GetSideLoss() == 2, "below the share the loss only counts");
+						Components.Armor.Configure(false, 1.0f);
+						InContext.Expect(Components.Armor.GetSideLoss() == 2 && Components.Armor.AddSideLoss(4, 10, 0.5f) && Components.Armor.GetSideLoss() == 0, "configuring keeps the count; passing the share stops the tank and restarts it"); });
+
+	InSuite.Add("Wreck health and health scale: overkill thins the wreck, the mode scales the maximum", [](TestContext& InContext)
+		{
+						InContext.Expect(model::ResolveWreckHealth(3, 0, 10, 1.0f) == 3, "no overkill leaves the full wreck");
+						InContext.Expect(model::ResolveWreckHealth(4, 5, 10, 1.0f) == 2, "half the limit overshot leaves half");
+						InContext.Expect(model::ResolveWreckHealth(3, 10, 10, 1.0f) == 1 && model::ResolveWreckHealth(3, 500, 10, 1.0f) == 1, "never below 1");
+						InContext.Expect(model::ResolveWreckHealth(0, 0, 0, 0.0f) == 1, "degenerate settings still give 1");
+						model::TankComponents Components;
+						InContext.Expect(Components.Difficulty.ScaleHealth(7) == 7, "default scale keeps the maximum");
+						model::DifficultyDef Mode;
+						Mode.EnemyHealth = 1.5f;
+						Components.Difficulty.Apply(Mode);
+						InContext.Expect(Components.Difficulty.ScaleHealth(5) == 8, "5 x 1.5 rounds to 8"); });
 }
 } // namespace game::tests

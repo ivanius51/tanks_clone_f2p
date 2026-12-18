@@ -34,6 +34,14 @@ TankHitOutcome ResolveTankHit(const TankHitInput& InHit)
 	return Outcome;
 }
 
+int ResolveWreckHealth(const int InFullHealth, const int InOverkill, const int InMaxHealth, const float InOverkillShare)
+{
+	const int FullHealth{ std::max(1, InFullHealth) };
+	const float Limit{ std::max(0.01f, InOverkillShare) * std::max(1, InMaxHealth) };
+	const float Left{ 1.0f - std::min(1.0f, InOverkill / Limit) };
+	return std::max(1, static_cast<int>(std::lround(FullHealth * Left)));
+}
+
 bool SideHitTracker::Add(const int InHealthLost, const int InMaxHealth, const float InStopShare)
 {
 	Lost += std::max(0, InHealthLost);

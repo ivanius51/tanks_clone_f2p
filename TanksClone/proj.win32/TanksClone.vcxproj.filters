@@ -1391,6 +1391,9 @@
     <ClInclude Include="..\Classes\model\combat\ShotSide.h">
       <Filter>Classes\model\combat</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\model\combat\TankArmor.h">
+      <Filter>Classes\model\combat</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\model\combat\TankComponents.h">
       <Filter>Classes\model\combat</Filter>
     </ClInclude>
@@ -2654,6 +2657,9 @@
       <Filter>Classes\model\combat</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\model\combat\ShotSide.cpp">
+      <Filter>Classes\model\combat</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Classes\model\combat\TankArmor.cpp">
       <Filter>Classes\model\combat</Filter>
     </ClCompile>
     <ClCompile Include="..\Classes\model\combat\TankComponents.cpp">

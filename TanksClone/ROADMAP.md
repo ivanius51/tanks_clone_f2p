@@ -54,7 +54,7 @@ The Model owns all state and rules; the engine supplies services through ports (
 
 - ✅ Pure deciders: `model::ResolveProjectileHit` (shell vs target), `model::ResolveTankHit` / `ResolveArmor` / `SideHitTracker` (`model/combat/HitResolver.*`, used by `Vehicle`), unit-tested. ⬜ Blast and pickup rules still inline (`Bullet::Land`, `Pickup::Collect`).
 - ✅ Collision: `model::PhysicsWorld` (`model/physics/`) on model rectangles; nodes follow positions.
-- ⬜ Entity state into the model: pickups and spawner first, then bullets, tanks last; the Cocos object becomes a view of a model entity id.
+- 🔧 Entity state into the model: done for pickups (`PickupLifetime`), the spawner (`WaveSchedule`) and bullets (`ShellFlight`). A tank is a set of components (`model::IComponent`, `ComponentSet`, `TankComponents`): ammo, cover, weapon rack, difficulty scales, rewards, driver flags, phases, stats, buffs, ability loadout, armor; stats, buffs and `AbilityDef` are `game::model` types. Health and damage stay in the shared `model::GameObject`; wreck size is `ResolveWreckHealth`. ⬜ Left in `Vehicle`: the running `Ability` objects, AI and bot, weapon lists, `ChargeState` / `TurnState`, ground state; then the Cocos object becomes a view of a model entity id.
 - 🔧 `LevelSimulation` runs the level without the engine (`BeginFrame`, `UpdateObjects`, `UpdateRules`); ⬜ one `Step(dt)` with a fixed order, driven by the clock driver.
 - ⬜ Render port: the model emits "effect X at P", "sound Y", "camera shake"; a view adapter turns them into Cocos calls.
 - Background threads only for I/O (config and texture loading, saves); the model stays single-threaded and deterministic.

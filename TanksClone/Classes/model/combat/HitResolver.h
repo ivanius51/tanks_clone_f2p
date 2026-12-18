@@ -44,6 +44,12 @@ ArmorOutcome ResolveArmor(int InDamage, int InArmor, bool bInInvulnerable);
 /** A shell against a vehicle: side from the facing, shield on the front, rear scale on the back, then armor. */
 TankHitOutcome ResolveTankHit(const TankHitInput& InHit);
 
+/**
+ * The health of the wreck a destroyed tank leaves: the full wreck health less the share the last hit overshot
+ * (overkill over InOverkillShare of the tank's maximum health), never below 1.
+ */
+int ResolveWreckHealth(int InFullHealth, int InOverkill, int InMaxHealth, float InOverkillShare);
+
 /** Counts health lost to side hits; once it passes a share of the maximum, the vehicle stops. */
 class SideHitTracker
 {
