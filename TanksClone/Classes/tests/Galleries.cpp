@@ -57,6 +57,8 @@ namespace tests
 
 		int PresetChoice{ PresetSaved };
 		std::optional<int> SavedQuality; // the profile's preset before a gallery overrode it
+		std::string CurrentGalleryId;	 // the gallery on screen, replayed when the preset changes
+		bool bSwitching{ false };		 // one gallery scene replacing another: the preset must stay
 
 		std::string PresetChoiceName()
 		{
@@ -505,18 +507,28 @@ namespace tests
 				Game->AddPauseButton(GameContext::Get<StringsManager>().GetString("DEBUG_GALLERIES"), [Game]()
 					{ Galleries::ShowPicker(*Game, PickerZ); });
 			}
+			CurrentGalleryId = InId;
+			bSwitching = true;
+			Scene->setOnEnterCallback([]()
+				{ bSwitching = false; });
+			Scene->setOnExitCallback([]()
+				{
+					if (!bSwitching)
+					{
+						CurrentGalleryId.clear();
+						Galleries::RestoreQuality();
+					} });
 			cocos2d::Director::getInstance()->replaceScene(Scene);
 			cocos2d::Scheduler* const Scheduler = cocos2d::Director::getInstance()->getScheduler();
 			Scheduler->unschedule(SetUpKey, cocos2d::Director::getInstance());
-			Scheduler->unschedule(AdvanceKey, cocos2d::Director::getInstance());
 			Scheduler->schedule([CurrentGallery, CurrentLevel, Caption](float)
 				{ SetUpGallery(CurrentGallery, CurrentLevel, Caption); }, cocos2d::Director::getInstance(), 0.0f, 0, SetUpDelay, false, SetUpKey);
 			if (LevelCount > 1 || PresetChoice == PresetAll)
 			{
 				const size_t Next{ LevelIndex + 1 };
 				const int NextPreset{ Next >= LevelCount ? InPresetStep + 1 : InPresetStep };
-				Scheduler->schedule([InId, Next, NextPreset, LevelCount](float)
-					{ PlayStep(InId, Next >= LevelCount ? 0 : Next, NextPreset); }, cocos2d::Director::getInstance(), 0.0f, 0, CurrentGallery.LevelSeconds, false, AdvanceKey);
+				Scene->scheduleOnce([InId, Next, NextPreset, LevelCount](float)
+					{ PlayStep(InId, Next >= LevelCount ? 0 : Next, NextPreset); }, CurrentGallery.LevelSeconds, AdvanceKey);
 			}
 		}
 	}
@@ -544,6 +556,11 @@ namespace tests
 				if (PresetChoice == PresetSaved)
 				{
 					RestoreQuality();
+				}
+				if (!CurrentGalleryId.empty())
+				{
+					PlayStep(CurrentGalleryId, 0, 0); // the scene and its picker are replaced, so nothing below may touch them
+					return;
 				}
 				(*Shown)->removeFromParent();
 				ShowPicker(*Scene, InZOrder);

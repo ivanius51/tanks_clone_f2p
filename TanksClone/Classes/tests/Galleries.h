@@ -27,8 +27,8 @@ namespace tests
 	 * Each gallery config names its level and fills the grid with one or more of:
 	 * "states" (one enemy type frozen in look states), "all_enemies" (one tank of every type) and
 	 * "effects" (effects from configs/looks/effects.json replayed in a loop, each from the four sides).
- * "levels" (several test levels shown in turn, "level_seconds" each) replace the single "level".
- * The picker's preset button plays a gallery at one graphics preset, or at each of the four in turn.
+	 * "levels" (several test levels shown in turn, "level_seconds" each) replace the single "level".
+	 * The picker's preset button plays a gallery at one graphics preset, or at each of the four in turn.
 	 */
 	class Galleries
 	{
