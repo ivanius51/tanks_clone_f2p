@@ -602,6 +602,7 @@
     <ClInclude Include="..\Classes\model\combat\DamageSource.h" />
     <ClInclude Include="..\Classes\model\combat\DeathPenalty.h" />
     <ClInclude Include="..\Classes\model\combat\DifficultyScales.h" />
+    <ClInclude Include="..\Classes\model\combat\DriverState.h" />
     <ClInclude Include="..\Classes\model\combat\DropRoller.h" />
     <ClInclude Include="..\Classes\model\combat\DropTimer.h" />
     <ClInclude Include="..\Classes\model\combat\GameEvents.h" />

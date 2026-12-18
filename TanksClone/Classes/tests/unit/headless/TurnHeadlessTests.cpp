@@ -1598,5 +1598,23 @@ void ApplyAttachment(const model::Attachment&, model::AttachmentSet::EChange) ov
 						const FPersistentString Target{ "small_tank" };
 						Components.Rewards.Configure(1, 2, Target, Target, 3, 0.5f);
 						InContext.Expect(Components.Rewards.GetSplitCount() == 3 && Components.Rewards.GetSplitInto() == Target && Components.Rewards.GetDropTable() == Target, "a named target keeps its count"); });
+
+	InSuite.Add("Tank components: driver flags, the credited seat and phases through the set", [](TestContext& InContext)
+		{
+						model::TankComponents Components;
+						InContext.Expect(!Components.Driver.IsFrozen() && !Components.Driver.IsAiSuspended() && !Components.Driver.IsLeftByPlayer() && Components.Driver.GetCreditedSeat() == -1, "a new tank is free and unseated");
+						Components.Driver.SetSeat(2);
+						InContext.Expect(Components.Driver.GetCreditedSeat() == 2, "its hits are credited to the seat");
+						Components.Driver.SetLeftByPlayer(true);
+						InContext.Expect(Components.Driver.GetCreditedSeat() == -1, "after the player left no seat is credited");
+						Components.Driver.SetFrozen(true);
+						Components.Driver.SetAiSuspended(true);
+						InContext.Expect(Components.Driver.IsFrozen() && Components.Driver.IsAiSuspended(), "frozen and AI paused are separate flags");
+						TArray<float> Thresholds;
+						Thresholds.PushBack(0.5f);
+						Thresholds.PushBack(0.2f);
+						Components.Phases.Configure(Thresholds);
+						const TArray<int> Started{ Components.Phases.Update(0.1f) };
+						InContext.Expect(Started.Size() == 2 && Started[0] == 0 && Started[1] == 1 && Components.Phases.GetCurrentPhase() == 1, "one deep hit starts both phases, in order"); });
 }
 } // namespace game::tests

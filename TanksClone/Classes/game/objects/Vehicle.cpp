@@ -129,7 +129,7 @@ void Vehicle::ApplyDef(const TankDef& InDef)
 	{
 		Thresholds.PushBack(Phase.HealthBelow);
 	}
-	PhaseState.Configure(Thresholds);
+	Components.Phases.Configure(Thresholds);
 
 	EnemyKind = InDef.EnemyKind;
 	Components.Rewards.Configure(InDef.ScoreReward, InDef.CoinReward, InDef.DropTable, InDef.SplitInto, InDef.SplitCount, InDef.SplitSpacingTiles);
@@ -177,7 +177,7 @@ bool Vehicle::HasPhases() const
 
 int Vehicle::GetPhase() const
 {
-	return PhaseState.GetCurrentPhase();
+	return Components.Phases.GetCurrentPhase();
 }
 
 void Vehicle::SetOnPhaseCallback(const TFunction<void(Vehicle&, const TankPhaseDef&)>& InCallback)
@@ -191,7 +191,7 @@ void Vehicle::UpdatePhases()
 	{
 		return;
 	}
-	for (const int Index : PhaseState.Update(static_cast<float>(GetHealth()) / GetMaxHealth()))
+	for (const int Index : Components.Phases.Update(static_cast<float>(GetHealth()) / GetMaxHealth()))
 	{
 		StartPhase(Phases[Index]);
 	}
@@ -705,7 +705,7 @@ int Vehicle::GetCoinReward() const
 
 DamageSource Vehicle::GetDamageSource() const
 {
-	return DamageSource(GetTeam(), IsLeftByPlayer(), IsLeftByPlayer() ? std::int8_t{ -1 } : Seat);
+	return DamageSource(GetTeam(), IsLeftByPlayer(), Components.Driver.GetCreditedSeat());
 }
 
 void Vehicle::ApplyDamage(const int InDamage, const DamageSource InSource)
@@ -770,7 +770,7 @@ void Vehicle::OnCommandReceived(const GameCommand& InCommand)
 
 bool Vehicle::Control(const ECommandType InCommand)
 {
-	if (bFrozen)
+	if (Components.Driver.IsFrozen())
 	{
 		return false;
 	}
@@ -853,7 +853,7 @@ void Vehicle::UpdateComponents(const float InDelta)
 
 void Vehicle::Update(const float InDelta)
 {
-	if (bFrozen)
+	if (Components.Driver.IsFrozen())
 	{
 		if (GetVisual())
 		{
@@ -884,11 +884,11 @@ void Vehicle::Update(const float InDelta)
 	{
 		RefreshStats();
 	}
-	if (Ai && !bAiSuspended)
+	if (Ai && !Components.Driver.IsAiSuspended())
 	{
 		Ai->Update(InDelta);
 	}
-	if (BotBrain && !bAiSuspended)
+	if (BotBrain && !Components.Driver.IsAiSuspended())
 	{
 		BotBrain->Update(InDelta);
 	}
@@ -962,8 +962,8 @@ bool Vehicle::PushAhead(const float InStep)
 
 void Vehicle::SetFrozen(const bool bInFrozen)
 {
-	bFrozen = bInFrozen;
-	if (bFrozen)
+	Components.Driver.SetFrozen(bInFrozen);
+	if (bInFrozen)
 	{
 		MovableObject::OnCommandReceived(GameCommand(ECommandType::Stop));
 		StopUpdating();
@@ -981,12 +981,12 @@ void Vehicle::SetBotDriven(const model::ResourceId& InPreset)
 
 void Vehicle::SetAiSuspended(const bool bInSuspended)
 {
-	bAiSuspended = bInSuspended;
+	Components.Driver.SetAiSuspended(bInSuspended);
 }
 
 bool Vehicle::IsAiSuspended() const
 {
-	return bAiSuspended;
+	return Components.Driver.IsAiSuspended();
 }
 
 void Vehicle::OnTurnFinished()
@@ -1006,7 +1006,7 @@ bool Vehicle::IsShotQueued() const
 void Vehicle::OnBlocked()
 {
 	MovableObject::OnBlocked();
-	if (Ai && !bAiSuspended)
+	if (Ai && !Components.Driver.IsAiSuspended())
 	{
 		Ai->OnBlocked();
 	}

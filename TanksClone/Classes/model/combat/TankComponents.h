@@ -3,6 +3,8 @@
 #include "model/combat/AmmoStore.h"
 #include "model/combat/Concealment.h"
 #include "model/combat/DifficultyScales.h"
+#include "model/combat/DriverState.h"
+#include "model/combat/PhaseTracker.h"
 #include "model/combat/RewardData.h"
 #include "model/combat/WeaponRack.h"
 #include "model/component/ComponentSet.h"
@@ -25,6 +27,8 @@ public:
 	WeaponRack Weapons;
 	DifficultyScales Difficulty;
 	RewardData Rewards;
+	DriverState Driver;
+	PhaseTracker Phases;
 
 	void Tick(float InDelta);
 	void Describe(AttachmentSet& OutAttachments) const;

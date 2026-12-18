@@ -1349,6 +1349,9 @@
     <ClInclude Include="..\Classes\model\combat\DifficultyScales.h">
       <Filter>Classes\model\combat</Filter>
     </ClInclude>
+    <ClInclude Include="..\Classes\model\combat\DriverState.h">
+      <Filter>Classes\model\combat</Filter>
+    </ClInclude>
     <ClInclude Include="..\Classes\model\combat\DropRoller.h">
       <Filter>Classes\model\combat</Filter>
     </ClInclude>

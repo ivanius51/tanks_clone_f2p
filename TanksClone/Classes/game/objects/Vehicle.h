@@ -13,7 +13,6 @@
 #include "game/objects/MovableObject.h"
 #include "game/objects/TankDef.h"
 #include "model/combat/HitResolver.h"
-#include "model/combat/PhaseTracker.h"
 #include "model/combat/TankComponents.h"
 #include "model/render/TankColors.h"
 #include "templates/TFunction.h"
@@ -69,7 +68,7 @@ public:
 	const Ability* GetAbility(size_t InIndex) const;
 	bool UseAbility(size_t InIndex);
 	void SetFrozen(bool bInFrozen);
-	bool IsFrozen() const { return bFrozen; }
+	bool IsFrozen() const { return Components.Driver.IsFrozen(); }
 	bool IsImmobilized() const;
 	/** Slowed or stopped by side hits: another tank ramming its side shoves it. */
 	bool IsPushable() const;
@@ -80,10 +79,10 @@ public:
 	void SetBotDriven(const model::ResourceId& InPreset);
 	bool IsBotDriven() const { return BotBrain != nullptr; }
 	/** The tank of a player who left: it earns no coins. Allies and bosses run by a bot are not such tanks. */
-	void SetLeftByPlayer(const bool bInLeft) { bLeftByPlayer = bInLeft; }
-	bool IsLeftByPlayer() const { return bLeftByPlayer; }
+	void SetLeftByPlayer(const bool bInLeft) { Components.Driver.SetLeftByPlayer(bInLeft); }
+	bool IsLeftByPlayer() const { return Components.Driver.IsLeftByPlayer(); }
 	/** The player's seat the tank belongs to; -1 for everybody else. */
-	void SetSeat(const std::size_t InSeat) { Seat = static_cast<std::int8_t>(InSeat); }
+	void SetSeat(const std::size_t InSeat) { Components.Driver.SetSeat(static_cast<std::int8_t>(InSeat)); }
 	/** What this tank's hits are credited to. */
 	DamageSource GetDamageSource() const;
 	bool IsAiSuspended() const;
@@ -197,17 +196,12 @@ private:
 	void UpdateGround();
 	model::SideHitTracker SideLoss;
 	void OnSideHit(int InHealthLost);
-	bool bFrozen{ false };
-	bool bAiSuspended{ false };
-	bool bLeftByPlayer{ false };
-	std::int8_t Seat{ -1 };
 	EEnemyType EnemyKind{ EEnemyType::Medium };
 	float GroundSpeedScale{ 1.0f };
 	TArray<AbilityDef> AbilityDefs;
 	bool bFrontalShield{ false };
 	float RearDamageScale{ 1.0f };
 	TArray<TankPhaseDef> Phases;
-	model::PhaseTracker PhaseState;
 	TFunction<void(Vehicle&, const TankPhaseDef&)> OnPhaseCallback;
 };
 } // namespace game
