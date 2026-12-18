@@ -435,7 +435,13 @@ cocos2d::Node* CreateNode(const ENodeType InType, const model::JsonValue::Object
 		Result = cocos2d::Sprite::create();
 		break;
 	}
-	default: // TODO: node, image view, button, label
+	case ENodeType::Node:
+	{
+		Result = cocos2d::Node::create();
+		break;
+	}
+	default:
+		model::Log::Error("NodeFactory: node type %d is not built for game objects", static_cast<int>(InType));
 		break;
 	}
 

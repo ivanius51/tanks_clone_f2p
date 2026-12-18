@@ -6,7 +6,7 @@ Read when: writing or reviewing C++. Layout, spacing, brace placement and indent
 - `PascalCase`: types, enum values, functions, fields (no `m` prefix), locals, `constexpr` constants. Namespaces `lowercase`. Template parameters and template classes take the `T` prefix (`TObject`, `TArray`; the file has the class name).
 - **MVVM layer suffixes (never rely on namespaces alone to distinguish layers):**
   - Model (`game::model`): plain domain name (`GameObject`, `Tank`, `Bullet`, `Shop`).
-  - ViewModel (`game::viewmodel`): `*State` suffix (`GameObjectState`, `HudState`, `ShopState`).
+  - ViewModel (`game::viewmodel`): `*State` suffix (`GameObjectState`).
   - View (`game::view::cocos`): `*View` suffix (`GameObjectView`, `TankView`, `HudView`).
   - Ports (`game::ports`): `I*` interface (`IAudioOutput`, `IStorage`), concrete adapter named after platform (`CocosAudioOutput`).
 - Parameters `In` prefix; output references `Out`. Booleans `b` prefix; query methods `Is/Has/Can/Should`.
@@ -23,7 +23,7 @@ Read when: writing or reviewing C++. Layout, spacing, brace placement and indent
 - Layers: `game::model`, `game::viewmodel`, `game::ports`, `game::view::cocos`; unmigrated code stays in `game`. Forward declarations go in the owning namespace.
 - No file-level `USING_NS_CC`; write engine types in full. `using namespace X` only inside a `.cpp` or function, never in a header.
 - Each file includes what it uses and never relies on `Pch.h`; a `.cpp` does not repeat its own header's includes. Order: own header, `<std>`, `<system>`, engine, project (blank line between groups, each sorted). Prefer forward declarations in headers.
-- New files go into `.vcxproj` and `.vcxproj.filters`.
+- New files reach `.vcxproj` / `.vcxproj.filters` through `verify.ps1` (`sync_vcxproj.py`); never edit them by hand.
 
 ## Data
 - Nothing tunable is hard-coded: balance, input bindings (`configs/input.json`), UI (`configs/ui/*.json`), resource ids (`configs/resources.json`), tables and defaults are JSON read by a settings class (`FromData`/`Load`) into fields with getters. A `constexpr` copy is allowed only as a missing-key fallback (log an error) and in unit tests.

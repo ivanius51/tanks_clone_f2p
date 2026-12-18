@@ -145,7 +145,9 @@ FGameObjectHandle ObjectsFactory::Create(const EObjectType InType, const model::
 		Object = Pickup::Create();
 		break;
 	}
-	default: // TODO: ground
+	default:
+		// Ground is scenery drawn by LevelScenery, never a game object.
+		model::Log::Error("ObjectsFactory: no game object for object type %d", static_cast<int>(InType));
 		break;
 	}
 

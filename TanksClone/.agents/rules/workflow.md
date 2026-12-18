@@ -8,13 +8,13 @@ Run this single script after changes (never edit `.vcxproj` / `.vcxproj.filters`
 - **Iteration:** `powershell -NoProfile -ExecutionPolicy Bypass -File tools\verify.ps1` (runs `sync_vcxproj.py`, `clang-format` on changed files, incremental `CMakeTest` LLVM build, and `--test=unit --background`).
 - **Other test modes:** Add `-TestMode <mode>` where `<mode>` is `short` (unit + small fields), `unit`, `menu`, `editor`, `benchmark` (requires focused window), `simbench`, `campaign`, `audio`, `crash`, or `none`. Ask the user before running `full`.
 - **Long tests:** Add `-MaxTime <s>` (default 30s timeout).
-- **Big task sign-off:** `powershell -NoProfile -ExecutionPolicy Bypass -File tools\verify.ps1 -FullCheck -TestMode short` (builds MSVC `Debug`/`Test`/`Release` + `clang_check.py`).
+- **Big task sign-off:** `tools\verify.ps1 -TestMode short`, then `python tools\clang_check.py` (strict compile check; must report 0 problems).
 - **Clean rebuild:** Only after changing `CMakePresets.json` / `CMakeLists.txt`.
 
 ## Commits
 - No `Co-Authored-By: Claude ...` trailer and no "Generated with Claude Code" line in commit messages or PR descriptions (also off in `.claude/settings.json`).
 
-## Review Before Commit (very important)
+## Review Before Commit
 Before every commit that will be pushed, after your own tests pass:
 1. Start a new independent local session (`start_session`, `context: "fresh"`, model Haiku or Sonnet, never your own session) as a fast **reviewer** of the change. Brief it with the diff range (`git diff` / commit range), the intent in 2-3 sentences, and `code-style.md` + `architecture.md`; ask for a read-only review (correctness, layer boundaries, missing tests), with no edits.
 2. Read its report, fix the real findings (re-run `verify.ps1`), and say in your final report what it found and what you changed.

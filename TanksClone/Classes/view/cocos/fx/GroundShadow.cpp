@@ -236,7 +236,7 @@ void GroundShadow::Refresh(cocos2d::Sprite& InShadow, const model::EDepthCaster 
 	const cocos2d::Vec2 Local{ ToCasterSpace(*Caster, cocos2d::Vec2(Fall.X, Fall.Y - Lowered), Squash, CasterScale) };
 	const float ShadowScale{ Settings.GetHeights().GetShadowScale(InKind) * InGroundScale / CasterScale };
 	const cocos2d::Size Content{ InShadow.getContentSize() };
-	// The silhouette is stretched along the fall like a wall's shadow: its near end stays under the object, the far end reaches where the copy used to float.
+	// The silhouette is stretched along the fall like a wall's shadow: its near end stays under the object, the far end reaches where the object would stand at ground height.
 	const model::ShadowShape Shape{ model::ShadowShape::Compute(model::Vec2f(Local.x, Local.y), model::Vec2f(Content.width * ShadowScale, Content.height * ShadowScale)) };
 	InShadow.setPosition(cocos2d::Vec2(Caster->getContentSize().width * 0.5f, Caster->getContentSize().height * 0.5f) + cocos2d::Vec2(Shape.Offset.X, Shape.Offset.Y));
 	InShadow.setScale(ShadowScale);
