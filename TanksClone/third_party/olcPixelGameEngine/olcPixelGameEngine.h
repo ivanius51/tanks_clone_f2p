@@ -1047,7 +1047,7 @@ namespace olc
 	{
 	public:
 		ResourcePack();
-		~ResourcePack();
+		~ResourcePack() override;
 		bool AddFile(const std::string& sFile);
 		bool LoadPack(const std::string& sFile, const std::string& sKey);
 		bool SavePack(const std::string& sFile, const std::string& sKey);
@@ -2341,7 +2341,8 @@ namespace olc
 			pos += size;
 			};
 
-		auto get = [&read]() -> int { char c; read(&c, 1); return c; };
+		auto get = [&read]() -> int
+		{ char c = 0; read(&c, 1); return c; };
 
 		// 2) Read Map
 		uint32_t nMapEntries = 0;
@@ -5454,7 +5455,7 @@ namespace olc
 			glDisable(GL_CULL_FACE);
 		}
 
-		void SetDecalMode(const olc::DecalMode& mode)
+		void SetDecalMode(const olc::DecalMode& mode) override
 		{
 			if (mode != nDecalMode)
 			{
